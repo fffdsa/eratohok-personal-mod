@@ -1,0 +1,1371 @@
+﻿;-------------------------------------------------
+;シナリオ13
+;
+;-------------------------------------------------
+@SCENARIO_NAME_62
+RESULTS = 破碎之梦（架空USA1937）
+RETURN
+
+@SCENARIO_MAPSELECT_62
+
+MAPID '= "M_USA_2021"
+
+
+
+@SCENARIO_INTRO_62
+PRINTFORML
+SETCOLOR カラー_シアン
+RESETCOLOR
+  PRINTFORM 当
+  SETCOLOR 0x00557f
+  PRINTFORM 星条旗
+  RESETCOLOR
+  PRINTFORML 在密西西比河两岸同时升起，
+  PRINTFORM 这个曾被称作“合众国”的国度终于迎来了自己的
+  SETCOLOR 0x404040
+  PRINTFORM 审判日
+  RESETCOLOR
+  PRINTFORMW 。
+  PRINTFORM 从五大湖畔的
+  SETCOLOR 0xaa0000
+  PRINTFORM 工厂浓烟
+  RESETCOLOR
+  PRINTFORM 到西海岸的
+  SETCOLOR 0xfcff58
+  PRINTFORM 港口烽火
+  RESETCOLOR
+  PRINTFORMW ，分裂的子弹已呼啸百年。
+  PRINTFORMW 是让金门大桥再度连通两个美洲，
+  PRINTFORM 还是任哥伦比亚特区的
+  SETCOLOR 0x00557f
+  PRINTFORM 鹰徽
+  RESETCOLOR
+  PRINTFORMW 坠入波托马克河？
+  SETCOLOR 0x8b0000
+  PRINTFORM 1937年的血色黎明
+  RESETCOLOR
+  PRINTFORMW ，每个选择都将重铸自由的定义......
+  PRINTFORMW
+PRINTFORMW 
+PRINTFORMW (来源于钢4著名mod Kaiserredux)
+PRINTFORML 不推荐开特殊势力
+PRINTFORMW 
+
+;ランダムキャラは選択に委ねる
+FLAG:OPランダムキャラ使用 = 0
+
+
+
+
+@SCENARIO_PLACEMENT_62
+
+
+
+;勢力設定
+COUNTRY_BOSS:0 = 0
+COUNTRY_COLOR:0 = GETDEFCOLOR()
+
+;紫
+COUNTRY_BOSS:1                          = GET_ID(NAME_TO_CHARA("紫"))
+COUNTRY_COLOR:1                         = 0x00557f
+
+CFLAG:(NAME_TO_CHARA("パチュリー")):1        = 1
+CFLAG:(NAME_TO_CHARA("レミリア")):1         = 1
+CFLAG:(NAME_TO_CHARA("フランドール")):1       = 1
+CFLAG:(NAME_TO_CHARA("橙")):1            = 1
+CFLAG:(NAME_TO_CHARA("紫")):1            = 1
+CFLAG:(NAME_TO_CHARA("針妙丸")):1          = 1
+CFLAG:(NAME_TO_CHARA("隠岐奈")):1          = 1
+
+CITY_OWNER:GET_CITYNUMBER("威尔明顿")       = 1
+CITY_OWNER:GET_CITYNUMBER("大洋城")        = 1
+CITY_OWNER:GET_CITYNUMBER("华盛顿")        = 1
+CITY_OWNER:GET_CITYNUMBER("巴尔的")        = 1
+CITY_OWNER:GET_CITYNUMBER("弗雷德")        = 1
+
+
+;藍
+COUNTRY_BOSS:2                          = GET_ID(NAME_TO_CHARA("藍"))
+COUNTRY_COLOR:2                         = 0x00aaff
+
+CFLAG:(NAME_TO_CHARA("ルーミア")):1         = 2
+CFLAG:(NAME_TO_CHARA("大妖精")):1          = 2
+CFLAG:(NAME_TO_CHARA("チルノ")):1          = 2
+CFLAG:(NAME_TO_CHARA("レティ")):1          = 2
+CFLAG:(NAME_TO_CHARA("メルラン")):1         = 2
+CFLAG:(NAME_TO_CHARA("藍")):1            = 2
+CFLAG:(NAME_TO_CHARA("リグル")):1          = 2
+CFLAG:(NAME_TO_CHARA("静葉")):1           = 2
+CFLAG:(NAME_TO_CHARA("穣子")):1           = 2
+CFLAG:(NAME_TO_CHARA("早苗")):1           = 2
+CFLAG:(NAME_TO_CHARA("神奈子")):1          = 2
+CFLAG:(NAME_TO_CHARA("諏訪子")):1          = 2
+
+CITY_OWNER:GET_CITYNUMBER("瀑布城")        = 2
+CITY_OWNER:GET_CITYNUMBER("海伦娜")        = 2
+CITY_OWNER:GET_CITYNUMBER("博兹曼")        = 2
+CITY_OWNER:GET_CITYNUMBER("博伊西")        = 2
+CITY_OWNER:GET_CITYNUMBER("楠帕")         = 2
+CITY_OWNER:GET_CITYNUMBER("科迪")         = 2
+CITY_OWNER:GET_CITYNUMBER("雷克斯")        = 2
+CITY_OWNER:GET_CITYNUMBER("卡斯帕")        = 2
+CITY_OWNER:GET_CITYNUMBER("拉勒米")        = 2
+CITY_OWNER:GET_CITYNUMBER("夏延")         = 2
+CITY_OWNER:GET_CITYNUMBER("埃尔科")        = 2
+CITY_OWNER:GET_CITYNUMBER("温尼马卡")       = 2
+CITY_OWNER:GET_CITYNUMBER("洛根")         = 2
+CITY_OWNER:GET_CITYNUMBER("丹佛")         = 2
+CITY_OWNER:GET_CITYNUMBER("盐湖城")        = 2
+CITY_OWNER:GET_CITYNUMBER("圣乔治")        = 2
+CITY_OWNER:GET_CITYNUMBER("普韦")         = 2
+CITY_OWNER:GET_CITYNUMBER("圣达菲")        = 2
+CITY_OWNER:GET_CITYNUMBER("阿尔伯特基")      = 2
+CITY_OWNER:GET_CITYNUMBER("凤凰城")        = 2
+CITY_OWNER:GET_CITYNUMBER("图森")         = 2
+
+
+;美鈴
+COUNTRY_BOSS:3                          = GET_ID(NAME_TO_CHARA("美鈴"))
+COUNTRY_COLOR:3                         = 0xaa0000
+
+CFLAG:(NAME_TO_CHARA("美鈴")):1           = 3
+CFLAG:(NAME_TO_CHARA("小悪魔")):1          = 3
+CFLAG:(NAME_TO_CHARA("咲夜")):1           = 3
+CFLAG:(NAME_TO_CHARA("小町")):1           = 3
+CFLAG:(NAME_TO_CHARA("上海人形")):1         = 3
+CFLAG:(NAME_TO_CHARA("蓬莱人形")):1         = 3
+CFLAG:(NAME_TO_CHARA("響子")):1           = 3
+CFLAG:(NAME_TO_CHARA("大江戸人形")):1        = 3
+CFLAG:(NAME_TO_CHARA("ゴリアテ人形")):1       = 3
+CFLAG:(NAME_TO_CHARA("クラウンピース")):1      = 3
+CFLAG:(NAME_TO_CHARA("里乃")):1           = 3
+CFLAG:(NAME_TO_CHARA("舞")):1            = 3
+CFLAG:(NAME_TO_CHARA("紫苑")):1           = 3
+
+CITY_OWNER:GET_CITYNUMBER("马凯特")        = 3
+CITY_OWNER:GET_CITYNUMBER("佩托斯基")       = 3
+CITY_OWNER:GET_CITYNUMBER("罗切斯特")       = 3
+CITY_OWNER:GET_CITYNUMBER("明尼阿")        = 3
+CITY_OWNER:GET_CITYNUMBER("麦迪逊")        = 3
+CITY_OWNER:GET_CITYNUMBER("密尔沃基")       = 3
+CITY_OWNER:GET_CITYNUMBER("急流城")        = 3
+CITY_OWNER:GET_CITYNUMBER("芝加哥")        = 3
+CITY_OWNER:GET_CITYNUMBER("底特律")        = 3
+CITY_OWNER:GET_CITYNUMBER("克利夫兰")       = 3
+CITY_OWNER:GET_CITYNUMBER("哥伦布")        = 3
+CITY_OWNER:GET_CITYNUMBER("费城")         = 3
+CITY_OWNER:GET_CITYNUMBER("辛辛那提")       = 3
+CITY_OWNER:GET_CITYNUMBER("匹兹堡")        = 3
+
+
+;豊姫
+COUNTRY_BOSS:4                          = GET_ID(NAME_TO_CHARA("豊姫"))
+COUNTRY_COLOR:4                         = 0x00aa00
+
+CFLAG:(NAME_TO_CHARA("豊姫")):1           = 4
+CFLAG:(NAME_TO_CHARA("依姫")):1           = 4
+CFLAG:(NAME_TO_CHARA("レイセン")):1         = 4
+CFLAG:(NAME_TO_CHARA("清蘭")):1           = 4
+CFLAG:(NAME_TO_CHARA("鈴瑚")):1           = 4
+CFLAG:(NAME_TO_CHARA("月の門番")):1         = 4
+
+CITY_OWNER:GET_CITYNUMBER("班戈")         = 4
+CITY_OWNER:GET_CITYNUMBER("朴次茅斯")       = 4
+CITY_OWNER:GET_CITYNUMBER("佛蒙特")        = 4
+CITY_OWNER:GET_CITYNUMBER("布法罗")        = 4
+CITY_OWNER:GET_CITYNUMBER("波士顿")        = 4
+CITY_OWNER:GET_CITYNUMBER("普罗维")        = 4
+
+
+;幽幽子
+COUNTRY_BOSS:5                          = GET_ID(NAME_TO_CHARA("幽幽子"))
+COUNTRY_COLOR:5                         = 0xffffff
+
+CFLAG:(NAME_TO_CHARA("妖夢")):1           = 5
+CFLAG:(NAME_TO_CHARA("幽幽子")):1          = 5
+CFLAG:(NAME_TO_CHARA("半霊")):1           = 5
+CFLAG:(NAME_TO_CHARA("芳香")):1           = 5
+CFLAG:(NAME_TO_CHARA("青娥")):1           = 5
+CFLAG:(NAME_TO_CHARA("八千慧")):1          = 5
+CFLAG:(NAME_TO_CHARA("早鬼")):1           = 5
+CFLAG:(NAME_TO_CHARA("尤魔")):1           = 5
+CFLAG:(NAME_TO_CHARA("美天")):1           = 5
+CFLAG:(NAME_TO_CHARA("慧ノ子")):1          = 5
+CFLAG:(NAME_TO_CHARA("ちやり")):1          = 5
+CFLAG:(NAME_TO_CHARA("日狭美")):1          = 5
+CFLAG:(NAME_TO_CHARA("残無")):1           = 5
+
+CITY_OWNER:GET_CITYNUMBER("代顿")         = 5
+CITY_OWNER:GET_CITYNUMBER("路易维尔")       = 5
+CITY_OWNER:GET_CITYNUMBER("西弗")         = 5
+CITY_OWNER:GET_CITYNUMBER("列克星敦")       = 5
+CITY_OWNER:GET_CITYNUMBER("鲍灵格灵")       = 5
+CITY_OWNER:GET_CITYNUMBER("罗阿")         = 5
+CITY_OWNER:GET_CITYNUMBER("小石城")        = 5
+CITY_OWNER:GET_CITYNUMBER("纳什维尔")       = 5
+CITY_OWNER:GET_CITYNUMBER("里士满")        = 5
+CITY_OWNER:GET_CITYNUMBER("诺福克")        = 5
+CITY_OWNER:GET_CITYNUMBER("康韦")         = 5
+CITY_OWNER:GET_CITYNUMBER("夏洛特")        = 5
+CITY_OWNER:GET_CITYNUMBER("迪凯特")        = 5
+CITY_OWNER:GET_CITYNUMBER("查尔斯顿")       = 5
+CITY_OWNER:GET_CITYNUMBER("伯明翰")        = 5
+CITY_OWNER:GET_CITYNUMBER("亚特兰大")       = 5
+CITY_OWNER:GET_CITYNUMBER("蒙哥马利")       = 5
+CITY_OWNER:GET_CITYNUMBER("奥兰多")        = 5
+CITY_OWNER:GET_CITYNUMBER("坦帕")         = 5
+CITY_OWNER:GET_CITYNUMBER("迈阿密")        = 5
+
+
+;阿求
+COUNTRY_BOSS:6                          = GET_ID(NAME_TO_CHARA("阿求"))
+COUNTRY_COLOR:6                         = 0xababab
+
+CFLAG:(NAME_TO_CHARA("阿求")):1           = 6
+CFLAG:(NAME_TO_CHARA("蓮子")):1           = 6
+CFLAG:(NAME_TO_CHARA("マエリベリー")):1       = 6
+CFLAG:(NAME_TO_CHARA("小鈴")):1           = 6
+CFLAG:(NAME_TO_CHARA("運松")):1           = 6
+CFLAG:(NAME_TO_CHARA("蟒蛇")):1           = 6
+CFLAG:(NAME_TO_CHARA("抗鬱薬")):1          = 6
+
+CITY_OWNER:GET_CITYNUMBER("罗利")         = 6
+CITY_OWNER:GET_CITYNUMBER("萨凡纳")        = 6
+CITY_OWNER:GET_CITYNUMBER("杰克逊维尔")      = 6
+
+
+;永琳
+COUNTRY_BOSS:7                          = GET_ID(NAME_TO_CHARA("永琳"))
+COUNTRY_COLOR:7                         = 0xfcff58
+
+CFLAG:(NAME_TO_CHARA("リリーホワイト")):1      = 7
+CFLAG:(NAME_TO_CHARA("ルナサ")):1          = 7
+CFLAG:(NAME_TO_CHARA("てゐ")):1           = 7
+CFLAG:(NAME_TO_CHARA("鈴仙")):1           = 7
+CFLAG:(NAME_TO_CHARA("永琳")):1           = 7
+CFLAG:(NAME_TO_CHARA("輝夜")):1           = 7
+CFLAG:(NAME_TO_CHARA("リリーブラック")):1      = 7
+
+CITY_OWNER:GET_CITYNUMBER("西雅图")        = 7
+CITY_OWNER:GET_CITYNUMBER("斯波坎")        = 7
+CITY_OWNER:GET_CITYNUMBER("亚基马")        = 7
+CITY_OWNER:GET_CITYNUMBER("塔科马")        = 7
+CITY_OWNER:GET_CITYNUMBER("普尔曼")        = 7
+CITY_OWNER:GET_CITYNUMBER("本徳")         = 7
+CITY_OWNER:GET_CITYNUMBER("波特兰")        = 7
+CITY_OWNER:GET_CITYNUMBER("尤金")         = 7
+CITY_OWNER:GET_CITYNUMBER("塞勒姆")        = 7
+CITY_OWNER:GET_CITYNUMBER("贝克")         = 7
+CITY_OWNER:GET_CITYNUMBER("克雷")         = 7
+CITY_OWNER:GET_CITYNUMBER("旧金山")        = 7
+CITY_OWNER:GET_CITYNUMBER("萨克拉")        = 7
+CITY_OWNER:GET_CITYNUMBER("蒙特雷")        = 7
+CITY_OWNER:GET_CITYNUMBER("里诺")         = 7
+CITY_OWNER:GET_CITYNUMBER("维加斯")        = 7
+CITY_OWNER:GET_CITYNUMBER("洛杉矶")        = 7
+CITY_OWNER:GET_CITYNUMBER("长滩")         = 7
+CITY_OWNER:GET_CITYNUMBER("圣迭戈")        = 7
+
+
+;勇儀
+COUNTRY_BOSS:8                          = GET_ID(NAME_TO_CHARA("勇儀"))
+COUNTRY_COLOR:8                         = 0x0076b1
+
+CFLAG:(NAME_TO_CHARA("キスメ")):1          = 8
+CFLAG:(NAME_TO_CHARA("ヤマメ")):1          = 8
+CFLAG:(NAME_TO_CHARA("パルスィ")):1         = 8
+CFLAG:(NAME_TO_CHARA("勇儀")):1           = 8
+CFLAG:(NAME_TO_CHARA("さとり")):1          = 8
+CFLAG:(NAME_TO_CHARA("燐")):1            = 8
+CFLAG:(NAME_TO_CHARA("空")):1            = 8
+CFLAG:(NAME_TO_CHARA("こいし")):1          = 8
+
+CITY_OWNER:GET_CITYNUMBER("劳顿")         = 8
+CITY_OWNER:GET_CITYNUMBER("沃思堡")        = 8
+CITY_OWNER:GET_CITYNUMBER("达拉斯")        = 8
+CITY_OWNER:GET_CITYNUMBER("奥斯汀")        = 8
+CITY_OWNER:GET_CITYNUMBER("圣安东")        = 8
+CITY_OWNER:GET_CITYNUMBER("马科斯")        = 8
+CITY_OWNER:GET_CITYNUMBER("休斯顿")        = 8
+CITY_OWNER:GET_CITYNUMBER("拉雷多")        = 8
+
+
+;華扇
+COUNTRY_BOSS:9                          = GET_ID(NAME_TO_CHARA("華扇"))
+COUNTRY_COLOR:9                         = 0x00aa7f
+
+CFLAG:(NAME_TO_CHARA("霊夢")):1           = 9
+CFLAG:(NAME_TO_CHARA("魔理沙")):1          = 9
+CFLAG:(NAME_TO_CHARA("アリス")):1          = 9
+CFLAG:(NAME_TO_CHARA("リリカ")):1          = 9
+CFLAG:(NAME_TO_CHARA("慧音")):1           = 9
+CFLAG:(NAME_TO_CHARA("妹紅")):1           = 9
+CFLAG:(NAME_TO_CHARA("メディスン")):1        = 9
+CFLAG:(NAME_TO_CHARA("雛")):1            = 9
+CFLAG:(NAME_TO_CHARA("サニーミルク")):1       = 9
+CFLAG:(NAME_TO_CHARA("ルナチャイルド")):1      = 9
+CFLAG:(NAME_TO_CHARA("スターサファイア")):1     = 9
+CFLAG:(NAME_TO_CHARA("朱鷺子")):1          = 9
+CFLAG:(NAME_TO_CHARA("華扇")):1           = 9
+
+CITY_OWNER:GET_CITYNUMBER("大福克斯")       = 9
+CITY_OWNER:GET_CITYNUMBER("比灵斯")        = 9
+CITY_OWNER:GET_CITYNUMBER("俾斯麦")        = 9
+CITY_OWNER:GET_CITYNUMBER("阿伯丁")        = 9
+CITY_OWNER:GET_CITYNUMBER("法戈")         = 9
+CITY_OWNER:GET_CITYNUMBER("拉皮德")        = 9
+CITY_OWNER:GET_CITYNUMBER("得梅因")        = 9
+CITY_OWNER:GET_CITYNUMBER("苏瀑")         = 9
+CITY_OWNER:GET_CITYNUMBER("韦恩")         = 9
+CITY_OWNER:GET_CITYNUMBER("卡尼")         = 9
+CITY_OWNER:GET_CITYNUMBER("奥马哈")        = 9
+CITY_OWNER:GET_CITYNUMBER("皮奥里")        = 9
+CITY_OWNER:GET_CITYNUMBER("印地安纳")       = 9
+CITY_OWNER:GET_CITYNUMBER("林肯")         = 9
+CITY_OWNER:GET_CITYNUMBER("圣路易斯")       = 9
+CITY_OWNER:GET_CITYNUMBER("堪萨斯")        = 9
+CITY_OWNER:GET_CITYNUMBER("托皮卡")        = 9
+CITY_OWNER:GET_CITYNUMBER("威奇托")        = 9
+CITY_OWNER:GET_CITYNUMBER("琼斯")         = 9
+CITY_OWNER:GET_CITYNUMBER("俄克拉巴马")      = 9
+CITY_OWNER:GET_CITYNUMBER("孟菲斯")        = 9
+CITY_OWNER:GET_CITYNUMBER("杰克逊")        = 9
+CITY_OWNER:GET_CITYNUMBER("莫比尔")        = 9
+CITY_OWNER:GET_CITYNUMBER("新奥尔良")       = 9
+
+
+;四季映姫
+COUNTRY_BOSS:10                         = GET_ID(NAME_TO_CHARA("四季映姫"))
+COUNTRY_COLOR:10                        = 0xffe20a
+
+CFLAG:(NAME_TO_CHARA("四季映姫")):1         = 10
+CFLAG:(NAME_TO_CHARA("瓔花")):1           = 10
+CFLAG:(NAME_TO_CHARA("潤美")):1           = 10
+CFLAG:(NAME_TO_CHARA("久侘歌")):1          = 10
+
+CITY_OWNER:GET_CITYNUMBER("纽约")         = 10
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+;指定されなかったキャラは放浪 「あなた」は除外（MASTER入れ替えたときに放浪するのを防ぐ）。
+FOR LOCAL:0, 1, CHARANUM
+	SIF CFLAG:(LOCAL:0):1 == 0  && CSTR:(LOCAL:0):99 != "あなた"
+		CFLAG:(LOCAL:0):特殊状態 = 1
+NEXT
+
+;兵力の初期配置
+CALL INIT_ARMY
+;各国の守備隊の初期配備
+
+
+;無所属都市の兵数は経済の7.5%
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_OWNER:(LOCAL:0) == 0
+		CITY_SOLDIER:(LOCAL:0) = CITY_ECONOMY:(LOCAL:0) * 75 / 1000
+NEXT
+
+COUNTRY_SOLDIER:(1) += 25000
+COUNTRY_SOLDIER:(2) += 25000
+COUNTRY_SOLDIER:(3) += 25000
+COUNTRY_SOLDIER:(4) += 10000
+COUNTRY_SOLDIER:(5) += 30000
+COUNTRY_SOLDIER:(6) += 10000
+COUNTRY_SOLDIER:(7) += 10000
+COUNTRY_SOLDIER:(8) += 10000
+COUNTRY_SOLDIER:(9) += 25000
+COUNTRY_SOLDIER:(10) += 3000
+
+
+
+
+;■関係設定
+CALL SHARED_SETTING_RELATION
+
+;勇仪与各势力和平20回合
+
+
+
+
+
+
+PRINTFORML 是否启用默认外交？?(推荐)
+PRINTFORML 不推荐开叛乱。
+    CALL ASK_YN("是", "否")
+    
+    IF RESULT == 0 ; 选择"是"
+
+        
+        ;-- 勇仪与其他势力和平20回合
+		CALL INIT_CEASEFIRE_BY_NAME("勇儀", "四季映姫", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("勇儀", "華扇", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("勇儀", "永琳", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("勇儀", "阿求", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("勇儀", "幽幽子", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("勇儀", "豊姫", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("勇儀", "美鈴", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("勇儀", "藍", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("勇儀", "紫", 20);
+
+		;-- 豊姫与其他势力和平20回合（已与勇儀建立和平，跳过）
+		CALL INIT_CEASEFIRE_BY_NAME("豊姫", "四季映姫", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("豊姫", "華扇", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("豊姫", "永琳", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("豊姫", "阿求", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("豊姫", "幽幽子", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("豊姫", "美鈴", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("豊姫", "藍", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("豊姫", "紫", 20);
+		
+		;-- 華扇与永琳、幽幽子、豊姫、美鈴分别建立20回合停战
+		CALL INIT_CEASEFIRE_BY_NAME("華扇", "永琳", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("華扇", "幽幽子", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("華扇", "豊姫", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("華扇", "美鈴", 20);
+		
+		;-- 永琳与其他势力20回合停战（基于您最初的完整列表）
+		CALL INIT_CEASEFIRE_BY_NAME("永琳", "四季映姫", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("永琳", "華扇", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("永琳", "勇儀", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("永琳", "阿求", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("永琳", "幽幽子", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("永琳", "豊姫", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("永琳", "美鈴", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("永琳", "藍", 20);
+		CALL INIT_CEASEFIRE_BY_NAME("永琳", "紫", 20);
+
+
+    ELSE
+        PRINTFORMW 保持不变
+		PRINTFORMW 
+    ENDIF
+	
+	
+	
+
+
+
+
+;-- 華扇、永琳、幽幽子、豊姫、美鈴之间全部为0，1500
+CALL INIT_RELATION("華扇", "永琳", 0, 1500);
+CALL INIT_RELATION("永琳", "華扇", 0, 1500);
+CALL INIT_RELATION("華扇", "幽幽子", 0, 1500);
+CALL INIT_RELATION("幽幽子", "華扇", 0, 1500);
+CALL INIT_RELATION("華扇", "豊姫", 0, 1500);
+CALL INIT_RELATION("豊姫", "華扇", 0, 1500);
+CALL INIT_RELATION("華扇", "美鈴", 0, 1500);
+CALL INIT_RELATION("美鈴", "華扇", 0, 1500);
+CALL INIT_RELATION("永琳", "幽幽子", 0, 1500);
+CALL INIT_RELATION("幽幽子", "永琳", 0, 1500);
+CALL INIT_RELATION("永琳", "豊姫", 0, 1500);
+CALL INIT_RELATION("豊姫", "永琳", 0, 1500);
+CALL INIT_RELATION("永琳", "美鈴", 0, 1500);
+CALL INIT_RELATION("美鈴", "永琳", 0, 1500);
+CALL INIT_RELATION("幽幽子", "豊姫", 0, 1500);
+CALL INIT_RELATION("豊姫", "幽幽子", 0, 1500);
+CALL INIT_RELATION("幽幽子", "美鈴", 0, 1500);
+CALL INIT_RELATION("美鈴", "幽幽子", 0, 1500);
+CALL INIT_RELATION("豊姫", "美鈴", 0, 1500);
+CALL INIT_RELATION("美鈴", "豊姫", 0, 1500);
+
+;-- 藍、紫与華扇、永琳、幽幽子、豊姫、美鈴全部0，1500
+CALL INIT_RELATION("藍", "華扇", 0, 1500);
+CALL INIT_RELATION("華扇", "藍", 0, 1500);
+CALL INIT_RELATION("藍", "永琳", 0, 1500);
+CALL INIT_RELATION("永琳", "藍", 0, 1500);
+CALL INIT_RELATION("藍", "幽幽子", 0, 1500);
+CALL INIT_RELATION("幽幽子", "藍", 0, 1500);
+CALL INIT_RELATION("藍", "豊姫", 0, 1500);
+CALL INIT_RELATION("豊姫", "藍", 0, 1500);
+CALL INIT_RELATION("藍", "美鈴", 0, 1500);
+CALL INIT_RELATION("美鈴", "藍", 0, 1500);
+CALL INIT_RELATION("紫", "華扇", 0, 1500);
+CALL INIT_RELATION("華扇", "紫", 0, 1500);
+CALL INIT_RELATION("紫", "永琳", 0, 1500);
+CALL INIT_RELATION("永琳", "紫", 0, 1500);
+CALL INIT_RELATION("紫", "幽幽子", 0, 1500);
+CALL INIT_RELATION("幽幽子", "紫", 0, 1500);
+CALL INIT_RELATION("紫", "豊姫", 0, 1500);
+CALL INIT_RELATION("豊姫", "紫", 0, 1500);
+CALL INIT_RELATION("紫", "美鈴", 0, 1500);
+CALL INIT_RELATION("美鈴", "紫", 0, 1500);
+
+;-- 藍与紫之间500，0
+CALL INIT_RELATION("藍", "紫", 500, 0);
+CALL INIT_RELATION("紫", "藍", 500, 0);
+
+
+CALL INIT_ALLIANCE_BY_NAME("紫", "藍", 100) 
+;同盟関係
+
+
+PRINTFORML 是否要将所有角色的「野心」属性重置为0,
+PRINTFORML 以防止出现叛乱？（推荐）
+    CALL ASK_YN("是", "否")
+    
+    IF RESULT == 0 ; 选择"是"
+        FOR LOCAL:0, 0, CHARANUM
+            IF LOCAL:0 != MASTER
+                ABL:(LOCAL:0):99 = 0
+            ENDIF
+        NEXT
+        
+        PRINTFORMW 已将所有角色的「野心」属性重置为0（MASTER除外）
+		PRINTFORMW 
+    ELSE
+        PRINTFORMW 保持原有野心值不变
+		PRINTFORMW 
+    ENDIF
+
+
+;-------------------------------------------------
+;定例イベント
+;ターンエンド時に呼び出される
+;-------------------------------------------------
+@SCENARIO_EVENT_62
+    #DIM 玩家势力ID
+
+    #DIM 紫
+    #DIM 藍
+    #DIM 美鈴
+    #DIM 豊姫
+    #DIM 幽幽子
+    #DIM 阿求
+    #DIM 永琳
+    #DIM 勇儀
+    #DIM 華扇
+    #DIM 四季映姫
+
+    紫 = NAME_TO_CHARA("紫")
+    藍 = NAME_TO_CHARA("藍")
+    美鈴 = NAME_TO_CHARA("美鈴")
+    豊姫 = NAME_TO_CHARA("豊姫")
+    幽幽子 = NAME_TO_CHARA("幽幽子")
+    阿求 = NAME_TO_CHARA("阿求")
+    永琳 = NAME_TO_CHARA("永琳")
+    勇儀 = NAME_TO_CHARA("勇儀")
+    華扇 = NAME_TO_CHARA("華扇")
+    四季映姫 = NAME_TO_CHARA("四季映姫")
+
+    ; 获取玩家势力信息
+    玩家势力ID = CFLAG:MASTER:所属
+
+    IF DAY == 1
+
+        PRINTFORML 察看开局介绍?
+        CALL ASK_YN("是", "否")
+
+        IF RESULT == 0 ; 选择"是"
+
+            IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 紫
+
+
+             SETCOLOR 0x00557f
+            PRINTFORML 美利坚合众国：1937，跨越卢比孔河
+            RESETCOLOR
+            PRINTFORMW 1937年，美利坚合众国（United States of America），这台曾经驱动世界运转的庞大工业机器正从内部解体。
+            PRINTFORMW 旷日持久的经济大萧条掏空了联邦的财政，接连的政治妥协彻底葬送了宪政体制的权威。
+            PRINTFORM 当罢工潮与暴力冲突席卷全国，
+            SETCOLOR 0x00557f
+            PRINTFORM 麦克阿瑟将军
+            RESETCOLOR
+            PRINTFORMW 下达了进军华盛顿的命令，强行解散了瘫痪的民选政府。
+            PRINTFORM 昔日的共和国就此不复存在，取而代之的是由
+            SETCOLOR 0x00557f
+            PRINTFORM 联邦军
+            RESETCOLOR
+            PRINTFORMW 主导的全国紧急状态与军法管制。
+
+
+            SETCOLOR 0x00557f
+            PRINTFORML 权力的撕裂
+            RESETCOLOR
+            PRINTFORM 虽然
+            SETCOLOR 0x00557f
+            PRINTFORM 军政府
+            RESETCOLOR
+            PRINTFORMW 宣称这是为了挽救国家的必要之恶，但这把刺刀同样划破了合众国最后的合法性外衣。
+            PRINTFORMW 宪法的废止导致大量温和派文官与地方官僚公开抗命，联邦机器在许多州陷入停摆。
+            PRINTFORMW 东海岸的金融寡头与旧军阀勉强维持着同盟，但这种结合建立在对暴民政治的共同恐惧之上，而非对新政权的忠诚。
+            PRINTFORMW 在军队内部，将官之间因政治立场的不同产生了深刻的裂痕，一部分军官拒绝向独裁者效忠，导致部队成建制地分裂。
+            PRINTFORMW 庞大的常备军虽然装备精良，但士气低迷，且必须面对向昨日的同胞开枪的残酷现实。
+
+            SETCOLOR 0x00557f
+            PRINTFORML 四面楚歌的帝国
+            RESETCOLOR
+            PRINTFORM 曾经辽阔的版图已经四分五裂。五大湖的工业核心地带落入
+            SETCOLOR 0xaa0000
+            PRINTFORM 工团主义者
+            RESETCOLOR
+            PRINTFORMW 之手，切断了联邦的钢铁与重装备命脉。
+            PRINTFORM 密西西比河以南的农业区被
+            SETCOLOR 0x00aa7f
+            PRINTFORM 联盟国
+            RESETCOLOR
+            PRINTFORMW 占据，阻断了从墨西哥湾输入的资源。
+            PRINTFORM 西部的广袤腹地则被拥兵自重的
+            SETCOLOR 0x00aaff
+            PRINTFORM 地方军阀
+            RESETCOLOR
+            PRINTFORM 和西海岸的
+            SETCOLOR 0xfcff58
+            PRINTFORM 分离主义者
+            RESETCOLOR
+            PRINTFORMW 瓜分。
+            PRINTFORM 即使在传统上最忠诚的东北部，
+            SETCOLOR 0x00aa00
+            PRINTFORM 新英格兰自治领
+            RESETCOLOR
+            PRINTFORMW 也倒向了外国势力的庇护。
+            PRINTFORMW 华盛顿的控制区被压缩在从马里兰到大平原的狭长地带，面临多线作战、战线过长与战略纵深锐减的致命威胁。
+
+            SETCOLOR 0x00557f
+            PRINTFORML 铁血与废墟
+            RESETCOLOR
+            PRINTFORMW 1937年的合众国站在了历史的十字路口。它不再是一个民主国家，而是一座庞大的兵营。
+            PRINTFORMW 面对遍布旧大陆的叛乱，单纯的防御只会带来慢性死亡。
+            PRINTFORM 要想重建美利坚的霸权，
+            SETCOLOR 0x00557f
+            PRINTFORM 麦克阿瑟
+            RESETCOLOR
+            PRINTFORMW 必须彻底摧毁所有的反叛政权，用军法与火力重新丈量这片土地。
+            SETCOLOR 0x00557f
+            PRINTFORMW 在旧时代的灰烬上，只有刺刀和履带能够铸就新的秩序。
+            RESETCOLOR
+            PRINTFORMW
+
+            SETCOLOR 0x00557f
+            PRINTFORMW
+            PRINTBUTTON "[合众国万岁!!]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+
+            ELSEIF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 藍
+
+            SETCOLOR 0x00aaff
+            PRINTFORML 西部军指挥中心：1937，落基山脉的铁幕
+            RESETCOLOR
+            PRINTFORM 随着华盛顿宪政的崩溃与
+            SETCOLOR 0x00557f
+            PRINTFORM 麦克阿瑟
+            RESETCOLOR
+            PRINTFORMW 夺权，原美国西部军区演变为一个庞大且高度自治的军事实体。
+            PRINTFORMW 依托落基山脉的天然壁垒与大平原的广阔纵深，丹佛的将领们接管了数个州的行政权力。
+            PRINTFORMW 他们收编了失去联邦指挥的常备军、国民警卫队以及地方武装，形成了一股不可忽视的区域霸权。
+            PRINTFORM 这个由
+            SETCOLOR 0x00aaff
+            PRINTFORM 军阀
+            RESETCOLOR
+            PRINTFORMW 统治的政权拒绝向任何人低头，他们依靠铁腕军法与战前储备的庞大军火库，在美利坚的腹地划出了一道不可逾越的边界。
+
+            SETCOLOR 0x00aaff
+            PRINTFORML 巨兽的内耗
+            RESETCOLOR
+            PRINTFORM 尽管
+            SETCOLOR 0x00aaff
+            PRINTFORM 西部军
+            RESETCOLOR
+            PRINTFORMW 拥有庞大的领土和数以十万计的武装力量，但其内部的结构性缺陷同样惊人。
+            PRINTFORMW 指挥系统由多位强势将领共同把持，丹佛司令部的命令往往需要经过层层妥协才能到达基层连队。
+            PRINTFORMW 各个战区的长官为了争夺有限的物资和补给配额，暗中扣留税收、囤积军火，地方军阀化的趋势愈演愈烈。
+            PRINTFORMW 经济方面，该地区虽然拥有丰富的农业和矿产资源，却极度缺乏将这些资源转化为重型武器的重工业基地。
+            PRINTFORMW 装甲车辆的零件、航空燃油和无烟火药的产量远远无法满足大规模战争的消耗，
+			PRINTFORMW 军工体系的脆弱成为了悬在指挥官们头顶的达摩克利斯之剑。
+
+            SETCOLOR 0x00aaff
+            PRINTFORML 群狼环伺的边疆
+            RESETCOLOR
+            PRINTFORMW 西部军的战略处境犹如一个被压缩的火药桶。
+            PRINTFORM 在东部的大平原上，他们必须同时应对
+            SETCOLOR 0x00557f
+            PRINTFORM 联邦军主力
+            RESETCOLOR
+            PRINTFORM 的机械化推进以及
+            SETCOLOR 0xaa0000
+            PRINTFORM 工团民兵
+            RESETCOLOR
+            PRINTFORMW 漫山遍野的渗透。
+            PRINTFORM 在西方，内华达山脉的隘口正面临
+            SETCOLOR 0xfcff58
+            PRINTFORM 太平洋国
+            RESETCOLOR
+            PRINTFORMW 国民警卫队的不断蚕食。
+            PRINTFORM 在南方，
+            SETCOLOR 0x0076b1
+            PRINTFORM 德克萨斯
+            RESETCOLOR
+            PRINTFORMW 的武装正在集结，试图夺取至关重要的铁路枢纽和产油区。
+            PRINTFORMW 这是一场没有盟友的战争，漫长的防线迫使西部军必须将兵力分散在成百上千个公路节点与山地要塞之中。
+
+            SETCOLOR 0x00aaff
+            PRINTFORML 铁血的抉择
+            RESETCOLOR
+            PRINTFORMW 1937年的西部军指挥中心，正处在破茧成蝶或分崩离析的边缘。
+            PRINTFORMW 他们掌握着改变北美大陆格局的筹码，但每一步都伴随着粉身碎骨的风险。
+            PRINTFORM 指挥官们必须做出战略决断：是挥师东进，与各方势力争夺
+            SETCOLOR 0x00557f
+            PRINTFORM 华盛顿
+            RESETCOLOR
+            PRINTFORM 的正统；还是向西扩张，吞并
+            SETCOLOR 0xfcff58
+            PRINTFORM 太平洋国
+            RESETCOLOR
+            PRINTFORMW 建立一个独立的西部帝国？
+            SETCOLOR 0x00aaff
+            PRINTFORMW 在这片被火药味浸透的荒原上，真理只存在于大口径重炮的射程之内。
+            RESETCOLOR
+            PRINTFORMW
+
+            SETCOLOR 0x00aaff
+            PRINTFORMW
+            PRINTBUTTON "[保持警惕，坚守防线!!]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+			
+			ELSEIF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 美鈴
+
+            SETCOLOR 0xaa0000
+            PRINTFORML 美利坚工团：1937，赤色的底特律
+            RESETCOLOR
+            PRINTFORMW 在大萧条的十年里，五大湖区的钢铁厂与装配线孕育了北美大陆最庞大的产业工人阶级。
+            PRINTFORM 面对资方的残酷剥削与
+            SETCOLOR 0x00557f
+            PRINTFORM 华盛顿
+            RESETCOLOR
+            PRINTFORMW 的武装镇压，工会系统逐渐从经济维权转向了激进的政治暴动。
+            PRINTFORM 当内战的第一枪打响，数以百万计的
+            SETCOLOR 0xaa0000
+            PRINTFORM 工团主义者
+            RESETCOLOR
+            PRINTFORMW 响应了总罢工的号召，他们封锁了铁路，占领了兵工厂，将锈带城市连成了一片红色的海洋。
+            PRINTFORMW 芝加哥的联合工会推翻了州政府，宣布建立美利坚第一个无产阶级共和国，接管了这片大陆百分之四十以上的重工业产能。
+
+
+            SETCOLOR 0xaa0000
+            PRINTFORML 革命的阵痛
+            RESETCOLOR
+            PRINTFORM 虽然
+            SETCOLOR 0xaa0000
+            PRINTFORM 革命政府
+            RESETCOLOR
+            PRINTFORMW 掌握着惊人的工业底蕴，但其政权结构极其松散。
+            PRINTFORMW 工人委员会、激进的无政府主义者以及主张集权的总工会官僚在代表大会上争论不休，导致行政效率低下。
+            PRINTFORMW 民兵组织虽然人数众多且士气高昂，但缺乏专业的军官团，战术素养与组织度远不及正规军。
+            PRINTFORMW 农业问题同样致命。革命政权控制区集中在工业城市带，大平原的粮仓大多被敌对势力切断。
+            PRINTFORM 如何在镇压内部反革命破坏的同时，将各自为战的工人纠察队整编为一支现代化的
+            SETCOLOR 0xaa0000
+            PRINTFORM 红军
+            RESETCOLOR
+            PRINTFORMW ，是摆在芝加哥面前的首要难题。
+
+            SETCOLOR 0xaa0000
+            PRINTFORML 铁壁的包围
+            RESETCOLOR
+            PRINTFORMW 在地缘战略上，五大湖区是一座被反动势力包围的孤岛。
+            PRINTFORM 南方，
+            SETCOLOR 0x00aa7f
+            PRINTFORM 联盟国
+            RESETCOLOR
+            PRINTFORMW 的民粹武装正在向俄亥俄河谷推进，试图夺取煤矿区。
+            PRINTFORM 东方，
+            SETCOLOR 0x00557f
+            PRINTFORM 联邦军主力
+            RESETCOLOR
+            PRINTFORMW 正集结装甲师，准备重新打通前往工业心脏的走廊。
+            PRINTFORM 甚至在北方边境，
+            SETCOLOR 0x00aa00
+            PRINTFORM 外国干涉军
+            RESETCOLOR
+            PRINTFORMW 也陈兵大湖区，随时准备越界扼杀这场革命。
+            PRINTFORMW 没有国际社会的承认，没有稳固的海外贸易线，革命政府必须完全依靠内线作战与有限的资源来抵御多条战线上的围剿。
+
+            SETCOLOR 0xaa0000
+            PRINTFORML 熔炉的考验
+            RESETCOLOR
+            PRINTFORMW 1937年的美利坚工团，是人类历史上空前的社会实验，也是一台庞大而粗糙的战争机器。
+            PRINTFORMW 妥协与退让已无可能，芝加哥的领袖们必须以最强硬的手腕统一指挥权，将流水线上的钢铁全部转化为倾泻的弹药。
+            PRINTFORM 想要建立新世界，
+            SETCOLOR 0xaa0000
+            PRINTFORM 无产阶级
+            RESETCOLOR
+            PRINTFORMW 唯有用刺刀粉碎所有的枷锁，将革命的红旗插满整个美洲大陆。
+            SETCOLOR 0xaa0000
+            PRINTFORMW 轰鸣的锻炉已经点燃，要么将旧世界化为灰烬，要么在反动派的绞肉机中彻底粉碎。
+            RESETCOLOR
+            PRINTFORMW
+
+            SETCOLOR 0xaa0000
+            PRINTFORMW
+            PRINTBUTTON "[打碎锁链，武装保卫工会!!]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+            ELSEIF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 豊姫
+
+            SETCOLOR 0x00aa00
+            PRINTFORML 新英格兰自治领：1937，婆罗门的交易
+            RESETCOLOR
+            PRINTFORMW 当内战的炮火摧毁了华盛顿的宪政，东北部六州的传统精英们作出了一个务实而冷酷的决定。
+            PRINTFORMW 为了避免新英格兰的金融中心与精密工业区沦为各路军阀的交火地带，波士顿的财阀与政客向北方的帝国递交了求援信。
+            PRINTFORM 在英国皇家海军的火炮掩护与加拿大军队的实质性占领下，
+            SETCOLOR 0x00aa00
+            PRINTFORM 自治领政府
+            RESETCOLOR
+            PRINTFORMW 宣告成立。
+            PRINTFORM 这片土地暂时躲过了战火的摧残，但也标志着合众国建国以来的根基被彻底背叛，沦为
+            SETCOLOR 0x00aa00
+            PRINTFORM 外国势力
+            RESETCOLOR
+            PRINTFORMW 的附庸。
+
+
+
+            SETCOLOR 0x00aa00
+            PRINTFORML 妥协的毒药
+            RESETCOLOR
+            PRINTFORM
+            SETCOLOR 0x00aa00
+            PRINTFORM 自治领
+            RESETCOLOR
+            PRINTFORMW 的内部统治建立在极度脆弱的阶级平衡与民族自尊的丧失之上。
+            PRINTFORMW 资产得到了保全，银行家与实业家们在总督府的晚宴上推杯换盏，但底层民众却面临着严重的失业与通货膨胀。
+            PRINTFORMW 宪法的废止和宗主国直接干预的军事戒严，激起了当地浓厚的反抗情绪。
+            PRINTFORMW 本土的国民警卫队被强行改编为附庸军，军官们不得不接受外国顾问的颐指气使。
+            PRINTFORM 在波士顿的街头，抗议总督统治的游行此起彼伏，而镇压这些暴动进一步消耗了
+            SETCOLOR 0x00aa00
+            PRINTFORM 自治政府
+            RESETCOLOR
+            PRINTFORMW 仅剩的政治信誉。
+
+            SETCOLOR 0x00aa00
+            PRINTFORML 帝国的前哨
+            RESETCOLOR
+            PRINTFORMW 新英格兰被死死绑在了宗主国的战略战车上，成为了帝国干涉北美事务的跳板。
+            PRINTFORM 东方是大西洋舰队的巡逻区，西方和南方则是陷入癫狂的
+            SETCOLOR 0x00557f
+            PRINTFORM 联邦残军
+            RESETCOLOR
+            PRINTFORM 和
+            SETCOLOR 0xaa0000
+            PRINTFORM 工团民兵
+            RESETCOLOR
+            PRINTFORMW 。
+            PRINTFORM 纽约市的独立使得南下的陆地走廊变得极其不确定。
+            PRINTFORM 华盛顿的
+            SETCOLOR 0x00557f
+            PRINTFORM 麦克阿瑟
+            RESETCOLOR
+            PRINTFORM 视波士顿为卖国贼，而
+            SETCOLOR 0xaa0000
+            PRINTFORM 芝加哥的工人
+            RESETCOLOR
+            PRINTFORMW 则试图向边境输出革命。
+            PRINTFORM 宗主国不仅要求新英格兰提供工业产能与兵员，更将其作为缓冲带，一旦局势恶化，
+            SETCOLOR 0x00aa00
+            PRINTFORM 这里的驻军
+            RESETCOLOR
+            PRINTFORMW 必将成为第一批消耗品。
+
+            SETCOLOR 0x00aa00
+            PRINTFORML 钢索的尽头
+            RESETCOLOR
+            PRINTFORMW 1937年的新英格兰，是一座用主权换取和平的避难所。
+            PRINTFORMW 在列强的夹缝中求生，自治领的文官们必须在榨取本地资源与维持社会稳定之间寻找极端的平衡。
+            PRINTFORM 是彻底倒向帝国，成为重返北美的远征军桥头堡，还是在内战的乱局中寻找机会，重新确立一个独立的
+            SETCOLOR 0x00aa00
+            PRINTFORM 东北部共和国
+            RESETCOLOR
+            PRINTFORMW ？
+            SETCOLOR 0x00aa00
+            PRINTFORMW 当自由女神像的阴影下堆满尸体，用黄金买来的中立终将被战火彻底吞噬。
+            RESETCOLOR
+            PRINTFORMW
+
+            SETCOLOR 0x00aa00
+            PRINTFORMW
+            PRINTBUTTON "[为了和平与繁荣，服从总督指示!!]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+			
+			            ELSEIF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 永琳
+
+            SETCOLOR 0xfcff58
+            PRINTFORML 美利坚太平洋国：1937，金门大桥的倒影
+            RESETCOLOR
+            PRINTFORM 当
+            SETCOLOR 0x00557f
+            PRINTFORM 麦克阿瑟
+            RESETCOLOR
+            PRINTFORMW 的戒严令彻底撕裂了华盛顿的宪法，西海岸的进步主义者与州政府拒绝向军政府低头。
+            PRINTFORM 凭借着浩瀚的太平洋与高耸的落基山脉作为天然屏障，从西雅图到洛杉矶的自由派政客联合了宣布中立的太平洋舰队，共同成立了
+            SETCOLOR 0xfcff58
+            PRINTFORM 太平洋国
+            RESETCOLOR
+            PRINTFORMW 。
+            PRINTFORMW 这个自诩为真正合众国法统继承者的政权，在加州充沛的农业产出与西海岸繁荣的航运基础上，勉强拼凑出了一个庞大但结构畸形的防御同盟。
+
+            SETCOLOR 0xfcff58
+            PRINTFORML 畸形的巨兽
+            RESETCOLOR
+            PRINTFORMW 萨克拉门托的文官政府从一开始就受制于其复杂的内部联盟。
+            PRINTFORM 掌控着绝对火力的
+            SETCOLOR 0xfcff58
+            PRINTFORM 海军将领
+            RESETCOLOR
+            PRINTFORMW 与主张自由主义的民选议员在预算和军事指挥权上摩擦不断。
+            PRINTFORMW 好莱坞的资本家、旧金山的码头工会与西雅图的航空巨头各自拉拢议员，将政府的资源切割成无数个利益区块。
+            PRINTFORM 更为致命的是陆军的匮乏——随着正规军在落基山脉以东化为拥兵自重的
+            SETCOLOR 0x00aaff
+            PRINTFORM 军阀
+            RESETCOLOR
+            PRINTFORMW ，
+            SETCOLOR 0xfcff58
+            PRINTFORM 太平洋国
+            RESETCOLOR
+            PRINTFORMW 只能依靠缺乏重火力训练的国民警卫队、警察武装乃至武装矿工来填补漫长的边境防线。
+
+            SETCOLOR 0xfcff58
+            PRINTFORML 群山之外的烽火
+            RESETCOLOR
+            PRINTFORMW 尽管拥有北美最强大的舰队能够封锁整个西海岸，但战列舰的主炮无法跨越内华达山脉。
+            PRINTFORM 向东，丹佛的
+            SETCOLOR 0x00aaff
+            PRINTFORM 西部军
+            RESETCOLOR
+            PRINTFORMW 扼守着所有穿透落基山脉的铁路隘口，随时可能顺势冲下高原切断加州的陆路命脉。
+            PRINTFORM 向南，
+            SETCOLOR 0x0076b1
+            PRINTFORM 德克萨斯
+            RESETCOLOR
+            PRINTFORMW 的武装扩张使得边境摩擦日益升级。
+            PRINTFORMW 萨克拉门托面临着一个根本的战略困局：是倾尽全力翻越群山、干涉东部那场血肉横飞的绞肉机，
+			PRINTFORMW 还是利用舰队封闭海疆，彻底作为一个独立的太平洋共和国而存活。
+
+            SETCOLOR 0xfcff58
+            PRINTFORML 海权的界限
+            RESETCOLOR
+            PRINTFORMW 1937年的太平洋国，繁华的外表下隐藏着致命的软弱。
+            PRINTFORMW 当大陆上的其余势力在战壕中完成血腥的军事整合，单纯的防守与退让只会迎来最终的毁灭。
+            PRINTFORM 无论是重建一个覆盖两洋的合众国，还是永远脱离
+            SETCOLOR 0x00557f
+            PRINTFORM 东海岸
+            RESETCOLOR
+            PRINTFORMW 的阴影，
+            SETCOLOR 0xfcff58
+            PRINTFORM 进步主义者
+            RESETCOLOR
+            PRINTFORMW 都必须迫使海军与陆军达成妥协，将西海岸的造船厂与拖拉机厂全部转入残酷的战时体制。
+            SETCOLOR 0xfcff58
+            PRINTFORMW 若无法在落基山脉以东建立立足点，这座镀金的避风港终将在这场乱世中被暴力碾碎。
+            RESETCOLOR
+            PRINTFORMW
+            PRINTBUTTON "[坚守西海岸，保卫民主法统!!]", 0
+            PRINTFORMW
+            INPUT
+
+            ELSEIF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 華扇
+
+            SETCOLOR 0x00aa7f
+            PRINTFORML 美利坚联盟国：1937，密西西比的狂飙
+            RESETCOLOR
+            PRINTFORM 随着联邦的解体，休伊朗的民粹主义运动如同洪水般席卷了中东部到路易斯安娜的广袤农业带。
+            PRINTFORM 当
+            SETCOLOR 0x00aa7f
+            PRINTFORM “分享财富”
+            RESETCOLOR
+            PRINTFORMW 的口号转化为实际的武装夺权，新奥尔良的电台宣告了联盟国的成立。
+            PRINTFORM 然而，这个政权立刻遭到了东部深南各州旧精英阶层的背叛——为了保卫传统的种族隔离制度与庄园主的特权，他们分裂并在亚特兰大建立了
+            SETCOLOR 0xffffff
+            PRINTFORM 宪政国
+            RESETCOLOR
+            PRINTFORMW 。
+            PRINTFORM 这迫使
+            SETCOLOR 0x00aa7f
+            PRINTFORM 休伊朗的政权
+            RESETCOLOR
+            PRINTFORMW 被压缩在密西西比河的中下游流域，成为了一个被狂热信徒与泥泞水网拼凑起来的四战之地。
+
+            SETCOLOR 0x00aa7f
+            PRINTFORML 泥足的巨人
+            RESETCOLOR
+            PRINTFORM
+            SETCOLOR 0x00aa7f
+            PRINTFORM 联盟国
+            RESETCOLOR
+            PRINTFORMW 的军事力量建立在极其狂热但缺乏纪律的民兵武装——“一分钟人”之上。
+            PRINTFORMW 大批失去土地的白人佃农与失业工人扛着猎枪涌入军队，但他们极度缺乏专业的军官团与后勤参谋。
+            PRINTFORMW 经济上，由于东部皮德蒙特高原的丢失，联盟国丧失了南方仅有的几处成规模的纺织与军工产业，只能依靠没收外国资产和控制密西西比河航运来勉强筹集军费。
+            PRINTFORMW 在意识形态上，休伊朗试图用经济民粹主义跨越种族与阶级的鸿沟，但这与底层白人民兵根深蒂固的种族排斥观念产生了剧烈的撕裂，地方治安往往沦为失控的私刑集会。
+
+            SETCOLOR 0x00aa7f
+            PRINTFORML 四面楚歌的河谷
+            RESETCOLOR
+            PRINTFORMW 在地缘上，联盟国几乎没有任何安全的战略纵深。
+            PRINTFORM 东方，
+            SETCOLOR 0xffffff
+            PRINTFORM 宪政国
+            RESETCOLOR
+            PRINTFORMW 的军队装备精良且由老派军官指挥，随时准备沿着铁路线向西推进，剿灭这个他们眼中的异端。
+            PRINTFORM 北方，俄亥俄河谷的工厂区正在向外吐出成群的
+            SETCOLOR 0xaa0000
+            PRINTFORM 工团民兵
+            RESETCOLOR
+            PRINTFORMW ，双方在矿区与河流渡口展开了血腥的拉锯战。
+            PRINTFORM 更北方，
+            SETCOLOR 0x00557f
+            PRINTFORM 联邦残军
+            RESETCOLOR
+            PRINTFORMW 正试图顺流而下，重新打通墨西哥湾的入海口。
+            PRINTFORM 就连西侧的
+            SETCOLOR 0x0076b1
+            PRINTFORM 德克萨斯
+            RESETCOLOR
+            PRINTFORMW 也在陈兵边境，觊觎着路易斯安娜的炼油设施。
+
+            SETCOLOR 0x00aa7f
+            PRINTFORML 孤注一掷的狂热
+            RESETCOLOR
+            PRINTFORMW 1937年的美利坚联盟国，是一场没有退路的民粹主义豪赌。
+            PRINTFORM 没有现代化的装甲兵，没有稳固的工业底座，
+            SETCOLOR 0x00aa7f
+            PRINTFORM 新奥尔良的领袖
+            RESETCOLOR
+            PRINTFORMW 只能依靠震耳欲聋的广播演讲来维持前线即将崩溃的防线。
+            PRINTFORM 要想在这个群狼环伺的绞肉机中存活，他们必须用最残酷的手段整合资源，肃清内部的动摇者，将数百万人绑在
+            SETCOLOR 0x00aa7f
+            PRINTFORM “分享财富”
+            RESETCOLOR
+            PRINTFORMW 的战车上。
+            SETCOLOR 0x00aa7f
+            PRINTFORMW 密西西比河的河水已经被鲜血染红，唯有彻底粉碎所有的封锁，联盟国才能免于在各方夹击下灰飞烟灭的命运。
+            RESETCOLOR
+            PRINTFORMW
+            PRINTBUTTON "[人人皆是国王，前进!!]", 0
+            PRINTFORMW
+            INPUT
+			
+			ELSEIF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 幽幽子
+
+            SETCOLOR 0xffffff
+            PRINTFORML 美利坚宪政国：1937，旧南方的堡垒
+            RESETCOLOR
+            PRINTFORM 当
+            SETCOLOR 0x00aa7f
+            PRINTFORM 休伊朗
+            RESETCOLOR
+            PRINTFORMW 的民粹狂潮席卷密西西比河谷，深南各州的传统权力结构面临着彻底崩盘的威胁。
+            PRINTFORM 为了保卫大庄园主的财产权与根深蒂固的种族隔离制度，佐治亚、南卡罗来纳等地的旧民主党政客、保守派法官与
+            SETCOLOR 0xffffff
+            PRINTFORM 三K党
+            RESETCOLOR
+            PRINTFORMW 高层在亚特兰大达成了政治结盟。
+            PRINTFORM 他们切断了与华盛顿的联系，拒绝承认新奥尔良的权威，宣布成立
+            SETCOLOR 0xffffff
+            PRINTFORM 美利坚宪政国
+            RESETCOLOR
+            PRINTFORMW 。
+            PRINTFORM 这个政权宣称自己是美国建国宪法的唯一捍卫者，其实质却是由
+            SETCOLOR 0xffffff
+            PRINTFORM 寡头阶层
+            RESETCOLOR
+            PRINTFORMW 维持的极端保守派军管区。
+
+            SETCOLOR 0xffffff
+            PRINTFORML 枯朽的根基
+            RESETCOLOR
+            PRINTFORM
+            SETCOLOR 0xffffff
+            PRINTFORM 亚特兰大
+            RESETCOLOR
+            PRINTFORMW 的统治建立在极其高压的内部肃清之上。
+            PRINTFORMW 政治上，寡头们将一切反对声音斥为颠覆，私刑处决替代了司法程序，治安队在夜间肆意袭击温和派的居所。
+            PRINTFORMW 经济上，宪政国严重依赖皮德蒙特高原的低端纺织业与大面积的经济作物农场，极度缺乏制造重机枪、火炮与装甲车辆的重工业生产线。
+            PRINTFORM 更致命的内部危机来自于人口结构——极端隔离政策与无差别的剥削最终点燃了火药桶，大批黑人佃农与工人拿起了武器，在核心控制区内掀起了声势浩大的
+            SETCOLOR 0x800080
+            PRINTFORM 黑带起义
+            RESETCOLOR
+            PRINTFORMW 。
+            PRINTFORMW 这迫使宪政国不得不将大量正规军部署在后方，用于绞杀游击队与封锁暴动县区。
+
+            SETCOLOR 0xffffff
+            PRINTFORML 绞肉机的核心
+            RESETCOLOR
+            PRINTFORMW 宪政国深陷地缘战略的死亡地带。
+            PRINTFORM 向西，
+            SETCOLOR 0x00aa7f
+            PRINTFORM 联盟国
+            RESETCOLOR
+            PRINTFORMW 的狂热民兵正越过阿巴拉契亚山脉的余脉，试图夺取兵工厂与铁路枢纽。
+            PRINTFORM 向北，
+            SETCOLOR 0x00557f
+            PRINTFORM 联邦残军
+            RESETCOLOR
+            PRINTFORM 与
+            SETCOLOR 0xaa0000
+            PRINTFORM 工团先锋队
+            RESETCOLOR
+            PRINTFORMW 沿着东海岸与河谷双线推进，压迫着宪政国脆弱的北方防线。
+            PRINTFORMW 没有舰队掩护的漫长海岸线更是暴露在敌对海军的炮口之下。
+            PRINTFORMW 尽管旧派军官团拥有出色的战术素养与军事经验，但在这场多线消耗战中，兵员的枯竭与弹药的匮乏正在不可逆转地榨干这支军队的最后一滴血。
+
+            SETCOLOR 0xffffff
+            PRINTFORML 铁腕的终局
+            RESETCOLOR
+            PRINTFORMW 1937年的美利坚宪政国，是一座建立在火山口上的堡垒。
+            PRINTFORM 旧南方的体面已经被撕碎，
+            SETCOLOR 0xffffff
+            PRINTFORM 寡头们
+            RESETCOLOR
+            PRINTFORMW 必须彻底摒弃一切温和手段，将所有的资源强制投入军工生产，并以最冷酷的手段彻底扑灭后方的烈火。
+            SETCOLOR 0xffffff
+            PRINTFORMW 面对四面八方的围剿，宪政国唯有在废墟中铸就绝对的铁腕，才能在这场末日狂潮中延续其旧日的统治。
+            RESETCOLOR
+            PRINTFORMW
+            PRINTBUTTON "[捍卫传统，誓死不退!!]", 0
+            PRINTFORMW
+            INPUT
+
+            ELSEIF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 勇儀
+
+            SETCOLOR 0x0076b1
+            PRINTFORML 德克萨斯共和国：1937，黑金与钢铁
+            RESETCOLOR
+            PRINTFORM 随着华盛顿中央集权的崩塌，
+            SETCOLOR 0x0076b1
+            PRINTFORM 孤星共和国
+            RESETCOLOR
+            PRINTFORMW 的旗帜在奥斯汀的议会大厦前重新升起。
+            PRINTFORMW 这并非出于对旧邦联的怀念，而是源于资本与生存的绝对诉求。
+            PRINTFORM 德克萨斯的石油大亨、大型牧场主与接管了武库的国民警卫队将领组成了紧急状态委员会，宣布
+            SETCOLOR 0x0076b1
+            PRINTFORM 德克萨斯
+            RESETCOLOR
+            PRINTFORMW 脱离这场撕裂北美的内战，成为一个独立的主权国家。
+            PRINTFORMW 凭借着休斯敦喷涌的黑色黄金与达拉斯庞大的金融储备，这片广袤的土地迅速成为了各方势力觊觎的宝库，同时也蜕变成为一台独立运作的战争机器。
+
+            SETCOLOR 0x0076b1
+            PRINTFORML 寡头的算盘
+            RESETCOLOR
+            PRINTFORM
+            SETCOLOR 0x0076b1
+            PRINTFORM 德州政府
+            RESETCOLOR
+            PRINTFORMW 拥有全美最充裕的能源储备，但这笔财富本身即是动荡的根源。
+            PRINTFORMW 垄断石油资源的寡头要求政府不惜一切代价保护炼油厂与输油管道，而军方将领则坚持要求扩大征兵规模、优先武装边境巡逻队。
+            PRINTFORMW 在漫长的美墨边境线上，走私贩、难民潮与地方武装的摩擦日益加剧；在城市内部，掌握资本的旧家族与大量涌入的拉丁裔劳工社区之间关系紧张。
+            PRINTFORMW 德克萨斯能够买到世界各地的军火，但其自身缺乏生产精密火炮与航空发动机的工业体系，使得其军队在重型装备上高度依赖外部输血。
+
+            SETCOLOR 0x0076b1
+            PRINTFORML 扩张的诱惑
+            RESETCOLOR
+            PRINTFORMW 对于这片资源丰饶的独立领土而言，单纯的防御意味着坐以待毙。
+            PRINTFORM 北部，丹佛的
+            SETCOLOR 0x00aaff
+            PRINTFORM 西部军
+            RESETCOLOR
+            PRINTFORMW 扼守着落基山脉的通道，试图将手伸向德州的铁路线。
+            PRINTFORM 东部，
+            SETCOLOR 0x00aa7f
+            PRINTFORM 联盟国
+            RESETCOLOR
+            PRINTFORMW 的民兵正对路易斯安娜边界的产油区虎视眈眈，试图通过夺取油田来缓解其濒临崩溃的财政。
+            PRINTFORM 而西部的
+            SETCOLOR 0xfcff58
+            PRINTFORM 太平洋国
+            RESETCOLOR
+            PRINTFORMW 则试图封锁西南部的贸易通道。
+            PRINTFORMW 德克萨斯必须利用其庞大的战略资源作为筹码，不仅要武装起一支足以威慑邻国的装甲部队，还必须决定是结盟、干涉，还是冷眼旁观。
+
+            SETCOLOR 0x0076b1
+            PRINTFORML 荒野的霸权
+            RESETCOLOR
+            PRINTFORMW 1937年的德克萨斯，站在了建立地区霸权的门槛上。
+            PRINTFORM
+            SETCOLOR 0x0076b1
+            PRINTFORM 奥斯汀的决策者
+            RESETCOLOR
+            PRINTFORMW 不能再满足于仅仅充当一个依靠售卖原油度日的旁观者。
+            PRINTFORM 若要保住现有的财富，
+            SETCOLOR 0x0076b1
+            PRINTFORM 孤星之国
+            RESETCOLOR
+            PRINTFORMW 必须主动出击，利用石油换取的钢铁武装边境，甚至向北或向西拓展防卫圈。
+            SETCOLOR 0x0076b1
+            PRINTFORMW 在这片用火药与钻井机重新定义的荒野上，只有最冷酷的扩张才能保住黑金带来的主权。
+            RESETCOLOR
+            PRINTFORMW
+            PRINTBUTTON "[为了孤星，全副武装!!]", 0
+            PRINTFORMW
+            INPUT
+			
+			            ELSEIF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 阿求
+
+            SETCOLOR 0xababab
+            PRINTFORML 黑带起义：1937，燃烧的棉田
+            RESETCOLOR
+            PRINTFORM 当
+            SETCOLOR 0xffffff
+            PRINTFORM 亚特兰大的寡头们
+            RESETCOLOR
+            PRINTFORMW 为了保住旧南方的秩序而疯狂榨取后方资源时，积蓄了数十年的怒火终于在密西西比至阿拉巴马的广袤黑土带上彻底引爆。
+            PRINTFORMW 不堪忍受严酷私刑与强制劳动的黑人佃农与工人放下了棉花袋，拿起了走私的步枪与农具。
+            PRINTFORM 这不是一场有预谋的政变，而是一次为了生存与尊严而发动的无产者暴动。
+            SETCOLOR 0xababab
+            PRINTFORM 起义军
+            RESETCOLOR
+            PRINTFORMW 驱逐了种植园主与地方警察，在深南腹地生生撕开了一片不受旧秩序管辖的控制区，宣告了对这片土地的接管。
+
+            SETCOLOR 0xababab
+            PRINTFORML 泥土与火药
+            RESETCOLOR
+            PRINTFORM
+            SETCOLOR 0xababab
+            PRINTFORM 起义政权
+            RESETCOLOR
+            PRINTFORMW 面临着难以想象的物质匮乏。
+            PRINTFORMW 他们完全没有任何重工业基础与军工厂，武器弹药极其依赖对地方警局的缴获与极其危险的黑市走私。
+            PRINTFORMW 部队缺乏正规的军事编制，多由乡村牧师与退伍老兵依靠地方社区自发组织，难以执行大规模的阵地战。
+            PRINTFORMW 内部在战略目标上同样存在裂痕：一部分领袖主张在此地建立一个彻底独立的黑人共和国，
+			PRINTFORMW 而另一部分则希望呼应北方的革命，成为激进工团运动的一部分。
+            PRINTFORMW 没有税收系统，没有稳固的行政机构，这支武装只能依靠打土豪与没收庄园财产来维持每天的口粮。
+
+            SETCOLOR 0xababab
+            PRINTFORML 绝境的绞索
+            RESETCOLOR
+            PRINTFORMW 在地缘上，起义军深陷于绝对的死地。
+            PRINTFORM 他们的控制区完全被包围在
+            SETCOLOR 0xffffff
+            PRINTFORM 宪政国
+            RESETCOLOR
+            PRINTFORMW 的腹地，四周是布满铁丝网的封锁线与日夜巡逻的正规军。
+            PRINTFORM 失去财产的白人种植园主联合
+            SETCOLOR 0xffffff
+            PRINTFORM 三K党
+            RESETCOLOR
+            PRINTFORMW 组成了残酷的报复性民兵，对起义区边缘进行着无差别的扫荡。
+            PRINTFORM 西面，
+            SETCOLOR 0x00aa7f
+            PRINTFORM 联盟国
+            RESETCOLOR
+            PRINTFORMW 的武装同样对这场跨越种族的暴动充满敌意。
+            PRINTFORMW 没有出海口，没有战略纵深，每一次物资补给都必须用鲜血在封锁线上换取。
+
+            SETCOLOR 0xababab
+            PRINTFORML 破釜沉舟
+            RESETCOLOR
+            PRINTFORMW 1937年的黑带起义，没有妥协与投降的余地。
+            PRINTFORM 在压迫最深的地方，
+            SETCOLOR 0xababab
+            PRINTFORM 暴动者
+            RESETCOLOR
+            PRINTFORMW 只能依靠夜间游击战与全民皆兵的治安战来消耗敌人的有生力量。
+            PRINTFORM 要想不被重新戴上锁链，他们必须彻底摧毁
+            SETCOLOR 0xffffff
+            PRINTFORM 旧南方的战争机器
+            RESETCOLOR
+            PRINTFORMW ，将起义的火种烧向每一个种植园。
+            SETCOLOR 0xababab
+            PRINTFORMW 要么在血泊中建立起属于自己的应许之地，要么在反动派的绞肉机下被彻底屠杀殆尽。
+            RESETCOLOR
+            PRINTFORMW
+            PRINTBUTTON "[砸碎锁链，决不后退!!]", 0
+            PRINTFORMW
+            INPUT
+
+            ELSEIF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 四季映姫
+
+            SETCOLOR 0xffe20a
+            PRINTFORML 纽约市自由市：1937，钢索上的帝国
+            RESETCOLOR
+            PRINTFORM 当合众国在内战中分崩离析，这座掌控着北美最庞大金融资产的
+            SETCOLOR 0xffe20a
+            PRINTFORM “帝国之州”
+            RESETCOLOR
+            PRINTFORMW 选择了独自求生。
+            PRINTFORMW 华尔街的银行寡头、控制布鲁克林的工会领袖、以及五大黑手党家族在市政厅内达成了岌岌可危的权力分割协议。
+            PRINTFORM 他们切断了通往内陆的桥梁，依靠港口航运带来的巨额财富雇佣了庞大的私人安保部队与前正规军残部，宣布纽约市成为中立的
+            SETCOLOR 0xffe20a
+            PRINTFORM 自由市
+            RESETCOLOR
+            PRINTFORMW 。
+            PRINTFORMW 曼哈顿的高楼依然灯火通明，但这座建立在金钱与雇佣兵刺刀之上的城市国家，已经彻底脱离了大陆的秩序。
+
+            SETCOLOR 0xffe20a
+            PRINTFORML 畸形的繁华
+            RESETCOLOR
+            PRINTFORM
+            SETCOLOR 0xffe20a
+            PRINTFORM 市政委员会
+            RESETCOLOR
+            PRINTFORMW 的统治是一场日夜进行的分赃游戏。
+            PRINTFORMW 这座城市拥有令人窒息的财富与世界上最繁忙的深水港，但却没有任何农业腹地与重金属矿产。
+            PRINTFORMW 粮食、淡水乃至每一颗子弹都需要依靠海上贸易高价输入。
+            PRINTFORMW 内部治安处于崩溃的边缘：黑帮在地下控制着黑市与走私路线，
+			PRINTFORMW 激进工会随时准备在码头发动罢工，而资本家则将大批财富转移至海外账户。
+            PRINTFORMW 那些用高薪堆砌起来的雇佣兵只对黄金效忠，缺乏真正为保卫这座城市而死的信念。
+
+            SETCOLOR 0xffe20a
+            PRINTFORML 贪婪的围城
+            RESETCOLOR
+            PRINTFORMW 纽约市的繁华使其成为了所有交战方眼中的至宝。
+            PRINTFORM 北面，
+            SETCOLOR 0x00aa00
+            PRINTFORM 新英格兰自治领
+            RESETCOLOR
+            PRINTFORMW 的部队沿着哈德逊河谷部署，试图将这座城市吞并以充实其宗主国的金库。
+            PRINTFORM 西面与南面，
+            SETCOLOR 0xaa0000
+            PRINTFORM 芝加哥的工团先锋
+            RESETCOLOR
+            PRINTFORM 与
+            SETCOLOR 0x00557f
+            PRINTFORM 华盛顿的残军
+            RESETCOLOR
+            PRINTFORMW 都在摩拳擦掌，准备夺取这里的港口设施与工业设备。
+            PRINTFORMW 即便是海面上的外国舰队，也在借着“护侨”的名义游弋，随时准备强行介入。
+            PRINTFORMW 这是一座没有城墙的宝库，每一次外部势力的试探都让市政厅内的权力平衡产生剧烈的震荡。
+
+            SETCOLOR 0xffe20a
+            PRINTFORML 金币与子弹
+            RESETCOLOR
+            PRINTFORMW 1937年的纽约市，是一场盛大的倒计时。
+            PRINTFORM 依靠走钢丝般的外交斡旋与金钱收买，
+            SETCOLOR 0xffe20a
+            PRINTFORM 寡头们
+            RESETCOLOR
+            PRINTFORMW 勉强将战火挡在了斯塔滕岛之外。
+            PRINTFORM 但当真正的机械化部队开始推进，金币便无法再阻挡钢铁的履带。
+            SETCOLOR 0xffe20a
+            PRINTFORMW 这座孤岛要么彻底沦为某个强权的提款机，要么就必须用无尽的财富砸出一支足以威慑整个东海岸的铁血军团。
+            RESETCOLOR
+            PRINTFORMW
+            PRINTBUTTON "[报价吧，一切皆有代价!!]", 0
+            PRINTFORMW
+            INPUT
+
+            ENDIF
+
+        ENDIF
+
+    ENDIF
+
+
+
+
+

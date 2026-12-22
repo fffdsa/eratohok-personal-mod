@@ -1,0 +1,3234 @@
+﻿;-------------------------------------------------
+;シナリオ13
+;
+;-------------------------------------------------
+@SCENARIO_NAME_64
+
+RESULTS =  猩红帝国（EU1936）
+RETURN
+
+@SCENARIO_MAPSELECT_64
+
+MAPID '= "M_EU_1936"
+
+
+
+@SCENARIO_INTRO_64
+PRINTFORML
+SETCOLOR カラー_シアン
+RESETCOLOR
+PRINTFORML 
+PRINTFORMW 
+
+;ランダムキャラは選択に委ねる
+FLAG:OPランダムキャラ使用 = 0
+
+
+
+
+PRINTFORM 1918年签署于贡比涅森林的
+  SETCOLOR 0xdfdf00
+  PRINTFORM 停战协定
+  RESETCOLOR
+  PRINTFORML ，从未真正终结过任何仇恨。
+  PRINTFORML 那不过是旧大陆在流尽鲜血后，一场极其虚伪且短暂的二十年休战。
+  PRINTFORM 如今，建立在
+  SETCOLOR 0x404040
+  PRINTFORM 凡尔赛体系
+  RESETCOLOR
+  PRINTFORML 之上的旧有秩序正在不可逆转地崩塌。
+  PRINTFORM 在欧洲的腹地，
+  SETCOLOR 0x686868
+  PRINTFORM 极权主义的野兽
+  RESETCOLOR
+  PRINTFORML 已在经济大萧条的废墟中彻底苏醒。
+  PRINTFORML
+
+  PRINTFORM
+  SETCOLOR 0x686868
+  PRINTFORM 德意志
+  RESETCOLOR
+  PRINTFORML 撕毁了限制武装的条约，轰鸣的军工复合体正在全速锻造直指欧洲心脏的长矛；
+  PRINTFORM 罗马的独裁者则试图用毒气与坦克，在黄沙与地中海上拼凑出
+  SETCOLOR 0x55aa00
+  PRINTFORM 新罗马帝国
+  RESETCOLOR
+  PRINTFORML 的残缺版图。
+  PRINTFORM 面对法西斯极其露骨的扩张野心，昔日的
+  SETCOLOR 0x133eff
+  PRINTFORM 战胜国
+  RESETCOLOR
+  PRINTFORML 却陷入了令人窒息的麻木与内耗。
+  PRINTFORML
+
+  PRINTFORM
+  SETCOLOR 0x133eff
+  PRINTFORM 大英帝国
+  RESETCOLOR
+  PRINTFORML 在臃肿的殖民地体系与财政枯竭中疲于奔命，
+  PRINTFORM
+  SETCOLOR 0x133eff
+  PRINTFORM 法兰西
+  RESETCOLOR
+  PRINTFORM 则将国家的命运死死寄托于冰冷的
+  SETCOLOR 0x888888
+  PRINTFORM 马奇诺混凝土防线
+  RESETCOLOR
+  PRINTFORML 。
+  PRINTFORM 西方民主国家用饱受诟病的
+  SETCOLOR 0x404040
+  PRINTFORM 绥靖政策
+  RESETCOLOR
+  PRINTFORML ，一次次将小国当作廉价的祭品送上谈判桌，
+  PRINTFORML 妄图用耻辱的妥协来换取苟延残喘的和平幻梦。
+  PRINTFORML
+
+  PRINTFORML 在视线之外，更大的风暴正在酝酿。
+  PRINTFORM 乌拉尔山脉以西，
+  SETCOLOR 0xff2b00
+  PRINTFORM 红色苏维埃
+  RESETCOLOR
+  PRINTFORML 正在极度残酷的清洗与饥荒中，强行用骨血锤炼出庞大的重工业底座；
+  PRINTFORM 太平洋的对岸，陷入孤立主义的
+  SETCOLOR 0x00557f
+  PRINTFORM 北美巨兽
+  RESETCOLOR
+  PRINTFORML 仍在闭眼沉睡；
+  PRINTFORM 而远东的
+  SETCOLOR 0x8b0000
+  PRINTFORM 军国主义狂热
+  RESETCOLOR
+  PRINTFORML ，早已用刺刀挑开了亚洲的战火。
+  PRINTFORML
+
+  PRINTFORML 时值西历1936年，世界再次被拖入死亡的轮盘赌。
+  PRINTFORML 外交的废纸已无法阻止履带的推进，齿轮的咬合声震耳欲聋。
+  PRINTFORML 这是一场没有任何底线的总体战前夜，整个人类文明都已站在了悬崖边缘。
+  PRINTFORML 时钟滴答作响，一场将焚毁一切的全面战争，已然不可避免。
+
+	PRINTFORML 
+	SETCOLOR 0xDC143C
+	PRINTFORML 愿诸神怜悯这个疯狂的世界。
+	RESETCOLOR
+	PRINTFORML 
+
+@SCENARIO_PLACEMENT_64
+#DIM 藍
+#DIM 紫
+
+
+;勢力設定
+COUNTRY_BOSS:0 = 0
+COUNTRY_COLOR:0 = GETDEFCOLOR()
+
+;========================================
+; 同盟国 - 大国
+;========================================
+
+;博丽灵梦 (苏联)
+COUNTRY_BOSS:1                          = GET_ID(NAME_TO_CHARA("霊夢"))
+COUNTRY_COLOR:1                         = 0xff2b00
+
+CFLAG:(NAME_TO_CHARA("霊夢")):1           = 1
+CFLAG:(NAME_TO_CHARA("魔理沙")):1          = 1
+CFLAG:(NAME_TO_CHARA("萃香")):1           = 1
+CFLAG:(NAME_TO_CHARA("慧音")):1           = 1
+CFLAG:(NAME_TO_CHARA("妹紅")):1           = 1
+CFLAG:(NAME_TO_CHARA("阿求")):1           = 1
+CFLAG:(NAME_TO_CHARA("小傘")):1           = 1
+CFLAG:(NAME_TO_CHARA("華扇")):1           = 1
+CFLAG:(NAME_TO_CHARA("小鈴")):1           = 1
+CFLAG:(NAME_TO_CHARA("玄爺")):1           = 1
+
+CITY_OWNER:GET_CITYNUMBER("阿尔汗格尔斯克")    = 1
+CITY_OWNER:GET_CITYNUMBER("涅涅茨")        = 1
+CITY_OWNER:GET_CITYNUMBER("彼得罗扎沃茨克")    = 1
+CITY_OWNER:GET_CITYNUMBER("基洛夫")        = 1
+CITY_OWNER:GET_CITYNUMBER("列宁格勒")       = 1
+CITY_OWNER:GET_CITYNUMBER("沃洛格达")       = 1
+CITY_OWNER:GET_CITYNUMBER("卢加")         = 1
+CITY_OWNER:GET_CITYNUMBER("勒热夫")        = 1
+CITY_OWNER:GET_CITYNUMBER("雅多斯拉夫尔")     = 1
+CITY_OWNER:GET_CITYNUMBER("加里宁")        = 1
+CITY_OWNER:GET_CITYNUMBER("诺夫哥罗德")      = 1
+CITY_OWNER:GET_CITYNUMBER("莫斯科")        = 1
+CITY_OWNER:GET_CITYNUMBER("科斯特罗马")      = 1
+CITY_OWNER:GET_CITYNUMBER("普斯科夫")       = 1
+CITY_OWNER:GET_CITYNUMBER("博罗季诺")       = 1
+CITY_OWNER:GET_CITYNUMBER("卡卢加")        = 1
+CITY_OWNER:GET_CITYNUMBER("图拉")         = 1
+CITY_OWNER:GET_CITYNUMBER("伊万诺沃")       = 1
+CITY_OWNER:GET_CITYNUMBER("维亚济马")       = 1
+CITY_OWNER:GET_CITYNUMBER("弗拉基米尔")      = 1
+CITY_OWNER:GET_CITYNUMBER("斯摩棱斯克")      = 1
+CITY_OWNER:GET_CITYNUMBER("梁赞")         = 1
+CITY_OWNER:GET_CITYNUMBER("高尔基")        = 1
+CITY_OWNER:GET_CITYNUMBER("明斯克")        = 1
+CITY_OWNER:GET_CITYNUMBER("利佩茨克")       = 1
+CITY_OWNER:GET_CITYNUMBER("坦波夫")        = 1
+CITY_OWNER:GET_CITYNUMBER("布良斯克")       = 1
+CITY_OWNER:GET_CITYNUMBER("奥穆尔")        = 1
+CITY_OWNER:GET_CITYNUMBER("奔萨")         = 1
+CITY_OWNER:GET_CITYNUMBER("别尔哥罗德")      = 1
+CITY_OWNER:GET_CITYNUMBER("戈梅利")        = 1
+CITY_OWNER:GET_CITYNUMBER("库尔斯克")       = 1
+CITY_OWNER:GET_CITYNUMBER("苏梅")         = 1
+CITY_OWNER:GET_CITYNUMBER("沃罗涅日")       = 1
+CITY_OWNER:GET_CITYNUMBER("哈尔科夫")       = 1
+CITY_OWNER:GET_CITYNUMBER("萨拉托夫")       = 1
+CITY_OWNER:GET_CITYNUMBER("基辅")         = 1
+CITY_OWNER:GET_CITYNUMBER("顿巴斯")        = 1
+CITY_OWNER:GET_CITYNUMBER("第聂伯")        = 1
+CITY_OWNER:GET_CITYNUMBER("斯大林格勒")      = 1
+CITY_OWNER:GET_CITYNUMBER("文尼察")        = 1
+CITY_OWNER:GET_CITYNUMBER("扎波罗热")       = 1
+CITY_OWNER:GET_CITYNUMBER("罗斯托夫")       = 1
+CITY_OWNER:GET_CITYNUMBER("敖德萨")        = 1
+CITY_OWNER:GET_CITYNUMBER("卡尔梅克")       = 1
+CITY_OWNER:GET_CITYNUMBER("赫尔松")        = 1
+CITY_OWNER:GET_CITYNUMBER("迈科普")        = 1
+CITY_OWNER:GET_CITYNUMBER("克拉斯诺")       = 1
+CITY_OWNER:GET_CITYNUMBER("克里米亚")       = 1
+CITY_OWNER:GET_CITYNUMBER("刻赤")         = 1
+CITY_OWNER:GET_CITYNUMBER("索契")         = 1
+
+;蓬莱山辉夜 (英国)
+COUNTRY_BOSS:2                          = GET_ID(NAME_TO_CHARA("輝夜"))
+COUNTRY_COLOR:2                         = 0xff0e6a
+
+CFLAG:(NAME_TO_CHARA("てゐ")):1           = 2
+CFLAG:(NAME_TO_CHARA("鈴仙")):1           = 2
+CFLAG:(NAME_TO_CHARA("永琳")):1           = 2
+CFLAG:(NAME_TO_CHARA("輝夜")):1           = 2
+CFLAG:(NAME_TO_CHARA("レイセン")):1         = 2
+CFLAG:(NAME_TO_CHARA("清蘭")):1           = 2
+CFLAG:(NAME_TO_CHARA("鈴瑚")):1           = 2
+
+CITY_OWNER:GET_CITYNUMBER("阿伯丁")        = 2
+CITY_OWNER:GET_CITYNUMBER("爱丁堡")        = 2
+CITY_OWNER:GET_CITYNUMBER("格拉斯哥")       = 2
+CITY_OWNER:GET_CITYNUMBER("北爱")         = 2
+CITY_OWNER:GET_CITYNUMBER("曼彻斯特")       = 2
+CITY_OWNER:GET_CITYNUMBER("利物浦")        = 2
+CITY_OWNER:GET_CITYNUMBER("伯明翰")        = 2
+CITY_OWNER:GET_CITYNUMBER("剑桥")         = 2
+CITY_OWNER:GET_CITYNUMBER("加的夫")        = 2
+CITY_OWNER:GET_CITYNUMBER("伦敦")         = 2
+CITY_OWNER:GET_CITYNUMBER("普利茅斯")       = 2
+CITY_OWNER:GET_CITYNUMBER("安普顿")        = 2
+CITY_OWNER:GET_CITYNUMBER("直布罗陀")       = 2
+
+;八云紫 (法国)
+COUNTRY_BOSS:3                          = GET_ID(NAME_TO_CHARA("紫"))
+COUNTRY_COLOR:3                         = 0x133eff
+
+CFLAG:(NAME_TO_CHARA("橙")):1            = 3
+CFLAG:(NAME_TO_CHARA("藍")):1            = 3
+CFLAG:(NAME_TO_CHARA("紫")):1            = 3
+CFLAG:(NAME_TO_CHARA("里乃")):1           = 3
+CFLAG:(NAME_TO_CHARA("舞")):1            = 3
+CFLAG:(NAME_TO_CHARA("隠岐奈")):1          = 3
+
+CITY_OWNER:GET_CITYNUMBER("卡昂")         = 3
+CITY_OWNER:GET_CITYNUMBER("雷恩")         = 3
+CITY_OWNER:GET_CITYNUMBER("亚眠")         = 3
+CITY_OWNER:GET_CITYNUMBER("南特")         = 3
+CITY_OWNER:GET_CITYNUMBER("巴黎")         = 3
+CITY_OWNER:GET_CITYNUMBER("兰斯")         = 3
+CITY_OWNER:GET_CITYNUMBER("沙隆")         = 3
+CITY_OWNER:GET_CITYNUMBER("洛林")         = 3
+CITY_OWNER:GET_CITYNUMBER("普瓦捷")        = 3
+CITY_OWNER:GET_CITYNUMBER("奥尔良")        = 3
+CITY_OWNER:GET_CITYNUMBER("里昂")         = 3
+CITY_OWNER:GET_CITYNUMBER("列摩日")        = 3
+CITY_OWNER:GET_CITYNUMBER("维希")         = 3
+CITY_OWNER:GET_CITYNUMBER("波尔多")        = 3
+CITY_OWNER:GET_CITYNUMBER("图卢兹")        = 3
+CITY_OWNER:GET_CITYNUMBER("尼姆")         = 3
+CITY_OWNER:GET_CITYNUMBER("马赛")         = 3
+CITY_OWNER:GET_CITYNUMBER("科西嘉")        = 3
+
+;========================================
+; 轴心国 - 大国
+;========================================
+
+;-------------------------------------------------
+; 势力配置：二战剧本
+;-------------------------------------------------
+
+;蕾米莉亚·斯卡雷特 (德国 - 4号)
+COUNTRY_BOSS:4                          = GET_ID(NAME_TO_CHARA("レミリア"))
+COUNTRY_COLOR:4                         = 0x686868
+
+CFLAG:(NAME_TO_CHARA("レミリア")):1         = 4
+CFLAG:(NAME_TO_CHARA("美鈴")):1           = 4
+CFLAG:(NAME_TO_CHARA("小悪魔")):1          = 4
+CFLAG:(NAME_TO_CHARA("パチュリー")):1        = 4
+CFLAG:(NAME_TO_CHARA("咲夜")):1           = 4
+CFLAG:(NAME_TO_CHARA("クラウンピース")):1      = 4
+CFLAG:(NAME_TO_CHARA("純狐")):1           = 4
+CFLAG:(NAME_TO_CHARA("ヘカーティア")):1       = 4
+
+CITY_OWNER:GET_CITYNUMBER("基尔")         = 4
+CITY_OWNER:GET_CITYNUMBER("东普鲁士")       = 4
+CITY_OWNER:GET_CITYNUMBER("汉堡")         = 4
+CITY_OWNER:GET_CITYNUMBER("什未林")        = 4
+CITY_OWNER:GET_CITYNUMBER("不菜梅")        = 4
+CITY_OWNER:GET_CITYNUMBER("柏林")         = 4
+CITY_OWNER:GET_CITYNUMBER("汉诺威")        = 4
+CITY_OWNER:GET_CITYNUMBER("萨克森")        = 4
+CITY_OWNER:GET_CITYNUMBER("菜茵")         = 4
+CITY_OWNER:GET_CITYNUMBER("图林根")        = 4
+CITY_OWNER:GET_CITYNUMBER("奥珀伦")        = 4
+CITY_OWNER:GET_CITYNUMBER("萨尔")         = 4
+CITY_OWNER:GET_CITYNUMBER("黑森")         = 4
+CITY_OWNER:GET_CITYNUMBER("巴登")         = 4
+CITY_OWNER:GET_CITYNUMBER("纽堡")         = 4
+CITY_OWNER:GET_CITYNUMBER("符腾堡")        = 4
+CITY_OWNER:GET_CITYNUMBER("慕尼黑")        = 4
+
+
+;四季映姬·夜摩仙那度 (意大利)
+COUNTRY_BOSS:5                          = GET_ID(NAME_TO_CHARA("四季映姫"))
+COUNTRY_COLOR:5                         = 0x55aa00
+
+CFLAG:(NAME_TO_CHARA("小町")):1           = 5
+CFLAG:(NAME_TO_CHARA("四季映姫")):1         = 5
+CFLAG:(NAME_TO_CHARA("瓔花")):1           = 5
+CFLAG:(NAME_TO_CHARA("潤美")):1           = 5
+CFLAG:(NAME_TO_CHARA("久侘歌")):1          = 5
+
+CITY_OWNER:GET_CITYNUMBER("威尼斯")        = 5
+CITY_OWNER:GET_CITYNUMBER("都灵")         = 5
+CITY_OWNER:GET_CITYNUMBER("米兰")         = 5
+CITY_OWNER:GET_CITYNUMBER("博洛尼亚")       = 5
+CITY_OWNER:GET_CITYNUMBER("佛罗伦萨")       = 5
+CITY_OWNER:GET_CITYNUMBER("安科纳")        = 5
+CITY_OWNER:GET_CITYNUMBER("罗马")         = 5
+CITY_OWNER:GET_CITYNUMBER("那不勒斯")       = 5
+CITY_OWNER:GET_CITYNUMBER("巴里")         = 5
+CITY_OWNER:GET_CITYNUMBER("撒丁")         = 5
+CITY_OWNER:GET_CITYNUMBER("雷焦")         = 5
+CITY_OWNER:GET_CITYNUMBER("巴勒莫")        = 5
+
+;========================================
+; 中立国 - 大国
+;========================================
+
+;古明地觉 (土耳其 - 6号)
+COUNTRY_BOSS:6                          = GET_ID(NAME_TO_CHARA("さとり"))
+COUNTRY_COLOR:6                         = 0xffd182
+
+CFLAG:(NAME_TO_CHARA("さとり")):1          = 6
+CFLAG:(NAME_TO_CHARA("燐")):1            = 6
+CFLAG:(NAME_TO_CHARA("空")):1            = 6
+CFLAG:(NAME_TO_CHARA("こいし")):1          = 6
+
+CITY_OWNER:GET_CITYNUMBER("萨姆松")        = 6
+CITY_OWNER:GET_CITYNUMBER("伊斯坦布尔")      = 6
+CITY_OWNER:GET_CITYNUMBER("特拉布宗")       = 6
+CITY_OWNER:GET_CITYNUMBER("安卡拉")        = 6
+CITY_OWNER:GET_CITYNUMBER("布尔萨")        = 6
+CITY_OWNER:GET_CITYNUMBER("卡帕多奇亚")      = 6
+CITY_OWNER:GET_CITYNUMBER("凡城")         = 6
+CITY_OWNER:GET_CITYNUMBER("伊斯帕尔塔")      = 6
+CITY_OWNER:GET_CITYNUMBER("伊兹密尔")       = 6
+CITY_OWNER:GET_CITYNUMBER("卡赫拉曼马拉什")    = 6
+CITY_OWNER:GET_CITYNUMBER("安塔利亚")       = 6
+
+;圣白莲 (西班牙国民军)
+COUNTRY_BOSS:7                          = GET_ID(NAME_TO_CHARA("白蓮"))
+COUNTRY_COLOR:7                         = 0xdfdf00
+
+CFLAG:(NAME_TO_CHARA("ナズーリン")):1        = 7
+CFLAG:(NAME_TO_CHARA("一輪")):1           = 7
+CFLAG:(NAME_TO_CHARA("雲山")):1           = 7
+CFLAG:(NAME_TO_CHARA("水蜜")):1           = 7
+CFLAG:(NAME_TO_CHARA("星")):1            = 7
+CFLAG:(NAME_TO_CHARA("白蓮")):1           = 7
+CFLAG:(NAME_TO_CHARA("響子")):1           = 7
+CFLAG:(NAME_TO_CHARA("命蓮")):1           = 7
+
+CITY_OWNER:GET_CITYNUMBER("卢戈")         = 7
+CITY_OWNER:GET_CITYNUMBER("巴斯克")        = 7
+CITY_OWNER:GET_CITYNUMBER("纳瓦拉")        = 7
+CITY_OWNER:GET_CITYNUMBER("阿维拉")        = 7
+CITY_OWNER:GET_CITYNUMBER("托菜多")        = 7
+CITY_OWNER:GET_CITYNUMBER("科尔多瓦")       = 7
+CITY_OWNER:GET_CITYNUMBER("马略卡")        = 7
+CITY_OWNER:GET_CITYNUMBER("塞维利亚")       = 7
+
+;丰聪耳神子 (西班牙共和军)
+COUNTRY_BOSS:8                         = GET_ID(NAME_TO_CHARA("神子"))
+COUNTRY_COLOR:8                        = 0xff55ff
+
+CFLAG:(NAME_TO_CHARA("芳香")):1           = 8
+CFLAG:(NAME_TO_CHARA("青娥")):1           = 8
+CFLAG:(NAME_TO_CHARA("屠自古")):1          = 8
+CFLAG:(NAME_TO_CHARA("布都")):1           = 8
+CFLAG:(NAME_TO_CHARA("神子")):1           = 8
+CFLAG:(NAME_TO_CHARA("こころ")):1          = 8
+
+CITY_OWNER:GET_CITYNUMBER("巴塞罗那")       = 8
+CITY_OWNER:GET_CITYNUMBER("马德里")        = 8
+CITY_OWNER:GET_CITYNUMBER("阿拉贡")        = 8
+CITY_OWNER:GET_CITYNUMBER("巴伦西亚")       = 8
+CITY_OWNER:GET_CITYNUMBER("穆尔西亚")       = 8
+
+;========================================
+; 同盟国 - 小国
+;========================================
+
+;琪露诺 (波兰)
+COUNTRY_BOSS:9                          = GET_ID(NAME_TO_CHARA("チルノ"))
+COUNTRY_COLOR:9                         = 0x7c0a7c
+
+CFLAG:(NAME_TO_CHARA("大妖精")):1          = 9
+CFLAG:(NAME_TO_CHARA("チルノ")):1          = 9
+CFLAG:(NAME_TO_CHARA("リリーホワイト")):1      = 9
+CFLAG:(NAME_TO_CHARA("リリーブラック")):1      = 9
+CFLAG:(NAME_TO_CHARA("エタニティラルバ")):1     = 9
+CFLAG:(NAME_TO_CHARA("運松")):1           = 9
+CFLAG:(NAME_TO_CHARA("蟒蛇")):1           = 9
+CFLAG:(NAME_TO_CHARA("抗鬱薬")):1          = 9
+
+CITY_OWNER:GET_CITYNUMBER("但泽")         = 9
+CITY_OWNER:GET_CITYNUMBER("格罗德诺")       = 9
+CITY_OWNER:GET_CITYNUMBER("波兹南")        = 9
+CITY_OWNER:GET_CITYNUMBER("卢布林")        = 9
+CITY_OWNER:GET_CITYNUMBER("华沙")         = 9
+CITY_OWNER:GET_CITYNUMBER("布列斯特")       = 9
+CITY_OWNER:GET_CITYNUMBER("罗夫诺")        = 9
+CITY_OWNER:GET_CITYNUMBER("卡托维茨")       = 9
+CITY_OWNER:GET_CITYNUMBER("沃伦")         = 9
+CITY_OWNER:GET_CITYNUMBER("克拉科夫")       = 9
+CITY_OWNER:GET_CITYNUMBER("利沃夫")        = 9
+
+;东风谷早苗 (挪威)
+COUNTRY_BOSS:10                          = GET_ID(NAME_TO_CHARA("早苗"))
+COUNTRY_COLOR:10                         = 0xff999e
+
+CFLAG:(NAME_TO_CHARA("早苗")):1           = 10
+CFLAG:(NAME_TO_CHARA("神奈子")):1          = 10
+CFLAG:(NAME_TO_CHARA("諏訪子")):1          = 10
+
+CITY_OWNER:GET_CITYNUMBER("博德")         = 10
+CITY_OWNER:GET_CITYNUMBER("特隆赫姆")       = 10
+CITY_OWNER:GET_CITYNUMBER("奥斯陆")        = 10
+CITY_OWNER:GET_CITYNUMBER("卑尔根")        = 10
+
+;残无 (南斯拉夫)
+COUNTRY_BOSS:11                         = GET_ID(NAME_TO_CHARA("残無"))
+COUNTRY_COLOR:11                        = 0x55557f
+
+CFLAG:(NAME_TO_CHARA("美天")):1           = 11
+CFLAG:(NAME_TO_CHARA("慧ノ子")):1          = 11
+CFLAG:(NAME_TO_CHARA("ちやり")):1          = 11
+CFLAG:(NAME_TO_CHARA("日狭美")):1          = 11
+CFLAG:(NAME_TO_CHARA("残無")):1           = 11
+
+CITY_OWNER:GET_CITYNUMBER("克罗地亚")       = 11
+CITY_OWNER:GET_CITYNUMBER("贝尔格菜德")      = 11
+CITY_OWNER:GET_CITYNUMBER("波黑")         = 11
+CITY_OWNER:GET_CITYNUMBER("尼什")         = 11
+CITY_OWNER:GET_CITYNUMBER("黑山")         = 11
+CITY_OWNER:GET_CITYNUMBER("科索沃")        = 11
+
+;八千慧 (希腊)
+COUNTRY_BOSS:12                         = GET_ID(NAME_TO_CHARA("八千慧"))
+COUNTRY_COLOR:12                        = 0x77fff4
+
+CFLAG:(NAME_TO_CHARA("八千慧")):1          = 12
+CFLAG:(NAME_TO_CHARA("早鬼")):1           = 12
+CFLAG:(NAME_TO_CHARA("尤魔")):1           = 12
+
+CITY_OWNER:GET_CITYNUMBER("塞萨洛")        = 12
+CITY_OWNER:GET_CITYNUMBER("拉里萨")        = 12
+CITY_OWNER:GET_CITYNUMBER("雅典")         = 12
+CITY_OWNER:GET_CITYNUMBER("帕特雷")        = 12
+CITY_OWNER:GET_CITYNUMBER("克里特")        = 12
+
+;九十九弁弁 (荷兰)
+COUNTRY_BOSS:13                         = GET_ID(NAME_TO_CHARA("弁弁"))
+COUNTRY_COLOR:13                        = 0xdfb657
+
+CFLAG:(NAME_TO_CHARA("弁弁")):1           = 13
+CFLAG:(NAME_TO_CHARA("八橋")):1           = 13
+
+CITY_OWNER:GET_CITYNUMBER("吕讷")         = 13
+CITY_OWNER:GET_CITYNUMBER("荷兰")         = 13
+
+;秋静叶 (比利时)
+COUNTRY_BOSS:14                         = GET_ID(NAME_TO_CHARA("静葉"))
+COUNTRY_COLOR:14                        = 0xffff00
+
+CFLAG:(NAME_TO_CHARA("静葉")):1           = 14
+CFLAG:(NAME_TO_CHARA("穣子")):1           = 14
+
+CITY_OWNER:GET_CITYNUMBER("比利时")        = 14
+CITY_OWNER:GET_CITYNUMBER("列日")         = 14
+
+;天子 (捷克斯洛伐克)
+COUNTRY_BOSS:15                         = GET_ID(NAME_TO_CHARA("天子"))
+COUNTRY_COLOR:15                        = 0x8eacff
+
+CFLAG:(NAME_TO_CHARA("衣玖")):1           = 15
+CFLAG:(NAME_TO_CHARA("天子")):1           = 15
+CFLAG:(NAME_TO_CHARA("女苑")):1           = 15
+CFLAG:(NAME_TO_CHARA("紫苑")):1           = 15
+
+CITY_OWNER:GET_CITYNUMBER("布拉格")        = 15
+CITY_OWNER:GET_CITYNUMBER("比尔森")        = 15
+CITY_OWNER:GET_CITYNUMBER("斯洛伐克")       = 15
+
+;========================================
+; 轴心国 - 小国
+;========================================
+
+;西行寺幽幽子 (芬兰)
+COUNTRY_BOSS:16                         = GET_ID(NAME_TO_CHARA("幽幽子"))
+COUNTRY_COLOR:16                        = 0xffffff
+
+CFLAG:(NAME_TO_CHARA("妖夢")):1           = 16
+CFLAG:(NAME_TO_CHARA("幽幽子")):1          = 16
+CFLAG:(NAME_TO_CHARA("半霊")):1           = 16
+CFLAG:(NAME_TO_CHARA("妖忌")):1           = 16
+CFLAG:(NAME_TO_CHARA("茨木童子の腕")):1       = 16
+
+CITY_OWNER:GET_CITYNUMBER("奥卢")         = 16
+CITY_OWNER:GET_CITYNUMBER("米凯莉")        = 16
+CITY_OWNER:GET_CITYNUMBER("坦佩雷")        = 16
+CITY_OWNER:GET_CITYNUMBER("赫尔辛基")       = 16
+
+;アリス (罗马尼亚)
+COUNTRY_BOSS:17                         = GET_ID(NAME_TO_CHARA("アリス"))
+COUNTRY_COLOR:17                        = 0xffbf00
+
+CFLAG:(NAME_TO_CHARA("アリス")):1          = 17
+CFLAG:(NAME_TO_CHARA("上海人形")):1         = 17
+CFLAG:(NAME_TO_CHARA("蓬莱人形")):1         = 17
+CFLAG:(NAME_TO_CHARA("大江戸人形")):1        = 17
+CFLAG:(NAME_TO_CHARA("ゴリアテ人形")):1       = 17
+CFLAG:(NAME_TO_CHARA("ルイズ")):1          = 17
+CFLAG:(NAME_TO_CHARA("神綺")):1           = 17
+
+CITY_OWNER:GET_CITYNUMBER("雅西")         = 17
+CITY_OWNER:GET_CITYNUMBER("摩尔多瓦")       = 17
+CITY_OWNER:GET_CITYNUMBER("克卢日")        = 17
+CITY_OWNER:GET_CITYNUMBER("巴纳特")        = 17
+CITY_OWNER:GET_CITYNUMBER("加拉茨")        = 17
+CITY_OWNER:GET_CITYNUMBER("布勒加斯特")      = 17
+CITY_OWNER:GET_CITYNUMBER("康斯坦察")       = 17
+
+;星熊勇仪 (保加利亚)
+COUNTRY_BOSS:18                         = GET_ID(NAME_TO_CHARA("勇儀"))
+COUNTRY_COLOR:18                        = 0x738c02
+
+CFLAG:(NAME_TO_CHARA("キスメ")):1          = 18
+CFLAG:(NAME_TO_CHARA("ヤマメ")):1          = 18
+CFLAG:(NAME_TO_CHARA("パルスィ")):1         = 18
+CFLAG:(NAME_TO_CHARA("勇儀")):1           = 18
+
+CITY_OWNER:GET_CITYNUMBER("鲁塞")         = 18
+CITY_OWNER:GET_CITYNUMBER("索非亚")        = 18
+CITY_OWNER:GET_CITYNUMBER("瓦尔纳")        = 18
+CITY_OWNER:GET_CITYNUMBER("普罗夫")        = 18
+
+;朱鹭子 (匈牙利)
+COUNTRY_BOSS:19                         = GET_ID(NAME_TO_CHARA("朱鷺子"))
+COUNTRY_COLOR:19                        = 0xCD2A3E
+
+CFLAG:(NAME_TO_CHARA("朱鷺子")):1          = 19
+CFLAG:(NAME_TO_CHARA("正邪")):1           = 19
+CFLAG:(NAME_TO_CHARA("針妙丸")):1          = 19
+
+CITY_OWNER:GET_CITYNUMBER("布达佩斯")       = 19
+CITY_OWNER:GET_CITYNUMBER("塞格德")        = 19
+
+;フランドール
+COUNTRY_BOSS:20                         = GET_ID(NAME_TO_CHARA("フランドール"))
+COUNTRY_COLOR:20                        = 0xffffff
+
+CFLAG:(NAME_TO_CHARA("フランドール")):1       = 20
+
+CITY_OWNER:GET_CITYNUMBER("林茨")         = 20
+CITY_OWNER:GET_CITYNUMBER("蒂罗尔")        = 20
+CITY_OWNER:GET_CITYNUMBER("维也纳")        = 20
+
+;========================================
+; 中立国 - 小国
+;========================================
+
+;龙 (瑞典)
+COUNTRY_BOSS:21                         = GET_ID(NAME_TO_CHARA("龍"))
+COUNTRY_COLOR:21                        = 0xaaaaff
+
+CFLAG:(NAME_TO_CHARA("文")):1            = 21
+CFLAG:(NAME_TO_CHARA("椛")):1            = 21
+CFLAG:(NAME_TO_CHARA("はたて")):1          = 21
+CFLAG:(NAME_TO_CHARA("龍")):1            = 21
+CFLAG:(NAME_TO_CHARA("典")):1            = 21
+
+CITY_OWNER:GET_CITYNUMBER("吕勒奥")        = 21
+CITY_OWNER:GET_CITYNUMBER("于默奥")        = 21
+CITY_OWNER:GET_CITYNUMBER("斯德哥尔摩")      = 21
+CITY_OWNER:GET_CITYNUMBER("曼兰")         = 21
+CITY_OWNER:GET_CITYNUMBER("哥德堡")        = 21
+CITY_OWNER:GET_CITYNUMBER("卡尔马")        = 21
+
+;袿姬 (丹麦)
+COUNTRY_BOSS:22                         = GET_ID(NAME_TO_CHARA("袿姫"))
+COUNTRY_COLOR:22                        = 0xff8b3e
+
+CFLAG:(NAME_TO_CHARA("レティ")):1          = 22
+CFLAG:(NAME_TO_CHARA("磨弓")):1           = 22
+CFLAG:(NAME_TO_CHARA("袿姫")):1           = 22
+
+CITY_OWNER:GET_CITYNUMBER("维堡")         = 22
+CITY_OWNER:GET_CITYNUMBER("哥本哈根")       = 22
+
+;今泉影狼 (葡萄牙)
+COUNTRY_BOSS:23                         = GET_ID(NAME_TO_CHARA("影狼"))
+COUNTRY_COLOR:23                        = 0x006600
+
+CFLAG:(NAME_TO_CHARA("わかさぎ姫")):1        = 23
+CFLAG:(NAME_TO_CHARA("赤蛮奇")):1          = 23
+CFLAG:(NAME_TO_CHARA("影狼")):1           = 23
+
+CITY_OWNER:GET_CITYNUMBER("波尔图")        = 23
+CITY_OWNER:GET_CITYNUMBER("瓜达")         = 23
+CITY_OWNER:GET_CITYNUMBER("塔伦")         = 23
+CITY_OWNER:GET_CITYNUMBER("里斯本")        = 23
+
+;风见幽香 (爱尔兰)
+COUNTRY_BOSS:24                         = GET_ID(NAME_TO_CHARA("幽香"))
+COUNTRY_COLOR:24                        = 0x55aa7f
+
+CFLAG:(NAME_TO_CHARA("幽香")):1           = 24
+CFLAG:(NAME_TO_CHARA("夢月")):1           = 24
+CFLAG:(NAME_TO_CHARA("幻月")):1           = 24
+CFLAG:(NAME_TO_CHARA("くるみ")):1          = 24
+CFLAG:(NAME_TO_CHARA("エリー")):1          = 24
+
+CITY_OWNER:GET_CITYNUMBER("香农")         = 24
+CITY_OWNER:GET_CITYNUMBER("都柏林")        = 24
+CITY_OWNER:GET_CITYNUMBER("科克")         = 24
+
+;リリカ (爱沙尼亚)
+COUNTRY_BOSS:25                         = GET_ID(NAME_TO_CHARA("リリカ"))
+COUNTRY_COLOR:25                        = 0xffd438
+
+CFLAG:(NAME_TO_CHARA("リリカ")):1          = 25
+CFLAG:(NAME_TO_CHARA("サニーミルク")):1       = 25
+
+CITY_OWNER:GET_CITYNUMBER("塔林")         = 25
+
+;メルラン (拉脱维亚)
+COUNTRY_BOSS:26                         = GET_ID(NAME_TO_CHARA("メルラン"))
+COUNTRY_COLOR:26                        = 0xccff95
+
+CFLAG:(NAME_TO_CHARA("メルラン")):1         = 26
+CFLAG:(NAME_TO_CHARA("ルナチャイルド")):1      = 26
+
+CITY_OWNER:GET_CITYNUMBER("里加")         = 26
+
+;ルナサ (立陶宛)
+COUNTRY_BOSS:27                         = GET_ID(NAME_TO_CHARA("ルナサ"))
+COUNTRY_COLOR:27                        = 0xe5ff61
+
+CFLAG:(NAME_TO_CHARA("ルナサ")):1          = 27
+CFLAG:(NAME_TO_CHARA("スターサファイア")):1     = 27
+
+CITY_OWNER:GET_CITYNUMBER("维尔纽斯")       = 27
+CITY_OWNER:GET_CITYNUMBER("梅梅尔")        = 27
+
+;易者 (阿尔巴尼亚)
+    COUNTRY_BOSS:28                         = GET_ID(NAME_TO_CHARA("易者"))
+    COUNTRY_COLOR:28                        = 0x8b4513
+
+    CFLAG:(NAME_TO_CHARA("易者")):1          = 28
+
+    CITY_OWNER:GET_CITYNUMBER("地拉那")        = 28
+
+
+
+
+;==========
+
+
+
+
+
+
+
+
+
+
+;绵月丰姬 (美国 - 36号 / 暂时无领土)
+COUNTRY_BOSS:36                         = GET_ID(NAME_TO_CHARA("豊姫"))
+COUNTRY_COLOR:36                        = 0x00557f
+
+CFLAG:(NAME_TO_CHARA("豊姫")):1           = 36
+CFLAG:(NAME_TO_CHARA("依姫")):1           = 36
+CFLAG:(NAME_TO_CHARA("サグメ")):1          = 36
+CFLAG:(NAME_TO_CHARA("月の門番")):1         = 36
+
+
+
+
+
+PRINTFORML
+PRINTFORML 是否要将所有角色的「野心」属性重置为0,
+PRINTFORML 以防止出现叛乱?
+    CALL ASK_YN("是(推荐)", "否")
+    
+    IF RESULT == 0 ; 选择"是"
+        FOR LOCAL:0, 0, CHARANUM
+            IF LOCAL:0 != MASTER
+                ABL:(LOCAL:0):99 = 0
+            ENDIF
+        NEXT
+        
+        PRINTFORMW 已将所有角色的「野心」属性重置为0(MASTER除外)
+		PRINTFORMW 
+    ELSE
+        PRINTFORMW 保持原有野心值不变
+		PRINTFORMW 
+    ENDIF
+
+
+
+
+
+
+
+
+
+;指定されなかったキャラは放浪 「あなた」は除外（MASTER入れ替えたときに放浪するのを防ぐ）。
+FOR LOCAL:0, 1, CHARANUM
+	SIF CFLAG:(LOCAL:0):1 == 0  && CSTR:(LOCAL:0):99 != "あなた"
+		CFLAG:(LOCAL:0):特殊状態 = 1
+NEXT
+
+;兵力の初期配置
+CALL INIT_ARMY
+;各国の守備隊の初期配備
+
+
+;無所属都市の兵数は経済の7.5%
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_OWNER:(LOCAL:0) == 0
+		CITY_SOLDIER:(LOCAL:0) = CITY_ECONOMY:(LOCAL:0) * 75 / 1000
+NEXT
+
+
+
+
+PRINTFORML 历史模式？(是否使用默认外交关系？)
+
+  SETCOLOR 0xdfdf00
+  PRINTFORM 历史模式请不要选择奥地利、捷克斯洛伐克、爱沙尼亚、立陶宛、拉脱维亚、阿尔巴尼亚
+  RESETCOLOR
+  PRINTFORMW
+
+    CALL ASK_YN("是(推荐)", "否")
+    
+    IF RESULT == 0 ; 选择"是"
+
+SCVAR:10 = 1
+; =========================================================
+; 二战剧本 (64号) 势力同盟关系初始化 (去重优化版)
+; =========================================================
+
+; ==================== 1. 轴心国同盟 (80回合) ====================
+; 成员: 德国(レミリア), 意大利(四季映姫), 芬兰(幽幽子), 匈牙利(朱鷺子), 罗马尼亚(アリス), 保加利亚(勇儀)
+CALL INIT_ALLIANCE_BY_NAME("レミリア", "四季映姫", 120) ; 德 - 意
+CALL INIT_ALLIANCE_BY_NAME("レミリア", "幽幽子", 120)   ; 德 - 芬
+CALL INIT_ALLIANCE_BY_NAME("レミリア", "朱鷺子", 120)   ; 德 - 匈
+CALL INIT_ALLIANCE_BY_NAME("レミリア", "アリス", 120)   ; 德 - 罗
+CALL INIT_ALLIANCE_BY_NAME("レミリア", "勇儀", 120)     ; 德 - 保
+
+CALL INIT_ALLIANCE_BY_NAME("四季映姫", "幽幽子", 120)   ; 意 - 芬
+CALL INIT_ALLIANCE_BY_NAME("四季映姫", "朱鷺子", 120)   ; 意 - 匈
+CALL INIT_ALLIANCE_BY_NAME("四季映姫", "アリス", 120)   ; 意 - 罗
+CALL INIT_ALLIANCE_BY_NAME("四季映姫", "勇儀", 120)     ; 意 - 保
+
+CALL INIT_ALLIANCE_BY_NAME("幽幽子", "朱鷺子", 120)     ; 芬 - 匈
+CALL INIT_ALLIANCE_BY_NAME("幽幽子", "アリス", 120)     ; 芬 - 罗
+CALL INIT_ALLIANCE_BY_NAME("幽幽子", "勇儀", 120)       ; 芬 - 保
+
+CALL INIT_ALLIANCE_BY_NAME("朱鷺子", "アリス", 120)     ; 匈 - 罗
+CALL INIT_ALLIANCE_BY_NAME("朱鷺子", "勇儀", 120)       ; 匈 - 保
+
+CALL INIT_ALLIANCE_BY_NAME("アリス", "勇儀", 120)       ; 罗 - 保
+
+; ==================== 2. 同盟国同盟 (80回合) ====================
+; 成员: 英国(輝夜), 法国(紫), 波兰(チルノ), 荷兰(弁弁), 比利时(静葉), 丹麦(袿姫), 挪威(早苗), 希腊(八千慧), 南斯拉夫(残無)
+CALL INIT_ALLIANCE_BY_NAME("輝夜", "紫", 120)         ; 英 - 法
+CALL INIT_ALLIANCE_BY_NAME("輝夜", "チルノ", 120)       ; 英 - 波
+CALL INIT_ALLIANCE_BY_NAME("輝夜", "弁弁", 120)         ; 英 - 荷
+CALL INIT_ALLIANCE_BY_NAME("輝夜", "静葉", 120)         ; 英 - 比
+CALL INIT_ALLIANCE_BY_NAME("輝夜", "袿姫", 120)         ; 英 - 丹
+CALL INIT_ALLIANCE_BY_NAME("輝夜", "早苗", 120)         ; 英 - 挪
+CALL INIT_ALLIANCE_BY_NAME("輝夜", "八千慧", 120)       ; 英 - 希
+CALL INIT_ALLIANCE_BY_NAME("輝夜", "残無", 120)         ; 英 - 南
+
+CALL INIT_ALLIANCE_BY_NAME("紫", "チルノ", 120)         ; 法 - 波
+CALL INIT_ALLIANCE_BY_NAME("紫", "弁弁", 120)           ; 法 - 荷
+CALL INIT_ALLIANCE_BY_NAME("紫", "静葉", 120)           ; 法 - 比
+CALL INIT_ALLIANCE_BY_NAME("紫", "袿姫", 120)           ; 法 - 丹
+CALL INIT_ALLIANCE_BY_NAME("紫", "早苗", 120)           ; 法 - 挪
+CALL INIT_ALLIANCE_BY_NAME("紫", "八千慧", 120)         ; 法 - 希
+CALL INIT_ALLIANCE_BY_NAME("紫", "残無", 120)           ; 法 - 南
+
+CALL INIT_ALLIANCE_BY_NAME("チルノ", "弁弁", 120)       ; 波 - 荷
+CALL INIT_ALLIANCE_BY_NAME("チルノ", "静葉", 120)       ; 波 - 比
+CALL INIT_ALLIANCE_BY_NAME("チルノ", "袿姫", 120)       ; 波 - 丹
+CALL INIT_ALLIANCE_BY_NAME("チルノ", "早苗", 120)       ; 波 - 挪
+CALL INIT_ALLIANCE_BY_NAME("チルノ", "八千慧", 120)     ; 波 - 希
+CALL INIT_ALLIANCE_BY_NAME("チルノ", "残無", 120)       ; 波 - 南
+
+CALL INIT_ALLIANCE_BY_NAME("弁弁", "静葉", 120)         ; 荷 - 比
+CALL INIT_ALLIANCE_BY_NAME("弁弁", "袿姫", 120)         ; 荷 - 丹
+CALL INIT_ALLIANCE_BY_NAME("弁弁", "早苗", 120)         ; 荷 - 挪
+CALL INIT_ALLIANCE_BY_NAME("弁弁", "八千慧", 120)       ; 荷 - 希
+CALL INIT_ALLIANCE_BY_NAME("弁弁", "残無", 120)         ; 荷 - 南
+
+CALL INIT_ALLIANCE_BY_NAME("静葉", "袿姫", 120)         ; 比 - 丹
+CALL INIT_ALLIANCE_BY_NAME("静葉", "早苗", 120)         ; 比 - 挪
+CALL INIT_ALLIANCE_BY_NAME("静葉", "八千慧", 120)       ; 比 - 希
+CALL INIT_ALLIANCE_BY_NAME("静葉", "残無", 120)         ; 比 - 南
+
+CALL INIT_ALLIANCE_BY_NAME("袿姫", "早苗", 120)         ; 丹 - 挪
+CALL INIT_ALLIANCE_BY_NAME("袿姫", "八千慧", 120)       ; 丹 - 希
+CALL INIT_ALLIANCE_BY_NAME("袿姫", "残無", 120)         ; 丹 - 南
+
+CALL INIT_ALLIANCE_BY_NAME("早苗", "八千慧", 120)       ; 挪 - 希
+CALL INIT_ALLIANCE_BY_NAME("早苗", "残無", 120)         ; 挪 - 南
+
+CALL INIT_ALLIANCE_BY_NAME("八千慧", "残無", 120)       ; 希 - 南
+
+
+
+; ==================== 3. 轴心国对同盟国/苏联 阶梯式停战关系 ====================
+; 逻辑：通过错开停战失效的回合数，引导轴心国按历史顺序逐个击破，避免被群殴。
+; 注：波兰(チルノ)在第6回合即爆发战争，因此不设置停战期。
+
+; 【第一梯队：威悉演习行动 (北欧)】 - 停战至第10回合
+CALL INIT_CEASEFIRE_BY_NAME("レミリア", "袿姫", 10) ; 德 - 丹
+CALL INIT_CEASEFIRE_BY_NAME("レミリア", "早苗", 10) ; 德 - 挪
+CALL INIT_CEASEFIRE_BY_NAME("四季映姫", "袿姫", 10) ; 意 - 丹
+CALL INIT_CEASEFIRE_BY_NAME("四季映姫", "早苗", 10) ; 意 - 挪
+CALL INIT_CEASEFIRE_BY_NAME("幽幽子", "袿姫", 10)   ; 芬 - 丹
+CALL INIT_CEASEFIRE_BY_NAME("幽幽子", "早苗", 10)   ; 芬 - 挪
+CALL INIT_CEASEFIRE_BY_NAME("朱鷺子", "袿姫", 10)   ; 匈 - 丹
+CALL INIT_CEASEFIRE_BY_NAME("朱鷺子", "早苗", 10)   ; 匈 - 挪
+CALL INIT_CEASEFIRE_BY_NAME("アリス", "袿姫", 10)   ; 罗 - 丹
+CALL INIT_CEASEFIRE_BY_NAME("アリス", "早苗", 10)   ; 罗 - 挪
+CALL INIT_CEASEFIRE_BY_NAME("勇儀", "袿姫", 10)     ; 保 - 丹
+CALL INIT_CEASEFIRE_BY_NAME("勇儀", "早苗", 10)     ; 保 - 挪
+
+; 【第二梯队：黄色方案 (低地国家)】 - 停战至第16回合
+CALL INIT_CEASEFIRE_BY_NAME("レミリア", "弁弁", 16) ; 德 - 荷
+CALL INIT_CEASEFIRE_BY_NAME("レミリア", "静葉", 16) ; 德 - 比
+CALL INIT_CEASEFIRE_BY_NAME("四季映姫", "弁弁", 16) ; 意 - 荷
+CALL INIT_CEASEFIRE_BY_NAME("四季映姫", "静葉", 16) ; 意 - 比
+CALL INIT_CEASEFIRE_BY_NAME("幽幽子", "弁弁", 16)   ; 芬 - 荷
+CALL INIT_CEASEFIRE_BY_NAME("幽幽子", "静葉", 16)   ; 芬 - 比
+CALL INIT_CEASEFIRE_BY_NAME("朱鷺子", "弁弁", 16)   ; 匈 - 荷
+CALL INIT_CEASEFIRE_BY_NAME("朱鷺子", "静葉", 16)   ; 匈 - 比
+CALL INIT_CEASEFIRE_BY_NAME("アリス", "弁弁", 16)   ; 罗 - 荷
+CALL INIT_CEASEFIRE_BY_NAME("アリス", "静葉", 16)   ; 罗 - 比
+CALL INIT_CEASEFIRE_BY_NAME("勇儀", "弁弁", 16)     ; 保 - 荷
+CALL INIT_CEASEFIRE_BY_NAME("勇儀", "静葉", 16)     ; 保 - 比
+
+; 【第三梯队：红色方案 (英法西线)】 - 停战至第18回合(法国)与第20回合(英国)
+CALL INIT_CEASEFIRE_BY_NAME("レミリア", "紫", 18)   ; 德 - 法
+CALL INIT_CEASEFIRE_BY_NAME("四季映姫", "紫", 18)   ; 意 - 法
+CALL INIT_CEASEFIRE_BY_NAME("幽幽子", "紫", 18)     ; 芬 - 法
+CALL INIT_CEASEFIRE_BY_NAME("朱鷺子", "紫", 18)     ; 匈 - 法
+CALL INIT_CEASEFIRE_BY_NAME("アリス", "紫", 18)     ; 罗 - 法
+CALL INIT_CEASEFIRE_BY_NAME("勇儀", "紫", 18)       ; 保 - 法
+
+CALL INIT_CEASEFIRE_BY_NAME("レミリア", "輝夜", 20) ; 德 - 英
+CALL INIT_CEASEFIRE_BY_NAME("四季映姫", "輝夜", 20) ; 意 - 英
+CALL INIT_CEASEFIRE_BY_NAME("幽幽子", "輝夜", 20)   ; 芬 - 英
+CALL INIT_CEASEFIRE_BY_NAME("朱鷺子", "輝夜", 20)   ; 匈 - 英
+CALL INIT_CEASEFIRE_BY_NAME("アリス", "輝夜", 20)   ; 罗 - 英
+CALL INIT_CEASEFIRE_BY_NAME("勇儀", "輝夜", 20)     ; 保 - 英
+
+; 【第四梯队：玛丽塔行动 (巴尔干)】 - 停战至第30回合
+CALL INIT_CEASEFIRE_BY_NAME("レミリア", "残無", 30)   ; 德 - 南
+CALL INIT_CEASEFIRE_BY_NAME("レミリア", "八千慧", 30) ; 德 - 希
+CALL INIT_CEASEFIRE_BY_NAME("四季映姫", "残無", 30)   ; 意 - 南
+CALL INIT_CEASEFIRE_BY_NAME("四季映姫", "八千慧", 30) ; 意 - 希
+CALL INIT_CEASEFIRE_BY_NAME("幽幽子", "残無", 30)     ; 芬 - 南
+CALL INIT_CEASEFIRE_BY_NAME("幽幽子", "八千慧", 30)   ; 芬 - 希
+CALL INIT_CEASEFIRE_BY_NAME("朱鷺子", "残無", 30)     ; 匈 - 南
+CALL INIT_CEASEFIRE_BY_NAME("朱鷺子", "八千慧", 30)   ; 匈 - 希
+CALL INIT_CEASEFIRE_BY_NAME("アリス", "残無", 30)     ; 罗 - 南
+CALL INIT_CEASEFIRE_BY_NAME("アリス", "八千慧", 30)   ; 罗 - 希
+CALL INIT_CEASEFIRE_BY_NAME("勇儀", "残無", 30)       ; 保 - 南
+CALL INIT_CEASEFIRE_BY_NAME("勇儀", "八千慧", 30)     ; 保 - 希
+
+; 【第五梯队：巴巴罗萨计划 (苏德战争)】 - 停战至第45回合
+CALL INIT_CEASEFIRE_BY_NAME("レミリア", "霊夢", 45) ; 德 - 苏
+CALL INIT_CEASEFIRE_BY_NAME("四季映姫", "霊夢", 45) ; 意 - 苏
+CALL INIT_CEASEFIRE_BY_NAME("幽幽子", "霊夢", 45)   ; 芬 - 苏
+CALL INIT_CEASEFIRE_BY_NAME("朱鷺子", "霊夢", 45)   ; 匈 - 苏
+CALL INIT_CEASEFIRE_BY_NAME("アリス", "霊夢", 45)   ; 罗 - 苏
+CALL INIT_CEASEFIRE_BY_NAME("勇儀", "霊夢", 45)     ; 保 - 苏
+
+
+; ==================== 4. 苏联与同盟国 停战关系 ====================
+; 逻辑：为避免反法西斯阵营内部提前爆发冷战或意识形态冲突，
+; 苏联与所有同盟国成员强制停战至第60回合。
+
+CALL INIT_CEASEFIRE_BY_NAME("霊夢", "輝夜", 60)   ; 苏 - 英
+CALL INIT_CEASEFIRE_BY_NAME("霊夢", "紫", 60)     ; 苏 - 法
+CALL INIT_CEASEFIRE_BY_NAME("霊夢", "弁弁", 60)   ; 苏 - 荷
+CALL INIT_CEASEFIRE_BY_NAME("霊夢", "静葉", 60)   ; 苏 - 比
+CALL INIT_CEASEFIRE_BY_NAME("霊夢", "袿姫", 60)   ; 苏 - 丹
+CALL INIT_CEASEFIRE_BY_NAME("霊夢", "早苗", 60)   ; 苏 - 挪
+CALL INIT_CEASEFIRE_BY_NAME("霊夢", "八千慧", 60) ; 苏 - 希
+CALL INIT_CEASEFIRE_BY_NAME("霊夢", "残無", 60)   ; 苏 - 南
+
+
+; ==================== 5. 绝对中立国与西班牙内战 隔离区设置 ====================
+; 逻辑：中立国(5国)与内战双方(2国)被隔离出世界大战的主战场。
+; 绝对停战回合数：80回合
+
+; 【板块A：绝对中立国内部互不干涉】
+; 成员：美国(豊姫), 土耳其(さとり), 瑞典(龍), 爱尔兰(幽香), 葡萄牙(影狼)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "さとり", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "龍", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "幽香", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "影狼", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "龍", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "幽香", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "影狼", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "幽香", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "影狼", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "影狼", 80)
+
+; 【板块B：绝对中立国与西班牙内战双方防卷入隔离】
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "白蓮", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "神子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "白蓮", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "神子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "白蓮", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "神子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "白蓮", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "神子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "白蓮", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "神子", 80)
+
+; 【板块C：西班牙内战双方与所有参战大国/小国的绝对隔离】
+; 注：白莲(共和军)与神子(国民军)之间不设停战，让其内战。
+; 对阵轴心国
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "レミリア", 80) ; 西共和 - 德
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "四季映姫", 80) ; 西共和 - 意
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "幽幽子", 80)   ; 西共和 - 芬
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "朱鷺子", 80)   ; 西共和 - 匈
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "アリス", 80)   ; 西共和 - 罗
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "勇儀", 80)     ; 西共和 - 保
+CALL INIT_CEASEFIRE_BY_NAME("神子", "レミリア", 80) ; 西国民 - 德
+CALL INIT_CEASEFIRE_BY_NAME("神子", "四季映姫", 80) ; 西国民 - 意
+CALL INIT_CEASEFIRE_BY_NAME("神子", "幽幽子", 80)   ; 西国民 - 芬
+CALL INIT_CEASEFIRE_BY_NAME("神子", "朱鷺子", 80)   ; 西国民 - 匈
+CALL INIT_CEASEFIRE_BY_NAME("神子", "アリス", 80)   ; 西国民 - 罗
+CALL INIT_CEASEFIRE_BY_NAME("神子", "勇儀", 80)     ; 西国民 - 保
+; 对阵同盟国及苏联
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "霊夢", 80)     ; 西共和 - 苏
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "輝夜", 80)     ; 西共和 - 英
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "紫", 80)       ; 西共和 - 法
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "チルノ", 80)   ; 西共和 - 波
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "弁弁", 80)     ; 西共和 - 荷
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "静葉", 80)     ; 西共和 - 比
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "袿姫", 80)     ; 西共和 - 丹
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "早苗", 80)     ; 西共和 - 挪
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "八千慧", 80)   ; 西共和 - 希
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "残無", 80)     ; 西共和 - 南
+CALL INIT_CEASEFIRE_BY_NAME("神子", "霊夢", 80)     ; 西国民 - 苏
+CALL INIT_CEASEFIRE_BY_NAME("神子", "輝夜", 80)     ; 西国民 - 英
+CALL INIT_CEASEFIRE_BY_NAME("神子", "紫", 80)       ; 西国民 - 法
+CALL INIT_CEASEFIRE_BY_NAME("神子", "チルノ", 80)   ; 西国民 - 波
+CALL INIT_CEASEFIRE_BY_NAME("神子", "弁弁", 80)     ; 西国民 - 荷
+CALL INIT_CEASEFIRE_BY_NAME("神子", "静葉", 80)     ; 西国民 - 比
+CALL INIT_CEASEFIRE_BY_NAME("神子", "袿姫", 80)     ; 西国民 - 丹
+CALL INIT_CEASEFIRE_BY_NAME("神子", "早苗", 80)     ; 西国民 - 挪
+CALL INIT_CEASEFIRE_BY_NAME("神子", "八千慧", 80)   ; 西国民 - 希
+CALL INIT_CEASEFIRE_BY_NAME("神子", "残無", 80)     ; 西国民 - 南
+; 对阵事件待吞并国(奥/捷/波罗的海)
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "フランドール", 80)
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "天子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "リリカ", 80)
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "メルラン", 80)
+CALL INIT_CEASEFIRE_BY_NAME("白蓮", "ルナサ", 80)
+CALL INIT_CEASEFIRE_BY_NAME("神子", "フランドール", 80)
+CALL INIT_CEASEFIRE_BY_NAME("神子", "天子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("神子", "リリカ", 80)
+CALL INIT_CEASEFIRE_BY_NAME("神子", "メルラン", 80)
+CALL INIT_CEASEFIRE_BY_NAME("神子", "ルナサ", 80)
+
+
+; 【板块D：绝对中立国与所有参战国/事件国的防卷入隔离】
+; (为避免代码过于冗长，这里分别将5个中立国与对应的轴心、同盟、苏联、事件国绑定停战)
+; 美国 (豊姫)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "レミリア", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "四季映姫", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "幽幽子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "朱鷺子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "アリス", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "勇儀", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "霊夢", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "輝夜", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "紫", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "チルノ", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "弁弁", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "静葉", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "袿姫", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "早苗", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "八千慧", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "残無", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "フランドール", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "天子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "リリカ", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "メルラン", 80)
+CALL INIT_CEASEFIRE_BY_NAME("豊姫", "ルナサ", 80)
+
+; 土耳其 (さとり)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "レミリア", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "四季映姫", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "幽幽子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "朱鷺子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "アリス", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "勇儀", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "霊夢", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "輝夜", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "紫", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "チルノ", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "弁弁", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "静葉", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "袿姫", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "早苗", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "八千慧", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "残無", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "フランドール", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "天子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "リリカ", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "メルラン", 80)
+CALL INIT_CEASEFIRE_BY_NAME("さとり", "ルナサ", 80)
+
+; 瑞典 (龍)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "レミリア", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "四季映姫", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "幽幽子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "朱鷺子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "アリス", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "勇儀", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "霊夢", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "輝夜", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "紫", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "チルノ", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "弁弁", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "静葉", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "袿姫", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "早苗", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "八千慧", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "残無", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "フランドール", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "天子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "リリカ", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "メルラン", 80)
+CALL INIT_CEASEFIRE_BY_NAME("龍", "ルナサ", 80)
+
+; 爱尔兰 (幽香)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "レミリア", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "四季映姫", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "幽幽子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "朱鷺子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "アリス", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "勇儀", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "霊夢", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "輝夜", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "紫", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "チルノ", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "弁弁", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "静葉", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "袿姫", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "早苗", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "八千慧", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "残無", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "フランドール", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "天子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "リリカ", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "メルラン", 80)
+CALL INIT_CEASEFIRE_BY_NAME("幽香", "ルナサ", 80)
+
+; 葡萄牙 (影狼)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "レミリア", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "四季映姫", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "幽幽子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "朱鷺子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "アリス", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "勇儀", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "霊夢", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "輝夜", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "紫", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "チルノ", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "弁弁", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "静葉", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "袿姫", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "早苗", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "八千慧", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "残無", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "フランドール", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "天子", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "リリカ", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "メルラン", 80)
+CALL INIT_CEASEFIRE_BY_NAME("影狼", "ルナサ", 80)
+
+
+
+    ;  意大利的猎物：阿尔巴尼亚(易者)
+    ; 与除意大利(四季映姫)外的所有国家停战
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "レミリア", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "幽幽子", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "朱鷺子", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "アリス", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "勇儀", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "霊夢", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "輝夜", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "紫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "チルノ", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "弁弁", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "静葉", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "袿姫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "早苗", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "八千慧", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "残無", 80)
+	
+	    ; =========================================================
+    ; 3. 事件待吞并国 绝对隔离停战代码 (80回合)
+    ; 包含: 奥地利(フランドール)、捷克(天子)、爱沙尼亚(リリカ)、拉脱维亚(メルラン)、立陶宛(ルナサ)、阿尔巴尼亚(易者)
+    ; =========================================================
+
+    ; 【板块A：事件吞并国相互之间保持绝对停战】
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "天子", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "リリカ", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "メルラン", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "ルナサ", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "易者", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "リリカ", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "メルラン", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "ルナサ", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "易者", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("リリカ", "メルラン", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("リリカ", "ルナサ", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("リリカ", "易者", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("メルラン", "ルナサ", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("メルラン", "易者", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("ルナサ", "易者", 80)
+
+    ; 【板块B：与外部势力的隔离 (排除了宿命的吞并者)】
+
+    ; 1. 德国的猎物：奥地利(フランドール)、捷克斯洛伐克(天子)
+    ; 与除德国(レミリア)外的所有国家停战
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "四季映姫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "幽幽子", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "朱鷺子", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "アリス", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "勇儀", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "霊夢", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "輝夜", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "紫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "チルノ", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "弁弁", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "静葉", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "袿姫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "早苗", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "八千慧", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("フランドール", "残無", 80)
+
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "四季映姫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "幽幽子", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "朱鷺子", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "アリス", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "勇儀", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "霊夢", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "輝夜", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "紫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "チルノ", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "弁弁", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "静葉", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "袿姫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "早苗", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "八千慧", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("天子", "残無", 80)
+
+    ; 2. 苏联的猎物：波罗的海三国 (リリカ, メルラン, ルナサ)
+    ; 与除苏联(霊夢)外的所有国家停战
+    CALL INIT_CEASEFIRE_BY_NAME("リリカ", "レミリア", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("リリカ", "四季映姫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("リリカ", "幽幽子", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("リリカ", "朱鷺子", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("リリカ", "アリス", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("リリカ", "勇儀", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("リリカ", "輝夜", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("リリカ", "紫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("リリカ", "チルノ", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("リリカ", "弁弁", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("リリカ", "静葉", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("リリカ", "袿姫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("リリカ", "早苗", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("リリカ", "八千慧", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("リリカ", "残無", 80)
+
+    CALL INIT_CEASEFIRE_BY_NAME("メルラン", "レミリア", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("メルラン", "四季映姫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("メルラン", "幽幽子", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("メルラン", "朱鷺子", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("メルラン", "アリス", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("メルラン", "勇儀", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("メルラン", "輝夜", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("メルラン", "紫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("メルラン", "チルノ", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("メルラン", "弁弁", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("メルラン", "静葉", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("メルラン", "袿姫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("メルラン", "早苗", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("メルラン", "八千慧", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("メルラン", "残無", 80)
+
+    CALL INIT_CEASEFIRE_BY_NAME("ルナサ", "レミリア", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("ルナサ", "四季映姫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("ルナサ", "幽幽子", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("ルナサ", "朱鷺子", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("ルナサ", "アリス", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("ルナサ", "勇儀", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("ルナサ", "輝夜", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("ルナサ", "紫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("ルナサ", "チルノ", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("ルナサ", "弁弁", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("ルナサ", "静葉", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("ルナサ", "袿姫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("ルナサ", "早苗", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("ルナサ", "八千慧", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("ルナサ", "残無", 80)
+
+    ; 3. 意大利的猎物：阿尔巴尼亚(易者)
+    ; 与除意大利(四季映姫)外的所有国家停战
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "レミリア", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "幽幽子", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "朱鷺子", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "アリス", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "勇儀", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "霊夢", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "輝夜", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "紫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "チルノ", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "弁弁", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "静葉", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "袿姫", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "早苗", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "八千慧", 80)
+    CALL INIT_CEASEFIRE_BY_NAME("易者", "残無", 80)
+
+    ; 补充说明：这6个国家与绝对中立国/西内战国的隔离，
+    ; 已经在上一部分(中立国防卷入代码)中统一定义了，此处不再重复赘述，防止引擎报错。
+	
+
+
+    ELSE
+        PRINTFORMW 保持不变
+		PRINTFORMW 
+    ENDIF
+
+;-------------------------------------------------
+;定例事件 - 64号剧本开局介绍
+;回合结束时调用 (DAY == 1)
+;-------------------------------------------------
+@SCENARIO_EVENT_64
+#DIM 玩家势力ID
+
+; 声明所有涉及到的领袖变量
+#DIM 霊夢
+#DIM 輝夜
+#DIM 紫
+#DIM レミリア
+#DIM 四季映姫
+#DIM さとり
+#DIM 白蓮
+#DIM 神子
+#DIM チルノ
+#DIM 早苗
+#DIM 残無
+#DIM 八千慧
+#DIM 弁弁
+#DIM 静葉
+#DIM 天子
+#DIM 幽幽子
+#DIM アリス
+#DIM 勇儀
+#DIM 朱鷺子
+#DIM フランドール
+#DIM 龍
+#DIM 袿姫
+#DIM 影狼
+#DIM 幽香
+#DIM リリカ
+#DIM メルラン
+#DIM ルナサ
+#DIM 豊姫
+
+; 绑定角色ID
+霊夢 = NAME_TO_CHARA("霊夢")
+輝夜 = NAME_TO_CHARA("輝夜")
+紫 = NAME_TO_CHARA("紫")
+レミリア = NAME_TO_CHARA("レミリア")
+四季映姫 = NAME_TO_CHARA("四季映姫")
+さとり = NAME_TO_CHARA("さとり")
+白蓮 = NAME_TO_CHARA("白蓮")
+神子 = NAME_TO_CHARA("神子")
+チルノ = NAME_TO_CHARA("チルノ")
+早苗 = NAME_TO_CHARA("早苗")
+残無 = NAME_TO_CHARA("残無")
+八千慧 = NAME_TO_CHARA("八千慧")
+弁弁 = NAME_TO_CHARA("弁弁")
+静葉 = NAME_TO_CHARA("静葉")
+天子 = NAME_TO_CHARA("天子")
+幽幽子 = NAME_TO_CHARA("幽幽子")
+アリス = NAME_TO_CHARA("アリス")
+勇儀 = NAME_TO_CHARA("勇儀")
+朱鷺子 = NAME_TO_CHARA("朱鷺子")
+フランドール = NAME_TO_CHARA("フランドール")
+龍 = NAME_TO_CHARA("龍")
+袿姫 = NAME_TO_CHARA("袿姫")
+影狼 = NAME_TO_CHARA("影狼")
+幽香 = NAME_TO_CHARA("幽香")
+リリカ = NAME_TO_CHARA("リリカ")
+メルラン = NAME_TO_CHARA("メルラン")
+ルナサ = NAME_TO_CHARA("ルナサ")
+豊姫 = NAME_TO_CHARA("豊姫")
+
+玩家势力ID = CFLAG:MASTER:所属
+
+IF DAY == 1
+
+    
+
+        ;---------------- 1号：苏联开局 ----------------
+        IF GET_COUNTRY_BOSS(玩家势力ID) == 霊夢
+
+            SETCOLOR 0xff2b00
+            PRINTFORML 苏维埃社会主义共和国联盟：1936，铁与血的熔炉
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORM 当阿芙乐尔号的炮声宣告了旧沙俄腐朽统治的终结，这片广袤的大地并未迎来流奶与蜜的应许之地，而是坠入了极其惨烈的修罗场。
+            PRINTFORM 我们在帝国主义干涉军的无情绞杀与
+            SETCOLOR 0x404040
+            PRINTFORM 白匪
+            RESETCOLOR
+            PRINTFORML 掀起的血腥内战中死里逃生。
+            PRINTFORML 在数百万具饿殍与士兵的尸骨之上，我们建立起了人类历史上第一个属于无产阶级的国家。
+            PRINTFORM 但作为全球资本主义汪洋中唯一的一座
+            SETCOLOR 0xff2b00
+            PRINTFORM 红色孤岛
+            RESETCOLOR
+            PRINTFORML ，苏维埃从诞生的第一天起，就时刻面临着被整个旧世界联合扼杀的致命威胁。
+            PRINTFORML 没有盟友，没有外援，我们在绝对孤立的绝境中，只能依靠榨干自己身上最后的一滴血汗，来换取活下去的资本。
+
+            PRINTFORML
+            SETCOLOR 0xff2b00
+            PRINTFORML 绝对的舵手与清洗的风暴
+            RESETCOLOR
+            PRINTFORML 列宁同志逝世后，权力的真空引发了极其残酷的路线博弈与无休止的政治暗杀。
+            PRINTFORM 最终，
+            SETCOLOR 0xff2b00
+            PRINTFORM 博丽灵梦
+            RESETCOLOR
+            PRINTFORML 踏着无数失败者的政治尸骨，冷酷地登上了克里姆林宫的最高权力宝座。
+            PRINTFORML 她用不容置疑的铁血手腕，彻底粉碎了党内的左右翼反对派，将所有的动摇者全部流放至冰冷的西伯利亚。
+            PRINTFORM 面对随时可能被内外勾结颠覆的生存危机，她坚信只有进行一场刮骨疗毒般的
+            SETCOLOR 0x404040
+            PRINTFORM 大清洗
+            RESETCOLOR
+            PRINTFORML ，才能保证国家机器的绝对纯洁。
+            PRINTFORM 在卢比扬卡的漫长黑夜里，契卡与内务部的枪声成为了这台庞大机器运转时不可或缺的
+            SETCOLOR 0x888888
+            PRINTFORM 润滑剂
+            RESETCOLOR
+            PRINTFORML 。
+            PRINTFORML 无论是曾经立下汗马功劳的老近卫军，还是统帅部里手握重兵的元帅，都在这场席卷全国的血腥风暴中被无情抹除。
+
+            PRINTFORML
+            SETCOLOR 0x888888
+            PRINTFORML 饥饿的钢铁巨兽
+            RESETCOLOR
+            PRINTFORML 在经济战线上，灵梦强行按下了冷酷无情的五年计划启动键。
+            PRINTFORM 为了在极短的时间内换取建设
+            SETCOLOR 0x888888
+            PRINTFORM 重工业
+            RESETCOLOR
+            PRINTFORML 的宝贵资金与机械设备，广袤农村的余粮被武装工作队强制征收。
+            PRINTFORML 无数反抗的富农被集体枪决，恐怖的大饥荒在乌克兰的黑土带上留下了数以百万计的白骨。
+            PRINTFORML 但正是这种以国民血肉为燃料的疯狂透支，真真切切地在乌拉尔山脉以西，凭空捏造出了马格尼托哥尔斯克那遮天蔽日的钢铁高炉。
+            PRINTFORML 整个国家被强制剥夺了所有关于消费与享乐的权利。
+            PRINTFORML 所有的男女老少都被死死绑在拖拉机厂与兵工厂的履带上，为了祖国的生存进行着严酷的强制劳动。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 绞索的逼近
+            RESETCOLOR
+            PRINTFORML 放眼望去，边境线之外满是饥肠辘辘、随时准备分食我们血肉的野兽。
+            PRINTFORM 西方的
+            SETCOLOR 0x133eff
+            PRINTFORM 英法伪善者们
+            RESETCOLOR
+            PRINTFORML 正在纵容法西斯的扩张，他们幻想着祸水东引，借他人之手彻底掐死这场革命。
+            PRINTFORM 而在更近的欧洲腹地，那头彻底狂热的
+            SETCOLOR 0x686868
+            PRINTFORM 德意志法西斯巨兽
+            RESETCOLOR
+            PRINTFORML 已经毫不掩饰其夺取东方广袤生存空间的贪婪野心。
+            PRINTFORML 在遥远的远东边境，日本关东军也正用刺刀试探着我们在满蒙边界防线的虚实。
+
+            PRINTFORML
+            SETCOLOR 0xff2b00
+            PRINTFORML 最高苏维埃的指示
+            RESETCOLOR
+            PRINTFORML 战争已迫在眉睫，在弱肉强食的丛林法则中，软弱就意味着亡国灭种。
+            PRINTFORM 我们必须继续挥舞
+            SETCOLOR 0x404040
+            PRINTFORM 肃反的铁拳
+            RESETCOLOR
+            PRINTFORML ，以最残酷的手段维持内部的绝对统一与服从。
+            PRINTFORML 同时，不惜一切代价，让所有的兵工厂进入昼夜不息的最高战时运转状态！
+            PRINTFORML 将刚刚下线的重型坦克直接编入装甲军，用铁丝网、暗堡与纵深防御网填满每一寸西部国境线。
+            PRINTFORML 如果法西斯的战车胆敢跨过雷池一步，就让他们在苏维埃漫长的严冬与无尽的炮火中彻底化为焦炭！
+
+            PRINTFORMW
+            SETCOLOR 0xff2b00
+            PRINTBUTTON "[乌拉！！用鲜血保卫苏维埃！！]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+
+
+
+;---------------- 2号：英国开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 輝夜
+
+            SETCOLOR 0xff0e6a
+            PRINTFORML 大英帝国：1936，日不落的残阳
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORML 伦敦塔的钟声依旧在泰晤士河的浓雾中按时敲响，但这已无法掩盖一个残酷的事实。
+            PRINTFORM 曾经统治着世界四分之一版图的
+            SETCOLOR 0xff0e6a
+            PRINTFORM 大英帝国
+            RESETCOLOR
+            PRINTFORML ，正在自身极其臃肿的体量与历史的重压下缓缓沉没。
+            PRINTFORML 上一次大战彻底抽干了日不落帝国的血管，整整一代不列颠青年的白骨被永远埋葬在了索姆河的泥泞之中。
+            PRINTFORM 昔日镇压四海的无敌舰队，如今只剩下一堆在斯卡帕湾冷水里生锈的钢铁巨兽，勉强维持着
+            SETCOLOR 0xff0e6a
+            PRINTFORM 皇家海军
+            RESETCOLOR
+            PRINTFORML 纸面上的虚假神话。
+            PRINTFORML 帝国的黄金储备已经见底，华尔街的资本正在无情地取代伦敦城的霸权。
+
+            PRINTFORML
+            SETCOLOR 0xff0e6a
+            PRINTFORML 封闭的王座与沉沦的冠冕
+            RESETCOLOR
+            PRINTFORML 在白金汉宫最深处、不见天日的幽暗寝宫里，帝国的最高象征正陷入彻底的麻木。
+            PRINTFORM 女王
+            SETCOLOR 0xff0e6a
+            PRINTFORM 蓬莱山辉夜
+            RESETCOLOR
+            PRINTFORML 紧闭着大门，拒绝理会外界的一切崩塌与战火警报。
+            PRINTFORML 她沉溺于从东方进口的幻梦之中，对那顶正在剥落宝石的王冠展现出了令人不寒而栗的冷漠。
+            PRINTFORML 这种对现实的彻底逃避，宛如一种绝望的隐喻，象征着帝国高层对时代洪流的无能为力。
+
+            PRINTFORML
+            SETCOLOR 0x4169e1
+            PRINTFORML 裱糊匠的绝望缝补
+            RESETCOLOR
+            PRINTFORML 真正将这艘四处漏水的巨轮死死拽住的，是坐在唐宁街十号里的掌舵者。
+            PRINTFORM 首相
+            SETCOLOR 0x4169e1
+            PRINTFORM 八意永琳
+            RESETCOLOR
+            PRINTFORML ，被迫扛起了整个帝国衰亡的沉重代价。
+            PRINTFORM 面对欧陆中心重新凝聚的
+            SETCOLOR 0x686868
+            PRINTFORM 极权法西斯怪物
+            RESETCOLOR
+            PRINTFORML ，这位务实且冷酷的政客不得不咽下最毒的药方。
+            PRINTFORM 为了避免不列颠在准备不足时被直接拖入毁灭，她毫不犹豫地推行了饱受诟病的
+            SETCOLOR 0x404040
+            PRINTFORM 绥靖政策
+            RESETCOLOR
+            PRINTFORML 。
+            PRINTFORML 她用一纸纸屈辱的妥协条约，牺牲弱小盟友的边境线，去填饱侵略者贪婪的胃口。
+            PRINTFORML 这一切，只为了给皇家空军与雷达网的建设争取哪怕多一个月的喘息之机。
+
+            PRINTFORML
+            SETCOLOR 0x8b0000
+            PRINTFORML 分崩离析的防线
+            RESETCOLOR
+            PRINTFORM 内部的裂痕与外部的烽火正在同时引爆，从印度次大陆的街头到中东的沙漠，
+            SETCOLOR 0x8b0000
+            PRINTFORM 殖民地解体的野火
+            RESETCOLOR
+            PRINTFORML 正在烧断帝国赖以生存的输血管道。
+            PRINTFORML 经济萧条让本土下层劳工的怒火在矿井中彻底发酵，连绵不断的罢工瘫痪了产能。
+            PRINTFORM 狂热的
+            SETCOLOR 0x686868
+            PRINTFORM 黑衫党法西斯信徒
+            RESETCOLOR
+            PRINTFORML 开始在伦敦东区堂而皇之地进行游行。
+            PRINTFORM 而陆军参谋部的老将军们，却依然抱着一战的旧地图，傲慢地拒绝直视
+            SETCOLOR 0x404040
+            PRINTFORM 机械化闪电战
+            RESETCOLOR
+            PRINTFORML 的残酷降维打击。
+
+            PRINTFORMW
+            SETCOLOR 0xff0e6a
+            PRINTBUTTON "[天佑女王！]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT			
+			
+		        ;---------------- 3号：法国开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 紫
+
+            SETCOLOR 0x133eff
+            PRINTFORML 法兰西第三共和国：1936，疲惫的霸主
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORM 作为上一次欧陆浩劫的最终胜利者，
+            SETCOLOR 0x133eff
+            PRINTFORM 法兰西
+            RESETCOLOR
+            PRINTFORM 虽然在凡尔赛宫强迫德意志签下了耻辱条约，并在名义上维持着欧洲最庞大的
+            SETCOLOR 0x133eff
+            PRINTFORM 常备陆军
+            RESETCOLOR
+            PRINTFORML 。
+            PRINTFORM 但那场惨胜，早已在
+            SETCOLOR 0x8b0000
+            PRINTFORM 凡尔登的绞肉机
+            RESETCOLOR
+            PRINTFORML 中彻底抽干了这个古老民族的鲜血。
+            PRINTFORML 整整一代法国青年的尸骨铺满了东北部的边境，留下的是对战争极度恐惧的国民。
+            PRINTFORML 尽管保住了大国的体面，但在精神上，这个国家早已被恐血症彻底麻痹。
+
+            PRINTFORML
+            SETCOLOR 0x8a2be2
+            PRINTFORML 撕裂的王座与街头闹剧
+            RESETCOLOR
+            PRINTFORM 在爱丽舍宫的权力中心，领袖
+            SETCOLOR 0x8a2be2
+            PRINTFORM 八云紫
+            RESETCOLOR
+            PRINTFORML 正疲于应付一场场永无休止的政治闹剧。
+            PRINTFORM 政府被庞大且意见相左的派系死死挟持，
+            SETCOLOR 0x404040
+            PRINTFORM 极右翼的火十字团
+            RESETCOLOR
+            PRINTFORM 与激进的
+            SETCOLOR 0xff2b00
+            PRINTFORM 人民阵线
+            RESETCOLOR
+            PRINTFORML 每天都在巴黎的街垒中挥舞棍棒与燃烧瓶彻夜厮杀。
+            PRINTFORML 罢工潮一波接着一波，从钢铁厂蔓延到兵工厂，彻底瘫痪了共和国残存的工业命脉。
+            PRINTFORML 内阁如同走马灯般频繁垮台，政府的法令往往还未送达外省便已成废纸，庞大的行政机器正逐渐陷入全面瘫痪。
+
+            PRINTFORML
+            SETCOLOR 0x888888
+            PRINTFORML 混凝土铸就的虚假美梦
+            RESETCOLOR
+            PRINTFORML 面对莱茵河对岸再度燃起的军国主义狂热，共和国参谋部的将军们却彻底丧失了进取的勇气。
+            PRINTFORM 他们将法兰西的全部国运，死死押注在了那条耗资极其巨大的
+            SETCOLOR 0x888888
+            PRINTFORM 马奇诺防线
+            RESETCOLOR
+            PRINTFORML 之上。
+            PRINTFORML 几千万吨混凝土与钢铁浇筑而成的地下要塞群，横亘在法德边境。
+            PRINTFORML 这不仅是宏伟的防御工程，更是法兰西战略思维彻底僵化、抗拒机械化机动战的巨大墓碑。
+            PRINTFORML 国民们沉醉在这条防线所提供的虚假安全感中，祈祷着战火能永远被挡在钢筋水泥之外。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 耻辱的退让与孤立无援
+            RESETCOLOR
+            PRINTFORML 但掩耳盗铃换不来和平。当德意志军队公然撕毁条约开进莱茵兰时，巴黎甚至没有下令扣动扳机。
+            PRINTFORM 隔海相望的
+            SETCOLOR 0xff0e6a
+            PRINTFORM 大英帝国
+            RESETCOLOR
+            PRINTFORML 只顾保全自身，不断用绥靖政策纵容敌人的贪婪。
+            PRINTFORML 法兰西在外交上沦为伦敦的附庸，失去了单独向敌人挥剑的胆量。
+            PRINTFORML 在欧洲大陆上，这头外强中干的巨兽正变得前所未有的孤立无援。当履带的轰鸣再次响起，等待她的将是防线的崩塌与民族的浩劫。
+
+            PRINTFORMW
+            SETCOLOR 0x133eff
+            PRINTBUTTON "[死守法兰西！]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+
+
+        ;---------------- 4号：德国开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == レミリア
+
+            SETCOLOR 0x686868
+            PRINTFORML 大德意志帝国：1936，命运的重铸
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORML 1918年的那个寒冬，光荣的德意志陆军并未在泥泞的战壕中被敌人正面击溃。
+            PRINTFORML 我们是被那些懦弱的十一月罪人与背后捅刀的布尔什维克，无情地从背后刺穿了心脏。
+            PRINTFORM
+            SETCOLOR 0x404040
+            PRINTFORM 凡尔赛的极度耻辱
+            RESETCOLOR
+            PRINTFORML 将伟大的第二帝国残忍肢解。
+            PRINTFORML 傲慢的协约国剥夺了我们的领土、强行解散了我们的军队，并把荒谬至极的天价赔款强加在日耳曼民族的头顶。
+            PRINTFORM 那个软弱无能的
+            SETCOLOR 0x686868
+            PRINTFORM 魏玛共和国
+            RESETCOLOR
+            PRINTFORML ，在法军占领鲁尔工业区的屈辱与天文数字般的恶性通货膨胀中苟延残喘。
+            PRINTFORML 骄傲的国民被迫在战胜国的残羹冷炙下舔舐伤口。那是一段任人宰割的至暗岁月，但复仇的火种从未熄灭。
+
+            PRINTFORML
+            SETCOLOR 0xff0000
+            PRINTFORML 猩红的意志
+            RESETCOLOR
+            PRINTFORML 历史的转轮终究偏向了我们。在国家面临经济大萧条濒临解体的绝望时刻，我们迎来了真正的救赎。
+            PRINTFORM 伟大的元首——
+            SETCOLOR 0xff0000
+            PRINTFORM 蕾米莉亚·斯卡雷特
+            RESETCOLOR
+            PRINTFORML 带着猩红的意志降临了柏林。
+            PRINTFORML 她看穿了民主议会那充满妥协与软弱的腐朽本质，用不可违抗的绝对力量粉碎了一切乱象。
+            PRINTFORM 借由残酷的内部清洗，她在“长刀之夜”用处决与鲜血彻底拔除了
+            SETCOLOR 0x404040
+            PRINTFORM 冲锋队的野心家与旧贵族叛徒
+            RESETCOLOR
+            PRINTFORML ，确立了绝对的极权统御。
+            PRINTFORM 象征着恐怖力量的
+            SETCOLOR 0xaa0000
+            PRINTFORM 红魔馆
+            RESETCOLOR
+            PRINTFORML 成为了整个国家不容置疑的意志中枢。
+            PRINTFORM 曾经分崩离析的民族被铁腕重新熔铸，
+            SETCOLOR 0x686868
+            PRINTFORM 大德意志帝国
+            RESETCOLOR
+            PRINTFORML 终于在魏玛的废墟中睁开了那双极度渴望生存空间的猩红双眼。
+
+            PRINTFORML
+            SETCOLOR 0x686868
+            PRINTFORML 繁华下的致命暗流
+            RESETCOLOR
+            PRINTFORML 表面上，元首的四年计划与重新武装创造了令世界惊叹的奇迹。
+            PRINTFORML 失业率被清零，鲁尔区的炼钢炉再次遮蔽天空，无尽的高速公路网如血管般铺满帝国的版图。
+            PRINTFORM 但在这台疯狂轰鸣的
+            SETCOLOR 0x686868
+            PRINTFORM 军工复合体
+            RESETCOLOR
+            PRINTFORML 之下，致命的隐患正在不可遏制地蔓延。
+            PRINTFORM 为了绕过凡尔赛条约而发行的
+            SETCOLOR 0x888888
+            PRINTFORM 梅福券
+            RESETCOLOR
+            PRINTFORML 与无底洞般的庞大军费开支，正在极其严重地透支着帝国的财政。
+            PRINTFORML 国家的外汇储备已经彻底枯竭，民生工业被压缩到了极限。
+            PRINTFORM 更令人忧虑的是，那些狂热却缺乏经验的
+            SETCOLOR 0xaa0000
+            PRINTFORM 党徒新贵
+            RESETCOLOR
+            PRINTFORM 与固守传统的
+            SETCOLOR 0x686868
+            PRINTFORM 普鲁士容克将领
+            RESETCOLOR
+            PRINTFORML 之间，关于军队指挥权的暗中博弈与互相鄙夷从未停止。
+            PRINTFORML 帝国就如同一台失去了刹车装置的重型战车，唯有不断向外掠夺新的资源与奴隶，才能阻止自身的引擎因过载而崩盘。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 打碎旧世界的枷锁
+            RESETCOLOR
+            PRINTFORML 环顾四周，枷锁依然死死地勒在帝国的咽喉上。
+            PRINTFORM 我们神圣的
+            SETCOLOR 0x686868
+            PRINTFORM 莱茵兰
+            RESETCOLOR
+            PRINTFORM 仍被非军事化的耻辱条约所剥夺，
+            SETCOLOR 0x133eff
+            PRINTFORM 英法的伪善政客们
+            RESETCOLOR
+            PRINTFORML 试图用外交的废纸继续将我们禁锢在牢笼之中。
+            PRINTFORM 而在遥远的东方，
+            SETCOLOR 0xff2b00
+            PRINTFORM 苏维埃的红色瘟疫
+            RESETCOLOR
+            PRINTFORML 正虎视眈眈地试图席卷整个欧洲。
+            PRINTFORML 那头野蛮的布尔什维克巨熊，不仅是我们意识形态的死敌，更是我们夺取“生存空间”、实现千年帝国宏图的最大阻碍。
+
+            PRINTFORML
+            SETCOLOR 0xff0000
+            PRINTFORML 元首的最高谕令
+            RESETCOLOR
+            PRINTFORML 德意志绝不能在漫长的等待与内部财政枯竭中慢性死亡，我们必须以绝对的暴力夺回主动权！
+            PRINTFORM 利用那些西方伪善者的懦弱与退让，以迅雷不及掩耳的
+            SETCOLOR 0x686868
+            PRINTFORM 闪电战
+            RESETCOLOR
+            PRINTFORML 彻底撕裂旧有的国界。
+            PRINTFORML 我们要夺回属于我们的工业区，踏平那些在凡尔赛会议上侮辱过我们的敌人。
+            PRINTFORML 在外交上分化他们，在军事上用装甲师与斯图卡俯冲轰炸机迅速摧毁那些虚弱的抵抗。
+            PRINTFORML 将一切可以利用的欧洲资源与工厂强行并入帝国的血管，用敌人的财富来解决我们内部的经济枯竭。
+            PRINTFORML 全军准备！迎接那场注定将由我们亲手重绘欧陆霸权版图的终极之战吧！伟大的时代正在召唤！
+
+            PRINTFORMW
+            SETCOLOR 0xff0000
+            PRINTBUTTON "[吾等之荣誉即忠诚！元首万岁！！]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+
+
+
+        ;---------------- 5号：意大利开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 四季映姫
+
+            SETCOLOR 0x55aa00
+            PRINTFORML 意大利王国：1936，泥足的新罗马
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORM 在上一次席卷全球的战争中，
+            SETCOLOR 0x55aa00
+            PRINTFORM 意大利
+            RESETCOLOR
+            PRINTFORML 站在了胜利者的一方，却在凡尔赛的谈判桌上遭遇了英法最傲慢的背叛。
+            PRINTFORML 分赃不均导致的极度屈辱彻底击碎了国家的尊严，随之而来的是经济的全面崩盘。
+            PRINTFORML 无政府主义者、工团激进派与黑帮在罗马的街头肆意践踏法律，整个亚平宁半岛沦为了一个濒临解体的混沌泥潭。
+
+            PRINTFORML
+            SETCOLOR 0x00aa00
+            PRINTFORML 裁判长的极权束棒
+            RESETCOLOR
+            PRINTFORML 软弱的旧民主内阁根本无力恢复秩序。在彻底失控的悬崖边缘，
+            PRINTFORM 象征着绝对公正与冷酷秩序的裁判长——
+            SETCOLOR 0x00aa00
+            PRINTFORM 四季映姬
+            RESETCOLOR
+            PRINTFORML ，带领着黑衫军踏上了夺权的道路。
+            PRINTFORM 她用毫不留情的暴力摧毁了旧议会，举起了象征无上权力的
+            SETCOLOR 0x404040
+            PRINTFORM 法西斯束棒
+            RESETCOLOR
+            PRINTFORML 。
+            PRINTFORML 在“一切为了国家”的绝对教条下，成千上万的异见者被投入监狱或流放。
+            PRINTFORML 一盘散沙的国民被恐怖与狂热强行捏合，这片土地重新确立了黑白分明的极权法则。
+
+            PRINTFORML
+            SETCOLOR 0x888888
+            PRINTFORML 虚荣的空壳巨兽
+            RESETCOLOR
+            PRINTFORM 尽管火车开始准点运行，罗马广场上回荡着震耳欲聋的狂热欢呼，但这台
+            SETCOLOR 0x55aa00
+            PRINTFORM 国家机器
+            RESETCOLOR
+            PRINTFORML 的内部却极其虚弱。
+            PRINTFORM 半岛的
+            SETCOLOR 0x888888
+            PRINTFORM 重工业基础
+            RESETCOLOR
+            PRINTFORML 极其贫乏，根本没有足够的煤炭与钢铁来支撑一场现代化的全面战争。
+            PRINTFORML 庞大的皇家海陆军在阅兵式上威风凛凛，实质上却充斥着贪污腐败与陈旧的装备。
+            PRINTFORML 虚报的飞机产量与弹药库存，如同华丽的戏服，掩盖着这具极度孱弱的躯体。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 狂妄的帝国豪赌
+            RESETCOLOR
+            PRINTFORML 独裁者的野心必须靠战争来喂养。为了洗刷旧日耻辱、证明新体制的伟大，
+            PRINTFORM 罗马在阿比西尼亚的黄沙中展开了一场野蛮的
+            SETCOLOR 0x404040
+            PRINTFORM 征服战争
+            RESETCOLOR
+            PRINTFORML 。
+            PRINTFORML 这场残酷的胜利换来的却是国际联盟的制裁与地中海周边日益收紧的封锁网。
+            PRINTFORM 面对困局，意大利被迫向北方那个更加狂热的
+            SETCOLOR 0x686868
+            PRINTFORM 德意志轴心
+            RESETCOLOR
+            PRINTFORML 靠拢。
+            PRINTFORML 试图在两个大国集团之间火中取栗，无异于在悬崖边上进行一场赌上国运的致命狂欢。
+
+            PRINTFORMW
+            SETCOLOR 0x55aa00
+            PRINTBUTTON "[重建新罗马！]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+
+        ;---------------- 6号：土耳其开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == さとり
+
+            SETCOLOR 0xffd182
+            PRINTFORML 土耳其共和国：1936，海峡的守望者
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORML 博斯普鲁斯海峡的落日，静静俯瞰着奥斯曼帝国那庞大且荒凉的陵墓。
+            PRINTFORML 在上一次席卷全球的战火中，被协约国彻底肢解的惨痛代价深深烙印在这片土地上。
+            PRINTFORM 昔日横跨欧亚非的帝国荣光早已灰飞烟灭，取而代之的是在废墟上勉强涅槃的世俗
+            SETCOLOR 0xffd182
+            PRINTFORM 共和国
+            RESETCOLOR
+            PRINTFORML 。
+            PRINTFORML 但这个国家至今仍虚弱不堪，在列强的夹缝中瑟瑟发抖。
+
+            PRINTFORML
+            SETCOLOR 0xffd182
+            PRINTFORML 读心者的恐惧与清醒
+            RESETCOLOR
+            PRINTFORM 坐在安卡拉权力中心的领袖
+            SETCOLOR 0xffd182
+            PRINTFORM 古明地觉
+            RESETCOLOR
+            PRINTFORML ，拥有看透人心的可怖洞察力。
+            PRINTFORML 她每天都能从各国外交官的伪善笑容下，读出那深不见底的贪婪与恶意。
+            PRINTFORM 这片领土扼守着黑海通往地中海的唯一咽喉，这是一笔不可估量的财富，也是一道致命的
+            SETCOLOR 0x404040
+            PRINTFORM 催命符
+            RESETCOLOR
+            PRINTFORML 。
+            PRINTFORML 国内保守的宗教势力与世俗派的矛盾从未平息，但相较于外部那逐渐收紧的绞索，内部问题已微不足道。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 剃刀边缘的地缘绞肉机
+            RESETCOLOR
+            PRINTFORM 北方的
+            SETCOLOR 0xff2b00
+            PRINTFORM 红色苏维埃
+            RESETCOLOR
+            PRINTFORML 从未放弃过南下的野心，红海军的舰队日夜对海峡垂涎三尺。
+            PRINTFORM 而在西方，
+            SETCOLOR 0x55aa00
+            PRINTFORM 意大利
+            RESETCOLOR
+            PRINTFORM 妄图独霸地中海，
+            SETCOLOR 0x686868
+            PRINTFORM 德意志的装甲车
+            RESETCOLOR
+            PRINTFORML 也正试图将触角伸向中东的油田。
+            PRINTFORML 土耳其的国防军缺乏坦克掩护，缺乏重型火炮，连弹药都难以自给。
+            PRINTFORML 一旦被卷入任何一方的阵营，这片毫无战略纵深的土地都会在瞬间被另一方的怒火夷为平地。
+            PRINTFORML 绝对中立是这片土地唯一也是最屈辱的求生之道，无论如何，战火已在色雷斯边境蠢蠢欲动。
+
+            PRINTFORMW
+            SETCOLOR 0xffd182
+            PRINTBUTTON "[守卫海峡！]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+
+        ;---------------- 7号/30号：西班牙国民军开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 白蓮
+
+            SETCOLOR 0xdfdf00
+            PRINTFORML 西班牙国民军：1936，血色十字军
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORM 伊比利亚半岛的骄阳，已被
+            SETCOLOR 0xff2b00
+            PRINTFORM 第二共和国
+            RESETCOLOR
+            PRINTFORML 掀起的混乱阴霾彻底吞噬。
+            PRINTFORML 自从激进的左翼窃取政权，这个古老的国度便陷入了无尽的深渊。
+            PRINTFORML 暴民没收私有土地，公然焚烧教堂，传统与秩序被扔进泥潭肆意践踏。
+            PRINTFORML 面对这种无法容忍的赤化危机，旧军队的将领、保守派地主与狂热的教权主义者在布尔戈斯歃血为盟，掀起了席卷全国的武装叛乱。
+
+            PRINTFORML
+            SETCOLOR 0xdfdf00
+            PRINTFORML 救赎者的神圣净化
+            RESETCOLOR
+            PRINTFORM 在叛军的大本营里，领袖
+            SETCOLOR 0xdfdf00
+            PRINTFORM 圣白莲
+            RESETCOLOR
+            PRINTFORML 化身为这支国民军最冷酷无情的统帅。
+            PRINTFORML 她向全军下达了明确的指示：这不是一场普通的内战，而是一场旨在拔除国家毒瘤的“神圣十字军”东征。
+            PRINTFORM 行刑队与长枪党民兵在控制区内展开了毫不留情的
+            SETCOLOR 0x404040
+            PRINTFORM 白色恐怖
+            RESETCOLOR
+            PRINTFORML 。
+            PRINTFORML 任何同情共和政府的教师、工会领袖与异见者，都被无情地推入乱葬坑中，以净化的名义遭到残忍屠杀。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 与恶魔的带血交易
+            RESETCOLOR
+            PRINTFORML 共和国控制着大城市的工业与国库，而国民军手中只有北方的贫瘠土地与非洲军团。
+            PRINTFORM 为了打赢这场你死我活的圣战，叛军毫不犹豫地接受了来自
+            SETCOLOR 0x686868
+            PRINTFORM 柏林与罗马
+            RESETCOLOR
+            PRINTFORML 的暗中援助。
+            PRINTFORM 德意志的秃鹰军团在天空中盘旋，
+            SETCOLOR 0x55aa00
+            PRINTFORM 意大利的志愿军
+            RESETCOLOR
+            PRINTFORML 送来了机枪与坦克。
+            PRINTFORML 作为交换，国家的矿山开采权被出卖，法西斯战机被默许在西班牙的城市进行残忍的实战轰炸测试。
+            PRINTFORML 这是一场用同胞的鲜血献祭，只为建立一个绝对服从的极权废墟的残酷狂欢。
+
+            PRINTFORMW
+            SETCOLOR 0xdfdf00
+            PRINTBUTTON "[净化祖国！]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+
+        ;---------------- 8号/31号：西班牙共和军开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 神子
+
+            SETCOLOR 0xff55ff
+            PRINTFORML 西班牙共和国：1936，被遗弃的阵线
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORM 作为伊比利亚半岛上代表着民主与法统的合法政府，
+            SETCOLOR 0xff55ff
+            PRINTFORM 西班牙第二共和国
+            RESETCOLOR
+            PRINTFORML 正在叛乱与战火中苦苦挣扎。
+            PRINTFORM 那些贪婪的旧军头与极右翼保守派，在非洲和北部无耻地发动了
+            SETCOLOR 0x404040
+            PRINTFORM 武装叛乱
+            RESETCOLOR
+            PRINTFORML 。
+            PRINTFORML 半个国家在一夜之间沦陷，法西斯的炸弹如雨点般砸向马德里，脆弱的民主政体瞬间被逼入绝境。
+
+            PRINTFORML
+            SETCOLOR 0xff2b00
+            PRINTFORML 极左漩涡中的孤独王座
+            RESETCOLOR
+            PRINTFORM 在残破的首都，领袖
+            SETCOLOR 0xff55ff
+            PRINTFORM 丰聪耳神子
+            RESETCOLOR
+            PRINTFORML 试图用尽一切手腕挽救这场覆灭的危机。
+            PRINTFORM 但共和国的防线却被庞大且极度分裂的
+            SETCOLOR 0xff2b00
+            PRINTFORM 人民阵线
+            RESETCOLOR
+            PRINTFORML 死死挟持。
+            PRINTFORML 无政府主义者在加泰罗尼亚自行其是，工团强行没收工厂，斯大林派与托派在街垒中进行着极其致命的政治暗杀。
+            PRINTFORML 面对无序的暴力与阶级仇杀，合法的政令甚至走不出政府大楼，国家机器在内耗中被彻底撕裂。
+
+            PRINTFORML
+            SETCOLOR 0x133eff
+            PRINTFORML 民主世界的背叛与带毒的馈赠
+            RESETCOLOR
+            PRINTFORM 当叛军在德意法西斯的掩护下势如破竹时，
+            SETCOLOR 0x133eff
+            PRINTFORM 英国和法国的绥靖政客们
+            RESETCOLOR
+            PRINTFORML 却用虚伪的“不干涉政策”锁死了共和国购买武器的合法渠道。
+            PRINTFORM 最终，只有
+            SETCOLOR 0xff2b00
+            PRINTFORM 苏联的援助与国际纵队
+            RESETCOLOR
+            PRINTFORML 带着隐秘的政治代价踏上了这片土地。
+            PRINTFORML 莫斯科的内务部特工借机渗透了军队，用血腥的肃反清洗着非共产党的友军。
+            PRINTFORML 这个在旧世界废墟上诞生的年轻共和国，正在绝望的防守中不可逆转地沦为大国博弈的牺牲品，注定要在内战的绞肉机中流尽最后一滴血。
+
+            PRINTFORMW
+            SETCOLOR 0xff55ff
+            PRINTBUTTON "[不准通过！]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+
+        ;=================================================
+        ; 新增7国开局介绍 (客观视角)
+        ;=================================================
+        ;---------------- 9号：波兰开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == チルノ
+
+            SETCOLOR 0x7c0a7c
+            PRINTFORML 波兰第二共和国：1936，冰冷平原上的沙堡
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORML 东欧平原凛冽的寒风中，波兰如同一个在两座活火山之间诞生的冰冷幻梦。
+            PRINTFORM 这个在上一次大战的废墟中艰难复国的古老国度，仅仅获得了短暂的喘息。如今，她不幸地横亘在两头彻底苏醒的巨兽之间——西方是磨刀霍霍的
+            SETCOLOR 0x686868
+            PRINTFORM 德意志战车
+            RESETCOLOR
+            PRINTFORM ，东方则是渴望复仇的
+            SETCOLOR 0xff2b00
+            PRINTFORM 红色苏维埃
+            RESETCOLOR
+            PRINTFORML 。
+            PRINTFORML 夹在两台地缘政治绞肉机中间的波兰，就如同一座建在沙滩上的堡垒，随时面临被碾为齑粉的命运。
+
+            PRINTFORML
+            SETCOLOR 0x7c0a7c
+            PRINTFORML 盲目的威权迷梦
+            RESETCOLOR
+            PRINTFORM 然而，在这座被诅咒的缓冲带上，华沙的独裁领袖
+            SETCOLOR 0x7c0a7c
+            PRINTFORM 琪露诺
+            RESETCOLOR
+            PRINTFORML 却陷入了极其致命的傲慢与盲目。
+            PRINTFORML 威权政府以近乎荒诞的自信，宣称波兰的军力是全欧洲不可逾越的坚壁。
+            PRINTFORML 他们用冰冷的铁腕与警察系统，强行镇压并冻结国内乌克兰人与白俄罗斯人的民族怒火。
+            PRINTFORML 统帅部拒绝面对机械化时代的残酷现实，依然沉醉于维斯瓦河奇迹的旧日荣光之中，深信引以为傲的骑兵部队足以同时抵御东西两面的强敌。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 密室中的判决书
+            RESETCOLOR
+            PRINTFORML 那些写在羊皮纸上的英法同盟条约，不过是即将被履带粗暴戳破的虚假背书。
+            PRINTFORML 这个国家缺乏深厚的重工业底座，更没有足以掩护漫长边境线的现代化装甲师。
+            PRINTFORML 波兰的命运，早已不再由华沙决定。在莫斯科与柏林阴暗的密室中，一张瓜分领土的死亡契约正在暗中成型。
+            PRINTFORML 当闪电战的轰炸机遮蔽天空，当红色的钢铁洪流跨越边界，这位傲慢领袖的迷梦必将在炮火中彻底融化。波兰将再次面临那个轮回了数百年的悲惨宿命。
+
+            PRINTFORMW
+            SETCOLOR 0x7c0a7c
+            PRINTBUTTON "[波兰不会灭亡！]", 0
+            RESETCOLOR
+            INPUT
+
+        ;---------------- 10号：挪威开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 早苗
+
+            SETCOLOR 0xff999e
+            PRINTFORML 挪威王国：1936，峡湾中的待宰猎物
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORML 斯堪的纳维亚半岛的漫长海岸线上，凛冽的海风正夹杂着危险的火药味。
+            PRINTFORM 作为一个只渴望在乱世中独善其身的北欧小国，
+            SETCOLOR 0xff999e
+            PRINTFORM 挪威
+            RESETCOLOR
+            PRINTFORML 天真地高举着绝对中立的旗帜。
+            PRINTFORM 奥斯陆的领袖
+            SETCOLOR 0xff999e
+            PRINTFORM 早苗
+            RESETCOLOR
+            PRINTFORML 试图用虚无的祈祷与避世的孤立，在列强的夹缝中张开一道名为和平的结界。
+            PRINTFORML 然而，在资源与海权决定生死的总体战前夜，弱者的中立只是一张一戳即破的薄纸。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 铁矿石航线的死穴
+            RESETCOLOR
+            PRINTFORML 这个国家极其狭长的领土与复杂的峡湾，早已成为了大国眼中必须拔除的致命锚点。
+            PRINTFORM 瑞典的优质铁矿石必须经过挪威的纳尔维克港才能运往欧洲腹地。对于
+            SETCOLOR 0x686868
+            PRINTFORM 德意志
+            RESETCOLOR
+            PRINTFORML 而言，这是一条不容任何势力染指的工业输血管道。
+            PRINTFORM 而对于隔海相望的
+            SETCOLOR 0xff0e6a
+            PRINTFORM 英国皇家海军
+            RESETCOLOR
+            PRINTFORML 来说，控制挪威海岸则是封锁德国舰队出入大西洋的唯一钥匙。
+
+            PRINTFORML
+            SETCOLOR 0xff0000
+            PRINTFORML 倒计时的钟声
+            RESETCOLOR
+            PRINTFORML 这个没有强大军备支撑的童话国度，已经沦为了列强地图上的博弈筹码。
+            PRINTFORML 当交战国为了确保航线而悍然下达作战指令时，轰炸机与空降兵将无情地越过宁静的峡湾。
+            PRINTFORML 钢铁的巨舰将强行封锁每一处港口，企图置身事外的祈祷必将被战争的履带碾碎，这片土地注定要沦为大国厮杀的残破猎场。
+
+            PRINTFORMW
+            SETCOLOR 0xff999e
+            PRINTBUTTON "[峡湾的丧钟]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+        ;---------------- 11号：南斯拉夫开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 残無
+
+            SETCOLOR 0x55557f
+            PRINTFORML 南斯拉夫王国：1936，铁链下的火药桶
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORM 巴尔干半岛的凛冽寒风，永远无法吹散这片土地上积攒了数百年的血腥仇恨。
+            SETCOLOR 0x55557f
+            PRINTFORM 南斯拉夫
+            RESETCOLOR
+            PRINTFORML ，这个在凡尔赛分赃会议上被强行拼凑起来的王国，本质上是一座极其危险的巨大囚笼。
+            PRINTFORML 塞尔维亚人的强权统治、克罗地亚人的极度怨恨，以及错综复杂的宗教冲突，被一纸空洞的宪法强行焊接在一起。
+            PRINTFORML 在看似统一的表象下，沸腾着足以毁天灭地的地缘岩浆。
+
+            PRINTFORML
+            SETCOLOR 0x55557f
+            PRINTFORML 崩坏边缘的锁链
+            RESETCOLOR
+            PRINTFORM 在这座火药桶的顶端，铁血领袖
+            SETCOLOR 0x55557f
+            PRINTFORM 残无
+            RESETCOLOR
+            PRINTFORML 正试图用沉重的锁链，死死扼住囚笼中嘶吼的恶鬼。
+            PRINTFORML 贝尔格莱德用极其高压的军警系统与冷酷的特务统治，勉强压制着层出不穷的暗杀与分离主义暴动。
+            PRINTFORML 但这台破旧的独裁机器早已不堪重负，被压迫的异见者们宁可引狼入室，也要亲手砸碎这个虚伪的联合王国。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 死神的敲门声
+            RESETCOLOR
+            PRINTFORM 真正的死神正从边境线上悄然逼近。
+            SETCOLOR 0x55aa00
+            PRINTFORM 意大利
+            RESETCOLOR
+            PRINTFORM 的贪婪目光死死盯着达尔马提亚海岸，而
+            SETCOLOR 0x686868
+            PRINTFORM 德意志的装甲师
+            RESETCOLOR
+            PRINTFORML 则随时准备切断巴尔干的咽喉。
+            PRINTFORML 一旦外部的巨大压力击碎了那条本就生锈的集权锁链，这个被强行缝合的国度将瞬间解体。
+            PRINTFORML 极度残忍的同胞互屠与外敌的无情践踏，将把这里化为全欧洲最血腥的人间炼狱。
+
+            PRINTFORMW
+            SETCOLOR 0x55557f
+            PRINTBUTTON "[囚笼之困]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+        ;---------------- 12号：希腊开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 八千慧
+
+            SETCOLOR 0x77fff4
+            PRINTFORML 希腊王国：1936，废墟上的铁腕
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORM 爱琴海的湛蓝波涛，无法洗刷这片神圣废墟上的近代屈辱。作为西方文明的古老摇篮，如今的
+            SETCOLOR 0x77fff4
+            PRINTFORM 希腊
+            RESETCOLOR
+            PRINTFORML 却被极度的贫困与无休止的政治动荡彻底割裂。
+            PRINTFORML 接连的政变与内耗耗尽了国家的元气，共和国的民主实验以惨痛的失败告终，国家陷入了近乎崩溃的边缘。
+
+            PRINTFORML
+            SETCOLOR 0x77fff4
+            PRINTFORML 黑道般的统御
+            RESETCOLOR
+            PRINTFORM 在雅典的权力中心，领袖
+            SETCOLOR 0x77fff4
+            PRINTFORM 八千慧
+            RESETCOLOR
+            PRINTFORML 用近乎黑道般残忍的铁腕手段，强行恢复了秩序。
+            PRINTFORML 她废除了宪法，用秘密警察与流放营清洗着国内的异见分子与共产党人。
+            PRINTFORML 她试图将这个分崩离析的国家重新打造成一块滴水不漏的石头，强迫国民接受军事化的严酷纪律。
+
+            PRINTFORML
+            SETCOLOR 0x55aa00
+            PRINTFORML 阿尔巴尼亚的阴影
+            RESETCOLOR
+            PRINTFORM 然而，这片扼守地中海的战略咽喉，早已引起了北方
+            SETCOLOR 0x55aa00
+            PRINTFORM 轴心国
+            RESETCOLOR
+            PRINTFORML 的无限贪婪。
+            PRINTFORM 罗马那狂妄的扩张目光正死死盯着伊庇鲁斯山脉，
+            SETCOLOR 0x55aa00
+            PRINTFORM 意大利的法西斯军队
+            RESETCOLOR
+            PRINTFORML 已经从阿尔巴尼亚的边境开始集结。
+            PRINTFORML 虽然希腊的军民做好了用最惨烈的山地游击战让入侵者付出血的代价的准备，但在机械化暴力的碾压下，奥林匹斯的神庙终将面临在炮火中崩塌的厄运。
+
+            PRINTFORMW
+            SETCOLOR 0x77fff4
+            PRINTBUTTON "[诸神黄昏]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+        ;---------------- 13号：荷兰开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 弁弁
+
+            SETCOLOR 0xdfb657
+            PRINTFORML 荷兰王国：1936，溃坝前夕的郁金香
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORM 填海造陆的庞大堤坝挡得住北海的波涛，却挡不住即将淹没整个低地国家的钢铁洪流。作为掌握着庞大海外殖民地的古老商业帝国，
+            SETCOLOR 0xdfb657
+            PRINTFORM 荷兰
+            RESETCOLOR
+            PRINTFORML 试图在这场重新燃起的欧洲大火中，复刻上一次大战的中立奇迹。
+
+            PRINTFORML
+            SETCOLOR 0xdfb657
+            PRINTFORML 商人的天真妥协
+            RESETCOLOR
+            PRINTFORM 领袖
+            SETCOLOR 0xdfb657
+            PRINTFORM 九十九弁弁
+            RESETCOLOR
+            PRINTFORML 端坐在阿姆斯特丹的贸易中心，试图用黄金、中立声明与外交妥协来安抚周遭的庞然大物。
+            PRINTFORML 政府天真地以为，遍布国境的水网防线与不结盟政策，足以让战争的幽灵绕道而行。
+            PRINTFORM 他们甚至不敢扩充本国的陆军，生怕刺激到东方那个越来越狂热的
+            SETCOLOR 0x686868
+            PRINTFORM 德意志邻居
+            RESETCOLOR
+            PRINTFORML 。
+
+            PRINTFORML
+            SETCOLOR 0xff0000
+            PRINTFORML 降维打击的死神
+            RESETCOLOR
+            PRINTFORML 然而，在冷酷的机械化闪电战图纸上，低地国家的和平早已被标上了极度廉价的倒计时标签。
+            PRINTFORML 所谓的中立宣告，在现代战争的立体打击面前，连一张废纸都不如。
+            PRINTFORML 当降落伞的阴影遮蔽鹿特丹的天空，当装甲履带无情碾过水乡的桥梁，这个建立在贸易与虚假安全感上的富庶童话，注定要在轰炸机的烈火中化为灰烬。
+
+            PRINTFORMW
+            SETCOLOR 0xdfb657
+            PRINTBUTTON "[保卫低地！]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+        ;---------------- 14号：比利时开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 静葉
+
+            SETCOLOR 0xffff00
+            PRINTFORML 比利时王国：1936，注定凋零的枯叶
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORM 上一次大战留下的累累白骨，并未能成为这片夹在法德两台绞肉机之间的缓冲带的护身符。
+            SETCOLOR 0xffff00
+            PRINTFORM 比利时
+            RESETCOLOR
+            PRINTFORML ，这片被地缘政治彻底诅咒的土地，正如同秋风中飘摇的枯叶，绝望地等待着下一场风暴的无情撕扯。
+
+            PRINTFORML
+            SETCOLOR 0xffff00
+            PRINTFORML 堡垒与森林的虚幻迷梦
+            RESETCOLOR
+            PRINTFORM 领袖
+            SETCOLOR 0xffff00
+            PRINTFORM 秋静叶
+            RESETCOLOR
+            PRINTFORML 冷眼旁观着周遭大国的磨刀霍霍，她比任何人都清楚这个国家的繁荣就如同晚秋般短暂。
+            PRINTFORML 为了不再沦为列强假道伐虢的牺牲品，政府耗巨资在列日构筑起了世界顶级的要塞群。
+            PRINTFORML 他们甚至迷信阿登森林的复杂地形足以阻挡坦克的推进，试图用绝对的防守与退让来换取苟延残喘的时间。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 绞肉机的前哨站
+            RESETCOLOR
+            PRINTFORM 然而，
+            SETCOLOR 0x133eff
+            PRINTFORM 法兰西的统帅部
+            RESETCOLOR
+            PRINTFORM 仅仅将其视作可以随时抛弃的预警前哨，而
+            SETCOLOR 0x686868
+            PRINTFORM 德意志的参谋部
+            RESETCOLOR
+            PRINTFORML 则冷酷地把这里规划为通向巴黎的装甲快车道。
+            PRINTFORML 当重型火炮与空降兵将坚不可摧的要塞彻底撕裂，这片无处可逃的悲惨土地，只能再次化作大国厮杀时最为血腥的屠宰场。
+
+            PRINTFORMW
+            SETCOLOR 0xffff00
+            PRINTBUTTON "[死守要塞！]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+        ;---------------- 15号：捷克斯洛伐克开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 天子
+
+            SETCOLOR 0x8eacff
+            PRINTFORML 捷克斯洛伐克共和国：1936，被出卖的工业明珠
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORM 波希米亚平原上的工业熔炉正日夜不息地喷吐着黑烟。作为凡尔赛体系在中欧最骄傲的造物，
+            SETCOLOR 0x8eacff
+            PRINTFORM 捷克斯洛伐克
+            RESETCOLOR
+            PRINTFORML 继承了旧帝国最丰厚的重工业遗产。
+            PRINTFORML 斯柯达兵工厂的流水线锻造出欧洲最精良的火炮与坦克，苏台德山脉的连绵地堡更是构筑起了一道极具威慑力的钢铁防线。
+
+            PRINTFORML
+            SETCOLOR 0x8eacff
+            PRINTFORML 裂痕中的傲慢
+            RESETCOLOR
+            PRINTFORM 坐镇布拉格的领袖
+            SETCOLOR 0x8eacff
+            PRINTFORM 比那名居天子
+            RESETCOLOR
+            PRINTFORML ，傲慢地端坐在由重兵堆砌的工业王座上。
+            PRINTFORML 共和国自诩为民主世界在东欧最无懈可击的堡垒，天真地信赖着那些用墨水写就的盟约。
+            PRINTFORML 然而，这颗耀眼的明珠内部早已被致命的民族裂痕贯穿。
+            PRINTFORML 苏台德地区的德裔在柏林的疯狂煽动下，正酝酿着席卷全国的分裂叛乱，国家的根基正被从内部无情蛀空。
+
+            PRINTFORML
+            SETCOLOR 0x133eff
+            PRINTFORML 慕尼黑的屠刀
+            RESETCOLOR
+            PRINTFORML 更令人绝望的是，那道被视为护身符的西方外交屏障，不过是一场即将被揭开的残酷骗局。
+            PRINTFORM 在阴暗的密室里，
+            SETCOLOR 0x133eff
+            PRINTFORM 英法的绥靖主义者们
+            RESETCOLOR
+            PRINTFORML 为了避战，正微笑着举起肢解这片土地的屠刀。
+            PRINTFORML 坚固的防线在政治出卖面前毫无意义。当大国敲定交易，这个拥有强大武装的国家将被当做廉价的筹码，完整地送入法西斯恶犬的血盆大口。
+
+            PRINTFORMW
+            SETCOLOR 0x8eacff
+            PRINTBUTTON "[背叛的苦果]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+                    ;---------------- 16号：芬兰开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 幽幽子
+
+            SETCOLOR 0xffffff
+            PRINTFORML 芬兰共和国：1936，极北的白色死神
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORML 极北的卡累利阿地峡，漫天的冰雪掩盖着帝国时代留下的陈年血迹。
+            PRINTFORM 作为从沙俄崩溃中挣脱出来的年轻国家，
+            SETCOLOR 0xffffff
+            PRINTFORM 芬兰
+            RESETCOLOR
+            PRINTFORML 就如同在极寒中盛开的惨白花朵。
+            PRINTFORML 这个国家人口稀少，缺乏能够支撑庞大战争机器的重工业，却偏偏与那个世界上最庞大的陆权怪物接壤。
+            PRINTFORM 东方的
+            SETCOLOR 0xff2b00
+            PRINTFORM 红色苏维埃
+            RESETCOLOR
+            PRINTFORML 从未放弃过将这片冻土重新吞噬的野心，列宁格勒的舰队与红军的履带声日夜在边境线外回荡。
+
+            PRINTFORML
+            SETCOLOR 0xffffff
+            PRINTFORML 冰雪防线的孤独守望
+            RESETCOLOR
+            PRINTFORM 坐在赫尔辛基的领袖
+            SETCOLOR 0xffffff
+            PRINTFORM 西行寺幽幽子
+            RESETCOLOR
+            PRINTFORML ，静静凝视着这片注定要被鲜血染红的雪原。
+            PRINTFORML 她深知外交的抗议与中立的声明在钢铁洪流面前一文不值。
+            PRINTFORML 为了保住这来之不易的独立，芬兰军民在漫长而冰冷的边境线上构筑起了曼纳海姆防线。
+            PRINTFORML 地堡里散发着死亡的寂静，没有无敌的装甲师，只有踩着滑雪板、与暴风雪融为一体的幽灵步兵。
+            PRINTFORML 整个国家在极度的高压下进入了全民皆兵的冷酷状态。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 冬日战争的倒计时
+            RESETCOLOR
+            PRINTFORML 莫斯科的最后通牒迟早会放在谈判桌上，那将是一份披着领土交换外衣的亡国契约。
+            PRINTFORML 当冬日战争的阴云彻底遮蔽北极星，西方民主国家的援助注定只会是口惠而实不至的空头支票。
+            PRINTFORML 在这个死神徘徊的雪原上，白色的防线必须用最残酷的绞肉机战术来弥补火力的绝对劣势。
+            PRINTFORML 芬兰将把每一寸针叶林都化为入侵者的坟墓，让红军的鲜血彻底染红这片冰川。
+
+            PRINTFORMW
+            SETCOLOR 0xffffff
+            PRINTBUTTON "[白色死神！]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+        ;---------------- 17号：罗马尼亚开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == アリス
+
+            SETCOLOR 0xffbf00
+            PRINTFORML 罗马尼亚王国：1936，黑金的诅咒
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORML 喀尔巴阡山的连绵山脉，无法阻挡来自东西两股庞大势力的贪婪视线。
+            PRINTFORM
+            SETCOLOR 0xffbf00
+            PRINTFORM 罗马尼亚
+            RESETCOLOR
+            PRINTFORML ，这片看似繁荣的土地，正承受着属于黑金的最致命诅咒。
+            PRINTFORML 普洛耶什蒂油田喷涌的石油，不仅是驱动欧洲现代工业的血液，更是引来死神降临的诱饵。
+            PRINTFORML 在这个依靠内燃机决胜负的时代，谁掌握了这片油田，谁就握住了发动全面战争的底牌。
+
+            PRINTFORML
+            SETCOLOR 0xffbf00
+            PRINTFORML 人偶剧场的恐惧
+            RESETCOLOR
+            PRINTFORM 坐在布加勒斯特的领袖
+            SETCOLOR 0xffbf00
+            PRINTFORM 爱丽丝
+            RESETCOLOR
+            PRINTFORML ，如同置身于一个巨大且极度危险的人偶剧场。
+            PRINTFORM 面对东方
+            SETCOLOR 0xff2b00
+            PRINTFORM 苏维埃巨熊
+            RESETCOLOR
+            PRINTFORML 对比萨拉比亚那毫不掩饰的领土饥渴，这个国家陷入了自上而下的彻底恐慌。
+            PRINTFORML 传统的英法保护伞鞭长莫及，为了免于被红军那压倒性的钢铁洪流彻底碾碎，政府只能极其痛苦地选择饮鸩止渴。
+            PRINTFORM 他们不可逆转地滑向了
+            SETCOLOR 0x686868
+            PRINTFORM 德意志轴心
+            RESETCOLOR
+            PRINTFORML 的怀抱。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 牵线木偶的悲歌
+            RESETCOLOR
+            PRINTFORML 法西斯铁卫团的暴行在街头肆虐，旧有的政体在极权与狂热的侵蚀下土崩瓦解。
+            PRINTFORML 这个曾经试图保持独立的国家，正在不知不觉中被接上看不见的丝线。
+            PRINTFORML 国家的命运、军队的指挥权，乃至每一滴原油的流向，都已不再由自己做主。
+            PRINTFORML 罗马尼亚终将发现，为了生存而与魔鬼缔结的契约，最终只会让她沦为随法西斯战车一同陪葬的可悲木偶。
+
+            PRINTFORMW
+            SETCOLOR 0xffbf00
+            PRINTBUTTON "[与魔鬼交易]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+        ;---------------- 18号：保加利亚开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 勇儀
+
+            SETCOLOR 0x738c02
+            PRINTFORML 保加利亚王国：1936，深渊中的复仇者
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORML 巴尔干半岛的无尽恩怨，在上一次大战的屈辱条约中结出了最苦涩的恶果。
+            PRINTFORM 失去了出海口与大片核心领土的
+            SETCOLOR 0x738c02
+            PRINTFORM 保加利亚
+            RESETCOLOR
+            PRINTFORML ，如同一头被强行斩断利爪、困于深渊的暴怒巨兽。
+            PRINTFORML 整个民族的血液里，都流淌着对纳伊条约的极度憎恨与收复马其顿的狂热渴望。
+            PRINTFORML 周边邻国的警惕与打压，更是将这个国家彻底推向了极度排外的极端民族主义。
+
+            PRINTFORML
+            SETCOLOR 0x738c02
+            PRINTFORML 饥渴的铁拳
+            RESETCOLOR
+            PRINTFORM 在这股复仇怒火的顶点，统治者
+            SETCOLOR 0x738c02
+            PRINTFORM 星熊勇仪
+            RESETCOLOR
+            PRINTFORML 握紧了那早已饥渴难耐的铁拳。
+            PRINTFORML 威权政府绝不甘心让国家永远在巴尔干的角落里作为二流弱国苟延残喘。
+            PRINTFORM 当
+            SETCOLOR 0x686868
+            PRINTFORM 德意志的装甲车
+            RESETCOLOR
+            PRINTFORML 开始重绘欧洲的版图，保加利亚看到了撕裂旧秩序的绝佳机会。
+            PRINTFORML 为了夺回失去的荣耀，他们毫不犹豫地将整个国家绑上了那辆正在狂飙的黑色战车，甘愿充当大国扩张的附庸。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 盲目的祭品
+            RESETCOLOR
+            PRINTFORML 军队被重新武装，枪口冷酷地指向了昨日的邻居与宿敌。
+            PRINTFORML 然而，巴尔干的绞肉机从未对任何参与者展现过哪怕一丝的仁慈。
+            PRINTFORML 借由他人的霸权来洗刷屈辱，无异于与恶魔进行一场赌上国运的残酷交易。
+            PRINTFORML 当全面战争的毁灭风暴席卷而来，这股盲目的复仇怒火，必将连同这个国家本身一起，被卷入毁灭的火海。
+
+            PRINTFORMW
+            SETCOLOR 0x738c02
+            PRINTBUTTON "[洗刷屈辱！]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+        ;---------------- 19号：匈牙利开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 朱鷺子
+
+            SETCOLOR 0xCD2A3E
+            PRINTFORML 匈牙利王国：1936，残缺的孤岛
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORM 多瑙河的悲泣，永远无法抚平
+            SETCOLOR 0x404040
+            PRINTFORM 特里亚农条约
+            RESETCOLOR
+            PRINTFORML 留下的那道致命创口。
+            PRINTFORM 作为一个失去了三分之二领土与一半人口的残破国家，
+            SETCOLOR 0xCD2A3E
+            PRINTFORM 匈牙利
+            RESETCOLOR
+            PRINTFORML 是凡尔赛体系下最凄惨的牺牲品之一。
+            PRINTFORML 曾经辉煌的圣伊什特万王冠领地被无情肢解，只留下一个没有出海口、被小协约国死死封锁的畸形内陆孤岛。
+            PRINTFORML 经济的停滞与无处宣泄的民族屈辱，让这片土地孕育出了最危险的极端主义。
+
+            PRINTFORML
+            SETCOLOR 0xCD2A3E
+            PRINTFORML 修正主义的狂热
+            RESETCOLOR
+            PRINTFORM 在布达佩斯的阴影中，摄政领袖
+            SETCOLOR 0xCD2A3E
+            PRINTFORM 朱鹭子
+            RESETCOLOR
+            PRINTFORML 翻阅着满是屈辱的历史卷宗，推行着以收复失地为唯一核心的修正主义国策。
+            PRINTFORML 每一张失去的地图，都在时刻鞭挞着这个国家的自尊。
+            PRINTFORM 面对英法主导的旧体系的冷漠与压制，匈牙利果断选择与
+            SETCOLOR 0x686868
+            PRINTFORM 轴心国
+            RESETCOLOR
+            PRINTFORML 签下那份散发着硫磺味的死亡契约。
+            PRINTFORML 只要能拿回特兰西瓦尼亚与喀尔巴阡，这个国家甚至愿意充当暴政最忠诚的打手。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 廉价的炮灰
+            RESETCOLOR
+            PRINTFORML 箭十字党的狂热徒众在广场上咆哮，军队在仇恨的驱使下准备跨越原本的国界。
+            PRINTFORML 但这场靠着讨好法西斯换来的短暂狂欢，终究只是一场虚幻的泡沫。
+            PRINTFORML 在大国利益的棋盘上，匈牙利的野心不过是被随意利用的廉价工具与抵挡红军的填线炮灰。
+            PRINTFORML 当苏维埃的履带最终碾过布达佩斯的街道，这个为领土出卖灵魂的国度，只能在更深重的绝望中迎来毁灭。
+
+            PRINTFORMW
+            SETCOLOR 0xCD2A3E
+            PRINTBUTTON "[撕毁条约！]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+        ;---------------- 20号/35号：奥地利开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == フランドール
+
+            SETCOLOR 0xff5555
+            PRINTFORML 奥地利第一共和国：1936，深渊前的狂舞
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORML 维也纳的华尔兹，早已被震耳欲聋的极右翼狂热游行彻底掩盖。
+            PRINTFORM 作为昔日哈布斯堡庞大帝国的核心残骸，
+            SETCOLOR 0xff5555
+            PRINTFORM 奥地利
+            RESETCOLOR
+            PRINTFORML 如今就像一个极其脆弱、随时会彻底碎裂的精美玩具。
+            PRINTFORML 这个被强行限制独立的国家，被严重的经济崩溃、阶级对立与狂热的泛日耳曼主义狠狠撕裂。
+            PRINTFORML 曾经辉煌的帝国首都，如今只剩下一具供人凭吊的空壳。
+
+            PRINTFORML
+            SETCOLOR 0xff5555
+            PRINTFORML 笼中的疯狂玩具
+            RESETCOLOR
+            PRINTFORM 领袖
+            SETCOLOR 0xff5555
+            PRINTFORM 芙兰朵露
+            RESETCOLOR
+            PRINTFORML 困守在霍夫堡皇宫的深处，陷入了孤立无援的疯狂与彻底的混乱之中。
+            PRINTFORML 国家的政体早已被暗中滋生的纳粹分子如病毒般蛀空，连政府高层都充斥着柏林的提线木偶。
+            PRINTFORM 而在北方边境，那台由她姐姐亲手铸就的
+            SETCOLOR 0x686868
+            PRINTFORM 德意志战争机器
+            RESETCOLOR
+            PRINTFORML ，正张开双臂准备给予她一个令人窒息的死亡拥抱。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 迎接吞并的宿命
+            RESETCOLOR
+            PRINTFORML 所谓的国家独立，不过是在绝望中等待一场名为“德奥合并”的暴烈狂欢。
+            PRINTFORML 面对强权近乎病态的占有欲，以及国内大量倒戈的狂热民众，任何政治斡旋与向英法求救都显得毫无意义。
+            PRINTFORML 当万字旗在维也纳的街头升起，国防军跨过边界不发一枪一弹便接管一切。
+            PRINTFORML 这个残缺的国家将带着病态的大笑，心甘情愿地放弃抵抗，坠入那场即将焚毁整个欧洲的深渊。
+
+            PRINTFORMW
+            SETCOLOR 0xff5555
+            PRINTBUTTON "[最后一曲华尔兹]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+        ;---------------- 21号：瑞典开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 龍
+
+            SETCOLOR 0xaaaaff
+            PRINTFORML 瑞典王国：1936，火山口上的金库
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORML 斯德哥尔摩的灯火，在被战火阴云逐渐笼罩的欧洲大陆上显得格外刺眼且荒诞。
+            PRINTFORM 当周围的国家在极权扩张的威胁下瑟瑟发抖时，
+            SETCOLOR 0xaaaaff
+            PRINTFORM 瑞典
+            RESETCOLOR
+            PRINTFORML 却用一种极其精明的姿态作壁上观。
+            PRINTFORML 这个躲在波罗的海与斯堪的纳维亚山脉背后的国家，用所谓的永久中立，掩盖着一场沾满血腥的庞大利益交换。
+
+            PRINTFORML
+            SETCOLOR 0xaaaaff
+            PRINTFORML 冷血的投机商人
+            RESETCOLOR
+            PRINTFORM 领袖
+            SETCOLOR 0xaaaaff
+            PRINTFORM 龙
+            RESETCOLOR
+            PRINTFORML 端坐在安逸的王座上，冷漠地审视着邻国即将燃起的冲天烈火。
+            PRINTFORML 基律纳矿山的优质铁矿石被源源不断地装上货船，不分昼夜地驶向波罗的海对岸。
+            PRINTFORM 这些至关重要的工业资源最终喂养了
+            SETCOLOR 0x686868
+            PRINTFORM 德意志
+            RESETCOLOR
+            PRINTFORML 那台贪婪无比的装甲绞肉机，换来的是充盈国库的黄金。
+            PRINTFORML 决策者们在道义上谴责着暴政，在现实中却用邻居的尸骨为自己换取苟延残喘的繁荣。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 钢丝上的倒计时
+            RESETCOLOR
+            PRINTFORML 然而，这种走钢丝般的投机贸易，终究是在火山口上积累随时会引爆的炸药。
+            PRINTFORML 无论防卫军如何加强戒备，在总体战的恐怖消耗面前，一切财富都无法转化为绝对的安全。
+            PRINTFORML 一旦旧秩序彻底崩塌，交战国不再容忍任何中间地带。
+            PRINTFORML 这只用黄金与谎言堆砌的和平之鸟，终将被自己亲手喂养的怪物彻底撕碎。
+
+            PRINTFORMW
+            SETCOLOR 0xaaaaff
+            PRINTBUTTON "[中立至上！]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+                    ;---------------- 22号：丹麦开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 袿姫
+
+            SETCOLOR 0xff8b3e
+            PRINTFORML 丹麦王国：1936，平原上的瓷器
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORML 日德兰半岛的平原上，没有崇山峻岭，更没有足以抵御钢铁洪流的天然战略纵深。
+            PRINTFORM 扼守着波罗的海出海口的袖珍王国
+            SETCOLOR 0xff8b3e
+            PRINTFORM 丹麦
+            RESETCOLOR
+            PRINTFORML ，就如同一件摆在暴徒面前的精致瓷器。
+            PRINTFORML 这个国家在过去的岁月中尽可能地避免卷入大国的争端，试图用完美的农业与发达的社会保障体系，在北欧构筑一个与世无争的童话国度。
+
+            PRINTFORML
+            SETCOLOR 0xff8b3e
+            PRINTFORML 虚无的妥协艺术
+            RESETCOLOR
+            PRINTFORM 在哥本哈根的王座上，领袖
+            SETCOLOR 0xff8b3e
+            PRINTFORM 埴安神袿姬
+            RESETCOLOR
+            PRINTFORML 试图用精妙的手腕与毫无底线的妥协，来保护她所珍视的人民。
+            PRINTFORML 她深知这个国家的常备军少得可怜，在现代化的战争机器面前，任何武装抵抗都只会引来玉石俱焚的毁灭。
+            PRINTFORML 因此，政府甚至连像样的边境工事都不愿修建，生怕任何强硬的举动会刺激到南方那个正在急速膨胀的恶邻。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 碾碎童话的履带
+            RESETCOLOR
+            PRINTFORM 但在
+            SETCOLOR 0x686868
+            PRINTFORM 大德意志帝国
+            RESETCOLOR
+            PRINTFORML 的军事地图上，丹麦的战略价值无可替代——它是封锁波罗的海的关键，更是夺取挪威铁矿的必经跳板。
+            PRINTFORML 机械化闪电战的阴影已经笼罩了国境线，所谓的和平条约连废纸都不如。
+            PRINTFORML 放弃尊严以换取被占领下的内部自治，成了这个国家在绝望中唯一的毒药。
+            PRINTFORML 当法西斯的军靴毫无阻碍地踏平首都，这个精致的和平童话终将沦为暴政下任人摆布的凄惨玩物。
+
+            PRINTFORMW
+            SETCOLOR 0xff8b3e
+            PRINTBUTTON "[童话破灭]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+
+        ;---------------- 23号：葡萄牙开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 影狼
+
+            SETCOLOR 0x006600
+            PRINTFORML 葡萄牙共和国：1936，暗影中的孤狼
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORML 伊比利亚半岛的西端，里斯本的灯火在二战的黑暗汪洋中显得异样而冰冷。
+            PRINTFORM 当邻国西班牙正在内战的血海中痛苦挣扎，大半个欧洲被极权主义与战争阴云所笼罩时，
+            SETCOLOR 0x006600
+            PRINTFORM 葡萄牙
+            RESETCOLOR
+            PRINTFORML 却像一头警惕的孤狼，悄然隐入暗处。
+            PRINTFORML 凭借着极其严苛的警察统治与彻底僵化的保守主义，这片土地被强行冻结在了一个压抑的静止状态之中。
+
+            PRINTFORML
+            SETCOLOR 0x006600
+            PRINTFORML 极权下的双面奸商
+            RESETCOLOR
+            PRINTFORM 独裁者
+            SETCOLOR 0x006600
+            PRINTFORM 今泉影狼
+            RESETCOLOR
+            PRINTFORML ，在这套被称为“新国家体制”的权力顶端，小心翼翼地操纵着一切。
+            PRINTFORML 她用秘密警察将国内的工会与异见分子统统埋葬，而在国际舞台上，她却展现出了令人胆寒的精明与贪婪。
+            PRINTFORML 这个国家宣布了极其冷酷的中立政策，却在黑市的牌桌上左右逢源。
+            PRINTFORM 制造穿甲弹必不可少的战略物资
+            SETCOLOR 0x888888
+            PRINTFORM 钨砂
+            RESETCOLOR
+            PRINTFORML ，被源源不断地以高价同时卖给同盟国与轴心国。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 摇摇欲坠的海外帝国
+            RESETCOLOR
+            PRINTFORML 孤狼自以为能在这场死神的牌局中全身而退，依靠榨取交战国的血液来维持自己那庞大却早已腐朽的海外殖民帝国。
+            PRINTFORML 然而，大洋彼岸的非洲殖民地正在帝国衰落的暗流中蠢蠢欲动，国内靠吸食同类鲜血维持的高压统治也已暗流汹涌。
+            PRINTFORML 这种沉醉于虚假和平的极权投机，一旦失去了平衡，必将被新时代的清算洪流无情吞噬。
+
+            PRINTFORMW
+            SETCOLOR 0x006600
+            PRINTBUTTON "[维持独裁！]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+
+        ;---------------- 24号：爱尔兰开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 幽香
+
+            SETCOLOR 0x55aa7f
+            PRINTFORML 爱尔兰共和国：1936，布满荆棘的孤岛
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORML 在北大西洋狂暴的惊涛骇浪中，这片刚刚挣脱日不落帝国枷锁的绿色岛屿，正如同长满剧毒荆棘的封闭堡垒。
+            PRINTFORM
+            SETCOLOR 0x55aa7f
+            PRINTFORM 爱尔兰
+            RESETCOLOR
+            PRINTFORML 的独立，是在长期的游击战、饥荒与血腥内战中浇筑而成的。
+            PRINTFORML 那份对昔日宗主国的极度仇恨，以及北方被强行割裂的六郡带来的屈辱，早已深深刻入了这个民族的骨髓。
+
+            PRINTFORML
+            SETCOLOR 0x55aa7f
+            PRINTFORML 绝对排外的结界
+            RESETCOLOR
+            PRINTFORM 坐在都柏林权力中心的领袖
+            SETCOLOR 0x55aa7f
+            PRINTFORM 风见幽香
+            RESETCOLOR
+            PRINTFORML ，在这场席卷全球的战争中作出了极其冷酷而排外的决断。
+            PRINTFORML 她果断宣布了绝对的中立，紧闭国门，拒绝为任何交战国提供哪怕一个港口的停泊权。
+            PRINTFORM 她甚至带着毫不掩饰的快意，冷眼旁观着东方
+            SETCOLOR 0xff0e6a
+            PRINTFORM 英伦三岛
+            RESETCOLOR
+            PRINTFORML 在法西斯轰炸机的阴影下焦头烂额。
+            PRINTFORML 这种基于仇恨与孤立主义的国策，让爱尔兰彻底切断了与外部世界的政治羁绊。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 无法逃避的漩涡
+            RESETCOLOR
+            PRINTFORML 但这座孤岛的和平，不过是大西洋潜艇战绞肉机边缘的一场虚假静好。
+            PRINTFORML 在彻底失控的全面战争面前，没有任何一片土地能够依靠仇恨与冷漠真正置身事外。
+            PRINTFORML 当海外贸易的航线被交战国为了绞杀彼此而彻底切断，当物资的匮乏让岛内的经济濒临崩溃。
+            PRINTFORML 这座傲慢而孤立的翡翠之岛，终将被历史的惊涛骇浪无情地卷入那个属于全世界的死亡漩涡。
+
+            PRINTFORMW
+            SETCOLOR 0x55aa7f
+            PRINTBUTTON "[冷眼旁观]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+
+        ;---------------- 25号：爱沙尼亚开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == リリカ
+
+            SETCOLOR 0xffd438
+            PRINTFORML 爱沙尼亚共和国：1936，悬崖边的微光
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORML 芬兰湾南岸的寒风，正无情地吹散波罗的海独立十年的虚幻迷梦。
+            PRINTFORM
+            SETCOLOR 0xffd438
+            PRINTFORM 爱沙尼亚
+            RESETCOLOR
+            PRINTFORML ，这个在沙俄崩溃的废墟上勉强拼凑成型的袖珍共和国，从诞生的那一刻起就注定只是大国餐桌上的开胃小菜。
+            PRINTFORML 作为一个缺乏战略纵深与工业基础的小国，它的命运从来不掌握在自己的手里。
+
+            PRINTFORML
+            SETCOLOR 0xffd438
+            PRINTFORML 徒劳的繁荣
+            RESETCOLOR
+            PRINTFORM 领袖
+            SETCOLOR 0xffd438
+            PRINTFORM 莉莉卡
+            RESETCOLOR
+            PRINTFORML 在塔林倾尽全力，试图维系国内那极其脆弱的民主与经济繁荣。
+            PRINTFORML 但这种努力，在残酷的地缘政治绝境前显得如此可笑且不堪一击。
+            PRINTFORM 东方的
+            SETCOLOR 0xff2b00
+            PRINTFORM 红色苏维埃
+            RESETCOLOR
+            PRINTFORML 正在列宁格勒集结庞大的波罗的海舰队，红军的履带声已在纳尔瓦河对岸隐隐作响。
+            PRINTFORML 那些在日内瓦签署的互不侵犯条约，不过是强权用来擦拭屠刀的废纸。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 密室中的判决
+            RESETCOLOR
+            PRINTFORML 弱国无外交。当莫斯科与柏林的独裁者在阴暗的密室中展开地图、暗中落笔时，这张残酷的判决书便彻底封死了这个国家的未来。
+            PRINTFORML 国防军的拼死抵抗无法改变任何结局，她将被毫不留情地碾碎、吞并。
+            PRINTFORML 这抹波罗的海畔的脆弱微光，注定要在这场重分世界的狂欢中沦为大国脚底的无名尸骨。
+
+            PRINTFORMW
+            SETCOLOR 0xffd438
+            PRINTBUTTON "[无谓的挣扎]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+
+        ;---------------- 26号：拉脱维亚开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == メルラン
+
+            SETCOLOR 0xccff95
+            PRINTFORML 拉脱维亚共和国：1936，冰封的十字路口
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORML 里加湾的波涛，见证了这片土地从短暂繁荣走向极权封闭的痛苦挣扎。
+            PRINTFORM
+            SETCOLOR 0xccff95
+            PRINTFORM 拉脱维亚
+            RESETCOLOR
+            PRINTFORML 曾试图利用其绝佳的地理位置，成为连接东西方贸易的黄金桥梁。
+            PRINTFORML 如今却在世界经济大萧条的残酷打击下，陷入了深深的停滞与严重的内部阶级撕裂。
+
+            PRINTFORML
+            SETCOLOR 0xccff95
+            PRINTFORML 虚弱的独裁缝合
+            RESETCOLOR
+            PRINTFORM 在政治瘫痪的绝望中，领袖
+            SETCOLOR 0xccff95
+            PRINTFORM 梅露兰
+            RESETCOLOR
+            PRINTFORML 强行终止了混乱的议会政治，建立起威权统治。
+            PRINTFORML 她试图用独裁的铁腕与高涨的民族主义，来强行缝合这个即将因内斗而碎裂的国家。
+            PRINTFORML 然而，无论是秘密警察的镇压，还是对少数族裔的排挤，都无法掩盖其国防力量实质上的极度空虚。
+            PRINTFORML 国家机器虽然停止了争吵，却变成了一具徒有其表、毫无抵抗之力的僵尸。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 夹缝中的窒息
+            RESETCOLOR
+            PRINTFORM 夹在
+            SETCOLOR 0x686868
+            PRINTFORM 德意志
+            RESETCOLOR
+            PRINTFORM 不可遏制的扩张野心与
+            SETCOLOR 0xff2b00
+            PRINTFORM 红军
+            RESETCOLOR
+            PRINTFORML 收复旧沙俄版图的狂热之间，这个失去任何大国庇护的孤岛已没有任何讨价还价的筹码。
+            PRINTFORML 国防军那少得可怜的步枪，在庞大的机械化兵团面前，如同试图阻挡海啸的枯枝。
+            PRINTFORML 这首由独裁者奏响的荒诞挽歌，终将在外国干涉军的炮火与无尽的哀嚎中戛然而止。
+
+            PRINTFORMW
+            SETCOLOR 0xccff95
+            PRINTBUTTON "[残躯的哀鸣]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+
+        ;---------------- 27号：立陶宛开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == ルナサ
+
+            SETCOLOR 0xe5ff61
+            PRINTFORML 立陶宛共和国：1936，残缺的受难者
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORM
+            SETCOLOR 0xe5ff61
+            PRINTFORM 立陶宛
+            RESETCOLOR
+            PRINTFORML 的国境线，就是一部写满屈辱、背叛与被无情掠夺的活体受难史。
+            PRINTFORML 这个在历史上曾经统御大半个东欧的古老大公国，如今却沦为了极度可悲的残骸。
+            PRINTFORML 它不仅失去了几乎所有的战略缓冲地带，甚至连历史悠久的旧都维尔纽斯，都在建国之初就被波兰军阀强行霸占。
+
+            PRINTFORML
+            SETCOLOR 0xe5ff61
+            PRINTFORML 肢解边缘的哀鸣
+            RESETCOLOR
+            PRINTFORM 领袖
+            SETCOLOR 0xe5ff61
+            PRINTFORM 露娜萨
+            RESETCOLOR
+            PRINTFORML 只能在考纳斯的临时首都里，屈辱地咀嚼着无尽的地缘苦果。
+            PRINTFORM 南方的
+            SETCOLOR 0x7c0a7c
+            PRINTFORM 波兰
+            RESETCOLOR
+            PRINTFORM 死死踩着她的心脏，而西方的
+            SETCOLOR 0x686868
+            PRINTFORM 德意志
+            RESETCOLOR
+            PRINTFORML 也正用极其露骨的武力威胁，准备勒索走她唯一的出海口——梅梅尔港。
+            PRINTFORML 整个国家被难以遏制的民族屈辱与极度衰弱的现实死死扼住喉咙，失去了所有反抗与独立自主的余地。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 毫无意义的挣扎
+            RESETCOLOR
+            PRINTFORML 在大国利益的绝对碾压下，小国的抗争或妥协都已失去意义。
+            PRINTFORML 只能被迫在列强粗暴的外交照会与密室交易中随波逐流，等待着最终判决的降临。
+            PRINTFORML 当红星与万字旗的恐怖阴影最终交汇于波罗的海的平原，这片苦难深重的土地注定要在两台疯狂绞肉机的倾轧中彻底灰飞烟灭。
+
+            PRINTFORMW
+            SETCOLOR 0xe5ff61
+            PRINTBUTTON "[屈辱的终局]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+                ;---------------- 36号：美国开局 ----------------
+        ELSEIF GET_COUNTRY_BOSS(玩家势力ID) == 豊姫
+
+            SETCOLOR 0x00557f
+            PRINTFORML 美利坚合众国：1936，沉睡的工业巨兽
+            RESETCOLOR
+            PRINTFORML
+
+            PRINTFORML 大萧条的残酷风暴，早已将柯立芝繁荣的镀金美梦彻底撕得粉碎。
+            PRINTFORM 作为被大西洋与太平洋双重保护的天选之国，
+            SETCOLOR 0x00557f
+            PRINTFORM 合众国
+            RESETCOLOR
+            PRINTFORML 如今却陷入了极其严重的内耗与迷茫。
+            PRINTFORML 曾经驱动世界运转的庞大工业机器正在生锈，成千上万的失业者在胡佛村的废墟中痛苦挣扎。
+            PRINTFORM 面对旧大陆上再次燃起的极权狂热，这片土地上的国民选择了极其冷酷的
+            SETCOLOR 0x404040
+            PRINTFORM 孤立主义
+            RESETCOLOR
+            PRINTFORML 。
+            PRINTFORML 他们试图用浩瀚的海洋作为护城河，永远躲避那个充满血腥与阴谋的旧世界。
+
+            PRINTFORML
+            SETCOLOR 0x00557f
+            PRINTFORML 锁链困住的白宫
+            RESETCOLOR
+            PRINTFORM 在华盛顿的权力中心，领袖
+            SETCOLOR 0x00557f
+            PRINTFORM 绵月丰姬
+            RESETCOLOR
+            PRINTFORML 正试图用妥协与新政，来缝合这个濒临撕裂的庞大国家。
+            PRINTFORML 她清楚地看到法西斯的阴云正在吞噬欧洲，太平洋对岸的军国主义也在磨刀霍霍。
+            PRINTFORM 但国会山里的政客们，却用一纸纸冰冷的
+            SETCOLOR 0x404040
+            PRINTFORM 中立法案
+            RESETCOLOR
+            PRINTFORML 死死绑住了她的手脚。
+            PRINTFORML 任何试图干预海外事务的举动，都会被视为对合众国利益的背叛，遭到选民的无情唾弃。
+            PRINTFORML 这头拥有世界第一工业潜力的巨兽，就这样被自己铸造的政治枷锁牢牢困死在了北美大陆。
+
+            PRINTFORML
+            SETCOLOR 0x888888
+            PRINTFORML 病态的和平幻梦
+            RESETCOLOR
+            PRINTFORML 在这种鸵鸟般的避世国策下，合众国的武装力量被削减到了极其可悲的地步。
+            PRINTFORML 庞大的常备军被解散，陆军的规模甚至不如欧洲一个二流的巴尔干小国。
+            PRINTFORML 工厂的流水线上生产的是收音机与拖拉机，而非急需的重型坦克与航空母舰。
+            PRINTFORML 当全世界都在为了即将到来的总体战疯狂重整军备时，这个地球上最富有的国家却在用一种病态的和平主义自我麻醉。
+
+            PRINTFORML
+            SETCOLOR 0x404040
+            PRINTFORML 终将降临的觉醒
+            RESETCOLOR
+            PRINTFORML 然而，时代的洪流绝不会允许任何一个大国在绞肉机外独善其身。
+            PRINTFORML 妥协与退让不仅无法喂饱那些饥肠辘辘的独裁者，反而会让他们把贪婪的目光投向这片未设防的富庶大陆。
+            PRINTFORML 当偷袭的炸弹最终砸向珍珠港的宁静水面，当战火不可逆转地烧穿两洋的壁垒。
+            SETCOLOR 0xff0000
+            PRINTFORML 这头被彻底激怒的工业巨兽必将挣脱所有的锁链，用遮天蔽日的钢铁舰队将所有的敌人彻底碾碎！
+            RESETCOLOR
+
+            PRINTFORMW
+            SETCOLOR 0x00557f
+            PRINTBUTTON "[唤醒巨兽！]", 0
+            PRINTFORMW
+            RESETCOLOR
+            INPUT
+
+        ENDIF
+
+    
+ENDIF
+
+
+
+
+
+      IF SCVAR:10 == 1
+        IF DAY == 4
+          CALL EVENT_64_GERMANY_EXPANSION
+        ELSEIF DAY == 5
+          CALL EVENT_64_ITALY_EXPANSION
+        ELSEIF DAY == 6
+          CALL EVENT_64_SOVIET_EXPANSION
+        ENDIF
+      ENDIF
+	  
+	  
+;-------------------------------------------------
+; 势力吞并测试事件（debug） 
+;-------------------------------------------------
+    ;-------------------------------------------------
+    ; 第4回合：德国吞并奥地利与捷克斯洛伐克
+    ;-------------------------------------------------
+    @EVENT_64_GERMANY_EXPANSION
+      #DIM 德国
+      #DIM 奥地利
+      #DIM 捷克
+
+      德国 = CFLAG:(NAME_TO_CHARA("レミリア")):1
+      奥地利 = CFLAG:(NAME_TO_CHARA("フランドール")):1
+      捷克 = CFLAG:(NAME_TO_CHARA("天子")):1
+
+      ; 如果国家存在且未被吞并，则执行
+      IF 德国 > 0
+        CALL SINGLE_DRAWLINE
+        SETCOLOR 0x686868
+        PRINTFORML 【第{DAY}回合 局势变更：德意志的怒吼】
+        RESETCOLOR
+        CALL SINGLE_DRAWLINE
+
+        PRINTFORM 柏林的耐心已经耗尽，
+        SETCOLOR 0x686868
+        PRINTFORM 国防军
+        RESETCOLOR
+        PRINTFORML 的装甲履带彻底碾碎了凡尔赛体系的最后束缚。
+        PRINTFORM 在英法绝望的绥靖政策下，
+        SETCOLOR 0x686868
+        PRINTFORM 大德意志帝国
+        RESETCOLOR
+        PRINTFORML 不费一枪一弹便向维也纳与布拉格下达了最后通牒。
+        PRINTFORML 庞大的重工业区与数百万人口被强行并入帝国的战争机器。
+        SETCOLOR 0x8b0000
+        PRINTFORML 旧欧洲的版图被撕裂，中欧的巨兽已亮出它最致命的獠牙。
+        RESETCOLOR
+        PRINTFORMW
+
+        IF 奥地利 > 0
+          CALL FORCE_ANNEX_COUNTRY(奥地利, 德国)
+          CALL DESTROY_COUNTRY(奥地利)
+        ENDIF
+        IF 捷克 > 0
+          CALL FORCE_ANNEX_COUNTRY(捷克, 德国)
+          CALL DESTROY_COUNTRY(捷克)
+        ENDIF
+
+        SETCOLOR 0x686868
+        PRINTFORML ＞ 德国完成了对奥地利与捷克斯洛伐克的全面吞并。
+        RESETCOLOR
+        CALL SINGLE_DRAWLINE
+      ENDIF
+
+    ;-------------------------------------------------
+    ; 第5回合：意大利吞并阿尔巴尼亚
+    ;-------------------------------------------------
+    @EVENT_64_ITALY_EXPANSION
+      #DIM 意大利
+      #DIM 阿尔巴尼亚
+
+      意大利 = CFLAG:(NAME_TO_CHARA("四季映姫")):1
+      阿尔巴尼亚 = CFLAG:(NAME_TO_CHARA("易者")):1
+
+      IF 意大利 > 0
+        CALL SINGLE_DRAWLINE
+        SETCOLOR 0x55aa00
+        PRINTFORML 【第{DAY}回合 局势变更：新罗马的阴影】
+        RESETCOLOR
+        CALL SINGLE_DRAWLINE
+
+        PRINTFORM 为了向北方的盟友证明自身的帝国实力，
+        SETCOLOR 0x55aa00
+        PRINTFORM 罗马
+        RESETCOLOR
+        PRINTFORML 将贪婪的目光投向了亚得里亚海对岸。
+        PRINTFORM 面对装备精良的入侵者，
+        SETCOLOR 0x55557f
+        PRINTFORM 阿尔巴尼亚
+        RESETCOLOR
+        PRINTFORML 虚弱的边防线在几个小时内便全线崩溃。
+        PRINTFORML 这不是一场战争，而是一场单方面的主权抹杀。
+        SETCOLOR 0x8b0000
+        PRINTFORML 夹缝中的缓冲国化为齑粉，意大利的黑衫军正式将刺刀插进了巴尔干的咽喉。
+        RESETCOLOR
+        PRINTFORMW
+
+        IF 阿尔巴尼亚 > 0
+          CALL FORCE_ANNEX_COUNTRY(阿尔巴尼亚, 意大利)
+          CALL DESTROY_COUNTRY(阿尔巴尼亚)
+        ENDIF
+
+        SETCOLOR 0x55aa00
+        PRINTFORML ＞ 意大利完成了对阿尔巴尼亚的武力吞并。
+        RESETCOLOR
+        CALL SINGLE_DRAWLINE
+      ENDIF
+
+    ;-------------------------------------------------
+    ; 第6回合：苏联吞并波罗的海三国及摩尔多瓦
+    ;-------------------------------------------------
+    @EVENT_64_SOVIET_EXPANSION
+      #DIM 苏联
+      #DIM 爱沙尼亚
+      #DIM 拉脱维亚
+      #DIM 立陶宛
+	  #DIM 德国
+
+
+      德国 = CFLAG:(NAME_TO_CHARA("レミリア")):1
+      苏联 = CFLAG:(NAME_TO_CHARA("霊夢")):1
+      爱沙尼亚 = CFLAG:(NAME_TO_CHARA("リリカ")):1
+      拉脱维亚 = CFLAG:(NAME_TO_CHARA("メルラン")):1
+      立陶宛 = CFLAG:(NAME_TO_CHARA("ルナサ")):1
+
+      IF 苏联 > 0
+        CALL SINGLE_DRAWLINE
+        SETCOLOR 0xff2b00
+        PRINTFORML 【第{DAY}回合 局势变更：红色缓冲墙】
+        RESETCOLOR
+        CALL SINGLE_DRAWLINE
+
+        PRINTFORM 伴随着大国之间冷酷的秘密地缘交易，
+        SETCOLOR 0xff2b00
+        PRINTFORM 红军
+        RESETCOLOR
+        PRINTFORML 的钢铁洪流越过了漫长的西部边境。
+        PRINTFORM 在绝对的武力威压与政治讹诈下，
+        SETCOLOR 0x4891D9
+        PRINTFORM 波罗的海三国
+        RESETCOLOR
+        PRINTFORML 的政府被迫交出了国家的全部主权。
+        PRINTFORML 塔林、里加与维尔纽斯的街头被履带占据，摩尔达维亚的土地被强行划拨。
+        SETCOLOR 0x8b0000
+        PRINTFORML 为了迎接即将到来的大决战，莫斯科用邻国的血肉，冷酷地构筑起了一道绝望的战略缓冲墙。
+        RESETCOLOR
+        PRINTFORMW
+
+        IF 爱沙尼亚 > 0
+          CALL FORCE_ANNEX_COUNTRY(爱沙尼亚, 苏联)
+          CALL DESTROY_COUNTRY(爱沙尼亚)
+        ENDIF
+        IF 拉脱维亚 > 0
+          CALL FORCE_ANNEX_COUNTRY(拉脱维亚, 苏联)
+          CALL DESTROY_COUNTRY(拉脱维亚)
+        ENDIF
+        IF 立陶宛 > 0
+          CALL FORCE_ANNEX_COUNTRY(立陶宛, 苏联)
+          CALL DESTROY_COUNTRY(立陶宛)
+        ENDIF
+
+        ; 单独划拨摩尔达维亚(摩尔多瓦)城市
+        IF GET_CITYNUMBER("摩尔多瓦") > 0
+            CITY_OWNER:(GET_CITYNUMBER("摩尔多瓦")) = 苏联
+        ENDIF
+		
+        IF GET_CITYNUMBER("梅梅尔") > 0
+            CITY_OWNER:(GET_CITYNUMBER("梅梅尔")) = 德国
+        ENDIF
+
+        SETCOLOR 0xff2b00
+        PRINTFORML ＞ 苏联吞并波罗的海三国，并强行接管摩尔达维亚地区。
+        RESETCOLOR
+        CALL SINGLE_DRAWLINE
+      ENDIF
+;-------------------------------------------------
+; 核心强制吞并函数：转移城市与人员
+;-------------------------------------------------
+@FORCE_ANNEX_COUNTRY(被吞并方, 吞并方)
+  #DIM 被吞并方
+  #DIM 吞并方
+  #DIM 城市计数
+  #DIM 角色计数
+  
+  #DIM 德国
+  #DIM 苏联
+  #DIM 意大利
+  #DIM 奥地利
+  #DIM 捷克
+  #DIM 爱沙尼亚
+  #DIM 拉脱维亚
+  #DIM 立陶宛
+  #DIM 阿尔巴尼亚
+
+    ; 动态获取当前领袖所在的势力ID，防止硬编码ID错位
+    德国 = CFLAG:(NAME_TO_CHARA("レミリア")):1
+    苏联 = CFLAG:(NAME_TO_CHARA("霊夢")):1
+    意大利 = CFLAG:(NAME_TO_CHARA("四季映姫")):1
+
+    奥地利 = CFLAG:(NAME_TO_CHARA("フランドール")):1
+    捷克 = CFLAG:(NAME_TO_CHARA("天子")):1
+    爱沙尼亚 = CFLAG:(NAME_TO_CHARA("リリカ")):1
+    拉脱维亚 = CFLAG:(NAME_TO_CHARA("メルラン")):1
+    立陶宛 = CFLAG:(NAME_TO_CHARA("ルナサ")):1
+    阿尔巴尼亚 = CFLAG:(NAME_TO_CHARA("易者")):1
+
+  ; 拦截无效或已灭亡势力
+  IF 被吞并方 <= 0 || 吞并方 <= 0
+      RETURN
+  ENDIF
+
+  ; 移交全部城市所有权
+  FOR 城市计数, 1, MAX_CITY
+      IF CITY_OWNER:城市计数 == 被吞并方
+          CITY_OWNER:城市计数 = 吞并方
+      ENDIF
+  NEXT
+
+  ; 移交全部阵营所属人员
+  FOR 角色计数, 0, CHARANUM
+      IF CFLAG:角色计数:1 == 被吞并方
+          CFLAG:角色计数:1 = 吞并方
+      ENDIF
+	  
+
+	  
+	  
+  NEXT
+  ; 当被吞并方城市降为0时，游戏主循环的清算机制会自动将其判定为灭亡，无须额外代码注销。

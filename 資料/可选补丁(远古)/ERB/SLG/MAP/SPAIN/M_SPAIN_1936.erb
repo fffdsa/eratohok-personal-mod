@@ -1,0 +1,456 @@
+﻿;==== Export Start ====
+@DRAWMAP_M_SPAIN_1936(ARG:0 = 0, ARG:1 = 0)
+CALL DRAWMAP_INIT(ARG:0, 0)
+    ;MAP_SHOW_TYPE
+    IF DRAWMAP_MENUBARTYPE != 0
+        CALL DRAWMAP_PRINT_MENU(DRAWMAP_MENUBARTYPE, DRAWMAP_LINECOUNT)
+        DRAWMAP_LINECOUNT++
+        CALL DRAW_MAP_SHOW_CONFIG_BUTTON()
+    ELSE
+        MAP_SHOW_CONFIG = 0
+    ENDIF
+CALL DRAWMAP_LINE("┏━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━┓")
+CALL DRAWMAP_LINE("┃▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃　　　　　　　　　　　　　　┏━━━┫")
+CALL DRAWMAP_LINE("┃▒▒▒▒▒▒▒▒┏━卢戈━━━◇┓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃　　　　　　　　　　　　　┏┛▒▒▒▒▒▒┃", 1, 50)
+CALL DRAWMAP_LINE("┃▒▒　　┏◇　┃阿斯图里亚斯┓坎塔布里亚━◇━比斯开┗━┓　　　　　　　　　　┏┛▒▒▒▒▒▒▒▒┃", 51, 2, 3, 52, 4)
+CALL DRAWMAP_LINE("┃▒▒拉科鲁尼亚┃┃　　　　┏◇┛　　　　　　　　┃┗◇┓┗━━━━━┓　　　　┃▒▒▒▒▒▒▒▒▒▒┃", 5, 53, 54)
+CALL DRAWMAP_LINE("┃▒▒┗◇┓　　◇┗◇━莱昂┗帕伦西亚　　阿拉瓦━◇　纳瓦拉━◇┏◇┓┗━━━━┛▒▒▒▒▒▒▒▒▒▒┃", 55, 56, 57, 6, 7, 8, 58, 9, 59, 60)
+CALL DRAWMAP_LINE("┃▒▒蓬特韦德拉┃　　　┃　　┃　　　　┏◇┓　　　　　┃　　┃┃莱里达━┓赫罗纳▒▒▒▒▒▒▒▒▒▒┃", 10, 61, 11, 12)
+CALL DRAWMAP_LINE("┃▒▒▒▒┗◇━━奥伦塞━◇┓　◇━布尔戈斯┓拉里奥哈━◇┛　韦斯卡┃　　　◇┛┏┛▒▒▒▒▒▒▒▒▒▒┃", 62, 13, 63, 64, 14, 15, 65, 16, 66)
+CALL DRAWMAP_LINE("┃▒▒▒▒┏━━━━━┓萨莫拉　┃　　　　　◇　　　　　　　　　　　┃　　　　┏◇▒▒▒▒▒▒▒▒▒▒▒▒┃", 17, 67, 68)
+CALL DRAWMAP_LINE("┃▒▒▒▒┃　　　　　┃　┃　┏巴利亚多利德┃　　　　　　萨拉戈萨━◇━巴塞罗那▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃", 18, 19, 69, 20)
+CALL DRAWMAP_LINE("┃▒▒┏┛　　　　┏┛┏◇━┛　　　　　　┗━索里亚━◇┛┃　　　　　┏◇┛▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃", 70, 21, 71, 72)
+CALL DRAWMAP_LINE("┃▒▒┃　　　　　┃┏┛　　　┏塞哥维亚━◇　　　┃　　┏◇━━塔拉戈纳▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃", 22, 73, 74, 23)
+CALL DRAWMAP_LINE("┃▒▒┃　　　　　┃萨拉曼卡━◇　　┃　　┃　　┏◇　特鲁埃尔　◇┛▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃", 24, 75, 76, 25, 77)
+CALL DRAWMAP_LINE("┃▒▒┃　　　　┏┛┃　　　　┃　　◇　　瓜达拉哈拉━◇┛　　　┃▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃", 78, 26, 79)
+CALL DRAWMAP_LINE("┃▒▒┃　　　　┃◇┛　　阿维拉　　┃　　　　　┃　　┗卡斯特利翁▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒梅诺卡岛┃", 80, 27, 28, 29)
+CALL DRAWMAP_LINE("┃┏┛　　　┏┛┃　　　┃　┗◇━马德里━━━◇　　　　　◇┛▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒　／▒▒▒▒▒▒┃", 81, 30, 82, 83)
+CALL DRAWMAP_LINE("┣┛　　　　┃卡塞雷斯━◇　　　　┃　┃　　　　　　　　　┃▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒马略卡岛▒▒▒▒┃", 31, 84, 32)
+CALL DRAWMAP_LINE("┃　　　　　┃┃　　┃　　托莱多━◇　◇━昆卡━◇━巴伦西亚▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒／　　▒▒▒▒▒▒▒▒┃", 33, 85, 86, 34, 87, 35)
+CALL DRAWMAP_LINE("┃　　　　　┃◇　　┃　　　　┃　　　　　　　　　　　┃　┃▒▒▒▒◇▒▒▒▒▒▒▒▒◇▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃", 88, 89, 90)
+CALL DRAWMAP_LINE("┃　　　　　┃┃　　◇━━━━雷阿尔城　┏阿尔瓦塞特━◇┏◇▒▒／▒▒＼▒▒▒▒／▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃", 91, 36, 37, 92, 93)
+CALL DRAWMAP_LINE("┃　　　　　┃┃　　┃　　　　　　　┃　◇　　　┃　　阿利坎特▒▒▒▒▒▒伊维萨岛▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃", 94, 38, 39)
+CALL DRAWMAP_LINE("┃　　　　　┃巴达霍斯　　　　　　　┃　┃　　　◇　　　┃　▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃", 40, 95)
+CALL DRAWMAP_LINE("┃　　　　┏┛┃　　┗◇━科尔多瓦━◇━哈恩　　┃　　　◇▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃", 96, 41, 97, 42, 98)
+CALL DRAWMAP_LINE("┃　　　┏┛┏◇　　　　　　　┃　　　　　┃　　穆尔西亚┛▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃", 99, 43)
+CALL DRAWMAP_LINE("┣━━━┛韦尔瓦　　　　　　　┃　　　　┏◇　　　◇━┛▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃", 44, 100, 101)
+CALL DRAWMAP_LINE("┃▒▒▒▒▒▒　┗━━◇━塞维利亚━◇　　格拉纳达　　　┃▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃", 102, 45, 103, 46)
+CALL DRAWMAP_LINE("┃▒▒▒▒▒▒▒▒▒▒▒▒▒▒　◇┛　　　　┃　　┃　┃阿尔梅里亚▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃", 104, 47)
+CALL DRAWMAP_LINE("┃▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃　　　　马拉加━◇　◇━━┛▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃", 48, 105, 106)
+CALL DRAWMAP_LINE("┃▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒加的斯┏━━┛▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃", 49)
+CALL DRAWMAP_LINE("┃▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┗━◇▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃", 107)
+CALL DRAWMAP_LINE("┃▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃")
+CALL DRAWMAP_LINE("┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛")
+CALL DRAWMAP_END()
+@SET_CITY_NUM_M_SPAIN_1936()
+CITY_NUM = 49
+@SET_SHORTCITYNAME_M_SPAIN_1936()
+CITY_NAME_SHORT:1 = 卢戈
+CITY_NAME_SHORT:2 = 阿斯图里亚斯
+CITY_NAME_SHORT:3 = 坎塔布里亚
+CITY_NAME_SHORT:4 = 比斯开
+CITY_NAME_SHORT:5 = 拉科鲁尼亚
+CITY_NAME_SHORT:6 = 莱昂
+CITY_NAME_SHORT:7 = 帕伦西亚
+CITY_NAME_SHORT:8 = 阿拉瓦
+CITY_NAME_SHORT:9 = 纳瓦拉
+CITY_NAME_SHORT:10 = 蓬特韦德拉
+CITY_NAME_SHORT:11 = 莱里达
+CITY_NAME_SHORT:12 = 赫罗纳
+CITY_NAME_SHORT:13 = 奥伦塞
+CITY_NAME_SHORT:14 = 布尔戈斯
+CITY_NAME_SHORT:15 = 拉里奥哈
+CITY_NAME_SHORT:16 = 韦斯卡
+CITY_NAME_SHORT:17 = 萨莫拉
+CITY_NAME_SHORT:18 = 巴利亚多利德
+CITY_NAME_SHORT:19 = 萨拉戈萨
+CITY_NAME_SHORT:20 = 巴塞罗那
+CITY_NAME_SHORT:21 = 索里亚
+CITY_NAME_SHORT:22 = 塞哥维亚
+CITY_NAME_SHORT:23 = 塔拉戈纳
+CITY_NAME_SHORT:24 = 萨拉曼卡
+CITY_NAME_SHORT:25 = 特鲁埃尔
+CITY_NAME_SHORT:26 = 瓜达拉哈拉
+CITY_NAME_SHORT:27 = 阿维拉
+CITY_NAME_SHORT:28 = 卡斯特利翁
+CITY_NAME_SHORT:29 = 梅诺卡岛
+CITY_NAME_SHORT:30 = 马德里
+CITY_NAME_SHORT:31 = 卡塞雷斯
+CITY_NAME_SHORT:32 = 马略卡岛
+CITY_NAME_SHORT:33 = 托莱多
+CITY_NAME_SHORT:34 = 昆卡
+CITY_NAME_SHORT:35 = 巴伦西亚
+CITY_NAME_SHORT:36 = 雷阿尔城
+CITY_NAME_SHORT:37 = 阿尔瓦塞特
+CITY_NAME_SHORT:38 = 阿利坎特
+CITY_NAME_SHORT:39 = 伊维萨岛
+CITY_NAME_SHORT:40 = 巴达霍斯
+CITY_NAME_SHORT:41 = 科尔多瓦
+CITY_NAME_SHORT:42 = 哈恩
+CITY_NAME_SHORT:43 = 穆尔西亚
+CITY_NAME_SHORT:44 = 韦尔瓦
+CITY_NAME_SHORT:45 = 塞维利亚
+CITY_NAME_SHORT:46 = 格拉纳达
+CITY_NAME_SHORT:47 = 阿尔梅里亚
+CITY_NAME_SHORT:48 = 马拉加
+CITY_NAME_SHORT:49 = 加的斯
+FOR LOCAL:0, 0, MAX_CITY
+        SIF CITY_TYPE:(LOCAL:0) == 1
+            CITY_NAME_SHORT:(LOCAL:0) = ●
+    NEXT
+    
+@SET_CITYNAME_M_SPAIN_1936()
+VARSET CITY_NAME,"無名"
+CITY_NAME:1 = 卢戈
+CITY_NAME:2 = 阿斯图里亚斯
+CITY_NAME:3 = 坎塔布里亚
+CITY_NAME:4 = 比斯开
+CITY_NAME:5 = 拉科鲁尼亚
+CITY_NAME:6 = 莱昂
+CITY_NAME:7 = 帕伦西亚
+CITY_NAME:8 = 阿拉瓦
+CITY_NAME:9 = 纳瓦拉
+CITY_NAME:10 = 蓬特韦德拉
+CITY_NAME:11 = 莱里达
+CITY_NAME:12 = 赫罗纳
+CITY_NAME:13 = 奥伦塞
+CITY_NAME:14 = 布尔戈斯
+CITY_NAME:15 = 拉里奥哈
+CITY_NAME:16 = 韦斯卡
+CITY_NAME:17 = 萨莫拉
+CITY_NAME:18 = 巴利亚多利德
+CITY_NAME:19 = 萨拉戈萨
+CITY_NAME:20 = 巴塞罗那
+CITY_NAME:21 = 索里亚
+CITY_NAME:22 = 塞哥维亚
+CITY_NAME:23 = 塔拉戈纳
+CITY_NAME:24 = 萨拉曼卡
+CITY_NAME:25 = 特鲁埃尔
+CITY_NAME:26 = 瓜达拉哈拉
+CITY_NAME:27 = 阿维拉
+CITY_NAME:28 = 卡斯特利翁
+CITY_NAME:29 = 梅诺卡岛
+CITY_NAME:30 = 马德里
+CITY_NAME:31 = 卡塞雷斯
+CITY_NAME:32 = 马略卡岛
+CITY_NAME:33 = 托莱多
+CITY_NAME:34 = 昆卡
+CITY_NAME:35 = 巴伦西亚
+CITY_NAME:36 = 雷阿尔城
+CITY_NAME:37 = 阿尔瓦塞特
+CITY_NAME:38 = 阿利坎特
+CITY_NAME:39 = 伊维萨岛
+CITY_NAME:40 = 巴达霍斯
+CITY_NAME:41 = 科尔多瓦
+CITY_NAME:42 = 哈恩
+CITY_NAME:43 = 穆尔西亚
+CITY_NAME:44 = 韦尔瓦
+CITY_NAME:45 = 塞维利亚
+CITY_NAME:46 = 格拉纳达
+CITY_NAME:47 = 阿尔梅里亚
+CITY_NAME:48 = 马拉加
+CITY_NAME:49 = 加的斯
+CITY_NAME:50 = 中继点1
+CITY_NAME:51 = 中继点2
+CITY_NAME:52 = 中继点3
+CITY_NAME:53 = 中继点4
+CITY_NAME:54 = 中继点5
+CITY_NAME:55 = 中继点6
+CITY_NAME:56 = 中继点7
+CITY_NAME:57 = 中继点8
+CITY_NAME:58 = 中继点9
+CITY_NAME:59 = 中继点10
+CITY_NAME:60 = 中继点11
+CITY_NAME:61 = 中继点12
+CITY_NAME:62 = 中继点13
+CITY_NAME:63 = 中继点14
+CITY_NAME:64 = 中继点15
+CITY_NAME:65 = 中继点16
+CITY_NAME:66 = 中继点17
+CITY_NAME:67 = 中继点18
+CITY_NAME:68 = 中继点19
+CITY_NAME:69 = 中继点20
+CITY_NAME:70 = 中继点21
+CITY_NAME:71 = 中继点22
+CITY_NAME:72 = 中继点23
+CITY_NAME:73 = 中继点24
+CITY_NAME:74 = 中继点25
+CITY_NAME:75 = 中继点26
+CITY_NAME:76 = 中继点27
+CITY_NAME:77 = 中继点28
+CITY_NAME:78 = 中继点29
+CITY_NAME:79 = 中继点30
+CITY_NAME:80 = 中继点31
+CITY_NAME:81 = 中继点32
+CITY_NAME:82 = 中继点33
+CITY_NAME:83 = 中继点34
+CITY_NAME:84 = 中继点35
+CITY_NAME:85 = 中继点60
+CITY_NAME:86 = 中继点60
+CITY_NAME:87 = 中继点60
+CITY_NAME:88 = 中继点38
+CITY_NAME:89 = 中继点39
+CITY_NAME:90 = 中继点40
+CITY_NAME:91 = 中继点41
+CITY_NAME:92 = 中继点42
+CITY_NAME:93 = 中继点43
+CITY_NAME:94 = 中继点44
+CITY_NAME:95 = 中继点45
+CITY_NAME:96 = 中继点46
+CITY_NAME:97 = 中继点47
+CITY_NAME:98 = 中继点48
+CITY_NAME:99 = 中继点49
+CITY_NAME:100 = 中继点50
+CITY_NAME:101 = 中继点51
+CITY_NAME:102 = 中继点52
+CITY_NAME:103 = 中继点53
+CITY_NAME:104 = 中继点54
+CITY_NAME:105 = 中继点55
+CITY_NAME:106 = 中继点56
+CITY_NAME:107 = 中继点57
+@SET_CITY_TYPE_M_SPAIN_1936
+
+    FOR LOCAL:0, GET_CITY_NUM() + 1, MAX_CITY
+        CITY_TYPE:(LOCAL:0) = 1
+    NEXT
+    
+@SET_MAP_ROUTE_M_SPAIN_1936
+CALL REGISTER_ROUTE_S("卢戈", "中继点1", "中继点2", "中继点7")
+CALL REGISTER_ROUTE_S("阿斯图里亚斯", "中继点1", "中继点4", "中继点8")
+CALL REGISTER_ROUTE_S("坎塔布里亚", "中继点3", "中继点4")
+CALL REGISTER_ROUTE_S("比斯开", "中继点3", "中继点5", "中继点9")
+CALL REGISTER_ROUTE_S("拉科鲁尼亚", "中继点2", "中继点6")
+CALL REGISTER_ROUTE_S("莱昂", "中继点14", "中继点8")
+CALL REGISTER_ROUTE_S("帕伦西亚", "中继点15", "中继点4")
+CALL REGISTER_ROUTE_S("阿拉瓦", "中继点9")
+CALL REGISTER_ROUTE_S("纳瓦拉", "中继点10", "中继点16", "中继点5")
+CALL REGISTER_ROUTE_S("蓬特韦德拉", "中继点13", "中继点6")
+CALL REGISTER_ROUTE_S("莱里达", "中继点11", "中继点17", "中继点20")
+CALL REGISTER_ROUTE_S("赫罗纳", "中继点17", "中继点19")
+CALL REGISTER_ROUTE_S("奥伦塞", "中继点13", "中继点14", "中继点7")
+CALL REGISTER_ROUTE_S("布尔戈斯", "中继点12", "中继点15", "中继点18")
+CALL REGISTER_ROUTE_S("拉里奥哈", "中继点12", "中继点16")
+CALL REGISTER_ROUTE_S("韦斯卡", "中继点10", "中继点11")
+CALL REGISTER_ROUTE_S("萨莫拉", "中继点14", "中继点21")
+CALL REGISTER_ROUTE_S("巴利亚多利德", "中继点15", "中继点21")
+CALL REGISTER_ROUTE_S("萨拉戈萨", "中继点20", "中继点22", "中继点25")
+CALL REGISTER_ROUTE_S("巴塞罗那", "中继点19", "中继点20", "中继点23")
+CALL REGISTER_ROUTE_S("索里亚", "中继点18", "中继点22", "中继点27")
+CALL REGISTER_ROUTE_S("塞哥维亚", "中继点24", "中继点26", "中继点29")
+CALL REGISTER_ROUTE_S("塔拉戈纳", "中继点23", "中继点25", "中继点28")
+CALL REGISTER_ROUTE_S("萨拉曼卡", "中继点21", "中继点26", "中继点31")
+CALL REGISTER_ROUTE_S("特鲁埃尔", "中继点25", "中继点30")
+CALL REGISTER_ROUTE_S("瓜达拉哈拉", "中继点24", "中继点27", "中继点30", "中继点33")
+CALL REGISTER_ROUTE_S("阿维拉", "中继点26", "中继点32", "中继点35")
+CALL REGISTER_ROUTE_S("卡斯特利翁", "中继点28", "中继点30", "中继点34")
+CALL REGISTER_ROUTE_S("梅诺卡岛", "马略卡岛")
+CALL REGISTER_ROUTE_S("马德里", "中继点29", "中继点32", "中继点33", "中继点60")
+CALL REGISTER_ROUTE_S("卡塞雷斯", "中继点31", "中继点35", "中继点38", "中继点41")
+CALL REGISTER_ROUTE_S("马略卡岛", "中继点40", "梅诺卡岛")
+CALL REGISTER_ROUTE_S("托莱多", "中继点60", "雷阿尔城")
+CALL REGISTER_ROUTE_S("昆卡", "中继点60")
+CALL REGISTER_ROUTE_S("巴伦西亚", "中继点34", "中继点42", "中继点43", "中继点60")
+CALL REGISTER_ROUTE_S("雷阿尔城", "中继点41", "中继点47", "托莱多")
+CALL REGISTER_ROUTE_S("阿尔瓦塞特", "中继点42", "中继点44", "中继点45")
+CALL REGISTER_ROUTE_S("阿利坎特", "中继点39", "中继点43", "中继点48")
+CALL REGISTER_ROUTE_S("伊维萨岛", "中继点39", "中继点40")
+CALL REGISTER_ROUTE_S("巴达霍斯", "中继点38", "中继点41", "中继点46", "中继点49")
+CALL REGISTER_ROUTE_S("科尔多瓦", "中继点46", "中继点47", "中继点53")
+CALL REGISTER_ROUTE_S("哈恩", "中继点44", "中继点47", "中继点50")
+CALL REGISTER_ROUTE_S("穆尔西亚", "中继点45", "中继点48", "中继点51")
+CALL REGISTER_ROUTE_S("韦尔瓦", "中继点49", "中继点52")
+CALL REGISTER_ROUTE_S("塞维利亚", "中继点52", "中继点53", "中继点54")
+CALL REGISTER_ROUTE_S("格拉纳达", "中继点50", "中继点55", "中继点56")
+CALL REGISTER_ROUTE_S("阿尔梅里亚", "中继点51", "中继点56")
+CALL REGISTER_ROUTE_S("马拉加", "中继点53", "中继点55", "中继点57")
+CALL REGISTER_ROUTE_S("加的斯", "中继点54", "中继点57")
+CALL REGISTER_ROUTE_S("中继点1", "卢戈", "阿斯图里亚斯")
+CALL REGISTER_ROUTE_S("中继点2", "卢戈", "拉科鲁尼亚")
+CALL REGISTER_ROUTE_S("中继点3", "坎塔布里亚", "比斯开")
+CALL REGISTER_ROUTE_S("中继点4", "坎塔布里亚", "帕伦西亚", "阿斯图里亚斯")
+CALL REGISTER_ROUTE_S("中继点5", "比斯开", "纳瓦拉")
+CALL REGISTER_ROUTE_S("中继点6", "拉科鲁尼亚", "蓬特韦德拉")
+CALL REGISTER_ROUTE_S("中继点7", "卢戈", "奥伦塞")
+CALL REGISTER_ROUTE_S("中继点8", "莱昂", "阿斯图里亚斯")
+CALL REGISTER_ROUTE_S("中继点9", "比斯开", "阿拉瓦")
+CALL REGISTER_ROUTE_S("中继点10", "纳瓦拉", "韦斯卡")
+CALL REGISTER_ROUTE_S("中继点11", "莱里达", "韦斯卡")
+CALL REGISTER_ROUTE_S("中继点12", "布尔戈斯", "拉里奥哈")
+CALL REGISTER_ROUTE_S("中继点13", "奥伦塞", "蓬特韦德拉")
+CALL REGISTER_ROUTE_S("中继点14", "奥伦塞", "莱昂", "萨莫拉")
+CALL REGISTER_ROUTE_S("中继点15", "巴利亚多利德", "布尔戈斯", "帕伦西亚")
+CALL REGISTER_ROUTE_S("中继点16", "拉里奥哈", "纳瓦拉")
+CALL REGISTER_ROUTE_S("中继点17", "莱里达", "赫罗纳")
+CALL REGISTER_ROUTE_S("中继点18", "布尔戈斯", "索里亚")
+CALL REGISTER_ROUTE_S("中继点19", "巴塞罗那", "赫罗纳")
+CALL REGISTER_ROUTE_S("中继点20", "巴塞罗那", "莱里达", "萨拉戈萨")
+CALL REGISTER_ROUTE_S("中继点21", "巴利亚多利德", "萨拉曼卡", "萨莫拉")
+CALL REGISTER_ROUTE_S("中继点22", "索里亚", "萨拉戈萨")
+CALL REGISTER_ROUTE_S("中继点23", "塔拉戈纳", "巴塞罗那")
+CALL REGISTER_ROUTE_S("中继点24", "塞哥维亚", "瓜达拉哈拉")
+CALL REGISTER_ROUTE_S("中继点25", "塔拉戈纳", "特鲁埃尔", "萨拉戈萨")
+CALL REGISTER_ROUTE_S("中继点26", "塞哥维亚", "萨拉曼卡", "阿维拉")
+CALL REGISTER_ROUTE_S("中继点27", "瓜达拉哈拉", "索里亚")
+CALL REGISTER_ROUTE_S("中继点28", "卡斯特利翁", "塔拉戈纳")
+CALL REGISTER_ROUTE_S("中继点29", "塞哥维亚", "马德里")
+CALL REGISTER_ROUTE_S("中继点30", "卡斯特利翁", "特鲁埃尔", "瓜达拉哈拉")
+CALL REGISTER_ROUTE_S("中继点31", "卡塞雷斯", "萨拉曼卡")
+CALL REGISTER_ROUTE_S("中继点32", "阿维拉", "马德里")
+CALL REGISTER_ROUTE_S("中继点33", "瓜达拉哈拉", "马德里")
+CALL REGISTER_ROUTE_S("中继点34", "卡斯特利翁", "巴伦西亚")
+CALL REGISTER_ROUTE_S("中继点35", "卡塞雷斯", "阿维拉")
+CALL REGISTER_ROUTE_S("中继点60", "巴伦西亚", "昆卡")
+CALL REGISTER_ROUTE_S("中继点60", "巴伦西亚", "昆卡")
+CALL REGISTER_ROUTE_S("中继点60", "巴伦西亚", "昆卡")
+CALL REGISTER_ROUTE_S("中继点38", "卡塞雷斯", "巴达霍斯")
+CALL REGISTER_ROUTE_S("中继点39", "伊维萨岛", "阿利坎特")
+CALL REGISTER_ROUTE_S("中继点40", "伊维萨岛", "马略卡岛")
+CALL REGISTER_ROUTE_S("中继点41", "卡塞雷斯", "巴达霍斯", "雷阿尔城")
+CALL REGISTER_ROUTE_S("中继点42", "巴伦西亚", "阿尔瓦塞特")
+CALL REGISTER_ROUTE_S("中继点43", "巴伦西亚", "阿利坎特")
+CALL REGISTER_ROUTE_S("中继点44", "哈恩", "阿尔瓦塞特")
+CALL REGISTER_ROUTE_S("中继点45", "穆尔西亚", "阿尔瓦塞特")
+CALL REGISTER_ROUTE_S("中继点46", "巴达霍斯", "科尔多瓦")
+CALL REGISTER_ROUTE_S("中继点47", "哈恩", "科尔多瓦", "雷阿尔城")
+CALL REGISTER_ROUTE_S("中继点48", "穆尔西亚", "阿利坎特")
+CALL REGISTER_ROUTE_S("中继点49", "巴达霍斯", "韦尔瓦")
+CALL REGISTER_ROUTE_S("中继点50", "哈恩", "格拉纳达")
+CALL REGISTER_ROUTE_S("中继点51", "穆尔西亚", "阿尔梅里亚")
+CALL REGISTER_ROUTE_S("中继点52", "塞维利亚", "韦尔瓦")
+CALL REGISTER_ROUTE_S("中继点53", "塞维利亚", "科尔多瓦", "马拉加")
+CALL REGISTER_ROUTE_S("中继点54", "加的斯", "塞维利亚")
+CALL REGISTER_ROUTE_S("中继点55", "格拉纳达", "马拉加")
+CALL REGISTER_ROUTE_S("中继点56", "格拉纳达", "阿尔梅里亚")
+CALL REGISTER_ROUTE_S("中继点57", "加的斯", "马拉加")
+@MAP_INIT_M_SPAIN_1936
+; ===== 西班牙省份经济（1936年，一省一城，三岛合计）=====
+
+; ===== T1 - 工业核心/首都 =====
+CITY_ECONOMY:GET_CITYNUMBER("比斯开") = 55000
+CITY_ECONOMY:GET_CITYNUMBER("巴塞罗那") = 50000
+CITY_ECONOMY:GET_CITYNUMBER("马德里") = 45000
+
+; ===== T2 - 区域中心/重要港口 =====
+CITY_ECONOMY:GET_CITYNUMBER("阿拉瓦") = 35000
+CITY_ECONOMY:GET_CITYNUMBER("纳瓦拉") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("巴伦西亚") = 28000
+CITY_ECONOMY:GET_CITYNUMBER("塞维利亚") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("萨拉戈萨") = 24000
+CITY_ECONOMY:GET_CITYNUMBER("拉科鲁尼亚") = 22000
+CITY_ECONOMY:GET_CITYNUMBER("马拉加") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("阿斯图里亚斯") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("加的斯") = 19000
+CITY_ECONOMY:GET_CITYNUMBER("坎塔布里亚") = 18000
+CITY_ECONOMY:GET_CITYNUMBER("穆尔西亚") = 18000
+CITY_ECONOMY:GET_CITYNUMBER("塔拉戈纳") = 18000
+CITY_ECONOMY:GET_CITYNUMBER("阿利坎特") = 17000
+
+; ===== T3 - 中等省份/农业核心 =====
+CITY_ECONOMY:GET_CITYNUMBER("格拉纳达") = 16000
+CITY_ECONOMY:GET_CITYNUMBER("科尔多瓦") = 16000
+CITY_ECONOMY:GET_CITYNUMBER("莱昂") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("布尔戈斯") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("赫罗纳") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("巴利亚多利德") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("托莱多") = 14000
+CITY_ECONOMY:GET_CITYNUMBER("萨拉曼卡") = 14000
+CITY_ECONOMY:GET_CITYNUMBER("韦斯卡") = 13000
+CITY_ECONOMY:GET_CITYNUMBER("莱里达") = 13000
+
+; ===== T4 - 普通省份/农业为主 =====
+CITY_ECONOMY:GET_CITYNUMBER("特鲁埃尔") = 12000
+CITY_ECONOMY:GET_CITYNUMBER("瓜达拉哈拉") = 12000
+CITY_ECONOMY:GET_CITYNUMBER("卡塞雷斯") = 12000
+CITY_ECONOMY:GET_CITYNUMBER("巴达霍斯") = 12000
+CITY_ECONOMY:GET_CITYNUMBER("阿尔瓦塞特") = 12000
+CITY_ECONOMY:GET_CITYNUMBER("雷阿尔城") = 12000
+CITY_ECONOMY:GET_CITYNUMBER("昆卡") = 11000
+CITY_ECONOMY:GET_CITYNUMBER("哈恩") = 11000
+CITY_ECONOMY:GET_CITYNUMBER("阿尔梅里亚") = 11000
+CITY_ECONOMY:GET_CITYNUMBER("韦尔瓦") = 11000
+CITY_ECONOMY:GET_CITYNUMBER("帕伦西亚") = 10000
+CITY_ECONOMY:GET_CITYNUMBER("索里亚") = 10000
+CITY_ECONOMY:GET_CITYNUMBER("塞哥维亚") = 10000
+CITY_ECONOMY:GET_CITYNUMBER("阿维拉") = 10000
+CITY_ECONOMY:GET_CITYNUMBER("卡斯特利翁") = 10000
+
+; ===== T5 - 贫困/偏远 =====
+CITY_ECONOMY:GET_CITYNUMBER("萨莫拉") = 9000
+CITY_ECONOMY:GET_CITYNUMBER("卢戈") = 9000
+CITY_ECONOMY:GET_CITYNUMBER("奥伦塞") = 9000
+CITY_ECONOMY:GET_CITYNUMBER("蓬特韦德拉") = 9000
+CITY_ECONOMY:GET_CITYNUMBER("拉里奥哈") = 9000
+
+; ===== 三岛（合计一省）=====
+CITY_ECONOMY:GET_CITYNUMBER("马略卡岛") = 6000
+CITY_ECONOMY:GET_CITYNUMBER("梅诺卡岛") = 4000
+CITY_ECONOMY:GET_CITYNUMBER("伊维萨岛") = 2000
+
+
+    FOR LOCAL:0, 1, MAX_CITY
+        CITY_ECONOMY_LIMIT:(LOCAL:0) = MIN(CITY_ECONOMY:(LOCAL:0) * 2, 300000)
+    NEXT
+
+; ===== 西班牙省份防御值（1936年，五档）=====
+
+; ===== T1 - 首都/超级要塞 =====
+CITY_GUARD:GET_CITYNUMBER("马德里") = 380
+
+; ===== T2 - 区域中心/重要关隘 =====
+CITY_GUARD:GET_CITYNUMBER("巴塞罗那") = 320
+CITY_GUARD:GET_CITYNUMBER("比斯开") = 310
+CITY_GUARD:GET_CITYNUMBER("纳瓦拉") = 290
+CITY_GUARD:GET_CITYNUMBER("萨拉戈萨") = 280
+CITY_GUARD:GET_CITYNUMBER("塞维利亚") = 260
+
+; ===== T3 - 普通省会/有地形加成 =====
+CITY_GUARD:GET_CITYNUMBER("巴伦西亚") = 250
+CITY_GUARD:GET_CITYNUMBER("格拉纳达") = 240
+CITY_GUARD:GET_CITYNUMBER("莱昂") = 230
+CITY_GUARD:GET_CITYNUMBER("布尔戈斯") = 230
+CITY_GUARD:GET_CITYNUMBER("托莱多") = 220
+CITY_GUARD:GET_CITYNUMBER("科尔多瓦") = 210
+CITY_GUARD:GET_CITYNUMBER("马拉加") = 210
+CITY_GUARD:GET_CITYNUMBER("阿斯图里亚斯") = 210
+CITY_GUARD:GET_CITYNUMBER("坎塔布里亚") = 200
+CITY_GUARD:GET_CITYNUMBER("拉科鲁尼亚") = 200
+CITY_GUARD:GET_CITYNUMBER("加的斯") = 200
+
+; ===== T4 - 普通省份/地形一般 =====
+CITY_GUARD:GET_CITYNUMBER("阿拉瓦") = 190
+CITY_GUARD:GET_CITYNUMBER("赫罗纳") = 190
+CITY_GUARD:GET_CITYNUMBER("莱里达") = 190
+CITY_GUARD:GET_CITYNUMBER("塔拉戈纳") = 190
+CITY_GUARD:GET_CITYNUMBER("韦斯卡") = 190
+CITY_GUARD:GET_CITYNUMBER("巴利亚多利德") = 180
+CITY_GUARD:GET_CITYNUMBER("萨拉曼卡") = 180
+CITY_GUARD:GET_CITYNUMBER("塞哥维亚") = 180
+CITY_GUARD:GET_CITYNUMBER("阿维拉") = 180
+CITY_GUARD:GET_CITYNUMBER("卡塞雷斯") = 170
+CITY_GUARD:GET_CITYNUMBER("巴达霍斯") = 170
+CITY_GUARD:GET_CITYNUMBER("穆尔西亚") = 170
+CITY_GUARD:GET_CITYNUMBER("阿尔梅里亚") = 170
+CITY_GUARD:GET_CITYNUMBER("韦尔瓦") = 170
+CITY_GUARD:GET_CITYNUMBER("阿利坎特") = 170
+CITY_GUARD:GET_CITYNUMBER("卡斯特利翁") = 170
+CITY_GUARD:GET_CITYNUMBER("阿尔瓦塞特") = 160
+CITY_GUARD:GET_CITYNUMBER("雷阿尔城") = 160
+CITY_GUARD:GET_CITYNUMBER("昆卡") = 160
+CITY_GUARD:GET_CITYNUMBER("瓜达拉哈拉") = 160
+CITY_GUARD:GET_CITYNUMBER("特鲁埃尔") = 160
+CITY_GUARD:GET_CITYNUMBER("索里亚") = 160
+CITY_GUARD:GET_CITYNUMBER("帕伦西亚") = 150
+CITY_GUARD:GET_CITYNUMBER("萨莫拉") = 150
+CITY_GUARD:GET_CITYNUMBER("哈恩") = 150
+
+; ===== T5 - 偏远/平原/无险可守 =====
+CITY_GUARD:GET_CITYNUMBER("蓬特韦德拉") = 140
+CITY_GUARD:GET_CITYNUMBER("卢戈") = 130
+CITY_GUARD:GET_CITYNUMBER("奥伦塞") = 130
+CITY_GUARD:GET_CITYNUMBER("拉里奥哈") = 120
+
+; ===== 三岛（每岛单独防御）=====
+CITY_GUARD:GET_CITYNUMBER("马略卡岛") = 200
+CITY_GUARD:GET_CITYNUMBER("梅诺卡岛") = 150
+CITY_GUARD:GET_CITYNUMBER("伊维萨岛") = 120
+;==== Export End ====

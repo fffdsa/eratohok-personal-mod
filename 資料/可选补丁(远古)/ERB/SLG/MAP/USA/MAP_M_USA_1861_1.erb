@@ -1,0 +1,325 @@
+﻿;==== Export Start ====
+@DRAWMAP_M_USA_1861(ARG:0 = 0, ARG:1 = 0)
+CALL DRAWMAP_INIT(ARG:0, 0)
+    ;MAP_SHOW_TYPE
+    IF DRAWMAP_MENUBARTYPE != 0
+        CALL DRAWMAP_PRINT_MENU(DRAWMAP_MENUBARTYPE, DRAWMAP_LINECOUNT)
+        DRAWMAP_LINECOUNT++
+        CALL DRAW_MAP_SHOW_CONFIG_BUTTON()
+    ELSE
+        MAP_SHOW_CONFIG = 0
+    ENDIF
+CALL DRAWMAP_LINE("▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", )
+CALL DRAWMAP_LINE("▒▒▒▒┏━━━━━━┳━━━━━━━━━━━━┓┏━━┓　▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", )
+CALL DRAWMAP_LINE("▒▒▒▒┃　　　　　　┃　　　　　　　　　　　　┃威斯康星━━┓　▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┏━缅因▒▒▒▒", 1,2)
+CALL DRAWMAP_LINE("▒▒┏┛华盛顿领地　┃　　　　达科他领地　　　┃┃　　　　　┃　　▒▒▒▒▒▒▒▒▒▒　┏┛　┏┛▒▒▒▒", )
+CALL DRAWMAP_LINE("▒▒┣━━━━━┓　┗┓　　　　　　　　　　　┃┃　　　　　┗┓　▒▒▒▒纽约北━波士顿┛▒▒▒▒▒▒", 3,4)
+CALL DRAWMAP_LINE("▒▒波特兰　　　┃　　┗┓　　　　　　　　　　┃芝加哥━━底特律┓　　　┗◇┓　┗◇┓▒▒▒▒▒▒", 5,6,7,42,43)
+CALL DRAWMAP_LINE("▒▒┃　　　　　┃　　　┗┳━━━━━━━━━┻┓┗◇┓　　┏克利夫兰━◇━费城┳纽约▒▒▒▒▒▒", 44,8,45,9,10)
+CALL DRAWMAP_LINE("▒▒◇　　　　　┃　　　　┃　　　　　　　　　　┃幸幸纳提━◇┓┃匹兹堡━◇┛　◇▒▒▒▒▒▒▒▒▒▒", 46,11,47,12,48,49)
+CALL DRAWMAP_LINE("▒▒┣━━━┳━┻━┳━━┫　内布拉斯加领地　　┃┃　┏圣路易斯┃┗◇━巴尔的摩┛▒▒▒▒▒▒▒▒▒▒", 13,50,14)
+CALL DRAWMAP_LINE("▒▒旧金山　┃　　　┃　　┗┳━━━━┓　　　　┃◇━路易维尔┏西弗━◇┛┗华盛顿▒▒▒▒▒▒▒▒▒▒", 15,51,16,17,52,18)
+CALL DRAWMAP_LINE("▒▒┗圣何塞┃内华达┃犹他　┃科罗拉多┣━━━━┛密苏里┛┃┏◇┗◇┏◇━弗━◇┛▒▒▒▒▒▒▒▒▒▒", 19,20,53,54,55,21,56)
+CALL DRAWMAP_LINE("▒▒▒▒┃　　┗┓领地┃领地　┃　领地　┃堪萨斯━┓┗◇━列克星敦┓┗里士满━┓▒▒▒▒▒▒▒▒▒▒▒▒▒▒", 22,57,23,24)
+CALL DRAWMAP_LINE("▒▒▒▒┃　　　┣━━┻━━━┻━━┳━┛┃　　　小石城━◇┛┏纳什维尔　　┏◇▒▒▒▒▒▒▒▒▒▒▒▒▒▒", 25,58,26,59)
+CALL DRAWMAP_LINE("▒▒▒▒┗◇　　┗┓　新墨西哥领地　┃　┏俄克拉巴马┛┗◇━田纳西━◇┳夏洛特▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", 60,27,61,28,62,29)
+CALL DRAWMAP_LINE("▒▒▒▒▒▒┗洛杉矶┗━┓　　　　　　┃　┗◇┓　　杰克逊┛　　┏┛　查尔斯顿▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", 30,63,31,32)
+CALL DRAWMAP_LINE("▒▒▒▒▒▒▒▒▒▒┗━◇　┃　　　　┏━┛　┏达拉斯┓　┗伯明翰━◇━┓┏◇┛▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", 64,33,34,65,66)
+CALL DRAWMAP_LINE("▒▒▒▒▒▒▒▒▒▒▒▒▒▒┗━大平原━◇┫　　　┃　　　◇┓　┃┏━◇━亚特兰大▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", 35,67,68,69,36)
+CALL DRAWMAP_LINE("▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒　圣安东━奥斯汀┓┃新奥尔良▒▒▒▒▒▒┗━┓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", 37,38,39)
+CALL DRAWMAP_LINE("▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┗◇┓休斯顿┛▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┗┓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", 70,40)
+CALL DRAWMAP_LINE("▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┗┓┏┛▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒迈阿密▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", 41)
+CALL DRAWMAP_LINE("▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┗┛▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", )
+CALL DRAWMAP_END()
+
+@SET_CITY_NUM_M_USA_1861()
+CITY_NUM = 41
+
+@SET_SHORTCITYNAME_M_USA_1861()
+CITY_NAME_SHORT:1 = 威斯康星
+CITY_NAME_SHORT:2 = 缅因
+CITY_NAME_SHORT:3 = 纽约北
+CITY_NAME_SHORT:4 = 波士顿
+CITY_NAME_SHORT:5 = 波特兰
+CITY_NAME_SHORT:6 = 芝加哥
+CITY_NAME_SHORT:7 = 底特律
+CITY_NAME_SHORT:8 = 克利夫兰
+CITY_NAME_SHORT:9 = 费城
+CITY_NAME_SHORT:10 = 纽约
+CITY_NAME_SHORT:11 = 幸幸纳提
+CITY_NAME_SHORT:12 = 匹兹堡
+CITY_NAME_SHORT:13 = 圣路易斯
+CITY_NAME_SHORT:14 = 巴尔的摩
+CITY_NAME_SHORT:15 = 旧金山
+CITY_NAME_SHORT:16 = 路易维尔
+CITY_NAME_SHORT:17 = 西弗
+CITY_NAME_SHORT:18 = 华盛顿
+CITY_NAME_SHORT:19 = 圣何塞
+CITY_NAME_SHORT:20 = 密苏里
+CITY_NAME_SHORT:21 = 弗
+CITY_NAME_SHORT:22 = 堪萨斯
+CITY_NAME_SHORT:23 = 列克星敦
+CITY_NAME_SHORT:24 = 里士满
+CITY_NAME_SHORT:25 = 小石城
+CITY_NAME_SHORT:26 = 纳什维尔
+CITY_NAME_SHORT:27 = 俄克拉巴马
+CITY_NAME_SHORT:28 = 田纳西
+CITY_NAME_SHORT:29 = 夏洛特
+CITY_NAME_SHORT:30 = 洛杉矶
+CITY_NAME_SHORT:31 = 杰克逊
+CITY_NAME_SHORT:32 = 查尔斯顿
+CITY_NAME_SHORT:33 = 达拉斯
+CITY_NAME_SHORT:34 = 伯明翰
+CITY_NAME_SHORT:35 = 大平原
+CITY_NAME_SHORT:36 = 亚特兰大
+CITY_NAME_SHORT:37 = 圣安东
+CITY_NAME_SHORT:38 = 奥斯汀
+CITY_NAME_SHORT:39 = 新奥尔良
+CITY_NAME_SHORT:40 = 休斯顿
+CITY_NAME_SHORT:41 = 迈阿密
+FOR LOCAL:0, 0, MAX_CITY
+        SIF CITY_TYPE:(LOCAL:0) == 1
+            CITY_NAME_SHORT:(LOCAL:0) = ●
+    NEXT
+    
+
+@SET_CITYNAME_M_USA_1861()
+VARSET CITY_NAME,"無名"
+CITY_NAME:1 = 威斯康星
+CITY_NAME:2 = 缅因
+CITY_NAME:3 = 纽约北
+CITY_NAME:4 = 波士顿
+CITY_NAME:5 = 波特兰
+CITY_NAME:6 = 芝加哥
+CITY_NAME:7 = 底特律
+CITY_NAME:8 = 克利夫兰
+CITY_NAME:9 = 费城
+CITY_NAME:10 = 纽约
+CITY_NAME:11 = 幸幸纳提
+CITY_NAME:12 = 匹兹堡
+CITY_NAME:13 = 圣路易斯
+CITY_NAME:14 = 巴尔的摩
+CITY_NAME:15 = 旧金山
+CITY_NAME:16 = 路易维尔
+CITY_NAME:17 = 西弗
+CITY_NAME:18 = 华盛顿
+CITY_NAME:19 = 圣何塞
+CITY_NAME:20 = 密苏里
+CITY_NAME:21 = 弗雷德里克斯堡
+CITY_NAME:22 = 堪萨斯
+CITY_NAME:23 = 列克星敦
+CITY_NAME:24 = 里士满
+CITY_NAME:25 = 小石城
+CITY_NAME:26 = 纳什维尔
+CITY_NAME:27 = 俄克拉巴马
+CITY_NAME:28 = 田纳西
+CITY_NAME:29 = 夏洛特
+CITY_NAME:30 = 洛杉矶
+CITY_NAME:31 = 杰克逊
+CITY_NAME:32 = 查尔斯顿
+CITY_NAME:33 = 达拉斯
+CITY_NAME:34 = 伯明翰
+CITY_NAME:35 = 大平原
+CITY_NAME:36 = 亚特兰大
+CITY_NAME:37 = 圣安东
+CITY_NAME:38 = 奥斯汀
+CITY_NAME:39 = 新奥尔良
+CITY_NAME:40 = 休斯顿
+CITY_NAME:41 = 迈阿密
+CITY_NAME:42 = 费城-纽约北
+CITY_NAME:43 = 纽约-波士顿
+CITY_NAME:44 = 芝加哥-幸幸纳提
+CITY_NAME:45 = 费城-克利夫兰
+CITY_NAME:46 = 波特兰-旧金山
+CITY_NAME:47 = 圣路易斯-幸幸纳提
+CITY_NAME:48 = 费城-匹兹堡
+CITY_NAME:49 = 巴尔的摩-纽约
+CITY_NAME:50 = 葛底斯堡
+CITY_NAME:51 = 路易维尔-幸幸纳提
+CITY_NAME:52 = 西弗-巴尔的摩
+CITY_NAME:53 = 西弗-列克星敦
+CITY_NAME:54 = 西弗-里士满
+CITY_NAME:55 = 里士满-弗雷德里克斯堡
+CITY_NAME:56 = 华盛顿-弗雷德里克斯堡
+CITY_NAME:57 = 密苏里-列克星敦
+CITY_NAME:58 = 小石城-列克星敦
+CITY_NAME:59 = 里士满-夏洛特
+CITY_NAME:60 = 洛杉矶-圣何塞
+CITY_NAME:61 = 小石城-杰克逊
+CITY_NAME:62 = 田纳西-夏洛特
+CITY_NAME:63 = 俄克拉巴马-达拉斯
+CITY_NAME:64 = 大平原-洛杉矶
+CITY_NAME:65 = 田纳西-伯明翰
+CITY_NAME:66 = 查尔斯顿-亚特兰大
+CITY_NAME:67 = 大平原-圣安东
+CITY_NAME:68 = 休斯顿-达拉斯
+CITY_NAME:69 = 新奥尔良-亚特兰大
+CITY_NAME:70 = 休斯顿-圣安东
+@SET_CITY_TYPE_M_USA_1861
+
+    FOR LOCAL:0, GET_CITY_NUM() + 1, MAX_CITY
+        CITY_TYPE:(LOCAL:0) = 1
+    NEXT
+    
+
+@SET_MAP_ROUTE_M_USA_1861
+CALL REGISTER_ROUTE_S("威斯康星", "芝加哥", "底特律")
+CALL REGISTER_ROUTE_S("缅因", "纽约北", "波士顿")
+CALL REGISTER_ROUTE_S("纽约北", "缅因", "波士顿", "费城-纽约北")
+CALL REGISTER_ROUTE_S("波士顿", "缅因", "纽约北", "纽约-波士顿")
+CALL REGISTER_ROUTE_S("波特兰", "波特兰-旧金山")
+CALL REGISTER_ROUTE_S("芝加哥", "威斯康星", "底特律", "芝加哥-幸幸纳提")
+CALL REGISTER_ROUTE_S("底特律", "威斯康星", "芝加哥", "克利夫兰")
+CALL REGISTER_ROUTE_S("克利夫兰", "底特律", "西弗", "费城-克利夫兰", "圣路易斯-幸幸纳提")
+CALL REGISTER_ROUTE_S("费城", "纽约", "费城-纽约北", "费城-克利夫兰", "费城-匹兹堡", "巴尔的摩-纽约")
+CALL REGISTER_ROUTE_S("纽约", "费城", "纽约-波士顿", "巴尔的摩-纽约")
+CALL REGISTER_ROUTE_S("幸幸纳提", "芝加哥-幸幸纳提", "圣路易斯-幸幸纳提", "路易维尔-幸幸纳提")
+CALL REGISTER_ROUTE_S("匹兹堡", "费城-匹兹堡", "葛底斯堡")
+CALL REGISTER_ROUTE_S("圣路易斯", "路易维尔", "圣路易斯-幸幸纳提")
+CALL REGISTER_ROUTE_S("巴尔的摩", "华盛顿", "巴尔的摩-纽约", "葛底斯堡", "西弗-巴尔的摩")
+CALL REGISTER_ROUTE_S("旧金山", "圣何塞", "波特兰-旧金山")
+CALL REGISTER_ROUTE_S("路易维尔", "圣路易斯", "密苏里", "列克星敦", "路易维尔-幸幸纳提")
+CALL REGISTER_ROUTE_S("西弗", "克利夫兰", "西弗-巴尔的摩", "西弗-列克星敦", "西弗-里士满")
+CALL REGISTER_ROUTE_S("华盛顿", "巴尔的摩", "华盛顿-弗雷德里克斯堡")
+CALL REGISTER_ROUTE_S("圣何塞", "旧金山", "洛杉矶-圣何塞")
+CALL REGISTER_ROUTE_S("密苏里", "路易维尔", "密苏里-列克星敦")
+CALL REGISTER_ROUTE_S("弗雷德里克斯堡", "里士满-弗雷德里克斯堡", "华盛顿-弗雷德里克斯堡")
+CALL REGISTER_ROUTE_S("堪萨斯", "小石城", "俄克拉巴马")
+CALL REGISTER_ROUTE_S("列克星敦", "路易维尔", "纳什维尔", "西弗-列克星敦", "密苏里-列克星敦", "小石城-列克星敦")
+CALL REGISTER_ROUTE_S("里士满", "西弗-里士满", "里士满-弗雷德里克斯堡", "里士满-夏洛特")
+CALL REGISTER_ROUTE_S("小石城", "堪萨斯", "俄克拉巴马", "小石城-列克星敦", "小石城-杰克逊")
+CALL REGISTER_ROUTE_S("纳什维尔", "列克星敦", "田纳西")
+CALL REGISTER_ROUTE_S("俄克拉巴马", "堪萨斯", "小石城", "俄克拉巴马-达拉斯")
+CALL REGISTER_ROUTE_S("田纳西", "纳什维尔", "小石城-杰克逊", "田纳西-夏洛特", "田纳西-伯明翰")
+CALL REGISTER_ROUTE_S("夏洛特", "查尔斯顿", "里士满-夏洛特", "田纳西-夏洛特")
+CALL REGISTER_ROUTE_S("洛杉矶", "洛杉矶-圣何塞", "大平原-洛杉矶")
+CALL REGISTER_ROUTE_S("杰克逊", "伯明翰", "小石城-杰克逊")
+CALL REGISTER_ROUTE_S("查尔斯顿", "夏洛特", "田纳西-夏洛特", "查尔斯顿-亚特兰大")
+CALL REGISTER_ROUTE_S("达拉斯", "奥斯汀", "俄克拉巴马-达拉斯", "休斯顿-达拉斯")
+CALL REGISTER_ROUTE_S("伯明翰", "杰克逊", "亚特兰大", "新奥尔良", "田纳西-伯明翰")
+CALL REGISTER_ROUTE_S("大平原", "大平原-洛杉矶", "大平原-圣安东")
+CALL REGISTER_ROUTE_S("亚特兰大", "伯明翰", "迈阿密", "田纳西-伯明翰", "查尔斯顿-亚特兰大", "新奥尔良-亚特兰大")
+CALL REGISTER_ROUTE_S("圣安东", "奥斯汀", "大平原-圣安东", "休斯顿-圣安东")
+CALL REGISTER_ROUTE_S("奥斯汀", "达拉斯", "圣安东", "休斯顿")
+CALL REGISTER_ROUTE_S("新奥尔良", "伯明翰", "休斯顿-达拉斯", "新奥尔良-亚特兰大")
+CALL REGISTER_ROUTE_S("休斯顿", "奥斯汀", "休斯顿-达拉斯", "休斯顿-圣安东")
+CALL REGISTER_ROUTE_S("迈阿密", "亚特兰大")
+CALL REGISTER_ROUTE_S("费城-纽约北", "纽约北", "费城")
+CALL REGISTER_ROUTE_S("纽约-波士顿", "波士顿", "纽约")
+CALL REGISTER_ROUTE_S("芝加哥-幸幸纳提", "芝加哥", "幸幸纳提")
+CALL REGISTER_ROUTE_S("费城-克利夫兰", "克利夫兰", "费城")
+CALL REGISTER_ROUTE_S("波特兰-旧金山", "波特兰", "旧金山")
+CALL REGISTER_ROUTE_S("圣路易斯-幸幸纳提", "克利夫兰", "幸幸纳提", "圣路易斯")
+CALL REGISTER_ROUTE_S("费城-匹兹堡", "费城", "匹兹堡")
+CALL REGISTER_ROUTE_S("巴尔的摩-纽约", "费城", "纽约", "巴尔的摩")
+CALL REGISTER_ROUTE_S("葛底斯堡", "匹兹堡", "巴尔的摩")
+CALL REGISTER_ROUTE_S("路易维尔-幸幸纳提", "幸幸纳提", "路易维尔")
+CALL REGISTER_ROUTE_S("西弗-巴尔的摩", "巴尔的摩", "西弗")
+CALL REGISTER_ROUTE_S("西弗-列克星敦", "西弗", "列克星敦")
+CALL REGISTER_ROUTE_S("西弗-里士满", "西弗", "里士满")
+CALL REGISTER_ROUTE_S("里士满-弗雷德里克斯堡", "弗雷德里克斯堡", "里士满")
+CALL REGISTER_ROUTE_S("华盛顿-弗雷德里克斯堡", "华盛顿", "弗雷德里克斯堡")
+CALL REGISTER_ROUTE_S("密苏里-列克星敦", "密苏里", "列克星敦")
+CALL REGISTER_ROUTE_S("小石城-列克星敦", "列克星敦", "小石城")
+CALL REGISTER_ROUTE_S("里士满-夏洛特", "里士满", "夏洛特")
+CALL REGISTER_ROUTE_S("洛杉矶-圣何塞", "圣何塞", "洛杉矶")
+CALL REGISTER_ROUTE_S("小石城-杰克逊", "小石城", "田纳西", "杰克逊")
+CALL REGISTER_ROUTE_S("田纳西-夏洛特", "田纳西", "夏洛特", "查尔斯顿")
+CALL REGISTER_ROUTE_S("俄克拉巴马-达拉斯", "俄克拉巴马", "达拉斯")
+CALL REGISTER_ROUTE_S("大平原-洛杉矶", "洛杉矶", "大平原")
+CALL REGISTER_ROUTE_S("田纳西-伯明翰", "田纳西", "伯明翰", "亚特兰大")
+CALL REGISTER_ROUTE_S("查尔斯顿-亚特兰大", "查尔斯顿", "亚特兰大")
+CALL REGISTER_ROUTE_S("大平原-圣安东", "大平原", "圣安东")
+CALL REGISTER_ROUTE_S("休斯顿-达拉斯", "达拉斯", "新奥尔良", "休斯顿")
+CALL REGISTER_ROUTE_S("新奥尔良-亚特兰大", "亚特兰大", "新奥尔良")
+CALL REGISTER_ROUTE_S("休斯顿-圣安东", "圣安东", "休斯顿")
+
+@MAP_INIT_M_USA_1861
+CITY_ECONOMY:GET_CITYNUMBER("威斯康星") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("缅因") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("纽约北") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("波士顿") = 60000
+CITY_ECONOMY:GET_CITYNUMBER("波特兰") = 10000
+CITY_ECONOMY:GET_CITYNUMBER("芝加哥") = 50000
+CITY_ECONOMY:GET_CITYNUMBER("底特律") = 50000
+CITY_ECONOMY:GET_CITYNUMBER("克利夫兰") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("费城") = 50000
+CITY_ECONOMY:GET_CITYNUMBER("纽约") = 60000
+CITY_ECONOMY:GET_CITYNUMBER("幸幸纳提") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("匹兹堡") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("圣路易斯") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("巴尔的摩") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("旧金山") = 35000
+CITY_ECONOMY:GET_CITYNUMBER("路易维尔") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("西弗") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("华盛顿") = 80000
+CITY_ECONOMY:GET_CITYNUMBER("圣何塞") = 10000
+CITY_ECONOMY:GET_CITYNUMBER("密苏里") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("弗雷德里克斯堡") = 10000
+CITY_ECONOMY:GET_CITYNUMBER("堪萨斯") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("列克星敦") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("里士满") = 60000
+CITY_ECONOMY:GET_CITYNUMBER("小石城") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("纳什维尔") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("俄克拉巴马") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("田纳西") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("夏洛特") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("洛杉矶") = 35000
+CITY_ECONOMY:GET_CITYNUMBER("杰克逊") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("查尔斯顿") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("达拉斯") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("伯明翰") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("大平原") = 10000
+CITY_ECONOMY:GET_CITYNUMBER("亚特兰大") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("圣安东") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("奥斯汀") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("新奥尔良") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("休斯顿") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("迈阿密") = 20000
+
+    FOR LOCAL:0, 1, MAX_CITY
+        CITY_ECONOMY_LIMIT:(LOCAL:0) = MIN(CITY_ECONOMY:(LOCAL:0) * 2, 300000)
+    NEXT
+    
+CITY_GUARD:GET_CITYNUMBER("威斯康星") = 100
+CITY_GUARD:GET_CITYNUMBER("缅因") = 100
+CITY_GUARD:GET_CITYNUMBER("纽约北") = 100
+CITY_GUARD:GET_CITYNUMBER("波士顿") = 200
+CITY_GUARD:GET_CITYNUMBER("波特兰") = 100
+CITY_GUARD:GET_CITYNUMBER("芝加哥") = 150
+CITY_GUARD:GET_CITYNUMBER("底特律") = 150
+CITY_GUARD:GET_CITYNUMBER("克利夫兰") = 150
+CITY_GUARD:GET_CITYNUMBER("费城") = 175
+CITY_GUARD:GET_CITYNUMBER("纽约") = 150
+CITY_GUARD:GET_CITYNUMBER("幸幸纳提") = 100
+CITY_GUARD:GET_CITYNUMBER("匹兹堡") = 150
+CITY_GUARD:GET_CITYNUMBER("圣路易斯") = 100
+CITY_GUARD:GET_CITYNUMBER("巴尔的摩") = 100
+CITY_GUARD:GET_CITYNUMBER("旧金山") = 150
+CITY_GUARD:GET_CITYNUMBER("路易维尔") = 100
+CITY_GUARD:GET_CITYNUMBER("西弗") = 100
+CITY_GUARD:GET_CITYNUMBER("华盛顿") = 400
+CITY_GUARD:GET_CITYNUMBER("圣何塞") = 100
+CITY_GUARD:GET_CITYNUMBER("密苏里") = 100
+CITY_GUARD:GET_CITYNUMBER("弗雷德里克斯堡") = 200
+CITY_GUARD:GET_CITYNUMBER("堪萨斯") = 100
+CITY_GUARD:GET_CITYNUMBER("列克星敦") = 100
+CITY_GUARD:GET_CITYNUMBER("里士满") = 400
+CITY_GUARD:GET_CITYNUMBER("小石城") = 100
+CITY_GUARD:GET_CITYNUMBER("纳什维尔") = 175
+CITY_GUARD:GET_CITYNUMBER("俄克拉巴马") = 100
+CITY_GUARD:GET_CITYNUMBER("田纳西") = 150
+CITY_GUARD:GET_CITYNUMBER("夏洛特") = 175
+CITY_GUARD:GET_CITYNUMBER("洛杉矶") = 150
+CITY_GUARD:GET_CITYNUMBER("杰克逊") = 100
+CITY_GUARD:GET_CITYNUMBER("查尔斯顿") = 175
+CITY_GUARD:GET_CITYNUMBER("达拉斯") = 100
+CITY_GUARD:GET_CITYNUMBER("伯明翰") = 250
+CITY_GUARD:GET_CITYNUMBER("大平原") = 100
+CITY_GUARD:GET_CITYNUMBER("亚特兰大") = 150
+CITY_GUARD:GET_CITYNUMBER("圣安东") = 100
+CITY_GUARD:GET_CITYNUMBER("奥斯汀") = 200
+CITY_GUARD:GET_CITYNUMBER("新奥尔良") = 150
+CITY_GUARD:GET_CITYNUMBER("休斯顿") = 100
+CITY_GUARD:GET_CITYNUMBER("迈阿密") = 100
+;==== Export End ====

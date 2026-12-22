@@ -1,0 +1,459 @@
+﻿;-------------------------------------------------
+;シナリオ67 - 群雄逐鹿（192年）
+;-------------------------------------------------
+@SCENARIO_NAME_67
+RESULTS = 群雄逐鹿 （CHINA192）
+RETURN
+
+@SCENARIO_MAPSELECT_67
+MAPID '= "M_CHINA_190"
+
+@SCENARIO_INTRO_67
+PRINTFORML
+SETCOLOR カラー_シアン
+RESETCOLOR
+PRINTFORML 
+PRINTFORMW 
+
+;ランダムキャラは選択に委ねる
+FLAG:OPランダムキャラ使用 = 0
+
+;-------------------------------------------------
+;剧本介绍 - 67剧本 (东汉末年 - 群雄割据)
+;-------------------------------------------------
+SETCOLOR 0xdfdf00
+PRINTFORML 【192：汉祀倾颓，群雄逐鹿】
+RESETCOLOR
+PRINTFORML
+
+PRINTFORM 绵延四百载的
+SETCOLOR 0xffd700
+PRINTFORM 大汉天下
+RESETCOLOR
+PRINTFORML ，在十常侍乱政与黄巾起义中走向末路。
+PRINTFORM 洛阳的冲天大火烧毁了皇室威仪，
+SETCOLOR 0xddaa00
+PRINTFORM 神州大地
+RESETCOLOR
+PRINTFORML 陷入战乱泥潭。
+PRINTFORM 挟天子以令诸侯的
+SETCOLOR 0x404040
+PRINTFORM 西凉铁骑
+RESETCOLOR
+PRINTFORML 踏破京畿法度，
+PRINTFORML 曾经威临四海的中央皇权，沦为强权者手中的傀儡工具。
+PRINTFORML
+
+PRINTFORM 关东的
+SETCOLOR 0x133eff
+PRINTFORM 讨董联军
+RESETCOLOR
+PRINTFORML 因各自的利益算计分崩离析。
+PRINTFORML 诸侯们撕下勤王救驾的面具，各自划地称雄。
+PRINTFORML 袁绍在冀州厉兵秣马，公孙瓒的
+SETCOLOR 0xffffff
+PRINTFORM 白马义从
+RESETCOLOR
+PRINTFORML 驰骋幽州，中原腹地化作军阀拉锯的修罗场。
+PRINTFORML 他们眼中只有版图、人口与粮草。
+PRINTFORML 每一座城池的易手，都伴随着阴谋与杀戮。
+PRINTFORML
+
+PRINTFORM 庙堂之上的野心，化作底层
+SETCOLOR 0xa0a0a0
+PRINTFORM 黎民百姓
+RESETCOLOR
+PRINTFORML 的血泪。
+PRINTFORM 连年征战与横征暴敛，让昔日富庶的中原沦为
+SETCOLOR 0x888888
+PRINTFORM 白骨蔽野
+RESETCOLOR
+PRINTFORML 的鬼蜮。
+PRINTFORML 豪强世族在坞堡中囤积粮食，流民在荒野上绝望挣扎。
+PRINTFORML 礼崩乐坏的乱世之中，刀剑与兵马成为唯一的法则。
+PRINTFORML
+
+PRINTFORML 192年初平三年，董卓暴政现出倾覆之兆，真正的乱世才刚刚拉开帷幕。
+PRINTFORML 天下大势如烈火烹油，再无退让斡旋的余地。
+SETCOLOR 0x8b0000
+PRINTFORML 在这场群雄并起的角逐中，神州大地注定要在烽烟中用千万人的鲜血浇灌出一个新的霸主。
+RESETCOLOR
+
+PRINTFORMW
+
+@SCENARIO_PLACEMENT_67
+#DIM 藍
+#DIM 紫
+
+;-------------------------------------------------
+; シナリオ67 - 群雄逐鹿（192年）
+;-------------------------------------------------
+
+
+; 勢力設定
+COUNTRY_BOSS:0 = 0
+COUNTRY_COLOR:0 = GETDEFCOLOR()
+
+;勢力設定
+COUNTRY_BOSS:0 = 0
+COUNTRY_COLOR:0 = GETDEFCOLOR()
+
+COUNTRY_BOSS:1                          = GET_ID(NAME_TO_CHARA("レミリア"))
+COUNTRY_COLOR:1                         = 0x0000ff
+
+CFLAG:(NAME_TO_CHARA("美鈴")):1           = 1
+CFLAG:(NAME_TO_CHARA("パチュリー")):1           = 1
+CFLAG:(NAME_TO_CHARA("咲夜")):1           = 1
+CFLAG:(NAME_TO_CHARA("レミリア")):1           = 1
+CFLAG:(NAME_TO_CHARA("フランドール")):1           = 1
+
+CITY_OWNER:GET_CITYNUMBER("顿丘")         = 1
+CITY_OWNER:GET_CITYNUMBER("定陶")         = 1
+CITY_OWNER:GET_CITYNUMBER("官渡")         = 1
+CITY_OWNER:GET_CITYNUMBER("濮阳")         = 1
+CITY_OWNER:GET_CITYNUMBER("许昌")         = 1
+CITY_OWNER:GET_CITYNUMBER("陈留")         = 1
+
+
+COUNTRY_BOSS:2                          = GET_ID(NAME_TO_CHARA("紫"))
+COUNTRY_COLOR:2                         = 0x00aa00
+
+CFLAG:(NAME_TO_CHARA("橙")):1           = 2
+CFLAG:(NAME_TO_CHARA("藍")):1           = 2
+CFLAG:(NAME_TO_CHARA("紫")):1           = 2
+CFLAG:(NAME_TO_CHARA("萃香")):1           = 2
+CFLAG:(NAME_TO_CHARA("蓮子")):1           = 2
+
+CITY_OWNER:GET_CITYNUMBER("高阳")         = 2
+CITY_OWNER:GET_CITYNUMBER("南皮")         = 2
+CITY_OWNER:GET_CITYNUMBER("真定")         = 2
+CITY_OWNER:GET_CITYNUMBER("巨鹿")         = 2
+CITY_OWNER:GET_CITYNUMBER("邯郸")         = 2
+CITY_OWNER:GET_CITYNUMBER("邺城")         = 2
+
+
+COUNTRY_BOSS:3                          = GET_ID(NAME_TO_CHARA("霊夢"))
+COUNTRY_COLOR:3                         = 0xff0000
+
+CFLAG:(NAME_TO_CHARA("霊夢")):1           = 3
+CFLAG:(NAME_TO_CHARA("魔理沙")):1           = 3
+CFLAG:(NAME_TO_CHARA("アリス")):1           = 3
+CFLAG:(NAME_TO_CHARA("玄爺")):1           = 3
+
+CITY_OWNER:GET_CITYNUMBER("平原")         = 3
+
+
+COUNTRY_BOSS:4                          = GET_ID(NAME_TO_CHARA("さとり"))
+COUNTRY_COLOR:4                         = 0xffff00
+
+CFLAG:(NAME_TO_CHARA("さとり")):1           = 4
+CFLAG:(NAME_TO_CHARA("空")):1           = 4
+CFLAG:(NAME_TO_CHARA("こいし")):1           = 4
+
+CITY_OWNER:GET_CITYNUMBER("建业")         = 4
+CITY_OWNER:GET_CITYNUMBER("吴郡")         = 4
+
+
+COUNTRY_BOSS:5                          = GET_ID(NAME_TO_CHARA("正邪"))
+COUNTRY_COLOR:5                         = 0x800080
+
+CFLAG:(NAME_TO_CHARA("ぬえ")):1           = 5
+CFLAG:(NAME_TO_CHARA("正邪")):1           = 5
+
+CITY_OWNER:GET_CITYNUMBER("小沛")         = 5
+
+
+COUNTRY_BOSS:6                          = GET_ID(NAME_TO_CHARA("幽幽子"))
+COUNTRY_COLOR:6                         = 0xc0c0c0
+
+CFLAG:(NAME_TO_CHARA("幽幽子")):1           = 6
+CFLAG:(NAME_TO_CHARA("芳香")):1           = 6
+
+CITY_OWNER:GET_CITYNUMBER("宛城")         = 6
+CITY_OWNER:GET_CITYNUMBER("汝阳")         = 6
+CITY_OWNER:GET_CITYNUMBER("寿春")         = 6
+CITY_OWNER:GET_CITYNUMBER("弋阳")         = 6
+CITY_OWNER:GET_CITYNUMBER("合肥")         = 6
+
+
+COUNTRY_BOSS:7                          = GET_ID(NAME_TO_CHARA("白蓮"))
+COUNTRY_COLOR:7                         = 0x00aaaa
+
+CFLAG:(NAME_TO_CHARA("ナズーリン")):1           = 7
+CFLAG:(NAME_TO_CHARA("星")):1           = 7
+CFLAG:(NAME_TO_CHARA("白蓮")):1           = 7
+CFLAG:(NAME_TO_CHARA("わかさぎ姫")):1           = 7
+
+CITY_OWNER:GET_CITYNUMBER("襄阳")         = 7
+CITY_OWNER:GET_CITYNUMBER("夏口")         = 7
+CITY_OWNER:GET_CITYNUMBER("江陵")         = 7
+CITY_OWNER:GET_CITYNUMBER("江夏")         = 7
+CITY_OWNER:GET_CITYNUMBER("临湘")         = 7
+
+
+COUNTRY_BOSS:8                          = GET_ID(NAME_TO_CHARA("神綺"))
+COUNTRY_COLOR:8                         = 0xff8800
+
+CFLAG:(NAME_TO_CHARA("衣玖")):1           = 8
+CFLAG:(NAME_TO_CHARA("夢子")):1           = 8
+CFLAG:(NAME_TO_CHARA("神綺")):1           = 8
+CFLAG:(NAME_TO_CHARA("残無")):1           = 8
+
+CITY_OWNER:GET_CITYNUMBER("涪县")         = 8
+CITY_OWNER:GET_CITYNUMBER("梓潼")         = 8
+CITY_OWNER:GET_CITYNUMBER("绵竹")         = 8
+CITY_OWNER:GET_CITYNUMBER("广汉")         = 8
+CITY_OWNER:GET_CITYNUMBER("成都")         = 8
+
+
+COUNTRY_BOSS:9                          = GET_ID(NAME_TO_CHARA("神子"))
+COUNTRY_COLOR:9                         = 0xffd700
+
+CFLAG:(NAME_TO_CHARA("屠自古")):1           = 9
+CFLAG:(NAME_TO_CHARA("布都")):1           = 9
+CFLAG:(NAME_TO_CHARA("神子")):1           = 9
+
+CITY_OWNER:GET_CITYNUMBER("南郑")         = 9
+
+
+COUNTRY_BOSS:10                          = GET_ID(NAME_TO_CHARA("妖夢"))
+COUNTRY_COLOR:10                         = 0x00bfff
+
+CFLAG:(NAME_TO_CHARA("妖夢")):1           = 10
+CFLAG:(NAME_TO_CHARA("椛")):1           = 10
+
+CITY_OWNER:GET_CITYNUMBER("渔阳")         = 10
+CITY_OWNER:GET_CITYNUMBER("令支")         = 10
+CITY_OWNER:GET_CITYNUMBER("无终")         = 10
+CITY_OWNER:GET_CITYNUMBER("蓟城")         = 10
+CITY_OWNER:GET_CITYNUMBER("易京")         = 10
+
+
+COUNTRY_BOSS:11                          = GET_ID(NAME_TO_CHARA("文"))
+COUNTRY_COLOR:11                         = 0x556b2f
+
+CFLAG:(NAME_TO_CHARA("文")):1           = 11
+CFLAG:(NAME_TO_CHARA("ヤマメ")):1           = 11
+CFLAG:(NAME_TO_CHARA("朱鷺子")):1           = 11
+
+CITY_OWNER:GET_CITYNUMBER("张掖")         = 11
+CITY_OWNER:GET_CITYNUMBER("武威")         = 11
+CITY_OWNER:GET_CITYNUMBER("金城")         = 11
+CITY_OWNER:GET_CITYNUMBER("陇西")         = 11
+CITY_OWNER:GET_CITYNUMBER("天水")         = 11
+
+
+COUNTRY_BOSS:12                          = GET_ID(NAME_TO_CHARA("阿求"))
+COUNTRY_COLOR:12                         = 0xdd88aa
+
+CFLAG:(NAME_TO_CHARA("阿求")):1           = 12
+CFLAG:(NAME_TO_CHARA("リリーブラック")):1           = 12
+
+CITY_OWNER:GET_CITYNUMBER("琅琊")         = 12
+CITY_OWNER:GET_CITYNUMBER("东海")         = 12
+CITY_OWNER:GET_CITYNUMBER("下邳")         = 12
+
+
+COUNTRY_BOSS:13                          = GET_ID(NAME_TO_CHARA("慧音"))
+COUNTRY_COLOR:13                         = 0x9370db
+
+CFLAG:(NAME_TO_CHARA("大妖精")):1           = 13
+CFLAG:(NAME_TO_CHARA("慧音")):1           = 13
+
+CITY_OWNER:GET_CITYNUMBER("乐安")         = 13
+
+
+COUNTRY_BOSS:14                          = GET_ID(NAME_TO_CHARA("影狼"))
+COUNTRY_COLOR:14                         = 0x8b4513
+
+CFLAG:(NAME_TO_CHARA("赤蛮奇")):1           = 14
+CFLAG:(NAME_TO_CHARA("影狼")):1           = 14
+
+CITY_OWNER:GET_CITYNUMBER("钱唐")         = 14
+
+
+COUNTRY_BOSS:15                          = GET_ID(NAME_TO_CHARA("クラウンピース"))
+COUNTRY_COLOR:15                         = 0x8b008b
+
+CFLAG:(NAME_TO_CHARA("燐")):1           = 15
+CFLAG:(NAME_TO_CHARA("クラウンピース")):1           = 15
+
+CITY_OWNER:GET_CITYNUMBER("渭城")         = 15
+CITY_OWNER:GET_CITYNUMBER("陈仓")         = 15
+CITY_OWNER:GET_CITYNUMBER("长安")         = 15
+CITY_OWNER:GET_CITYNUMBER("函谷")         = 15
+
+
+COUNTRY_BOSS:16                          = GET_ID(NAME_TO_CHARA("依姫"))
+COUNTRY_COLOR:16                         = 0x2e8b57
+
+CFLAG:(NAME_TO_CHARA("依姫")):1           = 16
+CFLAG:(NAME_TO_CHARA("清蘭")):1           = 16
+CFLAG:(NAME_TO_CHARA("鈴瑚")):1           = 16
+
+CITY_OWNER:GET_CITYNUMBER("玄菟")         = 16
+CITY_OWNER:GET_CITYNUMBER("襄平")         = 16
+
+
+COUNTRY_BOSS:17                          = GET_ID(NAME_TO_CHARA("勇儀"))
+COUNTRY_COLOR:17                         = 0x808080
+
+CFLAG:(NAME_TO_CHARA("チルノ")):1           = 17
+CFLAG:(NAME_TO_CHARA("メディスン")):1           = 17
+CFLAG:(NAME_TO_CHARA("勇儀")):1           = 17
+
+CITY_OWNER:GET_CITYNUMBER("雁门")         = 17
+CITY_OWNER:GET_CITYNUMBER("井陉")         = 17
+
+
+COUNTRY_BOSS:18                          = GET_ID(NAME_TO_CHARA("早苗"))
+COUNTRY_COLOR:18                         = 0xb8860b
+
+CFLAG:(NAME_TO_CHARA("リリーホワイト")):1           = 18
+CFLAG:(NAME_TO_CHARA("早苗")):1           = 18
+
+CITY_OWNER:GET_CITYNUMBER("上党")         = 18
+
+
+COUNTRY_BOSS:19                          = GET_ID(NAME_TO_CHARA("鈴仙"))
+COUNTRY_COLOR:19                         = 0xff1493
+
+CFLAG:(NAME_TO_CHARA("てゐ")):1           = 19
+CFLAG:(NAME_TO_CHARA("鈴仙")):1           = 19
+
+CITY_OWNER:GET_CITYNUMBER("曲阿")         = 19
+CITY_OWNER:GET_CITYNUMBER("芜湖")         = 19
+
+
+COUNTRY_BOSS:20                          = GET_ID(NAME_TO_CHARA("小鈴"))
+COUNTRY_COLOR:20                         = 0x20b2aa
+
+CFLAG:(NAME_TO_CHARA("ルーミア")):1           = 20
+CFLAG:(NAME_TO_CHARA("小鈴")):1           = 20
+
+CITY_OWNER:GET_CITYNUMBER("永宁")         = 20
+
+
+COUNTRY_BOSS:21                          = GET_ID(NAME_TO_CHARA("豊姫"))
+COUNTRY_COLOR:21                         = 0xff4500
+
+CFLAG:(NAME_TO_CHARA("静葉")):1           = 21
+CFLAG:(NAME_TO_CHARA("穣子")):1           = 21
+CFLAG:(NAME_TO_CHARA("豊姫")):1           = 21
+
+CITY_OWNER:GET_CITYNUMBER("交趾")         = 21
+CITY_OWNER:GET_CITYNUMBER("番禺")         = 21
+
+
+COUNTRY_BOSS:22                          = GET_ID(NAME_TO_CHARA("残無"))
+COUNTRY_COLOR:22                         = 0xff00ff
+
+CFLAG:(NAME_TO_CHARA("雛")):1           = 22
+CFLAG:(NAME_TO_CHARA("残無")):1           = 22
+
+CITY_OWNER:GET_CITYNUMBER("永昌")         = 22
+CITY_OWNER:GET_CITYNUMBER("建宁")         = 22
+CITY_OWNER:GET_CITYNUMBER("云南")         = 22
+
+
+
+;========================================
+; 未分配角色设为流浪
+;========================================
+FOR LOCAL:0, 1, CHARANUM
+	SIF CFLAG:(LOCAL:0):1 == 0  && CSTR:(LOCAL:0):99 != "あなた"
+		CFLAG:(LOCAL:0):特殊状態 = 1
+NEXT
+
+;========================================
+; 初始兵力配置
+;========================================
+CALL INIT_ARMY
+
+; 无主城市兵力为经济值的7.5%
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_OWNER:(LOCAL:0) == 0
+		CITY_SOLDIER:(LOCAL:0) = CITY_ECONOMY:(LOCAL:0) * 75 / 1000
+NEXT
+
+; 各势力额外增加兵力（根据势力强弱）
+COUNTRY_SOLDIER:(1) += 30000  ; 曹操
+COUNTRY_SOLDIER:(2) += 40000  ; 袁绍
+COUNTRY_SOLDIER:(3) += 15000  ; 刘备
+COUNTRY_SOLDIER:(4) += 20000  ; 孙策
+COUNTRY_SOLDIER:(5) += 18000  ; 吕布
+COUNTRY_SOLDIER:(6) += 25000  ; 袁术
+COUNTRY_SOLDIER:(7) += 22000  ; 刘表
+COUNTRY_SOLDIER:(8) += 20000  ; 刘焉
+COUNTRY_SOLDIER:(9) += 12000  ; 张鲁
+COUNTRY_SOLDIER:(10) += 28000 ; 公孙瓒
+COUNTRY_SOLDIER:(11) += 18000 ; 马腾
+COUNTRY_SOLDIER:(12) += 16000 ; 陶谦
+COUNTRY_SOLDIER:(13) += 10000 ; 孔融
+COUNTRY_SOLDIER:(14) += 12000 ; 严白虎
+COUNTRY_SOLDIER:(15) += 22000 ; 李傕
+COUNTRY_SOLDIER:(16) += 12000 ; 公孙度
+COUNTRY_SOLDIER:(17) += 20000 ; 张燕
+COUNTRY_SOLDIER:(18) += 10000 ; 张杨（早苗）
+COUNTRY_SOLDIER:(19) += 14000 ; 刘繇
+COUNTRY_SOLDIER:(20) += 8000  ; 王朗
+COUNTRY_SOLDIER:(21) += 10000 ; 士燮
+
+
+
+;========================================
+; 外交関係設定（192年群雄割据）
+;========================================
+CALL SHARED_SETTING_RELATION
+
+;----- 同盟（袁紹・曹操） 20ターン -----
+CALL INIT_CEASEFIRE_BY_NAME("レミリア", "紫", 40)
+CALL INIT_RELATION("紫", "レミリア", 0, 1500)
+CALL INIT_RELATION("レミリア", "紫", 0, 1500)
+
+
+;----- 敵対関係（友好0・敵対1500） -----
+; 袁紹 vs 公孫瓚
+CALL INIT_RELATION("紫", "妖夢", 0, 1500)
+CALL INIT_RELATION("妖夢", "紫", 0, 1500)
+
+; 曹操 vs 袁術
+CALL INIT_RELATION("レミリア", "幽幽子", 0, 1500)
+CALL INIT_RELATION("幽幽子", "レミリア", 0, 1500)
+
+; 公孫瓚 vs 公孫度
+CALL INIT_RELATION("妖夢", "依姫", 0, 1500)
+CALL INIT_RELATION("依姫", "妖夢", 0, 1500)
+
+; 孫策 vs 劉繇
+CALL INIT_RELATION("魔理沙", "鈴仙", 0, 1500)
+CALL INIT_RELATION("鈴仙", "魔理沙", 0, 1500)
+
+; 嚴白虎 vs 孫策・劉繇
+CALL INIT_RELATION("影狼", "魔理沙", 0, 1500)
+CALL INIT_RELATION("魔理沙", "影狼", 0, 1500)
+CALL INIT_RELATION("影狼", "鈴仙", 0, 1500)
+CALL INIT_RELATION("鈴仙", "影狼", 0, 1500)
+
+; 劉表 vs 袁術
+CALL INIT_RELATION("白蓮", "幽幽子", 0, 1500)
+CALL INIT_RELATION("幽幽子", "白蓮", 0, 1500)
+
+; 劉焉 vs 張魯
+CALL INIT_RELATION("神綺", "神子", 0, 1500)
+CALL INIT_RELATION("神子", "神綺", 0, 1500)
+
+;----- 停戦（初期不戦） -----
+; 劉備 vs 曹操・袁紹（依附）
+CALL INIT_CEASEFIRE_BY_NAME("霊夢", "レミリア", 40)
+CALL INIT_CEASEFIRE_BY_NAME("霊夢", "紫", 40)
+
+; 呂布 vs 劉備（一時協力）
+CALL INIT_CEASEFIRE_BY_NAME("正邪", "霊夢", 20)
+
+
+;-------------------------------------------------
+; 定例イベント（留空）
+;-------------------------------------------------
+@SCENARIO_EVENT_67
+; 可后续添加事件

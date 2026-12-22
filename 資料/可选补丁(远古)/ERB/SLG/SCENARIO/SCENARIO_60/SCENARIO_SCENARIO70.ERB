@@ -1,0 +1,963 @@
+﻿;-------------------------------------------------
+;シナリオ70
+;自定义剧本
+;配置ロジックは SCENARIO19(幻想狂騒曲) / SCENARIO20(英雄集結) の実装をそのまま流用
+;設定画面は SLG\CONFIG_SLG.ERB と同じ「列表切替式」
+;（数字ボタンで項目を切替、99で決定）にしている
+;※数字を文字列展開に書くと Lv2警告で PLACEMENT が失敗し、
+;  デフォルト配置に落ちて全設定が無効になる。数値は波括弧 {…} で出すこと。
+;-------------------------------------------------
+@SCENARIO_NAME_70
+RESULTS = 自定义剧本
+RETURN
+
+@SCENARIO_INTRO_70
+PRINTFORML
+PRINTFORML 这是完全自定义剧本
+PRINTFORML 可以自由设定地图、势力数、士官分配、城市分配、资源等各项参数
+PRINTFORML
+PRINTFORMW ※君主・成員・領地隨機選択的劇本
+PRINTL
+
+;ランダムキャラは選択に委ねる
+FLAG:OPランダムキャラ使用 = 0
+
+;-------------------------------------------------
+; 地图选择
+;-------------------------------------------------
+@SCENARIO_MAPSELECT_70
+PRINTFORML
+PRINTFORML 选择地图
+CALL ASK_MULTI("幻想乡", "日本", "美国", "西班牙", "欧洲", "中国")
+SELECTCASE RESULT
+	CASE 0
+		;--- 幻想乡 ---
+		CALL ASK_MULTI("旧幻想乡 (109城)", "雾之湖 (38城)", "新幻想乡 (127城)")
+		SELECTCASE RESULT
+			CASE 0
+				MAPID '= "DEFAULT"
+			CASE 1
+				MAPID '= "FAIRY"
+			CASE 2
+				MAPID '= "GENSOU"
+		ENDSELECT
+	CASE 1
+		;--- 日本 ---
+		CALL ASK_MULTI("日本 (108城)", "四国岛铁路 (128城)")
+		SELECTCASE RESULT
+			CASE 0
+				MAPID '= "Japan"
+			CASE 1
+				MAPID '= "SHIKOKU"
+		ENDSELECT
+	CASE 2
+		;--- 美国 ---
+		CALL ASK_MULTI("美国 (58城)", "美国1861 (41城)", "美国2021 (121城)")
+		SELECTCASE RESULT
+			CASE 0
+				MAPID '= "M_USA"
+			CASE 1
+				MAPID '= "M_USA_1861"
+			CASE 2
+				MAPID '= "M_USA_2021"
+		ENDSELECT
+	CASE 3
+		;--- 西班牙 ---
+		MAPID '= "M_SPAIN_1936"
+	CASE 4
+		;--- 欧洲 ---
+		CALL ASK_MULTI("欧洲1914 (208城)", "欧洲1936 (208城)", "欧洲2025 (205城)")
+		SELECTCASE RESULT
+			CASE 0
+				MAPID '= "M_EU_1914"
+			CASE 1
+				MAPID '= "M_EU_1936"
+			CASE 2
+				MAPID '= "M_EU_2025"
+		ENDSELECT
+	CASE 5
+		;--- 中国 ---
+		CALL ASK_MULTI("中国190 (179城)", "中国1936 (178城)")
+		SELECTCASE RESULT
+			CASE 0
+				MAPID '= "M_CHINA_190"
+			CASE 1
+				MAPID '= "M_CHINA_1936"
+		ENDSELECT
+ENDSELECT
+RETURN
+
+;-------------------------------------------------
+; 勢力数の候補（設定画面用）
+; ARG:0 = 規模(0:小 1:中 2:大) / ARG:1 = 候補番号
+;-------------------------------------------------
+@SCENARIO_70_COUNT_NUM(ARG:0)
+#FUNCTION
+SELECTCASE ARG:0
+	CASE 0
+		RETURNF 5
+	CASE 1
+		RETURNF 5
+	CASE 2
+		RETURNF 4
+ENDSELECT
+RETURNF 0
+
+@SCENARIO_70_COUNT_CANDIDATE(ARG:0, ARG:1)
+#FUNCTION
+SELECTCASE ARG:0
+	CASE 0
+		SELECTCASE ARG:1
+			CASE 0
+				RETURNF 5
+			CASE 1
+				RETURNF 8
+			CASE 2
+				RETURNF 10
+			CASE 3
+				RETURNF 12
+			CASE 4
+				RETURNF 15
+		ENDSELECT
+	CASE 1
+		SELECTCASE ARG:1
+			CASE 0
+				RETURNF 20
+			CASE 1
+				RETURNF 25
+			CASE 2
+				RETURNF 30
+			CASE 3
+				RETURNF 35
+			CASE 4
+				RETURNF 40
+		ENDSELECT
+	CASE 2
+		SELECTCASE ARG:1
+			CASE 0
+				RETURNF 50
+			CASE 1
+				RETURNF 60
+			CASE 2
+				RETURNF 70
+			CASE 3
+				RETURNF 80
+		ENDSELECT
+ENDSELECT
+RETURNF 5
+
+;-------------------------------------------------
+; 都市 ARG:0 と ARG:1 が道路で直結しているか（隣接判定）
+;CITY_ROUTE は 0 が空きスロット。中継点も1本の道路として数える
+;-------------------------------------------------
+@SCENARIO_70_IS_ADJACENT(ARG:0, ARG:1)
+#FUNCTION
+#DIM 経路
+FOR 経路, 0, VARSIZE("CITY_ROUTE", 1)
+	SIF CITY_ROUTE:(ARG:0):(経路) == 0
+		BREAK
+	SIF CITY_ROUTE:(ARG:0):(経路) == ARG:1
+		RETURNF 1
+NEXT
+RETURNF 0
+
+;-------------------------------------------------
+; 核心放置
+;-------------------------------------------------
+@SCENARIO_PLACEMENT_70
+#DIM 勢力数
+#DIM 勢力数規模
+#DIM 士官数, MAX_COUNTRY
+#DIM 本拠地, MAX_COUNTRY
+#DIM 振り分け
+#DIM 士官配分方式
+#DIM 城市配分方式
+#DIM 経済方式
+#DIM 防御方式
+#DIM 資源方式
+#DIM 兵力値
+#DIM 金銭値
+#DIM 都市数
+#DIM 都市上限
+#DIM 最多城市数
+#DIM 零城保留
+#DIM 首都隣接
+#DIMS 設定メッセージ
+#DIM 白名簿, MAX_CHARA_NUM
+#DIM 黒名簿, MAX_CHARA_NUM
+#DIM 白名单人数
+#DIM 黒名单人数
+#DIM FIRST_LINE
+
+COUNTRY_BOSS:0 = 0
+COUNTRY_COLOR:0 = GETDEFCOLOR()
+都市数 = GET_CITY_NUM()
+都市上限 = MIN(MAX_COUNTRY - 2, MAX(都市数 - 2, 2))
+
+;設定の初期値
+勢力数規模 = 1
+勢力数 = SCENARIO_70_COUNT_CANDIDATE(勢力数規模, 0)
+兵力値 = 8000
+金銭値 = 5000
+零城保留 = 1
+首都隣接 = 1
+VARSET 白名簿
+VARSET 黒名簿
+白名单人数 = 0
+黒名单人数 = 0
+
+;=============================================
+; 設定画面（CONFIG_SLG と同じ列表切替式）
+;=============================================
+CALL SINGLE_DRAWLINE
+PRINTL ●自定义剧本的设定●
+CALL SINGLE_DRAWLINE
+PRINTL ※点击数字按钮即可切换设定，全部设定完后按 99[決定]
+FIRST_LINE = LINECOUNT
+
+;切り替えのたびに「REDRAW 0 → 全量描き直し → INPUTで一括表示」にする。
+;途中で画面に落とすと1クリックごとにチラつく
+;（9.10整合与ERB踩坑经验总结.md の「自建循环」骨組みと同じ）
+$SETTING_LOOP
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+
+IF 設定メッセージ != ""
+	SETCOLOR カラー_警告
+	PRINTFORML %設定メッセージ%
+	RESETCOLOR
+	設定メッセージ = ""
+ENDIF
+
+LOCALS:0 = 旧作角色成为君主
+PRINTFORM %LOCALS:0, 30, RIGHT% -
+PRINTBUTTON " 0[変更]", 0
+PRINT  
+IF SCVAR:0
+	PRINT 不允许
+ELSE
+	PRINT 允许
+ENDIF
+PRINTL
+
+LOCALS:0 = 势力数规模
+PRINTFORM %LOCALS:0, 30, RIGHT% -
+PRINTBUTTON " 1[変更]", 1
+PRINT  
+SELECTCASE 勢力数規模
+	CASE 0
+		PRINT 小(5~15)
+	CASE 1
+		PRINT 中(20~40)
+	CASE 2
+		PRINT 大(50~80)
+	CASEELSE
+		PRINT 随机
+ENDSELECT
+PRINTL
+
+LOCALS:0 = 势力数
+PRINTFORM %LOCALS:0, 30, RIGHT% -
+PRINTBUTTON " 2[変更]", 2
+PRINT  
+PRINTFORM {勢力数}
+IF 勢力数 > 都市上限
+	PRINTFORM (本图上限{都市上限})
+ENDIF
+PRINTL
+
+LOCALS:0 = 士官分配方式
+PRINTFORM %LOCALS:0, 30, RIGHT% -
+PRINTBUTTON " 3[変更]", 3
+PRINT  
+SELECTCASE 士官配分方式
+	CASE 0
+		PRINT 只有君主(其余全部放浪)
+	CASE 1
+		PRINT 每势力随机0~2人
+	CASE 2
+		PRINT 每势力随机2~5人
+	CASEELSE
+		PRINT 按城市数(1城6人/2城5人/3城4人/4城3人/5城2人/6城以上1人)
+ENDSELECT
+PRINTL
+
+LOCALS:0 = 城市分配方式
+PRINTFORM %LOCALS:0, 30, RIGHT% -
+PRINTBUTTON " 4[変更]", 4
+PRINT  
+IF 城市配分方式 == 0
+	PRINT 只有首都(每势力1座，多余城市全部中立)
+ELSE
+	PRINT 原版(首都+夺取相邻城市的多城分配)
+ENDIF
+PRINTL
+
+LOCALS:0 = 首都的相邻
+PRINTFORM %LOCALS:0, 30, RIGHT% -
+PRINTBUTTON " 5[変更]", 5
+PRINT  
+IF 首都隣接
+	PRINT 允许相邻
+ELSE
+	PRINT 尽量避免相邻(只对“只有首都”生效，避不开时放宽)
+ENDIF
+PRINTL
+
+LOCALS:0 = 城市经济
+PRINTFORM %LOCALS:0, 30, RIGHT% -
+PRINTBUTTON " 6[変更]", 6
+PRINT  
+IF 経済方式 == 0
+	PRINT 保持地图原值
+ELSE
+	PRINT 有主城市经济固定为800（建议只在“只有首都”时开）
+ENDIF
+PRINTL
+
+LOCALS:0 = 城市防御
+PRINTFORM %LOCALS:0, 30, RIGHT% -
+PRINTBUTTON " 7[変更]", 7
+PRINT  
+IF 防御方式 == 0
+	PRINT 保持地图原值
+ELSE
+	PRINT 无主城市兵力=城市经济×7.5％
+ENDIF
+PRINTL
+
+LOCALS:0 = 初始资源
+PRINTFORM %LOCALS:0, 30, RIGHT% -
+PRINTBUTTON " 8[変更]", 8
+PRINT  
+SELECTCASE 資源方式
+	CASE 0
+		PRINT 固定 兵8000・金5000
+	CASE 1
+		PRINT 按城市数(1~2城:兵1万~1.5万/金5000　3~4城:兵3000~7000/金2000　5~6城:兵100~2000/金100　7城以上:兵1000/金100)
+	CASE 2
+		PRINT 固定 兵8000・金15000
+	CASE 3
+		PRINTFORM 自定义 兵{兵力値}・金{金銭値}
+	CASEELSE
+		PRINT 全部为0(兵0・金0)
+ENDSELECT
+PRINTL
+
+LOCALS:0 = 必定成为君主的角色
+PRINTFORM %LOCALS:0, 30, RIGHT% -
+PRINTBUTTON " 9[選択]", 9
+PRINT  
+PRINTFORM {白名单人数}人
+IF 白名单人数 > 0
+	PRINTFORM (
+	FOR LOCAL:0, 0, 白名单人数
+		SIF LOCAL:0 > 0
+			PRINTFORM ,
+		PRINTFORM %SNAME(白名簿:(LOCAL:0))%
+		SIF LOCAL:0 >= 4
+			PRINTFORM 等
+			BREAK
+		NEXT
+	PRINTFORM )
+ENDIF
+PRINTL
+
+LOCALS:0 = 不能作为君主的角色
+PRINTFORM %LOCALS:0, 30, RIGHT% -
+PRINTBUTTON "10[選択]", 10
+PRINT  
+PRINTFORM {黒名单人数}人
+IF 黒名单人数 > 0
+	PRINTFORM (
+	FOR LOCAL:0, 0, 黒名单人数
+		SIF LOCAL:0 > 0
+			PRINTFORM ,
+		PRINTFORM %SNAME(黒名簿:(LOCAL:0))%
+		SIF LOCAL:0 >= 4
+			PRINTFORM 等
+			BREAK
+		NEXT
+	PRINTFORM )
+ENDIF
+PRINTL
+
+LOCALS:0 = 城市为0的势力
+PRINTFORM %LOCALS:0, 30, RIGHT% -
+PRINTBUTTON "11[変更]", 11
+PRINT  
+IF 零城保留
+	PRINT 保留
+ELSE
+	PRINT 删除
+ENDIF
+PRINTL
+
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTBUTTON " 96[清除设置]", 96
+PRINT  
+PRINTBUTTON " 97[保存设置]", 97
+PRINT  
+PRINTBUTTON " 98[读取设置]", 98
+PRINT  
+IF SCENARIO70_PRESET:114
+	PRINT (此设置已保存)
+ELSE
+	PRINT (尚未保存设置)
+ENDIF
+PRINTL
+PRINTBUTTON " 99[決定]", 99
+PRINTL 
+CALL SINGLE_DRAWLINE
+
+$SETTING_INPUT
+INPUT
+
+IF RESULT == 99
+	GOTO SETTING_END
+ELSEIF RESULT == 0
+	SCVAR:0 = 1 - SCVAR:0
+ELSEIF RESULT == 1
+	勢力数規模 = (勢力数規模 + 1) % 4
+	IF 勢力数規模 == 3
+		勢力数 = RAND(2, MAX(都市上限, 2))
+		勢力数 = MIN(勢力数, 都市上限)
+	ELSE
+		勢力数 = SCENARIO_70_COUNT_CANDIDATE(勢力数規模, 0)
+	ENDIF
+ELSEIF RESULT == 2
+	IF 勢力数規模 == 3
+		;随机：再抽一次
+		勢力数 = RAND(2, MAX(都市上限, 2))
+		勢力数 = MIN(勢力数, 都市上限)
+	ELSE
+		;候補リストの中を順に切替
+		LOCAL:5 = -1
+		FOR LOCAL:4, 0, SCENARIO_70_COUNT_NUM(勢力数規模)
+			SIF SCENARIO_70_COUNT_CANDIDATE(勢力数規模, LOCAL:4) == 勢力数
+				LOCAL:5 = LOCAL:4
+		NEXT
+		LOCAL:5 = (LOCAL:5 + 1) % SCENARIO_70_COUNT_NUM(勢力数規模)
+		勢力数 = SCENARIO_70_COUNT_CANDIDATE(勢力数規模, LOCAL:5)
+	ENDIF
+ELSEIF RESULT == 3
+	士官配分方式 = (士官配分方式 + 1) % 4
+ELSEIF RESULT == 4
+	城市配分方式 = (城市配分方式 + 1) % 2
+ELSEIF RESULT == 5
+	首都隣接 = 1 - 首都隣接
+ELSEIF RESULT == 6
+	経済方式 = (経済方式 + 1) % 2
+ELSEIF RESULT == 7
+	防御方式 = (防御方式 + 1) % 2
+ELSEIF RESULT == 8
+	資源方式 = (資源方式 + 1) % 5
+	IF 資源方式 == 3
+		;自定义：その場で入力（INPUTの結果はRESULTに入る）
+		PRINTL
+		PRINTL 【自定义初始资源】
+		PRINTL 请输入各势力的初始兵力（直接回车 = 8000）
+		INPUT 8000
+		兵力値 = MAX(RESULT, 0)
+		PRINTL 请输入各势力的初始金钱（直接回车 = 5000）
+		INPUT 5000
+		金銭値 = MAX(RESULT, 0)
+	ENDIF
+ELSEIF RESULT == 9
+	;必定成为君主的角色（白名单）
+	REDRAW 1
+	CALL SELECT_CHARA_LIST_MULTI_ONLY_LOGIC_SLG(-1, "NONE", "NONE")
+	白名单人数 = SELECTED_CHARA_NUM
+	VARSET 白名簿
+	FOR LOCAL:0, 0, 白名单人数
+		白名簿:(LOCAL:0) = SELECTED_CHARA:(LOCAL:0)
+	NEXT
+ELSEIF RESULT == 10
+	;不能作为君主的角色（黒名单）
+	REDRAW 1
+	CALL SELECT_CHARA_LIST_MULTI_ONLY_LOGIC_SLG(-1, "NONE", "NONE")
+	黒名单人数 = SELECTED_CHARA_NUM
+	VARSET 黒名簿
+	FOR LOCAL:0, 0, 黒名单人数
+		黒名簿:(LOCAL:0) = SELECTED_CHARA:(LOCAL:0)
+	NEXT
+ELSEIF RESULT == 11
+	零城保留 = 1 - 零城保留
+ELSEIF RESULT == 96
+	;設定を初期値に戻す（保存済みプリセットも一緒に消す）
+	SCVAR:0 = 0
+	勢力数規模 = 1
+	勢力数 = SCENARIO_70_COUNT_CANDIDATE(勢力数規模, 0)
+	士官配分方式 = 0
+	城市配分方式 = 0
+	首都隣接 = 1
+	経済方式 = 0
+	防御方式 = 0
+	資源方式 = 0
+	兵力値 = 8000
+	金銭値 = 5000
+	零城保留 = 1
+	VARSET 白名簿
+	VARSET 黒名簿
+	白名单人数 = 0
+	黒名单人数 = 0
+	VARSET SCENARIO70_PRESET
+	SCENARIO70_PRESET:114 = 0
+	SAVEGLOBAL
+	設定メッセージ = "已清除设置（已保存的设置也一起删除了）"
+ELSEIF RESULT == 97
+	;設定の保存（GLOBAL SAVEDATA。周回・ニューゲームをまたいで残る）
+	SCENARIO70_PRESET:0 = SCVAR:0
+	SCENARIO70_PRESET:1 = 勢力数規模
+	SCENARIO70_PRESET:2 = 勢力数
+	SCENARIO70_PRESET:3 = 士官配分方式
+	SCENARIO70_PRESET:4 = 城市配分方式
+	SCENARIO70_PRESET:5 = 経済方式
+	SCENARIO70_PRESET:6 = 防御方式
+	SCENARIO70_PRESET:7 = 資源方式
+	SCENARIO70_PRESET:8 = 兵力値
+	SCENARIO70_PRESET:9 = 金銭値
+	SCENARIO70_PRESET:10 = 零城保留
+	SCENARIO70_PRESET:11 = 首都隣接
+	SCENARIO70_PRESET:12 = MIN(白名单人数, 50)
+	FOR LOCAL:0, 0, SCENARIO70_PRESET:12
+		SCENARIO70_PRESET:(LOCAL:0 + 13) = 白名簿:(LOCAL:0)
+	NEXT
+	SCENARIO70_PRESET:63 = MIN(黒名单人数, 50)
+	FOR LOCAL:0, 0, SCENARIO70_PRESET:63
+		SCENARIO70_PRESET:(LOCAL:0 + 64) = 黒名簿:(LOCAL:0)
+	NEXT
+	SCENARIO70_PRESET:114 = 1
+	設定メッセージ = "已保存设置"
+	SIF 白名单人数 > 50 || 黒名单人数 > 50
+		設定メッセージ = "已保存设置（名单最多只保存前50人，超出的没有保存）"
+	;すぐ消えても残るように、その場で global.sav へ書き出す
+	SAVEGLOBAL
+ELSEIF RESULT == 98
+	;設定の読み込み
+	IF SCENARIO70_PRESET:114 == 0
+		設定メッセージ = "尚未保存过设置（先按 97[保存设置]）"
+	ELSE
+		SCVAR:0 = SCENARIO70_PRESET:0
+		勢力数規模 = SCENARIO70_PRESET:1
+		勢力数 = SCENARIO70_PRESET:2
+		士官配分方式 = SCENARIO70_PRESET:3
+		城市配分方式 = SCENARIO70_PRESET:4
+		経済方式 = SCENARIO70_PRESET:5
+		防御方式 = SCENARIO70_PRESET:6
+		資源方式 = SCENARIO70_PRESET:7
+		兵力値 = SCENARIO70_PRESET:8
+		金銭値 = SCENARIO70_PRESET:9
+		零城保留 = SCENARIO70_PRESET:10
+		首都隣接 = SCENARIO70_PRESET:11
+		白名单人数 = SCENARIO70_PRESET:12
+		VARSET 白名簿
+		FOR LOCAL:0, 0, 白名单人数
+			白名簿:(LOCAL:0) = SCENARIO70_PRESET:(LOCAL:0 + 13)
+		NEXT
+		黒名单人数 = SCENARIO70_PRESET:63
+		VARSET 黒名簿
+		FOR LOCAL:0, 0, 黒名单人数
+			黒名簿:(LOCAL:0) = SCENARIO70_PRESET:(LOCAL:0 + 64)
+		NEXT
+		設定メッセージ = "已读取设置"
+	ENDIF
+ELSE
+	CLEARLINE 1
+	GOTO SETTING_INPUT
+ENDIF
+
+GOTO SETTING_LOOP
+
+$SETTING_END
+;設定画面は自建ループ中 REDRAW 0 のままなので、ここで一度だけ全量を上屏して戻る
+REDRAW 1
+;選択内容を保存（@SCENARIO_70_AFTERSELECT の保険処理が参照する）
+SCVAR:1 = 城市配分方式
+
+;=============================================
+; 君主选取（SCENARIO19 20 と同一 + 白名单を優先）
+;=============================================
+;白名单が君主になれるよう勢力数を引き上げる
+勢力数 = MAX(勢力数, 白名单人数)
+勢力数 = MIN(勢力数, 都市上限)
+勢力数 = MAX(勢力数, 2)
+
+;必ず君主にする角色（白名单）を先に割り当てる
+VARSET 振り分け
+FOR LOCAL, 0, 白名单人数
+	LOCAL:1 = 白名簿:LOCAL
+	SIF LOCAL:1 == NAME_TO_CHARA("あなた")
+		CONTINUE
+	SIF !IS_TOHO_CHARA(LOCAL:1)
+		CONTINUE
+	SIF 振り分け == 勢力数
+		BREAK
+	COUNTRY_BOSS:(振り分け + 1) = GET_ID(LOCAL:1)
+	CALL CHANGE_COUNTRY(LOCAL:1, 振り分け + 1, 1)
+	COUNTRY_COLOR:(振り分け + 1) = CHARA_COUNTRY_COLOR(LOCAL:1)
+	振り分け ++
+NEXT
+
+;残りはシャッフルで選ぶ
+CALL FISHER_YATES_SHAFFLE(CHARANUM)
+FOR LOCAL, 0, CHARANUM
+	LOCAL:1 = SHAFFLE_ARRAY:LOCAL
+	SIF !IS_TOHO_CHARA(LOCAL:1)
+		CONTINUE
+	SIF 黒名单人数 > 0 && FINDELEMENT(黒名簿, LOCAL:1) != -1
+		CONTINUE
+	SIF 白名单人数 > 0 && FINDELEMENT(白名簿, LOCAL:1) != -1
+		CONTINUE
+	SIF LOCAL:1 == NAME_TO_CHARA("あなた")
+		CONTINUE
+	SIF SCVAR:0 && TALENT:(LOCAL:1):角色区分
+		CONTINUE
+	SIF 振り分け == 勢力数
+		BREAK
+	COUNTRY_BOSS:(振り分け + 1) = GET_ID(LOCAL:1)
+	CALL CHANGE_COUNTRY(LOCAL:1, 振り分け + 1, 1)
+	COUNTRY_COLOR:(振り分け + 1) = CHARA_COUNTRY_COLOR(LOCAL:1)
+	振り分け ++
+NEXT
+;君主になれる角色が足りない場合は実勢力数に合わせる
+SIF 振り分け < 勢力数
+	勢力数 = 振り分け
+勢力数 = MAX(勢力数, 2)
+
+;=============================================
+; 城市分配
+;=============================================
+IF 城市配分方式 == 0
+	;===== SCENARIO20（英雄集結）の「只有首都」処理をそのまま流用 =====
+	VARSET 本拠地
+	CALL FISHER_YATES_SHAFFLE(GET_CITY_NUM() + 1)
+	;初期都市の設定
+	FOR LOCAL, 1, 勢力数 + 1
+		FOR LOCAL:1, 0, GET_CITY_NUM() + 1
+			LOCAL:2 = SHAFFLE_ARRAY:(LOCAL:1)
+			SIF LOCAL:2 == 0 || CITY_OWNER:(LOCAL:2) != 0
+				CONTINUE
+			;「首都不相邻」設定なら、決定済みの首都と道路で直結する候補を避ける
+			IF !首都隣接
+				LOCAL:3 = 1
+				LOCAL:4 = 0
+				WHILE LOCAL:3 < LOCAL
+					LOCAL:5 = 本拠地:(LOCAL:3)
+					IF LOCAL:5 > 0 && SCENARIO_70_IS_ADJACENT(LOCAL:2, LOCAL:5)
+						LOCAL:4 = 1
+						BREAK
+					ENDIF
+					LOCAL:3 ++
+				WEND
+				SIF LOCAL:4
+					CONTINUE
+			ENDIF
+			本拠地:LOCAL = LOCAL:2
+			CALL SP_COUNTRY_RISE(LOCAL, LOCAL:2)
+			BREAK
+		NEXT
+	NEXT
+	;隣接回避で置けなかった勢力は、制約を外して入れ直す
+	FOR LOCAL, 1, 勢力数 + 1
+		SIF 本拠地:(LOCAL) != 0
+			CONTINUE
+		FOR LOCAL:1, 0, GET_CITY_NUM() + 1
+			LOCAL:2 = SHAFFLE_ARRAY:(LOCAL:1)
+			SIF LOCAL:2 == 0 || CITY_OWNER:(LOCAL:2) != 0
+				CONTINUE
+			本拠地:LOCAL = LOCAL:2
+			CALL SP_COUNTRY_RISE(LOCAL, LOCAL:2)
+			BREAK
+		NEXT
+	NEXT
+
+	;初期都市以外はカット
+	VARSET CITY_OWNER
+	FOR LOCAL, 1, MAX_COUNTRY
+		CITY_OWNER:(本拠地:LOCAL) = LOCAL
+	NEXT
+ELSE
+	;===== SCENARIO19（幻想狂騒曲）の多城配置をそのまま流用 =====
+	FOR LOCAL, 1, 勢力数 + 1
+		CALL SP_COUNTRY_RISE(LOCAL)
+	NEXT
+ENDIF
+
+CALL TMP_CREATE_OWN_CITY_MAP()
+
+;=============================================
+; 城市为0的势力（設定が「删除」なら無地勢力を消す）
+;CONFIG_DATA_EDIT_SLG の「清除无地势力」と同じ処理
+;=============================================
+IF !零城保留
+	FOR LOCAL:0, 1, MAX_COUNTRY
+		IF IS_COUNTRY(LOCAL:0) && GET_OWN_CITY(LOCAL:0) == 0 && COUNTRY_EVENT_ID:(LOCAL:0) != SP_COUNTRY_ID:(特殊勢力_野盗)
+			FOR LOCAL:1, 0, CHARANUM
+				IF CFLAG:(LOCAL:1):所属 == LOCAL:0
+					CALL CHANGE_COUNTRY(LOCAL:1, 0)
+				ENDIF
+			NEXT
+			CALL DESTROY_COUNTRY(LOCAL:0)
+		ELSEIF COUNTRY_EVENT_ID:(LOCAL:0) == SP_COUNTRY_ID:(特殊勢力_野盗) && GET_OWN_CITY(LOCAL:0) == 0
+			COUNTRY_IS_CLOSED:(LOCAL:0) = 1
+		ENDIF
+	NEXT
+	CALL TMP_CREATE_OWN_CITY_MAP()
+ENDIF
+
+;配置結果の確認表示（数値は {…} で出す）
+LOCAL:0 = 0
+FOR LOCAL:1, 1, 勢力数 + 1
+	LOCAL:2 = GET_OWN_CITY(LOCAL:1)
+	SIF LOCAL:2 > LOCAL:0
+		LOCAL:0 = LOCAL:2
+NEXT
+最多城市数 = LOCAL:0
+LOCAL:3 = 0
+FOR LOCAL:1, 1, MAX_COUNTRY
+	SIF IS_COUNTRY(LOCAL:1)
+		LOCAL:3 ++
+NEXT
+PRINTFORML 已配置 {勢力数} 势力 ／ 实际存在 {LOCAL:3} 势力 ／ 地图 {都市数} 城 ／ 各势力最多城市数 {最多城市数}
+
+;=============================================
+; 士官分配
+;=============================================
+CALL FISHER_YATES_SHAFFLE(CHARANUM)
+VARSET 士官数
+
+SELECTCASE 士官配分方式
+	CASE 0
+		;--- 只有君主：不分配士官（未所属は放浪になる）---
+	CASE 1
+		;--- 各势力0~2人 ---
+		FOR LOCAL, 1, 勢力数 + 1
+			LOCAL:5 = RAND:3
+			FOR LOCAL:6, 0, LOCAL:5
+				FOR LOCAL:7, 0, CHARANUM
+					LOCAL:8 = SHAFFLE_ARRAY:(LOCAL:7)
+					SIF CFLAG:(LOCAL:8):所属 != 0
+						CONTINUE
+					SIF LOCAL:8 == NAME_TO_CHARA("あなた")
+						CONTINUE
+					CALL CHANGE_COUNTRY(LOCAL:8, LOCAL, 1)
+					士官数:LOCAL ++
+					BREAK
+				NEXT
+			NEXT
+		NEXT
+	CASE 2
+		;--- 各势力2~5人 ---
+		FOR LOCAL, 1, 勢力数 + 1
+			LOCAL:5 = 2 + RAND:4
+			FOR LOCAL:6, 0, LOCAL:5
+				FOR LOCAL:7, 0, CHARANUM
+					LOCAL:8 = SHAFFLE_ARRAY:(LOCAL:7)
+					SIF CFLAG:(LOCAL:8):所属 != 0
+						CONTINUE
+					SIF LOCAL:8 == NAME_TO_CHARA("あなた")
+						CONTINUE
+					CALL CHANGE_COUNTRY(LOCAL:8, LOCAL, 1)
+					士官数:LOCAL ++
+					BREAK
+				NEXT
+			NEXT
+		NEXT
+	CASE 3
+		;===== SCENARIO19 の士官振り分けをそのまま流用 =====
+		VARSET 振り分け
+		LOCAL:3 = 1
+		FOR LOCAL, 0, CHARANUM
+			LOCAL:1 = SHAFFLE_ARRAY:(LOCAL)
+			SIF LOCAL:1 == GET_COUNTRY_BOSS(CFLAG:(LOCAL:1):所属)
+				CONTINUE
+			SIF LOCAL:1 == NAME_TO_CHARA("あなた")
+				CONTINUE
+
+			;城市の数が少ないほど、士官の数は多くなる
+			FOR LOCAL:2, LOCAL:3, 勢力数 + 1
+				SIF LIMIT(7 - TMP_OWN_CITY:(LOCAL:2), 1, 6) - 士官数:(LOCAL:2) <= 0
+					CONTINUE
+				CALL CHANGE_COUNTRY(LOCAL:1, LOCAL:2, 1)
+				士官数:(LOCAL:2) ++
+				LOCAL:3 = LOCAL:2 + 1
+				SIF LOCAL:3 == 勢力数 + 1
+					LOCAL:3 = 1
+				BREAK
+			NEXT
+		NEXT
+ENDSELECT
+
+;=============================================
+; 放浪处理（SCENARIO19 20 と同一）
+;=============================================
+FOR LOCAL:0, 1, CHARANUM
+	SIF CFLAG:(LOCAL:0):1 == 0 && CSTR:(LOCAL:0):99 != "あなた"
+		CFLAG:(LOCAL:0):特殊状態 = 特殊状態_放浪
+NEXT
+
+;=============================================
+; 城市经济（SCENARIO20 の英雄集結ブロック）
+;=============================================
+IF 経済方式 == 1
+	;画面表記は CITY_ECONOMY / 100（80000 = 表記800）
+	FOR LOCAL, 1, GET_CITY_NUM() + 1
+		SIF !IS_COUNTRY(CITY_OWNER:LOCAL)
+			CONTINUE
+		SIF CITY_ECONOMY_LIMIT:LOCAL <= 80000
+			CITY_ECONOMY_LIMIT:LOCAL = 80000
+		CITY_ECONOMY:LOCAL = MIN(CITY_ECONOMY_LIMIT:LOCAL, 80000)
+	NEXT
+ENDIF
+
+;=============================================
+; 城市防御（SCENARIO19 の無所属都市兵力ブロック）
+;=============================================
+IF 防御方式 == 1
+	FOR LOCAL:0, 0, MAX_CITY
+		SIF CITY_OWNER:(LOCAL:0) == 0
+			CITY_SOLDIER:(LOCAL:0) = CITY_ECONOMY:(LOCAL:0) * 75 / 1000
+	NEXT
+ENDIF
+
+;=============================================
+; 初始资源
+;=============================================
+SELECTCASE 資源方式
+	CASE 0
+		;--- 按地图默认：固定8000兵・5000金 ---
+		FOR LOCAL, 1, 勢力数 + 1
+			COUNTRY_SOLDIER:LOCAL = 8000
+			MONEY:LOCAL = 5000
+		NEXT
+	CASE 1
+		;===== SCENARIO19 の資源設定をそのまま流用 =====
+		FOR LOCAL, 1, 勢力数 + 1
+			SELECTCASE TMP_OWN_CITY:LOCAL
+				CASE 1, 2
+					MONEY:LOCAL = 5000
+					COUNTRY_SOLDIER:LOCAL = RAND(10000, 15000)
+				CASE 3, 4
+					MONEY:LOCAL = 2000
+					COUNTRY_SOLDIER:LOCAL = RAND(3000, 7000)
+				CASE 5, 6
+					MONEY:LOCAL = 100
+					COUNTRY_SOLDIER:LOCAL = RAND(100, 2000)
+				CASEELSE
+					MONEY:LOCAL = 100
+					COUNTRY_SOLDIER:LOCAL = 1000
+			ENDSELECT
+		NEXT
+	CASE 2
+		;--- 英雄集结式：8000兵・15000金 ---
+		FOR LOCAL, 1, 勢力数 + 1
+			COUNTRY_SOLDIER:LOCAL = 8000
+			MONEY:LOCAL = 15000
+		NEXT
+	CASE 3
+		;--- 自定义：設定画面で入力した値を使う ---
+		FOR LOCAL, 1, 勢力数 + 1
+			COUNTRY_SOLDIER:LOCAL = 兵力値
+			MONEY:LOCAL = 金銭値
+		NEXT
+	CASEELSE
+		;--- 全部为0（無資源スタート）---
+		FOR LOCAL, 1, 勢力数 + 1
+			COUNTRY_SOLDIER:LOCAL = 0
+			MONEY:LOCAL = 0
+		NEXT
+ENDSELECT
+
+;=============================================
+; 关系设置（SCENARIO19 と同一）
+;=============================================
+CALL SHARED_SETTING_RELATION
+
+;勢力間の感情値
+FOR LOCAL:0, 0, 勢力数 + 1
+	FOR LOCAL:1, LOCAL:0 + 1, 勢力数 + 1
+		CALL CHANGE_RELATION_C_TO_C(LOCAL:0, LOCAL:1, 500 + POWER(-1, RAND:2 + 1) * (RAND:101 + RAND:101), 500 + POWER(-1, RAND:2 + 1) * (RAND:101 + RAND:101))
+		CALL CHANGE_RELATION_C_TO_C(LOCAL:1, LOCAL:0, 500 + POWER(-1, RAND:2 + 1) * (RAND:101 + RAND:101), 500 + POWER(-1, RAND:2 + 1) * (RAND:101 + RAND:101))
+	NEXT
+NEXT
+
+;個人間の感情値
+CALL FISHER_YATES_SHAFFLE(CHARANUM)
+FOR LOCAL:1, 0, CHARANUM - 1
+	CALL CHANGE_RELATION_O_TO_O(SHAFFLE_ARRAY:(LOCAL:1), SHAFFLE_ARRAY:(LOCAL:1 + 1), RAND:400 - 200, RAND:400 - 200)
+	CALL CHANGE_RELATION_O_TO_O(SHAFFLE_ARRAY:(LOCAL:1 + 1), SHAFFLE_ARRAY:(LOCAL:1), RAND:400 - 200, RAND:400 - 200)
+NEXT
+
+RETURN
+
+;-------------------------------------------------
+; 定期事件
+;-------------------------------------------------
+@SCENARIO_EVENT_70
+#DIM UNIFY
+RETURN
+
+;-------------------------------------------------
+;勢力選択後の保険処理（只有首都の担保）
+;PLACEMENT が失敗してデフォルト配置に落ちた場合でも
+;「1勢力1都市」だけは必ず成立させる
+;SCVAR:1 = 0（只有首都を選択）のときだけ動作する
+;-------------------------------------------------
+@SCENARIO_70_AFTERSELECT
+#DIM 首都, MAX_COUNTRY
+#DIM 最高経済, MAX_COUNTRY
+#DIM 特殊国, MAX_COUNTRY
+#DIM 都市
+#DIM 勢力
+#DIM 削除数
+
+SIF SCVAR:1 != 0
+	RETURN
+
+;特殊勢力（特殊スタートで興った勢力）は対象外。
+;SCENARIO20 と同じく、初期都市の簒奪はそのまま認める
+VARSET 特殊国
+FOR LOCAL:0, 0, MAX_SP_COUNTRY
+	LOCAL:1 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(LOCAL:0))
+	SIF INRANGE(LOCAL:1, 0, MAX_COUNTRY - 1)
+		特殊国:(LOCAL:1) = 1
+NEXT
+
+;各勢力の首都（経済が最大の都市）を決める
+FOR 勢力, 1, MAX_COUNTRY
+	最高経済:勢力 = -1
+NEXT
+FOR 都市, 1, CITY_NUM + 1
+	勢力 = CITY_OWNER:都市
+	SIF !IS_COUNTRY(勢力)
+		CONTINUE
+	SIF 特殊国:勢力
+		CONTINUE
+	IF 最高経済:勢力 < CITY_ECONOMY:都市
+		最高経済:勢力 = CITY_ECONOMY:都市
+		首都:勢力 = 都市
+	ENDIF
+NEXT
+
+;首都以外は手放す
+削除数 = 0
+FOR 都市, 1, CITY_NUM + 1
+	勢力 = CITY_OWNER:都市
+	SIF !IS_COUNTRY(勢力)
+		CONTINUE
+	SIF 特殊国:勢力
+		CONTINUE
+	SIF 首都:勢力 == 都市
+		CONTINUE
+	CITY_OWNER:都市 = 0
+	削除数 ++
+NEXT
+
+SIF 削除数 == 0
+	RETURN
+
+CALL TMP_CREATE_OWN_CITY_MAP()
+PRINTFORML ※只有首都：配置に余分があったため {削除数} 都市を解放しました
+RETURN

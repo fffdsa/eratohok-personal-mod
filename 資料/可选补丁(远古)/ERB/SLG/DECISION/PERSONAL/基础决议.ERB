@@ -1,0 +1,151 @@
+﻿;-------------------------------------------------
+;个人决议（基础 3 条）—— 决议框架正式内容文件
+;只服务玩家侧角色（主角本人 + 与主角同势力角色，见 DECISION_IS_PLAYER_SIDE）
+;主角/玩家势力统一走 DECISION_GET_PLAYER_CHARA / _COUNTRY（主角号取引擎 MASTER，不按名字找）
+;两种形态：
+;  行动队列式：PERIOD>0，付代价后进入倒计时，归零结算
+;  口上式    ：PERIOD=0，条件满足自动出现，按[发起决议]立刻结算
+;INFO 钩子: RESULTS:2=条件文本 RESULTS:3=效果文本
+;-------------------------------------------------
+
+;本文件只注册自己这 3 条；外挂决议由 DECISION\DECISION_REGISTRY.ERB 统一挂载
+;由 DECISION_REGISTER_ALL 调用
+@DECISION_REGISTER_PERSONAL
+CALL REGISTER_DECISION(决议_个人, "PER_INSPECT", "巡视领地", "政务")
+CALL REGISTER_DECISION(决议_个人, "PER_TRAIN", "特训", "养成")
+CALL REGISTER_DECISION(决议_个人, "PER_TALK", "交流", "人际")
+RETURN
+
+;-------------------------------------------------
+;个人决议：巡视领地（口上式，立刻）
+;-------------------------------------------------
+@DECISION_PER_INSPECT_CONDITION(角色, 槽位)
+#DIM 角色
+#DIM 槽位
+
+IF DECISION_DEBUG_GATE_FORCE
+	RETURN 1
+ENDIF
+;只有主角能亲自巡视
+IF 角色 != DECISION_GET_PLAYER_CHARA()
+	RETURN 0
+ENDIF
+IF MONEY:(DECISION_GET_PLAYER_COUNTRY()) >= 300
+	RETURN 1
+ENDIF
+RETURN 0
+
+@DECISION_PER_INSPECT_INFO(角色, 槽位)
+#DIM 角色
+#DIM 槽位
+RESULTS:2 = %"主角本人；国库 ≥ 300"%
+RESULTS:3 = %"立刻：国库-300，政治经验+15"%
+RETURN
+
+@DECISION_PER_INSPECT_PERIOD(角色, 槽位)
+#DIM 角色
+#DIM 槽位
+RETURN 0
+
+@DECISION_PER_INSPECT_ACTION(角色, 槽位)
+#DIM 角色
+#DIM 槽位
+MONEY:(DECISION_GET_PLAYER_COUNTRY()) -= 300
+PRINTFORML 巡视领地的开销：300 金
+RETURN 1
+
+@DECISION_PER_INSPECT_RESOLVE(角色, 槽位)
+#DIM 角色
+#DIM 槽位
+PRINTFORML %ANAME(角色)%巡视了领地，人心安定了下来
+CALL PRINT_ADD_EXP(角色, "政治経験値", 15, 1)
+;口上范例：若该角色有专属口上事件，可在这里播一段（事件ID 由内容作者填写）
+;例：CALL KOJO_EVENT(角色, 事件ID)
+RETURN
+
+;-------------------------------------------------
+;个人决议：特训（3期）
+;-------------------------------------------------
+@DECISION_PER_TRAIN_CONDITION(角色, 槽位)
+#DIM 角色
+#DIM 槽位
+
+IF DECISION_DEBUG_GATE_FORCE
+	RETURN 1
+ENDIF
+IF MONEY:(DECISION_GET_PLAYER_COUNTRY()) >= 400
+	RETURN 1
+ENDIF
+RETURN 0
+
+@DECISION_PER_TRAIN_INFO(角色, 槽位)
+#DIM 角色
+#DIM 槽位
+RESULTS:2 = %"国库 ≥ 400"%
+RESULTS:3 = %"3期后：国库-400，武斗经验+50并自动升级能力"%
+RETURN
+
+@DECISION_PER_TRAIN_PERIOD(角色, 槽位)
+#DIM 角色
+#DIM 槽位
+RETURN 3
+
+@DECISION_PER_TRAIN_ACTION(角色, 槽位)
+#DIM 角色
+#DIM 槽位
+MONEY:(DECISION_GET_PLAYER_COUNTRY()) -= 400
+PRINTFORML %ANAME(角色)%开始了特训（3期）
+RETURN 1
+
+@DECISION_PER_TRAIN_RESOLVE(角色, 槽位)
+#DIM 角色
+#DIM 槽位
+PRINTFORML %ANAME(角色)%的特训结束了
+CALL PRINT_ADD_EXP(角色, "武闘経験値", 50, 1)
+CALL TRAIN_AUTO_ABLUP(角色)
+RETURN
+
+;-------------------------------------------------
+;个人决议：交流（2期）
+;-------------------------------------------------
+@DECISION_PER_TALK_CONDITION(角色, 槽位)
+#DIM 角色
+#DIM 槽位
+
+IF DECISION_DEBUG_GATE_FORCE
+	RETURN 1
+ENDIF
+;主角本人不需要与自己交流
+IF 角色 == DECISION_GET_PLAYER_CHARA()
+	RETURN 0
+ENDIF
+IF MONEY:(DECISION_GET_PLAYER_COUNTRY()) >= 200
+	RETURN 1
+ENDIF
+RETURN 0
+
+@DECISION_PER_TALK_INFO(角色, 槽位)
+#DIM 角色
+#DIM 槽位
+RESULTS:2 = %"非主角本人；国库 ≥ 200"%
+RESULTS:3 = %"2期后：国库-200，该角色对主角好感+40"%
+RETURN
+
+@DECISION_PER_TALK_PERIOD(角色, 槽位)
+#DIM 角色
+#DIM 槽位
+RETURN 2
+
+@DECISION_PER_TALK_ACTION(角色, 槽位)
+#DIM 角色
+#DIM 槽位
+MONEY:(DECISION_GET_PLAYER_COUNTRY()) -= 200
+PRINTFORML 与 %ANAME(角色)% 的交流开始了（2期）
+RETURN 1
+
+@DECISION_PER_TALK_RESOLVE(角色, 槽位)
+#DIM 角色
+#DIM 槽位
+CALL CHANGE_RELATION_O_TO_O(角色, DECISION_GET_PLAYER_CHARA(), 40, 0)
+PRINTFORML %ANAME(角色)%对主角的好感提升了
+RETURN

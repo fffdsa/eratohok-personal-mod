@@ -1,0 +1,61 @@
+﻿;-------------------------------------------------
+;决议与事件 框架变量（国家决议 / 个人决议）
+;框架函数在 ERB\SLG\DECISION\DECISION_FUNCTION.ERB
+;倒计时结算挂在 SLG_TURNEND 的 @PROGRESS_DECISION_TURNEND
+;本文件放 ERB\SLG\ 根、沿用 SLG_VARIABLE_ 前缀：ERH 按文件名序加载，
+;排在 SLG_VARIABLE.ERH 之后才能安全引用 MAX_COUNTRY
+;-------------------------------------------------
+
+;决议分类常量
+#DIM CONST 决议_国家 = 0
+#DIM CONST 决议_个人 = 1
+#DIM CONST 决议_分类数 = 2
+;每类决议的槽位上限（池容量，也是状态数组的槽位数）
+#DIM CONST 决议_槽位上限 = 100
+
+;决议池（注册时按 ENG 字母序分配槽位，插入新决议不串位）
+#DIMS DECISION_NAME_ENG, 决议_分类数, 决议_槽位上限
+#DIMS DECISION_NAME, 决议_分类数, 决议_槽位上限
+#DIMS DECISION_GENRE, 决议_分类数, 决议_槽位上限
+#DIM DECISION_NUM, 决议_分类数
+;调试专属标志（注册时登记：1 = 正式游玩不显示，仅 DEBUG 决议栏（菜单13）可见）
+;2026-09-13 取代原先写死在 DECISION_FUNCTION.ERB 里的 ENG 白名单
+#DIM DECISION_IS_DEBUG, 决议_分类数, 决议_槽位上限
+
+;状态机 0=未出现 1=可决议 2=进行中 3=已完成 4=冷却中
+;4 = 可重复决议（_COOLDOWN 钩子 >0）结算后进入，冷却归零回状态 0 重新过 CONDITION
+;国家决议：按势力存（内容自行门控，AI 势力也可持有）
+#DIM SAVEDATA DECISION_COUNTRY_STATE, MAX_COUNTRY, 决议_槽位上限
+;剩余期数（进行中时每回合末-1，归零结算）
+#DIM SAVEDATA DECISION_COUNTRY_TIMER, MAX_COUNTRY, 决议_槽位上限
+;决议参数（内容自定用途：目标国/数量等；发起时写入，结算时读取）
+#DIM SAVEDATA DECISION_COUNTRY_DATA, MAX_COUNTRY, 决议_槽位上限
+;冷却剩余期数（状态4时每回合末-1，0=不在冷却）
+#DIM SAVEDATA DECISION_COUNTRY_COOLDOWN, MAX_COUNTRY, 决议_槽位上限
+
+;个人决议：按角色存（当前只跑玩家角色与玩家势力角色，见 DECISION_IS_PLAYER_SIDE）
+#DIM SAVEDATA CHARADATA DECISION_CHARA_STATE, 决议_槽位上限
+#DIM SAVEDATA CHARADATA DECISION_CHARA_TIMER, 决议_槽位上限
+#DIM SAVEDATA CHARADATA DECISION_CHARA_DATA, 决议_槽位上限
+#DIM SAVEDATA CHARADATA DECISION_CHARA_COOLDOWN, 决议_槽位上限
+
+;限时加成记录（DECISION_APPLY_TIMED_BONUS 写入；回合末到期自动从账本扣回）
+;索引 = (发放国, 分类 × 决议_槽位上限 + 槽位)
+;个人决议的限时也登记在发放国名下，故到期回收只需在国家循环里处理一处
+;VALUE == 0 视为无记录（键 0 是合法效果键，不能拿 KEY == 0 判存在）
+#DIM SAVEDATA DECISION_TIMED_KEY, MAX_COUNTRY, 决议_分类数 * 决议_槽位上限
+#DIM SAVEDATA DECISION_TIMED_VALUE, MAX_COUNTRY, 决议_分类数 * 决议_槽位上限
+#DIM SAVEDATA DECISION_TIMED_REMAIN, MAX_COUNTRY, 决议_分类数 * 决议_槽位上限
+
+;调试用
+#DIM DECISION_DEBUG_FLAG
+#DIM DECISION_DEBUG_CATEGORY
+#DIM DECISION_DEBUG_GATE_FORCE
+#DIM DECISION_DEBUG_TARGET_CHARA
+
+;注册临时数组（按分类，插入排序用）
+#DIMS DECISION_TMP_ENG, 决议_分类数, 决议_槽位上限
+#DIMS DECISION_TMP_NAME, 决议_分类数, 决议_槽位上限
+#DIMS DECISION_TMP_GENRE, 决议_分类数, 决议_槽位上限
+#DIM DECISION_TMP_DEBUG, 决议_分类数, 决议_槽位上限
+#DIM DECISION_TMP_NUM, 决议_分类数

@@ -1,0 +1,78 @@
+﻿@CITY_INVEST(都市)
+#DIM 都市
+#DIM 投資額
+#DIM 効果
+#DIM 成長前
+#DIM 政治力
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 要投資多少？(0為取消)
+PRINTFORML 現在的国庫:{MONEY:(CFLAG:MASTER:所属)}
+
+$INPUT_LOOP
+
+INPUT
+
+IF RESULT <= 0
+	RETURN 0
+ELSEIF !INRANGE(RESULT, 0, MONEY:(CFLAG:MASTER:所属))
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+投資額 = RESULT
+成長前 = CITY_ECONOMY:都市
+
+CALL TMP_CREATE_IS_FREE_MAP
+政治力 = TMP_GET_POLITICS_POWER(CFLAG:MASTER:所属)
+
+効果 = CALC_CITY_INVEST_EFFECT(都市, 投資額, 政治力)
+
+;投资收益过低提示（按实际效果：显示收益 < 1 即提示；否=取消不扣钱）
+IF 効果 < 100
+	PRINTFORML 当前政治力为{政治力}，投资收益过低
+	CALL ASK_YN("继续投资", "取消")
+	SIF RESULT == 1
+		RETURN 0
+ENDIF
+
+MONEY:(CFLAG:MASTER:所属) -= 投資額
+CITY_ECONOMY:都市 += 効果
+CITY_ECONOMY_LIMIT:都市 = MAX(CITY_ECONOMY_LIMIT:都市, CITY_ECONOMY:都市)
+
+PRINTFORML 在%CITY_NAME:都市%投資了{投資額}金
+PRINTFORMW 経済成長了{効果 / 100}
+
+NOW_INVEST ++
+;跳转信仰事件
+TRYCALL SHOP_LIFE_USERSHOP68_BOSSINVEST(MASTER,投資額)
+RETURN 1
+
+@CALC_MAX_INVEST()
+#FUNCTION
+RETURNF GET_OWN_CITY(CFLAG:MASTER:所属) / 5 + 1
+
+@CALC_CITY_INVEST_EFFECT(都市, 投資額, 政治力)
+#FUNCTION
+#DIM 勢力
+#DIM 都市
+#DIM 効果
+#DIM 政治力
+#DIM 投資額
+#DIM 余剰分
+
+;計算
+DUMPRAND
+効果 = MAX(投資額 * RAND(48, 72) / 1000 * (750 + SQRT(政治力) * 225 / 100) / 1000, 10)
+INITRAND
+
+;大城投资效率下降（原 /3，软化至 /2 便于玩家冲击 1600 三级建筑）
+SIF CITY_ECONOMY:都市 > 100000
+	効果 /= 2
+
+IF CITY_ECONOMY:都市 + 効果 > CITY_ECONOMY_LIMIT:都市
+	余剰分 = CITY_ECONOMY:都市 + 効果 - CITY_ECONOMY_LIMIT:都市
+	効果 = 効果 - 余剰分 + 余剰分 / 5
+ENDIF
+
+RETURNF 効果

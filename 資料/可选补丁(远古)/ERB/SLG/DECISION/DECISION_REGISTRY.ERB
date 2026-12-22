@@ -1,0 +1,34 @@
+﻿;-------------------------------------------------
+;决议注册表 —— 唯一注册识别文件（2026-09-13）
+;职责：集中声明"本作有哪些决议"。框架（DECISION_FUNCTION.ERB）与基础决议文件
+;      都不再列别人的决议 —— 这是注册制的初心：谁的内容谁注册，注册表只管挂载。
+;
+;新增一个决议（两步，不改其它任何文件）：
+;  ① 决议文件丢进 DECISION\NATIONAL\ 或 DECISION\PERSONAL\
+;     文件自带 @DECISION_AUTOREG_<标识> 注册入口 + CONDITION/INFO/PERIOD/ACTION/RESOLVE 钩子
+;  ② 在本文件 @DECISION_REGISTER_ALL 里加一行 CALL DECISION_AUTOREG_<标识>
+;撤除一个决议：删上面那行 + 删决议文件本身即可。
+;
+;红线：ENG 名一旦发布不可改 —— 槽位按 ENG 字母序分配，改名会让老档决议状态错位。
+;      同理，注册行的先后顺序不影响槽位（REGISTER_DECISION 做的是插入排序），可放心增删。
+;
+;为什么不"全自动识别"（2026-09-13 实测结论，别再试这个方向）：
+;  本工程实际运行的 emuera1824.exe 二进制内不含 ENUMFUNC* / EXISTFUNCTION（反射枚举函数），
+;  运行时无法枚举 DECISION_AUTOREG_* 来自动发现文件，故采用本显式清单。
+;  将来若换用带 ENUMFUNC 的私家版（如 可选补丁\Emuera1824+v9.exe），
+;  可把下面 ② 段换成：ENUMFUNCBEGINSWITH("DECISION_AUTOREG_") 取匹配数 + 循环 TRYCALLFORM。
+;-------------------------------------------------
+
+;-------------------------------------------------
+;统一注册入口（由 DECISION_BUILD_POOL 调用）
+;-------------------------------------------------
+@DECISION_REGISTER_ALL
+;① 内置基础决议：注册入口留在各自内容文件里（谁的内容谁注册）
+CALL DECISION_REGISTER_NATIONAL
+CALL DECISION_REGISTER_PERSONAL
+;② 外挂决议：内容文件自带注册入口，这里挂一行即可
+CALL DECISION_AUTOREG_MARISA
+CALL DECISION_AUTOREG_RESCUE
+CALL DECISION_AUTOREG_TEST_NATIONAL
+CALL DECISION_AUTOREG_TEST_PERSONAL
+RETURN

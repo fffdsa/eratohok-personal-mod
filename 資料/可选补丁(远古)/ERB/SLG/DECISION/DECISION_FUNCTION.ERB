@@ -1,0 +1,1160 @@
+﻿;-------------------------------------------------
+;决议与事件 框架（国家决议 / 个人决议）
+;骨架照任务系统：注册 → ENG 字母序池 → 分类页 → 钩子 → 状态机 → 调试面板
+;倒计时照科技：进行中每回合末 -1，归零调 RESOLVE 结算（PERIOD=0 立刻结算）
+;入口：情报菜单 55（SHOP_SLG55_決議.ERB）/ 设定 → 86 DEBUG → 13 决议栏调试
+;内容文件：DECISION\NATIONAL\基础决议.ERB、DECISION\PERSONAL\基础决议.ERB（各自只注册自己的内容）
+;注册识别：DECISION\DECISION_REGISTRY.ERB（唯一挂载点；新增决议 = 新决议文件 + 该文件加一行 CALL）
+;可选钩子（不存在即按默认走，老内容零改动）：
+;  _COOLDOWN(所有者,槽位) → >0 = 可重复决议，结算后进 N 期冷却（状态4）
+;  _TARGET(所有者,槽位)   → 1=发起前选目标国 / 2=选目标角色（写进 DATA，内容在 ACTION/RESOLVE 读）
+;限时加成：内容在 RESOLVE 里 CALL DECISION_APPLY_TIMED_BONUS(...)，到期由回合末自动扣回账本
+;-------------------------------------------------
+
+;-------------------------------------------------
+;正式决议栏（菜单 55 入口）
+;-------------------------------------------------
+@DECISION_MENU
+DECISION_DEBUG_FLAG = 0
+CALL DECISION_PANEL
+RETURN
+
+;-------------------------------------------------
+;调试决议栏（DEBUG 菜单 13 入口）
+;-------------------------------------------------
+@DECISION_DEBUG_MENU
+DECISION_DEBUG_FLAG = 1
+CALL DECISION_PANEL
+RETURN
+
+;-------------------------------------------------
+;决议栏主面板（共用）：上面选决议，下面看详情
+;-------------------------------------------------
+@DECISION_PANEL
+#DIM FIRST_LINE
+#DIM 選択决议
+#DIM 所有者
+
+;打开时重建决议池
+CALL DECISION_BUILD_POOL
+
+DECISION_DEBUG_CATEGORY = 决议_国家
+DECISION_DEBUG_TARGET_CHARA = DECISION_GET_PLAYER_CHARA()
+FIRST_LINE = LINECOUNT
+選択决议 = -1
+
+$INPUT_LOOP
+
+;REDRAW 缓冲：清屏+重绘不闪烁（一次原子显示）
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+IF DECISION_DEBUG_CATEGORY == 决议_国家
+	所有者 = DECISION_GET_PLAYER_COUNTRY()
+ELSE
+	所有者 = DECISION_DEBUG_TARGET_CHARA
+ENDIF
+CALL DECISION_DRAW_LIST(所有者)
+;选中决议 → 列表下方内嵌详情（上面选、下面看，无需来回翻页）
+SIF 選択决议 >= 0
+	CALL DECISION_DRAW_DETAIL(DECISION_DEBUG_CATEGORY, 所有者, 選択决议)
+	;列表 → 详情 → 按钮栏（不补空行占位：多少条就多少行）
+	CALL DECISION_DRAW_BUTTONS
+	REDRAW 1
+
+INPUT
+
+IF RESULT == 99
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RETURN
+ELSEIF RESULT == 9000 || RESULT == 9001
+	;分类页切换
+	DECISION_DEBUG_CATEGORY = RESULT - 9000
+	選択决议 = -1
+ELSEIF RESULT == 9002
+	;重建池
+	CALL DECISION_BUILD_POOL
+ELSEIF RESULT == 9003
+	;2026-09-12 改为打开角色列表选择（原为在玩家侧角色间逐个循环，候选=本国角色）
+	CALL SELECT_CHARA_LIST_SLG()
+	;取消 = -1（角色 0 号是主角，是合法目标，不能用 0 判取消）
+	IF RESULT >= 0 && RESULT < CHARANUM
+		DECISION_DEBUG_TARGET_CHARA = RESULT
+	ENDIF
+	選択决议 = -1
+ELSEIF RESULT == 9004
+	;强制结算：仅作用于选中的决议
+	CALL DECISION_DEBUG_FORCE_SETTLE(DECISION_DEBUG_CATEGORY, 所有者, 選択决议)
+	WAIT
+ELSEIF RESULT == 9005
+	;重置：仅作用于选中的决议
+	CALL DECISION_DEBUG_RESET_SELECTED(DECISION_DEBUG_CATEGORY, 所有者, 選択决议)
+	WAIT
+ELSEIF RESULT == 9006
+	;倒计时快进：进行中的决议剩余期数-1（归零即结算）
+	CALL DECISION_DEBUG_FAST_FORWARD(DECISION_DEBUG_CATEGORY, 所有者, 選択决议)
+	WAIT
+ELSEIF RESULT == 9007
+	;重置全部（特别询问）
+	CALL ASK_YN("确认重置全部决议状态？将清空所有国家与角色的决议状态及倒计时", "取消")
+	IF RESULT == 0
+		CALL DECISION_DEBUG_RESET_ALL
+		PRINTL 全部决议状态已重置
+		選択决议 = -1
+	ENDIF
+	WAIT
+ELSEIF RESULT == 9008
+	;门控强制开关
+	DECISION_DEBUG_GATE_FORCE = !DECISION_DEBUG_GATE_FORCE
+	PRINTFORML 门控强制: %DECISION_DEBUG_GATE_FORCE ? "ON" # "OFF"%
+	;关闭时清理残留：强制期间的列表刷新会把条件不满足的条目写成状态1，
+	;而状态机只做 0→1（REFRESH 只认 ==0），没有 1→0 的回退路径，这些条目会永久留在正式面板
+	IF !DECISION_DEBUG_GATE_FORCE
+		CALL DECISION_DEBUG_CLEAR_FORCED
+	ENDIF
+ELSEIF RESULT == 9500
+	;发起/执行选中的决议
+	CALL DECISION_ACTION_SELECTED(DECISION_DEBUG_CATEGORY, 所有者, 選択决议)
+	WAIT
+ELSEIF RESULT >= 10000
+	;选中决议（按钮号 = 10000 + 槽位）→ 列表下方显示详情
+	選択决议 = RESULT - 10000
+ENDIF
+
+GOTO INPUT_LOOP
+
+;-------------------------------------------------
+;决议列表绘制
+;-------------------------------------------------
+@DECISION_DRAW_LIST(所有者)
+#DIM 所有者
+#DIM 槽位
+#DIM 序号
+#DIMS ENG
+#DIMS 状态文本
+#DIMS 倒计时文本
+;调试面板专用行尾标记（槽位号 + ENG + 是否调试专属）；正式面板恒为空串
+#DIMS 调试标记
+
+CALL SINGLE_DRAWLINE
+IF DECISION_DEBUG_CATEGORY == 决议_国家
+	;放浪等无势力情况（仅调试面板会进到这里）：不取国名，避免无效下标
+	IF IS_COUNTRY(所有者)
+		PRINTFORML 【决议与事件】国家决议　（%ANAME(GET_COUNTRY_BOSS(所有者))%）
+	ELSE
+		PRINTFORML 【决议与事件】国家决议　（无所属势力）
+	ENDIF
+ELSE
+	PRINTFORML 【决议与事件】个人决议　（%ANAME(所有者)%）
+ENDIF
+IF DECISION_DEBUG_FLAG
+	PRINTFORML 　　（调试：注册+排序池 / 门控 / 倒计时 / 结算）
+ENDIF
+CALL SINGLE_DRAWLINE
+
+序号 = 0
+FOR 槽位, 0, DECISION_NUM:(DECISION_DEBUG_CATEGORY)
+	ENG '= DECISION_NAME_ENG:(DECISION_DEBUG_CATEGORY):(槽位)
+	SIF ENG == ""
+		CONTINUE
+	;2026-09-12 调试专属决议(普鲁士/测试)只在调试面板显示;必须在 REFRESH 之前拦下,否则会白刷状态
+	;注:Emuera 规定 SIF 的下一行不能再是 SIF,故两个条件合成一句
+	;2026-09-13 白名单改为注册时登记的标志位（内容文件自己声明，框架不再硬编码 ENG 名）
+	SIF !DECISION_DEBUG_FLAG && DECISION_IS_DEBUG:(DECISION_DEBUG_CATEGORY):(槽位)
+		CONTINUE
+	;状态同步（CONDITION 满足时 0→1；进行中/已完成不再回调）
+	CALL DECISION_REFRESH_STATE(DECISION_DEBUG_CATEGORY, 所有者, 槽位)
+	;未出现的决议：正式面板不显示；调试面板列整池（含未出现），否则无从核对"注册是否完整"
+	;注:Emuera 规定 SIF 的下一行不能再是 SIF，故两个条件合成一句
+	SIF !DECISION_DEBUG_FLAG && DECISION_GET_STATE(DECISION_DEBUG_CATEGORY, 所有者, 槽位) == 0
+		CONTINUE
+	序号 ++
+	CALL DECISION_GET_STATUS_TEXT(DECISION_DEBUG_CATEGORY, 所有者, 槽位)
+	状态文本 = %RESULTS:0%
+	CALL DECISION_GET_TIMER_TEXT(DECISION_DEBUG_CATEGORY, 所有者, 槽位)
+	倒计时文本 = %RESULTS:0%
+	;2026-09-12 状态配色:可决议=绿/进行中=淡黄/已完成=灰/冷却中=灰(行尾必须 RESETCOLOR)
+	;2026-09-13 补 未出现=选择不可色（调试面板才会出现该状态，避免继承上一条颜色）
+	;2026-09-13 已完成由「灰白」改为暗灰：一次性的决议做完就该明显暗掉，别和可决议的亮色抢眼；
+	;           取比冷却中(明灰 0x777777)更暗的 0x606060，两态并排时"更暗=更死"的关系一目了然
+	SELECTCASE DECISION_GET_STATE(DECISION_DEBUG_CATEGORY, 所有者, 槽位)
+		CASE 0
+			SETCOLOR カラー_選択不可
+		CASE 1
+			SETCOLOR カラー_緑
+		CASE 2
+			SETCOLOR カラー_注意
+		CASE 3
+			SETCOLOR カラー_選択不可
+		CASE 4
+			SETCOLOR カラー_明灰色
+	ENDSELECT
+	;调试面板额外显示 槽位 / ENG / 是否调试专属：槽位由 ENG 字母序决定，据此可与老档逐条核对
+	;放行尾而非行首，让「序号 种类 名称 状态」四列在两个面板都对齐（空串不占位）
+	;赋值必须包 %..%：= 的右侧是 FORM 文本，" 与 + 都只是字面字符（2026-09-13 踩过）
+	;（全角括号：避开按钮文本里 [..] 的快捷键语义）
+	;注：引号字面量必须用 '=（= 的右侧是 FORM 文本，= "" 存进去的是两个引号字符）
+	调试标记 '= ""
+	IF DECISION_DEBUG_FLAG
+		调试标记 = %" 【" + TOSTR(槽位) + "】" + ENG%
+		IF DECISION_IS_DEBUG:(DECISION_DEBUG_CATEGORY):(槽位)
+			调试标记 += "【调试专属】"
+		ENDIF
+	ENDIF
+	PRINTBUTTON @"{序号, 3, RIGHT} %DECISION_GENRE:(DECISION_DEBUG_CATEGORY):(槽位), 8, LEFT% %DECISION_NAME:(DECISION_DEBUG_CATEGORY):(槽位), 30, LEFT% %状态文本% %倒计时文本% %调试标记%", 10000 + 槽位
+	RESETCOLOR
+	PRINTL
+NEXT
+RETURN
+
+;-------------------------------------------------
+;决议栏底部按钮栏（独立绘制：列表 → 详情 → 补空行 → 本栏，位置固定不跳动）
+;-------------------------------------------------
+@DECISION_DRAW_BUTTONS
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[国家决议]", 9000
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[个人决议]", 9001
+PRINTFORM %TOSTR_SPACE(2)%
+;2026-09-12 切换对象角色只在调试面板显示（正式面板个人页固定看玩家自己）
+IF DECISION_DEBUG_FLAG && DECISION_DEBUG_CATEGORY == 决议_个人
+	PRINTBUTTON "[切换对象角色]", 9003
+	PRINTFORM %TOSTR_SPACE(2)%
+ENDIF
+IF DECISION_DEBUG_FLAG
+	PRINTBUTTON "[重建池]", 9002
+	PRINTL
+	PRINTBUTTON "[强制结算]", 9004
+	PRINTFORM %TOSTR_SPACE(2)%
+	PRINTBUTTON "[重置]", 9005
+	PRINTFORM %TOSTR_SPACE(2)%
+	PRINTBUTTON "[倒计时-1期]", 9006
+	PRINTFORM %TOSTR_SPACE(2)%
+	PRINTBUTTON "[重置全部]", 9007
+	PRINTFORM %TOSTR_SPACE(2)%
+	PRINTBUTTON @"[门控强制:%DECISION_DEBUG_GATE_FORCE ? "ON" # "OFF"%]", 9008
+	PRINTFORM %TOSTR_SPACE(2)%
+ENDIF
+PRINTBUTTON "[取消]", 99
+PRINTL
+RETURN
+
+;-------------------------------------------------
+;选中决议详情（内嵌于列表下方）：条件/效果/状态/倒计时 + 发起按钮
+;-------------------------------------------------
+@DECISION_DRAW_DETAIL(分类, 所有者, 槽位)
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+#DIM 期数
+#DIMS ENG
+#DIMS 状态文本
+#DIMS 倒计时文本
+
+CALL DECISION_REFRESH_STATE(分类, 所有者, 槽位)
+ENG '= DECISION_NAME_ENG:(分类):(槽位)
+SIF ENG == ""
+	RETURN
+
+CALL SINGLE_DRAWLINE
+PRINTFORML ▼ %DECISION_NAME:(分类):(槽位)%　(ENG: %ENG%)
+;条件/效果文本（INFO 钩子: RESULTS:2=条件 RESULTS:3=效果）
+RESULTS:2 '= ""
+RESULTS:3 '= ""
+TRYCALLFORM DECISION_%ENG%_INFO(所有者, 槽位)
+PRINTFORML 　条件: %RESULTS:2%
+PRINTFORML 　效果: %RESULTS:3%
+;耗时（PERIOD 钩子：0 = 立刻触发）
+RESULT = 0
+TRYCALLFORM DECISION_%ENG%_PERIOD(所有者, 槽位)
+期数 = RESULT
+CALL DECISION_GET_STATUS_TEXT(分类, 所有者, 槽位)
+状态文本 = %RESULTS:0%
+CALL DECISION_GET_TIMER_TEXT(分类, 所有者, 槽位)
+倒计时文本 = %RESULTS:0%
+IF 期数 <= 0
+	PRINTFORML 　状态: %状态文本%　耗时: 立刻
+ELSE
+	PRINTFORML 　状态: %状态文本% %倒计时文本%　耗时: {期数} 期
+ENDIF
+
+SELECTCASE DECISION_GET_STATE(分类, 所有者, 槽位)
+	CASE 0
+		;2026-09-13 补：未出现项（调试面板可选中）此前这里一行不打，看不出为什么没有
+		PRINTL 　（未出现：当前条件不满足；调试面板可按[门控强制]强制出现）
+	CASE 1
+		;可决议：发起按钮（按下后调用决议自己的 ACTION 钩子）
+		PRINTBUTTON "[发起决议]", 9500
+		PRINTL
+	CASE 2
+		PRINTL 　（决议进行中，每回合末自动推进一期）
+	CASE 3
+		PRINTL 　（该决议已完成）
+	CASE 4
+		PRINTL 　（冷却中，归零后可再次发起）
+ENDSELECT
+RETURN
+
+;-------------------------------------------------
+;发起/执行选中决议（状态 1 → 2 或立刻结算）
+;-------------------------------------------------
+@DECISION_ACTION_SELECTED(分类, 所有者, 槽位)
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+#DIM 期数
+#DIMS ENG
+
+SIF 槽位 < 0
+	RETURN
+ENG '= DECISION_NAME_ENG:(分类):(槽位)
+SIF ENG == ""
+	RETURN
+CALL DECISION_REFRESH_STATE(分类, 所有者, 槽位)
+;只允许在"可决议"状态发起
+SIF DECISION_GET_STATE(分类, 所有者, 槽位) != 1
+	RETURN
+;可选钩子：_TARGET 声明需要先选目标（1=国家 2=角色）→ 弹子面板，结果写进 DATA
+;取消选择则直接返回（此时还没扣代价）；老内容无此钩子，探针静默跳过、RESULT 保持 0
+RESULT = 0
+TRYCCALLFORM DECISION_%ENG%_TARGET(所有者, 槽位)
+CATCH
+	RESULT = 0
+ENDCATCH
+IF RESULT > 0
+	CALL DECISION_PICK_TARGET(分类, 所有者, 槽位, RESULT)
+	;取消 / 没有候选 = -1（不能用 0 判取消：0 号是主角，是合法目标）
+	SIF RESULT < 0
+		RETURN
+	CALL DECISION_SET_DATA(分类, 所有者, 槽位, RESULT)
+ENDIF
+;内容钩子：扣代价。成功必须显式 RETURN 非 0：被 CALL 的函数返回时调用方的 RESULT 会被它的返回值覆盖，
+;裸 RETURN 的返回值是 0，会被这里当成"取消发起"（2026-09-13 实测）
+RESULT = 1
+TRYCALLFORM DECISION_%ENG%_ACTION(所有者, 槽位)
+SIF RESULT == 0
+	RETURN
+;读耗时：0 = 立刻结算，>0 = 进入倒计时
+RESULT = 0
+TRYCALLFORM DECISION_%ENG%_PERIOD(所有者, 槽位)
+期数 = RESULT
+IF 期数 <= 0
+	CALL DECISION_SETTLE(分类, 所有者, 槽位)
+ELSE
+	CALL DECISION_SET_STATE(分类, 所有者, 槽位, 2)
+	CALL DECISION_SET_TIMER(分类, 所有者, 槽位, 期数)
+	PRINTFORML %DECISION_NAME:(分类):(槽位)% 已开始（需 {期数} 期）
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;结算：调用 RESOLVE 钩子 → 置已完成 → 播报
+;（倒计时归零 / 立刻型 / 调试强制结算 都走这里）
+;-------------------------------------------------
+@DECISION_SETTLE(分类, 所有者, 槽位)
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+#DIM 冷却
+#DIMS ENG
+
+ENG '= DECISION_NAME_ENG:(分类):(槽位)
+SIF ENG == ""
+	RETURN
+TRYCALLFORM DECISION_%ENG%_RESOLVE(所有者, 槽位)
+;结算后去向：_COOLDOWN > 0 = 可重复决议进冷却（状态4），否则置已完成（一次性，不可再发起）
+;探测用 TRYCCALLFORM+CATCH（与注册探针同款）：钩子不存在时静默跳过、不影响既有决议
+RESULT = 0
+TRYCCALLFORM DECISION_%ENG%_COOLDOWN(所有者, 槽位)
+CATCH
+	RESULT = 0
+ENDCATCH
+冷却 = RESULT
+IF 冷却 > 0
+	CALL DECISION_SET_STATE(分类, 所有者, 槽位, 4)
+	CALL DECISION_SET_COOLDOWN(分类, 所有者, 槽位, 冷却)
+ELSE
+	CALL DECISION_SET_STATE(分类, 所有者, 槽位, 3)
+ENDIF
+CALL DECISION_SET_TIMER(分类, 所有者, 槽位, 0)
+;播报（玩家侧高亮，与科技研究完成同款）
+IF 分类 == 决议_国家
+	IF 所有者 == DECISION_GET_PLAYER_COUNTRY()
+		CALL COLOR_PRINTW(@"决议『%DECISION_NAME:(分类):(槽位)%』已完成", カラー_注意)
+	ELSEIF IS_COUNTRY(所有者)
+		PRINTFORML %ANAME(GET_COUNTRY_BOSS(所有者))%的决议『%DECISION_NAME:(分类):(槽位)%』完成了
+	ELSE
+		PRINTFORML 决议『%DECISION_NAME:(分类):(槽位)%』完成了
+	ENDIF
+ELSE
+	;2026-09-13 判据由「仅主角」放宽为「玩家侧」：个人决议的所有者是发起角色，
+	;同势力士官发起的定时决议（如特训）到点后同样要亮黄 + WAIT，
+	;否则那行会被回合末的大段输出埋掉，玩家感受到的就是"结束后没有提示"
+	IF DECISION_IS_PLAYER_SIDE(所有者)
+		CALL COLOR_PRINTW(@"决议『%DECISION_NAME:(分类):(槽位)%』已完成", カラー_注意)
+	ELSE
+		PRINTFORML %ANAME(所有者)%的决议『%DECISION_NAME:(分类):(槽位)%』完成了
+	ENDIF
+ENDIF
+;可重复决议：补一行冷却提示（避免玩家以为还能连点）
+IF 冷却 > 0
+	PRINTFORML 　（进入冷却，{冷却} 期后可再次发起）
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;状态 0→1 刷新（条件满足时出现；进行中/已完成不回调）
+;-------------------------------------------------
+@DECISION_REFRESH_STATE(分类, 所有者, 槽位)
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+#DIMS ENG
+
+ENG '= DECISION_NAME_ENG:(分类):(槽位)
+SIF ENG == ""
+	RETURN
+SIF DECISION_GET_STATE(分类, 所有者, 槽位) > 1
+	RETURN
+RESULT = 0
+TRYCALLFORM DECISION_%ENG%_CONDITION(所有者, 槽位)
+SIF RESULT == 1 && DECISION_GET_STATE(分类, 所有者, 槽位) == 0
+	CALL DECISION_SET_STATE(分类, 所有者, 槽位, 1)
+RETURN
+
+;-------------------------------------------------
+;状态文字（RESULTS:0）
+;-------------------------------------------------
+@DECISION_GET_STATUS_TEXT(分类, 所有者, 槽位)
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+
+SELECTCASE DECISION_GET_STATE(分类, 所有者, 槽位)
+	CASE 0
+		RESULTS:0 = %"未出现"%
+	CASE 1
+		RESULTS:0 = %"可决议"%
+	CASE 2
+		RESULTS:0 = %"进行中"%
+	CASE 3
+		RESULTS:0 = %"已完成"%
+	CASE 4
+		RESULTS:0 = %"冷却中"%
+ENDSELECT
+RETURN
+
+;-------------------------------------------------
+;倒计时文字（RESULTS:0；进行中=剩余期数，冷却中=冷却剩余期数，其它为空串）
+;-------------------------------------------------
+@DECISION_GET_TIMER_TEXT(分类, 所有者, 槽位)
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+#DIM 状态
+
+RESULTS:0 = %""%
+状态 = DECISION_GET_STATE(分类, 所有者, 槽位)
+IF 状态 == 2
+	RESULTS:0 = %"剩余 " + TOSTR(DECISION_GET_TIMER(分类, 所有者, 槽位)) + " 期"%
+ELSEIF 状态 == 4
+	RESULTS:0 = %"冷却 " + TOSTR(DECISION_GET_COOLDOWN(分类, 所有者, 槽位)) + " 期"%
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;状态/倒计时/参数 读取（国家决议与个人决议分存，统一走式中函数）
+;-------------------------------------------------
+@DECISION_GET_STATE(分类, 所有者, 槽位)
+#FUNCTION
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+
+IF 分类 == 决议_国家
+	RETURNF DECISION_COUNTRY_STATE:所有者:槽位
+ENDIF
+RETURNF DECISION_CHARA_STATE:所有者:槽位
+
+@DECISION_GET_TIMER(分类, 所有者, 槽位)
+#FUNCTION
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+
+IF 分类 == 决议_国家
+	RETURNF DECISION_COUNTRY_TIMER:所有者:槽位
+ENDIF
+RETURNF DECISION_CHARA_TIMER:所有者:槽位
+
+@DECISION_GET_DATA(分类, 所有者, 槽位)
+#FUNCTION
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+
+IF 分类 == 决议_国家
+	RETURNF DECISION_COUNTRY_DATA:所有者:槽位
+ENDIF
+RETURNF DECISION_CHARA_DATA:所有者:槽位
+
+@DECISION_GET_COOLDOWN(分类, 所有者, 槽位)
+#FUNCTION
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+
+IF 分类 == 决议_国家
+	RETURNF DECISION_COUNTRY_COOLDOWN:所有者:槽位
+ENDIF
+RETURNF DECISION_CHARA_COOLDOWN:所有者:槽位
+
+;-------------------------------------------------
+;状态/倒计时/参数 写入（普通函数，CALL 调用）
+;-------------------------------------------------
+@DECISION_SET_STATE(分类, 所有者, 槽位, 值)
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+#DIM 值
+
+IF 分类 == 决议_国家
+	DECISION_COUNTRY_STATE:所有者:槽位 = 值
+ELSE
+	DECISION_CHARA_STATE:所有者:槽位 = 值
+ENDIF
+RETURN
+
+@DECISION_SET_TIMER(分类, 所有者, 槽位, 值)
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+#DIM 值
+
+IF 分类 == 决议_国家
+	DECISION_COUNTRY_TIMER:所有者:槽位 = 值
+ELSE
+	DECISION_CHARA_TIMER:所有者:槽位 = 值
+ENDIF
+RETURN
+
+@DECISION_SET_DATA(分类, 所有者, 槽位, 值)
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+#DIM 值
+
+IF 分类 == 决议_国家
+	DECISION_COUNTRY_DATA:所有者:槽位 = 值
+ELSE
+	DECISION_CHARA_DATA:所有者:槽位 = 值
+ENDIF
+RETURN
+
+@DECISION_SET_COOLDOWN(分类, 所有者, 槽位, 值)
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+#DIM 值
+
+IF 分类 == 决议_国家
+	DECISION_COUNTRY_COOLDOWN:所有者:槽位 = 值
+ELSE
+	DECISION_CHARA_COOLDOWN:所有者:槽位 = 值
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;注册决议（4 参版，正式内容用）：调试专属=0，转调 _EX
+;ENG = ENG名  名称 = 中文名  种类 = 列表显示的分组标签
+;-------------------------------------------------
+@REGISTER_DECISION(分类, ENG, 名称, 种类)
+#DIM 分类
+#DIMS ENG
+#DIMS 名称
+#DIMS 种类
+
+CALL REGISTER_DECISION_EX(分类, ENG, 名称, 种类, 0)
+RETURN
+
+;-------------------------------------------------
+;注册决议（含调试专属标志）：校验 CONDITION 存在 + 按 ENG 字母序插入排序
+;调试专属=1 → 正式游玩不显示，仅 DEBUG 决议栏（菜单13）可见
+;2026-09-13 原 DECISION_IS_DEBUG_ONLY 的 ENG 硬编码白名单改由本参数登记，
+;           框架内不再出现任何具体决议名（注册制：内容自己声明自己）
+;-------------------------------------------------
+@REGISTER_DECISION_EX(分类, ENG, 名称, 种类, 调试专属)
+#DIM 分类
+#DIMS ENG
+#DIMS 名称
+#DIMS 种类
+#DIM 调试专属
+#DIM 插入位置
+
+;硬性契约：必须存在 CONDITION 函数
+TRYCCALLFORM DECISION_%ENG%_CONDITION(0, 0)
+CATCH
+	PRINTFORML 注册失败: %名称% (%ENG%) 缺 DECISION_%ENG%_CONDITION
+	RETURN 0
+ENDCATCH
+
+;插入排序：找第一个 ENG >= 新ENG 的位置
+插入位置 = DECISION_TMP_NUM:(分类)
+FOR LOCAL:0, 0, DECISION_TMP_NUM:(分类)
+	SIF DECISION_TMP_ENG:(分类):(LOCAL:0) < ENG
+		CONTINUE
+	插入位置 = LOCAL:0
+	BREAK
+NEXT
+
+;后面整体后移（WHILE 从尾部开始）
+LOCAL:1 = DECISION_TMP_NUM:(分类)
+WHILE LOCAL:1 > 插入位置
+	DECISION_TMP_ENG:(分类):(LOCAL:1) = %DECISION_TMP_ENG:(分类):(LOCAL:1 - 1)%
+	DECISION_TMP_NAME:(分类):(LOCAL:1) = %DECISION_TMP_NAME:(分类):(LOCAL:1 - 1)%
+	DECISION_TMP_GENRE:(分类):(LOCAL:1) = %DECISION_TMP_GENRE:(分类):(LOCAL:1 - 1)%
+	DECISION_TMP_DEBUG:(分类):(LOCAL:1) = DECISION_TMP_DEBUG:(分类):(LOCAL:1 - 1)
+	LOCAL:1 --
+WEND
+
+DECISION_TMP_ENG:(分类):(插入位置) = %ENG%
+DECISION_TMP_NAME:(分类):(插入位置) = %名称%
+DECISION_TMP_GENRE:(分类):(插入位置) = %种类%
+DECISION_TMP_DEBUG:(分类):(插入位置) = 调试专属
+DECISION_TMP_NUM:(分类) ++
+RETURN 1
+
+;-------------------------------------------------
+;重建决议池：注册内容文件 → 排序结果写入池数组
+;-------------------------------------------------
+@DECISION_BUILD_POOL
+VARSET DECISION_NAME_ENG, ""
+VARSET DECISION_NAME, ""
+VARSET DECISION_GENRE, ""
+VARSET DECISION_NUM, 0
+VARSET DECISION_IS_DEBUG, 0
+VARSET DECISION_TMP_ENG, ""
+VARSET DECISION_TMP_NAME, ""
+VARSET DECISION_TMP_GENRE, ""
+VARSET DECISION_TMP_DEBUG, 0
+VARSET DECISION_TMP_NUM, 0
+
+;载入内容（唯一注册识别文件：DECISION\DECISION_REGISTRY.ERB）
+CALL DECISION_REGISTER_ALL
+
+;排序结果写入池（按分类）
+FOR LOCAL:0, 0, 决议_分类数
+	FOR LOCAL:1, 0, DECISION_TMP_NUM:(LOCAL:0)
+		DECISION_NAME_ENG:(LOCAL:0):(LOCAL:1) = %DECISION_TMP_ENG:(LOCAL:0):(LOCAL:1)%
+		DECISION_NAME:(LOCAL:0):(LOCAL:1) = %DECISION_TMP_NAME:(LOCAL:0):(LOCAL:1)%
+		DECISION_GENRE:(LOCAL:0):(LOCAL:1) = %DECISION_TMP_GENRE:(LOCAL:0):(LOCAL:1)%
+		DECISION_IS_DEBUG:(LOCAL:0):(LOCAL:1) = DECISION_TMP_DEBUG:(LOCAL:0):(LOCAL:1)
+	NEXT
+	DECISION_NUM:(LOCAL:0) = DECISION_TMP_NUM:(LOCAL:0)
+NEXT
+RETURN
+
+;-------------------------------------------------
+;玩家侧解析：主角角色号 / 玩家所属势力
+;主角一律取引擎的 MASTER（用户指示：不按名字找——玩家会改主角名字）。
+;背景：旧实现把 99 号当主角（99 号=雷鼓），国家决议因此读的是别人势力的国库
+;      （普鲁士门槛过不去即此因）。
+;范围守卫：09-09 曾实测 MASTER 取到 -1，先判范围再取值、越界不炸；非法时退回 0 号槽。
+;-------------------------------------------------
+@DECISION_GET_PLAYER_CHARA
+#FUNCTION
+
+IF MASTER >= 0 && MASTER < CHARANUM
+	RETURNF MASTER
+ENDIF
+RETURNF 0
+
+@DECISION_GET_PLAYER_COUNTRY
+#FUNCTION
+#DIM 角色
+
+角色 = DECISION_GET_PLAYER_CHARA()
+SIF 角色 >= 0 && 角色 < CHARANUM
+	RETURNF CFLAG:角色:所属
+RETURNF 0
+
+;-------------------------------------------------
+;玩家侧判定：主角本人，或与主角同势力（放浪时只算主角）
+;个人决议当前只服务玩家侧角色（防炸范围，用户指示）
+;-------------------------------------------------
+@DECISION_IS_PLAYER_SIDE(角色)
+#FUNCTION
+#DIM 角色
+#DIM 主角
+
+主角 = DECISION_GET_PLAYER_CHARA()
+IF 角色 == 主角
+	RETURNF 1
+ENDIF
+IF CFLAG:主角:所属 == 0
+	RETURNF 0
+ENDIF
+IF CFLAG:角色:所属 == CFLAG:主角:所属
+	RETURNF 1
+ENDIF
+RETURNF 0
+
+;-------------------------------------------------
+;回合末倒计时结算（由 SLG_TURNEND 在科技研究段之后调用）
+;-------------------------------------------------
+@PROGRESS_DECISION_TURNEND
+#DIM 国
+#DIM 角色
+#DIM 槽位
+
+;老档/读档兜底：池只在打开面板时建立，未建立就先建（否则倒计时会停摆）
+IF DECISION_NUM:(决议_国家) == 0 && DECISION_NUM:(决议_个人) == 0
+	CALL DECISION_BUILD_POOL
+ENDIF
+
+;国家决议：全势力循环（内容在 CONDITION 里自行门控）
+FOR 国, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(国)
+		CONTINUE
+	;限时加成到期回收（放在决议推进之前：本节新结算写入的加成要到下一回合末才开始扣）
+	;个人决议的限时也登记在发放国名下，所以只在这一处处理
+	FOR 槽位, 0, 决议_分类数 * 决议_槽位上限
+		SIF DECISION_TIMED_VALUE:国:槽位 == 0
+			CONTINUE
+		DECISION_TIMED_REMAIN:国:槽位 --
+		IF DECISION_TIMED_REMAIN:国:槽位 <= 0
+			CALL DECISION_EXPIRE_TIMED_BONUS(国, 槽位)
+		ENDIF
+	NEXT
+	FOR 槽位, 0, DECISION_NUM:(决议_国家)
+		;进行中：剩余期数-1，归零结算
+		IF DECISION_COUNTRY_STATE:国:槽位 == 2
+			DECISION_COUNTRY_TIMER:国:槽位 --
+			IF DECISION_COUNTRY_TIMER:国:槽位 <= 0
+				CALL DECISION_SETTLE(决议_国家, 国, 槽位)
+			ENDIF
+		;冷却中（可重复决议）：冷却-1，归零回状态0（下一轮重过 CONDITION 决定是否再出现）
+		ELSEIF DECISION_COUNTRY_STATE:国:槽位 == 4
+			DECISION_COUNTRY_COOLDOWN:国:槽位 --
+			IF DECISION_COUNTRY_COOLDOWN:国:槽位 <= 0
+				CALL DECISION_SET_STATE(决议_国家, 国, 槽位, 0)
+				CALL DECISION_SET_COOLDOWN(决议_国家, 国, 槽位, 0)
+			ENDIF
+		ENDIF
+	NEXT
+NEXT
+
+;个人决议：只跑玩家角色与玩家势力角色
+FOR 角色, 0, CHARANUM
+	SIF !DECISION_IS_PLAYER_SIDE(角色)
+		CONTINUE
+	FOR 槽位, 0, DECISION_NUM:(决议_个人)
+		;进行中：剩余期数-1，归零结算
+		IF DECISION_CHARA_STATE:角色:槽位 == 2
+			DECISION_CHARA_TIMER:角色:槽位 --
+			IF DECISION_CHARA_TIMER:角色:槽位 <= 0
+				CALL DECISION_SETTLE(决议_个人, 角色, 槽位)
+			ENDIF
+		;冷却中：同国家侧
+		ELSEIF DECISION_CHARA_STATE:角色:槽位 == 4
+			DECISION_CHARA_COOLDOWN:角色:槽位 --
+			IF DECISION_CHARA_COOLDOWN:角色:槽位 <= 0
+				CALL DECISION_SET_STATE(决议_个人, 角色, 槽位, 0)
+				CALL DECISION_SET_COOLDOWN(决议_个人, 角色, 槽位, 0)
+			ENDIF
+		ENDIF
+	NEXT
+NEXT
+RETURN
+
+;-------------------------------------------------
+;个人决议：切换查看对象（在玩家侧角色间循环）
+;-------------------------------------------------
+@DECISION_CYCLE_TARGET_CHARA
+#DIM 角色
+#DIM 起点
+
+起点 = DECISION_DEBUG_TARGET_CHARA
+FOR 角色, 起点 + 1, 起点 + CHARANUM + 1
+	LOCAL:0 = 角色 % CHARANUM
+	SIF !DECISION_IS_PLAYER_SIDE(LOCAL:0)
+		CONTINUE
+	DECISION_DEBUG_TARGET_CHARA = LOCAL:0
+	RETURN
+NEXT
+PRINTL 没有其他可查看的角色
+RETURN
+
+;-------------------------------------------------
+;调试按钮：强制结算——仅作用于选中的决议
+;-------------------------------------------------
+@DECISION_DEBUG_FORCE_SETTLE(分类, 所有者, 槽位)
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+#DIMS ENG
+
+IF 槽位 < 0
+	PRINTL 请先在列表选中一个决议，再按「强制结算」
+	RETURN
+ENDIF
+ENG '= DECISION_NAME_ENG:(分类):(槽位)
+IF ENG == ""
+	PRINTL 请先在列表选中一个决议，再按「强制结算」
+	RETURN
+ENDIF
+IF DECISION_GET_STATE(分类, 所有者, 槽位) == 3
+	PRINTFORML %DECISION_NAME:(分类):(槽位)% 已完成，无需重复
+	RETURN
+ENDIF
+;冷却中的可重复决议也不许再结算（否则 RESOLVE 会重复发效果）
+IF DECISION_GET_STATE(分类, 所有者, 槽位) == 4
+	PRINTFORML %DECISION_NAME:(分类):(槽位)% 正在冷却，无法强制结算
+	RETURN
+ENDIF
+CALL DECISION_SETTLE(分类, 所有者, 槽位)
+PRINTFORML %DECISION_NAME:(分类):(槽位)% 已强制结算
+RETURN
+
+;-------------------------------------------------
+;调试按钮：重置——仅作用于选中的决议（回未出现）
+;-------------------------------------------------
+@DECISION_DEBUG_RESET_SELECTED(分类, 所有者, 槽位)
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+#DIMS ENG
+
+IF 槽位 < 0
+	PRINTL 请先在列表选中一个决议，再按「重置」
+	RETURN
+ENDIF
+ENG '= DECISION_NAME_ENG:(分类):(槽位)
+IF ENG == ""
+	PRINTL 请先在列表选中一个决议，再按「重置」
+	RETURN
+ENDIF
+CALL DECISION_SET_STATE(分类, 所有者, 槽位, 0)
+CALL DECISION_SET_TIMER(分类, 所有者, 槽位, 0)
+CALL DECISION_SET_DATA(分类, 所有者, 槽位, 0)
+CALL DECISION_SET_COOLDOWN(分类, 所有者, 槽位, 0)
+PRINTFORML %DECISION_NAME:(分类):(槽位)% 已重置为未出现
+RETURN
+
+;-------------------------------------------------
+;调试按钮：倒计时快进——进行中的决议剩余期数-1（归零即结算）
+;-------------------------------------------------
+@DECISION_DEBUG_FAST_FORWARD(分类, 所有者, 槽位)
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+#DIMS ENG
+
+IF 槽位 < 0
+	PRINTL 请先在列表选中一个决议，再按「倒计时-1期」
+	RETURN
+ENDIF
+ENG '= DECISION_NAME_ENG:(分类):(槽位)
+IF ENG == ""
+	PRINTL 请先在列表选中一个决议，再按「倒计时-1期」
+	RETURN
+ENDIF
+;冷却中（状态4）也支持快进：冷却-1，归零回状态0（面板下一轮重绘时重新过 CONDITION）
+IF DECISION_GET_STATE(分类, 所有者, 槽位) == 4
+	CALL DECISION_SET_COOLDOWN(分类, 所有者, 槽位, DECISION_GET_COOLDOWN(分类, 所有者, 槽位) - 1)
+	IF DECISION_GET_COOLDOWN(分类, 所有者, 槽位) <= 0
+		CALL DECISION_SET_STATE(分类, 所有者, 槽位, 0)
+		CALL DECISION_SET_COOLDOWN(分类, 所有者, 槽位, 0)
+		PRINTFORML %DECISION_NAME:(分类):(槽位)% 冷却结束
+	ELSE
+		PRINTFORML %DECISION_NAME:(分类):(槽位)% 冷却剩余 {DECISION_GET_COOLDOWN(分类, 所有者, 槽位)} 期
+	ENDIF
+	RETURN
+ENDIF
+IF DECISION_GET_STATE(分类, 所有者, 槽位) != 2
+	PRINTL 该决议不在进行中，无法快进
+	RETURN
+ENDIF
+CALL DECISION_SET_TIMER(分类, 所有者, 槽位, DECISION_GET_TIMER(分类, 所有者, 槽位) - 1)
+IF DECISION_GET_TIMER(分类, 所有者, 槽位) <= 0
+	CALL DECISION_SETTLE(分类, 所有者, 槽位)
+ELSE
+	PRINTFORML %DECISION_NAME:(分类):(槽位)% 剩余 {DECISION_GET_TIMER(分类, 所有者, 槽位)} 期
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;调试按钮：重置全部（所有国家的国家决议 + 玩家侧角色的个人决议）
+;注：VARSET 对二维数组必须写全下标，这里改用显式循环（只清玩家侧角色，够用且快）
+;-------------------------------------------------
+@DECISION_DEBUG_RESET_ALL
+#DIM 国
+#DIM 角色
+#DIM 槽位
+
+FOR 国, 0, MAX_COUNTRY
+	FOR 槽位, 0, 决议_槽位上限
+		DECISION_COUNTRY_STATE:国:槽位 = 0
+		DECISION_COUNTRY_TIMER:国:槽位 = 0
+		DECISION_COUNTRY_DATA:国:槽位 = 0
+		DECISION_COUNTRY_COOLDOWN:国:槽位 = 0
+	NEXT
+	;限时加成记录一并清（注意：只清记录，账本里已写入的加成保留——重置的是决议状态，不是历史加成）
+	FOR 槽位, 0, 决议_分类数 * 决议_槽位上限
+		DECISION_TIMED_KEY:国:槽位 = 0
+		DECISION_TIMED_VALUE:国:槽位 = 0
+		DECISION_TIMED_REMAIN:国:槽位 = 0
+	NEXT
+NEXT
+FOR 角色, 0, CHARANUM
+	SIF !DECISION_IS_PLAYER_SIDE(角色)
+		CONTINUE
+	FOR 槽位, 0, 决议_槽位上限
+		DECISION_CHARA_STATE:角色:槽位 = 0
+		DECISION_CHARA_TIMER:角色:槽位 = 0
+		DECISION_CHARA_DATA:角色:槽位 = 0
+		DECISION_CHARA_COOLDOWN:角色:槽位 = 0
+	NEXT
+NEXT
+RETURN
+
+;-------------------------------------------------
+;调试专用：清理「门控强制」残留
+;门控强制(9008)开启期间，列表刷新会把条件不满足的决议写成状态1；
+;关掉开关后就地按条件回退，否则这些条目永久留在正式面板（= 隐藏决议功能被破坏）
+;只回退「状态==1 且 CONDITION 当前返回 0」的条目；进行中(2)/已完成(3)/冷却(4) 一律不碰
+;所有者口径照 DECISION_DEBUG_RESET_ALL：国家 = 玩家所属国；个人 = 玩家侧角色
+;-------------------------------------------------
+@DECISION_DEBUG_CLEAR_FORCED
+#DIM 国
+#DIM 角色
+#DIM 槽位
+#DIM 清理数
+#DIMS ENG
+
+清理数 = 0
+国 = DECISION_GET_PLAYER_COUNTRY()
+IF 国 >= 0 && 国 < MAX_COUNTRY
+	FOR 槽位, 0, DECISION_NUM:决议_国家
+		ENG '= DECISION_NAME_ENG:决议_国家:槽位
+		SIF ENG == ""
+			CONTINUE
+		SIF DECISION_GET_STATE(决议_国家, 国, 槽位) != 1
+			CONTINUE
+		RESULT = 0
+		TRYCALLFORM DECISION_%ENG%_CONDITION(国, 槽位)
+		IF RESULT == 0
+			CALL DECISION_SET_STATE(决议_国家, 国, 槽位, 0)
+			清理数 ++
+		ENDIF
+	NEXT
+ENDIF
+FOR 角色, 0, CHARANUM
+	SIF !DECISION_IS_PLAYER_SIDE(角色)
+		CONTINUE
+	FOR 槽位, 0, DECISION_NUM:决议_个人
+		ENG '= DECISION_NAME_ENG:决议_个人:槽位
+		SIF ENG == ""
+			CONTINUE
+		SIF DECISION_GET_STATE(决议_个人, 角色, 槽位) != 1
+			CONTINUE
+		RESULT = 0
+		TRYCALLFORM DECISION_%ENG%_CONDITION(角色, 槽位)
+		IF RESULT == 0
+			CALL DECISION_SET_STATE(决议_个人, 角色, 槽位, 0)
+			清理数 ++
+		ENDIF
+	NEXT
+NEXT
+SIF 清理数 > 0
+	PRINTFORML 已清理 {清理数} 条强制残留（退回未出现）
+RETURN
+
+;-------------------------------------------------
+;目标选择子面板（决议 _TARGET 钩子声明需要目标时，在 ACTION 之前弹出）
+;种类 1 = 选国家（现存势力，不含自己）/ 2 = 选角色（玩家侧角色）/ 3 = 选俘虏（本国被俘、在敌国手上）
+;返回 RESULT = 选中的国号 / 角色号；取消 = -1（发起流程随之中止，不扣代价）
+;按钮号 11000+序号（避开主面板 10000-10099 / 9000-9008 / 9500 / 99）
+;绘制纪律照主面板：FIRST_LINE 起行 + REDRAW 原子刷新 + 退出前清掉自己的绘制区
+;-------------------------------------------------
+@DECISION_PICK_TARGET(分类, 所有者, 槽位, 种类)
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+#DIM 种类
+#DIM FIRST_LINE
+#DIM 上限
+#DIM 编号
+#DIM 序号
+#DIM 计数
+#DIM 按下号
+#DIM 目标
+#DIMS 目标名
+
+;交回选中值必须写「RETURN 值」：被 CALL 的函数返回时，调用方的 RESULT 会被"返回值"覆盖，
+;而不带值的 RETURN 返回值是 0。踩过的坑：此处原写 RESULT = 目标 再裸 RETURN，
+;调用方永远读到 0（0 号是主角，于是被当成"选中了主角"），症状却表现为"目标不在敌人手上"
+上限 = 种类 == 1 ? MAX_COUNTRY # CHARANUM
+;先数一遍候选（0 个就不弹面板）
+序号 = 0
+FOR 编号, 0, 上限
+	SIF !DECISION_TARGET_IS_CANDIDATE(种类, 所有者, 编号)
+		CONTINUE
+	序号 ++
+NEXT
+IF 序号 == 0
+	PRINTL 没有可选的目标，无法发起
+	RETURN -1
+ENDIF
+
+FIRST_LINE = LINECOUNT
+$TARGET_INPUT_LOOP
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+CALL SINGLE_DRAWLINE
+	;2026-09-13 种类 3 用独立标题：这是"救谁"不是"派给谁"，措辞要贴合内容语义
+	SELECTCASE 种类
+		CASE 1
+			PRINTFORML 【选择目标势力】%DECISION_NAME:(分类):(槽位)%
+		CASE 3
+			PRINTFORML 【选择要救出的俘虏】%DECISION_NAME:(分类):(槽位)%
+		CASEELSE
+			PRINTFORML 【选择目标角色】%DECISION_NAME:(分类):(槽位)%
+	ENDSELECT
+CALL SINGLE_DRAWLINE
+序号 = 0
+FOR 编号, 0, 上限
+	SIF !DECISION_TARGET_IS_CANDIDATE(种类, 所有者, 编号)
+		CONTINUE
+	IF 种类 == 1
+		目标名 = %ANAME(GET_COUNTRY_BOSS(编号))%
+	ELSE
+		目标名 = %ANAME(编号)%
+	ENDIF
+	PRINTBUTTON @"[{序号 + 1, 2, RIGHT}] %目标名%", 11000 + 序号
+	PRINTL
+	序号 ++
+NEXT
+PRINTBUTTON "[取消]", 99
+PRINTL
+REDRAW 1
+INPUT
+
+;按钮号必须先收进局部变量：下面判候选要调用函数，而调用会把被调方的返回值写回本函数的 RESULT
+;（踩过的坑：直接用 RESULT 解析 → 一调函数按钮号就没了 → 永远找不到目标、面板原地重画）
+按下号 = RESULT
+
+;取消 = -1（不能用 0：角色的 0 号就是主角，是个合法目标）
+IF 按下号 == 99
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RETURN -1
+ENDIF
+IF 按下号 >= 11000 && 按下号 < 11000 + 序号
+	;按绘制顺序再走一遍，把按钮号还原成国号 / 角色号
+	;（不用 BREAK：找到即停止覆盖，循环走完代价可忽略）
+	目标 = -1
+	计数 = 0
+	FOR 编号, 0, 上限
+		SIF !DECISION_TARGET_IS_CANDIDATE(种类, 所有者, 编号)
+			CONTINUE
+		IF 目标 < 0 && 计数 == 按下号 - 11000
+			目标 = 编号
+		ENDIF
+		计数 ++
+	NEXT
+	IF 目标 >= 0
+		CLEARLINE LINECOUNT - FIRST_LINE
+		RETURN 目标
+	ENDIF
+ENDIF
+GOTO TARGET_INPUT_LOOP
+
+;-------------------------------------------------
+;目标候选判定（供子面板三处循环共用，避免逻辑抄三遍）
+;种类 1 = 有效势力且不是自己；种类 2 = 玩家侧角色；种类 3 = 本国被俘且不在本国手上的角色
+;-------------------------------------------------
+@DECISION_TARGET_IS_CANDIDATE(种类, 所有者, 编号)
+#FUNCTION
+#DIM 种类
+#DIM 所有者
+#DIM 编号
+
+IF 种类 == 1
+	IF IS_COUNTRY(编号) && 编号 != 所有者
+		RETURNF 1
+	ENDIF
+	RETURNF 0
+ENDIF
+IF 编号 < 0 || 编号 >= CHARANUM
+	RETURNF 0
+ENDIF
+;2026-09-13 种类 3：要救的俘虏 —— 判据照抄 RESCUE_救出作戦.ERB 里日常事件的筛选条件
+;（本国人 + 被俘 + 不在本国手上 = 落在敌国手里）
+IF 种类 == 3
+	SIF CFLAG:编号:所属 != CFLAG:MASTER:所属
+		RETURNF 0
+	SIF CFLAG:编号:捕虜先 == 0 || CFLAG:编号:捕虜先 == CFLAG:MASTER:所属
+		RETURNF 0
+	RETURNF 1
+ENDIF
+RETURNF DECISION_IS_PLAYER_SIDE(编号)
+
+;-------------------------------------------------
+;限时加成：写势力加成账本 + 登记到期回收（内容在 RESOLVE 里 CALL）
+;(分类,所有者,槽位) = 发起方；键 = BONUS_EFFECT_*；值与账本同单位；期数 = 持续回合数
+;发放国：国家决议写自己，个人决议写玩家所属势力（个人侧没有独立账本）
+;同槽重入：先把旧记录按登记值扣回再写新值（替换语义，防重复发起叠加泄漏）
+;限制：每 (发放国, 槽位) 同时只保持 1 条限时记录；要多条就把 ERH 里的维数按倍数扩
+;-------------------------------------------------
+@DECISION_APPLY_TIMED_BONUS(分类, 所有者, 槽位, 键, 值, 期数)
+#DIM 分类
+#DIM 所有者
+#DIM 槽位
+#DIM 键
+#DIM 值
+#DIM 期数
+#DIM 发放国
+#DIM 索引
+
+IF 分类 == 决议_国家
+	发放国 = 所有者
+ELSE
+	发放国 = DECISION_GET_PLAYER_COUNTRY()
+ENDIF
+IF !IS_COUNTRY(发放国)
+	PRINTL 限时加成失败：所属势力无效
+	RETURN
+ENDIF
+索引 = 分类 * 决议_槽位上限 + 槽位
+;同槽已登记过：先把旧值扣回（替换语义）
+SIF DECISION_TIMED_VALUE:发放国:索引 != 0
+	CALL DECISION_EXPIRE_TIMED_BONUS(发放国, 索引)
+势力加成账本:(发放国):(键) += 值
+DECISION_TIMED_KEY:发放国:索引 = 键
+DECISION_TIMED_VALUE:发放国:索引 = 值
+DECISION_TIMED_REMAIN:发放国:索引 = 期数
+;2026-09-13 本函数不打印任何东西：键号是给账本用的内部编号，玩家看不懂（曾打出「效果键 8 -1000」这类乱码感提示）；
+;效果文案归发起内容负责——征兵令自己就会打「大量青壮被征走，城市经济增长放缓（-10％，持续 3 期）」
+RETURN
+
+;-------------------------------------------------
+;限时加成到期：按登记值从账本扣回并清记录
+;（回合末到期调用；APPLY 同槽重入时也先走这里）
+;按「登记值」扣而不是按公式重算：内容数值日后改了也不会扣错
+;-------------------------------------------------
+@DECISION_EXPIRE_TIMED_BONUS(国, 索引)
+#DIM 国
+#DIM 索引
+
+IF 国 < 0 || 国 >= MAX_COUNTRY
+	RETURN
+ENDIF
+IF 索引 < 0 || 索引 >= 决议_分类数 * 决议_槽位上限
+	RETURN
+ENDIF
+SIF DECISION_TIMED_VALUE:国:索引 == 0
+	RETURN
+势力加成账本:(国):(DECISION_TIMED_KEY:国:索引) -= DECISION_TIMED_VALUE:国:索引
+DECISION_TIMED_KEY:国:索引 = 0
+DECISION_TIMED_VALUE:国:索引 = 0
+DECISION_TIMED_REMAIN:国:索引 = 0
+RETURN

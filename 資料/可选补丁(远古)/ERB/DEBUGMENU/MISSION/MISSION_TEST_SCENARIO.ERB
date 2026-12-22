@@ -1,0 +1,34 @@
+﻿;-------------------------------------------------
+;实验任务 SCENARIO（剧情）：剧本门控演示
+;门控：SCENARIOID == "33"；调试强制开关可绕过
+;-------------------------------------------------
+
+;出现条件：剧本门控
+@MISSION_TEST_SCENARIO_CONDITION(槽位)
+#DIM 槽位
+IF MISSION_DEBUG_GATE_FORCE || SCENARIOID == "33"
+	RETURN 1
+ENDIF
+RETURN 0
+
+;决策
+@MISSION_TEST_SCENARIO_DECISION(槽位)
+#DIM 槽位
+CALL ASK_YN("现在完成任务", "再等等")
+IF RESULT == 0
+	MISSION_STATE:(ミッション_剧情):(槽位) = 3
+	PRINTL 任务完成！可以在详情里领取报酬了
+ENDIF
+RETURN 0
+
+;领奖
+@MISSION_TEST_SCENARIO_REWARD(槽位)
+#DIM 槽位
+CALL ADD_MONEY(2000, 1)
+PRINTFORML 获得金钱 2000
+RETURN 0
+;条件/报酬文本
+@MISSION_TEST_SCENARIO_INFO()
+RESULTS:2 = %"当前剧本为 SCENARIO 33"%
+RESULTS:3 = %"金钱2000"%
+RETURN

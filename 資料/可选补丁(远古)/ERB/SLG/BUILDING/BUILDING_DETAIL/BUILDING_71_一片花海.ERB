@@ -1,0 +1,85 @@
+﻿@BUILDING_GET_NAME_一片花海()
+    #FUNCTIONS
+    RETURNF "一片花海"
+
+@BUILDING_GET_EXP_一片花海()
+    #FUNCTIONS
+    ;2026-09-12 简介详细化并压到30字内(数值=每回合每座;增殖=每5回合1座)
+    RETURNF "国库+500/经济+20/上限+10；每5回合长1座至多3座"
+
+@BUILDING_SET_INFO_ID_71()
+    BUILDING_TYPE:建造物_一片花海 = 建造物_类型_幻想类
+    ;2026-09-12 实装:不可建造→一级建筑(可建造,价格2000,额外门=科技经济lv1,见交接§三十一)
+    BUILDING_LEVEL:建造物_一片花海 = 建造物_等级_一级建筑
+    ;2026-09-12 全国唯一:数量限制1(只管建造;都市内自动增殖到3座,AI超限拆除已豁免)
+    BUILDING_LIMIT_NUM:建造物_一片花海 = 建造物_数量限制_1
+    BUILDING_LIMIT_UNI:建造物_一片花海 = 0
+    BUILDING_COUNTRY_ID:建造物_一片花海:特殊勢力_普通势力 = 1
+    BUILDING_HAVE_SKILL:建造物_一片花海 = 0
+    BUILDING_TOHO_REQ_ID:建造物_一片花海:0 = 34
+
+;2026-09-12 实装:原国家维度(COUNTRY_ID)判定改城市维度(CITY_ID),按座叠加
+;每座:+500国库钱/城市经济+20/经济上限+10(减半;原+1000/+40/+20且因调用传-1国家恒不生效,见交接§三十一)
+;RESULT:0=座数 RESULT:1=国库钱 RESULT:2=城市经济 RESULT:3=经济上限
+@CHECK_BUILDING_FUNCTION_一片花海(CITY_ID)
+    #FUNCTION
+    #DIM CITY_ID
+    #DIM CNT
+    SIF !CHECK_BUILDING_CHARA_LIMIT_USING(CITY_OWNER:CITY_ID,建造物_一片花海)
+        RETURNF RESULT:0
+    CNT = GET_CITY_BUILDING_NUM(CITY_ID,建造物_一片花海)
+    RESULT:0 = CNT
+    RESULT:1 = 500 * CNT
+    RESULT:2 = 20 * CNT
+    RESULT:3 = 10 * CNT
+    RETURNF RESULT:0
+
+;2026-09-12 自动增殖(被动):该城有花海且栏位未满时,每5回合填一个空栏位,最多3座
+;口径:不检查建筑科技(BUILDING_SLOT_AVAIL_CHECK 不参与,无科技也照长);不检查幽香状态(只影响建造与收益)
+;每城独立计时(CITY_FLOWER_SEA_TURN);满3座/无花海/无空位时计时归零
+@FLOWER_SEA_GROW_TURNEND
+    #DIM CITY_ID
+    #DIM SLOT_PTR
+    #DIM CNT
+    #DIM 增殖栏
+    FOR CITY_ID, 1, MAX_CITY
+        SIF CITY_TYPE:CITY_ID != 0 || !CITY_OWNER:CITY_ID
+            CONTINUE
+        CNT = GET_CITY_BUILDING_NUM(CITY_ID,建造物_一片花海)
+        IF CNT <= 0 || CNT >= MAX_BUILDING_SLOT_NUM
+            CITY_FLOWER_SEA_TURN:CITY_ID = 0
+            CONTINUE
+        ENDIF
+        CITY_FLOWER_SEA_TURN:CITY_ID++
+        SIF CITY_FLOWER_SEA_TURN:CITY_ID < 5
+            CONTINUE
+        增殖栏 = -1
+        FOR SLOT_PTR, 0, MAX_BUILDING_SLOT_NUM
+            IF CITY_BUILDING:CITY_ID:SLOT_PTR == 0
+                增殖栏 = SLOT_PTR
+                BREAK
+            ENDIF
+        NEXT
+        IF 增殖栏 < 0
+            CITY_FLOWER_SEA_TURN:CITY_ID = 0
+            CONTINUE
+        ENDIF
+        CITY_BUILDING:CITY_ID:增殖栏 = 建造物_一片花海
+        CITY_FLOWER_SEA_TURN:CITY_ID = 0
+        IF CHECK_BUILDING_TEXT_OUTPUT(CITY_OWNER:CITY_ID)
+            PRINTFORML %CITY_NAME:CITY_ID%的花海悄然蔓延开来，第{CNT + 1}座花海绽放了。
+        ENDIF
+    NEXT
+    CALL TMP_BUILDING_EXIST_MAP
+
+@BUILDING_TEXT_一片花海(CITY_ID)
+    #FUNCTION
+    #DIM CITY_ID
+
+    SIF !CHECK_BUILDING_TEXT_OUTPUT(CITY_OWNER:CITY_ID)
+        RETURNF 0
+    BUILDING_TEXT = PRINT_BUILDING_TEXT_TITLE_F()
+    PRINTFORM 因为《一片花海》的存在，
+    PRINTFORML 沐浴在花海中的%CITY_NAME:CITY_ID%获得了大量的经济和国库收入
+    PRINTFORML %CITY_NAME:CITY_ID%的收入和经济增加了！
+    RETURNF 1
