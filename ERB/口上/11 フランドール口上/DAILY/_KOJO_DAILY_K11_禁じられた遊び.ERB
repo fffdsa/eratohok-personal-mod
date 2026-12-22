@@ -1,0 +1,136 @@
+﻿@KOJO_DAILY_K11_HOBGOBLIN_GANGBANG_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K11_HOBGOBLIN_GANGBANG_RATE(对象)
+#DIM 对象
+RETURN 300
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K11_HOBGOBLIN_GANGBANG_DECISION(对象)
+#DIM 对象
+#DIM ゴブリン
+ゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+
+SIF ゴブリン == -1 || CFLAG:对象:捕虏先 != ゴブリン || CFLAG:对象:所属 == ゴブリン
+	RETURN 0
+
+SIF KDVAR:对象:フランドール_禁じられた游び
+	RETURN 0
+
+SIF ABL:对象:性知识 >= ランク阈值:ランク_性知识:ランク_C
+	RETURN 0
+
+SIF GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_ホフゴブリン)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K11_HOBGOBLIN_GANGBANG_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K11_HOBGOBLIN_GANGBANG(对象)
+#DIM 对象
+#DIM ゴブリン
+ゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+
+PRINTFORMW 「啊、哈啊、啊啊♥」
+;TranslatedMark 「あっ、あはっ、あぁっ♥」
+PRINTFORMW 「啊、好厉害、这个好舒服ー♥」
+;TranslatedMark 「あっ、すごい、これきもちーっ♥」
+;SHOW_IMAGE ai_k11_e1_1
+CALL SHOW_IMAGE("ai_k11_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 在又暗又冷的牢狱里、%ANAME(对象)%被哥布林凌辱了
+;TranslatedMark 暗く冷たい牢狱で、%ANAME(对象)%がホフゴブリンに凌辱されている
+PRINTFORML ……但、%PRONOUN(对象)%看起来没有感到愤怒或悲伤。倒不如说看起来很快乐
+;TranslatedMark ……が、%PRONOUN(对象)%に怒りや悲しみといった感情はみえない。むしろ乐しげですらあった
+PRINTFORMW 哥布林像是要将小穴插到变形一样向上抽插、而%PRONOUN(对象)%自己主动扭动着腰
+;TranslatedMark 穴の形が变わりそうなほど突き上げられながら、自ら腰を振りたくっている
+PRINTFORMW 用来破坏东西的双手、现在温柔地撸着肉棒……
+;TranslatedMark ものを破坏して回っていた两手は、ペニスを优しく扱きあげている……
+PRINTFORMW 「嗯、想我含着？　可以哦♥」
+;TranslatedMark 「んっ、咥えてほしいの？　いいよ♥」
+PRINTFORMW 「啊ー呣、嗯咕、嗯、啾噜」
+;TranslatedMark 「あーむっ、んふぅ、んっ、ぢゅるっ」
+PRINTFORML 小小的嘴巴为了取悦哥布林被塞满了肉棒
+;TranslatedMark 小さな口いっぱいにペニスをほおばり、悦ばせていく
+PRINTFORML 他们的肉棒太粗、令下巴变得好疲倦、但他们变得更精神了
+;TranslatedMark 彼らのモノは太すぎて、颚が疲れるのだけれども、こうすることで彼らは一层元气になる
+PRINTFORMW 被教会了那么快乐的时候、这种程度的是完全不算是惩罚吧
+;TranslatedMark こんな乐しい游びを教えてくれたのだから、これくらいのことはしても罚はあたらないだろう
+PRINTFORMW 「嗯、咕呜、嗯、嗯嗯嗯嗯♥」
+;TranslatedMark 「んっ、くぷっ、んっ、んぅうっ♥」
+PRINTFORML 实际上%ANAME(对象)%并没有很好理解自己处于什么情况
+;TranslatedMark 实のところ%ANAME(对象)%は、自分が置かれている状况、されていることをよく理解していない
+PRINTFORML 性知识浅薄的%PRONOUN(对象)%、对于自己被轮奸的事实、被教导成「快乐的游戏」
+;TranslatedMark 性知识の薄い%PRONOUN(对象)%は、このおぞましい轮奸のことを、ただ「乐しい游び」と教えられていた
+PRINTFORML 小穴被人抽插、被膣内射精、亦只认为是一件非常舒服的事
+;TranslatedMark 穴にペニスを突きこまれることも、膣内に精を放たれることも、气持ちがよくて乐しいとしか思っていない
+PRINTFORMW 当初觉得哥布林是「监禁自己的恶人」、现在的评价已经变成「教会自己快乐游戏的好人」
+;TranslatedMark 当初「自分を闭じ込めた恶者」と思っていたホフゴブリンのことも、「乐しい游びを教えてくれたいい人」と评价していた
+PRINTFORMW 「嗯嗯嗯唔……♥」
+;TranslatedMark 「んんんぅっ……♥」
+PRINTFORML 不久、肉棒在膣内释放出精液。被人咕噜咕噜地注入温热液体的感觉、%ANAME(对象)%陶醉地绝顶了
+;TranslatedMark やがて、肉棒が膣内で精を解き放つ。どくどくと热いものを注がれる感觉に、%ANAME(对象)%は瞳を荡かせ绝顶する
+PRINTFORMW 将肉棒拔掉后、精液从不知被内射了多少次变得黏糊糊的小穴中流出来
+;TranslatedMark モノが引き拔かれると、无垢だった秘贝から、收まりきらない何发分もの白浊がどろどろと零れた
+PRINTFORML 差不多是时候了、他们向%ANAME(对象)%提案
+;TranslatedMark そろそろ良いだろうと、彼らは%ANAME(对象)%に提案をする
+PRINTFORMW 要做我们的肉便器吗？
+;TranslatedMark 俺たちの肉便器にならないか？　と
+PRINTFORML 对性一无所知的%ANAME(对象)%、并不知道肉便器的意思
+;TranslatedMark 性のことなどろくに知らない%ANAME(对象)%は、肉便器という言叶に首をかしげる
+PRINTFORML 所以、他们陈述「事实」、肉便器就是可以一直玩这个游戏的意思
+;TranslatedMark なれば、ずっとこの游びができるようになると、彼らは"事实"を述べる
+PRINTFORMW 完全沈迷于游戏之中的%PRONOUN(对象)%、回答没有一点迟疑
+;TranslatedMark この游びにすっかりハマっている%PRONOUN(对象)%が、迷うはずもなかった
+PRINTFORMW 「真的吗！？　我做我做！」
+;TranslatedMark 「ほんと！？　なるなる！」
+;SHOW_IMAGE ai_k11_e1_2
+CALL SHOW_IMAGE("ai_k11_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 再作为肉便器的证明、%ANAME(对象)%的脖子被戴上了结实的颈圈
+;TranslatedMark それじゃあ、これが肉便器の证だと、%ANAME(对象)%の首に顽丈な首轮が嵌められる
+PRINTFORML %ANAME(对象)%自豪地抚摸将自己的未来出卖了的证明
+;TranslatedMark 己の未来を卖り飞ばした证据を、%ANAME(对象)%は夸らしげに抚でる
+PRINTFORMW 之后、他们充分地使用了新的肉便器……
+;TranslatedMark その后、彼らは新たな肉便器を、たっぷりと使ってやった……
+PRINTFORML
+CALL COLOR_PRINTL(@"%ANAME(对象)%成为了哥布林的肉便器", カラー_注意)
+;TranslatedMark %ANAME(对象)%がホフゴブリンの肉便器になった
+TRYCALLFORM %SP_COUNTRY_NAME_ENG:特殊势力_ホフゴブリン%_FALLEN_LEAVE_MARK(对象)
+PRINTFORML
+
+FOR LOCAL, 0, 3
+	CALL FUCK_GANGBANG_SP(对象, GET_SPERM_ID("哥布林"), "哥布林の阴茎", "哥布林", ゴブリン)
+NEXT
+
+KDVAR:对象:フランドール_禁じられた游び = 1
+SETBIT TALENT:对象:特殊势力陷落系, 特殊势力_ホフゴブリン
+CALL CHANGE_COUNTRY(对象, ゴブリン, 1)
+
+RETURN 1
+

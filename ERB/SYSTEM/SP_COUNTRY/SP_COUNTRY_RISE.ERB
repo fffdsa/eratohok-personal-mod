@@ -1,0 +1,171 @@
+﻿;--------------------------------------
+;特殊势力の蜂起处理
+;一应、通常势力の蜂起イベントにも使える
+;--------------------------------------
+@SP_COUNTRY_RISE(势力番号, 初期都市 = 0)
+#DIM 势力番号
+#DIM 初期都市
+#DIMS CALLBACK
+#DIM 对象
+CALLBACK = %SP_COUNTRY_NAME_ENG:SP_COUNTRY_TO_CONST(势力番号)%
+
+IF 初期都市 == 0
+	;都市选择处理
+	TRYCCALLFORM %CALLBACK%_RISE_SELECT_CITY
+	CATCH
+		CALL SP_COUNTRY_RISE_SELECT_CITY
+	ENDCATCH
+	SIF RESULT == -1
+		RETURN 0
+
+	对象 = RESULT
+ELSE
+	对象 = 初期都市
+ENDIF
+
+;都市篡夺处理
+TRYCCALLFORM %CALLBACK%_RISE_TAKEOVER_CITY(势力番号, 对象)
+CATCH
+	CALL SP_COUNTRY_RISE_TAKEOVER_CITY(势力番号, 对象)
+ENDCATCH
+
+SIF RESULT == -1
+	RETURN 0
+
+
+
+;蜂起メッセージ
+TRYCCALLFORM %CALLBACK%_RISE_MSG(势力番号, 对象)
+CATCH
+	CALL SP_COUNTRY_RISE_MSG(势力番号, 对象)
+ENDCATCH
+
+RETURN 势力番号
+
+;--------------------------------------
+;特殊势力の蜂起处理における、ランダムな都市を选择するための处理
+;--------------------------------------
+@SP_COUNTRY_RISE_SELECT_CITY
+#DIM 势力, MAX_COUNTRY
+#DIM 判定值, MAX_COUNTRY
+#DIM 都市, MAX_CITY
+#DIM 对象势力
+#DIM 候补数
+#DIM 对象都市
+VARSET 势力
+VARSET 判定值, -1
+VARSET 都市
+VARSET 候补数
+
+;各势力の都市数に基づいて判定值を算出
+;(ホフゴブリン扩张パッチ)都市が分权体制ホフゴブリンである场合夺わない
+FOR LOCAL, 0, MAX_COUNTRY
+	IF (GET_OWN_CITY(LOCAL) > 1 && !(LOCAL == CHANGE_Government_GOBLIN:0 && CHANGE_Government_GOBLIN:1 == 2)) || (!IS_COUNTRY(LOCAL) && GET_OWN_CITY(LOCAL) > 0)
+		势力:候补数 = LOCAL
+		判定值:候补数 = RAND:GET_OWN_CITY(LOCAL)
+		候补数 ++
+	ENDIF
+NEXT
+
+;ありえないはずではある
+SIF 候补数 == 0
+	RETURN -1
+
+;都市数が多い势力ほど狙われやすい
+对象势力 = 势力:FINDELEMENT(判定值, MAXARRAY(判定值, 0, 候补数), 0, 候补数)
+
+VARSET 候补数
+
+;对象都市を选择
+FOR LOCAL, 1, CITY_NUM + 1
+	IF CITY_OWNER:LOCAL == 对象势力
+		都市:候补数 = LOCAL
+		候补数 ++
+	ENDIF
+NEXT
+
+;一应、ありえないはずではある
+SIF 候补数 == 0
+	RETURN -1
+
+对象都市 = 都市:(RAND:候补数)
+
+
+RETURN 对象都市
+
+;--------------------------------------
+;特殊势力の蜂起处理における、与えられた都市の周围を篡夺する处理
+;--------------------------------------
+@SP_COUNTRY_RISE_TAKEOVER_CITY(势力, 初期都市)
+#DIM 势力
+#DIM 初期都市
+#DIM 接续先
+#DIM 篡夺数
+#DIM 篡夺上限
+
+CALL TAKEOVER_CITY_FROM_NO(势力, 初期都市)
+
+篡夺数 = 1
+;初期都市を中心に、接续されている都市を夺う
+;中继点がある场合は80%
+FOR LOCAL:0, 0, VARSIZE("CITY_ROUTE", 1)
+
+	;接续先を取得
+	接续先 = CITY_ROUTE:初期都市:(LOCAL:0)
+	SIF 接续先 == 0
+		BREAK
+
+	SELECTCASE CITY_TYPE:接续先
+		;接续先が都市
+		;OWNERの所有都市数を调べ、3以上なら夺う
+		;(ホフゴブリン扩张パッチ)都市が分权体制ホフゴブリンである场合夺わない
+		CASE 0
+			IF !IS_COUNTRY(CITY_OWNER:接续先)
+				CALL TAKEOVER_CITY_FROM_NO(势力, 接续先)
+				篡夺数 ++
+			ELSE
+				IF GET_OWN_CITY(CITY_OWNER:接续先) >= 3 && 100 - GET_CITY_COMMANDER_NUM(接续先) * 30 > RAND:100 && !(CITY_OWNER:接续先 == CHANGE_Government_GOBLIN:0 && CHANGE_Government_GOBLIN:1 == 2)
+					CALL TAKEOVER_CITY_FROM_NO(势力, 接续先)
+					篡夺数 ++
+				ENDIF
+			ENDIF
+		;接续先が中继地
+		;さらに接续している先を取得し、同样の处理
+		CASE 1
+			SIF RAND:100 > 60
+				CONTINUE
+			FOR LOCAL:2, 0, VARSIZE("CITY_ROUTE", 1)
+				LOCAL:3  = CITY_ROUTE:接续先:(LOCAL:2)
+				SIF LOCAL:3 == 0
+					BREAK
+				IF LOCAL:3 != 初期都市
+					IF !IS_COUNTRY(CITY_OWNER:(LOCAL:3))
+						CALL TAKEOVER_CITY_FROM_NO(势力, (LOCAL:3))
+						篡夺数 ++
+						BREAK
+					ELSE
+						IF GET_OWN_CITY(CITY_OWNER:(LOCAL:3)) >= 2  && 100 - GET_CITY_COMMANDER_NUM(接续先) * 30 > RAND:100 && !(CITY_OWNER:接续先 == CHANGE_Government_GOBLIN:0 && CHANGE_Government_GOBLIN:1 == 2)
+							CALL TAKEOVER_CITY_FROM_NO(势力, LOCAL:3)
+							篡夺数 ++
+							BREAK
+						ENDIF
+					ENDIF
+				ENDIF
+			NEXT
+	ENDSELECT
+NEXT
+
+RETURN 篡夺数
+
+;--------------------------------------
+;特殊势力の蜂起处理における、メッセージ部分
+;--------------------------------------
+@SP_COUNTRY_RISE_MSG(势力番号, 对象)
+#DIM 势力番号
+#DIM 对象
+CALL SINGLE_DRAWLINE
+SETCOLOR カラー_警告
+PRINTFORMW %ANAME(GET_COUNTRY_BOSS(势力番号))%发起了暴动！
+PRINTFORMW %CITY_NAME:(对象)%\@ GET_OWN_CITY(势力番号) > 1 ? 等 # \@都市被占领了……
+RESETCOLOR
+CALL SINGLE_DRAWLINE

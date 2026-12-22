@@ -1,0 +1,215 @@
+﻿
+;税收相关建筑功能的集合函数
+;因为城市收入与难度相关，因此插入到原城市税收计算中
+@SLG_BUILDING_TURNEND_TAX_CITY(CITY_ID)
+    #FUNCTION
+    #DIM CITY_ID
+    #DIM TAX
+    TAX = 0
+    IF CHECK_BUILDING_FUNCTION_SELECT(CITY_ID,-1,建造物_独占市场) > 0
+        TAX += RESULT:1
+        CITY_ECONOMY:CITY_ID = MIN(RESULT:2*100+CITY_ECONOMY:CITY_ID,CITY_ECONOMY_LIMIT:CITY_ID)
+    ENDIF
+    IF CHECK_BUILDING_FUNCTION_SELECT(CITY_ID,-1,建造物_基础工业园区) > 0
+        TAX += RESULT:1
+        CITY_ECONOMY_LIMIT:CITY_ID = MIN(RESULT:2*100+CITY_ECONOMY_LIMIT:CITY_ID,999900)
+    ENDIF
+    IF CHECK_BUILDING_FUNCTION_SELECT(CITY_ID,-1,建造物_一片花海) > 0
+        ;按座叠加,每座+500钱/经济+20/上限+10(判定传-1国家会恒不生效)
+        TAX += RESULT:1
+        CITY_ECONOMY:CITY_ID = MIN(RESULT:2*100+CITY_ECONOMY:CITY_ID,CITY_ECONOMY_LIMIT:CITY_ID)
+        CITY_ECONOMY_LIMIT:CITY_ID = MIN(RESULT:3*100+CITY_ECONOMY_LIMIT:CITY_ID,999900)
+    ENDIF
+
+    IF CHECK_BUILDING_FUNCTION_SELECT(-1,CITY_OWNER:CITY_ID,建造物_河童工业园区) > 0
+        CITY_ECONOMY:CITY_ID = MIN(50*100+CITY_ECONOMY:CITY_ID,CITY_ECONOMY_LIMIT:CITY_ID)
+        CITY_ECONOMY_LIMIT:CITY_ID = MIN(30*100+CITY_ECONOMY_LIMIT:CITY_ID,999900)
+    ENDIF
+
+    RETURNF TAX
+
+;按势力合并逐城建筑的回合末播报
+;同名建筑只输出一行，保留受影响城市名单，数值按所有城市合计
+@SLG_BUILDING_TURNEND_CITY_REPORT(COUNTRY_ID)
+    #FUNCTION
+    #DIM COUNTRY_ID
+    #DIM CITY_ID
+    #DIM BUILDING_ID
+    #DIM 城市数, BUILDING_NUM
+    #DIM 税收合计, BUILDING_NUM
+    #DIM 经济合计, BUILDING_NUM
+    #DIM 上限合计, BUILDING_NUM
+    #DIMS 城市列表, BUILDING_NUM
+
+    SIF !CHECK_BUILDING_TEXT_OUTPUT(COUNTRY_ID)
+        RETURNF 0
+    VARSET 城市数
+    VARSET 税收合计
+    VARSET 经济合计
+    VARSET 上限合计
+    VARSET 城市列表
+
+    FOR CITY_ID, 0, MAX_CITY
+        SIF CITY_TYPE:CITY_ID == 1 || CITY_OWNER:CITY_ID != COUNTRY_ID
+            CONTINUE
+
+        BUILDING_ID = 建造物_独占市场
+        IF CHECK_BUILDING_FUNCTION_SELECT(CITY_ID,-1,BUILDING_ID) > 0
+            SIF 城市数:BUILDING_ID > 0
+                城市列表:BUILDING_ID += "、"
+            城市列表:BUILDING_ID += CITY_NAME:CITY_ID
+            城市数:BUILDING_ID ++
+            经济合计:BUILDING_ID += RESULT:2
+        ENDIF
+
+        BUILDING_ID = 建造物_基础工业园区
+        IF CHECK_BUILDING_FUNCTION_SELECT(CITY_ID,-1,BUILDING_ID) > 0
+            SIF 城市数:BUILDING_ID > 0
+                城市列表:BUILDING_ID += "、"
+            城市列表:BUILDING_ID += CITY_NAME:CITY_ID
+            城市数:BUILDING_ID ++
+            上限合计:BUILDING_ID += RESULT:2
+        ENDIF
+
+        BUILDING_ID = 建造物_一片花海
+        IF CHECK_BUILDING_FUNCTION_SELECT(CITY_ID,-1,BUILDING_ID) > 0
+            SIF 城市数:BUILDING_ID > 0
+                城市列表:BUILDING_ID += "、"
+            城市列表:BUILDING_ID += CITY_NAME:CITY_ID
+            城市数:BUILDING_ID ++
+            税收合计:BUILDING_ID += RESULT:1
+            经济合计:BUILDING_ID += RESULT:2
+            上限合计:BUILDING_ID += RESULT:3
+        ENDIF
+
+        BUILDING_ID = 建造物_河童工业园区
+        IF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID,BUILDING_ID) > 0
+            SIF 城市数:BUILDING_ID > 0
+                城市列表:BUILDING_ID += "、"
+            城市列表:BUILDING_ID += CITY_NAME:CITY_ID
+            城市数:BUILDING_ID ++
+            经济合计:BUILDING_ID += 50
+            上限合计:BUILDING_ID += 30
+        ENDIF
+    NEXT
+
+    BUILDING_ID = 建造物_独占市场
+    IF 城市数:BUILDING_ID > 0
+        BUILDING_TEXT = PRINT_BUILDING_TEXT_TITLE_F()
+        PRINTFORML 独占市场（{城市数:BUILDING_ID}城）：%城市列表:BUILDING_ID%的经济值合计+{经济合计:BUILDING_ID}
+    ENDIF
+
+    BUILDING_ID = 建造物_基础工业园区
+    IF 城市数:BUILDING_ID > 0
+        BUILDING_TEXT = PRINT_BUILDING_TEXT_TITLE_F()
+        PRINTFORML 基础工业园区（{城市数:BUILDING_ID}城）：%城市列表:BUILDING_ID%的经济上限合计+{上限合计:BUILDING_ID}
+    ENDIF
+
+    BUILDING_ID = 建造物_一片花海
+    IF 城市数:BUILDING_ID > 0
+        BUILDING_TEXT = PRINT_BUILDING_TEXT_TITLE_F()
+        PRINTFORML 一片花海（{城市数:BUILDING_ID}城）：%城市列表:BUILDING_ID%的经济值合计+{经济合计:BUILDING_ID}、经济上限合计+{上限合计:BUILDING_ID}，国库收入合计+{税收合计:BUILDING_ID}
+    ENDIF
+
+    BUILDING_ID = 建造物_河童工业园区
+    IF 城市数:BUILDING_ID > 0
+        BUILDING_TEXT = PRINT_BUILDING_TEXT_TITLE_F()
+        PRINTFORML 河童工业园区（{城市数:BUILDING_ID}城）：%城市列表:BUILDING_ID%的经济值合计+{经济合计:BUILDING_ID}、经济上限合计+{上限合计:BUILDING_ID}
+    ENDIF
+    RETURNF 1
+
+@SLG_BUILDING_TURNEND_TAX_COUNTRY(COUNTRY_ID,SPECIAL_TAX)
+    #FUNCTION
+    #DIM COUNTRY_ID
+    #DIM SPECIAL_TAX
+    ;逐城结算的同名建筑先按势力合并播报，避免每座都市重复一行
+    BUILDING_TEXT = SLG_BUILDING_TURNEND_CITY_REPORT(COUNTRY_ID)
+    IF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID,建造物_全国市场) > 0
+	    SPECIAL_TAX += RESULT:1
+        BUILDING_TEXT = BUILDING_TEXT_全国市场(COUNTRY_ID)
+    ENDIF
+    IF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID,建造物_高新工业园区) > 0
+        SPECIAL_TAX += RESULT:1
+        BUILDING_TEXT = BUILDING_TEXT_高新工业园区(COUNTRY_ID)
+    ENDIF
+    IF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID, 建造物_金融大厦) > 0
+		SPECIAL_TAX += RESULT:1
+        BUILDING_TEXT = BUILDING_TEXT_金融大厦(COUNTRY_ID)
+    ENDIF
+	IF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID, 建造物_度假区) > 0
+		SPECIAL_TAX += RESULT:1
+        BUILDING_TEXT = BUILDING_TEXT_度假区(COUNTRY_ID,RESULT:1)
+    ENDIF
+    IF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID,建造物_奴隶市场) > 0
+        SPECIAL_TAX += 500 * RESULT:1
+        BUILDING_TEXT = BUILDING_TEXT_奴隶市场_2(COUNTRY_ID)
+    ENDIF
+
+    IF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID,建造物_专业招募所) > 0
+        SPECIAL_TAX += 500 * RESULT:1
+        BUILDING_TEXT = BUILDING_TEXT_专业招募所_2(COUNTRY_ID)
+    ENDIF
+    IF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID,建造物_独占奴隶市场) > 0
+        SPECIAL_TAX += 2000 * RESULT:1
+        BUILDING_TEXT = BUILDING_TEXT_独占奴隶市场_2(COUNTRY_ID)
+    ENDIF
+
+    IF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID, 建造物_NFT市场) > 0
+		SPECIAL_TAX += RESULT:1 * 300
+        BUILDING_TEXT = BUILDING_TEXT_NFT市场_2(COUNTRY_ID)
+    ENDIF
+    SPECIAL_TAX = SPECIAL_TAX - SLG_BUILDING_DECREASE_MONEY(COUNTRY_ID)
+    RETURNF SPECIAL_TAX
+
+@SLG_BUILDING_TURNEND_ADD_MASTER_MONEY
+    #DIM COUNTRY_ID
+    COUNTRY_ID = CFLAG:MASTER:所属
+    IF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID, 建造物_金融大厦) > 0
+		SELECTCASE RAND:5
+            CASE 0
+                PRINTFORML 别人恐惧我贪婪！%ANAME(MASTER)%一波ALL IN成功，获取了大量资金
+                LOCAL:0 = 50000
+            CASE 1
+                PRINTFORML %ANAME(MASTER)%把工资存入银行中，获取了利息
+                LOCAL:0 = CALC_SALARY()*1/10
+            CASE 2
+                PRINTFORML 股市小涨，%ANAME(MASTER)%获得了少量资金
+                LOCAL:0 = 5000
+            CASE 3
+                PRINTFORML 在帮助雇主投资成功后，%ANAME(MASTER)%收入了一笔佣金
+                LOCAL:0 = 10000
+            CASE 4
+                PRINTFORML 股市大跌，%ANAME(MASTER)%只能坐着祈祷……
+                LOCAL:0 = 0
+        ENDSELECT
+        ;MONEY += LOCAL:0
+        CALL ADD_MONEY((LOCAL:0))
+        PRINTFORML 所持金＋{LOCAL:0}（现在:{MONEY}）
+    ENDIF
+    IF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID, 建造物_雾雨魔法店) > 0
+        ;MONEY += 10000
+        ;回合末个人收入 2000
+        CALL ADD_MONEY((2000))
+        BUILDING_TEXT = BUILDING_TEXT_雾雨魔法店(COUNTRY_ID)
+        PRINTFORML 所持金＋{2000}（现在:{MONEY}）
+    ENDIF
+
+
+@SLG_BUILDING_DECREASE_MONEY(COUNTRY_ID)
+    #FUNCTION
+    #DIM 外来人_COUNTRY_ID
+    #DIM COUNTRY_ID
+    外来人_COUNTRY_ID = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_外来人)
+
+    SIF !IS_COUNTRY(外来人_COUNTRY_ID)
+        RETURNF 0
+    SIF 外来人_COUNTRY_ID == COUNTRY_ID
+        RETURNF 0
+    ;NFT市场是外来人专属,须查外来人势力(查被扣国自己会恒不触发)
+    IF CHECK_BUILDING_FUNCTION_SELECT(-1,外来人_COUNTRY_ID,建造物_NFT市场) > 0
+        LOCAL = RESULT:1
+        BUILDING_TEXT = BUILDING_TEXT_NFT市场_1(COUNTRY_ID)
+        ;金额按天数解锁,上限=座数×100(MIN(...,0) 会让金额恒≤0,等于从不扣钱)
+        RETURNF MIN(1000 * MAX((DAY-10) / 10 * 10, 0),LOCAL * 100)
+    ENDIF
+    RETURNF 0

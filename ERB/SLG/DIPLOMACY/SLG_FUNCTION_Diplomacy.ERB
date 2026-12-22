@@ -1,0 +1,207 @@
+﻿;================================================
+;外交重置：关系推导与旧档迁移
+;阶段 0：只提供推导与迁移，不接管现有逻辑
+;================================================
+
+;------------------------------------------------
+;关系码（唯一推导入口）
+;0 战争 / 1 停战 / 2 和平 / 3 同盟 / 4 阵营
+;5 自身 / 6 从属(我是宗主方) / 7 从属(我是附庸方)
+;※战争是默认状态，而且是永久的：没有同盟/阵营/从属/停战/议和，就是战争。
+;  战争不记回合，也不会自己结束；结束时只会变成停战(1)。
+;  2 和平只在显式议和（COUNTRY_PEACE）时出现，不靠"没填就是和平"。
+;※顺序按 30 卷 9.11b：阵营关系必须先于从属判定，
+;  否则敌对阵营里的附庸会返回 6 而不是 0，阵营敌对覆盖不到附庸。
+;------------------------------------------------
+@GET_RELATION(ARG:0, ARG:1)
+#FUNCTION
+#DIM 甲阵营
+#DIM 乙阵营
+	IF ARG:0 == ARG:1
+		RETURNF 5
+	ENDIF
+
+	;1 阵营关系
+	甲阵营 = CAMP_OF:(ARG:0)
+	乙阵营 = CAMP_OF:(ARG:1)
+	;1a 阵营敌对 → 战争（覆盖停战/同盟/从属）
+	IF 甲阵营 > 0 && 乙阵营 > 0 && 甲阵营 != 乙阵营
+		IF CAMP_RELATION:(甲阵营):(乙阵营) == 阵营关系_敌对
+			RETURNF 0
+		ENDIF
+	ENDIF
+	;2 从属（优先于同阵营：附庸默认被宗主拉进同阵营，不能显示成「营」）
+	IF SOVEREIGN:(ARG:1) > 0 && SOVEREIGN:(ARG:1) == ARG:0
+		RETURNF 6
+	ENDIF
+	IF SOVEREIGN:(ARG:0) > 0 && SOVEREIGN:(ARG:0) == ARG:1
+		RETURNF 7
+	ENDIF
+	;3 同阵营
+	IF 甲阵营 > 0 && 甲阵营 == 乙阵营
+		RETURNF 4
+	ENDIF
+	;3b 阵营友好 → 停战
+	IF 甲阵营 > 0 && 乙阵营 > 0 && 甲阵营 != 乙阵营
+		IF CAMP_RELATION:(甲阵营):(乙阵营) == 阵营关系_友好
+			RETURNF 1
+		ENDIF
+	ENDIF
+
+	;5 同盟（双向矩阵 COUNTRY_ALLY，与停战同构）
+	IF COUNTRY_ALLY:(ARG:0):(ARG:1) != 0
+		RETURNF 3
+	ENDIF
+	;6 连邦（COUNTRY_Union_REFERENCE 同号）：成员互相视同永久同盟，原版如此
+	IF IS_SAME_UNION_F(ARG:0, ARG:1)
+		RETURNF 4
+	ENDIF
+
+	;7 战争 / 8 停战 / 9 和平
+	IF COUNTRY_WAR:(ARG:0):(ARG:1)
+		RETURNF 0
+	ENDIF
+	IF COUNTRY_TRUCE:(ARG:0):(ARG:1) != 0
+		RETURNF 1
+	ENDIF
+	IF COUNTRY_PEACE:(ARG:0):(ARG:1)
+		RETURNF 2
+	ENDIF
+	;默认：战争（永久）。旧缓存里 0 就是可攻击，这里是同一个意思
+	RETURNF 0
+
+;------------------------------------------------
+;关系的剩余期间（旧 TMP_COUNTRY_RELATION_TERM 的替代）
+;9999 = 永久 / N = 剩余回合 / 0 = 无期限概念（战争、和平、从属）
+;------------------------------------------------
+@GET_RELATION_TERM(ARG:0, ARG:1)
+#FUNCTION
+#DIM 关系
+#DIM 槽
+#DIM 期
+
+关系 = GET_RELATION(ARG:0, ARG:1)
+IF GROUPMATCH(关系, 3, 4)
+	期 = COUNTRY_ALLY:(ARG:0):(ARG:1)
+	IF 期 != 0
+		RETURNF 期 == -1 ? 9999 # 期
+	ENDIF
+	RETURNF 9999
+ENDIF
+IF 关系 == 1
+	期 = COUNTRY_TRUCE:(ARG:0):(ARG:1)
+	RETURNF 期 == -1 ? 9999 # 期
+ENDIF
+RETURNF 0
+
+;------------------------------------------------
+;旧档迁移：旧数据 → 新变量
+;每个存档只做一次，由 @UPDATE 调用
+;本阶段迁好感、敌对度、侵略度、威望；条约类在阶段 3 追加
+;------------------------------------------------
+@DIPLOMACY_MIGRATE_LEGACY
+	LOCAL = 0
+	LOCAL:1 = 0
+	LOCAL:2 = 0
+	LOCAL:3 = 0
+	LOCAL:4 = 0
+
+	IF DIPLOMACY_MIGRATED
+		RETURN
+	ENDIF
+
+	FOR LOCAL, 0, MAX_COUNTRY
+		IF COUNTRY_BOSS:(LOCAL) < 1
+			CONTINUE
+		ENDIF
+		COUNTRY_AGGRESSION:(LOCAL) = 50
+		COUNTRY_PRESTIGE:(LOCAL) = 0
+		LOCAL:1 = GET_COUNTRY_BOSS(LOCAL)
+
+		FOR LOCAL:2, 0, MAX_COUNTRY
+			IF COUNTRY_BOSS:(LOCAL:2) < 1
+				CONTINUE
+			ENDIF
+			LOCAL:3 = GET_COUNTRY_BOSS(LOCAL:2)
+			;REL_LIKE/X:Y = X 对 Y
+			LOCAL:4 = REL_LIKE:(LOCAL:1):(LOCAL:3) - REL_HATE:(LOCAL:1):(LOCAL:3)
+			COUNTRY_FAVOR:(LOCAL):(LOCAL:2) = LIMIT(LOCAL:4, 好感最小, 好感最大)
+			;旧代码读的是「对象国」的标量，所以下标取 LOCAL:2
+			COUNTRY_HOSTILITY:(LOCAL):(LOCAL:2) = LIMIT(DIPLOMACY_HATE:(LOCAL:2), 敌对度最小, 敌对度最大)
+			;默认状态是战争：旧模型里没结盟没停战就是可攻击，这里如实登记
+			;只在迁移这一次写，之后由撕约/停战改写
+			COUNTRY_WAR:(LOCAL):(LOCAL:2) = 1
+			;新表初值 0：直接值保留旧实际值，总量不变，第一回合起缓慢漂移
+			COUNTRY_FAVOR_BASE:(LOCAL):(LOCAL:2) = 0
+			COUNTRY_HOSTILITY_BASE:(LOCAL):(LOCAL:2) = 0
+		NEXT
+	NEXT
+
+	DIPLOMACY_MIGRATED = 1
+	RETURN
+
+;-------------------------------------------------
+;单国投影：新层（唯一真源）→ 旧层
+;旧层是三态：>1 = 附庸(2/3/4) / 1 = 宗主(有附庸、自身非附庸) / 0 = 无关
+;条约槽 _REFERENCE:(目标国):1 不投影（归条约矩阵，01-B 处理）
+;-------------------------------------------------
+@DIPLO_SYNC_VASSAL_COUNTRY(目标国)
+#DIM 目标国
+
+IF !INRANGE(目标国, 0, MAX_COUNTRY - 1)
+	RETURN
+ENDIF
+IF SOVEREIGN:(目标国) > 0
+	COUNTRY_Protectorate:(目标国) = 附庸_旧层码(VASSAL_TYPE:(目标国))
+	COUNTRY_Protectorate_REFERENCE:(目标国):0 = 附庸_旧层码(VASSAL_TYPE:(目标国))
+	COUNTRY_Protectorate_REFERENCE:(目标国):2 = SOVEREIGN:(目标国)
+ELSEIF IS_SUZERAIN(目标国)
+	COUNTRY_Protectorate:(目标国) = 1
+	COUNTRY_Protectorate_REFERENCE:(目标国):0 = 1
+	COUNTRY_Protectorate_REFERENCE:(目标国):2 = 0
+ELSE
+	COUNTRY_Protectorate:(目标国) = 0
+	COUNTRY_Protectorate_REFERENCE:(目标国):0 = 0
+	COUNTRY_Protectorate_REFERENCE:(目标国):2 = 0
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;全表投影：新从属字段 → 旧存储
+;阶段 3 起新层是唯一真源，旧层只留读取兼容
+;-------------------------------------------------
+@DIPLO_SYNC_VASSAL_ALL
+#DIM 循环国
+
+FOR 循环国, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(循环国)
+		CONTINUE
+	ENDIF
+	;宗主国已灭，新边不能悬空
+	IF SOVEREIGN:(循环国) > 0 && !IS_COUNTRY(SOVEREIGN:(循环国))
+		CALL CLEAR_VASSAL(循环国)
+	ENDIF
+	CALL DIPLO_SYNC_VASSAL_COUNTRY(循环国)
+NEXT
+RETURN
+
+;------------------------------------------------
+;是否拥有附庸（旧 COUNTRY_Protectorate == 1 的替代）
+;------------------------------------------------
+@IS_SUZERAIN(国)
+#FUNCTION
+#DIM 国
+#DIM 扫描
+
+IF !INRANGE(国, 0, MAX_COUNTRY - 1)
+	RETURNF 0
+ENDIF
+FOR 扫描, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(扫描)
+		CONTINUE
+	ENDIF
+	IF SOVEREIGN:(扫描) == 国 && 扫描 != 国
+		RETURNF 1
+	ENDIF
+NEXT
+RETURNF 0

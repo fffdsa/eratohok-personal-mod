@@ -1,0 +1,104 @@
+﻿
+;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_10202_TROOP_0_EXIST
+RETURN 1
+
+@SKILL_10202_TROOP_0_NAME
+RESULTS = 相互理解的交响曲
+
+;レベルは1-5まで
+@SKILL_10202_TROOP_0_LEVEL
+RETURN 5
+
+;对象选择
+@SKILL_10202_TROOP_0_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动判定
+@SKILL_10202_TROOP_0_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+SIF !IS_COUNTRY(对象势力)
+	RETURN 0
+RETURN 1
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_10202_TROOP_0_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_10202_TROOP_0_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 交战相手方势力
+对象侧 = !发动侧
+
+IF 对象部队 < 0
+	交战相手方势力 = CITY_OWNER:对象势力
+	PRINTFORML %ANAME(发动者)%所弹奏的歌在%GET_RELAYNAME(对象势力)%处不停传唱…
+
+	TIMES BATTLE_DEF:发动侧, 1.40
+	CALL DIPLOMACY_IMPROVE_RELATION(交战相手方势力, 666)
+ELSE
+	交战相手方势力 = 对象势力
+	PRINTFORML %ANAME(发动者)%所弹奏的歌响彻战场…
+
+	TIMES BATTLE_DEF:发动侧, 1.40
+	CALL DIPLOMACY_IMPROVE_RELATION(交战相手方势力, 666)
+
+ENDIF
+
+@SKILL_10202_TROOP_0_EXPLANATION
+RESULTS = 增加自己部队的防御、提高在对手势力中的好感度。
+
+@SKILL_10202_TROOP_0_NO_LEARN_INIT
+@SKILL_10202_TROOP_0_CANT_LEARN_FROM_SHOP
+@SKILL_10202_TROOP_0_CANT_TELL
+
+
+@SKILL_10202_TROOP_0_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1000

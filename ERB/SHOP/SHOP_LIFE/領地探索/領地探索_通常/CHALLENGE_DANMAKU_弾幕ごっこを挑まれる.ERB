@@ -1,0 +1,50 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_CHALLENGE_DANMAKU_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_CHALLENGE_DANMAKU_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_CHALLENGE_DANMAKU(对象)
+#DIM 对象
+PRINTFORML 走在路上的时候、突然被流浪的妖怪发起了弹幕挑战
+PRINTFORML 如果赢了的话就得到钱……
+PRINTL
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "武斗"))
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "知略"))
+CALL ASK_YN("接受", "拒绝")
+IF RESULT == 1
+	PRINTFORML 没那么多时间
+	PRINTFORML 拒绝了
+	RETURN 1
+ENDIF
+
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF LIMIT(ABL:对象:武斗 + ABL:对象:知略, 75, 150) > RAND:150
+	PRINTFORML 漂亮的胜利了！
+	PRINTFORML 赢了比试让自己更加自信了
+	CALL ICPRINT("获得了赏金<5000>金", "L", カラー_注意)
+	CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:80 + 60, 1)
+	CALL PRINT_ADD_EXP(对象, "知略经验值",RAND:80 + 60, 1)
+	;MONEY += 5000
+	CALL ADD_MONEY((5000))
+	RETURN 1
+ENDIF
+
+PRINTFORML 居然输了
+PRINTFORMW 输给流浪的妖怪失去信心了…
+CALL ADD_COOLTIME(对象:0, 2)
+RETURN 1

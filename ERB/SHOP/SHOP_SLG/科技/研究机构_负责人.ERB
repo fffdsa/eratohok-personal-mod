@@ -1,0 +1,47 @@
+﻿;-------------------------------------------------
+;研究机构・负责人变更（原样搬出）
+;-------------------------------------------------
+@Colonial_Office_university_RESEARCHER
+#DIM 担当者候补
+
+PRINTFORML 要让谁来当负责人？(不能选择「操作角色」)
+;TranslatedMark 谁を担当者にしますか？(「操作キャラクター」は选择できません)
+PRINTFORML 负责人的能力值会影响每回合的研究点收入
+;TranslatedMark 担当者の能力值によって月ごとの研究ポイント收入が上下します
+CALL SINGLE_DRAWLINE
+CALL SELECT_CHARA_LIST_ONLY_LOGIC_SLG("university_RESEARCHER", "university_RESEARCHER")
+担当者候补 = RESULT
+IF RESULT == -1
+	PRINTFORMW 返回
+	;TranslatedMark 戻ります
+	REDRAW 1
+	RETURN 0
+ENDIF
+
+RESEARCHER_UNION = 担当者候补
+PRINTFORMW %ANAME(担当者候补)%成为了负责人
+;TranslatedMark %ANAME(担当者候补)%を担当者にしました
+
+;ミッション达成
+IF ACHIEVEMENT_MISSION:8 == 1
+	ACHIEVEMENT_MISSION:8 = 2
+	SETCOLOR カラー_注意
+	PRINTL 任务完成!
+	;TranslatedMark ミッション达成!
+	RESETCOLOR
+	WAIT
+ENDIF
+
+RETURN
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_university_RESEARCHER(对象)
+#DIM 对象
+RETURN CFLAG:对象:所属 == CFLAG:MASTER:所属 && !IS_ANIMAL(对象) && CFLAG:对象:行动不能状态 != 行动不能_子供 && 对象 != MASTER
+
+@SELECT_CHARA_LIST_SELECT_LOGIC_university_RESEARCHER(对象)
+#DIM 对象
+RETURN IS_FREE(对象) && CFLAG:对象:捕虏先 == 0
+
+;-------------------------------------------------
+;「研究を共有する」
+;-------------------------------------------------

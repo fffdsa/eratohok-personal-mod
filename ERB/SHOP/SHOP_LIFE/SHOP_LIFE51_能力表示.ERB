@@ -1,0 +1,246 @@
+﻿;-------------------------------------------------
+;「能力表示」の名称
+;-------------------------------------------------
+@SHOP_LIFE_NAME51
+RESULTS:0 '= "能力表示"
+
+;-------------------------------------------------
+;「能力表示」の选择可否
+;-------------------------------------------------
+@SHOP_LIFE_CHECK51
+RETURN 1
+
+;-------------------------------------------------
+;「能力表示」の选择可能キャラ存在判定
+;-------------------------------------------------
+@SHOP_LIFE_CHECKCHARA51(ARG:0)
+CALL SHOP_LIFE_CHECKCHARA_NOURYOKU(ARG:0)
+RETURN RESULT
+
+;-------------------------------------------------
+;「能力表示」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY51
+FLAG:据点フェイズページ = 1
+FLAG:夜这い = 0
+RETURN 0
+
+;-------------------------------------------------
+;「能力表示」の右カラムキャラリスト１のボタン（关数未指定なら选择中色なし表示）
+;-------------------------------------------------
+@SHOP_LIFE_LIST1_BUTTON51(ARG:0, ARG:1)
+;キャラ, 选择中カラー表示フラグ, ボタン番号に追加する数值, CHECKCHARAの戻り值, 行动济みマークをオフにするフラグ
+CALL COLUMN_RIGHT_CHARALIST_BUTTON(ARG:0, CFLAG:(ARG:0):闺に呼ぶで选择中, SHOP_LIFE_LIST1_ADD_INPUT, ARG:1, 1)
+RETURN 0
+
+;-------------------------------------------------
+;「能力表示」の右カラム表示处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY_SHOW51
+;タイトル
+CALL COLUMN_RIGHT_TITLE("对象者选择", "0", "1", "0", "0")
+CALL COLUMN_RIGHT_PRINTL
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+PRINTBUTTON @"[%CHARALIST_MODE(), MAX_CHARANAME_LENGTH, LEFT%]", 1
+PRINTPLAIN   
+PRINTBUTTON @"[%"能力一览表示", MAX_CHARANAME_LENGTH, LEFT%]", 2
+;中栏 = 19 + 2 + 19 = 40 列
+CALL COLUMN_RIGHT_PRINTL(40)
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+;中栏角色行 = (40 + 2) × 2 - 2 = 82 列
+CALL COLUMN_RIGHT_CHARALIST(2, 1, 40)
+RETURN
+
+;-------------------------------------------------
+;「能力表示」の右カラムボタンの入力处理补佐
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY_SUB51(ARG:0)
+;能力表示フィルタ
+IF ARG:0 == 1
+	FLAG:能力表示フィルタ = ROUND_INCREMENT(FLAG:能力表示フィルタ, 0, 3)
+	RETURN 0
+;能力一览表示
+ELSEIF ARG:0 == 2
+	;SIF FLAG:据点フェイズ选择コマンド == 51 || FLAG:泛用武将カウント == 1025
+	CALL SHOP_LIFE_CHARA_TABLE
+ENDIF
+
+;-------------------------------------------------
+;「能力表示」のリスト１入力处理
+;-------------------------------------------------
+@SHOP_LIFE_USERSHOP51(ARG:0)
+;SHOW_INFOの初期画面を基本情报にする
+CALL CREATE_SELECTOR_SORT_LIST
+LOCAL:1 = 0
+FLAG:能力表示モード = 0
+FOR LOCAL, 0, CHARANUM
+	SIF SHOP_CHARA_LIST:(LOCAL) == -1
+		CONTINUE
+	TRYCALLFORM SHOP_LIFE_CHECKCHARA{FLAG:据点フェイズ选择コマンド}(SHOP_CHARA_LIST:(LOCAL))
+	IF !RESULT
+		SHOP_CHARA_LIST:LOCAL = -1
+		CONTINUE
+	ENDIF
+NEXT
+CALL SHOW_INFO_WITH_UI(ARG:0, 1)
+REDRAW 1
+RETURN 1
+
+;-------------------------------------------------
+;「能力表示」のメニュー表示で使用フィルタリングのモード文字列
+;-------------------------------------------------
+@CHARALIST_MODE
+#FUNCTIONS
+SELECTCASE FLAG:能力表示フィルタ
+	CASE 0
+		RETURNF "士官+捕虏+友好"
+	CASE 1
+		RETURNF "士官"
+	CASE 2
+		RETURNF "士官+捕虏"
+	CASE 3
+		RETURNF "全员表示"
+ENDSELECT
+
+;-------------------------------------------------
+;「能力表示」の处理
+;ARG:0=对象のキャラ番号、ARG:1=ページ移动を许可するかどうか
+;-------------------------------------------------
+@SELECTED_SHOWDATA(ARG:0, ARG:1 = 0)
+#DIM 现好みLV
+#DIM 经验数
+
+PRINTBUTTON " 9[取消]", 9
+PRINT   
+CALL PRINTBUTTON_EX(" 0[基本情报]", 0, 1, FLAG:能力表示モード == 0)
+IF ARG:0 == MASTER
+	SETCOLOR カラー_选择不可
+	PRINTFORM  1[性癖设定]
+	RESETCOLOR
+ELSE
+	CALL PRINTBUTTON_EX(" 1[性癖设定]", 1, 1, FLAG:能力表示モード == 1)
+ENDIF
+CALL PRINTBUTTON_EX(" 2[能力详细]", 2, 1, FLAG:能力表示モード == 2)
+CALL PRINTBUTTON_EX(" 3[妊娠记录]", 3, 1, FLAG:能力表示モード == 3)
+CALL PRINTBUTTON_EX(" 4[技能表示]", 4, 1, FLAG:能力表示モード == 4)
+IF ARG:1
+	PRINTL
+	PRINTBUTTON " 7[前一角色]", 7
+	PRINTBUTTON " 8[下一角色]", 8
+ENDIF
+PRINTL 
+
+$INPUT_LOOP
+INPUT 9
+
+IF FLAG:能力表示モード == 1
+	;「性癖设定」专用の入力处理
+	IF RESULT == 101
+		FLAG:性癖设定ページ数 --
+		RETURN 1
+	ELSEIF RESULT == 102
+		FLAG:性癖设定ページ数 ++
+		RETURN 1
+	ELSEIF RESULT >= 1000 && RESULT < 1900
+		现好みLV = COM_TENDENCY:(ARG:0):(RESULT - 1000)
+		经验数 = COM_EXP:(ARG:0):(RESULT - 1000) /10
+		IF (现好みLV == 0 && 经验数 >= 10) || (现好みLV == 1 && 经验数 >= 35) || (现好みLV == 2 && 经验数 >= 100)
+			COM_TENDENCY:(ARG:0):(RESULT - 1000) ++
+		ENDIF
+		RETURN 1
+	ELSEIF RESULT >= 2000 && RESULT < 2900
+		IF COM_TENDENCY:(ARG:0):(RESULT - 2000) >= 1
+			COM_TENDENCY:(ARG:0):(RESULT - 2000) --
+		ENDIF
+		RETURN 1
+	ELSEIF RESULT == 3000 || RESULT == 4000 || RESULT == 5000 || RESULT == 6000 || RESULT == 7000 || RESULT == 8000
+		CALL 性癖一括变更(ARG,RESULT)
+		RETURN 1
+	ENDIF
+ENDIF
+
+IF RESULT == 9
+	RETURN 0
+ELSEIF RESULT >= 0 && RESULT <= 4 && FLAG:能力表示モード != RESULT && !(RESULT == 1 && ARG:0 == MASTER)
+	FLAG:能力表示モード = RESULT
+	RETURN 1
+ELSEIF RESULT == 7 && ARG:1
+	RETURN 2
+ELSEIF RESULT == 8 && ARG:1
+	RETURN 3
+;★
+ELSEIF RESULT == 1000
+	FLAG:能力表示モード = 10
+	RETURN 1
+ENDIF
+
+CLEARLINE 1
+GOTO INPUT_LOOP
+
+
+;-------------------------------------------------
+;「能力表示」の处理「性癖设定」の一括指定
+;性癖の一括上升・下降 ARG=キャラ番号 ARG:1
+;-------------------------------------------------
+@性癖一括变更(ARG,ARG:1)
+#DIM 现好みLV
+#DIM 经验数
+SELECTCASE ARG:1
+	CASE 10000
+		FOR LOCAL,0,1000
+			$LOOP
+			现好みLV = COM_TENDENCY:(ARG:0):LOCAL
+			经验数 = COM_EXP:(ARG:0):LOCAL / 10
+			IF TRAINNAME:LOCAL == ""
+				CONTINUE
+			ELSEIF (现好みLV == 0 && 经验数 >= 10) || (现好みLV == 1 && 经验数 >= 35) || (现好みLV == 2 && 经验数 >= 100)
+				COM_TENDENCY:(ARG:0):LOCAL ++
+				SIF COM_TENDENCY:(ARG:0):LOCAL < 2
+					GOTO LOOP
+			ENDIF
+		NEXT
+	CASE 11000
+		FOR LOCAL,0,1000
+			SIF COM_TENDENCY:(ARG:0):LOCAL
+				COM_TENDENCY:(ARG:0):LOCAL --
+		NEXT
+	CASE 12000
+		FOR LOCAL,1000,2000
+			$LOOP2
+			现好みLV = COM_TENDENCY:(ARG:0):LOCAL
+			经验数 = COM_EXP:(ARG:0):LOCAL / 10
+			IF TRAINNAME:(LOCAL - 1000)== ""
+				CONTINUE
+			ELSEIF (现好みLV == 0 && 经验数 >= 10) || (现好みLV == 1 && 经验数 >= 35) || (现好みLV == 2 && 经验数 >= 100)
+				COM_TENDENCY:(ARG:0):LOCAL ++
+				SIF COM_TENDENCY:(ARG:0):LOCAL < 2
+					GOTO LOOP2
+			ENDIF
+		NEXT
+	CASE 13000
+		FOR LOCAL,1000,2000
+			SIF COM_TENDENCY:(ARG:0):LOCAL
+				COM_TENDENCY:(ARG:0):LOCAL --
+		NEXT
+	CASE 14000
+		FOR LOCAL,2000,2999
+			$LOOP3
+			现好みLV = COM_TENDENCY:(ARG:0):LOCAL
+			经验数 = COM_EXP:(ARG:0):LOCAL / 10
+			IF TRAINNAME:(LOCAL - 2000)== ""
+				CONTINUE
+			ELSEIF (现好みLV == 0 && 经验数 >= 10) || (现好みLV == 1 && 经验数 >= 35) || (现好みLV == 2 && 经验数 >= 100)
+				COM_TENDENCY:(ARG:0):LOCAL ++
+				SIF COM_TENDENCY:(ARG:0):LOCAL < 2
+					GOTO LOOP3
+			ENDIF
+		NEXT
+	CASE 15000
+		FOR LOCAL,2000, 2999
+			SIF COM_TENDENCY:(ARG:0):LOCAL
+				COM_TENDENCY:(ARG:0):LOCAL --
+		NEXT
+ENDSELECT
+

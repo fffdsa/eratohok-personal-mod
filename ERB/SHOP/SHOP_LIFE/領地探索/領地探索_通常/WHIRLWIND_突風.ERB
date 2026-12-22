@@ -1,0 +1,27 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_WHIRLWIND_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_WHIRLWIND_DECISION(对象)
+#DIM 对象
+RETURN IS_FEMALE(对象)
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_WHIRLWIND(对象)
+#DIM 对象
+PRINTFORMW 呼呼！
+PRINTFORML 在郊外散步时突然吹起一阵大风
+PRINTFORML 衣服被吹起来了、赶紧的按了下去
+PRINTFORML ……好像被路上的其他人看见了
+CALL PRINT_ADD_EXP(对象, "露出经验值", 3)
+
+RETURN 1

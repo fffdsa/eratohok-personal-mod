@@ -1,0 +1,93 @@
+﻿@KOJO_DAILY_K6_TAIKYOKUKEN_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K6_TAIKYOKUKEN_RATE(对象)
+#DIM 对象
+RETURN 35
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K6_TAIKYOKUKEN_DECISION(对象)
+#DIM 对象
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K6_TAIKYOKUKEN_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K6_TAIKYOKUKEN(对象)
+#DIM 对象
+#DIM 经验值
+
+IF CSTR:MASTER:99 == "レミリア"
+	LOCALS:0 = 大小姐
+ELSEIF CSTR:MASTER:99 == "パチュリー"
+	LOCALS:0 = %ANAME(MASTER)%大人
+ELSE
+	LOCALS:0 = %ANAME(MASTER)%桑
+ENDIF
+
+
+
+IF KDVAR:对象:美铃_太极拳 == 0
+	PRINTFORML %ANAME(MASTER)%散步的时候、在庭院看到了摆出了怪异动作的%ANAME(对象)%
+	;SHOW_IMAGE ai_k6_e2_1
+	CALL SHOW_IMAGE("ai_k6_e2_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW 想着到底在干什么、对方好像注意到了这边、打了个招呼
+	PRINTFORMW 「%LOCALS:0%。怎么了？　一直盯着我看」
+	PRINTFORMW 「这是什么？　这是太极拳啊、从古代流传下来经过了改编的拳法、像健康体操一样的东西」
+	PRINTFORMW 「%LOCALS:0%要一起来么？　做完之后心情也会变好的」
+	PRINTFORML 原来如此、刚好最近有些运动不足、要不要试试……
+ELSE
+	PRINTFORML %ANAME(MASTER)%散步的时候、看到%ANAME(对象)%正在打太极拳
+	;SHOW_IMAGE ai_k6_e2_1
+	CALL SHOW_IMAGE("ai_k6_e2_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORML 「啊、%LOCALS:0%。要一起打太极拳么？」
+ENDIF
+PRINTFORML
+CALL ASK_YN("试试看", "现在没空")
+IF RESULT == 0
+	SELECTCASE RAND:100
+		CASE IS < 40
+			经验值 = GET_EXP(GETNUM(ABL, "武斗"))
+		CASE IS < 70
+			经验值 = GET_EXP(GETNUM(ABL, "防卫"))
+		CASE IS < 90
+			经验值 = GET_EXP(GETNUM(ABL, "知略"))
+		CASEELSE
+			经验值 = GET_EXP(GETNUM(ABL, "政治"))
+	ENDSELECT
+	PRINTFORML 和%ANAME(对象)%一起练习了太极拳！
+	CALL PRINT_ADD_EXP(MASTER, EXPNAME:经验值,RAND:50 + 10, 1)
+	PRINTFORMW 「呼、总之、就是这样的东西」
+	PRINTFORMW 「我偶尔会在这里打太极拳、如果还想试试的话就过来吧！」
+	PRINTFORMW 身体变的更加舒畅、可以努力工作了……
+ELSE
+	PRINTFORMW 「哎呀、太可惜了、那么下次再聊吧」
+	PRINTFORMW 很遗憾但是现在很忙。拒绝了%ANAME(对象)%的邀请……
+ENDIF
+
+CALL TRAIN_AUTO_ABLUP(对象)
+
+KDVAR:对象:美铃_太极拳 = 1
+
+RETURN 1

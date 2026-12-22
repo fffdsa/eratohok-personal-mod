@@ -1,0 +1,100 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_170_PERSONAL_3_EXIST
+RETURN 1
+
+@SKILL_170_PERSONAL_3_NAME
+RESULTS = 灭杀龙王的公主
+
+;レベルは1-5まで
+@SKILL_170_PERSONAL_3_LEVEL
+RETURN 5
+
+;对象选择
+@SKILL_170_PERSONAL_3_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动判定
+@SKILL_170_PERSONAL_3_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 随机池,10
+对象侧 = !发动侧
+随机池 = 0
+FOR LOCAL,0,BATTLE_COMMANDER_NUM:对象侧
+
+	IF BATTLE_武斗パワー:对象侧:LOCAL < BATTLE_武斗パワー:发动侧:发动番号
+		随机池++
+		随机池:(随机池:0)= LOCAL
+	ENDIF
+NEXT
+SIF 随机池 == 0
+	RETURN 0
+COMBAT_SKILL_TARGET = 随机池:(RAND:(随机池:0) + 1)
+RETURN 1
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_170_PERSONAL_3_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_170_PERSONAL_3_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+
+PRINTFORML %ANAME(发动者)%无视了其他人,决定将%ANAME(BATTLE_COMMANDER:对象侧:COMBAT_SKILL_TARGET)%作为对手
+PRINTFORML ......
+PRINTFORML %ANAME(BATTLE_COMMANDER:对象侧:COMBAT_SKILL_TARGET)%受了重伤，不能战斗了！
+CALL BATTLE_KNOCKOUT(对象侧, COMBAT_SKILL_TARGET)
+
+
+@SKILL_170_PERSONAL_3_EXPLANATION
+RESULTS = 技能发动时，使武斗能力低于自身的敌方随机一名士官无法战斗。
+
+@SKILL_170_PERSONAL_3_CANT_TELL
+
+@SKILL_170_PERSONAL_3_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 500

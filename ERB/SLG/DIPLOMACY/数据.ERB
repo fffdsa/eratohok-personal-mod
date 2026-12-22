@@ -1,0 +1,1735 @@
+﻿;================================================
+;外交写入层（唯一出口）
+;每个函数返回 0 失败 / 1 成功，调用方必须检查
+;================================================
+
+;-------------------------------------------------
+;成立停战：清战争，写停战期限（双向）
+;期限  -1 永久 / N 剩余回合
+;-------------------------------------------------
+@MAKE_TRUCE(我方, 对方, 期限)
+#DIM 我方
+#DIM 对方
+#DIM 期限
+
+IF !IS_COUNTRY(我方) || !IS_COUNTRY(对方) || 我方 == 对方
+	RETURN 0
+ENDIF
+;旧调用方用 9999 表示永久，新层用 -1
+期限 = (期限 == 9999) ? -1 # 期限
+IF 期限 == 0
+	RETURN 0
+ENDIF
+
+COUNTRY_WAR:(我方):(对方) = 0
+COUNTRY_WAR:(对方):(我方) = 0
+COUNTRY_PEACE:(我方):(对方) = 0
+COUNTRY_PEACE:(对方):(我方) = 0
+COUNTRY_TRUCE:(我方):(对方) = 期限
+COUNTRY_TRUCE:(对方):(我方) = 期限
+
+;敌对度：停战成立是双向降温，两向各写一次（有向数据不许图省事只写一边）
+CALL SET_HOSTILITY(我方, 对方, 停战敌对度下降)
+CALL SET_HOSTILITY(对方, 我方, 停战敌对度下降)
+CALL 附庸外交_同步(我方)
+CALL 附庸外交_同步(对方)
+RETURN 1
+
+;-------------------------------------------------
+;国家好感（我方对对方），非对称
+;阶段 1 完成：真值源是 COUNTRY_FAVOR，不再读君主的 REL_*
+;-------------------------------------------------
+@GET_FAVOR(我方, 对方)
+#FUNCTION
+#DIM 我方
+#DIM 对方
+
+IF !IS_COUNTRY(我方) || !IS_COUNTRY(对方) || 我方 == 对方
+	RETURNF 0
+ENDIF
+;判定/显示一律读 直接 + 基准；直接值由事件写，基准值只在回合末漂移
+RETURNF LIMIT(COUNTRY_FAVOR:(我方):(对方) + COUNTRY_FAVOR_BASE:(我方):(对方), 好感最小, 好感最大)
+
+;-------------------------------------------------
+;国家好感显示值(-100..100 的整数,内部两位小数 → ÷100)
+;所有界面/文案一律走这个口,不直接印内部值
+;-------------------------------------------------
+@GET_FAVOR_DISPLAY(我方, 对方)
+#FUNCTION
+#DIM 我方
+#DIM 对方
+
+RETURNF GET_FAVOR(我方, 对方) / 100
+
+;-------------------------------------------------
+;内部值 → 显示值（界面预览用）
+;内部值是外交好感的唯一单位：100 = 显示 1 点
+;-------------------------------------------------
+@好感_显示(内部值)
+#FUNCTION
+#DIM 内部值
+
+RETURNF 内部值 / 100
+
+;-------------------------------------------------
+;国家好感增量（写 COUNTRY_FAVOR，有向）
+;君主的 REL_LIKE/HATE 只服务个人层，不再由这里维护
+;-------------------------------------------------
+@SET_FAVOR(我方, 对方, 增量)
+#DIM 我方
+#DIM 对方
+#DIM 增量
+#DIM 总
+#DIM 直
+
+IF !IS_COUNTRY(我方) || !IS_COUNTRY(对方) || 我方 == 对方
+	RETURN 0
+ENDIF
+;势力间效果：只削正向获得；在唯一写入口做，直写路径不再漏乘
+IF 增量 > 0
+	增量 = 增量 * 效果_势力间_乘数(我方, 对方, 效果_势力间好感获得) / 10000
+	;声誉受损（修正集，挂在获得好感的目标国身上）：他国对之好感获得 -10%
+	增量 = 增量 * (10000 + 效果_取动作型(对方, 效果_声誉受损)) / 10000
+ENDIF
+;总好感按上下限截断；直写部分顶到边界时，把差额从基准里扣/补，保证总好感可达 ±100
+总 = LIMIT(COUNTRY_FAVOR:(我方):(对方) + COUNTRY_FAVOR_BASE:(我方):(对方) + 增量, 好感最小, 好感最大)
+直 = 总 - COUNTRY_FAVOR_BASE:(我方):(对方)
+IF 直 < 好感最小
+	COUNTRY_FAVOR:(我方):(对方) = 好感最小
+	COUNTRY_FAVOR_BASE:(我方):(对方) = 总 - 好感最小
+ELSEIF 直 > 好感最大
+	COUNTRY_FAVOR:(我方):(对方) = 好感最大
+	COUNTRY_FAVOR_BASE:(我方):(对方) = 总 - 好感最大
+ELSE
+	COUNTRY_FAVOR:(我方):(对方) = 直
+ENDIF
+RETURN 1
+
+;-------------------------------------------------
+;旧层兼容投影：新六类型 → 旧 2 保护国 / 3 殖民地 / 4 傀儡国
+;-------------------------------------------------
+@附庸_旧层码(类型)
+#FUNCTION
+#DIM 类型
+SELECTCASE 类型
+CASE 1, 4
+	RETURNF 4
+CASE 2, 5
+	RETURNF 3
+CASE 3, 6
+	RETURNF 2
+ENDSELECT
+RETURNF 2
+
+;-------------------------------------------------
+;建立/改写附庸边（唯一出口）
+;类型：1 直辖领 / 2 殖民地 / 3 自治领 / 4 傀儡国 / 5 附属国 / 6 保护国
+;期限 -1 永久 / N 剩余回合
+;-------------------------------------------------
+@SET_VASSAL(宗主, 附庸, 类型, 期限)
+#DIM 宗主
+#DIM 附庸
+#DIM 类型
+#DIM 期限
+#DIM 旧宗主
+
+IF !IS_COUNTRY(宗主) || !IS_COUNTRY(附庸) || 宗主 == 附庸
+	RETURN 0
+ENDIF
+IF !INRANGE(类型, 1, 6)
+	RETURN 0
+ENDIF
+IF 期限 == 0
+	RETURN 0
+ENDIF
+
+;换宗主时先退出旧宗主带来的联邦/阵营并断旧双边同盟
+旧宗主 = SOVEREIGN:(附庸)
+IF 旧宗主 > 0 && 旧宗主 != 宗主
+	IF IS_TREATY_UNI:(附庸)
+		CALL INIT_Union_RENOUNCE(附庸)
+	ENDIF
+	IF CAMP_OF:(附庸) > 0
+		CALL CAMP_DROP_MEMBER(CAMP_OF:(附庸), 附庸)
+	ENDIF
+	IF IS_COUNTRY(旧宗主)
+		COUNTRY_ALLY:(附庸):(旧宗主) = 0
+		COUNTRY_ALLY:(旧宗主):(附庸) = 0
+		CALL 同盟刷新派生(附庸)
+		CALL 同盟刷新派生(旧宗主)
+		CALL DIPLO_SYNC_VASSAL_COUNTRY(旧宗主)
+	ENDIF
+ENDIF
+
+;更换归属国时重置贡金/贡兵档位与通行权（只升降等级不重置）
+IF SOVEREIGN:(附庸) != 宗主
+	VASSAL_GOLD_LEVEL:(附庸) = 0
+	VASSAL_SOLDIER_LEVEL:(附庸) = 0
+	IF IS_COUNTRY(SOVEREIGN:(附庸))
+		COUNTRY_PASSAGE:(SOVEREIGN:(附庸)):(附庸) = 0
+		COUNTRY_PASSAGE:(附庸):(SOVEREIGN:(附庸)) = 0
+	ENDIF
+ENDIF
+SOVEREIGN:(附庸) = 宗主
+VASSAL_TYPE:(附庸) = 类型
+VASSAL_TERM:(附庸) = 期限
+TRYCALLFORM 附属类型_%TOSTR(类型)%(附庸)
+VASSAL_INDEP:(附庸) = 附属类型_初始独立度
+;旧层投影：附庸自身与宗主两国都要刷（宗主标记在对方身上）
+CALL DIPLO_SYNC_VASSAL_COUNTRY(附庸)
+CALL DIPLO_SYNC_VASSAL_COUNTRY(宗主)
+CALL CAMP_SYNC_VASSALS
+CALL 附庸外交_同步(宗主)
+IF 旧宗主 > 0 && 旧宗主 != 宗主 && IS_COUNTRY(旧宗主)
+	CALL 附庸外交_同步(旧宗主)
+ENDIF
+RETURN 1
+
+;-------------------------------------------------
+;解除附庸边
+;联邦没有成员表，由 SOVEREIGN 反推；最后一个附庸消失时清掉宗主的 FED_TYPE
+;-------------------------------------------------
+@CLEAR_VASSAL(附庸)
+#DIM 附庸
+#DIM 宗主
+
+IF !INRANGE(附庸, 0, MAX_COUNTRY - 1)
+	RETURN 0
+ENDIF
+宗主 = SOVEREIGN:(附庸)
+SOVEREIGN:(附庸) = 0
+VASSAL_TYPE:(附庸) = 0
+VASSAL_INDEP:(附庸) = 0
+VASSAL_TERM:(附庸) = 0
+VASSAL_GOLD_LEVEL:(附庸) = 0
+VASSAL_SOLDIER_LEVEL:(附庸) = 0
+SPECIALIZATION_Protectorate:(附庸) = 0
+CALL 附庸特化_同步(附庸)
+;解除附庸时退出因附庸身份被拉入的联邦与阵营（含灭国释出、换宗主等其它分支）
+IF IS_COUNTRY(附庸) && IS_TREATY_UNI:(附庸)
+	CALL INIT_Union_RENOUNCE(附庸)
+ENDIF
+IF IS_COUNTRY(附庸) && CAMP_OF:(附庸) > 0
+	CALL CAMP_DROP_MEMBER(CAMP_OF:(附庸), 附庸)
+ENDIF
+;解除后不再保留附庸期间的停战/和平，默认回到战争
+IF IS_COUNTRY(附庸) && IS_COUNTRY(宗主)
+	COUNTRY_TRUCE:(附庸):(宗主) = 0
+	COUNTRY_TRUCE:(宗主):(附庸) = 0
+	COUNTRY_PEACE:(附庸):(宗主) = 0
+	COUNTRY_PEACE:(宗主):(附庸) = 0
+	COUNTRY_WAR:(附庸):(宗主) = 1
+	COUNTRY_WAR:(宗主):(附庸) = 1
+ENDIF
+IF IS_COUNTRY(宗主)
+	COUNTRY_PASSAGE:(宗主):(附庸) = 0
+	COUNTRY_PASSAGE:(附庸):(宗主) = 0
+ENDIF
+IF IS_COUNTRY(宗主) && !IS_SUZERAIN(宗主)
+	FED_TYPE:(宗主) = 0
+ENDIF
+;旧层投影：两边都刷，宗主标记才不会残留
+CALL DIPLO_SYNC_VASSAL_COUNTRY(附庸)
+SIF IS_COUNTRY(宗主)
+	CALL DIPLO_SYNC_VASSAL_COUNTRY(宗主)
+CALL CAMP_SYNC_VASSALS
+CALL 附庸外交_解除(附庸)
+RETURN 1
+
+;-------------------------------------------------
+;附庸外交同步：附庸与第三国的同盟/停战边 = 宗主同边（只同步这两种）
+;跳过宗主自身、附庸自身、同门附庸；重复调用幂等
+;-------------------------------------------------
+@附庸外交_同步(宗主)
+#DIM 宗主
+#DIM 附庸
+#DIM 第三国
+#DIM 盟期
+#DIM 停期
+
+IF !INRANGE(宗主, 0, MAX_COUNTRY - 1) || !IS_COUNTRY(宗主)
+	RETURN 0
+ENDIF
+
+FOR 附庸, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(附庸) || 附庸 == 宗主 || SOVEREIGN:(附庸) != 宗主
+		CONTINUE
+	ENDIF
+	FOR 第三国, 0, MAX_COUNTRY
+		IF !IS_COUNTRY(第三国) || 第三国 == 宗主 || 第三国 == 附庸
+			CONTINUE
+		ENDIF
+		;同门附庸之间不镜像宗主关系
+		SIF SOVEREIGN:(第三国) == 宗主
+			CONTINUE
+		盟期 = COUNTRY_ALLY:(宗主):(第三国)
+		停期 = COUNTRY_TRUCE:(宗主):(第三国)
+		COUNTRY_ALLY:(附庸):(第三国) = 盟期
+		COUNTRY_ALLY:(第三国):(附庸) = 盟期
+		COUNTRY_TRUCE:(附庸):(第三国) = 停期
+		COUNTRY_TRUCE:(第三国):(附庸) = 停期
+	NEXT
+	CALL 同盟刷新派生(附庸)
+NEXT
+CALL INVALIDATE_RELATION_CACHE
+RETURN 1
+
+;-------------------------------------------------
+;附庸独立/解除从属后：清掉从宗主同步来的同盟/停战边
+;-------------------------------------------------
+@附庸外交_解除(附庸)
+#DIM 附庸
+#DIM 第三国
+
+IF !INRANGE(附庸, 0, MAX_COUNTRY - 1) || !IS_COUNTRY(附庸)
+	RETURN 0
+ENDIF
+
+FOR 第三国, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(第三国) || 第三国 == 附庸
+		CONTINUE
+	ENDIF
+	COUNTRY_ALLY:(附庸):(第三国) = 0
+	COUNTRY_ALLY:(第三国):(附庸) = 0
+	COUNTRY_TRUCE:(附庸):(第三国) = 0
+	COUNTRY_TRUCE:(第三国):(附庸) = 0
+NEXT
+CALL 同盟刷新派生(附庸)
+CALL INVALIDATE_RELATION_CACHE
+RETURN 1
+
+
+;-------------------------------------------------
+;敌对度增量（有向，负数合法，不许 MAX(值,0)）
+;-------------------------------------------------
+@SET_HOSTILITY(我方, 对方, 增量)
+#DIM 我方
+#DIM 对方
+#DIM 增量
+
+IF !IS_COUNTRY(我方) || !IS_COUNTRY(对方) || 我方 == 对方
+	RETURN 0
+ENDIF
+;只写直接值；基准值由回合末 @外交基准漂移_ALL 维护
+COUNTRY_HOSTILITY:(我方):(对方) = LIMIT(COUNTRY_HOSTILITY:(我方):(对方) + 增量, 敌对度最小, 敌对度最大)
+RETURN 1
+
+;-------------------------------------------------
+;敌对度读取：直接 + 基准（判定与显示唯一口）
+;-------------------------------------------------
+@GET_HOSTILITY(我方, 对方)
+#FUNCTION
+#DIM 我方
+#DIM 对方
+
+IF !IS_COUNTRY(我方) || !IS_COUNTRY(对方) || 我方 == 对方
+	RETURNF 0
+ENDIF
+RETURNF LIMIT(COUNTRY_HOSTILITY:(我方):(对方) + COUNTRY_HOSTILITY_BASE:(我方):(对方), 敌对度最小, 敌对度最大)
+
+;-------------------------------------------------
+;基准值读写（只给回合末漂移与调试用）
+;-------------------------------------------------
+@SET_FAVOR_BASE(我方, 对方, 增量)
+#DIM 我方
+#DIM 对方
+#DIM 增量
+
+IF !IS_COUNTRY(我方) || !IS_COUNTRY(对方) || 我方 == 对方
+	RETURN 0
+ENDIF
+COUNTRY_FAVOR_BASE:(我方):(对方) = LIMIT(COUNTRY_FAVOR_BASE:(我方):(对方) + 增量, 好感最小, 好感最大)
+RETURN 1
+
+@SET_HOSTILITY_BASE(我方, 对方, 增量)
+#DIM 我方
+#DIM 对方
+#DIM 增量
+
+IF !IS_COUNTRY(我方) || !IS_COUNTRY(对方) || 我方 == 对方
+	RETURN 0
+ENDIF
+COUNTRY_HOSTILITY_BASE:(我方):(对方) = LIMIT(COUNTRY_HOSTILITY_BASE:(我方):(对方) + 增量, 敌对度最小, 敌对度最大)
+RETURN 1
+
+;-------------------------------------------------
+;好感 13 档（派生，不另存；左闭右开，首末档含端点）
+;-------------------------------------------------
+@好感档(值)
+#FUNCTION
+#DIM 值
+
+IF 值 < -9900
+	RETURNF 1
+ELSEIF 值 < -7500
+	RETURNF 2
+ELSEIF 值 < -5500
+	RETURNF 3
+ELSEIF 值 < -3500
+	RETURNF 4
+ELSEIF 值 < -1500
+	RETURNF 5
+ELSEIF 值 < -500
+	RETURNF 6
+ELSEIF 值 < 500
+	RETURNF 7
+ELSEIF 值 < 1500
+	RETURNF 8
+ELSEIF 值 < 3500
+	RETURNF 9
+ELSEIF 值 < 5500
+	RETURNF 10
+ELSEIF 值 < 7500
+	RETURNF 11
+ELSEIF 值 < 9900
+	RETURNF 12
+ENDIF
+RETURNF 13
+
+;-------------------------------------------------
+;敌对 5 档（派生，不另存；左闭右开，末档含上界）
+;-------------------------------------------------
+@敌对档(值)
+#FUNCTION
+#DIM 值
+
+IF 值 < -40
+	RETURNF 1
+ELSEIF 值 < -10
+	RETURNF 2
+ELSEIF 值 < 10
+	RETURNF 3
+ELSEIF 值 < 40
+	RETURNF 4
+ENDIF
+RETURNF 5
+
+;-------------------------------------------------
+;好感基准目标：按关系状态求和（30 卷 19.5）
+;附庸与其宗主不套「战争」项
+;-------------------------------------------------
+@好感基准目标(甲, 乙)
+#FUNCTION
+#DIM 甲
+#DIM 乙
+#DIM 目标
+#DIM 关系
+#DIM 是附庸对
+
+IF !IS_COUNTRY(甲) || !IS_COUNTRY(乙) || 甲 == 乙
+	RETURNF 0
+ENDIF
+
+目标 = 0
+IF CAMP_OF:(甲) > 0 && CAMP_OF:(甲) == CAMP_OF:(乙)
+	目标 += 好感基准_同阵营
+ENDIF
+IF COUNTRY_ALLY:(甲):(乙) != 0
+	目标 += 好感基准_同盟
+ENDIF
+IF COUNTRY_TRUCE:(甲):(乙) != 0
+	目标 += 好感基准_停战
+ENDIF
+
+是附庸对 = 0
+IF SOVEREIGN:(乙) > 0 && SOVEREIGN:(乙) == 甲
+	目标 += 好感基准_宗主看附庸
+	是附庸对 = 1
+ELSEIF SOVEREIGN:(甲) > 0 && SOVEREIGN:(甲) == 乙
+	目标 += 好感基准_附庸看宗主
+	是附庸对 = 1
+ENDIF
+
+关系 = GET_RELATION(甲, 乙)
+IF 关系 == 0 && !是附庸对
+	目标 += 好感基准_战争
+ENDIF
+RETURNF LIMIT(目标, 好感最小, 好感最大)
+
+;-------------------------------------------------
+;敌对基准目标：好感档 + 实力差 + 邻国 + 关系状态（事件不进这条公式）
+;-------------------------------------------------
+@敌对基准目标(甲, 乙)
+#FUNCTION
+#DIM 甲
+#DIM 乙
+#DIM 目标
+
+IF !IS_COUNTRY(甲) || !IS_COUNTRY(乙) || 甲 == 乙
+	RETURNF 0
+ENDIF
+目标 = 好感档敌对调整(好感档(GET_FAVOR(甲, 乙)))
+目标 += 实力差敌对调整(甲, 乙)
+目标 += 邻国敌对调整(甲, 乙)
+目标 += 全局紧张敌对调整(甲)
+目标 += 关系状态敌对调整(甲, 乙)
+RETURNF LIMIT(目标, 敌对度最小, 敌对度最大)
+
+;好感 13 档 → 敌对调整（满好感 -40，满恶感 +40）
+@好感档敌对调整(档)
+#FUNCTION
+#DIM 档
+
+SELECTCASE 档
+	CASE 1
+		RETURNF 40
+	CASE 2
+		RETURNF 35
+	CASE 3
+		RETURNF 30
+	CASE 4
+		RETURNF 25
+	CASE 5
+		RETURNF 20
+	CASE 6
+		RETURNF 10
+	CASE 8
+		RETURNF -10
+	CASE 9
+		RETURNF -20
+	CASE 10
+		RETURNF -25
+	CASE 11
+		RETURNF -30
+	CASE 12
+		RETURNF -35
+	CASE 13
+		RETURNF -40
+ENDSELECT
+RETURNF 0
+
+;-------------------------------------------------
+;实力差：对方兵力/经济各占一半，比 = 千分数
+;-------------------------------------------------
+@实力差敌对调整(甲, 乙)
+#FUNCTION
+#DIM 甲
+#DIM 乙
+#DIM 兵比
+#DIM 经比
+#DIM 比
+#DIM 分
+
+兵比 = TMP_SUM_SOLDIER:(乙) * 1000 / MAX(TMP_SUM_SOLDIER:(甲), 1)
+经比 = TMP_SUM_ECONOMY:(乙) * 1000 / MAX(TMP_SUM_ECONOMY:(甲), 1)
+比 = (兵比 + 经比) / 2
+
+IF 比 >= 5000
+	分 = 40
+ELSEIF 比 >= 2000
+	分 = 30
+ELSEIF 比 >= 1200
+	分 = 20
+ELSEIF 比 >= 850
+	分 = 10
+ELSEIF 比 >= 550
+	分 = 0
+ELSEIF 比 >= 200
+	分 = -10
+ELSE
+	分 = -20
+ENDIF
+;强邻接壤：邻国明显强于自己，安全压力额外 +10
+IF TMP_COUNTRY_IS_NEIBORING:(甲):(乙) && 比 >= 1200
+	分 += 敌对基准_强邻接壤
+ENDIF
+RETURNF 分
+
+;邻接摩擦：只对「乙是甲邻国」生效；邻国越少，摩擦越集中
+;0 邻国 0 / 1 邻国 +15 / 2 邻国 +8 / 3 邻国 +3 / 4 以上 0
+@邻国敌对调整(甲, 乙)
+#FUNCTION
+#DIM 甲
+#DIM 乙
+
+IF !INRANGE(甲, 0, MAX_COUNTRY - 1) || !INRANGE(乙, 0, MAX_COUNTRY - 1)
+	RETURNF 0
+ENDIF
+IF !TMP_COUNTRY_IS_NEIBORING:(甲):(乙)
+	RETURNF 0
+ENDIF
+IF 外交_邻国数:(甲) == 1
+	RETURNF 敌对基准_唯一邻国
+ELSEIF 外交_邻国数:(甲) == 2
+	RETURNF 敌对基准_两邻国
+ELSEIF 外交_邻国数:(甲) == 3
+	RETURNF 敌对基准_三邻国
+ENDIF
+RETURNF 0
+
+;全局紧张：现存势力越少，天下越不安，所有双边敌对基准整体上浮
+;<=2 国 +15 / 3 国 +10 / 4 国 +5 / 5 国以上 0
+@全局紧张敌对调整(甲)
+#FUNCTION
+#DIM 甲
+
+IF !INRANGE(甲, 0, MAX_COUNTRY - 1)
+	RETURNF 0
+ENDIF
+IF 外交_总势力数 <= 0
+	RETURNF 0
+ELSEIF 外交_总势力数 <= 2
+	RETURNF 敌对基准_势力数2
+ELSEIF 外交_总势力数 == 3
+	RETURNF 敌对基准_势力数3
+ELSEIF 外交_总势力数 == 4
+	RETURNF 敌对基准_势力数4
+ENDIF
+RETURNF 0
+
+;关系状态：可并存项求和
+@关系状态敌对调整(甲, 乙)
+#FUNCTION
+#DIM 甲
+#DIM 乙
+#DIM 分
+#DIM 关系
+
+分 = 0
+IF CAMP_OF:(甲) > 0 && CAMP_OF:(甲) == CAMP_OF:(乙)
+	分 += 敌对基准_同阵营
+ENDIF
+IF COUNTRY_ALLY:(甲):(乙) != 0
+	分 += 敌对基准_同盟
+ENDIF
+关系 = GET_RELATION(甲, 乙)
+IF 关系 == 1
+	分 += 敌对基准_停战
+ELSEIF 关系 == 0
+	分 += 敌对基准_战争
+ENDIF
+IF SOVEREIGN:(乙) > 0 && SOVEREIGN:(乙) == 甲
+	分 += 敌对基准_宗主看附庸
+ELSEIF SOVEREIGN:(甲) > 0 && SOVEREIGN:(甲) == 乙
+	分 += 敌对基准_附庸看宗主
+ENDIF
+RETURNF 分
+
+;-------------------------------------------------
+;基准漂移：每回合朝目标挪一步，A→B 独立
+;-------------------------------------------------
+@外交基准漂移(甲, 乙)
+#DIM 甲
+#DIM 乙
+#DIM 差
+#DIM 步
+
+;敌对（±100 整数刻度，步长 1~5）
+差 = 敌对基准目标(甲, 乙) - COUNTRY_HOSTILITY_BASE:(甲):(乙)
+步 = LIMIT(ABS(差) / 基准步长分母, 敌对基准步长最小, 敌对基准步长最大)
+IF 差 > 0
+	COUNTRY_HOSTILITY_BASE:(甲):(乙) = LIMIT(COUNTRY_HOSTILITY_BASE:(甲):(乙) + MIN(步, 差), 敌对度最小, 敌对度最大)
+ELSEIF 差 < 0
+	COUNTRY_HOSTILITY_BASE:(甲):(乙) = LIMIT(COUNTRY_HOSTILITY_BASE:(甲):(乙) - MIN(步, -差), 敌对度最小, 敌对度最大)
+ENDIF
+;交战配对：敌对基准每回合随机 -3~+3
+IF GET_RELATION(甲, 乙) == 0
+	COUNTRY_HOSTILITY_BASE:(甲):(乙) = LIMIT(COUNTRY_HOSTILITY_BASE:(甲):(乙) + RAND:7 - 3, 敌对度最小, 敌对度最大)
+ENDIF
+
+;好感（内部两位小数，步长 100~500 = 显示 1~5 点）
+差 = 好感基准目标(甲, 乙) - COUNTRY_FAVOR_BASE:(甲):(乙)
+步 = LIMIT(ABS(差) / 基准步长分母, 好感基准步长最小, 好感基准步长最大)
+IF 差 > 0
+	COUNTRY_FAVOR_BASE:(甲):(乙) = LIMIT(COUNTRY_FAVOR_BASE:(甲):(乙) + MIN(步, 差), 好感最小, 好感最大)
+ELSEIF 差 < 0
+	COUNTRY_FAVOR_BASE:(甲):(乙) = LIMIT(COUNTRY_FAVOR_BASE:(甲):(乙) - MIN(步, -差), 好感最小, 好感最大)
+ENDIF
+RETURN
+
+;邻国数每回合重算一次，供敌对评估用
+@外交邻国数_准备
+#DIM 甲
+#DIM 乙
+
+外交_总势力数 = 0
+FOR 甲, 0, MAX_COUNTRY
+	外交_邻国数:(甲) = 0
+	SIF !IS_COUNTRY(甲)
+		CONTINUE
+	外交_总势力数 ++
+	FOR 乙, 0, MAX_COUNTRY
+		IF !IS_COUNTRY(乙) || 乙 == 甲
+			CONTINUE
+		ENDIF
+		IF TMP_COUNTRY_IS_NEIBORING:(甲):(乙)
+			外交_邻国数:(甲) ++
+		ENDIF
+	NEXT
+NEXT
+RETURN
+
+;回合末唯一入口：同一 96×96 循环内两条轴各漂一步
+@外交基准漂移_ALL
+#DIM 甲
+#DIM 乙
+
+CALL 外交邻国数_准备
+FOR 甲, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(甲)
+		CONTINUE
+	FOR 乙, 0, MAX_COUNTRY
+		IF !IS_COUNTRY(乙) || 乙 == 甲
+			CONTINUE
+		ENDIF
+		CALL 外交基准漂移(甲, 乙)
+	NEXT
+NEXT
+RETURN
+
+;-------------------------------------------------
+;撕约：停战期间唯一能开战的路径，撕掉就是战争（没有宣战动作）
+;代价按 30卷 §7.6 + §18.9：全球 -200 好感 / +30 敌对度，同盟互信 -100，威望 -1
+;-------------------------------------------------
+@BREAK_TRUCE(我方, 对方)
+#DIM 我方
+#DIM 对方
+#DIM 循环
+#DIM 槽
+
+IF !IS_COUNTRY(我方) || !IS_COUNTRY(对方) || 我方 == 对方
+	RETURN 0
+ENDIF
+IF GET_RELATION(我方, 对方) != 1
+	RETURN 0
+ENDIF
+
+;停战是双向的
+COUNTRY_TRUCE:(我方):(对方) = 0
+COUNTRY_TRUCE:(对方):(我方) = 0
+
+FOR 循环, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(循环) || 循环 == 我方
+		CONTINUE
+	ENDIF
+	CALL SET_FAVOR(循环, 我方, -1000)
+	CALL SET_HOSTILITY(循环, 我方, 30)
+NEXT
+
+FOR 循环, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(循环) || 循环 == 我方
+		CONTINUE
+	ENDIF
+	IF COUNTRY_ALLY:(我方):(循环) == 0
+		CONTINUE
+	ENDIF
+	CALL SET_FAVOR(我方, 循环, -500)
+	CALL SET_FAVOR(循环, 我方, -500)
+NEXT
+
+COUNTRY_PRESTIGE:(我方) = LIMIT(COUNTRY_PRESTIGE:(我方) - 1, 威望最小, 威望最大)
+
+;撕约即开战：没有宣战动作，停战一撕就是战争
+COUNTRY_PEACE:(我方):(对方) = 0
+COUNTRY_PEACE:(对方):(我方) = 0
+COUNTRY_WAR:(我方):(对方) = 1
+COUNTRY_WAR:(对方):(我方) = 1
+
+;联邦整体：我方联邦 × 对方联邦
+CALL DIPLO_BLOC_WAR(我方, 对方)
+
+;阵营参战义务：类型函数自己回答，问的不是加成，所以走纯查询入口
+阵营类型_参战义务 = 0
+IF CAMP_OF:(我方) > 0
+	CALL 阵营参战义务判定(CAMP_OF:(我方))
+ENDIF
+IF 阵营类型_参战义务
+	FOR 循环, 0, MAX_COUNTRY
+		IF !IS_COUNTRY(循环) || 循环 == 我方
+			CONTINUE
+		ENDIF
+		IF CAMP_OF:(循环) != CAMP_OF:(我方)
+			CONTINUE
+		ENDIF
+		;已经在打的不重复写；与自己另签了停战的成员，停战优先，不拖进来
+		IF GET_RELATION(循环, 对方) <= 1
+			CONTINUE
+		ENDIF
+		CALL DIPLO_BLOC_WAR(循环, 对方)
+	NEXT
+ENDIF
+
+CALL 附庸外交_同步(我方)
+CALL 附庸外交_同步(对方)
+CALL INVALIDATE_RELATION_CACHE
+RETURN 1
+
+;-------------------------------------------------
+;同盟槽：新建一个空槽，盟主入槽，返回槽号(1-96)，0 = 失败
+;期限 -1 永久 / N 剩余回合；9999 按旧调用方的口径当作永久
+;-------------------------------------------------
+;-------------------------------------------------
+;同盟派生：ALLY_OF:(国) = 该国有任一同盟边时 1，否则 0
+;-------------------------------------------------
+@同盟刷新派生(国)
+#DIM 国
+#DIM 序
+
+ALLY_OF:(国) = 0
+IF !INRANGE(国, 0, MAX_COUNTRY - 1)
+	RETURN 0
+ENDIF
+FOR 序, 0, MAX_COUNTRY
+	IF 序 != 国 && (COUNTRY_ALLY:(国):(序) != 0 || COUNTRY_ALLY:(序):(国) != 0)
+		ALLY_OF:(国) = 1
+		RETURN 1
+	ENDIF
+NEXT
+RETURN 0
+
+@FORM_ALLY(盟主, 期限)
+;联盟已改双向矩阵：本函数保留为兼容壳，不再建槽。
+;期限 -1 永久 / N 剩余回合；9999 按旧口径当作永久
+#DIM 盟主
+#DIM 期限
+期限 = (期限 == 9999) ? -1 # 期限
+IF !IS_COUNTRY(盟主) || 期限 == 0
+	RETURN 0
+ENDIF
+;单国不构成同盟，返回 0
+RETURN 0
+
+;-------------------------------------------------
+;同盟：把 国 与 槽(旧槽号，不再有语义) 建立同盟边（兼容壳）
+;期限按「较宽」取：任一方永久就永久，否则取较长的一方
+;-------------------------------------------------
+@JOIN_ALLY(国, 槽, 期限)
+#DIM 国
+#DIM 槽
+#DIM 期限
+#DIM 目标
+期限 = (期限 == 9999) ? -1 # 期限
+IF !IS_COUNTRY(国) || 期限 == 0
+	RETURN 0
+ENDIF
+目标 = 0
+;旧槽号已无成员表：只有调用方兜底传了对方国号的场景才有意义，其余直接失败
+RETURN 0
+
+;-------------------------------------------------
+;同盟：某国退出全部同盟（清掉该国所有 COUNTRY_ALLY 行/列），返回 1 / 0
+;-------------------------------------------------
+@LEAVE_ALLY(国)
+#DIM 国
+#DIM 序
+
+IF !INRANGE(国, 0, MAX_COUNTRY - 1)
+	RETURN 0
+ENDIF
+IF ALLY_OF:(国) == 0
+	RETURN 0
+ENDIF
+FOR 序, 0, MAX_COUNTRY
+	IF 序 == 国
+		CONTINUE
+	ENDIF
+	COUNTRY_ALLY:(国):(序) = 0
+	COUNTRY_ALLY:(序):(国) = 0
+NEXT
+ALLY_OF:(国) = 0
+CALL 附庸外交_同步(国)
+RETURN 1
+
+;-------------------------------------------------
+;同盟：兼容壳。双向矩阵没有「槽」可解散，返回 0。
+;CALL 形式留给语句处用；表达式里请直接调 DISSOLVE_ALLY_F
+;-------------------------------------------------
+@DISSOLVE_ALLY(槽)
+#DIM 槽
+RETURN 0
+
+@DISSOLVE_ALLY_F(槽)
+#FUNCTION
+#DIM 槽
+RETURNF 0
+
+;-------------------------------------------------
+;同盟：兼容壳。双向矩阵没有「槽」可合并，原样返回 槽甲。
+;-------------------------------------------------
+@ALLY_MERGE(槽甲, 槽乙)
+#DIM 槽甲
+#DIM 槽乙
+RETURN 槽甲
+
+;-------------------------------------------------
+;联邦块：宗主 + 全部附庸
+;附庸不能再带附庸，所以根往下只有一层；加死循环保护以防脏档
+;-------------------------------------------------
+@DIPLO_BLOC_ROOT(国)
+#FUNCTION
+#DIM 国
+#DIM 根
+#DIM 防死
+
+IF !IS_COUNTRY(国)
+	RETURNF -1
+ENDIF
+根 = 国
+防死 = 0
+WHILE SOVEREIGN:(根) > 0 && IS_COUNTRY(SOVEREIGN:(根)) && 根 != SOVEREIGN:(根) && 防死 < 8
+	根 = SOVEREIGN:(根)
+	防死 ++
+WEND
+RETURNF 根
+
+;块内第 序 个成员；0 = 根，超出返回 -1
+@DIPLO_BLOC_MEMBER(国, 序)
+#FUNCTION
+#DIM 国
+#DIM 序
+#DIM 根
+#DIM 扫描
+#DIM 数
+
+根 = DIPLO_BLOC_ROOT(国)
+IF 根 < 0
+	RETURNF -1
+ENDIF
+SIF 序 == 0
+	RETURNF 根
+数 = 1
+FOR 扫描, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(扫描) || 扫描 == 根
+		CONTINUE
+	ENDIF
+	IF SOVEREIGN:(扫描) != 根
+		CONTINUE
+	ENDIF
+	SIF 数 == 序
+		RETURNF 扫描
+	数 ++
+NEXT
+RETURNF -1
+
+;两块全体互宣
+@DIPLO_BLOC_WAR(甲, 乙)
+#DIM 甲
+#DIM 乙
+#DIM 序甲
+#DIM 序乙
+#DIM 左
+#DIM 右
+
+序甲 = 0
+WHILE 1
+	左 = DIPLO_BLOC_MEMBER(甲, 序甲)
+	SIF 左 < 0
+		BREAK
+	序乙 = 0
+	WHILE 1
+		右 = DIPLO_BLOC_MEMBER(乙, 序乙)
+		SIF 右 < 0
+			BREAK
+		COUNTRY_WAR:(左):(右) = 1
+		COUNTRY_WAR:(右):(左) = 1
+		COUNTRY_PEACE:(左):(右) = 0
+		COUNTRY_PEACE:(右):(左) = 0
+		序乙 ++
+	WEND
+	序甲 ++
+WEND
+CALL 附庸外交_同步(DIPLO_BLOC_ROOT(甲))
+CALL 附庸外交_同步(DIPLO_BLOC_ROOT(乙))
+RETURN
+
+;-------------------------------------------------
+;条约表（PACT）：只装持续条款，一次性条款当场结算不入表
+;槽号 1-96，0 = 无；条款下标 0-3
+;-------------------------------------------------
+@PACT_FIND(甲, 乙, 类型)
+#FUNCTION
+#DIM 甲
+#DIM 乙
+#DIM 类型
+#DIM 序
+#DIM 槽
+
+FOR 序, 0, 条约有效数
+	槽 = 条约有效槽:(序)
+	IF PACT_A:(槽) == 甲 && PACT_B:(槽) == 乙 && PACT_TYPE:(槽) == 类型
+		RETURNF 槽
+	ENDIF
+NEXT
+RETURNF 0
+
+;新建条约，返回槽号(1-96)，0 = 失败（无空槽/参数非法/双方已有同类型条约）
+;※CALL 形式：CALL 后读 RESULT。标 #FUNCTION 会连带禁掉本函数里的 RETURN
+@PACT_CREATE(甲, 乙, 类型, 期限)
+#DIM 甲
+#DIM 乙
+#DIM 类型
+#DIM 期限
+#DIM 槽
+#DIM 序
+#DIM 位
+
+IF !IS_COUNTRY(甲) || !IS_COUNTRY(乙) || 甲 == 乙
+	RETURN 0
+ENDIF
+;旧调用方用 9999 表示永久，新层用 -1；-1 合法，只有 0 拒绝
+期限 = (期限 == 9999) ? -1 # 期限
+IF 类型 < 1 || 期限 == 0
+	RETURN 0
+ENDIF
+IF PACT_FIND(甲, 乙, 类型) > 0
+	RETURN 0
+ENDIF
+
+槽 = 0
+FOR 序, 1, MAX_PACT
+	IF PACT_TERM:(序) == 0
+		槽 = 序
+		BREAK
+	ENDIF
+NEXT
+IF 槽 == 0
+	RETURN 0
+ENDIF
+
+PACT_A:(槽) = 甲
+PACT_B:(槽) = 乙
+PACT_TYPE:(槽) = 类型
+PACT_TERM:(槽) = 期限
+FOR 位, 0, MAX_PACT_TERM
+	PACT_GIVE:(槽):(位) = 0
+	PACT_RES:(槽):(位) = 0
+	PACT_AMT:(槽):(位) = 0
+NEXT
+条约有效槽:(条约有效数) = 槽
+条约有效数 ++
+RETURN 槽
+
+;写一条条款，返回 1 成功 / 0 失败（CALL 后读 RESULT）
+@PACT_ADD_TERM(槽, 给予方, 资源, 数量)
+#DIM 槽
+#DIM 给予方
+#DIM 资源
+#DIM 数量
+#DIM 位
+
+IF !INRANGE(槽, 1, MAX_PACT - 1) || PACT_TERM:(槽) == 0
+	RETURN 0
+ENDIF
+IF !INRANGE(给予方, 1, 2) || !INRANGE(资源, 1, 9)
+	RETURN 0
+ENDIF
+FOR 位, 0, MAX_PACT_TERM
+	IF PACT_GIVE:(槽):(位) == 0
+		PACT_GIVE:(槽):(位) = 给予方
+		PACT_RES:(槽):(位) = 资源
+		PACT_AMT:(槽):(位) = 数量
+		RETURN 1
+	ENDIF
+NEXT
+RETURN 0
+
+;结算/到期：清空槽并从有效槽表摘掉（用表尾填补，不压缩槽号）
+@PACT_CLEAR(槽)
+#DIM 槽
+#DIM 序
+#DIM 尾
+#DIM 位
+
+IF !INRANGE(槽, 1, MAX_PACT - 1)
+	RETURN 0
+ENDIF
+PACT_A:(槽) = 0
+PACT_B:(槽) = 0
+PACT_TYPE:(槽) = 0
+PACT_TERM:(槽) = 0
+FOR 位, 0, MAX_PACT_TERM
+	PACT_GIVE:(槽):(位) = 0
+	PACT_RES:(槽):(位) = 0
+	PACT_AMT:(槽):(位) = 0
+NEXT
+
+FOR 序, 0, 条约有效数
+	IF 条约有效槽:(序) != 槽
+		CONTINUE
+	ENDIF
+	尾 = 条约有效数 - 1
+		条约有效槽:(序) = 条约有效槽:(尾)
+		条约有效槽:(尾) = 0
+		条约有效数 --
+		BREAK
+NEXT
+RETURN 1
+
+;-------------------------------------------------
+;撕约（T-3）：清条约、违约方全球好感/敌对惩罚
+;违约方必须是条约双方之一；返回 1 / 0
+;-------------------------------------------------
+@PACT_BREAK(槽, 违约方)
+#DIM 槽
+#DIM 违约方
+#DIM 甲
+#DIM 乙
+#DIM 循环
+
+IF !INRANGE(槽, 1, MAX_PACT - 1) || PACT_TERM:(槽) == 0
+	RETURN 0
+ENDIF
+甲 = PACT_A:(槽)
+乙 = PACT_B:(槽)
+IF 违约方 != 甲 && 违约方 != 乙
+	RETURN 0
+ENDIF
+
+CALL PACT_CLEAR(槽)
+FOR 循环, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(循环) || 循环 == 违约方
+		CONTINUE
+	ENDIF
+	CALL SET_FAVOR(循环, 违约方, 条约撕约好感全球)
+	CALL SET_HOSTILITY(循环, 违约方, 条约撕约敌对全球)
+NEXT
+RETURN 1
+
+;-------------------------------------------------
+;背盟意愿：AI 是否愿意撕这条约（读 外交倾向_背盟，T-3）
+;返回 1 愿意 / 0 不愿意
+;-------------------------------------------------
+@PACT_BREAK_AI同意(国, 槽)
+#DIM 国
+#DIM 槽
+
+IF !IS_COUNTRY(国) || !INRANGE(槽, 1, MAX_PACT - 1) || PACT_TERM:(槽) == 0
+	RETURN 0
+ENDIF
+CALL 应用外交倾向(国)
+RETURN RAND:100 < 外交倾向_背盟 ? 1 # 0
+
+;-------------------------------------------------
+;阵营写入层（阶段 7，30卷 §10）
+;CAMP_LEADER / CAMP_MEMBER / CAMP_TYPE / CAMP_TERM 是存档数据
+;CAMP_OF 是派生缓存，每次改完由 CAMP_REBUILD 重算
+;普通剧本不调用这里 —— 阵营表保持全空，旧行为不变
+;-------------------------------------------------
+
+;清空某阵营的成员表
+@CAMP_CLEAR_MEMBERS(阵营)
+#DIM 阵营
+#DIM 位
+
+FOR 位, 0, MAX_COUNTRY
+	CAMP_MEMBER:(阵营):(位) = 0
+	CAMP_IDENT:(阵营):(位) = 0
+NEXT
+RETURN
+
+;重建派生缓存：先全清，再按成员表回填（一个势力只属于一个阵营）
+;有效槽表是遍历口径：正常路径只走表内槽，不扫满 MAX_CAMP
+@CAMP_REBUILD
+#DIM 阵营
+#DIM 位
+#DIM 势力
+#DIM 格
+#DIM 序
+#DIM 尾
+
+FOR 势力, 0, MAX_COUNTRY
+	CAMP_OF:(势力) = 0
+NEXT
+
+;剔除表内失效槽：从后往前，表尾填补，不压缩槽号
+序 = 阵营有效数 - 1
+WHILE 序 >= 0
+	阵营 = 阵营有效槽:(序)
+	IF CAMP_LEADER:(阵营) <= 0
+		尾 = 阵营有效数 - 1
+		阵营有效槽:(序) = 阵营有效槽:(尾)
+		阵营有效槽:(尾) = 0
+		阵营有效数 --
+	ENDIF
+	序 -= 1
+WEND
+
+FOR 位, 0, 阵营有效数
+	阵营 = 阵营有效槽:(位)
+	IF CAMP_LEADER:(阵营) <= 0
+		CONTINUE
+	ENDIF
+	FOR 格, 0, MAX_COUNTRY
+		势力 = CAMP_MEMBER:(阵营):(格)
+		IF !IS_COUNTRY(势力)
+			CONTINUE
+		ENDIF
+		CAMP_OF:(势力) = 阵营
+	NEXT
+NEXT
+
+RETURN
+
+;新建成阵营，返回槽号(1-95)，0 = 失败
+@CAMP_CREATE(盟主, 类型, 期限)
+#DIM 盟主
+#DIM 类型
+#DIM 期限
+#DIM 阵营
+#DIM 序
+
+IF !IS_COUNTRY(盟主)
+	RETURN 0
+ENDIF
+IF 类型 < 1 || 期限 == 0
+	RETURN 0
+ENDIF
+;一势力只能在一个阵营里
+IF CAMP_OF:(盟主) > 0
+	RETURN 0
+ENDIF
+
+;找空槽必须扫占用位；有效槽表只服务遍历，不当空槽分配器
+阵营 = 0
+FOR 序, 1, MAX_CAMP
+	IF CAMP_LEADER:(序) <= 0
+		阵营 = 序
+		BREAK
+	ENDIF
+NEXT
+IF 阵营 == 0
+	RETURN 0
+ENDIF
+
+CAMP_LEADER:(阵营) = 盟主
+CAMP_TYPE:(阵营) = 类型
+CAMP_TERM:(阵营) = 期限
+CALL CAMP_CLEAR_MEMBERS(阵营)
+CAMP_MEMBER:(阵营):0 = 盟主
+CAMP_IDENT:(阵营):(盟主) = 阵营身份_领导者
+阵营有效槽:(阵营有效数) = 阵营
+阵营有效数 ++
+CALL CAMP_REBUILD
+CALL CAMP_ADD_VASSALS(阵营, 盟主)
+RETURN 阵营
+
+;加成员，1 = 成功 / 0 = 失败（阵营无效/成员已在别的阵营/成员位满）
+@CAMP_ADD_MEMBER(阵营, 势力)
+#DIM 阵营
+#DIM 势力
+#DIM 位
+#DIM 位2
+#DIM 已登记
+
+IF !INRANGE(阵营, 1, MAX_CAMP - 1) || CAMP_LEADER:(阵营) <= 0
+	RETURN 0
+ENDIF
+;包围网不可修改
+IF CAMP_TYPE:(阵营) == 5
+	RETURN 0
+ENDIF
+IF !IS_COUNTRY(势力)
+	RETURN 0
+ENDIF
+IF CAMP_OF:(势力) > 0
+	RETURN 0
+ENDIF
+;非独立势力只能由宗主以次要成员带入
+IF SOVEREIGN:(势力) > 0
+	RETURN 0
+ENDIF
+;加入门槛：与领导者已有永久同盟（30 卷 D2）
+IF !DIPLO_IS_PERMANENT_FRIEND(CAMP_LEADER:(阵营), 势力)
+	RETURN 0
+ENDIF
+
+FOR 位, 0, MAX_COUNTRY
+	IF CAMP_MEMBER:(阵营):(位) == 势力
+		RETURN 0
+	ENDIF
+	IF CAMP_MEMBER:(阵营):(位) <= 0
+		CAMP_MEMBER:(阵营):(位) = 势力
+		CAMP_IDENT:(阵营):(势力) = 阵营身份_主要
+		;兜底登记：绕过 CAMP_CREATE 直接加成员的旧路径
+		已登记 = 0
+		FOR 位2, 0, 阵营有效数
+			IF 阵营有效槽:(位2) == 阵营
+				已登记 = 1
+				BREAK
+			ENDIF
+		NEXT
+		IF !已登记
+			阵营有效槽:(阵营有效数) = 阵营
+			阵营有效数 ++
+		ENDIF
+		CALL CAMP_REBUILD
+		CALL CAMP_ADD_VASSALS(阵营, 势力)
+		RETURN 1
+	ENDIF
+NEXT
+
+RETURN 0
+
+;退出阵营：盟主退出即解散；次要成员不能单独退出；主要成员退会带走自己的附庸
+@CAMP_LEAVE_MEMBER(阵营, 势力)
+#DIM 阵营
+#DIM 势力
+#DIM 国
+
+IF !INRANGE(阵营, 1, MAX_CAMP - 1) || CAMP_LEADER:(阵营) <= 0
+	RETURN 0
+ENDIF
+;包围网不可修改（只能通过解散包围网清除）
+IF CAMP_TYPE:(阵营) == 5
+	RETURN 0
+ENDIF
+IF CAMP_LEADER:(阵营) == 势力
+	CALL CAMP_CLEAR(阵营)
+	RETURN 1
+ENDIF
+IF CAMP_IDENT:(阵营):(势力) == 阵营身份_次要
+	RETURN 0
+ENDIF
+CALL CAMP_DROP_MEMBER(阵营, 势力)
+FOR 国, 0, MAX_COUNTRY
+	SIF SOVEREIGN:(国) != 势力
+		CONTINUE
+	CALL CAMP_DROP_MEMBER(阵营, 国)
+NEXT
+RETURN 1
+
+;解散阵营：槽位与成员表全清
+@CAMP_CLEAR(阵营)
+#DIM 阵营
+#DIM 序
+#DIM 尾
+#DIM 成员
+#DIM 临
+
+IF !INRANGE(阵营, 1, MAX_CAMP - 1)
+	RETURN 0
+ENDIF
+
+;包围网解散时清理成员身上的修正
+IF CAMP_TYPE:(阵营) == 5
+	FOR 序, 0, MAX_COUNTRY
+		成员 = CAMP_MEMBER:(阵营):(序)
+		IF IS_COUNTRY(成员) && 效果_持有集(成员, 效果集_修正_包围网成员)
+			临 = 当前效果_删除集(成员, 效果集_修正_包围网成员)
+		ENDIF
+	NEXT
+ENDIF
+CAMP_LEADER:(阵营) = 0
+CAMP_TYPE:(阵营) = 0
+CAMP_TERM:(阵营) = 0
+CALL CAMP_CLEAR_MEMBERS(阵营)
+;从有效槽表摘除：表尾填补，不压缩槽号
+FOR 序, 0, 阵营有效数
+	IF 阵营有效槽:(序) != 阵营
+		CONTINUE
+	ENDIF
+	尾 = 阵营有效数 - 1
+	阵营有效槽:(序) = 阵营有效槽:(尾)
+	阵营有效槽:(尾) = 0
+	阵营有效数 --
+	BREAK
+NEXT
+CALL CAMP_REBUILD
+RETURN 1
+
+;从成员表摘除一个势力（含身份）
+@CAMP_DROP_MEMBER(阵营, 势力)
+#DIM 阵营
+#DIM 势力
+#DIM 位
+#DIM 命中
+
+;包围网不可修改
+IF CAMP_TYPE:(阵营) == 5
+	RETURN 0
+ENDIF
+命中 = 0
+FOR 位, 0, MAX_COUNTRY
+	IF CAMP_MEMBER:(阵营):(位) == 势力
+		CAMP_MEMBER:(阵营):(位) = 0
+		命中 = 1
+		BREAK
+	ENDIF
+NEXT
+CAMP_IDENT:(阵营):(势力) = 0
+SIF 命中
+	CALL CAMP_REBUILD
+RETURN 命中
+
+;强制入营：附庸随宗主的路径，不看永久同盟门槛，身份记次要
+@CAMP_FORCE_MEMBER(阵营, 势力)
+#DIM 阵营
+#DIM 势力
+#DIM 位
+#DIM 旧
+
+IF !INRANGE(阵营, 1, MAX_CAMP - 1) || CAMP_LEADER:(阵营) <= 0 || !IS_COUNTRY(势力)
+	RETURN 0
+ENDIF
+IF CAMP_OF:(势力) == 阵营
+	RETURN 1
+ENDIF
+旧 = CAMP_OF:(势力)
+IF 旧 > 0
+	CALL CAMP_DROP_MEMBER(旧, 势力)
+ENDIF
+FOR 位, 0, MAX_COUNTRY
+	IF CAMP_MEMBER:(阵营):(位) <= 0
+		CAMP_MEMBER:(阵营):(位) = 势力
+		CAMP_IDENT:(阵营):(势力) = 阵营身份_次要
+		CALL CAMP_REBUILD
+		RETURN 1
+	ENDIF
+NEXT
+RETURN 0
+
+;把某势力的附庸按次要成员带进阵营
+@CAMP_ADD_VASSALS(阵营, 宗主)
+#DIM 阵营
+#DIM 宗主
+#DIM 国
+
+FOR 国, 0, MAX_COUNTRY
+	SIF SOVEREIGN:(国) != 宗主
+		CONTINUE
+	CALL CAMP_FORCE_MEMBER(阵营, 国)
+NEXT
+RETURN 1
+
+;附庸阵营恒等于宗主阵营：进屏与回合末各跑一次
+@CAMP_SYNC_VASSALS
+#DIM 国
+#DIM 宗主
+#DIM 槽
+
+FOR 国, 0, MAX_COUNTRY
+	宗主 = SOVEREIGN:(国)
+	SIF 宗主 <= 0 || !IS_COUNTRY(国)
+		CONTINUE
+	槽 = CAMP_OF:(宗主)
+	IF 槽 > 0
+		CALL CAMP_FORCE_MEMBER(槽, 国)
+	ELSEIF CAMP_OF:(国) > 0
+		CALL CAMP_DROP_MEMBER(CAMP_OF:(国), 国)
+	ENDIF
+NEXT
+RETURN 1
+
+;谈和 / 同盟的 AI 应答：回合末按接受分达线即同意，否则清请求
+;玩家作为应答方的请求不在这里处理，交给阵营外交屏的[同意]/[拒绝]
+@CAMP_PENDING_SETTLE
+#DIM 甲
+#DIM 乙
+#DIM 行动
+#DIM 分
+#DIM 我方国
+
+我方国 = CFLAG:MASTER:所属
+FOR 甲, 1, MAX_CAMP
+	IF CAMP_LEADER:(甲) <= 0
+		CONTINUE
+	ENDIF
+	FOR 乙, 1, MAX_CAMP
+		行动 = CAMP_PENDING_ACTION:(甲):(乙)
+		SIF 行动 == 0
+			CONTINUE
+		SIF CAMP_LEADER:(乙) <= 0
+			CONTINUE
+		SIF CAMP_LEADER:(乙) == 我方国
+			CONTINUE
+		IF 行动 == 阵营行动_谈和
+			CALL GET_DIPLO_SCORE(CAMP_LEADER:(甲), CAMP_LEADER:(乙), 0)
+		ELSE
+			CALL GET_DIPLO_SCORE(CAMP_LEADER:(甲), CAMP_LEADER:(乙), 3)
+		ENDIF
+		分 = RESULT
+		IF 分 >= 0
+			CALL 阵营行动确认(甲, 乙, CAMP_LEADER:(乙))
+		ELSE
+			CAMP_PENDING_ACTION:(甲):(乙) = 0
+			CAMP_PENDING_CONFIRM:(甲):(乙) = 0
+		ENDIF
+	NEXT
+NEXT
+RETURN 1
+
+;期限递降，到期解散（-1 永久）
+;只走有效槽；先收集到期槽再统一清，避免边遍历边改表
+@CAMP_TURN_SETTLE
+#DIM 序
+#DIM 阵营
+#DIM 待清, MAX_CAMP
+#DIM 待清数
+
+待清数 = 0
+FOR 序, 0, 阵营有效数
+	阵营 = 阵营有效槽:(序)
+	IF CAMP_LEADER:(阵营) <= 0
+		待清:(待清数) = 阵营
+		待清数 ++
+		CONTINUE
+	ENDIF
+	IF CAMP_TERM:(阵营) <= 0
+		CONTINUE
+	ENDIF
+	CAMP_TERM:(阵营) -= 1
+	IF CAMP_TERM:(阵营) <= 0
+		待清:(待清数) = 阵营
+		待清数 ++
+	ENDIF
+NEXT
+
+FOR 序, 0, 待清数
+	CALL CAMP_CLEAR(待清:(序))
+NEXT
+
+RETURN
+
+;-------------------------------------------------
+;阵营外交（DM-05/DM-06，30 卷 9.11b）
+;关系对称；敌对即时清 TRUCE/ALLY、置 WAR；友好强制停战
+;-------------------------------------------------
+
+;个体能否单独与对方停战/结盟：敌对阵营之间一律拒绝
+@阵营可单独外交(甲, 乙)
+#FUNCTION
+#DIM 甲
+#DIM 乙
+#DIM 甲阵营
+#DIM 乙阵营
+
+IF !IS_COUNTRY(甲) || !IS_COUNTRY(乙)
+	RETURNF 1
+ENDIF
+甲阵营 = CAMP_OF:(甲)
+乙阵营 = CAMP_OF:(乙)
+IF 甲阵营 > 0 && 乙阵营 > 0 && 甲阵营 != 乙阵营
+	IF CAMP_RELATION:(甲阵营):(乙阵营) == 阵营关系_敌对
+		RETURNF 0
+	ENDIF
+ENDIF
+RETURNF 1
+
+;设置阵营关系并立即执行对应效果
+@阵营设置关系(甲, 乙, 关系)
+#DIM 甲
+#DIM 乙
+#DIM 关系
+
+IF !INRANGE(甲, 1, MAX_CAMP - 1) || !INRANGE(乙, 1, MAX_CAMP - 1) || 甲 == 乙
+	RETURN 0
+ENDIF
+IF !GROUPMATCH(关系, 阵营关系_中立, 阵营关系_敌对, 阵营关系_友好)
+	RETURN 0
+ENDIF
+
+CAMP_RELATION:(甲):(乙) = 关系
+CAMP_RELATION:(乙):(甲) = 关系
+IF 关系 == 阵营关系_敌对
+	CALL 阵营强制清约置战(甲, 乙)
+ELSEIF 关系 == 阵营关系_友好
+	CALL 阵营强制执行友好(甲, 乙)
+ENDIF
+CALL INVALIDATE_RELATION_CACHE
+RETURN 1
+
+;敌对：双方全体成员清 TRUCE/ALLY、置 WAR
+@阵营强制清约置战(甲, 乙)
+#DIM 甲
+#DIM 乙
+#DIM 位甲
+#DIM 位乙
+#DIM 成员甲
+#DIM 成员乙
+
+FOR 位甲, 0, MAX_COUNTRY
+	成员甲 = CAMP_MEMBER:(甲):(位甲)
+	SIF !IS_COUNTRY(成员甲)
+		CONTINUE
+	FOR 位乙, 0, MAX_COUNTRY
+		成员乙 = CAMP_MEMBER:(乙):(位乙)
+		SIF !IS_COUNTRY(成员乙)
+			CONTINUE
+		SIF 成员甲 == 成员乙
+			CONTINUE
+		COUNTRY_TRUCE:(成员甲):(成员乙) = 0
+		COUNTRY_TRUCE:(成员乙):(成员甲) = 0
+		COUNTRY_PEACE:(成员甲):(成员乙) = 0
+		COUNTRY_PEACE:(成员乙):(成员甲) = 0
+		;敌对阵营开战：解除这对之间的双边同盟边，避免敌对阵营还互相同盟
+		IF COUNTRY_ALLY:(成员甲):(成员乙) != 0 || COUNTRY_ALLY:(成员乙):(成员甲) != 0
+			COUNTRY_ALLY:(成员甲):(成员乙) = 0
+			COUNTRY_ALLY:(成员乙):(成员甲) = 0
+			CALL 同盟刷新派生(成员甲)
+			CALL 同盟刷新派生(成员乙)
+		ENDIF
+		COUNTRY_WAR:(成员甲):(成员乙) = 1
+		COUNTRY_WAR:(成员乙):(成员甲) = 1
+	NEXT
+NEXT
+CALL 附庸外交_同步(CAMP_LEADER:(甲))
+CALL 附庸外交_同步(CAMP_LEADER:(乙))
+RETURN
+
+;友好：双方全体成员强制停战（写 TRUCE、清 WAR）
+@阵营强制执行友好(甲, 乙)
+#DIM 甲
+#DIM 乙
+#DIM 位甲
+#DIM 位乙
+#DIM 成员甲
+#DIM 成员乙
+
+FOR 位甲, 0, MAX_COUNTRY
+	成员甲 = CAMP_MEMBER:(甲):(位甲)
+	SIF !IS_COUNTRY(成员甲)
+		CONTINUE
+	FOR 位乙, 0, MAX_COUNTRY
+		成员乙 = CAMP_MEMBER:(乙):(位乙)
+		SIF !IS_COUNTRY(成员乙)
+			CONTINUE
+		SIF 成员甲 == 成员乙
+			CONTINUE
+		CALL MAKE_TRUCE(成员甲, 成员乙, -1)
+	NEXT
+NEXT
+RETURN
+
+;-------------------------------------------------
+;三行动：宣战（领导者单方面）/ 谈和、同盟（双方领导者确认）
+;-------------------------------------------------
+@阵营行动发起(发起阵营, 对方阵营, 行动, 发起国)
+#DIM 发起阵营
+#DIM 对方阵营
+#DIM 行动
+#DIM 发起国
+
+IF !INRANGE(发起阵营, 1, MAX_CAMP - 1) || !INRANGE(对方阵营, 1, MAX_CAMP - 1)
+	RETURN 0
+ENDIF
+IF 发起阵营 == 对方阵营 || CAMP_LEADER:(发起阵营) <= 0 || CAMP_LEADER:(对方阵营) <= 0
+	RETURN 0
+ENDIF
+IF CAMP_LEADER:(发起阵营) != 发起国
+	RETURN 0
+ENDIF
+IF CAMP_IDENT:(发起阵营):(发起国) != 阵营身份_领导者
+	RETURN 0
+ENDIF
+
+IF 行动 == 阵营行动_宣战
+	CAMP_PENDING_ACTION:(发起阵营):(对方阵营) = 0
+	CAMP_PENDING_CONFIRM:(发起阵营):(对方阵营) = 0
+	CALL 阵营设置关系(发起阵营, 对方阵营, 阵营关系_敌对)
+	RETURN RESULT
+ENDIF
+
+IF !GROUPMATCH(行动, 阵营行动_谈和, 阵营行动_同盟)
+	RETURN 0
+ENDIF
+CAMP_PENDING_ACTION:(发起阵营):(对方阵营) = 行动
+CAMP_PENDING_CONFIRM:(发起阵营):(对方阵营) = 阵营确认_发起
+RETURN 1
+
+;应答方领导者确认；两边都确认才执行
+@阵营行动确认(发起阵营, 对方阵营, 确认国)
+#DIM 发起阵营
+#DIM 对方阵营
+#DIM 确认国
+#DIM 行动
+
+IF !INRANGE(发起阵营, 1, MAX_CAMP - 1) || !INRANGE(对方阵营, 1, MAX_CAMP - 1)
+	RETURN 0
+ENDIF
+行动 = CAMP_PENDING_ACTION:(发起阵营):(对方阵营)
+IF 行动 == 0
+	RETURN 0
+ENDIF
+IF CAMP_LEADER:(对方阵营) != 确认国
+	RETURN 0
+ENDIF
+
+CAMP_PENDING_CONFIRM:(发起阵营):(对方阵营) = CAMP_PENDING_CONFIRM:(发起阵营):(对方阵营) | 阵营确认_应答
+IF CAMP_PENDING_CONFIRM:(发起阵营):(对方阵营) != 阵营确认_发起 + 阵营确认_应答
+	RETURN 1
+ENDIF
+
+CAMP_PENDING_ACTION:(发起阵营):(对方阵营) = 0
+CAMP_PENDING_CONFIRM:(发起阵营):(对方阵营) = 0
+IF 行动 == 阵营行动_谈和
+	CALL 阵营设置关系(发起阵营, 对方阵营, 阵营关系_中立)
+	RETURN RESULT
+ELSEIF 行动 == 阵营行动_同盟
+	CALL 阵营设置关系(发起阵营, 对方阵营, 阵营关系_友好)
+	RETURN RESULT
+ENDIF
+RETURN 1
+
+;-------------------------------------------------
+;包围网（替代旧包围网）：所有非目标势力拉入不可修改阵营，目标挂空修正，成员挂对目标进攻欲望 +10%
+;-------------------------------------------------
+@包围网_目标国
+#FUNCTION
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF IS_COUNTRY(LOCAL:0) && 效果_持有集(LOCAL:0, 效果集_修正_包围网目标)
+		RETURNF LOCAL:0
+	ENDIF
+NEXT
+RETURNF -1
+
+@包围网_建立(发起国, 目标国)
+#DIM 发起国
+#DIM 目标国
+#DIM 阵营
+#DIM 国
+#DIM 临
+
+IF !IS_COUNTRY(发起国) || !IS_COUNTRY(目标国) || 发起国 == 目标国
+	RETURN 0
+ENDIF
+CALL 包围网_解散
+IF CAMP_OF:(发起国) > 0
+	CALL CAMP_CLEAR(CAMP_OF:(发起国))
+ENDIF
+CALL CAMP_CREATE(发起国, 5, -1)
+阵营 = RESULT
+IF 阵营 <= 0
+	RETURN 0
+ENDIF
+;目标：无效果的包围网目标修正
+临 = 当前效果_增加集(目标国, 效果集_修正_包围网目标)
+;其余所有势力拉入阵营并挂成员修正
+FOR 国, 1, MAX_COUNTRY
+	IF !IS_COUNTRY(国) || 国 == 目标国
+		CONTINUE
+	ENDIF
+	CALL CAMP_FORCE_MEMBER(阵营, 国)
+	IF CAMP_OF:(国) == 阵营
+		临 = 当前效果_增加集(国, 效果集_修正_包围网成员)
+	ENDIF
+NEXT
+CALL CAMP_REBUILD
+CALL INVALIDATE_RELATION_CACHE
+CALL COLOR_PRINTL("!!!包围网结成!!!", カラー_注意)
+CALL COLOR_PRINTL(@"%ANAME(GET_COUNTRY_BOSS(发起国))%等势力结成包围网，目标是%ANAME(GET_COUNTRY_BOSS(目标国))%！", CFLAG:MASTER:所属 == 发起国 || CFLAG:MASTER:所属 == 目标国 ? カラー_警告 # カラー_注意)
+RETURN 1
+
+;解散包围网 = 解散包围网阵营 + 清掉目标/成员修正
+@包围网_解散
+#DIM 国
+#DIM 序
+#DIM 阵营
+#DIM 临
+
+FOR 国, 0, MAX_COUNTRY
+	IF 效果_持有集(国, 效果集_修正_包围网成员)
+		临 = 当前效果_删除集(国, 效果集_修正_包围网成员)
+	ENDIF
+	IF 效果_持有集(国, 效果集_修正_包围网目标)
+		临 = 当前效果_删除集(国, 效果集_修正_包围网目标)
+	ENDIF
+NEXT
+FOR 序, 0, 阵营有效数
+	阵营 = 阵营有效槽:(序)
+	IF 阵营 > 0 && CAMP_TYPE:(阵营) == 5
+		CALL CAMP_CLEAR(阵营)
+		BREAK
+	ENDIF
+NEXT
+CALL INVALIDATE_RELATION_CACHE
+RETURN 1

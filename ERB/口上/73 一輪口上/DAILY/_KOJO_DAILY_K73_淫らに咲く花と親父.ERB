@@ -1,0 +1,217 @@
+﻿@KOJO_DAILY_K73_FUCK_WITH_UNZAN_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K73_FUCK_WITH_UNZAN_RATE(对象)
+#DIM 对象
+RETURN 25
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K73_FUCK_WITH_UNZAN_DECISION(对象)
+#DIM 对象
+#DIM 云山
+
+SIF !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_精液便女)
+	RETURN 0
+
+SIF !HAS_PENIS(云山)
+	RETURN 0
+
+SIF KDVAR:对象:一轮_花と亲父 == -1
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0) && CHECK_KOJO_DAILY_HAPPEN(云山, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K73_FUCK_WITH_UNZAN_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K73_FUCK_WITH_UNZAN(对象)
+#DIM 对象
+#DIM 云山
+
+云山 = NAME_TO_CHARA("云山")
+
+
+
+IF KDVAR:对象:一轮_花と亲父
+	PRINTFORMW 深夜……来到%ANAME(对象)%的房间，又和%ANAME(云山)%交往了
+	;TranslatedMark 深夜……%ANAME(对象)%の部屋を访れると、また%ANAME(云山)%と交わっていた
+	PRINTFORMW 「啊，%ANAME(MASTER)%，你又来了」
+	;TranslatedMark 「あら%ANAME(MASTER)%、また来てくれたのね」
+	PRINTFORMW 「呐，今晚也一起期待吧……？」
+	;TranslatedMark 「ねぇ、今夜も乐しみましょう……？」
+	;SHOW_IMAGE ai_k73_e1_1
+	CALL SHOW_IMAGE("ai_k73_e1_1", 3200, "left")
+	;SHOW_IMAGE_END
+	GOTO CHOICE
+ENDIF
+
+PRINTFORMW 深夜。%ANAME(MASTER)%在巡视据点时，从%ANAME(对象)%的房间传来了响动
+;TranslatedMark 深夜。%ANAME(MASTER)%が据点の见回りをしていると、%ANAME(对象)%の部屋から物音が闻こえてきた
+PRINTFORMW 对于%PRONOUN(对象)%来说很少见，似乎熬夜了……
+;TranslatedMark %PRONOUN(对象)%にしては珍しく、夜更かししているようだが……
+PRINTFORML
+CALL ASK_YN("窥视", "算了吧")
+
+IF RESULT == 1
+	PRINTFORMW 嘛，也有那样的事吧
+	;TranslatedMark まぁ、そういうこともあるだろう
+	PRINTFORMW 就这样走了过去，继续巡回……
+	;TranslatedMark そのまま素通りし、巡回を续けた……
+	RETURN 1
+ENDIF
+
+PRINTFORMW 在意的%ANAME(MASTER)%，试着窥视了房间……
+;TranslatedMark 气になった%ANAME(MASTER)%は、部屋を覗いてみた……
+;SHOW_IMAGE ai_k73_e1_1
+CALL SHOW_IMAGE("ai_k73_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「啊哈哈♥ 好啊♥ %ANAME(云山)%的小鸡鸡♥ 啊哈，再多一点，再多一点♥」
+;TranslatedMark 「あはっ♥　いいっ♥　%ANAME(云山)%のチンポいいッ♥　アハッ、もっと、もっとハメてぇっ♥」
+PRINTFORML ……%ANAME(对象)%竟然和%ANAME(云山)%在交往！
+;TranslatedMark ……なんと、%ANAME(对象)%が%ANAME(云山)%と交わっているではないか！
+PRINTFORMW 张开的肉穴里，%ANAME(云山)%的阴茎紧紧地缠绕着
+;TranslatedMark ぱっくりと开いた肉穴に、%ANAME(云山)%のペニスがずぼずぼとねじ込まれている
+PRINTFORMW 因为%ANAME(云山)%的身体是半透明的，所以好像可以从这里看到雌穴的深处……
+;TranslatedMark %ANAME(云山)%の体が半透明であるため、その雌穴の奥までここから覗けそうだ……
+PRINTFORMW 「啊哈，太棒了♥ 好舒服啊，啊，再多花点我吧♥」
+;TranslatedMark 「あはぁっ、最高っ♥　气持いいっ、あっは、もっと私のことつかってぇッ♥」
+PRINTFORMW 变成精液便女的%ANAME(对象)%，试着配合伙伴激烈的腰使之弯着腰……
+;TranslatedMark 精液便女と化した%ANAME(对象)%は、相棒の激しい腰使いに合わせてみだらに腰をくねらせている……
+CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 欲望, 性技, 性交, 精爱, 口淫, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, 膣内射精, 肠内射精, 口内射精", GET_ID(云山), @"%ANAME(云山)%の阴茎", ANAME(云山), "", "调教")
+CALL FUCK(云山, "Ｃ, 射精, 欲望, 性交, Ｖ插入, Ａ插入", "童贞丧失", GET_SPERM_ID("不明"), "", "", @"%ANAME(对象)%の膣", "调教")
+PRINTFORMW ……正朝着那样的方向看的时候，突然和她的目光相遇了！
+;TranslatedMark ……その样に见入っていると、ふと彼女と目があった！
+PRINTFORML
+CALL ASK_YN("显露身姿", "逃跑")
+
+IF RESULT == 1
+	PRINTFORMW 暴露了！
+	;TranslatedMark バレた！
+	PRINTFORMW %ANAME(MASTER)%慌忙从那里逃走了……
+	;TranslatedMark %ANAME(MASTER)%は慌ててその场から逃げ出した……
+	KDVAR:对象:一轮_花と亲父 = -1
+	RETURN 1
+ENDIF
+
+PRINTFORMW 暴露了……
+;TranslatedMark バレた……
+PRINTFORMW %ANAME(MASTER)%说就算藏起来也没办法，就表示了自己的姿态
+;TranslatedMark 隐れていても仕方ないと、%ANAME(MASTER)%は姿をあらわすことにした
+IF HAS_PENIS(MASTER)
+	PRINTFORMW 「啊哈哈……♥ %ANAME(MASTER)%也是和我一起来的吗？」
+	;TranslatedMark 「あはっ……♥　%ANAME(MASTER)%も私とおまんこしにきたの？」
+	PRINTFORMW 「好啊，洞是开着的，给我倒进去，把喜欢的东西倒出来♥」
+	;TranslatedMark 「いいわ、穴なら开いてるから、私にぶち込んで、中に好きなだけぶちまけてッ♥」
+	PRINTFORMW 眼睛里浮现出心型，%ANAME(对象)%却用淫秽的语言要求性交
+	;TranslatedMark 目にハートを浮かべながら、%ANAME(对象)%はみだらな言叶を并べ立てて性交をねだる
+ELSE
+	PRINTFORMW 「啊哈哈……♥ %ANAME(MASTER)%也一起来了吗？」
+	;TranslatedMark 「あはっ……♥　%ANAME(MASTER)%も一绪におまんこされにきたの？」
+	PRINTFORMW 「好厉害啊，%ANAME(云山)%的技术♥ 知道了这一点，就再也享受不到其他的小金金了呢♥」
+	;TranslatedMark 「スッゴイわよ、%ANAME(云山)%のテク♥　こんなの知っちゃったら、もうほかのおちんぽなんて味わえない♥」
+	PRINTFORMW 「一起享受吧♥」
+	;TranslatedMark 「ね、一绪に乐しみましょう♥」
+	PRINTFORMW 眼睛里浮现出心形，%ANAME(对象)%诱惑着通往堕落之路的%ANAME(MASTER)%
+	;TranslatedMark 目にハートを浮かべながら、%ANAME(对象)%は堕落への道に%ANAME(MASTER)%を诱う
+ENDIF
+
+$CHOICE
+PRINTFORMW 那么，怎么办呢……
+;TranslatedMark さて、どうするか……
+PRINTFORML
+CALL ASK_YN("加入", "算了吧")
+
+IF RESULT == 1
+	PRINTFORMW 自己谦让一下
+	;TranslatedMark 自分は远虑しておく
+	PRINTFORMW 这样告诉他，然后就匆匆离去了……
+	;TranslatedMark そう传えて、そうそうに立ち去った……
+	KDVAR:对象:一轮_花と亲父 = -1
+	RETURN 1
+ENDIF
+
+PRINTFORMW 「我以为你会这么说，%ANAME(MASTER)%的话……」
+;TranslatedMark 「そう言うと思ったわ、%ANAME(MASTER)%なら……」
+PRINTFORMW 「那么，一起享受吧……？」
+;TranslatedMark 「さあ、一绪に乐しみましょう……？」
+
+IF HAS_PENIS(MASTER)
+	;SHOW_IMAGE ai_k73_e1_2
+	CALL SHOW_IMAGE("ai_k73_e1_2", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW %ANAME(云山)%举起%ANAME(对象)%的身体，张开两脚，%PRONOUN(对象)%自己打开被粘稠濡湿的秘处
+	;TranslatedMark %ANAME(云山)%が%ANAME(对象)%の身体を持ち上げ、两脚を开かせると、%PRONOUN(对象)%はとろとろに濡れた秘贝を自ら割り开く
+	PRINTFORMW 从那溢出的菁液中……
+	;TranslatedMark そこから、%ANAME(云山)%の子种がどろりと溢れ出している……
+	PRINTFORMW %ANAME(MASTER)%为了自己也能品尝到淫秽的贝壳，将肉棒沉入%PRONOUN(对象)%的孔中……
+	;TranslatedMark %ANAME(MASTER)%は、淫猥な贝を自分も味わうべく、%PRONOUN(对象)%の穴に肉棒を沈めていった……
+ELSE
+	PRINTFORMW %ANAME(MASTER)%脱掉衣服，白皙的皮肤暴露在空气中，%ANAME(云山)%缠住慢慢地爱抚
+	;TranslatedMark %ANAME(MASTER)%が服を脱ぎ、肌を晒すと、%ANAME(云山)%がまとわりついてゆるゆると爱抚してくる
+	PRINTFORMW 感受着被压在大腿附近的坚硬触感，%ANAME(MASTER)%打开了身体……
+	;TranslatedMark 太もものあたりに押し付けられる硬い感触を味わいながら、%ANAME(MASTER)%は身体を开いた……
+ENDIF
+
+;全员の调教参加フラグをクリア
+CVARSET CFLAG, 6, 0
+
+TALENT:对象:チョロイン = 1
+TALENT:对象:合意 = 1
+TALENT:对象:难以越过的底线 = 0
+TALENT:对象:贞操观念 = 0
+CFLAG:对象:调教参加フラグ = 1
+CFLAG:对象:调教中归らない = 1
+CFLAG:对象:强制友好化 = 1
+BASE:对象:体力 = MAXBASE:对象:体力
+BASE:对象:气力 = MAXBASE:对象:气力
+
+TALENT:云山:贞操观念 = 0
+TALENT:云山:自制心 = 0
+TALENT:云山:保守的 = 0
+TALENT:云山:难以越过的底线 = 0
+TALENT:云山:否定快感 = 0
+ABL:云山:性知识 = 5
+ABL:云山:Ｃ感 = MAX(ABL:云山:Ｃ感, 3)
+ABL:云山:性技 = MAX(ABL:云山:性技, 4)
+ABL:云山:性交 = MAX(ABL:云山:性交, 3)
+ABL:云山:欲望 = MAX(ABL:云山:欲望, 3)
+ABL:云山:射精 = MAX(ABL:云山:射精, 3)
+ABL:云山:奉仕 = MAX(ABL:云山:奉仕, 3)
+TALENT:云山:チョロイン = 1
+TALENT:云山:合意 = 1
+CFLAG:云山:调教参加フラグ = 1
+CFLAG:云山:调教中归らない = 1
+CFLAG:云山:强制友好化 = 1
+
+KDVAR:对象:一轮_花と亲父 = 1
+;强制逆调教フラグをオン
+FLAG:ターンエンド调教 = (HAS_PENIS(MASTER) ? 1 # 2)
+TRAIN_PLACE = %ANAME(对象)%の部屋
+;それ以降のデイリーイベント发生を溃す
+DAILY_CANCEL = 1
+
+
+RETURN 1

@@ -1,0 +1,159 @@
+﻿@KOJO_DAILY_K10_INVITATION_FROM_REMILLIA_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K10_INVITATION_FROM_REMILLIA_RATE(对象)
+#DIM 对象
+RETURN 50
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K10_INVITATION_FROM_REMILLIA_DECISION(对象)
+#DIM 对象
+#DIM 红魔馆
+红魔馆 = GET_CITYNUMBER("红魔馆")
+
+;对象と别势力で、捕虏でなく、面识もない 5%
+SIF CFLAG:对象:特殊状态 == 特殊状态_死亡
+	RETURN 0
+
+;一回きり
+SIF KDVAR:对象:レミリア_レミリアからの劝诱
+	RETURN 0
+
+;主人公はペニスを持っていること
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+;对象が君主であり、主人公が君主でない
+SIF GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象 || GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == MASTER
+	RETURN 0
+
+SIF 红魔馆 == -1
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 0, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K10_INVITATION_FROM_REMILLIA_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;------------------------------------
+;レミリアからの劝诱
+;-----------------------------------
+@KOJO_DAILY_K10_INVITATION_FROM_REMILLIA(对象)
+#DIM ボス
+#DIM 对象
+#DIM 红魔馆
+
+红魔馆 = GET_CITYNUMBER("红魔馆")
+ボス = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+
+
+
+PRINTFORML %ANAME(MASTER)%正在办公，部下送来了一封信
+PRINTFORM 发信人
+CALL COLOR_PRINT(@"%NAME_FORMAL(对象)%", カラー_注意)
+PRINTFORMW 那位强大吸血鬼的传闻倒是听过，但应该没见过面
+PRINTFORMW 还以为什么事，拆开一看，是派对的邀请函
+PRINTFORML 邀请君主倒还说得过去，找上自己这种一介士官又是做什么？……
+PRINTFORML 疑归疑，红魔馆是有名的宅邸，那儿的派对，各势力的高层想必都会到场。
+PRINTFORMW 去露个脸、混个脸熟，也许不坏……
+PRINTFORML 那么怎么办呢……
+PRINTFORML
+CALL ASK_YN("出席", "算了吧")
+IF RESULT == 1
+	PRINTFORML 没必要去陪这帮人应酬吧
+	PRINTFORML %ANAME(MASTER)%这么想着，回绝了邀请……
+	KDVAR:对象:レミリア_レミリアからの劝诱 = 1
+	RETURN 0
+ENDIF
+PRINTFORML 难得有人来请。去看看也没什么不好……
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORML 红魔馆比传闻中还要气派。
+PRINTFORMW 更让人吃惊的是，里头比外面看着宽敞得多。到底是怎么造的
+PRINTFORML 先不提这个，派对场面相当热闹。
+PRINTFORMW 本以为只是高层的聚会，没想到谁都能随意搭话，连妖精都混在里面。……
+;SHOW_IMAGE ai_k10_e1_1
+CALL SHOW_IMAGE("ai_k10_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「欢迎来到红魔馆，客人。玩得开心吗？」
+PRINTFORML 正一个人喝着酒，有人上前搭话。青发红瞳，背后是蝙蝠的翅膀。
+PRINTFORMW 传闻里的%NAME_FORMAL(对象)%就是这副模样
+PRINTFORMW 正想寒暄两句，却被她直接打断
+PRINTFORMW 「客套话就免了。比起那个，我有几句话要说。跟我来」
+PRINTFORML %ANAME(MASTER)%被%ANAME(对象)%拉着手，带到了阳台
+PRINTFORMW 今晚月色很好，却很冷。也许是这个缘故，阳台上一个人也没有
+PRINTFORMW ……是个适合密谈的地方。
+PRINTFORMW 「你不会以为我是为了快乐而开派对的吧？」
+PRINTFORML 点了点头。再怎么讲社交，也不会特地给素不相识的军官寄邀请函。
+PRINTFORMW 何况她本来就是高傲那一类。不会允许无趣的人踏进自己的宅邸。……
+;SHOW_IMAGE ai_k10_e1_2
+CALL SHOW_IMAGE("ai_k10_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「%ANAME(MASTER)%、我听说你是个很优秀的武将」
+PRINTFORMW 「为了得到像你这样的人才，我不会吝惜金钱和精力。」
+PRINTFORMW 「怎么样？要不要来我家？待遇方面也是，%ANAME(ボス)%不会让你失望的」
+PRINTFORMW 「如果希望女人的话，那也……啊！」
+PRINTFORMW 「呵呵，我也是。反正要收的话，自然是优秀的孩子更好」
+PRINTFORML %ANAME(对象)%脸上的笑，带着与外表不相称的妖艳。
+IF IS_MALE(MASTER)
+	PRINTFORMW 所谓的女人，说的就是她自己吧
+ELSE
+	PRINTFORML 所谓的女人，说的就是她自己吗
+	PRINTFORMW 不知道是从哪儿听来的，看来对%ANAME(MASTER)%的身体也做过调查
+ENDIF
+PRINTFORMW ……话虽如此，本来还以为什么事，结果竟然是被拉拢。
+PRINTFORML 这倒也不奇怪。幻想乡正乱着，想活下去就少不了优秀的人才
+PRINTFORML 话虽如此，为了活下去，尽量待在强势力那边才是上策。
+PRINTFORML 对方甚至特地跑来打招呼。只要肯点头，回报应该不小吧？
+PRINTFORMW 可另一方面，跟现在主公的关系肯定会闹僵。
+PRINTFORMW 那么，怎么办？……
+
+CALL SINGLE_DRAWLINE
+PRINTFORML %ANAME(对象)%的领地数:{GET_OWN_CITY(CFLAG:对象:所属)} %ANAME(ボス)%的领地数:{GET_OWN_CITY(CFLAG:MASTER:所属)}
+PRINTFORML 
+CALL ASK_YN("接受", "拒绝")
+IF RESULT == 0
+	PRINTFORMW 「我就知道你会这么说」
+	PRINTFORMW 「那么……往后就拜托了」
+	PRINTFORMW %ANAME(MASTER)%坚定地握住了%ANAME(对象)%伸来的手……
+	LOCAL:0 = MIN((ABL:MASTER:武斗 + ABL:MASTER:知略 + ABL:MASTER:政治 + ABL:MASTER:防卫) * 200, 50000)
+	CALL COLOR_PRINTW(@"收到{LOCAL:0}金安家费", カラー_注意)
+	CALL COLOR_PRINTW(@"取得了%ANAME(对象)%的合意", カラー_ピンク)
+	CALL COLOR_PRINTW(@"与%ANAME(ボス)%的外交关系变得非常恶劣了", カラー_警告)
+	;MONEY += LOCAL:0
+	CALL ADD_MONEY((LOCAL:0))
+	TALENT:对象:合意 = 1
+	TALENT:对象:チョロイン = 1
+	CFLAG:对象:面识 = 1
+	CFLAG:对象:好感度 = MAX(CFLAG:对象:好感度, 800)
+	CFLAG:对象:依存度 = MAX(CFLAG:对象:依存度, 200)
+	CALL CHANGE_RELATION_O_TO_O(ボス, 对象, -500, 500)
+	CALL CHANGE_RELATION_O_TO_O(ボス, MASTER, -500, 500)
+	CALL CHANGE_COUNTRY(MASTER, CFLAG:对象:所属, 1)
+	KDVAR:对象:レミリア_レミリアからの劝诱 = 1
+ELSE
+	PRINTFORMW 「哎呀」
+	PRINTFORMW 「有点意外。我还以为你不会拒绝呢」
+	PRINTFORMW 「算了，没办法。既然如此，我就放弃吧」
+	PRINTFORML 既然已经拒绝，本做好了动刀子的心理准备，%ANAME(对象)%却干脆地退让了
+	PRINTFORMW 没想到是这种反应。%ANAME(对象)%撅起了嘴
+	PRINTFORMW 「我可不想对受邀而来的客人动粗」
+	PRINTFORMW 「把你带到这么冷的地方，抱歉了。好好享受派对吧」
+	PRINTFORMW 之后两人回到大厅，%ANAME(MASTER)%把刚才那番话压在心底，享受起聚会的乐趣……
+	KDVAR:对象:レミリア_レミリアからの劝诱 = 2
+ENDIF
+
+RETURN 1

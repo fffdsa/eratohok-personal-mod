@@ -1,0 +1,507 @@
+﻿;-------------------------------------------------
+;シナリオ3
+;妖精大战争（仮）
+;ver0.127
+;手を入れてくださってありがとうございます＆更新サボって申し译ない
+;マップ扩大に对应して初期领地を5个づつに变更
+;ランダムでゲストキャラが少しの间だけ参战するイベントを追加
+;ver0.120
+;登场キャラを全员からシナリオの氛围气に合ったものだけに变更
+;上记变更による登场キャラ数大幅减少に伴い、ランダムキャラの登场を选择式に
+;序盘の展开を早めるために初期领地を2つに变更
+;-------------------------------------------------
+@SCENARIO_NAME_3
+RESULTS '= "妖精大战争"
+RETURN
+
+@SCENARIO_MAPSELECT_3
+PRINTFORML
+PRINTFORML 这个剧本可以使用小规模的地图。
+PRINTFORML 使用小型地图的时候、会比通常地图的发展更加快速。
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[1] 使用小型地图开玩",1
+PRINT
+PRINTBUTTON "[0] 使用普通地图开玩",0
+PRINTFORML
+$INPUT_LOOP
+INPUT
+IF RESULT > 1 || RESULT < 0
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+IF RESULT
+	SCVAR:10 = 1
+	MAPID '= "FAIRY"
+ELSE
+	SCVAR:10 = 0
+ENDIF
+
+
+@SCENARIO_INTRO_3
+
+
+PRINTFORML
+PRINTFORMW
+PRINTFORMW 「最强的妖精是琪露诺
+PRINTFORMW 　那么最聪明的妖精会是谁？」
+PRINTFORMW 不知道从谁口中发出的疑问、拉开了幻想乡被卷入大型事变的序幕
+PRINTFORMW 博丽神社的庭院、红魔馆的走廊、人间之里的小巷、妖怪之山的一角
+PRINTFORMW 现在、拉开了妖精们竭尽了自己智慧的战争（游戏）的序幕
+PRINTFORML
+
+PRINTFORML ＊注意
+PRINTFORML 在这个剧本中登场的角色会大幅减少
+PRINTFORML 士官不足的势力频频出现、所以推荐使用随机角色
+PRINTFORMW
+
+
+
+;ランダムキャラは选择に委ねる
+FLAG:OPランダムキャラ使用 = 0
+
+@SCENARIO_PLACEMENT_3
+
+;势力设定
+COUNTRY_BOSS:0 = 0
+COUNTRY_COLOR:0 = GETDEFCOLOR()
+
+IF SCVAR:10
+	;;--------サニーミルク;--------
+	COUNTRY_BOSS:1 = GET_ID(NAME_TO_CHARA("サニーミルク"))
+	COUNTRY_COLOR:1 = 0xFA5882
+	CITY_OWNER:GET_CITYNUMBER("会被恶作剧的道路") = 1
+	CITY_OWNER:GET_CITYNUMBER("水楢之林") = 1
+	;
+	CFLAG:(NAME_TO_CHARA("サニーミルク")):1 = 1
+
+	;;--------ルナチャイルド;--------
+	COUNTRY_BOSS:2 = GET_ID(NAME_TO_CHARA("ルナチャイルド"))
+	COUNTRY_COLOR:2 = 0xFFF999
+	CITY_OWNER:GET_CITYNUMBER("红魔馆的门前") = 2
+	CITY_OWNER:GET_CITYNUMBER("雾之湖的北侧") = 2
+	;
+	CFLAG:(NAME_TO_CHARA("ルナチャイルド")):1 = 2
+
+	;;--------スターサファイア;--------
+	COUNTRY_BOSS:3 = GET_ID(NAME_TO_CHARA("スターサファイア"))
+	COUNTRY_COLOR:3 = 0x778CFF
+	CITY_OWNER:GET_CITYNUMBER("妖精的游乐场") = 3
+	CITY_OWNER:GET_CITYNUMBER("蘑菇丛生的森林") = 3
+	;
+	CFLAG:(NAME_TO_CHARA("スターサファイア")):1 = 3
+
+	;;--------リリーホワイト;--------
+	COUNTRY_BOSS:4 = GET_ID(NAME_TO_CHARA("リリーホワイト"))
+	COUNTRY_COLOR:4 = 0xF5A9F2
+	CITY_OWNER:GET_CITYNUMBER("神社内樱花很美的场所") = 4
+	CITY_OWNER:GET_CITYNUMBER("春之小径") = 4
+	;
+	CFLAG:(NAME_TO_CHARA("リリーホワイト")):1 = 4
+
+	;;--------リリーブラック;--------
+	COUNTRY_BOSS:5 = GET_ID(NAME_TO_CHARA("リリーブラック"))
+	COUNTRY_COLOR:5 = 0x757575
+	CITY_OWNER:GET_CITYNUMBER("兽道") = 5
+	CITY_OWNER:GET_CITYNUMBER("八目鳗小店") = 5
+	;
+	CFLAG:(NAME_TO_CHARA("リリーブラック")):1 = 5
+
+	;;--------チルノ;--------
+	COUNTRY_BOSS:6 = GET_ID(NAME_TO_CHARA("チルノ"))
+	COUNTRY_COLOR:6 = 0x00FFF7
+	CITY_OWNER:GET_CITYNUMBER("琪露诺的雪屋") = 6
+	CITY_OWNER:GET_CITYNUMBER("雾之湖的南侧") = 6
+	;
+	CFLAG:(NAME_TO_CHARA("チルノ")):1 = 6
+
+	;;--------大妖精;--------
+	COUNTRY_BOSS:7 = GET_ID(NAME_TO_CHARA("大妖精"))
+	COUNTRY_COLOR:7 = 0x79FF4B
+	CITY_OWNER:GET_CITYNUMBER("能很容易钓到鱼的海角") = 7
+	CITY_OWNER:GET_CITYNUMBER("香霖堂") = 7
+	;
+	CFLAG:(NAME_TO_CHARA("大妖精")):1 = 7
+ELSE
+	;;--------サニーミルク;--------
+	;博丽神社スタート　赤いし主人公っぽいから
+	COUNTRY_BOSS:1 = GET_ID(NAME_TO_CHARA("サニーミルク"))
+	COUNTRY_COLOR:1 = 0xFA5882
+	CITY_OWNER:GET_CITYNUMBER("博丽神社") = 1
+	CITY_OWNER:GET_CITYNUMBER("水楢之林") = 1
+	CITY_OWNER:GET_CITYNUMBER("后侧的水池") = 1
+	CITY_OWNER:GET_CITYNUMBER("里山之道") = 1
+	CITY_OWNER:GET_CITYNUMBER("里山之湖") = 1
+	;
+	CFLAG:(NAME_TO_CHARA("サニーミルク")):1 = 1
+
+	;;--------ルナチャイルド;--------
+	;新闻を读んだりするので图书馆のある红魔馆スタート
+	COUNTRY_BOSS:2 = GET_ID(NAME_TO_CHARA("ルナチャイルド"))
+	COUNTRY_COLOR:2 = 0xFFF999
+	CITY_OWNER:GET_CITYNUMBER("红魔馆") = 2
+	CITY_OWNER:GET_CITYNUMBER("雾之湖") = 2
+	CITY_OWNER:GET_CITYNUMBER("地下图书馆") = 2
+	CITY_OWNER:GET_CITYNUMBER("妖精之森") = 2
+	CITY_OWNER:GET_CITYNUMBER("雾之湖的湖畔") = 2
+
+	;
+	CFLAG:(NAME_TO_CHARA("ルナチャイルド")):1 = 2
+
+	;;--------スターサファイア;--------
+	;永远亭スタート　たぶんモブ妖精とお姬样ごっこしてる
+	COUNTRY_BOSS:3 = GET_ID(NAME_TO_CHARA("スターサファイア"))
+	COUNTRY_COLOR:3 = 0x778CFF
+	CITY_OWNER:GET_CITYNUMBER("永远亭") = 3
+	CITY_OWNER:GET_CITYNUMBER("迷途竹林西部") = 3
+	CITY_OWNER:GET_CITYNUMBER("迷途竹林东部") = 3
+	CITY_OWNER:GET_CITYNUMBER("素兔的集落") = 3
+	CITY_OWNER:GET_CITYNUMBER("笋之里") = 3
+	;
+	CFLAG:(NAME_TO_CHARA("スターサファイア")):1 = 3
+
+	;;--------リリーホワイト;--------
+	;春っぽく桜のあるところ
+	COUNTRY_BOSS:4 = GET_ID(NAME_TO_CHARA("リリーホワイト"))
+	COUNTRY_COLOR:4 = 0xF5A9F2
+	CITY_OWNER:GET_CITYNUMBER("白玉楼") = 4
+	CITY_OWNER:GET_CITYNUMBER("七千阶段") = 4
+	CITY_OWNER:GET_CITYNUMBER("西行妖") = 4
+	CITY_OWNER:GET_CITYNUMBER("八云屋敷") = 4
+	CITY_OWNER:GET_CITYNUMBER("迷途之家") = 4
+	;
+	CFLAG:(NAME_TO_CHARA("リリーホワイト")):1 = 4
+
+	;;--------リリーブラック;--------
+	;ホワイトを放っておけないのでそばにいる
+	COUNTRY_BOSS:5 = GET_ID(NAME_TO_CHARA("リリーブラック"))
+	COUNTRY_COLOR:5 = 0x757575
+	CITY_OWNER:GET_CITYNUMBER("是非曲直庁") = 5
+	CITY_OWNER:GET_CITYNUMBER("彼岸") = 5
+	CITY_OWNER:GET_CITYNUMBER("幽灵待机场所") = 5
+	CITY_OWNER:GET_CITYNUMBER("渡船处") = 5
+	CITY_OWNER:GET_CITYNUMBER("三途川") = 5
+	;
+	CFLAG:(NAME_TO_CHARA("リリーブラック")):1 = 5
+
+	;;--------チルノ;--------
+	;高いところが好き
+	COUNTRY_BOSS:6 = GET_ID(NAME_TO_CHARA("チルノ"))
+	COUNTRY_COLOR:6 = 0x00FFF7
+	CITY_OWNER:GET_CITYNUMBER("桃园") = 6
+	CITY_OWNER:GET_CITYNUMBER("天人之都") = 6
+	CITY_OWNER:GET_CITYNUMBER("比那名居家屋敷") = 6
+	CITY_OWNER:GET_CITYNUMBER("竜宫使者的专用宿舎") = 6
+	CITY_OWNER:GET_CITYNUMBER("有顶天") = 6
+	;
+	CFLAG:(NAME_TO_CHARA("チルノ")):1 = 6
+
+	;;--------大妖精;--------
+	;チルノを放っておけないのでそばにいる
+	COUNTRY_BOSS:7 = GET_ID(NAME_TO_CHARA("大妖精"))
+	COUNTRY_COLOR:7 = 0x79FF4B
+	CITY_OWNER:GET_CITYNUMBER("守矢神社") = 7
+	CITY_OWNER:GET_CITYNUMBER("风神之湖") = 7
+	CITY_OWNER:GET_CITYNUMBER("妖怪之山山顶") = 7
+	CITY_OWNER:GET_CITYNUMBER("间歇泉地下中心") = 7
+	CITY_OWNER:GET_CITYNUMBER("大蛤蟆之池") = 7
+	;
+	CFLAG:(NAME_TO_CHARA("大妖精")):1 = 7
+ENDIF
+
+
+;指定されなかったキャラは放浪 「あなた」は除外（MASTER入れ替えたときに放浪するのを防ぐ）。
+FOR LOCAL:0, 1, CHARANUM
+	SIF CFLAG:(LOCAL:0):1 == 0  && CSTR:(LOCAL:0):99 != "あなた"
+		CFLAG:(LOCAL:0):特殊状态 = 0
+NEXT
+
+;妖精の战争レベルに似合いそうな东方キャラを放浪状态に。妖精のごっこ游びに付き合ってもらうイメージ
+;秋姊妹はステータスはともかく、イメージ的に神样が参加していいものか……
+;マップ広くなったんで追加しました。。。
+CFLAG:(NAME_TO_CHARA("ルーミア")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("リグル")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("ミスティア")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("小恶魔")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("レティ")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("橙")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("メディスン")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("リリカ")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("メルラン")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("ルナサ")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("静叶")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("穣子")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("雏")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("阿求")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("小铃")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("キスメ")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("ヤマメ")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("朱鹭子")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("小伞")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("响子")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("芳香")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("わかさぎ姬")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("赤蛮奇")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("影狼")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("弁弁")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("八桥")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("堇子")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("霖之助")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("エタニティラルバ")):特殊状态 = 特殊状态_放浪
+
+;こっから追加分
+CFLAG:(NAME_TO_CHARA("ルイズ")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("サラ")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("ユキ")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("マイ")):特殊状态 = 特殊状态_放浪
+
+;今回の吕布？
+CFLAG:(NAME_TO_CHARA("针妙丸")):特殊状态 = 特殊状态_放浪
+
+
+;兵力の初期配置
+CALL INIT_ARMY
+
+;无所属都市の兵数は经济の7.5%设定だったのを3%へ。
+;ここはコメントアウトしなくていいや。妖精能力低いし
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_OWNER:(LOCAL:0) == 0
+		CITY_SOLDIER:(LOCAL:0) = CITY_ECONOMY:(LOCAL:0) * 30 / 1000
+NEXT
+
+;■关系设定
+CALL SHARED_SETTING_RELATION
+;三月精、大チル、リリー2人はそれぞれ仲良し
+CALL INIT_RELATION("サニーミルク", "ルナチャイルド", 500, 0)
+COUNTRY_FAVOR:(1):(2) = 3333
+CALL INIT_RELATION("サニーミルク", "スターサファイア", 500, 0)
+COUNTRY_FAVOR:(1):(3) = 3333
+CALL INIT_RELATION("ルナチャイルド", "サニーミルク", 500, 0)
+COUNTRY_FAVOR:(2):(1) = 3333
+CALL INIT_RELATION("ルナチャイルド", "スターサファイア", 500, 0)
+COUNTRY_FAVOR:(2):(3) = 3333
+CALL INIT_RELATION("スターサファイア", "サニーミルク", 500, 0)
+COUNTRY_FAVOR:(3):(1) = 3333
+CALL INIT_RELATION("スターサファイア", "ルナチャイルド", 500, 0)
+COUNTRY_FAVOR:(3):(2) = 3333
+CALL INIT_RELATION("リリーブラック", "リリーホワイト", 1000, 0)
+COUNTRY_FAVOR:(5):(4) = 6666
+CALL INIT_RELATION("リリーホワイト", "リリーブラック", 1000, 0)
+COUNTRY_FAVOR:(4):(5) = 6666
+CALL INIT_RELATION("チルノ", "大妖精", 500, 0)
+COUNTRY_FAVOR:(6):(7) = 3333
+CALL INIT_RELATION("大妖精", "チルノ", 1000, 0)
+COUNTRY_FAVOR:(7):(6) = 6666
+
+;ランダム蜂起をオフ
+CALL DAILY_SET_DISABLE("RANDOM_RISE", 1)
+
+
+;-------------------------------------------------
+;定例イベント
+;ターンエンド时に呼び出される
+;一定期间だけ除外してた强キャラが参战するイベントを作ってみる
+;SCVAR:0　ゲストキャラ参战フラグ
+;SCVAR:1　ゲストキャラ离脱ターン
+;-------------------------------------------------
+@SCENARIO_EVENT_3
+
+
+
+
+;ゲストキャラが参战していなくて、5ターン目よりも后、800/ターン数％の确率でゲストキャラ参战イベント发生
+IF SCVAR:0 == 0 && DAY > 5 && RAND:100 < 800 / (DAY + 1)
+	SETCOLOR カラー_注意
+	SELECTCASE RAND:5
+		CASE 0
+			IF CFLAG:(NAME_TO_CHARA("灵梦")):特殊状态 == 0 && CFLAG:(NAME_TO_CHARA("灵梦")):1 == 0 && CFLAG:(NAME_TO_CHARA("灵梦")):9 == 0
+				PRINTFORML ＊特邀角色参战了＊
+				PRINTFORML 灵梦看起来只是一时冲动的样子
+				PRINTFORML 好像打算在参加战争游戏几回合
+				PRINTFORMW
+				CFLAG:(NAME_TO_CHARA("灵梦")):特殊状态 = 特殊状态_放浪
+				SCVAR:0 = 1
+				SCVAR:1 = RAND:9 + 10 + DAY
+			ENDIF
+		CASE 1
+			IF CFLAG:(NAME_TO_CHARA("フランドール")):特殊状态 == 0 && CFLAG:(NAME_TO_CHARA("フランドール")):1 == 0 && CFLAG:(NAME_TO_CHARA("フランドール")):9 == 0
+				PRINTFORML ＊特邀角色参战了＊
+				PRINTFORML 芙兰朵露被吸引了
+				PRINTFORML 在数回合期间、什么也没说直接加入了战争游戏
+				PRINTFORMW
+				CFLAG:(NAME_TO_CHARA("フランドール")):特殊状态 = 特殊状态_放浪
+				SCVAR:0 = 1
+				SCVAR:1 = RAND:17 + 6 + DAY
+			ENDIF
+		CASE 2
+			;橙が死亡状态でない时、橙の所属国に蓝を配置する
+			IF CFLAG:(NAME_TO_CHARA("蓝")):特殊状态 == 0 && CFLAG:(NAME_TO_CHARA("蓝")):1 == 0 && CFLAG:(NAME_TO_CHARA("蓝")):9 == 0
+				IF CFLAG:(NAME_TO_CHARA("橙")):特殊状态 != 特殊状态_死亡
+					PRINTFORML ＊特邀角色参战了＊
+					PRINTFORML 蓝好像来查看了橙的状态
+					PRINTFORML 在短暂的期间内、和橙一起游戏
+					PRINTFORMW
+					CFLAG:(NAME_TO_CHARA("蓝")):特殊状态 = CFLAG:(NAME_TO_CHARA("橙")):特殊状态
+					CFLAG:(NAME_TO_CHARA("蓝")):1 = CFLAG:(NAME_TO_CHARA("橙")):1
+					SCVAR:0 = 1
+					SCVAR:1 = RAND:7 + 12 + DAY
+				ENDIF
+			ENDIF
+		CASE 3
+			IF CFLAG:(NAME_TO_CHARA("天子")):特殊状态 == 0 && CFLAG:(NAME_TO_CHARA("天子")):1 == 0 && CFLAG:(NAME_TO_CHARA("天子")):9 == 0
+				PRINTFORML ＊特邀角色参战了＊
+				PRINTFORML 天子从天上掉了下来
+				PRINTFORML 说明情况之后、天子打算直到厌倦为止也加入这个游戏
+				PRINTFORMW
+				CFLAG:(NAME_TO_CHARA("天子")):特殊状态 = 特殊状态_放浪
+				SCVAR:0 = 1
+				SCVAR:1 = RAND:5 + 14 + DAY
+			ENDIF
+		CASE 4
+			IF CFLAG:(NAME_TO_CHARA("魔理沙")):特殊状态 == 0 && CFLAG:(NAME_TO_CHARA("魔理沙")):1 == 0 && CFLAG:(NAME_TO_CHARA("魔理沙")):9 == 0 && CFLAG:(NAME_TO_CHARA("アリス")):特殊状态 == 0 && CFLAG:(NAME_TO_CHARA("アリス")):1 == 0 && CFLAG:(NAME_TO_CHARA("アリス")):9 == 0
+				IF IS_COUNTRY(CITY_OWNER:(SCVAR:10 ? GET_CITYNUMBER("会被恶作剧的道路") # GET_CITYNUMBER("博丽神社")))
+					;博丽神社を所有してる势力にゲスト加入。スタート时经济力最下位であるサニーへのてこ入れ
+					PRINTFORML ＊特邀角色参战了＊
+					PRINTFORML 魔理沙和爱丽丝一起去博丽神社玩了
+					PRINTFORML 短暂的期间内、作为消遣参加了进来
+					PRINTFORMW
+					CFLAG:(NAME_TO_CHARA("魔理沙")):特殊状态 = 0
+					CFLAG:(NAME_TO_CHARA("魔理沙")):1 = CITY_OWNER:(SCVAR:10 ? GET_CITYNUMBER("会被恶作剧的道路") # GET_CITYNUMBER("博丽神社"))
+					CFLAG:(NAME_TO_CHARA("アリス")):特殊状态 = 0
+					CFLAG:(NAME_TO_CHARA("アリス")):1 = CITY_OWNER:(SCVAR:10 ? GET_CITYNUMBER("会被恶作剧的道路") # GET_CITYNUMBER("博丽神社"))
+					SCVAR:0 = 1
+					SCVAR:1 = RAND:7 + 12 + DAY
+				ENDIF
+			ENDIF
+	ENDSELECT
+
+	RESETCOLOR
+ENDIF
+
+;离脱ターンになったらゲストキャラを再び除外し、参战フラグを0に戻す
+;(修正パッチ)君主である又は记念品であるとき除外しない
+IF DAY >= SCVAR:1 && SCVAR:1 != 0
+	IF GET_COUNTRY_BOSS(CFLAG:(NAME_TO_CHARA("灵梦")):所属) != (NAME_TO_CHARA("灵梦")) && !记念品である:(NAME_TO_CHARA("灵梦")):0 && (CFLAG:(NAME_TO_CHARA("灵梦")):特殊状态 != 0 || CFLAG:(NAME_TO_CHARA("灵梦")):1 != 0 || CFLAG:(NAME_TO_CHARA("灵梦")):9 != 0)
+		CFLAG:(NAME_TO_CHARA("灵梦")):特殊状态 = 0
+		CFLAG:(NAME_TO_CHARA("灵梦")):1 = 0
+		CFLAG:(NAME_TO_CHARA("灵梦")):9 = 0
+		CALL FORCE_FREE(NAME_TO_CHARA("灵梦"))
+		SETCOLOR カラー_注意
+		PRINTFORMW 灵梦对战争游戏感到厌倦了，回去了
+		PRINTL
+		RESETCOLOR
+	ELSEIF GET_COUNTRY_BOSS(CFLAG:(NAME_TO_CHARA("灵梦")):所属) == (NAME_TO_CHARA("灵梦"))
+		SETCOLOR カラー_注意
+		PRINTFORMW 灵梦现在是君主，所以好像更想陪我一起玩战争游戏
+		PRINTL
+		RESETCOLOR
+	ELSEIF 记念品である:(NAME_TO_CHARA("灵梦")):0
+		SETCOLOR カラー_注意
+		PRINTFORMW 灵梦被做成纪念品，没有办法回去了
+		PRINTL
+		RESETCOLOR
+	ENDIF
+	IF GET_COUNTRY_BOSS(CFLAG:(NAME_TO_CHARA("フランドール")):所属) != (NAME_TO_CHARA("フランドール")) && !记念品である:(NAME_TO_CHARA("フランドール")):0 && (CFLAG:(NAME_TO_CHARA("フランドール")):特殊状态 != 0 || CFLAG:(NAME_TO_CHARA("フランドール")):1 != 0 || CFLAG:(NAME_TO_CHARA("フランドール")):9 != 0)
+		CFLAG:(NAME_TO_CHARA("フランドール")):特殊状态 = 0
+		CFLAG:(NAME_TO_CHARA("フランドール")):1 = 0
+		CFLAG:(NAME_TO_CHARA("フランドール")):9 = 0
+		CALL FORCE_FREE(NAME_TO_CHARA("フランドール"))
+		SETCOLOR カラー_注意
+		PRINTFORMW 芙兰朵露对战争游戏感到厌倦了，回去了
+		PRINTL
+		RESETCOLOR
+	ELSEIF GET_COUNTRY_BOSS(CFLAG:(NAME_TO_CHARA("フランドール")):所属) == (NAME_TO_CHARA("フランドール"))
+		SETCOLOR カラー_注意
+		PRINTFORMW 芙兰朵露现在是君主，所以好像更想陪我一起玩战争游戏
+		PRINTL
+		RESETCOLOR
+	ELSEIF 记念品である:(NAME_TO_CHARA("フランドール")):0
+		SETCOLOR カラー_注意
+		PRINTFORMW 芙兰朵露被做成纪念品，没有办法回去了
+		PRINTL
+		RESETCOLOR
+	ENDIF
+	IF GET_COUNTRY_BOSS(CFLAG:(NAME_TO_CHARA("蓝")):所属) != (NAME_TO_CHARA("蓝")) && !记念品である:(NAME_TO_CHARA("蓝")):0 && (CFLAG:(NAME_TO_CHARA("蓝")):特殊状态 != 0 || CFLAG:(NAME_TO_CHARA("蓝")):1 != 0 || CFLAG:(NAME_TO_CHARA("蓝")):9 != 0)
+		CFLAG:(NAME_TO_CHARA("蓝")):特殊状态 = 0
+		CFLAG:(NAME_TO_CHARA("蓝")):1 = 0
+		CFLAG:(NAME_TO_CHARA("蓝")):9 = 0
+		CALL FORCE_FREE(NAME_TO_CHARA("蓝"))
+		SETCOLOR カラー_注意
+		PRINTFORMW 蓝对战争游戏感到厌倦了，回去了
+		PRINTL
+		RESETCOLOR
+	ELSEIF GET_COUNTRY_BOSS(CFLAG:(NAME_TO_CHARA("蓝")):所属) == (NAME_TO_CHARA("蓝"))
+		SETCOLOR カラー_注意
+		PRINTFORMW 蓝现在是君主，所以好像更想陪我一起玩战争游戏
+		PRINTL
+		RESETCOLOR
+	ELSEIF 记念品である:(NAME_TO_CHARA("蓝")):0
+		SETCOLOR カラー_注意
+		PRINTFORMW 蓝被做成纪念品，没有办法回去了
+		PRINTL
+		RESETCOLOR
+	ENDIF
+	IF GET_COUNTRY_BOSS(CFLAG:(NAME_TO_CHARA("天子")):所属) != (NAME_TO_CHARA("天子")) && !记念品である:(NAME_TO_CHARA("天子")):0 && (CFLAG:(NAME_TO_CHARA("天子")):特殊状态 != 0 || CFLAG:(NAME_TO_CHARA("天子")):1 != 0 || CFLAG:(NAME_TO_CHARA("天子")):9 != 0)
+		CFLAG:(NAME_TO_CHARA("天子")):特殊状态 = 0
+		CFLAG:(NAME_TO_CHARA("天子")):1 = 0
+		CFLAG:(NAME_TO_CHARA("天子")):9 = 0
+		CALL FORCE_FREE(NAME_TO_CHARA("天子"))
+		SETCOLOR カラー_注意
+		PRINTFORMW 天子对战争游戏感到厌倦了，回去了
+		PRINTL
+		RESETCOLOR
+	ELSEIF GET_COUNTRY_BOSS(CFLAG:(NAME_TO_CHARA("天子")):所属) == (NAME_TO_CHARA("天子"))
+		SETCOLOR カラー_注意
+		PRINTFORMW 天子现在是君主，所以好像更想陪我一起玩战争游戏
+		PRINTL
+		RESETCOLOR
+	ELSEIF 记念品である:(NAME_TO_CHARA("天子")):0
+		SETCOLOR カラー_注意
+		PRINTFORMW 天子被做成纪念品，没有办法回去了
+		PRINTL
+		RESETCOLOR
+	ENDIF
+	IF GET_COUNTRY_BOSS(CFLAG:(NAME_TO_CHARA("魔理沙")):所属) != (NAME_TO_CHARA("魔理沙")) && !记念品である:(NAME_TO_CHARA("魔理沙")):0 && (CFLAG:(NAME_TO_CHARA("魔理沙")):特殊状态 != 0 || CFLAG:(NAME_TO_CHARA("魔理沙")):1 != 0 || CFLAG:(NAME_TO_CHARA("魔理沙")):9 != 0)
+		CFLAG:(NAME_TO_CHARA("魔理沙")):特殊状态 = 0
+		CFLAG:(NAME_TO_CHARA("魔理沙")):1 = 0
+		CFLAG:(NAME_TO_CHARA("魔理沙")):9 = 0
+		CALL FORCE_FREE(NAME_TO_CHARA("魔理沙"))
+		SETCOLOR カラー_注意
+		PRINTFORMW 魔理沙对战争游戏感到厌倦了，回去了
+		PRINTL
+		RESETCOLOR
+	ELSEIF GET_COUNTRY_BOSS(CFLAG:(NAME_TO_CHARA("魔理沙")):所属) == (NAME_TO_CHARA("魔理沙"))
+		SETCOLOR カラー_注意
+		PRINTFORMW 魔理沙现在是君主，所以好像更想陪我一起玩战争游戏
+		PRINTL
+		RESETCOLOR
+	ELSEIF 记念品である:(NAME_TO_CHARA("魔理沙")):0
+		SETCOLOR カラー_注意
+		PRINTFORMW 魔理沙被做成纪念品，没有办法回去了
+		PRINTL
+		RESETCOLOR
+	ENDIF
+	IF GET_COUNTRY_BOSS(CFLAG:(NAME_TO_CHARA("アリス")):所属) != (NAME_TO_CHARA("アリス")) && !记念品である:(NAME_TO_CHARA("アリス")):0 && (CFLAG:(NAME_TO_CHARA("アリス")):特殊状态 != 0 || CFLAG:(NAME_TO_CHARA("アリス")):1 != 0 || CFLAG:(NAME_TO_CHARA("アリス")):9 != 0)
+		CFLAG:(NAME_TO_CHARA("アリス")):特殊状态 = 0
+		CFLAG:(NAME_TO_CHARA("アリス")):1 = 0
+		CFLAG:(NAME_TO_CHARA("アリス")):9 = 0
+		CALL FORCE_FREE(NAME_TO_CHARA("アリス"))
+		SETCOLOR カラー_注意
+		PRINTFORMW 爱丽丝对战争游戏感到厌倦了，回去了
+		PRINTL
+		RESETCOLOR
+	ELSEIF GET_COUNTRY_BOSS(CFLAG:(NAME_TO_CHARA("アリス")):所属) == (NAME_TO_CHARA("アリス"))
+		SETCOLOR カラー_注意
+		PRINTFORMW 爱丽丝现在是君主，所以好像更想陪我一起玩战争游戏
+		PRINTL
+		RESETCOLOR
+	ELSEIF 记念品である:(NAME_TO_CHARA("アリス")):0
+		SETCOLOR カラー_注意
+		PRINTFORMW 爱丽丝被做成纪念品，没有办法回去了
+		PRINTL
+		RESETCOLOR
+	ENDIF
+	SCVAR:0 = 0
+	SCVAR:1 = 0
+ENDIF
+

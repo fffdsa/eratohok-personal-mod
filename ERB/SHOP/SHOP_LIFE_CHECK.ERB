@@ -1,0 +1,221 @@
+﻿;共有されている选择可否判定と选择可能キャラ存在判定
+;-------------------------------------------------
+;メニューの选择可否とメニューの选择可能キャラ存在判定を
+;SHOP_AVAILに保存する
+;-------------------------------------------------
+@CHECK_CHECKCHARA_SAVE
+#DIM CHECK_SAVE_COUNTER
+
+VARSET SHOP_AVAIL, 0
+
+FOR CHECK_SAVE_COUNTER, 0, 99
+	CALL TMP_SHOP_AVAIL_CHECK(CHECK_SAVE_COUNTER)
+NEXT
+
+;-------------------------------------------------
+;メニュー番号1つ分の表示可否を求めてSHOP_AVAILに保存する
+;ARG:0　メニュー番号(0～98)
+;　　　SHOP_AVAIL:(ARG:0) 0:选择不可で非表示 1:选择可 2:选择不可色で表示
+;
+;メニューを追加するときは从来どおり SHOP_LIFE_NAME{n} / SHOP_LIFE_CHECK{n} /
+;SHOP_LIFE_CHECKCHARA{n} を作ればよい。この关数は变更しなくてよい。
+;既知の番号のキャラ判定は TMP_SHOP_CHECKCHARA が直接呼ぶ。
+;-------------------------------------------------
+@TMP_SHOP_AVAIL_CHECK(ARG:0)
+#DIM AVAIL_CHECKCHARA_COUNTER
+
+SHOP_AVAIL:(ARG:0) = 0
+
+;0～10と90～98は固定メニュー
+IF ARG:0 <= 10 || ARG:0 >= 90
+	SHOP_AVAIL:(ARG:0) = 1
+	RETURN
+ENDIF
+
+;メニュー名称が存在するなら
+RESULTS:0 '= ""
+TRYCALLFORM SHOP_LIFE_NAME{ARG:0}
+IF RESULTS:0 == ""
+	RETURN
+ENDIF
+
+;选择可能キャラ存在判定
+FOR AVAIL_CHECKCHARA_COUNTER, 0, CHARANUM
+	CALL TMP_SHOP_CHECKCHARA(ARG:0, AVAIL_CHECKCHARA_COUNTER)
+	;このキャラは0:选择不可で非表示 1:选择可 2:选择不可色で表示のどれかが戻る
+	SHOP_AVAIL:(ARG:0) = RESULT
+	;1选择可のキャラがいたらループを拔ける
+	IF SHOP_AVAIL:(ARG:0) == 1
+		BREAK
+	ENDIF
+NEXT
+
+;メニューの选择可否判定
+RESULT = 0
+TRYCCALLFORM SHOP_LIFE_CHECK{ARG:0}
+	;选择可否判定が存在し、不可の场合のみ上书きする
+	IF RESULT == 0
+		SHOP_AVAIL:(ARG:0) = 0
+	ENDIF
+	;选择可否判定が存在し、可だが选择可能キャラ判定は不可だったとき最终チェック
+	;夜这いや手引きのような特殊な判定で使用
+	IF RESULT == 1 && SHOP_AVAIL:(ARG:0) == 0
+		TRYCCALLFORM SHOP_LIFE_CHECK_ADDITIONAL_CHECK{ARG:0}()
+			SIF RESULT == 1
+				SHOP_AVAIL:(ARG:0) = 1
+		CATCH
+		ENDCATCH
+	ENDIF
+CATCH
+ENDCATCH
+
+;-------------------------------------------------
+;メニュー番号ごとの选择可能キャラ存在判定を呼び出す
+;ARG:0　メニュー番号　ARG:1　キャラ番号
+;戻り值 0:选择不可で非表示 1:选择可 2:选择不可色で表示
+;
+;メニューを追加するときは、ここに CASE を足すか、从来どおり
+;@SHOP_LIFE_CHECKCHARA{n}(キャラ) を作ればよい。
+;登录していない番号は旧来と同じ TRYCCALLFORM で呼ぶので两方动く。
+;-------------------------------------------------
+@TMP_SHOP_CHECKCHARA(ARG:0, ARG:1)
+SELECTCASE ARG:0
+	CASE 11
+		CALL SHOP_LIFE_CHECKCHARA11(ARG:1)
+	CASE 12
+		CALL SHOP_LIFE_CHECKCHARA12(ARG:1)
+	CASE 21
+		CALL SHOP_LIFE_CHECKCHARA21(ARG:1)
+	CASE 22
+		CALL SHOP_LIFE_CHECKCHARA22(ARG:1)
+	CASE 23
+		CALL SHOP_LIFE_CHECKCHARA23(ARG:1)
+	CASE 24
+		CALL SHOP_LIFE_CHECKCHARA24(ARG:1)
+	CASE 25
+		CALL SHOP_LIFE_CHECKCHARA25(ARG:1)
+	CASE 31
+		CALL SHOP_LIFE_CHECKCHARA31(ARG:1)
+	CASE 32
+		CALL SHOP_LIFE_CHECKCHARA32(ARG:1)
+	CASE 33
+		CALL SHOP_LIFE_CHECKCHARA33(ARG:1)
+	CASE 41
+		CALL SHOP_LIFE_CHECKCHARA41(ARG:1)
+	CASE 42
+		CALL SHOP_LIFE_CHECKCHARA42(ARG:1)
+	CASE 44
+		CALL SHOP_LIFE_CHECKCHARA44(ARG:1)
+	CASE 45
+		CALL SHOP_LIFE_CHECKCHARA45(ARG:1)
+	CASE 47
+		CALL SHOP_LIFE_CHECKCHARA47(ARG:1)
+	CASE 48
+		CALL SHOP_LIFE_CHECKCHARA48(ARG:1)
+	CASE 51
+		CALL SHOP_LIFE_CHECKCHARA51(ARG:1)
+	CASE 52
+		CALL SHOP_LIFE_CHECKCHARA52(ARG:1)
+	CASE 61
+		CALL SHOP_LIFE_CHECKCHARA61(ARG:1)
+	CASE 62
+		CALL SHOP_LIFE_CHECKCHARA62(ARG:1)
+	CASE 63
+		CALL SHOP_LIFE_CHECKCHARA63(ARG:1)
+	CASE 64
+		CALL SHOP_LIFE_CHECKCHARA64(ARG:1)
+	CASE 65
+		CALL SHOP_LIFE_CHECKCHARA65(ARG:1)
+	CASE 66
+		CALL SHOP_LIFE_CHECKCHARA66(ARG:1)
+	CASE 67
+		CALL SHOP_LIFE_CHECKCHARA67(ARG:1)
+	CASE 68
+		CALL SHOP_LIFE_CHECKCHARA68(ARG:1)
+	CASEELSE
+		CALL TMP_SHOP_CHECKCHARA_DYNAMIC(ARG:0, ARG:1)
+ENDSELECT
+RETURN RESULT
+
+;-------------------------------------------------
+;未登录メニュー用の旧来呼び出し
+;判定关数が无ければ1(选择可)を返す。旧コードのCATCH侧と同じ
+;-------------------------------------------------
+@TMP_SHOP_CHECKCHARA_DYNAMIC(ARG:0, ARG:1)
+LOCAL:0 = 0
+TRYCCALLFORM SHOP_LIFE_CHECKCHARA{ARG:0}(ARG:1)
+	LOCAL:0 = RESULT
+CATCH
+	LOCAL:0 = 1
+ENDCATCH
+RETURN LOCAL:0
+
+;-------------------------------------------------
+;行动济みチェック
+;ARG:0　对象キャラ
+;ARG:1　ARG:2が真だった时に返す值
+;ARG:2　行动济み以外の条件式
+;-------------------------------------------------
+@CHECK91(ARG:0, ARG:1, ARG:2)
+#FUNCTION
+SIF ARG:2 <= 0
+	RETURNF ARG:2
+IF !CFLAG:(ARG:0):行动济み
+	RETURNF ARG:2
+ELSE
+	IF CONFIG:13 == 1
+		RETURNF 0
+	ELSEIF ARG:2 == 1
+		RETURNF ARG:1
+	ELSE
+		RETURNF ARG:2
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;「闺に呼ぶ」の选择可能キャラ存在判定リスト１
+;-------------------------------------------------
+@SHOP_LIFE_CHECKCHARA_NEYA(ARG:0)
+LOCAL:0 = GET_RELATION(CFLAG:MASTER:所属, CFLAG:(ARG:0):所属)
+;捕虏として捕まっている场合
+IF CFLAG:(ARG:0):捕虏先
+	;非主人公、通常状态または育儿中、合意、主人公势力の捕虏かつ软禁中
+	RETURN CHECK91(ARG:0, 2, ARG:0 != MASTER && GROUPMATCH(CFLAG:(ARG:0):行动不能状态, 0, 2) && (TALENT:(ARG:0):合意 || TALENT:(ARG:0):亲友) && CFLAG:(ARG:0):捕虏先 == CFLAG:MASTER:所属 && CFLAG:(ARG:0):软禁中 == 1)
+ELSE
+	;捕虏でない、非主人公、通常状态または育儿中、合意か亲友ないし所属が特殊势力なら对应する特殊势力陷落素质持ち、同一势力or共斗势力or放浪リストにいる
+	RETURN CHECK91(ARG:0, 2, ARG:0 != MASTER && GROUPMATCH(CFLAG:(ARG:0):行动不能状态, 0, 2) && (TALENT:(ARG:0):合意 || TALENT:(ARG:0):亲友 || (IS_SP_COUNTRY(CFLAG:(ARG:0):所属) && GETBIT(TALENT:(ARG:0):特殊势力陷落系, SP_COUNTRY_TO_CONST(CFLAG:(ARG:0):所属)))) && (LOCAL:0 >= 3 || FINDELEMENT(MEET_CANDIDATES, GET_ID(ARG:0)) != -1))
+ENDIF
+
+;-------------------------------------------------
+;「能力表示」の选择可能キャラ存在判定リスト１
+;-------------------------------------------------
+@SHOP_LIFE_CHECKCHARA_NOURYOKU(ARG:0)
+;同一势力or共斗势力or自国の捕虏
+;最后に&& CFLAG:(ARG:0):捕虏先としてるのは、マスターが未所属捕虏で能力表示を开いた场合、「どこの势力の捕虏にもなっていない」キャラが引っかかるから
+SIF ARG:0 == MASTER
+	RETURN 1
+SELECTCASE FLAG:能力表示フィルタ
+	;从来
+	CASE 0
+		RETURN GET_RELATION(CFLAG:MASTER:所属, CFLAG:(ARG:0):所属) >= 3 || (CFLAG:(ARG:0):捕虏先 == CFLAG:MASTER:所属 && CFLAG:(ARG:0):捕虏先)
+	;自国のみ
+	CASE 1
+		RETURN CFLAG:MASTER:所属 && CFLAG:MASTER:所属 == CFLAG:(ARG:0):所属
+	;捕虏も
+	CASE 2
+		RETURN CFLAG:MASTER:所属 && (CFLAG:MASTER:所属 == CFLAG:(ARG:0):所属 || CFLAG:MASTER:所属 == CFLAG:(ARG:0):捕虏先)
+	;ぜんぶ
+	CASE 3
+		RETURN 1
+ENDSELECT
+RETURN 1
+
+;-------------------------------------------------
+;「手引させる」选择可能キャラ存在判定リスト２
+;-------------------------------------------------
+@SHOP_LIFE_CHECKCHARA_SUB_NAITSUU(ARG:0)
+;捕虏でない、非主人公、通常状态または育儿中、烙印、别势力
+SIF TMP_COUNTRY_IS_NEIBORING:(CFLAG:MASTER:所属):(CFLAG:(ARG:0):所属)
+	RETURN CHECK91(ARG:0, 2, ARG:0 != MASTER && !CFLAG:(ARG:0):捕虏先 && GROUPMATCH(CFLAG:(ARG:0):行动不能状态, 0, 2) && TALENT:(ARG:0):烙印 && CFLAG:MASTER:所属 != CFLAG:(ARG:0):所属  && CFLAG:(ARG:0):行动不能状态 != 行动不能_子供)
+RETURN 0
+

@@ -1,0 +1,30 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_FAIRY_MISCHIEF_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_FAIRY_MISCHIEF_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_FAIRY_MISCHIEF(对象)
+#DIM 对象
+
+PRINTFORML 在领地内散步的时候、突然脚下的地面消失了！
+PRINTFORML 朝周围看了一圈、下个瞬间就掉了下去！
+PRINTFORML 一边揉着疼痛的身体一边站了起来。看来是中了落穴陷阱的样子
+PRINTFORMW 正愤怒的想着究竟是谁的时候、听到从头上传来了笑声
+PRINTFORML 抬头看见有妖精在嘲笑着中了陷阱的%ANAME(对象)%
+PRINTFORML 生气地从洞穴爬了出来、妖精们已经叽叽喳喳的飞走了
+PRINTFORMW %ANAME(对象)%只能叹了口气、穿着满是泥点的衣服返回了据点
+CALL ADD_COOLTIME(对象, 1)
+RETURN 1

@@ -1,0 +1,32 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_TALK_WITH_ELDER_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_TALK_WITH_ELDER_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_TALK_WITH_ELDER(对象)
+#DIM 对象
+PRINTFORML 领地内探索时、听见了有人被评价为贤者
+PRINTFORML 在意的%ANAME(对象)%去见了一面
+PRINTFORMW 贤者看起来和普通的友善的老爷爷一样
+IF LIMIT(ABL:对象:政治, 60, 100) > RAND:100
+	PRINTFORML 但是交谈的时候能感觉到对方的智慧非常高
+	PRINTFORMW %ANAME(对象)%彻夜与他交谈
+	CALL PRINT_ADD_EXP(对象, "政治经验值",RAND:60 + 30, 1)
+ELSE
+	PRINTFORML 交谈的时候只能听见糊涂的回答、并没有什么深刻的话语
+	PRINTFORMW 看来评价靠不住。失望的离开了贤者的家
+ENDIF
+RETURN 1

@@ -1,0 +1,148 @@
+﻿@KOJO_DAILY_K27_LUCKY_NORMAL_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K27_LUCKY_NORMAL_RATE(对象)
+#DIM 对象
+RETURN 75
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K27_LUCKY_NORMAL_DECISION(对象)
+#DIM 对象
+
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("铃仙"), NAME_TO_CHARA("永琳"), NAME_TO_CHARA("辉夜"))
+	RETURN 0
+
+SIF KDVAR:对象:てゐ_ラッキー == -1
+	RETURN 0
+
+SIF MONEY <= 500
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 0, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K27_LUCKY_NORMAL_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K27_LUCKY_NORMAL(对象)
+#DIM 对象
+#DIM 代金
+
+代金 = MIN(MONEY / 5, RAND(500, 1000))
+
+
+IF KDVAR:对象:てゐ_ラッキー == 0
+	PRINTFORMW 糟糕了……
+	;TranslatedMark しまった……
+	PRINTFORMW 在迷途竹林散步的时候迷路了
+	;TranslatedMark 迷いの竹林を步いているうちに、どうやら道に迷ってしまったようだ
+	PRINTFORMW 曾经听闻过一旦在这里迷失就出不去了。怎么办好呢……
+	;TranslatedMark ここは一度迷ってしまうとそうそう出られないと闻く。どうしたものか……
+	;(画像パッチ)
+	;SHOW_IMAGE ai_k27_e2_1
+	CALL SHOW_IMAGE("ai_k27_e2_1", 3200, "left")
+	;SHOW_IMAGE_END
+	CALL 画像表示(对象, 1, 1)
+	PRINTFORMW 「咦？　你在做什么」
+	;TranslatedMark 「あれ？　どしたのあんた」
+	PRINTFORMW 在走投无路的时候遇到了妖怪兔
+	;TranslatedMark 途方にくれていたところ、妖怪兔に出くわした
+	PRINTFORMW 虽然看上去没有敌意……
+	;TranslatedMark こちらに敌意はないようだが……
+	PRINTFORMW 「哈哈、看来是迷路了吧」
+	;TranslatedMark 「ははぁ、さては迷子になったわけだ」
+	CALL ICPRINT(@"「运气不错呢、这位<%NAME_FORMAL(对象)%>大人、能够安全无事地送阁下到出口」", "W", カラー_注意)
+	;TranslatedMark 「运が良かったね、この<%NAME_FORMAL(对象)%>样が、无事に出口に送り届けてやろうじゃないか」
+	PRINTFORMW 看来她熟悉附近一带的地理。真是绝境逢生
+	;TranslatedMark どうやらこのあたりの地理に详しいらしい。地狱に仏とはこのことだ
+	PRINTFORMW ……但是、少女咯咯笑的样子、有种无法信任的感觉……
+	;TranslatedMark ……それにしても、少女はにこにこと笑っているが、どこか信用ならないように感じる……
+	;(画像パッチ)
+	CALL 画像表示(对象, 1, 2)
+	PRINTFORMW 「……所以？　你出多少？」
+	;TranslatedMark 「……で？　いくら出してくれんの？」
+	PRINTFORMW 「真是的、你不会觉得我会免费帮你带路吧？」
+	;TranslatedMark 「いやだなぁ、まさかタダで道案内してもらおうなんて思ってないよね？」
+	CALL ICPRINT(@"「对呢、就收你<{代金}>金吧、如何？」", "W", カラー_注意)
+	;TranslatedMark 「そうだなぁ、金<{代金}>くらいで受けてあげるよ、どう？」
+	PRINTFORMW ……原来如此、是这么一回事啊
+	;TranslatedMark ……なるほど、そういうことか
+	PRINTFORMW 对%PRONOUN(对象)%来说、现在是坑我钱的最好机会吧
+	;TranslatedMark %PRONOUN(对象)%からすると、今の自分は绝好の金づるなのだろう
+	PRINTFORMW 话虽如此、没有人带路的话的确难以离开这里
+	;TranslatedMark とはいえ、案内してもらわないと出られないのも确かだ
+ELSE
+	;(画像パッチ)
+	;SHOW_IMAGE ai_k27_e2_1
+	CALL SHOW_IMAGE("ai_k27_e2_1", 3200, "left")
+	;SHOW_IMAGE_END
+	CALL 画像表示(对象, 1, 1)
+	PRINTFORMW 「噢？　你又迷路了？」
+	;TranslatedMark 「およ？　あんたまた迷ったの？」
+	PRINTFORMW ……没错
+	;TranslatedMark ……そのとおりだ
+	PRINTFORMW 又在竹林里迷路、然后又遇到%ANAME(对象)%了……
+	;TranslatedMark また竹林で迷い、また%ANAME(对象)%と出くわした……
+	;(画像パッチ)
+	CALL 画像表示(对象, 1, 2)
+	PRINTFORMW 「那么、我再帮你带路吧」
+	;TranslatedMark 「んじゃ、また案内してあげましょうかね」
+	CALL ICPRINT(@"「对呢、就收你<{代金}>金吧、如何？」", "W", カラー_注意)
+	;TranslatedMark 「そうだなぁ、金<{代金}>くらいで受けてあげるよ、どう？」
+ENDIF
+PRINTFORMW 那么、要怎么办呢……
+;TranslatedMark さて、どうするか……
+PRINTFORML
+CALL ASK_YN("付钱", "靠自己力量离开")
+;TranslatedMark "払う", "自力でなんとかする"
+
+IF RESULT == 0
+	PRINTFORML 没有办法了……
+	;TranslatedMark 背に腹は代えられない……
+	PRINTFORMW 只能乖乖付钱吧
+	;TranslatedMark おとなしく払うことにした
+	;(画像パッチ)
+	CALL 画像表示(对象, 1, 2)
+	PRINTFORMW 「哼哼哼、谢谢惠顾」
+	;TranslatedMark 「ふふふ、まいどあり」
+	PRINTFORMW 「那么我来带路。跟着我吧」
+	;TranslatedMark 「んじゃ案内したげるよ。ついてきてね」
+	PRINTFORMW 在%ANAME(对象)%的帮助下、成功到达了出口……
+	;TranslatedMark %ANAME(对象)%のおかげで、无事に出口まで辿りつけた……
+	CALL COLOR_PRINTW(@"支付了{代金}金", カラー_警告)
+	;TranslatedMark 金{代金}を支払いました
+	;MONEY -= 代金
+	CALL ADD_MONEY(-1*(代金))
+	CFLAG:对象:好感度 += 100
+	KDVAR:对象:てゐ_ラッキー ++
+ELSE
+	;(画像パッチ)
+	CALL 画像表示(对象, 4, 2)
+	PRINTFORMW 「哼ー？　虽然我没有所谓」
+	;TranslatedMark 「ふーん？　まぁそれならそれでいいけど」
+	PRINTFORMW 「那么、加油吧ー」
+	;TranslatedMark 「そんじゃま、顽张ってねー」
+	PRINTFORMW %ANAME(对象)%快步离开了……
+	;TranslatedMark %ANAME(对象)%はさっさと立ち去ってしまった……
+	CALL ADD_COOLTIME(MASTER, 1)
+	KDVAR:对象:てゐ_ラッキー = -1
+ENDIF
+
+RETURN 1

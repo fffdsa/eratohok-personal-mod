@@ -1,0 +1,331 @@
+﻿;-------------------------
+;泛用武将に衣装を设定する
+;ランダム衣装强化・修正パッチ追记
+;SET_CLOTH_BY_NAMEを多用したので重くなったかもしれません
+;SET_CLOTHにするべきか？しかし视认性が恶くなる・决め打ちはよくない
+;-------------------------
+@RANDOM_CHARA_CLOTH_SETTING()
+;0-15男女兼用+TARGETが男なら16-19男专用or女なら20-30女专用
+SELECTCASE IFRAND("0TO15", 1, "16TO19", IS_MALE(TARGET), "20TO30", IS_FEMALE(TARGET))
+	;0-15男女兼用
+	;泛用
+	CASE 0
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "帽子")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上衣, "服")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "袜子")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "靴")
+		IF IS_MALE(TARGET)
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣, "袴子")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "运动短袴")
+		ELSE
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣, "裙子")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内衣, "文胸")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "内袴")
+		ENDIF
+	;战士
+	CASE 1
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "兜")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_腕, "护腕")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "胫甲")
+		IF IS_MALE(TARGET)
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "铠")
+		ELSE
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "比基尼护甲")
+		ENDIF
+	;スーツ
+	CASE 2
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上衣, "西服衬衫")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_外套, "西服")
+		IF IS_MALE(TARGET)
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_首, "领带")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣, "女袴")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "运动短袴")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "袜子")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "靴")
+		ELSE
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣, "紧身裙")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内衣, "文胸")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "内袴")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "长筒袜")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "高跟鞋")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_装饰, "眼镜")
+		ENDIF
+	;空手家
+	CASE 3
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "头巾")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "道服")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "兜裆布")
+		SIF IS_FEMALE(TARGET)
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内衣, "漂布")
+	;忍
+	CASE 4
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "忍者服")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "兜裆布")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_腕, "手甲")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "胶底布鞋")
+		IF IS_MALE(TARGET)
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "头巾")
+		ELSE
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "头巾")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内衣, "漂布")
+		ENDIF
+	;和服
+	CASE 5
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "和服")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "足袋")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "木屐")
+	;コック
+	CASE 6
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "厨师帽")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_首, "丝巾")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上衣, "服")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_外套, "围裙")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "袜子")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "靴")
+		IF IS_MALE(TARGET)
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣, "袴子")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "运动短袴")
+		ELSE
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣, "裙子")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内衣, "文胸")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "内袴")
+		ENDIF
+	;ライダー
+	CASE 7
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "安全帽")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "机车夹克")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_腕, "皮革手套")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "鞋袜")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "皮靴")
+		IF IS_MALE(TARGET)
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "男士短袴")
+		ELSE
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内衣, "文胸")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "内袴")
+		ENDIF
+	;ジャージ
+	CASE 8
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "运动衫")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "凉鞋")
+		IF IS_MALE(TARGET)
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "运动短袴")
+		ELSE
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "内袴")
+		ENDIF
+	;スケーター
+	CASE 9
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "安全帽")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上衣, "吊带背心")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_腕, "手链")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "袜子")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "旱冰鞋")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_装饰, "风镜")
+		IF IS_MALE(TARGET)
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣, "短袴")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "男士短袴")
+		ELSE
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣, "超短裙")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内衣, "运动文胸")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "安全袴")
+		ENDIF
+	;军服
+	CASE 10
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "帽子")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_首, "领带")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上衣, "军服")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_腕, "手袋")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "袜子")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "长筒鞋")
+		IF IS_MALE(TARGET)
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣,"袴子")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "运动短袴")
+		ELSE
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣, "裙子")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内衣, "文胸")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "内袴")
+		ENDIF
+	;囚人
+	CASE 11
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_首, "管理标签")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "囚人服")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_腕, "手锭")
+	;研究者
+	CASE 12
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上衣, "西服衬衫")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_外套, "白衣")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "袜子")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "靴")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_装饰, "眼镜")
+		IF IS_MALE(TARGET)
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣,"袴子")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "男士内袴")
+		ELSE
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣, "裙子")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "内袴")
+		ENDIF
+	;寒冷地
+	CASE 13
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "帽子")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_首, "围巾")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上衣, "毛线衣")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_外套, "羽绒服")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_腕, "手袋")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "长筒鞋")
+		IF IS_MALE(TARGET)
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣,"袴子")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "运动短袴")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "袜子")
+		ELSE
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣, "裙子")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内衣, "文胸")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "内袴")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "丝袜")
+		ENDIF
+	;园儿
+	CASE 14
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "帽子")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上衣, "罩衫")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "袜子")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "靴")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_装饰, "名牌")
+		IF IS_MALE(TARGET)
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣, "短袴")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "男士内袴")
+		ELSE
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣, "吊带裙")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "衬袴")
+		ENDIF
+	;魔导师
+	CASE 15
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "帽子")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服,  "长袍")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "靴")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_装饰, "魔导书")
+		IF IS_MALE(TARGET)
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "运动短袴")
+		ELSE
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内衣, "文胸")
+			CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "内袴")
+		ENDIF
+	;16-19男专用
+	;坊主
+	CASE 16
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "斗笠")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_首, "念珠")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "法衣")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_外套, "袈裟")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "足袋")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "草鞋")
+	;男礼服
+	CASE 17
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "高筒礼帽")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "燕尾服")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "低腰内袴")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_腕, "手袋")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "袜子")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "靴")
+	;学ラン
+	CASE 18
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "帽子")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上衣, "Ｔ恤")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣,"袴子")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_外套, "学生制服")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "运动短袴")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "木屐")
+	;王
+	CASE 19
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "王冠")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "法衣")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_外套, "披风")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "运动短袴")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "袜子")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "靴")
+	;20-30女专用
+	;バニー
+	CASE 20
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "付け耳")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "兔女郎制服")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_腕, "折袖")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "网袜")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "高跟鞋")
+	;チャイナ
+	CASE 21
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "西式发簪")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "旗袍")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内衣, "文胸")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "内袴")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "轻便女鞋")
+	;メイド
+	CASE 22
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "遮阳帽")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "女仆装")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内衣, "文胸")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "内袴")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "ニーソックス")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "轻便女鞋")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_装饰, "吊带")
+	;セーラー
+	CASE 23
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上衣, "水手服")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣, "水手裙")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内衣, "文胸")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "内袴")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "クルーソックス")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "平底皮鞋")
+	;寝间着
+	CASE 24
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "睡帽")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_外套, "对襟毛衣")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_连体内衣, "睡袍")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "夹角鞋")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_装饰, "枕")
+	;バレエ
+	CASE 25
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "芭蕾舞短裙")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内衣,"紧身衣")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "Ｔ字袴")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "丝袜")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "芭蕾舞鞋")
+	;女王
+	CASE 26
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "头饰")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "女礼服")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_外套, "毛皮外套")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_连体内衣,"紧身衣")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_腕, "手袋")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "丝袜")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "高跟鞋")
+	;修道者
+	CASE 27
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "头巾")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "修道服")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内衣, "透明文胸")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "透明内袴")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "袜子")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "靴")
+	;女礼服
+	CASE 28
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "发饰")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "睡衣")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内衣, "塑形文胸")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "内袴")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "高跟鞋")
+	;ゴスロリ
+	CASE 29
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "耳机")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_上下服, "哥特礼服")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内衣, "紧身胸衣")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "内袴")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_袜子, "丝袜")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "轻便女鞋")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_装饰, "伞")
+	;フラダンサー
+	CASE 30
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_头, "花冠")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_下衣, "浴巾")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内衣, "露背文胸")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_内袴, "内袴")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_腕, "手镯")
+		CALL SET_CLOTH_BY_NAME(TARGET, 衣装部位_靴, "沙滩鞋")
+ENDSELECT
+

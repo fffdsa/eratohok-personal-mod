@@ -1,0 +1,1173 @@
+﻿;─────────────────────────────────────── 
+;●闺_受け_实行前_ソース参照　CALL MOAN_K10(レミリア_对象)
+;─────────────────────────────────────── 
+@MOAN_K10(レミリア_对象)
+#DIM レミリア
+#DIM レミリア_对象
+#DIM レミリア_今回部位值
+#DIM レミリア_最大部位值
+#DIM レミリア_表示フラグ
+#DIMS レミリア_今回部位
+#DIMS レミリア_最大部位
+#DIMS レミリア_今回部位称
+#DIMS レミリア_最大部位称
+
+IF !レミリア_对象
+	レミリア_对象 = MASTER
+ENDIF
+
+;初期化
+レミリア = NAME_TO_CHARA("レミリア")
+レミリア_今回部位值 = 0
+レミリア_最大部位值 = 0
+レミリア_表示フラグ = 0
+レミリア_今回部位 = ""
+レミリア_最大部位 = ""
+レミリア_今回部位称 = ""
+レミリア_最大部位称 = ""
+
+;─────────────────────────────────────── 
+;○レミリアの快乐状态をチェック
+;─────────────────────────────────────── 
+;▼SOURCE
+;　前文の场合SOURCE・后文ならCUP・值は最大部位值との比较用なのでPALAMで保存
+;　最低1ないと刺激とみなさないPALAMには快Ｐがない
+IF SOURCE:レミリア:快Ｖ >= 1 && SOURCE:レミリア:快Ｖ >= SOURCE:レミリア:快Ｐ && SOURCE:レミリア:快Ｖ >= SOURCE:レミリア:快Ｃ && SOURCE:レミリア:快Ｖ >= SOURCE:レミリア:快Ａ && SOURCE:レミリア:快Ｖ >= SOURCE:レミリア:快Ｂ
+	レミリア_今回部位值 = PALAM:レミリア:快Ｖ
+	レミリア_今回部位 '= "Ｖ"
+	レミリア_今回部位称 '= "小穴"
+ELSEIF SOURCE:レミリア:快Ａ >= 1 && SOURCE:レミリア:快Ａ >= SOURCE:レミリア:快Ｐ && SOURCE:レミリア:快Ａ >= SOURCE:レミリア:快Ｃ && SOURCE:レミリア:快Ａ >= SOURCE:レミリア:快Ｖ && SOURCE:レミリア:快Ａ >= SOURCE:レミリア:快Ｂ
+	レミリア_今回部位值 = PALAM:レミリア:快Ａ
+	レミリア_今回部位 '= "Ａ"
+	レミリア_今回部位称 '= "后穴"
+ELSEIF SOURCE:レミリア:快Ｐ >= 1 && SOURCE:レミリア:快Ｐ >= SOURCE:レミリア:快Ｖ && SOURCE:レミリア:快Ｐ >= SOURCE:レミリア:快Ａ && SOURCE:レミリア:快Ｐ >= SOURCE:レミリア:快Ｃ && SOURCE:レミリア:快Ｐ >= SOURCE:レミリア:快Ｂ
+	レミリア_今回部位值 = PALAM:レミリア:快Ｃ
+	レミリア_今回部位 '= "Ｐ"
+	レミリア_今回部位称 '= "肉棒"
+ELSEIF SOURCE:レミリア:快Ｃ >= 1 && SOURCE:レミリア:快Ｃ >= SOURCE:レミリア:快Ｐ && SOURCE:レミリア:快Ｃ >= SOURCE:レミリア:快Ｖ && SOURCE:レミリア:快Ｃ >= SOURCE:レミリア:快Ａ && SOURCE:レミリア:快Ｃ >= SOURCE:レミリア:快Ｂ
+	IF HAS_PENIS(レミリア)
+		レミリア_今回部位值 = PALAM:レミリア:快Ｃ
+		レミリア_今回部位 '= "Ｐ"
+		レミリア_今回部位称 '= "肉棒"
+	ELSE
+		レミリア_今回部位值 = PALAM:レミリア:快Ｃ
+		レミリア_今回部位 '= "Ｃ"
+		レミリア_今回部位称 '= "小豆豆"
+	ENDIF
+ELSEIF SOURCE:レミリア:快Ｂ >= 1 && SOURCE:レミリア:快Ｂ >= SOURCE:レミリア:快Ｐ && SOURCE:レミリア:快Ｂ >= SOURCE:レミリア:快Ｃ && SOURCE:レミリア:快Ｂ >= SOURCE:レミリア:快Ｖ && SOURCE:レミリア:快Ｂ >= SOURCE:レミリア:快Ａ
+	レミリア_今回部位值 = PALAM:レミリア:快Ｂ
+	レミリア_今回部位 '= "Ｂ"
+	レミリア_今回部位称 '= "乳头"
+ELSE
+	レミリア_今回部位值 = 0
+	レミリア_今回部位 '= ""
+	レミリア_今回部位称 '= ""
+ENDIF
+
+;▼PALAM
+;　PALAMは绝顶までの蓄积＆绝顶により落ち着く（LIMIT9999）
+;　最低10ないと刺激とみなさないPALAMには快Ｐがない
+IF PALAM:レミリア:快Ｖ >= 10 && PALAM:レミリア:快Ｖ >= PALAM:レミリア:快Ｃ && PALAM:レミリア:快Ｖ >= PALAM:レミリア:快Ａ && PALAM:レミリア:快Ｖ >= PALAM:レミリア:快Ｂ
+	レミリア_最大部位值 = PALAM:レミリア:快Ｖ
+	レミリア_最大部位 '= "Ｖ"
+	レミリア_最大部位称 '= "小穴"
+ELSEIF PALAM:レミリア:快Ａ >= 10 && PALAM:レミリア:快Ａ >= PALAM:レミリア:快Ｃ && PALAM:レミリア:快Ａ >= PALAM:レミリア:快Ｖ && PALAM:レミリア:快Ａ >= PALAM:レミリア:快Ｂ
+	レミリア_最大部位值 = PALAM:レミリア:快Ａ
+	レミリア_最大部位 '= "Ａ"
+	レミリア_最大部位称 '= "后穴"
+ELSEIF PALAM:レミリア:快Ｃ >= 10 && PALAM:レミリア:快Ｃ >= PALAM:レミリア:快Ｖ && PALAM:レミリア:快Ｃ >= PALAM:レミリア:快Ａ && PALAM:レミリア:快Ｃ >= PALAM:レミリア:快Ｂ
+	IF HAS_PENIS(レミリア)
+		レミリア_最大部位值 = PALAM:レミリア:快Ｃ
+		レミリア_最大部位 '= "Ｐ"
+		レミリア_最大部位称 '= "肉棒"
+	ELSE
+		レミリア_最大部位值 = PALAM:レミリア:快Ｃ
+		レミリア_最大部位 '= "Ｃ"
+		レミリア_最大部位称 '= "小豆豆"
+	ENDIF
+ELSEIF PALAM:レミリア:快Ｂ >= 10 && PALAM:レミリア:快Ｂ >= PALAM:レミリア:快Ｃ && PALAM:レミリア:快Ｂ >= PALAM:レミリア:快Ｖ && PALAM:レミリア:快Ｂ >= PALAM:レミリア:快Ａ
+	レミリア_最大部位值 = PALAM:レミリア:快Ｂ
+	レミリア_最大部位 '= "Ｂ"
+	レミリア_最大部位称 '= "乳头"
+ELSE
+	レミリア_最大部位值 = 0
+	レミリア_最大部位 '= ""
+	レミリア_最大部位称 '= ""
+ENDIF
+
+;─────────────────────────────────────── 
+;○台词１_レミリアの失神疲劳
+;─────────────────────────────────────── 
+;主导权がない
+IF !IS_INITIATIVE(レミリア)
+	;体力
+	IF BASE:レミリア:体力 <= (MAXBASE:レミリア:体力 / 3)
+		PRINT 「
+		PRINTDATA
+			DATAFORM 哈呼……嗯嗯呜
+			;TranslatedMark はふっ……んんぅ
+			DATAFORM 累坏了
+			;TranslatedMark 疲れちゃったの
+			DATAFORM 哈啊，呼
+			;TranslatedMark はあ、ふ
+			DATAFORM 喂，没力气了
+			;TranslatedMark ねえ、力が入らないわ
+			DATAFORM 我居然比你先没体力了？真让人吃惊
+			;TranslatedMark 私のほうが先に体力がなくなっちゃったの？　惊いたわ
+			DATAFORM 呜——……哈呼，呜
+			;TranslatedMark うー……はふ、う
+			DATAFORM 嗯呜……累了
+			;TranslatedMark んぅ……疲れたわ
+			DATAFORM 哈啊哈啊……好像有点累了
+			;TranslatedMark はあはあ……ちょっと疲れたみたい
+		ENDDATA
+		PRINTFORM %BREAK_K10("中", レミリア_对象)%
+		PRINTDATA
+			DATAFORM 稍微休息下吧
+			;TranslatedMark 少し休むわね
+			DATAFORM 想休息了
+			;TranslatedMark 休みたいわ
+			DATAFORM 哈啊哈啊
+			;TranslatedMark はあはあ
+			DATAFORM 哈啊，嗯呜
+			;TranslatedMark はあ、んぅ
+			DATAFORM 休息吧
+			;TranslatedMark 休憩しましょ
+			DATAFORM 哈呜
+			;TranslatedMark はふ
+			DATAFORM 喂，休息吧
+			;TranslatedMark ねぇ、休みましょ
+			DATAFORM 嗯。哈啊，呼
+			;TranslatedMark ん。はあ、ふ
+		ENDDATA
+		PRINTFORML %BREAK_K10("末", レミリア_对象)%」
+
+	;气力
+	ELSEIF BASE:レミリア:气力 <= (MAXBASE:レミリア:气力 / 3)
+		PRINT 「
+		PRINTDATA
+			DATAFORM 是不是叫得太过了点……呼
+			;TranslatedMark ちょっと叫び过ぎたかしら……けふ
+			DATAFORM 轻飘飘的，感觉要飞起来了
+			;TranslatedMark ふわふわ、するわ
+			DATAFORM 这是什么感觉……连指尖都麻酥酥的
+			;TranslatedMark これなあに……指先までじいんって
+			DATAFORM 呼啊啊啊……嗯呜
+			;TranslatedMark ふあぁあぁ……んぅ
+			DATAFORM 好像太过头了……回不来了
+			;TranslatedMark いきすぎたみたいぃ……戻ってこれないわ
+			DATAFORM 好深……啊啊，舒服的感觉停不下来
+			;TranslatedMark 深い……のぉ、气持ちいいのが引かないわ
+		ENDDATA
+		PRINTFORM %BREAK_K10("中", レミリア_对象)%
+		PRINTDATA
+			DATAFORM 哈啊，呼啊
+			;TranslatedMark はあ、ふぁ
+			DATAFORM 休息……
+			;TranslatedMark 休むぅ
+			DATAFORM 渐渐、搞不——清……了
+			;TranslatedMark だんだん、よくわから――な、くぅ
+			DATAFORM 呀呜……啊❤　哈
+			;TranslatedMark ひゃう……あ❤　は
+			DATAFORM 呼啊啊嗯
+			;TranslatedMark ふあぁん
+		ENDDATA
+		PRINTFORML %BREAK_K10("末", レミリア_对象)%」
+	ENDIF
+ENDIF
+
+;─────────────────────────────────────── 
+;○台词２_ソースに关して
+;　觉书：解消は会话のみ・感应は猥谈本屋のみ
+;─────────────────────────────────────── 
+レミリア_表示フラグ = 0
+;フィスト・イラマ・タトゥー・首绞め・腹パン・鞭などの强苦痛（痛みに强い）
+IF SOURCE:レミリア:苦痛 >= 100
+	レミリア_表示フラグ += 1
+	IF レミリア_表示フラグ == 1
+		PRINTFORM 「
+	ELSEIF レミリア_表示フラグ > 3
+		PRINTFORML %BREAK_K10("末", レミリア_对象)%」
+		PRINTFORM 「
+	ELSE
+		PRINTFORM %BREAK_K10("中", レミリア_对象)%
+	ENDIF
+	PRINTDATA
+		DATAFORM 咕呜呜……呜
+		;TranslatedMark くうう……ぅ
+		DATAFORM 啊！　啊——啊、啊
+		;TranslatedMark あ！　あ――ぁ、あ
+		DATAFORM 呀啊！　咕……嗯
+		;TranslatedMark ひぁ！　くっ……つ
+		DATAFORM 呜咕呜……嗯
+		;TranslatedMark うくうっ……ん
+		DATAFORM 咿……呜啊！　啊、啊
+		;TranslatedMark いっ……うあ！　あ、あ
+	ENDDATA
+;绳やスパンキングなどの苦痛
+ELSEIF SOURCE:レミリア:苦痛 >= 10
+	レミリア_表示フラグ += 1
+	IF レミリア_表示フラグ == 1
+		PRINTFORM 「
+	ELSEIF レミリア_表示フラグ > 3
+		PRINTFORML %BREAK_K10("末", レミリア_对象)%」
+		PRINTFORM 「
+	ELSE
+		PRINTFORM %BREAK_K10("中", レミリア_对象)%
+	ENDIF
+	PRINTDATA
+		DATAFORM 好、好痛。什么啊，已经……嗯
+		;TranslatedMark い、いた。なに、もう……ん
+		DATAFORM 好痛、很痛的
+		;TranslatedMark 痛っ、痛いのよ
+		DATAFORM 就算我再怎么结实，嗯。痛就是、痛……呜
+		;TranslatedMark いくら私が丈夫でも、んっ。痛いものは、痛……う
+		DATAFORM 好痛
+		;TranslatedMark 痛いわ
+		DATAFORM 呃、呜
+		;TranslatedMark つっ、う
+	ENDDATA
+ENDIF
+
+IF SOURCE:レミリア:恐怖 >= 10 || SOURCE:レミリア:不安 >= 10
+	レミリア_表示フラグ += 1
+	IF レミリア_表示フラグ == 1
+		PRINTFORM 「
+	ELSEIF レミリア_表示フラグ > 3
+		PRINTFORML %BREAK_K10("末", レミリア_对象)%」
+		PRINTFORM 「
+	ELSE
+		PRINTFORM %BREAK_K10("中", レミリア_对象)%
+	ENDIF
+	PRINTDATA
+		DATAFORM 住、住手……干、干什么
+		;TranslatedMark や、やめ……なっ、何
+		DATAFORM ……住手
+		;TranslatedMark ……や
+		DATAFORM 就算我害怕了血也不会变美味吧
+		;TranslatedMark 私が畏れても血が美味しくなるわけではないでしょう
+		DATAFORM 想吓唬我……虽然、不怕，但也是有限度的
+		;TranslatedMark 怖がらせようたって……怖く、ないけど、限度はあるの
+	ENDDATA
+ENDIF
+
+IF SOURCE:レミリア:反感 >= 10
+	レミリア_表示フラグ += 1
+	IF レミリア_表示フラグ == 1
+		PRINTFORM 「
+	ELSEIF レミリア_表示フラグ > 3
+		PRINTFORML %BREAK_K10("末", レミリア_对象)%」
+		PRINTFORM 「
+	ELSE
+		PRINTFORM %BREAK_K10("中", レミリア_对象)%
+	ENDIF
+	PRINTDATA
+		DATAFORM 不要！　够了
+		;TranslatedMark いやっ！　もう
+		DATAFORM 停下
+		;TranslatedMark やめて
+		DATAFORM 为什么？　这种
+		;TranslatedMark どうして？　こんな
+		DATAFORM 是故意的？　不要
+		;TranslatedMark わざとなの？　いや
+	ENDDATA
+ENDIF
+
+;爱情系は陷落时のみで、苦痛が高すぎない场合かマゾのみ
+IF CHECK_K10("陷落", レミリア_对象)
+	IF SOURCE:レミリア:苦痛 < 80 || GETBIT(TALENT:レミリア:淫乱系, 素质_淫乱_マゾ)
+		IF SOURCE:レミリア:欢乐 >= 10 || SOURCE:レミリア:爱情 >= 10 || SOURCE:レミリア:优越 >= 10 || SOURCE:レミリア:接触 >= 10 || SOURCE:レミリア:奉仕 >= 10 || SOURCE:レミリア:欢喜 >= 10 
+			レミリア_表示フラグ += 1
+			IF レミリア_表示フラグ == 1
+				PRINTFORM 「
+			ELSEIF レミリア_表示フラグ > 3
+				PRINTFORML %BREAK_K10("末", レミリア_对象)%」
+				PRINTFORM 「
+			ELSE
+				PRINTFORM %BREAK_K10("中", レミリア_对象)%
+			ENDIF
+			PRINTDATA
+				DATAFORM 喜欢
+				;TranslatedMark すきよ
+				DATAFORM 啾❤　喜欢
+				;TranslatedMark ちゅっ❤　すき
+				DATAFORM 喜欢❤　嗯
+				;TranslatedMark すき❤　んっ
+				DATAFORM 喜欢吗？　喜欢
+				;TranslatedMark すきすきして？　すきよ
+				DATAFORM 抱抱我嘛
+				;TranslatedMark だっこしてぇ
+				DATAFORM 想要
+				;TranslatedMark してぇ
+			ENDDATA
+		ENDIF
+	ENDIF
+ENDIF
+
+IF SOURCE:レミリア:露出 >= 10 || SOURCE:レミリア:逸脱 >= 10
+	;あまり痛みがないと体力气力があれば耻じらう
+	IF SOURCE:レミリア:苦痛 < 80 && CHECK_K10("活力")
+		レミリア_表示フラグ += 1
+		IF レミリア_表示フラグ == 1
+			PRINTFORM 「
+		ELSEIF レミリア_表示フラグ > 3
+			PRINTFORML %BREAK_K10("末", レミリア_对象)%」
+			PRINTFORM 「
+		ELSE
+			PRINTFORM %BREAK_K10("中", レミリア_对象)%
+		ENDIF
+		PRINTDATA
+			DATAFORM 不准看太多
+			;TranslatedMark あまり见ちゃだめよ
+			DATAFORM 别、别看
+			;TranslatedMark み、见ないで
+			DATAFORM 喂。不准看
+			;TranslatedMark ねぇっ。见ちゃだめ
+			DATAFORM 那个啊，好、好害羞
+			;TranslatedMark あのね、は、耻ずかしいの
+			DATAFORM 哈……好害羞
+			;TranslatedMark は……耻ずかしいの
+			DATAFORM 呀、别看
+			;TranslatedMark やっ、见ないで
+		ENDDATA
+	ENDIF
+ENDIF
+
+IF SOURCE:レミリア:触手 >= 10
+	レミリア_表示フラグ += 1
+	IF レミリア_表示フラグ == 1
+		PRINTFORM 「
+	ELSEIF レミリア_表示フラグ > 3
+		PRINTFORML %BREAK_K10("末", レミリア_对象)%」
+		PRINTFORM 「
+	ELSE
+		PRINTFORM %BREAK_K10("中", レミリア_对象)%
+	ENDIF
+	PRINTDATA
+		DATAFORM 不、不行。低级淫魔什么的
+		;TranslatedMark だ、だめっ。低级淫魔なんて
+		DATAFORM 触手不要……我的自尊会受伤的
+		;TranslatedMark 触手はやっ……プライドが伤つくわ
+		DATAFORM 都叫你别做了。低级淫魔什么的我才不要
+		;TranslatedMark やめてったらぁ。低级淫魔なんていやよ
+		DATAFORM 触手是%SPLIT_R("住手嘛：不要嘛")%
+		;TranslatedMark 触手は%SPLIT_R("やめてぇ：だめぇ")%
+		DATAFORM %SPLIT_R("住手嘛：饶了我嘛：不要嘛")%。触手%SPLIT_R("住手嘛：原谅我嘛：不要嘛")%
+		;TranslatedMark %SPLIT_R("やめてぇ：ようしゃしてぇ：だめぇ")%っ。触手%SPLIT_R("やめてぇ：ゆるしてぇ：だめぇ")%
+		DATAFORM 低级淫魔%SPLIT_R("に感じさせられちゃうなんてぇ：に气持ちよくされちゃうのいやぁ：できちゃうのいやぁ：が气持ちいいのいやぁ")%
+		;TranslatedMark 低级淫魔%SPLIT_R("に感じさせられちゃうなんてぇ：に气持ちよくされちゃうのいやぁ：できちゃうのいやぁ：が气持ちいいのいやぁ")%
+	ENDDATA
+ENDIF
+
+;レミリア侧の奉仕
+IF SOURCE:レミリア:不洁 >= 10
+	;あまり痛みがなく体力气力があれば
+	IF SOURCE:レミリア:苦痛 < 80 && CHECK_K10("活力")
+		レミリア_表示フラグ += 1
+		IF レミリア_表示フラグ == 1
+			PRINTFORM 「
+		ELSEIF レミリア_表示フラグ > 3
+			PRINTFORML %BREAK_K10("末", レミリア_对象)%」
+			PRINTFORM 「
+		ELSE
+			PRINTFORM %BREAK_K10("中", レミリア_对象)%
+		ENDIF
+		PRINTDATA
+			DATAFORM 嗯咕
+			;TranslatedMark んぐぅ
+			DATAFORM 呼……呜咕
+			;TranslatedMark ふ……うく
+			DATAFORM 嗯诶……呜
+			;TranslatedMark んぇ……う
+			DATAFORM 我来净化%CALLNAME_K9(レミリア_对象)%。嗯
+			;TranslatedMark %CALLNAME_K9(レミリア_对象)%を清めるわ。んっ
+		ENDDATA
+	ENDIF
+ENDIF
+
+IF レミリア_表示フラグ
+	PRINTFORML %BREAK_K10("末", レミリア_对象)%」
+ENDIF
+
+;─────────────────────────────────────── 
+;○台词３_レミリアの感じ具合に关して
+;─────────────────────────────────────── 
+;喘ぎは正直それほど变わらないが多少差别化する
+;（２キャラ以上并んで喘いだとき完全一致したらシュールなので）
+;レミリアは堪え声「ん」系少・素直な喘ぎ「あ」系多・呻き声「う」系多（う～☆）
+;呼吸系「ふ」系普のイメージで
+PRINTFORM 「
+;▼～1500　あっ……ん……
+IF レミリア_最大部位值 < 1500 || レミリア_今回部位值 == 0
+	PRINTFORM %SPLIT_R("啊：啊呜：啊呼：呜——：嗯呜——：啊：啊呜：啊呼：呜——：嗯呜——：做什么")%
+	;促音を少な目に
+	PRINTFORM %SPLIT_R("、：。：……：、：。：……：、：。：……：……。：呃、：呃。：呃……：……呃。：……呀。")%
+	PRINTFORM %SPLIT_R("啊：嗯呜：呼啊")%
+	PRINTFORM %SPLIT_R("啊：呜：呼：、呀啊呜：：：")%
+	PRINTFORM %BREAK_K10("中", レミリア_对象)%
+
+	PRINTFORM %SPLIT_R("啊啊：啊呜：啊呼：呜：嗯呜：啊：啊呜：啊呼：呜——：嗯呜——")%
+	PRINTFORML %BREAK_K10("末", レミリア_对象)%」
+
+;▼1500～5000　ああっ、う、あ❤　ん……っ、ん
+ELSEIF レミリア_最大部位值 >= 1500 && レミリア_最大部位值 < 5000
+	PRINTFORM %SPLIT_R("啊：啊呜：啊呼：呜——：嗯呜——：啊：啊呜：啊呼：呜——：嗯呜——")%
+	;すべて同じバランスで
+	PRINTFORM %SPLIT_R("、：。：……：……。：呃、：呃。：呃……：……呃。")%
+	PRINTFORM %SPLIT_R("啊：嗯呜：呼啊")%
+	PRINTFORM %SPLIT_R("啊：呜：呼：、呀啊呜：：：")%
+	PRINTFORM %BREAK_K10("中", レミリア_对象)%
+
+	IF RAND:10 == 0
+		PRINTFORM %CALLNAME_K10(レミリア_对象, "ぁ")%
+		PRINTFORM %BREAK_K10("中", レミリア_对象)%
+	ENDIF
+
+	PRINTFORM %SPLIT_R("啊：啊呜：啊呼：呜——：嗯呜——：啊：啊呜：啊呼：呜——：嗯呜——")%
+	;中继ぎ・读点を外す
+	PRINTFORM %SPLIT_R("、：……：呃、：呃……")%
+	PRINTFORM %SPLIT_R("啊：嗯呜：呼啊")%
+	PRINTFORM %SPLIT_R("啊：呜：呼：、呀啊呜：：：")%
+	PRINTFORM %BREAK_K10("中", レミリア_对象)%
+
+	PRINTFORM %SPLIT_R("啊：啊呜：啊呼：呜——：嗯呜——：啊：啊呜：啊呼：呜——：嗯呜——")%
+	PRINTFORM %SPLIT_R("、：。：……：呃、：呃。：呃……：……。：……呃。")%
+	PRINTFORM %SPLIT_R("啊：嗯呜：呼啊")%
+	;中继ぎ・读点を外す
+	PRINTFORM %SPLIT_R("、：……：呃、：呃……")%
+	PRINTFORM %SPLIT_R("啊：呜：呼：嗯呜呜：呀：：")%
+	PRINTFORML %BREAK_K10("末", レミリア_对象)%」
+
+;▼5000～9000　あっ❤　だめっ　も、もうっ。はあぁぁん❤
+ELSEIF レミリア_最大部位值 >= 5000 && レミリア_最大部位值 < 9000
+	PRINTDATA
+		DATAFORM 啊啊
+		;TranslatedMark あぁ
+		DATAFORM 啊呜呜
+		;TranslatedMark あうぅ
+		DATAFORM 呜啊啊
+		;TranslatedMark うあぁ
+		DATAFORM 啊呜——
+		;TranslatedMark あくぅ
+		DATAFORM 呼啊
+		;TranslatedMark ふあ
+		DATAFORM 呜呜呜
+		;TranslatedMark ううぅ
+		DATAFORM 呼啊啊
+		;TranslatedMark ふあぁ
+		DATAFORM 啊呜
+		;TranslatedMark あう
+		DATAFORM 哈呼——
+		;TranslatedMark はふぅ
+		DATAFORM 啊哈啊
+		;TranslatedMark あはあ
+		DATAFORM 呼啊啊
+		;TranslatedMark ふぁあ
+		DATAFORM 呜啊
+		;TranslatedMark うぅあ
+		DATAFORM 啊啊呜
+		;TranslatedMark あぁう
+		DATAFORM 呀、啊
+		;TranslatedMark きゃ、あ
+		DATAFORM 呼啊啊啊
+		;TranslatedMark ふああぁ
+		DATAFORM 呜——嗯。呜
+		;TranslatedMark う～っ。う
+		DATAFORM 啊啊呜
+		;TranslatedMark あぁう
+		DATAFORM 呼啊啊
+		;TranslatedMark ふぁあ
+		DATAFORM 呼啊、哈
+		;TranslatedMark ふぁ、は
+		DATAFORM 嗯呜呜啊
+		;TranslatedMark んううぁ
+		DATAFORM %CALLNAME_K10(レミリア_对象, "ぁ")%、呋啊
+		;TranslatedMark %CALLNAME_K10(レミリア_对象, "ぁ")%、ふぁ
+	ENDDATA
+	PRINTFORM %BREAK_K10("中", レミリア_对象)%
+	PRINTDATA
+		DATAFORM 啊啊
+		;TranslatedMark あぁ
+		DATAFORM 呜呜
+		;TranslatedMark うぅ
+		DATAFORM 啊呼
+		;TranslatedMark あふ
+		DATAFORM 啊呜——
+		;TranslatedMark あくぅ
+		DATAFORM 呼、啊呜
+		;TranslatedMark ふ、あう
+		DATAFORM 咿咿
+		;TranslatedMark いい
+		DATAFORM 呼啊啊啊嗯
+		;TranslatedMark ふあぁぁん
+		DATAFORM 啊呜
+		;TranslatedMark あぅ
+		DATAFORM 啊呼啊啊
+		;TranslatedMark あふぁあ
+		DATAFORM 嗯哼啊
+		;TranslatedMark うふぁ
+		DATAFORM 啊呼啊
+		;TranslatedMark あふぁ
+		DATAFORM 嗯哼啊
+		;TranslatedMark うふあ
+		DATAFORM 响起来了呜
+		;TranslatedMark 响くう
+		DATAFORM 要、要去了
+		;TranslatedMark もっ、くる
+		DATAFORM 要去了
+		;TranslatedMark いきそぅ
+		DATAFORM 好厉害——
+		;TranslatedMark すごお
+		DATAFORM 好舒服——
+		;TranslatedMark 气持ち、よくてぇ
+		DATAFORM 呜
+		;TranslatedMark う
+		DATAFORM 已经、啊呜呜
+		;TranslatedMark もう、あうう
+		DATAFORM 感觉到了呜
+		;TranslatedMark 感じるう
+		DATAFORM 咿咿
+		;TranslatedMark いい
+	ENDDATA
+	PRINTFORM %BREAK_K10("中", レミリア_对象)%
+	PRINTDATA
+		DATAFORM 咿啊啊
+		;TranslatedMark ひあぁ
+		DATAFORM 嗯啊呜
+		;TranslatedMark んあぅ
+		DATAFORM 哈啊啊啊嗯
+		;TranslatedMark はああぁん
+		DATAFORM 啊啊啊啊
+		;TranslatedMark あぁあぁ
+		DATAFORM 呼啊啊
+		;TranslatedMark ふあぁ
+		DATAFORM 要麻掉了呜
+		;TranslatedMark しびれちゃうぅ
+		DATAFORM 咕呼啊啊
+		;TranslatedMark くふあぁ
+		DATAFORM 啊哈啊啊
+		;TranslatedMark あはぁあん
+		DATAFORM 嗯哼啊啊啊
+		;TranslatedMark うふああぁ
+		DATAFORM 啊哈啊啊
+		;TranslatedMark あはぁあ
+		DATAFORM 啊啊啊呜呜
+		;TranslatedMark ああぁうぅ
+		DATAFORM 呼啊啊啊
+		;TranslatedMark ふあぁあ
+		DATAFORM 呜——啊啊啊
+		;TranslatedMark も――うああぁ
+		DATAFORM 要去了呜呜
+		;TranslatedMark きちゃううぅ
+		DATAFORM 好、呜啊啊啊
+		;TranslatedMark すご、うあぁぁ
+		DATAFORM 好舒服
+		;TranslatedMark 气持ちいい
+		DATAFORM 太棒了
+		;TranslatedMark すてきぃ
+		DATAFORM 呀啊
+		;TranslatedMark やぁ
+		DATAFORM 要去了啊啊
+		;TranslatedMark いちゃあぅ
+		DATAFORM 好——好
+		;TranslatedMark いいぃぃい
+	ENDDATA
+	PRINTFORML %BREAK_K10("末", レミリア_对象)%」
+
+;▼9000～　ひびくうううう❤　きちゃううっ❤
+;　割とすぐ每ターンこの状态になるので气力体力不足で缓急を
+ELSE
+	;▽今回部位称か最大部位称がとれていないので部位表现をぼかす
+	IF レミリア_今回部位称 == "" || レミリア_最大部位称 == ""
+		;气力体力がある、または主导权がある
+		IF CHECK_K10("活力")
+			PRINTDATA
+				DATAFORM 要来了
+				;TranslatedMark くるう
+				DATAFORM 要去了呜呜
+				;TranslatedMark きちゃうぅ
+				DATAFORM 啊啊啊
+				;TranslatedMark あぁぁ
+				DATAFORM 要去了呜呜
+				;TranslatedMark きちゃうぅ
+				DATAFORM 传过来了
+				;TranslatedMark ひびくう
+				DATAFORM 要飞了
+				;TranslatedMark とんじゃう
+				DATAFORM 要去了啊——
+				;TranslatedMark きちゃうのぉ
+				DATAFORM 传过来了呜呜呜
+				;TranslatedMark ひびくううう
+				DATAFORM 不、不行❤　那里啊——
+				;TranslatedMark も、だめぇっ❤　そこぉ
+				DATAFORM 那里啊——
+				;TranslatedMark そこぉ
+				DATAFORM 一直想要啊——
+				;TranslatedMark 欲しかったのぉ
+			ENDDATA
+			PRINTFORM %BREAK_K10("中", レミリア_对象)%
+			PRINTDATA
+				DATAFORM 啊啊啊
+				;TranslatedMark あぁあ
+				DATAFORM 真是的，呜呜
+				;TranslatedMark もお、ぅう
+				DATAFORM 不要啦
+				;TranslatedMark もうやあ
+				DATAFORM 要去了呜呜
+				;TranslatedMark きちゃうぅ
+				DATAFORM 呀啊
+				;TranslatedMark やぁ
+				DATAFORM 好厉害
+				;TranslatedMark すごいぃ
+				DATAFORM 那里
+				;TranslatedMark それぇ
+				DATAFORM 这样啊
+				;TranslatedMark こんなぁ
+				DATAFORM 好舒服啊
+				;TranslatedMark 气持ちいいぃっ
+			ENDDATA
+			PRINTFORM %BREAK_K10("中", レミリア_对象)%
+			PRINTDATA
+				DATAFORM 要去了呜呜
+				;TranslatedMark きちゃうぅ
+				DATAFORM 要去了啊——
+				;TranslatedMark きちゃうのぉ
+				DATAFORM 酥酥麻麻的
+				;TranslatedMark じんじんするのぉ
+				DATAFORM 要变得奇怪了
+				;TranslatedMark おかしくなっちゃうぅ
+				DATAFORM 要疯掉了
+				;TranslatedMark 狂っちゃうぅ
+				DATAFORM 啊啊啊
+				;TranslatedMark ああぁあ
+				DATAFORM 传开了
+				;TranslatedMark ひびくうぅ
+				DATAFORM 好厉害
+				;TranslatedMark すごいぃ
+			ENDDATA
+		;气力体力がないかつ主导权がない
+		ELSE
+			PRINTDATA
+				DATAFORM 咿——
+				;TranslatedMark ひいぃ
+				DATAFORM 要去了呜呜
+				;TranslatedMark きちゃうぅ
+				DATAFORM 啊、啊、啊
+				;TranslatedMark あ、あぁ、あ
+				DATAFORM 真是的，呜呜
+				;TranslatedMark もお、うぅう
+				DATAFORM 传开了，咿啊——
+				;TranslatedMark ひびくう、ひあぁ
+				DATAFORM 要死了
+				;TranslatedMark しんじゃうぅ
+				DATAFORM 要、去了——
+				;TranslatedMark い、くううう
+				DATAFORM 喘不过气了
+				;TranslatedMark 息がぁ
+				DATAFORM 温柔一点嘛
+				;TranslatedMark 优しくしてぇ
+				DATAFORM 那里也是啊——
+				;TranslatedMark そこぉもおうぅ
+			ENDDATA
+			PRINTFORM %BREAK_K10("中", レミリア_对象)%
+			PRINTDATA
+				DATAFORM 啊啊啊
+				;TranslatedMark あぁあ
+				DATAFORM 真是的——
+				;TranslatedMark もおぅう
+				DATAFORM 不要啦
+				;TranslatedMark もうやあ
+				DATAFORM 要去了呜呜
+				;TranslatedMark きちゃうぅ
+				DATAFORM 呀啊
+				;TranslatedMark やぁ
+				DATAFORM 好厉害
+				;TranslatedMark すごいぃ
+				DATAFORM 那里
+				;TranslatedMark それぇ
+				DATAFORM 这样啊
+				;TranslatedMark こんなぁ
+				DATAFORM 好舒服啊
+				;TranslatedMark 气持ちいいぃっ
+			ENDDATA
+			PRINTFORM %BREAK_K10("中", レミリア_对象)%
+			PRINTDATA
+				DATAFORM 咿！啊
+				;TranslatedMark い゛ッ、あ
+				DATAFORM 酥酥麻麻的
+				;TranslatedMark じんじんするのぉ
+				DATAFORM 不要嘛
+				;TranslatedMark だめぇ
+				DATAFORM 饶了我嘛
+				;TranslatedMark ようしゃしてぇ
+				DATAFORM 要坏掉了
+				;TranslatedMark 坏れるぅ
+				DATAFORM 啊啊啊
+				;TranslatedMark ああぁあ
+				DATAFORM 传开了
+				;TranslatedMark ひびくうぅ
+				DATAFORM 不要了啦——
+				;TranslatedMark もうぃやぁ
+			ENDDATA
+		ENDIF
+		PRINTFORML %BREAK_K10("末", レミリア_对象)%」
+
+	;▽今回部位称と最大部位称がとれている
+	ELSE
+		;・１番气持ちいいところに触った场合
+		IF レミリア_今回部位 == レミリア_最大部位
+			;气力体力がある、または主导权がある
+			IF CHECK_K10("活力")
+				PRINTDATA
+					DATAFORM 要来了
+					;TranslatedMark くるう
+					DATAFORM 要去了啊啊啊
+					;TranslatedMark いっちゃあぁぁ
+					DATAFORM 啊啊啊
+					;TranslatedMark あぁぁ
+					DATAFORM 要去了呜呜
+					;TranslatedMark きちゃうぅ
+					DATAFORM 传过来了
+					;TranslatedMark ひびくう
+					DATAFORM 要飞了
+					;TranslatedMark とんじゃう
+					DATAFORM 要去了啊——
+					;TranslatedMark きちゃうのぉ
+					DATAFORM 传过来了呜呜呜
+					;TranslatedMark ひびくううう
+					DATAFORM 不、不行❤　那里啊——
+					;TranslatedMark も、だめぇっ❤　そこぉ
+					DATAFORM 好——
+					;TranslatedMark いいぃ
+					DATAFORM 那里啊——
+					;TranslatedMark そこぉ
+					DATAFORM 一直想要啊——
+					;TranslatedMark 欲しかったのぉ
+				ENDDATA
+				PRINTFORM %BREAK_K10("中", レミリア_对象)%
+			;气力体力がないかつ主导权がない
+			ELSE
+				PRINTDATA
+					DATAFORM 咿——
+					;TranslatedMark ひいぃ
+					DATAFORM 要去了呜呜
+					;TranslatedMark きちゃうぅ
+					DATAFORM 啊、啊、啊
+					;TranslatedMark あ、あぁ、あ
+					DATAFORM 真是的——
+					;TranslatedMark もおぅう
+					DATAFORM 传开了，咿啊——
+					;TranslatedMark ひびくう、ひあぁ
+					DATAFORM 要死了
+					;TranslatedMark しんじゃうぅ
+					DATAFORM 要、去了——
+					;TranslatedMark い、くううう
+					DATAFORM 喘不过气了
+					;TranslatedMark 息がぁ
+					DATAFORM 手下留情啊——
+					;TranslatedMark てかげんしてぇ
+					DATAFORM 那里不行了——
+					;TranslatedMark そこぉもうだめぇ
+				ENDDATA
+				PRINTFORM %BREAK_K10("中", レミリア_对象)%
+			ENDIF
+
+			IF レミリア_最大部位 == "Ｖ"
+				PRINTDATA
+					DATAFORM 小穴顶到了——
+					;TranslatedMark %CALL_DIRTY_K10("Ｖ", "ぁ")%ぶつかるぅ
+					DATAFORM 小穴已经、呜呜
+					;TranslatedMark %CALL_DIRTY_K10("Ｖ", "ぁ")%もう、ぅう
+					DATAFORM 小穴好——
+					;TranslatedMark %CALL_DIRTY_K10("Ｖ", "ぁ")%いいぃ
+					DATAFORM 小穴要去了——
+					;TranslatedMark %CALL_DIRTY_K10("Ｖ", "ぁ")%きちゃうぅ
+					DATAFORM 小穴啊——
+					;TranslatedMark %CALL_DIRTY_K10("Ｖ")%がぁ
+					DATAFORM 小穴呀——
+					;TranslatedMark %CALL_DIRTY_K10("Ｖ", "ぁ")%やぁ
+					DATAFORM 小穴已经
+					;TranslatedMark %CALL_DIRTY_K10("Ｖ")%はもう
+					DATAFORM 小穴好厉害——
+					;TranslatedMark %CALL_DIRTY_K10("Ｖ")%すごいぃ
+					DATAFORM 那里啊❤　小穴
+					;TranslatedMark そこぉ❤　%CALL_DIRTY_K10("Ｖ", "ぁ")%
+					DATAFORM 这样啊❤　小穴
+					;TranslatedMark こんなぁ❤　%CALL_DIRTY_K10("Ｖ")%
+					DATAFORM 好舒服啊❤　小穴
+					;TranslatedMark 气持ちいいぃっ❤　%CALL_DIRTY_K10("Ｖ", "ぁ")%
+					DATAFORM 顶到了啊❤　小穴
+					;TranslatedMark ぶつかるぅっ❤　%CALL_DIRTY_K10("Ｖ", "ぁ")%
+					DATAFORM 小穴❤　要跳出来了——
+					;TranslatedMark %CALL_DIRTY_K10("Ｖ")%❤　とんじゃうぅ
+					DATAFORM 小穴扭起来了——
+					;TranslatedMark %CALL_DIRTY_K10("Ｖ", "ぁ")%うねっちゃうぅ
+					DATAFORM 小穴要烧起来了——
+					;TranslatedMark %CALL_DIRTY_K10("Ｖ", "ぁ")%やけちゃうぅ
+				ENDDATA
+				PRINTFORM %BREAK_K10("中", レミリア_对象)%
+
+			ELSEIF レミリア_最大部位 == "Ａ"
+				PRINTDATA
+					DATAFORM 后穴好——
+					;TranslatedMark %CALL_DIRTY_K10("Ａ", "ぁ")%いぃ
+					DATAFORM 已经、不行了❤　后穴
+					;TranslatedMark もぉ、やっ❤　%CALL_DIRTY_K10("Ａ", "ぁ")%
+					DATAFORM 后穴不要啊
+					;TranslatedMark %CALL_DIRTY_K10("Ａ", "ぁ")%いやあ
+					DATAFORM 要去了——❤　后穴
+					;TranslatedMark きちゃうぅ❤　%CALL_DIRTY_K10("Ａ", "ぁ")%
+					DATAFORM 后穴啊——
+					;TranslatedMark %CALL_DIRTY_K10("Ａ")%がぁ
+					DATAFORM 后穴啊——
+					;TranslatedMark %CALL_DIRTY_K10("Ａ", "ぁ")%やぁ
+					DATAFORM 后穴已经
+					;TranslatedMark %CALL_DIRTY_K10("Ａ")%はもう
+					DATAFORM 后穴好厉害
+					;TranslatedMark %CALL_DIRTY_K10("Ａ")%すごいぃ
+					DATAFORM 那里啊❤　后穴
+					;TranslatedMark そこぉ❤　%CALL_DIRTY_K10("Ａ", "ぁ")%
+					DATAFORM 这样啊❤　后穴
+					;TranslatedMark こんなぁ❤　%CALL_DIRTY_K10("Ａ")%
+					DATAFORM 好舒服啊❤　后穴
+					;TranslatedMark 气持ちいいぃっ❤　%CALL_DIRTY_K10("Ａ", "ぁ")%
+					DATAFORM 撞到了啊❤　后穴
+					;TranslatedMark ぶつかるぅっ❤　%CALL_DIRTY_K10("Ａ", "ぁ")%
+					DATAFORM 后穴❤　要去了啊
+					;TranslatedMark %CALL_DIRTY_K10("Ａ")%❤　とんじゃうぅ
+					DATAFORM 后穴要扭起来了啊
+					;TranslatedMark %CALL_DIRTY_K10("Ａ", "ぁ")%うねっちゃうぅ
+					DATAFORM 后穴要烧起来了啊
+					;TranslatedMark %CALL_DIRTY_K10("Ａ", "ぁ")%やけちゃうぅ
+				ENDDATA
+				PRINTFORM %BREAK_K10("中", レミリア_对象)%
+
+			ELSEIF レミリア_最大部位 == "Ｃ"
+				PRINTDATA
+					DATAFORM 小豆豆啊
+					;TranslatedMark %CALL_DIRTY_K10("Ｃ", "ぁ")%いぃ
+					DATAFORM 已经、不行了❤　小豆豆
+					;TranslatedMark もぉ、やっ❤　%CALL_DIRTY_K10("Ｃ", "ぁ")%
+					DATAFORM 小豆豆已经、呜呜
+					;TranslatedMark %CALL_DIRTY_K10("Ｃ")%もう、ぅう
+					DATAFORM 小豆豆
+					DATAFORM 小豆豆啊
+					;TranslatedMark %CALL_DIRTY_K10("Ｃ")%がぁ
+					DATAFORM 小豆豆呀
+					;TranslatedMark %CALL_DIRTY_K10("Ｃ", "ぁ")%やぁ
+					DATAFORM 小豆豆已经啊
+					;TranslatedMark %CALL_DIRTY_K10("Ｃ")%はもうぅ
+					DATAFORM 那里啊❤　小豆豆
+					;TranslatedMark そこぉ❤　%CALL_DIRTY_K10("Ｃ", "ぁ")%
+					DATAFORM 这样啊❤　小豆豆
+					;TranslatedMark こんなぁ❤　%CALL_DIRTY_K10("Ｃ")%
+					DATAFORM 好舒服啊❤　小豆豆
+					;TranslatedMark 气持ちいいぃっ❤　%CALL_DIRTY_K10("Ｃ", "ぁ")%
+					DATAFORM 要坏掉了啊❤　小豆豆
+					;TranslatedMark 溃れるぅ❤　%CALL_DIRTY_K10("Ｃ", "ぁ")%
+				ENDDATA
+				PRINTFORM %BREAK_K10("中", レミリア_对象)%
+
+			ELSEIF レミリア_最大部位 == "Ｂ"
+				PRINTDATA
+					DATAFORM 乳头啊啊
+					;TranslatedMark %CALL_DIRTY_K10("Ｂ", "ぁ")%あぁあ
+					DATAFORM 已经不行了❤　乳头
+					;TranslatedMark もういぃっ❤　%CALL_DIRTY_K10("Ｂ", "ぁ")%
+					DATAFORM 乳头已经不行了
+					;TranslatedMark %CALL_DIRTY_K10("Ｂ", "ぁ")%もうやあ
+					DATAFORM 要去了呜呜
+					;TranslatedMark きちゃうぅ
+					DATAFORM 乳头啊
+					;TranslatedMark %CALL_DIRTY_K10("Ｂ")%がぁ
+					DATAFORM 乳头啊
+					;TranslatedMark %CALL_DIRTY_K10("Ｂ", "ぁ")%やぁ
+					DATAFORM 乳头已经呜呜
+					;TranslatedMark %CALL_DIRTY_K10("Ｂ")%はもうぅ
+					DATAFORM 乳头好厉害咿
+					;TranslatedMark %CALL_DIRTY_K10("Ｂ", "ぁ")%すごいぃ
+					DATAFORM 那里啊❤　乳头
+					;TranslatedMark そこぉ❤　%CALL_DIRTY_K10("Ｂ", "ぁ")%
+					DATAFORM 这样啊❤　乳头
+					;TranslatedMark こんなぁ❤　%CALL_DIRTY_K10("Ｂ")%
+					DATAFORM 好舒服咿❤　乳头
+					;TranslatedMark 气持ちいいぃっ❤　%CALL_DIRTY_K10("Ｂ", "ぁ")%
+					DATAFORM 要坏掉了❤　乳头
+					;TranslatedMark 溃れるぅ❤　%CALL_DIRTY_K10("Ｂ", "ぁ")%
+				ENDDATA
+				PRINTFORM %BREAK_K10("中", レミリア_对象)%
+			ENDIF
+
+			;气力体力がある、または主导权がある
+			IF CHECK_K10("活力")
+				PRINTDATA
+					DATAFORM 要去了呜呜
+					;TranslatedMark きちゃうぅ
+					DATAFORM 要去了啊——
+					;TranslatedMark きちゃうのぉ
+					DATAFORM 酥酥麻麻的
+					;TranslatedMark じんじんするのぉ
+					DATAFORM 要变得奇怪了
+					;TranslatedMark おかしくなっちゃうぅ
+					DATAFORM 要疯掉了
+					;TranslatedMark 狂っちゃうぅ
+					DATAFORM 啊啊啊
+					;TranslatedMark ああぁあ
+					DATAFORM 传开了
+					;TranslatedMark ひびくうぅ
+					DATAFORM 好厉害
+					;TranslatedMark すごいぃ
+				ENDDATA
+			;气力体力がないかつ主导权がない
+			ELSE
+				PRINTDATA
+					DATAFORM 咿！啊
+					;TranslatedMark い゛ッ、あ
+					DATAFORM 酥酥麻麻的
+					;TranslatedMark じんじんするのぉ
+					DATAFORM 不要嘛
+					;TranslatedMark だめぇ
+					DATAFORM 轻一点啊
+					;TranslatedMark ゆるくしてぇ
+					DATAFORM 要坏掉了
+					;TranslatedMark 坏れるぅ
+					DATAFORM 啊啊啊
+					;TranslatedMark ああぁあ
+					DATAFORM 传开了
+					;TranslatedMark ひびくうぅ
+					DATAFORM 不要了啦——
+					;TranslatedMark もうぃやぁ
+				ENDDATA
+			ENDIF
+
+			;─────────────────────────────────────── 
+			;たまに相手が爱抚に使用している部位に言及するがここはあまり泛用的でない
+			;（コマンド番号で判断するのでCOMF变化に对应できない）
+			;─────────────────────────────────────── 
+			IF RAND:10 == 0
+				;１对１性交系
+				IF ( IS_MTAR(レミリア) && ((SELECTCOM >= 30 && SELECTCOM <= 36)||(SELECTCOM >= 40 && SELECTCOM <= 46)) ) || ( IS_EQUIP_TARGET(レミリア, 30, 31, 32, 33, 34, 35, 36) || IS_EQUIP_TARGET(レミリア, 40, 41, 42, 43, 44, 45, 46) )
+					PRINTFORM %BREAK_K10("中", レミリア_对象)%
+					;レミリア_对象が主人公で陷落济み
+					IF CHECK_K10("陷落", レミリア_对象)
+						;主人公に竿あり
+						IF HAS_PENIS(MASTER)
+							PRINTDATA
+								DATAFORM 肉棒好厉害咿
+								;TranslatedMark %CALL_DIRTY_K10("Ｐ", "ぁ")%すごいぃ
+								DATAFORM 肉棒好棒
+								;TranslatedMark %CALL_DIRTY_K10("Ｐ", "ぁ")%いい
+								DATAFORM 喜欢咿
+								;TranslatedMark 好きぃ
+								DATAFORM 把%BREAK_K10("中", レミリア_对象)%小穴拿出来吧
+								;TranslatedMark 出してぇ%BREAK_K10("中", レミリア_对象)%%CALL_DIRTY_K10("Ｖ", "ぁ")%ぁ
+								DATAFORM 变成穴了呜呜
+								;TranslatedMark 穴になってるぅ
+								DATAFORM 给我播种啊
+								;TranslatedMark 种付けしてぇ
+								DATAFORM %CALLNAME_K10(レミリア_对象)%的肉棒喜欢哟
+								;TranslatedMark %CALLNAME_K10(レミリア_对象)%の%CALL_DIRTY_K10("Ｐ", "ぁ")%好きよぉ
+							ENDDATA
+						ELSE
+							PRINTDATA
+								DATAFORM 好粗啊
+								;TranslatedMark 太いのぉ
+								DATAFORM 好开心咿
+								;TranslatedMark 嬉しいぃ
+								DATAFORM %BREAK_K10("中", レミリア_对象)%和%CALLNAME_K10(レミリア_对象)%紧紧贴在一起
+								;TranslatedMark 系がってるぅ%BREAK_K10("中", レミリア_对象)%%CALLNAME_K10(レミリア_对象)%とぉ
+								DATAFORM %CALLNAME_K10(レミリア_对象, "ぁ")%
+							ENDDATA
+						ENDIF
+					;レミリアに主导权がない
+					ELSEIF !IS_INITIATIVE(レミリア)
+						PRINTFORM %SPLIT_R("不行啊：不要啊：呀啊")%
+					ENDIF
+				ENDIF
+
+				;指爱抚
+				IF (IS_MTAR(レミリア) && GROUPMATCH(SELECTCOM, 0, 1, 3, 4, 10)) || IS_EQUIP_TARGET(レミリア, 0, 1, 3, 4, 10)
+					PRINTFORM %BREAK_K10("中", レミリア_对象)%
+					;レミリア_对象が主人公で陷落济み
+					IF CHECK_K10("陷落", レミリア_对象)
+						PRINTDATA
+							DATAFORM 手指咿
+							;TranslatedMark 指ぃ
+							DATAFORM 手指啊%BREAK_K10("中", レミリア_对象)%好舒服啊
+							;TranslatedMark 指がぁ%BREAK_K10("中", レミリア_对象)%嬉しいの
+							DATAFORM %CALLNAME_K10(レミリア_对象, "ぁ")%，手指舒服吗
+							;TranslatedMark %CALLNAME_K10(レミリア_对象, "ぁ")%、指いいのぉ
+						ENDDATA
+					;レミリアに主导权がない
+					ELSE
+						PRINTFORM %SPLIT_R("啊啊……手指啊：手指啊")%
+					ENDIF
+				ENDIF
+
+				;舌爱抚
+				IF (IS_MTAR(レミリア) && GROUPMATCH(SELECTCOM, 2, 8, 9, 11)) || IS_EQUIP_TARGET(レミリア, 2, 8, 9, 11)
+					PRINTFORM %BREAK_K10("中", レミリア_对象)%
+					;レミリア_对象が主人公で陷落济み
+					IF CHECK_K10("陷落", レミリア_对象)
+						PRINTDATA
+							DATAFORM 舌头啊
+							;TranslatedMark 舌ぁ
+							DATAFORM 舔了❤　滑溜溜的
+							;TranslatedMark したぁ❤　ぬるぬるってぇ
+							DATAFORM %CALLNAME_K10(レミリア_对象, "ぁ")%，嘴唇好痛
+							;TranslatedMark %CALLNAME_K10(レミリア_对象, "ぁ")%、唇すごいぃ
+						ENDDATA
+					;レミリアに主导权がない
+					ELSE
+						PRINTFORM %SPLIT_R("舌头啊：舌头啊")%
+					ENDIF
+				ENDIF
+
+				;陷落ありで玩具爱抚（たまに）
+				IF (IS_MTAR(レミリア) && GROUPMATCH(SELECTCOM, 60, 61, 62, 63, 64, 65, 66)) || IS_EQUIP_TARGET(レミリア, 60, 61, 62, 63, 64, 65, 66)
+					PRINTFORM %BREAK_K10("中", レミリア_对象)%
+					;レミリア_对象が主人公で陷落济み
+					IF CHECK_K10("陷落", レミリア_对象)
+						PRINTDATA
+							DATAFORM 玩具什么的……
+							;TranslatedMark 玩具なんてぇ
+							DATAFORM 不要玩具啦。%CALLNAME_K10(レミリア_对象)%才好嘛
+							;TranslatedMark おもちゃだめぇ。%CALLNAME_K10(レミリア_对象)%が良いのにぃ
+							DATAFORM 不要嘛❤　不要玩具
+							;TranslatedMark いやぁ❤　玩具いやぁ
+						ENDDATA
+					;レミリアに主导权がない
+					ELSE
+						PRINTDATA
+							DATAFORM 玩具什么的……
+							;TranslatedMark 玩具なんてぇ
+							DATAFORM 不要玩具啦
+							;TranslatedMark おもちゃだめぇ
+							DATAFORM 不要啦！　不要玩具
+							;TranslatedMark いやぁっ！　玩具いやぁ
+						ENDDATA
+					ENDIF
+				ENDIF
+			ENDIF
+			PRINTFORML %BREAK_K10("末", レミリア_对象)%」
+
+		;・１番气持ちいいところに触らなかった场合
+		ELSE
+			;最大部位值と今回部位值に7000以上差があるなら焦らされていると感じる
+			IF レミリア_最大部位值 - レミリア_今回部位值 >= 7000
+				;气力体力があり主导权がなく陷落があるとおねだり
+				IF ( BASE:レミリア:气力 <= (MAXBASE:レミリア:气力 / 3) && BASE:レミリア:体力 > (MAXBASE:レミリア:体力 / 3) ) && CHECK_K10("陷落", レミリア_对象) && !IS_INITIATIVE(レミリア)
+					PRINTDATA
+						DATAFORM 啊……别吊人家胃口啦
+						;TranslatedMark あぁっ……焦らさないでぇ
+						DATAFORM 嗯……别使坏啦
+						;TranslatedMark んっ……意地恶しないでぇ
+						DATAFORM 坏心眼，笨蛋。啊。嗯呜
+						;TranslatedMark いじわる、ばかぁっ。あぁっ。んぅ
+						DATAFORM 呀，嗯呜。让人家去啦
+						;TranslatedMark やぁ、んぅ。いかせてぇ
+						DATAFORM 不要嘛，不是%レミリア_今回部位称%……求求你啦
+						;TranslatedMark いやぁ、%レミリア_今回部位称%じゃなくてぇ……お愿ぁい
+						DATAFORM 不是那里……。求求你啦
+						;TranslatedMark そこじゃ……っ。お愿いぃ
+						DATAFORM 不是%レミリア_今回部位称%嘛
+						;TranslatedMark %レミリア_今回部位称%じゃないのぉ
+					ENDDATA
+				;气力体力か主导权があるか陷落がない
+				ELSE
+					PRINTDATA
+						DATAFORM 呼啊……哈，嗯
+						;TranslatedMark ふぁあ……はぁ、ん
+						DATAFORM 真是的……让人家舒服点啦，求你了
+						;TranslatedMark もぉ……乐にぃ、おねがあい
+						DATAFORM 求你了
+						;TranslatedMark おねがぃい
+						DATAFORM 让人家舒服点……
+						;TranslatedMark 乐にぃ……してぇ
+						DATAFORM 哈，啊……好难受，啊
+						;TranslatedMark はっ、あぁ……苦しい、のぉ
+						DATAFORM 哈，哈……好难，呜呜
+						;TranslatedMark はぁ、はぁっ……苦し、うぅ
+					ENDDATA
+				ENDIF
+				PRINTFORM %BREAK_K10("中", レミリア_对象)%
+
+				;气力体力があれば
+				IF BASE:レミリア:气力 > (MAXBASE:レミリア:气力 / 3) && BASE:レミリア:体力 > (MAXBASE:レミリア:体力 / 3) && CHECK_K10("陷落", レミリア_对象)
+					PRINTFORM %SPLIT_R("好难受啊：让人家去啦快点啦：要疯掉了：要变得奇怪了：求求你啦")%
+				;体力か陷落がなければ
+				ELSE
+					PRINTFORM %SPLIT_R("要坏掉，了啦：原谅我嘛：要变得奇怪了，呜：求求，你")%
+				ENDIF
+				PRINTFORML %BREAK_K10("末", レミリア_对象)%」
+
+			;最大部位值と今回部位值が3000未满の差ならあっちもこっちも气持ちいい
+			ELSE
+				;气力体力があれば
+				IF BASE:レミリア:气力 > (MAXBASE:レミリア:气力 / 3) && BASE:レミリア:体力 > (MAXBASE:レミリア:体力 / 3) && CHECK_K10("陷落", レミリア_对象)
+					PRINTFORM %SPLIT_R("好厉害啊：脑子要坏掉了：这样下去要、要去了：要变得奇怪了：已经不行了：要疯掉了")%
+				;体力か陷落がなければ
+				ELSE
+					PRINTFORM %SPLIT_R("脑子要坏掉了：这样下去：原谅我嘛：要变得奇怪了：已经不行了：要疯掉了")%
+				ENDIF
+				PRINTFORM %BREAK_K10("中", レミリア_对象)%
+
+				IF レミリア_今回部位 == "Ｐ"
+					PRINTFORM 肉棒
+				ELSEIF レミリア_今回部位 == "Ｖ"
+					PRINTFORM 小穴
+				ELSEIF レミリア_今回部位 == "Ａ"
+					PRINTFORM 后穴
+				ELSEIF レミリア_今回部位 == "Ｂ"
+					PRINTFORM 乳头
+				ELSEIF レミリア_今回部位 == "Ｃ"
+					PRINTFORM 小豆豆
+				ENDIF
+
+				;最大部位も刺激されていれば主张
+				IF レミリア_最大部位 == "Ｐ" && SOURCE:レミリア:快Ｃ >= 10
+					PRINTFORM 再肉棒
+					;TranslatedMark も%CALL_DIRTY_K10("Ｐ")%
+					PRINTFORM %SPLIT_R("再、再、呜呜：再、好舒服啊：再❤ 要去了：再不行了：要出来了：要出来了")%
+					PRINTFORM %BREAK_K10("中", レミリア_对象)%
+				ELSEIF レミリア_最大部位 == "Ｖ" && SOURCE:レミリア:快Ｖ >= 10
+					PRINTFORM 再小穴
+					;TranslatedMark も%CALL_DIRTY_K10("Ｖ")%
+					PRINTFORM %SPLIT_R("再、再、呜呜：再、好舒服啊：再❤ 要去了：再不行了")%
+					PRINTFORM %BREAK_K10("中", レミリア_对象)%
+				ELSEIF レミリア_最大部位 == "Ａ" && SOURCE:レミリア:快Ａ >= 10
+					PRINTFORM 再后穴
+					;TranslatedMark も%CALL_DIRTY_K10("Ａ")%
+					PRINTFORM %SPLIT_R("再：再厉害啊：再、好热啊：再❤ 要来了：再、好舒服")%
+					PRINTFORM %BREAK_K10("中", レミリア_对象)%
+				ELSEIF レミリア_最大部位 == "Ｂ" && SOURCE:レミリア:快Ｂ >= 10
+					PRINTFORM 再乳头
+					;TranslatedMark も%CALL_DIRTY_K10("Ｂ")%
+					PRINTFORM %SPLIT_R("再！ 好舒服啊：再、好厉害啊：要去了……：要❤　啊、啊：要去了啦")%
+					PRINTFORM %BREAK_K10("中", レミリア_对象)%
+				ELSEIF レミリア_最大部位 == "Ｃ" && SOURCE:レミリア:快Ｃ >= 10
+					PRINTFORM 要小豆豆
+					;TranslatedMark も%CALL_DIRTY_K10("Ｃ")%
+					PRINTFORM %SPLIT_R("要、要去了：要、要去了啦：要、去了……：再")%
+					PRINTFORM %BREAK_K10("中", レミリア_对象)%
+				ENDIF
+
+				;气力体力がある、または主导权がある
+				IF CHECK_K10("活力")
+					PRINTFORM %SPLIT_R("要去了呜呜：酥酥麻麻的：要变得奇怪了：要坏掉了啦：要疯掉了：啊啊啊：传开了：要坏掉了：脑子要坏掉了")%
+				;体力か陷落がなければ
+				ELSE
+					PRINTFORM %SPLIT_R("救救我啊：饶了我吧：要坏掉了：要、变得奇怪了：啊啊啊：有感觉了")%
+				ENDIF
+
+				PRINTFORML %BREAK_K10("末", レミリア_对象)%」
+			ENDIF
+		ENDIF
+	ENDIF
+ENDIF
+
+;─────────────────────────────────────── 
+;◆戻る
+;─────────────────────────────────────── 
+RETURN 0
+

@@ -1,0 +1,493 @@
+﻿@KOJO_DAILY_K23_OLDTALE_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K23_OLDTALE_RATE(对象)
+#DIM 对象
+RETURN 100 + (KDVAR:对象:萃香_昔话 > 0) * 50
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K23_OLDTALE_DECISION(对象)
+#DIM 对象
+
+;プレイヤーキャラが紫か勇仪か华扇なら发生しない
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("紫"), NAME_TO_CHARA("勇仪"), NAME_TO_CHARA("华扇"))
+	RETURN 0
+
+;终わってたら发生しない
+SIF KDVAR:对象:萃香_昔话 == -1
+	RETURN 0
+
+;恋慕系で、合意がなければだめ
+SIF !(IS_LOVER(对象) && TALENT:对象:合意)
+	RETURN 0
+
+;ARG:0が口上デイリーイベントを实施できるかの简易チェック关数
+;ARG:1 0 MASTERと别势力である 1 MASTERと同一势力である　-1 どちらでもよい
+;ARG:2 0 捕虏でない 1 捕虏である -1 どちらでもよい
+;ARG:3 0 面识がない 1 面识がある -1 どちらでもよい
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K23_OLDTALE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K23_OLDTALE(对象)
+#DIM 对象
+
+PRINTL
+;SHOW_IMAGE ai_k23_e1_1
+CALL SHOW_IMAGE("ai_k23_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+SELECTCASE KDVAR:对象:萃香_昔话
+	CASE 0
+		PRINTFORMW 「吔、%ANAME(MASTER)%」
+		;TranslatedMark 「やあ、%ANAME(MASTER)%」
+		PRINTFORML 晚上、在外面无所事事时见到%ANAME(对象)%在喝月见酒
+		;TranslatedMark 夜、外をぶらぶらしていると%ANAME(对象)%が月见酒をしていた
+		PRINTFORMW 「看见明月后、总有点想起以前的往事了」
+		;TranslatedMark 「月を见てたらさ、なんかちょっと昔を思い出してね」
+		PRINTFORMW 「往事很适合拿来做下酒菜。因为月色从古至今都一成不变呢」
+		;TranslatedMark 「思い出を肴に饮んでたところさ。月の明かりは今も昔も变わらないからね」
+		PRINTL
+		PRINTFORML %ANAME(对象)%与看上去完全不一样，是活了很久的大妖怪
+		;TranslatedMark %ANAME(对象)%は见た目と违って长くを生きてきた大妖怪だ
+		PRINTFORMW 当然，过去也发生过很多事吧。……有点兴趣啊
+		;TranslatedMark 当然、过去にも色々な事があったのだろう。…ちょっと兴味があるな
+		PRINTFORML 「…如果可以的话，想听听我的往事吗？我请你喝一杯よ」
+		;TranslatedMark 「…良かったらだけど、私の昔话、闻いてみる？　一杯おごるよ」
+		PRINTFORMW 怎么办……
+		;TranslatedMark どうしようか……
+		PRINTL
+		CALL ASK_YN("是怎样的故事呢、有点兴趣", "今日就算了")
+		;TranslatedMark "どんな话か、兴味がある", "今日のところはいいかな"
+		IF RESULT == 1
+			PRINTFORML 「是吗？那太遗憾了。嗯，如果你喜欢的话，下次再说吧」
+			;TranslatedMark 「そう？　そりゃ残念。ま、气が向いたらまた今度ね」
+			PRINTFORMW %ANAME(MASTER)%向%ANAME(对象)%挥手道别
+			;TranslatedMark %ANAME(MASTER)%は%ANAME(对象)%に手を振って别れた
+		ELSE
+			PRINTFORMW 「呵呵、那么、就陪陪我这个酒鬼聊天吧」
+			;TranslatedMark 「ふふ、それじゃあ、醉っ払いの话にちょっと付き合っておくれよ」
+			PRINTL
+			PRINTFORMW %ANAME(对象)%说起了自己各式各样的过去
+			;TranslatedMark %ANAME(对象)%は自分の过去を色々と语ってくれた
+			PRINTFORML 毫无保留地分享在过去与人类交流、以及恩仇…
+			;TranslatedMark 昔の人间たちとの交流、受けた恩と仇の话を区别无く…
+			PRINTFORMW 从一言一语之中、隐约能感受到对人类的好意
+			;TranslatedMark 语り口の端々から、人间への好意が渗み出ていた
+			PRINTFORML ・
+			PRINTFORML ・
+			PRINTFORMW 「呼…、今日就到这里吧。谢谢你能陪我啊」
+			;TranslatedMark 「ふう…、今日はここまでにしようか。付き合ってくれてありがとうな」
+			PRINTFORML 真是丰富精彩的过去。下次有机会真想听听后续
+			;TranslatedMark いろいろ闻き入る内容だった。续きもいつか闻きたいな
+			PRINTFORMW 「是、是吗？嘿嘿，有点害羞啊」
+			;TranslatedMark 「そ、そう？　へへ、なんか照れるなぁ」
+			PRINTFORML 「但是呢、没醉意的话总觉得没什么兴致…对了」
+			;TranslatedMark 「でもなー、醉いが浅いと兴が乘らないし…そうだなぁ」
+			PRINTL
+			CALL ICPRINT("「下次给我<三瓶清酒>我再和你说更多的往事吧」", "W", カラー_注意)
+			;TranslatedMark 「次は<清酒みっつ>用意してくれたら话してあげるよ」
+			PRINTL
+			PRINTFORML 下次准备好酒的话会再聊更多
+			;TranslatedMark 次の话はこっちで酒を用意すれば闻かせてくれるようだ
+			PRINTFORMW 「我会在这里喝酒、有空的话再来吧」
+			;TranslatedMark 「私はここで饮んでるからさ、气が向いたらまたおいで」
+			PRINTL
+			CALL ICPRINT(@"<%ANAME(对象)%好像是想起了过去的往事>", "W", カラー_注意)
+			;TranslatedMark <%ANAME(对象)%は昔话でかつての经验を思い出したようだ>
+			CALL PRINT_ADD_EXP(对象, "武斗经验值",100, 1)
+			CALL PRINT_ADD_EXP(对象, "防卫经验值",100, 1)
+			CALL PRINT_ADD_EXP(对象, "知略经验值",50, 1)
+			CALL PRINT_ADD_EXP(对象, "肝脏经验值", RAND(50, 100), 1)
+			CALL PRINT_ADD_EXP(MASTER, "肝脏经验值", RAND(50, 100), 1)
+			CALL TRAIN_AUTO_ABLUP(对象)
+			CALL TRAIN_AUTO_ABLUP(MASTER)
+			PRINTL
+			CFLAG:对象:好感度 += 200
+			CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了200", カラー_シアン)
+			;TranslatedMark %ANAME(对象)%の好感度が200上がった
+			KDVAR:对象:萃香_昔话 = 1
+		ENDIF
+	;KDVAR:对象:萃香_昔话 = が1でイベント发生
+	CASE 1
+		PRINTFORML 「哟、%ANAME(MASTER)%」
+		;TranslatedMark 「よう、%ANAME(MASTER)%」
+		PRINTFORMW 晚上、在外面散步时见到%ANAME(对象)%在喝月见酒
+		;TranslatedMark 夜、外を步いていると%ANAME(对象)%が月见酒をしていた
+		PRINTL
+		PRINTFORML 「想再听我讲故吗？」
+		;TranslatedMark 「また私の话、闻きたくなったかい？」
+		CALL ICPRINT("「给我<三瓶清酒>我就和你说更多的往事吧」", "W", カラー_注意)
+		;TranslatedMark 「<清酒みっつ>くれるんなら闻かせてあげるよ」
+		PRINTFORMW 怎么办……
+		;TranslatedMark どうしようか……
+		PRINTFORML
+		CALL ASK_MULTI_JUDGE("我想听",  ITEM:清酒 >= 3, "今日就算了", 1)
+		;TranslatedMark "闻きたい",  ITEM:清酒 >= 3, "今日はやめておく", 1
+		IF RESULT == 1
+			PRINTFORML 「是吗？那太遗憾了。嗯，如果你喜欢的话，下次再说吧」
+			;TranslatedMark 「そう？　そりゃ残念。ま、气が向いたらまた今度ね」
+			PRINTFORMW %ANAME(MASTER)%向%ANAME(对象)%挥手道别
+			;TranslatedMark %ANAME(MASTER)%は%ANAME(对象)%に手を振って别れた
+		ELSE
+			PRINTFORMW 「呵呵、干得漂亮%ANAME(MASTER)%。那么、今日也陪陪我这个酒鬼聊天吧」
+			;TranslatedMark 「ふふ、バッチリだよ%ANAME(MASTER)%。それじゃあ、今日も醉っ払いの话に付き合っておくれ」
+			PRINTL
+			PRINTFORMW %ANAME(对象)%说起了自己各式各样的过去
+			;TranslatedMark %ANAME(对象)%は自分の过去を色々と语ってくれた
+			PRINTFORML 说起了一个认识到不少的鬼和人类、战斗、然后化敌为友的故事…
+			;TranslatedMark 数多の鬼や人间と出会い、战い、そして亲交を深めて行ったこと…
+			PRINTFORMW 从一言一语之中、隐约能感受到作为鬼的骄傲
+			;TranslatedMark 语り口の端々から、鬼としての夸りが渗み出ていた
+			PRINTFORML ・
+			PRINTFORML ・
+			PRINTFORMW 「呼…、今日就到这里吧。谢谢你能陪我啊」
+			;TranslatedMark 「ふう…、今日はここまでにしようか。付き合ってくれてありがとうね」
+			PRINTFORMW 「有听众的话、总会不自觉越说越多了。不会无聊吗？」
+			;TranslatedMark 「しかし闻き手がいると、何だか喋りすぎちゃうな。退屈じゃなかった？」
+			PRINTFORML 真是丰富精彩的过去。真想再听听后续
+			;TranslatedMark いろいろ闻き入る内容だった。また续きを闻きたいな
+			PRINTFORMW 「是、是吗？嘿嘿，有点害羞啊」
+			;TranslatedMark 「そ、そう？　へへ、なんか照れるなぁ」
+			PRINTFORML 「但是呢、没醉意的话总觉得没什么兴致…对了」
+			;TranslatedMark 「でもなー、醉いが浅いと兴が乘らないし…そうだなぁ」
+			PRINTL
+			CALL ICPRINT("「下次准备<三瓶麦酒>给我的话我再和你说更多往事吧」", "W", カラー_注意)
+			;TranslatedMark 「次は<麦酒みっつ>用意してくれたら话してあげるよ」
+			PRINTL
+			PRINTFORML 下次准备好酒的话会再聊更多
+			;TranslatedMark 次の话はこっちで酒を用意すれば闻かせてくれるようだ
+			PRINTFORMW 「我会在这里喝酒、有空的话再来吧」
+			;TranslatedMark 「私はここで饮んでるからさ、气が向いたらまたおいで」
+			PRINTL
+			CALL ICPRINT(@"<%ANAME(对象)%好像是想起了过去的往事>", "W", カラー_注意)
+			;TranslatedMark <%ANAME(对象)%は昔话でかつての经验を思い出したようだ>
+			CALL PRINT_ADD_EXP(对象, "武斗经验值",150, 1)
+			CALL PRINT_ADD_EXP(对象, "防卫经验值",150, 1)
+			CALL PRINT_ADD_EXP(对象, "知略经验值",50, 1)
+			CALL PRINT_ADD_EXP(对象, "肝脏经验值", RAND(20, 50), 1)
+			CALL PRINT_ADD_EXP(MASTER, "肝脏经验值", RAND(20, 50), 1)
+			CALL TRAIN_AUTO_ABLUP(对象)
+			CALL TRAIN_AUTO_ABLUP(MASTER)
+			ITEM:清酒 -= 3
+			CALL COLOR_PRINTW("喝干了三瓶清酒", カラー_注意)
+			;TranslatedMark 清酒を3つ饮み干した
+			CFLAG:对象:好感度 += 200
+			CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了200", カラー_シアン)
+			;TranslatedMark %ANAME(对象)%の好感度が200上がった
+			KDVAR:对象:萃香_昔话 = 2
+		ENDIF
+	;KDVAR:对象:萃香_昔话 = が2でイベント发生
+	CASE 2
+		PRINTFORML 「喂、%ANAME(MASTER)%」
+		;TranslatedMark 「おう、%ANAME(MASTER)%」
+		PRINTFORMW 晚上、在外面散步时见到%ANAME(对象)%在喝月见酒。旁边空着一人的座位…
+		;TranslatedMark 夜、外を步いていると%ANAME(对象)%が月见酒をしていた。邻に一人分のスペースを空けて…
+		PRINTL
+		PRINTFORML 「想再听我讲故吗？」
+		;TranslatedMark 「また私の话、闻きたくなったかい？」
+		CALL ICPRINT("「给我<三瓶麦酒>我就和你说更多的往事吧」", "W", カラー_注意)
+		;TranslatedMark 「<麦酒みっつ>くれるんなら闻かせてあげるよ」
+		PRINTFORMW 怎么办……
+		;TranslatedMark どうしようか……
+		PRINTL
+		CALL ASK_MULTI_JUDGE("我想听",  ITEM:麦酒 >= 3, "今日就算了", 1)
+		;TranslatedMark "闻きたい",  ITEM:麦酒 >= 3, "今日はやめておく", 1
+		IF RESULT == 1
+			PRINTFORML 「是吗？那太遗憾了。嗯，如果你喜欢的话，下次再说吧」
+			;TranslatedMark 「ありゃ、それは残念。ま、气が向いたらまた今度ね」
+			PRINTFORMW %ANAME(MASTER)%向%ANAME(对象)%挥手道别
+			;TranslatedMark %ANAME(MASTER)%は%ANAME(对象)%に手を振って别れた
+		ELSE
+			PRINTFORMW 「呵呵、干得漂亮%ANAME(MASTER)%。那么、今日也陪陪我这个酒鬼聊天吧」
+			;TranslatedMark 「おお！　バッチリだよ%ANAME(MASTER)%。それじゃあ、今日も醉っ払いの话に付き合っておくれ」
+			PRINTL
+			PRINTFORMW %ANAME(对象)%说起了自己各式各样的过去
+			;TranslatedMark %ANAME(对象)%は自分の过去を色々と语ってくれた
+			PRINTFORML 说起了导致与人类关系变化的起端、人和鬼之间友情走到终焉…
+			;TranslatedMark 人间たちとの关系の变化によって起きた事、人间と鬼との绊の终焉…
+			PRINTFORMW 从一言一语之中、能隐约感受到悔恨、以及寂寞
+			;TranslatedMark 语り口の端々から、悔しさと、そして寂しさが渗み出ていた
+			PRINTFORML ・
+			PRINTFORML ・
+			PRINTFORMW 「呼…、今日就到此为止吧。总觉得好像说了什么多余的话了呢」
+			;TranslatedMark 「ふう…、今日はここまでにしようか。何だか余计なことまで话しちゃった气がするよ」
+			PRINTFORML 真是丰富精彩的过去。下次有机会真想听听后续
+			;TranslatedMark いろいろ闻き入る内容だった。续きもいつか闻きたいな
+			PRINTFORMW 「是、是吗？嘿嘿，有点害羞啊」
+			;TranslatedMark 「そ、そう？　へへ、なんか照れるなぁ」
+			PRINTFORML 「但是呢、没醉意的话总觉得没什么兴致…对了」
+			;TranslatedMark 「でもなー、醉いが浅いと兴が乘らないし…そうだなぁ」
+			PRINTL
+			CALL ICPRINT("「下次给我<三瓶日本酒>我再和你说更多的往事吧」", "W", カラー_注意)
+			;TranslatedMark 「次は<日本酒みっつ>用意してくれたら话してあげるよ」
+			PRINTL
+			PRINTFORML 下次准备好酒的话会再聊更多
+			;TranslatedMark 次の话はこっちで酒を用意すれば闻かせてくれるようだ
+			PRINTFORMW 「我会在这里喝酒、有空的话再来吧」
+			;TranslatedMark 「私はここで饮んでるからさ、气が向いたらまたおいで」
+			PRINTL
+			CALL ICPRINT(@"<%ANAME(对象)%好像是想起了过去的往事>", "W", カラー_注意)
+			;TranslatedMark <%ANAME(对象)%は昔话でかつての经验を思い出したようだ>
+			CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_PERSONAL, NO:对象, "天手力男之投")
+			SIF RESULT
+				CALL COLOR_PRINTW(@"%ANAME(对象)%习得技能＜天手力男之投＞", カラー_注意)
+				;TranslatedMark %ANAME(对象)%がスキル＜天手力男投げ＞を习得しました
+			CALL PRINT_ADD_EXP(对象, "武斗经验值",150, 1)
+			CALL PRINT_ADD_EXP(对象, "防卫经验值",150, 1)
+			CALL PRINT_ADD_EXP(对象, "知略经验值",50, 1)
+			CALL PRINT_ADD_EXP(对象, "肝脏经验值", RAND(20, 50), 1)
+			CALL PRINT_ADD_EXP(MASTER, "肝脏经验值", RAND(20, 50), 1)
+			CALL TRAIN_AUTO_ABLUP(对象)
+			CALL TRAIN_AUTO_ABLUP(MASTER)
+			ITEM:麦酒 -= 3
+			CALL COLOR_PRINTW("喝干了三瓶麦酒", カラー_注意)
+			;TranslatedMark 麦酒を3つ饮み干した
+			CFLAG:对象:好感度 += 200
+			CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了200", カラー_シアン)
+			;TranslatedMark %ANAME(对象)%の好感度が200上がった
+			KDVAR:对象:萃香_昔话 = 3
+		ENDIF
+	;KDVAR:对象:萃香_昔话 = が3でイベント发生
+	CASE 3
+		PRINTFORML 「啊啊、%ANAME(MASTER)%」
+		;TranslatedMark 「ああ、%ANAME(MASTER)%」
+		PRINTFORMW 晚上、在外面散步时见到%ANAME(对象)%在喝月见酒。旁边空着一人的座位…
+		;TranslatedMark 夜、外を步いていると%ANAME(对象)%が月见酒をしていた。邻に一人分のスペースを空けて…
+		PRINTL
+		PRINTFORML 「想再听我讲故吗？」
+		;TranslatedMark 「また私の话、闻きたくなったかい？」
+		CALL ICPRINT("「给我<三瓶日本酒>我就和你说更多的往事吧」", "W", カラー_注意)
+		;TranslatedMark 「<日本酒みっつ>くれるんなら闻かせてあげるよ」
+		PRINTFORMW 怎么办……
+		;TranslatedMark どうしようか……
+		PRINTL
+		CALL ASK_MULTI_JUDGE("我想听",  ITEM:日本酒 >= 3, "今日就算了", 1)
+		;TranslatedMark "闻きたい",  ITEM:日本酒 >= 3, "今日はやめておく", 1
+		IF RESULT == 1
+			PRINTFORML 「是吗？那太遗憾了。嗯，如果你喜欢的话，下次再说吧」
+			;TranslatedMark 「あらら、それは残念だぁね。ま、气が向いたらまた今度ね」
+			PRINTFORMW %ANAME(MASTER)%向%ANAME(对象)%挥手道别
+			;TranslatedMark %ANAME(MASTER)%は%ANAME(对象)%に手を振って别れた
+		ELSE
+			PRINTFORMW 「哟！　一直在等着你♪　怎么样%ANAME(MASTER)%、那么、今日也陪陪我这个酒鬼聊天吧」
+			;TranslatedMark 「いよ！　待ってましたー♪　それじゃあ%ANAME(MASTER)%、今日も醉っ払いの话に付き合っておくれ」
+			PRINTL
+			PRINTFORMW %ANAME(对象)%说起了自己各式各样的过去
+			;TranslatedMark %ANAME(对象)%は自分の过去を色々と语ってくれた
+			PRINTFORML 与人类关系破裂后、仍然无法离开人类
+			;TranslatedMark 人间との关系が冷え切ったあとも、どうしても人间たちと离れられず
+			PRINTFORMW 为了取回以前的友情而奋斗、丧命…或是、极少数同胞受到接受的故事…
+			;TranslatedMark かつての绊を取り戻そうとして奋斗し、命を失った…或いは、极仅かに受け入れられた同胞たちの事を…
+			PRINTFORMW 从她的言谈中，流露出悲哀和对坚持自己想法的同胞的羡慕
+			;TranslatedMark 语り口の端々から、悲しさと、そして自身の思いを贯いた同胞への羡望が渗み出ていた
+			PRINTFORML ・
+			PRINTFORML ・
+			PRINTFORMW 「呼…、今日就到此为止吧。总觉得话题太黑暗真是抱歉呢」
+			;TranslatedMark 「ふう…、今日はここまでにしようか。何だか暗い话で恶いね」
+			PRINTFORML ……令人深思的内容。还想听下文呢
+			;TranslatedMark ……いろいろと考えさせられる内容だった。また续きを闻きたいな
+			PRINTFORMW 「是吗？哈哈，你也太爱管闲事了」
+			;TranslatedMark 「そう？　はは、アンタも物好きだねぇ」
+			PRINTFORML 「但是呢、没醉意的话总觉得没什么兴致…对了」
+			;TranslatedMark 「でもなー、醉いが浅いと兴が乘らないし…そうだなぁ」
+			PRINTL
+			CALL ICPRINT("「下次给我<三瓶蒸留酒>我再和你说更多的往事吧」", "W", カラー_注意)
+			;TranslatedMark 「次は<蒸留酒みっつ>用意してくれたら话してあげるよ」
+			PRINTL
+			PRINTFORML 下次准备好酒的话会再聊更多
+			;TranslatedMark 次の话はこっちで酒を用意すれば闻かせてくれるようだ
+			PRINTFORMW 「谢谢你一直陪我聊天。下次的故事、就是最后了。好好期待吧♪」
+			;TranslatedMark 「今まで付き合ってくれてありがとうな。次の话で、私の昔话は最后だよ。乐しみにしていなよ♪」
+			PRINTL
+			CALL ICPRINT(@"<%ANAME(对象)%好像是想起了过去的往事>", "W", カラー_注意)
+			;TranslatedMark <%ANAME(对象)%は昔话でかつての经验を思い出したようだ>
+			CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_PERSONAL, NO:对象, "遗失的高贵之力")
+			SIF RESULT
+				CALL COLOR_PRINTW(@"%ANAME(对象)%习得技能＜遗失的高贵之力＞", カラー_注意)
+				;TranslatedMark %ANAME(对象)%がスキル＜ミッシングパープルパワー＞を习得しました
+			CALL PRINT_ADD_EXP(对象, "武斗经验值",200, 1)
+			CALL PRINT_ADD_EXP(对象, "防卫经验值",200, 1)
+			CALL PRINT_ADD_EXP(对象, "知略经验值",100, 1)
+			CALL PRINT_ADD_EXP(对象, "肝脏经验值", RAND(50, 100), 1)
+			CALL PRINT_ADD_EXP(MASTER, "肝脏经验值", RAND(50, 100), 1)
+			CALL TRAIN_AUTO_ABLUP(对象)
+			CALL TRAIN_AUTO_ABLUP(MASTER)
+			ITEM:日本酒 -= 3
+			CALL COLOR_PRINTW("喝干了三瓶日本酒", カラー_注意)
+			;TranslatedMark 日本酒を3つ饮み干した
+			CFLAG:对象:好感度 += 200
+			CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了200", カラー_シアン)
+			;TranslatedMark %ANAME(对象)%の好感度が200上がった
+			KDVAR:对象:萃香_昔话 = 4
+		ENDIF
+	;KDVAR:对象:萃香_昔话 = が4でイベント发生
+	CASE 4
+		PRINTFORML 「吔、%ANAME(MASTER)%」
+		;TranslatedMark 「やあ、%ANAME(MASTER)%」
+		PRINTFORMW 晚上、在外面散步时见到%ANAME(对象)%在喝月见酒。旁边空着一人的座位…
+		;TranslatedMark 夜、外を步いていると%ANAME(对象)%が月见酒をしていた。邻に一人分のスペースを空けて…
+		PRINTL
+		PRINTFORML 「又来听我说故事了吗？」
+		;TranslatedMark 「また私の话を闻きに来てくれたのかい？」
+		PRINTFORMW 「今回就是最后了。要听吗？」
+		;TranslatedMark 「今回のが最后の话だよ。どうする？」
+		CALL ICPRINT("「给我<三瓶蒸留酒>我就和你说更多的往事吧」", "W", カラー_注意)
+		;TranslatedMark 「<蒸留酒みっつ>くれるんなら闻かせてあげるよ」
+		PRINTFORMW 怎么办……
+		;TranslatedMark どうしようか……
+		PRINTL
+		CALL ASK_MULTI_JUDGE("我想听",  ITEM:蒸留酒 >= 3, "今日就算了", 1)
+		;TranslatedMark "闻きたい",  ITEM:蒸留酒 >= 3, "今日はやめておく", 1
+		IF RESULT == 1
+			PRINTFORML 「是吗？那太遗憾了。嗯，如果你喜欢的话，下次再说吧」
+			;TranslatedMark 「あらら、そりゃ残念だぁね。ちょっと闻いてほしいことがあったんだけど……ま、气が向いたらまた今度ね」
+			PRINTFORMW %ANAME(MASTER)%向%ANAME(对象)%挥手道别
+			;TranslatedMark %ANAME(MASTER)%は%ANAME(对象)%に手を振って别れた
+		ELSE
+			PRINTFORMW 「哦哦～♪　居然真的好好准备了%ANAME(MASTER)%！　那么，请倾听我最后的故事吧。」
+			;TranslatedMark 「おお～♪　ちゃんと用意してくれるとは流石%ANAME(MASTER)%！　それじゃあ、私の最后の话、付き合っておくれ」
+			PRINTL
+			PRINTFORMW %ANAME(对象)%说起了自己各式各样的过去
+			;TranslatedMark %ANAME(对象)%は自分の过去を色々と语ってくれた
+			PRINTFORML 和人类关系断绝、鬼们开始独自生活、日子总还算过得去
+			;TranslatedMark 人间との关系に见切りをつけ、鬼たちだけで暮らし始めた事。それでそこそこは上手くやれていた事
+			PRINTFORMW 即使如此还是无法断绝和人类的友情、来到幻想乡、然后和不少人相遇…
+			;TranslatedMark それでも人间との绊を谛めきれず、幻想乡に来て、そして多くの变わった连中に出会った事…
+			PRINTFORML 知心好友的紫们、像蕾米莉亚这样的西洋之鬼、不良天人、灵梦和魔理沙们这样不可思议的人类…
+			;TranslatedMark 知己の友だった紫、レミリアのような西洋の鬼、不良天人、灵梦や魔理沙たちといった不思议な人间たち…
+			PRINTFORMW 不在意自己喝醉没有，%ANAME(对象)%津津有味地说着到今天为止在幻想乡遇到的人们的事
+			;TranslatedMark 醉いの深さに任せて、%ANAME(对象)%は今日まで幻想乡で出会えた者たちの事を实に乐しげに话してくれた
+			PRINTFORMW 从一言一语之中、能隐约感受到快乐，以及对大家的感谢之情
+			;TranslatedMark 语り口の端々から、嬉しさと、そして皆への感谢の想いが渗み出ていた
+			PRINTFORML ・
+			PRINTFORML ・
+			PRINTFORMW ・
+			PRINTFORMW 「呼……这样我的故事就结束了。能听到最后真是谢谢你」
+			;TranslatedMark 「ふう……これで私の昔话は终わりだよ。最后まで闻いてくれてありがとうね」
+			PRINTFORML 「%ANAME(MASTER)%が那么认真地聆听、我也不知不觉越说越多了」
+			;TranslatedMark 「%ANAME(MASTER)%が真剣に闻いてくれるもんだから、ついつい热く语っちまったよ」
+			PRINTFORMW 真是津津有味的故事。但是、为什么会特地和我说那么多？
+			;TranslatedMark とても兴味深い话だった。しかし、何でこんな身の上话をわざわざ自分なんかに？
+			PRINTFORMW 「为什么呢…难道是想让你知道吗？我的事，我的同胞们的事，鬼和人的事……」
+			;TranslatedMark 「何でだろうねぇ…。もしかしたら、知ってほしかったのかな。私のことや同胞たちのこと、鬼と人间のことをさ……」
+			PRINTL
+			PRINTFORML 「说到这里、有件事想问%ANAME(MASTER)%你」
+			;TranslatedMark 「それを踏まえて、%ANAME(MASTER)%に闻きたいことがあるんだ」
+			PRINTW
+			PRINTFORMW ……%ANAME(对象)%坦诚地望向%ANAME(MASTER)%
+			;TranslatedMark ……%ANAME(对象)%は神妙な面持ちで%ANAME(MASTER)%と向き合った
+			PRINTFORML 「以前呢、我很愤慨人类用诡计暗算鬼」
+			;TranslatedMark 「昔はさ、人间たちが鬼に对して骗し讨ちを使うようになって、ずいぶん愤慨したものさ」
+			PRINTFORMW 「卑鄙小人!你这帮软弱的家伙连正面面对都不敢面对了吧!是啊……」
+			;TranslatedMark 「卑怯者め！　まともに向き合う事も出来なくなったのか、この软弱者どもめ！　ってね……」
+			PRINTL
+			PRINTFORML 「但是、换个角度想…真正不敢面对的、其实是开始输给人类的我们鬼才对…」
+			;TranslatedMark 「でも、逆だったのかも。…本当に向き合わなくなったのは、人间に负け始めた私たち鬼の方なんじゃないかってね」
+			PRINTFORMW 「如果鬼真的很厉害的话…即使是面对卑鄙的手段，也能面对面取得胜利吧……」
+			;TranslatedMark 「鬼が本当に强かったのなら…、卑怯な手段も受け止めて、人间と向き合うべきだったんじゃないか……」
+			PRINTFORML 「也许我们之所以未能做到,是因为我们太软弱了……我开始这么想了。」
+			;TranslatedMark 「それが出来なかったのは、私たちが弱かったからじゃないのか。…そんな风に、考えるようになった」
+			PRINTFORMW 「…如果当时我们人类和鬼真诚相处,我们的关系现在会变得完全不同。……我是这么想的」
+			;TranslatedMark 「…向き合っていれば、私たち鬼と人间の关系はもっと违うものになっていたんじゃないだろうか。…そう思うんだ」
+			PRINTL
+			PRINTFORML 「不过勇仪她们也说我，『小脑袋也想太多了』这样的话呢」
+			;TranslatedMark 「……ま、勇仪たちにゃあ、『小さい头で考えすぎだ』、なんて言われたけどね」
+			PRINTFORMW 「哈哈，或许就是这个原因吧。我的角已经扭曲得很厉害了」
+			;TranslatedMark 「はは、その所为かねぇ。私の角はいつの间にか、ずいぶんとねじくれた形になっちゃってたよ」
+			PRINTL
+			PRINTFORML ……%ANAME(对象)%是不是一直在思考已经过去的鬼与人的关系，一直没有放弃，一直背负着？
+			;TranslatedMark ……%ANAME(对象)%は、すでに过ぎ去った鬼と人の关系をずっと考えて、その想いを今まで谛めきれずに背负ってきたのだろうか
+			PRINTFORMW 「所以才会这么想。不像过去那样逃避，应该以直面人类特有的强大，认真接受那样的强大为目标吗？」
+			;TranslatedMark 「だから思うんだ。かつてのように逃げださず、人间なりの强さと向き合ってちゃんと受け止める强さを目指すべきか」
+			PRINTFORMW 「还是应该在这个幻想乡里，找到与至今为止不同的、与人类的新的羁绊和生活方式呢？」
+			;TranslatedMark 「それともこの幻想乡で、今までとは违う、これからの人间たちとの新しい绊と生き方を见つけるべきか…」
+			PRINTL
+			PRINTFORML 「对吧，%ANAME(MASTER)%。……我到底应该怎么办？」
+			;TranslatedMark 「なぁ、%ANAME(MASTER)%。……私はどうしたらいいと思う？」
+			PRINTFORML 我的意见是……
+			;TranslatedMark 自分の意见は……
+			PRINTW
+			CALL ASK_YN("从现在起创造未来吧", "去追求过去的理想吧")
+			;TranslatedMark "これからの未来を作って行こう", "かつての理想を追い求めるべき"
+			IF RESULT == 1
+				PRINTFORML 「……是吗？你是这么说的啊，%ANAME(MASTER)%。」
+				;TranslatedMark 「……そうか。そう言ってくれるんだな、%ANAME(MASTER)%は」
+				PRINTFORMW 「…嗯！总有种解脱感了！果然想这种乱七八糟的不适合我！」
+				;TranslatedMark 「…うん！　なんか吹っ切れた感じだよ！　やっぱりゴチャゴチャ考えるのは性に合わないね！」
+				PRINTL
+				PRINTFORML 「好！那么从现在开始要向前大步的走了！不过在这之中我也要把%ANAME(MASTER)%给掳走。做好心理准备吧♪」
+				;TranslatedMark 「よっしゃー！　これからはバリバリ行くよ！　そのうち%ANAME(MASTER)%も攫いに行くからね。觉悟しとけよー♪」
+				PRINTFORML ……好像恢复了精神，像一个鬼一样发出了宣告……
+				;TranslatedMark ……元气にはなったようだが、薮をつついて鬼が出たような……
+				PRINTFORMW %ANAME(MASTER)%被%ANAME(对象)%灌酒、然后被漂亮地解决了
+				;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%に后押しされ、吹っ切れたようだ
+				CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_PERSONAL, NO:对象, "大江山悉皆杀")
+				SIF RESULT
+					CALL COLOR_PRINTW(@"%ANAME(对象)%习得技能＜大江山悉皆杀＞", カラー_注意)
+					;TranslatedMark %ANAME(对象)%がスキル＜大江山悉皆杀し＞を习得しました
+				;高值压缩: >300 的部分按 1/10 计, 封顶 600(=特训基础值_合计上限); 主树单次常态 10~200
+				;本事件是习得技能的里程碑, 压缩后再 ×2
+				CALL PRINT_ADD_EXP(对象, "武斗经验值",740, 1)
+				CALL PRINT_ADD_EXP(对象, "防卫经验值",720, 1)
+				CALL PRINT_ADD_EXP(对象, "知略经验值",200, 1)
+				CALL PRINT_ADD_EXP(对象, "肝脏经验值", RAND(60, 120), 1)
+				CALL PRINT_ADD_EXP(MASTER, "肝脏经验值", RAND(60, 120), 1)
+				CALL TRAIN_AUTO_ABLUP(对象)
+				CALL TRAIN_AUTO_ABLUP(MASTER)
+			ELSE
+				PRINTFORML 「……是吗？你是这么说的啊，%ANAME(MASTER)%。」
+				;TranslatedMark 「……そうか。そう言ってくれるんだな、%ANAME(MASTER)%は」
+				PRINTFORMW 嗯！总有种解脱感了！果然烦恼有的没的还是交给你比较适合
+				;TranslatedMark 「よーし！　なんか吹っ切れた感じだよ！　やっぱりウダウダ悩む暇があったら进むべきだよね」
+				PRINTL
+				PRINTFORML 总之，今后也请多多关照，%ANAME(MASTER)%
+				;TranslatedMark 「じゃあとりあえず、これからもよろしくね、%ANAME(MASTER)%」
+				PRINTFORML 「我很期待和你的羁绊会变成什么样♪」
+				;TranslatedMark 「アンタとの绊がどういうものになるのか、乐しみにしているよ♪」
+				PRINTFORMW 在%ANAME(MASTER)%的支持下，%ANAME(对象)%决定亲手创造今后的未来。
+				;TranslatedMark %ANAME(MASTER)%の后押しで、%ANAME(对象)%はこれからの未来を作って行くと决めたようだ
+				CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_TROOP, NO:对象, "百万鬼夜行")
+				SIF RESULT
+					CALL COLOR_PRINTW(@"%ANAME(对象)%习得技能＜百万鬼夜行＞", カラー_注意)
+					;TranslatedMark %ANAME(对象)%がスキル＜百万鬼夜行＞を习得しました
+				CALL PRINT_ADD_EXP(对象, "武斗经验值",680, 1)
+				CALL PRINT_ADD_EXP(对象, "防卫经验值",680, 1)
+				CALL PRINT_ADD_EXP(对象, "知略经验值",660, 1)
+				CALL PRINT_ADD_EXP(对象, "肝脏经验值", RAND(60, 120), 1)
+				CALL PRINT_ADD_EXP(MASTER, "肝脏经验值", RAND(60, 120), 1)
+				CALL TRAIN_AUTO_ABLUP(对象)
+				CALL TRAIN_AUTO_ABLUP(MASTER)
+			ENDIF
+			PRINTL
+			KDVAR:对象:萃香_昔话 = -1
+			ITEM:蒸留酒 -= 3
+			CALL COLOR_PRINTW("喝干了三瓶蒸留酒", カラー_注意)
+			;TranslatedMark 蒸留酒を3つ饮み干した
+			CFLAG:对象:好感度 += 500
+			CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了500", カラー_シアン)
+			;TranslatedMark %ANAME(对象)%の好感度が500上がった
+		ENDIF
+ENDSELECT
+
+RETURN 1

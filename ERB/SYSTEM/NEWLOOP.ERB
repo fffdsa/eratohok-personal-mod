@@ -1,0 +1,1452 @@
+﻿
+;-------------------------------------------------
+;ARG:0 = 1 で周回モード
+;-------------------------------------------------
+@NEWLOOP(ARG:0=0)
+
+;变数の初期化
+CALL NEWLOOP_RESET_VARS
+
+;变数の初期化(从属国パッチ)
+CALL NEWLOOP_RESET_VARS_Protectorate
+
+;变数の初期化(处刑扩张パッチ)
+CALL NEWLOOP_RESET_VARS_EXECUTE
+
+;变数の初期化(外来人扩张パッチ)
+CALL NEWLOOP_RESET_VARS_SPAddition
+
+;建筑扩展变量初始化
+CALL NEWLOOP_RESET_BUILDINGS_INFO
+
+;周回数が1增える
+FLAG:周回数++
+
+;恶の栄えたためしなしとかで戻ったとき用
+VARSET SP_COUNTRY_RANK
+
+;特殊キャラすべて削除
+CALL NEWLOOP_DELETE_ALL_SP_CHARA(ARG:0)
+
+;シナリオ选择から势力选择まで
+CALL STARTUP_SCENARIO
+
+IF RESULT == -1
+	RETURN 0
+ELSEIF RESULT == 0
+	FLAG:周回数 --
+	RESTART
+ENDIF
+
+;特殊势力の设定
+CALL SP_COUNTRY_SETTING
+CALL SP_COUNTRY_START_INIT
+
+;统合开局设定（一页）
+CALL UNIFIED_START_SETTING
+
+;もろもろ终わってからのリセット处理
+CALL NEWLOOP_ADDITIONAL_RESET_VARS
+
+;立绘 cos 服装的引继：把跨周目存下来的已购衣服并回本期开关（立绘设_cos购入）
+;  放这儿（NEWLOOP 的最末尾）—— 上面的 INIT_CUSTOM_CONFIG 可能读入一份保存过的配置、
+;  把 CONFIG 整片覆盖掉，早写会被冲掉。见 ERB\SYSTEM\立绘\帕秋莉立绘.ERB 的 @立绘_cos引继
+CALL 立绘_cos引继
+;各角色万圣节衣装同理（买过就跨周目留着；每件衣服一份文件，见 立绘\服装）
+CALL 万圣节_幽幽子_引继
+CALL 万圣节_恋_引继
+CALL 立绘_小恶魔_cos引继
+CALL 立绘_心_cos引继
+;立绘手动档不跨周目：新周目默认自动；解锁记录 立绘设_差档见闻 由 GLOBAL SAVEDATA 继承
+立绘设_差档 = 0
+
+;剧本开局事件：所有重置与开局设定之后再挂，避免被后续初始化冲掉
+TRYCCALLFORM 事件_开局_%SCENARIOID%
+CATCH
+	;无对应剧本事件
+ENDCATCH
+RETURN 1
+
+
+;-------------------------------------
+;シナリオ侧で特殊キャラを生成しており、かつ一周目、「戻る」したときのため、特殊キャラを全て削除する
+;-------------------------------------
+@NEWLOOP_DELETE_ALL_SP_CHARA(ARG:0)
+LOCAL:2 = CHARANUM
+FOR LOCAL:0, 0, LOCAL:2
+	LOCAL:1 = LOCAL:2 - LOCAL:0 - 1
+	IF (IS_SP_CHARA(LOCAL:1) && MASTER != LOCAL:1) || TALENT:(LOCAL:1):カスタムキャラ == 2
+		CALL DELETE_CHARA(LOCAL:1)
+	ENDIF
+NEXT
+
+
+;-------------------------------------
+;新しく周回する时用、变数のリセット处理
+;-------------------------------------
+@NEWLOOP_RESET_VARS
+;日付を1日目に戻す
+DAY = 1
+
+;触手部屋の管理者を初期化
+FLAG:触手部屋管理者 = 0
+
+;フェイズを据点フェイズにする
+TIME = 0
+
+;シナリオ专用变数をリセット
+VARSET SCVAR, 0
+
+;デイリーイベント变数をリセット
+VARSET DVAR, 0
+VARSET DSTR,
+;口上用デイリーイベント变数をリセット
+FOR LOCAL, 0, VARSIZE("KDVAR")
+	CVARSET KDVAR, LOCAL, 0
+	CVARSET KDSTR, LOCAL,
+NEXT
+
+;特殊势力关系の变数をリセット
+VARSET SP_COUNTRY_START
+VARSET SP_COUNTRY_RANK
+VARSET SP_COUNTRY_APPEARED
+VARSET SP_COUNTRY_BOSSNAME
+VARSET SP_COUNTRY_BOSSNAME_LAST_NAME
+VARSET SP_COUNTRY_BOSSNAME_FIRST_NAME
+VARSET SP_COUNTRY_INITIAL_RISE
+VARSET SP_COUNTRY_GENDER, -1
+VARSET BANDIT_HAS_INITIAL_CITIES
+
+FOR LOCAL, 0, VARSIZE("SP_TRAIN_COUNT")
+	CVARSET SP_TRAIN_COUNT, LOCAL, 0
+NEXT
+
+;捕虏について削除
+VARSET PRISONER_TARGET, -1
+
+;スカウト回数をリセット
+VARSET SCOUT_COUNT, 0
+
+;特别训练回数をリセット
+VARSET SPECIAL_TRAIN_COUNT, 0
+
+;变数の初期化
+TARGET = -1
+ASSI = -1
+
+;クリアフラグを解除
+FLAG:クリアフラグ = 0
+FLAG:クリア直后フラグ = 0
+FLAG:强制エンドフラグ = 0
+FLAG:战死エンドフラグ = 0
+;新规开始は最新の魔改版版本,也就是"不需要更新履历"的状态(见 UPDATE.ERB 的魔改版履历块)
+FLAG:魔改版版本 = 魔改版_バージョン
+SHOP_TIME = 0
+
+;观战モードフラグを0
+FLAG:观战モード = 0
+
+;SHOW_INFOの初期画面を基本情报にする
+FLAG:能力表示モード = 0
+
+
+;SLG关连の变数をクリア
+STATS_TIME = 0
+VARSET STATS_BOSS_ID_LIST, 0
+VARSET STATS_GDP, 0
+VARSET STATS_ARMY, 0
+VARSET CITY_ROUTE, 0
+VARSET CITY_TYPE, 0
+VARSET CITY_ECONOMY, 0
+VARSET CITY_SOLDIER, 0
+VARSET CITY_GUARD, 0
+VARSET CITY_OWNER, 0
+VARSET CITY_COMMANDER, 0
+; VARSET CITY_DEVELOPMENT, 0
+VARSET CITY_BUILDING, 0
+VARSET COUNTRY_BOSS, 0
+VARSET COUNTRY_COLOR, 0
+VARSET COUNTRY_SOLDIER, 0
+VARSET COUNTRY_AI_TYPE, 0
+VARSET COUNTRY_NOTARGET_TERM, 0
+VARSET COUNTRY_IS_CLOSED, 0
+VARSET COUNTRY_EVENT_ID, 0
+VARSET AUTO_INVEST_PRICE, 0
+VARSET 送金策略, 0
+VARSET 送金倍数, 0
+VARSET 送兵策略, 0
+VARSET 送兵数量, 0
+VARSET 送兵倍数, 0
+VARSET 送经济策略, 0
+VARSET 送经济数量, 0
+VARSET 送经济倍数, 0
+VARSET 送礼好感累计, 0
+VARSET UNIT_SOLDIER,0
+VARSET UNIT_POSITION,0
+VARSET UNIT_TARGET,0
+VARSET UNIT_COMMANDER,0
+VARSET TECHNOLOGY_STATUS, 0
+VARSET TECHNOLOGY_RESEARCH_TARGET, -1
+VARSET TECHNOLOGY_RESEARCH_PROGRESS, 0
+;研究队列清零(0=空位)
+VARSET RESEARCH_QUEUE, 0
+VARSET TREATY_A_TERM, 0
+VARSET TREATY_U_TERM, 0
+VARSET TREATY_U_TARGET, 0
+VARSET TREATY_C_TERM, 0
+VARSET DIPLOMACY_HATE, 0
+VARSET COUNTRY_NOTDIPLOMACY_TERM, 0
+VARSET TREATY_A_COUNTRY
+VARSET TREATY_U_COUNTRY
+VARSET TREATY_C_COUNTRY
+
+VARSET TMP_COUNTRY_IS_NEIBORING
+VARSET TMP_COUNTRY_BOSS_NUMBER
+VARSET TMP_COUNTRY_BOSS_NAME_SHORT
+VARSET TMP_COUNTRY_UNION_TARGET
+VARSET TMP_UNIT_ONCITY_CNT
+VARSET TMP_UNIT_ONCITY_NUM
+VARSET TMP_SUM_POLITICS_POWER
+VARSET TMP_SUM_COOKING_POWER
+VARSET TMP_COUNTRY_STARS
+VARSET TMP_CHARA_STARS
+VARSET TMP_CONNECTED_TO_US
+VARSET TMP_CONNECTED_TO_US_ONLY
+VARSET TMP_CONNECTED_TO_ENEMY
+VARSET TMP_ENCLAVE_NUM
+VARSET TMP_ENCLAVE_SIZE
+VARSET TMP_MAX_ENCLAVE_SIZE
+VARSET TMP_OFFENSIVE_IMPORTANCE
+VARSET TMP_DEFFENSIVE_IMPORTANCE
+VARSET TMP_CITY_RISK
+VARSET TMP_IS_INVADABLE
+VARSET TMP_IS_BYPASS
+VARSET TMP_OWN_CITY
+VARSET TMP_SUM_ECONOMY
+VARSET TMP_SUM_ECONOMY_LIMIT
+VARSET TMP_SUM_SOLDIER
+
+;ランダム系シナリオ等でPLACEMENT呼び出し后に「戻る」したときのため、キャラの所属を消去
+FOR LOCAL, 0, CHARANUM
+	CFLAG:LOCAL:所属 = 0
+	CFLAG:LOCAL:特殊状态 = 0
+	CFLAG:LOCAL:捕虏先 = 0
+NEXT
+
+;シナリオ12「恶の栄えたためしなし」でPLACEMENT呼び出し后に「戻る」したときのため、出现フラグをリセット
+VARSET SP_COUNTRY_APPEARED, 0
+
+;マップIDをリセット
+MAPID '= "DEFAULT"
+
+;各势力の国库を空に（プレイヤーの懐はそのまま）
+VARSET MONEY, 0, 1
+
+
+;-------------------------------------------------
+;もろもろの处理后に行う变数リセット处理
+;-------------------------------------------------
+@NEWLOOP_ADDITIONAL_RESET_VARS
+
+FOR LOCAL:0, 1, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL:0)
+		CONTINUE
+	;开始时の国库を设定
+	MONEY:(LOCAL:0) += GET_SUM_ECONOMY(LOCAL:0) * 100 / (100 * 100)
+	;开始时の技术开发状况を设定
+	;引き继ぎ时に效果有り
+	CALL COUNTRY_SET_TECHNOLOGY(LOCAL)
+NEXT
+
+FOR LOCAL, 0, CHARANUM
+	SIF TALENT:LOCAL:カスタムキャラ == 2
+		TALENT:LOCAL:カスタムキャラ = 1
+NEXT
+
+;奴隶市场の商品リストを更新
+CALL SLAVEMARKET_PREPARE_GOODS
+;スカウトの对象リストを更新
+CALL SCOUT_PREPARE_CANDIDATES
+;放浪中のキャラが「会いに行く」で表示されるようリスト作成
+CALL MEET_CHECK_CANDIDATES
+;特别训练の价格を更新
+CALL CALC_SPECIAL_TRAIN_PRICE
+;このターンの特别训练实施回数をリセット
+SPECIAL_TRAIN_COUNT_THIS_TURN = 0
+
+;主人公の所属势力の政策を经济に
+SIF IS_COUNTRY(CFLAG:MASTER:所属)
+	COUNTRY_POLICY:(CFLAG:MASTER:所属) = 政策_经济
+
+
+;-------------------------------------------------
+;シナリオに关连するスタートアップ处理
+;-------------------------------------------------
+@STARTUP_SCENARIO
+;シナリオ选择
+CALL SELECT_SCENARIO
+
+SIF RESULT == 0
+	RETURN -1
+
+TRYCALLFORM SCENARIO_NAME_%SCENARIOID%
+LOCALS '= RESULTS
+PRINTFORML 开始进行 「%LOCALS%」 剧本
+;TranslatedMark シナリオ 「%LOCALS%」 で开始します
+
+;シナリオマップ选择处理
+TRYCALLFORM SCENARIO_MAPSELECT_%SCENARIOID%
+
+;マップ初期化
+CALL MAPSETUP(1)
+CALL MAP_INIT
+
+;シナリオイントロ
+TRYCALLFORM SCENARIO_INTRO_%SCENARIOID%
+
+PRINTFORML 要玩这个剧本么？
+;TranslatedMark このシナリオで游びますか？
+CALL ASK_YN()
+SIF RESULT == 1
+	RETURN 0
+
+;初始好感：国家对默认 20（内部 2000），剧本显式关系随后覆盖
+FOR LOCAL:1, 0, MAX_COUNTRY
+	FOR LOCAL:2, 0, MAX_COUNTRY
+		COUNTRY_FAVOR:(LOCAL:1):(LOCAL:2) = 2000
+	NEXT
+NEXT
+
+;シナリオ初期势力配置
+TRYCCALLFORM SCENARIO_PLACEMENT_%SCENARIOID%
+CATCH
+	CALL SCENARIO_PLACEMENT_DEFAULT
+ENDCATCH
+;势力实体：剧本放置跑在 INIT_COMMON 之后，旧层只写了「有君主」，这里补一次状态回填
+CALL COUNTRY_STATUS_SYNC_ALL
+;城市实体：剧本直写 CITY_OWNER，必须在放置之后把归属导入新表
+CALL CITY_ADOPT
+;外交方针：剧本放置后为所有现存势力按君主预设落定一次（倾向仍由原规则计算）
+FOR LOCAL:0, 1, MAX_COUNTRY
+	IF IS_COUNTRY(LOCAL:0)
+		CALL 初始化外交倾向(LOCAL:0)
+	ENDIF
+NEXT
+
+;カスタムキャラの设定
+CALL SETUP_SPECIAL_CHARACTERS
+
+$SELECT_COUNTRY
+
+;势力选择
+CALL SELECT_COUNTRY
+
+;戻った场合
+SIF RESULT == 0
+	RETURN 0
+
+
+;观战モードの场合、前の周でキャラを变更したとき用に、「あなた」と主人公を入れ替えて戻す处理だけは必要
+IF FLAG:观战モード
+	CALL SWAP_CHARA(MASTER, NAME_TO_CHARA("あなた"))
+	ELSE
+		;特殊势力开始は统合メニューで主人公まで选择济み
+		IF FLAG:OP选择势力 != -3
+			CALL SELECT_MASTER
+			;戻った场合
+			SIF RESULT == 0
+				GOTO SELECT_COUNTRY
+		ENDIF
+	ENDIF
+
+;旗扬げスタートなら、势力を设定
+IF FLAG:OP选择势力 == -4
+	CALL START_WITH_NEW_COUNTRY
+	SIF RESULT == -1
+		RETURN 0
+ENDIF
+;その他势力选择后にシナリオ侧でやりたいこと
+TRYCALLFORM SCENARIO_%SCENARIOID%_AFTERSELECT
+
+RETURN 1
+
+
+;-------------------------------------------------
+;シナリオ选择
+;-------------------------------------------------
+;布局在 ERB/UI/UI_剧本页面.ERB（era-ui-designer 生成），这里只做选中判定
+@SELECT_SCENARIO
+CALL CREATE_SCENARIO_INDEX
+
+$SELECT_SCENARIO_重试
+CALL UI_剧本页面
+;99 = [取消]（只在周回数 == 1 时有按钮）→ 交给 @STARTUP_SCENARIO 当作中止
+SIF RESULT == 99 && FLAG:周回数 == 1
+	RETURN 0
+;界面交回的是剧本编号，换成 @SCENARIO_ID 下标，带上 SCENARIOID
+FOR LOCAL:0, 0, SCENARIO_NUMBER
+	IF SCENARIO_SELECT:(LOCAL:0) == RESULT
+		SCENARIOID '= SCENARIO_ID:(LOCAL:0)
+		RETURN 1
+	ENDIF
+NEXT
+GOTO SELECT_SCENARIO_重试
+
+;-------------------------------------------------
+;势力选择
+;-------------------------------------------------
+@SELECT_COUNTRY
+#DIM FIRST_LINE
+#DIM 选择势力
+#DIM ボス
+
+CALL TMP_PREPARE_COUNTRY_STARS
+
+选择势力 = 0
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP
+
+CALL SINGLE_DRAWLINE
+PRINT ★★所属势力选择★★
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[势力情报]", 96
+;TranslatedMark "[势力一览]", 96
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[随机]", 97
+;TranslatedMark "[ランダム]", 97
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[观战]", 98
+;TranslatedMark "[观战]", 98
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[放浪]", 99
+IF GET_NEW_COUNTRY() != -1
+	PRINTFORM %TOSTR_SPACE(2)%
+	PRINTBUTTON "[特殊]", 100
+	PRINTFORM %TOSTR_SPACE(2)%
+	PRINTBUTTON "[起义]", 101
+	;TranslatedMark "[旗扬げ]", 101
+ENDIF
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "999[取消]", 999
+;TranslatedMark "999[戻る]", 999
+PRINTL
+CALL SINGLE_DRAWLINE
+CALL SET_CITY_COLOR_COUNTRY
+CALL DRAWMAP
+CALL RESET_CITY_COLOR
+CALL SINGLE_DRAWLINE
+
+ボス = ID_TO_CHARA(COUNTRY_BOSS:选择势力)
+
+IF ボス < 0
+	PRINTL 点击城市、能得到那个势力的情报
+	;TranslatedMark 都市をクリックすることで、その势力の情报を得ることができます
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+ELSE
+	CALL COLOR_PRINT(@"这个都市在", ,@"<%NAME_FORMAL(ボス)%>", COUNTRY_COLOR:选择势力, "的势力之下")
+	;TranslatedMark @"この都市は", ,@"<%NAME_FORMAL(ボス)%>", COUNTRY_COLOR:选择势力, "の势力下にあります"
+	PRINTFORM %TOSTR_SPACE(4)%
+	PRINTBUTTON "[势力情报]", 102
+	;TranslatedMark "[势力情报]", 102
+	PRINTL
+	;星表示
+	CALL SINGLE_DRAWLINE
+	PRINTFORM 评价:
+	;TranslatedMark 评价:
+	CALL TMP_PRINT_COUNTRY_STARS(选择势力)
+	PRINTL
+	;所属キャラ一览表示
+	CALL SINGLE_DRAWLINE
+	PRINTFORML 都市数: {GET_OWN_CITY(选择势力), 3, LEFT} 经济力: {GET_SUM_ECONOMY(选择势力) / 100, 7, LEFT} 防卫力: {GET_SUM_GUARD(选择势力), 7, LEFT}
+	PRINTFORM 所属角色
+	;TranslatedMark 所属キャラ:
+
+	;ボスだけ特殊表示
+	CALL COLOR_PRINT(@"%ANAME(ボス)%   ", COUNTRY_COLOR:选择势力)
+	LOCAL:1 = STRLENS(LOCALS:0)
+
+	FOR LOCAL, 0, CHARANUM
+		SIF LOCAL == ボス || CFLAG:LOCAL:所属 != 选择势力
+			CONTINUE
+		PRINTFORM %ANAME(LOCAL)%
+		PRINTFORM %TOSTR_SPACE(3)%
+	NEXT
+	PRINTL
+
+	;前史表示
+	TRYCALLFORM SHOW_PREVIOUS_HISTORY_%SCENARIOID%(选择势力)
+
+	;その势力がプレイ可能か调べる。未定义なら全势力プレイ可能とする
+	TRYCCALLFORM IS_COUNTRY_PLAYABLE_%SCENARIOID%(选择势力)
+		IF !RESULT
+			CALL COLOR_PRINT("这个剧本、不能以这个势力开始游戏", カラー_注意)
+			;TranslatedMark "このシナリオでは、その势力でプレイすることはできません", カラー_注意
+		ELSE
+			PRINTBUTTON " 0[用这个势力开始]", 0
+			;TranslatedMark " 0[この势力で开始]", 0
+			PRINTL
+		ENDIF
+	CATCH
+		PRINTBUTTON " 0[用这个势力开始]", 0
+		;TranslatedMark " 0[この势力で开始]", 0
+		PRINTL
+	ENDCATCH
+ENDIF
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 0
+	IF ボス >= 0
+		TRYCCALLFORM IS_COUNTRY_PLAYABLE_%SCENARIOID%(选择势力)
+			SIF RESULT
+				GOTO SELECTABLE
+			PRINTFORMW 这个剧本、不能以这个势力开始游戏
+			;TranslatedMark このシナリオでは、その势力でプレイすることはできません
+		CATCH
+			$SELECTABLE
+			FLAG:OP选择势力 = 选择势力
+			PRINTFORMW 以%ANAME(ボス)%势力开始
+			;TranslatedMark %ANAME(ボス)%势力で开始します
+			RETURN 1
+		ENDCATCH
+	ENDIF
+ELSEIF RESULT == 96
+	CALL SHOW_COUNTRY_DATA
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 97
+	CALL FISHER_YATES_SHAFFLE(MAX_COUNTRY)
+	FOR LOCAL, 0, MAX_COUNTRY
+		选择势力 = SHAFFLE_ARRAY:LOCAL
+		SIF !IS_COUNTRY(选择势力)
+			CONTINUE
+		ボス = GET_COUNTRY_BOSS(选择势力)
+		TRYCCALLFORM IS_COUNTRY_PLAYABLE_%SCENARIOID%(选择势力)
+			SIF RESULT
+				GOTO SELECTABLE
+		CATCH
+			GOTO SELECTABLE
+		ENDCATCH
+	NEXT
+	THROW そんなはずはない
+ELSEIF RESULT == 98
+	FLAG:OP选择势力 = -1
+	FLAG:观战モード = 1
+	TIME = 1
+	PRINTFORMW 以观战模式开始
+	;TranslatedMark 观战モードで开始します
+	RETURN 1
+ELSEIF RESULT == 99
+	FLAG:OP选择势力 = 0
+	TIME = 0
+	PRINTFORMW 以放浪状态开始
+	;TranslatedMark 放浪状态から开始します
+	RETURN 1
+ELSEIF RESULT == 100 && GET_NEW_COUNTRY() != -1
+	FLAG:OP选择势力 = -3
+		CALL SP_START_MENU()
+	IF RESULT == 0
+		FLAG:OP选择势力 = 0
+		RETURN 0
+	ENDIF
+	RETURN 1
+ELSEIF RESULT == 101 && GET_NEW_COUNTRY() != -1
+	FLAG:OP选择势力 = -4
+	PRINTFORMW 以进行起义开始
+	;TranslatedMark 旗扬げして开始します
+	RETURN 1
+ELSEIF RESULT == 102
+	CALL SHOW_COUNTRY_INFO(选择势力)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 999
+	RETURN 0
+;都市をクリック
+ELSEIF RESULT >= 1000 && RESULT < 1000 + MAX_CITY
+	LOCAL:3 = RESULT - 1000
+	LOCAL:4 = CITY_OWNER:(LOCAL:3)
+	IF IS_COUNTRY(LOCAL:4)
+		选择势力 = LOCAL:4
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ELSEIF GET_RELAYNAME(LOCAL:3) != "无名" && LOCAL:4 == 0
+		选择势力 = 0
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+ENDIF
+CLEARLINE 1
+GOTO INPUT_LOOP
+
+;-------------------------------------------------
+;特殊势力の选择
+;-------------------------------------------------
+@SP_COUNTRY_START_SELECT()
+#DIM FIRST_LINE
+PRINTFORMW 使用特殊势力开始
+;TranslatedMark 特殊な势力で开始します
+PRINTFORMW 要在哪里开始？
+;TranslatedMark どれで开始しますか？
+
+FOR LOCAL, 0, MAX_SP_COUNTRY
+	SIF SP_COUNTRY_NAME:LOCAL != ""
+		PRINTFORML [{LOCAL}] %SP_COUNTRY_NAME:LOCAL%
+NEXT
+CALL SINGLE_DRAWLINE
+PRINTFORML [999] 取消
+;TranslatedMark [999] 戻る
+
+$INPUT_LOOP2
+INPUT
+
+LOCAL = RESULT
+
+SIF LOCAL == 999
+	RETURN 0
+
+SIF SP_COUNTRY_NAME:LOCAL == ""
+	GOTO INPUT_LOOP2
+
+PRINTFORML 初始处在什么境遇下呢？
+;TranslatedMark どういう境遇でスタートしますか？
+CALL ASK_MULTI("士官(不接受调教)", "奴隶(从一开始就获得合意)", "捕虏(从无所属・捕虏的状态开始)", "君主")
+;TranslatedMark "士官(调教を受けない)", "奴隶(最初から合意もち)", "捕虏(无所属・捕虏からスタート)", "君主"
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORMW 以士官身份开始
+		;TranslatedMark 士官としてスタートします
+	CASE 1
+		PRINTFORMW 以奴隶身份开始
+		;TranslatedMark 奴隶としてスタートします
+	CASE 2
+		PRINTFORMW 以俘虏身份开始
+		;TranslatedMark 捕虏としてスタートします
+	CASE 3
+		PRINTFORMW 以君主身份开始
+		;TranslatedMark 君主としてスタートします
+ENDSELECT
+
+SP_COUNTRY_START:LOCAL = RESULT + 1
+
+;この时点で设定していない（シナリオの初期设定时点で设定していない）なら决めておく
+IF SP_COUNTRY_RANK:LOCAL == 0
+	FIRST_LINE = LINECOUNT
+	$SHOW_LOOP
+	CALL SP_COUNTRY_START_SETTING(LOCAL)
+ENDIF
+
+RETURN 1
+
+
+;-------------------------------------------------
+;主人公选择
+;-------------------------------------------------
+@SELECT_MASTER
+#DIM 旧MASTERID
+#DIM 选择MASTERID
+#DIM 引继ぎ使用可
+#DIM 戻る使用不可
+#DIM FIRST_LINE
+VARSET LOCAL
+LOADGLOBAL
+
+;星评价を用意
+CALL TMP_PREPARE_CHARA_STARS()
+
+VARSET 旧MASTERID
+VARSET 选择MASTERID
+
+戻る使用不可 = 0
+FOR LOCAL, 0, MAX_SP_COUNTRY
+	SIF SP_COUNTRY_START:LOCAL > 0
+		戻る使用不可 = 1
+NEXT
+
+IF FLAG:周回数 > 1
+	旧MASTERID = GET_ID(MASTER)
+	;势力君主でないか、君主でも自分が收める势力でスタートするなら引き继いで利用できる。ただし特殊势力素质がある场合は问答无用でNG。また、主人公が「あなた」の场合、作成济みであること
+	引继ぎ使用可 = (CFLAG:MASTER:所属 == FLAG:OP选择势力 || GET_COUNTRY_BOSS(CFLAG:MASTER:所属) != MASTER) && TALENT:MASTER:特殊势力素质 == 0 && (MASTER != NAME_TO_CHARA("あなた") || FLAG:あなた作成济み)
+ELSE
+	旧MASTERID = 0
+	引继ぎ使用可 = 1
+ENDIF
+
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP
+
+CALL SINGLE_DRAWLINE
+PRINTL ★★请选择主人公★★
+;TranslatedMark ★★主人公を选择して下さい★★
+
+SIF FLAG:OP选择势力 <= 0
+	PRINTL ※因为选择了特殊势力开始游戏、可以显示身为君主的既存角色以外的全部角色
+	;TranslatedMark ※特殊なスタートを选择しているので、既存キャラ一览に君主以外の全キャラが表示されます
+;二周目以降で选择势力と异なる势力の君主の场合、前周と同じ选择をさせるとまずいので选择不可とする
+IF 旧MASTERID > 0 && !引继ぎ使用可
+	IF MASTER == NAME_TO_CHARA("あなた") && !FLAG:あなた作成济み
+		;まだ作成してない场合はわざわざ表示しなくていいや
+	ELSEIF TALENT:MASTER:特殊势力素质
+		CALL COLOR_PRINTL("无法利用上一周目特殊势力固有的角色、所以不能使用「与上一周目一样」", カラー_注意)
+		;TranslatedMark "前の周で特殊势力固有のキャラを利用したため、「前周と同じ」が利用できません", カラー_注意
+	ELSE
+		CALL COLOR_PRINTL(@"※上一周目的主人公%ANAME(MASTER)%是其他势力的君主、所以不能使用「与上一周目一样」", カラー_注意)
+		;TranslatedMark @"※前周の主人公%ANAME(MASTER)%が别势力で君主をしているため、「前周と同じ」が利用できません", カラー_注意
+	ENDIF
+ENDIF
+CALL SINGLE_DRAWLINE
+
+;ここから登录キャラの表示
+PRINTBUTTON "[主人公新规作成]", 0
+;TranslatedMark "[あなたを新规作成]", 0
+FOR LOCAL:6, 0, 5
+	IF FIND_CHARADATA(TOSTR(-1 - LOCAL:6))
+		PRINTBUTTON @"[存档{LOCAL:6 + 1}]", 110 + LOCAL:6
+	ENDIF
+NEXT
+IF HAS_CUSTOM_SLOT()
+	PRINTBUTTON "[修改已保存角色]", 11
+ENDIF
+IF FLAG:あなた作成济み && MASTER != NAME_TO_CHARA("あなた")
+	PRINTL
+	PRINTBUTTON @"[选择%姓名_显示(NAME_TO_CHARA("あなた"))%]", 2
+	;TranslatedMark @"[%ANAME(NAME_TO_CHARA("あなた"))%を选择]", 2
+ENDIF
+IF FINDELEMENT(SP_COUNTRY_START, 特殊势力スタート_君主) != -1
+	PRINTL
+	PRINTBUTTON "[使用特殊势力固有的君主]", 1
+	;TranslatedMark "[特殊势力固有の君主を利用]", 1
+	PRINTFORM ※下一周目时、无法继承利用
+	;TranslatedMark ※次の周回に引き继げません
+ENDIF
+;二周目以降で引继ぎが使用できるなら
+IF 旧MASTERID > 0 && 引继ぎ使用可
+	PRINTL
+	PRINTBUTTON @"[以上一周目的主人公 %姓名_显示(MASTER)% 开玩]", 98
+	;TranslatedMark @"[前周の主人公 %ANAME(MASTER)% でプレイ]", 98
+ENDIF
+
+PRINTL
+CALL SINGLE_DRAWLINE
+IF FLAG:OP选择势力 > 0
+	PRINTBUTTON "[使用势力所属的角色(扮演模式)]", 99
+	;TranslatedMark "[势力所属のキャラを使用]", 99
+	PRINTL
+	CALL SINGLE_DRAWLINE
+ELSE
+	PRINTBUTTON "[使用君主以外的角色(扮演模式)]", 99
+	;TranslatedMark "[君主以外のキャラを使用]", 99
+	PRINTL
+	CALL SINGLE_DRAWLINE
+ENDIF
+
+IF !戻る使用不可
+	PRINTBUTTON "[取消]", 9999
+	;TranslatedMark "[戻る]", 9999
+	PRINTL
+ENDIF
+
+$INPUT_LOOP
+INPUT
+
+;新规作成
+IF RESULT == 0
+	LOCAL:1 = NAME_TO_CHARA("あなた")
+	CSTR:(LOCAL:1):0 =
+	CSTR:(LOCAL:1):1 = あなた
+	CSTR:(LOCAL:1):98 =
+	FOR LOCAL, 0, MAX_TAG
+		TAG:(LOCAL:1):LOCAL = -1
+	NEXT
+	CALL INIT_CHARA(LOCAL:1)
+	CALL CLEAR_RACE(LOCAL:1)
+	CALL ADD_RACE(LOCAL:1, 种族_人类)
+	CALL REBUILD_TAGS_FROM_RACE(LOCAL:1)
+	CALL MASTER_EDIT(LOCAL:1)
+	选择MASTERID = GET_ID(RESULT)
+	FLAG:あなた新规作成 = 1
+ELSEIF INRANGE(RESULT, 110, 114)
+	LOCAL:1 = NAME_TO_CHARA("あなた")
+	CALL LOAD_CUSTOM_DATA(-1 - (RESULT - 110))
+	LOCAL:2 = RESULT
+	;カスタムキャラのCSTR:99は消えているため复元
+	CSTR:(LOCAL:2):99 = あなた
+	TALENT:(LOCAL:2):カスタムキャラ = 0
+	;旧「あなた」と读み込んできた「あなた」の入れ替え
+	SWAP CFLAG:(LOCAL:1):キャラＩＤ, CFLAG:(LOCAL:2):キャラＩＤ
+	选择MASTERID = GET_ID(LOCAL:2)
+	FLAG:あなた新规作成 = 1
+	NO:(LOCAL:2) = NO:(LOCAL:1)
+	NO:(LOCAL:1) = __INT_MAX__
+	CALL SWAP_CHARA(LOCAL:1, LOCAL:2)
+	CALL DELETE_CHARA(LOCAL:2)
+;固有君主利用
+ELSEIF RESULT == 11
+	CALL CUSTOM_CHARA_SLOT_EDIT()
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 1 && FINDELEMENT(SP_COUNTRY_START, 特殊势力スタート_君主) != -1
+	SP_COUNTRY_START_CHANGE_BOSS = 0
+	CALL SWAP_CHARA(MASTER, NAME_TO_CHARA("あなた"))
+	RETURN 1
+ELSEIF RESULT == 2 && FLAG:あなた作成济み && MASTER != NAME_TO_CHARA("あなた")
+	选择MASTERID = GET_ID(NAME_TO_CHARA("あなた"))
+;前周と同じ
+ELSEIF RESULT == 98 && 旧MASTERID > 0
+	IF !引继ぎ使用可
+		PRINTFORMW 上一周目的主人公、是选择的势力以外的势力的君主。所以不能使用「与上一周目一样」
+		;TranslatedMark 前周の主人公が、选择した势力以外の势力の君主です。「前周と同じ」は利用できません
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+	选择MASTERID = GET_ID(MASTER)
+ELSEIF RESULT == 9999 && !戻る使用不可
+	RETURN 0
+;既存のキャラを选择
+ELSEIF RESULT == 99
+	CALL SINGLE_DRAWLINE()
+	CALL SELECT_CHARA_LIST_ONLY_LOGIC_SLG("SELECT_MASTER", "NONE")
+	IF RESULT == -1
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+	选择MASTERID = GET_ID(RESULT)
+ELSE
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ENDIF
+
+
+CALL TMP_PREPARE_CHARA_STARS()
+
+CALL SINGLE_DRAWLINE
+CALL SHOW_INFO(ID_TO_CHARA(选择MASTERID))
+CALL SINGLE_DRAWLINE
+
+PRINTBUTTON " [以这个角色作为主人公开始]", 0
+;TranslatedMark " [このキャラを主人公にして开始]", 0
+PRINTL
+PRINTBUTTON " [取消]", 9
+;TranslatedMark " [戻る]", 9
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP2
+INPUT
+
+;
+SELECTCASE RESULT
+	;このキャラを主人公にする
+	CASE 0
+		REDRAW 1
+		CALL SELECTED_MASTER_APPLY(选择MASTERID, 旧MASTERID)
+		RETURN 1
+	;戻る
+	CASE 9
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+ENDSELECT
+CLEARLINE 1
+GOTO INPUT_LOOP2
+
+
+;-------------------------------------------------
+;选择した主人公を适用（SELECT_MASTER の确定处理）
+;-------------------------------------------------
+@SELECTED_MASTER_APPLY(选择MASTERID, 旧MASTERID)
+#DIM 选择MASTERID
+#DIM 旧MASTERID
+SIF FLAG:あなた新规作成
+	FLAG:あなた作成济み = 1
+IF 旧MASTERID > 0
+	CALL SWAP_CHARA(MASTER, NAME_TO_CHARA("あなた"))
+	CALL NEWGAME_SWAP_RELATIONS(ID_TO_CHARA(旧MASTERID))
+ENDIF
+CALL SWAP_CHARA(MASTER, ID_TO_CHARA(选择MASTERID))
+CALL CHANGE_COUNTRY(MASTER, MAX(FLAG:OP选择势力, 0), 1)
+CFLAG:MASTER:特殊状态 = 0
+FOR LOCAL:2, 0, VARSIZE("BASE")
+	BASE:MASTER:(LOCAL:2) = MAXBASE:MASTER:(LOCAL:2)
+NEXT
+SIF FINDELEMENT(SP_COUNTRY_START, 特殊势力スタート_君主) != -1
+	SP_COUNTRY_START_CHANGE_BOSS = 1
+IF 选择MASTERID != 旧MASTERID || FLAG:あなた新规作成
+	FLAG:陷落人数 = 0
+	CVARSET CFLAG, GETNUM(CFLAG, "陷落济み"), 0
+	LOCAL:1 = 0
+	FOR LOCAL, 0, CHARANUM
+		IF !(ALLSAMES(0, CFLAG:LOCAL:好感度, CFLAG:LOCAL:从属度, CFLAG:LOCAL:依存度, CFLAG:LOCAL:支配度) || IS_FALLEN(LOCAL)) && GET_ID(LOCAL) != 旧MASTERID
+			LOCAL:1 = 1
+			BREAK
+		ENDIF
+	NEXT
+	SIF !LOCAL:1
+		FLAG:陷落ボーナス受领数 = 0
+	SIF ID_TO_CHARA(旧MASTERID) != -1 && ID_TO_CHARA(旧MASTERID) != 0 && TALENT:(ID_TO_CHARA(旧MASTERID)):カスタムキャラ
+		CALL DELETE_CHARA(ID_TO_CHARA(旧MASTERID))
+ENDIF
+RETURN 1
+
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_SELECT_MASTER(对象)
+#DIM 对象
+;どこかの势力を选择した场合は、そこ所属のキャラ以外は弹く。
+SIF FLAG:OP选择势力 > 0 && CFLAG:对象:所属 != FLAG:OP选择势力
+	RETURN 0
+;特殊なスタートを选择した场合、君主は弹く。
+SIF FLAG:OP选择势力 <= 0 && GET_COUNTRY_BOSS(CFLAG:对象:所属) == 对象
+	RETURN 0
+;「あなた」をまだ作ってないならダメ
+SIF !FLAG:あなた作成济み && 对象 == NAME_TO_CHARA("あなた")
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;君主である东方キャラ使用时に、他势力との关系をMASTERに移しておく关数
+;SWAP_CHARAと并用する
+;ARG:0 = 交换对象
+;-------------------------------------------------
+@NEWGAME_SWAP_RELATIONS(ARG:0)
+#DIM REL_LIKE_COPY,1
+#DIM REL_HATE_COPY,1
+FOR LOCAL, 0, 1000
+	REL_LIKE_COPY = REL_LIKE:(ARG:0):LOCAL
+	REL_HATE_COPY = REL_HATE:(ARG:0):LOCAL
+	REL_LIKE:(ARG:0):LOCAL = REL_LIKE:MASTER:LOCAL
+	REL_HATE:(ARG:0):LOCAL = REL_HATE:MASTER:LOCAL
+	REL_LIKE:MASTER:LOCAL = REL_LIKE_COPY
+	REL_HATE:MASTER:LOCAL = REL_HATE_COPY
+NEXT
+FOR LOCAL, 0, CHARANUM
+	REL_LIKE_COPY = REL_LIKE:(LOCAL):MASTER
+	REL_HATE_COPY = REL_HATE:(LOCAL):MASTER
+	REL_LIKE:(LOCAL):MASTER = REL_LIKE:(LOCAL):(ARG:0)
+	REL_HATE:(LOCAL):MASTER = REL_HATE:(LOCAL):(ARG:0)
+	REL_LIKE:(LOCAL):(ARG:0) = REL_LIKE_COPY
+	REL_HATE:(LOCAL):(ARG:0) = REL_HATE_COPY
+NEXT
+
+
+;-------------------------------------------------
+;旗扬げスタート时用、势力の设定
+;-------------------------------------------------
+@START_WITH_NEW_COUNTRY
+#DIM FIRST_LINE
+#DIM 势力
+#DIM 都市
+#DIM 对象
+#DIM 消去行
+#DIM 士官, 3000
+#DIM ランダム可能
+ランダム可能 = 0
+FOR LOCAL, 1, CITY_NUM + 1
+	IF !IS_COUNTRY(CITY_OWNER:LOCAL)
+		ランダム可能 = 1
+		BREAK
+	ENDIF
+NEXT
+
+势力 = GET_NEW_COUNTRY()
+
+CALL SINGLE_DRAWLINE
+CALL SET_CITY_COLOR_COUNTRY
+CALL SET_CITY_COLOR_UNIT
+CALL DRAWMAP
+CALL RESET_CITY_COLOR
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTL 请选择发起起义的城市
+;TranslatedMark 旗扬げする都市を选择してください
+PRINTL 被其他势力所有的都市、如果那个势力总共只有一个都市的话就无法选择
+;TranslatedMark 势力が所有している都市は、その势力の所有都市数が1の场合は选择できません
+CALL PRINTBUTTON_EX("[随机]", 1000, ランダム可能)
+; TranslatedMark CALL PRINTBUTTON_EX("[ランダム]", 1000, ランダム可能)
+PRINTBUTTON "[取消]", 0
+;TranslatedMark "[戻る]", 0
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTL
+
+
+$INPUT_LOOP_CITY
+INPUT
+
+IF RESULT == 0
+	RETURN -1
+ELSEIF RESULT == 1000 && ランダム可能
+	WHILE 1
+		都市 = RAND(1, 1  + CITY_NUM + 1)
+		SIF !IS_COUNTRY(CITY_OWNER:都市)
+			BREAK
+	WEND
+	REDRAW 1
+	PRINTFORMW 在%GET_RELAYNAME(都市)%起义了
+	;TranslatedMark %GET_RELAYNAME(都市)%で旗扬げします
+ELSEIF RESULT >= 1001 && RESULT <= 1001 + CITY_NUM
+	都市 = RESULT - 1000
+	;指定された都市が存在し、无所属である场合
+	IF GET_RELAYNAME(都市) != "无名" && CITY_TYPE:(都市) == 0 && (CITY_OWNER:(都市) == 0 || GET_OWN_CITY(CITY_OWNER:(都市)) > 1)
+		REDRAW 1
+		PRINTFORMW 在%GET_RELAYNAME(都市)%起义了
+		;TranslatedMark %GET_RELAYNAME(都市)%で旗扬げします
+	ELSE
+		CLEARLINE 1
+		GOTO INPUT_LOOP_CITY
+	ENDIF
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP_CITY
+ENDIF
+
+CALL SINGLE_DRAWLINE
+PRINTL 可以选择4名角色作为自势力的士官加入
+;TranslatedMark 自势力の士官として加えるキャラを4名まで选择できます
+PRINTL 但是、不能选择君主
+;TranslatedMark なお、君主は选择できません
+CALL SINGLE_DRAWLINE
+CALL SELECT_CHARA_LIST_MULTI_ONLY_LOGIC_SLG(4, "START_WITH_NEW_COUNTRY", "NONE")
+
+FLAG:OP选择势力 = 势力
+CITY_OWNER:都市 = 势力
+CALL COUNTRY_CREATE(势力, GET_ID(MASTER), 势力实体来源_旗扬げ)
+COUNTRY_COLOR:势力 = TALENT:MASTER:发色 == 0 ? 0x404040 # TALENT:MASTER:发色
+;经济规模に对する最大兵数の半分を得る
+COUNTRY_SOLDIER:势力 = GET_SUM_ECONOMY(势力) / 20
+CITY_SOLDIER:都市 = 500
+CALL CHANGE_COUNTRY(MASTER, 势力, 1)
+FOR LOCAL, 0, SELECTED_CHARA_NUM
+	CALL CHANGE_COUNTRY(SELECTED_CHARA:LOCAL, 势力, 1)
+NEXT
+CALL COUNTRY_SET_TECHNOLOGY(势力)
+REDRAW 1
+RETURN
+
+;-------------------------------------------------
+;旗扬げスタート时用、SELECT_CHARA_LIST_MULTIの表示ロジック
+;君主と「あなた」と主人公以外の东方キャラ
+;-------------------------------------------------
+@SELECT_CHARA_LIST_SHOW_LOGIC_START_WITH_NEW_COUNTRY(对象)
+#DIM 对象
+RETURN GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象 && !TALENT:对象:特殊势力素质 && 对象 != NAME_TO_CHARA("あなた") && 对象 != MASTER
+;-------------------------------------------------
+;「あなた」を新规に作成した场合のボーナス
+;-------------------------------------------------
+@NEWLOOP_ANATA_BONUS
+#DIM FIRST_LINE
+#DIM 选择ボーナス
+FIRST_LINE = LINECOUNT
+CALL SINGLE_DRAWLINE
+CALL COLOR_PRINTL("主人公新规作成奨励！", カラー_注意)
+;TranslatedMark "あなた新规作成ボーナス！", カラー_注意
+PRINTFORML 「你」作为新制成的主人公、可以获得奨励
+;TranslatedMark 「あなた」を新规に作成して主人公にしたので、ボーナスがもらえます
+PRINTFORML 要选哪一个？(之后也可以获得)
+;TranslatedMark どれにしますか？(どれも后から手に入ります)
+{
+	CALL ASK_MULTI(
+	"素质【酒豪】",                 "素质【上天的使者】",           "素质【君主的器量】", "素质【向心力】", "素质【妖术知识】和妖术等级10",
+	"素质【技师】",                 "技能【可造之材】【实干家】", "素质【精力超群】",     "金5万",       "道具【催眠术】",
+	 "3人【易于攻略】【合意】", "简单调教套装",             "不需要")
+}
+选择ボーナス = RESULT
+SELECTCASE 选择ボーナス
+	CASE 0
+		PRINTFORML 要选择对喝酒非常有效的素质「酒豪」么？
+		;TranslatedMark 酒に非常に强くなる素质「酒豪」にしますか？
+		PRINTFORML (通常情况下需要大量的喝酒才能获得、在奨励中需要花费的金钱和时间是最高的)
+		;TranslatedMark (通常取得には大量の饮酒が必要なため、かかる金と手间はボーナス中でも随一です)
+	CASE 1
+		PRINTFORML 要选择容易获得好感度的素质「上天的使者」么？
+		;TranslatedMark 好感度を得やすくなる素质「天の御遣い」にしますか？
+		PRINTFORML (更容易进入恋慕路线)
+		;TranslatedMark (恋慕させるルートに入りやすくなります)
+	CASE 2
+		PRINTFORML 要选择容易获得从属度的素质「君主的器量」么？
+		;TranslatedMark 从属度を得やすくなる素质「君主の器」にしますか？
+		PRINTFORML (更容易进入屈服路线)
+		;TranslatedMark (屈服させるルートに入りやすくなります)
+	CASE 3
+		PRINTFORML 要选择容易获得依存度的素质「向心力」么？
+		;TranslatedMark 依存度を得やすくなる素质「求心力」にしますか？
+		PRINTFORML (恋慕・从属路线都需要的数值所以非常好用)
+		;TranslatedMark (恋慕・从属どちらのルートでも必要な值なので便利です)
+	CASE 4
+		PRINTFORML 要选择能操纵触手的「妖术知识」素质、和10级ＳＬＧ状态的「妖术」么？
+		;TranslatedMark 触手が扱えるようになる素质「妖术知识」と、ＳＬＧステータス「妖术」10のセットにしますか？
+		PRINTFORML (妖术很难锻炼所以即使是10点也非常珍贵）
+		;TranslatedMark (妖术はとても锻えにくいので10でも贵重です）
+	CASE 5
+		PRINTFORML 要选择加快道具开发速度、提高效果的素质「技师」么？
+		;TranslatedMark アイテム开发が早くなり、效果が高まる素质「技师」にしますか？
+		PRINTFORML (很多道具都需要经过开发→购入的过程、拥有的话会非常踏实方便)
+		;TranslatedMark (多くのアイテムは开发→购入というプロセスを经るので、持っておくと地味に便利です)
+	CASE 6
+		PRINTFORML 要选择加快ＳＬＧ状态的成长、每回合都会获得经验值的技能「可造之材」、
+		;TranslatedMark ＳＬＧステータスの成长が速くなり、每ターン经验值が入るスキル「超成长力」、
+		PRINTFORML 和战斗胜利时增加获得的经验值、每回合自动获得经验值的技能「实干家」套装么？
+		;TranslatedMark 战斗に胜利した际に得られる经验值が增え、每ターン经验值が入るスキル「努力家」のセットにしますか？
+		PRINTFORML （培养会变得很轻松、想要培养出一个出色的武将・知将的话一定会想要这个技能）
+		;TranslatedMark （育成が目に见えて乐になるので、ひとかどの武将・知将になりたいならぜひ欲しいスキルです）
+	CASE 7
+		PRINTFORML 要选择能让调教时体力・气力的减少大幅度降低的素质「精力超群」么？
+		;TranslatedMark 调教による体力・气力の减少が非常に少なくなる素质「绝伦」にしますか？
+		PRINTFORML （在调教时吐过主人公的体力耗尽的话调教就会直接结束）
+		;TranslatedMark （调教中に主人公の体力が尽きると调教が终了してしまいます）
+		PRINTFORML （因为消费会相当激烈、所以拥有的话会非常方便）
+		;TranslatedMark （结构激しめに消费するので、あるとかなり便利です）
+	CASE 8
+		PRINTFORML 金钱的力量。要选择5万金么？
+		;TranslatedMark 金は力。金5万にしますか？
+		PRINTFORML （士官的雇用、兵的雇用、道具的购入还有训练……不管多少钱都不会觉得够用)
+		;TranslatedMark （士官の雇用、兵の雇用、アイテム购入に训练……金はいくらあっても足りません)
+		PRINTFORML （如果有这个数额的话、在游戏开幕就能募集到非常强力的士官吧）
+		;TranslatedMark （これだけあれば、开幕から强力な士官を雇うこともできるでしょう）
+	CASE 9
+		PRINTFORML 要使用奨励学会发动时需要进行指令实行判定的「催眠术」么？
+		;TranslatedMark 发动することでコマンド实行判定にボーナスのかかる「催眠术」を习得しますか？
+		PRINTFORML （购买的前提条件非常多、取得方式最麻烦的道具之一）
+		;TranslatedMark （购入までの前提条件が多く、最も取得の面倒なアイテムの一つです）
+		PRINTFORML （虽然需要练习、但是充分锻炼后不管是哪个角色都可以很容易的攻陷）
+		;TranslatedMark （练习が必要ですが、十分に锻わるとたいていのキャラに容易に好き放题できるようになります）
+	CASE 10
+		PRINTFORML 要选择隐藏素质「易于攻略」、并付与3人能做Ｈ的事的「合意」么？
+		;TranslatedMark もってるとチョロくなる隐し素质「チョロイン」と、エロいことをする许し「合意」を3人まで付与しますか？
+		PRINTFORML (附赠攻略所需要的1000好感度・依存度・服从度・支配度)
+		;TranslatedMark (おまけで、攻略に必要なパラメタである好感度・依存度・服从度・支配度を+1000しておきます)
+		PRINTFORML (面向开局就想Ｈ的人)
+		;TranslatedMark (开幕えろいことしたい人向け)
+	CASE 11
+		PRINTFORML 要选择包含了调教道具的简单调教套装么？
+		;TranslatedMark 调教アイテムの诘め合わせ、お手轻调教セットにしますか？
+		PRINTFORML （跳蛋、振动棒、肛用振动棒、阴蒂/乳头夹、穿戴式假阴茎、飞机杯、绳、鞭、眼罩、润滑液 * 10、精力超群丸 * 5、相机和录像带 * 5）
+		;TranslatedMark （ローター、バイブ、アナルバイブ、クリ/ニプルキャップ、ペニスバンド、オナホール、绳、鞭、目隐し、ローション * 10、绝伦丸 * 5、ビデオとビデオテープ * 5）
+		PRINTFORML （能节省很多道具开发时间。但是没有使用的对象的话就没有意义！）
+		;TranslatedMark （アイテム开发にかかる时间を飞ばせます。使う相手がいないと意味ないけどネ！）
+	CASE 12
+		PRINTFORML 真的……？
+		;TranslatedMark マジで……？
+		PRINTFORML (真的不存在　实际上有其他奨励！的事情)
+		;TranslatedMark (实はあとから别のボーナス！　とかマジでないです)
+		PRINTFORML (束缚PLAY用。你喜欢这么玩么？)
+		;TranslatedMark (缚りプレイ用。きみはもの好きなのか？)
+ENDSELECT
+
+CALL ASK_YN
+
+IF RESULT == 1
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RESTART
+ENDIF
+
+SELECTCASE 选择ボーナス
+	CASE 0
+		TALENT:MASTER:酒豪 = 1
+	CASE 1
+		TALENT:MASTER:上天的使者 = 1
+	CASE 2
+		TALENT:MASTER:君主的器量 = 1
+	CASE 3
+		TALENT:MASTER:向心力 = 1
+	CASE 4
+		TALENT:MASTER:妖术知识 = 1
+		ABL:MASTER:妖术 = 10
+	CASE 5
+		TALENT:MASTER:技师 = 1
+	CASE 6
+		CALL LEARN_SKILL_GENERAL_BY_NAME(MASTER, "可造之材")
+		CALL LEARN_SKILL_GENERAL_BY_NAME(MASTER, "实干家")
+	CASE 7
+		TALENT:MASTER:精力超群 = 1
+	CASE 8
+		;MONEY += 50000
+		CALL ADD_MONEY((50000))
+	CASE 9
+		ITEM:GETNUM(ITEM, "催眠术") = 1
+	CASE 10
+		PRINTFORML 请好好决定想要指定的中意的3人！
+		;TranslatedMark ちゃんと3人指定してなくても决定できちゃうので气を付けてね！
+		CALL SINGLE_DRAWLINE
+		CALL SELECT_CHARA_LIST_MULTI_ONLY_LOGIC_SLG(3, "NONE", "NONE")
+		FOR LOCAL, 0, SELECTED_CHARA_NUM
+			LOCAL:1 = SELECTED_CHARA:LOCAL
+			TALENT:(LOCAL:1):チョロイン = 1
+			TALENT:(LOCAL:1):合意 = 1
+			CALL CHARA_ADD_EMOTION((LOCAL:1), 2, 1000)
+			CALL CHARA_ADD_EMOTION((LOCAL:1), 4, 1000)
+			CALL CHARA_ADD_EMOTION((LOCAL:1), 3, 1000)
+			CALL CHARA_ADD_EMOTION((LOCAL:1), 5, 1000)
+		NEXT
+	CASE 11
+		ITEM:跳蛋            = 1
+		ITEM:振动棒              = 1
+		ITEM:肛用振动棒        = 1
+		ITEM:阴蒂夹        = 1
+		ITEM:乳头夹      = 1
+		ITEM:穿戴式假阴茎        = 1
+		ITEM:飞机杯          = 1
+		ITEM:绳                  = 1
+		ITEM:鞭                  = 1
+		ITEM:眼罩              = 1
+		ITEM:润滑液         += 10
+		ITEM:精力超群丸             += 5
+		ITEM:摄像机        = 1
+		ITEM:录像带       += 5
+		ITEMSALES:跳蛋       = 0
+		ITEMSALES:振动棒         = 0
+		ITEMSALES:肛用振动棒   = 0
+		ITEMSALES:阴蒂夹   = 0
+		ITEMSALES:乳头夹 = 0
+		ITEMSALES:穿戴式假阴茎   = 0
+		ITEMSALES:飞机杯     = 0
+		ITEMSALES:绳             = 0
+		ITEMSALES:鞭             = 0
+		ITEMSALES:眼罩         = 0
+		ITEMSALES:摄像机   = 0
+	CASE 12
+		PRINTFORML 真是个挑剔的人啊
+		;TranslatedMark 物好きだなぁ
+ENDSELECT
+
+;-------------------------------------------------
+;ランダムキャラと性知识の设定
+;-------------------------------------------------
+@EXTRA_SETTING
+#DIM FIRST_LINE
+#DIM ランダムキャラ
+#DIM 性知识最大
+#DIM 君主
+FIRST_LINE = LINECOUNT
+CALL SINGLE_DRAWLINE
+
+IF FLAG:OPランダムキャラ使用 == 0
+	PRINTFORM 随机角色:
+	;TranslatedMark ランダムキャラ:
+	CALL PRINT_SELECT_BUTTON("[使用]", 0, ランダムキャラ)
+	CALL PRINT_SELECT_BUTTON("[不使用]", 1, !ランダムキャラ)
+	PRINTL
+	PRINTL （不建议使用）
+	;TranslatedMark （非使用を推奨しています）
+ENDIF
+
+IF !FLAG:观战モード
+	PRINTFORM         性知识:
+	CALL PRINT_SELECT_BUTTON("[设为5]", 10, 性知识最大)
+	CALL PRINT_SELECT_BUTTON("[就这样]", 11, !性知识最大)
+	PRINTL
+ENDIF
+
+IF FLAG:OP选择势力 > 0 && COUNTRY_BOSS:(CFLAG:MASTER:所属) != GET_ID(MASTER) && !IS_SP_COUNTRY(CFLAG:MASTER:所属)
+	PRINTFORM           君主:
+	CALL PRINT_SELECT_BUTTON("[以君主开始]", 20, 君主)
+	CALL PRINT_SELECT_BUTTON("[就这样]", 21, !君主)
+	PRINTL
+ENDIF
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[结束]", 100
+;TranslatedMark "[完了]", 100
+
+INPUT
+
+IF RESULT == 100
+	IF FLAG:OPランダムキャラ使用 == -1
+		FLAG:ランダムキャラ使用 = 0
+	ELSEIF FLAG:OPランダムキャラ使用 == 1
+		FLAG:ランダムキャラ使用 = 1
+	ELSEIF ランダムキャラ
+		FLAG:ランダムキャラ使用 = 1
+	ELSEIF !ランダムキャラ
+		FLAG:ランダムキャラ使用 = 0
+	ENDIF
+	IF 性知识最大
+		ABL:MASTER:性知识 = 5
+	ENDIF
+	IF 君主
+		CALL COUNTRY_CHANGE_BOSS(CFLAG:MASTER:所属, GET_ID(MASTER), -1)
+	ENDIF
+	RETURN
+ELSEIF RESULT == 0 && FLAG:OPランダムキャラ使用 == 0
+	ランダムキャラ = 1
+ELSEIF RESULT == 1
+	ランダムキャラ = 0
+ELSEIF RESULT == 10
+	性知识最大 = 1
+ELSEIF RESULT == 11
+	性知识最大 = 0
+ELSEIF RESULT == 20 && FLAG:OP选择势力 > 0 && COUNTRY_BOSS:(CFLAG:MASTER:所属) != GET_ID(MASTER) && !IS_SP_COUNTRY(CFLAG:MASTER:所属)
+	君主 = 1
+ELSEIF RESULT == 21
+	君主 = 0
+ENDIF
+
+CLEARLINE LINECOUNT - FIRST_LINE
+RESTART
+
+;-------------------------------------------------
+;ランダムキャラを使用するかどうか选择
+;-------------------------------------------------
+@SELECT_RCHARA
+IF FLAG:OPランダムキャラ使用 == -1
+	FLAG:ランダムキャラ使用 = 0
+ELSEIF FLAG:OPランダムキャラ使用 == 1
+	FLAG:ランダムキャラ使用 = 1
+ELSE
+	CALL SINGLE_DRAWLINE
+	PRINTFORML 设定这个剧本中能不能使用随机角色（即随机名字的路人角色）
+	;TranslatedMark このシナリオではランダムキャラ（ランダムな名前をもつモブ的なキャラ）ありの设定にできます
+	PRINTFORML 要使用随机角色么？
+	;TranslatedMark ランダムキャラを使用しますか？
+	CALL ASK_YN
+	IF RESULT == 0
+		FLAG:ランダムキャラ使用 = 1
+	ELSE
+		FLAG:ランダムキャラ使用 = 0
+	ENDIF
+ENDIF
+
+
+
+;-------------------------------------------------
+;カスタムキャラ等の设定
+;-------------------------------------------------
+@SETUP_SPECIAL_CHARACTERS()
+#DIM 候补, MAX_CHARA_NUM
+#DIM 候补数
+#DIM 配置先, MAX_CHARA_NUM
+#DIM FIRST_LINE
+#DIM ページ
+
+VARSET 候补,   -1
+VARSET 候补数, 0
+VARSET 配置先, -1
+VARSET ページ
+
+FOR LOCAL, 1, CHARANUM
+	SIF IS_TOHO_CHARA(LOCAL) || IS_SP_COUNTRY_CHARA(LOCAL) || NAME_TO_CHARA("あなた") == LOCAL || LOCAL == MASTER
+		CONTINUE
+	候补:候补数 = LOCAL
+	候补数 ++
+NEXT
+
+FOR LOCAL, 0, MAX_CUSTOM_CHARA
+	SIF !FIND_CHARADATA(TOSTR(LOCAL))
+		CONTINUE
+	CALL LOAD_CUSTOM_DATA(LOCAL)
+	TALENT:RESULT:カスタムキャラ = 2
+	候补:候补数 = RESULT
+	候补数 ++
+NEXT
+
+SIF 候补数 == 0
+	RETURN 0
+
+FIRST_LINE = LINECOUNT
+
+$SHOW_LOOP
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 进行继承角色和自定义角色的出现设定
+;TranslatedMark 引き继いだキャラ・カスタムキャラの出现设定を行います
+CALL SINGLE_DRAWLINE
+
+FOR LOCAL, ページ * 20, MIN(ページ * 20 + 20, 候补数)
+	PRINTFORM [{LOCAL}]%ANAME(候补:LOCAL)% -
+	IF 配置先:LOCAL == -1
+		PRINTFORML 不会登场
+		;TranslatedMark 登场しない
+	ELSEIF 配置先:LOCAL == 0
+		PRINTFORML 放浪
+	ELSE
+		PRINTFORML %ANAME(GET_COUNTRY_BOSS(配置先:LOCAL))%
+	ENDIF
+NEXT
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[前一页]", 10000
+;TranslatedMark "[前のページ]", 10000
+PRINTFORM {ページ+1}/{候补数 / 20 + 1}
+PRINTBUTTON "[下一页]", 10001
+;TranslatedMark "[次のページ]", 10001
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[全部]", 10003
+;TranslatedMark "[一括]", 10003
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[结束]", 10002
+;TranslatedMark "[完了]", 10002
+
+INPUT
+
+IF RESULT == 10000
+	ページ = ROUND_DECREMENT(ページ, 0, 候补数 / 20)
+ELSEIF RESULT == 10001
+	ページ = ROUND_INCREMENT(ページ, 0, 候补数 / 20)
+ELSEIF RESULT == 10003
+	FOR LOCAL, 0, MAX_COUNTRY
+		SIF !IS_COUNTRY(LOCAL)
+			CONTINUE
+		PRINTFORML [{LOCAL}] %ANAME(GET_COUNTRY_BOSS(LOCAL))%
+	NEXT
+	PRINTBUTTON "[放浪]", 0
+	PRINTL
+	PRINTBUTTON "[不会登场]", -1
+	;TranslatedMark "[登场しない]", -1
+	PRINTL
+	PRINTBUTTON "[中止]", 99
+	INPUT
+	IF RESULT == 99
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ELSEIF (INRANGE(RESULT, 1, MAX_COUNTRY - 1) && IS_COUNTRY(RESULT)) || GROUPMATCH(RESULT, 0, -1)
+		LOCAL:1 = RESULT
+		FOR LOCAL, 0, 候补数
+			配置先:LOCAL = LOCAL:1
+		NEXT
+	ENDIF
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 10002
+	FOR LOCAL, 候补数 - 1, -1,  -1
+		IF 配置先:LOCAL == -1
+			CALL DELETE_CHARA(候补:LOCAL)
+		ELSEIF 配置先:LOCAL == 0
+			CFLAG:(候补:LOCAL):所属 = 0
+			CFLAG:(候补:LOCAL):特殊状态 = 特殊状态_放浪
+		ELSE
+			CFLAG:(候补:LOCAL):所属 = 配置先:LOCAL
+			CFLAG:(候补:LOCAL):特殊状态 = 0
+		ENDIF
+	NEXT
+	RETURN
+ENDIF
+
+IF INRANGE(RESULT, 0, 候补数)
+	LOCAL:1 = RESULT
+	FOR LOCAL, 0, MAX_COUNTRY
+		SIF !IS_COUNTRY(LOCAL)
+			CONTINUE
+		PRINTFORML [{LOCAL}] %ANAME(GET_COUNTRY_BOSS(LOCAL))%
+	NEXT
+	PRINTBUTTON "[放浪]", 0
+	PRINTL
+	PRINTBUTTON "[不会登场]", -1
+	;TranslatedMark "[登场しない]", -1
+	PRINTL
+	INPUT
+	IF GROUPMATCH(RESULT, 0, -1)
+		配置先:(LOCAL:1) = RESULT
+	ELSEIF IS_COUNTRY(RESULT)
+		配置先:(LOCAL:1) = RESULT
+	ENDIF
+ENDIF
+
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO SHOW_LOOP

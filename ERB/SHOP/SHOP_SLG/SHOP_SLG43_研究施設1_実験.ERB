@@ -1,0 +1,2123 @@
+﻿;-------------------------------------------------
+;战略フェイズ终了时の「研究施设」实验の处理本体
+;-------------------------------------------------
+@LaboGAIRAI_TRYexperiment
+#DIM 外来人势力
+#DIM 实验对象
+#DIM 士官フラグ
+#DIM 对象性别
+#DIM 身体改造结果
+身体改造结果 = 0
+
+外来人势力 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_外来人)
+
+CALL SINGLE_DRAWLINE("-", カラー_选择不可)
+RESETCOLOR
+PRINTFORMW 外来人的实验开始了
+;TranslatedMark 外来人たちによる实验を开始します
+PRINTFORML
+
+FOR 实验对象, 0, CHARANUM
+	CALL CHANGE_GAIRAI_subject(实验对象)
+	SIF !外来人に监禁:实验对象:0
+		CONTINUE
+	IF GETBIT(TALENT:实验对象:特殊势力陷落系, 特殊势力_外来人) || SP_TRAIN_COUNT:实验对象:特殊势力_外来人 >= (TRAIN_FALLEN_TERM:2 - (CFLAG:实验对象:所属 == 外来人势力))
+		士官フラグ = 1
+	ELSE
+		士官フラグ = 0
+	ENDIF
+
+	SELECTCASE 实验内容:实验对象:0
+		CASE 0
+			PRINTFORML %ANAME(实验对象)%通过休养，精神恢复了
+			;TranslatedMark %ANAME(实验对象)%に休养を与えて精神を回复させた
+			SP_TRAIN_COUNT:实验对象:特殊势力_外来人 = MAX(0, SP_TRAIN_COUNT:实验对象:特殊势力_外来人 - 1)
+			COOLTIME:实验对象:0 = MAX(COOLTIME:实验对象:0 - 1 , 0)
+		CASE 1
+			IF IS_MALE(实验对象)
+				SELECTCASE RAND:17
+					CASE 0
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 51,士官フラグ)
+					CASE 1
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 52,士官フラグ)
+					CASE 2
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 53,士官フラグ)
+					CASE 3
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 54,士官フラグ)
+					CASE 4
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 55,士官フラグ)
+					CASE 5
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 56,士官フラグ)
+					CASE 6
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 57,士官フラグ)
+					CASE 7
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 58,士官フラグ)
+					CASE 8
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 101,士官フラグ)
+					CASE 9
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 102,士官フラグ)
+					CASE 10
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 103,士官フラグ)
+					CASE 11
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 104,士官フラグ)
+					CASE 12
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 151,士官フラグ)
+					CASE 13
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 351,士官フラグ)
+					CASE 14
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 352,士官フラグ)
+					CASE 15
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 303,士官フラグ)
+					CASE 16
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 304,士官フラグ)
+				ENDSELECT
+			ELSE
+				SELECTCASE RAND:44
+					CASE 0
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 1,士官フラグ)
+					CASE 1
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 2,士官フラグ)
+					CASE 2
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 3,士官フラグ)
+					CASE 3
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 4,士官フラグ)
+					CASE 4
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 5,士官フラグ)
+					CASE 5
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 6,士官フラグ)
+					CASE 6
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 7,士官フラグ)
+					CASE 7
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 8,士官フラグ)
+					CASE 8
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 101,士官フラグ)
+					CASE 9
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 102,士官フラグ)
+					CASE 10
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 103,士官フラグ)
+					CASE 11
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 104,士官フラグ)
+					CASE 12
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 105,士官フラグ)
+					CASE 13
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 301,士官フラグ)
+					CASE 14
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 302,士官フラグ)
+					CASE 15
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 303,士官フラグ)
+					CASE 16
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 304,士官フラグ)
+					CASE 17
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 401,士官フラグ)
+					CASE 18
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 402,士官フラグ)
+					CASE 19
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 403,士官フラグ)
+					CASE 20
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 404,士官フラグ)
+					CASE 21
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 405,士官フラグ)
+					CASE 22
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 406,士官フラグ)
+					CASE 23
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 407,士官フラグ)
+					CASE 24
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 408,士官フラグ)
+					CASE 25
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 409,士官フラグ)
+					CASE 26
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 201,士官フラグ)
+					CASE 27
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 202,士官フラグ)
+					CASE 28
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 203,士官フラグ)
+					CASE 29
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 204,士官フラグ)
+					CASE 30
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 205,士官フラグ)
+					CASE 31
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 206,士官フラグ)
+					CASE 32
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 207,士官フラグ)
+					CASE 33
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 208,士官フラグ)
+					CASE 34
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 209,士官フラグ)
+					CASE 35
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 210,士官フラグ)
+					CASE 36
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 211,士官フラグ)
+					CASE 37
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 212,士官フラグ)
+					CASE 38
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 213,士官フラグ)
+					CASE 39
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 214,士官フラグ)
+					CASE 40
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 215,士官フラグ)
+					CASE 41
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 216,士官フラグ)
+					CASE 42
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 217,士官フラグ)
+					CASE 43
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 9,士官フラグ)
+				ENDSELECT
+			ENDIF
+			SP_TRAIN_COUNT:实验对象:特殊势力_外来人 ++
+			RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += MAX(0, 1 - RAND:3)
+			COOLTIME:实验对象:0 = MAX(COOLTIME:实验对象:0 - 1 , 0)
+		CASE 2
+			IF IS_MALE(实验对象)
+				SELECTCASE RAND:8
+					CASE 0
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 51,士官フラグ)
+					CASE 1
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 52,士官フラグ)
+					CASE 2
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 53,士官フラグ)
+					CASE 3
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 54,士官フラグ)
+					CASE 4
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 55,士官フラグ)
+					CASE 5
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 56,士官フラグ)
+					CASE 6
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 57,士官フラグ)
+					CASE 7
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 58,士官フラグ)
+				ENDSELECT
+			ELSE
+				SELECTCASE RAND:9
+					CASE 0
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 1,士官フラグ)
+					CASE 1
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 2,士官フラグ)
+					CASE 2
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 3,士官フラグ)
+					CASE 3
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 4,士官フラグ)
+					CASE 4
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 5,士官フラグ)
+					CASE 5
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 6,士官フラグ)
+					CASE 6
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 7,士官フラグ)
+					CASE 7
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 8,士官フラグ)
+					CASE 8
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 9,士官フラグ)
+				ENDSELECT
+			ENDIF
+			SP_TRAIN_COUNT:实验对象:特殊势力_外来人 ++
+			RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += MAX(0, 1 - RAND:3)
+			COOLTIME:实验对象:0 = MAX(COOLTIME:实验对象:0 - 1 , 0)
+		CASE 3
+			IF IS_MALE(实验对象)
+				SELECTCASE RAND:5
+					CASE 0
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 101,士官フラグ)
+					CASE 1
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 102,士官フラグ)
+					CASE 2
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 103,士官フラグ)
+					CASE 3
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 104,士官フラグ)
+					CASE 4
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 151,士官フラグ)
+				ENDSELECT
+			ELSE
+				SELECTCASE RAND:5
+					CASE 0
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 101,士官フラグ)
+					CASE 1
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 102,士官フラグ)
+					CASE 2
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 103,士官フラグ)
+					CASE 3
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 104,士官フラグ)
+					CASE 4
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 105,士官フラグ)
+				ENDSELECT
+			ENDIF
+			SP_TRAIN_COUNT:实验对象:特殊势力_外来人 ++
+			RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += MAX(0, 1 - RAND:3)
+			COOLTIME:实验对象:0 = MAX(COOLTIME:实验对象:0 - 1 , 0)
+		CASE 4
+			SELECTCASE RAND:17
+				CASE 0
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 201,士官フラグ)
+				CASE 1
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 202,士官フラグ)
+				CASE 2
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 203,士官フラグ)
+				CASE 3
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 204,士官フラグ)
+				CASE 4
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 205,士官フラグ)
+				CASE 5
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 206,士官フラグ)
+				CASE 6
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 207,士官フラグ)
+				CASE 7
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 208,士官フラグ)
+				CASE 8
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 209,士官フラグ)
+				CASE 9
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 210,士官フラグ)
+				CASE 10
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 211,士官フラグ)
+				CASE 11
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 212,士官フラグ)
+				CASE 12
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 213,士官フラグ)
+				CASE 13
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 214,士官フラグ)
+				CASE 14
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 215,士官フラグ)
+				CASE 15
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 216,士官フラグ)
+				CASE 16
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 217,士官フラグ)
+			ENDSELECT
+			SP_TRAIN_COUNT:实验对象:特殊势力_外来人 ++
+			RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += MAX(0, 1 - RAND:3)
+			COOLTIME:实验对象:0 = MAX(COOLTIME:实验对象:0 - 1 , 0)
+		CASE 5
+			IF IS_MALE(实验对象)
+				SELECTCASE RAND:4
+					CASE 0
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 351,士官フラグ)
+					CASE 1
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 352,士官フラグ)
+					CASE 2
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 303,士官フラグ)
+					CASE 3
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 304,士官フラグ)
+				ENDSELECT
+			ELSE
+				SELECTCASE RAND:4
+					CASE 0
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 301,士官フラグ)
+					CASE 1
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 302,士官フラグ)
+					CASE 2
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 303,士官フラグ)
+					CASE 3
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 304,士官フラグ)
+				ENDSELECT
+			ENDIF
+			SP_TRAIN_COUNT:实验对象:特殊势力_外来人 ++
+			RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += MAX(0, 1 - RAND:3)
+			COOLTIME:实验对象:0 = MAX(COOLTIME:实验对象:0 - 1 , 0)
+		CASE 6
+			SELECTCASE RAND:9
+				CASE 0
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 401,士官フラグ)
+				CASE 1
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 402,士官フラグ)
+				CASE 2
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 403,士官フラグ)
+				CASE 3
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 404,士官フラグ)
+				CASE 4
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 405,士官フラグ)
+				CASE 5
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 406,士官フラグ)
+				CASE 6
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 407,士官フラグ)
+				CASE 7
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 408,士官フラグ)
+				CASE 8
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 409,士官フラグ)
+			ENDSELECT
+			SP_TRAIN_COUNT:实验对象:特殊势力_外来人 ++
+			RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += MAX(0, 1 - RAND:3)
+			COOLTIME:实验对象:0 = MAX(COOLTIME:实验对象:0 - 1 , 0)
+		CASE 7
+			CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 501,士官フラグ)
+			SP_TRAIN_COUNT:实验对象:特殊势力_外来人 ++
+			RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += MAX(0, 1 - RAND:3)
+			COOLTIME:实验对象:0 = MAX(COOLTIME:实验对象:0 - 1 , 0)
+		CASE 8
+			CALL LaboGAIRAI_TRYexperiment_MAINexamination(实验对象)
+		CASE 9
+			SELECTCASE RAND:2
+				CASE 0
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 4,士官フラグ)
+				CASE 1
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 9,士官フラグ)
+			ENDSELECT
+			SP_TRAIN_COUNT:实验对象:特殊势力_外来人 ++
+			RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += MAX(0, 1 - RAND:3)
+			COOLTIME:实验对象:0 = MAX(COOLTIME:实验对象:0 - 1 , 0)
+		CASE 10
+			IF TALENT:实验对象:Ｃ钝感 == 1
+				身体改造结果 = 1
+				TALENT:实验对象:Ｃ钝感 = 0
+			ELSEIF GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_淫核) && GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_自慰狂い)
+				身体改造结果 = 0
+			ELSEIF GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_淫核)
+				身体改造结果 = 2
+				SETBIT TALENT:实验对象:淫乱系, 素质_淫乱_自慰狂い
+			ELSEIF TALENT:实验对象:Ｃ敏感 == 1
+				身体改造结果 = 3
+				SETBIT TALENT:实验对象:淫乱系, 素质_淫乱_淫核
+			ELSE
+				身体改造结果 = 4
+				TALENT:实验对象:Ｃ敏感 = 1
+			ENDIF
+			SELECTCASE RAND:4
+				CASE 0
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 601,士官フラグ)
+				CASE 1
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 602,士官フラグ)
+				CASE 2
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 603,士官フラグ)
+				CASE 3
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 604,士官フラグ)
+			ENDSELECT
+			SP_TRAIN_COUNT:实验对象:特殊势力_外来人 ++
+			RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += MAX(0, 1 - RAND:3)
+			SELECTCASE 身体改造结果
+				CASE 1
+					SETCOLOR カラー_ピンク
+					PRINTFORMW %ANAME(实验对象)%的阴蒂感度上升了
+					;TranslatedMark %ANAME(实验对象)%のクリトリスは感度が上がった
+					RESETCOLOR
+				CASE 2
+					SETCOLOR カラー_ピンク
+					PRINTFORMW %ANAME(实验对象)%成为了<自慰狂>
+					;TranslatedMark %ANAME(实验对象)%は<自慰狂い>になった
+					RESETCOLOR
+				CASE 3
+					SETCOLOR カラー_ピンク
+					PRINTFORMW %ANAME(实验对象)%获得了<淫核>
+					;TranslatedMark %ANAME(实验对象)%は<淫核>を得た
+					RESETCOLOR
+				CASE 4
+					SETCOLOR カラー_ピンク
+					PRINTFORMW %ANAME(实验对象)%获得了<淫核>
+					;TranslatedMark %ANAME(实验对象)%は<淫核>を得た
+					RESETCOLOR
+			ENDSELECT
+			COOLTIME:实验对象:0 = MAX(COOLTIME:实验对象:0 - 1 , 0)
+		CASE 11
+			IF !HAS_PENIS(实验对象)
+				SELECTCASE RAND:2
+					CASE 0
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 611,士官フラグ)
+					CASE 1
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 612,士官フラグ)
+				ENDSELECT
+			ELSE
+				IF TALENT:实验对象:Ｃ钝感 == 1
+					身体改造结果 = 1
+					TALENT:实验对象:Ｃ钝感 = 0
+				ELSEIF GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_射精狂い) && GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_浓厚精液)
+					身体改造结果 = 0
+				ELSEIF GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_射精狂い)
+					身体改造结果 = 2
+					SETBIT TALENT:实验对象:淫乱系, 素质_淫乱_浓厚精液
+				ELSEIF TALENT:实验对象:Ｃ敏感 == 1
+					身体改造结果 = 3
+					SETBIT TALENT:实验对象:淫乱系, 素质_淫乱_射精狂い
+				ELSE
+					身体改造结果 = 4
+					TALENT:实验对象:Ｃ敏感 = 1
+				ENDIF
+				SELECTCASE RAND:2
+					CASE 0
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 711,士官フラグ)
+					CASE 1
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 712,士官フラグ)
+				ENDSELECT
+				SELECTCASE 身体改造结果
+					CASE 1
+						SETCOLOR カラー_ピンク
+						PRINTFORMW %ANAME(实验对象)%的阴茎感度上升了
+						;TranslatedMark %ANAME(实验对象)%のペニスは感度が上がった
+						RESETCOLOR
+					CASE 2
+						SETCOLOR カラー_ピンク
+						PRINTFORMW %ANAME(实验对象)%获得了<浓厚精液>
+						;TranslatedMark %ANAME(实验对象)%は<浓厚精液>になった
+						RESETCOLOR
+					CASE 3
+						SETCOLOR カラー_ピンク
+						PRINTFORMW %ANAME(实验对象)%成为了<射精狂>
+						;TranslatedMark %ANAME(实验对象)%は<射精狂い>を得た
+						RESETCOLOR
+					CASE 4
+						SETCOLOR カラー_ピンク
+						PRINTFORMW %ANAME(实验对象)%的阴茎感度进一步上升了
+						;TranslatedMark %ANAME(实验对象)%のペニスは感度がさらに上がった
+						RESETCOLOR
+				ENDSELECT
+			ENDIF
+			SP_TRAIN_COUNT:实验对象:特殊势力_外来人 ++
+			RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += MAX(0, 1 - RAND:3)
+			COOLTIME:实验对象:0 = MAX(COOLTIME:实验对象:0 - 1 , 0)
+		CASE 12
+			IF IS_MALE(实验对象)
+				IF TALENT:实验对象:Ｂ钝感 == 1
+					身体改造结果 = 1
+					TALENT:实验对象:Ｂ钝感 = 0
+				ELSEIF GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_淫乳)
+					身体改造结果 = 0
+				ELSEIF TALENT:实验对象:Ｂ敏感 == 1
+					身体改造结果 = 2
+					SETBIT TALENT:实验对象:淫乱系, 素质_淫乱_淫乳
+				ELSE
+					身体改造结果 = 3
+					TALENT:实验对象:Ｂ敏感 = 1
+				ENDIF
+				CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 622,士官フラグ)
+				SELECTCASE 身体改造结果
+					CASE 1
+						SETCOLOR カラー_ピンク
+						PRINTFORMW %ANAME(实验对象)%的胸部感度上升了
+						;TranslatedMark %ANAME(实验对象)%の胸は感度が上がった
+						RESETCOLOR
+					CASE 2
+						SETCOLOR カラー_ピンク
+						PRINTFORMW %ANAME(实验对象)%获得了<淫乳>
+						;TranslatedMark %ANAME(实验对象)%は<淫乳>を得た
+						RESETCOLOR
+					CASE 3
+						SETCOLOR カラー_ピンク
+						PRINTFORMW %ANAME(实验对象)%的胸部感度进一步上升了
+						;TranslatedMark %ANAME(实验对象)%の胸は感度がさらに上がった
+						RESETCOLOR
+				ENDSELECT
+			ELSE
+				IF !TALENT:(实验对象):母乳体质
+					TALENT:(实验对象):母乳体质 = 1
+					身体改造结果 = 1
+				ELSEIF TALENT:实验对象:Ｂ钝感 == 1
+					身体改造结果 = 2
+					TALENT:实验对象:Ｂ钝感 = 0
+				ELSEIF GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_雌牛)
+					身体改造结果 = 0
+				ELSEIF GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_淫乳)
+					身体改造结果 = 5
+					SETBIT TALENT:实验对象:淫乱系, 素质_淫乱_雌牛
+				ELSEIF TALENT:实验对象:Ｂ敏感 == 1
+					身体改造结果 = 3
+					SETBIT TALENT:实验对象:淫乱系, 素质_淫乱_淫乳
+				ELSE
+					身体改造结果 = 4
+					TALENT:实验对象:Ｂ敏感 = 1
+				ENDIF
+				SELECTCASE RAND:3
+					CASE 0
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 621,士官フラグ)
+					CASE 1
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 622,士官フラグ)
+					CASE 2
+						CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 623,士官フラグ)
+				ENDSELECT
+				SELECTCASE 身体改造结果
+					CASE 1
+						CALL COLOR_PRINT(@"%ANAME(实验对象)%获得了母乳体质", カラー_ピンク)
+						;TranslatedMark %ANAME(实验对象)%は母乳体质になった
+						PRINTFORMW
+					CASE 2
+						SETCOLOR カラー_ピンク
+						PRINTFORMW %ANAME(实验对象)%的胸部感度上升了
+						;TranslatedMark %ANAME(实验对象)%の胸は感度が上がった
+						RESETCOLOR
+					CASE 3
+						SETCOLOR カラー_ピンク
+						PRINTFORMW %ANAME(实验对象)%获得了<淫乳>
+						;TranslatedMark %ANAME(实验对象)%は<淫乳>を得た
+						RESETCOLOR
+					CASE 4
+						SETCOLOR カラー_ピンク
+						PRINTFORMW %ANAME(实验对象)%的胸部感度进一步上升了
+						;TranslatedMark %ANAME(实验对象)%の胸は感度がさらに上がった
+						RESETCOLOR
+					CASE 5
+						SETCOLOR カラー_ピンク
+						PRINTFORMW %ANAME(实验对象)%获得了<雌牛>
+						;TranslatedMark %ANAME(实验对象)%は<雌牛>を得た
+						RESETCOLOR
+				ENDSELECT
+			ENDIF
+			SP_TRAIN_COUNT:实验对象:特殊势力_外来人 ++
+			RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += MAX(0, 1 - RAND:3)
+			COOLTIME:实验对象:0 = MAX(COOLTIME:实验对象:0 - 1 , 0)
+		CASE 13
+			IF TALENT:实验对象:Ｖ钝感 == 1
+				身体改造结果 = 1
+				TALENT:实验对象:Ｖ钝感 = 0
+			ELSEIF GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_淫壶) && GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_良质母胎)
+				身体改造结果 = 0
+			ELSEIF GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_淫壶)
+				身体改造结果 = 2
+				SETBIT TALENT:实验对象:淫乱系, 素质_淫乱_良质母胎
+			ELSEIF TALENT:实验对象:Ｖ敏感 == 1
+				身体改造结果 = 3
+				SETBIT TALENT:实验对象:淫乱系, 素质_淫乱_淫壶
+			ELSE
+				身体改造结果 = 4
+				TALENT:实验对象:Ｖ敏感 = 1
+			ENDIF
+			SELECTCASE RAND:2
+				CASE 0
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 631,士官フラグ)
+				CASE 1
+					CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 632,士官フラグ)
+			ENDSELECT
+			SP_TRAIN_COUNT:实验对象:特殊势力_外来人 ++
+			RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += MAX(0, 1 - RAND:3)
+			SELECTCASE 身体改造结果
+				CASE 1
+					SETCOLOR カラー_ピンク
+					PRINTFORMW %ANAME(实验对象)%的阴道感度上升了
+					;TranslatedMark %ANAME(实验对象)%の膣は感度が上がった
+					RESETCOLOR
+				CASE 2
+					SETCOLOR カラー_ピンク
+					PRINTFORMW %ANAME(实验对象)%成为了<良质母胎>
+					;TranslatedMark %ANAME(实验对象)%は<良质母胎>になった
+					RESETCOLOR
+				CASE 3
+					SETCOLOR カラー_ピンク
+					PRINTFORMW %ANAME(实验对象)%获得了<淫壶>
+					;TranslatedMark %ANAME(实验对象)%は<淫壶>を得た
+					RESETCOLOR
+				CASE 4
+					SETCOLOR カラー_ピンク
+					PRINTFORMW %ANAME(实验对象)%的阴道感度进一步上升了
+					;TranslatedMark %ANAME(实验对象)%の膣は感度がさらに上がった
+					RESETCOLOR
+			ENDSELECT
+			COOLTIME:实验对象:0 = MAX(COOLTIME:实验对象:0 - 1 , 0)
+		CASE 14
+			IF TALENT:实验对象:Ａ钝感 == 1
+				身体改造结果 = 1
+				TALENT:实验对象:Ａ钝感 = 0
+			ELSEIF GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_尻穴狂い)
+				身体改造结果 = 0
+			ELSEIF TALENT:实验对象:Ａ敏感 == 1
+				身体改造结果 = 2
+				SETBIT TALENT:实验对象:淫乱系, 素质_淫乱_尻穴狂い
+			ELSE
+				身体改造结果 = 3
+				TALENT:实验对象:Ａ敏感 = 1
+			ENDIF
+			CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 641,士官フラグ)
+			SP_TRAIN_COUNT:实验对象:特殊势力_外来人 ++
+			RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += MAX(0, 1 - RAND:3)
+			SELECTCASE 身体改造结果
+				CASE 1
+					SETCOLOR カラー_ピンク
+					PRINTFORMW %ANAME(实验对象)%的肛门感度上升了
+					;TranslatedMark %ANAME(实验对象)%の肛门は感度が上がった
+					RESETCOLOR
+				CASE 2
+					SETCOLOR カラー_ピンク
+					PRINTFORMW %ANAME(实验对象)%成为了<尻穴狂い>
+					;TranslatedMark %ANAME(实验对象)%は<尻穴狂い>を得た
+					RESETCOLOR
+				CASE 3
+					SETCOLOR カラー_ピンク
+					PRINTFORMW %ANAME(实验对象)%的肛门感度进一步上升了
+					;TranslatedMark %ANAME(实验对象)%の肛门は感度がさらに上がった
+					RESETCOLOR
+			ENDSELECT
+			COOLTIME:实验对象:0 = MAX(COOLTIME:实验对象:0 - 1 , 0)
+		CASE 15
+			IF TALENT:实验对象:Ｕ钝感 == 1
+				身体改造结果 = 1
+				TALENT:实验对象:Ｕ钝感 = 0
+			ELSEIF TALENT:实验对象:漏尿癖 == 1 && GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_尿道狂い)
+				身体改造结果 = 0
+			ELSEIF TALENT:实验对象:漏尿癖 == 1
+				身体改造结果 = 2
+				SETBIT TALENT:实验对象:淫乱系, 素质_淫乱_尿道狂い
+			ELSEIF TALENT:实验对象:Ｕ敏感 == 1
+				身体改造结果 = 3
+				TALENT:实验对象:漏尿癖 = 1
+			ELSE
+				身体改造结果 = 4
+				TALENT:实验对象:Ｕ敏感 = 1
+			ENDIF
+			IF IS_MALE(实验对象)
+				CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 751,士官フラグ)
+			ELSE
+				CALL LaboGAIRAI_TRYexperiment_MSG(实验对象, 651,士官フラグ)
+			ENDIF
+			SP_TRAIN_COUNT:实验对象:特殊势力_外来人 ++
+			RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += MAX(0, 1 - RAND:3)
+			SELECTCASE 身体改造结果
+				CASE 1
+					SETCOLOR カラー_ピンク
+					PRINTFORMW %ANAME(实验对象)%的尿道感度上升了
+					;TranslatedMark %ANAME(实验对象)%の尿道は感度が上がった
+					RESETCOLOR
+				CASE 2
+					SETCOLOR カラー_ピンク
+					PRINTFORMW %ANAME(实验对象)%成为了<尿道狂>
+					;TranslatedMark %ANAME(实验对象)%は<尿道狂い>を得た
+					RESETCOLOR
+				CASE 3
+					SETCOLOR カラー_ピンク
+					PRINTFORMW %ANAME(实验对象)%获得了<漏尿癖>
+					;TranslatedMark %ANAME(实验对象)%は<おもらし癖>を得た
+					RESETCOLOR
+				CASE 4
+					SETCOLOR カラー_ピンク
+					PRINTFORMW %ANAME(实验对象)%的尿道感度进一步上升了
+					;TranslatedMark %ANAME(实验对象)%の尿道は感度がさらに上がった
+					RESETCOLOR
+			ENDSELECT
+			COOLTIME:实验对象:0 = MAX(COOLTIME:实验对象:0 - 1 , 0)
+	ENDSELECT
+
+	;ミッション达成
+	IF ACHIEVEMENT_MISSION:51 == 1
+		ACHIEVEMENT_MISSION:51 = 2
+		SETCOLOR カラー_注意
+		PRINTL 任务完成!
+		;TranslatedMark ミッション达成!
+		RESETCOLOR
+		WAIT
+	ENDIF
+
+	;ミッション达成
+	IF ACHIEVEMENT_MISSION:52 == 1 && GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_淫核) && GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_自慰狂い) && GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_射精狂い) && GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_浓厚精液) && GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_淫乳) && GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_雌牛) && GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_淫壶) && GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_良质母胎) && GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_尻穴狂い) && GETBIT(TALENT:实验对象:淫乱系, 素质_淫乱_尿道狂い)
+		ACHIEVEMENT_MISSION:52 = 2
+		SETCOLOR カラー_注意
+		PRINTL 任务完成!
+		;TranslatedMark ミッション达成!
+		RESETCOLOR
+		WAIT
+	ENDIF
+
+	IF IS_BETRAY_TO_SP_COUNTRY(实验对象, 外来人势力)
+		PRINTFORML
+		SETCOLOR カラー_警告
+		CALL GAIRAI_FALLEN_MSG(实验对象)
+		RESETCOLOR
+		SETBIT TALENT:实验对象:特殊势力陷落系, 特殊势力_外来人
+		SIF SP_TRAIN_IS_DECREASE_CFLAG(实验对象, 外来人势力)
+			CALL LOSE_RELATION_TALENT(实验对象)
+		CALL GAIRAI_FALLEN_LEAVE_MARK(实验对象)
+		CALL CLOTH_RESET(实验对象)
+		CALL SET_CLOTH_BY_NAME(实验对象, 衣装部位_首, "奴隶项圈")
+		PRINTFORML 要将%ANAME(实验对象)%从监狱中放出并登录为士官吗？
+		;TranslatedMark %ANAME(实验对象)%を监狱から出して士官にしますか？
+
+		IF CFLAG:MASTER:所属 == 外来人势力
+		;はい／いいえ入力处理
+			CALL ASK_YN()
+			IF RESULT == 0
+				CALL CHANGE_COUNTRY(实验对象, 外来人势力, 1)
+			ELSE
+				CALL CHANGE_COUNTRY(实验对象, 外来人势力)
+			ENDIF
+		ELSE
+		;はい／いいえ入力处理
+			CALL ASK_YN()
+			IF RESULT == 0
+				CALL CHANGE_COUNTRY(实验对象, CFLAG:MASTER:所属, 1)
+			ELSE
+				CALL CHANGE_COUNTRY(实验对象, CFLAG:MASTER:所属)
+			ENDIF
+		ENDIF
+
+		IF 实验对象 != MASTER && CFLAG:实验对象:所属 == CFLAG:MASTER:所属
+			CFLAG:实验对象:好感度 = MAX(CFLAG:实验对象:好感度, 500)
+			CFLAG:实验对象:从属度 = MAX(CFLAG:实验对象:从属度, 1000)
+			CFLAG:实验对象:依存度 = MAX(CFLAG:实验对象:依存度, 500)
+			CFLAG:实验对象:支配度 = MAX(CFLAG:实验对象:支配度, 0)
+			TALENT:实验对象:合意 = 1
+		ENDIF
+	ENDIF
+	PRINTL
+	SIF 实验内容:实验对象:0 > 0 && 实验内容:实验对象:0 <= 15
+		WAIT
+NEXT
+
+CALL LaboGAIRAI_breedingROOM_CULTUREVESSEL_TURNEND
+
+PRINTFORML 现在的研究点数[ {RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属)} ]
+;TranslatedMark 现在の研究ポイント[ {RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属)} ]
+
+;-------------------------------------------------
+;战略フェイズ终了时の「研究施设」实验のメッセージ
+;-------------------------------------------------
+@LaboGAIRAI_TRYexperiment_MSG(实验对象, 表示メッセージ,士官フラグ)
+#DIM 外来人势力
+#DIM 实验对象
+#DIM 表示メッセージ
+#DIM 势力番号
+#DIM 士官フラグ
+
+势力番号 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_外来人)
+
+SELECTCASE 表示メッセージ
+	CASE 1
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML %ANAME(实验对象)%在外来人的围观下，一边露出淫乱的表情一边进行着自慰
+		;TranslatedMark %ANAME(实验对象)%は外来人たちに围まれながら、だらしない颜を晒してオナニーを披露している
+		PRINTFORML 每当%ANAME(实验对象)%在疯狂摇晃中狂热地搅拌着蜜壶的时候，爱液就会发出咕嘟咕嘟的声音四处飞溅
+		;TranslatedMark %ANAME(实验对象)%がヨガリ狂いながら激しく蜜壶をかき回す度に、グチョグチョといやらしい音と共に爱液が飞び散る
+		PRINTFORML 他们一边观察那个情况，一边平静地谈论着给%ANAME(实验对象)%投喂的新开发的药的效果
+		;TranslatedMark 彼らはその样子を观察しながら%ANAME(实验对象)%に投与した新开发の药の效果について淡々と话し合っている
+		PRINTFORML 昂着头的%ANAME(实验对象)%不顾自己被当作实验动物，纵欲自慰，并多次达到高潮
+		;TranslatedMark 头が飞んでいる%ANAME(实验对象)%は实验动物にされている事も构わず、肉欲のままに自慰を续けて何度も绝顶した
+		CALL FUCK_SP(实验对象, "自慰, 自慰, 自慰, 欲望, Ｃ, Ｃ, Ｃ, Ｖ, Ｂ, Ｍ, Ａ", "", 势力番号)
+		;TranslatedMark 实验对象, "自慰, 自慰, 自慰, 欲望, Ｃ, Ｃ, Ｃ, Ｖ, Ｂ, Ｍ, Ａ", "", 势力番号
+	CASE 2
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML 在实验室的灯光下，被巨大机器捕获的%ANAME(实验对象)%正在被粗暴地侵犯
+		;TranslatedMark 实验室のライトの下で、巨大な机械に取り込まれた%ANAME(实验对象)%が乱暴に犯されている
+		PRINTFORML 在手脚被拘束的状态下，被极太振动棒贯穿了雌穴，每一次突刺，%ANAME(实验对象)%就会流泪并发出喘息声
+		;TranslatedMark 手足を拘束されたまま极太の张子でドスドスと雌穴を贯かれ、一突き每に%ANAME(实验对象)%は泪と共に喘ぎ声を上げる
+		PRINTFORML 作为健康女性被选为新发明的雌性调教机器的实验台的%ANAME(实验对象)%，一直在进行着高强度实验
+		;TranslatedMark 健康な女性として新发明の雌调教机械の实验台に选ばれた%ANAME(实验对象)%は、延々と强度实验に付き合わされている
+		PRINTFORML 被毫不留情地挖掘着阴道，被击溃，被持续压迫着的%ANAME(实验对象)%就像坏掉的人偶一样，一直痉挛着
+		;TranslatedMark 容赦なく膣を抉られ、溃され、压迫され续けた%ANAME(实验对象)%はもはや坏れた人形の样に痉挛するだけになってしまった
+		CALL FUCK_SP(实验对象, "性技, 性交, 欲望, 精爱, 口淫, 轮奸, Ｃ, Ｖ, Ｖ, Ｖ, Ｂ, Ｍ, Ａ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失", 势力番号, , "机械", "极太振动棒", "", "人体实验")
+		;TranslatedMark 实验对象, "性技, 性交, 欲望, 精爱, 口淫, 轮奸, Ｃ, Ｖ, Ｖ, Ｖ, Ｂ, Ｍ, Ａ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失", 势力番号, , "机械", "极太张子", "", "人体实验"
+	CASE 3
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML %ANAME(实验对象)%作为他们的奴隶，被迫与人形的机器一体化。
+		;TranslatedMark %ANAME(实验对象)%は人型の机械と一体化させられたまま彼らの奴隶として过ごしている
+		PRINTFORML 被迫穿着像是制服一样的机器，机械的振动棒插进了雌穴中，完全无法逃脱。
+		;TranslatedMark スーツを着る样に机械に取り込まれ雌穴にずっぽりと机械のペニスをねじ込まれており、逃れることはできない
+		PRINTFORML 每当%ANAME(实验对象)%反抗的时候，机器就会一边勒紧身体一边给予强烈的活塞，直到表示顺从为止
+		;TranslatedMark %ANAME(实验对象)%が反抗する度に机械が身体を缔め付けながら强烈なピストンを与えて、从顺になるまでお仕置きする
+		PRINTFORML 就这样过了几天，%ANAME(实验对象)%已经完全变得老实了，就像机器本身的一个零件
+		;TranslatedMark そうして数日过ごすうちに%ANAME(实验对象)%はすっかり大人しくなり、机械のパーツの一つに成り下がってしまった
+		PRINTFORML 从机器中解放出来的%ANAME(实验对象)%因为阴道里没有任何东西而感到不舒服，于是向着外来人祈求
+		;TranslatedMark 机械から解放された%ANAME(实验对象)%は膣に何も入ってないことに违和感を觉え、外来人におねだりしていた
+		CALL FUCK_SP(实验对象, "性技, 性交, 欲望, 精爱, 奉仕, 轮奸, 口淫, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 接吻丧失, 口内射精", 势力番号, , @"外来人的\@ RAND:2 ? 唇 # 阴茎 \@", "机械奸", "", "人体实验")
+		;TranslatedMark 实验对象, "性技, 性交, 欲望, 精爱, 奉仕, 轮奸, 口淫, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, キス丧失, 口内射精", 势力番号, , @"外来人の\@ RAND:2 ? 唇 # ペニス \@", "机械奸", "", "人体实验"
+	CASE 4
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML 在实验室的灯光下，固定在手术床上的%ANAME(实验对象)%的呻吟声回响着
+		;TranslatedMark 实验室のライトの下で、寝台に固定された%ANAME(实验对象)%のあられもない声が响いている
+		PRINTFORML 围绕在手术床上的外来人们用毛笔抚摩着%ANAME(实验对象)%的肌肤，她随之扭动身体发出娇声
+		;TranslatedMark 寝台を围んだ外来人たちが笔で%ANAME(实验对象)%の肌を抚でると、それに合わせて彼女は身をくねらせ娇声を上げる
+		PRINTFORML 对于因肉体改造而变得比通常敏感几百倍的%ANAME(实验对象)%来说，光是这样的刺激就能让大脑一片空白，只留下快乐在奔走
+		;TranslatedMark 肉体改造で通常の何百倍にも敏感になっている%ANAME(实验对象)%にとって、それだけで头が真っ白になる快乐が走る
+		PRINTFORML 因为太过快乐，%ANAME(实验对象)%不成人样的潮吹着，死气白赖地要着阴茎，但是被他们无视，继续爱抚
+		;TranslatedMark あまりの快乐に%ANAME(实验对象)%は无样に潮を吹いてあられもなくペニスをねだるが、彼らは无视して爱抚を续ける
+		PRINTFORML 持续不断的绝顶着的%ANAME(实验对象)%失去了理智。他们失去了兴趣，被丢到了牢房里
+		;TranslatedMark 绝え间なく绝顶し续け%ANAME(实验对象)%が正气を失うと、彼らは兴味を失い、牢へ投げ舍てられた
+		CALL FUCK_SP(实验对象, "欲望, 欲望, 欲望, 奉仕, Ｃ, Ｃ, Ｃ, Ｖ, Ｂ, Ｂ, Ｂ, Ｍ, Ａ", "", 势力番号)
+	CASE 5
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML %ANAME(实验对象)%被戴上眼罩和口球，趴在像是三角木马一样的机器上
+		;TranslatedMark %ANAME(实验对象)%は目隐しと口枷をされて三角木马のような机械にうつ伏せで括り付けられている
+		PRINTFORML 那个雌穴里被塞入了极太的振动棒，咚！咚！着反复进行着强烈的冲击
+		;TranslatedMark その雌穴には极太のバイブがねじ込まれており、ドスン！ドスン！と强烈なストロークを缲り返している
+		PRINTFORML 每一次突刺就像能贯穿到大脑一样冲击着理智，%ANAME(实验对象)%发出呻吟声，连指尖都在抽搐着
+		;TranslatedMark 一突き每に脑天まで贯かれるような冲击を受けて、%ANAME(实验对象)%は呻き声を上げて指先までピクピクと痉挛する
+		PRINTFORML 偶尔振动棒激烈地旋转，受到像要挖开内脏一样的冲击，%ANAME(实验对象)%一边向后仰一边达到了高潮
+		;TranslatedMark 时折バイブが激しく回转すると、内脏を抉られるような冲击を受けて%ANAME(实验对象)%は背を反らしながら绝顶した
+		PRINTFORML 在那之后，%ANAME(实验对象)%的身体也被训练成了雌性
+		;TranslatedMark その后も%ANAME(实验对象)%の身体は雌として躾けられることになった
+		CALL FUCK_SP(实验对象, "性技, 性交 欲望, 轮奸, 苦痛快乐, 被虐, Ｃ, Ｖ, Ｖ, Ｖ, Ｂ, Ｍ, Ａ, Ｖ扩张,Ｖ性交", "处女丧失, Ａ处女丧失", 势力番号, , "极太振动棒", "机械奸", "", "人体实验")
+		;TranslatedMark 实验对象, "性技, 性交 欲望, 轮奸, 苦痛快乐, マゾ, Ｃ, Ｖ, Ｖ, Ｖ, Ｂ, Ｍ, Ａ, Ｖ扩张,Ｖ性交", "处女丧失, Ａ处女丧失", 势力番号, , "极太バイブ", "机械奸", "", "人体实验"
+	CASE 6
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%正在协助肉体敏感度的实验
+			;TranslatedMark %ANAME(实验对象)%は肉体感度のテストに协力している
+			PRINTFORML 在%STR_BODY("乳首：欲情", 实验对象)%和%STR_BODY("クリ：感度", 实验对象)%上夹上夹子，两穴里都被塞入了振动棒的情况下被拘束着
+			;TranslatedMark %STR_BODY("乳首：欲情", 实验对象)%と%STR_BODY("クリ：感度", 实验对象)%にはキャップ、两穴にはバイブがねじ込まれた状态で拘束されている
+			PRINTFORML 以最强强度运动着的各种器具，毫不留情地玩弄着%ANAME(实验对象)%的身体，引导着%PRONOUN(实验对象)%走向绝顶……
+			;TranslatedMark 最强强度で动くそれぞれの器具は、容赦なく%ANAME(实验对象)%の身体を弄び、%PRONOUN(实验对象)%を绝顶へと导いていく……
+			PRINTFORML 被解放的时候，%ANAME(实验对象)%已经昏过去了
+			;TranslatedMark 解放されるころには、%ANAME(实验对象)%は气绝してしまっていた
+		ELSE
+			PRINTFORML %ANAME(实验对象)%被用于肉体敏感度的实验
+			;TranslatedMark %ANAME(实验对象)%は肉体感度のテストにかけられている
+			PRINTFORML 在%STR_BODY("乳首：欲情", 实验对象)%和%STR_BODY("クリ：感度", 实验对象)%上夹上夹子，两穴里都被塞入了振动棒的情况下被拘束着
+			;TranslatedMark %STR_BODY("乳首：欲情", 实验对象)%と%STR_BODY("クリ：感度", 实验对象)%にはキャップ、两穴にはバイブがねじ込まれた状态で拘束されている
+			PRINTFORML 以最强强度运动着的各种器具，毫不留情地玩弄着%ANAME(实验对象)%的身体，引导着%PRONOUN(实验对象)%走向绝顶……
+			;TranslatedMark 最强强度で动くそれぞれの器具は、容赦なく%ANAME(实验对象)%の身体を弄び、%PRONOUN(实验对象)%を绝顶へと导いていく……
+			PRINTFORML 被解放的时候，%ANAME(实验对象)%已经昏过去了
+			;TranslatedMark 解放されるころには、%ANAME(实验对象)%は气绝してしまっていた
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 欲望, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 紧缚, 被虐", "处女丧失, Ａ处女丧失", 势力番号, , "", "振动棒", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 欲望, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 紧缚, マゾ", "处女丧失, Ａ处女丧失", 势力番号, , "", "バイブ", "", "人体实验"
+	CASE 7
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%正在协助药物耐性的实验
+			;TranslatedMark %ANAME(实验对象)%は药物耐性のテストに协力している
+			PRINTFORML 注射了可疑药物的%ANAME(实验对象)%的肉体发情了，那个%STR_BODY("膣：处女确认", 实验对象)%粘糊糊地濡湿了
+			;TranslatedMark 怪しげな药物を打たれた%ANAME(实验对象)%の肉体は发情し、その%STR_BODY("膣：处女确认", 实验对象)%はとろとろに濡れそぼっている
+			PRINTFORML %ANAME(实验对象)%向研究人员请求侵犯，但被拒绝说这不是生殖功能实验
+			;TranslatedMark 犯してほしいと研究者に赖み込む%ANAME(实验对象)%だが、これは生殖机能のテストではないと断られる
+			PRINTFORML %ANAME(实验对象)%一个人凄惨地持续着自慰……
+			;TranslatedMark %ANAME(实验对象)%は一人惨めに、己を慰め续けた……
+		ELSE
+			PRINTFORML %ANAME(实验对象)%正在进行药物耐性的实验
+			;TranslatedMark %ANAME(实验对象)%は药物耐性のテストにかけられている
+			PRINTFORML 注射了可疑药物的%ANAME(实验对象)%的肉体发情了，那个%STR_BODY("膣：处女确认", 实验对象)%粘糊糊地濡湿了
+			;TranslatedMark 怪しげな药物を打たれた%ANAME(实验对象)%の肉体は发情し、その%STR_BODY("膣：处女确认", 实验对象)%はとろとろに濡れそぼっている
+			PRINTFORML %ANAME(实验对象)%向研究人员请求侵犯，但被拒绝说这不是生殖功能实验
+			;TranslatedMark とうとう犯してほしいと研究者に赖み込んでしまった%ANAME(实验对象)%だが、これは生殖机能のテストではないと断られる
+			PRINTFORML %ANAME(实验对象)%一个人凄惨地持续着自慰……
+			;TranslatedMark %ANAME(实验对象)%は一人惨めに、己を慰め续けた……
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 自慰, 自慰, Ｃ, Ｖ, Ａ, Ｂ, 药物依存", "", 势力番号)
+	CASE 8
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%正在协助新型头部装置的实验
+			;TranslatedMark %ANAME(实验对象)%は新型ヘッドギアデバイスのテストに协力している
+			PRINTFORML 从装置里流出来的电流操纵着%ANAME(实验对象)%的肉体，使她毫不留情地玩弄着秘部和乳房
+			;TranslatedMark ヘッドギアから流れる电流が%ANAME(实验对象)%の肉体を操り、秘部や乳房を容赦なく弄らせる
+			PRINTFORML 对于这种既是自慰又不是自慰的全新感觉，%ANAME(实验对象)%多次绝顶
+			;TranslatedMark 自慰でありながら自慰でない全く新しい感觉に、%ANAME(实验对象)%は何度も绝顶している
+		ELSE
+			PRINTFORML %ANAME(实验对象)%被作为新型头部装置的实验台
+			;TranslatedMark %ANAME(实验对象)%は新型ヘッドギアデバイスの实验台にされている
+			PRINTFORML 从装置里流出来的电流操纵着%ANAME(实验对象)%的肉体，使她毫不留情地玩弄着秘部和乳房
+			;TranslatedMark ヘッドギアから流れる电流が%ANAME(实验对象)%の肉体を操り、秘部や乳房を容赦なく弄らせる
+			PRINTFORML 对于这种既是自慰又不是自慰的莫名其妙的感觉，使得%ANAME(实验对象)%多次绝顶
+			;TranslatedMark 自慰でありながら自慰でない得体の知れない感觉に、%ANAME(实验对象)%は何度も绝顶してしまう
+		ENDIF
+		PRINTFORML 不久%ANAME(实验对象)%被解放了，不知是不是后遗症，一直在玩弄着自己的身体……
+		;TranslatedMark やがて%ANAME(实验对象)%は解放されたが、后遗症なのか、いつまでもその身体を弄り续けていた……
+		CALL FUCK_SP(实验对象, "欲望, 自慰, 自慰, Ｃ, Ｂ, Ｃ, Ｖ, Ｂ", "", 势力番号)
+
+	CASE 9
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 3, 2)
+		PRINTFORML 被脱光的%ANAME(实验对象)%被摆成一个大字形拘束着
+		;TranslatedMark 裸にされた%ANAME(实验对象)%は仰向けで大の字に拘束されている
+		PRINTFORML 在周围有着许多研究员用手里的羽毛笔或者羽毛扫在身上刷着！
+		;TranslatedMark すると周りにいた研究者たちが手に持っていた笔や羽帚で体中を抚でまわした！
+		PRINTFORML 毫无防备地暴露在外面的腋下，脚底，侧腹被搔痒，无法动弹的%ANAME(实验对象)%只能不停笑着
+		;TranslatedMark 无防备にさらけ出した腋を、足の里を、胁腹をくすぐられ、身动きの取れない%ANAME(实验对象)%はただ笑い续ける事しかできない
+		PRINTFORML 当被放在最后的乳房和秘裂被刷的时候，%ANAME(实验对象)%浑身绷紧了，非常有气势地潮吹着……
+		;TranslatedMark 仕上げとばかりに胸と秘裂を抚で上げられると、%ANAME(实验对象)%は全身を硬直させ派手に潮を吹いた……
+		CALL FUCK_SP(实验对象, "欲望, 紧缚, 欲望, 苦痛快乐, 被虐, 苦痛快乐, 被虐, Ｃ, Ｂ, Ｃ, Ｂ", "", 势力番号)
+		;TranslatedMark 实验对象, "欲望, 紧缚, 欲望, 苦痛快乐, マゾ, 苦痛快乐, マゾ, Ｃ, Ｂ, Ｃ, Ｂ", "", 势力番号
+	CASE 51
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML %ANAME(实验对象)%在外来人的围观下，一边露出淫乱的表情一边进行着自慰
+		;TranslatedMark %ANAME(实验对象)%は外来人たちに围まれながら、だらしない颜を晒してオナニーを披露している
+		PRINTFORML 每当%ANAME(实验对象)%疯狂地用力挤压肉棒的时候，伴随着咕嘟咕嘟的声音精液就会喷出来。
+		;TranslatedMark %ANAME(实验对象)%がヨガリ狂いながら激しく肉棒をしごく度に、グチョグチョといやらしい音と共に精液が喷き出る
+		PRINTFORML 他们一边观察那个情况，一边平静地谈论着给%ANAME(实验对象)%投喂的新开发的药的效果
+		;TranslatedMark 彼らはその样子を观察しながら%ANAME(实验对象)%に投与した新开发の药の效果について淡々と话し合っている
+		PRINTFORML 昂着头的%ANAME(实验对象)%不顾自己被当作实验动物，纵欲自慰，并多次达到高潮
+		;TranslatedMark 头が飞んでいる%ANAME(实验对象)%は实验动物にされている事も构わず、肉欲のままに自慰を续けて何度も绝顶した
+		CALL FUCK_SP(实验对象, "自慰, 自慰, 自慰, 射精, 欲望, Ｃ, Ｃ, Ｃ, Ｂ, Ｍ, Ａ", "", 势力番号)
+	CASE 52
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML 在实验室的灯光下，被巨大机器捕获的%ANAME(实验对象)%正在被粗暴地侵犯
+		;TranslatedMark 实验室のライトの下で、巨大な机械に取り込まれた%ANAME(实验对象)%が乱暴に犯されている
+		PRINTFORML 在手脚被拘束的状态下，被极太振动棒贯穿了菊花，每一次突刺，%ANAME(实验对象)%就会流泪并发出喘息声
+		;TranslatedMark 手足を拘束されたまま极太の张子でドスドスと菊门を贯かれ、一突き每に%ANAME(实验对象)%は泪と共に喘ぎ声を上げる
+		PRINTFORML 作为健康男性被选为新发明的雌性调教机器的实验台的%ANAME(实验对象)%，一直在进行着高强度实验
+		;TranslatedMark 健康な男性として新发明の调教机械の实验台に选ばれた%ANAME(实验对象)%は、延々と强度实验に付き合わされている
+		PRINTFORML 被毫不留情地挖掘着尻穴，被击溃，被持续压迫着的%ANAME(实验对象)%就像坏掉的人偶一样，一直痉挛着
+		;TranslatedMark 容赦なく尻穴を抉られ、溃され、压迫され续けた%ANAME(实验对象)%はもはや坏れた人形の样に痉挛するだけになってしまった
+		CALL FUCK_SP(实验对象, "性技, 性交, 欲望, 精爱, 口淫, 射精, 轮奸, Ｃ, Ａ, Ａ, Ａ, Ｂ, Ｍ, Ａ性交", "Ａ处女丧失", 势力番号, , "机械", "极太振动棒", "", "人体实验")
+		;TranslatedMark 实验对象, "性技, 性交, 欲望, 精爱, 口淫, 射精, 轮奸, Ｃ, Ａ, Ａ, Ａ, Ｂ, Ｍ, Ａ性交", "Ａ处女丧失", 势力番号, , "机械", "极太张子", "", "人体实验"
+	CASE 53
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML %ANAME(实验对象)%作为他们的奴隶，被迫与人形的机器一体化。
+		;TranslatedMark %ANAME(实验对象)%は人型の机械と一体化させられたまま彼らの奴隶として过ごしている
+		PRINTFORML 被迫穿着像是制服一样的机器，机械的振动棒插进了尻穴中，完全无法逃脱。
+		;TranslatedMark スーツを着る样に机械に取り込まれ尻穴にずっぽりと机械のペニスをねじ込まれており、逃れることはできない
+		PRINTFORML 每当%ANAME(实验对象)%反抗的时候，机器就会一边勒紧身体一边给予强烈的活塞，直到表示顺从为止
+		;TranslatedMark %ANAME(实验对象)%が反抗する度に机械が身体を缔め付けながら强烈なピストンを与えて、从顺になるまでお仕置きする
+		PRINTFORML 就这样过了几天，%ANAME(实验对象)%已经完全变得老实了，就像机器本身的一个零件
+		;TranslatedMark そうして数日过ごすうちに%ANAME(实验对象)%はすっかり大人しくなり、机械のパーツの一つに成り下がってしまった
+		CALL FUCK_SP(实验对象, "性技, 性交, 欲望, 精爱, 射精, Ｃ, Ａ, Ｂ, Ｍ, Ａ, Ａ性交", "Ａ处女丧失, 接吻丧失, 口内射精", 势力番号, , @"外来人の\@ RAND:2 ? 唇 # 阴茎 \@", "机械奸", "", "人体实验")
+		;TranslatedMark 实验对象, "性技, 性交, 欲望, 精爱, 射精, Ｃ, Ａ, Ｂ, Ｍ, Ａ, Ａ性交", "Ａ处女丧失, キス丧失, 口内射精", 势力番号, , @"外来人の\@ RAND:2 ? 唇 # ペニス \@", "机械奸", "", "人体实验"
+	CASE 54
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML 在实验室的灯光下，固定在手术床上的%ANAME(实验对象)%的呻吟声回响着
+		;TranslatedMark 实验室のライトの下で、寝台に固定された%ANAME(实验对象)%のあられもない声が响いている
+		PRINTFORML 围绕在手术床上的外来人们用毛笔抚摩着%ANAME(实验对象)%的肌肤，她随之扭动身体发出娇声
+		;TranslatedMark 寝台を围んだ外来人たちが笔で%ANAME(实验对象)%の肌を抚でると、それに合わせて彼女は身をくねらせ娇声を上げる
+		PRINTFORML 对于因肉体改造而变得比通常敏感几百倍的%ANAME(实验对象)%来说，光是这样的刺激就能让大脑一片空白，只留下快乐在奔走
+		;TranslatedMark 肉体改造で通常の何百倍にも敏感になっている%ANAME(实验对象)%にとって、それだけで头が真っ白になる快乐が走る
+		PRINTFORML 因为太过快乐，%ANAME(实验对象)%不成人样的潮吹着，死气白赖地要着阴茎，但是被他们无视，继续爱抚
+		;TranslatedMark あまりの快乐に%ANAME(实验对象)%は无样に射精し、潮まで吹いたが、彼らは无视して爱抚を续ける
+		PRINTFORML 持续不断的绝顶着的%ANAME(实验对象)%失去了理智。他们失去了兴趣，被丢到了牢房里
+		;TranslatedMark 绝え间なく绝顶し续け%ANAME(实验对象)%が正气を失うと、彼らは兴味を失い、牢へ投げ舍てられた
+		CALL FUCK_SP(实验对象, "欲望, 欲望, 欲望, 射精, 射精, 奉仕, Ｃ, Ｃ, Ｃ, Ｂ, Ｂ, Ｂ, Ｍ, Ａ", "", 势力番号)
+	CASE 55
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML %ANAME(实验对象)%被戴上眼罩和口球，趴在像是三角木马一样的机器上
+		;TranslatedMark %ANAME(实验对象)%は目隐しと口枷をされて三角木马のような机械にうつ伏せで括り付けられている
+		PRINTFORML 那个尻穴里被塞入了极太的振动棒，咚！咚！着反复进行着强烈的冲击
+		;TranslatedMark その尻穴には极太のバイブがねじ込まれており、ドスン！ドスン！と强烈なストロークを缲り返している
+		PRINTFORML 每一次突刺就像能贯穿到大脑一样冲击着理智，%ANAME(实验对象)%发出呻吟声，连指尖都在抽搐着
+		;TranslatedMark 一突き每に脑天まで贯かれるような冲击を受けて、%ANAME(实验对象)%は呻き声を上げて指先までピクピクと痉挛する
+		PRINTFORML 偶尔振动棒激烈地旋转，受到像要挖开内脏一样的冲击，%ANAME(实验对象)%一边向后仰一边射精
+		;TranslatedMark 时折バイブが激しく回转すると、内脏を抉られるような冲击を受けて%ANAME(实验对象)%は背を反らしながら射精した
+		PRINTFORML 在那之后，%ANAME(实验对象)%的身体也被训练成了雌性
+		;TranslatedMark その后も%ANAME(实验对象)%の身体は雌として躾けられることになった
+		CALL FUCK_SP(实验对象, "性技, 性交 欲望, 射精, 轮奸, 苦痛快乐, 被虐, Ｃ, Ａ, Ａ, Ａ, Ｂ, Ｍ, Ａ扩张,Ａ性交", "Ａ处女丧失", 势力番号, , "极太振动棒", "机械奸", "", "人体实验")
+		;TranslatedMark 实验对象, "性技, 性交 欲望, 射精, 轮奸, 苦痛快乐, マゾ, Ｃ, Ａ, Ａ, Ａ, Ｂ, Ｍ, Ａ扩张,Ａ性交", "Ａ处女丧失", 势力番号, , "极太バイブ", "机械奸", "", "人体实验"
+	CASE 57
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%正在协助药物耐性的实验
+			;TranslatedMark %ANAME(实验对象)%は药物耐性のテストに协力している
+			PRINTFORML 注射了可疑药物的%ANAME(实验对象)%的肉体发情了，那个男根不断流出粘稠的忍耐汁
+			;TranslatedMark 怪しげな药物を打たれた%ANAME(实验对象)%の肉体は发情し、その男根は我慢汁でとろとろになっている
+			PRINTFORML %ANAME(实验对象)%向研究人员请求侵犯，但被拒绝说这不是生殖功能实验
+			;TranslatedMark 犯してほしいと研究者に赖み込む%ANAME(实验对象)%だが、これは生殖机能のテストではないと断られる
+			PRINTFORML %ANAME(实验对象)%一个人凄惨地持续着自慰……
+			;TranslatedMark %ANAME(实验对象)%は一人惨めに、己を慰め续けた……
+		ELSE
+			PRINTFORML %ANAME(实验对象)%正在进行药物耐性的实验
+			;TranslatedMark %ANAME(实验对象)%は药物耐性のテストにかけられている
+			PRINTFORML 注射了可疑药物的%ANAME(实验对象)%的肉体发情了，那个男根不断流出粘稠的忍耐汁
+			;TranslatedMark 怪しげな药物を打たれた%ANAME(实验对象)%の肉体は发情し、その男根は我慢汁でとろとろになっている
+			PRINTFORML %ANAME(实验对象)%向研究人员请求侵犯，但被拒绝说这不是生殖功能实验
+			;TranslatedMark とうとう犯してほしいと研究者に赖み込んでしまった%ANAME(实验对象)%だが、これは生殖机能のテストではないと断られる
+			PRINTFORML %ANAME(实验对象)%一个人凄惨地持续着自慰……
+			;TranslatedMark %ANAME(实验对象)%は一人惨めに、己を慰め续けた……
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 自慰, 自慰, 射精, Ｃ, Ａ, Ｂ, 药物依存", "", 势力番号)
+	CASE 58
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%正在协助新型头部装置的实验
+			;TranslatedMark %ANAME(实验对象)%は新型ヘッドギアデバイスのテストに协力している
+			PRINTFORML 从装置里流出来的电流操纵着%ANAME(实验对象)%的肉体，使她毫不留情地玩弄着肉棒和乳头
+			;TranslatedMark ヘッドギアから流れる电流が%ANAME(实验对象)%の肉体を操り、肉棒や乳首を容赦なく弄らせる
+			PRINTFORML 对于这种既是自慰又不是自慰的全新感觉，%ANAME(实验对象)%多次绝顶
+			;TranslatedMark 自慰でありながら自慰でない全く新しい感觉に、%ANAME(实验对象)%は何度も绝顶している
+		ELSE
+			PRINTFORML %ANAME(实验对象)%被作为新型头部装置的实验台
+			;TranslatedMark %ANAME(实验对象)%は新型ヘッドギアデバイスの实验台にされている
+			PRINTFORML 从装置里流出来的电流操纵着%ANAME(实验对象)%的肉体，使她毫不留情地玩弄着肉棒和乳头
+			;TranslatedMark ヘッドギアから流れる电流が%ANAME(实验对象)%の肉体を操り、肉棒や乳首を容赦なく弄らせる
+			PRINTFORML 对于这种既是自慰又不是自慰的莫名其妙的感觉，使得%ANAME(实验对象)%多次绝顶
+			;TranslatedMark 自慰でありながら自慰でない得体の知れない感觉に、%ANAME(实验对象)%は何度も绝顶してしまう
+		ENDIF
+		PRINTFORML 不久%ANAME(实验对象)%被解放了，不知是不是后遗症，一直在玩弄着自己的身体……
+		;TranslatedMark やがて%ANAME(实验对象)%は解放されたが、后遗症なのか、いつまでもその身体を弄り续けていた……
+		CALL FUCK_SP(实验对象, "欲望, 自慰, 自慰, 射精, Ｃ, Ｂ, Ｃ, Ｂ", "", 势力番号)
+	CASE 101
+		IF 士官フラグ
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 2)
+			PRINTFORML %ANAME(实验对象)%协助了耐受痛苦的实验
+			;TranslatedMark %ANAME(实验对象)%は苦痛耐性のテストに协力している
+			PRINTFORML 安装在%ANAME(实验对象)%上的装置发出了猛烈的电击
+			;TranslatedMark %ANAME(实验对象)%に取り付けられた装置から、激しい电击が放たれる
+			PRINTFORML 由于疼痛过度，%ANAME(实验对象)%发出悲鸣和娇声……
+			;TranslatedMark あまりの痛みに、%ANAME(实验对象)%は悲鸣と娇声をあげている……
+			PRINTFORML 实验结束的时候，%ANAME(实验对象)%迎来了体力的极限
+			;TranslatedMark テストが终わるころには、%ANAME(实验对象)%は体力の限界を迎えていた
+		ELSE
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 4)
+			PRINTFORML %ANAME(实验对象)%协助了耐受痛苦的实验
+			;TranslatedMark %ANAME(实验对象)%は苦痛耐性のテストに协力している
+			PRINTFORML 安装在%ANAME(实验对象)%上的装置发出了猛烈的电击
+			;TranslatedMark %ANAME(实验对象)%に取り付けられた装置から、激しい电击が放たれる
+			PRINTFORML 由于过度疼痛，%ANAME(实验对象)%发出了悲鸣……
+			;TranslatedMark あまりの痛みに、%ANAME(实验对象)%は悲鸣をあげている……
+			PRINTFORML 实验结束的时候，%ANAME(实验对象)%迎来了体力的极限
+			;TranslatedMark テストが终わるころには、%ANAME(实验对象)%は体力の限界を迎えていた
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 紧缚, 苦痛快乐, 被虐", "", 势力番号)
+		;TranslatedMark 实验对象, "欲望, 紧缚, 苦痛快乐, マゾ", "", 势力番号
+	CASE 102
+		IF 士官フラグ
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 2)
+			PRINTFORML %ANAME(实验对象)%协助了耐受痛苦的实验
+			;TranslatedMark %ANAME(实验对象)%は苦痛耐性のテストに协力している
+			PRINTFORML 安装在%ANAME(实验对象)%四肢上的装置，将其关节向不可能的方向弯曲
+			;TranslatedMark %ANAME(实验对象)%の四肢に取り付けられた装置が、その关节をありえない方向に曲げる
+			PRINTFORML 由于疼痛过度，%ANAME(实验对象)%发出悲鸣和娇声……
+			;TranslatedMark あまりの痛みに、%ANAME(实验对象)%は悲鸣と娇声をあげている……
+			PRINTFORML 实验结束的时候，%ANAME(实验对象)%迎来了体力的极限
+			;TranslatedMark テストが终わるころには、%ANAME(实验对象)%は体力の限界を迎えていた
+		ELSE
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 4)
+			PRINTFORML %ANAME(实验对象)%在进行耐受痛苦的实验
+			;TranslatedMark %ANAME(实验对象)%は苦痛耐性のテストにかけられている
+			PRINTFORML 安装在%ANAME(实验对象)%四肢上的装置，将其关节向不可能的方向弯曲
+			;TranslatedMark %ANAME(实验对象)%の四肢に取り付けられた装置が、その关节をありえない方向に曲げる
+			PRINTFORML 由于过度疼痛，%ANAME(实验对象)%发出了悲鸣……
+			;TranslatedMark あまりの痛みに、%ANAME(实验对象)%は悲鸣をあげている……
+			PRINTFORML 实验结束的时候，%ANAME(实验对象)%迎来了体力的极限
+			;TranslatedMark テストが终わるころには、%ANAME(实验对象)%は体力の限界を迎えていた
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 紧缚, 苦痛快乐, 被虐", "", 势力番号)
+		;TranslatedMark 实验对象, "欲望, 紧缚, 苦痛快乐, マゾ", "", 势力番号
+	CASE 103
+		IF 士官フラグ
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 2)
+			PRINTFORML %ANAME(实验对象)%协助了耐受痛苦的实验
+			;TranslatedMark %ANAME(实验对象)%は苦痛耐性のテストに协力している
+			PRINTFORML 向捆有%ANAME(实验对象)%的小房间里不断注水，让%PRONOUN(实验对象)%溺水
+			;TranslatedMark 缚られた%ANAME(实验对象)%のいる小部屋に水が注がれ、%PRONOUN(实验对象)%を溺れさせる
+			PRINTFORML 对于被溺死的痛苦，%ANAME(实验对象)%感到了恍惚……
+			;TranslatedMark 溺死の苦しみに、%ANAME(实验对象)%は恍惚を觉えている……
+			PRINTFORML 实验结束的时候，%ANAME(实验对象)%迎来了体力的极限
+			;TranslatedMark テストが终わるころには、%ANAME(实验对象)%は体力の限界を迎えていた
+		ELSE
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 4)
+			PRINTFORML %ANAME(实验对象)%在进行耐受痛苦的实验
+			;TranslatedMark %ANAME(实验对象)%は苦痛耐性のテストにかけられている
+			PRINTFORML 向捆有%ANAME(实验对象)%的小房间里不断注水，让%PRONOUN(实验对象)%溺水
+			;TranslatedMark 缚られた%ANAME(实验对象)%のいる小部屋に水が注がれ、%PRONOUN(实验对象)%を溺れさせる
+			PRINTFORML 对于被溺死的痛苦，%ANAME(实验对象)%拼命挣扎着……
+			;TranslatedMark 溺死の苦しみに、%ANAME(实验对象)%は必死にもがいている……
+			PRINTFORML 实验结束的时候，%ANAME(实验对象)%迎来了体力的极限
+			;TranslatedMark テストが终わるころには、%ANAME(实验对象)%は体力の限界を迎えていた
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 紧缚, 苦痛快乐, 被虐", "", 势力番号)
+		;TranslatedMark 实验对象, "欲望, 紧缚, 苦痛快乐, マゾ", "", 势力番号
+
+	CASE 104
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML 拘束在示众台上的%ANAME(实验对象)%被激烈地打着屁股，身体痛苦地扭动着
+		;TranslatedMark %ANAME(实验对象)%は晒し台に拘束された状态で激しくお尻を叩かれて身闷えしている
+		PRINTFORML 屁股肿得通红，但私处却渗出爱液，形成一摊水洼
+		;TranslatedMark お尻は真っ赤に肿れ上がっているが、その痛々しさと里腹に秘所からは爱液が垂れて水たまりを作っている
+		PRINTFORML %ANAME(实验对象)%被注射了将痛苦转换为快乐的药，作为虐猪训练被赋予了各种各样的痛苦。
+		;TranslatedMark %ANAME(实验对象)%には苦痛を快乐に变换する药が投与されており、マゾ豚调教として样々な苦痛が与えられている
+		PRINTFORML %ANAME(实验对象)%虽然对感觉的变化感到困惑，但渐渐地，她的呻吟声中开始夹杂着喘息声，开始扭动腰部
+		;TranslatedMark %ANAME(实验对象)%は感觉の变化に户惑いながらも、次第にその呻き声には喘ぎ声が混ざりだし腰をくねらせだした
+		CALL FUCK_SP(实验对象, "欲望, 紧缚, 欲望, 苦痛快乐, 被虐", "", 势力番号)
+		;TranslatedMark 实验对象, "欲望, 紧缚, 欲望, 苦痛快乐, マゾ", "", 势力番号
+
+	CASE 105
+		IF 士官フラグ
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 2)
+			PRINTFORML %ANAME(实验对象)%协助了耐受痛苦的实验
+			;TranslatedMark %ANAME(实验对象)%は苦痛耐性のテストに协力している
+			PRINTFORML 有成人的手臂那么粗的振动棒，被塞进%ANAME(实验对象)%的两穴里
+			;TranslatedMark 大人の腕ほどもある巨大な张り型が、%ANAME(实验对象)%の两穴にねじ込まれている
+			PRINTFORML 由于过度的压迫感和疼痛，%ANAME(实验对象)%因为感受到快乐而扭着腰……
+			;TranslatedMark そのあまりの压迫感と痛みに、%ANAME(实验对象)%は腰をくねらせ快乐を觉えている……
+			PRINTFORML 实验结束的时候，%ANAME(实验对象)%迎来了体力的极限
+			;TranslatedMark テストが终わるころには、%ANAME(实验对象)%は体力の限界を迎えていた
+		ELSE
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 4)
+			PRINTFORML %ANAME(实验对象)%在进行耐受痛苦的实验
+			;TranslatedMark %ANAME(实验对象)%は苦痛耐性のテストにかけられている
+			PRINTFORML 有成人的手臂那么粗的振动棒，被塞进%ANAME(实验对象)%的两穴里
+			;TranslatedMark 大人の腕ほどもある巨大な张り型が、%ANAME(实验对象)%の两穴にねじ込まれている
+			PRINTFORML 对于这种过度的压迫感和疼痛，%ANAME(实验对象)%流着泪发出悲鸣……
+			;TranslatedMark そのあまりの压迫感と痛みに、%ANAME(实验对象)%は泪をこぼし悲鸣をあげている……
+			PRINTFORML 实验结束的时候，%ANAME(实验对象)%迎来了体力的极限
+			;TranslatedMark テストが终わるころには、%ANAME(实验对象)%は体力の限界を迎えていた
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, Ｖ, Ａ, Ｖ扩张, Ａ扩张, 紧缚, 苦痛快乐, 被虐", "处女丧失, Ａ处女丧失", 势力番号, , "", "巨大的振动棒", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, Ｖ, Ａ, Ｖ扩张, Ａ扩张, 紧缚, 苦痛快乐, マゾ", "处女丧失, Ａ处女丧失", 势力番号, , "", "巨大な张り型", "", "人体实验"
+
+	CASE 151
+		IF 士官フラグ
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 2)
+			PRINTFORML %ANAME(实验对象)%协助了耐受痛苦的实验
+			;TranslatedMark %ANAME(实验对象)%は苦痛耐性のテストに协力している
+			PRINTFORML 有成人的手臂那么粗的振动棒，被塞进了%ANAME(实验对象)%的尻穴中
+			;TranslatedMark 大人の腕ほどもある巨大な张り型が、%ANAME(实验对象)%の尻穴にねじ込まれている
+			PRINTFORML 由于过度的压迫感和疼痛，%ANAME(实验对象)%因为感受到快乐而扭着腰……
+			;TranslatedMark そのあまりの压迫感と痛みに、%ANAME(实验对象)%は腰をくねらせ快乐を觉えている……
+			PRINTFORML 实验结束的时候，%ANAME(实验对象)%迎来了体力的极限
+			;TranslatedMark テストが终わるころには、%ANAME(实验对象)%は体力の限界を迎えていた
+		ELSE
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 4)
+			PRINTFORML %ANAME(实验对象)%在进行耐受痛苦的实验
+			;TranslatedMark %ANAME(实验对象)%は苦痛耐性のテストにかけられている
+			PRINTFORML 有成人的手臂那么粗的振动棒，被塞进了%ANAME(实验对象)%的尻穴中
+			;TranslatedMark 大人の腕ほどもある巨大な张り型が、%ANAME(实验对象)%の尻穴にねじ込まれている
+			PRINTFORML 对于这种过度的压迫感和疼痛，%ANAME(实验对象)%流着泪发出悲鸣……
+			;TranslatedMark そのあまりの压迫感と痛みに、%ANAME(实验对象)%は泪をこぼし悲鸣をあげている……
+			PRINTFORML 实验结束的时候，%ANAME(实验对象)%迎来了体力的极限
+			;TranslatedMark テストが终わるころには、%ANAME(实验对象)%は体力の限界を迎えていた
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 射精, Ａ, Ａ扩张, 紧缚, 苦痛快乐, 被虐", "Ａ处女丧失", 势力番号, , "", "巨大な张り型", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 射精, Ａ, Ａ扩张, 紧缚, 苦痛快乐, マゾ", "Ａ处女丧失", 势力番号, , "", "巨大な张り型", "", "人体实验"
+	CASE 201
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML %ANAME(实验对象)%虽然是被一个男人侵犯，但却发出了无法控制的呻吟声，达到了高潮
+		;TranslatedMark %ANAME(实验对象)%は一人の男に犯されながらアヒィアヒィとあられもない声を上げて绝顶している
+		PRINTFORML 全身的感觉被提升了几百倍，现在的%ANAME(实验对象)%，光是皮肤被摸一下就会高潮
+		;TranslatedMark 全身の感觉を何百倍にも锐敏にされた今の%ANAME(实验对象)%は、肌をなぞられるだけで绝顶してしまう程になっている
+		PRINTFORML 每当阴茎进进出出的时候，就会有一种爆炸般的快感袭击%ANAME(实验对象)%，身体扑哧扑哧地跳起来
+		;TranslatedMark ペニスが出入りする度に头が爆发するような快乐が%ANAME(实验对象)%を袭い、无样にビクンビクンと体を跳ねさせる
+		PRINTFORML 尽管%ANAME(实验对象)%拼命忍耐着不认输，但她无法忍受如此暴力的快乐，露出了阿黑颜
+		;TranslatedMark 必死で负けまいと堪えていた%ANAME(实验对象)%だが、暴力的な快乐には耐えきれずにだらしないアヘ颜を晒しだした
+		PRINTFORML 面对着失去理智，身体跳动着发狂的%ANAME(实验对象)%，男子淡淡地攻击着她的弱点，观察着她的样子
+		;TranslatedMark 正气を失い体を跳ねさせてヨガリ狂う%ANAME(实验对象)%に对して、男は淡々と弱点を攻めたててその样子を观察した
+		CALL FUCK_SP(实验对象, "性技, 性交, 欲望, 欲望, 精爱, 奉仕, 口淫, Ｃ, Ｖ, Ｂ, Ｍ, Ｖ性交", "处女丧失, 接吻丧失, 膣内射精, 口内射精", 势力番号, GET_SPERM_ID("外来人"), @"外来人的\@ RAND:2 ? 唇 # 阴茎 \@", "外来人", "", "人体实验")
+		;TranslatedMark 实验对象, "性技, 性交, 欲望, 欲望, 精爱, 奉仕, 口淫, Ｃ, Ｖ, Ｂ, Ｍ, Ｖ性交", "处女丧失, キス丧失, 膣内射精, 口内射精", 势力番号, GET_SPERM_ID("外来人"), @"外来人の\@ RAND:2 ? 唇 # ペニス \@", "外来人", "", "人体实验"
+	CASE 202
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 4)
+		PRINTFORML %ANAME(实验对象)%像临盆一样挺着隆起的肚子趴在地板上，发出呻吟
+		;TranslatedMark %ANAME(实验对象)%は临月の样に膨れ上がったお腹を抱えて床に这いつくばり、呻き声を上げている
+		PRINTFORML 那两穴里插着管子，大量的精液从那里源源不断地注入%ANAME(实验对象)%身体之内
+		;TranslatedMark その两穴には管が差し込まれており、そこから大量の精液が%ANAME(实验对象)%の中へと绝え间なく注ぎこまれている
+		PRINTFORML 忍受着肚子要炸开的痛苦，%ANAME(实验对象)%一边流着汗，一边向外来的人们请求原谅，说已经到极限了
+		;TranslatedMark お腹が破裂しそうな苦しさに%ANAME(实验对象)%は脂汗を流しながら、外来人たちにもう限界だと许しを请う
+		PRINTFORML 但是实验毫不留情地继续进行着，不久%ANAME(实验对象)%开始颤颤悠悠地痉挛，精液从嘴里溢出来
+		;TranslatedMark しかし实验は容赦なく续行され、やがて%ANAME(实验对象)%は口から精液を溢れさせながらビクビクと痉挛しだした
+		PRINTFORML 好不容易才把管子拔出来，大量的精液就很有气势地涌了出来，在这种冲击下，%ANAME(实验对象)%几度达到高潮
+		;TranslatedMark ようやく管を引き拔かれると、势いよく大量の精液が溢れ出て、その冲击で%ANAME(实验对象)%は何度も绝顶した
+		CALL FUCK_SP(实验对象, "欲望, 排泄, Ｖ扩张, Ａ扩张, Ｖ, Ａ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 肠内射精", 势力番号, GET_SPERM_ID("外来人"), "", "实验器具", "", "人体实验")
+	CASE 203
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML 被束缚在椅子上的%ANAME(实验对象)%戴着头部装置，吐着舌头喘息
+		;TranslatedMark 椅子に拘束された%ANAME(实验对象)%はヘッドギアをつけられて、舌を垂らしながら喘いでいる
+		PRINTFORML 装置发出具有催眠效果的声音和光，将被实验者的意识改写成适合外来人的样子
+		;TranslatedMark ヘッドギアからは催眠效果のある音と光が发せられて、被验者の意识を外来人の都合の良い样に涂り替えていく
+		PRINTFORML 抵抗着的%ANAME(实验对象)%的意识也马上被支配，配合着装置发出的刺激身体痉挛
+		;TranslatedMark 抵抗していた%ANAME(实验对象)%もすぐに意识を支配され、ヘッドギアから发せられる刺激に合わせて体を痉挛させる
+		PRINTFORML 洗脑结束的时候，%ANAME(实验对象)%被调教成优秀的雌奴隶，像发情的母狗一样开始寻求外来人的小鸡鸡。
+		;TranslatedMark 洗脑が终わる顷には%ANAME(实验对象)%は立派な雌奴隶に调教され、发情した雌犬の样に外来人のおちんぽを求めだした
+		PRINTFORML 他们很满意，为了继续调教她的身体，他们把%ANAME(实验对象)%推倒，插进了阴茎
+		;TranslatedMark 彼らはその样子に满足しながら%ANAME(实验对象)%を押し倒して身体も调教するためにペニスをねじ込んだ
+		CALL FUCK_SP(实验对象, "性技, 性交, 欲望, 精爱, 奉仕, 轮奸, 口淫, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 接吻丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("外来人"), @"外来人的\@ RAND:2 ? 唇 # 阴茎 \@", "外来人", "", "人体实验")
+		;TranslatedMark 实验对象, "性技, 性交, 欲望, 精爱, 奉仕, 轮奸, 口淫, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, キス丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("外来人"), @"外来人の\@ RAND:2 ? 唇 # ペニス \@", "外来人", "", "人体实验"
+	CASE 204
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML 耳朵里插着细管的%ANAME(实验对象)%跨坐在外来人的阴茎上，激烈地摆动着腰
+		;TranslatedMark 耳に细い管を差し込まれた%ANAME(实验对象)%が外来人のペニスの上に跨り激しく腰を振っている
+		PRINTFORML 表情充满屈辱地瞪着他，但是身体却违背了%ANAME(实验对象)%的意思，擅自为阴茎服务
+		;TranslatedMark その表情は屈辱に满ちて彼を睨み付けているが、体は%ANAME(实验对象)%の意思に反して胜手にペニスに奉仕している
+		PRINTFORML 钻进%ANAME(实验对象)%耳朵里的电线会刺激大脑，以操纵对方的身体做他们想做的事
+		;TranslatedMark %ANAME(实验对象)%の耳に潜り込んだ电线が脑へ传的敌刺激を与えて、その身体を彼らの思うがままに操っているのだ
+		PRINTFORML 外来人发出了高潮命令后，%ANAME(实验对象)%的全身都被麻痹般的快乐所包围，一下子达到了高潮。
+		;TranslatedMark 外来人が绝顶命令を发すると、%ANAME(实验对象)%の全身に痹れる样な快乐が驱け巡り、一气に绝顶させられてしまった
+		PRINTFORML 他们对在高潮中拼命抵抗的%ANAME(实验对象)%很感兴趣，之后也尽情地玩弄着她的身体
+		;TranslatedMark 彼らは绝顶しながらも悬命に抵抗する%ANAME(实验对象)%に兴味を见せ、その后も存分にその身体を弄り续けた
+		CALL FUCK_SP(实验对象, "性技, 性交, 欲望, 欲望, 精爱, 奉仕, Ｃ, Ｖ, Ｖ, Ｂ, Ｍ, Ｖ性交", "处女丧失, 接吻丧失, 膣内射精, 口内射精", 势力番号, GET_SPERM_ID("外来人"), @"外来人的\@ RAND:2 ? 唇 # 阴茎 \@", "外来人", "", "人体实验")
+		;TranslatedMark 实验对象, "性技, 性交, 欲望, 欲望, 精爱, 奉仕, Ｃ, Ｖ, Ｖ, Ｂ, Ｍ, Ｖ性交", "处女丧失, キス丧失, 膣内射精, 口内射精", 势力番号, GET_SPERM_ID("外来人"), @"外来人の\@ RAND:2 ? 唇 # ペニス \@", "外来人", "", "人体实验"
+	CASE 205
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 3)
+		PRINTFORML %ANAME(实验对象)%被束缚在床上，戴着头部装置被外来人侵犯
+		;TranslatedMark %ANAME(实验对象)%は寝台に拘束された状态でヘッドギアをはめられたまま外来人に犯されている
+		PRINTFORML 头部装置上映出胎内的剖面图，%ANAME(实验对象)%因为过分的羞耻和屈辱而变得通红颤抖
+		;TranslatedMark ヘッドギアには胎内の断面图が映し出されており、%ANAME(实验对象)%はあまりの羞耻と屈辱で真っ赤になって震える
+		PRINTFORML 但是%ANAME(实验对象)%被这段影像吸引住了，对自己被侵犯的样子感到兴奋，更用力地收紧阴道。
+		;TranslatedMark しかし%ANAME(实验对象)%はその映像に钉付けになってしまい、自らが犯される样子に兴奋してより强く膣を缔めていた
+		PRINTFORML 外来者突然在阴道内射精，%ANAME(实验对象)%在视野和子宫里感受着毫不留情射出的精液，达到了高潮。
+		;TranslatedMark 外来人が不意に膣内射精すると、%ANAME(实验对象)%は容赦なく放たれる精液を视界と子宫で感じながら绝顶した
+		PRINTFORML 在那之后不断被侵犯的过程中，%ANAME(实验对象)%的厌恶感被洗去，自己开始扭动身体
+		;TranslatedMark その后も代わる代わる犯されるうちに%ANAME(实验对象)%の嫌恶感は洗い流され、自分から腰を振りだしていた
+		CALL FUCK_SP(实验对象, "性技, 性交, 欲望, 精爱, 奉仕, 露出, Ｃ, Ｖ, Ｖ, Ｂ, Ｖ性交", "处女丧失, 接吻丧失, 膣内射精, 口内射精", 势力番号, GET_SPERM_ID("外来人"), @"外来人的\@ RAND:2 ? 唇 # 阴茎 \@", "外来人", "", "人体实验")
+		;TranslatedMark 实验对象, "性技, 性交, 欲望, 精爱, 奉仕, 露出, Ｃ, Ｖ, Ｖ, Ｂ, Ｖ性交", "处女丧失, キス丧失, 膣内射精, 口内射精", 势力番号, GET_SPERM_ID("外来人"), @"外来人の\@ RAND:2 ? 唇 # ペニス \@", "外来人", "", "人体实验"
+	CASE 206
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML 被锁链拴住的%ANAME(实验对象)%被长着巨大阴茎的村姑压着强奸
+		;TranslatedMark 锁に系がれた%ANAME(实验对象)%は巨大なペニスの生えた村娘に押さえつけれて犯されている
+		PRINTFORML 在多次实验中失去理智的村姑，一边不检点地流着口水，一边粗暴地挖掘着%ANAME(实验对象)%的阴道
+		;TranslatedMark 度重なる实验で正气を失っている村娘は、だらしなく涎を垂らしながら乱暴に%ANAME(实验对象)%の膣肉を抉ってくる
+		PRINTFORML 村姑像是倒下一样，用身体和%ANAME(实验对象)%重叠在一起，拼命制止她，夺过她的嘴唇，贪婪地用腰撞过去
+		;TranslatedMark 村娘は倒れこむ样に%ANAME(实验对象)%と体を重ねて必死で制止する彼女の唇を夺うと、贪る样に腰を打ち付けだす
+		PRINTFORML 外来人一边观察她们淫荡缠绵的样子，一边交谈着女人之间是否也会怀孕等问题
+		;TranslatedMark 外来人たちは彼女たちが淫らに络み合う样子を观察しながら、女同士でも孕むだろうか等と会话を交わしている
+		PRINTFORML 为了确认，%ANAME(实验对象)%在那之后也被分配给许多扶她村姑，反复进行着配种
+		;TranslatedMark 确かめるべく%ANAME(实验对象)%はその后も多数のふたなり村娘にあてがわれて、种付けを缲り返された
+		CALL FUCK_SP(实验对象, "性技, 性交, 欲望, 精爱, 口淫, 百合, 百合, 百合, 轮奸, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 接吻丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("外来人"), @"村姑的\@ RAND:2 ? 唇 # 阴茎 \@", "村娘", "", "人体实验")
+		;TranslatedMark 实验对象, "性技, 性交, 欲望, 精爱, 口淫, レズ, レズ, レズ, 轮奸, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, キス丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("外来人"), @"村娘の\@ RAND:2 ? 唇 # ペニス \@", "村娘", "", "人体实验"
+	CASE 207
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 2)
+		PRINTFORML %ANAME(实验对象)%穿着像娼妇一样下流的衣服站在娱乐街的一角
+		;TranslatedMark 娼妇の样な卑猥な衣装を身にまとった%ANAME(实验对象)%が欢乐街の一角に立っている
+		PRINTFORML %ANAME(实验对象)%对路过的男人们露出淫靡的笑容，淫荡地扭动身体，引诱他们购买自己。
+		;TranslatedMark %ANAME(实验对象)%は道行く男たちに淫靡な笑みを投げかけ、淫らに身体をくねらせて自らを买わないかと诱っている
+		PRINTFORML 外来者的洗脑装置让现在的%ANAME(实验对象)%认为自己是最喜欢小鸡鸡的淫乱娼妇。
+		;TranslatedMark 外来人の洗脑装置によって今の%ANAME(实验对象)%は自分がおちんぽ大好きな淫乱娼妇なのだと思い込んでいるのだ
+		PRINTFORML 被一个男人买了的%ANAME(实验对象)%，把他带到小巷里，马上用自己湿漉漉的秘所叼起他的阴茎
+		;TranslatedMark 一人の男に买われた%ANAME(实验对象)%は、彼を路地里に连れ込むと早速そのペニスを濡れ濡れの秘所に咥え込んだ
+		PRINTFORML %ANAME(实验对象)%之后也在外来人的远程操控下引诱男子，到天亮为止被注射了几十发精液
+		;TranslatedMark %ANAME(实验对象)%はその后も远隔から外来人に操作されるままに男を诱い、朝になるまで何十发もの精液を注がれた
+		CALL FUCK_SP(实验对象, "性技, 性交, 欲望, 精爱, 奉仕, 口淫, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｖ性交, Ａ性交, 卖春", "处女丧失, Ａ处女丧失, 接吻丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("路过的男人"), @"路过的男人的\@ RAND:2 ? 唇 # 阴茎 \@", "路过的男人", "", "卖春")
+		;TranslatedMark 实验对象, "性技, 性交, 欲望, 精爱, 奉仕, 口淫, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｖ性交, Ａ性交, 卖春", "处女丧失, Ａ处女丧失, キス丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("行きずりの男"), @"行きずりの男の\@ RAND:2 ? 唇 # ペニス \@", "行きずりの男", "", "卖春"
+	CASE 208
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML 对被抱在怀里被侵犯的%ANAME(实验对象)%那不像话的样子进行了录像拍摄
+		;TranslatedMark 抱きかかえるようにして犯される%ANAME(实验对象)%のあられもない姿がビデオに撮られている
+		PRINTFORML 由于特制媚药的效果，%ANAME(实验对象)%被强烈的快感支配着，只要轻轻戳一下子宫就能达到高潮
+		;TranslatedMark 特制媚药の效果で%ANAME(实验对象)%は强烈な快乐に支配されており、轻く子宫を小突かれるだけで绝顶してしまう
+		PRINTFORML 想用仅存的羞耻心遮住脸也无济于事，不成样的表情被拍进了录像里
+		;TranslatedMark わずかに残った羞耻心で颜を隐そうとするもそれもかなわず、だらしない表情をビデオに纳められてしまう
+		PRINTFORML 被激烈地摇晃着身体的话，%ANAME(实验对象)%就会不停发抖，无意识地对着视频露出阿黑脸
+		;TranslatedMark 激しく体を摇すられると%ANAME(实验对象)%はゾクゾクと背筋を震わせ、无意识にビデオに向けてアヘ颜を晒しだす
+		PRINTFORML 渐渐地%ANAME(实验对象)%感受到了快感，在催促下对着摄像机摆出了两个V字手势(即经典的剪刀手阿黑颜)
+		;TranslatedMark 次第に%ANAME(实验对象)%は快感を觉えだし、促されるままにカメラに向けてダブルピースをしながら何度もアクメした
+		CALL FUCK_SP(实验对象, "性技, 性交, 欲望, 精爱, 奉仕, 露出, 露出, 口淫, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 接吻丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("外来人"), @"外来人的\@ RAND:2 ? 唇 # 阴茎 \@", "外来人", "", "人体实验")
+		;TranslatedMark 实验对象, "性技, 性交, 欲望, 精爱, 奉仕, 露出, 露出, 口淫, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, キス丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("外来人"), @"外来人の\@ RAND:2 ? 唇 # ペニス \@", "外来人", "", "人体实验"
+	CASE 209
+		IF 士官フラグ
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 5)
+			PRINTFORML %ANAME(实验对象)%正在协助生殖机能的实验
+			;TranslatedMark %ANAME(实验对象)%は自ら生殖机能のテストに协力している
+			PRINTFORML 从插入%STR_BODY("膣", 实验对象)%的管子里，不知道是什么的精液直接注入子宫里
+			;TranslatedMark %STR_BODY("膣", 实验对象)%に差し込まれた管から、何かの精液が子宫に直接注がれていく
+			PRINTFORML 对于在没有性交的情况下就怀孕的异常经历，%ANAME(实验对象)%无法掩饰住兴奋
+			;TranslatedMark 性交という行为すらなしに孕まされる异常な经验に、%ANAME(实验对象)%は兴奋を隐しきれない
+			PRINTFORML 注入结束的时候，%ANAME(实验对象)%的子宫被精液膨胀得像孕妇一样……
+			;TranslatedMark 注入が终わるころには、%ANAME(实验对象)%の子宫は精液で妊妇のように膨らんでいた……
+		ELSE
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 4)
+			PRINTFORML %ANAME(实验对象)%被用于生殖机能的实验
+			;TranslatedMark %ANAME(实验对象)%は生殖机能のテストにかけられている
+			PRINTFORML 从插入%STR_BODY("膣", 实验对象)%的管子里，不知道是什么的精液直接注入子宫里
+			;TranslatedMark %STR_BODY("膣", 实验对象)%に差し込まれた管から、何かの精液が子宫に直接注がれていく
+			PRINTFORML 对于在没有性交的情况下就怀孕的恐怖，%ANAME(实验对象)%脸色发青
+			;TranslatedMark 性交という行为すらなしに孕まされる恐怖に、%ANAME(实验对象)%は青ざめている
+			PRINTFORML 注入结束的时候，%ANAME(实验对象)%的子宫被精液膨胀得像孕妇一样……
+			;TranslatedMark 注入が终わる顷には、%ANAME(实验对象)%の子宫は精液で妊妇のように膨らんでいた……
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 精爱, Ｖ", "膣内射精, 处女丧失", 势力番号, GET_SPERM_ID("不明"), @"外来人的\@ RAND:2 ? 唇 # 阴茎 \@", "实验器具", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 精爱, Ｖ", "膣内射精, 处女丧失", 势力番号, GET_SPERM_ID("不明"), @"外来人の\@ RAND:2 ? 唇 # ペニス \@", "实验器具", "", "人体实验"
+	CASE 210
+		IF 士官フラグ
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 5)
+			PRINTFORML %ANAME(实验对象)%协助自体生殖实验
+			;TranslatedMark %ANAME(实验对象)%は自ら生殖の实验に协力している
+			PRINTFORML 在被打上「实验动物」烙印的被束缚住的男人身上，%ANAME(实验对象)%自己摇着腰
+			;TranslatedMark 「实验动物」と烙印の押された、缚られた男の上で、%ANAME(实验对象)%は腰を振っている
+			PRINTFORML 在男人的好东西上，%ANAME(实验对象)%的腰不断起落着，多次榨取精华
+			;TranslatedMark 男のモノのよさに%ANAME(实验对象)%の腰はくねり、何度も精を榨り取っていく
+			PRINTFORML 变成优秀「实验动物」的%ANAME(实验对象)%，超越极限持续性交……
+			;TranslatedMark 优秀な「实验动物」と化した%ANAME(实验对象)%は、限界を超えて性交し续ける……
+		ELSE
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 4)
+			PRINTFORML %ANAME(实验对象)%被用于生殖机能的实验
+			;TranslatedMark %ANAME(实验对象)%は生殖机能のテストにかけられている
+			PRINTFORML 被打上「实验动物」烙印的男人侵犯了%STR_BODY("膣", 实验对象)%
+			;TranslatedMark 「实验动物」と烙印の押された男にのしかかられ、%STR_BODY("膣", 实验对象)%を犯されている
+			PRINTFORML 就算想反抗，也会因为男人的好东西而几度达到高潮
+			;TranslatedMark 抵抗しようとするも、男のモノのよさに、结局は何度も绝顶してしまう
+			PRINTFORML 优秀的「实验动物」的男人的精液，多次往%ANAME(实验对象)%里注入……
+			;TranslatedMark 优秀な「实验动物」である男の精を、%ANAME(实验对象)%は何度も注がれてしまった……
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 精爱, 性交, Ｖ, Ｖ性交", "膣内射精, 处女丧失", 势力番号, GET_SPERM_ID("「实验动物」"), @"外来人的\@ RAND:2 ? 唇 # 阴茎 \@", "「实验动物」", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 精爱, 性交, Ｖ, Ｖ性交", "膣内射精, 处女丧失", 势力番号, GET_SPERM_ID("「实验动物」"), @"外来人の\@ RAND:2 ? 唇 # ペニス \@", "「实验动物」", "", "人体实验"
+	CASE 211
+		IF 士官フラグ
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 5)
+			PRINTFORML %ANAME(实验对象)%协助自体生殖实验
+			;TranslatedMark %ANAME(实验对象)%は自ら生殖の实验に协力している
+			PRINTFORML 被狠狠侵犯后的%ANAME(实验对象)%，被安装了带振动棒的贞操带
+			;TranslatedMark 散々犯されたあとの%ANAME(实验对象)%に、プラグつきの贞操带が取り付けられる
+			PRINTFORML 调查将精液留在子宫内是否能提高受精概率
+			;TranslatedMark 子宫内に精液を留めておくことで、受精确率を引き上げられるか调查するというのだ
+			PRINTFORML 意识到无处可逃只能怀孕的%ANAME(实验对象)%恍惚地颤抖着……
+			;TranslatedMark 逃げ场などなく妊娠するしかないことを悟った%ANAME(实验对象)%は、恍惚に震えている……
+		ELSE
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 4)
+			PRINTFORML %ANAME(实验对象)%被用于进行生殖实验
+			;TranslatedMark %ANAME(实验对象)%は生殖の实验にかけられている
+			PRINTFORML 被狠狠侵犯后的%ANAME(实验对象)%，被安装了带振动棒的贞操带
+			;TranslatedMark 散々犯されたあとの%ANAME(实验对象)%に、プラグつきの贞操带が取り付けられる
+			PRINTFORML 调查将精液留在子宫内是否能提高受精概率
+			;TranslatedMark 子宫内に精液を留めておくことで、受精确率を引き上げられるか调查するというのだ
+			PRINTFORML 意识到无处可逃只能怀孕的%ANAME(实验对象)%恐怖地颤抖着……
+			;TranslatedMark 逃げ场などなく妊娠するしかないことを悟った%ANAME(实验对象)%は、恐怖に震えている……
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 精爱, 性交, Ｖ, 轮奸, Ｖ性交", "膣内射精, 处女丧失", 势力番号, GET_SPERM_ID("「实验动物」"), @"外来人的\@ RAND:2 ? 唇 # 阴茎 \@", "「实验动物」", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 精爱, 性交, Ｖ, 轮奸, Ｖ性交", "膣内射精, 处女丧失", 势力番号, GET_SPERM_ID("「实验动物」"), @"外来人の\@ RAND:2 ? 唇 # ペニス \@", "「实验动物」", "", "人体实验"
+	CASE 212
+		IF 士官フラグ
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 3, 4)
+			PRINTFORML %ANAME(实验对象)%协助进行体力实验
+			;TranslatedMark %ANAME(实验对象)%は体力のテストに协力している
+			PRINTFORML 被许多打上了「实验动物」烙印的男人们，一茬接一茬地侵犯着，连休息时间都没有
+			;TranslatedMark 「实验动物」の烙印を押された大量の男达に、代わる代わる、休む暇も无く犯されている
+			PRINTFORML 一开始还会发出愉悦声音的%ANAME(实验对象)%，在持续了三天三夜之后，就连发出声音的力气都没有了。
+			;TranslatedMark 初めは悦びの声をあげていた%ANAME(实验对象)%も、それが三日三晚绝え间なくともなれば、もはや声をあげる元气もない
+			PRINTFORML 尽管如此，实验还在继续，经过了整整一周终于结束了……
+			;TranslatedMark それでもなお实验は续き、丸一周间を经てようやく终了した……
+		ELSE
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 3, 4)
+			PRINTFORML %ANAME(实验对象)%被用于进行体力实验
+			;TranslatedMark %ANAME(实验对象)%は体力のテストにかけられている
+			PRINTFORML 被许多打上了「实验动物」烙印的男人们，一茬接一茬地侵犯着，连休息时间都没有
+			;TranslatedMark 「实验动物」の烙印を押された大量の男达に、代わる代わる、休む暇も无く犯されている
+			PRINTFORML 一开始还会发出抵抗的%ANAME(实验对象)%，在持续了三天三夜之后，已经变得跟人偶没什么两样了
+			;TranslatedMark 初めは抵抗していた%ANAME(实验对象)%も、それが三日三晚绝え间なくともなれば、もはやただの人形と化している
+			PRINTFORML 尽管如此，实验还在继续，经过了整整一周终于结束了……
+			;TranslatedMark それでもなお实验は续き、丸一周间を经てようやく终了した……
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 性交, 精爱, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 轮奸, 轮奸, Ｖ性交, Ａ性交", "膣内射精, 膣内射精, 膣内射精, 接吻丧失, 处女丧失, Ａ处女丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("「实验动物」"), @"「实验动物」的\@ RAND:2 ? 唇 # 阴茎 \@", "「实验动物」", "", "轮奸")
+		;TranslatedMark 实验对象, "欲望, 性交, 精爱, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 轮奸, 轮奸, Ｖ性交, Ａ性交", "膣内射精, 膣内射精, 膣内射精, キス丧失, 处女丧失, Ａ处女丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("「实验动物」"), @"「实验动物」の\@ RAND:2 ? 唇 # ペニス \@", "「实验动物」", "", "轮奸"
+	CASE 213
+		IF 士官フラグ
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 5)
+			PRINTFORML %ANAME(实验对象)%被用于进行生殖机能实验
+			;TranslatedMark %ANAME(实验对象)%は生殖机能のテストに协力している
+			PRINTFORML 在固定在分娩台上的%PRONOUN(实验对象)%裸露的%STR_BODY("阴唇", 实验对象)%上，插着巨大的注射器
+			;TranslatedMark 分娩台に固定された%PRONOUN(实验对象)%の剥き出しの%STR_BODY("阴唇", 实验对象)%に、巨大な注射器が突き立てられる
+			PRINTFORML 里面是混合了所有生物精液的可怕浊液……
+			;TranslatedMark その中身は、あらゆる种の生物の精液を混ぜ合わせた、おぞましい浊液だ……
+			PRINTFORML 对于将要孕育出不明身份之物的恍惚，%ANAME(实验对象)%持续发出荡然的声音……
+			;TranslatedMark 得体の知れないものを孕まされる恍惚に、%ANAME(实验对象)%は荡けた声を上げ续けた……
+		ELSE
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 4)
+			PRINTFORML %ANAME(实验对象)%被用于进行生殖机能实验
+			;TranslatedMark %ANAME(实验对象)%は生殖机能のテストに协力している
+			PRINTFORML 在固定在分娩台上的%PRONOUN(实验对象)%裸露的%STR_BODY("阴唇", 实验对象)%上，插着巨大的注射器
+			;TranslatedMark 分娩台に固定された%PRONOUN(实验对象)%の剥き出しの%STR_BODY("阴唇", 实验对象)%に、巨大な注射器が突き立てられる
+			PRINTFORML 里面是混合了所有生物精液的可怕浊液……
+			;TranslatedMark その中身は、あらゆる种の生物の精液を混ぜ合わせた、おぞましい浊液だ……
+			PRINTFORML 对于将要孕育出不明身份之物的恐怖，%ANAME(实验对象)%发出了悲鸣……
+			;TranslatedMark 得体の知れないものを孕まされる恐怖に、%ANAME(实验对象)%は悲鸣をあげていた……
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, Ｖ, 紧缚, 被虐", "处女丧失, 膣内射精, 膣内射精, 膣内射精", 势力番号, GET_SPERM_ID("不明"), @"外来人的\@ RAND:2 ? 唇 # 阴茎 \@", "实验器具", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, Ｖ, 紧缚, マゾ", "处女丧失, 膣内射精, 膣内射精, 膣内射精", 势力番号, GET_SPERM_ID("不明"), @"外来人の\@ RAND:2 ? 唇 # ペニス \@", "实验器具", "", "人体实验"
+	CASE 214
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 3, 3)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%协助进行新型头部设备的实验
+			;TranslatedMark %ANAME(实验对象)%は新型デバイスのテストに协力している
+			PRINTFORML 戴着设备的%ANAME(实验对象)%被「实验动物」的男人激烈地侵犯着
+			;TranslatedMark ヘッドギアを被せられた%ANAME(实验对象)%は、「实验动物」の男に激しく犯されている
+			PRINTFORML 但是%ANAME(实验对象)%根本不知道这些。因为沉浸在了装置所展现的幸福的幻觉中……
+			;TranslatedMark だが%ANAME(实验对象)%はそんなことを知りもしない。ヘッドギアの见せる幸せな幻觉に浸っているからだ……
+			PRINTFORML 被解放的时候，%ANAME(实验对象)%的身体上沾满了白浊
+			;TranslatedMark 解放されるころには、%ANAME(实验对象)%の身体は白浊まみれになっていた
+		ELSE
+			PRINTFORML %ANAME(实验对象)%被用于进行新型头部设备的实验
+			;TranslatedMark %ANAME(实验对象)%は新型デバイスのテストのため利用されている
+			PRINTFORML 戴着设备的%ANAME(实验对象)%被「实验动物」的男人激烈地侵犯着
+			;TranslatedMark ヘッドギアを被せられた%ANAME(实验对象)%は、「实验动物」の男に激しく犯されている
+			PRINTFORML 但是%ANAME(实验对象)%根本不知道这些。因为沉浸在了装置所展现的幸福的幻觉中……
+			;TranslatedMark だが%ANAME(实验对象)%はそれに气づけない。ヘッドギアの见せる幸せな幻觉に浸っているからだ……
+			PRINTFORML 被解放的时候，%ANAME(实验对象)%的身体上沾满了白浊
+			;TranslatedMark 解放されるころには、%ANAME(实验对象)%の身体は白浊まみれになっていた
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 性交, 精爱, Ｖ, Ａ, Ｍ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 接吻丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("「实验动物」"), @"「实验动物」的\@ RAND:2 ? 唇 # 阴茎 \@", "「实验动物」", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 性交, 精爱, Ｖ, Ａ, Ｍ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, キス丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("「实验动物」"), @"「实验动物」の\@ RAND:2 ? 唇 # ペニス \@", "「实验动物」", "", "人体实验"
+	CASE 215
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%是新型头部实验装置的实验台
+			;TranslatedMark %ANAME(实验对象)%は新型ヘッドギアデバイスの实验台になっている
+			PRINTFORML 装置里播出的是几天前自己接受「实验」的影像
+			;TranslatedMark ヘッドギアから流れるのは、数日前に自らが受けた「テスト」の映像だ
+			PRINTFORML 看着被侵犯的自己，%ANAME(实验对象)%自己也被研究者侵犯了
+			;TranslatedMark 犯される自分を眺めながら、%ANAME(实验对象)%自身も研究者に犯されている
+			PRINTFORML 不久，%ANAME(实验对象)%与影像的自己同时达到高潮，被注入了白浊……
+			;TranslatedMark やがて%ANAME(实验对象)%は、映像の自分と同时に绝顶し、白浊を注がれた……
+		ELSE
+			PRINTFORML %ANAME(实验对象)%被作为新型头部装置的实验台
+			;TranslatedMark %ANAME(实验对象)%は新型ヘッドギアデバイスの实验台にされている
+			PRINTFORML 装置里播出的是几天前自己被用作「实验」的影像
+			;TranslatedMark ヘッドギアから流れるのは、数日前に自らが受けさせられた「テスト」の映像だ
+			PRINTFORML 看着被侵犯的自己，%ANAME(实验对象)%自己也被研究者侵犯了
+			;TranslatedMark 犯される自分を眺めながら、%ANAME(实验对象)%自身も研究者に犯されている
+			PRINTFORML 不久，%ANAME(实验对象)%与影像的自己同时达到高潮，被注入了白浊……
+			;TranslatedMark やがて%ANAME(实验对象)%は、映像の自分と同时に绝顶してしまい、白浊を注がれた……
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 性交, 精爱, Ｖ, Ｖ性交", "处女丧失, 膣内射精", 势力番号, GET_SPERM_ID("外来人"), @"外来人的\@ RAND:2 ? 唇 # 阴茎 \@", "外来人", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 性交, 精爱, Ｖ, Ｖ性交", "处女丧失, 膣内射精", 势力番号, GET_SPERM_ID("外来人"), @"外来人の\@ RAND:2 ? 唇 # ペニス \@", "外来人", "", "人体实验"
+	CASE 216
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 2)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%接受催眠，再次确认自己只不过是「实验动物」
+			;TranslatedMark %ANAME(实验对象)%は催眠を受け、己が「实验动物」に过ぎないと再确认した
+			PRINTFORML 同样是实验动物的男人们压在了扭动腰肢展示%STR_BODY("膣：欲情", 实验对象)%的%ANAME(实验对象)%身上
+			;TranslatedMark %STR_BODY("膣：欲情", 实验对象)%を见せつけくねくねと腰を振る%ANAME(实验对象)%に、同じく实验动物である男たちはのしかかった
+			PRINTFORML 对%ANAME(实验对象)%来说，能够为科学的发展做出贡献就是最高的愉悦……
+			;TranslatedMark 科学の发展に贡献できることが、%ANAME(实验对象)%にとっては最高の悦びとなっている……
+			PRINTFORML 催眠终于解除了，但是%PRONOUN(实验对象)%仍然继续和他们交配着
+			;TranslatedMark やがて催眠は解けたが、それでもなお%PRONOUN(实验对象)%は彼らと交わり续けていた
+		ELSE
+			PRINTFORML %ANAME(实验对象)%接受了催眠，深信自己只不过是「实验动物」
+			;TranslatedMark %ANAME(实验对象)%は催眠を受け、己が「实验动物」に过ぎないと思い込んでいる
+			PRINTFORML 同样是实验动物的男人们压在了扭动腰肢展示%STR_BODY("膣：欲情", 实验对象)%的%ANAME(实验对象)%身上
+			;TranslatedMark %STR_BODY("膣：欲情", 实验对象)%を见せつけくねくねと腰を振る%ANAME(实验对象)%に、同じく实验动物である男たちはのしかかった
+			PRINTFORML 对%ANAME(实验对象)%来说，能够为科学的发展做出贡献就是最高的愉悦……
+			;TranslatedMark 科学の发展に贡献できることが、%ANAME(实验对象)%にとっては最高の悦びとなっている……
+			PRINTFORML 催眠终于解除了，但是%PRONOUN(实验对象)%仍然继续和他们交配着
+			;TranslatedMark やがて催眠は解けたが、それでもなお%PRONOUN(实验对象)%は彼らと交わり续けていた
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 性交, 精爱, 奉仕, 性技, Ｖ, Ａ, Ｃ, Ｂ, Ｍ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 接吻丧失, 膣内射精, 轮奸, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("「实验动物」"), @"「实验动物」的\@ RAND:2 ? 唇 # 阴茎 \@", "「实验动物」", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 性交, 精爱, 奉仕, 性技, Ｖ, Ａ, Ｃ, Ｂ, Ｍ, Ｖ性交, Ａ性交, 轮奸", "处女丧失, Ａ处女丧失, キス丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("「实验动物」"), @"「实验动物」の\@ RAND:2 ? 唇 # ペニス \@", "「实验动物」", "", "人体实验"
+	CASE 217
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 3, 3)
+		PRINTFORML %ANAME(实验对象)%和外来人等没有任何关系，过着一成不变的%PRONOUN(实验对象)%自己的生活……
+		;TranslatedMark %ANAME(实验对象)%は外来人などと一切关系のない、いつもと变わらない%PRONOUN(实验对象)%自身の生活を送っている……
+		PRINTFORML ……但这只不过是外来人特制的装置所呈现的幻觉
+		;TranslatedMark ……というのは、外来人特制のデバイスが见せる幻觉だ
+		PRINTFORML 实际的%PRONOUN(实验对象)%，即使从作为「实验动物」的男人们来看也受到了惨无人道的轮奸……
+		;TranslatedMark 实际の%PRONOUN(实验对象)%は、「实验动物」の男达から见るも无惨な轮奸を受けている……
+		PRINTFORML 即使通过人体改造注入异常浓厚的种子，%ANAME(实验对象)%也无法苏醒……
+		;TranslatedMark 人体改造によって异常なまでに浓厚になった子种を注がれても、%ANAME(实验对象)%は目觉めることができないでいる……
+		CALL FUCK_SP(实验对象, "欲望, 性交, 精爱, 奉仕, 性技, Ｖ, Ａ, Ｃ, Ｂ, Ｍ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 接吻丧失, 膣内射精, 轮奸, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("「实验动物」"), @"「实验动物」的\@ RAND:2 ? 唇 # 阴茎 \@", "「实验动物」", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 性交, 精爱, 奉仕, 性技, Ｖ, Ａ, Ｃ, Ｂ, Ｍ, Ｖ性交, Ａ性交, 轮奸", "处女丧失, Ａ处女丧失, キス丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("「实验动物」"), @"「实验动物」の\@ RAND:2 ? 唇 # ペニス \@", "「实验动物」", "", "人体实验"
+	CASE 301
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 3, 4)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%正在协助肉体敏感度的实验
+			;TranslatedMark %ANAME(实验对象)%は肉体感度のテストに协力している
+			PRINTFORML 在%STR_BODY("乳首：欲情", 实验对象)%上夹上了夹子，两穴里都被塞入了振动棒，在阴茎装上了飞机杯的状态下被拘束着
+			;TranslatedMark %STR_BODY("乳首：欲情", 实验对象)%にはニプルキャップ、两穴にはバイブがねじ込まれ、ペニスにオナホールの取り付けられた状态で拘束されている
+			PRINTFORML 以最强强度运动着的各种器具，毫不留情地玩弄着%ANAME(实验对象)%的身体，引导着%PRONOUN(实验对象)%走向绝顶……
+			;TranslatedMark 最强强度で动くそれぞれの器具は、容赦なく%ANAME(实验对象)%の身体を弄び、%PRONOUN(实验对象)%を绝顶へと导いていく……
+			PRINTFORML 被解放的时候，%ANAME(实验对象)%已经昏过去了
+			;TranslatedMark 解放されるころには、%ANAME(实验对象)%は气绝してしまっていた
+		ELSE
+			PRINTFORML %ANAME(实验对象)%被用于肉体敏感度的实验
+			;TranslatedMark %ANAME(实验对象)%は肉体感度のテストにかけられている
+			PRINTFORML 在%STR_BODY("乳首：欲情", 实验对象)%上夹上了夹子，两穴里都被塞入了振动棒，在阴茎装上了飞机杯的状态下被拘束着
+			;TranslatedMark %STR_BODY("乳首：欲情", 实验对象)%にはニプルキャップ、两穴にはバイブがねじ込まれ、ペニスにオナホールの取り付けられた状态で拘束されている
+			PRINTFORML 以最强强度运动着的各种器具，毫不留情地玩弄着%ANAME(实验对象)%的身体，引导着%PRONOUN(实验对象)%走向绝顶……
+			;TranslatedMark 最强强度で动くそれぞれの器具は、容赦なく%ANAME(实验对象)%の身体を弄び、%PRONOUN(实验对象)%を绝顶へと导いていく……
+			PRINTFORML 被解放的时候，%ANAME(实验对象)%已经昏过去了
+			;TranslatedMark 解放されるころには、%ANAME(实验对象)%は气绝してしまっていた
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 欲望, 射精, 射精, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 紧缚, 被虐", "处女丧失, Ａ处女丧失", 势力番号, , "", "バイブ", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 欲望, 射精, 射精, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 紧缚, マゾ", "处女丧失, Ａ处女丧失", 势力番号, , "", "バイブ", "", "人体实验"
+	CASE 302
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%正在协助新型头部装置的实验
+			;TranslatedMark %ANAME(实验对象)%は新型ヘッドギアデバイスのテストに协力している
+			PRINTFORML 从装置里流出来的电流操纵着%ANAME(实验对象)%的肉体，使她毫不留情地玩弄着秘部和肉棒
+			;TranslatedMark ヘッドギアから流れる电流が%ANAME(实验对象)%の肉体を操り、秘部や肉棒を容赦なく弄らせる
+			PRINTFORML 对于这种既是自慰又不是自慰的全新感觉，%ANAME(实验对象)%多次绝顶射精
+			;TranslatedMark 自慰でありながら自慰でない全く新しい感觉に、%ANAME(实验对象)%は何度も绝顶し射精している
+		ELSE
+			PRINTFORML %ANAME(实验对象)%被作为新型头部装置的实验台
+			;TranslatedMark %ANAME(实验对象)%は新型ヘッドギアデバイスの实验台にされている
+			PRINTFORML 从装置里流出来的电流操纵着%ANAME(实验对象)%的肉体，使她毫不留情地玩弄着秘部和肉棒
+			;TranslatedMark ヘッドギアから流れる电流が%ANAME(实验对象)%の肉体を操り、秘部や肉棒を容赦なく弄らせる
+			PRINTFORML 对于这种既是自慰又不是自慰的莫名其妙的感觉，使得%ANAME(实验对象)%多次绝顶射精
+			;TranslatedMark 自慰でありながら自慰でない得体の知れない感觉に、%ANAME(实验对象)%は何度も绝顶し射精してしまう
+		ENDIF
+		PRINTFORML 不久%ANAME(实验对象)%被解放了，不知是不是后遗症，一直在玩弄着自己的身体……
+		;TranslatedMark やがて%ANAME(实验对象)%は解放されたが、后遗症なのか、いつまでもその身体を弄り续けていた……
+		CALL FUCK_SP(实验对象, "欲望, 自慰, 自慰, 射精, 射精, Ｃ, Ｖ, Ｂ", "", 势力番号)
+	CASE 303
+		IF 士官フラグ
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 5)
+			PRINTFORML %ANAME(实验对象)%正在协助生殖机能的实验
+			;TranslatedMark %ANAME(实验对象)%は自ら生殖机能のテストに协力している
+			PRINTFORML 安装好的飞机杯毫不留情地从%ANAME(实验对象)%身上榨取精液
+			;TranslatedMark 取り付けられたオナホールが、%ANAME(实验对象)%から容赦なく精液を榨り取る
+			PRINTFORML 吐出的白浊通过细管，被储存进写有「实验动物」的瓶子里
+			;TranslatedMark 吐き出された白浊は细い管を通り、「实验动物」と书かれた瓶に溜められていく
+			PRINTFORML 对于超越界限的射精，%ANAME(实验对象)%的身体在挣扎……
+			;TranslatedMark 限界を超えた射精に、%ANAME(实验对象)%は身闷えしている……
+		ELSE
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 3, 4)
+			PRINTFORML %ANAME(实验对象)%被用于生殖机能的实验
+			;TranslatedMark %ANAME(实验对象)%は生殖机能のテストにかけられている
+			PRINTFORML 安装好的飞机杯毫不留情地从%ANAME(实验对象)%身上榨取精液
+			;TranslatedMark 取り付けられたオナホールが、%ANAME(实验对象)%から容赦なく精液を榨り取る
+			PRINTFORML 吐出的白浊通过细管，被储存进写有「实验动物」的瓶子里
+			;TranslatedMark 吐き出された白浊は细い管を通り、「实验动物」と书かれた瓶に溜められていく
+			PRINTFORML 对于超越界限的射精，%ANAME(实验对象)%的身体在挣扎……
+			;TranslatedMark 限界を超えた射精に、%ANAME(实验对象)%は身闷えしている……
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 射精, Ｃ, 射精, Ｃ", "", 势力番号)
+	CASE 304
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%协助自体生殖实验
+			;TranslatedMark %ANAME(实验对象)%は自ら生殖の实验に协力している
+			PRINTFORML 被束缚着的少女身上打着「实验动物」的烙印，%ANAME(实验对象)%不断挺腰撞击着少女
+			;TranslatedMark 「实验动物」と烙印の押された、缚られた少女に、%ANAME(实验对象)%は腰を打ちつけている
+			PRINTFORML 对于少女那紧致的小穴，%ANAME(实验对象)%不停地摇动着腰，反复种下种子
+			;TranslatedMark 少女の膣の缔まりに、%ANAME(实验对象)%はへこへこと腰を振り、何度も种を植え付けていく
+			PRINTFORML 转化为优秀的「实验动物」的%ANAME(实验对象)%，超越极限持续射精……
+			;TranslatedMark 优秀な「实验动物」と化した%ANAME(实验对象)%は、限界を超えて射精し续ける……
+		ELSE
+			PRINTFORML %ANAME(实验对象)%被用于生殖机能的实验
+			;TranslatedMark %ANAME(实验对象)%は生殖机能のテストにかけられている
+			PRINTFORML 被打上「实验动物」烙印的少女与%ANAME(实验对象)%交合
+			;TranslatedMark 「实验动物」と烙印の押された少女と、%ANAME(实验对象)%は交わらされている
+			PRINTFORML 虽然想要反抗，但面对少女巧妙的腰技，最终还是多次射精
+			;TranslatedMark 抵抗しようとするのだが、少女の巧みな腰使いに结局は何度も射精してしまう
+			PRINTFORML 被优秀的「实验动物」少女多次榨取了%ANAME(实验对象)%……
+			;TranslatedMark 优秀な「实验动物」である少女に、%ANAME(实验对象)%は何度も榨り取られた……
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 射精, 射精, Ｃ, 性交, Ｖ插入, Ａ插入", "童贞丧失", 势力番号, , "", "", "少女", "人体实验")
+	CASE 351
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 3, 4)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%正在协助肉体敏感度的实验
+			;TranslatedMark %ANAME(实验对象)%は肉体感度のテストに协力している
+			PRINTFORML %STR_BODY("乳首：欲情", 实验对象)%上夹上夹子，肛门塞入了振动棒，阴茎装上了飞机杯的状态下被拘束着
+			;TranslatedMark %STR_BODY("乳首：欲情", 实验对象)%にはニプルキャップ、肛门にはバイブがねじ込まれ、ペニスにオナホールの取り付けられた状态で拘束されている
+			PRINTFORML 以最强强度运动着的各种器具，毫不留情地玩弄着%ANAME(实验对象)%的身体，引导着%PRONOUN(实验对象)%走向绝顶……
+			;TranslatedMark 最强强度で动くそれぞれの器具は、容赦なく%ANAME(实验对象)%の身体を弄び、%PRONOUN(实验对象)%を绝顶へと导いていく……
+			PRINTFORML 被解放的时候，%ANAME(实验对象)%已经昏过去了
+			;TranslatedMark 解放されるころには、%ANAME(实验对象)%は气绝してしまっていた
+		ELSE
+			PRINTFORML %ANAME(实验对象)%被用于肉体敏感度的实验
+			;TranslatedMark %ANAME(实验对象)%は肉体感度のテストにかけられている
+			PRINTFORML %STR_BODY("乳首：欲情", 实验对象)%上夹上夹子，肛门塞入了振动棒，阴茎装上了飞机杯的状态下被拘束着
+			;TranslatedMark %STR_BODY("乳首：欲情", 实验对象)%にはニプルキャップ、肛门にはバイブがねじ込まれ、ペニスにオナホールの取り付けられた状态で拘束されている
+			PRINTFORML 以最强强度运动着的各种器具，毫不留情地玩弄着%ANAME(实验对象)%的身体，引导着%PRONOUN(实验对象)%走向绝顶……
+			;TranslatedMark 最强强度で动くそれぞれの器具は、容赦なく%ANAME(实验对象)%の身体を弄び、%PRONOUN(实验对象)%を绝顶へと导いていく……
+			PRINTFORML 被解放的时候，%ANAME(实验对象)%已经昏过去了
+			;TranslatedMark 解放されるころには、%ANAME(实验对象)%は气绝してしまっていた
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 欲望, 射精, 射精, Ｃ, Ｂ, Ａ, Ｍ, 紧缚, 被虐", "Ａ处女丧失", 势力番号, , "", "バイブ", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 欲望, 射精, 射精, Ｃ, Ｂ, Ａ, Ｍ, 紧缚, マゾ", "Ａ处女丧失", 势力番号, , "", "バイブ", "", "人体实验"
+	CASE 352
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%正在协助新型头部装置的实验
+			;TranslatedMark %ANAME(实验对象)%は新型ヘッドギアデバイスのテストに协力している
+			PRINTFORML 从装置里流出来的电流操纵着%ANAME(实验对象)%的肉体，使他毫不留情地玩弄着肛门和肉棒
+			;TranslatedMark ヘッドギアから流れる电流が%ANAME(实验对象)%の肉体を操り、尻穴や肉棒を容赦なく弄らせる
+			PRINTFORML 对于这种既是自慰又不是自慰的全新感觉，%ANAME(实验对象)%多次绝顶射精
+			;TranslatedMark 自慰でありながら自慰でない全く新しい感觉に、%ANAME(实验对象)%は何度も绝顶し射精している
+		ELSE
+			PRINTFORML %ANAME(实验对象)%被作为新型头部装置的实验台
+			;TranslatedMark %ANAME(实验对象)%は新型ヘッドギアデバイスの实验台にされている
+			PRINTFORML 从装置里流出来的电流操纵着%ANAME(实验对象)%的肉体，使他毫不留情地玩弄着肛门和肉棒
+			;TranslatedMark ヘッドギアから流れる电流が%ANAME(实验对象)%の肉体を操り、尻穴や肉棒を容赦なく弄らせる
+			PRINTFORML 对于这种既是自慰又不是自慰的莫名其妙的感觉，使得%ANAME(实验对象)%多次绝顶射精
+			;TranslatedMark 自慰でありながら自慰でない得体の知れない感觉に、%ANAME(实验对象)%は何度も绝顶し射精してしまう
+		ENDIF
+		PRINTFORML 不久%ANAME(实验对象)%被解放了，不知是不是后遗症，一直在玩弄着自己的身体……
+		;TranslatedMark やがて%ANAME(实验对象)%は解放されたが、后遗症なのか、いつまでもその身体を弄り续けていた……
+		CALL FUCK_SP(实验对象, "欲望, 自慰, 自慰, 射精, 射精, Ｃ, Ａ, Ｂ", "", 势力番号)
+	CASE 401
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML %ANAME(实验对象)%被拥有巨大身体的狗压着，一边被激烈侵犯一边发出喘息声
+		;TranslatedMark %ANAME(实验对象)%は巨大な体躯を持つ犬にのしかかられて激しく犯されながら喘ぎ声を上げている
+		PRINTFORML 外来人给%ANAME(实验对象)%服用了特殊的排卵药，进行了另一个种族——也就是狗——进行妊娠的实验
+		;TranslatedMark 外来人は%ANAME(实验对象)%に特殊な排卵药を投与し、别种-つまり犬-との子供を妊娠するかの实验をしている
+		PRINTFORML %ANAME(实验对象)%虽然在拼命挣扎，但每次被凶恶的阴茎轻轻戳到子宫时，都会不由自主地颤抖并发出娇声
+		;TranslatedMark %ANAME(实验对象)%は必死にもがくが、凶恶なペニスで子宫を小突かれる度に思わず身を震わせ娇声を上げてしまう
+		PRINTFORML 狗为了让这只雌性怀孕而激烈地摆动着腰，在这种野性的交配中，%ANAME(实验对象)%的身体被无情地开发着
+		;TranslatedMark 犬はこの雌を孕ませようと激しく腰を振り、その野性的な交尾に%ANAME(实验对象)%の身体は否应なく躾けられていく
+		PRINTFORML 两只生物的交尾一直持续到外来人满意为止，最终%ANAME(实验对象)%被灌注了超多的精子，都从秘所中溢出来了
+		;TranslatedMark 二匹の交尾は外来人が满足するまで续き、结果%ANAME(实验对象)%は秘所からあふれるほどの子种を注がれてしまった
+		CALL FUCK_SP(实验对象, "性技, 性交, 精爱, 欲望, 兽奸, Ｖ, Ｖ, Ｖ, Ｍ, Ｖ性交", "处女丧失, 接吻丧失 膣内射精", 势力番号, GET_SPERM_ID("犬"), @"犬的\@ RAND:2 ? 唇 # 阴茎 \@", "犬", "", "人体实验")
+		;TranslatedMark 实验对象, "性技, 性交, 精爱, 欲望, 兽奸, Ｖ, Ｖ, Ｖ, Ｍ, Ｖ性交", "处女丧失, キス丧失 膣内射精", 势力番号, GET_SPERM_ID("犬"), @"犬の\@ RAND:2 ? 唇 # ペニス \@", "犬", "", "人体实验"
+	CASE 402
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML 在昏暗的地牢中，%ANAME(实验对象)%正在被长相可怕的怪物侵犯
+		;TranslatedMark 薄暗い地下牢の中で、%ANAME(实验对象)%はおぞましい姿をした怪物に犯されている
+		PRINTFORML 虽然是由野妖怪改造而成的生物武器，但是难点在成本上，所以似乎打算用%ANAME(实验对象)%的子宫内量产
+		;TranslatedMark 野良妖怪を改造した生物兵器だがコストに难点があるので、%ANAME(实验对象)%の子宫で量产しようとしているらしい
+		PRINTFORML %ANAME(实验对象)%被凶恶的阴茎牢牢地控制着蜜壶，那种压迫感让她只能不停颤抖
+		;TranslatedMark %ANAME(实验对象)%は凶恶なペニスでみっちり蜜壶を支配されており、その压迫感でビクビクと震えることしかできない
+		PRINTFORML 怪物本能地猛击腰部，每次击打都会让%ANAME(实验对象)%从喉咙里发出呻吟声，身体痉挛着
+		;TranslatedMark 怪物は本能のままに激しく腰を打ちつけ、その度に%ANAME(实验对象)%の喉からは呻き声が漏れだして体を痉挛させる
+		PRINTFORML 不幸的是，因为身体的相性非常好，%ANAME(实验对象)%因为不希望的快乐而被多次体验了配种的高潮
+		;TranslatedMark 不幸なことに体の相性は拔群に良く、%ANAME(实验对象)%は望まぬ快乐によって何度も种付け绝顶を味わわされてしまった
+		CALL FUCK_SP(实验对象, "性技, 性交, 欲望, 精爱, 精爱, 精爱, Ｖ扩张, Ｖ, Ｖ, Ｖ, Ｖ性交", "处女丧失, 膣内射精", 势力番号, GET_SPERM_ID("野良妖怪"), @"化け物の\@ RAND:2 ? 唇 # 阴茎 \@", "化け物", "", "人体实验")
+		;TranslatedMark 实验对象, "性技, 性交, 欲望, 精爱, 精爱, 精爱, Ｖ扩张, Ｖ, Ｖ, Ｖ, Ｖ性交", "处女丧失, 膣内射精", 势力番号, GET_SPERM_ID("野良妖怪"), @"化け物の\@ RAND:2 ? 唇 # ペニス \@", "化け物", "", "人体实验"
+	CASE 403
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML 在昏暗的地牢中，%ANAME(实验对象)%被用于与新型生物的交配实验
+		;TranslatedMark 薄暗い地下牢の中で、%ANAME(实验对象)%は新型生物との交配实验に使われている
+		PRINTFORML 那是一个像被压扁的肉块一样丑陋的东西，全身长着无数触手，侵犯着%ANAME(实验对象)%
+		;TranslatedMark それは溃れた肉の块のような丑い容姿をしており、全身から触手を无数に生やして%ANAME(实验对象)%を犯している
+		PRINTFORML 触手钻入并侵蚀着她身体上的每一个洞，这种恐怖的感觉让%ANAME(实验对象)%流着泪发出呻吟
+		;TranslatedMark 体中の穴という穴に触手をねじ込まれ侵食されるおぞましさに、%ANAME(实验对象)%は泪を流してうめき声を上げる
+		PRINTFORML 被注入像淤泥一样的精液时，%ANAME(实验对象)%半狂乱地求救，但是没有人回应她的声音
+		;TranslatedMark ヘドロの样な精液を注ぎ込まれると%ANAME(实验对象)%は半狂乱で助けを求めたが、その声に应える者は谁もいなかった
+		PRINTFORML 被怪物看上的%ANAME(实验对象)%被连续配种了一整夜，最后一边露出阿黑颜一边自己摆动着腰
+		;TranslatedMark 化け物に气に入られた%ANAME(实验对象)%は夜通し种付けをされ续け、最后にはアヘ颜を晒しながら自ら腰を振っていた
+		CALL FUCK_SP(实验对象, "性技, 性交, 欲望, 精爱, 紧缚, 被虐, Ｖ扩张, Ａ扩张, Ｃ, Ｖ, Ｖ, Ｂ, Ｍ, Ａ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 接吻丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("触手"), @"化け物の\@ RAND:2 ? 唇 # 阴茎 \@", "化け物", "", "人体实验")
+		;TranslatedMark 实验对象, "性技, 性交, 欲望, 精爱, 紧缚, マゾ, Ｖ扩张, Ａ扩张, Ｃ, Ｖ, Ｖ, Ｂ, Ｍ, Ａ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, キス丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("触手"), @"化け物の\@ RAND:2 ? 唇 # ペニス \@", "化け物", "", "人体实验"
+	CASE 404
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%正在协助新型生物的实验
+			;TranslatedMark %ANAME(实验对象)%は新型生物のテストに协力している
+			PRINTFORML 皮肤和体内都被触手生物吐出来的黏液污染了，%ANAME(实验对象)%的眼睛浮现出爱心，不停地吸着
+			;TranslatedMark 触手生物の吐き出す粘液に肌を、そして体内をも污されながら、%ANAME(实验对象)%は目をハートにしてそれにしゃぶりつく
+			PRINTFORML 阴茎被刷状的触手爱抚着，%ANAME(实验对象)%不像样地射精……
+			;TranslatedMark ブラシ状の触手にペニスを扱かれ、%ANAME(实验对象)%はみっともなく射精する……
+		ELSE
+			PRINTFORML %ANAME(实验对象)%被用作新型生物的实验台
+			;TranslatedMark %ANAME(实验对象)%は新型生物の实验台にされている
+			PRINTFORML 皮肤和体内都被触手生物吐出来的黏液污染了，%ANAME(实验对象)%不停地颤抖着
+			;TranslatedMark 触手生物の吐き出す粘液に肌を、そして体内をも污され、おぞましさに%ANAME(实验对象)%は震えている
+			PRINTFORML 尽管如此，阴茎还是被刷状的触手爱抚着，%ANAME(实验对象)%不像样地射精……
+			;TranslatedMark だというのに、ブラシ状の触手にペニスを扱かれ、%ANAME(实验对象)%はみっともなく射精する……
+		ENDIF
+		PRINTFORML 解放的时候，%ANAME(实验对象)%从脚尖到头顶都沾满了粘液
+		;TranslatedMark 解放されるころには、%ANAME(实验对象)%は爪先から头顶までどろどろになっていた
+		CALL FUCK_SP(实验对象, "欲望, 精爱, 奉仕, 性技, 性交, 射精, Ｖ, Ａ, Ｂ, Ｃ, Ｍ, 触手, 口淫, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 接吻丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 精爱, 奉仕, 性技, 性交, 射精, Ｖ, Ａ, Ｂ, Ｃ, Ｍ, 触手, 口淫, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, キス丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "", "人体实验"
+	CASE 405
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%协助与狗进行异种交配实验
+			;TranslatedMark %ANAME(实验对象)%は犬との异种交配のテストに协力している
+			PRINTFORML 在阴部涂满了费洛蒙的%ANAME(实验对象)%，对狗来说就好像看到了只发情的母狗……
+			;TranslatedMark フェロモンを阴部にたっぷりと涂られた%ANAME(实验对象)%は、犬にとって发情した雌にしか见えないようだ……
+			PRINTFORML 连被视为符合畜生风情的雌性，对于%ANAME(实验对象)%来说都是一种快乐……
+			;TranslatedMark 畜生风情に都合のいい雌あつかいされることすら、%ANAME(实验对象)%にとっては悦びとなっている……
+			PRINTFORML 终于被解放的时候，%ANAME(实验对象)%的肚子里已经灌满了猪的精子
+			;TranslatedMark やがて解放されるころには、%ANAME(实验对象)%の腹の中は兽の子种で满たされていた
+		ELSE
+			PRINTFORML %ANAME(实验对象)%被用于与狗进行异种交配实验
+			;TranslatedMark %ANAME(实验对象)%は犬との异种交配のテストにかけられている
+			PRINTFORML 在阴部涂满了费洛蒙的%ANAME(实验对象)%，对狗来说就好像看到了只发情的母狗……
+			;TranslatedMark フェロモンを阴部にたっぷりと涂られた%ANAME(实验对象)%は、犬にとって发情した雌にしか见えないようだ……
+			PRINTFORML 连被视为符合畜生风情的雌性，对于%ANAME(实验对象)%来说都是一种快乐……
+			;TranslatedMark 畜生风情に都合のいい雌あつかいされることすら、%ANAME(实验对象)%にとっては悦びとなっている……
+			PRINTFORML 终于被解放的时候，%ANAME(实验对象)%的肚子里已经灌满了猪的精子
+			;TranslatedMark やがて解放されるころには、%ANAME(实验对象)%の腹の中は兽の子种で满たされていた
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 性交, 奉仕, 精爱, Ｖ, Ａ, Ｍ, 轮奸, 兽奸, Ｖ性交, Ａ性交", "处女丧失, 膣内射精, Ａ处女丧失, 接吻丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("犬"), "犬的阴茎", "犬", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 性交, 奉仕, 精爱, Ｖ, Ａ, Ｍ, 轮奸, 兽奸, Ｖ性交, Ａ性交", "处女丧失, 膣内射精, Ａ处女丧失, キス丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("犬"), "犬のペニス", "犬", "", "人体实验"
+	CASE 406
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%协助与猪进行异种交配实验
+			;TranslatedMark %ANAME(实验对象)%は豚との异种交配のテストに协力している
+			PRINTFORML 在阴部涂满了费洛蒙的%ANAME(实验对象)%，对猪来说就好像看到了只发情的母猪……
+			;TranslatedMark フェロモンを阴部にたっぷりと涂られた%ANAME(实验对象)%は、豚にとって发情した雌にしか见えないようだ……
+			PRINTFORML 连被视为符合畜生风情的雌性，对于%ANAME(实验对象)%来说都是一种快乐……
+			;TranslatedMark 畜生风情に都合のいい雌あつかいされることすら、%ANAME(实验对象)%にとっては悦びとなっている……
+			PRINTFORML 终于被解放的时候，%ANAME(实验对象)%的肚子里已经灌满了猪的精子
+			;TranslatedMark やがて解放されるころには、%ANAME(实验对象)%の腹の中は兽の子种で满たされていた
+		ELSE
+			PRINTFORML %ANAME(实验对象)%被用于与猪进行异种交配实验
+			;TranslatedMark %ANAME(实验对象)%は豚との异种交配のテストにかけられている
+			PRINTFORML 在阴部涂满了费洛蒙的%ANAME(实验对象)%，对猪来说就好像看到了只发情的母猪……
+			;TranslatedMark フェロモンを阴部にたっぷりと涂られた%ANAME(实验对象)%は、豚にとって发情した雌にしか见えないようだ……
+			PRINTFORML 连被视为符合畜生风情的雌性，对于%ANAME(实验对象)%来说都是一种快乐……
+			;TranslatedMark 畜生风情に都合のいい雌あつかいされることすら、%ANAME(实验对象)%にとっては悦びとなっている……
+			PRINTFORML 终于被解放的时候，%ANAME(实验对象)%的肚子里已经灌满了猪的精子
+			;TranslatedMark やがて解放されるころには、%ANAME(实验对象)%の腹の中は兽の子种で满たされていた
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 性交, 奉仕, 精爱, Ｖ, Ａ, Ｍ, 轮奸, 兽奸, Ｖ性交, Ａ性交", "处女丧失, 膣内射精, Ａ处女丧失, 接吻丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("豚"), "猪的阴茎", "豚", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 性交, 奉仕, 精爱, Ｖ, Ａ, Ｍ, 轮奸, 兽奸, Ｖ性交, Ａ性交", "处女丧失, 膣内射精, Ａ处女丧失, キス丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("豚"), "豚のペニス", "豚", "", "人体实验"
+	CASE 407
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%正在协助新型生物的实验
+			;TranslatedMark %ANAME(实验对象)%は新型生物のテストに协力している
+			PRINTFORML 皮肤和体内都被触手生物吐出来的黏液污染了，%ANAME(实验对象)%的眼睛浮现出爱心，不停地吸着
+			;TranslatedMark 触手生物の吐き出す粘液に肌を、そして体内をも污されながら、%ANAME(实验对象)%は目をハートにしてそれにしゃぶりつく
+			PRINTFORML 子宫内被注入粘液的感觉，让%ANAME(实验对象)%激烈地绝顶了……
+			;TranslatedMark 子宫内に粘液が注がれる感觉で、%ANAME(实验对象)%は激しく绝顶した……
+		ELSE
+			PRINTFORML %ANAME(实验对象)%被用作新型生物的实验台
+			;TranslatedMark %ANAME(实验对象)%は新型生物の实验台にされている
+			PRINTFORML 皮肤和体内都被触手生物吐出来的黏液污染了，%ANAME(实验对象)%不停地颤抖着
+			;TranslatedMark 触手生物の吐き出す粘液に肌を、そして体内をも污され、おぞましさに%ANAME(实验对象)%は震えている
+			PRINTFORML 然而，子宫内被注入粘液的感觉，让%ANAME(实验对象)%激烈地绝顶了……
+			;TranslatedMark だというのに、子宫内に粘液が注がれる感觉で、%ANAME(实验对象)%は激しく绝顶してしまう……
+		ENDIF
+		PRINTFORML 解放的时候，%ANAME(实验对象)%从脚尖到头顶都沾满了粘液
+		;TranslatedMark 解放されるころには、%ANAME(实验对象)%は爪先から头顶までどろどろになっていた
+		CALL FUCK_SP(实验对象, "欲望, 精爱, 奉仕, 性技, 性交, Ｖ, Ａ, Ｂ, Ｃ, Ｍ, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 接吻丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("触手"), @"触手的\@ RAND:2 ? 唇 # 阴茎 \@", "触手", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 精爱, 奉仕, 性技, 性交, Ｖ, Ａ, Ｂ, Ｃ, Ｍ, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, キス丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("触手"), @"触手の\@ RAND:2 ? 唇 # ペニス \@", "触手", "", "人体实验"
+	CASE 408
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%接受了催眠，以为自己是条母狗
+			;TranslatedMark %ANAME(实验对象)%は催眠を受け、己が雌犬だと思い込んでいる
+			PRINTFORML 展示着%STR_BODY("膣：欲情", 实验对象)%的%ANAME(实验对象)%不断地扭着腰，狗兴奋地扑了上去
+			;TranslatedMark %STR_BODY("膣：欲情", 实验对象)%を见せつけくねくねと腰を振る%ANAME(实验对象)%に、犬は兴奋しマウントした
+			PRINTFORML 对于%ANAME(实验对象)%来说，被「老爷」这样「爱着」，就是最大的快乐……
+			;TranslatedMark 「旦那样」に「爱して」いただけることが、%ANAME(实验对象)%にとっては最高の悦びとなっている……
+			PRINTFORML 催眠终于解除了，但是%PRONOUN(实验对象)%仍然继续和狗交配
+			;TranslatedMark やがて催眠は解けたが、それでもなお%PRONOUN(实验对象)%は犬と交わり续けていた
+		ELSE
+			PRINTFORML %ANAME(实验对象)%接受了催眠，以为自己是条母狗
+			;TranslatedMark %ANAME(实验对象)%は催眠を受け、己が雌犬だと思い込んでいる
+			PRINTFORML 展示着%STR_BODY("膣：欲情", 实验对象)%的%ANAME(实验对象)%不断地扭着腰，狗兴奋地扑了上去
+			;TranslatedMark %STR_BODY("膣：欲情", 实验对象)%を见せつけくねくねと腰を振る%ANAME(实验对象)%に、犬は兴奋しマウントした
+			PRINTFORML 对于%ANAME(实验对象)%来说，被「老爷」这样「爱着」，就是最大的快乐……
+			;TranslatedMark 「旦那样」に「爱して」いただけることが、%ANAME(实验对象)%にとっては最高の悦びとなっている……
+			PRINTFORML 不久催眠解除了，%ANAME(实验对象)%对自己所做的荒唐事而变得半狂乱……
+			;TranslatedMark やがて催眠は解け、%ANAME(实验对象)%は己のしたことのとんでもなさに半狂乱になった……
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 性交, 奉仕, 精爱, Ｖ, Ａ, Ｍ, 兽奸, Ｖ性交, Ａ性交", "处女丧失, 膣内射精, Ａ处女丧失, 接吻丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("犬"), "犬的阴茎", "犬", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 性交, 奉仕, 精爱, Ｖ, Ａ, Ｍ, 兽奸, Ｖ性交, Ａ性交", "处女丧失, 膣内射精, Ａ处女丧失, キス丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("犬"), "犬のペニス", "犬", "", "人体实验"
+	CASE 409
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%接受了催眠，以为自己是头母猪
+			;TranslatedMark %ANAME(实验对象)%は催眠を受け、己が雌豚だと思い込んでいる
+			PRINTFORML 展示着%STR_BODY("膣：欲情", 实验对象)%的%ANAME(实验对象)%不断地扭着腰，猪兴奋地扑了上去
+			;TranslatedMark %STR_BODY("膣：欲情", 实验对象)%を见せつけくねくねと腰を振る%ANAME(实验对象)%に、豚は兴奋しのしかかった
+			PRINTFORML 对于%ANAME(实验对象)%来说，被「老爷」这样「爱着」，就是最大的快乐……
+			;TranslatedMark 「旦那样」に「爱して」いただけることが、%ANAME(实验对象)%にとっては最高の悦びとなっている……
+			PRINTFORML 催眠终于解除了，但是%PRONOUN(实验对象)%仍然继续和猪交配
+			;TranslatedMark やがて催眠は解けたが、それでもなお%PRONOUN(实验对象)%は豚と交わり续けていた
+		ELSE
+			PRINTFORML %ANAME(实验对象)%接受了催眠，以为自己是头母猪
+			;TranslatedMark %ANAME(实验对象)%は催眠を受け、己が雌豚だと思い込んでいる
+			PRINTFORML 展示着%STR_BODY("膣：欲情", 实验对象)%的%ANAME(实验对象)%不断地扭着腰，猪兴奋地扑了上去
+			;TranslatedMark %STR_BODY("膣：欲情", 实验对象)%を见せつけくねくねと腰を振る%ANAME(实验对象)%に、豚は兴奋しのしかかった
+			PRINTFORML 对于%ANAME(实验对象)%来说，被「老爷」这样「爱着」，就是最大的快乐……
+			;TranslatedMark 「旦那样」に「爱して」いただけることが、%ANAME(实验对象)%にとっては最高の悦びとなっている……
+			PRINTFORML 不久催眠解除了，%ANAME(实验对象)%对自己所做的荒唐事而变得半狂乱……
+			;TranslatedMark やがて催眠は解け、%ANAME(实验对象)%は己のしたことのとんでもなさに半狂乱になった……
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 性交, 奉仕, 精爱, Ｖ, Ａ, Ｍ, 兽奸, Ｖ性交, Ａ性交", "处女丧失, 膣内射精, Ａ处女丧失, 接吻丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("豚"), "豚の阴茎", "豚", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 性交, 奉仕, 精爱, Ｖ, Ａ, Ｍ, 兽奸, Ｖ性交, Ａ性交", "处女丧失, 膣内射精, Ａ处女丧失, キス丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("豚"), "豚のペニス", "豚", "", "人体实验"
+	CASE 501
+		IF 士官フラグ
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 5)
+			PRINTFORML %ANAME(实验对象)%协助自体生殖实验
+			;TranslatedMark %ANAME(实验对象)%は自ら生殖の实验に协力している
+			PRINTFORML %ANAME(实验对象)%的阴茎上安装了飞机杯，毫不留情地榨取精液
+			;TranslatedMark %ANAME(实验对象)%のペニスにはオナホールが取り付けられ、容赦なく精液を榨り取っていく
+			PRINTFORML 吐出的白浊通过细管，不是向其他地方，而是注入了%ANAME(实验对象)%自身的%STR_BODY("膣：感度", 实验对象)%
+			;TranslatedMark 吐き出された白浊は细い管を通り、他ならぬ%ANAME(实验对象)%自身の%STR_BODY("膣：感度", 实验对象)%へと注がれていく
+			PRINTFORML 对于孕育和被孕育的快感，%ANAME(实验对象)%感到浑身苦闷……
+			;TranslatedMark 孕ませ、孕ませられる快感に、%ANAME(实验对象)%は身闷えしている……
+		ELSE
+			;(画像パッチ)
+			CALL 画像表示(实验对象, 2, 4)
+			PRINTFORML %ANAME(实验对象)%是生殖实验的实验台
+			;TranslatedMark %ANAME(实验对象)%は生殖の实验台にされている
+			PRINTFORML %ANAME(实验对象)%的阴茎上安装了飞机杯，毫不留情地榨取精液
+			;TranslatedMark %ANAME(实验对象)%のペニスにはオナホールが取り付けられ、容赦なく精液を榨り取っていく
+			PRINTFORML 吐出的白浊通过细管，不是向其他地方，而是注入了%ANAME(实验对象)%自身的%STR_BODY("膣：感度", 实验对象)%
+			;TranslatedMark 吐き出された白浊は细い管を通り、他ならぬ%ANAME(实验对象)%自身の%STR_BODY("膣：感度", 实验对象)%へと注がれていく
+			PRINTFORML 对于孕育和被孕育的快感，%ANAME(实验对象)%感到浑身苦闷……
+			;TranslatedMark 孕ませ、孕ませられる快感に、%ANAME(实验对象)%は身闷えしている……
+		ENDIF
+		CALL FUCK_SP(实验对象, "欲望, 精爱, 射精, Ｃ, Ｖ, Ｖ性交", "膣内射精, 处女丧失", 势力番号, GET_ID(实验对象), "", "实验器具", "", "人体实验")
+	CASE 601
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 3, 4)
+		PRINTFORML 在实验室的灯光下，回响着以大字固定在基座上的%ANAME(实验对象)%的悲痛的娇声
+		;TranslatedMark 实验室のライトの下で、大の字で台座に固定された%ANAME(实验对象)%の悲痛な娇声が响いている
+		PRINTFORML %ANAME(实验对象)%的阴核上安装着刷状的手臂，伴随着强烈的震动，毫不留情地进行着攻击
+		;TranslatedMark %ANAME(实验对象)%の阴核にはブラシ状のアームが取り付けられており、激しい振动と共に容赦なくシゴいている
+		PRINTFORML 对于涂了药而格外凸起敏感点的毫不留情的刺激，%ANAME(实验对象)%的大脑一片空白，只能不停颤抖
+		;TranslatedMark 药を涂られてビンビンになった突起への容赦のない刺激に、%ANAME(实验对象)%は头が真っ白になってガクガク震える
+		PRINTFORML 住手！原谅我！无视着一边潮吹一边尖叫的%ANAME(实验对象)%，外来人记录着那个样子
+		;TranslatedMark やめて！ゆるして！と潮を吹きながら绝叫する%ANAME(实验对象)%を无视して、外来人たちはその样子を记录している
+		PRINTFORML 不久，在连续的高潮中，%ANAME(实验对象)%终于失去了意识
+		;TranslatedMark やがて绝顶の连续で%ANAME(实验对象)%はとうとう气を失ってしまった
+		CALL FUCK_SP(实验对象, "欲望, 欲望, Ｃ, Ｃ, Ｃ, Ｃ", "", 势力番号)
+	CASE 602
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML %ANAME(实验对象)%被外来人包围着，在床上疯狂的自慰着
+		;TranslatedMark %ANAME(实验对象)%は外来人たちに围まれながら床の上で身闷えしつつ梦中でオナニーをしている
+		PRINTFORML 被注入了诱发快乐的纳米机器的%ANAME(实验对象)%，大脑被快乐浸染，手指不停地玩弄着秘所
+		;TranslatedMark 快乐诱发ナノマシンを注入された%ANAME(实验对象)%は、头が快乐で染まってしまい秘所を弄る指が止まらなくなっている
+		PRINTFORML 无论如何用理性来克制，也无法抵挡强烈的快乐，%ANAME(实验对象)%流着眼泪，疯狂地挣扎着
+		;TranslatedMark 何とか理性でこらえようとするも强烈な快乐には抗えず、%ANAME(实验对象)%は泪を流しながら无样にヨガリ狂っている
+		PRINTFORML 但是，纳米机器的调整似乎出现了错误，不久后，%ANAME(实验对象)%就因为绝顶而潮吹着，并且无法停止
+		;TranslatedMark しかしナノマシンの调整が间违っていたようで、やがて%ANAME(实验对象)%は绝顶と潮吹きが止まらなくなってしまった
+		CALL FUCK_SP(实验对象, "自慰, 自慰, 自慰, 欲望, 欲望, Ｃ, Ｃ, Ｃ, Ｂ", "", 势力番号)
+	CASE 603
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML 在实验室的灯光下，固定在手术床上的%ANAME(实验对象)%的呻吟声回响着
+		;TranslatedMark 实验室のライトの下で、寝台に固定された%ANAME(实验对象)%のあられもない声が响いている
+		PRINTFORML 围绕在手术床上的外来人们用毛笔抚摩着%ANAME(实验对象)%的肌肤，她随之扭动身体发出娇声
+		;TranslatedMark 寝台を围んだ外来人たちが笔で%ANAME(实验对象)%の肌を抚でると、それに合わせて彼女は身をくねらせ娇声を上げる
+		PRINTFORML 对于因肉体改造而变得比通常敏感几百倍的%ANAME(实验对象)%来说，光是这样的刺激就能让大脑一片空白，只留下快乐在奔走
+		;TranslatedMark 肉体改造で通常の何百倍にも敏感になっている%ANAME(实验对象)%にとって、それだけで头が真っ白になる快乐が走る
+		PRINTFORML 因为太过快乐，%ANAME(实验对象)%不成人样的潮吹着，死气白赖地要着阴茎，但是被他们无视，继续爱抚
+		;TranslatedMark あまりの快乐に%ANAME(实验对象)%は无样に潮を吹いてあられもなくペニスをねだるが、彼らは无视して爱抚を续ける
+		PRINTFORML 持续不断的绝顶着的%ANAME(实验对象)%失去了理智。他们失去了兴趣，被丢到了牢房里
+		;TranslatedMark 绝え间なく绝顶し续け%ANAME(实验对象)%が正气を失うと、彼らは兴味を失い、牢へ投げ舍てられた
+		CALL FUCK_SP(实验对象, "欲望, 欲望, 欲望, 欲望, Ｃ, Ｃ, Ｂ", "", 势力番号)
+	CASE 604
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		IF 士官フラグ
+			PRINTFORML %ANAME(实验对象)%正在协助新型头部装置的实验
+			;TranslatedMark %ANAME(实验对象)%は新型ヘッドギアデバイスのテストに协力している11
+			PRINTFORML 从装置里流出来的电流操纵着%ANAME(实验对象)%的肉体，使她毫不留情地玩弄着秘部和乳房
+			;TranslatedMark ヘッドギアから流れる电流が%ANAME(实验对象)%の肉体を操り、秘部や乳房を容赦なく弄らせる
+			PRINTFORML 对于这种既是自慰又不是自慰的全新感觉，%ANAME(实验对象)%多次绝顶
+			;TranslatedMark 自慰でありながら自慰でない全く新しい感觉に、%ANAME(实验对象)%は何度も绝顶している
+		ELSE
+			PRINTFORML %ANAME(实验对象)%被作为新型头部装置的实验台
+			;TranslatedMark %ANAME(实验对象)%は新型ヘッドギアデバイスの实验台にされている
+			PRINTFORML 从装置里流出来的电流操纵着%ANAME(实验对象)%的肉体，使她毫不留情地玩弄着秘部和乳房
+			;TranslatedMark ヘッドギアから流れる电流が%ANAME(实验对象)%の肉体を操り、秘部や乳房を容赦なく弄らせる
+			PRINTFORML 对于这种既是自慰又不是自慰的莫名其妙的感觉，使得%ANAME(实验对象)%多次绝顶
+			;TranslatedMark 自慰でありながら自慰でない得体の知れない感觉に、%ANAME(实验对象)%は何度も绝顶してしまう
+		ENDIF
+		PRINTFORML 不久%ANAME(实验对象)%被解放了，不知是不是后遗症，一直在玩弄着自己的身体……
+		;TranslatedMark やがて%ANAME(实验对象)%は解放されたが、后遗症なのか、いつまでもその身体を弄り续けていた……
+		CALL FUCK_SP(实验对象, "欲望, 自慰, 自慰, Ｃ, Ｃ, Ｂ", "", 势力番号)
+	CASE 611
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML %ANAME(实验对象)%被外来人包围，在地板上装模作样地发出娇声
+		;TranslatedMark %ANAME(实验对象)%は外来人に围まれながら床の上であられもない恰好をして娇声を上げている
+		PRINTFORML 胯股之间长着漂亮的男根，%ANAME(实验对象)%一边垂涎欲滴一边专心地撸动着
+		;TranslatedMark その股间には立派な男根が生えており、%ANAME(实验对象)%はだらしなく涎を垂らしながら梦中でソレをしごいている
+		PRINTFORML 看到像猴子一样自慰的%ANAME(实验对象)%的样子，外来人确信实验成功并互相点头
+		;TranslatedMark 猿のようにオナニーを续けている%ANAME(实验对象)%の样子を见て、外来人たちは实验の成功を确信し颔きあっている
+		PRINTFORML 被改造了身体的愤怒和屈辱都被快乐冲刷掉了的%ANAME(实验对象)%，在那之后也继续肆无忌惮地散布着淫水和精液
+		;TranslatedMark 体を改造された怒りも屈辱も快乐に洗い流された%ANAME(实验对象)%は、その后も无样に潮と精液をまき散らし续けた
+		TALENT:(实验对象):性别 = 2
+		CALL FUCK_SP(实验对象, "自慰, 自慰, 射精, 射精, 欲望, Ｃ, Ｃ, Ｂ", "", 势力番号)
+		CALL COLOR_PRINT(@"%ANAME(实验对象)%はふたなりになった", カラー_ピンク)
+		PRINTFORML
+	CASE 612
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML %ANAME(实验对象)%被绑成万岁的样子，颤抖着发出娇声
+		;TranslatedMark %ANAME(实验对象)%は万歳の格好で拘束されながらガクガクと震えて娇声を上げている
+		PRINTFORML 胯股之间长着漂亮的男根，被安装在榨精机上，毫不留情地榨取精液
+		;TranslatedMark その股间には立派な男性器が生やされており、榨精机に取り付けられて容赦なく精液を榨り取られている
+		PRINTFORML 面对未知的快感，%ANAME(实验对象)%的理性立刻崩溃，发出一声惊叫，摆动着腰射精
+		;TranslatedMark 未知の快感にすぐに%ANAME(实验对象)%の理性は崩れ去り、あられもない声を上げて腰を振り射精してしまっている
+		PRINTFORML 外来的人们确信实验成功，兴高采烈，对用颤抖的声音求饶的%ANAME(实验对象)%继续进行更激烈的榨精
+		;TranslatedMark 外来人たちは实验の成功を确信して喜び、震える声で许しを请う%ANAME(实验对象)%に对して更に激しい榨精を续行した
+		PRINTFORML 被榨取的精液和媚药混合后，注入了%ANAME(实验对象)%的嘴里
+		;TranslatedMark たっぷりと榨り取られた精液は媚药と混ぜられると、%ANAME(实验对象)%の口へと流し込まれた
+		TALENT:(实验对象):性别 = 2
+		CALL FUCK_SP(实验对象, "射精, 射精, 射精, 欲望, Ｍ, 精爱, 口淫", "キス丧失, 口内射精", 势力番号, GET_ID(实验对象), "实验器具", "", "", "人体实验")
+		CALL COLOR_PRINT(@"%ANAME(实验对象)%はふたなりになった", カラー_ピンク)
+		PRINTFORML
+	CASE 621
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML 被剥光的%ANAME(实验对象)%被大字拘束在台座上，一边扭动身体一边喘息
+		;TranslatedMark 裸に剥かれた%ANAME(实验对象)%は台座の上に大の字で拘束されながら身をよじらせて喘いでいる
+		PRINTFORML 在她的两侧胸部安装了榨乳机，伴随着振动声强烈地刺激着乳房，榨取母乳
+		;TranslatedMark その两胸には榨乳机が取り付けられており、振动音と共に激しく乳房を刺激して母乳を榨り取っている
+		PRINTFORML 经过改造的%ANAME(实验对象)%的胸部喷出大量的乳汁，在罐中已经储存了好几升的牛奶
+		;TranslatedMark 改造された%ANAME(实验对象)%の胸からは大量の母乳が喷出し、タンクには既に何ℓものミルクが贮まっている
+		PRINTFORML %ANAME(实验对象)%在不断的刺激下无法停止高潮，一边喘着气一边无法激烈地潮吹着
+		;TranslatedMark %ANAME(实验对象)%は绝え间なく与えられる刺激に绝顶から降りられず、ヒィヒィと喘ぎながら无样に潮を吹いている
+		PRINTFORML 在被榨到极限从挤奶机中解放出来之后，%ANAME(实验对象)%的身体被他们玩弄得一塌糊涂
+		;TranslatedMark 限界まで榨り取られ榨乳机から解放された后も、%ANAME(实验对象)%はそのだらしない体を彼らによって散々弄ばれた
+		CALL FUCK_SP(实验对象, "喷乳, 喷乳, 喷乳, 欲望, Ｃ, Ｖ, Ｂ, Ｂ, Ｂ, Ｍ, Ａ", "", 势力番号)
+	CASE 622
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 3, 4)
+		PRINTFORML 在实验室的灯光下，回响着以大字固定在基座上的%ANAME(实验对象)%的悲痛的娇声
+		;TranslatedMark 实验室のライトの下で、大の字で台座に固定された%ANAME(实验对象)%の悲痛な娇声が响いている
+		PRINTFORML %ANAME(实验对象)%的乳头上安装着刷状的手臂，伴随着强烈的震动，毫不留情地进行着攻击
+		;TranslatedMark %ANAME(实验对象)%の乳首にはブラシ状のアームが取り付けられており、激しい振动と共に容赦なくシゴいている
+		PRINTFORML 对于涂了药而格外凸起敏感点的毫不留情的刺激，%ANAME(实验对象)%的大脑一片空白，只能不停颤抖
+		;TranslatedMark 药を涂られてビンビンになった突起への容赦のない刺激に、%ANAME(实验对象)%は头が真っ白になってガクガク震える
+		PRINTFORML 住手！原谅我！无视着一边潮吹一边尖叫的%ANAME(实验对象)%，外来人记录着那个样子
+		;TranslatedMark やめて！ゆるして！と潮を吹きながら绝叫する%ANAME(实验对象)%を无视して、外来人たちはその样子を记录している
+		PRINTFORML 不久，在连续的高潮中，%ANAME(实验对象)%终于失去了意识
+		;TranslatedMark やがて绝顶の连续で%ANAME(实验对象)%はとうとう气を失ってしまった
+		CALL FUCK_SP(实验对象, "欲望, 欲望, Ｂ, Ｂ, Ｂ, Ｂ", "", 势力番号)
+	CASE 623
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 4)
+		PRINTFORML %ANAME(实验对象)%在手脚被固定的状态下，乳头被阴茎插入，发出喘息声
+		;TranslatedMark %ANAME(实验对象)%は手足を固定された状态でニプルにペニスをねじ込まれて喘ぎ声を上げている
+		PRINTFORML 那个乳房被改造了，乳头可以扩大到很大，深深地吮吸着外来人们的阴茎
+		;TranslatedMark その乳房は改造されており、乳首は大きく広がり外来人たちのペニスを深々と咥えこんでいる
+		PRINTFORML %ANAME(实验对象)%一边对自己身体的变化感到恐惧，一边又因为胸口散发出的难以抗拒的快乐而不由自主地发出喘息声
+		;TranslatedMark %ANAME(实验对象)%は自身の体の变化に恐怖しながらも、胸から広がる抗い难い快乐に思わず喘ぎ声を上げてしまう
+		PRINTFORML 就像在使用极上的飞机杯一样，他们很快到达了极限，毫不客气地射精在%ANAME(实验对象)%的胸部
+		;TranslatedMark 极上のオナホの样な缔め付けに、彼らはすぐに限界を迎えて何の远虑もなく%ANAME(实验对象)%の胸の中に射精した
+		CALL FUCK_SP(实验对象, "欲望, 精爱,Ｃ, Ｂ, Ｂ, Ｂ", "", 势力番号)
+	CASE 631
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 3, 4)
+		PRINTFORML %ANAME(实验对象)%的脚以大开腿的姿势被固定在床上，被检查着身体
+		;TranslatedMark %ANAME(实验对象)%は寝台に足を大股开きの格好で固定されながら体を调べられている
+		PRINTFORML 从激烈痉挛的%ANAME(实验对象)%的胯股之间，被机械强行抽出来的子宫滴落着液体
+		;TranslatedMark 激しく痉挛している%ANAME(实验对象)%の股间からは机械によって无理矢理引き拔かれた子宫がボロンと垂れている
+		PRINTFORML 外来者无视%ANAME(实验对象)%的呜咽声，观察子宫，给予刺激调查其反应
+		;TranslatedMark 外来人たちは呜咽を上げている%ANAME(实验对象)%を无视して子宫を观察し、刺激を与えてはその反应を调查している
+		PRINTFORML 为了弄清她和外面的女人的不同之处，外来人抓住子宫，将机器硬塞进胎里
+		;TranslatedMark そして外の女との违いを详细に调べるために、むき出しの子宫を掴むと胎内へと机械を无理矢理ねじ込んだ
+		PRINTFORML %ANAME(实验对象)%因为过度的刺激而失去知觉，他们毫不在乎地继续玩弄子宫
+		;TranslatedMark あまりの刺激に气を失った%ANAME(实验对象)%に构うことなく、彼らは延々とその子宫を弄り续けた
+		CALL FUCK_SP(实验对象, "欲望, 苦痛快乐, 被虐, Ｖ, Ｖ, Ｖ, Ｖ性交", "处女丧失", 势力番号, , "", "机械", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 苦痛快乐, マゾ, Ｖ, Ｖ, Ｖ, Ｖ性交", "处女丧失", 势力番号, , "", "机械", "", "人体实验"
+	CASE 632
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 3, 4)
+		PRINTFORML 不停地被机械调教的%ANAME(实验对象)%在地上一边滚一边颤抖
+		;TranslatedMark 休みなく机械调教をされた%ANAME(实验对象)%は地べたに转がりながら震えている
+		PRINTFORML 被注射了大量媚药的%ANAME(实验对象)%，偶尔身体会痉挛一下，因为回忆起了被铭刻在身体里的快乐而达到了高潮
+		;TranslatedMark 大量の媚药を投与された%ANAME(实验对象)%は、时折ビクンビクンと体を痉挛させて刻まれた快乐を思い出して绝顶する
+		PRINTFORML 蜜壶一边滴落着爱液，一边松松垮垮地打开，连子宫口都露出来了
+		;TranslatedMark 蜜壶は爱液を垂らしながらパクパクとだらしなく开ききっており、子宫口まで丸见えになってしまっている
+		PRINTFORML 但是外来者似乎对%ANAME(实验对象)%的这种现象不感兴趣，平静地完成了下一台机器的调整，重新开始了调教实验
+		;TranslatedMark しかし外来人はそんな%ANAME(实验对象)%にも兴味なさそうに淡々と次の机械の调整を终えると、调教实验を再开した
+		PRINTFORML %ANAME(实验对象)%比起恐惧和痛苦，更期待的是下一次被给予的快乐♥浮现在脑海里
+		;TranslatedMark %ANAME(实验对象)%はもはや恐怖や苦痛よりも次に与えられるであろう快乐に期待して目に♥を浮かべていた
+		CALL FUCK_SP(实验对象, "欲望, 欲望, 欲望, 紧缚, 苦痛快乐, 被虐, Ｖ, Ｖ, Ｖ, Ｖ, Ｃ, Ｂ, Ａ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失", 势力番号, , "", "机械", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 欲望, 欲望, 紧缚, 苦痛快乐, マゾ, Ｖ, Ｖ, Ｖ, Ｖ, Ｃ, Ｂ, Ａ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失", 势力番号, , "", "机械", "", "人体实验"
+	CASE 641
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 3, 4)
+		PRINTFORML 以双手双脚都被捆在地上的姿态被拘束着进行了尻穴调教，%ANAME(实验对象)%发出了不成声音的声音
+		;TranslatedMark 四つん这いの格好で拘束されたまま尻穴调教をされて、%ANAME(实验对象)%は声にならない声を上げている
+		PRINTFORML %ANAME(实验对象)%的尻穴被用皮带紧紧固定，内部用刷子激烈地擦拭着
+		;TranslatedMark %ANAME(实验对象)%の尻穴はベルトでぱっくりと固定されており、内部をブラシでゴシゴシと激しくしごかれている
+		PRINTFORML 对于肠道内的感觉被敏锐地改造的%ANAME(实验对象)%来说，那是一种能直接冲击到大脑的冲击
+		;TranslatedMark 肠内の感觉を锐敏にを改造されていた%ANAME(实验对象)%にとって、それは脑天まで弹ける样な冲击となって袭い挂かる
+		PRINTFORML 即使%ANAME(实验对象)%潮吹，调教也毫不留情地继续着，%ANAME(实验对象)%在过度的刺激下反复昏迷和清醒。
+		;TranslatedMark %ANAME(实验对象)%が潮を吹いても调教は容赦なく续き、%ANAME(实验对象)%はあまりの刺激に气绝と觉醒を缲り返した
+		PRINTFORML 实验后，%ANAME(实验对象)%露出阿黑颜趴在地上，尻穴还一直张开着
+		;TranslatedMark 实验后、アヘ颜を晒して无样に地べたに转がる%ANAME(实验对象)%の尻穴はだらしなく开きっぱなしになっていた
+		CALL FUCK_SP(实验对象, "欲望, 欲望, 精爱, 苦痛快乐, 被虐, Ａ, Ａ, Ａ, Ａ, Ａ性交", "Ａ处女丧失", 势力番号, , @"", "机械", "", "人体实验")
+		;TranslatedMark 实验对象, "欲望, 欲望, 精爱, 苦痛快乐, マゾ, Ａ, Ａ, Ａ, Ａ, Ａ性交", "Ａ处女丧失", 势力番号, , @"", "机械", "", "人体实验"
+	CASE 651
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 3, 4)
+		PRINTFORML 在实验室的灯光下，回响着以大字固定在基座上的%ANAME(实验对象)%的悲痛的娇声
+		;TranslatedMark 实验室のライトの下で、大の字で台座に固定された%ANAME(实验对象)%の悲痛な娇声が响いている
+		PRINTFORML %ANAME(实验对象)%的尿道里插入了细细的刷子，在它的内部毫不留情地刺激着
+		;TranslatedMark %ANAME(实验对象)%の尿道には细いブラシが插入されており、その内部を容赦なくシゴいている
+		PRINTFORML 被注入药物后变得敏感的尿道受到毫不留情的刺激，%ANAME(实验对象)%的大脑一片空白，只能不停颤抖
+		;TranslatedMark 药を注入されて敏感になった尿道への容赦のない刺激に、%ANAME(实验对象)%は头が真っ白になってガクガク震える
+		PRINTFORML 住手！原谅我！无视着一边潮吹一边尖叫的%ANAME(实验对象)%，外来人记录着那个样子
+		;TranslatedMark やめて！ゆるして！と绝叫する%ANAME(实验对象)%を无视して、外来人たちはその样子を记录している
+		PRINTFORML 当刷子从失去知觉的%ANAME(实验对象)%身上拔出时，从张开的尿道里喷出了尿液
+		;TranslatedMark やがて气を失ってしまった%ANAME(实验对象)%からブラシが引き拔かれると、ぽっかり开いた尿道から势いよく尿が喷き出た
+		CALL FUCK_SP(实验对象, "欲望, 欲望, Ｕ, Ｕ, Ｕ, Ｕ ,苦痛快乐", "", 势力番号)
+		EXP:实验对象:失禁经验 += 2
+	CASE 711
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 3, 4)
+		PRINTFORML 在实验室的灯光下，回响着以大字固定在基座上的%ANAME(实验对象)%的悲痛的娇声
+		;TranslatedMark 实验室のライトの下で、大の字で台座に固定された%ANAME(实验对象)%の悲痛な娇声が响いている
+		PRINTFORML %ANAME(实验对象)%的龟头上安装着刷状的手臂，伴随着强烈的震动，毫不留情地进行着攻击
+		;TranslatedMark %ANAME(实验对象)%の龟头にはブラシ状のアームが取り付けられており、激しい振动と共に容赦なくシゴいている
+		PRINTFORML 对于涂了药而格外凸起敏感点的毫不留情的刺激，%ANAME(实验对象)%的大脑一片空白，只能不停颤抖
+		;TranslatedMark 药を涂られてビンビンになった突起への容赦のない刺激に、%ANAME(实验对象)%は头が真っ白になってガクガク震える
+		PRINTFORML 住手！原谅我！无视着一边潮吹一边尖叫的%ANAME(实验对象)%，外来人记录着那个样子
+		;TranslatedMark やめて！ゆるして！と潮を吹きながら绝叫する%ANAME(实验对象)%を无视して、外来人たちはその样子を记录している
+		PRINTFORML 不久，在连续的高潮中，%ANAME(实验对象)%终于失去了意识
+		;TranslatedMark やがて绝顶の连续で%ANAME(实验对象)%はとうとう气を失ってしまった
+		CALL FUCK_SP(实验对象, "欲望, 欲望, 射精, Ｃ, Ｃ, Ｃ, Ｃ", "", 势力番号)
+	CASE 712
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 2, 5)
+		PRINTFORML %ANAME(实验对象)%被外来人包围，在地板上装模作样地发出娇声
+		;TranslatedMark %ANAME(实验对象)%は外来人に围まれながら床の上であられもない恰好をして娇声を上げている
+		PRINTFORML 胯股之间长着漂亮的男根，%ANAME(实验对象)%一边垂涎欲滴一边专心地撸动着
+		;TranslatedMark 男根を改造され超感度にされた%ANAME(实验对象)%はだらしなく涎を垂らしながら梦中でソレをしごいている
+		PRINTFORML 看到像猴子一样自慰的%ANAME(实验对象)%的样子，外来人确信实验成功并互相点头
+		;TranslatedMark 猿のようにオナニーを续けている%ANAME(实验对象)%の样子を见て、外来人たちは实验の成功を确信し颔きあっている
+		PRINTFORML 被改造了身体的愤怒和屈辱都被快乐冲刷掉了的%ANAME(实验对象)%，在那之后也继续肆无忌惮地散布着淫水和精液
+		;TranslatedMark 体を改造された怒りも屈辱も快乐に洗い流された%ANAME(实验对象)%は、その后も无样に潮と精液をまき散らし续けた
+		CALL FUCK_SP(实验对象, "自慰, 自慰, 射精, 射精, 欲望, Ｃ, Ｃ, Ｂ", "", 势力番号)
+	CASE 751
+		;(画像パッチ)
+		CALL 画像表示(实验对象, 3, 4)
+		PRINTFORML 在实验室的灯光下，回响着以大字固定在基座上的%ANAME(实验对象)%的悲痛的娇声
+		;TranslatedMark 实验室のライトの下で、大の字で台座に固定された%ANAME(实验对象)%の悲痛な娇声が响いている
+		PRINTFORML %ANAME(实验对象)%的尿道里插入了细细的刷子，在它的内部毫不留情地刺激着
+		;TranslatedMark %ANAME(实验对象)%の尿道には细いブラシが插入されており、その内部を容赦なくシゴいている
+		PRINTFORML 对注入药物变得各位敏感的肉棒内部毫不留情的刺激，%ANAME(实验对象)%的大脑一片空白，只能不停颤抖
+		;TranslatedMark 药を注入されてビンビンになった肉棒内部への容赦のない刺激に、%ANAME(实验对象)%は头が真っ白になってガクガク震える
+		PRINTFORML 住手！原谅我！无视着一边痉挛一边尖叫的%ANAME(实验对象)%，外来人记录着那个样子
+		;TranslatedMark やめて！ゆるして！とペニスを痉挛させながら绝叫する%ANAME(实验对象)%を无视して、外来人たちはその样子を记录している
+		PRINTFORML 当刷子从失去知觉的%ANAME(实验对象)%身上拔出时，从张开的尿道里喷出了尿液
+		;TranslatedMark やがて气を失ってしまった%ANAME(实验对象)%からブラシが引き拔かれると、ぽっかり开いた尿道から势いよく尿が喷き出た
+		CALL FUCK_SP(实验对象, "欲望, 欲望, Ｃ, Ｕ, Ｕ, Ｕ ,苦痛快乐", "", 势力番号)
+		EXP:实验对象:失禁经验 += 2
+ENDSELECT
+
+;-------------------------------------------------
+;战略フェイズ终了时の「研究施设」本试验の处理
+;-------------------------------------------------
+@LaboGAIRAI_TRYexperiment_MAINexamination(实验对象)
+#DIM 实验对象
+#DIM 被实验对象
+
+被实验对象 = 被对象者:实验对象:0
+
+IF 外来人に监禁:被实验对象:0 == 0
+	PRINTFORML 因为没有%ANAME(被实验对象)%，所以和%ANAME(实验对象)%的交配实验中止了
+	;TranslatedMark %ANAME(被实验对象)%がいないため、%ANAME(实验对象)%との交配实验は中止されました
+	RETURN
+ENDIF
+
+;(画像パッチ)
+CALL 画像表示(实验对象, 2, 5)
+CALL 画像表示(被实验对象, 2, 5)
+PRINTFORML 外来人为了生产更优秀的生命体，决定将%ANAME(实验对象)%和%ANAME(被实验对象)%进行交配
+;TranslatedMark 外来人たちはより优秀な生命体を生产するため、%ANAME(实验对象)%と%ANAME(被实验对象)%を交配することにした
+PRINTFORML %ANAME(被实验对象)%双手双脚被固定在实验台上，而%ANAME(实验对象)%以压在上面的姿势结合在了一起
+;TranslatedMark %ANAME(被实验对象)%が四つん这いに固定され、%ANAME(实验对象)%はその上にのしかかる体势で接合された
+PRINTFORML 被药物提升到极限的%ANAME(被实验对象)%的肉壶，为了榨取精液而勒紧了%ANAME(实验对象)%的肉棒
+;TranslatedMark 药品によって极限まで昂った%ANAME(被实验对象)%の肉壶は、精液を榨り取ろうと%ANAME(实验对象)%の肉棒を缔め付けている
+PRINTFORML 研究人员用粗壮的器具刺激了%ANAME(实验对象)%的前列腺，%ANAME(实验对象)%边呻吟边在%ANAME(被实验对象)%中释放出了精液
+;TranslatedMark さらに研究员が太い器具で%ANAME(实验对象)%の前立腺を刺激すると、%ANAME(实验对象)%はうめき声をあげながら%ANAME(被实验对象)%の中に精を放った
+
+CALL FUCK(实验对象, "欲望, 射精, 射精, Ｃ, Ｃ, Ａ, 性交, Ｖ插入, Ａ插入", "童贞丧失, Ａ处女丧失", 0, "", "榨精用器具", @"%ANAME(被实验对象)%的阴道", "人体实验")
+;TranslatedMark 实验对象, "欲望, 射精, 射精, Ｃ, Ｃ, Ａ, 性交, Ｖ插入, Ａ插入", "童贞丧失, Ａ处女丧失", 0, "", "榨精用器具", @"%ANAME(被实验对象)%の膣", "人体实验"
+CALL FUCK(被实验对象, "欲望, 奉仕, 精爱, 性交, Ｃ, Ｖ, Ｖ, Ａ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 肠内射精, 膣内射精", GET_ID(实验对象), "", ANAME(实验对象), "", "人体实验")
+
+SP_TRAIN_COUNT:实验对象:特殊势力_外来人 ++
+SP_TRAIN_COUNT:被实验对象:特殊势力_外来人 ++
+RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) ++
+COOLTIME:实验对象:0 = MAX(COOLTIME:实验对象:0 - 1 , 0)
+COOLTIME:被实验对象:0 = MAX(COOLTIME:被实验对象:0 - 1 , 0)

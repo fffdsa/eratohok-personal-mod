@@ -1,0 +1,127 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_DAIJOBU_DANGER_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_DAIJOBU_DANGER_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_DAIJOBU_DANGER(对象)
+#DIM 对象
+PRINTFORML 探索的时候、遇到了一个穿着白衣看起来很可疑的人
+PRINTFORML \@ (IS_MALE(对象) || (CONFIG:202 == 1 && TALENT:对象:0 == 1)) ? 她 # 他\@自称是医生、问能不能配合他做个实验
+PRINTFORML 很奇怪、不知为何有种奇妙的说服力
+PRINTFORMW 怎么办？
+
+PRINTL
+CALL ASK_YN("接受", "拒绝")
+IF RESULT == 1
+	PRINTFORML 不行、果然还是不想参与这种可疑的实验
+	PRINTFORMW %ANAME(对象)%果断拒绝后离开了
+	RETURN 1
+ENDIF
+
+PRINTFORML 有趣
+PRINTFORML 于是答应了接受实验
+PRINTFORMW 博士见状高兴的手足舞蹈、拉着%ANAME(对象)%的手腕就往附近的小屋跑去
+PRINTFORML
+PRINTFORML 昏暗的小屋中坐在椅子上的%ANAME(对象)%头上戴着一个奇怪的装置
+PRINTFORML 因为什么都看不见所以感觉很不安、而且还被皮带给固定了无法动弹
+PRINTFORML 博士打开一个开关之后眼前变得一片空白、%ANAME(对象)%失去了意识
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF IS_FEMALE(对象)
+
+	IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+		PRINTFORML
+		PRINTFORML 失去意识的%ANAME(对象)%，正被博士尽情玩弄着身体
+		PRINTFORML 一根手指也无法移动的%ANAME(对象)%完全变成了等身人偶，毫无抵抗地被摆成各种姿势
+		PRINTFORML 就算被胡乱揉捏胸部也不会反抗，%ANAME(对象)%%STR_BODY("胸", 对象)%在博士手中被捏成各种各样的形状
+		PRINTFORML 博士抬起%ANAME(对象)%的一条腿，秘部紧紧压向%ANAME(对象)%的股间，沉醉地前后活动地腰部
+		PRINTFORML 身体显然还留有感觉的%ANAME(对象)%渐渐热了起来，分泌的爱液在摩擦时发出奇妙的声响
+		PRINTFORML 阴蒂和乳头也慢慢充血变硬，每次被触碰时都令%ANAME(对象)% 的身体猛地一震
+		PRINTFORML 随着身体中快感的积聚，%ANAME(对象)%泛红的肌肤被汗水所覆盖，微微颤抖得好像随时都能高潮一样
+		PRINTFORML 看到时机已到的博士加大着身体的动作，然后悄悄关上了装置的开关，压抑在身体中的快感一瞬间向%ANAME(对象)%的意识袭来
+		PRINTFORML 陷入无比的高潮的%ANAME(对象)%立刻从床上弹起，体液从所有洞穴中喷涌而出，整个人像触电般抽搐了起来
+		PRINTFORMW 看着因过分的快感而失去意识的%ANAME(对象)%，博士再一次打开装置，开始进行起下一轮的玩弄……
+		CALL FUCK(对象, "欲望, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 百合", "接吻丧失",0, @"博士的\@RAND:2 ? 阴唇 # 嘴唇\@", "", "", "催眠をかけられながら调教")
+	ELSEIF CONFIG:203
+		PRINTFORML
+		PRINTFORML 不知多久、%ANAME(对象)%醒了过来、看到的却是浑身赤裸的博士挺著勃起的肉棒走向自己
+		PRINTFORML %ANAME(对象)%用力挣脱了束缚、一脚将正想要逃跑的博士踹倒在地
+		PRINTFORMW 在审问后得知了博士使用了催眠装置却没想到%ANAME(对象)%这么快就醒了过来
+		PRINTFORML
+		PRINTFORML %ANAME(对象)%决定惩罚这个罪恶的博士、于是将他捆绑在椅子上
+		PRINTFORML 在博士惊讶的目标中、%ANAME(对象)%说出了惩罚事项「榨精」
+		PRINTFORML 于是%ANAME(对象)%跨坐到了男人身上、用膣穴纳入了男人勃起的肉棒、命令博士自己动起来
+		PRINTFORML 博士向上顶着%ANAME(对象)%、像种狗一般垂著舌头晃动着腰
+		PRINTFORML 小声喘息的%ANAME(对象)%表扬著博士的态度、并要求更加用力奉仕小穴
+		PRINTFORML 博士露出恍惚入迷的表情、然后更加激烈晃动着腰、用力吸吮著%ANAME(对象)%的胸部
+		PRINTFORML 不久后%ANAME(对象)%用脚夹紧了博士的腰让肉棒插入到最深处、命令他直接在膣内射精
+		PRINTFORML 这句话让博士眼中冒着火、紧抱住她的身体、像发狂般激烈的上顶着腰
+		PRINTFORMW 直接顶开子宫口、如同火山喷发般在膣内射出了白浊
+		CALL FUCK(对象, "欲望, 奉仕, 精爱, 性交, Ｃ, Ｖ, Ｂ, Ｖ性交", "处女丧失, 膣内射精", GET_SPERM_ID("医者"), @"博士的\@RAND:2 ? 肉棒 # 嘴唇\@", "博士", "", "被催眠失败后的惩罚榨取")
+	ELSE
+		PRINTFORML
+		PRINTFORML %ANAME(对象)%此时像母狗般垂着舌头、跨坐在椅子上的博士身上摇动着腰
+		PRINTFORML 膣壁被肉棒磨擦着时忍不住的收缩着、紧紧的包裹住肉棒
+		PRINTFORML 博士低声表扬著%ANAME(对象)%那献身的态度
+		PRINTFORML %ANAME(对象)%露出恍惚入迷的表情、然后更加激烈的扭动着淫秽的身体
+		PRINTFORML 不久后博士抓着%ANAME(对象)%的腰把肉棒深深的顶了进去、然后预告着将在小穴里射精做为奨赏
+		PRINTFORML 这句话让%ANAME(对象)%眼含春水、紧抱住他的脖子不停说着淫乱的词语
+		PRINTFORMW 被肉棒撬开子宫口直接对着胎内射出精液的时候、%ANAME(对象)%因为快感而全身颤抖
+		CALL FUCK(对象, "欲望, 奉仕, 精爱, 性交, Ｃ, Ｖ, Ｂ, Ｖ性交", "处女丧失, 膣内射精", GET_SPERM_ID("医者"), @"博士的\@RAND:2 ? 肉棒 # 嘴唇\@", "博士", "", "催眠をかけられながら调教")
+	ENDIF
+
+ELSE
+	PRINTFORML
+	PRINTFORML 坐在椅子上的%ANAME(对象)%向上顶着跨坐在自己身上的博士、像种狗一般垂著舌头晃动着腰
+	PRINTFORML 肉棒每次摩擦膣壁的时候、都会溅出先走汁
+	PRINTFORML 小声喘息的博士表扬著%ANAME(对象)%那献身的态度
+	PRINTFORML %ANAME(对象)%露出恍惚入迷的表情、然后更加激烈晃动着腰、用力吸吮著博士的胸部
+	PRINTFORML 不久后博士用脚夹紧了%ANAME(对象)%的腰让肉棒插入到最深处、命令道膣内射精
+	PRINTFORML 这句话让%ANAME(对象)%眼含春水、紧抱住她的身体、像发狂般激烈的上顶着腰
+	PRINTFORMW 直接顶开子宫口、如同火山喷发般在胎内射出了白浊
+	CALL FUCK(对象, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "博士的嘴唇", "", "博士的膣穴", "被催眠时的调教")
+ENDIF
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF RAND:3 == 0
+	PRINTFORML 实验成功了！
+	PRINTFORML 感觉身体充满了力量
+	PRINTFORML %ANAME(对象)%向博士道谢之后离开了这里
+	CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:100 + 10, 1)
+	CALL PRINT_ADD_EXP(对象, "知略经验值",RAND:100 + 10, 1)
+	CALL PRINT_ADD_EXP(对象, "政治经验值",RAND:100 + 10, 1)
+ELSE
+	PRINTFORML 实验失败了
+	PRINTFORML 一种全身乏力身体力量被抽空的感觉袭来
+	PRINTFORMW 博士赶紧离开了
+	SIF MAXBASE:对象:体力 - 100 < 1000
+		RETURN 1
+	MAXBASE:对象:体力 -= 100
+	CALL ICPRINT(@"体力最大值下降了<100>、变成了<{MAXBASE:对象:体力}>", "W", カラー_注意)
+ENDIF
+IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORMW 全身因沾满各种体液而变得黏糊糊的，但筋疲力尽的%ANAME(对象)%并没有注意到
+ELSEIF IS_FEMALE(对象) && CONFIG:203
+	PRINTFORML 小腹因为子宫被大量的精液填满而微微膨胀着、%ANAME(对象)%用杯子接了点喝了下去
+ELSEIF IS_FEMALE(对象)
+	PRINTFORML 小腹因为子宫被大量的精液填满而微微膨胀着、但是%ANAME(对象)%丝毫没注意到
+ELSE
+	PRINTFORML 射出大量精液之后腰部好像微微变轻了、但是%ANAME(对象)%丝毫没注意到
+ENDIF
+RETURN 1
+

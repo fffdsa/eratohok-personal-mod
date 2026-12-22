@@ -1,0 +1,107 @@
+﻿@KOJO_DAILY_K22_FALL_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K22_FALL_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K22_FALL_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:紫_强力な协力 != 2
+	RETURN 0
+
+SIF CFLAG:对象:外交调教中 == 0
+	RETURN 0
+
+SIF !TALENT:对象:服从
+	RETURN 0
+
+
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K22_FALL_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K22_FALL(对象)
+#DIM 对象
+PRINTFORMW 深夜……
+PRINTFORML 在约定的时间、%ANAME(对象)%来拜访了
+;SHOW_IMAGE ai_k22_e2_1
+CALL SHOW_IMAGE("ai_k22_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 平时%PRONOUN(对象)%不可能穿着的堪称淫荡的服装、现在正在%STR_BODY("身体", 对象)%身上装饰着。
+PRINTFORML 以自己的身体作为代价代替结盟、%ANAME(对象)%做好了充分的准备
+PRINTFORMW 那个成果已经显现出来了吧……
+PRINTFORMW 「今天、我有话想要对%ANAME(MASTER)%说」
+PRINTFORML 像平时一样%ANAME(MASTER)%向%ANAME(对象)%の%STR_BODY("胸：爱抚", 对象)%伸出手来、%PRONOUN(对象)%神情保持不变，自然地说着话
+PRINTFORMW 一直说着、%ANAME(对象)%嬉笑着谈着话
+PRINTFORMW 「起初我只是打算稍微转换一下心情」
+PRINTFORMW 「如果只是稍微玩一玩，势力就会富裕的话、需要钱就来找你似乎也不错」
+PRINTFORMW %STR_BODY("乳首：欲情", 对象)%在薄的几乎透明的布上揉动着、%ANAME(对象)%呼出甜热的吐息
+PRINTFORMW 脸颊变得通红，瞳孔里荡漾着水光
+PRINTFORMW 「但是，这是错误的」
+PRINTFORMW 「%ANAME(MASTER)%绝对不会允许\@ IS_MALE(MASTER) ? 男 # 女 \@这样天真的想法」
+PRINTFORMW 「八云紫会屈服，这种情况之前的我听了会怎么想呢？」
+PRINTFORMW 虽然是讽刺的口气，但声音很明显，依旧是那种带有热气的诱惑的口吻。
+PRINTFORML 她的双腿相互摩擦、%ANAME(MASTER)%自然是注意到了这一点。
+PRINTFORMW 一边说着话，一边回想到现在为止所接受的调教吧。
+PRINTFORML 不仅仅是沉浸在空想中，也要让自己尝到快乐
+PRINTFORMW 这么想的%ANAME(MASTER)%，在%ANAME(对象)%の两腿之间、把手伸进衣服里去。%ANAME(对象)%并没有什么反抗的意愿。
+;SHOW_IMAGE ai_k22_e2_2
+CALL SHOW_IMAGE("ai_k22_e2_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 本来应该保护下半身的内衣、并没有按照%ANAME(MASTER)%的吩咐穿着。
+PRINTFORML 暴露在外的%STR_BODY("膣：感度：媚药", 对象)% 被粘稠的粘糊糊地液体浸湿，触碰就会发出淫荡的声音。
+PRINTFORMW 这是刚才在空气中传来的的雌性气味的来源
+PRINTFORMW 「啊……」
+PRINTFORML 触及自己最重要的部分，%ANAME(对象)%脸上浮现出雌性发情时特有的表情。
+PRINTFORMW 像其展示着手上%PRONOUN(对象)%的汁液、从艳丽的嘴唇中%ANAME(对象)%说出了服从的话语。
+PRINTFORMW 「请使用我、%NAME_FORMAL(对象)%好好的疼爱我、主人样……♥」
+PRINTFORMW 推倒了因被虐行为而颤抖的%ANAME(对象)%按照你所希望的那样疼爱她……
+
+CALL COLOR_PRINTW(@"%ANAME(对象)%发誓效忠了", カラー_注意)
+CALL CHANGE_RELATION_C_TO_C(CFLAG:对象:所属, CFLAG:MASTER:所属, 1500, -1500)
+CALL SET_FAVOR(CFLAG:对象:所属, CFLAG:MASTER:所属, 20000)
+
+CVARSET CFLAG, 6, 0
+
+TALENT:对象:隶属 = 1
+TALENT:对象:チョロイン = 1
+TALENT:对象:倒错的 = 1
+TALENT:对象:自尊心高 = 0
+TALENT:对象:孤高 = 0
+TALENT:对象:难以越过的底线 = 0
+CFLAG:对象:从属度 += 10000
+CFLAG:对象:依存度 += 3000
+
+CFLAG:对象:调教参加フラグ = 1
+CFLAG:对象:调教中归らない = 1
+CFLAG:对象:强制友好化 = 1
+BASE:对象:体力 = MAXBASE:对象:体力
+BASE:对象:气力 = MAXBASE:对象:气力
+FLAG:ターンエンド调教 = 1
+DAILY_CANCEL = 1
+KDVAR:对象:紫_强力な协力 = -1
+RETURN 1

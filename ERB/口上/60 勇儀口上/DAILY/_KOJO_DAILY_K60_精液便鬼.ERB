@@ -1,0 +1,84 @@
+﻿@KOJO_DAILY_K60_FUCKMEAT_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	SETBIT LOCAL,EVENT_TAG_强奸
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K60_FUCKMEAT_RATE(对象)
+#DIM 对象
+RETURN 150
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K60_FUCKMEAT_DECISION(对象)
+#DIM 对象
+
+SIF !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_精液便女)
+	RETURN 0
+
+SIF KDVAR:对象:勇仪_精液便鬼
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K60_FUCKMEAT_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K60_FUCKMEAT(对象)
+#DIM 对象
+
+KDVAR:对象:勇仪_精液便鬼 = 1
+
+PRINTFORML 在地底宴会开始了
+PRINTFORMW 最喜欢喝酒的%ANAME(对象)%、肯定不会不参加
+PRINTFORMW ……但是、现在的立场和之前非常不一样
+PRINTFORMW 「啊哈♥　啊噢♥　啊啊、哈啊、啊咿咿咿♥」
+PRINTFORML 在男人们的吵闹声之中、有着一声娇艳的喘声
+PRINTFORMW 并非其他人、正是%ANAME(对象)%的声音
+PRINTFORML %PRONOUN(对象)%两穴被粗暴地抽插、%STR_BODY("胸：感触：轮奸", 对象)%被男人们欺负着
+PRINTFORMW 在抽送过程中、已经不知道射了多少次的男人们的精液、一边发出噗嗞、噗嗞这样的声音一边从接合处溢出……
+PRINTFORMW 「咿咿咿♥　啊咿、哈咿、啊咿、啊啊♥」
+PRINTFORML %ANAME(对象)%被蒙上双眼、全身被绳捆绑、被夺去了身体的自由
+PRINTFORMW 明明这样的状态完全是在被轮奸、露出平时可靠的样子就像是骗人一样的痴态……
+PRINTFORMW 「哈啊啊♥　好棒、嗯噢♥　鸡鸡、鸡鸡好棒棒♥」
+PRINTFORML 就那么喜欢被强奸吗、被人这样辱骂却点头了
+PRINTFORML 在这里、传说看不到作为鬼之四天王自豪的影子
+PRINTFORMW 现在的%PRONOUN(对象)%、用%STR_BODY("膣：欲情", 对象)%及%STR_BODY("アナル：感度", 对象)%吞吐着肉棒、称作淫乱的精液便女也毫不过分……
+PRINTFORMW 「嗯噢！？　嗯啾噜、咕噗、嗯呼、呐噜唔唔唔唔、嗯呼唔唔唔♥」
+PRINTFORML %ANAME(对象)%想说出被贯穿所带来的快感、但声音突然变得模糊不清
+PRINTFORML 张开着的嘴巴被侵犯、明明正在被摇腰侵犯著、%ANAME(对象)%却很快开始口淫了
+PRINTFORMW 到底露出怎样的表情呢、被蒙上双眼所以看不到、就算口齿不清但听到那个幸福的声音都会明白……
+PRINTFORMW 「嗯、♥　噢、ぐ、嗯姆、嗯咕、嗯呼、嗯噢噢噢噢噢噢噢噢噢噢噢ーーーーーーーッ♥」
+PRINTFORML 不久后侵犯著三穴的男人们射精、%ANAME(对象)%发出叫得像牛一样的声音
+PRINTFORMW 弓著身体、摇著%STR_BODY("胸：性交", 对象)%高潮了
+PRINTFORMW 肉棒拔出后、承受着全部快乐微微震动着的二穴、流出了黏糊糊的子种
+PRINTFORML 但是、还没有结束
+PRINTFORMW 作为便女的%PRONOUN(对象)%、有责任处理在场全部人的性欲
+PRINTFORMW 「啊、哈、啊、鸡鸡、新的鸡鸡来了……噢噢噢噢噢噢噢噢噢噢噢ーーーーーーッ♥」
+PRINTFORML 被粗暴地推倒、未经同意就被插入
+PRINTFORMW 被激烈的抽插所带来的快感、令%ANAME(对象)%的意识融化于桃色之中……
+
+FOR LOCAL, 0, 5
+	CALL FUCK_GANGBANG(对象, GET_SPERM_ID("鬼"), "鬼的肉棒", "鬼")
+NEXT
+
+RETURN 1

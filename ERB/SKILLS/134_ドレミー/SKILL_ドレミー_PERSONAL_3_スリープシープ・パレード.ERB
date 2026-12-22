@@ -1,0 +1,90 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_134_PERSONAL_3_EXIST
+RETURN 1
+
+@SKILL_134_PERSONAL_3_NAME
+RESULTS = 梦境世界
+
+;レベルは1-5まで
+@SKILL_134_PERSONAL_3_LEVEL
+RETURN 4
+
+;对象选择
+@SKILL_134_PERSONAL_3_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+;部队对象
+RETURN 1
+
+;发动判定
+@SKILL_134_PERSONAL_3_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_134_PERSONAL_3_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_134_PERSONAL_3_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML 欢迎来到梦之国的盛大游行！哈哈哈！
+LOCAL:1 = RAND(1, 10)
+FOR LOCAL, 0, LOCAL:1
+	CALL DECREASE_SOLDIER(对象势力, 对象部队, 150, 1)
+NEXT
+
+@SKILL_134_PERSONAL_3_EXPLANATION
+RESULTS = 欢迎来到梦之国！我们会用盛大的游行招待你！哈哈哈！（对敌方部队造成伤害。）
+
+
+@SKILL_134_PERSONAL_3_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 150
+
+;こんなもん皆おぼえられてたまるか
+@SKILL_134_PERSONAL_3_CANT_TELL

@@ -1,0 +1,629 @@
+﻿;地の文に关する处理
+
+;---------------------------------------------------------
+;コマンド实行前に表示される地の文の呼び出し
+;主に行动内容や状况等を记述する
+;---------------------------------------------------------
+@COM_TEXT_BEFORE
+;地の文が非表示なら戻る
+;SIF FLAG:0 == 0
+;	RETURN
+
+;口上表示
+CALL KOJO_COM_BEFORE
+
+;口上侧の戻り值が1なら地の文はカットされる
+IF !RESULT
+	TRYCALLFORM COM_TEXT_BEFORE{SELECTCOM}
+ENDIF
+
+;---------------------------------------------------------
+;コマンド实行直后に表示される地の文の呼び出し
+;主に行动の结果を记述する
+;射精や绝顶に关连したメッセージもここで表示
+;何かメッセージを表示したら1を返す
+;---------------------------------------------------------
+@COM_TEXT_AFTER
+;地の文が非表示なら戻る
+;SIF FLAG:0 == 0
+;	RETURN
+
+RESULT = 0
+TRYCALLFORM COM_TEXT_AFTER{SELECTCOM}
+IF RESULT
+	;コマンド专用の地の文が定义されていれば戻る
+	RETURN 0
+ENDIF
+
+LOCAL:10 = 0
+
+;今ターンに绝顶したキャラの人数を数え、名前と最低强度を记录
+LOCAL:5 = 0
+LOCAL:6 = 0
+LOCAL:7 = 999
+LOCALS:1 =
+LOCALS:2 =
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0) && !IS_ANIMAL(LOCAL:0)
+		;今回のＣＶＡＢＭの绝顶回数(NOWEX)の合计を取得
+		LOCAL:2 = SUM_NOWEX(LOCAL:0, 0, 0)
+
+		IF LOCAL:2 > 0
+			IF LOCAL:2 < LOCAL:7
+				LOCAL:7 = LOCAL:2
+			ENDIF
+
+			IF LOCAL:0 == MASTER
+				LOCAL:6 = 1
+			ELSE
+				IF LOCAL:5 == 1
+					LOCALS:2 = 和%ANAME(LOCAL:0)%
+				ELSE
+					LOCALS:1 = %ANAME(LOCAL:0)%
+				ENDIF
+				LOCAL:5 ++
+			ENDIF
+		ENDIF
+	ENDIF
+NEXT
+
+;一人以上绝顶した场合
+IF LOCAL:5 >= 1
+	IF LOCAL:5 >= 3
+		LOCALS:1 = %LOCALS:1%们
+	ELSE
+		LOCALS:1 = %LOCALS:1%%LOCALS:2%
+	ENDIF
+	;主人公が同时に绝顶した场合
+	IF LOCAL:6
+		LOCALS:0 = %ANAME(MASTER)%和
+		LOCALS:3 = 同时
+	ELSE
+		LOCALS:0 =
+		LOCALS:3 =
+	ENDIF
+
+	IF LOCAL:7 >= 8
+		LOCAL:10 = 1
+		PRINTFORML %LOCALS:0%%LOCALS:1%因为感受到了强烈的高潮数次后弓着背、身体就像是岸上的鱼一样跳动着…
+	ELSEIF LOCAL:7 >= 3
+		LOCAL:10 = 1
+		PRINTFORML %LOCALS:0%%LOCALS:1%%LOCALS:3%激烈的高潮了、流出了口水身体一阵痉挛…
+	ELSEIF LOCAL:7 >= 1
+		LOCAL:10 = 1
+		PRINTFORML %LOCALS:0%%LOCALS:1%%LOCALS:3%迎来了高潮身体一阵颤抖…
+	ENDIF
+
+;主人公だけが绝顶した场合
+ELSEIF LOCAL:6
+	;今回のＣＶＡＢＭの绝顶回数(NOWEX)の合计を取得
+	LOCAL:2 = SUM_NOWEX(MASTER, 0, 0)
+
+	IF LOCAL:2 >= 8
+		LOCAL:10 = 1
+		PRINTFORML %ANAME(MASTER)%因为感受到了强烈的高潮数次后弓着背、身体就像是岸上的鱼一样跳动着…
+	ELSEIF LOCAL:2 >= 3
+		LOCAL:10 = 1
+		PRINTFORML %ANAME(MASTER)%は激烈的高潮了、流出了口水身体一阵痉挛…
+	ELSEIF LOCAL:2 >= 1
+		LOCAL:10 = 1
+		PRINTFORML %ANAME(MASTER)%は迎来了高潮身体一阵颤抖…
+	ENDIF
+ENDIF
+
+FOR LOCAL:0, 0, CHARANUM
+	;番号LOCAL:0のキャラが射精した场合
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0) && NOWEX:(LOCAL:0):射精 > 0
+
+		LOCAL:10 = 1
+
+		;コンドーム装着中
+		IF IS_EQUIP_PLAYER(LOCAL:0, 75)
+			SIF SOURCE:(LOCAL:0):快Ｐ == 0 && NOWEX:(LOCAL:0):Ｖ绝顶 + NOWEX:(LOCAL:0):Ａ绝顶 > 0
+				PRINTFORM 阴茎还没被碰到就已经射精了
+			PRINTFORML %ANAME(LOCAL:0)%以一种将避孕套冲破的气势射精了……
+			GOTO CUM_SKIP
+		ENDIF
+
+		IF STACK_SPERM_CHARA_NUM:(LOCAL:0):0 <= 0
+			SIF SOURCE:(LOCAL:0):快Ｐ == 0 && NOWEX:(LOCAL:0):Ｖ绝顶 + NOWEX:(LOCAL:0):Ａ绝顶 > 0
+				PRINTFORM 阴茎还没被碰到就已经射精了
+			;捕虏调教 or 捕虏逆调教
+			IF GROUPMATCH(FLAG:调教モード, 2, 4, 6, 7)
+				PRINTFORML %ANAME(LOCAL:0)%的精液弄脏了地板…
+			ELSE
+				PRINTFORML %ANAME(LOCAL:0)%的精液弄脏了%GET_GROUND_NAME(TFLAG:54)%…
+			ENDIF
+			GOTO CUM_SKIP
+		ENDIF
+
+		FOR LOCAL:5, 0, CUM_SLOT_NUM
+			;射精对象の人数を数え、必要な文字列を作成
+			LOCAL:2 = 0
+			LOCAL:3 = 2
+			LOCAL:4 = -1
+			;shitty animal logic. have to run through and count animals first to get apostrophe right.
+			FOR LOCAL:1, 0, STACK_SPERM_CHARA_NUM:(LOCAL:0):0
+				SIF STACK_SPERM_TO_MAP:(LOCAL:0):(LOCAL:1) != LOCAL:5
+					CONTINUE
+				LOCAL:4 = STACK_SPERM_CHARA_MAP:(LOCAL:0):(LOCAL:1)
+				SIF LOCAL:4 >= 0
+					LOCAL:2 ++
+				;对象の精爱Lvを判定(主人公が含まれているor逆调教なら-1に固定)
+				;★was: IF TCVAR:(LOCAL:0):(LOCAL:1) == MASTER || FLAG:调教モード == 4
+				;enabling MASTER's reaction to cum (LOCAL:3 text) depending on config
+				IF (!CONFIG:441 ? LOCAL:4 == MASTER # MASTER) || FLAG:调教モード == 4 || IS_ANIMAL(LOCAL:4)
+					LOCAL:3 = -1
+				ELSEIF LOCAL:3 >= 1 && ABL:(LOCAL:4):精爱 < 2
+					LOCAL:3 = 0
+				ELSEIF LOCAL:3 >= 2 && ABL:(LOCAL:4):精爱 < 5
+					LOCAL:3 = 1
+				ENDIF
+			NEXT
+			;射精对象が未设定
+			IF LOCAL:2 <= 0
+				CONTINUE
+			ELSE
+				SIF SOURCE:(LOCAL:0):快Ｐ == 0 && NOWEX:(LOCAL:0):Ｖ绝顶 + NOWEX:(LOCAL:0):Ａ绝顶 > 0
+					PRINTFORM 阴茎还没被碰到就已经射精了
+				;射精对象が４人以上
+				IF LOCAL:2 >= 2
+					LOCALS:1 = %ANAME(STACK_SPERM_CHARA_MAP:(LOCAL:0):0)%们
+				;射精对象が３人以下
+				ELSE
+					LOCALS:1 = %ANAME(STACK_SPERM_CHARA_MAP:(LOCAL:0):0)%
+				ENDIF
+				PRINTFORM %ANAME(LOCAL:0)%的精液向%LOCALS:1%
+
+				SELECTCASE LOCAL:5
+					CASE 1
+					PRINTL 的膣内射了进去…
+					;射精したキャラが兽变化中
+						IF (TALENT:(LOCAL):动物耳 || TALENT:(LOCAL):尾巴) && !IS_ANIMAL(LOCAL)
+							IF LOCAL:0 == MASTER
+								PRINTFORML 野兽本能带来的膣内射精的喜悦、让%ANAME(LOCAL:0)%的头皮因为快感而发麻…
+						;好感度または从属度が1500以上
+							ELSEIF CFLAG:(LOCAL:0):好感度 >= 1500 || CFLAG:(LOCAL:0):从属度 >= 1500 || CFLAG:(LOCAL:4):支配度 >= 1500
+								PRINTFORML %ANAME(LOCAL:0)%受到野兽本能的支配、因为膣内射精的喜悦表情慢慢地舒缓了下来…
+							ELSE
+								PRINTFORML %ANAME(LOCAL:0)%无法抵抗野兽本能、因为膣内射精的喜悦身体止不住的颤抖…
+							ENDIF
+						ENDIF
+					;射精されたキャラが兽变化中
+						IF LOCAL:4 >= 0 && (TALENT:(LOCAL:4):动物耳 || TALENT:(LOCAL:4):尾巴)
+							IF LOCAL:4 == MASTER
+								PRINTFORML 野兽本能带来的膣内射精的喜悦、让%ANAME(LOCAL:4)%的头皮因为快感而发麻…
+						;好感度または从属度が1500以上
+							ELSEIF CFLAG:(LOCAL:4):好感度 >= 1500 || CFLAG:(LOCAL:4):从属度 >= 1500 || CFLAG:(LOCAL:4):支配度 >= 1500
+								PRINTFORML %ANAME(LOCAL:4)%受到野兽本能的支配、因为膣内射精的喜悦表情慢慢地舒缓了下来…
+							ELSE
+								PRINTFORML %ANAME(LOCAL:4)%无法抵抗野兽本能、因为膣内射精的喜悦身体止不住的颤抖…
+							ENDIF
+						ENDIF
+					;射精されたキャラが妊娠中
+						IF LOCAL:4 >= 0 && TALENT:(LOCAL:4):妊娠
+							PRINTFORML %ANAME(LOCAL:0)%的精液、填满了已经怀孕的%ANAME(LOCAL:4)%的膣内…
+						ENDIF
+						IF LOCAL:4 >= 0 && (HAS_SAME_FATHER(LOCAL:0, LOCAL:4) || HAS_SAME_MOTHER(LOCAL:0, LOCAL:4))
+							PRINTFORML 有着血缘关系的%ANAME(LOCAL:0)%的精液、填满了%ANAME(LOCAL:4)%的膣内……
+						ELSEIF LOCAL:4 >= 0 && IS_FATHER(LOCAL:4, LOCAL:0)
+							PRINTFORML 身为父亲的%ANAME(LOCAL:0)%的精液、填满了%ANAME(LOCAL:4)%的膣内……
+						ELSEIF LOCAL:4 >= 0 && IS_MOTHER(LOCAL:0, LOCAL:4)
+							PRINTFORML 身为人子的%ANAME(LOCAL:0)%的精液、填满了%ANAME(LOCAL:4)%的膣内……
+						ENDIF
+
+						IF LOCAL:4 >= 0 && GETBIT(TALENT:(LOCAL:4):淫乱系, 素质_淫乱_浮气癖)
+							IF LOCAL:0 == MASTER
+								PRINTFORML 出轨上瘾的%ANAME(LOCAL:4)%、现在即使被%ANAME(LOCAL:0)%膣内射精也兴奋不起来了……
+							ELSE
+								PRINTFORML 出轨上瘾的%ANAME(LOCAL:4)%、因为%ANAME(LOCAL:0)%的膣内射精而更加兴奋了……
+							ENDIF
+						ENDIF
+
+					;捕虏调教のメインターゲット
+						IF FLAG:调教モード == 2 && FINDELEMENT(PRISONER_TARGET, LOCAL:4) != -1 && !((TCVAR:(LOCAL:4):52) || (TCVAR:(LOCAL:4):53 == 1))
+							IF IS_ANIMAL(LOCAL:0)
+								IF GETBIT(TALENT:(LOCAL:4):淫乱系, 素质_淫乱_雌犬)
+									SELECTCASE TALENT:(LOCAL:0):动物
+										CASE 动物_犬
+											PRINTFORML 完全中意于和野兽交尾的%ANAME(LOCAL:4)%在狗的精子射入的时候扭着腰晃动着屁股、纠缠着想再来一次
+										CASE 动物_豚
+											PRINTFORML 完全中意于和家畜交尾的%ANAME(LOCAL:4)%在猪的精子射入的时候扭着腰晃动着屁股、纠缠着想再来一次
+										CASE 动物_马
+											PRINTFORML 完全中意于和种马交尾的%ANAME(LOCAL:4)%在马的精子射入的时候扭着腰晃动着屁股、纠缠着想再来一次
+									ENDSELECT
+								ELSE
+									SELECTCASE TALENT:(LOCAL:0):动物
+										CASE 动物_犬
+											PRINTFORML 感觉到狗那凶暴的肉棒在子宫内注入繁殖力旺盛的精子的热度、让%ANAME(LOCAL:4)%发出了野兽一般的悲鸣
+										CASE 动物_豚
+											PRINTFORML 感觉到猪那螺旋状的肉棒在子宫内注入家畜的精子的热度、让%ANAME(LOCAL:4)%发出了野兽一般的悲鸣
+										CASE 动物_马
+											PRINTFORML 马那巨大的肉棒压迫着子宫直接注入了精子、让%ANAME(LOCAL:4)%发出了野兽一般的悲鸣
+									ENDSELECT
+								ENDIF
+							ELSE
+								IF RAND:3 == 0
+									IF TALENT:(LOCAL:4):隶属 && (LOCAL:0 == MASTER)
+										PRINTFORML 作为奴隶被调教的非常完美的%ANAME(LOCAL:4)%在接受了%ANAME(LOCAL:0)%的腔内射精之后、说着感谢赏赐的话
+									ELSEIF TALENT:(LOCAL:4):服从 && (LOCAL:0 == MASTER)
+										PRINTFORML 被调教成奴隶的%ANAME(LOCAL:4)%在%ANAME(LOCAL:0)%腔内射精后颤抖着呻吟着、忘记了应该要说的感谢赏赐的话
+									ELSEIF TALENT:(LOCAL:4):正妻 && (LOCAL:0 == MASTER)
+										PRINTFORML 明明是%ANAME(LOCAL:0)%的伴侣却被当做俘虏侵犯和腔内射精的事让%ANAME(LOCAL:4)%完全无法接受
+									ELSEIF TALENT:(LOCAL:4):亲爱 && (LOCAL:0 == MASTER)
+										PRINTFORML 被深爱着的%ANAME(LOCAL:0)%当做俘虏侵犯和腔内射精的事让%ANAME(LOCAL:4)%流出了泪水
+									ELSEIF TALENT:(LOCAL:4):恋慕 && (LOCAL:0 == MASTER)
+										PRINTFORML 被爱慕着的%ANAME(LOCAL:0)%当做俘虏侵犯和腔内射精的事让%ANAME(LOCAL:4)%流出了泪水
+									ELSEIF TALENT:(LOCAL:4):亲友 && (LOCAL:0 == MASTER)
+										PRINTFORML 被当做亲友的%ANAME(LOCAL:0)%所逮捕、侵犯和腔内射精的事让%ANAME(LOCAL:4)%至今还无法接受
+									ELSEIF TALENT:(LOCAL:4):恋人 && (LOCAL:0 == MASTER)
+										PRINTFORML 被已经互诉衷肠的%ANAME(LOCAL:0)%当做俘虏侵犯和腔内射精的事让%ANAME(LOCAL:4)%无法忍受
+									ELSEIF TALENT:(LOCAL:4):合意 && (LOCAL:0 == MASTER)
+										PRINTFORML 被以前许可了触碰自己身体的%ANAME(LOCAL:0)%当做俘虏侵犯和腔内射精的事让%ANAME(LOCAL:4)%后悔过去做出的选择
+									ELSEIF TALENT:(LOCAL:4):小孩人质
+										PRINTFORML 孩子被当做人质的%ANAME(LOCAL:4)%完全没有拒绝被腔内射精的余地
+									ELSEIF TALENT:(LOCAL:4):妊娠
+										PRINTFORML 身为俘虏的%ANAME(LOCAL:4)%即使怀着孕但还是被毫不留情的腔内射精了、孕育着孩子的子宫内被射进了大量精子
+									ELSEIF TALENT:(LOCAL:4):无接吻经验
+										PRINTFORML 身为俘虏的%ANAME(LOCAL:4)%接受不了还没有接吻经验就被强行腔内射精的现实
+									ELSEIF TALENT:(LOCAL:4):讨厌男人 && ((TALENT:(LOCAL:0):性别 == 0) || (TALENT:(LOCAL:0):性别 >= 3))
+										PRINTFORML %ANAME(LOCAL:4)%顽强的抵抗着男人的侵犯、但是身为俘虏无法阻止直接被腔内射精了
+									ELSEIF TALENT:(LOCAL:4):人气
+										PRINTFORML 外面的人气在牢狱中毫无用处、被腔内射精后子宫传来的热度让%ANAME(LOCAL:4)%领悟到了这一点
+									ELSEIF FIND_PASSIVE_SKILL(LOCAL:4, "实干家")
+										PRINTFORML 这个世界存在着不管怎么努力无法改变的事、被腔内射精后子宫传来的热度让%ANAME(LOCAL:4)%领悟到了这一点
+									ENDIF
+								ELSEIF RAND:2 == 0
+									IF !IS_FALLEN(LOCAL:4) || (IS_LOVER(LOCAL:4) && !(LOCAL:0 == MASTER))
+										PRINTFORML 虽然%ANAME(LOCAL:4)%拼命的拒绝着、但是身为俘虏没有讨价还价的权利直接被腔内射精了
+									ENDIF
+								ELSE
+									IF GETBIT(TALENT:(LOCAL:4):淫乱系, 素质_淫乱_淫乱)
+										PRINTFORML 尽管%ANAME(LOCAL:4)%身为俘虏、但是非常淫乱的沈醉在了被腔内射精的快感之中
+									ELSEIF TALENT:(LOCAL:4):接受快感
+										PRINTFORML 子宫被精子充满的快感让%ANAME(LOCAL:4)%毫不顾忌的高声呻吟着
+									ELSEIF TALENT:(LOCAL:4):否定快感
+										PRINTFORML 子宫被精子蹂躙的感觉让否定快感的%ANAME(LOCAL:4)%压抑着呻吟声
+									ELSEIF TALENT:(LOCAL:4):自尊心高
+										IF LOCAL:4 >= 0 && IS_OVULATION(LOCAL:4)
+											PRINTFORML 自尊心很强的%ANAME(LOCAL:4)%因为自己处在危险日中非常坦率的请求着不要射在里面、但是身为俘虏没有讨价还价的权利
+										ELSE
+											PRINTFORML 即使被囚禁也不让自己暴露出丑态、被腔内射精的%ANAME(LOCAL:4)%努力保持着平静
+										ENDIF
+									ENDIF
+								ENDIF
+							ENDIF
+						ENDIF
+						SIF LOCAL:4 >= 0 && GETBIT(TALENT:(LOCAL:0):淫乱系, 素质_淫乱_浓厚精液)
+							PRINTFORML %ANAME(LOCAL:0)%的特浓且大量的精液、让%ANAME(LOCAL:4)%翻起了白眼…
+						SIF LOCAL:4 >= 0 && GETBIT(TALENT:(LOCAL:4):淫乱系, 素质_淫乱_孕みたがり)
+							PRINTFORML %ANAME(LOCAL:4)%沈醉在会怀上孩子的快感之中…
+						SIF LOCAL:4 >= 0 && GETBIT(TALENT:(LOCAL:4):淫乱系, 素质_淫乱_生ハメ依存)
+							PRINTFORML %ANAME(LOCAL:4)%品味着被中出的快感并沈醉其中…
+						SIF LOCAL:4 >= 0 && GETBIT(TALENT:(LOCAL:4):淫乱系, 素质_淫乱_良质母胎)
+							PRINTFORML 成为了苗床的%ANAME(LOCAL:4)%的子宫、因为被膣内射精而强烈地蠢动着…
+						SIF LOCAL:4 >= 0 && TCVAR:(LOCAL:4):60
+							PRINTFORML 在媚药的效果下、%ANAME(LOCAL:4)%因为被膣内射精的快感在高声呻吟的同时还不停扭动着腰部…
+						SIF LOCAL:4 >= 0 && TCVAR:(LOCAL:4):67
+							PRINTFORML 因为麻药陷入了幻觉的%ANAME(LOCAL:4)%、因为被膣内射精的快感在高声呻吟的同时还不停扭动着腰部…
+						SIF LOCAL:4 >= 0 && CFLAG:(LOCAL:4):排卵诱发剂
+							PRINTFORML 因为药物的效果更容易怀孕的%ANAME(LOCAL:4)%的子宫内、大量的精子聚集在卵子周围…
+						SIF LOCAL:4 >= 0 && TFLAG:69
+							PRINTFORML 在弥漫着的桃源香中、被膣内射精的快感传遍了笼罩在薄雾下的%ANAME(LOCAL:4)%的头脑和身体…
+						SIF LOCAL:4 >= 0 && IS_OVULATION(LOCAL:4)
+							PRINTFORML 处于危险日的%ANAME(LOCAL:4)%的子宫、被注入了无数精子…
+					CASE 2
+						PRINTL 的肠内射了进去…
+						IF LOCAL:3 == 2
+							PRINTFORML %LOCALS:1%的肛内、就像是贪求着更多精液的射入一般下流的反复收缩着
+						ENDIF
+						IF GETBIT(TALENT:(LOCAL:4):淫乱系, 素质_淫乱_尻穴狂い)
+							PRINTFORML 完全性器化的淫肛被肉棒蹂躙射入精子的感触、让%LOCALS:1%因为强烈的背德感而非常满足…
+						ENDIF
+						IF GETBIT(TALENT:(LOCAL:4):淫乱系, 素质_淫乱_生ハメ依存)
+							PRINTFORML %ANAME(LOCAL:4)%、品味着无套直接被肠内射精的快感并沈醉其中…
+						ENDIF
+						IF LOCAL:4 >= 0 && TCVAR:(LOCAL:4):60
+							PRINTFORML 在媚药的效果下、%ANAME(LOCAL:4)%因为被肛内射精的快感在高声呻吟的同时还不停扭动着腰部…
+						ENDIF
+						IF LOCAL:4 >= 0 && TCVAR:(LOCAL:4):67
+							PRINTFORML 因为麻药陷入了幻觉的%ANAME(LOCAL:4)%、因为被肛内射精的快感在高声呻吟的同时还不停扭动着腰部…
+						ENDIF
+						IF LOCAL:4 >= 0 && CFLAG:(LOCAL:4):排卵诱发剂
+							PRINTFORML 因为药物的效果更容易怀孕的%ANAME(LOCAL:4)%的子宫、感受到被肛内射精的快感也开始蠢动起来…
+						ENDIF
+						IF LOCAL:4 >= 0 && TFLAG:69
+							PRINTFORML 在弥漫着的桃源香中、被肛内射精的快感传遍了笼罩在薄雾下的%ANAME(LOCAL:4)%的头脑和身体…
+						ENDIF
+					CASE 3
+						PRINTL 的手中迸发…
+						IF LOCAL:3 == 2
+							PRINTFORML %LOCALS:1%带着出神的表情舔取着手中的精液…
+						ENDIF
+					CASE 4
+						PRINTL 的口中迸发…
+						IF TALENT:(LOCAL:4):自尊心高
+							IF TALENT:(LOCAL:4):恋慕 && (LOCAL:0 == MASTER)
+								PRINTFORML %LOCALS:1%出神地含着肉棒、用充满着自信的双眼凝视着
+							ELSEIF TALENT:(LOCAL:4):服从 && (LOCAL:0 == MASTER)
+								PRINTFORML %LOCALS:1%紧盯着让自己屈服的肉棒、绝对不会让肉棒离开自己灼热的视线
+							ELSE
+								PRINTFORML %LOCALS:1%一边含着肉棒一边向上紧盯着
+							ENDIF
+						ENDIF
+						IF LOCAL:3 == 2
+							IF LOCAL:2 >= 2
+								PRINTFORML %LOCALS:1%争着把射出来的精液舔干浄了…
+							ELSE
+								PRINTFORML %LOCALS:1%把射出来的精液一滴不剩的吸在口中、直接吞了下去…
+							ENDIF
+						ELSEIF LOCAL:3 == 1
+							IF LOCAL:2 >= 2
+								PRINTFORML %LOCALS:1%一起把射出来的精液舔干浄了…
+							ELSE
+								PRINTFORML %LOCALS:1%把射出来的精液吞了下去…
+							ENDIF
+						ELSEIF LOCAL:3 == 0 && LOCAL:2 == 1
+							PRINTFORML %LOCALS:1%没能把精液吞下去、吐了出去…
+						ENDIF
+					CASE 5
+						PRINTL 的胸部涂抹了白浊…
+						IF LOCAL:3 == 2
+							PRINTFORML %ANAME(LOCAL:4)%用手指刮取了挂在胸部的精液、当做美味舔舐着…
+						ENDIF
+					CASE 6
+						PRINTL 的脚进行了玷污…
+						IF LOCAL:3 == 2
+							PRINTFORML %ANAME(LOCAL:4)%愉快的蹭着挂在脚上的精液…
+						ENDIF
+					CASE 7
+						PRINTL 的尾巴进行了玷污…
+					CASE 8
+						PRINTL 的脸上落了下去…
+						IF TALENT:(LOCAL:4):自尊心高
+							IF CFLAG:(LOCAL:4):2 >= 1500 || CFLAG:(LOCAL:4):4 >= 1500
+								PRINTFORML %LOCALS:1%被颜射的屈辱感、已经完全变成了满足感
+							ELSE
+								PRINTFORML %LOCALS:1%的脸上被挂上精液后、目光变得有些尖锐了
+							ENDIF
+						ELSEIF TALENT:(LOCAL:4):自尊心低
+							PRINTFORML %LOCALS:1%闭着眼睛、承受着精液洗脸
+						ENDIF
+						IF LOCAL:3 == 2
+							PRINTFORML %LOCALS:1%用手指刮取了粘在脸上的精液、当做美味舔舐着…
+						ENDIF
+					CASE 9
+						PRINTL 的头发黏了上去…
+					CASE 10
+						PRINTL 的腋下涂抹了白浊…
+					CASE 11
+						IF TALENT:(LOCAL:4):美臀
+							PRINTL 的美丽的蜜桃臀涂抹了白浊…
+						ELSEIF GET_HIPSIZE(LOCAL:4) >= 1
+							PRINTL 的漂亮丰满的臀部涂抹了白浊…
+						ELSE
+							PRINTL 的臀部涂抹了白浊…
+						ENDIF
+						IF LOCAL:3 == 2
+							PRINTFORML %LOCALS:1%在精液挂在臀部的时候、两办臀肉不停的微颤着…
+						ENDIF
+					CASE 12
+						PRINTL 拿着的飞机杯中射了进去…
+					CASE 13
+						PRINTL 操纵的触手飞机杯中射了出来…
+					CASE 14
+						PRINTL 的膀胱中射了进去…
+					CASEELSE
+						PRINTL 飞射了过去…
+				ENDSELECT
+			ENDIF
+		NEXT
+		$CUM_SKIP
+
+		IF TCVAR:(LOCAL:0):51
+			IF TCVAR:(LOCAL:0):52
+				PRINTFORML %ANAME(LOCAL:0)%超过极限的射精后、失去了意识小声呻吟着
+			ELSE
+				IF LOCAL:0 == MASTER
+					PRINTFORML %ANAME(LOCAL:0)%超过极限的射精后忍不住发出了呻吟
+				ELSE
+					PRINTFORML %ANAME(LOCAL:0)%超过极限的射精后痛苦的呻吟着
+				ENDIF
+			ENDIF
+		ENDIF
+	ENDIF
+
+	;番号LOCAL:0のキャラが喷乳した场合
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0) && NOWEX:(LOCAL:0):喷乳 > 0
+		;触手榨乳中
+		IF (SELECTCOM == 207 && IS_MTAR(LOCAL:0)) || IS_EQUIP_TARGET(LOCAL:0, 207)
+			IF NOWEX:(LOCAL:0):喷乳 >= 2
+				PRINTFORML %ANAME(LOCAL:0)%的母乳、在吸附在乳头上的触手中大量喷出…
+			ELSE
+				PRINTFORML %ANAME(LOCAL:0)%的母乳、在吸附在乳头上的触手中喷了出来…
+			ENDIF
+		ELSE
+			IF NOWEX:(LOCAL:0):喷乳 >= 2
+				PRINTFORML %ANAME(LOCAL:0)%的乳头射出了大量的母乳…
+			ELSE
+				PRINTFORML %ANAME(LOCAL:0)%的乳头射出了母乳…
+			ENDIF
+		ENDIF
+	ENDIF
+
+	;番号LOCAL:0のキャラが潮吹きした场合
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0) && NOWEX:(LOCAL:0):潮吹 > 0
+		;颜面骑乘中ならターゲットを取得
+		IF GROUPMATCH(SELECTCOM, 101, 102, 105) && IS_MPLY(LOCAL:0)
+			LOCAL:7 = MTAR:0
+		ELSE
+			LOCAL:7 = SEARCH_EQUIP(101, LOCAL:0, -1)
+			IF LOCAL:7 < 0
+				LOCAL:7 = SEARCH_EQUIP(102, LOCAL:0, -1)
+				IF LOCAL:7 < 0
+					LOCAL:7 = SEARCH_EQUIP(105, LOCAL:0, -1)
+				ENDIF
+			ENDIF
+			IF LOCAL:7 >= 0
+				LOCAL:7 = MEQUIP_TARGET:(LOCAL:5):0
+			ENDIF
+		ENDIF
+
+		LOCAL:5 = HAS_PENIS(LOCAL:0) && NOWEX:(LOCAL:0):Ｃ绝顶 >= 1
+		LOCAL:6 = HAS_VAGINA(LOCAL:0)
+		IF LOCAL:5
+			PRINTFORML %ANAME(LOCAL:0)%潮吹后肉棒和身体止不住的颤抖…
+		ELSE
+			IF LOCAL:7 >= 0
+				PRINTFORML %ANAME(LOCAL:0)%的小穴内喷出了大量的爱液、射到了%ANAME(LOCAL:7)%的脸上…
+			ELSE
+				PRINTFORML %ANAME(LOCAL:0)%的小穴一阵收缩、潮吹了…
+			ENDIF
+		ENDIF
+	ENDIF
+
+	;番号LOCAL:0のキャラがおもらしした场合
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0) && TCVAR:(LOCAL:0):0
+		IF HAS_PENIS(LOCAL:0)
+			LOCALS:0 = %BAR_NAME(LOCAL:0)%
+		ELSEIF HAS_VAGINA(LOCAL:0)
+			LOCALS:0 = %STR_BODY("膣", LOCAL:0)%
+		ELSE
+			LOCALS:0 = 股间
+		ENDIF
+;2015 08 21 ここのLOCAL:7は（上の表记を参照する限りでは)
+		LOCAL:7 = -1
+		IF !HAS_PENIS(LOCAL:0)
+			;颜面骑乘中ならターゲットを取得
+			IF GROUPMATCH(SELECTCOM, 101, 102, 105) && IS_MPLY(LOCAL:0)
+				LOCAL:7 = MTAR:0
+			ELSE
+				LOCAL:7 = SEARCH_EQUIP(101, LOCAL:0, -1)
+				IF LOCAL:7 < 0
+					LOCAL:7 = SEARCH_EQUIP(102, LOCAL:0, -1)
+					IF LOCAL:7 < 0
+						LOCAL:7 = SEARCH_EQUIP(105, LOCAL:0, -1)
+					ENDIF
+				ENDIF
+				IF LOCAL:7 >= 0
+					LOCAL:7 = MEQUIP_TARGET:(LOCAL:5):0
+				ENDIF
+			ENDIF
+		ENDIF
+
+		SELECTCASE TCVAR:(LOCAL:0):0
+			;尿意がある状态で绝顶强度の合计が4以上
+			CASE 1
+				;大量
+				IF TCVAR:(LOCAL:0):1 >= 2
+					IF NOWEX:(LOCAL:0):射精 >= 1
+						PRINTFORML 结束射精的%ANAME(LOCAL:0)%的%LOCALS:0%溢出了大量的尿液…
+					ELSEIF LOCAL:7 >= 0
+						PRINTFORML 颤抖着高潮的%ANAME(LOCAL:0)%在%ANAME(LOCAL:7)%的脸上漏出了大量的尿液…
+					ELSE
+						PRINTFORML 颤抖着高潮的%ANAME(LOCAL:0)%的%LOCALS:0%溢出了大量的尿液…
+					ENDIF
+				;通常
+				ELSE
+					IF NOWEX:(LOCAL:0):射精 >= 1
+						PRINTFORML 结束射精的%ANAME(LOCAL:0)%的%LOCALS:0%漏出了尿液…
+					ELSEIF LOCAL:7 >= 0
+						PRINTFORML 颤抖着高潮的%ANAME(LOCAL:0)%在%ANAME(LOCAL:7)%的脸上漏出了尿液…
+					ELSE
+						PRINTFORML 颤抖着高潮的%ANAME(LOCAL:0)%的%LOCALS:0%漏出了尿液…
+					ENDIF
+				ENDIF
+
+			;尿意が高い状态で绝顶
+			CASE 2
+				IF NOWEX:(LOCAL:0):射精 >= 1
+					PRINTFORML 结束射精的%ANAME(LOCAL:0)%的%LOCALS:0%溢出了大量的尿液…
+				ELSEIF LOCAL:7 >= 0
+					PRINTFORML 迎来高潮的%ANAME(LOCAL:0)%在%ANAME(LOCAL:7)%的脸上漏出了大量的尿液…
+				ELSE
+					PRINTFORML %ANAME(LOCAL:0)%高潮的同时从%LOCALS:0%漏出了大量的尿液…
+				ENDIF
+
+			;尿意の限界
+			CASE 3
+				IF LOCAL:7 >= 0
+					PRINTFORML %ANAME(LOCAL:0)%无法忍住尿意、在%ANAME(LOCAL:7)%的脸上漏出了大量的尿液…
+				ELSE
+					PRINTFORML 无法忍耐住尿意的%ANAME(LOCAL:0)%的%LOCALS:0%漏出了大量的尿液…
+				ENDIF
+
+			;恐怖による失禁
+			CASE 4
+				PRINTL
+				PRINTFORM %ANAME(LOCAL:0), 8%:
+				SETCOLOR カラー_注意
+				IF TCVAR:(LOCAL:0):1 >= 2
+					PRINTL 大量失禁
+				ELSE
+					PRINTL 失禁
+				ENDIF
+				RESETCOLOR
+				PRINTL
+				;大量
+				IF TCVAR:(LOCAL:0):1 >= 2
+					PRINTFORML 在恐惧中颤抖的%ANAME(LOCAL:0)%的%LOCALS:0%漏出了大量的尿液…
+				;通常
+				ELSE
+					PRINTFORML 在恐惧中颤抖的%ANAME(LOCAL:0)%的%LOCALS:0%漏出了尿液…
+				ENDIF
+			;(くすぐりパッチ)くすぐられておもらし
+			CASE 5
+				;大量
+				IF TCVAR:(LOCAL:0):1 >= 2
+					IF LOCAL:7 >= 0
+						PRINTFORML %ANAME(LOCAL:0)%忍受不了痒痒,没忍住在%ANAME(LOCAL:7)%的脸漏出了大量的尿液...
+						;TranslatedMark %ANAME(LOCAL:0)%はくすぐりに耐え切れず、%ANAME(LOCAL:7)%の颜の上にジョロジョロと大量の尿を漏らしてしまった…
+					ELSE
+						PRINTFORML %ANAME(LOCAL:0)%忍受不了挠痒痒,从%LOCALS:0%里哗哗地漏出了大量的尿...
+						;TranslatedMark %ANAME(LOCAL:0)%はくすぐりに耐え切れずに%LOCALS:0%からジョロジョロと大量の尿を漏らしてしまった…
+					ENDIF
+				;通常
+				ELSE
+					IF LOCAL:7 >= 0
+						PRINTFORML %ANAME(LOCAL:0)%忍受不了痒痒,没忍住在%ANAME(LOCAL:7)%的脸漏出了尿液...
+						;TranslatedMark %ANAME(LOCAL:0)%はくすぐりに耐え切れず、%ANAME(LOCAL:7)%の颜の上にチョロチョロと尿を漏らしてしまった…
+					ELSE
+						PRINTFORML %ANAME(LOCAL:0)%忍受不了挠痒痒,从%LOCALS:0%里哗哗地漏出了尿...
+						;TranslatedMark %ANAME(LOCAL:0)%はくすぐりに耐え切れずに%LOCALS:0%からチョロチョロと尿が漏れ出した…
+					ENDIF
+				ENDIF
+		ENDSELECT
+	ENDIF
+NEXT
+
+FOR LOCAL:0, 0, CHARANUM
+	;尿意が高い场合
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0) && TCVAR:(LOCAL:0):54 >= 3000
+		PRINTFORML %ANAME(LOCAL:0)%因为尿意有些难为情的夹紧了双腿…
+	ENDIF
+NEXT
+
+FOR LOCAL:0, 0, CHARANUM
+	SIF IS_PARTICIPATE_TRAIN(LOCAL:0) && TCVAR:(LOCAL:0):催眠中 > 0
+		PRINTFORML 催被催眠的%ANAME(LOCAL:0)%双眼变得十分空虚…
+NEXT
+
+RETURN LOCAL:10
+
+;---------------------------------------------------------
+;コマンド实行直前に表示される地の文の呼び出し
+;主にキャラの反应などを记述する
+;---------------------------------------------------------
+@COM_TEXT_LAST
+;地の文が非表示なら戻る
+;SIF FLAG:0 == 0
+;	RETURN 0
+
+TRYCCALLFORM COM_TEXT_LAST{SELECTCOM}
+	PRINTL
+CATCH
+	;コマンド个别の反应が定义されていなければTEQUIPの地の文を呼び出す
+	;CALL COM_TEXT_LAST_EQUIP
+ENDCATCH
+
+

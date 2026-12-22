@@ -1,0 +1,87 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_0_MIRACLE_26_EXIST
+RETURN 1
+
+@SKILL_0_MIRACLE_26_NAME
+RESULTS = 祈神厚赐
+
+@SKILL_0_MIRACLE_26_EXPLANATION
+RESULTS = 虔诚祈愿获得神明的丰厚馈赠，普通祷告奖励事件获得的收益翻倍。
+
+;レベルは1‑5まで
+@SKILL_0_MIRACLE_26_LEVEL
+RETURN 5
+
+@SKILL_0_MIRACLE_26_FROMWHO
+;0或不存在=通用 1=暴虐 2=诡术 3=腐朽 4=色欲
+RETURN 0
+
+@SKILL_0_MIRACLE_26_CANT_LEARN_FROM_SHOP
+;不在信仰商店中出现
+
+@SKILL_0_MIRACLE_26_SELFLEARN(对象)
+#DIM 对象
+RETURN 0
+
+;对象选择
+@SKILL_0_MIRACLE_26_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 加和
+#DIM 角色
+;我方部队对象
+RETURN 1
+
+;发动判定
+@SKILL_0_MIRACLE_26_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 技能名
+对象侧 = !发动侧
+;本技能为全局被动，不参与战斗发动
+RETURN 0
+
+;效果をここに记述
+@SKILL_0_MIRACLE_26_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+
+@SKILL_0_MIRACLE_26_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1000

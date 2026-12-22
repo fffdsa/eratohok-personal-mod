@@ -1,0 +1,29 @@
+﻿;---------------------
+;对应するデイリーのDISABLEを返す。设定しない场合、イベントは发生しない。
+;---------------------
+@KOJO_DAILY_K75_DERIVATION_DUMMY2_DISABLE(对象)
+#DIM 对象
+RETURN KOJO_DAILY_GET_DISABLE_CONFIG(对象, "FROM_THE_DEEP")
+
+;---------------------
+;发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K75_DERIVATION_DUMMY2_DECISION(对象)
+#DIM 对象
+
+;开始イベント前、终了イベント后ならだめ
+SIF GROUPMATCH(KDVAR:对象:水蜜_仄暗い水の底から, 0, 2)
+	RETURN 0
+KDVAR:对象:水蜜_水底滞在カウント --
+
+RETURN 0
+
+
+;---------------------
+;本体
+;---------------------
+@KOJO_DAILY_K75_DERIVATION_DUMMY2(对象)
+#DIM 对象
+;なにもしない
+RETURN 1

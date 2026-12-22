@@ -1,0 +1,173 @@
+﻿@KOJO_DAILY_K77_CULTIST_GANGBANG_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K77_CULTIST_GANGBANG_RATE(对象)
+#DIM 对象
+RETURN 300
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K77_CULTIST_GANGBANG_DECISION(对象)
+#DIM 对象
+#DIM 狂信者
+狂信者 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_狂信者)
+
+SIF 狂信者 == -1 || CFLAG:对象:捕虏先 != 狂信者 || CFLAG:对象:所属 == 狂信者
+	RETURN 0
+
+SIF !IS_FEMALE(对象)
+	RETURN 0
+
+SIF TALENT:对象:妊娠
+	RETURN 0
+
+SIF KDVAR:对象:白莲_狂信者
+	RETURN 0
+
+SIF GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_狂信者)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K77_CULTIST_GANGBANG_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K77_CULTIST_GANGBANG(对象)
+#DIM 对象
+#DIM 狂信者
+狂信者 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_狂信者)
+
+PRINTFORML 被狂热者们称为「神之间」的、可疑的祭祀会场
+;TranslatedMark 狂信者达が「神の间」と呼ぶ、怪しい祭仪场
+PRINTFORML 他们现在正聚集在那里
+;TranslatedMark 彼らは今まさにそこに集っていた
+PRINTFORML 用法衣和蒙面包裹住身体的团伙、环绕着把中央的祭坛包围了起来。
+;TranslatedMark 法衣と覆面に身を包んだ集团が、中央の祭坛をぐるりと围んでいる
+PRINTFORMW 咕嘟咕嘟念咒语的样子、与其说是神圣倒不如说是让人觉得诡异
+;TranslatedMark ぶつぶつと咒文を唱えるさまは、神圣というよりも异样に感じられる……
+;SHOW_IMAGE ai_k77_e2_1
+CALL SHOW_IMAGE("ai_k77_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「……本日的『孕女』向前」
+;TranslatedMark 「……本日の『孕女』は前へ」
+PRINTFORML 随着神官的低语、一个女人走了出来
+;TranslatedMark 神官が呟くと、一人の女が进み出た
+PRINTFORML 她和其他的信徒一样蒙着面、但却没有穿法衣
+;TranslatedMark 他の信者同样に覆面を被っているが、法衣は身にまとっていなかった
+PRINTFORML 一丝不挂，就像刚出生时的样子
+;TranslatedMark 一糸まとわぬ、产まれたままの姿だ
+PRINTFORMW …………那正是%ANAME(对象)%
+;TranslatedMark ……それは、ほかならぬ%ANAME(对象)%だった
+PRINTFORML %PRONOUN(对象)%恭敬地行了一礼、把旁人递过来的小瓶子里的东西喝干了
+;TranslatedMark %PRONOUN(对象)%は恭しく一礼すると、渡された小瓶の中身を饮み干した
+PRINTFORML 刚喝完、腹部深处、子宫就热烈地开始疼痛
+;TranslatedMark 途端、腹の奥、子宫が热く强烈に疼き始める
+PRINTFORMW 是他们精制的排卵诱发剂……
+;TranslatedMark 彼ら谨制の排卵诱发剂だ……
+PRINTFORML 她就这样，躺在了祭坛上
+;TranslatedMark 彼女はそのまま、祭坛の上に寝そべった
+PRINTFORML 丰满的身体毫不吝惜地被暴露在外
+;TranslatedMark 丰かな身体が惜しげもなく晒されている
+PRINTFORML 她的秘处，虽然没被触摸到却已经湿润了
+;TranslatedMark その秘部は、触れられてもいないのに濡れそぼっている
+PRINTFORMW 不仅如此，蜜汁还一股接一股地溢出……
+;TranslatedMark それどころか、次から次に蜜を溢れさせている……
+PRINTFORMW 「那么，开始『孕之仪式』」
+;TranslatedMark 「では、『孕みの仪』を始めます」
+PRINTFORML 神官宣布后、男子信徒靠近祭坛、对%ANAME(对象)%用了所谓打桩机的体位
+;TranslatedMark 神官が宣言すると、信者の男が祭坛に近づき、%ANAME(对象)%にいわゆるまんぐり返しの姿势を取らせる
+PRINTFORMW 就那样、像从上面砸下来一样粗暴地把肉棒塞了进去
+;TranslatedMark そのまま、上から叩きつけるようにペニスをねじこんだ
+;SHOW_IMAGE ai_k77_e2_2
+CALL SHOW_IMAGE("ai_k77_e2_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「啊、啊啊啊ー♥」
+;TranslatedMark 「あッ、あぁぁーッ♥」
+PRINTFORML 从%ANAME(对象)%的喉咙中、发出了幸福四溢的声音
+;TranslatedMark %ANAME(对象)%の喉から、至福といった声があがる
+PRINTFORML 活塞运动从插进去开始就毫不留情
+;TranslatedMark ピストンには始まりからして容赦がない
+PRINTFORMW %ANAME(对象)%对此、用了解%PRONOUN(对象)%的人所无法想象的淫乱的晃着腰的样子来回应着
+;TranslatedMark %ANAME(对象)%はそれに对し、%PRONOUN(对象)%を知る者が想像もしないような淫らな腰使いで应えてみせた
+PRINTFORML ……被这伙人抓到,被侵犯的时候、她进行了激烈的抵抗。
+;TranslatedMark ……この连中に捕らえられ犯されたときは、激しく抵抗したものだ
+PRINTFORML 不过、通过他们热情的“传道”、不久便明了了真谛
+;TranslatedMark けれども、热心な「说法」によってすぐに知ることができた
+PRINTFORML 将肉棒挤进秘裂中、将子种注入子宫、制造孩子的行为、性交
+;TranslatedMark 秘裂に肉棒をねじ込み、子宫に子种を注ぎ、子を成す行为、性交
+PRINTFORMW 这是神所赐予的快乐、比佛教更美好、更宝贵
+;TranslatedMark それは神に与えられた快乐であり、なんなら仏の教えよりも素晴らしく、尊いものなのだと
+PRINTFORMW 就这样打心底里相信着、%ANAME(对象)%沉溺于快乐之中
+;TranslatedMark 心の底から信じられるほど、%ANAME(对象)%は快乐を叩き込まれていた
+PRINTFORMW 「啊♥ 哈、啊♥啊♥啊、啊啊唔♥」
+;TranslatedMark 「アッ♥　は、ア♥　あっあっ、ああんッ♥」
+PRINTFORML 每当被一捅一捅，感觉眼中就能有看见白色的光绽开
+;TranslatedMark 一突き一突きされるたびに、目の里で白い光が弹けるように感じる
+PRINTFORML 照他们所说、那就是神的威光、需要通过性交来触碰它
+;TranslatedMark 彼らの言うには、それこそ神の威光であり、セックスを通じてそれに触れているのだという
+PRINTFORMW 当初以为是胡说、现在看来、感觉那话确实没错
+;TranslatedMark 当初は与太だと思ったものだが、今になってみれば、それも间违いないと思えた
+PRINTFORMW 「哈啊啊啊～♥」
+;TranslatedMark 「はぁぁぁッ♥」
+PRINTFORML 不久男人便射精了。当然、是阴道内射精
+;TranslatedMark やがて男は射精する。もちろん、膣内射精だった
+PRINTFORML 对于咕噜咕噜地被热热的东西注入的感觉、%ANAME(对象)%发出比之前更加高亢的声音、后仰着背绝顶了
+;TranslatedMark どくどくと热いものが注ぎ込まれる感觉に、%ANAME(对象)%はひときわ高い声をあげ、背を反らせて绝顶する
+PRINTFORMW 相信着高潮的快乐即是神的祝福的%ANAME(对象)%，发自内心喜悦着地接受了射精
+;TranslatedMark アクメの快乐こそ神の祝福であると信じている%ANAME(对象)%は、心の底から悦びながら射精を受け入れた
+PRINTFORML 男人结束了漫长的射精后、从仍沉溺在余韵之中的%ANAME(对象)%中把家伙抽了出来
+;TranslatedMark 男は长い射精を终えると、余韵もそこそこに%ANAME(对象)%からモノを引き拔く
+PRINTFORML 但是，不可能便就此结束。不然、怎么会有这么多信徒参加仪式。
+;TranslatedMark けれども、それで终わりであろうはずもない。でなければ、なぜ仪式にこれほどの信者が参加したか分からない
+;SHOW_IMAGE ai_k77_e2_3
+CALL SHOW_IMAGE("ai_k77_e2_3", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 聚集起来的全体男性的精液都要让子宫接住、一边用那个身体感受着神的荣光、一边得到名为怀孕的祝福。这便是孕之仪式
+;TranslatedMark 集まった男たち全员の精を子宫で受け止め、神の栄光をその身で感じながら、子を宿すという祝福を得る。それが孕みの仪であった
+PRINTFORMW 马上就有其他的男人压到%ANAME(对象)%的身上、对着刚被射满经验一张一合的肉穴把自己的肉棒塞了进去
+;TranslatedMark すぐに别の男が%ANAME(对象)%に覆いかぶさり、射精を受けたばかりでひくつく肉穴に肉棒をねじ込む
+PRINTFORMW 一直到仪式结束为止、%ANAME(对象)%都不停地发出着淫乱的声音……
+;TranslatedMark 仪式が终わるまで、%ANAME(对象)%は淫らな声をあげてヨガり续けた……
+
+
+CALL COLOR_PRINTL(@"%ANAME(对象)%が狂信者の一员となった", カラー_注意)
+TRYCALLFORM %SP_COUNTRY_NAME_ENG:特殊势力_狂信者%_FALLEN_LEAVE_MARK(对象)
+PRINTFORML
+
+CFLAG:对象:排卵诱发剂 = 1
+CFLAG:对象:避妊药残ターン = 0
+FOR LOCAL, 0, 3
+	CALL FUCK_SP(对象, "欲望, 性技, 性交, 精爱, Ｖ, Ｖ性交, 轮奸", "处女丧失, 膣内射精, 膣内射精, 膣内射精, 膣内射精, 膣内射精", 狂信者, GET_SPERM_ID("狂信者"), @"狂信者の\@ RAND:2 ? 唇 # 阴茎 \@", "狂信者", "", "轮奸")
+NEXT
+FOR LOCAL, 0, 10
+	CALL FUCK_SP(对象, "", "膣内射精, 处女丧失", 狂信者, GET_SPERM_ID("狂信者"), @"狂信者の\@ RAND:2 ? 唇 # 阴茎 \@", "狂信者", "", "轮奸")
+NEXT
+CALL COLOR_PRINTW(@"%ANAME(对象)%的子宫里注满了浓厚的精液。 ", カラー_ピンク)
+;TranslatedMark %ANAME(对象)%の子宫に、浓厚な精液がたっぷりと注がれた
+
+KDVAR:对象:白莲_狂信者 = 1
+SETBIT TALENT:对象:特殊势力陷落系, 特殊势力_狂信者
+CALL CHANGE_COUNTRY(对象, 狂信者, 1)
+
+RETURN 1

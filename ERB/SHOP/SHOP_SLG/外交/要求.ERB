@@ -1,0 +1,52 @@
+﻿;-------------------------------------------------
+;DUI-08 #4 要求（4 项：兵 / 经济力 / 人质 / 解放人质）
+;【未完成·本批暂停 2026-12-08】未接入三栏，全工程 0 CALL；现走 @外交_要求附属（键 28）。
+;方向与赠礼相反：数字填在「对方付出」。
+;本屏是四项入口，具体数量输入与判定仍在旧要求屏；降伏/从属已移条约台。
+;-------------------------------------------------
+@外交_要求(势力)
+#DIM 势力
+#DIM FIRST_LINE
+
+IF !IS_COUNTRY(势力)
+	RETURN
+ENDIF
+CALL SINGLE_DRAWLINE
+PRINTFORML ◇要求◇  对象：%GET_COUNTRY_NAME(势力)%
+CALL SINGLE_DRAWLINE
+PRINTFORML 关系：%TMP_TOSTR_COUNTRY_RELATION(CFLAG:MASTER:所属, 势力, 1)%
+PRINTFORML 好感：{GET_FAVOR_DISPLAY(势力, CFLAG:MASTER:所属)}　　敌对：{势力信息_敌对(CFLAG:MASTER:所属, 势力)}
+PRINTFORML 今日已提出要求：{DONE_DIPLOMACY_REQUEST:(势力)}
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[要求提供士兵]", 要求_兵
+PRINTL
+PRINTBUTTON "[要求提供经济力]", 要求_经济力
+PRINTL
+PRINTBUTTON "[要求提供人质]", 要求_人质
+PRINTL
+PRINTBUTTON "[要求释放人质]", 要求_解放人质
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[取消]", 确认行_按钮_取消
+PRINTL
+
+$INPUT_LOOP
+INPUT
+IF RESULT == 确认行_按钮_取消
+	RETURN 0
+ELSEIF RESULT == 要求_兵
+	CALL DIPLOMACY_REQUEST_SOLDIER(势力)
+	RETURN 1
+ELSEIF RESULT == 要求_经济力
+	CALL DIPLOMACY_REQUEST_ECONOMY(势力)
+	RETURN 1
+ELSEIF RESULT == 要求_人质
+	CALL DIPLOMACY_REQUEST_HOSTAGE(势力)
+	RETURN 1
+ELSEIF RESULT == 要求_解放人质
+	CALL DIPLOMACY_REQUEST_RELEASE(势力)
+	RETURN 1
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF

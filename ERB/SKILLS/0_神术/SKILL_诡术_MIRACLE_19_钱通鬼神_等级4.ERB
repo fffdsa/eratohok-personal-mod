@@ -1,0 +1,292 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_0_MIRACLE_19_EXIST
+RETURN 1
+
+@SKILL_0_MIRACLE_19_NAME
+RESULTS = 钱通鬼神
+
+;レベルは1-5まで
+@SKILL_0_MIRACLE_19_LEVEL
+RETURN 4
+
+@SKILL_0_MIRACLE_19_FROMWHO
+;0或不存在=通用 1=暴虐 2=诡术 3=腐朽 4=色欲
+RETURN 2
+
+@SKILL_0_MIRACLE_19_SELFLEARN(对象)
+;返回自学优先度
+;不允许自学的技能直接返回0或不添加本函数,基础技能的升级版技能也同上
+#DIM 对象
+#DIM 优先度
+#DIM 技能ID = 14
+#DIM 上任
+优先度 = 0
+;信仰等级要求
+CALLFORM SKILL_0_MIRACLE_{技能ID}_LEVEL
+SIF ABL:对象:信仰 < FAITH_LEVEL:RESULT
+	RETURN 0
+;神术等级加成,一般认为越高越强
+优先度 += RESULT * 20
+;已有技能联动
+;角色属性
+SIF ABL:对象:政治 + ABL:对象:知略 >= 140
+	优先度 += 30
+SIF ABL:对象:政治 + ABL:对象:知略 >= 180
+	优先度 += 30
+SIF ABL:对象:政治 + ABL:对象:知略 <= 60
+	优先度 -= 100
+SIF ABL:对象:政治 + ABL:对象:知略 <= 100
+	优先度 -= 60
+;角色是否主君
+;领土数量
+;被俘虏时
+;部队/都市就任情况
+上任 = 0
+IF CFLAG:对象:所属 != 0
+	FOR LOCAL:0, 0, MAX_CITY
+		IF CITY_COMMANDER:(LOCAL:0) != 0
+			FOR LOCAL:1, 0, MAX_CITY_COMMANDER
+				IF GET_CITY_COMMANDER(LOCAL:0, LOCAL:1) == 对象
+					上任 = 1
+					优先度 += 50
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+	FOR LOCAL:0, 0, MAX_COUNTRY
+		IF IS_COUNTRY(LOCAL:0)
+			FOR LOCAL:1, 0, MAX_UNIT
+				IF UNIT_COMMANDER:(LOCAL:0):(LOCAL:1) != 0
+					FOR LOCAL:2, 0, MAX_UNIT_COMMANDER
+						IF GET_UNIT_COMMANDER(LOCAL:0, LOCAL:1, LOCAL:2) == 对象
+							上任 = 1
+							优先度 += 50
+						ENDIF
+					NEXT
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+ENDIF
+SIF !上任
+	优先度 -= 300
+;势力方针/倾向
+IF CFLAG:对象:所属 == CFLAG:MASTER:所属 ;暂时无用
+	SELECTCASE COUNTRY_POLICY:(CFLAG:对象:所属)
+		CASE 政策_经济
+			优先度 += 20
+		CASE 政策_征兵
+			优先度 += 10
+		CASE 政策_防卫
+		CASEELSE ;政策未定
+	ENDSELECT
+ELSE
+	SELECTCASE COUNTRY_AI_TYPE:(CFLAG:对象:所属)
+		CASE AI_通常
+		CASE AI_好战
+			优先度 += 10
+		CASE AI_防卫
+		CASE AI_外交
+			优先度 += 20
+		CASE AI_内政
+			优先度 += 10
+		CASE AI_蛮行
+			优先度 += 10
+		CASE AI_ホフゴブリン
+	ENDSELECT
+ENDIF
+;角色成长型
+SELECTCASE TALENT:对象:300 
+	CASE 0 ;万能 武防知政
+		优先度 += 10
+	CASE 1 ;知将 武防知
+		优先度 += 20
+	CASE 2 ;学士 政治 知略
+		优先度 += 30
+	CASE 3 ;两道 武防政
+		优先度 -= 20
+	CASE 4 ; 武官 武防
+		优先度 -= 20
+	CASE 5 ;军师 知略
+		优先度 += 50
+	CASE 6 ;文官 政治
+		优先度 -= 20
+	CASE 7 ;芸能 歌唱
+		优先度 -= 50
+	CASE 8 ;料理
+		优先度 -= 50
+	CASE 9 ;天才
+		优先度 += 10
+ENDSELECT
+RETURN MAX(优先度,0)
+
+;对象选择
+@SKILL_0_MIRACLE_19_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 加和
+#DIM 角色
+;我方部队对象
+
+RETURN 1
+
+
+
+;发动判定
+@SKILL_0_MIRACLE_19_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM FIRST_LINE
+对象侧 = !发动侧
+;本技能暂不设置AI使用
+SIF CFLAG:发动者:1 != CFLAG:MASTER:1
+	RETURN 0
+
+CALL SKILL_0_MIRACLE_19_NAME
+PRINTL
+FIRST_LINE = LINECOUNT 
+PRINTFORML %ANAME(发动者)%持有技能「%RESULTS%」,是否发动?
+PRINTBUTTON " 0[是]", 0
+PRINTL  
+PRINTBUTTON " 1[否]", 1
+PRINTL 
+INPUT
+CLEARLINE LINECOUNT - FIRST_LINE
+SIF RESULT == 0
+	RETURN 1
+RETURN 0
+
+;效果をここに记述
+@SKILL_0_MIRACLE_19_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM FIRST_LINE
+#DIM 比率
+#DIM 收买人数
+对象侧 = !发动侧
+比率 = MAX(14 - ABL:发动者:信仰/10, 4) 
+SETCOLOR 138,43,226
+PRINTFORML 「金钱，名利，汝等所求何其简单！」
+PRINTFORML 「倘若能强加等同于性命乃至远远超过的钱财，哪怕是鬼神也会动心吧？」
+RESETCOLOR
+PRINTL 
+FIRST_LINE = LINECOUNT
+$INPUT_LOOP1
+PRINTFORML 请输入或选择你要买命的人数，当前价格为一人{比率}
+PRINTFORML 输入0或0以下的数字来取消技能
+PRINTL
+PRINTL [     0]
+IF GET_SOLDIER(对象势力, 对象部队) >= 500 && MONEY >= 500 * 比率
+	PRINT [   500]
+ENDIF
+LOCAL:1 = MIN(10, GET_SOLDIER(对象势力, 对象部队) / 1000 + 1)
+FOR LOCAL:0, 1, LOCAL:1
+	SIF MONEY <  LOCAL:0 * 1000 * 比率
+		BREAK
+	PRINTFORM [{LOCAL:0 * 1000, 6}]
+NEXT
+PRINTL 
+IF GET_SOLDIER(对象势力, 对象部队) >= 10000 && MONEY >= 10000 * 比率
+	LOCAL:1 = MIN(10, (GET_SOLDIER(对象势力, 对象部队) - 10000) / 2000 + 1)
+	FOR LOCAL:0, 0, LOCAL:1
+		SIF MONEY <  LOCAL:0 * 1000 * 比率
+			BREAK
+		PRINTFORM [{LOCAL:0 * 2000 + 10000, 6}]
+	NEXT
+	PRINTL 
+ENDIF
+IF GET_SOLDIER(对象势力, 对象部队) >= 30000 && MONEY >= 30000 * 比率
+	LOCAL:1 = MIN(10, (GET_SOLDIER(对象势力, 对象部队) - 30000) / 5000 + 1)
+	FOR LOCAL:0, 0, LOCAL:1
+		SIF MONEY <  LOCAL:0 * 1000 * 比率
+			BREAK
+		PRINTFORM [{LOCAL:0 * 5000 + 30000, 6}]
+	NEXT
+	PRINTL 
+ENDIF
+IF GET_SOLDIER(对象势力, 对象部队) >= 80000 && MONEY >= 80000 * 比率
+	LOCAL:1 = MIN(10, (GET_SOLDIER(对象势力, 对象部队) - 80000) / 10000 + 1)
+	FOR LOCAL:0, 0, LOCAL:1
+		SIF MONEY <  LOCAL:0 * 1000 * 比率
+			BREAK
+		PRINTFORM [{LOCAL:0 * 10000 + 80000, 6}]
+	NEXT
+	PRINTL 
+ENDIF
+IF GET_SOLDIER(对象势力, 对象部队) >= 200000 && MONEY >= 200000 * 比率
+	LOCAL:1 = MIN(10, (GET_SOLDIER(对象势力, 对象部队) - 200000) / 50000 + 1)
+	FOR LOCAL:0, 0, LOCAL:1
+		SIF MONEY <  LOCAL:0 * 1000 * 比率
+			BREAK
+		PRINTFORM [{LOCAL:0 * 50000 + 200000, 6}]
+	NEXT
+	PRINTL 
+ENDIF
+IF GET_SOLDIER(对象势力, 对象部队) >= 700000 && MONEY >= 700000 * 比率
+	LOCAL:1 = MIN(9, (GET_SOLDIER(对象势力, 对象部队) - 700000) / 100000 + 1)
+	FOR LOCAL:0, 0, LOCAL:1
+		SIF MONEY <  LOCAL:0 * 1000 * 比率
+			BREAK
+		PRINTFORM [{LOCAL:0 * 100000 + 700000}]
+	NEXT
+	PRINTL 
+ENDIF
+PRINTBUTTON "[剩下全部]", GET_SOLDIER(对象势力, 对象部队)
+INPUT
+IF RESULT <= 0
+	RETURN 0
+ELSEIF MIN(RESULT,GET_SOLDIER(对象势力, 对象部队)) * 比率 > MONEY
+	CLEARLINE 1
+	PRINTL 所持有资金不足以支付!
+	GOTO INPUT_LOOP1
+ELSE
+	CLEARLINE LINECOUNT - FIRST_LINE
+	收买人数 = MIN(RESULT,GET_SOLDIER(对象势力, 对象部队))
+	PRINTFORML 在%ANAME(发动者)%许诺的{MIN(RESULT,GET_SOLDIER(对象势力, 对象部队)) * 比率}金的诱惑下,敌人部队中有{RESULT}士兵冒死逃离了战场!
+	CALL DECREASE_SOLDIER(对象势力, 对象部队, 收买人数, 1)
+	;MONEY -= MIN(RESULT,GET_SOLDIER(对象势力, 对象部队)) * 比率
+	CALL ADD_MONEY(-1*(MIN(RESULT,GET_SOLDIER(对象势力, 对象部队)) * 比率))
+ENDIF
+
+
+@SKILL_0_MIRACLE_19_EXPLANATION
+RESULTS = 技能发动时，消耗金钱按比例减少敌方部队兵力，自身信仰越高，每名士兵价格越低。
+
+@SKILL_0_MIRACLE_19_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1000

@@ -1,0 +1,41 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_H_BOOK_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_H_BOOK_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_H_BOOK(对象)
+#DIM 对象
+
+PRINTFORML 傍晚时分、在河滩上捡到了一本旧书
+PRINTFORML 在意里面什么内容读了一下、是色情杂志
+
+IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORMW 两个全裸的少女相拥在一起，一边摩擦着下体，一边叫喊着对方的名字
+ELSE
+	PRINTFORMW 女性被戴上了项圈、像狗一样被侵犯著
+ENDIF
+
+IF IS_MALE(对象)
+	PRINTFORML 开心地把捡到的好东西带回去了
+	PRINTFORML 在自己房间仔细地读著
+	CALL FUCK(对象, "性技")
+ELSE
+	PRINTFORML 虽然感到非常羞耻但是目光却无法移开
+	PRINTFORML 偷偷带了回去、在自己房间沉溺于自慰
+	CALL FUCK(对象, "性技, 自慰, Ｃ, Ｖ, Ｂ" + (HAS_PENIS(对象) ? ", 射精" # ""))
+ENDIF
+
+RETURN 1

@@ -1,0 +1,107 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_ENCOUNT_NECK_HANGING_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_ENCOUNT_NECK_HANGING_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_ENCOUNT_NECK_HANGING(对象)
+#DIM 对象
+
+PRINTFORML 走在乡间的小路上、看到了一个男人
+PRINTFORML 想着他在村庄的尽头要干什么、仔细一看正在脖子上绑着绳子
+PRINTFORMW 他在上吊！
+PRINTFORML %ANAME(对象)%慌忙的跑向了那个男人、飞扑过去阻止了他
+PRINTFORML 为了说服他打听发生了什么事情、好像是事业失败了、欠下了很大一笔钱……
+
+PRINTL
+CALL ASK_MULTI_JUDGE("给予经济援助", MONEY >= 3000, "让他去嫖娼", 1, "抱かせてやる", IS_FEMALE(对象), "离开", 1)
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 生命是无可替代的
+		PRINTFORML %ANAME(对象)%决定帮男人还清债务……
+		PRINTFORMW 
+		PRINTFORML ……之后、男人再次创立的事业取得了大成功
+		PRINTFORML 还了比借金还要多的钱
+		CALL ICPRINT("获得了<5000>金", "L", カラー_注意)
+		;MONEY += 5000
+		CALL ADD_MONEY((5000))
+	CASE 1
+		PRINTFORML 如果和女人做爱的话、心情也会好起来吧
+		PRINTFORML 这么考虑的%ANAME(对象)%、把男人带进了妓院……
+		PRINTFORMW
+		PRINTFORML ……数小时后、男人一脸满足的出来了
+		PRINTFORML 看来是没有想要上吊的想法了
+	CASE 2
+		PRINTFORML ……虽然没那种心思、不过如果能抱上女人的话心情也会变好的吧
+		PRINTFORMW %ANAME(对象)%邀请他、一起进入了旅店
+		
+		IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORML
+			PRINTFORML 刚踏进旅店，就有一个女人哭着跑了过来，把那男人抱在了怀中
+			PRINTFORML 听她断断续续的哭诉，好像她就是那男人的妻子，因为男人昨天一声不响地离开了家，结果担心他的妻子从昨晚开始一直找到了现在
+			PRINTFORMW 什么嘛，这不是还有人在担心你吗？这么对他说道。男人不好意思地挠了挠头，然后就搂起了妻子的腰，一同消失在旅店深处
+			PRINTFORML
+			PRINTFORMW 正要转身离开的%ANAME(对象)%，突然感到有谁正扯着她的衣角。转过身看去，原来是一个年幼的小女孩
+			PRINTFORML 问了她一下，原来她就是那两人的女儿。因为父母正在忙着，所以暂时没了可去的地方
+			PRINTFORMW 看着她楚楚可怜的模样，%ANAME(对象)%忽然灵光一闪，和店老板打了声招呼，抱着她进入那二人隔壁的房间……
+			PRINTFORML
+			PRINTFORML 房间的隔音非常不好，隔壁房间里女人的呻吟声和规律的肉体撞击声在这里能听得一清二楚
+			PRINTFORML 虽然少女对这种事显然没有经验，但听到这充满纯粹欲望的叫声后，脸颊依然因本能而变得通红
+			PRINTFORMW %ANAME(对象)%悄悄脱去少女的衣服，对方只做出了象征性的抵抗，就乖巧地顺从了%ANAME(对象)%的动作
+			PRINTFORML 未经人事的稚嫩身体被%ANAME(对象)%温柔地爱抚着，少女的体温渐渐升高，口中的吐息也多了一份炽热
+			PRINTFORML 微微膨起的胸脯被%ANAME(对象)%一只手就能覆盖，掌心的皮肤磨蹭着突起的乳首，轻微的瘙痒让少女不停扭动着身体
+			PRINTFORMW %ANAME(对象)%另一只手滑向少女的股间，若有如无的刺激起柔软的缝隙，感到指尖逐渐缠绕上湿气
+			PRINTFORML 些微的呻吟从少女嘴缝中溢出，立刻被淹没在隔壁淫乱的叫喊中，只有%ANAME(对象)%和少女自己能够听见
+			PRINTFORML 但少女显然对此还有所顾忌，依旧用手捂住了自己的嘴，试图掩盖掉自己的喘息声
+			PRINTFORMW 注意到这样的少女，%ANAME(对象)%轻轻拨开她的手掌，直接用嘴唇堵住了少女的嘴
+			PRINTFORML 在少女惊讶的眼神中，%ANAME(对象)%的舌头撬开了她的贝齿，与她小小的舌头交缠在一起
+			PRINTFORML 二人持续着激烈的舌吻，互相摄取着对方的唾液，多余的液体从相连的嘴角流下，滴落在少女的胸脯上
+			PRINTFORMW 少女的眼睛渐渐因缺氧而变得朦胧，同时无意识间卸下了对快乐的防备，开始全身心配合起了%ANAME(对象)%的爱抚
+			PRINTFORML %ANAME(对象)%慢慢加大了手上的动作，少女因增强的刺激而颤动着身体，花瓣中流出的汁液逐渐打湿了床单
+			PRINTFORML 突然，%ANAME(对象)%猛地拨弄了一下少女挺起的阴核，少女立刻后仰着绷紧了身子，随即软绵绵地瘫倒在%ANAME(对象)%怀里
+			PRINTFORML 隔壁的声音不知何时停歇了，%ANAME(对象)%轻轻把少女放在床上，安静的房间里只能听见她激烈的心跳声
+			PRINTFORMW 沉浸在初次高潮的快感之中，少女大口大口地喘息着，小小的胸部一上一下地不停起伏
+			PRINTFORML 只是略微休息了一会儿，隔壁的声音再一次响了起来，看来他们已经开始了第二个回合。听着那边淫荡的叫喊声，%ANAME(对象)%在少女期待的眼神中，慢慢伏上了她娇小的身体
+			PRINTFORMW 刚刚只是教会了她快乐的滋味，这一次%ANAME(对象)%可要寻找自己的满足了……
+			CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, 百合", "接吻丧失",0, "少女的嘴唇", "", "", "和奸")
+			PRINTFORML
+			PRINTFORML 与那一家人告别的时候，%ANAME(对象)%主动提出可以帮他们的女儿辅导功课
+			PRINTFORMW 在男人感激的道谢声中，少女红着脸向%ANAME(对象)%投来了微笑
+			CALL ICPRINT("获得了补课的费用<5000>金", "L", カラー_注意)
+			;MONEY += 5000
+			CALL ADD_MONEY((5000))
+			CALL PRINT_ADD_EXP(对象, "知略经验值",RAND:100 + 50)
+			RETURN 1
+		ENDIF
+		
+		PRINTFORML 
+		PRINTFORML %ANAME(对象)%脱去了衣服、裸露的%STR_BODY("胸：爱抚", 对象)%、让男人什么都不管直接就吸了上去
+		PRINTFORML 还未习惯的热情的性交、让%ANAME(对象)%也渐渐的兴奋了起来
+		PRINTFORML 不久之后男人射精的时候、%ANAME(对象)%也高声娇喘著高潮了……
+		CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("偶遇的男人"), @"偶遇的男人的\@RAND:2 ? 肉棒 # 嘴唇\@", "偶遇的男人", "", "和奸")
+		PRINTFORML 
+		PRINTFORML 和一脸满足的男人分别了
+		PRINTFORML ……之后、男人再次创立的事业取得了大成功
+		PRINTFORML 特意来送礼道谢了
+		CALL ICPRINT("获得了<5000>金", "L", カラー_注意)
+		;MONEY += 5000
+		CALL ADD_MONEY((5000))
+	CASE 3
+		PRINTFORML 虽然很抱歉但是我也帮不了他
+		PRINTFORML 赶紧离开了
+ENDSELECT
+
+RETURN 1

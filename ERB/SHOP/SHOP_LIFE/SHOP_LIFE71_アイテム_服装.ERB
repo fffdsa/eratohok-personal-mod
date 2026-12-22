@@ -1,0 +1,332 @@
+﻿;-------------------------------------------------
+; 服装商店（按用户设计稿）
+;   ◆服装◆ 角色:[帕秋莉] [幽幽子] [恋] 所持金（点名字切换，只看该角色的衣服）
+;   编号 1~14 帕秋莉 / 15 幽幽子万圣节 / 16 恋万圣节；名字/价格/购入由各家自己的文件管
+;   名字 价格 状态 [已购/购买]
+;   固定行数，超出翻页
+;   ▼ 选中服装 + 说明 + 不能买的原因
+;   [商店] [服装] [返回]（装备做完前先不露出）
+; 返回值：1=回商店 3=去装备 0=退出商店
+;-------------------------------------------------
+@SHOP_COS
+#DIM 页 = 1
+#DIM 选中 = -1
+#DIM 编号
+#DIM 序
+#DIM 价
+#DIM 首行
+#DIM 行
+#DIM 条数
+#DIM 总页
+#DIM 开始
+#DIM 列表, 32
+#DIM 商角色 = 0
+#DIMS 名称
+
+首行 = LINECOUNT
+$服装重画
+REDRAW 0
+CLEARLINE LINECOUNT - 首行
+CALL SINGLE_DRAWLINE
+PRINTFORM ◆服装◆　  角色:
+FOR 编号, 0, 5
+	IF 编号 == 商角色
+		SETCOLOR カラー_选择中
+	ENDIF
+	PRINTBUTTON @"[%服装角色名(编号)%]", 10500 + 编号
+	RESETCOLOR
+	PRINT  
+NEXT
+PRINTFORML 　　所持金:%NUM_FORMAT(MONEY)%
+CALL SINGLE_DRAWLINE
+
+;-------- 收集有数据的服装 --------
+条数 = 0
+FOR 编号, 1, 21
+	SIF 服装角色(编号) != 商角色
+		CONTINUE
+	名称 = %服装名(编号)%
+	SIF 名称 == ""
+		CONTINUE
+	列表:条数 = 编号
+	条数 ++
+NEXT
+总页 = (条数 - 1) / 商店行数 + 1
+SIF 总页 < 1
+	总页 = 1
+SIF 页 < 1
+	页 = 1
+SIF 页 > 总页
+	页 = 总页
+开始 = (页 - 1) * 商店行数
+
+;-------- 列表（固定行数） --------
+;列宽：名字 商店名宽 | 2 空 | 价格 商店价宽 | 2 空 | 状态 | 2 空 | [已购/购买]
+PRINTFORM %TOSTR_SPACE(1)%名字%TOSTR_SPACE(商店名宽 - 5)%
+PRINTFORM %TOSTR_SPACE(2)%%TOSTR_SPACE(商店价宽 - 4)%价格
+PRINTFORM %TOSTR_SPACE(2)%状态
+PRINTL
+FOR 行, 0, 商店行数
+	序 = 开始 + 行
+	IF 序 < 条数
+		编号 = 列表:序
+		名称 = %服装名(编号)%
+		价 = 服装价格(编号)
+		IF 选中 == 编号
+			SETCOLOR カラー_选择中
+		ENDIF
+		PRINTBUTTON @"[%名称, 商店名宽 - 2, LEFT%]", 10400 + 编号
+		RESETCOLOR
+		PRINTFORM %TOSTR_SPACE(2)%
+		PRINTFORM {价, 商店价宽}
+		PRINTFORM %TOSTR_SPACE(2)%
+		IF 服装已购入(编号)
+			PRINTFORM 已购入
+			PRINTFORM %TOSTR_SPACE(2)%
+			SETCOLOR カラー_选择不可
+			PRINTPLAIN [已购]
+			RESETCOLOR
+		ELSE
+			PRINTFORM 未购入
+			PRINTFORM %TOSTR_SPACE(2)%
+			IF MONEY >= 价
+				PRINTBUTTON "[购买]", 8500 + 编号
+			ELSE
+				SETCOLOR カラー_选择不可
+				PRINTPLAIN [购买]
+				RESETCOLOR
+			ENDIF
+		ENDIF
+		PRINTL
+	ELSE
+		PRINTL
+	ENDIF
+NEXT
+
+;-------- 翻页（紧跟列表） --------
+PRINTFORM %TOSTR_SPACE(2)%
+CALL SHOP_UI_PAGE(页, 总页)
+PRINTL
+
+;-------- 详情（固定高度：标题 + 4 行；未选中也占位） --------
+CALL SINGLE_DRAWLINE
+IF 选中 >= 0
+	名称 = %服装名(选中)%
+	价 = 服装价格(选中)
+	PRINTFORML ▼ %名称%
+	SETCOLOR カラー_注释
+	PRINTL 　立绘服装。购入后可在据点右栏的 [衣服:…] 里更换。
+	RESETCOLOR
+	IF 价 > 0
+		PRINTFORML 　价格:%NUM_FORMAT(价)%
+	ELSE
+		PRINTL 　价格:免费
+	ENDIF
+	IF 服装已购入(选中)
+		PRINTL 　状态:已购入
+		PRINTL 　→ 已拥有，可直接在据点右栏更换
+	ELSEIF MONEY < 价
+		PRINTL 　状态:未购入
+		SETCOLOR カラー_注意
+		PRINTL 　→ 无法购买：所持金不足
+		RESETCOLOR
+	ELSE
+		PRINTL 　状态:未购入
+		PRINTL 　→ 可以购买，点行内 [购买]
+	ENDIF
+ELSE
+	PRINTFORML ▼ （未选择服装）
+	SETCOLOR カラー_注释
+	PRINTL 　点列表里的名字查看说明。
+	PRINTL 　已购入的服装可在据点右栏更换。
+	PRINTL
+	RESETCOLOR
+	PRINTL 　点行尾的 [购买] 直接购入。
+ENDIF
+
+;-------- 底部出口（固定） --------
+CALL SINGLE_DRAWLINE
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[商店]", 9998
+PRINTFORM %TOSTR_SPACE(2)%
+SETCOLOR カラー_选择中
+PRINTPLAIN [服装]
+RESETCOLOR
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[返回]", 9999
+PRINTL
+CALL SINGLE_DRAWLINE
+REDRAW 1
+
+INPUT 999
+IF RESULT == 999
+	RETURN 0
+ELSEIF RESULT == 9998
+	RETURN 1
+ELSEIF RESULT == 9999
+	RETURN 0
+ELSEIF RESULT == 10201
+	RETURN 3
+ELSEIF RESULT == 10300
+	SIF 页 > 1
+		页 -= 1
+	GOTO 服装重画
+ELSEIF RESULT == 10301
+	SIF 页 < 总页
+		页 += 1
+	GOTO 服装重画
+ELSEIF RESULT >= 10400 && RESULT < 10500
+	选中 = RESULT - 10400
+	GOTO 服装重画
+	ELSEIF RESULT >= 10500 && RESULT < 10505
+	商角色 = RESULT - 10500
+	选中 = -1
+	页 = 1
+	GOTO 服装重画
+	ELSEIF RESULT >= 8500 && RESULT <= 8520
+	编号 = RESULT - 8500
+	选中 = 编号
+	IF !服装已购入(编号) && MONEY >= 服装价格(编号)
+		CALL ADD_MONEY(0 - 服装价格(编号))
+		CALL 服装购入(编号)
+	ENDIF
+	GOTO 服装重画
+ENDIF
+GOTO 服装重画
+
+;-------------------------------------------------
+; 价目表（只影响这里显示和扣的钱；衣服顺序见 立绘_cos名）
+;-------------------------------------------------
+@服装价格(ARG:0)
+#FUNCTION
+SELECTCASE ARG:0
+	CASE 1
+		RETURNF 750
+	CASE 2
+		RETURNF 1750
+	CASE 3
+		RETURNF 2000
+	CASE 4
+		RETURNF 2000
+	CASE 5
+		RETURNF 1750
+	CASE 6
+		RETURNF 2500
+	CASE 7
+		RETURNF 10000
+	CASE 8
+		RETURNF 1500
+	CASE 9
+		RETURNF 1250
+	CASE 10
+		RETURNF 1250
+	CASE 11
+		RETURNF 3000
+	CASE 12
+		RETURNF 3000
+	CASE 13
+		RETURNF 3500
+	CASE 14
+		RETURNF 0
+	CASE 15
+		RETURNF 万圣节_幽幽子_价格()
+	CASE 16
+		RETURNF 万圣节_恋_价格()
+	CASE 17
+		RETURNF 3000
+	CASE 18
+		RETURNF 12000
+	CASE 19
+		RETURNF 8000
+	CASE 20
+		RETURNF 6000
+ENDSELECT
+RETURNF 5000
+
+
+;-------------------------------------------------
+;角色分栏：点名字切换，只看该角色的衣服
+;  1~14 帕秋莉 / 15 幽幽子 / 16 恋；其余一律空
+;-------------------------------------------------
+@服装角色(ARG:0)
+#FUNCTION
+IF ARG:0 >= 1 && ARG:0 <= 14
+	RETURNF 0
+ELSEIF ARG:0 == 15
+	RETURNF 1
+ELSEIF ARG:0 == 16
+	RETURNF 2
+ELSEIF ARG:0 >= 17 && ARG:0 <= 19
+	RETURNF 3
+ELSEIF ARG:0 == 20
+	RETURNF 4
+ENDIF
+RETURNF -1
+
+@服装角色名(ARG:0)
+#FUNCTIONS
+SELECTCASE ARG:0
+	CASE 0
+		RETURNF "帕秋莉"
+	CASE 1
+		RETURNF "幽幽子"
+	CASE 2
+		RETURNF "恋"
+	CASE 3
+		RETURNF "小恶魔"
+	CASE 4
+		RETURNF "心"
+ENDSELECT
+RETURNF ""
+
+;-------------------------------------------------
+;服装目录分派：名字与购入各自由角色的购买文件管
+;-------------------------------------------------
+@服装名(ARG:0)
+#FUNCTIONS
+SIF ARG:0 == 15
+	RETURNF 万圣节_幽幽子_名()
+SIF ARG:0 == 16
+	RETURNF 万圣节_恋_名()
+IF ARG:0 >= 17 && ARG:0 <= 19
+	RETURNF 立绘_小恶魔_cos名(ARG:0 - 16)
+ENDIF
+IF ARG:0 == 20
+	RETURNF 立绘_心_cos名(1)
+ENDIF
+RETURNF 立绘_cos名(ARG:0)
+
+@服装已购入(ARG:0)
+#FUNCTION
+SIF ARG:0 == 15
+	RETURNF 万圣节_幽幽子_已购入()
+SIF ARG:0 == 16
+	RETURNF 万圣节_恋_已购入()
+IF ARG:0 >= 17 && ARG:0 <= 19
+	RETURNF 立绘_小恶魔_cos已购入(ARG:0 - 16)
+ENDIF
+IF ARG:0 == 20
+	RETURNF 立绘_心_cos已购入(1)
+ENDIF
+RETURNF 立绘_cos已购入(ARG:0)
+
+@服装购入(ARG:0)
+;注意：SIF 只管紧接的一行，要连 RETURN 一起管必须用 IF/ENDIF
+IF ARG:0 == 15
+	CALL 万圣节_幽幽子_购入
+	RETURN 0
+ENDIF
+IF ARG:0 == 16
+	CALL 万圣节_恋_购入
+	RETURN 0
+ENDIF
+IF ARG:0 >= 17 && ARG:0 <= 19
+	CALL 立绘_小恶魔_cos购入(ARG:0 - 16)
+	RETURN 0
+ENDIF
+IF ARG:0 == 20
+	CALL 立绘_心_cos购入(1)
+	RETURN 0
+ENDIF
+CALL 立绘_cos购入(ARG:0)
+RETURN 0

@@ -1,0 +1,633 @@
+﻿;-------------------------------------------------
+;「奴隶市场」の名称
+;-------------------------------------------------
+@SHOP_SLG_NAME64
+RESULTS:0 '= "奴隶市场"
+
+;-------------------------------------------------
+;「奴隶市场」の选择可否
+;-------------------------------------------------
+@SHOP_SLG_CHECK64
+SIF CFLAG:MASTER:所属 == 0
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「奴隶市场」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_SLG_EVENTBUY64
+CALL SLAVEMARKET
+RETURN 1
+
+;-------------------------------------------------
+;「奴隶市场」本体
+;-------------------------------------------------
+@SLAVEMARKET
+#DIM 对象
+#DIM 对象添え字
+#DIM 卖却可能
+#DIM FIRST_LINE
+
+
+;卖却には特殊势力な势力が必要(主人公の所属していないところで)
+卖却可能 = 0
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF IS_SP_COUNTRY(LOCAL) && CFLAG:MASTER:所属 != LOCAL
+		卖却可能 = 1
+NEXT
+
+
+FIRST_LINE = LINECOUNT
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 「欢迎～光临！　想要购买上佳的奴隶么？」
+PRINTFORML %ANAME(MASTER)%访问了奴隶市场
+PRINTFORML 穿着破破烂烂衣服的女人被放在笼子内、并排站着
+PRINTFORML 负责人、把能购买的奴隶的名单交给了你……
+PRINTFORML 所持金:{MONEY}
+CALL SINGLE_DRAWLINE
+
+VARSET SHOP_CHARA_LIST, -1
+FOR LOCAL, 0, VARSIZE("SLAVEMARKET_GOODS")
+	SHOP_CHARA_LIST:LOCAL = ID_TO_CHARA(SLAVEMARKET_GOODS:LOCAL)
+NEXT
+
+FOR LOCAL, 0, VARSIZE("SLAVEMARKET_GOODS")
+	LOCAL:1 = ID_TO_CHARA(SLAVEMARKET_GOODS:LOCAL)
+	SIF LOCAL:1 == -1
+		CONTINUE
+	;人质解放要求などにより既に捕虏でなくなっている场合、パージ(奴隶市场修正パッチ)プレイヤー所属势力の捕虏である场合、パージ
+	IF (!TALENT:(LOCAL:1):奴隶市场モブ && !IS_SP_COUNTRY(CFLAG:(LOCAL:1):捕虏先) && !IS_SP_COUNTRY(CFLAG:(LOCAL:1):所属)) || CFLAG:(LOCAL:1):捕虏先 == CFLAG:MASTER:所属
+		SLAVEMARKET_GOODS:LOCAL = 0
+		CONTINUE
+	ENDIF
+	CALL SLAVEMARKET_SHOW_INFO(LOCAL:1, LOCAL)
+	CALL SINGLE_DRAWLINE
+NEXT
+
+PRINTL
+SIF 卖却可能
+	PRINTFORML [98] 卖却
+PRINTFORML [99] 取消
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 99
+	RETURN 0
+ELSEIF RESULT == 98
+	IF !卖却可能
+		CLEARLINE 1
+		GOTO INPUT_LOOP
+	ENDIF
+	CALL SLAVEMARKET_SELL_CHARA
+	CLEARLINE FIRST_LINE - LINECOUNT
+	RESTART
+ENDIF
+
+IF RESULT < 0
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ELSEIF 100 <= RESULT && RESULT < VARSIZE("SLAVEMARKET_GOODS") + 100
+	对象添え字 = RESULT - 100
+	对象 = ID_TO_CHARA(SLAVEMARKET_GOODS:对象添え字)
+	IF 对象 == -1
+		CLEARLINE 1
+		GOTO INPUT_LOOP
+	ENDIF
+	CALL SINGLE_DRAWLINE
+	CALL SHOW_INFO_WITH_UI(对象, 1)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RESTART
+ELSEIF VARSIZE("SLAVEMARKET_GOODS") <= RESULT || MONEY < SLAVEMARKET_PRICE:RESULT
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+对象 = ID_TO_CHARA(SLAVEMARKET_GOODS:RESULT)
+对象添え字 = RESULT
+
+
+IF 对象 == -1
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+对象 = ID_TO_CHARA(SLAVEMARKET_GOODS:RESULT)
+对象添え字 = RESULT
+PRINTFORML 「呵呵、%NAME_FORMAL(对象)%那个奴隶么」
+PRINTFORML 「现在只要{SLAVEMARKET_PRICE:对象添え字}金就能卖给你」
+SIF 对象添え字 == SLAVEMARKET_SPECIALGOODS
+	PRINTFORML 「因为一点点"隐情"、所以降价特卖了」
+IF IS_LOVER(对象)
+	PRINTFORML 「……嗯？　太高了？」
+	PRINTFORML 「那是当然的、你以为我不知道这家伙是你的"那个"么？」
+	PRINTFORML 「一点也不高、你不希望见到自己的女人被卖给其他男人吧、嘻嘻！」
+ENDIF
+PRINTFORML 「那？　要买下来么？」
+PRINTL
+CALL ASK_MULTI_JUDGE(@"买下了%ANAME(对象)%", MONEY >= SLAVEMARKET_PRICE:对象添え字, "放弃", 1)
+IF RESULT == 1
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RESTART
+ENDIF
+
+;MONEY -= SLAVEMARKET_PRICE:对象添え字
+CALL ADD_MONEY(-1*(SLAVEMARKET_PRICE:对象添え字))
+CALL SLG_BUILDING_ADD_SELL_SLAVE_MARKET_MONEY(SLAVEMARKET_PRICE:对象添え字)
+PRINTFORMW 「嘻嘻、那么商谈成立」
+PRINTFORMW 「那么、带走吧」
+
+;确率でエロイベント　特卖なら确定
+IF IS_TOHO_CHARA(对象) && IS_FEMALE(对象) && (20 > RAND:100 || 对象添え字 == SLAVEMARKET_SPECIALGOODS) && CONFIG:80 != 0
+	PRINTFORML
+	PRINTFORMW ……对男人带来的%ANAME(对象)%、%ANAME(MASTER)%抱着怀疑的眼光
+	PRINTFORML 赤裸的带着眼罩的%ANAME(对象)%、手脚都被枷锁铐住
+	PRINTFORMW 在那裸露的身体上、被安着看起来就让人觉得疼痛的环
+	PRINTFORML 全身沾满着白浊、小穴中也洒落着粘糊糊的汁液
+	PRINTFORMW 到处都被写着的正字、说明了%ANAME(对象)%受到了什么对待
+	PRINTFORMW 即使是这样悲惨的样子、%ANAME(对象)%也诶嘿嘿的笑着
+	PRINTFORMW ……这不是因为开心才笑出来的。受到了什么奇怪的药的作用吧……
+	PRINTFORML
+	PRINTFORML 「啊～、摆放上市场的时候、也在被作为奴隶使用着」
+	PRINTFORML 「虽然这么说、但是没有清洁服务哦」
+	PRINTFORMW 「对了、很遗憾的告诉你、不接受退货要求」
+	SIF 对象 == SLAVEMARKET_SPECIALGOODS
+		PRINTFORMW 「啊、会特价销售当然是有理由的啊、呵呵呵」
+	IF IS_LOVER(对象)
+		PRINTFORMW 「这些事都无所谓吧～？　和恋人享受感动的再会吧」
+		PRINTFORMW 「就当做一个教训、更重要的是以后啊、嘻嘻嘻！」
+	ENDIF
+	PRINTFORMW 很想直接斩杀这个男人、但是这个市场里的卫兵太多了。暴露的话自己会很危险
+	PRINTFORMW 紧咬牙关、%ANAME(MASTER)%接过了%ANAME(对象)%……
+	CALL FUCK_GANGBANG(对象, GET_SPERM_ID("奴隶商人"), @"奴隶商人的\@RAND:2 ? 肉棒 # 嘴唇\@", "奴隶商人")
+	CFLAG:对象:药物依存 += RAND(30, 50)
+	CALL SET_PIERCE_RANDOM(对象, 0)
+ENDIF
+
+IF IS_LOVER(对象)
+	PRINTFORMW 「嘻嘻、就当做一个教训、更重要的是以后啊、嘻嘻嘻！」
+ELSE
+	PRINTFORML 「呵呵、谢谢惠顾」
+	PRINTFORMW 「好好的对待那个玩具啊！　呵呵呵」
+ENDIF
+
+
+
+PRINTFORMW 收到了%ANAME(对象)%后、离开了市场……
+;别势力に所属（特殊势力以外）
+IF IS_COUNTRY(CFLAG:对象:所属) && !IS_SP_COUNTRY(CFLAG:对象:所属) && CFLAG:对象:所属 != CFLAG:MASTER:所属
+	PRINTFORMW ……%ANAME(对象)%所属于%ANAME(GET_COUNTRY_BOSS(CFLAG:对象:所属))%
+	PRINTFORMW 要不要人道的送回去呢……
+	PRINTFORML 怎么办？
+	CALL SINGLE_DRAWLINE
+	CALL ASK_MULTI("送回去", "当做我军的士官", "当做奴隶监禁起来")
+	IF RESULT == 0
+		PRINTFORMW %ANAME(对象)%被送回了%ANAME(GET_COUNTRY_BOSS(CFLAG:对象:所属))%势力
+		PRINTFORMW 从%ANAME(GET_COUNTRY_BOSS(CFLAG:对象:所属))%那收到了深深的感谢……
+		CALL CHANGE_RELATION_C_TO_C(CFLAG:对象:所属, CFLAG:MASTER:所属, 600, -600)
+		CALL SET_FAVOR(CFLAG:对象:所属, CFLAG:MASTER:所属, 8000)
+		CALL CHARA_ADD_EMOTION(对象, 2, 500)
+		CFLAG:对象:好感度 = MAX(CFLAG:对象:好感度, 500)
+		CALL CHARA_ADD_EMOTION(对象, 4, 500)
+		CFLAG:对象:从属度 = MAX(CFLAG:对象:从属度, 500)
+		CALL CHARA_ADD_EMOTION(对象, 3, 100)
+		CFLAG:对象:依存度 = MAX(CFLAG:对象:依存度, 100)
+		CALL CAPTURE(对象, 0)
+	ELSEIF RESULT == 1
+		PRINTFORMW 花大价钱买下的东西没有必要用来做%ANAME(GET_COUNTRY_BOSS(CFLAG:对象:所属))%的人情
+		PRINTFORMW 以士官的待遇作为条件、约定%ANAME(对象)%要协助我军……
+		CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+		CALL CHARA_ADD_EMOTION(对象, 2, 500)
+		CFLAG:对象:好感度 = MAX(CFLAG:对象:好感度, 0)
+		CALL CHARA_ADD_EMOTION(对象, 4, 500)
+		CFLAG:对象:从属度 = MAX(CFLAG:对象:从属度, 0)
+		CALL CHARA_ADD_EMOTION(对象, 3, 100)
+		CFLAG:对象:依存度 = MAX(CFLAG:对象:依存度, 0)
+	ELSE
+		PRINTFORMW 不行不行、花大钱买下来的、%ANAME(对象)%已经是我的东西了
+		PRINTFORMW 要怎么样使用呢、%ANAME(MASTER)%离开了市场……
+		CALL CHANGE_COUNTRY(对象, 0, 1)
+		CALL CAPTURE(对象, CFLAG:MASTER:所属)
+	ENDIF
+;どこにも所属していないか、特殊势力所属
+ELSEIF CFLAG:对象:所属 != CFLAG:MASTER:所属
+	PRINTFORML ……要给%ANAME(对象)%什么待遇？
+	CALL SINGLE_DRAWLINE
+	CALL ASK_YN("当做士官迎接", "监禁起来")
+	IF RESULT == 0
+		PRINTFORMW %ANAME(对象)%成为了%ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%的士官……
+		CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+		CALL CHARA_ADD_EMOTION(对象, 2, 500)
+		CFLAG:对象:好感度 = MAX(CFLAG:对象:好感度, 500)
+		CALL CHARA_ADD_EMOTION(对象, 4, 500)
+		CFLAG:对象:从属度 = MAX(CFLAG:对象:从属度, 500)
+		CALL CHARA_ADD_EMOTION(对象, 3, 100)
+		CFLAG:对象:依存度 = MAX(CFLAG:对象:依存度, 100)
+	ELSE
+		PRINTFORMW 无法逃脱的%ANAME(对象)%被监禁起来了……
+		CALL CHANGE_COUNTRY(对象, 0, 1)
+		CALL CAPTURE(对象, CFLAG:MASTER:所属)
+	ENDIF
+;自国の士官
+ELSE
+	CALL CHARA_ADD_EMOTION(对象, 2, 500)
+	CFLAG:对象:好感度 = MAX(CFLAG:对象:好感度, 500)
+	CALL CHARA_ADD_EMOTION(对象, 4, 500)
+	CFLAG:对象:从属度 = MAX(CFLAG:对象:从属度, 500)
+	CALL CHARA_ADD_EMOTION(对象, 3, 100)
+	CFLAG:对象:依存度 = MAX(CFLAG:对象:依存度, 100)
+	CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+ENDIF
+SIF TALENT:对象:奴隶市场モブ
+	TALENT:对象:奴隶市场モブ = 0
+;捕虏状态から解放、部队から除外、买ったキャラを配列から削除
+;念のため放浪フラグを折る
+CFLAG:对象:特殊状态 = 0
+CALL FORCE_FREE(对象)
+SLAVEMARKET_GOODS:对象添え字 = 0
+
+
+;-------------------------------------------------
+;「奴隶市场」卖却部分
+;-------------------------------------------------
+@SLAVEMARKET_SELL_CHARA
+#DIM 对象
+#DIM 行き先
+#DIM FIRST_LINE
+#DIM 对象卖却额
+#DIM 合计额
+
+FIRST_LINE = LINECOUNT
+PRINTFORML 「嘻嘻、要卖掉谁呢？」
+PRINTFORML ※%ANAME(MASTER)%可以出售那些已经陷落的角色
+CALL SINGLE_DRAWLINE
+CALL SELECT_CHARA_LIST_MULTI_ONLY_LOGIC_SEX(-1, "SLAVEMARKET_SELL_CHARA", "SLAVEMARKET_SELL_CHARA")
+
+IF SELECTED_CHARA_NUM == 0
+	PRINTFORMW 「啊、真是太可惜了、嘻嘻」
+	RETURN 0
+ENDIF
+
+;个々の卖却额表示しようかな
+;でもそれはそれでうっとうしいかな
+合计额 = 0
+FOR LOCAL, 0, SELECTED_CHARA_NUM
+	对象 = SELECTED_CHARA:LOCAL
+	对象卖却额 = SLAVEMARKET_CALC_PRICE(对象) / 5
+	合计额 += 对象卖却额
+NEXT
+PRINTFORML 负责人用充满着欲望的眼光仔细品定着%ANAME(对象, SELECTED_CHARA_NUM)%……
+PRINTFORML 「啊……总计能卖{合计额}金」
+
+CALL ASK_YN("卖却", "放弃")
+IF RESULT == 1
+	PRINTFORMW 「呼呼、现在突然找回了良心么？」
+	CLEARLINE FIRST_LINE - LINECOUNT
+	RESTART
+ENDIF
+
+PRINTFORML 「嘻嘻、谢谢惠顾！」
+PRINTFORML 被戴上了枷锁的%ANAME(对象, SELECTED_CHARA_NUM)%、不知道被带到什么地方去了……
+
+;MONEY += 合计额
+CALL ADD_MONEY((合计额))
+
+FOR LOCAL, 0, SELECTED_CHARA_NUM
+	对象 = SELECTED_CHARA:LOCAL
+	WHILE 1
+		行き先 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:IFRAND(@"1TO{VARSIZE("SP_COUNTRY_ID") - 1}, D{SP_COUNTRY_ID:特殊势力_自警团}", 1))
+		SIF GROUPMATCH(行き先, -1, CFLAG:MASTER:所属)
+			CONTINUE
+		PRINTFORML %ANAME(对象)%被卖给了%ANAME(GET_COUNTRY_BOSS(行き先))%势力……
+		CALL CHANGE_COUNTRY(对象, 0, 1)
+		CALL CAPTURE(对象, 行き先)
+		CFLAG:对象:好感度 = CFLAG:对象:好感度 / 2 - 1000
+		CFLAG:对象:依存度 = CFLAG:对象:依存度 / 2 - 1000
+		CFLAG:对象:从属度 = CFLAG:对象:从属度 / 2 - 1000
+		CFLAG:对象:支配度 = CFLAG:对象:支配度 / 2 - 1000
+		BREAK
+	WEND
+NEXT
+
+WAIT
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_SLAVEMARKET_SELL_CHARA(对象)
+#DIM 对象
+RETURN CFLAG:对象:所属 == CFLAG:MASTER:所属 && GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象 && !IS_SP_CHARA(对象) && !IS_ANIMAL(对象) && IS_FALLEN(对象) && CFLAG:对象:行动不能状态 != 行动不能_子供
+
+@SELECT_CHARA_LIST_SELECT_LOGIC_SLAVEMARKET_SELL_CHARA(对象)
+#DIM 对象
+RETURN CFLAG:对象:捕虏先 == 0
+
+
+;-------------------------------------------------
+;奴隶市场の商品の情报表示＋ボタン生成
+;-------------------------------------------------
+@SLAVEMARKET_SHOW_INFO(对象, 番号)
+#DIM 对象
+#DIM 番号
+IF MONEY >= SLAVEMARKET_PRICE:番号
+	PRINTBUTTON @"%"[" + 姓名_显示(对象) + "]", MAX_CHARANAME_LENGTH + 2, LEFT%", 番号
+	PRINTFORM  贩卖额:{SLAVEMARKET_PRICE:番号, 8, LEFT}
+	PRINTBUTTON "[能力表示]", 番号 + 100
+	SIF SLAVEMARKET_SPECIALGOODS == 番号
+		CALL COLOR_PRINT("特卖！", カラー_ピンク)
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM %"[" + ANAME(对象) + "]", MAX_CHARANAME_LENGTH + 2, LEFT%
+	RESETCOLOR
+	PRINTFORM  贩卖额:{SLAVEMARKET_PRICE:番号, 8, LEFT}
+	SIF SLAVEMARKET_SPECIALGOODS == 番号
+		CALL COLOR_PRINT("特卖！  ", カラー_ピンク)
+	CALL COLOR_PRINT("资金不足所以无法购买", カラー_警告)
+ENDIF
+PRINTL
+PRINTFORM \@ IS_FEMALE(对象) ? 女 # 男\@
+PRINTFORM %"   "%
+PRINT 性知识:
+PRINTFORM {ABL:对象:性知识, 2, RIGHT}
+PRINT  欲望:
+CALL PRINT_ALPHABET_RANK(ランク_その他, ABL:对象:欲望)
+PRINTFORM {ABL:对象:欲望, 2, RIGHT}
+PRINT  性技:
+CALL PRINT_ALPHABET_RANK(ランク_その他, ABL:对象:性技)
+PRINTFORM {ABL:对象:性技, 3, RIGHT}
+PRINT  奉仕:
+CALL PRINT_ALPHABET_RANK(ランク_その他, ABL:对象:奉仕)
+PRINTFORM {ABL:对象:奉仕, 3, RIGHT}
+PRINT  性交:
+CALL PRINT_ALPHABET_RANK(ランク_その他, ABL:对象:性交)
+PRINTFORM {ABL:对象:性交, 3, RIGHT}
+PRINT  精爱:
+CALL PRINT_ALPHABET_RANK(ランク_その他, ABL:对象:精爱)
+PRINTFORM {ABL:对象:精爱, 3, RIGHT}
+PRINTL
+PRINTFORM 所持素质:
+LOCAL:1 = 0
+FOR LOCAL, 0, VARSIZE("SEX_TALENT_NAME")
+	IF GETBIT(TALENT:对象:淫乱系, LOCAL)
+		PRINTFORM %SEX_TALENT_NAME:LOCAL%
+		LOCAL:1 = 1
+	ENDIF
+NEXT
+FOR LOCAL, 0, VARSIZE("SP_FALLEN_TALENT_NAME")
+	IF GETBIT(TALENT:对象:特殊势力陷落系, LOCAL)
+		PRINTFORM %SP_FALLEN_TALENT_NAME:LOCAL%
+		LOCAL:1 = 1
+	ENDIF
+NEXT
+SIF !LOCAL:1
+	PRINT 无
+PRINTL
+
+;-------------------------------------------------
+;奴隶市场が利用できるかを返す关数
+;-------------------------------------------------
+@IS_SLAVEMARKET_AVAILABLE
+#FUNCTION
+
+;特殊势力な势力が必要(主人公の所属していないところで)
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF IS_SP_COUNTRY(LOCAL) && CFLAG:MASTER:所属 != LOCAL
+		RETURNF 1
+NEXT
+
+;商品がいればok
+;FOR LOCAL, 0, SLAVEMARKET_MAX_GOODS
+;	SIF ID_TO_CHARA(SLAVEMARKET_GOODS:LOCAL) != -1
+;		RETURNF 1
+;NEXT
+
+RETURNF 0
+
+;-------------------------------------------------
+;奴隶市场用、奴隶の金额计算关数
+;-------------------------------------------------
+@SLAVEMARKET_CALC_PRICE(对象)
+#FUNCTION
+#DIM 对象
+#DIM 额
+
+;基础值に能力とスケベ能力を加算する
+;价格:七维(含妖术)*60,色情各项砍半,モブ钳位2500~20000
+额 = MIN(ABL:对象:武斗 + ABL:对象:防卫 + ABL:对象:知略 + ABL:对象:政治 + ABL:对象:歌唱 + ABL:对象:料理 + ABL:对象:妖术, 1000) * 60
+额 += ABL:对象:性知识 * 200
+额 += MIN(ABL:对象:欲望 + ABL:对象:性技 + ABL:对象:奉仕 + ABL:对象:性交, 50) *  200
+额 += MIN(ABL:对象:露出 + ABL:对象:精爱 + ABL:对象:自慰, 10) * 125
+额 += MIN(ABL:对象:Ｃ感 + ABL:对象:Ｖ感 + ABL:对象:Ａ感 + ABL:对象:Ｂ感 + ABL:对象:Ｍ感, 40) * 125
+;自国所属と特殊势力陷落济みは高い
+SIF CFLAG:对象:所属 == CFLAG:MASTER:所属
+	额 += 1500
+FOR LOCAL, 0, MAX_SP_COUNTRY
+	SIF GETBIT(TALENT:对象:特殊势力陷落系, LOCAL)
+		额 += 1500
+NEXT
+
+;恋人だと足下见られる
+SIF IS_LOVER(对象)
+	额 += 5000
+
+SIF TALENT:对象:奴隶市场モブ
+	额 = LIMIT(额, 2500, 30000)
+
+额 = SLG_BUILDING_ADD_SLAVE_MARKET_PRICE(额)
+
+RETURNF 额
+
+;-------------------------------------------------
+;奴隶市场用、そのターンの商品の准备
+;-------------------------------------------------
+@SLAVEMARKET_PREPARE_GOODS
+VARSET SLAVEMARKET_GOODS
+VARSET SLAVEMARKET_SPECIALGOODS
+
+CALL CLEARN_SLAVE_MARKET_MOB()
+CALL CREATE_SLAVE_MARKET_MOB()
+
+CALL SELECT_CHARA_RANDOM_MULTI(SLAVEMARKET_MAX_GOODS, "SLAVEMARKET_PREPARE_GOODS")
+;候补がいなければなしで。
+SIF SELECTED_CHARA_NUM < 1
+	RETURN 0
+
+FOR LOCAL, 0, MIN(SELECTED_CHARA_NUM, SLAVEMARKET_MAX_GOODS)
+	SLAVEMARKET_GOODS:LOCAL = GET_ID(SELECTED_CHARA:LOCAL)
+	SLAVEMARKET_PRICE:LOCAL = SLAVEMARKET_CALC_PRICE(SELECTED_CHARA:LOCAL)
+NEXT
+
+;人事lv6 魅力领袖:招募费折扣专属键42 也作用于奴隶购价(负=打折)
+;在特卖半价之前打折,两者叠乘;只影响买入价(卖却额另走 SLAVEMARKET_CALC_PRICE,不受影响)
+LOCAL:9 = GET_BONUS_TOTAL(CFLAG:MASTER:所属, 效果_奴隶购价)
+IF LOCAL:9
+	FOR LOCAL, 0, MIN(SELECTED_CHARA_NUM, SLAVEMARKET_MAX_GOODS)
+		SLAVEMARKET_PRICE:LOCAL = MAX(SLAVEMARKET_PRICE:LOCAL * (10000 + LOCAL:9) / 10000, 1)
+	NEXT
+ENDIF
+
+IF !RAND:3
+	SLAVEMARKET_SPECIALGOODS = RAND:MIN(SELECTED_CHARA_NUM, SLAVEMARKET_MAX_GOODS)
+	SLAVEMARKET_PRICE:SLAVEMARKET_SPECIALGOODS /= 2
+ELSE
+	SLAVEMARKET_SPECIALGOODS = SLAVEMARKET_MAX_GOODS
+ENDIF
+RETURN 1
+
+@SELECT_CHARA_RANDOM_LOGIC_SLAVEMARKET_PREPARE_GOODS(对象)
+#DIM 对象
+;SPキャラは对象としない（野盗そのものがリストアップされるのを防ぐ
+SIF IS_SP_CHARA(对象)
+	RETURN 0
+SIF CFLAG:对象:所属 == CFLAG:MASTER:所属
+	RETURN 0
+;未购入の奴隶市场用モブ、特殊势力の捕虏、特殊势力所属で捕虏でない
+RETURN (TALENT:对象:奴隶市场モブ && !IS_APPEAR(对象)) || IS_SP_COUNTRY(CFLAG:对象:捕虏先) || (IS_SP_COUNTRY(CFLAG:对象:所属) && !CFLAG:对象:捕虏先)
+
+;-------------------------------------------------
+;DESC  :奴隶市场用のモブの削除
+;-------------------------------------------------
+@CLEARN_SLAVE_MARKET_MOB()
+;主人公と同一势力じゃなくなった、もしくは前のターンで买われなかったキャラは削除
+FOR LOCAL:0, CHARANUM - 1, -1, -1
+	SIF !TALENT:LOCAL:奴隶市场モブ
+		CONTINUE
+	SIF IS_APPEAR(LOCAL) && CFLAG:LOCAL:所属 == CFLAG:MASTER:所属
+		CONTINUE
+	CALL DELETE_CHARA(LOCAL)
+NEXT
+
+;-------------------------------------------------
+;DESC  :奴隶市场用のモブの生成
+;-------------------------------------------------
+@CREATE_SLAVE_MARKET_MOB()
+#DIM 对象
+#DIMS 相手
+SKIPDISP 1
+FOR LOCAL, 0, 5
+	CALL CREATE_RANDOM_CHARA(0, 0, RAND:2)
+	对象 = RESULT
+	IF IS_FEMALE(对象)
+		FOR LOCAL:1, 1, RAND(10, 20)
+			SELECTCASE RAND:100
+				CASE 0
+					相手 = 地痞
+				CASE 1
+					相手 = 娼馆的客人
+				CASE 2
+					相手 = 触手
+				CASE 3
+					相手 = 土匪
+				CASE 4
+					相手 = AV男优
+				CASE 5
+					相手 = 贵族
+				CASE 6
+					相手 = 平民
+				CASE 7
+					相手 = 偶遇的男人
+				CASE 8
+					相手 = 妖怪
+				CASE 9
+					相手 = チャラ男
+				CASE 10
+					相手 = 兵士
+				CASE 11
+					相手 = 流浪汉
+				CASE 12
+					相手 = 黑社会
+				CASE 13
+					相手 = 哥布林
+				CASE 14
+					相手 = 鬼
+				CASE 15
+					相手 = 子供
+				CASE 16
+					相手 = 犬
+				CASE 17
+					相手 = 马
+				CASE 18
+					相手 = 豚
+				CASE 19
+					相手 = 天狗
+				CASE 20
+					相手 = 河童
+				CASE 21
+					相手 = 触手
+				CASE 22
+					相手 = 不明
+				CASEELSE
+					相手 = 调教师
+			ENDSELECT
+			SELECTCASE RAND:100
+				CASE 0 TO 19
+					CALL FUCK_GANGBANG(对象, GET_SPERM_ID(相手), @"%相手%の\@ RAND:2 ? 肉棒 # 唇\@", 相手)
+				CASE 20 TO 59
+					CALL FUCK_RAPE(对象, GET_SPERM_ID(相手), @"%相手%の\@ RAND:2 ? 肉棒 # 唇\@", 相手)
+				CASE 60 TO 64
+					CALL FUCK_BEAST(对象, GET_SPERM_ID("犬"), @"犬の\@ RAND:2 ? 肉棒 # 唇\@", "犬")
+				CASE 65 TO 69
+					CALL FUCK_BEAST(对象, GET_SPERM_ID("豚"), @"豚の\@ RAND:2 ? 肉棒 # 唇\@", "豚")
+				CASE 70 TO 74
+					CALL FUCK_BEAST(对象, GET_SPERM_ID("马"), @"马の\@ RAND:2 ? 肉棒 # 唇\@", "马")
+				CASE 80 TO 84
+					CALL FUCK_TENTACLE(对象, GET_SPERM_ID("触手"), "触手", "触手")
+				CASE 85 TO 89
+					CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, 精爱, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 卖春, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("娼馆的客人"), "娼馆の客の阴茎", "娼馆的客人", "", "卖春")
+				CASE 90 TO 94
+					CALL FUCK(对象, "欲望, 性技, Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, Ｖ性交, 撮影", "接吻丧失, 处女丧失, 膣内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+				CASEELSE
+					CALL FUCK(对象, "欲望, 奉仕, 性技, 射精, 百合, Ｃ", "", GET_SPERM_ID("梦魔"), "", "", "", "调教")
+			ENDSELECT
+			;确率で出产经验を追加
+			IF RAND:100 < 3
+				EXP:对象:妊娠经验 = RAND(1, 5)
+				EXP:对象:出产经验 = !RAND:3
+				CALL REFRESH_PREGNANT_RECORD(对象, GET_SPERM_ID(相手), 1)
+				;确率で母乳体质を固定する
+				SIF RAND:100 < 15
+					TALENT:对象:母乳体质 = 1
+			ENDIF
+
+		NEXT
+	ELSE
+		相手 = 调教师
+		FOR LOCAL:1, 1, RAND(10, 20)
+			SELECTCASE RAND:2
+				CASE 0 TO 19
+					CALL FUCK_GANGBANG(对象, GET_SPERM_ID(相手), @"%相手%の\@ RAND:2 ? 膣 # 唇\@", 相手)
+				CASE 20 TO 39
+					CALL FUCK_RAPE(对象, GET_SPERM_ID(相手), @"%相手%の\@ RAND:2 ? 膣 # 唇\@", 相手)
+				CASEELSE
+					CALL FUCK(对象, "欲望, 技巧, 性技, 奉仕, 性交, 射精, 百合, Ｃ, Ｂ, Ｍ, Ｖ插入, Ａ插入", "接吻丧失, 童贞丧失", 0, "调教师の秘贝", "调教师", "调教师の膣", "调教")
+			ENDSELECT
+		NEXT
+	ENDIF
+	TALENT:对象:奴隶市场モブ = 1
+	TALENT:对象:チョロイン = 1
+	TALENT:对象:隶属 = 1
+	TALENT:对象:服从 = 1
+	TALENT:对象:合意 = 1
+	CFLAG:对象:从属度 = 10000
+	CFLAG:对象:依存度 = 3000
+	;战斗で使い物にならなくしておく
+	TALENT:对象:成长型 = 10
+	ABL:对象:性知识 = 5
+	ABL:对象:武斗 = RAND(1, 5)
+	ABL:对象:防卫 = RAND(1, 5)
+	ABL:对象:知略 = RAND(1, 5)
+	ABL:对象:政治 = RAND(1, 5)
+	ABL:对象:料理 = RAND(1, 5)
+	ABL:对象:歌唱 = RAND(1, 5)
+	;倾向的にサドが不足气味になるので追加
+	ABL:对象:加虐 += RAND(0, 3)
+	TALENT:对象:Ｖ紧致度 = GET_RANDOM_TIGHTNESS()
+	TALENT:对象:Ａ紧致度 = GET_RANDOM_TIGHTNESS()
+	;FUCKで主导度がガン下がりしているのでリセット
+	CALL INIT_TENDENCY(对象)
+	;淫乱素质をつける
+	FOR LOCAL:1, 0, 5
+		SIF RAND:100 < 5
+			SETBIT TALENT:对象:淫乱系, RAND:VARSIZE("SEX_TALENT_NAME")
+	NEXT
+	CALL CLEAR_CREAMPIE_HISTORY(对象, 1)
+NEXT
+SKIPDISP 0

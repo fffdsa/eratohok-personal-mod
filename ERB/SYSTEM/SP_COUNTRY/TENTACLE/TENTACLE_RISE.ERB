@@ -1,0 +1,61 @@
+﻿;--------------------------------------
+;蜂起イベントが发生するかの判定
+;--------------------------------------
+@TENTACLE_RISE_RATE()
+;既に出现しているか、触手なし设定なら发动しない
+SIF SP_COUNTRY_APPEARED:特殊势力_触手 || !SP_COUNTRY_RANK:(特殊势力_触手)
+	RETURN 0
+
+;いっぱいなら驮目
+SIF GET_NEW_COUNTRY() == -1
+	RETURN 0
+
+SIF !CHECK_SP_COUNTRY_RISE(特殊势力_触手)
+	RETURN 0
+RETURN 1
+
+
+;--------------------------------------
+;蜂起イベント用メッセージ关数
+;出现できたら1、できなければ0をかえす
+;--------------------------------------
+@TENTACLE_RISE(都市 = 0)
+#DIM 触手
+#DIM 都市
+;触手势力を作成
+CALL TENTACLE_INIT()
+触手 = RESULT
+;作れなかったら戻す
+SIF 触手 == 0
+	RETURN 0
+
+CALL SP_COUNTRY_RISE(触手, 都市)
+
+SIF !RESULT
+	RETURN 0
+
+SP_COUNTRY_APPEARED:特殊势力_触手 = 1
+RETURN 触手
+
+;---------------------
+;蜂起イベント用メッセージ关数
+;---------------------
+@TENTACLE_RISE_MSG(势力, 对象)
+#DIM 势力
+#DIM 对象
+CALL SINGLE_DRAWLINE
+SETCOLOR カラー_警告
+PRINTFORMW  或许，是战争中有人暗地进行了不人道的生物实验
+PRINTFORMW  或许，是战争中有人动用了生化武器
+PRINTFORMW  又或许，这是上天的惩罚，来自对幻想乡那些无情的统治者不满而降下的天谴
+PRINTFORMW	从地底涌现出了无数的触手！
+PRINTFORMW	所有见到触手的人都会成为它们的苗床！
+;TranslatedMark 突如として、地の底から无数の触手が涌きだしてきました！
+PRINTFORMW %CITY_NAME:(对象)%\@ GET_OWN_CITY(势力) > 1 ? 等地 # \@被其占领了
+;TranslatedMark %CITY_NAME:(对象)%\@ GET_OWN_CITY(势力) > 1 ? など # \@が占领されたようです
+PRINTFORMW 触手可以劫持幻想乡的人类和妖怪、作为棋子、加强触手的势力
+;TranslatedMark 触手は幻想乡の人妖を乘っ取り、手驹とすることで、その势力を强めています
+PRINTFORMW 这样下去就危险了、如果成为了苗床，就彻底成为了繁殖触手的生育机器
+PRINTFORMW  幻想乡各地势力集结起来，对抗这传说是天谴而诞生的触手大军
+;TranslatedMark このままでは危险だと、幻想乡の各势力は击退に乘り出したようです……
+RESETCOLOR

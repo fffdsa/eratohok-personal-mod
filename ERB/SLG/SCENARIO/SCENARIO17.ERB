@@ -1,0 +1,762 @@
+﻿;-------------------------------------------------
+;シナリオ2
+;势力の数がすごく多いぞ！
+;-------------------------------------------------
+@SCENARIO_NAME_17
+RESULTS = 恶性隔绝幻想乡
+;TranslatedMark 恶性隔绝幻想乡
+RETURN
+
+@SCENARIO_MAPSELECT_17
+MAPID '= "GENSOU"
+
+@IS_COUNTRY_PLAYABLE_17(ARG:0)
+SIF IS_SP_COUNTRY(ARG:0)
+	RETURN
+RETURN 1
+
+@SCENARIO_INTRO_17
+PRINTFORML
+PRINTFORMW 卑劣的家伙们出现在幻想乡！
+;TranslatedMark 幻想乡に、ワルいヤツらが现れた！
+PRINTFORMW 他们占据了整个幻想乡，企图对少女们进行暴行
+;TranslatedMark 彼らは幻想乡一带を占据し、少女达に乱暴を动こうとしている
+PRINTFORMW 为了解决这场异变，不仅人类，连妖怪们也参与了进来，但是...
+;TranslatedMark 异变解决に人间のみならず妖怪达までも乘り出したが
+PRINTFORMW 这次甚至在人类中也出现了一些恶劣的家伙...？
+;TranslatedMark 今度は人间の中からもワルいヤツが现れてしまい…？
+PRINTFORMW 这也是围绕性癖展开的战斗，少女们将卷入战乱之中...
+;TranslatedMark これも性癖を巡る战いか、少女たちは战祸に卷き込まれていくこととなる…
+PRINTFORMW ◇注意◇
+;TranslatedMark ◇ちゅうい◇
+PRINTFORMW 必然会出现强暴女子的特殊势力
+;TranslatedMark 女の子に乱暴する特殊势力が必ず出现します
+PRINTFORMW
+PRINTL
+
+;ランダムキャラは选择に委ねる
+FLAG:OPランダムキャラ使用 = 0
+
+
+@SCENARIO_PLACEMENT_17
+
+
+
+COUNTRY_BOSS:0 = 0
+COUNTRY_COLOR:0 = GETDEFCOLOR()
+
+CALL SP_COUNTRY_SETTING(1, 0)
+
+;;--------灵梦;--------
+COUNTRY_BOSS:1                                = GET_ID(NAME_TO_CHARA("灵梦"))
+COUNTRY_COLOR:1                               = 0x757575
+;神社オールスター あたしゃここにいるよ
+CFLAG:(NAME_TO_CHARA("灵梦")):1 = 1
+CFLAG:(NAME_TO_CHARA("萃香")):1 = 1
+CFLAG:(NAME_TO_CHARA("华扇")):1 = 1
+CFLAG:(NAME_TO_CHARA("魅魔")):1 = 1
+CFLAG:(NAME_TO_CHARA("あうん")):1 = 1
+CFLAG:(NAME_TO_CHARA("カナ")):1 = 1
+CFLAG:(NAME_TO_CHARA("サニーミルク")):1 = 1
+CFLAG:(NAME_TO_CHARA("ルナチャイルド")):1 = 1
+CFLAG:(NAME_TO_CHARA("スターサファイア")):1 = 1
+CITY_OWNER:GET_CITYNUMBER("后侧的水池")       = GET_COUNTRY_FROM_BOSS_NAME("灵梦")
+CITY_OWNER:GET_CITYNUMBER("博丽神社")         = GET_COUNTRY_FROM_BOSS_NAME("灵梦")
+CITY_OWNER:GET_CITYNUMBER("兽道")         = GET_COUNTRY_FROM_BOSS_NAME("灵梦")
+CITY_OWNER:GET_CITYNUMBER("里山之道")         = GET_COUNTRY_FROM_BOSS_NAME("灵梦")
+
+;--------レミリア--------
+COUNTRY_BOSS:2                                = GET_ID(NAME_TO_CHARA("レミリア"))
+COUNTRY_COLOR:2                               = 0xFF0000
+;红魔馆组　なんかフランの知り合いが押しかけて来た
+CFLAG:NAME_TO_CHARA("美铃"):所属              = GET_COUNTRY_FROM_BOSS_NAME("レミリア")
+CFLAG:NAME_TO_CHARA("小恶魔"):所属            = GET_COUNTRY_FROM_BOSS_NAME("レミリア")
+CFLAG:NAME_TO_CHARA("パチュリー"):所属        = GET_COUNTRY_FROM_BOSS_NAME("レミリア")
+CFLAG:NAME_TO_CHARA("咲夜"):所属              = GET_COUNTRY_FROM_BOSS_NAME("レミリア")
+CFLAG:NAME_TO_CHARA("レミリア"):所属          = GET_COUNTRY_FROM_BOSS_NAME("レミリア")
+CFLAG:NAME_TO_CHARA("フランドール"):所属      = GET_COUNTRY_FROM_BOSS_NAME("レミリア")
+CFLAG:NAME_TO_CHARA("里乃"):所属              = GET_COUNTRY_FROM_BOSS_NAME("レミリア")
+CFLAG:NAME_TO_CHARA("舞"):所属                = GET_COUNTRY_FROM_BOSS_NAME("レミリア")
+CFLAG:NAME_TO_CHARA("隐岐奈"):所属            = GET_COUNTRY_FROM_BOSS_NAME("レミリア")
+CITY_OWNER:GET_CITYNUMBER("红魔馆")           = GET_COUNTRY_FROM_BOSS_NAME("レミリア")
+CITY_OWNER:GET_CITYNUMBER("地下图书馆")       = GET_COUNTRY_FROM_BOSS_NAME("レミリア")
+CITY_OWNER:GET_CITYNUMBER("红魔馆地下室")     = GET_COUNTRY_FROM_BOSS_NAME("レミリア")
+
+
+;--------魔理沙--------
+COUNTRY_BOSS:3                                = GET_ID(NAME_TO_CHARA("魔理沙"))
+COUNTRY_COLOR:3                               = 0xE1D200
+;成美と朱鹭子とエレンが增えた
+CFLAG:NAME_TO_CHARA("魔理沙"):所属            = GET_COUNTRY_FROM_BOSS_NAME("魔理沙")
+CFLAG:NAME_TO_CHARA("アリス"):所属            = GET_COUNTRY_FROM_BOSS_NAME("魔理沙")
+CFLAG:NAME_TO_CHARA("成美"):所属              = GET_COUNTRY_FROM_BOSS_NAME("魔理沙")
+CFLAG:NAME_TO_CHARA("朱鹭子"):所属            = GET_COUNTRY_FROM_BOSS_NAME("魔理沙")
+CFLAG:NAME_TO_CHARA("エレン"):所属            = GET_COUNTRY_FROM_BOSS_NAME("魔理沙")
+CFLAG:NAME_TO_CHARA("上海人形"):所属          = GET_COUNTRY_FROM_BOSS_NAME("魔理沙")
+CFLAG:NAME_TO_CHARA("蓬莱人形"):所属          = GET_COUNTRY_FROM_BOSS_NAME("魔理沙")
+CFLAG:NAME_TO_CHARA("大江户人形"):所属        = GET_COUNTRY_FROM_BOSS_NAME("魔理沙")
+CFLAG:NAME_TO_CHARA("ゴリアテ人形"):所属      = GET_COUNTRY_FROM_BOSS_NAME("魔理沙")
+CITY_OWNER:GET_CITYNUMBER("魔法之森北部")     = GET_COUNTRY_FROM_BOSS_NAME("魔理沙")
+CITY_OWNER:GET_CITYNUMBER("玛格特洛依德邸") = GET_COUNTRY_FROM_BOSS_NAME("魔理沙")
+CITY_OWNER:GET_CITYNUMBER("雾雨魔法店")       = GET_COUNTRY_FROM_BOSS_NAME("魔理沙")
+
+
+;--------ゆかりん--------
+COUNTRY_BOSS:4                                = GET_ID(NAME_TO_CHARA("紫"))
+COUNTRY_COLOR:4                               = 0x792B90
+;ゆかゆゆ。プリズムリバー乐团はいない
+CFLAG:NAME_TO_CHARA("橙"):所属                = GET_COUNTRY_FROM_BOSS_NAME("紫")
+CFLAG:NAME_TO_CHARA("蓝"):所属                = GET_COUNTRY_FROM_BOSS_NAME("紫")
+CFLAG:NAME_TO_CHARA("紫"):所属                = GET_COUNTRY_FROM_BOSS_NAME("紫")
+CFLAG:NAME_TO_CHARA("妖梦"):所属              = GET_COUNTRY_FROM_BOSS_NAME("紫")
+CFLAG:NAME_TO_CHARA("幽幽子"):所属            = GET_COUNTRY_FROM_BOSS_NAME("紫")
+CFLAG:NAME_TO_CHARA("半灵"):所属              = GET_COUNTRY_FROM_BOSS_NAME("紫")
+CFLAG:NAME_TO_CHARA("妖忌"):所属              = GET_COUNTRY_FROM_BOSS_NAME("紫")
+CITY_OWNER:GET_CITYNUMBER("白玉楼")           = GET_COUNTRY_FROM_BOSS_NAME("紫")
+CITY_OWNER:GET_CITYNUMBER("西行妖")           = GET_COUNTRY_FROM_BOSS_NAME("紫")
+CITY_OWNER:GET_CITYNUMBER("八云屋敷")         = GET_COUNTRY_FROM_BOSS_NAME("紫")
+
+;--------チーム人里--------
+COUNTRY_BOSS:5                               = GET_ID(NAME_TO_CHARA("慧音"))
+COUNTRY_COLOR:5                              = 0x974E00
+;里が溃されては困る妖怪达も手を贷してくれるぞ
+CFLAG:NAME_TO_CHARA("慧音"):所属              = GET_COUNTRY_FROM_BOSS_NAME("慧音")
+CFLAG:NAME_TO_CHARA("妹红"):所属              = GET_COUNTRY_FROM_BOSS_NAME("慧音")
+CFLAG:NAME_TO_CHARA("阿求"):所属              = GET_COUNTRY_FROM_BOSS_NAME("慧音")
+CFLAG:NAME_TO_CHARA("小铃"):所属              = GET_COUNTRY_FROM_BOSS_NAME("慧音")
+CFLAG:NAME_TO_CHARA("小兔姬"):所属            = GET_COUNTRY_FROM_BOSS_NAME("慧音")
+CFLAG:NAME_TO_CHARA("赤蛮奇"):所属            = GET_COUNTRY_FROM_BOSS_NAME("慧音")
+CFLAG:NAME_TO_CHARA("萃香"):所属              = GET_COUNTRY_FROM_BOSS_NAME("慧音")
+CFLAG:NAME_TO_CHARA("美宵"):所属              = GET_COUNTRY_FROM_BOSS_NAME("慧音")
+CFLAG:NAME_TO_CHARA("マミゾウ"):所属          = GET_COUNTRY_FROM_BOSS_NAME("慧音")
+CITY_OWNER:GET_CITYNUMBER("铃奈庵")           = GET_COUNTRY_FROM_BOSS_NAME("慧音")
+CITY_OWNER:GET_CITYNUMBER("人里的畑")         = GET_COUNTRY_FROM_BOSS_NAME("慧音")
+CITY_OWNER:GET_CITYNUMBER("龙神像")           = GET_COUNTRY_FROM_BOSS_NAME("慧音")
+
+
+;--------永琳--------
+COUNTRY_BOSS:6                                = GET_ID(NAME_TO_CHARA("永琳"))
+COUNTRY_COLOR:6                               = 0x778CFF
+;地上に居ついた兔たちと狼娘も协力してくれるぞ
+CFLAG:NAME_TO_CHARA("清兰"):所属              = GET_COUNTRY_FROM_BOSS_NAME("永琳")
+CFLAG:NAME_TO_CHARA("铃瑚"):所属              = GET_COUNTRY_FROM_BOSS_NAME("永琳")
+CFLAG:NAME_TO_CHARA("影狼"):所属              = GET_COUNTRY_FROM_BOSS_NAME("永琳")
+CFLAG:NAME_TO_CHARA("てゐ"):所属              = GET_COUNTRY_FROM_BOSS_NAME("永琳")
+CFLAG:NAME_TO_CHARA("铃仙"):所属              = GET_COUNTRY_FROM_BOSS_NAME("永琳")
+CFLAG:NAME_TO_CHARA("永琳"):所属              = GET_COUNTRY_FROM_BOSS_NAME("永琳")
+CFLAG:NAME_TO_CHARA("辉夜"):所属              = GET_COUNTRY_FROM_BOSS_NAME("永琳")
+CITY_OWNER:GET_CITYNUMBER("永远亭")           = GET_COUNTRY_FROM_BOSS_NAME("永琳")
+CITY_OWNER:GET_CITYNUMBER("素兔的集落")       = GET_COUNTRY_FROM_BOSS_NAME("永琳")
+CITY_OWNER:GET_CITYNUMBER("迷途竹林北部")       = GET_COUNTRY_FROM_BOSS_NAME("永琳")
+
+;--------映姬--------
+COUNTRY_BOSS:7                                = GET_ID(NAME_TO_CHARA("四季映姬"))
+COUNTRY_COLOR:7                               = 0x088A08
+;袿姬达もやむなく手を组んだ
+CFLAG:NAME_TO_CHARA("小町"):所属              = GET_COUNTRY_FROM_BOSS_NAME("四季映姬")
+CFLAG:NAME_TO_CHARA("四季映姬"):所属          = GET_COUNTRY_FROM_BOSS_NAME("四季映姬")
+CFLAG:NAME_TO_CHARA("リリーブラック"):所属    = GET_COUNTRY_FROM_BOSS_NAME("四季映姬")
+CFLAG:NAME_TO_CHARA("久侘歌"):所属            = GET_COUNTRY_FROM_BOSS_NAME("四季映姬")
+CFLAG:NAME_TO_CHARA("璎花"):所属              = GET_COUNTRY_FROM_BOSS_NAME("四季映姬")
+CFLAG:NAME_TO_CHARA("润美"):所属              = GET_COUNTRY_FROM_BOSS_NAME("四季映姬")
+CFLAG:NAME_TO_CHARA("袿姬"):所属              = GET_COUNTRY_FROM_BOSS_NAME("四季映姬")
+CFLAG:NAME_TO_CHARA("磨弓"):所属              = GET_COUNTRY_FROM_BOSS_NAME("四季映姬")
+CITY_OWNER:GET_CITYNUMBER("是非曲直庁")       = GET_COUNTRY_FROM_BOSS_NAME("四季映姬")
+CITY_OWNER:GET_CITYNUMBER("三途川")         = GET_COUNTRY_FROM_BOSS_NAME("四季映姬")
+CITY_OWNER:GET_CITYNUMBER("彼岸")             = GET_COUNTRY_FROM_BOSS_NAME("四季映姬")
+
+;--------龙--------
+COUNTRY_BOSS:8                               = GET_ID(NAME_TO_CHARA("龙"))
+COUNTRY_COLOR:8                              = 0x6a5acd
+;チームテングス
+CFLAG:NAME_TO_CHARA("龙"):所属                = GET_COUNTRY_FROM_BOSS_NAME("龙")
+CFLAG:NAME_TO_CHARA("典"):所属                = GET_COUNTRY_FROM_BOSS_NAME("龙")
+CFLAG:NAME_TO_CHARA("百々世"):所属            = GET_COUNTRY_FROM_BOSS_NAME("龙")
+CFLAG:NAME_TO_CHARA("文"):所属                = GET_COUNTRY_FROM_BOSS_NAME("龙")
+CFLAG:NAME_TO_CHARA("椛"):所属                = GET_COUNTRY_FROM_BOSS_NAME("龙")
+CFLAG:NAME_TO_CHARA("はたて"):所属            = GET_COUNTRY_FROM_BOSS_NAME("龙")
+CITY_OWNER:GET_CITYNUMBER("伪天棚")           = GET_COUNTRY_FROM_BOSS_NAME("龙")
+CITY_OWNER:GET_CITYNUMBER("虹龙洞")           = GET_COUNTRY_FROM_BOSS_NAME("龙")
+CITY_OWNER:GET_CITYNUMBER("龙珠采掘场")       = GET_COUNTRY_FROM_BOSS_NAME("龙")
+
+
+
+;--------神奈子--------
+COUNTRY_BOSS:9                                = GET_ID(NAME_TO_CHARA("神奈子"))
+COUNTRY_COLOR:9                               = 0x79FF4B
+;妖怪の山の神样连合
+CFLAG:NAME_TO_CHARA("早苗"):所属              = GET_COUNTRY_FROM_BOSS_NAME("神奈子")
+CFLAG:NAME_TO_CHARA("静叶"):所属              = GET_COUNTRY_FROM_BOSS_NAME("神奈子")
+CFLAG:NAME_TO_CHARA("穣子"):所属              = GET_COUNTRY_FROM_BOSS_NAME("神奈子")
+CFLAG:NAME_TO_CHARA("雏"):所属                = GET_COUNTRY_FROM_BOSS_NAME("神奈子")
+CFLAG:NAME_TO_CHARA("神奈子"):所属            = GET_COUNTRY_FROM_BOSS_NAME("神奈子")
+CFLAG:NAME_TO_CHARA("诹访子"):所属            = GET_COUNTRY_FROM_BOSS_NAME("神奈子")
+CITY_OWNER:GET_CITYNUMBER("九霄瀑布")         = GET_COUNTRY_FROM_BOSS_NAME("神奈子")
+CITY_OWNER:GET_CITYNUMBER("妖怪的树海")       = GET_COUNTRY_FROM_BOSS_NAME("神奈子")
+CITY_OWNER:GET_CITYNUMBER("无人踏入的溪谷")       = GET_COUNTRY_FROM_BOSS_NAME("神奈子")
+
+;--------天子--------
+COUNTRY_BOSS:10                               = GET_ID(NAME_TO_CHARA("天子"))
+COUNTRY_COLOR:10                              = 0x002FFF
+;女苑と针妙丸がついてきた。脑みそからっぽきもちいいいい
+CFLAG:NAME_TO_CHARA("衣玖"):所属              = GET_COUNTRY_FROM_BOSS_NAME("天子")
+CFLAG:NAME_TO_CHARA("天子"):所属              = GET_COUNTRY_FROM_BOSS_NAME("天子")
+CFLAG:NAME_TO_CHARA("女苑"):所属              = GET_COUNTRY_FROM_BOSS_NAME("天子")
+CFLAG:NAME_TO_CHARA("紫苑"):所属              = GET_COUNTRY_FROM_BOSS_NAME("天子")
+CFLAG:NAME_TO_CHARA("针妙丸"):所属            = GET_COUNTRY_FROM_BOSS_NAME("天子")
+CITY_OWNER:GET_CITYNUMBER("比那名居家屋敷")   = GET_COUNTRY_FROM_BOSS_NAME("天子")
+CITY_OWNER:GET_CITYNUMBER("有顶天")           = GET_COUNTRY_FROM_BOSS_NAME("天子")
+
+;--------さとり--------
+;旧地狱连合
+COUNTRY_BOSS:11                               = GET_ID(NAME_TO_CHARA("さとり"))
+COUNTRY_COLOR:11                              = 0xFA5882
+CFLAG:NAME_TO_CHARA("さとり"):所属            = GET_COUNTRY_FROM_BOSS_NAME("さとり")
+CFLAG:NAME_TO_CHARA("燐"):所属                = GET_COUNTRY_FROM_BOSS_NAME("さとり")
+CFLAG:NAME_TO_CHARA("空"):所属                = GET_COUNTRY_FROM_BOSS_NAME("さとり")
+CFLAG:NAME_TO_CHARA("こいし"):所属            = GET_COUNTRY_FROM_BOSS_NAME("さとり")
+CFLAG:NAME_TO_CHARA("キスメ"):所属            = GET_COUNTRY_FROM_BOSS_NAME("さとり")
+CFLAG:NAME_TO_CHARA("ヤマメ"):所属            = GET_COUNTRY_FROM_BOSS_NAME("さとり")
+CFLAG:NAME_TO_CHARA("パルスィ"):所属          = GET_COUNTRY_FROM_BOSS_NAME("さとり")
+CFLAG:NAME_TO_CHARA("勇仪"):所属              = GET_COUNTRY_FROM_BOSS_NAME("さとり")
+CITY_OWNER:GET_CITYNUMBER("地灵殿")           = GET_COUNTRY_FROM_BOSS_NAME("さとり")
+CITY_OWNER:GET_CITYNUMBER("灼热地狱迹")       = GET_COUNTRY_FROM_BOSS_NAME("さとり")
+CITY_OWNER:GET_CITYNUMBER("旧都欢乐街")       = GET_COUNTRY_FROM_BOSS_NAME("さとり")
+CITY_OWNER:GET_CITYNUMBER("旧地狱街道")           = GET_COUNTRY_FROM_BOSS_NAME("さとり")
+
+;--------白莲--------
+COUNTRY_BOSS:12                               = GET_ID(NAME_TO_CHARA("白莲"))
+COUNTRY_COLOR:12                              = 0xDF01D7
+;小伞と响子が寄ってきた
+CFLAG:NAME_TO_CHARA("ナズーリン"):所属        = GET_COUNTRY_FROM_BOSS_NAME("白莲")
+CFLAG:NAME_TO_CHARA("一轮"):所属              = GET_COUNTRY_FROM_BOSS_NAME("白莲")
+CFLAG:NAME_TO_CHARA("云山"):所属              = GET_COUNTRY_FROM_BOSS_NAME("白莲")
+CFLAG:NAME_TO_CHARA("水蜜"):所属              = GET_COUNTRY_FROM_BOSS_NAME("白莲")
+CFLAG:NAME_TO_CHARA("星"):所属                = GET_COUNTRY_FROM_BOSS_NAME("白莲")
+CFLAG:NAME_TO_CHARA("白莲"):所属              = GET_COUNTRY_FROM_BOSS_NAME("白莲")
+CFLAG:NAME_TO_CHARA("小伞"):所属              = GET_COUNTRY_FROM_BOSS_NAME("白莲")
+CFLAG:NAME_TO_CHARA("响子"):所属              = GET_COUNTRY_FROM_BOSS_NAME("白莲")
+CITY_OWNER:GET_CITYNUMBER("墓地")             = GET_COUNTRY_FROM_BOSS_NAME("白莲")
+CITY_OWNER:GET_CITYNUMBER("命莲寺")           = GET_COUNTRY_FROM_BOSS_NAME("白莲")
+
+;--------神子--------
+COUNTRY_BOSS:13                               = GET_ID(NAME_TO_CHARA("神子"))
+COUNTRY_COLOR:13                              = 0xFF8000
+;驱けつけたブラックペガサスとこころ
+CFLAG:NAME_TO_CHARA("芳香"):所属              = GET_COUNTRY_FROM_BOSS_NAME("神子")
+CFLAG:NAME_TO_CHARA("青娥"):所属              = GET_COUNTRY_FROM_BOSS_NAME("神子")
+CFLAG:NAME_TO_CHARA("屠自古"):所属            = GET_COUNTRY_FROM_BOSS_NAME("神子")
+CFLAG:NAME_TO_CHARA("布都"):所属              = GET_COUNTRY_FROM_BOSS_NAME("神子")
+CFLAG:NAME_TO_CHARA("神子"):所属              = GET_COUNTRY_FROM_BOSS_NAME("神子")
+CFLAG:NAME_TO_CHARA("早鬼"):所属              = GET_COUNTRY_FROM_BOSS_NAME("神子")
+CFLAG:NAME_TO_CHARA("慧ノ子"):所属            = GET_COUNTRY_FROM_BOSS_NAME("神子")
+CFLAG:NAME_TO_CHARA("こころ"):所属            = GET_COUNTRY_FROM_BOSS_NAME("神子")
+CITY_OWNER:GET_CITYNUMBER("仙界")             = GET_COUNTRY_FROM_BOSS_NAME("神子")
+CITY_OWNER:GET_CITYNUMBER("神灵庙")           = GET_COUNTRY_FROM_BOSS_NAME("神子")
+
+;--------チルノ--------
+COUNTRY_BOSS:14                               = GET_ID(NAME_TO_CHARA("チルノ"))
+COUNTRY_COLOR:14                              = 0x00FFF7
+;リリーとラルバが来てくれたわ！これでさいきょーね！
+CFLAG:NAME_TO_CHARA("ルーミア"):所属          = GET_COUNTRY_FROM_BOSS_NAME("チルノ")
+CFLAG:NAME_TO_CHARA("大妖精"):所属            = GET_COUNTRY_FROM_BOSS_NAME("チルノ")
+CFLAG:NAME_TO_CHARA("チルノ"):所属            = GET_COUNTRY_FROM_BOSS_NAME("チルノ")
+CFLAG:NAME_TO_CHARA("リグル"):所属            = GET_COUNTRY_FROM_BOSS_NAME("チルノ")
+CFLAG:NAME_TO_CHARA("ミスティア"):所属        = GET_COUNTRY_FROM_BOSS_NAME("チルノ")
+CFLAG:NAME_TO_CHARA("エタニティラルバ"):所属  = GET_COUNTRY_FROM_BOSS_NAME("チルノ")
+CFLAG:NAME_TO_CHARA("リリーホワイト"):所属    = GET_COUNTRY_FROM_BOSS_NAME("チルノ")
+CITY_OWNER:GET_CITYNUMBER("妖精之森")         = GET_COUNTRY_FROM_BOSS_NAME("チルノ")
+CITY_OWNER:GET_CITYNUMBER("柳之运河")           = GET_COUNTRY_FROM_BOSS_NAME("チルノ")
+CITY_OWNER:GET_CITYNUMBER("湖畔")       = GET_COUNTRY_FROM_BOSS_NAME("チルノ")
+
+;--------依姬--------
+COUNTRY_BOSS:16                               = GET_ID(NAME_TO_CHARA("依姬"))
+COUNTRY_COLOR:16                              = 0xFFF999
+;月の都に行けそうなのが菊理くらいだった
+CFLAG:NAME_TO_CHARA("丰姬"):所属              = GET_COUNTRY_FROM_BOSS_NAME("依姬")
+CFLAG:NAME_TO_CHARA("依姬"):所属              = GET_COUNTRY_FROM_BOSS_NAME("依姬")
+CFLAG:NAME_TO_CHARA("レイセン"):所属          = GET_COUNTRY_FROM_BOSS_NAME("依姬")
+CFLAG:NAME_TO_CHARA("サグメ"):所属            = GET_COUNTRY_FROM_BOSS_NAME("依姬")
+CFLAG:NAME_TO_CHARA("月之门番"):所属          = GET_COUNTRY_FROM_BOSS_NAME("依姬")
+CFLAG:NAME_TO_CHARA("菊理"):所属              = GET_COUNTRY_FROM_BOSS_NAME("依姬")
+CITY_OWNER:GET_CITYNUMBER("绵月亭")           = GET_COUNTRY_FROM_BOSS_NAME("依姬")
+CITY_OWNER:GET_CITYNUMBER("桃源乡")           = GET_COUNTRY_FROM_BOSS_NAME("依姬")
+
+;--------ルナサ--------
+COUNTRY_BOSS:17                               = GET_ID(NAME_TO_CHARA("ルナサ"))
+COUNTRY_COLOR:17                              = 0xffff00
+;幻想乡音乐队结成
+CFLAG:NAME_TO_CHARA("ルナサ"):所属            = GET_COUNTRY_FROM_BOSS_NAME("ルナサ")
+CFLAG:NAME_TO_CHARA("メルラン"):所属          = GET_COUNTRY_FROM_BOSS_NAME("ルナサ")
+CFLAG:NAME_TO_CHARA("リリカ"):所属            = GET_COUNTRY_FROM_BOSS_NAME("ルナサ")
+CFLAG:NAME_TO_CHARA("レイラ"):所属            = GET_COUNTRY_FROM_BOSS_NAME("ルナサ")
+CFLAG:NAME_TO_CHARA("麟"):所属                = GET_COUNTRY_FROM_BOSS_NAME("ルナサ")
+CFLAG:NAME_TO_CHARA("弁弁"):所属              = GET_COUNTRY_FROM_BOSS_NAME("ルナサ")
+CFLAG:NAME_TO_CHARA("八桥"):所属              = GET_COUNTRY_FROM_BOSS_NAME("ルナサ")
+CFLAG:NAME_TO_CHARA("雷鼓"):所属              = GET_COUNTRY_FROM_BOSS_NAME("ルナサ")
+
+CITY_OWNER:GET_CITYNUMBER("廃洋馆")           = GET_COUNTRY_FROM_BOSS_NAME("ルナサ")
+CITY_OWNER:GET_CITYNUMBER("玄武之泽")         = GET_COUNTRY_FROM_BOSS_NAME("ルナサ")
+CITY_OWNER:GET_CITYNUMBER("转生之道")         = GET_COUNTRY_FROM_BOSS_NAME("ルナサ")
+CITY_OWNER:GET_CITYNUMBER("魔法之森西部")         = GET_COUNTRY_FROM_BOSS_NAME("ルナサ")
+
+
+;--------幻月--------
+COUNTRY_BOSS:18                               = GET_ID(NAME_TO_CHARA("幻月"))
+COUNTRY_COLOR:18                              = 0xB8D200
+;东方幻想乡同盟+メディ
+CFLAG:NAME_TO_CHARA("梦月"):所属              = GET_COUNTRY_FROM_BOSS_NAME("幻月")
+CFLAG:NAME_TO_CHARA("幻月"):所属              = GET_COUNTRY_FROM_BOSS_NAME("幻月")
+CFLAG:NAME_TO_CHARA("くるみ"):所属            = GET_COUNTRY_FROM_BOSS_NAME("幻月")
+CFLAG:NAME_TO_CHARA("エリー"):所属            = GET_COUNTRY_FROM_BOSS_NAME("幻月")
+CFLAG:NAME_TO_CHARA("オレンジ"):所属          = GET_COUNTRY_FROM_BOSS_NAME("幻月")
+CFLAG:NAME_TO_CHARA("メディスン"):所属        = GET_COUNTRY_FROM_BOSS_NAME("幻月")
+CFLAG:NAME_TO_CHARA("幽香"):所属              = GET_COUNTRY_FROM_BOSS_NAME("幻月")
+
+CITY_OWNER:GET_CITYNUMBER("梦幻馆")           = GET_COUNTRY_FROM_BOSS_NAME("幻月")
+CITY_OWNER:GET_CITYNUMBER("梦幻门")           = GET_COUNTRY_FROM_BOSS_NAME("幻月")
+CITY_OWNER:GET_CITYNUMBER("梦幻世界")         = GET_COUNTRY_FROM_BOSS_NAME("幻月")
+
+
+
+;--------残无--------
+COUNTRY_BOSS:19                               = GET_ID(NAME_TO_CHARA("残无"))
+COUNTRY_COLOR:19                              = 0x9900ff
+;残无样の新地狱同盟。早鬼はどっかいった
+CFLAG:NAME_TO_CHARA("八千慧"):所属            = GET_COUNTRY_FROM_BOSS_NAME("残无")
+CFLAG:NAME_TO_CHARA("美天"):所属              = GET_COUNTRY_FROM_BOSS_NAME("残无")
+CFLAG:NAME_TO_CHARA("残无"):所属              = GET_COUNTRY_FROM_BOSS_NAME("残无")
+CFLAG:NAME_TO_CHARA("日狭美"):所属            = GET_COUNTRY_FROM_BOSS_NAME("残无")
+CFLAG:NAME_TO_CHARA("尤魔"):所属              = GET_COUNTRY_FROM_BOSS_NAME("残无")
+CFLAG:NAME_TO_CHARA("ちやり"):所属            = GET_COUNTRY_FROM_BOSS_NAME("残无")
+CITY_OWNER:GET_CITYNUMBER("地狱暴风域")       = GET_COUNTRY_FROM_BOSS_NAME("残无")
+CITY_OWNER:GET_CITYNUMBER("畜生界")          = GET_COUNTRY_FROM_BOSS_NAME("残无")
+CITY_OWNER:GET_CITYNUMBER("边狱")           = GET_COUNTRY_FROM_BOSS_NAME("残无")
+
+;--------梦美--------
+COUNTRY_BOSS:20                               = GET_ID(NAME_TO_CHARA("梦美"))
+COUNTRY_COLOR:20                              = 0xB5495B
+;何で幻想乡に机械があるのよ、技术は小学生未满だけど素敌だわ
+CFLAG:NAME_TO_CHARA("ちゆり"):所属            = GET_COUNTRY_FROM_BOSS_NAME("梦美")
+CFLAG:NAME_TO_CHARA("梦美"):所属              = GET_COUNTRY_FROM_BOSS_NAME("梦美")
+CFLAG:NAME_TO_CHARA("る～こと"):所属          = GET_COUNTRY_FROM_BOSS_NAME("梦美")
+CFLAG:NAME_TO_CHARA("理香子"):所属            = GET_COUNTRY_FROM_BOSS_NAME("梦美")
+CFLAG:NAME_TO_CHARA("にとり"):所属            = GET_COUNTRY_FROM_BOSS_NAME("梦美")
+CFLAG:NAME_TO_CHARA("里香"):所属            = GET_COUNTRY_FROM_BOSS_NAME("梦美")
+CITY_OWNER:GET_CITYNUMBER("梦幻遗迹")         = GET_COUNTRY_FROM_BOSS_NAME("梦美")
+CITY_OWNER:GET_CITYNUMBER("冈崎研究室")       = GET_COUNTRY_FROM_BOSS_NAME("梦美")
+CITY_OWNER:GET_CITYNUMBER("八目鳗小店")       = GET_COUNTRY_FROM_BOSS_NAME("梦美")
+
+;--------神绮样--------
+COUNTRY_BOSS:21                               = GET_ID(NAME_TO_CHARA("神绮"))
+COUNTRY_COLOR:21                              = 0xA6D6DB
+;魔界は神绮样の下に统一された
+CFLAG:NAME_TO_CHARA("サラ"):所属              = GET_COUNTRY_FROM_BOSS_NAME("神绮")
+CFLAG:NAME_TO_CHARA("ルイズ"):所属            = GET_COUNTRY_FROM_BOSS_NAME("神绮")
+CFLAG:NAME_TO_CHARA("エリス"):所属            = GET_COUNTRY_FROM_BOSS_NAME("神绮")
+CFLAG:NAME_TO_CHARA("サリエル"):所属          = GET_COUNTRY_FROM_BOSS_NAME("神绮")
+CFLAG:NAME_TO_CHARA("ユキ"):所属              = GET_COUNTRY_FROM_BOSS_NAME("神绮")
+CFLAG:NAME_TO_CHARA("マイ"):所属              = GET_COUNTRY_FROM_BOSS_NAME("神绮")
+CFLAG:NAME_TO_CHARA("梦子"):所属              = GET_COUNTRY_FROM_BOSS_NAME("神绮")
+CFLAG:NAME_TO_CHARA("神绮"):所属              = GET_COUNTRY_FROM_BOSS_NAME("神绮")
+CITY_OWNER:GET_CITYNUMBER("PandemonicPlanet")   = GET_COUNTRY_FROM_BOSS_NAME("神绮")
+CITY_OWNER:GET_CITYNUMBER("冰雪世界")         = GET_COUNTRY_FROM_BOSS_NAME("神绮")
+CITY_OWNER:GET_CITYNUMBER("魔界都市秘境") = GET_COUNTRY_FROM_BOSS_NAME("神绮")
+
+;--------ドレミー--------
+COUNTRY_BOSS:22                               = GET_ID(NAME_TO_CHARA("ドレミー"))
+COUNTRY_COLOR:22                              = 0xB40404
+;サキュバスに对抗すべく力を借りたドレミー。鸟船遗迹にいた人たちも保护した
+CFLAG:NAME_TO_CHARA("クラウンピース"):所属    = GET_COUNTRY_FROM_BOSS_NAME("ドレミー")
+CFLAG:NAME_TO_CHARA("纯狐"):所属              = GET_COUNTRY_FROM_BOSS_NAME("ドレミー")
+CFLAG:NAME_TO_CHARA("堇子"):所属              = GET_COUNTRY_FROM_BOSS_NAME("ドレミー")
+CFLAG:NAME_TO_CHARA("莲子"):所属              = GET_COUNTRY_FROM_BOSS_NAME("ドレミー")
+CFLAG:NAME_TO_CHARA("マエリベリー"):所属      = GET_COUNTRY_FROM_BOSS_NAME("ドレミー")
+CFLAG:NAME_TO_CHARA("ドレミー"):所属          = GET_COUNTRY_FROM_BOSS_NAME("ドレミー")
+CFLAG:NAME_TO_CHARA("ヘカーティア"):所属      = GET_COUNTRY_FROM_BOSS_NAME("ドレミー")
+CITY_OWNER:GET_CITYNUMBER("梦の第四槐安通路")         = GET_COUNTRY_FROM_BOSS_NAME("ドレミー")
+CITY_OWNER:GET_CITYNUMBER("梦世界")         = GET_COUNTRY_FROM_BOSS_NAME("ドレミー")
+
+
+;ちまたん仲间外れにされてない？
+
+
+CALL BANDIT_INIT()
+LOCAL = RESULT
+CITY_OWNER:GET_CITYNUMBER("旧都温泉街") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("断绝渡者路途之桥") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("魔法之森南部") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("幻想风穴") = LOCAL
+SP_COUNTRY_APPEARED:特殊势力_野盗 = 1
+
+CALL GAIRAI_INIT()
+LOCAL = RESULT
+CITY_OWNER:GET_CITYNUMBER("妹红宅") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("水楢之林") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("被遗忘的道路") = LOCAL
+SP_COUNTRY_APPEARED:特殊势力_外来人 = 1
+
+
+CALL GOBLIN_INIT()
+LOCAL = RESULT
+CITY_OWNER:GET_CITYNUMBER("红魔馆") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("雾之湖") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("妖怪之山的山脚") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("大蛤蟆之池") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("秘天崖") = LOCAL
+SP_COUNTRY_APPEARED:特殊势力_ホフゴブリン = 1
+
+CALL TENTACLE_INIT()
+LOCAL = RESULT
+;いろんなところから灭茶苦茶に沸く
+CITY_OWNER:GET_CITYNUMBER("魔界门") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("幻梦界") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("地狱门") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("血池地狱") = LOCAL
+SP_COUNTRY_APPEARED:特殊势力_触手 = 1
+
+CALL SUCCUBUS_INIT()
+LOCAL = RESULT
+CITY_OWNER:GET_CITYNUMBER("静寂海") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("丰饶海") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("表之月面") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("天鸟船遗迹") = LOCAL
+SP_COUNTRY_APPEARED:特殊势力_サキュバス = 1
+
+CALL CULTIST_INIT()
+LOCAL = RESULT
+;神の力で空を飞ぶ
+CITY_OWNER:GET_CITYNUMBER("御柱の墓场") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("守矢神社") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("辉针城") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("玄云海") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("云上の宝船") = LOCAL
+SP_COUNTRY_APPEARED:特殊势力_狂信者 = 1
+
+CALL VIGILANTE_INIT()
+LOCAL = RESULT
+CITY_OWNER:GET_CITYNUMBER("人里住宅街") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("阿求屋敷") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("雾雨店") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("寺子屋") = LOCAL
+CITY_OWNER:GET_CITYNUMBER("人里繁华街") = LOCAL
+
+SP_COUNTRY_APPEARED:特殊势力_自警团 = 1
+
+
+
+;指定されなかったキャラは放浪 「あなた」は除外（MASTER入れ替えたときに放浪するのを防ぐ）。
+FOR LOCAL:0, 1, CHARANUM
+	SIF CFLAG:(LOCAL:0):1 == 0  && CSTR:(LOCAL:0):99 != "あなた"
+		CFLAG:(LOCAL:0):特殊状态 = 特殊状态_放浪
+NEXT
+
+;兵力の初期配置
+CALL INIT_ARMY
+
+;下驮
+
+;无所属都市の兵数は经济の7.5%
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_OWNER:(LOCAL:0) == 0
+		CITY_SOLDIER:(LOCAL:0) = CITY_ECONOMY:(LOCAL:0) * 75 / 1000
+NEXT
+
+;■关系设定
+CALL SHARED_SETTING_RELATION
+
+
+
+CALL INIT_RELATION("灵梦"     , "魔理沙"   , 900  , 0)
+COUNTRY_FAVOR:(1):(3) = 6000
+CALL INIT_RELATION("灵梦"     , "紫"       , 900  , 0)
+COUNTRY_FAVOR:(1):(4) = 6000
+CALL INIT_RELATION("灵梦"     , "慧音"     , 900  , 0)
+COUNTRY_FAVOR:(1):(5) = 6000
+CALL INIT_RELATION("灵梦"     , "ルナサ"   , 500  , 0)
+COUNTRY_FAVOR:(1):(17) = 3333
+
+CALL INIT_RELATION("レミリア" , "灵梦"     , 500  , 0)
+COUNTRY_FAVOR:(2):(1) = 3333
+CALL INIT_RELATION("レミリア" , "幽幽子"   , 0    , 300)
+COUNTRY_FAVOR:(2):(4) = -2000
+CALL INIT_RELATION("レミリア" , "紫"       , 0    , 300)
+COUNTRY_FAVOR:(2):(4) = -2000
+CALL INIT_RELATION("レミリア" , "永琳"     , 0    , 300)
+COUNTRY_FAVOR:(2):(6) = -2000
+CALL INIT_RELATION("レミリア" , "依姬"     , 0    , 900)
+COUNTRY_FAVOR:(2):(16) = -6000
+CALL INIT_RELATION("レミリア" , "チルノ"   , 300  , 0)
+COUNTRY_FAVOR:(2):(14) = 2000
+CALL INIT_RELATION("レミリア" , "ルナサ"   , 300  , 0)
+COUNTRY_FAVOR:(2):(17) = 2000
+
+CALL INIT_RELATION("魔理沙"   , "灵梦"     , 900  , 0)
+COUNTRY_FAVOR:(3):(1) = 6000
+CALL INIT_RELATION("魔理沙"   , "慧音"     , 500  , 0)
+COUNTRY_FAVOR:(3):(5) = 3333
+CALL INIT_RELATION("魔理沙"   , "チルノ"   , 500  , 0)
+COUNTRY_FAVOR:(3):(14) = 3333
+CALL INIT_RELATION("魔理沙"   , "ルナサ"   , 500  , 0)
+COUNTRY_FAVOR:(3):(17) = 3333
+
+
+CALL INIT_RELATION("紫"       , "灵梦"     , 900  , 0)
+COUNTRY_FAVOR:(4):(1) = 6000
+CALL INIT_RELATION("紫"       , "レミリア" , 0    , 0)
+COUNTRY_FAVOR:(4):(2) = 0
+CALL INIT_RELATION("紫"       , "魔理沙"   , 300  , 0)
+COUNTRY_FAVOR:(4):(3) = 2000
+CALL INIT_RELATION("紫"       , "永琳"     , 0    , 100)
+COUNTRY_FAVOR:(4):(6) = -666
+CALL INIT_RELATION("紫"       , "四季映姬" , 0    , 100)
+COUNTRY_FAVOR:(4):(7) = -666
+CALL INIT_RELATION("紫"       , "さとり"   , 0    , 100)
+COUNTRY_FAVOR:(4):(11) = -666
+CALL INIT_RELATION("紫"       , "天子"     , 0    , 1500)
+COUNTRY_FAVOR:(4):(10) = -10000
+CALL INIT_RELATION("紫"       , "慧音"     , 500  , 0)
+COUNTRY_FAVOR:(4):(5) = 3333
+CALL INIT_RELATION("紫"       , "依姬"     , 0    , 1500)
+COUNTRY_FAVOR:(4):(16) = -10000
+CALL INIT_RELATION("紫"       , "ルナサ"   , 500  , 0)
+COUNTRY_FAVOR:(4):(17) = 3333
+CALL INIT_RELATION("紫"       , "ドレミー" , 500  , 0)
+COUNTRY_FAVOR:(4):(22) = 3333
+
+CALL INIT_RELATION("永琳"     , "レミリア" , 0    , 300)
+COUNTRY_FAVOR:(6):(2) = -2000
+CALL INIT_RELATION("永琳"     , "紫"       , 0    , 300)
+COUNTRY_FAVOR:(6):(4) = -2000
+CALL INIT_RELATION("永琳"     , "さとり"   , 0    , 100)
+COUNTRY_FAVOR:(6):(11) = -666
+CALL INIT_RELATION("永琳"     , "ルナサ"   , 300  , 0)
+COUNTRY_FAVOR:(6):(17) = 2000
+CALL INIT_RELATION("永琳"     , "慧音"     , 600  , 0)
+COUNTRY_FAVOR:(6):(5) = 4000
+CALL INIT_RELATION("永琳"     , "依姬"     , 1500 , 0)
+COUNTRY_FAVOR:(6):(16) = 10000
+
+
+CALL INIT_RELATION("四季映姬" , "永琳"     , 0    , 100)
+COUNTRY_FAVOR:(7):(6) = -666
+CALL INIT_RELATION("四季映姬" , "天子"     , 0    , 600)
+COUNTRY_FAVOR:(7):(10) = -4000
+CALL INIT_RELATION("四季映姬" , "さとり"   , 600  , 0)
+COUNTRY_FAVOR:(7):(11) = 4000
+CALL INIT_RELATION("四季映姬" , "チルノ"   , 600  , 0)
+COUNTRY_FAVOR:(7):(14) = 4000
+CALL INIT_RELATION("四季映姬" , "ルナサ"   , 600  , 0)
+COUNTRY_FAVOR:(7):(17) = 4000
+
+
+CALL INIT_RELATION("神奈子"   , "灵梦"     , 300  , 300)
+COUNTRY_FAVOR:(9):(1) = 0
+CALL INIT_RELATION("神奈子"   , "文"       , 300  , 300)
+COUNTRY_FAVOR:(9):(8) = 0
+CALL INIT_RELATION("神奈子"   , "さとり"   , 300  , 300)
+COUNTRY_FAVOR:(9):(11) = 0
+CALL INIT_RELATION("神奈子"   , "白莲"     , 300  , 300)
+COUNTRY_FAVOR:(9):(12) = 0
+CALL INIT_RELATION("神奈子"   , "神子"     , 300  , 300)
+COUNTRY_FAVOR:(9):(13) = 0
+CALL INIT_RELATION("神奈子"   , "慧音"     , 300  , 0)
+COUNTRY_FAVOR:(9):(5) = 2000
+CALL INIT_RELATION("神奈子"   , "龙"       , 300  , 300)
+COUNTRY_FAVOR:(9):(8) = 0
+
+
+CALL INIT_RELATION("天子"     , "灵梦"     , 300  , 0)
+COUNTRY_FAVOR:(10):(1) = 2000
+CALL INIT_RELATION("天子"     , "紫"       , 0    , 1500)
+COUNTRY_FAVOR:(10):(4) = -10000
+
+CALL INIT_RELATION("さとり"   , "紫"       , 300  , 100)
+COUNTRY_FAVOR:(11):(4) = 1333
+CALL INIT_RELATION("さとり"   , "四季映姬" , 900  , 0)
+COUNTRY_FAVOR:(11):(7) = 6000
+CALL INIT_RELATION("さとり"   , "神奈子"   , 300  , 300)
+COUNTRY_FAVOR:(11):(9) = 0
+
+
+;喧哗してる场合じゃない
+CALL INIT_RELATION("白莲"     , "灵梦"     , 300  , 0)
+COUNTRY_FAVOR:(12):(1) = 2000
+CALL INIT_RELATION("白莲"     , "神奈子"   , 300  , 0)
+COUNTRY_FAVOR:(12):(9) = 2000
+CALL INIT_RELATION("白莲"     , "神子"     , 0    , 100)
+COUNTRY_FAVOR:(12):(13) = -666
+CALL INIT_RELATION("白莲"     , "慧音"     , 900  , 0)
+COUNTRY_FAVOR:(12):(5) = 6000
+CALL INIT_RELATION("白莲"     , "神绮"     , 900  , 0)
+COUNTRY_FAVOR:(12):(21) = 6000
+CALL INIT_RELATION("白莲"     , "ルナサ"   , 500  , 0)
+COUNTRY_FAVOR:(12):(17) = 3333
+
+;喧哗してる场合じゃない
+CALL INIT_RELATION("神子"     , "灵梦"     , 300  , 0)
+COUNTRY_FAVOR:(13):(1) = 2000
+CALL INIT_RELATION("神子"     , "神奈子"   , 300  , 0)
+COUNTRY_FAVOR:(13):(9) = 2000
+CALL INIT_RELATION("神子"     , "白莲"     , 0    , 100)
+COUNTRY_FAVOR:(13):(12) = -666
+CALL INIT_RELATION("神子"     , "ルナサ"   , 500  , 0)
+COUNTRY_FAVOR:(13):(17) = 3333
+
+
+CALL INIT_RELATION("慧音"     , "灵梦"     , 500  , 0)
+COUNTRY_FAVOR:(5):(1) = 3333
+CALL INIT_RELATION("慧音"     , "レミリア" , 0    , 300)
+COUNTRY_FAVOR:(5):(2) = -2000
+CALL INIT_RELATION("慧音"     , "魔理沙"   , 500  , 0)
+COUNTRY_FAVOR:(5):(3) = 3333
+CALL INIT_RELATION("慧音"     , "紫"       , 500  , 300)
+COUNTRY_FAVOR:(5):(4) = 1333
+CALL INIT_RELATION("慧音"     , "永琳"     , 500  , 0)
+COUNTRY_FAVOR:(5):(6) = 3333
+CALL INIT_RELATION("慧音"     , "神奈子"   , 300  , 300)
+COUNTRY_FAVOR:(5):(9) = 0
+CALL INIT_RELATION("慧音"     , "白莲"     , 500  , 0)
+COUNTRY_FAVOR:(5):(12) = 3333
+CALL INIT_RELATION("慧音"     , "神子"     , 500  , 0)
+COUNTRY_FAVOR:(5):(13) = 3333
+CALL INIT_RELATION("慧音"     , "チルノ"   , 500  , 0)
+COUNTRY_FAVOR:(5):(14) = 3333
+CALL INIT_RELATION("慧音"     , "ルナサ"   , 500  , 0)
+COUNTRY_FAVOR:(5):(17) = 3333
+
+;喧哗してる场合じゃないので敌对势力を减らしている
+CALL INIT_RELATION("依姬"     , "レミリア" , 0    , 600)
+COUNTRY_FAVOR:(16):(2) = -4000
+CALL INIT_RELATION("依姬"     , "紫"       , 0    , 1500)
+COUNTRY_FAVOR:(16):(4) = -10000
+CALL INIT_RELATION("依姬"     , "永琳"     , 1500 , 0)
+COUNTRY_FAVOR:(16):(6) = 10000
+
+CALL INIT_RELATION("チルノ"   , "灵梦"     , 500  , 0)
+COUNTRY_FAVOR:(14):(1) = 3333
+CALL INIT_RELATION("チルノ"   , "レミリア" , 500  , 0)
+COUNTRY_FAVOR:(14):(2) = 3333
+CALL INIT_RELATION("チルノ"   , "四季映姬" , 500  , 0)
+COUNTRY_FAVOR:(14):(7) = 3333
+CALL INIT_RELATION("チルノ"   , "文"       , 500  , 0)
+COUNTRY_FAVOR:(14):(8) = 3333
+CALL INIT_RELATION("チルノ"   , "慧音"     , 500  , 0)
+COUNTRY_FAVOR:(14):(5) = 3333
+CALL INIT_RELATION("チルノ"   , "ルナサ"   , 500  , 0)
+COUNTRY_FAVOR:(14):(17) = 3333
+
+CALL INIT_RELATION("梦美"     , "灵梦"     , 500  , 0)
+COUNTRY_FAVOR:(20):(1) = 3333
+CALL INIT_RELATION("梦美"     , "レミリア" , 500  , 0)
+COUNTRY_FAVOR:(20):(2) = 3333
+CALL INIT_RELATION("梦美"     , "魔理沙"   , 500  , 0)
+COUNTRY_FAVOR:(20):(3) = 3333
+CALL INIT_RELATION("梦美"     , "神绮"     , 500  , 0)
+COUNTRY_FAVOR:(20):(21) = 3333
+CALL INIT_RELATION("梦美"     , "幻月"     , 500  , 0)
+COUNTRY_FAVOR:(20):(18) = 3333
+CALL INIT_RELATION("梦美"     , "ルナサ"   , 500  , 0)
+COUNTRY_FAVOR:(20):(17) = 3333
+
+;白莲と仲良くなった
+CALL INIT_RELATION("神绮"     , "灵梦"     , 500  , 0)
+COUNTRY_FAVOR:(21):(1) = 3333
+CALL INIT_RELATION("神绮"     , "魔理沙"   , 900  , 0)
+COUNTRY_FAVOR:(21):(3) = 6000
+CALL INIT_RELATION("神绮"     , "白莲"     , 500  , 0)
+COUNTRY_FAVOR:(21):(12) = 3333
+CALL INIT_RELATION("神绮"     , "幻月"     , 500  , 0)
+COUNTRY_FAVOR:(21):(18) = 3333
+CALL INIT_RELATION("神绮"     , "ルナサ"   , 500  , 0)
+COUNTRY_FAVOR:(21):(17) = 3333
+
+CALL INIT_RELATION("幻月"     , "幽香"     , 900  , 0)
+CALL INIT_RELATION("幻月"     , "ドレミー" , 600  , 0)
+COUNTRY_FAVOR:(18):(22) = 4000
+CALL INIT_RELATION("幻月"     , "神绮"     , 600  , 0)
+COUNTRY_FAVOR:(18):(21) = 4000
+CALL INIT_RELATION("幻月"     , "ルナサ"   , 600  , 0)
+COUNTRY_FAVOR:(18):(17) = 4000
+
+CALL INIT_RELATION("ドレミー"     , "紫"   , 900  , 0)
+COUNTRY_FAVOR:(22):(4) = 6000
+
+CALL INIT_RELATION("龙"     , "灵梦" ,300  , 0)
+COUNTRY_FAVOR:(8):(1) = 2000
+CALL INIT_RELATION("龙"     , "神奈子" ,300  , 0)
+COUNTRY_FAVOR:(8):(9) = 2000
+CALL INIT_RELATION("龙"     , "ルナサ" ,300  , 0)
+COUNTRY_FAVOR:(8):(17) = 2000
+
+;月と地狱以外には大人气
+CALL INIT_RELATION("ルナサ"       , "灵梦"     , 300  , 0)
+COUNTRY_FAVOR:(17):(1) = 2000
+CALL INIT_RELATION("ルナサ"       , "レミリア" , 300  , 0)
+COUNTRY_FAVOR:(17):(2) = 2000
+CALL INIT_RELATION("ルナサ"       , "魔理沙"   , 300  , 0)
+COUNTRY_FAVOR:(17):(3) = 2000
+CALL INIT_RELATION("ルナサ"       , "紫"       , 300  , 0)
+COUNTRY_FAVOR:(17):(4) = 2000
+CALL INIT_RELATION("ルナサ"       , "永琳"     , 300  , 0)
+COUNTRY_FAVOR:(17):(6) = 2000
+CALL INIT_RELATION("ルナサ"       , "四季映姬" , 300  , 0)
+COUNTRY_FAVOR:(17):(7) = 2000
+CALL INIT_RELATION("ルナサ"       , "神奈子"   , 300  , 0)
+COUNTRY_FAVOR:(17):(9) = 2000
+CALL INIT_RELATION("ルナサ"       , "天子"     , 300  , 0)
+COUNTRY_FAVOR:(17):(10) = 2000
+CALL INIT_RELATION("ルナサ"       , "さとり"   , 300  , 0)
+COUNTRY_FAVOR:(17):(11) = 2000
+CALL INIT_RELATION("ルナサ"       , "白莲"     , 300  , 0)
+COUNTRY_FAVOR:(17):(12) = 2000
+CALL INIT_RELATION("ルナサ"       , "神子"     , 300  , 0)
+COUNTRY_FAVOR:(17):(13) = 2000
+CALL INIT_RELATION("ルナサ"       , "慧音"     , 300  , 0)
+COUNTRY_FAVOR:(17):(5) = 2000
+CALL INIT_RELATION("ルナサ"       , "チルノ"   , 600  , 0)
+COUNTRY_FAVOR:(17):(14) = 4000
+CALL INIT_RELATION("ルナサ"       , "梦美"     , 300  , 0)
+COUNTRY_FAVOR:(17):(20) = 2000
+CALL INIT_RELATION("ルナサ"       , "神绮"     , 300  , 0)
+COUNTRY_FAVOR:(17):(21) = 2000
+CALL INIT_RELATION("ルナサ"       , "幻月"     , 300  , 0)
+COUNTRY_FAVOR:(17):(18) = 2000
+CALL INIT_RELATION("ルナサ"       ,   "龙"     , 300 ,  0)
+COUNTRY_FAVOR:(17):(8) = 2000
+
+
+;予想以上に溃しあうので初期同盟を10ターンだけ
+CALL INIT_ALLIANCE_BY_NAME("灵梦" , "紫"     , 10)
+CALL INIT_ALLIANCE_BY_NAME("ルナサ"     , "魔理沙" , 10)
+CALL INIT_ALLIANCE_BY_NAME("永琳"     , "魔理沙" , 10)
+CALL INIT_ALLIANCE_BY_NAME("ドレミー" , "紫"     , 10)
+CALL INIT_ALLIANCE_BY_NAME("四季映姬" , "さとり" , 10)
+CALL INIT_ALLIANCE_BY_NAME("依姬"     , "永琳"   , 10)
+CALL INIT_ALLIANCE_BY_NAME("神绮"     , "白莲"   , 10)
+CALL INIT_ALLIANCE_BY_NAME("慧音"     , "白莲"   , 10)
+CALL INIT_ALLIANCE_BY_NAME("龙"     , "天子"   , 10)
+CALL INIT_ALLIANCE_BY_NAME("龙"     , "ドレミー"   , 10)
+CALL INIT_ALLIANCE_BY_NAME("慧音"     , "チルノ"   , 10)
+CALL INIT_ALLIANCE_BY_NAME("レミリア"   , "チルノ"   , 10)
+CALL INIT_ALLIANCE_BY_NAME("ルナサ"   , "チルノ"   , 10)
+CALL INIT_ALLIANCE_BY_NAME("ルナサ"   , "レミリア"   , 10)
+CALL INIT_ALLIANCE_BY_NAME("幻月"     , "灵梦"   , 10)
+CALL INIT_ALLIANCE_BY_NAME("幻月"     , "依姬"   , 10)
+CALL INIT_ALLIANCE_BY_NAME("梦美"     , "灵梦"   , 10)
+CALL INIT_ALLIANCE_BY_NAME("神子"     , "紫"   , 10)
+
+
+
+
+
+
+;-------------------------------------------------
+;定例イベント
+;ターンエンド时に呼び出される
+;SCVAR:0 外来人侵攻济みフラグ
+;SCVAR:1 封兽ぬえ离反济みフラグ
+;SCVAR:2 谜の药卖り前回どれだったフラグ
+;-------------------------------------------------
+@SCENARIO_EVENT_17
+

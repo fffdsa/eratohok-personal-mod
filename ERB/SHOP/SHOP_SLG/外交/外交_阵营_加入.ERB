@@ -1,0 +1,27 @@
+﻿;-------------------------------------------------
+; 外交・加入阵营：我方加入对方所在阵营
+; 条件判定后续再补（当前只做入口与数据写入）
+;-------------------------------------------------
+
+@外交_加入阵营(对方)
+#DIM 对方
+#DIM 我
+#DIM 槽
+
+我 = CFLAG:MASTER:所属
+槽 = CAMP_OF:(对方)
+IF 槽 <= 0
+	PRINTFORMW 对方尚未加入任何阵营
+	RETURN 0
+ENDIF
+IF CAMP_OF:(我) > 0
+	PRINTFORMW 我方已经在一个阵营中，无法再加入
+	RETURN 0
+ENDIF
+CALL CAMP_ADD_MEMBER(槽, 我)
+IF RESULT == 0
+	PRINTFORMW 加入失败（成员已满）
+	RETURN 0
+ENDIF
+PRINTFORMW 我方已加入 %ANAME(GET_COUNTRY_BOSS(对方))% 所在的阵营
+RETURN 1

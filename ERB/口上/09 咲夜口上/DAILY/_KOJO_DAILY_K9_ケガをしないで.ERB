@@ -1,0 +1,123 @@
+﻿@KOJO_DAILY_K9_DO_NOT_HURT_YOURSELF_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K9_DO_NOT_HURT_YOURSELF_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K9_DO_NOT_HURT_YOURSELF_DECISION(对象)
+#DIM 对象
+
+;奴隶か恋人のときのみ
+SIF !IS_SLAVE(对象) && !IS_LOVER(对象)
+	RETURN 0
+
+;一回きり
+SIF KDVAR:对象:咲夜_ケガをしないで
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K9_DO_NOT_HURT_YOURSELF_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K9_DO_NOT_HURT_YOURSELF(对象)
+#DIM 对象
+#DIM 咲夜_对象
+咲夜_对象 = MASTER
+SETCOLOR 咲夜_口上カラー
+
+IF CHECK_K9("敬语")
+	PRINTFORML 「%CALLNAME_K9(咲夜_对象)%，这个季度您有什么计划？」
+	;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%、今期はいかがなさるご予定でしょう」
+	PRINTFORMDW 在巡视据点的时候，被%ANAME(对象)%叫住了
+	;TranslatedMark 据点の见回りをしていると、%ANAME(对象)%に呼びとめられた
+	PRINTL 
+	PRINTFORML 「请不要受伤。因为%CALLNAME_K9(咲夜_对象)%是我们的支柱」
+	;TranslatedMark 「どうかおケガをなさらずに。%CALLNAME_K9(咲夜_对象)%は私达の支えですから」
+	PRINTFORMW 「奇怪吗?您总是陪我练刀，我却嘱咐您不要受伤。」
+	;TranslatedMark 「变でしょうか？　いつもナイフの训练にお付き合い顶くのに、おケガをなさらないよう申し上げるのは」
+	PRINTL 
+	PRINTFORML 「那……如果能让%CALLNAME_K9(咲夜_对象)%从危险的前线退下来的话。」
+	;TranslatedMark 「それは……%CALLNAME_K9(咲夜_对象)%に危险な前线から退いて顶けるのでしたら」
+	PRINTFORML 「至少有一点擦伤，干脆用我的手去弄吧——」
+	;TranslatedMark 「かすり伤ひとつくらい、いっそ私の手でつけてしまえば――と」
+	PRINTFORMDW %ANAME(对象)%凝视着%CALLNAME_K9(咲夜_对象)%露出了妖艳的微笑
+	;TranslatedMark %ANAME(对象)%は%CALLNAME_K9(咲夜_对象)%を见つめて妖しい微笑を浮かべた
+	PRINTL 
+	PRINTFORML 「我没考虑那么严重的事情，请放心。嗯，只是偶尔」
+	;TranslatedMark 「そんな大それたことは考えておりませんので、ご安心ください。えぇ、たまにしか」
+	PRINTFORML 「老实说，我相信我的小刀是绝对不会伤害%CALLNAME_K9(咲夜_对象)%的」
+	;TranslatedMark 「正直に申し上げると、私ごときのナイフでは%CALLNAME_K9(咲夜_对象)%を决して伤つけられないと信じていたいのです」
+	PRINTFORMDW 表情变成了明朗的笑容，%ANAME(对象)%转过身去
+	;TranslatedMark 表情を明るい笑颜に变えると、%ANAME(对象)%はくるりと踵を返した
+	PRINTL 
+	PRINTFORML 「请让%ANAME(对象)%对%CALLNAME_K9(咲夜_对象)%有用」
+	;TranslatedMark 「%ANAME(对象)%を%CALLNAME_K9(咲夜_对象)%のお役に立たせてくださいませ」
+	PRINTFORMDL 转身走了几步，深深地鞠了一躬，%ANAME(对象)%走了
+	;TranslatedMark 数步离れて向き直り、深々と一礼して%ANAME(对象)%は立ち去った
+ELSE
+	PRINTFORML 「%CALLNAME_K9(咲夜_对象)%，这个季度您有什么计划？」
+	;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%、今期はどうする予定かしら」
+	PRINTFORMDW 在巡视据点的时候，被%ANAME(对象)%叫住了
+	;TranslatedMark 据点の见回りをしていると、%ANAME(对象)%に呼びとめられた
+	PRINTL 
+	PRINTFORML 「不要受伤哦。%CALLNAME_K9(咲夜_对象)%倒下的话，我们都会忧心忡忡，瞻前顾后，不敢战斗」
+	;TranslatedMark 「ケガだけはしないでね。%CALLNAME_K9(咲夜_对象)%が倒れたら、みんな心配で前を向いて战えないわ」
+	PRINTFORMW 「哎呀，奇怪吗？是啊。我总是让他陪我练刀」
+	;TranslatedMark 「あら、おかしいかしら？　そうね。いつもナイフの训练に付き合ってもらっているもの」
+	PRINTL 
+	PRINTFORML 「那个呢。如果能让%CALLNAME_K9(咲夜_对象)%从危险的前线退下来的话」
+	;TranslatedMark 「あれはね。%CALLNAME_K9(咲夜_对象)%に危险な前线から退いてもらえるなら」
+	PRINTFORML 「至少有一点擦伤，干脆用我的手去弄吧——」
+	;TranslatedMark 「かすり伤ひとつくらい、いっそ私の手でつけてしまえば――」
+	PRINTFORMDW %ANAME(对象)%触摸了%CALLNAME_K9(咲夜_对象)%的脸颊，露出了妖艳的微笑
+	;TranslatedMark %ANAME(对象)%は%CALLNAME_K9(咲夜_对象)%の颊に触れて妖しい微笑を浮かべた
+	PRINTL 
+	PRINTFORML 「别担心，我只是偶尔会想到一些可怕的事情」
+	;TranslatedMark 「なんて怖いことはたまにしか思わないから、安心して」
+	PRINTFORML 「老实说，我相信我的小刀伤不了%CALLNAME_K9(咲夜_对象)%」
+	;TranslatedMark 「正直に言うと、私のナイフじゃ%CALLNAME_K9(咲夜_对象)%を伤つけられないって信じたいのよ」
+	PRINTFORML 「如果你被不出其不意的东西击中，很容易被敌人抓住吧？」
+	;TranslatedMark 「不意打ちでもないのに当たっちゃうようじゃ、简单に敌に捕まえられちゃうでしょう？」
+	PRINTFORMDW 脸上浮现了灿烂的笑容，在我被摸过的脸颊对面亲了一下
+	;TranslatedMark 表情を明るい笑颜に变えると、触れた颊とは反对侧の颊にキスをしてきた
+	PRINTL 
+	PRINTFORML 「请让我帮你的忙。无论是做饭还是侵略」
+	;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%のお役に立たせてちょうだい。炊事でも、侵略でも」
+	PRINTFORMDW %ANAME(对象)%即使离开了脸，还是闭着眼睛喃喃细语
+	;TranslatedMark %ANAME(对象)%は颜を离しても目を瞑ったまま恍惚と嗫いている
+	PRINTL 
+	PRINTFORMDL 在%ANAME(咲夜_对象)%回话之前，%ANAME(对象)%转身离去
+	;TranslatedMark %ANAME(咲夜_对象)%が何か言叶を返す前に、%ANAME(对象)%はくるりと踵を返して立ち去った
+ENDIF
+WAIT
+RESETCOLOR
+CFLAG:对象:好感度 = CFLAG:对象:好感度 + 100
+CFLAG:对象:依存度 = CFLAG:对象:依存度 + 100
+CFLAG:对象:从属度 = CFLAG:对象:从属度 + 100
+KDVAR:对象:咲夜_ケガをしないで = 1
+
+RETURN 1
+

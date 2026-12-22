@@ -1,0 +1,788 @@
+﻿;=================================================
+;简易立绘模块：红美铃 / 咲夜 / 蕾蒂 / 妖梦 / 幽幽子 / 古明地恋 / 永琳 / 幽香 / 阿求 / 辉夜 / 丰姬 / 依姬 / 纯狐
+;  素材分两种：多数是 穿衣+全裸；辉夜是 穿衣+半裸（没有全裸）
+;  没有的那一档按钮置灰，点了提示本角色没有
+;  换装页的裸装要 好感或从属 ≥1500（辉夜的半裸、万圣节 cos 同样受闸）
+;  cos：幽幽子（C20）／恋（C64）各一件万圣节，购买与引继在 服装\服装_*.ERB
+;  两类素材结构：
+;  A（美铃/蕾蒂/妖梦/幽幽子/恋）：底图 2 张（穿衣/全裸 通常）
+;     + 差分 6 张（怀孕 / 沾满 / 怀孕沾满）
+;  B（咲夜）：底图 4 张（穿衣/全裸 × 通常/怀孕）
+;     + 差分 4 张（沾满，通常/怀孕各一件）
+;  C（纯狐）：底图 3 张（穿衣 通常/怀孕、全裸 通常）
+;     + 差分 5 张（穿衣两态沾满；全裸 怀孕/怀孕沾满/通常沾满）
+;  D（魔理沙/露米亚/大妖精/琪露诺/爱丽丝/莉格露/朱鹭子）：只有穿衣（半裸/全裸置灰）
+;     底图：穿衣 通常（01/02 可选，立绘设_通常变体）、穿衣 怀孕
+;     差分：穿衣 通常-沾满液体（01/02 可选）、穿衣 怀孕-沾满液体
+;     爱丽丝/莉格露 有 02 通常变体；其余只有 01
+;  受精层统一复用 PT08D_cos-穿衣-平-通常-受精-01（第三层）
+;-------------------------------------------------
+
+;-------------------------------------------------
+;名字 → 前缀（C06/C09/C12/C19/C20/C64/C29/C34/C48/C30/C53/C54/C137）
+;-------------------------------------------------
+@立绘_简易_名(名)
+#FUNCTIONS
+#DIMS 名
+SELECTCASE 名
+	CASE "美铃", "美铃", "红美铃", "红美铃"
+		RETURNF "C06"
+	CASE "咲夜", "十六夜咲夜"
+		RETURNF "C09"
+	CASE "レティ", "蕾蒂", "蕾迪", "レティ・ホワイトロック"
+		RETURNF "C12"
+	CASE "妖梦", "妖梦", "魂魄妖梦", "魂魄妖梦"
+		RETURNF "C19"
+	CASE "幽幽子", "幽々子", "ゆゆこ", "西行寺幽幽子", "西行寺ゆゆこ"
+		RETURNF "C20"
+	CASE "こいし", "恋", "古明地こいし", "古明地恋"
+		RETURNF "C64"
+	CASE "永琳", "えーりん", "八意永琳"
+		RETURNF "C29"
+	CASE "幽香", "ゆうか", "风见幽香", "风见幽香"
+		RETURNF "C34"
+	CASE "阿求", "あきゅう", "稗田阿求"
+		RETURNF "C48"
+	CASE "辉夜", "辉夜", "かぐや", "蓬莱山辉夜", "蓬莱山辉夜"
+		RETURNF "C30"
+	CASE "丰姬", "丰姬", "とよひめ", "绵月丰姬", "绵月丰姬"
+		RETURNF "C53"
+	CASE "依姬", "依姬", "よりひめ", "绵月依姬", "绵月依姬"
+		RETURNF "C54"
+	CASE "纯狐", "纯狐", "じゅんこ"
+		RETURNF "C137"
+	CASE "魔理沙", "雾雨魔理沙", "まりさ"
+		RETURNF "C02"
+	CASE "露米亚", "ルーミア", "るーみあ"
+		RETURNF "C03"
+	CASE "大妖精", "だいようせい"
+		RETURNF "C04"
+	CASE "琪露诺", "チルノ", "ちるの"
+		RETURNF "C05"
+	CASE "アリス", "ありす"
+		RETURNF "C14"
+	CASE "莉格露", "リグル", "りぐる"
+		RETURNF "C24"
+	CASE "朱鹭子", "トキコ", "ときこ"
+		RETURNF "C68"
+ENDSELECT
+RETURNF ""
+
+;-------------------------------------------------
+;素材前缀：先看 CSTR 名，再看 ANAME
+;-------------------------------------------------
+@立绘_前缀_简易(ARG:0)
+#FUNCTIONS
+#DIMS 名
+#DIMS 前
+SIF ARG:0 < 0 || ARG:0 >= CHARANUM
+	RETURNF ""
+名 = %CSTR:(ARG:0):99%
+前 = %立绘_简易_名(名)%
+SIF 前 != ""
+	RETURNF 前
+名 = %ANAME(ARG:0)%
+RETURNF 立绘_简易_名(名)
+
+;-------------------------------------------------
+;这个前缀是不是本模块管的
+;-------------------------------------------------
+@立绘_简易_支持(前缀)
+#FUNCTION
+#DIMS 前缀
+SELECTCASE 前缀
+	CASE "C06", "C09", "C12", "C19", "C20", "C64", "C29", "C34", "C48", "C30", "C53", "C54", "C137", "C02", "C03", "C04", "C05", "C14", "C24", "C68"
+		RETURNF 1
+ENDSELECT
+RETURNF 0
+
+;-------------------------------------------------
+;底图是否用「怀孕」版本（按着装分开判）
+;  咲夜：穿衣/全裸都有怀孕底图
+;  纯狐：只有穿衣有怀孕底图；全裸四态共用通常底图，怀孕靠差分层
+;-------------------------------------------------
+@立绘_简易_底图怀孕(前缀, 装)
+#FUNCTION
+#DIMS 前缀
+#DIMS 装
+SIF 前缀 == "C09"
+	RETURNF 1
+	SIF 前缀 == "C137" && 装 == "穿衣"
+		RETURNF 1
+	;D 类：穿衣/全裸都有怀孕底图（无全裸素材，走全裸这条也不触发）
+	IF 立绘_简易_D类(前缀) && 装 == "穿衣"
+		RETURNF 1
+	ENDIF
+	RETURNF 0
+
+;-------------------------------------------------
+;着装短名：素材只有穿衣/全裸；半裸按全裸走
+;  辉夜反过来：只有穿衣/半裸，全裸按半裸走
+;  万圣节 cos 算穿衣档里的一件衣服，短名报「万圣节」
+;-------------------------------------------------
+@立绘_简易_装短名(前缀)
+#FUNCTIONS
+#DIMS 前缀
+IF 立绘_简易_是cos(前缀)
+	RETURNF 立绘_简易_cos名(前缀)
+ENDIF
+SIF 立绘设_着装 == 0
+	RETURNF "穿衣"
+SIF 前缀 == "C30"
+	RETURNF "半裸"
+RETURNF "全裸"
+
+;-------------------------------------------------
+;素材有没有这一档：1=半裸 2=全裸
+;  辉夜只有半裸；其余角色只有全裸
+;-------------------------------------------------
+@立绘_简易_装可选(前缀, 装)
+#FUNCTION
+#DIMS 前缀
+#DIM 装
+IF 装 == 1
+	RETURNF 前缀 == "C30"
+ENDIF
+IF 装 == 2
+	RETURNF 前缀 != "C30" && !立绘_简易_D类(前缀)
+ENDIF
+RETURNF 0
+
+;-------------------------------------------------
+;D 类（只有穿衣、无半裸无全裸）：魔理沙/露米亚/大妖精/琪露诺/爱丽丝/莉格露/朱鹭子
+;-------------------------------------------------
+@立绘_简易_D类(前缀)
+#FUNCTION
+#DIMS 前缀
+SELECTCASE 前缀
+	CASE "C02", "C03", "C04", "C05", "C14", "C24", "C68"
+		RETURNF 1
+ENDSELECT
+RETURNF 0
+
+;-------------------------------------------------
+;通常变体编号：有 02 素材的角色（爱丽丝 C14 / 莉格露 C24）才切 02，其余恒 01
+;-------------------------------------------------
+@立绘_简易_通常变体号(前缀)
+#FUNCTIONS
+#DIMS 前缀
+SIF !立绘_简易_有02(前缀)
+	RETURNF "01"
+SIF 立绘设_通常变体 == 1
+	RETURNF "02"
+RETURNF "01"
+
+;-------------------------------------------------
+;有没有 02 通常变体素材
+;-------------------------------------------------
+@立绘_简易_有02(前缀)
+#FUNCTION
+#DIMS 前缀
+SELECTCASE 前缀
+	CASE "C14", "C24"
+		RETURNF 1
+ENDSELECT
+RETURNF 0
+
+;-------------------------------------------------
+;cos：各管各的——幽幽子 / 恋 的开关、购买、引继都在自己的 服装\服装_*.ERB
+;  这里只按前缀分派；没有衣服的角色不显示任何衣装行
+;-------------------------------------------------
+@立绘_简易_有cos(前缀)
+#FUNCTION
+#DIMS 前缀
+SIF 前缀 == "C20"
+	RETURNF 1
+SIF 前缀 == "C64"
+	RETURNF 1
+RETURNF 0
+
+@立绘_简易_cos名(前缀)
+#FUNCTIONS
+#DIMS 前缀
+SIF 前缀 == "C20"
+	RETURNF 万圣节_幽幽子_名()
+SIF 前缀 == "C64"
+	RETURNF 万圣节_恋_名()
+RETURNF ""
+
+@立绘_简易_已购入cos(前缀)
+#FUNCTION
+#DIMS 前缀
+SIF 前缀 == "C20"
+	RETURNF 万圣节_幽幽子_已购入()
+SIF 前缀 == "C64"
+	RETURNF 万圣节_恋_已购入()
+RETURNF 0
+
+;这一帧是不是万圣节（穿衣档 ＋ 该角色自己开着 ＋ 已购入）
+@立绘_简易_是cos(前缀)
+#FUNCTION
+#DIMS 前缀
+SIF 立绘设_着装 != 0
+	RETURNF 0
+SIF 前缀 == "C20"
+	RETURNF 万圣节_幽幽子_是cos()
+SIF 前缀 == "C64"
+	RETURNF 万圣节_恋_是cos()
+RETURNF 0
+
+;万圣节的好感闸：返回换不了的理由，空串 = 能换
+@立绘_简易_cos限制文(前缀)
+#FUNCTIONS
+#DIMS 前缀
+#DIM 对
+#DIM 值
+对 = 立绘_当前角色()
+SIF 对 < 0
+	RETURNF "现在没有可看的角色"
+值 = CFLAG:对:好感度
+SIF CFLAG:对:从属度 > 值
+	值 = CFLAG:对:从属度
+SIF 值 >= 1500
+	RETURNF ""
+RETURNF @"%立绘_简易_cos名(前缀)%：好感或从属 1500 以上才能换（现在 好感%NUM_FORMAT(CFLAG:对:好感度)% / 从属%NUM_FORMAT(CFLAG:对:从属度)%）"
+
+;切到万圣节：先看买没买，再过好感闸；成功返回空串
+@立绘_简易_换万圣节(前缀)
+#FUNCTIONS
+#DIMS 前缀
+#DIMS 理
+SIF !立绘_简易_已购入cos(前缀) && !立绘设_调试无限制
+	RETURNF "还没有这件衣服，请先到服装商店购买"
+理 = %立绘_简易_cos限制文(前缀)%
+SIF 理 != ""
+	RETURNF 理
+RETURNF ""
+
+;真正穿上：CALL 不能写在 #FUNCTION(S) 里，另开普通子程序
+@立绘_简易_穿上万圣节(前缀)
+#DIMS 前缀
+SIF 前缀 == "C20"
+	CALL 万圣节_幽幽子_开
+SIF 前缀 == "C64"
+	CALL 万圣节_恋_开
+RETURN 0
+
+;切回日常
+@立绘_简易_脱万圣节(前缀)
+#DIMS 前缀
+SIF 前缀 == "C20"
+	CALL 万圣节_幽幽子_关
+SIF 前缀 == "C64"
+	CALL 万圣节_恋_关
+RETURN 0
+
+;-------------------------------------------------
+;状态：通常 / 受精 / 怀孕
+;  口径与灵梦一致：差档 3/4=受精、5/6=怀孕；自动档再看实际孕期
+;-------------------------------------------------
+@立绘_简易_状态(对象)
+#FUNCTIONS
+#DIM 对象
+#DIM 档
+档 = 立绘_当前差档(对象)
+SIF 档 == 5 || 档 == 6
+	RETURNF "怀孕"
+SIF 档 == 3 || 档 == 4
+	RETURNF "受精"
+SIF 档 == 1 || 档 == 2
+	RETURNF "通常"
+IF 立绘_孕显(对象)
+	RETURNF "怀孕"
+ENDIF
+SIF 立绘_受精显示(对象)
+	RETURNF "受精"
+RETURNF "通常"
+
+;-------------------------------------------------
+;底图名
+;  A 类：恒 通常；怀孕/受精都靠上层
+;  B 类（咲夜穿衣/全裸、纯狐穿衣）：怀孕用怀孕底图；受精仍用通常底图
+;-------------------------------------------------
+@立绘_简易_底图名(对象)
+#FUNCTIONS
+#DIM 对象
+#DIMS 前
+#DIMS 装
+#DIMS 状
+前 = %立绘_素材前缀(对象)%
+IF 立绘_简易_是cos(前)
+	RETURNF @"%前%B_cos-穿衣-平-万圣节-通常-01"
+ENDIF
+装 = %立绘_简易_装短名(前)%
+状 '= "通常"
+IF 立绘_简易_底图怀孕(前, 装)
+	IF 立绘_简易_状态(对象) == "怀孕"
+		状 '= "怀孕"
+	ENDIF
+ENDIF
+;D 类 通常态：按通常变体切 01/02
+IF 状 == "通常" && 立绘_简易_D类(前)
+	RETURNF @"%前%B_立绘-%装%-平-通常-%立绘_简易_通常变体号(前)%"
+ENDIF
+RETURNF @"%前%B_立绘-%装%-平-%状%-01"
+
+;-------------------------------------------------
+;差分层名
+;  A 类：怀孕叠怀孕层；受精不叠（受精由第三层负责）
+;  B 类：怀孕叠怀孕沾满；通常/受精叠通常沾满
+;  按着装判：纯狐的全裸仍走 A 类（四态共用通常底图）
+;-------------------------------------------------
+@立绘_简易_差分名(对象)
+#FUNCTIONS
+#DIM 对象
+#DIM 档
+#DIM 沾
+#DIMS 前
+#DIMS 装
+#DIMS 状
+档 = 立绘_当前差档(对象)
+沾 = 0
+SIF 档 == 2 || 档 == 4 || 档 == 6
+	沾 = 1
+前 = %立绘_素材前缀(对象)%
+装 = %立绘_简易_装短名(前)%
+状 = %立绘_简易_状态(对象)%
+IF 立绘_简易_是cos(前)
+	IF 状 == "怀孕"
+		SIF 沾 && 前 == "C20"
+			RETURNF @"%前%D_cos-穿衣-平-万圣节-怀孕-沾满液体-01"
+		SIF !沾 && 前 == "C20"
+			RETURNF @"%前%D_cos-穿衣-平-万圣节-怀孕-01"
+	ENDIF
+	SIF 沾
+		RETURNF @"%前%D_cos-穿衣-平-万圣节-通常-沾满液体-01"
+	RETURNF ""
+ENDIF
+IF 立绘_简易_底图怀孕(前, 装)
+	IF 状 == "怀孕"
+		SIF 沾
+			RETURNF @"%前%D_立绘-%装%-平-怀孕-沾满液体-01"
+		RETURNF ""
+	ENDIF
+	;D 类 通常态沾满：按通常变体切 01/02
+	IF 沾
+		IF 立绘_简易_D类(前)
+			RETURNF @"%前%D_立绘-%装%-平-通常-沾满液体-%立绘_简易_通常变体号(前)%"
+		ENDIF
+		RETURNF @"%前%D_立绘-%装%-平-通常-沾满液体-01"
+	ENDIF
+	RETURNF ""
+ENDIF
+IF 状 == "怀孕"
+	SIF 沾
+		RETURNF @"%前%D_立绘-%装%-平-怀孕-沾满液体-01"
+	RETURNF @"%前%D_立绘-%装%-平-怀孕-01"
+ENDIF
+IF 状 == "受精"
+	SIF 沾
+		RETURNF @"%前%D_立绘-%装%-平-通常-沾满液体-01"
+	RETURNF ""
+ENDIF
+SIF 沾
+	RETURNF @"%前%D_立绘-%装%-平-通常-沾满液体-01"
+RETURNF ""
+
+;-------------------------------------------------
+;第三层：受精通用图层（全角色共用帕秋莉那张）
+;-------------------------------------------------
+@立绘_简易_第三层名(对象)
+#FUNCTIONS
+#DIM 对象
+SIF 立绘_简易_状态(对象) == "受精"
+	RETURNF "PT08D_cos-穿衣-平-通常-受精-01"
+RETURNF ""
+
+;-------------------------------------------------
+;受精层 ypos：先统一 200（比通用第三层 500 上移 3 格）
+;  哪个角色对不准，就改对应 CASE 的数值
+;-------------------------------------------------
+@立绘_简易_受精ypos(前缀)
+#FUNCTION
+#DIMS 前缀
+SELECTCASE 前缀
+	CASE "C06"
+		RETURNF 200
+	CASE "C09"
+		RETURNF 200
+	CASE "C12"
+		RETURNF 200
+	CASE "C19"
+		RETURNF 200
+	CASE "C20"
+		RETURNF 200
+	CASE "C64"
+		RETURNF 200
+	CASE "C29"
+		RETURNF 200
+	CASE "C34"
+		RETURNF 200
+	CASE "C48"
+		RETURNF 200
+	CASE "C30"
+		RETURNF 200
+ENDSELECT
+RETURNF 200
+
+;-------------------------------------------------
+;换装好感闸：穿衣不限；全裸要 好感或从属 ≥1500
+;  半裸只有辉夜有素材，也走同一道闸
+;  简易角色与灵梦共用；只玩家里的换装页用，设置页是调试入口不加闸（同帕秋莉）
+;-------------------------------------------------
+@立绘_普通_换装限制文(件)
+#FUNCTIONS
+#DIM 件
+#DIM 对
+#DIM 值
+#DIMS 名
+IF 件 == 1
+	名 = "半裸"
+ELSEIF 件 == 2
+	名 = "全裸"
+ELSE
+	RETURNF ""
+ENDIF
+对 = 立绘_当前角色()
+SIF 对 < 0
+	RETURNF @"%名%：现在没有可看的角色"
+SIF 件 == 1 && 立绘_素材前缀(对) != "C30" && 立绘_素材前缀(对) != "C91"
+	RETURNF ""
+值 = CFLAG:对:好感度
+SIF CFLAG:对:从属度 > 值
+	值 = CFLAG:对:从属度
+SIF 值 >= 1500
+	RETURNF ""
+RETURNF @"%名%：好感或从属 1500 以上才能换（现在 好感%NUM_FORMAT(CFLAG:对:好感度)% / 从属%NUM_FORMAT(CFLAG:对:从属度)%）"
+
+;-------------------------------------------------
+;画据点右侧立绘：恒定 3 行（底图 / 差分层 / 受精层）
+;-------------------------------------------------
+@立绘_显示_简易(ARG:0 = -1)
+#DIM 对
+#DIM 图X
+#DIM 图宽
+#DIM 图高
+#DIM 底y
+#DIM 差y
+#DIM 表y
+#DIMS 前
+#DIMS 底图
+#DIMS 差分
+#DIMS 第三层
+对 = ARG:0
+SIF 对 < 0
+	对 = 立绘_当前角色()
+IF !立绘_可用() || !立绘_在本势力(对)
+	PRINTL
+	PRINTL
+	PRINTL
+	RETURN 0
+ENDIF
+前 = %立绘_素材前缀(对)%
+底图 = %立绘_简易_底图名(对)%
+差分 = %立绘_这一帧差分名(对)%
+第三层 = %立绘_简易_第三层名(对)%
+IF 底图 == "" || !SPRITECREATED(底图)
+	PRINTL
+	PRINTL
+	PRINTL
+	RETURN 0
+ENDIF
+图X = 立绘_图X()
+图宽 = 立绘_图宽()
+图高 = 立绘_图高()
+底y = 立绘_底图ypos()
+差y = 立绘_差分ypos()
+表y = 立绘_简易_受精ypos(前)
+HTML_PRINT @"<p align='left'><nobr><shape type='space' param='{图X}'><img src='%底图%' height='{图高}' width='{图宽}' ypos='{底y}'>"
+IF 差分 == "" || !SPRITECREATED(差分)
+	PRINTL
+ELSE
+	HTML_PRINT @"<p align='left'><nobr><shape type='space' param='{图X}'><img src='%差分%' height='{图高}' width='{图宽}' ypos='{差y}'>"
+ENDIF
+IF 第三层 == "" || !SPRITECREATED(第三层)
+	PRINTL
+ELSE
+	HTML_PRINT @"<p align='left'><nobr><shape type='space' param='{图X}'><img src='%第三层%' height='{图高}' width='{图宽}' ypos='{表y}'>"
+ENDIF
+RETURN 0
+
+;-------------------------------------------------
+;换装页（操作条 [衣服:] 进来）：辉夜穿衣/半裸，其余穿衣/全裸
+;-------------------------------------------------
+@立绘_衣服画面_简易
+#DIM FIRST_LINE
+#DIMS 理
+#DIMS 前
+FIRST_LINE = LINECOUNT
+$页循环
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+前 = %立绘_素材前缀(立绘_当前角色())%
+CALL SINGLE_DRAWLINE
+PRINTFORML ★换装★【%SNAME(立绘_当前角色())%】
+CALL SINGLE_DRAWLINE
+PRINTFORM "正常: "
+PRINTBUTTON "[穿衣]", 11
+PRINT  
+IF 立绘_简易_装可选(前, 1) && 立绘_普通_换装限制文(1) == ""
+	PRINTBUTTON "[半裸]", 12
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTBUTTON "[半裸]", 12
+	RESETCOLOR
+ENDIF
+PRINT  
+IF 立绘_简易_装可选(前, 2) && 立绘_普通_换装限制文(2) == ""
+	PRINTBUTTON "[全裸]", 13
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTBUTTON "[全裸]", 13
+	RESETCOLOR
+ENDIF
+PRINTL
+IF 立绘_简易_有cos(前)
+	PRINTFORM "服装: "
+	PRINTBUTTON "[日常]", 80
+	PRINT  
+	PRINTBUTTON @"[%立绘_简易_cos名(前)%]", 14
+	PRINTL
+ENDIF
+PRINTFORML 现在：[%立绘_装短名()%]
+PRINT  
+PRINTBUTTON "[返回]", 0
+PRINTL
+REDRAW 1
+INPUT
+SELECTCASE RESULT
+	CASE 0
+		REDRAW 0
+		CLEARLINE LINECOUNT - FIRST_LINE
+		RETURN 0
+	CASE 11
+		立绘设_着装 = 0
+		CALL 立绘_简易_脱万圣节(前)
+	CASE 80
+		立绘设_着装 = 0
+		CALL 立绘_简易_脱万圣节(前)
+	CASE 12
+		IF !立绘_简易_装可选(前, 1)
+			CALL COLOR_PRINTW("本角色没有半裸立绘", カラー_注意)
+		ELSE
+			理 = %立绘_普通_换装限制文(1)%
+			IF 理 != ""
+				CALL COLOR_PRINTW(@"%理%", カラー_注意)
+			ELSE
+				立绘设_着装 = 1
+			ENDIF
+		ENDIF
+	CASE 13
+		IF !立绘_简易_装可选(前, 2)
+			CALL COLOR_PRINTW("本角色没有全裸立绘", カラー_注意)
+		ELSE
+			理 = %立绘_普通_换装限制文(2)%
+			IF 理 != ""
+				CALL COLOR_PRINTW(@"%理%", カラー_注意)
+			ELSE
+				立绘设_着装 = 2
+			ENDIF
+		ENDIF
+	CASE 14
+		理 = %立绘_简易_换万圣节(前)%
+		IF 理 != ""
+			CALL COLOR_PRINTW(@"%理%", カラー_注意)
+		ELSE
+			CALL 立绘_简易_穿上万圣节(前)
+		ENDIF
+ENDSELECT
+GOTO 页循环
+
+;-------------------------------------------------
+;设置页（操作条 [立绘设置] 进来）
+;  显示/角色/自动/着装/表情；没有的着装档置灰，点了提示
+;-------------------------------------------------
+@立绘_设置画面_简易
+#DIM FIRST_LINE
+#DIM 对
+#DIMS 前
+#DIMS 理
+FIRST_LINE = LINECOUNT
+$页循环
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+前 = %立绘_素材前缀(立绘_当前角色())%
+CALL SINGLE_DRAWLINE
+PRINTFORML ★立绘设置★【%SNAME(立绘_当前角色())%】
+CALL SINGLE_DRAWLINE
+
+PRINTBUTTON "显示:", 4
+PRINTFORM  \@CONFIG:558 ? 关闭 # 开启\@
+PRINTL
+PRINTFORML 立绘角色：
+PRINTBUTTON "[<]", 1
+PRINT  
+PRINTFORM %SNAME(立绘_当前角色()), 16, LEFT%
+PRINTBUTTON "[>]", 2
+PRINTL
+PRINTL
+
+PRINTFORML 自动/不自动：
+PRINTBUTTON "[自动]", 60
+PRINT  
+PRINTBUTTON "[不自动]", 61
+PRINTFORML  现在：\@立绘设_差档 == 0 ? 自动 # 不自动\@
+PRINTL
+CALL 立绘_画差档手动(立绘_当前角色())
+
+PRINTFORM "正常: "
+PRINTBUTTON "[穿衣]", 11
+PRINT  
+IF 立绘_简易_装可选(前, 1)
+	PRINTBUTTON "[半裸]", 12
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTBUTTON "[半裸]", 12
+	RESETCOLOR
+ENDIF
+PRINT  
+IF 立绘_简易_装可选(前, 2)
+	PRINTBUTTON "[全裸]", 13
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTBUTTON "[全裸]", 13
+	RESETCOLOR
+ENDIF
+PRINTFORML  现在：[%立绘_装短名()%]
+PRINTL
+
+IF 立绘_简易_有02(前)
+	PRINTFORM "通常变体："
+	PRINTBUTTON "[01]", 14
+	PRINT  
+	PRINTBUTTON "[02]", 15
+	PRINTFORM  现在：
+	PRINTFORML %立绘_简易_通常变体号(前)%
+	PRINTL
+ENDIF
+
+IF 立绘_简易_有cos(前)
+	PRINTFORM "服装: "
+	PRINTBUTTON "[日常]", 80
+	PRINT  
+	PRINTBUTTON @"[%立绘_简易_cos名(前)%]", 81
+	PRINTFORM  现在：
+	IF 立绘_简易_是cos(前)
+		PRINTFORML %立绘_简易_cos名(前)%
+	ELSE
+		PRINTL 日常
+	ENDIF
+	PRINTL
+ENDIF
+
+PRINTFORML 表情：
+SETCOLOR カラー_选择不可
+PRINTFORM [平]
+RESETCOLOR
+PRINTL
+PRINTL
+
+CALL SINGLE_DRAWLINE
+IF 立绘设_自检
+	PRINT  
+	PRINTBUTTON "[立绘自检]", 9
+ENDIF
+PRINT  
+PRINTBUTTON "[返回]", 0
+PRINTL
+REDRAW 1
+INPUT
+SELECTCASE RESULT
+	CASE 0
+		REDRAW 0
+		CLEARLINE LINECOUNT - FIRST_LINE
+		RETURN 0
+	CASE 1
+		CALL 立绘_角色循环(-1)
+	CASE 2
+		CALL 立绘_角色循环(1)
+	CASE 4
+		CALL CONFIG_TOGGLE(558)
+	CASE 11
+		立绘设_着装 = 0
+	CASE 12
+		IF 立绘_简易_装可选(前, 1)
+			立绘设_着装 = 1
+		ELSE
+			CALL COLOR_PRINTW("本角色没有半裸立绘", カラー_注意)
+		ENDIF
+	CASE 13
+		IF 立绘_简易_装可选(前, 2)
+			立绘设_着装 = 2
+		ELSE
+			CALL COLOR_PRINTW("本角色没有全裸立绘", カラー_注意)
+		ENDIF
+	CASE 14
+		立绘设_通常变体 = 0
+	CASE 15
+		立绘设_通常变体 = 1
+	CASE 9
+		CALL 立绘_自检画面
+	CASE 80
+		CALL 立绘_简易_脱万圣节(前)
+	CASE 81
+		理 = %立绘_简易_换万圣节(前)%
+		IF 理 != ""
+			CALL COLOR_PRINTW(@"%理%", カラー_注意)
+		ELSE
+			CALL 立绘_简易_穿上万圣节(前)
+		ENDIF
+	CASE 60
+		立绘设_差档 = 0
+	CASE 61
+		IF 立绘设_差档 == 0 && 立绘_差档可选(1, 立绘_当前角色())
+			立绘设_差档 = 1
+		ENDIF
+	CASE 101 TO 106
+		IF 立绘_差档可选(RESULT - 100, 立绘_当前角色())
+			IF 立绘_简易_是cos(前) && 前 == "C64" && RESULT >= 105
+				CALL COLOR_PRINTW("这件万圣节 cos 没有怀孕差分（怀孕时用通常立绘）", カラー_注意)
+			ELSE
+				立绘设_差档 = RESULT - 100
+			ENDIF
+		ENDIF
+ENDSELECT
+;换到别的角色就收掉这页，改开对方那页（行数不叠）
+对 = 立绘_当前角色()
+前 = %立绘_素材前缀(对)%
+IF 前 == "RM01"
+	REDRAW 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	REDRAW 1
+	CALL 立绘_设置画面_灵梦
+	RETURN 0
+ELSEIF 前 == "PT08"
+	REDRAW 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	REDRAW 1
+	CALL 立绘_设置画面_帕秋莉
+	RETURN 0
+ELSEIF 前 == "C07"
+	REDRAW 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	REDRAW 1
+	CALL 立绘_设置画面_小恶魔
+	RETURN 0
+ELSEIF 前 == "C91"
+	REDRAW 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	REDRAW 1
+	CALL 立绘_设置画面_心
+	RETURN 0
+ELSEIF !立绘_简易_支持(前)
+	REDRAW 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	REDRAW 1
+	RETURN 0
+ENDIF
+GOTO 页循环

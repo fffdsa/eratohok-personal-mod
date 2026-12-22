@@ -1,0 +1,124 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_HITOU_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_HITOU_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_HITOU(对象)
+#DIM 对象
+
+PRINTFORMW 探索时、从领民那听到了深山中有着秘汤的传闻
+PRINTFORML 怎么办？
+PRINTL
+CALL ASK_YN("去找找看" ,"抛在脑后")
+IF RESULT == 1
+	PRINTFORML 传闻太过含糊了、非常可疑
+	PRINTFORMW 还是忘了这事吧
+	RETURN
+ENDIF
+PRINTFORMW 颇有兴趣的%ANAME(对象)%决定去找找看
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+SELECTCASE RAND:3
+	CASE 0
+		PRINTFORML 但是完全没有找到
+		PRINTFORMW 只能带著一身疲惫下了山
+		RETURN
+	CASE 1
+		PRINTFORML 没找到秘汤、但是发现了普通的温泉
+		PRINTFORMW 虽然有些遗憾、但是机会难得还是决定泡一下
+		MAXBASE:对象:体力 += 100
+		CALL ICPRINT(@"体力最大值提高了<100>、变成了<{MAXBASE:对象:体力}>", "W", カラー_注意)
+		RETURN
+	CASE 2
+		PRINTFORML 成功了！
+		PRINTFORML 在无人能踏入的深山发现了目标秘汤
+		PRINTFORMW %ANAME(对象)%迅速泡进了泉水
+ENDSELECT
+IF IS_MALE(对象) || (HAS_PENIS(对象) && RAND:2) || (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORML 慢慢享受的时候、在热气的另一头看见了一位妖怪少女
+	PRINTFORMW 她似乎没有注意到这边
+	PRINTFORML 怎么办？
+	CALL ASK_YN("袭击" ,"悄悄离开")
+	IF RESULT == 1
+		PRINTFORMW 在被发现之前悄悄拉开了距离
+		MAXBASE:对象:体力 += 200
+		CALL ICPRINT(@"体力最大值上升了<200>、变成了<{MAXBASE:对象:体力}>", "W", カラー_注意)
+		RETURN
+	ENDIF
+	
+	IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+		PRINTFORML 即使隔着浓厚的雾气，也能一眼看出她的美丽胴体
+		PRINTFORMW %ANAME(对象)%努力试图不发出水声，偷偷接近着少女
+		PRINTFORML
+		PRINTFORML 少女似乎被不知从那里冒出来的%ANAME(对象)%吓了一跳
+		PRINTFORML 面对一脸坏笑地接近着自己的大姐姐，少女刚想要尖叫出声，就被%ANAME(对象)%用手指抵住了嘴唇
+		PRINTFORML 乘胜追击的%ANAME(对象)%顺势贴到了少女身上，在她耳边低声说了些什么，少女的脸颊立马变得像煮熟的章鱼一样通红
+		PRINTFORMW 与此同时，%ANAME(对象)%的另一只手也没有闲着，在夜色的掩护下，正沿着少女滑溜溜的肌肤向着某些不得了的地方滑去……
+		PRINTFORML
+		PRINTFORML 在弥漫的热气之下，二人的身体正紧密地重合在一起
+		PRINTFORML 起初还略显娇羞的妖怪少女，此刻已经完全地顺从于本性，主动迎合着%ANAME(对象)%的动作
+		PRINTFORML 二人的体液融合在一起，随着互相的动作而拉成条条细丝，沿着重叠的性器边缘滑落而下
+		PRINTFORML 淫靡的水声回荡在空旷的温泉之上，甚至压过了彼此口中的阵阵喘息
+		PRINTFORMW 最后，随着一次亲密的碰撞，两位少女与对方一同迎来了绝顶……
+		CALL FUCK(对象, "性技, 性交, Ｃ, Ｂ ,百合", "接吻丧失", 0, "妖怪少女的嘴唇", "", "", "强奸")
+		PRINTFORML
+		PRINTFORMW 结束之后，二人一起又泡了一会儿温泉，随后互相道别，向家走去
+	ENDIF
+
+	PRINTFORML 从这里也能知道、那是极佳的女性肉体
+	PRINTFORMW %ANAME(对象)%带著鼓起的下体悄悄靠近、袭击了她
+	PRINTFORML 
+	PRINTFORML 山里响起了少女娇媚的喘息声
+	PRINTFORML %ANAME(对象)%一抓住她就把肉棒插入了她那漂亮的私处、激烈地侵犯起来
+	PRINTFORMW 紧紧地抓住不停挣扎抵抗著的少女、瞄准那漂亮的私处激烈地挺动着腰
+	PRINTFORML 之前还保持着纯洁的雌穴也慢慢松软了下来、肉褶蠢动着缠了上来
+	PRINTFORML 娇嫩的肌肤触感和夹杂着泪水的可爱娇喘声让%ANAME(对象)%更加兴奋了
+	PRINTFORMW 无视少女的哭喊尽情地射精后、让她一阵痉挛大幅后弓起了身体……
+	CALL FUCK(对象, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "妖怪少女的嘴唇", "", "妖怪少女的膣穴", "强奸")
+	PRINTFORML 
+	PRINTFORMW 享受温泉和强奸之后、%ANAME(对象)%把她抛在原地直接离开了这里
+	MAXBASE:对象:体力 += 200
+	CALL ICPRINT(@"体力最大值上升了<200>、变成了<{MAXBASE:对象:体力}>", "W", カラー_注意)
+	RETURN
+ENDIF 
+PRINTFORML 悠闲地泡著温泉的时候突然听到了声音、吓了一跳
+PRINTFORML 回头一看、有一个下体勃起的健壮妖怪站在那里
+PRINTFORMW 思わぬ先客の登场にしどろもどろになる%ANAME(对象)%に对し彼はセックスしないかと诱ってきた
+PRINTFORMW 怎么办？
+CALL ASK_YN("看下他" ,"逃走")
+IF RESULT == 1
+	PRINTFORML %ANAME(对象)%发出尖叫直接逃走了
+	PRINTFORMW 幸运的是他没有追过来
+	RETURN
+ENDIF
+PRINTFORML 想要逃走的%ANAME(对象)%不由得被眼前的那玩意夺走了目光
+PRINTFORML 人类的那玩意完全无法比拟的暴力的赤黑色的男根巍然屹立着
+PRINTFORMW 察觉到%ANAME(对象)%的视线的他露出笑容慢慢迫近
+PRINTFORML 
+PRINTFORML 被妖怪的极大肉棒强行连根插入的%ANAME(对象)%一瞬间意识飘起翻起了白眼
+PRINTFORML 在那强烈的冲击之下身体完全麻痹、竭尽全力从喉咙中发出了被压扁的青蛙一样的呻吟声
+PRINTFORMW 但是他毫不顾虑的抓住%ANAME(对象)%的腰部激烈地挺动腰部插入到了小穴的最深处
+PRINTFORML 被剜动着膣肉、被压迫着内脏、如同字面般被蹂躏著雌穴的%ANAME(对象)%发出了悲惨的声音
+PRINTFORML 中意这个感觉的他加快了腰部的动作、简直就像是把%ANAME(对象)%当做人肉飞机杯一样对待
+PRINTFORMW 虽然面对这毁灭性的凶恶行为、然而被生存本能刺激的肉体张开了子宫不停分泌著爱液
+PRINTFORMW 接受了好几十次的膣内射精的在崩溃之前一直被持续玩弄著的%ANAME(对象)%露出了淫荡的啊嘿颜……
+CALL FUCK(对象, "欲望, 奉仕, 精爱, 性交, Ｍ, Ｃ, Ｖ, Ｂ, Ｖ性交, Ｖ扩张", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("流浪妖怪"), @"流浪妖怪的\@RAND:2 ? 肉棒 # 嘴唇\@", "流浪妖怪", "", "和奸")
+PRINTFORML 
+PRINTFORML 头脑昏沉的%ANAME(对象)%在他的照顾下离开了温泉
+PRINTFORMW 但是内衣却被偷走了、不得不光着下体下山
+
+RETURN 1

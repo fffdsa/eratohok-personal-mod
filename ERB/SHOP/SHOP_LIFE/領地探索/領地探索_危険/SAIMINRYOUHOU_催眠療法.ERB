@@ -1,0 +1,137 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_SAIMINRYOUHOU_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_SAIMINRYOUHOU_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_SAIMINRYOUHOU(对象)
+#DIM 对象
+
+IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORML 遇到了自称是催眠治疗师的少女
+	PRINTFORML 浑身上下都散发着诡异的氛围，让%ANAME(对象)%有些不太舒服
+	PRINTFORMW 被她邀请去体验治疗来放松身心
+	PRINTFORML 怎么办？
+	PRINTL
+ELSE
+	PRINTFORML 遇到了自称是催眠治疗师的男人
+	PRINTFORMW 被他邀请去体验治疗来放松身心
+	PRINTFORML 怎么办？
+	PRINTL
+ENDIF
+
+CALL ASK_YN("试试看" ,"拒绝")
+IF RESULT == 1
+	PRINTFORMW 太可疑了、选择拒绝
+	RETURN
+ENDIF
+PRINTFORML 决定试试看
+PRINTFORMW 在他的催促下走去了附近的旅馆
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+SELECTCASE RAND:3
+	CASE 0
+		PRINTFORML 多亏了他的治疗感觉整个人都清爽了！
+		PRINTFORMW 道谢之后、迈著轻快的步伐回家了
+		MAXBASE:对象:精神力 += 100
+		CALL ICPRINT(@"精神力最大值上升了<100>、变成了<{MAXBASE:对象:精神力}>", "W", カラー_注意)
+		RETURN
+	CASE 1
+		PRINTFORML 不知为何感觉头脑变得清醒了！
+		PRINTFORMW 道谢之后、迈著轻快的步伐回家了
+		CALL PRINT_ADD_EXP(对象, "知略经验值",RAND:300 + 60, 1)
+		RETURN
+	CASE 2
+		IF IS_MALE(对象) || (HAS_PENIS(对象) && RAND:2)
+			PRINTFORML 接受了他的治疗的%ANAME(对象)%，性欲哗哗地涌了出来
+			PRINTFORMW 在理性无法抵抗的冲动之下忍不住抓住了从附近经过的女性
+			PRINTFORML 
+			PRINTFORML %ANAME(对象)%强行被她带进了小巷子了然后激烈地侵犯起来
+			PRINTFORML 不停抵抗的她也在催眠治疗师的一句话下变得顺从地摇起了屁股
+			PRINTFORML 无法抑制住冲动、不停顶着腰部、贪婪地品尝著那个肉体、疯狂射精
+			PRINTFORML 把像是野兽般交合的%ANAME(对象)%们抛在原地的他离开这里去了别处
+			PRINTFORMW 被留下的%ANAME(对象)%们去了旅馆、直到天亮为止都一直连接在一起不断交配……
+			CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失", 0, "", "", "偶遇的女性的膣穴", "催眠をかけての强奸")
+			PRINTFORML 
+			PRINTFORML 翌日清晨、互相紧抱的%ANAME(对象)%们在床上醒了过来
+			PRINTFORMW 然后无法忘却昨晚那热情的性爱、约好了再次见面
+			RETURN
+		ENDIF
+ENDSELECT
+
+IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	SELECTCASE RAND:3
+		CASE 0
+			PRINTFORMW %ANAME(对象)%被她操纵了记忆，把自己当成了邻家女孩
+			PRINTFORML 由于感冒而卧床的%ANAME(对象)%受到了她全方位的照顾
+			PRINTFORML 从换衣服到擦洗身体，%ANAME(对象)%身上的每一个部位都被少女感受得一清二楚
+			PRINTFORML 为了加速痊愈，对方提出要多出点汗，于是二话不说就脱光衣服，压在了%ANAME(对象)%身上
+			PRINTFORML 娴熟的指法刺激着%ANAME(对象)%的敏感部位，但本能想要逃避的%ANAME(对象)%却因为身体使不上力，只能乖乖顺从少女的蹂躏
+			PRINTFORMW 过了不久，比预想中出了更多汗的%ANAME(对象)%，好像有些别的液体也一同流了出来……
+			SIF TALENT:对象:漏尿癖
+			PRINTFORMW 金黄的液体打湿了床单，在拼命捂住脸的%ANAME(对象)%身下画出一个奇怪的图案。看到这一幕的少女突然来了兴致，强行把她拖到浴室，再次“仔仔细细”地“清洗”了一遍……
+		CASE 1
+			PRINTFORMW %ANAME(对象)%被她操纵了认识，把自己当成了人偶
+			PRINTFORML 一动不动的%ANAME(对象)%，被彻底当成了换装人偶来对待
+			PRINTFORML 无论是多么羞耻的衣服都不要紧，不管是再怎么色情的姿势也没问题，无生命的人偶才不会抱怨这些东西
+			PRINTFORML 不知道为什么，换衣服的手总是不小心碰到一些奇怪的地方，引起%ANAME(对象)%的身体一阵阵细微的颤抖，白皙的肌肤开始沾染上了樱色
+			PRINTFORML 不知何时开始，换上的内裤总是被不明的液体打湿，没有办法的少女只好保持真空的状态继续给她换装
+			PRINTFORMW 透明的液体顺着双腿一路流下，逐渐在%ANAME(对象)%脚边形成了浅浅的水洼……
+			SIF TALENT:对象:漏尿癖
+			PRINTFORMW 忽然，一道金色的水柱从%ANAME(对象)%的下体喷射出来，在空中划出一道优美的弧线。本应面无表情的%ANAME(对象)%的眼角渐渐泛出了晶莹的泪花……
+		CASE 2
+			PRINTFORMW %ANAME(对象)%被他操纵了精神，把自己当成了女仆
+			PRINTFORML 笨手笨脚的女仆不小心打翻了主人的杯子，黏糊糊的奶茶洒了主人一身
+			PRINTFORML 女仆慌张地想要补偿自己的失误，连忙脱下主人的衣服，开始用舌头舔舐起主人身上的污物
+			PRINTFORML 绝不放过任何一个角落，%ANAME(对象)%如同扫雷一般清理着主人的每一寸肌肤。特别是主人珍贵的乳首，为了不在上面留下一点污渍，%ANAME(对象)%特意着重清理了许多次
+			PRINTFORML 清理主人的股间时，不知道为什么，每当%ANAME(对象)%清理完一遍，就会有新的液体重新出现，再次把主人弄得主人黏糊糊的
+			PRINTFORMW 不过，聪明的%ANAME(对象)%很快找到了她的源头。为了不让液体再次出现，她干脆将整张嘴都贴了上去吸吮着……
+			SIF TALENT:对象:容易湿
+			PRINTFORMW 在为主人做清理的同时，不知不觉间%ANAME(对象)%自己的内裤也湿了起来。注意到这点的主人一边说着“努力工作的奖赏”，一边轻轻褪下了%ANAME(对象)%的裙子……
+	ENDSELECT
+	CALL FUCK(对象, "欲望, 奉仕, 性技, Ｃ, Ｂ, Ｍ, 接吻, 口淫, 露出 , 百合", "接吻丧失",0, @"催眠术师少女的\@RAND:2 ? 秘贝 # 嘴唇\@", "", "", "催眠中の调教")
+	PRINTFORML 
+	PRINTFORML 翌日清晨、%ANAME(对象)%发现自己一个人呆在旅馆
+	PRINTFORMW 但是怎么也想不起来发生了什么、于是就离开了旅馆
+	RETURN 1
+ENDIF
+
+SELECTCASE RAND:3
+	CASE 0
+		PRINTFORMW %ANAME(对象)%被他操纵了记忆、把自己当成了新妻
+		PRINTFORML 穿着裸体围裙的%ANAME(对象)%跨坐在他的腰上扭动着腰肢、把床摇的嘎吱作响
+		PRINTFORML %ANAME(对象)%一边喊著深爱的丈夫的名字、一边扭动腰部拼命地做着奉仕
+		PRINTFORML 每次被顶弄的时候都会发出愉悦的呻吟、眼含春水、央求道还要更多
+		PRINTFORMW 然后当被渴求的精子内射的时候、子宫主动吸住了肉棒、把精液一滴不剩地吞了进去……
+	CASE 1
+		PRINTFORMW %ANAME(对象)%被他操纵了认识、把自己当成了玩具
+		PRINTFORML 即使是被他带回家后粗暴地脱掉衣服激烈地侵犯起来也完全没有抵抗
+		PRINTFORML 在肉体啪！啪！啪！的碰撞声中%ANAME(对象)%面无表情的颤抖著身体高潮了
+		PRINTFORML 即使被喊道怀孕吧、%ANAME(对象)%也无法理解的样子、毫无防备地被射进了子宫
+		PRINTFORMW 他在一整天内都肆意玩弄、玷污著不认识的%ANAME(对象)%的身体……
+	CASE 2
+		PRINTFORMW %ANAME(对象)%被他操纵了精神、把自己当成了宠物
+		PRINTFORML 成为母狗的%ANAME(对象)%用蹲坐的姿势跨坐在主人的肉棒之上、扭动着腰部
+		PRINTFORML 露出了淫荡的啊嘿颜不停流着口水、每次沉下腰部都会发出汪汪的叫声迎来高潮
+		PRINTFORML 简直就像是不知羞耻、只是本能的贪求着肉欲的野兽一样
+		PRINTFORMW 然后被残酷地侵犯内射了好几次的%ANAME(对象)%打心底发出了喜悦的叫声……
+ENDSELECT
+CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ａ, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交, 露出", "处女丧失, 膣内射精, 接吻丧失, 口内射精, Ａ处女丧失, 肠内射精", GET_SPERM_ID("催眠术师"), @"催眠术师的\@RAND:2 ? 肉棒 # 嘴唇\@", "催眠术师", "", "催眠中の调教")
+PRINTFORML 
+PRINTFORML 翌日清晨、%ANAME(对象)%发现自己一个人呆在旅馆
+PRINTFORMW 但是怎么也想不起来发生了什么、于是就离开了旅馆
+
+RETURN 1

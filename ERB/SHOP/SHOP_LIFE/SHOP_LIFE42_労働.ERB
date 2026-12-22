@@ -1,0 +1,324 @@
+﻿;-------------------------------------------------
+;「劳动」の名称
+;-------------------------------------------------
+@SHOP_LIFE_NAME42
+RESULTS:0 '= "劳动"
+
+;-------------------------------------------------
+;「劳动」の选择可否
+;-------------------------------------------------
+@SHOP_LIFE_CHECK42
+SIF CFLAG:MASTER:捕虏先
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;劳动可能人数上限(基础4+政治线键24)
+;-------------------------------------------------
+@GET_LABOR_WORKER_LIMIT()
+    #FUNCTION
+    RETURNF 4 + GET_BONUS_TOTAL(CFLAG:MASTER:所属, 效果_劳动人数)
+
+;-------------------------------------------------
+;「劳动」の选择可能キャラ存在判定
+;-------------------------------------------------
+@SHOP_LIFE_CHECKCHARA42(ARG:0)
+;捕虏でない、同一势力、通常状态または育儿中、クールタイムでない
+RETURN CHECK91(ARG:0, 2, CFLAG:(ARG:0):所属 == CFLAG:MASTER:所属 && (ARG:0 == MASTER || CFLAG:(ARG:0):所属) && !CFLAG:(ARG:0):捕虏先 && !IS_ANIMAL(ARG:0) && GROUPMATCH(CFLAG:(ARG:0):行动不能状态, 0, 2) && COOLTIME:(ARG:0):0 == 0)
+
+;-------------------------------------------------
+;「劳动」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY42
+FLAG:据点フェイズページ = 1
+FLAG:夜这い = 0
+RETURN 0
+
+;-------------------------------------------------
+;「劳动」の右カラムボタン入力值をキャラ番号に变换する处理のオフ判定
+;-------------------------------------------------
+@SHOP_LIFE_USERSHOP_COLUMN_RIGHT_CONVERT_CHARANUM_OFF_CHECK42
+
+;-------------------------------------------------
+;「劳动」の右カラムキャラリスト１のボタン
+;-------------------------------------------------
+@SHOP_LIFE_LIST1_BUTTON42(ARG:0, ARG:1)
+#DIM HEAD_SIX = GETNUM(ABL, "武斗"),  GETNUM(ABL, "防卫"), GETNUM(ABL, "知略"),  GETNUM(ABL, "政治"),GETNUM(ABL, "歌唱"), GETNUM(ABL, "料理"), GETNUM(ABL, "妖术"),
+#DIM HEAD_LEWD = GETNUM(ABL, "欲望"), GETNUM(ABL, "性技"), GETNUM(ABL, "奉仕"), GETNUM(ABL, "性交")
+#DIM 选择人数
+VARSET 选择人数
+
+FOR LOCAL, 0, CHARANUM
+	SIF CFLAG:LOCAL:劳动内容
+		选择人数 ++
+NEXT
+
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+
+PRINTFORM %SNAME(ARG:0), MAX_CHARANAME_LENGTH / 2, LEFT%
+;CALL 顺序 = 能力行顺序（武斗/防卫/知略/政治/歌唱/料理）后再接色情三职：
+;  锻炼(武斗)/巡逻(防卫)/谍报(知略)/政务(政治)/献唱(歌唱)/赈灾(料理)/娼馆/ＡＶ/榨乳。
+;  按钮上的种类番号来自 劳动_* 常量（不随显示顺序变），所以这里只影响观感；
+;  "锻炼/巡逻/谍报/政务" 是改名（原名 建设/巡回/报道/宣传 看不出对应能力）。
+;  加新职业时保持"名字里能看出对应能力"这条，别打乱能力行顺序。
+CALL SHOP_LIFE_BUTTON42(ARG:0, CFLAG:(ARG:0):劳动内容 == 0,             1,                 0,                                             "待机", 1)
+CALL SHOP_LIFE_BUTTON42(ARG:0, CFLAG:(ARG:0):劳动内容 == 劳动_建设,     1 + 劳动_建设,     CFLAG:(ARG:0):劳动内容 == 0 && 选择人数 >= GET_LABOR_WORKER_LIMIT(), "锻炼")
+CALL SHOP_LIFE_BUTTON42(ARG:0, CFLAG:(ARG:0):劳动内容 == 劳动_巡回,     1 + 劳动_巡回,     CFLAG:(ARG:0):劳动内容 == 0 && 选择人数 >= GET_LABOR_WORKER_LIMIT(), "巡逻")
+CALL SHOP_LIFE_BUTTON42(ARG:0, CFLAG:(ARG:0):劳动内容 == 劳动_広报,     1 + 劳动_広报,     CFLAG:(ARG:0):劳动内容 == 0 && 选择人数 >= GET_LABOR_WORKER_LIMIT(), "谍报")
+CALL SHOP_LIFE_BUTTON42(ARG:0, CFLAG:(ARG:0):劳动内容 == 劳动_街宣,     1 + 劳动_街宣,     CFLAG:(ARG:0):劳动内容 == 0 && 选择人数 >= GET_LABOR_WORKER_LIMIT(), "政务")
+CALL SHOP_LIFE_BUTTON42(ARG:0, CFLAG:(ARG:0):劳动内容 == 劳动_ライブ  , 1 + 劳动_ライブ  , CFLAG:(ARG:0):劳动内容 == 0 && 选择人数 >= GET_LABOR_WORKER_LIMIT(), "献唱")
+CALL SHOP_LIFE_BUTTON42(ARG:0, CFLAG:(ARG:0):劳动内容 == 劳动_炊き出し, 1 + 劳动_炊き出し, CFLAG:(ARG:0):劳动内容 == 0 && 选择人数 >= GET_LABOR_WORKER_LIMIT(), "赈灾")
+CALL SHOP_LIFE_BUTTON42(ARG:0, CFLAG:(ARG:0):劳动内容 == 劳动_娼馆,     1 + 劳动_娼馆,     (CFLAG:(ARG:0):劳动内容 == 0 && 选择人数 >= GET_LABOR_WORKER_LIMIT()) || ABL:(ARG:0):性技 < ランク阈值:ランク_その他:ランク_D || !IS_FEMALE(ARG:0), "娼馆")
+CALL SHOP_LIFE_BUTTON42(ARG:0, CFLAG:(ARG:0):劳动内容 == 劳动_ＡＶ,     1 + 劳动_ＡＶ,     (CFLAG:(ARG:0):劳动内容 == 0 && 选择人数 >= GET_LABOR_WORKER_LIMIT()) || ABL:(ARG:0):性技 < ランク阈值:ランク_その他:ランク_D || !IS_FEMALE(ARG:0), "ＡＶ撮影")
+CALL SHOP_LIFE_BUTTON42(ARG:0, CFLAG:(ARG:0):劳动内容 == 劳动_榨乳,     1 + 劳动_榨乳,     (CFLAG:(ARG:0):劳动内容 == 0 && 选择人数 >= GET_LABOR_WORKER_LIMIT() )|| !IS_FEMALE(ARG:0), "榨乳")
+
+;中栏 = 名字 8 + 10 个按钮 64 + 9 个间隔 = 81 列
+CALL COLUMN_RIGHT_PRINTL(81)
+
+;首列 5 格：性别左对齐补满，和下一行的成长型对齐
+CALL PRINT_SEX(ARG:0, 1, 0, 5)
+
+FOR LOCAL, 0, VARSIZE("HEAD_SIX")
+	SIF LOCAL
+		PRINT  
+	CALL COLOR_PRINT(@"%ABLNAME:(HEAD_SIX:LOCAL)%:", カラー_注释)
+	PRINTFORM %TOSTR_R(ABL:(ARG:0):(HEAD_SIX:LOCAL), 4)%
+	CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(ARG:0):(HEAD_SIX:LOCAL))
+NEXT
+;中栏 = 首列 5 + 7 项×(名4+冒号1+值4+等级1) + 6 间隔 = 81 列（值在前、等级在后）
+CALL COLUMN_RIGHT_PRINTL(81)
+;首列 5 格：成长型左对齐补满
+PRINTFORM %TOSTR_GROWTYPE(TALENT:(ARG:0):成长型), 5, LEFT%
+FOR LOCAL, 0, VARSIZE("HEAD_LEWD")
+	SIF LOCAL
+		PRINT  
+	CALL COLOR_PRINT(@"%ABLNAME:(HEAD_LEWD:LOCAL)%:", カラー_注释)
+	PRINTFORM %TOSTR_R(ABL:(ARG:0):(HEAD_LEWD:LOCAL), 4)%
+	CALL PRINT_ALPHABET_RANK(ランク_その他, ABL:(ARG:0):(HEAD_LEWD:LOCAL))
+NEXT
+PRINT  
+PRINTFORM 娼妇:   \@GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_娼妇) ? ○ # × \@
+PRINT  
+PRINTFORM 女优:   \@GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_ＡＶ女优) ? ○ # × \@
+PRINT  
+PRINTFORM 雌牛:   \@GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_雌牛) ? ○ # × \@
+
+RETURN 0
+
+;-------------------------------------------------
+;「劳动」の右カラム表示处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY_SHOW42
+#DIM 选择人数
+VARSET 选择人数
+
+FOR LOCAL, 0, CHARANUM
+	CALL SHOP_LIFE_CHECKCHARA42(LOCAL)
+
+	;劳动本体で解除处理はあるが、念のため
+	SIF !RESULT && CFLAG:LOCAL:劳动内容
+		CFLAG:LOCAL:劳动内容 = 0
+
+	SIF CFLAG:LOCAL:劳动内容
+		选择人数 ++
+NEXT
+
+;CALL COLUMN_RIGHT_TITLE("劳动者选择", TOSTR(选择人数), TOSTR(GET_LABOR_WORKER_LIMIT()), "0", "0", "据点ﾌｪｲｽﾞ终了时に劳动します")
+CALL COLUMN_RIGHT_TITLE("劳动者选择", TOSTR(选择人数), TOSTR(GET_LABOR_WORKER_LIMIT()), "0", "0", "据点阶段结束时进行劳动")
+CALL COLUMN_RIGHT_PRINTL
+;标准的なキャラリストとページ移动 １列1ボタン,1ボタン3行
+;ボタンにラインを含むため开始前にラインをひかない
+;每行收的是该角色区块最后一行 = 首列5 + 7项×10 + 6间隔 = 81 列（值在前、等级在后）
+CALL COLUMN_RIGHT_CHARALIST(1, 4, 81)
+RETURN 0
+
+;-------------------------------------------------
+;「劳动」のリスト１入力处理
+;-------------------------------------------------
+@SHOP_LIFE_USERSHOP42(ARG:0)
+#DIM 项目番号
+#DIM キャラ番号
+#DIM 选择人数
+VARSET 选择人数
+
+FOR LOCAL, 0, CHARANUM
+	SIF CFLAG:LOCAL:劳动内容
+		选择人数 ++
+NEXT
+
+项目番号 = ARG:0 / 1000 - 1
+キャラ番号 = ARG:0 - (1000 * (项目番号 + 1))
+
+;手入力で番号外を选择したときの退避处理
+;SHOP_LIFE_USERSHOP_COLUMN_RIGHT_CONVERT_CHARANUM_OFF_CHECKを指定しているときは
+;キャラ番号外を自动的に弹かないので注意がいる
+
+SIF !INRANGE(项目番号, 0, 劳动_榨乳)
+	RETURN 0
+
+SIF キャラ番号 < 0 || キャラ番号 > CHARANUM
+	RETURN 0
+
+SIF ABL:キャラ番号:性技 < ランク阈值:ランク_その他:ランク_D && GROUPMATCH(项目番号, 劳动_娼馆, 劳动_ＡＶ)
+	RETURN 0
+
+SIF !IS_FEMALE(キャラ番号) && 项目番号 == 劳动_榨乳
+	RETURN 0
+
+SIF 选择人数 >= GET_LABOR_WORKER_LIMIT() && CFLAG:キャラ番号:劳动内容 == 0 && INRANGE(项目番号, 劳动_建设, 劳动_榨乳)
+	RETURN 0
+
+RESULT = 0
+TRYCALLFORM SHOP_LIFE_CHECKCHARA{FLAG:据点フェイズ选择コマンド}(キャラ番号)
+SIF RESULT
+	CFLAG:キャラ番号:劳动内容 = 项目番号
+
+RETURN 0
+
+;-------------------------------------------------
+;扱い指定专用ボタン表示
+;0:捕虏のキャラ番号 1:扱いの种别番号 2:ボタン表示文字列
+;-------------------------------------------------
+@SHOP_LIFE_BUTTON42(キャラ番号, 选择中色フラグ, 种别指定番号, 选择不可フラグ, ボタン表示文字列, 先头フラグ = 0)
+#DIM キャラ番号
+#DIM 选择中色フラグ
+#DIM 选择不可フラグ
+#DIM 种别指定番号
+#DIMS ボタン表示文字列
+#DIM 先头フラグ
+
+;按钮之间的间隔：非首项时在前面补 1 格
+SIF !先头フラグ
+	PRINT  
+
+IF 选择不可フラグ
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM \[%ボタン表示文字列%\]
+	RESETCOLOR
+ELSEIF 选择中色フラグ
+	SETCOLOR カラー_选择中
+	PRINTPLAINFORM \[%ボタン表示文字列%\]
+	RESETCOLOR
+ELSE
+	PRINTBUTTON @"\[%ボタン表示文字列%\]", キャラ番号 + (种别指定番号 * 1000)
+ENDIF
+
+;-------------------------------------------------
+;DESC  : 据点フェイズ终了时の劳动处理
+;ARG   ::
+;-------------------------------------------------
+@EVENT_WORK
+#DIM 报酬
+#DIM 选择人数
+#DIM COUNTRY_ID
+#DIM BUILDING_BUFF_NORMAL
+; 	报酬 = 1500
+; 	SELECTCASE 能力
+; 		CASE GETNUM(ABL, "武斗"), GETNUM(ABL, "防卫"), GETNUM(ABL, "知略"), GETNUM(ABL, "政治")
+; 			报酬 += RAND:(MAX(ABL:对象:能力 * 10, 1))
+; 		CASE GETNUM(ABL, "料理"), GETNUM(ABL, "歌唱")
+; 			报酬 += RAND:(MAX(ABL:对象:能力 * 20, 1))
+; 	ENDSELECT
+; 	SELECTCASE 经验值
+; 		CASE GETNUM(EXP, "武斗经验值"), GETNUM(EXP, "知略经验值"), GETNUM(EXP, "政治经验值"), GETNUM(EXP, "防卫经验值")
+; 			CALL PRINT_ADD_EXP(对象, EXPNAME:(经验值), RAND(1, 5))
+; 		CASE GETNUM(EXP, "料理经验值"), GETNUM(EXP, "歌唱经验值")
+; 			CALL PRINT_ADD_EXP(对象, EXPNAME:(经验值), RAND(1, 3))
+; 	ENDSELECT
+; 	CALL TRAIN_AUTO_ABLUP(对象)
+
+CALL SINGLE_DRAWLINE
+COUNTRY_ID = CFLAG:MASTER:所属
+FOR LOCAL, 0, CHARANUM
+	SIF CFLAG:LOCAL:劳动内容 == 0
+		CONTINUE
+	CALL SHOP_LIFE_CHECKCHARA42(LOCAL)
+	IF RESULT == 0
+		CFLAG:LOCAL:劳动内容 = 0
+		CALL COLOR_PRINTW(@"%ANAME(LOCAL)%的状态不能进行劳动了，解除了劳动的设定", カラー_注意)
+		CONTINUE
+	ELSEIF !IS_FEMALE(LOCAL) && GROUPMATCH(CFLAG:LOCAL:劳动内容, 劳动_娼馆, 劳动_ＡＶ, 劳动_榨乳)
+		CFLAG:LOCAL:劳动内容 = 0
+		CALL COLOR_PRINTW(@"%ANAME(LOCAL)%的状态不能进行劳动了，解除了劳动的设定", カラー_注意)
+		CONTINUE
+	ENDIF
+
+	;报酬 每人独立结算,循环内必须先清零(累加会让后位角色收入叠加)
+	报酬 = 0
+	;普通劳动基准系数 5~15(能力100时约500~1500/人);色情劳动另算
+	;无底薪:收入只来自能力加成,乘区见下
+	SELECTCASE CFLAG:LOCAL:劳动内容
+		CASE 劳动_建设
+			报酬 += RAND(MAX(ABL:LOCAL:武斗 * 5, 0), MAX(ABL:LOCAL:武斗 * 15, 1))
+			PRINTFORML %ANAME(LOCAL)%在领地内的建筑业帮忙……
+			;补第 4 实参(显示=1)。以前这六处都不传显示,
+			;  劳动给的 60~120 点在正文里完全看不到 -> 玩家以为"劳动没效果"。
+			CALL PRINT_ADD_EXP(LOCAL, "武斗经验值",RAND(60, 120),1)
+		CASE 劳动_巡回
+			报酬 += RAND(MAX(ABL:LOCAL:防卫 * 5, 0), MAX(ABL:LOCAL:防卫 * 15, 1))
+			PRINTFORML %ANAME(LOCAL)%在领地内进行了巡视……
+			CALL PRINT_ADD_EXP(LOCAL, "防卫经验值",RAND(60, 120),1)
+		CASE 劳动_広报
+			报酬 += RAND(MAX(ABL:LOCAL:知略 * 5, 0), MAX(ABL:LOCAL:知略 * 15, 1))
+			PRINTFORML %ANAME(LOCAL)%进行了报道活动……
+			CALL PRINT_ADD_EXP(LOCAL, "知略经验值",RAND(60, 120),1)
+		CASE 劳动_街宣
+			报酬 += RAND(MAX(ABL:LOCAL:政治 * 5, 0), MAX(ABL:LOCAL:政治 * 15, 1))
+			PRINTFORML %ANAME(LOCAL)%进行了宣传活动……
+			CALL PRINT_ADD_EXP(LOCAL, "政治经验值",RAND(60, 120),1)
+		CASE 劳动_炊き出し
+			报酬 += RAND(MAX(ABL:LOCAL:料理 * 5, 0), MAX(ABL:LOCAL:料理 * 15, 1))
+			PRINTFORML %ANAME(LOCAL)%进行了赈灾……
+			CALL PRINT_ADD_EXP(LOCAL, "料理经验值",RAND(60, 120),1)
+		CASE 劳动_ライブ
+			报酬 += RAND(MAX(ABL:LOCAL:歌唱 * 5, 0), MAX(ABL:LOCAL:歌唱 * 15, 1))
+			PRINTFORML %ANAME(LOCAL)%为领地的人民献唱了……
+			CALL PRINT_ADD_EXP(LOCAL, "歌唱经验值",RAND(60, 120),1)
+		CASE 劳动_娼馆
+			报酬 += RAND(MAX(ABL:LOCAL:欲望 + ABL:LOCAL:性技 + ABL:LOCAL:奉仕 + ABL:LOCAL:性交, 0), MAX((ABL:LOCAL:欲望 + ABL:LOCAL:性技 + ABL:LOCAL:奉仕 + ABL:LOCAL:性交) * 3, 1)) * 8
+			报酬 += GETBIT(TALENT:LOCAL:淫乱系, 素质_淫乱_娼妇) * RAND(500, 1500)
+			SIF IS_FEMALE(LOCAL) && TALENT:LOCAL:处女
+				报酬 += 10000
+			PRINTFORML %ANAME(LOCAL)%在娼馆工作……
+
+			CALL WORK_WHORE_TEXT(LOCAL)
+		CASE 劳动_ＡＶ
+			报酬 += RAND(MAX(ABL:LOCAL:欲望 + ABL:LOCAL:性技 + ABL:LOCAL:奉仕 + ABL:LOCAL:性交, 0), MAX((ABL:LOCAL:欲望 + ABL:LOCAL:性技 + ABL:LOCAL:奉仕 + ABL:LOCAL:性交) * 3, 1)) * 8
+			报酬 += GETBIT(TALENT:LOCAL:淫乱系, 素质_淫乱_ＡＶ女优) * RAND(500, 1500)
+			SIF IS_FEMALE(LOCAL) && TALENT:LOCAL:处女
+				报酬 += 10000
+			CALL WORK_AV_TEXT(LOCAL)
+		CASE 劳动_榨乳
+			报酬 += RAND(MAX(ABL:LOCAL:Ｂ感 + ABL:LOCAL:喷乳, 0), MAX((ABL:LOCAL:Ｂ感 + ABL:LOCAL:喷乳) * 3, 1)) * 8
+			报酬 += TALENT:LOCAL:母乳体质 * 500
+			报酬 += MAX(GET_BUSTSIZE(LOCAL) * 300, 0)
+			报酬 += GETBIT(TALENT:LOCAL:淫乱系, 素质_淫乱_雌牛) * RAND(500, 1500)
+			SIF !TALENT:LOCAL:母乳体质
+				报酬 = 0
+			CALL WORK_MILK_TEXT(LOCAL)
+	ENDSELECT
+		IF CFLAG:LOCAL:劳动内容 == 劳动_娼馆 || CFLAG:LOCAL:劳动内容 == 劳动_ＡＶ || CFLAG:LOCAL:劳动内容 == 劳动_榨乳
+			报酬 = LIFE_BUILDING_ADD_EROWORKING_INCOME(报酬)
+		ELSE
+			报酬 = LIFE_BUILDING_ADD_WORKING_INCOME(报酬)
+		ENDIF
+		;科技收入乘区分流(建筑乘区之后乘算):非色情劳动只乘政治线键9(WORK_INCOME)、色情劳动只乘情色线键15(ERO_WORK_INCOME),两线不叠加
+		IF CFLAG:LOCAL:劳动内容 == 劳动_娼馆 || CFLAG:LOCAL:劳动内容 == 劳动_ＡＶ || CFLAG:LOCAL:劳动内容 == 劳动_榨乳
+			报酬 = 报酬 * (10000 + GET_BONUS_TOTAL(COUNTRY_ID, 效果_色情劳动收入)) / 10000
+		ELSE
+			报酬 = 报酬 * (10000 + GET_BONUS_TOTAL(COUNTRY_ID, 效果_劳动收入)) / 10000
+			;人事lv6 魅力领袖:陷落士官从事非色情劳动收益+键(万分比,乘区)
+			SIF IS_FALLEN(LOCAL)
+				报酬 = 报酬 * (10000 + GET_BONUS_TOTAL(COUNTRY_ID, 效果_陷落劳动收入)) / 10000
+		ENDIF
+	CALL TRAIN_AUTO_ABLUP(LOCAL)
+	IF 报酬 >= 0
+		CALL COLOR_PRINTL("金",, TOSTR(报酬), カラー_注意, "得到了")
+		;MONEY += 报酬
+		CALL ADD_MONEY((报酬))
+	ENDIF
+	PRINTW
+NEXT
+
+CALL SINGLE_DRAWLINE

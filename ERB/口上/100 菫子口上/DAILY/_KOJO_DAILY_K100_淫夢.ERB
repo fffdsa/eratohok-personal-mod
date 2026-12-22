@@ -1,0 +1,75 @@
+﻿@KOJO_DAILY_K100_LEWD_DREAM_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K100_LEWD_DREAM_RATE(对象)
+#DIM 对象
+RETURN 40
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K100_LEWD_DREAM_DECISION(对象)
+#DIM 对象
+
+SIF !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_淫乱) || !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_精液便女)
+	RETURN 0
+
+SIF KDVAR:对象:堇子_淫梦
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K100_LEWD_DREAM_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K100_LEWD_DREAM(对象)
+#DIM 对象
+
+KDVAR:对象:堇子_淫梦 = 1
+;SHOW_IMAGE ai_k100_e2_1
+CALL SHOW_IMAGE("ai_k100_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+
+PRINTFORML 「啊哈♥　嗯啾、嗯呼、嗯唔唔」
+PRINTFORML 「嗯！　嗯咕、卡呜……噗哈、啊♥　那边♥」
+PRINTFORMW 「啊哈、可以哦♥　射精吧♥　让我怀孕吧♥」
+PRINTFORML 在流浪汉的聚居处之中、%ANAME(对象)%被男人们包围、侵犯
+PRINTFORML 到底已经被输入了多少发精液呢、吞着肉棒的两穴、在肉棒抽插过程中一边溢出已经容纳不下的白浊体液一边发出淫荡的水声
+PRINTFORMW 用口将肉棒上的污垢舔干净后、%ANAME(对象)%露出一脸幸福的表情
+PRINTFORML （这种事、在现实做的话会变得很不得了）
+PRINTFORML （反正幻想乡对我来说只是个梦、反正梦中又不需要担心生病和怀孕）
+PRINTFORML （啊哈♥　可以随便做爱真是太棒了♥）
+PRINTFORMW 「嗯呼、嗯嗯！」
+PRINTFORML %ANAME(对象)%后面男人的阳具向深处突入、更激烈地抽插
+PRINTFORML 肉棒在阴道内脉动、一边感受着子宫被注入精子的感觉、%ANAME(对象)%带着陶醉的眼神高潮
+PRINTFORML 含在口中的一物也射精了、%ANAME(对象)%毫不犹豫地吞下被射入口中的白浊
+PRINTFORML 这并不代表结束。肉棒抽出后、很快就有其他男人开始使用%ANAME(对象)%的肉体
+PRINTFORMW %ANAME(对象)%成为了所有男人的精液便女、快乐地接受着一切……
+
+FOR LOCAL, 0, 5
+	CALL FUCK_GANGBANG(对象, GET_SPERM_ID("流浪汉"), "流浪汉的肉棒", "流浪汉")
+NEXT
+
+PRINTFORMW %ANAME(对象)%一边拖着内外也染满了精液的肉体，一边返回据点了
+
+RETURN 1

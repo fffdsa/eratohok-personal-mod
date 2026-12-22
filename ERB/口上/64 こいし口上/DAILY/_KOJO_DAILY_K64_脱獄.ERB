@@ -1,0 +1,54 @@
+﻿@KOJO_DAILY_K64_JAILBREAK_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K64_JAILBREAK_RATE(对象)
+#DIM 对象
+RETURN 80
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K64_JAILBREAK_DECISION(对象)
+#DIM 对象
+SIF FLAG:クリアフラグ
+	RETURN 0
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 1, -1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K64_JAILBREAK_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K64_JAILBREAK(对象)
+#DIM 对象
+;(画像パッチ)
+CALL 画像表示(对象, 1, 2)
+PRINTFORMW 「这个地方、又阴暗又潮湿而且还很无聊。去玩吧！」
+;TranslatedMark 「こんなとこ、薄暗くてじめじめしててつまんなーい。游びに行っちゃお！」
+PRINTFORM 被关在监牢的
+;TranslatedMark 牢につながれていた
+CALL COLOR_PRINT(@"%NAME_FORMAL(对象)%", カラー_注意)
+PRINTFORML 、利用自己的能力、在谁都没有注意到的情况下脱狱了……
+;TranslatedMark は、持ち前の能力で、谁にも气づかれることなく脱狱した……
+CALL COLOR_PRINTW(@"被%ANAME(GET_COUNTRY_BOSS(CFLAG:对象:捕虏先))%俘虏的%ANAME(对象)%逃走了", カラー_注意)
+;TranslatedMark %ANAME(GET_COUNTRY_BOSS(CFLAG:对象:捕虏先))%に囚われていた%ANAME(对象)%が、捕虏ではなくなりました
+CALL CAPTURE(对象, 0)
+
+RETURN 1
+
+@KOJO_DAILY_K64_JAILBREAK_ALLOW_WHEN_WANDERING()
+RETURN 1

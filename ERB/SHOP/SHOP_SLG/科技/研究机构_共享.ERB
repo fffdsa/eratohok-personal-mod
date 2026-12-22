@@ -1,0 +1,82 @@
+﻿;-------------------------------------------------
+;研究机构・研究共享（原样搬出）
+;-------------------------------------------------
+@Colonial_Office_university_BOOST
+#DIM 共有对象
+#DIM 连邦ナンバー
+#DIM 连邦构成国, MAX_COUNTRY
+VARSET 连邦构成国
+
+PRINTFORML 宗主国・从属国・永久同盟国共享研究结果
+;TranslatedMark 研究成果を宗主国・从属国・永久同盟国で共有することで
+PRINTFORML 战略回合结束时，这些势力的研究进度会增加20点
+;TranslatedMark 战略ターン终了时にこれら全ての势力の研究进捗を追加で2ターン进めます
+PRINTFORML 研究加速可重复，超额部分将会保存到下一回合。
+;TranslatedMark 研究ブーストは重复し、超过分は次期に持ち越されます。
+PRINTFORML
+PRINTFORML 现在的研究点数[ {RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属)} ]
+;TranslatedMark 现在の研究ポイント[ {RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属)} ]
+PRINTFORML 需要15点研究点
+;TranslatedMark 研究ポイントが15必要です
+
+IF RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) < 15
+	PRINTFORMW 研究点不足
+	;TranslatedMark 不足しています
+	RETURN
+ELSE
+	PRINTFORML 要支付研究点吗？
+	;TranslatedMark 支払いますか？
+	;はい／いいえ入力处理
+	CALL ASK_YN()
+	IF RESULT == 1
+		RETURN
+	ENDIF
+
+	RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) -= 15
+	RESEARCH_UNIVERSITY_BOOST:(CFLAG:MASTER:所属) += 20
+	PRINTFORML %ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%势力的研究正在加速 现在累计增加[ {RESEARCH_UNIVERSITY_BOOST:(CFLAG:MASTER:所属)} ]点
+	;TranslatedMark %ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%势力の研究は加速しています 现在累计[ {RESEARCH_UNIVERSITY_BOOST:(CFLAG:MASTER:所属)} ]ターン加算
+
+	FOR LOCAL:0, 0, MAX_COUNTRY
+		FOR LOCAL:1, 0, MAX_COUNTRY
+			IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+				连邦ナンバー = LOCAL:0
+				BREAK
+			ENDIF
+		NEXT
+	NEXT
+
+	FOR LOCAL:0, 0, MAX_COUNTRY
+		IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0 > 0
+			连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0) = 1
+		ELSEIF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1 > 0
+			连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1) = 1
+		ENDIF
+	NEXT
+
+	FOR LOCAL:0, 0, MAX_COUNTRY
+		IF 连邦构成国:(LOCAL:0) == 1 && LOCAL:0 != CFLAG:MASTER:所属
+			共有对象 = LOCAL:0
+			RESEARCH_UNIVERSITY_BOOST:共有对象 += 20
+			PRINTFORML %ANAME(GET_COUNTRY_BOSS(共有对象))%势力的研究正在加速 现在累计增加[ {RESEARCH_UNIVERSITY_BOOST:共有对象} ]点
+			;TranslatedMark %ANAME(GET_COUNTRY_BOSS(共有对象))%势力の研究は加速しています 现在累计[ {RESEARCH_UNIVERSITY_BOOST:共有对象} ]ターン加算
+		ENDIF
+	NEXT
+
+	;ミッション达成
+	IF ACHIEVEMENT_MISSION:9 == 1
+		ACHIEVEMENT_MISSION:9 = 2
+		SETCOLOR カラー_注意
+		PRINTL 任务完成!
+		;TranslatedMark ミッション达成!
+		RESETCOLOR
+		WAIT
+	ENDIF
+
+ENDIF
+
+RETURN
+
+;-------------------------------------------------
+;「反乱を工作する」
+;-------------------------------------------------

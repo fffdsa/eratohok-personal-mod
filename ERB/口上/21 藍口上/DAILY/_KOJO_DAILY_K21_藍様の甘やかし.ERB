@@ -1,0 +1,1220 @@
+﻿@KOJO_DAILY_K21_AMAYAKASI_TAG
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K21_AMAYAKASI_RATE(对象)
+#DIM 对象
+RETURN (KDVAR:对象:蓝_甘やかし > 0 ? 200 # 70)
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K21_AMAYAKASI_DECISION(对象)
+#DIM 对象
+
+;プレイヤーキャラが紫か幽々子だと发生しない
+SIF (MASTER == NAME_TO_CHARA("紫") || MASTER == NAME_TO_CHARA("幽々子"))
+	RETURN 0
+
+;ショタ口上ルートは好感度か支配度が500以上。それ以外は恋慕系か主人系で、合意がなければだめ
+IF CFLAG:对象:252 == 1
+	SIF !(CFLAG:对象:好感度 >= 500 || CFLAG:对象:支配度 >= 500)
+		RETURN 0
+ELSE
+	SIF !((IS_LOVER(对象) || IS_SLAVED_BY(对象)) && TALENT:对象:合意)
+		RETURN 0
+ENDIF
+
+;主人公にペニスがないと驮目
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+;八云蓝が女でないとだめ
+SIF !IS_FEMALE(对象)
+	RETURN 0
+
+;终わってたら发生しない
+SIF KDVAR:对象:蓝_甘やかし == -1
+	RETURN 0
+
+;ARG:0が口上デイリーイベントを实施できるかの简易チェック关数。
+;ARG:1 0 MASTERと别势力である 1 MASTERと同一势力である　-1 どちらでもよい
+;ARG:2 0 捕虏でない 1 捕虏である -1 どちらでもよい
+;ARG:3 0 面识がない 1 面识がある -1 どちらでもよい
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K21_AMAYAKASI_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K21_AMAYAKASI(对象)
+#DIM 对象
+#DIM 对象都市
+#DIM 对象都市2
+#DIM 橙
+
+橙 = NAME_TO_CHARA("橙")
+
+;自国都市ランダム
+CALL DAILY_EVENT_RAND_CITYSELECT(0)
+对象都市 = RESULT
+SIF 对象都市 < 0
+	RETURN 0
+
+CALL DAILY_EVENT_RAND_CITYSELECT(0)
+对象都市2 = RESULT
+SIF 对象都市 < 0
+	RETURN 0
+
+PRINTL
+;主人公がショタの场合の口上变化分
+IF CFLAG:对象:252 == 1 && KDVAR:对象:蓝_甘やかし_おねショタルート == 0
+	CALL COLOR_PRINTW(@"路线选择", カラー_注意)
+	;TranslatedMark ルート选择
+	CALL COLOR_PRINTW(@"%ANAME(MASTER)%是小孩子吗？", カラー_注意)
+	;TranslatedMark 幼い%ANAME(MASTER)%は‥
+	CALL ASK_YN("十足的大人！（传统路线）","需要姐姐！（姐弟路线）")
+	;TranslatedMark "大人びてる！（从来ルート）", "お姊ちゃんが必要！（おねショタルート）"
+	;おねショタルート
+	IF RESULT == 1
+		KDVAR:对象:蓝_甘やかし_おねショタルート = 1
+	;从来ルート
+	ELSE
+		KDVAR:对象:蓝_甘やかし_おねショタルート = 2
+	ENDIF
+ENDIF
+PRINTFORML ・
+;TranslatedMark ・
+PRINTFORML ・・
+;TranslatedMark ・・
+PRINTFORMW ・・・
+;TranslatedMark ・・・
+;おねショタルート
+IF KDVAR:对象:蓝_甘やかし_おねショタルート == 1
+	SELECTCASE KDVAR:对象:蓝_甘やかし
+		CASE 0
+			PRINTFORML
+			PRINTFORMW 深夜。%ANAME(MASTER)%的房间里还亮着灯
+			;TranslatedMark 深夜。%ANAME(MASTER)%の部屋にはまだ明かりが灯っている
+			IF ABL:MASTER:政治 >= 50
+				PRINTFORML 最近的文件工作堆积如山、%ANAME(MASTER)%常常工作到深夜...
+				;TranslatedMark %ANAME(MASTER)%はここ最近、书类仕事が山のように增え、连日夜迟くまで仕事に追われていた‥
+			ELSE
+				PRINTFORML 由于处理政务的能力无法满足需求，未能完成的文件不断增加著堆积如山，只好连夜工作......
+				;TranslatedMark まだ处理能力が追いつかず、书类仕事が残ってしまい连日夜迟くまで仕事に追われていた‥‥‥
+			ENDIF
+			PRINTFORML 不能因为领地内的经济问题而偷懒、%ANAME(MASTER)%脸色苍白地批阅著文件
+			;TranslatedMark 领内の经济に关わる事だけにサボるわけにも行かず、青白い颜で书类と向き合っていると
+			PRINTL
+			PRINTFORMW  「...没问题吧？　%ANAME(MASTER)%。看你一副很疲惫的样子」
+			;TranslatedMark 「‥大丈夫か？　%ANAME(MASTER)%。ずいぶん疲れた颜をしているぞ」
+			PRINTL
+			PRINTFORMW 可能是担心连日来的忙碌、%ANAME(对象)%过来探望了
+			;TranslatedMark 连日の激务を心配してくれたのか、%ANAME(对象)%が样子を见に来たようだ
+			PRINTL
+			PRINTFORMW 「嗯...这堆文件实在是多了吧。你的脸色也不好、稍微休息一下怎么样？　之后的就交给我了」
+			;TranslatedMark 「ふむ‥、この量は中々厳しいだろう。颜色も恶いし、少し休んだらどうだ？　后は私がやっておくから」
+			PRINTL
+			PRINTFORML 虽然是非常难得的建议、但是%ANAME(对象)%因为非常的优秀已经接受了比自己更多的工作了
+			;TranslatedMark すごくありがたい申し出だが、%ANAME(对象)%はその优秀さから既に%ANAME(MASTER)%より多くの仕事を受け持っていた
+			PRINTFORMW 深知这一点的%ANAME(MASTER)%不愿意就这样开口，轻易地给人添加麻烦，而且......
+			;TranslatedMark それを知っている%ANAME(MASTER)%は轻々しく赖っては迷惑をかけてしまう、と逡巡していたが‥‥
+			PRINTL
+			PRINTFORMW 「喂，%ANAME(MASTER)%！？」
+			;TranslatedMark 「お、おいっ、%ANAME(MASTER)%っ！？」
+			PRINTL
+			PRINTFORML 一直勉强支撑著的%ANAME(MASTER)%体力濒临了极限。最后，视线逐渐模糊，意识逐渐陷入黑暗之中
+			;TranslatedMark 无理をしていた%ANAME(MASTER)%に、不意に体力の限界が访れた。最后、薄れてゆく视界が暗くなる直前
+			PRINTFORMW 只记得自己的脸被只记得自己的脸被一种柔软而温暖的东西包裹着，非常地安心。
+			;TranslatedMark 颜が柔らかく温かな何かに包まれたのを感じ、安心できたのは觉えていた
+			PRINTL
+			PRINTFORML ・
+			;TranslatedMark ・
+			PRINTFORML ・・
+			;TranslatedMark ・・
+			PRINTFORMW ・・・
+			;TranslatedMark ・・・
+			PRINTL
+			PRINTFORMW 「......嗯？　终于醒过来了吗%ANAME(MASTER)%。啊啊、你继续睡吧。没关系、文件就交给我吧」
+			;TranslatedMark 「‥‥ん？　气がついたか。ああ、まだ寝ているといい。大丈夫、书类は私が片付けてるから」
+			PRINTL
+			PRINTFORML 发现%ANAME(MASTER)%恢复意识后，%ANAME(对象)%书写着，说出了问候的话语
+			;TranslatedMark %ANAME(MASTER)%が意识を取り戻すと、笔を走らせながら%ANAME(对象)%が声を挂ける
+			PRINTFORMW 虽然对自己躺在%ANAME(对象)%的膝上感到有些困惑，但额头上那%ANAME(对象)%的手掌却让人非常安心。
+			;TranslatedMark %ANAME(对象)%の膝の上で目を觉ましたことに混乱するが、额に触れる%ANAME(对象)%の手のひらが心地よかった
+			PRINTFORMW 看起来%ANAME(MASTER)%好像是在膝枕上被照顾著。
+			;TranslatedMark どうやら倒れた%ANAME(MASTER)%を膝枕で看病してくれていたようだ
+			PRINTL
+			PRINTFORMW 「果然还是太勉强自己了啊。不记得了吗？话说到一半就倒到我的胸口了呢」
+			;TranslatedMark 「やはり无理をしていたな。觉えているか？　话の途中に私の胸に倒れ込んできたんだ」
+			PRINTL
+			PRINTFORMW %ANAME(MASTER)%一边明白原来那种温柔的温暖就是这样，一边脸红着道歉。
+			;TranslatedMark %ANAME(MASTER)%はあの优しい暖かさは其れだったかと纳得するとともに、赤面しながら谢罪する
+			PRINTFORML 幸好，%ANAME(对象)%虽然责备着%ANAME(MASTER)%太不小心了，但还是接受了道歉
+			;TranslatedMark 幸い、%ANAME(对象)%は小さいのに无理をするからだ、と窘めながらも谢罪を受け入れてくれた
+			PRINTFORMW 话说回来，自己究竟昏迷里多久啊。而且还有很多临期的文件，如果不赶快重新开始的话......
+			;TranslatedMark それはそうと、どのくらい气を失っていたのだろうか？　期日が近い书类も多いから、急いで再开しないと‥‥
+			PRINTL
+			PRINTFORMW 「不行。我说了还让你再睡会儿吧？你可是因为勉强过度而倒下了啦。所以别再担心工作的事了」
+			;TranslatedMark 「驮目だ。まだ寝ていろといったろう？　お前は无理をして倒れたんだぞ。仕事のことは心配するな」
+			PRINTFORMW 「我的身体好歹是九尾狐吧？这点小事不算什么。首先，我已经把日期较近的部分解决了」
+			PRINTFORMW 「我好歹是九尾狐吧？这点小事不算什么。首先，我已经把日期较近的部分解决了」
+			;TranslatedMark 「私の体は仮にも九尾だぞ？　これくらい何てことはない。一先ず、期日が近い分から先にやっつけておいたからな」
+			PRINTL
+			PRINTFORML %ANAME(对象)%在膝上放着%ANAME(MASTER)%的头，一边抚摸一边以惊人的速度处理文件。
+			PRINTFORML %ANAME(对象)%让%ANAME(MASTER)%的头轻轻地靠在自己的大腿上，一边抚摸着他的脑袋，以惊人的速度处理文件
+			;TranslatedMark %ANAME(对象)%は太ももに乘せた%ANAME(MASTER)%の头を抚でながらも、凄まじい速さで书类を处理している
+			PRINTFORMW 就这样%ANAME(对象)%迅速地整理了那一大堆文件。这样一来，应该能暂时安心了吧。
+			;TranslatedMark 结局%ANAME(对象)%は大量にあった书类の束をあっという间に片付けてしまった。これでしばらくは大丈夫だろう
+			PRINTL
+			PRINTFORMW 「真是的......努力固然很好，但做到累倒可不叫努力，而叫做勉强。尤其是你还只是个孩子」
+			;TranslatedMark 「まったく‥。顽张るのは立派だが、倒れるまでやるのは顽张りでは无く无理をする、と言うのだ。特にお前はまだ子供なんだからな」
+			PRINTFORMW 「在倒下前将好好地依靠他人也是工作的一部分......还是说，觉得我靠不住吗？」
+			;TranslatedMark 「倒れる前にまず赖るのも仕事の内だ。‥‥それとも、私では赖りないのか？」
+			PRINTFORMW
+			PRINTFORML 面对%ANAME(对象)%的劝诫，立刻回答道「不会这样的」
+			;TranslatedMark 諌める%ANAME(对象)%に、そんなことはないと答えつつも
+			PRINTFORMW %ANAME(MASTER)%告诉%ANAME(对象)%：「因为想要尽快变得能被%ANAME(对象)%依赖」
+			;TranslatedMark %ANAME(MASTER)%は「はやく%ANAME(对象)%に赖られるくらいにまでなりたかったから」と%ANAME(对象)%に传えた
+			PRINTFORMW 听到这话之后，%ANAME(对象)%露出了困惑的表情，随后展露出一种迷人的、甚至带有些许淫靡色彩的微笑。
+			;TranslatedMark その言叶にきょとんとした表情をしたあと、%ANAME(对象)%は荡けたような‥‥どこか、淫靡さすら感じさせる笑みを向けてくる
+			PRINTL
+			PRINTFORMW 「真是可爱的心思啊。那么首先呢，要学会不让人担心呢」
+			;TranslatedMark 「‥そういういじらしい心がけは好ましいよ。ではまず、心配させないことから始めねばな」
+			PRINTL
+			PRINTFORMW %ANAME(对象)%这样说着，便拥抱住%ANAME(MASTER)%，用尾巴轻轻包裹着他的全身。
+			;TranslatedMark %ANAME(对象)%はそう言うと%ANAME(MASTER)%を抱きしめ、尻尾で全身を优しく包み込んでくる
+			PRINTL
+			PRINTFORMW 「会陪着你一起睡的，今天就这样入眠吧...从今以后，不用客气，可以随时依赖我哦♪」
+			;TranslatedMark 「添い寝してあげるから今日はもうこのまま眠るといい。‥これからは远虑せず、私に甘えてくれていいからな♪」
+			PRINTL
+			PRINTFORML 刚才的回答可能真的打动了她的心弦。无论%ANAME(MASTER)%感觉多么害羞，她都不会在意
+			;TranslatedMark よほど先程の解答が琴线に触れたのだろうか。%ANAME(MASTER)%が照れて远虑するのも构わず
+			PRINTFORMW %ANAME(对象)%铺好了被褥，依旧将%ANAME(MASTER)%紧紧抱在胸前，渐入梦乡......
+			;TranslatedMark %ANAME(对象)%は布团を敷き、そのまま胸に%ANAME(MASTER)%を包み込んだまま、眠りについた‥‥‥
+			PRINTFORMW 第二天，可能是由于感受到了%ANAME(对象)%的疗愈效果，醒来时特别清爽，完全没有感到身体不适。
+			;TranslatedMark ‥‥翌日、%ANAME(对象)%に愈された效果か、特に体调不良もなくスッキリ目觉めることが出来た
+			PRINTL
+			CALL CHARA_ABL_GROWTH(对象, GETNUM(ABL, "主导度Ｎ"), 150)
+			CFLAG:对象:好感度 += 100
+			CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了100", 0x00FFFF)
+			;TranslatedMark %ANAME(对象)%の好感度が100上がった
+			CALL PRINT_ADD_EXP(MASTER, "政治经验值",RAND(50, 100), 1)
+			;TranslatedMark 政治经验值
+			CALL TRAIN_AUTO_ABLUP(MASTER)
+			KDVAR:对象:蓝_甘やかし = 1
+			;クールタイムがあったら-1
+			SIF COOLTIME:MASTER:0 < 0
+				CALL ADD_COOLTIME(MASTER, -1)
+			FORCEWAIT
+		CASE 1
+			PRINTL
+			PRINTFORML 深夜。%ANAME(MASTER)%的房间里还亮着灯。
+			;TranslatedMark 深夜。%ANAME(MASTER)%の部屋にはまだ明かりが灯っている
+			PRINTFORMW %ANAME(MASTER)%又被大量的文书工作压得喘不过气来。
+			;TranslatedMark %ANAME(MASTER)%はまたもや多くの书类仕事に追われてしまっていた
+			PRINTL
+			PRINTFORMW 「%ANAME(MASTER)%，今晚你房间的灯又开到很晚......还好吗？需要我的帮助吗？」
+			;TranslatedMark 「%ANAME(MASTER)%、また迟くまで明かりがついているが‥‥大丈夫か？　よかったらまた手传おうか？」
+			PRINTL
+			PRINTFORML 估计是担心我的状况，%ANAME(对象)%特地来看我，我要向他表示感谢。
+			;TranslatedMark また心配してくれたのだろう、样子を见に来てくれた%ANAME(对象)%に例を述べ
+			PRINTFORMW 好不容易终于在刚刚独自完成了一份工作，并且做了汇报。
+			;TranslatedMark 今回はなんとか、つい今さきほど自力で终わらせたのだと报告した
+			PRINTL
+			PRINTFORMW 「......看起来，并不是勉强硬撑的样子。气色也不错」
+			;TranslatedMark 「‥‥どうやら、无理をしたわけではないようだな。颜色も恶くない」
+			PRINTL
+			PRINTFORML %ANAME(对象)%一边这么说着，一边摸了摸%ANAME(MASTER)%的头称赞着
+			;TranslatedMark そう言って%ANAME(对象)%が%ANAME(MASTER)%の头を抚で、褒めた途端
+			PRINTFORMW 可能是放松了心神，%ANAME(MASTER)%的肚子发出了响亮的声音。
+			;TranslatedMark 气が缓んだのか%ANAME(MASTER)%の腹の虫が盛大に鸣いてしまう
+			PRINTFORML 听到那个声音，面前的女性先是一愣，然后咯咯地笑了起来。
+			;TranslatedMark その音を闻き、目の前の女性はきょとんとした后にクスクスと笑い出す
+			PRINTFORMW 看到那种情形，本想炫耀成果的%ANAME(MASTER)%变得面红耳赤。
+			;TranslatedMark その样子に、成果を夸りたかった%ANAME(MASTER)%は赤面するしかなかった
+			PRINTL
+			PRINTFORMW 「呵呵......不过，疏忽了晚餐可不太好呢」
+			;TranslatedMark 「ふふっ‥‥‥だが、夕饭をおろそかにするのはよくないな」
+			PRINTFORMW 「不过这样的话特地带来的东西就不会浪费了呢。你看，如果你喜欢的话，就吃一点吧？」
+			;TranslatedMark 「でも持ってきたものが无驮にならずに济んだ。ほら、よかったら食べてくれないか？」
+			PRINTL
+			PRINTDATAW
+			DATA  她这样说着递过来的是炸鸡。
+			;TranslatedMark そう言って差し出されたのはきつねうどんだった
+			DATA  她这样说着递过来的是稻荷寿司。
+			;TranslatedMark そう言って差し出されたのは稲荷寿司だった
+			DATA  她这样说着递过来的是油豆腐的味噌汤。
+			;TranslatedMark そう言って差し出されたのは油扬げの味噌汁だった
+			DATA  她这样说着递过来的是油豆腐皮沙拉。
+			;TranslatedMark そう言って差し出されたのは油扬げのサラダだった
+			DATA  她这样说着递出的是烤油豆腐。
+			;TranslatedMark そう言って差し出されたのは烧き油扬げだった
+			DATA  她这样说着递过来的是信玄袋。
+			;TranslatedMark そう言って差し出されたのは信玄袋だった
+			ENDDATA
+			PRINTFORMW 好像是因为很担心自己，所以带来了夜宵
+			;TranslatedMark 最初から心配して夜食を持ってきてくれていたらしい
+			PRINTFORML 心怀感激地吃完后，紧张也随着缓解了。
+			;TranslatedMark 心遣いに感谢して平らげると、ようやく紧张が解れたからか
+			PRINTFORMW 又一次不自觉地扑到了%ANAME(对象)%的怀里。她虽然苦笑着，却又温柔地抱了过来。
+			;TranslatedMark またもふらりと%ANAME(对象)%の胸へ倒れ込んでしまい、苦笑しながらもまた优しく抱きしめられてしまった
+			PRINTL
+			PRINTFORMW 「那又怎样，只是太累了吧。抱一抱又没什么大不了的」
+			;TranslatedMark 「なに、それだけ疲れていたんだろう。抱きしめてやるくらいなんでも无いさ」
+			PRINTFORMW 「既然这么难得，那就再一起睡吧——哎呀，你可不要跑哦♪」
+			;TranslatedMark 「せっかくだからまた一绪に寝ようか――こぉら、逃げるんじゃないのっ♪」
+			PRINTL
+			PRINTFORML 本来就不可能逃脱，%ANAME(MASTER)%再次被%ANAME(对象)%的%STR_BODY("胸", 对象)%包裹住了
+			;TranslatedMark もとより逃げられるはずもなく、%ANAME(MASTER)%はまたも%ANAME(对象)%の%STR_BODY("胸", 对象)%に包まれて
+			PRINTFORMW 不知不觉中两人彼此面对面地进到了被窝里。
+			;TranslatedMark 互いに向き合う形で布团の中へと入ってしまった。
+			IF ABL:MASTER:性知识 == 0 && ABL:对象:欲望 <= 1
+				PRINTFORML %ANAME(MASTER)%即使感到害羞，也只是稚气可爱的表现。
+				;TranslatedMark %ANAME(MASTER)%は耻ずかしがるも、其れがなお幼子の微笑ましさと捉えられ
+				PRINTFORMW %ANAME(MASTER)%就这样更加深入地埋在胸部的深处，被抚摸着头顶沉入了梦乡......
+				;TranslatedMark %ANAME(MASTER)%はそのまま、より深く胸の谷间に埋もれ、头を抚でられながら眠りへと落ちていった‥‥‥
+				PRINTL
+				CALL CHARA_ABL_GROWTH(对象, GETNUM(ABL, "主导度Ｎ"), 100)
+				CFLAG:对象:支配度 += 150
+				CALL COLOR_PRINTL(@"%ANAME(对象)%的支配度上升了150", 0x00FFFF)
+				;TranslatedMark %ANAME(对象)%の支配度が150上がった
+				CALL PRINT_ADD_EXP(MASTER, "政治经验值",RAND(50, 100), 1)
+				;TranslatedMark 政治经验值
+				CALL TRAIN_AUTO_ABLUP(MASTER)
+				;クールタイムがあったら-1
+				SIF COOLTIME:MASTER:0 < 0
+					CALL ADD_COOLTIME(MASTER, -1)
+				FORCEWAIT
+			ELSE
+				PRINTFORML 不过，这次因为刚结束工作非常兴奋，又加上肚子饱饱的，两者结合在一起，一时之间怎么也睡不着。
+				;TranslatedMark だが、今回は仕事明けでハイになって、腹もくちており、状况も相まってなかなか眠气が来るものではない
+				PRINTFORMW 相反，%ANAME(对象)%身上传来淡淡的甜香显得非常明显。更不用说被那丰满乳房的柔软包裹着的触感。
+				;TranslatedMark 逆に%ANAME(对象)%から香る仄かに甘い匂い。そしてなにより、丰满な乳房の柔らかさに包まれ――
+				PRINTL
+				IF KDVAR:对象:蓝_性教育 >= 1
+					CALL COLOR_PRINTW(@"「‥‥‥你的那个小弟弟又站起来了呢♥ 是有那么喜欢我的身体吗♥」", カラー_ピンク)
+					;TranslatedMark 「‥‥‥またおちんちんが勃ってるな♥　そんなに私の体が气に入ったのか♥」
+				ELSE
+					CALL COLOR_PRINTW(@"「――呵呵，你也是男孩子呢......♡」", カラー_ピンク)
+					;TranslatedMark 「――ふふっ。そうか、%ANAME(MASTER)%も男の子なんだな‥‥‥♡」
+				ENDIF
+				PRINTL
+				PRINTFORML 不知不觉中那挺立的东西已经变成在%ANAME(对象)%的大腿之间摩擦的样子了。
+				;TranslatedMark 思わず反り返った一物が、%ANAME(对象)%の太ももの间に擦り付けるような形になってしまっていた
+				PRINTL
+				IF ABL:MASTER:性知识 >= 1 && KDVAR:对象:蓝_性教育 == 2
+					PRINTFORML 急忙抬头看到的%ANAME(对象)%那带着迷人湿润的眼睛
+					;TranslatedMark 焦って见上げた%ANAME(对象)%の瞳は蛊惑的に濡れ
+					PRINTFORML 从一贯理性的氛围中完全转变，露出妩媚的表情。
+					;TranslatedMark いつもの理知的な氛围气からガラッと代わり、妖艳な表情をのぞかせている
+					PRINTFORMW %ANAME(MASTER)%在看到那双眼睛的瞬间，全然忘记了辩解。
+					;TranslatedMark %ANAME(MASTER)%はその瞳を见た瞬间、弁明も忘れ
+					PRINTFORMW 被那双眼睛深深吸引，凝视着，咕噜一声吞下了口水。
+					;TranslatedMark 吸い込まれるように瞳を覗き込みながら、ゴクリ、と生唾を饮み込んだ
+					PRINTL
+					PRINTFORMW 「不必慌张。我也有些过于毫无防备」
+					;TranslatedMark 「慌てなくていいんだ。私も无防备が过ぎた」
+					PRINTFORMW 「所以呢......如果这样的话，我还是得负责到底呢♥」
+					;TranslatedMark 「だから、そうだな‥‥‥そうなった责任は、取ってあげないとな♥」
+					PRINTL
+					PRINTFORMW 这样说着，把自己和%ANAME(MASTER)%的睡衣前面敞开着，把勃起的肉棍夹在大腿间。
+					;TranslatedMark そう言って、自分と%ANAME(MASTER)%の寝间着の前を开き、勃起した肉竿を太ももに挟み込んだ
+					PRINTFORML
+					PRINTFORML ・
+					;TranslatedMark ・
+					PRINTFORML ・・
+					;TranslatedMark ・・
+					PRINTFORMW ・・・
+					;TranslatedMark ・・・
+					PRINTL
+					CALL COLOR_PRINTW(@"「加油♥ 加油♥」", カラー_ピンク)
+					;TranslatedMark 「ほら、顽张れ♥　顽张れ♥」
+					PRINTL
+					PRINTFORMW 一边抚摸着%ANAME(对象)%的头一边加油，伴随着迷醉心神的声音，响起了肉体交击的声音。
+					;TranslatedMark %ANAME(对象)%の头をなでながらの应援と、脑をしびれさせるような蛊惑的な声音とともに肉の打ち付ける音が响く
+					PRINTFORML %ANAME(MASTER)%一边含住她的%STR_BODY("乳首：欲情", 对象)%，一边弄脏她的大腿
+					;TranslatedMark %ANAME(MASTER)%は彼女の%STR_BODY("乳首：欲情", 对象)%に吸い付きながら太ももを污し
+					PRINTFORMW 尽管如此仍觉不足，被%ANAME(对象)%诱惑，不自觉地将肉竿插入她的蜜壶，继续摇动着腰部。
+					;TranslatedMark それでも足りず、%ANAME(对象)%に诱惑されるまま彼女の蜜壶へ肉竿を插入し、腰を振り续けている
+					PRINTL
+					CALL COLOR_PRINTW(@"「啊♥　明明还是个小孩子，却想着交配让雌性怀孕......真是不知天高地厚的孩子♥」", カラー_ピンク)
+					;TranslatedMark 「あん♥　子供のくせに、雌を孕ませようとするなんて‥‥生意气な子だ♥」
+					PRINTL
+					PRINTFORML 一边这样说着，她的%STR_BODY("膣：欲情", 对象)%却丝毫没有放过到手猎物的打算。
+					;TranslatedMark そう言いながらも彼女の%STR_BODY("膣：欲情", 对象)%は咥えこんだ获物を逃すつもりはなく
+					PRINTFORMW 吞咽到阴道深处并恳求射精，以名器的服务来取悦肉棒
+					;TranslatedMark 膣奥まで饮み込んでは射精を强请り、名器というにふさわしい奉仕で肉竿へ媚びている
+					PRINTFORMW 那是%ANAME(MASTER)%难以承受的快乐，而%ANAME(MASTER)%已经多次在膣深处射精了。
+					;TranslatedMark それは%ANAME(MASTER)%に耐えられるものではなく、%ANAME(MASTER)%は几度も膣奥で射精させられてしまっていた
+					PRINTL
+					CALL COLOR_PRINTW(@"「想让我怀上你的孩子，然后成为你的人吗？但只有这样的孩子鸡鸡...呢♥」", カラー_ピンク)
+					;TranslatedMark 「私を孕ませて、自分のモノにしたいのか？　でもこの程度の子供ちんぽじゃ‥‥な♥」
+					PRINTL
+					PRINTFORML 几次射精过后，气喘吁吁地朝向%ANAME(MASTER)%。
+					;TranslatedMark 何度目かの射精を终え、息も绝え绝えになっている%ANAME(MASTER)%に向けて
+					PRINTFORMW %ANAME(对象)%四肢伏地，扭动臀部进行挑逗
+					;TranslatedMark %ANAME(对象)%は四つん这いになり尻を振って挑发する
+					PRINTFORML 刚刚体验到性的快感的%ANAME(MASTER)%，怎么可能不沉醉于面前如此极致的女性身体呢。
+					;TranslatedMark 性の快乐を觉えたばかりの%ANAME(MASTER)%が、目の前の极上の女体に溺れないはずがなく
+					PRINTFORMW %ANAME(对象)%想怎样就怎样，再次从后面搂住，一直缠绵到满意......
+					;TranslatedMark %ANAME(对象)%の思うままに、再び背后からかぶりつき、满足するまでまぐわい续けた‥‥‥
+					PRINTL
+					CALL FUCK(对象, "欲望, 奉仕, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 性交, 精爱, 露出, キス, 口淫, Ｖ性交, Ａ性交", "キス丧失, 处女丧失, Ａ处女丧失, 肠内射精, 口内射精", GET_SPERM_ID("MASTER"), @"%ANAME(MASTER)%的唇", @"%ANAME(MASTER)%", ,  "和奸")
+					;TranslatedMark 对象, "欲望, 奉仕, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 性交, 精爱, 露出, キス, 口淫, Ｖ性交, Ａ性交", "キス丧失, 处女丧失, Ａ处女丧失, 肠内射精, 口内射精", GET_SPERM_ID("MASTER"), @"%ANAME(MASTER)%の唇", @"%ANAME(MASTER)%", ,  "和奸"
+					CALL FUCK(MASTER, "欲望, 奉仕, 性技, Ｃ, Ａ, Ｂ, Ｍ, 性交, 露出, 射精, キス, ", "キス丧失, 童贞丧失", 0, @"%ANAME(对象)%の唇", , @"%ANAME(对象)%", "和奸")
+					;TranslatedMark MASTER, "欲望, 奉仕, 性技, Ｃ, Ａ, Ｂ, Ｍ, 性交, 露出, 射精, キス, ", "キス丧失, 童贞丧失", 0, @"%ANAME(对象)%の唇", , "%ANAME(对象)%", "和奸"
+					CALL CHARA_ABL_GROWTH(对象, GETNUM(ABL, "主导度Ｎ"), 150)
+					CFLAG:对象:支配度 += 150
+					CALL COLOR_PRINTL(@"%ANAME(对象)%的支配度上升了150", 0x00FFFF)
+					;TranslatedMark %ANAME(对象)%の支配度が150上がった
+					CALL PRINT_ADD_EXP(MASTER, "政治经验值",RAND(50, 100), 1)
+					;TranslatedMark 政治经验值
+					CALL TRAIN_AUTO_ABLUP(MASTER)
+					KDVAR:对象:蓝_甘やかし = 2
+					PRINTW
+				ELSE
+					IF KDVAR:对象:蓝_性教育 == 1
+						PRINTFORML 忍不住想要道歉，却被她的双唇所阻碍
+						;TranslatedMark 思わず谢罪をしようとするが、それは彼女の唇で遮られ
+						PRINTFORMW 过了一会儿，舌头交缠的唾液声回荡在房间里。
+						;TranslatedMark またしばらくの间、舌が络み合う唾液の音が部屋に响いた
+						PRINTL
+						PRINTFORMW 「不用道歉，我也很高兴因为这就像被你夸奖很有魅力一样呢♥」
+						;TranslatedMark 「谢らなくていい、私もキミに魅力的と言われているようなもので嬉しいんだぞ♥」
+						PRINTFORMW 「那么，这次就如约来教你一些能让女孩子更加开心的事吧♥」
+						;TranslatedMark 「さて、それじゃあ‥‥今度はもっと、女の子の气持ちいいことを教える约束だったな♥」
+						PRINTL
+						PRINTFORML 首先是被用手搓动直到射精，然后是享受口交，感觉身体要融化掉了一样。
+						;TranslatedMark そう言われてまずは手コキで射精まで导かれ、次は口淫で溶けるかと思うほど荡けさせられ
+						PRINTFORMW %STR_BODY("胸：感触", 对象)%包裹并用力按摩，%ANAME(MASTER)%多次将欲望释放给了她。
+						;TranslatedMark %STR_BODY("胸：感触", 对象)%で包み込み扱き上げられ、%ANAME(MASTER)%は何度も彼女へ欲望を吐き出した
+						PRINTFORMW 每次%ANAME(对象)%都会把%ANAME(MASTER)%的精液含在嘴里，咀嚼后吞下，引起更大的兴奋。
+						;TranslatedMark その度に%ANAME(对象)%は%ANAME(MASTER)%の精液を口に含み、咀嚼し、咽下してみせ、兴奋を煽り续けた
+						PRINTL
+						PRINTFORMW 「呵呵，还很有精神嘛‥♥ 看，这里感觉更好哦——过来吧♥」
+						;TranslatedMark 「ふふ、まだまだ元气だな‥♥　ほら、ここはもっと气持ちがいいぞ――おいで♥」
+						PRINTL
+						PRINTFORML 最后，%ANAME(对象)%大幅张开双腿，用自己的手指分开私处。
+						;TranslatedMark そしてついに、%ANAME(对象)%は股を大きく开き、己の指で女阴を割り开いて
+						PRINTFORMW 湿透的蜜壶映入眼帘，她轻轻摇动腰肢，向%ANAME(MASTER)%发出邀请。
+						;TranslatedMark しとどに濡れそぼった蜜壶を见せ、腰をくゆらしながら%ANAME(MASTER)%を诱った
+						PRINTFORML 每当蜜汁溢出时，浓郁的雌性色味扑鼻而来，仿佛被蜜汁吸引的昆虫一样不自觉地被引诱接近。
+						;TranslatedMark 蜜が溢れる度に香る浓厚な雌の匂いに、蜜に诱われる虫のようにフラフラと引き寄せられ
+						PRINTL
+						IF TALENT:MASTER:童贞
+							CALL COLOR_PRINTW(@"「啊嗯♥ %ANAME(MASTER)%的童贞小鸡鸡，来了哦♪」", カラー_ピンク)
+							;TranslatedMark 「あんっ♥　%ANAME(MASTER)%の童贞ちんぽ、きたぁ♪」
+						ELSE
+							CALL COLOR_PRINTW(@"「啊嗯♥ 小小嫩嫩的小鸡鸡，来了♪」", カラー_ピンク)
+							;TranslatedMark 「あんっ♥　子供ちんぽ、きたぁ♪」
+						ENDIF
+						PRINTL
+						PRINTFORMW 贪婪地，连根本也一丝不剩地被含住了
+						;TranslatedMark ――贪るように、根本まで余すことなく咥えこまれてしまった
+						PRINTFORMW %ANAME(MASTER)%在未知的快感中呻吟着，拼命地随着她的需求继续摆动着腰。
+						;TranslatedMark %ANAME(MASTER)%は未知の快感に呻き声を上げながら、彼女の求めるままに悬命に腰を振り续ける
+						PRINTFORML 一边流着口水一边贪婪地享用着自己的%ANAME(MASTER)%，%ANAME(对象)%愉快地为其加油鼓劲。
+						;TranslatedMark 涎を垂らしながら己を贪る%ANAME(MASTER)%を、%ANAME(对象)%は嬉しそうに应援し
+						PRINTFORMW 用语言、手指以及自己所有的元素进行诱惑和贪婪。
+						;TranslatedMark 言叶で、指で、己のありとあらゆる要素を使って诱惑し、贪っている
+						PRINTL
+						PRINTFORML 「要出来了吗？ 是吗♥」
+						;TranslatedMark 「もう出そうか？　そうか♥」
+						PRINTFORMW 「不过，在那里释放的话会怀孕哦？所以不要不负责任地释放哦♥」
+						;TranslatedMark 「でも、口に出すのと违ってソコに出すと赤ちゃんができちゃうからな？　无责任に出してはだめだぞ♥」
+						PRINTFORML 「看，紧紧抓住我的腰......像这样轻轻地贴上来♥ 这样就能到达更深的地方了♪」
+						;TranslatedMark 「ほら、私の腰をしっかり掴んで‥‥腰を押し付けるように♥　そうすれば、奥に届くから♪」
+						PRINTFORMW 「尽情享受后，可以拔出鸡鸡，洒在我身上也可以哦♥」
+						;TranslatedMark 「たっぷり乐しんだらちんぽを拔いて、私の体にかけていいからな♥」
+						PRINTL
+						PRINTFORMW %ANAME(对象)%在教授过程中需注意引导，将愉悦与警惕一并传授，像是在潜移默化中教会人们如何感受在体内的快感。
+						;TranslatedMark %ANAME(对象)%は膣中の气持ちよさを教え込むような指导をしながら快乐を教え込み、注意を促す
+						PRINTFORML 然而，那双腿紧紧缠绕在%ANAME(MASTER)%的腰上，为了不让猎物逃走而不断向前推去。
+						;TranslatedMark だがその两脚はガッチリと%ANAME(MASTER)%の腰へ卷き付き、获物を逃すまいとグイグイと前へ押し込んでいる
+						PRINTFORMW %ANAME(MASTER)%无法抵抗那贪婪的膣带来的刺激，便将腰紧紧贴上去，在最深处射精了。
+						;TranslatedMark %ANAME(MASTER)%はその贪欲な膣からの刺激に逆らえず、そのまま腰をピッタリと押し付け、一番奥で射精してしまった
+						PRINTL
+						PRINTFORMW 「嗯啊，啊――♥ ...不乖的孩子♥ 我明明让你在外面出来的，你却这样直接出来♥」
+						;TranslatedMark 「んぁ、あぁ――っ♥　‥‥恶い子だ♥　外に出すように言ったのに、そのまま出すなんて♥」
+						PRINTFORMW 「满满的、浓厚而滚烫的东西正在朝着我的子宫里进发，打算让我怀孕呢♪ 快点，不然就来不及喽♥」
+						;TranslatedMark 「いっぱい、浓くて热いのが私を孕ませようと子宫に向かってるぞ♪　ほら、はやく拔かないと♥」
+						PRINTL
+						PRINTFORML 虽然腿部已经被牢牢控制住了，但%ANAME(MASTER)%却再也无法听到那些话语。
+						;TranslatedMark もとより脚でがっちり捕获されているが、%ANAME(MASTER)%にもその言叶はもはや闻こえておらず
+						PRINTFORMW 因为过于强烈的射精感，他只能不断地将腰部推向%ANAME(对象)%，持续释放精液。
+						;TranslatedMark あまりに强い射精感に翻弄され、ただひたすらに%ANAME(对象)%へ腰を押し付け精を吐き出し续ける
+						PRINTFORMW 最终，%ANAME(对象)%的腿在彻底榨干之前，始终没有放开%ANAME(MASTER)%。
+						;TranslatedMark 结局、一滴残らず出し尽くすまで%ANAME(对象)%の脚が%ANAME(MASTER)%を开放することはなかった
+						PRINTL
+						PRINTFORML 「看起来一脸满足的样子......在我身上不负责任地留下种子就是那么好吗♥」
+						;TranslatedMark 「见るからに气持ちよかったという颜をして‥‥私に无责任な种付けするのはそんなによかったか♥」
+						PRINTFORMW 「不过，违反约定是不对的。所以......就把那个不知节制的东西榨取到空为止吧♥」
+						;TranslatedMark 「でも、言いつけを破ったのはいけない。だから‥‥その节操のないおちんちん、空になるまで榨り取ってあげよう♥」
+						PRINTL
+						PRINTFORML %ANAME(对象)%这样说道，随即展示之前刚流出的精液缓缓滴落的女性私密部位。
+						;TranslatedMark %ANAME(对象)%はそう告げて、先程出したばかりの精液がドロリとこぼれ落ちる女阴を开いて见せ
+						PRINTFORMW 用叫做「惩罚」的方式诱惑%ANAME(MASTER)%，一直呵护着她直到她满意为止......
+						;TranslatedMark %ANAME(MASTER)%をお仕置きという名で诱惑し、彼女が满足するまでたっぷりと%ANAME(MASTER)%をかわいがり续けた‥‥‥
+						PRINTL
+						CALL FUCK(对象, "欲望, 奉仕, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 性交, 精爱, 露出, キス, 口淫, Ｖ性交, Ａ性交", "キス丧失, 处女丧失, Ａ处女丧失, 肠内射精, 口内射精", GET_SPERM_ID("MASTER"), @"%ANAME(MASTER)%的唇", @"%ANAME(MASTER)%", ,  "和奸")
+						;TranslatedMark 对象, "欲望, 奉仕, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 性交, 精爱, 露出, キス, 口淫, Ｖ性交, Ａ性交", "キス丧失, 处女丧失, Ａ处女丧失, 肠内射精, 口内射精", GET_SPERM_ID("MASTER"), @"%ANAME(MASTER)%の唇", @"%ANAME(MASTER)%", ,  "和奸"
+						CALL FUCK(MASTER, "欲望, 奉仕, 性技, Ｃ, Ａ, Ｂ, Ｍ, 性交, 露出, 射精, キス, ", "キス丧失, 童贞丧失", 0, @"%ANAME(对象)%の唇", , @"%ANAME(对象)%", "和奸")
+						;TranslatedMark MASTER, "欲望, 奉仕, 性技, Ｃ, Ａ, Ｂ, Ｍ, 性交, 露出, 射精, キス, ", "キス丧失, 童贞丧失", 0, @"%ANAME(对象)%の唇", , @"%ANAME(对象)%", "和奸"
+						CALL CHARA_ABL_GROWTH(对象, GETNUM(ABL, "主导度Ｎ"), 150)
+						CFLAG:对象:支配度 += 150
+						CALL COLOR_PRINTW(@"%ANAME(对象)%的支配度上升了150", 0x00FFFF)
+						;TranslatedMark %ANAME(对象)%の支配度が150上がった
+						CALL PRINT_ADD_EXP(MASTER, "政治经验值",RAND(50, 100), 1)
+						;TranslatedMark 政治经验值
+						CALL PRINT_ADD_EXP(MASTER, "性知识经验值", RAND(30, 100), 1)
+						;TranslatedMark 性知识经验值
+						CALL TRAIN_AUTO_ABLUP(MASTER)
+						KDVAR:对象:蓝_性教育 = 2
+						FORCEWAIT
+					ELSE
+						IF ABL:MASTER:性知识 == 0
+							PRINTFORML 虽然对于自己身体的变化感到困惑，但还是觉得必须要说些什么，于是抬头看向%ANAME(对象)%。
+							;TranslatedMark 自分の体の变化に困惑しつつ、なにか言わなければと%ANAME(对象)%を见上げると
+							PRINTFORMW 她似乎察觉到%ANAME(MASTER)%在性方面缺乏知识。
+							;TranslatedMark 彼女は%ANAME(MASTER)%が性に关する知识を持ち合わせていないことを察したようだった
+							PRINTL
+							PRINTFORMW 「啊，我还是不明白为什么会变成这样。...这样啊♥」
+							;TranslatedMark 「ああ、どうしてこうなったのか、まだわからないか。‥‥‥そうか♥」
+							PRINTFORMW 「没关系，一点都不奇怪哦？这被称为勃起，是作为男孩正常的反应」
+							;TranslatedMark 「大丈夫、何もおかしいことはないぞ？　それは勃起と言って、男の子として正常な反应だからな」
+							PRINTL
+							PRINTFORML 一边摸着%ANAME(MASTER)%的头，一边安抚他不安的情绪。
+							;TranslatedMark うろたえる%ANAME(MASTER)%の头をなでながらあやしつつ
+							PRINTL
+							PRINTFORMW 「那么，今天我来教你，要如何处置勃起的那个......♥」
+							;TranslatedMark 「それじゃあ今日は、勃起したソレをどうするのか、私が教えてあげよう‥‥♥」
+						ELSE
+							PRINTFORML %ANAME(MASTER)%在意识到自己勃起之后，脸色涨红地抬头看向%ANAME(对象)%
+							;TranslatedMark 勃起したことを知られた%ANAME(MASTER)%は、颜を赤くしながら%ANAME(对象)%を见上げると
+							PRINTFORMW 她注视着他的眼睛微笑着，将手放在%ANAME(MASTER)%的身体上，温柔地引导着。
+							;TranslatedMark 彼女は目を合わせて微笑み、%ANAME(MASTER)%の身体に手を添えて优しく导く
+							PRINTL
+							PRINTFORMW 「......呵呵♥ 是不是胸贴到你脸上，让你兴奋了？」
+							;TranslatedMark 「‥‥ふふ♥　颜におっぱい当てられて、兴奋しちゃったのか？」
+							PRINTFORMW 「没关系的，男孩子有这种反应是很正常的事情。但是那样下去会很难受吧？」
+							;TranslatedMark 「いいんだぞ、男の子ならそうなっちゃうのは普通のことだからな。でもそのままじゃ辛いだろう？」
+							PRINTL
+							PRINTFORML 一边哄着害羞的%ANAME(MASTER)%，一边拍拍他的头
+							;TranslatedMark 耻ずかしがる%ANAME(MASTER)%の头をなでながらあやしつつ
+							PRINTL
+							PRINTFORMW 「所以让我来为你解决这个问题吧......♥」
+							;TranslatedMark 「だから私が、ソレをスッキリさせてあげよう‥‥♥」
+						ENDIF
+						PRINTL
+						PRINTFORMW %ANAME(对象)%将%ANAME(MASTER)%的头拉得更靠近自己的胸口。
+						;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%の头をより胸元へ手缲り寄せる
+						PRINTFORML 只要呼吸中充满女性特有的香气，这种香味就会传递到大脑，让更多的血液流向下身。
+						;TranslatedMark 息をするだけで女性特有の香りが脑にまで传わり、より下半身に血が集まり
+						PRINTFORMW 一边喘着粗气，%ANAME(对象)%把%ANAME(MASTER)%勃起的肉棒夹在大腿之间。
+						;TranslatedMark その反应に热い吐息を吐きながら、%ANAME(对象)%は%ANAME(MASTER)%の勃起した肉竿を太ももに挟み込んだ
+						PRINTL
+						PRINTFORML
+						PRINTFORML ・
+						;TranslatedMark ・
+						PRINTFORML ・・
+						;TranslatedMark ・・
+						PRINTFORMW ・・・
+						;TranslatedMark ・・・
+						PRINTL
+						CALL COLOR_PRINTW(@"「好啊......更随心所欲地摆动腰肢吧♥　来，加油♥　加油♥」", カラー_ピンク)
+						;TranslatedMark 「いいぞ‥‥もっと思うままに腰を振って♥　ほら、顽张れ♥　顽张れ♥」
+						PRINTL
+						PRINTFORML 在模糊的喘息声和肉体撞击的声音中，%ANAME(对象)%开心地抱着%ANAME(MASTER)%。
+						;TranslatedMark くぐもった吐息と肉を打ち付ける音が响く中、%ANAME(对象)%は嬉しそうに%ANAME(MASTER)%を抱きしめている
+						PRINTFORMW %ANAME(MASTER)%被她露出的丰满大腿夹住了勃起的身体。
+						;TranslatedMark %ANAME(MASTER)%は彼女の顕になった太ももに勃起した一物を挟まれていた
+						PRINTFORML 吸附在%ANAME(对象)%的%STR_BODY("乳首：欲情", 对象)%上，因为自己感到愉悦导致的。
+						;TranslatedMark %ANAME(对象)%の%STR_BODY("乳首：欲情", 对象)%に吸い付き、それが自分が气持ちよくなっているからだと
+						PRINTFORMW 在耳边轻轻低语，为自己投来的浓浓爱意而感到高兴，带着磁性的声音给予鼓励，并轻轻抚摸头部，
+						;TranslatedMark 耳元で嗫かれ、自分に梦中になってくれて嬉しい、と艳のある声で应援され、头を抚でられる
+						PRINTFORMW 诚实地接受了那句话，沉迷其中不停地摆动腰肢——就这样，将炙热释放出来。
+						;TranslatedMark その言叶を正直に受け止め、梦中になって腰を振り续け――そのまま、滚りを吐き出した
+						PRINTL
+						PRINTFORML 「～～～♥♥♥」
+						PRINTFORMW 「好热......而且就算不看也能感觉到黏糊糊的哦♥　我的大腿让你感觉那么好吗？」
+						;TranslatedMark 「热い‥‥そしてドロドロなのが见なくてもわかるぞ♥　そんなに私の太ももは气持ちよかったか？」
+						PRINTL
+						PRINTFORMW 面对欢乐的询问，张着嘴发呆的他点了点头。
+						;TranslatedMark 嬉しそうな问いかけに、口を开きっぱなしの呆けた颜で颔く
+						PRINTFORML %ANAME(对象)%紧紧吸住%ANAME(MASTER)%的唇，舌头交缠，肆意掠夺着口腔。
+						;TranslatedMark %ANAME(对象)%はそんな%ANAME(MASTER)%の唇に吸い付き、舌を络め合わせ口内を蹂躙する
+						PRINTL
+						IF ABL:MASTER:性知识 == 0
+							PRINTFORMW 初吻充满了成年人的热情，让人仿佛被热潮淹没，无法自拔地去品味。
+							;TranslatedMark 初めての大人のキスに、热に浮かされたようにまさしくなすがままに味わわれた
+							PRINTFORML 「哈......♥ 成年人的接吻感觉怎么样？——啊，从你的表情就知道了。我很高兴你喜欢♥」
+							;TranslatedMark 「はぁ‥‥♥　大人のキスはどうだった？　――ああ、表情を见ればわかる。气に入ってくれて嬉しいよ♥」
+						ELSE
+							PRINTFORMW 充满激情的成熟之吻，仿佛被热潮所感染，无限地细细品味。
+							;TranslatedMark 情热的な大人のキスに、热に浮かされたようにまさしくなすがままに味わわれた
+							PRINTFORML 「哈......♥我的吻怎么样？——啊，从表情就能看出来。非常高兴你喜欢♥」
+							;TranslatedMark 「はぁ‥‥♥　私のキスはどうだった？　――ああ、表情を见ればわかる。气に入ってくれて嬉しいよ♥」
+						ENDIF
+						PRINTFORMW 「今天早点睡吧。下次......我会教你更多女孩子觉得舒服的事情哦♥」
+						;TranslatedMark 「今日はもう寝なさい。次は‥‥もっと、女の子の气持ちいいことを教えてあげるからな♥」
+						PRINTL
+						PRINTFORML 即使这么说，%ANAME(MASTER)%似乎也因为被发情雌性的香味挑逗而无法勃起平息。
+						;TranslatedMark そう言われても、发情した雌の香りに当てられて%ANAME(MASTER)%の勃起が收まる样子はない
+						PRINTL
+						PRINTFORMW 「哎呀，真是个没办法的家伙......♥ 那就在事情解决之前，先用我的大腿吧......ふふっ」
+						;TranslatedMark 「ああもう、しょうがない奴だ‥‥♥　それじゃあ收まりがつくまで、私の太ももを使うといい‥‥ふふっ」
+						PRINTL
+						PRINTFORML %ANAME(MASTER)%向%ANAME(对象)%撒娇，仍然包裹在%STR_BODY("胸：欲情")%中
+						;TranslatedMark %ANAME(MASTER)%は%ANAME(对象)%におねだりし、%STR_BODY("胸：欲情")%に包まれたまま
+						PRINTFORMW 在多次多次受到%ANAME(对象)%的鼓励下，他像野兽一样不断摇动腰部，继续在她的大腿上......
+						;TranslatedMark 治まるまで何度も何度も%ANAME(对象)%に应援されながら、兽のように彼女の太ももへ腰を振り续けた‥‥‥
+						PRINTL
+						CALL FUCK(对象, "欲望, 奉仕, 性技, Ｃ, Ｂ, Ｍ, 精爱, キス", "キス丧失", GET_SPERM_ID("MASTER"), @"%ANAME(MASTER)%の唇", @"%ANAME(MASTER)%", ,  "和奸")
+						;TranslatedMark 对象, "欲望, 奉仕, 性技, Ｃ, Ｂ, Ｍ, 精爱, キス", "キス丧失", GET_SPERM_ID("MASTER"), @"%ANAME(MASTER)%の唇", @"%ANAME(MASTER)%", ,  "和奸"
+						CALL FUCK(MASTER, "欲望, 奉仕, 性技, Ｃ, Ａ, Ｍ, 射精, キス, ", "キス丧失", 0, @"%ANAME(对象)%の唇", , @"%ANAME(对象)%", "和奸")
+						;TranslatedMark MASTER, "欲望, 奉仕, 性技, Ｃ, Ａ, Ｍ, 射精, キス, ", "キス丧失", 0, @"%ANAME(对象)%の唇", , "%ANAME(对象)%", "和奸"
+						CALL CHARA_ABL_GROWTH(对象, GETNUM(ABL, "主导度Ｎ"), 150)
+						CFLAG:对象:支配度 += 150
+						CALL COLOR_PRINTL(@"%ANAME(对象)%的支配度上升了150", 0x00FFFF)
+						;TranslatedMark %ANAME(对象)%の支配度が150上がった
+						CALL PRINT_ADD_EXP(MASTER, "政治经验值",RAND(50, 100), 1)
+						;TranslatedMark 政治经验值
+						CALL PRINT_ADD_EXP(MASTER, "性知识经验值", RAND(30, 100), 1)
+						;TranslatedMark 性知识经验值
+						CALL TRAIN_AUTO_ABLUP(MASTER)
+						KDVAR:对象:蓝_性教育 = 1
+						;クールタイムがあったら-1
+						SIF COOLTIME:MASTER:0 < 0
+							CALL ADD_COOLTIME(MASTER, -1)
+						FORCEWAIT
+					ENDIF
+				ENDIF
+			ENDIF
+		CASE 2
+			PRINTL
+			PRINTFORML 越过这条界线后，%ANAME(对象)%更加关心%ANAME(MASTER)%的工作。
+			;TranslatedMark 一线を超えてから、%ANAME(对象)%はより一层、%ANAME(MASTER)%の仕事を气にする
+			PRINTFORMW ......看似无害，实际上抓着能促进精力的宵夜来诱惑我。
+			;TranslatedMark ‥‥ように见せかけて、精の付く夜食を片手に诱惑してくるようになった
+			PRINTDATAW
+				DATA  顺便说一下，今天的菜单是甲鱼火锅
+				;TranslatedMark ちなみに今日のメニューはすっぽん锅だ
+				DATA  顺便说一下，今天的菜单里有蛇血
+				;TranslatedMark ちなみに今日メニューにはマムシの血がついていた
+				DATA  顺便提一下，今天的菜单里有烤蒜
+				;TranslatedMark ちなみに今日メニューにはにんにくのホイル烧きがついていた
+				DATA  顺便说一下，今天的菜单是鳗鱼饭
+				;TranslatedMark ちなみに今日のメニューはうな重だ
+				DATA  顺便说一下，今天的菜单里附有磨碎的山药
+				;TranslatedMark ちなみに今日のメニューには山芋のすりおろしがついていた
+				DATA  顺便说一下，今天的菜品里大量使用了纳豆和韭菜
+				;TranslatedMark ちなみに今日のメニューは纳豆とニラが丰富に使われていた
+			ENDDATA
+			PRINTL
+			PRINTFORMW 接着填饱肚子之后，以坚持努力为奖励的名义紧紧拥抱。
+			;TranslatedMark そして腹を满たしたあとは、顽张っているご褒美と称して抱きしめる
+			PRINTFORML 在耳边用那充满魅惑且不加掩饰欲望的表情低语。
+			;TranslatedMark そのまま欲情を隐さない蛊惑的な表情で、耳元で嗫きながら
+			PRINTFORMW 像是故意撩拨一般，她用那纤细的手指轻轻抓挠%ANAME(MASTER)%的股间，让他感到又刺激又诱惑。
+			;TranslatedMark 焦らすようにその细い指でカリカリと%ANAME(MASTER)%の股间を掻くように刺激し诱惑した
+			PRINTL
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML %ANAME(对象)%似乎很高兴能被依赖，一边给%ANAME(MASTER)%枕膝，还一边把他的脸包在胸口里。
+					;TranslatedMark %ANAME(对象)%は甘えられるのが嬉しいらしく、膝枕をした%ANAME(MASTER)%の颜を胸に包み込みながら
+					PRINTFORMW 正在用自己的手轻轻抚弄勃起的肉棒
+					;TranslatedMark 勃起した肉竿を己の手でやわやわと扱き上げている
+					PRINTL
+					PRINTFORML 一心一意地吸吮%STR_BODY("乳首：欲情", 对象)%的%ANAME(MASTER)%时，满怀爱意地轻轻抚摸。
+					;TranslatedMark 一心に己の%STR_BODY("乳首：欲情", 对象)%へ吸い付く%ANAME(MASTER)%を爱おしそうに抚でながら
+					PRINTFORMW 每次射精时都夸奖它，并舐去洒在手上的精液，细细品味直到满意为止
+					;TranslatedMark 射精をする度に褒めそやし、手に降り注いだ精を舐め取り、满足するまで味わい续ける
+				CASE 1
+					PRINTFORML %ANAME(对象)%好像很高兴被需要，让%ANAME(MASTER)%把自己的胸当作自慰器，随意使用。
+					;TranslatedMark %ANAME(对象)%は求められるのが嬉しいらしく、%ANAME(MASTER)%に胸をオナホとして好きに使わせて
+					PRINTFORMW 在忘我状态中，一边呼唤着自己的名字，一边抓住肩膀，不停地激烈刻蚀自己的胸口，我陶醉于%ANAME(MASTER)%的面容。
+					;TranslatedMark 无我梦中で自分の名を呼びながら、肩を掴んで必死に胸を犯し续ける%ANAME(MASTER)%の颜を爱でている
+					PRINTL
+					PRINTFORML 每次射精后，都给予夸奖，并舔去积在胸前的那股精液
+					;TranslatedMark 射精をする度に褒めそやし、胸に溜まった精を舐め取り
+					PRINTFORMW 为了不让对方感到厌烦，需要时不时切换到像是パイズリフェラ这样的方式，并持续变换花样，尽全力宠爱对方直到满足。
+					;TranslatedMark 时にパイズリフェラに切り替えるなど饱きさせないよう变化をつけて、满足するまで可爱がり续ける
+				CASE 2
+					PRINTFORML %ANAME(对象)%似乎对于提供服务并令对方高兴感到高兴，积极地用嘴玩弄%ANAME(MASTER)%的竿子。
+					;TranslatedMark %ANAME(对象)%は奉仕し、悦ばれるのが嬉しいらしく、口で积极的に%ANAME(MASTER)%の竿を弄び
+					PRINTFORMW 沉溺于快乐中，并深爱着呼喊%ANAME(MASTER)%名字的人。
+					;TranslatedMark 快乐に闷え、自分の名を呼ぶ%ANAME(MASTER)%を爱でている
+					PRINTL
+					PRINTFORML 用舌头轻舔顶端，用嘴吮舔杆身，高潮时报告一声，然后深喉咙吞下去，一滴不剩地吸出并吞咽下去。
+					;TranslatedMark 铃口を舌でほじり、竿を舐めしゃぶり、イクときは报告をさせ、喉深くまで饮み込み一滴残らず吸い出し咽下する
+					PRINTFORMW 有时她用舌头亲舔着菊花纹，同时用手弄竿，贯彻到其他雌性无法满足的地步，彻底地教会了他被自己服务的喜悦。
+					;TranslatedMark 时に舌で菊纹をほじりながら竿を扱き、他の雌では满足出来なくなるほど彻底的に、自分に奉仕される喜びを教え込んだ
+			ENDSELECT
+			PRINTL
+			CALL COLOR_PRINTW(@"「可爱的样子也很好，但该是时候......让我看看你坚强的一面了♥」", カラー_ピンク)
+			;TranslatedMark 「爱らしいのもいいが、そろそろ‥‥逞しいキミも见せて欲しいな♥」
+			PRINTL
+			PRINTFORML 一阵满足后，%ANAME(对象)%亲自分开私处，扭动腰身渴望进入。
+			;TranslatedMark ひとしきり满足したあと、%ANAME(对象)%は自ら女阴を割り开き、腰をくゆらせ插入をねだる
+			PRINTFORMW 然后，在被让年幼的%ANAME(MASTER)%沉溺于肉欲的堕落感煽动下，一整晚彼此像蜗牛一样纠缠，并低声诉说着爱意......
+			;TranslatedMark そして幼い%ANAME(MASTER)%を肉欲に溺れさせる背德感に煽られつつ、一晚中爱を嗫きながらナメクジのように络み合った‥‥‥
+			PRINTL
+			CALL FUCK(对象, "欲望, 奉仕, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 性交, 精爱, 露出, キス, 口淫, Ｖ性交, Ａ性交", "キス丧失, 处女丧失, Ａ处女丧失, 肠内射精, 口内射精", GET_SPERM_ID("MASTER"), @"%ANAME(MASTER)%の唇", @"%ANAME(MASTER)%", ,  "和奸")
+			;TranslatedMark 对象, "欲望, 奉仕, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 性交, 精爱, 露出, キス, 口淫, Ｖ性交, Ａ性交", "キス丧失, 处女丧失, Ａ处女丧失, 肠内射精, 口内射精", GET_SPERM_ID("MASTER"), @"%ANAME(MASTER)%の唇", @"%ANAME(MASTER)%", ,  "和奸"
+			CALL FUCK(MASTER, "欲望, 奉仕, 性技, Ｃ, Ａ, Ｂ, Ｍ, 性交, 露出, 射精, キス, ", "キス丧失, 童贞丧失", 0, @"%ANAME(对象)%の唇", , @"%ANAME(对象)%", "和奸")
+			;TranslatedMark MASTER, "欲望, 奉仕, 性技, Ｃ, Ａ, Ｂ, Ｍ, 性交, 露出, 射精, キス, ", "キス丧失, 童贞丧失", 0, @"%ANAME(对象)%の唇", , "%ANAME(对象)%", "和奸"
+			CALL CHARA_ABL_GROWTH(对象, GETNUM(ABL, "主导度Ｎ"), 150)
+			CFLAG:对象:支配度 += 150
+			CALL COLOR_PRINTL(@"%ANAME(对象)%的支配度上升了150", 0x00FFFF)
+			;TranslatedMark %ANAME(对象)%の支配度が150上がった
+			CALL TRAIN_AUTO_ABLUP(MASTER)
+			FORCEWAIT
+	ENDSELECT
+;从来ルート
+ELSE
+	SELECTCASE KDVAR:对象:蓝_甘やかし
+		CASE 0
+			PRINTFORMW 深夜。%ANAME(MASTER)%的房间里还亮着灯
+			;TranslatedMark 深夜。%ANAME(MASTER)%の部屋にはまだ明かりが灯っている
+			PRINTFORML 最近的文件工作堆积如山、%ANAME(MASTER)%常常工作到深夜...
+			;TranslatedMark %ANAME(MASTER)%はここ最近、书类仕事が山のように增え、连日夜迟くまで仕事に追われていた‥
+			PRINTFORML 不能因为领地内的经济问题而偷懒、%ANAME(MASTER)%脸色苍白地批阅著文件
+			;TranslatedMark 领内の经济に关わる事だけにサボるわけにも行かず、青白い颜で书类と向き合っていると
+			PRINTL
+			PRINTFORMW 「...没问题吧？　%ANAME(MASTER)%。看你一副很疲惫的样子」
+			;TranslatedMark 「‥大丈夫か？　%ANAME(MASTER)%。ずいぶん疲れた颜をしているぞ」
+			PRINTL
+			PRINTFORML 连 可能是担心连日来的忙碌、%ANAME(对象)%过来探望了
+			;TranslatedMark 连日の激务を心配してくれたのか、%ANAME(对象)%が样子を见に来たようだ
+			PRINTL
+			PRINTFORMW 「嗯...这堆文件实在是多了吧。你的脸色也不好、稍微休息一下怎么样？　之后的就交给我了」
+			;TranslatedMark 「ふむ‥この量は中々厳しいだろう。颜色も恶いし、少し休んだらどうだ？　后は私がやっておくから」
+			PRINTL
+			PRINTFORML 虽然是非常难得的建议、但是%ANAME(对象)%因为非常的优秀已经接受了比自己更多的工作了
+			;TranslatedMark 大变ありがたい申し出だが、%ANAME(对象)%はその优秀さから既に自分より多くの仕事を受け持っている
+			PRINTFORMW 我还要给她添加负担吗...怎么办？
+			;TranslatedMark これ以上彼女に负担をかけるような事をしていいものか‥どうしよう？
+			PRINTL
+			CALL ASK_YN("那就、恭敬不如从命吧...", "没关系、总会有办法的...总会有办法的...")
+			;TranslatedMark "それじゃあ、お言叶に甘えて‥", "これくらい大丈夫"
+			PRINTL
+			IF RESULT == 1
+				PRINTFORML 「真的没关系吗？　......那么、我就先离开了...」
+				;TranslatedMark 「本当に大丈夫なのか？　‥‥それじゃあ、私は行くからな‥」
+				PRINTL
+				PRINTFORML %ANAME(对象)%带着担心的表情离开了......
+				;TranslatedMark %ANAME(对象)%は心配そうな颜で立ち去っていった‥‥
+				PRINTFORMW 这是我的工作。不能给%ANAME(对象)%添加额外的负担。
+				;TranslatedMark これは自分の担当の仕事だ。%ANAME(对象)%に余计な负担をかけるわけには行かない
+				PRINTL
+				PRINTFORML 再次埋头进书山没多久就开始视线模糊了
+				;TranslatedMark 再び书类の山に向かうもしばらくすると目が霞みはじめる
+				PRINTFORMW 可能是因为连日的疲劳、意识渐渐模糊了......
+				;TranslatedMark 连日の疲れがたたったのか、だんだん意识が朦胧としてきた‥‥
+				PRINTL
+				PRINTW
+				CALL COLOR_PRINTL(@"%ANAME(MASTER)%因为过劳倒下了！", カラー_注意)
+				;TranslatedMark %ANAME(MASTER)%は过劳で倒れてしまった！
+				PRINTL
+				PRINTFORMW
+				PRINTFORML ・
+				;TranslatedMark ・
+				PRINTFORML ・・
+				;TranslatedMark ・・
+				PRINTFORMW ・・・
+				;TranslatedMark ・・・
+				PRINTFORML 「......嗯？　终于醒过来了吗%ANAME(MASTER)%。啊啊、你继续睡吧。没关系、文件就交给我吧」
+				;TranslatedMark 「‥‥ん？　气がついたか%ANAME(MASTER)%。ああ、まだ寝ているといい。大丈夫、书类は私が片付けてるから」
+				PRINTL
+				PRINTFORML %ANAME(MASTER)%的意识恢复之后、%ANAME(对象)%打了声招呼。她发现了倒下的%ANAME(MASTER)%并照顾了他
+				;TranslatedMark %ANAME(MASTER)%が意识を取り戻すと、%ANAME(对象)%が声を挂ける。どうやら倒れた%ANAME(MASTER)%を见つけて看病してくれていたようだ
+				PRINTL
+				PRINTFORMW 「为了以防万一再来看一次真的太好了、你好像轻微贫血、之后去看看医生比较好」
+				;TranslatedMark 「念のためにもう一度见に来てよかったよ。どうやら轻い贫血のようだが、后でちゃんと医者に见てもらうといい」
+				PRINTL
+				PRINTFORML  ―到底失去了意识多久了呢？最近的文件很多、如果不快点继续处理的话... ―
+				;TranslatedMark ― 一体どれぐらい气を失っていたのだろうか？　期日が近い书类も多い。早く取り挂からねば‥っ ―
+				PRINTL
+				PRINTFORMW 「不行。我不是让你继续休息吗？　你之前就是因为强撑著才晕过去的。不要担心工作了」
+				;TranslatedMark 「驮目だ。まだ寝ていろといったろう？　お前は无理をして倒れたんだぞ。仕事のことは心配するな」
+				PRINTL
+				PRINTFORML  %ANAME(对象)%抚摸著%ANAME(MASTER)%的头、她尾巴的末端正卷起无数的笔、以惊人的速度处理著文件
+				;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%の头を抚でながら、その尻尾の毛先に无数のペンを持たせ、凄まじい速さで书类を处理している
+				PRINTL
+				PRINTFORMW 「我的本体是九尾狐哦？　所以没有关系的。首先、先从最近日期的文件开始处理起来吧」
+				;TranslatedMark 「私の体は仮にも九尾だぞ？　これくらい何てことはない。一先ず、期日が近い分から先にやっつけておいたからな」
+				PRINTL
+				PRINTFORML 结果%ANAME(对象)%一下子就把大量的文件都处理好了、这样一来就暂时没有问题了吧
+				;TranslatedMark 结局%ANAME(对象)%は大量にあった书类の束をあっという间に片付けてしまった。これでしばらくは大丈夫だろう
+				PRINTL
+				PRINTFORMW 「真是的。虽然努力工作很了不起、但是希望你在倒下之前先依靠我。还是说、我靠不住？」
+				;TranslatedMark 「まったく。顽张るのは立派だが、倒れる前にまず赖って欲しいものだ。それとも、私じゃ赖りないのか？」
+				PRINTL
+				PRINTFORMW 不、我不是这个意思...我只是不想在工作中给%ANAME(对象)%增加多余的负担...
+				;TranslatedMark %ANAME(MASTER)%は、「自分の仕事で%ANAME(对象)%に余分な负担を挂けたくなかった」、と%ANAME(对象)%に传えた
+				PRINTL
+				PRINTFORML 「...你这么温柔是你的优点、但是如果自己倒下的话就一切白费了。......我真的、很担心你啊...」
+				;TranslatedMark 「‥そういう优しいところは美点だが、それで自分が倒れては元も子もないぞ。‥‥本当に、心配したんだからな‥」
+				PRINTL
+				PRINTFORMW %ANAME(对象)%一边说着一边抱住了%ANAME(MASTER)%、尾巴也温柔地包裹住了%ANAME(MASTER)%的全身
+				;TranslatedMark %ANAME(对象)%はそう言うと%ANAME(MASTER)%を抱きしめ、尻尾で全身を优しく包み込んでくる
+				PRINTL
+				PRINTFORMW 「今天就让我陪着你睡觉吧。...以后也不用客气、请尽情和我撒娇...」
+				;TranslatedMark 「添い寝してあげるから今日はもうこのまま眠るといい。‥これからは远虑せず、私に甘えてくれていいからな‥」
+				PRINTL
+				CALL CHARA_ABL_GROWTH(对象, GETNUM(ABL, "主导度Ｎ"), 150)
+				CFLAG:对象:好感度 += 100
+				CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了100", 0x00FFFF)
+				;TranslatedMark %ANAME(对象)%の好感度が100上がった
+				CALL PRINT_ADD_EXP(MASTER, "政治经验值",RAND(50, 100), 1)
+				;TranslatedMark 政治经验值
+				CALL TRAIN_AUTO_ABLUP(MASTER)
+				KDVAR:对象:蓝_甘やかし = 1
+				PRINTFORMW
+			ELSE
+				PRINTFORMW 「呼呼、就请交给我吧。你就稍微休息一下吧」
+				;TranslatedMark 「ふふ、任せておくれ。お前はここで少し休んでいるといい」
+				PRINTL
+				PRINTFORML %ANAME(对象)%让%ANAME(MASTER)%枕在自己的大腿上睡觉、她尾巴的末端卷起无数的笔、以惊人的速度处理著文件
+				;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%を膝枕で寝かしつけながら、その尻尾の毛先に无数のペンを持たせ、凄まじい速さで书类を处理している
+				PRINTL
+				PRINTFORML 「我的本体是九尾狐哦？　所以没有关系的。首先、先从最近日期的文件开始处理起来吧」
+				;TranslatedMark 「私の体は仮にも九尾だ。これくらい何てことはない。一先ず、期日が近い分から先にやっつけておいたからな」
+				PRINTL
+				PRINTFORMW 结果%ANAME(对象)%一下子就把大量的文件都处理好了、这样一来就暂时没有问题了吧
+				;TranslatedMark 结局%ANAME(对象)%は大量にあった书类の束をあっという间に片付けてしまった。これでしばらくは大丈夫だろう
+				PRINTL
+				PRINTFORML 「怎么样？　我是不是很厉害。所以说、你随时随地都可以拜托我哦」
+				;TranslatedMark 「どうだ？　私に挂かればこんな物だ。これくらい、いつでも赖ってくれていいからな」
+				PRINTL
+				PRINTFORML %ANAME(对象)%开心地抚摸著%ANAME(MASTER)%的头。似乎非常高兴能够被拜托帮忙
+				;TranslatedMark %ANAME(对象)%は上机嫌で%ANAME(MASTER)%の头を抚でている。素直に赖ってもらえたのがよほど嬉しかったようだ
+				PRINTL
+				PRINTFORMW 「那么、工作也完成了...你的脸色还是很差劲呢。我去给你拿点开胃的饮料来吧」
+				;TranslatedMark 「さて、作业は终わったが、‥まだ颜色が恶いように见えるな。何か胃に优しい饮み物を持ってくるよ」
+				PRINTL
+				PRINTFORML 工作结束喘了口气后、%ANAME(对象)%抱住了%ANAME(MASTER)%、尾巴也温柔地包裹住了%ANAME(MASTER)%的全身
+				;TranslatedMark 仕事が终わって一息ついた后、%ANAME(对象)%は%ANAME(MASTER)%を抱きしめ、尻尾で全身を优しく包み込んでくる
+				PRINTL
+				PRINTFORML 「今天就让我陪着你睡觉吧。...以后也不用客气、请尽情和我撒娇...」
+				;TranslatedMark 「私が添い寝してあげるから今日はもうこのまま眠ろうか。‥これからも远虑せず、いつでも私に甘えてくれていいからな‥」
+				PRINTL
+				PRINTFORMW ......第二天、可能是因为被%ANAME(对象)%治愈了的效果吧、身体已经没有任何不适了、精神也彻底焕发了起来
+				;TranslatedMark ‥‥翌日、%ANAME(对象)%に愈された效果か、特に体调不良もなくスッキリ目觉めることが出来た
+				CALL CHARA_ABL_GROWTH(对象, GETNUM(ABL, "主导度Ｎ"), 100)
+				CFLAG:对象:好感度 += 150
+				CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度提升了150", 0x00FFFF)
+				;TranslatedMark %ANAME(对象)%の好感度が150上がった
+				KDVAR:对象:蓝_甘やかし = 1
+				;クールタイムがあったら-1
+				SIF COOLTIME:MASTER:0 < 0
+					CALL ADD_COOLTIME(MASTER, -1)
+				PRINTFORMW
+			ENDIF
+		CASE 1
+			PRINTFORML 深夜。%ANAME(MASTER)%的房间里还亮着灯
+			;TranslatedMark 深夜。%ANAME(MASTER)%の部屋にはまだ明かりが灯っている
+			PRINTFORML %ANAME(MASTER)%又被堆积成山的文件给困住了...
+			;TranslatedMark %ANAME(MASTER)%はまたもや多くの书类仕事に追われていた‥
+			PRINTL
+			PRINTFORMW 「没问题吗？　%ANAME(MASTER)%。可以的话请让我再帮你吧？」
+			;TranslatedMark 「大丈夫か？　%ANAME(MASTER)%。よかったらまた手传おうか？」
+			PRINTL
+			PRINTFORML 可能是担心工作到深夜还没完成、%ANAME(对象)%又来看望%ANAME(MASTER)%了
+			;TranslatedMark 深夜まで终わらない仕事を心配してくれたのか、また%ANAME(对象)%が样子を见に来てくれたようだ
+			PRINTFORMW 那么、怎么办呢？
+			;TranslatedMark さて、どうしよう？
+			PRINTL
+			CALL ASK_YN("那就、恭敬不如从命吧", "不、没关系的")
+			;TranslatedMark "それじゃあ、お言叶に甘えて", "いや、もう大丈夫"
+			IF RESULT == 1
+				PRINTFORML 「......看来、这不是强撑著说出来的话。脸色不错」
+				;TranslatedMark 「‥‥どうやら、やせ我慢で言ってるわけではないようだな。颜色も恶くない」
+				PRINTL
+				PRINTFORML 如果需要被多次帮助的话那么这个男人就是废物。%ANAME(MASTER)%对着%ANAME(对象)%表示「这次没问题」
+				;TranslatedMark そう何度も手を借りるようでは示しがつかないというものだ。%ANAME(MASTER)%は%ANAME(对象)%に「今回は大丈夫」と传えた
+				PRINTFORMW （确实呢...如果我太多管闲事的话%ANAME(MASTER)%会觉得自己没用的...虽然有点寂寞但是没有办法）
+				;TranslatedMark （まあ确かに‥私が出しゃばりすぎたら%ANAME(MASTER)%の立つ瀬がないものな‥。ちょっと寂しいけど仕方ない）
+				PRINTL
+				PRINTFORML 「我知道了。但是请让我准备一下夜宵吧、这样可以吧？」
+				;TranslatedMark 「分かったよ。でも夜食くらいは用意させておくれ。それくらいはいいだろう？」
+				PRINTL
+				PRINTFORMW 正好肚子也饿了。%ANAME(MASTER)%准备吃完%ANAME(对象)%做的夜宵再继续工作
+				;TranslatedMark ちょうど小腹が空いてきたところだ。%ANAME(MASTER)%は%ANAME(对象)%が作ってくれた夜食を食べて仕事に取り挂かった
+				PRINTDATAW
+				DATA 顺便说一下，今晚的菜品是油炸豆腐面
+				;TranslatedMark ちなみにメニューはきつねうどんだった
+				DATA 顺便说一下，今晚的菜品是稲荷寿司
+				;TranslatedMark ちなみにメニューは稲荷寿司だった
+				DATA 顺便说一下，今晚的菜品是油炸味增汤
+				;TranslatedMark ちなみにメニューは油扬げの味噌汁だった
+				DATA 顺便说一下，今晚的菜品是油炸莎拉
+				;TranslatedMark ちなみにメニューは油扬げのサラダだった
+				DATA 顺便说一下，今晚的菜品是油炸豆腐
+				;TranslatedMark ちなみにメニューは烧き油扬げだった
+				DATA 顺便说一下，今晚的菜品是信玄袋
+				;TranslatedMark ちなみにメニューは信玄袋だった
+				ENDDATA
+				PRINTL
+				PRINTFORML ・
+				;TranslatedMark ・
+				PRINTFORML ・・
+				;TranslatedMark ・・
+				PRINTFORMW ...总算在天亮之前结束了工作。%ANAME(MASTER)%在愉快的成就感的包围下很快睡着了...
+				;TranslatedMark 何とか夜が明ける前に终えることが出来た。%ANAME(MASTER)%は心地よい达成感のようなものに包まれながら眠りについた‥
+				CFLAG:对象:好感度 += 100
+				CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度提升了150", 0x00FFFF)
+				;TranslatedMark %ANAME(对象)%の好感度が150上がった
+				CALL PRINT_ADD_EXP(MASTER, "政治经验值",RAND(100, 250), 1)
+				;TranslatedMark 政治经验值
+				CALL TRAIN_AUTO_ABLUP(MASTER)
+				KDVAR:对象:蓝_甘やかし = -1
+				PRINTFORMW
+			ELSE
+				PRINTFORMW 撒娇般地要求帮忙、%ANAME(对象)%一边微笑着一边温柔抚摸著%ANAME(MASTER)%的头
+				;TranslatedMark 申し出に甘えると、%ANAME(对象)%はにっこりと笑いながら%ANAME(MASTER)%の头を优しく抚でる
+				PRINTL
+				PRINTFORML 「呼呼。我很开心哦、你这么坦率地要我帮忙。好、我马上帮你忙」
+				;TranslatedMark 「ふふ。嬉しいぞ、素直に赖ってくれて。よし、すぐに片付けてやるからな」
+				PRINTL
+				PRINTFORMW %ANAME(对象)%说完后、在%ANAME(MASTER)%的眼前创造了很多式神
+				;TranslatedMark %ANAME(对象)%はそう言うと、%ANAME(MASTER)%の目の前で多くの式神を作り出した
+				PRINTL
+				PRINTFORML 「这些家伙虽然不会什么复杂的工作、但是这些杂务还是可以处理得很好」
+				;TranslatedMark 「こいつらは复杂な动作こそ出来ないが、コレくらいの杂务なら问题なく处理できるぞ」
+				PRINTL
+				PRINTFORMW 巴掌般大小的式神各自拿起了笔开始工作
+				;TranslatedMark 手のひらサイズの式神たちは各々ペンをとって仕事に取り挂かる
+				PRINTFORML 以防万一、确认了一下完成的文件发现都没问题。真是方便的能力啊......
+				;TranslatedMark 念のため、出来上がった书类を确认しても特に问题はなかった。便利な能力だ‥‥
+				PRINTL
+				PRINTFORMW 「那么、接下来就交给式神吧...还有啊、还有就是...」
+				;TranslatedMark 「さて、后のことは式に任せて大丈夫‥あとは、そうだな‥」
+				PRINTL
+				PRINTFORML 「%ANAME(MASTER)%、工作到深夜应该很累吧。让我来帮你按摩吧」
+				;TranslatedMark 「%ANAME(MASTER)%、夜迟くまで仕事で疲れているだろう。私がマッサージしてあげよう」
+				PRINTL
+				PRINTFORMW 说着、%ANAME(对象)%开始为%ANAME(MASTER)%揉肩膀
+				;TranslatedMark そう言いながら%ANAME(对象)%は%ANAME(MASTER)%の肩を揉み始める
+				PRINTFORML 力度恰到好处、以绝妙的方法不停揉捏著、让%ANAME(MASTER)%情不自禁呻吟出声
+				;TranslatedMark 力加减は弱くもなく、痛くもなくの绝妙な按配での揉み解しに、思わず声が漏れる
+				PRINTL
+				PRINTFORMW 「呼呼...喜欢吗？　来吧、趴在床上...。背部和腰部都会帮你做的」
+				;TranslatedMark 「ふふ‥气に入ってくれたか？　ほら、布团に横になって‥。背中も腰もやってあげるからな」
+				PRINTL
+				PRINTFORML %ANAME(对象)%那柔软灵巧的手指确实能解除肌肉的酸痛、令%ANAME(MASTER)%舒服得沉迷其中
+				;TranslatedMark %ANAME(对象)%はしなやかで巧みな指使いで的确に筋肉のコリをほぐし、%ANAME(MASTER)%を梦心地にさせる
+				PRINTL
+				PRINTFORMW 「是不是特别舒服？　呼呼、紫大人也经常找我按摩哦...而且还被她称赞过呢♪」
+				;TranslatedMark 「中々なものだろう？　ふふ、紫样にもたまに行うけど‥、けっこう评判なんだぞ」
+				PRINTL
+				PRINTFORML 包含着爱情的按摩和她那甜蜜的香味、还有在耳边轻声细语的温柔声音让%ANAME(MASTER)%悄然入睡...
+				;TranslatedMark 爱情が込められた按摩と彼女の甘い香り、そして耳元で嗫かれる优しい声色が%ANAME(MASTER)%を眠りに诱う‥
+				PRINTL
+				PRINTFORMW 「已经睡着了啊...之后的事情就交给我吧...今后也、不用考虑这么多呢......❤」
+				;TranslatedMark 「いつでも寝ちゃってもいいからな‥后は私に任せておけ‥。これからも、远虑なんていらないからな‥‥♥」
+				PRINTL
+				PRINTFORML ・
+				;TranslatedMark ・
+				PRINTFORML ・・
+				;TranslatedMark ・・
+				PRINTFORMW ...睡得很熟...。第二天早上、桌子上放着完成了的文件
+				;TranslatedMark ‥‥すっかり熟睡してしまっていた‥。翌朝、机に上にはちゃんと出来上がった书类が残されていた
+				CALL CHARA_ABL_GROWTH(对象, GETNUM(ABL, "主导度Ｎ"), 150)
+				CFLAG:对象:好感度 += 150
+				CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度提升了150", 0x00FFFF)
+				;TranslatedMark %ANAME(对象)%の好感度が150上がった
+				;クールタイムがあったら-1
+				SIF COOLTIME:MASTER:0 < 0
+					CALL ADD_COOLTIME(MASTER, -1)
+				KDVAR:对象:蓝_甘やかし ++
+				PRINTFORMW
+			ENDIF
+		CASE 2
+			PRINTFORMW 某一天。忙于工作的%ANAME(MASTER)%、更多的文件堆积在了桌子上。看着文件的数量实在是令人苦笑不已...
+			;TranslatedMark とある日。仕事に追われる%ANAME(MASTER)%に、更なる书类仕事が回されてきた。思わず笑いがこみ上げてくるほど大量に‥
+			PRINTFORML ......为什么？　这么多的文件会让人累死的吧？　这工作到底要持续到什么时候？
+			;TranslatedMark ‥‥なんで？　あれだけやってどうして乐にならないの？　いつまでこの仕事は续くの？
+			PRINTL
+			PRINTFORMW 「啊、%ANAME(MASTER)%、又在工作吗...哇、这么多真是太厉害了......。可以的话、让我来做吧？」
+			;TranslatedMark 「あ、%ANAME(MASTER)%、また仕事か‥って、この量は酷いな‥‥。良かったら、私がやろうか？」
+			PRINTL
+			PRINTFORML 正在紧绷着脸目瞪口呆的时候、%ANAME(对象)%再次来看望了
+			;TranslatedMark 引きつった颜で唖然としているところに、また%ANAME(对象)%が样子を见に来てくれた
+			PRINTFORML 毕竟文件的数量实在是太多了、所以想让她帮忙...
+			;TranslatedMark 流石にとんでもない量なので、手传いを申し出てくれている。‥‥心なしかワクワクしているような样子が见える
+			PRINTFORMW 那么、要请她帮忙吗？
+			;TranslatedMark さて、どうしよう？
+			PRINTL
+			CALL ASK_YN("帮帮我...", "没关系、总会有办法的...总会有办法的...")
+			;TranslatedMark "助けて‥‥", "大丈夫、何とかするよ‥何とかするさ‥‥"
+			IF RESULT == 1
+				PRINTFORML %ANAME(对象)%在听到、「自己会想办法」的回答后。笑容从脸上消失了
+				;TranslatedMark %ANAME(MASTER)%は感情が全て消え去ったような表情で、%ANAME(对象)%に「自分が何とかする」と传えた
+				PRINTL
+				PRINTFORML 「诶诶っ！？　...这、这样啊......我知道了よ......但、但是没关系、你无论什么时候都可以拜托我的哦？」
+				;TranslatedMark 「ええっ！？　‥そ、そうか‥‥分かったよ‥‥で、でも别に、いつでも赖ってくれていいんだからな？」
+				PRINTL
+				PRINTFORMW %ANAME(对象)%对%ANAME(MASTER)%的坚定意志表示尊重、但是很明显非常不安的样子...
+				;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%の固い意志を尊重してくれたが、明らかに不安な样子だ‥
+				PRINTL
+				PRINTFORML 「那么、就帮你准备点吃的吧。帮这么一点小忙的话也是可以的吧？」」
+				;TranslatedMark 「じゃ、じゃあ轻食くらいは用意させてくれ。それくらいは手传わってもいいだろう？」
+				PRINTL
+				PRINTFORMW ...确实、需要补充能量呢。%ANAME(MASTER)%拜托%ANAME(对象)%做饭之后重新开始了工作
+				;TranslatedMark ‥确かに、エネルギーの补给が必要だ。%ANAME(MASTER)%は%ANAME(对象)%に食事を赖んでから仕事に取り挂かった
+				PRINTDATAW
+				DATA 顺便说一下，今晚的菜品是油炸豆腐面
+				;TranslatedMark ちなみにメニューはきつねうどんだった
+				DATA 顺便说一下，今晚的菜品是稲荷寿司
+				;TranslatedMark ちなみにメニューは稲荷寿司だった
+				DATA 顺便说一下，今晚的菜品是油炸味增汤
+				;TranslatedMark ちなみにメニューは油扬げの味噌汁だった
+				DATA 顺便说一下，今晚的菜品是油炸莎拉
+				;TranslatedMark ちなみにメニューは油扬げのサラダだった
+				DATA 顺便说一下，今晚的菜品是油炸豆腐
+				;TranslatedMark ちなみにメニューは烧き油扬げだった
+				DATA 顺便说一下，今晚的菜品是信玄袋
+				;TranslatedMark ちなみにメニューは信玄袋だった
+				ENDDATA
+				PRINTFORML ・
+				;TranslatedMark ・
+				PRINTFORML ・・
+				;TranslatedMark ・・
+				PRINTFORMW ・・・几天之后
+				;TranslatedMark ・・・数日后
+				PRINTFORML ......终于%ANAME(MASTER)%完成了！　把不可能完成的量的工作全部做完了！
+				;TranslatedMark ‥‥ついに%ANAME(MASTER)%は成し遂げた！　有り得ない量の仕事を全て片付けて见せた！
+				PRINTFORMW 但是作为代价、好像失去了普通人的感情、但这也许只是暂时的吧...
+				;TranslatedMark 代偿として、人并みの感情を失ってしまったような气がするが、それも追々戻ってくるだろう‥
+				PRINTFORMW 在一旁守护着%ANAME(MASTER)%的%ANAME(对象)%也不由得流下了泪水。仿佛在为自己的孩子成就了伟业而高兴...
+				;TranslatedMark 影から%ANAME(MASTER)%を见守っていた%ANAME(对象)%は思わず泪を流した。まるで我が子が伟业を成し遂げた样を喜ぶように‥
+				PRINTFORML 把完成的文件交给负责人的时候
+				;TranslatedMark 终わった书类を担当に渡す时
+				PRINTL
+				CALL SINGLE_DRAWLINE
+				PRINTL
+				PRINTFORMW 我只是把所有人的工作都收集起来放着、难道你一个人全部做完了！？
+				;TranslatedMark 他の人たちの书类をまとめて置いてただけなんですが、まさか一人でやったんですか！？
+				PRINTL
+				CALL SINGLE_DRAWLINE
+				PRINTL
+				PRINTFORMW 之类的话、大概是心里作用吧
+				;TranslatedMark などと言われたような气がするが、たぶん气のせいだろう
+				PRINTFORMW 剩下的只有、睡觉了...、只有、睡觉了...、现在可以、睡觉了............
+				;TranslatedMark あとはただ、眠るだけ‥、ただ、眠るだけ‥、今はただ、眠るだけ‥‥‥‥
+				PRINTFORML %ANAME(MASTER)%在那之后、因为过度疲劳而卧床不起...
+				;TranslatedMark %ANAME(MASTER)%はその后、あまりの疲劳のためしばらく寝込んだ‥
+				CALL COLOR_PRINTW(@"%ANAME(MASTER)%因为过劳而倒下了！", カラー_注意)
+				;TranslatedMark %ANAME(MASTER)%は过劳で倒れてしまった！
+				CALL ADD_COOLTIME(MASTER, 1)
+				PRINTFORMW ......此后、%ANAME(MASTER)%暂时被免除了文书工作
+				;TranslatedMark ‥‥これ以后、しばらく%ANAME(MASTER)%は书类仕事を免除された
+				;高值压缩: >300 的部分按 1/10 计, 封顶 600(=特训基础值_合计上限); 主树单次常态 10~200
+				CALL PRINT_ADD_EXP(MASTER, "政治经验值",RAND(310, 330), 1)
+				;TranslatedMark 政治经验值
+				CALL TRAIN_AUTO_ABLUP(MASTER)
+				KDVAR:对象:蓝_甘やかし = -1
+				PRINTFORMW
+			ELSE
+				PRINTFORML 已经不行了。%ANAME(MASTER)%撒娇般地倒向了%ANAME(对象)%...
+				;TranslatedMark もう无理だ。心が折れた%ANAME(MASTER)%は%ANAME(对象)%の好意にすがることしか出来なかった‥
+				PRINTFORMW %ANAME(MASTER)%双眼含泪地求着%ANAME(对象)%帮忙。那样子大大刺激了%ANAME(对象)%的母性
+				;TranslatedMark %ANAME(MASTER)%は泪目で%ANAME(对象)%に助けを求める。その样は%ANAME(对象)%の母性を大いに刺激したようだ
+				PRINTL
+				PRINTFORML 「啊啊、啊啊！　就交给我吧！　没关系、以后什么都不用担心了」
+				;TranslatedMark 「ああ、ああ！　私に任せておけ！　大丈夫、后は何も心配要らないからな」
+				PRINTL
+				PRINTFORMW %ANAME(对象)%温柔地抱住了%ANAME(MASTER)%、用自己的式神和尾巴开始处理起堆积如山的文件
+				;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%を优しく抱きしめ、己の术で作り出した式と多数の尻尾で、山のような书类を片付け始めた
+				PRINTL
+				PRINTFORML 「我也觉得这个数量太多了。分几天高效率地完成吧。首先从城墙修缮方案开始...」
+				;TranslatedMark 「私でもこの量は多いと思うからな。数日に分けて效率よく终わらせていこう。まずは都市の防壁修缮案件から‥」
+				PRINTL
+				PRINTFORMW 她那全心投入工作的姿态让人感到心痛。但是当提议自己也来帮忙、%ANAME(对象)%却郑重拒绝了
+				;TranslatedMark 流石に全てを丸投げというのも心苦しい。自分も何か手传おうかと提案すると、%ANAME(对象)%は丁重に断った
+				PRINTL
+				PRINTFORML 「没关系、就交给我吧。我不会再让你感到辛苦了」
+				;TranslatedMark 「大丈夫、私に任せてくれ。もうこれ以上、お前に苦しい思いはさせないからな」
+				PRINTL
+				PRINTFORMW %ANAME(对象)%温柔地话语温暖了被大量文件折磨的%ANAME(MASTER)%的心...
+				;TranslatedMark 寻常でない量の书类を前に心挫けた%ANAME(MASTER)%の心に、%ANAME(对象)%の优しい言叶が染み入る‥
+				PRINTL
+				PRINTFORML 「现在就可以睡觉了...。你可以枕在我的胸口上睡觉哦...❤」
+				;TranslatedMark 「今日はもう眠るといい‥。私の胸、枕にしちゃっていいからな‥♥」
+				PRINTL
+				PRINTFORML %ANAME(对象)%把%ANAME(MASTER)%的脸温柔地埋在自己的胸口、一边轻轻抚摸着他的背部一边唱着摇篮曲
+				;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%の颜を柔らかな胸で受けとめ、背中をぽんぽんとさすりながら子守呗を歌ってくれた
+				PRINTFORMW %ANAME(MASTER)%在%ANAME(对象)%的体香和摇篮曲的包围下、安心地入眠了......
+				;TranslatedMark %ANAME(MASTER)%は%ANAME(对象)%の甘い香りと子守呗に包まれて、安心して眠りについた‥‥
+				CITY_GUARD:对象都市 += 20
+				CALL ICPRINT(@"%CITY_NAME:对象都市%的防御力上升了<20>点、变成了<{CITY_GUARD:对象都市}>", "W", カラー_注意)
+				;TranslatedMark %CITY_NAME:对象都市%の防卫率が<20>上升し、<{CITY_GUARD:对象都市}>になった
+				PRINTL
+				PRINTFORMW ―　过了一天　―
+				;TranslatedMark ―　翌　日　―
+				PRINTL
+				PRINTFORMW 「今天是征召士兵的项目吗...啊、早上好%ANAME(MASTER)%」
+				;TranslatedMark 「今日は兵士の募集案件か‥あ、おはよう%ANAME(MASTER)%」
+				PRINTL
+				PRINTFORML 当%ANAME(MASTER)%醒来、发现%ANAME(对象)%早已开始工作了
+				;TranslatedMark %ANAME(MASTER)%が目を觉ますと、すでに%ANAME(对象)%は仕事に取り挂かっていた
+				PRINTL
+				PRINTFORML 「不用担心哦。从今以后、所有的事情都交给我吧。不会再有不好的事情了」
+				;TranslatedMark 「心配は要らないぞ。后のことは、全て私に任せておけ。恶いようにはしないさ」
+				PRINTL
+				PRINTFORMW 「比起这个...你最近好像很忙所以积攒了很多？」
+				;TranslatedMark 「それよりも最近忙しかったから、‥溜まってるんじゃないか？」
+				PRINTL
+				PRINTFORML %ANAME(对象)%一边说着一边责弄著%ANAME(MASTER)%的股间。那根肉棒早已一柱擎天
+				;TranslatedMark そういうと%ANAME(对象)%は%ANAME(MASTER)%の股间を弄る。その一物は既にテントを张っていた
+				PRINTL
+				PRINTFORMW 「呼呼❤　一大早就开始很有精神了呢❤。现在就做点能让你更加精神的事情吧❤」
+				;TranslatedMark 「ふふ♥　こっちは朝からとっても元气だ。今日は精がつくものを作ってやるぞ」
+				PRINTFORML 「所以今晚也请你什么都别管、全部交给我就好了...❤」
+				;TranslatedMark 「だから今夜は何も气にせず、たっぷり私に出していいからな‥♥」
+				PRINTL
+				PRINTFORMW ......结果这一天、听之任之地充分享受了和%ANAME(对象)%的性爱生活......
+				;TranslatedMark ‥‥结局この日は、流されるまま%ANAME(对象)%とセックスを乐しんだ‥‥
+				CALL FUCK_MAKELOVE(对象, GET_ID(MASTER), @"%ANAME(MASTER)%的嘴唇", ANAME(MASTER))
+				;TranslatedMark 对象, GET_ID(MASTER), @"%ANAME(MASTER)%の唇", ANAME(MASTER)
+				CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%的膣穴")
+				;TranslatedMark MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%の膣"
+				COUNTRY_SOLDIER:(CFLAG:对象:所属) += 4000
+				CALL ICPRINT("兵力增加了<4000>", "L", カラー_注意)
+				;TranslatedMark 兵が<4000>增えた
+				PRINTL
+				PRINTFORMW ―　过了一天　―
+				;TranslatedMark ―　翌　日　―
+				PRINTL
+				PRINTFORMW 「今天是投资周吗。那么就选这个吧...啊、早上好%ANAME(MASTER)%」
+				;TranslatedMark 「あとは%CITY_NAME:对象都市2%の投资关系か。これであらかた片付くな‥。あ、おはよう%ANAME(MASTER)%」
+				PRINTL
+				PRINTFORML 今天%ANAME(对象)%也早早地开始工作了。一大堆的文件都快处理得七七八八了
+				;TranslatedMark 今日も%ANAME(对象)%はすでに仕事に取り挂かっていた。あれほどの书类の山がもう无くなりそうだ
+				PRINTL
+				PRINTFORMW 「呼呼呼、如果是我就买这个！...话虽如此、果然还是有些累了...」
+				;TranslatedMark 「ふふふ、私にかかればこんな物さ！　‥とはいえ、流石に疲れたな‥」
+				PRINTL
+				PRINTFORML %ANAME(MASTER)%为了犒劳%ANAME(对象)%、开始给她揉肩。こ虽然只能做这么点事情...
+				;TranslatedMark %ANAME(MASTER)%は%ANAME(对象)%を劳わるため、肩揉みを始める。これくらいのことしか出来ないが‥
+				PRINTL
+				PRINTFORML 「啊っ...❤　嗯嗯❤...很舒服哟❤、%ANAME(MASTER)%。谢谢你❤」
+				;TranslatedMark 「あっ‥♥　んん‥气持ちいいよ、%ANAME(MASTER)%。ありがとう♥」
+				PRINTFORMW 「但是光这样还是有点不够呢...呐、%ANAME(MASTER)%。今天的工作好像也快要结束了...」
+				;TranslatedMark 「でもこれだけじゃあちょっと足りないな‥なあ、%ANAME(MASTER)%。今日で仕事も片付きそうだし‥」
+				PRINTL
+				PRINTFORML 「作为奖励、今晚能安慰一下我的身体吗...❤」
+				;TranslatedMark 「ご褒美として、今夜は私の身体を慰めてくれないだろうか‥‥♥」
+				PRINTL
+				PRINTFORMW  %ANAME(对象)%靠在%ANAME(MASTER)%的身上、用猫咪发情般柔媚的声音诱惑道
+				;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%に寄りかかり、猫抚で声で诱惑してくる
+				PRINTFORMW ......结果这一天、充分地享受了和%ANAME(对象)%的性爱生活......
+				;TranslatedMark ‥‥结局この日も、%ANAME(对象)%とのセックスを乐しんだ‥‥
+				CALL FUCK_MAKELOVE(对象, GET_ID(MASTER), @"%ANAME(MASTER)%的嘴唇", ANAME(MASTER))
+				;TranslatedMark 对象, GET_ID(MASTER), @"%ANAME(MASTER)%の唇", ANAME(MASTER)
+				CALL FUCK_MAKELOVE(对象, GET_ID(MASTER), @"%ANAME(MASTER)%的嘴唇", ANAME(MASTER))
+				;TranslatedMark 对象, GET_ID(MASTER), @"%ANAME(MASTER)%の唇", ANAME(MASTER)
+				CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%的膣穴")
+				;TranslatedMark MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%の膣"
+				CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%的膣穴")
+				;TranslatedMark MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%の膣"
+				CALL MODIFY_CITY_ECONOMY(对象都市2, RAND(15000, 25000))
+				PRINTL
+				PRINTFORMW ―　过了一天　―
+				;TranslatedMark ―　翌　日　―
+				PRINTL
+				PRINTFORMW 「好了、工作已经结束了...但是这么快提交文件的话、可能又要被派去做其他工作了吧」
+				;TranslatedMark 「さて、もう仕事は终わったが‥あんまり早く提出すると、また仕事を回されてしまうかもな」
+				PRINTL
+				PRINTFORML ...确实。因为本来以为要花两个星期的时间来做的工作、结果三天左右就做完了...
+				;TranslatedMark ‥确かに。なにせ２周间は挂かりきりになると思っていた仕事が３日ほどで终わってしまったのだから‥‥
+				PRINTL
+				PRINTFORMW 「所以...呐、%ANAME(MASTER)%...。离期限还有一天、我们干脆两个人独处、好好休息一下怎么样...？」
+				;TranslatedMark 「だから‥ねえ、%ANAME(MASTER)%‥。期限まで日があるし、しばらく二人っきりでゆっくりしないか‥？」
+				PRINTL
+				PRINTFORML %ANAME(对象)%一边说着、一边用妖艳的姿势把%ANAME(MASTER)%抱住、在%ANAME(MASTER)%的耳边热情地低声私语
+				;TranslatedMark %ANAME(对象)%はそう言うと、艳かしい仕草で%ANAME(MASTER)%に抱きつき、耳元で热っぽく嗫いてくる
+				PRINTL
+				PRINTFORMW 「因为一直都很努力、所以今天稍微偷一下懒也不会有人说闲话的...❤」
+				;TranslatedMark 「今までいっぱい顽张ってきたんだから、少しくらいゆっくりしてもバチは当たらないさ‥♥」
+				PRINTFORML 「想吃什么我都会给你做的哦。要不用我的尾巴给你挖挖耳朵怎么样？　紫大人也很喜欢被我这么做、甚至有点上瘾呢...」
+				;TranslatedMark 「食べたい物、なんでも作ってあげるぞ。尻尾を使った耳かきとかどうだ？　紫样も病みつきなるくらい气持ちいいんだ‥」
+				PRINTFORMW 「然后如果你还想...和我做之前做的那些事情、我们也可以做哦...❤」
+				;TranslatedMark 「そしてお前が望むなら‥もっともっとキモチいいことも、シてあげちゃうぞ‥♥」
+				PRINTL
+				PRINTFORML %ANAME(对象)%那温暖的体香、甜美的声音...然后用柔软的身体抱住了%ANAME(MASTER)%
+				;TranslatedMark %ANAME(对象)%の温もりと甘い香り、甘い声‥そして柔らかな肢体が%ANAME(MASTER)%を包む
+				PRINTFORMW ...那也许不错...。%ANAME(MASTER)%决定和%ANAME(对象)%做爱
+				;TranslatedMark ‥それもいいかも‥。%ANAME(MASTER)%は%ANAME(对象)%に身をゆだねることにした
+				PRINTL
+				PRINTFORMW 「呼呼...对对。你能坦率地对我撒娇我很高兴哦♪　接下来我会、好好地治愈你。然后...」
+				;TranslatedMark 「ふふ‥そうそう。素直に甘えてくれて嬉しいよ♪　これから私が、たっぷり愈してあげる。それで‥」
+				PRINTL
+				CALL COLOR_PRINTW(@"「那之后就一直......做爱吧❤」", カラー_ピンク)
+				;TranslatedMark 「その后はずーっと‥‥‥セックスして过ごそうな♥」
+				PRINTL
+				FOR LOCAL, 0, 5
+					CALL FUCK_MAKELOVE(对象, GET_ID(MASTER), @"%ANAME(MASTER)%的唇", ANAME(MASTER))
+					;TranslatedMark 对象, GET_ID(MASTER), @"%ANAME(MASTER)%の唇", ANAME(MASTER)
+					CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%的膣穴")
+					;TranslatedMark MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%の膣"
+				NEXT
+				PRINTFORML ・
+				;TranslatedMark ・
+				PRINTFORML ・・
+				;TranslatedMark ・・
+				PRINTFORMW ・・・
+				;TranslatedMark ・・・
+				PRINTFORMW 之后又过了几天
+				;TranslatedMark さらに数日后
+				PRINTFORML 因为太过于依赖%ANAME(对象)%、%ANAME(MASTER)%完全不出房间了、真是一场灾难
+				;TranslatedMark %ANAME(对象)%に甘え倒すあまり、まったく部屋から出なかったことが灾いした
+				PRINTFORMW 闭门不出不露面的结果就是、周围开始传说%ANAME(MASTER)%已经死了、所以慌忙出现在大家面前
+				;TranslatedMark 引きこもって姿を见せなかった结果、周りに%ANAME(MASTER)%死亡说まで流れ始めたため、慌てて皆の前に颜を出すことになった
+				PRINTL
+				PRINTFORML 然后两人的堕落糜烂的生活被知道了、%ANAME(MASTER)%和%ANAME(对象)%一起都被人责备了
+				;TranslatedMark その际にここしばらくの烂れた生活が明らかになり、%ANAME(对象)%と一绪に二人共々怒られてしまった
+				PRINTFORMW 为了限制%ANAME(对象)%一段时间、颁布了『禁止过度溺爱令』......
+				;TranslatedMark しばらく%ANAME(对象)%に、『甘やかし禁止令』が出された‥‥
+				CFLAG:对象:好感度 += 500
+				CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了500", 0x00FFFF)
+				;TranslatedMark %ANAME(对象)%の好感度が500上がった
+				CALL CHARA_ABL_GROWTH(对象, GETNUM(ABL, "主导度Ｎ"), 300)
+				CALL CHARA_ABL_GROWTH(对象, GETNUM(ABL, "主导度Ｕ"), 300)
+				CALL COLOR_PRINTW(@"因为%ANAME(对象)%的溺爱、%ANAME(MASTER)%的身体变迟钝了！", カラー_注意)
+				;TranslatedMark %ANAME(对象)%の甘やかしにより、%ANAME(MASTER)%の体は钝ってしまった！
+				ABL:MASTER:防卫 -= 1
+				CALL COLOR_PRINTW(@"%ANAME(MASTER)%的防御力下降了1", カラー_注意)
+				;TranslatedMark %ANAME(MASTER)%の防卫が1下がった
+				ABL:MASTER:武斗 -= 1
+				CALL COLOR_PRINTW(@"%ANAME(MASTER)%的武斗下降了1", カラー_注意)
+				;TranslatedMark %ANAME(MASTER)%の武斗が1下がった
+				ABL:MASTER:知略 -= 1
+				CALL COLOR_PRINTW(@"%ANAME(MASTER)%的智略降低了1", カラー_注意)
+				;TranslatedMark %ANAME(MASTER)%の知略が1下がった
+				SIF !(MASTER == NAME_TO_CHARA("橙")) && (CFLAG:橙:所属 == CFLAG:MASTER:所属)
+					PRINTFORML 被橙叮嘱道「不要太依赖%ANAME(对象)%大人了哦」......
+					;TranslatedMark 橙に「あんまり%ANAME(对象)%样を甘やかさないでよねー」と钉を刺された‥‥
+				KDVAR:对象:蓝_甘やかし = -1
+				PRINTW
+			ENDIF
+	ENDSELECT
+ENDIF
+RETURN 1

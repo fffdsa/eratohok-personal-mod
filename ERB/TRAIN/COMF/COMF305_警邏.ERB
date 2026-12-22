@@ -1,0 +1,152 @@
+﻿;警逻
+
+;-------------------------------------------------
+;コマンド名称
+;------------------------------------------------
+@COM_NAME305
+RESULTS:0 = 出去警逻
+RESULTS:1 = 被带著去警逻
+
+;-------------------------------------------------
+;选择可否判定
+;-------------------------------------------------
+@COM_ABLE305
+;共通部分
+CALL COM_ABLE_COMMON(305)
+SIF RESULT == 0
+	RETURN 0
+;捕虏会话では不可
+SIF FLAG:调教モード == 6
+	RETURN 0
+;主人公がプレイヤーのとき限定
+SIF MPLY:0 != MASTER
+	RETURN 0
+;デート中は无理
+SIF TFLAG:54
+	RETURN 0
+;临月、育儿、怪我なら不可
+SIF GROUPMATCH(CFLAG:(MTAR:0):行动不能状态, 1, 2, 3)
+	RETURN 0
+;捕虏なら不可
+SIF CFLAG:(MTAR:0):捕虏先
+	RETURN 0
+;キス中は不可
+SIF IS_EQUIP(MPLY:0, 342)
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;メイン处理
+;-------------------------------------------------
+@COM305
+;コマンドの成否をTFLAG:18にセット
+CALL JUDGE_COM_RESULT(MTAR:0, 5, 5)
+
+;固定で获得するソース
+SOURCE:(MTAR:0):欢乐 = 20
+
+;亲密に应じた欢乐のソース追加
+CALL ADD_SOURCE_KANRAKU(MTAR:0, 160)
+
+;このターンの经济成长パワー追加值
+LOCAL:0 = (ABL:(MPLY:0):武斗 + ABL:(MTAR:0):武斗 + ABL:(MPLY:0):政治 + ABL:(MTAR:0):政治 + 200) * 25
+
+;このターンの兵数增强パワー追加值
+LOCAL:1 = (ABL:(MPLY:0):武斗 + ABL:(MTAR:0):武斗 + ABL:(MPLY:0):政治 + ABL:(MTAR:0):政治 + 200) * 2 / 5
+
+;主导权に应じたソースの追加
+CALL ADD_SOURCE_INITIATIVE_N(MPLY:0, 100, 100)
+CALL ADD_SOURCE_INITIATIVE_N(MTAR:0, 100, 100)
+
+;ターゲットがサボり魔なら效果减少
+IF TALENT:(MTAR:0):懒散
+	TIMES SOURCE:(MTAR:0):欢乐, 0.80
+	SOURCE:(MTAR:0):反感 = 70 - SOURCE:(MTAR:0):欢乐 / 3
+ENDIF
+
+;失败
+IF TFLAG:18 == -1
+	TIMES SOURCE:(MTAR:0):欢乐, 0.20
+	SOURCE:(MTAR:0):不满 += 300
+	TIMES LOCAL:0, 0.20
+	TIMES LOCAL:1, 0.20
+;成功
+ELSEIF TFLAG:18 == 0
+;大成功
+ELSE
+	TIMES SOURCE:(MTAR:0):欢乐, 2.00
+	TIMES LOCAL:0, 2.00
+	TIMES LOCAL:1, 2.00
+ENDIF
+
+SELECTCASE FLAG:经济成长追加值
+	CASE IS > 100000
+		TIMES LOCAL:0, 0.10
+	CASE IS > 50000
+		TIMES LOCAL:0, 0.25
+	CASE IS > 25000
+		TIMES LOCAL:0, 0.5
+ENDSELECT
+
+SELECTCASE FLAG:兵数增加追加值
+	CASE IS > 3000
+		TIMES LOCAL:1, 0.10
+	CASE IS > 2000
+		TIMES LOCAL:1, 0.25
+	CASE IS > 1000
+		TIMES LOCAL:1, 0.5
+ENDSELECT
+
+;能力值インフレ对策:单发の伸びに上限を设け、さらに全体的に半减
+LOCAL:0 = MIN(LOCAL:0, 10000) / 2
+LOCAL:1 = MIN(LOCAL:1, 1000) / 2
+
+FLAG:经济成长追加值 += LOCAL:0
+FLAG:兵数增加追加值 += LOCAL:1
+
+;把本次积下的值交给地の文(TFLAG:200/201)。这个补正在回合末才生效,
+;命令画面上不显示数值的话玩家无法判断有没有效果
+TFLAG:200 = LOCAL:0
+TFLAG:201 = LOCAL:1
+
+;主导度变化基准值
+TFLAG:49 = 2
+
+;倒错度变化基准值
+TFLAG:50 = -1
+
+RETURN 1
+
+;-------------------------------------------------
+;地の文(前文)
+;-------------------------------------------------
+@COM_TEXT_BEFORE305
+;主导权が主人公侧
+IF IS_INITIATIVE(MASTER)
+	PRINTFORMW %ANAME(MPLY:0)%和%ANAME(MTAR:0)%一起在街道进行了巡视
+ELSE
+	PRINTFORMW %ANAME(MPLY:0)%被%ANAME(MTAR:0)%带著去街道上巡视了
+ENDIF
+
+IF TFLAG:18 == 1
+	PRINTFORML 总觉得好像是约会般的气氛…
+ELSEIF TFLAG:18 == -1
+	PRINTFORML ……被卷入了纠纷中、遇到了很多麻烦
+ENDIF
+;经济は内部值が100倍なので、表示はプレイヤー视点に合わせる
+TFLAG:202 = TFLAG:200 / 100
+PRINTFORML (经济成长+{TFLAG:202}、兵力恢复+{TFLAG:201}，已记入本期的成长奖励)
+;--------------------------------------------------------
+;地の文(パラメータ・刻印变动后)
+;--------------------------------------------------------
+@COM_TEXT_LAST305
+;日常コマンドに共通の地の文
+CALL COM_TEXT_LAST_LIFE
+
+;-------------------------------------------------
+
+;コマンド区分
+;-------------------------------------------------
+
+@COM_AVAILABLE_WHEN305
+RETURN コマンド_日常

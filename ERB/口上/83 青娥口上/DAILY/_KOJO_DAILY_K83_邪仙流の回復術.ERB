@@ -1,0 +1,70 @@
+﻿@KOJO_DAILY_K83_RECOVERY_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K83_RECOVERY_RATE(对象)
+#DIM 对象
+RETURN 400
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K83_RECOVERY_DECISION(对象)
+#DIM 对象
+
+;2ターン以上のクールタイムが必要
+SIF COOLTIME:对象:0 <= 1
+	RETURN 0
+
+;对象が女でないとだめ
+SIF !IS_FEMALE(对象)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0, -1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K83_RECOVERY_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K83_RECOVERY(对象)
+#DIM 对象
+
+
+PRINTFORMW 「啊，嗯，嗯，好啊，就那样，不要出很多啊」
+;TranslatedMark 「あっ、んんっ、いいわよ、そのままっ、いっぱい出しなさいっ」
+;SHOW_IMAGE ai_k83_e1_1
+CALL SHOW_IMAGE("ai_k83_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 受伤的%ANAME(对象)%诱惑了少年兵，跨在他的腰上榨取他的精华
+;TranslatedMark 伤を负っていた%ANAME(对象)%は少年兵を诱惑し、彼の腰に跨ってその精を榨り取っている
+PRINTFORML 完全没有性经验的少年不可能抵抗她的性技，第一次的快感让他忘我地奉献自己的精华
+;TranslatedMark 性经验などまるで无かった少年が彼女の性技に抗えるはずも无く、初めての快感に我を忘れてひたすら精を献上している
+PRINTFORMW 「呵呵，果然第一次的东西很浓很好呢。我会有效使用你的生命之素的…」
+;TranslatedMark 「ふふ、やっぱり初モノは浓くていいわね。贵方の命の素、有效に使ってあげますよ…」
+CALL FUCK(对象, "欲望, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失")
+PRINTFORML
+PRINTFORML %ANAME(对象)%用仙术将榨取的精子转换成自己的生命力，治愈伤口……
+;TranslatedMark %ANAME(对象)%は榨り取った精子を仙术にて己の生命力に变换し、伤を愈した……
+CALL COLOR_PRINTW(@"%ANAME(对象)%のクールタイムが1减りました", カラー_注意)
+CALL ADD_COOLTIME(对象, -1, 0)
+
+RETURN 1
+
+@KOJO_DAILY_K83_RECOVERY_ALLOW_WHEN_WANDERING()
+RETURN 1

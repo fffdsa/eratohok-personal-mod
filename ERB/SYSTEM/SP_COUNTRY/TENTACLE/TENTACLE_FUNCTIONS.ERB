@@ -1,0 +1,256 @@
+﻿;--------------------------------------
+;ターンエンド时の触手の处理
+;--------------------------------------
+@TURNEND_TENTACLE
+#DIM 触手
+触手 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手)
+;2ターンに1度、无理矢理妊娠(触手扩张パッチ)プレイヤー势力であるときはスキップ
+SIF CFLAG:MASTER:所属 != 触手
+	CALL TENTACLE_FORCE_PREGNATE(DAY % 2 == 0)
+
+;--------------------------------------
+;灭亡时の处理
+;--------------------------------------
+@TENTACLE_DESTROY_MSG
+CALL SINGLE_DRAWLINE
+SETCOLOR カラー_注意
+PRINTFORML
+PRINTFORML
+PRINTFORML
+PRINTFORMW 在各势力的努力下、成功歼灭了触手
+PRINTFORMW  随着最后一点残余被清除，幻想乡众人打破的天谴的神话
+PRINTFORMW  现在仅仅需要处理的就是那些被寄生的苗床了
+PRINTFORMW 但是在幻想乡一统之前，幻想乡永远不会就此平静……
+;(触手扩张パッチ)リセット
+CHANGE_Government_TENTACLE:0 = 0
+PRINTFORML
+PRINTFORML
+PRINTFORML
+RESETCOLOR
+
+;--------------------------------------
+;触手の初期化处理
+;--------------------------------------
+@TENTACLE_INIT(ARG:0)
+#DIM LCOUNT
+VARSET LOCAL
+
+SIF GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手) != -1
+	RETURN 0
+
+SIF SP_COUNTRY_RANK:特殊势力_触手 == 0
+	RETURN 0
+
+SIF GET_NEW_COUNTRY() == -1
+	RETURN 0
+
+CALL CREATE_SP_COUNTRY(特殊势力_触手)
+LOCAL = RESULT
+CALL INIT_SP_COUNTRY(LOCAL)
+
+;(触手势力扩张パッチ)触手势力を记录
+CHANGE_Government_TENTACLE:0 = LOCAL
+
+RETURN LOCAL
+
+@SELECT_CHARA_RANDOM_LOGIC_TENTACLE_FORCE_PREGNANT(对象)
+#DIM 对象
+#DIM 触手
+
+触手 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_触手))
+
+;触手所属で捕虏でないまたは触手の捕虏
+RETURN 	((CFLAG:对象:所属 == 触手 && !CFLAG:对象:捕虏先) || CFLAG:对象:捕虏先 == 触手) && IS_FEMALE(对象) && GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_触手) && !TALENT:对象:妊娠
+
+;--------------------------------------
+;触手势力用の定期イベント。
+;--------------------------------------
+@TENTACLE_FORCE_PREGNATE(条件 = 0)
+#DIM 触手
+#DIM 条件
+#DIM 对象
+
+SIF !条件
+	RETURN 0
+
+触手 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_触手))
+
+SIF 触手 == -1
+	RETURN 0
+
+CALL SELECT_CHARA_RANDOM("TENTACLE_FORCE_PREGNANT")
+
+对象 = RESULT
+
+SIF 对象 == -1
+	RETURN 0
+
+CALL SINGLE_DRAWLINE
+SETCOLOR カラー_ピンク
+PRINTFORML 触手利用%ANAME(对象)%开始了繁殖……
+;TranslatedMark 触手は%ANAME(对象)%を繁殖のため利用したようだ……
+PRINTFORML
+IF GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_触手)
+	PRINTFORMW 被他们寄生、顺从的成为了苗床的%ANAME(对象)%、高兴的为他们提供自己的身体
+	;TranslatedMark 彼らに寄生され、从顺な苗床と化していた%ANAME(对象)%は、嬉々として彼らに身体を提供した
+	PRINTFORMW 触手们接连插入了那肉穴之中、在内产卵
+	;TranslatedMark その肉穴に触手达は次々と己を差し入れては、卵を产み付けていく
+	PRINTFORMW 之后、触手吧特殊的液体打入了%ANAME(对象)%的体内、让她的体质变得更加适合育卵
+	;TranslatedMark さらに触手は、特殊な液体を彼女に打ち込み、彼女の体质をより卵を育てるため相应しいものにしていく
+	PRINTFORMW 子宫深处传来的强烈的疼痛和快感、让%ANAME(对象)%高潮了好几次……
+	;TranslatedMark 子宫の奥の强烈な疼きにヨガりながら、%ANAME(对象)%は何度も绝顶した……
+ELSE
+	PRINTFORMW 被他们抓住、持续侵犯的%ANAME(对象)%、被触手当做真正的苗床所使用着
+	;TranslatedMark 彼らに捕らえられ、犯され续けていた%ANAME(对象)%を、触手は本格的に苗床として使うつもりらしい
+	PRINTFORMW 触手们接连插入了那肉穴之中、在内产卵
+	;TranslatedMark その肉穴に触手达は次々と己を差し入れては、卵を产み付けていく
+	PRINTFORMW 之后、触手吧特殊的液体打入了%ANAME(对象)%的体内、让她的体质变得更加适合育卵
+	;TranslatedMark さらに触手は、特殊な液体を彼女に打ち込み、彼女の体质をより卵を育てるため相应しいものにしていく
+	PRINTFORMW 感觉自己的身体变得越来越陌生的%ANAME(对象)%发出了悲鸣、但是谁都救不了她……
+	;TranslatedMark 己が得体のしれないものになっていく%ANAME(对象)%は悲鸣をあげるが、谁も助けてはくれない……
+ENDIF
+PRINTFORML
+PRINTFORMW 被解放的时候、只剩下了子宫如同孕妇般膨胀的%ANAME(对象)%倒在那里……
+;TranslatedMark 解放された顷には、その子宫を妊妇のように膨れあがらせた%ANAME(对象)%が残されるばかりだった……
+RESETCOLOR
+FOR LOCAL, 0, 3
+	CALL FUCK_GANGBANG_SP(对象, GET_SPERM_ID("触手"), @"触手", @"触手", 触手)
+NEXT
+
+CFLAG:对象:触手产卵实行者 = GET_SPERM_ID("触手")
+CFLAG:对象:触手Ａ产卵实行者 = GET_SPERM_ID("触手")
+CFLAG:对象:触手Ｕ产卵实行者 = GET_SPERM_ID("触手")
+
+TALENT:(对象):触手妊娠 = 1
+TALENT:(对象):Ａ触手妊娠 = 1
+TALENT:对象:Ｕ触手妊娠 = 1
+;------------------------------
+;触手に捕らえられたときのイベント
+;------------------------------
+@MASTER_CAPTURED_TENTACLE(ARG:0)
+PRINTFORMW 被抓获的%ANAME(MASTER)%被触手围住了…
+;TranslatedMark 捕らえられた%ANAME(MASTER)%は触手にとり围まれた…
+IF IS_MALE(MASTER)
+	PRINTFORMW 触手看着%ANAME(MASTER)%、好像认定%ANAME(MASTER)%非常适合成为士兵
+	;TranslatedMark 触手は%ANAME(MASTER)%を见、兵士にちょうどいいと判断したらしい
+	PRINTFORMW 触手兵、强行撬开了%ANAME(MASTER)%的嘴
+	;TranslatedMark 触手兵が、その口を强引に开かせた
+	PRINTFORMW 如果能喝下那个被它们寄生的话、就不会被做过分的事……
+	;TranslatedMark 寄生されることをこちらが饮めば、ひどいことはしないつもりのようだが……
+	PRINTFORMW 要接受吗？
+	;TranslatedMark 受け入れますか？
+	CALL ASK_YN("接受", "拒绝")
+	IF RESULT == 0
+		PRINTFORMW 比被关进监狱要好吧。%ANAME(MASTER)%点头的时候、触手迅速伸入了%ANAME(MASTER)%的口中
+		;TranslatedMark 投狱されるよりはマシだろう。%ANAME(MASTER)%が颔くと、触手は早速、口内に入り込んだ
+		PRINTFORMW 然后在胃袋里面、灌入了寄生体……
+		;TranslatedMark そしてその胃袋に、寄生体を流し込んだ……
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(MASTER)%被触手寄生了
+		;TranslatedMark %ANAME(MASTER)%は触手に寄生された
+		RESETCOLOR
+	ELSE
+		PRINTFORMW 我是不会协助你们作恶的。%ANAME(MASTER)%坚毅地说到
+		;TranslatedMark お前达になど手を贷すか。%ANAME(MASTER)%は毅然として言い放つ
+		PRINTFORMW 于是触手兵们突然出现、把%ANAME(MASTER)%关进了监狱……
+		;TranslatedMark すると触手兵たちがどこからともなく现れ、%ANAME(MASTER)%を投狱した……
+	ENDIF
+ELSEIF GETBIT(TALENT:MASTER:特殊势力陷落系, 特殊势力_触手)
+	PRINTFORMW 触手围住了曾经是苗床的%ANAME(MASTER)%
+	;TranslatedMark 触手はかつて苗床だった%ANAME(MASTER)%を取り围む
+	PRINTFORMW 看到伸到眼前的触手、%ANAME(MASTER)%的身体、回忆起了曾经作为苗床的快感
+	;TranslatedMark 眼前に触手を突き出され、%ANAME(MASTER)%の身体は、苗床だったころの快乐を思い出していく
+	PRINTFORMW %ANAME(MASTER)%开始发出甘甜呻吟的时候、触手试图寄生%ANAME(MASTER)%……
+	;TranslatedMark %ANAME(MASTER)%の声が甘く荡け始めた顷、触手は寄生しようとしてきた……
+	PRINTFORMW 要接受吗？
+	;TranslatedMark 受け入れますか？
+	CALL ASK_YN("接受", "拒绝")
+	IF RESULT == 0
+		PRINTFORMW 被他们调教出的雌性本能、让%ANAME(MASTER)%点了点头
+		;TranslatedMark 彼らによって育て上げられた雌の本性が、%ANAME(MASTER)%を颔かせた
+		PRINTFORMW 触手立即就聚集在了%ANAME(MASTER)%身边、寄生了……
+		;TranslatedMark 触手はさっそく%ANAME(MASTER)%に群がり、寄生した……
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(MASTER)%、再次把肉体交给了触手
+		;TranslatedMark %ANAME(MASTER)%は、再び触手に肉体を明け渡した
+		RESETCOLOR
+	ELSE
+		PRINTFORMW 我是不会协助你们作恶的。%ANAME(MASTER)%坚毅地说到
+		;TranslatedMark お前达になど手を贷すか。%ANAME(MASTER)%は毅然として言い放つ
+		PRINTFORMW 于是触手兵们突然出现、把%ANAME(MASTER)%关进了监狱……
+		;TranslatedMark すると触手兵たちがどこからともなく现れ、%ANAME(MASTER)%を投狱した……
+	ENDIF
+ELSE
+	PRINTFORMW 触手看着%ANAME(MASTER)%、好像认定%ANAME(MASTER)%非常适合成为士兵
+	;TranslatedMark 触手は%ANAME(MASTER)%を见、兵士にちょうどいいと判断したらしい
+	PRINTFORMW 触手兵、强行撬开了%ANAME(MASTER)%的嘴
+	;TranslatedMark 触手兵が、その口を强引に开かせる
+	PRINTFORMW 如果能喝下那个被它们寄生的话、就不会被做过分的事……
+	;TranslatedMark 寄生されることをこちらが饮めば、ひどいことはしないつもりのようだが……
+	PRINTFORMW 要接受吗？
+	;TranslatedMark 受け入れますか？
+	CALL ASK_YN("接受", "拒绝")
+	IF RESULT == 0
+		PRINTFORMW 即使不接受、被蹂躏的事实也不会有任何改变
+		;TranslatedMark 受け入れなくとも、どうせされることは变わらない
+		PRINTFORMW 那么、还是表现的顺从一点比较好吧……%ANAME(MASTER)%无力地点了点头
+		;TranslatedMark なら、从顺な姿势を见せた方が、まだマシだ……%ANAME(MASTER)%は力なく颔く
+		PRINTFORMW 于是、触手涌向了%ANAME(MASTER)%
+		;TranslatedMark すると、触手は%ANAME(MASTER)%に杀到していった
+		PRINTFORMW 它进入了%ANAME(MASTER)%的体内、开始把那肉体当做栖息之处……
+		;TranslatedMark 彼らは%ANAME(MASTER)%の体内に入り込み、その肉体を栖家とし始めた……
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(MASTER)%被触手寄生了
+		;TranslatedMark %ANAME(MASTER)%は触手に寄生された
+		RESETCOLOR
+	ELSE
+		PRINTFORMW 我是不会协助你们作恶的。%ANAME(MASTER)%坚毅地说到
+		;TranslatedMark お前达になど手を贷すか。%ANAME(MASTER)%は毅然として言い放つ
+		PRINTFORMW 于是触手兵们突然出现、把%ANAME(MASTER)%关进了监狱……
+		;TranslatedMark すると触手兵たちがどこからともなく现れ、%ANAME(MASTER)%を投狱した……
+	ENDIF
+ENDIF
+IF RESULT == 0
+	CALL CHANGE_COUNTRY(MASTER, ARG:0, 1)
+	SETBIT TALENT:MASTER:特殊势力陷落系, 特殊势力_触手
+	CALL PLAYER_FALLEN_TO_SP_COUNTRY(ARG:0)
+	CALL TENTACLE_FALLEN_LEAVE_MARK(MASTER)
+	RETURN 0
+ELSE
+	CALL CAPTURE(MASTER, ARG:0)
+	RETURN 2
+ENDIF
+
+;--------------------------------------
+;エンディング
+;--------------------------------------
+@TENTACLE_ENDING
+
+PRINTFORML 突然出现的触手们，让幻想乡的少女们束手无策。
+;TranslatedMark 突如として现れた触手たちに、幻想乡の少女たちはなすすべもなくやられてしまった
+PRINTFORML 他们把那些屈服的人接过来，改造成他们的苗床。
+;TranslatedMark 膝を屈したものから取り込まれ、彼らのための苗床へと作り替えられていった
+PRINTFORMW ……然后，他们终于支配了幻想乡全境
+;TranslatedMark ……そしてとうとう、彼らが幻想乡全土を支配するときがきた
+PRINTFORMW 环顾左右，没有看不到触手的地方
+;TranslatedMark 左を见ても右を见ても、触手が目に入らないところはない
+PRINTFORMW 少女们被怪异的肉块所侵犯，成为他们繁殖的道具……
+;TranslatedMark 少女らはグロテスクな肉块にありとあらゆる穴を犯され、彼らの繁殖のための道具にされている……
+PRINTFORML
+IF CFLAG:MASTER:所属 == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手) && IS_FEMALE(MASTER)
+	PRINTFORMW
+	PRINTFORML ……其中也有%ANAME(MASTER)%的身影
+	;TranslatedMark ……その中に、%ANAME(MASTER)%の姿もあった
+	PRINTFORMW 和其他少女一样，被触手侵蚀到脑髓的%ANAME(MASTER)%，将自己的胎盘交给了触手
+	;TranslatedMark 他の少女同样、触手に脑髄まで浸食された%ANAME(MASTER)%は、自らその胎を触手に明け渡している
+	PRINTFORMW 在鼓起来的肚子里，奇怪的肉块正在茁壮成长吧……
+	;TranslatedMark ぽっこりと膨らんだ腹の内では、グロテスクな肉块が、すくすくと育っているのだろう……
+	PRINTFORMW 触手一边凌辱着%PRONOUN(MASTER)%的嘴，一边注入高营养价值的浊液
+	;TranslatedMark 触手はそんな%PRONOUN(MASTER)%の口を陵辱しながら、高栄养价の浊液を流し込んでいく
+	PRINTFORMW 然后直到死为止，一直作为他们的苗床被饲养着……
+	;TranslatedMark そうして死ぬまで、彼らのための苗床として饲われ续けるのだ……
+	CALL FUCK_SP(MASTER, "欲望, 性交, 射精, 精爱, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 触手, Ｖ性交, Ａ性交", "处女丧失, 童贞丧失, 接吻丧失, Ａ处女丧失, 膣内射精, 肠内射精, 口内射精", GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手), GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+ENDIF
+PRINTFORML
+PRINTFORMW 在成为巨大繁殖场的幻想乡中，苗床们的娇声响彻……
+;TranslatedMark 巨大な繁殖场となった幻想乡に、苗床达の娇声が响き渡る……

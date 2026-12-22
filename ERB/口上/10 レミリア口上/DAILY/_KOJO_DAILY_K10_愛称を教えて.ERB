@@ -1,0 +1,181 @@
+﻿;※このデイリーイベントは廃止（死イベント）。CREATE_KOJO_DAILY_MAP_K10.ERB の登录から外したので发生しない
+@KOJO_DAILY_K10_ASK_MASTER_NAME_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K10_ASK_MASTER_NAME_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K10_ASK_MASTER_NAME_DECISION(对象)
+#DIM 对象
+
+;对象口上デイリー入力系使用の设定が「使用」でなければ戻る
+SIF レミリア_口上デイリー入力系使用 != 2
+	RETURN 0
+
+SIF !TALENT:对象:恋人 && !TALENT:对象:烙印
+	RETURN 0
+
+;一回きり
+SIF KDVAR:对象:レミリア_爱称を教えて
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K10_ASK_MASTER_NAME_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K10_ASK_MASTER_NAME(对象)
+#DIM 对象
+#DIM レミリア_对象
+#DIMS NOW_CALLNAME_MASTER_K10
+#DIMS NOW_CALLNAME_MASTER_RUBY_K10
+
+;リセット
+レミリア_对象 = MASTER
+
+
+
+
+SETCOLOR レミリア_口上カラー
+
+PRINTFORML 「%CALLNAME_K10(レミリア_对象)%」
+PRINTFORMDW 路过据点时，从阳台上朝这边招手的%ANAME(对象)%映入了眼帘
+PRINTL 
+PRINTFORML 「过来一下。有件事想问你」
+PRINTFORML 「呐，%CALLNAME_K10(レミリア_对象)%。有人给你起过爱称吗？」
+PRINTFORMDW %ANAME(对象)%几乎把整个身子都探出了阳台，眼睛亮晶晶的。
+PRINTL 
+PRINTFORML 「要是有喜欢的称呼，也一并告诉我吧。」
+
+;CALLNAME_K10で现在呼称判定とフリガナの再取得が行われているのでここでリセット
+NOW_CALLNAME_MASTER_K10 '= CALLNAME_K10(レミリア_对象)
+NOW_CALLNAME_MASTER_RUBY_K10 '= レミリア_主人公への呼称フリガナ
+
+LOCAL:0 = LINECOUNT
+$SHOW_LOOP
+
+RESETCOLOR
+CALL SINGLE_DRAWLINE
+
+SETCOLOR カラー_选择不可
+PRINTFORM 教えたい名称を入力・または决定
+PRINTL 
+PRINTFORM 现在の%ANAME(对象)%から%ANAME(レミリア_对象)%への呼称         : 
+RESETCOLOR
+
+PRINTFORM %NOW_CALLNAME_MASTER_K10, 20, LEFT%
+PRINTBUTTON "  [输入]", "输入"
+PRINTL 
+
+SETCOLOR カラー_选择不可
+PRINTFORM 现在の%ANAME(对象)%から%ANAME(レミリア_对象)%への呼称フリガナ : 
+RESETCOLOR
+
+PRINTFORM %NOW_CALLNAME_MASTER_RUBY_K10, 20, LEFT%
+PRINTBUTTON "  [输入]", "输入注音"
+PRINTBUTTON "  [决定]", "决定"
+
+PRINTL 
+CALL SINGLE_DRAWLINE
+
+;入力・初期值は"决定"
+INPUTS 决定
+
+IF RESULTS == "决定"
+	レミリア_主人公への呼称 '= NOW_CALLNAME_MASTER_K10
+	レミリア_主人公への呼称フリガナ '= NOW_CALLNAME_MASTER_RUBY_K10
+	CLEARLINE LINECOUNT - LOCAL:0
+	PRINTL 
+
+ELSEIF RESULTS == "输入"
+	CLEARLINE 1
+	SETCOLOR カラー_选择不可
+	PRINTFORML 呼称入力中
+	RESETCOLOR
+	IF RESULTS != NOW_CALLNAME_MASTER_K10
+		INPUTS %NOW_CALLNAME_MASTER_K10%
+		LOCALS:0 '= RESULTS
+		;半角を1字と数えてLOCALS:0の0字目から20字目までを切り出す
+		SUBSTRING LOCALS:0, 0, 20
+		NOW_CALLNAME_MASTER_K10 '= LOCALS:0
+	ENDIF
+	CLEARLINE LINECOUNT - LOCAL:0
+	GOTO SHOW_LOOP
+
+ELSEIF RESULTS == "输入注音"
+	CLEARLINE 1
+	SETCOLOR カラー_选择不可
+	PRINTFORML 呼称フリガナ入力中
+	RESETCOLOR
+	IF RESULTS != NOW_CALLNAME_MASTER_RUBY_K10
+		INPUTS %NOW_CALLNAME_MASTER_RUBY_K10%
+		LOCALS:0 '= RESULTS
+		;半角を1字と数えてLOCALS:0の0字目から20字目までを切り出す
+		SUBSTRING LOCALS:0, 0, 20
+		NOW_CALLNAME_MASTER_RUBY_K10 '= LOCALS:0
+	ENDIF
+	CLEARLINE LINECOUNT - LOCAL:0
+	GOTO SHOW_LOOP
+
+ELSE
+	CLEARLINE LINECOUNT - LOCAL:0
+	GOTO SHOW_LOOP
+ENDIF
+
+;※ここでフラグを立てないと下记テキスト内で变更后の呼称に对应できない
+KDVAR:对象:レミリア_爱称を教えて = 1
+
+SETCOLOR カラー_选择不可
+PRINTFORML ➡%CALLNAME_K10(レミリア_对象)%（%レミリア_主人公への呼称フリガナ%）
+PRINTL 
+
+SETCOLOR レミリア_口上カラー
+
+IF レミリア_主人公への呼称 == "" && レミリア_主人公への呼称フリガナ == ""
+	PRINTFORMDW %ANAME(レミリア_对象)%は%ANAME(对象)%にこれまで通り『%CALLNAME_K10(レミリア_对象)%（%レミリア_主人公への呼称フリガナ%）』と呼ぶように传えた
+	PRINTL 
+	PRINTFORML 「没有吗？真没劲」
+	PRINTFORMW 「不过，%CALLNAME_K10(レミリア_对象)%，我也喜欢这么叫你。就这么定了吧」
+	PRINTL 
+	PRINTFORML 「那么，下次再来玩吧。我等着你，%CALLNAME_K10(レミリア_对象)%」
+	PRINTFORMDL %ANAME(对象)%挥挥手，回了房间
+ELSE
+	PRINTFORMDW %ANAME(レミリア_对象)%は%ANAME(对象)%に『%CALLNAME_K10(レミリア_对象)%（%レミリア_主人公への呼称フリガナ%）』と呼ぶように传えた
+	PRINTL 
+	PRINTFORML 「%CALLNAME_K10(レミリア_对象)%？　你喜欢吗？」
+	PRINTFORMW 「知道了。%CALLNAME_K10(レミリア_对象)%、%CALLNAME_K10(レミリア_对象)%。我记下了」
+	PRINTL 
+	PRINTFORML 「那么，下次再来玩吧。我等着你，%CALLNAME_K10(レミリア_对象)%」
+	PRINTFORMDL %ANAME(对象)%挥挥手，回了房间
+ENDIF
+WAIT
+RESETCOLOR
+CFLAG:对象:好感度 = CFLAG:对象:好感度 + 100
+CFLAG:对象:依存度 = CFLAG:对象:依存度 + 100
+CFLAG:对象:从属度 = CFLAG:对象:从属度 + 100
+
+RETURN 1
+

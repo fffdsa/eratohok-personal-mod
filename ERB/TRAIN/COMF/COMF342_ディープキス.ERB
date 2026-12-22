@@ -1,0 +1,513 @@
+﻿;ディープキス
+
+;-------------------------------------------------
+;コマンド名称
+;-------------------------------------------------
+@COM_NAME342
+RESULTS:0 = 舌吻
+RESULTS:1 = 被对方要求舌吻
+RESULTS:2 = 让对方舌吻自己
+RESULTS:3 = 被对方舌吻
+
+;-------------------------------------------------
+;选择可否判定
+;-------------------------------------------------
+@COM_ABLE342
+;共通部分
+CALL COM_ABLE_COMMON(342)
+SIF RESULT == 0
+	RETURN 0
+;主人公以外が实行する场合、好感度が800以上必要
+SIF MPLY:0 != MASTER && CFLAG:(MPLY:0):2 < 800
+	RETURN 0
+;怪我なら不可
+SIF CFLAG:(MTAR:0):行动不能状态 == 3
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;メイン处理
+;-------------------------------------------------
+@COM342
+;实行判定
+CALL COM_ORDER_COMMON
+IF RESULT == 0
+	RETURN 0
+ENDIF
+
+IF MPLY:0 == MASTER
+	;コマンドの成否をTFLAG:18にセット
+	CALL JUDGE_COM_RESULT(MTAR:0, 5, 10)
+	LOCAL:1 = MTAR:0
+ELSE
+	;コマンドの成否をTFLAG:18にセット
+	CALL JUDGE_COM_RESULT(MPLY:0, 5, 10)
+	LOCAL:1 = MPLY:0
+ENDIF
+
+;●プレイヤー侧の处理
+;固定で获得するソース
+SOURCE:(MPLY:0):欢乐 = -25
+SOURCE:(MPLY:0):接触 = 200
+SOURCE:(MPLY:0):爱情 = -54
+SOURCE:(MPLY:0):性行动 = 90
+
+;亲密に应じた欢乐のソース追加
+CALL ADD_SOURCE_KANRAKU(MPLY:0, 50)
+SOURCE:(MPLY:0):欢乐 = MAX(SOURCE:(MPLY:0):欢乐, 0)
+
+;亲密に应じた爱情のソース追加
+CALL ADD_SOURCE_AIZYOU(MPLY:0, 180)
+SOURCE:(MPLY:0):爱情 = MAX(SOURCE:(MPLY:0):爱情, 0)
+
+SOURCE:(MPLY:0):快Ｍ = SENSE_HOUSHI(MTAR:0, MPLY:0, 300)
+SOURCE:(MPLY:0):奉仕 = SERVE_HOUSHI(MPLY:0, 120)
+
+IF TALENT:(MTAR:0):舌头灵活
+	TIMES SOURCE:(MPLY:0):快Ｍ, 2.00
+	TIMES SOURCE:(MPLY:0):爱情, 1.20
+ENDIF
+
+IF MPLY:0 != MASTER && !TALENT:(MPLY:0):恋人
+	SOURCE:(MPLY:0):逸脱 = 200
+	IF TALENT:(MPLY:0):无接吻经验
+		SOURCE:(MPLY:0):逸脱 += 800
+	ENDIF
+ENDIF
+
+IF MPLY:0 != MASTER
+	IF CFLAG:(MPLY:0):2 < 300
+		SOURCE:(MPLY:0):反感 = 500
+	ELSEIF CFLAG:(MPLY:0):2 < 500
+		SOURCE:(MPLY:0):反感 = 300
+	ELSEIF CFLAG:(MPLY:0):2 < 800
+		SOURCE:(MPLY:0):反感 = 50
+	ENDIF
+ENDIF
+
+;主导权に应じたソースの追加
+CALL ADD_SOURCE_INITIATIVE_N(MPLY:0, 100, 100)
+CALL ADD_SOURCE_INITIATIVE_U(MPLY:0, 40, 40)
+
+;●ターゲット侧の处理
+;固定で获得するソース
+SOURCE:(MTAR:0):欢乐 = -25
+SOURCE:(MTAR:0):接触 = 200
+SOURCE:(MTAR:0):爱情 = -54
+SOURCE:(MTAR:0):性行动 = 90
+
+;亲密に应じた欢乐のソース追加
+CALL ADD_SOURCE_KANRAKU(MTAR:0, 50)
+SOURCE:(MTAR:0):欢乐 = MAX(SOURCE:(MTAR:0):欢乐, 0)
+
+;亲密に应じた爱情のソース追加
+CALL ADD_SOURCE_AIZYOU(MTAR:0, 180)
+SOURCE:(MTAR:0):爱情 = MAX(SOURCE:(MTAR:0):爱情, 0)
+
+SOURCE:(MTAR:0):快Ｍ = SENSE_HOUSHI(MPLY:0, MTAR:0, 300)
+SOURCE:(MTAR:0):奉仕 = SERVE_HOUSHI(MTAR:0, 120)
+
+IF TALENT:(MPLY:0):舌头灵活
+	TIMES SOURCE:(MTAR:0):快Ｍ, 2.00
+	TIMES SOURCE:(MTAR:0):爱情, 1.20
+ENDIF
+
+IF MTAR:0 != MASTER && !TALENT:(MTAR:0):恋人
+	SOURCE:(MTAR:0):逸脱 = 200
+	IF TALENT:(MTAR:0):无接吻经验
+		SOURCE:(MTAR:0):逸脱 += 800
+	ENDIF
+ENDIF
+
+IF MTAR:0 != MASTER
+	IF CFLAG:(MTAR:0):2 < 300
+		SOURCE:(MTAR:0):反感 = 500
+	ELSEIF CFLAG:(MTAR:0):2 < 500
+		SOURCE:(MTAR:0):反感 = 300
+	ELSEIF CFLAG:(MTAR:0):2 < 800
+		SOURCE:(MTAR:0):反感 = 50
+	ENDIF
+ENDIF
+
+IF TALENT:(MTAR:0):无接吻经验
+	TIMES SOURCE:(MTAR:0):反感, 2.00
+	IF TALENT:(MTAR:0):贞操观念
+		TIMES SOURCE:(MTAR:0):反感, 3.00
+	ENDIF
+ENDIF
+
+;主导权に应じたソースの追加
+CALL ADD_SOURCE_INITIATIVE_N(MTAR:0, 100, 100)
+CALL ADD_SOURCE_INITIATIVE_U(MTAR:0, 40, 40)
+
+;●共通处理
+IF TFLAG:18 == -1
+	TIMES SOURCE:(MPLY:0):欢乐, 0.20
+	TIMES SOURCE:(MPLY:0):爱情, 0.20
+	TIMES SOURCE:(MPLY:0):快Ｍ, 0.20
+	TIMES SOURCE:(MTAR:0):欢乐, 0.20
+	TIMES SOURCE:(MTAR:0):爱情, 0.20
+	TIMES SOURCE:(MTAR:0):快Ｍ, 0.20
+	SOURCE:(MPLY:0):不满 += 500
+	SOURCE:(MTAR:0):不满 += 500
+	TFLAG:37 -= 5
+ELSEIF TFLAG:18 == 0
+
+ELSE
+	TIMES SOURCE:(MPLY:0):欢乐, 2.00
+	TIMES SOURCE:(MPLY:0):爱情, 2.00
+	TIMES SOURCE:(MPLY:0):快Ｍ, 2.00
+	TIMES SOURCE:(MTAR:0):欢乐, 2.00
+	TIMES SOURCE:(MTAR:0):爱情, 2.00
+	TIMES SOURCE:(MTAR:0):快Ｍ, 2.00
+	TFLAG:37 += 5
+ENDIF
+
+EXP:(MPLY:0):接吻经验 += 1
+EXP:(MTAR:0):接吻经验 += 1
+
+CALL KISS_COMMON(MPLY:0, @"%ANAME(MTAR:0)%的唇", GET_SITUATION_BY_TRAIN_MODE(), MPLY:0 != MASTER)
+CALL KISS_COMMON(MTAR:0, @"%ANAME(MPLY:0)%的唇", GET_SITUATION_BY_TRAIN_MODE(), MTAR:0 != MASTER)
+
+;主导度变化基准值
+TFLAG:49 = 4
+
+;倒错度变化基准值
+TFLAG:50 = -1
+
+;レズ・ＢＬ经验基准值
+TFLAG:51 = 3
+
+RETURN 1
+
+;-------------------------------------------------
+;继续コマンドかどうかを设定
+;-------------------------------------------------
+@COM_IS_EQUIP342
+RETURN 1
+
+;-------------------------------------------------
+;继续状态の处理
+;-------------------------------------------------
+@COM_EQUIP342(ARG:0)
+LOCAL:2 = MEQUIP_PLAYER:(ARG:0):0
+LOCAL:3 = MEQUIP_TARGET:(ARG:0):0
+
+;ソースを退避
+CALL PUTOUT_SOURCE(LOCAL:2)
+CALL PUTOUT_SOURCE(LOCAL:3)
+
+;●プレイヤーの处理
+SOURCE:(LOCAL:2):欢乐 = -25 / 3
+SOURCE:(LOCAL:2):接触 = 200 / 3
+SOURCE:(LOCAL:2):爱情 = -54 / 3
+SOURCE:(LOCAL:2):性行动 = 30
+
+;亲密に应じた欢乐のソース追加
+CALL ADD_SOURCE_KANRAKU(LOCAL:2, 50 / 3)
+SOURCE:(LOCAL:2):欢乐 = MAX(SOURCE:(LOCAL:2):欢乐, 0)
+
+;亲密に应じた爱情のソース追加
+CALL ADD_SOURCE_AIZYOU(LOCAL:2, 180 / 3)
+SOURCE:(LOCAL:2):爱情 = MAX(SOURCE:(LOCAL:2):爱情, 0)
+
+SOURCE:(LOCAL:2):快Ｍ = SENSE_HOUSHI(LOCAL:3, LOCAL:2, 300 / 3)
+SOURCE:(LOCAL:2):奉仕 = SERVE_HOUSHI(LOCAL:2, 120 / 3)
+
+IF TALENT:(LOCAL:3):舌头灵活
+	TIMES SOURCE:(LOCAL:2):快Ｍ, 2.00
+	TIMES SOURCE:(LOCAL:2):爱情, 1.20
+ENDIF
+
+IF LOCAL:2 != MASTER && !TALENT:(LOCAL:2):恋人
+	SOURCE:(LOCAL:2):逸脱 = 200 / 3
+ENDIF
+
+IF LOCAL:2 != MASTER
+	IF CFLAG:(LOCAL:2):2 < 300
+		SOURCE:(LOCAL:2):反感 = 250
+	ELSEIF CFLAG:(LOCAL:2):2 < 500
+		SOURCE:(LOCAL:2):反感 = 150
+	ELSEIF CFLAG:(LOCAL:2):2 < 800
+		SOURCE:(LOCAL:2):反感 = 25
+	ENDIF
+ENDIF
+
+;主导权に应じたソースの追加
+CALL ADD_SOURCE_INITIATIVE_U(LOCAL:2, 20, 20)
+
+;倒错度变化基准值
+TCVAR:(LOCAL:2):50 -= 1
+
+;●ターゲットの处理
+SOURCE:(LOCAL:3):欢乐 = -25 / 3
+SOURCE:(LOCAL:3):接触 = 200 / 3
+SOURCE:(LOCAL:3):爱情 = -54 / 3
+SOURCE:(LOCAL:3):性行动 = 30
+
+;亲密に应じた欢乐のソース追加
+CALL ADD_SOURCE_KANRAKU(LOCAL:3, 50 / 3)
+SOURCE:(LOCAL:3):欢乐 = MAX(SOURCE:(LOCAL:3):欢乐, 0)
+
+;亲密に应じた爱情のソース追加
+CALL ADD_SOURCE_AIZYOU(LOCAL:3, 180 / 3)
+SOURCE:(LOCAL:3):爱情 = MAX(SOURCE:(LOCAL:3):爱情, 0)
+
+SOURCE:(LOCAL:3):快Ｍ = SENSE_HOUSHI(LOCAL:2, LOCAL:3, 300 / 3)
+SOURCE:(LOCAL:3):奉仕 = SERVE_HOUSHI(LOCAL:3, 120 / 3)
+
+IF TALENT:(LOCAL:2):舌头灵活
+	TIMES SOURCE:(LOCAL:3):快Ｍ, 2.00
+	TIMES SOURCE:(LOCAL:3):爱情, 1.20
+ENDIF
+
+IF LOCAL:3 != MASTER && !TALENT:(LOCAL:3):恋人
+	SOURCE:(LOCAL:3):逸脱 = 200 / 3
+ENDIF
+
+IF LOCAL:3 != MASTER
+	IF CFLAG:(LOCAL:3):2 < 300
+		SOURCE:(LOCAL:3):反感 = 250
+	ELSEIF CFLAG:(LOCAL:3):2 < 500
+		SOURCE:(LOCAL:3):反感 = 150
+	ELSEIF CFLAG:(LOCAL:3):2 < 800
+		SOURCE:(LOCAL:3):反感 = 25
+	ENDIF
+ENDIF
+
+EXP:(MEQUIP_PLAYER:(ARG:0):0):接吻经验 += 1
+EXP:(MEQUIP_TARGET:(ARG:0):0):接吻经验 += 1
+
+
+;主导权に应じたソースの追加
+CALL ADD_SOURCE_INITIATIVE_U(LOCAL:3, 20, 20)
+
+;倒错度变化基准值
+TCVAR:(LOCAL:3):50 -= 1
+
+;退避したソースを加算
+CALL SUM_SOURCE(LOCAL:2)
+CALL SUM_SOURCE(LOCAL:3)
+
+;-------------------------------------------------
+;继续中の表示
+;-------------------------------------------------
+@EQUIP_MESSAGE342(ARG:0)
+RESULTS = %EQUIP_PLAYER_ANAME(ARG:0)%和%EQUIP_TARGET_ANAME(ARG:0)%舌吻中
+
+;-------------------------------------------------
+;继续中の地の文(前文)
+;-------------------------------------------------
+@COM_TEXT_BEFORE_EQUIP342(ARG:0)
+PRINTFORML %EQUIP_PLAYER_ANAME(ARG:0)%和%EQUIP_TARGET_ANAME(ARG:0)%正舌头交缠吻在一起…
+
+;-------------------------------------------------
+;继续を解除したときの地の文
+;-------------------------------------------------
+@COM_TEXT_RELEASE_EQUIP342(ARG:0)
+PRINTFORMW %EQUIP_PLAYER_ANAME(ARG:0)%把嘴离开了%EQUIP_TARGET_ANAME(ARG:0)%的唇…
+
+;-------------------------------------------------
+;固有の实行判定(プレイヤー侧)
+;-------------------------------------------------
+@COM_ORDER_PLAYER342(ARG:0)
+;实行值の设定
+TCVAR:(ARG:0):25 = 65
+
+;共通部分
+CALL COM_ORDER(ARG:0)
+
+CALL COM_ORDER_ELEMENT(ARG:0, @"欲望Lv{ABL:(ARG:0):欲望}", ABL:(ARG:0):欲望 * 2)
+CALL COM_ORDER_ELEMENT(ARG:0, @"侍奉Lv{ABL:(ARG:0):奉仕}", ABL:(ARG:0):奉仕 * 3)
+
+;好感度
+IF CFLAG:(ARG:0):2 < 500
+	IF CFLAG:(ARG:0):2 < 100
+		LOCAL:0 = -40
+	ELSEIF CFLAG:(ARG:0):2 < 200
+		LOCAL:0 = -20
+	ELSEIF CFLAG:(ARG:0):2 < 400
+		LOCAL:0 = -10
+	ELSE
+		LOCAL:0 = -5
+	ENDIF
+	CALL COM_ORDER_ELEMENT(ARG:0, @"好感度不足", LOCAL:0)
+ELSE
+	LOCAL:0 = CFLAG:(ARG:0):2 / 75
+	CALL COM_ORDER_ELEMENT(ARG:0, @"好感度", LOCAL:0)
+ENDIF
+
+IF TALENT:(ARG:0):无接吻经验
+	CALL COM_ORDER_ELEMENT(ARG:0, "无接吻经验", -7)
+ENDIF
+IF TALENT:(ARG:0):贞操观念
+	CALL COM_ORDER_ELEMENT(ARG:0, "贞操观念", -6)
+ENDIF
+IF TALENT:(ARG:0):不在乎贞操
+	CALL COM_ORDER_ELEMENT(ARG:0, "不在乎贞操", 3)
+ENDIF
+IF TALENT:(ARG:0):害羞
+	CALL COM_ORDER_ELEMENT(ARG:0, "害羞", -3)
+ENDIF
+IF TALENT:(ARG:0):献身的
+	CALL COM_ORDER_ELEMENT(ARG:0, "献身的", 5)
+ENDIF
+IF TFLAG:54
+	CALL COM_ORDER_ELEMENT(ARG:0, "约会中", 6)
+ENDIF
+RETURN 1
+
+;-------------------------------------------------
+;固有の实行判定(ターゲット侧)
+;-------------------------------------------------
+@COM_ORDER_TARGET342(ARG:0)
+;实行值の设定
+TCVAR:(ARG:0):25 = 60
+
+;共通部分
+CALL COM_ORDER(ARG:0)
+
+CALL COM_ORDER_ELEMENT(ARG:0, @"欲望Lv{ABL:(ARG:0):欲望}", ABL:(ARG:0):欲望 * 2)
+CALL COM_ORDER_ELEMENT(ARG:0, @"侍奉Lv{ABL:(ARG:0):奉仕}", ABL:(ARG:0):奉仕 * 3)
+
+;好感度
+IF CFLAG:(ARG:0):2 < 500
+	IF CFLAG:(ARG:0):2 < 100
+		LOCAL:0 = -40
+	ELSEIF CFLAG:(ARG:0):2 < 200
+		LOCAL:0 = -20
+	ELSEIF CFLAG:(ARG:0):2 < 400
+		LOCAL:0 = -10
+	ELSE
+		LOCAL:0 = -5
+	ENDIF
+	CALL COM_ORDER_ELEMENT(ARG:0, @"好感度不足", LOCAL:0)
+ELSE
+	LOCAL:0 = CFLAG:(ARG:0):2 / 75
+	CALL COM_ORDER_ELEMENT(ARG:0, @"好感度", LOCAL:0)
+ENDIF
+
+;ムード
+IF TFLAG:37 < 10
+	LOCAL:0 = -10
+ELSEIF TFLAG:37 < 30
+	LOCAL:0 = -5
+ELSEIF TFLAG:37 < 50
+	LOCAL:0 = 0
+ELSEIF TFLAG:37 < 100
+	LOCAL:0 = (TFLAG:37 - 50) / 10
+ELSE
+	LOCAL:0 = MIN(10, (TFLAG:37 - 100) / 50 + 5)
+ENDIF
+CALL COM_ORDER_ELEMENT(MTAR:0, "气氛", LOCAL:0)
+
+IF TALENT:(ARG:0):无接吻经验
+	CALL COM_ORDER_ELEMENT(ARG:0, "无接吻经验", -7)
+ENDIF
+IF TALENT:(ARG:0):贞操观念
+	CALL COM_ORDER_ELEMENT(ARG:0, "贞操观念", -6)
+ENDIF
+IF TALENT:(ARG:0):不在乎贞操
+	CALL COM_ORDER_ELEMENT(ARG:0, "不在乎贞操", 3)
+ENDIF
+IF TALENT:(ARG:0):害羞
+	CALL COM_ORDER_ELEMENT(ARG:0, "害羞", -3)
+ENDIF
+IF TALENT:(ARG:0):献身的
+	CALL COM_ORDER_ELEMENT(ARG:0, "献身的", 5)
+ENDIF
+IF TFLAG:54
+	CALL COM_ORDER_ELEMENT(ARG:0, "约会中", 6)
+ENDIF
+RETURN 1
+
+;-------------------------------------------------
+;地の文(前文)
+;-------------------------------------------------
+@COM_TEXT_BEFORE342
+;プレイヤーが主人公侧
+IF MPLY:0 == MASTER
+	;主导权が主人公侧
+	IF IS_INITIATIVE(MASTER)
+		PRINTFORM %ANAME(MPLY:0)%舔舐著%ANAME(MTAR:0)%口腔的每一个角落
+		IF TALENT:(MTAR:0):恋慕 || TALENT:(MTAR:0):恋人
+			IF RAND:2
+				PRINTFORMW 、黏糊的舌头交缠在一起、交换著彼此的唾液…
+			ELSE
+				PRINTFORMW 的时候、%ANAME(MTAR:0)%也积极的把舌头缠了上来…
+			ENDIF
+		ELSE
+			PRINTFORMW …
+		ENDIF
+	;主导权が相手侧
+	ELSE
+		PRINTFORM %ANAME(MPLY:0)%按照%ANAME(MTAR:0)%的要求把舌头伸进去的时候、
+		IF TALENT:(MTAR:0):恋慕 || TALENT:(MTAR:0):恋人
+			IF RAND:2
+				PRINTFORMW %ANAME(MTAR:0)%也把舌头缠了过去、舔舐著%ANAME(MPLY:0)%口腔的每一个角落…
+			ELSE
+				PRINTFORMW %ANAME(MTAR:0)%像是在催促%ANAME(MPLY:0)%般积极的把舌头缠了上去…
+			ENDIF
+		ELSE
+			PRINTFORMW %ANAME(MTAR:0)%像是在催促%ANAME(MPLY:0)%般把舌头缠了上去…
+		ENDIF
+	ENDIF
+
+	IF TFLAG:18 == 1
+		PRINTFORML %ANAME(MPLY:0)%移开嘴唇时、%ANAME(MTAR:0)%一脸恍惚沉浸在余韵之中…
+	ELSEIF TFLAG:18 == 0
+		PRINTFORML %ANAME(MPLY:0)%移开嘴唇时、和%ANAME(MTAR:0)%的小嘴之间拉出了一道银丝…
+	ELSEIF TFLAG:18 == -1
+		PRINTFORML %ANAME(MPLY:0)%不小心咬到了一下舌头…
+	ENDIF
+;プレイヤーが相手侧
+ELSE
+	;主导权が主人公侧
+	IF IS_INITIATIVE(MASTER)
+		PRINTFORM %ANAME(MTAR:0)%要求%ANAME(MPLY:0)%吻自己的时候、%ANAME(MPLY:0)%
+		IF TALENT:(MPLY:0):恋慕 || TALENT:(MPLY:0):恋人
+			IF RAND:2
+				PRINTFORMW 伸出舌头、一脸疼爱的仔细舔舐著%ANAME(MTAR:0)%的口内…
+			ELSE
+				PRINTFORMW 积极的使用舌头取悦著%ANAME(MTAR:0)%…
+			ENDIF
+		ELSE
+			PRINTFORMW 小心地把舌头缠了上去…
+		ENDIF
+	;主导权が相手侧
+	ELSE
+		PRINTFORM %ANAME(MPLY:0)%舔舐著%ANAME(MTAR:0)%口腔的每一个角落
+		IF TALENT:(MPLY:0):恋慕 || TALENT:(MPLY:0):恋人
+			IF RAND:2
+				PRINTFORMW 、黏糊的舌头交缠在一起、交换著彼此的唾液…
+			ELSE
+				PRINTFORMW 、热情的用舌头责弄著%ANAME(MTAR:0)%…
+			ENDIF
+		ELSE
+			PRINTFORMW 让舌头交缠在一起…
+		ENDIF
+	ENDIF
+
+	IF TFLAG:18 == 1
+		PRINTFORML 嘴唇分离之后、两个人都脸色泛红凝视着彼此…
+	ELSEIF TFLAG:18 == 0
+		PRINTFORML %ANAME(MPLY:0)%移开嘴唇时、和%ANAME(MTAR:0)%的小嘴之间拉出了一道银丝…
+	ELSEIF TFLAG:18 == -1
+		PRINTFORML %ANAME(MPLY:0)%似乎不满意%ANAME(MTAR:0)%的舌技、脸上有些不满…
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;地の文(パラメータ・刻印变动后)
+;-------------------------------------------------
+@COM_TEXT_LAST342
+;日常コマンドに共通の地の文
+CALL COM_TEXT_LAST_LIFE
+
+;-------------------------------------------------
+
+;コマンド区分
+;-------------------------------------------------
+
+@COM_AVAILABLE_WHEN342
+RETURN コマンド_日常

@@ -1,0 +1,76 @@
+﻿@KOJO_DAILY_K53_GOURMET_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K53_GOURMET_RATE(对象)
+#DIM 对象
+RETURN 50
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K53_GOURMET_DECISION(对象)
+#DIM 对象
+#DIM 天子
+天子 = NAME_TO_CHARA("天子")
+
+;一度しか发生しないイベントならこんな感じ
+SIF KDVAR:对象:丰姬_美食家
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1) && CHECK_KOJO_DAILY_HAPPEN(天子, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K53_GOURMET_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K53_GOURMET(对象)
+#DIM 对象
+#DIM 天子
+天子 = NAME_TO_CHARA("天子")
+
+;一度しか发生しないイベントならこんな感じ
+SIF KDVAR:对象:丰姬_美食家
+	RETURN 0
+
+KDVAR:对象:丰姬_美食家 = 1
+
+
+PRINTFORMW %ANAME(对象)%和%ANAME(天子)%好像在谈话……
+PRINTFORML 虽然确实是很稀奇的组合……
+;SHOW_IMAGE ai_k53_e1_1
+CALL SHOW_IMAGE("ai_k53_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL ASK_YN("搭话", "还是算了")
+
+IF RESULT == 1
+	PRINTFORML 应该没什么特别的事吧
+	PRINTFORMW 不去理会了……
+	RETURN 1
+ENDIF
+
+PRINTFORML 「哎呀、%ANAME(MASTER)%」
+PRINTFORML 「没什么、只是听说地上也有桃子，有点在意罢了」
+PRINTFORMW 「听说这位%ANAME(天子)%手上有、所以我就过来试试看」
+PRINTFORMW 只看见%PRONOUN(对象)%的一只手上拿着还没吃完的桃子……
+PRINTFORMW 「不论如何，这个天界的桃子都有着特别的力量哦。」
+PRINTFORMW 「虽然不知道是不是因为这个，但是确实好像有力量涌上来了！」
+CALL COLOR_PRINTW(@"%ANAME(对象)%的体力少量增加了", カラー_注意)
+MAXBASE:对象:体力 += 100
+
+RETURN 1

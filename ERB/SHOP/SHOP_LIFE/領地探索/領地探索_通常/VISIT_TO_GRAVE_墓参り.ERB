@@ -1,0 +1,40 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_VISIT_TO_GRAVE_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_VISIT_TO_GRAVE_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_VISIT_TO_GRAVE(对象)
+#DIM 对象
+PRINTFORML 在没有人烟的墓地里、看见有位女性站在那边
+PRINTFORML 好像是、她的丈夫的坟墓也在这里
+PRINTFORML 是个简陋的坟墓、好像连建个气派点的坟墓的余裕都没有
+
+PRINTL
+CALL ASK_MULTI_JUDGE("什么也不做", 1,"帮她建个正式点的坟墓", MONEY >= 3000)
+
+IF RESULT == 0
+	PRINTFORML %ANAME(对象)%对此也无能为力
+	PRINTFORML 只能是对女性说些安慰的话、然后返回据点
+ELSEIF RESULT == 1
+	PRINTFORML 如果自己死了也会被葬在这样的坟墓里么
+	PRINTFORML 感到一丝空虚的%ANAME(对象)%投入自己的财产、修葺了这个墓
+	;MONEY -= 3000
+	CALL ADD_MONEY(-1*(3000))
+	CALL COLOR_PRINTW("支付了3000金", カラー_注意)
+ENDIF
+
+
+RETURN 1

@@ -1,0 +1,88 @@
+﻿@KOJO_DAILY_K8_HOBGOBLIN_GANGBANG_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K8_HOBGOBLIN_GANGBANG_RATE(对象)
+#DIM 对象
+RETURN 300
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K8_HOBGOBLIN_GANGBANG_DECISION(对象)
+#DIM 对象
+#DIM ゴブリン
+ゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+
+SIF ゴブリン == -1 || CFLAG:对象:捕虏先 != ゴブリン || CFLAG:对象:所属 == ゴブリン
+	RETURN 0
+
+SIF KDVAR:对象:パチュリー_ケツ
+	RETURN 0
+
+SIF GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_ホフゴブリン)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K8_HOBGOBLIN_GANGBANG_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K8_HOBGOBLIN_GANGBANG(对象)
+#DIM 对象
+#DIM ゴブリン
+ゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+
+PRINTFORMW 「啾啾……啾噜、嗯咕、呼♥」
+PRINTFORML 哥布林们侵犯正在侵犯着浑身赤裸的%ANAME(对象)%
+PRINTFORML %PRONOUN(对象)%跨坐在他们身上、扭动着腰、吸允着突起的那个
+PRINTFORMW 此时此刻、已经完全感受不到平时%ANAME(对象)%身上的知性……
+PRINTFORML 遭到俘虏的%ANAME(对象)%被关入地牢、受尽了凌辱
+PRINTFORML 哥布林们和%PRONOUN(对象)%自己都没有想到、%ANAME(对象)%居然这么快就接受了自己的新身份
+PRINTFORMW 俗话说百闻不如一见。实际体验到的性交快感、远胜于千万本书中所描写的、%PRONOUN(对象)%立刻就沉迷其中
+;SHOW_IMAGE ai_k8_e2_1
+CALL SHOW_IMAGE("ai_k8_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「看招、这样的话又如何、啊♥」
+PRINTFORML 一会儿用柔软的乳房夹住肉棒、一会儿有用丰满的臀部来摩擦
+PRINTFORML 与生俱来的好奇心、即使在落到了如此境地之后、还是发挥着很大的作用
+PRINTFORMW 把从各处学来的各种各样的技巧付诸实践、他们全都非常高兴的样子
+PRINTFORMW 「啊哈♥　小鸡鸡来了、啊、啊♥」
+PRINTFORML 被哥布林粗暴地压着、贯穿秘裂。%PRONOUN(对象)%非但没有抵抗、反而自发地扭动起了腰
+PRINTFORML 那受好奇心和无比强烈的欲望驱使而不停地扭动的身姿，简直就像是哥布林的肉便器
+PRINTFORMW 就像是为了证明这一点、%PRONOUN(对象)%的脖子上被套上了结实的项圈……
+PRINTFORML 
+CALL COLOR_PRINTL(@"%ANAME(对象)%成为了哥布林的肉便器", カラー_注意)
+TRYCALLFORM %SP_COUNTRY_NAME_ENG:特殊势力_ホフゴブリン%_FALLEN_LEAVE_MARK(对象)
+PRINTFORML 
+
+FOR LOCAL, 0, 3
+	CALL FUCK_GANGBANG_SP(对象, GET_SPERM_ID("哥布林"), "哥布林の肉棒", "哥布林", ゴブリン)
+NEXT
+
+KDVAR:对象:パチュリー_ケツ = 1
+SETBIT TALENT:对象:特殊势力陷落系, 特殊势力_ホフゴブリン
+CALL CHANGE_COUNTRY(对象, ゴブリン, 1)
+
+RETURN 1
+

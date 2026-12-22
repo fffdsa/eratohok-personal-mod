@@ -1,0 +1,670 @@
+﻿;─────────────────────────────────────── 
+;●「会いに行く」の开始时
+;─────────────────────────────────────── 
+@KOJO_TRAIN_START_A1_K10
+#DIM レミリア_对象
+#DIM レミリア
+#DIMS レミリア机嫌
+
+レミリア_对象 = MASTER
+レミリア = NAME_TO_CHARA("レミリア")
+レミリア机嫌 = %TOSTR_EMOTION(レミリア)%
+
+;レミリア口上の使用可否设定と初期化
+SIF CFLAG:レミリア:400 == 0
+	CALL KOJO_ASK_RESET_K10
+
+;口上を不使用设定なら戻る
+SIF CFLAG:レミリア:400 == 1
+	RETURN 0
+
+SETCOLOR レミリア_口上カラー
+
+;───────────────────────────────────────
+;○初回
+;───────────────────────────────────────
+IF CFLAG:レミリア:200 == 0
+
+	;会いに行く口上初回呼び出しフラグオン
+	CFLAG:レミリア:200 = 1
+
+	;─────────────────────────────────────
+	;▼虚ろ
+	;─────────────────────────────────────
+	IF TALENT:レミリア:空虚
+		PRINTFORML 「啊……呜……」
+		PRINTFORMDL %ANAME(レミリア)%衣衫凌乱，手脚摊在地上，暗红的眼睛没有一点生气
+		WAIT
+		RESETCOLOR
+		RETURN 0
+	ENDIF
+
+	;─────────────────────────────────────
+	;▼通常初对面
+	;　面识がなく红魔馆メンバーや知人キャラでない场合
+	;─────────────────────────────────────
+	IF !CHECK_K10("面识")
+		;同势力
+		IF CFLAG:レミリア:所属 == CFLAG:(レミリア_对象):所属
+			;レミリア君主
+			IF GET_COUNTRY_BOSS(CFLAG:レミリア:所属) == NAME_TO_CHARA("レミリア")
+				PRINTFORMW 「进来吧」
+				PRINTL
+				PRINTFORM 「是%CALLNAME_K10(レミリア_对象)%啊。我就是这座红魔馆的主人，
+				CALL COLOR_PRINT(@"%NAME_FORMAL(レミリア)%", カラー_赤)
+				PRINTFORML 。高傲的纯血吸血鬼」
+				CALL KOJO_DESCRIPTION_CHARA_K10("容姿１")
+				PRINTL
+				IF HAS_TAG(レミリア_对象, 标签_人类) || IS_TAG_EMPTY(レミリア_对象)
+					PRINTFORML 「凡人的力气虽然微不足道，但我还是稍微期待一下你的表现」
+					PRINTFORML 「要是临阵退缩、只会发抖，我可会毫不犹豫地拿你当诱饵呢」
+				ELSEIF HAS_TAG(レミリア_对象, 标签_地狱)
+					PRINTFORML 「%CALLNAME_K10(レミリア_对象)%也是恶魔吧？同族之间，可别丢人现眼」
+				ELSE
+					PRINTFORML 「不清楚%CSTR:レミリア_对象:8%有什么能耐，但既然到了我麾下，就好好大显身手吧」
+				ENDIF
+				CALL KOJO_DESCRIPTION_CHARA_K10("容姿２")
+				PRINTL
+				PRINTFORML 「呼啊～啊……唔……」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格１")
+				PRINTL
+				PRINTFORML 「话说回来，我睡着的时候馆里有什么动静？捡要紧的说」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格２")
+			;あなた君主
+			ELSEIF GET_COUNTRY_BOSS(CFLAG:レミリア:所属) == レミリア_对象
+				PRINTFORMW 「可以进来」
+				PRINTL
+				PRINTFORM 「%CALLNAME_K10(レミリア_对象)%，这座城如今是你当家做主呢。——我是
+				CALL COLOR_PRINT(@"%NAME_FORMAL(レミリア)%", カラー_赤)
+				PRINTFORML ，高傲的纯血吸血鬼」
+				CALL KOJO_DESCRIPTION_CHARA_K10("容姿１")
+				PRINTL
+				PRINTFORML 「既然把我也卷了进来，我就期待你能干出一番大事，姑且助你一臂之力吧」
+				CALL KOJO_DESCRIPTION_CHARA_K10("容姿２")
+				PRINTL
+				PRINTFORML 「呼啊～啊……哈啊……」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格１")
+				PRINTL
+				PRINTFORML 「话说回来，你手底下那些人近来怎么样？除了军报，也捡点有意思的说」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格２")
+			;ともに士官
+			ELSE
+				PRINTFORMW 「进来吧」
+				PRINTL
+				PRINTFORML 「哎，你是谁啊？」
+				PRINTFORM 「……哼嗯，原来是%CALLNAME_K10(レミリア_对象)%啊。——记好了，我是
+				CALL COLOR_PRINT(@"%NAME_FORMAL(レミリア)%", カラー_赤)
+				PRINTFORML ，高傲的纯血吸血鬼」
+				CALL KOJO_DESCRIPTION_CHARA_K10("容姿１")
+				PRINTL
+				IF HAS_TAG(レミリア_对象, 标签_人类) || IS_TAG_EMPTY(レミリア_对象)
+					PRINTFORML 「虽说不知道你这个人类能派上多少用场，但既然同在一个阵营，就多卖点力气吧」
+					PRINTFORML 「要是成天畏畏缩缩，上了战场迟早被同僚当弃子扔出去」
+				ELSEIF HAS_TAG(レミリア_对象, 标签_地狱)
+					PRINTFORML 「你身上也有恶魔的气息呢。接下来的战事里，可别辱没了这份血统」
+				ELSE
+					PRINTFORML 「不清楚%CSTR:レミリア_对象:8%擅长什么，但既然共事，就让我见识一下你的本事吧」
+				ENDIF
+				CALL KOJO_DESCRIPTION_CHARA_K10("容姿２")
+				PRINTL
+				PRINTFORML 「呼啊～啊……唔……」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格１")
+				PRINTL
+				PRINTFORML 「对了，我睡着的这段时间外头有什么风声？捡轻快的讲」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格２")
+			ENDIF
+		;违势力
+		ELSE
+			;レミリア君主
+			IF GET_COUNTRY_BOSS(CFLAG:レミリア:所属) == NAME_TO_CHARA("レミリア")
+				PRINTFORMW 「进来吧」
+				PRINTL
+				PRINTFORM 「是%CALLNAME_K10(レミリア_对象)%啊。我是这座红魔馆的城主，
+				CALL COLOR_PRINT(@"%NAME_FORMAL(レミリア)%", カラー_赤)
+				PRINTFORML 。高傲的纯血吸血鬼」
+				CALL KOJO_DESCRIPTION_CHARA_K10("容姿１")
+				PRINTL
+				IF HAS_TAG(レミリア_对象, 标签_人类) || IS_TAG_EMPTY(レミリア_对象)
+					PRINTFORML 「凡人的手段往往有限。不过看在特意来访的份上，我就勉强听听你的合作意向吧」
+					PRINTFORML 「可要是毫无胆识、一见我就两腿发软，那还不如趁早去当饵食」
+				ELSEIF HAS_TAG(レミリア_对象, 标签_地狱)
+					PRINTFORML 「%CALLNAME_K10(レミリア_对象)%也是恶魔吧？外来同族的协助，我倒不是不能考虑」
+				ELSE
+					PRINTFORML 「不清楚%CSTR:レミリア_对象:8%有几分斤两，我会姑且看看你的表现」
+				ENDIF
+				CALL KOJO_DESCRIPTION_CHARA_K10("容姿２")
+				PRINTL
+				PRINTFORML 「呼啊～啊……嗯……」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格１")
+				PRINTL
+				PRINTFORML 「话说回来，你专程跑这一趟，总不会是为了看我刚睡醒的样子吧？说正事」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格２")
+
+			;あなた君主
+			ELSEIF GET_COUNTRY_BOSS(CFLAG:レミリア:所属) == レミリア_对象
+				PRINTFORMW 「可以进来」
+				PRINTL
+				PRINTFORM 「%CALLNAME_K10(レミリア_对象)%，别家势力的主君居然亲自跑过来了啊。——我是
+				CALL COLOR_PRINT(@"%NAME_FORMAL(レミリア)%", カラー_赤)
+				PRINTFORML ，高傲的纯血吸血鬼」
+				CALL KOJO_DESCRIPTION_CHARA_K10("容姿１")
+				PRINTL
+				PRINTFORML 「既然你亲自登门，我会多留心几分。后续的交涉可别让我扫兴」
+				CALL KOJO_DESCRIPTION_CHARA_K10("容姿２")
+				PRINTL
+				PRINTFORML 「呼啊～啊……唔……」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格１")
+				PRINTL
+				PRINTFORML 「谈条件之前，先说说你亲自登门的理由。我可没兴趣陪你干坐」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格２")
+			;共に士官
+			ELSE
+				PRINTFORMW 「进来吧」
+				PRINTL
+				PRINTFORML 「哎，你是从哪个阵营溜过来的？」
+				PRINTFORM 「……哼嗯。%CALLNAME_K10(レミリア_对象)%吗。——记好了，我是
+				CALL COLOR_PRINT(@"%NAME_FORMAL(レミリア)%", カラー_赤)
+				PRINTFORML ，高傲的纯血吸血鬼」
+				CALL KOJO_DESCRIPTION_CHARA_K10("容姿１")
+				PRINTL
+				IF HAS_TAG(レミリア_对象, 标签_人类) || IS_TAG_EMPTY(レミリア_对象)
+					PRINTFORML 「外来的人类士官跑到我地盘上来，拿不出像样的诚意，我可不介意拿你喂蝙蝠」
+				ELSEIF HAS_TAG(レミリア_对象, 标签_地狱)
+					PRINTFORML 「同为恶魔，各为其主也无所谓。就看你在交涉桌上能拿出什么筹码了」
+				ELSE
+					PRINTFORML 「不清楚%CSTR:レミリア_对象:8%究竟有何打算，我会拭目以待的」
+				ENDIF
+				CALL KOJO_DESCRIPTION_CHARA_K10("容姿２")
+				PRINTL
+				PRINTFORML 「呼啊～啊……唔……」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格１")
+				PRINTL
+				PRINTFORML 「军务稍后再说。先讲清楚，你跑到我地盘上来做什么」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格２")
+			ENDIF
+		ENDIF
+	;─────────────────────────────────────
+	;▼通常初对面ではない
+	;　面识があるまたは红魔馆メンバーや知人キャラの场合
+	;─────────────────────────────────────
+	ELSE
+		;同势力
+		IF GET_COUNTRY_BOSS(CFLAG:レミリア:所属) == GET_COUNTRY_BOSS(CFLAG:(レミリア_对象):所属)
+			;亲しい知り合い
+			IF CHECK_K10("红魔馆", レミリア_对象)
+				PRINTFORMW 「进来吧」
+				PRINTL
+				PRINTFORML 「是%CALLNAME_K10(レミリア_对象)%啊，来得正好，我才刚睡醒呢」
+				PRINTFORML 「顺手去帮我把换洗的衣服拿过来吧」
+				PRINTFORML 「外头那些家伙抢地盘的游戏好像已经开打了。不过赢家只会是我」
+				PRINTFORMDW 见是自家人，%ANAME(レミリア)%毫无戒备地舒展了身子
+				PRINTL
+				PRINTFORML 「呼啊～啊……嗯……」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格１")
+				PRINTL
+				PRINTFORML 「喂，我不在的时候你在忙什么？」
+				PRINTFORMDL %ANAME(レミリア)%冲你歪了歪脑袋，笑得很孩子气
+			;レミリア君主
+			ELSEIF GET_COUNTRY_BOSS(CFLAG:レミリア:所属) == NAME_TO_CHARA("レミリア")
+				PRINTFORMW 「进来吧」
+				PRINTL
+				PRINTFORML 「哎呀，欢迎来到我的城堡，%CALLNAME_K10(レミリア_对象)%」
+				PRINTFORML 「形式上再报一次家门吧——我是这座城的主人%NAME_FORMAL(レミリア)%，高傲的纯血吸血鬼」
+				IF KDVAR:レミリア:レミリア_レミリアからの劝诱
+					PRINTFORML 「既然是我亲自点名招揽来的，就好好大显身手吧。留在我身边能见识到不少稀世奇珍」
+				ELSE
+					PRINTFORML 「懂得主动跑来向我请安，这份礼数倒还算可嘉」
+					PRINTFORML 「虽然还不清楚你的上限，接下来就全力为我效力吧」
+				ENDIF
+				CALL KOJO_DESCRIPTION_CHARA_K10("氛围气")
+				PRINTL
+				IF KDVAR:レミリア:レミリア_レミリアからの劝诱
+					PRINTFORML 「话说回来，刚入夜就特意找上门，你倒是积极」
+				ENDIF
+				PRINTFORML 「呼啊～啊……唔……」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格１")
+				PRINTL
+				PRINTFORML 「喂，军中近来有什么有意思的？讲来给我解解闷」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格２")
+			;あなた君主
+			ELSEIF GET_COUNTRY_BOSS(CFLAG:レミリア:所属) == レミリア_对象
+				PRINTFORMW 「可以进来」
+				PRINTL
+				PRINTFORML 「原来你就是这座城的主人啊」
+				PRINTFORML 「我是%NAME_FORMAL(レミリア)%，高傲的纯血吸血鬼」
+				PRINTFORML 「既然是你领头，我倒是期待你能掀起什么波澜，接下来的行动我也会出力的」
+				CALL KOJO_DESCRIPTION_CHARA_K10("氛围气")
+				PRINTL
+				PRINTFORML 「呼啊～啊……唔……」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格１")
+				PRINTL
+				PRINTFORML 「话说在前头，最近有什么新鲜事就赶紧说说，我正想听点轻快的」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格２")
+			;他
+			ELSE
+				PRINTFORMW 「进来吧」
+				PRINTL
+				PRINTFORML 「哎呀，欢迎，%CALLNAME_K10(レミリア_对象)%」
+				PRINTFORML 「形式上再打个招呼吧，我是%NAME_FORMAL(レミリア)%，高傲的纯血吸血鬼」
+				PRINTFORML 「接下来的配合作战，我可会好好盯着你的表现」
+				CALL KOJO_DESCRIPTION_CHARA_K10("氛围气")
+				PRINTL
+				PRINTFORML 「话说回来，刚入夜就特地登门，还真是难得呢」
+				PRINTFORML 「呼啊～啊……嗯……」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格１")
+				PRINTL
+				PRINTFORML 「喂，最近馆里有什么动静？」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格２")
+			ENDIF
+		;同盟
+		ELSEIF CHECK_COUNTRY_RELATION_F(CFLAG:レミリア_对象:所属, CFLAG:レミリア:所属) >= 2
+			;亲しい知り合い
+			IF CHECK_K10("红魔馆", レミリア_对象)
+				PRINTFORMW 「进来吧」
+				PRINTL
+				PRINTFORML 「%CALLNAME_K10(レミリア_对象)%，你怎么跑到外面的阵营去了？」
+				PRINTFORML 「不过听说你拉了一批帮手跟我们结盟，这笔账就先不跟你算了」
+				PRINTFORML 「这圈地争霸的游戏虽然开场了，最后的赢家只会是我呢」
+				PRINTFORMDW 见是熟人登门，%ANAME(レミリア)%毫无防备地倚在扶手上
+				PRINTL
+				PRINTFORML 「呼啊～啊……唔……」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格１")
+				PRINTL
+				PRINTFORML 「既然特批你可以在馆里自由走动，作为交换，讲讲你们那边最近的事」
+				PRINTFORMDL %ANAME(レミリア)%侧着头看你，笑得又任性又天真
+			;レミリア君主
+			ELSEIF GET_COUNTRY_BOSS(CFLAG:レミリア:所属) == NAME_TO_CHARA("レミリア")
+				PRINTFORMW 「进来吧」
+				PRINTL
+				PRINTFORML 「哎呀，欢迎来到红魔馆，同盟势力的%CALLNAME_K10(レミリア_对象)%。两家的联手我很期待」
+				PRINTFORML 「天黑刚起就特意跑来拜会，倒还懂规矩」
+				PRINTFORML 「重新宣告一次，我是这座城堡的主人%NAME_FORMAL(レミリア)%，高傲的纯血吸血鬼」
+				CALL KOJO_DESCRIPTION_CHARA_K10("氛围气")
+				PRINTL
+				PRINTFORML 「呼啊～啊……嗯……」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格１")
+				PRINTL
+				PRINTFORML 「你们那边近来有什么动向？不必是军报，讲点我感兴趣的」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格２")
+			;他
+			ELSE
+				PRINTFORMW 「进来吧」
+				PRINTL
+				PRINTFORML 「哎呀，欢迎，盟军的%CALLNAME_K10(レミリア_对象)%。接下来的合作可要好好干」
+				PRINTFORML 「刚入夜就赶过来，看来你们那边也很重视盟约呢」
+				PRINTFORML 「再次说明一下，我是这座馆的主人%NAME_FORMAL(レミリア)%，高傲的纯血吸血鬼」
+				CALL KOJO_DESCRIPTION_CHARA_K10("氛围气")
+				PRINTL
+				PRINTFORML 「呼啊～啊……唔……」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格１")
+				PRINTL
+				PRINTFORML 「你们那边最近有什么值得一听的消息？」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格２")
+			ENDIF
+		;违势力
+		ELSE
+			;亲しい知り合い
+			IF CHECK_K10("红魔馆", レミリア_对象)
+				PRINTFORMW 「进来吧」
+				PRINTL
+				PRINTFORML 「%CALLNAME_K10(レミリア_对象)%，你怎么跑到敌对阵营去了？」
+				PRINTFORML 「赶紧从我眼前消失好不好？你现在是敌方的人，哪有跑来串门的道理」
+				PRINTFORML 「外头的地盘争夺战已经拉开架势，横竖最后都是我赢」
+				PRINTFORMDW 虽是敌对阵营的旧识，%ANAME(レミリア)%却没什么真敌意，一副满不在乎的样子
+				PRINTL
+				PRINTFORML 「呼啊～啊……唔……」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格１")
+				PRINTL
+				PRINTFORML 「既然赖着不走，那就说点有意思的逗我开心。够好笑的话，说不定就放你一马」
+				PRINTFORMDL %ANAME(レミリア)%歪着小脑袋打量你，一脸天真又蛮不讲理的神气
+			;レミリア君主
+			ELSEIF GET_COUNTRY_BOSS(CFLAG:レミリア:所属) == NAME_TO_CHARA("レミリア")
+				PRINTFORML 「进来吧」
+				PRINTFORML 「哎呀，敌对势力的使者居然亲自跑到我地盘上来了呢，%CALLNAME_K10(レミリア_对象)%」
+				PRINTFORML 「既然登门了，那就正式挑明身份——我是这座红魔馆的主人%NAME_FORMAL(レミリア)%，高傲的纯血吸血鬼」
+				PRINTFORML 「开门见山地说，你现在可以滚出去了吧？身处敌对阵营，谁准你大刺刺站这儿」
+				CALL KOJO_DESCRIPTION_CHARA_K10("氛围气")
+				PRINTL
+				PRINTFORML 「呼啊～啊……哈啊……」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格１")
+				PRINTL
+				PRINTFORML 「要还有不想走的由头，就拿出点真能让我提起兴致的情报来，否则别怪我直接叫人送客」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格２")
+			;他
+			ELSE
+				PRINTFORML 「进来吧」
+				PRINTFORML 「哎呀，敌对阵营的人居然敢直接找上门来，胆子不小，%CALLNAME_K10(レミリア_对象)%」
+				PRINTFORML 「重新报一下名号，我是%NAME_FORMAL(レミリア)%，高傲的纯血吸血鬼」
+				PRINTFORML 「既然是敌非友，趁我还没改主意赶紧走人如何？到底是打什么鬼主意才摸到这里的」
+				CALL KOJO_DESCRIPTION_CHARA_K10("氛围气")
+				PRINTL
+				PRINTFORML 「呼啊～啊……唔……」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格１")
+				PRINTL
+				PRINTFORML 「不打算乖乖退出去的话，就讲讲你凭什么敢摸到我地盘上来」
+				CALL KOJO_DESCRIPTION_CHARA_K10("性格２")
+			ENDIF
+		ENDIF
+	ENDIF
+
+;───────────────────────────────────────
+;○二回目以降
+;───────────────────────────────────────
+ELSE
+
+	;─────────────────────────────────────
+	;▼虚ろ
+	;─────────────────────────────────────
+	IF TALENT:レミリア:空虚
+		PRINTFORML 「啊……呜……」
+		PRINTFORMDL %ANAME(レミリア)%衣衫不整地歪坐在那里，手脚摊开着，一动不动
+		WAIT
+		RESETCOLOR
+		RETURN 0
+	ENDIF
+
+	;─────────────────────────────────────
+	;▼通常
+	;─────────────────────────────────────
+	IF CHECK_K10("陷落", レミリア_对象)
+		IF GROUPMATCH(レミリア机嫌, "恨", "怒", "愤", "郁", "悲", "忧", "狂", "恐", "怯")
+			PRINTDATAL
+				DATAFORM 「快点进来。……真是慢死了」
+				DATAFORM 「快点进来。……害我等得都没耐心了」
+				DATAFORM 「进来吧。……拖到现在才来，我都快无聊透顶了」
+				DATAFORM 「进来吧。……你这脚步可真是慢吞吞的呢」
+			ENDDATA
+			PRINTDATAL
+				DATAFORM 「今天醒来之后，脑子就一直清醒得烦人」
+				DATAFORM 「刚才到底跑去见谁了？」
+				DATAFORM 「要是没有%CALLNAME_K10(レミリア_对象)%在，今晚可完全算不上开始呢」
+				DATAFORM 「刚才做了一个让人讨厌的噩梦」
+			ENDDATA
+			PRINTDATAL
+				DATAFORM 「到这边来，老老实实坐下」
+				DATAFORM 「我已经让咲夜去沏人类喝的红茶了，快点坐过来」
+				DATAFORM 「每天都得乖乖把脸凑过来让我看个够」
+				DATAFORM 「那些客套的问候就免了，直接坐到我身边来」
+			ENDDATA
+		ELSE
+			PRINTDATAL
+				DATAFORM 「可以进来。……早安，%CALLNAME_K10(レミリア_对象)%」
+				DATAFORM 「可以进来。……早安，总算是等到你了」
+				DATAFORM 「进来吧。……我刚好醒过来呢」
+				DATAFORM 「进来吧。……今天心情如何？」
+			ENDDATA
+			PRINTDATAL
+				DATAFORM 「呐，%CALLNAME_K10(レミリア_对象)%，有没有带什么有趣的故事来？」
+				DATAFORM 「刚才你不在，我一个人闲得发慌呢」
+				DATAFORM 「早餐难道打算把你的血分给我喝吗？……猜错了？」
+			ENDDATA
+			PRINTDATAL
+				DATAFORM 「天色一暗下来，我就想立刻见到你呢」
+				DATAFORM 「我已经让咲夜去准备人类喝的红茶了，快过来坐」
+				DATAFORM 「每天都必须让我好好看看你，听到了吗？」
+				DATAFORM 「快点，到我身边来」
+			ENDDATA
+		ENDIF
+	ELSEIF CFLAG:レミリア:好感度 >= 500
+		IF GROUPMATCH(レミリア机嫌, "恨", "怒", "愤", "郁", "悲", "忧", "狂", "恐", "怯")
+			PRINTDATAL
+				DATAFORM 「进来吧。来得也太晚了」
+				DATAFORM 「进来吧。我都等得不耐烦了」
+			ENDDATA
+			PRINTDATAL
+				DATAFORM 「今天醒得太早，现在头还疼着呢」
+				DATAFORM 「刚刚做了个相当糟糕的噩梦」
+			ENDDATA
+			PRINTDATAL
+				DATAFORM 「已经叫人去泡人类能喝的红茶了，快点过来」
+				DATAFORM 「每天都得给我按时露面才行」
+			ENDDATA
+		ELSE
+			PRINTDATAL
+				DATAFORM 「进来吧。早安，%CALLNAME_K10(レミリア_对象)%」
+				DATAFORM 「进来吧。你终于过来了」
+				DATAFORM 「进来吧。今天过得怎么样？」
+			ENDDATA
+			PRINTDATAL
+				DATAFORM 「呐，%CALLNAME_K10(レミリア_对象)%，有什么新鲜事讲给我听听吗？」
+				DATAFORM 「你不在的时候，馆里可真够无聊的」
+				DATAFORM 「今天的早点，是要把你的血献给我吗？」
+			ENDDATA
+			PRINTDATAL
+				DATAFORM 「太阳一落山，我就想快点见到你」
+				DATAFORM 「让人类能喝的红茶准备好了，快到这边来坐」
+				DATAFORM 「每天都得按时来我面前露脸」
+				DATAFORM 「动作快点，坐到我旁边来」
+			ENDDATA
+		ENDIF
+	ELSE
+		PRINTDATA
+			DATAFORM 「%CALLNAME_K10(レミリア_对象)%？
+			DATAFORM 「%CALLNAME_K10(レミリア_对象)%。
+		ENDDATA
+		PRINTDATAL
+			DATAFORM 找我有什么事？……算了，讲点有趣的事来听听吧」
+			DATAFORM 今天又想做什么？」
+			DATAFORM 正好闲着无聊呢」
+		ENDDATA
+	ENDIF
+	IF CHECK_K10("陷落", レミリア_对象)
+		PRINTFORMDL 顺着她的意思，%ANAME(レミリア_对象)%在红丝绒沙发上坐下，%ANAME(レミリア)%熟练地爬上了你的膝头
+		;咲夜さんが同じ势力にいれば姿は见せずに红茶を淹れる
+		IF CFLAG:(NAME_TO_CHARA("咲夜")):所属 == CFLAG:(NAME_TO_CHARA("レミリア")):所属
+			WAIT
+			PRINTL
+			PRINTFORMDL %ANAME(レミリア)%在你膝上坐好，得意洋洋地摇响了手里的黄铜手铃
+			PRINTFORMDL 铃声还没散，桌上已经多了一壶热红茶和三层点心架
+			WAIT
+			PRINTL
+			PRINTFORML 「可别不小心把我那份吃进嘴里。我倒是不介意，但我那份茶点的原料可是人类呢」
+			PRINTFORML 「吃你面前那份吧。咲夜做人类食物也是无可挑剔的」
+			PRINTFORMDL 吸血鬼把手铃搁在沙发边，端起骨瓷茶杯，惬意地笑了
+		ENDIF
+	ELSEIF CFLAG:レミリア:好感度 >= 500
+		PRINTFORMDL %ANAME(レミリア)%整个人趴在带洛可可雕花的红沙发上
+		PRINTFORMDL 她只把脸转向这边，背后那对小蝙蝠翅膀和双脚百无聊赖地一上一下扑腾着
+	ELSE
+		PRINTFORMDL %ANAME(レミリア)%双手撑在马卡龙圆凳两侧坐着，晃着腿，闲得发慌
+	ENDIF
+ENDIF
+
+WAIT
+RESETCOLOR
+RETURN 0
+
+;───────────────────────────────────────
+;●「会いに行く」初回用の描写まとめ
+;───────────────────────────────────────
+@KOJO_DESCRIPTION_CHARA_K10(表示テキスト)
+#DIMS 表示テキスト
+#DIM レミリア
+
+レミリア = NAME_TO_CHARA("レミリア")
+
+IF 表示テキスト == "容姿１"
+	PRINTFORMDL 她穿着一袭高腰宽摆荷叶边洋装，微卷的淡蓝短发压在略显宽大的粉色软帽下，帽檐系着一朵鲜红的蝴蝶结
+	PRINTFORMDL 这身打扮让她像个维多利亚时代的贵族孩童，搭在肩头的发丝在夜色下泛着银白
+	PRINTFORMDW 只有背后那对黑色蝠翼随动作微微舒展，提醒你她不是凡人
+
+ELSEIF 表示テキスト == "容姿２"
+	PRINTFORMDL 单看外表，她只是个不到十岁孩子大小的少女，五官精致稚嫩
+	PRINTFORMDW 但她抬眼看过来时，那双深红的眼睛锐利得很，和幼小的外表完全不搭
+
+ELSEIF 表示テキスト == "氛围气"
+	PRINTFORMDW 她看过来的深红眼睛里带着打量猎物的从容，与稚嫩的外表反差极大
+
+ELSEIF 表示テキスト == "性格１"
+	PRINTFORMDW %PRONOUN(レミリア)%像猫一样伸了个懒腰，也没抬手掩嘴，大大方方打了个呵欠
+
+ELSEIF 表示テキスト == "性格２"
+	PRINTFORMDL 说完，%ANAME(レミリア)%偏过头，笑得天真烂漫
+
+ENDIF
+
+RETURN
+
+;───────────────────────────────────────
+;●「会いに行く」の终了时
+;───────────────────────────────────────
+@KOJO_TRAIN_END_A1_K10
+#DIM レミリア_对象
+#DIM レミリア
+#DIMS レミリア机嫌
+
+レミリア_对象 = MASTER
+レミリア = NAME_TO_CHARA("レミリア")
+レミリア机嫌 '= TOSTR_EMOTION(レミリア)
+
+;口上を不使用设定なら戻る
+SIF CFLAG:レミリア:400 == 1
+	RETURN 0
+
+SETCOLOR レミリア_口上カラー
+
+PRINTL
+
+;───────────────────────────────────────
+;行动不能
+;───────────────────────────────────────
+;离脱济み
+IF TCVAR:レミリア:53 > 1
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+IF TALENT:レミリア:空虚
+	PRINTFORML 「呜……嗯……」
+	PRINTFORMDL %ANAME(レミリア)%目光空洞地瘫在原地，对周围毫无反应
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;醉い限界 离脱判定时はCALL KOJO_EVENT(LOCAL:0, 32)
+IF TCVAR:レミリア:53 == 1
+	PRINTFORML 「……呜……已经……喝不下了啦……」
+	PRINTFORMDL 喝醉的%ANAME(レミリア)%趴倒在软榻上，嘟囔着睡死过去
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;快感のあまり气绝
+IF TCVAR:レミリア:52 || BASE:レミリア:气力 <= 300
+	PRINTFORML 「……哈啊❤ 呜……」
+	PRINTFORMDL %ANAME(レミリア)%瘫软着，手脚偶尔抽动一下，嘴角挂着失神的笑
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;疲劳による行动不能
+IF TCVAR:レミリア:51
+	PRINTFORML 「呼……嗯……」
+	PRINTFORMDL 耗尽力气的%ANAME(レミリア)%一脸疲倦，安静地睡了过去
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;不机嫌
+SELECTCASE レミリア机嫌
+	CASE "恨", "怒", "愤"
+		IF PALAM:レミリア:怒主 <= PALAM:レミリア:怒外
+			PRINTFORML 「连%CALLNAME_K10(レミリア_对象)%也打算扔下我直接走人了吗」
+		ELSE
+			PRINTFORML 「今天我可一口血都不会赏给你，赶紧退下吧」
+		ENDIF
+		WAIT
+		RESETCOLOR
+		RETURN 0
+	CASE "郁", "悲", "忧"
+		IF PALAM:レミリア:哀主 <= PALAM:レミリア:哀外
+			PRINTFORML 「退下吧。反正就算冲着%CALLNAME_K10(レミリア_对象)%抱怨也无济于事」
+		ELSE
+			PRINTFORML 「无聊的话，回去不就好了？」
+		ENDIF
+		WAIT
+		RESETCOLOR
+		RETURN 0
+	CASE "狂", "恐", "怯"
+		IF PALAM:レミリア:怖主 <= PALAM:レミリア:怖外
+			PRINTFORML 「你打算留我一个人在这？……哼，我才没有在害怕呢」
+		ELSE
+			PRINTFORML 「…………」
+		ENDIF
+		WAIT
+		RESETCOLOR
+		RETURN 0
+ENDSELECT
+
+;既成事实获得后に一度だけ表示
+;Ｈした
+IF CFLAG:レミリア:200 < 4 && TALENT:合意
+	CFLAG:レミリア:200 = 4
+	PRINTFORML 「呜……嗯。原来和人类做这种事，是这种感觉啊」
+	WAIT
+	RESETCOLOR
+	RETURN 0
+
+;陷落济み
+ELSEIF CFLAG:200 < 3 && TALENT:恋人
+	CFLAG:レミリア:200 = 3
+	PRINTFORML 「从今往后，你可就是完全属于我的东西了」
+	WAIT
+	RESETCOLOR
+	RETURN 0
+
+;キスした
+ELSEIF CFLAG:レミリア:200 < 2 && CFLAG:250 == 1
+	CFLAG:レミリア:200 = 2
+	PRINTFORML 「我已经做好接纳你的准备了，可别让我失望」
+	WAIT
+	RESETCOLOR
+	RETURN 0
+
+ENDIF
+
+;押し倒しや诱いでＨが发生した
+IF FLAG:ウフフフラグ
+	IF CFLAG:レミリア:好感度 >= 800
+		PRINTDATAL
+			DATAFORM 「晚安，%CALLNAME_K10(レミリア_对象)%。祝你有个好梦」
+		ENDDATA
+	ELSE
+		PRINTDATAL
+			DATAFORM 「窗外可还是月明星稀的深夜呢，这就打算去睡了？」
+			DATAFORM 「今晚要不要试着稍微越过界限呢？」
+			DATAFORM 「就这么留下来过夜不也挺好」
+		ENDDATA
+	ENDIF
+
+;Ｈ发生しなかった
+ELSE
+	IF CFLAG:レミリア:好感度 >= 500
+		PRINTDATAL
+			DATAFORM 「这就准备回去了吗？」
+			DATAFORM 「这就打算走了？真让人扫兴」
+		ENDDATA
+	ELSE
+		PRINTDATAL
+			DATAFORM 「嗯。你可以退下了」
+			DATAFORM 「可以了，改天再来吧」
+			DATAFORM 「今天倒也算勉强帮我打发了点无聊时间呢」
+		ENDDATA
+	ENDIF
+
+	WAIT
+	RESETCOLOR
+	RETURN 0
+
+ENDIF
+
+;─────────────────────────────────────── 
+;●终了
+;─────────────────────────────────────── 
+RESETCOLOR
+RETURN 0
+

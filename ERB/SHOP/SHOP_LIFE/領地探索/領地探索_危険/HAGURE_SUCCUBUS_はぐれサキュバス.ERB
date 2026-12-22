@@ -1,0 +1,77 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_HAGURE_SUCCUBUS_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_HAGURE_SUCCUBUS_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_HAGURE_SUCCUBUS(对象)
+#DIM 对象
+
+PRINTFORML 在村子外面遇见了流浪的魅魔
+PRINTFORMW 她看见%ANAME(对象)%后舔著嘴唇放出了淫气
+PRINTFORML 怎么办？
+PRINTFORML 
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "武斗"))
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "防卫"))
+CALL ASK_MULTI("拔剣" ,"用毅力忍耐" ,"委身于她")
+IF RESULT == 2
+	PRINTFORMW 无法抵达强烈的淫气只能委身于她…
+ELSEIF RESULT == 0
+	PRINTFORMW %ANAME(对象)%拔出剑打算打倒她
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORMW ・
+	IF LIMIT(ABL:对象:武斗, 40, 90) > RAND:100
+		PRINTFORML %ANAME(对象)%非常出色的消灭了魅魔
+		PRINTFORMW 因为忍耐住了魅魔的淫气感觉自己的性技变得精通了
+		CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:80 + 10, 1)
+		CALL FUCK(对象, "性技")
+		RETURN 1
+	ELSE
+		PRINTFORMW 输给了比想象中还要强的魅魔…
+	ENDIF
+ELSEIF RESULT == 1
+	PRINTFORMW 为了不输给淫气而竭尽全力的忍耐著
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORMW ・
+	IF LIMIT(ABL:对象:防卫, 40, 90) > RAND:100
+		PRINTFORMW %ANAME(对象)%成功的忍耐住了魅魔的诱惑
+		PRINTFORMW 因为忍耐住了魅魔的淫气感觉自己的性技变得精通了
+		CALL PRINT_ADD_EXP(对象, "防卫经验值",RAND:80 + 10, 1)
+		CALL FUCK(对象, "性技")
+		RETURN 1
+	ELSE
+		PRINTFORMW 但是难以抗拒淫魔的诱惑…
+	ENDIF
+ENDIF
+PRINTFORML 
+IF IS_MALE(对象) || (HAS_PENIS(对象) && RAND:2 == 0)
+	PRINTFORML 被拖到阴暗处的%ANAME(对象)%被魅魔逆强奸了
+	PRINTFORML 她跨坐在%ANAME(对象)%身上激烈地扭动着那丰满的肉体并巧妙地进攻著那勃起的肉棒
+	PRINTFORML 完全无法抵抗那如同生物般蠢动的膣穴、前所未有的快感袭向了肉竿全体和龟头
+	PRINTFORMW 即使射了一两次她也完全没有放开的意思、直到被榨干之后她才刚刚满足了
+	CALL FUCK(对象, "性技, 性交, Ｃ, 射精, Ｖ插入" + (IS_FEMALE(对象) ? ", Ｂ, Ｖ, 百合" # "") , "童贞丧失, 接吻丧失", 0, "魅魔的嘴唇", "", "魅魔的膣穴", "败北后的强奸")
+ELSE
+	PRINTFORML 从阴暗处传来了%ANAME(对象)%和魅魔那淫靡的喘息声
+	PRINTFORML 无法违抗她那精妙的指技、%ANAME(对象)%很快就全身松软了
+	PRINTFORML 秘贝紧贴在一起啾噜♥啾噜♥摩擦的时候、在那传遍全身的令人麻痹的快感都会娇喘出来
+	PRINTFORMW 那令全身溶化般的浓厚的百合性爱让%ANAME(对象)%无法抵抗只能委身于魅魔
+	CALL FUCK(对象, "性技, 性交, Ｃ, Ｂ, Ｖ, 百合", "接吻丧失", 0, "魅魔的嘴唇", "", "", "强奸")
+ENDIF
+PRINTFORML 
+PRINTFORMW 最后魅魔满足的离开了
+
+RETURN 1

@@ -1,0 +1,142 @@
+﻿;-------------------------------------------------
+;「特殊势力と外交する」
+;-------------------------------------------------
+@Colonial_Office_COMMUNICATE_SP_COUNTRY
+#DIM サキュバス
+#DIM ホフゴブリン
+#DIM 外来人
+#DIM 触手
+#DIM 外交对象
+#DIM 连邦ナンバー
+#DIM 连邦构成国, MAX_COUNTRY
+VARSET 连邦构成国
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			连邦ナンバー = LOCAL:0
+			BREAK
+		ENDIF
+	NEXT
+NEXT
+
+サキュバス = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_サキュバス))
+ホフゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+外来人 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_外来人)
+触手 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手)
+
+SIF IS_SP_COUNTRY_IN_UNION:连邦ナンバー:3 == 1
+	IS_RESEARCH_AGREEMENT_WITH_SP:(CFLAG:MASTER:所属) = 1
+
+PRINTFORML 因为通过研究了解到了特殊势力的真实情况，我们可以跟他们进行秘密的外交
+;TranslatedMark 研究によってその实态を理解することができた特殊势力と秘密外交を行えます
+PRINTFORML 但是一旦事情败露，就会引起其他势力的高度警惕…
+;TranslatedMark 但し事が明らかとなれば他势力は强く警戒することでしょう…
+CALL SINGLE_DRAWLINE
+PRINTL
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF IS_SP_COUNTRY(LOCAL:0) && LOCAL:0 > 0 && VASSAL_TYPE:(LOCAL:0) == 0 && IS_TREATY_UNI:(LOCAL:0) != 1
+		IF LOCAL:0 == サキュバス && RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:(CFLAG:MASTER:所属):6 == 1 && IS_SP_COUNTRY_IN_UNION:连邦ナンバー:6 == 0
+			SETCOLOR COUNTRY_COLOR:(LOCAL:0)
+			PRINTBUTTON " [　　　　　保护梦魔]", LOCAL:0
+			;TranslatedMark [　サキュバスを保护する]
+			RESETCOLOR
+			PRINTL
+		ELSEIF LOCAL:0 == ホフゴブリン && RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:(CFLAG:MASTER:所属):2 == 1 && IS_SP_COUNTRY_IN_UNION:连邦ナンバー:2 == 0
+			SETCOLOR COUNTRY_COLOR:(LOCAL:0)
+			PRINTBUTTON " [　　　　保护哥布林]", LOCAL:0
+			;TranslatedMark [ホフゴブリンを保护する]
+			RESETCOLOR
+			PRINTL
+		ELSEIF LOCAL:0 == 外来人 && RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:(CFLAG:MASTER:所属):3 == 1 && IS_SP_COUNTRY_IN_UNION:连邦ナンバー:3 == 0
+			SETCOLOR COUNTRY_COLOR:(LOCAL:0)
+			PRINTBUTTON " [　和外来人合作研究]", LOCAL:0
+			;TranslatedMark [　外来人と研究提携する]
+			RESETCOLOR
+			PRINTL
+		ENDIF
+	ENDIF
+NEXT
+PRINTBUTTON " 0[　　　　　　　取消]", 0
+;TranslatedMark 0[　　　　　　　　　戻る]
+
+$INPUT_LOOP1
+INPUT
+
+IF RESULT == 0
+	RETURN 0
+ELSEIF IS_SP_COUNTRY(RESULT)
+	外交对象 = RESULT
+ELSE
+	GOTO INPUT_LOOP1
+ENDIF
+
+PRINTFORML 现在的国库资金　　< {MONEY:(CFLAG:MASTER:所属)} >
+;TranslatedMark @"现在の国库资金　　[ {MONEY:(CFLAG:MASTER:所属)} ]"
+PRINTFORML 要进行资金援助的话需要国库资金20,000
+;TranslatedMark 资金援助のために国库资金20,000必要です
+
+IF MONEY:(CFLAG:MASTER:所属) < 20000
+	PRINTFORMW 资金不足
+	;TranslatedMark 不足しています
+	RETURN
+ELSE
+	PRINTFORML 要支付吗？
+	;TranslatedMark 支払いますか？
+	;はい／いいえ入力处理
+	CALL ASK_YN()
+	IF RESULT == 1
+		RETURN
+	ENDIF
+ENDIF
+
+IF 外交对象 == サキュバス
+	PRINTFORML 魅魔们接受了我国的保护
+	;TranslatedMark サキュバス达は我が国の保护を受け入れてくれました
+	PRINTFORMW %ANAME(GET_COUNTRY_BOSS(外交对象))%势力成为了我国的殖民地。
+	;TranslatedMark %ANAME(GET_COUNTRY_BOSS(外交对象))%势力は我が国の植民地となりました。
+	CALL INIT_Colony(外交对象, (CFLAG:MASTER:所属))
+	IS_SP_COUNTRY_IN_UNION:连邦ナンバー:6 = 1
+ELSEIF 外交对象 == ホフゴブリン
+	PRINTFORML 哥布林们接受了我国的保护
+	;TranslatedMark ホフゴブリン达は我が国の保护を受け入れてくれました
+	PRINTFORMW %ANAME(GET_COUNTRY_BOSS(外交对象))%势力成为了我国的殖民地。
+	;TranslatedMark %ANAME(GET_COUNTRY_BOSS(外交对象))%势力は我が国の植民地となりました。
+	CALL INIT_Colony(外交对象, (CFLAG:MASTER:所属))
+	IS_SP_COUNTRY_IN_UNION:连邦ナンバー:2 = 1
+ELSEIF 外交对象 == 外来人
+	PRINTFORML 外来人们接受了我国的保护
+	;TranslatedMark 外来人达は我が国の保护を受け入れてくれました
+	PRINTFORML %ANAME(GET_COUNTRY_BOSS(外交对象))%势力成为了我国的殖民地。
+	;TranslatedMark %ANAME(GET_COUNTRY_BOSS(外交对象))%势力は我が国の植民地となりました。
+	PRINTFORMW 和外来人签定了研究协议
+	;TranslatedMark さらに外来人达と研究协定を结びました
+	CALL INIT_Colony(外交对象, (CFLAG:MASTER:所属))
+	IS_SP_COUNTRY_IN_UNION:连邦ナンバー:3 = 1
+	IS_RESEARCH_AGREEMENT_WITH_SP:(CFLAG:MASTER:所属) = 1
+ENDIF
+
+MONEY:(CFLAG:MASTER:所属) -= 20000
+
+;连邦构成国を検索
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0) = 1
+	ELSEIF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1) = 1
+	ENDIF
+NEXT
+
+;连邦构成国以外の国からの评价を下げる
+PRINTL
+PRINTFORMW 所有势力都对这一事态保持高度警惕
+;TranslatedMark この事态に各势力は强く警戒しています
+
+FOR LOCAL, 1, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL) || LOCAL == CFLAG:MASTER:所属 || 连邦构成国:(LOCAL) == 1
+		CONTINUE
+	CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:MASTER:所属, -200, 300)
+	CALL SET_FAVOR(LOCAL, CFLAG:MASTER:所属, -3333)
+NEXT
+RETURN

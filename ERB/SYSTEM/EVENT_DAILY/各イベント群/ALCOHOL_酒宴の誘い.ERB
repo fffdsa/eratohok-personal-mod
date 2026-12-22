@@ -1,0 +1,169 @@
+﻿@EVENT_DAILY_ALCOHOL_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_ALCOHOL_RATE()
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_ALCOHOL_DECISION()
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_ALCOHOL_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_ALCOHOL()
+#DIM 对象
+
+PRINTFORML 有了点空暇
+PRINTFORMW 手头正好有酒…怎么办？
+CALL ASK_MULTI("和部下对饮" ,"和士兵们举办宴会" ,"邀请同伴" ,"一人独酌")
+IF RESULT == 3
+	PRINTFORMW 决定一个人悠闲地喝酒
+ELSEIF RESULT == 1
+	PRINTFORMW 为了慰劳士兵们平常的辛苦而举办了宴会
+	PRINTFORMW …宴会气氛非常地热烈、他们也非常高兴
+	IF MASTER != GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+		PRINTFORMW 宴会传到了君主的耳中、提高了自己的评价
+		CFLAG:GET_COUNTRY_BOSS(CFLAG:MASTER:所属):好感度 += 100 + RAND:100
+	ENDIF
+ELSEIF RESULT == 0
+	PRINTFORMW 决定和部下对饮
+	PRINTFORMW …因为酒的缘故、两人推心置腹地交谈著
+	SELECTCASE RAND:4
+		CASE 0
+			CALL PRINT_ADD_EXP(MASTER, "武斗经验值",RAND(50, 100), 1)
+		CASE 1
+			CALL PRINT_ADD_EXP(MASTER, "防卫经验值",RAND(50, 100), 1)
+		CASE 2
+			CALL PRINT_ADD_EXP(MASTER, "知略经验值",RAND(50, 100), 1)
+		CASE 3
+			CALL PRINT_ADD_EXP(MASTER, "政治经验值",RAND(50, 100), 1)
+	ENDSELECT
+	PRINTFORMW
+	IF IS_FEMALE(MASTER)
+		PRINTFORMW
+		PRINTFORML 醉到一定程度的时候、被他不经意间触摸到了身体
+		PRINTFORMW 抬头一看、他把脸靠近一直凝视着%ANAME(MASTER)%
+		CALL ASK_YN("抵抗", "不抵抗")
+		IF RESULT == 0
+			PRINTFORMW 为了阻止轻轻地弹了下他的脑门、他遗憾地耸了耸肩
+		ELSE
+			PRINTFORML 同样有了感觉的%ANAME(MASTER)%没有抵抗靠在了他的身上
+			PRINTFORMW 他搂住%ANAME(MASTER)%的肩膀吻了上去、慢慢地推倒了%ANAME(MASTER)%
+			PRINTFORML ・
+			PRINTFORML ・
+			PRINTFORMW ・
+			PRINTFORMW 一整晚、都在被他用热情的性爱尽情疼爱着
+			CALL FUCK(MASTER, "欲望, 奉仕, 性交, 性技, 情爱, Ｖ, Ｂ, Ｃ, Ｍ, 接吻, 口淫, Ｖ性交", "接吻丧失, 处女丧失, 膣内射精, 口内射精", GET_SPERM_ID("兵士"), @"部下の唇", @"部下", "", "和奸")
+		ENDIF
+	ENDIF
+ELSE
+	PRINTFORML 决定和同伴加深感情
+	PRINTFORMW 要邀请谁？
+	CALL SELECT_CHARA_LIST_ONLY_LOGIC_SEX("DAILY_ALCOHOL", "DAILY_ALCOHOL")
+	IF RESULT == -1
+		PRINTFORMW 还是决定一个人喝
+		RETURN 1
+	ENDIF
+	对象 = RESULT
+	PRINTFORML 决定邀请%ANAME(对象)%
+	IF IS_FEMALE(对象)
+		PRINTFORMW 她很开心的答应了
+	ELSE
+		PRINTFORMW 他很开心的答应了
+	ENDIF
+	PRINTFORML
+	PRINTFORMW 两人愉快的享用着美酒佳肴
+	CFLAG:对象:面识 = 1
+	CFLAG:对象:好感度 += 50 + RAND:50
+	IF HAS_PENIS(MASTER) && IS_FEMALE(对象)
+		PRINTFORMW …醉意发作的时候、气氛变得非常的好
+		PRINTFORML 怎么办？
+		CALL ASK_YN("悄悄把身体靠近", "继续喝下去")
+		IF RESULT == 1
+			PRINTFORMW 决定悠闲地享受这种气氛
+			CFLAG:对象:好感度 += 50 + RAND:50
+		ELSE
+			PRINTFORMW %ANAME(MASTER)%悄悄地把身体靠近了%ANAME(对象)%
+			IF !(CFLAG:对象:好感度 >= 1200 + RAND:300 + (DAY * 10) || TALENT:对象:合意 == 1)
+				PRINTFORML 但是她甩开了%ANAME(MASTER)%的手
+				PRINTFORMW 气氛变得非常僵硬
+				FOR LOCAL, 0, CHARANUM
+					SIF CFLAG:(LOCAL):所属 == CFLAG:MASTER:所属 && !CFLAG:(LOCAL):捕虏先 && IS_FEMALE(LOCAL) && !IS_ANIMAL(LOCAL)
+						CFLAG:(LOCAL):好感度 -= 200
+				NEXT
+				CALL COLOR_PRINT(@"事情传开后、在女性间的评价下降了…", カラー_注意)
+				PRINTFORMW
+			ELSE
+				PRINTFORML 她红著脸没有抵抗的靠了过来
+				PRINTFORMW %ANAME(MASTER)%抱住了%ANAME(对象)%的肩膀、慢慢推倒了她
+				PRINTFORML ・
+				PRINTFORML ・
+				PRINTFORMW ・
+				IF TALENT:对象:处女 == 1
+					PRINTFORML %ANAME(MASTER)%紧紧地抱住了因为第一次而感到疼痛的她、温柔的晃动着腰
+					PRINTFORML 最初只是因为痛楚而呻吟的%ANAME(对象)%、随着身体的放松也渐渐地发出了甘甜的吐息
+					PRINTFORMW 一点点加快腰部的动作猛地顶到最深处的时候、让她的身体猛地一跳
+					PRINTFORML 在那狭窄紧致的膣道内很快就到达了忍耐的极限、在尽情射精的时候、%ANAME(对象)%大幅后弓著身体发出了娇喘
+					PRINTFORML …紧紧地抱着还沉浸在高潮余韵的%ANAME(对象)%、之后拔出肉棒时从%ANAME(对象)%的小穴中溢出了红白相间的体液
+					PRINTFORMW 结束了第一次的她呼吸粗重、流着泪露出恍惚地表情凝视着那溢出的体液
+					PRINTFORMW 之后%ANAME(MASTER)%和有些神魂颠倒的%ANAME(对象)%一整晚都在尽情地欢爱着
+				ELSE
+					SELECTCASE RAND:10
+						CASE 0
+							PRINTFORMW 尽情享用着发出可爱娇喘的她
+						CASE 1
+							PRINTFORMW 一直像发情的野兽一般激烈地交合著
+						CASE 2
+							PRINTFORMW 被热情索求的她尽情榨精了
+						CASE 3
+							PRINTFORMW 看到她那焦灼索求的样子而沉溺在肉欲之中
+						CASE 4
+							PRINTFORMW 和激烈扭动地她满身大汗地欢爱着
+						CASE 5
+							PRINTFORMW 尽情地欺负着露出挑衅表情的她
+						CASE 6
+							PRINTFORMW 尽情疼爱着漏出了甘甜吐息的她
+						CASE 7
+							PRINTFORMW 被她紧紧缠住享受着交欢
+						CASE 8
+							PRINTFORMW 尽情疼爱着下体已经黏糊糊的她
+						CASE 9
+							PRINTFORMW 尽情疼爱着浑身瘫软的她
+					ENDSELECT
+				ENDIF
+				CALL FUCK(对象, "Ｃ, Ｂ, Ｖ, Ｍ, 欲望, 性交, 奉仕, 精爱, 口淫, 接吻, Ｖ性交", "处女丧失, 接吻丧失, 膣内射精", GET_ID(MASTER), @"%ANAME(MASTER)%の\@RAND:2 ? 肉棒 # 唇\@", ANAME(MASTER), "", "和奸")
+				CALL FUCK(MASTER, "Ｃ, 射精", "童贞丧失", 0, "", "", @"%ANAME(对象)%の膣", "和奸")
+			ENDIF
+		ENDIF
+	ENDIF
+ENDIF
+CALL PRINT_ADD_EXP(MASTER, "肝脏经验值", RAND(50, 100), 1)
+CALL TRAIN_AUTO_ABLUP(MASTER)
+RETURN 1
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_DAILY_ALCOHOL(对象)
+#DIM 对象
+RETURN 对象 != MASTER && CFLAG:对象:所属 == CFLAG:MASTER:所属 && CFLAG:对象:行动不能状态 != 行动不能_子供 && !IS_ANIMAL(对象) && !IS_MALE(对象)
+
+@SELECT_CHARA_LIST_SELECT_LOGIC_DAILY_ALCOHOL(对象)
+#DIM 对象
+RETURN CFLAG:对象:捕虏先 == 0

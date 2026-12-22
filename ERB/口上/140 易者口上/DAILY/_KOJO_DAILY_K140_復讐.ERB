@@ -1,0 +1,164 @@
+﻿@KOJO_DAILY_K140_REVENGE_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K140_REVENGE_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K140_REVENGE_DECISION(对象)
+#DIM 对象
+#DIM 灵梦
+
+灵梦 = NAME_TO_CHARA("灵梦")
+
+SIF 灵梦 == -1 || 灵梦 == MASTER
+	RETURN 0
+
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("灵梦"))
+	RETURN 0
+
+SIF IS_FALLEN(灵梦)
+	RETURN 0
+
+SIF CFLAG:灵梦:捕虏先 != CFLAG:MASTER:所属
+	RETURN 0
+
+SIF KDVAR:对象:易者_复雠
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0) && CHECK_KOJO_DAILY_HAPPEN(灵梦, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K140_REVENGE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K140_REVENGE(对象)
+#DIM 对象
+#DIM 灵梦
+
+KDVAR:对象:易者_复雠 = 1
+
+灵梦 = NAME_TO_CHARA("灵梦")
+
+PRINTFORMW 「%ANAME(MASTER)%，可以稍微占用点时间吗？」
+PRINTFORML 深夜已至，%ANAME(对象)%敲响了%ANAME(MASTER)%的房门
+;SHOW_IMAGE ai_k140_e1_1
+CALL SHOW_IMAGE("ai_k140_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 「听说你抓到了那个巫女」
+PRINTFORML 「怎么说呢……我和那个巫女曾有过些……就说是过节吧」
+PRINTFORML 「虽然她应该不会把那件事放在心上，但时至今日，我依旧对她怀恨在心」
+PRINTFORMW 「因此，能通融一下，把她交由我来处置吗？」
+PRINTFORMW 「占卜师本来就是操控人感情的职业」
+PRINTFORMW 「待我将她调教到惟命是从后，自会归还于你」
+PRINTFORMW 「不必担心她的安危，我不是会做出那种事的人」
+PRINTFORML 虽然很冷静地说出了极端的事情，但从他的眼神可以看出他是认真的
+PRINTFORML 不经令人好奇起他与%ANAME(灵梦)%之间的恩怨……
+
+;TranslatedMark 「%ANAME(MASTER)%、少しいいか？」
+;TranslatedMark 夜、%ANAME(对象)%が%ANAME(MASTER)%の部屋を访ねてきた
+;TranslatedMark 「あの巫女を捕まえたそうじゃないか」
+;TranslatedMark 「俺はあの巫女と何というか……因缘があってな、あっちは觉えちゃないだろうが、俺は恨んでる」
+;TranslatedMark 「そこで相谈なんだが、アイツを俺に任せてくれないか？」
+;TranslatedMark 「こう见えて人间の扱いには惯れてる。绮丽な身体のまま、何でも言うことを闻く人形にしてお前に返してやる」
+;TranslatedMark %ANAME(对象)%の目は本气だった。%ANAME(灵梦)%に对しよほど深い恨みがあるのだろう
+;TranslatedMark どうしたものか……
+
+PRINTFORML 
+CALL ASK_YN("交由他处置", "果然还是不行")
+;原文 ("任せてみる", "やめておく")
+; ———— 如果选项要统一的话请帮忙改掉（
+
+IF RESULT == 1
+	PRINTFORMW 「……你没听到我说的话吗！？」
+	PRINTFORMW 当然有在听着，但如果只是私人恩怨的话，果然还是没理由把她交给你
+	PRINTFORMW 把%ANAME(对象)%赶回去了……
+	
+	;TranslatedMark 「俺の话を闻いていたのか！？」
+	;TranslatedMark もちろん闻いていたが、その上で、そんな话を受け入れるわけにはいかない
+	;TranslatedMark 唤く%ANAME(对象)%を追い返した……
+	
+	RETURN 1
+ENDIF
+
+PRINTFORMW 「感激不尽！我要让暴力巫女见识到什么叫风水轮流转……」
+PRINTFORMW 在拿到牢房的钥匙后，%ANAME(对象)%激动地离去了……
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+PRINTFORMW 「%ANAME(MASTER)%！上次真是太感谢了」
+PRINTFORMW 「我给你带好消息来了……喂，快点打声招呼」
+PRINTFORML 几天后，%ANAME(对象)%带着%ANAME(灵梦)%，兴冲冲地找上门来
+PRINTFORML 看样子他的"复仇"进行得相当成功
+;SHOW_IMAGE ai_k140_e1_2
+CALL SHOW_IMAGE("ai_k140_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 变得完全老实的%ANAME(灵梦)%，在%ANAME(MASTER)%面前深深地鞠下了躬
+PRINTFORML 「违抗%ANAME(MASTER)%的命令真的非常抱歉」
+PRINTFORMW 「%ANAME(对象)%已经让我好好反省了……今后也请多多关照」
+PRINTFORMW 「怎么样，很厉害吧？」等%ANAME(灵梦)%完成问候，%ANAME(对象)%紧接着自豪地说到
+PRINTFORMW 「就算是那个巫女，经我的手也会变成这样」
+PRINTFORMW 「当然了，正如约定的那样，%ANAME(灵梦)%现在不光听话，人也好好的」
+PRINTFORMW 「之后就好好享受她吧」
+PRINTFORMW 「总之，我的大仇已报……真是一身轻松啊！」
+PRINTFORMW %ANAME(对象)%带着释怀的表情离开了……
+
+;TranslatedMark 「よしきた！　ククッ、目にもの见せてやるぞ暴力巫女め……」
+;TranslatedMark %ANAME(对象)%に牢の键を渡すと、小跃りしながら早速向かっていった……
+; · · · 
+;TranslatedMark 「おお%ANAME(MASTER)%！　いつぞやはありがとうな」
+;TranslatedMark 「良い报告をしに来たんだ、ほら、挨拶をしろ」
+;TranslatedMark 数日后、%ANAME(对象)%が鹰扬に声をかけてきた
+;TranslatedMark 横に连れているのは%ANAME(灵梦)%だ。どうやら「复雠」に成功したらしい
+;TranslatedMark すっかり大人しくなった样子の%ANAME(灵梦)%は、%ANAME(MASTER)%に深々とお辞仪した
+;TranslatedMark 「このたびは、%ANAME(MASTER)%に逆らうようなことをして申し译ありませんでした」
+;TranslatedMark 「そのことについて、%ANAME(对象)%にたっぷり反省させてもらったので……今后ともよろしくお愿いいたします」
+;TranslatedMark %ANAME(灵梦)%の挨拶に续き、どうだ、すごいだろう？　と%ANAME(对象)%は自慢げに言う
+;TranslatedMark 「あの巫女も、俺の手にかかればこうなるってわけだ」
+;TranslatedMark 「もちろん、约束通り%ANAME(灵梦)%は绮丽な身体のままだ。それでいて何でも言うことを闻くようにした」
+;TranslatedMark 「后は适当に乐しむなりなんなりしてくれ、俺の复雠は终わったから……ああ、スカッとしたなぁ！」
+;TranslatedMark %ANAME(对象)%は机嫌よく立ち去った……
+
+CALL COLOR_PRINTW(@"%ANAME(灵梦)%が忠诚を誓いました", カラー_注意)
+CALL COLOR_PRINTW(@"%ANAME(灵梦)%の合意を得ました", カラー_注意)
+
+CFLAG:对象:好感度 += 1000
+
+CFLAG:灵梦:从属度 = MAX(CFLAG:灵梦:从属度, 1500)
+CFLAG:灵梦:依存度 = MAX(CFLAG:灵梦:依存度, 300)
+TALENT:灵梦:服从 = 1
+TALENT:灵梦:合意 = 1
+TALENT:灵梦:难以越过的底线 = 0
+TALENT:灵梦:チョロイン = 1
+TALENT:灵梦:容易湿 = 1
+TALENT:灵梦:Ｃ钝感 = 0
+TALENT:灵梦:Ｂ钝感 = 0
+TALENT:灵梦:Ｖ钝感 = 0
+TALENT:灵梦:Ａ钝感 = 0
+TALENT:灵梦:Ｃ敏感 = 1
+TALENT:灵梦:Ｂ敏感 = 1
+TALENT:灵梦:Ｖ敏感 = 1
+TALENT:灵梦:Ａ敏感 = 1
+
+RETURN 1

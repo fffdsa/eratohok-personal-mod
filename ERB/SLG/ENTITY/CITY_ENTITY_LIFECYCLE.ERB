@@ -1,0 +1,269 @@
+﻿;================================================
+;城市实体：生命周期入口
+;易主统一走 CITY_TRANSFER；控制力走门面
+;================================================
+
+@CITY_ENTITY_INIT
+城市实体_收口开关 = 1
+RETURN
+
+;-------------------------------------------------
+;归属列写入：新表为主，旧数组同步投影
+;读点仍读旧数组，所以表现不变
+;-------------------------------------------------
+@CITY_WRITE_OWNER(城市, 值)
+#DIM 城市
+#DIM 值
+SIF !INRANGE_CITY(城市)
+	RETURN 0
+城市_自身:城市:城市实体列_归属 = 值
+CITY_OWNER:(城市) = 值
+RETURN 1
+
+;-------------------------------------------------
+;控制力上限：基础上限 + 科技 + 建筑
+;-------------------------------------------------
+@GET_CITY_CONTROL_LIMIT(城市)
+#FUNCTION
+#DIM 城市
+#DIM 势力
+#DIM 上限
+SIF !INRANGE_CITY(城市)
+	RETURNF 城市控制_基础上限
+上限 = 城市_自身:城市:城市实体列_控制力上限
+SIF 上限 <= 0
+	上限 = 城市控制_基础上限
+势力 = CITY_OWNER:(城市)
+IF 势力 > 0
+	SIF TECHNOLOGY_STATUS:(势力):TECHNOLOGY_POLITICS >= 1
+		上限 += 城市控制_科技01上限
+	SIF TECHNOLOGY_STATUS:(势力):TECHNOLOGY_POLITICS >= 3
+		上限 += 城市控制_科技03上限
+	SIF TECHNOLOGY_STATUS:(势力):TECHNOLOGY_POLITICS >= 7
+		上限 += 城市控制_科技07上限
+ENDIF
+SIF GET_CITY_BUILDING_NUM(城市, 建造物_地方政府) > 0
+	上限 += 城市控制_建筑地方政府上限
+SIF GET_CITY_BUILDING_NUM(城市, 建造物_博丽结界) > 0
+	上限 += 城市控制_建筑博丽上限
+RETURNF 上限
+
+;-------------------------------------------------
+;控制力回合恢复：基础 + 科技 + 建筑
+;-------------------------------------------------
+@GET_CITY_CONTROL_GROWTH(城市)
+#FUNCTION
+#DIM 城市
+#DIM 势力
+#DIM 增长
+增长 = 城市控制_每回合增长
+SIF !INRANGE_CITY(城市)
+	RETURNF 增长
+势力 = CITY_OWNER:(城市)
+SIF 势力 <= 0
+	RETURNF 增长
+SIF TECHNOLOGY_STATUS:(势力):TECHNOLOGY_POLITICS >= 1
+	增长 += 城市控制_科技01回复
+SIF TECHNOLOGY_STATUS:(势力):TECHNOLOGY_POLITICS >= 3
+	增长 += 城市控制_科技03回复
+SIF TECHNOLOGY_STATUS:(势力):TECHNOLOGY_POLITICS >= 7
+	增长 += 城市控制_科技07回复
+SIF GET_CITY_BUILDING_NUM(城市, 建造物_地方政府) > 0
+	增长 += 城市控制_建筑地方政府回复
+SIF GET_CITY_BUILDING_NUM(城市, 建造物_弓橹) > 0
+	增长 += 城市控制_建筑弓橹回复
+SIF GET_CITY_BUILDING_NUM(城市, 建造物_守卫炮台) > 0
+	增长 += 城市控制_建筑守卫炮台回复
+SIF TMP_BUILDING_EXIST_FLAG:(势力):建造物_长程火炮阵地 > 0
+	增长 += 城市控制_建筑长程火炮回复
+SIF GET_CITY_BUILDING_NUM(城市, 建造物_博丽结界) > 0
+	增长 += 城市控制_建筑博丽回复
+RETURNF 增长
+
+;-------------------------------------------------
+;控制力写入：夹紧到 下限..上限
+;-------------------------------------------------
+@CITY_WRITE_CONTROL(城市, 值)
+#DIM 城市
+#DIM 值
+#DIM 上限
+SIF !INRANGE_CITY(城市)
+	RETURN 0
+上限 = GET_CITY_CONTROL_LIMIT(城市)
+值 = LIMIT(值, 城市控制_基础下限, 上限)
+城市_自身:城市:城市实体列_控制力 = 值
+RETURN 1
+
+;-------------------------------------------------
+;控制权变更：占领/兼并损失当前值的一定比例（政治lv3 减损）；殖民设开局值；割让与统一不动
+;-------------------------------------------------
+@CITY_CONTROL_ON_TRANSFER(城市, 方式)
+#DIM 城市
+#DIM 方式
+#DIM 当前
+#DIM 比例
+#DIM 间隔
+#DIM 减免
+#DIM 上次
+SELECTCASE 方式
+CASE 城市实体方式_占领
+	比例 = RAND(城市控制_夺城比例下限, 城市控制_夺城比例上限)
+	SIF CITY_OWNER:(城市) > 0 && TECHNOLOGY_STATUS:(CITY_OWNER:(城市)):TECHNOLOGY_POLITICS >= 3
+		比例 = 比例 * (100 - 城市控制_科技03减损) / 100
+	上次 = 城市_自身:城市:城市实体列_夺取回合
+	减免 = 0
+	IF 上次 > 0
+		间隔 = DAY - 上次
+		SIF 间隔 < 1
+			间隔 = 1
+		SELECTCASE 间隔
+		CASE 1
+			减免 = 城市控制_连夺减免1
+		CASE 2
+			减免 = 城市控制_连夺减免2
+		CASE 3
+			减免 = 城市控制_连夺减免3
+		ENDSELECT
+		SIF 减免 > 0
+			比例 = 比例 * (100 - 减免) / 100
+	ENDIF
+	当前 = 城市_自身:城市:城市实体列_控制力
+	城市_自身:城市:城市实体列_控制力 = MAX(当前 - 当前 * 比例 / 100, MIN(城市控制_基础下限, 当前))
+	城市_自身:城市:城市实体列_夺取回合 = DAY
+CASE 城市实体方式_殖民
+	CALL CITY_WRITE_CONTROL(城市, 城市控制_开局值)
+	城市_自身:城市:城市实体列_夺取回合 = 0
+CASE 城市实体方式_兼并
+	比例 = RAND(城市控制_夺城比例下限, 城市控制_夺城比例上限)
+	SIF CITY_OWNER:(城市) > 0 && TECHNOLOGY_STATUS:(CITY_OWNER:(城市)):TECHNOLOGY_POLITICS >= 3
+		比例 = 比例 * (100 - 城市控制_科技03减损) / 100
+	上次 = 城市_自身:城市:城市实体列_夺取回合
+	减免 = 0
+	IF 上次 > 0
+		间隔 = DAY - 上次
+		SIF 间隔 < 1
+			间隔 = 1
+		SELECTCASE 间隔
+		CASE 1
+			减免 = 城市控制_连夺减免1
+		CASE 2
+			减免 = 城市控制_连夺减免2
+		CASE 3
+			减免 = 城市控制_连夺减免3
+		ENDSELECT
+		SIF 减免 > 0
+			比例 = 比例 * (100 - 减免) / 100
+	ENDIF
+	当前 = 城市_自身:城市:城市实体列_控制力
+	城市_自身:城市:城市实体列_控制力 = MAX(当前 - 当前 * 比例 / 100, MIN(城市控制_基础下限, 当前))
+	城市_自身:城市:城市实体列_夺取回合 = DAY
+ENDSELECT
+RETURN
+
+;-------------------------------------------------
+;回合末自然增长 + 上限夹紧（跳过中继点与无主城）
+;-------------------------------------------------
+@CITY_CONTROL_VARY
+#DIM 城
+FOR 城, 1, MAX_CITY
+	SIF CITY_TYPE:(城) == 1 || CITY_OWNER:(城) < 1
+		CONTINUE
+	CALL CITY_WRITE_CONTROL(城, 城市_自身:城:城市实体列_控制力 + GET_CITY_CONTROL_GROWTH(城))
+NEXT
+RETURN
+
+;-------------------------------------------------
+;全量导入：旧数组 → 新表；控制力未初始化时补默认
+;开局/读档/剧本放置后调用
+;-------------------------------------------------
+@CITY_ADOPT
+#DIM 城
+FOR 城, 1, MAX_CITY
+	城市_自身:城:城市实体列_归属 = CITY_OWNER:城
+	IF 城市_自身:城:城市实体列_控制力上限 <= 0
+		城市_自身:城:城市实体列_控制力上限 = 城市控制_基础上限
+		城市_自身:城:城市实体列_控制力 = 城市控制_开局值
+	ENDIF
+NEXT
+RETURN
+
+;-------------------------------------------------
+;清空城市守将并设冷却（割让、兼并共用）
+;-------------------------------------------------
+@CITY_CLEAR_COMMANDER(城市)
+#DIM 城市
+#DIM 位
+#DIM 角色
+
+FOR 位, 0, MAX_CITY_COMMANDER
+	角色 = GET_CITY_COMMANDER(城市, 位)
+	SIF 角色 >= 0
+		COOLTIME:角色:0 = 1
+	CALL SET_CITY_COMMANDER(城市, 位, 0, 1)
+NEXT
+RETURN
+
+;-------------------------------------------------
+;城市易主唯一入口
+;CALL 型，返回值走 RESULT
+;方式见 CITY_ENTITY.ERH，只追加编号
+;-------------------------------------------------
+@CITY_TRANSFER(城市, 新主, 方式)
+#DIM 城市
+#DIM 新主
+#DIM 方式
+
+SIF 城市 < 1 || 城市 >= MAX_CITY
+	RETURN 0
+SIF !INRANGE(方式, 0, 城市实体方式_兼并)
+	RETURN 0
+
+SELECTCASE 方式
+CASE 城市实体方式_占领
+	;占领：守军保留（不动 CITY_SOLDIER），守将清空
+	;建筑标志不重建：保持现状「占领当回合不可见、下回合恢复」
+	;经济下调、敌对度、灭国判定留在原调用方，顺序不变
+	CALL CITY_WRITE_OWNER(城市, 新主)
+	CITY_COMMANDER:(城市) = 0
+CASE 城市实体方式_割让
+	;割让（2026-12-14 新口径）：城防兵清零、守将清空并冷却
+	;建筑标志重建；停在城上的部队不动
+	CITY_SOLDIER:(城市) = 0
+	CALL CITY_CLEAR_COMMANDER(城市)
+	CALL CITY_WRITE_OWNER(城市, 新主)
+	CALL TMP_BUILDING_EXIST_MAP
+CASE 城市实体方式_殖民
+	;殖民/傀儡：只改归属。兵与守将仍由调用方按原逻辑处理（保持现状）
+	CALL CITY_WRITE_OWNER(城市, 新主)
+CASE 城市实体方式_统一
+	;只改归属（统一/外交让渡/特殊区画/降伏/併合/附庸统合），保持各路径原表现
+	CALL CITY_WRITE_OWNER(城市, 新主)
+CASE 城市实体方式_兼并
+	;兼并（ANNEX）：解散城内部队、守将冷却、兵回旧主留 500、掠夺、改归属
+	;公式与顺序照搬原 TAKEOVER_CITY_FROM_NO
+	LOCAL:2 = CITY_OWNER:(城市)
+	FOR LOCAL:3, 0, MAX_COUNTRY
+		IF IS_COUNTRY(LOCAL:3)
+			FOR LOCAL:4, 0, MAX_UNIT
+				IF UNIT_SOLDIER:(LOCAL:3):(LOCAL:4) > 0 && UNIT_POSITION:(LOCAL:3):(LOCAL:4) == 城市
+					CALL CLEAR_UNIT(LOCAL:3, LOCAL:4, 1)
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+	CALL CITY_CLEAR_COMMANDER(城市)
+	SIF IS_COUNTRY(CITY_OWNER:(城市))
+		COUNTRY_SOLDIER:(CITY_OWNER:(城市)) += MAX(CITY_SOLDIER:(城市) - 500, 500)
+	CITY_SOLDIER:(城市) = MIN(CITY_SOLDIER:(城市), 500)
+	IF LOCAL:2 > 0
+		LOCAL:7 = MONEY:(LOCAL:2) * CITY_ECONOMY:(城市) / GET_SUM_ECONOMY(LOCAL:2)
+		MONEY:(LOCAL:2) -= LOCAL:7
+		MONEY:新主 += LOCAL:7
+	ELSE
+		LOCAL:7 = CITY_ECONOMY:(城市) * 30 / (100 * 10)
+		MONEY:新主 += LOCAL:7
+	ENDIF
+	CALL CITY_WRITE_OWNER(城市, 新主)
+ENDSELECT
+CALL CITY_CONTROL_ON_TRANSFER(城市, 方式)
+RETURN 1

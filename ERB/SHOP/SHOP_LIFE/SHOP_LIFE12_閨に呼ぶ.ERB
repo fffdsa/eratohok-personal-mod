@@ -1,0 +1,312 @@
+﻿;-------------------------------------------------
+;「闺に呼ぶ」の名称
+;-------------------------------------------------
+@SHOP_LIFE_NAME12
+RESULTS:0 '= "让人侍寝"
+
+;-------------------------------------------------
+;「闺に呼ぶ」の选择可否
+;-------------------------------------------------
+@SHOP_LIFE_CHECK12
+SIF CFLAG:MASTER:行动不能状态 == 行动不能_临月 || COOLTIME:MASTER:0 > 1
+	RETURN 0
+SIF CFLAG:MASTER:捕虏先
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「闺に呼ぶ」の选择可能キャラ存在判定
+;-------------------------------------------------
+@SHOP_LIFE_CHECKCHARA12(ARG:0)
+CALL SHOP_LIFE_CHECKCHARA_NEYA(ARG:0)
+RETURN RESULT
+
+;-------------------------------------------------
+;「闺に呼ぶ」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY12
+FLAG:据点フェイズページ = 1
+FLAG:夜这い = 0
+RETURN 0
+
+;-------------------------------------------------
+;「闺に呼ぶ」の右カラムキャラリスト１のボタン（关数未指定なら选择中色なし表示）
+;右列角色列表1的按钮（未指定函数时无选择颜色显示）
+;-------------------------------------------------
+@SHOP_LIFE_LIST1_BUTTON12(ARG:0, ARG:1)
+;キャラ, 选择中カラー表示フラグ, ボタン番号に追加する数值, CHECKCHARAの戻り值, 行动济みマークをオフにするフラグ
+CALL COLUMN_RIGHT_CHARALIST_BUTTON(ARG:0, CFLAG:(ARG:0):闺に呼ぶで选择中, SHOP_LIFE_LIST1_ADD_INPUT, ARG:1)
+RETURN 0
+
+;-------------------------------------------------
+;「闺に呼ぶ」の右カラム表示处理
+;“让人侍寝”的右列显示处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY_SHOW12
+#DIM 选择人数
+
+选择人数 = 0
+
+FOR LOCAL:0, 0, CHARANUM
+	;选择可能な条件を满たしているかどうか判定
+	RESULT = 0
+	TRYCALLFORM SHOP_LIFE_CHECKCHARA{FLAG:据点フェイズ选择コマンド}(LOCAL:0)
+	IF RESULT == 1
+		;选择中の人数を数える
+		IF CFLAG:(LOCAL:0):闺に呼ぶで选择中
+			选择人数 ++
+		ENDIF
+	ELSE
+		;条件を满たしていなければ强制的にＯＦＦ
+		CFLAG:(LOCAL:0):闺に呼ぶで选择中 = 0
+	ENDIF
+NEXT
+
+;タイトル表示
+CALL COLUMN_RIGHT_TITLE("对象者选择", TOSTR(选择人数), "8", "1", "0")
+CALL COLUMN_RIGHT_PRINTL
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+
+SETCOLOR カラー_パ紫
+PRINTBUTTON @"[%SHOP_LIFE_12_GET_FILTER_MODE()%]", 5
+RESETCOLOR
+PRINTPLAIN   
+PRINTBUTTON "[过滤设定]", 6
+PRINTPLAIN   
+CALL COLUMN_RIGHT_PRINTL
+
+IF 选择人数 >= 1
+	PRINTBUTTON "[就这样决定]", 1
+	PRINTPLAIN   
+	PRINTBUTTON "[就这样被逆调教]", 2
+	PRINTPLAIN   
+	PRINTBUTTON "[复位]", 3
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM [就这样决定]
+	PRINTPLAIN   
+	PRINTPLAINFORM [就这样被逆调教]
+	PRINTPLAIN   
+	PRINTPLAINFORM [复位]
+	RESETCOLOR
+ENDIF
+
+PRINTPLAIN   
+IF 8 > 选择人数
+	PRINTBUTTON "[自动选择]", 4
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM [自动选择]
+	RESETCOLOR
+ENDIF
+
+CALL COLUMN_RIGHT_PRINTL
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+
+;标准的なキャラリストとページ移动を呼ぶ
+CALL COLUMN_RIGHT_CHARALIST
+
+RETURN 0
+
+;-------------------------------------------------
+;「闺に呼ぶ」の右カラムボタンの入力处理补佐
+;　RETURN 0:CLEARLINE LINECOUNT - LINES_SHOPする
+;　RETURN 1:CLEARLINE LINECOUNT - LINES_SHOPしない
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY_SUB12(ARG:0)
+;侍寝成员的确定
+IF ARG:0 == 1
+	CALL DECIDE_YOTOGI_MEMBER(0)
+	IF !RESULT
+		RETURN 0
+	ENDIF
+;このメンバーに逆调教
+ELSEIF ARG:0 == 2
+	CALL DECIDE_YOTOGI_MEMBER(1)
+	IF !RESULT
+		RETURN 2
+	ENDIF
+;メンバーをリセット
+ELSEIF ARG:0 == 3
+	CALL RESET_YOTOGI_MEMBER
+	;メンバー自动选择
+ELSEIF ARG:0 == 4
+	CALL AUTO_YOTOGI_MEMBER
+;过滤开闭
+ELSEIF ARG:0 == 5
+	CALL SHOP_LIFE_12_TOGGLE_FILTER
+;过滤设定
+ELSEIF ARG:0 == 6
+	;未开なら开いてから设定する
+	SIF !SHOP_FILTER_ON:12
+		CALL SHOP_LIFE_12_TOGGLE_FILTER
+	CALL SHOP_LIFE_12_SET_FILTER
+ENDIF
+RETURN 0
+
+;-------------------------------------------------
+;「闺に呼ぶ」のリスト１入力处理
+;-------------------------------------------------
+@SHOP_LIFE_USERSHOP12(ARG:0)
+;参加キャラの数を数える
+LOCAL:5 = 0
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):闺に呼ぶで选择中
+		LOCAL:5 ++
+	ENDIF
+NEXT
+	;情色科技lv4:闺に呼ぶ单场上限+1(基准8)
+	IF CFLAG:(ARG:0):闺に呼ぶで选择中 || LOCAL:5 < 8 + GET_BONUS_TOTAL(CFLAG:MASTER:所属, 效果_闺房人数)
+	;调教参加フラグを反转
+	CFLAG:(ARG:0):闺に呼ぶで选择中 = !CFLAG:(ARG:0):闺に呼ぶで选择中
+ENDIF
+RETURN 0
+
+;-------------------------------------------------
+;「闺に呼ぶ」の处理(ARG:0 = 1なら逆调教）
+;-------------------------------------------------
+@DECIDE_YOTOGI_MEMBER(ARG:0)
+LOCAL:1 = 1
+FOR LOCAL:0, 0, CHARANUM
+	IF LOCAL:0 != MASTER && CFLAG:(LOCAL:0):闺に呼ぶで选择中
+		CFLAG:(LOCAL:0):调教参加フラグ  = 1
+		LOCAL:1 = 0
+		CFLAG:(LOCAL:0):闺に呼ぶで选择中 = 0
+	ENDIF
+NEXT
+IF LOCAL:1
+	;没有角色参加的话不处理,返回0
+	RETURN 0
+ENDIF
+
+IF ARG:0
+	FLAG:调教モード = 5
+	FLAG:闺逆调教 = 1
+ELSE
+	FLAG:调教モード = 1
+ENDIF
+
+;ウフフフラグをONに
+FLAG:ウフフフラグ = 1
+;--信仰--触发调教的类型 0=会见 1=调教俘虏 2=侍寝 3=夜袭  4=慰安民众 5=留宿 6=性贿赂
+MIRACLE_LUST_TRAIN_FORM = 2
+;--信仰--玩家制造色欲调教事件变量赋值--
+MIRACLE_LUST_TRAIN_TARGET:0 = 1 ;人数初始化
+MIRACLE_LUST_TRAIN_TARGET:1 = MASTER ;玩家参与
+MIRACLE_LUST_TRAIN_MAIN = MASTER
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):调教参加フラグ
+		MIRACLE_LUST_TRAIN_TARGET:0 ++ ;调教人数增加
+		MIRACLE_LUST_TRAIN_TARGET:(MIRACLE_LUST_TRAIN_TARGET:0) = LOCAL:0 ;调教参与者记录
+		MIRACLE_LUST_PRE_FALL:(MIRACLE_LUST_TRAIN_TARGET:0) = MIRACLE_FALLCOUNT(LOCAL:0) ;调教前陷落代码,函数在 祷告_践行教义事件.ERB
+		MIRACLE_LUST_PRE_MAKELOVE:(MIRACLE_LUST_TRAIN_TARGET:0) = TALENT:(LOCAL:0):合意 ;调教前是否取得对象合意
+		MIRACLE_LUST_PRE_LIKE:(MIRACLE_LUST_TRAIN_TARGET:0) = CFLAG:(LOCAL:0):好感度 ;调教前对象好感度
+		MIRACLE_LUST_PRE_TRUST:(MIRACLE_LUST_TRAIN_TARGET:0) = CFLAG:(LOCAL:0):依存度 ;调教前对象依存度
+		MIRACLE_LUST_PRE_BELONG:(MIRACLE_LUST_TRAIN_TARGET:0) = CFLAG:(LOCAL:0):从属度 ;调教前对象从属度
+		MIRACLE_LUST_PRE_CONTROL:(MIRACLE_LUST_TRAIN_TARGET:0) = CFLAG:(LOCAL:0):支配度 ;调教前对象支配度
+	ENDIF
+NEXT
+;--信仰--结束--
+
+;行动开始时の共通处理
+CALL START_TRAIN_COMMON
+
+RETURN 1
+
+;-------------------------------------------------
+;过滤の开闭
+;-------------------------------------------------
+@SHOP_LIFE_12_TOGGLE_FILTER
+CALL SHOP_FILTER_TOGGLE(12)
+RETURN 0
+
+;-------------------------------------------------
+;「闺に呼ぶ」の选择メンバーのリセット
+;-------------------------------------------------
+@RESET_YOTOGI_MEMBER
+FOR LOCAL:0, 0, CHARANUM
+	IF LOCAL:0 != MASTER && CFLAG:(LOCAL:0):闺に呼ぶで选择中
+		CFLAG:(LOCAL:0):闺に呼ぶで选择中 = 0
+	ENDIF
+NEXT
+RETURN 0
+
+;-------------------------------------------------
+;「闺に呼ぶ」のメンバー自动选择
+;-------------------------------------------------
+@AUTO_YOTOGI_MEMBER
+#DIM 选择人数
+#DIM 候补, MAX_CHARA_NUM
+#DIM 候补值, MAX_CHARA_NUM
+#DIM 候补数
+#DIM 感最小
+;候补  ＝キャラの番号
+;候补值＝キャラの好感度
+
+VARSET 候补, -1
+VARSET 候补值, -1001
+
+选择人数 = 0
+候补数 = 0
+
+;选择中の人数をカウント
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):闺に呼ぶで选择中
+		选择人数 ++
+	ENDIF
+NEXT
+
+;候补选出
+FOR LOCAL:0, 0, CHARANUM
+	;选择中、主人公の场合やり直し
+	SIF CFLAG:(LOCAL:0):闺に呼ぶで选择中 == 1 || LOCAL:0 == MASTER
+		CONTINUE
+
+	;选择可能判定
+	TRYCALLFORM SHOP_LIFE_CHECKCHARA12(LOCAL:0)
+
+	;选择可能なら候补に对象キャラ番号を入力
+	IF RESULT == 1
+		;过滤で一览から隐れているキャラは自动选择の候补にしない
+		SIF !SHOP_LIFE_12_PASS_FILTER(LOCAL:0)
+			CONTINUE
+		候补:候补数 = LOCAL:0
+		候补值:候补数 = ABL:(LOCAL:0):Ｃ感 + ABL:(LOCAL:0):Ｖ感 + ABL:(LOCAL:0):Ａ感 + ABL:(LOCAL:0):Ｂ感 + ABL:(LOCAL:0):Ｍ感 + ABL:(LOCAL:0):Ｕ感
+		候补数 ++
+	ENDIF
+NEXT
+
+;候补数が0ならなにもしない
+;选择中人数+候补数が8以下の场合、候补者を全员选择
+;选择中人数+候补数が9以上の场合、○感の合计が低い顺（≒あまり调教されてないキャラを优先）に选择
+IF 候补数 == 0
+
+ELSEIF 候补数 + 选择人数 <=8
+	FOR LOCAL:0, 0, 候补数
+		CFLAG:(候补:(LOCAL:0)):闺に呼ぶで选择中 = 1
+	NEXT
+
+ELSE
+	WHILE 1
+		;MINARRAYだとうまくいかなかったのでゴリ押しで对象探す
+		;なにかいい方法がありましたら修正お愿いします
+		感最小 = FINDELEMENT(候补值, MAXARRAY(候补值, 0, ), 0, 候补数)
+		FOR LOCAL:0, 0, 候补数
+			IF 候补值:感最小 > 候补值:(LOCAL:0) && 候补值:(LOCAL:0) >= 0
+				感最小 = LOCAL:0
+			ENDIF
+		NEXT
+
+		CFLAG:(候补:感最小):闺に呼ぶで选择中 = 1
+		选择人数 ++
+
+		;一度选择されたキャラは选ばれないように
+		候补值:感最小 = -1
+
+		SIF 选择人数 >=8
+		BREAK
+	WEND
+ENDIF
+RETURN 0

@@ -1,0 +1,142 @@
+﻿;-------------------------------------------------
+;研究机构・煽动叛乱（原样搬出）
+;-------------------------------------------------
+@Colonial_Office_university_INDEPENDENCE_support
+#DIM FIRST_LINE
+#DIM 对象势力
+#DIM 对象势力名
+#DIM 支援对象
+#DIM 独立成功判定
+
+PRINTFORML 在没有签订任何条约的敌国支持不稳分子发生叛乱
+;TranslatedMark 何らの条约を结んでいない敌国で不穏分子を支援して反乱を发生させ
+PRINTFORML 独立的叛乱势力将成为我国的殖民地
+;TranslatedMark 独立した反乱势力を自国の植民地とします
+PRINTFORML
+PRINTFORML 现在的研究点数[ {RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属)} ]
+;TranslatedMark 现在の研究ポイント[ {RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属)} ]
+PRINTFORML 现在的国库资金[ {MONEY:(CFLAG:MASTER:所属)} ]
+;TranslatedMark 现在の国库资金　　[ {MONEY:(CFLAG:MASTER:所属)} ]
+PRINTFORML 需要50点研究点数与10000国库资金
+;TranslatedMark 研究ポイントが50と国库资金10000必要です
+
+IF RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) < 50 || MONEY:(CFLAG:MASTER:所属) < 10000
+	PRINTFORMW 研究点不足
+	;TranslatedMark 不足しています
+	RETURN
+ELSE
+	PRINTFORML 要支付研究点吗？
+	;TranslatedMark 支払いますか？
+	;はい／いいえ入力处理
+	CALL ASK_YN()
+	IF RESULT == 1
+		RETURN
+	ENDIF
+ENDIF
+
+PRINTFORML 选择作为叛乱目标的国家
+;TranslatedMark 反乱の工作对象となる国を选择してください
+
+;必要な高速化用マップの作成
+CALL TMP_REFRESH_TREATY_COUNT
+CALL TMP_CREATE_COUNTRY_BOSS_MAP
+CALL TMP_CREATE_UNION_TARGET_MAP
+CALL TMP_PREPARE_CHARA_STARS_CACHED
+CALL TMP_PREPARE_COUNTRY_STARS
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF GET_RELATION(CFLAG:MASTER:所属, LOCAL:0) == 0 && IS_COUNTRY(LOCAL:0)
+		SETCOLOR COUNTRY_COLOR:(LOCAL:0)
+		PRINTBUTTON @"[%SNAME(TMP_COUNTRY_BOSS_NUMBER:(LOCAL:0)), MAX_CHARANAME_LENGTH / 2, LEFT%]", LOCAL:0
+		RESETCOLOR
+		PRINTL
+	ENDIF
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON " 0[    取消]", 0
+;TranslatedMark 0[    戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP1
+INPUT
+
+IF RESULT == 0
+	REDRAW 1
+	PRINTFORMW 取消了，研究点不会被消耗。
+	;TranslatedMark 戻ります。研究ポイントは消费されません。
+	RETURN 0
+ELSEIF IS_COUNTRY(RESULT)
+	REDRAW 1
+ELSE
+	GOTO INPUT_LOOP1
+ENDIF
+
+对象势力 = RESULT
+对象势力名 = GET_COUNTRY_BOSS(对象势力)
+INDEPENDENCE_university = 对象势力
+
+CALL SELECT_CHARA_RANDOM("university_INDEPENDENCE_support", "SLG_RANDOM_INDEPENDENCE")
+
+支援对象 = RESULT
+
+IF 支援对象 == -1
+	PRINTFORMW %ANAME(对象势力名)%势力没有发现不稳分子。研究点不会被消耗。
+	;TranslatedMark %ANAME(对象势力名)%势力に不穏分子が见つかりませんでした。研究ポイントは消费されません。
+	RETURN 0
+ENDIF
+
+PRINTFORML %ANAME(支援对象)%似乎企图从%ANAME(对象势力名)%势力中独立出来
+;TranslatedMark %ANAME(支援对象)%は%ANAME(对象势力名)%势力からの独立を企んでいるようです
+PRINTFORML 是否要支援?
+;TranslatedMark 支援しますか?
+;はい／いいえ入力处理
+CALL ASK_YN()
+IF RESULT == 1
+	PRINTFORMW 取消了，研究点不会被消耗。
+	;TranslatedMark 戻ります。研究ポイントは消费されません。
+	RETURN
+ENDIF
+
+CALL NPC_INDEPENDENCE(支援对象)
+
+独立成功判定 = RESULT
+IF 独立成功判定 == -1
+	PRINTFORMW 没有发生叛乱。研究点不会被消耗。
+	;TranslatedMark 反乱は发生しませんでした。研究ポイントは消费されません。
+	RETURN
+ENDIF
+
+PRINTFORML 叛乱成功，%ANAME(GET_COUNTRY_BOSS(CFLAG:支援对象:所属))%势力独立了
+;TranslatedMark 反乱は成功し、%ANAME(GET_COUNTRY_BOSS(CFLAG:支援对象:所属))%势力は独立しました
+CALL DIPLOMACY_IMPROVE_RELATION(CFLAG:支援对象:所属, 6666)
+RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) -= 50
+MONEY:(CFLAG:MASTER:所属) -= 10000
+
+PRINTFORML
+PRINTFORMW 我国与%ANAME(对象势力名)%势力之间的关系大幅度恶化
+;TranslatedMark 我が国と%ANAME(对象势力名)%势力との关系が大きく恶化しました
+CALL CHANGE_RELATION_C_TO_C(对象势力, CFLAG:MASTER:所属, -200, 600)
+CALL SET_FAVOR(对象势力, CFLAG:MASTER:所属, -5333)
+
+;ミッション达成
+IF ACHIEVEMENT_MISSION:10 == 1
+	ACHIEVEMENT_MISSION:10 = 2
+	SETCOLOR カラー_注意
+	PRINTL 任务完成!
+	;TranslatedMark ミッション达成!
+	RESETCOLOR
+	WAIT
+ENDIF
+
+RETURN
+
+@SELECT_CHARA_RANDOM_LOGIC_university_INDEPENDENCE_support(对象)
+#DIM 对象
+RETURN CAN_RANDOM_INDEPENDENCE(对象) && CFLAG:对象:所属 == INDEPENDENCE_university
+
+;-------------------------------------------------
+;「特殊势力を调查する」
+;-------------------------------------------------

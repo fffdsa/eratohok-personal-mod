@@ -1,0 +1,101 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_MEET_WITH_MERCHANT_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_MEET_WITH_MERCHANT_DECISION(对象)
+#DIM 对象
+RETURN IS_COUNTRY(CFLAG:对象:所属)
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_MEET_WITH_MERCHANT(对象)
+#DIM 对象
+PRINTFORML 有一个商人带着女儿来打招呼
+PRINTFORML 看来打算在这做生意、所以过来问候希望以后多多关照
+PRINTFORML 给人的印象是狡猾的胆小鬼
+PRINTFORMW 怎么办？
+PRINTL
+CALL ASK_MULTI_JUDGE("普通的接受问候", 1,"暗中要求贿赂", 1,"要求让他女儿服务", 1, "让对方陪自己一晚", IS_FEMALE(对象))
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 好像没什么特别的问题
+		PRINTFORMW 说着以后会去店里看看、让商人回去了
+	CASE 1
+		PRINTFORML 暗中要求贿赂
+		PRINTFORML 男人精明地取出了一个小包、说着不是值钱的东西递了过来
+		PRINTFORML 是个很懂的男人啊
+		PRINTFORMW 男人说着以后也请多多关照、深深地低下头然后回去了
+		;MONEY += 5000
+		CALL ADD_MONEY((5000))
+		CALL ICPRINT("获得了<5000>金", "L", カラー_注意)
+	CASE 2
+		PRINTFORML %ANAME(对象)%对男人、提出了让他女儿陪自己一晚的要求
+		PRINTFORML 男人露出了苦涩的表情、然后对女儿做了同样的事情
+		PRINTFORML %ANAME(对象)%立即拉起女儿的手、带入了卧室
+		PRINTFORML 
+		PRINTFORML 脱下衣服后的女儿露出了与年龄不相应的丰满的肉体
+		PRINTFORML 她的脸因为羞耻变得通红、两只手拼命地遮住了私处
+		PRINTFORMW 那纯真的反应让%ANAME(对象)%兴奋了、直接把女儿推倒在床上
+		IF HAS_PENIS(对象)
+			PRINTFORMW %ANAME(对象)%尽情享受了那没有他人碰过的女儿的身体、把精液沾满了那身体的里里外外
+			CALL FUCK(对象, "性技, 性交, Ｃ, 射精, Ｖ插入" + (IS_FEMALE(对象) ? ", Ｂ, Ｖ, 百合" # ""), "童贞丧失, 接吻丧失", 0, "商人的女儿的嘴唇", "", "商人的女儿的膣穴", "和奸")
+			
+		ELSE
+			PRINTFORML 为了缓解她的紧张，%ANAME(对象)%低声在她耳边说着安抚的话
+			PRINTFORML 听到这些话，女儿僵硬的身体放松了一些，但依然执着地不愿放下防御
+			PRINTFORML 策略没有奏效的%ANAME(对象)%不得已改变了战术，趁着女儿不注意时，轻轻在她脖颈上咬了一口
+			PRINTFORML 没想到这次却收到了预想以上的效果，少女立刻发出了可爱的呻吟，浑身上下失去了力量
+			PRINTFORML %ANAME(对象)%立刻抓住机会进攻女儿的花瓣，活跃的指尖逐渐被粘稠的液体沾湿
+			PRINTFORML 还不适应初次体会到的陌生快感，少女的眼中很快泛出了泪花，可怜兮兮地望向正玩弄着自己的%ANAME(对象)%
+			PRINTFORML 作为挑逗对方的补偿，%ANAME(对象)%抓起她的一只手，也向自己的下体伸去
+			PRINTFORMW 就这样，二人互相抚慰着对方的身体，好几次同时达到了高潮……
+			PRINTFORML
+		
+			PRINTFORMW 尽情享受了那没有他人碰过的女儿的身体、充分教导了她女同的快乐
+			CALL FUCK(对象, "性技, 性交, 奉仕, Ｃ, Ｂ, Ｍ, 百合", "接吻丧失", 0, "商人的女儿的嘴唇", "", "", "和奸")
+		ENDIF
+		PRINTFORML 分别的时候、抚摸着女儿的屁股、小声说着今后也会好好关照你的
+		PRINTFORMW 她身体一颤小脸变红、小声回答道请多多关照
+	CASE 3
+		
+		IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORML %ANAME(对象)%对女商人提出了陪自己一晚的要求
+			PRINTFORML 她最开始震惊到呆住了，但是很快就因为%ANAME(对象)%意外地符合她的喜好而兴奋了起来
+			PRINTFORMW 女人亲密地搂住%ANAME(对象)%的腰，被带进了卧室
+			PRINTFORML
+			PRINTFORML %ANAME(对象)%脱去了衣服，把%STR_BODY("胸：爱抚", 对象)%和%STR_BODY("臀部", 对象)%暴露在她眼前
+			PRINTFORML 女人舔了舔嘴唇，猛地压上了%ANAME(对象)%的%STR_BODY("身体", 对象)%，上下抚摸了起来
+			PRINTFORML 她的技术十分娴熟，立刻就把%ANAME(对象)%征服了
+			PRINTFORMW %ANAME(对象)%在她的手指和下体的摩擦下不停娇喘，一连高潮了好几次……
+			CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, 百合", "接吻丧失",0, @"女商人的\@RAND:2 ? 秘贝 # 嘴唇\@", "", "", "和奸")
+			PRINTFORML
+			PRINTFORML 分别的时候，女人露出妖艳的笑容，来回抚摸着%ANAME(对象)%的屁股
+			PRINTFORMW 之后考虑对她具体的援助政策的时候，%ANAME(对象)%也想着要不要把她和女儿再叫过来一趟……
+		ELSE
+			PRINTFORML %ANAME(对象)%对男人、提出了陪自己一晚的要求
+			PRINTFORML 他最开始震惊到呆住了、但是很快就因为能上%ANAME(对象)%这样的女人而兴奋了起来
+			PRINTFORML 领着亲密的搂住自己腰的男人进入了卧室
+			PRINTFORML 
+			PRINTFORML %ANAME(对象)%脱去了衣服、露出了%STR_BODY("胸：爱抚", 对象)%和%STR_BODY("臀部", 对象)%
+			PRINTFORML 男人舔了舔嘴唇、猛地扑向了%ANAME(对象)%的%STR_BODY("身体", 对象)%
+			PRINTFORML 他的技术非常厉害、立刻就让%ANAME(对象)%沦陷了
+			PRINTFORML 在那手指和腰技前不停娇喘、高潮了好几次……
+			CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("商人"), @"商人的\@RAND:2 ? 肉棒 # 嘴唇\@", "商人", "", "和奸")
+			PRINTFORML
+			PRINTFORML 分别的时候、商人露出讨厌的笑容、来回抚摸著%ANAME(对象)%屁股
+			PRINTFORML %ANAME(对象)%在考虑著对他的具体的援助政策的同时、也在想着要不要把叫他过来……
+		ENDIF
+			
+ENDSELECT
+
+RETURN 1
+

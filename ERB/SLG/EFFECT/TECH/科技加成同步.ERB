@@ -1,0 +1,79 @@
+﻿;================================================
+;势力级加成同步（科技 + 外交）
+;科技等级只在这个文件里读取；中心不知道科技线、等级、签名。
+;等级变化→清空重建层→九线各自合并1..等级→外交类型合并→写入→关闭重建。
+;外交要重算时只能把签名打到失效（@外交加成失效），不许自己再开一次重建。
+;================================================
+
+@科技加成同步(势力)
+#DIM 势力
+#DIM 签名
+#DIM 线
+
+	IF !科技文字已建
+		科技文字已建 = 1
+		CALL 科技文字_全部
+	ENDIF
+
+	签名 = TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_BATTLE_SKILL) + TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_BATTLE_PASSIVE) + TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_DIPLOMACY) + TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_CONSCRIPTION) + TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_TAX) + TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_BUILDINGS) + TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_EMPLOYMENT) + TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_POLITICS) + TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_ERO)
+	SIF 科技加成签名:(势力) == 签名
+		RETURN
+	科技加成签名:(势力) = 签名
+
+	CALL 效果重建开始(势力)
+	效果来源_当前 = 效果来源_科技
+	线 = 0
+	WHILE 线 < TECHNOLOGY_MAX_GENRE
+		CALL 科技加成_单线(势力, 线)
+		线 += 1
+	WEND
+	;外交加成共用这一个重建窗口：每势力只允许一个重建拥有者
+	效果来源_当前 = 效果来源_外交
+	CALL 合并外交(势力)
+	效果来源_当前 = 效果来源_未知
+	CALL 效果重建结束
+	RETURN
+
+;强制重建（debug用）：绕开等级签名，按当前等级重算一遍
+@科技加成重建(势力)
+#DIM 势力
+
+	SIF 势力 < 0 || 势力 >= MAX_COUNTRY
+		RETURN
+	科技加成签名:(势力) = -1
+	CALL 科技加成同步(势力)
+	RETURN
+
+;一条线：查等级，交给该线文件自己合并
+@科技加成_单线(势力, 线)
+#DIM 势力
+#DIM 线
+#DIM 等级
+
+	等级 = TECHNOLOGY_STATUS:(势力):(线)
+	TRYCALLFORM 合并科技_{线}(势力, 等级)
+	RETURN
+
+;新游戏/读档：全部势力同步一次
+@科技加成同步_全部()
+#DIM 国
+
+	国 = 0
+	WHILE 国 < MAX_COUNTRY
+		CALL 科技加成同步(国)
+		国 += 1
+	WEND
+	RETURN
+
+;读文字：势力=-1 跑一遍所有定义，只写名字/描述（效果写入被守卫挡掉）
+@科技文字_全部()
+#DIM 线
+#DIM 档
+
+	档 = TECHNOLOGY_MAX_STAGE - 1
+	线 = 0
+	WHILE 线 < TECHNOLOGY_MAX_GENRE
+		TRYCALLFORM 合并科技_{线}(-1, 档)
+		线 += 1
+	WEND
+	RETURN

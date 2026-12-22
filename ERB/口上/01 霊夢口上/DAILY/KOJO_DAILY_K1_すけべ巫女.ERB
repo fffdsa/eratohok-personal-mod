@@ -1,0 +1,135 @@
+﻿@KOJO_DAILY_K1_NAUGHTY_MAIDEN_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K1_NAUGHTY_MAIDEN_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K1_NAUGHTY_MAIDEN_DECISION(对象)
+#DIM 对象
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0) && HAS_PENIS(MASTER) && IS_FALLEN(对象)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K1_NAUGHTY_MAIDEN_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K1_NAUGHTY_MAIDEN(对象)
+#DIM 对象
+
+IF IS_SLAVE(对象)
+	LOCALS:0 = 主人
+ELSEIF MASTER == NAME_TO_CHARA("霖之助")
+	LOCALS:0 = %ANAME(MASTER)%桑
+ELSE
+	LOCALS:0 = %ANAME(MASTER)%
+ENDIF
+
+
+PRINTFORML 深夜。在走廊巡视的时候、看到%ANAME(对象)%在房间内向自己招手
+PRINTFORML 究竟是想要干什么……
+;SHOW_IMAGE ai_k1_e1_1
+CALL SHOW_IMAGE("ai_k1_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML
+CALL ASK_YN("逐渐靠近", "置之不理")
+IF RESULT == 1
+	PRINTFORMW 不打算在意、现在很忙……
+	PRINTFORMW 虽然有些对不起%ANAME(对象)%、但还是无视了继续前进
+	RETURN 1
+ELSE
+	;SHOW_IMAGE ai_k1_e1_2
+	CALL SHOW_IMAGE("ai_k1_e1_2", 3200, "left")
+	;SHOW_IMAGE_END
+	IF KDVAR:对象:灵梦_すけべ巫女 == 0
+		PRINTFORMW 「%LOCALS:0%。实际上、有点事想要拜托你」
+		PRINTFORMW 那个%ANAME(对象)%、居然这么温和的说出了「拜托了」这种话。到底是发生了什么
+		PRINTFORML 说起来、%ANAME(对象)%看上去有点不舒服的样子。满脸通红、呼吸缭乱
+		PRINTFORMW 问道是不是感冒了、在被子里好好睡着比较好、但是%ANAME(对象)%摇了摇头
+		;かつて调教されたパターン
+		IF IS_FALLEN_TO_SP_COUNTRY(对象) && !IS_SP_COUNTRY(CFLAG:对象:所属)
+			PRINTFORMW 「虽然想着无论如何也要忍耐……但是、实在是没有办法了」
+			PRINTFORMW 「一到晚上、就会想起"那些人"的事、然后、身体就开始发热」
+			PRINTFORML "那些人"。是曾经俘虏了%ANAME(对象)%、进行了凌辱的家伙吧
+			PRINTFORMW 一想到那些家伙、气就不打一处来……
+			PRINTFORMW 「虽然我知道这是不对的、但是怎么也没有办法」
+			PRINTFORMW 「好想要、好难受、自慰再多次、也还是得不到满足」
+			PRINTFORMW 「对我来说、除了%LOCALS:0%、就没有可以信赖的人了」
+			PRINTFORMW 「所以、呐？　拜托了、无论如何、请蹂躙我吧……」
+		;单纯にすけべ
+		ELSEIF ABL:对象:欲望 >= 5
+			PRINTFORMW 「是谁的原因、才会让我变成这样的啊」
+			PRINTFORMW 「我的身体、渐渐地变了……只要轻轻触碰、就会变得奇怪了」
+			PRINTFORMW 「无法压抑住、想要更加舒服的想法、明明已经自慰了、但是完全没有满足」
+			PRINTFORMW 「脑子里面、已经乱七八糟了、……我这个样子、%LOCALS:0%、会负起责任的吧……！」
+		;神降ろしの影响
+		ELSE
+			PRINTFORMW 「在白天、进行了久违的神降。修行的时候紫一直唠叨」
+			PRINTFORML 「但是、巫女进行神降、会受到降临的神的影响。具体有什么影响、根据神的性质各有不同」
+			PRINTFORMW 「话说回来、有多产的神大人吧？　也就是说、很好色的。好像已经受到了、这次的影响……那个」
+			PRINTFORMW 受到了好色的神的影响……呼吸慌乱的%ANAME(对象)%有些语无伦次、但总算是明白了言下之意
+			PRINTFORMW 说到底、就是受到神降的影响、发情了……于是就变成了这样
+			PRINTFORMW 「明明从中午开始、就一个人在自慰了、但是怎么也无法满足、不断地变得更想要、身体越来越奇怪了」
+			PRINTFORMW 「不能去拜托其他人、但如果是%LOCALS:0%的话、说不定可以、所以说……拜托了」
+		ENDIF
+		PRINTFORMW 这么说来抱过来的%ANAME(对象)%的身体一直在发热、完全做好了迎接男人进入的准备
+		PRINTFORML ……夜已经很深了、很快就到明天了。直接去睡觉的话肯定不太好……
+	ELSEIF KDVAR:对象:灵梦_すけべ巫女 == 1
+		PRINTFORML 走进房间。%ANAME(对象)%的脸热的通红。呼吸也很乱
+		PRINTFORMW 就像以前那样、各种各样的压抑不住了吧……
+		PRINTFORMW 「对不起……虽然我明白、但是已经忍不住了」
+		PRINTFORML 「强行忍耐什么的、是办不到的。……对吧？」
+	ELSE
+		PRINTFORML 走进房间。%ANAME(对象)%的脸热的通红。呼吸也很乱
+		PRINTFORMW 就像以前那样、各种各样的压抑不住了吧……
+		PRINTFORMW 「这次、实在是不行了……」
+		PRINTFORMW %ANAME(对象)%只说了这一句、就直接抱了上来
+		PRINTFORML 看来已经相当糟糕了……
+	ENDIF
+	PRINTFORML
+	CALL ASK_YN("紧紧抱住", "因为很忙……")
+	IF RESULT == 1
+		PRINTFORMW 「%LOCALS:0%太可恶了……！」
+		PRINTFORMW 在背后传来的怨言声中、离开了房间……
+		CFLAG:对象:好感度 = MAX(CFLAG:对象:好感度 - 500, 0)
+		CFLAG:对象:从属度 = MAX(CFLAG:对象:从属度 - 500, 0)
+		KDVAR:对象:灵梦_すけべ巫女 = 2
+	ELSE
+		PRINTFORMW 送到嘴边的怎么能不吃。抱住了%ANAME(对象)%的身体、温柔的推倒了……
+		CFLAG:对象:好感度 += 300
+		;全员の调教参加フラグをクリア
+		CVARSET CFLAG, 6, 0
+		CFLAG:对象:调教参加フラグ = 1
+		CFLAG:对象:调教中归らない = 1
+		CFLAG:对象:强制友好化 = 1
+		BASE:对象:体力 = MAXBASE:对象:体力
+		BASE:对象:气力 = MAXBASE:对象:气力
+		;强制逆调教フラグをオン
+		FLAG:ターンエンド调教 = 1
+		;それ以降のデイリーイベント发生を溃す
+		DAILY_CANCEL = 1
+		;フラグ
+		KDVAR:对象:灵梦_すけべ巫女 = 1
+	ENDIF
+ENDIF
+
+
+RETURN 1

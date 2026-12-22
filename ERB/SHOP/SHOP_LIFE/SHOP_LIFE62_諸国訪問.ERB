@@ -1,0 +1,282 @@
+﻿;-------------------------------------------------
+;「诸国访问」の名称
+;-------------------------------------------------
+@SHOP_LIFE_NAME62
+RESULTS:0 '= "访问诸国"
+
+;-------------------------------------------------
+;「诸国访问」の选择可否判定
+;-------------------------------------------------
+@SHOP_LIFE_CHECK62
+SIF CFLAG:MASTER:行动不能状态 == 行动不能_临月 || COOLTIME:MASTER:0 > 1
+	RETURN 0
+SIF CFLAG:MASTER:捕虏先
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「诸国访问」の选择可能キャラ存在判定（行ける先）
+;-------------------------------------------------
+@SHOP_LIFE_CHECKCHARA62(ARG:0)
+;非主人公、どこかの势力のえらいひと(自势力以外)
+RETURN ARG:0 != MASTER && GET_COUNTRY_BOSS(CFLAG:(ARG:0):所属) == ARG:0 && CFLAG:(ARG:0):所属 != CFLAG:MASTER:所属
+
+;-------------------------------------------------
+;「诸国访问」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY62
+FLAG:据点フェイズページ = 1
+FLAG:夜这い = 0
+RETURN 0
+
+;-------------------------------------------------
+;「诸国访问」の右カラム表示处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY_SHOW62
+;タイトル
+CALL COLUMN_RIGHT_TITLE("对象势力选择", "", "", "1", "0")
+CALL COLUMN_RIGHT_PRINTL
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+;标准的なキャラリストとページ移动
+CALL COLUMN_RIGHT_CHARALIST
+RETURN 0
+
+;-------------------------------------------------
+;「诸国访问」のリスト１入力处理
+;-------------------------------------------------
+@SHOP_LIFE_USERSHOP62(访问先君主)
+#DIM 访问先君主
+#DIM 访问先
+#DIM 候补, MAX_CHARA_NUM
+#DIM 人数
+#DIM 对象
+#DIM CONST VISIT_EVENT_MAX = 10
+#DIM 好感度效果量
+#DIM 我方君主
+#DIM 人事加成
+访问先 = CFLAG:(访问先君主):所属
+
+FLAG:能力表示モード = 0
+
+VARSET 候补, -1
+VARSET 人数
+FOR LOCAL, 0, CHARANUM
+	IF 访问先 == CFLAG:LOCAL:所属 && CFLAG:LOCAL:捕虏先 == 0
+		候补:人数 = LOCAL
+		人数 ++
+	ENDIF
+NEXT
+
+对象 = 候补:(RAND:人数)
+
+CALL SINGLE_DRAWLINE
+PRINTFORMW 访问了%ANAME(访问先君主)%的势力……
+PRINTFORMW ……见到了%ANAME(对象)%
+PRINTFORMW 闲聊了一段时间……
+
+IF !CFLAG:对象:面识
+	CALL COLOR_PRINTL(@"认识了%ANAME(对象)%", カラー_注意)
+	CFLAG:对象:面识 = 1
+ENDIF
+
+;300 * 1500に对する现在の好感度の割合。ただし最低でも100は入る
+好感度效果量 = MAX(300 * MAX((1500 - CFLAG:对象:好感度) / 15, 0) / 100, 100)
+
+;人事lv5 仁政慕名:与他国士官互动的好感度获取+键(万分比,乘区)
+人事加成 = 10000 + GET_BONUS_TOTAL(CFLAG:MASTER:所属, 效果_他国好感获取)
+好感度效果量 = 好感度效果量 * 人事加成 / 10000
+
+CALL CHARA_ADD_EMOTION(对象, 2, 好感度效果量)
+
+CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了{好感度效果量}", カラー_注意)
+
+;人事lv5 仁政慕名:拜访他国时该国全体角色好感度+键(固定点)
+人事加成 = GET_BONUS_TOTAL(CFLAG:MASTER:所属, 效果_拜访好感)
+IF 人事加成 > 0
+	FOR LOCAL:2, 0, CHARANUM
+		SIF CFLAG:(LOCAL:2):所属 != 访问先
+			CONTINUE
+		CALL CHARA_ADD_EMOTION((LOCAL:2), 2, 人事加成)
+	NEXT
+	CALL COLOR_PRINTL(@"访问国的众人都对%ANAME(MASTER)%抱有了好感", カラー_注意)
+ENDIF
+
+;人事lv5 仁政慕名:拜访他国时该国对我方的评价+键(固定点,写访问国君主对我方君主的 REL_LIKE)
+人事加成 = GET_BONUS_TOTAL(CFLAG:MASTER:所属, 效果_拜访评价)
+IF 人事加成 > 0 && CFLAG:MASTER:所属 > 0
+	我方君主 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+	IF 我方君主 >= 0 && 访问先君主 != 我方君主
+		CALL CHANGE_RELATION_O_TO_O(访问先君主, 我方君主, 人事加成, -人事加成)
+		CALL COLOR_PRINTL(@"%ANAME(访问先君主)%对我国的好印象增加了", カラー_注意)
+	ENDIF
+ENDIF
+
+PRINTFORML
+
+SHOP_TIME += 1
+
+
+FOR LOCAL, 0, VISIT_EVENT_MAX
+	TRYCCALLFORM VISIT_EVENT_{LOCAL}_RATE(访问先君主, 访问先, 对象)
+		IF RAND:1000 < RESULT
+			CALLFORM VISIT_EVENT_{LOCAL}_DECISION(访问先君主, 访问先, 对象)
+			IF RESULT == 1
+				CALLFORM VISIT_EVENT_{LOCAL}(访问先君主, 访问先, 对象)
+				BREAK
+			ENDIF
+		ENDIF
+	CATCH
+		BREAK
+	ENDCATCH
+NEXT
+
+RESULT = 1
+LINES_SHOP = LINECOUNT
+BEGIN TURNEND
+
+
+;-------------------------------------------------
+;移籍の申し出
+;-------------------------------------------------
+@VISIT_EVENT_0_RATE(访问先君主, 访问先, 对象)
+#DIM 访问先君主
+#DIM 访问先
+#DIM 对象
+RETURN 250
+
+@VISIT_EVENT_0_DECISION(访问先君主, 访问先, 对象)
+#DIM 访问先君主
+#DIM 访问先
+#DIM 对象
+SIF !CFLAG:MASTER:所属
+	RETURN 0
+SIF !IS_SLAVE(对象) && !IS_LOVER(对象) && !IS_SLAVED_BY(对象)
+	RETURN 0
+SIF 对象 == 访问先君主
+	RETURN 0
+SIF IS_SP_COUNTRY(CFLAG:MASTER:所属)
+	RETURN 0
+RETURN 1
+
+@VISIT_EVENT_0(访问先君主, 访问先, 对象)
+#DIM 访问先君主
+#DIM 访问先
+#DIM 对象
+PRINTFORMW ……临别之际、%ANAME(对象)%被叫住了
+;TranslatedMark ……别れ际、%ANAME(对象)%に呼び止められた
+PRINTFORMW 能投奔到我这边来么
+PRINTFORMW %ANAME(MASTER)%思考了一下、要舍弃%ANAME(访问先君主)%、投奔%ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%么
+PRINTFORMW 如果要移籍的话、在%ANAME(访问先君主)%眼中一定是背叛
+PRINTFORMW 关系肯定会恶化……
+CALL ASK_YN("答应", "拒绝")
+IF RESULT == 0
+	PRINTFORML 即使外交关系恶化、也想成为%ANAME(对象)%的力量
+	PRINTFORML %ANAME(MASTER)%拉着%ANAME(对象)%的手、两人一起回到了据点……
+	CALL COLOR_PRINTL(@"%ANAME(对象)%成为了同伴", カラー_注意)
+	CALL COLOR_PRINTL(@"与%ANAME(访问先君主)%之间的关系恶化了", カラー_警告)
+	CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+	CALL CHANGE_RELATION_C_TO_O(访问先, MASTER, -100, 100)
+ELSE
+	PRINTFORML 不能和%ANAME(访问先君主)%的关系弄僵
+	PRINTFORML 慎重的拒绝了、%ANAME(对象)%露出寂寞的表情、理解了这个决定……
+ENDIF
+
+
+;-------------------------------------------------
+;移籍の劝诱
+;-------------------------------------------------
+@VISIT_EVENT_1_RATE(访问先君主, 访问先, 对象)
+#DIM 访问先君主
+#DIM 访问先
+#DIM 对象
+RETURN (ABL:MASTER:武斗 + ABL:MASTER:防卫 + ABL:MASTER:知略 + ABL:MASTER:政治) / 3 + MIN(CFLAG:对象:好感度 / 10, 150)
+
+@VISIT_EVENT_1_DECISION(访问先君主, 访问先, 对象)
+#DIM 访问先君主
+#DIM 访问先
+#DIM 对象
+SIF !CFLAG:MASTER:所属
+	RETURN 0
+SIF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == MASTER
+	RETURN 0
+RETURN 1
+
+@VISIT_EVENT_1(访问先君主, 访问先, 对象)
+#DIM 访问先君主
+#DIM 访问先
+#DIM 对象
+#DIM 支度金
+
+支度金 = (ABL:MASTER:武斗 + ABL:MASTER:知略 + ABL:MASTER:政治) * 50 * RAND(80, 120) / 100
+
+PRINTFORMW ……临别之际、%ANAME(对象)%被叫住了
+;TranslatedMark ……别れ际、%ANAME(对象)%に呼び止められた
+PRINTFORMW %ANAME(访问先君主)%询问道要不要转投自己
+PRINTFORM 很有诚意的准备了
+CALL COLOR_PRINT(@"{支度金}", カラー_注意)
+PRINTFORM 安家费、意下如何呢
+PRINTFORMW 看来是见到了%ANAME(MASTER)%的能力、想要获得这个力量
+PRINTFORMW 答应的话、和%ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%的关系会变得十分恶劣吧……？
+
+CALL ASK_YN("答应", "拒绝")
+IF RESULT == 0
+	PRINTFORML 在这个时代。良禽择木而栖才是正解
+	PRINTFORML %ANAME(MASTER)%点头答应、%ANAME(对象)%露出了满足的笑容……
+	CALL COLOR_PRINTW(@"移籍到了%ANAME(访问先君主)%手下", カラー_注意)
+	CALL COLOR_PRINTW(@"接受了{支度金}金的安家费", カラー_注意)
+	CALL COLOR_PRINTW(@"和%ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%之间的关系恶化了", カラー_警告)
+	CALL CHANGE_RELATION_C_TO_O(CFLAG:MASTER:所属, MASTER, -300, 300)
+	CALL CHANGE_COUNTRY(MASTER, 访问先, 1)
+	;MONEY += 支度金
+	CALL ADD_MONEY((支度金))
+ELSE
+	PRINTFORML 不能弄僵和%ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%之间的关系
+	PRINTFORML 婉言拒绝了、%ANAME(对象)%露出遗憾的表情、无奈地接受了……
+ENDIF
+
+;-------------------------------------------------
+;士官の劝诱
+;-------------------------------------------------
+@VISIT_EVENT_2_RATE(访问先君主, 访问先, 对象)
+#DIM 访问先君主
+#DIM 访问先
+#DIM 对象
+RETURN (ABL:MASTER:武斗 + ABL:MASTER:防卫 + ABL:MASTER:知略 + ABL:MASTER:政治) / 3 + MIN(CFLAG:对象:好感度 / 10, 150)
+
+@VISIT_EVENT_2_DECISION(访问先君主, 访问先, 对象)
+#DIM 访问先君主
+#DIM 访问先
+#DIM 对象
+SIF CFLAG:MASTER:所属
+	RETURN 0
+RETURN 1
+
+@VISIT_EVENT_2(访问先君主, 访问先, 对象)
+#DIM 访问先君主
+#DIM 访问先
+#DIM 对象
+#DIM 支度金
+
+支度金 = (ABL:MASTER:武斗 + ABL:MASTER:知略 + ABL:MASTER:政治) * 50 * RAND(80, 120) / 100
+
+PRINTFORMW ……临别之际、%ANAME(对象)%被叫住了
+;TranslatedMark ……别れ际、%ANAME(对象)%に呼び止められた
+PRINTFORMW %ANAME(访问先君主)%询问道要不要转投自己
+PRINTFORM 很有诚意的准备了
+CALL COLOR_PRINT(@"{支度金}", カラー_注意)
+PRINTFORM 安家费、意下如何呢
+PRINTFORMW 看来是见到了%ANAME(MASTER)%的能力、想要登用为仕官
+
+CALL ASK_YN("答应", "拒绝")
+IF RESULT == 0
+	PRINTFORML 在这个时代。良禽择木而栖才是正解
+	PRINTFORML %ANAME(MASTER)%点头答应、%ANAME(对象)%露出了满足的笑容……
+	CALL COLOR_PRINTW(@"移籍到了%ANAME(访问先君主)%手下", カラー_注意)
+	CALL COLOR_PRINTW(@"接受了{支度金}金的安家费", カラー_注意)
+	CALL CHANGE_COUNTRY(MASTER, 访问先, 1)
+	;MONEY += 支度金
+	CALL ADD_MONEY((支度金))
+ELSE
+	PRINTFORML 婉言拒绝了、%ANAME(对象)%露出遗憾的表情、无奈地接受了……
+ENDIF

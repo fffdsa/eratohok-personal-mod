@@ -1,0 +1,118 @@
+﻿;-------------------------------------------------
+;「献祭」の名称(战略フェイズ「交渉」栏 46 号)
+;  2026-09-24 建。本版是【纯 UI 原型】:只有板块与按钮摆位,不含任何献祭逻辑。
+;-------------------------------------------------
+@SHOP_SLG_NAME46
+RESULTS:0 '= "献祭"
+
+;-------------------------------------------------
+;「献祭」の选择可否
+;  狂信者本国のときだけ左栏に出す(五连 SIF 照 SHOP_SLG45_繁殖地)。
+;  ※改造后仍保留教团的支路(照繁殖地 :19-20 的 CHANGE_Government_* 写法)
+;    要等狂信者自己那套变量定下来再加,本版不做。
+;-------------------------------------------------
+@SHOP_SLG_CHECK46
+SIF FLAG:クリアフラグ
+	RETURN 0
+SIF FLAG:观战モード
+	RETURN 0
+SIF CFLAG:MASTER:所属 == 0
+	RETURN 0
+SIF CFLAG:MASTER:所属 != GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_狂信者)
+	RETURN 0
+RETURN 0
+
+;-------------------------------------------------
+;「献祭」の左カラムメニューの入力处理
+;  戻り值1 = 「消费した」の意(呼び出し元 @EVENTBUY_SLG の规约)。
+;-------------------------------------------------
+@SHOP_SLG_EVENTBUY46
+CALL CULTIST_SACRIFICE
+RETURN 1
+
+;-------------------------------------------------
+;「献祭」本体(纯 UI 原型)
+;  版式:
+;    ────────────────        SINGLE_DRAWLINE
+;    ★献祭                    页头
+;    ────────────────
+;    祭品种类　未定             页头信息(本版写死占位)
+;    ────────────────
+;    （预留）…(20 行)…     ｜  【说明】
+;                          ｜
+;                          ｜  【执行】
+;                          ｜  [执行](灰显,不可点)
+;    ────────────────
+;    （选单，暂空）             底栏1:将来放 [献祭][仪轨][能力…]
+;    ────────────────
+;    　[0] 返回               底栏2
+;    ────────────────
+;  绘制纪律(照 @Breeding_AREA_TENTACLE):
+;    REDRAW 0 起帧、INPUT 时引擎一次性上屏;退出支路先 REDRAW 1 再 RETURN。
+;  版面露宽与按钮号段见 CULTIST_SACRIFICE_UI.ERH(改动必须两处同步)。
+;-------------------------------------------------
+@CULTIST_SACRIFICE
+#DIM 行
+#DIM 按下号
+
+CALL SINGLE_DRAWLINE
+PRINTL ★献祭
+CALL SINGLE_DRAWLINE
+PRINTFORML 祭品种类　未定
+CALL SINGLE_DRAWLINE
+
+;内容区:左大方框(预留) ｜ 右说明/执行框
+;  行数固定 -> 底栏位置恒定;左栏恒占固定列宽 -> 右栏推不动。
+FOR 行, 0, 献祭栏_框行数
+	;---- 左栏:预留大方框(本版全空,只在首行挂个标记让框看得见) ----
+	IF 行 == 0
+		PRINTFORM （预留）
+		PRINTFORM %TOSTR_SPACE(献祭栏_左栏宽 - 8)%
+	ELSE
+		PRINTFORM %TOSTR_SPACE(献祭栏_左栏宽)%
+	ENDIF
+	;---- 分隔竖线(只用全角 ｜) ----
+	PRINTFORM ｜%TOSTR_SPACE(2)%
+	;---- 右栏:说明与执行 ----
+	IF 行 == 0
+		PRINTFORM 【说明】
+	ELSEIF 行 == 献祭栏_框行数 - 2
+		PRINTFORM 【执行】
+	ELSEIF 行 == 献祭栏_框行数 - 1
+		;不能点的按钮必须是 PRINTPLAINFORM + 灰显:
+		;  PRINTBUTTON 会把按下号交给 INPUT,而没有对应分派分支 -> 当无效输入
+		SETCOLOR カラー_选择不可
+		PRINTPLAINFORM [执行]
+		RESETCOLOR
+	ENDIF
+	PRINTL
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTL （选单，暂空）
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "　[0] 返回", 献祭_返回
+PRINTL
+CALL SINGLE_DRAWLINE
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+;★必须先退避:之后调函数会把 RESULT 冲成函数返回值
+按下号 = RESULT
+
+IF 按下号 == 献祭_返回
+	REDRAW 1
+	RETURN
+ENDIF
+
+;本版除返回外没有任何可点项,落这里就是无效输入:
+;  擦掉刚打的那一行,原地重来(照 @Breeding_AREA_TENTACLE 的收尾)。
+;  ★将来加功能键时,把这个收尾换成整屏重画:
+;    1) 补 #DIM FIRST_LINE,并在页头绘制之前 FIRST_LINE = LINECOUNT
+;       (漏了它,CLEARLINE LINECOUNT - FIRST_LINE 会从屏幕顶行开始擦,连左栏菜单一起抹掉)
+;    2) 把下面两行换成 CLEARLINE LINECOUNT - FIRST_LINE / RESTART
+;    3) 同时放开底栏对应的 PRINTBUTTON
+CLEARLINE 1
+GOTO INPUT_LOOP

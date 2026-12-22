@@ -1,0 +1,89 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_14_PERSONAL_1_EXIST
+RETURN 1
+
+@SKILL_14_PERSONAL_1_NAME
+RESULTS = 爱丽丝的魔法书
+
+;レベルは1-5まで
+@SKILL_14_PERSONAL_1_LEVEL
+RETURN 4
+
+;对象选择
+@SKILL_14_PERSONAL_1_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+COMBAT_SKILL_TARGET = 发动番号
+RETURN 1
+
+;发动判定
+@SKILL_14_PERSONAL_1_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;效果をここに记述
+@SKILL_14_PERSONAL_1_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORM 打开了禁忌的魔法书的%ANAME(发动者)%的
+SELECTCASE RAND:2
+	CASE 0
+		PRINTFORML 武斗提升，知略降低！
+		TIMES BATTLE_武斗パワー:发动侧:COMBAT_SKILL_TARGET, 1.3
+		TIMES BATTLE_知略パワー:发动侧:COMBAT_SKILL_TARGET, 0.7
+	CASE 1
+		PRINTFORML 武斗降低，知略提升！
+		TIMES BATTLE_武斗パワー:发动侧:COMBAT_SKILL_TARGET, 0.7
+		TIMES BATTLE_知略パワー:发动侧:COMBAT_SKILL_TARGET, 1.3
+ENDSELECT
+RETURN 1
+
+;
+@SKILL_14_PERSONAL_1_EXPLANATION
+RESULTS = 技能发动时，自身武斗大幅提升且知略大幅降低，或武斗大幅降低且知略大幅提升，随机触发一种。
+
+
+
+
+@SKILL_14_PERSONAL_1_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 200

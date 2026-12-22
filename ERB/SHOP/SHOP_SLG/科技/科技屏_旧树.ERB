@@ -1,0 +1,77 @@
+﻿;================================================
+; 科技屏 #35｜旧版科技树（保留给建筑详情页 BUILDING_31_定向实验室 调用）
+; 本屏已不用；新界面见 SHOP_SLG35_技术研究_绘制.ERB
+;================================================
+
+@SHOW_TECHNOLOGY_TREE(势力)
+#DIM 势力
+#DIM 技术进捗
+#DIMS 技术名
+;流派名表(下标即流派号)
+#DIMS CONST 技术ジャンル = "战斗", "防御", "外交", "征兵", "经济", "建筑", "人事", "政治", "情色"
+#DIM ジャンル
+#DIM ステージ
+
+FOR ジャンル, 0, TECHNOLOGY_MAX_GENRE
+	CALL PRINTBUTTON_CENTER(@"%技术ジャンル:ジャンル%", 0, 7, 0)
+NEXT
+PRINTL
+
+FOR ステージ, 1, TECHNOLOGY_MAX_STAGE
+	FOR ジャンル, 0, TECHNOLOGY_MAX_GENRE
+		IF !IS_TECHNOLOGY_EXISTS(ジャンル, ステージ)
+			PRINTFORM %TOSTR_SPACE(18)%
+			CONTINUE
+		ENDIF
+		技术进捗 = TECHNOLOGY_STATUS:势力:ジャンル
+		技术名 = %GET_TECHNOLOGY_NAME(ジャンル, ステージ)%
+		IF 技术进捗 >= ステージ
+			SETCOLOR カラー_绿
+		ELSEIF (ジャンル * 100 + ステージ) == TECHNOLOGY_RESEARCH_TARGET:势力
+			SETCOLOR カラー_选择中
+		ELSE
+			RESETCOLOR
+		ENDIF
+		CALL PRINTBUTTON_CENTER_TECHTREE(@"[%技术名%]", ジャンル * 100 + ステージ, 14)
+	NEXT
+	PRINTL
+
+	FOR ジャンル, 0, TECHNOLOGY_MAX_GENRE
+		IF !IS_TECHNOLOGY_EXISTS(ジャンル, ステージ + 1)
+			PRINTFORM %TOSTR_SPACE(0)%
+			CONTINUE
+		ENDIF
+		技术进捗 = TECHNOLOGY_STATUS:势力:ジャンル
+		IF 技术进捗 >= ステージ + 1
+			SETCOLOR カラー_绿
+		ELSEIF (ジャンル * 100 + ステージ + 1) == TECHNOLOGY_RESEARCH_TARGET:势力
+			SETCOLOR カラー_选择中
+		ELSE
+			SETCOLOR カラー_选择不可
+		ENDIF
+		PRINTFORM %TOSTR_SPACE(6)%↓%TOSTR_SPACE(6)%
+		RESETCOLOR
+	NEXT
+	PRINTL
+NEXT
+RESETCOLOR
+
+;------------------
+; 重新排下版的函数，仅用于科技树
+;------------------
+@PRINTBUTTON_CENTER_TECHTREE(ARGS:0, ARG:1, ARG:2, ARG:3 = 1, ARG:4 = 0)
+LOCAL:0 = (ARG:2 - STRLENS(ARGS:0))/2
+
+PRINTPLAINFORM %TOSTR_SPACE(LOCAL:0)%
+IF !ARG:3
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM %ARGS:0%
+	RESETCOLOR
+ELSEIF ARG:4
+	SETCOLOR カラー_选择中
+	PRINTPLAINFORM %ARGS:0%
+	RESETCOLOR
+ELSE
+	PRINTBUTTON @"%ARGS:0%", ARG:1
+ENDIF
+PRINTPLAINFORM %TOSTR_SPACE(LOCAL:0)%

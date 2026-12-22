@@ -1,0 +1,137 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_NICE_SWORD_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_NICE_SWORD_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_NICE_SWORD(对象)
+#DIM 对象
+
+PRINTFORML 在古董店找到了一把宝刀
+CALL ICPRINT("虽然要<10000>金、但是能入手的话肯定会起到很大效果", "L", カラー_注意)
+PRINTFORML 想要讲价但是店主一分钱都不肯降
+PRINTFORML 
+PRINTFORML 现在的金钱:{MONEY}
+CALL ASK_MULTI_JUDGE("支付10000金", MONEY >= 10000, "用手奉仕", IS_FEMALE(对象), "用嘴奉仕", IS_FEMALE(对象), "用身体支付", IS_FEMALE(对象), "放弃", 1)
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 虽然是一大笔钱、但还是决定付了
+		CALL GAIN_THIS_TIME(对象, GETNUM(ABL, "武斗"), SPECIAL_TRAIN_CALC_EFFECT(对象, GETNUM(ABL, "武斗")) / 2, SPECIAL_TRAIN_CAP_STEP(ABL:对象:武斗))
+	CASE 1
+		PRINTFORML 表达用手奉仕来代替金钱后、店主嘿嘿笑着点了点头
+		PRINTFORML 
+		
+		IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORML 在店的深处，%ANAME(对象)%跪在店主面前，进行着奉仕
+			PRINTFORML 店主的小穴散发着雌性的气味，勾起了%ANAME(对象)%原始的本能
+			PRINTFORML 分泌的爱液打湿了%ANAME(对象)%的指尖，沿着胳膊顺流而下
+			PRINTFORML 每当用指甲剐蹭膣肉的时候，店主的雌穴就一阵收缩，像是在挽留%ANAME(对象)%的手指
+			PRINTFORML 忽然感到有什么液体从天而降，原来是店主嘴角无意识滴落下来的唾液
+			PRINTFORML 沉醉与高潮快感的店主，飞溅而出的液体喷上了%ANAME(对象)%的脸颊
+			CALL FUCK(对象, "欲望, 性技, 奉仕, 百合")
+			
+			IF ABL:对象:性技 + ABL:对象:奉仕 + ABL:对象:百合 > RAND:15
+				PRINTFORML 
+				PRINTFORML 店主很满意、把刀让了出来
+				CALL GAIN_THIS_TIME(对象, GETNUM(ABL, "武斗"), SPECIAL_TRAIN_CALC_EFFECT(对象, GETNUM(ABL, "武斗")) / 2, SPECIAL_TRAIN_CAP_STEP(ABL:对象:武斗))
+			ELSE
+				PRINTFORML 
+				PRINTFORML 完全没能让店主满意……
+			ENDIF
+		ELSE
+			PRINTFORMW 在店的深处、%ANAME(对象)%跪在店主前面、进行着奉仕
+			PRINTFORMW 店主的肉棒强力的挺起、感觉就像是在上女人一般
+			PRINTFORMW 如果被这种东西插入的话……在捋动的时候忍不住这么想到
+			PRINTFORMW 渐渐地在他肉棒散发的费洛蒙的影响下、%ANAME(对象)%的呼吸变粗了
+			PRINTFORMW 在他射精的时候、%ANAME(对象)%用手接住了它、咽了口口水
+			CALL FUCK(对象, "欲望, 性技, 奉仕")
+			
+			IF ABL:对象:性技 + ABL:对象:奉仕 + ABL:对象:精爱 > RAND:15
+				PRINTFORML 
+				PRINTFORML 店主很满意、把刀让了出来
+				CALL GAIN_THIS_TIME(对象, GETNUM(ABL, "武斗"), SPECIAL_TRAIN_CALC_EFFECT(对象, GETNUM(ABL, "武斗")) / 2, SPECIAL_TRAIN_CAP_STEP(ABL:对象:武斗))
+			ELSE
+				PRINTFORML 
+				PRINTFORML 完全没能让店主满意……
+			ENDIF
+		ENDIF
+		
+	CASE 2
+		PRINTFORML 表达用嘴奉仕来代替金钱后、店主嘿嘿笑着点了点头
+		PRINTFORML 
+		
+		IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORML 在店的深处，%ANAME(对象)%跪在店主面前，舔舐着她的小穴
+			PRINTFORML 将舌尖扫过店主的阴唇，雌性的味道顿时在口中扩散开来
+			PRINTFORML 柔软的膣肉逐渐分泌出液体，洞穴中搅动的舌头也慢慢带上了水声
+			PRINTFORML %ANAME(对象)%卖力地刺激着洞壁的沟壑，因快感而痉挛的店主的肉穴像是挽留一般地缠绕着她的舌头
+			PRINTFORML 牙齿轻咬一下充血的阴蒂，%ANAME(对象)%的头立刻被弓起身子的店主压得更紧
+			PRINTFORML 颤抖的肉穴爆发出汹涌的浪潮，%ANAME(对象)%紧紧地贴了上去，将爱液吮吸的一干二净
+			CALL FUCK(对象, "欲望, 性技, 奉仕, 口淫", "接吻丧失", 0, "店主的秘贝", "", "", "卖春")
+			
+			IF ABL:对象:性技 + ABL:对象:奉仕 + ABL:对象:百合 > RAND:8
+				PRINTFORML 
+				PRINTFORML 店主很满意、把刀让了出来
+				CALL GAIN_THIS_TIME(对象, GETNUM(ABL, "武斗"), SPECIAL_TRAIN_CALC_EFFECT(对象, GETNUM(ABL, "武斗")) / 2, SPECIAL_TRAIN_CAP_STEP(ABL:对象:武斗))
+			ELSE
+				PRINTFORML 
+				PRINTFORML 完全没能让店主满意……
+			ENDIF
+		ELSE
+			PRINTFORMW 在店的深处、%ANAME(对象)%跪在店主前面、含弄着他的肉棒
+			PRINTFORMW 用嘴唇含弄著强力挺起的肉棒、那雄性味道在口中不断扩散
+			PRINTFORMW 如果被这种东西插入的话……在捋动的时候忍不住这么想到
+			PRINTFORMW 渐渐地在他肉棒散发的费洛蒙的影响下、%ANAME(对象)%的奉仕也变得热情了起来
+			PRINTFORMW 在他射精的时候、%ANAME(对象)%用嘴接住了它、一滴不剩地喝下去了
+			CALL FUCK(对象, "欲望, 性技, 奉仕, 口淫", "接吻丧失", 0, "店主的肉棒", "", "", "卖春")
+			
+			IF ABL:对象:性技 + ABL:对象:奉仕 + ABL:对象:精爱 > RAND:8
+				PRINTFORML 
+				PRINTFORML 店主很满意、把刀让了出来
+				CALL GAIN_THIS_TIME(对象, GETNUM(ABL, "武斗"), SPECIAL_TRAIN_CALC_EFFECT(对象, GETNUM(ABL, "武斗")) / 2, SPECIAL_TRAIN_CAP_STEP(ABL:对象:武斗))
+			ELSE
+				PRINTFORML 
+				PRINTFORML 完全没能让店主满意……
+			ENDIF
+		ENDIF
+
+	CASE 3
+		PRINTFORML 表达用身体支付来代替金钱后、店主嘿嘿笑着点了点头
+		PRINTFORML 
+		
+		IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORML %ANAME(对象)%的喘息声回荡在狭小的店内
+			PRINTFORML 店主的手指游走于%ANAME(对象)%的胯下，如同探索一般开发着%ANAME(对象)%%STR_BODY("膣：处女确认：时间经过", 对象)%
+			PRINTFORML 指腹磨蹭着渐渐凸起的阴蒂，酥麻的快感瞬间传遍了%ANAME(对象)%的脑海，令她的身体不由自主地颤抖着
+			PRINTFORML 一只手抓住%ANAME(对象)%%STR_BODY("胸部：爱抚", 对象)%，将%STR_BODY("乳首：欲情", 对象)%捏在之间玩弄着，店主欣赏起%ANAME(对象)%臣服于快感的表情
+			PRINTFORML 将自己的身体重合上去，店主开始扭动腰部，互相摩擦着彼此的阴唇，汹涌的爱液在二人之间形成一条丝线
+			PRINTFORML 在一阵剧烈的颤抖中，二人同时达到了高潮，不过这还只是这场战斗的序幕而已……
+			CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｂ, Ｍ, 接吻, 口淫, 百合", "接吻丧失",0, @"女店主の\@RAND:2 ? 阴唇 # 唇\@", "0", "", "卖春")
+		ELSE
+			PRINTFORMW 店里面响起了%ANAME(对象)%的娇喘声
+			PRINTFORMW 两穴被不停的玩弄、%ANAME(对象)%已经忘记了目的完全沉溺于性交之中
+			PRINTFORMW 每次完全变成了他的形状的%STR_BODY("膣：处女确认：时间经过", 对象)%被抽插的时候、都会发出甘甜的呻吟
+			PRINTFORMW 不久后他在膣内射精的时候、%ANAME(对象)%也大声娇喘著高潮了
+			PRINTFORMW 用嘴清理了拔出去的肉棒后、再次开始了交合……
+			CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("店主"), @"店主の\@RAND:2 ? 肉棒 # 唇\@", "店主", "", "卖春")
+		ENDIF
+		
+		PRINTFORML 
+		PRINTFORML 店主很满意、把刀让了出来
+		CALL GAIN_THIS_TIME(对象, GETNUM(ABL, "武斗"), SPECIAL_TRAIN_CALC_EFFECT(对象, GETNUM(ABL, "武斗")) / 2, SPECIAL_TRAIN_CAP_STEP(ABL:对象:武斗))
+ENDSELECT
+
+RETURN 1

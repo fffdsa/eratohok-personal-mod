@@ -1,0 +1,97 @@
+﻿;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K185_ONLY_TRUTH_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K185_ONLY_TRUTH_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:ニナ_真实はいつも一つ
+	RETURN 0
+
+;主人公と同一势力で捕虏でなく、好感度10000以上
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0) && CFLAG:对象:好感度 >= 10000
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K185_ONLY_TRUTH_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K185_ONLY_TRUTH(对象)
+#DIM 对象
+
+IF IS_SLAVE(对象)
+	LOCALS:0 = 主人
+ELSE
+	LOCALS:0 = %ANAME(MASTER)%桑
+ENDIF
+
+PRINTFORMW %ANAME(MASTER)%正在处理政务时，%ANAME(对象)%前来拜访
+;TranslatedMark %ANAME(MASTER)%が执务をしていると、%ANAME(对象)%が访ねてきた
+PRINTFORMW 「%LOCALS:0%……我终究还是抵达了真相」
+;TranslatedMark 「%LOCALS:0%……私は真实に辿り着いてしまったの」
+PRINTFORMW 「1999年7月，自天空降临的恐怖大王……」
+;TranslatedMark 「1999年の7月に、空より来たる恐怖の大王……」
+PRINTFORMW 「它的真身是！」
+;TranslatedMark 「その正体に！」
+PRINTFORML %ANAME(对象)%拍了一下桌子，发出咚的一声
+;TranslatedMark %ANAME(对象)%が机を叩き、ドンと音が鸣る
+PRINTFORMW 对这光景怀着似曾相识之感，姑且先应和了一声
+;TranslatedMark その光景に既视感を觉えつつ、取り敢えず相槌を打った
+PRINTFORMW 「它的真身，就是这则预言本身！」
+;TranslatedMark 「その正体とは、この予言そのもの！」
+PRINTFORMW 「无法确定真伪的、名为预言的信息……听到它的人们又催生出名为新猜测的信息」
+;TranslatedMark 「真伪定かならぬ予言という名の情报……それを闻いた者达が新たな忆测という情报を产み」
+PRINTFORMW 「化作了无从捉摸的恐怖本身，大王袭击了世界！」
+;TranslatedMark 「得体の知れない恐怖そのものとなって、大王は世界を袭ったのよ！」
+PRINTFORMW 对于那正体不明的恐怖化身，我倒是心里有数，但还是不要打断她的话为好
+;TranslatedMark 正体不明の恐怖の化身には心当たりがあったが、话の腰を折らないようにしておく
+PRINTFORMW 「要对抗正体不明的恐怖，只要把它的正体揭露出来就好了」
+;TranslatedMark 「正体不明の恐怖に立ち向かうには、正体を明らかにしてしまえばいい」
+PRINTFORMW 「不是让人畏惧无从捉摸的信息，而是让人畏惧超越预言的、实际存在的力量」
+;TranslatedMark 「得体の知れない情报ではなく、予言を超えた实在する力を恐れさせるのよ」
+PRINTFORMW 「也就是说，让我自己成为恐怖大王……」
+;TranslatedMark 「つまり、私自身が恐怖の大王となることだ……」
+PRINTFORML 比起上次，发言更加意义不明了，不过只要她能变强，倒也正合我意
+;TranslatedMark 以前に轮をかけて发言が意味不明になっているが、实力を付けてくれるなら望むところではある
+PRINTFORMW 就姑且鼓励她今后继续努力完成任务吧
+;TranslatedMark 今后も任务に励むように适当に应援しておこうか
+PRINTFORMW  “穿越时空，你到底要多少次……挡在我们面前！诺斯特拉达姆斯！”
+;TranslatedMark  “时空を超えて、あなたは一体何度……我々の前に立ちはだかってくるというの！ノストラダムス！”
+PRINTFORMW ……真的没问题吗？
+;TranslatedMark ……本当に大丈夫だろうか？
+
+CALL COLOR_PRINTW(@"%ANAME(对象)%觉醒了新的真相！", カラー_注意)
+;TranslatedMark CALL COLOR_PRINTW(@"%ANAME(对象)%が新たな真实に目觉めた！", カラー_注意)
+CALL COLOR_PRINTW(@"%ANAME(对象)%的能力上升了", カラー_注意)
+;TranslatedMark CALL COLOR_PRINTW(@"%ANAME(对象)%の能力が上升した", カラー_注意)
+
+ABL:对象:武斗 += 3
+ABL:对象:防卫 += 3
+ABL:对象:知略 += 3
+ABL:对象:政治 += 3
+
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_PERSONAL, NO:对象, "安哥尔摩亚大王")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(对象)%学会了技能＜安哥尔摩亚大王＞", カラー_注意)
+;TranslatedMark 	CALL COLOR_PRINTW(@"%ANAME(对象)%がスキル＜アンゴルモアの大王＞を习得した", カラー_注意)
+
+KDVAR:对象:ニナ_真实はいつも一つ = 1
+
+RETURN 1

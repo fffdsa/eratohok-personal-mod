@@ -1,0 +1,97 @@
+﻿@CHARACTER_EDIT_UI_NAME(对象)
+#DIM 对象
+PRINTFORML 姓 -- %CSTR:对象:0, MAX_CHARANAME_LENGTH, LEFT% (%CSTR:对象:5, MAX_CHARANAME_LENGTH, LEFT%)
+PRINTBUTTON "[输入]", 0
+PRINTBUTTON "[随机]", 1
+PRINTBUTTON " [消去]", 2
+PRINTL 
+PRINTFORML 名 -- %CSTR:对象:1, MAX_CHARANAME_LENGTH, LEFT% (%CSTR:对象:6, MAX_CHARANAME_LENGTH, LEFT%)
+PRINTBUTTON "[输入]", 100
+PRINTBUTTON "[随机]", 101
+PRINTBUTTON " [消去]", 102
+PRINTL 
+PRINTFORML 字 -- %CSTR:对象:2, MAX_CHARANAME_LENGTH, LEFT% (%CSTR:对象:7, MAX_CHARANAME_LENGTH, LEFT%)
+PRINTBUTTON "[输入]", 200
+PRINTBUTTON "[随机]", 201
+PRINTBUTTON " [消去]", 202
+PRINTL 
+
+PRINTFORML 爱称 -- %CSTR:对象:98, MAX_CHARANAME_LENGTH, LEFT%
+PRINTBUTTON "[输入]", 300
+PRINTBUTTON " [消去]", 302
+PRINTL
+PRINTFORML 姓名显示:
+CALL PRINT_SELECT_BUTTON("[前姓后名·只显示名]", 501, INRANGE(TALENT:对象:姓名显示, 0, 1))
+PRINTFORM  
+CALL PRINT_SELECT_BUTTON("[前姓后名·显示全名]", 502, TALENT:对象:姓名显示 == 2)
+PRINTFORM  
+CALL PRINT_SELECT_BUTTON("[前名后姓·只显示名]", 503, TALENT:对象:姓名显示 == 3)
+PRINTFORM  
+CALL PRINT_SELECT_BUTTON("[前名后姓·显示全名]", 504, TALENT:对象:姓名显示 == 4)
+PRINTL
+
+@CHARACTER_EDIT_INPUT_NAME(对象, 入力值)
+#DIM 对象
+#DIM 入力值
+#DIMS 名前
+#DIMS ルビ
+
+;姓名显示：1-4（不选＝跟随全局）
+;必须先判：否则 502 会被下面的「入力值 % 100 == 2」当成消去
+IF 入力值 >= 501 && 入力值 <= 504
+	TALENT:对象:姓名显示 = 入力值 - 500
+;手入力（不输入读音：中文名不需要罗马音）
+ELSEIF 入力值 % 100  == 0
+	IF 入力值 / 100 != 3
+		PRINTFORML 输入文字列
+		INPUTS
+		名前 = %RESULTS%
+		CSTR:对象:(入力值 / 100) = %名前%
+		IF 入力值 / 100 == 1
+			NAME:对象 = %名前%
+			CALLNAME:对象 = %名前%
+		ENDIF
+	ELSE
+		PRINTFORML 输入文字列
+		INPUTS
+		CSTR:对象:98 = %RESULTS%
+	ENDIF
+;消去
+ELSEIF 入力值 % 100 == 2
+	IF 入力值 / 100 != 3
+		CSTR:对象:(入力值 / 100) = 
+		CSTR:对象:(入力值 / 100 + 5) = 
+	ELSE
+		CSTR:对象:98 = 
+	ENDIF
+;性ランダム（不写读音）
+ELSEIF 入力值 == 1
+	CALL ASK_MULTI("意大利", "德国", "塞尔维亚", "波兰", "西班牙", "俄罗斯", "日本", "英语圈", "法国", "韩国", "土耳其", "中文(现代)", "中文(古风)")
+	CALL GET_NAME_BY_COUNTRY(RESULT, 0)
+	CSTR:对象:0 = %RESULTS:0%
+;名ランダム
+ELSEIF 入力值 == 101
+	CALL ASK_MULTI("意大利", "德国", "塞尔维亚", "波兰", "西班牙", "俄罗斯", "日本", "英语圈", "法国", "韩国", "土耳其", "中文(现代)", "中文(古风)")
+	LOCAL = RESULT
+	CALL ASK_MULTI("男性", "女性")
+	;1=男名 2=女名
+	LOCAL:1 = RESULT + 1
+	CALL GET_NAME_BY_COUNTRY(LOCAL, LOCAL:1)
+	CSTR:对象:1 = %RESULTS:0%
+	NAME:对象 = %RESULTS:0%
+	CALLNAME:对象 = %RESULTS:0%
+;字ランダム（不写读音）
+ELSEIF 入力值 == 201
+	CALL GENERATE_MIDDLE_NAME
+	CSTR:对象:2 = %RESULTS:0%
+ELSEIF 入力值 == 400
+	;姓与名互换(含读音): 中式(姓前名后)<->日洋(名前姓后)的字段排序替换
+	名前 = %CSTR:对象:0%
+	ルビ = %CSTR:对象:5%
+	CSTR:对象:0 = %CSTR:对象:1%
+	CSTR:对象:5 = %CSTR:对象:6%
+	CSTR:对象:1 = %名前%
+	CSTR:对象:6 = %ルビ%
+	NAME:对象 = %CSTR:对象:1%
+	CALLNAME:对象 = %CSTR:对象:1%
+ENDIF

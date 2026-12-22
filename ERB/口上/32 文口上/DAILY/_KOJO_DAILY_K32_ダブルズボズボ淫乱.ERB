@@ -1,0 +1,161 @@
+﻿@KOJO_DAILY_K32_FUCKMEAT_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K32_FUCKMEAT_RATE(对象)
+#DIM 对象
+RETURN 500
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K32_FUCKMEAT_DECISION(对象)
+#DIM 对象
+#DIM はたて
+
+はたて = NAME_TO_CHARA("はたて")
+
+SIF MASTER == はたて
+	RETURN 0
+
+SIF !IS_SLAVE(对象)
+	RETURN 0
+
+SIF IS_SLAVE(はたて) || IS_LOVER(はたて) || IS_SLAVED_BY(はたて)
+	RETURN 0
+
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+SIF KDVAR:对象:文_ダブルズボズボ淫乱
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1) && CHECK_KOJO_DAILY_HAPPEN(はたて, -1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K32_FUCKMEAT_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K32_FUCKMEAT(对象)
+#DIM 对象
+#DIM はたて
+
+はたて = NAME_TO_CHARA("はたて")
+
+PRINTFORMW 「%ANAME(MASTER)%、能稍微打扰一下吗？」
+PRINTFORML 在自己的房间工作的时候、%ANAME(对象)%が进入了房间
+PRINTFORML 虽然%PRONOUN(对象)%有点傲慢、但经过有效的调教后、从看着这边的眼神就能看出已经是完全顺从了……
+PRINTFORMW 「无需多言也知道、我是%ANAME(MASTER)%的下仆」
+PRINTFORMW 「经过详细考虑后、我想让我以外的全部天狗、都向%ANAME(MASTER)%奉献出身体」
+PRINTFORMW 「所以我将我的朋友%ANAME(はたて)%带过来了」
+PRINTFORML 虽然搞不懂是怎么回事、但你能看到%ANAME(对象)%背着一个袋子
+PRINTFORML 袋子里面、有一个被蒙上眼罩戴上口塞的天狗……这应该就是%ANAME(はたて)%吧
+PRINTFORMW %ANAME(对象)%――嘛应该是这么回事吧――大概没有经过朋友的同意。%ANAME(はたて)%因为受到被朋友背叛的打击而感到恐惧害怕
+;SHOW_IMAGE ai_k32_e4_1
+CALL SHOW_IMAGE("ai_k32_e4_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「来吧%ANAME(はたて)%、已经到了、这里是%ANAME(MASTER)%的房间」
+PRINTFORMW 「由今日开始%ANAME(はたて)%的生存目的改变了……要成为为了%ANAME(MASTER)%而活的下仆、嗯哼哼」
+PRINTFORML 是从%ANAME(对象)%的话语察觉到朋友的疯狂吗、%ANAME(はたて)%扭动着身体想逃跑
+PRINTFORMW 当然、%ANAME(对象)%不会容许这种事发生
+PRINTFORMW 「%ANAME(はたて)%你真是、难得能够被%ANAME(MASTER)%使用、现在你是什么态度啊？」
+PRINTFORMW 「……我为我的朋友道歉、%ANAME(MASTER)%。但是、在经过你的教导后、%PRONOUN(对象)%也一定能够理解的」
+PRINTFORMW 「现在请好好享用%ANAME(はたて)%和我吧……♥」
+PRINTFORML %ANAME(对象)%用期待和陶醉的眼神望着这边
+PRINTFORML 那么、该怎么做呢……
+PRINTFORML
+CALL ASK_YN(@"侵犯%ANAME(はたて)%", @"让她放了%ANAME(はたて)%")
+
+IF RESULT == 1
+	PRINTFORMW 无论怎么说做出背叛朋友将其绑架这种事 实在不太好
+	PRINTFORMW 说出放了她之后、%ANAME(对象)%瞪大了眼睛
+	PRINTFORMW 「这样好吗？　……啊啊、原来如此」
+	PRINTFORMW 「我是特别的对吧？　……抱歉、没有理解%ANAME(MASTER)%的深思熟虑、我真是粗心大意」
+	PRINTFORMW 「那么、请惩罚一下我这个愚蠢的天狗吧……♥」
+	PRINTFORML 做出谢罪的表情并说着莫名其妙的话语后、%ANAME(对象)%重新将%ANAME(はたて)%塞回袋中、丢出了房间
+	PRINTFORMW 真是的、看来太顺从也是个问题吗……
+	KDVAR:对象:文_ダブルズボズボ淫乱 = 1
+	RETURN 1
+ENDIF
+
+PRINTFORMW 做得好。这样赞赏%ANAME(对象)%后、伸出手触碰%ANAME(はたて)%的身体
+PRINTFORMW 「唔唔唔！　唔唔、唔ーーー！」
+PRINTFORMW 然后、%ANAME(はたて)%像被雷劈中一样挣扎着。真是无谓的挣扎啊
+PRINTFORMW 「真是的、%ANAME(はたて)%？　乖乖认命吧。很快你就能体会到%ANAME(MASTER)%美妙的地方了」
+PRINTFORMW 「你只要、好好地被%ANAME(MASTER)%充分使用后就能明白了……♥」
+PRINTFORMW 没错
+PRINTFORMW 对于%ANAME(对象)%偶尔也会说真心话感到钦佩后、%ANAME(MASTER)%好好地享受了%ANAME(はたて)%的身体……
+;SHOW_IMAGE ai_k32_e4_2
+CALL SHOW_IMAGE("ai_k32_e4_2", 3200, "left")
+;SHOW_IMAGE_END
+
+FOR LOCAL, 0, 3
+	CALL FUCK_RAPE(はたて, GET_ID(MASTER), @"%ANAME(MASTER)%的嘴唇", ANAME(MASTER))
+NEXT
+
+PRINTFORMW 「啊……♥　哈、啊嗯……♥」
+PRINTFORML 在狠狠地侵犯之后、%ANAME(MASTER)%什么也不做用休息挑逗着%ANAME(はたて)%
+PRINTFORML 两穴溢出白浊液体的%ANAME(はたて)%、现在就只是一个发情的雌性而已
+PRINTFORMW 几乎已经屈服了
+PRINTFORMW 「求你……了、请继续对我……做刚才的事……吧」
+PRINTFORMW 然后慢慢地、%ANAME(はたて)%扭动着自己被拘束的身体、开始恳求着
+PRINTFORMW 「不行哦、%ANAME(はたて)%？　要拜托人的话、需要付出代价呢」
+PRINTFORMW 「你到底、打算向%ANAME(MASTER)%献上什么？」
+PRINTFORML 对%ANAME(对象)%的话、%ANAME(はたて)%一开始、没能回答
+PRINTFORMW ……但、不久、%ANAME(はたて)%低声说出了自己的答案
+PRINTFORMW 「我……奉上我自己、像%ANAME(对象)%一样、用身体侍奉%ANAME(MASTER)%♥」
+PRINTFORMW 「所以求你了、侵犯我吧♥」
+PRINTFORML 调教成功了。%ANAME(MASTER)%点头后、%ANAME(对象)%解放了%ANAME(はたて)%
+PRINTFORML %ANAME(はたて)%还没收到任何命令、就已经用陶醉的表情、含着%ANAME(MASTER)%的那话儿
+PRINTFORMW 真是个能干的下仆……
+PRINTFORMW 「哼哼、真开心啊%ANAME(はたて)%。这样我们就一样了」
+PRINTFORMW 「那么、%ANAME(MASTER)%……可以的话请同样地好好痛爱我吧♥」
+PRINTFORMW 一开始就这样打算的吧
+PRINTFORMW 就这样、将手伸入%ANAME(对象)%的裙子。阴部已经湿透了
+PRINTFORMW 「啊哈♥　对了、我是%ANAME(はたて)%的前辈、所以、先插我吧……♥」
+PRINTFORMW 「啊、%ANAME(对象)%好狡猾、我明明也很想做的说」
+;SHOW_IMAGE ai_k32_e4_3
+CALL SHOW_IMAGE("ai_k32_e4_3", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 看来不管是哪只鸦天狗都很淫乱呢
+PRINTFORMW 最后一起推倒、把双方都尽情疼爱了一番……
+
+FOR LOCAL, 0, 3
+	CALL FUCK_RAPE(はたて, GET_ID(MASTER), @"%ANAME(MASTER)%的嘴唇", ANAME(MASTER))
+	CALL FUCK_RAPE(对象, GET_ID(MASTER), @"%ANAME(MASTER)%的嘴唇", ANAME(MASTER))
+NEXT
+
+CALL COLOR_PRINTW(@"%ANAME(はたて)%陷落了", カラー_注意)
+
+SIF GET_COUNTRY_BOSS(CFLAG:はたて:所属) != はたて
+	CALL CHANGE_COUNTRY(はたて, CFLAG:MASTER:所属, 1)
+
+CFLAG:对象:从属度 += 3000
+CFLAG:对象:依存度 += 3000
+TALENT:对象:チョロイン = 1
+
+CFLAG:はたて:从属度 += 3000
+CFLAG:はたて:依存度 += 3000
+TALENT:はたて:チョロイン = 1
+TALENT:はたて:服从 = 1
+TALENT:はたて:烙印 = 1
+TALENT:はたて:合意 = 1
+KDVAR:对象:文_ダブルズボズボ淫乱 = 2
+
+RETURN 1

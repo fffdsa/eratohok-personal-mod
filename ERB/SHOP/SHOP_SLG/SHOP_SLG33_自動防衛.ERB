@@ -1,0 +1,131 @@
+﻿;-------------------------------------------------
+;「防卫解除」の名称
+;-------------------------------------------------
+@SHOP_SLG_NAME33
+RESULTS:0 '= "自动防卫"
+
+;-------------------------------------------------
+;「防卫解除」の选择可否
+;-------------------------------------------------
+@SHOP_SLG_CHECK33
+SIF FLAG:クリアフラグ
+	RETURN 0
+SIF FLAG:观战モード
+	RETURN 0
+SIF CFLAG:MASTER:所属 == 0
+	RETURN 0
+SIF CONFIG:302 != 0
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「防卫解除」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_SLG_EVENTBUY33
+CALL AUTOSET_GUARD
+RETURN 1
+
+;-------------------------------------------------
+;「防卫自动设定」本体
+;-------------------------------------------------
+@AUTOSET_GUARD
+#DIM 武将も
+#DIM 势力
+#DIM 部队
+#DIM 防卫スコア, MAX_CITY
+#DIM 防卫スコア合计
+#DIM 初期兵数
+#DIM 振り分け兵数
+#DIM 都市数
+#DIM 都市
+#DIM 项番
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 将未分配的兵力自动分配给各个都市
+PRINTFORML 另外、完全不与敌方都市邻接的时候、这个指令什么也不会发生
+PRINTFORML 确定么？
+
+CALL ASK_MULTI("实行", "取消")
+SIF RESULT == 1
+	RETURN
+
+
+VARSET 防卫スコア合计
+VARSET 防卫スコア, __INT_MIN__
+
+;国家间の邻接关系マップの作成(处理の高速化)
+CALL TMP_CREATE_COUNTRY_NEIBORING_MAP
+;接续マップの作成
+CALL TMP_CREATE_CONNECTION_MAP
+;飞び地マップの作成
+CALL TMP_CREATE_ENCLAVE_MAP
+;ユニット关连
+CALL TMP_CREATE_UNIT_MAP
+CALL TMP_CREATE_COUNTRY_NEIBORING_MAP
+;重要性の设定
+CALL TMP_CREATE_OFFENSIVE_IMPORTANCE_MAP
+CALL TMP_CREATE_DEFENSIVE_IMPORTANCE_MAP
+;リスクと侵攻
+CALL TMP_CREATE_IS_INVADABLE_MAP
+CALL TMP_CREATE_CITY_RISK_MAP
+;士官が行动可能な状态にあるかどうかのリストを作成
+CALL TMP_CREATE_IS_FREE_MAP
+CALL TMP_CREATE_POLITICS_POWER_MAP
+CALL TMP_CREATE_COOKING_POWER_MAP
+;都市数と经济を用意
+CALL TMP_CREATE_OWN_CITY_MAP
+CALL TMP_CREATE_SUM_ECONOMY_MAP
+;兵力を用意
+CALL TMP_CREATE_SUM_SOLDIER_MAP
+CALL TMP_CREATE_UNION_TARGET_MAP
+
+FOR LOCAL:0, 0, MAX_CITY
+	IF CITY_OWNER:(LOCAL:0) == CFLAG:MASTER:所属 && GET_CITYNAME(LOCAL:0) != "无名" && !TMP_IS_STAY_ENEMY_UNIT(LOCAL:0, CFLAG:MASTER:所属)
+		IF CITY_SOLDIER:(LOCAL:0) > 500
+			COUNTRY_SOLDIER:(CFLAG:MASTER:所属) += CITY_SOLDIER:(LOCAL:0) - 500
+			CITY_SOLDIER:(LOCAL:0) = 500
+		ENDIF
+	ENDIF
+NEXT
+
+势力 = CFLAG:MASTER:所属
+初期兵数 = COUNTRY_SOLDIER:势力
+
+都市数 = 0
+;まずスコアを记录
+FOR 都市, 1, GET_CITY_NUM() + 1
+	;そこが自势力の都市で、敌と接续しているなら、防卫スコアに加算
+	;最大飞び地でないなら、最大飞び地に对する飞び地サイズの比だけ轻减される
+	IF CITY_OWNER:都市 == 势力 && TMP_CITY_RISK:势力:都市 >= 2
+		;敌がいる都市はダメ
+		SIF TMP_IS_STAY_ENEMY_UNIT(都市, 势力) == 1
+			CONTINUE
+		防卫スコア:都市 = TMP_DEFFENSIVE_IMPORTANCE:势力:都市 * TMP_ENCLAVE_SIZE:势力:都市 / TMP_MAX_ENCLAVE_SIZE:势力
+		防卫スコア合计 += 防卫スコア:都市
+		都市数 ++
+	ENDIF
+NEXT
+
+SIF 都市数 == 0
+	GOTO END
+
+;兵力振り分け＋武将振り分け
+;武将振り分けの都合、大きい顺に取得します
+FOR 项番, 0, 都市数
+	都市 = FINDELEMENT(防卫スコア, MAXARRAY(防卫スコア))
+	SIF 防卫スコア:都市 == __INT_MIN__
+		BREAK
+	SIF COUNTRY_SOLDIER:势力 <= 0
+		CONTINUE
+	;全体に对するスコアの割合で（必ず累加：城池原有驻兵含 500 保底，覆盖会凭空蒸发）
+	振り分け兵数 = 初期兵数 * 防卫スコア:都市 / 防卫スコア合计
+	CITY_SOLDIER:都市 += MIN(振り分け兵数, COUNTRY_SOLDIER:势力)
+	COUNTRY_SOLDIER:势力 = MAX(COUNTRY_SOLDIER:势力 - 振り分け兵数, 0)
+	;DEBUGPRINTFORML COUNTRY_SOLDIER:{COUNTRY_SOLDIER:势力}
+
+	防卫スコア:都市 = __INT_MIN__
+	;DEBUGPRINTFORML %GET_CITYNAME(都市)%の防卫兵 {CITY_SOLDIER:都市}
+NEXT
+
+$END
+PRINTFORMW 自动设定完毕

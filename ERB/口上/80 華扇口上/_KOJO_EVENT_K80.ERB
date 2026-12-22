@@ -1,0 +1,452 @@
+﻿;-------------------------------------------------
+;イベント口上
+;-------------------------------------------------
+@KOJO_EVENT_K80(ARG)
+#DIM 华扇
+华扇 = NAME_TO_CHARA("华扇")
+
+;本口上以影华扇口上为基础进行改写
+;目前版本0.5
+;-------------------------------------------------
+;执行初吻
+;-------------------------------------------------
+IF ARG == 1
+    PRINTL
+    SETCOLOR 0xF69FB5
+	;恋慕 or 服从
+	IF TALENT:恋慕 || TALENT:服从
+		PRINTFORMW 「……那个……」
+		PRINTFORMW 「这是我的第一次……所以……可能会有点……」
+		PRINTFORMW 华扇两颊通红，下意识的错开和%ANAME(MASTER)%的对视
+	;恋人
+	ELSEIF TALENT:恋人
+		PRINTFORML %ANAME(MASTER)%顺势将华扇搂入怀中，对着那诱人的嘴唇吻了上去
+		PRINTFORMW 良久，两人才依依不舍的将嘴唇分离
+		PRINTFORML 「能将初吻献给你……真是太幸福了！」
+		PRINTFORMW 华扇露出了倾城的微笑，将食指点在%ANAME(MASTER)%的鼻尖
+		PRINTFORML 「我会好好记住这次体验，希望你也一样」
+	;除此之外
+	ELSE
+		PRINTFORML 「你这是？！」
+		PRINTFORMW 「别太得寸进尺了！」
+		PRINTFORML 「还有！把刚刚发生的事给我忘掉！」
+		PRINTFORMW 华扇气鼓鼓的撇开脸，不再正视%ANAME(MASTER)%
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;告白成功
+;-------------------------------------------------
+IF ARG == 2
+    PRINTL
+    SETCOLOR 0xF69FB5
+	;恋慕 or 服从
+	IF TALENT:恋慕 || TALENT:服从
+		PRINTFORMW 面对%ANAME(MASTER)%告白的华扇惊愕了一下，紧接着眼角闪出泪光
+		PRINTL
+		PRINTFORML 「这就是……缘分吗？」
+		PRINTFORMW 说话的同时华扇露出微笑，并牵起了%ANAME(MASTER)%的手
+		PRINTL
+		PRINTFORML 「不过%ANAME(MASTER)%确实是个神奇的人」
+		PRINTFORMW 「和%ANAME(MASTER)%待在一起的时间里，心底总会涌现出奇妙的感觉」
+		PRINTFORML 突然，%ANAME(MASTER)%感觉到嘴唇被一种柔软又火热的东西接触著
+	    PRINTFORML 等回过神来，映入眼帘的只有华扇恶作剧成功后的笑颜
+		PRINTFORMW 「作为吓到我的惩罚，今后还请好好逗我开心！」
+	;除此之外
+	ELSE
+		PRINTFORMW 收到%ANAME(MASTER)%告白的华扇，一下子愣住了
+		PRINTL
+		PRINTFORML 「想和仙人交往么？这不会是你头脑一热的想法吧？」
+		PRINTFORMW 「凭你现在的样子和我在一起只会感到吃力吧？」
+		PRINTL
+		PRINTFORML 看到%ANAME(MASTER)%认真的样子，华扇无奈的摇了摇头
+		PRINTFORML 「既然你坚持要尝试」
+		PRINTFORMW 「那么就从今天起和我一块修行吧」
+		PRINTFORMW 「让我亲自确认一下你的心」
+		PRINTL
+		PRINTFORMW 「事先说明，在我认可为止你可别想逃哦」
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;告白失败
+;-------------------------------------------------
+IF ARG == 3
+    SETCOLOR 0xF69FB5
+		PRINTFORMW 收到%ANAME(MASTER)%告白的华扇，露出了怒颜
+		PRINTL
+		PRINTFORML 「虽说仙人是人类的同伴，但这可不是你得寸进尺的理由！」
+		PRINTFORML 「仙人可没有义务帮你解决情欲！」
+		PRINTFORML 「在这样的乱世下放纵自己，最后只会变成充满欲望的行尸走肉」		
+		PRINTFORMW 「依我看，在你的修行有长进之前，我们最好还是别见面了！」
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;推到成功(醉酒的影响＆没有得到合意)
+;-------------------------------------------------
+IF ARG == 4
+    SETCOLOR 0xF69FB5
+		PRINTFORML 「真没想到~%ANAME(MASTER)%喝起酒来~这么豪爽~」
+		PRINTFORML 「什么？你说我~我喝醉了？哈~哈哈~怎么可能？」
+		PRINTFORML 华扇毫无防备的躺坐着，浑然不顾形象
+		PRINTFORMW 随着酒劲的发作，脸上的红晕让她更加诱人
+		PRINTL
+		PRINTFORML 「有点热啊~」
+		PRINTFORML 华扇抱怨著扯了扯胸前的挂袍，完全没意识到汗水使得衣物勾勒出她那凹凸有致的身材
+		PRINTFORMW 「从刚刚开始~%ANAME(MASTER)%怎么就一直盯着我~怎么~看上我了？」
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;推到成功(初次合意)
+;-------------------------------------------------
+IF ARG == 5
+	PRINTL
+	SETCOLOR 0xF69FB5
+	;恋慕 or 服从
+	IF TALENT:恋慕 || TALENT:服从
+		IF TALENT:处女
+			PRINTFORML 「等、等一下！你这个笨蛋突然做什么啊！」
+			PRINTFORMW 被推倒的华扇惊慌失措的阻止了%ANAME(MASTER)%的继续行动
+			PRINTL
+			PRINTFORML 「什、什么……想要和我进行房、房、房中术？！」
+			PRINTFORMW 「早点说清楚不就好了，突然扑上来我怎么知道你想干什么」
+			PRINTFORMW 「还请…温柔点…因为…我还是第一次…」
+			PRINTL
+			PRINTFORML 那个在%ANAME(MASTER)%印象中，无论遇到什么事都能从容应对的华扇，居然会表现出如此少女的一面
+			PRINTFORMW 与平日大相庭径的羞涩表现，大大刺激了%ANAME(MASTER)%的雄性本能
+		;除此以外
+		ELSE
+			PRINTFORML 「真是奇怪的感觉……好像我一直期待着这一刻一般」
+			PRINTFORML 被推倒的华扇没有反抗，牡丹色的双瞳倒映着%ANAME(MASTER)%的脸
+			PRINTFORMW 一改平日正经严肃的样子，温柔地看着%ANAME(MASTER)%
+			PRINTL
+			PRINTFORML 「可我在成为仙人以前，是大家恐惧的鬼啊？即使这样，你也能全部接受吗？」
+			PRINTFORMW 当%ANAME(MASTER)%慎重的点头回应时，%ANAME(TARGET)%的眼角渐渐湿润
+			PRINTL
+			PRINTFORML 「真是败给你了」
+			PRINTFORMW 华扇抬手将鬓角的发丝捋到耳后，尔后与%ANAME(MASTER)%依偎在一起
+		ENDIF
+	;除此以外
+	ELSE
+		PRINTFORMW 「想和我一起修炼房中术？」
+		PRINTFORML 「只是以修行为目的也不是不行……」
+		PRINTFORMW 「但……！不能掺杂不必要的感情，我对你可没那个意思」
+		PRINTFORMW 华扇说着逐渐弃抵抗，接受了%ANAME(MASTER)%的动作
+	ENDIF
+	PRINTL
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;推到失败
+;-------------------------------------------------
+IF ARG == 6
+	SETCOLOR 0xF69FB5
+	PRINTFORML 华扇轻易地将怀有鬼胎的%ANAME(MASTER)%按住了
+	PRINTFORMW 「你刚刚打算干什么？下次再有这种奇怪的举止，我可就不客气了」
+	PRINTL
+	RETURN 1
+ENDIF
+
+;-------------------------------------------------
+;推到成功(取得合意)
+;-------------------------------------------------
+IF ARG == 7
+	PRINTL
+	SETCOLOR 0xF69FB5
+	;正妻＆妊娠 or 妾＆妊娠
+	IF TALENT:正妻 && TALENT:妊娠 || TALENT:妾 && TALENT:妊娠
+	    ;孩子是主人公的
+	    IF CFLAG:23 == GET_ID(MASTER)
+		SELECTCASE RAND:3
+		    CASE 0
+			    PRINTFORML 「%ANAME(MASTER)%看呐，我的肚子变得越来越大了呢♥」
+	    		PRINTFORMW 华扇露出幸福的微笑，拉着%ANAME(MASTER)%的手在鼓起的肚子上抚摸著
+				PRINTL
+				PRINTFORML 「医生说现在胎儿已经稳定下来，适当的性行为也是没有问题的♥」
+			 	PRINTFORMW 「所以~亲爱的~你准备对人家做什么呢~♪」
+			CASE 1
+	    		PRINTFORML 「因为%ANAME(MASTER)%的关系，不仅肚子，连胸部也变大了♥」
+	    		PRINTFORML 华扇一边说着一边松开胸罩扣子，失去束缚的双峰一下子跳了出来
+				PRINTFORMW 她对着乳房轻揉了几下，便有乳白色的液体从乳峰上滴落
+				PRINTL
+				PRINTFORML 「吓到了吧？人家在出产前就能挤出来了哦♥」
+				PRINTFORMW 「亲爱的~你想尝尝吗~♪」
+			CASE 2
+				PRINTFORML 「呵呵~从刚刚开始就一直盯着人家肚子看呢♥」
+				PRINTFORML 华扇浮现出只会对着%ANAME(MASTER)%展露的妖娆笑容
+				PRINTFORMW 「肚子里还有我们的孩子，做的时候要温柔点哦~♥」
+		ENDSELECT
+	ENDIF
+	;正妻 or 妾
+	ELSEIF TALENT:正妻 || TALENT:妾
+		SELECTCASE RAND:3
+		    CASE 0
+			    PRINTFORML 「终于忍不住了吗~」
+	    		PRINTFORMW 被推倒的华扇主动解开衣物，两团雪白的肉球便在%ANAME(MASTER)%面前晃动不止，如同两只刚刚获得自由雀跃不已的兔子般
+				PRINTL
+			 	PRINTFORMW 「亲爱的~一起来享受今宵吧~♪」
+			CASE 1
+	    		PRINTFORML 「久等了夫君~♥」
+	    		PRINTFORML 华扇浮现出晚霞般的红晕，将自己傲人的双峰贴在%ANAME(MASTER)%的身躯上
+				PRINTFORMW 「今天也要让我幸福起来哦~♥」
+			CASE 2
+				PRINTFORML 「亲爱的~♥今晚就由我的身体让你舒服起来吧♥」
+				PRINTFORML 华扇的玉手熟练的在%ANAME(MASTER)%身上游走，解开了%ANAME(MASTER)%所有的掩盖
+				PRINTFORMW 「夫君下面已经这么精神了啊♥真期待呢♥」
+		ENDSELECT
+	;隶属
+	ELSEIF TALENT:隶属
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「抱歉让%ANAME(MASTER)%久等了~♥」
+				PRINTFORMW 「那么从现在开始，就由华扇来为您提供专属的性服务吧~♥」
+			CASE 1
+				PRINTFORML 「请随意享用我的身体吧~♥」
+				PRINTFORMW 「能和%ANAME(MASTER)%交尾真是幸福啊~♥」
+			CASE 2
+				PRINTFORML 「这么粗暴的推到，真是让人兴奋~♥」
+				PRINTFORMW 「来吧~随意的玩弄我吧~让我变得乱七八糟吧~♥」
+		ENDSELECT
+	;亲爱
+	ELSEIF TALENT:亲爱
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「瞧你这猴急的样子，就这么想要么」
+				PRINTFORML 华扇嘴上是这么说着，但娇躯却主动钻入%ANAME(MASTER)%的怀中
+				PRINTFORMW 「今晚又打算怎么品尝人家呢♥」
+			CASE 1
+				PRINTFORML 「鬼可不是那么容易征服的哦？」
+				PRINTFORML 华扇露出挑衅的笑容，注视着把她推倒的%ANAME(MASTER)%
+				PRINTFORMW 「不要只顾著自己舒服~在我满意以前禁止停下哦♥」
+			CASE 2
+				PRINTFORML 「终于忍不住了吗？我也一样♥」
+				PRINTFORMW 华扇魅惑的看着%ANAME(MASTER)%
+		ENDSELECT
+	;恋慕＆妊娠 or 服从＆妊娠
+	ELSEIF TALENT:恋慕 && TALENT:妊娠 || TALENT:服从 && TALENT:妊娠
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「%ANAME(MASTER)%真是只大色狼，明明人家都已经这样子了」
+				PRINTFORML 「什么？特意去问过医生和孕妇做爱的关注事项？噗~真是受不了你」
+				PRINTFORMW 「为了我去学习真让人家高兴，那么~要马上开始实战吗~♥」
+			CASE 1
+				PRINTFORML 「没想到你连怀孕的女人也不放过吗？」
+				PRINTFORML 对于%ANAME(TARGET)%的请求，华扇非但没有生气，还顺从的脱起衣服
+				PRINTFORMW 「如果是%ANAME(TARGET)%的话，当然没关系~还请温柔得对待人家哦~♥」
+			CASE 2
+				PRINTFORML 因为怀孕的关系，原本就傲人的乳房变得更加丰满
+				PRINTFORML 可怜的布料被胸部、肚子、翘臀撑起，勾勒出淫靡的躯体
+				PRINTFORMW 「看来这件衣服已经不合身了，%ANAME(TARGET)%要用手来帮我量量现在的尺寸吗~♥」
+		ENDSELECT
+	;恋慕 or 服从
+	ELSEIF TALENT:恋慕 || TALENT:服从
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORML 「自从那次以后，你这方面的行动越来越大胆了」
+				PRINTFORMW 「想要我原谅你的失礼？那就试着满足我吧♥」
+			CASE 1
+				PRINTFORML 「又想要那个了？」
+				PRINTFORMW 「还真是一个充满欲望的人啊，不过我也不讨厌就是♥」
+			CASE 2
+				PRINTFORML 「奇怪，我也变得想要起来♥」
+				PRINTFORMW 「都是你的错，你可要好好负责！」
+		ENDSELECT
+	;除此以外
+	ELSE
+		SELECTCASE RAND:2
+			CASE 0
+				PRINTFORML 「怎么突然提这个…已经无法容忍了吗？」
+				PRINTFORMW 「真拿你没办法，我可不会每次都让着你，下次要注意」
+			CASE 1
+				PRINTFORML 「又想要了？真是个不会控制欲望的家伙」
+				PRINTFORMW 「既然欲望是我引起的，那就让我来帮你泄掉吧」
+		ENDSELECT
+	ENDIF
+	PRINTL
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;:体力限界(通常)
+;-------------------------------------------------
+IF ARG == 11
+    SETCOLOR 0xF69FB5
+	    PRINTFORML 一阵娇喘过后，华扇的身体软瘫下来
+		PRINTFORMW 「哈啊~♥ 不~不行了~♥ 身体~要坏掉了~♥」
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;气力限界(通常)
+;-------------------------------------------------
+IF ARG == 12
+    SETCOLOR 0xF69FB5
+	    PRINTFORMW 一声闷哼打断了连绵不断的喘息，失神的华扇下意识抱紧%ANAME(TARGET)%的身体
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;在愤怒的极限下被赶回去
+;-------------------------------------------------
+IF ARG == 13
+	;PRINTFORMW 
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;在哀伤的极限下被赶回去
+;-------------------------------------------------
+IF ARG == 14
+	;PRINTFORMW 
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;愤怒到极点自己离去
+;-------------------------------------------------
+IF ARG == 15
+	;PRINTFORMW 
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;哀伤到极点自己离去
+;-------------------------------------------------
+IF ARG == 16
+	;PRINTFORMW 
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;体力限界(捕虏调教)
+;-------------------------------------------------
+IF ARG == 17
+	;PRINTFORMW 
+	RETURN 0
+ENDIF
+
+ ;-------------------------------------------------
+;气力限界(捕虏调教)
+;-------------------------------------------------
+IF ARG == 18
+	;PRINTFORMW 
+	RETURN 0
+ENDIF
+
+ ;-------------------------------------------------
+;从体力0恢复过来(不单指性爱，俘虏调教、夜爬、恋慕追加分支等也适用)
+;-------------------------------------------------
+IF ARG == 19
+    PRINTL
+    SETCOLOR 0xF69FB5
+	;战虏调教或夜袭（即使是调教俘虏时的助手也会显示）
+	IF FLAG:调教モード == 2
+	;正妻＆妊娠 or 妾＆妊娠
+		IF TALENT:正妻 && TALENT:妊娠 || TALENT:妾 && TALENT:妊娠
+			PRINTFORML 「1」
+		;正妻
+		ELSEIF TALENT:正妻
+			PRINTFORML 「2」
+		;亲爱
+		ELSEIF TALENT:亲爱
+			PRINTFORML 「3」
+		;隶属
+		ELSEIF TALENT:隶属
+			PRINTFORML 「4」		
+		;恋慕
+		ELSEIF TALENT:恋慕
+			PRINTFORML 「5」
+		;服从
+		ELSEIF TALENT:服从
+			PRINTFORML 「6」
+		ENDIF
+	;それ以外
+	ELSE
+	;正妻＆妊娠 or 妾＆妊娠
+		IF TALENT:正妻 && TALENT:妊娠 || TALENT:妾 && TALENT:妊娠
+			PRINTFORML 「7」
+		;正妻
+		ELSEIF TALENT:正妻
+			PRINTFORML 「8」
+		;亲爱
+		ELSEIF TALENT:亲爱
+			PRINTFORML 「9」
+		;隶属
+		ELSEIF TALENT:隶属
+			PRINTFORML 「10」		
+		;恋慕
+		ELSEIF TALENT:恋慕
+			PRINTFORML 「11」
+		;服从
+		ELSEIF TALENT:服从
+			PRINTFORML 「12」
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;约会中从对方那里获得亲吻
+;-------------------------------------------------
+IF ARG == 20
+    SETCOLOR 0xF69FB5
+	PRINTFORMW 「%ANAME(MASTER)%」
+	PRINTFORMW 约会的路上，突然被华扇叫住，扭头一看，却只看到桃色的瞳孔
+	PRINTFORMW 接着是触碰到嘴唇的柔软触感
+	PRINTFORML 对于这突如其来的状况，%ANAME(MASTER)%一下没反应过来，呆立在原地
+	PRINTL
+	PRINTFORMW 「和%ANAME(MASTER)%一起休闲的打发时间真的很快乐呢」
+	PRINTFORMW 「刚刚那个~你就当做是约会的奖励吧」
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;约会中对方主动告白
+;-------------------------------------------------
+IF ARG == 21
+    SETCOLOR 0xF69FB5
+	PRINTFORMW 「%ANAME(MASTER)%」
+	PRINTFORML 华扇一反常态，面露羞涩的看着%ANAME(MASTER)%，左手不停的卷著发丝
+	PRINTL
+	PRINTFORMW 「谢谢你陪伴我一天，我玩的很开心」
+	PRINTFORMW 「然后……」
+	PRINTFORML 「接下来是正题……」
+	PRINTL
+	PRINTFORML 华扇顿了一会，深吸一口气后才继续述说
+	PRINTFORML 「从很早开始，和%ANAME(MASTER)%待在一块的时候，我心中就涌现起出不太明白的感情」
+	PRINTFORML 「随着接触时间的增加，我慢慢了却了这种感情为何……」	
+	PRINTFORMW 「我、我好像喜欢上%ANAME(MASTER)%你了」
+    PRINTL
+	PRINTFORMW 此时华扇露出紧张的表情，期待着%ANAME(MASTER)%的回答	
+
+	CALL ASK_YN("接受", "拒绝")
+
+	;接受告白
+	IF RESULT == 0
+		PRINTFORMW 「真、真的吗？即使我不是人类也没关系吗？」
+		PRINTFORML 当%ANAME(MASTER)%重申接受了她的告白之后，华扇松了一口气
+		PRINTL
+		PRINTFORML 「太好了……好久没这么紧张了」
+		PRINTFORML 「今后还请多多指教啊」
+		PRINTFORMW 这样说着，华扇的脸上浮现出动人的微笑……
+
+		;告白成功时TFLAG:4代入1
+		TFLAG:4 = 1
+
+	;拒绝告白
+	ELSE
+	    PRINTFORMW 看到%ANAME(MASTER)%一脸歉意的摇了摇头，华扇流露出一丝遗憾
+		PRINTFORMW 「这……啊哈哈，果然是我太急了吗……」
+		PRINTFORML 「对不起……请你忘了今天的事吧」
+		PRINTFORMW 华扇转过身悄然离去，不知她现在脸上挂着何种表情……
+
+		;告白失败时TFLAG:4代入0
+		TFLAG:4 = 0
+	ENDIF
+	RETURN 0
+ENDIF

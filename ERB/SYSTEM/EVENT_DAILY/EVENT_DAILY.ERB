@@ -1,0 +1,153 @@
+﻿@EVENT_DAILY()
+#DIM EVENT_NUM
+#DIMS NAME_ENG
+#DIMS NAME_JAP
+#DIM EVENT_COUNT
+#DIM EVENT_ARRAY, VARSIZE("SHAFFLE_ARRAY")
+
+DAILY_CANCEL = 0
+EVENT_COUNT = DAILY_EVENT_COUNT
+
+SIF !IS_DAILY_EVENT_HAPPEN(MASTER)
+	RETURN 0
+
+CALL DAILY_DERIVATION()
+
+SIF DAILY_CANCEL
+	RETURN 0
+
+EVENT_NUM = DAILY_EVENT_NUM
+
+CALL FISHER_YATES_SHAFFLE(EVENT_NUM)
+
+ARRAYCOPY "SHAFFLE_ARRAY", "EVENT_ARRAY"
+
+FOR LOCAL, 0, EVENT_NUM
+	SIF EVENT_COUNT == 0
+		BREAK
+	NAME_ENG = %DAILY_EVENT_NAME_ENG:デイリー_通常:(EVENT_ARRAY:LOCAL)%
+	NAME_JAP = %DAILY_EVENT_NAME:デイリー_通常:(EVENT_ARRAY:LOCAL)%
+
+	SIF DAILY_GET_DISABLE_CONFIG(NAME_ENG)
+		CONTINUE
+
+	TRYCCALLFORM EVENT_DAILY_%NAME_ENG%_RATE()
+
+		SIF RESULT * DAILY_EVENT_ODDS <= RAND:1000
+			CONTINUE
+
+		;放浪中の据点フェイズデイリーは特殊な关数が必要
+		IF !CFLAG:MASTER:所属
+			RESULT = 0
+			TRYCALLFORM EVENT_DAILY_%NAME_ENG%_ALLOW_WHEN_WANDERING()
+			SIF RESULT == 0
+				CONTINUE
+		ENDIF
+
+		RESULT = 1
+		TRYCALLFORM EVENT_DAILY_%NAME_ENG%_DECISION()
+		SIF RESULT == 0
+			CONTINUE
+
+		VARSET DAILY_TARGET, -1
+		VARSET DAILY_TARGET_NUM
+		RESULT = 1
+		TRYCALLFORM EVENT_DAILY_%NAME_ENG%_SETTARGET()
+		SIF RESULT == 0
+			CONTINUE
+
+		RESULTS = 
+		TRYCALLFORM EVENT_DAILY_%NAME_ENG%_NAME()
+		IF RESULTS == ""
+			CALL DAILY_START(NAME_JAP)
+		ELSE
+			CALL DAILY_START(RESULTS)
+		ENDIF
+		CALLFORM EVENT_DAILY_%NAME_ENG%()
+
+		IF RESULT == 1
+			EVENT_COUNT --
+		ENDIF
+		SIF DAILY_CANCEL
+			RETURN
+	CATCH
+		;DEBUGPRINTFORML EVENT_DAILY_%NAME_ENG%_RATEみつからず
+	ENDCATCH
+NEXT
+
+;-------------------------------------------------------------------------------
+;指定キャラについて、「放浪したり死んだりしていない」「捕虏でない」「どこかの势力に所属している」を满たしているなら真
+;-------------------------------------------------------------------------------
+@IS_DAILY_EVENT_HAPPEN(ARG:0)
+#FUNCTION
+IF CFLAG:(ARG:0):特殊状态 == 0 && CFLAG:(ARG:0):捕虏先 == 0
+	RETURNF 1
+ENDIF
+RETURNF 0
+
+;-------------------------------------------------------------------------------
+;デイリーイベントにおいて、ランダムに对象キャラを选出する
+;捕虏でなく、死んだりしていないのは前提
+;ARG:0 0自势力キャラ　1全势力から选择
+;RESULT 选出された对象キャラ
+;-------------------------------------------------------------------------------
+@DAILY_EVENT_RAND_CHARASELECT(ARG:0 = 0)
+IF ARG:0
+	CALL SELECT_CHARA_RANDOM("DAILY_EVENT_RAND_CHARASELECT_ALL")
+ELSE
+	CALL SELECT_CHARA_RANDOM("DAILY_EVENT_RAND_CHARASELECT_OUR_COUNTRY")
+ENDIF
+RETURN RESULT
+
+@SELECT_CHARA_RANDOM_LOGIC_DAILY_EVENT_RAND_CHARASELECT_OUR_COUNTRY(对象)
+#DIM 对象
+RETURN CFLAG:对象:所属 == CFLAG:MASTER:所属 && !CFLAG:(对象):捕虏先 && !CFLAG:(对象):特殊状态
+
+@SELECT_CHARA_RANDOM_LOGIC_DAILY_EVENT_RAND_CHARASELECT_ALL(对象)
+#DIM 对象
+RETURN !CFLAG:(对象):捕虏先 && !CFLAG:(对象):特殊状态
+
+
+;-------------------------------------------------------------------------------
+;デイリーイベントにおいて、ランダムに对象都市を选出する
+;ARG:0 0自势力都市　1全势力から选择
+;RESULT 选出された对象都市
+;-------------------------------------------------------------------------------
+@DAILY_EVENT_RAND_CITYSELECT(ARG:0 = 0)
+#DIM 对象, MAX_CITY
+#DIM カウンタ, 1
+VARSET 对象
+VARSET カウンタ
+
+;シャッフル用の配列を作成する
+FOR LOCAL, 1, MAX_CITY
+	IF CITY_TYPE:LOCAL == 1
+		BREAK
+	ENDIF
+	IF ARG:0 || (!ARG:0 && CITY_OWNER:LOCAL == CFLAG:MASTER:1)
+		对象:カウンタ = LOCAL
+		カウンタ ++
+	ENDIF
+NEXT
+
+RETURN カウンタ ? 对象:(RAND:カウンタ) # -1
+
+;-------------------------------------------------------------------------------
+;デイリーイベントにおいて、ランダムに对象国家を选出する
+;RESULT 选出された对象国家
+;-------------------------------------------------------------------------------
+@DAILY_EVENT_RAND_COUNTRYSELECT
+#DIM 对象, MAX_COUNTRY
+#DIM カウンタ
+VARSET 对象
+VARSET カウンタ
+
+;シャッフル用の配列を作成する
+FOR LOCAL, 0, MAX_COUNTRY
+	IF IS_COUNTRY(LOCAL)
+		对象:カウンタ = LOCAL
+		カウンタ ++
+	ENDIF
+NEXT
+
+RETURN カウンタ ? 对象:(RAND:カウンタ) # -1

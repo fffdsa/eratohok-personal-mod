@@ -1,0 +1,607 @@
+﻿;后背位
+
+;-------------------------------------------------
+;コマンド名称
+;-------------------------------------------------
+@COM_NAME31
+IF IS_INSERT_SINGLE(MTAR:0, "Ａ") && GROUPMATCH(GET_SEX_POSITION_SINGLE(MTAR:0, "Ａ"), 30) && IS_INSERT_MUTUAL(MPLY:0, MTAR:0) != 2
+	LOCALS:0 = 二穴后背位
+ELSE
+	LOCALS:0 = 后背位
+ENDIF
+
+RESULTS:0 = %LOCALS:0%(主动插入)
+RESULTS:1 = %LOCALS:0%(被役插入)
+RESULTS:2 = %LOCALS:0%(使役插入)
+RESULTS:3 = %LOCALS:0%(被动插入)
+RESULTS:4 = %LOCALS:0%(使役插入)
+RESULTS:5 = %LOCALS:0%(展示)
+RESULTS:5 = %LOCALS:0%(展示)
+
+;-------------------------------------------------
+;选择可否判定
+;-------------------------------------------------
+@COM_ABLE31
+CALL COM_ABLE_COMMON(31)
+SIF RESULT == 0
+	RETURN 0
+SIF MPLY_NUM <= 0 || MPLY_NUM > 1
+	RETURN 0
+SIF MTAR_NUM <= 0 || MTAR_NUM > 1
+	RETURN 0
+SIF !HAS_VAGINA(MTAR:0)
+	RETURN 0
+SIF IS_V_HOLD(MTAR:0)
+	RETURN 0
+SIF !CAN_FUCK(MPLY:0, MTAR:0, 31)
+	RETURN 0
+;being assfucked
+SIF IS_INSERT_SINGLE(MTAR:0, "Ａ") && !GROUPMATCH(GET_SEX_POSITION_SINGLE(MTAR:0, "Ａ"), 30)
+	RETURN 0
+SIF REACHING_BODY(MTAR, MPLY)
+	RETURN 0
+SIF REACHING_GROIN(MTAR, MPLY)
+	RETURN 0
+SIF LICKING_BODY(MTAR, MPLY) || LICKING_BODY(MPLY, MTAR)
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;メイン处理
+;-------------------------------------------------
+@COM31
+;实行判定
+CALL COM_ORDER_COMMON
+SIF RESULT == 0
+	RETURN 0
+
+;既に插入中なら现在の体位を取得
+TFLAG:17 = 0
+IF IS_INSERT_MUTUAL(MPLY:0, MTAR:0) == 1
+	SELECTCASE GET_SEX_POSITION(MPLY:0, MTAR:0)
+		CASE 1
+			TFLAG:17 = 3
+		CASE 2
+			TFLAG:17 = 1
+		CASE 3
+			TFLAG:17 = 3
+		CASE 4
+			TFLAG:17 = 2
+		CASE 5
+			TFLAG:17 = 3
+		CASE 6
+			TFLAG:17 = 2
+		CASE 7
+			TFLAG:17 = 2
+		CASE 8
+			TFLAG:17 = 3
+	ENDSELECT
+ENDIF
+IF TFLAG:17 == 0
+	SELECTCASE PREVCOM
+		CASE 30
+			TFLAG:17 = 3
+		CASE 31
+			TFLAG:17 = 1
+		CASE 32
+			TFLAG:17 = 3
+		CASE 33
+			TFLAG:17 = 2
+		CASE 34
+			TFLAG:17 = 3
+		CASE 35
+			TFLAG:17 = 2
+		CASE 37
+			TFLAG:17 = 2
+		CASE 38
+			TFLAG:17 = 3
+	ENDSELECT
+ENDIF
+
+;插入关系を一时リセット
+CALL CLEAR_INSERT_FLAG(MPLY:0, "Ｐ")
+
+;●プレイヤー侧の处理
+DOWNBASE:(MPLY:0):体力 += 160
+
+EXP:(MPLY:0):性技经验值 += 1
+EXP:(MPLY:0):性交经验值 += 2
+
+SOURCE:(MPLY:0):快Ｐ = SENSE_SEX_PLAYER_P(MTAR:0, MPLY:0, 1500)
+SOURCE:(MPLY:0):性行动 = 450
+
+IF MTAR:0 == MASTER
+	CALL ADD_SOURCE_AIZYOU(MPLY:0, 20)
+ELSEIF MPLY:0 != MASTER
+	SOURCE:(MPLY:0):露出 += 200
+ENDIF
+
+;性交系の共通处理
+CALL COM_COMMON_SEX_P(MPLY:0, MTAR:0)
+
+;主导权に应じた优越・屈从のソース追加
+CALL ADD_SOURCE_INITIATIVE_U(MPLY:0, 200, 80)
+
+;侍奉经验值を得られるコマンドのフラグ
+TCVAR:(MPLY:0):4 = 1
+
+;●ターゲット侧の处理
+DOWNBASE:(MTAR:0):体力 += 120
+
+EXP:(MTAR:0):性技经验值 += 1
+EXP:(MTAR:0):性交经验值 += 2
+
+SOURCE:(MTAR:0):快Ｖ = SENSE_SEX_TARGET(MPLY:0, MTAR:0, 1500)
+SOURCE:(MTAR:0):露出 = 400
+SOURCE:(MTAR:0):性行动 = 450
+
+IF MPLY:0 == MASTER
+	CALL ADD_SOURCE_AIZYOU(MTAR:0, 20)
+ELSEIF MTAR:0 != MASTER
+	SOURCE:(MTAR:0):露出 += 200
+ENDIF
+
+;性交系の共通处理
+CALL COM_COMMON_SEX_V(MTAR:0, MPLY:0)
+
+;主导权に应じた优越・屈从のソース追加
+CALL ADD_SOURCE_INITIATIVE_U(MTAR:0, 120, 180)
+
+;侍奉经验值を得られるコマンドのフラグ
+TCVAR:(MTAR:0):4 = 1
+
+;体位フラグのセット
+TCVAR:(MPLY:0):31 = 2
+TCVAR:(MTAR:0):33 = 2
+
+;主导度变化基准值
+TFLAG:49 = 3
+
+;倒错度变化基准值
+TFLAG:50 = 1
+
+;レズ・ＢＬ经验基准值
+TFLAG:51 = 3
+
+RETURN 1
+
+;-------------------------------------------------
+;继续コマンドかどうかを设定
+;-------------------------------------------------
+@COM_IS_EQUIP31
+RETURN 1
+
+;-------------------------------------------------
+;继续状态の处理
+;-------------------------------------------------
+@COM_EQUIP31(ARG:0)
+LOCAL:2 = MEQUIP_PLAYER:(ARG:0):0
+LOCAL:3 = MEQUIP_TARGET:(ARG:0):0
+
+;ソースを退避
+CALL PUTOUT_SOURCE(LOCAL:2)
+CALL PUTOUT_SOURCE(LOCAL:3)
+
+DOWNBASE:(LOCAL:2):体力 += 20
+
+EXP:(LOCAL:2):性技经验值 += 1
+EXP:(LOCAL:2):性交经验值 += 1
+
+SOURCE:(LOCAL:2):快Ｐ += SENSE_SEX_PLAYER_P(LOCAL:3, LOCAL:2, 750)
+SOURCE:(LOCAL:2):性行动 += 150
+
+;性交系の共通处理
+CALL COM_COMMON_SEX_P(LOCAL:2, LOCAL:3)
+
+;侍奉经验值を得られるコマンドのフラグ
+TCVAR:(LOCAL:2):4 = 1
+
+;倒错度变化基准值
+TCVAR:(LOCAL:2):50 += 1
+
+DOWNBASE:(LOCAL:3):体力 += 20
+
+EXP:(LOCAL:3):性技经验值 += 1
+EXP:(LOCAL:3):性交经验值 += 1
+
+SOURCE:(LOCAL:3):快Ｖ += SENSE_SEX_TARGET(LOCAL:2, LOCAL:3, 750)
+SOURCE:(LOCAL:3):露出 += 200
+SOURCE:(LOCAL:3):性行动 += 150
+
+;性交系の共通处理
+CALL COM_COMMON_SEX_V(LOCAL:3, LOCAL:2)
+
+;侍奉经验值を得られるコマンドのフラグ
+TCVAR:(LOCAL:3):4 = 1
+
+;倒错度变化基准值
+TCVAR:(LOCAL:3):50 += 1
+
+;退避したソースを加算
+CALL SUM_SOURCE(LOCAL:2)
+CALL SUM_SOURCE(LOCAL:3)
+
+;-------------------------------------------------
+;继续中の表示
+;-------------------------------------------------
+@EQUIP_MESSAGE31(ARG:0)
+RESULTS = %EQUIP_PLAYER_ANAME(ARG:0)%对%EQUIP_TARGET_ANAME(ARG:0)%的小穴用后背位插入中
+
+;-------------------------------------------------
+;继续中の地の文(前文)
+;-------------------------------------------------
+@COM_TEXT_BEFORE_EQUIP31(ARG:0)
+IF TALENT:(MEQUIP_TARGET:(ARG:0):0):处女 == 1
+	LOCALS:0 = 未经人事的;まだ乙女の
+ELSEIF PALAM:(MEQUIP_TARGET:(ARG:0):0):润滑 >= PALAMLV:7
+	LOCALS:0 = 湿漉漉的
+	;濡れそぼった
+ELSE
+	LOCALS:0 = 
+ENDIF
+IF IS_OVULATION(MEQUIP_TARGET:(ARG:0):0)
+	LOCALS:0 = %LOCALS:0%危险日的
+ENDIF
+
+IF TALENT:(MEQUIP_TARGET:(ARG:0):0):体格 == 体格_小柄
+	LOCALS:0 = %LOCALS:0%娇小的秘裂
+ELSE
+	LOCALS:0 = %LOCALS:0%秘裂
+ENDIF
+SELECTCASE RAND:2
+	CASE 0
+		PRINTFORML %EQUIP_TARGET_ANAME(ARG:0)%的小穴插入了%EQUIP_PLAYER_ANAME(ARG:0)%的%BAR_NAME(MEQUIP_PLAYER:(ARG:0):0)%…
+		;TranslatedMark %EQUIP_TARGET_ANAME(ARG:0)%の膣が%EQUIP_PLAYER_ANAME(ARG:0)%の%BAR_NAME(MEQUIP_PLAYER:(ARG:0):0)%を咥え込んでいる…
+	CASE 1
+		LOCAL:0 = MEQUIP_TARGET:(ARG:0):0
+			;ターゲットが行动不能
+		IF !IS_PLAYABLE(LOCAL:0)
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML %EQUIP_PLAYER_ANAME(ARG:0)%从背后激烈地抽插着昏过去的%EQUIP_TARGET_ANAME(ARG:0)%的小穴…
+					;TranslatedMark %EQUIP_PLAYER_ANAME(ARG:0)%は气绝した%EQUIP_TARGET_ANAME(ARG:0)%の膣を后ろから激しく突いている…
+				CASE 1
+					PRINTFORML %EQUIP_PLAYER_ANAME(ARG:0)%从后面无数次摇动腰部拍打在筋疲力尽的%EQUIP_TARGET_ANAME(ARG:0)%的%LOCALS:0%身上…
+					;TranslatedMark %EQUIP_PLAYER_ANAME(ARG:0)%はぐったりしている%EQUIP_TARGET_ANAME(ARG:0)%の%LOCALS:0%に后ろから何度も腰を打ち付けている…
+			ENDSELECT
+		ELSE
+			SELECTCASE GET_COM_INITIATIVE()
+					;プレイヤーに主导权
+				CASE 0
+					SELECTCASE RAND:2
+						CASE 0
+							PRINTFORML %EQUIP_PLAYER_ANAME(ARG:0)%抓住了趴在地上的%EQUIP_TARGET_ANAME(ARG:0)%的腰，激烈地刺到了小穴深处…
+							;TranslatedMark %EQUIP_PLAYER_ANAME(ARG:0)%は四つん这いの%EQUIP_TARGET_ANAME(ARG:0)%の腰を掴み、激しく膣奥を突いている…
+						CASE 1
+							PRINTFORML %EQUIP_PLAYER_ANAME(ARG:0)%从背后插入了%EQUIP_TARGET_ANAME(ARG:0)%的%LOCALS:0%，用腰部无数次地击打…
+							;TranslatedMark %EQUIP_PLAYER_ANAME(ARG:0)%は后ろから%EQUIP_TARGET_ANAME(ARG:0)%の%LOCALS:0%に突き入れ、何度も腰を打ち付けている…
+					ENDSELECT
+					;ターゲットに主导权
+				CASE 1
+					PRINTFORML %EQUIP_TARGET_ANAME(ARG:0)%一边摇着屁股，一边要求她的腰动得更激烈些
+					;TranslatedMark %EQUIP_TARGET_ANAME(ARG:0)%は%EQUIP_PLAYER_ANAME(ARG:0)%に见せつけるように尻を振りながら、もっと激しく腰を动かすように要求し
+					SELECTCASE RAND:2
+						CASE 0
+							PRINTFORML %EQUIP_PLAYER_ANAME(ARG:0)%再次抓住%EQUIP_TARGET_ANAME(ARG:0)%的腰，用腰部从后面无数次撞击%EQUIP_TARGET_ANAME(ARG:0)%的小穴深处…
+							;TranslatedMark %EQUIP_PLAYER_ANAME(ARG:0)%は%EQUIP_TARGET_ANAME(ARG:0)%の腰を掴みなおすと、后ろから何度も腰を打ち付けて%EQUIP_TARGET_ANAME(ARG:0)%の膣奥を突いている…
+						CASE 1
+							PRINTFORML %EQUIP_PLAYER_ANAME(ARG:0)%再次抓住%EQUIP_TARGET_ANAME(ARG:0)%的腰，摆动腰部从后面好几次撞入%LOCALS:0%里…
+							;TranslatedMark %EQUIP_PLAYER_ANAME(ARG:0)%は%EQUIP_TARGET_ANAME(ARG:0)%の腰を掴みなおすと、后ろから何度も腰を打ち付け%LOCALS:0%に突き入れている…
+					ENDSELECT
+					;第三者に主导权
+				CASEELSE
+					PRINTFORML %ANAME(TFLAG:45)%命令%EQUIP_TARGET_ANAME(ARG:0)%用后背位插入%EQUIP_PLAYER_ANAME(ARG:0)%，更激烈地扭动腰
+					;TranslatedMark %ANAME(TFLAG:45)%は%EQUIP_TARGET_ANAME(ARG:0)%に后背位で插入している%EQUIP_PLAYER_ANAME(ARG:0)%に对し、もっと激しく腰を动かすように命令し
+					SELECTCASE RAND:2
+						CASE 0
+							PRINTFORML %EQUIP_PLAYER_ANAME(ARG:0)%按照指示的那样激烈地运动腰部，从后面无数次地冲击着%EQUIP_TARGET_ANAME(ARG:0)%的小穴深处…
+							;TranslatedMark %EQUIP_PLAYER_ANAME(ARG:0)%は言われるまま腰の动きを激しくし、后ろから何度も%EQUIP_TARGET_ANAME(ARG:0)%の膣奥を突いている…
+						CASE 1
+							PRINTFORML %EQUIP_PLAYER_ANAME(ARG:0)%按照指示的那样激烈地运动腰部，从后面好几次冲击%EQUIP_TARGET_ANAME(ARG:0)%的%LOCALS:0%…
+							;TranslatedMark %EQUIP_PLAYER_ANAME(ARG:0)%は言われるまま腰の动きを激しくし、后ろから何度も%EQUIP_TARGET_ANAME(ARG:0)%の%LOCALS:0%に突き入れている…
+					ENDSELECT
+			ENDSELECT
+		ENDIF
+ENDSELECT
+
+;-------------------------------------------------
+;继续を解除したときの地の文
+;-------------------------------------------------
+@COM_TEXT_RELEASE_EQUIP31(ARG:0)
+PRINTFORMW %EQUIP_PLAYER_ANAME(ARG:0)%从%EQUIP_TARGET_ANAME(ARG:0)%的小穴内拔出了%BAR_NAME(MEQUIP_PLAYER:(ARG:0):0)%…
+;TranslatedMark %EQUIP_PLAYER_ANAME(ARG:0)%は%EQUIP_TARGET_ANAME(ARG:0)%の膣内から%BAR_NAME(MEQUIP_PLAYER:(ARG:0):0)%を引き拔いた…
+
+;-------------------------------------------------
+;固有の实行判定(プレイヤー侧)
+;-------------------------------------------------
+@COM_ORDER_PLAYER31(ARG:0)
+;实行值の设定
+TCVAR:(ARG:0):25 = 100
+
+;膣性交共通
+CALL COM_ORDER_VSEX_P(ARG:0)
+RETURN 1
+
+;-------------------------------------------------
+;地の文(前文)
+;-------------------------------------------------
+@COM_TEXT_BEFORE31
+IF IS_PIERCED(MTAR:0, ピアス_ラビア)
+	LOCALS:0 = 上著环的
+ELSE
+	LOCALS:0 = 
+ENDIF
+IF TALENT:(MTAR:0):处女 == 1
+	LOCALS:0 = 未经人事的;まだ乙女の
+ELSEIF PALAM:(MTAR:0):润滑 >= PALAMLV:7
+	LOCALS:0 = 湿漉漉的
+	;濡れそぼった
+ELSE
+	LOCALS:0 = 
+ENDIF
+IF IS_OVULATION(MTAR:0)
+	LOCALS:0 = %LOCALS:0%危险日
+ENDIF
+
+IF TALENT:(MTAR:0):体格 == 体格_小柄
+	LOCALS:0 = %LOCALS:0%娇小秘裂
+ELSE
+	LOCALS:0 = %LOCALS:0%秘裂
+ENDIF
+
+
+IF TFLAG:17 == 1 && (PALAM:(MTAR:0):欲情 >= PALAMLV:10 || (PALAM:(MTAR:0):欲情 >= PALAMLV:7 && TCVAR:(MTAR:0):60)) && ABL:(MTAR:0):Ｖ感 >= ランク阈值:ランク_その他:ランク_C
+	SELECTCASE RAND:2
+		CASE 0
+			PRINTFORML %ANAME(MTAR:0)%被情欲所驱使，像是在撒娇一样伸出%STR_BODY("尻：外见：修饰", MTAR:0)%的屁股…
+			;TranslatedMark %ANAME(MTAR:0)%は情欲に流されるまま、おねだりするように%STR_BODY("尻：外见：修饰", MTAR:0)%お尻を突き出している…
+		CASE 1
+			PRINTFORML %ANAME(MTAR:0)%以野兽的姿态将%BAR_NAME(MPLY:0)%刺入体内，发情的雌性的脸喘着粗气……
+			;TranslatedMark %ANAME(MTAR:0)%は兽の姿势で%BAR_NAME(MPLY:0)%を突き込まれながら、发情しきった雌そのものの颜で喘いでいる…
+	ENDSELECT
+ENDIF
+
+
+;ペニスバンド装着中
+IF IS_EQUIP_PLAYER(MPLY:0, 50)
+	;既に插入济みの场合
+	IF TFLAG:17
+		SELECTCASE GET_COM_INITIATIVE()
+			;プレイヤーに主导权
+			CASE 0
+				;前回が后背位
+				IF TFLAG:17 == 1
+					SELECTCASE IFRAND("0, 2", 1, "3", ABL:(MPLY:0):主导度Ｕ >= 500)
+						CASE 0
+							PRINTFORM %ANAME(MPLY:0)%把%SPLIT_RAND("四肢爬行/匍匐着", 1)%的%ANAME(MTAR:0)%的%STR_BODY("尻：尻肉：长", MTAR:0)%%SPLIT_RAND("抓住/紧紧抓住/揉捏着/重新抓住", 1, "抱在怀里", GET_HIPSIZE(MTAR:0) >= 1)%、
+							;TranslatedMark %ANAME(MPLY:0)%は%SPLIT_RAND("四つん这いにした/四つん这いになった", 1)%%ANAME(MTAR:0)%の%STR_BODY("尻：尻肉：长", MTAR:0)%を%SPLIT_RAND("掴むと/鹫掴みにすると/揉みしだきながら/掴み直すと", 1, "抱え込むと", GET_HIPSIZE(MTAR:0) >= 1)%、
+						CASE 1
+							PRINTFORM %ANAME(MPLY:0)%把は%SPLIT_RAND("四肢爬行/匍匐着/插入着", 1)%的%ANAME(MTAR:0)%的%STR_BODY("腰", MTAR:0)%%SPLIT_RAND("抓住/重新抓住/拉了过来", 1)%、
+							;TranslatedMark %ANAME(MPLY:0)%は%SPLIT_RAND("四つん这いにした/四つん这いになった/插入したまま", 1)%%ANAME(MTAR:0)%の%STR_BODY("腰", MTAR:0)%を%SPLIT_RAND("掴むと/掴み直すと/引き寄せると", 1)%、
+						CASE 2
+							PRINTFORM %ANAME(MPLY:0)%把%SPLIT_RAND("保持匍匐的姿势/保持后背部的姿势/保持挺臀的姿势", 1)%的%ANAME(MTAR:0)%从背后压住、
+							;TranslatedMark %ANAME(MPLY:0)%は%SPLIT_RAND("四つん这いで系がったままの/后背位で系がったままの/尻を突き出した姿势の", 1)%%ANAME(MTAR:0)%に背中から覆い被さると、
+						CASE 3
+							PRINTFORM %ANAME(MPLY:0)%把%ANAME(MTAR:0)%的%STR_BODY("尻：尻肉：长", MTAR:0)% %SPLIT_RAND("掰开/推开/抓住", 1)%%SPLIT_RAND("剥开/盯着/观察着/仔细看着", 1)%%SPLIT_RAND("尻穴/肛门/结合处/连接的部分", 1)%的同时、
+							;TranslatedMark %ANAME(MPLY:0)%は%ANAME(MTAR:0)%の%STR_BODY("尻：尻肉：长", MTAR:0)%を%SPLIT_RAND("割り开いて/押し広げて/掴んで", 1)%%SPLIT_RAND("尻穴を/アナルを/结合部を/系がった部分を", 1)%%SPLIT_RAND("剥き出しにしながら/眺めながら/观察しながら/丸见えにしながら", 1)%、
+					ENDSELECT
+					SELECTCASE IFRAND("0, 1", 1, "2", ABL:(MPLY:0):性交 >= ランク阈值:ランク_その他:ランク_C)
+						CASE 0
+							PRINTFORMW 更激烈地扭动腰部，直刺小穴深处
+							;TranslatedMark さらに激しく腰を动かして膣奥を突い%TARGET_STR("た", "てきた")%…
+						CASE 1
+							PRINTFORMW 以能够发出声音的程度开始激烈地击打着腰…
+							;TranslatedMark 音を立てて激しく腰を打ち付け%TARGET_STR("た", "てきた")%…
+						CASE 2
+							PRINTFORMW 用假肉棒开始激烈地摩擦脆弱的部分…
+							;TranslatedMark 张り型で弱い部分を激しく擦り上げ%TARGET_STR("た", "てきた")%…
+					ENDSELECT
+				;背面座位・背面骑乘位
+				ELSEIF TFLAG:17 == 2
+					PRINTFORMW %ANAME(MPLY:0)%把%ANAME(MTAR:0)%推倒，从后面压住，然后以后背位的姿势再次开始扭动腰…
+					;TranslatedMark %ANAME(MPLY:0)%は%ANAME(MTAR:0)%を押し倒して后ろから覆い被さると、后背位の体势で再び腰を动かし始めた…
+				;正常位・对面座位・骑乘位
+				ELSEIF TFLAG:17 == 3
+					PRINTFORMW %ANAME(MPLY:0)%在插入的状态下将%ANAME(MTAR:0)%的身体转回去，趴在地上，以后背位的姿势再次开始扭动腰…
+					;TranslatedMark %ANAME(MPLY:0)%は插入したまま%ANAME(MTAR:0)%の体を返して四つん这いにすると、后背位の体势で再び腰を动かし始めた…
+				ENDIF
+			;ターゲットに主导权
+			CASE 1
+				;前回が后背位
+				IF TFLAG:17 == 1
+					PRINTFORML %ANAME(MTAR:0)%要求更剧烈地活动，同时摇晃%STR_BODY("尻：外见", MTAR:0)%向%ANAME(MPLY:0)%展示
+					;TranslatedMark %ANAME(MTAR:0)%は%ANAME(MPLY:0)%に见せつけるように%STR_BODY("尻：外见", MTAR:0)%を振りながら、もっと激しく腰を动かすように要求した
+					PRINTFORMW %ANAME(MPLY:0)%重新抓住%ANAME(MTAR:0)%的%STR_BODY("尻：尻肉：腰：长", MTAR:0)%，从后面几次打了腰，刺到了%ANAME(MTAR:0)%的小穴深处…
+					;TranslatedMark %ANAME(MPLY:0)%は%ANAME(MTAR:0)%の%STR_BODY("尻：尻肉：腰：长", MTAR:0)%を掴みなおすと、后ろから何度も腰を打ち付けて%ANAME(MTAR:0)%の膣奥を突いた…
+				;背面座位・背面骑乘位
+				ELSEIF TFLAG:17 == 2
+					PRINTFORMW %ANAME(MTAR:0)%自己向前倒下，匍匐在地上，让%ANAME(MPLY:0)%用后背位扭动腰…
+					;TranslatedMark %ANAME(MTAR:0)%は自ら前に倒れて四つん这いになると、%ANAME(MPLY:0)%に后背位で腰を振らせた…
+				;正常位・对面座位・骑乘位
+				ELSEIF TFLAG:17 == 3
+					PRINTFORMW %ANAME(MTAR:0)%扭转身体自己匍匐在地，让%ANAME(MPLY:0)%在后面扭动着腰…
+					;TranslatedMark %ANAME(MTAR:0)%は体をひねって自ら四つん这いになると、今度は%ANAME(MPLY:0)%に后背位で腰を振らせた…
+				ENDIF
+			;第三者に主导权
+			CASEELSE
+				;前回が后背位
+				IF TFLAG:17 == 1
+					PRINTFORML %ANAME(TFLAG:45)%命令%ANAME(MTAR:0)%从背后插入%ANAME(MPLY:0)%并更加剧烈地扭动腰部。
+					;TranslatedMark %ANAME(TFLAG:45)%は%ANAME(MTAR:0)%に后背位で插入している%ANAME(MPLY:0)%に对し、もっと激しく腰を动かすように命令した
+					PRINTFORMW %ANAME(MPLY:0)%按照吩咐剧烈地扭动腰部，从后面多次冲击了%ANAME(MTAR:0)%的小穴深处…
+					;TranslatedMark %ANAME(MPLY:0)%は言われるまま腰の动きを激しくし、后ろから何度も%ANAME(MTAR:0)%の膣奥を突いた…
+				;背面座位・背面骑乘位
+				ELSEIF TFLAG:17 == 2
+					PRINTFORML %ANAME(TFLAG:45)%命令%ANAME(MPLY:0)%改变体位成后背位，再次移动腰部。
+					;TranslatedMark %ANAME(TFLAG:45)%は%ANAME(MPLY:0)%に对し、体位を后背位に变えて再び腰を动かすように命令した
+					PRINTFORMW %ANAME(MPLY:0)%把%ANAME(MTAR:0)%推倒，从后面压住，再次开始扭动腰…
+					;TranslatedMark %ANAME(MPLY:0)%は%ANAME(MTAR:0)%を押し倒して后ろから覆い被さると、再び腰を动かし始めた…
+				;正常位・对面座位・骑乘位
+				ELSEIF TFLAG:17 == 3
+					PRINTFORML %ANAME(TFLAG:45)%命令%ANAME(MPLY:0)%改变体位成后背位，再次移动腰部。
+					;TranslatedMark %ANAME(TFLAG:45)%は%ANAME(MPLY:0)%に对し、体位を后背位に变えて再び腰を动かすように命令した
+					PRINTFORMW %ANAME(MPLY:0)%抽插着%ANAME(MTAR:0)%匍匐的身体，再次开始扭动腰…
+					;TranslatedMark %ANAME(MPLY:0)%は插入したまま%ANAME(MTAR:0)%の体を返して四つん这いにすると、再び腰を动かし始めた…
+				ENDIF
+		ENDSELECT
+
+	ELSE
+		SELECTCASE GET_COM_INITIATIVE()
+			;プレイヤーに主导权
+			CASE 0
+				PRINTFORMW %ANAME(MPLY:0)%的假肉棒从后面冲进%ANAME(MTAR:0)%的%LOCALS:0%，开始无数次地用腰撞击…
+				;TranslatedMark %ANAME(MPLY:0)%は张り型を后ろから%ANAME(MTAR:0)%の%LOCALS:0%に突き入れ、何度も腰を打ち付け%TARGET_STR("た", "てきた")%…
+			;ターゲットに主导权
+			CASE 1
+				PRINTFORMW %ANAME(MTAR:0)%向%ANAME(MPLY:0)%的%STR_BODY("尻：外见", MTAR:0)%，从后面向%LOCALS:0%插入假肉棒…
+				;TranslatedMark %ANAME(MTAR:0)%は%ANAME(MPLY:0)%に%STR_BODY("尻：外见", MTAR:0)%を向け、后ろから%LOCALS:0%に张り型を插入させた…
+			;第三者に主导权
+			CASEELSE
+				PRINTFORML %ANAME(TFLAG:45)%命令%ANAME(MPLY:0)%用后背位侵犯%ANAME(MTAR:0)%
+				;TranslatedMark %ANAME(TFLAG:45)%は%ANAME(MPLY:0)%に、后背位で%ANAME(MTAR:0)%を犯すように命令した
+				PRINTFORMW %ANAME(MPLY:0)%让%ANAME(MTAR:0)%匍匐在地，把穿戴的假肉棒插进%ANAME(MTAR:0)%的%LOCALS:0%然后开始摇晃腰…
+				;TranslatedMark %ANAME(MPLY:0)%は%ANAME(MTAR:0)%を四つん这いにすると、装着した张り型を%ANAME(MTAR:0)%の%LOCALS:0%に突き入れて腰を振った…
+		ENDSELECT
+	ENDIF
+
+;ペニスバンド不使用
+ELSE
+	;既に插入济みの场合
+	IF TFLAG:17
+		SELECTCASE GET_COM_INITIATIVE()
+			;プレイヤーに主导权
+			CASE 0
+				;前回が后背位
+				IF TFLAG:17 == 1
+					SELECTCASE IFRAND("0, 2", 1, "3", ABL:(MPLY:0):主导度Ｕ >= 500)
+						CASE 0
+							PRINTFORM %ANAME(MPLY:0)%は%SPLIT_RAND("四肢爬行/匍匐着", 1)%%ANAME(MTAR:0)%的%STR_BODY("尻：尻肉：长", MTAR:0)%を%SPLIT_RAND("抓住/紧紧抓住/揉捏着/重新抓住", 1, "抱在怀里", GET_HIPSIZE(MTAR:0) >= 1)%、
+							;TranslatedMark %ANAME(MPLY:0)%は%SPLIT_RAND("四つん这いにした/四つん这いになった", 1)%%ANAME(MTAR:0)%の%STR_BODY("尻：尻肉：长", MTAR:0)%を%SPLIT_RAND("掴むと/鹫掴みにすると/揉みしだきながら/掴み直すと", 1, "抱え込むと", GET_HIPSIZE(MTAR:0) >= 1)%、
+						CASE 1
+							PRINTFORM %ANAME(MPLY:0)%は%SPLIT_RAND("四肢爬行/匍匐着/插入着", 1)%%ANAME(MTAR:0)%的%STR_BODY("腰", MTAR:0)%を%SPLIT_RAND("抓住/重新抓住/把它拉过来", 1)%、
+							;TranslatedMark %ANAME(MPLY:0)%は%SPLIT_RAND("四つん这いにした/四つん这いになった/插入したまま", 1)%%ANAME(MTAR:0)%の%STR_BODY("腰", MTAR:0)%を%SPLIT_RAND("掴むと/掴み直すと/引き寄せると", 1)%、
+						CASE 2
+							PRINTFORM %ANAME(MPLY:0)%是%SPLIT_RAND("保持匍匐的姿势/保持后背部的姿势/保持挺臀的姿势", 1)%%ANAME(MTAR:0)%从背后被压住
+							;TranslatedMark %ANAME(MPLY:0)%は%SPLIT_RAND("四つん这いで系がったままの/后背位で系がったままの/尻を突き出した姿势の", 1)%%ANAME(MTAR:0)%に背中から覆い被さると、
+						CASE 3
+							PRINTFORM %ANAME(MPLY:0)%把%ANAME(MTAR:0)%的%STR_BODY("尻：尻肉：长", MTAR:0)% %SPLIT_RAND("掰开/推开/抓住", 1)%%SPLIT_RAND("剥开/盯着/观察着/仔细看着", 1)%%SPLIT_RAND("尻穴/肛门/结合处/连接的部分", 1)%的同时、
+							;TranslatedMark %ANAME(MPLY:0)%は%ANAME(MTAR:0)%の%STR_BODY("尻：尻肉：长", MTAR:0)%を%SPLIT_RAND("割り开いて/押し広げて/掴んで", 1)%%SPLIT_RAND("尻穴を/アナルを/结合部を/系がった部分を", 1)%%SPLIT_RAND("剥き出しにしながら/眺めながら/观察しながら/丸见えにしながら", 1)%、
+					ENDSELECT
+					SELECTCASE IFRAND("0, 1", 1, "2", ABL:(MPLY:0):性交 >= ランク阈值:ランク_その他:ランク_C)
+						CASE 0
+							PRINTFORMW 更激烈地扭动腰部，直刺小穴深处
+							;TranslatedMark さらに激しく腰を动かして膣奥を突い%TARGET_STR("た", "てきた")%…
+						CASE 1
+							PRINTFORMW 以能够发出声音的程度开始激烈地击打着腰…
+							;TranslatedMark 音を立てて激しく腰を打ち付け%TARGET_STR("た", "てきた")%…
+						CASE 2
+							PRINTFORMW 用假肉棒开始激烈地摩擦脆弱的部分…
+							;TranslatedMark 张り型で弱い部分を激しく擦り上げ%TARGET_STR("た", "てきた")%…
+					ENDSELECT
+				;背面座位・背面骑乘位
+				ELSEIF TFLAG:17 == 2
+					PRINTFORMW %ANAME(MPLY:0)%把%ANAME(MTAR:0)%推倒，从后面压住，然后以后背位的姿势再次开始扭动腰…
+					;TranslatedMark %ANAME(MPLY:0)%は%ANAME(MTAR:0)%を押し倒して后ろから覆い被さると、后背位の体势で再び腰を动かし始めた…
+				;正常位・对面座位・骑乘位
+				ELSEIF TFLAG:17 == 3
+					PRINTFORMW %ANAME(MPLY:0)%在插入的状态下将%ANAME(MTAR:0)%的身体转回去，趴在地上，以后背位的姿势再次开始扭动腰…
+					;TranslatedMark %ANAME(MPLY:0)%は插入したまま%ANAME(MTAR:0)%の体を返して四つん这いにすると、后背位の体势で再び腰を动かし始めた…
+				ENDIF
+			;ターゲットに主导权
+			CASE 1
+				;前回が后背位
+				IF TFLAG:17 == 1
+					PRINTFORML %ANAME(MTAR:0)%要求更剧烈地活动，同时摇晃%STR_BODY("尻：外见", MTAR:0)%向%ANAME(MPLY:0)%展示
+					;TranslatedMark %ANAME(MTAR:0)%は%ANAME(MPLY:0)%に见せつけるように%STR_BODY("尻：外见", MTAR:0)%を振りながら、もっと激しく腰を动かすように要求した
+					PRINTFORMW %ANAME(MPLY:0)%重新抓住%ANAME(MTAR:0)%的%STR_BODY("尻：尻肉：腰：长", MTAR:0)%，从后面几次打了腰，刺到了%ANAME(MTAR:0)%的小穴深处…
+					;TranslatedMark %ANAME(MPLY:0)%は%ANAME(MTAR:0)%の%STR_BODY("尻：尻肉：腰：长", MTAR:0)%を掴みなおすと、后ろから何度も腰を打ち付けて%ANAME(MTAR:0)%の膣奥を突いた…
+				;背面座位・背面骑乘位
+				ELSEIF TFLAG:17 == 2
+					PRINTFORMW %ANAME(MTAR:0)%自己向前倒下，匍匐在地上，让%ANAME(MPLY:0)%用后背位扭动腰…
+					;TranslatedMark %ANAME(MTAR:0)%は自ら前に倒れて四つん这いになると、%ANAME(MPLY:0)%に后背位で腰を振らせた…
+				;正常位・对面座位・骑乘位
+				ELSEIF TFLAG:17 == 3
+					PRINTFORMW %ANAME(MTAR:0)%扭转身体自己匍匐在地，让%ANAME(MPLY:0)%在后面扭动着腰…
+					;TranslatedMark %ANAME(MTAR:0)%は体をひねって自ら四つん这いになると、今度は%ANAME(MPLY:0)%に后背位で腰を振らせた…
+				ENDIF
+			;第三者に主导权
+			CASEELSE
+				;前回が后背位
+				IF TFLAG:17 == 1
+					PRINTFORML %ANAME(TFLAG:45)%命令%ANAME(MTAR:0)%从背后插入%ANAME(MPLY:0)%并更加剧烈地扭动腰部。
+					;TranslatedMark %ANAME(TFLAG:45)%は%ANAME(MTAR:0)%に后背位で插入している%ANAME(MPLY:0)%に对し、もっと激しく腰を动かすように命令した
+					PRINTFORMW %ANAME(MPLY:0)%按照吩咐剧烈地扭动腰部，从后面多次冲击了%ANAME(MTAR:0)%的小穴深处…
+					;TranslatedMark %ANAME(MPLY:0)%は言われるまま腰の动きを激しくし、后ろから何度も%ANAME(MTAR:0)%の膣奥を突いた…
+				;背面座位・背面骑乘位
+				ELSEIF TFLAG:17 == 2
+					PRINTFORML %ANAME(TFLAG:45)%命令%ANAME(MPLY:0)%改变体位成后背位，再次移动腰部。
+					;TranslatedMark %ANAME(TFLAG:45)%は%ANAME(MPLY:0)%に对し、体位を后背位に变えて再び腰を动かすように命令した
+					PRINTFORMW %ANAME(MPLY:0)%把%ANAME(MTAR:0)%推倒，从后面压住，再次开始扭动腰…
+					;TranslatedMark %ANAME(MPLY:0)%は%ANAME(MTAR:0)%を押し倒して后ろから覆い被さると、再び腰を动かし始めた…
+				;正常位・对面座位・骑乘位
+				ELSEIF TFLAG:17 == 3
+					PRINTFORML %ANAME(TFLAG:45)%命令%ANAME(MPLY:0)%改变体位成后背位，再次移动腰部。
+					;TranslatedMark %ANAME(TFLAG:45)%は%ANAME(MPLY:0)%に对し、体位を后背位に变えて再び腰を动かすように命令した
+					PRINTFORMW %ANAME(MPLY:0)%抽插着%ANAME(MTAR:0)%匍匐的身体，再次开始扭动腰…
+					;TranslatedMark %ANAME(MPLY:0)%は插入したまま%ANAME(MTAR:0)%の体を返して四つん这いにすると、再び腰を动かし始めた…
+				ENDIF
+		ENDSELECT
+
+	ELSE
+		SELECTCASE GET_COM_INITIATIVE()
+			;プレイヤーに主导权
+			CASE 0
+				PRINTFORMW %ANAME(MPLY:0)%的肉棒从后面插入%ANAME(MTAR:0)%的%LOCALS:0%，开始多次撞击腰部
+				;TranslatedMark %ANAME(MPLY:0)%は后ろから%ANAME(MTAR:0)%の%LOCALS:0%にペニスを突き入れ、何度も腰を打ち付け%TARGET_STR("た", "てきた")%…
+			;ターゲットに主导权
+			CASE 1
+				PRINTFORMW %ANAME(MTAR:0)%对%ANAME(MPLY:0)%%STR_BODY("尻：外见", MTAR:0)%，从后面让%LOCALS:0%插入肉棒…
+				;TranslatedMark %ANAME(MTAR:0)%は%ANAME(MPLY:0)%に%STR_BODY("尻：外见", MTAR:0)%を向け、后ろから%LOCALS:0%にペニスを插入させた…
+			;第三者に主导权
+			CASEELSE
+				PRINTFORML %ANAME(TFLAG:45)%命令%ANAME(MPLY:0)%用后背位侵犯%ANAME(MTAR:0)%
+				;TranslatedMark %ANAME(TFLAG:45)%は%ANAME(MPLY:0)%に、后背位で%ANAME(MTAR:0)%を犯すように命令した
+				PRINTFORMW %ANAME(MPLY:0)%让%ANAME(MTAR:0)%匍匐，把肉棒插入%ANAME(MTAR:0)%的%LOCALS:0%摇晃腰…
+				;TranslatedMark %ANAME(MPLY:0)%は%ANAME(MTAR:0)%を四つん这いにすると、%ANAME(MTAR:0)%の%LOCALS:0%にペニスを突き入れて腰を振った…
+		ENDSELECT
+	ENDIF
+ENDIF
+
+;--------------------------------------------------------
+;地の文(パラメータ・刻印变动后)
+;--------------------------------------------------------
+@COM_TEXT_LAST31
+SIF IS_PIERCED(MPLY:0, ピアス_ペニス)
+	PRINTFORML 安装在%ANAME(MPLY:0)%的肉棒上的铁环，在%ANAME(MTAR:0)%的小穴内用力地剐剜……
+	;TranslatedMark %ANAME(MPLY:0)%のペニスに取り付けられたピアスが、%ANAME(MTAR:0)%の膣内をごりごりと抉っていく……
+
+IF NOWEX:(MTAR:0):Ｖ绝顶 >= 8
+	SELECTCASE RAND:2
+		CASE 0
+			PRINTFORML %ANAME(MTAR:0)%撑不起来的上身，全身颤抖着…
+			;TranslatedMark %ANAME(MTAR:0)%は支えきれなくなった上体を投げ出し、全身をビクビクと震わせている…
+		CASE 1
+			PRINTFORML %ANAME(MTAR:0)%一边品尝着激烈绝顶的余韵，一边淫荡地扭动着含着%BAR_NAME(MPLY:0)%的屁股…
+			;TranslatedMark %ANAME(MTAR:0)%は激しい绝顶の余韵を味わいながら、%BAR_NAME(MPLY:0)%を咥え込んだ尻を淫らにくねらせている…
+	ENDSELECT
+ENDIF
+
+;-------------------------------------------------
+
+;コマンド区分
+;-------------------------------------------------
+
+@COM_AVAILABLE_WHEN31
+RETURN コマンド_ウフフ
+
+;--------------------
+;性嗜好用关数
+;--------------------
+@COM_PREFERENCE_PLAYER_31()
+RETURN POWER(2, 性的嗜好_性交したい)
+
+@COM_PREFERENCE_TARGET_31()
+RETURN POWER(2, 性的嗜好_性交されたい)
+
+@COM_STACK_SPERM_MPLY_TO_MTAR_31()
+RETURN 射精部位_膣内

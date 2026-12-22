@@ -1,0 +1,189 @@
+﻿@KOJO_DAILY_K27_PINCH_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K27_PINCH_RATE(对象)
+#DIM 对象
+RETURN 150
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K27_PINCH_DECISION(对象)
+#DIM 对象
+
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("铃仙"), NAME_TO_CHARA("永琳"), NAME_TO_CHARA("辉夜"))
+	RETURN 0
+
+SIF !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_淫乱)
+	RETURN 0
+
+SIF KDVAR:对象:てゐ_落とし物 <= 0
+	RETURN 0
+
+SIF KDVAR:对象:てゐ_ピンチ
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K27_PINCH_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K27_PINCH(对象)
+#DIM 对象
+
+;(画像パッチ)
+;SHOW_IMAGE ai_k27_e1_1
+CALL SHOW_IMAGE("ai_k27_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 4, 1)
+PRINTFORMW 「Yahho、打扰了」
+;TranslatedMark 「やっほ、お邪魔してるよ」
+PRINTFORMW 返回自室时、见到%ANAME(对象)%在房间里
+;TranslatedMark 自室に戻ると、%ANAME(对象)%がいた
+PRINTFORMW 手指上有块像布一样的东西不断旋转……
+;TranslatedMark 指に布のようなものをひっかけて、くるくると回している……
+PRINTFORMW ……是以前偸走、在地上舍到的内衣！
+;TranslatedMark ……以前くすねた、落とし物の下着だ！
+IF IS_MALE(MASTER)
+	PRINTFORMW 「呐呐、为什么%ANAME(MASTER)%的房间里会有这种东西？」
+	;TranslatedMark 「ねぇねぇ、なんで%ANAME(MASTER)%の部屋にこんなものがあるの？」
+	PRINTFORMW 「没有需要吧？ 因为%ANAME(MASTER)%是男生」
+	;TranslatedMark 「要らないよね？ %ANAME(MASTER)%は男だし」
+ELSE
+	PRINTFORMW 「呐呐、为什么这个和%ANAME(MASTER)%喜欢的东西不太一样啊？」
+	;TranslatedMark 「ねぇねぇ、これだけ%ANAME(MASTER)%のものと趣味が违わない？」
+	PRINTFORMW 「难道这不是%ANAME(MASTER)%的内衣么？」
+	;TranslatedMark 「もしかしてこれ%ANAME(MASTER)%の下着じゃないんじゃない？」
+ENDIF
+PRINTFORML 「到底是如何入手这种东西呢ー」
+;TranslatedMark 「どーこで手に入れたのかなー」
+PRINTFORML
+
+$ASK_LOOP
+CALL ASK_YN("不知道", "偸回来的")
+;TranslatedMark "知らない", "くすねたんだ"
+
+IF RESULT == 0
+	;(画像パッチ)
+	CALL 画像表示(对象, 4, 1)
+	PRINTFORMW 「哼ー嗯」
+	;TranslatedMark 「ふーん」
+	PRINTFORML 「那？　事实是？」
+	;TranslatedMark 「で？　实のとこは？」
+	GOTO ASK_LOOP
+ENDIF
+
+PRINTFORMW 看来已经无法隐瞒了
+;TranslatedMark もう勘弁するしかなさそうだ
+PRINTFORMW 已经放弃了的%ANAME(MASTER)%、坦率地说出事实……
+;TranslatedMark 谛めた%ANAME(MASTER)%は、素直に告白することにした……
+;(画像パッチ)
+;SHOW_IMAGE ai_k27_e1_2
+CALL SHOW_IMAGE("ai_k27_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 4, 1)
+PRINTFORMW 「诶ー、偸回来的」
+;TranslatedMark 「へー、盗んだんだ」
+PRINTFORMW 「真差劲ー、应该会很困扰吧、失去内衣的孩子」
+;TranslatedMark 「最低だなー、困ってるだろうなぁ、无くしちゃった子」
+PRINTFORMW 「真没想到居然是偸回来的ー」
+;TranslatedMark 「まさか盗まれてるなんて思ってないだろうしー」
+PRINTFORMW 「……说起来」
+;TranslatedMark 「……ところで」
+PRINTFORML %ANAME(对象)%将自己裙子的下摆用手缓缓拉起，然后就这样保持这个姿势
+;TranslatedMark %ANAME(对象)%が自らのスカートの裾をつまみ上げる。そしておもむろに持ち上げた
+PRINTFORMW ……原本应该穿着内袴的地方，却什么也没有
+;TranslatedMark ……本来ならば下着のあるべきところには、何もない
+PRINTFORMW 少女的阴部就这样赤裸裸地露出在你眼前……
+;TranslatedMark 彼女の秘部はむき出しになっている……
+;(画像パッチ)
+CALL 画像表示(对象, 4, 5)
+PRINTFORMW 「不知是谁偸走了我的外衣、令我被逼里面不穿任何东西就这样行动ー」
+;TranslatedMark 「谁かさんが私の下着を盗んだせいで、こうして何も着けずに过ごさなくちゃいけなかったんだー」
+PRINTFORMW 「真是受不了啊？　一直害怕会不知道什么时候被人看见、令我胆战心惊」
+;TranslatedMark 「大变だったよ？　いつ谁に见られるんじゃないかって、ドキドキしちゃってさ」
+PRINTFORMW 「来、摸一下吧、已经变成这样了……♥」
+;TranslatedMark 「ほら、触ってみてよ、もうこんな风になっちゃって……♥」
+PRINTFORML %ANAME(对象)%说到并将%ANAME(MASTER)%的手指引导到自己的阴部
+;TranslatedMark そう言って、%ANAME(对象)%は%ANAME(MASTER)%の指を自らの秘部に导く
+PRINTFORMW 那边已经非常湿了、并随着手指的活动响起了水声
+;TranslatedMark そこは确かに濡れており、くちゅりと音を立てた
+PRINTFORMW 「啊哈……呐、内衣小偸」
+;TranslatedMark 「あはっ……ねぇ、下着ドロボーさん」
+PRINTFORMW 「不想我将这件事说出去的话、稍微帮一下非常可爱的%ANAME(对象)%酱吧？」
+;TranslatedMark 「このこと黙っておいてあげるからさ、可爱い可爱い%ANAME(对象)%ちゃんをちょっと助けてくれない？」
+PRINTFORMW 「安慰一下%ANAME(对象)%酱寂寞的身体、是非常简单的工作哟……♥」
+;TranslatedMark 「さみしくて泣いちゃってる%ANAME(对象)%ちゃんのやらしー身体を慰めてあげる、简单なお仕事なんだけど……♥」
+PRINTL 
+CALL ASK_YN("对少女出手", "什么也不做")
+;TranslatedMark "手を出す", "出さない"
+
+IF RESULT == 1
+	;(画像パッチ)
+	CALL 画像表示(对象, 4, 2)
+	PRINTFORMW 「哎……你认真吗？」
+	;TranslatedMark 「え……本气？」
+	PRINTFORMW 「这种送到嘴边的你也不敢吃、你到底有多胆小啊？」
+	;TranslatedMark 「この据え膳で断るって、どんなヘタレなわけ？」
+	PRINTFORMW 「啊ー啊、没有兴致了。算了、再见」
+	;TranslatedMark 「あーあ、しらけちゃった。じゃあもういいよ、おつかれ」
+	PRINTFORMW 语毕、%ANAME(对象)%离开了……
+	;TranslatedMark 言うだけ言って、%ANAME(对象)%は立ち去った……
+	CALL COLOR_PRINTW(@"%ANAME(对象)%张扬着内衣被%ANAME(MASTER)%偸走的事、大家的好感度因此下降了", カラー_警告)
+	;TranslatedMark %ANAME(对象)%が下着の件を言いふらしたため、皆からの好感度が下がりました
+	FOR LOCAL, 0, CHARANUM
+		SIF LOCAL != MASTER && CFLAG:LOCAL:所属 == CFLAG:MASTER:所属
+			CFLAG:LOCAL:好感度 -= 300
+	NEXT
+	KDVAR:对象:てゐ_ピンチ = 1
+	RETURN 1
+ENDIF
+
+;(画像パッチ)
+CALL 画像表示(对象, 2, 2)
+PRINTFORMW 「啊哈♥　就知道你会这么说♥」
+;TranslatedMark 「あはっ♥　そう言ってくれると思ってたぁ♥」
+PRINTFORMW 「那么、来快活吧♥　内衣小偸♥」
+;TranslatedMark 「じゃ、乐しませてよね♥　ドロボーさん♥」
+PRINTFORMW 有必要惩罚一下这么戏弄自己又傲慢的丫头呢
+;TranslatedMark こんな手の込んだ小生意气ないたずらをする娘にはお仕置きが必要だろう
+PRINTFORMW 推到了淫荡地诱惑自己的%ANAME(对象)%……
+;TranslatedMark 淫らにこちらを诱う%ANAME(对象)%を押し倒した……
+CFLAG:对象:好感度 += 300
+;全员の调教参加フラグをクリア
+CVARSET CFLAG, 6, 0
+CFLAG:对象:调教参加フラグ = 1
+CFLAG:对象:调教中归らない = 1
+CFLAG:对象:强制友好化 = 1
+TALENT:对象:チョロイン = 1
+TALENT:对象:合意 = 1
+BASE:对象:体力 = MAXBASE:对象:体力
+BASE:对象:气力 = MAXBASE:对象:气力
+;强制逆调教フラグをオン
+FLAG:ターンエンド调教 = 1
+;それ以降のデイリーイベント发生を溃す
+DAILY_CANCEL = 1
+;フラグ
+KDVAR:对象:てゐ_ピンチ = 1
+
+RETURN 1

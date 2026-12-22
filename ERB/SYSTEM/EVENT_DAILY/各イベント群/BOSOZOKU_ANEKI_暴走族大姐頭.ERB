@@ -1,0 +1,475 @@
+﻿@EVENT_DAILY_BOSOZOKU_ANEKI_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;发生确率(1000分率 100で10%)
+;---------------------
+@EVENT_DAILY_BOSOZOKU_ANEKI_RATE()
+RETURN (DVAR:暴走族大姐头_进行度 > 0 ? 330 # 30)
+
+;---------------------
+;确率以外の发生判定
+;---------------------
+@EVENT_DAILY_BOSOZOKU_ANEKI_DECISION()
+#DIM 对象
+
+对象 = 0
+
+SIF !IS_FEMALE(MASTER)
+	RETURN 0
+SIF DAY < 10
+	RETURN 0
+SIF DVAR:暴走族大姐头_进行度 == 10
+	RETURN 0
+FOR LOCAL, 0, CHARANUM
+	;捕虏でなく、死んでおらず、暴走族大姐头未所持者の女が自国にいるかどうか判定
+	SIF !CFLAG:LOCAL:捕虏先 && CFLAG:LOCAL:特殊状态 != 特殊状态_死亡 && !(GETBIT(TALENT:LOCAL:日常系, 素质_デイリー_大家的新娘大姐头)) && IS_FEMALE(LOCAL)
+		对象 ++
+NEXT
+SIF 对象 < 1
+	RETURN 0
+RETURN 1
+
+;---------------------
+;ジャンル
+;---------------------
+@EVENT_DAILY_BOSOZOKU_ANEKI_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;---------------------
+@EVENT_DAILY_BOSOZOKU_ANEKI
+#DIM 对象
+
+IF DVAR:暴走族大姐头_进行度 > 0
+	对象 = ID_TO_CHARA(DVAR:暴走族大姐头_对象ID)
+	IF 对象 == -1 || CFLAG:对象:特殊状态 == 特殊状态_死亡
+		DVAR:暴走族大姐头_对象ID = 0
+		DVAR:暴走族大姐头_进行度 = 0
+	ENDIF
+ENDIF
+
+IF DVAR:暴走族大姐头_进行度 == 0
+	;%ANAME(MASTER)%が堕ちている场合
+	IF GETBIT(TALENT:MASTER:日常系, 素质_デイリー_大家的新娘大姐头) && IS_FEMALE(MASTER) && DVAR:暴走族大姐头_发生フラグ == 1
+		PRINTFORML  听说别的地方又出现暴走族了、%ANAME(MASTER)%思索著
+		PRINTFORMW  该怎么办呢......
+;２回目以降
+	;初めての场合
+	ELSE
+		PRINTFORML 收到报告称最近有一伙小混混驾驶着从一种外界传入的交通工具骚扰领民
+		PRINTFORML 他们自称为暴走族、驾驶的是被称为「摩托车」的东西
+		PRINTFORMW 该怎么办呢......
+	ENDIF
+	PRINTFORML 怎么办？
+	CALL ASK_MULTI_JUDGE("过去看看『痴女向』",CONFIG:203,"推脱",1)
+	IF RESULT == 1
+		$OKOTOWARI
+		;%ANAME(MASTER)%が堕ちている场合
+		IF GETBIT(TALENT:MASTER:日常系, 素质_デイリー_大家的新娘大姐头) && DVAR:暴走族大姐头_发生フラグ == 1
+			PRINTFORML 还是算了吧、自己的小弟们已经够多了
+			PRINTFORML %ANAME(MASTER)%这样想着、随便拉住一个正好从门前路过的小弟......
+			IF HAS_VAGINA(MASTER)
+				PRINTFORMW 然后把他带进卧室，像是要发疯似的榨取了他好几次......
+				;TranslatedMark そして腹いせとばかりに%ANAME(MASTER)%を寝室に连れ込むと、无责任に何度も种付けをしていった
+				CALL FUCK(MASTER, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 奉仕, 口淫, Ｖ性交", "接吻丧失, 处女丧失, 膣内射精, 口内射精, CFLAG减少", GET_SPERM_ID("小弟"), @"小弟の\@RAND:2 ? 肉棒 # 唇\@", "小弟", "", "榨精性爱")
+			ENDIF
+		ELSE
+			PRINTFORML 还是别惹麻烦了吧
+			PRINTFORMW 以人手不够为由拒绝了
+			SIF DVAR:暴走族大姐头_发生フラグ != 1
+				DVAR:暴走族大姐头_发生フラグ = 1
+		ENDIF
+		RETURN
+	ELSEIF RESULT == 0
+		;%ANAME(MASTER)%が堕ちている场合
+		IF GETBIT(TALENT:MASTER:日常系, 素质_デイリー_大家的新娘大姐头) && DVAR:暴走族大姐头_发生フラグ == 1
+			PRINTFORMW 毫无疑问收服这些暴走族可以增加兵力
+		ELSE
+			PRINTFORML 果然还是不能置之不理
+		ENDIF
+			PRINTFORMW %ANAME(MASTER)%出发了
+	ENDIF
+	PRINTFORML
+	PRINTFORMW 为了不打草惊蛇、没穿军服隐藏了身份的%ANAME(MASTER)%来到了暴走族的地盘、没多久就有几个男人围了过来
+	PRINTFORML 男人们发出下流的笑声对%ANAME(MASTER)%说「怎么一个人在这里、是来和我们约会的吗」
+	PRINTFORML 低着头的%ANAME(MASTER)%确认了目标就是眼前的几个男人后擡起了头
+	PRINTFORML 在男人们还没反应过来前就击倒了他们
+	PRINTFORMW %ANAME(MASTER)%教训了男人们一顿后终于放过了他们
+	PRINTFORML
+	FOR LOCAL, 1, MAX_COUNTRY
+		CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:MASTER:所属, 15, -15)
+		CALL SET_FAVOR(LOCAL, CFLAG:MASTER:所属, 200)
+	NEXT
+	CALL COLOR_PRINTW("因为领民们的感谢、势力的评价提升了", カラー_注意)
+	DVAR:暴走族大姐头_进行度 ++
+	DVAR:暴走族大姐头_对象ID = GET_ID(对象)
+	DVAR:暴走族大姐头_发生フラグ = 1
+ELSEIF DVAR:暴走族大姐头_进行度 == 1
+	PRINTFORMW 领民们又来请求帮助了
+	PRINTFORML 本以为教训了几个暴走族后他们会安分点
+	PRINTFORML 没想到他们又开始胡来了
+	PRINTFORML %ANAME(MASTER)%又一次到了暴走族们的地盘
+	PRINTFORMW 几个男人看到%ANAME(MASTER)%后立即土下座了...
+	PRINTFORML 感到意外的%ANAME(MASTER)%解除了攻击的姿势、问他们怎么回事
+	PRINTFORML 男人们低声下气解释了原因、原来他们是受到了另一伙规模更大的暴走族团体的胁迫
+	PRINTFORML 如果不上缴金钱就会被干掉、这才出来向领民们收取保护费的
+	PRINTFORMW %ANAME(MASTER)%明白了原因后对他们说「你们做我的小弟吧、老娘来帮你们、但是绝不能再去骚扰居民了」
+	PRINTFORML 男人们对视了一眼后飞快的同意了
+	PRINTFORML
+	CALL COLOR_PRINTW("成为了暴走族的大姐头", カラー_注意)
+	SETBIT TALENT:对象:日常系, 素质_デイリー_暴走族大姐头
+	FOR LOCAL, 1, MAX_COUNTRY
+		CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:MASTER:所属, 15, -15)
+		CALL SET_FAVOR(LOCAL, CFLAG:MASTER:所属, 200)
+	NEXT
+	CALL COLOR_PRINTW("因为领民们的感谢、势力的评价提升了", カラー_注意)
+	DVAR:暴走族大姐头_进行度 ++
+ELSEIF DVAR:暴走族大姐头_进行度 == 2
+	PRINTFORML 小弟们过来报告、说是收到对方的联络要求上缴金钱
+	PRINTFORML 换上自制特攻服的%ANAME(MASTER)%带着小弟们出发前去对方约定的地点了
+	PRINTFORMW 因为出乎意料的装扮、一路上小弟们不时的偷看%ANAME(MASTER)%...
+	PRINTFORML
+	PRINTFORML 来到约定的公园空地、数十名暴走族已经等候多时
+	PRINTFORML 看到领头的%ANAME(MASTER)%、男人们眼神发亮的迎了过来
+	PRINTFORML 眼前的女人虽然穿着暴走族独有的特攻服、但衣服的胸口位置却打开着
+	PRINTFORMW 只用布条包裹住的胸部像是为了诱惑男人一样露出了部分乳肉...
+	PRINTFORML
+	PRINTFORML 对方的首领来到%ANAME(MASTER)%面前、对着女人身后的小弟说
+	PRINTFORMW 「你们这是保护费没收够、就找了个女人作为替代品吗」
+	PRINTFORML
+	PRINTFORML 男人还想继续说的时候、%ANAME(MASTER)%打断了他、用轻蔑的语气对他说
+	PRINTFORML 「现在他们是老娘的小弟了、如果你不把地盘交给我们、就等著被干掉吧」
+	PRINTFORMW 被激怒的男人大声辱骂著%ANAME(MASTER)%、招呼着他的小弟们冲了过来
+	PRINTFORML
+	PRINTFORML ...男人们毫无疑问的被打倒了
+	PRINTFORML 以小混混的战斗力完全不是%ANAME(MASTER)%的对手
+	PRINTFORML %ANAME(MASTER)%一只脚踩在瘫软在地的首领头上对他说
+	PRINTFORML 「不想死的话就带着人做老娘的小弟、而且不能再骚扰普通居民了」
+	PRINTFORML 男人喘著粗气回答说「作为败者、我愿意遵从胜者的命令、但是不收保护费我们就没有收入了啊」
+	PRINTFORML %ANAME(MASTER)%想了想、收回踩着男人的腿、蹲在他面前说「金钱的话先给你们一些生活费、之后我来想办法」
+	PRINTFORMW 男人听后站了起来、招呼著鼻青脸肿的小弟们在%ANAME(MASTER)%身前鞠躬行礼了...
+	PRINTFORML
+	FOR LOCAL, 1, MAX_COUNTRY
+		CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:MASTER:所属, 15, -15)
+		CALL SET_FAVOR(LOCAL, CFLAG:MASTER:所属, 200)
+	NEXT
+		CALL COLOR_PRINTW("因为领民们的感谢、势力的评价提升了", カラー_注意)
+			;MONEY -= 1000
+			CALL ADD_MONEY(-1*(1000))
+	CALL COLOR_PRINTW("付出了1000金作为小弟们的生活费", カラー_注意)
+	DVAR:暴走族大姐头_进行度 ++
+ELSEIF DVAR:暴走族大姐头_进行度 == 3
+	PRINTFORML 过了一段时间、小弟们接到%ANAME(MASTER)%的联络后来到了郊外一座偏僻的庄园
+	PRINTFORMW %ANAME(MASTER)%已经等候在这里了...
+	PRINTFORML
+	PRINTFORML %ANAME(MASTER)%对男人们说「这里表面上是庄园、但以前却是奴隶交易的拍卖所、当然现在已经废弃了」
+	PRINTFORML 女人一边介绍著、一边带男人们走了进去
+	PRINTFORML 虽然到处都是灰尘、但内部华丽的装修让男人们瞪大了眼睛
+	PRINTFORMW %ANAME(MASTER)%命令两个小弟跟着自己走、其余人一起动手把这里打扫干净、作为团体的根据地使用
+	PRINTFORML
+	PRINTFORML 半天过去了、男人们结束了工作、在焕然一新的房屋中休息时
+	PRINTFORML %ANAME(MASTER)%把他们叫了起来、带他们来到了其中一个房间
+	PRINTFORMW 打开门、映入眼帘的是一排排女式衣物和已经设置好的摄影器材...
+	PRINTFORML
+	PRINTFORML 面对疑惑著的小弟们、%ANAME(MASTER)%淡然的说「因为你们没有收入来源、我想了个办法」
+	PRINTFORML 「那就是贩卖写真、不仅能赚钱、还能吸引更多人加入我们团体扩大力量」
+	PRINTFORML 「至于模特、当然是作为大姐头的我来出演、你们商量一下、去选些受男人喜欢的衣服出来拿给我吧」
+	PRINTFORMW 出乎预料的话语让男人们呼吸粗重了起来...
+	PRINTFORML
+	PRINTFORML 然而讨论结束的小弟们并没有动、对%ANAME(MASTER)%表示因为是首次拍摄
+	PRINTFORML 现在她穿着的特攻服是最能代表暴走团的服装、%ANAME(MASTER)%接受了他们的建议
+	PRINTFORML 于是%ANAME(MASTER)%在房间里被照相机对准了身体
+	PRINTFORML 听从着小弟们的建议，%ANAME(MASTER)%让男人们拍了无数照片
+	PRINTFORMW 约定好下次过来的时间后、%ANAME(MASTER)%让小弟们回去了...
+	PRINTFORML
+	CALL COLOR_PRINTW("那天的写真发售后、加入团体的人数增加了", カラー_注意)
+	;MONEY += 5000
+	CALL ADD_MONEY((5000))
+	CALL COLOR_PRINTW("得到了5000金的写真售卖收入", カラー_注意)
+	CALL PRINT_ADD_EXP(MASTER, "露出经验值", RAND:20 + 1, 1)
+	CALL PRINT_ADD_EXP(MASTER, "撮影经验", RAND:20 + 1, 1)
+	;MONEY -= 1000
+	CALL ADD_MONEY(-1*(1000))
+	CALL COLOR_PRINTW("付出了1000金作为小弟们的生活费", カラー_注意)
+	DVAR:暴走族大姐头_进行度 ++
+ELSEIF DVAR:暴走族大姐头_进行度 == 4
+	PRINTFORMW 到了约定好的拍摄时间
+	PRINTFORML %ANAME(MASTER)%来到据点、小弟们排好队伍整齐划一的鞠躬大喊「欢迎大姐头」
+	PRINTFORMW 女人在男人们的簇拥下走进了拍摄房间...
+	PRINTFORML
+	PRINTFORML 房间里已经准备好了今天拍摄要穿的服装、都是各种职业的工作服
+	PRINTFORML %ANAME(MASTER)%轻笑道「作为无业者、所以你们喜欢的都是这种吗」
+	PRINTFORMW 女人走上前拿起了一套女警服、看到大姐头准备换衣服了、小弟们主动走出房间关上了门
+	PRINTFORML
+	PRINTFORML 不多时%ANAME(MASTER)%招呼小弟们进入房间开始了拍摄
+	PRINTFORML 女人配合着客串摄影师的小弟摆出各种诱惑的姿势
+	PRINTFORMW 在这过程中、注视着大姐头的小弟们不由自主的勃起了...
+	PRINTFORML
+	PRINTFORML 在拍摄第二套服装的时候、%ANAME(MASTER)%注意到了小弟们双腿闲的突起
+	PRINTFORML 女人略微思考了一下、对他们开口问道「这就是发情了的男人吗」
+	PRINTFORML 小弟们僵在了原地、一个个都低下头不敢看向女人
+	PRINTFORML 忐忑不安中却听到%ANAME(MASTER)%接着说道「擡起头、谁允许你们低头的」
+	PRINTFORML 男人们这才擡起头、看到的却是%ANAME(MASTER)%主动打开上衣、露出了穿着内衣的%STR_BODY("胸：爱抚", 对象)%
+	PRINTFORMW %ANAME(MASTER)%对着陷入混乱的小弟们说「漂亮吗、只要你们够听话、给你们一些这样的奖励也不是不可以」...
+	PRINTFORML
+	PRINTFORML 今天的拍摄在男人们粗重的喘息中完成了
+	PRINTFORML %ANAME(MASTER)%在离开前对小弟们说「这些衣服你们分了吧、我允许你们用我穿过的衣服自慰」
+	PRINTFORML 毫不在意身后开始的争夺战、女人走向了自己的住所...
+	PRINTFORML
+	PRINTFORML 第二天、储存衣物的房间里多了几件崭新的服装
+	PRINTFORML 这是小弟们自发购入的全新衣物
+	PRINTFORMW 而之前的那些、已经在男人们各自家中了...
+	PRINTFORML
+	CALL COLOR_PRINTW("那天的写真发售后、加入团体的人数增加了", カラー_注意)
+	;MONEY += 5000
+	CALL ADD_MONEY((5000))
+	CALL COLOR_PRINTW("得到了5000金的写真售卖收入", カラー_注意)
+	CALL PRINT_ADD_EXP(MASTER, "露出经验值", RAND:20 + 1, 1)
+	CALL PRINT_ADD_EXP(MASTER, "撮影经验", RAND:20 + 1, 1)
+	;MONEY -= 1000
+	CALL ADD_MONEY(-1*(1000))
+	CALL COLOR_PRINTW("付出了1000金作为小弟们的生活费", カラー_注意)
+	DVAR:暴走族大姐头_进行度 ++
+ELSEIF DVAR:暴走族大姐头_进行度 == 5
+	PRINTFORMW 又到了约定好的拍摄时间
+	PRINTFORML %ANAME(MASTER)%带着一个可疑的箱子来到据点、小弟们虽然都产生了疑问、但没人敢先开口
+	PRINTFORMW 女人在男人们的簇拥下走进了拍摄房间...
+	PRINTFORML
+	PRINTFORML 房间里已经准备好了今天拍摄要穿的服装、尺度爆表的睡衣，绳子一样的泳衣，必须要裸体穿着的紧身衣等等.....
+	PRINTFORML %ANAME(MASTER)%走上前仔细端详著这些下流的服装、男人们开始紧张起来、害怕因为这些大胆的衣物而被呵斥
+	PRINTFORML 其中一名小弟抱着视死如归一般的气势上前报告说拿错衣服了、这就去换
+	PRINTFORMW 但是%ANAME(MASTER)%并没有生气、仍然淡然的说道「没关系、我只是在想真难为你们能找出这么多暴露的服装」
+	PRINTFORML
+	PRINTFORML 紧张不安的气氛一扫而空、知道大姐头同意穿这些下流服装的小弟们兴奋了起来、准备一起出去等待女人换装
+	PRINTFORML 然而%ANAME(MASTER)%却阻止了他们的离开、双手抱胸的女人开口说道
+	PRINTFORMW 「最近你们表现的不错、作为奖励、你们可以留在房间里看我换衣服」
+	PRINTFORML
+	PRINTFORML 在小弟们的围观中、%ANAME(MASTER)%大大方方的脱下身上的特攻服、%STR_BODY("身体", 对象)%暴露在男人面前
+	PRINTFORML 赤裸著的女人故意走进了小弟们之中、对每个男人的肉棒都隔着裤子揉捏了一下
+	PRINTFORML 最后回到拍摄位置的%ANAME(MASTER)%轻笑着说「全都脱裤子、在拍摄之前对着大姐头自慰」
+	PRINTFORML 小弟们飞快的脱下了裤子、令人喘不过气的雄性费洛蒙弥漫在房间中
+	PRINTFORML 看着挺立起阴茎的男人们、%ANAME(MASTER)%舔了舔嘴唇、开口说道
+	PRINTFORMW 「每人去老娘带来的箱子里拿一个杯子、谁要是往杯子里射的最多、大姐头就喝掉他的精液哦」
+	PRINTFORML
+	PRINTFORML 小弟们陷入短暂的沉默后疯狂了起来、不一会儿就都拿好了杯子开始手淫
+	PRINTFORMW 看着男人们用自己的手不断摩擦着阴茎、%ANAME(MASTER)%也用手指责弄自己的阴蒂和乳首，进行着自慰…
+	PRINTFORML
+	PRINTFORML 当最后一个男人完成自慰时、%ANAME(MASTER)%已经绝顶了数次
+	PRINTFORML 看着等在原地的小弟们、%ANAME(MASTER)%命令他们相互监督选出优胜者
+	PRINTFORMW 男人们开始了比较、只是一小会儿、那位幸运儿从人群中走到她面前
+	PRINTFORML
+	PRINTFORML %ANAME(MASTER)%才发现他竟然是最早跟着自己的几人之一
+	PRINTFORML 女人站起身、左手抚摸着他的肉棒说道「干得不错、作为元老没丢脸呢」
+	PRINTFORML 说完就接过男人手上的杯子靠近嘴唇
+	PRINTFORMW 在小弟们的注视中、%ANAME(MASTER)%先伸出舌头舔了下杯中的白浊、随后一口气将精液喝了下去...
+	PRINTFORML
+	PRINTFORML 淫乱的场面让%ANAME(MASTER)%手中的肉棒再次坚挺起来、女人微笑着对眼前的男人说
+	PRINTFORML 「又想射精了吗、可以哦、这次就我来帮你、但你只能站着不可以动哦」
+	PRINTFORMW 看到男人拼命点着头、%ANAME(MASTER)%蹲下身用左手撸动起肉棒、不时地还会用右手揉捏男人的睾丸
+	PRINTFORML
+	PRINTFORML 因为是第二次的关系、男人的肉棒很快就颤动起来、明白他要射精的%ANAME(MASTER)%擡起头命令道
+	PRINTFORML 「在不碰到我的前提下射进老娘嘴里」
+	PRINTFORMW 说完便张开了嘴、男人低吼著喷发而出、白浊准确的射进了女人嘴里...
+	PRINTFORML
+	PRINTFORML 又一次品尝完精液的%ANAME(MASTER)%站起身宣布开始拍摄工作
+	PRINTFORML 穿上各种下流衣服的女人在闪光灯中摆出了各种诱惑的姿势
+	PRINTFORMW 今天的拍摄也顺利完成了...
+	CALL COLOR_PRINTW("那天的写真发售后、加入团体的人数增加了", カラー_注意)
+	;MONEY += 5000
+	CALL ADD_MONEY((5000))
+	CALL COLOR_PRINTW("得到了5000金的写真售卖收入", カラー_注意)
+	;MONEY -= 1000
+	CALL ADD_MONEY(-1*(1000))
+	CALL COLOR_PRINTW("付出了1000金作为小弟们的生活费", カラー_注意)
+	CALL PRINT_ADD_EXP(MASTER, "露出经验值", RAND:20 + 1, 1)
+	CALL PRINT_ADD_EXP(MASTER, "撮影经验", RAND:20 + 1, 1)
+	CALL PRINT_ADD_EXP(MASTER, "精爱经验值", RAND:20 + 1, 1)
+	DVAR:暴走族大姐头_进行度 ++
+ELSEIF DVAR:暴走族大姐头_进行度 == 6
+	PRINTFORML 原本今天是拍摄的日子、但是却接到小弟的报告说这片区域最大的一伙暴走族来挑衅了
+	PRINTFORMW 穿上特攻服的%ANAME(MASTER)%带着小弟们前去迎战了...
+	PRINTFORML
+	PRINTFORML 郊外的空地上、几百辆摩托车分成两派在原地不断咆哮著
+	PRINTFORML 作为大姐头的%ANAME(MASTER)%驾驶着首领专用的摩托一个人上前准备谈判
+	PRINTFORML 片刻后对方的首领也出来了、是一个身上有纹身的强壮男人
+	PRINTFORMW 他带着下流的笑容故意大声说道「没想到还是个美人、投降吧、我会让你体验肉便器的快乐」
+	PRINTFORML
+	PRINTFORML %ANAME(MASTER)%还没来得及开口、身后的小弟们先被激怒了
+	PRINTFORML 群情激愤的小弟们怒吼著掏出棒球棍、水管之类的工具冲了过来
+	PRINTFORML 对方的人们也不甘示弱、所有人都冲成一团混战了起来
+	PRINTFORML %ANAME(MASTER)%只是对着面前因为紧张而绷紧身体的男人说了两个字「废物」
+	PRINTFORMW 展现了出与外表不符的战力、一脚踢翻了男人后、女人冲进了混战着的人堆...
+	PRINTFORML
+	PRINTFORML 半天过去了、获胜的%ANAME(MASTER)%双手抱胸、对将败者都控制住的小弟们喊道
+	PRINTFORML 「想得到奖励的都给老娘滚过来」
+	PRINTFORML 男人们聼后将败者都绑起来拖到角落后、动作飞快的在女人面前排成整齐的队伍、随后女人开口说道
+	PRINTFORML 「今天的表现都很好、其中最出色的是他」
+	PRINTFORML %ANAME(MASTER)%指著一个鼻青脸肿的男人、让他走到了自己面前
+	PRINTFORML 「一个人就打倒了六个人、老娘要先给他奖励、你们有不服气的吗」
+	PRINTFORMW 小弟们纷纷表示听从大姐头说的话
+	PRINTFORML
+	PRINTFORML %ANAME(MASTER)%命令男人脱光后躺在衣服上、自己则只脱掉了特攻服的长裤
+	PRINTFORMW 已经湿润了的魅惑淫穴暴露在小弟们的视线中、%ANAME(MASTER)%跨坐在男人身上开始了素股奉仕
+	PRINTFORML
+	PRINTFORML 摇动着腰部的女人抓起男人一只手按在自己%STR_BODY("胸", 对象)%上笑着对他说道
+	PRINTFORML 「怎么样、大姐头胸部的触感舒服吧」
+	PRINTFORMW 拼命点头的男人揉捏著%ANAME(MASTER)%的%STR_BODY("胸：爱抚", 对象)%、极上的快感让他没一会儿就射了出来
+	PRINTFORML
+		IF TALENT:对象:无接吻经验 == 1
+		PRINTFORML 停下动作的%ANAME(MASTER)%告诉男人还有一个特别奖励
+		PRINTFORML 随后擡起头向着周围烧红了眼的小弟们说道「都看好了、老娘的初吻马上就要给到他了」
+		PRINTFORML 身下陷入狂喜的男人又听到女人说「你想要老娘亲你哪里、自己选吧」
+		PRINTFORML 男人想了一下、竟然说要大姐头舔他的菊穴同时帮他手淫
+		PRINTFORML 出乎意料的回答让%ANAME(MASTER)%楞了一下、随后一边笑着说男人真是变态一边站起身
+		PRINTFORMW 男人站起来背对着%ANAME(MASTER)%、女人蹲下身没有丝毫犹豫吐出舌头舔了过去、双手则分别玩弄着肉棒和睾丸
+	ELSE
+		PRINTFORML 停下动作的%ANAME(MASTER)%告诉男人还有一个特别奖励
+		PRINTFORML 随后在女人的命令下、男人跪趴在地上擡起了屁股
+		PRINTFORML 女人蹲下身吐出舌头舔了男人的菊穴、双手则分别玩弄着肉棒和睾丸
+	ENDIF
+		PRINTFORML
+		PRINTFORML 灵活的舌头与双手刺激著男人前后两个弱点、喷发而出的白浊被%ANAME(MASTER)%的手接住了
+		PRINTFORML 结束奉仕的%ANAME(MASTER)%品尝完手中的精液后对周围的小弟们说
+		PRINTFORML 「不能插入老娘的三个淫穴、其余部位随你们用、今天的目标是在你们的大姐头身上射满精液」
+		PRINTFORMW 话音刚落、早已按耐不住的男人们扑了上来、散发出雄性费洛蒙的肉棒军团包围了%ANAME(MASTER)%...
+		PRINTFORML
+		PRINTFORML 傍晚、穿着散发出精液腥臭的特攻服、被白浊浸染了的%ANAME(MASTER)%带着小弟们离开了
+		PRINTFORMW 战败的敌方暴走团在看到这场淫乱的表演后、全体加入了%ANAME(MASTER)%的队伍...
+		PRINTFORML
+		CALL FUCK(MASTER, "奉仕, 性技, 精爱, Ｃ, Ｂ, Ｍ, 自慰, 口淫", "接吻丧失, 口内射精", 0, "流浪汉的肉棒", "", "", "巢穴中的卖春")
+		CALL COLOR_PRINTW("对方全员加入了队伍", カラー_注意)
+		CALL PRINT_ADD_EXP(MASTER, "露出经验值", RAND:20 + 1, 1)
+		CALL PRINT_ADD_EXP(MASTER, "撮影经验", RAND:20 + 1, 1)
+		CALL PRINT_ADD_EXP(MASTER, "精爱经验值", RAND:20 + 1, 1)
+		DVAR:暴走族大姐头_进行度 ++
+ELSEIF DVAR:暴走族大姐头_进行度 == 7
+	PRINTFORML 经过上次事件、这附近的暴走团都归附了
+	PRINTFORMW 统治了这片区域的%ANAME(MASTER)%、通知小弟们召开一次全员参加的宴会...
+	PRINTFORML
+	PRINTFORML 在据点外的草坪上、暴走族全员设置完桌椅、一起开始了宴会
+	PRINTFORML 在宴会上%ANAME(MASTER)%宣布了新的指令、接下去团体将会转型为文暴走族
+	PRINTFORMW 同时坦白了自己的真实身份、女人告诉小弟们愿意留下的会安排他们加入军队...
+	PRINTFORMW 出乎了%ANAME(MASTER)%的预料、竟然没有一个人选择离开
+	PRINTFORML
+	PRINTFORML 因为男人们的忠诚、%ANAME(MASTER)%愣住了、片刻后大声笑了起来...
+	PRINTFORML 在宴会结束后、%ANAME(MASTER)%带领小弟们开始了摩托狂飙
+	PRINTFORMW 一马当先的女人身后跟随着忠诚的男人们...
+	PRINTFORML
+	PRINTFORML 傍晚、回到据点的%ANAME(MASTER)%让小弟们在外边等著、一个人进了屋子
+	PRINTFORMW %ANAME(MASTER)%来到存放衣物的房间、换上了某套服装后走向屋外...
+	PRINTFORML
+	PRINTFORML 展现在男人们面前的、是用一只戴着白色蕾丝手套的手拿着花束、另一只手拿着摄影机、身着淫乱服装的%ANAME(MASTER)%
+	PRINTFORML 明明应该是在神圣的婚礼上穿着的白无垢、却被改造成了激发男人淫欲的样子
+	PRINTFORML 上半身穿着毫无遮挡作用的半透明胸衣、挺立起的乳首和%STR_BODY("胸", 对象)%直接暴露在男人们的视线中
+	PRINTFORML 下半身的裙子正前方是空着的、两条穿着白色丝袜的美腿和同样是半透明的内裤
+	PRINTFORML 脚踩高跟鞋的%ANAME(MASTER)%缓缓走到男人们面前、把摄影机交给一个男人后、对他们说道
+	PRINTFORML 「这次的摄影要开始了哦」
+	PRINTFORML 「作为对忠诚的褒奖、今天的大姐头是大家的新娘」
+	PRINTFORML
+	IF TALENT:对象:处女 == 1
+		PRINTFORML 「而且大姐头还是处女呢、谁要是能接到这花谁就能得到我的纯洁」
+		PRINTFORMW 说完、%ANAME(MASTER)%向已经陷入狂乱的人群中扔出了花束
+		PRINTFORML
+		PRINTFORML 最后举著已经破烂不堪的花束来到女人面前的、是一个看上去异常青涩的少年
+		PRINTFORML %ANAME(MASTER)%带着魅惑的笑容接过花束、顺势拉着他的手按在自己的乳肉上
+		PRINTFORMW 另一只手隔着裤子轻捏着肉棒、用轻佻的语气说道「就是这根肉棒要得到大姐头的处女吗、真是好运呢」
+		PRINTFORML
+		PRINTFORML 话音刚落、%ANAME(MASTER)%就靠了上去和少年接吻了
+		PRINTFORMW 女人和少年交换著唾液、发出了淫乱的声响
+		PRINTFORML
+		PRINTFORML 一会儿后、%ANAME(MASTER)%放开了少年、晶莹的唾液伴随着分开的双唇滴落下来
+		PRINTFORML 女人轻笑着问道「想要用什么姿势能夺取我的纯洁呢、大姐头允许你选择哦」
+		PRINTFORMW 少年脱口而出、说是想要被%ANAME(MASTER)%蹂躏榨取、%ANAME(MASTER)%听后笑着答应了
+		PRINTFORML
+		PRINTFORML %ANAME(MASTER)%让少年躺到了一张长椅上、然后跨坐了上去
+		PRINTFORML 拉开了半透明内裤的女人将少年肉棒对准了自己的处女膣穴、擡起头对周围的男人们说
+		PRINTFORML 「看好了、这就是大姐头的处女丧失、记得要拍下来哦」
+		PRINTFORML 说完便猛地坐了下去、纯洁的证明顺着肉棒流了下来
+		PRINTFORML 膣内充实的感觉让%ANAME(MASTER)%完全无视了疼痛、直接开始活塞运动
+		PRINTFORMW 淫乱的水声、少年的闷哼、女人的娇喘和周围男人的粗重呼吸交织在了一起...
+		PRINTFORML
+		PRINTFORML 在%ANAME(MASTER)%堪称无情的榨取下、少年颤抖著说快到极限了
+		PRINTFORML 女人却对少年说「没关系、射进我的身体里吧」
+		PRINTFORML 随后擡头对周围的男人们说道「都听到了吧、要是你们能让我怀孕的话会有奖励哦」
+		PRINTFORMW 「无论如何、只要是我的女儿、大姐头都会让她也成为大家的新娘」
+		PRINTFORML
+		PRINTFORML 身下的少年听到%ANAME(MASTER)%的话语后、却挺起身子抱住了女人
+		PRINTFORML 一边挺动着胯部一边对%ANAME(MASTER)%想要成为她真正的丈夫
+		PRINTFORML 楞了一下的%ANAME(MASTER)%说道「不行哦、大姐头是大家的新娘、不能让你独占」
+		PRINTFORML 随后舔了舔少年的耳朵继续说「不过作为大姐头我的第一个男人、大姐头愿意优先和你做爱哦」
+		PRINTFORML 伴随着女人的话语、少年再也坚持不住了、火热的白浊喷涌而出、首次品尝到了禁果的子宫沉醉于快感之中，将自己的小嘴向肉棒张开
+		PRINTFORMW %ANAME(MASTER)%因为这强烈的刺激绝顶了、抱着少年微微抽搐著
+		CALL FUCK(MASTER, "欲望, 性技, 性交, Ｃ, Ｖ, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失", GET_SPERM_ID("暴走族的少年"), @"暴走族的少年的嘴唇", @"暴走族的少年", "", "属于大家的新娘")
+		PRINTFORML
+	ELSE
+		PRINTFORML 「谁要是能接到这花谁就能最先和大姐头做爱哦」
+		PRINTFORMW 说完、%ANAME(MASTER)%向已经陷入狂乱的人群中扔出了花束
+		PRINTFORML
+		PRINTFORML 最后举著已经破烂不堪的花束来到女人面前的、是一个看上去异常青涩的少年
+		PRINTFORML %ANAME(MASTER)%带着魅惑的笑容接过花束、顺势拉着他的手按在自己的乳肉上
+		PRINTFORMW 另一只手隔着裤子轻捏着肉棒、用轻佻的语气说道「就是这根肉棒能最先进入大姐头的淫穴吗、真是好运呢」
+		PRINTFORML
+		PRINTFORML 话音刚落、%ANAME(MASTER)%就靠了上去和少年接吻了
+		PRINTFORMW 女人和少年交换著唾液、发出了淫乱的声响
+		PRINTFORML
+		PRINTFORML 一会儿后、%ANAME(MASTER)%放开了少年、晶莹的唾液伴随着分开的双唇滴落下来
+		PRINTFORML 女人轻笑着问道「想要用什么姿势呢、大姐头允许你选择哦」
+		PRINTFORMW 少年脱口而出、说是想要被%ANAME(MASTER)%蹂躏榨取、%ANAME(MASTER)%听后笑着答应了
+		PRINTFORML
+		PRINTFORML %ANAME(MASTER)%让少年躺到了一张长椅上、然后跨坐了上去
+		PRINTFORML 拉开了半透明内裤的女人将少年肉棒对准了自己的膣穴、擡起头对周围的男人们说
+		PRINTFORML 「记得要拍下来哦」
+		PRINTFORML 说完便猛地坐了下去、膣内充实的感觉让%ANAME(MASTER)%直接开始活塞运动
+		PRINTFORMW 淫乱的水声、少年的闷哼、女人的娇喘和周围男人的粗重呼吸交织在了一起...
+		PRINTFORML
+		PRINTFORML 在%ANAME(MASTER)%堪称无情的榨取下、少年颤抖著说快到极限了
+		PRINTFORML 女人却对少年说「没关系、射进我的身体里吧」
+		PRINTFORML 随后擡头对周围的男人们说道「都听到了吧、要是你们能让我怀孕的话会有奖励哦」
+		PRINTFORMW 「无论如何、只要是我的女儿、大姐头都会让她也成为大家的新娘」
+		PRINTFORML
+		PRINTFORML 身下的少年听到%ANAME(MASTER)%的话语后、却挺起身子抱住了女人
+		PRINTFORML 一边挺动着胯部一边对%ANAME(MASTER)%想要成为她真正的丈夫
+		PRINTFORML 楞了一下的%ANAME(MASTER)%说道「不行哦、大姐头是大家的新娘、不能让你独占」
+		PRINTFORML 伴随着女人的话语、少年再也坚持不住了、火热的白浊喷涌而出、子宫在这猛烈的快感中逐渐迷醉，向肉棒敞开了自己的怀抱
+		PRINTFORMW %ANAME(MASTER)%因为这强烈的刺激绝顶了、抱着少年微微抽搐著
+		CALL FUCK(MASTER, "欲望, 性技, 性交, Ｃ, Ｖ, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失", GET_SPERM_ID("暴走族的少年"), @"暴走族的少年的嘴唇", @"暴走族的少年", "", "属于大家的新娘")
+		PRINTFORML
+	ENDIF
+	PRINTFORML
+	PRINTFORML 享受完高潮余韵的%ANAME(MASTER)%站起身来到人群之中
+	PRINTFORML 一边爱抚著流出精液与爱液混合物的淫穴一边对小弟们说「轮到你们了哦、大家一起来举行「婚礼」吧」
+	PRINTFORMW 等候多时的男人们扑了上去...
+	PRINTFORML
+	PRINTFORML %ANAME(MASTER)%和每一个像动物一样交配着
+	PRINTFORMW 身上的淫乱婚纱早已破损不堪、但是直到半夜%ANAME(MASTER)%依旧宛如永不满足的魅魔一样持续榨取精液
+	PRINTFORML
+	PRINTFORML 来到最后一个勉强撑起身体坐在地上的男人面前、%ANAME(MASTER)%认出他是上次事件中对方的首领
+	PRINTFORML 女人紧挨着他坐了下来、轻轻揉捏着他的龟头问道「怎么样、成为我的小弟不亏吧」
+	PRINTFORML 男人喘著粗气点了点后、%ANAME(MASTER)%爬到他面前跪趴在地翘起了美臀、转过头用挑衅的语气对他说道
+	PRINTFORMW 「来吧、再给你个征服老娘的机会」
+	PRINTFORML
+	PRINTFORML 男人猛的扑了过去、因为受到挑衅而无比坚挺的肉棒直冲进%ANAME(MASTER)%的最深处
+	PRINTFORML %ANAME(MASTER)%投去赞赏的眼神、随后配合男人的动作晃起了腰
+	PRINTFORMW 男人爆发出全力猛烈冲刺著、肉体的碰撞声不绝于耳
+	PRINTFORML
+	PRINTFORML 伴随着男人的低吼、白浊毫无阻拦的进入了子宫最深处、同时%ANAME(MASTER)%下身的洪水爆发了出来
+	PRINTFORML 精疲力竭的男人一屁股坐到了地上、而%ANAME(MASTER)%站起身说道「很可惜没能成功呢、下次再努努力吧」
+	PRINTFORMW 随后女人返回屋子留下一封信后、穿过横七竖八躺倒在地的男人们离开了...
+	PRINTFORML
+	PRINTFORML 男人们醒来后发现了那封信、上面写着
+	PRINTFORML 「今天拍摄的录像每人复制一份带回去、这是大姐头给你们的奖励」
+	PRINTFORML 「摄影的器材别忘记带走、这可是我们的例行工作、以后也不会停」
+	PRINTFORML 「回去之后抓紧到军营报道、已经安排好了、只要说自己是暴走族就会分配到我这里」
+	PRINTFORMW 「当然、如果在军营表现好的话、大姐头还是会给你们奖励哦」
+	PRINTFORML
+	PRINTFORML 传阅完信的男人们离开了这里、踏上了新生活...
+	CALL FUCK(对象, "Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 性交, 精爱, 口淫, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, 膣内射精, 口内射精", GET_SPERM_ID("小弟们"), @"小弟们的\@RAND:2 ? 肉棒 # 嘴唇\@", "小弟们", "", "属于大家的新娘")
+	PRINTFORML
+	DVAR:暴走族大姐头_进行度  = 10
+	CALL COLOR_PRINTW("成为了大家的新娘大姐头", カラー_注意)
+	SETBIT TALENT:对象:日常系, 素质_デイリー_大家的新娘大姐头
+ENDIF
+
+RETURN 1

@@ -1,0 +1,53 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_CAPTURE_TUTINOKO_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_CAPTURE_TUTINOKO_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_CAPTURE_TUTINOKO(对象)
+#DIM 对象
+
+PRINTFORML 这一带好像有土之子出没
+PRINTFORML 有收藏家出了赏金。似乎可以赚点零花钱
+PRINTL
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "知略"))
+
+CALL ASK_YN("去试着捕获", "放弃")
+
+IF RESULT == 1
+	PRINTFORML 没有时间去做那种事
+	PRINTFORML 作罢
+	RETURN 1
+ENDIF
+
+PRINTFORML %ANAME(对象)%立刻、就去设下了陷阱……
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF LIMIT(ABL:对象:知略, 50, 100) > RAND:100
+	PRINTFORML 成功了！
+	PRINTFORML %ANAME(对象)%漂亮地捕获了土之子
+	PRINTFORMW 从收藏家那收到了赏金、返回了据点
+	;MONEY += 3000
+	CALL ADD_MONEY((3000))
+	CALL ICPRINT("获得了<3000>金", "L", カラー_注意)
+	RETURN 1
+ENDIF
+
+PRINTFORML 失败了！
+PRINTFORML 只有诱饵被吃掉了
+PRINTFORMW 附近真的存在土之子么、%ANAME(对象)%返回了据点
+
+RETURN 1

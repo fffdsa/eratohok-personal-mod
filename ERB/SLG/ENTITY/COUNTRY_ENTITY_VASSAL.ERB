@@ -1,0 +1,67 @@
+﻿;========== 势力实体：附庸 ==========
+;认领流：S10（第三波，独占 SLG_FUNCTION_Protectorate.ERB 与 附庸线.ERB）
+;入口：COUNTRY_VASSALIZE(宗主, 附庸, 类型)
+;四种结束方式（建立 / 单方解除 / 到期 / 独立战争）必须走同一个函数
+;每次附庸边变化后调 CHECK_NON_Protectorate(宗主)，不许直接写 COUNTRY_Protectorate:(宗主)=0
+
+;-------------------------------------------------
+;附庸结束统一出口：同步清旧层（COUNTRY_Protectorate/_REFERENCE/TREATY_*）与新层
+;类型 0=解除 1=到期 2=独立战争 3=单方解除
+;建立仍走 SET_VASSAL，不经过这里
+;CALL 型：内部要 CALL CLEAR_VASSAL / CHECK_NON_Protectorate，不能用 #FUNCTION
+;-------------------------------------------------
+@COUNTRY_VASSALIZE(宗主, 附庸, 类型)
+#DIM 宗主
+#DIM 附庸
+#DIM 类型
+#DIM 解约槽
+
+IF !IS_COUNTRY(宗主) || !IS_COUNTRY(附庸) || 宗主 == 附庸
+	RETURN 0
+ENDIF
+IF !INRANGE(类型, 0, 3)
+	RETURN 0
+ENDIF
+
+;旧层：六类型互斥后统一清三种旧条约槽
+;槽内约定 0=附庸 1=宗主
+FOR 解约槽, 0, MAX_TREATY_M
+	IF TREATY_M_COUNTRY:(解约槽):0:0 == 附庸 && TREATY_M_COUNTRY:(解约槽):1:1 == 宗主
+		TREATY_M_COUNTRY:(解约槽):0:0 = 0
+		TREATY_M_COUNTRY:(解约槽):1:1 = 0
+		IS_TREATY_M:(解约槽) = 0
+		BREAK
+	ENDIF
+NEXT
+FOR 解约槽, 0, MAX_TREATY_CO
+	IF TREATY_CO_COUNTRY:(解约槽):0:0 == 附庸 && TREATY_CO_COUNTRY:(解约槽):1:1 == 宗主
+		TREATY_CO_COUNTRY:(解约槽):0:0 = 0
+		TREATY_CO_COUNTRY:(解约槽):1:1 = 0
+		IS_TREATY_CO:(解约槽) = 0
+		BREAK
+	ENDIF
+NEXT
+FOR 解约槽, 0, MAX_TREATY_P
+	IF TREATY_P_COUNTRY:(解约槽):0:0 == 附庸 && TREATY_P_COUNTRY:(解约槽):1:1 == 宗主
+		TREATY_P_COUNTRY:(解约槽):0:0 = 0
+		TREATY_P_COUNTRY:(解约槽):1:1 = 0
+		IS_TREATY_P:(解约槽) = 0
+		BREAK
+	ENDIF
+NEXT
+
+;旧层不手写：CLEAR_VASSAL 末尾会把附庸与宗主两国一起投影，并退出联邦/阵营
+CALL CLEAR_VASSAL(附庸)
+
+;脱离时一并断掉与宗主国的双边同盟（含永久边，否则独立后仍被不可破弃的永久同盟绑住）
+COUNTRY_ALLY:(附庸):(宗主) = 0
+COUNTRY_ALLY:(宗主):(附庸) = 0
+FOR 解约槽, 0, MAX_COUNTRY
+	IF IS_COUNTRY(解约槽)
+		CALL 同盟刷新派生(解约槽)
+	ENDIF
+NEXT
+
+;宗主侧：还有别的附庸就保留，最后一个消失才清
+CALL CHECK_NON_Protectorate(宗主)
+RETURN 1

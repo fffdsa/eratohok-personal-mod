@@ -1,0 +1,206 @@
+﻿@KOJO_DAILY_K22_ALLIANCE_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K22_ALLIANCE_RATE(对象)
+#DIM 对象
+RETURN 150
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K22_ALLIANCE_DECISION(对象)
+#DIM 对象
+#DIM 都市数
+#DIM 紫都市数
+
+SIF KDVAR:对象:紫_强力な协力
+	RETURN 0
+
+SIF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) != MASTER
+	RETURN 0
+
+SIF GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象
+	RETURN 0
+
+SIF IS_SLAVE(对象)
+	RETURN 0
+
+都市数 = GET_OWN_CITY(CFLAG:MASTER:所属)
+紫都市数 = GET_OWN_CITY(CFLAG:对象:所属)
+
+SIF 都市数 < 5
+	RETURN 0
+
+SIF 都市数 < 紫都市数
+	RETURN 0
+
+;(从属国パッチ)紫が从属国であるときは不可
+SIF COUNTRY_Protectorate:(CFLAG:对象:所属) >= 2
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 0)
+
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K22_ALLIANCE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_外交
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K22_ALLIANCE(对象)
+#DIM 对象
+
+KDVAR:对象:紫_强力な协力 = 1
+
+PRINTFORML 深夜……
+PRINTFORML 正当在忙着文书工作的时候、突然感觉到有人的气息
+;TranslatedMark 忙しさに追われ书类仕事をしていると、不意に人の气配を感じた
+PRINTFORMW 按理应该没有任何人在的、回头看时却看见了入侵者
+;TranslatedMark 谁もいないはずだが、すわ侵入者かと振り返る
+;SHOW_IMAGE ai_k22_e1_1
+CALL SHOW_IMAGE("ai_k22_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「这么晚拜访你真是失礼了」
+;TranslatedMark 「夜分迟くに失礼するわ」
+PRINTFORML 在那边的是、一位金发的女性
+;TranslatedMark そこにいたのは、金发の女性だった
+PRINTFORML 看见艳丽的她微笑的姿态、不自觉地看得入迷了
+;TranslatedMark 艳然と微笑む姿に、思わず见とれそうになる
+PRINTFORMW ……不、现在不是看入迷的时候
+;TranslatedMark ……いや、见とれている场合ではない
+PRINTFORML 少女能够在完全没有注意到的情况下进入这个房间。实在太危险了
+;TranslatedMark 彼女はまったく气づかれずに部屋に入り込んできた。剣吞なことだ
+PRINTFORMW 难道是刺客吗……%ANAME(MASTER)%拿起手边的武器
+;TranslatedMark 刺客かなにかだろうか……%ANAME(MASTER)%は武器を手に取ろうとする
+PRINTFORMW 「啊啊、请不要担心。我不是来杀害你的」
+;TranslatedMark 「ああ、心配しないでちょうだい。あなたを害するつもりはないわ」
+PRINTFORMW 「我是%NAME_FORMAL(对象)%。我是来告诉你一件对你有利的事」
+;TranslatedMark 「私は%NAME_FORMAL(对象)%。あなたに利益をもたらしに来たの」
+PRINTFORML 看来%ANAME(对象)%没有敌意。应该可以放心了
+;TranslatedMark %ANAME(对象)%に敌意はないようだ。だからといって安心もできないが
+PRINTFORMW 无论如何、先听她说话吧
+;TranslatedMark とりあえず、话を闻くことにする
+PRINTFORML 「我是幻想乡的管理者、所以我一直都在思考如何终止这个战乱」
+;TranslatedMark 「私は幻想乡の管理者として、この战乱をどうにか治めたいと考えているの」
+PRINTFORML 「但是、只靠我一个实在有点困难了。无论是谁都实在靠不住」
+;TranslatedMark 「だけど、独力ではいささか厳しいわね。どいつもこいつも癖のある连中だから」
+PRINTFORMW 「所以――如果有像你一样有力量的人协助，我就能轻松得多」
+;TranslatedMark 「そこで――あなたのような力ある人が协力してくれればいいなと考えたのよ」
+CALL ICPRINT("「换句话说、<要结盟十期吗>、的意思」", "W", カラー_注意)
+;TranslatedMark 「つまりは、<10期ほどの同盟を结ばないか>、という话ね」
+PRINTFORML 原来如此、不是坏事呢
+;TranslatedMark なるほど、恶い话ではないように思える
+PRINTFORMW 要在这个战役获得最后胜利、必须要有协力者……
+;TranslatedMark この战乱を胜ち拔いていくには、协力者は必要だろう……
+PRINTFORMW ……当然前提是少女这个协力者、对自己有利
+;TranslatedMark ……彼女がそれだけ役に立てば、の话だが
+PRINTFORML 「当然、我不会要你白白答应我的。如果你能够帮助我的话、我能够准备任何一样你想要的东西」
+;TranslatedMark 「もちろん、ただでとは言わないわ。话に乘ってくれるなら、それなりのものを用意する准备がある」
+PRINTFORML 那么、要怎么办呢……
+;TranslatedMark さて、どうするか……
+CALL ASK_MULTI("答应（不需要礼物）", "要求提供金钱", "要求力量", "要求提供身体", "拒绝")
+;TranslatedMark "协力する（礼はいらない）", "金を要求する", "力を要求する", "身体を要求する", "断る"
+
+SELECTCASE RESULT
+	CASE 0
+		;SHOW_IMAGE ai_k22_e1_2
+		CALL SHOW_IMAGE("ai_k22_e1_2", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「呼嗯……？　无欲无求啊」
+		;TranslatedMark 「ふうん……？　无欲なことね」
+		PRINTFORMW 「但是、这样就可以了吧」
+		;TranslatedMark 「でも、それならそれでいいわ」
+	CASE 1
+		;SHOW_IMAGE ai_k22_e1_2
+		CALL SHOW_IMAGE("ai_k22_e1_2", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「对呢、在战争中必须要有金钱呢」
+		;TranslatedMark 「そうね、战争には先立つものが必要ですものね」
+		PRINTFORMW 「比起无欲无求的人、有明显需求的人更值得信任呢。钱的话不是问题」
+		;TranslatedMark 「何もいらない、なんていう辈よりも信用がおけるわ。金の续く限りはね」
+		PRINTFORMW 「看吧、这是准备金。请收下吧」
+		;TranslatedMark 「ほら、これは准备金よ。受け取りなさいな」
+		CALL COLOR_PRINTW("收下了金50000", カラー_注意)
+		;TranslatedMark 金50000を受け取った
+		;MONEY += 50000
+		CALL ADD_MONEY((50000))
+		CFLAG:对象:好感度 += 300
+	CASE 2
+		;SHOW_IMAGE ai_k22_e1_2
+		CALL SHOW_IMAGE("ai_k22_e1_2", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「对呢、有力量都是必要的」
+		;TranslatedMark 「そうね、それは必要なことだと思うわ」
+		PRINTFORMW 「可以的话、我能够借给你我的力量」
+		;TranslatedMark 「でなくては、私だって力を贷してほしいとは思わないもの」
+		PRINTFORMW 「我就教你、我所拥有的力量吧」
+		;TranslatedMark 「私の持つものでよければ、教えてあげましょう」
+		IF !TALENT:MASTER:妖术知识
+			CALL COLOR_PRINTW("习得了妖术知识", カラー_注意)
+			;TranslatedMark 妖术知识を习得した
+			TALENT:MASTER:妖术知识 = 1
+		ELSE
+			CALL COLOR_PRINTW("知略上升了3", カラー_注意)
+			;TranslatedMark 知略が3上升した
+			ABL:MASTER:知略 += 3
+		ENDIF
+	CASE 3
+		;SHOW_IMAGE ai_k22_e1_2
+		CALL SHOW_IMAGE("ai_k22_e1_2", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORML 这个罕见的美貌、丰满的肉体……无论是谁都会想要占有
+		;TranslatedMark たぐいまれな美貌に、丰满な肉体……谁であっても欲しいとおもうほどのものだ
+		PRINTFORML 如果要作为礼物的话、%ANAME(对象)%的身体会非常适合
+		;TranslatedMark 见返りを用意するというのなら、%ANAME(对象)%自身こそそれにふさわしいと思えた
+		PRINTFORMW 想要协力的话就提供身体……这样要求后、%ANAME(对象)%扬起眉毛
+		;TranslatedMark 协力してほしければ身体をよこせ……そんな要求に、%ANAME(对象)%は眉をあげた
+		PRINTFORMW 「哼嗯……？」
+		;TranslatedMark 「ふうん……？」
+		PRINTFORML 「不、我没有感到不快。我也想过会有这种可能性」
+		;TranslatedMark 「いえ、不快だとは思わないわ。そういうことを求めてくる可能性も、考えないではなかったし」
+		PRINTFORML 「而且、正所谓英雄爱美人」
+		;TranslatedMark 「それに、英雄色を好むともいうからね」
+		PRINTFORMW 「好吧。这段时间内、我就做你的对手吧」
+		;TranslatedMark 「いいでしょう。しばらくの间、あなたの相手をしてあげるわ」
+		PRINTFORMW 「不过……要是无法令我感到满足的话、说不定就会断绝关系哦、请好好加油吧」
+		;TranslatedMark 「けれど……乐しませてもらえないようなら、关系を切らせてもらうから、せいぜい顽张ってちょうだい」
+		PRINTFORML %ANAME(对象)%轻轻微笑的双唇、艳丽无比……
+		;TranslatedMark そう言って微笑む%ANAME(对象)%の唇が、やけに艳めかしく思えた……
+		CALL COLOR_PRINTW(@"%ANAME(对象)%可以在「捕虏の调教」项目内进行调教了", カラー_注意)
+		;TranslatedMark %ANAME(对象)%が「捕虏の调教」メニューから调教可能になりました
+		PRINTFORMW (在条件满足的期限内总是可以进行调教)
+		;TranslatedMark (条件を满たしている间は常に调教可能になります)
+		CFLAG:对象:外交调教中 = 1
+		KDVAR:对象:紫_强力な协力 = 2
+	CASE 4
+		PRINTFORMW 「是吗……真遗憾」
+		;TranslatedMark 「そう……残念ね」
+		PRINTFORMW 「那么没有办法了。再见」
+		;TranslatedMark 「それなら仕方ないわ。それじゃ」
+		PRINTFORMW %ANAME(对象)%用隙间离开了……
+		;TranslatedMark %ANAME(对象)%は隙间を使い、去っていった……
+		RETURN 1
+ENDSELECT
+PRINTFORMW 「那么、之后请多多指教了」
+;TranslatedMark 「それじゃあ、これからよろしく」
+PRINTFORMW %ANAME(对象)%用隙间离开了……
+;TranslatedMark %ANAME(对象)%は隙间を使い、去っていった……
+
+CALL COLOR_PRINTW(@"和%ANAME(对象)%缔结了10期的同盟", カラー_注意)
+;TranslatedMark %ANAME(对象)%と10期の同盟を结びました
+CALL INIT_ALLIANCE(CFLAG:MASTER:所属, CFLAG:对象:所属, 10)
+
+RETURN 1

@@ -1,0 +1,73 @@
+﻿;-------------------------------------------------
+;自治を求める
+;-------------------------------------------------
+@Colonial_Office_Demand_autonomy
+#DIM 宗主国势力
+#DIM 宗主国势力名
+#DIM 自国势力
+#DIM 自国势力名
+#DIMS 从属国种别
+
+自国势力 = CFLAG:MASTER:所属
+自国势力名 = GET_COUNTRY_BOSS(自国势力)
+
+FOR LOCAL:0, 0, MAX_TREATY_CO
+	;(从属国パッチ)植民地である场合
+	IF TREATY_CO_COUNTRY:(LOCAL:0):0:0 == 自国势力 && TREATY_CO_COUNTRY:(LOCAL:0):1:1 >= 1
+		宗主国势力 = TREATY_CO_COUNTRY:(LOCAL:0):1:1
+		从属国种别 = 植民地
+		BREAK
+	;(从属国パッチ)傀儡国である场合
+	ELSEIF TREATY_P_COUNTRY:(LOCAL:0):0:0 == 自国势力 && TREATY_P_COUNTRY:(LOCAL:0):1:1 >= 1
+		宗主国势力 = TREATY_P_COUNTRY:(LOCAL:0):1:1
+		从属国种别 = 傀儡国
+		BREAK
+	ENDIF
+NEXT
+
+宗主国势力名 = GET_COUNTRY_BOSS(宗主国势力)
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 独立宣言 现在是[%ANAME(宗主国势力名)%]势力的[%从属国种别%]
+;TranslatedMark 独立宣言する 现在[%ANAME(宗主国势力名)%]势力の[%从属国种别%]です
+CALL SINGLE_DRAWLINE
+
+PRINTL
+PRINTL 当被承认自治时，就会从原来的宗主国独立出来，并与宗主国建立永久同盟
+;TranslatedMark 自治が认められると旧宗主国から独立して永久同盟を缔结します
+PRINTL
+PRINTFORML 要从%ANAME(宗主国势力名)%势力中寻求自治吗？
+;TranslatedMark %ANAME(宗主国势力名)%势力に自治を求めますか？
+
+;はい／いいえ入力处理
+CALL ASK_YN()
+IF RESULT == 1
+	REDRAW 1
+	RETURN
+
+ELSE
+	;好感度80以上(内部8000)、敌对值0
+	IF GET_FAVOR(宗主国势力, 自国势力) >= 8000
+		PRINTFORMW %ANAME(宗主国势力名)%承认了%ANAME(自国势力名)%的独立！
+		;TranslatedMark %ANAME(宗主国势力名)%は%ANAME(自国势力名)%の独立を认めてくれた！
+
+		;ミッション达成
+		IF ACHIEVEMENT_MISSION:7 == 1
+			ACHIEVEMENT_MISSION:7 = 2
+			SETCOLOR カラー_注意
+			PRINTL 任务完成!
+			;TranslatedMark ミッション达成!
+			RESETCOLOR
+			WAIT
+		ENDIF
+
+		CALL INIT_Protectorate_Independence(自国势力, 宗主国势力)
+	ELSE
+		PRINTFORML %ANAME(宗主国势力名)%不承认%ANAME(自国势力名)%的独立…
+		;TranslatedMark %ANAME(宗主国势力名)%は%ANAME(自国势力名)%の独立を认めなかった…
+		PRINTFORMW 需要更多的好感度
+		;TranslatedMark もっと好感度が必要だ
+	ENDIF
+ENDIF
+
+

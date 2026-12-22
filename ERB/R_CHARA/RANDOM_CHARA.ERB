@@ -1,0 +1,1778 @@
+﻿;ランダムキャラの处理
+
+;-------------------------
+;泛用武将の作成
+;ARG:0=ケモ率、ARG:1=能力倾向、ARG:2=性别
+;生成したキャラの番号を返すが、人数の限界により生成に失败した场合-1を返す
+;-------------------------
+@CREATE_RANDOM_CHARA(ARG:0 = 1, ARG:1 = -1, ARG:2 = -1, ARG:3 = 0)
+IF !CAN_ADD_RANDOM_CHARA()
+	RETURN -1
+ENDIF
+
+;ターゲットを退避
+LOCAL:0 = TARGET
+
+;キャラを追加
+ADDVOIDCHARA
+
+;作成したキャラをターゲットにする
+TARGET = CHARANUM - 1
+
+;NOの设定
+NO = FLAG:泛用武将カウント + MIN_NO_RANDOM_CHARA
+FLAG:泛用武将カウント ++
+
+;素质と能力の决定
+CALL RANDOM_CHARA_SETTING(ARG:0, ARG:1, ARG:2)
+
+;名前の决定(※素质决定后に行う)
+CALL RANDOM_CHARA_NAMING(ARG:3)
+
+;初期设定(※素质决定后に行う)
+CALL INIT_NEWCHARA(TARGET)
+
+;强制处女设定
+IF CONFIG:701 > 0
+	CALL UNIFIED_VIRGINIZE_ONE(TARGET, 0)
+ENDIF
+
+;スキルの习得
+CALL RANDOM_CHARA_SKILL_SETTING()
+
+;衣装の设定
+CALL RANDOM_CHARA_CLOTH_SETTING()
+
+;标签设定
+CALL RANDOM_CHARA_TAG_SETTING()
+
+;ターゲットの再设定
+TARGET = LOCAL:0
+
+RETURN CHARANUM - 1
+
+;-------------------------
+;泛用武将の素质と能力を决定する
+;ARG:0=ケモ率、ARG:1=能力倾向、ARG:2=性别
+;-------------------------
+@RANDOM_CHARA_SETTING(ARG:0, ARG:1, ARG:2)
+IF ARG:2 > 5
+	THROW @"RANDOM_CHARA_SETTING 关数に设定された性别が不正です(ARG:2 = {ARG:2})"
+ENDIF
+
+;性别を指定の通りに设定、指定がない场合は设定された男性率に应じて性别をランダムに决定
+LOCAL:0 = ARG:2
+IF LOCAL:0 <= -1
+	IF RAND:100 < CONFIG:3
+		IF RAND:30 == 0
+			LOCAL:0 = 4
+		ELSEIF RAND:30 == 0
+			LOCAL:0 = 3
+		ELSE
+			LOCAL:0 = 0
+		ENDIF
+	ELSE
+		IF RAND:20 == 0
+			LOCAL:0 = 2
+		ELSE
+			LOCAL:0 = 1
+		ENDIF
+	ENDIF
+ENDIF
+
+SELECTCASE LOCAL:0
+	CASE 0
+		;男性
+		TALENT:性别 = 0
+		;童贞かどうかをランダムに设定
+		TALENT:童贞 = (RAND:5 <= 2)
+		TALENT:处女 = 1
+		TALENT:后庭处女 = 1
+		;キス经验をランダムに设定
+		IF TALENT:童贞
+			TALENT:无接吻经验 = (RAND:4 != 0)
+		ELSE
+			TALENT:无接吻经验 = (RAND:3 == 0)
+		ENDIF
+	CASE 1
+		;女性
+		TALENT:性别 = 1
+		;处女・キス经验をランダムに设定
+		TALENT:童贞 = 1
+		TALENT:处女 = (RAND:4 != 0)
+		TALENT:后庭处女 = (RAND:10 != 0)
+		IF TALENT:处女
+			TALENT:无接吻经验 = (RAND:4 != 0)
+		ELSE
+			TALENT:无接吻经验 = (RAND:3 == 0)
+		ENDIF
+	CASE 2
+		;女ふた
+		TALENT:性别 = 2
+		;童贞・处女かどうかをランダムに设定
+		TALENT:童贞 = (RAND:5 <= 2)
+		TALENT:处女 = (RAND:4 != 0)
+		TALENT:后庭处女 = (RAND:10 != 0)
+		IF TALENT:处女
+			TALENT:无接吻经验 = (RAND:4 != 0)
+		ELSE
+			TALENT:无接吻经验 = (RAND:3 == 0)
+		ENDIF
+	CASE 3
+		;男ふた
+		TALENT:性别 = 3
+		;童贞・处女かどうかをランダムに设定
+		TALENT:童贞 = (RAND:5 <= 2)
+		TALENT:处女 = (RAND:4 != 0)
+		TALENT:后庭处女 = (RAND:10 != 0)
+		IF TALENT:处女
+			TALENT:无接吻经验 = (RAND:4 != 0)
+		ELSE
+			TALENT:无接吻经验 = (RAND:3 == 0)
+		ENDIF
+	CASE 4
+		;男の娘
+		TALENT:性别 = 4
+		;童贞かどうかをランダムに设定(男性より童贞率高め)
+		TALENT:童贞 = (RAND:8 <= 6)
+		TALENT:处女 = 1
+		TALENT:后庭处女 = (RAND:10 != 0)
+		;キス经验をランダムに设定
+		IF TALENT:童贞
+			TALENT:无接吻经验 = (RAND:4 != 0)
+		ELSE
+			TALENT:无接吻经验 = (RAND:3 == 0)
+		ENDIF
+	CASE 5
+		;男の娘ふた
+		TALENT:性别 = 5
+		;童贞・处女かどうかをランダムに设定
+		TALENT:童贞 = (RAND:8 <= 6)
+		TALENT:处女 = (RAND:4 != 0)
+		TALENT:后庭处女 = (RAND:10 != 0)
+		IF TALENT:处女
+			TALENT:无接吻经验 = (RAND:4 != 0)
+		ELSE
+			TALENT:无接吻经验 = (RAND:3 == 0)
+		ENDIF
+ENDSELECT
+
+;■BASE值の决定
+LOCAL:2 = RAND:6 + RAND:5 - 4
+MAXBASE:体力 = 1600 + LOCAL:2 * 100
+
+LOCAL:2 = RAND:8 + RAND:7 - 6
+IF LOCAL:2 < 0
+	MAXBASE:气力 = 1300 - ABS(LOCAL:2) / 2 * 100
+ELSE
+	MAXBASE:气力 = 1300 + LOCAL:2 * 100
+ENDIF
+
+BASE:体力 = MAXBASE:体力
+BASE:气力 = MAXBASE:气力
+
+;■战斗系能力と成长型の设定
+;多能
+IF ARG:1 == 0
+	TALENT:成长型 = RANDOM_ARRAY(1, 2, 3, 4) - 1
+;武官
+ELSEIF ARG:1 == 1
+	TALENT:成长型 = RANDOM_ARRAY(1, 3, 4)
+;军师
+ELSEIF ARG:1 == 2
+	TALENT:成长型 = RANDOM_ARRAY(1, 2, 5)
+;政务官
+ELSEIF ARG:1 == 3
+	TALENT:成长型 = RANDOM_ARRAY(2, 3, 6)
+;アイドル
+ELSEIF ARG:1 == 4
+	TALENT:成长型 = RANDOM_ARRAY(1, 8) - 1
+;料理人
+ELSEIF ARG:1 == 5
+	TALENT:成长型 = RANDOM_ARRAY(1, 9) - 1
+;指定なし
+ELSE
+	IF RAND:100 == 0
+		TALENT:成长型 = 9
+	ELSE
+		TALENT:成长型 = RANDOM_ARRAY(1, 2, 3, 4, 5, 6, 7, 9) - 1
+	ENDIF
+ENDIF
+
+SELECTCASE TALENT:成长型
+	CASE 0
+		ABL:武斗 = RAND:46 + 25
+		ABL:防卫 = RAND:46 + 25
+		ABL:知略 = RAND:46 + 25
+		ABL:政治 = RAND:46 + 25
+	CASE 1
+		ABL:武斗 = RAND:21 + RAND:10 + 35
+		ABL:防卫 = RAND:21 + RAND:10 + 35
+		ABL:知略 = RAND:21 + RAND:10 + 35
+		ABL:政治 = RAND:61 + 5
+	CASE 2
+		ABL:武斗 = RAND:51 + 15
+		ABL:防卫 = RAND:51 + 15
+		ABL:知略 = RAND:21 + RAND:11 + 40
+		ABL:政治 = RAND:21 + RAND:11 + 40
+	CASE 3
+		ABL:武斗 = RAND:21 + RAND:11 + 40
+		ABL:防卫 = RAND:21 + RAND:11 + 40
+		ABL:知略 = RAND:51 + 15
+		ABL:政治 = RAND:21 + RAND:11 + 40
+	CASE 4
+		ABL:武斗 = RAND:16 + RAND:6 + 55
+		ABL:防卫 = RAND:16 + RAND:6 + 55
+		ABL:知略 = RAND:51 + 15
+		ABL:政治 = RAND:51 + 15
+	CASE 5
+		ABL:武斗 = RAND:51 + 15
+		ABL:防卫 = RAND:51 + 15
+		ABL:知略 = RAND:16 + RAND:6 + 55
+		ABL:政治 = RAND:51 + 15
+	CASE 6
+		ABL:武斗 = RAND:51 + 15
+		ABL:防卫 = RAND:51 + 15
+		ABL:知略 = RAND:51 + 15
+		ABL:政治 = RAND:16 + RAND:6 + 55
+	CASE 7
+		ABL:武斗 = RAND:41 + 20
+		ABL:防卫 = RAND:41 + 20
+		ABL:知略 = RAND:41 + 20
+		ABL:政治 = RAND:41 + 20
+	CASE 8
+		ABL:武斗 = RAND:41 + 20
+		ABL:防卫 = RAND:41 + 20
+		ABL:知略 = RAND:41 + 20
+		ABL:政治 = RAND:41 + 20
+ENDSELECT
+
+IF TALENT:成长型 == 7 || ARG:1 == 4
+	ABL:歌唱 = RAND:41 + 25
+	IF RAND:4 == 0
+		ABL:歌唱 += RAND:11
+	ENDIF
+	IF RAND:8 == 0
+		ABL:歌唱 -= RAND:11
+	ENDIF
+ELSE
+	ABL:歌唱 = RAND:21
+	IF RAND:4 == 0
+		ABL:歌唱 += RAND:26
+		IF RAND:4 == 0
+			ABL:歌唱 += RAND:31
+		ENDIF
+	ENDIF
+ENDIF
+IF TALENT:成长型 == 8 || ARG:1 == 5
+	ABL:料理 = RAND:41 + 25
+	IF RAND:4 == 0
+		ABL:料理 += RAND:11
+	ENDIF
+	IF RAND:8 == 0
+		ABL:料理 -= RAND:11
+	ENDIF
+ELSE
+	ABL:料理 = RAND:21
+	IF RAND:4 == 0
+		ABL:料理 += RAND:26
+		IF RAND:4 == 0
+			ABL:料理 += RAND:31
+		ENDIF
+	ENDIF
+ENDIF
+
+;指定多能(全てにボーナス)
+IF ARG:1 == 0
+	ABL:武斗 += RAND:4
+	ABL:防卫 += RAND:4
+	ABL:知略 += RAND:4
+	ABL:政治 += RAND:4
+	ABL:歌唱 += RAND:4
+	ABL:料理 += RAND:4
+;指定武官(武斗を最大に＆ボーナス)
+ELSEIF ARG:1 == 1
+	SIF ABL:武斗 < ABL:政治
+		SWAP ABL:武斗, ABL:政治
+	SIF ABL:武斗 < ABL:知略
+		SWAP ABL:武斗, ABL:知略
+	ABL:武斗 += RAND:6
+;指定军师(知略を最大に＆ボーナス)
+ELSEIF ARG:1 == 2
+	SIF ABL:知略 < ABL:武斗
+		SWAP ABL:知略, ABL:武斗
+	SIF ABL:知略 < ABL:政治
+		SWAP ABL:知略, ABL:政治
+	ABL:知略 += RAND:6
+;指定政务官(政治を最大に＆ボーナス)
+ELSEIF ARG:1 == 3
+	SIF ABL:政治 < ABL:武斗
+		SWAP ABL:政治, ABL:武斗
+	SIF ABL:政治 < ABL:知略
+		SWAP ABL:政治, ABL:知略
+	ABL:政治 += RAND:6
+;指定アイドル(歌唱にボーナス)
+ELSEIF ARG:1 == 4
+	ABL:歌唱 += RAND:6
+;指定料理人
+ELSEIF ARG:1 == 5
+	ABL:料理 += RAND:6
+ENDIF
+
+;能力值に应じて精神力を设定
+CALL SET_MIND_POWER(TARGET)
+
+;■素质の决定
+;臆病、气丈
+CALL RCHARA_TALENT_OPPOSE, 10, 12, 12, 12
+;反抗的、素直
+CALL RCHARA_TALENT_OPPOSE, 11, 13, 20, 20
+;老实
+CALL RCHARA_TALENT_SINGLE, 14, 7
+;プライド高い、プライド低い
+CALL RCHARA_TALENT_OPPOSE, 15, 17, 12, 3
+;傲慢(素直を持つなら确率低下)
+IF TALENT:坦率
+	CALL RCHARA_TALENT_SINGLE, 16, 3
+ELSE
+	CALL RCHARA_TALENT_SINGLE, 16, 12
+ENDIF
+;傲娇(反抗的を持つキャラは高确率・素直と同居しない)
+IF TALENT:反抗的
+	CALL RCHARA_TALENT_SINGLE, 18, 23
+ELSEIF !TALENT:坦率
+	CALL RCHARA_TALENT_SINGLE, 18, 5
+ENDIF
+;快感に素直、快感の否定
+CALL RCHARA_TALENT_OPPOSE, 70, 71, 9, 5
+;自制心(快感に素直と同居しない)
+IF !TALENT:接受快感
+	CALL RCHARA_TALENT_SINGLE, 20, 7
+ENDIF
+;好奇心、保守的
+CALL RCHARA_TALENT_OPPOSE, 23, 24, 13, 6
+;乐观的、悲观的
+CALL RCHARA_TALENT_OPPOSE, 25, 26, 11, 7
+;难以越过的底线
+CALL RCHARA_TALENT_SINGLE, 27, 6
+;喜欢引人注目
+CALL RCHARA_TALENT_SINGLE, 28, 9
+;贞操观念、贞操无顿着
+CALL RCHARA_TALENT_OPPOSE, 30, 31, 10, 6
+;压抑(一部素质と同居しない)
+IF !TALENT:傲慢 && !TALENT:好奇心 && !TALENT:乐观的 && !TALENT:喜欢引人注目 && !TALENT:接受快感
+	CALL RCHARA_TALENT_SINGLE, 32, 6
+ENDIF
+;孤高(素直を持たないキャラ限定)
+IF !TALENT:坦率
+	CALL RCHARA_TALENT_SINGLE, 34, 6
+ENDIF
+;耻じらい、耻薄い(目立ちたがりを持つなら确率变动)
+IF TALENT:喜欢引人注目
+	CALL RCHARA_TALENT_OPPOSE, 35, 36, 3, 13
+ELSE
+	CALL RCHARA_TALENT_OPPOSE, 35, 36, 13, 7
+ENDIF
+;冷漠(一部素质と同居しない)
+IF !TALENT:好奇心 && !TALENT:喜欢引人注目
+	CALL RCHARA_TALENT_SINGLE, 21, 7
+ENDIF
+;感情缺乏(一部素质と同居しない)
+IF !TALENT:胆怯 && !TALENT:傲慢 && !TALENT:好奇心 && !TALENT:喜欢引人注目 && !TALENT:害羞
+	CALL RCHARA_TALENT_SINGLE, 22, 8
+ENDIF
+;解放(同居しない素质多数)
+IF !TALENT:胆怯 && !TALENT:傲娇 && !TALENT:自制心 && !TALENT:感情缺乏 && !TALENT:保守的 && !TALENT:悲观的
+	IF !TALENT:难以越过的底线 && !TALENT:贞操观念 && !TALENT:压抑 && !TALENT:孤高 && !TALENT:害羞 && !TALENT:否定快感
+		CALL RCHARA_TALENT_SINGLE, 33, 12
+	ENDIF
+ENDIF
+;痛みに强い、痛みに弱い(武斗の初期值に应じて确率变动)
+CALL RCHARA_TALENT_OPPOSE, 41, 40, ABL:武斗 / 4 - 5, 13 - ABL:武斗 / 4
+;濡れやすい、濡れにくい
+CALL RCHARA_TALENT_OPPOSE, 42, 43, 8, 5
+;习得早い、习得迟い(知略の初期值に应じて确率变动)
+CALL RCHARA_TALENT_OPPOSE, 50, 51, ABL:知略 / 4 - 5, 13 - ABL:知略 / 4
+;舌头灵活
+CALL RCHARA_TALENT_SINGLE, 52, 5
+;容易自慰
+CALL RCHARA_TALENT_SINGLE, 60, 7
+;污臭钝感、污臭敏感
+CALL RCHARA_TALENT_OPPOSE, 61, 62, 8, 8
+;献身的
+CALL RCHARA_TALENT_SINGLE, 63, 9
+;容易中毒
+CALL RCHARA_TALENT_SINGLE, 72, 8
+;倒错的
+CALL RCHARA_TALENT_SINGLE, 80, 8
+;两面通吃(女性は少し确率高め、男の娘は极端に确率が高い)
+IF TALENT:性别 == 0
+	CALL RCHARA_TALENT_SINGLE, 81, 8
+ELSEIF TALENT:性别 == 4
+	CALL RCHARA_TALENT_SINGLE, 81, 30
+ELSE
+	CALL RCHARA_TALENT_SINGLE, 81, 14
+ENDIF
+;男嫌い、女嫌い(异性限定)
+IF IS_MALE(TARGET)
+	CALL RCHARA_TALENT_SINGLE, 83, 9
+ELSE
+	CALL RCHARA_TALENT_SINGLE, 82, 9
+ENDIF
+;Ｓ气质、Ｍ气质
+CALL RCHARA_TALENT_OPPOSE, 84, 85, 8, 8
+;小恶魔(女性・男の娘は确率高め)
+IF TALENT:性别 == 0
+	CALL RCHARA_TALENT_SINGLE, 86, 3
+ELSE
+	CALL RCHARA_TALENT_SINGLE, 86, 10
+ENDIF
+;魅惑
+CALL RCHARA_TALENT_SINGLE, 87, 8
+;谜之魅力
+CALL RCHARA_TALENT_SINGLE, 88, 2
+;回复早い、回复迟い(武斗の初期值に应じて确率变动)
+CALL RCHARA_TALENT_OPPOSE, 111, 112, ABL:武斗 / 7 + 3, 12 - ABL:武斗 / 7
+;幼稚
+CALL RCHARA_TALENT_SINGLE, 132, 6
+
+;酒豪(武斗派の方が确率高め)
+CALL RCHARA_TALENT_SINGLE, 134, ABL:武斗 / 7 + 3
+
+;不擅饮酒(知略派の方が确率高め)
+IF !TALENT:酒豪
+	CALL RCHARA_TALENT_SINGLE, 136, ABL:知略 / 7 + 3
+ENDIF
+
+;指定の确率に应じて动物耳、尻尾
+IF RAND:100 < ARG:0
+	TALENT:动物耳 = 1
+	TALENT:尾巴 = RAND:8 != 0
+ENDIF
+
+;美脚
+SIF !TALENT:性别 == 0
+	CALL RCHARA_TALENT_SINGLE, 113, 12
+;美臀
+SIF !TALENT:性别 == 0
+	CALL RCHARA_TALENT_SINGLE, 114, 12
+
+;母乳体质
+SIF IS_FEMALE(TARGET)
+	CALL RCHARA_TALENT_SINGLE, GETNUM(TALENT, "母乳体质"), 5
+
+;■敏钝感素质の决定
+CALL RANDOM_CHARA_SENSE
+
+;■性的能力の决定
+;处女・童贞の场合
+IF TALENT:处女 && TALENT:童贞
+	;1/7の确率で完全无垢に(全ての性经验・性知识が0)
+	IF RAND:7 != 0
+		LOCAL:0 = RAND:10
+		IF LOCAL:0 < 6
+			LOCAL:0 = -2
+			EXP:绝顶经验 = 0
+		ELSEIF LOCAL:0 < 9
+			LOCAL:0 = -1
+			EXP:绝顶经验 = (RAND:10 - 7) * 5
+		ELSE
+			LOCAL:0 = 0
+			EXP:绝顶经验 = (RAND:6 + 1) * 5
+		ENDIF
+
+		ABL:欲望 = MAX(LOCAL:0 + RAND:2 + RAND:2, 0)
+		ABL:性技 = MAX(LOCAL:0 + RAND:2 + RAND:2, 0)
+		ABL:奉仕 = MAX(LOCAL:0 + RAND:4 - 1, 0)
+		ABL:露出 = MAX(LOCAL:0 + RAND:20 - 17, 0)
+		ABL:自慰 = MAX(LOCAL:0 + RAND:7 - 4, 0)
+
+		IF HAS_PENIS(TARGET)
+			ABL:射精 = MAX(LOCAL:0 + RAND:4 - 1, 0)
+		ENDIF
+
+		IF TALENT:两面通吃
+			IF RAND:2
+				IF IS_MALE(TARGET)
+					ABL:ＢＬ = MAX(RAND:3 + 1)
+					ABL:性交 = MAX(ABL:ＢＬ + RAND:6 - 5, 0)
+					ABL:精爱 = MAX(ABL:ＢＬ + RAND:6 - 5, 0)
+					ABL:Ａ感 = MAX(ABL:ＢＬ + RAND:6 - 5, 0)
+				ELSE
+					ABL:百合 = MAX(RAND:3 + 1)
+				ENDIF
+			ENDIF
+		ELSE
+			IF RAND:15 == 0
+				IF IS_MALE(TARGET)
+					ABL:ＢＬ = MAX(RAND:2 + 1)
+					ABL:性交 = MAX(ABL:ＢＬ + RAND:6 - 5, 0)
+					ABL:精爱 = MAX(ABL:ＢＬ + RAND:6 - 5, 0)
+					ABL:Ａ感 = MAX(ABL:ＢＬ + RAND:6 - 5, 0)
+				ELSE
+					ABL:百合 = MAX(RAND:2 + 1)
+				ENDIF
+			ENDIF
+		ENDIF
+
+		LOCAL:1 = 30 - ABL:自慰 * 10
+		ABL:Ｃ感 = MAX(TALENT:Ｃ敏感 - TALENT:Ｃ钝感 + RAND:(LOCAL:1 + 2) - LOCAL:1, 0)
+		ABL:Ｂ感 = MAX(TALENT:Ｂ敏感 - TALENT:Ｂ钝感 + RAND:(LOCAL:1 + 2) - LOCAL:1, 0)
+
+		IF ABL:Ａ感 == 0
+			LOCAL:2 = 60 - ABL:自慰 * 15
+			ABL:Ａ感 = MAX(TALENT:Ａ敏感 - TALENT:Ａ钝感 + RAND:(LOCAL:2 + 2) - LOCAL:2, 0)
+		ENDIF
+
+		IF !TALENT:无接吻经验
+			ABL:Ｍ感 = MAX(TALENT:Ｍ敏感 - TALENT:Ｍ钝感 + RAND:30 - 28, 0)
+		ENDIF
+
+		ABL:Ｕ感 = MAX(TALENT:Ｕ敏感 - TALENT:Ｕ钝感 + RAND:8 - 6, 0)
+
+		LOCAL:0 = RAND:100
+		IF LOCAL:0 < 50
+			ABL:性知识 = 1
+		ELSEIF LOCAL:0 < 85
+			ABL:性知识 = 2
+		ELSEIF LOCAL:0 < 97
+			ABL:性知识 = 3
+		ELSE
+			ABL:性知识 = 4
+		ENDIF
+
+		SELECTCASE RAND:100
+			CASE IS < 60
+				ABL:加虐 = 0
+			CASE IS < 85
+				ABL:加虐 = 1
+			CASE IS < 90
+				ABL:加虐 = 2
+			CASEELSE
+				ABL:加虐 = 3
+		ENDSELECT
+		ABL:加虐 += TALENT:Ｓ气质
+
+		SELECTCASE RAND:100
+			CASE IS < 60
+				ABL:被虐 = 0
+			CASE IS < 85
+				ABL:被虐 = 1
+			CASE IS < 90
+				ABL:被虐 = 2
+			CASEELSE
+				ABL:被虐 = 3
+		ENDSELECT
+		ABL:加虐 += TALENT:Ｍ气质
+
+	ENDIF
+
+;经验ありの场合
+ELSE
+	LOCAL:0 = RAND:10
+	IF LOCAL:0 < 5
+		LOCAL:0 = -1
+		EXP:绝顶经验 = (RAND:10 - 7) * 5
+	ELSEIF LOCAL:0 < 9
+		LOCAL:0 = 0
+		EXP:绝顶经验 = (RAND:6 + 1) * 5
+	ELSE
+		LOCAL:0 = 1
+		EXP:绝顶经验 = (RAND:9 + 2) * 5
+	ENDIF
+
+	ABL:欲望 = MAX(LOCAL:0 + RAND:2 + RAND:2, 0)
+	ABL:性技 = MAX(LOCAL:0 + RAND:2 + RAND:2, 0)
+	ABL:奉仕 = MAX(LOCAL:0 + RAND:4 - 1, 0)
+	ABL:性交 = MAX(LOCAL:0 + RAND:4 - 1, 0)
+	ABL:露出 = MAX(LOCAL:0 + RAND:7 - 4, 0)
+	ABL:自慰 = MAX(LOCAL:0 + RAND:5 - 2, 0)
+
+	IF IS_FEMALE(TARGET)
+		ABL:精爱 = MAX(LOCAL:0 + RAND:5 - 2, 0)
+	ENDIF
+
+	IF HAS_PENIS(TARGET)
+		ABL:射精 = MAX(LOCAL:0 + RAND:4 - 1, 0)
+	ENDIF
+
+	IF TALENT:两面通吃
+		IF RAND:3 != 0
+			IF IS_MALE(TARGET)
+				ABL:ＢＬ = MAX(RAND:3 + 1)
+				ABL:精爱 = MAX(ABL:ＢＬ + RAND:4 - 3, 0)
+				ABL:Ａ感 = MAX(ABL:ＢＬ + RAND:4 - 3, 0)
+			ELSE
+				ABL:百合 = MAX(RAND:3 + 1)
+			ENDIF
+		ENDIF
+	ELSE
+		IF RAND:8 == 0
+			IF IS_MALE(TARGET)
+				ABL:ＢＬ = MAX(RAND:2 + 1)
+				ABL:精爱 = MAX(ABL:ＢＬ + RAND:4 - 3, 0)
+				ABL:Ａ感 = MAX(ABL:ＢＬ + RAND:4 - 3, 0)
+			ELSE
+				ABL:百合 = MAX(RAND:2 + 1)
+			ENDIF
+		ENDIF
+	ENDIF
+
+	ABL:Ｃ感 = MAX(TALENT:Ｃ敏感 - TALENT:Ｃ钝感 + RAND:5 - 3, 0)
+	ABL:Ｂ感 = MAX(TALENT:Ｂ敏感 - TALENT:Ｂ钝感 + RAND:5 - 3, 0)
+	ABL:Ｖ感 = MAX(TALENT:Ｖ敏感 - TALENT:Ｖ钝感 + RAND:5 - 3, 0)
+
+	IF ABL:Ａ感 == 0
+		ABL:Ａ感 = MAX(TALENT:Ａ敏感 - TALENT:Ａ钝感 + RAND:20 - 18, 0)
+	ENDIF
+
+	ABL:Ｍ感 = MAX(TALENT:Ｍ敏感 - TALENT:Ｍ钝感 + RAND:8 - 6, 0)
+	ABL:Ｕ感 = MAX(TALENT:Ｕ敏感 - TALENT:Ｕ钝感 + RAND:8 - 6, 0)
+
+	LOCAL:0 = RAND:100
+	IF LOCAL:0 < 35
+		ABL:性知识 = 1
+	ELSEIF LOCAL:0 < 75
+		ABL:性知识 = 2
+	ELSEIF LOCAL:0 < 94
+		ABL:性知识 = 3
+	ELSEIF LOCAL:0 < 98
+		ABL:性知识 = 4
+	ELSE
+		ABL:性知识 = 5
+	ENDIF
+
+	SELECTCASE RAND:100
+		CASE IS < 60
+			ABL:被虐 = 0
+		CASE IS < 85
+			ABL:被虐 = 1
+		CASE IS < 90
+			ABL:被虐 = 2
+		CASEELSE
+			ABL:被虐 = 3
+	ENDSELECT
+	ABL:加虐 += TALENT:Ｍ气质
+
+ENDIF
+
+IF TALENT:不擅饮酒
+	ABL:肝脏 = RAND(0, 3)
+ELSEIF TALENT:酒豪
+	ABL:肝脏 = RAND(4, 6)
+ELSE
+	ABL:肝脏 = RAND(2, 4)
+ENDIF
+
+;■バストサイズの决定
+CALL RANDOM_CHARA_BUSTSIZE
+CALL RANDOM_CHARA_PENISSIZE
+CALL RANDOM_CHARA_HIPSIZE
+
+SELECTCASE RAND:100
+	CASE 0 TO 60
+		TALENT:体格 = 体格_普通
+	CASE 61 TO 70
+		TALENT:体格 = 体格_小柄
+	CASE 71 TO 80
+		TALENT:体格 = 体格_长身
+	CASE 81 TO 87
+		TALENT:体格 = 体格_子供
+	CASE 88 TO 94
+		TALENT:体格 = 体格_大柄
+	CASEELSE
+		TALENT:体格 = 体格_巨大
+ENDSELECT
+
+SELECTCASE RAND:100
+	CASE 0 TO 60
+		TALENT:体型 = 体型_普通
+	CASE 61 TO 70
+		TALENT:体型 = 体型_スレンダー
+	CASE 71 TO 80
+		TALENT:体型 = 体型_グラマー
+	CASE 81 TO 86
+		TALENT:体型 = 体型_丰满
+	CASE 87 TO 93
+		TALENT:体型 = 体型_细身
+	CASE 94 TO 97
+		TALENT:体型 = 体型_肥满
+	CASEELSE
+		TALENT:体型 = 体型_痩せすぎ
+ENDSELECT
+
+;■性格の决定
+CALL SET_CHARACTER(TARGET)
+
+;■发色・发の长さの决定
+CALL SET_HAIR(TARGET)
+
+;■阴毛の长さの决定
+CALL SET_INMOU_RANDOM(TARGET)
+CALL SET_ARMPIT_RANDOM(TARGET)
+
+TALENT:TARGET:Ｖ紧致度 = GET_RANDOM_TIGHTNESS()
+TALENT:TARGET:Ａ紧致度 = GET_RANDOM_TIGHTNESS()
+
+ABL:野心 = RAND(30, 71)
+
+SIF TALENT:反抗的
+	ABL:野心 += 5
+SIF TALENT:坚强
+	ABL:野心 += 5
+SIF TALENT:自尊心高
+	ABL:野心 += 7
+SIF TALENT:傲慢
+	ABL:野心 += 3
+SIF TALENT:好奇心
+	ABL:野心 += 3
+SIF TALENT:孤高
+	ABL:野心 += 15
+SIF TALENT:胆怯
+	ABL:野心 -= 5
+SIF TALENT:坦率
+	ABL:野心 -= 5
+SIF TALENT:老实
+	ABL:野心 -= 5
+SIF TALENT:自制心
+	ABL:野心 -= 5
+SIF TALENT:冷漠
+	ABL:野心 -= 5
+SIF TALENT:自尊心低
+	ABL:野心 -= 10
+SIF TALENT:压抑
+	ABL:野心 -= 10
+ABL:野心 = MAX(ABL:野心, 0)
+
+;-------------------------
+;泛用武将にスキルを设定する
+;-------------------------
+@RANDOM_CHARA_SKILL_SETTING()
+#DIM スキルID群, SKILL_GENRE_NUM, MAX_SKILLS
+#DIM スキルレベル群, SKILL_GENRE_NUM, MAX_SKILLS
+#DIM スキル数, SKILL_GENRE_NUM
+#DIM ジャンル
+#DIM スキルID
+#DIM スキル位置
+#DIM 试行回数
+#DIM 习得确率
+VARSET スキルID群
+VARSET スキルレベル群
+VARSET スキル数
+
+FOR ジャンル, 0, SKILL_GENRE_NUM
+	FOR スキルID, 0, MAX_SKILLS
+		TRYCCALLFORM SKILL_0_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_NO_LEARN_INIT
+		CATCH
+			CONTINUE
+		ENDCATCH
+		TRYCCALLFORM SKILL_0_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_EXIST
+			スキルID群:ジャンル:(スキル数:ジャンル) = スキルID
+			CALLFORM SKILL_0_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_LEVEL
+			スキルレベル群:ジャンル:(スキル数:ジャンル) = RESULT
+			スキル数:ジャンル ++
+		CATCH
+		ENDCATCH
+	NEXT
+NEXT
+
+FOR 试行回数, 0, 4
+	ジャンル = RAND:SKILL_GENRE_NUM
+	;泛用スキルは今んとこ全ジャンルあるのでここは大丈夫
+	SIF スキル数:ジャンル == 0
+		CONTINUE
+	スキル位置 = RAND:(スキル数:ジャンル)
+	SELECTCASE スキルレベル群:ジャンル:スキル位置
+		CASE 5
+			习得确率 = 3
+		CASE 4
+			习得确率 = 10
+		CASE 3
+			习得确率 = 20
+		CASE 2
+			习得确率 = 30
+		CASE 1
+			习得确率 = 50
+	ENDSELECT
+	SIF 习得确率 <= RAND:100
+		CONTINUE
+	CALL SKILL_LEARN(TARGET, ジャンル, 0, スキルID群:ジャンル:スキル位置)
+NEXT
+
+;-------------------------
+;给通用武将设置种族
+;-------------------------
+@RANDOM_CHARA_TAG_SETTING
+#DIM 抽种族
+抽种族 = 随机种族抽取()
+CALL SET_RACE(TARGET, 抽种族)
+CALL ADD_RACE_TAGS(TARGET, 抽种族)
+CALL SORT_TAGS(TARGET)
+
+;-------------------------------------------------
+;随机种池抽取：第一层类权重，第二层组内细分权重
+;不入池：天邪鬼、吸血鬼、地藏、僵尸、天使、仙灵、秘神、骚灵、蓬莱人、人偶、
+;        机器人、触手、小人、埴轮、恶灵、半人半妖、半人半灵、觉妖怪、半妖半灵
+;-------------------------------------------------
+@随机种族抽取
+#FUNCTION
+#DIM 类权重, 5
+#DIM 类合计
+#DIM 类抽
+#DIM 累积
+#DIM 种族权重, MAX_RACE
+#DIM 种族合计
+#DIM 种族抽
+#DIM 索引
+
+;类：0=人类 1=妖怪系 2=神灵系 3=灵体系 4=其他（妖精/魔界人/月人）
+类权重:0 = 50
+类权重:1 = 40
+类权重:2 = 3
+类权重:3 = 4
+类权重:4 = 3
+
+类合计 = 0
+FOR 索引, 0, 5
+	类合计 += 类权重:(索引)
+NEXT
+类抽 = RAND:类合计
+累积 = 0
+FOR 索引, 0, 5
+	累积 += 类权重:(索引)
+	IF 类抽 < 累积
+		类抽 = 索引
+		BREAK
+	ENDIF
+NEXT
+
+FOR 索引, 0, MAX_RACE
+	种族权重:(索引) = 0
+NEXT
+
+SELECTCASE 类抽
+CASE 0
+	种族权重:种族_人类 = 100
+CASE 1
+	种族权重:种族_妖怪 = 15
+	种族权重:种族_妖兽 = 10
+	种族权重:种族_魔法使 = 8
+	种族权重:种族_天狗 = 8
+	种族权重:种族_河童 = 7
+	种族权重:种族_恶魔 = 4
+	种族权重:种族_妖怪猫 = 6
+	种族权重:种族_妖怪兔 = 6
+	种族权重:种族_鬼 = 8
+	种族权重:种族_月兔 = 4
+	种族权重:种族_妖狐 = 6
+	种族权重:种族_白狼天狗 = 3
+	种族权重:种族_鸦天狗 = 3
+	种族权重:种族_犬妖怪 = 3
+	种族权重:种族_鸟妖怪 = 2
+	种族权重:种族_付丧神 = 8
+CASE 2
+	种族权重:种族_神 = 25
+	种族权重:种族_仙人 = 75
+CASE 3
+	种族权重:种族_幽灵 = 20
+	种族权重:种族_亡灵 = 20
+	种族权重:种族_怨灵 = 20
+	种族权重:种族_动物灵 = 20
+	种族权重:种族_阎魔 = 10
+	种族权重:种族_死神 = 10
+CASE 4
+	种族权重:种族_妖精 = 50
+	种族权重:种族_魔界人 = 30
+	种族权重:种族_月人 = 20
+	种族权重:种族_天人 = 20
+ENDSELECT
+
+种族合计 = 0
+FOR 索引, 0, MAX_RACE
+	种族合计 += 种族权重:(索引)
+NEXT
+种族抽 = RAND:种族合计
+累积 = 0
+FOR 索引, 0, MAX_RACE
+	累积 += 种族权重:(索引)
+	IF 种族抽 < 累积 && 种族权重:(索引) > 0
+		RETURNF 索引
+	ENDIF
+NEXT
+RETURNF 种族_人类
+
+@RANDOM_CHARA_BUSTSIZE
+LOCAL:2 = RAND:100
+LOCAL = 0
+IF TALENT:体格 == 体格_子供
+	;并(40%)
+	IF LOCAL:2 < 40
+	;贫(48%)
+	ELSEIF LOCAL:2 < 88
+		LOCAL = -1
+	;巨(5%)
+	ELSEIF LOCAL:2 < 93
+		LOCAL = 1
+	;绝(7%)
+	ELSE
+		LOCAL = -2
+	ENDIF
+ELSEIF TALENT:体格 == 体格_小柄
+	;并(40%)
+	IF LOCAL:2 < 40
+	;贫(36%)
+	ELSEIF LOCAL:2 < 76
+		LOCAL = -1
+	;巨(16%)
+	ELSEIF LOCAL:2 < 92
+		LOCAL = 1
+	;爆(4%)
+	ELSEIF LOCAL:2 < 96
+		LOCAL = 2
+	;绝(4%)
+	ELSE
+		LOCAL = -2
+	ENDIF
+ELSE
+	;并(40%)
+	IF LOCAL:2 < 40
+	;贫(26%)
+	ELSEIF LOCAL:2 < 66
+		LOCAL = -1
+	;巨(26%)
+	ELSEIF LOCAL:2 < 92
+		LOCAL = 1
+	;爆(6%)
+	ELSEIF LOCAL:2 < 98
+		LOCAL = 2
+	;绝(2%)
+	ELSE
+		LOCAL = -2
+	ENDIF
+ENDIF
+CALL SET_BUSTSIZE(TARGET, LOCAL)
+
+;-------------------------
+;ペニスサイズをランダムに设定する关数
+;-------------------------
+@RANDOM_CHARA_PENISSIZE
+LOCAL:2 = RAND:100
+LOCAL = 0
+IF TALENT:体格 == 体格_子供
+	;并(40%)
+	IF LOCAL:2 < 40
+	;贫(48%)
+	ELSEIF LOCAL:2 < 88
+		LOCAL = -1
+	;巨(5%)
+	ELSEIF LOCAL:2 < 93
+		LOCAL = 1
+	;绝(7%)
+	ELSE
+		LOCAL = -2
+	ENDIF
+ELSEIF TALENT:体格 == 体格_小柄
+	;并(40%)
+	IF LOCAL:2 < 40
+	;贫(36%)
+	ELSEIF LOCAL:2 < 76
+		LOCAL = -1
+	;巨(16%)
+	ELSEIF LOCAL:2 < 92
+		LOCAL = 1
+	;爆(4%)
+	ELSEIF LOCAL:2 < 96
+		LOCAL = 2
+	;绝(4%)
+	ELSE
+		LOCAL = -2
+	ENDIF
+ELSE
+	;并(40%)
+	IF LOCAL:2 < 40
+	;贫(26%)
+	ELSEIF LOCAL:2 < 66
+		LOCAL = -1
+	;巨(26%)
+	ELSEIF LOCAL:2 < 92
+		LOCAL = 1
+	;爆(6%)
+	ELSEIF LOCAL:2 < 98
+		LOCAL = 2
+	;绝(2%)
+	ELSE
+		LOCAL = -2
+	ENDIF
+ENDIF
+
+CALL SET_PENISSIZE(TARGET, LOCAL)
+
+;-------------------------
+;バストサイズをランダムに设定する关数
+;-------------------------
+@RANDOM_CHARA_HIPSIZE
+LOCAL:2 = RAND:100
+LOCAL = 0
+IF TALENT:体格 == 体格_子供
+	;并(40%)
+	IF LOCAL:2 < 40
+	;贫(48%)
+	ELSEIF LOCAL:2 < 88
+		LOCAL = -1
+	;巨(5%)
+	ELSEIF LOCAL:2 < 93
+		LOCAL = 1
+	;绝(7%)
+	ELSE
+		LOCAL = -2
+	ENDIF
+ELSEIF TALENT:体格 == 体格_小柄
+	;并(40%)
+	IF LOCAL:2 < 40
+	;贫(36%)
+	ELSEIF LOCAL:2 < 76
+		LOCAL = -1
+	;巨(16%)
+	ELSEIF LOCAL:2 < 92
+		LOCAL = 1
+	;爆(4%)
+	ELSEIF LOCAL:2 < 96
+		LOCAL = 2
+	;绝(4%)
+	ELSE
+		LOCAL = -2
+	ENDIF
+ELSE
+	;并(40%)
+	IF LOCAL:2 < 40
+	;贫(26%)
+	ELSEIF LOCAL:2 < 66
+		LOCAL = -1
+	;巨(26%)
+	ELSEIF LOCAL:2 < 92
+		LOCAL = 1
+	;爆(6%)
+	ELSEIF LOCAL:2 < 98
+		LOCAL = 2
+	;绝(2%)
+	ELSE
+		LOCAL = -2
+	ENDIF
+ENDIF
+CALL SET_HIPSIZE(TARGET, LOCAL)
+
+
+;-------------------------
+;敏钝感素质をランダムに设定する关数
+;-------------------------
+@RANDOM_CHARA_SENSE
+;ＭとＵは独立に决める
+LOCAL:0 = RAND:100
+IF LOCAL:0 < 5
+	TALENT:Ｍ敏感 = 1
+ELSEIF LOCAL:0 < 8
+	TALENT:Ｍ钝感 = 1
+ENDIF
+LOCAL:0 = RAND:100
+IF LOCAL:0 < 3
+	TALENT:Ｕ敏感 = 1
+ELSEIF LOCAL:0 < 6
+	TALENT:Ｕ钝感 = 1
+ENDIF
+
+LOCAL:0 = RAND:1000
+
+;一个所敏感型(10%)
+IF LOCAL:0 < 100
+	CALL SET_SENSE_RANDOM(0)
+;一个所钝感型(5%)
+ELSEIF LOCAL:0 < 150
+	CALL SET_SENSE_RANDOM(1)
+;敏感＋钝感型(3%)
+ELSEIF LOCAL:0 < 180
+	CALL SET_SENSE_RANDOM(0)
+	CALL SET_SENSE_RANDOM(1)
+;奥手(1%)
+ELSEIF LOCAL:0 < 190
+	TALENT:Ｃ钝感 = 1
+	TALENT:Ｂ钝感 = RAND:2 == 0
+	TALENT:Ｖ敏感 = RAND:6 == 0
+	TALENT:Ａ敏感 = RAND:6 == 0
+;表面(1%)
+ELSEIF LOCAL:0 < 200
+	TALENT:Ｃ敏感 = 1
+	TALENT:Ｂ敏感 = RAND:2 == 0
+	TALENT:Ｖ钝感 = RAND:6 == 0
+	TALENT:Ａ钝感 = RAND:6 == 0
+;全身敏感(0.4%)
+ELSEIF LOCAL:0 < 204
+	TALENT:Ｃ敏感 = 1
+	TALENT:Ｂ敏感 = 1
+	TALENT:Ｖ敏感 = 1
+	TALENT:Ａ敏感 = 1
+;全身钝感(0.4%)
+ELSEIF LOCAL:0 < 208
+	TALENT:Ｃ钝感 = 1
+	TALENT:Ｂ钝感 = 1
+	TALENT:Ｖ钝感 = 1
+	TALENT:Ａ钝感 = 1
+;Ｖ敏＋钝感型(0.6%)
+ELSEIF LOCAL:0 < 214
+	TALENT:Ｖ敏感 = 1
+	CALL SET_SENSE_RANDOM(1)
+	CALL SET_SENSE_RANDOM(1)
+	IF RAND:3 == 0
+		CALL SET_SENSE_RANDOM(1)
+	ENDIF
+;Ａ敏＋钝感型(0.6%)
+ELSEIF LOCAL:0 < 220
+	TALENT:Ａ敏感 = 1
+	CALL SET_SENSE_RANDOM(1)
+	CALL SET_SENSE_RANDOM(1)
+	IF RAND:3 == 0
+		CALL SET_SENSE_RANDOM(1)
+	ENDIF
+ENDIF
+
+;-------------------------
+;同一部位に对して同时に敏感・钝感が设定された场合に相杀する处理
+;-------------------------
+@KILL_INCOMPATIBLE_SENSE()
+IF TALENT:Ｖ敏感 && TALENT:Ｖ钝感
+	TALENT:Ｖ敏感 = 0
+	TALENT:Ｖ钝感 = 0
+ENDIF
+
+IF TALENT:Ａ敏感 && TALENT:Ａ钝感
+	TALENT:Ａ敏感 = 0
+	TALENT:Ａ钝感 = 0
+ENDIF
+
+IF TALENT:Ｃ敏感 && TALENT:Ｃ钝感
+	TALENT:Ｃ敏感 = 0
+	TALENT:Ｃ钝感 = 0
+ENDIF
+
+IF TALENT:Ｂ敏感 && TALENT:Ｂ钝感
+	TALENT:Ｂ敏感 = 0
+	TALENT:Ｂ钝感 = 0
+ENDIF
+
+IF TALENT:Ｍ敏感 && TALENT:Ｍ钝感
+	TALENT:Ｍ敏感 = 0
+	TALENT:Ｍ钝感 = 0
+ENDIF
+
+IF TALENT:Ｕ敏感 && TALENT:Ｕ钝感
+	TALENT:Ｕ敏感 = 0
+	TALENT:Ｕ钝感 = 0
+ENDIF
+
+;-------------------------
+;ＣＶＡＢで未设定のランダムな个所を敏感(ARG:0=0)・钝感(ARG:0=1)にする关数
+;-------------------------
+@SET_SENSE_RANDOM(ARG:0)
+LOCAL:5 = 4
+FOR LOCAL:0, 0, 4
+	IF TALENT:(101 + LOCAL:0 * 2) || TALENT:(102 + LOCAL:0 * 2)
+		LOCAL:5 --
+	ENDIF
+NEXT
+
+IF LOCAL:5 <= 0
+	RETURN
+ENDIF
+
+LOCAL:6 = RAND:(LOCAL:5)
+
+FOR LOCAL:0, 0, 4
+	IF !TALENT:(101 + LOCAL:0 * 2) && !TALENT:(102 + LOCAL:0 * 2)
+		LOCAL:6 --
+		IF LOCAL:6 < 0
+			LOCAL:7 = LOCAL:0
+			BREAK
+		ENDIF
+	ENDIF
+NEXT
+
+IF ARG:0 == 0
+	TALENT:(102 + LOCAL:7 * 2) = 1
+ELSE
+	TALENT:(101 + LOCAL:7 * 2) = 1
+ENDIF
+
+;-------------------------
+;ランダムキャラに特定の素质を指定の确率で持たせる关数
+;ARG:0=素质の番号、ARG:1=素质の取得确率(百分率)
+;-------------------------
+@RCHARA_TALENT_SINGLE, ARG:0, ARG:1
+LOCAL:0 = RAND:100
+IF LOCAL:0 < ARG:1
+	TALENT:(ARG:0) = 1
+ENDIF
+
+;-------------------------
+;ランダムキャラに相反する２つの素质を指定の确率で持たせる关数
+;ARG:0=素质１の番号、ARG:1=素质２の番号、ARG:2=素质１の取得确率(百分率)、ARG:3=素质２の取得确率(百分率)
+;-------------------------
+@RCHARA_TALENT_OPPOSE, ARG:0, ARG:1, ARG:2, ARG:3
+LOCAL:0 = RAND:100
+IF LOCAL:0 < ARG:2
+	TALENT:(ARG:0) = 1
+ELSEIF 99 - LOCAL:0 < ARG:3
+	TALENT:(ARG:1) = 1
+ENDIF
+
+;-------------------------
+;泛用武将の名前を决定する
+;-------------------------
+@RANDOM_CHARA_NAMING(ARG:0)
+;动物系キャラはカタカナ名
+IF TALENT:动物耳 || TALENT:尾巴
+	CALL SET_RANDOM_NAME_K(TARGET)
+	;名からNAMEとCALLNAMEを设定
+	NAME = %CSTR:1%
+	CALLNAME = %CSTR:1%
+ELSE
+	SELECTCASE ARG:0
+		CASE 0
+			CALL SET_RANDOM_NAME_J(TARGET)
+			NAME = %CSTR:1%
+			CALLNAME = %CSTR:1%
+			CSTR:3 = %CSTR:6%
+		CASE 1
+			CALL SET_RANDOM_NAME_K(TARGET)
+			NAME = %CSTR:1%
+			CALLNAME = %CSTR:1%
+		CASE 2
+			CALL SET_RANDOM_NAME
+			CALL SET_MIDDLE_NAME
+			;姓名を合わせてNAMEを设定
+			NAME = %CSTR:0%%CSTR:1%
+			CALLNAME = %CSTR:0%%CSTR:1%
+			CSTR:3 = %CSTR:5%%CSTR:6%
+		CASE 3 TO 7
+			SELECTCASE ARG:0
+				CASE 3
+					CALL SET_RANDOM_NAME_COUNTRY(1)
+				CASE 4
+					CALL SET_RANDOM_NAME_COUNTRY(5)
+				CASE 5
+					CALL SET_RANDOM_NAME_COUNTRY(7)
+				CASE 6
+					CALL SET_RANDOM_NAME_COUNTRY(8)
+				CASE 7
+					CALL SET_RANDOM_NAME_COUNTRY(12)
+			ENDSELECT
+			NAME = %CSTR:1%
+			CALLNAME = %CSTR:1%
+	ENDSELECT
+
+ENDIF
+
+;-------------------------
+;分国表から姓と名を取得してCSTR:0/1へ入れる
+;国: GET_NAME_BY_COUNTRY 的国序号
+;-------------------------
+@SET_RANDOM_NAME_COUNTRY(国)
+#DIM 国
+#DIM 类别
+IF IS_MALE(TARGET)
+	类别 = 1
+ELSE
+	类别 = 2
+ENDIF
+CALL GET_NAME_BY_COUNTRY(国, 0)
+CSTR:0 = %RESULTS:0%
+CSTR:5 = 
+CALL GET_NAME_BY_COUNTRY(国, 类别)
+CSTR:1 = %RESULTS:0%
+CSTR:6 = 
+
+;-------------------------
+;能力值に应じてキャラARG:0の最大精神力を设定する关数
+;-------------------------
+@SET_MIND_POWER(ARG:0)
+LOCAL:0 = ABL:(ARG:0):武斗 + ABL:(ARG:0):知略 + ABL:(ARG:0):政治 + ABL:(ARG:0):歌唱 + ABL:(ARG:0):料理
+MAXBASE:(ARG:0):精神力 = 500 + LOCAL:0 * 6 * (RAND:101 + 50) / 10000 * 100
+BASE:(ARG:0):精神力 = MAXBASE:(ARG:0):精神力
+
+;-------------------------
+;素质を考虑してキャラARG:0の性格タイプを设定する关数
+;-------------------------
+@SET_CHARACTER(ARG:0)
+;■性格タイプの决定
+;成长型に应じた确率の设定
+SELECTCASE TALENT:(ARG:0):成长型
+	CASE 1
+		LOCAL:0 = 70
+		LOCAL:1 = 60
+	CASE 2
+		LOCAL:0 = 90
+		LOCAL:1 = 60
+	CASE 3
+		LOCAL:0 = 25
+		LOCAL:1 = 70
+	CASE 4
+		LOCAL:0 = 10
+		LOCAL:1 = 40
+	CASE 5
+		LOCAL:0 = 80
+		LOCAL:1 = 60
+	CASE 6
+		LOCAL:0 = 80
+		LOCAL:1 = 60
+	CASE 7
+		LOCAL:0 = 40
+		LOCAL:1 = 40
+	CASEELSE
+		LOCAL:0 = 50
+		LOCAL:1 = 60
+ENDSELECT
+
+;素质による补正
+LOCAL:2 = 100
+IF TALENT:(ARG:0):老实
+	TIMES LOCAL:2, 4.00
+ENDIF
+IF TALENT:(ARG:0):感情缺乏
+	TIMES LOCAL:2, 4.00
+ENDIF
+IF TALENT:(ARG:0):反抗的
+	TIMES LOCAL:2, 0.25
+ENDIF
+IF LOCAL:2 > 100
+	LOCAL:0 = LOCAL:0 + (100 - LOCAL:0) * (LOCAL:2 - 1) / LOCAL:2
+ELSEIF LOCAL:2 < 100
+	LOCAL:0 = LOCAL:0 * LOCAL:2 / (LOCAL:2 + 1)
+ENDIF
+
+TALENT:(ARG:0):性格 = 1
+IF RAND:100 >= LOCAL:0
+	TALENT:(ARG:0):性格 += 1
+ENDIF
+IF RAND:100 >= LOCAL:1
+	TALENT:(ARG:0):性格 += 2
+ENDIF
+
+;-------------------------
+;发型・发の长さをランダムに设定する关数
+;-------------------------
+@SET_HAIR(ARG:0)
+LOCAL:5 = ID_TO_CHARA(CFLAG:(ARG:0):父亲)
+LOCAL:6 = ID_TO_CHARA(CFLAG:(ARG:0):母亲)
+LOCAL:7 = (LOCAL:5 >= 0 && TALENT:(LOCAL:5):发色 != 0)
+LOCAL:8 = (LOCAL:6 >= 0 && TALENT:(LOCAL:6):发色 != 0)
+
+;两亲が设定されているならそれと近い色になる
+IF LOCAL:7 && (!LOCAL:8 || RAND:2)
+	LOCAL:10 = RGB_TO_H(TALENT:(LOCAL:5):发色) + ((RAND:61 + RAND:61 + RAND:61) / (RAND:12 + 1)) * (RAND:2 * 2 - 1)
+	LOCAL:11 = RGB_TO_S(TALENT:(LOCAL:5):发色) + RAND:21 - RAND:21
+	LOCAL:12 = RGB_TO_V(TALENT:(LOCAL:5):发色) + RAND:51 - RAND:51
+	TALENT:(ARG:0):发色 = HSV_TO_RGB((LOCAL:10 + 720) % 360, LIMIT(LOCAL:11, 0, 92), LIMIT(LOCAL:12, 30, 97))
+ELSEIF LOCAL:8
+	LOCAL:10 = RGB_TO_H(TALENT:(LOCAL:6):发色) + ((RAND:61 + RAND:61 + RAND:61) / (RAND:12 + 1)) * (RAND:2 * 2 - 1)
+	LOCAL:11 = RGB_TO_S(TALENT:(LOCAL:6):发色) + RAND:21 - RAND:21
+	LOCAL:12 = RGB_TO_V(TALENT:(LOCAL:6):发色) + RAND:51 - RAND:51
+	TALENT:(ARG:0):发色 = HSV_TO_RGB((LOCAL:10 + 720) % 360, LIMIT(LOCAL:11, 0, 92), LIMIT(LOCAL:12, 30, 97))
+ELSE
+	;两亲不明ならHSV基准でランダム值を取る
+	TALENT:(ARG:0):发色 = HSV_TO_RGB(RAND:360, RAND:93, RAND:68 + 30)
+ENDIF
+
+;男性・男ふたなりの场合
+IF GROUPMATCH(TALENT:(ARG:0):性别, 0, 3)
+	;低确率で长发・スキンヘッド
+	IF RAND:20 == 0
+		TALENT:(ARG:0):头发长度 = 1
+	ELSEIF RAND:12 == 0
+		TALENT:(ARG:0):头发长度 = 5 + RAND:2
+	ELSE
+		TALENT:(ARG:0):头发长度 = 2 + RAND:3
+	ENDIF
+;女性・女ふたなり・男の娘の场合
+ELSE
+	;超ショート・超ロングは确率低め
+	IF RAND:30 == 0
+		TALENT:(ARG:0):头发长度 = 2 + RAND:2
+	ELSEIF RAND:12 == 0
+		TALENT:(ARG:0):头发长度 = 6
+	ELSE
+		TALENT:(ARG:0):头发长度 = 3 + RAND:3
+	ENDIF
+ENDIF
+
+
+;-------------------------
+;阴毛の长さをランダムに设定する关数
+;-------------------------
+@SET_INMOU_RANDOM(ARG:0)
+LOCAL:13 = RAND:100
+
+IF TALENT:(ARG:0):体格 == 体格_子供
+	IF RAND:4 == 0
+		TALENT:(ARG:0):阴毛目标值 = 阴毛_パイパン
+		TALENT:(ARG:0):阴毛现在值 = 阴毛_パイパン
+	ELSEIF RAND:300 == 0
+		TALENT:(ARG:0):阴毛目标值 = 阴毛_ハート型
+		TALENT:(ARG:0):阴毛现在值 = 阴毛_ハート型
+	ELSEIF LOCAL:13 < 90
+		IF TALENT:(ARG:0):动物耳
+			TALENT:(ARG:0):阴毛目标值 = RAND:8
+			TALENT:(ARG:0):阴毛现在值 = TALENT:(ARG:0):阴毛目标值
+		ELSE
+			TALENT:(ARG:0):阴毛目标值 = RAND:5
+			TALENT:(ARG:0):阴毛现在值 = TALENT:(ARG:0):阴毛目标值
+		ENDIF
+	ELSE
+		TALENT:(ARG:0):阴毛目标值 = RAND:10
+		TALENT:(ARG:0):阴毛现在值 = TALENT:(ARG:0):阴毛目标值
+	ENDIF
+;男性・男ふたなりの场合
+ELSEIF GROUPMATCH(TALENT:(ARG:0):性别, 0, 3)
+	IF RAND:30 == 0
+		TALENT:(ARG:0):阴毛目标值 = 阴毛_パイパン
+		TALENT:(ARG:0):阴毛现在值 = 阴毛_パイパン
+	ELSEIF RAND:500 == 0
+		TALENT:(ARG:0):阴毛目标值 = 阴毛_ハート型
+		TALENT:(ARG:0):阴毛现在值 = 阴毛_ハート型
+	ELSEIF LOCAL:13 < 80
+		IF TALENT:(ARG:0):动物耳
+			TALENT:(ARG:0):阴毛目标值 = RAND(2, 10)
+			TALENT:(ARG:0):阴毛现在值 = TALENT:(ARG:0):阴毛目标值
+		ELSE
+			TALENT:(ARG:0):阴毛目标值 = RAND(2, 9)
+			TALENT:(ARG:0):阴毛现在值 = TALENT:(ARG:0):阴毛目标值
+		ENDIF
+	ELSE
+		TALENT:(ARG:0):阴毛目标值 = RAND:10
+		TALENT:(ARG:0):阴毛现在值 = TALENT:(ARG:0):阴毛目标值
+	ENDIF
+;女性・女ふたなり・男の娘の场合
+ELSE
+	IF RAND:10 == 0
+		TALENT:(ARG:0):阴毛目标值 = 阴毛_パイパン
+		TALENT:(ARG:0):阴毛现在值 = 阴毛_パイパン
+	ELSEIF RAND:200 == 0
+		TALENT:(ARG:0):阴毛目标值 = 阴毛_ハート型
+		TALENT:(ARG:0):阴毛现在值 = 阴毛_ハート型
+	ELSEIF LOCAL:13 < 90 && !TALENT:(ARG:0):动物耳
+		TALENT:(ARG:0):阴毛目标值 = RAND:9
+		TALENT:(ARG:0):阴毛现在值 = TALENT:(ARG:0):阴毛目标值
+	ELSE
+		TALENT:(ARG:0):阴毛目标值 = RAND:10
+		TALENT:(ARG:0):阴毛现在值 = TALENT:(ARG:0):阴毛目标值
+	ENDIF
+ENDIF
+
+;-------------------------
+;阴毛の长さをランダムに设定する关数
+;-------------------------
+@SET_ARMPIT_RANDOM(ARG:0)
+LOCAL:13 = RAND:100
+
+IF TALENT:(ARG:0):体格 == 体格_子供
+	IF RAND:4 == 0
+		TALENT:(ARG:0):腋毛目标值 = 腋毛_つるつる
+		TALENT:(ARG:0):腋毛现在值 = 腋毛_つるつる
+	ELSEIF LOCAL:13 < 90
+		IF TALENT:(ARG:0):动物耳
+			TALENT:(ARG:0):腋毛目标值 = RAND:8
+			TALENT:(ARG:0):腋毛现在值 = TALENT:(ARG:0):腋毛目标值
+		ELSE
+			TALENT:(ARG:0):腋毛目标值 = RAND:5
+			TALENT:(ARG:0):腋毛现在值 = TALENT:(ARG:0):腋毛目标值
+		ENDIF
+	ELSE
+		TALENT:(ARG:0):腋毛目标值 = RAND:10
+		TALENT:(ARG:0):腋毛现在值 = TALENT:(ARG:0):腋毛目标值
+	ENDIF
+;男性・男ふたなりの场合
+ELSEIF GROUPMATCH(TALENT:(ARG:0):性别, 0, 3)
+	IF RAND:30 == 0
+		TALENT:(ARG:0):腋毛目标值 = 腋毛_脱毛济み
+		TALENT:(ARG:0):腋毛现在值 = 腋毛_脱毛济み
+	ELSEIF LOCAL:13 < 80
+		IF TALENT:(ARG:0):动物耳
+			TALENT:(ARG:0):腋毛目标值 = RAND(2, 10)
+			TALENT:(ARG:0):腋毛现在值 = TALENT:(ARG:0):腋毛目标值
+		ELSE
+			TALENT:(ARG:0):腋毛目标值 = RAND(2, 9)
+			TALENT:(ARG:0):腋毛现在值 = TALENT:(ARG:0):腋毛目标值
+		ENDIF
+	ELSE
+		TALENT:(ARG:0):腋毛目标值 = RAND:10
+		TALENT:(ARG:0):腋毛现在值 = TALENT:(ARG:0):腋毛目标值
+	ENDIF
+;女性・女ふたなり・男の娘の场合
+ELSE
+	IF RAND:10 == 0
+		TALENT:(ARG:0):腋毛目标值 = 腋毛_つるつる
+		TALENT:(ARG:0):腋毛现在值 = 腋毛_つるつる
+	ELSEIF LOCAL:13 < 90 && !TALENT:(ARG:0):动物耳
+		TALENT:(ARG:0):腋毛目标值 = RAND:9
+		TALENT:(ARG:0):腋毛现在值 = TALENT:(ARG:0):腋毛目标值
+	ELSE
+		TALENT:(ARG:0):腋毛目标值 = RAND:10
+		TALENT:(ARG:0):腋毛现在值 = TALENT:(ARG:0):腋毛目标值
+	ENDIF
+ENDIF
+
+
+;-------------------------
+;ARG:0势力が士官を募るAI处理
+;-------------------------
+@RECRUIT_AI(ARG:0)
+LOCAL:9 = GET_COMMANDER_NUM(ARG:0)
+
+;士官が8人以下なら募集を挂ける
+IF LOCAL:9 < 8
+	;成否判定
+	IF RAND:100 < 2500 / (LOCAL:9 + 20) - 10
+		;君主が[动物耳]or[尻尾]を持つならケモ率高め
+		LOCAL:5 = GET_COUNTRY_BOSS(ARG:0)
+		IF LOCAL:5 >= 0 && (TALENT:(LOCAL:5):动物耳 || TALENT:(LOCAL:5):尾巴)
+			LOCAL:6 = 75
+		ELSE
+			LOCAL:6 = 1
+		ENDIF
+
+		;●自军の状况に合わせて募集するタイプを选择
+		VARSET LOCAL, -1, 20, 50
+		FOR LOCAL:0, 0, CHARANUM
+			IF CFLAG:(LOCAL:0):所属 == ARG:0
+				FOR LOCAL:1, 0, 3
+					LOCAL:10 = LOCAL:1 + 50
+					LOCAL:11 = LOCAL:1 * 10 + 20
+					FOR LOCAL:2, 0, 3
+						IF ABL:(LOCAL:0):(LOCAL:10) > LOCAL:(LOCAL:2 + LOCAL:11)
+							FOR LOCAL:3, 0, 2 - LOCAL:2
+								LOCAL:(2 - LOCAL:3 + LOCAL:11) = LOCAL:(1 - LOCAL:3 + LOCAL:11)
+							NEXT
+							LOCAL:(LOCAL:2 + LOCAL:11) = ABL:(LOCAL:0):(LOCAL:10)
+							BREAK
+						ENDIF
+					NEXT
+				NEXT
+			ENDIF
+		NEXT
+
+		;各能力の3位が最も贫弱な个所を补う
+		LOCAL:7 = MIN(LOCAL:22, LOCAL:32, LOCAL:42)
+		IF LOCAL:7 >= 60
+			;全ての能力が十分なら多能な士官orアイドルorコックを募集
+			IF RAND:4 == 0
+				LOCAL:8 = 4
+			ELSEIF RAND:4 == 0
+				LOCAL:8 = 5
+			ELSE
+				LOCAL:8 = 0
+			ENDIF
+		ELSEIF LOCAL:7 == LOCAL:22
+			LOCAL:8 = 1
+		ELSEIF LOCAL:7 == LOCAL:32
+			LOCAL:8 = 2
+		ELSE
+			LOCAL:8 = 3
+		ENDIF
+		;名前はランダム
+		SELECTCASE RAND:100
+			CASE 0 TO 80
+				LOCAL:9 = 0
+			CASE 81 TO 96
+				LOCAL:9 = 3 + RAND:4
+			CASE 97 TO 99
+				LOCAL:9 = 7
+			CASEELSE
+				LOCAL:9 = 0
+		ENDSELECT
+
+		;指定の条件でランダムキャラを作成
+		CALL CREATE_RANDOM_CHARA(LOCAL:6, LOCAL:8, -1, LOCAL:9)
+		IF RESULT >= 0
+			SETCOLOR カラー_注意
+			PRINTFORML %ANAME(RESULT)%的%ANAME(GET_COUNTRY_BOSS(ARG:0))%被登用了
+			RESETCOLOR
+			CALL CHANGE_COUNTRY(RESULT, ARG:0)
+		ENDIF
+	ENDIF
+ENDIF
+
+;-------------------------
+;士官を募る
+;-------------------------
+@RECRUIT_RANDOM_CHARA
+#DIM hold = -1
+#DIM showingHold = 0
+#DIM FIRST_LINE
+LOCAL:10 = 0
+LOCAL:11 = 0
+hold = -1
+showingHold = 0
+
+CALL SINGLE_DRAWLINE
+PRINTL 募集新的士官
+PRINTL 请设定要寻找的人材
+CALL SINGLE_DRAWLINE
+PRINTL ～募集要项～
+
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP
+
+PRINTL ◆寻找的人材
+PRINT    
+CALL PRINT_SELECT_BUTTON(" 10{多    能}", 10, LOCAL:10 == 0)
+CALL PRINT_SELECT_BUTTON(" 11{武    官}", 11, LOCAL:10 == 1)
+CALL PRINT_SELECT_BUTTON(" 12{军    师}", 12, LOCAL:10 == 2)
+CALL PRINT_SELECT_BUTTON(" 13{政 务 官}", 13, LOCAL:10 == 3)
+CALL PRINT_SELECT_BUTTON(" 14{偶    像}", 14, LOCAL:10 == 4)
+CALL PRINT_SELECT_BUTTON(" 15{料 理 人}", 15, LOCAL:10 == 5)
+PRINTL 
+PRINTL 
+
+PRINTL ◆性别是
+PRINT    
+CALL PRINT_SELECT_BUTTON(" 20{不    限}", 20, LOCAL:11 == 0)
+CALL PRINT_SELECT_BUTTON(" 21{男    性}", 21, LOCAL:11 == 1)
+CALL PRINT_SELECT_BUTTON(" 22{女    性}", 22, LOCAL:11 == 2)
+CALL PRINT_SELECT_BUTTON(" 23{女    双}", 23, LOCAL:11 == 3)
+CALL PRINT_SELECT_BUTTON(" 23{男    双}", 24, LOCAL:11 == 4)
+CALL PRINT_SELECT_BUTTON(" 24{男 之 娘}", 25, LOCAL:11 == 5)
+CALL PRINT_SELECT_BUTTON(" 24{男 娘 双}", 26, LOCAL:11 == 6)
+
+PRINTL 
+PRINTL
+PRINTL ◆名字是
+PRINT    
+CALL PRINT_SELECT_BUTTON(" 30{和    名}", 30, LOCAL:13 == 0)
+CALL PRINT_SELECT_BUTTON(" 31{洋    风}", 31, LOCAL:13 == 1)
+CALL PRINT_SELECT_BUTTON(" 32{中    华}", 32, LOCAL:13 == 2)
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "  0[以这些条件募集]", 0
+PRINTL 
+PRINTBUTTON "  1[取消]", 1
+PRINTL 
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 1
+	REDRAW 1
+	RETURN 0
+ELSEIF RESULT >= 10 && RESULT <= 15 && LOCAL:10 != RESULT - 10
+	LOCAL:10 = RESULT - 10
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT >= 20 && RESULT <= 26 && LOCAL:11 != RESULT - 20
+	LOCAL:11 = RESULT - 20
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT >= 30 && RESULT <= 32 && LOCAL:13 != RESULT - 30
+	LOCAL:13 = RESULT - 30
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT != 0
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+REDRAW 1
+
+LOCAL:0 = GET_COMMANDER_NUM(CFLAG:MASTER:所属)
+
+;君主が[动物耳]or[尻尾]を持つならケモ率高め
+LOCAL:4 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+IF LOCAL:4 >= 0 && (TALENT:(LOCAL:4):动物耳 || TALENT:(LOCAL:4):尾巴)
+	LOCAL:5 = 75
+ELSE
+	LOCAL:5 = 1
+ENDIF
+
+$INPUT_LOOP_NEWCHARA
+
+;指定の条件でランダムキャラを作成
+CALL CREATE_RANDOM_CHARA(LOCAL:5, LOCAL:10, LOCAL:11 - 1, LOCAL:13)
+LOCAL:2 = RESULT
+
+;士官の作成に失败した场合
+IF LOCAL:2 < 0
+	PRINTW 很遗憾没有找到想要的士官…
+
+;成功
+ELSE
+	CALL SINGLE_DRAWLINE
+	PRINTFORML %ANAME(LOCAL:2)%要求成为士官
+
+	$INPUT_LOOP_SELECT
+
+	;SHOW_INFOの初期画面を基本情报にする
+	FLAG:能力表示モード = 0
+
+	;キャラの情报を表示
+	CALL SINGLE_DRAWLINE
+	CALL SHOW_INFO(LOCAL:2)
+	CALL SINGLE_DRAWLINE
+
+	PRINTBUTTON "[登用这个角色]", 0
+	PRINT    
+	PRINTBUTTON "[探索其他角色]", 1
+	PRINT    
+	IF hold == -1
+	ELSEIF showingHold
+		PRINTBUTTON "[前进]", 2
+	ELSE
+		PRINTBUTTON "[取消]", 2
+	ENDIF
+
+	PRINT    
+	PRINTBUTTON "[中止]", 9
+	PRINTL 
+
+	$INPUT_LOOP_TREAT
+	INPUT
+
+	IF RESULT == 0
+		CALL CHANGE_COUNTRY(LOCAL:2, CFLAG:MASTER:所属)
+		PRINTFORMW %ANAME(LOCAL:2)%成为了我国的士官
+		IF hold != -1
+			CALL DELETE_CHARA(hold)
+		ENDIF
+		;このターンにおける登用济みフラグをON
+		SHOP_TIME = CALC_SHOP_TIME()
+		BEGIN TURNEND
+		RETURN 1
+	ELSEIF RESULT == 1
+		IF hold != -1
+			;いらないキャラを削除
+			CALL DELETE_CHARA(hold)
+		ENDIF
+		hold = CHARANUM - 1
+		showingHold = 0
+		GOTO INPUT_LOOP_NEWCHARA
+	ELSEIF RESULT == 2
+		IF showingHold
+			showingHold = 0
+		ELSE
+			showingHold = 1
+		ENDIF
+			;スワップ
+		LOCAL:21 = hold
+		hold    = LOCAL:2
+		LOCAL:2 = LOCAL:21
+		GOTO INPUT_LOOP_SELECT
+	ELSEIF RESULT == 9
+		;PRINTW 今回は登用を见送ることにしました
+		;作成したキャラを削除
+		CALL DELETE_CHARA(CHARANUM - 1)
+		IF hold != -1
+			CALL DELETE_CHARA(CHARANUM - 1)
+		ENDIF
+	ELSE
+		GOTO INPUT_LOOP_TREAT
+	ENDIF
+ENDIF
+
+RETURN 0

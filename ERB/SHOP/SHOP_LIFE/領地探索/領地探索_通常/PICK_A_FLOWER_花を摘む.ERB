@@ -1,0 +1,46 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_PICK_A_FLOWER_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_PICK_A_FLOWER_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_PICK_A_FLOWER(对象)
+#DIM 对象
+PRINTFORML 在路边绽放着漂亮的花
+PRINTFORML 那引人注目的景象相当难得、所以忍不住想摘一朵
+
+PRINTL
+CALL ASK_MULTI("红色的花朵", "蓝色的花朵", "黄色的花朵")
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 摘了一朵红色的花、闻一闻它的香味
+		PRINTFORMW ……突然感觉身体有种微微发热的异状
+		CALL PRINT_ADD_EXP(对象, "性技经验值", RAND:8 + 1, 1)
+	CASE 1
+		PRINTFORML 摘了一朵蓝色的花、闻一闻它的香味
+		PRINTFORMW ……突然感觉到被一股强烈的睡意侵袭、没有抵抗的当场倒在地上了
+		PRINTFORML …醒过来的时候已经是傍晚了
+		PRINTFORML 一边摸着昏沈的头一边检查身体、没有发现什么异状
+		PRINTFORMW 但是钱包却遗失了
+		LOCAL = MIN(MONEY, 3000)
+		;MONEY -= LOCAL
+		CALL ADD_MONEY(-1*(LOCAL))
+		CALL ICPRINT(@"失去了{LOCAL}金", "L", カラー_注意)
+	CASE 2
+		PRINTFORML 摘了一朵黄色的花、闻一闻它的香味
+		PRINTFORMW ……脑袋变得很清醒、感觉非常舒服
+		CALL PRINT_ADD_EXP(对象, "知略经验值",RAND:80 + 10, 1)
+ENDSELECT
+RETURN 1

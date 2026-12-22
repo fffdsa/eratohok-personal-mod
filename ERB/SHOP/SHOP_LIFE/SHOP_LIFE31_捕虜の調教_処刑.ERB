@@ -1,0 +1,1493 @@
+﻿;-------------------------------------------------
+;「捕虏の调教」处刑(处刑扩张パッチ)大幅改变・加笔
+;-------------------------------------------------
+@EXECUTION(ARG:0)
+#DIM 妊妇フラグ
+#DIM 选择番号
+#DIM FIRST_LINE
+IF TALENT:(ARG:0):妊娠 == 1
+	妊妇フラグ = 1
+ENDIF
+
+;主人公の场合とそれ以外の时は处理を分ける
+;主人公の场合は选择肢を表示せず、记念品も入手しない
+IF ARG:0 == MASTER
+	IF CFLAG:(ARG:0):行动不能状态 == 行动不能_子供 && IS_MALE(ARG:0)
+		选择番号 = RAND:4 + 10
+	ELSEIF TALENT:(ARG:0):性别 == 4 || TALENT:(ARG:0):性别 == 5
+		选择番号 = RAND:4 + 20
+	ELSEIF IS_MALE(ARG:0)
+		选择番号 = RAND:3 + 30
+	ELSEIF CFLAG:(ARG:0):行动不能状态 == 行动不能_子供
+		选择番号 = RAND:5 + 40
+	ELSE
+		选择番号 = RAND:5 + 50
+	ENDIF
+
+ELSEIF CFLAG:(ARG:0):行动不能状态 == 行动不能_子供 && IS_MALE(ARG:0)
+	$INPUT_LOOP1
+	FIRST_LINE = LINECOUNT
+	CALL SINGLE_DRAWLINE
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 1, 7)
+	[IF_DEBUG]
+		PRINT 子供
+	[ENDIF]
+	PRINTFORML 要以怎样的方式处刑？
+	;TranslatedMark どのような形で处刑しますか？
+	PRINTL [100] 磔刑
+	;TranslatedMark [100] 磔にする
+	PRINTL [101] 调教成为性奴隶，任意蹂躏
+	;TranslatedMark [101] 性奴隶に堕として好きに使わせる
+	PRINTL [102] 让他的男根变得超敏感
+	;TranslatedMark [102] 男根を超感度にする
+	PRINTL [103] 送给民众
+	;TranslatedMark [103] 払い下げる
+	PRINTL [109] 绞刑
+	;TranslatedMark [109] 缚り首にする
+	CALL SINGLE_DRAWLINE
+	SELECTCASE 选择番号
+		CASE 110
+			PRINTL 磔刑
+			;TranslatedMark 「磔にする」
+			PRINTL 说明：将对象绑在十字架上，悬挂在街上的广场上
+			;TranslatedMark 说明：对象を磔にして、街の広场で掲げる
+			PRINTL 　　　获得纪念品「十字架像」(复活可能)
+			;TranslatedMark 记念品「磔刑像」(复活可能)を取得する
+			PRINTL 　　　在导入从属国补丁后，可以在「外务省」的「特殊区划」中使用
+			;TranslatedMark 从属国パッチ导入时、「外务省」の「特殊区画」で使用可能
+			PRINTBUTTON "[处刑]", 0
+			;TranslatedMark "[处刑する]", 0
+		CASE 111
+			PRINTL 「调教成为性奴隶，任意蹂躏」
+			;TranslatedMark 「性奴隶に堕として好きに使わせる」
+			PRINTL 说明：将对象贬为性奴隶，给士兵慰安
+			;TranslatedMark 说明：对象を性奴隶に堕として、兵士に慰安させる
+			PRINTL 　　　取得纪念品「性奴隶」（复活可能）
+			;TranslatedMark 记念品「性奴隶」(复活可能)を取得する
+			PRINTL 　　　在导入从属国补丁后，可以在「外务省」的「特殊区划」中使用
+			;TranslatedMark 从属国パッチ导入时、「外务省」の「特殊区画」で使用可能
+			PRINTBUTTON "[处刑]", 1
+			;TranslatedMark "[处刑する]", 1
+		CASE 112
+			PRINTL 「使男根变得超敏感」
+			;TranslatedMark 「男根を超感度にする」
+			PRINTL 说明：是对象以阴茎常时发情的状态被监禁
+			;TranslatedMark 说明：对象のペニスを常时发情させ、监禁する
+			PRINTL 　　　获得纪念品「射精地狱」(复活可能)
+			;TranslatedMark 记念品「射精地狱」(复活可能)を取得する
+			PRINTL 　　　在导入从属国补丁后，可以在「外务省」的「特殊区划」中使用
+			;TranslatedMark 从属国パッチ导入时、「外务省」の「特殊区画」で使用可能
+			PRINTBUTTON "[处刑]", 2
+			;TranslatedMark "[处刑する]", 2
+		CASE 113
+			PRINTL 「送给民众」
+			;TranslatedMark 「払い下げる」
+			PRINTL 说明：将对象在街上的广场公开凌辱后，赠送给居民
+			;TranslatedMark 说明：对象を街の広场で公开凌辱した后、住民へ払い下げる
+			PRINTL 　　　获得国家资金1000
+			;TranslatedMark 国家资金1000を取得する
+			PRINTBUTTON "[处刑]",3
+			;TranslatedMark "[处刑する]", 3
+		CASE 119
+			PRINTL 「绞刑」
+			;TranslatedMark 「缚り首にする」
+			PRINTL 说明：将对象处以绞刑后，将遗体特殊处理
+			;TranslatedMark 说明：对象を绞首刑に处した后、亡骸を剥制にする
+			PRINT 　　　纪念品「标本」
+			;TranslatedMark 记念品「剥制」
+			SETCOLOR カラー_注意
+			PRINT （无法苏生）
+			;TranslatedMark (苏生不能)
+			RESETCOLOR
+			PRINTL 取得
+			;TranslatedMark を取得する
+			PRINTBUTTON "[处刑]", 9
+			;TranslatedMark "[处刑する]", 9
+	ENDSELECT
+
+	INPUT
+
+	选择番号 = RESULT + 10
+	IF (RESULT > 3 || RESULT < 0) && RESULT != 9
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO INPUT_LOOP1
+	ENDIF
+ELSEIF TALENT:(ARG:0):性别 == 4 || TALENT:(ARG:0):性别 == 5
+	$INPUT_LOOP2
+	FIRST_LINE = LINECOUNT
+	CALL SINGLE_DRAWLINE
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 1, 7)
+	PRINTFORML 要以怎样的方式处刑？
+	;TranslatedMark どのような形で处刑しますか？
+	PRINTL [100] 磔刑
+	;TranslatedMark [100] 磔にする
+	PRINTL [101] 调教成为性奴隶，任意蹂躏
+	;TranslatedMark [101] 性奴隶に堕として好きに使わせる
+	PRINTL [102] 让他的男根变得超敏感
+	;TranslatedMark [102] 男根を超感度にする
+	PRINTL [103] 送给民众
+	;TranslatedMark [103] 払い下げる
+	PRINTL [109] 绞刑
+	;TranslatedMark [109] 缚り首にする
+	CALL SINGLE_DRAWLINE
+	SELECTCASE 选择番号
+		CASE 120
+			PRINTL 磔刑
+			;TranslatedMark 「磔にする」
+			PRINTL 说明：将对象绑在十字架上，悬挂在街上的广场上
+			;TranslatedMark 说明：对象を磔にして、街の広场で掲げる
+			PRINTL 　　　获得纪念品「十字架像」(复活可能)
+			;TranslatedMark 记念品「磔刑像」(复活可能)を取得する
+			PRINTL 　　　在导入从属国补丁后，可以在「外务省」的「特殊区划」中使用
+			;TranslatedMark 从属国パッチ导入时、「外务省」の「特殊区画」で使用可能
+			PRINTBUTTON "[处刑]", 0
+			;TranslatedMark "[处刑する]", 0
+		CASE 121
+			PRINTL 「调教成为性奴隶，任意蹂躏」
+			;TranslatedMark 「性奴隶に堕として好きに使わせる」
+			PRINTL 说明：将对象贬为性奴隶，给士兵慰安
+			;TranslatedMark 说明：对象を性奴隶に堕として、兵士に慰安させる
+			PRINTL 　　　取得纪念品「性奴隶」（复活可能）
+			;TranslatedMark 记念品「性奴隶」(复活可能)を取得する
+			PRINTL 　　　在导入从属国补丁后，可以在「外务省」的「特殊区划」中使用
+			;TranslatedMark 从属国パッチ导入时、「外务省」の「特殊区画」で使用可能
+			PRINTBUTTON "[处刑]", 1
+			;TranslatedMark "[处刑する]", 1
+		CASE 122
+			PRINTL 「使男根变得超敏感」
+			;TranslatedMark 「男根を超感度にする」
+			PRINTL 说明：是对象以阴茎常时发情的状态被监禁
+			;TranslatedMark 说明：对象のペニスを常时发情させ、监禁する
+			PRINTL 　　　获得纪念品「射精地狱」(复活可能)
+			;TranslatedMark 记念品「射精地狱」(复活可能)を取得する
+			PRINTL 　　　在导入从属国补丁后，可以在「外务省」的「特殊区划」中使用
+			;TranslatedMark 从属国パッチ导入时、「外务省」の「特殊区画」で使用可能
+			PRINTBUTTON "[处刑]", 2
+			;TranslatedMark "[处刑する]", 2
+		CASE 123
+			PRINTL 「送给民众」
+			;TranslatedMark 「払い下げる」
+			PRINTL 说明：将对象在街上的广场公开凌辱后，赠送给居民
+			;TranslatedMark 说明：对象を街の広场で公开凌辱した后、住民へ払い下げる
+			PRINTL 　　　取得国家资金500
+			;TranslatedMark 国家资金500を取得する
+			PRINTBUTTON "[处刑]",3
+			;TranslatedMark "[处刑する]", 3
+		CASE 129
+			PRINTL 「绞刑」
+			;TranslatedMark 「缚り首にする」
+			PRINTL 说明：将对象处以绞刑后，将遗体特殊处理
+			;TranslatedMark 说明：对象を绞首刑に处した后、亡骸を剥制にする
+			PRINT 　　　纪念品「标本」
+			;TranslatedMark 记念品「剥制」
+			SETCOLOR カラー_注意
+			PRINT （无法苏生）
+			;TranslatedMark (苏生不能)
+			RESETCOLOR
+			PRINTL 取得
+			;TranslatedMark を取得する
+			PRINTBUTTON "[处刑]", 9
+			;TranslatedMark "[处刑する]", 9
+	ENDSELECT
+
+	INPUT
+
+	选择番号 = RESULT + 20
+	IF (RESULT > 3 || RESULT < 0) && RESULT != 9
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO INPUT_LOOP2
+	ENDIF
+ELSEIF IS_MALE(ARG:0)
+
+	$INPUT_LOOP3
+	FIRST_LINE = LINECOUNT
+	CALL SINGLE_DRAWLINE
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 1, 7)
+	PRINTFORML 要以怎样的方式处刑？
+	;TranslatedMark どのような形で处刑しますか？
+	PRINTL [100] 磔刑
+	;TranslatedMark [100] 磔にする
+	PRINTL [101] 调教成为性奴隶，任意蹂躏
+	;TranslatedMark [101] 性奴隶に堕として好きに使わせる
+	PRINTL [102] 让他的男根变得超敏感
+	;TranslatedMark [102] 男根を超感度にする
+	PRINTL [109] 绞刑
+	;TranslatedMark [109] 缚り首にする
+	CALL SINGLE_DRAWLINE
+	SELECTCASE 选择番号
+		CASE 130
+			PRINTL 磔刑
+			;TranslatedMark 「磔にする」
+			PRINTL 说明：将对象绑在十字架上，悬挂在街上的广场上
+			;TranslatedMark 说明：对象を磔にして、街の広场で掲げる
+			PRINTL 　　　获得纪念品「十字架像」(复活可能)
+			;TranslatedMark 记念品「磔刑像」(复活可能)を取得する
+			PRINTL 　　　在导入从属国补丁后，可以在「外务省」的「特殊区划」中使用
+			;TranslatedMark 从属国パッチ导入时、「外务省」の「特殊区画」で使用可能
+			PRINTBUTTON "[处刑]", 0
+			;TranslatedMark "[处刑する]", 0
+		CASE 131
+			PRINTL 「调教成为性奴隶，任意蹂躏」
+			;TranslatedMark 「性奴隶に堕として好きに使わせる」
+			PRINTL 说明：将对象贬为性奴隶，给士兵慰安
+			;TranslatedMark 说明：对象を性奴隶に堕として、兵士に慰安させる
+			PRINTL 　　　取得纪念品「性奴隶」（复活可能）
+			;TranslatedMark 记念品「性奴隶」(复活可能)を取得する
+			PRINTL 　　　在导入从属国补丁后，可以在「外务省」的「特殊区划」中使用
+			;TranslatedMark 从属国パッチ导入时、「外务省」の「特殊区画」で使用可能
+			PRINTBUTTON "[处刑]", 1
+			;TranslatedMark "[处刑する]", 1
+		CASE 132
+			PRINTL 「使男根变得超敏感」
+			;TranslatedMark 「男根を超感度にする」
+			PRINTL 说明：是对象以阴茎常时发情的状态被监禁
+			;TranslatedMark 说明：对象のペニスを常时发情させ、监禁する
+			PRINTL 　　　获得纪念品「射精地狱」(复活可能)
+			;TranslatedMark 记念品「射精地狱」(复活可能)を取得する
+			PRINTL 　　　在导入从属国补丁后，可以在「外务省」的「特殊区划」中使用
+			;TranslatedMark 从属国パッチ导入时、「外务省」の「特殊区画」で使用可能
+			PRINTBUTTON "[处刑]", 2
+			;TranslatedMark "[处刑する]", 2
+		CASE 139
+			PRINTL 「绞刑」
+			;TranslatedMark 「缚り首にする」
+			PRINTL 说明：将对象处以绞刑后，将遗体特殊处理
+			;TranslatedMark 说明：对象を绞首刑に处した后、亡骸を剥制にする
+			PRINT 　　　纪念品「标本」
+			;TranslatedMark 记念品「剥制」
+			SETCOLOR カラー_注意
+			PRINT （无法苏生）
+			;TranslatedMark (苏生不能)
+			RESETCOLOR
+			PRINTL 取得
+			;TranslatedMark を取得する
+			PRINTBUTTON "[处刑]", 9
+			;TranslatedMark "[处刑する]", 9
+	ENDSELECT
+
+	INPUT
+
+	选择番号 = RESULT + 30
+	IF (RESULT > 2 || RESULT < 0) && RESULT != 9
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO INPUT_LOOP3
+	ENDIF
+ELSEIF CFLAG:(ARG:0):行动不能状态 == 行动不能_子供
+	$INPUT_LOOP4
+	FIRST_LINE = LINECOUNT
+	CALL SINGLE_DRAWLINE
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 1, 7)
+	[IF_DEBUG]
+		PRINT 子供
+		PRINTFORM {CFLAG:(ARG:0):行动不能状态}
+	[ENDIF]
+	PRINTFORML 要以怎样的方式处刑？
+	;TranslatedMark どのような形で处刑しますか？
+	PRINTL [100] 磔刑
+	;TranslatedMark [100] 磔にする
+	PRINTL [101] 调教成为性奴隶，任意蹂躏
+	;TranslatedMark [101] 性奴隶に堕として好きに使わせる
+	IF HAS_PENIS(ARG:0)
+		PRINTL [102] 让他的男根变得超敏感
+		;TranslatedMark [102] 男根を超感度にする
+	ELSE
+		PRINTL [102] 生出超敏感的男根
+		;TranslatedMark [102] 超感度の男根を生やす
+	ENDIF
+	PRINTL [103] 送给民众
+	;TranslatedMark [103] 払い下げる
+	PRINTL [104]做成肉便器
+	;TranslatedMark [104] 肉便器にする
+	PRINTL [109] 绞刑
+	;TranslatedMark [109] 缚り首にする
+	CALL SINGLE_DRAWLINE
+	SELECTCASE 选择番号
+		CASE 140
+			PRINTL 磔刑
+			;TranslatedMark 「磔にする」
+			PRINTL 说明：将对象绑在十字架上，悬挂在街上的广场上
+			;TranslatedMark 说明：对象を磔にして、街の広场で掲げる
+			PRINTL 　　　获得纪念品「十字架像」(复活可能)
+			;TranslatedMark 记念品「磔刑像」(复活可能)を取得する
+			PRINTL 　　　在导入从属国补丁后，可以在「外务省」的「特殊区划」中使用
+			;TranslatedMark 从属国パッチ导入时、「外务省」の「特殊区画」で使用可能
+			PRINTBUTTON "[处刑]", 0
+			;TranslatedMark "[处刑する]", 0
+		CASE 141
+			PRINTL 「调教成为性奴隶，任意蹂躏」
+			;TranslatedMark 「性奴隶に堕として好きに使わせる」
+			PRINTL 说明：将对象贬为性奴隶，给士兵慰安
+			;TranslatedMark 说明：对象を性奴隶に堕として、兵士に慰安させる
+			PRINTL 　　　取得纪念品「性奴隶」（复活可能）
+			;TranslatedMark 记念品「性奴隶」(复活可能)を取得する
+			PRINTL 　　　在导入从属国补丁后，可以在「外务省」的「特殊区划」中使用
+			;TranslatedMark 从属国パッチ导入时、「外务省」の「特殊区画」で使用可能
+			PRINTBUTTON "[处刑]", 1
+			;TranslatedMark "[处刑する]", 1
+		CASE 142
+			PRINTL 「生出超敏感的男根」
+			;TranslatedMark 「超感度の男根を生やす」
+			PRINTL 说明：是对象以阴茎常时发情的状态被监禁
+			;TranslatedMark 说明：对象のペニスを常时发情させ、监禁する
+			PRINTL 　　　获得纪念品「射精地狱」(复活可能)
+			;TranslatedMark 记念品「射精地狱」(复活可能)を取得する
+			PRINTL 　　　在导入从属国补丁后，可以在「外务省」的「特殊区划」中使用
+			;TranslatedMark 从属国パッチ导入时、「外务省」の「特殊区画」で使用可能
+			PRINTBUTTON "[处刑]", 2
+			;TranslatedMark "[处刑する]", 2
+		CASE 143
+			PRINTL 「送给民众」
+			;TranslatedMark 「払い下げる」
+			PRINTL 说明：将对象在街上的广场公开凌辱后，赠送给居民
+			;TranslatedMark 说明：对象を街の広场で公开凌辱した后、住民へ払い下げる
+			PRINTL 　　　获得国家资金1000
+			;TranslatedMark 国家资金1000を取得する
+			PRINTBUTTON "[处刑]",3
+			;TranslatedMark "[处刑する]", 3
+		CASE 144
+			PRINTL 「做成肉便器」
+			;TranslatedMark 「肉便器にする」
+			PRINTL 说明：把对象作为生殖士兵的母体…表面是这种说法，实质上是堕落为性奴隶
+			;TranslatedMark 说明：对象を兵士を养殖する母胎として利用…の名目で性奴隶に堕とす
+			PRINTL 　　　取得纪念品「肉便器」(复活可能)
+			;TranslatedMark 记念品「肉便器」(复活可能)を取得する
+			PRINTL 　　　在导入从属国补丁后，可以在「外务省」的「特殊区划」中使用
+			;TranslatedMark 从属国パッチ导入时、「外务省」の「特殊区画」で使用可能
+			PRINTBUTTON "[处刑]", 4
+			;TranslatedMark "[处刑する]", 4
+		CASE 149
+			PRINTL 「绞刑」
+			;TranslatedMark 「缚り首にする」
+			PRINTL 说明：将对象处以绞刑后，将遗体特殊处理
+			;TranslatedMark 说明：对象を绞首刑に处した后、亡骸を剥制にする
+			PRINT 　　　纪念品「标本」
+			;TranslatedMark 记念品「剥制」
+			SETCOLOR カラー_注意
+			PRINT （无法苏生）
+			;TranslatedMark (苏生不能)
+			RESETCOLOR
+			PRINTL 取得
+			;TranslatedMark を取得する
+			PRINTBUTTON "[处刑]", 9
+			;TranslatedMark "[处刑する]", 9
+	ENDSELECT
+
+	INPUT
+
+	选择番号 = RESULT + 40
+	IF (RESULT > 4 || RESULT < 0) && RESULT != 9
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO INPUT_LOOP4
+	ENDIF
+
+ELSE
+	$INPUT_LOOP5
+	FIRST_LINE = LINECOUNT
+	CALL SINGLE_DRAWLINE
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 1, 7)
+	PRINTFORML 要以怎样的方式处刑？
+	;TranslatedMark どのような形で处刑しますか？
+	PRINTL [100] 磔刑
+	;TranslatedMark [100] 磔にする
+	PRINTL [101] 调教成为性奴隶，任意蹂躏
+	;TranslatedMark [101] 性奴隶に堕として好きに使わせる
+	IF HAS_PENIS(ARG:0)
+		PRINTL [102] 让他的男根变得超敏感
+		;TranslatedMark [102] 男根を超感度にする
+	ELSE
+		PRINTL [102] 生出超敏感的男根
+		;TranslatedMark [102] 超感度の男根を生やす
+	ENDIF
+	PRINTL [103] 送给民众
+	;TranslatedMark [103] 払い下げる
+	PRINTL [104]做成肉便器
+	;TranslatedMark [104] 肉便器にする
+	PRINTL [109] 绞刑
+	;TranslatedMark [109] 缚り首にする
+	CALL SINGLE_DRAWLINE
+	SELECTCASE 选择番号
+		CASE 150
+			PRINTL 磔刑
+			;TranslatedMark 「磔にする」
+			PRINTL 说明：将对象绑在十字架上，悬挂在街上的广场上
+			;TranslatedMark 说明：对象を磔にして、街の広场で掲げる
+			PRINTL 　　　获得纪念品「十字架像」(复活可能)
+			;TranslatedMark 记念品「磔刑像」(复活可能)を取得する
+			PRINTL 　　　在导入从属国补丁后，可以在「外务省」的「特殊区划」中使用
+			;TranslatedMark 从属国パッチ导入时、「外务省」の「特殊区画」で使用可能
+			PRINTBUTTON "[处刑]", 0
+			;TranslatedMark "[处刑する]", 0
+		CASE 151
+			PRINTL 「调教成为性奴隶，任意蹂躏」
+			;TranslatedMark 「性奴隶に堕として好きに使わせる」
+			PRINTL 说明：将对象贬为性奴隶，给士兵慰安
+			;TranslatedMark 说明：对象を性奴隶に堕として、兵士に慰安させる
+			PRINTL 　　　取得纪念品「性奴隶」（复活可能）
+			;TranslatedMark 记念品「性奴隶」(复活可能)を取得する
+			PRINTL 　　　在导入从属国补丁后，可以在「外务省」的「特殊区划」中使用
+			;TranslatedMark 从属国パッチ导入时、「外务省」の「特殊区画」で使用可能
+			PRINTBUTTON "[处刑]", 1
+			;TranslatedMark "[处刑する]", 1
+		CASE 152
+			PRINTL 「生出超敏感的男根」
+			;TranslatedMark 「超感度の男根を生やす」
+			PRINTL 说明：是对象以阴茎常时发情的状态被监禁
+			;TranslatedMark 说明：对象のペニスを常时发情させ、监禁する
+			PRINTL 　　　获得纪念品「射精地狱」(复活可能)
+			;TranslatedMark 记念品「射精地狱」(复活可能)を取得する
+			PRINTL 　　　在导入从属国补丁后，可以在「外务省」的「特殊区划」中使用
+			;TranslatedMark 从属国パッチ导入时、「外务省」の「特殊区画」で使用可能
+			PRINTBUTTON "[处刑]", 2
+			;TranslatedMark "[处刑する]", 2
+		CASE 153
+			PRINTL 「送给民众」
+			;TranslatedMark 「払い下げる」
+			PRINTL 说明：将对象在街上的广场公开凌辱后，赠送给居民
+			;TranslatedMark 说明：对象を街の広场で公开凌辱した后、住民へ払い下げる
+			PRINTL 　　　取得国家资金500
+			;TranslatedMark 国家资金500を取得する
+			PRINTBUTTON "[处刑]",3
+			;TranslatedMark "[处刑する]", 3
+		CASE 154
+			PRINTL 「做成肉便器」
+			;TranslatedMark 「肉便器にする」
+			PRINTL 说明：将对象作为繁殖士兵的母体
+			;TranslatedMark 说明：对象を兵士を养殖する母胎として利用する
+			PRINTL 　　　取得纪念品「肉便器」(复活可能)
+			;TranslatedMark 记念品「肉便器」(复活可能)を取得する
+			PRINTL 　　　在导入从属国补丁后，可以在「外务省」的「特殊区划」中使用
+			;TranslatedMark 从属国パッチ导入时、「外务省」の「特殊区画」で使用可能
+			PRINTBUTTON "[处刑]", 4
+			;TranslatedMark "[处刑する]", 4
+		CASE 159
+			PRINTL 「绞刑」
+			;TranslatedMark 「缚り首にする」
+			PRINTL 说明：将对象处以绞刑后，将遗体特殊处理
+			;TranslatedMark 说明：对象を绞首刑に处した后、亡骸を剥制にする
+			PRINT 　　　纪念品「标本」
+			;TranslatedMark 记念品「剥制」
+			SETCOLOR カラー_注意
+			PRINT （无法苏生）
+			;TranslatedMark (苏生不能)
+			RESETCOLOR
+			PRINTL 取得
+			;TranslatedMark を取得する
+			PRINTBUTTON "[处刑]", 9
+			;TranslatedMark "[处刑する]", 9
+	ENDSELECT
+
+	INPUT
+
+	选择番号 = RESULT + 50
+	IF (RESULT > 4 || RESULT < 0) && RESULT != 9
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO INPUT_LOOP5
+	ENDIF
+ENDIF
+
+IF 选择番号 != 19 && 选择番号 != 29 && 选择番号 != 39 && 选择番号 != 49 && 选择番号 != 59
+	PRINTFORML
+	PRINTFORML
+	CALL KOJO_EVENT(ARG:0, 342)
+	PRINTFORML ……………………
+	PRINTFORML ……
+	PRINTFORMW
+ENDIF
+
+IF 选择番号 == 11
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 2, 5)
+	SELECTCASE RAND:3
+		CASE 0
+			PRINTFORML 昏暗的房间中、传来了男女之间交合的水声、呻吟娇喘声……
+			;TranslatedMark 暗い部屋の中、男女の交わりの音と娇声、うめき声が响いている……
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%、被「使用」来发泄女官的性欲
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%が、性欲をもてあました女官达に「使われて」いるのだ
+			PRINTFORML %ANAME(ARG:0)%还没有迎来遗精，女官们就给他喂了药，给了他超强的性欲
+			;TranslatedMark %ANAME(ARG:0)%はまだ精通を迎えていない。女官达が饮ませた药が、彼に超常的な性欲を与えているのだ
+			PRINTFORML 跨坐在他身上的女官用力按住了他的腰，%ANAME(ARG:0)%再一次达到了高潮…
+			;TranslatedMark 彼の上に跨がった女官がぐりぐりと腰を押しつけると、%ANAME(ARG:0)%はわけも分からないまままた达した…
+		CASE 1
+			PRINTFORML 昏暗的房间中、传来了少年的呻吟声和女人们的欢笑声……
+			;TranslatedMark 暗い部屋の中、少年のうめき声、女达の笑い声が响いている……
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%、被「使用」来发泄女官积累起来的闷气
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%は、女官达の郁愤晴らしに「使われて」いるのだ
+			PRINTFORML %ANAME(ARG:0)%粗暴的喘息着、把自己束缚在墙上的锁链摇晃着发出了响声
+			;TranslatedMark %ANAME(ARG:0)%は荒い呼吸をしながら、自らを壁に缚り付ける锁をじゃらじゃらと鸣らしている
+			PRINTFORML 那个未成熟的阴茎勃起得很厉害。女官们给他吃的药，使他的性欲异常高涨
+			;TranslatedMark その未熟なペニスはひどく勃起している。女官达が饮ませた药が、彼の性欲を异常に高めているのだ
+			PRINTFORML 女官们一边用让人无法达到高潮的绝妙手法玩弄着他的阴茎，一边嘲笑他的浅薄……
+			;TranslatedMark 女官达は绝顶できない绝妙なラインで彼のペニスを弄びながら、その浅ましさを嘲笑った……
+		CASE 2
+			PRINTFORML 暗的房间中、回荡着少年的尖叫声和女人们的欢笑声……
+			;TranslatedMark 暗い部屋の中、少年の绝叫、女达の笑い声が响いている……
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%、被「使用」来发泄女官积累起来的闷气
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%は、女官达の郁愤晴らしに「使われて」いるのだ
+			PRINTFORML 女人笑着摇动着腰，%ANAME(ARG:0)%的菊穴、被与他年龄完全不相称的穿戴式假阴茎插入了
+			;TranslatedMark 女は笑いながら、%ANAME(ARG:0)%に腰を振り立てる。彼の尻穴は、幼さに见合わない太さのペニスバンドを咥え込まされている
+			PRINTFORML 女人不停地进行这活塞运动，发出刺耳的声音，先走汁从他那尚未遗精过的阴茎前端滴落下来
+			;TranslatedMark ぐぶぬぶと闻き苦しい音を立て、女が何度もピストンを缲り返すと、まだ精通を迎えていない彼のペニスからとろとろと潮が零れ落ちる
+			PRINTFORML 被女人爆菊还射精的样子、女官们纷纷嘲笑、一次又一次凌辱着他……
+			;TranslatedMark 女に尻穴を穿たれて潮を吹く惨めな样を、女官达は嘲笑いつつ、彼を何度も陵辱した……
+	ENDSELECT
+	CALL FUCK(ARG:0, "欲望, 性技, 精爱, 性交, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 苦痛快乐, 紧缚, 被虐, 被虐, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出, Ａ扩张", "童贞丧失, Ａ处女丧失, 接吻丧失, CFLAG减少, 性癖取得", 0, "女官", "女官的假阴茎", "女官", "处刑")
+	;TranslatedMark ARG:0, "欲望, 性技, 精爱, 性交, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 苦痛快乐, 紧缚, マゾ, マゾ, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出, Ａ扩张", "童贞丧失, Ａ处女丧失, キス丧失, CFLAG减少, 性癖取得", 0, "女官", "女官のペニスバンド", "女官", "处刑"
+	CALL FUCK(ARG:0, "欲望, 性技, 精爱, 性交, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 苦痛快乐, 紧缚, 被虐, 被虐, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出, Ａ扩张", "童贞丧失, Ａ处女丧失, 接吻丧失, CFLAG减少, 性癖取得", 0, "女官", "女官的假阴茎", "女官", "处刑")
+	;TranslatedMark ARG:0, "欲望, 性技, 精爱, 性交, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 苦痛快乐, 紧缚, マゾ, マゾ, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出, Ａ扩张", "童贞丧失, Ａ处女丧失, キス丧失, CFLAG减少, 性癖取得", 0, "女官", "女官のペニスバンド", "女官", "处刑"
+	CALL FUCK(ARG:0, "欲望, 性技, 精爱, 性交, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 苦痛快乐, 紧缚, 被虐, 被虐, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出, Ａ扩张", "童贞丧失, Ａ处女丧失, 接吻丧失, CFLAG减少, 性癖取得", 0, "女官", "女官的假阴茎", "女官", "处刑")
+	;TranslatedMark ARG:0, "欲望, 性技, 精爱, 性交, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 苦痛快乐, 紧缚, マゾ, マゾ, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出, Ａ扩张", "童贞丧失, Ａ处女丧失, キス丧失, CFLAG减少, 性癖取得", 0, "女官", "女官のペニスバンド", "女官", "处刑"
+	CALL FUCK(ARG:0, "欲望, 性技, 精爱, 性交, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 苦痛快乐, 紧缚, 被虐, 被虐, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出, Ａ扩张", "童贞丧失, Ａ处女丧失, 接吻丧失, CFLAG减少, 性癖取得", 0, "女官", "女官的假阴茎", "女官", "处刑")
+	;TranslatedMark ARG:0, "欲望, 性技, 精爱, 性交, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 苦痛快乐, 紧缚, マゾ, マゾ, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出, Ａ扩张", "童贞丧失, Ａ处女丧失, キス丧失, CFLAG减少, 性癖取得", 0, "女官", "女官のペニスバンド", "女官", "处刑"
+	PRINTL
+	SIF ARG:0 != MASTER
+		CALL GET_GOODS_EXECUTED(ARG:0, 3, 1, 妊妇フラグ)
+ELSEIF 选择番号 == 10
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 2, 7)
+	PRINTFORML 在街道中央的广场中设置的十字架上，回归了出生时装扮的%ANAME(ARG:0)%被高高挂起
+	;TranslatedMark 街の中央広场に设置されたキ字架に、生まれたままの姿の%ANAME(ARG:0)%は高々と掲げられていた
+	PRINTFORML 阴茎形状的长枪，深深地扎进那幼小的屁股里
+	;TranslatedMark そして枪に见立てられた张り型を、その幼い尻穴に深々と突き刺された
+	PRINTFORML 一直持续到%ANAME(ARG:0)%的反应完全消失才停止，贯穿了无数次……
+	;TranslatedMark その后%ANAME(ARG:0)%の反应がなくなるまで、何度も贯かれた……
+	CALL FUCK(ARG:0, "欲望, Ａ, Ａ, 苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, Ａ扩张, Ａ扩张, Ａ扩张, 露出", "Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "假阴茎", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, Ａ, Ａ, 苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, Ａ扩张, Ａ扩张, Ａ扩张, 露出", "Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "张り型", "", "处刑"
+	CALL FUCK(ARG:0, "欲望, Ａ, Ａ, 苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, Ａ扩张, Ａ扩张, Ａ扩张, 露出", "Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "假阴茎", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, Ａ, Ａ, 苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, Ａ扩张, Ａ扩张, Ａ扩张, 露出", "Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "张り型", "", "处刑"
+	CALL FUCK(ARG:0, "欲望, Ａ, Ａ, 苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, Ａ扩张, Ａ扩张, Ａ扩张, 露出", "Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "假阴茎", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, Ａ, Ａ, 苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, Ａ扩张, Ａ扩张, Ａ扩张, 露出", "Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "张り型", "", "处刑"
+	CALL FUCK(ARG:0, "欲望, Ａ, Ａ, 苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, Ａ扩张, Ａ扩张, Ａ扩张, 露出", "Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "假阴茎", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, Ａ, Ａ, 苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, Ａ扩张, Ａ扩张, Ａ扩张, 露出", "Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "张り型", "", "处刑"
+	PRINTL
+	SIF ARG:0 != MASTER
+		CALL GET_GOODS_EXECUTED(ARG:0, 1, 1, 妊妇フラグ)
+ELSEIF 选择番号 == 12
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 2, 5)
+	PRINTFORML 昏暗的房间中、响起了疯狂的娇喘声
+	;TranslatedMark 暗い部屋の中、狂ったような娇声が响いている
+	PRINTFORML 通过「处刑」使阴茎变得超敏感的%ANAME(ARG:0)%一个劲的抚摸着自己幼小的阴茎
+	;TranslatedMark 「处刑」により男根を超感度にされた%ANAME(ARG:0)%が、ひたすら自らの小さなペニスを扱き立てているのだ
+	PRINTFORML 虽然还不知道射精的事，但是这个年龄不应该经受的快感，反复向他传来，丝毫没有减轻的样子
+	;TranslatedMark 未だ射精を知らないそれは、この年齢では知るはずがなかったであろう快乐を何度も彼に传えながら、未だ萎える样子を见せない
+	PRINTFORML 他的背用力地向后仰，还未成熟的阴茎剧烈地跳动着，拼命地想要将绝对射不出来的白浊射出去……
+	;TranslatedMark 彼が大きく背を反らすと、未熟なペニスは激しく律动し、决して出ることのない白浊を必死に送り出そうとした……
+	TALENT:(ARG:0):Ｃ钝感 = 0
+	TALENT:(ARG:0):Ｃ敏感 = 1
+	TALENT:(ARG:0):容易自慰 = 1
+	CALL FUCK(ARG:0, "欲望, 精爱, 被虐, Ｃ, Ｃ, 自慰, 自慰, 苦痛快乐, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+	;TranslatedMark ARG:0, "欲望, 精爱, マゾ, Ｃ, Ｃ, 自慰, 自慰, 苦痛快乐, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+	CALL FUCK(ARG:0, "欲望, 精爱, 被虐, Ｃ, Ｃ, 自慰, 自慰, 苦痛快乐, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+	;TranslatedMark ARG:0, "欲望, 精爱, マゾ, Ｃ, Ｃ, 自慰, 自慰, 苦痛快乐, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+	CALL FUCK(ARG:0, "欲望, 精爱, 被虐, Ｃ, Ｃ, 自慰, 自慰, 苦痛快乐, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+	;TranslatedMark ARG:0, "欲望, 精爱, マゾ, Ｃ, Ｃ, 自慰, 自慰, 苦痛快乐, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+	CALL FUCK(ARG:0, "欲望, 精爱, 被虐, Ｃ, Ｃ, 自慰, 自慰, 苦痛快乐, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+	;TranslatedMark ARG:0, "欲望, 精爱, マゾ, Ｃ, Ｃ, 自慰, 自慰, 苦痛快乐, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+	PRINTL
+	SIF ARG:0 != MASTER
+		CALL GET_GOODS_EXECUTED(ARG:0, 4, 1, 妊妇フラグ)
+ELSEIF 选择番号 == 13
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 2, 7)
+	SELECTCASE RAND:4
+		CASE 0
+			PRINTFORML 在街道的主干道上、军队正在游行
+			;TranslatedMark 街の大通りを、军がパレードしている
+			PRINTFORML 在中心有着全裸被上了枷锁的%ANAME(ARG:0)%
+			;TranslatedMark その中心に、全裸に枷をつけられた%ANAME(ARG:0)%がいた
+			PRINTFORML 街道上的居民们、看见幼小的%ANAME(ARG:0)%现在凄惨的模样开始嘲笑、谩骂、扔石头
+			;TranslatedMark 街の住人达は、まだ幼い%ANAME(ARG:0)%の惨めな姿を嘲笑い、骂倒し、石を投げつける
+			PRINTFORML 之后%ANAME(ARG:0)%交给了街道上的居民们「处理」、用那个肉体补偿他们……
+			;TranslatedMark その后%ANAME(ARG:0)%は街の住人达に「払い下げ」られ、その肉体でもって彼らに偿いをした……
+			CALL FUCK(ARG:0, "欲望, 露出, 露出")
+			CALL FUCK(ARG:0, "欲望, 露出, 露出")
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 童贞丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "市民的阴茎", "市民", "市民", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 童贞丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人", "街の住人", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 童贞丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "市民的阴茎", "市民", "市民", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 童贞丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人", "街の住人", "处刑"
+		CASE 1
+			PRINTFORML 让%ANAME(ARG:0)%站在了街道的中央广场上特设的处刑台上
+			;TranslatedMark 街の中央広场、特设の处刑台の上に、%ANAME(ARG:0)%は立たされていた
+			PRINTFORML 在街道的居民们面前被士兵们轮奸
+			;TranslatedMark そして街の住人皆が见ている前で、兵士达に轮奸された
+			PRINTFORML 街道上的居民们、看见幼小的%ANAME(ARG:0)%现在凄惨的模样开始嘲笑、谩骂、扔石头
+			;TranslatedMark 街の住人达は、まだ幼い%ANAME(ARG:0)%の惨めな姿を嘲笑い、骂倒し、石を投げつける
+			PRINTFORML 之后%ANAME(ARG:0)%交给了街道上的居民们「处理」、用那个肉体补偿他们……
+			;TranslatedMark その后%ANAME(ARG:0)%は街の住人达に「払い下げ」られ、その肉体でもって彼らに偿いをした……
+			CALL FUCK(ARG:0, "欲望, 性技, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 童贞丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "士兵的阴茎", "兵士", "女兵士", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 童贞丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "兵士のペニス", "兵士", "女兵士", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 童贞丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "士兵的阴茎", "兵士", "女兵士", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 童贞丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "兵士のペニス", "兵士", "女兵士", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 童贞丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "市民的阴茎", "市民", "市民", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 童贞丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "街の住人のペニス", "街の住人", "街の住人", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 童贞丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "市民的阴茎", "市民", "市民", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 童贞丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "街の住人のペニス", "街の住人", "街の住人", "处刑"
+		CASE 2
+			PRINTFORML 让%ANAME(ARG:0)%站在了街道的中央广场上特设的处刑台上
+			;TranslatedMark 街の中央広场、特设の处刑台の上に、%ANAME(ARG:0)%は立たされていた
+			PRINTFORML 然后在街道上所有人的注视下，在还不理解是什么意思的情况下被强迫自慰
+			;TranslatedMark そして街の住人皆が见ている前で、その意味もわからないまま自慰を强要された
+			PRINTFORML 街道上的居民们、看见幼小的%ANAME(ARG:0)%现在凄惨的模样开始嘲笑、谩骂、扔石头
+			;TranslatedMark 街の住人达は、まだ幼い%ANAME(ARG:0)%の惨めな姿を嘲笑い、骂倒し、石を投げつける
+			PRINTFORML 之后%ANAME(ARG:0)%交给了街道上的居民们「处理」、用那个肉体补偿他们……
+			;TranslatedMark その后%ANAME(ARG:0)%は街の住人达に「払い下げ」られ、その肉体でもって彼らに偿いをした……
+			CALL FUCK(ARG:0, "欲望, 精爱, 苦痛快乐, Ｃ, Ｂ, 自慰, 露出, 露出, 露出, 被虐, ＢＬ")
+			;TranslatedMark ARG:0, "欲望, 精爱, 苦痛快乐, Ｃ, Ｂ, 自慰, 露出, 露出, 露出, マゾ, ＢＬ"
+			CALL FUCK(ARG:0, "欲望, 精爱, 苦痛快乐, Ｃ, Ｂ, 自慰, 露出, 露出, 露出, 被虐, ＢＬ")
+			;TranslatedMark ARG:0, "欲望, 精爱, 苦痛快乐, Ｃ, Ｂ, 自慰, 露出, 露出, 露出, マゾ, ＢＬ"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 童贞丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "市民的阴茎", "市民", "市民", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 童贞丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人", "街の住人", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 童贞丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "市民的阴茎", "市民", "市民", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 童贞丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人", "街の住人", "处刑"
+		CASE 3
+			PRINTFORML 让%ANAME(ARG:0)%站在了街道的中央广场上特设的处刑台上
+			;TranslatedMark 街の中央広场、特设の处刑台の上に、%ANAME(ARG:0)%は立たされていた
+			PRINTFORML 在街道的居民们面前和狗性交
+			;TranslatedMark そして街の住人皆が见ている前で、犬と性交させられた
+			PRINTFORML 街道上的居民们、看见幼小的%ANAME(ARG:0)%现在凄惨的模样开始嘲笑、谩骂、扔石头
+			;TranslatedMark 街の住人达は、まだ幼い%ANAME(ARG:0)%の惨めな姿を嘲笑い、骂倒し、石を投げつける
+			PRINTFORML 之后%ANAME(ARG:0)%交给了街道上的居民们「处理」、用那个肉体补偿他们……
+			;TranslatedMark その后%ANAME(ARG:0)%は街の住人达に「払い下げ」られ、その肉体でもって彼らに偿いをした……
+			CALL FUCK(ARG:0, "欲望, 性技, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 兽奸, Ｖ插入, Ａ性交, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("犬"), "犬的阴茎", "犬", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 兽奸, Ｖ插入, Ａ性交, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("犬"), "犬のペニス", "犬", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 兽奸, Ｖ插入, Ａ性交, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("犬"), "犬的阴茎", "犬", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 兽奸, Ｖ插入, Ａ性交, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("犬"), "犬のペニス", "犬", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 童贞丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "市民的阴茎", "市民", "市民", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 童贞丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人", "街の住人", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 童贞丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "市民的阴茎", "市民", "市民", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 童贞丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人", "街の住人", "处刑"
+	ENDSELECT
+	IF ARG:0 != MASTER
+		MONEY:(CFLAG:MASTER:所属) += 1000
+		PRINTL
+		PRINTFORML 获得了国库资金1000
+		;TranslatedMark 国库资金として1000得ました
+	ENDIF
+
+ELSEIF 选择番号 == 21 || 选择番号 == 31
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 2, 5)
+	SELECTCASE RAND:3
+		CASE 0
+			PRINTFORML 昏暗的房间中、传来了男女之间交合的水声、呻吟娇喘声……
+			;TranslatedMark 暗い部屋の中、男女の交わりの音と娇声、うめき声が响いている……
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%、被「使用」来发泄女官的性欲
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%が、性欲をもてあました女官达に「使われて」いるのだ
+			PRINTFORML %ANAME(ARG:0)%已经射了几十发了。女官们灌下的药、给予了他超常的性欲
+			;TranslatedMark %ANAME(ARG:0)%は既に何十发と精を放っている。女官达が饮ませた药が、彼に超常的な性欲を与えているのだ
+			PRINTFORML 按着跨坐在他身上的女官晃动的腰部、%ANAME(ARG:0)%忍不住又射了……
+			;TranslatedMark 彼の上に跨がった女官がぐりぐりと腰を押しつけると、%ANAME(ARG:0)%は堪えきれずにまた射精した……
+		CASE 1
+			PRINTFORML 昏暗的房间中、传来了男人的呻吟声、和女性的笑声……
+			;TranslatedMark 暗い部屋の中、男のうめき声、女达の笑い声が响いている……
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%、被「使用」来发泄女官积累起来的闷气
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%は、女官达の郁愤晴らしに「使われて」いるのだ
+			PRINTFORML %ANAME(ARG:0)%粗暴的喘息着、把自己束缚在墙上的锁链摇晃着发出了响声
+			;TranslatedMark %ANAME(ARG:0)%は荒い呼吸をしながら、自らを壁に缚り付ける锁をじゃらじゃらと鸣らしている
+			PRINTFORML 阴茎充分的勃起了。女官们灌下的药、让他的性欲异常高涨
+			;TranslatedMark そのペニスはひどく勃起している。女官达が饮ませた药が、彼の性欲を异常に高めているのだ
+			PRINTFORML 女官们责弄着阴茎而且绝妙的手法让他无法射精、纷纷嘲笑着这羞耻的姿态……
+			;TranslatedMark 女官达は射精できない绝妙なラインで彼のペニスを弄びながら、その浅ましさを嘲笑った……
+		CASE 2
+			PRINTFORML 昏暗的房间中、传来了男人粗壮的声音、和女性的笑声……
+			;TranslatedMark 暗い部屋の中、男の野太い声、女达の笑い声が响いている……
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%、被「使用」来发泄女官积累起来的闷气
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%は、女官达の郁愤晴らしに「使われて」いるのだ
+			PRINTFORML 女人边笑着、边扶着%ANAME(ARG:0)%的腰晃动着。他的菊穴、被最粗的穿戴式假阴茎插入了
+			;TranslatedMark 女は笑いながら、%ANAME(ARG:0)%に腰を振り立てる。彼の尻穴は、极太のペニスバンドを咥え込まされている
+			PRINTFORML 发出了不堪入耳的声音、女人反复进行着活塞运动、有白浊的液体从他的阴茎滴落下来
+			;TranslatedMark ぐぶぬぶと闻き苦しい音を立て、女が何度もピストンを缲り返すと、彼のペニスからとろとろと白浊が零れ落ちる
+			PRINTFORML 被女人爆菊还射精的样子、女官们纷纷嘲笑、一次又一次凌辱着他……
+			;TranslatedMark 女に尻穴を穿たれて射精する惨めな样を、女官达は嘲笑いつつ、彼を何度も陵辱した……
+	ENDSELECT
+	CALL FUCK(ARG:0, "欲望, 性技, 精爱, 性交, 射精, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出", "童贞丧失, Ａ处女丧失, 接吻丧失, CFLAG减少, 性癖取得", 0, "女官", "女官的假阴茎", "女官", "处刑")
+	;TranslatedMark ARG:0, "欲望, 性技, 精爱, 性交, 射精, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出", "童贞丧失, Ａ处女丧失, キス丧失, CFLAG减少, 性癖取得", 0, "女官", "女官のペニスバンド", "女官", "处刑"
+	CALL FUCK(ARG:0, "欲望, 性技, 精爱, 性交, 射精, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出", "童贞丧失, Ａ处女丧失, 接吻丧失, CFLAG减少, 性癖取得", 0, "女官", "女官的假阴茎", "女官", "处刑")
+	;TranslatedMark ARG:0, "欲望, 性技, 精爱, 性交, 射精, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出", "童贞丧失, Ａ处女丧失, キス丧失, CFLAG减少, 性癖取得", 0, "女官", "女官のペニスバンド", "女官", "处刑"
+	CALL FUCK(ARG:0, "欲望, 性技, 精爱, 性交, 射精, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出", "童贞丧失, Ａ处女丧失, 接吻丧失, CFLAG减少, 性癖取得", 0, "女官", "女官的假阴茎", "女官", "处刑")
+	;TranslatedMark ARG:0, "欲望, 性技, 精爱, 性交, 射精, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出", "童贞丧失, Ａ处女丧失, キス丧失, CFLAG减少, 性癖取得", 0, "女官", "女官のペニスバンド", "女官", "处刑"
+	CALL FUCK(ARG:0, "欲望, 性技, 精爱, 性交, 射精, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出", "童贞丧失, Ａ处女丧失, 接吻丧失, CFLAG减少, 性癖取得", 0, "女官", "女官的假阴茎", "女官", "处刑")
+	;TranslatedMark ARG:0, "欲望, 性技, 精爱, 性交, 射精, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出", "童贞丧失, Ａ处女丧失, キス丧失, CFLAG减少, 性癖取得", 0, "女官", "女官のペニスバンド", "女官", "处刑"
+	PRINTL
+	SIF ARG:0 != MASTER
+		CALL GET_GOODS_EXECUTED(ARG:0, 3, 0, 妊妇フラグ)
+ELSEIF 选择番号 == 20 || 选择番号 == 30
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 2, 7)
+	PRINTFORML 在街道中央的广场中设置的十字架上，赤裸的%ANAME(ARG:0)%被高高挂起
+	;TranslatedMark 街の中央広场に设置されたキ字架に、全裸の%ANAME(ARG:0)%は高々と掲げられていた
+	PRINTFORML 将阴茎形状的长枪深深扎进他的屁股里
+	;TranslatedMark そして枪に见立てられた张り型を、その尻穴に深々と突き刺された
+	PRINTFORML 一直持续到%ANAME(ARG:0)%的反应完全消失才停止，贯穿了无数次……
+	;TranslatedMark その后%ANAME(ARG:0)%の反应がなくなるまで、何度も贯かれた……
+	CALL FUCK(ARG:0, "欲望, 射精, Ａ, Ａ, 苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, Ａ扩张, Ａ扩张, 露出", "Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "假阴茎", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, 射精, Ａ, Ａ, 苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, Ａ扩张, Ａ扩张, 露出", "Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "张り型", "", "处刑"
+	CALL FUCK(ARG:0, "欲望, 射精, Ａ, Ａ, 苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, Ａ扩张, Ａ扩张, 露出", "Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "假阴茎", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, 射精, Ａ, Ａ, 苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, Ａ扩张, Ａ扩张, 露出", "Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "张り型", "", "处刑"
+	CALL FUCK(ARG:0, "欲望, 射精, Ａ, Ａ, 苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, Ａ扩张, Ａ扩张, 露出", "Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "假阴茎", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, 射精, Ａ, Ａ, 苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, Ａ扩张, Ａ扩张, 露出", "Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "张り型", "", "处刑"
+	CALL FUCK(ARG:0, "欲望, 射精, Ａ, Ａ, 苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, Ａ扩张, Ａ扩张, 露出", "Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "假阴茎", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, 射精, Ａ, Ａ, 苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, Ａ扩张, Ａ扩张, 露出", "Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "张り型", "", "处刑"
+	PRINTL
+	SIF ARG:0 != MASTER
+		CALL GET_GOODS_EXECUTED(ARG:0, 1, 0, 妊妇フラグ)
+ELSEIF 选择番号 == 22 || 选择番号 == 32
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 2, 5)
+	IF TALENT:(ARG:0):性别 == 4 || TALENT:(ARG:0):性别 == 5
+		PRINTFORML 昏暗的房间中、响起了疯狂的娇喘声
+		;TranslatedMark 暗い部屋の中、狂ったような娇声が响いている
+	ELSE
+		PRINTFORML 昏暗的房间中、响起了疯狂的尖叫声
+		;TranslatedMark 暗い部屋の中、狂ったような叫び声が响いている
+	ENDIF
+	PRINTFORML 通过「处刑」而使得阴茎变得超级敏感的%ANAME(ARG:0)%一个劲地撸动着自己的阴茎
+	;TranslatedMark 「处刑」により男根を超感度にされた%ANAME(ARG:0)%が、ひたすら自らのペニスを扱き立てているのだ
+	PRINTFORML 精力被大大增加的它已经射了好几发了，连地板上都形成了白色的水洼，但是仍然看不到萎靡的迹象
+	;TranslatedMark 精力まで增されたそれは既に何发も射精し、床に白い水たまりを作っているにもかかわらず、未だ萎える样子を见せない
+	PRINTFORML 他用力的向后仰起身子，铃口处气势汹汹的喷出了一股黏糊糊的白浊，弄脏了他的身体……
+	;TranslatedMark 彼が大きく背を反らすと、铃口からねっとりとした白浊が势い良く喷き出し、彼の肉体を污していった……
+	TALENT:(ARG:0):Ｃ钝感 = 0
+	TALENT:(ARG:0):Ｃ敏感 = 1
+	TALENT:(ARG:0):容易自慰 = 1
+	CALL FUCK(ARG:0, "欲望, 精爱, 射精, Ｃ, Ｃ, 自慰, 自慰, 射精, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+	;TranslatedMark ARG:0, "欲望, 精爱, 射精, Ｃ, Ｃ, 自慰, 自慰, 射精, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+	CALL FUCK(ARG:0, "欲望, 精爱, 射精, Ｃ, Ｃ, 自慰, 自慰, 射精, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+	;TranslatedMark ARG:0, "欲望, 精爱, 射精, Ｃ, Ｃ, 自慰, 自慰, 射精, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+	CALL FUCK(ARG:0, "欲望, 精爱, 射精, Ｃ, Ｃ, 自慰, 自慰, 射精, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+	;TranslatedMark ARG:0, "欲望, 精爱, 射精, Ｃ, Ｃ, 自慰, 自慰, 射精, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+	CALL FUCK(ARG:0, "欲望, 精爱, 射精, Ｃ, Ｃ, 自慰, 自慰, 射精, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+	;TranslatedMark ARG:0, "欲望, 精爱, 射精, Ｃ, Ｃ, 自慰, 自慰, 射精, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+	PRINTL
+	SIF ARG:0 != MASTER
+		CALL GET_GOODS_EXECUTED(ARG:0, 4, 0, 妊妇フラグ)
+ELSEIF 选择番号 == 23
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 2, 7)
+	SELECTCASE RAND:4
+		CASE 0
+			PRINTFORML 在街道的主干道上、军队正在游行
+			;TranslatedMark 街の大通りを、军がパレードしている
+			PRINTFORML 在中心有着全裸被上了枷锁的%ANAME(ARG:0)%
+			;TranslatedMark その中心に、全裸に枷をつけられた%ANAME(ARG:0)%がいた
+			PRINTFORML 街道上的居民们、看见可怕敌将%ANAME(ARG:0)%现在凄惨的模样开始嘲笑、谩骂、扔石头
+			;TranslatedMark 街の住人达は、恐るべき敌将%ANAME(ARG:0)%の惨めな姿を嘲笑い、骂倒し、石を投げつける
+			PRINTFORML 之后%ANAME(ARG:0)%交给了街道上的居民们「处理」、用那个肉体补偿他们……
+			;TranslatedMark その后%ANAME(ARG:0)%は街の住人达に「払い下げ」られ、その肉体でもって彼らに偿いをした……
+			CALL FUCK(ARG:0, "欲望, 露出, 露出, ＢＬ")
+			CALL FUCK(ARG:0, "欲望, 露出, 露出, ＢＬ")
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("领民"), "市民的阴茎", "市民")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("领民"), "市民的阴茎", "市民")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人"
+		CASE 1
+			PRINTFORML 让%ANAME(ARG:0)%站在了街道的中央广场上特设的处刑台上
+			;TranslatedMark 街の中央広场、特设の处刑台の上に、%ANAME(ARG:0)%は立たされていた
+			PRINTFORML 在街道的居民们面前被士兵们轮奸
+			;TranslatedMark そして街の住人皆が见ている前で、兵士达に轮奸された
+			PRINTFORML 街道上的居民们、看见可怕敌将%ANAME(ARG:0)%现在凄惨的模样开始嘲笑、谩骂、扔石头
+			;TranslatedMark 街の住人达は、恐るべき敌将%ANAME(ARG:0)%の惨めな姿を嘲笑い、骂倒し、石を投げつける
+			PRINTFORML 之后%ANAME(ARG:0)%交给了街道上的居民们「处理」、用那个肉体补偿他们……
+			;TranslatedMark その后%ANAME(ARG:0)%は街の住人达に「払い下げ」られ、その肉体でもって彼らに偿いをした……
+			CALL FUCK(ARG:0, "欲望, 露出, 露出, ＢＬ, ＢＬ, ＢＬ, ＢＬ")
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士")
+			;TranslatedMark ARG:0, GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士")
+			;TranslatedMark ARG:0, GET_SPERM_ID("兵士"), "兵士ペニス", "兵士"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("领民"), "市民的阴茎", "市民")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("领民"), "市民的阴茎", "市民")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人"
+		CASE 2
+			PRINTFORML 让%ANAME(ARG:0)%站在了街道的中央广场上特设的处刑台上
+			;TranslatedMark 街の中央広场、特设の处刑台の上に、%ANAME(ARG:0)%は立たされていた
+			PRINTFORML 在街道的居民们面前被强迫自慰
+			;TranslatedMark そして街の住人皆が见ている前で、自慰を强要された
+			PRINTFORML 街道上的居民们、看见可怕敌将%ANAME(ARG:0)%现在凄惨的模样开始嘲笑、谩骂、扔石头
+			;TranslatedMark 街の住人达は、恐るべき敌将%ANAME(ARG:0)%の惨めな姿を嘲笑い、骂倒し、石を投げつける
+			PRINTFORML 之后%ANAME(ARG:0)%交给了街道上的居民们「处理」、用那个肉体补偿他们……
+			;TranslatedMark その后%ANAME(ARG:0)%は街の住人达に「払い下げ」られ、その肉体でもって彼らに偿いをした……
+			CALL FUCK(ARG:0, "欲望, 精爱, 射精, Ｃ, Ｂ, 自慰, 露出, 露出, 露出, 被虐, ＢＬ")
+			;TranslatedMark ARG:0, "欲望, 精爱, 射精, Ｃ, Ｂ, 自慰, 露出, 露出, 露出, マゾ, ＢＬ"
+			CALL FUCK(ARG:0, "欲望, 精爱, 射精, Ｃ, Ｂ, 自慰, 露出, 露出, 露出, 被虐, ＢＬ")
+			;TranslatedMark ARG:0, "欲望, 精爱, 射精, Ｃ, Ｂ, 自慰, 露出, 露出, 露出, マゾ, ＢＬ"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("领民"), "市民的阴茎", "市民")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("领民"), "市民的阴茎", "市民")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人"
+		CASE 3
+			PRINTFORML 让%ANAME(ARG:0)%站在了街道的中央广场上特设的处刑台上
+			;TranslatedMark 街の中央広场、特设の处刑台の上に、%ANAME(ARG:0)%は立たされていた
+			PRINTFORML 在街道的居民们面前和狗性交
+			;TranslatedMark そして街の住人皆が见ている前で、犬と性交させられた
+			PRINTFORML 街道上的居民们、看见可怕敌将%ANAME(ARG:0)%现在凄惨的模样开始嘲笑、谩骂、扔石头
+			;TranslatedMark 街の住人达は、恐るべき敌将%ANAME(ARG:0)%の惨めな姿を嘲笑い、骂倒し、石を投げつける
+			PRINTFORML 之后%ANAME(ARG:0)%交给了街道上的居民们「处理」、用那个肉体补偿他们……
+			;TranslatedMark その后%ANAME(ARG:0)%は街の住人达に「払い下げ」られ、その肉体でもって彼らに偿いをした……
+			CALL FUCK(ARG:0, "欲望, 露出, 露出, ＢＬ, ＢＬ")
+			CALL FUCK_BEAST(ARG:0, GET_SPERM_ID("犬"), "犬的阴茎", "犬")
+			;TranslatedMark ARG:0, GET_SPERM_ID("犬"), "犬のペニス", "犬"
+			CALL FUCK_BEAST(ARG:0, GET_SPERM_ID("犬"), "犬的阴茎", "犬")
+			;TranslatedMark ARG:0, GET_SPERM_ID("犬"), "犬のペニス", "犬"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("领民"), "市民的阴茎", "市民")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("领民"), "市民的阴茎", "市民")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人"
+	ENDSELECT
+	IF ARG:0 != MASTER
+		MONEY:(CFLAG:MASTER:所属) += 500
+		PRINTL
+		PRINTFORML 获得了国库资金500
+		;TranslatedMark 国库资金として500得ました
+	ENDIF
+
+ELSEIF 选择番号 == 40
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 2, 7)
+	PRINTFORML 在街道中央的广场中设置的十字架上，回归了出生时装扮的%ANAME(ARG:0)%被高高挂起
+	;TranslatedMark 街の中央広场に设置されたキ字架に、生まれたままの姿の%ANAME(ARG:0)%は高々と掲げられていた
+	PRINTFORML 阴茎形状的长枪，向着还未成熟的两个穴内深深地突刺着
+	;TranslatedMark そして枪に见立てられた张り型を、その未熟な两穴に深々と突き刺された
+	PRINTFORML 一直持续到%ANAME(ARG:0)%的反应完全消失才停止，贯穿了无数次……
+	;TranslatedMark その后%ANAME(ARG:0)%の反应がなくなるまで、何度も贯かれた……
+	CALL FUCK(ARG:0, "欲望, Ａ扩张, Ｖ扩张, Ａ, Ａ, 苦痛快乐, 紧缚, 被虐, Ｖ, Ｖ, 苦痛快乐, 紧缚, 被虐, Ａ扩张, Ａ扩张, Ｖ扩张, Ｖ扩张, 露出", "处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "假阴茎", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, Ａ扩张, Ｖ扩张, Ａ, Ａ, 苦痛快乐, 紧缚, マゾ, Ｖ, Ｖ, 苦痛快乐, 紧缚, マゾ, Ａ扩张, Ａ扩张, Ｖ扩张, Ｖ扩张, 露出", "处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "张り型", "", "处刑"
+	CALL FUCK(ARG:0, "欲望, Ａ扩张, Ｖ扩张, Ａ, Ａ, 苦痛快乐, 紧缚, 被虐, Ｖ, Ｖ, 苦痛快乐, 紧缚, 被虐, Ａ扩张, Ａ扩张, Ｖ扩张, Ｖ扩张, 露出", "处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "假阴茎", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, Ａ扩张, Ｖ扩张, Ａ, Ａ, 苦痛快乐, 紧缚, マゾ, Ｖ, Ｖ, 苦痛快乐, 紧缚, マゾ, Ａ扩张, Ａ扩张, Ｖ扩张, Ｖ扩张, 露出", "处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "张り型", "", "处刑"
+	CALL FUCK(ARG:0, "欲望, Ａ扩张, Ｖ扩张, Ａ, Ａ, 苦痛快乐, 紧缚, 被虐, Ｖ, Ｖ, 苦痛快乐, 紧缚, 被虐, Ａ扩张, Ａ扩张, Ｖ扩张, Ｖ扩张, 露出", "处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "假阴茎", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, Ａ扩张, Ｖ扩张, Ａ, Ａ, 苦痛快乐, 紧缚, マゾ, Ｖ, Ｖ, 苦痛快乐, 紧缚, マゾ, Ａ扩张, Ａ扩张, Ｖ扩张, Ｖ扩张, 露出", "处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "张り型", "", "处刑"
+	CALL FUCK(ARG:0, "欲望, Ａ扩张, Ｖ扩张, Ａ, Ａ, 苦痛快乐, 紧缚, 被虐, Ｖ, Ｖ, 苦痛快乐, 紧缚, 被虐, Ａ扩张, Ａ扩张, Ｖ扩张, Ｖ扩张, 露出", "处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "假阴茎", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, Ａ扩张, Ｖ扩张, Ａ, Ａ, 苦痛快乐, 紧缚, マゾ, Ｖ, Ｖ, 苦痛快乐, 紧缚, マゾ, Ａ扩张, Ａ扩张, Ｖ扩张, Ｖ扩张, 露出", "处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "张り型", "", "处刑"
+	PRINTL
+	SIF ARG:0 != MASTER
+		CALL GET_GOODS_EXECUTED(ARG:0, 1, 1, 妊妇フラグ)
+ELSEIF 选择番号 == 41
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 2, 5)
+	SELECTCASE RAND:5
+		CASE 0
+			PRINTFORML 昏暗的房间中、交替传来了女性的悲鸣、和男人的骂声……
+			;TranslatedMark 暗い部屋の中、男女の交わりの音と悲鸣、骂声が响いている……
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%尽管还是个孩子，却被「使用」来处理士兵的性欲
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%が、まだ子供なのにもかかわらず、兵士达の性欲处理に「使われて」いるのだ
+			PRINTFORML %ANAME(ARG:0)%的所有穴都被射了几十发精液、幼小的全身都被染成了白色
+			;TranslatedMark %ANAME(ARG:0)%はあらゆる穴に何十发と精を放たれ、幼气な身体を全身真っ白に染めている
+			PRINTFORML 压在她身上的士兵呻吟声变大，再一次在%ANAME(ARG:0)%还未成熟的膣内射精了……
+			;TranslatedMark 彼女に覆い被さる兵士がうめき声を上げ、%ANAME(ARG:0)%の未熟な膣内にまた射精した……
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士のペニス", "兵士", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士のペニス", "兵士", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士のペニス", "兵士", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士のペニス", "兵士", "", "处刑"
+		CASE 1
+			PRINTFORML 昏暗的房间中、交替传来了女性的悲鸣、和男人的骂声……
+			;TranslatedMark 暗い部屋の中、男女の交わりの音と悲鸣、骂声が响いている……
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%尽管还是个孩子，却成为了所有犯人的慰安用奴隶
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%は、まだ子供なのにもかかわらず、囚人达の慰安用奴隶として所有されることになった
+			PRINTFORML %ANAME(ARG:0)%的所有穴都被射了几十发精液、被施暴的幼小的身体已经破破烂烂了
+			;TranslatedMark %ANAME(ARG:0)%はあらゆる穴に何十发と精を放たれ、暴力を振るわれた小さい身体はボロボロだ
+			PRINTFORML 聚集来的犯人络绎不绝、在%ANAME(ARG:0)%的未成熟的肉体上、不断地享受小穴的奉仕……
+			;TranslatedMark 彼女に群がる囚人は后を绝たず、%ANAME(ARG:0)%はその未熟な肉体で、穴で延々と奉仕させられた……
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("ならず者"), "囚犯的阴茎", "囚犯", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("ならず者"), "囚人のペニス", "囚人", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("ならず者"), "囚犯的阴茎", "囚犯", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("ならず者"), "囚人のペニス", "囚人", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("ならず者"), "囚犯的阴茎", "囚犯", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("ならず者"), "囚人のペニス", "囚人", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("ならず者"), "囚犯的阴茎", "囚犯", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("ならず者"), "囚人のペニス", "囚人", "", "处刑"
+		CASE 2
+			PRINTFORML 军队的畜舍、响起了猪的鸣叫声和幼女的悲鸣
+			;TranslatedMark 军の畜舎で、豚の鸣き声、そして幼女の悲鸣が响いている
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%、被安排成为了照料动物的角色……
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%は、动物の世话系という役割を与えられたようだ……
+			PRINTFORML 她被绑在繁殖台上、猪压在身上、不停摇动着腰
+			;TranslatedMark 繁殖台の上に缚り付けられた彼女に、豚が覆い被さり、腰をずんずんと振りたくっている
+			PRINTFORML 还未成熟的肉体无法感受到快乐，而像花蕾一样的洞穴被畜生蹂躏的痛苦和恐惧让%ANAME(ARG:0)%哭号着。
+			;TranslatedMark まだ未熟な肉体では快乐を感じることはできず、そのつぼみのような穴を畜生に蹂躙される苦痛と恐怖に%ANAME(ARG:0)%は泣き叫んでいた
+			PRINTFORML 但是猪根本不会在意这些事、把黏糊的精液射进了她的腔内……
+			;TranslatedMark だが豚はそんなことなどお构いなしに、糊のように粘つく精液を彼女に注ぎ込んでいった……
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 兽奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("豚"), "猪的阴茎", "猪", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 兽奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("豚"), "豚のペニス", "豚", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 兽奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("豚"), "猪的阴茎", "猪", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 兽奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("豚"), "豚のペニス", "豚", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 兽奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("豚"), "猪的阴茎", "猪", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 兽奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("豚"), "豚のペニス", "豚", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 兽奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("豚"), "猪的阴茎", "猪", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 兽奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("豚"), "豚のペニス", "豚", "", "处刑"
+		CASE 3
+			PRINTFORML 军队的野営地、响起了男人猥琐的笑声和幼女的悲鸣声
+			;TranslatedMark 军の野営地で、男达の下卑た笑い声と、幼女の悲鸣が响いている
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%，虽然还是个孩子，却被强行带去当慰安妇……
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%は、まだ子供なのにもかかわらず、慰安系として连行されているのだ
+			PRINTFORML 男人们以凌辱%ANAME(ARG:0)%当做下酒菜、喝着酒
+			;TranslatedMark 男达は%ANAME(ARG:0)%が陵辱される样を肴に、酒を饮んでいる
+			PRINTFORML 她的幼小的身体已经被射了几十发精液了、变得黏黏糊糊的
+			;TranslatedMark 彼女の幼气な身体は既に何十发と射精され、どろどろになっている
+			PRINTFORML 结局、在现在的部队中、她也一直在被侵犯着……
+			;TranslatedMark 结局、部队が归投するまで、彼女は延々と犯され续けた……
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士のペニス", "兵士", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士のペニス", "兵士", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士のペニス", "兵士", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士のペニス", "兵士", "", "处刑"
+		CASE 4
+			PRINTFORML 昏暗的房间中、响起了女人们的笑声和娇喘声
+			;TranslatedMark 暗い部屋の中、女达の笑い声と娇声が响いている
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%、被用来发泄女官积累起来的闷气
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%は、女官达の郁愤晴らしに使われているのだ
+			PRINTFORML 同样是女人、女官用熟悉的手法爱抚着%ANAME(ARG:0)%，连性欲是什么都不理解的%ANAME(ARG:0)%的快感也被提升着
+			;TranslatedMark 女ならではの、どこを触れば感じるかを熟知した手つきで、性欲すらろくに理解していない%ANAME(ARG:0)%の性感は高められていく
+			PRINTFORML 但是、绝对不碰G点、也不让她到达高潮
+			;TranslatedMark だが、もっともイイところには决して触れず、かつ彼女を绝顶させてやることもなかった
+			PRINTFORML 不明所以的%ANAME(ARG:0)%哭喊着，女官却没有停下她的手，继续玩弄着她那未成熟的肉体……
+			;TranslatedMark 译も分からずに%ANAME(ARG:0)%が泣き叫ぼうとも女官はその手を止めず、彼女の未熟な肉体をひたすら嬲り续けた……
+			CALL FUCK(ARG:0, "欲望, 欲望, 精爱, 露出, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 紧缚, 百合, 排泄, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+			;TranslatedMark ARG:0, "欲望, 欲望, 精爱, 露出, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 紧缚, レズ, 排泄, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+			CALL FUCK(ARG:0, "欲望, 欲望, 精爱, 露出, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 紧缚, 百合, 排泄, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+			;TranslatedMark ARG:0, "欲望, 欲望, 精爱, 露出, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 紧缚, レズ, 排泄, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+			CALL FUCK(ARG:0, "欲望, 欲望, 精爱, 露出, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 紧缚, 百合, 排泄, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+			;TranslatedMark ARG:0, "欲望, 欲望, 精爱, 露出, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 紧缚, レズ, 排泄, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+			CALL FUCK(ARG:0, "欲望, 欲望, 精爱, 露出, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 紧缚, 百合, 排泄, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+			;TranslatedMark ARG:0, "欲望, 欲望, 精爱, 露出, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 紧缚, レズ, 排泄, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+	ENDSELECT
+	PRINTL
+	SIF ARG:0 != MASTER
+		CALL GET_GOODS_EXECUTED(ARG:0, 3, 1, 妊妇フラグ)
+ELSEIF 选择番号 == 42
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 2, 5)
+	PRINTFORML 昏暗的房间中、响起了疯狂的娇喘声
+	;TranslatedMark 暗い部屋の中、狂ったような娇声が响いている
+	IF HAS_PENIS(ARG:0)
+		PRINTFORML 通过「处刑」而使得阴茎变得超级敏感的%ANAME(ARG:0)%一个劲地撸动着自己的阴茎
+		;TranslatedMark 「处刑」により男根を超感度にされた%ANAME(ARG:0)%が、ひたすら自らのペニスを扱き立てているのだ
+		PRINTFORML 连「那个」是为了什么而存在的都不清楚，但却因在这个年龄不可能知道的快乐而挣扎着
+		;TranslatedMark 「それ」が何のためについているのかすらよく分からぬまま、この年齢では知るはずがなかったであろう快乐に闷えている
+	ELSE
+		PRINTFORML 被「处刑」长出男根的%ANAME(ARG:0)%、一心一意的责弄着自己的阴茎
+		;TranslatedMark 「处刑」により男根を生やされた%ANAME(ARG:0)%が、ひたすら自らのペニスを扱き立てているのだ
+		PRINTFORML 连「阴茎」的存在都不清楚，还沉浸在「那个」所传达过来的未知的快感中
+		;TranslatedMark 「ペニス」という存在すら详しく知らないまま、新しく生えた「それ」から传えられる未知の快乐に闷えている
+	ENDIF
+	PRINTFORML 她的背用力地向后仰，还未成熟的阴茎剧烈地跳动着，拼命地想要将绝对射不出来的白浊射出去……
+	;TranslatedMark 彼女が大きく背を反らすと、未熟なペニスは激しく律动し、决して出ることのない白浊を必死に送り出そうとした……
+	TALENT:(ARG:0):性别 = 2
+	TALENT:(ARG:0):Ｃ钝感 = 0
+	TALENT:(ARG:0):Ｃ敏感 = 1
+	TALENT:(ARG:0):容易自慰 = 1
+	CALL FUCK(ARG:0, "欲望, 精爱, 被虐, Ｃ, Ｃ, 自慰, 自慰, 苦痛快乐, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+	;TranslatedMark ARG:0, "欲望, 精爱, マゾ, Ｃ, Ｃ, 自慰, 自慰, 苦痛快乐, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+	CALL FUCK(ARG:0, "欲望, 精爱, 被虐, Ｃ, Ｃ, 自慰, 自慰, 苦痛快乐, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+	;TranslatedMark ARG:0, "欲望, 精爱, マゾ, Ｃ, Ｃ, 自慰, 自慰, 苦痛快乐, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+	CALL FUCK(ARG:0, "欲望, 精爱, 被虐, Ｃ, Ｃ, 自慰, 自慰, 苦痛快乐, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+	;TranslatedMark ARG:0, "欲望, 精爱, マゾ, Ｃ, Ｃ, 自慰, 自慰, 苦痛快乐, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+	CALL FUCK(ARG:0, "欲望, 精爱, 被虐, Ｃ, Ｃ, 自慰, 自慰, 苦痛快乐, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+	;TranslatedMark ARG:0, "欲望, 精爱, マゾ, Ｃ, Ｃ, 自慰, 自慰, 苦痛快乐, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+	PRINTL
+	SIF ARG:0 != MASTER
+		CALL GET_GOODS_EXECUTED(ARG:0, 4, 1, 妊妇フラグ)
+ELSEIF 选择番号 == 43
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 2, 7)
+	SELECTCASE RAND:5
+		CASE 0
+			PRINTFORML 在街道的主干道上、军队正在游行
+			;TranslatedMark 街の大通りを、军がパレードしている
+			PRINTFORML 在中心有着全裸被上了枷锁的%ANAME(ARG:0)%
+			;TranslatedMark その中心に、全裸に枷をつけられた%ANAME(ARG:0)%がいた
+			PRINTFORML 街道上的居民们、看见幼小的%ANAME(ARG:0)%现在凄惨的模样开始嘲笑、谩骂、扔石头
+			;TranslatedMark 街の住人达は、まだ幼い%ANAME(ARG:0)%の惨めな姿を嘲笑い、骂倒し、石を投げつける
+			PRINTFORML 之后%ANAME(ARG:0)%交给了街道上的居民们「处理」、用那个肉体补偿他们……
+			;TranslatedMark その后%ANAME(ARG:0)%は街の住人达に「払い下げ」られ、その肉体でもって彼らに偿いをした……
+			CALL FUCK(ARG:0, "欲望, 露出, 露出")
+			CALL FUCK(ARG:0, "欲望, 露出, 露出")
+			CALL FUCK(ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "市民的阴茎", "市民", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "市民的阴茎", "市民", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人", "", "处刑"
+		CASE 1
+			PRINTFORML 让%ANAME(ARG:0)%站在了街道的中央广场上特设的处刑台上
+			;TranslatedMark 街の中央広场、特设の处刑台の上に、%ANAME(ARG:0)%は立たされていた
+			PRINTFORML 在街道的居民们面前被士兵们轮奸
+			;TranslatedMark そして街の住人皆が见ている前で、兵士达に轮奸された
+			PRINTFORML 街道上的居民们、看见幼小的%ANAME(ARG:0)%现在凄惨的模样开始嘲笑、谩骂、扔石头
+			;TranslatedMark 街の住人达は、まだ幼い%ANAME(ARG:0)%の惨めな姿を嘲笑い、骂倒し、石を投げつける
+			PRINTFORML 之后%ANAME(ARG:0)%交给了街道上的居民们「处理」、用那个肉体补偿他们……
+			;TranslatedMark その后%ANAME(ARG:0)%は街の住人达に「払い下げ」られ、その肉体でもって彼らに偿いをした……
+			CALL FUCK(ARG:0, "欲望, 露出, 露出")
+			CALL FUCK(ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士のペニス", "兵士", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士のペニス", "兵士", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "市民的阴茎", "市民", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "市民的阴茎", "市民", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人", "", "处刑"
+		CASE 2
+			PRINTFORML 让%ANAME(ARG:0)%站在了街道的中央广场上特设的处刑台上
+			;TranslatedMark 街の中央広场、特设の处刑台の上に、%ANAME(ARG:0)%は立たされていた
+			PRINTFORML 然后在街道上所有人的注视下，在还不理解是什么意思的情况下被强迫自慰
+			;TranslatedMark そして街の住人皆が见ている前で、その意味もわからないまま自慰を强要された
+			PRINTFORML 街道上的居民们、看见幼小的%ANAME(ARG:0)%现在凄惨的模样开始嘲笑、谩骂、扔石头
+			;TranslatedMark 街の住人达は、まだ幼い%ANAME(ARG:0)%の惨めな姿を嘲笑い、骂倒し、石を投げつける
+			PRINTFORML 之后%ANAME(ARG:0)%交给了街道上的居民们「处理」、用那个肉体补偿他们……
+			;TranslatedMark その后%ANAME(ARG:0)%は街の住人达に「払い下げ」られ、その肉体でもって彼らに偿いをした……
+			CALL FUCK(ARG:0, "欲望, 精爱, 射精, Ｃ, Ｂ, 自慰, 露出, 露出, 露出, 被虐")
+			;TranslatedMark ARG:0, "欲望, 精爱, 射精, Ｃ, Ｂ, 自慰, 露出, 露出, 露出, マゾ"
+			CALL FUCK(ARG:0, "欲望, 精爱, 射精, Ｃ, Ｂ, 自慰, 露出, 露出, 露出, 被虐")
+			;TranslatedMark ARG:0, "欲望, 精爱, 射精, Ｃ, Ｂ, 自慰, 露出, 露出, 露出, マゾ"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "市民的阴茎", "市民", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "市民的阴茎", "市民", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人", "", "处刑"
+		CASE 3
+			PRINTFORML 让%ANAME(ARG:0)%站在了街道的中央广场上特设的处刑台上
+			;TranslatedMark 街の中央広场、特设の处刑台の上に、%ANAME(ARG:0)%は立たされていた
+			PRINTFORML 在街道的居民们面前和狗性交
+			;TranslatedMark そして街の住人皆が见ている前で、犬と性交させられた
+			PRINTFORML 街道上的居民们、看见幼小的%ANAME(ARG:0)%现在凄惨的模样开始嘲笑、谩骂、扔石头
+			;TranslatedMark 街の住人达は、まだ幼い%ANAME(ARG:0)%の惨めな姿を嘲笑い、骂倒し、石を投げつける
+			PRINTFORML 之后%ANAME(ARG:0)%交给了街道上的居民们「处理」、用那个肉体补偿他们……
+			;TranslatedMark その后%ANAME(ARG:0)%は街の住人达に「払い下げ」られ、その肉体でもって彼らに偿いをした……
+			CALL FUCK(ARG:0, "欲望, 露出, 露出")
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "市民的阴茎", "市民", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 兽奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("犬"), "犬のペニス", "犬", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "市民的阴茎", "市民", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 兽奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("犬"), "犬のペニス", "犬", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "市民的阴茎", "市民", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "市民的阴茎", "市民", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, 奉仕, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人", "", "处刑"
+		CASE 4
+			PRINTFORML 昏暗的房间中、响起了疯狂的笑声
+			;TranslatedMark 暗い部屋の中、狂ったような笑い声が响いている
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%、卖给了着名的科学狂人
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%は、マッドサイエンティストとして有名な男に払い下げられた
+			PRINTFORML 男人使用实验中创造出来的触手生物责弄着她
+			;TranslatedMark 男は彼女を、彼が创り出した触手生物の实验に使っているようだ
+			PRINTFORML 如同苦瓜一样粗的触手、在她的两穴中激烈的抽插
+			;TranslatedMark ゴーヤほどもあろうかという太い触手が、彼女の两穴を激しく抉る
+			PRINTFORML 但是、触手分泌的液体压制了痛觉、压倒性的快感袭向了%ANAME(ARG:0)%
+			;TranslatedMark だが、触手が分泌する液体により痛みを感じることはなく、压倒的な快乐が%ANAME(ARG:0)%を袭う
+			PRINTFORML %ANAME(ARG:0)%就这样、直到失去意识为止、持续的被触手侵犯着……
+			;TranslatedMark %ANAME(ARG:0)%はそのまま、その意识が绝えるまで、触手の相手をさせられ续けた……
+			CALL FUCK(ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 触手, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("犬"), "犬的阴茎", "犬", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 触手, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("犬"), "犬のペニス", "犬", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 触手, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("犬"), "犬的阴茎", "犬", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 触手, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("犬"), "犬のペニス", "犬", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 触手, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("犬"), "犬的阴茎", "犬", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 触手, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("犬"), "犬のペニス", "犬", "", "处刑"
+			CALL FUCK(ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 触手, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("犬"), "犬的阴茎", "犬", "", "处刑")
+			;TranslatedMark ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 触手, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("犬"), "犬のペニス", "犬", "", "处刑"
+	ENDSELECT
+	IF ARG:0 != MASTER
+		MONEY:(CFLAG:MASTER:所属) += 1000
+		PRINTL
+		PRINTFORML 获得了国库资金1000
+		;TranslatedMark 国库资金として1000得ました
+	ENDIF
+ELSEIF 选择番号 == 44
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 2, 5)
+	PRINTFORML 昏暗的房间中、响起了幼女的悲鸣
+	;TranslatedMark 暗い部屋の中、幼女の悲鸣が响いている
+	PRINTFORML 被「处刑」的%ANAME(ARG:0)%、被当做制作次世代士兵的苗床
+	;TranslatedMark 「处刑」された%ANAME(ARG:0)%は、次世代の兵士を作るための苗床として使われている
+	PRINTFORML 但是，尚未迎来初潮的身体是不可能怀孕的。不过归根结底、就是一个好用的肉便器
+	;TranslatedMark しかし、まだ初潮を迎えていない未熟な身体では妊娠できるはずがない。つまるところは、体のいい肉便器だ……
+	PRINTFORML 被绳子绑住的她、沉默的士兵不停晃动着腰部、射精了
+	;TranslatedMark 缚り付けられた彼女に、兵士は何事か唤きながら腰を振りたくり、射精する
+	PRINTFORML 阴茎从被扩张的与年龄完全不符的蜜穴中拔出、被内射了几十发的小穴、不知道属于谁的种子滴落下来……
+	;TranslatedMark 年齢不相应に扩がった秘裂からペニスが引き拔かれると、既に何十发と射精された穴から、谁のものかも分からぬ子种がどろりと零れ落ちた……
+	CALL FUCK(ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士のペニス", "兵士", "", "处刑"
+	CALL FUCK(ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士のペニス", "兵士", "", "处刑"
+	CALL FUCK(ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士のペニス", "兵士", "", "处刑"
+	CALL FUCK(ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士のペニス", "兵士", "", "处刑"
+	PRINTL
+	SIF ARG:0 != MASTER
+		CALL GET_GOODS_EXECUTED(ARG:0, 2, 1, 妊妇フラグ)
+
+ELSEIF 选择番号 == 50
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 2, 7)
+	PRINTFORML 在街道中央的广场中设置的十字架上，赤裸的%ANAME(ARG:0)%被高高挂起
+	;TranslatedMark 街の中央広场に设置されたキ字架に、全裸の%ANAME(ARG:0)%は高々と掲げられていた
+	PRINTFORML 阴茎形状的长枪，向着两穴内深深地深深地突刺着
+	;TranslatedMark そして枪に见立てられた张り型を、その两穴に深々と突き刺された
+	PRINTFORML 一直持续到%ANAME(ARG:0)%的反应完全消失才停止，贯穿了无数次……
+	;TranslatedMark その后%ANAME(ARG:0)%の反应がなくなるまで、何度も贯かれた……
+	CALL FUCK(ARG:0, "欲望, 射精, Ａ, Ａ, 苦痛快乐, 紧缚, 被虐, Ｖ, Ｖ, 苦痛快乐, 紧缚, 被虐, Ａ扩张, Ａ扩张, Ｖ扩张, Ｖ扩张, 露出", "处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "假阴茎", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, 射精, Ａ, Ａ, 苦痛快乐, 紧缚, マゾ, Ｖ, Ｖ, 苦痛快乐, 紧缚, マゾ, Ａ扩张, Ａ扩张, Ｖ扩张, Ｖ扩张, 露出", "处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "张り型", "", "处刑"
+	CALL FUCK(ARG:0, "欲望, 射精, Ａ, Ａ, 苦痛快乐, 紧缚, 被虐, Ｖ, Ｖ, 苦痛快乐, 紧缚, 被虐, Ａ扩张, Ａ扩张, Ｖ扩张, Ｖ扩张, 露出", "处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "假阴茎", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, 射精, Ａ, Ａ, 苦痛快乐, 紧缚, マゾ, Ｖ, Ｖ, 苦痛快乐, 紧缚, マゾ, Ａ扩张, Ａ扩张, Ｖ扩张, Ｖ扩张, 露出", "处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "张り型", "", "处刑"
+	CALL FUCK(ARG:0, "欲望, 射精, Ａ, Ａ, 苦痛快乐, 紧缚, 被虐, Ｖ, Ｖ, 苦痛快乐, 紧缚, 被虐, Ａ扩张, Ａ扩张, Ｖ扩张, Ｖ扩张, 露出", "处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "假阴茎", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, 射精, Ａ, Ａ, 苦痛快乐, 紧缚, マゾ, Ｖ, Ｖ, 苦痛快乐, 紧缚, マゾ, Ａ扩张, Ａ扩张, Ｖ扩张, Ｖ扩张, 露出", "处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "张り型", "", "处刑"
+	CALL FUCK(ARG:0, "欲望, 射精, Ａ, Ａ, 苦痛快乐, 紧缚, 被虐, Ｖ, Ｖ, 苦痛快乐, 紧缚, 被虐, Ａ扩张, Ａ扩张, Ｖ扩张, Ｖ扩张, 露出", "处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "假阴茎", "", "处刑")
+	;TranslatedMark ARG:0, "欲望, 射精, Ａ, Ａ, 苦痛快乐, 紧缚, マゾ, Ｖ, Ｖ, 苦痛快乐, 紧缚, マゾ, Ａ扩张, Ａ扩张, Ｖ扩张, Ｖ扩张, 露出", "处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得", 0, "", "张り型", "", "处刑"
+	PRINTL
+	SIF ARG:0 != MASTER
+		CALL GET_GOODS_EXECUTED(ARG:0, 1, 0, 妊妇フラグ)
+ELSEIF 选择番号 == 51
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 2, 5)
+	SELECTCASE RAND:5
+		CASE 0
+			PRINTFORML 昏暗的房间中、交替传来了女性的悲鸣、和男人的骂声……
+			;TranslatedMark 暗い部屋の中、男女の交わりの音と悲鸣、骂声が响いている……
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%、被「使用」来处理士兵的性欲
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%が、兵士达の性欲处理に「使われて」いるのだ
+			PRINTFORML %ANAME(ARG:0)%的所有穴都被射了几十发精液、全身都被染成了白色
+			;TranslatedMark %ANAME(ARG:0)%はあらゆる穴に何十发と精を放たれ、全身を真っ白に染めている
+			PRINTFORML 压在她身上的士兵呻吟声变大了、%ANAME(ARG:0)%的又被腔内射精了……
+			;TranslatedMark 彼女に覆い被さる兵士がうめき声を上げ、%ANAME(ARG:0)%の膣内にまた射精した……
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士")
+			;TranslatedMark ARG:0, GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士")
+			;TranslatedMark ARG:0, GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士")
+			;TranslatedMark ARG:0, GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士")
+			;TranslatedMark ARG:0, GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+		CASE 1
+			PRINTFORML 昏暗的房间中、交替传来了女性的悲鸣、和男人的骂声……
+			;TranslatedMark 暗い部屋の中、男女の交わりの音と悲鸣、骂声が响いている……
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%、成为了所有犯人的慰安用奴隶
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%は、囚人达の慰安用奴隶として所有されることになった
+			PRINTFORML %ANAME(ARG:0)%的所有穴都被射了几十发精液、被施暴的身体已经破破烂烂了
+			;TranslatedMark %ANAME(ARG:0)%はあらゆる穴に何十发と精を放たれ、暴力を振るわれた身体はボロボロだ
+			PRINTFORML 聚集来的犯人络绎不绝、在%ANAME(ARG:0)%的肉体上、不断地享受小穴的奉仕……
+			;TranslatedMark 彼女に群がる囚人は后を绝たず、%ANAME(ARG:0)%はその肉体で、穴で延々と奉仕させられた……
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("ならず者"), "囚犯的阴茎", "囚犯")
+			;TranslatedMark ARG:0, GET_SPERM_ID("ならず者"), "囚人のペニス", "囚人"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("ならず者"), "囚犯的阴茎", "囚犯")
+			;TranslatedMark ARG:0, GET_SPERM_ID("ならず者"), "囚人のペニス", "囚人"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("ならず者"), "囚犯的阴茎", "囚犯")
+			;TranslatedMark ARG:0, GET_SPERM_ID("ならず者"), "囚人のペニス", "囚人"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("ならず者"), "囚犯的阴茎", "囚犯")
+			;TranslatedMark ARG:0, GET_SPERM_ID("ならず者"), "囚人のペニス", "囚人"
+		CASE 2
+			PRINTFORML 军队的畜舍、响起了猪的鸣叫声和女人的悲鸣
+			;TranslatedMark 军の畜舎で、豚の鸣き声、そして女の悲鸣が响いている
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%、被安排成为了照料动物的角色……
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%は、动物の世话系という役割を与えられたようだ……
+			PRINTFORML 她被绑在繁殖台上、猪压在身上、不停摇动着腰
+			;TranslatedMark 繁殖台の上に缚り付けられた彼女に、豚が覆い被さり、腰をずんずんと振りたくっている
+			PRINTFORML 被畜生侵犯的事实、其中还感到了快感、让她开始动摇
+			;TranslatedMark 畜生に犯されているという事实と、堪えようもない快乐の间で、彼女は摇れ动いている
+			PRINTFORML 但是猪根本不会在意这些事、把黏糊的精液射进了她的腔内……
+			;TranslatedMark だが豚はそんなことなどお构いなしに、糊のように粘つく精液を彼女に注ぎ込んでいった……
+			CALL FUCK_BEAST(ARG:0, GET_SPERM_ID("豚"), "豚的阴茎", "豚")
+			;TranslatedMark ARG:0, GET_SPERM_ID("豚"), "豚のペニス", "豚"
+			CALL FUCK_BEAST(ARG:0, GET_SPERM_ID("豚"), "豚的阴茎", "豚")
+			;TranslatedMark ARG:0, GET_SPERM_ID("豚"), "豚のペニス", "豚"
+			CALL FUCK_BEAST(ARG:0, GET_SPERM_ID("豚"), "豚的阴茎", "豚")
+			;TranslatedMark ARG:0, GET_SPERM_ID("豚"), "豚のペニス", "豚"
+			CALL FUCK_BEAST(ARG:0, GET_SPERM_ID("豚"), "豚的阴茎", "豚")
+			;TranslatedMark ARG:0, GET_SPERM_ID("豚"), "豚のペニス", "豚"
+		CASE 3
+			PRINTFORML 军队的野営地、响起了男人猥琐的笑声和女人的悲鸣声
+			;TranslatedMark 军の野営地で、男达の下卑た笑い声と、女の悲鸣が响いている
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%、被强行带去当慰安妇……
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%は、慰安系として连行されているのだ
+			PRINTFORML 男人们以凌辱%ANAME(ARG:0)%当做下酒菜、喝着酒
+			;TranslatedMark 男达は%ANAME(ARG:0)%が陵辱される样を肴に、酒を饮んでいる
+			PRINTFORML 她的身体已经被射了几十发精液了、变得黏黏糊糊的
+			;TranslatedMark 彼女の身体は既に何十发と射精され、どろどろになっている
+			PRINTFORML 结局、在现在的部队中、她也一直在被侵犯着……
+			;TranslatedMark 结局、部队が归投するまで、彼女は延々と犯され续けた……
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士")
+			;TranslatedMark ARG:0, GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士")
+			;TranslatedMark ARG:0, GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士")
+			;TranslatedMark ARG:0, GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士")
+			;TranslatedMark ARG:0, GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+		CASE 4
+			PRINTFORML 昏暗的房间中、响起了女人们的笑声和娇喘声
+			;TranslatedMark 暗い部屋の中、女达の笑い声と娇声が响いている
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%、被用来发泄女官积累起来的闷气
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%は、女官达の郁愤晴らしに使われているのだ
+			PRINTFORML 同样是女人、女官用熟悉的手法爱抚着%ANAME(ARG:0)%、提升着快感
+			;TranslatedMark 女ならではの、どこを触れば感じるかを熟知した手つきで、女官は%ANAME(ARG:0)%の性感を高めていく
+			PRINTFORML 但是、绝对不碰G点、也不让她到达高潮
+			;TranslatedMark だが、もっともイイところには决して触れず、かつ彼女を绝顶させてやることもなかった
+			PRINTFORML 女官完全不听%ANAME(ARG:0)%哭着恳求高潮、继续责弄着她……
+			;TranslatedMark %ANAME(ARG:0)%が泪ながらに恳愿しようとも女官は闻き入れず、彼女をひたすら嬲り续けた……
+			CALL FUCK(ARG:0, "欲望, 欲望, 精爱, 露出, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 紧缚, 百合, 排泄, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+			;TranslatedMark ARG:0, "欲望, 欲望, 精爱, 露出, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 紧缚, レズ, 排泄, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+			CALL FUCK(ARG:0, "欲望, 欲望, 精爱, 露出, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 紧缚, 百合, 排泄, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+			;TranslatedMark ARG:0, "欲望, 欲望, 精爱, 露出, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 紧缚, レズ, 排泄, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+			CALL FUCK(ARG:0, "欲望, 欲望, 精爱, 露出, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 紧缚, 百合, 排泄, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+			;TranslatedMark ARG:0, "欲望, 欲望, 精爱, 露出, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 紧缚, レズ, 排泄, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+			CALL FUCK(ARG:0, "欲望, 欲望, 精爱, 露出, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 紧缚, 百合, 排泄, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+			;TranslatedMark ARG:0, "欲望, 欲望, 精爱, 露出, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 紧缚, レズ, 排泄, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+	ENDSELECT
+	PRINTL
+	SIF ARG:0 != MASTER
+		CALL GET_GOODS_EXECUTED(ARG:0, 3, 0, 妊妇フラグ)
+ELSEIF 选择番号 == 52
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 2, 5)
+	PRINTFORML 昏暗的房间中、响起了疯狂的娇喘声
+	;TranslatedMark 暗い部屋の中、狂ったような娇声が响いている
+	IF HAS_PENIS(ARG:0)
+		PRINTFORML 通过「处刑」而使得阴茎变得超级敏感的%ANAME(ARG:0)%一个劲地撸动着自己的阴茎
+		;TranslatedMark 「处刑」により男根を超感度にされた%ANAME(ARG:0)%が、ひたすら自らのペニスを扱き立てているのだ
+		PRINTFORML 精力被大大增加的它已经射了好几发了，连地板上都形成了白色的水洼，但是仍然看不到萎靡的迹象
+		;TranslatedMark 精力まで增されたそれは既に何发も射精し、床に白い水たまりを作っているにもかかわらず、未だ萎える样子を见せない
+	ELSE
+		PRINTFORML 被「处刑」长出男根的%ANAME(ARG:0)%、一心一意的责弄着自己的阴茎
+		;TranslatedMark 「处刑」により男根を生やされた%ANAME(ARG:0)%が、ひたすら自らのペニスを扱き立てているのだ
+		PRINTFORML 不知道射了多少发、地板上已经积起了一片白色的水洼、即使这样也没有萎下去的样子
+		;TranslatedMark 新たに得たそれは既に何发も射精し、床に白い水たまりを作っているにもかかわらず、未だ萎える样子を见せない
+	ENDIF
+	PRINTFORML 她高高地仰着背、黏糊的白浊液从铃口喷出、玷污了她自己的肉体……
+	;TranslatedMark 彼女が大きく背を反らすと、铃口からねっとりとした白浊が势い良く喷き出し、彼女の肉体を污していった……
+	TALENT:(ARG:0):性别 = 2
+	TALENT:(ARG:0):Ｃ钝感 = 0
+	TALENT:(ARG:0):Ｃ敏感 = 1
+	TALENT:(ARG:0):容易自慰 = 1
+	CALL FUCK(ARG:0, "欲望, 精爱, 射精, Ｃ, Ｃ, 自慰, 自慰, 射精, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+	;TranslatedMark ARG:0, "欲望, 精爱, 射精, Ｃ, Ｃ, 自慰, 自慰, 射精, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+	CALL FUCK(ARG:0, "欲望, 精爱, 射精, Ｃ, Ｃ, 自慰, 自慰, 射精, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+	;TranslatedMark ARG:0, "欲望, 精爱, 射精, Ｃ, Ｃ, 自慰, 自慰, 射精, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+	CALL FUCK(ARG:0, "欲望, 精爱, 射精, Ｃ, Ｃ, 自慰, 自慰, 射精, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+	;TranslatedMark ARG:0, "欲望, 精爱, 射精, Ｃ, Ｃ, 自慰, 自慰, 射精, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+	CALL FUCK(ARG:0, "欲望, 精爱, 射精, Ｃ, Ｃ, 自慰, 自慰, 射精, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+	;TranslatedMark ARG:0, "欲望, 精爱, 射精, Ｃ, Ｃ, 自慰, 自慰, 射精, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+	PRINTL
+	SIF ARG:0 != MASTER
+		CALL GET_GOODS_EXECUTED(ARG:0, 4, 0, 妊妇フラグ)
+ELSEIF 选择番号 == 53
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 2, 7)
+	SELECTCASE RAND:6
+		CASE 0
+			PRINTFORML 在街道的主干道上、军队正在游行
+			;TranslatedMark 街の大通りを、军がパレードしている
+			PRINTFORML 在中心有着全裸被上了枷锁的%ANAME(ARG:0)%
+			;TranslatedMark その中心に、全裸に枷をつけられた%ANAME(ARG:0)%がいた
+			PRINTFORML 街道上的居民们、看见可怕敌将%ANAME(ARG:0)%现在凄惨的模样开始嘲笑、谩骂、扔石头
+			;TranslatedMark 街の住人达は、恐るべき敌将%ANAME(ARG:0)%の惨めな姿を嘲笑い、骂倒し、石を投げつける
+			PRINTFORML 之后%ANAME(ARG:0)%交给了街道上的居民们「处理」、用那个肉体补偿他们……
+			;TranslatedMark その后%ANAME(ARG:0)%は街の住人达に「払い下げ」られ、その肉体でもって彼らに偿いをした……
+			CALL FUCK(ARG:0, "欲望, 露出, 露出")
+			CALL FUCK(ARG:0, "欲望, 露出, 露出")
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("领民"), "市民的阴茎", "市民")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("领民"), "市民的阴茎", "市民")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人"
+		CASE 1
+			PRINTFORML 让%ANAME(ARG:0)%站在了街道的中央广场上特设的处刑台上
+			;TranslatedMark 街の中央広场、特设の处刑台の上に、%ANAME(ARG:0)%は立たされていた
+			PRINTFORML 在街道的居民们面前被士兵们轮奸
+			;TranslatedMark そして街の住人皆が见ている前で、兵士达に轮奸された
+			PRINTFORML 街道上的居民们、看见可怕敌将%ANAME(ARG:0)%现在凄惨的模样开始嘲笑、谩骂、扔石头
+			;TranslatedMark 街の住人达は、恐るべき敌将%ANAME(ARG:0)%の惨めな姿を嘲笑い、骂倒し、石を投げつける
+			PRINTFORML 之后%ANAME(ARG:0)%交给了街道上的居民们「处理」、用那个肉体补偿他们……
+			;TranslatedMark その后%ANAME(ARG:0)%は街の住人达に「払い下げ」られ、その肉体でもって彼らに偿いをした……
+			CALL FUCK(ARG:0, "欲望, 露出, 露出")
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士")
+			;TranslatedMark ARG:0, GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士")
+			;TranslatedMark ARG:0, GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("领民"), "市民的阴茎", "市民")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("领民"), "市民的阴茎", "市民")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人"
+		CASE 2
+			PRINTFORML 让%ANAME(ARG:0)%站在了街道的中央广场上特设的处刑台上
+			;TranslatedMark 街の中央広场、特设の处刑台の上に、%ANAME(ARG:0)%は立たされていた
+			PRINTFORML 在街道的居民们面前被强迫自慰
+			;TranslatedMark そして街の住人皆が见ている前で、自慰を强要された
+			PRINTFORML 街道上的居民们、看见可怕敌将%ANAME(ARG:0)%现在凄惨的模样开始嘲笑、谩骂、扔石头
+			;TranslatedMark 街の住人达は、恐るべき敌将%ANAME(ARG:0)%の惨めな姿を嘲笑い、骂倒し、石を投げつける
+			PRINTFORML 之后%ANAME(ARG:0)%交给了街道上的居民们「处理」、用那个肉体补偿他们……
+			;TranslatedMark その后%ANAME(ARG:0)%は街の住人达に「払い下げ」られ、その肉体でもって彼らに偿いをした……
+			CALL FUCK(ARG:0, "欲望, 精爱, 射精, Ｃ, Ｂ, 自慰, 露出, 露出, 露出, 被虐")
+			;TranslatedMark ARG:0, "欲望, 精爱, 射精, Ｃ, Ｂ, 自慰, 露出, 露出, 露出, マゾ"
+			CALL FUCK(ARG:0, "欲望, 精爱, 射精, Ｃ, Ｂ, 自慰, 露出, 露出, 露出, 被虐")
+			;TranslatedMark ARG:0, "欲望, 精爱, 射精, Ｃ, Ｂ, 自慰, 露出, 露出, 露出, マゾ"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("领民"), "市民的阴茎", "市民")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("领民"), "市民的阴茎", "市民")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人"
+		CASE 3
+			PRINTFORML 让%ANAME(ARG:0)%站在了街道的中央广场上特设的处刑台上
+			;TranslatedMark 街の中央広场、特设の处刑台の上に、%ANAME(ARG:0)%は立たされていた
+			PRINTFORML 在街道的居民们面前和狗性交
+			;TranslatedMark そして街の住人皆が见ている前で、犬と性交させられた
+			PRINTFORML 街道上的居民们、看见可怕敌将%ANAME(ARG:0)%现在凄惨的模样开始嘲笑、谩骂、扔石头
+			;TranslatedMark 街の住人达は、恐るべき敌将%ANAME(ARG:0)%の惨めな姿を嘲笑い、骂倒し、石を投げつける
+			PRINTFORML 之后%ANAME(ARG:0)%交给了街道上的居民们「处理」、用那个肉体补偿他们……
+			;TranslatedMark その后%ANAME(ARG:0)%は街の住人达に「払い下げ」られ、その肉体でもって彼らに偿いをした……
+			CALL FUCK(ARG:0, "欲望, 露出, 露出")
+			CALL FUCK_BEAST(ARG:0, GET_SPERM_ID("犬"), "犬的阴茎", "犬")
+			;TranslatedMark ARG:0, GET_SPERM_ID("犬"), "犬のペニス", "犬"
+			CALL FUCK_BEAST(ARG:0, GET_SPERM_ID("犬"), "犬的阴茎", "犬")
+			;TranslatedMark ARG:0, GET_SPERM_ID("犬"), "犬のペニス", "犬"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("领民"), "市民的阴茎", "市民")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人"
+			CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("领民"), "市民的阴茎", "市民")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "街の住人のペニス", "街の住人"
+		CASE 4
+			PRINTFORML 昏暗的房间中、响起了疯狂的笑声
+			;TranslatedMark 暗い部屋の中、狂ったような笑い声が响いている
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%、卖给了着名的科学狂人
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%は、マッドサイエンティストとして有名な男に払い下げられた
+			PRINTFORML 男人用药品让她沈睡、在这期间肉体和大脑接受了「改良」手术
+			;TranslatedMark 男は彼女を药品で眠らせ、その间にその肉体と脑の「改良」手术を行っているようだ
+			PRINTFORML %ANAME(ARG:0)%醒来的时候、身体已经变成了诱惑男人需求男人的东西了
+			;TranslatedMark %ANAME(ARG:0)%が目を觉ます顷には、その体つきは男に媚びを卖っているようなものになりはてていた
+			PRINTFORML 这么想着、被男人改造成了淫乱的侍奉男人淫娃
+			;TranslatedMark そしてその思考は、男とみれば奉仕せずにはいられない淫乱へと造り替えられていた
+			PRINTFORML 很快的、她已经想用小穴奉仕眼前男人的阴茎了……
+			;TranslatedMark 彼女は早速、目の前の男のペニスに、その穴でもってたっぷりと奉仕をした……
+			TALENT:(ARG:0):Ｃ敏感 = 1
+			TALENT:(ARG:0):Ｖ敏感 = 1
+			TALENT:(ARG:0):Ａ敏感 = 1
+			TALENT:(ARG:0):Ｂ敏感 = 1
+			TALENT:(ARG:0):Ｍ敏感 = 1
+			TALENT:(ARG:0):Ｕ敏感 = 1
+			TALENT:(ARG:0):母乳体质 = 1
+			CALL FUCK_MAKELOVE(ARG:0, GET_SPERM_ID("领民"), "科学狂人的阴茎", "科学者")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "科学者のペニス", "科学者"
+			CALL FUCK_MAKELOVE(ARG:0, GET_SPERM_ID("领民"), "科学狂人的阴茎", "科学者")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "科学者のペニス", "科学者"
+			CALL FUCK_MAKELOVE(ARG:0, GET_SPERM_ID("领民"), "科学狂人的阴茎", "科学者")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "科学者のペニス", "科学者"
+			CALL FUCK_MAKELOVE(ARG:0, GET_SPERM_ID("领民"), "科学狂人的阴茎", "科学者")
+			;TranslatedMark ARG:0, GET_SPERM_ID("领民"), "科学者のペニス", "科学者"
+		CASE 5
+			PRINTFORML 昏暗的房间中、响起了疯狂的笑声
+			;TranslatedMark 暗い部屋の中、狂ったような笑い声が响いている
+			PRINTFORML 被「处刑」的%ANAME(ARG:0)%、卖给了着名的科学狂人
+			;TranslatedMark 「处刑」された%ANAME(ARG:0)%は、マッドサイエンティストとして有名な男に払い下げられた
+			PRINTFORML 男人使用实验中创造出来的触手生物责弄着她
+			;TranslatedMark 男は彼女を、彼が创り出した触手生物の实验に使っているようだ
+			PRINTFORML 如同苦瓜一样粗的触手、在她的两穴中激烈的抽插
+			;TranslatedMark ゴーヤほどもあろうかという太い触手が、彼女の两穴を激しく抉る
+			PRINTFORML 但是、触手分泌的液体压制了痛觉、压倒性的快感袭向了%ANAME(ARG:0)%
+			;TranslatedMark だが、触手が分泌する液体により痛みを感じることはなく、压倒的な快乐が%ANAME(ARG:0)%を袭う
+			PRINTFORML %ANAME(ARG:0)%就这样、直到失去意识为止、持续的被触手侵犯着……
+			;TranslatedMark %ANAME(ARG:0)%はそのまま、その意识が绝えるまで、触手の相手をさせられ续けた……
+			CALL FUCK_TENTACLE(ARG:0, GET_SPERM_ID("触手"), "触手", "触手")
+			CALL FUCK_TENTACLE(ARG:0, GET_SPERM_ID("触手"), "触手", "触手")
+			CALL FUCK_TENTACLE(ARG:0, GET_SPERM_ID("触手"), "触手", "触手")
+			CALL FUCK_TENTACLE(ARG:0, GET_SPERM_ID("触手"), "触手", "触手")
+	ENDSELECT
+	IF ARG:0 != MASTER
+		MONEY:(CFLAG:MASTER:所属) += 500
+		PRINTL
+		PRINTFORML 获得了国库资金500
+		;TranslatedMark 国库资金として500得ました
+	ENDIF
+ELSEIF 选择番号 == 54
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 2, 5)
+	PRINTFORML 昏暗的房间中、响起了女人的悲鸣
+	;TranslatedMark 暗い部屋の中、女の悲鸣が响いている
+	PRINTFORML 被「处刑」的%ANAME(ARG:0)%、被当做制作次世代士兵的苗床
+	;TranslatedMark 「处刑」された%ANAME(ARG:0)%は、次世代の兵士を作るための苗床として使われている
+	PRINTFORML 归根结底、就是一个好用的肉便器……
+	;TranslatedMark つまるところは、体のいい肉便器だ……
+	PRINTFORML 被绳子绑住的她、沉默的士兵不停晃动着腰部、射精了
+	;TranslatedMark 缚り付けられた彼女に、兵士は何事か唤きながら腰を振りたくり、射精する
+	PRINTFORML 阴茎从蜜穴中拔出、被内射了几十发的小穴、不知道属于谁的种子滴落下来……
+	;TranslatedMark 秘裂からペニスが引き拔かれると、既に何十发と射精された穴から、谁のものかも分からぬ子种がどろりと零れ落ちた……
+	CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士")
+	;TranslatedMark ARG:0, GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+	CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士")
+	;TranslatedMark ARG:0, GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+	CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士")
+	;TranslatedMark ARG:0, GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+	CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("兵士"), "士兵的阴茎", "兵士")
+	;TranslatedMark ARG:0, GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+	PRINTL
+	SIF ARG:0 != MASTER
+		CALL GET_GOODS_EXECUTED(ARG:0, 2, 0, 妊妇フラグ)
+ELSEIF 选择番号 == 19 || 选择番号 == 49
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 3, 3)
+	PRINTFORML %ANAME(ARG:0)%被吊在了街边广场的绞架上……
+	;TranslatedMark %ANAME(ARG:0)%は、街の広场に置かれた绞首台に生まれたままの姿で吊るされた……
+	CALL FUCK(ARG:0, "苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, 露出, 露出, 排泄")
+	;TranslatedMark ARG:0, "苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, 露出, 露出, 排泄"
+	CALL FUCK(ARG:0, "苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, 露出, 露出, 排泄")
+	;TranslatedMark ARG:0, "苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, 露出, 露出, 排泄"
+	CALL FUCK(ARG:0, "苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, 露出, 露出, 排泄")
+	;TranslatedMark ARG:0, "苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, 露出, 露出, 排泄"
+	CALL FUCK(ARG:0, "苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, 露出, 露出, 排泄")
+	;TranslatedMark ARG:0, "苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, 露出, 露出, 排泄"
+	CALL FUCK(ARG:0, "苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, 露出, 露出, 排泄")
+	;TranslatedMark ARG:0, "苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, 露出, 露出, 排泄"
+	EXP:(ARG:0):心创经验 += 400
+	EXP:(ARG:0):异常经验 += 40
+	EXP:(ARG:0):失禁经验 += 10
+	PRINTL
+	SIF ARG:0 != MASTER
+		CALL GET_GOODS_EXECUTED(ARG:0, 8, 1, 妊妇フラグ)
+ELSEIF 选择番号 == 29 || 选择番号 == 39 || 选择番号 == 59
+	;(画像パッチ)
+	CALL 画像表示(ARG:0, 3, 3)
+	PRINTFORML %ANAME(ARG:0)%被全裸吊在了广场上的绞架上……
+	;TranslatedMark %ANAME(ARG:0)%は、街の広场に置かれた绞首台に全裸で吊るされた……
+	CALL FUCK(ARG:0, "苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, 露出, 露出, 排泄")
+	;TranslatedMark ARG:0, "苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, 露出, 露出, 排泄"
+	CALL FUCK(ARG:0, "苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, 露出, 露出, 排泄")
+	;TranslatedMark ARG:0, "苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, 露出, 露出, 排泄"
+	CALL FUCK(ARG:0, "苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, 露出, 露出, 排泄")
+	;TranslatedMark ARG:0, "苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, 露出, 露出, 排泄"
+	CALL FUCK(ARG:0, "苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, 露出, 露出, 排泄")
+	;TranslatedMark ARG:0, "苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, 露出, 露出, 排泄"
+	CALL FUCK(ARG:0, "苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, 露出, 露出, 排泄")
+	;TranslatedMark ARG:0, "苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, 露出, 露出, 排泄"
+	EXP:(ARG:0):心创经验 += 400
+	EXP:(ARG:0):异常经验 += 40
+	EXP:(ARG:0):失禁经验 += 10
+	PRINTL
+	SIF ARG:0 != MASTER
+		CALL GET_GOODS_EXECUTED(ARG:0, 8, 0, 妊妇フラグ)
+ENDIF
+EXP:(ARG:0):心创经验 += 100
+EXP:(ARG:0):异常经验 += 10
+CALL CHARA_ADD_COLLAPSE((ARG:0), 2000)
+CALL TALENT_CHECK(ARG:0)
+
+
+;(从属国パッチ)ミッション达成
+IF ACHIEVEMENT_MISSION:12 == 1 && (选择番号 != 13 && 选择番号 != 23 && 选择番号 != 33 && 选择番号 != 43 && 选择番号 != 53)
+	ACHIEVEMENT_MISSION:12 = 2
+	SETCOLOR カラー_注意
+	PRINTL 任务完成!
+	;TranslatedMark ミッション达成!
+	RESETCOLOR
+	WAIT
+ENDIF
+
+IF ACHIEVEMENT_MISSION:18 == 1 && (选择番号 == 10 || 选择番号 == 11 || 选择番号 == 12 || 选择番号 == 19 || 选择番号 == 40 || 选择番号 == 41 || 选择番号 == 42 || 选择番号 == 44 || 选择番号 == 49)
+	ACHIEVEMENT_MISSION:18 = 2
+	SETCOLOR カラー_注意
+	PRINTL 任务完成!
+	;TranslatedMark ミッション达成!
+	RESETCOLOR
+	WAIT
+ENDIF
+

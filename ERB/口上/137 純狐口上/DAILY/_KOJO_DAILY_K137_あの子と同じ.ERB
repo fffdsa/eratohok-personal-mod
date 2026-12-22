@@ -1,0 +1,98 @@
+﻿@KOJO_DAILY_K137_ENVY_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K137_ENVY_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K137_ENVY_DECISION(对象)
+#DIM 对象
+#DIM ヘカーティア
+
+ヘカーティア = NAME_TO_CHARA("ヘカーティア")
+
+SIF !IS_LOVER(对象) || !IS_LOVER(ヘカーティア)
+	RETURN 0
+
+SIF !TALENT:ヘカーティア:合意
+	RETURN 0
+
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("依姬"), NAME_TO_CHARA("丰姬"), NAME_TO_CHARA("永琳"), NAME_TO_CHARA("辉夜"), NAME_TO_CHARA("ヘカーティア"))
+	RETURN 0
+
+SIF KDVAR:对象:纯狐_あの子と同じ
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K137_ENVY_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K137_ENVY(对象)
+#DIM 对象
+#DIM ヘカーティア
+
+ヘカーティア = NAME_TO_CHARA("ヘカーティア")
+
+PRINTFORMW 「%ANAME(MASTER)%、能稍微打扰一下吗」
+PRINTFORML 晚上、%ANAME(对象)%拜访%ANAME(MASTER)%的寝室了
+PRINTFORMW 总觉得%ANAME(对象)%好像那里有点妖艳的样子……？
+PRINTFORMW 「%ANAME(MASTER)%、你和%ANAME(ヘカーティア)%『关系不错』吧……？」
+PRINTFORML 说到「关系不错」时、%ANAME(对象)%故意慢慢地强调着
+PRINTFORMW 看来话中有话……
+PRINTFORMW 「虽然不知道%ANAME(MASTER)%你怎么想、我实在非常妒忌你们啊」
+PRINTFORMW 「光是想到其他女人被自己所思之人疼爱、就感到怒火中烧了」
+PRINTFORMW 「呼呼……那孩子、是我重要的朋友、所以能原谅她……」
+PRINTFORML %ANAME(对象)%虽然笑着、但这副笑容在喜怒哀乐中应该没有喜和乐的情感吧
+PRINTFORMW %ANAME(MASTER)%内心忐忑不安、%ANAME(对象)%很快变回原来的样子
+PRINTFORMW 「我没有责备你的意思、就算除去我对友人的偏心、她仍然是不错的孩子」
+PRINTFORMW 「是啊、如果我是男人的话、也会对她出手吧」
+PRINTFORMW 「……但是、正因如此才不想让给她」
+PRINTFORML %ANAME(对象)%像是要让你了解一样、自顾自地说着
+PRINTFORMW %PRONOUN(对象)%的手、与这边的手重叠
+PRINTFORMW 「呐？　总感觉今晚、一个人睡的话会很寂寞啊」
+PRINTFORMW 「对%ANAME(ヘカーティア)%做过的事、能在我身上再做一次吗？」
+PRINTFORML 说到这份上、根本没可能拒绝
+PRINTFORMW 温柔地将%ANAME(对象)%推倒在床上了……
+
+IF !TALENT:对象:合意
+	CALL COLOR_PRINT(@"取得了%ANAME(对象)%的合意", カラー_注意)
+	TALENT:对象:合意 = 1
+ENDIF
+TALENT:对象:チョロイン = 1
+
+KDVAR:对象:纯狐_あの子と同じ = 1
+
+;全员の调教参加フラグをクリア
+CVARSET CFLAG, 6, 0
+CFLAG:对象:调教参加フラグ = 1
+CFLAG:对象:调教中归らない = 1
+BASE:对象:体力 = MAXBASE:对象:体力
+BASE:对象:气力 = MAXBASE:对象:气力
+;ターンエンド调教をオン
+FLAG:ターンエンド调教 = 1
+;それ以降のデイリーイベント发生を溃す
+DAILY_CANCEL = 1
+
+RETURN 1

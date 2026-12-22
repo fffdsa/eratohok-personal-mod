@@ -1,0 +1,378 @@
+﻿;================================================
+; 科技屏 #35｜绘制
+; 外框 176；上框（待研究列表）可变，其余全部固定行数
+; 固定块 29 行：
+;   1 科研点行   2 子分隔   3 表头   4-16 网格(7 条目 + 6 箭头)
+;   17 子分隔   18 继续方针   19 子分隔   20-27 详情(8)   28 按钮   29 底框
+; 左栏菜单：科技=1 研究设施=4 特殊调查=6 特殊建筑=8 特殊区划=10 退出=28
+; 科技单元：`[科技名]`，整槽 18 居中（与表头、↓ 同一条居中规则）
+;================================================
+
+@科技_画屏(势力, 队列内数)
+#DIM 势力
+#DIM 队列内数
+#DIM 上框项数
+#DIM 总行
+#DIM 行序
+上框项数 = 队列内数
+SIF 上框项数 < 2
+	上框项数 = 2
+;顶框 1 + 上框(标题 1 + 项) + 通栏分隔 1 + 固定块 29
+总行 = 1 + 1 + 上框项数 + 1 + 29
+FOR 行序, 0, 总行
+	CALL 科技_行(行序, 势力, 队列内数, 上框项数, 总行)
+	PRINTFORML
+NEXT
+RETURN 1
+
+@科技_行(行序, 势力, 队列内数, 上框项数, 总行)
+#DIM 行序
+#DIM 势力
+#DIM 队列内数
+#DIM 上框项数
+#DIM 总行
+#DIM 固序
+#DIM 固定首
+固定首 = 上框项数 + 3
+IF 行序 == 0
+	CALL 科技_框顶
+	RETURN 1
+ENDIF
+IF 行序 < 固定首
+	IF 行序 == 1
+		CALL 科技_上框标题(队列内数)
+	ELSEIF 行序 == 固定首 - 1
+		CALL 科技_框通分
+	ELSE
+		CALL 科技_上框项(行序 - 1, 势力, 队列内数)
+	ENDIF
+	RETURN 1
+ENDIF
+固序 = 行序 - 固定首 + 1
+CALL 科技_固行(固序, 势力, 队列内数)
+RETURN 1
+
+;---------- 上框：待研究列表（通栏，无左栏）----------
+@科技_上框标题(队列内数)
+#DIM 队列内数
+#DIMS 段
+PRINTFORM |
+IF 科技_选中栏 >= 1 && 科技_选中栏 <= 4
+	CALL 科技栏_上框(科技_选中栏, CFLAG:MASTER:所属, 0)
+	RETURN 1
+ENDIF
+段 = %科技_接(科技_接("待研究列表（共 ", TOSTR(队列内数)), " 项）")%
+CALL 科技_格(段, 139)
+RETURN 1
+
+@科技_上框项(序, 势力, 队列内数)
+#DIM 序
+#DIM 势力
+#DIM 队列内数
+#DIMS 段
+PRINTFORM |
+IF 科技_选中栏 >= 1 && 科技_选中栏 <= 4
+	CALL 科技栏_上框(科技_选中栏, 势力, 序)
+ELSEIF 序 <= 队列内数
+	段 = %科技_队列第(势力, 序)%
+	CALL 科技_格(段, 139)
+ELSE
+	CALL 科技_格("", 139)
+ENDIF
+RETURN 1
+
+;---------- 固定块 ----------
+@科技_固行(固序, 势力, 队列内数)
+#DIM 固序
+#DIM 势力
+#DIM 队列内数
+IF 固序 == 29
+	CALL 科技_框底
+	RETURN 1
+ENDIF
+IF 固序 == 2 || 固序 == 17 || 固序 == 19
+	CALL 科技_框子分
+	RETURN 1
+ENDIF
+CALL 科技_左列(固序, 12)
+PRINTFORM |
+IF 科技_选中栏 >= 1 && 科技_选中栏 <= 4
+	CALL 科技栏_画(科技_选中栏, 势力, 固序)
+	RETURN 1
+ENDIF
+IF 固序 == 1
+	CALL 科技_科研点行
+ELSEIF 固序 == 3
+	CALL 科技_表头行
+ELSEIF 固序 >= 4 && 固序 <= 16
+	CALL 科技_网格行(固序 - 4, 势力)
+ELSEIF 固序 == 18
+	CALL 科技_方针行(势力)
+ELSEIF 固序 >= 20 && 固序 <= 27
+	CALL 科技_详行(固序 - 20, 势力)
+ELSEIF 固序 == 28
+	CALL 科技_按钮行(势力)
+ELSE
+	CALL 科技_格("", 126)
+ENDIF
+RETURN 1
+
+;---------- 左列菜单（方括号；选中项换色）----------
+@科技_左列(固序, 宽)
+#DIM 固序
+#DIM 宽
+#DIM 项
+#DIMS CONST 栏名 = "科技", "研究设施", "特殊调查", "特殊建筑", "特殊区划", "继续方针", "退出"
+#DIMS 段
+PRINTFORM |
+项 = -1
+IF 固序 == 1
+	项 = 0
+ELSEIF 固序 == 4
+	项 = 1
+ELSEIF 固序 == 6
+	项 = 2
+ELSEIF 固序 == 8
+	项 = 3
+ELSEIF 固序 == 10
+	项 = 4
+ELSEIF 固序 == 28
+	项 = 6
+ENDIF
+IF 项 < 0
+	CALL 科技_格("", 宽)
+	RETURN 1
+ENDIF
+段 = %科技_接(科技_接("[", 栏名:项), "]")%
+IF 项 == 科技_选中栏
+	SETCOLOR カラー_选择中
+	CALL 科技_钮格(段, 宽, 9000 + 项)
+	RESETCOLOR
+ELSE
+	CALL 科技_钮格(段, 宽, 9000 + 项)
+ENDIF
+RETURN 1
+
+;---------- 1 科研点行 ----------
+@科技_科研点行
+;科研点 = 当前在研科技的每回合点数收入；自由科研点 = 可随时投入的存量
+#DIMS 段
+#DIM 势力
+#DIM 线
+#DIM 档
+#DIM 速
+势力 = CFLAG:MASTER:所属
+速 = 0
+IF TECHNOLOGY_RESEARCH_TARGET:势力 != -1
+	线 = TECHNOLOGY_RESEARCH_TARGET:势力 / 100
+	档 = TECHNOLOGY_RESEARCH_TARGET:势力 % 100
+	速 = GET_RESEARCH_SPEED(势力, 线, 档)
+ENDIF
+段 = %科技_接(科技_接(科技_接(科技_接(" 科研点 ", TOSTR(速)), "/回合    自由科研点 "), TOSTR(TECHNOLOGY_FREE_POINT:势力)), "点 ")%
+PRINTFORM %段%
+CALL 科技_钮左("[立即使用]", 1005, 126 - 势力界面_宽(段))
+RETURN 1
+
+;---------- 3 表头 ----------
+@科技_表头行
+#DIMS CONST 线名 = "战斗", "防御", "外交", "征兵", "经济", "建筑", "人事", "政治", "情色"
+#DIM 线
+FOR 线, 0, 9
+	CALL 科技_中(线名:线, 14)
+NEXT
+RETURN 1
+
+;---------- 4-16 网格 ----------
+@科技_网格行(内序, 势力)
+#DIM 内序
+#DIM 势力
+#DIM 线
+#DIM 档
+#DIM 进
+#DIM 期
+#DIMS 名
+#DIMS 段
+;奇数＝箭头行
+IF (内序 % 2) == 1
+	档 = (内序 + 1) / 2
+	FOR 线, 0, 9
+		IF !IS_TECHNOLOGY_EXISTS(线, 档 + 1)
+			CALL 科技_格("", 14)
+		ELSE
+			CALL 科技_中("↓", 14)
+		ENDIF
+	NEXT
+	RETURN 1
+ENDIF
+档 = 内序 / 2 + 1
+FOR 线, 0, 9
+	IF !IS_TECHNOLOGY_EXISTS(线, 档)
+		CALL 科技_格("", 14)
+		CONTINUE
+	ENDIF
+	进 = TECHNOLOGY_STATUS:势力:线
+	名 = %GET_TECHNOLOGY_NAME(线, 档)%
+	段 = %科技_接(科技_接("[", 名), "]")%
+	IF 进 >= 档
+		SETCOLOR カラー_绿
+	ELSEIF (线 * 100 + 档) == TECHNOLOGY_RESEARCH_TARGET:势力
+		SETCOLOR カラー_选择中
+	ELSE
+		RESETCOLOR
+	ENDIF
+	CALL 科技_钮中(段, 14, 线 * 100 + 档)
+	RESETCOLOR
+NEXT
+RETURN 1
+
+;---------- 18 继续方针（恒 1 行 5 槽，槽位 29+14k）----------
+@科技_方针行(势力)
+#DIM 势力
+#DIMS CONST 方针名 = "经济支援", "防御布告", "国际协调", "安抚从属国", "自治权向上"
+#DIM 序
+#DIMS 段
+;15 起：3 空格 + 继续方针(8) = 11 → 第 26 格；再 3 空格到第 29 格
+PRINTFORM %TOSTR_SPACE(3)%
+CALL 科技_格("继续方针", 8)
+PRINTFORM %TOSTR_SPACE(3)%
+FOR 序, 0, 5
+	段 = %科技_接(科技_接("[", 方针名:序), "]")%
+	IF CONTINUOUS_FOCUS:(CFLAG:MASTER:所属) == 序 + 1
+		SETCOLOR カラー_选择中
+		CALL 科技_钮中(段, 14, 5001 + 序)
+		RESETCOLOR
+	ELSE
+		CALL 科技_钮中(段, 14, 5001 + 序)
+	ENDIF
+NEXT
+;3+8+3+70 = 84，右侧补 126-84 = 42
+CALL 科技_格("", 42)
+RETURN 1
+
+;---------- 20-27 详情（固定 8 行）----------
+@科技_详行(序, 势力)
+#DIM 序
+#DIM 势力
+#DIM 线
+#DIM 档
+#DIM 期
+#DIMS 名
+#DIMS 说
+#DIMS 描
+#DIMS 段
+;只有继续方针有自己的详情；其余栏目点击即直连原屏，不在本屏展开
+IF 科技_选中栏 == 5
+	CALL 科技_方针详(序)
+	RETURN 1
+ENDIF
+IF 科技_选中格 == 0
+	IF 序 == 0
+		CALL 科技_格("（未选择科技）", 126)
+	ELSE
+		CALL 科技_格("", 126)
+	ENDIF
+	RETURN 1
+ENDIF
+线 = 科技_选中格 / 100
+档 = 科技_选中格 % 100
+名 = %GET_TECHNOLOGY_NAME(线, 档)%
+说 = %GET_TECHNOLOGY_DESCRIPTION(线, 档)%
+描 = %GET_TECHNOLOGY_FLAVOR(线, 档)%
+IF 序 == 0
+	;名称自第 16 格，所需 自第 30 格
+	CALL 科技_格("", 1)
+	CALL 科技_格(名, 14)
+	段 = %科技_接(科技_接("所需 ", TOSTR(GET_RESEARCH_COST(线, 档))), " 点")%
+	CALL 科技_格(段, 111)
+ELSEIF 序 >= 1 && 序 <= 3
+	;效果文本按显示宽度折行，最多 3 段，超出截断
+	CALL 科技_格("", 5)
+	IF 说 == ""
+		段 = %"无效果"%
+	ELSE
+		段 = %科技_折段(说, 116, 序 - 1)%
+	ENDIF
+	IF 序 == 1 && 说 != ""
+		段 = %科技_接("效果：", 段)%
+	ENDIF
+	CALL 科技_格(段, 121)
+ELSEIF 序 == 4
+	;进度/每回合收入（点数口径）
+	期 = 0
+	IF TECHNOLOGY_RESEARCH_TARGET:势力 == 科技_选中格
+		期 = TECHNOLOGY_RESEARCH_PROGRESS:势力
+	ENDIF
+	CALL 科技_格("", 5)
+	段 = %科技_接(科技_接(科技_接(科技_接(科技_接(科技_接("进度 ", TOSTR(期)), "/"), TOSTR(GET_RESEARCH_COST(线, 档))), "　每回合 +"), TOSTR(GET_RESEARCH_SPEED(势力, 线, 档))), " 点")%
+	CALL 科技_格(段, 121)
+ELSEIF 序 == 5
+	;描述栏：显示该科技的风味描述；未填时占位
+	CALL 科技_格("", 5)
+	IF 描 == ""
+		CALL 科技_格("描述：无描述", 121)
+	ELSE
+		段 = %科技_接("描述：", 描)%
+		CALL 科技_格(段, 121)
+	ENDIF
+ELSE
+	CALL 科技_格("", 126)
+ENDIF
+RETURN 1
+
+; 继续方针详情（选中栏 5）
+@科技_方针详(序)
+#DIM 序
+#DIMS CONST 方针名 = "经济支援", "防御布告", "国际协调", "安抚从属国", "自治权向上"
+#DIMS CONST 方针效 = "经济发展提升1.1倍", "防御倍率+0.05", "每回合与全部势力的关系+20", "每回合所有从属国的关系+40", "每回合与宗主国关系+40"
+#DIM 方针序
+#DIMS 段
+IF 科技_选中方针 < 5001 || 科技_选中方针 > 5005
+	IF 序 == 0
+		CALL 科技_格("请选择一条继续方针", 126)
+	ELSE
+		CALL 科技_格("", 126)
+	ENDIF
+	RETURN 1
+ENDIF
+方针序 = 科技_选中方针 - 5001
+IF 序 == 0
+	段 = %科技_接("继续方针：", 方针名:方针序)%
+	CALL 科技_格(段, 126)
+ELSEIF 序 == 1
+	段 = %科技_接("效果：", 方针效:方针序)%
+	CALL 科技_格(段, 126)
+ELSEIF 序 == 4
+	IF CONTINUOUS_FOCUS:(CFLAG:MASTER:所属) == 方针序 + 1
+		CALL 科技_格("[已采用]", 126)
+	ELSE
+		CALL 科技_钮左("[采用该方针]", 1002, 126)
+	ENDIF
+ELSE
+	CALL 科技_格("", 126)
+ENDIF
+RETURN 1
+
+;---------- 28 按钮行（自第 15 格起，后两键无空格）----------
+@科技_按钮行(势力)
+#DIM 势力
+#DIM 已用
+已用 = 0
+IF 科技_选中栏 == 0 && 科技_选中格 != 0 && 势力 == CFLAG:MASTER:所属 && 科技_选中格 != TECHNOLOGY_RESEARCH_TARGET:势力
+	IF IS_TECHNOLOGY_RESEARCHABLE(势力, 科技_选中格 / 100, 科技_选中格 % 100)
+		PRINTBUTTON @"[研究开始]", 1001
+		已用 += 势力界面_宽("[研究开始]")
+	ENDIF
+	IF IS_TECHNOLOGY_QUEUEABLE(势力, 科技_选中格 / 100, 科技_选中格 % 100) && !科技_已在队列(势力, 科技_选中格) && 科技_数队列(势力) < RESEARCH_QUEUE_LIMIT
+		SIF 已用 > 0
+			PRINTFORM %TOSTR_SPACE(1)%
+		已用 += 1
+		PRINTBUTTON @"[加入研究队列]", 1003
+		已用 += 势力界面_宽("[加入研究队列]")
+	ENDIF
+ENDIF
+IF 科技_数队列(势力) > 0
+	PRINTBUTTON @"[清空研究队列]", 1004
+	已用 += 势力界面_宽("[清空研究队列]")
+ENDIF
+CALL 科技_格("", 126 - 已用)
+RETURN 1

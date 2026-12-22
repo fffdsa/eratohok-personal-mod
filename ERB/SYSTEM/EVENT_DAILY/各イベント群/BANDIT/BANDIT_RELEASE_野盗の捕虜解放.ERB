@@ -1,0 +1,373 @@
+﻿@EVENT_DAILY_BANDIT_RELEASE_TAG()
+	LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	SETBIT LOCAL,EVENT_TAG_强奸
+	SETBIT LOCAL,EVENT_TAG_兽奸
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_BANDIT_RELEASE_RATE()
+;对象キャラに依存するのでここでは绝对に通しておく
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_BANDIT_RELEASE_DECISION()
+#DIM 野盗
+野盗 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_野盗))
+SIF 野盗 == -1
+	RETURN 0
+SIF CFLAG:MASTER:所属 == 野盗
+	RETURN 0
+RETURN 1
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_BANDIT_RELEASE_SETTARGET()
+#DIM 野盗
+野盗 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_野盗))
+
+FOR LOCAL, 1, CHARANUM
+	IF CFLAG:LOCAL:所属 == CFLAG:MASTER:所属 && CFLAG:LOCAL:捕虏先 == 野盗 && IS_FEMALE(LOCAL) && SP_TRAIN_COUNT:LOCAL:特殊势力_野盗 * 10 > RAND:100
+		DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+		DAILY_TARGET_NUM ++
+	ENDIF
+NEXT
+
+SIF DAILY_TARGET_NUM < 1
+	RETURN 0
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_BANDIT_RELEASE_GENRE()
+RETURN デイリー_ジャンル_特殊势力
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_BANDIT_RELEASE()
+#DIM 对象
+#DIM 野盗
+
+野盗 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_野盗))
+
+
+对象 = DAILY_TARGET:(RAND:DAILY_TARGET_NUM)
+
+CALL BANDIT_RELEASE_MSG(对象)
+
+RETURN 1
+
+@BANDIT_RELEASE_MSG(对象)
+#DIM 对象
+PRINTFORML 被强盗抓住的%ANAME(对象)%好像被解放了！
+;TranslatedMark 野盗に捕らえられていた%ANAME(对象)%が解放されたようだ！
+PRINTFORML 听到这个消息的%ANAME(MASTER)%慌忙去接她……
+;TranslatedMark それを闻いた%ANAME(MASTER)%は、大慌てで迎えに行った……
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORML ・
+
+SELECTCASE RAND:16
+	CASE 0
+		PRINTFORMW 虽然%ANAME(对象)%的生命平安无事，但却变成了惨不忍睹的样子
+		;TranslatedMark %ANAME(对象)%は命こそ无事だったようだが、见るも无惨なさまになっていた
+		PRINTFORMW 衣服被夺走自不必说，还被戴上了项圈、手铐和脚镣
+		;TranslatedMark 衣服が夺われているのはもちろん、首轮や手枷、足枷を嵌められている
+		PRINTFORMW 也许是没能好好洗澡吧，全身散发着浓厚的精臭
+		;TranslatedMark ろくに风吕にも入れてもらえなかったのか、全身から浓厚な精臭が漂っている
+		PRINTFORMW 不难想象他们是怎么对待她的
+		;TranslatedMark どのように扱われていたかは、想像にかたくなかった
+		PRINTFORMW 当%ANAME(MASTER)%烦恼着怎么打招呼的时候，%ANAME(对象)%竟然在她面前开始了自慰行为
+		;TranslatedMark どう声をかけたものかと%ANAME(MASTER)%が悩んでいると、%ANAME(对象)%はあろうことか、その目の前で自慰行为を始めた
+		PRINTFORMW 一边说着淫秽的话语，一边向%ANAME(MASTER)%求爱
+		;TranslatedMark 淫らな言叶を并べたてながら、%ANAME(MASTER)%に行为をねだっている
+		PRINTFORMW 看来是因为强盗们的调教，完全堕落在色欲之中了……
+		;TranslatedMark どうやら野盗どもの调教により、すっかり色狂いにされてしまったようだ……
+	CASE 1
+		PRINTFORMW 被那群无法无天的人抓住了，一定遭受了很痛苦的折磨吧
+		;TranslatedMark モラルのない连中に捕らえられたのだ、相当酷い目に遭わされただろう
+		PRINTFORMW 虽然有着这样的觉悟，但在房间里等待着的%ANAME(对象)%，却是异常平常的样子
+		;TranslatedMark そう思い觉悟していた%ANAME(MASTER)%だが、部屋で待っていた%ANAME(对象)%は、存外普通の样子だった
+		PRINTFORMW 安下心来对%ANAME(MASTER)%打招呼之后，%ANAME(对象)%用空洞的眼神看了过来
+		;TranslatedMark 安堵しながら%ANAME(MASTER)%が声をかけると、%ANAME(对象)%は虚ろな瞳でこちらを见る
+		PRINTFORMW 然后不知道怎么回事，拉开%ANAME(MASTER)%下面的服装，毫不犹豫地开始舔舐阴部
+		;TranslatedMark そしてあろうことか、%ANAME(MASTER)%の阴部を露出させ、なんの踌躇もなくしゃぶり始めた
+		PRINTFORMW 虽然%ANAME(MASTER)%阻止了她，但%ANAME(对象)%却露出了无法理解的表情
+		;TranslatedMark 何事かと押しとどめる%ANAME(MASTER)%だが、%ANAME(对象)%は理解できないという颜を浮かべる
+		PRINTFORMW 我做了什么不应该做的事情吗，非常抱歉……%ANAME(对象)%低头匍匐在你身下道着歉。
+		;TranslatedMark 私が何か至りませんでしたか、申し译ございませんと、%ANAME(对象)%は地に头をつけわびる
+		PRINTFORMW 那个奇怪的样子，%ANAME(MASTER)%察觉到她是怎么被对待的，说不出话来……
+		;TranslatedMark その异样な样子から、%ANAME(MASTER)%は彼女が何をされたかを察し、绝句した……
+	CASE 2
+		PRINTFORMW 一打开房间的门，浓厚的性香味扑鼻而来
+		;TranslatedMark 部屋の扉を开けるなり、浓厚な性の匂いが%ANAME(MASTER)%の鼻をついた
+		PRINTFORMW 看到了%ANAME(对象)%在和士兵们性交
+		;TranslatedMark 见れば、%ANAME(对象)%が、兵士达と交わっているではないか
+		PRINTFORMW %ANAME(MASTER)%难以置信眼前的这一幕，%ANAME(对象)%的阴道被白浊液注入着
+		;TranslatedMark 何事かと目を疑う%ANAME(MASTER)%をよそに、%ANAME(对象)%の膣内に白浊が注ぎ込まれる
+		PRINTFORMW %ANAME(对象)%颤抖着身体，发出让人欲罢不能的娇声
+		;TranslatedMark %ANAME(对象)%は身を震わせ、たまらないといわんばかりの娇声をあげる
+		PRINTFORMW 被土匪们调教过身心的%ANAME(对象)%，解放后就变成了追求男人的淫乱的母狗……
+		;TranslatedMark 野盗どもに心身ともに调教されてしまった%ANAME(对象)%は、解放されてなお男を求める淫乱な雌犬になりはててしまったのだ……
+	CASE 3
+		PRINTFORMW 被土匪抓过去之后，也许已经受到了心灵上的创伤
+		;TranslatedMark 野盗などに捕らえられたのだ、深い心の伤を负うようなことをされているかもしれない
+		PRINTFORMW 虽然%ANAME(MASTER)%已经做好了这样的觉悟，但发现%ANAME(对象)%看起来很正常
+		;TranslatedMark 觉悟していた%ANAME(MASTER)%だが、%ANAME(对象)%は存外普通の样子だった
+		PRINTFORMW ……但是，从那天开始，开始传开%ANAME(对象)%在夜晚的街道上卖身的传言
+		;TranslatedMark ……が、その日から、%ANAME(对象)%が夜の街で身を卖っているという噂が広まり始めた
+		PRINTFORMW 觉得可疑所以在夜晚到街道上巡逻，竟然发现%ANAME(对象)%在妓院
+		;TranslatedMark 不审に思って夜の街を巡回すると、あろうことか%ANAME(对象)%が娼馆にいた
+		PRINTFORMW 她说无法忘记那些被土匪们抓去做娼妇工作时的快感
+		;TranslatedMark 野盗どもに娼妇として动かされていたときの快感が忘れられないのだという
+		PRINTFORMW %ANAME(对象)%甚至问你要不要买自己一晚？
+		;TranslatedMark %ANAME(对象)%はさらに、自分を买わないか？　とまで言い出した
+		IF RAND:2
+			PRINTFORMW 虽然觉得不可以，但还是被%ANAME(对象)%艳丽的身姿吸引住了
+			;TranslatedMark いけないと思いつつも、%ANAME(对象)%の艳やかな姿に、目は钉付けになってしまう
+			PRINTFORMW %ANAME(MASTER)%无法拒绝诱惑，与%ANAME(对象)%，其他客人和妓女度过了这个夜晚……
+			;TranslatedMark %ANAME(MASTER)%は诱惑を断ち切れず、%ANAME(对象)%と客と娼妇としての夜を过ごした……
+		ELSE
+			PRINTFORMW 看着那充满魅力的肢体吞下了口水，%ANAME(MASTER)%总算抵御住了诱惑
+			;TranslatedMark その魅力的な肢体に生唾を吞み込みながらも、%ANAME(MASTER)%はどうにか诱惑を断ち切った
+			PRINTFORMW 离开妓院的%ANAME(MASTER)%，被人在背后说没志气……
+			;TranslatedMark 娼馆を去る%ANAME(MASTER)%の背中に、甲斐性なし、という言叶が投げつけられた……
+		ENDIF
+	CASE 4
+		PRINTFORMW %ANAME(MASTER)%来到她的房间，浓郁的性香味扑鼻而来
+		;TranslatedMark %ANAME(MASTER)%が彼女の部屋を访れると、浓厚な性の匂いが鼻をついた
+		PRINTFORMW 以为是什么事，一看原来是%ANAME(对象)%在激烈地自慰
+		;TranslatedMark 何事かと思って见てみれば、%ANAME(对象)%が激しく自慰をしていた
+		PRINTFORMW 她的秘部吞下了有孩子的手臂那么粗的假阳具
+		;TranslatedMark 秘めやかな场所が、子供の腕ほどはあろうかという张型を吞み込んでいる
+		PRINTFORMW %ANAME(对象)%不仅没有觉得痛苦，而且她的下面还濡湿了，发出娇艳的喘息声
+		;TranslatedMark %ANAME(对象)%は苦しがるどころか、濡れた艳やかな声を吐き散らしている
+		PRINTFORMW 不久后，%ANAME(对象)%迎来了高潮，尽管已经做了如此激烈的自慰，她却好像完全不满足似的
+		;TranslatedMark やがて%ANAME(对象)%は绝顶を迎えたが、あれほど激しい自慰だったというのに、まるで满足できていないようだ
+		PRINTFORMW 然后，当她又开始自慰的时候，%ANAME(MASTER)%注意到她似乎已经变得非常奇怪了
+		;TranslatedMark そしてまた自慰を始めるさまに、%ANAME(MASTER)%は彼女が变わってしまったのだと气づく
+		PRINTFORMW 她已经无法忘记被土匪们凌辱的快乐了……
+		;TranslatedMark 野盗どもによる陵辱の快乐を、忘れられないでいるのだ……
+	CASE 5
+		PRINTFORMW 回来的%ANAME(对象)%一看到%ANAME(MASTER)%就跪下来做土下座
+		;TranslatedMark 归ってきた%ANAME(对象)%は、%ANAME(MASTER)%を见るなり土下座した
+		PRINTFORMW %ANAME(对象)%不等不知何故而困惑的%ANAME(MASTER)%反应，就开口说道
+		;TranslatedMark 何事かと困惑する%ANAME(MASTER)%をよそに、%ANAME(对象)%は口上を述べる
+		PRINTFORMW 我是一只期待被侵犯，下面一直流着水的淫乱的母狗，请主人宠幸我吧……
+		;TranslatedMark 私は犯されることを期待して股を濡らす淫乱な雌犬です、どうかご主人样のお惠みを下さいませ……
+		PRINTFORMW 接着，%ANAME(对象)%脱下衣服，露出了一丝不挂的姿态
+		;TranslatedMark 续いて%ANAME(对象)%は服を脱ぎ、一糸まとわぬ姿になる
+		PRINTFORMW 当%ANAME(MASTER)%被她那美妙动人的肢体所惊呆时，她把%ANAME(MASTER)%的下面的衣服拨开露出阴部
+		;TranslatedMark %ANAME(MASTER)%がその肢体のまぶしさに见とれている间に、彼女は%ANAME(MASTER)%の阴部を露出させる
+		PRINTFORMW 然后，以非常熟练的技术，用嘴开始侍奉……
+		;TranslatedMark そして、ひどく熟练した技术でもって、口奉仕を行い始めた……
+		PRINTFORMW 现在，%ANAME(MASTER)%才明白过来，%ANAME(对象)%的精神已经被改造成性奴隶了……
+		;TranslatedMark そこまでいって%ANAME(MASTER)%は理解した、%ANAME(对象)%の精神は、性奴隶として造り替えられてしまったのだ……
+	CASE 6
+		PRINTFORMW 回来的%ANAME(对象)%明显不对劲
+		;TranslatedMark 归ってきた%ANAME(对象)%は、明らかにまともではなかった
+		PRINTFORMW 一边嘿嘿地笑着，一边眼睛盯着虚空
+		;TranslatedMark えへらえへらと笑いながら、瞳は虚空を见つめている
+		PRINTFORMW 全身都沾满了白浊，散发着强烈的气味
+		;TranslatedMark 全身には白浊がこびりつき、ひどい匂いが漂っている
+		PRINTFORMW 尽管如此，她还是不停用自己的手指在自己的两个穴里搅弄
+		;TranslatedMark それでもなお彼女は、自らの两穴を自らの指でぐちゅぐちゅと掻き回すことをやめない
+		PRINTFORMW 在很久之后，%ANAME(MASTER)%才发现原因是土匪们使用了很多奇怪的药……
+		;TranslatedMark 野盗どもに怪しげな药をたっぷりと使われたのだと%ANAME(MASTER)%が气づくまでに、そう长い时间はかからなかった……
+		CFLAG:对象:药物依存 += 80
+	CASE 7
+		PRINTFORMW 回来的%ANAME(对象)%的样子非常凄惨
+		;TranslatedMark 归ってきた%ANAME(对象)%の姿は、无残なものだった
+		PRINTFORMW 耳朵上、鼻子、两个乳头、肚脐上、阴部都被嵌上了让人心痛的金属环
+		;TranslatedMark 耳に鼻や两乳首、脐に阴部と、痛々しいピアスが嵌められている
+		PRINTFORMW 脖子上戴着家畜用的项圈，耳环上还挂着带有管理号码的标签
+		;TranslatedMark その首には家畜用の首轮、そして耳のピアスに取り付けられたタグには、管理番号がつけられている
+		PRINTFORMW %ANAME(对象)%脸色黯淡，开始喋喋不休地讲述作为"家畜"被"饲养"的事情
+		;TranslatedMark %ANAME(对象)%は暗い表情で、「家畜」として「饲育」されていた事实を、ぽつりぽつりと语り始める
+		PRINTFORMW 然而完全记住了被他们陵辱的快乐的她的身体，却开始发情，从淫裂中流出汁液……
+		;TranslatedMark 彼らの陵辱の快乐をすっかり觉えてしまった彼女の身体は、发情し、淫裂から汁をあふれさせていた……
+	CASE 8
+		PRINTFORMW 土匪丢在这里的她的样子，真是惨不忍睹
+		;TranslatedMark 野盗が置いていったという彼女の姿は、无残なものだった
+		PRINTFORMW 她被蒙上眼罩戴上口枷，身上的着装则是秘部完全暴露的束缚装，持续地惩戒着她的精神
+		;TranslatedMark 目隐しに口枷をされ、着ているものといえば秘部すべてを露わにし、彼女を戒めるボンデージ
+		PRINTFORMW 乳头和秘部都戴着环，两个洞里被塞着让她肚子隆起来的极粗振动棒
+		;TranslatedMark 乳首や秘部にはピアスが着けられ、两穴にはコブつきの极太バイブがねじ込まれている
+		PRINTFORMW %ANAME(MASTER)%慌忙地把眼罩和口枷取下来
+		;TranslatedMark %ANAME(MASTER)%は慌てて、せめて目隐しと口枷だけでもと外してやる
+		PRINTFORMW 然后%ANAME(对象)%立刻就开始用谄媚的声音索求着侵犯
+		;TranslatedMark すると%ANAME(对象)%は、あろうことか、媚びた声で犯してほしいとねだり始めた
+		PRINTFORMW %ANAME(MASTER)%明白她所受调教的凄惨……
+		;TranslatedMark 彼女が受けた调教の凄惨さを、%ANAME(MASTER)%は思い知った……
+	CASE 9
+		PRINTFORMW 这里看不见她的人影。取而代之的是，放着一个可以让人完全进入的大箱子
+		;TranslatedMark そこに彼女の姿はなかった。その代わりに、人がすっぽり入りそうなほど大きな箱が置かれていた
+		PRINTFORMW %ANAME(MASTER)%带着不好的预感打开了箱子。然后，难以置信眼前的光景
+		;TranslatedMark %ANAME(MASTER)%は嫌な予感を觉えながら箱を开ける。そして、目を疑った
+		PRINTFORMW 箱子里装着%ANAME(对象)%
+		;TranslatedMark 箱の中には、%ANAME(对象)%が入れられていた
+		PRINTFORMW 她的%STR_BODY("身体：修饰", 对象)%被绳子绑着，戴着眼罩、口塞、手铐、脚镣、项圈，穿环，两穴都塞着极粗振动棒……
+		;TranslatedMark その%STR_BODY("身体：修饰", 对象)%肉体は绳によって戒められ、目隐しに口枷、手枷足枷、首轮、痛々しいピアス、两穴には太い张型……
+		PRINTFORMW 全身被白浊弄脏，两穴流出了爱液和精液混合而成的液体
+		;TranslatedMark 全身は白く污され、两穴からは爱液と精液の混ざったものがどろどろとこぼれ落ちていた
+		PRINTFORMW 在振动棒的刺激下，%ANAME(对象)%发出了含蓄而艳丽的声音
+		;TranslatedMark 张型の刺激に、%ANAME(对象)%はくぐもった艳やかな声をあげている
+		PRINTFORMW 仔细一看，箱子里附带着便条
+		;TranslatedMark よく见ると、箱の中にはメモが同梱されていた
+		PRINTFORMW 上面写着「玩得松松垮垮的，没什么意思了，所以还给你☆还有就是请多指教！」
+		;TranslatedMark 「ユルくなってきたし饱きたから返すね☆　あとはヨロシク！」と书かれている
+		PRINTFORMW 可能是当作送礼物吧，%ANAME(对象)%的头上还系着一条包装丝带……
+		;TranslatedMark プレゼントのつもりなのか、%ANAME(对象)%の头には、ラッピングリボンが取り付けられていた……
+	CASE 10
+		PRINTFORMW %ANAME(MASTER)%前往%ANAME(对象)%所在的地方，但却见不到她的人影
+		;TranslatedMark %ANAME(对象)%がいるという场所に向かった%ANAME(MASTER)%だが、彼女の姿は见当たらない
+		PRINTFORMW 取而代之的是，有一群男人们聚集在树林里
+		;TranslatedMark 代わりに、男达が木に群がっている
+		PRINTFORMW 有种不祥的预感，%ANAME(MASTER)%赶走他们之后，果然发现了%ANAME(对象)%
+		;TranslatedMark 嫌な予感がし、%ANAME(MASTER)%が彼らを追い払うと、はたして%ANAME(对象)%が现れた
+		PRINTFORMW 被捆在树上的她全身沾满了白浊和尿，样子很糟糕
+		;TranslatedMark 木に括り付けられた彼女は白浊や尿にまみれ、ひどい有り样だ
+		PRINTFORMW 厌倦了她的土匪们，把她绑在这里作为公用便器……
+		;TranslatedMark 彼女に饱きた野盗共は、ここに彼女を便器として设置したのだ……
+		PRINTFORMW 为各种各样性处理而被使用过的%ANAME(对象)%的两穴中，白色的液体不断地溢出
+		;TranslatedMark 散々性处理に使われた%ANAME(对象)%の两穴からは、白いものがとめどなく溢れていた
+		PRINTFORMW 当%ANAME(MASTER)%靠近的时候，%ANAME(对象)%却开始说请使用她这个便器
+		;TranslatedMark %ANAME(MASTER)%が近づくと、%ANAME(对象)%はどうかこの便器を使って下さいと言い始めた
+		PRINTFORMW 经过长时间的调教，似乎完全觉醒了被人轮奸的快乐……
+		;TranslatedMark 长きにわたる调教で、すっかり轮奸の快乐に目觉めてしまったようだ……
+	CASE 11
+		PRINTFORMW %ANAME(对象)%平安回来了。但是，她好像有什么不满的样子
+		;TranslatedMark %ANAME(对象)%は无事に戻ってきた。だが、彼女はどこか不满そうだった
+		PRINTFORMW %ANAME(MASTER)%悄悄地告诉她，她一定是因为受到心灵创伤，但有一天她却消失了
+		;TranslatedMark きっと心の伤を负っているのだろうと%ANAME(MASTER)%はそっとしておいたのだが、ある日彼女は姿を消した
+		PRINTFORMW 慌慌张张找来找去的%ANAME(MASTER)%，在她的房间里发现了留言
+		;TranslatedMark 慌てて探し回る%ANAME(MASTER)%は、彼女の部屋でメモ书きを见つけた
+		PRINTFORMW 我忘不了被土匪们轮奸的感觉。我要去他们那里。留言的大意如此
+		;TranslatedMark 野盗达にされたことが忘れられない。また彼らのところに行ってくる。そういった旨が书き残されていた
+		PRINTFORMW %ANAME(MASTER)%终于意识到她的心一直被土匪们囚禁着。但是已经晚了……
+		;TranslatedMark %ANAME(MASTER)%はようやく、彼女の心が野盗共に囚われたままだったことに气がついた。だがもう、手迟れだ……
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(对象)%自愿被土匪囚禁了
+		;TranslatedMark %ANAME(对象)%は自ら野盗に囚われました
+		RESETCOLOR
+		RETURN
+	CASE 12
+		PRINTFORMW 被土匪抓住了，%ANAME(对象)%也许被做了相当过分的事
+		;TranslatedMark 野盗に捕らえられていたのだ、%ANAME(对象)%は相当ひどいことをされたかもしれない
+		PRINTFORMW 虽然%ANAME(MASTER)%做好了心理准备，但%ANAME(对象)%却出乎意料地平静
+		;TranslatedMark 觉悟していた%ANAME(MASTER)%だったが、%ANAME(对象)%は案外普通だった
+		PRINTFORMW 才安下心来抚摸胸口，在%ANAME(MASTER)%面前，%ANAME(对象)%突然开始脱下衣服
+		;TranslatedMark 胸をなで下ろす%ANAME(MASTER)%の目の前で、%ANAME(对象)%は突然服を脱ぎ始める
+		PRINTFORMW %ANAME(MASTER)%赶忙说让她穿上衣服，但是%ANAME(对象)%没有听
+		;TranslatedMark ぎょっとし、服を着るよう言う%ANAME(MASTER)%だったが、%ANAME(对象)%は闻かない
+		PRINTFORMW 被「那些人」轮奸的经历无法忘记，让她的身体亢奋得不得了。%ANAME(MASTER)%对她说够了，冷静下来
+		;TranslatedMark 「あの人达」にされたことが忘れられず、身体が疼いてしかたない。%ANAME(MASTER)%でいいから镇めてくれと言い始めた
+		PRINTFORMW 在%ANAME(对象)%的下腹，清楚地显示了她被做过的事情，上面烙印着"性奴隶"三个字……
+		;TranslatedMark %ANAME(对象)%の下腹には、彼女がされてきたことを端的に示す、「性奴隶」の三文字が烧き入れられていた……
+	CASE 13
+		PRINTFORMW %ANAME(MASTER)%前往%ANAME(对象)%被释放的地方，却发现那里有大量的土匪！
+		;TranslatedMark %ANAME(对象)%が解放されたという场所に向かった%ANAME(MASTER)%だったが、そこには大量の野盗がいた！
+		PRINTFORMW 虽然%ANAME(MASTER)%抵抗着，但毕竟是一对多，一下子就被他们抓住了
+		;TranslatedMark 抵抗する%ANAME(MASTER)%だったが、流石に多势に无势で、あっという间に取り押さえられてしまう
+		PRINTFORMW 在挣扎的%ANAME(MASTER)%面前，他们开始侵犯带来的%ANAME(对象)%
+		;TranslatedMark もがく%ANAME(MASTER)%の前で、彼らは连れてきていた%ANAME(对象)%を犯し始める
+		IF RAND:2
+			PRINTFORMW 最初抗拒的%ANAME(对象)%，在长期的调教生活中，她的身心已经被改造了
+			;TranslatedMark 最初は嫌がっていた%ANAME(对象)%だったが、长きにわたる调教生活は、彼女の身体を、心を、确实に造り替えていた
+			PRINTFORMW 那个身体只是稍微被玩弄了一下就准备好了，转眼间股间就濡湿了一片
+			;TranslatedMark その身体は少し弄られただけで准备を整え、あっという间に股を濡らしてしまう
+			PRINTFORMW 土匪把阴茎插进了那个湿了的秘穴，%ANAME(对象)%露出了荡漾的表情，自己开始摇动着腰……
+			;TranslatedMark 野盗がその濡れた秘穴にペニスをねじ込むと、%ANAME(对象)%は颜を荡かし、自ら腰を振り始めた……
+			PRINTFORMW 在%ANAME(MASTER)%面前进行的，是一幕土匪们给她播种的凌辱剧情……
+			;TranslatedMark 陵辱剧は野盗达がひとしきり彼女に种を植えるまで、%ANAME(MASTER)%の目の前で行われた……
+		ELSE
+			PRINTFORMW 最初抗拒的%ANAME(对象)%，被威胁让不情愿的她和他们性交，否则就杀了%ANAME(MASTER)%
+			;TranslatedMark 最初は嫌がっていた%ANAME(对象)%だったが、%ANAME(MASTER)%を杀すぞと嗫かれ、嫌々性行为をさせられる
+			PRINTFORMW 以%ANAME(MASTER)%的生命为条件，还要被说些淫秽的话，被迫自己摇着腰为他们的阴茎服务
+			;TranslatedMark %ANAME(MASTER)%の命をダシに、淫らな言叶を并べたて、自ら腰を振ってペニスに奉仕することを强要される
+			PRINTFORMW 而且还被强制在小穴里面射精，强制她自己宣言成为他们的奴隶……
+			;TranslatedMark さらには膣内射精をねだり、彼らの奴隶となることを宣言するように强制された……
+			PRINTFORMW %ANAME(MASTER)%就被迫这样看完了%ANAME(对象)%被所有男人使用的全过程……
+			;TranslatedMark 男达全员が%ANAME(对象)%を使うまで、%ANAME(MASTER)%はその样を见させられた……
+		ENDIF
+		PRINTFORMW 不久%ANAME(MASTER)%被解放了，但是土匪们又把%ANAME(对象)%带走了……
+		;TranslatedMark やがて%ANAME(MASTER)%は解放されたが、野盗达はまた%ANAME(对象)%を连れ去ってしまった……
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(对象)%再次被土匪囚禁
+		;TranslatedMark %ANAME(对象)%は再び野盗に囚われました
+		RESETCOLOR
+		RETURN
+	CASE 14
+		PRINTFORMW 回来的%ANAME(对象)%，看上去很糟糕的样子
+		;TranslatedMark 戻ってきた%ANAME(对象)%は、それはそれはひどい有り样だった
+		PRINTFORMW 全身都被白色的东西弄脏了，她身上所有的洞都沾满了精液
+		;TranslatedMark 全身白いもので污され、あらゆる穴から种がどろりと零れている
+		PRINTFORMW 甚至全身到处画着"免费"、"淫乱"和♥标记之类猥亵的涂鸦
+		;TranslatedMark さらにはその身体の至る所に、「无料」だの「淫乱」だの♥マークだのと、卑猥な落书きが书き込まれている
+		PRINTFORMW 一言不发的%ANAME(MASTER)%，听到了让人怀疑自己的耳朵的话语
+		;TranslatedMark 绝句する%ANAME(MASTER)%だが、さらに耳を疑うような言叶を闻く
+		PRINTFORMW %ANAME(对象)%自己扭着腰，用手指撑开阴部，说着索求男根的话语……
+		;TranslatedMark %ANAME(对象)%は、自ら腰をくねらせ、阴部を指で割り开き、男根をねだる言叶を并べたのだ……
+		PRINTFORMW 从这些话中，%ANAME(MASTER)%明白了她受到了凄惨的陵辱，并因此身心都被改造了……
+		;TranslatedMark その言叶から%ANAME(MASTER)%は、彼女が凄惨な陵辱を受けたこと、それにより心も身体も造り替えられてしまったことを悟った……
+	CASE 15
+		PRINTFORMW 前往现场的%ANAME(MASTER)%，在那里看到了难以置信的东西
+		;TranslatedMark 现场に向かった%ANAME(MASTER)%は、そこで信じられないものを见た
+		PRINTFORMW %ANAME(对象)%竟然和野狗正在交配，还扭动着腰
+		;TranslatedMark なんと、%ANAME(对象)%が、野良犬と交わりながら腰を振っているではないか
+		PRINTFORMW 土匪们也在，%ANAME(MASTER)%对他们那下流的行径感到非常愤怒，把野狗赶走，%ANAME(对象)%发出了不满的声音
+		;TranslatedMark 野盗共め、なんと卑劣な真似をと愤りながら%ANAME(MASTER)%が野良犬を追い払うと、%ANAME(对象)%は不满气な声を上げた
+		PRINTFORMW 他们说，她是自愿和狗交配的
+		;TranslatedMark なんと彼女は、自ら望んで犬と交わっていたのだという
+		PRINTFORMW 那只狗是她很重要的"丈夫大人"，其他的猪和牛也娶了她为妻，诸如此类地开始说着这些难以置信的事……
+		;TranslatedMark 彼は大切な「旦那样」なのだ、他にも豚や牛にも「嫁」にしていただいた、などと言い始めた……
+		PRINTFORMW 土匪们破坏了她的人格，已经无法修复了……
+		;TranslatedMark 野盗どもは、彼女の人格を、もはや修复できないほどに坏していったのだ……
+		EXP:对象:兽奸经验 += 10
+ENDSELECT
+SETCOLOR カラー_警告
+IF !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_淫乱)
+	PRINTFORML %ANAME(对象)%得到了淫乱
+	;TranslatedMark %ANAME(对象)%は＜淫乱＞を得た
+ENDIF
+CALL TALENT_LOSE_PRIDE(对象, 1)
+CALL TALENT_LOSE_TEISOU(对象, 1)
+IF !TALENT:对象:合意
+	PRINTFORML 得到了%ANAME(对象)%的同意
+	;TranslatedMark %ANAME(对象)%の＜合意＞を得た
+ENDIF
+RESETCOLOR
+CALL CAPTURE(对象, 0)
+CFLAG:对象:从属度 = MAX(CFLAG:对象:从属度, 700)
+CFLAG:对象:依存度 = MAX(CFLAG:对象:依存度, 50)
+SETBIT TALENT:对象:淫乱系, 素质_淫乱_淫乱
+TALENT:对象:合意 = 1
+TALENT:对象:チョロイン = 1
+PRINTFORML 长时间的调教生活，似乎让%ANAME(对象)%的实力变弱了……
+;TranslatedMark 长い调教生活が、%ANAME(对象)%の实力を钝らせてしまったようだ……
+SETCOLOR カラー_注意
+PRINTFORM %ANAME(对象)%的武斗、知略和政治各下降了5
+;TranslatedMark %ANAME(对象)%の武斗と知略と政治が、それぞれ5ずつ下がった
+RESETCOLOR
+ABL:对象:武斗 = MAX(ABL:对象:武斗 - 5, 1)
+ABL:对象:知略 = MAX(ABL:对象:知略 - 5, 1)
+ABL:对象:政治 = MAX(ABL:对象:政治 - 5, 1)
+RESETCOLOR
+PRINTW

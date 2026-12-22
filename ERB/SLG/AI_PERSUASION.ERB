@@ -1,0 +1,118 @@
+﻿@SLG_AI_PERSUASION(势力)
+;AI 说服 俘虏
+#DIM 势力
+#DIM 势力君主
+#DIM 对象
+#DIM 对象君主
+#DIM FIRST_LINE
+FIRST_LINE = LINECOUNT
+势力君主 = GET_COUNTRY_BOSS(势力)
+
+AI_PERSUASION_TERM:势力 --
+
+;说服到期+如果有俘虏的话计划生成
+SIF AI_PERSUASION_TERM:势力 <= 0 && CMATCH(CFLAG:捕虏先, 势力) > 0
+	CALL AI_PERSUASION_CREATE_PLAN(势力)
+
+FOR LOCAL, 0, AI_PERSUASION_MAX_TAREGET
+	对象 = ID_TO_CHARA(AI_PERSUASION_TARGET:势力:LOCAL)
+	SIF 对象 == -1
+		CONTINUE
+	IF CFLAG:对象:捕虏先 != 势力
+		AI_PERSUASION_TARGET:势力:LOCAL = 0
+		CONTINUE
+	ENDIF
+	对象君主 = GET_COUNTRY_BOSS(CFLAG:对象:所属)
+	CALL CHANGE_RELATION_O_TO_C(对象, 势力, RAND(10, 20), RAND(10, 20) * -1)
+	SIF CFLAG:对象:所属
+		CALL CHANGE_RELATION_O_TO_C(对象, CFLAG:对象:所属, RAND(5, 10) * -1, RAND(5, 10))
+	;说得抵抗键(PERSUADE_RESIST,负值):被虏者原属国持键时,敌国说得条件门槛提高(等效成功率减少,0保底)
+	IF (CFLAG:对象:所属 && REL_LIKE:对象:势力君主 - REL_HATE:对象:势力君主 > REL_LIKE:对象:对象君主 - REL_HATE:对象:对象君主 + 300 - GET_BONUS_TOTAL(CFLAG:对象:所属, 效果_说得抗性)) || (CFLAG:对象:所属 == 0 && REL_LIKE:对象:势力君主 - REL_HATE:对象:势力君主 > 300)
+		PRINTFORML %ANAME(势力君主)%劝诱着被俘虏的%ANAME(对象)%……
+		CALL COLOR_PRINTL(@"劝诱的结果、让%ANAME(对象)%下定决心接受招降", CFLAG:对象:所属 > 0 && CFLAG:对象:所属 == CFLAG:MASTER:所属 ? カラー_警告 # カラー_注意)
+		CALL COLOR_PRINTL(@"%ANAME(对象)%移籍进了%ANAME(势力君主)%势力", CFLAG:对象:所属 > 0 && CFLAG:对象:所属 == CFLAG:MASTER:所属 ? カラー_警告 # カラー_注意)
+		CALL CHANGE_COUNTRY(对象, 势力, 1)
+		;跳转信仰事件
+		TRYCALL SHOP_LIFE_USERSHOP68_BOSSPERSUASION(势力君主,对象) 
+	ENDIF
+NEXT
+
+@AI_PERSUASION_CREATE_PLAN(势力)
+#DIM 势力
+#DIM 势力君主
+#DIM 捕虏リスト, MAX_CHARA_NUM
+#DIM 能力值リスト, MAX_CHARA_NUM
+#DIM 好感度リスト, MAX_CHARA_NUM
+#DIM 不满度リスト, MAX_CHARA_NUM
+#DIM 捕虏数
+#DIM 说得对象, AI_PERSUASION_MAX_TAREGET
+#DIM 说得对象数
+#DIM 对象
+VARSET 捕虏リスト
+VARSET 能力值リスト, __INT_MIN__
+VARSET 好感度リスト, __INT_MIN__
+VARSET 不满度リスト, __INT_MIN__
+VARSET 捕虏数
+VARSET 说得对象数
+VARSET 说得对象
+
+
+FOR 对象, 0, AI_PERSUASION_MAX_TAREGET
+	AI_PERSUASION_TARGET:势力:对象 = 0
+NEXT
+
+势力君主 = GET_COUNTRY_BOSS(势力)
+
+FOR 对象, 0, CHARANUM
+	IF CFLAG:对象:所属 != 势力 && CFLAG:对象:捕虏先 == 势力
+		捕虏リスト:捕虏数 = 对象
+		能力值リスト:捕虏数 = ABL:对象:武斗 + ABL:对象:知略 + ABL:对象:防卫 + ABL:对象:妖术 + ABL:对象:料理 + ABL:对象:歌唱 + ABL:对象:政治
+		好感度リスト:捕虏数 = REL_LIKE:对象:势力君主
+		不满度リスト:捕虏数 = IS_COUNTRY(CFLAG:对象:所属) ? REL_HATE:LOCAL:GET_COUNTRY_BOSS(CFLAG:对象:所属) # 1500
+		捕虏数 ++
+	ENDIF
+NEXT
+
+SIF 捕虏数 == 0
+	RETURN
+
+;まずは能力が最大のキャラ
+IF 捕虏数 > 0
+	对象 = FINDELEMENT(能力值リスト, MAXARRAY(能力值リスト))
+	AI_PERSUASION_TARGET:势力:说得对象数 = GET_ID(捕虏リスト:对象)
+	捕虏リスト:对象 = 0
+	能力值リスト:对象 = __INT_MIN__
+	好感度リスト:对象 = __INT_MIN__
+	不满度リスト:对象 = __INT_MIN__
+	捕虏数 --
+	说得对象数 ++
+ENDIF
+
+;续いて好感度が最大のキャラ
+IF 捕虏数 > 0
+	对象 = FINDELEMENT(好感度リスト, MAXARRAY(好感度リスト))
+	AI_PERSUASION_TARGET:势力:说得对象数 = GET_ID(捕虏リスト:对象)
+	捕虏リスト:对象 = 0
+	能力值リスト:对象 = __INT_MIN__
+	好感度リスト:对象 = __INT_MIN__
+	不满度リスト:对象 = __INT_MIN__
+	捕虏数 --
+	说得对象数 ++
+ENDIF
+
+;续いて无所属キャラ、いなければ现在の君主に最も不满を抱いているキャラ
+IF 捕虏数 > 0
+	对象 = FINDELEMENT(不满度リスト, MAXARRAY(不满度リスト))
+	AI_PERSUASION_TARGET:势力:说得对象数 = GET_ID(捕虏リスト:对象)
+	捕虏リスト:对象 = 0
+	能力值リスト:对象 = __INT_MIN__
+	好感度リスト:对象 = __INT_MIN__
+	不满度リスト:对象 = __INT_MIN__
+	捕虏数 --
+	说得对象数 ++
+ENDIF
+
+SIF 说得对象数 > 0
+	AI_PERSUASION_TERM:势力 = RAND(3, 5)
+
+RETURN

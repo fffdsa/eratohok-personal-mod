@@ -1,0 +1,120 @@
+﻿@KOJO_DAILY_K58_CAPTURE_WEB_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K58_CAPTURE_WEB_RATE(对象)
+#DIM 对象
+RETURN 35
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K58_CAPTURE_WEB_DECISION(对象)
+#DIM 对象
+
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+SIF ABL:对象:欲望 < ランク阈值:ランク_その他:ランク_D
+	RETURN 0
+
+SIF IS_SLAVE(对象)
+	RETURN 0
+
+SIF ABL:对象:主导度Ｕ + ABL:对象:主导度Ｎ < 400
+	RETURN 0
+
+SIF KDVAR:对象:ヤマメ_キャプチャーウェブ
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K58_CAPTURE_WEB_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K58_CAPTURE_WEB(对象)
+#DIM 对象
+
+PRINTFORML 深夜……
+PRINTFORML 正在睡觉的%ANAME(MASTER)%、察觉到有人的气息
+;TranslatedMark 眠っていた%ANAME(MASTER)%だが、何者かの气配を察知し目觉めた
+PRINTFORMW ……但、身体却动不了！
+;TranslatedMark ……が、身动きがとれない！
+PRINTFORML 看来身体被绳索之类的东西捆绑着
+;TranslatedMark どうやら绳かなにかで缚られているようだ
+PRINTFORML 为了知道贼人到底怎么闯进来的、将视线望向周围
+;TranslatedMark 贼か何かの侵入を许したのではと、周围に视线を向ける
+PRINTFORMW ……%ANAME(对象)%面露笑容、目不转睛地望住这边
+;TranslatedMark ……%ANAME(对象)%が笑みを浮かべて、こちらを见つめていた
+;(画像パッチ)
+;SHOW_IMAGE ai_k58_e1_1
+CALL SHOW_IMAGE("ai_k58_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 1, 2)
+PRINTFORMW 「早上好、%ANAME(MASTER)%」
+;TranslatedMark 「おはよう、%ANAME(MASTER)%」
+PRINTFORMW 这到底是怎么回事，%ANAME(MASTER)%这样要求%ANAME(对象)%说明时、就突然被%ANAME(对象)%亲吻
+;TranslatedMark これはどういうことだと说明を求める%ANAME(MASTER)%に、%ANAME(对象)%は突然口づけてきた
+PRINTFORMW 「唔呼、唔姆……呼……噗哈」
+;TranslatedMark 「んふぅ、んむ……ふ……ぷはあ」
+PRINTFORMW 「啊不、没什么大不了的事、只是想要肌肤之亲」
+;TranslatedMark 「いやぁ、どういうこともこういうことも、人肌さみしくなったからさ」
+PRINTFORMW 「所以就稍微借你的身体用一下ー、之类的」
+;TranslatedMark 「ちょっと身体を贷して欲しいなー、なんてね」
+PRINTFORMW 「啊、那个虽然只是丝、但别以为能够切断哦。因为这是我特制的」
+;TranslatedMark 「あ、その糸だけど、切れないと思ってもらっていいよ。なんせ私の特制だからね」
+PRINTFORML %ANAME(对象)%一边说着一边脱掉自己的衣服、变得一丝不挂
+;TranslatedMark 言いながら、%ANAME(对象)%は自らの衣服を脱ぎ、生まれたままの姿になる
+PRINTFORML 白皙肌肤以及%STR_BODY("胸部", 对象)%、纤细的腰在你眼前
+;TranslatedMark 白い肌に%STR_BODY("胸", 对象)%、くびれた腰がまぶしい
+PRINTFORMW 然后、%ANAME(对象)%敞开%ANAME(MASTER)%的衣服、令肉棒露出在外
+;TranslatedMark さらに、%ANAME(MASTER)%の服をはだけさせ、ペニスを露出させる
+;(画像パッチ)
+;SHOW_IMAGE ai_k58_e1_2
+CALL SHOW_IMAGE("ai_k58_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 2, 2)
+PRINTFORMW 「%ANAME(MASTER)%只要看着就可以了哦。不过你也不能动了呢」
+;TranslatedMark 「%ANAME(MASTER)%はじっとしてたらいいよ。どっちにしろ身动き取れないだろうしね」
+PRINTFORMW 「放心吧，我会令你好好地舒服的……♥」
+;TranslatedMark 「たっぷり、气持ちよくしてあげるからさ……♥」
+PRINTFORML %ANAME(对象)%脸上浮现妖艳的表情、抚摸着%ANAME(MASTER)%的身体
+;TranslatedMark %ANAME(对象)%は艳やかな表情を浮かべ、%ANAME(MASTER)%の身体を抚でる
+PRINTFORMW 胸板被亲吻、下半身开始有反应了
+;TranslatedMark 胸板に口づけられ、下半身が反应してしまう
+PRINTFORMW 「哼哼、这样就好了哦、那么」
+;TranslatedMark 「ふふ、それでいいよ、それで」
+PRINTFORMW 「来吧、直到早上为止我们来快活吧？」
+;TranslatedMark 「さあさ、朝まで气持ちよくなろうね？」
+PRINTFORML 虽然%ANAME(MASTER)%开始感到非常不妙、但被结实的丝线捆绑着、身体完全动不了
+;TranslatedMark 本格的にマズいと考え始めた%ANAME(MASTER)%だが、顽丈な糸で缚られ、身动きひとつ取れなかった
+PRINTFORMW 无法抵抗的%ANAME(MASTER)%、就这样被%ANAME(对象)%压住了
+;TranslatedMark 抵抗できない%ANAME(MASTER)%に、%ANAME(对象)%が覆い被さってくる
+PRINTFORMW 然后就这样直到早上、被%PRONOUN(对象)%满满地榨取了……
+;TranslatedMark そのまま朝まで、%PRONOUN(对象)%にたっぷりと榨られた……
+CALL FUCK(MASTER, "Ｃ, Ａ, Ｍ, 接吻, 欲望, 射精, 奉仕, 性交, Ｖ插入, 紧缚, 被虐", "接吻丧失, 童贞丧失", 0, @"%ANAME(对象)%的嘴唇", "", @"%ANAME(对象)%的膣穴", "强奸")
+;TranslatedMark MASTER, "Ｃ, Ａ, Ｍ, キス, 欲望, 射精, 奉仕, 性交, Ｖ插入, 紧缚, マゾ", "キス丧失, 童贞丧失", 0, @"%ANAME(对象)%の唇", "", @"%ANAME(对象)%の膣", "强奸"
+CALL FUCK(对象, "Ｃ, Ｂ, Ｖ, Ａ, Ｍ, 接吻, 口淫, 欲望, 奉仕, 性交, 精爱, 性技, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失", GET_ID(MASTER), @"%ANAME(MASTER)%的嘴唇", ANAME(MASTER), "", "强奸")
+;TranslatedMark 对象, "Ｃ, Ｂ, Ｖ, Ａ, Ｍ, キス, 口淫, 欲望, 奉仕, 性交, 精爱, 性技, Ｖ性交, Ａ性交", "キス丧失, 处女丧失, Ａ处女丧失", GET_ID(MASTER), @"%ANAME(MASTER)%の唇", ANAME(MASTER), "", "强奸"
+CALL ADD_COOLTIME(MASTER, 1)
+CFLAG:对象:支配度 += 500
+CALL CHARA_ABL_GROWTH(对象, GETNUM(ABL, "主导度Ｕ"), 50)
+KDVAR:对象:ヤマメ_キャプチャーウェブ = 1
+
+RETURN 1

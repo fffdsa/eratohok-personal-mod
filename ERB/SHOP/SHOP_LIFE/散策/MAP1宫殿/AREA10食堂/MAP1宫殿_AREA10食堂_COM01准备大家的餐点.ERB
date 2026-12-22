@@ -1,0 +1,642 @@
+﻿;-------------------------------------------------
+;## 「皆の用餐用意」の存在判定
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA10_COM1_EXIST
+RETURN 1
+
+;-------------------------------------------------
+;## 「皆の用餐用意」の名称
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA10_COM1_NAME
+RESULTS:0 '= "准备大家餐点"
+RETURN 1
+
+;-------------------------------------------------
+;## 「皆の用餐用意」の选择可否
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA10_COM1_CHECK
+RETURN 1
+
+;-------------------------------------------------
+;## 「皆の用餐用意」の选择可能角色存在判定
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA10_COM1_CHECKCHARA(ARG:0)
+
+SIF MASTER == ARG:0
+	RETURN 0
+	SIF 散策_主厨番号() != ARG:0
+	RETURN 0
+SIF CFLAG:(ARG:0):行动济み
+	RETURN 0
+SIF CFLAG:(ARG:0):捕虏先
+	RETURN 0
+SIF CFLAG:MASTER:所属 != CFLAG:(ARG:0):所属
+	RETURN 0
+SIF COOLTIME:(ARG:0):0
+	RETURN 0
+SIF !CFLAG:(ARG:0):面识 == 1
+	RETURN 0
+SIF IS_ANIMAL(ARG:0)
+	RETURN 0
+
+RETURN 1
+
+;-------------------------------------------------
+;## 「皆の用餐用意」のメイン处理
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA10_COM1_MAIN
+#DIM 对象
+
+对象 = GET_COOK()
+;没任命主厨就没法备餐（别拿 -1 去索引 TALENT／ABL）
+IF 对象 < 0
+	PRINTFORMW  还没有任命主厨。去食堂的「任命主厨」任命一位。
+	RETURN 0
+ENDIF
+
+CALL SHOP_LIFE48_MAP1_AREA10_COM1_TEXT_1(对象)
+WAIT
+PRINTL 
+CALL SHOP_LIFE48_MAP1_AREA10_COM1_TEXT_2(对象)
+WAIT
+
+LINES_SHOP = LINECOUNT
+
+CFLAG:对象:行动济み = 1
+SHOP_TIME ++
+BEGIN TURNEND
+
+RETURN 1
+
+;-------------------------------------------------
+;## 描写１
+;	口上主が自由に变えられるように
+;	@KOJO_EVENT_DEFAULT(ARG)に移した方がいいかも
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA10_COM1_TEXT_1(对象)
+#DIM 对象
+#DIM 主人公下手フラグ
+#DIM 对象下手フラグ
+
+SELECTCASE RAND:2
+	CASE 0
+	LOCALS:2 '= "晚餐"
+	CASEELSE
+	LOCALS:2 '= "明天的早餐"
+ENDSELECT
+
+PRINTFORML  为了准备%LOCALS:2%而来到食堂，厨师%ANAME(对象)%已经开始准备了
+;TranslatedMark %LOCALS:2%を用意しようと食堂に来ると、料理番の%ANAME(对象)%が既に用意を始めていた
+PRINTFORMW  %ANAME(MASTER)%提出要帮忙
+;TranslatedMark %ANAME(MASTER)%は手传いを申し出た
+PRINTL 
+
+主人公下手フラグ = 0
+IF ABL:(MASTER):料理 < 30
+	PRINTFORML  %ANAME(MASTER)%为了不割断颤抖的手，慎重地进行着烹调。
+	;TranslatedMark %ANAME(MASTER)%は震える手を切らないよう慎重に调理を进めている
+	PRINTFORML  %ANAME(对象)%担心地打了招呼
+	;TranslatedMark %ANAME(对象)%は心配そうに声をかけてきた
+	主人公下手フラグ = 2
+ELSEIF ABL:(MASTER):料理 < 50
+	PRINTFORML  %ANAME(MASTER)%不知道哪里有调味料，需要时间。
+	;TranslatedMark %ANAME(MASTER)%はどこに调味料があるのかもわからず时间がかかっている
+	PRINTFORML  %ANAME(对象)%像是看不下去似的打了招呼
+	;TranslatedMark %ANAME(对象)%は见かねたように声をかけてきた
+	主人公下手フラグ = 1
+ELSE
+	主人公下手フラグ = 0
+	PRINTFORML  %ANAME(MASTER)%发出清脆的声音操纵着菜刀
+	;TranslatedMark %ANAME(MASTER)%は小气味よい音を立てて包丁を扱っている
+	PRINTFORML  %ANAME(对象)%看到后很佩服地说希望他教我做饭
+	;TranslatedMark %ANAME(对象)%はそれを见て感心した样子で料理を教えて欲しいと言ってきた
+ENDIF
+
+IF ABL:(对象):料理 < 30
+	对象下手フラグ = 2
+	IF 主人公下手フラグ == 2
+		PRINTFORML  可是%ANAME(对象)%的手下也相当的危险啊
+		;TranslatedMark しかし%ANAME(对象)%の手元も相当な危なっかしさだ
+	ELSEIF 主人公下手フラグ == 1
+		PRINTFORML  但是%ANAME(对象)%对%ANAME(MASTER)%施加了圈子很差劲
+		;TranslatedMark しかし%ANAME(对象)%は%ANAME(MASTER)%に轮をかけて下手だった
+	ELSE
+		PRINTFORML  可是%ANAME(对象)%稍微放开眼睛，好像要把手切碎，于是决定让她洗蔬菜。
+		;TranslatedMark しかし%ANAME(对象)%は少し目を离すと手を刻みそうで野菜を洗ってもらうことにした
+	ENDIF
+ELSEIF ABL:(对象):料理 < 50
+	对象下手フラグ = 1
+	IF 主人公下手フラグ == 2
+		PRINTFORML  可是%ANAME(对象)%的手法也好象不能说习惯了
+		;TranslatedMark しかし%ANAME(对象)%の手际も惯れているとは言えないようだ
+	ELSEIF 主人公下手フラグ == 1
+		PRINTFORML  但是%ANAME(对象)%的料理手艺和%ANAME(MASTER)%是半斤八两
+		;TranslatedMark しかし%ANAME(对象)%の料理の腕も%ANAME(MASTER)%とどんぐりの背比べだ
+	ELSE
+		PRINTFORML  %ANAME(MASTER)%对%ANAME(对象)%一副不知所措的样子教他做饭
+		;TranslatedMark 何をしたらいいのかわからない样子の%ANAME(对象)%に%ANAME(MASTER)%は料理を教えた
+	ENDIF
+ELSE
+	对象下手フラグ = 0
+	IF 主人公下手フラグ == 2
+		PRINTFORML  %ANAME(对象)%一边从背后握着%ANAME(MASTER)%拿着的菜刀一边教他，一边灵巧地切着蔬菜
+		;TranslatedMark %ANAME(MASTER)%の持つ包丁を后ろから握って教えながら%ANAME(对象)%は器用に野菜を刻んでいく
+	ELSEIF 主人公下手フラグ == 1
+		PRINTFORML  %ANAME(对象)%一边教%ANAME(MASTER)%程序一边很熟练地使用菜刀
+		;TranslatedMark %ANAME(MASTER)%に手顺を教えながら%ANAME(对象)%は手际よく包丁を扱っている
+	ELSE
+		PRINTFORML  %ANAME(对象)%和%ANAME(对象)%%ANAME(对象)%巧妙地进行着改造工作
+		;TranslatedMark 手际良く下拵えを进める%ANAME(对象)%と息の合った作业ができた
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;## 描写２
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA10_COM1_TEXT_2(对象)
+#DIM 对象
+#DIM 主人公下手フラグ
+#DIM 对象下手フラグ
+#DIM 能力, 1
+#DIM 经验值, 1
+
+CALL COOKING(MASTER, 对象)
+		PRINTFORM  和%ANAME(对象)%一起
+		;TranslatedMark %ANAME(对象)%と一绪に
+		CALL COLOR_PRINTL(@" %FOODNAME%", カラー_オレンジ, "做好了", GETDEFCOLOR())
+
+IF ABL:(MASTER):料理 + ABL:(对象):料理 < 60
+	PRINTFORML  不是食物的口感
+	;TranslatedMark 食べ物ではないような食感だ
+	PRINTFORML  %ANAME(对象)%默默地吃着……
+	;TranslatedMark %ANAME(对象)%は黙って食べている…
+ELSEIF ABL:(MASTER):料理 + ABL:(对象):料理 < 100
+	PRINTFORML  辛苦有了收获,味道很不错
+	;TranslatedMark 苦劳の甲斐あってなかなかの味だ
+	PRINTFORML  一起吃的%ANAME(对象)%也很满足…
+	;TranslatedMark 一绪に食べた%ANAME(对象)%も满足そうにしている…
+ELSE
+	PRINTFORML  做得真棒
+	;TranslatedMark 素晴らしい出来だ
+	PRINTFORML  一起吃的%ANAME(对象)%似乎被它的美味吓到了……
+	;TranslatedMark 一绪に食べた%ANAME(对象)%はあまりの美味しさに惊いているようだ…
+	PRINTL 
+	IF ABL:(MASTER):料理 >= 100
+		CALL COLOR_PRINTL(@" %ANAME(对象)%的好感度上升了", カラー_注意)
+		CALL CHARA_ADD_EMOTION((对象), 2, 20)
+	ENDIF
+ENDIF
+
+;---------------------------------------------------------------------- 
+;经验值の表示对象
+;---------------------------------------------------------------------- 
+PRINTL 
+
+SETCOLOR COLOR("シルバー")
+PRINTFORML  <%ANAME(对象)%>
+能力 = GETNUM(ABL, "料理")
+经验值 = GETNUM(EXP, "料理经验值")
+IF GETNUM(EXP, "料理经验值")
+CALL PRINT_ADD_EXP(对象, EXPNAME:(经验值), RAND(10, 15))
+ENDIF
+
+;相手より得意なことをしていると尊敬され、相手より下手なことをしていると心配される
+LOCAL:0 = 0
+;引き分け
+IF (主人公下手フラグ == 2 && 对象下手フラグ == 2) || (主人公下手フラグ == 1 && 对象下手フラグ == 1) || (主人公下手フラグ == 0 && 对象下手フラグ == 0)
+	LOCAL:0 = 50 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 2, LOCAL:0)
+	PRINTFORM  好感度+{LOCAL:0}({CFLAG:(对象):2})
+	PRINT   
+	LOCAL:0 = 25 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 3, LOCAL:0)
+	PRINTFORM  依存度+{LOCAL:0}({CFLAG:(对象):3})
+	PRINT   
+	LOCAL:0 = 25 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 4, LOCAL:0)
+	PRINTFORM  从属度+{LOCAL:0}({CFLAG:(对象):4})
+	PRINTL 
+;大胜利
+ELSEIF 主人公下手フラグ == 0 && 对象下手フラグ == 2
+	LOCAL:0 = 90 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 2, LOCAL:0)
+	PRINTFORM  好感度+{LOCAL:0}({CFLAG:(对象):2})
+	PRINT   
+	LOCAL:0 = 10 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 3, LOCAL:0)
+	PRINTFORM  依存度+{LOCAL:0}({CFLAG:(对象):3})
+	PRINT   
+	LOCAL:0 = 80 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 4, LOCAL:0)
+	PRINTFORM  从属度+{LOCAL:0}({CFLAG:(对象):4})
+	PRINTL 
+;胜利
+ELSEIF (主人公下手フラグ == 0 && 对象下手フラグ == 1) || (主人公下手フラグ == 1 && 对象下手フラグ == 2)
+	LOCAL:0 = 50 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 2, LOCAL:0)
+	PRINTFORM  好感度+{LOCAL:0}({CFLAG:(对象):2})
+	PRINT   
+	LOCAL:0 = 25 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 3, LOCAL:0)
+	PRINTFORM  依存度+{LOCAL:0}({CFLAG:(对象):3})
+	PRINT   
+	LOCAL:0 = 50 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 4, LOCAL:0)
+	PRINTFORM  从属度+{LOCAL:0}({CFLAG:(对象):4})
+	PRINTL 
+;败北
+ELSEIF (主人公下手フラグ == 1 && 对象下手フラグ == 0) || (主人公下手フラグ == 2 && 对象下手フラグ == 1)
+	LOCAL:0 = 25 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 2, LOCAL:0)
+	PRINTFORM  好感度+{LOCAL:0}({CFLAG:(对象):2})
+	PRINT   
+	LOCAL:0 = 50 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 3, LOCAL:0)
+	PRINTFORM  依存度+{LOCAL:0}({CFLAG:(对象):3})
+	PRINT   
+	LOCAL:0 = 25 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 4, LOCAL:0)
+	PRINTFORM  从属度+{LOCAL:0}({CFLAG:(对象):4})
+	PRINTL 
+;大败北
+ELSEIF 主人公下手フラグ == 2 && 对象下手フラグ == 0
+	LOCAL:0 = 10 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 2, LOCAL:0)
+	PRINTFORM  好感度+{LOCAL:0}({CFLAG:(对象):2})
+	PRINT   
+	LOCAL:0 = 80 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 3, LOCAL:0)
+	PRINTFORM  依存度+{LOCAL:0}({CFLAG:(对象):3})
+	PRINT   
+	LOCAL:0 = 10 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 4, LOCAL:0)
+	PRINTFORM  从属度+{LOCAL:0}({CFLAG:(对象):4})
+	PRINTL 
+ENDIF
+
+;精神力の强化
+IF MAXBASE:(对象):精神力 < 3000 || (MAXBASE:(对象):精神力 < 3500 && RAND:5 == 0)
+	MAXBASE:(对象):精神力 += 10 + RAND:2
+ENDIF
+;气力の强化
+IF MAXBASE:(对象):气力 < 1600
+	MAXBASE:(对象):气力 += 10 + RAND:2
+ELSEIF MAXBASE:(对象):气力 < 2000 && RAND:2 == 0
+	MAXBASE:(对象):气力 += 10 + RAND:2
+ELSEIF MAXBASE:(对象):气力 < 2500 && RAND:6 == 0
+	MAXBASE:(对象):气力 += 10 + RAND:2
+ENDIF
+RESETCOLOR
+CALL TRAIN_AUTO_ABLUP(对象)
+
+;---------------------------------------------------------------------- 
+;经验值の表示主人公
+;---------------------------------------------------------------------- 
+PRINTL 
+
+SETCOLOR COLOR("シルバー")
+PRINTFORML  <%ANAME(MASTER)%>
+能力 = GETNUM(ABL, "料理")
+经验值 = GETNUM(EXP, "料理经验值")
+IF GETNUM(EXP, "料理经验值")
+CALL PRINT_ADD_EXP(MASTER, EXPNAME:(经验值), RAND(10, 15))
+ENDIF
+
+IF MAXBASE:(MASTER):精神力 < 3000 || (MAXBASE:(MASTER):精神力 < 3500 && RAND:5 == 0)
+	MAXBASE:(MASTER):精神力 += 1 + RAND:2
+ENDIF
+IF MAXBASE:(MASTER):气力 < 1600
+	MAXBASE:(MASTER):气力 += 1 + RAND:2
+ELSEIF MAXBASE:(MASTER):气力 < 2000 && RAND:2 == 0
+	MAXBASE:(MASTER):气力 += 1 + RAND:2
+ELSEIF MAXBASE:(MASTER):气力 < 2500 && RAND:6 == 0
+	MAXBASE:(MASTER):气力 += 1 + RAND:2
+ENDIF
+RESETCOLOR
+CALL TRAIN_AUTO_ABLUP(MASTER)
+
+;============================================================================== 
+;■料理内容の决定
+;============================================================================== 
+@COOKING(ARG:0, ARG:1)
+
+SELECTCASE RAND:121
+	CASE 0
+		料理名 = 麻婆豆腐
+	CASE 1
+		料理名 = 披萨
+	CASE 2
+		料理名 = 汉堡排
+	CASE 3
+		料理名 = 干烧虾仁
+	CASE 4
+		料理名 = 希腊烤肉串
+	CASE 5
+		料理名 = 墨西哥塔可
+	CASE 6
+		料理名 = 乌冬面
+	CASE 7
+		料理名 = 天妇罗
+	CASE 8
+		料理名 = 印度咖喱
+	CASE 9
+		料理名 = 海鲜锅
+	CASE 10
+		料理名 = 马赛鱼汤
+	CASE 11
+		料理名 = 糖醋里脊
+	CASE 12
+		料理名 = 烤龙虾
+	CASE 13
+		料理名 = 汉堡包
+	CASE 14
+		料理名 = 坦都里烤鸡
+	CASE 15
+		料理名 = 黄油煎龙利鱼
+	CASE 16
+		料理名 = 爱尔兰炖菜
+	CASE 17
+		料理名 = 烤猪里脊
+	CASE 18
+		料理名 = 炸鱼薯条
+	CASE 19
+		料理名 = 鱼翅汤
+	CASE 20
+		料理名 = 埃及杂豆饭
+	CASE 21
+		料理名 = 匈牙利炖牛肉
+	CASE 22
+		料理名 = 北京烤鸭
+	CASE 23
+		料理名 = 鹰嘴豆丸子
+	CASE 24
+		料理名 = 意式烩饭
+	CASE 25
+		料理名 = 烤肉串
+	CASE 26
+		料理名 = 点心
+	CASE 27
+		料理名 = 和膳
+	CASE 28
+		料理名 = 和定食
+	CASE 29
+		料理名 = 咖喱饭
+	CASE 30
+		料理名 = 炖菜
+	CASE 31
+		料理名 = 炸鸡块
+	CASE 32
+		料理名 = 拉面
+	CASE 33
+		料理名 = 蛋包饭
+	CASE 34
+		料理名 = 希腊千层茄子
+	CASE 35
+		料理名 = 土豆炖肉
+	CASE 36
+		料理名 = 墨西哥卷饼
+	CASE 37
+		料理名 = 芝士通心粉
+	CASE 38
+		料理名 = 生鱼片
+	CASE 39
+		料理名 = 洛林咸派
+	CASE 40
+		料理名 = 普罗旺斯炖蔬菜
+	CASE 41
+		料理名 = 烤牛肉
+	CASE 42
+		料理名 = 肉派
+	CASE 43
+		料理名 = 烤羊肉
+	CASE 44
+		料理名 = 印度香饭
+	CASE 45
+		料理名 = 希腊千层面
+	CASE 46
+		料理名 = 埃及炸豆饼
+	CASE 47
+		料理名 = 牛排
+	CASE 48
+		料理名 = 日式红烧肉
+	CASE 49
+		料理名 = 回锅肉
+	CASE 50
+		料理名 = 肉包
+	CASE 51
+		料理名 = 散寿司
+	CASE 52
+		料理名 = 猪肉味噌汤
+	CASE 53
+		料理名 = 千层面
+	CASE 54
+		料理名 = 饭团
+	CASE 55
+		料理名 = 烤鱼丸
+	CASE 56
+		料理名 = 烤鱼
+	CASE 57
+		料理名 = 炒面
+	CASE 58
+		料理名 = 拉面
+	CASE 59
+		料理名 = 三明治
+	CASE 60
+		料理名 = 亲子丼
+	CASE 61
+		料理名 = 炒饭
+	CASE 62
+		料理名 = 意面
+	CASE 63
+		料理名 = 寿喜烧
+	CASE 64
+		料理名 = 北非蛋
+	CASE 65
+		料理名 = 埃及麻叶汤
+	CASE 66
+		料理名 = 埃及炖蚕豆
+	CASE 67
+		料理名 = 埃及烤鱼
+	CASE 68
+		料理名 = 意式蔬菜汤
+	CASE 69
+		料理名 = 意式炖牛膝
+	CASE 70
+		料理名 = 海鲜意面
+	CASE 71
+		料理名 = 意式水煮鱼
+	CASE 72
+		料理名 = 米兰炸肉排
+	CASE 73
+		料理名 = 意式煎肉排
+	CASE 74
+		料理名 = 意式炸饭团
+	CASE 75
+		料理名 = 意式生牛肉
+	CASE 76
+		料理名 = 饺子
+	CASE 77
+		料理名 = 炸酱面
+	CASE 78
+		料理名 = 八宝菜
+	CASE 79
+		料理名 = 担担面
+	CASE 80
+		料理名 = 天津饭
+	CASE 81
+		料理名 = 青椒肉丝
+	CASE 82
+		料理名 = 油封鸭
+	CASE 83
+		料理名 = 马赛鱼汤
+	CASE 84
+		料理名 = 法式洋葱汤
+	CASE 85
+		料理名 = 红酒炖牛肉
+	CASE 86
+		料理名 = 奶油炖小牛肉
+	CASE 87
+		料理名 = 法式蔬菜炖锅
+	CASE 88
+		料理名 = 红酒炖鸡
+	CASE 89
+		料理名 = 德式面包丸子
+	CASE 90
+		料理名 = 罗马尼亚菜肉卷
+	CASE 91
+		料理名 = 罗马尼亚玉米糊
+	CASE 92
+		料理名 = 土耳其蔬菜浓汤
+	CASE 93
+		料理名 = 罗马尼亚炖肉
+	CASE 94
+		料理名 = 肉末咖喱
+	CASE 95
+		料理名 = 黄油鸡咖喱
+	CASE 96
+		料理名 = 波斯炖羊肉
+	CASE 97
+		料理名 = 土耳其烤肉丸
+	CASE 98
+		料理名 = 葡萄叶包饭
+	CASE 99
+		料理名 = 希腊酿蔬菜
+	CASE 100
+		料理名 = 博克斯蒂
+	CASE 101
+		料理名 = 牧羊人派
+	CASE 102
+		料理名 = 罗宋汤
+	CASE 103
+		料理名 = 俄式馅饼
+	CASE 104
+		料理名 = 俄式酸奶牛肉
+	CASE 105
+		料理名 = 俄式薄饼
+	CASE 106
+		料理名 = 俄式白菜汤
+	CASE 107
+		料理名 = 波兰菜肉卷
+	CASE 108
+		料理名 = 蒙古石头烤肉
+	CASE 109
+		料理名 = 蒙古炸肉饼
+	CASE 110
+		料理名 = 蒙古蒸饺
+	CASE 111
+		料理名 = 蒙古炒面
+	CASE 112
+		料理名 = 墨西哥酿辣椒
+	CASE 113
+		料理名 = 墨西哥莫莱酱鸡
+	CASE 114
+		料理名 = 墨西哥玉米汤
+	CASE 115
+		料理名 = 秋葵浓汤
+	CASE 116
+		料理名 = 什锦烩饭
+	CASE 117
+		料理名 = 夏威夷米饭汉堡
+	CASE 118
+		料理名 = 夏威夷生鱼拌饭
+	CASE 119
+		料理名 = 夏威夷汤面
+	CASE 120
+		料理名 = 夏威夷蒸肉包
+	CASEELSE
+		料理名 = 德州辣酱炖肉
+ENDSELECT
+
+;◇たまに自分の好物を作る
+IF (NAME_TO_CHARA("艾比盖儿") ==ARG:0 ||NAME_TO_CHARA("艾比盖儿") ==ARG:1) && RAND:10 <= 2
+		料理名 = 松饼
+ELSEIF (NAME_TO_CHARA("宫本武蔵") ==ARG:0 ||NAME_TO_CHARA("宫本武蔵") ==ARG:1) && RAND:10 <= 2
+		料理名 = 乌冬面
+ELSEIF (NAME_TO_CHARA("玛莉") ==ARG:0 ||NAME_TO_CHARA("玛莉") ==ARG:1) && RAND:10 <= 2
+		料理名 = 布里欧修面包
+ELSEIF (NAME_TO_CHARA("俄刻阿诺斯的Caster") ==ARG:0 ||NAME_TO_CHARA("俄刻阿诺斯的Caster") ==ARG:1) && RAND:10 <= 2
+		料理名 = 古希腊麦粥
+ELSEIF (NAME_TO_CHARA("布狄卡") ==ARG:0 ||NAME_TO_CHARA("布狄卡") ==ARG:1) && RAND:10 <= 2
+		料理名 = 法式荞麦饼
+ELSEIF (NAME_TO_CHARA("阿拉什") ==ARG:0 ||NAME_TO_CHARA("阿拉什") ==ARG:1) && RAND:10 <= 2
+		料理名 = 鹰嘴豆汤
+ENDIF
+
+;一人で作った场合
+IF ARG:1 == 0
+	IF ABL:(ARG:0):料理 < 30
+		FOODNAME = %料理名%？
+	ELSEIF ABL:(ARG:0):料理 < 100
+		FOODNAME = %料理名%
+	ELSE
+		SELECTCASE RAND:8
+		CASE 1
+			接头辞 = 黄金般的
+		CASE 2
+			接头辞 = 究极的
+		CASE 3
+			接头辞 = 豪华的
+		CASE 4
+			接头辞 = 雅致的
+		CASE 5
+			接头辞 = 幸福的
+		CASE 6
+			接头辞 = 至高的
+		CASE 7
+			接头辞 = 催人泪下的
+		CASEELSE
+			接头辞 = 连大厨都自愧不如的
+		ENDSELECT
+		FOODNAME = %接头辞%%料理名%
+	ENDIF
+ELSE
+;二人で作った场合
+	IF ABL:(ARG:0):料理 + ABL:(ARG:1):料理 < 60
+		FOODNAME = %料理名%？
+	ELSEIF ABL:(ARG:0):料理 + ABL:(ARG:1):料理 < 200
+		FOODNAME = %料理名%
+	ELSE
+		SELECTCASE RAND:8
+		CASE 1
+			接头辞 = 黄金般的
+		CASE 2
+			接头辞 = 究极的
+		CASE 3
+			接头辞 = 豪华的
+		CASE 4
+			接头辞 = 雅致的
+		CASE 5
+			接头辞 = 幸福的
+		CASE 6
+			接头辞 = 至高的
+		CASE 7
+			接头辞 = 催人泪下的
+		CASEELSE
+			接头辞 = 连大厨都自愧不如的
+		ENDSELECT
+		FOODNAME = %接头辞%%料理名%
+	ENDIF
+ENDIF
+
+RETURN 0
+

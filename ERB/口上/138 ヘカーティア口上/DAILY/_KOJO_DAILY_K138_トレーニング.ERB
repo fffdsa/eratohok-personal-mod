@@ -1,0 +1,111 @@
+﻿@KOJO_DAILY_K138_MAGIC_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K138_MAGIC_RATE(对象)
+#DIM 对象
+RETURN 50
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K138_MAGIC_DECISION(对象)
+#DIM 对象
+
+SIF !TALENT:MASTER:妖术知识
+	RETURN 0
+
+SIF KDVAR:对象:ヘカーティア_トレーニング == 3
+	RETURN 0
+
+SIF CFLAG:对象:好感度 < 1000
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K138_MAGIC_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K138_MAGIC(对象)
+#DIM 对象
+;SHOW_IMAGE ai_k138_e1_1
+CALL SHOW_IMAGE("ai_k138_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+
+SELECTCASE KDVAR:对象:ヘカーティア_トレーニング
+	CASE 0
+		PRINTFORML 偶尔也学学妖术吧？
+		CALL ASK_YN("就那么办", "算了")
+		IF RESULT == 1
+			PRINTFORMW 有其他更重要的要学……
+			KDVAR:对象:ヘカーティア_トレーニング = 3
+			RETURN 1
+		ELSE
+			PRINTFORMW 偶尔学学也不错
+		ENDIF
+		PRINTFORMW 突然看见%ANAME(对象)%在庭院中徘徊
+		PRINTFORMW %ANAME(对象)%应该是魔术的女神、对妖术的造诣也会很深吧
+		PRINTFORMW 向她借一点智慧吧
+		PRINTFORMW 「啊、%ANAME(MASTER)%。怎么了？」
+		PRINTFORMW 「哎、希望我教你妖术么」
+		IF ABL:MASTER:妖术 > ABL:对象:妖术
+			PRINTFORMW 「……真是、%ANAME(MASTER)%的妖术明明比我强吧」
+			PRINTFORMW 说起来确实是这样
+			PRINTFORMW 「算了、两人一起的话进步也会变快」
+			PRINTFORMW 之后两人进行了妖术的特训……
+			KDVAR:对象:ヘカーティア_トレーニング = 1
+		ELSE
+			PRINTFORMW 「好啊、但是我的修行可是斯巴达式的哟♪」
+			PRINTFORMW %ANAME(对象)%被严格锻炼了……
+			KDVAR:对象:ヘカーティア_トレーニング = 2
+		ENDIF
+	CASE 1
+		PRINTFORMW 「%ANAME(MASTER)%、还没有进行特训吧？」
+		PRINTFORML %ANAME(对象)%来房间拜访了……
+		CALL ASK_YN("就那么办", "现在很忙")
+		IF RESULT == 1
+			PRINTFORMW 「是么、那么下次再来吧」
+			PRINTFORMW %ANAME(对象)%离开了……
+			RETURN 1
+		ELSE
+			PRINTFORMW 「那么今天也好好加油吧」
+			PRINTFORMW 之后两人进行了妖术的特训……
+		ENDIF
+	CASE 2
+		PRINTFORMW 「%ANAME(MASTER)%、再锻炼锻炼吧」
+		PRINTFORMW %ANAME(对象)%来房间拜访了……
+		CALL ASK_YN("就那么办", "现在很忙")
+		IF RESULT == 1
+			PRINTFORMW 「是么、那么下次再来吧」
+			PRINTFORMW %ANAME(对象)%离开了……
+			RETURN 1
+		ELSE
+			PRINTFORMW 「那么今天也会严格训练的♪」
+			PRINTFORMW %ANAME(对象)%被严格锻炼了……
+		ENDIF
+ENDSELECT
+CALL PRINT_ADD_EXP(MASTER, EXPNAME:GET_EXP(GETNUM(ABL, "妖术")),RAND(200, 400), 1)
+CALL PRINT_ADD_EXP(对象, EXPNAME:GET_EXP(GETNUM(ABL, "妖术")),RAND(200, 400), 1)
+CALL TRAIN_AUTO_ABLUP(MASTER)
+CALL TRAIN_AUTO_ABLUP(对象)
+
+RETURN 1
+
+
+

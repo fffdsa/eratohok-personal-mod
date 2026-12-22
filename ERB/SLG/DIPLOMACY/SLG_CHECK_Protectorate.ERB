@@ -1,0 +1,73 @@
+﻿;-------------------------------------------------
+;保护国になっているかチェック
+;-------------------------------------------------
+@CHECK_Markgraf_start
+FOR LOCAL:0, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL:0)
+	;国が存在していないときは判定をパス
+		CONTINUE
+	SIF COUNTRY_Protectorate:(LOCAL:0) == 2
+	;すでに边境伯であるときは判定をパス
+		CONTINUE
+	LOCAL:1 = GET_COUNTRY_BOSS(LOCAL:0)
+	IF CFLAG:(LOCAL:1):1 != LOCAL:0
+	;「所属」と「特殊状态」が文字化けしたため「1」と「12」を代用。
+	;LOCAL:0の君主であるLOCAL:1が,LOCAL:0の君主ではない
+		IF CFLAG:(LOCAL:1):12 == 0
+		;特殊状态が士官であるとき
+			FOR LOCAL:2, 1, MAX_COUNTRY
+				IF CFLAG:(LOCAL:1):1 == LOCAL:2
+				;LOCAL:1がLOCAL:2の士官である
+					CALL INIT_Markgraf(LOCAL:0, LOCAL:2)
+					边境伯である:(LOCAL:1):0 = 1
+					PRINTFORMW %ANAME(LOCAL:1)%被%ANAME(GET_COUNTRY_BOSS(LOCAL:2))%任命为了保护国
+					PRINTFORMW %ANAME(LOCAL:1)%\@ COUNTRY_Protectorate:(LOCAL:0) == 2 ? 成为了保护国 # 发生了错误 \@
+					PRINTFORMW %ANAME(GET_COUNTRY_BOSS(LOCAL:2))%\@ COUNTRY_Protectorate:(LOCAL:2) == 1 ? 是宗主国 # 发生了错误 \@
+				ENDIF
+			NEXT
+		ELSEIF CFLAG:(LOCAL:1):12 == 1
+		;特殊状态が放浪であるとき
+			PRINTFORMW 君主%ANAME(LOCAL:1)%踏上了寻找自我的旅程
+		ELSEIF CFLAG:(LOCAL:1):12 == 2
+		;特殊状态が死亡であるとき
+			PRINTFORMW 君主%ANAME(LOCAL:1)%驾崩了
+		ENDIF
+	ENDIF
+NEXT
+;-------------------------------------------------
+;保护国から解除されているかチェック
+;-------------------------------------------------
+@CHECK_Markgraf_end
+FOR LOCAL:0, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL:0)
+	;国が存在していないときは判定をパス
+		CONTINUE
+	IF COUNTRY_Protectorate:(LOCAL:0) == 2
+	;边境伯であるときは判定を继续
+		FOR LOCAL:1, 0, MAX_COUNTRY
+			LOCAL:2 = GET_COUNTRY_BOSS(LOCAL:0)
+			IF GET_RELATION(LOCAL:0, LOCAL:1) == 7 && CFLAG:(LOCAL:2):1 != LOCAL:1
+			;判定对象国がLOCAL:1の保护国であって,判定对象国の君主の所属がLOCAL:1でないとき
+				;削除对象となる关系の検索
+				FOR LOCAL:3, 0, MAX_TREATY_M
+					IF TREATY_M_COUNTRY:(LOCAL:3):0:0 == LOCAL:0 && TREATY_M_COUNTRY:(LOCAL:3):1:1 == LOCAL:1
+						LOCAL:6 = LOCAL:3
+						GOTO BREAK_LABEL
+					ENDIF
+				NEXT
+			ENDIF
+		NEXT
+		$BREAK_LABEL
+		IF LOCAL:6 != MAX_TREATY_M && TREATY_M_COUNTRY:(LOCAL:6):1:1 == LOCAL:1
+			PRINTFORMW %ANAME(LOCAL:2)%被%ANAME(GET_COUNTRY_BOSS(LOCAL:1))%罢免了保护国的位置
+			边境伯である:(LOCAL:2):0 = 0
+			; 条约の终了
+			TREATY_M_COUNTRY:(LOCAL:6):0:0 = 0
+			TREATY_M_COUNTRY:(LOCAL:6):1:1 = 0
+			CALL CLEAR_VASSAL(LOCAL:0)
+			IS_TREATY_M:(LOCAL:3) = 0
+			边境伯である:(LOCAL:2):0 = 0
+			CALL INVALIDATE_RELATION_CACHE
+		ENDIF
+	ENDIF
+NEXT

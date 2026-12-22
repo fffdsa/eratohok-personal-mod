@@ -1,0 +1,155 @@
+﻿;-------------------------------------------------
+;插图显示功能 —— 只服务口上，其他一律不碰
+;
+;三条硬要求对应的做法
+;  1. 只影响口上：本文件放在 ERB\口上\ 下，只被口上调用；
+;     不改 ERB\SYSTEM\ 的任何文件、不加 CONFIG 项。
+;  2. 图不在就什么都不输出：零行、零空白、不 WAIT，完全当它不存在。
+;     （旧图包用的 CALL PRINT_IMAGE 做不到 —— 图不在它照样塞 31 个 <br>
+;       占掉 640px 空白，还强制 WAIT 一次。新口上别再用它了。）
+;  3. 有图用图、没图用立绘：HAS_IMAGE_PACK / HAS_IMAGE 负责判断，
+;     SHOW_IMAGE_OR_STAND 负责「有图放图、没图退回立绘」。不用图包的人
+;     所有判断都返回 0，行为与没装这套东西时完全一致。
+;
+;调用写法：本作约定 #FUNCTION 的函数写在式子里（如 SIF !HAS_PENIS(MASTER)），
+;不要用 CALL。
+;
+;字符串里 %...% 是 ERB 的插值、{} 是 HTML_PRINT 的取值写法。
+;%...% 里放整数变量会报「%%中的表达式结果不是字符串」的 Lv2 警告；
+;更要命的是把「值可能为空串」的变量放进去，引擎会多吐一个 " 出来，
+;把 <img> 标签当场弄坏（HtmlTagError 停机）。所以：
+;  整数走 {}；可选属性写成单独的字面量分支；可能为空的变量不进 %...%。
+;与本体 PRINT_IMAGE / _FUNCTION_IMAGE 的写法保持一致。
+;-------------------------------------------------
+
+;-------------------------------------------------
+;这张图在不在
+;param :sRes_Name : 资源名，例如 "ai_k1_e4_1"
+;return:1 = 在，0 = 不在（含空串）
+;-------------------------------------------------
+@HAS_IMAGE(sRes_Name)
+#FUNCTION
+#DIMS sRes_Name
+	SIF sRes_Name == ""
+		RETURNF 0
+	RETURNF SPRITECREATED(sRes_Name) ? 1 # 0
+
+;-------------------------------------------------
+;图包装了没 —— 拿几张哨兵图探一下，命中任意一张就算装了
+;  给「有图包走这条、没图包走那条」的分支用：不用图包的人恒为 0。
+;return:1 = 装了，0 = 没装
+;-------------------------------------------------
+@HAS_IMAGE_PACK()
+#FUNCTION
+	SIF SPRITECREATED("ai_k1_e1_1")
+		RETURNF 1
+	SIF SPRITECREATED("ai_k2_e1_1")
+		RETURNF 1
+	SIF SPRITECREATED("ai_k32_e1_1")
+		RETURNF 1
+	SIF SPRITECREATED("ai_k45_e1_1")
+		RETURNF 1
+	SIF SPRITECREATED("ai_k91_e1_1")
+		RETURNF 1
+	SIF SPRITECREATED("ai_k163_e1_1")
+		RETURNF 1
+	RETURNF 0
+
+;-------------------------------------------------
+;显示一张插图。图不在则什么都不输出、什么都不占。
+;param :sRes_Name : 资源名，例如 "ai_k1_e4_1"
+;                  张数动态的可用 @"ai_k28_e2_{KDVAR:对象:XXX+1}"
+;param :iSize     : 高度，以「一行の高さ」为单位。3200 ≈ 32 行 ≈ 640px
+;param :sAlign    : 对齐 left / center / right
+;param :iWidth    : 宽度，单位同 iSize（100 = 一行高）。0 = 按原图比例
+;param :iYpos     : 纵向偏移（像素），叠图时用
+;param :iBlank    : 补几个空行占位。-1 = 按图高自动算，0 = 不占位
+;param :bWait     : 1 = 画完等一次点击，0 = 不等
+;return:RESULT = 1 画了 / 0 没画（图不存在、或绘图接口不支持）
+;-------------------------------------------------
+@SHOW_IMAGE(sRes_Name, iSize = 3200, sAlign = "left", iWidth = 0, iYpos = 0, iBlank = -1, bWait = 1)
+#DIMS sRes_Name
+#DIM iSize
+#DIMS sAlign
+#DIM iWidth
+#DIM iYpos
+#DIM iBlank
+#DIM bWait
+#DIM iHei
+#DIM iRow
+#DIM iWidthMag
+
+;--- 要求2：图不在，就当没有 ---
+SIF sRes_Name == ""
+	RETURN 0
+SIF !SPRITECREATED(sRes_Name)
+	RETURN 0
+;描画インターフェースがWINAPIだと<img>は描かれない。
+;旧关数はここでTHROWして落ちるが、こちらは黙って何もしない。
+SIF GETCONFIGS("描画インターフェース") == "WINAPI"
+	RETURN 0
+
+;--- 换算公式与本体 _FUNCTION_ANIMATION.ERB 的 PRINT_IMAGE 完全一致 ---
+iHei = GETCONFIG("一行の高さ") * iSize * 10 / GETCONFIG("フォントサイズ")
+iHei = (iHei / 10) + (iHei % 10 >= 5 ? 1 # 0)
+
+;--- 宽度按与高度同一套换算，不传(0)就不出现在标签里 ---
+IF iWidth > 0
+	iWidthMag = GETCONFIG("一行の高さ") * iWidth * 10 / GETCONFIG("フォントサイズ")
+	iWidthMag = (iWidthMag / 10) + (iWidthMag % 10 >= 5 ? 1 # 0)
+ENDIF
+
+;--- 全部走字面量：不在 {} 后面接 %...%，也不用可能为空的插值。
+;    ELSE 分支与本体 PRINT_IMAGE 第94行逐字相同（游戏自带 SLG 内容在用），不要改。 ---
+IF iWidth > 0 && iYpos != 0
+	HTML_PRINT @"<p align='%sAlign%'><nobr><img src='%sRes_Name%' height='{iHei}' width='{iWidthMag}' ypos='{iYpos}'>"
+ELSEIF iWidth > 0
+	HTML_PRINT @"<p align='%sAlign%'><nobr><img src='%sRes_Name%' height='{iHei}' width='{iWidthMag}'>"
+ELSEIF iYpos != 0
+	HTML_PRINT @"<p align='%sAlign%'><nobr><img src='%sRes_Name%' height='{iHei}' ypos='{iYpos}'>"
+ELSE
+	HTML_PRINT @"<p align='%sAlign%'><nobr><img src='%sRes_Name%' height='{iHei}'>"
+ENDIF
+
+;--- 补空行占位，免得后面的字被图盖住。
+;    与本体 PRINT_IMAGE 一致：iSize/100 就是行数（iSize=3200 → 32 行图 + 31 空行）---
+IF iBlank < 0
+	iRow = iSize / 100 - 1
+ELSE
+	iRow = iBlank
+ENDIF
+SIF iRow < 0
+	iRow = 0
+FOR LOCAL, 0, iRow
+	HTML_PRINT "<br>"
+NEXT
+
+SIF bWait
+	WAIT
+RETURN 1
+
+;-------------------------------------------------
+;一站式：有插图就放插图，没有就退回本体立绘
+;  给「新图与立绘撞在同一拍」的位置、或手写新口上时用。
+;  参数与本体 @画像表示 对齐。
+;param :对象   : 角色（原样转给画像表示）
+;param :服装   : 1=服 2=裸 3=特殊 4=自由
+;param :表情   : 1=通常 2=笑颜 3=怒り 4=怯え 5=绝顶 6=死亡 7=泣き
+;param :sRes_Name : 插图资源名，例如 "ai_k45_e1_1"
+;param :iSize  : 高度，同 SHOW_IMAGE
+;param :sAlign : 对齐，同 SHOW_IMAGE
+;return:RESULT 恒为 1
+;-------------------------------------------------
+@SHOW_IMAGE_OR_STAND(ARG:0, 服装, 表情, sRes_Name, iSize = 3200, sAlign = "left")
+#DIM 服装
+#DIM 表情
+#DIMS sRes_Name
+#DIM iSize
+#DIMS sAlign
+
+CALL SHOW_IMAGE(sRes_Name, iSize, sAlign)
+SIF RESULT
+	RETURN 1
+;没装图包 / 这张图不在 → 退回本体立绘，行为和原来一模一样
+CALL 画像表示(ARG:0, 服装, 表情)
+RETURN 1

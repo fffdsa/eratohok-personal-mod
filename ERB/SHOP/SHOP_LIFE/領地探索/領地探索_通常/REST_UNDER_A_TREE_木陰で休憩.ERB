@@ -1,0 +1,69 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_REST_UNDER_A_TREE_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_REST_UNDER_A_TREE_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_REST_UNDER_A_TREE(对象)
+#DIM 对象
+PRINTFORML 在森林中散步的时候、恰好发现了一片完美的树阴
+PRINTFORML 在那里睡一觉的话会很舒服吧
+PRINTFORMW 怎么办？
+PRINTL
+CALL ASK_YN("躺下", "离去")
+IF RESULT == 1
+	PRINTFORML 现在正在赶时间
+	PRINTFORMW %ANAME(对象)%直接离开了这里
+	RETURN 1
+ENDIF
+
+PRINTFORML 难得遇见那就休息一下吧
+PRINTFORMW %ANAME(对象)%躺在了树阴下
+IF RAND:3 == 0
+	PRINTFORML 躺下后感觉腰边有硬硬的东西
+	PRINTFORML 埋着什么东西么？
+	PRINTFORML 挖出了一座金币山！
+	PRINTFORML 以前有人埋在这里的吧
+	PRINTFORMW 周围没有其他人的迹象、决定带走这些钱
+	;MONEY += 5000
+	CALL ADD_MONEY((5000))
+	CALL ICPRINT("获得了<5000>金", "W", カラー_注意)
+ELSE
+	PRINTFORML 躺了下去闭上了眼睛
+	PRINTFORML 吹拂在脸上的风十分舒服
+	PRINTFORMW 睡意渐渐袭来、很快就睡着了
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORMW ・
+	IF RAND:2 == 0
+		PRINTFORML 在乌鸦的叫声中睁开了眼睛
+		PRINTFORML 看来是完全睡着了、天空已经染上了晚霞
+		PRINTFORML 睡得非常舒服
+		PRINTFORMW %ANAME(对象)%站起来伸了个懒腰、迈着轻快的步伐踏上了归途
+	ELSE
+		PRINTFORML 在乌鸦的叫声中睁开了眼睛
+		PRINTFORML 看来是完全睡着了、天空已经染上了晚霞
+		PRINTFORML 起身打算回去的%ANAME(对象)%察觉到了违和感
+		PRINTFORMW 钱包没了！
+		PRINTFORML 好像是沈睡的时候被人偸走了
+		PRINTFORMW 责备着自己过于大意无精打采地踏上了归途
+		LOCAL = MIN(MONEY, 3000)
+		;MONEY -= LOCAL
+		CALL ADD_MONEY(-1*(LOCAL))
+		CALL ICPRINT(@"失去了<{LOCAL}>金", "W", カラー_注意)
+	ENDIF
+ENDIF
+RETURN 1
+

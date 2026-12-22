@@ -1,0 +1,890 @@
+﻿;-------------------------------------------------
+;阵营三屏 · 框架
+;入口 @阵营界面_主：页头 / 标题行 / 分派 / 分页 / 底栏 / 输入循环 / 版式工具
+;样张：ui_designer 三份 json（阵营一览 / 阵营总览 / 阵营外交），宽 158
+;三页各一文件：01_一览 / 02_总览 / 03_外交
+;桩数据期：阵营名取盟主国名；身份恒「主要」；不做阵营色与阵营名自定义
+;-------------------------------------------------
+@阵营界面_主
+#DIM FIRST_LINE
+#DIM 行号
+#DIM 列
+#DIM 国
+#DIM 槽
+
+PRINTFORMW 阵营管理正在施工中，敬请期待
+RETURN 0
+
+CALL CAMP_REBUILD
+CALL CAMP_SYNC_VASSALS
+阵营界面_我方 = CFLAG:MASTER:所属
+阵营界面_我方槽 = CAMP_OF:(阵营界面_我方)
+阵营界面_页签 = 0
+阵营界面_页 = 0
+阵营界面_排序列 = -1
+阵营界面_排序降 = 0
+CALL 阵营界面_重排
+FIRST_LINE = -1
+
+REDRAW 0
+CLEARLINE LINECOUNT
+
+$阵营界面_循环
+REDRAW 0
+IF FIRST_LINE >= 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+ENDIF
+FIRST_LINE = LINECOUNT
+;外交页签不列自己所在阵营，可见数另算（03_外交.ERB 的 阵营界面_外交计数）
+IF 阵营界面_页签 == 2
+	阵营界面_可见数 = 阵营界面_外交计数()
+ELSE
+	阵营界面_可见数 = 阵营界面_计数可见()
+ENDIF
+阵营界面_总页 = (阵营界面_可见数 - 1) / 阵营界面_每页行数 + 1
+IF 阵营界面_总页 < 1
+	阵营界面_总页 = 1
+ENDIF
+IF 阵营界面_页 > 阵营界面_总页 - 1
+	阵营界面_页 = 阵营界面_总页 - 1
+ENDIF
+IF 阵营界面_页 < 0
+	阵营界面_页 = 0
+ENDIF
+阵营界面_排序_当前 = 阵营界面_排序列
+
+CALL 阵营界面_外框(1)
+CALL 阵营界面_页头
+CALL 阵营界面_外框(2)
+CALL 阵营界面_标题行
+SELECTCASE 阵营界面_页签
+	CASE 0
+		CALL 阵营界面_一览
+	CASE 1
+		CALL 阵营界面_总览
+	CASEELSE
+		CALL 阵营界面_外交
+ENDSELECT
+CALL 阵营界面_空行
+CALL 阵营界面_外框(2)
+CALL 阵营界面_底栏
+CALL 阵营界面_外框(1)
+REDRAW 1
+
+$阵营界面_输入
+INPUT
+IF RESULT == 阵营界面_按钮_返回
+	REDRAW 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	REDRAW 1
+	RETURN 0
+ELSEIF INRANGE(RESULT, 阵营界面_页签_首, 阵营界面_页签_首 + 阵营界面_页签_数 - 1)
+	IF RESULT - 阵营界面_页签_首 != 阵营界面_页签
+		阵营界面_页签 = RESULT - 阵营界面_页签_首
+		阵营界面_页 = 0
+		阵营界面_排序列 = -1
+		阵营界面_排序降 = 0
+		CALL 阵营界面_重排
+	ENDIF
+ELSEIF RESULT == 阵营界面_按钮_上页
+	阵营界面_页 -= 1
+ELSEIF RESULT == 阵营界面_按钮_下页
+	阵营界面_页 += 1
+ELSEIF RESULT == 阵营界面_按钮_每页
+	CALL 阵营界面_问每页
+ELSEIF INRANGE(RESULT, 阵营界面_排序_首, 阵营界面_排序_首 + 阵营界面_排序_列数 - 1)
+	列 = RESULT - 阵营界面_排序_首
+	IF 阵营界面_排序列 == 列
+		阵营界面_排序降 = !阵营界面_排序降
+	ELSE
+		阵营界面_排序列 = 列
+		阵营界面_排序降 = 0
+	ENDIF
+	CALL 阵营界面_重排
+	阵营界面_页 = 0
+ELSEIF INRANGE(RESULT, 阵营界面_按钮_国链_首, 阵营界面_按钮_国链_首 + 95)
+	国 = RESULT - 阵营界面_按钮_国链_首
+	IF IS_COUNTRY(国)
+		CALL SHOW_COUNTRY_INFO(国)
+	ENDIF
+ELSEIF INRANGE(RESULT, 阵营界面_按钮_选营_首, 阵营界面_按钮_选营_首 + 阵营界面_行_数 - 1)
+	行号 = RESULT - 阵营界面_按钮_选营_首
+	槽 = 阵营界面_外交槽(行号)
+	IF 槽 > 0
+		阵营界面_选中槽 = 槽
+	ENDIF
+ELSEIF RESULT == 阵营界面_按钮_宣战 || RESULT == 阵营界面_按钮_谈和 || RESULT == 阵营界面_按钮_友好
+	CALL 阵营界面_动作(RESULT)
+ELSEIF RESULT == 阵营界面_按钮_同意 || RESULT == 阵营界面_按钮_拒绝
+	CALL 阵营界面_待应处理(RESULT)
+ELSE
+	GOTO 阵营界面_循环
+ENDIF
+GOTO 阵营界面_循环
+
+;-------------------------------------------------
+;外框：种 1 = +156 个=+（宽 158）；种 2 = +156 个-（宽 157，无尾+）
+;-------------------------------------------------
+@阵营界面_外框(种)
+#DIM 种
+#DIM 次
+#DIMS 符
+
+SELECTCASE 种
+	CASE 1
+		符 '= "="
+	CASE 2
+		符 '= "-"
+ENDSELECT
+PRINTFORM +
+FOR 次, 0, 阵营界面_线宽
+	PRINTFORM %符%
+NEXT
+IF 种 == 1
+	PRINTFORM +
+ENDIF
+PRINTL
+RETURN 1
+
+;-------------------------------------------------
+;页头：| 阵营 [名]；名 = 我方所在阵营的盟主国
+;-------------------------------------------------
+@阵营界面_页头
+#DIMS 标
+#DIM 国
+
+CALL 阵营界面_行起
+CALL 阵营界面_到左("阵营", 3)
+IF 阵营界面_我方槽 > 0
+	国 = CAMP_LEADER:(阵营界面_我方槽)
+	标 = %"[" + GET_COUNTRY_NAME(国) + "]"%
+	CALL 阵营界面_钮左(标, 8, 阵营界面_按钮_国链_首 + 国)
+ELSE
+	CALL 阵营界面_钮左("[--]", 8, 阵营界面_按钮_返回)
+ENDIF
+PRINTL
+RETURN 1
+
+;-------------------------------------------------
+;标题行：|>阵营一览 / |>阵营总览 / |>阵营外交
+;-------------------------------------------------
+@阵营界面_标题行
+PRINTFORM |>
+SELECTCASE 阵营界面_页签
+	CASE 0
+		PRINTFORML 阵营一览
+	CASE 1
+		PRINTFORML 阵营总览
+	CASEELSE
+		PRINTFORML 阵营外交
+ENDSELECT
+RETURN 1
+
+;-------------------------------------------------
+;空行：单独一个竖线
+;-------------------------------------------------
+@阵营界面_空行
+PRINTFORML |
+RETURN 1
+
+;-------------------------------------------------
+;底栏：[99] 返回 10 / [1] 23 / [2] 38 / [3] 53
+;-------------------------------------------------
+@阵营界面_底栏
+CALL 阵营界面_行起
+CALL 阵营界面_钮左("[99] 返回", 10, 阵营界面_按钮_返回)
+CALL 阵营界面_钮左("[1] 阵营一览", 23, 阵营界面_页签_首)
+CALL 阵营界面_钮左("[2] 阵营总览", 38, 阵营界面_页签_首 + 1)
+CALL 阵营界面_钮左("[3] 阵营外交", 53, 阵营界面_页签_首 + 2)
+PRINTL
+RETURN 1
+
+;-------------------------------------------------
+;分页行：四段左缘由各页传（一览 10/24/53/75；总览·外交 16/30/59/81）
+;-------------------------------------------------
+@阵营界面_分页行(甲, 乙, 丙, 丁)
+#DIM 甲
+#DIM 乙
+#DIM 丙
+#DIM 丁
+#DIMS 标
+
+CALL 阵营界面_行起
+CALL 阵营界面_钮左("[97]上一页", 甲, 阵营界面_按钮_上页)
+标 = %"第" + TOSTR(阵营界面_页 + 1) + "页/共" + TOSTR(阵营界面_总页) + "页"%
+CALL 阵营界面_到左(标, 乙)
+CALL 阵营界面_到左("每页[", 丙)
+标 = %"[" + TOSTR(阵营界面_每页行数) + "]"%
+PRINTBUTTON @"%标%", 阵营界面_按钮_每页
+阵营界面_列 += 阵营界面_宽(标)
+CALL 阵营界面_文("]行")
+CALL 阵营界面_钮左("[98]下一页", 丁, 阵营界面_按钮_下页)
+PRINTL
+RETURN 1
+
+;-------------------------------------------------
+;问每页行数：五档按钮 + 取消，全部点选
+;-------------------------------------------------
+@阵营界面_问每页
+#DIM 位
+#DIM 值
+#DIMS 标
+
+PRINTL
+CALL 阵营界面_文("每页行数：")
+FOR 位, 0, 阵营界面_每页预设_数
+	SIF 位 > 0
+		CALL 阵营界面_文("   ")
+	值 = 阵营界面_每页预设值(位)
+	标 = %"[" + TOSTR(值) + "]"%
+	IF 值 == 阵营界面_每页行数
+		SETCOLOR 阵营界面_色_表头选
+	ENDIF
+	PRINTBUTTON @"%标%", 阵营界面_每页预设_首 + 位
+	RESETCOLOR
+NEXT
+CALL 阵营界面_文("    ")
+PRINTBUTTON "[取消]", 阵营界面_按钮_每页取消
+PRINTL
+
+$阵营界面_每页循环
+INPUT
+IF INRANGE(RESULT, 阵营界面_每页预设_首, 阵营界面_每页预设_首 + 阵营界面_每页预设_数 - 1)
+	阵营界面_每页行数 = 阵营界面_每页预设值(RESULT - 阵营界面_每页预设_首)
+	RETURN 1
+ENDIF
+SIF RESULT == 阵营界面_按钮_每页取消
+	RETURN 0
+SIF RESULT == 阵营界面_按钮_每页 || RESULT == 阵营界面_按钮_返回
+	RETURN 0
+GOTO 阵营界面_每页循环
+
+;-------------------------------------------------
+;每页行数预设：10 / 15 / 20 / 30 / 50
+;-------------------------------------------------
+@阵营界面_每页预设值(序)
+#FUNCTION
+#DIM 序
+SELECTCASE 序
+	CASE 0
+		RETURNF 10
+	CASE 1
+		RETURNF 15
+	CASE 2
+		RETURNF 20
+	CASE 3
+		RETURNF 30
+ENDSELECT
+RETURNF 50
+
+;================================================
+;列表快照：重排 / 可见
+;================================================
+
+;收集有效槽并按当前排序插入排序（委托排序时保持原序）
+@阵营界面_重排
+#DIM 序
+#DIM 甲
+#DIM 乙
+#DIM 值
+#DIM 槽
+
+阵营界面_表数 = 0
+FOR 序, 0, 阵营有效数
+	槽 = 阵营有效槽:(序)
+	IF CAMP_LEADER:(槽) <= 0
+		CONTINUE
+	ENDIF
+	阵营界面_序:(阵营界面_表数) = 槽
+	阵营界面_表数 += 1
+NEXT
+
+IF 阵营界面_排序列 < 0
+	RETURN 1
+ENDIF
+FOR 甲, 1, 阵营界面_表数
+	值 = 阵营界面_序:(甲)
+	乙 = 甲 - 1
+	WHILE 乙 >= 0 && 阵营界面_应前(阵营界面_序:(乙), 值)
+		阵营界面_序:(乙 + 1) = 阵营界面_序:(乙)
+		乙 -= 1
+	WEND
+	阵营界面_序:(乙 + 1) = 值
+NEXT
+RETURN 1
+
+@阵营界面_应前(甲槽, 乙槽)
+#FUNCTION
+#DIM 甲槽
+#DIM 乙槽
+#DIM 甲键
+#DIM 乙键
+
+甲键 = 阵营界面_键(甲槽, 阵营界面_排序列)
+乙键 = 阵营界面_键(乙槽, 阵营界面_排序列)
+IF 阵营界面_排序降
+	IF 甲键 < 乙键
+		RETURNF 1
+	ELSEIF 甲键 > 乙键
+		RETURNF 0
+	ENDIF
+ELSE
+	IF 甲键 > 乙键
+		RETURNF 1
+	ELSEIF 甲键 < 乙键
+		RETURNF 0
+	ENDIF
+ENDIF
+RETURNF 甲槽 > 乙槽
+
+;列 → 排序键（列 0..6 对应表头）
+@阵营界面_键(槽, 列)
+#FUNCTION
+#DIM 槽
+#DIM 列
+
+SELECTCASE 列
+	CASE 0
+		RETURNF 槽
+	CASE 1
+		RETURNF CAMP_LEADER:(槽)
+	CASE 2
+		RETURNF GET_COUNTRY_BOSS(CAMP_LEADER:(槽))
+	CASE 3
+		RETURNF CAMP_TYPE:(槽)
+	CASE 4
+		IF CAMP_TERM:(槽) < 0
+			RETURNF 9999
+		ENDIF
+		RETURNF CAMP_TERM:(槽)
+	CASE 5
+		RETURNF 阵营界面_成员数(槽)
+	CASE 6
+		RETURNF 阵营界面_关系码(槽)
+ENDSELECT
+RETURNF 0
+
+;阵营屏不做过滤：通过恒 1，列表快照结构保留
+@阵营界面_通过(槽)
+#FUNCTION
+#DIM 槽
+RETURNF 1
+
+@阵营界面_计数可见
+#FUNCTION
+#DIM 序
+#DIM 数
+数 = 0
+FOR 序, 0, 阵营界面_表数
+	IF 阵营界面_通过(阵营界面_序:(序))
+		数 += 1
+	ENDIF
+NEXT
+RETURNF 数
+
+@阵营界面_可见槽(序号)
+#FUNCTION
+#DIM 序号
+#DIM 序
+#DIM 计
+#DIM 槽
+计 = 0
+FOR 序, 0, 阵营界面_表数
+	槽 = 阵营界面_序:(序)
+	IF 阵营界面_通过(槽)
+		IF 计 == 序号
+			RETURNF 槽
+		ENDIF
+		计 += 1
+	ENDIF
+NEXT
+RETURNF 0
+
+;================================================
+;阵营数据读取（桩数据期：全部读现有字段，不新建存档变量）
+;================================================
+
+;阵营名（桩）= 盟主国名；无盟主印 --
+@阵营界面_阵营名(槽)
+#FUNCTIONS
+#DIM 槽
+IF !INRANGE(槽, 1, 95) || CAMP_LEADER:(槽) <= 0
+	RETURNF "--"
+ENDIF
+RETURNF GET_COUNTRY_NAME(CAMP_LEADER:(槽))
+
+;成员数：成员表里有效国
+;按身份统计：1 领导者 / 2 主要 / 3 次要
+@阵营界面_成员数_身份(槽, 身份)
+#FUNCTION
+#DIM 槽
+#DIM 身份
+#DIM 位
+#DIM 国
+#DIM 数
+数 = 0
+FOR 位, 0, MAX_COUNTRY
+	SIF CAMP_MEMBER:(槽):(位) <= 0
+		CONTINUE
+	国 = CAMP_MEMBER:(槽):(位)
+	SIF 国 <= 0
+		CONTINUE
+	SIF CAMP_IDENT:(槽):(国) != 身份
+		CONTINUE
+	数 += 1
+NEXT
+RETURNF 数
+
+;我方作为应答方的待确认请求：返回发起阵营槽，0 = 没有
+@阵营界面_待应槽
+#FUNCTION
+#DIM 甲
+
+IF 阵营界面_我方槽 <= 0
+	RETURNF 0
+ENDIF
+FOR 甲, 1, MAX_CAMP
+	SIF CAMP_PENDING_ACTION:(甲):(阵营界面_我方槽) == 0
+		CONTINUE
+	RETURNF 甲
+NEXT
+RETURNF 0
+
+;关系码 → 字（供外交屏两列用）
+@阵营界面_关系字(码)
+#FUNCTIONS
+#DIM 码
+SELECTCASE 码
+CASE 阵营关系_敌对
+	RETURNF "全体"
+CASE 阵营关系_友好
+	RETURNF "停战"
+ENDSELECT
+RETURNF "各自"
+
+;身份码 → 字（0 非成员 / 1 领导 / 2 主要 / 3 次要）
+@阵营界面_身份字(身份)
+#FUNCTIONS
+#DIM 身份
+SELECTCASE 身份
+CASE 阵营身份_领导者
+	RETURNF "领导"
+CASE 阵营身份_主要
+	RETURNF "主要"
+CASE 阵营身份_次要
+	RETURNF "次要"
+ENDSELECT
+RETURNF ""
+
+
+;成员数：成员表里有效国
+@阵营界面_成员数(槽)
+#FUNCTION
+#DIM 槽
+#DIM 位
+#DIM 数
+数 = 0
+FOR 位, 0, 96
+	SIF CAMP_MEMBER:(槽):(位) <= 0
+		CONTINUE
+	SIF !IS_COUNTRY(CAMP_MEMBER:(槽):(位))
+		CONTINUE
+	数 += 1
+NEXT
+RETURNF 数
+
+;第 位 个成员（按成员表顺序），取不到返回 0
+@阵营界面_成员(槽, 位)
+#FUNCTION
+#DIM 槽
+#DIM 位
+#DIM 扫
+#DIM 计
+#DIM 国
+计 = 0
+FOR 扫, 0, 96
+	国 = CAMP_MEMBER:(槽):(扫)
+	IF !IS_COUNTRY(国) || 国 <= 0
+		CONTINUE
+	ENDIF
+	IF 计 == 位
+		RETURNF 国
+	ENDIF
+	计 += 1
+NEXT
+RETURNF 0
+
+;类型名：走类型表（战争型 / 经济型 / 外交型 / 封锁型）
+@阵营界面_类型名(槽)
+#DIM 槽
+CALL 阵营参战义务判定(槽)
+阵营界面_类型值 = %阵营类型_名称%
+RETURN 1
+
+;阵营效果说明：随类型走，数值照 类型_阵营.ERB 的效果账本
+@阵营界面_效果名(槽)
+#FUNCTIONS
+#DIM 槽
+SELECTCASE CAMP_TYPE:(槽)
+	CASE 1
+		RETURNF "军费×2"
+	CASE 2
+		RETURNF "收入×2"
+	CASE 3
+		RETURNF "谈判+10"
+	CASE 4
+		RETURNF "军费×1"
+ENDSELECT
+RETURNF "--"
+
+;期限：-1 永久 / 0 -- / N 剩余回合
+@阵营界面_期限名(槽)
+#FUNCTIONS
+#DIM 槽
+IF CAMP_TERM:(槽) < 0
+	RETURNF "永久"
+ENDIF
+IF CAMP_TERM:(槽) == 0
+	RETURNF "--"
+ENDIF
+RETURNF TOSTR(CAMP_TERM:(槽))
+
+;阵营间关系码：0 中立 / 1 敌对 / 2 友好；-1 = 我方无阵营或就是本槽
+@阵营界面_关系码(槽)
+#FUNCTION
+#DIM 槽
+IF 阵营界面_我方槽 <= 0 || 阵营界面_我方槽 == 槽
+	RETURNF -1
+ENDIF
+RETURNF CAMP_RELATION:(阵营界面_我方槽):(槽)
+
+@阵营界面_关系名(槽)
+#FUNCTIONS
+#DIM 槽
+SELECTCASE 阵营界面_关系码(槽)
+	CASE 1
+		RETURNF "敌对"
+	CASE 2
+		RETURNF "友好"
+	CASE 0
+		RETURNF "中立"
+ENDSELECT
+RETURNF "--"
+
+@阵营界面_关系色(槽)
+#FUNCTION
+#DIM 槽
+SELECTCASE 阵营界面_关系码(槽)
+	CASE 1
+		RETURNF 阵营界面_色_敌对
+	CASE 2
+		RETURNF 阵营界面_色_友好
+	CASE 0
+		RETURNF 阵营界面_色_中立
+ENDSELECT
+RETURNF -1
+
+;有城国的在阵营数 / 无阵营数（合计行用）
+@阵营界面_在阵营数
+#FUNCTION
+#DIM 国
+#DIM 数
+数 = 0
+FOR 国, 1, 96
+	SIF !IS_COUNTRY(国) || GET_OWN_CITY(国) <= 0
+		CONTINUE
+	SIF CAMP_OF:(国) <= 0
+		CONTINUE
+	数 += 1
+NEXT
+RETURNF 数
+
+@阵营界面_有城国数
+#FUNCTION
+#DIM 国
+#DIM 数
+数 = 0
+FOR 国, 1, 96
+	SIF IS_COUNTRY(国) && GET_OWN_CITY(国) > 0
+		数 += 1
+NEXT
+RETURNF 数
+
+@阵营界面_提示(文)
+#DIMS 文
+PRINTFORML
+SETCOLOR カラー_注意
+PRINTFORM %文%
+RESETCOLOR
+PRINTL
+WAIT
+RETURN 1
+
+;-------------------------------------------------
+;阵营动作：宣战单方面立即生效；谈和/友好由本方领袖执行并让全体停战
+;-------------------------------------------------
+@阵营界面_动作(码)
+#DIM 码
+#DIM 方
+#DIM 他
+#DIMS 文
+
+方 = 阵营界面_我方槽
+他 = 阵营界面_选中槽
+IF 方 <= 0
+	文 = "我方没有阵营"
+	CALL 阵营界面_提示(文)
+	RETURN 0
+ENDIF
+IF !INRANGE(他, 1, MAX_CAMP - 1) || 他 == 方
+	文 = "先在左栏点行号选一个阵营"
+	CALL 阵营界面_提示(文)
+	RETURN 0
+ENDIF
+IF CAMP_LEADER:(方) != 阵营界面_我方
+	文 = "只有阵营领袖国能发起阵营动作"
+	CALL 阵营界面_提示(文)
+	RETURN 0
+ENDIF
+SELECTCASE 码
+CASE 阵营界面_按钮_宣战
+	CALL 阵营行动发起(方, 他, 阵营行动_宣战, 阵营界面_我方)
+	IF RESULT
+		文 = "已宣战，双方全体成员进入战争"
+	ELSE
+		文 = "宣战失败"
+	ENDIF
+CASE 阵营界面_按钮_谈和
+	CALL 阵营行动发起(方, 他, 阵营行动_谈和, 阵营界面_我方)
+	IF RESULT
+		文 = "已提出谈和，回合末由对方阵营回应"
+	ELSE
+		文 = "谈和发起失败"
+	ENDIF
+CASE 阵营界面_按钮_友好
+	CALL 阵营行动发起(方, 他, 阵营行动_同盟, 阵营界面_我方)
+	IF RESULT
+		文 = "已提出同盟，回合末由对方阵营回应"
+	ELSE
+		文 = "同盟发起失败"
+	ENDIF
+ENDSELECT
+CALL 阵营界面_提示(文)
+CALL 阵营界面_重排
+RETURN 1
+
+;-------------------------------------------------
+;应答对方阵营的谈和 / 同盟请求
+;-------------------------------------------------
+@阵营界面_待应处理(码)
+#DIM 码
+#DIM 甲
+#DIM 方
+#DIMS 文
+
+方 = 阵营界面_我方槽
+甲 = 阵营界面_待应槽()
+IF 方 <= 0 || 甲 <= 0
+	RETURN 0
+ENDIF
+IF 码 == 阵营界面_按钮_同意
+	CALL 阵营行动确认(甲, 方, 阵营界面_我方)
+	文 = "已同意"
+ELSE
+	CAMP_PENDING_ACTION:(甲):(方) = 0
+	CAMP_PENDING_CONFIRM:(甲):(方) = 0
+	文 = "已拒绝"
+ENDIF
+CALL 阵营界面_提示(文)
+CALL 阵营界面_重排
+RETURN 1
+
+;================================================
+;版式工具
+;================================================
+
+;字面量输出：原样印出（PRINT 不吃引号）
+@阵营界面_文(串)
+#DIMS 串
+PRINTFORM %串%
+RETURN 1
+
+;行首竖线：印 | 并把游标置第 2 格
+@阵营界面_行起
+PRINTFORM |
+阵营界面_列 = 2
+RETURN 1
+
+;显示宽度：半角（码点 < 0x1100）算 1 格，其余算 2 格
+@阵营界面_宽(文)
+#FUNCTION
+#DIMS 文
+#DIM 位
+#DIM 长
+#DIM 宽
+
+长 = STRLENSU(文)
+宽 = 0
+FOR 位, 0, 长
+	IF ENCODETOUNI(文, 位) < 0x1100
+		宽 += 1
+	ELSE
+		宽 += 2
+	ENDIF
+NEXT
+RETURNF 宽
+
+;按显示格数截断，不切半个汉字
+@阵营界面_截(文, 最大格)
+#FUNCTIONS
+#DIMS 文
+#DIM 最大格
+#DIM 位
+#DIM 长
+#DIM 宽
+#DIM 单格
+#DIMS 结
+
+结 '= ""
+长 = STRLENSU(文)
+宽 = 0
+FOR 位, 0, 长
+	单格 = 2
+	IF ENCODETOUNI(文, 位) < 0x1100
+		单格 = 1
+	ENDIF
+	SIF 宽 + 单格 > 最大格
+		BREAK
+	结 = %结 + SUBSTRINGU(文, 位, 1)%
+	宽 += 单格
+NEXT
+RETURNF 结
+
+;一格：按显示格数左对齐补空格
+@阵营界面_字(字, 宽)
+#DIMS 字
+#DIM 宽
+#DIM 余
+余 = 宽 - 阵营界面_宽(字)
+SIF 余 < 0
+	余 = 0
+PRINTFORM %字%%TOSTR_SPACE(余)%
+RETURN 1
+
+;左对齐到某格为左缘（允许 0 空格，锚点精确）
+@阵营界面_到左(文, 左缘)
+#DIMS 文
+#DIM 左缘
+#DIM 空
+空 = 左缘 - 阵营界面_列
+SIF 空 < 0
+	空 = 0
+PRINTFORM %TOSTR_SPACE(空)%%文%
+阵营界面_列 += 空 + 阵营界面_宽(文)
+RETURN 1
+
+;右对齐到某格为右缘（该字最后一格落在这列）
+@阵营界面_到右(文, 右缘)
+#DIMS 文
+#DIM 右缘
+#DIM 空
+空 = 右缘 + 1 - 阵营界面_列 - 阵营界面_宽(文)
+SIF 空 < 0
+	空 = 0
+PRINTFORM %TOSTR_SPACE(空)%%文%
+阵营界面_列 += 空 + 阵营界面_宽(文)
+RETURN 1
+
+;左对齐 + 染色（色 < 0 = 不染色，仍占位）
+@阵营界面_到左色(文, 左缘, 色)
+#DIMS 文
+#DIM 左缘
+#DIM 色
+#DIM 空
+空 = 左缘 - 阵营界面_列
+SIF 空 < 0
+	空 = 0
+PRINTFORM %TOSTR_SPACE(空)%
+IF 色 >= 0
+	SETCOLOR 色
+ENDIF
+PRINTFORM %文%
+RESETCOLOR
+阵营界面_列 += 空 + 阵营界面_宽(文)
+RETURN 1
+
+;左对齐到某格，并把这格做成按钮
+@阵营界面_钮左(文, 左缘, 码)
+#DIMS 文
+#DIM 左缘
+#DIM 码
+#DIM 空
+空 = 左缘 - 阵营界面_列
+SIF 空 < 0
+	空 = 0
+PRINTFORM %TOSTR_SPACE(空)%
+PRINTBUTTON @"%文%", 码
+阵营界面_列 += 空 + 阵营界面_宽(文)
+RETURN 1
+
+;表头排序按钮：左对齐到列左缘，当前排序列染深紫、其余染浅紫
+@阵营界面_栏钮(文, 左缘, 码)
+#DIMS 文
+#DIM 左缘
+#DIM 码
+#DIM 空
+空 = 左缘 - 阵营界面_列
+SIF 空 < 0
+	空 = 0
+PRINTFORM %TOSTR_SPACE(空)%
+IF 阵营界面_排序_当前 == 码 - 阵营界面_排序_首
+	SETCOLOR 阵营界面_色_表头选
+ELSE
+	SETCOLOR 阵营界面_色_表头
+ENDIF
+PRINTBUTTON @"%文%", 码
+RESETCOLOR
+阵营界面_列 += 空 + 阵营界面_宽(文)
+RETURN 1
+
+;国名按钮：[名] + 势力色 + 截断，补到固定宽
+@阵营界面_国钮(国, 左缘, 右缘)
+#DIM 国
+#DIM 左缘
+#DIM 右缘
+#DIMS 名
+#DIMS 标
+#DIM 宽
+
+宽 = 右缘 - 左缘 + 1
+名 = %GET_COUNTRY_NAME(国)%
+名 = %阵营界面_截(名, 宽 - 3)%
+标 = %"[" + 名 + "]"%
+CALL 阵营界面_到左("", 左缘)
+SETCOLOR COUNTRY_COLOR:(国)
+PRINTBUTTON @"%标%", 阵营界面_按钮_国链_首 + 国
+RESETCOLOR
+阵营界面_列 += 阵营界面_宽(标)
+RETURN 1
+
+;人名按钮：[名] + 截断，补到固定宽
+@阵营界面_人钮(名, 左缘, 右缘, 码, 色)
+#DIMS 名
+#DIM 左缘
+#DIM 右缘
+#DIM 码
+#DIM 色
+#DIMS 标
+#DIM 宽
+
+宽 = 右缘 - 左缘 + 1
+名 = %阵营界面_截(名, 宽 - 3)%
+标 = %"[" + 名 + "]"%
+CALL 阵营界面_到左("", 左缘)
+IF 色 > 0
+	SETCOLOR 色
+ENDIF
+PRINTBUTTON @"%标%", 码
+RESETCOLOR
+阵营界面_列 += 阵营界面_宽(标)
+RETURN 1

@@ -1,0 +1,244 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_0_MIRACLE_1_EXIST
+RETURN 1
+
+@SKILL_0_MIRACLE_1_NAME
+RESULTS = 六道轮回
+
+;レベルは1-5まで
+@SKILL_0_MIRACLE_1_LEVEL
+RETURN 4
+
+; 六道轮回为六道修行（修身・养性・谈兵・逢源・礼赞・飨食）合一之终技，
+; 不存在升级版本
+@SKILL_0_MIRACLE_1_LEVELUP(对象)
+#DIM 对象
+
+@SKILL_0_MIRACLE_1_SELFLEARN(对象)
+;返回自学优先度
+;不允许自学的技能直接返回0或不添加本函数
+#DIM 对象
+#DIM 优先度
+#DIM 技能ID = 1
+优先度 = 0
+;信仰等级要求
+CALLFORM SKILL_0_MIRACLE_{技能ID}_LEVEL
+SIF ABL:对象:信仰 < FAITH_LEVEL:RESULT
+	RETURN 0
+;神术等级加成
+优先度 += RESULT * 20
+;已有技能联动——融合技不可重复学习
+CALL FIND_GENERAL_SKILL(对象,"六道轮回")
+SIF RESULT
+	RETURN 0
+;角色属性（六道修行各自的属性修正合并）
+SIF ABL:对象:武斗 >= 80
+	优先度 -= 10
+SIF ABL:对象:武斗 <= 50
+	优先度 += 20
+SIF ABL:对象:防卫 >= 80
+	优先度 -= 10
+SIF ABL:对象:防卫 <= 50
+	优先度 += 20
+SIF ABL:对象:知略 >= 80
+	优先度 -= 10
+SIF ABL:对象:知略 <= 50
+	优先度 += 20
+SIF ABL:对象:政治 >= 80
+	优先度 -= 10
+SIF ABL:对象:政治 <= 50
+	优先度 += 20
+SIF ABL:对象:歌唱 >= 80
+	优先度 -= 10
+SIF ABL:对象:歌唱 <= 50
+	优先度 += 20
+SIF ABL:对象:料理 >= 80
+	优先度 -= 10
+SIF ABL:对象:料理 <= 50
+	优先度 += 20
+
+;势力方针/倾向（合并各修行之修正）
+IF CFLAG:对象:所属 == CFLAG:MASTER:所属 ;暂时无用
+	SELECTCASE COUNTRY_POLICY:(CFLAG:对象:所属)
+		CASE 政策_经济
+			优先度 += 0		;修身-20 养性-20 谈兵+20 逢源+20
+		CASE 政策_征兵
+			优先度 += 40	;修身+20 养性+10 谈兵+10
+		CASE 政策_防卫
+			优先度 += 20	;养性+20
+		CASEELSE ;政策未定
+	ENDSELECT
+ELSE
+	SELECTCASE COUNTRY_AI_TYPE:(CFLAG:对象:所属)
+		CASE AI_通常
+		CASE AI_好战
+			优先度 += 10	;修身+20 养性+10 谈兵+10 逢源-10 礼赞-10 飨食-10
+		CASE AI_防卫
+			优先度 += 20	;养性+20
+		CASE AI_外交
+			优先度 += 10	;修身-20 养性-20 谈兵+20 逢源+30
+		CASE AI_内政
+			优先度 += 0		;修身-20 养性-20 谈兵+10 逢源+30
+		CASE AI_蛮行
+			优先度 += 10	;修身+30 养性+10 谈兵+10 逢源-20 礼赞-10 飨食-10
+		CASE AI_ホフゴブリン
+	ENDSELECT
+ENDIF
+
+;角色成长型（合并各修行之修正）
+SELECTCASE TALENT:对象:300
+	CASE 0 ;万能 武防知政
+		优先度 -= 20
+	CASE 1 ;知将 武防知
+		优先度 -= 20
+	CASE 2 ;学士 政治 知略
+		优先度 -= 140
+	CASE 3 ;两道 武防政
+		优先度 -= 20
+	CASE 4 ;武官 武防
+		优先度 -= 110
+	CASE 5 ;军师 知略
+		优先度 -= 110
+	CASE 6 ;文官 政治
+		优先度 -= 170
+	CASE 7 ;芸能 歌唱
+		优先度 -= 200
+	CASE 8 ;料理
+		优先度 -= 200
+	CASE 9 ;天才
+		优先度 += 60
+ENDSELECT
+RETURN MAX(优先度,0)
+
+;对象选择
+@SKILL_0_MIRACLE_1_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+;我方部队对象
+RETURN 1
+
+;发动判定
+@SKILL_0_MIRACLE_1_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;效果をここに记述
+@SKILL_0_MIRACLE_1_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+
+; 六项经验增量
+#DIM 经验值_武斗
+#DIM 经验值_防卫
+#DIM 经验值_知略
+#DIM 经验值_政治
+#DIM 经验值_歌唱
+#DIM 经验值_料理
+
+; 升级前后能力值
+#DIM 前ABL_武斗
+#DIM 前ABL_防卫
+#DIM 前ABL_知略
+#DIM 前ABL_政治
+#DIM 前ABL_歌唱
+#DIM 前ABL_料理
+#DIM 后ABL_武斗
+#DIM 后ABL_防卫
+#DIM 后ABL_知略
+#DIM 后ABL_政治
+#DIM 后ABL_歌唱
+#DIM 后ABL_料理
+
+#DIM 升级数
+#DIM 追加兵力
+
+对象侧 = !发动侧
+
+; 先计算六项经验值
+经验值_武斗 = RAND(3, 7) * 10
+经验值_防卫 = RAND(3, 7) * 10
+经验值_知略 = RAND(3, 7) * 10
+经验值_政治 = RAND(3, 7) * 10
+经验值_歌唱 = RAND(3, 7) * 10
+经验值_料理 = RAND(3, 7) * 10
+
+; 记录升级前能力值
+前ABL_武斗 = ABL:发动者:武斗
+前ABL_防卫 = ABL:发动者:防卫
+前ABL_知略 = ABL:发动者:知略
+前ABL_政治 = ABL:发动者:政治
+前ABL_歌唱 = ABL:发动者:歌唱
+前ABL_料理 = ABL:发动者:料理
+
+; 静默增加经验
+CALL PRINT_ADD_EXP(发动者, "武斗经验值", 经验值_武斗, 0)
+CALL PRINT_ADD_EXP(发动者, "防卫经验值", 经验值_防卫, 0)
+CALL PRINT_ADD_EXP(发动者, "知略经验值", 经验值_知略, 0)
+CALL PRINT_ADD_EXP(发动者, "政治经验值", 经验值_政治, 0)
+CALL PRINT_ADD_EXP(发动者, "歌唱经验值", 经验值_歌唱, 0)
+CALL PRINT_ADD_EXP(发动者, "料理经验值", 经验值_料理, 0)
+
+; 自动升级
+CALL TRAIN_AUTO_ABLUP(发动者)
+
+; 记录升级后能力值
+后ABL_武斗 = ABL:发动者:武斗
+后ABL_防卫 = ABL:发动者:防卫
+后ABL_知略 = ABL:发动者:知略
+后ABL_政治 = ABL:发动者:政治
+后ABL_歌唱 = ABL:发动者:歌唱
+后ABL_料理 = ABL:发动者:料理
+
+; 计算六项能力合计提升级数
+升级数 = (后ABL_武斗 - 前ABL_武斗) + (后ABL_防卫 - 前ABL_防卫) + (后ABL_知略 - 前ABL_知略) + (后ABL_政治 - 前ABL_政治) + (后ABL_歌唱 - 前ABL_歌唱) + (后ABL_料理 - 前ABL_料理)
+
+; 根据提升级数额外增加我方部队兵力，一级400
+追加兵力 = 升级数 * 400
+SIF 发动部队 >= 0 && 追加兵力 > 0
+	CALL INCREASE_SOLDIER(发动势力, 发动部队, 追加兵力, 1)
+
+; 不输出任何发动文本
+
+@SKILL_0_MIRACLE_1_EXPLANATION
+RESULTS = 技能发动时，自身武斗・防卫・知略・政治・歌唱・料理六项经验值随机极大幅增加，每级提升少量增加我方部队兵力。
+
+@SKILL_0_MIRACLE_1_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1000

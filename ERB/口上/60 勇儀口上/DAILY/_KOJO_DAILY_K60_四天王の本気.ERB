@@ -1,0 +1,74 @@
+﻿@KOJO_DAILY_K60_WHOLE_ENERGY_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K60_WHOLE_ENERGY_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K60_WHOLE_ENERGY_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:勇仪_四天王の本气
+	RETURN 0
+
+SIF GET_OWN_CITY(CFLAG:对象:所属) != 1
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K60_WHOLE_ENERGY_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K60_WHOLE_ENERGY(对象)
+#DIM 对象
+
+PRINTFORMW 「哈哈哈！这可真是一场硬仗啊。好久没有这么兴奋了！」
+;TranslatedMark 「あははは！　こりゃ齿应えが有る战いだ。久々にわくわくしてきたよ！」
+;SHOW_IMAGE ai_k60_e1_1
+CALL SHOW_IMAGE("ai_k60_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML %PRONOUN(对象)%的领地已经失陷大半，而且仍然在被仅仅追逼着。但尽管如此，%ANAME(对象)%却依旧快活地笑着
+;TranslatedMark %PRONOUN(对象)%の领地は残り仅かまでに追い诘められながら、それでも%ANAME(对象)%は快活に笑う
+PRINTFORMW 即便处于穷途末路的窘境，对她来说也不过只是能个拿出真本事的绝好的游乐场而已
+;TranslatedMark 绝体绝命の穷地であっても、彼女にとっては本气を出せる绝好の游び场に过ぎなかった
+PRINTFORML 「现在开始要认真做你的对手了。来吧，尽情使出你的力量吧！」
+;TranslatedMark 「こっからは本气で相手させてもらうよ。さあ、思いっきりかかってきな！」
+
+CALL COLOR_PRINTW(@"%ANAME(对象)%认真起来了", カラー_注意)
+CALL COLOR_PRINTW(@"%ANAME(对象)%的能力上升了", カラー_注意)
+ABL:对象:武斗 += 5
+ABL:对象:防卫 += 10
+ABL:对象:知略 += 5
+
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_PERSONAL, NO:对象, "三步必杀")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(对象)%解放了技能＜三步必杀＞", カラー_注意)
+
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_TROOP, NO:对象, "怪力乱神")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(对象)%解放了技能＜怪力乱神＞", カラー_注意)
+
+KDVAR:对象:勇仪_四天王の本气 = 1
+
+RETURN 1
+

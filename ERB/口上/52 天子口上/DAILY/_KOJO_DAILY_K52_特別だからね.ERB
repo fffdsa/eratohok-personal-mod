@@ -1,0 +1,74 @@
+﻿@KOJO_DAILY_K52_SPECIAL_TREATMENT_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K52_SPECIAL_TREATMENT_RATE(对象)
+#DIM 对象
+RETURN 125
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K52_SPECIAL_TREATMENT_DECISION(对象)
+#DIM 对象
+;紫と衣玖は驮目（女なので、上の条件で弹かれるはずだけど）
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("紫"), NAME_TO_CHARA("衣玖"))
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1) && IS_LOVER(对象) && HAS_PENIS(MASTER) && COOLTIME:MASTER:0 >= 2
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K52_SPECIAL_TREATMENT_DECISION_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K52_SPECIAL_TREATMENT(对象)
+#DIM 对象
+
+PRINTFORML 受伤了的%ANAME(MASTER)%躺在床上休息的时候、%ANAME(对象)%过来拜访了……
+;TranslatedMark 负伤した%ANAME(MASTER)%がベッドで横になっていると、%ANAME(对象)%が访ねてきた……
+;(画像パッチ)
+CALL 画像表示(对象, 4, 1)
+PRINTFORMW 「%ANAME(MASTER)%、受伤了吗？　让我看看」
+;TranslatedMark 「%ANAME(MASTER)%、ケガしたんだって？　ちょっと见せてみなさい」
+PRINTFORMW 「……什么啊、这没什么大不了啊。这种程度的伤、我的话完全没有问题。你这不是修行不足吗？」
+;TranslatedMark 「……なによ、大したことないじゃない。こんなの、私だったら余裕で耐えられるわ。修行が足りてないんじゃない？」
+PRINTFORMW 「真是的、没办法了……来、这个、给你」
+;TranslatedMark 「もう、しょうがないんだから……ほら、これ、お见舞い」
+PRINTFORMW %ANAME(对象)%说着拿出了一个桃
+;TranslatedMark そう言って、%ANAME(对象)%は桃を差し出してきた
+;(画像パッチ)
+;SHOW_IMAGE ai_k52_e1_1
+CALL SHOW_IMAGE("ai_k52_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 4, 2)
+PRINTFORMW 「这是由天界拿过来的桃。是不老长寿和金刚不坏的象征」
+;TranslatedMark 「天界で取れる桃よ。不老长寿とか金刚不坏の象征」
+PRINTFORMW 「千万不要跟人说是我拿过来的哦？　因为、天界有规矩不可以让天人以外的人进食天界的桃」
+;TranslatedMark 「私からもらったって、そこらで言いふらさないでよ？　これ、天人以外が食べちゃダメって规则があるんだから」
+PRINTFORMW 「吃了这个、然后快点恢复精神吧。……你不在的话我就没有竞争对手了」
+;TranslatedMark 「これでも食べて、とっとと元气出しなさい。……あんたがいないと张り合いがないのよ」
+PRINTFORMW 语毕、%ANAME(对象)%离开了……
+;TranslatedMark 言うだけ言って、%ANAME(对象)%はさっさと立ち去っていった……
+PRINTFORML
+
+CALL COLOR_PRINTW(@"桃的力量、让%ANAME(MASTER)%受的伤回复了！", カラー_注意)
+;TranslatedMark 桃の力で、%ANAME(MASTER)%はクールタイムから回复した！
+COOLTIME:MASTER:0 = 0
+CFLAG:对象:好感度 += 200
+
+RETURN 1

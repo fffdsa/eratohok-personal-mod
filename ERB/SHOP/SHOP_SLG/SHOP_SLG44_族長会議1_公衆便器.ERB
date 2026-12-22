@@ -1,0 +1,116 @@
+﻿;-------------------------------------------------
+;ターン终了时の公众便器处理
+;-------------------------------------------------
+@QuriltaiGOBLIN_PublicLavatory_TURNEND
+#DIM 性奴隶
+#DIMS 名前
+#DIM 士官フラグ
+#DIM 支持率
+#DIM 集权性
+#DIM 支持率上升
+#DIM 集权性上升
+
+SIF STATUE_GOBLIN_COUNCIL:0 == 1
+	RETURN
+
+CALL SINGLE_DRAWLINE("-", カラー_选择不可)
+RESETCOLOR
+PRINTFORMW 哥布林们正在使用公众便器
+;TranslatedMark ホフゴブリンたちが公众便器を利用しています
+PRINTFORML
+
+支持率 = ゴブリン支持率:MASTER:0
+集权性 = Centralization_power_GOBLIN
+支持率上升 = 0
+集权性上升 = 0
+
+FOR 性奴隶, 0, CHARANUM
+	CALL CHANGE_GOBLIN_subject(性奴隶)
+	SIF !ホフゴブリンに监禁:性奴隶:0
+		CONTINUE
+	IF GETBIT(TALENT:性奴隶:特殊势力陷落系, 特殊势力_ホフゴブリン) || SP_TRAIN_COUNT:性奴隶:特殊势力_ホフゴブリン >= (TRAIN_FALLEN_TERM:2 - (CFLAG:性奴隶:所属 == CFLAG:MASTER:所属))
+		士官フラグ = 1
+	ELSE
+		士官フラグ = 0
+	ENDIF
+
+	IF ホフゴブリンに监禁:性奴隶:0 == 1
+		PRINTFORML 使%ANAME(性奴隶)%进行了修养，恢复了精神
+		;TranslatedMark %ANAME(性奴隶)%に休养を与えて精神を回复させた
+		SP_TRAIN_COUNT:性奴隶:特殊势力_ホフゴブリン = MAX(0, SP_TRAIN_COUNT:性奴隶:特殊势力_ホフゴブリン - 1)
+		COOLTIME:性奴隶:0 = MAX(COOLTIME:性奴隶:0 - 1 , 0)
+	ELSEIF ホフゴブリンに监禁:性奴隶:0 == 2
+		CALL GOBLIN_TRAIN_MSG(性奴隶, 士官フラグ)
+		SP_TRAIN_COUNT:性奴隶:特殊势力_ホフゴブリン ++
+		COOLTIME:性奴隶:0 = MAX(COOLTIME:性奴隶:0 - 1 , 0)
+		IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == MASTER
+			支持率上升 ++
+			集权性上升 ++
+		ENDIF
+		WAIT
+	ENDIF
+
+	;ミッション达成
+	IF ACHIEVEMENT_MISSION:54 == 1
+		ACHIEVEMENT_MISSION:54 = 2
+		SETCOLOR カラー_注意
+		PRINTL 任务完成!
+		;TranslatedMark ミッション达成!
+		RESETCOLOR
+		WAIT
+	ENDIF
+
+	IF IS_BETRAY_TO_SP_COUNTRY(性奴隶, CFLAG:MASTER:所属)
+		PRINTFORML
+		SETCOLOR カラー_警告
+		CALL GOBLIN_FALLEN_MSG(性奴隶)
+		RESETCOLOR
+		SETBIT TALENT:性奴隶:特殊势力陷落系, 特殊势力_ホフゴブリン
+		SIF SP_TRAIN_IS_DECREASE_CFLAG(性奴隶, CFLAG:MASTER:所属)
+			CALL LOSE_RELATION_TALENT(性奴隶)
+		CALL GOBLIN_FALLEN_LEAVE_MARK(性奴隶)
+		CALL CLOTH_RESET(性奴隶)
+		CALL SET_CLOTH_BY_NAME(性奴隶, 衣装部位_首, "奴隶项圈")
+		PRINTFORML 要将%ANAME(性奴隶)%从监狱里放出来当做士官吗？
+		;TranslatedMark %ANAME(性奴隶)%を监狱から出して士官にしますか？
+
+		;はい／いいえ入力处理
+		CALL ASK_YN()
+		IF RESULT == 0
+			CALL CHANGE_COUNTRY(性奴隶, CFLAG:MASTER:所属, 1)
+		ELSE
+			CALL CHANGE_COUNTRY(性奴隶, CFLAG:MASTER:所属)
+		ENDIF
+
+		IF 性奴隶 != MASTER && CFLAG:性奴隶:所属 == CFLAG:MASTER:所属
+			CFLAG:性奴隶:好感度 = MAX(CFLAG:性奴隶:好感度, 500)
+			CFLAG:性奴隶:从属度 = MAX(CFLAG:性奴隶:从属度, 1000)
+			CFLAG:性奴隶:依存度 = MAX(CFLAG:性奴隶:依存度, 500)
+			CFLAG:性奴隶:支配度 = MAX(CFLAG:性奴隶:支配度, 0)
+			TALENT:性奴隶:合意 = 1
+		ENDIF
+	ENDIF
+	PRINTL
+NEXT
+
+IF 支持率上升 > 0
+	支持率上升 = 支持率上升 / 2
+	SIF 支持率上升 <= 0
+		支持率上升 = 1
+	ゴブリン支持率:MASTER:0 += 支持率上升
+ENDIF
+IF 集权性上升 > 0
+	集权性上升 = 集权性上升 / 4
+	SIF 集权性上升 <= 0
+		集权性上升 = 1
+	Centralization_power_GOBLIN += 集权性上升
+ENDIF
+
+SETCOLOR カラー_注意
+PRINTFORML 支持率：[ {支持率} ] → [ {ゴブリン支持率:MASTER:0} ]
+PRINTFORML
+PRINTFORMW 集权性：[ {集权性} ] → [ {Centralization_power_GOBLIN} ]
+;TranslatedMark 集权性：[ {集权性} ] → [ {Centralization_power_GOBLIN} ]
+PRINTFORML
+RESETCOLOR
+

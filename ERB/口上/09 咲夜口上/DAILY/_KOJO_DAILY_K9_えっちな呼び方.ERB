@@ -1,0 +1,386 @@
+﻿;※このデイリーイベントは廃止（死イベント）。CREATE_KOJO_DAILY_MAP_K9.ERB の登录から外したので发生しない
+;淫语は CALL_DIRTY_K9 の固定语になった（プレイヤー入力は效かない）
+@KOJO_DAILY_K9_ASK_DIRTY_NAME_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K9_ASK_DIRTY_NAME_RATE(对象)
+#DIM 对象
+RETURN 500
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K9_ASK_DIRTY_NAME_DECISION(对象)
+#DIM 对象
+;咲夜口上デイリー入力系使用の设定が「使用」でなければ戻る
+SIF 咲夜_口上デイリー入力系使用 != 2
+	RETURN 0
+
+;奴隶でも恋人でもない、または合意がなければ戻る
+SIF ( !IS_SLAVE(对象) && !IS_LOVER(对象) ) || !TALENT:对象:合意
+	RETURN 0
+
+;一回きり
+SIF KDVAR:对象:咲夜_えっちな呼びかた
+	RETURN 0
+
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K9_ASK_DIRTY_NAME_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K9_ASK_DIRTY_NAME(对象)
+#DIM 对象
+#DIM 咲夜_对象
+#DIMS BEFORE_DIRTY_P
+#DIMS BEFORE_DIRTY_V
+#DIMS BEFORE_DIRTY_A
+#DIMS BEFORE_DIRTY_C
+#DIMS BEFORE_DIRTY_B
+#DIMS NOW_DIRTY_P
+#DIMS NOW_DIRTY_V
+#DIMS NOW_DIRTY_A
+#DIMS NOW_DIRTY_C
+#DIMS NOW_DIRTY_B
+
+;リセット
+咲夜_对象 = MASTER
+
+
+
+SETCOLOR 咲夜_口上カラー
+
+;ロードデータ用の初期化
+咲夜_淫语频度 = 0
+咲夜_淫语Ｐ '= "那个"
+咲夜_淫语Ｖ '= "里面"
+咲夜_淫语Ｃ '= "那里"
+咲夜_淫语Ａ '= "那里"
+咲夜_淫语Ｂ '= "那里"
+
+;リセット
+BEFORE_DIRTY_P '= 咲夜_淫语Ｐ
+BEFORE_DIRTY_V '= 咲夜_淫语Ｖ
+BEFORE_DIRTY_A '= 咲夜_淫语Ａ
+BEFORE_DIRTY_C '= 咲夜_淫语Ｃ
+BEFORE_DIRTY_B '= 咲夜_淫语Ｂ
+NOW_DIRTY_P '= 咲夜_淫语Ｐ
+NOW_DIRTY_V '= 咲夜_淫语Ｖ
+NOW_DIRTY_A '= 咲夜_淫语Ａ
+NOW_DIRTY_C '= 咲夜_淫语Ｃ
+NOW_DIRTY_B '= 咲夜_淫语Ｂ
+
+IF CHECK_K9("敬语")
+	PRINTFORML 「%CALLNAME_K9(咲夜_对象)%，能给我一点时间吗？」
+	;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%、少しお时间を顶けませんか？」
+	PRINTFORMDW 在巡视据点的时候，%ANAME(对象)%快步走了过来
+	;TranslatedMark 据点の见回りをしていると、%ANAME(对象)%が早足で近寄ってきた
+	PRINTL
+	PRINTFORML 「见到你我就放心了。那个，有件事想问一下」
+	;TranslatedMark 「お会いできて安心しました。あの、お伺いしたいことがあって」
+	PRINTFORMDW %ANAME(对象)%的脸看上去好像很紧张
+	;TranslatedMark %ANAME(对象)%は颊を紧张させている
+	PRINTL
+	PRINTFORML 「我想知道，......，在夜晚相互陪伴的时候。」
+	;TranslatedMark 「教えて顶きたいのですが……夜のお相手を务めるに当たって、その」
+	PRINTFORML 「我一直在纠结自己的身体，不知道该怎么称呼它」
+	;TranslatedMark 「体のことを、どう呼べばいいのかわからなくて悩んでいたんです」
+	PRINTFORMDW 虽然有点沉默，但她的眼神和努力处理政务的样子一样认真
+	;TranslatedMark やや口笼ったが、政务に励む姿と同じくらい真剣な瞳だ
+	PRINTL
+	PRINTFORML 「%CALLNAME_K9(咲夜_对象)%，我希望你能最大限度地享受」
+	;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%には、最大限愉しんで顶きたいと思っております」
+	PRINTFORML 「如果连自己的喜悦都无法传达的话，那就太抱歉了……」
+	;TranslatedMark 「悦んでいることすら传えられないようでは、申し译なくて……」
+	PRINTFORMW 「只是，如果你太过激进，太过混乱，最终可能会受到冷落」
+	;TranslatedMark 「ただ、あまり积极的に乱れても冷めてしまわれるかもしれませんし」
+	PRINTL
+	PRINTFORMW 「如果可以的话……请告诉我%CALLNAME_K9(咲夜_对象)%中意的叫法」
+	;TranslatedMark 「それで、よろしければ……%CALLNAME_K9(咲夜_对象)%のお气に召す呼び方を教えて顶きたいんです」
+ELSE
+	PRINTFORML 「%CALLNAME_K9(咲夜_对象)%、现在可以吗?」
+	;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%、今はいいかしら」
+	PRINTFORMDW 在巡视据点的时候，%ANAME(对象)%快步走了过来
+	;TranslatedMark 据点の见回りをしていると、%ANAME(对象)%が早足で近寄ってきた
+	PRINTL
+	PRINTFORML 「我想问个奇怪的问题」
+	;TranslatedMark 「ちょっと变なこと讯きたいのだけれど」
+	PRINTFORMDW %ANAME(对象)%红着脸颊移开视线
+	;TranslatedMark %ANAME(对象)%は颊を赤らめて视线を逸らしている
+	PRINTL
+	PRINTFORML 「因为是很认真的话，所以不要笑哦」
+	;TranslatedMark 「真面目な话だから、笑わないでね」
+	PRINTFORML 「看，一起睡的话会做很多事情吧？」
+	;TranslatedMark 「ほら、一绪に寝ると色んなことをするものでしょう？」
+	PRINTFORMW 「我觉得沟通也很重要，但是不知道怎么称呼身体」
+	;TranslatedMark 「意思疏通も大切だと思うのだけど、体のことをどう呼べばいいのかわからなくて」
+	PRINTL
+	PRINTFORML 「保持沉默就想让别人察觉，这是不公平的……会让%CALLNAME_K9(咲夜_对象)%困扰的吧」
+	;TranslatedMark 「黙ったまま察して欲しいなんて、フェアじゃないもの……%CALLNAME_K9(咲夜_对象)%を困らせちゃうわよね」
+	PRINTFORML 「但我不知道如果我说什么没品的话，会不会讨厌我」
+	;TranslatedMark 「でも、あまり品のないことを言うと嫌われてしまうのかしら」
+	PRINTFORMDW %ANAME(对象)%的声音越来越小
+	;TranslatedMark %ANAME(对象)%の声はどんどん小さくなっていった
+	PRINTL
+	PRINTFORML 「哎呀！我知道你在为奇怪的事情烦恼」
+	;TranslatedMark 「もう！　变なことで悩んでるのはわかってるのよ」
+	PRINTFORMW 「所以，请告诉我%CALLNAME_K9(咲夜_对象)%喜欢的叫法。拜托了」
+	;TranslatedMark 「だから、その、%CALLNAME_K9(咲夜_对象)%の好きな呼び方を教えて欲しいの。お愿いよ」
+ENDIF
+
+LOCAL:0 = LINECOUNT
+$SHOW_LOOP
+RESETCOLOR
+CALL SINGLE_DRAWLINE
+CALL ICPRINT("<教えたい名称を><全角仮名><で入力・または决定する（平仮名・片仮名はどちらでも可能）>", "L", カラー_选择不可, カラー_オレンジ, カラー_选择不可)
+PRINTL
+PRINTFORM   P名称：
+;TranslatedMark Ｐ呼称 :
+RESETCOLOR
+PRINTFORM %NOW_DIRTY_P, 20, LEFT%
+PRINTBUTTON "  [输入]", "输入Ｐ"
+PRINTL
+PRINTFORM   V名称：
+;TranslatedMark Ｖ呼称 :
+RESETCOLOR
+PRINTFORM %NOW_DIRTY_V, 20, LEFT%
+PRINTBUTTON "  [输入]", "输入Ｖ"
+PRINTL
+PRINTFORM   C名称：
+;TranslatedMark Ｃ呼称 :
+RESETCOLOR
+PRINTFORM %NOW_DIRTY_C, 20, LEFT%
+PRINTBUTTON "  [输入]", "输入Ｃ"
+PRINTL
+PRINTFORM   A名称：
+;TranslatedMark Ａ呼称 :
+RESETCOLOR
+PRINTFORM %NOW_DIRTY_A, 20, LEFT%
+PRINTBUTTON "  [输入]", "输入Ａ"
+PRINTL
+PRINTFORM   B名称：
+;TranslatedMark Ｂ呼称 :
+RESETCOLOR
+PRINTFORM %NOW_DIRTY_B, 20, LEFT%
+PRINTBUTTON "  [输入]", "输入Ｂ"
+
+PRINTBUTTON "  [决定]", "决定"
+PRINTL
+CALL SINGLE_DRAWLINE
+
+;初期值指定入力
+INPUTS 决定
+
+IF RESULTS == "决定"
+	咲夜_淫语Ｐ '= NOW_DIRTY_P
+	咲夜_淫语Ｖ '= NOW_DIRTY_V
+	咲夜_淫语Ａ '= NOW_DIRTY_A
+	咲夜_淫语Ｃ '= NOW_DIRTY_C
+	咲夜_淫语Ｂ '= NOW_DIRTY_B
+	CLEARLINE LINECOUNT - LOCAL:0
+	PRINTL
+
+ELSEIF RESULTS == "输入Ｐ"
+	CLEARLINE 1
+	SETCOLOR カラー_选择不可
+	PRINTL P名称进口中
+	;TranslatedMark Ｐ呼称输入中
+	RESETCOLOR
+	IF RESULTS != NOW_DIRTY_P
+		INPUTS %NOW_DIRTY_P%
+		LOCALS:0 = %RESULTS%
+		;半角を1字と数えてLOCALS:0の0字目から20字目までを切り出す
+		SUBSTRING LOCALS:0, 0, 20
+		NOW_DIRTY_P '= LOCALS:0
+	ENDIF
+	CLEARLINE LINECOUNT - LOCAL:0
+	GOTO SHOW_LOOP
+
+ELSEIF RESULTS == "输入Ｖ"
+	CLEARLINE 1
+	SETCOLOR カラー_选择不可
+	PRINTL V名称进口中
+	;TranslatedMark Ｖ呼称输入中
+	RESETCOLOR
+	IF RESULTS != NOW_DIRTY_V
+		INPUTS %NOW_DIRTY_V%
+		LOCALS:0 = %RESULTS%
+		SUBSTRING LOCALS:0, 0, 20
+		NOW_DIRTY_V '= LOCALS:0
+	ENDIF
+	CLEARLINE LINECOUNT - LOCAL:0
+	GOTO SHOW_LOOP
+
+ELSEIF RESULTS == "输入Ａ"
+	CLEARLINE 1
+	SETCOLOR カラー_选择不可
+	PRINTL A名称进口中
+	;TranslatedMark Ａ呼称输入中
+	RESETCOLOR
+	IF RESULTS != NOW_DIRTY_A
+		INPUTS %NOW_DIRTY_A%
+		LOCALS:0 = %RESULTS%
+		SUBSTRING LOCALS:0, 0, 20
+		NOW_DIRTY_A '= LOCALS:0
+	ENDIF
+	CLEARLINE LINECOUNT - LOCAL:0
+	GOTO SHOW_LOOP
+
+ELSEIF RESULTS == "输入Ｃ"
+	CLEARLINE 1
+	SETCOLOR カラー_选择不可
+	PRINTL C名称进口中
+	;TranslatedMark Ｃ呼称输入中
+	RESETCOLOR
+	IF RESULTS != NOW_DIRTY_C
+		INPUTS %NOW_DIRTY_C%
+		LOCALS:0 = %RESULTS%
+		SUBSTRING LOCALS:0, 0, 20
+		NOW_DIRTY_C '= LOCALS:0
+	ENDIF
+	CLEARLINE LINECOUNT - LOCAL:0
+	GOTO SHOW_LOOP
+
+ELSEIF RESULTS == "输入Ｂ"
+	CLEARLINE 1
+	SETCOLOR カラー_选择不可
+	PRINTL B名称进口中
+	;TranslatedMark Ｂ呼称输入中
+	RESETCOLOR
+	IF RESULTS != NOW_DIRTY_B
+		INPUTS %NOW_DIRTY_B%
+		LOCALS:0 = %RESULTS%
+		SUBSTRING LOCALS:0, 0, 20
+		NOW_DIRTY_B '= LOCALS:0
+	ENDIF
+	CLEARLINE LINECOUNT - LOCAL:0
+	GOTO SHOW_LOOP
+
+ELSE
+	CLEARLINE LINECOUNT - LOCAL:0
+	GOTO SHOW_LOOP
+ENDIF
+
+SETCOLOR カラー_选择不可
+PRINTFORML ➡P名称：%咲夜_淫语Ｐ%
+;TranslatedMark ➡Ｐ呼称 : %咲夜_淫语Ｐ%
+PRINTFORML   V名称：%咲夜_淫语Ｖ%
+;TranslatedMark Ｖ呼称 : %咲夜_淫语Ｖ%
+PRINTFORML   A名称：%咲夜_淫语Ａ%
+;TranslatedMark Ａ呼称 : %咲夜_淫语Ａ%
+PRINTFORML   C名称：%咲夜_淫语Ｃ%
+;TranslatedMark Ｃ呼称 : %咲夜_淫语Ｃ%
+PRINTFORML   B名称：%咲夜_淫语Ｂ%
+;TranslatedMark Ｂ呼称 : %咲夜_淫语Ｂ%
+PRINTL
+
+SETCOLOR 咲夜_口上カラー
+
+IF NOW_DIRTY_P == BEFORE_DIRTY_P && NOW_DIRTY_V == BEFORE_DIRTY_V && NOW_DIRTY_A == BEFORE_DIRTY_A && NOW_DIRTY_C == BEFORE_DIRTY_C && NOW_DIRTY_B == BEFORE_DIRTY_B
+	PRINTFORMDW %ANAME(咲夜_对象)%对%ANAME(对象)%说希望她能像以前一样叫我
+	;TranslatedMark %ANAME(咲夜_对象)%は%ANAME(对象)%に全てこれまで通りに呼んで欲しいと传えた
+	PRINTL
+	IF CHECK_K9("敬语")
+		PRINTFORML 「松了一口气。即使不改变，也能好好地传达给你」
+		;TranslatedMark 「安心しました。变えなくても、ちゃんと传わっているんですね」
+		PRINTFORMW 「谢谢您来和我商量❤」
+		;TranslatedMark 「相谈に乘ってくださってありがとうございます❤」
+		PRINTL
+		PRINTFORMDL %ANAME(对象)%深深地鞠了个躬，迈着兴奋的步子离开了
+		;TranslatedMark %ANAME(对象)%は深くお辞仪をして、弹む足取りで立ち去った
+	ELSE
+		PRINTFORML 「是的。即使不改变也能传达到呢。好开心啊」
+		;TranslatedMark 「そう。变えなくても传わっているのね。嬉しいわ」
+		PRINTFORML 「谢谢你听我说。我喜欢你，%CALLNAME_K9(咲夜_对象)%❤」
+		;TranslatedMark 「闻いてくれてありがとう。好きよ、%CALLNAME_K9(咲夜_对象)%❤」
+		PRINTFORMDL %ANAME(对象)%亲吻了%ANAME(咲夜_对象)%的脸颊，以兴奋的步伐离去
+		;TranslatedMark %ANAME(对象)%は%ANAME(咲夜_对象)%の颊にキスをして、弹む足取りで立ち去った
+	ENDIF
+ELSE
+	PRINTFORMDW %ANAME(咲夜_对象)%向%ANAME(对象)%传达了称呼
+	;TranslatedMark %ANAME(咲夜_对象)%は%ANAME(对象)%に呼び方を传えた
+	PRINTL
+	IF CHECK_K9("敬语")
+		PRINTFORML 「非常感谢。对不起，给您添麻烦了」
+		;TranslatedMark 「ありがとうございます。お手数をおかけして申し译ありません」
+		PRINTFORML 「那个……叫得多才能传达心情吗?」
+		;TranslatedMark 「それはその……たくさん呼んだ方が气持ちが传わるものですか？」
+	ELSE
+		PRINTFORML 「啊，谢谢。你能认真回答我，我很高兴」
+		;TranslatedMark 「あ、ありがとう。真面目に答えてくれて嬉しいわ」
+		PRINTFORML 「这么说，还是多叫几声才能传达心情吧？」
+		;TranslatedMark 「それってやっぱり、たくさん呼んだ方が气持ちが传わるものかしら？」
+	ENDIF
+	CALL KOJO_ASK("正是如此", "也不是那样的")
+	IF RESULT == 0
+		IF CHECK_K9("敬语")
+			PRINTFORML 「我明白了。我已经有了觉悟」
+			;TranslatedMark 「わかりました。觉悟ができました」
+			PRINTFORML 「为了让%CALLNAME_K9(咲夜_对象)%高兴，我会努力的❤」
+			;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%に喜んで顶けるように、顽张ります❤」
+			PRINTFORML 「谢谢您来和我商量」
+			;TranslatedMark 「相谈に乘ってくださってありがとうございます」
+			PRINTFORMDL %ANAME(对象)%深深地鞠了个躬，迈着兴奋的步子离开了
+			;TranslatedMark %ANAME(对象)%は深くお辞仪をして、弹む足取りで立ち去った
+		ELSE
+			PRINTFORML 「是的，我已经做好觉悟了。我希望%CALLNAME_K9(咲夜_对象)%能够高兴啊」
+			;TranslatedMark 「そう、觉悟が决まったわ。%CALLNAME_K9(咲夜_对象)%に喜んで贳いたいものね」
+			PRINTFORML 「谢谢你听我说。我喜欢你，%CALLNAME_K9(咲夜_对象)%❤」
+			;TranslatedMark 「闻いてくれてありがとう。好きよ、%CALLNAME_K9(咲夜_对象)%❤」
+			PRINTFORMDL %ANAME(对象)%亲吻了%ANAME(咲夜_对象)%的脸颊，以兴奋的步伐离去
+			;TranslatedMark %ANAME(对象)%は%ANAME(咲夜_对象)%の颊にキスをして、弹む足取りで立ち去った
+		ENDIF
+		咲夜_淫语频度 = 2
+	ELSE
+		IF CHECK_K9("敬语")
+			PRINTFORML 「真是细致啊，明白了」
+			;TranslatedMark 「繊细なものなのですね。かしこまりました」
+			PRINTFORMW 「为了让%CALLNAME_K9(咲夜_对象)%满意，我会努力的❤」
+			;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%にご满足いただけるよう、顽张ります❤」
+			PRINTL
+			PRINTFORML 「很抱歉说了这么长时间」
+			;TranslatedMark 「长い立ち话になってしまって申し译ありません」
+			PRINTFORML 「谢谢您来和我商量」
+			;TranslatedMark 「相谈に乘ってくださって、ありがとうございました」
+			PRINTFORMDL %ANAME(对象)%深深地鞠了个躬，迈着兴奋的步子离开了
+			;TranslatedMark %ANAME(对象)%は深くお辞仪をして、弹む足取りで立ち去った
+		ELSE
+			PRINTFORML 「是的……好难啊」
+			;TranslatedMark 「そう……难しいものなのね」
+			PRINTFORML 「但是，我希望你能开心。我会努力的」
+			;TranslatedMark 「でも、喜んで欲しいもの。やってみるわ」
+			PRINTFORML 「谢谢你听我说❤」
+			;TranslatedMark 「闻いてくれてありがとう、%CALLNAME_K9(咲夜_对象)%❤」
+			PRINTFORMDL %ANAME(对象)%亲吻了%ANAME(咲夜_对象)%的脸颊，以兴奋的步伐离去
+			;TranslatedMark %ANAME(对象)%は%ANAME(咲夜_对象)%の颊にキスをして、弹む足取りで立ち去った
+		ENDIF
+		咲夜_淫语频度 = 1
+	ENDIF
+ENDIF
+WAIT
+RESETCOLOR
+CFLAG:对象:好感度 = CFLAG:对象:好感度 + 100
+CFLAG:对象:依存度 = CFLAG:对象:依存度 + 100
+CFLAG:对象:从属度 = CFLAG:对象:从属度 + 100
+KDVAR:对象:咲夜_えっちな呼びかた = 1
+
+RETURN 1
+

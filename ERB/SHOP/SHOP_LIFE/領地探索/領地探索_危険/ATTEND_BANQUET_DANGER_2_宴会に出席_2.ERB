@@ -1,0 +1,80 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_ATTEND_BANQUET_DANGER_2_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_ATTEND_BANQUET_DANGER_2_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_ATTEND_BANQUET_DANGER_2(对象)
+#DIM 对象
+PRINTFORML 探索的时候、听见了欢声笑语
+PRINTFORML 走向声音传来的方向、发现那里正在举办宴会
+PRINTFORML 参加者向这边招着手，总感觉气氛有些怪怪的……
+PRINTL
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "肝脏"))
+CALL ASK_YN("参加" ,"离开这里")
+
+IF RESULT == 1
+	PRINTFORML 没有那种心情
+	PRINTFORML %ANAME(对象)%离开了那个地方
+	RETURN 1
+ENDIF
+
+PRINTFORML 因为很难得所以决定参加
+PRINTFORMW 他欢迎著%ANAME(对象)%、立刻就劝起酒来
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+PRINTFORML 酒里面好像混了什么东西
+PRINTFORML %ANAME(对象)%喝的酩酊大醉
+
+IF IS_MALE(对象)
+	PRINTFORML 清醒过来的时候宴会已经结束了、钱包不见了
+	PRINTFORML 看来是被偷走了……
+	LOCAL = MIN(MONEY, 5000)
+	CALL ICPRINT("失去了<{LOCAL}>金", "L", カラー_注意)
+	;MONEY -= LOCAL
+	CALL ADD_MONEY(-1*(LOCAL))
+	RETURN 1
+ENDIF
+
+IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORML 醉得连话都说不清楚的%ANAME(对象)%，被跑来跑去端酒的侍女小姐注意到了
+	PRINTFORMW 把手里的酒托付给了别人，她把神志不清的%ANAME(对象)%带到了别人注意不到的地方
+	PRINTFORML
+	PRINTFORML %ANAME(对象)%由于酒精的影响而浑身发热，不由自主地敞开了上身的衣服想要透气
+	PRINTFORML %ANAME(对象)%%STR_BODY("胸", 对象)%暴露在空气中，不自觉地吸引着侍女小姐的视线
+	PRINTFORML 确认%ANAME(对象)%的确完全喝醉以后，侍女一边咽着口水，一边把手摸上了%ANAME(对象)%的乳房
+	PRINTFORML 已经完全丧失判断力的%ANAME(对象)%不仅没有抵抗，反而像迎合着她的动作一样不停扭动起了身体
+	PRINTFORMW 在侍女的刺激之下，%ANAME(对象)%的乳头渐渐勃起。浑身都燃起情欲的%ANAME(对象)%，悄悄把手伸向了下体……
+	CALL FUCK(对象, "欲望, Ｂ, Ｃ, 自慰, 百合")
+	PRINTFORML
+	PRINTFORML 慢慢清醒过来的%ANAME(对象)%，向一直照顾自己的侍女小姐表示了感谢
+	PRINTFORMW 但不知为什么，走在回家路上的时候，%ANAME(对象)%总觉得自己的内裤好像黏糊糊的
+ELSE
+	PRINTFORMW 宴会的参加者立刻露出了本性、把朦胧状态的%ANAME(对象)%拖到了阴暗的角落
+	PRINTFORML 
+	PRINTFORML 酩酊大醉的%ANAME(对象)%按照男人的说法奉仕着他们
+	PRINTFORML %ANAME(对象)%跨坐在躺着的男人的身上把肉棒含入小穴摇动着腰、带着沈醉的表情吐出热情的呼吸
+	PRINTFORML %ANAME(对象)%的脑海已经被下腹处传来的热度和快感填满、对他们唯命是从
+	PRINTFORMW 之后满足的男人说着给你奨励射出了大量的精液、让%ANAME(对象)%高声淫叫着高潮了
+	CALL FUCK(对象, "欲望, 性交, 奉仕, 奉仕, Ｖ, Ｂ, Ｃ, Ｖ性交, 轮奸", "接吻丧失, 处女丧失, 膣内射精", GET_SPERM_ID("流氓"), @"流氓的\@RAND:2 ? 肉棒 # 嘴唇\@", "流氓", "", "前后不觉に陷った末の轮奸")
+	PRINTFORML 
+	PRINTFORML 清醒过来的时候宴会已经结束了
+	PRINTFORMW %ANAME(对象)%は头を抱え、本人も气づかぬうちに太腿に漏れ出た精液を垂らしながらへ戻った
+ENDIF
+
+CALL ADD_COOLTIME(对象, 1)
+
+RETURN 1

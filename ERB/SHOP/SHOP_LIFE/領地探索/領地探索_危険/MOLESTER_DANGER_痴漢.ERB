@@ -1,0 +1,137 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_MOLESTER_DANGER_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_MOLESTER_DANGER_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_MOLESTER_DANGER(对象)
+#DIM 对象
+
+IF IS_MALE(对象)
+	PRINTFORML 在喧闹之中、看到了被痴汉袭击的女性
+	PRINTFORML 很难为情吧、满脸通红地任凭摆布
+	PRINTFORML
+	CALL ASK_MULTI("帮助她", "不管")
+	SELECTCASE RESULT
+		CASE 0
+			PRINTFORML 不能置之不理
+			PRINTFORMW %ANAME(对象)%拨开人群、插入到女性和痴汉之间
+			PRINTFORMW 从女性那获得了感谢、还有谢礼
+			CALL ICPRINT("得到了<3000>金", "L", カラー_注意)
+			;MONEY += 3000
+			CALL ADD_MONEY((3000))
+		CASE 1
+			PRINTFORML 不想卷入麻烦
+			PRINTFORML 不管它
+	ENDSELECT
+	RETURN 1
+ENDIF
+
+PRINTFORML 在喧闹之中散步的时候、被\@ (CONFIG:202 == 1 && TALENT:对象:0 == 1) ? 痴女 # 痴汉\@袭击了
+PRINTFORMW 正想这可能是错觉的时候、用谁摸上了自己的%STR_BODY("尻：感触", 对象)%
+PRINTFORML 扭动身子想要甩开、但是却被紧紧贴著完全逃不掉
+PRINTFORML
+
+CALL ASK_MULTI("大声叫喊", "老实的呆着", "摸回去")
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML %ANAME(对象)%大声叫了出来
+		PRINTFORMW 向周围说明情况的时候、痴汉逃走了
+		PRINTFORML 虽然成功赶走了\@ (CONFIG:202 == 1 && TALENT:对象:0 == 1) ? 痴女 # 痴汉\@、但是却忘不了周围的家伙传来的下流的视线
+		CALL FUCK(对象, "欲望, 露出")
+	CASE 1
+		PRINTFORML 一动不动的话他很快就会腻了
+		PRINTFORMW 这么考虑的%ANAME(对象)%老老实实的待着不动
+		PRINTFORML
+		PRINTFORML 毫不抵抗的%ANAME(对象)%没想到、痴汉的行为反而升级了
+		PRINTFORMW 最开始还是隔着衣服在抚摸%STR_BODY("尻：感触", 对象)%、渐渐伸进了衣服内、现在更是直接潜入了内衣内直接抚摸著
+		PRINTFORML 而且还不满足的、揉搓著%STR_BODY("胸：爱抚", 对象)%、用指尖责弄%STR_BODY("クリ", 对象)%
+		PRINTFORMW 在那咸湿的手法下、渐渐地%ANAME(对象)%开始发出了甘甜的呻吟
+		PRINTFORMW 最后、%STR_BODY("膣：处女确认", 对象)%口被指尖剜弄的时候、%ANAME(对象)%强忍着声音高潮了
+		CALL FUCK(对象, "欲望, Ｃ, Ｖ, Ｂ, 露出, 被虐")
+		PRINTFORML
+
+		IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORML ……被对方的手指刺激起性欲的%ANAME(对象)%，乖乖被她带进了附近的巷子里
+			PRINTFORMW 全身上下的性感带都被开发完毕，只要稍微碰一碰就会脱力，这样的%ANAME(对象)%完全失去了抵抗的能力
+			PRINTFORML 湿透的内衣被扒掉了，%ANAME(对象)%侧躺在地上，像是诱惑一样分开了大腿
+			PRINTFORMW 渗出液体的秘穴一张一合，爱液顺着大腿内侧慢慢流到地上
+			PRINTFORML 她大声诉说起%ANAME(对象)%之前露出的痴态，把%ANAME(对象)%的一条腿扛在肩上，把性器贴在一起摩擦了起来
+			PRINTFORML 对方火热的阴唇让%ANAME(对象)%浑身一颤，很快就屈服在了对方的欲望之中
+			PRINTFORMW 她伸出手揉捏起%ANAME(对象)%%STR_BODY("胸：爱抚", 对象)%，%STR_BODY("乳首：欲情", 对象)%在她手中微微颤抖着
+			PRINTFORML 早已屈服在快感之下，%ANAME(对象)%主动扭起腰配合她的动作，没过多久就达到了激烈的高潮
+			PRINTFORMW 欣赏着%ANAME(对象)%失去理智的高潮表情，女人用手机将它永远保留了下来……
+			CALL FUCK(对象, "欲望, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, 性技, 性交, 奉仕, 露出, 百合", "接吻丧失",0, @"痴女の\@RAND:2 ? 阴唇 # 唇\@", "", "", "路地里での强奸")
+			PRINTFORML
+			PRINTFORML 到了凌晨时分，%ANAME(对象)%才终于被解放了
+			PRINTFORMW 浑身沾满不知谁的爱液，%ANAME(对象)%精神恍惚地踏上了归途
+		ELSE
+			PRINTFORML ……之后也在被玩弄的%ANAME(对象)%、被痴汉带进了巷子里
+			PRINTFORMW 即使是想要抵抗、但是被稍微碰到性感带就会脱力、完全无法做到
+			PRINTFORML 湿透的内衣被扒掉了、被摆成了挺起屁股裸露私处的姿势
+			PRINTFORMW 他一边对%ANAME(对象)%诉说着之前%ANAME(对象)%所暴露出的痴态、一边把肉棒插了进去
+			PRINTFORML 他的腰技比指技还要精妙的多、立刻就让%ANAME(对象)%神魂颠倒了
+			PRINTFORMW 被剜动膣肉的同时被不断揉捏著%STR_BODY("乳首：欲情", 对象)%和%STR_BODY("クリ", 对象)%、%ANAME(对象)%发出了淫乱的娇喘声
+			PRINTFORMW 已经失去了抵抗心的%ANAME(对象)%、白白被他玩弄著
+			PRINTFORMW 被痴汉看上的%ANAME(对象)%之后被充分调教了、身体被铭刻了雌性的喜悦
+			CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｖ性交", "处女丧失, 膣内射精", GET_SPERM_ID("痴汉"), @"痴汉の\@RAND:2 ? 肉棒 # 唇\@", "痴汉", "", "路地里での强奸")
+			PRINTFORML
+			PRINTFORML %ANAME(对象)%在凌晨时分终于被解放了
+			PRINTFORMW 带著勃起的乳头和滴著爱液的小穴精神恍惚的踏上了归途
+		ENDIF
+
+	CASE 2
+
+		IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORML 如果真的这么想要，那就让我满足你吧
+			PRINTFORMW 这么想着的%ANAME(对象)%直接把手伸向了痴女的股间，薄薄的内裤早已被因兴奋流出的液体湿透
+			PRINTFORML 对方起初没想到会这样，身体因为突然的刺激而颤抖了一下，但似乎很快就理解了%ANAME(对象)%的意图
+			PRINTFORML 于是对方也报以还击，把手伸进了%ANAME(对象)%的内裤里面，尽情的揉捏着%STR_BODY("尻：感触", 对象)%，不是用指尖刮擦着%STR_BODY("クリ", 对象)%
+			PRINTFORMW 不仅如此，她的另一只手伸进%ANAME(对象)%的上衣，开始玩弄起%ANAME(对象)%%STR_BODY("胸：爱抚", 对象)%
+			PRINTFORML 她咸湿的手法为%ANAME(对象)%带来强烈的快感，但不愿让别人发现的%ANAME(对象)%只能拼命咬着嘴唇，试图压抑自己的娇喘
+			PRINTFORML 颤抖的%ANAME(对象)%努力地回击，隔着内裤的布料进攻起了对方的阴蒂和洞穴
+			PRINTFORMW 但作为被玩弄的一方，%ANAME(对象)%无论再怎么努力，都无法抵挡在对方之前达到高潮的命运……
+			CALL FUCK(对象, "欲望, Ｃ, Ｖ, Ｂ, 性技, 性交, 奉仕, 露出, 百合")
+			PRINTFORML
+			PRINTFORML 沉溺在高潮的快感中全身无力的%ANAME(对象)%,被对方半推半就地带到了旅馆
+			PRINTFORMW 她的欲望好像无底洞一样，无论被%ANAME(对象)%的手指和舌头弄高潮了多少次都不会满足
+			PRINTFORML 她跨坐在%ANAME(对象)%的下体之上，卖力地扭动着腰从%ANAME(对象)%身上攫取快乐
+			PRINTFORMW 在她无尽的刺激之下，%ANAME(对象)%也多次到达了绝顶，翻起白眼吐出舌头的痴态被好好记录在了相片之中
+			CALL FUCK(对象, "欲望, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, 性技, 性交, 奉仕, 露出, 百合", "接吻丧失",0, @"痴女の\@RAND:2 ? 阴唇 # 唇\@", "", "", "ホテルでの和奸")
+			PRINTFORML
+			PRINTFORMW %ANAME(对象)%一边遮掩着湿淋淋的内裤，一边拖着无力的双腿踏上了归途
+		ELSE
+			PRINTFORML 如果能让我舒服的话、那就来做吧
+			PRINTFORMW 这么想着、直接摸向了痴汉的股间、隔着衣服抚摸着他的肉棒
+			PRINTFORML 他似乎很震惊、但是很快就理解了%ANAME(对象)%的意图
+			PRINTFORMW 在衣服内、把手伸进了内衣下、抚摸著%STR_BODY("尻：感触", 对象)%和%STR_BODY("胸：爱抚", 对象)%、玩弄著%STR_BODY("クリ", 对象)%
+			PRINTFORMW 在那咸湿的手法下%ANAME(对象)%发出了娇喘、作为快感的回礼、开始捋动着他的肉棒
+			PRINTFORML 他似乎已经不满足只是这样而已、把肉棒顶在了%ANAME(对象)%的大腿上
+			PRINTFORMW 在喧闹之中装作无法动弹的%ANAME(对象)%、用大腿和%STR_BODY("阴唇：处女确认", 对象)%夹住了他的肉棒、开始摩擦……
+			CALL FUCK(对象, "欲望, Ｃ, Ｖ, Ｂ, 性技, 性交, 奉仕, 露出, 精爱")
+			PRINTFORML
+			PRINTFORMW 之后男人在%ANAME(对象)%的耳边、轻声邀请道一起去旅馆
+			PRINTFORMW %ANAME(对象)%点头后、他像是恋人一般搂住了%ANAME(对象)%的腰
+			PRINTFORMW 他不仅手法很好、腰技很非常棒、一晚上被他疼爱了好几次
+			CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("痴汉"), @"痴汉の\@RAND:2 ? 肉棒 # 唇\@", "痴汉", "", "ホテルでの和奸")
+			PRINTFORML
+			PRINTFORMW 被充分调教过的%ANAME(对象)%、和他吻别了
+		ENDIF
+
+ENDSELECT
+
+
+RETURN 1

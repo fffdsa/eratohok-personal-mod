@@ -1,0 +1,124 @@
+﻿@EVENT_DAILY_MEETING_WITH_ZAIYA_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_MEETING_WITH_ZAIYA_RATE()
+RETURN 75
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_MEETING_WITH_ZAIYA_DECISION()
+RETURN DAY >= SLG_PP:1 && CFLAG:MASTER:所属 && !IS_SP_COUNTRY(CFLAG:MASTER:所属)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_MEETING_WITH_ZAIYA_GENRE()
+RETURN デイリー_ジャンル_雇用
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_MEETING_WITH_ZAIYA_SETTARGET()
+;放浪しているキャラ。
+FOR LOCAL, 0, CHARANUM
+	SIF CFLAG:LOCAL:特殊状态 != 特殊状态_放浪
+		CONTINUE
+	SIF REL_LIKE:LOCAL:MASTER - REL_HATE:LOCAL:MASTER < -1000
+		CONTINUE
+	SIF RAND:3
+		CONTINUE
+	DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+	DAILY_TARGET_NUM ++
+NEXT
+
+SIF DAILY_TARGET_NUM < 1
+	RETURN 0
+
+RETURN 1
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_MEETING_WITH_ZAIYA()
+#DIM 对象
+#DIM 雇用额
+#DIM FIRST_LINE
+
+对象 = DAILY_TARGET:(RAND:DAILY_TARGET_NUM)
+
+PRINTFORMW 身为在野武将的%ANAME(对象)%提出想要会面……
+
+;特殊なパターン。ただで雇うことができる
+IF TALENT:对象:亲爱 || TALENT:对象:隶属 || TALENT:对象:所有者
+	PRINTFORML 因为现在是自由的放浪之身、请求道、务必让其陪在%ANAME(MASTER)%身边
+	PRINTFORML 从其他势力来这里要求成为士官是难得的事情……
+	PRINTFORML
+	CALL ASK_YN("接受", "拒绝")
+	IF RESULT == 0
+		PRINTFORML 没有拒绝的道理
+		PRINTFORMW 聘用%ANAME(对象)%成为士官……
+		CALL COLOR_PRINTW(@"%ANAME(对象)%成为了同伴", カラー_注意)
+		CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属)
+	ELSE
+		PRINTFORML 不可能答应
+		PRINTFORML 断然拒绝了……
+	ENDIF
+	RETURN 1
+ENDIF
+
+;基本安い
+雇用额 = SCOUT_CALC_PRICE_BASIS(对象) * 2 / 3
+
+;恋慕等あればさらに安く
+SIF IS_LOVER(对象) || IS_SLAVE(对象)
+	雇用额 /= 2
+
+CALL ICPRINT(@"现在是自由的放浪之身、提出可以用<{雇用额}>金雇用自己", "L", カラー_注意)
+SIF IS_FALLEN(对象)
+	PRINTFORML 对方因为有%ANAME(MASTER)%在、所以提出的金额相当的少
+PRINTFORML 从那自信满满的话来看、实力肯定不错……
+
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP
+
+CALL SHOW_SIMPLE_INFO(对象)
+
+PRINTL
+CALL ASK_MULTI_JUDGE(@"花{雇用额}金雇用 现在:{MONEY}", MONEY >= 雇用额, "放弃", 1, "显示能力", 2)
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 战力再多也不会嫌少
+		PRINTFORMW 聘用%ANAME(对象)%成为士官……
+		CALL COLOR_PRINTW(@"%ANAME(对象)%成为了同伴", カラー_注意)
+		CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属)
+		;MONEY -= 雇用额
+		CALL ADD_MONEY(-1*(雇用额))
+	CASE 1
+		PRINTFORML 现在不需要
+		PRINTFORML 决定拒绝……
+	CASE 2
+		CALL SHOW_INFO_WITH_UI(对象, 0)
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+ENDSELECT
+
+RETURN 1
+
+@EVENT_DAILY_MEETING_WITH_ZAIYA_ALLOW_WHEN_WANDERING
+RETURN 1
+

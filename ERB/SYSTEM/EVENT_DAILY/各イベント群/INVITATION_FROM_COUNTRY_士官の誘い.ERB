@@ -1,0 +1,107 @@
+﻿@EVENT_DAILY_INVITATION_FROM_COUNTRY_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_INVITATION_FROM_COUNTRY_RATE()
+RETURN (ABL:MASTER:武斗 + ABL:MASTER:知略 + ABL:MASTER:政治 + ABL:MASTER:防卫)
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_INVITATION_FROM_COUNTRY_DECISION()
+;すでにどこかに所属OR捕虏だと驮目
+SIF CFLAG:MASTER:所属 || CFLAG:MASTER:捕虏先
+	RETURN 0
+SIF FLAG:クリアフラグ
+	RETURN 0
+;非劝诱残ってたらダメ
+SIF DVAR:仕官の诱い_非劝诱残ターン
+	RETURN 0
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_INVITATION_FROM_COUNTRY_GENRE()
+RETURN デイリー_ジャンル_雇用
+
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_INVITATION_FROM_COUNTRY_SETTARGET()
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL) || IS_SP_COUNTRY(LOCAL) || FINDELEMENT(COUNTRY_PLAYER_BELONGED, LOCAL) != -1
+		CONTINUE
+	DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+	DAILY_TARGET_NUM ++
+NEXT
+
+SIF DAILY_TARGET_NUM < 1
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_INVITATION_FROM_COUNTRY()
+#DIM 支度金
+#DIM 势力
+#DIM 首领
+
+
+
+;支度金の计算
+势力 = DAILY_TARGET:(RAND:DAILY_TARGET_NUM)
+首领 = GET_COUNTRY_BOSS(势力)
+支度金 = (ABL:MASTER:武斗 + ABL:MASTER:防卫 + ABL:MASTER:知略 + ABL:MASTER:政治) * 100 + RAND:1000 + RAND:(MAX(1, CFLAG:首领:好感度))
+
+PRINTFORMW %ANAME(首领)%发出了为其效力的邀请
+PRINTFORM 好像准备了
+SETCOLOR カラー_注意
+PRINTFORM {支度金}
+RESETCOLOR
+PRINTFORMW 金当作安家费的样子
+PRINTFORML 好像是为了这个乱世、正在默默聚集着力量
+PRINTFORML 但是、既然特意来邀请、那就不能马上就同意
+PRINTFORM 最少也要效力
+SETCOLOR カラー_注意
+PRINTFORM 10
+RESETCOLOR
+PRINTFORMW 期才能脱离这个势力
+PRINTFORML 怎么办……
+PRINTFORML
+CALL ASK_YN("接受邀请", "慎重拒绝")
+IF RESULT == 0
+	PRINTFORML 开始为%ANAME(首领)%效力
+	PRINTFORMW 其属下的武将们也纷纷欢迎着%ANAME(MASTER)%……
+	PRINTFORMW 收到了安家费{支度金}金
+	CALL CHANGE_COUNTRY(MASTER, 势力, 1)
+	;MONEY += 支度金
+	CALL ADD_MONEY((支度金))
+	FOR LOCAL:2, 0, CHARANUM
+		IF CFLAG:(LOCAL:2):所属 == CFLAG:MASTER:所属
+			CFLAG:(LOCAL:2):好感度 += RAND(300, 600)
+		ENDIF
+	NEXT
+	PLAYER_HIRED_COUNTER = 10
+ELSE
+	PRINTFORMW 郑重的拒绝了邀请
+	DVAR:仕官の诱い_非劝诱残ターン = RAND(1, 3)
+ENDIF
+RETURN 1
+
+@EVENT_DAILY_INVITATION_FROM_COUNTRY_ALLOW_WHEN_WANDERING()
+RETURN 1

@@ -1,0 +1,83 @@
+﻿@KOJO_DAILY_K10_BAD_WEATHER_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K10_BAD_WEATHER_RATE(对象)
+#DIM 对象
+RETURN 35
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K10_BAD_WEATHER_DECISION(对象)
+#DIM 对象
+
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("美铃"), NAME_TO_CHARA("咲夜"), NAME_TO_CHARA("小恶魔"), NAME_TO_CHARA("フランドール"))
+	RETURN 0
+
+SIF !IS_LOVER(对象)
+	RETURN 0
+
+SIF KDVAR:对象:レミリア_あいにくの天气
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K10_BAD_WEATHER_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K10_BAD_WEATHER(对象)
+#DIM 对象
+
+PRINTFORML %ANAME(MASTER)%和%ANAME(对象)%的日子过得挺安稳……
+PRINTFORMW 不过天气实在不凑巧，两个人只好待在屋里
+PRINTFORML 「哎呀！这个国家啊，动不动就下雨」
+PRINTFORMW 「真烦人。你不这么觉得吗？」
+PRINTFORMW 本来打算两个人一起出门的，计划就这么泡汤了。%ANAME(对象)%满脸不高兴……
+PRINTFORML
+
+CALL ASK_MULTI("是啊", "是吗？", "你讨厌下雨吗？")
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORMW 「看吧，你也是这么想的」
+		PRINTFORMW 「干脆跟芙兰说一声，把雨云给轰掉算了……」
+		PRINTFORML 真那么干，会被当成异端，巫女也会找上门来吧。
+		PRINTFORMW %ANAME(对象)%还沉浸在危险的念头里，好在最后总算被劝住了……
+	CASE 1
+		PRINTFORMW 「什么嘛，你不想跟我一起出门吗？」
+		PRINTFORMW 「别提她」
+		;TranslatedMark 「不要问那家伙的事」
+		PRINTFORMW %ANAME(对象)%撅起了嘴，最后好不容易才被哄住……
+	CASE 2
+		PRINTFORMW 「算是吧。吸血鬼的弱点……流水」
+		PRINTFORMW 「很无聊吧？出不了门，就只能窝在屋子里。」
+		PRINTFORMW 「……不过说实话，最近倒也不全是这样。」
+		PRINTFORMW 「因为……有%ANAME(MASTER)%在嘛？」
+		PRINTFORMW 「明明和恋人待在一起，却还是闲得发慌，这不就像惩罚一样吗？」
+		PRINTFORML ……真会说让人高兴的话
+		;TranslatedMark ……说些令人高兴的话
+		PRINTFORMW 那之后，两个人就一直待在一起，直到雨停……
+		CFLAG:对象:好感度 += 100
+ENDSELECT
+
+KDVAR:对象:レミリア_あいにくの天气 = 1
+
+RETURN 1
+

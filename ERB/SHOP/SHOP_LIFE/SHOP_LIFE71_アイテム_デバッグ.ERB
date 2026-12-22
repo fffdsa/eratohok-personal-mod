@@ -1,0 +1,218 @@
+﻿;-------------------------------------------------
+; 商店调试页（商店底栏 [调试] 打开）
+;   1. 全量表格：表价 / CSV价 / 上架 / 开发期 / 结论
+;   2. 点一行选中，按 [模拟购买] 走一遍真实判定（不扣钱、不入库）
+;      直接告诉你卡在哪一关：无价 / 缺钱 / 未上架 / 开发中 / 条件不足 / 成功
+;   3. 常量探针：确认 SHOP_ITEM_PRICE.ERH 的 #DIM CONST 有没有读到
+;-------------------------------------------------
+@SHOP_ITEM_DEBUG_PAGE(ARG:0)
+#DIM 外首行
+#DIM 页 = 1
+#DIM 行
+#DIM 编号
+#DIM 条数
+#DIM 总页
+#DIM 开始
+#DIM 表价
+#DIM 实价
+#DIM 缺价
+#DIM 选中 = -1
+#DIM 列表, 1000
+#DIMS 模拟结果
+
+外首行 = ARG:0
+模拟结果 '= ""
+
+;-------- 先扫一遍：条目数、价目表缺几条 --------
+条数 = 0
+缺价 = 0
+FOR 编号, 100, 300
+	SIF ITEMNAME:编号 == ""
+		CONTINUE
+	列表:条数 = 编号
+	条数 ++
+	SIF SHOP_ITEM_PRICE_TABLE(编号) <= 0
+		缺价 ++
+NEXT
+
+总页 = (条数 - 1) / 20 + 1
+SIF 总页 < 1
+	总页 = 1
+SIF 页 < 1
+	页 = 1
+SIF 页 > 总页
+	页 = 总页
+开始 = (页 - 1) * 20
+
+$调试重画
+REDRAW 0
+CLEARLINE LINECOUNT - 外首行
+CALL SINGLE_DRAWLINE
+PRINTFORML ◆商店调试◆　所持金:%NUM_FORMAT(MONEY)%
+CALL SINGLE_DRAWLINE
+PRINTFORML 条目 {条数} 件　价目表缺失 {缺价} 件
+PRINTFORML 常量探针　物价_100={物价_100}　物价_161={物价_161}　物价_200={物价_200}
+IF 物价_100 <= 0
+	SETCOLOR カラー_注意
+	PRINTFORML → ERH 常量没读到（现在靠 ERB 字面价兜底）；检查 SHOP_ITEM_PRICE.ERH
+	RESETCOLOR
+ELSE
+	SETCOLOR カラー_选择中
+	PRINTFORML → 价目表正常
+	RESETCOLOR
+ENDIF
+CALL SINGLE_DRAWLINE
+
+;-------- 表头 --------
+PRINTFORM 编号 
+PRINTFORM 名字%TOSTR_SPACE(26 - 4)%
+PRINTFORM %TOSTR_SPACE(2)%%TOSTR_SPACE(8 - 4)%表价
+PRINTFORM %TOSTR_SPACE(2)%%TOSTR_SPACE(8 - 5)%CSV价
+PRINTFORM %TOSTR_SPACE(2)%上架
+PRINTFORM %TOSTR_SPACE(2)%%TOSTR_SPACE(8 - 6)%开发期
+PRINTFORM %TOSTR_SPACE(2)%结论
+PRINTL
+
+;-------- 固定 20 行（点一行选中） --------
+FOR 行, 0, 20
+	IF 行 + 开始 < 条数
+		编号 = 列表:(开始 + 行)
+		表价 = SHOP_ITEM_PRICE_TABLE(编号)
+		实价 = SHOP_ITEM_PRICE(编号)
+		IF 选中 == 编号
+			SETCOLOR カラー_选择中
+		ENDIF
+		PRINTFORM {编号, 4}%TOSTR_SPACE(1)%
+		PRINTBUTTON @"[%ITEMNAME:编号, 24, LEFT%]", 10400 + 编号
+		RESETCOLOR
+		PRINTFORM %TOSTR_SPACE(2)%
+		PRINTFORM {表价, 8}
+		PRINTFORM %TOSTR_SPACE(2)%
+		PRINTFORM {ITEMPRICE:编号, 8}
+		PRINTFORM %TOSTR_SPACE(2)%
+		PRINTFORM {ITEMSALES:编号, 4}
+		PRINTFORM %TOSTR_SPACE(2)%
+		PRINTFORM {ITEMTIME:编号, 3}/{ITEMTERM:编号, 3}
+		PRINTFORM %TOSTR_SPACE(2)%
+		IF 实价 <= 0
+			SETCOLOR カラー_注意
+			PRINTFORM 无价
+			RESETCOLOR
+		ELSEIF MONEY < 实价
+			SETCOLOR カラー_注意
+			PRINTFORM 缺钱
+			RESETCOLOR
+		ELSEIF !ITEMSALES:编号
+			SETCOLOR カラー_选择不可
+			PRINTFORM 未上架
+			RESETCOLOR
+		ELSE
+			SETCOLOR カラー_选择中
+			PRINTFORM 可买
+			RESETCOLOR
+		ENDIF
+		PRINTL
+	ELSE
+		PRINTL
+	ENDIF
+NEXT
+
+;-------- 翻页 --------
+PRINTFORM %TOSTR_SPACE(2)%
+IF 页 <= 1
+	SETCOLOR カラー_选择不可
+	PRINTPLAIN [上一页]
+	RESETCOLOR
+ELSE
+	PRINTBUTTON "[上一页]", 10310
+ENDIF
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTFORM {页, 2}/{总页, 2}
+PRINTFORM %TOSTR_SPACE(2)%
+IF 页 >= 总页
+	SETCOLOR カラー_选择不可
+	PRINTPLAIN [下一页]
+	RESETCOLOR
+ELSE
+	PRINTBUTTON "[下一页]", 10311
+ENDIF
+PRINTL
+CALL SINGLE_DRAWLINE
+
+;-------- 选中详情（固定 4 行） --------
+IF 选中 >= 0
+	表价 = SHOP_ITEM_PRICE_TABLE(选中)
+	PRINTFORML ▼ %ITEMNAME:选中%
+	PRINTFORML 　表价:{表价}　CSV价:{ITEMPRICE:选中}　上架:{ITEMSALES:选中}　开发期:{ITEMTIME:选中}/{ITEMTERM:选中}
+	IF 模拟结果 == ""
+		PRINTL 　模拟：未执行
+	ELSE
+		SETCOLOR カラー_选择中
+		PRINTFORML 　模拟：%模拟结果%
+		RESETCOLOR
+	ENDIF
+	PRINTL 　提示：选中一行后点下方 [模拟购买]，不会扣钱。
+ELSE
+	PRINTFORML ▼ （点一行选择道具）
+	PRINTL 　表价 / CSV价 / 上架 / 开发期
+	PRINTL 　模拟：未执行
+	PRINTL 　提示：选中一行后点下方 [模拟购买]，不会扣钱。
+ENDIF
+
+;-------- 底栏 --------
+CALL SINGLE_DRAWLINE
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[模拟购买]", 10330
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[返回商店]", 10320
+PRINTL
+CALL SINGLE_DRAWLINE
+REDRAW 1
+
+INPUT 10330
+IF RESULT == 10320
+	RETURN
+ELSEIF RESULT >= 10400 && RESULT < 11400
+	选中 = RESULT - 10400
+	模拟结果 '= ""
+ELSEIF RESULT == 10330
+	IF 选中 >= 0
+		CALL SHOP_DEBUG_SIM(选中)
+		模拟结果 = %商店_理由%
+	ELSE
+		模拟结果 '= "先点一行选道具"
+	ENDIF
+ELSEIF RESULT == 10310
+	SIF 页 > 1
+		页 -= 1
+ELSEIF RESULT == 10311
+	SIF 页 < 总页
+		页 += 1
+ENDIF
+GOTO 调试重画
+
+;-------------------------------------------------
+; 模拟购买：只走判定，不扣钱、不入库
+; 结论写 商店_理由
+;-------------------------------------------------
+@SHOP_DEBUG_SIM(ARG:0)
+#DIM 分类
+
+分类 = 0
+IF ARG:0 >= 200 && ARG:0 <= 299
+	分类 = 2
+ENDIF
+;走商店页同一套判定（全局变量进、全局变量出）
+商店_分类 = 分类
+商店_编号 = ARG:0
+CALL SHOP_ITEM_JUDGE
+IF 商店_可买
+	IF 分类 == 2
+		商店_理由 = %"成功：可开始开发（扣 " + TOSTR(商店_价) + "）"%
+	ELSE
+		商店_理由 = %"成功：可购买（扣 " + TOSTR(商店_价) + "）"%
+	ENDIF
+ELSE
+	商店_理由 = %"失败：" + 商店_理由%
+ENDIF
+RETURN

@@ -1,0 +1,142 @@
+﻿@KOJO_DAILY_K8_HOBGOBLIN_GANGBANG_2_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	SETBIT LOCAL,EVENT_TAG_强奸
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K8_HOBGOBLIN_GANGBANG_2_RATE(对象)
+#DIM 对象
+RETURN 300
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K8_HOBGOBLIN_GANGBANG_2_DECISION(对象)
+#DIM 对象
+#DIM ゴブリン
+ゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+
+SIF ゴブリン == -1 || CFLAG:对象:所属 != ゴブリン
+	RETURN 0
+
+SIF KDVAR:对象:パチュリー_牝豚图书馆
+	RETURN 0
+
+SIF !GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_ホフゴブリン)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K8_HOBGOBLIN_GANGBANG_2_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K8_HOBGOBLIN_GANGBANG_2(对象)
+#DIM 对象
+#DIM ゴブリン
+ゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+
+PRINTFORML 藏身于知识中的少女，%NAME_FORMAL(对象)%因大哥布林而堕落了
+;TranslatedMark 知识と日阴の少女、%NAME_FORMAL(对象)%は、ホフゴブリンによって陷落した
+PRINTFORMW 被阴茎与恶意所扭曲的%PRONOUN(对象)%，现在却像往常一样在图书馆中读书......
+;TranslatedMark 男根と恶意によって歪められた%PRONOUN(对象)%だが、今はいつものように图书馆で本を读んでいる……
+PRINTFORMW 「啊，谢谢」
+;TranslatedMark 「あら、ありがとう」
+PRINTFORML 最近才分配到图书馆的大哥布林为她端来了红茶
+;TranslatedMark 新たに图书馆に配属されたホフゴブリンが、彼女に红茶を持ってくる
+PRINTFORML 它将红茶放在桌子上后，却没有离开
+;TranslatedMark テーブルに置いたが、退出しようとしない
+PRINTFORMW 不仅如此，还解开了腰布，露出了阴茎
+;TranslatedMark それどころか腰布を解き、ペニスを露出させてみせた
+;SHOW_IMAGE ai_k8_e3_1
+CALL SHOW_IMAGE("ai_k8_e3_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「……」
+PRINTFORML %ANAME(对象)%无视了要求侍奉而挺起腰的大哥布林，仍然沉浸在阅读中
+;TranslatedMark 奉仕せよとばかりに腰を突き出すホフゴブリンを无视し、%ANAME(对象)%は相变わらず读书にふけっている
+PRINTFORMW ……才怪，视线一下子转向了那根阴茎
+;TranslatedMark ……いや、视线はチラチラと、その魔罗に向けられていた
+PRINTFORML 被大哥布林诱惑着，她将一只手轻轻地伸向阴茎
+;TranslatedMark ホフゴブリンがなおもアピールを续けると、片手がそっと、男根に伸ばされる
+PRINTFORMW 一边将脸埋在书页中，一边猛烈的摩擦着阴茎
+;TranslatedMark ページに颜を埋めながら、猛る竿を擦り上げていく
+PRINTFORML 先走汁渗了出来，响起了与安静的图书馆不相称的淫糜声音
+;TranslatedMark 先走りが渗み、ニチャニチャと静かな图书馆に似合わぬ猥亵音を鸣らす
+PRINTFORMW 没过多久，大哥布林呻吟着，将白浊射在了她手上……
+;TranslatedMark やがてホフゴブリンが呻き、白浊を掌にぶちまけた……
+PRINTFORML 从书页的缝隙中看向被弄脏的手掌，%ANAME(对象)%露出了陶醉的表情
+;TranslatedMark 污された掌をページの隙间から眺め、%ANAME(对象)%はうっとりとした表情をうかがわせる
+PRINTFORMW 与此同时，大哥布林再次开始行动
+;TranslatedMark その间に、ホフゴブリンは次の行动にでていた
+PRINTFORMW 「等等，要做什么……啊♥……」
+;TranslatedMark 「あっ、ちょっと何を……あッ……♥」
+PRINTFORMW 它钻入了坐在椅子上的%ANAME(对象)%的长袍中
+;TranslatedMark 椅子に腰挂ける%ANAME(对象)%のローブに潜り込む
+PRINTFORML 一瞬间将合拢的双腿掰开，露出了因大哥布林的命令而一直没有穿内衣的下半身
+;TranslatedMark とっさに闭じようとした膝を割り开けば、ホフゴブリンに命じられた通り、下着を着けず过ごしている下半身が露わになった
+PRINTFORMW 从膝盖到大腿、下腹、%STR_BODY("阴唇",对象)%都清晰可见
+;TranslatedMark 膝から太腿、下腹部、%STR_BODY("阴唇",对象)%まで丸见えだ
+PRINTFORML 大哥布林的舌头，在因手淫而兴奋的微微湿润的耻部上蠕动着
+;TranslatedMark 手淫の兴奋にほんのり湿り始めている耻部に、ホフゴブリンは舌を这わせる
+PRINTFORMW 发出咯吱咯吱的声音，来回舔舐着闷热的女阴
+;TranslatedMark くちゃっ、くちゃっと音を立てて、蒸れた女阴を舐め回す
+PRINTFORML 「哈、啊、啊……嗯，嗯……♥」
+;TranslatedMark 「はッ、あ、あぁッ……くふッ、んぅうッ……♥」
+PRINTFORML %ANAME(对象)%把脸埋在书中，小声娇喘着
+;TranslatedMark 本に颜を埋め、娇声を杀す%ANAME(对象)%
+PRINTFORMW 那副表情，是早就被快感变成淫荡的母猪的表情……
+;TranslatedMark その表情は、早くも快乐に荡けた牝豚のそれになっている……
+PRINTFORMW 「啊，哈哈♥啊，呃，呃，呜呜呜嗯……♥」
+;TranslatedMark 「あッ、は♥　あ、ッ、あッ、くぅうううううううんッ……♥」
+PRINTFORML 再这样下去，娇喘就会被人听到，所以她用手指堵住了嘴
+;TranslatedMark このままでは谁かに闻かれてしまうと、指を咥えて口を塞ぐ
+PRINTFORMW ……用她沾满白浊的手指
+;TranslatedMark ……白浊に涂れた指を
+PRINTFORML 品尝过无数次的精液的苦涩味道，使女人的本能毫不留情的开始作痛
+;TranslatedMark 何度も味わわされたスペルマの苦みに、女の本能が容赦なく疼き始める
+PRINTFORMW 兴奋得脑袋里乱七八糟，母猪的本性也觉醒了
+;TranslatedMark 兴奋で头の中がぐちゃぐちゃになり、牝豚の本性が目觉める
+PRINTFORMW 「啊、嗯、啊♥嗯，嗯，嗯♥」
+;TranslatedMark 「あぅッ、んッ、ぉ♥　くっ、ふ、ぅうんっ、んんんんんッ♥」
+PRINTFORML 不久，%ANAME(对象)%迎来了高潮，从%STR_BODY("阴唇",对象)%中喷出了雌臭的淫汁
+;TranslatedMark やがて%ANAME(对象)%が绝顶を迎えれば、牝臭い汁が%STR_BODY("阴唇",对象)%から喷き出す
+PRINTFORMW 被淫水浇了一脸的大哥布林，扬言一定要调教这头没教养的母猪
+;TranslatedMark 淫汁を颜に浴びせられたホフゴブリンは、躾のなっていない豚を调教してやらねぇとな、と言い放つ
+;SHOW_IMAGE ai_k8_e3_2
+CALL SHOW_IMAGE("ai_k8_e3_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「啊哈……♥好的，请多关照……嘘♥」
+;TranslatedMark 「あはぁッ……♥　はい、どうぞよろしくお愿い致します……ッ♥」
+PRINTFORMW 在专用于安静的读书的房间中，%ANAME(对象)%自己脱下衣服，露出一丝不挂的%STR_BODY("身体",对象)%
+;TranslatedMark 书を嗜むための静谧なる空间で、%ANAME(对象)%は自ら服を脱ぎ、一糸まとわぬ%STR_BODY("身体",对象)%を晒してみせる
+PRINTFORMW 她掰开%STR_BODY("膣：欲情",对象)%，扭起腰引诱着它
+;TranslatedMark %STR_BODY("膣：欲情",对象)%を割り开き、腰をくねらせて彼を诱う
+PRINTFORMW 当被大哥布林的阴茎贯穿时，%ANAME(对象)%在宽广的图书馆中发出了响亮的声音……
+;TranslatedMark ホフゴブリンのペニスに贯かれると、%ANAME(对象)%は広大な图书馆中に响き渡る声をあげよがった……
+
+FOR LOCAL, 0, 3
+	CALL FUCK_GANGBANG_SP(对象, GET_SPERM_ID("哥布林"), "哥布林の阴茎", "哥布林", ゴブリン)
+NEXT
+
+KDVAR:对象:パチュリー_牝豚图书馆 = 1
+
+RETURN 1
+

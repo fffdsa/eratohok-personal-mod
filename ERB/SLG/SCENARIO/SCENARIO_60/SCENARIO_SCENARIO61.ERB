@@ -1,0 +1,1079 @@
+﻿;-------------------------------------------------
+;シナリオ61
+;-------------------------------------------------
+@SCENARIO_NAME_61
+RESULTS = 独立的火种～七年战争(1756～1763)
+RETURN
+
+@SCENARIO_MAPSELECT_61
+
+MAPID '= "M_USA_1750"
+
+
+
+@SCENARIO_INTRO_61
+PRINTFORML
+SETCOLOR カラー_シアン
+
+
+  PRINTFORML 1756年，旧大陆的争霸延伸至新大陆的荒野。
+  PRINTFORM
+  SETCOLOR 0x133eff
+  PRINTFORM 法兰西的鸢尾花
+  RESETCOLOR
+  PRINTFORM 与
+  SETCOLOR 0xff0e6a
+  PRINTFORM 不列颠的米字旗
+  RESETCOLOR
+  PRINTFORML 在北美森林中相撞。
+  PRINTFORM 两大帝国将殖民地的拓荒者强行拖入前线，而夹在两者之间的
+  SETCOLOR 0x006600
+  PRINTFORM 原住民部落
+  RESETCOLOR
+  PRINTFORML ，则在滑膛枪的射程内面临灭绝的危机。
+  PRINTFORML
+
+  PRINTFORM 列强的代理人战争用火炮重新划定了土地的归属。而在这些被烧毁的据点之下，名为
+  SETCOLOR 0xffbf00
+  PRINTFORM 独立
+  RESETCOLOR
+  PRINTFORML 的引线已被暗中埋下。
+  
+  
+;ランダムキャラは选择に委ねる
+FLAG:OPランダムキャラ使用 = 0
+
+
+@SCENARIO_PLACEMENT_61
+#DIM サニーミルク
+#DIM 辉夜
+#DIM 紫
+
+
+サニーミルク = NAME_TO_CHARA("サニーミルク")
+
+
+;势力设定
+COUNTRY_BOSS:0 = 0
+COUNTRY_COLOR:0 = GETDEFCOLOR()
+
+;レミリア
+COUNTRY_BOSS:1                          = GET_ID(NAME_TO_CHARA("レミリア"))
+COUNTRY_COLOR:1                         = 0xaa0000
+
+CFLAG:(NAME_TO_CHARA("美铃")):1           = 1
+CFLAG:(NAME_TO_CHARA("小恶魔")):1          = 1
+CFLAG:(NAME_TO_CHARA("パチュリー")):1        = 1
+CFLAG:(NAME_TO_CHARA("咲夜")):1           = 1
+CFLAG:(NAME_TO_CHARA("レミリア")):1         = 1
+CFLAG:(NAME_TO_CHARA("フランドール")):1       = 1
+CFLAG:(NAME_TO_CHARA("さとり")):1          = 1
+CFLAG:(NAME_TO_CHARA("燐")):1            = 1
+CFLAG:(NAME_TO_CHARA("空")):1            = 1
+CFLAG:(NAME_TO_CHARA("こいし")):1          = 1
+
+CITY_OWNER:GET_CITYNUMBER("缅因")         = 1
+CITY_OWNER:GET_CITYNUMBER("波士顿")        = 1
+CITY_OWNER:GET_CITYNUMBER("费城")         = 1
+CITY_OWNER:GET_CITYNUMBER("纽约")         = 1
+CITY_OWNER:GET_CITYNUMBER("马里兰")        = 1
+CITY_OWNER:GET_CITYNUMBER("弗吉尼亚")       = 1
+CITY_OWNER:GET_CITYNUMBER("卡罗莱纳")       = 1
+
+
+;紫
+COUNTRY_BOSS:2                          = GET_ID(NAME_TO_CHARA("紫"))
+COUNTRY_COLOR:2                         = 0x00007f
+
+CFLAG:(NAME_TO_CHARA("灵梦")):1           = 2
+CFLAG:(NAME_TO_CHARA("橙")):1            = 2
+CFLAG:(NAME_TO_CHARA("妖梦")):1           = 2
+CFLAG:(NAME_TO_CHARA("幽幽子")):1          = 2
+CFLAG:(NAME_TO_CHARA("蓝")):1            = 2
+CFLAG:(NAME_TO_CHARA("紫")):1            = 2
+CFLAG:(NAME_TO_CHARA("衣玖")):1           = 2
+CFLAG:(NAME_TO_CHARA("天子")):1           = 2
+
+CITY_OWNER:GET_CITYNUMBER("安大略")        = 2
+CITY_OWNER:GET_CITYNUMBER("魁北克")        = 2
+CITY_OWNER:GET_CITYNUMBER("阿卡迪亚")       = 2
+CITY_OWNER:GET_CITYNUMBER("蒙特利尔")       = 2
+CITY_OWNER:GET_CITYNUMBER("海地")         = 2
+
+
+;辉夜
+COUNTRY_BOSS:3                          = GET_ID(NAME_TO_CHARA("辉夜"))
+COUNTRY_COLOR:3                         = 0xffff00
+
+CFLAG:(NAME_TO_CHARA("てゐ")):1           = 3
+CFLAG:(NAME_TO_CHARA("铃仙")):1           = 3
+CFLAG:(NAME_TO_CHARA("永琳")):1           = 3
+CFLAG:(NAME_TO_CHARA("辉夜")):1           = 3
+CFLAG:(NAME_TO_CHARA("妹红")):1           = 3
+CFLAG:(NAME_TO_CHARA("丰姬")):1           = 3
+CFLAG:(NAME_TO_CHARA("依姬")):1           = 3
+
+
+CITY_OWNER:GET_CITYNUMBER("蒙特雷")        = 3
+CITY_OWNER:GET_CITYNUMBER("哈利斯科")       = 3
+CITY_OWNER:GET_CITYNUMBER("墨西哥城")       = 3
+CITY_OWNER:GET_CITYNUMBER("尤卡坦")        = 3
+CITY_OWNER:GET_CITYNUMBER("格雷罗")        = 3
+CITY_OWNER:GET_CITYNUMBER("坎佩切")        = 3
+CITY_OWNER:GET_CITYNUMBER("休斯顿")        = 3
+
+
+;サニーミルク
+COUNTRY_BOSS:4                          = GET_ID(NAME_TO_CHARA("サニーミルク"))
+COUNTRY_COLOR:4                         = 0x55aaff
+
+CFLAG:(NAME_TO_CHARA("ミスティア")):1        = 4
+CFLAG:(NAME_TO_CHARA("雏")):1            = 4
+CFLAG:(NAME_TO_CHARA("サニーミルク")):1       = 4
+CFLAG:(NAME_TO_CHARA("ルナチャイルド")):1      = 4
+CFLAG:(NAME_TO_CHARA("スターサファイア")):1     = 4
+
+CITY_OWNER:GET_CITYNUMBER("俄亥俄")        = 4
+CITY_OWNER:GET_CITYNUMBER("易洛魁")        = 4
+
+
+;チルノ
+COUNTRY_BOSS:5                          = GET_ID(NAME_TO_CHARA("チルノ"))
+COUNTRY_COLOR:5                         = 0x0afff7
+
+CFLAG:(NAME_TO_CHARA("ルーミア")):1         = 5
+CFLAG:(NAME_TO_CHARA("大妖精")):1          = 5
+CFLAG:(NAME_TO_CHARA("チルノ")):1          = 5
+CFLAG:(NAME_TO_CHARA("リリーホワイト")):1      = 5
+CFLAG:(NAME_TO_CHARA("リリーブラック")):1      = 5
+
+CITY_OWNER:GET_CITYNUMBER("休伦")         = 5
+CITY_OWNER:GET_CITYNUMBER("密歇根")        = 5
+
+
+;レイセン
+COUNTRY_BOSS:6                          = GET_ID(NAME_TO_CHARA("レイセン"))
+COUNTRY_COLOR:6                         = 0xffff00
+
+CFLAG:(NAME_TO_CHARA("レイセン")):1         = 6
+CFLAG:(NAME_TO_CHARA("清兰")):1           = 6
+CFLAG:(NAME_TO_CHARA("铃瑚")):1           = 6
+CFLAG:(NAME_TO_CHARA("月之门番")):1         = 6
+
+CITY_OWNER:GET_CITYNUMBER("佛州")         = 6
+CITY_OWNER:GET_CITYNUMBER("古巴")         = 6
+CITY_OWNER:GET_CITYNUMBER("波多黎各")       = 6
+CITY_OWNER:GET_CITYNUMBER("乔治亚")        = 6
+
+
+;静叶
+COUNTRY_BOSS:7                          = GET_ID(NAME_TO_CHARA("静叶"))
+COUNTRY_COLOR:7                         = 0xffbb8a
+
+CFLAG:(NAME_TO_CHARA("静叶")):1           = 7
+CFLAG:(NAME_TO_CHARA("穣子")):1           = 7
+CFLAG:(NAME_TO_CHARA("阿求")):1           = 7
+CFLAG:(NAME_TO_CHARA("小铃")):1           = 7
+CFLAG:(NAME_TO_CHARA("莲子")):1           = 7
+CFLAG:(NAME_TO_CHARA("マエリベリー")):1       = 7
+
+CITY_OWNER:GET_CITYNUMBER("奥斯汀")        = 7
+CITY_OWNER:GET_CITYNUMBER("普韦布洛")       = 7
+CITY_OWNER:GET_CITYNUMBER("科曼奇")        = 7
+
+
+;八桥
+COUNTRY_BOSS:8                          = GET_ID(NAME_TO_CHARA("八桥"))
+COUNTRY_COLOR:8                         = 0xffad2a
+
+
+CFLAG:(NAME_TO_CHARA("弁弁")):1           = 8
+CFLAG:(NAME_TO_CHARA("八桥")):1           = 8
+
+CITY_OWNER:GET_CITYNUMBER("圣达菲")        = 8
+CITY_OWNER:GET_CITYNUMBER("阿帕奇")        = 8
+
+
+;影狼
+COUNTRY_BOSS:9                          = GET_ID(NAME_TO_CHARA("影狼"))
+COUNTRY_COLOR:9                         = 0xffa28f
+
+CFLAG:(NAME_TO_CHARA("响子")):1           = 9
+CFLAG:(NAME_TO_CHARA("赤蛮奇")):1          = 9
+CFLAG:(NAME_TO_CHARA("影狼")):1           = 9
+
+;CITY_OWNER:GET_CITYNUMBER("肯塔基")        = 9
+;CITY_OWNER:GET_CITYNUMBER("田纳西")        = 9
+CITY_OWNER:GET_CITYNUMBER("切罗基")        = 9
+
+
+;梅露兰·普莉兹姆利巴
+COUNTRY_BOSS:10                         = GET_ID(NAME_TO_CHARA("メルラン"))
+COUNTRY_COLOR:10                        = 0x54ff8a
+
+CFLAG:(NAME_TO_CHARA("リリカ")):1          = 10
+CFLAG:(NAME_TO_CHARA("メルラン")):1         = 10
+CFLAG:(NAME_TO_CHARA("ルナサ")):1          = 10
+
+CITY_OWNER:GET_CITYNUMBER("黑脚")         = 10
+
+
+;パルスィ
+COUNTRY_BOSS:11                         = GET_ID(NAME_TO_CHARA("パルスィ"))
+COUNTRY_COLOR:11                        = 0xc7a7ff
+
+CFLAG:(NAME_TO_CHARA("キスメ")):1          = 11
+CFLAG:(NAME_TO_CHARA("ヤマメ")):1          = 11
+CFLAG:(NAME_TO_CHARA("パルスィ")):1         = 11
+
+CITY_OWNER:GET_CITYNUMBER("苏族")         = 11
+
+
+;リグル
+COUNTRY_BOSS:12                         = GET_ID(NAME_TO_CHARA("リグル"))
+COUNTRY_COLOR:12                        = 0xf7ffb2
+
+CFLAG:(NAME_TO_CHARA("リグル")):1          = 12
+CFLAG:(NAME_TO_CHARA("メディスン")):1        = 12
+CFLAG:(NAME_TO_CHARA("美宵")):1           = 12
+CFLAG:(NAME_TO_CHARA("ミケ")):1           = 12
+CFLAG:(NAME_TO_CHARA("山如")):1           = 12
+
+CITY_OWNER:GET_CITYNUMBER("夏延")         = 12
+
+
+;爱丽丝·玛格特罗伊德
+COUNTRY_BOSS:13                         = GET_ID(NAME_TO_CHARA("アリス"))
+COUNTRY_COLOR:13                        = 0x6970ff
+
+CFLAG:(NAME_TO_CHARA("魔理沙")):1          = 13
+CFLAG:(NAME_TO_CHARA("アリス")):1          = 13
+CFLAG:(NAME_TO_CHARA("上海人形")):1         = 13
+CFLAG:(NAME_TO_CHARA("蓬莱人形")):1         = 13
+CFLAG:(NAME_TO_CHARA("大江户人形")):1        = 13
+CFLAG:(NAME_TO_CHARA("ゴリアテ人形")):1       = 13
+
+
+CITY_OWNER:GET_CITYNUMBER("上路易斯安娜")     = 13
+CITY_OWNER:GET_CITYNUMBER("密西西比")       = 13
+CITY_OWNER:GET_CITYNUMBER("下路易斯安那")     = 13
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+;指定されなかったキャラは放浪 「あなた」は除外（MASTER入れ替えたときに放浪するのを防ぐ）。
+FOR LOCAL:0, 1, CHARANUM
+	SIF CFLAG:(LOCAL:0):1 == 0  && CSTR:(LOCAL:0):99 != "あなた"
+		CFLAG:(LOCAL:0):特殊状态 = 1
+NEXT
+
+
+
+;兵力の初期配置
+CALL INIT_ARMY
+
+
+
+
+
+;无所属都市の兵数は经济の7.5%
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_OWNER:(LOCAL:0) == 0
+		CITY_SOLDIER:(LOCAL:0) = CITY_ECONOMY:(LOCAL:0) * 75 / 1000
+NEXT
+
+PRINTFORML
+PRINTFORML 是否要将所有角色的「野心」属性重置为0,
+PRINTFORML 以防止出现叛乱?(推荐)
+    CALL ASK_YN("是", "否")
+    
+    IF RESULT == 0 ; 选择"是"
+        FOR LOCAL:0, 0, CHARANUM
+            IF LOCAL:0 != MASTER
+                ABL:(LOCAL:0):99 = 0
+            ENDIF
+        NEXT
+        
+        PRINTFORMW 已将所有角色的「野心」属性重置为0(MASTER除外)
+		PRINTFORMW 
+    ELSE
+        PRINTFORMW 保持原有野心值不变
+		PRINTFORMW 
+    ENDIF
+
+;PRINTFORML
+;PRINTFORML 不禁用流浪士官?
+;    CALL ASK_YN("是", "否")
+;    
+;    IF RESULT == 0 ; 选择"是"
+;        
+;        PRINTFORMW 保持不变
+;		PRINTFORMW 
+;    ELSE
+;        FOR LOCAL:0, 1, CHARANUM
+;		SIF CFLAG:(LOCAL:0):1 == 0  && CSTR:(LOCAL:0):99 != "あなた"
+;			CFLAG:(LOCAL:0):特殊状态 = 0
+;
+;        NEXT
+;		PRINTFORMW 己禁止流浪士官
+;    ENDIF
+
+
+
+
+
+
+;■关系设定
+CALL SHARED_SETTING_RELATION
+
+;关系设定 
+
+CALL INIT_RELATION("レミリア", "サニーミルク", 1000, 0)
+COUNTRY_FAVOR:(1):(4) = 6666
+CALL INIT_RELATION("レミリア", "紫", 0, 1000)
+COUNTRY_FAVOR:(1):(2) = -6666
+CALL INIT_RELATION("レミリア", "チルノ", 0, 1000)
+COUNTRY_FAVOR:(1):(5) = -6666
+
+CALL INIT_RELATION("紫", "チルノ", 1000, 0)
+COUNTRY_FAVOR:(2):(5) = 6666
+CALL INIT_RELATION("紫", "アリス", 1000, 0)
+COUNTRY_FAVOR:(2):(13) = 6666
+CALL INIT_RELATION("紫", "レミリア", 0, 1000)
+COUNTRY_FAVOR:(2):(1) = -6666
+CALL INIT_RELATION("紫", "サニーミルク", 0, 1000)
+COUNTRY_FAVOR:(2):(4) = -6666
+
+CALL INIT_RELATION("辉夜", "レイセン", 1000, 0)
+COUNTRY_FAVOR:(3):(6) = 6666
+CALL INIT_RELATION("辉夜", "レミリア", 500, 0)
+COUNTRY_FAVOR:(3):(1) = 3333
+CALL INIT_RELATION("辉夜", "紫", 500, 0)
+COUNTRY_FAVOR:(3):(2) = 3333
+CALL INIT_RELATION("辉夜", "サニーミルク", 250, 0)
+COUNTRY_FAVOR:(3):(4) = 1666
+CALL INIT_RELATION("辉夜", "チルノ", 250, 0)
+COUNTRY_FAVOR:(3):(5) = 1666
+CALL INIT_RELATION("辉夜", "静叶", 0, 1000)
+COUNTRY_FAVOR:(3):(7) = -6666
+CALL INIT_RELATION("辉夜", "八桥", 0, 1000)
+COUNTRY_FAVOR:(3):(8) = -6666
+
+CALL INIT_RELATION("サニーミルク", "レミリア", 1000, 0)
+COUNTRY_FAVOR:(4):(1) = 6666
+CALL INIT_RELATION("サニーミルク", "紫", 0, 1000)
+COUNTRY_FAVOR:(4):(2) = -6666
+CALL INIT_RELATION("サニーミルク", "チルノ", 0, 1000)
+COUNTRY_FAVOR:(4):(5) = -6666
+CALL INIT_RELATION("サニーミルク", "静叶", 250, 0)
+COUNTRY_FAVOR:(4):(7) = 1666
+CALL INIT_RELATION("サニーミルク", "八桥", 250, 0)
+COUNTRY_FAVOR:(4):(8) = 1666
+CALL INIT_RELATION("サニーミルク", "影狼", 250, 0)
+COUNTRY_FAVOR:(4):(9) = 1666
+CALL INIT_RELATION("サニーミルク", "メルラン", 250, 0)
+COUNTRY_FAVOR:(4):(10) = 1666
+CALL INIT_RELATION("サニーミルク", "パルスィ", 250, 0)
+COUNTRY_FAVOR:(4):(11) = 1666
+CALL INIT_RELATION("サニーミルク", "リグル", 250, 0)
+COUNTRY_FAVOR:(4):(12) = 1666
+
+CALL INIT_RELATION("チルノ", "紫", 1000, 0)
+COUNTRY_FAVOR:(5):(2) = 6666
+CALL INIT_RELATION("チルノ", "アリス", 1000, 0)
+COUNTRY_FAVOR:(5):(13) = 6666
+CALL INIT_RELATION("チルノ", "レミリア", 0, 1000)
+COUNTRY_FAVOR:(5):(1) = -6666
+CALL INIT_RELATION("チルノ", "サニーミルク", 0, 1000)
+COUNTRY_FAVOR:(5):(4) = -6666
+CALL INIT_RELATION("チルノ", "静叶", 250, 0)
+COUNTRY_FAVOR:(5):(7) = 1666
+CALL INIT_RELATION("チルノ", "八桥", 250, 0)
+COUNTRY_FAVOR:(5):(8) = 1666
+CALL INIT_RELATION("チルノ", "影狼", 250, 0)
+COUNTRY_FAVOR:(5):(9) = 1666
+CALL INIT_RELATION("チルノ", "メルラン", 250, 0)
+COUNTRY_FAVOR:(5):(10) = 1666
+CALL INIT_RELATION("チルノ", "パルスィ", 250, 0)
+COUNTRY_FAVOR:(5):(11) = 1666
+CALL INIT_RELATION("チルノ", "リグル", 250, 0)
+COUNTRY_FAVOR:(5):(12) = 1666
+
+CALL INIT_RELATION("レイセン", "辉夜", 1000, 0)
+COUNTRY_FAVOR:(6):(3) = 6666
+CALL INIT_RELATION("レイセン", "レミリア", 500, 0)
+COUNTRY_FAVOR:(6):(1) = 3333
+CALL INIT_RELATION("レイセン", "紫", 500, 0)
+COUNTRY_FAVOR:(6):(2) = 3333
+CALL INIT_RELATION("レイセン", "サニーミルク", 250, 0)
+COUNTRY_FAVOR:(6):(4) = 1666
+CALL INIT_RELATION("レイセン", "チルノ", 250, 0)
+COUNTRY_FAVOR:(6):(5) = 1666
+CALL INIT_RELATION("レイセン", "静叶", 0, 1000)
+COUNTRY_FAVOR:(6):(7) = -6666
+CALL INIT_RELATION("レイセン", "八桥", 0, 1000)
+COUNTRY_FAVOR:(6):(8) = -6666
+
+CALL INIT_RELATION("静叶", "辉夜", 0, 1000)
+COUNTRY_FAVOR:(7):(3) = -6666
+CALL INIT_RELATION("静叶", "レイセン", 0, 1000)
+COUNTRY_FAVOR:(7):(6) = -6666
+CALL INIT_RELATION("静叶", "八桥", 0, 1000)
+COUNTRY_FAVOR:(7):(8) = -6666
+CALL INIT_RELATION("静叶", "アリス", 500, 0)
+COUNTRY_FAVOR:(7):(13) = 3333
+CALL INIT_RELATION("静叶", "サニーミルク", 250, 0)
+COUNTRY_FAVOR:(7):(4) = 1666
+CALL INIT_RELATION("静叶", "チルノ", 250, 0)
+COUNTRY_FAVOR:(7):(5) = 1666
+
+CALL INIT_RELATION("八桥", "辉夜", 0, 1000)
+COUNTRY_FAVOR:(8):(3) = -6666
+CALL INIT_RELATION("八桥", "レイセン", 0, 1000)
+COUNTRY_FAVOR:(8):(6) = -6666
+CALL INIT_RELATION("八桥", "静叶", 0, 1000)
+COUNTRY_FAVOR:(8):(7) = -6666
+CALL INIT_RELATION("八桥", "アリス", 500, 0)
+COUNTRY_FAVOR:(8):(13) = 3333
+CALL INIT_RELATION("八桥", "サニーミルク", 250, 0)
+COUNTRY_FAVOR:(8):(4) = 1666
+CALL INIT_RELATION("八桥", "チルノ", 250, 0)
+COUNTRY_FAVOR:(8):(5) = 1666
+
+CALL INIT_RELATION("影狼", "レミリア", 500, 0)
+COUNTRY_FAVOR:(9):(1) = 3333
+CALL INIT_RELATION("影狼", "紫", 500, 0)
+COUNTRY_FAVOR:(9):(2) = 3333
+CALL INIT_RELATION("影狼", "辉夜", 500, 0)
+COUNTRY_FAVOR:(9):(3) = 3333
+CALL INIT_RELATION("影狼", "アリス", 500, 0)
+COUNTRY_FAVOR:(9):(13) = 3333
+CALL INIT_RELATION("影狼", "サニーミルク", 250, 0)
+COUNTRY_FAVOR:(9):(4) = 1666
+CALL INIT_RELATION("影狼", "チルノ", 250, 0)
+COUNTRY_FAVOR:(9):(5) = 1666
+
+CALL INIT_RELATION("メルラン", "パルスィ", 0, 1000)
+COUNTRY_FAVOR:(10):(11) = -6666
+CALL INIT_RELATION("メルラン", "リグル", 0, 1000)
+COUNTRY_FAVOR:(10):(12) = -6666
+CALL INIT_RELATION("メルラン", "サニーミルク", 250, 0)
+COUNTRY_FAVOR:(10):(4) = 1666
+CALL INIT_RELATION("メルラン", "チルノ", 250, 0)
+COUNTRY_FAVOR:(10):(5) = 1666
+
+CALL INIT_RELATION("パルスィ", "メルラン", 0, 1000)
+COUNTRY_FAVOR:(11):(10) = -6666
+CALL INIT_RELATION("パルスィ", "リグル", 0, 1000)
+COUNTRY_FAVOR:(11):(12) = -6666
+CALL INIT_RELATION("パルスィ", "サニーミルク", 250, 0)
+COUNTRY_FAVOR:(11):(4) = 1666
+CALL INIT_RELATION("パルスィ", "チルノ", 250, 0)
+COUNTRY_FAVOR:(11):(5) = 1666
+
+CALL INIT_RELATION("リグル", "メルラン", 0, 1000)
+COUNTRY_FAVOR:(12):(10) = -6666
+CALL INIT_RELATION("リグル", "パルスィ", 0, 1000)
+COUNTRY_FAVOR:(12):(11) = -6666
+CALL INIT_RELATION("リグル", "サニーミルク", 250, 0)
+COUNTRY_FAVOR:(12):(4) = 1666
+CALL INIT_RELATION("リグル", "チルノ", 250, 0)
+COUNTRY_FAVOR:(12):(5) = 1666
+
+CALL INIT_RELATION("アリス", "紫", 1000, 0)
+COUNTRY_FAVOR:(13):(2) = 6666
+CALL INIT_RELATION("アリス", "チルノ", 1000, 0)
+COUNTRY_FAVOR:(13):(5) = 6666
+CALL INIT_RELATION("アリス", "レミリア", 0, 1000)
+COUNTRY_FAVOR:(13):(1) = -6666
+CALL INIT_RELATION("アリス", "サニーミルク", 0, 1000)
+COUNTRY_FAVOR:(13):(4) = -6666
+CALL INIT_RELATION("アリス", "静叶", 500, 0)
+COUNTRY_FAVOR:(13):(7) = 3333
+CALL INIT_RELATION("アリス", "八桥", 500, 0)
+COUNTRY_FAVOR:(13):(8) = 3333
+
+
+CALL INIT_Pupet(13, 2)
+CALL INIT_Pupet(6, 3)
+
+
+CALL INIT_ALLIANCE_BY_NAME("レミリア", "サニーミルク", 20)
+
+CALL INIT_ALLIANCE_BY_NAME("紫", "チルノ", 20)
+CALL INIT_ALLIANCE_BY_NAME("アリス", "チルノ", 20)
+CALL INIT_ALLIANCE_BY_NAME("八桥", "静叶", 15)
+
+
+CALL INIT_CEASEFIRE_BY_NAME("辉夜", "紫", 20)
+CALL INIT_CEASEFIRE_BY_NAME("辉夜", "レミリア", 20)
+CALL INIT_CEASEFIRE_BY_NAME("八桥", "紫", 15)
+CALL INIT_CEASEFIRE_BY_NAME("静叶", "紫", 15)
+
+
+
+
+COUNTRY_SOLDIER:(1) += 10000
+COUNTRY_SOLDIER:(2) += 4000
+COUNTRY_SOLDIER:(7) += 15000
+COUNTRY_SOLDIER:(8) += 5000
+
+
+;-------------------------------------------------
+;定例イベント
+;ターンエンド时に呼び出される
+;-------------------------------------------------
+@SCENARIO_EVENT_61
+    #DIM 玩家势力ID
+    #DIM レミリア
+    #DIM 辉夜
+    #DIM 紫
+    #DIM アリス
+    #DIM レイセン
+    ;预留其他原住民角色变量
+    #DIM サニーミルク
+    #DIM チルノ
+    #DIM 影狼
+    #DIM リグル
+    #DIM パルスィ
+    #DIM メルラン
+    #DIM 八桥
+    #DIM 静叶
+
+    レミリア = NAME_TO_CHARA("レミリア")
+    紫 = NAME_TO_CHARA("紫")
+    辉夜 = NAME_TO_CHARA("辉夜")
+    アリス = NAME_TO_CHARA("アリス")
+    レイセン = NAME_TO_CHARA("レイセン")
+    サニーミルク = NAME_TO_CHARA("サニーミルク")
+    チルノ = NAME_TO_CHARA("チルノ")
+    影狼 = NAME_TO_CHARA("影狼")
+    リグル = NAME_TO_CHARA("リグル")
+    パルスィ = NAME_TO_CHARA("パルスィ")
+    メルラン = NAME_TO_CHARA("メルラン")
+    八桥 = NAME_TO_CHARA("八桥")
+    静叶 = NAME_TO_CHARA("静叶")
+
+    ; 获取玩家势力信息
+    玩家势力ID = CFLAG:MASTER:所属
+
+    IF DAY == 1
+
+        PRINTFORML 察看开局介绍?
+        CALL ASK_YN("是", "否")
+
+        IF RESULT == 0 ; 选择"是"
+
+            IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 紫
+
+                SETCOLOR 0x00007f
+                PRINTFORML 新法兰西：1754，雪原与要塞
+                RESETCOLOR
+                PRINTFORMW 1754年的北美大陆，冰雪与针叶林构成了这片庞大疆域的底色。
+                PRINTFORM 相比于南方拥挤的
+                SETCOLOR 0xff0000
+                PRINTFORM 英属殖民地
+                RESETCOLOR
+                PRINTFORM ，
+                SETCOLOR 0x00007f
+                PRINTFORM 新法兰西
+                RESETCOLOR
+                PRINTFORMW 的存在显得极为脆弱：它宣称拥有从圣劳伦斯河直至密西西比河口的辽阔土地，却仅有不足十万名欧洲裔定居者。
+                PRINTFORMW 这里的统治不依赖于大规模的农业垦殖，而是建立在由传教士、皮毛商人和驻防军官编织的脆弱网络之上。
+                PRINTFORM 这是一座由木栅堡垒和独木舟航线串联起来的空心帝国，其生存的唯一基石，在于维持与庞大的
+                SETCOLOR 0x8B4513
+                PRINTFORM 原住民部落联盟
+                RESETCOLOR
+                PRINTFORMW 之间的贸易与军事结盟。
+
+                SETCOLOR 0x00007f
+                PRINTFORML 漫长的绞索
+                RESETCOLOR
+                PRINTFORM 在欧洲大陆，
+                SETCOLOR 0x00007f
+                PRINTFORM 凡尔赛的宫廷
+                RESETCOLOR
+                PRINTFORMW 对这片冰封之地的投入极其吝啬，正规军的增援与补给船队随时面临大西洋风暴与敌国海军的拦截。
+                PRINTFORMW 在内部，魁北克总督面临着严峻的后勤危机：寒冷的气候限制了粮食产出，要塞守军的口粮与赠予原住民的火枪、布匹必须高度依赖极其漫长且易被切断的水路运输。
+                PRINTFORM 沿着大湖区延伸的点状防御体系，在面对南方呈面状推进的
+                SETCOLOR 0xff0000
+                PRINTFORM 英国拓荒者
+                RESETCOLOR
+                PRINTFORMW 时，显得犹如螳臂当车。
+
+                SETCOLOR 0x00007f
+                PRINTFORML 森林中的决断
+                RESETCOLOR
+                PRINTFORM 随着
+                SETCOLOR 0xff0000
+                PRINTFORM 弗吉尼亚的民兵
+                RESETCOLOR
+                PRINTFORMW 开始在俄亥俄河谷修筑堡垒，战争的齿轮已经不可逆转地开始转动。
+                PRINTFORM 若要保住垄断美洲的皮毛贸易与战略纵深，
+                SETCOLOR 0x00007f
+                PRINTFORM 魁北克
+                RESETCOLOR
+                PRINTFORMW 必须先发制人，利用游击战术与原住民向导将战火推入敌人的腹地。
+                PRINTFORMW 将有限的常备军化整为零，利用森林的掩护去屠杀拓荒者、焚毁定居点，是新法兰西唯一的生存之道。
+                SETCOLOR 0x00007f
+                PRINTFORMW 补给线即是生命线，当圣劳伦斯河的冰面融化之时，决战的硝烟必将染红这片古老的森林。
+                RESETCOLOR
+                PRINTFORMW
+                PRINTBUTTON "[构筑木堡，召唤原住民盟友!!]", 0
+                PRINTFORMW
+                INPUT
+
+            ELSEIF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == レミリア
+
+                SETCOLOR 0xff0000
+                PRINTFORML 十三殖民地：1754，膨胀的边界
+                RESETCOLOR
+                PRINTFORMW 在大西洋的西岸，一百多万欧洲移民正被压缩在阿巴拉契亚山脉与海岸线之间的狭长地带。
+                PRINTFORM 北起新英格兰的造船厂，南至卡罗来纳的烟草种植园，
+                SETCOLOR 0xff0000
+                PRINTFORM 十三殖民地
+                RESETCOLOR
+                PRINTFORMW 呈现出一种因人口爆炸和资本累积而产生的剧烈躁动。
+                PRINTFORMW 沿海优良的农田已被瓜分殆尽，大量的新移民与契约劳工迫切需要土地。
+                PRINTFORM 这种纯粹的生存渴望，促使无数拓荒者、土地投机商与地方民兵将贪婪的目光投向了山脉以西——那片名义上属于
+                SETCOLOR 0x00007f
+                PRINTFORM 法国国王
+                RESETCOLOR
+                PRINTFORMW 的富饶河谷。
+
+                SETCOLOR 0xff0000
+                PRINTFORML 离心的钟摆
+                RESETCOLOR
+                PRINTFORMW 尽管拥有压倒性的人口与经济优势，但十三殖民地并非一台统一的战争机器。
+                PRINTFORMW 各个殖民地拥有独立的议会与财政系统，他们相互之间为了边境划分与印第安贸易权争吵不休，拒绝为防御他州的领土支付税款。
+                PRINTFORM 更深层的裂痕来自于大洋彼岸：伦敦的
+                SETCOLOR 0xff0000
+                PRINTFORM 宗主国
+                RESETCOLOR
+                PRINTFORMW 试图通过派遣总督与颁布航海条例来垄断新大陆的贸易，这让逐渐形成独立经济循环的北美资产阶级感到极度的约束。
+                PRINTFORMW 一方面，殖民地极度需要英国皇家海军的炮火与常备军的刺刀来对付法国人；另一方面，他们又极力抗拒为这层保护支付哪怕多一便士的印花税。
+
+                SETCOLOR 0xff0000
+                PRINTFORML 翻越群山
+                RESETCOLOR
+                PRINTFORMW 对俄亥俄河谷的争夺，是一场决定北美大陆未来归属的零和博弈。
+                PRINTFORM 对于
+                SETCOLOR 0xff0000
+                PRINTFORM 费城与波士顿的精英
+                RESETCOLOR
+                PRINTFORMW 而言，将法国势力彻底驱逐出大陆，是获取无尽土地与资源的前提。
+                PRINTFORMW 面对法军与印第安人残酷的森林伏击，分散的民兵体系必须被迫联合起来，接受正规的阵地战与后勤调度训练。
+                SETCOLOR 0xff0000
+                PRINTFORMW 这场战争不仅是对外部强敌的绞杀，更是这群拓荒者检验自身力量、凝聚政治实体的一次血腥洗礼。
+                RESETCOLOR
+                PRINTFORMW
+                PRINTBUTTON "[武装民兵，跨越阿巴拉契亚山脉!!]", 0
+                PRINTFORMW
+                INPUT
+
+            ENDIF
+
+            ;---------------- 以下为其他势力预留框架 ----------------
+            ;---------------- 补充新西班牙、路易斯安那、古巴 ----------------
+            IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 辉夜
+
+                SETCOLOR 0xffff00
+                PRINTFORML 新西班牙总督辖区：1754，白银与枷锁
+                RESETCOLOR
+                PRINTFORMW 墨西哥城的高墙内，从波托西和萨卡特卡斯开采出的巨量白银堆积成山，维持着整个西班牙帝国在全球的运作。
+                PRINTFORMW 然而，这建立在数以百万计的原住民与非洲奴隶的高压强制劳动之上。
+                PRINTFORM 在这片号称美洲最富庶的
+                SETCOLOR 0xffff00
+                PRINTFORM 总督辖区
+                RESETCOLOR
+                PRINTFORMW 内，权力被死死把持在少数半岛出生的欧洲官僚手中，本土出生的克里奥尔人则被系统性地排斥在核心决策层之外。
+                PRINTFORMW 僵化的重商主义政策切断了殖民地自行发展工业的可能，一切资源都必须装上大帆船运往大洋彼岸。
+
+                SETCOLOR 0xffff00
+                PRINTFORML 腐朽的巨兽
+                RESETCOLOR
+                PRINTFORMW 新西班牙庞大的官僚机构正在被腐败和低效吞噬。
+                PRINTFORM 面对北部边疆的荒漠，
+                SETCOLOR 0xffff00
+                PRINTFORM 总督府
+                RESETCOLOR
+                PRINTFORMW 只能依靠稀疏的传教团与少量骑兵哨所来宣示主权。
+                PRINTFORM 在德克萨斯与新墨西哥，
+                SETCOLOR 0x556B2F
+                PRINTFORM 阿帕奇人
+                RESETCOLOR
+                PRINTFORM 与
+                SETCOLOR 0x8B0000
+                PRINTFORM 科曼奇人
+                RESETCOLOR
+                PRINTFORMW 的突袭不断摧毁着边缘的定居点。
+                PRINTFORM 而更致命的威胁正在逼近：
+                SETCOLOR 0xff0000
+                PRINTFORM 英国的走私商
+                RESETCOLOR
+                PRINTFORM 与
+                SETCOLOR 0x00007f
+                PRINTFORM 法国的探险队
+                RESETCOLOR
+                PRINTFORMW 正在不断渗透，试图在这具庞大却迟钝的躯体上撕开口子。
+
+                SETCOLOR 0xffff00
+                PRINTFORML 铁血镇压
+                RESETCOLOR
+                PRINTFORMW 1754年的新西班牙，没有退让的余地。
+                PRINTFORMW 外部的每一次入侵都在试探这个帝国的底线，而内部任何一次反叛都可能引发多米诺骨牌般的崩塌。
+                PRINTFORM 要想维持对美洲的统治，
+                SETCOLOR 0xffff00
+                PRINTFORM 墨西哥城的统治者
+                RESETCOLOR
+                PRINTFORMW 必须用最残酷的军法整合边境守军，将一切胆敢跨越界线的敌人碾碎。
+                SETCOLOR 0xffff00
+                PRINTFORMW 在这片用血汗浇灌的黄金土地上，唯有绝对的暴力才能保住日落帝国的最后荣光。
+                RESETCOLOR
+                PRINTFORMW
+                PRINTBUTTON "[绞死叛乱者！用白银与火枪捍卫总督的绝对统治！！]", 0
+                PRINTFORMW
+                INPUT
+
+            ENDIF
+
+            IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == アリス
+
+                SETCOLOR 0x6970ff
+                PRINTFORML 法属路易斯安那：1754，泥泞中的孤岛
+                RESETCOLOR
+                PRINTFORMW 沿着密西西比河蔓延数千公里的法属路易斯安那，在地图上划出了一道将北美切断的庞大宣称。
+                PRINTFORM 但这片领地极度空虚，少数的克里奥尔种植园与贸易站被淹没在无边的沼泽与丛林中，
+                SETCOLOR 0x6970ff
+                PRINTFORM 新奥尔良的管理者
+                RESETCOLOR
+                PRINTFORMW 手中仅有数百名营养不良的正规军。
+                PRINTFORMW 这是一条勉强维系着新法兰西与加勒比海之间的水上走廊，缺乏工业，缺乏人口，连维持驻军的基本口粮都时常需要向当地的原住民部落乞讨。
+
+                SETCOLOR 0x6970ff
+                PRINTFORML 夹缝中的博弈
+                RESETCOLOR
+                PRINTFORM 在这场即将在北美爆发的全面战争中，
+                SETCOLOR 0x6970ff
+                PRINTFORM 路易斯安那
+                RESETCOLOR
+                PRINTFORMW 深陷三方倾轧的死局。
+                PRINTFORM 东面，
+                SETCOLOR 0xff0000
+                PRINTFORM 英国殖民者
+                RESETCOLOR
+                PRINTFORMW 的武装探险队正翻越阿巴拉契亚山脉，试图夺取至关重要的内河航道。
+                PRINTFORM 西面，
+                SETCOLOR 0xffff00
+                PRINTFORM 西班牙人
+                RESETCOLOR
+                PRINTFORMW 屯兵边境，对这片被法国强占的土地虎视眈眈。
+                PRINTFORMW 而巴黎的宫廷早已切断了支援，将他们彻底抛弃在这片危机四伏的河谷。
+
+                SETCOLOR 0x6970ff
+                PRINTFORML 绝境求生
+                RESETCOLOR
+                PRINTFORMW 面对无法弥补的兵力劣势，正面交锋等同于自杀。
+                PRINTFORM
+                SETCOLOR 0x6970ff
+                PRINTFORM 殖民地长官
+                RESETCOLOR
+                PRINTFORMW 必须将有限的物资转化为外交筹码，挑拨原住民部落之间的仇恨，用走私火枪武装盟友去袭击英国人的补给线。
+                SETCOLOR 0x6970ff
+                PRINTFORMW 退无可退，哪怕将每一座贸易站烧毁，也必须把入侵者拖死在密西西比河的致命泥潭之中。
+                RESETCOLOR
+                PRINTFORMW
+                PRINTBUTTON "[升起法兰西军旗！将每一寸沼泽化为敌人的坟墓！！]", 0
+                PRINTFORMW
+                INPUT
+
+            ENDIF
+
+            IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == レイセン
+
+                SETCOLOR 0xffff00
+                PRINTFORML 西属古巴：1754，火炮下的明珠
+                RESETCOLOR
+                PRINTFORMW 作为加勒比海上最重要的补给枢纽，哈瓦那扼守着整个西班牙帝国财富运输的咽喉。
+                PRINTFORMW 每年，装载着新西班牙白银的珍宝舰队必须在此集结，随后才能横渡大西洋。
+                PRINTFORM 这座岛屿的价值不在于农业或矿产，而在于
+                SETCOLOR 0xffff00
+                PRINTFORM 莫罗城堡
+                RESETCOLOR
+                PRINTFORMW 炮台下那座能够停泊庞大舰队的深水港。
+                PRINTFORMW 然而，这颗海上明珠正暴露在当时世界上最恐怖的海上暴力面前。
+
+                SETCOLOR 0xffff00
+                PRINTFORML 孤岛的恐慌
+                RESETCOLOR
+                PRINTFORM 随着欧洲列强矛盾的激化，
+                SETCOLOR 0xff0000
+                PRINTFORM 英国皇家海军
+                RESETCOLOR
+                PRINTFORMW 的战列舰编队在牙买加海域频繁游弋。
+                PRINTFORMW 哈瓦那的城防设施虽然坚固，但内部的火药储备严重不足，守军中充斥着缺乏训练的民兵。
+                PRINTFORM 宗主国对古巴实行严苛的贸易垄断，禁止岛上居民与外界通商，导致
+                SETCOLOR 0xffff00
+                PRINTFORM 殖民地精英
+                RESETCOLOR
+                PRINTFORMW 离心离德，走私贸易在地下肆意蔓延。
+                PRINTFORMW 一旦英国人的舰炮封锁了港口，这座孤岛将得不到任何来自大陆的陆军支援。
+
+                SETCOLOR 0xffff00
+                PRINTFORML 鲜血与城墙
+                RESETCOLOR
+                PRINTFORMW 1754年的古巴，已经没有外交斡旋的空间。
+                PRINTFORM 当风帆战舰的阴影覆盖地平线，
+                SETCOLOR 0xffff00
+                PRINTFORM 哈瓦那的守军
+                RESETCOLOR
+                PRINTFORMW 必须强制征用一切民用物资，将整座城市转化为一座拒绝投降的武装要塞。
+                SETCOLOR 0xffff00
+                PRINTFORMW 失去了古巴，帝国的生命线就将彻底断裂，唯有用尸体填满战壕，才能在舰炮的轰炸下守住加勒比的绝对控制权。
+                RESETCOLOR
+                PRINTFORMW
+                PRINTBUTTON "[哪怕哈瓦那化为焦土！绝不让英国舰队越雷池一步！！]", 0
+                PRINTFORMW
+                INPUT
+				
+            ;---------------- 补充原住民势力 ----------------
+            IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == サニーミルク
+
+                SETCOLOR 0x8B4513
+                PRINTFORML 易洛魁联盟：1754，长屋的崩塌
+                RESETCOLOR
+                PRINTFORM 掌控着从哈德逊河谷到五大湖区的咽喉要道，
+                SETCOLOR 0x8B4513
+                PRINTFORM 易洛魁联盟
+                RESETCOLOR
+                PRINTFORMW 曾利用英法之间的矛盾获取了大量的火枪与贸易特权。
+                PRINTFORMW 但随着两大列强走向全面对抗，这种走钢丝般的平衡政策已难以为继。
+                PRINTFORM 联盟内部的部族因支持
+                SETCOLOR 0xff0000
+                PRINTFORM 英国
+                RESETCOLOR
+                PRINTFORM 还是
+                SETCOLOR 0x00007f
+                PRINTFORM 法国
+                RESETCOLOR
+                PRINTFORMW 而产生严重分裂。
+                PRINTFORMW 若不能强行统一部落的意志，这支北美最强大的原住民武装将被白人的战争机器彻底拆解。
+                SETCOLOR 0x8B4513
+                PRINTFORMW 在这片即将化为焦土的森林中，只有剥下敌人的头皮，才能保住祖先的猎场。
+                RESETCOLOR
+                PRINTFORMW
+                PRINTBUTTON "[吹响战争号角！将长屋的愤怒化为烈火！！]", 0
+                PRINTFORMW
+                INPUT
+
+            ENDIF
+
+            IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == チルノ
+
+                SETCOLOR 0x8B4513
+                PRINTFORML 阿尔冈昆部落联盟：1754，湖畔的猎手
+                RESETCOLOR
+                PRINTFORM 世世代代生活在五大湖区的
+                SETCOLOR 0x8B4513
+                PRINTFORM 阿尔冈昆人
+                RESETCOLOR
+                PRINTFORMW ，一直是法国皮毛贸易体系中最核心的供给者。
+                PRINTFORM 然而，随着
+                SETCOLOR 0xff0000
+                PRINTFORM 英国拓荒者
+                RESETCOLOR
+                PRINTFORMW 不断越过阿巴拉契亚山脉，他们传统的狩猎区正遭到毁灭性的破坏。
+                PRINTFORM 他们缺乏统一的指挥机构，只能依靠熟悉地形的游击战来袭杀那些修筑堡垒的
+                SETCOLOR 0xff0000
+                PRINTFORM 入侵者
+                RESETCOLOR
+                PRINTFORMW 。
+                SETCOLOR 0x8B4513
+                PRINTFORMW 当退路被步步蚕食，唯有将火药与弓箭结合，把每一寸密林都变成敌人的死地。
+                RESETCOLOR
+                PRINTFORMW
+                PRINTBUTTON "[涂上战纹！让白人的鲜血染红大湖的冰面！！]", 0
+                PRINTFORMW
+                INPUT
+
+            ENDIF
+
+            IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 影狼
+
+                SETCOLOR 0x2F4F4F
+                PRINTFORML 切罗基部落：1754，山脉的绝境
+                RESETCOLOR
+                PRINTFORM 盘踞在阿巴拉契亚山脉深处的
+                SETCOLOR 0x2F4F4F
+                PRINTFORM 切罗基人
+                RESETCOLOR
+                PRINTFORMW ，正面临着南方英属殖民地无休止的土地蚕食。
+                PRINTFORMW 白人的农场与栅栏正将他们与传统的平原猎场生生切断，火器的扩散则让传统的冷兵器防御形同虚设。
+                PRINTFORMW 他们被迫卷入白人总督们的利益交换中，成为了替人阻挡侧翼攻击的消耗品。
+                SETCOLOR 0x2F4F4F
+                PRINTFORMW 妥协换不来生存，只能在彻底失去山脉之前，用战斧向贪婪的拓荒者发起最残酷的反扑。
+                RESETCOLOR
+                PRINTFORMW
+                PRINTBUTTON "[挥舞战斧！把定居点彻底夷为平地！！]", 0
+                PRINTFORMW
+                INPUT
+
+            ENDIF
+
+            IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == リグル
+
+                SETCOLOR 0x8B0000
+                PRINTFORML 夏延部落：1754，草原的风暴
+                RESETCOLOR
+                PRINTFORM 作为大平原北部强悍的游牧民族，
+                SETCOLOR 0x8B0000
+                PRINTFORM 夏延骑手
+                RESETCOLOR
+                PRINTFORMW 曾依靠对野牛的狩猎维持着自给自足的部落循环。
+                PRINTFORMW 但欧洲商队的渗透不仅带来了烈酒与疾病，更打破了平原上的武力平衡。
+                PRINTFORM 周边获取了火枪的敌对部落与不断向西推进的
+                SETCOLOR 0xff0000
+                PRINTFORM 探险队
+                RESETCOLOR
+                PRINTFORMW ，正在极大地压缩夏延人的生存空间。
+                SETCOLOR 0x8B0000
+                PRINTFORMW 如果不在这场火器狂潮中武装自己并抢夺主导权，大草原必将再无他们的立足之地。
+                RESETCOLOR
+                PRINTFORMW
+                PRINTBUTTON "[上马弯弓！用马蹄践踏入侵者的商路！！]", 0
+                PRINTFORMW
+                INPUT
+
+            ENDIF
+
+            IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == メルラン
+
+                SETCOLOR 0xFFD700
+                PRINTFORML 黑脚联盟：1754，落基山的屏障
+                RESETCOLOR
+                PRINTFORM 控制着落基山脉东麓的
+                SETCOLOR 0xFFD700
+                PRINTFORM 黑脚联盟
+                RESETCOLOR
+                PRINTFORMW ，以其凶悍的作风将试图穿越山脉的商团尽数拦截。
+                PRINTFORM 然而，东部的
+                SETCOLOR 0x00007f
+                PRINTFORM 法国商人
+                RESETCOLOR
+                PRINTFORM 和南部的
+                SETCOLOR 0xffff00
+                PRINTFORM 西班牙骑兵
+                RESETCOLOR
+                PRINTFORMW 都在试图瓦解他们对这片咽喉之地的绝对控制。
+                PRINTFORMW 没有盟友的庇护，只凭血肉之躯与夺来的燧发枪，黑脚人必须时刻保持最高的战备状态。
+                SETCOLOR 0xFFD700
+                PRINTFORMW 任何一丝软弱都会导致联盟的分崩离析，唯有用掠夺来的枪炮建立绝对的武力威慑。
+                RESETCOLOR
+                PRINTFORMW
+                PRINTBUTTON "[高举战利品！用死者的头皮震慑所有异族！！]", 0
+                PRINTFORMW
+                INPUT
+
+            ENDIF
+
+            IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == パルスィ
+
+                SETCOLOR 0xFFD700
+                PRINTFORML 苏族联盟：1754，达科他的狂怒
+                RESETCOLOR
+                PRINTFORM 作为平原上拥有最多精锐骑手的庞大势力，
+                SETCOLOR 0xFFD700
+                PRINTFORM 苏族人
+                RESETCOLOR
+                PRINTFORMW 的游牧网络曾经牢不可破。
+                PRINTFORM 如今，
+                SETCOLOR 0xff0000
+                PRINTFORM 殖民者
+                RESETCOLOR
+                PRINTFORMW 沿着密苏里河建立的一系列木质堡垒，正在像钉子一样扎入他们的心脏地带。
+                PRINTFORMW 牧场的圈地运动与系统性的野牛猎杀，正在从根本上摧毁苏族的食物来源。
+                SETCOLOR 0xFFD700
+                PRINTFORMW 这不再是一场简单的领地摩擦，而是一场必须将所有木堡付之一炬的灭族危机。
+                RESETCOLOR
+                PRINTFORMW
+                PRINTBUTTON "[集结数千骑手！冲垮沿河的每一座堡垒！！]", 0
+                PRINTFORMW
+                INPUT
+
+            ENDIF
+
+            IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 八桥
+
+                SETCOLOR 0x556B2F
+                PRINTFORML 阿帕奇部落：1754，荒漠的幽灵
+                RESETCOLOR
+                PRINTFORM 在西南炙热的戈壁与峡谷间，
+                SETCOLOR 0x556B2F
+                PRINTFORM 阿帕奇人
+                RESETCOLOR
+                PRINTFORMW 将游击战术发挥到了极致。
+                PRINTFORM 他们不仅要面对恶劣自然环境的折磨，更要抵御
+                SETCOLOR 0xffff00
+                PRINTFORM 新西班牙
+                RESETCOLOR
+                PRINTFORMW 常备军与传教士的持续渗透。
+                PRINTFORMW 西班牙人的银矿和定居点如毒瘤般向北扩张，试图将这些不羁的战士套上枷锁。
+                SETCOLOR 0x556B2F
+                PRINTFORMW 只有利用荒漠的掩护进行无休止的夜袭与破坏，才能让帝国庞大的军队在这里流尽最后一滴血。
+                RESETCOLOR
+                PRINTFORMW
+                PRINTBUTTON "[融入黑夜！让荒漠吞噬西班牙人的远征军！！]", 0
+                PRINTFORMW
+                INPUT
+
+            ENDIF
+
+            IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 静叶
+
+                SETCOLOR 0x8B0000
+                PRINTFORML 科曼奇：1754，游牧的霸主
+                RESETCOLOR
+                PRINTFORM 控制着从德克萨斯到科罗拉多的广袤版图，
+                SETCOLOR 0x8B0000
+                PRINTFORM 科曼奇人
+                RESETCOLOR
+                PRINTFORMW 曾凭借无与伦比的骑射战术建立起令人战栗的霸权。
+                PRINTFORM 但随着
+                SETCOLOR 0xff0000
+                PRINTFORM 英国
+                RESETCOLOR
+                PRINTFORM 和
+                SETCOLOR 0x00007f
+                PRINTFORM 法国
+                RESETCOLOR
+                PRINTFORMW 殖民者从东面带来大量的制式火器，科曼奇的冷兵器骑兵在正面冲锋中面临着极大的杀伤。
+                PRINTFORMW 曾经的猎场正在被农田与要塞切割，传统的武力压制正在逐渐失效。
+                SETCOLOR 0x8B0000
+                PRINTFORMW 必须主动出击夺取白人的火器库，用更加血腥的掠夺维持这片土地上的绝对统治。
+                RESETCOLOR
+                PRINTFORMW
+                PRINTBUTTON "[箭雨与火枪齐射！碾碎一切挑战霸权者！！]", 0
+                PRINTFORMW
+                INPUT
+
+            ENDIF
+			
+			
+		ENDIF
+
+        ENDIF
+    ENDIF
+
+
+
+

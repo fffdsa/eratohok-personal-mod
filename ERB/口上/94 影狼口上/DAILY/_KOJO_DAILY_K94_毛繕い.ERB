@@ -1,0 +1,275 @@
+﻿@KOJO_DAILY_K94_KAGEROU_GROOMING_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K94_KAGEROU_GROOMING_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K94_KAGEROU_GROOMING_DECISION(对象)
+#DIM 对象
+
+;主人公はペニスがあること
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K94_KAGEROU_GROOMING_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K94_KAGEROU_GROOMING(对象)
+#DIM 对象
+
+PRINTFORMW 一进休息室，影狼就在补毛
+;TranslatedMark 休憩室に入ると影狼が毛缮いをしていた
+PRINTFORMW 大尾巴上小心地梳着
+;TranslatedMark 大きな尻尾に丁宁にブラッシングをかけている
+;SHOW_IMAGE ai_k94_e4_1
+CALL SHOW_IMAGE("ai_k94_e4_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「～～～♪」
+IF IS_SLAVE(对象)
+	PRINTFORMW 「…？啊！主人，早上好」
+	;TranslatedMark 「…？あっ！ご主人样、おはようございます」
+	PRINTFORMW 她一发现你就急忙从沙发上站了起来
+	;TranslatedMark 彼女はあなたに气づくと慌ててソファから立ち上がった
+	PRINTFORMW 怎么办？
+	;TranslatedMark どうしよう？
+	CALL ASK_YN("给她理毛" ,"装出满不在乎的样子")
+	IF RESULT == 1
+		PRINTFORMW 她提心吊胆地再次坐在沙发上
+		;TranslatedMark 气にしない样に言うと彼女はおずおずと再びソファに座った
+		PRINTFORMW 有时会一边视线投向坐在对面的你一边继续刷头发
+		;TranslatedMark 向かいに座ったあなたに时折视线を送りながらブラッシングを续けた
+		PRINTFORMW …无所事事地看着她补发度过了平静的时光
+		;TranslatedMark …何をするでもなく彼女の毛缮いを眺め穏やかな时间を过ごした
+	ELSEIF RESULT == 0
+		IF KDVAR:对象:影狼_ブラッシング == 1
+			PRINTFORMW 隔了好久又刷了一次头发
+			;TranslatedMark 久しぶりにまたブラッシングをしてやる事にした
+			PRINTFORMW 她很客气，但是很高兴地伸出了尾巴
+			;TranslatedMark 彼女は远虑がちに、しかし嬉しそうに尻尾を差し出してきた
+		ELSE
+			PRINTFORMW 好像打扰了
+			;TranslatedMark どうやら邪魔をしてしまったらしい
+			PRINTFORMW 本想离开，却突然想到要给他修补一下头发
+			;TranslatedMark 立ち去ろうかと思ったが、ふと毛缮いをしてやろうと思いついた
+			PRINTFORMW 「哎！哦，主人特意来了？」
+			;TranslatedMark 「えっ！ご、ご主人样がわざわざ？」
+			PRINTFORMW 「不，不！怎么会给人添麻烦…嗯…」
+			;TranslatedMark 「い、いいえ！そんな迷惑だなんて…はいっ…」
+			PRINTFORMW 影狼对你的提议感到困惑，但不久还是提心吊胆地拿出了刷子
+			;TranslatedMark あなたの申し出に影狼は户惑っていたが、やがておずおずとブラシを差し出した
+			PRINTFORMW 轻轻抚摸着你膝盖上那略显客气的大尾巴
+			;TranslatedMark あなたの膝の上に远虑がちにおかれた大きな尻尾を轻く抚でる
+			PRINTFORMW 「嗯…！」
+			;TranslatedMark 「んっ…！」
+			PRINTFORMW 她的喉咙里露出了微微紧张的气息
+			;TranslatedMark 彼女の喉から、微かに紧张した样な吐息が漏れた
+			PRINTFORMW 为了不受伤，温柔地慢慢地，像抚摸一样给你刷头发
+			;TranslatedMark 伤つけない样に优しくゆっくりと、抚でる样にブラッシングをしてやる
+			PRINTFORMW 「嗯…嗯……嗯…」
+			;TranslatedMark 「んんっ…んっ……ふぅん…」
+			PRINTFORMW 有时会感到她颤抖的吐息渐渐散开
+			;TranslatedMark 时折身体を震わせる彼女の吐息が徐々にほぐれていくのを感じる
+			PRINTFORMW 「诶？啊，是的！…心情很好」
+			;TranslatedMark 「えっ？あ、はい！…气持ち、いいです」
+			PRINTFORMW 问起情况，她微微露出笑容回答
+			;TranslatedMark 具合を寻ねると彼女は微かに笑颜を见せて应えた
+			KDVAR:对象:影狼_ブラッシング = 1
+		ENDIF
+		PRINTFORMW …虽然没有特别的交谈，但过了很长一段时间只有两个人的平静时光
+		;TranslatedMark …特に言叶も交わさなかったが、しばしの间二人きりの穏やかな时间を过ごせた
+		CFLAG:对象:好感度 += 40 + RAND:320
+	ENDIF
+ELSEIF IS_LOVER(对象)
+	PRINTFORMW 「…？啊，%ANAME(MASTER)%，早上好」
+	;TranslatedMark 「…？あら、%ANAME(MASTER)%、おはよう」
+	PRINTFORMW 她一发觉你，就莞尔一笑挥手来
+	;TranslatedMark 彼女はあなたに气づくとにっこりと笑って手を振って来た
+	PRINTFORMW 「这个？补毛吧…不定期做的话，就会闹得一塌糊涂」
+	;TranslatedMark 「これ？毛缮いよ…定期的にやらないとすぐぼわぼわになっちゃうの」
+	PRINTFORMW 她带着有些厌烦的表情在尾巴上刷了刷
+	;TranslatedMark ややうんざりした样な表情で彼女は尻尾にブラシをかける
+	PRINTFORMW 「难道有兴趣吗？…那么，那试试看吧？」
+	;TranslatedMark 「もしかして兴味ある？…じゃ、じゃあ、やってみる？」
+	PRINTFORMW 她注意到了你的视线，连同提案一起给了我刷子
+	;TranslatedMark あなたの视线に气づいた彼女から提案と共にブラシを差し出された
+	PRINTFORMW 怎么办？
+	;TranslatedMark どうしよう？
+	CALL ASK_YN("给她理毛" ,"谢绝")
+	IF RESULT == 1
+		PRINTFORMW 不想因为不习惯的事情而受伤
+		;TranslatedMark 惯れない事で伤つけたりしたくはない
+		PRINTFORMW 「是的」
+		;TranslatedMark 「そう」
+		PRINTFORMW 你客气了，她略带遗憾地嘟囔着
+		;TranslatedMark あなたが远虑すると彼女は少し残念そうに呟いた
+		PRINTFORMW …在她刷完头发之前，一起享受了无聊的对话
+		;TranslatedMark …彼女がブラッシングを终えるまで、共にたわいない会话を乐しんだ
+		CFLAG:对象:好感度 += 20 + RAND:160
+	ELSEIF RESULT == 0
+		IF KDVAR:对象:影狼_ブラッシング == 1
+			PRINTFORMW 决定再让我做一次
+			;TranslatedMark 再びやらせてもらう事にした
+			PRINTFORMW 她莞尔一笑，就坐在你的旁边，递出尾巴和刷子
+			;TranslatedMark 彼女はにっこりと笑うとあなたの邻に座り、尻尾とブラシを差し出してきた
+		ELSE
+			PRINTFORMW 从以前开始就对那只尾巴很感兴趣，当然决定让它来做了
+			;TranslatedMark 以前からあの尻尾には兴味があった、もちろんやらせてもらう事にした
+			PRINTFORMW 「嘿嘿，温柔一点吧？」
+			;TranslatedMark 「えへへ、优しくしてね？」
+			PRINTFORMW 你一答应她，她就高兴地递来了笑刷
+			;TranslatedMark あなたが引き受けると彼女は嬉しそうに笑いブラシを渡してきた
+			PRINTFORMW 坐在她的旁边，抚摸着伸到膝盖上的大尾巴
+			;TranslatedMark 彼女の邻に座り、膝の上に差し出された大きな尻尾を抚でてやる
+			PRINTFORMW 「啊啊…喂，不能突然用手碰，会吓一跳的」
+			;TranslatedMark 「ぁんっ…い、いきなり手で触っちゃダメ、びっくりするから」
+			PRINTFORMW 向抗议的她道歉，温柔地开始刷
+			;TranslatedMark プンプンと抗议する彼女に谢り、优しくブラッシングを开始する
+			PRINTFORMW 好好修剪的尾巴轻飘飘地抚摸着也很舒服
+			;TranslatedMark よく手入れされている尻尾はふわふわで抚でていても心地よかった
+			PRINTFORMW 「嗯，是的，马马虎虎…很擅长哦」
+			;TranslatedMark 「んっ、そう、そこそこ…上手よ」
+			PRINTFORMW 她也不时地抖着身子，舒舒服服地吐气
+			;TranslatedMark 彼女も时折身体を震わせながら心地よさそうに息を吐く
+			PRINTFORMW 「嗯，这个好啊…从现在开始，给我吧？」
+			;TranslatedMark 「んー、これいいわね…えへへ、これからもやってもらおうかしら？」
+			PRINTFORMW 她笑着提议的尾巴在膝盖上轻轻摇动
+			;TranslatedMark ニコニコと笑いながら提案する彼女の尻尾は膝の上でゆらゆらと摇れていた
+			KDVAR:对象:影狼_ブラッシング = 1
+		ENDIF
+		PRINTFORMW …一边刷头发一边和她闲聊，享受了平静的时间
+		;TranslatedMark …ブラッシングをしながら彼女とたわいない会话を交わし、穏やかな时间を乐しんだ
+		CFLAG:对象:好感度 += 40 + RAND:320
+	ENDIF
+ELSEIF CFLAG:对象:好感度 >= 1000
+	PRINTFORMW 她一发现你，就嗤嗤地笑着催促坐在旁边
+	;TranslatedMark 彼女はあなたに气づくとニコッと笑って邻に座る样に促してきた
+	PRINTFORMW 你也一边和她打招呼一边坐在沙发上
+	;TranslatedMark あなたもまた彼女に挨拶をしながらソファに腰かけさせてもらった
+	PRINTFORMW 聊一会儿天气政治
+	;TranslatedMark しばらく天气や政治の话など适当な世间话をする
+	PRINTFORMW 在这期间，影狼继续用手臂摆动着，继续刷着
+	;TranslatedMark その间も影狼は腕を动かし续けブラッシングを续けていた
+	PRINTFORMW 「…那样盯着看，怎么了？」
+	;TranslatedMark 「…そんなにじっと见つめて、どうかした？」
+	PRINTFORMW 不由得被她的尾巴吸引住了眼睛，结果被她吓了一跳
+	;TranslatedMark ついつい彼女の尻尾に目を夺われていたら彼女に讶しがられた
+	PRINTFORMW 「难道你在意吗？」
+	;TranslatedMark 「もしかして气になるの？」
+	PRINTFORMW 你一肯定，她就羞答答地耸起耳朵来
+	;TranslatedMark あなたが肯定すると彼女はどこか耻ずかしそうな表情で耳をピクピクさせた
+	PRINTFORMW 「…那么，你也试着刷一下吗？」
+	;TranslatedMark 「…じゃあ、あなたもブラッシングやってみる？」
+	PRINTFORMW 提心吊胆地递出刷子
+	;TranslatedMark おずおずとブラシが差し出される
+	PRINTFORMW 怎么办？
+	;TranslatedMark どうしよう？
+	CALL ASK_YN("让我做" ,"算了吧")
+	IF RESULT == 1
+		PRINTFORMW 不想因为不习惯的事情而受伤
+		;TranslatedMark 惯れない事で伤つけたりしたくはない
+		PRINTFORMW 「是的」
+		;TranslatedMark 「そう」
+		PRINTFORMW 你客气了，她就这么说了，又刷回去了
+		;TranslatedMark あなたが远虑すると彼女はそれだけ告げてブラッシングに戻った
+		PRINTFORMW …那之后，偶尔聊天的时间过得很慢
+		;TranslatedMark …その后は时折世间话をする程度の缓やかな时间が过ぎていった
+		CFLAG:对象:好感度 += 20 + RAND:160
+	ELSEIF RESULT == 0
+		IF KDVAR:对象:影狼_ブラッシング == 1
+			PRINTFORMW 决定再让我做一次
+			;TranslatedMark またやらせてもらう事にした
+			PRINTFORMW 她好像很高兴似的摇着尾巴
+			;TranslatedMark 彼女はどことなく嬉しそうに尻尾を摇らしていた
+		ELSE
+			PRINTFORMW 好容易才决定让我做
+			;TranslatedMark 折角なのでやらせてもらう事にした
+			PRINTFORMW 「不能太强大哦？」
+			;TranslatedMark 「あんまり强くしちゃだめよ？」
+			PRINTFORMW 你的尾巴有点害羞
+			;TranslatedMark 彼女は少し耻ずかしそうにしながら尻尾をあなたの膝の上にのせてきた
+			PRINTFORMW 直接接触后会软绵绵的，比看起来更重
+			;TranslatedMark 直接触れてみるとふわりと柔らかく见た目以上に重量がある
+			PRINTFORMW 小心别弄伤了，慢慢地刷上去
+			;TranslatedMark 伤つけないように气を使いながらゆっくりとブラシをかけてやる
+			PRINTFORMW 「嗯，对了对了…那种感觉」
+			;TranslatedMark 「ん、そうそう…そんな感じ」
+			PRINTFORMW 大概是无意识的吧，她的喉咙里微微吐出了气息
+			;TranslatedMark 恐らく无意识にだろう、彼女の喉から微かに吐息が漏れた
+			PRINTFORMW 「意外的很厉害呢，你以前养过宠物吗？」
+			;TranslatedMark 「意外と上手ね、以前ペットを饲ってたことあるの？」
+			PRINTFORMW 「啊，不能碰根哦…因为真的很敏感很害羞」
+			;TranslatedMark 「あ、付け根は触っちゃだめよ…本当に敏感で耻ずかしいから」
+			PRINTFORMW 在回应她的要求的同时，继续细心地刷
+			;TranslatedMark 彼女の注文に应えながら入念にブラッシングを续けた
+			KDVAR:对象:影狼_ブラッシング = 1
+		ENDIF
+		PRINTFORMW …两个人一边聊着无聊的话题，一边度过了平静的时间
+		;TranslatedMark …二人でたわいない会话を交わしながら、穏やかな时间を过ごした
+		CFLAG:对象:好感度 += 30 + RAND:240
+	ENDIF
+ELSE
+	PRINTFORMW 她瞥了你一眼，就又刷回去了
+	;TranslatedMark 彼女は入ってきたあなたを一瞥だけするとブラッシングに戻った
+	PRINTFORMW 怎么办？
+	;TranslatedMark どうしよう？
+	CALL ASK_YN("打声招呼" ,"离开")
+	IF RESULT == 1
+		PRINTFORMW 打扰了也不好
+		;TranslatedMark 邪魔をしても恶い
+		PRINTFORMW 你离开了休息室
+		;TranslatedMark あなたは休憩室を后にした
+	ELSEIF RESULT == 0
+		PRINTFORMW 「啊，你好」
+		;TranslatedMark 「えぇ、こんにちは」
+		PRINTFORMW 你一叫她，她就轻声答应了
+		;TranslatedMark あなたが声をかけると彼女は轻く返答をしてきた
+		PRINTFORMW 看来不碍事
+		;TranslatedMark どうやらお邪魔では无い样だ
+		PRINTFORMW 你坐在她对面的沙发上
+		;TranslatedMark あなたは彼女の向かいのソファに腰を挂けた
+		PRINTFORMW 「………？怎么了？」
+		;TranslatedMark 「………？どうかした？」
+		PRINTFORMW 望着她修补毛发的样子，我感到很惊讶
+		;TranslatedMark 毛缮いする彼女の样子を眺めていたら讶しがられた
+		PRINTFORMW 慌慌张张地回答说没什么
+		;TranslatedMark 慌てて何でもないと返す
+		PRINTFORMW 「…我告诉你，我不会让你碰的」
+		;TranslatedMark 「…言っておくけど、触らせないからね」
+		PRINTFORMW 她突然把尾巴藏起来，用湿漉漉的眼睛盯着你
+		;TranslatedMark 彼女はサッと尻尾を隐すとジトッとした目であなたを见つめてきた
+		PRINTFORMW 虽然没有那样的打算，但好像让人误解了
+		;TranslatedMark そんなつもりはなかったが误解させてしまった样だ
+		PRINTFORMW 她辩解说你没有这个意思，又重新刷了一遍
+		;TranslatedMark あなたがそんなつもりはないと弁解すると彼女は再びブラッシングを再开した
+		PRINTFORMW …那之后，偶尔聊天的时间过得很慢
+		;TranslatedMark …その后は时折世间话をする程度の缓やかな时间が过ぎていった
+		CFLAG:对象:好感度 += 10 + RAND:80
+	ENDIF
+ENDIF
+
+RETURN 1
+
+

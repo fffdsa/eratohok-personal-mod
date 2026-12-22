@@ -1,0 +1,117 @@
+﻿@KOJO_DAILY_K9_AFTER_REMILLIAS_INVITATION_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K9_AFTER_REMILLIAS_INVITATION_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K9_AFTER_REMILLIAS_INVITATION_DECISION(对象)
+#DIM 对象
+#DIM レミリア
+レミリア = NAME_TO_CHARA("レミリア")
+
+
+SIF IS_SLAVE(对象) || IS_LOVER(对象)
+	RETURN 0
+
+;一回きり
+SIF KDVAR:对象:咲夜_主の客は
+	RETURN 0
+
+;レミリアからの劝诱をこなしている
+SIF KDVAR:レミリア:レミリア_レミリアからの劝诱 != 1
+	RETURN 0
+
+;红魔馆メンバー
+SIF GROUPMATCH(CSTR:MASTER:99, "レミリア", "パチュリー", "美铃", "小恶魔", "フランドール")
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0) && CHECK_KOJO_DAILY_HAPPEN(レミリア, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K9_AFTER_REMILLIAS_INVITATION_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K9_AFTER_REMILLIAS_INVITATION(对象)
+#DIM 对象
+#DIM レミリア
+レミリア = NAME_TO_CHARA("レミリア")
+;面识を得る
+CFLAG:对象:面识 = 1
+
+PRINTFORMW 「啊，%ANAME(MASTER)%。稍微好一点吗」
+;TranslatedMark 「ああ、%ANAME(MASTER)%。少しいいかしら」
+PRINTFORML %ANAME(对象)%来访房间
+;TranslatedMark %ANAME(对象)%が部屋を访ねてきた
+PRINTFORMW 「我在听你说，你是接受了小姐的邀请吧？欢迎来到红魔馆」
+;TranslatedMark 「话は闻いてるわ、お嬢样の诱いを受けたそうね？　ようこそ、红魔馆へ」
+PRINTFORMW 「在那个时候，有一个重要的事情。不是什么坏事」
+;TranslatedMark 「それにあたって、一つ大事な话があるの。恶い话ではないわ」
+PRINTFORMW 「众所周知，我是大小姐的女仆。如果大小姐是的话，对我来说也是」
+;TranslatedMark 「ご存じの通り、私はお嬢样のメイド。お嬢样が是というなら、私にとっても是だわ」
+PRINTFORMW 「……也就是说，如果大小姐允许了我的身体，我也会原谅她」
+;TranslatedMark 「……それはつまり、お嬢样が身体を许されたなら、私も许す、ということでもある」
+PRINTFORMW 「和大小姐一样，你也可以喜欢我」
+;TranslatedMark 「お嬢样同样、私のことも、好きにしてくれていいわ」
+PRINTFORML 
+CALL ASK_YN("你清醒吗？", "就这么做吧")
+IF RESULT == 0
+	PRINTFORMW 「当然。我不会在玩或者是醉鬼的时候说的。虽然会重复，但是大小姐的所作所为就是我的所作所为」
+	;TranslatedMark 「もちろん。游びや醉狂で言ったりはしないわ。缲り返しになるけど、お嬢样のされることが、私のすること」
+	PRINTFORMW 「嘛，就是说大小姐想要%ANAME(MASTER)%，并且想把它连接起来」
+	;TranslatedMark 「ま、それだけお嬢样は%ANAME(MASTER)%を欲しがっていて、かつ系ぎ止めたがっているということよ」
+	PRINTFORML %ANAME(对象)%在踌躇的%ANAME(MASTER)%中露出了惊讶的表情
+	;TranslatedMark なおも踌躇する%ANAME(MASTER)%に、%ANAME(对象)%は呆れた颜を浮かべた
+	PRINTFORML 「……并不是只从义务感来说的哦？」
+	;TranslatedMark 「……别に、义务感だけから言ってるわけじゃないのよ？」
+	PRINTFORMW 「我也是一个独立的人。即使是大小姐，也不会把简单的操纵人偶放在身边吧」
+	;TranslatedMark 「私だって一人の独立した人间だわ。お嬢样だって、ただの操り人形を手元に置いたりはしないでしょうね」
+	PRINTFORMW 「……虽然不是大小姐，但我也觉得反正要做的话还是优秀的孩子比较好」
+	;TranslatedMark 「……お嬢样じゃないけど、私も、どうせ成すなら优秀な子のほうがいいってことよ」
+	PRINTFORMW 「怎么办，取决于%ANAME(MASTER)%。我的房间，你可以随便找我」
+	;TranslatedMark 「どうするかは、%ANAME(MASTER)%次第だけれど。私の部屋は、好きに访ねてくれていいから」
+	PRINTFORML 只说了一句，%ANAME(对象)%就离开了
+	;TranslatedMark 言うだけ言って、%ANAME(对象)%は立ち去った
+	PRINTFORML 之后，只剩下呆然的%ANAME(MASTER)%……
+	;TranslatedMark あとには、呆然とする%ANAME(MASTER)%が残されるばかりだった……
+ELSE
+	PRINTFORMW 「说得真快啊。对了对了，那样就可以了」
+	;TranslatedMark 「话が早いわね。そうそう、それでいいの」
+	PRINTFORMW 「这样就满足了，留在红魔馆，留下结果就足够了。因为你是为了那个才被叫来的」
+	;TranslatedMark 「それで满足して、红魔馆に残って、结果を残してくれたら十分。あなたはそのために呼ばれたんだから」
+	PRINTFORMW 「那你可以随便找我的房间。你可以从那边叫我」
+	;TranslatedMark 「それじゃ、私の部屋は好きに访ねてくれていいから。そっちから呼んでくれてもいいわ」
+	PRINTFORML 满意地点了点头，%ANAME(对象)%离开了
+	;TranslatedMark 满足气に颔くと、%ANAME(对象)%は立ち去った
+	PRINTFORML 过几天再叫他吧……
+	;TranslatedMark そのうちにでも呼んでやるとしよう……
+ENDIF
+
+CALL COLOR_PRINTW(@"%ANAME(对象)%の合意を得ました", カラー_注意)
+CFLAG:对象:从属度 = MAX(CFLAG:对象:从属度 + 500, 1000)
+CFLAG:对象:依存度 = MAX(CFLAG:对象:依存度 + 300, 500)
+TALENT:对象:合意 = 1
+TALENT:对象:チョロイン = 1
+KDVAR:对象:咲夜_主の客は = 1
+
+
+RETURN 1

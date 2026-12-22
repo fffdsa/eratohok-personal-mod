@@ -1,0 +1,332 @@
+﻿;-------------------------------------------------
+;「あてがう」の名称
+;-------------------------------------------------
+@SHOP_LIFE_NAME24
+RESULTS:0 '= "性贿赂"
+
+;-------------------------------------------------
+;「あてがう」の选择可否
+;-------------------------------------------------
+@SHOP_LIFE_CHECK24
+SIF CFLAG:MASTER:捕虏先
+	RETURN 0
+SIF !CFLAG:MASTER:所属
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「あてがう」でヤられる侧の选择可能キャラ存在判定
+;-------------------------------------------------
+@SHOP_LIFE_CHECKCHARA24(ARG:0)
+;主人公はダメ
+SIF ARG:0 == MASTER
+	RETURN 0
+;闺に呼ぶの选择可能キャラ存在判定
+CALL SHOP_LIFE_CHECKCHARA_NEYA(ARG:0)
+SIF RESULT && CFLAG:(ARG:0):慰安参加者
+	RETURN 2
+RETURN CHECK91(ARG:0, 2, RESULT)
+
+;-------------------------------------------------
+;「あてがう」であてがう先になる可否判定
+;　无限ループ回避のため性知识が必要
+;-------------------------------------------------
+@SHOP_LIFE_CHECKCHARA_SUB24(ARG:0)
+SIF CFLAG:(ARG:0):闺に呼ぶで选择中 && !CFLAG:(ARG:0):慰安参加者
+	RETURN 2
+
+LOCAL:0 = GET_RELATION(CFLAG:MASTER:所属, CFLAG:(ARG:0):所属)
+;捕虏でない、非主人公、同一势力or共斗势力、性知识1以上
+RETURN CHECK91(ARG:0, 2, ARG:0 != MASTER && !CFLAG:(ARG:0):捕虏先 && LOCAL:0 >= 3 && ABL:(ARG:0):性知识 > 0 && CFLAG:(ARG:0):行动不能状态 != 行动不能_临月)
+RETURN 0
+
+;-------------------------------------------------
+;「あてがう」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY24
+FLAG:据点フェイズページ = 1
+FLAG:夜这い = 0
+RETURN 0
+
+;-------------------------------------------------
+;「あてがう」の右カラムキャラリスト１のボタン（关数未指定なら选择中色なし表示）
+;-------------------------------------------------
+@SHOP_LIFE_LIST1_BUTTON24(ARG:0, ARG:1)
+;キャラ, 选择中カラー表示フラグ, ボタン番号に追加する数值, CHECKCHARAの戻り值
+CALL COLUMN_RIGHT_CHARALIST_BUTTON(ARG:0, CFLAG:(ARG:0):闺に呼ぶで选择中, SHOP_LIFE_LIST1_ADD_INPUT, ARG:1, 0, "TOP")
+RETURN 0
+
+;-------------------------------------------------
+;「あてがう」の右カラムキャラリスト２のボタン（关数未指定なら选择中色なし表示）
+;-------------------------------------------------
+@SHOP_LIFE_LIST2_BUTTON24(ARG:0, ARG:1)
+;キャラ, 选择中カラー表示フラグ, ボタン番号に追加する数值, CHECKCHARAの戻り值
+CALL COLUMN_RIGHT_CHARALIST_BUTTON(ARG:0, CFLAG:(ARG:0):慰安参加者, SHOP_LIFE_LIST2_ADD_INPUT, ARG:1, 0, "BUTTOM")
+RETURN 0
+
+;-------------------------------------------------
+;「あてがう」の右カラムキャラリストボタン（上）表示に追尾させる情报
+;　デフォルトの情报を表示しない场合はRETURN 1
+;-------------------------------------------------
+@SHOP_LIFE_BUTTON_ADD_TOP24(ARG:0)
+CALL SHOP_LIFE_BUTTON_ADD_BOTTOM_PRISONER(ARG:0)
+RETURN RESULT
+
+;-------------------------------------------------
+;「あてがう」の右カラムキャラリストボタン（上）表示に追尾させる情报
+;　デフォルトの情报を表示しない场合はRETURN 1
+;-------------------------------------------------
+@SHOP_LIFE_BUTTON_ADD_BOTTOM24(ARG:0)
+CALL SHOP_LIFE_BUTTON_ADD_TOP_PRISONER(ARG:0)
+RETURN RESULT
+
+
+;-------------------------------------------------
+;「あてがう」の右カラム表示处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY_SHOW24
+#DIM 选择人数
+#DIM あてがう先
+#DIM あてがわれる侧
+#DIM 最大人数
+
+最大人数 = MIN(CALC_SHOP_TIME() - SHOP_TIME, 8)
+选择人数 = 0
+あてがう先 = 0
+あてがわれる侧 = 0
+
+FOR LOCAL:0, 0, CHARANUM
+	;选择可能な条件を满たしているかどうか判定
+	RESULT = 0
+	IF CFLAG:(LOCAL:0):慰安参加者
+		选择人数 ++
+		あてがう先 ++
+	ENDIF
+	TRYCALLFORM SHOP_LIFE_CHECKCHARA{FLAG:据点フェイズ选择コマンド}(LOCAL:0)
+	IF RESULT == 1
+		;选择中の人数を数える
+		IF CFLAG:(LOCAL:0):闺に呼ぶで选择中
+			选择人数 ++
+			あてがわれる侧 ++
+			IF 选择人数 > 最大人数
+				CFLAG:(LOCAL:0):闺に呼ぶで选择中 = 0
+			ENDIF
+		ENDIF
+	ELSE
+		;条件を满たしていなければ强制的にＯＦＦ
+		CFLAG:(LOCAL:0):闺に呼ぶで选择中 = 0
+	ENDIF
+NEXT
+
+CALL COLUMN_RIGHT_TITLE("对象者选择", TOSTR(选择人数), TOSTR(最大人数), "人数", "避妊时需3,000")
+CALL COLUMN_RIGHT_PRINTL
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+
+IF あてがう先 > 0 && あてがわれる侧 > 0
+	PRINTBUTTON "[就这样决定]", 1
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM [就这样决定]
+	RESETCOLOR
+ENDIF
+
+PRINTPLAIN   
+IF FLAG:慰安避妊药
+	PRINTBUTTON "[有避孕]", 2
+ELSE
+	IF MONEY > 选择人数 * 3000
+		PRINTBUTTON "[无避孕]", 2
+	ELSE
+		SETCOLOR カラー_选择不可
+		PRINTPLAINFORM [无避孕]
+		RESETCOLOR
+	ENDIF
+ENDIF
+
+PRINTPLAIN   
+;说明文字由引擎补到 68 列(本行 = 12 + 2 + 8 + 2 + 68 = 92)，改文案不用数空格
+SETCOLOR カラー_注释
+PRINTFORM %"礼物↑和赠送对象↓合计必须选择2名", 68, LEFT%
+RESETCOLOR
+CALL COLUMN_RIGHT_PRINTL
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+
+;２段组キャラリスト上とページ移动
+;中栏角色行 = 78 列（感度 5 项 + 印记）
+CALL COLUMN_RIGHT_CHARALIST_TOP(1, 1, 78)
+;上段的翻页行：补到 92 列后打竖线，和别的行一致
+CALL COLUMN_RIGHT_PRINTL(64)
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+
+PRINTFORM 请选择要奉侍的角色（攻方）
+PRINTPLAIN   
+SIF 选择人数 >= 最大人数
+	SETCOLOR カラー_オレンジ
+;计数各占 3 格右对齐
+PRINTFORM (现在{选择人数, 3, RIGHT}/{最大人数, 3, RIGHT}人)
+RESETCOLOR
+;中栏 = 43 列（原 39 + 计数定宽 4）
+CALL COLUMN_RIGHT_PRINTL(43)
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+
+;２段组キャラリスト下とページ移动
+CALL COLUMN_RIGHT_CHARALIST_BOTTOM(1)
+
+RETURN 0
+
+;-------------------------------------------------
+;「あてがう」の右カラムボタン入力处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY_SUB24(ARG:0)
+;このメンバーで决定
+IF ARG:0 == 1
+	CALL DECIDE_ATEGAU_MEMBER()
+	SIF !RESULT
+		RETURN 0
+;避妊ありなし
+ELSEIF ARG:0 == 2
+	LOCAL:1 = 0
+	FOR LOCAL, 0, CHARANUM
+		SIF CFLAG:LOCAL:闺に呼ぶで选择中
+			LOCAL:1 ++
+	NEXT
+	SIF FLAG:慰安避妊药 || MONEY >= LOCAL:1 * 3000
+		FLAG:慰安避妊药 = !FLAG:慰安避妊药
+	RETURN 0
+ENDIF
+RETURN 0
+
+;-------------------------------------------------
+;「あてがう」のリスト１入力处理
+;-------------------------------------------------
+@SHOP_LIFE_USERSHOP24(ARG:0)
+;参加キャラの数を数える
+LOCAL:5 = 0
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):闺に呼ぶで选择中 || CFLAG:(LOCAL:0):慰安参加者
+		LOCAL:5 ++
+	ENDIF
+NEXT
+IF !CFLAG:(ARG:0):慰安参加者 && (CFLAG:(ARG:0):闺に呼ぶで选择中 || LOCAL:5 < MIN(CALC_SHOP_TIME() - SHOP_TIME, 8))
+	;调教参加フラグを反转
+	CFLAG:(ARG:0):闺に呼ぶで选择中 = !CFLAG:(ARG:0):闺に呼ぶで选择中
+	LOCAL:5 += CFLAG:(ARG:0):闺に呼ぶで选择中 == 0 ? -1 # 1
+	SIF FLAG:慰安避妊药 && LOCAL:5 * 3000 > MONEY
+		FLAG:慰安避妊药 = 0
+ENDIF
+RETURN 0
+
+;-------------------------------------------------
+;「あてがう」のリスト２入力处理
+;-------------------------------------------------
+@SHOP_LIFE_USERSHOP_SUB24(ARG:0)
+;参加キャラの数を数える
+LOCAL:5 = 0
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):闺に呼ぶで选择中 || CFLAG:(LOCAL:0):慰安参加者
+		LOCAL:5 ++
+	ENDIF
+NEXT
+IF !CFLAG:(ARG:0):闺に呼ぶで选择中 && (CFLAG:(ARG:0):慰安参加者 || LOCAL:5 < MIN(CALC_SHOP_TIME() - SHOP_TIME, 8))
+	;调教参加フラグを反转
+	CFLAG:(ARG:0):慰安参加者 = !CFLAG:(ARG:0):慰安参加者
+	LOCAL:5 += CFLAG:(ARG:0):慰安参加者 == 0 ? -1 # 1
+	SIF FLAG:慰安避妊药 && LOCAL:5 * 3000 > MONEY
+		FLAG:慰安避妊药 = 0
+ENDIF
+RETURN 0
+
+;-------------------------------------------------
+;「あてがう」の右カラムボタン入力处理本体
+;-------------------------------------------------
+@DECIDE_ATEGAU_MEMBER()
+#DIM あてがう先
+#DIM あてがわれる侧
+#DIM 参加人数
+
+あてがう先 = 0
+あてがわれる侧 = 0
+参加人数 = 0
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):闺に呼ぶで选择中 || CFLAG:(LOCAL:0):慰安参加者
+		CFLAG:(LOCAL:0):调教参加フラグ  = 1
+		CFLAG:(LOCAL:0):强制友好化 = 1
+		IF CFLAG:(LOCAL:0):闺に呼ぶで选择中
+			あてがわれる侧 ++
+			CFLAG:(LOCAL:0):闺に呼ぶで选择中 = 0
+		ELSE
+			あてがう先 ++
+		ENDIF
+		IF FLAG:慰安避妊药
+			PRINTFORML %ANAME(LOCAL:0)%服用了避孕药
+			CFLAG:(LOCAL:0):避妊药残ターン += 1
+			;MONEY -= 3000
+			CALL ADD_MONEY(-1*(3000))
+		ENDIF
+		参加人数 ++
+	ENDIF
+NEXT
+IF あてがわれる侧 == 0 || あてがう先 == 0
+	;参加キャラがいないなら处理せず0を返す
+	RETURN 0
+ENDIF
+
+;START_TRAIN_COMMONでSHOP_TIMEが+1されるので、それをひいておく
+SHOP_TIME --
+
+SHOP_TIME += 参加人数
+
+FLAG:慰安モード = 2
+ITEM:A_跳蛋 = 1
+ITEM:A_振动棒 = 1
+ITEM:A_肛用振动棒 = 1
+ITEM:A_穿戴式假阴茎 = 1
+ITEM:A_飞机杯 = 1
+ITEM:A_阴蒂夹 = 1
+ITEM:A_乳头夹 = 1
+ITEM:A_麻药 = 99
+ITEM:A_绳 = 1
+ITEM:A_鞭 = 1
+ITEM:A_眼罩 = 1
+ITEM:A_口枷 = 1
+ITEM:A_鼻勾 = 1
+ITEM:A_马克笔 = 1
+ITEM:A_润滑液 = 99
+ITEM:A_避孕套 = 99
+ITEM:A_媚药 = 99
+ITEM:A_排卵诱发剂 = 99
+ITEM:A_桃源香 = 99
+ITEM:A_精力超群丸 = 99
+
+FLAG:调教モード = 7
+
+;ウフフフラグをONに
+FLAG:ウフフフラグ = 1
+
+;--信仰--触发调教的类型 0=会见 1=调教俘虏 2=侍寝 3=夜袭  4=慰安民众 5=留宿 6=性贿赂
+MIRACLE_LUST_TRAIN_FORM = 6
+;--信仰--玩家制造色欲调教事件变量赋值--
+MIRACLE_LUST_TRAIN_TARGET:0 = 0 ;人数初始化
+MIRACLE_LUST_TRAIN_MAIN = MASTER
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):调教参加フラグ
+		MIRACLE_LUST_TRAIN_TARGET:0 ++ ;调教人数增加
+		MIRACLE_LUST_TRAIN_TARGET:(MIRACLE_LUST_TRAIN_TARGET:0) = LOCAL:0 ;调教参与者记录
+		MIRACLE_LUST_PRE_FALL:(MIRACLE_LUST_TRAIN_TARGET:0) = MIRACLE_FALLCOUNT(LOCAL:0) ;调教前陷落代码,函数在 祷告_践行教义事件.ERB
+		MIRACLE_LUST_PRE_MAKELOVE:(MIRACLE_LUST_TRAIN_TARGET:0) = TALENT:(LOCAL:0):合意 ;调教前是否取得对象合意
+		MIRACLE_LUST_PRE_LIKE:(MIRACLE_LUST_TRAIN_TARGET:0) = CFLAG:(LOCAL:0):好感度 ;调教前对象好感度
+		MIRACLE_LUST_PRE_TRUST:(MIRACLE_LUST_TRAIN_TARGET:0) = CFLAG:(LOCAL:0):依存度 ;调教前对象依存度
+		MIRACLE_LUST_PRE_BELONG:(MIRACLE_LUST_TRAIN_TARGET:0) = CFLAG:(LOCAL:0):从属度 ;调教前对象从属度
+		MIRACLE_LUST_PRE_CONTROL:(MIRACLE_LUST_TRAIN_TARGET:0) = CFLAG:(LOCAL:0):支配度 ;调教前对象支配度
+	ENDIF
+NEXT
+;--信仰--结束--
+
+;行动开始时の共通处理
+CALL START_TRAIN_COMMON
+RETURN 1
+

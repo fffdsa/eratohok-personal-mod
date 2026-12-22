@@ -1,0 +1,138 @@
+﻿@KOJO_DAILY_K24_NOTICE_FROM_INSECT_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K24_NOTICE_FROM_INSECT_RATE(对象)
+#DIM 对象
+RETURN 40
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K24_NOTICE_FROM_INSECT_DECISION(对象)
+#DIM 对象
+
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+SIF MAX(CFLAG:对象:好感度, CFLAG:对象:从属度) < 500
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K24_NOTICE_FROM_INSECT_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K24_NOTICE_FROM_INSECT(对象)
+#DIM 对象
+IF ABL:对象:欲望 >= 3 && IS_FALLEN(对象) && HAS_PENIS(MASTER)
+	SELECTCASE IFRAND("0, 1", 1, "2", !VIRGIN(对象))
+		CASE 0
+			;(画像パッチ)
+			;SHOW_IMAGE ai_k24_e1_1
+			CALL SHOW_IMAGE("ai_k24_e1_1", 3200, "left")
+			;SHOW_IMAGE_END
+			CALL 画像表示(对象, 2, 1)
+			PRINTFORMW 「咻唔……啾噜、啊、早上好、%ANAME(MASTER)%♥」
+			;TranslatedMark 「んふ……ちゅぷ、あ、おはよ、%ANAME(MASTER)%♥」
+			PRINTFORMW 「这是昆虫通知服务哦……唔呜」
+			;TranslatedMark 「虫の知らせサービスで起こしに来たよ……んぷ」
+			PRINTFORMW 张开眼睛后、看见%ANAME(对象)%用口舔着%ANAME(MASTER)%的肉棒
+			;TranslatedMark 目觉めると、%ANAME(对象)%が口で%ANAME(MASTER)%のモノをしゃぶっていた
+			PRINTFORMW %ANAME(MASTER)%释放出精液后、%ANAME(对象)%轻轻地低鸣着将精液全部喝光了
+			;TranslatedMark %ANAME(MASTER)%がこらえきれずに精を放つと、%ANAME(对象)%は小さく喉を鸣らして饮み干していった
+			;(画像パッチ)
+			CALL 画像表示(对象, 2, 2)
+			PRINTFORMW 「嗯……谢谢款待。早上就射得满满了呢」
+			;TranslatedMark 「んくぅ……ごちそうさま。朝から一杯出たね」
+			PRINTFORMW 「那么、今日也一起加油吧♥」
+			;TranslatedMark 「じゃ、今日も一日顽张ろうね♥」
+			CALL FUCK(对象, "欲望, 奉仕, 性技, 精爱, 口淫", "接吻丧失", GET_SPERM_ID("不明"), @"%ANAME(MASTER)%的肉棒", "", "", "和奸")
+			;TranslatedMark 对象, "欲望, 奉仕, 性技, 精爱, 口淫", "キス丧失", GET_SPERM_ID("不明"), @"%ANAME(MASTER)%のペニス", "", "", "和奸"
+			CALL FUCK(MASTER, "欲望, Ｃ, 射精")
+		CASE 1
+			;(画像パッチ)
+			;SHOW_IMAGE ai_k24_e1_2
+			CALL SHOW_IMAGE("ai_k24_e1_2", 3200, "left")
+			;SHOW_IMAGE_END
+			CALL 画像表示(对象, 2, 1)
+			PRINTFORMW 「啊哈……嗯、啊、%ANAME(MASTER)%、早上好♥」
+			;TranslatedMark 「あはっ……んっ、あ、%ANAME(MASTER)%、おはよ♥」
+			PRINTFORMW 「这是昆虫通知服务哦……啊♥」
+			;TranslatedMark 「虫の知らせサービスで起こしに来たよ……あんっ♥」
+			PRINTFORMW 张开眼睛后、看见%ANAME(对象)%骑在%ANAME(MASTER)%身上、阴部紧紧贴着肉棒
+			;TranslatedMark 目觉めると、%ANAME(对象)%が%ANAME(MASTER)%の上に乘り、秘唇をペニスにこすりつけていた
+			PRINTFORMW %ANAME(MASTER)%在%ANAME(对象)%体内释放出精液时、%ANAME(对象)%的身体轻轻地发颤
+			;TranslatedMark %ANAME(MASTER)%がこらえきれずに精を放つと、%ANAME(对象)%は小さく背を震わせた
+			;(画像パッチ)
+			CALL 画像表示(对象, 2, 2)
+			PRINTFORMW 「啊哈……！　哼哼、射得满满的……」
+			;TranslatedMark 「あはぁっ……！　ふふ、いっぱい射精たねぇ……」
+			PRINTFORMW 「那么、今日也加油吧♥」
+			;TranslatedMark 「それじゃ、今日も一日がんばろっか♥」
+			CALL FUCK(对象, "欲望, Ｃ, 奉仕, 性技, 精爱")
+		CASE 2
+			;(画像パッチ)
+			;SHOW_IMAGE ai_k24_e1_3
+			CALL SHOW_IMAGE("ai_k24_e1_3", 3200, "left")
+			;SHOW_IMAGE_END
+			CALL 画像表示(对象, 2, 1)
+			PRINTFORMW 「啊……哈……嗯……啊、早上好、%ANAME(MASTER)%♥」
+			;TranslatedMark 「あっ……はぁっ……くぅん……あ、おはよ、%ANAME(MASTER)%♥」
+			PRINTFORMW 「这是昆虫通知服务哦……嗯♥」
+			;TranslatedMark 「虫の知らせサービスで起こしに来たよ……んっ♥」
+			PRINTFORMW 张开眼睛后、看见%ANAME(对象)%在%ANAME(MASTER)%身上摇动自己的腰
+			;TranslatedMark 目觉めると、%ANAME(对象)%が%ANAME(MASTER)%の上で腰を振っていた
+			PRINTFORMW 「啊哈、变大了……可以哦、射在里面吧♥」
+			;TranslatedMark 「あは、膨らんできたっ……いいよ、ナカに射精してぇっ♥」
+			PRINTFORMW 听到这样可爱的请求后%ANAME(MASTER)%在里面放出满满的精液、同时%ANAME(对象)%向后仰身高潮了
+			;TranslatedMark 可爱らしい恳愿に%ANAME(MASTER)%がこらえきれず精を放つと、%ANAME(对象)%は背を反らして绝顶した
+			;(画像パッチ)
+			CALL 画像表示(对象, 2, 2)
+			PRINTFORMW 「啊哈……咿！　哈……肚子里满满的……」
+			;TranslatedMark 「あはぁっ……ッ！　はぁ……お腹の中いっぱい……」
+			PRINTFORMW 「今日也一起、加油吧……♥」
+			;TranslatedMark 「今日も一日、顽张ろうね……♥」
+			CALL FUCK(对象, "欲望, Ｖ, 奉仕, 性技, 精爱, Ｖ性交", "膣内射精, 处女丧失", GET_ID(MASTER), "", ANAME(MASTER), "", "和奸")
+			CALL FUCK(MASTER, "欲望, Ｃ, 射精, Ｖ插入", "童贞丧失", GET_SPERM_ID("不明"), "", "", @"%ANAME(对象)%的膣穴")
+			;TranslatedMark MASTER, "欲望, Ｃ, 射精, Ｖ插入", "童贞丧失", GET_SPERM_ID("不明"), "", "", @"%ANAME(对象)%の膣"
+	ENDSELECT
+	CFLAG:对象:好感度 += 100
+	CFLAG:对象:依存度 += 50
+	RETURN 1
+ENDIF
+
+
+;(画像パッチ)
+;SHOW_IMAGE ai_k24_e1_4
+CALL SHOW_IMAGE("ai_k24_e1_4", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 1, 2)
+PRINTFORMW 「早上好、%ANAME(MASTER)%！」
+;TranslatedMark 「おはよう、%ANAME(MASTER)%！」
+PRINTFORMW 正在睡觉的%ANAME(MASTER)%、被%ANAME(对象)%叫醒了
+;TranslatedMark 眠っていた%ANAME(MASTER)%を、%ANAME(对象)%が起こしに来た
+PRINTFORMW 「这是昆虫通知服务哦。来叫醒迟起床的人了」
+;TranslatedMark 「虫の知らせサービスだよ。お寝坊さんのことは起こしてあげる」
+PRINTFORMW 「那么、今日也一起加油吧！」
+;TranslatedMark 「じゃ、今日も一日顽张ろうね！」
+
+CFLAG:对象:好感度 += 10
+
+RETURN 1

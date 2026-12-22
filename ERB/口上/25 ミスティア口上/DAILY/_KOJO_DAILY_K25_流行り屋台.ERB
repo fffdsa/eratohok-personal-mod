@@ -1,0 +1,145 @@
+﻿@KOJO_DAILY_K25_UNAGI_STALL_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K25_UNAGI_STALL_RATE(对象)
+#DIM 对象
+RETURN 50
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K25_UNAGI_STALL_DECISION(对象)
+#DIM 对象
+;カルテットと天敌はだめ
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("大妖精"), NAME_TO_CHARA("チルノ"), NAME_TO_CHARA("リグル"), NAME_TO_CHARA("幽幽子"))
+	RETURN 0
+
+SIF GET_COUNTRY_BOSS(CFLAG:对象:所属) == 对象
+	RETURN 0
+
+SIF KDVAR:对象:ミスティア_屋台
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 0, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K25_UNAGI_STALL_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K25_UNAGI_STALL(对象)
+#DIM 对象
+PRINTFORML ……在领地巡逻时、闻到了附近有美食的香气
+;TranslatedMark ……领地の见回りをしていると、なんだか美味しそうな香りが漂ってきた
+PRINTFORML 看来附近有货摊正在营业
+;TranslatedMark どうやら屋台の営业をしているようだ
+PRINTFORML 印像中应该没有发出过任何营业许可才对……
+;TranslatedMark 営业许可を出した觉えはないが……
+PRINTL
+CALL ASK_YN("去看一下", "算了吧")
+;TranslatedMark "见に行く", "まあいいだろう"
+
+IF RESULT == 1
+	PRINTFORML 这种事没有必要去找人麻烦
+	;TranslatedMark 目くじらをたてるほどのことでもないだろう
+	PRINTFORMW 不去理会了
+	;TranslatedMark 放っておくことにした
+	KDVAR:对象:ミスティア_屋台 = 1
+	RETURN 1
+ENDIF
+
+PRINTFORML 不能忽视未经许可的营业
+;TranslatedMark 无许可営业は见过ごせない
+PRINTFORMW 决定去看看了……
+;TranslatedMark 见に行くことにした……
+;(画像パッチ)
+;SHOW_IMAGE ai_k25_e2_1
+CALL SHOW_IMAGE("ai_k25_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 4, 1)
+PRINTFORMW 「啊、是客人？　欢迎光临！」
+;TranslatedMark 「あっ、お客さん？　いらっしゃい！」
+PRINTFORML 穿过布帘、受到一名夜雀少女迎接
+;TranslatedMark 暖帘をくぐると、夜雀の少女が出迎えた
+PRINTFORML 少女自称自己叫%NAME_FORMAL(对象)%
+;TranslatedMark 少女は%NAME_FORMAL(对象)%と名乘った
+PRINTFORML 看来正在烤八目鳗
+;TranslatedMark どうやら八目鳗を烧いて出しているらしい
+PRINTFORMW %ANAME(MASTER)%亮出自己的身份、并告知在这里营业必须要有营业许可
+;TranslatedMark %ANAME(MASTER)%は自分の身份を明かし、このあたりでの営业に许可が必要なことを告げた
+PRINTFORML 「诶！　这样吗？　抱歉、我不知道有这种事……」
+;TranslatedMark 「えっ！　そうなの？　ごめんなさい、知らなくって……」
+PRINTFORML %ANAME(对象)%微微低头、露出歉意的表情
+;TranslatedMark %ANAME(对象)%は眉尻をたれ下げ、申し译なさそうな表情を浮かべている
+PRINTFORML 这个样子、看上去应该真的不知道
+;TranslatedMark この样子だと、本当に知らなかったのだろう
+PRINTFORMW 看来应该是没有恶意的、该怎么办……
+;TranslatedMark 恶气はなかったようだが、どうしたものか……
+PRINTFORML
+CALL ASK_MULTI("要一串鳗鱼", "回收营业费", "拘捕")
+;TranslatedMark "鳗で手を打つ", "営业代を回收", "捕らえる"
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORMW 「……谢谢你、但真的可以吗？」
+		;TranslatedMark 「……ありがたいけど、いいの？」
+		PRINTFORML 虽然未经许可营业是有问题、但如果不是刻意的话就没办法了
+		;TranslatedMark 无许可営业は问题だが、故意でないなら仕方あるまい
+		PRINTFORML 跟%ANAME(对象)%说要一串鳗鱼后，%ANAME(对象)%开始面露笑容、烹调好鳗鱼并递过来
+		;TranslatedMark 鳗一匹で手を打つと传えると、%ANAME(对象)%は笑颜で仕込みを始め、烧き立てを渡してくれた
+		;(画像パッチ)
+		CALL 画像表示(对象, 4, 2)
+		PRINTFORMW 「谢谢你！　请慢用，小心别烫到啊！」
+		;TranslatedMark 「ありがと！　热いから气を付けて食べてね！」
+		PRINTFORMW 味道相当不错……
+		;TranslatedMark 鳗はなかなかの味だった……
+		CFLAG:对象:好感度 += 300
+	CASE 1
+		;(画像パッチ)
+		CALL 画像表示(对象, 4, 3)
+		PRINTFORMW 「也对呢……嗯ー、那就没有办法了」
+		;TranslatedMark 「だよね……うーん、捕まらないだけましかぁ」
+		PRINTFORMW 尽管不是故意但规则就是规则。所以必须要回收营业费
+		;TranslatedMark 故意でないとはいえ规则は规则だ。営业代は払ってもらわなくてはならない
+		PRINTFORMW 如此转告后、%ANAME(对象)%乖乖地交出钱了……
+		;TranslatedMark そう传えると、%ANAME(对象)%は素直に金を差し出した……
+		CALL ICPRINT("得到了<3000>金", "W", カラー_注意)
+		;TranslatedMark 金<3000>を得ました
+		;MONEY += 3000
+		CALL ADD_MONEY((3000))
+	CASE 2
+		;(画像パッチ)
+		CALL 画像表示(对象, 4, 4)
+		PRINTFORMW 「诶？　等、等等！」
+		;TranslatedMark 「えっ？　ちょ、ちょっと！」
+		PRINTFORMW 是否有恶意也没有关系。违法就是违法
+		;TranslatedMark 恶气の有无など关系ない。违反は违反なのだ
+		PRINTFORMW %ANAME(MASTER)%拘捕了%ANAME(对象)%、带到牢狱之中……
+		;TranslatedMark %ANAME(MASTER)%は%ANAME(对象)%を捕らえると、牢狱へと连行した……
+		CALL CAPTURE(对象, CFLAG:MASTER:所属)
+		CFLAG:对象:好感度 -= 500
+		CFLAG:对象:从属度 -= 500
+ENDSELECT
+
+
+CFLAG:对象:面识 = 1
+KDVAR:对象:ミスティア_屋台 = 1
+
+
+RETURN 1
+

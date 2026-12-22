@@ -1,0 +1,352 @@
+﻿@EVENT_DAILY_ASSASINATION_TAG()
+	LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_强奸
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_ASSASINATION_RATE()
+RETURN 25
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_ASSASINATION_DECISION()
+SIF !IS_COUNTRY(CFLAG:MASTER:所属) || CFLAG:MASTER:捕虏先
+	RETURN 0
+SIF FLAG:クリアフラグ
+	RETURN 0
+RETURN DAY >= 15
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_ASSASINATION_GENRE()
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_ASSASINATION()
+#DIM 暗杀者
+#DIM 对象
+#DIM 暗杀成否
+
+IF DVAR:暗讨ち提案_发生フラグ == 0
+	PRINTFORMW 有一天、部下提出一个暗杀敌将的计画
+	PRINTFORMW 如果能够让对方受伤暂时降低他们的军事力量、对我们来说能取得很大的利益
+	PRINTFORMW 但是、如果失败了、毫无疑问的一定会和那个国家的关系大大的恶化
+	DVAR:暗讨ち提案_发生フラグ = 1
+ELSE
+	PRINTFORMW 为了打破战况、再次提议暗杀敌将
+ENDIF
+PRINTFORMW 怎么办……
+CALL ASK_YN("尝试暗杀", "放弃")
+IF RESULT == 1
+	PRINTFORMW 果然很危险、还是算了吧
+	RETURN 1
+ELSE
+	PRINTFORMW 确实有危险、但是有其价值
+	PRINTFORMW 但是人选要慎重、可以交给谁……
+	CALL SELECT_CHARA_LIST_ONLY_LOGIC_SLG("ASSASINATION_ASSASIN", "ASSASINATION_ASSASIN")
+	暗杀者 = RESULT
+	IF RESULT == -1
+		PRINTFORMW 不、还是太危险了、先停手吧
+		RETURN 1
+	ENDIF
+ENDIF
+IF 暗杀者 == MASTER
+	PRINTFORMW 这样危险的工作决定自己来吧
+ELSE
+	PRINTFORMW 决定交给%ANAME(暗杀者)%来做
+ENDIF
+PRINTFORMW 那么、目标是谁呢……
+CALL SELECT_CHARA_LIST_ONLY_LOGIC_SLG("ASSASINATION_TARGET", "ASSASINATION_TARGET")
+IF RESULT == -1
+	PRINTFORMW 不、还是太危险了、先停手吧
+	RETURN 1
+ENDIF
+对象 = RESULT
+PRINTFORMW 决定对%ANAME(对象)%展开暗杀的袭击任务
+PRINTFORMW 接受任务的%ANAME(暗杀者)%悄悄的前往敌方领土
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+;暗杀持ちで武斗が10以上高いなら7/8、暗杀持ちなら5/8、武斗が10以上高いなら3/8、素ならば1/8で成功する
+暗杀成否 = RAND:400
+IF ABL:暗杀者:武斗 > ABL:对象:武斗 + 10
+	暗杀成否 += 100
+ENDIF
+IF 暗杀成否 < 350
+	PRINTFORMW 暗杀失败了！
+	PRINTFORMW %ANAME(暗杀者)%被敌方士兵抓住了
+	SIF !(IS_MALE(暗杀者))
+		CALL RAPE_ASSASSIN(暗杀者)
+	PRINTFORML
+	PRINTFORML %ANAME(暗杀者)%趁乱逃回来了
+	PRINTFORM 但是
+	CALL COLOR_PRINT(@"和%ANAME(GET_COUNTRY_BOSS(CFLAG:对象:所属))%势力之间的关系恶化了", カラー_注意)
+	PRINTFORMW
+	CALL CHANGE_RELATION_C_TO_C(CFLAG:对象:所属, CFLAG:MASTER:所属, -500, 500)
+	CALL SET_FAVOR(CFLAG:对象:所属, CFLAG:MASTER:所属, -6666)
+ELSE
+	PRINTFORML 暗杀成功了！
+	CALL ADD_COOLTIME(对象, 3)
+ENDIF
+RETURN 1
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_ASSASINATION_ASSASIN(对象)
+#DIM 对象
+RETURN GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象 && CFLAG:对象:所属 == CFLAG:MASTER:所属 && !IS_ANIMAL(对象) && CFLAG:对象:行动不能状态 != 行动不能_子供
+
+@SELECT_CHARA_LIST_SELECT_LOGIC_ASSASINATION_ASSASIN(对象)
+#DIM 对象
+RETURN IS_FREE(对象) && CFLAG:对象:捕虏先 == 0
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_ASSASINATION_TARGET(对象)
+#DIM 对象
+RETURN IS_COUNTRY(CFLAG:对象:所属) && CFLAG:对象:所属 != CFLAG:MASTER:所属 && !IS_ANIMAL(对象) && CFLAG:对象:行动不能状态 != 行动不能_子供
+
+@SELECT_CHARA_LIST_SELECT_LOGIC_ASSASINATION_TARGET(对象)
+#DIM 对象
+RETURN CFLAG:对象:捕虏先 == 0
+
+;---------------------------------------------
+;暗杀失败
+;---------------------------------------------
+@RAPE_ASSASSIN(ARG:0)
+
+PRINTFORML
+PRINTFORMW 被抓住的%ANAME(ARG:0)%被凌辱了…
+PRINTFORML
+SELECTCASE RAND:40
+	CASE 0
+		PRINTFORML %ANAME(ARG:0)%一边被以大字型的样子绑在床上、一边被士兵侵犯着
+		PRINTFORML 每当士兵抽插着她时、大量的白浊精液随着下流的声音从结合的地方溢出来
+		PRINTFORML 被许多士兵不断的侵犯着、%ANAME(ARG:0)%除了娇喘以外什么事情都没办法做
+		PRINTFORMW 不久士兵在一阵低吼中射精了、%ANAME(ARG:0)%大大的拱起后背迎来不知道是第几次的高潮了
+	CASE 1
+		PRINTFORML %ANAME(ARG:0)%作为惩戒全身赤裸的被绑在展示台上
+		PRINTFORML 被士兵们的精液射满全身模样相当凄惨、身体到处都是被玷污的涂鸦
+		PRINTFORML 现在也还在被士兵侵犯着、%ANAME(ARG:0)%一边流着泪一边咬着牙忍耐着
+		PRINTFORMW 但是身体已经被完全调教好了、被中出时全身痉挛着迎来她不想要的高潮
+	CASE 2
+		PRINTFORML 在阴暗的牢房中、%ANAME(ARG:0)%双手铐着悬吊在半空中被士兵们包围起来
+		PRINTFORML 小腹及臀部上写了好几个“正”字、脚下的一摊水渍显示着这里发生过的惨状
+		PRINTFORML 而现在她的肛门及肉穴还在不断的被抽插着射精、%ANAME(ARG:0)%发着有如兽吼般的淫叫后高潮了
+		PRINTFORMW 在这几乎看不到什幺女人的兵営里士兵们不可能这样就满足的、之后仍没完没了的被当作是士兵们的性处理工具
+	CASE 3
+		PRINTFORML %ANAME(ARG:0)%被以全身被捆绑住并戴上眼罩的方式侵犯着
+		PRINTFORML %ANAME(ARG:0)%被一个看中她的军官直接对她的身体做“讯问”
+		PRINTFORML 军官以记住他的肉棒形状的程度狠狠的侵犯着、%ANAME(ARG:0)%累的快发不出呻吟、只能从嘴漏出一点喘气声
+		PRINTFORMW 在“讯问”了一整晚之后、%ANAME(ARG:0)%完全陷入一种跟男人的肉棒结合成一体的错觉
+	CASE 4
+		PRINTFORML 在昏暗的牢房中、%ANAME(ARG:0)%用着空洞的表情奉仕着士兵
+		PRINTFORML 被打了药只剩下一点朦胧意识的%ANAME(ARG:0)%、顺从的吞吐着他们的肉棒
+		PRINTFORML 感觉到肉棒在淫穴里膨胀起来、温柔的缩紧肉穴包覆着她们的肉棒一滴不剩的接受着所有的精液
+		PRINTFORMW 感受着子宫里那股滚烫的热力颤抖着高潮了、在这之后%ANAME(ARG:0)%移动到另一个士兵身上开始奉仕
+		CFLAG:(ARG:0):药物依存 += RAND(20, 50)
+	CASE 5
+		PRINTFORML %ANAME(ARG:0)%被士兵们狠狠的责弄了、奄奄一息的倒卧在地板上
+		PRINTFORML 在身体时不时会抽搐一下的%ANAME(ARG:0)%周围、散落着各式各样的性道具
+		PRINTFORML 还未完全喘过气来的%ANAME(ARG:0)%耳边传来要她主动求欢的要求、%ANAME(ARG:0)%害怕的颤抖着
+		PRINTFORML 但是她也只能胆怯的用双手掰开阴唇、顺从的对着侵犯她的士兵们“乞求”着
+		PRINTFORMW 对%ANAME(ARG:0)%这般乞求的姿态感到相当满意的士兵们、照着她的要求狠狠的疼爱一番
+	CASE 6
+		PRINTFORML %ANAME(ARG:0)%被戴上项圈牵着绳子、像狗一样四肢贴地的遛着
+		PRINTFORML 屁股上的尾巴是有着尾巴装饰的肛珠、每当在走路时摆动臀部晃动尾巴的样子就像是狗一样
+		PRINTFORML 时不时的被士兵拍着臀部、捏着乳头、%ANAME(ARG:0)%只能满脸通红的颤抖着
+		PRINTFORMW 不久按耐不住的士兵、让她以狗的姿势狠狠侵犯着
+	CASE 7
+		PRINTFORML %ANAME(ARG:0)%被作为士兵们的消遣娱乐侵犯着
+		PRINTFORML 一边跨坐在一个士兵身上扭着腰、一边用嘴及双手奉仕着旁边士兵的肉棒
+		PRINTFORML 只要稍微松懈下来就迎来一场痛骂及暴力殴打、%ANAME(ARG:0)%只好拼命的奉仕着
+		PRINTFORML 不久士兵达到极限在%ANAME(ARG:0)%体中射出浓厚的滚烫精液、%ANAME(ARG:0)%只能用带着颤抖的笑容承受他
+		PRINTFORMW 当然这不是结束、马上又有一个士兵把肉棒插进去重复着被侵犯的过程
+	CASE 8
+		PRINTFORML %ANAME(ARG:0)%被拴在士兵们的酒馆一个角落、让人责弄着
+		PRINTFORML 身上穿着娼妇那样下流的服装、如果想要遮掩就会被侵犯作为处罚
+		PRINTFORML 即使被喝醉的士兵责弄身体也不能抵抗、被责弄的娇喘连连
+		PRINTFORMW 不久在士兵们的现场气氛达到高潮的情况下、%ANAME(ARG:0)%被搬到桌子上让众多的士兵们轮奸
+	CASE 9
+		PRINTFORML %ANAME(ARG:0)%作为士兵们的慰安人员在游泳池被使用着
+		PRINTFORML 用着自己的身体清洗着肮脏的士兵们的身体每个角落
+		PRINTFORML 被像%ANAME(ARG:0)%这样的美人服务着、士兵们的肉棒都忍不住的坚挺站立起来
+		PRINTFORML 而使肉棒平静下来也是%ANAME(ARG:0)%的工作、用着肉穴吞吐着士兵们的肉棒接受他们的精液
+		PRINTFORMW 这工作持续到天黑为止、而那时士兵在里面灌注的精液正从%ANAME(ARG:0)%的肉穴流淌滴落出来
+	CASE 10
+		PRINTFORML %ANAME(ARG:0)%被作为取得优秀战果的士兵的报偿
+		PRINTFORML 他在众多的士兵面前、压住不断抵抗的%ANAME(ARG:0)%并强硬的把肉棒插进肉穴
+		PRINTFORML 在那过度激烈的抽送中、%ANAME(ARG:0)%在众多士兵的淫笑声中痉挛高潮了
+		PRINTFORMW 而那数次高潮的情况下让她完完全全的变成肉棒的俘虏、自动的扭腰求欢着
+	CASE 11
+		PRINTFORML %ANAME(ARG:0)%作为一个特别设置的肉便器被带到宿舍里
+		PRINTFORML 士兵经常过来对着%ANAME(ARG:0)%随心所欲的侵犯、然后毫不客气的中出后离去
+		PRINTFORML 等%ANAME(ARG:0)%身体脏了士兵再用水管冲洗着、她对这样的待遇凄惨的哭泣着
+		PRINTFORMW 但是那个表情更刺激了士兵的虐待欲、对着清洗干浄恢复艳丽的身体再次的侵犯弄脏着
+	CASE 12
+		PRINTFORML %ANAME(ARG:0)%在牢房中不停的被轮奸着
+		PRINTFORML 每当巨大的肉棒刮着肉穴里的嫩肉时不禁露出呻吟声、更刺激着被嘴吸允的肉棒
+		PRINTFORML 而嘴里的肉棒也不断粗暴的顶着喉咙、哪个窒息感与雄性的气味刺激着肉穴紧紧包覆着肉棒
+		PRINTFORMW 就这样士兵们把%ANAME(ARG:0)%当成一个很棒的玩具粗暴的责弄着
+	CASE 13
+		PRINTFORML 士兵牵着一只巨犬来到栓在牢房里的%ANAME(ARG:0)%面前
+		PRINTFORML 巨犬双眼发红的盯着%ANAME(ARG:0)%、它的肉棒粗壮的勃起着
+		PRINTFORML 士兵问着因为恐惧而浑身僵硬的%ANAME(ARG:0)%在巨犬跟士兵要选择被哪个侵犯
+		PRINTFORML %ANAME(ARG:0)%流着泪战战兢兢的张开双腿、对着士兵“请侵犯我…”这样恳求着
+		PRINTFORMW 但是他们把%ANAME(ARG:0)%狠狠的侵犯筋疲力尽后、冷酷无情的让巨犬对着%ANAME(ARG:0)%交配配种着
+	CASE 14
+		PRINTFORML 被众多士兵侵犯的%ANAME(ARG:0)%浑身无力的倒在床上
+		PRINTFORML 雌穴里不停的流淌出黏稠的白浊精液、%ANAME(ARG:0)%茫然的想着如果怀孕了怎么办
+		PRINTFORML 但是%ANAME(ARG:0)%可以休息的时间并不长、新来的士兵又对着%ANAME(ARG:0)%扑上去开始抽插着
+		PRINTFORMW 现在即使被强奸着也不抵抗的%ANAME(ARG:0)%、被男人给予的快感刺激得颤抖着娇喘连连
+	CASE 15
+		PRINTFORML 士兵把%ANAME(ARG:0)%丢给囚犯当作一种玩乐
+		PRINTFORML 关着囚犯的牢房里突然被丢进一个极上等的美人、囚犯争先恐后的围了上去、用着满是污垢的肉棒魔蹭着
+		PRINTFORML %ANAME(ARG:0)%拼命的抵抗却是一点用也没有、不论是嘴、肛门还是肉穴都被插入了肉棒
+		PRINTFORML 因为疼痛与令人反胃的气味令%ANAME(ARG:0)%颤抖着、可是这反应更刺激着囚犯的肉棒让他们更加激烈的抽插
+		PRINTFORMW 不久被众多囚犯轮奸多次的%ANAME(ARG:0)%、带着看出不来原来模样的脏污被士兵们带走了
+	CASE 16
+		PRINTFORML %ANAME(ARG:0)%被以身体检查的名目全身赤裸的被讯问着
+		PRINTFORML 她害羞的想遮住身体却被士兵斥骂着、作为惩罚被捏着阴蒂及乳头
+		PRINTFORML 即使一边被揉捏着臀部一边被士兵用淫语责骂、%ANAME(ARG:0)%也只能站直着身体忍耐着
+		PRINTFORMW 最后士兵用着“有可能把凶器藏在肉穴里”这种刁难的理由、用着自己的凶器在%ANAME(ARG:0)%的肉穴里“调查”着
+	CASE 17
+		PRINTFORML %ANAME(ARG:0)%的肛门作为士兵的慰安工具设置在这被人使用着
+		PRINTFORML 而现在又有一个士兵在%ANAME(ARG:0)%的体内射精结束了、在她颤抖的臀部上写了一半的“正”字在划上一笔
+		PRINTFORML 被狠狠的中出高潮的%ANAME(ARG:0)%脚下、满是从肉穴里溢出的精液与爱液所形成的水渍
+		PRINTFORMW 疼痛与厌恶感逐渐被做爱的快乐给盖过的%ANAME(ARG:0)%、内心深处开始期待着下一次的侵犯
+	CASE 18
+		PRINTFORML 某个奢华的房间里、%ANAME(ARG:0)%跨坐在一个军官的上面奉仕着
+		PRINTFORML 在被押送的过程中经过拷问室、从里头传出来的悲鸣声恐惧得全身发抖的%ANAME(ARG:0)%接受男人对她的要求
+		PRINTFORML 并且穿上他要求的淫乱服装、一边说着淫猥的话语一边奋力的扭动着腰
+		PRINTFORMW 不久他在%ANAME(ARG:0)%的体内释放出滚烫的浊流、她战战兢兢的颤抖着用子宫全部承受下来
+	CASE 19
+		PRINTFORML %ANAME(ARG:0)%以大腿被打开的样子被固定在台座上
+		PRINTFORML 士兵们拿着涂上媚药的画笔在她身上的性感带狠狠责弄着、%ANAME(ARG:0)%涎着口水喘着身体不停的颤抖
+		PRINTFORML 不久士兵在%ANAME(ARG:0)%的裂缝上用肉棒魔蹭着、理性已经被折磨完的%ANAME(ARG:0)%恳求着赶快侵犯她
+		PRINTFORML 看到这反应的士兵大笑的提着肉棒一口气的插到淫穴的最深处、%ANAME(ARG:0)%大大的仰着后背潮吹高潮了
+		PRINTFORMW 之后每一次肉棒的冲刺就有种身体到脑袋被贯穿的快感、而这场侵犯直到%ANAME(ARG:0)%失去意识前都将持续着
+	CASE 20
+		PRINTFORML %ANAME(ARG:0)%在摄影机拍摄的情况下被侵犯着
+		PRINTFORML 虽然拼命的试图去遮住脸、但是被士兵抓起手腕对着喘息的脸做了好几次特写拍摄
+		PRINTFORML 士兵对被多次射精高潮着的%ANAME(ARG:0)%说着如果想停止的话就对着摄影机来段自我介绍吧
+		PRINTFORMW 满脸潮红带着泪痕的%ANAME(ARG:0)%勉强挤出笑容、详细说着刚才那几次侵犯及高潮的过程
+	CASE 21
+		PRINTFORML %ANAME(ARG:0)%被士兵带着丢给小鬼侵犯
+		PRINTFORML 意料之外得到一个极上等的雌性的小鬼拼命的抽动着腰试图对%ANAME(ARG:0)%做配种
+		PRINTFORML 小鬼那与身高不相符凶恶的肉棒每插一次%ANAME(ARG:0)%就露出淫猥的叫声
+		PRINTFORML 看着被一个微不足道的家伙压制侵犯的要发疯的%ANAME(ARG:0)%、士兵们哈哈哈的笑着
+		PRINTFORMW 不久、小鬼像是要确保一定要授精般射出极浓的精液、%ANAME(ARG:0)%感受着热力发出不成体统的淫叫声
+	CASE 22
+		PRINTFORML %ANAME(ARG:0)%被一个士兵铐在身上、正在他的房间里被侵犯着
+		PRINTFORML 已经被殴打得只好老实听话的%ANAME(ARG:0)%、为了不让他又生气只能乖乖配合着
+		PRINTFORML 他一只手像恋人那样牵着一只手在身上揉搓着、被吻住的话则积极的用舌头和对方交缠
+		PRINTFORMW 不久他在一声低吼中紧抱着她射精了、而%ANAME(ARG:0)%只能咬着牙忍住发出呻吟承受着她的射精
+	CASE 23
+		PRINTFORML 在阴暗的牢房中%ANAME(ARG:0)%含糊不清的声音回响着
+		PRINTFORML 她的菊穴被巨大的肛门自慰棒给塞进去、从菊穴传来阵阵的灼热感使得%ANAME(ARG:0)%感到很痛苦而扭动着
+		PRINTFORML 握着调速器的士兵们大笑着把速度加快后用力的推着自慰棒、那强烈的感觉让%ANAME(ARG:0)%翻着白眼抽搐着
+		PRINTFORML 士兵一边嘲笑%ANAME(ARG:0)%的反应、一边掏出他的肉棒来享用%ANAME(ARG:0)%的肉穴
+		PRINTFORMW 被塞在菊穴的自慰棒压迫住的肉穴紧紧包覆着肉棒、在这舒畅的感觉下士兵忍不住射了好几次精液
+	CASE 24
+		PRINTFORML %ANAME(ARG:0)%现在一边被肉棒深深的抽插着一边被士兵讯问着
+		PRINTFORML 但是讯问的内容是喜欢的体位和性感带的位置等这些下流的问题、%ANAME(ARG:0)%每当被问到时也只能红着脸的回答
+		PRINTFORML 而他们总在回答问题的空隙时突然用力的顶一下腰、看着被顶到子宫而痛苦的扭动着的%ANAME(ARG:0)%、士兵们都嘿嘿嘿的淫笑着
+		PRINTFORMW 在第三次的中出内射后讯问终于结束了、%ANAME(ARG:0)%这时张开小嘴伸着舌头一脸恍神的模样
+	CASE 25
+		PRINTFORML %ANAME(ARG:0)%躺在像手术台的地方被枷锁绑着
+		PRINTFORML 士兵在浑身颤抖的%ANAME(ARG:0)%脖子上注射着一种很奇怪的药
+		PRINTFORML 没多久%ANAME(ARG:0)%的身体逐渐发热了、呼吸也逐渐急促起来、身体像在忍耐什么的扭动着
+		PRINTFORML 当他们把枷锁拿掉时、%ANAME(ARG:0)%毫不犹豫的开始自慰着、在众多士兵面前潮吹高潮了
+		PRINTFORMW 但是即使这样%ANAME(ARG:0)%也缓解不了身体的疼痛、于是把整个人投入士兵们中、被狠狠的侵犯了
+		CFLAG:(ARG:0):药物依存 += RAND(20, 50)
+	CASE 26
+		PRINTFORML %ANAME(ARG:0)%全身赤裸的被带往街道上
+		PRINTFORML 作为企图暗杀的凶恶罪犯在民众面前、作为惩戒被士兵们轮奸着
+		PRINTFORML 而看这着场面的男人们各个双眼泛红、肉棒皆忍不住的勃起了
+		PRINTFORMW 最后士兵向民众们开放拘束着%ANAME(ARG:0)%的展示台、他们争先恐后的聚集在%ANAME(ARG:0)%周围
+	CASE 27
+		PRINTFORML %ANAME(ARG:0)%被锁链拴着整日没完没了的被士兵们侵犯
+		PRINTFORML 士兵们彼此竞争着谁能让%ANAME(ARG:0)%怀孕而不断的用着浓厚的精液灌注她的子宫
+		PRINTFORML 最初满是厌恶的%ANAME(ARG:0)%、在呛鼻的雄性腥臭味及不断灌注的精液中输给了性交的快感、积极的扭动着腰
+		PRINTFORMW %ANAME(ARG:0)%在子宫被白浊的精液填满前整个晚上都不间断的被侵犯着
+	CASE 28
+		PRINTFORML %ANAME(ARG:0)%穿着下流的服装在兵営内胡乱的逃跑
+		PRINTFORML 被告知如果在一定时间内躲开士兵们的追捕就让她回去
+		PRINTFORML 但是%ANAME(ARG:0)%逃跑没多久就被士兵们抓到了、被抓到的同时被凄惨的压倒强奸着
+		PRINTFORML 而被中出完毕的%ANAME(ARG:0)%再次被释放重新开始捉迷藏的游戏、可惜不论逃跑几次都被抓捕到
+		PRINTFORMW 不久、已经精疲力尽摇摇晃晃的%ANAME(ARG:0)%被带回牢房里、在里面又被狠狠的轮奸了
+	CASE 29
+		PRINTFORML %ANAME(ARG:0)%跪在地上吸允着士兵的肉棒
+		PRINTFORML 因为被刀子威胁着不能反抗、只能颤抖着身体拼命的奉仕着他们
+		PRINTFORML 不久他们在%ANAME(ARG:0)%嘴里喷射着满是腥臭味的精液、她只能一边忍着恶心想吐的感觉一边想办法喝光嘴里的精液
+		PRINTFORML 可是在一次次的口交奉仕着、不久%ANAME(ARG:0)%没忍住喝完精液不小心从嘴角溢出了一点
+		PRINTFORMW 作为惩罚、把肉棒对着只能勉强摇着头拒绝的%ANAME(ARG:0)%下面的另一张嘴狠狠的插进去灌注着精液
+	CASE 30
+		PRINTFORML 噗哧噗哧！士兵很有气势的在%ANAME(ARG:0)%的体内喷射着精液
+		PRINTFORML %ANAME(ARG:0)%全身戴着拘束具及眼罩只能颤抖着身体不得不用肉穴去承受
+		PRINTFORML 当射精结束拔出肉棒时、到现在被灌注的大量黏稠精液随着阴唇的一张一合不停的溢了出来
+		PRINTFORML 大口大口喘着气调整呼吸的%ANAME(ARG:0)%对于待会还有肉棒再次插入这种事情已经不在乎了
+		PRINTFORMW 之后享受着%ANAME(ARG:0)%因为高潮而变黏呼呼的肉穴嫩肉、士兵奋力的抽插着腰
+	CASE 31
+		PRINTFORML %ANAME(ARG:0)%被逼迫跟猪交配着作为士兵们的余兴节目
+		PRINTFORML 她拼命的想逃避却没办法、那只猪的阴茎就像电钻一样深深的往里面插着
+		PRINTFORML 原本对兴奋的用腰抽动着不停中出的猪感到相当厌恶的%ANAME(ARG:0)%
+		PRINTFORML 但是在那雄性粗暴的动作下呼吸渐渐急促起来无意识的扭着腰、慢慢的沦陷于作为雌性的快乐
+		PRINTFORMW 不久、被猪黏呼呼的精液充分填满子宫的%ANAME(ARG:0)%、一脸痴态的趴在地上展示在众人眼前
+	CASE 32
+		PRINTFORML %ANAME(ARG:0)%被整个臀部翻起来的姿势固定着
+		PRINTFORML 然后在害怕的%ANAME(ARG:0)%的面前准备着咕嘟咕嘟煮沸的热水
+		PRINTFORML 这时小声碎念着如果被这个灌入了会怎么样呢、听着%ANAME(ARG:0)%光是想像就恐惧的全身发抖不停的求饶
+		PRINTFORML 而士兵接着问那和我们的精液比哪个好呢、%ANAME(ARG:0)%犹豫了一番后哭着回答请用精液灌注
+		PRINTFORMW 听到%ANAME(ARG:0)%的回答后回应她的要求、士兵们轮番的侵犯着她、并充分的用精液灌满子宫
+	CASE 33
+		PRINTFORML %ANAME(ARG:0)%被处刑为娼妇供士兵们玩乐
+		PRINTFORML 想要品尝极上等的美人的士兵不停的来到%ANAME(ARG:0)%的住所拜访
+		PRINTFORML %ANAME(ARG:0)%拼命的用笑容来掩饰着、用着身体及语言礼貌的提供服务
+		PRINTFORMW 之后在承受了几十个人的精液之后、已经不是演技而从心底作为一个娼妇服务高潮着
+	CASE 34
+		PRINTFORML %ANAME(ARG:0)%被高壮的士兵强硬吻住嘴唇狠狠的侵犯着
+		PRINTFORML 士兵用着跟身材相符的巨大肉棒做着突刺般的活塞运动、每突刺一次子宫与身体就像要崩溃般的痉挛着
+		PRINTFORML 在这超乎想像的冲击和快感里苦苦挣扎的%ANAME(ARG:0)%、被强硬稳固的抱住根本无法躲避
+		PRINTFORMW 不久、子宫被强烈喷射着精液的%ANAME(ARG:0)%已经忘记被侵犯这件事、不断发出甜美的娇吟高潮得快要疯了
+	CASE 35
+		PRINTFORML %ANAME(ARG:0)%戴着眼罩浑身赤裸的被士兵用绳子牵引着
+		PRINTFORML 大量的白浊精液正从步履蹒跚的%ANAME(ARG:0)%跨间不停得流淌滴落下来、垂落下来的水痕就如同路标般指示着她走过的路
+		PRINTFORML 被士兵们抓捕狠狠轮奸一番的%ANAME(ARG:0)%已经不抵抗了、顺从的跟随着他们
+		PRINTFORMW 而后被带到兵営的%ANAME(ARG:0)%、在那里做为士兵们的消遣继续被侵犯着
+	CASE 36
+		PRINTFORML 昏暗的房间中%ANAME(ARG:0)%的悲鸣不停得回响着
+		PRINTFORML 被四肢贴地的姿势固定着的%ANAME(ARG:0)%、强壮的士兵用他的手臂强硬塞入她的肛门里
+		PRINTFORML 看着每次手臂不停得进出着而痉挛痛苦大声悲鸣的%ANAME(ARG:0)%、感到有趣的士兵大笑着加大手上的力道
+		PRINTFORML %ANAME(ARG:0)%咬着牙拼命忍耐、但是被用手指抚弄着肠子不禁大大的后仰着背高潮了
+		PRINTFORMW 之后即使把手臂抽出来肛门也微微的张着、这次换成充满欲望的士兵用肉棒把肛门给栓上了
+	CASE 37
+		PRINTFORML %ANAME(ARG:0)%在床上被一个军官抽插着
+		PRINTFORML 的动作就像是恋人般那样温柔、%ANAME(ARG:0)%不禁扭着腰发出娇吟
+		PRINTFORML 对被士兵们粗暴侵犯的%ANAME(ARG:0)%来说、这种温柔的爱抚满足了作为一个雌性的本能欲望
+		PRINTFORMW 积极的紧抱住男人的%ANAME(ARG:0)%从看不见的角度微微笑着、之后男人在她的体内喷射着
+	CASE 38
+		PRINTFORML %ANAME(ARG:0)%被强迫在酒馆里服务着士兵们
+		PRINTFORML 可是当然不是一般的服务员、而是穿着猥亵的服装像娼妇那样、在工作的时候被男人随意责弄着
+		PRINTFORML 如果反抗或者工作上失误的话则以名为管理教育的惩罚在其他的士兵面前被侵犯中出着
+		PRINTFORML 在士兵们回去之后、%ANAME(ARG:0)%衣服被扒光、全身肮脏得倒在地板上
+		PRINTFORMW 之后被店长带回去、用锁链锁着、整个晚上被狠狠的侵犯充分的中出着
+	CASE 39
+		PRINTFORML 被栓在牢房里的%ANAME(ARG:0)%被士兵们称为讯问、狠狠侵犯着
+		PRINTFORML 被喂了大量的药的%ANAME(ARG:0)%已经连正常的思考能力都没了、扭动着仿佛被火烧般的身体不停的寻求快感
+		PRINTFORML 为了不使讯问结束乞求着肉体上的快感、%ANAME(ARG:0)%全部都坦白说出来了
+		PRINTFORMW 士兵们做为奨励大量的往她的体内灌注着精液、%ANAME(ARG:0)%脑袋里有种爆炸般快感使她高潮了数次
+		CFLAG:(ARG:0):药物依存 += RAND(20, 50)
+ENDSELECT
+CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("兵士"), @"兵士の\@RAND:2 ? 肉棒 # 唇\@", @"兵士")
+CALL FUCK_GANGBANG(ARG:0, GET_SPERM_ID("兵士"), @"兵士の\@RAND:2 ? 肉棒 # 唇\@", @"兵士")
+RETURN 1

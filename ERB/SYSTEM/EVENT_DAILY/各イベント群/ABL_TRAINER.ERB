@@ -1,0 +1,129 @@
+﻿@EVENT_DAILY_SABORI_TRAINER_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_SABORI_TRAINER_RATE()
+RETURN 25
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_SABORI_TRAINER_DECISION()
+;RETURN DAY >= 15
+FOR LOCAL, 0, CHARANUM
+	SIF CFLAG:MASTER:所属 == CFLAG:LOCAL:所属 && TALENT:LOCAL:懒散
+		RETURN 1
+NEXT
+RETURN 0
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_SABORI_TRAINER_GENRE()
+RETURN デイリー_ジャンル_トレーナー
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_SABORI_TRAINER()
+#DIM 对象
+#DIM 训练番号 = GETNUM(ABL, "武斗"), GETNUM(ABL, "防卫"), GETNUM(ABL, "知略"), GETNUM(ABL, "政治"), GETNUM(ABL, "料理"), GETNUM(ABL, "歌唱")
+#DIM 训练对象
+#DIM 对象经验值
+#DIM 效果量
+#DIM 代金
+
+代金 = 20000
+
+IF DVAR:素质トレーナー_发生フラグ == 0
+	PRINTFORML %ANAME(MASTER)%正在工作的时候、侍从通知有客来访
+	PRINTFORML 说是有个「非常吵闹的男人来了」
+	PRINTFORMW 想着他到底有多吵的%ANAME(MASTER)%、决定见见他
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORML 「哦哦哦ーーー！！！！　您就是%ANAME(MASTER)%吧！！！！！　很荣幸见到您！！！！！！！！」
+	PRINTFORMW 「我是『肌肉硬邦邦☆筋肉健美塾』的塾长！！！　男山　隆太郎！！！！！！！！」
+	PRINTFORML 「其实今日！！　给您带来了一个好消息！！！　请务必听我说！！！！！！！！！」
+	PRINTFORML 「是否在因为有【懒散】的家伙而困扰！？　我的工作就是用筋肉改变这种家伙的本性啊！！！！！！」
+	PRINTFORML 「懒散的家伙不怎么会成长所以会非常麻烦！！！！！　会变得越来越不想锻炼！！！！！！」
+ELSE
+	PRINTFORML 「嗨！！！！！！！！！　又见面了！！！！！！！！！！！！！！！！」
+	PRINTFORML 「还记得我么！！！！？！？　肌肉硬邦邦♂筋肉健美塾的男山！！！！！！」
+	PRINTFORMW 「告诉我有谁要训练吧！！！！！！！！！！！！！！！！！！！！！！！！！！！」
+ENDIF
+CALL ICPRINT(@"「但是价格不便宜！！！！　费用是<{代金}>金！！！！！！！！！", "W", カラー_注意)
+PRINTFORMW 「怎么样！！！？　不觉得很好么！！！！！！？！！！？！？！！！？？？？」
+PRINTFORML 虽然男人一直很吵、带来的消息却不坏
+PRINTFORML 确实不算便宜、但是有效果的话就有考虑一试的价值了
+PRINTFORMW 那么、怎么办呢……
+PRINTFORML
+
+CALL ASK_MULTI_JUDGE("请教导我！！！！！！！！！！！！！！", MONEY >= 代金, "太烦了还是算了", 1)
+
+IF RESULT == 1
+	$CANCEL
+	PRINTFORMW 「咦！！！！！！？　是么！！！！！！　也是有这种事的！！！！！」
+	PRINTFORMW 「那样的话也没办法！！！！！　我这就离开了！！！！！！！！！！！」
+	RETURN 0
+ENDIF
+
+$TRAIN_LOOP
+PRINTFORML 「我知道了！！！！！！！！！　那么请告诉我要训练谁吧！！！！！！！！！！！」
+CALL SINGLE_DRAWLINE
+
+;对象を决める
+CALL SELECT_CHARA_LIST_ONLY_LOGIC_SLG("SABORI_TRAINER", "SABORI_TRAINER")
+
+SIF RESULT == -1
+	GOTO CANCEL
+
+对象 = RESULT
+
+PRINTFORMW 「%ANAME(对象)%么！！！！！！！　我明白了！！！！！！！！！！！！！！！！！！」
+PRINTFORMW 「那么先借用一下%ANAME(对象)%！！！！！！！！！！！！！　请稍等一下！！！！！！！！！！！！！！」
+PRINTFORMW ・
+PRINTFORMW ・
+PRINTFORMW ・
+SELECTCASE RAND:3
+	CASE 0
+		PRINTFORMW 「听好！！！！！！！！！！！！！　是筋肉！！！！！！！！！！！！！！　全部都是筋肉！！！！！！！」
+		PRINTFORMW 「把一切都献给筋肉！！！！！！！！！！　呜哦！！！！！　筋肉筋肉！！！！！！！！！！！！！」
+	CASE 1
+		PRINTFORMW 「听好！！！！！！！！！！！　筋肉的诀窍！！！！！！！！！！　就是努力！！！！！！！！」
+		PRINTFORMW 「使用你身上全部的筋肉！！！！！！！！！！！！！！！　嗯哦哦哦哦哦哦哦！！！！！！！！！」
+	CASE 2
+		PRINTFORMW 「筋肉！！！！！！！！！　肉！！！！！！！！　筋肉！！！！！！！！　呜哦！！！！！」
+		PRINTFORMW 「怎么了！！！！　声音太小了！！！！！！！！　喂！！！！　不要害羞！！！！！！！」
+		PRINTFORMW 「筋肉！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！！１１」
+ENDSELECT
+PRINTFORMW ・
+PRINTFORMW ・
+PRINTFORMW ・
+PRINTFORMW 「呜！！！！！！！！！！　出了不少汗！！！！！！！！！」
+PRINTFORMW 「结果！？　非常顺利！！！！！！！！！　非常出色很快就领悟了！！！！！！！！！！」
+PRINTFORMW 「那么我就告辞了！！！！！！！！！！！！　下次再见啦！！！！！！！！！！」
+PRINTFORMW 男人离开了！！！！！！！！！！！！！！！！！！！！！！！！！！！！！
+
+CALL COLOR_PRINTW(@"%ANAME(对象)%的【懒散】治好了！！！！！！！！！！！！！！！！！！！！！！", カラー_注意)
+TALENT:对象:懒散 = 0
+;MONEY -= 代金
+CALL ADD_MONEY(-1*(代金))
+DVAR:素质トレーナー_发生フラグ = 1
+RETURN 1
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_SABORI_TRAINER(对象)
+#DIM 对象
+CALL SELECT_CHARA_LIST_SHOW_LOGIC_DEFAULT(对象)
+RETURN RESULT && TALENT:对象:懒散
+
+@SELECT_CHARA_LIST_SELECT_LOGIC_SABORI_TRAINER(对象)
+#DIM 对象
+RETURN CFLAG:对象:捕虏先 == 0

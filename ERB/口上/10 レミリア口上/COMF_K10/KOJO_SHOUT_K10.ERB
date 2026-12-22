@@ -1,0 +1,335 @@
+﻿;叫び 持续的に强烈な苦痛を伴うもの　87フィスト 88Ａフィスト 94首绞め 97腹パン
+@KOJO_K10_SHOUT(レミリア_对象)
+#DIM レミリア
+#DIM レミリア_对象
+#DIMS レミリア机嫌
+
+IF !レミリア_对象
+	レミリア_对象 = MASTER
+ENDIF
+
+レミリア = NAME_TO_CHARA("レミリア")
+レミリア机嫌 '= TOSTR_EMOTION(レミリア)
+
+;首绞め
+IF SELECTCOM == 94 || IS_EQUIP_TARGET(レミリア, 94)
+	;口枷のとき
+	IF SELECTCOM == 86 || IS_EQUIP_TARGET(レミリア, 86)
+		PRINTDATA
+			DATAFORM 「呼唔、滋……！嗯噗、呜！」
+			;TranslatedMark 「ふぶ、ず……っ！　んぶっ、う！」
+			DATAFORM 「嗯、噗……！呜——！」
+			;TranslatedMark 「む、ぶっ……っ！　う～っ！」
+			DATAFORM 「唔咕……嗯……！　……！　呜……！」
+			;TranslatedMark 「ふぐ……ぇっ……！　……！　うぶ……ッ」
+			DATAFORM 「呼……嗯呜……嗯！　咕呜……嗯……！」
+			;TranslatedMark 「ふ……んぶぅっ……ん！　ぐふっ……ん……ッ！」
+		ENDDATA
+	;口枷じゃないとき
+	ELSE
+		;今回このコマンドでレミリアに主导权があればねだる台词。求めてきたときの违和感低减
+		IF IS_INITIATIVE(レミリア) && SELECTCOM == 94
+			IF CHECK_K10("陷落")
+				PRINTFORML 「掐我脖子？……我又不是想去死后世界」
+				;TranslatedMark 「首を绞めてくれる？　……别に今は、死后の世界に行きたいわけじゃないの」
+				PRINTFORML 「只是想试试被%CALLNAME_K10(レミリア_对象)%你那样对待而已」
+				;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%にそうされてみたいって思ったのよ」
+			ELSE
+				PRINTFORML 「掐我脖子？我也不是想去死后世界」
+				;TranslatedMark 「首を绞めてくれる？　别に死后の世界に行きたいわけじゃないの」
+				PRINTFORML 「只是有点想试试那种感觉而已」
+				;TranslatedMark 「そうされてみたい气分なのよ」
+			ENDIF
+		ENDIF
+		PRINTDATA
+			DATAFORM 「啊……咕！……哈咕、咕噗」
+			;TranslatedMark 「あ……くっ！　……はぐっ、くふっ」
+			DATAFORM 「呜！……呜……！呼嗯……」
+			;TranslatedMark 「う！　……っ、う……！　くふ……っ」
+			DATAFORM 「咕……呃……！　……！　咳……！」
+			;TranslatedMark 「ぐ……ぇっ……！　……！　かふ……ッ」
+			DATAFORM 「呜咕……嗯！　哈啊……！　咻」
+			;TranslatedMark 「うくぅっ……ん！　かふっ……！　ひゅっ」
+		ENDDATA
+	ENDIF
+	RETURN 0
+ENDIF
+
+;腹パン
+IF SELECTCOM == 97 || IS_EQUIP_TARGET(レミリア, 97)
+	;口枷のとき
+	IF SELECTCOM == 86 || IS_EQUIP_TARGET(レミリア, 86)
+		PRINTDATAL
+			DATAFORM 「咯噗！呜——……！呜啵……！」
+			;TranslatedMark 「げぶっ！　う～……っ！　うぼぉっ……！」
+			DATAFORM 「呜咕！　咕……唔……噗！！　噗滋……唔」
+			;TranslatedMark 「おごぉっ！　ぐ……っ……ぶ！！　ふず……っ」
+			DATAFORM 「嗯噗！呼咕、呜噗！嗯呜——……噗！」
+			;TranslatedMark 「んぶっ！　ふぐ、うぶっ！　んう～……ぶっ！」
+		ENDDATA
+	ELSE
+		PRINTDATAL
+			DATAFORM 「咯诶！啊、啊嘎！咯呼……」
+			;TranslatedMark 「げぇっ！　ぁ、アがっ！　ごほっ……」
+			DATAFORM 「咕！……啊……！！哈啊……」
+			;TranslatedMark 「ごっ！　……ぁっ……！！　はぐ……っ」
+			DATAFORM 「啊、呃哈！　哈、嘎！　咕……！」
+			;TranslatedMark 「あっ、げはっ！　は、がっ！　ぐ……っ！」
+		ENDDATA
+	ENDIF
+	RETURN 0
+ENDIF
+
+;腕
+IF SELECTCOM == 87 || SELECTCOM == 88
+	;口枷のとき
+	IF SELECTCOM == 86 || IS_EQUIP_TARGET(レミリア, 86)
+		IF CHECK_K10("陷落")
+			PRINTDATAL
+				DATAFORM 「嗯噗呜❤呜咕呜——！嗯啵……！」
+				;TranslatedMark 「んぶぅっ❤　うぐぅ～っ！　んぼぉっ……！」
+				DATAFORM 「噢咕……！呼咕！嗯呼呜、呜噗❤」
+				;TranslatedMark 「おごぉっ！　ふぐっ！　んふぅう、うぶ❤」
+				DATAFORM 「嗯噗呜呜❤呼咕、呜噗呜！呜——！噗！」
+				;TranslatedMark 「んぶうぅっ❤　ふぐ、うぷうっ！　う～！　ぶっ！」
+			ENDDATA
+		ELSE
+			PRINTDATAL
+				DATAFORM 「嗯噗呜！呜——……！呜啵……！」
+				;TranslatedMark 「んぶぅっ！　う～……っ！　うぼぉっ……！」
+				DATAFORM 「呜咕！　咕……唔……噗！！　噗滋……唔」
+				;TranslatedMark 「おごぉっ！　ぐ……っ……ぶ！！　ふず……っ」
+				DATAFORM 「嗯噗！呼咕、呜噗！嗯呜——……噗！」
+				;TranslatedMark 「んぶっ！　ふぐ、うぶっ！　んう～……ぶっ！」
+			ENDDATA
+		ENDIF
+	ELSE
+		;今回このコマンドでレミリアに主导权があればねだる台词。求めてきたときの违和感低减
+		IF IS_INITIATIVE(レミリア) && SELECTCOM == 94
+			IF CHECK_K10("陷落")
+				PRINTDATA
+					DATAFORM 「我想要%CALLNAME_K10(レミリア_对象)%你的手臂❤」
+					;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%の腕が欲しいの❤」
+					DATAFORM 「啊、啊呜……紧、好紧、啊❤」
+					;TranslatedMark 「あ、あぐぅっ……き、つぅ、あっ❤」
+					DATAFORM 「%CALLNAME_K10(レミリア_对象)%的手腕❤　啊啊啊，好紧啊」
+					;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%の腕ぇっ❤　あぁぁ、きついわっ」
+					DATAFORM 「要坏掉了……！　呼啊——❤　好厉害」
+					;TranslatedMark 「坏れちゃいそう……っ！　ふあぁ――っ❤　凄いっ」
+				ENDDATA
+			ELSE
+				PRINTDATA
+					DATAFORM 「再用力点。哈、激烈些。连手腕一起、插进来……啊——」
+					;TranslatedMark 「もっとぉ。は、げしくっ。腕ごと插れ、なさいっ……あ――っ」
+					DATAFORM 「呜、啊啊啊。对、对，再深一点……啊——」
+					;TranslatedMark 「う、あぁあっ。そ、そう、もっと深く……あーっ」
+					DATAFORM 「咿、呜、啊、骨头……要、要裂开了！啊哈啊啊——」
+					;TranslatedMark 「き、つう、あ、骨が……ひ、开くぅっ！　あはぁぁぁっ」
+					DATAFORM 「啊——！……要、要坏掉了。好、好厉害。啊啊！」
+					;TranslatedMark 「あ――っ！　……こ、坏れそうっ。すごい、の。ああっ！」
+				ENDDATA
+			ENDIF
+		ELSE
+			IF CHECK_K10("陷落")
+				PRINTDATA
+					DATAFORM 「手腕好酸啊！　好粗啊❤」
+					;TranslatedMark 「腕だめぇっ！　太いぃっ❤」
+					DATAFORM 「好紧、好疼！要松掉了！呜啊——！」
+					;TranslatedMark 「きつぅ、いっ！　缓んじゃうっ！　うあぁっ！」
+					DATAFORM 「%CALLNAME_K10(レミリア_对象)%的手臂啊❤　啊啊啊！太紧了」
+					;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%の腕ぇっ❤　あぁぁっ！　きついわっ」
+					DATAFORM 「要坏掉了……！　呼啊——❤　好厉害」
+					;TranslatedMark 「坏れちゃいそう……っ！　ふあぁ――っ❤　凄いっ」
+				ENDDATA
+			ELSE
+				PRINTDATA
+					DATAFORM 「哈、呃啊。连手臂一起、怎么会……啊——」
+					;TranslatedMark 「は、げしっ。腕ごと、なんてっ……あ――っ」
+					DATAFORM 「呜、啊啊啊！　好深！　……啊——」
+					;TranslatedMark 「う、あぁあっ！　深いぃっ！　……あーっ」
+					DATAFORM 「咿、呜、啊、骨头……要、要裂开了！啊哈啊啊——」
+					;TranslatedMark 「き、つう、あ、骨が……ひ、开くぅっ！　あはぁぁぁっ」
+					DATAFORM 「啊——！　……要、要坏掉了！啊啊啊！」
+					;TranslatedMark 「あ――っ！　……こ、坏れそうっ！　あああっ！」
+				ENDDATA
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;その他
+PRINT 「
+;口枷のとき
+IF SELECTCOM == 86 || IS_EQUIP_TARGET(レミリア, 86)
+	PRINTDATA
+		DATAFORM 呜噗呜
+		;TranslatedMark うぷぅ
+		DATAFORM 呼咕呜
+		;TranslatedMark ふぐぅ
+		DATAFORM 嗯嘎啊
+		;TranslatedMark むがぁ
+		DATAFORM 啊噗、呼噗
+		;TranslatedMark あぶ、ふぷ
+		DATAFORM 呼咕
+		;TranslatedMark ふぐ
+		DATAFORM 嗯、嗯咕
+		;TranslatedMark む、んぎ
+		DATAFORM 呜噗呜
+		;TranslatedMark うぷう
+		DATAFORM 嗯噗
+		;TranslatedMark んぷ
+		DATAFORM 嗯咕
+		;TranslatedMark むぐ
+		DATAFORM 呜、咕
+		;TranslatedMark う、ぐ
+		DATAFORM 呜噗
+		;TranslatedMark うぶ
+	ENDDATA
+	PRINTFORM %BREAK_K10("中", レミリア_对象)%
+
+	PRINTDATA
+		DATAFORM 呜呜——！
+		;TranslatedMark うぅ゛～！
+		DATAFORM 嗯咿——！
+		;TranslatedMark んぃ゛――っ！
+		DATAFORM 呜咕呜——！
+		;TranslatedMark ぅぐぅう――っ！
+		DATAFORM 咕、呼！
+		;TranslatedMark ぐっ、ふ！
+		DATAFORM 呜诶诶！
+		;TranslatedMark うぇえっ！
+		DATAFORM 呼、噗！
+		;TranslatedMark ふ、ぶ！
+		DATAFORM 呜咿咿！
+		;TranslatedMark うぃいぃっ！
+		DATAFORM 呼咕呜——！
+		;TranslatedMark ふぐぅう～っ！
+		DATAFORM 呜呜咕——！
+		;TranslatedMark うぅぐ――！
+		DATAFORM 呜噗、咕——！
+		;TranslatedMark うぶぉ、ぐぅ――！
+		DATAFORM 呜诶诶——！
+		;TranslatedMark うぇ゛ぇ――！
+		DATAFORM 呜噢、呜咕呜——！
+		;TranslatedMark うぉ、うくう～っ！
+	ENDDATA
+	PRINTDATA
+		DATAFORM 呜呜
+		;TranslatedMark うぅ゛
+		DATAFORM 呜咿
+		;TranslatedMark うぃ゛
+		DATAFORM 呜咕
+		;TranslatedMark ぅぐ
+		DATAFORM 呼咕、呜
+		;TranslatedMark ふぐ、う
+		DATAFORM 呜诶
+		;TranslatedMark うぇ
+		DATAFORM 呼、噗
+		;TranslatedMark ふ、ぶ
+		DATAFORM 嗯咿咿
+		;TranslatedMark んぃい
+		DATAFORM 呼咕
+		;TranslatedMark ふぐ
+		DATAFORM 呜呜咕
+		;TranslatedMark うぅぐ
+		DATAFORM 呜噗、咕
+		;TranslatedMark うぷぉ、ぐ
+		DATAFORM 呜诶
+		;TranslatedMark うぇ゛
+		DATAFORM 噢、呜咕
+		;TranslatedMark お、うぐ
+	ENDDATA
+	PRINTFORM %BREAK_K10("末", レミリア_对象)%
+
+ELSE
+	PRINTDATA
+		DATAFORM 啊咕呜
+		;TranslatedMark あぐぅ
+		DATAFORM 咿咿
+		;TranslatedMark ひぎぃ
+		DATAFORM 哈啊
+		;TranslatedMark はがぁ
+		DATAFORM 哈呜、嗯
+		;TranslatedMark かふっ、う
+		DATAFORM 呀诶
+		;TranslatedMark やぇ
+		DATAFORM 哈、嗯
+		;TranslatedMark は、ぎ
+		DATAFORM 呜——
+		;TranslatedMark う゛ー
+		DATAFORM 呜呜
+		;TranslatedMark うぅ
+		DATAFORM 咿咕
+		;TranslatedMark ひぐ
+		DATAFORM 啊——
+		;TranslatedMark あ゛
+		DATAFORM 啊哈
+		;TranslatedMark あが
+		DATAFORM 呜咕
+		;TranslatedMark うぐ
+	ENDDATA
+	PRINTFORM %BREAK_K10("中", レミリア_对象)%
+
+	PRINTDATA
+		DATAFORM 啊啊啊啊啊——！
+		;TranslatedMark あ゛ぁぁぁあ――っ！
+		DATAFORM 呜呜呜呜呜——！
+		;TranslatedMark うぅぅううぅ――っ！
+		DATAFORM 啊啊啊啊——！
+		;TranslatedMark あぁぁああ――っ！
+		DATAFORM 哈呜、呜咕！
+		;TranslatedMark けふっ、うくぅっ！
+		DATAFORM 呀诶、诶诶诶——！
+		;TranslatedMark やぇ、えぇえ～っ！
+		DATAFORM 呜啊啊啊——！
+		;TranslatedMark うぁあぁ～っ！
+		DATAFORM 呜呜呜呜——！
+		;TranslatedMark うぅうぅ～っ！
+		DATAFORM 哈咕呜呜——！
+		;TranslatedMark はぐぅうう～っ！
+		DATAFORM 呜咕呜呜呜——！
+		;TranslatedMark ぅぐぅううぅ――っ！
+		DATAFORM 呜、咕呜——！
+		;TranslatedMark う゛っ、ぐう～っ！
+		DATAFORM 诶、啊啊啊——！
+		;TranslatedMark げぇ、あぁぁ――っ！
+		DATAFORM 啊——！
+		;TranslatedMark あ゛～っ！
+	ENDDATA
+	PRINTDATA
+		DATAFORM 呜呜
+		;TranslatedMark うぅ゛
+		DATAFORM 嗯咿——
+		;TranslatedMark んぃ゛
+		DATAFORM 啊哈
+		;TranslatedMark ぁが
+		DATAFORM 哈呜、咕
+		;TranslatedMark けふっ、ぐ
+		DATAFORM 呀诶
+		;TranslatedMark やぇ
+		DATAFORM 哈、嗯
+		;TranslatedMark は、ぎ
+		DATAFORM 咿嘻
+		;TranslatedMark ぃひ
+		DATAFORM 哈咕
+		;TranslatedMark はぐ
+		DATAFORM 呜咕
+		;TranslatedMark ぅぐ
+		DATAFORM 噢、咕
+		;TranslatedMark ぉ、ぐ
+		DATAFORM 呃诶
+		;TranslatedMark げぇ
+		DATAFORM 噢、啊
+		;TranslatedMark お、あ
+	ENDDATA
+	PRINTFORM %BREAK_K10("末", レミリア_对象)%
+
+ENDIF
+PRINTL 」
+
+;─────────────────────────────────────── 
+;●戻る
+;─────────────────────────────────────── 
+RETURN 0
+

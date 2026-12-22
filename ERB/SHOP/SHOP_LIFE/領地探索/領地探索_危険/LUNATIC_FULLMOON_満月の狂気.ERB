@@ -1,0 +1,63 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_LUNATIC_FULLMOON_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_LUNATIC_FULLMOON_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_LUNATIC_FULLMOON(对象)
+#DIM 对象
+
+PRINTFORML 沈迷在散步中、不知不觉已经到了夜晚
+PRINTFORML 回家的路上、突然看到天空中出现了一轮满月
+PRINTFORML …感觉比平常的要大
+PRINTFORML 看了一段时间后、%ANAME(对象)%变得无法压抑住自己的冲动
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+
+IF IS_MALE(对象) || (HAS_PENIS(对象) && RAND:2) || (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORML %ANAME(对象)%把一个人走在夜路上的少女拖入了阴暗处
+	
+	IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+		PRINTFORML 粗暴地剥掉了少女的衣服，把火热的性器贴了上去
+		PRINTFORML 起初还在不停挣扎的少女，尝到百合性交的乐趣之后也主动配合起了%ANAME(对象)%的动作
+		PRINTFORML 二人紧密地纠缠在一起，互相为了满足对方而尽力扭动起腰肢
+		PRINTFORML 败在了%ANAME(对象)%的温暖之下，少女和%ANAME(对象)%相拥在一起达到了高潮
+		PRINTFORMW 在少女额头上印下一吻，%ANAME(对象)%温柔地注视着她在自己的怀里沉入梦乡
+		CALL FUCK(对象, "Ｃ, Ｍ, 欲望, 性交, 性技, 接吻 ,Ｂ, Ｖ, 百合", "接吻丧失", 0, "村娘的嘴唇", "", "", "强奸")
+		PRINTFORML
+		PRINTFORML 事后感到问心有愧的%ANAME(对象)%，把少女洗洗干净送回了家
+		RETURN 1
+	ENDIF	
+	
+	PRINTFORML 粗暴地剥掉了衣服、把勃起的肉棒插了进去
+	PRINTFORML 最初还在抵抗的少女、在被侵犯了好几次之后变得自己扭起了腰
+	PRINTFORML 无法忍耐地%ANAME(对象)%射精的时候、少女也高声娇喘著高潮了
+	PRINTFORML 
+	CALL FUCK(对象, "Ｃ, 欲望, 性交, 性技, 射精, 接吻, Ｖ插入" + (IS_FEMALE(对象) ? ", Ｂ, Ｖ, 百合" # ""), "接吻丧失, 童贞丧失", 0, "村娘的嘴唇", "村娘的膣穴", "", "强奸")
+	PRINTFORML 
+	PRINTFORML %ANAME(对象)%把精疲力尽的少女丢在原地直接离开了
+ELSE
+	PRINTFORML %ANAME(对象)%诱惑著一个人走在夜里上的男人
+	PRINTFORML 男人在%ANAME(对象)%的诱惑下兴奋了起来、立刻一起进入了阴暗处
+	PRINTFORML 被粗暴地剥掉了衣服、被勃起的肉棒插入了
+	PRINTFORML 明明是在被侵犯、%ANAME(对象)%的%STR_BODY("膣：处女确认：时间经过：感度", 对象)%却早已湿润、自己扭动着腰肢
+	PRINTFORML 男人忍不住射精的时候、%ANAME(对象)%也高声娇喘著高潮了
+	CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("偶遇的男人"), @"偶遇的男人的\@RAND:2 ? 肉棒 # 嘴唇\@", "偶遇的男人", "", "催眠中の和奸")
+	PRINTFORML 
+	PRINTFORML 男人精疲力尽后%ANAME(对象)%把他丢在原地直接离开了
+ENDIF
+
+RETURN 1

@@ -1,0 +1,1520 @@
+﻿@SLG_AI_DIPLOMACY(势力)
+#DIM 势力
+#DIM 计画
+
+;暂定对处
+;プレイヤーは自分で外交できるので。【CONFIG:302】为【0】时是玩家操控SLG
+SIF 势力 == CFLAG:MASTER:所属 && !CONFIG:302
+	RETURN
+
+
+SIF COUNTRY_IS_CLOSED:势力
+	RETURN
+
+AI_DIPLOMACY_TERM:势力 --
+
+;期限切れなら外交计画更新
+IF AI_DIPLOMACY_TERM:势力 <= 0
+	CALL CREATE_AI_DIPLOMACY_PLAN(势力)
+ENDIF
+
+FOR 计画, 0, AI_DIPLOMACY_PROPERTY:(COUNTRY_AI_TYPE:势力):AI_外交_行动回数
+	SIF AI_DIPLOMACY_PLAN:势力:计画 == -1
+		CONTINUE
+	SIF !IS_COUNTRY(AI_DIPLOMACY_TARGET:势力:计画)
+		CONTINUE
+	SIF COUNTRY_IS_CLOSED:(AI_DIPLOMACY_TARGET:势力:计画)
+		CONTINUE
+	SELECTCASE AI_DIPLOMACY_PLAN:势力:计画
+		CASE AI_外交计画_会谈
+			CALL SLG_DIPLOMACY_CONFERENCE(势力, AI_DIPLOMACY_TARGET:势力:计画)
+		CASE AI_外交计画_同盟
+			CALL SLG_DIPLOMACY_ALLIANCE(势力, AI_DIPLOMACY_TARGET:势力:计画)
+		CASE AI_外交计画_停战
+			CALL SLG_DIPLOMACY_CEASE_FIRE(势力, AI_DIPLOMACY_TARGET:势力:计画)
+		CASE AI_外交计画_恶评
+			CALL SLG_DIPLOMACY_CREATE_SCANDAL(势力, AI_DIPLOMACY_TARGET:势力:计画)
+		CASE AI_外交计画_包围网
+			CALL SLG_DIPLOMACY_CREATE_UNION(势力, AI_DIPLOMACY_TARGET:势力:计画)
+		CASE AI_外交计画_要求
+			CALL SLG_DIPLOMACY_REQUEST(势力, AI_DIPLOMACY_TARGET:势力:计画)
+		CASE AI_外交计画_取消同盟
+			CALL SLG_DIPLOMACY_CANCEL_ALLIANCE(势力, AI_DIPLOMACY_TARGET:势力:计画)
+		CASE AI_外交计画_背刺同盟
+			CALL SLG_DIPLOMACY_BACKSTAB_ALLIANCE(势力, AI_DIPLOMACY_TARGET:势力:计画)
+		CASE AI_外交计画_破坏停战
+			CALL SLG_DIPLOMACY_BREAK_TRUCE(势力, AI_DIPLOMACY_TARGET:势力:计画)
+		CASE AI_外交计画_破坏外交
+			CALL SLG_DIPLOMACY_DAMAGE_REPUTATION(势力, AI_DIPLOMACY_TARGET:势力:计画)
+		CASE AI_外交计画_破坏盟友
+			CALL SLG_DIPLOMACY_SPLIT_ALLIANCE(势力, AI_DIPLOMACY_TARGET:势力:计画)
+		CASE AI_外交计画_协商交流
+			CALL SLG_DIPLOMACY_CONSULT(势力, AI_DIPLOMACY_TARGET:势力:计画)
+	ENDSELECT
+NEXT
+
+;------------------------
+;外交计画を作成する
+;------------------------
+@CREATE_AI_DIPLOMACY_PLAN(势力)
+#DIM 势力
+#DIM 君主
+#DIM 相手势力
+#DIM 势力インデックス
+#DIM 势力数
+#DIM 相手势力君主
+#DIM 势力リスト, MAX_COUNTRY
+#DIM 关系性リスト, MAX_COUNTRY
+#DIM 逆关系性リスト, MAX_COUNTRY
+#DIM 经济力リスト, MAX_COUNTRY
+#DIM 难易度补正
+#DIM 计画
+#DIM 理由
+#DIM 关系
+#DIM 特殊计划
+#DIM 候补, 6
+#DIM 候补数
+#DIM 取数
+#DIM 可用槽
+#DIM 抽
+#DIM 背刺可
+#DIM CONST 理由_好き = 0
+#DIM CONST 理由_嫌い = 1
+#DIM CONST 理由_好かれ = 2
+#DIM CONST 理由_嫌われ = 3
+#DIM CONST 理由_经济强い = 4
+#DIM CONST 理由_经济弱い = 5
+VARSET 势力リスト
+VARSET 关系性リスト, 10000
+VARSET 逆关系性リスト, 10000
+VARSET 经济力リスト, __INT_MIN__
+
+君主 = GET_COUNTRY_BOSS(势力)
+
+AI_DIPLOMACY_TERM:势力 = RAND(3, 6)
+
+;外交计画をリセットする
+FOR 计画, 0, VARSIZE("AI_DIPLOMACY_PLAN", 1)
+	AI_DIPLOMACY_PLAN:势力:计画 = -1
+	AI_DIPLOMACY_TARGET:势力:计画 = 0
+NEXT
+
+势力数 = 0
+FOR 相手势力, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(相手势力)
+		CONTINUE
+	SIF COUNTRY_IS_CLOSED:相手势力
+		CONTINUE
+	SIF 势力 == 相手势力
+		CONTINUE
+	势力リスト:势力数 = 相手势力
+	相手势力君主 = GET_COUNTRY_BOSS(相手势力)
+
+	;量纲 ×20/3:基线 1500→10000,恶名系数 50/30→330/200(恶名本身不变)
+	关系性リスト:势力数 = 10000 + GET_FAVOR(势力, 相手势力) - GET_HOSTILITY(势力, 相手势力) * AI外交_敌对权重 - DIPLOMACY_HATE:相手势力 * (相手势力 == CFLAG:MASTER:所属 ? 330 # 200)
+
+
+	SIF TECHNOLOGY_STATUS:相手势力:TECHNOLOGY_DIPLOMACY >= 5
+		关系性リスト:势力数 += 700
+	SIF TECHNOLOGY_STATUS:相手势力:TECHNOLOGY_DIPLOMACY >= 6
+		关系性リスト:势力数 += 1300
+
+	逆关系性リスト:势力数 = 10000 + GET_FAVOR(相手势力, 势力) - GET_HOSTILITY(相手势力, 势力) * AI外交_敌对权重 - DIPLOMACY_HATE:势力 * (势力 == CFLAG:MASTER:所属 ? 330 # 200)
+	经济力リスト:势力数 = TMP_SUM_ECONOMY:相手势力
+	IF 相手势力 == CFLAG:MASTER:所属
+		难易度补正 = GET_DIFFICULTY_CORRECTION()
+		关系性リスト:势力数 = 关系性リスト:势力数 * 100 / 难易度补正
+	ENDIF
+	势力数 ++
+NEXT
+
+SIF 势力数 <= 0
+	RETURN
+
+FOR 计画, 0, MIN(AI_DIPLOMACY_PROPERTY:(COUNTRY_AI_TYPE:势力):AI_外交_行动回数, AI_DIPLOMACY_MAX_PLAN)
+	SIF 势力数 <= 0
+		BREAK
+	;敌对五选二可能已占用本槽
+	SIF AI_DIPLOMACY_PLAN:势力:计画 != -1
+		CONTINUE
+	SELECTCASE RAND:100
+		CASE IS < 10
+			势力インデックス = FINDELEMENT(逆关系性リスト, MAXARRAY(逆关系性リスト, 0, 势力数), 0, 势力数 + 1)
+			理由 = 理由_好かれ
+		CASE IS < 30
+			势力インデックス = FINDELEMENT(逆关系性リスト, MINARRAY(逆关系性リスト, 0, 势力数), 0, 势力数 + 1)
+			理由 = 理由_嫌われ
+		CASE IS < 50
+			势力インデックス = FINDELEMENT(关系性リスト, MAXARRAY(关系性リスト, 0, 势力数), 0, 势力数 + 1)
+			理由 = 理由_好き
+		CASE IS < 75
+			势力インデックス = FINDELEMENT(关系性リスト, MINARRAY(关系性リスト, 0, 势力数), 0, 势力数 + 1)
+			理由 = 理由_嫌い
+		CASE IS < 90
+			势力インデックス = FINDELEMENT(经济力リスト, MAXARRAY(经济力リスト, 0, 势力数), 0, 势力数 + 1)
+			理由 = 理由_经济强い
+		CASEELSE
+			势力インデックス = FINDELEMENT(经济力リスト, MAXARRAY(经济力リスト, 0, 势力数), 0, 势力数 + 1)
+			理由 = 理由_经济弱い
+	ENDSELECT
+
+	相手势力 = 势力リスト:势力インデックス
+	AI_DIPLOMACY_TARGET:势力:计画 = 相手势力
+
+	;外交倾向驱动的单方面条约变更（从属国、特殊势力不适用）
+	特殊计划 = 0
+	CALL 应用外交倾向(势力)
+	CALL CHECK_COUNTRY_RELATION(势力, 相手势力)
+	关系 = RESULT
+	;敌对目标：按敌对度分池——高敌对走敌对行动，低敌对走友好/缓和行动，中间混合
+	IF 关系 == 0
+		候补数 = 0
+		IF GET_HOSTILITY(势力, 相手势力) >= AI外交_敌对行动阈值
+			候补:候补数 = AI_外交计画_恶评
+			候补数 ++
+			IF !效果_持有集(势力, 效果集_修正_破坏外交冷却)
+				候补:候补数 = AI_外交计画_破坏外交
+				候补数 ++
+			ENDIF
+			IF 外交_有期限同盟_F(相手势力)
+				候补:候补数 = AI_外交计画_破坏盟友
+				候补数 ++
+			ENDIF
+		ELSEIF GET_HOSTILITY(势力, 相手势力) <= AI外交_友好行动阈值
+			;停战提案：走 AI外交_可停战_F 统一判定
+			IF DAY >= SLG_PP:1 && AI外交_可停战_F(势力, 相手势力)
+				候补:候补数 = AI_外交计画_停战
+				候补数 ++
+			ENDIF
+			候补:候补数 = AI_外交计画_会谈
+			候补数 ++
+			候补:候补数 = AI_外交计画_协商交流
+			候补数 ++
+		ELSE
+			候补:候补数 = AI_外交计画_恶评
+			候补数 ++
+			IF !效果_持有集(势力, 效果集_修正_破坏外交冷却)
+				候补:候补数 = AI_外交计画_破坏外交
+				候补数 ++
+			ENDIF
+			IF 外交_有期限同盟_F(相手势力)
+				候补:候补数 = AI_外交计画_破坏盟友
+				候补数 ++
+			ENDIF
+			;停战提案：走 AI外交_可停战_F 统一判定
+			IF DAY >= SLG_PP:1 && AI外交_可停战_F(势力, 相手势力)
+				候补:候补数 = AI_外交计画_停战
+				候补数 ++
+			ENDIF
+			候补:候补数 = AI_外交计画_会谈
+			候补数 ++
+			候补:候补数 = AI_外交计画_协商交流
+			候补数 ++
+		ENDIF
+		可用槽 = MIN(AI_DIPLOMACY_PROPERTY:(COUNTRY_AI_TYPE:势力):AI_外交_行动回数, AI_DIPLOMACY_MAX_PLAN) - 计画
+		取数 = MIN(MIN(2, 可用槽), 候补数)
+		FOR LOCAL, 0, 取数
+			抽 = RAND:候补数
+			AI_DIPLOMACY_PLAN:势力:(计画 + LOCAL) = 候补:抽
+			AI_DIPLOMACY_TARGET:势力:(计画 + LOCAL) = 相手势力
+			候补:抽 = 候补:(候补数 - 1)
+			候补数 --
+		NEXT
+		特殊计划 = 1
+	ENDIF
+	IF 关系 != 0 && COUNTRY_Protectorate:势力 < 2 && !IS_SP_COUNTRY(相手势力)
+		IF 关系 == 3 && 外交倾向_背盟 > 0
+			IF RAND:100 < 外交倾向_背盟 / 2
+				CALL 外交_背刺条件(势力, 相手势力)
+				背刺可 = RESULT
+				IF 背刺可 && 外交_可破约_F(势力, 相手势力)
+					AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_背刺同盟
+					特殊计划 = 1
+				ELSEIF 外交_可破约_F(势力, 相手势力)
+					AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_取消同盟
+					特殊计划 = 1
+				ENDIF
+			ENDIF
+		ELSEIF 关系 == 1 && 外交倾向_背盟 > 0 && GET_FAVOR(势力, 相手势力) < 0
+			IF RAND:100 < 外交倾向_背盟 / 2 && 外交_可破约_F(势力, 相手势力)
+				AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_破坏停战
+				特殊计划 = 1
+			ENDIF
+		ENDIF
+	ENDIF
+
+	;停战/和平后主动推进同盟
+	IF 特殊计划 == 0 && 关系 != 0 && COUNTRY_Protectorate:势力 < 2 && !IS_SP_COUNTRY(相手势力) && AI外交_可同盟_F(势力, 相手势力) && RAND:100 < 15
+		AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_同盟
+		特殊计划 = 1
+	ENDIF
+
+	IF 特殊计划 == 0
+	SELECTCASE 理由
+		CASE 理由_好かれ
+			SELECTCASE IFRAND("0TO44", 1, "45TO74", AI外交_可停战_F(势力, 相手势力), "75TO99", AI外交_可同盟_F(势力, 相手势力))
+				CASE IS < 45
+					AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_会谈
+				CASE IS < 75
+					AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_停战
+				CASEELSE
+					AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_同盟
+			ENDSELECT
+		CASE 理由_嫌われ
+			SELECTCASE RAND:100
+				CASE IS < 80
+					AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_会谈
+				CASE IS < 99
+					AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_恶评
+			ENDSELECT
+		CASE 理由_好き
+			SELECTCASE IFRAND("0TO44", 1, "45TO74", AI外交_可停战_F(势力, 相手势力), "75TO99", AI外交_可同盟_F(势力, 相手势力))
+				CASE IS < 45
+					AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_会谈
+				CASE IS < 75
+					AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_停战
+				CASEELSE
+					AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_同盟
+			ENDSELECT
+		CASE 理由_嫌い
+			IF SLG_AI_DIPLOMACY_DOES_CREATE_UNION(势力, 相手势力)
+				AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_包围网
+			ELSE
+				IF 关系性リスト:势力インデックス < RAND:20000 && DIPLOMACY_HATE:势力 <= RAND(10, 15) && (相手势力 != CFLAG:MASTER:所属 || (!IS_LOVER(君主) && !IS_SLAVE(君主)))
+					AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_恶评
+				ELSE
+					CALL CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+				ENDIF
+			ENDIF
+		CASE 理由_经济强い
+			IF GET_FAVOR(势力, 相手势力) < -2000 && SLG_AI_DIPLOMACY_DOES_CREATE_UNION(势力, 相手势力)
+				AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_包围网
+			ELSE
+				IF RAND:20000 < 关系性リスト:势力インデックス
+					SELECTCASE IFRAND("0TO44", 1, "45TO74", AI外交_可停战_F(势力, 相手势力), "75TO99", AI外交_可同盟_F(势力, 相手势力))
+						CASE IS < 45
+							AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_会谈
+						CASE IS < 75
+							AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_停战
+						CASEELSE
+							AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_同盟
+					ENDSELECT
+				ELSE
+					IF DIPLOMACY_HATE:势力 <= RAND(10, 15) && (相手势力 != CFLAG:MASTER:所属 || (!IS_LOVER(君主) && !IS_SLAVE(君主)))
+						AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_恶评
+					ELSE
+						CALL CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+					ENDIF
+				ENDIF
+			ENDIF
+		CASE 理由_经济弱い
+;				IF RAND:20000 < 关系性リスト:势力インデックス
+;					SELECTCASE IFRAND("0TO44", 1, "45TO74", AI外交_可停战_F(势力, 相手势力), "75TO99", AI外交_可同盟_F(势力, 相手势力))
+;						CASE IS < 75
+;							AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_会谈
+;						CASE IS < 90
+;							AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_停战
+;						CASEELSE
+;							AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_同盟
+;					ENDSELECT
+;				ELSE
+			SELECTCASE RAND:100
+;					;IFRAND("0TO59", 1, "60TO89", 关系性リスト:势力インデックス < 1200, "90TO99", 关系性リスト:势力インデックス < 900)
+				CASE 0 TO 69
+					AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_会谈
+				CASE 70 TO 79
+					IF DIPLOMACY_HATE:势力 <= RAND(10, 15) && (相手势力 != CFLAG:MASTER:所属 || (!IS_LOVER(君主) && !IS_SLAVE(君主)))
+						AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_恶评
+					ELSE
+						CALL CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+					ENDIF
+				CASE 80 TO 99
+					AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_要求
+			ENDSELECT
+;				ENDIF
+	ENDSELECT
+	ENDIF
+	;同盟ないし停战は、对象势力が特殊势力、ないし包围网参加国と讨伐对象の关系にある场合は会谈に书き换える
+	IF IS_SP_COUNTRY(相手势力) || (GROUPMATCH(AI_DIPLOMACY_PLAN:势力:计画, AI_外交计画_同盟, AI_外交计画_停战) && GROUPMATCH(TREATY_U_TARGET:0, 势力, 相手势力))
+		FOR LOCAL, 0, MAX_TREATY_COUNTRY
+			IF TREATY_U_COUNTRY:0:LOCAL == (TREATY_U_TARGET:0 == 势力 ? 相手势力 # 势力)
+				AI_DIPLOMACY_PLAN:势力:计画 = AI_外交计画_会谈
+				BREAK
+			ENDIF
+		NEXT
+	ENDIF
+	势力数 --
+	;重复して登录されることがないよう消しとく
+	ARRAYSHIFT 势力リスト,     -1, 0, 势力インデックス
+	ARRAYSHIFT 关系性リスト,   -1, 0, 势力インデックス
+	ARRAYSHIFT 逆关系性リスト, -1, 0, 势力インデックス
+	ARRAYSHIFT 经济力リスト,   -1, 0, 势力インデックス
+
+	;DEBUGPRINTFORML %ANAME(君主)%の外交计画{计画}番:相手%ANAME(GET_COUNTRY_BOSS(AI_DIPLOMACY_TARGET:势力:计画))% 内容:{AI_DIPLOMACY_PLAN:势力:计画} 理由:{理由}
+NEXT
+
+
+
+;------------------------
+;会谈(开始)
+;------------------------
+@SLG_DIPLOMACY_CONFERENCE(势力, 相手势力)
+#DIM 势力
+#DIM 相手势力
+#DIM 君主
+#DIM 相手势力君主
+#DIM 计画
+#DIM 政治パワー
+#DIM 料理パワー
+#DIM 效果量
+#DIM 拒否フラグ
+#DIM 持ち出し额
+
+拒否フラグ = 0
+
+君主 = GET_COUNTRY_BOSS(势力)
+相手势力君主 = GET_COUNTRY_BOSS(相手势力)
+
+IF 相手势力 == CFLAG:MASTER:所属
+	CALL COLOR_PRINTL(@"%ANAME(君主)%和%ANAME(相手势力君主)%进行了会谈", カラー_注意)
+ELSE
+	PRINTFORM %ANAME(君主)%尝试和%ANAME(相手势力君主)%进行会谈
+	;相手の外交对象に入っておらず、かつ乱数判定に失败したら拒否フラグがたつ
+		IF !GROUPMATCH(CHECK_AI_DIPLOMACY_PLAN(相手势力, 势力), AI_外交计画_会谈, AI_外交计画_同盟, AI_外交计画_停战) && RAND:MAX(10000 + GET_FAVOR(相手势力, 势力), 6500) < 3300
+		PRINTFORML 、但是没有受到%ANAME(相手势力君主)%的欢迎
+		拒否フラグ = 1
+	ELSE
+		PRINTFORML 。得到了%ANAME(相手势力君主)%的欢迎
+	ENDIF
+ENDIF
+
+;ベース效果量计算　拒否なら半减
+;判定权重读外交倾向（AI_RELATION 相性表已按外交倾向取索引，不再读内政方针）
+;会谈吃的是「对方多看重好感」这一项；倾向为「通常」时权重 100，与旧表同值
+CALL 应用外交倾向(相手势力)
+效果量 = (30 + RAND:21 + RAND:21) * 外交倾向_好感权重 / 100 / (拒否フラグ + 1)
+
+;DEBUGPRINTFORML 会谈のベース效果量{效果量}
+
+政治パワー = SQRT(TMP_SUM_POLITICS_POWER:势力) / 10
+料理パワー = SQRT(TMP_SUM_COOKING_POWER:势力) / 10
+
+效果量 = 效果量 * (政治パワー + 料理パワー + 100) / 100
+
+持ち出し额 = MONEY:势力 * AI_DIPLOMACY_PROPERTY:(COUNTRY_AI_TYPE:势力):AI_外交_会谈支払额 / 100
+IF 持ち出し额 > 0
+	;跳转信仰事件
+	TRYCALL SHOP_LIFE_USERSHOP68_CONFERENCE(势力,相手势力,持ち出し额)
+
+	;金銭授受
+	MONEY:势力 -= 持ち出し额
+	MONEY:相手势力 += 持ち出し额
+
+	;DEBUGPRINTFORML 会谈の政治料理パワー补正后效果量{效果量}
+
+CALL CHANGE_RELATION_C_TO_C(势力, 相手势力, 效果量, 效果量 * -1)
+CALL SET_FAVOR(势力, 相手势力, ((效果量) - (效果量 * -1)) * 20 / 3)
+CALL CHANGE_RELATION_C_TO_C(相手势力, 势力, 效果量, 效果量 * -1)
+CALL SET_FAVOR(相手势力, 势力, ((效果量) - (效果量 * -1)) * 20 / 3)
+ENDIF
+; IF （B不是玩家势力 || 玩家正在委托） && 想停战
+IF (相手势力 != CFLAG:MASTER:所属 || CONFIG:302) && GET_FAVOR(相手势力, 势力) > 4000 && !RAND:4 && GET_COUNTRY_NUM() > 3
+	CALL CHANGE_AI_DIPLOMACY_PLAN(势力, 相手势力, AI_外交计画_停战)
+	PRINTFORML %ANAME(相手势力君主)%尝试和%ANAME(君主)%停战
+ENDIF
+;------------------------
+;停战をこころみる
+;------------------------
+@SLG_DIPLOMACY_CEASE_FIRE(势力, 相手势力)
+#DIM 势力
+#DIM 相手势力
+#DIM 君主
+#DIM 相手势力君主
+#DIM 计画
+#DIM 政治パワー
+#DIM 料理パワー
+#DIM 效果量
+#DIM 持ち出し额
+#DIM 判定值
+
+;(从属国パッチ)AIが保护国か植民地,傀儡国であるときはRETURN
+SIF COUNTRY_Protectorate:势力 >= 2
+	RETURN
+
+;战争中のみ停战を提案する（和平・停战・同盟などは对象外）
+SIF GET_RELATION(势力, 相手势力) != 0
+	RETURN
+
+君主 = GET_COUNTRY_BOSS(势力)
+相手势力君主 = GET_COUNTRY_BOSS(相手势力)
+
+判定值 = MAX(10000 + GET_FAVOR(相手势力, 势力), 6500)
+判定值 += LIMIT((TMP_SUM_ECONOMY:势力 - TMP_SUM_ECONOMY:相手势力) / 500, 0, 500)
+
+;DIPLO3以上になってたら确定成功するはず
+SIF TECHNOLOGY_STATUS:势力:TECHNOLOGY_DIPLOMACY >= 1
+	判定值 += 1300
+SIF TECHNOLOGY_STATUS:势力:TECHNOLOGY_DIPLOMACY >= 3
+	判定值 += 2000
+;协商交流同回合加成：修正集按 外交交涉判定 记 5，AI 刻度 ×100
+判定值 += 效果_取动作型(势力, 效果_外交交涉判定) * 100
+
+;プレイヤーに对しての外交であった场合
+IF 相手势力 == CFLAG:MASTER:所属 && !CONFIG:302
+	;每回合最多 2 个 AI 向玩家提出停战提案
+	IF DONE_DIPLOMACY_ACTION:(CFLAG:MASTER:所属):38 >= 2
+		CALL CLEAR_AI_DIPLOMACY_PLAN(势力, CFLAG:MASTER:所属)
+		RETURN
+	ENDIF
+	DONE_DIPLOMACY_ACTION:(CFLAG:MASTER:所属):38 += 1
+	CALL SLG_DIPLOMACY_TO_PLAYER(势力, AI_外交计画_停战)
+	SIF RESULT == 0
+		RETURN
+ELSE
+	PRINTFORM %ANAME(君主)%尝试和%ANAME(相手势力君主)%停战
+	;相手の外交对象に入っておらず、かつ乱数判定に失败したら拒否フラグがたつ
+	IF !GROUPMATCH(CHECK_AI_DIPLOMACY_PLAN(相手势力, 势力), AI_外交计画_同盟, AI_外交计画_停战) && RAND:MAX(判定值, 6500) < 1500
+		PRINTFORML 、但是被%ANAME(相手势力君主)%拒绝了
+		IF !RAND:3
+			CALL CHANGE_AI_DIPLOMACY_PLAN(势力, 相手势力, AI_外交计画_会谈)
+			PRINTFORML %ANAME(君主)%转换了会谈时采用的方针
+		ENDIF
+		RETURN
+	ELSE
+		PRINTFORML 。%ANAME(相手势力君主)%同意了停战
+	ENDIF
+ENDIF
+
+政治パワー = SQRT(TMP_SUM_POLITICS_POWER:势力) / 10
+料理パワー = SQRT(TMP_SUM_COOKING_POWER:势力) / 10
+
+效果量 = LIMIT(GET_FAVOR(相手势力, 势力) * (政治パワー + 料理パワー + 100) / 133000, 5, 15)
+
+CALL COLOR_PRINTL(@"%ANAME(君主)%和%ANAME(相手势力君主)%停战期持续{效果量}回合", カラー_注意)
+CALL INIT_CEASEFIRE(势力, 相手势力, 效果量)
+;新矩阵由条约桥从 TREATY_C 重建，不再手改缓存
+CALL MAKE_TRUCE(势力, 相手势力, 效果量)
+CALL INVALIDATE_RELATION_CACHE
+
+;外交计画を更新
+CALL CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+CALL CLEAR_AI_DIPLOMACY_PLAN(相手势力, 势力)
+
+持ち出し额 = MONEY:势力 * AI_DIPLOMACY_PROPERTY:(COUNTRY_AI_TYPE:势力):AI_外交_停战支払额 / 100
+
+;金銭授受
+MONEY:势力 -= 持ち出し额
+MONEY:相手势力 += 持ち出し额
+;跳转信仰事件
+TRYCALL SHOP_LIFE_USERSHOP68_CEASE_FIRE(势力,相手势力,效果量,持ち出し额)
+;------------------------
+;同盟を试みる
+;------------------------
+@SLG_DIPLOMACY_ALLIANCE(势力, 相手势力)
+#DIM 势力
+#DIM 相手势力
+#DIM 君主
+#DIM 相手势力君主
+#DIM 计画
+#DIM 政治パワー
+#DIM 料理パワー
+#DIM 效果量
+#DIM 判定值
+#DIM 持ち出し额
+
+;(从属国パッチ)AIが保护国か植民地,傀儡国であるときはRETURN
+SIF COUNTRY_Protectorate:势力 >= 2
+	RETURN
+
+;すでに同盟以上（同盟/阵営/从属）ならRETURN
+SIF GET_RELATION(势力, 相手势力) >= 3
+	RETURN
+
+;限时同盟不得覆盖永久同盟边（与 @INIT_ALLIANCE 同口径）：任一侧已有永久同盟就拒提
+IF COUNTRY_ALLY:势力:相手势力 == -1 || COUNTRY_ALLY:相手势力:势力 == -1
+	RETURN
+ENDIF
+
+君主 = GET_COUNTRY_BOSS(势力)
+相手势力君主 = GET_COUNTRY_BOSS(相手势力)
+
+
+
+判定值 = MAX(10000 + GET_FAVOR(相手势力, 势力), 6500)
+判定值 += LIMIT((TMP_SUM_ECONOMY:势力 - TMP_SUM_ECONOMY:相手势力) / 500, 0, 500)
+;盟友と交战中の国への同盟は受け入れにくくする(软ペナルティ)
+	判定值 -= 2000 * MIN(COUNT_ALLIANCE_CONFLICT_F(势力, 相手势力), 3)
+
+;DIPLO3以上になってたら最低でも3/4で成功するはず
+SIF TECHNOLOGY_STATUS:势力:TECHNOLOGY_DIPLOMACY >= 1
+	判定值 += 1300
+SIF TECHNOLOGY_STATUS:势力:TECHNOLOGY_DIPLOMACY >= 3
+	判定值 += 2000
+;协商交流同回合加成：修正集按 外交交涉判定 记 5，AI 刻度 ×100
+判定值 += 效果_取动作型(势力, 效果_外交交涉判定) * 100
+
+
+;プレイヤーに对しての外交であった场合
+IF 相手势力 == CFLAG:MASTER:所属 && !CONFIG:302
+	;每回合最多一个 AI 向玩家提出同盟提案（避免多国同回合刷屏）
+	IF DONE_DIPLOMACY_ACTION:(CFLAG:MASTER:所属):39
+		CALL CLEAR_AI_DIPLOMACY_PLAN(势力, CFLAG:MASTER:所属)
+		RETURN
+	ENDIF
+	DONE_DIPLOMACY_ACTION:(CFLAG:MASTER:所属):39 = 1
+	CALL SLG_DIPLOMACY_TO_PLAYER(势力, AI_外交计画_同盟)
+	SIF RESULT == 0
+		RETURN
+ELSE
+	PRINTFORM %ANAME(君主)%尝试和%ANAME(相手势力君主)%结盟
+	;相手の外交对象に入っておらず、かつ乱数判定に失败したら拒否フラグがたつ
+	IF !CHECK_AI_DIPLOMACY_PLAN(相手势力, 势力) == AI_外交计画_同盟 && RAND:MAX(判定值, 6500) < 2000
+		PRINTFORML 、但是被%ANAME(相手势力君主)%拒绝了
+		;拒绝されたら计画を破弃(次ターンに同じ相手へ再提案しない)
+		CALL CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+		CALL CLEAR_AI_DIPLOMACY_PLAN(相手势力, 势力)
+		RETURN
+	ELSE
+		PRINTFORML 。%ANAME(相手势力君主)%同意了结盟
+	ENDIF
+ENDIF
+
+政治パワー = SQRT(TMP_SUM_POLITICS_POWER:势力) / 10
+料理パワー = SQRT(TMP_SUM_COOKING_POWER:势力) / 10
+
+效果量 = LIMIT(GET_FAVOR(相手势力, 势力) * (政治パワー + 料理パワー + 100) / 133000, 5, 15)
+
+CALL COLOR_PRINTL(@"%ANAME(君主)%和%ANAME(相手势力君主)%的同盟期持续{效果量}回合", カラー_注意)
+CALL INIT_ALLIANCE(势力, 相手势力, 效果量)
+;同盟槽由条约桥从 TREATY_A 重建
+CALL INVALIDATE_RELATION_CACHE
+
+;外交计画を更新
+CALL CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+CALL CLEAR_AI_DIPLOMACY_PLAN(相手势力, 势力)
+
+
+持ち出し额 = MONEY:势力 * AI_DIPLOMACY_PROPERTY:(COUNTRY_AI_TYPE:势力):AI_外交_同盟支払额 / 100
+
+;金銭授受
+MONEY:势力 -= 持ち出し额
+MONEY:相手势力 += 持ち出し额
+;跳转信仰事件
+TRYCALL SHOP_LIFE_USERSHOP68_ALLIANCE(势力,相手势力,效果量,持ち出し额)
+;------------------------
+;恶评を流す
+;------------------------
+@SLG_DIPLOMACY_CREATE_SCANDAL(势力, 相手势力)
+#DIM 势力
+#DIM 相手势力
+#DIM 君主
+#DIM 相手势力君主
+#DIM 计画
+#DIM 政治パワー
+#DIM 料理パワー
+#DIM 效果量
+#DIM 拒否フラグ
+#DIM 对象势力, 3
+#DIM 对象势力君主, 3
+#DIMS 君主名
+#DIM 对象数
+VARSET 对象数
+VARSET 对象势力
+VARSET 对象势力君主
+VARSET 君主名
+君主 = GET_COUNTRY_BOSS(势力)
+相手势力君主 = GET_COUNTRY_BOSS(相手势力)
+
+;外交计画から对象を选出
+IF 相手势力 != CFLAG:MASTER:所属 && !CONFIG:302
+	FOR LOCAL, 0, AI_DIPLOMACY_PLAN:(COUNTRY_AI_TYPE:相手势力):AI_外交_行动回数
+		IF !GROUPMATCH(AI_DIPLOMACY_TARGET:相手势力:LOCAL, 势力, 相手势力) && IS_COUNTRY(AI_DIPLOMACY_TARGET:相手势力:LOCAL) && GROUPMATCH(AI_DIPLOMACY_PLAN:相手势力:LOCAL, AI_外交计画_会谈, AI_外交计画_停战, AI_外交计画_同盟)
+			对象势力:对象数 = AI_DIPLOMACY_TARGET:相手势力:LOCAL
+			对象势力君主:对象数 = GET_COUNTRY_BOSS(对象势力:对象数)
+			对象数 ++
+		ENDIF
+		SIF 对象数 == VARSIZE("对象势力")
+			BREAK
+	NEXT
+ENDIF
+
+;まだ空きがあれば、ランダムに决定する
+IF 对象数 != VARSIZE("对象势力")
+	CALL FISHER_YATES_SHAFFLE(MAX_COUNTRY)
+	FOR LOCAL, 0, MAX_COUNTRY
+		LOCAL:1 = SHAFFLE_ARRAY:LOCAL
+		SIF !IS_COUNTRY(LOCAL:1) || GROUPMATCH(LOCAL:1, 势力, 相手势力) || MATCH(对象势力, LOCAL:1)
+			CONTINUE
+		对象势力:对象数 = LOCAL:1
+		对象势力君主:对象数 = GET_COUNTRY_BOSS(对象势力:对象数)
+		对象数 ++
+		SIF 对象数 == VARSIZE("对象势力")
+			BREAK
+	NEXT
+ENDIF
+
+;念のため
+IF 对象数 == 0
+	CALL CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+	RETURN
+ENDIF
+
+
+FOR LOCAL, 0, 对象数
+	SIF LOCAL >= 1
+		君主名:0 += "・"
+	君主名 += @"%ANAME(对象势力君主:LOCAL)%"
+NEXT
+
+IF 相手势力 == CFLAG:MASTER:所属
+	CALL COLOR_PRINTL(@"%ANAME(君主)%把有关%ANAME(相手势力君主)%的恶评向%君主名%散播了", カラー_注意)
+ELSE
+	PRINTFORML %ANAME(君主)%把%ANAME(相手势力君主)%的恶评向%君主名%散播了
+ENDIF
+
+;ベース效果量计算
+效果量 = (15 + RAND:10 + RAND:10)
+
+;DEBUGPRINTFORML 恶评のベース效果量{效果量}
+
+政治パワー = SQRT(TMP_SUM_POLITICS_POWER:势力) / 10
+料理パワー = SQRT(TMP_SUM_COOKING_POWER:势力) / 10
+
+效果量 = 效果量 * (政治パワー + 料理パワー + 100) / 100
+
+;DEBUGPRINTFORML 恶评の政治料理パワー补正后效果量{效果量}
+
+FOR LOCAL, 0, 对象数
+	CALL CHANGE_RELATION_C_TO_C(对象势力:LOCAL, 相手势力, 效果量 * -1, 效果量)
+	CALL SET_FAVOR(对象势力:LOCAL, 相手势力, ((效果量 * -1) - (效果量)) * 20 / 3)
+NEXT
+
+DIPLOMACY_HATE:势力 += RAND:2
+;跳转信仰事件
+TRYCALL SHOP_LIFE_USERSHOP68_SCANDAL(势力,相手势力,0)
+
+;------------------------
+;要求
+;------------------------
+@SLG_DIPLOMACY_REQUEST(势力, 相手势力)
+#DIM 势力
+#DIM 相手势力
+#DIM 君主
+#DIM 相手势力君主
+#DIM CONST 要求_兵士 = 0
+#DIM CONST 要求_经济 = 1
+#DIM CONST 要求_士官 = 2
+#DIMS CONST 要求内容 = "兵士", "经济", "士官"
+#DIM 内容
+#DIM 计画
+#DIM 士官, MAX_CHARA_NUM
+#DIM 士官数
+#DIM 效果量
+#DIMS 效果量文字列
+#DIM 拒否フラグ
+
+拒否フラグ = 0
+
+君主 = GET_COUNTRY_BOSS(势力)
+相手势力君主 = GET_COUNTRY_BOSS(相手势力)
+
+;通りそうにないなら戻す
+;IF !DIPLOMACY_REQUEST_CHECK(势力, 相手势力, 30)
+;	CALL CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+;	RETURN
+;ENDIF
+
+
+SELECTCASE IFRAND("0TO49", 1, "50TO79", DIPLOMACY_REQUEST_CHECK(势力, 相手势力, 250, 1), "80TO99", DIPLOMACY_REQUEST_CHECK(势力, 相手势力, 300, 1))
+	CASE 0 TO 49
+		内容 = 要求_兵士
+		拒否フラグ = !DIPLOMACY_REQUEST_CHECK(势力, 相手势力, 200, 1)
+		效果量 = MIN(TMP_SUM_ECONOMY:相手势力 * 8 / 1000, TMP_SUM_SOLDIER:相手势力 * 2 / 3)
+		效果量文字列 = %TOSTR(效果量)%
+	CASE 50 TO 79
+		内容 = 要求_经济
+		拒否フラグ = !DIPLOMACY_REQUEST_CHECK(势力, 相手势力, 250, 1)
+		效果量 = TMP_SUM_ECONOMY:相手势力 / 20 / 100 * 100
+		效果量文字列 = %TOSTR(效果量)%
+	CASEELSE
+		内容 = 要求_士官
+		拒否フラグ = !DIPLOMACY_REQUEST_CHECK(势力, 相手势力, 300, 1)
+		VARSET 士官
+		VARSET 士官数
+		FOR LOCAL, 0, CHARANUM
+			SIF CFLAG:LOCAL:所属 != 相手势力 || CFLAG:LOCAL:捕虏先 || IS_SP_CHARA(LOCAL) || IS_ANIMAL(LOCAL) || GET_COUNTRY_BOSS(相手势力) == LOCAL
+				CONTINUE
+			士官:士官数 = LOCAL
+			士官数 ++
+		NEXT
+		SIF 士官数 == 0
+			RETURN
+		效果量 = 士官:(RAND:士官数)
+		效果量文字列 = %ANAME(效果量)%
+ENDSELECT
+
+
+IF CFLAG:MASTER:所属 == 相手势力 && !CONFIG:302
+	CALL COLOR_PRINTL(@"%ANAME(君主)%对%ANAME(相手势力君主)%提出了%要求内容:内容%%效果量文字列%的要求", カラー_注意)
+
+	CALL ASK_YN("接受", "拒绝")
+	IF RESULT == 0
+		拒否フラグ = 0
+	ELSE
+		拒否フラグ = 1
+	ENDIF
+ELSE
+	PRINTFORML %ANAME(君主)%对%ANAME(相手势力君主)%提出了%要求内容:内容%%效果量文字列%的要求
+ENDIF
+
+IF 拒否フラグ
+	PRINTFORML %ANAME(相手势力君主)%拒绝了
+	CALL CHANGE_RELATION_C_TO_C(势力, 相手势力, -50, 50)
+	CALL SET_FAVOR(势力, 相手势力, -666)
+	DIPLOMACY_HATE:势力 += 1
+	CALL CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+	RETURN
+ENDIF
+
+PRINTFORML %ANAME(相手势力君主)%接受了
+
+
+SELECTCASE 内容
+	CASE 要求_兵士
+		TMP_SUM_SOLDIER:势力 += 效果量
+		TMP_SUM_SOLDIER:相手势力 -= -效果量
+		CALL SHIFT_SOLDIER(相手势力, 势力, 效果量)
+		PRINTFORML %ANAME(相手势力君主)%给%ANAME(君主)%提供了{效果量}士兵
+	CASE 要求_经济
+		TMP_SUM_ECONOMY:势力 += 效果量
+		TMP_SUM_ECONOMY:相手势力 -= -效果量
+		CALL SHIFT_ECONOMY(相手势力, 势力, 效果量)
+		PRINTFORML %ANAME(相手势力君主)%给%ANAME(君主)%提供了{效果量}经济
+	CASE 要求_士官
+		IF 士官数 == 0
+			PRINTFORML ……但是、好像没有能够交付的士官……
+			PRINTFORML 这种情况让%ANAME(君主)%也只能苦笑
+			CALL CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+		ELSE
+			PRINTFORML %效果量文字列%移籍到了%ANAME(势力)%势力
+			CALL CHANGE_COUNTRY(效果量, 势力, 1)
+		ENDIF
+ENDSELECT
+
+
+DIPLOMACY_HATE:势力 += 3
+CALL CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+;跳转信仰事件
+TRYCALL SHOP_LIFE_USERSHOP68_REQUEST(势力,相手势力,内容,效果量)
+
+
+;------------------------
+;包围网の实行判定
+;------------------------
+@SLG_AI_DIPLOMACY_DOES_CREATE_UNION(势力, 相手势力)
+#FUNCTION
+#DIM 势力
+#DIM 相手势力
+#DIM 势力君主
+#DIM 相手势力君主
+#DIM 嫌恶感
+#DIM 见积もり势力数
+势力君主 = GET_COUNTRY_BOSS(势力)
+相手势力君主 = GET_COUNTRY_BOSS(相手势力)
+
+SIF DAY < SLG_PP:1
+	RETURNF 0
+
+;(从属国パッチ)AIが保护国か植民地,傀儡国であるときは包围网を发议できない
+SIF COUNTRY_Protectorate:势力 >= 2
+	RETURNF 0
+
+;同时に成立する包围网は一つ
+SIF MATCH(TREATY_U_TARGET, 0) != MAX_TREATY_U
+	RETURNF 0
+
+SIF GET_RELATION(势力, 相手势力) != 0
+	RETURNF 0
+
+IF -GET_FAVOR(势力, 相手势力) + DIPLOMACY_HATE:相手势力 * (CFLAG:MASTER:所属 == 相手势力 ? 330 # 200) > 2000 * (CFLAG:MASTER:所属 == 相手势力 ? 300 * 100 / GET_DIFFICULTY_CORRECTION() # 1)
+ELSEIF TMP_SUM_ECONOMY:势力 * 3 < TMP_SUM_ECONOMY:相手势力
+ELSEIF TMP_SUM_SOLDIER:势力 * 3 < TMP_SUM_SOLDIER:相手势力
+ELSEIF TMP_OWN_CITY:势力 * 3 < TMP_SUM_SOLDIER:相手势力
+ELSE
+	RETURNF 0
+ENDIF
+
+见积もり势力数 = 0
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL) || GROUPMATCH(LOCAL, 势力, 相手势力) || GET_RELATION(LOCAL, 相手势力) != 0
+		CONTINUE
+	SIF SLG_AI_DIPLOMACY_DOES_PARTICIPATE_UNION(LOCAL, 相手势力, 势力, 0)
+		见积もり势力数 ++
+NEXT
+
+;DEBUGPRINTFORML みつもり{见积もり势力数}
+
+SIF RAND:(GET_COUNTRY_NUM() > 10 ? 50 # 30) < 见积もり势力数
+	RETURNF 1
+
+RETURNF 0
+
+;------------------------
+;发议された包围网への参加判定
+;------------------------
+@SLG_AI_DIPLOMACY_DOES_PARTICIPATE_UNION(势力, 相手势力, 宣言势力, 参加势力数 = 0)
+#FUNCTION
+#DIM 势力
+#DIM 相手势力
+#DIM 宣言势力
+#DIM 参加势力数
+#DIM 势力君主
+#DIM 相手势力君主
+#DIM 宣言势力君主
+#DIM 嫌恶感
+#DIM 宣言势力への嫌恶感
+#DIM CONST 理由_嫌い = 1
+#DIM CONST 理由_经济 = 2
+#DIM CONST 理由_武力 = 3
+#DIM CONST 理由_领土 = 4
+#DIM 参加难易度
+
+势力君主 = GET_COUNTRY_BOSS(势力)
+相手势力君主 = GET_COUNTRY_BOSS(相手势力)
+宣言势力君主 = GET_COUNTRY_BOSS(宣言势力)
+
+SIF IS_SP_COUNTRY(势力)
+	RETURNF 0
+
+;(从属国パッチ)AIが保护国か植民地,傀儡国であるときは包围网に参加できない
+SIF COUNTRY_Protectorate:势力 >= 2
+	RETURNF 0
+
+SIF GET_RELATION(势力, 相手势力) != 0
+	RETURNF 0
+
+嫌恶感 = -GET_FAVOR(势力, 相手势力) + DIPLOMACY_HATE:相手势力 * (CFLAG:MASTER:所属 == 相手势力 ? 330 # 200)
+宣言势力への嫌恶感 = -GET_FAVOR(势力, 宣言势力) + DIPLOMACY_HATE:宣言势力 * (CFLAG:MASTER:所属 == 宣言势力 ? 330 # 200)
+
+SIF 相手势力 == CFLAG:MASTER:所属
+	嫌恶感 = 嫌恶感 * GET_DIFFICULTY_CORRECTION() / 100
+
+;宣言势力が嫌いだとあまり参加したがらない。またあまりにも嫌いだと绝对に参加しない
+SELECTCASE 宣言势力への嫌恶感
+	CASE IS < 2000
+		参加难易度 = 1
+	CASE IS < 4000
+		参加难易度 = 2
+	CASE IS < 6000
+		参加难易度 = 3
+	CASE IS < 8000
+		参加难易度 = 4
+	CASEELSE
+		RETURNF 0
+ENDSELECT
+
+;宣言势力への嫌恶から设定された参加难易度は、讨伐对象への嫌恶感で轻减（？）される
+SELECTCASE 嫌恶感
+	CASE IS > 8000
+		RETURNF 理由_嫌い
+	CASE IS > 6000
+		参加难易度 = MAX(参加难易度 - 3, 1)
+	CASE IS > 4000
+		参加难易度 = MAX(参加难易度 - 2, 1)
+	CASE IS > 2000
+		参加难易度 = MAX(参加难易度 - 1, 1)
+ENDSELECT
+
+IF TMP_SUM_ECONOMY:势力 * 3 * 参加难易度 < TMP_SUM_ECONOMY:相手势力 && !RAND:(2 + 参加势力数 / 2)
+	RETURNF 理由_经济
+ELSEIF TMP_SUM_SOLDIER:势力 * 3 * 参加难易度 < TMP_SUM_SOLDIER:相手势力 && !RAND:(2 + 参加势力数 / 2)
+	RETURNF 理由_武力
+ELSEIF TMP_OWN_CITY:势力 * 3 * 参加难易度 < TMP_OWN_CITY:相手势力 && !RAND:(2 + 参加势力数 / 2)
+	RETURNF 理由_领土
+ELSEIF RAND:MAX(嫌恶感 - 参加势力数 * 300 - 300 * (参加难易度 - 1), 1) > 2000
+	RETURNF 理由_嫌い
+ENDIF
+
+RETURNF 0
+
+;------------------------
+;包围网の发议
+;------------------------
+@SLG_DIPLOMACY_CREATE_UNION(势力, 相手势力)
+#DIM 势力
+#DIM 相手势力
+#DIM 参加势力数
+#DIM 势力君主
+#DIM 相手势力君主
+#DIM 参加フラグ, MAX_COUNTRY
+#DIM CONST 理由_嫌い = 1
+#DIM CONST 理由_经济 = 2
+#DIM CONST 理由_武力 = 3
+#DIM CONST 理由_领土 = 4
+#DIM 包围网番号
+VARSET 参加フラグ
+VARSET 参加势力数
+VARSET 包围网番号
+
+CALL 包围网_建立(势力, 相手势力)
+RETURN 1
+
+CALL CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+
+;组めないならスルー
+SIF !SLG_AI_DIPLOMACY_DOES_CREATE_UNION(势力, 相手势力)
+	RETURN
+
+势力君主 = GET_COUNTRY_BOSS(势力)
+相手势力君主 = GET_COUNTRY_BOSS(相手势力)
+参加フラグ:势力 = 1
+参加势力数 ++
+CALL COLOR_PRINTL("!!!包围网发议!!!", カラー_注意)
+CALL COLOR_PRINTL(@"%ANAME(势力君主)%提议包围网起来讨伐%ANAME(相手势力君主)%！", 势力 == CFLAG:MASTER:所属 ? カラー_警告 # カラー_注意)
+
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL) || GET_RELATION(LOCAL, 相手势力) != 0 || GROUPMATCH(LOCAL, 势力, 相手势力)
+		CONTINUE
+	;主人公所属势力の场合は特殊处理
+	IF LOCAL == CFLAG:MASTER:所属 && !CONFIG:302
+		PRINTFORML 要参加这个包围网么？
+		CALL ASK_YN()
+		IF RESULT == 0
+			PRINTFORML 表明自己要参加
+			参加フラグ:LOCAL = 1
+		ELSE
+			PRINTFORML 表明自己不参加
+		ENDIF
+	ELSE
+		参加フラグ:LOCAL = SLG_AI_DIPLOMACY_DOES_PARTICIPATE_UNION(LOCAL, 相手势力, 势力, 参加势力数)
+		SIF !参加フラグ:LOCAL
+			CONTINUE
+		PRINTFORM %ANAME(GET_COUNTRY_BOSS(LOCAL))%因
+		SELECTCASE 参加フラグ:LOCAL
+			CASE 理由_嫌い
+				PRINTFORM 势力之间的厌恶
+			CASE 理由_经济
+				PRINTFORM 势力之间的经济差
+			CASE 理由_武力
+				PRINTFORM 势力之间的兵力差
+			CASE 理由_领土
+				PRINTFORM 对扩张的势力的警戒心
+		ENDSELECT
+		PRINTFORML 、表示了参加的愿望
+		参加势力数 ++
+	ENDIF
+NEXT
+
+IF 参加势力数 == 1
+	PRINTFORML ……结果、没有一个其他势力参加了
+	PRINTFORML 包围网被取消了
+	RETURN
+ENDIF
+
+参加势力数 = 0
+
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL) || !参加フラグ:LOCAL
+		CONTINUE
+	TREATY_U_COUNTRY:包围网番号:参加势力数 = LOCAL
+	TMP_COUNTRY_UNION_TARGET:LOCAL = 相手势力
+	参加势力数 ++
+	CALL CLEAR_AI_DIPLOMACY_PLAN(LOCAL, 相手势力)
+NEXT
+
+TREATY_U_TERM:包围网番号 = LIMIT(-GET_FAVOR(势力, 相手势力) / 667, 5, 8)
+TREATY_U_TARGET:包围网番号 = 相手势力
+CALL INVALIDATE_RELATION_CACHE
+
+CALL ICPRINT(@"包围网的持续时间为<{TREATY_U_TERM:包围网番号}>回合", "L", カラー_注意)
+;跳转信仰事件
+TRYCALL SHOP_LIFE_USERSHOP68_UNION(势力,相手势力,参加势力数)
+FORCEWAIT
+
+;------------------------
+;势力から相手势力への外交计画を返す
+;------------------------
+@CHECK_AI_DIPLOMACY_PLAN(势力, 相手势力)
+#FUNCTION
+#DIM 势力
+#DIM 相手势力
+#DIM 计画
+FOR 计画, 0, AI_DIPLOMACY_PROPERTY:(COUNTRY_AI_TYPE:势力):AI_外交_行动回数
+	SIF AI_DIPLOMACY_TARGET:势力:计画 == 相手势力
+		RETURNF AI_DIPLOMACY_PLAN:势力:计画
+NEXT
+RETURNF -1
+
+;------------------------
+;势力から相手势力への外交计画を消去する
+;------------------------
+@CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+#DIM 势力
+#DIM 相手势力
+#DIM 计画
+#DIM 命中
+命中 = 0
+FOR 计画, 0, AI_DIPLOMACY_PROPERTY:(COUNTRY_AI_TYPE:势力):AI_外交_行动回数
+	IF AI_DIPLOMACY_TARGET:势力:计画 == 相手势力
+		AI_DIPLOMACY_PLAN:势力:计画 = -1
+		AI_DIPLOMACY_TARGET:势力:计画 = 0
+		命中 = 1
+	ENDIF
+NEXT
+RETURN 命中
+
+;------------------------
+;势力から相手势力への外交计画を变更する
+;------------------------
+@CHANGE_AI_DIPLOMACY_PLAN(势力, 相手势力, 新计画)
+#DIM 势力
+#DIM 相手势力
+#DIM 计画
+#DIM 新计画
+FOR 计画, 0, AI_DIPLOMACY_PROPERTY:(COUNTRY_AI_TYPE:势力):AI_外交_行动回数
+	IF AI_DIPLOMACY_TARGET:势力:计画 == 相手势力
+		AI_DIPLOMACY_PLAN:势力:计画 = 新计画
+		RETURN 1
+	ENDIF
+NEXT
+RETURN 0
+
+;------------------------
+;ある势力からプレイヤーへの外交打诊(停战・同盟)
+;------------------------
+@SLG_DIPLOMACY_TO_PLAYER(势力, 计画)
+#DIM 势力
+#DIM 君主
+#DIM 计画
+#DIM 判定
+#DIM 效果量
+#DIMS CONST 内容 = "会谈", "停战", "同盟"
+
+
+君主 = GET_COUNTRY_BOSS(势力)
+
+CALL COLOR_PRINTL(@"%ANAME(君主)%提出了%内容:计画%申请", カラー_注意)
+PRINTFORML 怎么办？
+CALL ASK_MULTI_JUDGE("接受", 1, "拒绝", 1, "索要兵力", 1, "索要经济力", 1, "调教对方", CFLAG:君主:外交调教カウンタ == 0)
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 决定同意了%内容:计画%
+		RETURN 1
+	CASE 1
+		PRINTFORML 拒绝了
+		FORCEWAIT
+		;每ターンきいてくるのはうざいのでクリア
+		CALL CLEAR_AI_DIPLOMACY_PLAN(势力, CFLAG:MASTER:所属)
+		RETURN 0
+	CASE 2
+		PRINTFORML 索要兵力
+		IF DIPLOMACY_REQUEST_CHECK(CFLAG:MASTER:所属, 势力, 200)
+			效果量 = MIN(TMP_SUM_ECONOMY:势力 * 8 / 1000, TMP_SUM_SOLDIER:势力 * 2 / 3)
+			DIPLOMACY_HATE:(CFLAG:MASTER:所属) += 2
+			CALL SHIFT_SOLDIER(势力, CFLAG:MASTER:所属, 效果量)
+			PRINTFORML ……无奈的%ANAME(君主)%答应了要求
+			PRINTFORML 送来了{效果量}士兵
+			FORCEWAIT
+			RETURN 1
+		ENDIF
+	CASE 3
+		PRINTFORML 索要经济力
+		IF DIPLOMACY_REQUEST_CHECK(CFLAG:MASTER:所属, 势力, 250)
+			效果量 = TMP_SUM_ECONOMY:势力 / 20 / 100 * 100
+			DIPLOMACY_HATE:(CFLAG:MASTER:所属) += 2
+			CALL SHIFT_ECONOMY(势力, CFLAG:MASTER:所属, 效果量)
+			PRINTFORML ……无奈的%ANAME(君主)%答应了要求
+			PRINTFORML 送来了{效果量 / 100}经济力
+			FORCEWAIT
+			RETURN 1
+		ENDIF
+	CASE 4
+		PRINTFORML 传达调教的要求
+		IF DIPLOMACY_REQUEST_CHECK(CFLAG:MASTER:所属, 势力, 300)
+			DIPLOMACY_HATE:(CFLAG:MASTER:所属) += 2
+			CFLAG:君主:外交调教中 = 1
+
+			PRINTFORML ……无奈的%ANAME(君主)%答应了要求
+			PRINTFORML 可以在「捕虏の调教」菜单内调教%ANAME(君主)%了
+			PRINTFORMW (在条件满足的期限内总是可以进行调教)
+			FORCEWAIT
+			RETURN 1
+		ENDIF
+ENDSELECT
+
+PRINTFORML ……要求被拒绝了
+DIPLOMACY_HATE:(CFLAG:MASTER:所属) += 1
+CALL CLEAR_AI_DIPLOMACY_PLAN(势力, CFLAG:MASTER:所属)
+FORCEWAIT
+RETURN 0
+
+;------------------------
+;AI：破坏外交（30% 成功，目标声誉受损 3 回合，施术国冷却 3 回合）
+;------------------------
+@SLG_DIPLOMACY_DAMAGE_REPUTATION(势力, 相手势力, 玩家 = 0)
+#DIM 势力
+#DIM 相手势力
+#DIM 玩家
+#DIM 临
+#DIM 成功率
+#DIM 掷骰
+#DIM 判定
+#DIM 国
+#DIM 旧好感
+
+IF !IS_COUNTRY(势力) || !IS_COUNTRY(相手势力) || 势力 == 相手势力
+	RETURN 0
+ENDIF
+IF 效果_持有集(势力, 效果集_修正_破坏外交冷却)
+	RETURN 0
+ENDIF
+成功率 = 30
+IF 玩家
+	CALL SINGLE_DRAWLINE
+	PRINTFORML 对%ANAME(GET_COUNTRY_BOSS(相手势力))%进行破坏外交（散布不利谣言）吗？
+	PRINTFORML 成功率：{成功率}％；结果分 大成功/成功/无功而返/失败/大失败
+	PRINTFORML 掷骰 ≤5 大成功，≥96 大失败；其余按成功率判定
+	PRINTFORML 成功：对方「声誉受损」（获得好感 -10％，持续 3 回合）
+	PRINTFORML 无论结果如何都会进入「破坏外交冷却」（3 回合）
+	CALL ASK_YN
+	IF RESULT != 0
+		PRINTFORML 放弃了破坏外交
+		RETURN -1
+	ENDIF
+ENDIF
+临 = 当前效果_增加集(势力, 效果集_修正_破坏外交冷却)
+CALL COLOR_PRINTL(@"%ANAME(GET_COUNTRY_BOSS(势力))%试图散布对%ANAME(GET_COUNTRY_BOSS(相手势力))%不利的谣言", カラー_注意)
+掷骰 = RAND(100)
+IF 掷骰 <= 5
+	判定 = 0
+ELSEIF 掷骰 >= 96
+	判定 = 4
+ELSEIF 掷骰 < 成功率
+	判定 = 1
+ELSEIF 掷骰 < 成功率 + (100 - 成功率) / 2
+	判定 = 2
+ELSE
+	判定 = 3
+ENDIF
+SELECTCASE 判定
+CASE 0
+	临 = 当前效果_增加集(相手势力, 效果集_修正_声誉受损)
+	FOR 国, 0, MAX_COUNTRY
+		IF !IS_COUNTRY(国) || 国 == 相手势力
+			CONTINUE
+		ENDIF
+		CALL SET_FAVOR(国, 相手势力, -1000)
+	NEXT
+	IF 玩家
+		PRINTFORML 大成功！（掷骰 {掷骰}）%ANAME(GET_COUNTRY_BOSS(相手势力))%的声誉严重受损
+		PRINTFORML 效果：对方获得好感 -10％，持续 3 回合；其他国家对其好感各 -10
+		PRINTFORML 破坏外交冷却：3 回合
+	ELSE
+		PRINTFORML 大成功。%ANAME(GET_COUNTRY_BOSS(相手势力))%的声誉严重受损了
+	ENDIF
+CASE 1
+	临 = 当前效果_增加集(相手势力, 效果集_修正_声誉受损)
+	IF 玩家
+		PRINTFORML 成功（掷骰 {掷骰}）。%ANAME(GET_COUNTRY_BOSS(相手势力))%的声誉受损了
+		PRINTFORML 效果：对方获得好感 -10％，持续 3 回合；破坏外交冷却：3 回合
+	ELSE
+		PRINTFORML 成功了。%ANAME(GET_COUNTRY_BOSS(相手势力))%的声誉受损了
+	ENDIF
+CASE 2
+	IF 玩家
+		PRINTFORML 无功而返（掷骰 {掷骰}）。没有造成影响；破坏外交冷却：3 回合
+	ELSE
+		PRINTFORML 但是没有成功
+	ENDIF
+CASE 3
+	DIPLOMACY_HATE:势力 += 1
+	IF 玩家
+		PRINTFORML 失败（掷骰 {掷骰}）。行动被察觉，外交警戒 +1；破坏外交冷却：3 回合
+	ELSE
+		PRINTFORML 但是没有成功
+	ENDIF
+CASE 4
+	临 = 当前效果_增加集(势力, 效果集_修正_声誉受损)
+	DIPLOMACY_HATE:势力 += 2
+	IF 玩家
+		PRINTFORML 大失败！（掷骰 {掷骰}）行动败露反噬：我国声誉受损（获得好感 -10％，持续 3 回合），外交警戒 +2
+	ELSE
+		PRINTFORML 失败了
+	ENDIF
+ENDSELECT
+IF 玩家
+	WAIT
+ENDIF
+CALL CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+RETURN 1
+
+;------------------------
+;AI：破坏盟友（降低目标与其期限同盟国之间的关系与好感）
+;------------------------
+@SLG_DIPLOMACY_SPLIT_ALLIANCE(势力, 相手势力, 玩家 = 0)
+#DIM 势力
+#DIM 相手势力
+#DIM 玩家
+#DIM 国
+#DIM 效果量
+#DIM 政治パワー
+#DIM 料理パワー
+#DIM 旧好感
+#DIM 新好感
+#DIM 目标数
+#DIM 我值
+#DIM 对值
+#DIM 成功率
+#DIM 掷骰
+#DIM 判定
+#DIM 临
+
+IF !IS_COUNTRY(势力) || !IS_COUNTRY(相手势力) || 势力 == 相手势力
+	RETURN 0
+ENDIF
+;破坏盟友必须有期限同盟目标，否则不能做
+IF !外交_有期限同盟_F(相手势力)
+	RETURN 0
+ENDIF
+我值 = TMP_SUM_POLITICS_POWER:势力 + TMP_SUM_COOKING_POWER:势力
+对值 = TMP_SUM_POLITICS_POWER:相手势力 + TMP_SUM_COOKING_POWER:相手势力
+成功率 = LIMIT(50 + (我值 - 对值) * 50 / MAX(我值 + 对值, 1), 10, 90)
+效果量 = (15 + RAND:10 + RAND:10)
+政治パワー = SQRT(TMP_SUM_POLITICS_POWER:势力) / 10
+料理パワー = SQRT(TMP_SUM_COOKING_POWER:势力) / 10
+效果量 = 效果量 * (政治パワー + 料理パワー + 100) / 100
+IF 玩家
+	CALL SINGLE_DRAWLINE
+	PRINTFORML 对%ANAME(GET_COUNTRY_BOSS(相手势力))%进行破坏盟友吗？
+	PRINTFORML 成功率：{成功率}％；结果分 大成功/成功/无功而返/失败/大失败
+	PRINTFORML 掷骰 ≤5 大成功，≥96 大失败；其余按成功率判定
+	PRINTFORML 成功：所有与对方有期限同盟的国家，其对对方好感下降（约 -{效果量 * 40 / 3 / 100} 点）
+	CALL ASK_YN
+	IF RESULT != 0
+		PRINTFORML 放弃了破坏盟友
+		RETURN -1
+	ENDIF
+ENDIF
+PRINTFORML %ANAME(GET_COUNTRY_BOSS(势力))%在暗中策划分裂%ANAME(GET_COUNTRY_BOSS(相手势力))%的同盟
+掷骰 = RAND(100)
+IF 掷骰 <= 5
+	判定 = 0
+ELSEIF 掷骰 >= 96
+	判定 = 4
+ELSEIF 掷骰 < 成功率
+	判定 = 1
+ELSEIF 掷骰 < 成功率 + (100 - 成功率) / 2
+	判定 = 2
+ELSE
+	判定 = 3
+ENDIF
+IF 判定 == 0 || 判定 == 1
+	IF 判定 == 0
+		效果量 = 效果量 * 2
+		PRINTFORML 大成功！（掷骰 {掷骰}）分裂行动取得超预期效果，好感降幅加倍
+	ELSE
+		PRINTFORML 成功（掷骰 {掷骰}）
+	ENDIF
+	目标数 = 0
+	FOR 国, 0, MAX_COUNTRY
+		SIF !IS_COUNTRY(国) || 国 == 势力 || 国 == 相手势力
+			CONTINUE
+		SIF SOVEREIGN:(国) == 相手势力 || SOVEREIGN:(相手势力) == 国
+			CONTINUE
+		SIF COUNTRY_ALLY:(国):(相手势力) <= 0
+			CONTINUE
+		旧好感 = GET_FAVOR_DISPLAY(国, 相手势力)
+		CALL CHANGE_RELATION_C_TO_C(国, 相手势力, 效果量 * -1, 效果量)
+		CALL SET_FAVOR(国, 相手势力, ((效果量 * -1) - (效果量)) * 20 / 3)
+		新好感 = GET_FAVOR_DISPLAY(国, 相手势力)
+		PRINTFORML %ANAME(GET_COUNTRY_BOSS(国))% 对 %ANAME(GET_COUNTRY_BOSS(相手势力))% 的好感：{旧好感} → {新好感}
+		目标数 ++
+	NEXT
+	IF 目标数 == 0
+		PRINTFORML 没有找到可破坏的期限同盟
+	ELSE
+		PRINTFORML 共影响了 {目标数} 个同盟国
+	ENDIF
+ELSEIF 判定 == 2
+	PRINTFORML 无功而返（掷骰 {掷骰}）。没有造成影响
+ELSEIF 判定 == 3
+	旧好感 = GET_FAVOR_DISPLAY(相手势力, 势力)
+	CALL SET_FAVOR(相手势力, 势力, -1000)
+	新好感 = GET_FAVOR_DISPLAY(相手势力, 势力)
+	PRINTFORML 失败（掷骰 {掷骰}）。行动被对方察觉，对方对我方好感：{旧好感} → {新好感}
+ELSE
+	旧好感 = GET_FAVOR_DISPLAY(相手势力, 势力)
+	CALL SET_FAVOR(相手势力, 势力, -2000)
+	新好感 = GET_FAVOR_DISPLAY(相手势力, 势力)
+	DIPLOMACY_HATE:势力 += 2
+	临 = 当前效果_增加集(势力, 效果集_修正_声誉受损)
+	PRINTFORML 大失败！（掷骰 {掷骰}）行动败露反噬：对方对我方好感：{旧好感} → {新好感}，外交警戒 +2，我国声誉受损（持续 3 回合）
+ENDIF
+IF 玩家
+	WAIT
+ENDIF
+CALL CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+RETURN 1
+
+;------------------------
+;AI：协商交流（士官辩论，成功加好感，同回合停战/结盟判定 +500）
+;------------------------
+@SLG_DIPLOMACY_CONSULT(势力, 相手势力, 玩家 = 0)
+#DIM 势力
+#DIM 相手势力
+#DIM 玩家
+#DIM 我辩论
+#DIM 对辩论
+#DIM 成功率
+#DIM 效果量
+#DIM 政治パワー
+#DIM 料理パワー
+#DIM 临
+#DIM 旧我
+#DIM 旧对
+#DIM 掷骰
+
+IF !IS_COUNTRY(势力) || !IS_COUNTRY(相手势力) || 势力 == 相手势力
+	RETURN 0
+ENDIF
+CALL 应用外交倾向(相手势力)
+我辩论 = SLG_DIPLOMACY_士官辩论值(势力)
+对辩论 = SLG_DIPLOMACY_士官辩论值(相手势力)
+成功率 = LIMIT(50 + (我辩论 - 对辩论) * 50 / MAX(我辩论 + 对辩论, 1), 10, 90)
+IF 玩家
+	CALL SINGLE_DRAWLINE
+	PRINTFORML 与%ANAME(GET_COUNTRY_BOSS(相手势力))%进行协商交流吗？
+	PRINTFORML 成功率：{成功率}％（我方辩论 {我辩论}／对方辩论 {对辩论}）
+	PRINTFORML 成功：双方好感与关系改善；失败：无效果
+	CALL ASK_YN
+	IF RESULT != 0
+		PRINTFORML 放弃了协商交流
+		RETURN 0
+	ENDIF
+ENDIF
+旧我 = GET_FAVOR_DISPLAY(势力, 相手势力)
+旧对 = GET_FAVOR_DISPLAY(相手势力, 势力)
+PRINTFORML %ANAME(GET_COUNTRY_BOSS(势力))%与%ANAME(GET_COUNTRY_BOSS(相手势力))%派出士官进行了协商交流
+掷骰 = RAND:100
+IF 掷骰 < 成功率
+	效果量 = (30 + RAND:21 + RAND:21) * 外交倾向_好感权重 / 100
+	政治パワー = SQRT(TMP_SUM_POLITICS_POWER:势力) / 10
+	料理パワー = SQRT(TMP_SUM_COOKING_POWER:势力) / 10
+	效果量 = 效果量 * (政治パワー + 料理パワー + 100) / 100
+	CALL CHANGE_RELATION_C_TO_C(势力, 相手势力, 效果量, 效果量 * -1)
+	CALL SET_FAVOR(势力, 相手势力, ((效果量) - (效果量 * -1)) * 20 / 3)
+	CALL CHANGE_RELATION_C_TO_C(相手势力, 势力, 效果量, 效果量 * -1)
+	CALL SET_FAVOR(相手势力, 势力, ((效果量) - (效果量 * -1)) * 20 / 3)
+	PRINTFORML 协商交流取得了成效、双方关系改善了
+	IF 玩家
+		PRINTFORML 判定：{掷骰}＜{成功率} 成功
+		PRINTFORML 我方对对方好感：{旧我} → {GET_FAVOR_DISPLAY(势力, 相手势力)}
+		PRINTFORML 对方对我方好感：{旧对} → {GET_FAVOR_DISPLAY(相手势力, 势力)}
+	ENDIF
+ELSE
+	PRINTFORML 协商交流没有取得成效
+	IF 玩家
+		PRINTFORML 判定：{掷骰}≥{成功率} 失败，好感无变化（我方 {旧我}，对方 {旧对}）
+	ENDIF
+ENDIF
+IF 玩家
+	WAIT
+ENDIF
+临 = 当前效果_增加集(势力, 效果集_修正_协商交流加成)
+临 = 当前效果_增加集(相手势力, 效果集_修正_协商交流加成)
+CALL CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+RETURN 1
+
+;-------------------------------------------------
+;士官辩论值：该国政治+知略最高的士官（无士官返回 0）
+;-------------------------------------------------
+@SLG_DIPLOMACY_士官辩论值(国)
+#FUNCTION
+#DIM 国
+#DIM 序
+#DIM 值
+#DIM 最高
+
+最高 = 0
+FOR 序, 0, CHARANUM
+	SIF CFLAG:序:所属 != 国 || CFLAG:序:捕虏先 || IS_SP_CHARA(序) || IS_ANIMAL(序)
+		CONTINUE
+	值 = ABL_POWER(ABL:序:政治, 序) + ABL_POWER(ABL:序:知略, 序)
+	SIF 值 > 最高
+		最高 = 值
+NEXT
+RETURNF 最高
+
+;------------------------
+;AI：取消同盟（轻惩罚，转3回合停战）
+;------------------------
+@SLG_DIPLOMACY_CANCEL_ALLIANCE(势力, 相手势力)
+#DIM 势力
+#DIM 相手势力
+IF !IS_COUNTRY(势力) || !IS_COUNTRY(相手势力) || 势力 == 相手势力
+	RETURN
+ENDIF
+IF COUNTRY_Protectorate:势力 >= 2
+	RETURN
+ENDIF
+IF !外交_可破约_F(势力, 相手势力)
+	RETURN
+ENDIF
+CALL CANCEL_ALLIANCE(势力, 相手势力)
+IF RESULT == 0
+	RETURN
+ENDIF
+CALL COLOR_PRINTL(@"%ANAME(GET_COUNTRY_BOSS(势力))%取消了和%ANAME(GET_COUNTRY_BOSS(相手势力))%的同盟、进入3回合停战", カラー_注意)
+CALL CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+CALL CLEAR_AI_DIPLOMACY_PLAN(相手势力, 势力)
+
+;------------------------
+;AI：背刺同盟（直接开战）
+;------------------------
+@SLG_DIPLOMACY_BACKSTAB_ALLIANCE(势力, 相手势力)
+#DIM 势力
+#DIM 相手势力
+IF !IS_COUNTRY(势力) || !IS_COUNTRY(相手势力) || 势力 == 相手势力
+	RETURN
+ENDIF
+IF COUNTRY_Protectorate:势力 >= 2
+	RETURN
+ENDIF
+IF !外交_可破约_F(势力, 相手势力)
+	RETURN
+ENDIF
+CALL 外交_背刺条件(势力, 相手势力)
+IF RESULT == 0
+	RETURN
+ENDIF
+CALL BACKSTAB_ALLIANCE(势力, 相手势力)
+IF RESULT == 0
+	RETURN
+ENDIF
+CALL COLOR_PRINTL(@"%ANAME(GET_COUNTRY_BOSS(势力))%背刺了和%ANAME(GET_COUNTRY_BOSS(相手势力))%的同盟、直接开战", カラー_注意)
+CALL CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+CALL CLEAR_AI_DIPLOMACY_PLAN(相手势力, 势力)
+
+;------------------------
+;AI：强制破坏停战
+;------------------------
+@SLG_DIPLOMACY_BREAK_TRUCE(势力, 相手势力)
+#DIM 势力
+#DIM 相手势力
+IF !IS_COUNTRY(势力) || !IS_COUNTRY(相手势力) || 势力 == 相手势力
+	RETURN
+ENDIF
+IF COUNTRY_Protectorate:势力 >= 2
+	RETURN
+ENDIF
+IF !外交_可破约_F(势力, 相手势力)
+	RETURN
+ENDIF
+CALL FORCE_BREAK_CEASEFIRE(势力, 相手势力)
+IF RESULT == 0
+	RETURN
+ENDIF
+CALL COLOR_PRINTL(@"%ANAME(GET_COUNTRY_BOSS(势力))%强制破坏了和%ANAME(GET_COUNTRY_BOSS(相手势力))%的停战协定", カラー_注意)
+CALL CLEAR_AI_DIPLOMACY_PLAN(势力, 相手势力)
+CALL CLEAR_AI_DIPLOMACY_PLAN(相手势力, 势力)

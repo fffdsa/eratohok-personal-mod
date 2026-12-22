@@ -1,0 +1,17 @@
+﻿;-------------------------------------------------
+;「闺に呼ぶ」の过滤（通用框架，数据在 SHOP_FILTER_DATA:12）
+;-------------------------------------------------
+@SHOP_LIFE_12_GET_FILTER_MODE
+#FUNCTIONS
+RETURNF SHOP_FILTER_GET_MODE(12)
+
+@SHOP_LIFE_12_SET_FILTER
+;进页复位已选名单（过滤后原来的选择可能已经看不见了）
+CALL RESET_YOTOGI_MEMBER
+CALL SHOP_FILTER_SET(12)
+RETURN 0
+
+@SHOP_LIFE_12_PASS_FILTER(CHARA)
+#FUNCTION
+#DIM CHARA
+RETURNF SHOP_FILTER_PASS(12, CHARA)

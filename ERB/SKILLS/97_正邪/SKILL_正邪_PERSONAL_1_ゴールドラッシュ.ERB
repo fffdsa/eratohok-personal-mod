@@ -1,0 +1,93 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_97_PERSONAL_1_EXIST
+RETURN 1
+
+@SKILL_97_PERSONAL_1_NAME
+RESULTS = 金钱压制
+
+;レベルは1-5まで
+@SKILL_97_PERSONAL_1_LEVEL
+RETURN 3
+
+;对象选择
+@SKILL_97_PERSONAL_1_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动判定
+@SKILL_97_PERSONAL_1_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_97_PERSONAL_1_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_97_PERSONAL_1_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 消费额
+#DIM ダメージ
+对象侧 = !发动侧
+PRINTFORML 使用国库的资金对敌方部队造成伤害！
+
+消费额 = MIN(MONEY:(CFLAG:发动者:所属) / 10, 20000)
+ダメージ = MAX(消费额, 1)
+
+MONEY:(CFLAG:发动者:所属) -= 消费额
+CALL DECREASE_SOLDIER(对象势力, 对象部队, ダメージ, 1)
+
+
+
+@SKILL_97_PERSONAL_1_EXPLANATION
+RESULTS = 技能发动时，消耗我方国库金钱的1/10（最多可至海量），敌方部队兵力减少等量人数（有保底）。
+
+@SKILL_97_PERSONAL_1_CANT_TELL
+
+@SKILL_97_PERSONAL_1_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 150

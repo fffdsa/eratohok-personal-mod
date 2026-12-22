@@ -1,0 +1,97 @@
+﻿;-------------------------------------------------
+;外交界面共用组件（第三批 DUI-01 / DUI-03）
+;  - 势力列表_名按钮：势力情报列表的「君主名按钮」，原样抽自
+;    @SHOW_COUNTRY_DATA；七页签表与三栏左栏共用，不许再抄一份
+;  - 势力选择行：三栏外交左栏的一行（DUI-01 势力选择器）
+;  - 确认行：编辑台底段 [确定][取消]（DUI-03）
+;右栏对比块不在这里：@势力对比面板 已在 SHOP_SLG51_势力情报.ERB，直接 CALL。
+;-------------------------------------------------
+
+;-------------------------------------------------
+;君主名按钮
+;前置：已 CALL TMP_CREATE_COUNTRY_BOSS_MAP（读 TMP_COUNTRY_BOSS_NUMBER）
+;可选 = 0 时灰显且不可点（封锁国），沿用 カラー_选择不可
+;-------------------------------------------------
+@势力列表_名按钮(国, 按钮号, 可选)
+#DIM 国
+#DIM 按钮号
+#DIM 可选
+
+IF 可选
+	SETCOLOR COUNTRY_COLOR:(国)
+	PRINTBUTTON @"[%SNAME(TMP_COUNTRY_BOSS_NUMBER:(国)), MAX_CHARANAME_LENGTH / 2, LEFT%]", 按钮号
+	RESETCOLOR
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM [%SNAME(TMP_COUNTRY_BOSS_NUMBER:(国)), MAX_CHARANAME_LENGTH / 2, LEFT%]
+	RESETCOLOR
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;三栏外交左栏的一行
+;行号   = 势力行_* 表的下标（不是势力编号，两者是两个维度）
+;按钮号 = 本行返回码（02f：10000 + 国号）
+;选中国 = 当前选中势力编号，0 = 未选中
+;前置：CALL 势力信息_预取(我方, 硬条件, 2) + TMP_CREATE_COUNTRY_BOSS_MAP
+;列宽按左栏 23 格暂定（02b F04）；列宽定稿只改这一处
+;-------------------------------------------------
+@势力选择行(行号, 按钮号, 选中国)
+#DIM 行号
+#DIM 按钮号
+#DIM 选中国
+#DIM 国
+#DIMS 关系词
+
+IF 行号 < 0 || 行号 >= 势力行_数
+	PRINTL
+	RETURN
+ENDIF
+国 = 势力行_编号:(行号)
+IF 国 <= 0
+	PRINTL
+	RETURN
+ENDIF
+
+;势力名：选中用选中色，其余用势力色
+IF 选中国 == 国
+	SETCOLOR カラー_选择中
+ELSE
+	SETCOLOR COUNTRY_COLOR:(国)
+ENDIF
+PRINTFORM [%GET_COUNTRY_NAME(国), 6, LEFT%]
+RESETCOLOR
+PRINTFORM %TOSTR_SPACE(1)%
+;封锁国只印灰字、不画按钮（02c 2.2：灰化沿用 COUNTRY_IS_CLOSED）
+IF COUNTRY_IS_CLOSED:(国)
+	CALL 势力列表_名按钮(国, 按钮号, 0)
+ELSE
+	CALL 势力列表_名按钮(国, 按钮号, 1)
+ENDIF
+;关系词：预取时已按 我方→国 方向算好，存在 势力行_印象
+关系词 = %势力行_印象:(行号)%
+PRINTFORM %TOSTR_SPACE(1)%
+PRINTFORM %关系词, 4, RIGHT%
+PRINTL
+RETURN
+
+;-------------------------------------------------
+;确认行：一行只读说明 + [确定][取消]
+;说明    = 只读上下文，可空；「付多少」由调用方拼进来
+;确定号 / 取消号 = 用 确认行_按钮_确定 / _取消（外交界面_常量.ERH）
+;只画不收键：调用方自己的 INPUT 按这两个码分派
+;-------------------------------------------------
+@确认行(说明, 确定号, 取消号)
+#DIMS 说明
+#DIM 确定号
+#DIM 取消号
+
+IF 说明 != ""
+	PRINTFORM %说明%
+	PRINTFORM %TOSTR_SPACE(2)%
+ENDIF
+PRINTBUTTON "[确定]", 确定号
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[取消]", 取消号
+PRINTL
+RETURN

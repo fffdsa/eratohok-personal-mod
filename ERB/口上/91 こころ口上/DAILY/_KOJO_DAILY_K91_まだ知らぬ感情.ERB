@@ -1,0 +1,87 @@
+﻿@KOJO_DAILY_K91_EMOTION_I_DONT_KNOW_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K91_EMOTION_I_DONT_KNOW_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K91_EMOTION_I_DONT_KNOW_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:こころ_まだ知らぬ感情
+	RETURN 0
+
+SIF !IS_FALLEN(对象)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K91_EMOTION_I_DONT_KNOW_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K91_EMOTION_I_DONT_KNOW(对象)
+#DIM 对象
+
+;SHOW_IMAGE ai_k91_e1_1
+CALL SHOW_IMAGE("ai_k91_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「%ANAME(MASTER)%……能稍微、打扰一下吗？」
+PRINTFORML %ANAME(对象)%来拜访了
+PRINTFORML 表情跟平时一样毫无变化，但散发着认真的气氛
+PRINTFORMW 是想谈什么严肃的话题吗......？
+PRINTFORMW 「%ANAME(MASTER)%你一直以来教识我各式各样的感情。所以我想向你致谢。谢谢你」
+PRINTFORMW %ANAME(对象)%边说着边急忙低下头。 虽然这只是没什么大不了的事，但还是接受少女的谢意吧
+PRINTFORMW 「多数的感情都有对应的名字。例如喜、怒、哀、乐，就是这种情况」
+PRINTFORMW 「而有名字的感情，就能用面具表达。例如感到『愤怒』的话，就用狼之面。我就是这样表达感情」
+PRINTFORMW 「……但是最近，有件事令我困扰。有个不知道名字的感情」
+PRINTFORMW 「没有名字的话，就没有对应的面具，没有面具的话，我就不能表现出来」
+PRINTFORMW 「这个感情，和%ANAME(MASTER)%见面时就会涌现」
+PRINTFORMW 「……我想学各式各样的感情。所以，我想好好了解%ANAME(MASTER)%所给予的感情」
+PRINTFORMW 「如果能直到理解为止，让我一直呆在%ANAME(MASTER)%身边的话我会很开心的。……就只是这样而已」
+PRINTFORMW ……看来她本人有不少烦恼啊
+PRINTFORMW 但这种事不应该轻易答应，要怎么办？
+
+CALL ASK_YN("了解", "我不能做约定")
+
+IF RESULT == 1
+	PRINTFORMW 「……这样啊」
+	PRINTFORMW 现在处于连明日都不能确定的时代。无法做出任何约定
+	PRINTFORMW 告诉%ANAME(对象)%这个苛刻的事实后、%ANAME(对象)%看起来很失落
+	PRINTFORMW 「这就没办法了。……我没有其他事了。谢谢你」
+	PRINTFORMW 头上载着姥之面的%ANAME(对象)%离开了……
+ELSE
+	PRINTFORMW 「……这样啊」
+	PRINTFORMW 无论如何、实在无法就这样不管%ANAME(对象)%
+	PRINTFORMW %PRONOUN(对象)%表情虽然毫无变化、但注意到面具变得成狮子面了
+	PRINTFORMW 到底在想什么呢……
+	PRINTFORMW 「那么……之后也请多多指教了、\@ IS_SLAVE(对象) ? 主人 # %ANAME(MASTER)% \@」
+	PRINTFORMW 深深地低下头致谢后、%ANAME(对象)%离开了……
+	TALENT:对象:服从 = 1
+	TALENT:对象:合意 = 1
+ENDIF
+
+KDVAR:对象:こころ_まだ知らぬ感情 = 1
+RETURN 1
+

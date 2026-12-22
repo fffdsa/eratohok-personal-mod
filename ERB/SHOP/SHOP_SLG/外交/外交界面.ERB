@@ -1,0 +1,1486 @@
+﻿;-------------------------------------------------
+;外交面板（左：选势力 / 中：动作 / 右：势力对比）
+;入口：左栏「外交」直连（@SHOP_SLG_EVENTBUY41），不再经外交主菜单
+;规格：总宽 140；左 23 / 中 84 / 右 30；右侧不闭合
+;底栏：页码行（含可点[每页]） / 翻页+情报行 / 分隔线 / 取消+过滤行 / 双底框
+;左栏一行只印一个名字，头部切换 势力名/领袖；选中只加 ▶，不染色
+;列宽一律按显示宽度算（中文双宽），用 势力一览_宽 / 势力一览_格字
+;按钮码见 外交界面_常量.ERH（各屏自管允许重合）
+;-------------------------------------------------
+
+@外交界面(指定势力 = 0)
+#DIM 指定势力
+#DIM FIRST_LINE
+#DIM 我方
+#DIM 页
+#DIM 查
+#DIM 选中势力
+#DIM 行
+#DIM 总页
+#DIM 主体
+#DIM 已宽
+#DIMS 文
+#DIM KEY_SAVE
+
+IF DAY < SLG_PP:0
+	PRINTFORMW 到第{SLG_PP:0}期前不能进行外交
+	RETURN
+ENDIF
+IF COUNTRY_NOTDIPLOMACY_TERM:(CFLAG:MASTER:所属)
+	PRINTFORMW 当前我方势力不能进行外交
+	RETURN
+ENDIF
+IF COUNTRY_IS_CLOSED:(CFLAG:MASTER:所属)
+	PRINTFORMW 我方势力不能和其他势力进行外交
+	RETURN
+ENDIF
+
+我方 = CFLAG:MASTER:所属
+CALL TMP_CREATE_COUNTRY_BOSS_MAP
+CALL TMP_CREATE_IS_FREE_MAP
+CALL TMP_REFRESH_TREATY_COUNT
+CALL TMP_CREATE_UNIT_MAP
+CALL TMP_CREATE_COUNTRY_NEIBORING_MAP
+CALL 势力信息_预取(我方, 3, 2)
+CALL 外交界面_重排
+页 = 0
+;默认选中第一个可见势力，右栏一进来就有内容
+选中势力 = 0
+IF 外交界面_可见数 > 0
+	选中势力 = 势力行_编号:(外交界面_序:(0))
+ENDIF
+;带对象入口（城市栏外交等）：定位到指定势力所在页
+IF 指定势力 > 0 && IS_COUNTRY(指定势力)
+	FOR 查, 0, 外交界面_可见数
+		IF 势力行_编号:(外交界面_序:(查)) == 指定势力
+			选中势力 = 指定势力
+			页 = 查 / 外交界面_每页行数
+			BREAK
+		ENDIF
+	NEXT
+ENDIF
+总页 = 外交界面_算总页()
+
+;进屏先清掉上一屏，避免旧帧按钮和残影
+REDRAW 0
+CLEARLINE LINECOUNT
+FIRST_LINE = -1
+
+$REPRINT
+REDRAW 0
+;防闪：清屏落在本帧缓冲里，整帧画完才一次上屏
+IF FIRST_LINE >= 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+ENDIF
+FIRST_LINE = LINECOUNT
+主体 = MAX(外交界面_每页行数, 外交界面_右栏最小行数)
+
+CALL 外交界面_线(1)
+;---- 版头 ----
+PRINTFORM |
+PRINTFORM %TOSTR_SPACE(1)%
+PRINTFORM 外交
+PRINTFORM %TOSTR_SPACE(4)%
+PRINTFORM 左栏列表显示:
+IF 外交界面_列表显示 == 0
+	SETCOLOR カラー_选择中
+ENDIF
+PRINTBUTTON "[势力名]", 外交界面_按钮_列表势力名
+RESETCOLOR
+PRINTFORM %TOSTR_SPACE(1)%
+IF 外交界面_列表显示 == 1
+	SETCOLOR カラー_选择中
+ENDIF
+PRINTBUTTON "[领袖]", 外交界面_按钮_列表领袖
+RESETCOLOR
+已宽 = 1 + 1 + 势力一览_宽("外交") + 4 + 势力一览_宽("左栏列表显示:") + 势力一览_宽("[势力名]") + 1 + 势力一览_宽("[领袖]")
+文 = %"外交警戒值 " + TOSTR(DIPLOMACY_HATE:我方)%
+	PRINTFORM %TOSTR_SPACE(140 - 已宽 - 势力一览_宽(文))%
+	PRINTFORML %文%
+CALL 外交界面_线(2)
+
+;右栏上方的领袖头像（照原 DIPLOMACY_MAIN）
+IF 选中势力 > 0
+	CALL PRINT_DIPLO_IMAGE(GET_COUNTRY_BOSS(选中势力), 800, GetDiplomacyMood(GET_COUNTRY_BOSS(选中势力), GET_COUNTRY_BOSS(我方)), 2400)
+ENDIF
+
+;---- 主体 ----
+FOR 行, 0, 主体
+	PRINTFORM |
+	CALL 外交界面_左段(行, 页, 选中势力)
+	PRINTFORM |
+	CALL 外交界面_中段(行, 选中势力)
+	PRINTFORM |
+	CALL 外交界面_右段(行, 选中势力)
+	PRINTL
+NEXT
+
+;---- 页码行：落在左栏 23 格里，竖线一路通到底 ----
+PRINTFORM |
+PRINTFORM 第{页 + 1, 2, RIGHT}/{总页, 2, RIGHT}页    一页
+PRINTBUTTON @"[%TOSTR(外交界面_每页行数)%]", 外交界面_按钮_每页
+PRINTFORM 行
+PRINTFORM |
+PRINTFORM %TOSTR_SPACE(84)%
+PRINTFORM |
+PRINTFORM %TOSTR_SPACE(30)%
+PRINTL
+
+;---- 翻页 + 情报行：同样落在左栏 23 格 ----
+PRINTFORM |
+IF 页 > 0
+	PRINTBUTTON "[上一页]", 外交界面_按钮_上页
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAIN [上一页]
+	RESETCOLOR
+ENDIF
+IF 页 < 总页 - 1
+	PRINTBUTTON "[下一页]", 外交界面_按钮_下页
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAIN [下一页]
+	RESETCOLOR
+ENDIF
+PRINTFORM %TOSTR_SPACE(1)%
+IF 选中势力 > 0
+	PRINTBUTTON "[情报]", 外交界面_按钮_情报首 + 选中势力
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAIN [情报]
+	RESETCOLOR
+ENDIF
+PRINTFORM |
+PRINTFORM %TOSTR_SPACE(84)%
+PRINTFORM |
+PRINTFORM %TOSTR_SPACE(30)%
+PRINTL
+
+;---- 纯空行：掩护头像那行的留白，看起来是故意的 ----
+PRINTL
+
+CALL 外交界面_线(2)
+;---- 取消 + 过滤 ----
+PRINTFORM |
+PRINTFORM %TOSTR_SPACE(7)%
+PRINTBUTTON "[取消]", 外交界面_按钮_取消
+PRINTFORM %TOSTR_SPACE(1)%
+PRINTBUTTON "[过滤]", 外交界面_按钮_过滤
+PRINTFORM %TOSTR_SPACE(119)%
+PRINTL
+CALL 外交界面_线(1)
+REDRAW 1
+
+$INPUT_LOOP
+INPUT
+IF RESULT == 外交界面_按钮_取消
+	REDRAW 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	REDRAW 1
+	RETURN 0
+ELSEIF RESULT == 外交界面_按钮_列表势力名
+	外交界面_列表显示 = 0
+ELSEIF RESULT == 外交界面_按钮_列表领袖
+	外交界面_列表显示 = 1
+ELSEIF RESULT == 外交界面_按钮_上页
+	IF 页 > 0
+		页 --
+	ENDIF
+ELSEIF RESULT == 外交界面_按钮_下页
+	IF 页 < 总页 - 1
+		页 ++
+	ENDIF
+ELSEIF RESULT == 外交界面_按钮_每页
+	CALL 外交界面_问每页
+	总页 = 外交界面_算总页()
+	IF 页 > 总页 - 1
+		页 = 总页 - 1
+	ENDIF
+	SIF 页 < 0
+		页 = 0
+ELSEIF RESULT == 外交界面_按钮_过滤
+	CALL 势力过滤_设定(外交界面_过滤菜单)
+	CALL 势力信息_预取(我方, 3, 2)
+	CALL 外交界面_重排
+	页 = 0
+	选中势力 = 外交界面_夹选中(选中势力)
+	总页 = 外交界面_算总页()
+ELSEIF RESULT >= 外交界面_按钮_选势力首 + 1 && RESULT < 外交界面_按钮_选势力首 + MAX_COUNTRY
+	选中势力 = RESULT - 外交界面_按钮_选势力首
+ELSEIF RESULT >= 外交界面_按钮_情报首 + 1 && RESULT < 外交界面_按钮_情报首 + MAX_COUNTRY
+	CALL SHOW_COUNTRY_INFO(RESULT - 外交界面_按钮_情报首)
+ELSEIF RESULT == 外交界面_动作_特殊势力
+	CALL Colonial_Office_COMMUNICATE_SP_COUNTRY
+ELSEIF RESULT == 外交界面_动作_批量
+	CALL 外交_批量总览
+ELSEIF RESULT == 外交界面_按钮_批量
+	CALL 外交_批量总览
+ELSE
+	;键码先落副本：外交动作_可用 内部会改全局 RESULT（经建筑判定链 VARSET RESULT）
+	KEY_SAVE = RESULT
+	IF (KEY_SAVE >= 1 && KEY_SAVE <= 36) || KEY_SAVE == 外交界面_动作_停战
+		IF 选中势力 > 0 && 外交动作_可用(选中势力, KEY_SAVE)
+			CALL 外交动作_执行(选中势力, KEY_SAVE)
+			;吞并/劝降等会移除势力：重建列表并兜底，原选中不在列表时落到第一个
+			CALL 势力信息_预取(我方, 3, 2)
+			CALL 外交界面_重排
+			选中势力 = 外交界面_夹选中(选中势力)
+			FOR 查, 0, 外交界面_可见数
+				IF 势力行_编号:(外交界面_序:(查)) == 选中势力
+					页 = 查 / 外交界面_每页行数
+					BREAK
+				ENDIF
+			NEXT
+			总页 = 外交界面_算总页()
+			IF 页 > 总页 - 1
+				页 = 总页 - 1
+			ENDIF
+			SIF 页 < 0
+				页 = 0
+		ELSE
+			;灰色动作也可点：说明为什么不能选
+			CALL 外交动作_提示不可用(选中势力, KEY_SAVE)
+		ENDIF
+	ELSE
+		GOTO INPUT_LOOP
+	ENDIF
+ENDIF
+GOTO REPRINT
+
+;-------------------------------------------------
+;过滤后的可见序：外交界面_序 存 势力行_* 的下标
+;-------------------------------------------------
+@外交界面_重排
+#DIM 序
+#DIM 计
+
+计 = 0
+FOR 序, 0, 势力行_数
+	IF 势力过滤_通过(外交界面_过滤菜单, 势力行_编号:(序))
+		外交界面_序:(计) = 序
+		计 ++
+	ENDIF
+NEXT
+外交界面_可见数 = 计
+RETURN
+
+;当前选中若被过滤掉，退回第一个可见势力
+@外交界面_夹选中(当前)
+#FUNCTION
+#DIM 当前
+#DIM 序
+
+IF 外交界面_可见数 <= 0
+	RETURNF 0
+ENDIF
+FOR 序, 0, 外交界面_可见数
+	IF 势力行_编号:(外交界面_序:(序)) == 当前
+		RETURNF 当前
+	ENDIF
+NEXT
+RETURNF 势力行_编号:(外交界面_序:(0))
+
+@外交界面_算总页
+#FUNCTION
+#DIM 页数
+页数 = (外交界面_可见数 - 1) / 外交界面_每页行数 + 1
+IF 页数 < 1
+	页数 = 1
+ENDIF
+RETURNF 页数
+
+;-------------------------------------------------
+;横线：种 1 = / 种 2 - ；+ 加 139 格，右侧不闭合
+;-------------------------------------------------
+@外交界面_线(种)
+#DIM 种
+#DIM 次
+#DIMS 符
+
+SELECTCASE 种
+CASE 1
+	符 '= "="
+CASE 2
+	符 '= "-"
+ENDSELECT
+PRINT +
+FOR 次, 0, 138
+	PRINTFORM %符%
+NEXT
+PRINTFORML +
+RETURN
+
+;-------------------------------------------------
+;左栏 23 格：单列名字（势力名或领袖名），选中加 ▶，颜色用势力自身颜色
+;-------------------------------------------------
+@外交界面_左段(行, 页, 选中势力)
+#DIM 行
+#DIM 页
+#DIM 选中势力
+#DIM 下标
+#DIM 势力
+#DIM 色
+#DIMS 名字
+#DIMS 标
+
+IF 行 >= 外交界面_每页行数
+	PRINTFORM %TOSTR_SPACE(23)%
+	RETURN
+ENDIF
+下标 = 页 * 外交界面_每页行数 + 行
+IF 下标 >= 外交界面_可见数
+	PRINTFORM %TOSTR_SPACE(23)%
+	RETURN
+ENDIF
+势力 = 势力行_编号:(外交界面_序:(下标))
+IF 势力 <= 0
+	PRINTFORM %TOSTR_SPACE(23)%
+	RETURN
+ENDIF
+IF 外交界面_列表显示 == 1
+	IF GET_COUNTRY_BOSS(势力) >= 0
+		名字 = %SNAME(GET_COUNTRY_BOSS(势力))%
+	ELSE
+		名字 = %GET_COUNTRY_NAME(势力)%
+	ENDIF
+ELSE
+	名字 = %GET_COUNTRY_NAME(势力)%
+ENDIF
+名字 = %势力一览_格字(势力一览_截(名字, 19), 19)%
+标 = %"[" + 名字 + "]"%
+;选中只加行首标记（半角空格 + ▶），不覆盖势力自身颜色
+IF 选中势力 == 势力
+	SETCOLOR カラー_选择中
+	PRINTFORM %TOSTR_SPACE(1)%
+	PRINTFORM ▶
+ELSE
+	PRINTFORM %TOSTR_SPACE(2)%
+ENDIF
+RESETCOLOR
+IF COUNTRY_IS_CLOSED:(势力)
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM %标%
+	RESETCOLOR
+ELSE
+	SETCOLOR COUNTRY_COLOR:(势力)
+	PRINTBUTTON @"%标%", 外交界面_按钮_选势力首 + 势力
+	RESETCOLOR
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;中栏 84 格；5 个大分类之间各留一行空白
+;-------------------------------------------------
+@外交界面_中段(行, 选中势力)
+#DIM 行
+#DIM 选中势力
+
+SELECTCASE 行
+CASE 0
+	CALL 外交界面_组标题("◇缔结关系◇")
+CASE 1
+	CALL 外交界面_三键(外交界面_动作_停战, 1, 2, 选中势力)
+CASE 2
+	CALL 外交界面_三键(3, 4, 7, 选中势力)
+CASE 3
+	CALL 外交界面_两键(5, 6, 选中势力)
+CASE 4
+	CALL 外交界面_组标题("◇加深友好◇")
+CASE 5
+	CALL 外交界面_三键(10, 11, 12, 选中势力)
+CASE 6
+	CALL 外交界面_三键(18, 13, 14, 选中势力)
+CASE 7
+	PRINTFORM %TOSTR_SPACE(84)%
+CASE 8
+	CALL 外交界面_组标题("◇提出要求◇")
+CASE 9
+	CALL 外交界面_三键(20, 21, 22, 选中势力)
+CASE 10
+	CALL 外交界面_三键(23, 24, 25, 选中势力)
+CASE 11
+	CALL 外交界面_三键(26, 27, 28, 选中势力)
+CASE 12
+	PRINTFORM %TOSTR_SPACE(84)%
+CASE 13
+	CALL 外交界面_组标题("◇进行交涉◇")
+CASE 14
+	CALL 外交界面_两键(30, 15, 选中势力)
+CASE 15
+	CALL 外交界面_三键(34, 35, 36, 选中势力)
+CASE 16
+	CALL 外交界面_组标题("◇特殊势力◇")
+CASE 17
+	CALL 外交界面_两键(外交界面_动作_特殊势力, 外交界面_动作_批量, 选中势力)
+CASEELSE
+	PRINTFORM %TOSTR_SPACE(84)%
+ENDSELECT
+RETURN
+
+@外交界面_组标题(文本)
+#DIMS 文本
+PRINTFORM %势力一览_格字(文本, 84)%
+RETURN
+
+@外交界面_三键(甲, 乙, 丙, 势力)
+#DIM 甲
+#DIM 乙
+#DIM 丙
+#DIM 势力
+CALL 外交界面_键按钮(甲, 势力)
+PRINTFORM %TOSTR_SPACE(1)%
+CALL 外交界面_键按钮(乙, 势力)
+PRINTFORM %TOSTR_SPACE(1)%
+CALL 外交界面_键按钮(丙, 势力)
+PRINTFORM %TOSTR_SPACE(4)%
+RETURN
+
+@外交界面_两键(甲, 乙, 势力)
+#DIM 甲
+#DIM 乙
+#DIM 势力
+CALL 外交界面_键按钮(甲, 势力)
+PRINTFORM %TOSTR_SPACE(1)%
+IF 乙 > 0
+	CALL 外交界面_键按钮(乙, 势力)
+ELSE
+	PRINTFORM %TOSTR_SPACE(26)%
+ENDIF
+PRINTFORM %TOSTR_SPACE(31)%
+RETURN
+
+;-------------------------------------------------
+;一个动作键：固定 26 格（[ + 24 + ]），按显示宽度补齐
+;-------------------------------------------------
+@外交界面_键按钮(键, 势力)
+#DIM 键
+#DIM 势力
+#DIMS 文案
+#DIMS 标
+
+;按当前关系隐藏不相关的动作（保留 26 格宽对齐）
+IF !外交界面_键可见(键, 势力)
+	PRINTFORM %TOSTR_SPACE(26)%
+	RETURN
+ENDIF
+文案 = %外交动作_文案(键)%
+IF 键 == 7 && GET_RELATION(CFLAG:MASTER:所属, 势力) == 7
+	文案 = %"宣布独立"%
+ENDIF
+标 = %"[" + 势力一览_格字(势力一览_截(文案, 24), 24) + "]"%
+IF 势力 > 0 && 外交动作_可用(势力, 键)
+	PRINTBUTTON @"%标%", 键
+ELSE
+	;灰色动作仍画成按钮：点击后由 INPUT 处理段说明原因
+	SETCOLOR カラー_选择不可
+	PRINTBUTTON @"%标%", 键
+	RESETCOLOR
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;动作是否在当前关系下显示（不显示时留空，不画灰按钮）
+;关系类动作按当前关系精确匹配；通用动作常显（不可用则灰显+原因）
+;-------------------------------------------------
+@外交界面_键可见(键, 势力)
+#FUNCTION
+#DIM 键
+#DIM 势力
+#DIM 我方
+#DIM 关系
+#DIM 旧码
+
+IF 键 == 外交界面_动作_特殊势力 || 键 == 外交界面_动作_批量
+	RETURNF 1
+ENDIF
+IF 势力 <= 0 || !IS_COUNTRY(势力)
+	RETURNF 0
+ENDIF
+我方 = CFLAG:MASTER:所属
+关系 = GET_RELATION(我方, 势力)
+旧码 = CHECK_COUNTRY_RELATION_F(我方, 势力)
+
+SELECTCASE 键
+CASE 8, 9
+	;阵营功能未完成，先隐藏
+	RETURNF 0
+CASE 50
+	RETURNF (关系 == 0)
+CASE 1
+	RETURNF (关系 == 0 || 关系 == 1 || 关系 == 2)
+CASE 2
+	RETURNF (COUNTRY_ALLY:(我方):(势力) > 0)
+CASE 3
+	RETURNF (关系 == 4 && (COUNTRY_ALLY:(我方):(势力) == -1 || IS_SAME_UNION_F(我方, 势力)))
+CASE 4
+	RETURNF (旧码 == 1 || 旧码 == 3)
+CASE 31, 32, 33
+	;已合并进「破弃协定」(键4)，不再单列
+	RETURNF 0
+CASE 35, 36
+	RETURNF (关系 == 0)
+ENDSELECT
+RETURNF 1
+
+;-------------------------------------------------
+;右栏 30 格：对比面板（行 11~20）
+;-------------------------------------------------
+@外交界面_右段(行, 势力)
+#DIM 行
+#DIM 势力
+#DIMS 文
+#DIMS 印
+#DIM 我方
+
+IF 势力 <= 0 || !IS_COUNTRY(势力)
+	PRINTFORM %TOSTR_SPACE(30)%
+	RETURN
+ENDIF
+;整列右移 3 格
+PRINTFORM %TOSTR_SPACE(3)%
+我方 = CFLAG:MASTER:所属
+SELECTCASE 行
+CASE 11
+	IF GET_COUNTRY_BOSS(势力) >= 0
+		文 = %"★" + SNAME(GET_COUNTRY_BOSS(势力)) + "★"%
+	ELSE
+		文 = %"★" + GET_COUNTRY_NAME(势力) + "★"%
+	ENDIF
+	印 = %势力一览_截(文, 27)%
+	SETCOLOR COUNTRY_COLOR:(势力)
+	PRINTFORM %印%
+	RESETCOLOR
+	PRINTFORM %TOSTR_SPACE(27 - 势力一览_宽(印))%
+CASE 12
+	PRINTFORM 评价:
+	CALL TMP_PRINT_COUNTRY_STARS(势力)
+	PRINTFORM %TOSTR_SPACE(12)%
+CASE 13
+	文 = %"好感:" + TOSTR(GET_FAVOR_DISPLAY(我方, 势力)) + "  敌对:" + TOSTR(势力信息_敌对(我方, 势力))%
+	PRINTFORM %势力一览_格字(势力一览_截(文, 27), 27)%
+CASE 14
+	文 = %"经济:" + TOSTR(GET_SUM_ECONOMY(势力) / 100)%
+	PRINTFORM %势力一览_格字(势力一览_截(文, 27), 27)%
+CASE 15
+	文 = %"国库:" + TOSTR(MONEY:(势力))%
+	PRINTFORM %势力一览_格字(势力一览_截(文, 27), 27)%
+CASE 16
+	文 = %"兵力:" + TOSTR(GET_SUM_SOLDIER(势力))%
+	PRINTFORM %势力一览_格字(势力一览_截(文, 27), 27)%
+CASE 17
+	文 = %"都市:" + TOSTR(GET_OWN_CITY(势力)) + " 士官:" + TOSTR(GET_COMMANDER_NUM(势力))%
+	PRINTFORM %势力一览_格字(势力一览_截(文, 27), 27)%
+CASE 18
+	文 = %"★7↑:" + TOSTR(势力信息_高星(势力, 7))%
+	PRINTFORM %势力一览_格字(势力一览_截(文, 27), 27)%
+CASE 19
+	文 = %"关系:" + 势力详细_外交关系名(我方, 势力)%
+	SETCOLOR 势力界面_关系色(GET_RELATION(我方, 势力))
+	PRINTFORM %势力一览_格字(势力一览_截(文, 27), 27)%
+	RESETCOLOR
+CASE 20
+	CALL 势力信息_态度(我方, 势力)
+	文 = %"我方态度:" + 势力信息_态度_值%
+	PRINTFORM %势力一览_格字(势力一览_截(文, 27), 27)%
+CASEELSE
+	PRINTFORM %TOSTR_SPACE(27)%
+ENDSELECT
+RETURN
+
+;-------------------------------------------------
+;问每页行数：六档按钮，点选不用打字
+;-------------------------------------------------
+@外交界面_问每页
+#DIM 位
+#DIM 值
+#DIMS 标
+
+CALL SINGLE_DRAWLINE
+PRINTFORML ★每页行数★
+CALL 外交界面_线(2)
+PRINTFORM 每页行数：
+FOR 位, 0, 外交界面_按钮_每页预设_数
+	SIF 位 > 0
+		PRINTFORM %TOSTR_SPACE(1)%
+	值 = 外交界面_每页预设值(位)
+	标 = %"[" + TOSTR(值) + "]"%
+	IF 值 == 外交界面_每页行数
+		SETCOLOR カラー_选择中
+		PRINTBUTTON @"%标%", 外交界面_按钮_每页预设_首 + 位
+		RESETCOLOR
+	ELSE
+		PRINTBUTTON @"%标%", 外交界面_按钮_每页预设_首 + 位
+	ENDIF
+NEXT
+PRINTL
+PRINTBUTTON "[取消]", 外交界面_按钮_每页取消
+PRINTL
+CALL SINGLE_DRAWLINE
+
+$每页循环
+INPUT
+IF RESULT >= 外交界面_按钮_每页预设_首 && RESULT < 外交界面_按钮_每页预设_首 + 外交界面_按钮_每页预设_数
+	外交界面_每页行数 = 外交界面_每页预设值(RESULT - 外交界面_按钮_每页预设_首)
+	RETURN 1
+ENDIF
+SIF RESULT == 外交界面_按钮_每页取消 || RESULT == 外交界面_按钮_每页
+	RETURN 0
+GOTO 每页循环
+
+@外交界面_每页预设值(序)
+#FUNCTION
+#DIM 序
+SELECTCASE 序
+CASE 0
+	RETURNF 20
+CASE 1
+	RETURNF 25
+CASE 2
+	RETURNF 30
+CASE 3
+	RETURNF 35
+CASE 4
+	RETURNF 40
+CASE 5
+	RETURNF 50
+ENDSELECT
+RETURNF 20
+
+;-------------------------------------------------
+;动作文案（键 → 中文）
+;-------------------------------------------------
+@外交动作_文案(键)
+#FUNCTIONS
+#DIM 键
+SELECTCASE 键
+CASE 50
+	RETURNF "提出停战"
+CASE 1
+	RETURNF "提出同盟"
+CASE 2
+	RETURNF "提出永久同盟"
+CASE 3
+	RETURNF "提出外交合并"
+CASE 4
+	RETURNF "破弃同盟协定"
+CASE 5
+	RETURNF "流传丑闻"
+CASE 6
+	RETURNF "内部工作"
+CASE 7
+	RETURNF "寻求保护"
+CASE 8
+	RETURNF "建立阵营"
+CASE 9
+	RETURNF "加入阵营"
+CASE 10
+	RETURNF "会谈"
+CASE 11
+	RETURNF "赠送礼物"
+CASE 12
+	RETURNF "兵力支援"
+CASE 13
+	RETURNF "士官移籍"
+CASE 14
+	RETURNF "割让领土"
+CASE 15
+	RETURNF "外交羞辱"
+CASE 18
+	RETURNF "转移经济"
+CASE 20
+	RETURNF "进行劝降"
+CASE 21
+	RETURNF "要求提供士兵"
+CASE 22
+	RETURNF "要求提供经济力"
+CASE 23
+	RETURNF "要求提供人质"
+CASE 24
+	RETURNF "要求释放人质"
+CASE 25
+	RETURNF "调教"
+CASE 26
+	RETURNF "调教部下"
+CASE 27
+	RETURNF "进行从属劝告"
+CASE 28
+	RETURNF "要求附属"
+CASE 30
+	RETURNF "俘虏返还交涉"
+CASE 31
+	RETURNF "强制破坏停战"
+CASE 32
+	RETURNF "取消同盟(停战3回合)"
+CASE 33
+	RETURNF "背刺同盟(直接开战)"
+CASE 34
+	RETURNF "协商交流"
+CASE 35
+	RETURNF "破坏外交"
+CASE 36
+	RETURNF "破坏盟友"
+CASE 40
+	RETURNF "特殊势力外交"
+CASE 41
+	RETURNF "批量外交"
+CASEELSE
+	RETURNF "――"
+ENDSELECT
+
+;-------------------------------------------------
+;动作可用（口径沿用旧 DIPLOMACY_MAIN）
+;-------------------------------------------------
+@外交动作_可用(势力, 键)
+#FUNCTION
+#DIM 势力
+#DIM 键
+#DIM 我方
+#DIM 剩余势力
+#DIM 停战上限
+#DIM 同盟上限
+#DIM 君主
+
+我方 = CFLAG:MASTER:所属
+剩余势力 = (MAX_COUNTRY - 1) - MATCH(COUNTRY_BOSS, 0)
+停战上限 = MAX(剩余势力 / 3, 1) + GET_BONUS_TOTAL(我方, 效果_停战名额)
+同盟上限 = MAX(剩余势力 / 3, 1) + GET_BONUS_TOTAL(我方, 效果_同盟名额)
+停战上限 = SLG_BUILDING_DIPLOMACY_ARMISTICE_LIMIT(停战上限, 我方)
+同盟上限 = SLG_BUILDING_DIPLOMACY_ALLIANCE_LIMIT(同盟上限, 我方)
+
+IF 键 == 外交界面_动作_特殊势力 || 键 == 外交界面_动作_批量
+	RETURNF 1
+ENDIF
+IF 势力 <= 0 || !IS_COUNTRY(势力) || 势力 == 我方
+	RETURNF 0
+ENDIF
+
+IF 键 == 50
+	IF GET_RELATION(我方, 势力) != 0 || COUNTRY_TREATY_NO:(我方):1 >= 停战上限 || COUNTRY_Protectorate:(我方) >= 2 || COUNTRY_Protectorate:(势力) >= 2 || IS_SP_COUNTRY(势力)
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDIF
+IF 键 == 1
+	IF !(GET_RELATION(我方, 势力) == 0 || GET_RELATION(我方, 势力) == 1 || GET_RELATION(我方, 势力) == 2) || COUNTRY_TREATY_NO:(我方):0 >= 同盟上限 || COUNTRY_Protectorate:(我方) >= 2 || COUNTRY_Protectorate:(势力) >= 2 || IS_SP_COUNTRY(势力)
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDIF
+IF 键 == 2
+	IF CHECK_COUNTRY_RELATION_F(我方, 势力) != 3 || COUNTRY_Protectorate:(我方) >= 2 || COUNTRY_Protectorate:(势力) >= 2 || TECHNOLOGY_STATUS:(我方):TECHNOLOGY_DIPLOMACY < 3 || (IS_TREATY_UNI:我方 == 1 && IS_TREATY_UNI:势力 == 1) || IS_SP_COUNTRY(势力)
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDIF
+IF 键 == 3
+	IF TECHNOLOGY_STATUS:(我方):TECHNOLOGY_DIPLOMACY < 7 || COUNTRY_Protectorate:(我方) >= 2 || SOVEREIGN:(势力) > 0 || COUNTRY_Protectorate:(势力) >= 2 || CHECK_COUNTRY_RELATION_F(我方, 势力) != 4 || IS_SP_COUNTRY(势力) || !TMP_COUNTRY_IS_NEIBORING:(我方):(势力)
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDIF
+IF 键 == 4
+	IF !GROUPMATCH(CHECK_COUNTRY_RELATION_F(我方, 势力), 1, 3) || COUNTRY_Protectorate:(我方) >= 2 || COUNTRY_Protectorate:(势力) >= 2 || IS_SAME_UNION_F(我方, 势力) == 1 || !外交_可破约_F(我方, 势力)
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDIF
+IF 键 == 5
+	IF DONE_DIPLOMACY_SCANDAL:(势力) || MONEY:(我方) < 1 || IS_SP_COUNTRY(势力)
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDIF
+IF 键 == 6
+	IF DONE_DIPLOMACY_SABOTAGE:(势力) || MONEY:(我方) < 1000 || !外交_有可内部工作士官_F(势力)
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDIF
+IF 键 == 7
+	SIF GET_RELATION(我方, 势力) == 7
+		RETURNF 1
+	IF COUNTRY_Protectorate:(我方) >= 2 || IS_TREATY_UNI:(我方) >= 1 || COUNTRY_Protectorate:(势力) >= 2 || IS_SP_COUNTRY(势力) || GET_RELATION(我方, 势力) == 6
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDIF
+IF 键 == 8
+	IF CAMP_OF:(我方) > 0 || CAMP_OF:(势力) > 0 || SOVEREIGN:(我方) > 0 || SOVEREIGN:(势力) > 0 || IS_SP_COUNTRY(势力) || !外交_有空阵营槽_F() || !DIPLO_IS_PERMANENT_FRIEND(我方, 势力)
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDIF
+IF 键 == 9
+	IF CAMP_OF:(我方) > 0 || CAMP_OF:(势力) <= 0 || SOVEREIGN:(我方) > 0 || IS_SP_COUNTRY(我方) || !DIPLO_IS_PERMANENT_FRIEND(CAMP_LEADER:(CAMP_OF:(势力)), 我方)
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDIF
+IF 键 == 11 || 键 == 12 || 键 == 18
+	RETURNF 1
+ENDIF
+IF 键 == 15
+	IF IS_SP_COUNTRY(势力) || COUNTRY_ALLY:(我方):(势力) == -1
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDIF
+IF 键 == 10 || 键 == 13 || 键 == 14
+	IF DONE_DIPLOMACY_ACTION:(势力):(键)
+		RETURNF 0
+	ENDIF
+	IF 键 == 10 && DONE_DIPLOMACY_TALK_TIMES >= 5
+		RETURNF 0
+	ENDIF
+	IF 键 == 13 && !外交_可移籍_F(我方)
+		RETURNF 0
+	ENDIF
+	IF 键 == 14 && 外交_可割让城数_F(我方) <= 1
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDIF
+IF 键 >= 20 && 键 <= 28
+	IF DONE_DIPLOMACY_ACTION:(势力):(键)
+		RETURNF 0
+	ENDIF
+	IF 键 == 20
+		IF IS_SP_COUNTRY(势力) || IS_SP_COUNTRY(我方) || COUNTRY_Protectorate:(我方) >= 2 || IS_SAME_UNION_F(我方, 势力) == 1 || !TMP_COUNTRY_IS_NEIBORING:(我方):(势力)
+			RETURNF 0
+		ENDIF
+	ENDIF
+	IF 键 == 23 && GET_COMMANDER_NUM(势力) <= 0
+		RETURNF 0
+	ENDIF
+	IF 键 == 24 && 外交_被囚我方人数_F(我方, 势力) <= 0
+		RETURNF 0
+	ENDIF
+	IF 键 == 25
+		君主 = GET_COUNTRY_BOSS(势力)
+		IF IS_SP_COUNTRY(势力) || 君主 < 0 || CFLAG:君主:外交调教中
+			RETURNF 0
+		ENDIF
+	ENDIF
+	IF 键 == 26 && IS_SP_COUNTRY(势力)
+		RETURNF 0
+	ENDIF
+	IF 键 == 27
+		IF IS_SP_COUNTRY(势力) || COUNTRY_Protectorate:(我方) >= 2 || COUNTRY_Protectorate:(势力) >= 1 || IS_SAME_UNION_F(我方, 势力) == 1 || SOVEREIGN:(势力) > 0
+			RETURNF 0
+		ENDIF
+	ENDIF
+	IF 键 == 28
+		IF IS_SP_COUNTRY(势力) || COUNTRY_Protectorate:(我方) >= 2 || COUNTRY_Protectorate:(势力) >= 1 || SOVEREIGN:(势力) > 0
+			RETURNF 0
+		ENDIF
+	ENDIF
+	RETURNF 1
+ENDIF
+IF 键 == 30
+	IF !外交_有俘虏_F(我方, 势力)
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDIF
+IF 键 == 31
+	IF CHECK_COUNTRY_RELATION_F(我方, 势力) != 1 || COUNTRY_Protectorate:(我方) >= 2 || COUNTRY_Protectorate:(势力) >= 2 || IS_SAME_UNION_F(我方, 势力) == 1 || !外交_可破约_F(我方, 势力)
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDIF
+IF 键 == 32 || 键 == 33
+	IF CHECK_COUNTRY_RELATION_F(我方, 势力) != 3 || COUNTRY_Protectorate:(我方) >= 2 || COUNTRY_Protectorate:(势力) >= 2 || IS_SAME_UNION_F(我方, 势力) == 1 || !外交_可破约_F(我方, 势力)
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDIF
+IF 键 == 34
+	IF IS_SP_COUNTRY(势力)
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDIF
+IF 键 == 35
+	IF GET_RELATION(我方, 势力) != 0 || DONE_DIPLOMACY_ACTION:(势力):(键) || DONE_DIPLOMACY_DAMAGE_TIMES >= 1 || 效果_持有集(我方, 效果集_修正_破坏外交冷却)
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDIF
+IF 键 == 36
+	IF GET_RELATION(我方, 势力) != 0 || DONE_DIPLOMACY_ACTION:(势力):(键) || DONE_DIPLOMACY_SPLIT_TIMES >= 1 || !外交_有期限同盟_F(势力)
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDIF
+RETURNF 0
+
+@外交动作_执行(势力, 键)
+#DIM 势力
+#DIM 键
+#DIM 我方
+我方 = CFLAG:MASTER:所属
+DIPLOMACY_DIPLOMAT = 势力
+
+IF 键 == 50
+	CALL DIPLO_DISPATCH("CEASEFIRE", 我方, 势力)
+ELSEIF 键 == 1
+	CALL DIPLOMACY_ALLIANCE(势力)
+ELSEIF 键 == 2
+	CALL DIPLOMACY_ALLIANCE_INDIFINITE(势力)
+ELSEIF 键 == 3
+	CALL DIPLOMACY_PERSONAL_UNION(势力)
+ELSEIF 键 == 4
+	;破弃协定（合并入口）：停战→强制破坏停战；期限同盟→二选一（取消=停战3回合 / 背刺=直接开战）
+	CALL CHECK_COUNTRY_RELATION(我方, 势力)
+	IF RESULT == 1
+		CALL DIPLOMACY_FORCE_BREAK_TRUCE(势力)
+	ELSEIF RESULT == 3
+		CALL ASK_MULTI_JUDGE("取消同盟（破弃后停战3回合）", 1, "背刺同盟（直接开战）", 1, "取消", 1)
+		IF RESULT == 0
+			CALL DIPLOMACY_CANCEL_ALLIANCE(势力)
+		ELSEIF RESULT == 1
+			CALL DIPLOMACY_BACKSTAB_ALLIANCE(势力)
+		ENDIF
+	ENDIF
+ELSEIF 键 == 5
+	CALL DIPLOMACY_CREATE_SCANDAL(势力)
+	DONE_DIPLOMACY_SCANDAL:(势力) = RESULT
+ELSEIF 键 == 6
+	CALL DIPLOMACY_SABOTAGE(势力)
+	DONE_DIPLOMACY_SABOTAGE:(势力) = RESULT
+ELSEIF 键 == 7
+	IF GET_RELATION(我方, 势力) == 7
+		CALL 外交_宣布独立(势力)
+	ELSE
+		CALL DIPLOMACY_Protectorate(势力)
+	ENDIF
+ELSEIF 键 == 8
+	CALL 外交_建立阵营(势力)
+ELSEIF 键 == 9
+	CALL 外交_加入阵营(势力)
+ELSEIF 键 == 11
+	CALL 外交_送礼(送礼_资源_金钱)
+ELSEIF 键 == 12
+	CALL 外交_送礼(送礼_资源_兵力)
+ELSEIF 键 == 18
+	CALL 外交_送礼(送礼_资源_经济)
+ELSEIF 键 == 15
+	CALL 外交_羞辱(势力)
+ELSEIF 键 == 28
+	CALL 外交_要求附属(势力)
+	DONE_DIPLOMACY_ACTION:(势力):(键) = RESULT
+	DONE_DIPLOMACY_REQUEST:(势力) = RESULT
+ELSEIF 键 == 10
+	CALL 外交_会谈(势力)
+	DONE_DIPLOMACY_ACTION:(势力):(键) = RESULT
+	DONE_DIPLOMACY_FRIENDSHIP:(势力) = RESULT
+	SIF RESULT == 1
+		DONE_DIPLOMACY_TALK_TIMES ++
+ELSEIF 键 == 13
+	CALL DIPLOMACY_GIVE_CHARA(势力)
+	DONE_DIPLOMACY_ACTION:(势力):(键) = RESULT
+	DONE_DIPLOMACY_FRIENDSHIP:(势力) = RESULT
+ELSEIF 键 == 14
+	CALL DIPLOMACY_GIVE_CITY(势力)
+	DONE_DIPLOMACY_ACTION:(势力):(键) = RESULT
+	DONE_DIPLOMACY_FRIENDSHIP:(势力) = RESULT
+ELSEIF 键 == 20
+	CALL DIPLOMACY_SURRENDER(势力)
+	DONE_DIPLOMACY_ACTION:(势力):(键) = RESULT
+	DONE_DIPLOMACY_REQUEST:(势力) = RESULT
+ELSEIF 键 == 21
+	CALL DIPLOMACY_REQUEST_SOLDIER(势力)
+	DONE_DIPLOMACY_ACTION:(势力):(键) = RESULT
+	DONE_DIPLOMACY_REQUEST:(势力) = RESULT
+ELSEIF 键 == 22
+	CALL DIPLOMACY_REQUEST_ECONOMY(势力)
+	DONE_DIPLOMACY_ACTION:(势力):(键) = RESULT
+	DONE_DIPLOMACY_REQUEST:(势力) = RESULT
+ELSEIF 键 == 23
+	CALL DIPLOMACY_REQUEST_HOSTAGE(势力)
+	DONE_DIPLOMACY_ACTION:(势力):(键) = RESULT
+	DONE_DIPLOMACY_REQUEST:(势力) = RESULT
+ELSEIF 键 == 24
+	CALL DIPLOMACY_REQUEST_RELEASE(势力)
+	DONE_DIPLOMACY_ACTION:(势力):(键) = RESULT
+	DONE_DIPLOMACY_REQUEST:(势力) = RESULT
+ELSEIF 键 == 25
+	CALL DIPLOMACY_REQUEST_TRAIN(势力)
+	DONE_DIPLOMACY_ACTION:(势力):(键) = RESULT
+	DONE_DIPLOMACY_REQUEST:(势力) = RESULT
+ELSEIF 键 == 26
+	CALL DIPLOMACY_REQUEST_TRAIN_BUKA(势力)
+	DONE_DIPLOMACY_ACTION:(势力):(键) = RESULT
+	DONE_DIPLOMACY_REQUEST:(势力) = RESULT
+ELSEIF 键 == 27
+	CALL DIPLOMACY_PUPPET(势力)
+	DONE_DIPLOMACY_ACTION:(势力):(键) = RESULT
+	DONE_DIPLOMACY_REQUEST:(势力) = RESULT
+ELSEIF 键 == 30
+	CALL DIPLOMACY_PRISONER_TRADE(势力)
+ELSEIF 键 == 31
+	CALL DIPLOMACY_FORCE_BREAK_TRUCE(势力)
+ELSEIF 键 == 32
+	CALL DIPLOMACY_CANCEL_ALLIANCE(势力)
+ELSEIF 键 == 33
+	CALL DIPLOMACY_BACKSTAB_ALLIANCE(势力)
+ELSEIF 键 == 34
+	CALL SLG_DIPLOMACY_CONSULT(我方, 势力, 1)
+ELSEIF 键 == 35
+	CALL SLG_DIPLOMACY_DAMAGE_REPUTATION(我方, 势力, 1)
+	IF RESULT != -1
+		DONE_DIPLOMACY_ACTION:(势力):(键) = 1
+		DONE_DIPLOMACY_DAMAGE_TIMES ++
+	ENDIF
+ELSEIF 键 == 36
+	CALL SLG_DIPLOMACY_SPLIT_ALLIANCE(我方, 势力, 1)
+	IF RESULT != -1
+		DONE_DIPLOMACY_ACTION:(势力):(键) = 1
+		DONE_DIPLOMACY_SPLIT_TIMES ++
+	ENDIF
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;不可用提示：点灰色动作键时说明原因
+;-------------------------------------------------
+@外交动作_提示不可用(势力, 键)
+#DIM 势力
+#DIM 键
+#DIMS 原因
+
+IF 势力 <= 0
+	原因 = "请先在左栏选择外交对象"
+ELSE
+	原因 = %外交动作_不可用原因(势力, 键)%
+ENDIF
+SETCOLOR カラー_注意
+PRINTFORML %原因%
+RESETCOLOR
+WAIT
+RETURN
+
+@外交动作_不可用原因(势力, 键)
+#FUNCTIONS
+#DIM 势力
+#DIM 键
+#DIM 我方
+#DIM 剩余势力
+#DIM 停战上限
+#DIM 同盟上限
+#DIM 君主
+
+我方 = CFLAG:MASTER:所属
+剩余势力 = (MAX_COUNTRY - 1) - MATCH(COUNTRY_BOSS, 0)
+停战上限 = MAX(剩余势力 / 3, 1) + GET_BONUS_TOTAL(我方, 效果_停战名额)
+同盟上限 = MAX(剩余势力 / 3, 1) + GET_BONUS_TOTAL(我方, 效果_同盟名额)
+停战上限 = SLG_BUILDING_DIPLOMACY_ARMISTICE_LIMIT(停战上限, 我方)
+同盟上限 = SLG_BUILDING_DIPLOMACY_ALLIANCE_LIMIT(同盟上限, 我方)
+
+IF 键 == 50
+	IF GET_RELATION(我方, 势力) != 0
+		RETURNF "只能在交战状态下提出停战"
+	ELSEIF COUNTRY_TREATY_NO:(我方):1 >= 停战上限
+		RETURNF "停战条约数量已达上限"
+	ELSEIF COUNTRY_Protectorate:(我方) >= 2
+		RETURNF "从属国不能进行该外交"
+	ELSEIF COUNTRY_Protectorate:(势力) >= 2
+		RETURNF "对方是附属国，不能与之缔约"
+	ELSEIF IS_SP_COUNTRY(势力)
+		RETURNF "特殊势力不会接受停战"
+	ENDIF
+	RETURNF "当前无法提出停战"
+ENDIF
+IF 键 == 1
+	IF !(GET_RELATION(我方, 势力) == 0 || GET_RELATION(我方, 势力) == 1 || GET_RELATION(我方, 势力) == 2)
+		RETURNF "当前关系已是同盟或更好，不需要提出同盟"
+	ELSEIF COUNTRY_TREATY_NO:(我方):0 >= 同盟上限
+		RETURNF "同盟条约数量已达上限"
+	ELSEIF COUNTRY_Protectorate:(我方) >= 2
+		RETURNF "从属国不能进行该外交"
+	ELSEIF COUNTRY_Protectorate:(势力) >= 2
+		RETURNF "对方是附属国，不能与之缔约"
+	ELSEIF IS_SP_COUNTRY(势力)
+		RETURNF "特殊势力不会与任何势力结盟"
+	ENDIF
+	RETURNF "当前无法提出同盟"
+ENDIF
+IF 键 == 2
+	IF CHECK_COUNTRY_RELATION_F(我方, 势力) != 3
+		RETURNF "只能在期限同盟关系下提出永久同盟"
+	ELSEIF COUNTRY_Protectorate:(我方) >= 2
+		RETURNF "从属国不能进行该外交"
+	ELSEIF COUNTRY_Protectorate:(势力) >= 2
+		RETURNF "对方是附属国，不能缔结永久同盟"
+	ELSEIF TECHNOLOGY_STATUS:(我方):TECHNOLOGY_DIPLOMACY < 3
+		RETURNF "需要外交科技等级3才能提出永久同盟"
+	ELSEIF IS_TREATY_UNI:我方 == 1 && IS_TREATY_UNI:势力 == 1
+		RETURNF "双方都已组成联邦，无法缔结永久同盟"
+	ELSEIF IS_SP_COUNTRY(势力)
+		RETURNF "不可能和特殊势力结成永久同盟"
+	ENDIF
+	RETURNF "当前无法提出永久同盟"
+ENDIF
+IF 键 == 3
+	IF TECHNOLOGY_STATUS:(我方):TECHNOLOGY_DIPLOMACY < 7
+		RETURNF "需要外交科技《国际威望》(外交lv7)解锁"
+	ELSEIF COUNTRY_Protectorate:(我方) >= 2
+		RETURNF "处于从属状态的势力无法进行外交合并"
+	ELSEIF SOVEREIGN:(势力) > 0
+		RETURNF "不能吞并附属国，请到附属一览处理"
+	ELSEIF COUNTRY_Protectorate:(势力) >= 2
+		RETURNF "对方是附属国，不能进行外交合并"
+	ELSEIF CHECK_COUNTRY_RELATION_F(我方, 势力) != 4
+		RETURNF "外交合并需要与对方处于永久同盟关系"
+	ELSEIF IS_SP_COUNTRY(势力)
+		RETURNF "不可能和特殊势力合并"
+	ELSEIF !TMP_COUNTRY_IS_NEIBORING:(我方):(势力)
+		RETURNF "无法和不相邻的势力进行外交合并"
+	ENDIF
+	RETURNF "当前无法提出外交合并"
+ENDIF
+IF 键 == 4
+	IF !GROUPMATCH(CHECK_COUNTRY_RELATION_F(我方, 势力), 1, 3)
+		RETURNF "只能在同盟或停战状态下破弃协定"
+	ELSEIF COUNTRY_Protectorate:(我方) >= 2 || COUNTRY_Protectorate:(势力) >= 2
+		RETURNF "从属国/宗主国不能破弃条约"
+	ELSEIF IS_SAME_UNION_F(我方, 势力) == 1
+		RETURNF "同一连邦内不能破弃同盟"
+	ELSEIF !外交_可破约_F(我方, 势力)
+		RETURNF "对方是永久同盟，或好感高于破约门槛(-20)，不能破约"
+	ENDIF
+	RETURNF "当前无法破弃同盟协定"
+ENDIF
+IF 键 == 5
+	IF DONE_DIPLOMACY_SCANDAL:(势力)
+		RETURNF "本回合已对该势力散布过丑闻"
+	ELSEIF MONEY:(我方) < 1
+		RETURNF "国库为空，无法散布丑闻"
+	ELSEIF IS_SP_COUNTRY(势力)
+		RETURNF "不能对特殊势力散布丑闻"
+	ENDIF
+	RETURNF "当前无法散布丑闻"
+ENDIF
+IF 键 == 6
+	IF DONE_DIPLOMACY_SABOTAGE:(势力)
+		RETURNF "本回合已对该势力进行过内部工作"
+	ELSEIF MONEY:(我方) < 1000
+		RETURNF "国库不足1000，无法进行内部工作"
+	ELSEIF !外交_有可内部工作士官_F(势力)
+		RETURNF "没有可派去内部工作的士官（需对方势力中醉心于我国的士官）"
+	ENDIF
+	RETURNF "当前无法进行内部工作"
+ENDIF
+IF 键 == 7
+	IF COUNTRY_Protectorate:(我方) >= 2
+		RETURNF "我方已有宗主，不能再寻求保护"
+	ELSEIF IS_TREATY_UNI:(我方) >= 1
+		RETURNF "我方已处于连邦，不能寻求保护"
+	ELSEIF COUNTRY_Protectorate:(势力) >= 2
+		RETURNF "对方是宗主/连邦一方，不能提供保护"
+	ELSEIF IS_SP_COUNTRY(势力)
+		RETURNF "特殊势力不能提供保护"
+	ELSEIF GET_RELATION(我方, 势力) == 6
+		RETURNF "不能向自己的附属国寻求保护"
+	ENDIF
+	RETURNF "当前无法寻求保护"
+ENDIF
+IF 键 == 8
+	IF CAMP_OF:(我方) > 0
+		RETURNF "我方已处于阵营中，不能再建立阵营"
+	ELSEIF CAMP_OF:(势力) > 0
+		RETURNF "对方已在其他阵营中"
+	ELSEIF SOVEREIGN:(我方) > 0 || SOVEREIGN:(势力) > 0
+		RETURNF "从属关系不能建立阵营"
+	ELSEIF IS_SP_COUNTRY(势力)
+		RETURNF "特殊势力不能加入阵营"
+	ELSEIF !外交_有空阵营槽_F()
+		RETURNF "没有空闲的阵营槽位"
+	ELSEIF !DIPLO_IS_PERMANENT_FRIEND(我方, 势力)
+		RETURNF "对方不是我国的永久同盟，不能拉入阵营"
+	ENDIF
+	RETURNF "当前无法建立阵营"
+ENDIF
+IF 键 == 9
+	IF CAMP_OF:(我方) > 0
+		RETURNF "我方已处于阵营中"
+	ELSEIF CAMP_OF:(势力) <= 0
+		RETURNF "对方尚未加入任何阵营"
+	ELSEIF SOVEREIGN:(我方) > 0
+		RETURNF "从属国不能加入阵营"
+	ELSEIF IS_SP_COUNTRY(我方)
+		RETURNF "特殊势力不能加入阵营"
+	ELSEIF !DIPLO_IS_PERMANENT_FRIEND(CAMP_LEADER:(CAMP_OF:(势力)), 我方)
+		RETURNF "我方与对方阵营的领导者不是永久同盟，无法加入"
+	ENDIF
+	RETURNF "当前无法加入阵营"
+ENDIF
+IF 键 == 15
+	IF IS_SP_COUNTRY(势力)
+		RETURNF "外交羞辱对特殊势力无效"
+	ELSEIF COUNTRY_ALLY:(我方):(势力) == -1
+		RETURNF "不能羞辱永久同盟国"
+	ENDIF
+	RETURNF "当前无法进行外交羞辱"
+ENDIF
+IF 键 == 10 || 键 == 13 || 键 == 14
+	IF DONE_DIPLOMACY_ACTION:(势力):(键)
+		RETURNF "本回合已对该势力进行过友好行动"
+	ELSEIF 键 == 10 && DONE_DIPLOMACY_TALK_TIMES >= 5
+		RETURNF "本回合会谈次数已达上限（5次）"
+	ELSEIF 键 == 13 && !外交_可移籍_F(我方)
+		RETURNF "没有可移籍的士官（需依存度100且非君主/俘虏）"
+	ELSEIF 键 == 14 && 外交_可割让城数_F(我方) <= 1
+		RETURNF "没有可割让的领土（至少需保留一座无敌军都市）"
+	ENDIF
+	IF 键 == 10
+		RETURNF "当前无法进行会谈"
+	ELSEIF 键 == 13
+		RETURNF "当前无法进行士官移籍"
+	ENDIF
+	RETURNF "当前无法割让领土"
+ENDIF
+IF 键 >= 20 && 键 <= 28
+	IF DONE_DIPLOMACY_ACTION:(势力):(键)
+		RETURNF "本回合已对该势力提出过要求"
+	ENDIF
+	IF 键 == 20
+		IF IS_SP_COUNTRY(势力) || IS_SP_COUNTRY(我方)
+			RETURNF "特殊势力无法进行劝降"
+		ELSEIF COUNTRY_Protectorate:(我方) >= 2
+			RETURNF "从属国不能进行劝降"
+		ELSEIF IS_SAME_UNION_F(我方, 势力) == 1
+			RETURNF "同一连邦内不能劝降"
+		ELSEIF !TMP_COUNTRY_IS_NEIBORING:(我方):(势力)
+			RETURNF "无法对不相邻的势力进行降伏劝告"
+		ENDIF
+		RETURNF "当前无法进行降伏劝告"
+	ENDIF
+	IF 键 == 23 && GET_COMMANDER_NUM(势力) <= 0
+		RETURNF "对方没有可交出的士官"
+	ENDIF
+	IF 键 == 24 && 外交_被囚我方人数_F(我方, 势力) <= 0
+		RETURNF "对方没有囚禁我国的俘虏"
+	ENDIF
+	IF 键 == 25
+		君主 = GET_COUNTRY_BOSS(势力)
+		IF IS_SP_COUNTRY(势力)
+			RETURNF "特殊势力会拒绝调教要求"
+		ELSEIF 君主 < 0
+			RETURNF "该势力没有君主"
+		ELSEIF CFLAG:君主:外交调教中
+			RETURNF "已经在对对方进行调教"
+		ENDIF
+		RETURNF "当前无法提出调教要求"
+	ENDIF
+	IF 键 == 26
+		IF IS_SP_COUNTRY(势力)
+			RETURNF "特殊势力会拒绝调教要求"
+		ENDIF
+		RETURNF "当前无法提出调教部下要求"
+	ENDIF
+	IF 键 == 27
+		IF IS_SP_COUNTRY(势力)
+			RETURNF "特殊势力不会接受从属劝告"
+		ELSEIF COUNTRY_Protectorate:(我方) >= 2
+			RETURNF "从属国不能进行从属劝告"
+		ELSEIF COUNTRY_Protectorate:(势力) >= 1 || SOVEREIGN:(势力) > 0
+			RETURNF "对方已经是其他势力的附属国"
+		ELSEIF IS_SAME_UNION_F(我方, 势力) == 1
+			RETURNF "同一连邦内不能进行从属劝告"
+		ENDIF
+		RETURNF "当前无法进行从属劝告"
+	ENDIF
+	IF 键 == 28
+		IF IS_SP_COUNTRY(势力)
+			RETURNF "特殊势力不能成为附属国"
+		ELSEIF COUNTRY_Protectorate:(我方) >= 2
+			RETURNF "从属国不能要求他人成为附属"
+		ELSEIF COUNTRY_Protectorate:(势力) >= 1 || SOVEREIGN:(势力) > 0
+			RETURNF "对方已经是附属国或已有宗主"
+		ENDIF
+		RETURNF "当前无法要求附属"
+	ENDIF
+	RETURNF "当前无法提出该要求"
+ENDIF
+IF 键 == 30
+	IF !外交_有俘虏_F(我方, 势力)
+		RETURNF "双方都没有俘虏，无法进行俘虏返还交涉"
+	ENDIF
+	RETURNF "当前无法进行俘虏返还交涉"
+ENDIF
+IF 键 == 31
+	IF CHECK_COUNTRY_RELATION_F(我方, 势力) != 1
+		RETURNF "强制破坏停战只能对停战状态的国家使用"
+	ELSEIF COUNTRY_Protectorate:(我方) >= 2 || COUNTRY_Protectorate:(势力) >= 2
+		RETURNF "从属国/宗主国不能破弃条约"
+	ELSEIF IS_SAME_UNION_F(我方, 势力) == 1
+		RETURNF "同一连邦内不能破弃停战"
+	ELSEIF !外交_可破约_F(我方, 势力)
+		RETURNF "当前好感高于破约门槛(-20)，不能破约"
+	ENDIF
+	RETURNF "当前无法强制破坏停战"
+ENDIF
+IF 键 == 32 || 键 == 33
+	IF CHECK_COUNTRY_RELATION_F(我方, 势力) != 3
+		RETURNF "该动作只能对期限同盟国家使用"
+	ELSEIF COUNTRY_Protectorate:(我方) >= 2 || COUNTRY_Protectorate:(势力) >= 2
+		RETURNF "从属国/宗主国不能破弃条约"
+	ELSEIF IS_SAME_UNION_F(我方, 势力) == 1
+		RETURNF "同一连邦内不能破弃同盟"
+	ELSEIF !外交_可破约_F(我方, 势力)
+		RETURNF "当前好感高于破约门槛(-20)，不能破约"
+	ENDIF
+	RETURNF "当前无法破坏同盟"
+ENDIF
+IF 键 == 34
+	IF IS_SP_COUNTRY(势力)
+		RETURNF "特殊势力不会回应协商交流"
+	ENDIF
+	RETURNF "当前无法协商交流"
+ENDIF
+IF 键 == 35
+	IF GET_RELATION(我方, 势力) != 0
+		RETURNF "破坏外交只能在交战状态下使用"
+	ELSEIF DONE_DIPLOMACY_ACTION:(势力):(键)
+		RETURNF "本回合已对该势力进行过破坏外交"
+	ELSEIF DONE_DIPLOMACY_DAMAGE_TIMES >= 1
+		RETURNF "本回合破坏外交次数已达上限（1次）"
+	ELSEIF 效果_持有集(我方, 效果集_修正_破坏外交冷却)
+		RETURNF "破坏外交冷却中（3回合）"
+	ENDIF
+	RETURNF "当前无法破坏外交"
+ENDIF
+IF 键 == 36
+	IF GET_RELATION(我方, 势力) != 0
+		RETURNF "破坏盟友只能在交战状态下使用"
+	ELSEIF DONE_DIPLOMACY_ACTION:(势力):(键)
+		RETURNF "本回合已对该势力进行过破坏盟友"
+	ELSEIF DONE_DIPLOMACY_SPLIT_TIMES >= 1
+		RETURNF "本回合破坏盟友次数已达上限（1次）"
+	ELSEIF !外交_有期限同盟_F(势力)
+		RETURNF "对方没有可破坏的期限同盟"
+	ENDIF
+	RETURNF "当前无法破坏盟友"
+ENDIF
+RETURNF "当前无法执行该动作"
+
+;-------------------------------------------------
+;宣布独立（玩家作为附庸脱离宗主；新层 SOVEREIGN/VASSAL_TYPE 为唯一真源）
+;-------------------------------------------------
+@外交_宣布独立(宗主)
+#DIM 宗主
+#DIM 我
+
+我 = CFLAG:MASTER:所属
+IF !IS_COUNTRY(宗主) || !IS_COUNTRY(我) || SOVEREIGN:(我) != 宗主
+	PRINTFORML 本国不是该势力的附庸
+	RETURN 0
+ENDIF
+CALL SINGLE_DRAWLINE
+PRINTFORML 向%GET_COUNTRY_NAME(宗主)%发表独立宣言？
+PRINTFORML 独立后与宗主国的关系会大幅恶化。
+CALL SINGLE_DRAWLINE
+CALL ASK_YN()
+IF RESULT == 1
+	RETURN 0
+ENDIF
+CALL COUNTRY_VASSALIZE(宗主, 我, 2)
+IF IS_TREATY_UNI:(我)
+	CALL INIT_Union_RENOUNCE(我)
+ENDIF
+CALL INVALIDATE_RELATION_CACHE
+CALL CHANGE_RELATION_C_TO_C(宗主, 我, -500, 500)
+CALL SET_FAVOR(宗主, 我, -6666)
+CALL CHANGE_RELATION_C_TO_C(我, 宗主, -500, 500)
+CALL SET_FAVOR(我, 宗主, -6666)
+PRINTFORMW %GET_COUNTRY_NAME(我)%宣布从%GET_COUNTRY_NAME(宗主)%独立！
+RETURN 1
+
+;-------------------------------------------------
+;外交动作判定辅助（#FUNCTION）
+;-------------------------------------------------
+@外交_有可内部工作士官_F(势力)
+#FUNCTION
+#DIM 势力
+#DIM 序
+#DIM 君主
+君主 = GET_COUNTRY_BOSS(势力)
+FOR 序, 0, CHARANUM
+	IF CFLAG:序:所属 != 势力 || 序 == 君主 || CFLAG:序:捕虏先
+		CONTINUE
+	ENDIF
+	IF IS_SLAVE(序) || GETBIT(TALENT:序:淫乱系, 素质_淫乱_傀儡) || GETBIT(TALENT:序:淫乱系, 素质_淫乱_药物中毒)
+		RETURNF 1
+	ENDIF
+NEXT
+RETURNF 0
+
+@外交_可移籍_F(我方)
+#FUNCTION
+#DIM 我方
+#DIM 序
+#DIM 君主
+君主 = GET_COUNTRY_BOSS(我方)
+FOR 序, 0, CHARANUM
+	IF CFLAG:序:所属 != 我方 || 序 == MASTER || 序 == 君主 || CFLAG:序:捕虏先
+		CONTINUE
+	ENDIF
+	IF CFLAG:序:依存度 >= 100 && !IS_SP_CHARA(序)
+		RETURNF 1
+	ENDIF
+NEXT
+RETURNF 0
+
+@外交_可割让城数_F(我方)
+#FUNCTION
+#DIM 我方
+#DIM 序
+#DIM 数
+数 = 0
+FOR 序, 0, MAX_CITY
+	IF CITY_OWNER:(序) == 我方 && GET_CITYNAME(序) != "无名" && IS_STAY_ENEMY_UNIT(序, 我方) != 1
+		数 ++
+	ENDIF
+NEXT
+RETURNF 数
+
+@外交_有俘虏_F(甲, 乙)
+#FUNCTION
+#DIM 甲
+#DIM 乙
+#DIM 序
+FOR 序, 0, CHARANUM
+	IF CFLAG:序:所属 == 乙 && CFLAG:序:捕虏先 == 甲
+		RETURNF 1
+	ENDIF
+	IF CFLAG:序:所属 == 甲 && CFLAG:序:捕虏先 == 乙
+		RETURNF 1
+	ENDIF
+NEXT
+RETURNF 0
+
+@外交_被囚我方人数_F(我方, 对方)
+#FUNCTION
+#DIM 我方
+#DIM 对方
+#DIM 序
+#DIM 数
+数 = 0
+FOR 序, 0, CHARANUM
+	IF CFLAG:序:所属 == 我方 && CFLAG:序:捕虏先 == 对方
+		数 ++
+	ENDIF
+NEXT
+RETURNF 数
+
+@外交_有空阵营槽_F()
+#FUNCTION
+#DIM 序
+FOR 序, 1, MAX_CAMP
+	IF CAMP_LEADER:(序) <= 0
+		RETURNF 1
+	ENDIF
+NEXT
+RETURNF 0
+

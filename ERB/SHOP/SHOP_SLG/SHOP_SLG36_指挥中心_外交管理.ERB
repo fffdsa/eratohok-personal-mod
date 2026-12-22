@@ -1,0 +1,170 @@
+﻿@DIPLOMACY_BATCH_PROCESSING
+    #DIM FIRST_LINE
+    #DIM NOWREDRAW
+    CURRENTREDRAW
+    NOWREDRAW = RESULT
+    REDRAW 0
+    FIRST_LINE = LINECOUNT
+	WHILE 1
+        REDRAW 0
+        CLEARLINE (LINECOUNT - FIRST_LINE)
+        CALL SINGLE_DRAWLINE
+        ALIGNMENT CENTER
+        PRINTFORML
+        PRINTFORML 欢迎来到外交管理中心！尊敬的%ANAME(MASTER)%
+        PRINTFORML 请选择你要进行的操作
+        PRINTFORML
+        CALL SINGLE_DRAWLINE
+		PRINTBUTTON "[批量内部工作]",1
+		PRINTL
+        PRINTL
+		PRINTBUTTON "[批量索取兵力]",2
+		PRINTL
+        PRINTL
+        PRINTBUTTON "[批量索取经济力]",3
+		PRINTL
+        PRINTL
+		PRINTBUTTON "[返回]",0
+		PRINTL
+        ALIGNMENT LEFT
+		INPUT
+		IF RESULT == 0
+			REDRAW NOWREDRAW
+			RETURN
+        ENDIF
+		IF RESULT == 1
+			CALL DIPLOMACY_SABOTAGE_BATCH_PROCESSING
+        ENDIF
+		IF RESULT == 2
+			CALL DIPLOMACY_REQUEST_SOLDIER_BATCH_PROCESSING
+        ENDIF
+        IF RESULT == 3
+			CALL DIPLOMACY_REQUEST_ECONOMY_BATCH_PROCESSING
+        ENDIF
+	WEND
+;-------------------------------------------------
+;批量外交（DUI-15）
+;资格判定是纯函数、无副作用；执行只包底层动作；循环一次确认后跑完，不再逐国问
+;种类 1 内部工作 / 2 要求士兵 / 3 要求经济力
+;-------------------------------------------------
+@外交_批量资格(种类, 国)
+#FUNCTION
+#DIM 种类
+#DIM 国
+#DIM 位
+#DIM 有目标
+
+IF !IS_COUNTRY(国) || IS_SP_COUNTRY(国) || 国 == CFLAG:MASTER:所属
+	RETURNF 0
+ENDIF
+
+SELECTCASE 种类
+CASE 1
+	IF DONE_DIPLOMACY_SABOTAGE:(国)
+		RETURNF 0
+	ENDIF
+	;要有可用的人：醉心到我方、非君主、非俘虏
+	有目标 = 0
+	FOR 位, 0, CHARANUM
+		IF CFLAG:(位):所属 != 国 || 位 == GET_COUNTRY_BOSS(国)
+			CONTINUE
+		ENDIF
+		IF IS_SLAVE(位) || GETBIT(TALENT:(位):淫乱系, 素质_淫乱_傀儡) || GETBIT(TALENT:(位):淫乱系, 素质_淫乱_药物中毒)
+			IF CFLAG:(位):捕虏先 == 0
+				有目标 = 1
+				BREAK
+			ENDIF
+		ENDIF
+	NEXT
+	RETURNF 有目标
+CASE 2, 3
+	IF DONE_DIPLOMACY_REQUEST:(国)
+		RETURNF 0
+	ENDIF
+	RETURNF 1
+ENDSELECT
+RETURNF 0
+
+;执行一国；RESULT = 本次收益（兵 / 经济力 / 内部工作结果码）
+@外交_批量执行(种类, 国)
+#DIM 种类
+#DIM 国
+#DIM 前
+
+SELECTCASE 种类
+CASE 1
+	CALL DIPLOMACY_SABOTAGE(国)
+	DONE_DIPLOMACY_SABOTAGE:(国) = RESULT
+	RETURN RESULT
+CASE 2
+	前 = COUNTRY_SOLDIER:(CFLAG:MASTER:所属)
+	CALL DIPLOMACY_REQUEST_SOLDIER(国)
+	DONE_DIPLOMACY_REQUEST:(国) = RESULT
+	RETURN COUNTRY_SOLDIER:(CFLAG:MASTER:所属) - 前
+CASE 3
+	前 = GET_SUM_ECONOMY(CFLAG:MASTER:所属)
+	CALL DIPLOMACY_REQUEST_ECONOMY(国)
+	DONE_DIPLOMACY_REQUEST:(国) = RESULT
+	RETURN GET_SUM_ECONOMY(CFLAG:MASTER:所属) - 前
+ENDSELECT
+RETURN 0
+
+;跑一整轮：逐国资格 → 执行 → 累计
+@外交_批量跑(种类, 只陷落 = 0)
+#DIM 种类
+#DIM 只陷落
+#DIM 国
+#DIM 数
+#DIM 合计
+
+数 = 0
+合计 = 0
+FOR 国, 0, MAX_COUNTRY
+	SIF !外交_批量资格(种类, 国)
+		CONTINUE
+	SIF 只陷落 && !CHECK_FALLEN(GET_COUNTRY_BOSS(国))
+		CONTINUE
+	IF 种类 == 1 && MONEY:(CFLAG:MASTER:所属) < 1000
+		PRINTFORMW 资金不足，停止内部工作
+		BREAK
+	ENDIF
+	PRINTFORM 正在处理：%GET_COUNTRY_NAME(国)%　
+	CALL 外交_批量执行(种类, 国)
+	合计 += RESULT
+	数 ++
+NEXT
+PRINTL
+PRINTFORML 共处理 {数} 国
+IF 种类 == 2
+	PRINTFORML 合计索取 {合计} 士兵
+ELSEIF 种类 == 3
+	PRINTFORML 合计索取 {合计 / 100} 经济力
+ENDIF
+RETURN 1
+
+;-------------------------------------------------
+;旧入口壳：保持指挥中心与批量屏的调用签名不变
+;-------------------------------------------------
+@DIPLOMACY_SABOTAGE_BATCH_PROCESSING
+	CALL 外交_批量跑(1)
+	RETURN
+
+@DIPLOMACY_REQUEST_SOLDIER_BATCH_PROCESSING
+	PRINTFORML 是否只向已经陷落的君主进行索要？
+	CALL ASK_YN("是（需要先前成功索要过）","否")
+	CALL 外交_批量跑(2, !RESULT)
+	RETURN
+
+@DIPLOMACY_REQUEST_ECONOMY_BATCH_PROCESSING
+	PRINTFORML 是否只向已经陷落的君主进行索要？
+	CALL ASK_YN("是（需要先前成功索要过）","否")
+	CALL 外交_批量跑(3, !RESULT)
+	RETURN
+
+
+@CHECK_FALLEN(CHARA_ID)
+    #FUNCTION
+    #DIM CHARA_ID
+    SIF (((CFLAG:(CHARA_ID):外交要求成功フラグ == 2 && (TALENT:(CHARA_ID):烙印 || TALENT:(CHARA_ID):服从 || TALENT:(CHARA_ID):隶属 ||(GETBIT(TALENT:(CHARA_ID):淫乱系, 素质_淫乱_マゾ) && TALENT:(CHARA_ID):恋慕)))) ||(CFLAG:(CHARA_ID):外交要求成功フラグ == 3 && GETBIT(TALENT:(CHARA_ID):淫乱系, 素质_淫乱_药物中毒)))
+        RETURNF 1
+    RETURNF 0

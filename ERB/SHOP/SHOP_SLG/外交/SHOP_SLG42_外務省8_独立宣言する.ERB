@@ -1,0 +1,86 @@
+﻿;-------------------------------------------------
+;独立宣言する
+;-------------------------------------------------
+@Colonial_Office_Declaration_independence
+#DIM 宗主国势力
+#DIM 宗主国势力名
+#DIM 自国势力
+#DIM 自国势力名
+#DIMS 从属国种别
+#DIM その他从属国
+
+自国势力 = CFLAG:MASTER:所属
+自国势力名 = GET_COUNTRY_BOSS(自国势力)
+
+FOR LOCAL:0, 0, MAX_TREATY_CO
+	;(从属国パッチ)植民地である场合
+	IF TREATY_CO_COUNTRY:(LOCAL:0):0:0 == 自国势力 && TREATY_CO_COUNTRY:(LOCAL:0):1:1 >= 1
+		宗主国势力 = TREATY_CO_COUNTRY:(LOCAL:0):1:1
+		从属国种别 = 植民地
+		BREAK
+	;(从属国パッチ)傀儡国である场合
+	ELSEIF TREATY_P_COUNTRY:(LOCAL:0):0:0 == 自国势力 && TREATY_P_COUNTRY:(LOCAL:0):1:1 >= 1
+		宗主国势力 = TREATY_P_COUNTRY:(LOCAL:0):1:1
+		从属国种别 = 傀儡国
+		BREAK
+	ENDIF
+NEXT
+
+宗主国势力名 = GET_COUNTRY_BOSS(宗主国势力)
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 发表独立宣言 声明成为[%ANAME(宗主国势力名)%]势力的[%从属国种别%]
+;TranslatedMark 独立宣言する 现在[%ANAME(宗主国势力名)%]势力の[%从属国种别%]です
+CALL SINGLE_DRAWLINE
+
+PRINTL
+PRINTL 宣布独立的话，旧宗主国的评价会严重恶化
+;TranslatedMark 独立を宣言すると旧宗主国からの评价がかなり恶化します
+PRINTL 另外，与旧宗主国的从属国的永久同盟被废弃
+;TranslatedMark また旧宗主国の从属国との永久同盟は破弃されます
+PRINTL
+PRINTFORML 从%ANAME(宗主国势力名)%势力独立吗？
+;TranslatedMark %ANAME(宗主国势力名)%势力から独立しますか？
+
+;はい／いいえ入力处理
+CALL ASK_YN()
+IF RESULT == 1
+	REDRAW 1
+	RETURN
+
+ELSE
+	CALL INIT_Protectorate_RENOUNCE(自国势力, 宗主国势力)
+	CALL INIT_Union_RENOUNCE(自国势力)
+
+	;ミッション达成
+	IF ACHIEVEMENT_MISSION:6 == 1
+		ACHIEVEMENT_MISSION:6 = 2
+		SETCOLOR カラー_注意
+		PRINTL 任务完成!
+		;TranslatedMark ミッション达成!
+		RESETCOLOR
+		WAIT
+	ENDIF
+
+	CALL DIPLOMACY_WORSEN_RELATION(宗主国势力, 6666)
+
+	;宗主国势力のその他从属国のうち独立宣言势力との关系がより良好であるときその从属国も独立
+	その他从属国 = 0
+	FOR LOCAL:0, 0, MAX_COUNTRY
+		IF VASSAL_TYPE:(LOCAL:0) >= 2 && SOVEREIGN:(LOCAL:0) == 宗主国势力 && IS_COUNTRY(LOCAL:0) && LOCAL:0 != 自国势力
+			その他从属国 = LOCAL:0
+			IF GET_FAVOR(その他从属国, 宗主国势力) < GET_FAVOR(その他从属国, 自国势力) && REL_HATE:(GET_COUNTRY_BOSS(その他从属国)):宗主国势力名 > 100
+				CALL COLOR_PRINTW(@"%NAME_FORMAL(GET_COUNTRY_BOSS(その他从属国))%也从%NAME_FORMAL(GET_COUNTRY_BOSS(宗主国势力))%的势力中宣布独立了！", カラー_警告)
+				;TranslatedMark %NAME_FORMAL(GET_COUNTRY_BOSS(その他从属国))%もまた%NAME_FORMAL(GET_COUNTRY_BOSS(宗主国势力))%の势力からの独立を宣言しました！
+				CALL INIT_Protectorate_RENOUNCE(その他从属国, 宗主国势力)
+				CALL INIT_Union_RENOUNCE(その他从属国)
+				CALL CHANGE_RELATION_C_TO_C(その他从属国, 宗主国势力, -500, 500)
+				CALL SET_FAVOR(その他从属国, 宗主国势力, -6666)
+				CALL CHANGE_RELATION_C_TO_C(宗主国势力, その他从属国, -500, 500)
+				CALL SET_FAVOR(宗主国势力, その他从属国, -6666)
+			ENDIF
+		ENDIF
+	NEXT
+
+	RETURN
+ENDIF

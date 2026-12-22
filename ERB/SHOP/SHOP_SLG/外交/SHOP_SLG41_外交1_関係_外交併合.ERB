@@ -1,0 +1,273 @@
+﻿;-------------------------------------------------
+;外交并合(开始)
+;-------------------------------------------------
+@DIPLOMACY_PERSONAL_UNION(相手势力)
+#DIM 势力
+#DIM 相手势力
+#DIM 君主
+#DIM 相手君主
+#DIM 相手外交计画
+#DIM 判定值
+#DIM 期间
+#DIM スコア, 3
+势力 = CFLAG:MASTER:所属
+
+;外交合并需外交lv7解锁
+IF TECHNOLOGY_STATUS:势力:TECHNOLOGY_DIPLOMACY < 7
+	PRINTFORMW 外交并合提案、需要外交科技《国际威望》(外交lv7)解锁
+	RETURN 0
+ENDIF
+
+;我方处于从属状态时无法进行外交合并
+IF COUNTRY_Protectorate:势力 >= 2
+	PRINTFORMW 处于从属状态的势力、无法进行外交合并
+	RETURN 0
+ENDIF
+
+;目标是附属国时明确拒绝(本国属国走附属一览的合并)
+IF SOVEREIGN:(相手势力) > 0
+	PRINTFORMW 不能吞并附属国、请到附属一览处理
+	RETURN 0
+ENDIF
+IF COUNTRY_Protectorate:相手势力 >= 2
+	IF COUNTRY_Protectorate_REFERENCE:相手势力:2 == 势力
+		PRINTFORMW 对方是我国的附属国、请在外务省「变更从属形态」中将其合并
+		;TranslatedMark 相手は自国の从属国です。外务省「从属形态を变更する」から统合してください
+	ELSE
+		PRINTFORMW 不能合并他国的附属国
+		;TranslatedMark 他国の从属国と外交并合することはできません
+	ENDIF
+	RETURN 0
+ENDIF
+
+IF CHECK_COUNTRY_RELATION_F(势力, 相手势力) != 4
+	PRINTFORMW 外交并合提案、需要与对方处于永久同盟（关系4）中
+	;TranslatedMark 外交并合は、现在同盟中の势力にしか提案することができません
+	RETURN 0
+ENDIF
+
+IF IS_SP_COUNTRY(相手势力)
+	PRINTFORMW 不可能和这样的人合并在一起
+	;TranslatedMark こんな连中と并合するわけにはいきません
+	RETURN 0
+ENDIF
+
+君主 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+相手君主 = GET_COUNTRY_BOSS(相手势力)
+
+;势力同士の邻接关系マップを作成
+CALL TMP_CREATE_COUNTRY_NEIBORING_MAP
+
+IF !TMP_COUNTRY_IS_NEIBORING:势力:相手势力
+	PRINTW 无法和不相邻的势力进行外交合并
+	;TranslatedMark 邻接していない势力と外交并合を行うことはできません
+	RETURN 0
+ENDIF
+
+PRINTFORMW %ANAME(君主)%对着%ANAME(相手君主)%、发起了外交合并的提案
+;TranslatedMark %ANAME(君主)%は%ANAME(相手君主)%に对して、外交并合する提案をした
+
+
+VARSET スコア
+
+;条件1　自势力に对する好意-敌意が1350以上 → 量纲换算 ×20/3: 9000 / 恶名系数 200
+スコア:0 = (GET_FAVOR(相手势力, 势力) - DIPLOMACY_HATE:势力 * 200) * 100 / 9000
+
+;条件2　相手が隶属しており、自势力の经济力が相手势力の8倍
+スコア:1 = GET_SUM_ECONOMY(势力) * 100 / MAX(GET_SUM_ECONOMY(相手势力) * (8 + DIPLOMACY_HATE:势力 / 3), 1)
+
+SIF !TALENT:相手君主:隶属
+	スコア:1 = 0
+
+;条件3　自势力の经济力ならびに政治力が、それぞれ相手势力の4倍以上
+スコア:2 = GET_SUM_ECONOMY(势力) * 100 / MAX(GET_SUM_ECONOMY(相手势力) * (4 + DIPLOMACY_HATE:势力 / 3), 1)
+スコア:2 = MIN(スコア:2, TMP_GET_POLITICS_POWER(势力) * 100 / MAX(TMP_GET_POLITICS_POWER(相手势力) * (4 + DIPLOMACY_HATE:势力 / 3), 1))
+
+IF スコア:0 < 100 && スコア:1 < 100 && スコア:2 < 100
+	PRINTFORMW 很遗憾、%ANAME(相手君主)%没有答应我国的外交合并要求…
+	;TranslatedMark 残念ながら、%ANAME(相手君主)%は我が国の外交并合に应じませんでした…
+	SELECTCASE スコア:0
+		CASE IS < 50
+			PRINTFORML 与要合并的势力之间的关系完全不够
+			;TranslatedMark 并合するには势力间の关系がまったく足りていません
+		CASE IS < 80
+			PRINTFORML 与要合并的势力之间的关系还有待提升
+			;TranslatedMark 并合するには势力间の关系をもっと改善する必要があります
+		CASEELSE
+			PRINTFORML 如果我们再努力提升一点关系，他们就会同意合并了
+			;TranslatedMark あと少し仲良くなれば、并合に应じてくれそうです
+	ENDSELECT
+	IF TALENT:相手君主:隶属
+		PRINTFORM 或者、
+		;TranslatedMark あるいは、
+		SELECTCASE スコア:1
+			CASE IS < 50
+				PRINTFORML 与要合并的势力之间的经济力差距完全不够
+				;TranslatedMark 并合をゴリ押すための经济力がまるで足りていません
+			CASE IS < 80
+				PRINTFORML 与要合并的势力之间的经济力差距还有待提升
+				;TranslatedMark 并合をゴリ押すための经济力がもっと必要です
+			CASEELSE
+				PRINTFORML 如果我们再努力提升一点经济力，他们就会同意合并了
+				;TranslatedMark もう少し经济力があれば、并合をゴリ押せそうです
+		ENDSELECT
+	ENDIF
+	PRINTFORM 或者、
+	;TranslatedMark もしくは、
+	SELECTCASE スコア:2
+		CASE IS < 50
+			PRINTFORML 我们的政治力和经济力完全不够
+			;TranslatedMark 根回しのための经济力や政治力がまるで足りていません
+		CASE IS < 80
+			PRINTFORML 我们的政治力和经济力还有待提升
+			;TranslatedMark 根回しのための经济力や政治力がもっと必要です
+		CASEELSE
+			PRINTFORML 再稍稍增加一点经济力和政治力，他们就会同意合并了
+			;TranslatedMark もう少し根回しのための经济力や政治力があれば、并合に持ち込めそうです
+	ENDSELECT
+	WAIT
+	RETURN 1
+ENDIF
+
+
+PRINTFORMW 太好了！%ANAME(相手君主)%成为了我国的一部分
+;TranslatedMark 素晴らしい！%ANAME(相手君主)%は我が国と１つになりました
+RESETCOLOR
+
+;跳转信仰事件
+TRYCALL SHOP_LIFE_USERSHOP68_PERSONAL_UNION(相手势力)
+
+;(从属国パッチ)对象势力が从属国を所有している场合、自势力の植民地に变更
+IF COUNTRY_Protectorate:相手势力 == 1
+	;合并宗主国时其名下附属国并入我国
+	PRINTFORML 对方名下的附属国将转为我国的属地
+	CALL INIT_Protectorate_Asset_Purchase(相手势力, 势力)
+ENDIF
+
+;兵数の移动
+CALL CLEAR_ALL_UNIT(相手势力)
+COUNTRY_SOLDIER:势力 += COUNTRY_SOLDIER:相手势力
+COUNTRY_SOLDIER:相手势力 = 0
+
+;领地の接收
+PRINTL
+SETCOLOR カラー_注意
+PRINTFORML %ANAME(相手君主)%所占领的城市变成了我国的领土
+;TranslatedMark %ANAME(相手君主)%の所领だった都市は我が国の领土となりました
+RESETCOLOR
+FOR LOCAL:0, 0, MAX_CITY
+	IF CITY_OWNER:(LOCAL:0) == 相手势力
+		IF 城市实体_收口开关 == 1
+			CALL CITY_TRANSFER(LOCAL:0, 势力, 城市实体方式_统一)
+		ELSE
+			CITY_OWNER:(LOCAL:0) = 势力
+		ENDIF
+		PRINTFORML %GET_CITYNAME(LOCAL:0)%处在了我国的支配之下
+		;TranslatedMark %GET_CITYNAME(LOCAL:0)%を我が国の支配下に置きました
+	ENDIF
+NEXT
+TRYCALL TMP_BUILDING_EXIST_MAP
+WAIT
+
+PRINTL
+PRINTFORMW %ANAME(相手君主)%军的士兵加入了我国的兵力之中
+;TranslatedMark %ANAME(相手君主)%军の兵士が我が国の兵力として加わりました
+
+;自动で登用
+IF CONFIG:303 == 0
+	;士官の组み込み
+	PRINTL
+	SETCOLOR カラー_注意
+	PRINTFORML 所属于%ANAME(相手君主)%的士官被编入了我国的士官
+	;TranslatedMark %ANAME(相手君主)%に仕えていた士官は我が国の士官として组み込まれました
+	RESETCOLOR
+	FOR LOCAL:0, 0, CHARANUM
+		;SIF CFLAG:(LOCAL:0):捕虏先 == 相手势力:0
+		;	CALL CHANGE_COUNTRY(LOCAL:0, 相手势力, 1)
+		IF CFLAG:(LOCAL:0):所属 == 相手势力
+			IF !CFLAG:(LOCAL:0):捕虏先 || CFLAG:(LOCAL:0):捕虏先 == CFLAG:MASTER:所属
+				CALL CHANGE_COUNTRY(LOCAL:0, CFLAG:MASTER:所属, 1)
+				PRINTFORML 登用了%ANAME(LOCAL:0)%
+				;TranslatedMark %ANAME(LOCAL:0)%を登用しました
+			ELSE
+				CALL CHANGE_COUNTRY(LOCAL:0, CFLAG:MASTER:所属)
+				SETCOLOR カラー_シアン
+				PRINTFORML 囚禁了%ANAME(LOCAL:0)%的%ANAME(GET_COUNTRY_BOSS(CFLAG:(LOCAL:0):捕虏先))%
+				;TranslatedMark %ANAME(LOCAL:0)%は%ANAME(GET_COUNTRY_BOSS(CFLAG:(LOCAL:0):捕虏先))%に囚われています
+				RESETCOLOR
+			ENDIF
+		ENDIF
+	NEXT
+	WAIT
+
+;自动で投狱
+ELSEIF CONFIG:303 == 1
+	;士官の组み込み
+	PRINTL
+	SETCOLOR カラー_注意
+	PRINTFORML 所属于%ANAME(相手君主)%的士官被投入了大牢
+	;TranslatedMark %ANAME(相手君主)%に仕えていた士官を投狱しました
+	RESETCOLOR
+	FOR LOCAL:0, 0, CHARANUM
+		;SIF CFLAG:(LOCAL:0):捕虏先 == 相手势力
+		;	CALL CHANGE_COUNTRY(LOCAL:0, 相手势力, 1)
+		IF CFLAG:(LOCAL:0):所属 == 相手势力
+			IF !CFLAG:(LOCAL:0):捕虏先 || CFLAG:(LOCAL:0):捕虏先 == CFLAG:MASTER:所属
+				CALL CHANGE_COUNTRY(LOCAL:0, 0, 1)
+				CALL CAPTURE(LOCAL:0, CFLAG:MASTER:所属)
+				PRINTFORML %ANAME(LOCAL:0)%被投入了大牢
+				;TranslatedMark %ANAME(LOCAL:0)%を投狱しました
+			ELSE
+				CALL CHANGE_COUNTRY(LOCAL:0, CFLAG:MASTER:所属)
+				SETCOLOR カラー_シアン
+				PRINTFORML 囚禁了%ANAME(LOCAL:0)%的%ANAME(GET_COUNTRY_BOSS(CFLAG:(LOCAL:0):捕虏先))%
+				;TranslatedMark %ANAME(LOCAL:0)%は%ANAME(GET_COUNTRY_BOSS(CFLAG:(LOCAL:0):捕虏先))%に囚われています
+				RESETCOLOR
+			ENDIF
+		ENDIF
+	NEXT
+	WAIT
+
+;手动で选择
+ELSE
+	CALL DIPLOMACY_SURRENDER_SET_TREATMENT(相手势力)
+ENDIF
+
+;相手势力势力の捕虏となっていたキャラの处理
+;相手势力势力が捕虏持ってるか
+IF CMATCH(CFLAG:捕虏先, 相手势力)
+	PRINTL
+	PRINTFORMW 发现了被%ANAME(相手君主)%囚禁的俘虏
+	;TranslatedMark %ANAME(相手君主)%に囚われていた捕虏を见つけました
+	LOCAL:2 = 0
+	FOR LOCAL:0, 0, CHARANUM
+		IF CFLAG:(LOCAL:0):捕虏先 == 相手势力
+			;自阵営の士官なら、そのまま元に戻る
+			IF CFLAG:(LOCAL:0):所属 == CFLAG:MASTER:所属
+				CALL CAPTURE(LOCAL:0, 0)
+				SETCOLOR カラー_注意
+				PRINTFORML 被%ANAME(相手君主)%势力俘虏的%ANAME(LOCAL:0)%、复归了我国
+				;TranslatedMark %ANAME(相手君主)%势力に囚えられていた%ANAME(LOCAL:0)%は、我が国に复归した
+				RESETCOLOR
+				LOCAL:2 = 1
+			ENDIF
+		ENDIF
+	NEXT
+	IF LOCAL:2
+		WAIT
+	ENDIF
+	FOR LOCAL:0, 0, CHARANUM
+		IF CFLAG:(LOCAL:0):捕虏先 == 相手势力
+			;第三势力の士官なら、TREAT_PRISONERで扱いを决定
+			CALL TREAT_PRISONER(LOCAL:0, 相手势力, 势力)
+		ENDIF
+	NEXT
+ENDIF
+
+;旧势力の后始末（账本并集在 COUNTRY_MERGE 内做，随后灭掉对方）
+CALL COUNTRY_MERGE(势力, 相手势力)
+;外交并合による外交印象の恶化
+DIPLOMACY_HATE:(CFLAG:MASTER:所属) += 1
+
+RETURN 1
+

@@ -1,0 +1,239 @@
+﻿@KOJO_DAILY_K25_COMPOSE_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K25_COMPOSE_RATE(对象)
+#DIM 对象
+RETURN 50
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K25_COMPOSE_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:ミスティア_作词
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K25_COMPOSE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K25_COMPOSE(对象)
+#DIM 对象
+#DIM 选择肢, 5
+#DIMS 歌词, 5, 5
+#DIM 正解パターン, 5, 5
+#DIM 候补パターン
+#DIM 制限时间
+#DIM FIRST_LINE
+#DIM 现在ミリ秒
+
+制限时间 = 10000
+
+歌词:0:0 = 不觉春已过
+歌词:0:1 = TO
+歌词:0:2 = 抓人
+歌词:0:3 = 在这个
+歌词:0:4 = 拔下这头发
+
+歌词:1:0 = 薰风袅袅漫步还
+歌词:1:1 = 抓人
+歌词:1:2 = 拔下这头发
+歌词:1:3 = 幻想乡
+歌词:1:4 = BE
+
+歌词:2:0 = 假发に
+歌词:2:1 = 翠笼香具山
+歌词:2:2 = 抓人
+歌词:2:3 = OR
+歌词:2:4 = 可不能
+
+歌词:3:0 = 按常理
+歌词:3:1 = 去抓
+歌词:3:2 = NOT TO
+歌词:3:3 = 往岁白衣一片片
+歌词:3:4 = 做
+
+歌词:4:0 = 今年又谁晒衣衫
+歌词:4:1 = BE
+歌词:4:2 = 假发
+歌词:4:3 = 行事
+歌词:4:4 = 人类了
+
+正解パターン:0:0 = 0
+正解パターン:0:1 = 0
+正解パターン:0:2 = 1
+正解パターン:0:3 = 3
+正解パターン:0:4 = 0
+
+正解パターン:1:0 = 2
+正解パターン:1:1 = 1
+正解パターン:1:2 = 2
+正解パターン:1:3 = 1
+正解パターン:1:4 = 4
+
+正解パターン:2:0 = 4
+正解パターン:2:1 = 2
+正解パターン:2:2 = 0
+正解パターン:2:3 = 4
+正解パターン:2:4 = 2
+
+正解パターン:3:0 = 1
+正解パターン:3:1 = 4
+正解パターン:3:2 = 3
+正解パターン:3:3 = 2
+正解パターン:3:4 = 1
+
+正解パターン:4:0 = 3
+正解パターン:4:1 = 3
+正解パターン:4:2 = 4
+正解パターン:4:3 = 0
+正解パターン:4:4 = 3
+
+
+
+
+PRINTFORMW 「呜ー唔……还是决定不了……」
+PRINTFORMW %ANAME(对象)%好像在念着什么……
+;SHOW_IMAGE ai_k25_e3_1
+CALL SHOW_IMAGE("ai_k25_e3_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTL
+CALL ASK_YN("搭话", "还是算了")
+
+IF RESULT == 1
+	PRINTFORMW 打扰他人思考可不是一件雅事
+	PRINTFORMW 就这样无视并离开了……
+	KDVAR:对象:ミスティア_作词 = 1
+	RETURN 1
+ENDIF
+
+PRINTFORMW 「啊、%ANAME(MASTER)%」
+PRINTFORMW 「其实、我正在为新曲填词……但没什么灵感」
+PRINTFORMW 「不如一起来想吧？」
+PRINTFORML
+CALL ASK_YN("没问题", "现在很忙")
+
+IF RESULT == 1
+	PRINTFORMW 很遗憾现在实在太忙
+	PRINTFORMW 因此拒绝了……
+	KDVAR:对象:ミスティア_作词 = 1
+	RETURN 1
+ENDIF
+
+PRINTFORMW 「真的吗！？　谢谢你！」
+PRINTFORMW 「那就让你试试挑战一下吧！　准备好了吗！？」
+PRINTFORMW 「来吧ー！」
+
+PRINTL
+CALL COLOR_PRINTL("请在限定时间来创作出好的歌词！！", カラー_注意)
+PRINTL
+
+FIRST_LINE = LINECOUNT
+
+;TINPUTが残り时间を返さないので苦肉の策
+;なぜ苦肉の策かというと、GETMILLISECONDは精度があまり良くないため
+现在ミリ秒 = GETMILLISECOND()
+
+FOR LOCAL, 0, VARSIZE("正解パターン", 1)
+
+	FOR LOCAL:1, 0, VARSIZE("歌词", 1)
+		PRINTFORML [{LOCAL:1}] %歌词:LOCAL:(LOCAL:1)%
+	NEXT
+
+	$INPUT_LOOP
+
+	TINPUT 制限时间, -1, 1, ""
+
+	;时间切れ
+	IF RESULT == -1
+		PRINTFORMW 虽然拼命地思考、但没有想出好的歌词……
+		PRINTFORMW 「唔ー……果然很难吗？」
+		PRINTFORMW 「看来你今天的状态不太好呢、希望你下次再帮我吧」
+		PRINTFORMW 今日就这样结束吧……
+		RETURN 1
+	ENDIF
+
+	IF !INRANGE(RESULT, 0, 4)
+		制限时间 = GETMILLISECOND() - 现在ミリ秒
+		现在ミリ秒 = GETMILLISECOND()
+		GOTO INPUT_LOOP
+	ENDIF
+
+	选择肢:LOCAL = RESULT
+	CLEARLINE LINECOUNT - FIRST_LINE
+	制限时间 -= GETMILLISECOND() - 现在ミリ秒
+	现在ミリ秒 = GETMILLISECOND()
+
+NEXT
+
+PRINTFORMW 创作完成！
+PRINTFORMW 立刻让%ANAME(对象)%演唱一下吧……
+;SHOW_IMAGE ai_k25_e3_2
+CALL SHOW_IMAGE("ai_k25_e3_2", 3200, "left")
+;SHOW_IMAGE_END
+
+PRINTFORML
+FOR LOCAL, 0, VARSIZE("选择肢")
+	PRINTFORMW 「%歌词:LOCAL:(选择肢:LOCAL)%～♪」
+NEXT
+PRINTFORMW
+
+FOR LOCAL, 0, VARSIZE("正解パターン", 1)
+	IF 选择肢:0 == 正解パターン:LOCAL:0
+		候补パターン = LOCAL
+		BREAK
+	ENDIF
+NEXT
+
+FOR LOCAL, 0, VARSIZE("正解パターン", 1)
+	IF 选择肢:LOCAL != 正解パターン:候补パターン:LOCAL
+		PRINTFORMW 「……唔……」
+		PRINTFORMW 「总觉得、有什么地方不对劲」
+		PRINTFORMW 「嘛、即使创作成这样我也没资格批评、请不要在意」
+		PRINTFORMW 「下次如果你能在挑战的话，我会很高兴的！」
+		PRINTFORMW 看来%ANAME(对象)%并不满意你所创作的歌词
+		PRINTFORMW 今日就这样结束吧……
+		RETURN
+	ENDIF
+NEXT
+
+PRINTFORMW 「好厉害！　漂亮、真漂亮！」
+PRINTFORMW 看来%ANAME(对象)%非常满意你所创作的歌词
+PRINTFORMW 「这样就可以在下次的LIVE演唱了！　现在就去练习吧！」
+PRINTFORMW 「谢谢你呢、%ANAME(MASTER)%！」
+PRINTFORMW %ANAME(对象)%充满干劲地离开了……
+PRINTL
+CALL COLOR_PRINTW(@"%ANAME(对象)%的好感度上升了", カラー_注意)
+CALL COLOR_PRINTW(@"%ANAME(MASTER)%的歌唱上升了8", カラー_注意)
+CALL COLOR_PRINTW(@"%ANAME(对象)%的歌唱上升了8", カラー_注意)
+
+CFLAG:对象:好感度 += 300
+ABL:MASTER:歌唱 += 8
+ABL:对象:歌唱 += 8
+
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_PERSONAL, NO:对象, "人类的牢笼")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(对象)%习得了技能「人类的牢笼」！", カラー_注意)
+
+KDVAR:对象:ミスティア_作词 = 1
+
+RETURN 1

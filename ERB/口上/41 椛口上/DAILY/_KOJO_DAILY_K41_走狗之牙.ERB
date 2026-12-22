@@ -1,0 +1,119 @@
+﻿@KOJO_DAILY_K41_KIBA_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K41_KIBA_RATE(对象)
+#DIM 对象
+RETURN 500
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K41_KIBA_DECISION(对象)
+#DIM 对象
+;玩家为君主
+SIF !(GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 0)
+	RETURN 0
+
+;玩家不是文果荷取
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("文"), NAME_TO_CHARA("はたて"), NAME_TO_CHARA("にとり"))
+	RETURN 0
+
+;依存度1500以上
+SIF CFLAG:对象:依存度 < 1500
+	RETURN 0
+
+SIF ITEM:日本酒 < 3
+	RETURN 0
+
+SIF KDVAR:对象:椛_走狗之牙 == -1
+	RETURN 0
+
+;ARG:0が口上デイリーイベントを实施できるかの简易チェック关数
+;ARG:1 0 MASTERと别势力である 1 MASTERと同一势力である　-1 どちらでもよい
+;ARG:2 0 捕虏でない 1 捕虏である -1 どちらでもよい
+;ARG:3 0 面识がない 1 面识がある -1 どちらでもよい
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K41_KIBA_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+@KOJO_DAILY_K41_KIBA(对象)
+#DIM 对象
+
+	PRINTFORMW 业已子时, 万籁俱寂, 耳不闻嘈杂, 心却觉烦躁, 因战事而辗转不能眠的%ANAME(MASTER)%打算出门散散心.
+	PRINTFORMW 熏风习习, 流光熠熠, 行至营地岗哨时, 看到了正在站岗的%ANAME(对象)%, 便向她打了招呼.
+	;SHOW_IMAGE ai_k41_e2_1
+	CALL SHOW_IMAGE("ai_k41_e2_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW 「今夜空中没有云朵遮蔽, 月光明亮视野很好. 但即便如此, 随意跟夜哨打招呼可是很危险的, 对吧, %ANAME(MASTER)%.」
+	PRINTFORMW 说完, %ANAME(对象)%旋即转过身来, 与话语不同, 脸上挂着发自内心的微笑, 看来不仅没有生气, 还很高兴被%ANAME(MASTER)%搭话.
+	PRINTFORMW 「多亏是有山中的千里眼之称的我, 不然就会让你答口令咯」
+	PRINTFORMW 月光洋洋洒洒, 落在了她的身上, 与在战场上威风凛凛的%ANAME(对象)%不同, 今夜, 月下的%ANAME(对象)%又多了一份俏皮可爱.
+	PRINTFORMW 「嗯? 你说今天没有我的值班安排? 哈哈, 习惯罢了」
+	PRINTFORMW 「在这次异变之前我就是哨戒天狗, 一段时间不做这份工作就会不自在, 我让原班人员去值流动哨了.」
+	PRINTFORMW 「倒是你, 这么晚在外边乱晃, 是要做什么?」
+	PRINTFORMW 「心烦睡不着所以出来散步吗. 作为君主, 肩上的重担可不轻啊.」
+	CALL ASK_MULTI_JUDGE("今晚的夜哨也很轻松, 不如我们坐下来喝点酒, 聊聊天吧", 1, "椛小姐辛苦了, 请继续作为警卫保护我们吧", 1)
+	SELECTCASE RESULT
+		CASE 0
+		PRINTFORMW 「什...什么? 这可是渎职啊. 就算这里是最内侧的岗哨也不能放松警惕.」
+		PRINTFORMW 「...出事你兜著? 那既然是君主的承诺和邀请, 我就恭敬不如从命了.」
+		;SHOW_IMAGE ai_k41_e2_2
+		CALL SHOW_IMAGE("ai_k41_e2_2", 3200, "left")
+		;SHOW_IMAGE_END
+		ITEM:日本酒 -= 3
+		CALL COLOR_PRINTW("喝光了3瓶日本酒", カラー_注意)
+		PRINTFORMW ...
+		PRINTFORMW ..
+		PRINTFORMW .
+		PRINTFORMW 酒过三巡, 气氛已经高涨起来, %ANAME(对象)%也渐臻佳境, 便从倾听者转为倾诉者, 向%ANAME(MASTER)%打开了心扉.
+		PRINTFORMW 「%ANAME(MASTER)%啊, 可不只有你在烦恼, 接下来也听听我的故事吧」
+		PRINTFORMW 「我的姓是犬走, %ANAME(MASTER)%知道这个姓氏的含义吗」
+		PRINTFORMW 「直接理解就是走狗的意思呢. 但我也是白狼天狗, 是尊贵的白狼, 无论在什么地方, 狼都是野性的象征」
+		PRINTFORMW 「坚韧不屈, 沉默不语, 却意志坚定, 毫不怜悯, 只会对眼前的敌人, 眼前的猎物利齿相向.」
+		PRINTFORMW 「%ANAME(MASTER)%或许不知道, 犬走家族, 在白狼天狗中是名门世家之一.」
+		PRINTFORMW 「但是犬走, 很合适的姓, 我不过是一只饲养出来的狼, 和家犬有什么区别呢.」
+		PRINTFORMW 「我们白狼天狗, 一直在给鸦天狗大人当看门狗, 族内长老们也安于现状, 甘于平庸」
+		PRINTFORMW 「这样的我们, 是否还残留着兽族的血液呢, 我们还配叫"狼"吗」
+		PRINTFORMW 毕竟妖怪之山已经形成社会, 投身于社会中就要遵循社会的规则吧, 被磨平棱角也是无可奈何.
+		PRINTFORMW %ANAME(对象)%摆弄了一下她的项链, 一串穿有八颗尖锐利齿的项链, 说道
+		PRINTFORMW 「这个小护符, 是我亲手制作的, 穿着的牙齿, 来自一位狼群首领, 那是只高贵的白狼, 在狼群中, 仿佛鹤立鸡群一般」
+		PRINTFORMW 「坚韧不屈, 沉默不语, 却意志坚定, 毫不怜悯, 只会对眼前的敌人, 眼前的猎物利齿相向」
+		PRINTFORMW 「因为拥有千里眼, 我一直在注视着它, 我向往它的野性, 白狼天狗曾经也一定有过如此凶悍的一面吧. 」
+		PRINTFORMW 「因为是巡哨天狗, 我能感受到它也一直在"注视"着我, 它在问我们白狼天狗为什么丢掉了野性, 为什么变得污浊不堪.」
+		PRINTFORMW 「我向往它, 玩起了扮演狼的"游戏", 在山林中进行狩猎, 日复一日, 猎杀了不少动物. 」
+		PRINTFORMW 「那一天, 狩猎的是一只很难对付的大野猪, 我追的太深太久, 直到亥时才将其斩杀. 」
+		PRINTFORMW 「此时我已进入狼群的领地, 回过神来已被群狼包围, 它们径直扑向我, 让我受了点伤. 」
+		PRINTFORMW 「我不想滥杀无辜, 但它们听不懂我的话, 为求自保, 我击杀了一只狼作为震慑」
+		PRINTFORMW %ANAME(对象)%的声音有些许颤抖, 但她很快就平静了下来, 继续追溯著回忆.
+		PRINTFORMW 「这时, 那只白狼, 那位狼群的首领, 我一直向往的野性, 仰天怒吼, 愤怒的出现在我面前. 」
+		PRINTFORMW 「不知何时开始, 我竟然再也, 无法成为那只狼一样的存在了」
+		PRINTFORMW %ANAME(对象)%捏了捏护符上的尖牙
+		PRINTFORMW 「生而为狼, 活如走狗, 拔下锋利的牙齿, 将其制成项圈, 套上枷锁与平庸为伍. 」
+		PRINTFORMW 「这个小护符, 和我很配吧」
+		PRINTFORMW ...
+		PRINTFORMW ..
+		PRINTFORMW .
+		PRINTFORMW %ANAME(对象)%的武斗和防卫上升了
+		;高值压缩: >300 的部分按 1/10 计, 封顶 600(=特训基础值_合计上限); 主树单次常态 10~200
+		CALL PRINT_ADD_EXP(对象, "武斗经验值",330, 1)
+		CALL PRINT_ADD_EXP(对象, "防卫经验值",330, 1)
+
+	CASE 1
+		PRINTFORMW 「保护大家, 是我作为哨戒天狗, 也是作为%ANAME(对象)%最重要的责任, 请你放心, 我会保护好大家的.」
+		PRINTFORMW %ANAME(对象)%的武斗和防卫上升了
+		CALL PRINT_ADD_EXP(对象, "武斗经验值",160, 1)
+		CALL PRINT_ADD_EXP(对象, "防卫经验值",160, 1)
+	ENDSELECT
+KDVAR:对象:椛_走狗之牙 = -1
+RETURN 1

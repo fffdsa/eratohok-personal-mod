@@ -1,0 +1,209 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_0_MIRACLE_7_EXIST
+RETURN 1
+@SKILL_0_MIRACLE_7_NAME
+RESULTS = 雁过拔毛
+;レベルは1‑5まで
+@SKILL_0_MIRACLE_7_LEVEL
+RETURN 2
+@SKILL_0_MIRACLE_7_FROMWHO
+;0或不存在=通用 1=暴虐 2=诡术 3=腐朽 4=色欲
+RETURN 1
+@SKILL_0_MIRACLE_7_SELFLEARN(对象)
+;返回自学优先度
+;不允许自学的技能直接返回0或不添加本函数,基础技能的升级版技能也同上
+#DIM 对象
+#DIM 优先度
+#DIM 技能ID = 7
+#DIM 上任
+优先度 = 0
+;信仰等级要求
+CALLFORM SKILL_0_MIRACLE_{技能ID}_LEVEL
+SIF ABL:对象:信仰 < FAITH_LEVEL:RESULT
+	RETURN 0
+;神术等级加成,一般认为越高越强
+优先度 += RESULT * 20
+;已有技能联动
+;角色属性
+SIF ABL:对象:武斗 + ABL:对象:防卫 + ABL:对象:知略 >= 210
+	优先度 += 30
+SIF ABL:对象:武斗 + ABL:对象:防卫 + ABL:对象:知略 >= 270
+	优先度 += 30
+SIF ABL:对象:武斗 + ABL:对象:防卫 + ABL:对象:知略 <= 90
+	优先度 -= 30
+SIF ABL:对象:武斗 + ABL:对象:防卫 + ABL:对象:知略 <= 150
+	优先度 -= 20
+;角色是否主君
+;领土数量
+;被俘虏时
+;部队/都市就任情况
+上任 = 0
+IF CFLAG:对象:所属 != 0
+	FOR LOCAL:0, 0, MAX_CITY
+		IF CITY_COMMANDER:(LOCAL:0) != 0
+			FOR LOCAL:1, 0, MAX_CITY_COMMANDER
+				IF GET_CITY_COMMANDER(LOCAL:0, LOCAL:1) == 对象
+					上任 = 1
+					优先度 -= 30
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+	FOR LOCAL:0, 0, MAX_COUNTRY
+		IF IS_COUNTRY(LOCAL:0)
+			FOR LOCAL:1, 0, MAX_UNIT
+				IF UNIT_COMMANDER:(LOCAL:0):(LOCAL:1) != 0
+					FOR LOCAL:2, 0, MAX_UNIT_COMMANDER
+						IF GET_UNIT_COMMANDER(LOCAL:0, LOCAL:1, LOCAL:2) == 对象
+							上任 = 1
+							优先度 += 80
+						ENDIF
+					NEXT
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+ENDIF
+SIF !上任
+	优先度 -= 300
+;势力方针/倾向
+IF CFLAG:对象:所属 == CFLAG:MASTER:所属 ;此分支暂时无用
+	SELECTCASE COUNTRY_POLICY:(CFLAG:对象:所属)
+		CASE 政策_经济
+			优先度 -= 10
+		CASE 政策_征兵
+			优先度 += 20
+		CASE 政策_防卫
+			优先度 -= 10
+		CASEELSE ;政策未定
+	ENDSELECT
+ELSE
+	SELECTCASE COUNTRY_AI_TYPE:(CFLAG:对象:所属)
+		CASE AI_通常
+			优先度 += 0
+		CASE AI_好战
+			优先度 += 20
+		CASE AI_防卫
+			优先度 -= 10
+		CASE AI_外交
+			优先度 -= 20
+		CASE AI_内政
+			优先度 -= 20
+		CASE AI_蛮行
+			优先度 += 30
+		CASE AI_ホフゴブリン
+	ENDSELECT
+ENDIF
+;角色成长型
+SELECTCASE TALENT:对象:300
+	CASE 0 ;万能 武防知政
+		优先度 += 20
+	CASE 1 ;知将 武防知
+		优先度 += 30
+	CASE 2 ;学士 政治 知略
+		优先度 -= 0
+	CASE 3 ;两道 武防政
+		优先度 += 20
+	CASE 4 ; 武官 武防
+		优先度 += 30
+	CASE 5 ;军师 知略
+		优先度 += 20
+	CASE 6 ;文官 政治
+		优先度 -= 50
+	CASE 7 ;芸能 歌唱
+		优先度 -= 50
+	CASE 8 ;料理
+		优先度 -= 50
+	CASE 9 ;天才
+		优先度 += 30
+ENDSELECT
+RETURN MAX(优先度,0)
+;对象选择
+@SKILL_0_MIRACLE_7_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 加和
+#DIM 角色
+;我方部队对象
+RETURN 1
+;发动判定
+@SKILL_0_MIRACLE_7_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+;无法主动发动,在战斗胜利事件中发动
+RETURN 0
+;效果をここに记述
+@SKILL_0_MIRACLE_7_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 君主
+#DIM 信仰差
+#DIM 人数
+对象侧 = !发动侧
+
+;真正的技能发动函数
+@SKILL_0_MIRACLE_7_REALINVOKE(发动者,对象势力,对象部队=-1)
+#DIM 发动者
+#DIM 对象势力
+#DIM 对象部队
+#DIM 君主
+#DIM 获得金钱
+
+;双方场上都必须存在将领；0=攻击侧，1=防御侧
+SIF BATTLE_COMMANDER_NUM:0 <= 0
+	RETURN 1
+SIF BATTLE_COMMANDER_NUM:1 <= 0
+	RETURN 1
+
+君主 = GET_COUNTRY_BOSS(对象势力)
+SIF 君主 == -1
+	RETURN 1
+CALL SKILL_0_MIRACLE_7_NAME
+PRINTFORML %ANAME(发动者)%发动了技能「%RESULTS%」！
+;参照虫姬写法，随机1000‑2000整数
+获得金钱 = RAND(1000,2000)
+MONEY:(CFLAG:发动者:1) += 获得金钱
+PRINTFORML %ANAME(发动者)%搜刮战利品，获得了{获得金钱}金钱！
+RETURN 1
+
+@SKILL_0_MIRACLE_7_EXPLANATION
+RESULTS = 战斗获胜时发动，交战双方场上均存在将领时，获取大量金钱充入国库。
+@SKILL_0_MIRACLE_7_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1000

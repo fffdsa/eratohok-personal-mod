@@ -1,0 +1,1003 @@
+﻿;-------------------------------------------------
+;从属国を検索・表示する
+;-------------------------------------------------
+@Colonial_Office_indicate_1
+#DIM 表示势力
+
+CALL TMP_CREATE_COUNTRY_BOSS_MAP
+
+PRINTL ◇保护国◇
+;TranslatedMark ◇保护国◇
+FOR LOCAL:0, 0, MAX_TREATY_M
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):0 > 0
+					表示势力 = TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):0
+					IF IS_SP_COUNTRY(表示势力)
+						CONTINUE
+					ENDIF
+					SETCOLOR COUNTRY_COLOR:(表示势力)
+					PRINTBUTTON @"[%SNAME(TMP_COUNTRY_BOSS_NUMBER:(表示势力)), MAX_CHARANAME_LENGTH / 2, LEFT%]", 表示势力
+					RESETCOLOR
+					PRINTL
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+PRINTL
+
+PRINTL ◇殖民地◇
+;TranslatedMark ◇植民地◇
+FOR LOCAL:0, 0, MAX_TREATY_CO
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):0 > 0
+					表示势力 = TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):0
+					IF IS_SP_COUNTRY(表示势力)
+						CONTINUE
+					ENDIF
+					SETCOLOR COUNTRY_COLOR:(表示势力)
+					PRINTBUTTON @"[%SNAME(TMP_COUNTRY_BOSS_NUMBER:(表示势力)), MAX_CHARANAME_LENGTH / 2, LEFT%]", 表示势力
+					RESETCOLOR
+					PRINTL
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+PRINTL
+
+PRINTL ◇傀儡国◇
+FOR LOCAL:0, 0, MAX_TREATY_P
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):0 > 0
+					表示势力 = TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):0
+					IF IS_SP_COUNTRY(表示势力)
+						CONTINUE
+					ENDIF
+					SETCOLOR COUNTRY_COLOR:(表示势力)
+					PRINTBUTTON @"[%SNAME(TMP_COUNTRY_BOSS_NUMBER:(表示势力)), MAX_CHARANAME_LENGTH / 2, LEFT%]", 表示势力
+					RESETCOLOR
+					PRINTL
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+PRINTL
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "0[    取消]", 0
+;TranslatedMark 0[    戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 0
+	REDRAW 1
+	RETURN 0
+ELSEIF IS_COUNTRY(RESULT)
+	REDRAW 1
+	RETURN RESULT
+ELSE
+	GOTO INPUT_LOOP
+ENDIF
+
+
+;-------------------------------------------------
+;特殊势力を含めた从属国を検索・表示する
+;-------------------------------------------------
+@Colonial_Office_indicate_2
+#DIM 表示势力
+
+CALL TMP_CREATE_COUNTRY_BOSS_MAP
+
+PRINTL ◇保护国◇
+;TranslatedMark ◇保护国◇
+FOR LOCAL:0, 0, MAX_TREATY_M
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):0 > 0
+					表示势力 = TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):0
+					SETCOLOR COUNTRY_COLOR:(表示势力)
+					PRINTBUTTON @"[%SNAME(TMP_COUNTRY_BOSS_NUMBER:(表示势力)), MAX_CHARANAME_LENGTH / 2, LEFT%]", 表示势力
+					RESETCOLOR
+					PRINTL
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+PRINTL
+
+PRINTL ◇殖民地◇
+;TranslatedMark ◇植民地◇
+FOR LOCAL:0, 0, MAX_TREATY_CO
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):0 > 0
+					表示势力 = TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):0
+					SETCOLOR COUNTRY_COLOR:(表示势力)
+					PRINTBUTTON @"[%SNAME(TMP_COUNTRY_BOSS_NUMBER:(表示势力)), MAX_CHARANAME_LENGTH / 2, LEFT%]", 表示势力
+					RESETCOLOR
+					PRINTL
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+PRINTL
+
+PRINTL ◇傀儡国◇
+FOR LOCAL:0, 0, MAX_TREATY_P
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):0 > 0
+					表示势力 = TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):0
+					SETCOLOR COUNTRY_COLOR:(表示势力)
+					PRINTBUTTON @"[%SNAME(TMP_COUNTRY_BOSS_NUMBER:(表示势力)), MAX_CHARANAME_LENGTH / 2, LEFT%]", 表示势力
+					RESETCOLOR
+					PRINTL
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+PRINTL
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "0[    取消]", 0
+;TranslatedMark 0[    戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 0
+	REDRAW 1
+	RETURN 0
+ELSEIF IS_COUNTRY(RESULT)
+	REDRAW 1
+	RETURN RESULT
+ELSE
+	GOTO INPUT_LOOP
+ENDIF
+
+
+;-------------------------------------------------
+;自国・从属国・宗主国・永久同盟国以外の势力を検索・表示する
+;-------------------------------------------------
+@Colonial_Office_indicate_3
+#DIM 表示势力
+#DIM 连邦ナンバー
+#DIM 连邦构成国, MAX_COUNTRY
+
+CALL TMP_CREATE_COUNTRY_BOSS_MAP
+
+;连邦ナンバー・连邦构成国を検索
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			连邦ナンバー = LOCAL:0
+			连邦构成国:(CFLAG:MASTER:所属) = 1
+			BREAK
+		ENDIF
+	NEXT
+NEXT
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0) = 1
+	ELSEIF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1) = 1
+	ENDIF
+NEXT
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF 连邦构成国:(LOCAL:0) != 1 && IS_COUNTRY(LOCAL:0)
+		表示势力 = LOCAL:0
+		SETCOLOR COUNTRY_COLOR:(表示势力)
+		PRINTBUTTON @"[%SNAME(TMP_COUNTRY_BOSS_NUMBER:(表示势力)), MAX_CHARANAME_LENGTH / 2, LEFT%]", 表示势力
+		RESETCOLOR
+		PRINTL
+	ENDIF
+NEXT
+PRINTL
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "0[    取消]", 0
+;TranslatedMark 0[    戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 0
+	REDRAW 1
+	RETURN 0
+ELSEIF IS_COUNTRY(RESULT) && 连邦构成国:(RESULT) != 1
+	REDRAW 1
+	RETURN RESULT
+ELSE
+	GOTO INPUT_LOOP
+ENDIF
+
+
+;-------------------------------------------------
+;特殊势力を含めた从属国及び宗主国を検索・表示する
+;-------------------------------------------------
+@Colonial_Office_indicate_4
+#DIM 表示势力
+
+CALL TMP_CREATE_COUNTRY_BOSS_MAP
+
+IF VASSAL_TYPE:(CFLAG:MASTER:所属) > 0
+	PRINTL ◇宗主国◇
+	FOR LOCAL:0, 0, MAX_TREATY_M
+		FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+			IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属
+				FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+					IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0 && TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):1 != CFLAG:MASTER:所属
+						表示势力 = TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):1
+						SETCOLOR COUNTRY_COLOR:(表示势力)
+						PRINTBUTTON @"[%SNAME(TMP_COUNTRY_BOSS_NUMBER:(表示势力)), MAX_CHARANAME_LENGTH / 2, LEFT%]", 表示势力
+						RESETCOLOR
+						PRINTL
+					ENDIF
+					IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0 && TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1 != CFLAG:MASTER:所属
+						表示势力 = TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1
+						SETCOLOR COUNTRY_COLOR:(表示势力)
+						PRINTBUTTON @"[%SNAME(TMP_COUNTRY_BOSS_NUMBER:(表示势力)), MAX_CHARANAME_LENGTH / 2, LEFT%]", 表示势力
+						RESETCOLOR
+						PRINTL
+					ENDIF
+					IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0 && TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1 != CFLAG:MASTER:所属
+						表示势力 = TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1
+						SETCOLOR COUNTRY_COLOR:(表示势力)
+						PRINTBUTTON @"[%SNAME(TMP_COUNTRY_BOSS_NUMBER:(表示势力)), MAX_CHARANAME_LENGTH / 2, LEFT%]", 表示势力
+						RESETCOLOR
+						PRINTL
+					ENDIF
+				NEXT
+			ENDIF
+		NEXT
+	NEXT
+	PRINTL
+ENDIF
+
+PRINTL ◇保护国◇
+;TranslatedMark ◇保护国◇
+FOR LOCAL:0, 0, MAX_TREATY_M
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):0 > 0
+					表示势力 = TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):0
+					SETCOLOR COUNTRY_COLOR:(表示势力)
+					PRINTBUTTON @"[%SNAME(TMP_COUNTRY_BOSS_NUMBER:(表示势力)), MAX_CHARANAME_LENGTH / 2, LEFT%]", 表示势力
+					RESETCOLOR
+					PRINTL
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+PRINTL
+
+PRINTL ◇殖民地◇
+;TranslatedMark ◇植民地◇
+FOR LOCAL:0, 0, MAX_TREATY_CO
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):0 > 0
+					表示势力 = TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):0
+					SETCOLOR COUNTRY_COLOR:(表示势力)
+					PRINTBUTTON @"[%SNAME(TMP_COUNTRY_BOSS_NUMBER:(表示势力)), MAX_CHARANAME_LENGTH / 2, LEFT%]", 表示势力
+					RESETCOLOR
+					PRINTL
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+PRINTL
+
+PRINTL ◇傀儡国◇
+FOR LOCAL:0, 0, MAX_TREATY_P
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):0 > 0
+					表示势力 = TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):0
+					SETCOLOR COUNTRY_COLOR:(表示势力)
+					PRINTBUTTON @"[%SNAME(TMP_COUNTRY_BOSS_NUMBER:(表示势力)), MAX_CHARANAME_LENGTH / 2, LEFT%]", 表示势力
+					RESETCOLOR
+					PRINTL
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+PRINTL
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "0[    取消]", 0
+;TranslatedMark 0[    戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 0
+	REDRAW 1
+	RETURN 0
+ELSEIF IS_COUNTRY(RESULT)
+	REDRAW 1
+	RETURN RESULT
+ELSE
+	GOTO INPUT_LOOP
+ENDIF
+;------------------------------------------------------------------
+;特殊势力を含めた从属国を検索・表示する(「捕虏を让受ける」用)
+;------------------------------------------------------------------
+@Colonial_Office_indicate_6
+#DIM 表示势力
+#DIM 捕虏所持数, MAX_COUNTRY
+
+CALL TMP_CREATE_COUNTRY_BOSS_MAP
+
+;从属国の捕虏の数をカウント
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):捕虏先
+		捕虏所持数:(CFLAG:(LOCAL:0):捕虏先) ++
+	ENDIF
+NEXT
+
+PRINTL ◇保护国◇
+;TranslatedMark ◇保护国◇
+FOR LOCAL:0, 0, MAX_TREATY_M
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):0 > 0 && 捕虏所持数:(TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):0) > 0
+					表示势力 = TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):0
+					SETCOLOR COUNTRY_COLOR:(表示势力)
+					PRINTBUTTON @"[%SNAME(TMP_COUNTRY_BOSS_NUMBER:(表示势力)), MAX_CHARANAME_LENGTH / 2, LEFT%]", 表示势力
+					RESETCOLOR
+					PRINTL
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+PRINTL
+
+PRINTL ◇殖民地◇
+;TranslatedMark ◇植民地◇
+FOR LOCAL:0, 0, MAX_TREATY_CO
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):0 > 0 && 捕虏所持数:(TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):0) > 0
+					表示势力 = TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):0
+					SETCOLOR COUNTRY_COLOR:(表示势力)
+					PRINTBUTTON @"[%SNAME(TMP_COUNTRY_BOSS_NUMBER:(表示势力)), MAX_CHARANAME_LENGTH / 2, LEFT%]", 表示势力
+					RESETCOLOR
+					PRINTL
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+PRINTL
+
+PRINTL ◇傀儡国◇
+FOR LOCAL:0, 0, MAX_TREATY_P
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):0 > 0 && 捕虏所持数:(TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):0) > 0
+					表示势力 = TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):0
+					SETCOLOR COUNTRY_COLOR:(表示势力)
+					PRINTBUTTON @"[%SNAME(TMP_COUNTRY_BOSS_NUMBER:(表示势力)), MAX_CHARANAME_LENGTH / 2, LEFT%]", 表示势力
+					RESETCOLOR
+					PRINTL
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+PRINTL
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "0[    取消]", 0
+;TranslatedMark 0[    戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 0
+	REDRAW 1
+	RETURN 0
+ELSEIF IS_COUNTRY(RESULT)
+	REDRAW 1
+	RETURN RESULT
+ELSE
+	GOTO INPUT_LOOP
+ENDIF
+
+
+;-------------------------------------------------
+;领土を让渡する
+;-------------------------------------------------
+@Colonial_Office_TRANSFER_state
+#DIM FIRST_LINE
+#DIM 自国都市领有数
+#DIM 都市
+#DIM 都市所持势力
+#DIM 让受势力
+#DIM 让受势力名
+
+;自国の都市の数を数える
+自国都市领有数 = 0
+FOR LOCAL:0, 0, MAX_CITY
+	;==1:返回2(停战/包围网/限时同盟)是友军拥挤,不算有敌(漏判时友军同城会被排除在可割让城之外)
+	IF CITY_OWNER:(LOCAL:0) == CFLAG:MASTER:所属 && GET_CITYNAME(LOCAL:0) != "无名" && IS_STAY_ENEMY_UNIT(LOCAL:0, CFLAG:MASTER:所属) != 1
+		自国都市领有数 ++
+	ENDIF
+NEXT
+
+IF 自国都市领有数 <= 1
+	PRINTFORMW 没有可以割让的领土
+	;TranslatedMark 割让できる领土がありません
+	RETURN 0
+ENDIF
+
+PRINTFORML 请选择要交付给的从属国
+;TranslatedMark 对象となる从属国を选择してください
+CALL Colonial_Office_indicate_4
+
+IF RESULT == 0
+	RETURN 0
+ENDIF
+
+让受势力 = RESULT
+让受势力名 = GET_COUNTRY_BOSS(让受势力)
+
+PRINTFORML 请选择要割让的领土
+;TranslatedMark 次に,让渡したい自国领土を选择してください
+CALL SINGLE_DRAWLINE
+
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP
+CALL SET_CITY_COLOR_COUNTRY
+CALL SET_CITY_COLOR_UNIT
+CALL DRAWMAP
+CALL RESET_CITY_COLOR
+CALL SINGLE_DRAWLINE
+
+PRINTBUTTON "0[取消]", 0
+;TranslatedMark 0[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+SIF RESULT == 0
+	RETURN
+
+IF !INRANGE(RESULT, 1000, 1000 + MAX_CITY - 1)
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+都市 = RESULT - 1000
+都市所持势力 = CITY_OWNER:都市
+
+IF 都市所持势力 != CFLAG:MASTER:所属
+	PRINTFORMW 只能割让自己的城市
+	;TranslatedMark 自国の领土から都市を选んでください
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+IF 都市 >= 0 && CITY_OWNER:都市 == CFLAG:MASTER:所属
+
+	;对象キャラの情报を表示
+	CALL SINGLE_DRAWLINE
+	CALL SHOW_CITY_INFO(都市)
+	CALL SINGLE_DRAWLINE
+	PRINTFORML 要割让这块领土吗？
+	;TranslatedMark この领土を割让しますか？
+
+	;はい／いいえ入力处理
+	CALL ASK_YN()
+	IF RESULT == 1
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+
+	PRINTFORMW %GET_CITYNAME(都市)%成为了%ANAME(让受势力名)%势力的领土
+	;TranslatedMark %GET_CITYNAME(都市)%は%ANAME(让受势力名)%势力の领土になりました
+	CALL SINGLE_MINIMIZE(都市)
+	IF 城市实体_收口开关 == 1
+		CALL CITY_TRANSFER(都市, 让受势力, 城市实体方式_统一)
+	ELSE
+		CITY_OWNER:(都市) = 让受势力
+	ENDIF
+	;互いの国同士の好感度を上升させ敌对值を低下させる
+	CALL DIPLOMACY_IMPROVE_RELATION(让受势力, 1333)
+	RETURN 1
+ENDIF
+CLEARLINE 1
+GOTO INPUT_LOOP
+
+;-------------------------------------------------
+;领土を让受ける
+;-------------------------------------------------
+@Colonial_Office_ACQUISITION_state
+#DIM FIRST_LINE
+#DIM 相手方都市领有数
+#DIM 都市
+#DIM 都市所持势力
+#DIM 让渡势力
+#DIM 让渡势力名
+
+PRINTFORML 请选择要交付给的从属国
+;TranslatedMark 对象となる从属国を选择してください
+CALL Colonial_Office_indicate_2
+
+IF RESULT == 0
+	RETURN 0
+ENDIF
+
+让渡势力 = RESULT
+让渡势力名 = GET_COUNTRY_BOSS(让渡势力)
+
+;相手方の都市の数を数える
+相手方都市领有数 = 0
+FOR LOCAL:0, 0, MAX_CITY
+	;同上==1(视角为受让国)
+	IF CITY_OWNER:(LOCAL:0) == 让渡势力 && GET_CITYNAME(LOCAL:0) != "无名" && IS_STAY_ENEMY_UNIT(LOCAL:0, 让渡势力) != 1
+		相手方都市领有数 ++
+	ENDIF
+NEXT
+
+IF 相手方都市领有数 <= 1
+	PRINTFORMW 对方没有可以割让的领土
+	;TranslatedMark 对象势力に割让できる领土がありません
+	RETURN 0
+ENDIF
+
+PRINTFORML 请选择要接收的领土
+;TranslatedMark 次に,让受けたい领土を选择してください
+CALL SINGLE_DRAWLINE
+
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP
+CALL SET_CITY_COLOR_COUNTRY
+CALL SET_CITY_COLOR_UNIT
+CALL DRAWMAP
+CALL RESET_CITY_COLOR
+CALL SINGLE_DRAWLINE
+
+PRINTBUTTON "0[取消]", 0
+;TranslatedMark 0[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+SIF RESULT == 0
+	RETURN
+
+IF !INRANGE(RESULT, 1000, 1000 + MAX_CITY - 1)
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+都市 = RESULT - 1000
+都市所持势力 = CITY_OWNER:都市
+
+IF 都市所持势力 != 让渡势力
+	PRINTFORMW 只能选择%ANAME(让渡势力名)%的领土
+	;TranslatedMark %ANAME(让渡势力名)%の领土から都市を选んでください
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+IF 都市 >= 0 && CITY_OWNER:都市 == 让渡势力
+
+	;对象キャラの情报を表示
+	CALL SINGLE_DRAWLINE
+	CALL SHOW_CITY_INFO(都市)
+	CALL SINGLE_DRAWLINE
+	PRINTFORML 你要接收这块领地吗？
+	;TranslatedMark この领土を让受けますか？
+
+	;はい／いいえ入力处理
+	CALL ASK_YN()
+	IF RESULT == 1
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+
+	PRINTFORMW %GET_CITYNAME(都市)%成为了自己国家的领地
+	;TranslatedMark %GET_CITYNAME(都市)%は自国の领土になりました
+	CALL SINGLE_MINIMIZE(都市)
+	IF 城市实体_收口开关 == 1
+		CALL CITY_TRANSFER(都市, CFLAG:MASTER:所属, 城市实体方式_统一)
+	ELSE
+		CITY_OWNER:(都市) = CFLAG:MASTER:所属
+	ENDIF
+	;互いの国同士の敌对值を上升させ好感度を低下させる
+	CALL DIPLOMACY_WORSEN_RELATION(让渡势力, 1333)
+	RETURN 1
+ENDIF
+CLEARLINE 1
+GOTO INPUT_LOOP
+
+;-------------------------------------------------
+;资金を让渡する
+;-------------------------------------------------
+@Colonial_Office_TRANSFER_funds
+#DIM FIRST_LINE, 2
+#DIM CONST 支払额 = 1, 5, 50, 100, 500, 1000, 2500, 5000, 10000, 15000, 20000, 30000, 40000, 50000
+#DIM 让受势力
+#DIM 让受势力名
+
+FIRST_LINE:0 = LINECOUNT
+
+PRINTFORML 请选择要交付给的从属国
+;TranslatedMark 对象となる从属国を选择してください
+CALL Colonial_Office_indicate_4
+
+IF RESULT == 0
+	RETURN 0
+ENDIF
+
+让受势力 = RESULT
+让受势力名 = GET_COUNTRY_BOSS(让受势力)
+
+$SEND_MONEY_LOOP
+PRINTFORML 请输入想要转让给%ANAME(让受势力名)%势力的国库资金的数字(手动输入・输入0以下取消, 最大50000)
+;TranslatedMark %ANAME(让受势力名)%势力に让渡したい国库资金の额を入力してください(手入力・ボタンから入力、0以下でキャンセル, 最大50000)
+
+CALL ICPRINT(@"现在的国库:<{MONEY:(CFLAG:MASTER:所属)}>", "L", カラー_注意)
+;TranslatedMark 现在の国库:<{MONEY:(CFLAG:MASTER:所属)}>
+FOR LOCAL, 0, VARSIZE("支払额")
+	SIF MONEY:(CFLAG:MASTER:所属) < 支払额:LOCAL
+		BREAK
+	PRINTBUTTON @"[支付{支払额:LOCAL}]", 支払额:LOCAL
+	;TranslatedMark [{支払额:LOCAL}払う]
+	PRINTL
+NEXT
+PRINTFORML
+PRINTBUTTON @"[支付{MONEY:(CFLAG:MASTER:所属)}]", MONEY:(CFLAG:MASTER:所属)
+;TranslatedMark [{MONEY:(CFLAG:MASTER:所属)}払う]
+PRINTFORM [0] 取消
+;TranslatedMark [0] 戻る
+INPUT
+IF RESULT <= 0
+	CLEARLINE LINECOUNT - FIRST_LINE:0
+	RESTART
+ELSEIF MONEY:(CFLAG:MASTER:所属) < RESULT || RESULT > 50000
+	CLEARLINE LINECOUNT - FIRST_LINE:1
+	GOTO SEND_MONEY_LOOP
+ENDIF
+
+PRINTFORML 向%ANAME(让受势力名)%势力转让了国库资金 {RESULT}
+;TranslatedMark %ANAME(让受势力名)%势力に国库资金 {RESULT} を让渡しました
+MONEY:(CFLAG:MASTER:所属) -= RESULT
+MONEY:让受势力 += RESULT
+
+LOCAL = CALC_SEND_MONEY_EFFECT(RESULT)
+;好感度上升・敌对值下降基准值
+LOCAL:1 = SQRT(TMP_GET_COOKING_POWER(CFLAG:MASTER:所属)) / 10
+LOCAL:2 = SQRT(TMP_GET_POLITICS_POWER(CFLAG:MASTER:所属)) / 10
+
+
+LOCAL:3 = MAX(LOCAL * (LOCAL:1 + LOCAL:2 + 100) / 100, 5)
+LOCAL:3 = LOCAL:3 * 100 / GET_DIFFICULTY_CORRECTION()
+
+;互いの国同士の好感度を上升させ敌对值を低下させる
+CALL DIPLOMACY_IMPROVE_RELATION(让受势力, LOCAL:3 * 40 / 3)
+
+WAIT
+
+RETURN 1
+
+;-------------------------------------------------
+;兵士を让渡する
+;-------------------------------------------------
+@Colonial_Office_TRANSFER_soldier
+#DIM 让受势力
+#DIM 让受势力名
+#DIM 自国残存兵数
+#DIM 相手国残存兵数
+
+自国残存兵数 = COUNTRY_SOLDIER:(CFLAG:MASTER:所属)
+
+IF 自国残存兵数 < 500
+	PRINTFORMW 至少需要保留500名士兵
+	;TranslatedMark 最低でも500以上の残存兵数が必要です
+	RETURN 0
+ENDIF
+
+PRINTFORML 请选择要交付给的从属国
+;TranslatedMark 对象となる从属国を选择してください
+CALL Colonial_Office_indicate_4
+
+IF RESULT == 0
+	RETURN 0
+ENDIF
+
+让受势力 = RESULT
+让受势力名 = GET_COUNTRY_BOSS(让受势力)
+相手国残存兵数 = COUNTRY_SOLDIER:让受势力
+
+SETCOLOR COUNTRY_COLOR:(CFLAG:MASTER:所属)
+PRINTFORML [%ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%]
+;TranslatedMark [%ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%]
+RESETCOLOR
+PRINTFORML 总兵力:  {GET_SUM_SOLDIER(CFLAG:MASTER:所属)}
+;TranslatedMark 总兵数:  {GET_SUM_SOLDIER(CFLAG:MASTER:所属)}
+PRINTFORML 城防兵力:{GET_SUM_ARMY_DF(CFLAG:MASTER:所属)}
+;TranslatedMark 防卫兵数:{GET_SUM_ARMY_DF(CFLAG:MASTER:所属)}
+PRINTFORML 未分配兵力:{自国残存兵数}
+;TranslatedMark 残存兵数:{自国残存兵数}
+PRINTFORML
+
+SETCOLOR COUNTRY_COLOR:让受势力
+PRINTFORML [%ANAME(让受势力名)%]
+RESETCOLOR
+PRINTFORML 总兵力:  {GET_SUM_SOLDIER(让受势力)}
+;TranslatedMark 总兵数:  {GET_SUM_SOLDIER(让受势力)}
+PRINTFORML 城防兵力:{GET_SUM_ARMY_DF(让受势力)}
+;TranslatedMark 防卫兵数:{GET_SUM_ARMY_DF(让受势力)}
+PRINTFORML 未分配兵力:{相手国残存兵数}
+;TranslatedMark 残存兵数:{相手国残存兵数}
+PRINTFORML
+CALL SINGLE_DRAWLINE
+
+PRINTFORML 请输入要转让的兵力数(0以下取消)
+;TranslatedMark 让渡する兵数を入力して下さい(0以下でキャンセル)
+
+CALL DRAW_SOLDIER_INPUT(自国残存兵数)
+
+$INPUT_LOOP
+INPUT
+
+LOCAL:2 = RESULT
+
+IF LOCAL:2 <= 0
+	RETURN 0
+ELSEIF LOCAL:2 > 0 && LOCAL:2 < 500
+	CLEARLINE 1
+	PRINTL 至少需要转让500名士兵
+	;TranslatedMark 最低でも500以上の兵を让渡する必要があります
+	GOTO INPUT_LOOP
+ELSEIF RESULT > 自国残存兵数
+	CLEARLINE 1
+	PRINTL 兵力不足
+	;TranslatedMark 兵数が不足しています
+	GOTO INPUT_LOOP
+ENDIF
+
+COUNTRY_SOLDIER:(CFLAG:MASTER:所属) -= LOCAL:2
+COUNTRY_SOLDIER:让受势力 += LOCAL:2
+
+PRINTFORMW %ANAME(MASTER)%向%ANAME(让受势力名)%转让了兵力{LOCAL:2}
+;TranslatedMark %ANAME(MASTER)%は%ANAME(让受势力名)%に兵{LOCAL:2}を让渡しました
+
+;好感度上升值・敌对值下降值の计算
+;同じ兵数でも、自国の规模が小さいほど、また相手势力の规模が小さいほど效果が高い
+LOCAL:10 = GET_SUM_ECONOMY(CFLAG:MASTER:所属)
+LOCAL:11 = GET_SUM_ECONOMY(让受势力)
+LOCAL:12 = SQRT(LOCAL:2 * 26000 / LOCAL:10) + SQRT(LOCAL:2 * 26000 / LOCAL:11)
+LOCAL:12 = LIMIT(LOCAL:12, 25, 350)
+
+;政治・料理の补正
+CALL TMP_CREATE_IS_FREE_MAP
+
+LOCAL:13 = SQRT(TMP_GET_POLITICS_POWER(CFLAG:MASTER:所属)) / 10
+LOCAL:14 = SQRT(TMP_GET_COOKING_POWER(CFLAG:MASTER:所属)) / 10
+LOCAL:12 = LOCAL:12 * (LOCAL:13 + LOCAL:14 + 100) / 100
+
+;互いの国同士の好感度を上升させ敌对值を低下させる
+CALL DIPLOMACY_IMPROVE_RELATION(让受势力, LOCAL:12 * 40 / 3)
+
+RETURN 1
+
+;-------------------------------------------------
+;兵士を让受ける
+;-------------------------------------------------
+@Colonial_Office_ACQUISITION_soldier
+#DIM 让渡势力
+#DIM 让渡势力名
+#DIM 自国残存兵数
+#DIM 相手国残存兵数
+
+自国残存兵数 = COUNTRY_SOLDIER:(CFLAG:MASTER:所属)
+
+PRINTFORML 请选择要交付给的从属国
+;TranslatedMark 对象となる从属国を选择してください
+CALL Colonial_Office_indicate_2
+
+IF RESULT == 0
+	RETURN 0
+ENDIF
+
+让渡势力 = RESULT
+让渡势力名 = GET_COUNTRY_BOSS(让渡势力)
+相手国残存兵数 = COUNTRY_SOLDIER:让渡势力
+
+IF 相手国残存兵数 < 500
+	PRINTFORMW 对方最少需要剩余500人
+	;TranslatedMark 对象に最低でも500以上の残存兵数が必要です
+	RETURN 0
+ENDIF
+
+SETCOLOR COUNTRY_COLOR:(CFLAG:MASTER:所属)
+PRINTFORML [%ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%]
+;TranslatedMark [%ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%]
+RESETCOLOR
+PRINTFORML 总兵力:  {GET_SUM_SOLDIER(CFLAG:MASTER:所属)}
+;TranslatedMark 总兵数:  {GET_SUM_SOLDIER(CFLAG:MASTER:所属)}
+PRINTFORML 城防兵力:{GET_SUM_ARMY_DF(CFLAG:MASTER:所属)}
+;TranslatedMark 防卫兵数:{GET_SUM_ARMY_DF(CFLAG:MASTER:所属)}
+PRINTFORML 未分配兵力:{自国残存兵数}
+;TranslatedMark 残存兵数:{自国残存兵数}
+PRINTFORML
+
+SETCOLOR COUNTRY_COLOR:让渡势力
+PRINTFORML [%ANAME(让渡势力名)%]
+RESETCOLOR
+PRINTFORML 总兵力:  {GET_SUM_SOLDIER(让渡势力)}
+;TranslatedMark 总兵数:  {GET_SUM_SOLDIER(让渡势力)}
+PRINTFORML 城防兵力:{GET_SUM_ARMY_DF(让渡势力)}
+;TranslatedMark 防卫兵数:{GET_SUM_ARMY_DF(让渡势力)}
+PRINTFORML 未分配兵力:{相手国残存兵数}
+;TranslatedMark 残存兵数:{相手国残存兵数}
+PRINTFORML
+CALL SINGLE_DRAWLINE
+
+PRINTFORML 请输入要接收的兵力数(0以下取消)
+;TranslatedMark 让受けたい兵数を入力して下さい(0以下でキャンセル)
+
+CALL DRAW_SOLDIER_INPUT(相手国残存兵数)
+
+$INPUT_LOOP
+INPUT
+
+LOCAL:2 = RESULT
+
+IF LOCAL:2 <= 0
+	RETURN 0
+ELSEIF LOCAL:2 > 0 && LOCAL:2 < 500
+	CLEARLINE 1
+	PRINTL 至少需要转让500名士兵
+	;TranslatedMark 最低でも500以上の兵を让渡する必要があります
+	GOTO INPUT_LOOP
+ELSEIF RESULT > 相手国残存兵数
+	CLEARLINE 1
+	PRINTL 兵力不足
+	;TranslatedMark 兵数が不足しています
+	GOTO INPUT_LOOP
+ENDIF
+
+COUNTRY_SOLDIER:让渡势力 -= LOCAL:2
+COUNTRY_SOLDIER:(CFLAG:MASTER:所属) += LOCAL:2
+
+PRINTFORMW %ANAME(MASTER)%从%ANAME(让渡势力名)%那里接收了兵力{LOCAL:2}
+;TranslatedMark %ANAME(MASTER)%は%ANAME(让渡势力名)%から兵{LOCAL:2}を让受けました
+
+RETURN 1
+
+;-------------------------------------------------
+;捕虏を让受ける 特殊势力からも可能
+;-------------------------------------------------
+@Colonial_Office_ACQUISITION_prisoner
+#DIM FIRST_LINE
+#DIM 让渡势力
+#DIM 让渡势力名
+#DIM 自国势力
+#DIM 自国势力名
+#DIM 捕虏所持数
+#DIM 对象
+
+PRINTFORML 请选择要交付给的从属国
+;TranslatedMark 对象となる从属国を选择してください
+CALL Colonial_Office_indicate_6
+
+IF RESULT == 0
+	RETURN 0
+ENDIF
+
+让渡势力 = RESULT
+让渡势力名 = GET_COUNTRY_BOSS(让渡势力)
+自国势力 = CFLAG:MASTER:所属
+自国势力名 = GET_COUNTRY_BOSS(自国势力)
+捕虏所持数 = 0
+Colonial_prisoner = 让渡势力
+
+;对象从属国の捕虏の数をカウント
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):捕虏先 == 让渡势力
+		捕虏所持数 ++
+	ENDIF
+NEXT
+
+IF 捕虏所持数 <= 0
+	PRINTFORMW 对象势力没有可选择的俘虏
+	;TranslatedMark 对象势力は捕虏を持っていません
+	RETURN 0
+ENDIF
+
+FIRST_LINE = LINECOUNT
+
+$CHARA_LIST_LOOP
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 请选择想要转让的俘虏
+;TranslatedMark 让受けたい捕虏を选择して下さい
+CALL SINGLE_DRAWLINE
+
+CALL SELECT_CHARA_LIST_ONLY_LOGIC_SLG("ACQUISITION_prisoner", "NONE")
+
+
+SIF RESULT == -1
+	RETURN 0
+
+对象 = RESULT
+
+;对象キャラの情报を表示
+FLAG:能力表示モード = 0
+CALL SINGLE_DRAWLINE
+CALL SHOW_INFO(对象)
+CALL SINGLE_DRAWLINE
+PRINTFORML 要将这名角色作为%ANAME(自国势力名)%势力的俘虏吗？
+;TranslatedMark このキャラを%ANAME(自国势力名)%势力の捕虏としますか？
+
+;はい／いいえ入力处理
+CALL ASK_YN()
+IF RESULT == 1
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO CHARA_LIST_LOOP
+ENDIF
+
+CFLAG:对象:捕虏先 = 自国势力
+
+PRINTFORML %ANAME(对象)%成为了%ANAME(自国势力名)%势力的俘虏
+;TranslatedMark %ANAME(对象)%は%ANAME(自国势力名)%势力の捕虏になりました
+
+RETURN 1
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_ACQUISITION_prisoner(对象)
+#DIM 对象
+RETURN 对象 != MASTER && 对象 != GET_COUNTRY_BOSS(CFLAG:对象:所属) && CFLAG:对象:捕虏先 == Colonial_prisoner && !IS_SP_CHARA(对象)

@@ -1,0 +1,178 @@
+﻿;-----------------------------------
+;苦痛奇迹 (_0 / Lv3 / ID=13)
+;-----------------------------------
+@SKILL_0_MIRACLE_13_EXIST
+RETURN 1
+@SKILL_0_MIRACLE_13_NAME
+RESULTS = 苦痛奇迹
+;レベルは1‑5まで
+@SKILL_0_MIRACLE_13_LEVEL
+RETURN 3
+@SKILL_0_MIRACLE_13_FROMWHO
+;0或不存在=通用 1=暴虐 2=诡术 3=_0 4=色欲
+RETURN 3
+
+@SKILL_0_MIRACLE_13_SELFLEARN(对象)
+#DIM 对象
+#DIM 优先度
+#DIM 技能ID = 13
+优先度 = 0
+;信仰等级要求
+CALLFORM SKILL_0_MIRACLE_{技能ID}_LEVEL
+SIF ABL:对象:信仰 < RESULT
+	RETURN 0
+;神术等级加成
+优先度 += RESULT * 20
+;已有技能联动
+CALL FIND_GENERAL_SKILL(对象,"苦痛奇迹")
+SIF RESULT
+	RETURN 0
+;角色属性（歌唱与料理综合考量）
+SIF ABL:对象:歌唱 >= 80
+	优先度 -= 10
+SIF ABL:对象:歌唱 <= 50
+	优先度 += 20
+SIF ABL:对象:料理 >= 80
+	优先度 -= 10
+SIF ABL:对象:料理 <= 50
+	优先度 += 20
+;势力方针/倾向
+IF CFLAG:对象:所属 == CFLAG:MASTER:所属
+	SELECTCASE COUNTRY_POLICY:(CFLAG:对象:所属)
+		CASE 政策_经济
+		CASE 政策_征兵
+		CASE 政策_防卫
+		CASEELSE
+	ENDSELECT
+ELSE
+	SELECTCASE COUNTRY_AI_TYPE:(CFLAG:对象:所属)
+		CASE AI_通常
+		CASE AI_好战
+			优先度 -= 10
+		CASE AI_防卫
+		CASE AI_外交
+		CASE AI_内政
+		CASE AI_蛮行
+			优先度 -= 10
+		CASE AI_ホフゴブリン
+	ENDSELECT
+ENDIF
+;角色成长型
+SELECTCASE TALENT:对象:300
+	CASE 0 ;万能 武防知政
+		优先度 -= 30
+	CASE 1 ;知将 武防知
+		优先度 -= 30
+	CASE 2 ;学士 政治 知略
+		优先度 -= 50
+	CASE 3 ;两道 武防政
+		优先度 -= 30
+	CASE 4 ; 武官 武防
+		优先度 -= 50
+	CASE 5 ;军师 知略
+		优先度 -= 50
+	CASE 6 ;文官 政治
+		优先度 -= 50
+	CASE 7 ;芸能 歌唱
+		优先度 += 30
+	CASE 8 ;料理
+		优先度 += 30
+	CASE 9 ;天才
+		优先度 += 10
+ENDSELECT
+RETURN MAX(优先度,0)
+
+;对象选择
+@SKILL_0_MIRACLE_13_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+SIF BATTLE_COMMANDER_NUM:1 <=0
+	RETURN 0
+RETURN 1
+
+;发动判定
+@SKILL_0_MIRACLE_13_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1
+
+;效果をここに记述
+@SKILL_0_MIRACLE_13_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+#DIM 士官
+#DIM 目标士官
+#DIM 当前合计
+#DIM 最低合计
+#DIM LOCAL_TIRE
+
+;区分野战 / 城市防守
+IF 对象部队 >= 0
+	UNIT_TIRED_COUNT:对象势力:对象部队 += 1
+	LOCAL_TIRE = UNIT_TIRED_COUNT:对象势力:对象部队
+ELSE
+	CITY_TIRED_COUNT:(对象势力) +=1
+	LOCAL_TIRE = CITY_TIRED_COUNT:(对象势力)
+ENDIF
+
+IF LOCAL_TIRE > 20
+	目标士官 = -1
+	最低合计 = 9999
+
+	IF 对象部队 >=0
+		FOR LOCAL, 0, MAX_UNIT_COMMANDER
+			士官 = GET_UNIT_COMMANDER(对象势力, 对象部队, LOCAL)
+			SIF 士官 < 0
+				CONTINUE
+			当前合计 = ABL:士官:歌唱 + ABL:士官:料理
+			IF 当前合计 < 最低合计
+				最低合计 = 当前合计
+				目标士官 = 士官
+			ENDIF
+		NEXT
+	ELSE
+		FOR LOCAL, 0, 2
+			士官 = GET_CITY_COMMANDER(对象势力, LOCAL)
+			SIF 士官 < 0
+				CONTINUE
+			当前合计 = ABL:士官:歌唱 + ABL:士官:料理
+			IF 当前合计 < 最低合计
+				最低合计 = 当前合计
+				目标士官 = 士官
+			ENDIF
+		NEXT
+	ENDIF
+
+	IF 目标士官 >= 0
+		COOLTIME:(目标士官):0 += 1
+	ENDIF
+ENDIF
+RETURN 1
+
+@SKILL_0_MIRACLE_13_EXPLANATION
+RESULTS = 技能发动时，增加敌方部队1点疲劳值，若疲劳大于20，使敌方歌唱与料理属性合计最低的一名士官休息回合+1。
+
+@SKILL_0_MIRACLE_13_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1000

@@ -1,0 +1,135 @@
+﻿;-------------------------------------------------
+;「クーデター」の名称
+;-------------------------------------------------
+@SHOP_SLG_NAME74
+RESULTS:0 '= "军事政变"
+
+;-------------------------------------------------
+;「クーデター」の选择可否
+;-------------------------------------------------
+@SHOP_SLG_CHECK74
+#DIM KANRAKU_NUM
+#DIM BOSS_CHARA
+SIF CFLAG:MASTER:所属 == 0
+	RETURN 0
+SIF CFLAG:MASTER:行动不能状态 != 0
+	RETURN 0
+SIF IS_SP_COUNTRY(CFLAG:MASTER:所属)
+	RETURN 0
+;ID_TO_CHARAの走查になるので、ループの外で1回だけ求める
+BOSS_CHARA = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+SIF BOSS_CHARA == MASTER
+	RETURN 0
+;[恋慕][亲友][服从]のいずれかを持っている士官の数をカウント
+KANRAKU_NUM = 0
+FOR LOCAL:0, 0, CHARANUM
+	IF LOCAL:0 != MASTER && LOCAL:0 != BOSS_CHARA && CFLAG:(LOCAL:0):所属 == CFLAG:MASTER:所属
+		IF TALENT:(LOCAL:0):恋慕 || TALENT:(LOCAL:0):亲友 || TALENT:(LOCAL:0):服从 || TALENT:(LOCAL:0):主人
+			KANRAKU_NUM ++
+		ENDIF
+	ENDIF
+NEXT
+;自国の半数以上の士官が陷落济みならクーデターが可能
+SIF KANRAKU_NUM * 2 >= GET_COMMANDER_NUM(CFLAG:MASTER:所属) - 1
+	RETURN 1
+;王样が亲爱か隶属でもオッケー
+SIF TALENT:(BOSS_CHARA):亲爱 || TALENT:(BOSS_CHARA):隶属 || TALENT:(BOSS_CHARA):所有者
+	RETURN 1
+RETURN 0
+
+;-------------------------------------------------
+;「クーデター」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_SLG_EVENTBUY74
+CALL PLAYER_COUP
+RETURN 1
+
+;-------------------------------------------------
+;「クーデター」本体
+;-------------------------------------------------
+@PLAYER_COUP
+#DIM 势力
+#DIM 君主
+#DIM 国让りフラグ
+
+势力 = CFLAG:MASTER:所属
+君主 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+国让りフラグ = TALENT:君主:亲爱 || TALENT:君主:隶属 || TALENT:君主:所有者
+
+PRINTFORML 现在的君主被俘虏了需要新的君主
+PRINTFORML 新君主不是%ANAME(MASTER)%自身的话、从已陷落的士官中进行选择
+PRINTFORML 真的要实行政变么？
+
+SIF 国让りフラグ
+	PRINTFORML ※现在的君主%ANAME(君主)%陷落程度很强的话、那就可以平和的代替
+
+
+CALL ASK_YN()
+SIF RESULT == 1
+	RETURN
+
+;全部队の解散
+CALL CLEAR_ALL_UNIT(CFLAG:MASTER:所属, 1)
+
+;调教参加フラグをクリア
+CVARSET CFLAG, 6, 0
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 请决定新的君主 取消了%ANAME(MASTER)%的任职
+CALL SINGLE_DRAWLINE
+CALL SELECT_CHARA_LIST_ONLY_LOGIC_SLG("PLAYER_INDEPENDENCE", "NONE")
+
+SIF RESULT == -1
+	RESULT = MASTER
+
+CALL COUNTRY_CHANGE_BOSS(CFLAG:MASTER:所属, GET_ID(RESULT), -1)
+
+CALL COLOR_PRINTW(@"%ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%成为了新的君主！", カラー_注意)
+
+CALL SINGLE_DRAWLINE
+PRINTL 请选择新势力的颜色
+CALL SINGLE_DRAWLINE
+CALL CHANGE_COUNTRY_COLOR(CFLAG:MASTER:所属, 1)
+CALL SINGLE_DRAWLINE
+
+PRINTL 
+SETCOLOR カラー_注意
+PRINTFORMW 因为混乱的影响我军的兵力减少了
+PRINTFORMW 为了重组军队、我军的全部队都解散了
+RESETCOLOR
+
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_OWNER:LOCAL == CFLAG:MASTER:所属
+		TIMES CITY_SOLDIER:LOCAL, 0.8
+NEXT
+
+CALL CLEAR_ALL_UNIT(CFLAG:MASTER:所属, 1)
+TIMES COUNTRY_SOLDIER:(CFLAG:MASTER:所属), 0.8
+
+DIPLOMACY_HATE:(CFLAG:MASTER:所属) += 10
+
+;旧君主が部队に配属されている场合强制解除
+CALL FORCE_FREE(君主)
+
+IF 国让りフラグ
+	CALL COLOR_PRINTW(@"在%ANAME(MASTER)%说服下、%ANAME(君主)%同意了取代君主……", カラー_注意)
+ELSEIF MIN(MAX(ABL:君主:武斗, ABL:君主:防卫, ABL:君主:知略, ABL:君主:政治), 80) < RAND:100
+	CALL COLOR_PRINTW(@"成功保住了现君主%ANAME(君主)%的地位！", カラー_注意)
+	PRINTFORML 
+	CALL CHANGE_COUNTRY(君主, 0, 1)
+	CALL SELECT_PRISONER_TREATMENT(君主, CFLAG:君主:所属, 势力)
+;君主が逃亡
+ELSE
+	CALL COLOR_PRINTL(@"没有保住现君主%ANAME(君主)%的地位…", カラー_注意)
+	IF GET_NEW_COUNTRY() == -1 || ABL:君主:野心 < RAND:100
+		$INDEPENDENCE_FAILED
+		PRINTFORMW %ANAME(君主)%被流放了
+		CALL CHANGE_COUNTRY(君主, 0, 1)
+		CALL CHANGE_RELATION_O_TO_C(君主, CFLAG:MASTER:所属, -500, 1000)
+	ELSE
+		CALL NPC_INDEPENDENCE(君主)
+		SIF RESULT == -1
+			GOTO INDEPENDENCE_FAILED
+	ENDIF
+ENDIF
+

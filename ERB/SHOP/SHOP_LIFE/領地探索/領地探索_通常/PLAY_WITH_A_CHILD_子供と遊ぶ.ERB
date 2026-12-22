@@ -1,0 +1,29 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_PLAY_WITH_A_CHILD_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_PLAY_WITH_A_CHILD_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_PLAY_WITH_A_CHILD(对象)
+#DIM 对象
+PRINTFORML 探索时、遇见了正在玩耍的孩子们
+PRINTFORML 观看的时候、死皮赖脸的缠着%ANAME(对象)%一起来玩
+PRINTFORML 
+PRINTFORML ……结果陪小孩玩了一整天
+PRINTFORMW 陪孩子们一起玩让%ANAME(对象)%的心灵平静了
+MAXBASE:对象:气力 += 50
+CALL ICPRINT(@"气力提高了<50>、变成了<{MAXBASE:对象:气力}>", "L", カラー_注意)
+
+RETURN 1

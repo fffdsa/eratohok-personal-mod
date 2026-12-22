@@ -1,0 +1,134 @@
+﻿;---------------------------
+;ARG:0の腋毛目标值をARG:1に设定する关数
+;---------------------------
+@SET_ARMPIT_DEFAULT(ARG:0, ARG:1)
+SIF !INRANGE_ARMPIT(ARG:1)
+	RETURN 0
+TALENT:(ARG:0):腋毛目标值 = ARG:1
+RETURN 1
+
+;---------------------------
+;ARG:0の腋毛现在值を取得する
+;---------------------------
+@GET_ARMPIT(ARG:0)
+#FUNCTION
+;SIF TALENT:(ARG:0):腋毛现在值 == 腋毛_ハート型
+;	RETURNF 腋毛_标准
+RETURNF TALENT:(ARG:0):腋毛现在值
+
+;---------------------------
+;ARG:0の腋毛现在值が目标值に向けて变化する关数
+;---------------------------
+@ARMPIT_GROW(ARG:0)
+#DIM 现在
+#DIM 目标
+
+;パイパンなら育たない
+SIF !IS_GROW_ARMPIT(ARG:0)
+	RETURN 0
+
+现在 = TALENT:(ARG:0):腋毛现在值
+目标 = TALENT:(ARG:0):腋毛目标值
+
+LOCAL:1 = 0
+
+;ハート型は标准相当
+;IF 现在 == 腋毛_ハート型
+;	现在 = 腋毛_标准
+;ENDIF
+;IF 目标 == 腋毛_ハート型
+;	目标 = 腋毛_标准
+;	LOCAL:1 = 1
+;ENDIF
+
+;目标より少ない场合は1育つ
+IF 目标 - 现在 > 0 
+	现在 ++
+;目标より育っている场合は刈る
+ELSEIF 目标 - 现在 < 0
+	现在 = 目标
+ENDIF
+
+;ハート型の场合、标准相当になっていたら刈り揃える
+;IF 目标 == 现在 && LOCAL:1 == 1
+;	现在 = 腋毛_ハート型
+;ENDIF
+
+TALENT:(ARG:0):腋毛现在值 = 现在
+RETURN 1
+
+;---------------------------
+;ARG:0の腋毛が成长するか
+;---------------------------
+@IS_GROW_ARMPIT(ARG:0)
+#FUNCTION
+RETURNF TALENT:(ARG:0):腋毛现在值 != -1
+
+
+;---------------------------
+;ARG:0に对应する腋毛の成长度合いを返す
+;---------------------------
+@GET_ARMPIT_NAME(ARG:0)
+#FUNCTIONS
+
+
+SELECTCASE ARG:0
+	CASE 腋毛_脱毛济み 
+		RETURNF "脱毛完毕"
+	CASE 腋毛_つるつる
+		RETURNF "光滑"
+	CASE 腋毛_手入れ济み
+		RETURNF "修剪完成"
+	CASE 腋毛_うっすら
+		RETURNF "稀薄"
+	CASE 腋毛_ふんわり
+		RETURNF "蓬松"
+	CASE 腋毛_普通
+		RETURNF "普通"
+	CASE 腋毛_多め
+		RETURNF "略多"
+	CASE 腋毛_ふさふさ
+		RETURNF "茂盛"
+	CASE 腋毛_もっさり
+		RETURNF "浓密"
+	CASE 腋毛_刚毛
+		RETURNF "刚毛"
+	CASE 腋毛_密林
+		RETURNF "密林"
+	CASEELSE
+		RETURNF "不明"
+ENDSELECT
+
+;---------------------------
+;与えられた引数の成长度合いが存在するか
+;---------------------------
+@INRANGE_ARMPIT(ARG:0)
+#FUNCTION
+RETURNF GET_ARMPIT_NAME(ARG:0) != "不明"
+
+
+;---------------------------
+;与えられたキャラの腋毛具合がどんなものか返す
+;-2 无毛 -1 薄め 0 标准 1 多め 2刚毛 3 ハート
+;---------------------------
+@GET_ARMPIT_LEVEL(ARG:0)
+#FUNCTION
+SELECTCASE TALENT:(ARG:0):腋毛现在值
+	CASE 腋毛_脱毛济み, 腋毛_つるつる
+		RETURNF -2
+	CASE 腋毛_手入れ济み, 腋毛_うっすら, 腋毛_ふんわり
+		RETURNF -1
+	CASE 腋毛_普通
+		RETURNF 0
+	CASE 腋毛_多め, 腋毛_ふさふさ, 腋毛_もっさり
+		RETURNF 1
+	CASE 腋毛_刚毛, 腋毛_密林
+		RETURNF 2
+ENDSELECT
+
+;---------------------------
+;腋毛の状态を画面に出力する
+;---------------------------
+@PRINT_ARMPIT(ARG:0)
+LOCALS:0 = %GET_ARMPIT_NAME(TALENT:(ARG:0):腋毛现在值)%
+PRINTFORM %LOCALS:0%

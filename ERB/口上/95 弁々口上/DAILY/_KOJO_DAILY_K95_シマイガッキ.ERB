@@ -1,0 +1,163 @@
+﻿@KOJO_DAILY_K95_SHIMAI_DON_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K95_SHIMAI_DON_RATE(对象)
+#DIM 对象
+RETURN 35
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K95_SHIMAI_DON_DECISION(对象)
+#DIM 对象
+#DIM 八桥
+
+八桥 = NAME_TO_CHARA("八桥")
+
+SIF MASTER == 八桥
+	RETURN 0
+
+SIF !(MAX(CFLAG:对象:好感度, CFLAG:对象:从属度) >= 500 && MAX(CFLAG:八桥:好感度, CFLAG:八桥:从属度) >= 500)
+	RETURN 0
+
+SIF !(ABL:对象:欲望 >= 2 && ABL:八桥:欲望 >= 2)
+	RETURN 0
+
+SIF KDVAR:对象:弁弁_シマイガッキ == -1
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1) && CHECK_KOJO_DAILY_HAPPEN(八桥, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K95_SHIMAI_DON_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K95_SHIMAI_DON(对象)
+#DIM 对象
+#DIM 八桥
+八桥 = NAME_TO_CHARA("八桥")
+
+IF KDVAR:对象:弁弁_シマイガッキ
+	PRINTFORMW %ANAME(对象)%和%ANAME(八桥)%拜访了%ANAME(MASTER)%的卧室……
+	;TranslatedMark %ANAME(对象)%と%ANAME(八桥)%が寝室を访ねてきた……
+	;SHOW_IMAGE ai_k95_e1_1
+	CALL SHOW_IMAGE("ai_k95_e1_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW 「还是不行吗……」
+	;TranslatedMark 「また、驮目かしら……」
+	PRINTFORMW 「我和%ANAME(八桥)%，两个人要在一起，呐？」
+	;TranslatedMark 「私と%ANAME(八桥)%と、二人まとめて、ね？」
+ELSE
+	PRINTFORMW 深夜。%ANAME(对象)%和%ANAME(八桥)%拜访了%ANAME(MASTER)%的卧室……
+	;TranslatedMark 深夜。%ANAME(对象)%と%ANAME(八桥)%が寝室を访ねてきた……
+	;SHOW_IMAGE ai_k95_e1_1
+	CALL SHOW_IMAGE("ai_k95_e1_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW 「%ANAME(MASTER)%，事实上我稍微有个请求」
+	;TranslatedMark 「%ANAME(MASTER)%、实はお愿いがあるのだけど」
+	PRINTFORMW 「说起人类，听说是一种为了确认彼此的信赖，而将身体重合的生物？听到了这种说法」
+	;TranslatedMark 「人っていうのは、お互いの信赖を确かめ合うために、身体を重ねる？　ということをするそうね」
+	PRINTFORMW 「我和八桥是作为付丧神而一同醒来的姐妹哦。所以为了确认彼此的信赖，我们也想试试这种事情……」
+	;TranslatedMark 「私と八桥は付丧神として一绪に目觉めた姊妹よ。だから信赖を确かめ合うっていうそれをしてみたいのだけど……」
+	PRINTFORMW 大概是因为获得知性后才过了不久，所以不明白要怎么做……的样子呢
+	;TranslatedMark 知性を得てから时间が短いので、やり方が分からない、ということだろう
+	PRINTFORMW %ANAME(八桥)%接过了话题
+	;TranslatedMark %ANAME(八桥)%が言叶を引き继いだ
+	PRINTFORMW 「然后姐姐说，让%ANAME(MASTER)%教给我具体的做法」
+	;TranslatedMark 「それで%ANAME(MASTER)%に教えてもらおうって、姊さんが言うからさ」
+	PRINTFORMW 「于是两个人一起来了。那样的话，三个人应该也能做到吧？　……不可以吗？」
+	;TranslatedMark 「二人で来たってわけ。そしたら、三人でできるでしょ？　……できるよね？」
+	PRINTFORMW 「那么，如何？」
+	;TranslatedMark 「それで、どう？」
+	PRINTFORMW 「和我们一起，那个，将身体重合？……之类的事情，能帮我们吗？」
+	;TranslatedMark 「私たちとその、身体を重ねる？　っていうの、してくれるの？」
+	PRINTFORMW ……看起来这两个人对于那种行为，好像完全没有概念的样子
+	;TranslatedMark ……どうやら二人は、それがどういう行为のことなのかまるで知らないらしい
+	PRINTFORMW 那么，怎么办呢……
+	;TranslatedMark さて、どうするか……
+ENDIF
+
+PRINTFORML 
+CALL ASK_YN("同意", "果然不行")
+
+IF RESULT == 1
+	PRINTFORMW 「……是吗？真遗憾呢」
+	;TranslatedMark 「……そう？　残念ね」
+	PRINTFORMW 「那么就没办法了。打扰了呢」
+	;TranslatedMark 「それなら仕方ないわ。お邪魔したわね」
+	PRINTFORMW 两个人携手离开了……
+	;TranslatedMark 二人は立ち去った……
+	IF KDVAR:对象:弁弁_シマイガッキ == 0
+		KDVAR:对象:弁弁_シマイガッキ = -1
+	ENDIF
+	RETURN 1
+ENDIF
+;SHOW_IMAGE ai_k95_e1_2
+CALL SHOW_IMAGE("ai_k95_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+
+IF KDVAR:对象:弁弁_シマイガッキ == 0
+	PRINTFORMW 「谢谢。那么，具体要怎么做呢……」
+	;TranslatedMark 「ありがとう。それでえっと、具体的にはどうしたら……」
+	PRINTFORMW 「要脱掉衣服吗？总觉得有点奇怪呢」
+	;TranslatedMark 「服を脱ぐの？　なんだか变わってるのね」
+	PRINTFORMW 把两个人招呼到床上，推倒了……
+	;TranslatedMark 二人を寝床に招き、押し倒した……
+	CALL COLOR_PRINTW(@"取得了%ANAME(对象)%的合意", カラー_注意)
+	CALL COLOR_PRINTW(@"取得了%ANAME(八桥)%的合意", カラー_注意)
+	TALENT:对象:合意 = 1
+	TALENT:八桥:合意 = 1
+	TALENT:对象:チョロイン = 1
+	TALENT:八桥:チョロイン = 1
+ELSEIF RAND:2
+	PRINTFORMW 「……不要弄痛我们哦？」
+	;TranslatedMark 「……痛くしないでよ？」
+	PRINTFORMW 把两个人招呼到床上，推倒了……
+	;TranslatedMark 二人を寝床に招き、押し倒した……
+ELSE
+	PRINTFORMW 「诶，那个……请多关照？」
+	;TranslatedMark 「ええと、その……よろしくね？」
+	PRINTFORMW 把两个人招呼到床上，推倒了……
+	;TranslatedMark 二人を寝床に招き、押し倒した……
+ENDIF
+
+;全员の调教参加フラグをクリア
+CVARSET CFLAG, 6, 0
+
+CFLAG:八桥:调教参加フラグ = 1
+CFLAG:八桥:调教中归らない = 1
+CFLAG:八桥:强制友好化 = 1
+BASE:八桥:体力 = MAXBASE:八桥:体力
+BASE:八桥:气力 = MAXBASE:八桥:气力
+
+CFLAG:对象:调教参加フラグ = 1
+CFLAG:对象:调教中归らない = 1
+CFLAG:对象:强制友好化 = 1
+BASE:对象:体力 = MAXBASE:对象:体力
+BASE:对象:气力 = MAXBASE:对象:气力
+
+;强制逆调教フラグをオン
+FLAG:ターンエンド调教 = 1
+;それ以降のデイリーイベント发生を溃す
+DAILY_CANCEL = 1
+;フラグ
+KDVAR:对象:弁弁_シマイガッキ = 1
+
+RETURN 1
+

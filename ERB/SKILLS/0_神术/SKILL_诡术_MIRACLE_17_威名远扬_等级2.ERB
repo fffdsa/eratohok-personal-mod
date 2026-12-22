@@ -1,0 +1,196 @@
+﻿;-----------------------------------
+;神术：威名远扬 等级2｜诡术
+;-----------------------------------
+@SKILL_0_MIRACLE_17_EXIST
+RETURN 1
+@SKILL_0_MIRACLE_17_NAME
+RESULTS = 威名远扬
+@SKILL_0_MIRACLE_17_LEVEL
+RETURN 2
+@SKILL_0_MIRACLE_17_FROMWHO
+RETURN 2
+@SKILL_0_MIRACLE_17_SELFLEARN(对象)
+#DIM 对象
+#DIM 优先度
+#DIM 技能ID = 17
+#DIM 上任
+优先度 = 0
+CALLFORM SKILL_0_MIRACLE_{技能ID}_LEVEL
+SIF ABL:对象:信仰 < FAITH_LEVEL:RESULT
+	RETURN 0
+优先度 += RESULT * 20
+SIF ABL:对象:武斗 >= 70
+	优先度+= 50
+SIF ABL:对象:武斗 <= 30
+	优先度-= 50
+SIF ABL:对象:防卫 >= 70
+	优先度+= 50
+SIF ABL:对象:防卫 <= 30
+	优先度-= 50
+上任 = 0
+IF CFLAG:对象:所属 != 0
+	FOR LOCAL:0, 0, MAX_COUNTRY
+		IF IS_COUNTRY(LOCAL:0)
+			FOR LOCAL:1, 0, MAX_UNIT
+				IF UNIT_COMMANDER:(LOCAL:0):(LOCAL:1) != 0
+					FOR LOCAL:2, 0, MAX_UNIT_COMMANDER
+						IF GET_UNIT_COMMANDER(LOCAL:0, LOCAL:1, LOCAL:2) == 对象
+							上任 = 1
+							SIF GET_UNIT_COMMANDER(LOCAL:0, LOCAL:1, 1) == 0
+								优先度 += 300
+						ENDIF
+					NEXT
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+ENDIF
+SIF !上任
+	优先度 -= 100
+IF CFLAG:对象:所属 == CFLAG:MASTER:所属
+	SELECTCASE COUNTRY_POLICY:(CFLAG:对象:所属)
+		CASE 政策_经济
+			优先度 -= 20
+		CASE 政策_征兵
+			优先度 += 20
+		CASE 政策_防卫
+			优先度 -= 20
+		CASEELSE
+	ENDSELECT
+ELSE
+	SELECTCASE COUNTRY_AI_TYPE:(CFLAG:对象:所属)
+		CASE AI_通常
+		CASE AI_好战
+			优先度 += 20
+		CASE AI_防卫
+			优先度 += 10
+		CASE AI_外交
+			优先度 -= 20
+		CASE AI_内政
+			优先度 -= 20
+		CASE AI_蛮行
+			优先度 += 30
+		CASE AI_ホフゴブリン
+	ENDSELECT
+ENDIF
+SELECTCASE TALENT:对象:300
+	CASE 0
+		优先度 += 20
+	CASE 1
+		优先度 += 30
+	CASE 2
+		优先度 -= 30
+	CASE 3
+		优先度 += 30
+	CASE 4
+		优先度 += 50
+	CASE 5
+		优先度 -= 30
+	CASE 6
+		优先度 -= 50
+	CASE 7
+		优先度 -= 30
+	CASE 8
+		优先度 -= 30
+	CASE 9
+ENDSELECT
+RETURN MAX(优先度,0)
+@SKILL_0_MIRACLE_17_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1
+@SKILL_0_MIRACLE_17_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 0
+@SKILL_0_MIRACLE_17_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 0
+@SKILL_0_MIRACLE_17_REALINVOKE(发动者,对象势力,对象部队=-1)
+#DIM 发动者
+#DIM 对象势力
+#DIM 对象部队
+#DIM 发动势力
+#DIM 发动部队
+#DIM 增加兵数
+
+;双方场上都必须存在将领；0=攻击侧，1=防御侧
+SIF BATTLE_COMMANDER_NUM:0 <= 0
+	RETURN 1
+SIF BATTLE_COMMANDER_NUM:1 <= 0
+	RETURN 1
+
+发动势力 = CFLAG:发动者:1
+SIF 发动势力 == 0
+	RETURN 1
+CALL SKILL_0_MIRACLE_17_NAME
+PRINTFORML %ANAME(发动者)%发动了技能「%RESULTS%」！
+
+;参考春天到来写法，500‑1000随机兵力
+增加兵数 = RAND(500,1000)
+;查找发动者当前所属部队编号
+发动部队 = -1
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF IS_COUNTRY(LOCAL:0) && LOCAL:0 == 发动势力
+		FOR LOCAL:1, 0, MAX_UNIT
+			IF UNIT_COMMANDER:(LOCAL:0):(LOCAL:1) != 0
+				FOR LOCAL:2, 0, MAX_UNIT_COMMANDER
+					IF GET_UNIT_COMMANDER(LOCAL:0, LOCAL:1, LOCAL:2) == 发动者
+						发动部队 = LOCAL:1
+					ENDIF
+				NEXT
+			ENDIF
+		NEXT
+	ENDIF
+NEXT
+
+IF 发动部队 >= 0
+	CALL INCREASE_SOLDIER(发动势力, 发动部队, 增加兵数, 1)
+	PRINTFORML 威名震慑四方，有{增加兵数}名新兵投奔%ANAME(发动者)%麾下部队！
+ELSE
+	CALL INCREASE_SOLDIER(发动势力, -1, 增加兵数, 1)
+	PRINTFORML 威名震慑四方，有{增加兵数}名新兵归入势力预备兵力！
+ENDIF
+RETURN 1
+
+@SKILL_0_MIRACLE_17_EXPLANATION
+RESULTS = 战斗获胜时发动，交战双方场上均存在将领时，随机增加中等兵力。
+@SKILL_0_MIRACLE_17_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1000

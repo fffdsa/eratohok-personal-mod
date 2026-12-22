@@ -1,0 +1,326 @@
+﻿@SP_COUNTRY_SETTING(强制出现 = 0, 出现设定 = 1)
+#DIM 强制出现
+#DIM 出现设定
+#DIM FIRST_LINE
+#DIM 势力定数
+#DIM 选择肢
+
+SIF 强制出现
+	VARSET SP_COUNTRY_RANK, 1
+
+CALL SINGLE_DRAWLINE
+PRINTL 关于特殊势力的设定
+PRINTL 不推荐「出现」设定设定为「最初出现」（难易度的考虑）
+PRINTL ※「强度3」・「半途出现」相对比较合理
+PRINTL ※性别设定与回合结束时的俘虏训练描述不一致。
+;PRINTL ※性别设定は、ターンエンド时の捕虏调教描写は非对应です
+CALL SINGLE_DRAWLINE
+
+FIRST_LINE = LINECOUNT
+
+$SHOW_LOOP
+
+FOR LOCAL, 0, MAX_SP_COUNTRY
+	SIF GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:LOCAL) == -1
+		CALL PRINT_EACH_SP_COUNTRY_SETTING(LOCAL, 强制出现, 出现设定)
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[结束]", 9999
+
+INPUT
+
+SELECTCASE RESULT
+	CASE 0 TO 999
+		势力定数 = RESULT / 10
+		选择肢 = RESULT % 10
+		SIF !INRANGE(势力定数, 0, MAX_SP_COUNTRY - 1) || 势力定数 == 特殊势力_ダミー || !INRANGE(选择肢, 0, 5)
+			GOTO SKIPPED
+		SP_COUNTRY_RANK:势力定数 = 选择肢
+	CASE 1000 TO 1999
+		RESULT = RESULT - 1000
+		势力定数 = RESULT / 10
+		选择肢 = RESULT % 10
+		SIF !INRANGE(势力定数, 0, MAX_SP_COUNTRY - 1) || 势力定数 == 特殊势力_ダミー || !INRANGE(选择肢, 0, 3)
+			GOTO SKIPPED
+		SP_COUNTRY_BOSSNAME:势力定数 = 选择肢
+		IF 选择肢 == 3
+			PRINTL 请输入姓
+			PRINTL (如果想像『琪露诺』那样不需要姓的话、不需要输入)
+			INPUTS
+			SP_COUNTRY_BOSSNAME_LAST_NAME:势力定数  = %RESULTS%
+			PRINTL 请输入名字
+			$NAME_INPUT_LOOP
+			INPUTS
+			IF RESULTS == ""
+				PRINTL 必须输入名字
+				PRINTL 请再次输入
+				GOTO NAME_INPUT_LOOP
+			ENDIF
+			SP_COUNTRY_BOSSNAME_FIRST_NAME:势力定数 = %RESULTS%
+		ENDIF
+	CASE 2000 TO 2999
+		RESULT = RESULT - 2000
+		势力定数 = RESULT / 10
+		选择肢 = RESULT % 10
+		SIF !INRANGE(势力定数, 0, MAX_SP_COUNTRY - 1) || 势力定数 == 特殊势力_ダミー || !INRANGE(选择肢, 0, 1) || !出现设定
+			GOTO SKIPPED
+		SP_COUNTRY_INITIAL_RISE:势力定数 = 选择肢
+	CASE 3000, 3001
+		SIF !出现设定
+			GOTO SKIPPED
+		势力定数 = 特殊势力_野盗
+		选择肢 = RESULT - 3000
+		BANDIT_HAS_INITIAL_CITIES = 选择肢
+	CASE 4000 TO 4999
+		RESULT = RESULT - 4000
+		势力定数 = RESULT / 10
+		选择肢 = RESULT % 10 - 1
+		SIF !INRANGE(势力定数, 0, MAX_SP_COUNTRY - 1) || !INRANGE(选择肢, -1, 2)
+			GOTO SKIPPED
+		SP_COUNTRY_GENDER:势力定数 = 选择肢
+	CASE 9999
+		FOR LOCAL, 0, MAX_SP_COUNTRY
+			SIF LOCAL != 特殊势力_野盗 && GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:LOCAL) == -1 && SP_COUNTRY_RANK:LOCAL > 0 && SP_COUNTRY_INITIAL_RISE:LOCAL
+				TRYCALLFORM %SP_COUNTRY_NAME_ENG:LOCAL%_RISE()
+			IF LOCAL == 特殊势力_野盗 && GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_野盗) == -1 && SP_COUNTRY_INITIAL_RISE:LOCAL
+				CALL BANDIT_INIT(1)
+				SIF BANDIT_HAS_INITIAL_CITIES
+					CALL BANDIT_RISE()
+			ENDIF
+		NEXT
+		RETURN
+ENDSELECT
+
+$SKIPPED
+
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO SHOW_LOOP
+
+;-------------------------------------------------------
+;特殊势力スタート用の设定
+;-------------------------------------------------------
+@SP_COUNTRY_START_SETTING(定数)
+#DIM 定数
+#DIM 势力定数
+#DIM 选择肢
+#DIM FIRST_LINE
+FIRST_LINE = LINECOUNT
+CALL PRINT_EACH_SP_COUNTRY_SETTING(定数, 1, 0)
+PRINTBUTTON "[结束]", 9999
+
+INPUT
+
+SELECTCASE RESULT
+	CASE 0 TO 999
+		势力定数 = RESULT / 10
+		选择肢 = RESULT % 10
+		SIF 势力定数 != 定数 || !INRANGE(选择肢, 0, 5)
+			GOTO SKIPPED
+		SP_COUNTRY_RANK:势力定数 = 选择肢
+	CASE 1000 TO 1999
+		RESULT = RESULT - 1000
+		势力定数 = RESULT / 10
+		选择肢 = RESULT % 10
+		SIF 势力定数 != 定数 || !INRANGE(选择肢, 0, 3)
+			GOTO SKIPPED
+		SP_COUNTRY_BOSSNAME:势力定数 = 选择肢
+		IF 选择肢 == 3
+			PRINTL 请输入姓
+			PRINTL (如果想像『琪露诺』那样不需要姓的话、不需要输入)
+			INPUTS
+			SP_COUNTRY_BOSSNAME_LAST_NAME:势力定数  = %RESULTS%
+			PRINTL 请输入名（必须）
+			; PRINTL 名前を入力して下さい（必须）
+			$NAME_INPUT_LOOP
+			INPUTS
+			IF RESULTS == ""
+				PRINTL 必须输入名字
+				PRINTL 请再次输入
+				GOTO NAME_INPUT_LOOP
+			ENDIF
+			SP_COUNTRY_BOSSNAME_FIRST_NAME:势力定数 = %RESULTS%
+		ENDIF
+	CASE 4000 TO 4999
+		RESULT = RESULT - 4000
+		势力定数 = RESULT / 10
+		选择肢 = RESULT % 10 - 1
+		SIF 势力定数 != 定数 || !INRANGE(选择肢, -1, 2)
+			GOTO SKIPPED
+		SP_COUNTRY_GENDER:势力定数 = 选择肢
+	CASE 9999
+		CALL SP_COUNTRY_START_SETTING_SELECT_CITY()
+		TRYCALLFORM %SP_COUNTRY_NAME_ENG:定数%_RISE(RESULT)
+		RETURN RESULT
+ENDSELECT
+
+$SKIPPED
+
+;防闪(K38 定式)：清屏放进 REDRAW 0 的缓冲里
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+RESTART
+
+;-------------------------------------------------
+;旗扬げスタート时用、势力の设定
+;-------------------------------------------------
+@SP_COUNTRY_START_SETTING_SELECT_CITY
+#DIM FIRST_LINE
+#DIM 势力
+#DIM 都市
+#DIM 对象
+#DIM 消去行
+势力 = GET_NEW_COUNTRY()
+
+CALL SINGLE_DRAWLINE
+CALL SET_CITY_COLOR_COUNTRY
+CALL SET_CITY_COLOR_UNIT
+CALL DRAWMAP
+CALL RESET_CITY_COLOR
+CALL SINGLE_DRAWLINE
+PRINTL 请选择最初要夺走的城市（这座城市的周边也会被夺走）
+PRINTL 为其他势力所有的城市、如果这个势力没有两个城市以上的话无法选择
+CALL SINGLE_DRAWLINE
+PRINTL
+
+
+$INPUT_LOOP_CITY
+INPUT
+
+IF RESULT >= 1001 && RESULT <= 1001 + CITY_NUM
+	LOCAL:5 = RESULT - 1000
+	;指定された都市が存在し、无所属である场合
+	IF GET_RELAYNAME(LOCAL:5) != "无名" && CITY_TYPE:(LOCAL:5) == 0 && (IS_COUNTRY(CITY_OWNER:(LOCAL:5)) || GET_OWN_CITY(CITY_OWNER:(LOCAL:5)) > 1)
+		REDRAW 1
+		PRINTFORMW %GET_RELAYNAME(LOCAL:5)%开始了
+		RETURN LOCAL:5
+	ELSE
+		CLEARLINE 1
+		GOTO INPUT_LOOP_CITY
+	ENDIF
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP_CITY
+ENDIF
+
+
+;-------------------------------------------------------
+;特殊势力スタート时の及びINIT
+;-------------------------------------------------------
+@SP_COUNTRY_START_INIT
+FOR LOCAL, 0, MAX_SP_COUNTRY
+	SIF SP_COUNTRY_START:LOCAL == 0
+		CONTINUE
+	LOCAL:1 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:LOCAL)
+	SELECTCASE SP_COUNTRY_START:LOCAL
+		CASE 特殊势力スタート_士官
+			CALL CHANGE_COUNTRY(MASTER, LOCAL:1, 1)
+		CASE 特殊势力スタート_奴隶
+			CALL CHANGE_COUNTRY(MASTER, LOCAL:1, 1)
+			FOR LOCAL:2, 1, CHARANUM
+				IF TALENT:(LOCAL:2):特殊势力素质 == LOCAL
+					TALENT:(LOCAL:2):合意 = 1
+					CFLAG:(LOCAL:2):好感度 = 800
+					CFLAG:(LOCAL:2):依存度 = 300
+					CFLAG:(LOCAL:2):面识 = 1
+				ENDIF
+			NEXT
+		CASE 特殊势力スタート_捕虏
+			CALL CAPTURE(MASTER, LOCAL:1)
+		CASE 特殊势力スタート_君主
+			;君主を变更した
+			IF SP_COUNTRY_START_CHANGE_BOSS
+				CFLAG:(GET_COUNTRY_BOSS(LOCAL:1)):所属 = 0
+				CFLAG:(GET_COUNTRY_BOSS(LOCAL:1)):特殊状态 = 0
+				CALL COUNTRY_CHANGE_BOSS(LOCAL:1, GET_ID(MASTER), -1)
+			;君主を变更しなかった
+			ELSE
+				;主人公を君主に置き换える
+				;この时点でMASTERは「あなた」になってる
+				CALL SWAP_CHARA(MASTER, GET_COUNTRY_BOSS(LOCAL:1))
+			ENDIF
+			CALL CHANGE_COUNTRY(MASTER, LOCAL:1, 1)
+			FOR LOCAL:2, 1, CHARANUM
+				;(ホフゴブリン扩张パッチ)ゴブリンスタート时は设定しない
+				IF TALENT:(LOCAL:2):特殊势力素质 == LOCAL && LOCAL != 特殊势力_ホフゴブリン
+					TALENT:(LOCAL:2):服从 = 1
+					TALENT:(LOCAL:2):合意 = 1
+					CFLAG:(LOCAL:2):从属度 = 1500
+					CFLAG:(LOCAL:2):依存度 = 300
+					CFLAG:(LOCAL:2):面识 = 1
+				ENDIF
+				;触手势力：给触手赋予触手标签
+				SIF TALENT:(LOCAL:2):特殊势力素质 == LOCAL && LOCAL == 特殊势力_触手
+					CALL ADD_TAG(LOCAL:2, 标签_触手)
+			NEXT
+	ENDSELECT
+	BREAK
+NEXT
+
+;-------------------------------------------------------
+;个々の势力の设定ボタンを出力
+;-------------------------------------------------------
+@PRINT_EACH_SP_COUNTRY_SETTING(定数, 强制出现 = 0, 出现设定 = 1)
+#DIM 定数
+#DIM 强制出现
+#DIM 出现设定
+
+;ダミー势力は禁止
+SIF 定数 == 特殊势力_ダミー
+	RETURN
+
+;定数范围外を渡されると死ぬので防御
+SIF !INRANGE(定数, 0, MAX_SP_COUNTRY - 1)
+	RETURN
+
+;既に存在する场合飞ばす(シナリオファイルでRISEしたあとのNEWLOOP侧での设定を想定）
+SIF GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:定数) != -1
+	RETURN
+
+SIF 强制出现 && SP_COUNTRY_RANK:定数 == 0
+	SP_COUNTRY_RANK:定数 = 1
+
+PRINTFORM %SP_COUNTRY_NAME:定数, 16, LEFT%
+PRINTL
+
+PRINTFORM 强度:
+;强さボタンの表示
+FOR LOCAL, 0, 6
+	SIF 强制出现 && LOCAL == 0
+		CONTINUE
+	CALL PRINTBUTTON_EX(@"[{LOCAL}]", 定数 * 10 + LOCAL, 1, SP_COUNTRY_RANK:定数 == LOCAL)
+NEXT
+
+PRINTL
+
+PRINTFORM 名字:
+CALL PRINTBUTTON_EX("[势力名]",   定数 * 10 + 1000, SP_COUNTRY_RANK:定数, SP_COUNTRY_BOSSNAME:定数 == 0)
+CALL PRINTBUTTON_EX("[固有名]",   定数 * 10 + 1001, SP_COUNTRY_RANK:定数, SP_COUNTRY_BOSSNAME:定数 == 1)
+CALL PRINTBUTTON_EX("[随机]", 定数 * 10 + 1002, SP_COUNTRY_RANK:定数, SP_COUNTRY_BOSSNAME:定数 == 2)
+CALL PRINTBUTTON_EX("[手动输入]",   定数 * 10 + 1003, SP_COUNTRY_RANK:定数, SP_COUNTRY_BOSSNAME:定数 == 3)
+
+PRINTL
+
+PRINTFORM 性别:
+CALL PRINTBUTTON_EX("[默认]", 定数 * 10 + 4000, SP_COUNTRY_RANK:定数, SP_COUNTRY_GENDER:定数 == -1)
+CALL PRINTBUTTON_EX("[男]",         定数 * 10 + 4001, SP_COUNTRY_RANK:定数, SP_COUNTRY_GENDER:定数 == 0)
+CALL PRINTBUTTON_EX("[女]",         定数 * 10 + 4002, SP_COUNTRY_RANK:定数, SP_COUNTRY_GENDER:定数 == 1)
+CALL PRINTBUTTON_EX("[女双]",       定数 * 10 + 4003, SP_COUNTRY_RANK:定数, SP_COUNTRY_GENDER:定数 == 2)
+PRINTL
+
+
+SIF !出现设定
+	RETURN
+
+PRINTFORM 出现:
+CALL PRINTBUTTON_EX("[最初出现]", 定数 * 10 + 2001, SP_COUNTRY_INITIAL_RISE:定数 || (SP_COUNTRY_RANK:定数 && GET_COUNTRY_NUM() + MATCH(SP_COUNTRY_INITIAL_RISE, 1) < MAX_COUNTRY - 1), SP_COUNTRY_INITIAL_RISE:定数 == 1)
+CALL PRINTBUTTON_EX("[半途出现]", 定数 * 10 + 2000, SP_COUNTRY_RANK:定数, SP_COUNTRY_INITIAL_RISE:定数 == 0)
+PRINTL
+
+IF 定数 == 特殊势力_野盗
+	PRINTFORM 出现时领土
+	CALL PRINTBUTTON_EX("[会被夺取]" , 3001, SP_COUNTRY_RANK:定数,     BANDIT_HAS_INITIAL_CITIES == 1)
+	CALL PRINTBUTTON_EX("[不被夺取]" , 3000, SP_COUNTRY_RANK:定数, BANDIT_HAS_INITIAL_CITIES == 0)
+	PRINTL
+ENDIF
+

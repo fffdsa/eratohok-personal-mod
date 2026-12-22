@@ -1,0 +1,112 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_0_TROOP_38_EXIST
+RETURN 1
+
+@SKILL_0_TROOP_38_NAME
+RESULTS = 焚城
+
+;レベルは1-5まで
+@SKILL_0_TROOP_38_LEVEL
+RETURN 5
+
+;对象选择
+@SKILL_0_TROOP_38_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+;部队对象
+RETURN 1
+
+;发动判定
+@SKILL_0_TROOP_38_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_0_TROOP_38_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_0_TROOP_38_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 增员量
+对象侧 = !发动侧
+; PRINTDATAW
+;     DATAFORM 「我得不到的，你们也别想得到！」
+;     DATAFORM 「这一切都灰飞烟灭吧！哼哼哼哼……」
+;     DATAFORM 「此城，于我已无用！」
+;     DATAFORM 「哈哈哈哈，看你们再往哪里躲！」
+;     DATAFORM 「尽情哀嚎吧，这是你们最后的声音！」
+;     DATAFORM 「城郭燃烧时的惨叫，是如此的动听！」
+;     DATAFORM 「我要这满城的人都来给你陪葬！」
+;     DATAFORM 「一把火烧他个精光吧，诶啊哈哈哈……」
+; ENDDATA
+
+PRINTFORML %ANAME(GET_COUNTRY_BOSS(发动势力))%点燃了熊熊大火！
+CALL DECREASE_SOLDIER(对象势力, 对象部队, RAND(2000,4000), 1)
+IF 对象部队 == -1
+    LOCAL:1 = CITY_OWNER:(对象势力)
+    PRINTFORML %@"\@ GET_COUNTRY_BOSS(LOCAL:1) >= 0 ? %SNAME(GET_COUNTRY_BOSS(LOCAL:1))% # 无所属 \@"%的部队被点燃了！
+    PRINTFORML %@"\@ GET_COUNTRY_BOSS(LOCAL:1) >= 0 ? %SNAME(GET_COUNTRY_BOSS(LOCAL:1))% # 无所属 \@"%部队的疲劳度增加了！
+    CITY_TIRED_COUNT:对象势力+= 35
+ELSE
+    PRINTFORML %ANAME(GET_COUNTRY_BOSS(对象势力))%的部队被点燃了！
+    PRINTFORML %ANAME(GET_COUNTRY_BOSS(对象势力))%部队的疲劳度增加了！
+    UNIT_TIRED_COUNT:对象势力:对象部队 += 35
+ENDIF
+
+
+
+@SKILL_0_TROOP_38_EXPLANATION
+RESULTS = 技能发动时，敌方部队兵力随机减少大量兵力，疲劳度极大幅增加。
+
+
+@SKILL_0_TROOP_38_NO_LEARN_INIT
+@SKILL_0_TROOP_38_CANT_LEARN_FROM_SHOP
+@SKILL_0_TROOP_38_CANT_TELL
+
+@SKILL_0_TROOP_38_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 400

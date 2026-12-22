@@ -1,0 +1,695 @@
+﻿;-------------------------------------------------
+;「スキル习得」の名称
+;-------------------------------------------------
+@SHOP_LIFE_NAME41
+RESULTS:0 '= "习得技能"
+
+;-------------------------------------------------
+;「スキル习得」の选择可否
+;-------------------------------------------------
+@SHOP_LIFE_CHECK41
+;SIF FLAG:クリアフラグ
+;	RETURN 0
+SIF CFLAG:MASTER:捕虏先
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「スキル习得」の选择可能キャラ存在判定
+;-------------------------------------------------
+@SHOP_LIFE_CHECKCHARA41(ARG:0)
+;捕虏でない、同一势力、通常状态または育儿中
+RETURN CFLAG:MASTER:所属 && CFLAG:MASTER:所属 == CFLAG:(ARG:0):所属 && !CFLAG:(ARG:0):捕虏先
+
+;-------------------------------------------------
+;「スキル习得」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY41
+FLAG:据点フェイズページ = 1
+FLAG:夜这い = 0
+RETURN 0
+
+;-------------------------------------------------
+;「スキル习得」の右カラム表示处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY_SHOW41
+CALL COLUMN_RIGHT_TITLE("选择习得者", "0", "1", "", @"%NUM_FORMAT(SKILL_LEARN_PRICE:1)%~")
+CALL COLUMN_RIGHT_PRINTL
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+;标准的なキャラリストとページ移动
+CALL COLUMN_RIGHT_CHARALIST
+RETURN 0
+
+;-------------------------------------------------
+;「スキル习得」のリスト１入力处理
+;-------------------------------------------------
+@SHOP_LIFE_USERSHOP41(对象, 编集モード= 0)
+#DIM 对象
+#DIM FIRST_LINE
+#DIM ジャンル
+#DIM 编集モード
+#DIM ソート顺
+#DIMS ソート顺文字列 = "NO", "NO降顺", "级别", "级别降序"
+
+;あなたを选择するとここで弹かれる？
+IF !编集モード
+	TRYCALLFORM SHOP_LIFE_CHECKCHARA{FLAG:据点フェイズ选择コマンド}(对象)
+	SIF !RESULT
+		RETURN 0
+ENDIF
+
+
+REDRAW 0
+FIRST_LINE = LINECOUNT
+
+CALL SHOP_LIFE_SKILL_CREATE_LIST(对象, 编集モード, ソート顺)
+
+FOR LOCAL, 0, VARSIZE("SHOP_SKILL_PAGE")
+	SHOP_SKILL_PAGE:LOCAL = 1
+NEXT
+
+$SHOW_LOOP
+
+CALL SINGLE_DRAWLINE
+
+IF !编集モード
+	CALL ICPRINT(@"消费资金、让<%ANAME(对象)%>习得・忘却技能%TOSTR_SPACE(6)%[修复版1030]%TOSTR_SPACE(2)%所持金:%NUM_FORMAT(MONEY)%", "", カラー_注意)
+ELSE
+	CALL ICPRINT(@"让<%ANAME(对象)%>习得・忘却技能", "", カラー_注意)
+ENDIF
+
+PRINTL
+CALL SINGLE_DRAWLINE
+CALL SHOP_LIFE_SKILL_PRINT_TABS(ジャンル)
+
+IF ジャンル == SKILL_GENRE_NUM
+	CALL SHOP_LIFE_SKILL_PRINT_FORGET_LIST(对象, 编集モード)
+ELSE
+	CALL SHOP_LIFE_SKILL_PRINT_LEARN_LIST(ジャンル,对象, 编集モード)
+ENDIF
+CALL SINGLE_DRAWLINE
+PRINTBUTTON @"[排序:%ソート顺文字列:ソート顺%]", 99997
+PRINTBUTTON "[已学会的技能排序]", 99998
+PRINTL
+PRINTBUTTON "[取消]", 99999
+
+INPUT 99999
+
+
+SELECTCASE RESULT
+	CASE 0 TO 3000
+		IF ジャンル != SKILL_GENRE_NUM
+			CALL SHOP_LEARN_SKILL(对象, ジャンル, RESULT, 编集モード)
+		ELSE
+			CALL SHOP_FORGET_SKILL(对象, RESULT, 编集モード)
+		ENDIF
+		LOCAL = RESULT
+		CALL SHOP_LIFE_SKILL_CREATE_LIST(对象, 编集モード, ソート顺)
+		IF LOCAL == 1 && !编集モード
+			CLEARLINE LINECOUNT - FIRST_LINE
+			GOTO SHOW_LOOP
+		ENDIF
+	CASE 4000 TO (4000 + SKILL_GENRE_NUM)
+		ジャンル = RESULT - 4000
+	;タブ切り替え处理
+	CASE 5000
+		SHOP_SKILL_PAGE:ジャンル --
+	CASE 5001
+		SHOP_SKILL_PAGE:ジャンル ++
+	CASE 5002
+		SHOP_SKILL_PAGE:ジャンル -= 5
+	CASE 5003
+		SHOP_SKILL_PAGE:ジャンル += 5
+	CASE 99997
+		ソート顺 = ROUND_INCREMENT(ソート顺, 0, VARSIZE("ソート顺文字列") - 1)
+		CALL SHOP_LIFE_SKILL_CREATE_LIST(对象,编集モード,ソート顺)
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	CASE 99998
+		CALL SHOP_LIFE_SWAP_SKILL(对象)
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	;取消
+	CASE 99999
+		RETURN 0
+ENDSELECT
+
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO SHOW_LOOP
+
+;----------------------------
+;スキル习得をこころみる
+;----------------------------
+@SHOP_LEARN_SKILL(对象, ジャンル, 番号, 编集モード = 0)
+#DIM 对象
+#DIM 教师
+#DIM 番号
+#DIM ジャンル
+#DIM スキル
+#DIM スキル位置
+#DIM レベル
+#DIMS スキル名
+#DIM 编集モード
+#DIM 半价消费
+#DIM 实际消费
+半价消费 = 1
+SIF ジャンル==スキル_ジャンル_MIRACLE && 对象 == MASTER
+	;如果启用信仰插件,检测是否持有技能[精打细算]29
+	半价消费 = FIND_GENERAL_SKILLF(MASTER,29) + 1
+;持有精打细算则神术习得完全免费
+实际消费 = (SKILL_LEARN_PRICE:レベル)/半价消费
+SIF ジャンル==スキル_ジャンル_MIRACLE && 对象 == MASTER && 半价消费 > 1
+	实际消费 = 0
+
+レベル = SHOP_SKILL_LEVEL_LIST:ジャンル:番号
+
+;资金不足ならだめ
+IF 实际消费 > MONEY && !编集モード
+	PRINTFORMW (资金不足)
+	RETURN
+ENDIF
+
+CALL SKILL_LEARN(对象, ジャンル, SHOP_SKILL_NO_LIST:ジャンル:番号, SHOP_SKILL_ID_LIST:ジャンル:番号)
+
+;いっぱいならだめ
+IF RESULT == 0
+	PRINTFORML (这个类型的技能已经学过了)
+	PRINTFORMW (想要学习新的技能、需要先忘记之前的)
+	RETURN
+ENDIF
+
+CALLFORM SKILL_{SHOP_SKILL_NO_LIST:ジャンル:番号}_%SKILL_GENRE_ENG:ジャンル%_{SHOP_SKILL_ID_LIST:ジャンル:番号}_NAME
+スキル名 = %RESULTS%
+
+SIF 编集モード
+	RETURN 1
+
+教师 = NO_TO_CHARA(SHOP_SKILL_NO_LIST:ジャンル:番号)
+
+IF 教师 == -1 || 教师 == 对象 || 教师 == NAME_TO_CHARA("あなた")
+	CALL COLOR_PRINTW(@"%ANAME(对象)%习得了『%スキル名%』！", カラー_注意)
+ELSE
+	CALL COLOR_PRINTW(@"%ANAME(对象)%从%ANAME(教师)%那里习得了『%スキル名%』！", カラー_注意)
+ENDIF
+
+;MONEY -= 实际消费
+CALL ADD_MONEY(-1*实际消费)
+
+RETURN 1
+
+;----------------------------
+;スキル忘却をこころみる
+;----------------------------
+@SHOP_FORGET_SKILL(对象, 番号, 编集モード)
+#DIM 对象
+#DIM 番号
+#DIM ジャンル
+#DIM スキル
+#DIM スキル位置
+#DIM レベル
+#DIM 编集モード
+#DIMS スキル名
+
+ジャンル = 番号 / MAX_SKILL_SLOT
+スキル = 番号 % MAX_SKILL_SLOT
+
+;资金不足ならだめ
+IF SKILL_FORGET_PRICE > MONEY && !编集モード
+	PRINTFORMW (资金不足)
+	RETURN
+ENDIF
+
+;该当スキルの习得判定
+IF SKILL_NO_SLOT:对象:ジャンル:スキル < 0 || SKILL_ID_SLOT:对象:ジャンル:スキル < 0
+	PRINTFORML (无法忘却这个技能)
+	RETURN
+ENDIF
+
+CALLFORM SKILL_{SKILL_NO_SLOT:对象:ジャンル:スキル}_%SKILL_GENRE_ENG:ジャンル%_{SKILL_ID_SLOT:对象:ジャンル:スキル}_NAME
+スキル名 = %RESULTS%
+
+
+
+SKILL_NO_SLOT:对象:ジャンル:スキル = -1
+SKILL_ID_SLOT:对象:ジャンル:スキル = -1
+
+SIF 编集モード
+	RETURN 1
+
+CALL COLOR_PRINTW(@"%ANAME(对象)%忘却了『%スキル名%』！", カラー_注意)
+
+;MONEY -= SKILL_FORGET_PRICE
+CALL ADD_MONEY(-1*(SKILL_FORGET_PRICE))
+
+CFLAG:对象:行动济み = 1
+
+RETURN 1
+
+;----------------------------
+;スキルタブ描画
+;----------------------------
+@SHOP_LIFE_SKILL_PRINT_TABS(ジャンル)
+#DIM ジャンル
+FOR LOCAL, 0, SKILL_GENRE_NUM
+	IF LOCAL == スキル_ジャンル_MIRACLE
+	;如果没启用插件则不出现
+		TRYCCALL SHOP_LIFE_MIRACLE
+		CATCH
+			CONTINUE
+		ENDCATCH
+	ENDIF
+	IF ジャンル == LOCAL
+		SETCOLOR カラー_选择中
+	ENDIF
+	PRINTBUTTON @"[%SKILL_GENRE:LOCAL%]", 4000 + LOCAL
+	PRINT
+	RESETCOLOR
+NEXT
+IF ジャンル == LOCAL
+	SETCOLOR カラー_选择中
+ENDIF
+PRINTBUTTON @"[忘却]", 4000 + LOCAL
+RESETCOLOR
+PRINTL
+
+;----------------------------
+;习得可能スキル描画
+;----------------------------
+@SHOP_LIFE_SKILL_PRINT_LEARN_LIST(ジャンル, 对象, 编集モード)
+#DIM 对象
+#DIM ジャンル
+#DIM スキル
+#DIM 最大ページ
+#DIM CONST 项目数 = 10
+#DIM 空きスロット
+#DIM 编集モード
+#DIM レベル
+#DIM 描画行
+#DIM 半价消费
+#DIM 实际消费
+半价消费 = 1
+SIF ジャンル==スキル_ジャンル_MIRACLE && 对象 == MASTER
+	;如果启用信仰插件,检测是否持有技能[精打细算]29
+	半价消费 = FIND_GENERAL_SKILLF(MASTER,29) + 1
+;持有精打细算则神术习得完全免费（与购买处同一判据）
+实际消费 = (SKILL_LEARN_PRICE:レベル)/半价消费
+SIF ジャンル==スキル_ジャンル_MIRACLE && 对象 == MASTER && 半价消费 > 1
+	实际消费 = 0
+
+最大ページ = MAX(SHOP_SKILL_NUM:ジャンル - 1, 0) / 项目数 + 1
+
+IF SHOP_SKILL_PAGE:ジャンル <= 0
+	SHOP_SKILL_PAGE:ジャンル = 最大ページ
+ELSEIF SHOP_SKILL_PAGE:ジャンル > 最大ページ
+	SHOP_SKILL_PAGE:ジャンル = 1
+ENDIF
+
+空きスロット = GET_EMPTY_SKILL_SLOT(对象, ジャンル)
+
+CALL SINGLE_DRAWLINE
+PRINTFORM --技能的习得--
+
+IF ジャンル == スキル_ジャンル_MIRACLE
+	IF 对象 == MASTER
+		IF FIND_GENERAL_SKILLF(MASTER,28) ;检测是否持有技能[预备神选]28
+			CALL COLOR_PRINT(@"预备神选", カラー_注意)
+			PRINT --
+		ELSE
+			PRINTFORM 神术等级Lv{CFLAG:对象:神术等级}--
+		ENDIF
+		IF FIND_GENERAL_SKILLF(MASTER,29) ;检测是否持有技能[精打细算]29
+			CALL COLOR_PRINT(@"精打细算", カラー_注意)
+			PRINT --
+		ENDIF
+	ELSE
+		PRINTFORM 神术等级Lv{MIN((ABL:对象:信仰+10)/20,5)}--
+	ENDIF
+ENDIF
+
+IF 空きスロット == -1
+	CALL COLOR_PRINTL(@"  这个类型的技能插槽已满", カラー_注意)
+ELSE
+	PRINTL
+ENDIF
+CALL SINGLE_DRAWLINE
+
+描画行 = 0
+FOR スキル, (SHOP_SKILL_PAGE:ジャンル - 1) * 项目数, MIN(SHOP_SKILL_PAGE:ジャンル * 项目数, SHOP_SKILL_NUM:ジャンル)
+
+	CALLFORM SKILL_{SHOP_SKILL_NO_LIST:ジャンル:スキル}_%SKILL_GENRE_ENG:ジャンル%_{SHOP_SKILL_ID_LIST:ジャンル:スキル}_LEVEL
+	レベル = RESULT
+
+	CALL COLOR_LINE
+	;习得ボタンは一番左
+	IF !编集モード && CHECK_SKILL_DUPLICATE(对象, ジャンル, SHOP_SKILL_NO_LIST:ジャンル:スキル, SHOP_SKILL_ID_LIST:ジャンル:スキル)
+		SETCOLOR カラー_选择不可
+		PRINTPLAIN [已习得]
+		RESETCOLOR
+	ELSEIF (实际消费 > MONEY && !编集モード) || 空きスロット == -1
+		SETCOLOR カラー_选择不可
+		PRINTPLAIN [习得]
+		RESETCOLOR
+	ELSE
+		IF ジャンル==スキル_ジャンル_MIRACLE
+			;如果启用信仰插件
+			CALLFORM SKILL_{SHOP_SKILL_NO_LIST:ジャンル:スキル}_%SKILL_GENRE_ENG:ジャンル%_{SHOP_SKILL_ID_LIST:ジャンル:スキル}_LEVEL
+			IF !编集モード && 对象 == MASTER && CFLAG:MASTER:神术等级 < RESULT && !FIND_GENERAL_SKILLF(MASTER,28)
+																;检测是否持有技能[预备神选]28
+				SETCOLOR カラー_选择不可
+				PRINTPLAIN [习得]
+				RESETCOLOR
+			ELSEIF !编集モード && 对象 != MASTER && FAITH_LEVEL:RESULT > ABL:对象:信仰
+				SETCOLOR カラー_选择不可
+				PRINTPLAIN [习得]
+				RESETCOLOR
+			ELSE
+				PRINTBUTTON "[习得]", スキル
+			ENDIF
+		ELSE
+			PRINTBUTTON "[习得]", スキル
+		ENDIF
+	ENDIF
+	;项目描画
+	SIF !编集モード
+		PRINTFORM  价格:%NUM_FORMAT(实际消费), 7, RIGHT%
+	CALL SKILL_EXPLANATION(ジャンル, SHOP_SKILL_NO_LIST:ジャンル:スキル, SHOP_SKILL_ID_LIST:ジャンル:スキル, 19)
+	描画行 ++
+NEXT
+
+IF 项目数 - 描画行 > 0
+	FOR LOCAL, 描画行, 项目数
+		PRINTL
+		PRINTL
+		SIF LOCAL != 项目数 - 1
+			PRINTL
+	NEXT
+ENDIF
+
+CALL SINGLE_DRAWLINE
+PRINTFORML {SHOP_SKILL_PAGE:ジャンル} / {最大ページ}
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[5页前]", 5002
+PRINTFORM %TOSTR_SPACE(3)%
+PRINTBUTTON "[察看前一页]", 5000
+PRINTFORM %TOSTR_SPACE(3)%
+PRINTBUTTON "[察看下一页]", 5001
+PRINTFORM %TOSTR_SPACE(3)%
+PRINTBUTTON "[5页后]", 5003
+PRINTL
+
+
+;----------------------------
+;忘却スキル描画
+;----------------------------
+@SHOP_LIFE_SKILL_PRINT_FORGET_LIST(对象, 编集モード)
+#DIM 对象
+#DIM ジャンル
+#DIM ジャンル数
+#DIM スキル数
+#DIM スキル
+#DIM 最大ページ
+#DIM CONST 项目数 = 10
+#DIMS アクセサ
+#DIMS キャラ名
+#DIMS スキル名
+#DIM レベル
+#DIM 编集モード
+#DIMS 说明
+#DIM 描画行
+#DIM オフセット
+
+ジャンル数 = SKILL_GENRE_NUM
+
+;统计用有的技能数
+スキル数 = 0
+FOR ジャンル, 0, ジャンル数
+	FOR スキル, 0, MAX_SKILL_SLOT
+		SIF SKILL_NO_SLOT:对象:ジャンル:スキル >= 0 && SKILL_ID_SLOT:对象:ジャンル:スキル >= 0
+			スキル数 ++
+	NEXT
+NEXT
+
+最大ページ = MAX(スキル数 - 1, 0) / 项目数 + 1
+
+IF SHOP_SKILL_PAGE:ジャンル数 <= 0
+	SHOP_SKILL_PAGE:ジャンル数 = 最大ページ
+ELSEIF SHOP_SKILL_PAGE:ジャンル数 > 最大ページ
+	SHOP_SKILL_PAGE:ジャンル数 = 1
+ENDIF
+
+CALL SINGLE_DRAWLINE
+PRINTFORML -技能的忘却-
+CALL SINGLE_DRAWLINE
+
+
+オフセット = 0
+描画行 = 0
+FOR ジャンル, 0, SKILL_GENRE_NUM
+	FOR スキル, 0, MAX_SKILL_SLOT
+		IF オフセット >= MIN(SHOP_SKILL_PAGE:ジャンル数 * 项目数, スキル数)
+			BREAK
+		ENDIF
+		;存在判定
+		TRYCCALLFORM SKILL_{SKILL_NO_SLOT:对象:ジャンル:スキル}_%SKILL_GENRE_ENG:ジャンル%_{SKILL_ID_SLOT:对象:ジャンル:スキル}_EXIST
+		CATCH
+			CONTINUE
+		ENDCATCH
+
+		IF オフセット < (SHOP_SKILL_PAGE:ジャンル数 - 1) * 项目数
+			オフセット ++
+			CONTINUE
+		ENDIF
+		CALL COLOR_LINE
+
+		;习得ボタンは一番左
+		IF SKILL_FORGET_PRICE > MONEY && !编集モード
+			SETCOLOR カラー_选择不可
+			PRINTPLAIN [忘却]
+			RESETCOLOR
+		ELSE
+			PRINTBUTTON "[忘却]", ジャンル * MAX_SKILL_SLOT + スキル
+		ENDIF
+		;项目描画
+		SIF !编集モード
+			PRINTFORM  价格:%NUM_FORMAT(SKILL_FORGET_PRICE), 7, RIGHT%
+		CALL SKILL_EXPLANATION(ジャンル, SKILL_NO_SLOT:对象:ジャンル:スキル, SKILL_ID_SLOT:对象:ジャンル:スキル, 19)
+		描画行 ++
+		オフセット ++
+	NEXT
+NEXT
+
+IF 项目数 - 描画行 > 0
+	FOR LOCAL, 描画行, 项目数
+		PRINTL
+		PRINTL
+		SIF LOCAL != 项目数 - 1
+			PRINTL
+	NEXT
+ENDIF
+
+CALL SINGLE_DRAWLINE
+PRINTFORML {SHOP_SKILL_PAGE:ジャンル数} / {最大ページ}
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[察看前一页]", 5000
+PRINTBUTTON "[察看下一页]", 5001
+PRINTL
+
+
+;----------------------------
+;生成某个角色可以学习的技能列表
+;----------------------------
+@SHOP_LIFE_SKILL_CREATE_LIST(对象, 编集モード, ソート顺)
+#DIM キャラ
+#DIM ジャンル
+#DIM スキルID
+#DIM 对象
+#DIM 对象スキル
+#DIM 编集モード
+#DIM ソート顺
+
+VARSET SHOP_SKILL_NO_LIST
+VARSET SHOP_SKILL_ID_LIST
+VARSET SHOP_SKILL_LEVEL_LIST
+VARSET SHOP_SKILL_NUM
+;遍历角色
+FOR キャラ, 0, CHARANUM
+	;0号是泛用/神术的唯一供给源，不参与任何筛选，否则受动/神术页签会空白
+	IF NO:キャラ != 0
+		;调试模式：目标本人、特殊势力角色全部纳入
+		SIF !编集モード && キャラ == 对象
+			CONTINUE
+		SIF (CFLAG:キャラ:所属 != CFLAG:MASTER:所属 || CFLAG:キャラ:特殊状态 == 特殊状态_放浪) && !编集モード
+			CONTINUE
+		SIF CFLAG:キャラ:捕虏先 && !编集モード
+			CONTINUE
+		SIF !编集モード && !IS_TOHO_CHARA(キャラ)
+			CONTINUE
+	ENDIF
+	;遍历类型
+	FOR ジャンル, 0, SKILL_GENRE_NUM
+		;遍历技能
+		;---------本段专用于在商店显示可学习的神术------
+		;
+		TRYCCALL SHOP_LIFE_MIRACLE
+			IF SKILL_GENRE:ジャンル== "神术"
+				SIF NO:キャラ > 0
+					CONTINUE
+				FOR スキルID, 0, MAX_SKILLS
+					TRYCCALLFORM SKILL_0_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_EXIST
+						TRYCCALLFORM SKILL_0_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_CANT_TELL
+							SIF !编集モード
+								CONTINUE
+						CATCH
+						ENDCATCH
+						;其他信仰的技能无法学习
+						TRYCCALLFORM SKILL_0_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_FROMWHO
+							SIF !编集モード && RESULT != 0 && RESULT != CFLAG:对象:信仰神
+								CONTINUE
+						CATCH
+						ENDCATCH
+						;不能显示在商店的技能
+						TRYCCALLFORM SKILL_{NO:キャラ}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_CANT_LEARN_FROM_SHOP
+							SIF !编集モード
+								CONTINUE
+						CATCH
+						ENDCATCH
+						CALLFORM SKILL_{NO:キャラ}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_LEVEL
+						;SIF MASTER == 对象 && RESULT > CFLAG:对象:神术等级
+						;	CONTINUE
+						;SIF MASTER != 对象 && FAITH_LEVEL:RESULT > ABL:对象:信仰
+						;	CONTINUE
+						SHOP_SKILL_LEVEL_LIST:ジャンル:(SHOP_SKILL_NUM:ジャンル) = RESULT
+						SHOP_SKILL_NO_LIST:ジャンル:(SHOP_SKILL_NUM:ジャンル) = NO:キャラ
+						SHOP_SKILL_ID_LIST:ジャンル:(SHOP_SKILL_NUM:ジャンル) = スキルID
+						SHOP_SKILL_NUM:ジャンル ++
+					CATCH
+					ENDCATCH
+				NEXT
+				CONTINUE
+			ENDIF
+		CATCH
+		ENDCATCH
+		;-----------------------------------------------
+		FOR スキルID, 0, MAX_SKILLS
+			TRYCCALLFORM SKILL_{NO:キャラ}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_EXIST
+				;无法传授
+				TRYCCALLFORM SKILL_{NO:キャラ}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_CANT_TELL
+					SIF !编集モード && (NO:キャラ != NO:对象 || NO:キャラ == 0)
+						GOTO CANCEL
+				CATCH
+				ENDCATCH
+				;不能显示在商店的技能
+				TRYCCALLFORM SKILL_{NO:キャラ}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_CANT_LEARN_FROM_SHOP
+					SIF !编集モード
+						GOTO CANCEL
+				CATCH
+				ENDCATCH
+				SHOP_SKILL_NO_LIST:ジャンル:(SHOP_SKILL_NUM:ジャンル) = NO:キャラ
+				SHOP_SKILL_ID_LIST:ジャンル:(SHOP_SKILL_NUM:ジャンル) = スキルID
+				CALLFORM SKILL_{NO:キャラ}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_LEVEL
+				SHOP_SKILL_LEVEL_LIST:ジャンル:(SHOP_SKILL_NUM:ジャンル) = RESULT
+				SHOP_SKILL_NUM:ジャンル ++
+			CATCH
+				$CANCEL
+			ENDCATCH
+		NEXT
+	NEXT
+NEXT
+
+;调试专用：特殊势力角色未生成时，按固定NO补入其技能
+IF 编集モード
+	FOR LOCAL, 10001, 10008
+		CALL SHOP_DEBUG_ADD_SP_SKILLS(对象, LOCAL)
+	NEXT
+	CALL SHOP_DEBUG_ADD_SP_SKILLS(对象, 10101)
+	CALL SHOP_DEBUG_ADD_SP_SKILLS(对象, 10102)
+	CALL SHOP_DEBUG_ADD_SP_SKILLS(对象, 10201)
+	CALL SHOP_DEBUG_ADD_SP_SKILLS(对象, 10202)
+ENDIF
+
+CALL SHOP_LIFE_SKILL_SORT(ソート顺)
+
+@SHOP_DEBUG_ADD_SP_SKILLS(对象, スキルNO)
+#DIM 对象
+#DIM スキルNO
+#DIM ジャンル
+#DIM スキルID
+#DIM レベル
+;角色已生成时，正常遍历已经收录，避免重复
+SIF NO_TO_CHARA(スキルNO) != -1
+	RETURN
+FOR ジャンル, 0, SKILL_GENRE_NUM
+	FOR スキルID, 0, MAX_SKILLS
+		TRYCCALLFORM SKILL_{スキルNO}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_EXIST
+			SIF CHECK_SKILL_DUPLICATE(对象, ジャンル, スキルNO, スキルID)
+				CONTINUE
+			SIF SHOP_SKILL_LIST_HAS(ジャンル, スキルNO, スキルID)
+				CONTINUE
+			CALLFORM SKILL_{スキルNO}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_LEVEL
+			レベル = RESULT
+			SHOP_SKILL_LEVEL_LIST:ジャンル:(SHOP_SKILL_NUM:ジャンル) = レベル
+			SHOP_SKILL_NO_LIST:ジャンル:(SHOP_SKILL_NUM:ジャンル) = スキルNO
+			SHOP_SKILL_ID_LIST:ジャンル:(SHOP_SKILL_NUM:ジャンル) = スキルID
+			SHOP_SKILL_NUM:ジャンル ++
+		CATCH
+		ENDCATCH
+	NEXT
+NEXT
+
+@SHOP_SKILL_LIST_HAS(ジャンル, スキルNO, スキルID)
+#FUNCTION
+#DIM ジャンル
+#DIM スキルNO
+#DIM スキルID
+#DIM 走查
+FOR 走查, 0, SHOP_SKILL_NUM:ジャンル
+	SIF SHOP_SKILL_NO_LIST:ジャンル:走查 == スキルNO && SHOP_SKILL_ID_LIST:ジャンル:走查 == スキルID
+		RETURNF 1
+NEXT
+RETURNF 0
+
+;----------------------------
+;スキルリストのソート
+;----------------------------
+@SHOP_LIFE_SKILL_SORT(ソート顺)
+#DIM ソート顺
+#DIM 降顺
+#DIM CONST ソート顺_NO = 0
+#DIM CONST ソート顺_NO降顺 = 1
+#DIM CONST ソート顺_レベル = 2
+#DIM CONST ソート顺_レベル降顺 = 3
+#DIM SORT_VALUES, VARSIZE("SHOP_SKILL_NO_LIST", 0), VARSIZE("SHOP_SKILL_NO_LIST", 1)
+#DIM ジャンル
+#DIM スキルID
+#DIM 走查
+
+VARSET SORT_VALUES
+
+IF GROUPMATCH(ソート顺, ソート顺_NO降顺, ソート顺_レベル降顺)
+	降顺 = 1
+ELSE
+	降顺 = 0
+ENDIF
+
+FOR ジャンル, 0, SKILL_GENRE_NUM
+	FOR スキルID, 0, SHOP_SKILL_NUM:ジャンル
+		IF GROUPMATCH(ソート顺, ソート顺_NO, ソート顺_NO降顺)
+			SORT_VALUES:ジャンル:スキルID = SHOP_SKILL_NO_LIST:ジャンル:スキルID
+		ELSE
+			SORT_VALUES:ジャンル:スキルID = SHOP_SKILL_LEVEL_LIST:ジャンル:スキルID
+		ENDIF
+	NEXT
+NEXT
+
+FOR ジャンル, 0, SKILL_GENRE_NUM
+	FOR スキルID, 1, SHOP_SKILL_NUM:ジャンル
+		IF (!降顺 && SORT_VALUES:ジャンル:スキルID < SORT_VALUES:ジャンル:(スキルID - 1)) || (降顺 && SORT_VALUES:ジャンル:スキルID > SORT_VALUES:ジャンル:(スキルID - 1))
+			SWAP SORT_VALUES:ジャンル:スキルID, SORT_VALUES:ジャンル:(スキルID - 1)
+			SWAP SHOP_SKILL_NO_LIST:ジャンル:スキルID, SHOP_SKILL_NO_LIST:ジャンル:(スキルID - 1)
+			SWAP SHOP_SKILL_ID_LIST:ジャンル:スキルID, SHOP_SKILL_ID_LIST:ジャンル:(スキルID - 1)
+			SWAP SHOP_SKILL_LEVEL_LIST:ジャンル:スキルID, SHOP_SKILL_LEVEL_LIST:ジャンル:(スキルID - 1)
+			スキルID = MAX(スキルID - 2, 0)
+		ENDIF
+	NEXT
+NEXT

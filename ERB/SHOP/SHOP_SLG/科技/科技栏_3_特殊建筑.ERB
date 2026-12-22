@@ -1,0 +1,340 @@
+﻿;================================================
+; 科技屏 #35｜特殊建筑栏（原特殊区画菜单第 5~9 项）
+; 列表与解锁状态在本栏；点名称进入原 05~09 整页操作（返回本屏）
+; 原入口 @Colonial_Office_GOODS_EXECUTED 保留在 特殊区画_入口.ERB
+;================================================
+
+@科技栏_3_标题()
+#FUNCTIONS
+RETURNF "★特殊建筑　　特殊建筑物启动"
+
+;连邦编号（与各区画原函数同一口径；无连邦国时为 0）
+@科技栏_3_联邦号()
+#FUNCTION
+#DIM 连邦号
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			连邦号 = LOCAL:0
+			BREAK
+		ENDIF
+	NEXT
+NEXT
+RETURNF 连邦号
+
+;建造物编号 5..9 是否可启动（条件照抄特殊区画菜单）
+@科技栏_3_可用(建造序)
+#FUNCTION
+#DIM 建造序
+#DIM 连邦号
+连邦号 = 科技栏_3_联邦号()
+IF 建造序 == 5
+	RETURNF HAVE_GOODS_EXECUTED:4 > 0 && RESEARCH_UNIVERSITY_CAN_KNOWLEDGE_SP:(CFLAG:MASTER:所属):4 == 1
+ELSEIF 建造序 == 6
+	RETURNF HAVE_GOODS_EXECUTED:6 > 0 && (RESEARCH_UNIVERSITY_CAN_KNOWLEDGE_SP:(CFLAG:MASTER:所属):5 == 1 || TENTACLE_MENACE_LV >= 1)
+ELSEIF 建造序 == 7
+	RETURNF RESEARCH_UNIVERSITY_SP_POINT:连邦号:3 > 0 && (RESEARCH_UNIVERSITY_CAN_KNOWLEDGE_SP:(CFLAG:MASTER:所属):6 == 1 || TENTACLE_MENACE_LV >= 3)
+ELSEIF 建造序 == 8
+	RETURNF RESEARCH_UNIVERSITY_SP_POINT:连邦号:3 > 0 && HAVE_GOODS_EXECUTED:7 > 0 && (RESEARCH_UNIVERSITY_CAN_KNOWLEDGE_SP:(CFLAG:MASTER:所属):7 == 1 || TENTACLE_MENACE_LV >= 5)
+ELSEIF 建造序 == 9
+	RETURNF RESEARCH_UNIVERSITY_SP_POINT:连邦号:2 > 0 && HAVE_GOODS_EXECUTED:7 > 0 && RESEARCH_UNIVERSITY_CAN_KNOWLEDGE_SP:(CFLAG:MASTER:所属):8 == 1
+ENDIF
+RETURNF 0
+
+;消耗文本（只有 07 的扣费在源码里逐条核实；其余源码未写死）
+@科技栏_3_消耗(建造序)
+#FUNCTIONS
+#DIM 建造序
+IF 建造序 == 7
+	RETURNF "触手能量×3"
+ENDIF
+RETURNF "--"
+
+@科技栏_3_条件(建造序)
+#FUNCTIONS
+#DIM 建造序
+IF 建造序 == 5
+	RETURNF "纪念品4 + 知识4"
+ELSEIF 建造序 == 6
+	RETURNF "纪念品6 + (知识5 或 威胁Lv1)"
+ELSEIF 建造序 == 7
+	RETURNF "触手能量>0 + (知识6 或 威胁Lv3)"
+ELSEIF 建造序 == 8
+	RETURNF "触手能量>0 + 纪念品7 + (知识7 或 威胁Lv5)"
+ELSEIF 建造序 == 9
+	RETURNF "高浓度精力>0 + 纪念品7 + 知识8"
+ENDIF
+RETURNF ""
+
+@科技栏_3_上框(势力, 序)
+#DIM 势力
+#DIM 序
+#DIM 可用数
+#DIM 建造序
+#DIM 连邦号
+#DIMS 段
+#DIMS CONST 前0 = "◇特殊建筑◇　触手能量 "
+#DIMS CONST 中0 = "　触手威胁 Lv"
+#DIMS CONST 前1 = "可启动 "
+#DIMS CONST 后1 = "/5"
+IF 序 == 0
+	连邦号 = 科技栏_3_联邦号()
+	段 = %科技_接(科技_接(科技_接(前0, TOSTR(RESEARCH_UNIVERSITY_SP_POINT:连邦号:3)), 中0), TOSTR(TENTACLE_MENACE_LV))%
+ELSEIF 序 == 1
+	可用数 = 0
+	FOR 建造序, 5, 10
+		SIF 科技栏_3_可用(建造序)
+			可用数 ++
+	NEXT
+	段 = %科技_接(科技_接(前1, TOSTR(可用数)), 后1)%
+ELSE
+	段 = ""
+ENDIF
+CALL 科技_格(段, 139)
+RETURN 1
+
+@科技栏_3_画(势力, 行序)
+#DIM 势力
+#DIM 行序
+#DIM 建造序
+#DIMS 段
+#DIMS 状态
+#DIMS CONST 编号 = "05", "06", "07", "08", "09"
+#DIMS CONST 建造名 = "精子发电站", "触手・信标", "触手・戴森炮", "类星触陨", "矩阵奸脑"
+
+;内嵌二级（05/06 加工元列表；07~09 仍为深层操作页）
+IF 科技栏_层 > 0
+	CALL 科技栏_3_二级画(势力, 行序)
+	RETURN 1
+ENDIF
+
+IF 行序 == 1
+	段 = %科技栏_3_标题()%
+	CALL 科技_格(段, 126)
+ELSEIF 行序 == 3
+	CALL 科技_格("编号", 5)
+	CALL 科技_格("建造物", 24)
+	CALL 科技_格("消耗", 14)
+	CALL 科技_格("状态", 83)
+ELSEIF 行序 >= 4 && 行序 <= 8
+	建造序 = 行序 + 1
+	CALL 科技_格(编号:(建造序 - 5), 5)
+	CALL 科技_钮格(建造名:(建造序 - 5), 24, 建造序)
+	段 = %科技栏_3_消耗(建造序)%
+	CALL 科技_格(段, 14)
+	IF 科技栏_3_可用(建造序)
+		状态 = %"可启动"%
+		SETCOLOR カラー_绿
+	ELSE
+		状态 = %"未解锁"%
+		SETCOLOR カラー_选择不可
+	ENDIF
+	CALL 科技_格(状态, 83)
+	RESETCOLOR
+ELSEIF 行序 == 18
+	CALL 科技_格("　5 项一屏显示，无分页", 126)
+ELSEIF 行序 >= 20 && 行序 <= 27
+	CALL 科技栏_3_详行(行序 - 20)
+ELSEIF 行序 == 28
+	CALL 科技_格("点名称进入原屏操作；返回后回到本栏", 126)
+ELSE
+	CALL 科技_格("", 126)
+ENDIF
+RETURN 1
+
+@科技栏_3_详行(序)
+#DIM 序
+#DIM 建造序
+#DIMS 段
+#DIMS 状态
+#DIMS CONST 建造名 = "精子发电站", "触手・信标", "触手・戴森炮", "类星触陨", "矩阵奸脑"
+
+IF 科技栏_3_选中 < 5 || 科技栏_3_选中 > 9
+	IF 序 == 0
+		CALL 科技_格("（未选择建造物）", 126)
+	ELSE
+		CALL 科技_格("", 126)
+	ENDIF
+	RETURN 1
+ENDIF
+建造序 = 科技栏_3_选中
+IF 序 == 0
+	段 = %科技_接("选中：", 建造名:(建造序 - 5))%
+	CALL 科技_格(段, 126)
+ELSEIF 序 == 1
+	段 = %科技栏_3_消耗(建造序)%
+	段 = %科技_接("消耗：", 段)%
+	CALL 科技_格(段, 126)
+ELSEIF 序 == 2
+	段 = %科技栏_3_条件(建造序)%
+	段 = %科技_接("条件：", 段)%
+	CALL 科技_格(段, 126)
+ELSEIF 序 == 3
+	IF 科技栏_3_可用(建造序)
+		状态 = %"可启动"%
+		ELSE
+			状态 = %"未解锁"%
+	ENDIF
+	段 = %科技_接("状态：", 状态)%
+	CALL 科技_格(段, 126)
+ELSE
+	CALL 科技_格("", 126)
+ENDIF
+RETURN 1
+
+@科技栏_3_点(势力, 结果)
+#DIM 势力
+#DIM 结果
+IF 科技栏_层 > 0
+	CALL 科技栏_3_二级点(势力, 结果)
+	RETURN 1
+ENDIF
+IF 结果 < 5 || 结果 > 9
+	RETURN 1
+ENDIF
+科技栏_3_选中 = 结果
+;05~09 全部内嵌：05/06 加工元列表，07 角色列表，08/09 菜单
+科技栏_上级项 = 结果
+科技栏_二级页 = 0
+科技栏_三级项 = 0
+科技栏_层 = 1
+RETURN 1
+
+;-------------------------------------------------
+;二级：05/06 的加工元列表（同屏替换）
+;纪念号：05→4（发电站） 06→6（信标）
+;-------------------------------------------------
+@科技栏_3_纪念号(建造序)
+#FUNCTION
+#DIM 建造序
+IF 建造序 == 5
+	RETURNF 4
+ELSEIF 建造序 == 6
+	RETURNF 6
+ENDIF
+RETURNF -1
+
+@科技栏_3_二级画(势力, 行序)
+#DIM 势力
+#DIM 行序
+#DIM 纪念号
+#DIM 数
+#DIM 总页
+#DIM 序
+#DIM 加工元
+#DIM 状
+#DIMS 段
+#DIMS CONST 建造名 = "精子发电站", "触手・信标", "触手・戴森炮", "类星触陨", "矩阵奸脑"
+
+;07/08/09 内嵌
+IF 科技栏_上级项 == 7
+	CALL 科技栏_3_七画(势力, 行序)
+	RETURN 1
+ELSEIF 科技栏_上级项 == 8 || 科技栏_上级项 == 9
+	IF 科技栏_层 >= 2
+		CALL 科技栏_3_三级画(势力, 行序)
+	ELSE
+		CALL 科技栏_3_菜单画(势力, 行序)
+	ENDIF
+	RETURN 1
+ENDIF
+
+纪念号 = 科技栏_3_纪念号(科技栏_上级项)
+IF 纪念号 < 0
+	CALL 科技_格("", 126)
+	RETURN 1
+ENDIF
+数 = 科技栏_4_二级数(纪念号)
+总页 = (数 + 12) / 13
+SIF 总页 < 1
+	总页 = 1
+
+IF 行序 == 1
+	CALL 科技_钮左("[特殊建筑]", 科技_按钮_返回, 14)
+	段 = %科技_接(" > ", 建造名:(科技栏_上级项 - 5))%
+	CALL 科技_格(段, 112)
+ELSEIF 行序 == 3
+	CALL 科技_格("编号", 6)
+	CALL 科技_格("对象", 56)
+	CALL 科技_格("状态", 16)
+	CALL 科技_格("操作", 48)
+ELSEIF 行序 >= 4 && 行序 <= 16
+	序 = 科技栏_二级页 * 13 + (行序 - 4)
+	IF 序 >= 数
+		CALL 科技_格("", 126)
+	ELSE
+		加工元 = 科技栏_4_二级第(序, 纪念号)
+		段 = %TOSTR(加工元 + 1)%
+		CALL 科技_格(段, 6)
+		CALL 科技_钮格(NAME_AFTER_GOODS_EXECUTED:加工元:纪念号, 56, 20000 + 加工元)
+		状 = 科技栏_4_加工状态(加工元, 纪念号)
+		IF 状 == 2
+			CALL 科技_格("使用中", 16)
+			CALL 科技_格("点名字撤去", 48)
+		ELSEIF 状 == 1
+			CALL 科技_格("可设置", 16)
+			CALL 科技_格("点名字设置", 48)
+		ELSE
+			CALL 科技_格("不能使用", 16)
+			CALL 科技_格("", 48)
+		ENDIF
+	ENDIF
+ELSEIF 行序 == 18
+	CALL 科技_格("", 40)
+	段 = %TOSTR(科技栏_二级页 + 1) + "/" + TOSTR(总页)%
+	CALL 科技_格(段, 20)
+	CALL 科技_钮左("[上页]", 6101, 8)
+	CALL 科技_钮左("[下页]", 6102, 8)
+ELSEIF 行序 == 20
+	段 = %科技_接(科技_接("共 ", TOSTR(数)), " 个对象")%
+	CALL 科技_格(段, 126)
+ELSEIF 行序 == 21
+	CALL 科技_格("点名字＝设置/撤去；「不能使用」的条目不可点。", 126)
+ELSE
+	CALL 科技_格("", 126)
+ENDIF
+RETURN 1
+
+@科技栏_3_二级点(势力, 结果)
+#DIM 势力
+#DIM 结果
+#DIM 纪念号
+#DIM 数
+#DIM 总页
+#DIM 加工元
+IF 科技栏_上级项 == 7
+	CALL 科技栏_3_七点(势力, 结果)
+	RETURN 1
+ELSEIF 科技栏_上级项 == 8 || 科技栏_上级项 == 9
+	IF 科技栏_层 >= 2
+		CALL 科技栏_3_三级点(势力, 结果)
+	ELSE
+		CALL 科技栏_3_菜单点(势力, 结果)
+	ENDIF
+	RETURN 1
+ENDIF
+纪念号 = 科技栏_3_纪念号(科技栏_上级项)
+数 = 科技栏_4_二级数(纪念号)
+IF 结果 == 6101
+	SIF 科技栏_二级页 > 0
+		科技栏_二级页 --
+	RETURN 1
+ELSEIF 结果 == 6102
+	总页 = (数 + 12) / 13
+	SIF 科技栏_二级页 < 总页 - 1
+		科技栏_二级页 ++
+	RETURN 1
+ELSEIF 结果 >= 20000 && 结果 < 21000
+	加工元 = 结果 - 20000
+	IF TYPE_GOODS_EXECUTED:加工元:纪念号:0 == 1
+		TYPE_GOODS_EXECUTED:加工元:纪念号:0 = 2
+	ELSEIF TYPE_GOODS_EXECUTED:加工元:纪念号:1 == 1
+		TYPE_GOODS_EXECUTED:加工元:纪念号:1 = 2
+	ELSEIF TYPE_GOODS_EXECUTED:加工元:纪念号:0 == 2
+		TYPE_GOODS_EXECUTED:加工元:纪念号:0 = 1
+	ELSEIF TYPE_GOODS_EXECUTED:加工元:纪念号:1 == 2
+		TYPE_GOODS_EXECUTED:加工元:纪念号:1 = 1
+	ENDIF
+	RETURN 1
+ENDIF
+RETURN 1

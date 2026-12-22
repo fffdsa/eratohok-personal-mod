@@ -1,0 +1,72 @@
+﻿@SLG_AI_INVEST(势力)
+#DIM 势力
+#DIM 都市
+#DIM スコア, MAX_CITY
+#DIM 投资都市, 5
+#DIM 投资都市数
+#DIM 投资额
+#DIM 政治力
+#DIM 效果
+#DIM 倾向
+#DIM 倾向系数
+#DIMS 都市名
+VARSET スコア, __INT_MIN__
+VARSET 投资都市
+VARSET 投资都市数
+
+;老档兜底：AI机制参数表非SAVEDATA，读入零值时重填
+IF AI_内政倾向系数:0 == 0
+	CALL INIT_AI_MECHANIC_TABLE
+ENDIF
+;倾向未初始化时补映射（避免 COUNTRY_AI_DIPLO=0 落到系数0档）
+CALL 初始化外交倾向(势力)
+倾向 = LIMIT(COUNTRY_AI_DIPLO:势力, 0, 6)
+倾向系数 = AI_内政倾向系数:倾向
+
+投资额 = MIN(MONEY:势力 * AI_INVEST_PROPERTY:(COUNTRY_AI_TYPE:势力):1 / 100, AI_INVEST_PROPERTY:(COUNTRY_AI_TYPE:势力):2)
+投资额 = 投资额 * 倾向系数 / 100
+政治力 = TMP_SUM_POLITICS_POWER:势力
+
+FOR LOCAL, 0, MAX_CITY
+	SIF CITY_OWNER:LOCAL != 势力
+		CONTINUE
+	SIF TMP_CITY_RISK:势力:LOCAL == 6
+		CONTINUE
+	スコア:LOCAL = TMP_DEFFENSIVE_IMPORTANCE:势力:LOCAL
+NEXT
+
+FOR LOCAL, 0, VARSIZE("投资都市")
+	都市 = FINDELEMENT(スコア, MAXARRAY(スコア))
+	SIF 都市 == -1
+		BREAK
+	SIF スコア:都市 == __INT_MIN__
+		BREAK
+	投资都市:投资都市数 = 都市
+	投资都市数 ++
+	スコア:都市 = __INT_MIN__
+
+	SIF 投资都市数 == AI_INVEST_PROPERTY:(COUNTRY_AI_TYPE:势力):0
+		BREAK
+NEXT
+
+SIF 投资都市数 <= 0
+	RETURN
+
+都市名 '= ""
+FOR LOCAL, 0, 投资都市数
+
+	都市 = 投资都市:LOCAL
+
+	效果 = CALC_CITY_INVEST_EFFECT(都市, 投资额 / 投资都市数, 政治力)
+	MONEY:势力 -= 投资额 / 投资都市数
+
+	CITY_ECONOMY:都市 += 效果
+	CITY_ECONOMY_LIMIT:都市 = MAX(CITY_ECONOMY_LIMIT:都市, CITY_ECONOMY:都市)
+
+	都市名 '= 都市名 + CITY_NAME:都市
+	SIF LOCAL != 投资都市数 - 1
+		都市名 '= 都市名 + "・"
+NEXT
+
+PRINTFORML %ANAME(GET_COUNTRY_BOSS(势力))%在%都市名%进行了投资
+TRYCALL SHOP_LIFE_USERSHOP68_BOSSINVEST(GET_COUNTRY_BOSS(势力),投资额)

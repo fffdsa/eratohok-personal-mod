@@ -1,0 +1,337 @@
+﻿;-------------------------------------------------
+;シナリオ7
+;妖精四国志
+;-------------------------------------------------
+@SCENARIO_NAME_7
+RESULTS = 妖精四国志
+RETURN
+
+@SCENARIO_INTRO_7
+PRINTFORML
+PRINTFORMW 又发生了妖精们的大乱斗
+PRINTFORMW 看到这个场景的妖怪们想出了一个麻烦的玩法。
+PRINTFORMW 把妖精们当成神轿开始全力的战争。
+PRINTFORMW 各个势力都拥立着自己选定的妖精･･･
+PRINTFORMW 你要拥立哪位妖精呢？
+PRINTL
+
+;ランダムキャラは选择に委ねる
+FLAG:OPランダムキャラ使用 = 0
+
+
+@SCENARIO_PLACEMENT_7
+
+;势力设定
+COUNTRY_BOSS:0 = 0
+COUNTRY_COLOR:0 = GETDEFCOLOR()
+
+
+
+;;--------光の三妖精派;--------
+COUNTRY_BOSS:1 = GET_ID(NAME_TO_CHARA("サニーミルク"))
+COUNTRY_COLOR:1 = 0xFF0000
+;
+CITY_OWNER:GET_CITYNUMBER("博丽神社") = 1
+CITY_OWNER:GET_CITYNUMBER("博丽大结界") = 1
+CITY_OWNER:GET_CITYNUMBER("水楢之林") = 1
+CITY_OWNER:GET_CITYNUMBER("后侧的水池") = 1
+CITY_OWNER:GET_CITYNUMBER("玛格特洛依德邸") = 1
+CFLAG:(NAME_TO_CHARA("サニーミルク")):1 = 1
+CFLAG:(NAME_TO_CHARA("ルナチャイルド")):1 = 1
+CFLAG:(NAME_TO_CHARA("スターサファイア")):1 = 1
+;レイマリ
+;だって直接助けてくれってせがまれたしーみたいなノリ
+CFLAG:(NAME_TO_CHARA("灵梦")):1 = 1
+CFLAG:(NAME_TO_CHARA("魔理沙")):1 = 1
+CFLAG:(NAME_TO_CHARA("アリス")):1 = 1
+CFLAG:(NAME_TO_CHARA("上海人形")):1 =1
+CFLAG:(NAME_TO_CHARA("蓬莱人形")):1 = 1
+CFLAG:(NAME_TO_CHARA("大江户人形")):1 = 1
+CFLAG:(NAME_TO_CHARA("ゴリアテ人形")):1 = 1
+CFLAG:(NAME_TO_CHARA("针妙丸")):1 = 1
+CFLAG:(NAME_TO_CHARA("玄爷")):1 = 1
+;八云家
+;水楢之林のよしみ
+CITY_OWNER:GET_CITYNUMBER("雾雨魔法店") = 1
+CITY_OWNER:GET_CITYNUMBER("八云屋敷") = 1
+CITY_OWNER:GET_CITYNUMBER("迷途之家") = 1
+CFLAG:(NAME_TO_CHARA("紫")):1 = 1
+CFLAG:(NAME_TO_CHARA("蓝")):1 = 1
+CFLAG:(NAME_TO_CHARA("橙")):1 = 1
+
+;月人ｓ
+;どれも秽れてるけど月の妖精いるしまあこいつらでいいや
+CITY_OWNER:GET_CITYNUMBER("永远亭") = 1
+CITY_OWNER:GET_CITYNUMBER("素兔的集落") = 1
+CITY_OWNER:GET_CITYNUMBER("月之都") = 1
+CITY_OWNER:GET_CITYNUMBER("桃源乡") = 1
+CITY_OWNER:GET_CITYNUMBER("月兔街") = 1
+CITY_OWNER:GET_CITYNUMBER("绵月亭") = 1
+CITY_OWNER:GET_CITYNUMBER("药捣场") = 1
+
+CFLAG:(NAME_TO_CHARA("永琳")):1 = 1
+CFLAG:(NAME_TO_CHARA("てゐ")):1 = 1
+CFLAG:(NAME_TO_CHARA("铃仙")):1 = 1
+CFLAG:(NAME_TO_CHARA("辉夜")):1 = 1
+CFLAG:(NAME_TO_CHARA("依姬")):1 = 1
+CFLAG:(NAME_TO_CHARA("丰姬")):1 = 1
+CFLAG:(NAME_TO_CHARA("レイセン")):1 = 1
+CFLAG:(NAME_TO_CHARA("铃瑚")):1 = 1
+CFLAG:(NAME_TO_CHARA("清兰")):1 = 1
+CFLAG:(NAME_TO_CHARA("サグメ")):1 = 1
+
+
+;教授＋教授＆秘封连合
+;とりあえず巫女いるとこ选ぶか
+CITY_OWNER:GET_CITYNUMBER("梦幻遗迹") = 1
+CITY_OWNER:GET_CITYNUMBER("冈崎研究室") = 1
+
+CFLAG:(NAME_TO_CHARA("ちゆり")):1 = 1
+CFLAG:(NAME_TO_CHARA("梦美")):1 = 1
+CFLAG:(NAME_TO_CHARA("る～こと")):1 = 1
+CFLAG:(NAME_TO_CHARA("堇子")):1 = 1
+CFLAG:(NAME_TO_CHARA("莲子")):1 = 1
+CFLAG:(NAME_TO_CHARA("マエリベリー")):1 = 1
+;魔界
+;アリスちゃんいるし
+CITY_OWNER:GET_CITYNUMBER("最偏地") = 1
+CITY_OWNER:GET_CITYNUMBER("魔界庁") = 1
+CITY_OWNER:GET_CITYNUMBER("魔界大都会") = 1
+CITY_OWNER:GET_CITYNUMBER("魔界旅行会社") = 1
+
+CFLAG:(NAME_TO_CHARA("サラ")):1 = 1
+CFLAG:(NAME_TO_CHARA("ルイズ")):1 = 1
+CFLAG:(NAME_TO_CHARA("ユキ")):1 = 1
+CFLAG:(NAME_TO_CHARA("マイ")):1 = 1
+CFLAG:(NAME_TO_CHARA("梦子")):1 = 1
+CFLAG:(NAME_TO_CHARA("神绮")):1 = 1
+CFLAG:(NAME_TO_CHARA("ロリ糸")):1 = 1
+
+;--------湖の冰精派--------
+COUNTRY_BOSS:2 = GET_ID(NAME_TO_CHARA("チルノ"))
+COUNTRY_COLOR:2 = 0x00FFF7
+CITY_OWNER:GET_CITYNUMBER("雾之湖") = 2
+CITY_OWNER:GET_CITYNUMBER("雾之湖的湖畔") = 2
+CFLAG:(NAME_TO_CHARA("チルノ")):1 = 2
+CFLAG:(NAME_TO_CHARA("大妖精")):1 = 2
+
+;野良连合
+CITY_OWNER:GET_CITYNUMBER("迷途竹林西部") = 2
+CITY_OWNER:GET_CITYNUMBER("八目鳗小店") = 2
+CITY_OWNER:GET_CITYNUMBER("迷途竹林东部") = 2
+CITY_OWNER:GET_CITYNUMBER("迷途竹林南部") = 2
+CITY_OWNER:GET_CITYNUMBER("大蛤蟆之池") = 2
+
+CFLAG:(NAME_TO_CHARA("ルーミア")):1 = 2
+CFLAG:(NAME_TO_CHARA("リグル")):1 = 2
+CFLAG:(NAME_TO_CHARA("ミスティア")):1 = 2
+CFLAG:(NAME_TO_CHARA("エタニティラルバ")):1 = 2
+
+CFLAG:(NAME_TO_CHARA("レティ")):1 = 2
+CFLAG:(NAME_TO_CHARA("わかさぎ姬")):1 = 2
+CFLAG:(NAME_TO_CHARA("赤蛮奇")):1 = 2
+CFLAG:(NAME_TO_CHARA("影狼")):1 = 2
+CFLAG:(NAME_TO_CHARA("弁弁")):1 = 2
+CFLAG:(NAME_TO_CHARA("八桥")):1 = 2
+CFLAG:(NAME_TO_CHARA("雷鼓")):1 = 2
+CFLAG:(NAME_TO_CHARA("オレンジ")):1 = 2
+CFLAG:(NAME_TO_CHARA("朱鹭子")):1 = 2
+
+;天狗河童组
+;一番ネタになりそうな妖精
+CITY_OWNER:GET_CITYNUMBER("妖怪之山的山脚") = 2
+CITY_OWNER:GET_CITYNUMBER("妖怪之山山顶") = 2
+CITY_OWNER:GET_CITYNUMBER("妖怪之山的树海") = 2
+CITY_OWNER:GET_CITYNUMBER("无人踏入的溪谷") = 2
+CITY_OWNER:GET_CITYNUMBER("玄武之泽") = 2
+CITY_OWNER:GET_CITYNUMBER("九霄瀑布") = 2
+
+CFLAG:(NAME_TO_CHARA("文")):1 = 2
+CFLAG:(NAME_TO_CHARA("にとり")):1 = 2
+CFLAG:(NAME_TO_CHARA("椛")):1 = 2
+CFLAG:(NAME_TO_CHARA("はたて")):1 = 2
+;天子衣玖
+;情热的なのは魅力って言ってた
+CITY_OWNER:GET_CITYNUMBER("桃园") = 2
+CITY_OWNER:GET_CITYNUMBER("天人之都") = 2
+CITY_OWNER:GET_CITYNUMBER("有顶天") = 2
+CITY_OWNER:GET_CITYNUMBER("竜宫使者的专用宿舎") = 2
+CITY_OWNER:GET_CITYNUMBER("比那名居家屋敷") = 2
+
+CFLAG:(NAME_TO_CHARA("天子")):1 = 2
+CFLAG:(NAME_TO_CHARA("衣玖")):1 = 2
+;寺
+;一度说法闻きに来てくれたし
+CITY_OWNER:GET_CITYNUMBER("命莲寺") = 2
+CITY_OWNER:GET_CITYNUMBER("墓地") = 2
+CITY_OWNER:GET_CITYNUMBER("法界") = 2
+
+CFLAG:(NAME_TO_CHARA("响子")):1 = 2
+CFLAG:(NAME_TO_CHARA("ナズーリン")):1 = 2
+CFLAG:(NAME_TO_CHARA("小伞")):1 = 2
+CFLAG:(NAME_TO_CHARA("一轮")):1 = 2
+CFLAG:(NAME_TO_CHARA("云山")):1 = 2
+CFLAG:(NAME_TO_CHARA("水蜜")):1 = 2
+CFLAG:(NAME_TO_CHARA("星")):1 = 2
+CFLAG:(NAME_TO_CHARA("白莲")):1 = 2
+CFLAG:(NAME_TO_CHARA("マミゾウ")):1 = 2
+CFLAG:(NAME_TO_CHARA("ぬえ")):1 = 2
+
+;--------春告精派--------
+COUNTRY_BOSS:3 = GET_ID(NAME_TO_CHARA("リリーホワイト"))
+COUNTRY_COLOR:3 = 0xF5A9F2
+
+CFLAG:(NAME_TO_CHARA("リリーホワイト")):1 = 3
+CFLAG:(NAME_TO_CHARA("リリーブラック")):1 = 3
+;红魔&白玉
+;春を私たちだけのものにするのよ！みたいなノリ
+CITY_OWNER:GET_CITYNUMBER("红魔馆") = 3
+CITY_OWNER:GET_CITYNUMBER("地下图书馆") = 3
+CITY_OWNER:GET_CITYNUMBER("白玉楼") = 3
+CITY_OWNER:GET_CITYNUMBER("七千阶段") = 3
+CITY_OWNER:GET_CITYNUMBER("西行妖") = 3
+CITY_OWNER:GET_CITYNUMBER("廃洋馆") = 3
+CFLAG:(NAME_TO_CHARA("レミリア")):1 = 3
+CFLAG:(NAME_TO_CHARA("美铃")):1 = 3
+CFLAG:(NAME_TO_CHARA("咲夜")):1 = 3
+CFLAG:(NAME_TO_CHARA("小恶魔")):1 = 3
+CFLAG:(NAME_TO_CHARA("パチュリー")):1 = 3
+CFLAG:(NAME_TO_CHARA("フランドール")):1 = 3
+CFLAG:(NAME_TO_CHARA("幽幽子")):1 = 3
+CFLAG:(NAME_TO_CHARA("リリカ")):1 = 3
+CFLAG:(NAME_TO_CHARA("メルラン")):1 = 3
+CFLAG:(NAME_TO_CHARA("ルナサ")):1 = 3
+CFLAG:(NAME_TO_CHARA("妖忌")):1 = 3
+CFLAG:(NAME_TO_CHARA("レイラ")):1 = 3
+CFLAG:(NAME_TO_CHARA("カナ")):1 = 3
+CFLAG:(NAME_TO_CHARA("妖梦")):1 = 3
+CFLAG:(NAME_TO_CHARA("半灵")):1 = 3
+;神＋仙人＋人间
+;リリホワは人间に一番友好的な妖精
+CITY_OWNER:GET_CITYNUMBER("守矢神社") = 3
+CITY_OWNER:GET_CITYNUMBER("风神之湖") = 3
+CITY_OWNER:GET_CITYNUMBER("间歇泉地下中心") = 3
+CITY_OWNER:GET_CITYNUMBER("梦殿大祀庙") = 3
+CITY_OWNER:GET_CITYNUMBER("神灵庙") = 3
+CITY_OWNER:GET_CITYNUMBER("阿求屋敷") = 3
+CITY_OWNER:GET_CITYNUMBER("铃奈庵") = 3
+CITY_OWNER:GET_CITYNUMBER("人里住宅街") = 3
+CITY_OWNER:GET_CITYNUMBER("人间之里的田地") = 3
+CITY_OWNER:GET_CITYNUMBER("雾雨店") = 3
+CITY_OWNER:GET_CITYNUMBER("寺子屋") = 3
+CITY_OWNER:GET_CITYNUMBER("妹红宅") = 3
+
+CFLAG:(NAME_TO_CHARA("早苗")):1 = 3
+CFLAG:(NAME_TO_CHARA("诹访子")):1 =3
+CFLAG:(NAME_TO_CHARA("神奈子")):1 = 3
+CFLAG:(NAME_TO_CHARA("静叶")):1 = 3
+CFLAG:(NAME_TO_CHARA("穣子")):1 = 3
+CFLAG:(NAME_TO_CHARA("雏")):1 = 3
+CFLAG:(NAME_TO_CHARA("神子")):1 = 3
+CFLAG:(NAME_TO_CHARA("芳香")):1 = 3
+CFLAG:(NAME_TO_CHARA("青娥")):1 = 3
+CFLAG:(NAME_TO_CHARA("布都")):1 = 3
+CFLAG:(NAME_TO_CHARA("屠自古")):1 = 3
+CFLAG:(NAME_TO_CHARA("こころ")):1 = 3
+CFLAG:(NAME_TO_CHARA("慧音")):1 = 3
+CFLAG:(NAME_TO_CHARA("妹红")):1 = 3
+CFLAG:(NAME_TO_CHARA("阿求")):1 = 3
+CFLAG:(NAME_TO_CHARA("小铃")):1 = 3
+CFLAG:(NAME_TO_CHARA("小兔姬")):1 = 3
+CFLAG:(NAME_TO_CHARA("理香子")):1 = 3
+CFLAG:(NAME_TO_CHARA("エレン")):1 = 3
+
+;--------纯化妖精派--------
+COUNTRY_BOSS:4 = GET_ID(NAME_TO_CHARA("クラウンピース"))
+COUNTRY_COLOR:4 = 0xE1D200
+CITY_OWNER:GET_CITYNUMBER("静寂海") = 4
+CITY_OWNER:GET_CITYNUMBER("丰饶海") = 4
+CITY_OWNER:GET_CITYNUMBER("表之月面") = 4
+CFLAG:(NAME_TO_CHARA("クラウンピース")):1 = 4
+CFLAG:(NAME_TO_CHARA("纯狐")):1 = 4
+CFLAG:(NAME_TO_CHARA("ヘカーティア")):1 = 4
+
+;纯化ってスゲー
+CITY_OWNER:GET_CITYNUMBER("辉针城") = 4
+CITY_OWNER:GET_CITYNUMBER("无名之丘") = 4
+CFLAG:(NAME_TO_CHARA("正邪")):1 = 4
+CFLAG:(NAME_TO_CHARA("メディスン")):1 = 4
+
+;新旧地狱组
+;力こそ正义
+CITY_OWNER:GET_CITYNUMBER("彼岸") =4
+CITY_OWNER:GET_CITYNUMBER("是非曲直庁") = 4
+CITY_OWNER:GET_CITYNUMBER("渡船处") = 4
+CITY_OWNER:GET_CITYNUMBER("地灵殿") = 4
+CITY_OWNER:GET_CITYNUMBER("灼热地狱迹") = 4
+CITY_OWNER:GET_CITYNUMBER("旧都温泉街") = 4
+CITY_OWNER:GET_CITYNUMBER("旧都欢乐街") = 4
+CITY_OWNER:GET_CITYNUMBER("旧地狱街道") = 4
+CITY_OWNER:GET_CITYNUMBER("断绝渡者路途之桥") = 4
+CITY_OWNER:GET_CITYNUMBER("茨华仙的屋敷") = 4
+CITY_OWNER:GET_CITYNUMBER("无缘冢") = 4
+CITY_OWNER:GET_CITYNUMBER("转生之道") = 4
+CITY_OWNER:GET_CITYNUMBER("血池地狱") = 4
+CITY_OWNER:GET_CITYNUMBER("三途川") = 4
+
+CFLAG:(NAME_TO_CHARA("四季映姬")):1 = 4
+CFLAG:(NAME_TO_CHARA("小町")):1 = 4
+CFLAG:(NAME_TO_CHARA("さとり")):1 = 4
+CFLAG:(NAME_TO_CHARA("燐")):1 = 4
+CFLAG:(NAME_TO_CHARA("空")):1 = 4
+CFLAG:(NAME_TO_CHARA("こいし")):1 = 4
+CFLAG:(NAME_TO_CHARA("萃香")):1 = 4
+CFLAG:(NAME_TO_CHARA("华扇")):1 = 4
+CFLAG:(NAME_TO_CHARA("キスメ")):1 = 4
+CFLAG:(NAME_TO_CHARA("ヤマメ")):1 = 4
+CFLAG:(NAME_TO_CHARA("パルスィ")):1 = 4
+CFLAG:(NAME_TO_CHARA("勇仪")):1 = 4
+CFLAG:(NAME_TO_CHARA("矜羯罗")):1 = 4
+CFLAG:(NAME_TO_CHARA("菊理")):1 = 4
+CFLAG:(NAME_TO_CHARA("魔眼")):1 = 4
+;ゆうかりんランド
+;やっぱり纯化の力狙い
+CITY_OWNER:GET_CITYNUMBER("梦幻馆") = 4
+CITY_OWNER:GET_CITYNUMBER("梦幻门") = 4
+CITY_OWNER:GET_CITYNUMBER("梦幻界") = 4
+CITY_OWNER:GET_CITYNUMBER("太阳花田") = 4
+CITY_OWNER:GET_CITYNUMBER("里山之湖") = 4
+CFLAG:(NAME_TO_CHARA("梦月")):1 = 4
+CFLAG:(NAME_TO_CHARA("幻月")):1 = 4
+CFLAG:(NAME_TO_CHARA("幽香")):1 = 4
+CFLAG:(NAME_TO_CHARA("くるみ")):1 = 4
+CFLAG:(NAME_TO_CHARA("エリー")):1 = 4
+
+;魅魔样一味
+;魅魔样「星弹幕にきゃはは･･･お前绝对魔理沙だろ！！！」
+;明罗「さ、流石は魅魔样。そこに气付くとはまさに天才･･･(白目)」
+;里香「･･･(ボケ老人を见る目)」
+CITY_OWNER:GET_CITYNUMBER("灵魔殿") = 4
+CITY_OWNER:GET_CITYNUMBER("幻梦界") = 4
+CFLAG:(NAME_TO_CHARA("魅魔")):1 = 4
+CFLAG:(NAME_TO_CHARA("明罗")):1 = 4
+CFLAG:(NAME_TO_CHARA("里香")):1 = 4
+
+
+
+
+;指定されなかったキャラは放浪 「あなた」は除外（MASTER入れ替えたときに放浪するのを防ぐ）。
+FOR LOCAL:0, 1, CHARANUM
+	SIF CFLAG:(LOCAL:0):1 == 0  && CSTR:(LOCAL:0):99 != "あなた"
+		CFLAG:(LOCAL:0):特殊状态 = 特殊状态_放浪
+NEXT
+
+;兵力の初期配置
+CALL INIT_ARMY
+
+;无所属都市の兵数は经济の7.5%
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_OWNER:(LOCAL:0) == 0
+		CITY_SOLDIER:(LOCAL:0) = CITY_ECONOMY:(LOCAL:0) * 75 / 1000
+NEXT
+
+;■关系设定
+CALL SHARED_SETTING_RELATION
+
+
+

@@ -1,0 +1,383 @@
+﻿;================================================
+; 科技屏 #35｜特殊调查栏 · 内嵌二级
+; 技术：点条目直接进确认页，不再重开整张技术名单
+; 机构：变更负责人除外（保留角色选择器），研究共享/煽动叛乱/调查特殊势力都在屏内
+;================================================
+
+@科技栏_2_二级画(势力, 行序)
+#DIM 势力
+#DIM 行序
+#DIM 技术序
+#DIM 数
+#DIM 总页
+#DIM 序
+#DIM 国
+#DIM 状
+#DIM 我
+#DIMS 段
+#DIMS 状态
+#DIMS CONST 技术名 = "精子发电站", "触手・信标", "触手・戴森炮", "类星触陨", "矩阵奸脑", "与外部世界通信", "进行妖力研究"
+#DIMS CONST 机构名 = "变更负责人", "研究共享", "煽动叛乱", "调查特殊势力"
+
+我 = CFLAG:MASTER:所属
+
+;---- 标题：点栏名返回 ----
+IF 行序 == 1
+	CALL 科技_钮左("[特殊调查]", 科技_按钮_返回, 14)
+	IF 科技栏_二级类 == 1
+		段 = %科技_接(" > ", 技术名:(科技栏_上级项 - 1))%
+	ELSE
+		段 = %科技_接(" > ", 机构名:(科技栏_上级项 - 1))%
+	ENDIF
+	CALL 科技_格(段, 112)
+	RETURN 1
+ENDIF
+
+;---- 技术确认页 ----
+IF 科技栏_二级类 == 1
+	技术序 = 科技栏_上级项
+	状 = 科技栏_2_技术状态(技术序)
+	IF 行序 == 3
+		段 = %科技_接("状态：", 科技栏_2_状态文(100 + 技术序))%
+		CALL 科技_格(段, 126)
+	ELSEIF 行序 == 4
+		段 = %科技_接(科技_接(科技_接(科技_接("所需 ", TOSTR(科技栏_2_技术所需(技术序))), " 点　当前 "), TOSTR(RESEARCH_UNIVERSITY_POINT:我)), " 点")%
+		CALL 科技_格(段, 126)
+	ELSEIF 行序 >= 6 && 行序 <= 10
+		段 = %科技_接("前提：", 科技栏_2_前提(100 + 技术序))%
+		CALL 科技_格(段, 126)
+	ELSEIF 行序 == 28
+		IF 状 == 0
+			CALL 科技_钮左("[确定研究]", 30000 + 技术序, 18)
+		ELSE
+			SETCOLOR カラー_选择不可
+			段 = %科技_接("[不可研究]　", 科技栏_2_状态文(100 + 技术序))%
+			CALL 科技_格(段, 126)
+			RESETCOLOR
+		ENDIF
+	ELSE
+		CALL 科技_格("", 126)
+	ENDIF
+	RETURN 1
+ENDIF
+
+;---- 机构：研究共享 ----
+IF 科技栏_上级项 == 2
+	IF 行序 == 3
+		CALL 科技_格("支付 15 研究点：宗主国/从属国/永久同盟国 研究加速 +20 点", 126)
+	ELSEIF 行序 == 4
+		段 = %科技_接("当前研究点 ", TOSTR(RESEARCH_UNIVERSITY_POINT:我))%
+		CALL 科技_格(段, 126)
+	ELSEIF 行序 == 5
+		段 = %科技_接(科技_接("当前加速累计 ", TOSTR(RESEARCH_UNIVERSITY_BOOST:我)), " 点")%
+		CALL 科技_格(段, 126)
+	ELSEIF 行序 == 28
+		IF RESEARCH_UNIVERSITY_POINT:我 >= 15
+			CALL 科技_钮左("[支付 15 点]", 30002, 18)
+		ELSE
+			SETCOLOR カラー_选择不可
+			CALL 科技_格("[研究点不足]", 126)
+			RESETCOLOR
+		ENDIF
+	ELSE
+		CALL 科技_格("", 126)
+	ENDIF
+	RETURN 1
+ENDIF
+
+;---- 机构：煽动叛乱 / 调查特殊势力（国家列表）----
+数 = 科技栏_2_二级数()
+总页 = (数 + 12) / 13
+IF 总页 < 1
+	总页 = 1
+ENDIF
+
+IF 行序 == 3
+	IF 科技栏_上级项 == 3
+		CALL 科技_格("所需 50 研究点 + 10000 国库资金；成功后目标国独立为殖民地", 126)
+	ELSE
+		CALL 科技_格("所需 50 研究点；调查后可与其秘密外交", 126)
+	ENDIF
+ELSEIF 行序 >= 5 && 行序 <= 17
+	序 = 科技栏_二级页 * 13 + (行序 - 5)
+	IF 序 >= 数
+		CALL 科技_格("", 126)
+	ELSE
+		国 = 科技栏_2_二级第(序)
+		段 = %GET_COUNTRY_NAME(国)%
+		CALL 科技_钮格(段, 90, 20000 + 国)
+		IF 科技栏_上级项 == 3
+			CALL 科技_格(TOSTR(MONEY:我), 30)
+		ELSE
+			CALL 科技_格("可调查", 30)
+		ENDIF
+	ENDIF
+ELSEIF 行序 == 19
+	CALL 科技_格("", 60)
+	段 = %TOSTR(科技栏_二级页 + 1) + "/" + TOSTR(总页)%
+	CALL 科技_格(段, 20)
+	CALL 科技_钮左("[上页]", 6101, 8)
+	CALL 科技_钮左("[下页]", 6102, 8)
+ELSE
+	CALL 科技_格("", 126)
+ENDIF
+RETURN 1
+
+;-------------------------------------------------
+;列表：可叛乱国 / 可调查特殊势力
+;-------------------------------------------------
+@科技栏_2_二级数()
+#FUNCTION
+#DIM 国
+#DIM 数
+数 = 0
+IF 科技栏_二级类 == 1
+	RETURNF 0
+ENDIF
+IF 科技栏_上级项 == 3
+	FOR 国, 0, MAX_COUNTRY
+		IF IS_COUNTRY(国) && GET_RELATION(CFLAG:MASTER:所属, 国) == 0
+			数 ++
+		ENDIF
+	NEXT
+ELSEIF 科技栏_上级项 == 4
+	FOR 国, 0, MAX_COUNTRY
+		IF 科技栏_2_可调查SP(国)
+			数 ++
+		ENDIF
+	NEXT
+ENDIF
+RETURNF 数
+
+@科技栏_2_二级第(序)
+#FUNCTION
+#DIM 序
+#DIM 国
+#DIM 计
+计 = 0
+IF 科技栏_上级项 == 3
+	FOR 国, 0, MAX_COUNTRY
+		IF IS_COUNTRY(国) && GET_RELATION(CFLAG:MASTER:所属, 国) == 0
+			IF 计 == 序
+				RETURNF 国
+			ENDIF
+			计 ++
+		ENDIF
+	NEXT
+ELSEIF 科技栏_上级项 == 4
+	FOR 国, 0, MAX_COUNTRY
+		IF 科技栏_2_可调查SP(国)
+			IF 计 == 序
+				RETURNF 国
+			ENDIF
+			计 ++
+		ENDIF
+	NEXT
+ENDIF
+RETURNF -1
+
+@科技栏_2_可调查SP(国)
+#FUNCTION
+#DIM 国
+#DIM 我
+#DIM サ
+#DIM ホ
+#DIM 外
+#DIM 触
+IF !IS_SP_COUNTRY(国) || 国 <= 0
+	RETURNF 0
+ENDIF
+我 = CFLAG:MASTER:所属
+サ = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_サキュバス))
+ホ = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_ホフゴブリン))
+外 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_外来人))
+触 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_触手))
+IF 国 == サ
+	RETURNF RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:我:6 != 1 && !IS_SP_COUNTRY(我)
+ELSEIF 国 == ホ
+	RETURNF RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:我:2 != 1 && !IS_SP_COUNTRY(我)
+ELSEIF 国 == 外
+	RETURNF RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:我:3 != 1 && !IS_SP_COUNTRY(我)
+ELSEIF 国 == 触
+	RETURNF RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:我:4 != 1 && 我 != 触
+ENDIF
+RETURNF 0
+
+;-------------------------------------------------
+;二级点击
+;-------------------------------------------------
+@科技栏_2_二级点(势力, 结果)
+#DIM 势力
+#DIM 结果
+#DIM 数
+#DIM 总页
+#DIM 国
+IF 结果 == 6101
+	SIF 科技栏_二级页 > 0
+		科技栏_二级页 --
+	RETURN 1
+ELSEIF 结果 == 6102
+	数 = 科技栏_2_二级数()
+	总页 = (数 + 12) / 13
+	SIF 科技栏_二级页 < 总页 - 1
+		科技栏_二级页 ++
+	RETURN 1
+ELSEIF 结果 == 30002
+	CALL 科技栏_2_执行共享
+	科技栏_层 = 0
+	RETURN 1
+ELSEIF 结果 >= 30000 && 结果 < 30100
+	CALL 科技栏_2_执行技术(结果 - 30000)
+	科技栏_层 = 0
+	RETURN 1
+ELSEIF 结果 >= 20000 && 结果 < 21000
+	国 = 结果 - 20000
+	IF 科技栏_上级项 == 3
+		CALL 科技栏_2_执行叛乱(国)
+	ELSEIF 科技栏_上级项 == 4
+		CALL 科技栏_2_执行调查(国)
+	ENDIF
+	科技栏_层 = 0
+	RETURN 1
+ENDIF
+RETURN 1
+
+;-------------------------------------------------
+;执行：特殊技术
+;-------------------------------------------------
+@科技栏_2_执行技术(技术序)
+#DIM 技术序
+#DIM 我
+我 = CFLAG:MASTER:所属
+IF 科技栏_2_技术状态(技术序) != 0
+	RETURN 0
+ENDIF
+IF 技术序 <= 5
+	RESEARCH_UNIVERSITY_POINT:我 -= 科技栏_2_技术所需(技术序)
+	RESEARCH_UNIVERSITY_CAN_KNOWLEDGE_SP:我:(3 + 技术序) = 1
+	RETURN 1
+ENDIF
+IF 技术序 == 6
+	SIF SP_COUNTRY_RANK:特殊势力_外来人 <= 0
+		SP_COUNTRY_RANK:特殊势力_外来人 = 3
+	CALL GAIRAI_RISE
+	RETURN 1
+ENDIF
+IF 技术序 == 7
+	SIF SP_COUNTRY_RANK:特殊势力_触手 <= 0
+		SP_COUNTRY_RANK:特殊势力_触手 = 3
+	CALL TENTACLE_RISE
+	RETURN 1
+ENDIF
+RETURN 0
+
+;-------------------------------------------------
+;执行：研究共享
+;-------------------------------------------------
+@科技栏_2_执行共享
+#DIM 我
+#DIM 连邦ナンバー
+#DIM 共有对象
+#DIM 连邦构成国, MAX_COUNTRY
+我 = CFLAG:MASTER:所属
+IF RESEARCH_UNIVERSITY_POINT:我 < 15
+	RETURN 0
+ENDIF
+RESEARCH_UNIVERSITY_POINT:我 -= 15
+RESEARCH_UNIVERSITY_BOOST:我 += 20
+VARSET 连邦构成国
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == 我 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == 我
+			连邦ナンバー = LOCAL:0
+			BREAK
+		ENDIF
+	NEXT
+NEXT
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0) = 1
+	ELSEIF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1) = 1
+	ENDIF
+NEXT
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF 连邦构成国:(LOCAL:0) == 1 && LOCAL:0 != 我
+		共有对象 = LOCAL:0
+		RESEARCH_UNIVERSITY_BOOST:共有对象 += 20
+	ENDIF
+NEXT
+RETURN 1
+
+;-------------------------------------------------
+;执行：调查特殊势力
+;-------------------------------------------------
+@科技栏_2_执行调查(国)
+#DIM 国
+#DIM 我
+#DIM サ
+#DIM ホ
+#DIM 外
+#DIM 触
+我 = CFLAG:MASTER:所属
+IF RESEARCH_UNIVERSITY_POINT:我 < 50
+	RETURN 0
+ENDIF
+サ = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_サキュバス))
+ホ = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_ホフゴブリン))
+外 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_外来人))
+触 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_触手))
+IF 国 == サ
+	RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:我:6 = 1
+ELSEIF 国 == ホ
+	RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:我:2 = 1
+ELSEIF 国 == 外
+	RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:我:3 = 1
+ELSEIF 国 == 触
+	RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:我:4 = 1
+ELSE
+	RETURN 0
+ENDIF
+RESEARCH_UNIVERSITY_POINT:我 -= 50
+RETURN 1
+
+;-------------------------------------------------
+;执行：煽动叛乱
+;-------------------------------------------------
+@科技栏_2_执行叛乱(国)
+#DIM 国
+#DIM 我
+#DIM 对象势力名
+#DIM 支援对象
+#DIM 独立成功判定
+我 = CFLAG:MASTER:所属
+IF RESEARCH_UNIVERSITY_POINT:我 < 50 || MONEY:我 < 10000
+	RETURN 0
+ENDIF
+CALL TMP_REFRESH_TREATY_COUNT
+CALL TMP_CREATE_COUNTRY_BOSS_MAP
+CALL TMP_CREATE_UNION_TARGET_MAP
+CALL TMP_PREPARE_CHARA_STARS_CACHED
+CALL TMP_PREPARE_COUNTRY_STARS
+对象势力名 = GET_COUNTRY_BOSS(国)
+INDEPENDENCE_university = 国
+CALL SELECT_CHARA_RANDOM("university_INDEPENDENCE_support", "SLG_RANDOM_INDEPENDENCE")
+支援对象 = RESULT
+IF 支援对象 == -1
+	RETURN 0
+ENDIF
+CALL ASK_YN()
+IF RESULT == 1
+	RETURN 0
+ENDIF
+CALL NPC_INDEPENDENCE(支援对象)
+独立成功判定 = RESULT
+IF 独立成功判定 == -1
+	RETURN 0
+ENDIF
+CALL DIPLOMACY_IMPROVE_RELATION(CFLAG:支援对象:所属, 6666)
+RESEARCH_UNIVERSITY_POINT:我 -= 50
+MONEY:我 -= 10000
+CALL CHANGE_RELATION_C_TO_C(国, 我, -200, 600)
+CALL SET_FAVOR(国, 我, -5333)
+RETURN 1

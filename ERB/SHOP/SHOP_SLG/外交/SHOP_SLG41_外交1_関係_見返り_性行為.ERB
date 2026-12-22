@@ -1,0 +1,432 @@
+﻿;-------------------------------------------------
+;性的行为の要求の处理
+;ARG:0は相手の势力番号、ARG:1は要求の重さ。要求を饮むと1、断ると0を返す
+;-------------------------------------------------
+@DIPLOMACY_REQUESTED_SEX(ARG:0, ARG:1)
+;自国・相手势力の君主のキャラ番号をそれぞれ取得
+LOCAL:4 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+LOCAL:5 = GET_COUNTRY_BOSS(ARG:0)
+
+;常に主人公が对象
+IF CONFIG:307 == 1
+	LOCAL:6 = MASTER
+;常に君主が对象
+ELSEIF CONFIG:307 == 2
+	LOCAL:6 = LOCAL:4
+;对象が状况によって变化
+ELSE
+	;对象キャラ判定值。正なら君主、负なら主人公が要求の对象になる
+	LOCAL:10 = 0
+
+	;●对象キャラの决定(君主 or 主人公)
+	;君主に对するイメージが恶いほど君主を辱める方向に倾く
+	IF REL_LIKE:(LOCAL:5):(LOCAL:4) >= 800
+		LOCAL:10 -= 20
+	ELSEIF REL_LIKE:(LOCAL:5):(LOCAL:4) >= 300
+		LOCAL:10 -= 10
+	ENDIF
+	IF REL_HATE:(LOCAL:5):(LOCAL:4) >= 800
+		LOCAL:10 += 30
+	ELSEIF REL_HATE:(LOCAL:5):(LOCAL:4) >= 300
+		LOCAL:10 += 15
+	ENDIF
+
+	;主人公との关系の深さに应じて主人公の奉仕を求める方に倾く
+	IF TALENT:(LOCAL:5):亲爱
+		LOCAL:10 -= 40
+	ELSEIF TALENT:(LOCAL:5):恋慕
+		LOCAL:10 -= 20
+	ELSEIF TALENT:(LOCAL:5):恋人
+		LOCAL:10 -= 10
+	ELSEIF TALENT:(LOCAL:5):亲友
+		LOCAL:10 += 20
+	ELSEIF CFLAG:(LOCAL:5):2 >= 500
+		LOCAL:10 -= 5
+	ENDIF
+
+	;性别による判定
+	IF IS_MALE(LOCAL:5)
+		SIF IS_FEMALE(MASTER)
+			LOCAL:10 -= 10
+		SIF IS_FEMALE(LOCAL:4)
+			LOCAL:10 += 10
+	ENDIF
+
+	IF IS_FEMALE(LOCAL:5)
+		SIF IS_MALE(MASTER)
+			LOCAL:10 -= 10
+		SIF IS_MALE(LOCAL:4)
+			LOCAL:10 += 10
+	ENDIF
+
+	IF LOCAL:10 >= 0
+		LOCAL:6 = LOCAL:4
+	ELSE
+		LOCAL:6 = MASTER
+	ENDIF
+ENDIF
+
+;●内容の决定(接吻、足舐め、口交・乳交・舐阴)
+LOCAL:11 = 0
+LOCAL:12 = 0
+
+SIF TALENT:(LOCAL:5):坦率
+	LOCAL:12 += 10
+SIF TALENT:(LOCAL:5):胆怯
+	LOCAL:12 += 10
+SIF TALENT:(LOCAL:5):贞操观念
+	LOCAL:12 += 10
+SIF TALENT:(LOCAL:5):不在乎贞操
+	LOCAL:12 -= 10
+SIF TALENT:(LOCAL:5):傲慢
+	LOCAL:11 += 10
+SIF TALENT:(LOCAL:5):自尊心高
+	LOCAL:11 += 10
+
+IF GETBIT(TALENT:(LOCAL:5):淫乱系, 素质_淫乱_サド)
+	LOCAL:11 += 20
+ELSEIF GETBIT(TALENT:(LOCAL:5):淫乱系, 素质_淫乱_マゾ)
+	LOCAL:11 -= 20
+ELSEIF ABL:(LOCAL:5):主导度Ｕ >= 500
+	LOCAL:11 += 15
+ELSEIF ABL:(LOCAL:5):主导度Ｕ >= 300
+	LOCAL:11 += 10
+ELSEIF ABL:(LOCAL:5):主导度Ｕ >= 100
+	LOCAL:11 += 5
+ELSEIF ABL:(LOCAL:5):主导度Ｕ > -100
+	LOCAL:11 += 0
+ELSEIF ABL:(LOCAL:5):主导度Ｕ > -300
+	LOCAL:11 -= 5
+ELSEIF ABL:(LOCAL:5):主导度Ｕ > -500
+	LOCAL:11 -= 10
+ELSE
+	LOCAL:11 -= 15
+ENDIF
+
+IF ABL:(LOCAL:5):倒错度 >= 800
+	LOCAL:12 -= 15
+ELSEIF ABL:(LOCAL:5):倒错度 >= 500
+	LOCAL:12 -= 10
+ELSEIF ABL:(LOCAL:5):倒错度 >= 300
+	LOCAL:12 -= 5
+ENDIF
+
+IF ARG:1 == 1
+	LOCAL:12 -= 10
+ELSEIF ARG:1 == 2
+	LOCAL:12 -= 20
+ENDIF
+
+IF LOCAL:12 >= 5 && LOCAL:6 == MASTER
+	LOCAL:15 = 0
+ELSEIF LOCAL:11 >= 15 && RAND:2
+	LOCAL:15 = 1
+ELSEIF LOCAL:12 <= -15 && RAND:2
+	LOCAL:15 = 2
+ELSEIF !RAND:3
+	IF RAND:2 && (HAS_PENIS(LOCAL:6) && HAS_VAGINA(LOCAL:5)) || (HAS_VAGINA(LOCAL:6) && HAS_PENIS(LOCAL:5))
+		LOCAL:15 = 30
+	ELSE
+		LOCAL:15 = 50
+	ENDIF
+ELSEIF HAS_PENIS(LOCAL:5)
+	LOCAL:15 = 10
+	IF RAND:3 >= 1
+		LOCAL:15 = 11
+	ENDIF
+ELSE
+	LOCAL:15 = 20
+ENDIF
+
+SELECTCASE LOCAL:15
+	CASE 0
+		PRINTFORML %ANAME(LOCAL:5)%对%ANAME(LOCAL:6)%、提出了当场接吻的要求
+	CASE 1
+		PRINTFORML %ANAME(LOCAL:5)%对%ANAME(LOCAL:6)%、提出了当场舐自己足的要求
+	CASE 2
+		PRINTFORML %ANAME(LOCAL:5)%对%ANAME(LOCAL:6)%、提出了当场自慰的要求
+	CASE 10
+		PRINTFORML %ANAME(LOCAL:5)%对%ANAME(LOCAL:6)%、提出了帮自己口交的要求
+	CASE 11
+		PRINTFORML %ANAME(LOCAL:5)%对%ANAME(LOCAL:6)%、提出了帮自己乳交的要求
+	CASE 20
+		PRINTFORML %ANAME(LOCAL:5)%对%ANAME(LOCAL:6)%、提出了对自己舐阴奉仕的要求
+	CASE 30
+		PRINTFORML %ANAME(LOCAL:5)%对%ANAME(LOCAL:6)%、提出了当一夜%ANAME(LOCAL:5)%的慰安妇的要求
+	CASE 50
+		PRINTFORML %ANAME(LOCAL:5)%对%ANAME(LOCAL:6)%、提出了让她和士兵们做爱的要求
+ENDSELECT
+
+CALL ASK_YN("接受", "拒绝")
+IF RESULT == 1
+	RETURN 0
+ENDIF
+
+IF LOCAL:6 != MASTER
+	PRINTFORMW %ANAME(MASTER)%说服了%ANAME(LOCAL:6)%接受了这个要求…
+	PRINTL
+ENDIF
+
+SELECTCASE LOCAL:15
+	CASE 0
+		IF LOCAL:11 >= 20
+			PRINTFORML %ANAME(LOCAL:6)%按照要求吻上了%ANAME(LOCAL:5)%的嘴唇、%ANAME(LOCAL:5)%把手放到了%ANAME(LOCAL:6)%的脑后
+			PRINTFORMW 伸出了舌头贪婪地在%ANAME(LOCAL:6)%的口中来回舐着
+			PRINTFORMW 呼吸困难的%ANAME(LOCAL:6)%想要逃开、但是被%ANAME(LOCAL:5)%紧紧抱住了头而无法逃脱
+			PRINTFORMW 之后%ANAME(LOCAL:5)%还没有满足、%ANAME(LOCAL:6)%持续被%ANAME(LOCAL:5)%紧抱着没完没了地接吻
+		ELSE
+			PRINTFORML %ANAME(LOCAL:6)%按照要求吻上了%ANAME(LOCAL:5)%的嘴唇、%ANAME(LOCAL:5)%直接把舌头伸入了%ANAME(LOCAL:6)%的口中
+			PRINTFORMW 诱使着%ANAME(LOCAL:6)%的舌头缠绕上来
+			PRINTFORMW %ANAME(LOCAL:6)%在%ANAME(LOCAL:5)%的催促下、自己把舌头缠了上去进行着深吻
+			PRINTFORMW 当%ANAME(LOCAL:6)%把嘴唇离开的时候、%ANAME(LOCAL:5)%用完全没有满足的表情要求着继续接吻
+			PRINTFORMW 之后%ANAME(LOCAL:5)%还没有满足、%ANAME(LOCAL:6)%在%ANAME(LOCAL:5)%强行要求下没完没了地接着吻
+		ENDIF
+		IF LOCAL:6 == MASTER && (TALENT:(LOCAL:4):恋慕 || TALENT:(LOCAL:4):恋人)
+			PRINTL
+			PRINTFORMW 感觉到背部传来一股寒气回了头、%ANAME(LOCAL:4)%正恶狠狠的瞪着%ANAME(LOCAL:6)%
+			PRINTFORMW 不顾正流着冷汗的%ANAME(LOCAL:6)%的感受、%ANAME(LOCAL:5)%愉快地笑了出来
+			PALAM:(LOCAL:4):怒主 += 5000
+		ENDIF
+		PRINTL
+
+		PRINTFORML <%ANAME(LOCAL:6)%>
+		CALL PRINT_ADD_EXP(LOCAL:6, "接吻经验", 3)
+		CALL TRAIN_AUTO_ABLUP(LOCAL:6)
+		PRINTL
+
+		PRINTFORML <%ANAME(LOCAL:5)%>
+		CALL PRINT_ADD_EXP(LOCAL:5, "接吻经验", 3)
+		CALL TRAIN_AUTO_ABLUP(LOCAL:5)
+		PRINTL
+
+		PRINTFORMW ………………
+
+	CASE 1
+		PRINTFORMW %ANAME(LOCAL:5)%当场让%ANAME(LOCAL:6)%在自己面前跪下、脱掉鞋子把充满气味的脚压到了%ANAME(LOCAL:6)%的鼻子下
+		PRINTFORMW 对着因为气味转过脸去的%ANAME(LOCAL:6)%、%ANAME(LOCAL:5)%发出了开始舐的命令
+		PRINTFORMW %ANAME(LOCAL:6)%不得已、只能张开嘴巴开始舐着%ANAME(LOCAL:5)%的脚
+		PRINTFORMW 看着一般忍耐着气味一般拼命奉仕的%ANAME(LOCAL:6)%的身姿、%ANAME(LOCAL:5)%露出了满足的笑容
+		PRINTFORMW ………………
+
+	CASE 2
+		IF HAS_PENIS(LOCAL:6)
+			PRINTFORMW %ANAME(LOCAL:5)%、命令着%ANAME(LOCAL:6)%先把衣服全部脱光
+			PRINTFORMW %ANAME(LOCAL:6)%不得已、在%ANAME(LOCAL:5)%及其部下的注视下脱去了衣服暴露了裸体
+			IF LOCAL:6 != MASTER && ABL:(LOCAL:6):欲望 < 3
+				PRINTFORMW %ANAME(LOCAL:6)%忍耐着耻辱、握着自己的肉棒、开始前后撸动
+				PRINTFORML 听着%ANAME(LOCAL:5)%及其部下在一边发出的笑声、
+				PRINTFORMW %ANAME(LOCAL:6)%眼睛只看着自己的肉棒持续撸动着…
+				PRINTFORMW 之后、到达绝顶的%ANAME(LOCAL:6)%的肉棒、射出大量的精液落在了地上
+				PRINTFORMW 看着呼吸慌乱、因为快感和屈辱颤抖着的%ANAME(LOCAL:6)%、%ANAME(LOCAL:5)%露出了满足的笑容
+				PALAM:(LOCAL:6):怒外 += 5000
+			ELSE
+				IF ABL:(LOCAL:6):露出 >= 3
+					PRINTFORMW %ANAME(LOCAL:6)%因为羞耻变得兴奋、握着自己的肉棒、开始激烈地前后撸动
+				ELSE
+					PRINTFORMW %ANAME(LOCAL:6)%握住自己的肉棒、开始慢慢地前后撸动
+				ENDIF
+				PRINTFORMW 在%ANAME(LOCAL:6)%摩擦着自己肉棒的时候、周围响起了%ANAME(LOCAL:5)%及其部下发出的笑声、
+				PRINTFORMW 之后、%ANAME(LOCAL:6)%到达了绝顶、肉棒射出了大量精液落在了地上
+				PRINTFORMW 看着呼吸慌乱因为快感颤抖着的%ANAME(LOCAL:6)%、%ANAME(LOCAL:5)%露出了满足的笑容
+			ENDIF
+			PRINTL
+			CALL FUCK(LOCAL:6, "露出, 自慰, 射精, 性技, 欲望")
+		ELSE
+			PRINTFORMW %ANAME(LOCAL:5)%、命令着%ANAME(LOCAL:6)%先把衣服全部脱光
+			PRINTFORMW %ANAME(LOCAL:6)%不得已、在%ANAME(LOCAL:5)%及其部下的注视下脱去了衣服暴露了裸体
+			IF LOCAL:6 != MASTER && ABL:(LOCAL:6):欲望 < 3
+				PRINTFORMW %ANAME(LOCAL:6)%忍耐着羞耻、开始用手指责弄自己的私处
+				PRINTFORMW 听着%ANAME(LOCAL:5)%及其部下在一边发出的笑声、
+				PRINTFORMW %ANAME(LOCAL:6)%眼角含泪拼命的继续抚慰着自己的身体…
+				PRINTFORMW 之后、%ANAME(LOCAL:6)%漏出了娇喘声、微颤着高潮了
+				PRINTFORMW 看着呼吸慌乱、露出空虚的目光因为快感的余韵而颤抖着的%ANAME(LOCAL:6)%、%ANAME(LOCAL:5)%露出了满足的笑容
+				PALAM:(LOCAL:6):怒外 += 5000
+			ELSE
+				IF ABL:(LOCAL:6):露出 >= 3
+					PRINTFORMW %ANAME(LOCAL:6)%因羞耻变得兴奋、开始用手指责弄自己的私处
+				ELSE
+					PRINTFORMW %ANAME(LOCAL:6)%忍耐着羞耻、开始用手指责弄自己的私处
+				ENDIF
+				PRINTFORMW 听着%ANAME(LOCAL:5)%及其部下发出的笑声、
+				PRINTFORMW 过度的羞耻让%ANAME(LOCAL:6)%的身体自然的发热了…
+				PRINTFORMW 之后、%ANAME(LOCAL:6)%漏出了娇喘声、在众目睽睽之下颤抖着高潮了
+				PRINTFORMW 看着呼吸慌乱因为快感的余韵颤抖着的%ANAME(LOCAL:6)%、%ANAME(LOCAL:5)%露出了满足的笑容
+			ENDIF
+			CALL FUCK(LOCAL:6, "欲望, 自慰, Ｃ, Ｂ, 露出, 性技")
+		ENDIF
+		PRINTL
+		PRINTFORMW ………………
+
+	CASE 10
+		PRINTFORMW %ANAME(LOCAL:6)%进入了%ANAME(LOCAL:5)%的私人房间…
+		PRINTFORMW ………………
+		PRINTFORMW %ANAME(LOCAL:5)%在床铺边坐下、让%ANAME(LOCAL:6)%跪在自己眼前
+		PRINTFORMW %ANAME(LOCAL:5)%从衣服里掏出了肉棒、命令%ANAME(LOCAL:6)%用舐的方式让自己满足
+		IF LOCAL:6 != MASTER && ABL:(LOCAL:6):欲望 < 3
+			PRINTFORMW %ANAME(LOCAL:6)%有些不知所措、于是%ANAME(LOCAL:5)%抓着%ANAME(LOCAL:6)%的头、强行把肉棒插入了口中
+			PRINTFORMW 为了让痛苦呻吟的%ANAME(LOCAL:6)%反省、%ANAME(LOCAL:5)%多次把肉棒插入了喉咙深处
+			PRINTFORMW 之后%ANAME(LOCAL:5)%把肉棒插入到喉咙深处直接射精了、被呛到的%ANAME(LOCAL:6)%激烈的咳嗽着
+			PALAM:(LOCAL:6):怒外 += 5000
+		ELSE
+			PRINTFORMW %ANAME(LOCAL:6)%用舌头缠绕着%ANAME(LOCAL:5)%的肉棒、%ANAME(LOCAL:5)%带着满足的表情抚摸着%ANAME(LOCAL:6)%的头
+			PRINTFORMW 之后到达极限的%ANAME(LOCAL:5)%抓住了%ANAME(LOCAL:6)%的头、强行把肉棒插入了%ANAME(LOCAL:6)%的口中在里面射精了
+			IF ABL:(LOCAL:6):精爱 >= 2
+				PRINTFORMW 被命令着一滴不剩的喝干浄的%ANAME(LOCAL:6)%、因为精液散发的气味恍惚着把%ANAME(LOCAL:5)%的精液喝了下去
+			ELSE
+				PRINTFORMW 被命令着一滴不剩的喝干浄的%ANAME(LOCAL:6)%、忍耐着精液散发的气味把%ANAME(LOCAL:5)%的精液喝了下去
+			ENDIF
+		ENDIF
+		PRINTL
+		CALL FUCK(LOCAL:5, "Ｃ, 欲望, 射精")
+		CALL FUCK(LOCAL:6, "欲望, 奉仕, 性技, 精爱, 口淫", "接吻丧失, 口内射精", 0, @"%ANAME(LOCAL:5)%的肉棒", "", "", "为了维持外交关系的和奸")
+		PRINTFORMW ………………
+
+	CASE 11
+		PRINTFORMW %ANAME(LOCAL:6)%进入了%ANAME(LOCAL:5)%的私人房间…
+		PRINTFORMW ………………
+		PRINTFORMW %ANAME(LOCAL:5)%在床铺边坐下、让%ANAME(LOCAL:6)%跪在自己眼前
+		PRINTFORMW %ANAME(LOCAL:5)%从衣服里掏出了肉棒、命令%ANAME(LOCAL:6)%用胸部让自己满足
+		IF LOCAL:6 != MASTER && ABL:(LOCAL:6):欲望 < 3
+			;胸が普通サイズ以上
+			IF GET_BUSTSIZE(LOCAL:6) >= 0
+				PRINTFORMW %ANAME(LOCAL:6)%有些不知所措、于是%ANAME(LOCAL:5)%推倒了%ANAME(LOCAL:6)%、强行把肉棒插入了乳沟中
+				PRINTFORMW 胸部被大力抓住的%ANAME(LOCAL:6)%痛苦的呻吟着、但是%ANAME(LOCAL:5)%毫不在意继续用肉棒在%ANAME(LOCAL:6)%的乳沟中抽插
+				PRINTFORMW 之后被到达极限的%ANAME(LOCAL:5)%把大量的白浊液射在脸上、%ANAME(LOCAL:6)%因为厌恶感和屈辱流下了泪水
+			;贫乳以下
+			ELSE
+				PRINTFORMW %ANAME(LOCAL:6)%有些不知所措、于是%ANAME(LOCAL:5)%推倒了%ANAME(LOCAL:6)%、开始强行用肉棒摩擦着胸部
+				PRINTFORMW 胸部被强行压住摩擦让%ANAME(LOCAL:6)%痛苦的呻吟着、但是%ANAME(LOCAL:5)%毫不在意继续用肉棒使用着%ANAME(LOCAL:6)%的胸部
+				PRINTFORMW 之后被到达极限的%ANAME(LOCAL:5)%把大量的白浊液射在脸上、%ANAME(LOCAL:6)%因为厌恶感和屈辱流下了泪水
+			ENDIF
+			PALAM:(LOCAL:6):怒外 += 5000
+			PRINTL
+		ELSE
+			;胸が普通サイズ以上
+			IF GET_BUSTSIZE(LOCAL:6) >= 0
+				PRINTFORML %ANAME(LOCAL:6)%就像说得那样用胸部夹住%ANAME(LOCAL:5)%的肉棒摩擦着、
+				PRINTFORMW %ANAME(LOCAL:5)%露出邪恶的笑容掐住%ANAME(LOCAL:6)%的乳头往上拉
+				PRINTFORMW %ANAME(LOCAL:6)%没有抵抗、忍耐着乳头传来的快感拼命的摇动着胸部继续奉仕着%ANAME(LOCAL:5)%的肉棒
+			;贫乳以下
+			ELSE
+				PRINTFORML %ANAME(LOCAL:6)%就像说得那样用贫瘠的胸部摩擦着%ANAME(LOCAL:5)%的肉棒、
+				PRINTFORMW %ANAME(LOCAL:5)%露出邪恶的笑容反复揉捏着%ANAME(LOCAL:6)%的乳头
+				PRINTFORMW %ANAME(LOCAL:6)%没有抵抗、忍耐着乳头传来的快感拼命用胸部摩擦着%ANAME(LOCAL:5)%的肉棒继续奉仕着
+			ENDIF
+			PRINTFORML 不久之后被达到极限的%ANAME(LOCAL:5)%把白浊液射到了脸上
+			IF TALENT:(LOCAL:6):母乳体质
+				PRINTFORMW %ANAME(LOCAL:6)%的乳头挺立着、颤抖着身体从那喷出了大量的母乳
+			ELSE
+				PRINTFORMW %ANAME(LOCAL:6)%挺立的乳头和身体一样颤抖着
+			ENDIF
+			PRINTL
+		ENDIF
+		CALL FUCK(LOCAL:5, "Ｃ, 欲望, 射精")
+		CALL FUCK(LOCAL:6, "欲望, 奉仕, 性技, 精爱, Ｂ")
+		PRINTL
+		PRINTFORMW ………………
+
+	CASE 20
+		PRINTFORMW %ANAME(LOCAL:6)%进入了%ANAME(LOCAL:5)%的私人房间…
+		PRINTFORMW ………………
+		PRINTFORMW %ANAME(LOCAL:5)%在床铺边坐下、让%ANAME(LOCAL:6)%跪在自己眼前
+		PRINTFORMW %ANAME(LOCAL:5)%张开双腿、命令着%ANAME(LOCAL:6)%一直舐到她满足为止
+		IF LOCAL:6 != MASTER && ABL:(LOCAL:6):欲望 < 3
+			PRINTFORMW %ANAME(LOCAL:6)%有些不知所措、于是%ANAME(LOCAL:5)%抓住%ANAME(LOCAL:6)%的头、强行压在了自己下体上
+			PRINTFORMW 简直就像是用脸在自慰一样、让%ANAME(LOCAL:6)%发出了痛苦的呻吟
+			PALAM:(LOCAL:6):怒外 += 5000
+		ELSE
+			PRINTFORMW %ANAME(LOCAL:6)%伸出舌头开始奉仕、兴奋起来的%ANAME(LOCAL:5)%抓住了%ANAME(LOCAL:6)%的头、强行压在了股间
+			PRINTFORMW %ANAME(LOCAL:6)%的脸上沾满了%ANAME(LOCAL:5)%的爱液、在%ANAME(LOCAL:5)%满足以前持续的奉仕着
+		ENDIF
+		PRINTL
+
+		CALL FUCK(LOCAL:5, "Ｃ, 欲望")
+		CALL FUCK(LOCAL:6, "欲望, 奉仕, 性技, 精爱, 口淫", "接吻丧失", 0, @"%ANAME(LOCAL:5)%的阴唇", "", "", "为了维持外交关系的和奸")
+
+		PRINTFORMW ………………
+	CASE 30
+		IF HAS_PENIS(LOCAL:5) && HAS_VAGINA(LOCAL:6)
+			PRINTFORML %ANAME(LOCAL:5)%马上、脱掉了%ANAME(LOCAL:6)%的衣服、也脱掉了自己的衣服
+			PRINTFORML %ANAME(LOCAL:5)%的肉棒、期待着快感很快就勃起了……
+			SELECTCASE RAND:7
+				CASE 0
+					PRINTFORML %ANAME(LOCAL:5)%、让%ANAME(LOCAL:6)%四肢着地趴着、从后面插入了小穴
+				CASE 1
+					PRINTFORML %ANAME(LOCAL:5)%、让%ANAME(LOCAL:6)%仰躺着、压在上面插进了小穴
+				CASE 2
+					PRINTFORML %ANAME(LOCAL:5)%、让%ANAME(LOCAL:6)%扶着墙翘起屁股、从后面插入了小穴
+				CASE 3
+					PRINTFORML %ANAME(LOCAL:5)%、抱住%ANAME(LOCAL:6)%、就这样站着插入了小穴
+				CASE 4
+					PRINTFORML %ANAME(LOCAL:5)%坐了下来、让%ANAME(LOCAL:6)%对着她跨坐上来、在下面往上顶着腰
+				CASE 5
+					PRINTFORML %ANAME(LOCAL:5)%坐了下来、让%ANAME(LOCAL:6)%背对着她跨坐上来、在下面往上顶着腰
+				CASE 6
+					PRINTFORML %ANAME(LOCAL:5)%仰着躺了下去、让%ANAME(LOCAL:6)%跨坐在自己身上、扭动着自己的腰
+			ENDSELECT
+			PRINTFORML 不久之后%ANAME(LOCAL:5)%、在%ANAME(LOCAL:6)%的腔内直接射精了
+			PRINTFORML 从拔出肉棒后的小穴内、滴下了白色的粘糊液体……
+
+			PRINTL
+			CALL FUCK(LOCAL:5, "Ｃ, 欲望, 性交, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(LOCAL:6)%的膣道", "为了维持外交关系的和奸")
+			CALL FUCK(LOCAL:6, "欲望, 奉仕, 性交, 精爱, Ｖ, 苦痛快乐, 被虐, Ｖ性交", "处女丧失, 膣内射精", GET_ID(LOCAL:5), "", ANAME(LOCAL:5), "", "为了维持外交关系的和奸")
+
+			PRINTFORMW ………………
+		ELSEIF HAS_PENIS(LOCAL:6) && HAS_VAGINA(LOCAL:5)
+			PRINTFORML %ANAME(LOCAL:5)%马上、脱掉了%ANAME(LOCAL:6)%的衣服、也脱掉了自己的衣服
+			PRINTFORML %ANAME(LOCAL:6)%腿间的肉棒、期待着快感很快就勃起了……
+			PRINTFORML %ANAME(LOCAL:5)%非常期待的样子、伸出舌头舔了舔嘴唇
+			SELECTCASE RAND:7
+				CASE 0
+					PRINTFORML %ANAME(LOCAL:5)%自己把屁股对着%ANAME(LOCAL:6)%、摇着腰央求着做爱
+				CASE 1
+					PRINTFORML %ANAME(LOCAL:5)%自己仰躺在地上、用食指掰开了秘缝央求着做爱
+				CASE 2
+					PRINTFORML %ANAME(LOCAL:5)%自己扶住墙对%ANAME(LOCAL:6)%翘起屁股、央求着被从后面插入小穴
+				CASE 3
+					PRINTFORML %ANAME(LOCAL:5)%抱住了%ANAME(LOCAL:6)%、以站立的姿势命令对方开始侵犯自己
+				CASE 4
+					PRINTFORML %ANAME(LOCAL:5)%让%ANAME(LOCAL:6)%坐着、面对着跨坐上去、要求对方在下面挺着腰
+				CASE 5
+					PRINTFORML %ANAME(LOCAL:5)%让%ANAME(LOCAL:6)%坐着、背对着跨坐上去、要求对方在下面挺着腰
+				CASE 6
+					PRINTFORML %ANAME(LOCAL:5)%让%ANAME(LOCAL:6)%仰躺着、跨坐在对方身上、用自己的小穴摩擦着龟头
+			ENDSELECT
+			PRINTFORML %ANAME(LOCAL:6)%被命令着、插入了%ANAME(LOCAL:5)%的小穴……
+			PRINTFORML 不久%ANAME(LOCAL:6)%就到了极限、就这样在%ANAME(LOCAL:5)%的腔内射精了……
+			PRINTFORML 从拔出肉棒后的小穴内、滴下了白色的粘糊液体……
+			;TranslatedMark 肉棒を引き拔かれた淫裂からは、白い物がどろりとこぼれ落ちている……
+
+			PRINTL
+			CALL FUCK(LOCAL:5, "欲望, 奉仕, 性交, 精爱, Ａ, 苦痛快乐, 被虐, Ａ性交", "Ａ处女丧失, 肠内射精", GET_ID(LOCAL:6), "", ANAME(LOCAL:6), "", "为了维持外交关系的和奸")
+			CALL FUCK(LOCAL:6, "Ｃ, 欲望, 性交, 射精, Ａ插入", "童贞丧失", 0, "", "", @"%ANAME(LOCAL:5)%の肛门", "为了维持外交关系的和奸")
+			PRINTFORMW ………………
+		ENDIF
+	CASE 50
+		IF IS_MALE(LOCAL:6)
+			PRINTFORML %ANAME(LOCAL:5)%马上、脱掉了%ANAME(LOCAL:6)%的衣服、也脱掉了自己的衣服
+			PRINTFORML %ANAME(LOCAL:5)%的秘缝、期待着快感已经变得粘糊糊的了……
+			PRINTFORML 突然、%ANAME(LOCAL:5)%啪啪的拍起了手
+			PRINTFORML 于是、艳丽的女兵们一个接一个的进来了
+			PRINTFORML 就这样、%ANAME(LOCAL:6)%、以慰安的名义被提供给了士兵们……
+			CALL FUCK(LOCAL:5, "欲望, Ｃ, Ｂ, 自慰", "")
+			CALL FUCK(LOCAL:6, "欲望, 奉仕, 性技, Ｃ, Ｂ, Ｍ, 射精, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ插入, Ａ插入", "接吻丧失, 童贞丧失", GET_SPERM_ID("士兵"), @"%ANAME(LOCAL:5)%の私兵の秘贝", "", @"%ANAME(LOCAL:5)%の私兵の膣", "为了维持外交关系的轮奸")
+			PRINTFORML 之后事情终于结束了、只有已经射精到精疲力尽肉棒彻底萎靡的%ANAME(LOCAL:6)%、
+			PRINTFORML 还有以%ANAME(LOCAL:6)%的痴态为素材自慰了好几次、已经精疲力尽的%ANAME(LOCAL:5)%
+			PRINTL
+		ELSEIF HAS_VAGINA(LOCAL:6)
+			PRINTFORML %ANAME(LOCAL:5)%马上、脱掉了%ANAME(LOCAL:6)%的衣服、也脱掉了自己的衣服
+			PRINTFORML %ANAME(LOCAL:5)%的肉棒、期待着快感很快就勃起了……
+			PRINTFORML 突然、%ANAME(LOCAL:5)%啪啪的拍起了手
+			PRINTFORML 然后、强壮的士兵一个接一个的进入了房间
+			PRINTFORML 就这样、%ANAME(LOCAL:6)%、以慰安的名义被提供给了士兵们……
+			CALL FUCK(LOCAL:5, "欲望, Ｃ, Ｂ, 自慰", "")
+			CALL FUCK(LOCAL:6, "欲望, 奉仕, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 射精, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("士兵"), @"%ANAME(LOCAL:5)%の私兵の肉棒", @"%ANAME(LOCAL:5)%の私兵", "", "为了维持外交关系的轮奸")
+			PRINTFORML 之后事情终于结束了、只有全身所有洞都溢出着精液的%ANAME(LOCAL:6)%、
+			PRINTFORML 还有以%ANAME(LOCAL:6)%的痴态为素材自慰了好几次、已经精疲力尽的%ANAME(LOCAL:5)%
+			PRINTL
+		ENDIF
+ENDSELECT
+
+RETURN 1
+

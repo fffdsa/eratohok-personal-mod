@@ -1,0 +1,46 @@
+﻿@BUILDING_GET_NAME_寺子屋()
+    #FUNCTIONS
+    RETURNF "寺子屋"
+
+@BUILDING_GET_EXP_寺子屋()
+    #FUNCTIONS
+    RETURNF "回合末本国士官的知略、政治经验增加（升级所需的3%）"
+
+@BUILDING_SET_INFO_ID_68()
+    BUILDING_TYPE:建造物_寺子屋 = 建造物_类型_幻想类
+    BUILDING_LEVEL:建造物_寺子屋 = 建造物_等级_一级建筑
+    BUILDING_LIMIT_NUM:建造物_寺子屋 = 建造物_数量限制_1
+    BUILDING_LIMIT_UNI:建造物_寺子屋 = 0
+    BUILDING_COUNTRY_ID:建造物_寺子屋:特殊势力_普通势力 = 1
+    BUILDING_COUNTRY_ID:建造物_寺子屋:特殊势力_野盗 = 1
+    BUILDING_COUNTRY_ID:建造物_寺子屋:特殊势力_ホフゴブリン = 1
+    BUILDING_COUNTRY_ID:建造物_寺子屋:特殊势力_外来人 = 1
+    BUILDING_COUNTRY_ID:建造物_寺子屋:特殊势力_触手 = 1
+    BUILDING_COUNTRY_ID:建造物_寺子屋:特殊势力_自警团 = 1
+    BUILDING_COUNTRY_ID:建造物_寺子屋:特殊势力_サキュバス = 1
+    BUILDING_COUNTRY_ID:建造物_寺子屋:特殊势力_狂信者 = 1
+    BUILDING_HAVE_SKILL:建造物_寺子屋 = 0
+    BUILDING_TOHO_REQ_ID:建造物_寺子屋:0 = 26
+
+@CHECK_BUILDING_FUNCTION_寺子屋(COUNTRY_ID)
+    #FUNCTION
+    #DIM COUNTRY_ID
+    SIF !CHECK_BUILDING_CHARA_LIMIT_USING(COUNTRY_ID,建造物_寺子屋)
+        RETURNF RESULT:0
+    RESULT:1 = TMP_BUILDING_EXIST_FLAG:COUNTRY_ID:建造物_寺子屋
+    IF RESULT:1 > 0
+        RESULT:0 = 1
+    ENDIF
+    RETURNF RESULT:0
+
+@BUILDING_TEXT_寺子屋(COUNTRY_ID)
+    #FUNCTION
+    #DIM COUNTRY_ID
+    SIF !CHECK_BUILDING_TEXT_OUTPUT(COUNTRY_ID)
+        RETURNF 0
+    BUILDING_TEXT = PRINT_BUILDING_TEXT_TITLE_F()
+    ;说法走语料库(教育语料_建筑寺子屋);势力主名作为 #1# 传进去。
+    ;  原来的三行(含固定角色 26 的「尽职地为居民们传授知识」)合成一行,全文由池子给,
+    ;  寺子屋的先生们已经在池子里提到了。
+    PRINTFORML %EDU_TEXT(教育语料_建筑寺子屋, ANAME(GET_COUNTRY_BOSS(COUNTRY_ID)))%
+    RETURNF 1

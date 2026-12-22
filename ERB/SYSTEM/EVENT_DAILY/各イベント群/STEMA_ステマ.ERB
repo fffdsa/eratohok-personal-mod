@@ -1,0 +1,75 @@
+﻿@EVENT_DAILY_STEMA_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_STEMA_RATE()
+RETURN 70
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_STEMA_DECISION()
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_STEMA_GENRE()
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_STEMA_SETTARGET()
+;他国に所属している自分へ恋慕or服从を持つキャラからランダム选择、对象がいない场合はイベントキャンセル
+FOR LOCAL, 0, CHARANUM
+	IF CFLAG:(LOCAL):所属 != CFLAG:MASTER:所属 && IS_COUNTRY(CFLAG:LOCAL:所属) && (IS_LOVER(LOCAL) || IS_SLAVE(LOCAL)) && !CFLAG:(LOCAL):捕虏先 && !IS_ANIMAL(LOCAL)
+		DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+		DAILY_TARGET_NUM ++
+	ENDIF
+NEXT
+
+SIF DAILY_TARGET_NUM == 0
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_STEMA()
+#DIM 对象
+
+
+对象 = DAILY_TARGET:(RAND:DAILY_TARGET_NUM)
+
+PRINTFORML %ANAME(GET_COUNTRY_BOSS(CFLAG:对象:所属))%势力的%ANAME(对象)%、对同势力的同伴
+PRINTFORM
+IF IS_SLAVE(对象)
+	PRINTFORM 用陶醉的表情热情的
+ELSE
+	PRINTFORM 红著脸认真热心的
+ENDIF
+PRINTFORMW 来回宣传着%ANAME(MASTER)%的事
+
+FOR LOCAL, 0, CHARANUM
+	IF CFLAG:(LOCAL):所属 == CFLAG:(对象):所属 && !CFLAG:(LOCAL):捕虏先 && !IS_ANIMAL(LOCAL)
+		CFLAG:(LOCAL):好感度 += (51 + RAND:100)
+	ENDIF
+NEXT
+CALL CHANGE_RELATION_C_TO_O(CFLAG:对象:所属, MASTER, 50, -50)
+CALL COLOR_PRINT(@"%ANAME(GET_COUNTRY_BOSS(CFLAG:对象:所属))%势力所属的武将们对%ANAME(MASTER)%的评价上升了", カラー_注意)
+PRINTFORMW
+
+RETURN 1

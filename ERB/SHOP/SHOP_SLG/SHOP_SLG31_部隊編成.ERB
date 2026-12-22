@@ -1,0 +1,1924 @@
+﻿;-------------------------------------------------
+;「部队编成」の名称
+;-------------------------------------------------
+@SHOP_SLG_NAME31
+RESULTS:0 '= "部队编成"
+
+;-------------------------------------------------
+;「部队编成」の选择可否
+;-------------------------------------------------
+@SHOP_SLG_CHECK31
+SIF FLAG:クリアフラグ
+	RETURN 0
+SIF FLAG:观战モード
+	RETURN 0
+SIF CFLAG:MASTER:所属 == 0
+	RETURN 0
+SIF CONFIG:302 != 0
+	RETURN 0
+SIF DAY < SLG_PP:1
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「部队编成」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_SLG_EVENTBUY31
+CALL FORM_ARMY(CFLAG:MASTER:所属)
+
+;-------------------------------------------------
+;「部队编成」本体
+;-------------------------------------------------
+@FORM_ARMY(ARG:0)
+LOCAL:5 = ARG:0
+LOCAL:6 = GET_SUM_ARMY_DF(LOCAL:5)
+
+CALL SINGLE_DRAWLINE
+PRINTL ●部队编成(在敌地的部队、现在地存在敌人的部队用红色表示)
+;TranslatedMark ●部队编成(敌地にいる部队、现在地に敌がいる部队は赤く表示されます)
+CALL SINGLE_DRAWLINE
+PRINTFORML 总兵力:  %NUM_FORMAT(GET_SUM_SOLDIER(LOCAL:5))%
+PRINTFORML 城防兵力:%NUM_FORMAT(GET_SUM_ARMY_DF(LOCAL:5))%
+PRINTFORML 未分配兵力:%NUM_FORMAT(COUNTRY_SOLDIER:(LOCAL:5))%
+CALL SINGLE_DRAWLINE
+
+LOCAL:3 = 0
+FOR LOCAL:0, 0, MAX_UNIT
+	IF UNIT_SOLDIER:(LOCAL:5):(LOCAL:0) > 0
+		LOCAL:3 = 1
+		;==1:返回2(停战/包围网/限时同盟)是友军拥挤,不算"现在地存在敌人"
+		SIF CHECK_COUNTRY_RELATION_F(ARG:0, CITY_OWNER:(UNIT_POSITION:(LOCAL:5):(LOCAL:0))) == 0 || IS_STAY_ENEMY_UNIT(UNIT_POSITION:(LOCAL:5):(LOCAL:0), LOCAL:5) == 1
+			SETCOLOR カラー_警告
+		PRINTBUTTON @"{LOCAL:0 + 1, 2}[  部队{LOCAL:0 + 1, 2}]", LOCAL:0 + 1
+		PRINT
+		CALL SHOW_UNIT_INFO(LOCAL:5, LOCAL:0, 12)
+		RESETCOLOR
+	ENDIF
+NEXT
+IF !LOCAL:3
+	PRINTFORML 现在编成中的部队不存在
+	;TranslatedMark 现在编成中の部队はありません
+ENDIF
+
+CALL SINGLE_DRAWLINE
+;部队号按钮是1..MAX_UNIT(=20),"20[新建部队]"会把20号部队的按钮也抢走
+;(点20号部队会变成新建部队),让位到21;与移动/侵攻画面统一
+PRINTBUTTON "21[新建部队]", 21
+;TranslatedMark 21[新规部队]
+PRINTL
+PRINTBUTTON "30[推荐编成除外设定]", 30
+;TranslatedMark 30[おすすめ编成除外设定]
+PRINTL
+PRINTBUTTON "40[批量补充]", 40
+;TranslatedMark 40[一括补充]
+PRINTL
+PRINTBUTTON "50[多选操作]", 50
+PRINTL
+PRINTBUTTON "0[    取消]", 0
+;TranslatedMark 0[    戻る]
+PRINTL
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 21
+	LOCAL:1 = 0
+	FOR LOCAL:0, 0, MAX_UNIT
+		IF UNIT_SOLDIER:(LOCAL:5):(LOCAL:0) <= 0
+			LOCAL:1 = 1
+			CALL CREATE_UNIT(LOCAL:5, LOCAL:0)
+			BREAK
+		ENDIF
+	NEXT
+	IF !LOCAL:1
+		PRINTW 我们无法新建更多部队
+		;TranslatedMark これ以上部队を编成することはできません
+	ENDIF
+	RESTART
+ELSEIF RESULT == 30
+	CALL EXCLUDE_BEST_COMMANDER
+	RESTART
+ELSEIF RESULT == 40
+	CALL UNIT_SOLDIER_REPLENISH(ARG:0)
+	RESTART
+ELSEIF RESULT == 50
+	CALL FORM_ARMY_MULTI(LOCAL:5)
+	RESTART
+ELSEIF RESULT == 0
+	RETURN
+ELSEIF RESULT >= 1 && RESULT <= MAX_UNIT && UNIT_SOLDIER:(LOCAL:5):(RESULT - 1) > 0
+	CALL UNIT_SETTING(LOCAL:5, RESULT - 1)
+	RESTART
+ENDIF
+GOTO INPUT_LOOP
+
+;-------------------------------------------------
+;ARG:0势力、部队ARG:1の情报表示  ARG:2=调整用スペースの数
+;-------------------------------------------------
+@SHOW_UNIT_INFO(ARG:0, ARG:1, ARG:2 = 0)
+PRINTFORM 兵数:%NUM_FORMAT(UNIT_SOLDIER:(ARG:0):(ARG:1)), 7, LEFT% 所在:
+LOCAL:2 = UNIT_POSITION:(ARG:0):(ARG:1)
+LOCALS:0 = %GET_RELAYNAME(LOCAL:2)%
+IF LOCALS:0 == "无名"
+	LOCALS:0 = ----
+ENDIF
+PRINTFORM %LOCALS:0, 14, LEFT%
+PRINT 　目标:
+LOCAL:2 = UNIT_TARGET:(ARG:0):(ARG:1)
+LOCALS:0 = %GET_RELAYNAME(LOCAL:2)%
+IF LOCALS:0 == "无名"
+	LOCALS:0 = 无
+	;TranslatedMark なし
+ENDIF
+CALL GET_UNIT_COMMANDER_ALL(ARG:0, ARG:1)
+CALL SET_BATTLE_MIRROR_VAL(0, RESULT:0, RESULT:1, RESULT:2)
+PRINTFORM %LOCALS:0, 14, LEFT%
+PRINTFORM 攻:
+CALL PRINT_ALPHABET_RANK(ランク_部队, ATTACK_LEVEL(0, 0))
+PRINTFORM   防:
+CALL PRINT_ALPHABET_RANK(ランク_部队, DEFENSE_LEVEL(0, 0))
+PRINTFORM   知:
+CALL PRINT_ALPHABET_RANK(ランク_部队, INTELLIGENCE_LEVEL(0, 0))
+PRINTFORM   疲:{UNIT_TIRED_COUNT:(ARG:0):(ARG:1)}
+PRINTL
+PRINTFORML %TOSTR_SPACE(ARG:2)%将:%GET_UNIT_COMMANDER_NAME(ARG:0, ARG:1)%
+CALL PRINT_IMAGE_SLG(ARG:0, ARG:1)
+;-------------------------------------------------
+;ARG:0势力、部队ARG:1の情报表示
+;-------------------------------------------------
+@SHOW_UNIT_INFO_SIMPLE(ARG:0, ARG:1)
+PRINTFORM 兵数:{UNIT_SOLDIER:(ARG:0):(ARG:1), 7, LEFT}
+CALL GET_UNIT_COMMANDER_ALL(ARG:0, ARG:1)
+CALL SET_BATTLE_MIRROR_VAL(0, RESULT:0, RESULT:1, RESULT:2)
+PRINTFORM 攻:
+CALL PRINT_ALPHABET_RANK(ランク_部队, ATTACK_LEVEL(0, 0))
+PRINTFORM   防:
+CALL PRINT_ALPHABET_RANK(ランク_部队, DEFENSE_LEVEL(0, 0))
+PRINTFORM   知:
+CALL PRINT_ALPHABET_RANK(ランク_部队, INTELLIGENCE_LEVEL(0, 0))
+PRINTFORM   疲:{UNIT_TIRED_COUNT:(ARG:0):(ARG:1)}
+PRINTFORML   将:%GET_UNIT_COMMANDER_NAME(ARG:0, ARG:1)%
+
+
+;-------------------------------------------------
+;ARG:0势力のARG:1番部队に对する设定
+;ARG:2は侵攻ボタンから飞んできたフラグ
+;-------------------------------------------------
+@UNIT_SETTING(ARG:0, ARG:1, ARG:2 = 0)
+;部队がいる都市の势力との关系を取得
+CALL CHECK_COUNTRY_RELATION(ARG:0, CITY_OWNER:(UNIT_POSITION:(ARG:0):(ARG:1)))
+LOCAL:5 = RESULT:0
+;==1:返回2(停战/包围网/限时同盟)不算有敌,不把友好城的关系强置0
+;(漏判==1时友军同城的指示面板会丢掉「0[移动／目标设定]」按钮)
+SIF IS_STAY_ENEMY_UNIT(UNIT_POSITION:(ARG:0):(ARG:1), ARG:0) == 1
+	LOCAL:5 = 0
+
+CALL SINGLE_DRAWLINE
+PRINTFORML ●对部队{ARG:1 + 1}的指示
+;TranslatedMark ●部队{ARG:1 + 1}への指示
+PRINT
+CALL SHOW_UNIT_INFO(ARG:0, ARG:1, 4)
+CALL SINGLE_DRAWLINE
+
+IF ARG:2 == 0 && LOCAL:5 >= 1
+	PRINTBUTTON "0[移动／目标设定]", 0
+	PRINTL
+ELSEIF ARG:2 == 0 && LOCAL:5 < 1
+	SETCOLOR カラー_选择不可
+	PRINTPLAIN  0[移动／目标设定]
+	PRINTL
+	RESETCOLOR
+ELSE
+	PRINTBUTTON "0[决定这个部队]", 0
+	;TranslatedMark 0[この部队で决定]
+	PRINTL
+ENDIF
+IF LOCAL:5 >= 1
+	PRINTBUTTON "1[  变更兵数]", 1
+	;TranslatedMark 1[兵数の变更]
+	PRINTL
+	PRINTBUTTON "2[  变更将领]", 2
+	;TranslatedMark 2[  将の变更]
+	PRINTL
+	PRINTBUTTON "3[      解散]", 3
+	PRINTL
+	SETCOLOR カラー_选择不可
+	PRINTPLAIN  4[  强制解散]
+	RESETCOLOR
+	PRINTL
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAIN  1[兵数の变更]
+	PRINTL
+	PRINTPLAIN  2[  将の变更]
+	PRINTL
+	PRINTPLAIN  3[      解散]
+	PRINTL
+	RESETCOLOR
+	PRINTBUTTON "4[  强制解散]", 4
+	PRINTL
+ENDIF
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "9[      取消]", 9
+;TranslatedMark 9[      戻る]
+PRINTL
+
+$INPUT_LOOP1
+INPUT
+
+IF RESULT == 0 && ARG:2 == 0 && LOCAL:5 >= 1
+	CALL SINGLE_DRAWLINE
+	CALL SET_CITY_COLOR_COUNTRY
+	CALL SET_CITY_COLOR_UNIT
+	CALL DRAWMAP
+	CALL RESET_CITY_COLOR
+	CALL SINGLE_DRAWLINE
+
+	PRINTFORML 请决定部队{ARG:1 + 1}的移动目标
+	;TranslatedMark 部队{ARG:1 + 1}の移动先を决めて下さい
+	PRINTFORML 可以选择自势力的都市、同盟・包围网势力的都市、以及和它们邻接的敌对都市
+	;TranslatedMark 自势力の都市、同盟・包围网势力の都市、ならびにそれらに邻接した敌对都市のみが选择可能です
+	PRINTFORML 现在的位置:%GET_RELAYNAME(UNIT_POSITION:(ARG:0):(ARG:1))%
+	;TranslatedMark 现在の位置:%GET_RELAYNAME(UNIT_POSITION:(ARG:0):(ARG:1))%
+	PRINTBUTTON "[取消]", 0
+	;TranslatedMark [キャンセル]
+	PRINTL
+
+	$INPUT_LOOP2
+	INPUT
+
+	IF RESULT == 0
+		RESTART
+	ELSEIF RESULT >= 1001 && RESULT <= 1001 + CITY_NUM
+		LOCAL:2 = RESULT - 1000
+
+		;势力间の关系を取得(方向: 城主→自势力, 与统一判定一致)
+		CALL CHECK_COUNTRY_RELATION(CITY_OWNER:(LOCAL:2), ARG:0)
+		LOCAL:7 = RESULT:0
+
+		;停战中の势力への移动
+		IF LOCAL:7 == 1
+			PRINTFORMW 部队不能移动到已经停战的势力的都市
+			;TranslatedMark 停战中の势力の都市へ部队を移动させることはできません
+			RESTART
+
+		;现在位置と同じ场所を选择
+		ELSEIF LOCAL:2 == UNIT_POSITION:(ARG:0):(ARG:1)
+			UNIT_TARGET:(ARG:0):(ARG:1) = 0
+			PRINTFORMW 取消设置目标
+			;TranslatedMark 目标の设定を解除します
+			RESTART
+
+		;自势力・友好势力から自势力・友好势力への移动(军事通行权统一判定)
+		;目的地是友方(关系值>=2,即LOCAL:7)时即时移动,即使城上有敌军驻留也照常前往(援军进城防守);
+		;目的地是敌城/中立城且有敌军驻留时不即时移动,而是设 UNIT_TARGET 逐回合行军,抵达后交战
+		ELSEIF LOCAL:5 >= 1 && TMP_IS_PASSAGE_ALLOWED_F(LOCAL:7, CITY_OWNER:(LOCAL:2), ARG:0) && (TMP_IS_STAY_ENEMY_UNIT(LOCAL:2, ARG:0) == 0 || LOCAL:7 >= 2)
+			LOCAL:3 = UNIT_POSITION:(ARG:0):(ARG:1)
+			LOCAL:4 = UNIT_TARGET:(ARG:0):(ARG:1)
+			TMP_MYUNIT_ONCITY_READY = 0
+			UNIT_POSITION:(ARG:0):(ARG:1) = LOCAL:2
+			UNIT_TARGET:(ARG:0):(ARG:1) = 0
+			PRINTFORML 部队{ARG:1 + 1}向%GET_RELAYNAME(LOCAL:2)%移动
+			;TranslatedMark 部队{ARG:1 + 1}を%GET_RELAYNAME(LOCAL:2)%へ移动しました
+			IF LOCAL:3 >= 1 && LOCAL:3 != LOCAL:4
+				PRINTFORML 解除现在的移动目标
+				;TranslatedMark 现在の移动目标は解除されます
+			ENDIF
+			WAIT
+			RESTART
+
+		;通行权档位收紧、友方目的地也不可通行时的兜底:设移动目标(行军到城,抵达后回合末交战)
+		ELSEIF LOCAL:5 >= 1 && LOCAL:7 >= 2 && TMP_IS_STAY_ENEMY_UNIT(LOCAL:2, ARG:0)
+			UNIT_TARGET:(ARG:0):(ARG:1) = LOCAL:2
+			PRINTFORML 部队{ARG:1 + 1}的移动目标设定为%GET_RELAYNAME(LOCAL:2)%(目的地有敌方部队,抵达后交战)
+			WAIT
+			RESTART
+
+		;敌对する（攻め込める）都市を选择
+		ELSEIF IS_INVADABLE(LOCAL:2, ARG:0)
+			CALL FORCE_SELECT_DEPARTURE_POINT(LOCAL:2, ARG:1)
+			RESTART
+		ENDIF
+	ENDIF
+	GOTO INPUT_LOOP2
+;侵攻・移动ボタンから飞んできた
+ELSEIF RESULT == 0 && ARG:2 == 1
+	RETURN 1
+;兵数の变更
+ELSEIF RESULT == 1 && LOCAL:5 >= 1
+	LOCAL:2 = UNIT_SOLDIER:(ARG:0):(ARG:1)
+	LOCAL:3 = COUNTRY_SOLDIER:(ARG:0) + LOCAL:2
+	CALL SINGLE_DRAWLINE
+	PRINTFORML 请输入部队的兵力数(未分配兵力:%NUM_FORMAT(LOCAL:3)%)
+	;TranslatedMark 部队の兵数を入力して下さい(残存兵数:%NUM_FORMAT(LOCAL:3)%)
+	PRINTFORML 现在的兵数是%NUM_FORMAT(LOCAL:2)%
+	;TranslatedMark 现在の兵数は%NUM_FORMAT(LOCAL:2)%です
+	PRINTFORML 输入0以下的数字是放弃变更
+	;TranslatedMark 0以下の数を入力すると变更せずに戻ります
+
+	CALL DRAW_SOLDIER_INPUT(LOCAL:3)
+
+	$INPUT_LOOP3
+	INPUT
+
+	IF RESULT <= 0
+		RESTART
+	ELSEIF RESULT < 500
+		CLEARLINE 1
+		PRINTL 至少需要500的兵数
+		;TranslatedMark 最低でも500の兵数が必要です
+		GOTO INPUT_LOOP3
+	ELSEIF RESULT <= LOCAL:3
+		COUNTRY_SOLDIER:(ARG:0) += LOCAL:2
+		TMP_MYUNIT_ONCITY_READY = 0
+		UNIT_SOLDIER:(ARG:0):(ARG:1) = RESULT
+		COUNTRY_SOLDIER:(ARG:0) -= RESULT
+		PRINTFORMW {ARG:1 + 1}番队的兵数设定为%NUM_FORMAT(RESULT)%
+		;TranslatedMark {ARG:1 + 1}番队の兵数を%NUM_FORMAT(RESULT)%に设定します
+		RESTART
+	ENDIF
+
+	CLEARLINE 1
+	PRINTL 兵数不足
+	;TranslatedMark 兵数が不足しています
+	GOTO INPUT_LOOP3
+
+;将の变更
+ELSEIF RESULT == 2 && LOCAL:5 >= 1
+	CALL SELECT_UNIT_COMMANDER(ARG:0, ARG:1)
+	RESTART
+
+;解散
+ELSEIF RESULT == 3 && LOCAL:5 >= 1
+	PRINTFORML 解散部队{ARG:1 + 1}。可以么？
+	;TranslatedMark 部队{ARG:1 + 1}を解散します。宜しいですか？
+	CALL ASK_YN
+	IF RESULT == 0
+		CALL UNIT_DISBAND(ARG:0, ARG:1)
+		RETURN
+	ENDIF
+	RESTART
+
+;强制解散
+ELSEIF RESULT == 4 && LOCAL:5 < 1
+	PRINTFORML 让部队{ARG:1 + 1}脱离战线、然后解散
+	;TranslatedMark 部队{ARG:1 + 1}を战线から离脱させ、解散させます
+	PRINTFORML 会失去一半兵力、武将也会3回合无法行动。确定么？
+	;TranslatedMark 兵の半分ほどが失われ、武将に3ターンのクールタイムがつきます。よろしいですか？
+	CALL ASK_YN
+	IF RESULT == 0
+		COUNTRY_SOLDIER:(ARG:0) += UNIT_SOLDIER:(ARG:0):(ARG:1) * RAND(40, 60) / 100
+		TMP_MYUNIT_ONCITY_READY = 0
+		UNIT_SOLDIER:(ARG:0):(ARG:1) = 0
+		FOR LOCAL, 0, GET_UNIT_COMMANDER_NUM(ARG:0, ARG:1)
+			LOCAL:1 = GET_UNIT_COMMANDER(ARG:0, ARG:1, LOCAL)
+			;-----------验证是否存在信仰插件
+			TRYCCALL SHOP_LIFE_MIRACLE
+				CFLAG:(LOCAL:1):杀敌数 = 0
+			CATCH
+			ENDCATCH
+			IF LOCAL:1 >= 0
+				IF CHECK_BUILDING_FUNCTION_SELECT(-1,(ARG:0),建造物_空军基地) > 0
+					BUILDING_TEXT = BUILDING_TEXT_空军基地_2(ARG:0)
+					CALL ADD_COOLTIME(LOCAL:1, 1, 1, 0)
+				ELSE
+					CALL ADD_COOLTIME(LOCAL:1, 3, 1, 0)
+				ENDIF
+			ENDIF
+		NEXT
+		CALL CLEAR_UNIT(ARG:0, ARG:1)
+		RETURN
+	ENDIF
+	RESTART
+ELSEIF RESULT == 9
+	RETURN
+ENDIF
+GOTO INPUT_LOOP1
+
+;-------------------------------------------------
+;都市ARG:0の防卫兵数を设定
+;-------------------------------------------------
+@SHOP_CITY_SOLDIER(ARG:0)
+LOCAL:2 = CITY_SOLDIER:(ARG:0)
+LOCAL:3 = COUNTRY_SOLDIER:(CITY_OWNER:(ARG:0)) + LOCAL:2
+CALL SINGLE_DRAWLINE
+PRINTFORML 请输入%GET_CITYNAME(ARG:0)%的城防兵力(未分配兵力:%NUM_FORMAT(LOCAL:3)%)
+;TranslatedMark %GET_CITYNAME(ARG:0)%の防卫兵数を入力して下さい(残存兵数:%NUM_FORMAT(LOCAL:3)%)
+PRINTFORML 现在的城防兵力是%NUM_FORMAT(LOCAL:2)%
+;TranslatedMark 现在の防卫兵数は%NUM_FORMAT(LOCAL:2)%です
+PRINTFORML 输入0以下的数字是维持现在的兵数
+;TranslatedMark 0以下の数を入力すると现在の兵数を维持します
+CALL SINGLE_DRAWLINE
+
+CALL DRAW_SOLDIER_INPUT(LOCAL:3)
+
+$INPUT_LOOP1
+INPUT
+
+IF RESULT > 0 && RESULT < 500
+	CLEARLINE 1
+	PRINTL 至少需要500的兵数
+	;TranslatedMark 最低でも500の兵数が必要です
+	GOTO INPUT_LOOP1
+ELSEIF RESULT >= 500 && RESULT <= LOCAL:3
+	COUNTRY_SOLDIER:(CITY_OWNER:(ARG:0)) += CITY_SOLDIER:(ARG:0)
+	CITY_SOLDIER:(ARG:0) = RESULT
+	COUNTRY_SOLDIER:(CITY_OWNER:(ARG:0)) -= CITY_SOLDIER:(ARG:0)
+ELSEIF RESULT > LOCAL:3
+	CLEARLINE 1
+	PRINTL 兵数不足
+	;TranslatedMark 兵数が不足しています
+	GOTO INPUT_LOOP1
+ENDIF
+
+;-------------------------------------------------
+;都市ARG:0の守将を设定
+;-------------------------------------------------
+@SHOP_CITY_COMMANDER(ARG:0)
+#DIM 元キャラ, MAX_CITY_COMMANDER
+#DIM 都市攻击
+#DIM 都市防御
+#DIM 都市知略
+#DIM 都市妖术
+#DIM FIRST_LINE
+元キャラ:0 = GET_CITY_COMMANDER(ARG:0, 0), GET_CITY_COMMANDER(ARG:0, 1)
+
+;士官が部队に所属しているかどうかのマップを作成(高速化用)
+CALL TMP_CREATE_IS_FREE_MAP
+
+;ただし、现在その都市で守将をやってるキャラについては、フリーであるとみなす（でないと解除したときに选择できなくなるので）
+FOR LOCAL, 0, 2
+	LOCAL:1 = GET_CITY_COMMANDER(ARG:0, LOCAL)
+	IF LOCAL:1 != -1
+		PRINTFORML %ANAME(LOCAL:1)%
+		TMP_IS_FREE:(LOCAL:1):0 = 0
+	ENDIF
+NEXT
+
+
+;守将设定のページ数の计算
+LOCAL:12 = 0
+FOR LOCAL:0, 0, CHARANUM
+	;マスターと所属势力が同じキャラのみ ※寺子屋通いは除外
+	IF (CFLAG:(LOCAL:0):所属 == CITY_OWNER:(ARG:0))
+		LOCAL:12 ++
+	ENDIF
+NEXT
+LOCAL:12 = (LOCAL:12 - 1) / 40 + 1
+LOCAL:13 = 1
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP2
+CALL GET_CITY_COMMANDER_ALL(ARG:0)
+LOCAL:4 = RESULT:0, RESULT:1
+CALL SET_BATTLE_MIRROR_VAL(0, RESULT:0, RESULT:1, RESULT:2)
+都市攻击 = ATTACK_LEVEL(0, ARG:0)
+都市防御 = DEFENSE_LEVEL(0, ARG:0)
+都市知略 = INTELLIGENCE_LEVEL(0, ARG:0)
+都市妖术 = MAGIC_LEVEL(0, ARG:0)
+LOCAL:1 = MAX(GET_DIGIT(都市攻击), GET_DIGIT(都市防御), GET_DIGIT(都市知略), GET_DIGIT(都市妖术), 6) + 1
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 请设定%GET_CITYNAME(ARG:0)%的守将(最大2人)
+;TranslatedMark %GET_CITYNAME(ARG:0)%の守将を设定して下さい(最大2人まで)
+PRINTFORML 【现在的防卫能力】
+;TranslatedMark 【现在の防卫能力】
+PRINTFORM 攻击:
+CALL PRINT_ALPHABET_RANK(ランク_部队, 都市攻击)
+PRINTFORML {都市攻击, LOCAL:1}
+PRINTFORM 防御:
+CALL PRINT_ALPHABET_RANK(ランク_部队, 都市防御)
+PRINTFORML {都市防御, LOCAL:1}
+PRINTFORM 知略:
+CALL PRINT_ALPHABET_RANK(ランク_部队, 都市知略)
+PRINTFORML {都市知略, LOCAL:1}
+PRINTFORM 妖术:
+CALL PRINT_ALPHABET_RANK(ランク_部队, 都市妖术)
+PRINTFORML {都市妖术, LOCAL:1}
+PRINTBUTTON "[能力一览表示]", 11
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTFORM %TOSTR_SPACE(16)%   武|  防|  知|  政|  妖|  歌|  料 %TOSTR_SPACE(19)%   武|  防|  知|  政|  妖|  歌|  料
+PRINTL
+LOCAL:25 = 15
+LOCAL:1 = 0
+LOCAL:14 = 0
+LOCAL:15 = (LOCAL:13 - 1) * 40
+LOCAL:16 = LOCAL:13 * 40
+FOR LOCAL:0, 0, CHARANUM
+	;マスターと所属势力が同じキャラのみ　※寺子屋通いは除外
+	IF (CFLAG:(LOCAL:0):所属 == CITY_OWNER:(ARG:0))
+		IF LOCAL:14 >= LOCAL:15 && LOCAL:14 < LOCAL:16
+			IF LOCAL:1 % 2 != 0
+				PRINT 　　
+			ELSEIF LOCAL:1 >= 1
+				PRINTL
+				LOCAL:25 ++
+			ENDIF
+			IF GROUPMATCH(LOCAL, LOCAL:4, LOCAL:5)
+				SETCOLOR カラー_选择中
+			ELSEIF CFLAG:LOCAL:行动不能状态 == 行动不能_临月
+				SETCOLOR カラー_警告
+			ELSEIF TALENT:LOCAL:妊娠
+				SETCOLOR カラー_注意
+			ELSEIF CFLAG:LOCAL:行动不能状态 == 行动不能_育儿
+				SETCOLOR カラー_黄绿
+			ENDIF
+			IF TMP_IS_FREE:(LOCAL:0):0 == 0
+				PRINTFORM [{NO:(LOCAL:0) + 99, 4}]%SNAME(LOCAL:0), MAX_CHARANAME_LENGTH / 2, RIGHT%
+				PRINTFORM
+				CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(LOCAL:0):武斗)
+				PRINTFORM {ABL:(LOCAL:0):武斗, 3}|
+				CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(LOCAL:0):防卫)
+				PRINTFORM {ABL:(LOCAL:0):防卫, 3}|
+				CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(LOCAL:0):知略)
+				PRINTFORM {ABL:(LOCAL:0):知略, 3}|
+				CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(LOCAL:0):政治)
+				PRINTFORM {ABL:(LOCAL:0):政治, 3}|
+				CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(LOCAL:0):妖术)
+				PRINTFORM {ABL:(LOCAL:0):妖术, 3}|
+				CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(LOCAL:0):歌唱)
+				PRINTFORM {ABL:(LOCAL:0):歌唱, 3}|
+				CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(LOCAL:0):料理)
+				PRINTFORM {ABL:(LOCAL:0):料理, 3}
+			ELSE
+				LOCALS:0 = [{NO:(LOCAL:0) + 99, 4}]
+				LOCALS:0 += @"%SNAME(LOCAL:0), MAX_CHARANAME_LENGTH / 2, RIGHT%"
+				IF TMP_IS_FREE:LOCAL:0 == 1
+					LOCALS:0 += @" 部"
+				ELSEIF TMP_IS_FREE:LOCAL:0 == 2
+					LOCALS:0 += @" 守"
+				ELSEIF COOLTIME:(LOCAL:0):0
+					LOCALS:0 += @" %TOFULL(TOSTR(COOLTIME:(LOCAL:0):0))%"
+				ELSEIF TMP_IS_FREE:LOCAL:0 == -1
+					LOCALS:0 += @" 他"
+				ELSE
+					LOCALS:0 += @"   "
+				ENDIF
+
+				LOCALS:0 += @"%ALPHABET_RANK(0, ABL:LOCAL:武斗)%{ABL:(LOCAL:0):武斗, 3}|%ALPHABET_RANK(0, ABL:LOCAL:知略)%{ABL:(LOCAL:0):防卫, 3}|%ALPHABET_RANK(0, ABL:LOCAL:知略)%{ABL:(LOCAL:0):知略, 3}|"
+				LOCALS:0 += @"%ALPHABET_RANK(0, ABL:LOCAL:政治)%{ABL:(LOCAL:0):政治, 3}|%ALPHABET_RANK(0, ABL:LOCAL:妖术)%{ABL:(LOCAL:0):妖术, 3}|%ALPHABET_RANK(0, ABL:LOCAL:歌唱)%{ABL:(LOCAL:0):歌唱, 3}|%ALPHABET_RANK(0, ABL:LOCAL:料理)%{ABL:(LOCAL:0):料理, 3}"
+				SETCOLOR カラー_选择不可
+				PRINTPLAINFORM %LOCALS:0%
+			ENDIF
+			RESETCOLOR
+			LOCAL:1 ++
+		ENDIF
+		LOCAL:14 ++
+	ENDIF
+NEXT
+PRINTL
+CALL SINGLE_DRAWLINE
+
+IF LOCAL:12 >= 2
+	LOCAL:25 ++
+	IF LOCAL:13 > 1
+		PRINT [  8] 察看前一页
+		;TranslatedMark [  8] 前のページ
+	ELSE
+		PRINT
+	ENDIF
+	LOCALS:0 = page{LOCAL:13}/{LOCAL:12}
+	PRINTPLAINFORM %LOCALS:0, 28, LEFT%
+	IF LOCAL:13 < LOCAL:12
+		PRINT [  9] 察看后一页
+		;TranslatedMark [  9] 后のページ
+	ENDIF
+	PRINTL
+	CALL SINGLE_DRAWLINE
+ENDIF
+
+PRINTL [  0] 决定
+PRINTL [ 10] 推荐
+;TranslatedMark [ 10] おすすめ
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP2
+INPUT
+
+IF RESULT == 8 && LOCAL:13 > 1
+	LOCAL:13 --
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP2
+ELSEIF RESULT == 9 && LOCAL:13 < LOCAL:12
+	LOCAL:13 ++
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP2
+ELSEIF RESULT == 11
+	CALL CREATE_SELECTOR_SORT_LIST
+	CALL SHOP_LIFE_CHARA_TABLE
+	GOTO SHOW_LOOP2
+ELSEIF RESULT == 0
+	;将をNoの若い顺にソート
+	FOR LOCAL:0, 0, 2
+		IF LOCAL:(LOCAL:0 + 4) >= 0
+			LOCAL:(LOCAL:0 + 6) = NO:(LOCAL:(LOCAL:0 + 4))
+		ELSE
+			LOCAL:(LOCAL:0 + 6) = 99999
+		ENDIF
+	NEXT
+	IF LOCAL:6 > LOCAL:7
+		SWAP LOCAL:4, LOCAL:5
+	ENDIF
+	CALL SET_CITY_COMMANDER(ARG:0, 0, LOCAL:4)
+	CALL SET_CITY_COMMANDER(ARG:0, 1, LOCAL:5)
+	;元からいたキャラでなければ、このターンに割り当てましたフラグをたてる
+	SIF LOCAL:4 >= 0 && LOCAL:4 != 元キャラ:0 && LOCAL:4 != 元キャラ:1
+		ASSIGNED_THIS_TURN:(LOCAL:4):0 = 1
+	SIF LOCAL:5 >= 0 && LOCAL:5 != 元キャラ:0 && LOCAL:5 != 元キャラ:1
+		ASSIGNED_THIS_TURN:(LOCAL:5):0 = 1
+	;このターンに割り当てられたキャラでなければ、クールタイムを付与
+	SIF 元キャラ:0 != -1 && 元キャラ:0 != LOCAL:4 && 元キャラ:0 != LOCAL:5 && !ASSIGNED_THIS_TURN:(元キャラ:0):0
+		COOLTIME:(元キャラ:0):0 = 1
+	SIF 元キャラ:1 != -1 && 元キャラ:1 != LOCAL:4 && 元キャラ:1 != LOCAL:5 && !ASSIGNED_THIS_TURN:(元キャラ:1):0
+		COOLTIME:(元キャラ:1):0 = 1
+	REDRAW 1
+	RETURN
+ELSEIF RESULT == 10
+	CALL SET_CITY_COMMANDER_BEST(ARG:0, 1)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP2
+ELSE
+	LOCAL:10 = NO_TO_CHARA(RESULT - 99)
+	IF LOCAL:10 < 0 || CFLAG:(LOCAL:10):所属 != CITY_OWNER:(ARG:0) || TMP_IS_FREE:(LOCAL:10):0 != 0
+		CLEARLINE 1
+		GOTO INPUT_LOOP2
+	ENDIF
+
+	;既に选择济みのキャラなら选择解除
+	FOR LOCAL:0, 4, 6
+		IF LOCAL:(LOCAL:0) == LOCAL:10
+			CALL CLEAR_CITY_COMMANDER_FIND(ARG:0, LOCAL:10)
+			CLEARLINE LINECOUNT - FIRST_LINE
+			GOTO SHOW_LOOP2
+		ENDIF
+	NEXT
+
+	;未选择のキャラは选择
+	FOR LOCAL:0, 4, 6
+		IF LOCAL:(LOCAL:0) < 0
+			CALL SET_CITY_COMMANDER_ANYWHERE(ARG:0, LOCAL:10)
+			CLEARLINE LINECOUNT - FIRST_LINE
+			GOTO SHOW_LOOP2
+		ENDIF
+	NEXT
+
+	CLEARLINE 2
+	PRINTFORML 将领数目到达了极限
+	;TranslatedMark 将の数が最大です
+ENDIF
+GOTO INPUT_LOOP2
+
+;-------------------------------------------------
+;ARG:0势力のARG:1番に部队を新规作成
+;-------------------------------------------------
+@CREATE_UNIT(ARG:0, ARG:1, ARG:2 = 0)
+CALL SINGLE_DRAWLINE
+
+SIF ARG:2 != 0
+	GOTO POSITIONING_CANCEL
+
+CALL SET_CITY_COLOR_COUNTRY
+CALL SET_CITY_COLOR_UNIT
+CALL DRAWMAP
+CALL RESET_CITY_COLOR
+CALL SINGLE_DRAWLINE
+
+PRINTL 请选择要编成部队的都市
+;TranslatedMark 部队を编成する都市を设定して下さい
+PRINTBUTTON "0[取消]", 0
+;TranslatedMark 0[キャンセル]
+PRINTL
+
+$INPUT_LOOP0
+INPUT
+
+IF RESULT == 0
+	RETURN
+ELSEIF RESULT >= 1001 && RESULT <= 1001 + CITY_NUM
+	LOCAL:5 = RESULT - 1000
+	IF CITY_OWNER:(LOCAL:5) == ARG:0
+		TMP_MYUNIT_ONCITY_READY = 0
+		UNIT_POSITION:(ARG:0):(ARG:1) = LOCAL:5
+	ELSE
+		CLEARLINE 1
+		PRINTL 只能在自国领土内编成部队
+		;TranslatedMark 部队が编成できるのは自国领内だけです
+		GOTO INPUT_LOOP0
+	ENDIF
+ELSE
+	GOTO INPUT_LOOP0
+ENDIF
+
+$POSITIONING_CANCEL
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 请输入部队的兵力数(未分配兵力:{COUNTRY_SOLDIER:(ARG:0)})
+;TranslatedMark 部队の兵数を入力して下さい(残存兵数:{COUNTRY_SOLDIER:(ARG:0)})
+
+CALL DRAW_SOLDIER_INPUT(COUNTRY_SOLDIER:(ARG:0))
+
+$INPUT_LOOP1
+INPUT
+
+IF RESULT <= 0
+	TMP_MYUNIT_ONCITY_READY = 0
+	UNIT_POSITION:(ARG:0):(ARG:1) = 0
+	RETURN
+ELSEIF RESULT < 500
+	CLEARLINE 1
+	PRINTL 至少需要500的兵数
+	;TranslatedMark 最低でも500の兵数が必要です
+	GOTO INPUT_LOOP1
+ELSEIF RESULT <= COUNTRY_SOLDIER:(ARG:0)
+	TMP_MYUNIT_ONCITY_READY = 0
+	UNIT_SOLDIER:(ARG:0):(ARG:1) = RESULT
+	COUNTRY_SOLDIER:(ARG:0) -= RESULT
+	PRINTFORMW 把{ARG:1 + 1}番队的兵数设定成{RESULT}了
+	;TranslatedMark {ARG:1 + 1}番队の兵数を{RESULT}に设定します
+ELSE
+	CLEARLINE 1
+	PRINTL 国家的兵数不足
+	;TranslatedMark 国の兵数が不足しています
+	GOTO INPUT_LOOP1
+ENDIF
+
+UNIT_TARGET:(ARG:0):(ARG:1) = 0
+UNIT_COMMANDER:(ARG:0):(ARG:1) = 0
+
+;部队の将の设定
+CALL SELECT_UNIT_COMMANDER(ARG:0, ARG:1)
+
+RETURN 1
+
+;-------------------------------------------------
+;ARG:0势力のARG:1番に部队について、将を设定する
+;-------------------------------------------------
+@SELECT_UNIT_COMMANDER(ARG:0, ARG:1, ARG:2 = 0, ARG:3 = 0, ARG:4 = 0)
+#DIM 元キャラ, MAX_UNIT_COMMANDER
+#DIM 部队攻击
+#DIM 部队防御
+#DIM 部队知略
+#DIM 部队妖术
+#DIM FIRST_LINE
+CALL GET_UNIT_COMMANDER_ALL(ARG:0, ARG:1)
+元キャラ:0 = RESULT:0, RESULT:1, RESULT:2
+
+;士官が部队に所属しているかどうかのマップを作成(高速化用)
+CALL TMP_CREATE_IS_FREE_MAP
+
+;ただし、现在その部队に所属しているキャラについては、フリーであるとみなす（でないと解除したときに选择できなくなるので）
+FOR LOCAL, 0, 3
+	LOCAL:1 = GET_UNIT_COMMANDER(ARG:0, ARG:1, LOCAL)
+	SIF LOCAL:1 != -1
+		TMP_IS_FREE:(LOCAL:1):0 = 0
+NEXT
+
+;ページ数の计算
+LOCAL:20 = 0
+FOR LOCAL:0, 0, CHARANUM
+	;マスターと所属势力が同じキャラのみカウント
+	IF (CFLAG:(LOCAL:0):所属 == ARG:0)
+		LOCAL:20 ++
+	ENDIF
+NEXT
+LOCAL:20 = (LOCAL:20 - 1) / 40 + 1
+LOCAL:21 = 1
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP2
+CALL GET_UNIT_COMMANDER_ALL(ARG:0, ARG:1)
+LOCAL:10 = RESULT:0, RESULT:1, RESULT:2
+CALL SET_BATTLE_MIRROR_VAL(0, RESULT:0, RESULT:1, RESULT:2)
+部队攻击 = ATTACK_LEVEL(0, 0)
+部队防御 = DEFENSE_LEVEL(0, 0)
+部队知略 = INTELLIGENCE_LEVEL(0, 0)
+部队妖术 = MAGIC_LEVEL(0, 0)
+
+LOCAL:1 = MAX(GET_DIGIT(部队攻击), GET_DIGIT(部队防御), GET_DIGIT(部队知略), GET_DIGIT(部队妖术), 6) + 1
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 请设定部队的将领(最多3人)
+;TranslatedMark 部队の将を设定して下さい(最大3人まで)
+PRINTFORML 妊娠中（黄色)　临月（赤色)　育儿中(黄绿)的士官会比通常状态要弱
+;TranslatedMark 妊娠中（黄色)　临月（赤色)　育儿中(黄绿)の士官は通常より弱体化します
+PRINTFORML 【现在的部队能力】
+;TranslatedMark 【现在の部队能力】
+PRINTFORM 攻击:
+CALL PRINT_ALPHABET_RANK(ランク_部队, 部队攻击)
+PRINTFORML {部队攻击, LOCAL:1}
+PRINTFORM 防御:
+CALL PRINT_ALPHABET_RANK(ランク_部队, 部队防御)
+PRINTFORML {部队防御, LOCAL:1}
+PRINTFORM 知略:
+CALL PRINT_ALPHABET_RANK(ランク_部队, 部队知略)
+PRINTFORML {部队知略, LOCAL:1}
+PRINTFORM 妖术:
+CALL PRINT_ALPHABET_RANK(ランク_部队, 部队妖术)
+PRINTFORML {部队妖术, LOCAL:1}
+PRINTBUTTON "[能力一览表示]", 11
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTFORM %TOSTR_SPACE(16)%   武|  防|  知|  政|  妖|  歌|  料 %TOSTR_SPACE(19)%   武|  防|  知|  政|  妖|  歌|  料
+PRINTL
+
+LOCAL:25 = 15
+LOCAL:1 = 0
+LOCAL:22 = 0
+LOCAL:23 = (LOCAL:21 - 1) * 40
+LOCAL:24 = LOCAL:21 * 40
+FOR LOCAL:0, 0, CHARANUM
+	;マスターと所属势力が同じキャラのみ
+	IF (CFLAG:(LOCAL:0):所属 == ARG:0)
+		IF LOCAL:22 >= LOCAL:23 && LOCAL:22 < LOCAL:24
+			IF LOCAL:1 % 2 != 0
+				PRINT 　　
+			ELSEIF LOCAL:1 >= 1
+				PRINTL
+				LOCAL:25 ++
+			ENDIF
+			IF MATCH(LOCAL, LOCAL:0, 10, 13)
+				SETCOLOR カラー_选择中
+			ELSEIF CFLAG:LOCAL:行动不能状态 == 行动不能_临月
+				SETCOLOR カラー_警告
+			ELSEIF TALENT:LOCAL:妊娠
+				SETCOLOR カラー_注意
+			ELSEIF CFLAG:LOCAL:行动不能状态 == 行动不能_育儿
+				SETCOLOR カラー_黄绿
+			ENDIF
+
+
+			IF TMP_IS_FREE:(LOCAL:0):0 == 0
+				PRINTFORM [{NO:(LOCAL:0) + 99, 4}]%SNAME(LOCAL:0), MAX_CHARANAME_LENGTH / 2, RIGHT%
+				PRINTFORM
+				CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(LOCAL:0):武斗)
+				PRINTFORM {ABL:(LOCAL:0):武斗, 3}|
+				CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(LOCAL:0):防卫)
+				PRINTFORM {ABL:(LOCAL:0):防卫, 3}|
+				CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(LOCAL:0):知略)
+				PRINTFORM {ABL:(LOCAL:0):知略, 3}|
+				CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(LOCAL:0):政治)
+				PRINTFORM {ABL:(LOCAL:0):政治, 3}|
+				CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(LOCAL:0):妖术)
+				PRINTFORM {ABL:(LOCAL:0):妖术, 3}|
+				CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(LOCAL:0):歌唱)
+				PRINTFORM {ABL:(LOCAL:0):歌唱, 3}|
+				CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(LOCAL:0):料理)
+				PRINTFORM {ABL:(LOCAL:0):料理, 3}
+			ELSE
+				LOCALS:0 = [{NO:(LOCAL:0) + 99, 4}]
+				LOCALS:0 += @"%SNAME(LOCAL:0), MAX_CHARANAME_LENGTH / 2, RIGHT%"
+				IF TMP_IS_FREE:LOCAL:0 == 1
+					LOCALS:0 += @" 部"
+				ELSEIF TMP_IS_FREE:LOCAL:0 == 2
+					LOCALS:0 += @" 守"
+				ELSEIF COOLTIME:(LOCAL:0):0
+					LOCALS:0 += @" %TOFULL(TOSTR(COOLTIME:(LOCAL:0):0))%"
+				ELSEIF TMP_IS_FREE:LOCAL:0 == -1
+					LOCALS:0 += @" 他"
+				ELSE
+					LOCALS:0 += @"   "
+				ENDIF
+
+				LOCALS:0 += @"%ALPHABET_RANK(0, ABL:LOCAL:武斗)%{ABL:(LOCAL:0):武斗, 3}|%ALPHABET_RANK(0, ABL:LOCAL:防卫)%{ABL:(LOCAL:0):防卫, 3}|%ALPHABET_RANK(0, ABL:LOCAL:知略)%{ABL:(LOCAL:0):知略, 3}|"
+				LOCALS:0 += @"%ALPHABET_RANK(0, ABL:LOCAL:政治)%{ABL:(LOCAL:0):政治, 3}|%ALPHABET_RANK(1, ABL:LOCAL:妖术)%{ABL:(LOCAL:0):妖术, 3}|%ALPHABET_RANK(2, ABL:LOCAL:歌唱)%{ABL:(LOCAL:0):歌唱, 3}|%ALPHABET_RANK(2, ABL:LOCAL:料理)%{ABL:(LOCAL:0):料理, 3}"
+				SETCOLOR カラー_选择不可
+				PRINTPLAINFORM %LOCALS:0%
+			ENDIF
+			RESETCOLOR
+			LOCAL:1 ++
+		ENDIF
+		LOCAL:22 ++
+	ENDIF
+NEXT
+PRINTL
+CALL SINGLE_DRAWLINE
+
+IF LOCAL:20 >= 2
+	LOCAL:25 += 2
+	IF LOCAL:21 > 1
+		PRINT [  8] 察看前一页
+		;TranslatedMark [  8] 前のページ
+	ELSE
+		PRINT
+	ENDIF
+	LOCALS:0 = page{LOCAL:21}/{LOCAL:20}
+	PRINTPLAINFORM %LOCALS:0, 28, LEFT%
+	IF LOCAL:21 < LOCAL:20
+		PRINT [  9] 察看后一页
+		;TranslatedMark [  9] 后のページ
+	ENDIF
+	PRINTL
+	CALL SINGLE_DRAWLINE
+ENDIF
+
+IF ARG:2
+	PRINTBUTTON "[ 10] 推荐", 10
+	PRINTBUTTON "[  0] 下一支", 0
+	PRINTBUTTON "[  7] 退出队列", 7
+	LOCAL:31 = UNIT_SOLDIER:(ARG:0):(ARG:1)
+	PRINTFORM 　变更将领 {ARG:3}/{ARG:4}：部队{ARG:1 + 1}（{LOCAL:31}兵）
+	PRINTL
+ELSE
+	PRINTL [  0] 决定
+	PRINTL [ 10] 推荐
+	;TranslatedMark [ 10] おすすめ
+ENDIF
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP2
+INPUT
+
+IF ARG:2 && RESULT == 7
+	REDRAW 1
+	RETURN 1
+ELSEIF RESULT == 8 && LOCAL:21 > 1
+	LOCAL:21 --
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP2
+ELSEIF RESULT == 9 && LOCAL:21 < LOCAL:20
+	LOCAL:21 ++
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP2
+ELSEIF RESULT == 11
+	CALL CREATE_SELECTOR_SORT_LIST
+	CALL SHOP_LIFE_CHARA_TABLE
+	GOTO SHOW_LOOP2
+ELSEIF RESULT == 0
+	;将をNoの若い顺にソート
+	FOR LOCAL:0, 0, 3
+		IF LOCAL:(LOCAL:0 + 10) >= 0
+			LOCAL:(LOCAL:0 + 20) = NO:(LOCAL:(LOCAL:0 + 10))
+		ELSE
+			LOCAL:(LOCAL:0 + 20) = 99999
+		ENDIF
+	NEXT
+	LOCAL:15 = 1
+	WHILE LOCAL:15
+		LOCAL:15 = 0
+		FOR LOCAL:0, 0, 2
+			IF LOCAL:(LOCAL:0 + 20) > LOCAL:(LOCAL:0 + 21)
+				SWAP LOCAL:(LOCAL:0 + 10), LOCAL:(LOCAL:0 + 11)
+				SWAP LOCAL:(LOCAL:0 + 20), LOCAL:(LOCAL:0 + 21)
+				LOCAL:15 = 1
+			ENDIF
+		NEXT
+	WEND
+
+	;将の登录
+	CALL SET_UNIT_COMMANDER(ARG:0, ARG:1, 0, LOCAL:10)
+	CALL SET_UNIT_COMMANDER(ARG:0, ARG:1, 1, LOCAL:11)
+	CALL SET_UNIT_COMMANDER(ARG:0, ARG:1, 2, LOCAL:12)
+
+	;このターンに割り当てたフラグをたてる
+	SIF LOCAL:10 >= 0 && !GROUPMATCH(LOCAL:10, 元キャラ:0, 元キャラ:1, 元キャラ:2)
+		ASSIGNED_THIS_TURN:(LOCAL:10):0 = 1
+	SIF LOCAL:11 >= 0 && !GROUPMATCH(LOCAL:11, 元キャラ:0, 元キャラ:1, 元キャラ:2)
+		ASSIGNED_THIS_TURN:(LOCAL:11):0 = 1
+	SIF LOCAL:12 >= 0 && !GROUPMATCH(LOCAL:12, 元キャラ:0, 元キャラ:1, 元キャラ:2)
+		ASSIGNED_THIS_TURN:(LOCAL:12):0 = 1
+
+	;このターンに割り当てたキャラでなければ、元将のクールタイム设定
+	SIF 元キャラ:0 != -1 && !GROUPMATCH(元キャラ:0, LOCAL:10, LOCAL:11, LOCAL:12) && !ASSIGNED_THIS_TURN:(元キャラ:0):0
+		COOLTIME:(元キャラ:0):0 = 1
+	SIF 元キャラ:1 != -1 && !GROUPMATCH(元キャラ:1, LOCAL:10, LOCAL:11, LOCAL:12) && !ASSIGNED_THIS_TURN:(元キャラ:1):0
+		COOLTIME:(元キャラ:1):0 = 1
+	SIF 元キャラ:2 != -1 && !GROUPMATCH(元キャラ:2, LOCAL:10, LOCAL:11, LOCAL:12) && !ASSIGNED_THIS_TURN:(元キャラ:2):0
+		COOLTIME:(元キャラ:2):0 = 1
+	REDRAW 1
+	RETURN 0
+;おすすめ组み合わせの探索
+ELSEIF RESULT == 10
+	CALL CHECK_BEST_COMMANDER(CFLAG:MASTER:所属, 1)
+	CALL SET_UNIT_COMMANDER(ARG:0, ARG:1, 0, BEST_COMMANDER:0)
+	CALL SET_UNIT_COMMANDER(ARG:0, ARG:1, 1, BEST_COMMANDER:1)
+	CALL SET_UNIT_COMMANDER(ARG:0, ARG:1, 2, BEST_COMMANDER:2)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP2
+ELSE
+	LOCAL:5 = NO_TO_CHARA(RESULT - 99)
+	IF LOCAL:5 < 0 || CFLAG:(LOCAL:5):所属 != ARG:0 || TMP_IS_FREE:(LOCAL:5):0 != 0
+		CLEARLINE 1
+		GOTO INPUT_LOOP2
+	ENDIF
+
+	;既に选择济みのキャラなら选择解除
+	FOR LOCAL:0, 10, 13
+		IF LOCAL:(LOCAL:0) == LOCAL:5
+			CALL CLEAR_UNIT_COMMANDER_FIND(ARG:0, ARG:1, LOCAL:5)
+			CLEARLINE LINECOUNT - FIRST_LINE
+			GOTO SHOW_LOOP2
+		ENDIF
+	NEXT
+
+	;未选择のキャラは选择
+	FOR LOCAL:0, 10, 13
+		IF LOCAL:(LOCAL:0) < 0
+			CALL SET_UNIT_COMMANDER_ANYWHERE(ARG:0, ARG:1, LOCAL:5)
+			CLEARLINE LINECOUNT - FIRST_LINE
+			GOTO SHOW_LOOP2
+		ENDIF
+	NEXT
+
+	CLEARLINE 2
+	PRINTFORML 将领数目到达了极限
+	;TranslatedMark 将の数が最大です
+ENDIF
+GOTO INPUT_LOOP2
+
+;-------------------------------------------------
+;兵数入力ボタンの描画 ARG:0=设定值の最大
+;-------------------------------------------------
+@DRAW_SOLDIER_INPUT(ARG:0)
+PRINTL [     0]
+IF ARG:0 >= 500
+	PRINT [   500]
+ENDIF
+LOCAL:1 = MIN(10, ARG:0 / 1000 + 1)
+FOR LOCAL:0, 1, LOCAL:1
+	PRINTFORM [{LOCAL:0 * 1000, 6}]
+NEXT
+PRINTL
+IF ARG:0 >= 10000
+	LOCAL:1 = MIN(10, (ARG:0 - 10000) / 2000 + 1)
+	FOR LOCAL:0, 0, LOCAL:1
+		PRINTFORM [{LOCAL:0 * 2000 + 10000, 6}]
+	NEXT
+	PRINTL
+ENDIF
+IF ARG:0 >= 30000
+	LOCAL:1 = MIN(10, (ARG:0 - 30000) / 5000 + 1)
+	FOR LOCAL:0, 0, LOCAL:1
+		PRINTFORM [{LOCAL:0 * 5000 + 30000, 6}]
+	NEXT
+	PRINTL
+ENDIF
+IF ARG:0 >= 80000
+	LOCAL:1 = MIN(10, (ARG:0 - 80000) / 10000 + 1)
+	FOR LOCAL:0, 0, LOCAL:1
+		PRINTFORM [{LOCAL:0 * 10000 + 80000, 6}]
+	NEXT
+	PRINTL
+ENDIF
+IF ARG:0 >= 200000
+	LOCAL:1 = MIN(10, (ARG:0 - 200000) / 50000 + 1)
+	FOR LOCAL:0, 0, LOCAL:1
+		PRINTFORM [{LOCAL:0 * 50000 + 200000, 6}]
+	NEXT
+	PRINTL
+ENDIF
+IF ARG:0 >= 700000
+	LOCAL:1 = MIN(9, (ARG:0 - 700000) / 100000 + 1)
+	FOR LOCAL:0, 0, LOCAL:1
+		PRINTFORM [{LOCAL:0 * 100000 + 700000}]
+	NEXT
+	PRINTL
+ENDIF
+PRINTBUTTON "[剩下全部]", ARG:0
+;TranslatedMark [残り全て]
+
+;-------------------------------------------------
+;经济力入力ボタンの描画 ARG:0=设定值の最大
+;-------------------------------------------------
+@DRAW_ECONOMY_INPUT(ARG:0)
+PRINTL [     0]
+IF ARG:0 >= 50
+	PRINT [    50]
+ENDIF
+LOCAL:1 = MIN(10, ARG:0 / 100 + 1)
+FOR LOCAL:0, 1, LOCAL:1
+	PRINTFORM [{LOCAL:0 * 100, 6}]
+NEXT
+PRINTL
+IF ARG:0 >= 1000
+	LOCAL:1 = MIN(10, (ARG:0 - 1000) / 200 + 1)
+	FOR LOCAL:0, 0, LOCAL:1
+		PRINTFORM [{LOCAL:0 * 200 + 1000, 6}]
+	NEXT
+	PRINTL
+ENDIF
+IF ARG:0 >= 3000
+	LOCAL:1 = MIN(10, (ARG:0 - 3000) / 500 + 1)
+	FOR LOCAL:0, 0, LOCAL:1
+		PRINTFORM [{LOCAL:0 * 500 + 3000, 6}]
+	NEXT
+	PRINTL
+ENDIF
+IF ARG:0 >= 8000
+	LOCAL:1 = MIN(10, (ARG:0 - 8000) / 1000 + 1)
+	FOR LOCAL:0, 0, LOCAL:1
+		PRINTFORM [{LOCAL:0 * 1000 + 8000, 6}]
+	NEXT
+	PRINTL
+ENDIF
+IF ARG:0 >= 20000
+	LOCAL:1 = MIN(10, (ARG:0 - 20000) / 5000 + 1)
+	FOR LOCAL:0, 0, LOCAL:1
+		PRINTFORM [{LOCAL:0 * 5000 + 20000, 6}]
+	NEXT
+	PRINTL
+ENDIF
+IF ARG:0 >= 70000
+	LOCAL:1 = MIN(9, (ARG:0 - 70000) / 10000 + 1)
+	FOR LOCAL:0, 0, LOCAL:1
+		PRINTFORM [{LOCAL:0 * 10000 + 70000}]
+	NEXT
+	PRINTL
+ENDIF
+PRINTBUTTON "[经济力的20%]", ARG:0
+;TranslatedMark [经济力の20%]
+
+;-------------------------------------------------
+;最强设定から外すキャラを指定
+;-------------------------------------------------
+@EXCLUDE_BEST_COMMANDER
+#DIM FIRST_LINE
+#DIM 消去行
+#DIM 对象
+#DIM 表示位置
+#DIM 表示ページ
+#DIM 总ページ数
+#DIM キャラ数
+#DIM キャラカウンタ
+#DIM 表示开始位置
+#DIM 表示终了位置
+VARSET キャラ数
+FOR LOCAL, 0, CHARANUM
+	SIF CFLAG:(LOCAL:0):所属 == CFLAG:MASTER:所属
+		キャラ数 ++
+NEXT
+
+总ページ数 = (キャラ数 - 1) / 40 + 1
+表示ページ = 1
+
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 可以设定在部队编成・守将设定中「推荐编成」时的除外角色
+;TranslatedMark 部队编成・守将设定における「おすすめ编成」から除外するキャラを设定できます
+PRINTFORML 点击启用・除外的角色用桃色表示
+;TranslatedMark クリックでトグル・除外されたキャラは桃色表示されます
+CALL SINGLE_DRAWLINE
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP
+
+
+VARSET 表示位置
+VARSET キャラカウンタ
+表示开始位置 = (表示ページ - 1) * 40
+表示终了位置 = 表示ページ * 40
+
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):所属 == CFLAG:MASTER:所属
+		IF 表示开始位置 <= キャラカウンタ && キャラカウンタ <= 表示终了位置
+			IF 表示位置 % 3 != 0
+				PRINT 　　
+			ELSEIF 表示位置 > 0
+				PRINTL
+			ENDIF
+			IF CFLAG:(LOCAL:0):最强编成除外フラグ
+				SETCOLOR カラー_ピンク
+			ELSE
+				RESETCOLOR
+			ENDIF
+			PRINTFORM [{LOCAL:0 + 99, 4}]%姓名_显示(LOCAL:0), 16, RIGHT%
+			表示位置 ++
+		ENDIF
+		キャラカウンタ ++
+	ENDIF
+NEXT
+RESETCOLOR
+PRINTL
+CALL SINGLE_DRAWLINE
+
+IF 总ページ数 >= 2
+	消去行 += 2
+	IF 表示ページ > 1
+		PRINT [  8] 察看前一页
+		;TranslatedMark [  8] 前のページ
+	ELSE
+		PRINT
+	ENDIF
+	LOCALS:0 = ページ{表示ページ}/{总ページ数}
+	PRINTPLAINFORM %LOCALS:0, 28, LEFT%
+	IF 表示ページ < 总ページ数
+		PRINT [  9] 察看后一页
+		;TranslatedMark [  9] 后のページ
+	ENDIF
+	PRINTL
+	CALL SINGLE_DRAWLINE
+ENDIF
+
+PRINTL [ 0]这样就行了
+;TranslatedMark [ 0]これでよし
+REDRAW 0
+INPUT
+IF RESULT == 8 && 表示ページ > 1
+	表示ページ --
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 9 && 表示ページ < 总ページ数
+	表示ページ ++
+	CLEARLINE 消去行
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 0
+	REDRAW 1
+	RETURN -1
+ENDIF
+对象 = RESULT - 99
+IF 对象 > CHARANUM || 对象 < 0 || CFLAG:对象:所属 != CFLAG:MASTER:所属
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ENDIF
+
+CFLAG:对象:最强编成除外フラグ = !CFLAG:对象:最强编成除外フラグ
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO SHOW_LOOP
+
+
+;-------------------------------------------------
+;部队に兵を一括补充
+;-------------------------------------------------
+@UNIT_SOLDIER_REPLENISH(ARG:0)
+#DIM 补充可能部队数
+#DIM FIRST_LINE
+#DIM 补充兵数
+#DIM 端数
+补充可能部队数 = 0
+FOR LOCAL, 0, MAX_UNIT
+	SIF UNIT_SOLDIER:(ARG:0):LOCAL <= 0
+		CONTINUE
+	;部队がいる都市の势力との关系を取得
+	CALL CHECK_COUNTRY_RELATION(ARG:0, CITY_OWNER:(UNIT_POSITION:(ARG:0):(LOCAL:0)))
+	LOCAL:1 = RESULT:0
+	SIF IS_STAY_ENEMY_UNIT(UNIT_POSITION:(ARG:0):(LOCAL:0), ARG:0) == 1
+		LOCAL:1 = 0
+	SIF LOCAL:1
+		补充可能部队数 ++
+NEXT
+
+IF 补充可能部队数 <= 0
+	PRINTFORMW 不存在可以补充的部队
+	;TranslatedMark 补充可能な部队が居ません
+	RETURN
+ENDIF
+
+FIRST_LINE = LINECOUNT
+
+$SHOW_LOOP
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 批量补充可补充的部队的士兵
+;TranslatedMark 补充可能な部队に兵を一括で补充します
+PRINTFORML 请输入补充的兵数(0以下取消)
+;TranslatedMark 补充する兵数を入力してください(0以下でキャンセル)
+PRINTFORML 现在可以分配的兵数:{COUNTRY_SOLDIER:(ARG:0)}
+;TranslatedMark 现在割り当て可能な兵数:{COUNTRY_SOLDIER:(ARG:0)}
+CALL SINGLE_DRAWLINE
+
+PRINTBUTTON "[尽可能的补充]", COUNTRY_SOLDIER:(ARG:0)
+;TranslatedMark [可能なだけ补充]
+
+INPUT
+
+SIF RESULT <= 0
+	RETURN
+IF RESULT > COUNTRY_SOLDIER:(ARG:0)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ENDIF
+
+补充兵数 = RESULT
+端数 = 补充兵数 % 补充可能部队数
+补充兵数 -= 端数
+
+LOCAL:2 = 0
+
+FOR LOCAL, 0, MAX_UNIT
+	SIF UNIT_SOLDIER:(ARG:0):LOCAL <= 0
+		CONTINUE
+	;部队がいる都市の势力との关系を取得
+	CALL CHECK_COUNTRY_RELATION(ARG:0, CITY_OWNER:(UNIT_POSITION:(ARG:0):(LOCAL:0)))
+	LOCAL:1 = RESULT:0
+	;同上==1(友军同城不跳过)
+	SIF IS_STAY_ENEMY_UNIT(UNIT_POSITION:(ARG:0):(LOCAL:0), ARG:0) == 1
+		LOCAL:1 = 0
+	IF LOCAL:1
+		TMP_MYUNIT_ONCITY_READY = 0
+		UNIT_SOLDIER:(ARG:0):LOCAL += 补充兵数 / 补充可能部队数
+		COUNTRY_SOLDIER:(ARG:0) -= 补充兵数 / 补充可能部队数
+		补充兵数 -=  补充兵数 / 补充可能部队数
+		IF LOCAL:2 == 0
+			TMP_MYUNIT_ONCITY_READY = 0
+			UNIT_SOLDIER:(ARG:0):LOCAL += 端数
+			补充兵数 -= 端数
+			LOCAL:2 = 1
+		ENDIF
+	ENDIF
+NEXT
+
+PRINTFORMW 补充完毕
+;TranslatedMark 补充しました
+RETURN
+
+;-------------------------------------------------
+;部队多选（批量移动/进攻・补充・解散）
+;-------------------------------------------------
+@FORM_ARMY_MULTI(ARG:0)
+#DIM 选中, MAX_UNIT
+#DIM 选数
+#DIM FIRST_LINE
+#DIM 选中项
+#DIM 部队
+#DIM 关系
+#DIM 可补充数
+#DIM 补充兵数
+#DIM 端数
+#DIM 处置数
+#DIM 目标都市
+#DIM 解散数
+#DIM 空位数
+#DIM 最多支数
+#DIM 建队数
+#DIM 每队上限
+#DIM 已建数
+#DIM 每队兵数
+#DIM 休息数
+#DIM 全体数
+#DIM 有空军基地
+#DIM 推荐数
+#DIM 对象部队, MAX_UNIT
+#DIM 对象数
+#DIM 进度
+#DIM 已换数
+#DIM 现在数
+#DIM 表示部队
+#DIM 表示兵数
+#DIM 旧将, MAX_UNIT_COMMANDER
+#DIM MSG_ID
+#DIM MSG_A
+#DIM MSG_B
+#DIM 位置
+#DIM 将领
+#DIM NOWREDRAW
+VARSET 选中
+CURRENTREDRAW
+NOWREDRAW = RESULT
+FIRST_LINE = LINECOUNT
+
+$FORM_ARMY_MULTI_LOOP
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+FIRST_LINE = LINECOUNT
+选数 = 0
+FOR 部队, 0, MAX_UNIT
+	SIF 选中:部队
+		选数 ++
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTFORML ●部队多选（点[ ]选中/取消、下方按钮对已选部队统一操作）
+CALL SINGLE_DRAWLINE
+FOR 部队, 0, MAX_UNIT
+	SIF UNIT_SOLDIER:(ARG:0):部队 <= 0
+		CONTINUE
+	IF 选中:部队
+		PRINTBUTTON "[x]", 部队 + 1
+	ELSE
+		PRINTBUTTON "[ ]", 部队 + 1
+	ENDIF
+	CALL PRINT_UNIT_ROW(ARG:0, 部队)
+NEXT
+	CALL SINGLE_DRAWLINE
+	PRINTFORML 已选{选数}支部队
+	;操作结果:表示したら即クリア
+	IF MSG_ID
+		SELECTCASE MSG_ID
+			CASE 1
+				PRINTFORML 请先选中部队
+			CASE 2
+				PRINTFORML 已对已选部队下达指示
+			CASE 3
+				PRINTFORML 已选部队都不在可补充的都市
+			CASE 4
+				PRINTFORML 补充完毕
+			CASE 5
+				PRINTFORML 已选部队所在都市有敌军、无法解散
+			CASE 6
+				PRINTFORML 已解散{MSG_A}支部队
+			CASE 7
+				PRINTFORML 没有空的部队编成位
+			CASE 8
+				PRINTFORML 未分配兵力不足（新建部队至少需要500兵）
+			CASE 9
+				PRINTFORML 已取消（可建1～{MSG_A}支）
+			CASE 10
+				PRINTFORML 只能在自国领土内编成部队
+			CASE 11
+				PRINTFORML 未分配兵力不足（新建{MSG_A}支部队至少需要{MSG_B}）
+			CASE 12
+				PRINTFORML 已取消（每队需在500～{MSG_A}之间）
+			CASE 13
+				PRINTFORML 已新建{MSG_A}支部队、每队{MSG_B}兵
+			CASE 14
+				PRINTFORML 已选部队没有可休息的士官
+			CASE 15
+				PRINTFORML 已让{MSG_A}支部队的士官休息（有空军基地、无冷却）
+			CASE 16
+				PRINTFORML 已让{MSG_A}支部队的士官休息
+			CASE 17
+				PRINTFORML 没有可推荐的士官
+			CASE 18
+				PRINTFORML 已为{MSG_A}支部队推荐士官
+			CASE 19
+				PRINTFORML 已变更{MSG_A}支部队的将领
+		ENDSELECT
+		MSG_ID = 0
+	ENDIF
+	PRINTBUTTON "[全选]", 90
+	PRINTBUTTON "[清空]", 91
+	PRINTBUTTON "[移动/进攻]", 92
+	PRINTBUTTON "[补充]", 93
+	PRINTBUTTON "[解散]", 94
+	PRINTBUTTON "[变更将领]", 98
+	PRINTL
+	PRINTBUTTON "[批量新建]", 95
+	PRINTBUTTON "[士官休息]", 96
+	PRINTBUTTON "[推荐士官]", 97
+	PRINTBUTTON "[返回]", 0
+	PRINTL
+
+$FORM_ARMY_MULTI_INPUT
+INPUT
+REDRAW 0
+选中项 = RESULT
+
+IF ((选中项 >= 92 && 选中项 <= 94) || 选中项 == 96 || 选中项 == 97 || 选中项 == 98) && 选数 <= 0
+	MSG_ID = 1
+ELSEIF 选中项 == 0
+	REDRAW NOWREDRAW
+	RETURN
+ELSEIF 选中项 == 90
+	FOR 部队, 0, MAX_UNIT
+		SIF UNIT_SOLDIER:(ARG:0):部队 > 0
+			选中:部队 = 1
+	NEXT
+ELSEIF 选中项 == 91
+	VARSET 选中
+ELSEIF 选中项 == 92
+	CLEARLINE LINECOUNT - FIRST_LINE
+	CALL FORM_ARMY_MULTI_SELECT_CITY
+	目标都市 = RESULT
+	REDRAW 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	IF 目标都市 > 0
+		FOR 部队, 0, MAX_UNIT
+			SIF !选中:部队 || UNIT_SOLDIER:(ARG:0):部队 <= 0
+				CONTINUE
+			CALL UNIT_MOVE_TO(ARG:0, 部队, 目标都市)
+		NEXT
+		MSG_ID = 2
+	ENDIF
+	GOTO FORM_ARMY_MULTI_LOOP
+ELSEIF 选中项 == 93
+	;可补充=所在都市与自势力关系非0、且不被敌军占据
+	可补充数 = 0
+	FOR 部队, 0, MAX_UNIT
+		SIF !选中:部队 || UNIT_SOLDIER:(ARG:0):部队 <= 0
+			CONTINUE
+		CALL CHECK_COUNTRY_RELATION(ARG:0, CITY_OWNER:(UNIT_POSITION:(ARG:0):部队))
+		关系 = RESULT:0
+		SIF IS_STAY_ENEMY_UNIT(UNIT_POSITION:(ARG:0):部队, ARG:0) == 1
+			关系 = 0
+		SIF 关系
+			可补充数 ++
+	NEXT
+	IF 可补充数 <= 0
+		MSG_ID = 3
+	ELSE
+		CALL SINGLE_DRAWLINE
+		PRINTFORML 已选{选数}支部队、其中{可补充数}支可补充
+		PRINTFORML 请输入要分配的兵数（0以下取消；现在可分配:{COUNTRY_SOLDIER:(ARG:0)}）
+		PRINTBUTTON "[尽可能补充]", COUNTRY_SOLDIER:(ARG:0)
+		INPUT
+		补充兵数 = RESULT
+		IF 补充兵数 > COUNTRY_SOLDIER:(ARG:0)
+			补充兵数 = COUNTRY_SOLDIER:(ARG:0)
+		ENDIF
+		IF 补充兵数 > 0
+			端数 = 补充兵数 % 可补充数
+			补充兵数 -= 端数
+			处置数 = 0
+			FOR 部队, 0, MAX_UNIT
+				SIF !选中:部队 || UNIT_SOLDIER:(ARG:0):部队 <= 0
+					CONTINUE
+				CALL CHECK_COUNTRY_RELATION(ARG:0, CITY_OWNER:(UNIT_POSITION:(ARG:0):部队))
+				关系 = RESULT:0
+				SIF IS_STAY_ENEMY_UNIT(UNIT_POSITION:(ARG:0):部队, ARG:0) == 1
+					关系 = 0
+				IF 关系
+					TMP_MYUNIT_ONCITY_READY = 0
+					UNIT_SOLDIER:(ARG:0):部队 += 补充兵数 / 可补充数
+					COUNTRY_SOLDIER:(ARG:0) -= 补充兵数 / 可补充数
+					补充兵数 -= 补充兵数 / 可补充数
+					IF 处置数 == 0
+						TMP_MYUNIT_ONCITY_READY = 0
+						UNIT_SOLDIER:(ARG:0):部队 += 端数
+						补充兵数 -= 端数
+						处置数 = 1
+					ENDIF
+				ENDIF
+			NEXT
+			MSG_ID = 4
+		ENDIF
+	ENDIF
+ELSEIF 选中项 == 94
+	;只解散所在都市无敌军的部队（与单队面板的[解散]条件一致）
+	解散数 = 0
+	FOR 部队, 0, MAX_UNIT
+		SIF !选中:部队 || UNIT_SOLDIER:(ARG:0):部队 <= 0
+			CONTINUE
+		CALL CHECK_COUNTRY_RELATION(ARG:0, CITY_OWNER:(UNIT_POSITION:(ARG:0):部队))
+		关系 = RESULT:0
+		SIF IS_STAY_ENEMY_UNIT(UNIT_POSITION:(ARG:0):部队, ARG:0) == 1
+			关系 = 0
+		SIF 关系
+			解散数 ++
+	NEXT
+	IF 解散数 <= 0
+		MSG_ID = 5
+	ELSE
+		;全选时再确认一次（避免手滑把全部部队解散）
+		全体数 = 0
+		FOR 部队, 0, MAX_UNIT
+			SIF UNIT_SOLDIER:(ARG:0):部队 > 0
+				全体数 ++
+		NEXT
+		IF 全体数 >= 2 && 解散数 >= 全体数
+			PRINTFORML 警告：这会解散全部{全体数}支部队。真的要全部解散么？
+			CALL ASK_YN("全部解散", "取消")
+			SIF RESULT != 0
+				GOTO FORM_ARMY_MULTI_LOOP
+		ELSE
+			PRINTFORML 解散已选的{解散数}支部队。可以么？（所在都市有敌军的部队会跳过）
+			CALL ASK_YN
+			SIF RESULT != 0
+				GOTO FORM_ARMY_MULTI_LOOP
+		ENDIF
+		IF 1
+			解散数 = 0
+			FOR 部队, 0, MAX_UNIT
+				SIF !选中:部队 || UNIT_SOLDIER:(ARG:0):部队 <= 0
+					CONTINUE
+				CALL CHECK_COUNTRY_RELATION(ARG:0, CITY_OWNER:(UNIT_POSITION:(ARG:0):部队))
+				关系 = RESULT:0
+				SIF IS_STAY_ENEMY_UNIT(UNIT_POSITION:(ARG:0):部队, ARG:0) == 1
+					关系 = 0
+				SIF !关系
+					CONTINUE
+				CALL UNIT_DISBAND(ARG:0, 部队)
+				选中:部队 = 0
+				解散数 ++
+			NEXT
+			MSG_ID = 6
+			MSG_A = 解散数
+		ENDIF
+	ENDIF
+ELSEIF 选中项 == 95
+	;批量新建：先问支数→选城→定每队兵数（带预设按钮）
+	空位数 = 0
+	FOR 部队, 0, MAX_UNIT
+		SIF UNIT_SOLDIER:(ARG:0):部队 <= 0
+			空位数 ++
+	NEXT
+	IF 空位数 <= 0
+		MSG_ID = 7
+	ELSE
+		;每队至少500，先算最多能建几支
+		最多支数 = MIN(空位数, COUNTRY_SOLDIER:(ARG:0) / 500)
+		IF 最多支数 <= 0
+			MSG_ID = 8
+		ELSE
+		PRINTFORML 有空位{空位数}个、未分配兵力{COUNTRY_SOLDIER:(ARG:0)}，最多可新建{最多支数}支
+		PRINTFORML 要新建几支部队？（0取消）
+		PRINTBUTTON "[1]", 1
+		PRINTBUTTON "[2]", 2
+		SIF 最多支数 >= 3
+			PRINTBUTTON "[3]", 3
+		SIF 最多支数 >= 5
+			PRINTBUTTON "[5]", 5
+		SIF 最多支数 >= 10
+			PRINTBUTTON "[10]", 10
+		PRINTBUTTON @"[全部({最多支数})]", 999
+		PRINTL
+		INPUT
+		建队数 = RESULT
+		IF 建队数 == 999
+			建队数 = 最多支数
+		ENDIF
+		IF 建队数 < 1 || 建队数 > 最多支数
+			MSG_ID = 9
+			MSG_A = 最多支数
+			GOTO FORM_ARMY_MULTI_LOOP
+		ENDIF
+
+		CLEARLINE LINECOUNT - FIRST_LINE
+		CALL FORM_ARMY_MULTI_SELECT_CITY
+		目标都市 = RESULT
+		REDRAW 0
+		CLEARLINE LINECOUNT - FIRST_LINE
+		IF 目标都市 <= 0
+			GOTO FORM_ARMY_MULTI_LOOP
+		ELSEIF CITY_OWNER:(目标都市) != ARG:0
+			MSG_ID = 10
+			GOTO FORM_ARMY_MULTI_LOOP
+		ENDIF
+
+		每队上限 = COUNTRY_SOLDIER:(ARG:0) / 建队数
+		IF 每队上限 < 500
+			MSG_ID = 11
+			MSG_A = 建队数
+			MSG_B = 建队数 * 500
+			GOTO FORM_ARMY_MULTI_LOOP
+		ENDIF
+		PRINTFORML 将在%GET_RELAYNAME(目标都市)%新建{建队数}支部队
+		PRINTFORML 请输入每支部队的兵数（每队最多{每队上限}；0以下取消）
+		PRINTBUTTON "[500]", 500
+		SIF 每队上限 >= 1000
+			PRINTBUTTON "[1,000]", 1000
+		SIF 每队上限 >= 2000
+			PRINTBUTTON "[2,000]", 2000
+		SIF 每队上限 >= 5000
+			PRINTBUTTON "[5,000]", 5000
+		SIF 每队上限 >= 10000
+			PRINTBUTTON "[10,000]", 10000
+		PRINTBUTTON @"[全部({每队上限})]", 每队上限
+		PRINTL
+		INPUT
+		每队兵数 = RESULT
+		IF 每队兵数 < 500 || 每队兵数 > 每队上限
+			MSG_ID = 12
+			MSG_A = 每队上限
+			GOTO FORM_ARMY_MULTI_LOOP
+		ENDIF
+
+		已建数 = 0
+		FOR 部队, 0, MAX_UNIT
+			SIF 已建数 >= 建队数
+				BREAK
+			SIF UNIT_SOLDIER:(ARG:0):部队 > 0
+				CONTINUE
+			TMP_MYUNIT_ONCITY_READY = 0
+			UNIT_POSITION:(ARG:0):部队 = 目标都市
+			TMP_MYUNIT_ONCITY_READY = 0
+			UNIT_SOLDIER:(ARG:0):部队 = 每队兵数
+			COUNTRY_SOLDIER:(ARG:0) -= 每队兵数
+			UNIT_TARGET:(ARG:0):部队 = 0
+			UNIT_COMMANDER:(ARG:0):部队 = 0
+			UNIT_TIRED_COUNT:(ARG:0):部队 = 0
+			UNIT_CAPTURE_CITY:(ARG:0):部队 = 0
+			UNIT_FBATTLE:(ARG:0):部队 = 0
+			已建数 ++
+		NEXT
+		MSG_ID = 13
+		MSG_A = 已建数
+		MSG_B = 每队兵数
+		ENDIF
+	ENDIF
+ELSEIF 选中项 == 96
+	;士官休息：清空将并给冷却。空军基地可免除冷却
+	休息数 = 0
+	有空军基地 = CHECK_BUILDING_FUNCTION_SELECT(-1, ARG:0, 建造物_空军基地) > 0
+	FOR 部队, 0, MAX_UNIT
+		SIF !选中:部队 || UNIT_SOLDIER:(ARG:0):部队 <= 0
+			CONTINUE
+		FOR 位置, 0, MAX_UNIT_COMMANDER
+			将领 = GET_UNIT_COMMANDER(ARG:0, 部队, 位置)
+			SIF 将领 >= 0 && !有空军基地
+				COOLTIME:(将领):0 = MAX(COOLTIME:(将领):0, 1)
+		NEXT
+		IF UNIT_COMMANDER:(ARG:0):部队
+			休息数 ++
+			UNIT_COMMANDER:(ARG:0):部队 = 0
+		ENDIF
+	NEXT
+	IF 休息数 <= 0
+		MSG_ID = 14
+	ELSEIF 有空军基地
+		MSG_ID = 15
+		MSG_A = 休息数
+	ELSE
+		MSG_ID = 16
+		MSG_A = 休息数
+	ENDIF
+ELSEIF 选中项 == 97
+	;推荐士官：逐队走与单队[推荐]相同的组合探索，已分配的从后续候选池移除
+	CALL TMP_CREATE_IS_FREE_MAP
+	推荐数 = 0
+	FOR 部队, 0, MAX_UNIT
+		SIF !选中:部队 || UNIT_SOLDIER:(ARG:0):部队 <= 0
+			CONTINUE
+		;本队现有将先记下并放回候选池（同单队画面）
+		FOR 位置, 0, MAX_UNIT_COMMANDER
+			将领 = GET_UNIT_COMMANDER(ARG:0, 部队, 位置)
+			LOCAL:(10 + 位置) = 将领
+			SIF 将领 >= 0
+				TMP_IS_FREE:(将领):0 = 0
+		NEXT
+		CALL CHECK_BEST_COMMANDER(ARG:0, 1)
+		SIF BEST_COMMANDER:0 < 0
+			CONTINUE
+		FOR 位置, 0, MAX_UNIT_COMMANDER
+			CALL SET_UNIT_COMMANDER(ARG:0, 部队, 位置, BEST_COMMANDER:位置)
+		NEXT
+		;新将：占位并从后续候选池移除；新来的记「本回合已分配」
+		FOR 位置, 0, MAX_UNIT_COMMANDER
+			将领 = BEST_COMMANDER:位置
+			IF 将领 >= 0
+				TMP_IS_FREE:(将领):0 = 1
+				SIF !GROUPMATCH(将领, LOCAL:10, LOCAL:11, LOCAL:12)
+					ASSIGNED_THIS_TURN:(将领):0 = 1
+			ENDIF
+		NEXT
+		;被换下的旧将：不在新组合里就进1回合冷却（同单队确定时的处理）
+		FOR 位置, 0, MAX_UNIT_COMMANDER
+			将领 = LOCAL:(10 + 位置)
+			IF 将领 >= 0 && !GROUPMATCH(将领, BEST_COMMANDER:0, BEST_COMMANDER:1, BEST_COMMANDER:2) && !ASSIGNED_THIS_TURN:(将领):0
+				COOLTIME:(将领):0 = MAX(COOLTIME:(将领):0, 1)
+			ENDIF
+		NEXT
+		推荐数 ++
+	NEXT
+	IF 推荐数 <= 0
+		MSG_ID = 17
+	ELSE
+		MSG_ID = 18
+		MSG_A = 推荐数
+	ENDIF
+ELSEIF 选中项 == 98
+	;变更将领：选中部队按编号从小到大逐支排队
+	对象数 = 0
+	FOR 部队, 0, MAX_UNIT
+		SIF !选中:部队 || UNIT_SOLDIER:(ARG:0):部队 <= 0
+			CONTINUE
+		对象部队:对象数 = 部队
+		对象数 ++
+	NEXT
+	IF 对象数 <= 0
+		MSG_ID = 1
+	ELSE
+		REDRAW 0
+		CLEARLINE LINECOUNT - FIRST_LINE
+		已换数 = 0
+		FOR 进度, 0, 对象数
+			REDRAW 0
+			现在数 = 进度 + 1
+			CALL SINGLE_DRAWLINE
+			CALL GET_UNIT_COMMANDER_ALL(ARG:0, 对象部队:进度)
+			旧将:0 = RESULT:0, RESULT:1, RESULT:2
+			CALL SELECT_UNIT_COMMANDER(ARG:0, 对象部队:进度, 1, 现在数, 对象数)
+			IF RESULT == 1
+				BREAK
+			ENDIF
+			CALL GET_UNIT_COMMANDER_ALL(ARG:0, 对象部队:进度)
+			SIF RESULT:0 != 旧将:0 || RESULT:1 != 旧将:1 || RESULT:2 != 旧将:2
+				已换数 ++
+		NEXT
+		REDRAW 0
+		IF 已换数 > 0
+			MSG_ID = 19
+			MSG_A = 已换数
+		ENDIF
+		GOTO FORM_ARMY_MULTI_LOOP
+	ENDIF
+ELSEIF 选中项 >= 1 && 选中项 <= MAX_UNIT && UNIT_SOLDIER:(ARG:0):(选中项 - 1) > 0
+	选中:(选中项 - 1) = 1 - 选中:(选中项 - 1)
+ELSE
+	CLEARLINE 1
+	GOTO FORM_ARMY_MULTI_INPUT
+ENDIF
+GOTO FORM_ARMY_MULTI_LOOP
+
+;-------------------------------------------------
+;多选一览の1行表示
+;-------------------------------------------------
+@PRINT_UNIT_ROW(ARG:0, ARG:1)
+PRINTFORM [  部队{ARG:1 + 1, 2}]
+PRINTFORM 兵数:%NUM_FORMAT(UNIT_SOLDIER:(ARG:0):(ARG:1)), 7, RIGHT%
+PRINTFORM %TOSTR_SPACE(4)%
+CALL GET_UNIT_COMMANDER_ALL(ARG:0, ARG:1)
+CALL SET_BATTLE_MIRROR_VAL(0, RESULT:0, RESULT:1, RESULT:2)
+PRINTFORM 攻:
+CALL PRINT_ALPHABET_RANK(ランク_部队, ATTACK_LEVEL(0, 0))
+PRINTFORM   防:
+CALL PRINT_ALPHABET_RANK(ランク_部队, DEFENSE_LEVEL(0, 0))
+PRINTFORM   知:
+CALL PRINT_ALPHABET_RANK(ランク_部队, INTELLIGENCE_LEVEL(0, 0))
+PRINTFORM   疲:{UNIT_TIRED_COUNT:(ARG:0):(ARG:1)}
+PRINTFORM %TOSTR_SPACE(4)%
+LOCALS:1 = %GET_UNIT_COMMANDER_NAME(ARG:0, ARG:1)%
+SIF LOCALS:1 == ""
+	LOCALS:1 = 无
+PRINTFORM 将:%LOCALS:1, 20, LEFT%
+LOCALS:0 = %GET_RELAYNAME(UNIT_POSITION:(ARG:0):(ARG:1))%
+SIF LOCALS:0 == "无名"
+	LOCALS:0 = ----
+PRINTFORM 　所在:%LOCALS:0, 14, LEFT%
+LOCALS:0 = %GET_RELAYNAME(UNIT_TARGET:(ARG:0):(ARG:1))%
+SIF LOCALS:0 == "无名"
+	LOCALS:0 = 无
+PRINTFORM 　目标:%LOCALS:0%
+PRINTL
+
+;-------------------------------------------------
+;多选の目的地选择（地图の都市ボタン）  RESULT=都市番号/0=取消
+;-------------------------------------------------
+@FORM_ARMY_MULTI_SELECT_CITY
+CALL SINGLE_DRAWLINE
+CALL SET_CITY_COLOR_COUNTRY
+CALL SET_CITY_COLOR_UNIT
+CALL DRAWMAP
+CALL RESET_CITY_COLOR
+CALL SINGLE_DRAWLINE
+PRINTFORML 请点地图选择已选部队的移动/进攻目标
+PRINTFORML 友方都市=直接移动（城上有敌军时改为行军）；敌方都市=行军、抵达后交战
+PRINTBUTTON "[取消]", 0
+PRINTL
+
+$FORM_ARMY_MULTI_SELECT_CITY_INPUT
+INPUT
+IF RESULT == 0
+	RETURN 0
+ELSEIF RESULT >= 1001 && RESULT <= 1001 + CITY_NUM
+	RETURN RESULT - 1000
+ENDIF
+CLEARLINE 1
+GOTO FORM_ARMY_MULTI_SELECT_CITY_INPUT
+
+;-------------------------------------------------
+;ARG:0势力のARG:1部队をARG:2都市へ移动/进攻させる
+;单体の移动指示パネルと同じ规则：友方は即时移动、敌は目标设定
+;-------------------------------------------------
+@UNIT_MOVE_TO(ARG:0, ARG:1, ARG:2)
+#DIM 现在地
+#DIM 现在地关系
+#DIM 目的地关系
+现在地 = UNIT_POSITION:(ARG:0):(ARG:1)
+CALL CHECK_COUNTRY_RELATION(ARG:0, CITY_OWNER:现在地)
+现在地关系 = RESULT:0
+;==1:友军同城(返回2)不算被敌压住
+SIF IS_STAY_ENEMY_UNIT(现在地, ARG:0) == 1
+	现在地关系 = 0
+IF 现在地关系 < 1
+	PRINTFORML 部队{ARG:1 + 1}:所在%GET_RELAYNAME(现在地)%有敌军，无法移动
+	RETURN 0
+ENDIF
+
+IF ARG:2 == 现在地
+	UNIT_TARGET:(ARG:0):(ARG:1) = 0
+	PRINTFORML 部队{ARG:1 + 1}:解除移动目标
+	RETURN 1
+ENDIF
+
+;方向: 城主→自势力（与单体の移动指示パネル一致）
+CALL CHECK_COUNTRY_RELATION(CITY_OWNER:(ARG:2), ARG:0)
+目的地关系 = RESULT:0
+IF 目的地关系 == 1
+	PRINTFORML 部队{ARG:1 + 1}:不能移动到停战中的都市
+	RETURN 0
+ENDIF
+
+IF TMP_IS_PASSAGE_ALLOWED_F(目的地关系, CITY_OWNER:(ARG:2), ARG:0) && (TMP_IS_STAY_ENEMY_UNIT(ARG:2, ARG:0) == 0 || 目的地关系 >= 2)
+	TMP_MYUNIT_ONCITY_READY = 0
+	UNIT_POSITION:(ARG:0):(ARG:1) = ARG:2
+	UNIT_TARGET:(ARG:0):(ARG:1) = 0
+	PRINTFORML 部队{ARG:1 + 1}:向%GET_RELAYNAME(ARG:2)%移动
+ELSEIF 目的地关系 >= 2 && TMP_IS_STAY_ENEMY_UNIT(ARG:2, ARG:0)
+	UNIT_TARGET:(ARG:0):(ARG:1) = ARG:2
+	PRINTFORML 部队{ARG:1 + 1}:移动目标设定为%GET_RELAYNAME(ARG:2)%（抵达后交战）
+ELSEIF IS_INVADABLE(ARG:2, ARG:0)
+	UNIT_TARGET:(ARG:0):(ARG:1) = ARG:2
+	PRINTFORML 部队{ARG:1 + 1}:行军目标设定为%GET_RELAYNAME(ARG:2)%（抵达后交战）
+ELSE
+	PRINTFORML 部队{ARG:1 + 1}:无法移动到%GET_RELAYNAME(ARG:2)%
+	RETURN 0
+ENDIF
+RETURN 1
+
+;-------------------------------------------------
+;ARG:0势力のARG:1部队を解散（将のクールタイム调整込み）
+;-------------------------------------------------
+@UNIT_DISBAND(ARG:0, ARG:1)
+FOR LOCAL, 0, 3
+	LOCAL:(10 + LOCAL) = GET_UNIT_COMMANDER(ARG:0, ARG:1, LOCAL)
+NEXT
+CALL CLEAR_UNIT(ARG:0, ARG:1)
+FOR LOCAL, 0, 3
+	IF CHECK_BUILDING_FUNCTION_SELECT(-1,(ARG:0),建造物_空军基地) > 0 && LOCAL:(10 + LOCAL) >= 0
+		COOLTIME:(LOCAL:(10 + LOCAL)):0 = 0
+		BUILDING_TEXT = BUILDING_TEXT_空军基地_1(ARG:0)
+	ENDIF
+	SIF LOCAL:(10 + LOCAL) >= 0 && ASSIGNED_THIS_TURN:(LOCAL:(10 + LOCAL)):0
+		COOLTIME:(LOCAL:(10 + LOCAL)):0 = 0
+NEXT

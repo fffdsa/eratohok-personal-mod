@@ -1,0 +1,90 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_GAIRAI_CHILD_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_GAIRAI_CHILD_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_GAIRAI_CHILD(对象)
+#DIM 对象
+
+IF IS_MALE(对象) || (HAS_PENIS(对象) && RAND:2) || (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORML 遭遇了外来人的少女
+	PRINTFORML 看来是误入了幻想乡、已经不知所措了
+	PRINTL
+	CALL ASK_MULTI("带到安全的地方", "侵犯", "不管")
+	IF RESULT == 2
+		PRINTFORML 太麻烦了
+		PRINTFORMW 当做没看见直接离开了
+	ELSEIF RESULT == 0
+		PRINTFORML 说不定会被妖怪给袭击
+		PRINTFORML %ANAME(对象)%把她带到了安全的地方
+		PRINTFORMW 在路上、从她那里听到了很多有趣的事情
+		CALL PRINT_ADD_EXP(对象, "政治经验值",RAND:80 + 10, 1)
+		CALL PRINT_ADD_EXP(对象, "知略经验值",RAND:80 + 10, 1)
+	ELSE
+		PRINTFORML 既然是谁都不知道的外来人那就好办了
+		PRINTFORMW 把少女骗到了没什么人会经过的阴暗处
+		PRINTFORML 
+		
+		IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORML 强行用嘴唇堵住了她的嘴，不理会少女惊恐的眼神，%ANAME(对象)%伸手脱去了对方的衣服
+			PRINTFORML 硕大的胸部顿时暴露在空气中，被%ANAME(对象)%一把抓住，在粗暴地蹂躏下变成了各种形状
+			PRINTFORML 膝盖磨蹭着少女的秘所，原本干涸的洞穴在持续的刺激中也逐渐变得潮湿了起来
+			PRINTFORML 用力掐住挺起的阴蒂，%ANAME(对象)%明显感到少女的身体抽搐了一下，缝隙中的液体也随之喷涌而出
+			PRINTFORML %ANAME(对象)%伸出舌头，狡猾地挑逗着粉红的乳首，少女激烈的喘息带动乳房一上一下地弹跳着
+			PRINTFORML 经过几十分钟的不停刺激，少女已经完全沦为了快感的奴隶，不停在高潮与高潮余韵之间挣扎着
+			PRINTFORMW 满意于自己技巧的%ANAME(对象)%，以给予对方快乐为条件，向少女张开了双腿……
+			CALL FUCK(对象, "性技, 性交, Ｃ, Ｂ, Ｍ, 奉仕, 接吻, 百合", "接吻丧失", 0, "外来人少女的嘴唇", "", "", "强奸")
+			PRINTFORML 
+			PRINTFORMW %ANAME(对象)%抱起因疲倦而陷入睡眠的少女，把她带到了安全的地方
+			
+		ELSE
+			PRINTFORMW 粗暴的堵住她的嘴然后尽情的侵犯着外来人特有的丰满肉体
+			CALL FUCK(对象, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "外来人少女的嘴唇", "", "外来人少女的膣穴", "强奸")
+			PRINTFORML 
+			PRINTFORMW 充分的享受了少女的身体之后、把躺着的少女丢在原地直接离去
+		ENDIF
+	ENDIF
+ELSE
+	PRINTFORML 遭遇了外来人的少年
+	PRINTFORML 看来是误入了幻想乡、已经不知所措了
+	PRINTL
+CALL ASK_MULTI("带到安全的地方", "勾引", "不管")
+	IF RESULT == 2
+		PRINTFORML 太麻烦了
+		PRINTFORMW 当做没看见直接离开了
+	ELSEIF RESULT == 0
+		PRINTFORML 说不定会被妖怪给袭击
+		PRINTFORML %ANAME(对象)%把他带到了安全的地方
+		PRINTFORMW 在路上、从他那里听到了很多有趣的事情
+		CALL PRINT_ADD_EXP(对象, "政治经验值",RAND:80 + 10, 1)
+		CALL PRINT_ADD_EXP(对象, "知略经验值",RAND:80 + 10, 1)
+	ELSE
+		PRINTFORML %ANAME(对象)%以带路的名义把少年带到了附近的阴暗处
+		PRINTFORMW 受到诱惑的少年吞了口口水把%ANAME(对象)%推倒了
+		PRINTFORML 
+		PRINTFORML 一边温柔的接吻一边脱去了衣服、露出了和可爱外表完全不相符的凶恶肉棒
+		PRINTFORML %ANAME(对象)%目不转睛的盯着意想不到的坚挺、感觉子宫已经开始蠢动
+		PRINTFORML 不能忍耐的%ANAME(对象)%自己把秘缝掰开、引导着他插入肉棒
+		PRINTFORML 少年一顶直接把肉棒全插进去带来的冲击让%ANAME(对象)%感觉一瞬间就要去了
+		PRINTFORML 因为紧缩的腔肉兴奋起来的少年仗着年轻激烈的晃动着腰、%ANAME(对象)%也癫狂的配合着抽插
+		PRINTFORMW %ANAME(对象)%沈迷在他的肉棒上、高声娇喘着高潮了好几次
+		CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｖ, Ｍ, 接吻, 口淫, Ｖ扩张, Ｖ性交", "处女丧失, 接吻丧失, 膣内射精, 口内射精", GET_SPERM_ID("小孩"), @"少年的\@RAND:2 ? 肉棒 # 嘴唇\@", "少年", "", "和奸")
+		PRINTFORML 
+		PRINTFORMW 充分享受了和少年之间的性爱后、把他带到了安全的地方
+	ENDIF
+ENDIF
+
+RETURN 1

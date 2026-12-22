@@ -1,0 +1,253 @@
+﻿;─────────────────────────────────────── 
+;●「闺に呼ぶ」の开始时
+;─────────────────────────────────────── 
+@KOJO_TRAIN_START_A2_K10
+#DIM レミリア_对象
+#DIM レミリア
+
+レミリア_对象 = MASTER
+レミリア = NAME_TO_CHARA("レミリア")
+
+;レミリア口上の使用可否设定と初期化
+SIF CFLAG:レミリア:400 == 0
+	CALL KOJO_ASK_RESET_K10
+
+;口上を不使用设定なら戻る
+SIF CFLAG:レミリア:400 == 1
+	RETURN 0
+
+SETCOLOR レミリア_口上カラー
+
+;───────────────────────────────────────
+;○初回
+;───────────────────────────────────────
+IF CFLAG:レミリア:201 == 0
+
+	;闺に呼ぶ口上初回呼び出しフラグオン
+	CFLAG:レミリア:201 = 1
+
+	;─────────────────────────────────────
+	;▼虚ろ
+	;─────────────────────────────────────
+	IF TALENT:レミリア:空虚
+		PRINTFORML 「呜……嗯……」
+		PRINTFORMDL %ANAME(レミリア)%却只是目光空洞地瘫坐在地毯上……
+		WAIT
+		RESETCOLOR
+		RETURN 0
+	ENDIF
+
+	;─────────────────────────────────────
+	;▼通常　お嬢は素质的にすぐお怒りになるので、警告を挟むことに
+	;─────────────────────────────────────
+	IF IS_MALE(レミリア_对象)
+		LOCALS:0 '= "绅士"
+	ELSE
+		LOCALS:0 '= "淑女"
+	ENDIF
+	;レミリア君主
+	IF GET_COUNTRY_BOSS(CFLAG:レミリア:所属) == NAME_TO_CHARA("レミリア")
+		IF KDVAR:レミリア:レミリア_レミリアからの劝诱
+			PRINTFORML 「贵安，%CALLNAME_K10(レミリア_对象)%。再次欢迎你来到我的红魔馆」
+			PRINTFORMW 「我是这座城堡的主人，高贵的吸血鬼%NAME_FORMAL(レミリア)%」
+			PRINTL
+			PRINTFORML 「收到你的邀请，我便如约而至了」
+			PRINTFORML 「我说过女人可以随你挑，但敢直接指名我，胆子不小呢」
+			PRINTFORML 「我倒是不介意陪你消遣，但我可不太习惯这种事。要是突然做出有违%LOCALS:0%风度的举动，我可不会轻饶你」
+		ELSE
+			PRINTFORML 「贵安，%CALLNAME_K10(レミリア_对象)%。收到你的邀请，我便亲自过来了」
+			PRINTFORML 「我可是满怀期待来的，不过不太习惯这种事。要是做出有违%LOCALS:0%风度的举动，我可饶不了你」
+			PRINTFORML 「唯独别让我觉得无聊哦」
+		ENDIF
+	;あなた君主
+	ELSEIF GET_COUNTRY_BOSS(CFLAG:レミリア:所属) == レミリア_对象
+		PRINTFORML 「贵安，%CALLNAME_K10(レミリア_对象)%。承蒙你的邀约，我便大驾光临了」
+		PRINTFORML 「既然答应了为你出力，我也会陪你消遣。不过这种事，我可还没习惯呢」
+		PRINTFORML 「要是做出有失%LOCALS:0%体统的举动，我可会翻脸的。唯独别让我觉得无聊哦」
+	;亲しい知り合い
+	ELSEIF CHECK_K10("红魔馆", レミリア_对象)
+		PRINTFORML 「贵安，%CALLNAME_K10(レミリア_对象)%。既然你特意邀请，那我便过来了」
+		PRINTFORML 「看来今晚会很有趣呢。不过我可不习惯被人这样招待」
+		PRINTFORML 「要是敢做出有失%LOCALS:0%礼节的粗鲁举动，我可不会轻饶你。可别让我扫兴哦」
+	;他
+	ELSE
+		PRINTFORML 「贵安，%CALLNAME_K10(レミリア_对象)%。收到你的邀请，我便过来了」
+		PRINTFORML 「我倒是挺期待的，不过这种事我可不太习惯」
+		PRINTFORML 「要是做出不合%LOCALS:0%规矩的唐突举动，我可会不高兴的。唯独别让我觉得无聊就好」
+	ENDIF
+	IF CHECK_K10("陷落", レミリア_对象)
+		PRINTFORMDL 脸颊泛红的%ANAME(レミリア)%优雅地提着裙摆行了个屈膝礼
+		PRINTFORMDL 然后她新奇地环顾卧房，两手没处放，在房里来回踱步
+	ELSE
+		PRINTFORMDL %ANAME(レミリア)%优雅地行了个提裙礼，随后东张西望地打量四周，来回走动
+	ENDIF
+
+;───────────────────────────────────────
+;○二回目以降
+;───────────────────────────────────────
+ELSE
+
+	;─────────────────────────────────────
+	;▼虚ろ
+	;─────────────────────────────────────
+	IF TALENT:レミリア:空虚
+		PRINTFORML 「呜……嗯……」
+		PRINTFORMDL %ANAME(レミリア)%却只是目光空洞地瘫坐在地毯上……
+		WAIT
+		RESETCOLOR
+		RETURN 0
+	ENDIF
+
+	;─────────────────────────────────────
+	;▼通常
+	;─────────────────────────────────────
+	PRINTDATAL
+		DATAFORM 「贵安。这个时间我可等了好久呢」
+		DATAFORM 「今晚看起来会非常愉快呢」
+		DATAFORM 「今晚月亮红得厉害，看来会是个愉快的夜晚」
+		DATAFORM 「让你久等了。你一直在乖乖等我过来吧？」
+	ENDDATA
+	IF CHECK_K10("陷落", レミリア_对象)
+		PRINTDATADL
+			DATAFORM %ANAME(レミリア)%唇角含笑，白皙的双颊早已染上桃红
+			DATAFORM 向你问候的%ANAME(レミリア)%声音甜得发腻，呼吸也有些乱
+		ENDDATA
+	ELSE
+		PRINTDATADL
+			DATAFORM %ANAME(レミリア)%站在房中央，带着浅笑看着你
+			DATAFORM %ANAME(レミリア)%在房里悠闲地走来走去
+		ENDDATA
+	ENDIF
+ENDIF
+
+WAIT
+RESETCOLOR
+RETURN 0
+
+;───────────────────────────────────────
+;●「闺に呼ぶ」の终了时
+;───────────────────────────────────────
+@KOJO_TRAIN_END_A2_K10
+#DIM レミリア_对象
+#DIM レミリア
+#DIMS レミリア机嫌
+
+レミリア_对象 = MASTER
+レミリア = NAME_TO_CHARA("レミリア")
+レミリア机嫌 '= TOSTR_EMOTION(レミリア)
+
+;口上を不使用设定なら戻る
+SIF CFLAG:レミリア:400 == 1
+	RETURN 0
+
+SETCOLOR レミリア_口上カラー
+
+PRINTL
+
+;───────────────────────────────────────
+;行动不能
+;───────────────────────────────────────
+IF TALENT:レミリア:空虚
+	PRINTFORML 「呜……嗯……」
+	PRINTFORMDL %ANAME(レミリア)%目光茫然，对周围的一切毫无知觉
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;酒醉いによる行动不能
+IF TCVAR:レミリア:53 == 1
+	PRINTFORML 「……呜呜……已经……喝不下了啦……」
+	PRINTFORMDL 喝得烂醉的%ANAME(レミリア)%瘫倒在软榻上，嘟囔着睡死过去
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;快感のあまり气绝
+IF TCVAR:レミリア:52 || BASE:レミリア:气力 <= 300
+	PRINTFORML 「……哈啊❤ 呜……」
+	PRINTFORMDL %ANAME(レミリア)%偶尔抽动一下，双唇微张，带着失神而满足的微笑昏睡着
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;疲劳による行动不能
+IF TCVAR:レミリア:51
+	PRINTFORML 「呼……嗯……」
+	PRINTFORMDL 耗尽力气的%ANAME(レミリア)%一脸倦意，沉沉睡着了
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;不机嫌
+レミリア机嫌 = %TOSTR_EMOTION(レミリア)%
+SELECTCASE レミリア机嫌
+	CASE "恨", "怒", "愤"
+		PRINTFORML 「今天我可没有吸你鲜血的心情，识相的就赶紧退下吧」
+		WAIT
+		RESETCOLOR
+		RETURN 0
+	CASE "郁", "悲", "忧"
+		PRINTFORML 「要是觉得无聊，你就自便离开好了」
+		WAIT
+		RESETCOLOR
+		RETURN 0
+	CASE "狂", "恐", "怯"
+		PRINTFORML 「…………」
+		WAIT
+		RESETCOLOR
+		RETURN 0
+ENDSELECT
+
+;既成事实获得后・一回きり
+IF CFLAG:レミリア:200 < 4 && TALENT:合意
+	CFLAG:レミリア:200 = 4
+	PRINTFORML 「呜……嗯。原来和人类做这种事情，是这种滋味啊」
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+IF CHECK_K10("陷落", レミリア_对象)
+	PRINTDATAL
+		DATAFORM 「夜晚才刚开始呢，在天亮之前我都打算留在这里了」
+		DATAFORM 「这就必须要回去了吗？真让人扫兴」
+		DATAFORM 「距离拂晓还有好长一段时间呢，让我再在你这里呆一会儿吧」
+		DATAFORM 「窗外还只有月亮和星星呢，你这就要睡下了吗？」
+		DATAFORM 「我想直接留宿在这边。反正你白天醒着，我在这里休息也没什么不可以的吧？」
+	ENDDATA
+	WAIT
+	RESETCOLOR
+	RETURN 0
+
+ELSEIF CFLAG:レミリア:好感度 >= 800
+	PRINTDATAL
+		DATAFORM 「长夜漫漫，在黎明到来之前，我都打算呆在你身边」
+		DATAFORM 「这就打算走了吗？真无趣」
+		DATAFORM 「距离天亮还早得很呢，我还要在这里多留一会儿」
+		DATAFORM 「天上还挂着夜月呢，你就已经困了吗？」
+		DATAFORM 「今天就让我留宿吧。白天只要你醒着，我在这里睡觉也无所谓吧」
+	ENDDATA
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ELSE
+	PRINTDATAL
+		DATAFORM 「趁着天还没亮，我先回房间了」
+		DATAFORM 「下次我还会再来陪你玩的」
+		DATAFORM 「今晚倒也算帮我打发了点无聊时间」
+	ENDDATA
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;─────────────────────────────────────── 
+;●终了
+;─────────────────────────────────────── 
+RESETCOLOR
+RETURN 0
+

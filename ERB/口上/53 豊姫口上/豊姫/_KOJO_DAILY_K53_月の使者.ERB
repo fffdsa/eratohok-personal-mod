@@ -1,0 +1,111 @@
+﻿;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K53_TSUKINOSISYA_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K53_TSUKINOSISYA_DECISION(对象)
+#DIM 对象
+#DIM 月の都
+#DIM 纯狐
+#DIM 君主
+
+SIF KDVAR:对象:丰姬_月の使者
+	RETURN 0
+
+SIF !IS_COUNTRY(CFLAG:对象:所属)
+	RETURN 0
+
+月の都 = GET_CITYNUMBER("月之都")
+SIF 月の都 == -1
+	RETURN 0
+SIF CITY_OWNER:月の都 != CFLAG:对象:所属
+	RETURN 0
+
+SIF GET_OWN_CITY(CFLAG:对象:所属) < 8
+	RETURN 0
+
+
+纯狐 = NAME_TO_CHARA("纯狐")
+君主 = GET_COUNTRY_BOSS(CFLAG:对象:所属)
+
+SIF 君主 < 0
+	RETURN 0
+
+SIF 君主 == 纯狐
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K53_TSUKINOSISYA_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K53_TSUKINOSISYA(对象)
+#DIM 对象
+
+PRINTFORMW %ANAME(对象)%正在视察月之都
+;TranslatedMark %ANAME(对象)%は月の都の视察を行っていた
+PRINTFORMW 虽然多少被卷入了战事，但损失轻微，实属万幸
+;TranslatedMark 多少なりと战いに卷き込まれたにも关わらず、损害は轻微なのが幸いだった
+PRINTFORMW 局势尚不容乐观，但都城总算是取回了一时的安定
+;TranslatedMark 状况は予断を许さないが、都はひとまずの安定を取り戻しつつある
+PRINTFORMW 「都城的机能看来暂时没有问题」
+;TranslatedMark 「都の机能に取りあえずは问题なさそうだけど」
+PRINTFORMW 「话说回来，地上的人们竟然不惜掀起这般战乱，也想要改变现状吗？」
+;TranslatedMark 「それにしても地上の者たちは、こんな战乱を起こしてまで现状を变えたいものなのかしら？」
+PRINTFORMW 战争本是最为深重的污秽，因此对月人而言是最应忌讳的行为
+;TranslatedMark およそ战争とは秽れの最たるもの、故に月人にとって最も忌むべき行为であった
+PRINTFORMW 尤其是%ANAME(对象)%，自认一直为平息事态而明里暗里四处奔走
+;TranslatedMark とりわけ%ANAME(对象)%は事态を穏便に济ませるために、阴に阳にと立ち回って来たつもりだった
+PRINTFORMW 然而，不得不承认这样的努力也已到达极限
+;TranslatedMark しかし、そうした努力も限界に达している事を认めざるを得ない
+PRINTFORMW 「上面究竟在想什么，即便都城的安全受到威胁也决意旁观」
+;TranslatedMark 「上は何を考えているのか、都の安全が胁かされても静观を决め込んでいるけれど」
+PRINTFORMW 「若是他们认真起来，事态就真的无法收拾了」
+;TranslatedMark 「もし本腰を入れてきたらいよいよ收拾がつかなくなる」
+PRINTFORMW 「在那之前，必须不惜一切手段结束这场战争」
+;TranslatedMark 「そうなる前に、どんな手を用いてでも战いを终わらせないと」
+PRINTFORMW 对%ANAME(对象)%而言，月中枢真正的力量与意图也是深不可测的
+;TranslatedMark %ANAME(对象)%にとっても、月中枢の真の力と思惑は计り知れないものがあるのだ
+PRINTFORMW 倘若那力量被释放，或许会给月与地上都带来决定性的变化
+;TranslatedMark もしそれが解き放たれれば、月にも地上にも决定的な变化をもたらしてしまうかも知れない
+PRINTFORMW 「八意大人，请看着吧……我定会正确地履行身为月之使者的职责」
+;TranslatedMark 「八意样、见ていてください……私は月の使者としての役目を正しく果たして见せます」
+
+CALL COLOR_PRINTW(@"%ANAME(对象)%重新下定了作为月之使者的决心", カラー_注意)
+;TranslatedMark CALL COLOR_PRINTW(@"%ANAME(对象)%は月の使者としての决意を改めた", カラー_注意)
+CALL COLOR_PRINTW(@"%ANAME(对象)%的能力上升了", カラー_注意)
+;TranslatedMark CALL COLOR_PRINTW(@"%ANAME(对象)%の能力が上升した", カラー_注意)
+
+ABL:对象:武斗 += 2
+ABL:对象:防卫 += 2
+ABL:对象:知略 += 3
+ABL:对象:政治 += 3
+
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_PERSONAL, NO:对象, "月龙")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(对象)%学会了＜月龙＞", カラー_注意)
+;TranslatedMark 	CALL COLOR_PRINTW(@"%ANAME(对象)%は＜ムーンドラゴン＞を习得した", カラー_注意)
+
+
+KDVAR:对象:丰姬_月の使者 = 1
+
+RETURN 1
+

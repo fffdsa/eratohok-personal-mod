@@ -1,0 +1,304 @@
+﻿;─────────────────────────────────────── 
+;●「捕虏逆调教」开始时
+;─────────────────────────────────────── 
+@KOJO_TRAIN_START_C_K10
+#DIM レミリア_对象
+#DIM レミリア
+
+レミリア_对象 = MASTER
+レミリア = NAME_TO_CHARA("レミリア")
+
+;レミリア口上の使用可否设定と初期化
+SIF CFLAG:レミリア:400 == 0
+	CALL KOJO_ASK_RESET_K10
+
+;口上を不使用设定なら戻る
+SIF CFLAG:レミリア:400 == 1
+	RETURN 0
+
+SETCOLOR レミリア_口上カラー
+
+;─────────────────────────────────────── 
+;○初回
+;─────────────────────────────────────── 
+IF CFLAG:レミリア:204 == 0
+
+	;逆调教口上初回呼び出しフラグオン
+	CFLAG:レミリア:204 = 1
+
+	;───────────────────────────────────── 
+	;▼虚ろ
+	;───────────────────────────────────── 
+	IF TALENT:レミリア:空虚
+		PRINTFORML 「……呜……呜呜……嗯……」
+		;TranslatedMark 「……う……ぅう……ん……」
+		PRINTFORMDL %ANAME(レミリア)%用空洞的眼神靠近了……
+		;TranslatedMark %ANAME(レミリア)%は虚ろな瞳で近付いてきた……
+		WAIT
+		RESETCOLOR
+		RETURN 0
+	ENDIF
+
+	;───────────────────────────────────── 
+	;▼通常
+	;───────────────────────────────────── 
+	IF CHECK_K10("陷落", レミリア_对象)
+		PRINTFORMW 「这到底算什么呢。调教……惩罚。审判？玩偶游戏？」
+		;TranslatedMark 「これって何になるのかしら。躾……お仕置き。裁判？　お人形游び？」
+		PRINTL 
+		PRINTFORML 「什么都行。总之，我想要%CALLNAME_K10(レミリア_对象)%」
+		;TranslatedMark 「なんでもいいわ。とにかく、私は%CALLNAME_K10(レミリア_对象)%が欲しいの」
+		PRINTFORML 「向我宣誓忠诚！亲手把你的血献给我」
+		;TranslatedMark 「私に忠诚を誓いなさい！　その血を自ら私に捧げなさい」
+		PRINTFORMW 「不然就把你变成食尸鬼」
+		;TranslatedMark 「でないとグールにしてしまうわよ」
+		PRINTL 
+		PRINTFORML 「明白吗？反抗也只有死路一条。你是我的东西」
+		;TranslatedMark 「いい？　逆らっても死ぬだけ。おまえは私のもの」
+		PRINTFORML 「要是能乖乖听话，我就不会吸干你那鲜红的血杀掉你」
+		;TranslatedMark 「ちゃんと言うことを闻けたら、红い血を吸い尽して杀してしまったりはしないわ」
+		PRINTFORMW 「我会把你养在身边一辈子，一边疼爱一边啜饮」
+		;TranslatedMark 「一生私の傍で饲って、可爱がりながら啜ってあげる」
+		IF IS_MALE(レミリア_对象) && MARK:レミリア:既成事实 < 3
+			PRINTL 
+			PRINTFORML 「男人舒服的时候，会流出白色的血对吧？」
+			;TranslatedMark 「男のひとって、气持ちよくなると白い血が出るんでしょ？」
+			PRINTFORML 「书上看到的。总之那个就行，给我交出来」
+			;TranslatedMark 「本で读んだのよ。とりあえずそれでいいから、寄越しなさい」
+			PRINTFORMW 「说不定能吃呢」
+			;TranslatedMark 「食べられるかもしれないし」
+		ELSEIF IS_FEMALE(レミリア_对象) && MARK:レミリア:既成事实 < 3
+			PRINTL 
+			PRINTFORML 「女孩子舒服的时候，大腿间会流出透明的血对吧？」
+			;TranslatedMark 「女の子は气持ちよくなると、股から透明な血が出るでしょ？」
+			PRINTFORMW 「书上看的，试了一下我也能做到。那个就行，给我交出来」
+			;TranslatedMark 「本で读んで、试したら私もできたのよ。それでいいから、寄越しなさい」
+		ENDIF
+		PRINTL 
+		PRINTFORML 「这是身为高贵吸血鬼的我的要求。心怀感激地接受吧」
+		;TranslatedMark 「高贵な吸血鬼である私の求めよ。感谢して受けなさい」
+
+	ELSE
+		PRINTFORMW 「这到底算什么呢。调教……惩罚。审判？玩偶游戏？」
+		;TranslatedMark 「これって何になるのかしら。躾……お仕置き。裁判？　お人形游び？」
+		PRINTL 
+		PRINTFORML 「什么都行。我不想让%CALLNAME_K10(レミリア_对象)%死」
+		;TranslatedMark 「なんでもいいわ。私は%CALLNAME_K10(レミリア_对象)%を死なせたくないの」
+		PRINTFORML 「虽然不太明白为什么这对让人听话有效……」
+		;TranslatedMark 「人间を从わせるために、どうしてこれが有效なのかはよくわからないけれど……」
+		PRINTFORMW 「向我宣誓忠诚！」
+		;TranslatedMark 「私に忠诚を誓いなさい！」
+		PRINTL 
+		PRINTFORML 「这是身为高贵吸血鬼的我的要求。心怀感激地接受吧」
+		;TranslatedMark 「高贵な吸血鬼である私の求めよ。感谢して受けなさい」
+	ENDIF
+
+;─────────────────────────────────────── 
+;○二回目以降
+;─────────────────────────────────────── 
+ELSE
+
+	;───────────────────────────────────── 
+	;▼虚ろ
+	;───────────────────────────────────── 
+	IF TALENT:レミリア:空虚
+		PRINTFORML 「……呜……呜呜……嗯……」
+		;TranslatedMark 「……う……ぅう……ん……」
+		PRINTFORMDL %ANAME(レミリア)%用空洞的眼神靠近了……
+		;TranslatedMark %ANAME(レミリア)%は虚ろな瞳で近付いてきた……
+		WAIT
+		RESETCOLOR
+		RETURN 0
+	ENDIF
+
+	;───────────────────────────────────── 
+	;▼通常
+	;───────────────────────────────────── 
+	IF IS_SLAVE(レミリア) || IS_LOVER(レミリア)
+		PRINTDATA
+			DATAFORM 「我来调教。
+			;TranslatedMark 「躾するわ。
+			DATAFORM 「惩罚你。
+			;TranslatedMark 「お仕置きよ。
+			DATAFORM 「来玩审判游戏吧。
+			;TranslatedMark 「裁判ごっこするわよ。
+			DATAFORM 「来玩人偶游戏吧。%CALLNAME_K10(レミリア_对象)%就是人偶。
+			;TranslatedMark 「お人形游びしましょ。%CALLNAME_K10(レミリア_对象)%がお人形ね。
+		ENDDATA
+		PRINTDATAL
+			DATAFORM 来，开始吧」
+			;TranslatedMark さ、始めましょ」
+			DATAFORM 感谢我没有抛弃你吧」
+			;TranslatedMark 私に见舍てられていないことを感谢しなさい」
+			DATAFORM 谢谢，哈？」
+			;TranslatedMark ありがとうございます、は？」
+		ENDDATA
+	ELSE
+		PRINTDATAL
+			DATAFORM 「那，今天可要好好干」
+			;TranslatedMark 「じゃ、今日こそよろしくね」
+			DATAFORM 「赶紧点头就早点结束呢？」
+			;TranslatedMark 「さっさと颔けばすぐ终わるのよ？」
+		ENDDATA
+	ENDIF
+
+ENDIF
+
+;终了
+WAIT
+RESETCOLOR
+RETURN 0
+
+;─────────────────────────────────────── 
+;●「捕虏逆调教(通常)」终了
+;─────────────────────────────────────── 
+@KOJO_TRAIN_END_C_K10
+#DIM レミリア_对象
+#DIM レミリア
+
+レミリア_对象 = MASTER
+レミリア = NAME_TO_CHARA("レミリア")
+
+;口上を不使用设定なら戻る
+SIF CFLAG:レミリア:400 == 1
+	RETURN 0
+
+SETCOLOR レミリア_口上カラー
+
+PRINTL 
+
+;─────────────────────────────────────── 
+;行动不能
+;─────────────────────────────────────── 
+;离脱济み
+IF TCVAR:レミリア:53 > 1
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+IF TALENT:レミリア:空虚
+	PRINTFORML 「呜……啊……」
+	;TranslatedMark 「うー……ぁ……」
+	PRINTFORMDL %ANAME(レミリア)%意识恍惚了
+	;TranslatedMark %ANAME(レミリア)%はぼうっとしてる
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;酒醉いによる行动不能
+IF TCVAR:レミリア:53 == 1
+	PRINTFORML 「……呜嗯……❤　已经……喝不下了……嗯」
+	;TranslatedMark 「……ううー……❤　もう……饮めにゃ……ひ」
+	PRINTFORMDL %ANAME(レミリア)%坏掉了
+	;TranslatedMark %ANAME(レミリア)%は溃れてしまった
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;快感のあまり气绝
+IF TCVAR:レミリア:52 || BASE:レミリア:气力 <= 300
+	PRINTFORML 「……呼啊❤　呜……」
+	;TranslatedMark 「……ふあ❤　う……」
+	PRINTFORMDL %ANAME(レミリア)%瘫软的手脚不时抽动，恍惚地笑着
+	;TranslatedMark %ANAME(レミリア)%はくったりした手足を时々ぴくつかせて、恍惚と笑んでいる
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;疲劳による行动不能
+IF TCVAR:レミリア:51
+	PRINTFORML 「呜……嗯嗯……」
+	;TranslatedMark 「う……んん……」
+	PRINTFORMDL %ANAME(レミリア)%一脸疲惫地睡着了
+	;TranslatedMark %ANAME(レミリア)%は疲れ果てた颜で眠っている
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;─────────────────────────────────────── 
+;主人公の行动不能
+;─────────────────────────────────────── 
+IF TALENT:レミリア_对象:空虚
+	PRINTFORML 「真无聊呢。已经变成不会动的人偶了吗？」
+	;TranslatedMark 「つまんないわね。もう动かないお人形になっちゃったの？」
+	PRINTFORMDL %ANAME(レミリア)%戳弄着%ANAME(レミリア_对象)%空洞的双眼，像是放弃般地离去了
+	;TranslatedMark %ANAME(レミリア)%は%ANAME(レミリア_对象)%の虚ろな瞳を小突き回して、谛めたように立ち去った
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;酒醉いによる行动不能
+IF TCVAR:レミリア_对象:53
+	PRINTFORML 「再继续下去会醒吗？唔嗯。虽然也想吓吓你……」
+	;TranslatedMark 「これ以上したら起きちゃう？　うーむ。惊かせたくもあるけど……」
+	PRINTFORML 「在不被本人察觉的情况下，把身体变得淫荡好像也很有趣呢」
+	;TranslatedMark 「本人に气付かせないまま、いやらしい身体にしちゃうのも面白そうね」
+	PRINTFORML 「藏起来吧」
+	;TranslatedMark 「隐しちゃおうっと」
+	PRINTFORMDL %ANAME(レミリア)%开始照顾烂醉如泥的%ANAME(レミリア_对象)%
+	;TranslatedMark %ANAME(レミリア)%は醉い溃れた%ANAME(レミリア_对象)%の介抱をし始めた
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;快感のあまり气绝
+IF TCVAR:レミリア_对象:52 || BASE:レミリア_对象:气力 <= 300
+	PRINTFORML 「喂，怎么了？你不是一副很舒服的表情吗。给我动起来」
+	;TranslatedMark 「ちょっと、どうしたの？　气持ち良さそうな颜してるじゃない。动きなさいよ」
+	PRINTFORML 「我还想玩呢。给我好好伺候！」
+	;TranslatedMark 「私はまだ游びたいのよ。尽くしなさい！」
+	PRINTFORML 「……一动也不动呢。这样就没意思了。下次再陪你玩」
+	;TranslatedMark 「……ぴくりともしないわね。これじゃ面白くないわ。また游んであげる」
+	PRINTFORMDL %ANAME(レミリア)%对着失神的%ANAME(レミリア_对象)%叹了口气后离开了
+	;TranslatedMark %ANAME(レミリア)%は失神している%ANAME(レミリア_对象)%に溜息を吐いて立ち去った
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;疲劳による行动不能
+IF TCVAR:レミリア_对象:51
+	PRINTFORML 「这个已经不行了呢，好像到极限了」
+	;TranslatedMark 「これはもうだめね、限界みたいだわ」
+	PRINTFORML 「不出血的话再怎么榨也没用呢。虽说再怎么也不会变成食尸鬼」
+	;TranslatedMark 「血が出ないんじゃ榨っても仕方ないわね。いくらグールにならないとは言っても」
+	PRINTFORML 「下次再陪你玩」
+	;TranslatedMark 「また游んであげる」
+	PRINTFORMDL %ANAME(レミリア)%对着精疲力尽的%ANAME(レミリア_对象)%叹了口气后离开了
+	;TranslatedMark %ANAME(レミリア)%は疲れ果てた%ANAME(レミリア_对象)%に溜息を吐いて立ち去った
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+IF CFLAG:レミリア:好感度 >= 800
+	PRINTDATAL
+		DATAFORM 「晚安」
+		;TranslatedMark 「おやすみなさい」
+		DATAFORM 「差不多满足了，让你休息吧」
+		;TranslatedMark 「そろそろ满足したから休ませてあげるわ」
+		DATAFORM 「快到早上了呢。太阳升起前必须睡觉。晚安%CALLNAME_K10(レミリア_对象)%」
+		;TranslatedMark 「朝になっちゃうわね。日が升る前に眠らなくちゃ。おやすみなさい%CALLNAME_K10(レミリア_对象)%」
+	ENDDATA
+
+ELSE
+	PRINTDATAL
+		DATAFORM 「太阳升起前必须睡觉了。晚安」
+		;TranslatedMark 「日が升る前に眠らなくちゃ。おやすみなさい」
+		DATAFORM 「总觉得比平时更困呢。晚安%CALLNAME_K10(レミリア_对象)%」
+		;TranslatedMark 「なんだかいつもより眠いわ。おやすみなさい%CALLNAME_K10(レミリア_对象)%」
+	ENDDATA
+
+ENDIF
+
+;终了
+WAIT
+RESETCOLOR
+RETURN 0
+

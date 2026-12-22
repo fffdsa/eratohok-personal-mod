@@ -1,0 +1,498 @@
+﻿;================================================
+;条约管线（阶段 4.5）
+;行为 → 组草稿 → 判定 → 一次性条款当场结算 / 持续条款落 PACT 表
+;所有外交行为只走这一条收尾路径，不许各自收尾
+;================================================
+
+;-------------------------------------------------
+;清草稿：每次组条款前必须调
+;-------------------------------------------------
+@条约草稿清
+#DIM 位
+
+条约草稿_数 = 0
+FOR 位, 0, MAX_PACT_TERM
+	条约草稿_给予方:(位) = 0
+	条约草稿_资源:(位) = 0
+	条约草稿_数量:(位) = 0
+NEXT
+RETURN
+
+;-------------------------------------------------
+;加一条条款：1 成功 / 0 失败（超过 4 条或参数非法）
+;-------------------------------------------------
+@条约草稿加(给予方, 资源, 数量)
+#DIM 给予方
+#DIM 资源
+#DIM 数量
+#DIM 位
+
+IF !INRANGE(给予方, 1, 2) || !INRANGE(资源, 1, 9) || 数量 <= 0
+	RETURN 0
+ENDIF
+IF 条约草稿_数 >= MAX_PACT_TERM
+	RETURN 0
+ENDIF
+位 = 条约草稿_数
+条约草稿_给予方:(位) = 给予方
+条约草稿_资源:(位) = 资源
+条约草稿_数量:(位) = 数量
+条约草稿_数 ++
+RETURN 1
+
+;-------------------------------------------------
+;条款是否持续：1 每回合结算（落表）/ 0 当场结算
+;金钱只在朝贡、分期赔款里是持续的，其余场合是当场给予
+;-------------------------------------------------
+@条款是否持续(条约类型, 资源)
+#FUNCTION
+#DIM 条约类型
+#DIM 资源
+
+IF 资源 == 1 && (条约类型 == 1 || 条约类型 == 2)
+	RETURNF 1
+ENDIF
+RETURNF 0
+
+;-------------------------------------------------
+;条款能否兑现：只查不动
+;1 能 / 0 不能；没有执行器的资源一律 0，不做半吊子转移
+;-------------------------------------------------
+@条款可兑现(给予方国, 资源, 数量)
+#FUNCTION
+#DIM 给予方国
+#DIM 资源
+#DIM 数量
+
+IF !IS_COUNTRY(给予方国) || 数量 <= 0
+	RETURNF 0
+ENDIF
+SELECTCASE 资源
+	CASE 1
+		RETURNF MONEY:(给予方国) >= 数量
+	CASE 2
+		RETURNF COUNTRY_SOLDIER:(给予方国) >= 数量
+	CASE 3
+		;城市：至少留 1 座，不能把自己割成无城势力
+		RETURNF 城市可割让数(给予方国) > 数量
+	CASE 4
+		RETURNF 可交出士官数(给予方国) >= 数量
+	CASE 5
+		RETURNF 可交出士官数(给予方国) >= 数量
+	CASE 6
+		;好感没有库存上限，写进去自动截断
+		RETURNF 1
+	CASEELSE
+		;7 通行权 / 8 不攻击 / 9 参战义务：执行器还没有，先拒绝，别写半个效果
+		RETURNF 0
+ENDSELECT
+
+;-------------------------------------------------
+;一次性结算：CALL 后读 RESULT，1 成功 / 0 失败
+;※CALL 形式：标 #FUNCTION 会禁掉本函数里的 CALL 与 RETURN
+;-------------------------------------------------
+@条款结算(给予方国, 接受方国, 资源, 数量)
+#DIM 给予方国
+#DIM 接受方国
+#DIM 资源
+#DIM 数量
+
+IF !IS_COUNTRY(给予方国) || !IS_COUNTRY(接受方国) || 给予方国 == 接受方国
+	RETURN 0
+ENDIF
+IF !条款可兑现(给予方国, 资源, 数量)
+	RETURN 0
+ENDIF
+
+SELECTCASE 资源
+	CASE 1
+		MONEY:(给予方国) -= 数量
+		MONEY:(接受方国) += 数量
+	CASE 2
+		COUNTRY_SOLDIER:(给予方国) -= 数量
+		COUNTRY_SOLDIER:(接受方国) += 数量
+	CASE 3
+		CALL 割让城市(给予方国, 接受方国, 数量)
+	CASE 4
+		CALL 移籍士官(给予方国, 接受方国, 数量)
+	CASE 5
+		CALL 交出人质(给予方国, 接受方国, 数量)
+	CASE 6
+		;好感是有向的：给出去的是「接受方对给予方」那一格
+		;数量单位 = 内部值（100 = 显示 1 点）
+		CALL SET_FAVOR(接受方国, 给予方国, 数量)
+	CASEELSE
+		RETURN 0
+ENDSELECT
+RETURN 1
+
+;-------------------------------------------------
+;资源执行器（DM-09：6 种 = 金钱/兵力/城市/士官/人质/好感）
+;-------------------------------------------------
+@城市可割让数(国)
+#FUNCTION
+#DIM 国
+#DIM 城市
+#DIM 数
+
+IF !IS_COUNTRY(国)
+	RETURNF 0
+ENDIF
+数 = 0
+FOR 城市, 0, MAX_CITY
+	IF CITY_OWNER:(城市) != 国
+		CONTINUE
+	ENDIF
+	IF GET_CITYNAME(城市) == "无名"
+		CONTINUE
+	ENDIF
+	数 ++
+NEXT
+RETURNF 数
+
+;可交出的士官/人质：非君主、非主角、非俘虏、非特殊角色
+@可交出士官数(国)
+#FUNCTION
+#DIM 国
+#DIM 角色
+#DIM 数
+#DIM 君主
+
+IF !IS_COUNTRY(国)
+	RETURNF 0
+ENDIF
+君主 = GET_COUNTRY_BOSS(国)
+数 = 0
+FOR 角色, 0, CHARANUM
+	IF CFLAG:(角色):所属 != 国
+		CONTINUE
+	ENDIF
+	IF 角色 == 君主 || 角色 == MASTER
+		CONTINUE
+	ENDIF
+	IF CFLAG:(角色):捕虏先
+		CONTINUE
+	ENDIF
+	IF IS_SP_CHARA(角色)
+		CONTINUE
+	ENDIF
+	数 ++
+NEXT
+RETURNF 数
+
+@割让城市(给予国, 接受国, 数量)
+#DIM 给予国
+#DIM 接受国
+#DIM 数量
+#DIM 城市
+#DIM 已转
+
+已转 = 0
+FOR 城市, 0, MAX_CITY
+	IF 已转 >= 数量
+		BREAK
+	ENDIF
+	IF CITY_OWNER:(城市) != 给予国
+		CONTINUE
+	ENDIF
+	IF GET_CITYNAME(城市) == "无名"
+		CONTINUE
+	ENDIF
+	CITY_OWNER:(城市) = 接受国
+	已转 ++
+NEXT
+RETURN
+
+@移籍士官(给予国, 接受国, 数量)
+#DIM 给予国
+#DIM 接受国
+#DIM 数量
+#DIM 角色
+#DIM 君主
+#DIM 已转
+
+君主 = GET_COUNTRY_BOSS(给予国)
+已转 = 0
+FOR 角色, 0, CHARANUM
+	IF 已转 >= 数量
+		BREAK
+	ENDIF
+	IF CFLAG:(角色):所属 != 给予国
+		CONTINUE
+	ENDIF
+	IF 角色 == 君主 || 角色 == MASTER
+		CONTINUE
+	ENDIF
+	IF CFLAG:(角色):捕虏先
+		CONTINUE
+	ENDIF
+	IF IS_SP_CHARA(角色)
+		CONTINUE
+	ENDIF
+	CALL CHANGE_COUNTRY(角色, 接受国, 1)
+	已转 ++
+NEXT
+RETURN
+
+@交出人质(给予国, 接受国, 数量)
+#DIM 给予国
+#DIM 接受国
+#DIM 数量
+#DIM 角色
+#DIM 君主
+#DIM 已转
+
+君主 = GET_COUNTRY_BOSS(给予国)
+已转 = 0
+FOR 角色, 0, CHARANUM
+	IF 已转 >= 数量
+		BREAK
+	ENDIF
+	IF CFLAG:(角色):所属 != 给予国
+		CONTINUE
+	ENDIF
+	IF 角色 == 君主 || 角色 == MASTER
+		CONTINUE
+	ENDIF
+	IF CFLAG:(角色):捕虏先
+		CONTINUE
+	ENDIF
+	IF IS_SP_CHARA(角色)
+		CONTINUE
+	ENDIF
+	CALL CAPTURE(角色, 接受国)
+	已转 ++
+NEXT
+RETURN
+
+;-------------------------------------------------
+;条款计分（T-1）：让「朝贡 1 块」和「朝贡 5000」概率不同
+;基础分按资源；持续条款按期限放大（永久按 10 期封顶）
+;给予方 1 = 甲给乙（接受方得利，+分）；2 = 乙给甲（接受方付出，-分）
+;-------------------------------------------------
+@资源条款基础分(资源, 数量)
+#FUNCTION
+#DIM 资源
+#DIM 数量
+
+SELECTCASE 资源
+	CASE 1
+		RETURNF 数量 / 5000
+	CASE 2
+		RETURNF 数量 / 500
+	CASE 3
+		RETURNF 数量 * 20
+	CASE 4
+		RETURNF 数量 * 5
+	CASE 5
+		RETURNF 数量 * 10
+	CASE 6
+		RETURNF 数量 / 500
+ENDSELECT
+RETURNF 0
+
+@草案条款计分(条约类型, 期限, 接受方)
+#FUNCTION
+#DIM 条约类型
+#DIM 期限
+#DIM 接受方
+#DIM 位
+#DIM 值
+#DIM 倍
+#DIM 分
+
+分 = 0
+FOR 位, 0, 条约草稿_数
+	IF 条约草稿_给予方:(位) <= 0
+		CONTINUE
+	ENDIF
+	值 = 资源条款基础分(条约草稿_资源:(位), 条约草稿_数量:(位))
+	IF 条款是否持续(条约类型, 条约草稿_资源:(位))
+		倍 = 期限 > 0 ? 期限 # 10
+		值 *= 倍
+	ENDIF
+	IF 条约草稿_给予方:(位) == 1
+		分 += 值
+	ELSE
+		分 -= 值
+	ENDIF
+NEXT
+RETURNF 分
+
+;-------------------------------------------------
+;提案：1 成立 / 0 拒绝或失败
+;判定走 GET_DIPLO_SCORE（唯一实现点）+ 条款计分
+;一次性条款先整体查一遍，任何一条兑不了就整体拒绝，不留半成品
+;-------------------------------------------------
+@TREATY_PROPOSE(甲, 乙, 条约类型, 期限)
+#DIM 甲
+#DIM 乙
+#DIM 条约类型
+#DIM 期限
+#DIM 位
+#DIM 给予方国
+#DIM 接受方国
+#DIM 槽
+#DIM 判定分
+
+IF !IS_COUNTRY(甲) || !IS_COUNTRY(乙) || 甲 == 乙
+	RETURN 0
+ENDIF
+;旧口径 9999 = 永久，新层 -1；先归一再进判定与计分
+期限 = (期限 == 9999) ? -1 # 期限
+IF 条约类型 < 0 || 条约类型 > 9
+	RETURN 0
+ENDIF
+IF 条约草稿_数 <= 0 && 条约类型 == 0
+	RETURN 0
+ENDIF
+IF 条约类型 > 0 && 期限 == 0
+	RETURN 0
+ENDIF
+
+;一次性条款可行性：先全查，避免结算到一半失败
+FOR 位, 0, 条约草稿_数
+	IF 条款是否持续(条约类型, 条约草稿_资源:(位))
+		CONTINUE
+	ENDIF
+	给予方国 = 条约草稿_给予方:(位) == 1 ? 甲 # 乙
+	IF !条款可兑现(给予方国, 条约草稿_资源:(位), 条约草稿_数量:(位))
+		RETURN 0
+	ENDIF
+NEXT
+
+;判定走 GET_DIPLO_SCORE（唯一实现点）+ 条款计分
+CALL GET_DIPLO_SCORE(甲, 乙, 条约类型)
+判定分 = RESULT
+判定分 += 草案条款计分(条约类型, 期限, 乙)
+IF 判定分 < 0
+	RETURN 0
+ENDIF
+
+;持续条款落表：建表失败即整体失败
+IF 条约类型 > 0
+	CALL PACT_CREATE(甲, 乙, 条约类型, 期限)
+	槽 = RESULT
+	IF 槽 <= 0
+		RETURN 0
+	ENDIF
+	FOR 位, 0, 条约草稿_数
+		IF !条款是否持续(条约类型, 条约草稿_资源:(位))
+			CONTINUE
+		ENDIF
+		CALL PACT_ADD_TERM(槽, 条约草稿_给予方:(位), 条约草稿_资源:(位), 条约草稿_数量:(位))
+		IF RESULT == 0
+			CALL PACT_CLEAR(槽)
+			RETURN 0
+		ENDIF
+	NEXT
+ENDIF
+
+;一次性条款当场结清
+FOR 位, 0, 条约草稿_数
+	IF 条款是否持续(条约类型, 条约草稿_资源:(位))
+		CONTINUE
+	ENDIF
+	给予方国 = 条约草稿_给予方:(位) == 1 ? 甲 # 乙
+	接受方国 = 给予方国 == 甲 ? 乙 # 甲
+	CALL 条款结算(给予方国, 接受方国, 条约草稿_资源:(位), 条约草稿_数量:(位))
+	IF RESULT == 0
+		RETURN 0
+	ENDIF
+NEXT
+RETURN 1
+
+;-------------------------------------------------
+;每回合结算：先付持续条款，再推进期限
+;付不出的条约直接作废（持续条款靠支付维持，否则能白嫖）
+;本函数只做结算，什么时候调由回合末流程决定
+;-------------------------------------------------
+@PACT_TURN_SETTLE
+#DIM 序
+#DIM 槽
+#DIM 位
+#DIM 甲
+#DIM 乙
+#DIM 给予方国
+#DIM 接受方国
+#DIM 到期数
+#DIM 到期槽, MAX_PACT
+
+到期数 = 0
+FOR 序, 0, 条约有效数
+	槽 = 条约有效槽:(序)
+	IF !INRANGE(槽, 1, MAX_PACT - 1) || PACT_TERM:(槽) == 0
+		CONTINUE
+	ENDIF
+	甲 = PACT_A:(槽)
+	乙 = PACT_B:(槽)
+	IF !IS_COUNTRY(甲) || !IS_COUNTRY(乙)
+		到期槽:(到期数) = 槽
+		到期数 ++
+		CONTINUE
+	ENDIF
+
+	FOR 位, 0, MAX_PACT_TERM
+		IF PACT_GIVE:(槽):(位) <= 0
+			CONTINUE
+		ENDIF
+		IF !条款是否持续(PACT_TYPE:(槽), PACT_RES:(槽):(位))
+			;一次性条款在签字时就结清了，表里不该有，留着就是脏数据
+			到期槽:(到期数) = 槽
+			到期数 ++
+			BREAK
+		ENDIF
+		给予方国 = PACT_GIVE:(槽):(位) == 1 ? 甲 # 乙
+		接受方国 = 给予方国 == 甲 ? 乙 # 甲
+		CALL 条款结算(给予方国, 接受方国, PACT_RES:(槽):(位), PACT_AMT:(槽):(位))
+		IF RESULT == 0
+			;付不出：条约作废
+			到期槽:(到期数) = 槽
+			到期数 ++
+			BREAK
+		ENDIF
+	NEXT
+
+	;没作废才推进期限
+	IF 到期数 > 0 && 到期槽:(到期数 - 1) == 槽
+		CONTINUE
+	ENDIF
+	IF PACT_TERM:(槽) > 0
+		PACT_TERM:(槽) --
+		IF PACT_TERM:(槽) <= 0
+			到期槽:(到期数) = 槽
+			到期数 ++
+		ENDIF
+	ENDIF
+NEXT
+
+FOR 序, 0, 到期数
+	CALL PACT_CLEAR(到期槽:(序))
+NEXT
+RETURN
+
+;-------------------------------------------------
+;条约创建入口（DM-09，函数级即可，不建 UI 屏）
+;用法：外交_条约草稿清 → 外交_条约加条款 ×N → 外交_条约提议
+;-------------------------------------------------
+@外交_条约草稿清
+	CALL 条约草稿清
+	RETURN
+
+@外交_条约加条款(给予方, 资源, 数量)
+#DIM 给予方
+#DIM 资源
+#DIM 数量
+
+CALL 条约草稿加(给予方, 资源, 数量)
+RETURN RESULT
+
+@外交_条约提议(对方, 条约类型, 期限)
+#DIM 对方
+#DIM 条约类型
+#DIM 期限
+#DIM 我
+
+我 = CFLAG:MASTER:所属
+CALL TREATY_PROPOSE(我, 对方, 条约类型, 期限)
+RETURN RESULT

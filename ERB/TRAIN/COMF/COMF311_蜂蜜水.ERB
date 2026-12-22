@@ -1,0 +1,121 @@
+﻿;蜂蜜水
+
+;-------------------------------------------------
+;コマンド名称
+;-------------------------------------------------
+@COM_NAME311
+RESULTS:0 = 送蜂蜜水
+RESULTS:1 = 送蜂蜜水
+
+;-------------------------------------------------
+;选择可否判定
+;-------------------------------------------------
+@COM_ABLE311
+;共通部分
+CALL COM_ABLE_COMMON(311)
+SIF RESULT == 0
+	RETURN 0
+;捕虏会话では不可
+SIF FLAG:调教モード == 6
+	RETURN 0
+;主人公がプレイヤーのとき限定
+SIF MPLY:0 != MASTER
+	RETURN 0
+;蜂蜜水を持っている必要がある
+SIF !ITEM:蜂蜜水
+	RETURN 0
+;キス中は不可
+SIF IS_EQUIP(MPLY:0, 342)
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;メイン处理
+;-------------------------------------------------
+@COM311
+;蜂蜜水を一つ减らす
+ITEM:蜂蜜水 --
+
+;コマンドの成否をTFLAG:18にセット
+CALL JUDGE_COM_RESULT(MTAR:0, 15, 5)
+
+;●ターゲット侧の处理
+LOCAL:0 = 200
+
+IF TALENT:(MTAR:0):酒豪
+	TIMES LOCAL:0, 0.75
+ENDIF
+
+IF TALENT:(MTAR:0):幼儿 || TALENT:(MTAR:0):幼稚
+	TIMES LOCAL:0, 1.50
+	;绝对に失败しない
+	TFLAG:18 = MAX(TFLAG:18, 0)
+ENDIF
+
+;固定で获得するソース
+SOURCE:(MTAR:0):欢乐 = LOCAL:0 / 3
+
+;亲密に应じた欢乐のソース追加
+CALL ADD_SOURCE_KANRAKU(MTAR:0, LOCAL:0)
+
+;主导权に应じたソースの追加
+CALL ADD_SOURCE_INITIATIVE_N(MPLY:0, 50, 50)
+CALL ADD_SOURCE_INITIATIVE_N(MTAR:0, 50, 50)
+
+;绝顶・尿意限界によるおもらしの设定が有效の场合
+IF CONFIG:90 == 1
+	IF TCVAR:(MTAR:0):54 < 2900
+		;尿残量を增やす
+		TCVAR:(MTAR:0):54 += MIN(400, 2900 - TCVAR:(MTAR:0):54)
+	ENDIF
+	;蜂蜜水による尿意の加算基本值を追加
+	TCVAR:(MTAR:0):64 += 2
+ENDIF
+
+;失败
+IF TFLAG:18 == -1
+	TIMES SOURCE:(MTAR:0):欢乐, 0.50
+	SOURCE:(MTAR:0):不满 += 200
+	TFLAG:37 -= 5
+;成功
+ELSEIF TFLAG:18 == 0
+	TFLAG:37 += 2
+;大成功
+ELSE
+	TIMES SOURCE:(MTAR:0):欢乐, 2.00
+	TFLAG:37 += 10
+ENDIF
+
+;主导度变化基准值
+TFLAG:49 = 2
+
+;倒错度变化基准值
+TFLAG:50 = -1
+
+RETURN 1
+
+;-------------------------------------------------
+;地の文(前文)
+;-------------------------------------------------
+@COM_TEXT_BEFORE311
+PRINTFORMW %ANAME(MPLY:0)%把蜂蜜水送给了%ANAME(MTAR:0)%
+IF TFLAG:18 == 1
+	PRINTFORML %ANAME(MTAR:0)%比想象中的还要高兴…
+ELSEIF TFLAG:18 == -1
+	PRINTFORML %ANAME(MTAR:0)%似乎没心情喝太甜的东西…
+ENDIF
+
+;--------------------------------------------------------
+;地の文(パラメータ・刻印变动后)
+;--------------------------------------------------------
+@COM_TEXT_LAST311
+;日常コマンドに共通の地の文
+CALL COM_TEXT_LAST_LIFE
+
+;-------------------------------------------------
+
+;コマンド区分
+;-------------------------------------------------
+
+@COM_AVAILABLE_WHEN311
+RETURN コマンド_日常

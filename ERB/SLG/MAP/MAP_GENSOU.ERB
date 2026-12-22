@@ -1,0 +1,974 @@
+﻿@DRAWMAP_GENSOU(ARG:0 = 0, ARG:1 = 0)
+
+CALL DRAWMAP_INIT(ARG:0, 0)
+;MAP_SHOW_TYPE
+IF DRAWMAP_MENUBARTYPE != 0
+	CALL DRAWMAP_PRINT_MENU(DRAWMAP_MENUBARTYPE, DRAWMAP_LINECOUNT)
+	DRAWMAP_LINECOUNT++
+	CALL DRAW_MAP_SHOW_CONFIG_BUTTON()
+ELSE
+	MAP_SHOW_CONFIG = 0
+ENDIF
+;メモ
+
+;虹市场は元々玄云海の予定だった为退ければ新しい名称を追加できる
+;マップ右上の冥界・仙界周边はある程度余裕がある
+;石油海、血の池も同じ土地の为と名称を变更できる
+
+;墓地は大祀庙と接续されている
+;月周边はかなり攻めにかったため虹市场と接续
+;その关系で鸟船遗迹が无くなっている
+;鸟船遗迹を再设置する场合月表面or静かの海の1マス下に置き、梦幻世界～梦世界の道を无くしておく
+;八云屋敷～鸟船遗迹～中间地点～梦世界のイメージ
+
+;采掘场は中间地点こそないが华仙敷くらい引きこもりやすい
+;マップ枠が足りなくなったら消してもいい
+
+;鸟船遗迹～幽明结界を中间地点付きで接续しても良いかもしれない
+
+;没にしたアイデア
+;1,彼岸と幽明结界の间に「＠」でワープゾーンを设置して接续
+;初见でわかりにくい为。そもそも天界が从来のマップ时点で彼岸と离れていたため无理に左记对应をすべきではないとも判断
+;2,森西部～玄武沢中间に「置掘」（置いてけ堀）の设置
+;名前が直感的では无い为。中间地点の名前としてならアリ？
+;3,魔法の森北部と命莲寺は中间地点込みで接续していたが圣势力が诘みそうなので见送り
+;博丽大结界はマップの都合で无くなっている
+
+;地狱から旧地狱あたりもなにか涂りつぶしておくのも一考
+
+
+CALL DRAWMAP_LINE("　┏圣域森━━圣域深━浄秽山━━◇━━梦通路━梦世界━◇━静寂海┓░░┏桃源乡░░月兔街┓", 128, 129, 130, 192, 1, 2, 150, 3, 4, 5)
+CALL DRAWMAP_LINE("　◇　┏◇━虹市场━◇┛┏有顶天┓　　　　┗━━━━鸟船遗迹┓┃◇░░┃░░┗绵月亭┛┃┃", 151, 152, 6, 153, 7, 127, 154, 8)
+CALL DRAWMAP_LINE("　┃山顶　┏◇┛┗━天人都　┃　桃园━◇┓░░░░░░░░░░░░░░░░┃◇┃┗丰穣海░░░░┃药捣场┃", 9, 155, 10, 11, 156, 157, 12, 13)
+CALL DRAWMAP_LINE("　┃　┃　┃　　　　　　┗总领宅┛　　幽明结界━━━┓░░░░┃┗表月面━━◇━月之都━┛", 14, 15, 16, 158, 17)
+CALL DRAWMAP_LINE("风神湖┃　伪天棚━━━◇━┓┗◇┓　　┏┛░░┗┓░░░░┃░░░░┗━━━━┓░░░░░░░░┃░░░░░░", 18, 19, 159, 160)
+CALL DRAWMAP_LINE("　┃　┃　┃┗虹龙洞　　　┃　　┃　┏宝船░░四季扉┓┗━━┓░░白玉楼┃░░░░┏◇┛░░░░░░", 20, 21, 22, 23, 161)
+CALL DRAWMAP_LINE("　┗守矢神社　　┗采掘场　┗━玄云海┛┃　░░░░后户国━◇━大阶段┛┃┃梦幻世界━梦幻馆", 24, 25, 26, 27, 162, 28, 29, 30)
+CALL DRAWMAP_LINE("华仙敷┃　┗柱墓场━━━━辉针城━━━┛　░░░░░░┗◇┓大祀庙┛西行妖┃░░░░┃░░░░░░┃░░", 31, 32, 33, 163, 34, 35)
+CALL DRAWMAP_LINE("　┃┏九天滝┓　┗━━━━索道━━━━┓　░░神灵庙━仙界┛┃░░░░┗┓┃░░░░┗梦幻门┛░░", 36, 37, 38, 39, 40)
+CALL DRAWMAP_LINE("┏┛┗┓┏迷家　　　　　　　　　　　　┗┓░░░░░░░░░░░░░░░░┃░░░░░░八云宅┓░░░░┃░░░░░░", 41, 42)
+CALL DRAWMAP_LINE("┗┓　树海　┃　　　　　┏◇┓　┏━◇━人里畑━━龙神像━━住宅街┓┗┓◇━里山湖　　", 43, 164, 165, 44, 45, 46, 166, 47)
+CALL DRAWMAP_LINE("未渓谷┛┗┓┃　┏━红魔馆　妖精森　　　┃┗铃奈庵┛┃┗阿求馆┛┃┃　◇　　　┗◇┓　", 48, 49, 50, 51, 52, 167, 168)
+CALL DRAWMAP_LINE("┃┃┗┓秘天崖　图书馆┫┃　　┃　　　　┃┏鲵吞亭┓┃┏雾雨店┓┃◇┓┗里手池━里山道", 53, 54, 55, 56, 169, 57, 58)
+CALL DRAWMAP_LINE("◇┃虾蟆池┛┃　┗地下室┃　湖畔━━━━柳运河━━繁华街━━寺子屋　┃　┃　┗┓　┃┃", 170, 59, 60, 61, 62, 63, 64)
+CALL DRAWMAP_LINE("┃◇┓┗━━山麓━┳◇━雾之湖┛　　　　　　　　　┃┗┓　┃　┃┃　妖兽道━博丽神社┃", 171, 65, 172, 66, 67, 68)
+CALL DRAWMAP_LINE("┃无缘冢┓　┃┃　┗┓┏◇┛┗━廃洋馆　香霖堂━◇┛命莲寺┃　◇┃　┏━━━┛┃　┃┃", 69, 173, 70, 71, 174, 72, 175)
+CALL DRAWMAP_LINE("┃　　再思道━━━━玄武沢━━━━┫　　　┃　　　　　┃┗墓地┗━忘去道━水楢木　◇┃", 73, 74, 75, 76, 77, 176)
+CALL DRAWMAP_LINE("间欠泉━┃━┛┗━━━◇━━┓　　┃┏━森北部━┓┏━━━┓┃　┗┓　　　◇━┛┏┛┃", 78, 177, 79, 178)
+CALL DRAWMAP_LINE("┃　　┏赛河原━◇━中有道━━━森西部┏┛　┗┓森东部┃竹林北━妹红宅━┓┃　梦遗迹┃", 80, 179, 81, 82, 83, 84, 85, 86)
+CALL DRAWMAP_LINE("┃┏三途川━┓　　　　　　　┃　　┃人形馆━魔法店┃　◇　┃　　　┃　　鳗屋台┃┃　◇", 87, 88, 89, 180, 90, 181)
+CALL DRAWMAP_LINE("◇┗◇　　┏彼岸━━━━┓　┗┓　┗┓┗森南部┛┏┛　┃兔集落━竹林东━┛┃┗◇┃　┃", 182, 183, 91, 92, 93, 94, 184)
+CALL DRAWMAP_LINE("┃　┃是非曲┃┗边狱┓　┃　幻想穴　┗━┛┃┗━┛　　┃　┃┗━┓┃┗太阳畑　研究室┃", 95, 96, 97, 98, 99)
+CALL DRAWMAP_LINE("融合炉　　┏◇　　┃┗地狱门　┗┓　　　　◇┓　　　　┃永远亭　笋之里　┗无名丘┓　┃", 100, 185, 101, 186, 102, 103, 104)
+CALL DRAWMAP_LINE("　┃　┏灵长园━畜生界┃┗◇━途绝桥━温泉街┛▒▒法界┓┃▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┃▒▒┃", 105, 106, 187, 107, 108, 109)
+CALL DRAWMAP_LINE("石油海┛　┃┏◇┓┃┏┛　　　　┗旧街道┛　┏◇━魔界门━魔界都市━魔空间━┓▒▒◇▒▒┃", 110, 188, 111, 189, 112, 113, 114, 190)
+CALL DRAWMAP_LINE("　┃　　大坟墓　暴风域　┏━灼热迹┛┃┗欢乐街▒▒▒▒┏┛▒▒▒▒┃┗冰雪界┛┃▒▒▒▒┃▒▒┃▒▒┃", 115, 116, 117, 118, 119)
+CALL DRAWMAP_LINE("血之池━━━◇━━━最深部　　┗━地灵殿━┛　▒▒最偏地▒▒伏魔殿┛▒▒灵魔殿━━幻梦界━┛", 120, 191, 121, 122, 123, 124, 125, 126)
+;
+
+
+
+CALL DRAWMAP_END()
+;-------------------------------------------------
+;全都市数を设定
+;-------------------------------------------------
+@SET_CITY_NUM_GENSOU()
+CITY_NUM = 130
+
+;-------------------------------------------------
+;短缩都市名を设定
+;-------------------------------------------------
+@SET_SHORTCITYNAME_GENSOU()
+
+CITY_NAME_SHORT:1 = 梦通路
+CITY_NAME_SHORT:2 = 梦世界
+CITY_NAME_SHORT:3 = 静寂海
+CITY_NAME_SHORT:4 = 桃源乡
+CITY_NAME_SHORT:5 = 月兔街
+
+CITY_NAME_SHORT:6 = 虹市场
+CITY_NAME_SHORT:7 = 有顶天
+CITY_NAME_SHORT:127 = 鸟船遗迹
+CITY_NAME_SHORT:8 = 绵月亭
+
+CITY_NAME_SHORT:9 = 山顶
+CITY_NAME_SHORT:10 = 天人都
+CITY_NAME_SHORT:11 = 桃园
+CITY_NAME_SHORT:12 = 丰穣海
+CITY_NAME_SHORT:13 = 药捣场
+
+CITY_NAME_SHORT:14 = 总领宅
+CITY_NAME_SHORT:15 = 幽明结界
+CITY_NAME_SHORT:16 = 表月面
+CITY_NAME_SHORT:17 = 月之都
+
+CITY_NAME_SHORT:18 = 风神湖
+CITY_NAME_SHORT:19 = 伪天棚
+
+CITY_NAME_SHORT:20 = 虹龙洞
+CITY_NAME_SHORT:21 = 宝船
+CITY_NAME_SHORT:22 = 四季扉
+CITY_NAME_SHORT:23 = 白玉楼
+
+CITY_NAME_SHORT:24 = 守矢神社
+CITY_NAME_SHORT:25 = 采掘场
+CITY_NAME_SHORT:26 = 玄云海
+CITY_NAME_SHORT:27 = 后户国
+CITY_NAME_SHORT:28 = 大阶段
+CITY_NAME_SHORT:29 = 梦幻世界
+CITY_NAME_SHORT:30 = 梦幻馆
+
+CITY_NAME_SHORT:31 = 华仙敷
+CITY_NAME_SHORT:32 = 柱墓场
+CITY_NAME_SHORT:33 = 辉针城
+CITY_NAME_SHORT:34 = 大祀庙
+CITY_NAME_SHORT:35 = 西行妖
+
+CITY_NAME_SHORT:36 = 九天滝
+CITY_NAME_SHORT:37 = 索道
+CITY_NAME_SHORT:38 = 神灵庙
+CITY_NAME_SHORT:39 = 仙界
+CITY_NAME_SHORT:40 = 梦幻门
+
+CITY_NAME_SHORT:41 = 迷家
+CITY_NAME_SHORT:42 = 八云宅
+
+CITY_NAME_SHORT:43 = 树海
+CITY_NAME_SHORT:44 = 人里畑
+CITY_NAME_SHORT:45 = 龙神像
+CITY_NAME_SHORT:46 = 住宅街
+CITY_NAME_SHORT:47 = 里山湖
+
+CITY_NAME_SHORT:48 = 未渓谷
+CITY_NAME_SHORT:49 = 红魔馆
+CITY_NAME_SHORT:50 = 妖精森
+CITY_NAME_SHORT:51 = 铃奈庵
+CITY_NAME_SHORT:52 = 阿求馆
+
+CITY_NAME_SHORT:53 = 秘天崖
+CITY_NAME_SHORT:54 = 图书馆
+CITY_NAME_SHORT:55 = 鲵吞亭
+CITY_NAME_SHORT:56 = 雾雨店
+CITY_NAME_SHORT:57 = 里手池
+CITY_NAME_SHORT:58 = 里山道
+
+CITY_NAME_SHORT:59 = 虾蟆池
+CITY_NAME_SHORT:60 = 地下室
+CITY_NAME_SHORT:61 = 湖畔
+CITY_NAME_SHORT:62 = 柳运河
+CITY_NAME_SHORT:63 = 繁华街
+CITY_NAME_SHORT:64 = 寺子屋
+
+CITY_NAME_SHORT:65 = 山麓
+CITY_NAME_SHORT:66 = 雾之湖
+CITY_NAME_SHORT:67 = 妖兽道
+CITY_NAME_SHORT:68 = 博丽神社
+
+CITY_NAME_SHORT:69 = 无缘冢
+CITY_NAME_SHORT:70 = 廃洋馆
+CITY_NAME_SHORT:71 = 香霖堂
+CITY_NAME_SHORT:72 = 命莲寺
+
+CITY_NAME_SHORT:73 = 再思道
+CITY_NAME_SHORT:74 = 玄武沢
+CITY_NAME_SHORT:75 = 墓地
+CITY_NAME_SHORT:76 = 忘去道
+CITY_NAME_SHORT:77 = 水楢木
+
+CITY_NAME_SHORT:78 = 间欠泉
+CITY_NAME_SHORT:79 = 森北部
+
+CITY_NAME_SHORT:80 = 赛河原
+CITY_NAME_SHORT:81 = 中有道
+CITY_NAME_SHORT:82 = 森西部
+CITY_NAME_SHORT:83 = 森东部
+CITY_NAME_SHORT:84 = 竹林北
+CITY_NAME_SHORT:85 = 妹红宅
+CITY_NAME_SHORT:86 = 梦遗迹
+
+CITY_NAME_SHORT:87 = 三途川
+CITY_NAME_SHORT:88 = 人形馆
+CITY_NAME_SHORT:89 = 魔法店
+CITY_NAME_SHORT:90 = 鳗屋台
+
+CITY_NAME_SHORT:91 = 彼岸
+CITY_NAME_SHORT:92 = 森南部
+CITY_NAME_SHORT:93 = 兔集落
+CITY_NAME_SHORT:94 = 竹林东
+
+CITY_NAME_SHORT:95 = 是非曲
+CITY_NAME_SHORT:96 = 边狱
+CITY_NAME_SHORT:97 = 幻想穴
+CITY_NAME_SHORT:98 = 太阳畑
+CITY_NAME_SHORT:99 = 研究室
+
+CITY_NAME_SHORT:100 = 融合炉
+CITY_NAME_SHORT:101 = 地狱门
+CITY_NAME_SHORT:102 = 永远亭
+CITY_NAME_SHORT:103 = 笋之里
+CITY_NAME_SHORT:104 = 无名丘
+
+CITY_NAME_SHORT:105 = 灵长园
+CITY_NAME_SHORT:106 = 畜生界
+CITY_NAME_SHORT:107 = 途绝桥
+CITY_NAME_SHORT:108 = 温泉街
+CITY_NAME_SHORT:109 = 法界
+
+CITY_NAME_SHORT:110 = 石油海
+CITY_NAME_SHORT:111 = 旧街道
+CITY_NAME_SHORT:112 = 魔界门
+CITY_NAME_SHORT:113 = 魔界都市
+CITY_NAME_SHORT:114 = 魔空间
+
+CITY_NAME_SHORT:115 = 大坟墓
+CITY_NAME_SHORT:116 = 暴风域
+CITY_NAME_SHORT:117 = 灼热迹
+CITY_NAME_SHORT:118 = 欢乐街
+CITY_NAME_SHORT:119 = 冰雪界
+
+CITY_NAME_SHORT:120 = 血之池
+CITY_NAME_SHORT:121 = 最深部
+CITY_NAME_SHORT:122 = 地灵殿
+CITY_NAME_SHORT:123 = 最偏地
+CITY_NAME_SHORT:124 = 伏魔殿
+CITY_NAME_SHORT:125 = 灵魔殿
+CITY_NAME_SHORT:126 = 幻梦界
+
+
+CITY_NAME_SHORT:128 = 圣域森
+CITY_NAME_SHORT:129 = 圣域深
+CITY_NAME_SHORT:130 = 浄秽山
+
+
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_TYPE:(LOCAL:0) == 1
+		CITY_NAME_SHORT:(LOCAL:0) = ●
+NEXT
+
+;-------------------------------------------------
+;都市名を设定する关数
+;-------------------------------------------------
+@SET_CITYNAME_GENSOU()
+VARSET CITY_NAME, "无名"
+
+CITY_NAME:1 = 梦の第四槐安通路
+CITY_NAME:2 = 梦世界
+CITY_NAME:3 = 静寂海
+CITY_NAME:4 = 桃源乡
+CITY_NAME:5 = 月兔街
+
+CITY_NAME:6 = 月虹市场
+CITY_NAME:7 = 有顶天
+CITY_NAME:127 = 天鸟船遗迹
+CITY_NAME:8 = 绵月亭
+
+CITY_NAME:9 = 妖怪之山山顶
+CITY_NAME:10 = 天人之都
+CITY_NAME:11 = 桃园
+CITY_NAME:12 = 丰饶海
+CITY_NAME:13 = 药捣场
+
+CITY_NAME:14 = 比那名居家屋敷
+CITY_NAME:15 = 幽明结界
+CITY_NAME:16 = 表之月面
+CITY_NAME:17 = 月之都
+
+CITY_NAME:18 = 风神之湖
+CITY_NAME:19 = 伪天棚
+
+CITY_NAME:20 = 虹龙洞
+CITY_NAME:21 = 云上の宝船
+CITY_NAME:22 = 四季之门
+CITY_NAME:23 = 白玉楼
+
+CITY_NAME:24 = 守矢神社
+CITY_NAME:25 = 龙珠采掘场
+CITY_NAME:26 = 玄云海
+CITY_NAME:27 = 后户之国
+CITY_NAME:28 = 七千大阶段
+CITY_NAME:29 = 梦幻世界
+CITY_NAME:30 = 梦幻馆
+
+CITY_NAME:31 = 茨华仙的屋敷
+CITY_NAME:32 = 御柱の墓场
+CITY_NAME:33 = 辉针城
+CITY_NAME:34 = 梦殿大祀庙
+CITY_NAME:35 = 西行妖
+
+CITY_NAME:36 = 九霄瀑布
+CITY_NAME:37 = 守矢索道
+CITY_NAME:38 = 神灵庙
+CITY_NAME:39 = 仙界
+CITY_NAME:40 = 梦幻门
+
+CITY_NAME:41 = 迷途之家
+CITY_NAME:42 = 八云屋敷
+
+CITY_NAME:43 = 妖怪的树海
+CITY_NAME:44 = 人里的畑
+CITY_NAME:45 = 龙神像
+CITY_NAME:46 = 人里住宅街
+CITY_NAME:47 = 里山之湖
+
+CITY_NAME:48 = 无人踏入的溪谷
+CITY_NAME:49 = 红魔馆
+CITY_NAME:50 = 妖精之森
+CITY_NAME:51 = 铃奈庵
+CITY_NAME:52 = 阿求屋敷
+
+CITY_NAME:53 = 秘天崖
+CITY_NAME:54 = 地下图书馆
+CITY_NAME:55 = 蚕食鲵吞亭
+CITY_NAME:56 = 雾雨店
+CITY_NAME:57 = 后侧的水池
+CITY_NAME:58 = 里山之道
+
+CITY_NAME:59 = 大蛤蟆之池
+CITY_NAME:60 = 红魔馆地下室
+CITY_NAME:61 = 湖畔
+CITY_NAME:62 = 柳之运河
+CITY_NAME:63 = 人里繁华街
+CITY_NAME:64 = 寺子屋
+
+CITY_NAME:65 = 妖怪之山的山脚
+CITY_NAME:66 = 雾之湖
+CITY_NAME:67 = 兽道
+CITY_NAME:68 = 博丽神社
+
+CITY_NAME:69 = 无缘冢
+CITY_NAME:70 = 廃洋馆
+CITY_NAME:71 = 香霖堂
+CITY_NAME:72 = 命莲寺
+
+CITY_NAME:73 = 再思之道
+CITY_NAME:74 = 玄武之泽
+CITY_NAME:75 = 墓地
+CITY_NAME:76 = 被遗忘的道路
+CITY_NAME:77 = 水楢之林
+
+CITY_NAME:78 = 间歇泉地下中心
+CITY_NAME:79 = 魔法之森北部
+
+CITY_NAME:80 = 赛之河原
+CITY_NAME:81 = 转生之道
+CITY_NAME:82 = 魔法之森西部
+CITY_NAME:83 = 魔法之森东部
+CITY_NAME:84 = 迷途竹林北部
+CITY_NAME:85 = 妹红宅
+CITY_NAME:86 = 梦幻遗迹
+
+CITY_NAME:87 = 三途川
+CITY_NAME:88 = 玛格特洛依德邸
+CITY_NAME:89 = 雾雨魔法店
+CITY_NAME:90 = 八目鳗小店
+
+CITY_NAME:91 = 彼岸
+CITY_NAME:92 = 魔法之森南部
+CITY_NAME:93 = 素兔的集落
+CITY_NAME:94 = 迷途竹林东部
+
+CITY_NAME:95 = 是非曲直庁
+CITY_NAME:96 = 边狱
+CITY_NAME:97 = 幻想风穴
+CITY_NAME:98 = 太阳花田
+CITY_NAME:99 = 冈崎研究室
+
+CITY_NAME:100 = 核融合炉
+CITY_NAME:101 = 地狱门
+CITY_NAME:102 = 永远亭
+CITY_NAME:103 = 笋之里
+CITY_NAME:104 = 无名之丘
+
+CITY_NAME:105 = 灵长园
+CITY_NAME:106 = 畜生界
+CITY_NAME:107 = 断绝渡者路途之桥
+CITY_NAME:108 = 旧都温泉街
+CITY_NAME:109 = 法界
+
+CITY_NAME:110 = 石油海
+CITY_NAME:111 = 旧地狱街道
+CITY_NAME:112 = 魔界门
+CITY_NAME:113 = 魔界都市秘境
+CITY_NAME:114 = 魔空间
+
+CITY_NAME:115 = 灵长园大坟墓
+CITY_NAME:116 = 地狱暴风域
+CITY_NAME:117 = 灼热地狱迹
+CITY_NAME:118 = 旧都欢乐街
+CITY_NAME:119 = 冰雪世界
+
+CITY_NAME:120 = 血池地狱
+CITY_NAME:121 = 地底都市最深部
+CITY_NAME:122 = 地灵殿
+CITY_NAME:123 = 魔界最深处
+CITY_NAME:124 = PandemonicPlanet
+CITY_NAME:125 = 灵魔殿
+CITY_NAME:126 = 幻梦界
+
+CITY_NAME:128 = 圣地山姥之地
+CITY_NAME:129 = 圣域深处
+CITY_NAME:130 = 浅间净秽山
+
+
+CITY_NAME:150 = 梦世界-静寂海
+CITY_NAME:151 = 通往圣地的道路
+CITY_NAME:152 = 妖怪之山山顶-月虹市场
+CITY_NAME:153 = 月虹市场-浅间净秽山
+CITY_NAME:154 = 静寂海-丰饶海
+CITY_NAME:155 = 伪天棚-月虹市场
+CITY_NAME:156 = 桃园-幽明结界
+CITY_NAME:157 = 天鸟船遗迹-表之月面
+CITY_NAME:158 = 表之月面-月之都
+CITY_NAME:159 = 伪天棚-玄云海
+CITY_NAME:160 = 比那名居家屋敷-玄云海
+CITY_NAME:161 = 月之都-梦幻世界
+CITY_NAME:162 = 后户之国-七千大阶段
+CITY_NAME:163 = 后户之国-仙界
+CITY_NAME:164 = 红魔馆-妖精之森
+CITY_NAME:165 = 妖精之森-人里的畑
+CITY_NAME:166 = 八云屋敷-里山之湖
+CITY_NAME:167 = 八云屋敷-后侧的水池
+CITY_NAME:168 = 里山之湖-里山之道
+CITY_NAME:169 = 人里住宅街-兽道
+CITY_NAME:170 = 无人踏入的溪谷-间歇泉地下中心
+CITY_NAME:171 = 无人踏入的溪谷-无缘冢
+CITY_NAME:172 = 妖怪之山的山脚-雾之湖
+CITY_NAME:173 = 雾之湖-玄武之泽
+CITY_NAME:174 = 人里繁华街-香霖堂
+CITY_NAME:175 = 寺子屋-被遗忘的道路
+CITY_NAME:176 = 博丽神社-梦幻遗迹
+CITY_NAME:177 = 妖怪之山的山脚-幻想风穴
+CITY_NAME:178 = 水楢之林-八目鳗小店
+CITY_NAME:179 = 赛之河原-转生之道
+CITY_NAME:180 = 命莲寺-魔界门
+CITY_NAME:181 = 里山之道-幻梦界
+CITY_NAME:182 = 间歇泉地下中心-核融合炉
+CITY_NAME:183 = 三途川-核融合炉
+CITY_NAME:184 = 梦幻遗迹-八目鳗小店
+CITY_NAME:185 = 彼岸-灵长园
+CITY_NAME:186 = 魔法之森南部-旧都温泉街
+CITY_NAME:187 = 地狱门-断绝渡者路途之桥
+CITY_NAME:188 = 灵长园大坟墓-地狱暴风域
+CITY_NAME:189 = 魔界门-旧都欢乐街
+CITY_NAME:190 = 无名之丘-幻梦界
+CITY_NAME:191 = 血池地狱-地底都市最深部
+CITY_NAME:192 = 浅间净秽山-梦之第四槐安通路
+
+;-------------------------------------------------
+;都市タイプの设定
+;-------------------------------------------------
+@SET_CITY_TYPE_GENSOU
+FOR LOCAL:0, GET_CITY_NUM() + 1, MAX_CITY
+	CITY_TYPE:(LOCAL:0) = 1
+NEXT
+
+;-------------------------------------------------
+;ルートの设定
+;-------------------------------------------------
+@SET_MAP_ROUTE_GENSOU
+
+CALL REGISTER_ROUTE_S("天鸟船遗迹", "梦世界", "八云屋敷", "天鸟船遗迹-表之月面")
+CALL REGISTER_ROUTE_S("梦の第四槐安通路", "梦世界", "浅间净秽山-梦之第四槐安通路")
+CALL REGISTER_ROUTE_S("梦世界", "梦の第四槐安通路", "天鸟船遗迹", "梦世界-静寂海")
+CALL REGISTER_ROUTE_S("静寂海", "梦世界-静寂海", "静寂海-丰饶海", "表之月面")
+CALL REGISTER_ROUTE_S("桃源乡", "丰饶海", "绵月亭")
+CALL REGISTER_ROUTE_S("月兔街", "绵月亭", "药捣场", "月之都")
+CALL REGISTER_ROUTE_S("月虹市场", "妖怪之山山顶-月虹市场", "月虹市场-浅间净秽山", "伪天棚-月虹市场", "天人之都")
+CALL REGISTER_ROUTE_S("有顶天", "桃园", "比那名居家屋敷", "天人之都")
+CALL REGISTER_ROUTE_S("绵月亭", "桃源乡", "月兔街", "月之都")
+CALL REGISTER_ROUTE_S("妖怪之山山顶", "守矢神社", "妖怪之山山顶-月虹市场" )
+CALL REGISTER_ROUTE_S("天人之都", "月虹市场", "比那名居家屋敷", "有顶天")
+CALL REGISTER_ROUTE_S("桃园", "比那名居家屋敷", "有顶天", "桃园-幽明结界")
+CALL REGISTER_ROUTE_S("比那名居家屋敷", "桃园", "比那名居家屋敷-玄云海", "有顶天", "天人之都")
+CALL REGISTER_ROUTE_S("幽明结界", "桃园-幽明结界", "云上の宝船", "四季之门", "七千大阶段")
+CALL REGISTER_ROUTE_S("丰饶海", "静寂海-丰饶海", "桃源乡")
+CALL REGISTER_ROUTE_S("药捣场", "月兔街")
+CALL REGISTER_ROUTE_S("表之月面", "静寂海", "表之月面-月之都", "天鸟船遗迹-表之月面")
+CALL REGISTER_ROUTE_S("月之都", "月兔街", "绵月亭", "表之月面-月之都", "月之都-梦幻世界")
+CALL REGISTER_ROUTE_S("风神之湖", "守矢神社", "通往圣地的道路")
+CALL REGISTER_ROUTE_S("伪天棚", "守矢神社", "伪天棚-月虹市场", "伪天棚-玄云海", "虹龙洞")
+CALL REGISTER_ROUTE_S("虹龙洞", "伪天棚", "龙珠采掘场")
+CALL REGISTER_ROUTE_S("云上の宝船", "玄云海", "幽明结界", "辉针城")
+CALL REGISTER_ROUTE_S("四季之门", "后户之国", "幽明结界")
+CALL REGISTER_ROUTE_S("白玉楼", "七千大阶段", "西行妖")
+CALL REGISTER_ROUTE_S("守矢神社", "妖怪之山山顶", "风神之湖", "伪天棚", "御柱の墓场", "九霄瀑布")
+CALL REGISTER_ROUTE_S("龙珠采掘场", "虹龙洞")
+CALL REGISTER_ROUTE_S("玄云海", "伪天棚-玄云海", "比那名居家屋敷-玄云海", "云上の宝船")
+CALL REGISTER_ROUTE_S("后户之国", "后户之国-七千大阶段", "后户之国-仙界", "四季之门")
+CALL REGISTER_ROUTE_S("七千大阶段", "白玉楼", "幽明结界", "后户之国-七千大阶段", "梦殿大祀庙")
+CALL REGISTER_ROUTE_S("梦幻世界", "梦幻门", "梦幻馆", "月之都-梦幻世界")
+CALL REGISTER_ROUTE_S("梦幻馆", "梦幻门", "梦幻世界")
+CALL REGISTER_ROUTE_S("茨华仙的屋敷", "无人踏入的溪谷")
+CALL REGISTER_ROUTE_S("御柱の墓场", "守矢神社", "守矢索道", "辉针城")
+CALL REGISTER_ROUTE_S("辉针城", "御柱の墓场", "云上の宝船")
+CALL REGISTER_ROUTE_S("梦殿大祀庙", "七千大阶段", "仙界", "墓地")
+CALL REGISTER_ROUTE_S("西行妖", "白玉楼", "八云屋敷")
+CALL REGISTER_ROUTE_S("九霄瀑布", "守矢神社", "迷途之家", "妖怪的树海")
+CALL REGISTER_ROUTE_S("守矢索道", "御柱の墓场", "人里的畑")
+CALL REGISTER_ROUTE_S("神灵庙", "仙界")
+CALL REGISTER_ROUTE_S("仙界", "梦殿大祀庙", "后户之国-仙界")
+CALL REGISTER_ROUTE_S("梦幻门", "梦幻馆", "梦幻世界", "里山之湖")
+CALL REGISTER_ROUTE_S("迷途之家", "妖怪的树海", "秘天崖", "九霄瀑布")
+CALL REGISTER_ROUTE_S("八云屋敷", "西行妖", "八云屋敷-里山之湖", "八云屋敷-后侧的水池", "天鸟船遗迹")
+CALL REGISTER_ROUTE_S("妖怪的树海", "九霄瀑布", "迷途之家", "无人踏入的溪谷", "秘天崖")
+CALL REGISTER_ROUTE_S("人里的畑", "龙神像", "铃奈庵", "妖精之森-人里的畑", "柳之运河", "守矢索道")
+CALL REGISTER_ROUTE_S("龙神像", "铃奈庵", "阿求屋敷", "人里繁华街", "人里的畑", "人里住宅街")
+CALL REGISTER_ROUTE_S("人里住宅街", "龙神像", "阿求屋敷", "寺子屋", "人里住宅街-兽道")
+CALL REGISTER_ROUTE_S("里山之湖", "梦幻门", "里山之湖-里山之道", "八云屋敷-里山之湖")
+CALL REGISTER_ROUTE_S("无人踏入的溪谷", "大蛤蟆之池", "妖怪的树海", "茨华仙的屋敷", "无人踏入的溪谷-间歇泉地下中心", "无人踏入的溪谷-无缘冢")
+CALL REGISTER_ROUTE_S("红魔馆", "地下图书馆", "红魔馆地下室", "雾之湖", "红魔馆-妖精之森")
+CALL REGISTER_ROUTE_S("妖精之森", "湖畔", "妖精之森-人里的畑", "红魔馆-妖精之森")
+CALL REGISTER_ROUTE_S("铃奈庵", "人里的畑", "龙神像")
+CALL REGISTER_ROUTE_S("阿求屋敷", "龙神像", "人里住宅街" )
+CALL REGISTER_ROUTE_S("秘天崖", "大蛤蟆之池", "妖怪的树海", "妖怪之山的山脚", "迷途之家" )
+CALL REGISTER_ROUTE_S("地下图书馆", "红魔馆", "红魔馆地下室")
+CALL REGISTER_ROUTE_S("蚕食鲵吞亭", "柳之运河", "人里繁华街")
+CALL REGISTER_ROUTE_S("雾雨店", "人里繁华街", "寺子屋")
+CALL REGISTER_ROUTE_S("后侧的水池", "博丽神社", "八云屋敷-后侧的水池", "里山之道", "兽道")
+CALL REGISTER_ROUTE_S("里山之道", "后侧的水池", "里山之湖-里山之道", "里山之道-幻梦界")
+CALL REGISTER_ROUTE_S("大蛤蟆之池", "秘天崖", "无人踏入的溪谷", "妖怪之山的山脚")
+CALL REGISTER_ROUTE_S("红魔馆地下室", "地下图书馆", "红魔馆")
+CALL REGISTER_ROUTE_S("湖畔", "妖精之森", "雾之湖", "柳之运河")
+CALL REGISTER_ROUTE_S("柳之运河", "湖畔", "人里的畑", "蚕食鲵吞亭", "人里繁华街")
+CALL REGISTER_ROUTE_S("人里繁华街", "柳之运河", "龙神像", "雾雨店", "蚕食鲵吞亭", "命莲寺", "寺子屋")
+CALL REGISTER_ROUTE_S("寺子屋", "人里住宅街", "人里繁华街", "雾雨店", "妹红宅", "寺子屋-被遗忘的道路")
+CALL REGISTER_ROUTE_S("妖怪之山的山脚", "秘天崖", "大蛤蟆之池", "间歇泉地下中心", "玄武之泽", "妖怪之山的山脚-雾之湖", "妖怪之山的山脚-幻想风穴")
+CALL REGISTER_ROUTE_S("雾之湖", "红魔馆", "雾の湖の畔", "廃洋馆", "妖怪之山的山脚-雾之湖", "雾之湖-玄武之泽")
+CALL REGISTER_ROUTE_S("兽道", "博丽神社", "人里住宅街-兽道", "后侧的水池")
+CALL REGISTER_ROUTE_S("博丽神社", "后侧的水池", "水楢之林", "里山之道", "兽道", "博丽神社-梦幻遗迹", "被遗忘的道路")
+CALL REGISTER_ROUTE_S("无缘冢", "再思之道", "无人踏入的溪谷-无缘冢")
+CALL REGISTER_ROUTE_S("廃洋馆", "雾之湖", "魔法之森西部", "玄武之泽")
+CALL REGISTER_ROUTE_S("香霖堂", "魔法之森北部", "人里繁华街-香霖堂")
+CALL REGISTER_ROUTE_S("命莲寺", "墓地", "人里繁华街", "命莲寺-魔界门")
+CALL REGISTER_ROUTE_S("再思之道", "无缘冢", "玄武之泽", "赛之河原")
+CALL REGISTER_ROUTE_S("玄武之泽", "再思之道", "魔法之森西部", "妖怪之山的山脚", "雾之湖-玄武之泽" )
+CALL REGISTER_ROUTE_S("墓地", "迷途竹林北部", "命莲寺", "梦殿大祀庙")
+CALL REGISTER_ROUTE_S("被遗忘的道路", "水楢之林", "寺子屋-被遗忘的道路")
+CALL REGISTER_ROUTE_S("水楢之林", "博丽神社", "被遗忘的道路", "水楢之林-八目鳗小店")
+CALL REGISTER_ROUTE_S("间歇泉地下中心", "妖怪之山的山脚", "无人踏入的溪谷-间歇泉地下中心", "间歇泉地下中心-核融合炉")
+CALL REGISTER_ROUTE_S("魔法之森北部", "玛格特洛依德邸", "雾雨魔法店", "魔法之森西部", "魔法之森东部", "香霖堂")
+CALL REGISTER_ROUTE_S("赛之河原", "再思之道", "三途川", "赛之河原-转生之道")
+CALL REGISTER_ROUTE_S("转生之道", "魔法之森西部", "赛之河原-转生之道")
+CALL REGISTER_ROUTE_S("魔法之森西部", "魔法之森北部", "魔法之森南部", "转生之道", "玄武之泽", "廃洋馆")
+CALL REGISTER_ROUTE_S("魔法之森东部", "魔法之森北部", "魔法之森南部", "迷途竹林北部")
+CALL REGISTER_ROUTE_S("迷途竹林北部", "素兔的集落", "墓地", "妹红宅", "魔法之森东部")
+CALL REGISTER_ROUTE_S("妹红宅", "寺子屋", "迷途竹林东部", "迷途竹林北部", "八目鳗小店")
+CALL REGISTER_ROUTE_S("梦幻遗迹", "冈崎研究室", "博丽神社-梦幻遗迹", "梦幻遗迹-八目鳗小店")
+CALL REGISTER_ROUTE_S("三途川", "彼岸", "赛之河原", "三途川-核融合炉")
+CALL REGISTER_ROUTE_S("玛格特洛依德邸", "魔法之森北部", "雾雨魔法店", "魔法之森南部")
+CALL REGISTER_ROUTE_S("雾雨魔法店", "魔法之森北部", "玛格特洛依德邸", "魔法之森南部")
+CALL REGISTER_ROUTE_S("八目鳗小店", "妹红宅", "迷途竹林东部", "太阳花田", "水楢之林-八目鳗小店")
+CALL REGISTER_ROUTE_S("彼岸", "是非曲直庁", "三途川", "边狱", "地狱门", "彼岸-灵长园")
+CALL REGISTER_ROUTE_S("魔法之森南部", "玛格特洛依德邸", "雾雨魔法店", "魔法之森西部", "魔法之森东部", "魔法之森南部-旧都温泉街")
+CALL REGISTER_ROUTE_S("素兔的集落", "永远亭", "迷途竹林北部", "迷途竹林东部", "笋之里")
+CALL REGISTER_ROUTE_S("迷途竹林东部", "八目鳗小店", "笋之里", "妹红宅", "素兔的集落")
+CALL REGISTER_ROUTE_S("是非曲直庁", "彼岸")
+CALL REGISTER_ROUTE_S("边狱", "彼岸", "地狱门", "畜生界")
+CALL REGISTER_ROUTE_S("幻想风穴", "断绝渡者路途之桥", "妖怪之山的山脚-幻想风穴")
+CALL REGISTER_ROUTE_S("太阳花田", "八目鳗小店", "无名之丘", "迷途竹林东部" )
+CALL REGISTER_ROUTE_S("冈崎研究室", "梦幻遗迹")
+CALL REGISTER_ROUTE_S("核融合炉", "石油海", "三途川-核融合炉", "间歇泉地下中心-核融合炉")
+CALL REGISTER_ROUTE_S("地狱门", "彼岸", "边狱", "地狱暴风域", "地狱门-断绝渡者路途之桥")
+CALL REGISTER_ROUTE_S("永远亭", "素兔的集落")
+CALL REGISTER_ROUTE_S("笋之里", "迷途竹林东部", "素兔的集落")
+CALL REGISTER_ROUTE_S("无名之丘", "太阳花田", "无名之丘-幻梦界")
+CALL REGISTER_ROUTE_S("灵长园", "畜生界", "灵长园大坟墓", "石油海", "彼岸-灵长园")
+CALL REGISTER_ROUTE_S("畜生界", "边狱", "灵长园", "地狱暴风域", "畜生界-地底都市最深部")
+CALL REGISTER_ROUTE_S("断绝渡者路途之桥", "旧地狱街道", "旧都温泉街", "幻想风穴", "地狱门-断绝渡者路途之桥")
+CALL REGISTER_ROUTE_S("旧都温泉街", "旧地狱街道", "断绝渡者路途之桥", "魔法之森南部-旧都温泉街")
+CALL REGISTER_ROUTE_S("法界", "魔界门")
+CALL REGISTER_ROUTE_S("石油海", "核融合炉", "灵长园", "血池地狱")
+CALL REGISTER_ROUTE_S("旧地狱街道", "地灵殿", "旧都温泉街", "旧都欢乐街", "断绝渡者路途之桥", "灼热地狱迹")
+CALL REGISTER_ROUTE_S("魔界门", "法界", "魔界最深处", "魔界都市秘境", "命莲寺-魔界门", "魔界门-旧都欢乐街")
+CALL REGISTER_ROUTE_S("魔界都市秘境", "魔界门", "魔空间", "PandemonicPlanet", "冰雪世界")
+CALL REGISTER_ROUTE_S("魔空间", "魔界都市秘境", "幻梦界", "灵魔殿", "冰雪世界")
+CALL REGISTER_ROUTE_S("灵长园大坟墓", "灵长园", "灵长园大坟墓-地狱暴风域")
+CALL REGISTER_ROUTE_S("地狱暴风域", "畜生界", "灵长园大坟墓-地狱暴风域", "地狱门")
+CALL REGISTER_ROUTE_S("灼热地狱迹", "地灵殿", "旧地狱街道", "地底都市最深部")
+CALL REGISTER_ROUTE_S("旧都欢乐街", "地灵殿", "旧地狱街道", "魔界门-旧都欢乐街")
+CALL REGISTER_ROUTE_S("冰雪世界", "魔空间", "魔界都市秘境", "PandemonicPlanet")
+CALL REGISTER_ROUTE_S("血池地狱", "石油海", "血池地狱-地底都市最深部")
+CALL REGISTER_ROUTE_S("地底都市最深部", "灼热地狱迹", "血池地狱-地底都市最深部")
+CALL REGISTER_ROUTE_S("地灵殿", "灼热地狱迹", "旧都欢乐街", "旧地狱街道")
+CALL REGISTER_ROUTE_S("魔界最深处", "魔界门")
+CALL REGISTER_ROUTE_S("PandemonicPlanet", "冰雪世界", "魔界都市秘境")
+CALL REGISTER_ROUTE_S("灵魔殿", "魔空间", "幻梦界")
+CALL REGISTER_ROUTE_S("幻梦界", "魔空间", "灵魔殿", "里山之道-幻梦界", "无名之丘-幻梦界")
+
+CALL REGISTER_ROUTE_S("圣地山姥之地", "圣域深处", "通往圣地的道路")
+CALL REGISTER_ROUTE_S("圣域深处", "圣地山姥之地", "浅间净秽山")
+CALL REGISTER_ROUTE_S("浅间净秽山", "圣域深处", "月虹市场-浅间净秽山", "浅间净秽山-梦之第四槐安通路")
+
+CALL REGISTER_ROUTE_S("梦世界-静寂海", "梦世界", "静寂海")
+CALL REGISTER_ROUTE_S("通往圣地的道路", "圣地山姥之地", "风神之湖")
+CALL REGISTER_ROUTE_S("妖怪之山山顶-月虹市场", "妖怪之山山顶", "月虹市场")
+CALL REGISTER_ROUTE_S("月虹市场-浅间净秽山", "月虹市场", "浅间净秽山")
+CALL REGISTER_ROUTE_S("静寂海-丰饶海", "静寂海", "丰饶海")
+CALL REGISTER_ROUTE_S("表之月面-月之都", "表之月面", "月之都")
+CALL REGISTER_ROUTE_S("伪天棚-月虹市场", "伪天棚", "月虹市场")
+CALL REGISTER_ROUTE_S("桃园-幽明结界", "桃园", "幽明结界")
+CALL REGISTER_ROUTE_S("天鸟船遗迹-表之月面", "天鸟船遗迹", "表之月面")
+CALL REGISTER_ROUTE_S("伪天棚-玄云海", "伪天棚", "玄云海")
+CALL REGISTER_ROUTE_S("比那名居家屋敷-玄云海", "比那名居家屋敷", "玄云海")
+CALL REGISTER_ROUTE_S("月之都-梦幻世界", "月之都", "梦幻世界")
+CALL REGISTER_ROUTE_S("后户之国-七千大阶段", "后户之国", "七千大阶段")
+CALL REGISTER_ROUTE_S("后户之国-仙界", "后户之国", "仙界")
+CALL REGISTER_ROUTE_S("红魔馆-妖精之森", "红魔馆", "妖精之森")
+CALL REGISTER_ROUTE_S("妖精之森-人里的畑", "妖精之森", "人里的畑")
+CALL REGISTER_ROUTE_S("八云屋敷-里山之湖", "八云屋敷", "里山之湖")
+CALL REGISTER_ROUTE_S("八云屋敷-后侧的水池", "八云屋敷", "后侧的水池")
+CALL REGISTER_ROUTE_S("里山之湖-里山之道", "里山之湖", "里山之道")
+CALL REGISTER_ROUTE_S("人里住宅街-兽道", "人里住宅街", "兽道")
+CALL REGISTER_ROUTE_S("无人踏入的溪谷-间歇泉地下中心", "无人踏入的溪谷", "间歇泉地下中心")
+CALL REGISTER_ROUTE_S("无人踏入的溪谷-无缘冢", "无人踏入的溪谷", "无缘冢")
+CALL REGISTER_ROUTE_S("妖怪之山的山脚-雾之湖", "妖怪之山的山脚", "雾之湖")
+CALL REGISTER_ROUTE_S("雾之湖-玄武之泽", "雾之湖", "玄武之泽")
+CALL REGISTER_ROUTE_S("人里繁华街-香霖堂", "人里繁华街", "香霖堂")
+CALL REGISTER_ROUTE_S("寺子屋-被遗忘的道路", "寺子屋", "被遗忘的道路")
+CALL REGISTER_ROUTE_S("博丽神社-梦幻遗迹", "博丽神社", "梦幻遗迹")
+CALL REGISTER_ROUTE_S("妖怪之山的山脚-幻想风穴", "妖怪之山的山脚", "幻想风穴")
+CALL REGISTER_ROUTE_S("水楢之林-八目鳗小店", "水楢之林", "八目鳗小店")
+CALL REGISTER_ROUTE_S("赛之河原-转生之道", "赛之河原", "转生之道")
+CALL REGISTER_ROUTE_S("命莲寺-魔界门", "命莲寺", "魔界门")
+CALL REGISTER_ROUTE_S("里山之道-幻梦界", "里山之道", "幻梦界")
+CALL REGISTER_ROUTE_S("间歇泉地下中心-核融合炉", "间歇泉地下中心", "核融合炉")
+CALL REGISTER_ROUTE_S("三途川-核融合炉", "三途川", "核融合炉")
+CALL REGISTER_ROUTE_S("梦幻遗迹-八目鳗小店", "梦幻遗迹", "八目鳗小店")
+CALL REGISTER_ROUTE_S("彼岸-灵长园", "彼岸", "灵长园")
+CALL REGISTER_ROUTE_S("魔法之森南部-旧都温泉街", "魔法之森南部", "旧都温泉街")
+CALL REGISTER_ROUTE_S("地狱门-断绝渡者路途之桥", "地狱门", "断绝渡者路途之桥")
+CALL REGISTER_ROUTE_S("灵长园大坟墓-地狱暴风域", "灵长园大坟墓", "地狱暴风域")
+CALL REGISTER_ROUTE_S("魔界门-旧都欢乐街", "魔界门", "旧都欢乐街")
+CALL REGISTER_ROUTE_S("无名之丘-幻梦界", "无名之丘", "幻梦界")
+CALL REGISTER_ROUTE_S("血池地狱-地底都市最深部", "血池地狱", "地底都市最深部")
+CALL REGISTER_ROUTE_S("浅间净秽山-梦之第四槐安通路", "浅间净秽山", "梦の第四槐安通路")
+
+
+;-------------------------------------------------
+;经济・防卫规模等の初期化
+;-------------------------------------------------
+@MAP_INIT_GENSOU
+;经济规模の初期化
+
+CITY_ECONOMY:GET_CITYNUMBER("梦の第四槐安通路") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("梦世界") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("静寂海") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("桃源乡") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("月兔街") = 25000
+
+CITY_ECONOMY:GET_CITYNUMBER("圣地山姥之地") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("圣域深处") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("浅间净秽山") = 60000
+
+CITY_ECONOMY:GET_CITYNUMBER("月虹市场") = 70000
+CITY_ECONOMY:GET_CITYNUMBER("有顶天") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("天鸟船遗迹") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("绵月亭") = 30000
+
+CITY_ECONOMY:GET_CITYNUMBER("妖怪之山山顶") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("天人之都") = 80000
+CITY_ECONOMY:GET_CITYNUMBER("桃园") = 50000
+CITY_ECONOMY:GET_CITYNUMBER("丰饶海") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("药捣场") = 20000
+
+CITY_ECONOMY:GET_CITYNUMBER("比那名居家屋敷") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("幽明结界") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("表之月面") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("月之都") = 80000
+
+
+CITY_ECONOMY:GET_CITYNUMBER("风神之湖") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("伪天棚") = 40000
+
+CITY_ECONOMY:GET_CITYNUMBER("虹龙洞") = 50000
+CITY_ECONOMY:GET_CITYNUMBER("云上の宝船") = 35000
+CITY_ECONOMY:GET_CITYNUMBER("四季之门") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("白玉楼") = 70000
+
+CITY_ECONOMY:GET_CITYNUMBER("守矢神社") = 80000
+CITY_ECONOMY:GET_CITYNUMBER("龙珠采掘场") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("玄云海") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("后户之国") = 60000
+CITY_ECONOMY:GET_CITYNUMBER("七千大阶段") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("梦幻世界") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("梦幻馆") = 50000
+
+CITY_ECONOMY:GET_CITYNUMBER("茨华仙的屋敷") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("御柱の墓场") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("辉针城") = 80000
+CITY_ECONOMY:GET_CITYNUMBER("梦殿大祀庙") = 70000
+CITY_ECONOMY:GET_CITYNUMBER("西行妖") = 30000
+
+CITY_ECONOMY:GET_CITYNUMBER("九霄瀑布") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("守矢索道") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("神灵庙") = 60000
+CITY_ECONOMY:GET_CITYNUMBER("仙界") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("梦幻门") = 35000
+
+CITY_ECONOMY:GET_CITYNUMBER("迷途之家") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("八云屋敷") = 60000
+
+CITY_ECONOMY:GET_CITYNUMBER("妖怪的树海") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("人里的畑") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("龙神像") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("人里住宅街") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("里山之湖") = 20000
+
+CITY_ECONOMY:GET_CITYNUMBER("无人踏入的溪谷") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("红魔馆") = 60000
+CITY_ECONOMY:GET_CITYNUMBER("妖精之森") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("铃奈庵") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("阿求屋敷") = 60000
+
+CITY_ECONOMY:GET_CITYNUMBER("秘天崖") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("地下图书馆") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("蚕食鲵吞亭") = 50000
+CITY_ECONOMY:GET_CITYNUMBER("雾雨店") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("后侧的水池") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("里山之道") = 20000
+
+CITY_ECONOMY:GET_CITYNUMBER("大蛤蟆之池") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("红魔馆地下室") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("湖畔") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("柳之运河") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("人里繁华街") = 60000
+CITY_ECONOMY:GET_CITYNUMBER("寺子屋") = 40000
+
+CITY_ECONOMY:GET_CITYNUMBER("妖怪之山的山脚") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("雾之湖") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("兽道") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("博丽神社") = 60000
+
+CITY_ECONOMY:GET_CITYNUMBER("无缘冢") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("廃洋馆") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("香霖堂") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("命莲寺") = 70000
+
+CITY_ECONOMY:GET_CITYNUMBER("再思之道") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("玄武之泽") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("墓地") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("被遗忘的道路") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("水楢之林") = 25000
+
+CITY_ECONOMY:GET_CITYNUMBER("间歇泉地下中心") = 50000
+CITY_ECONOMY:GET_CITYNUMBER("魔法之森北部") = 20000
+
+CITY_ECONOMY:GET_CITYNUMBER("赛之河原") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("转生之道") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("魔法之森西部") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("魔法之森东部") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("迷途竹林北部") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("妹红宅") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("梦幻遗迹") = 50000
+
+CITY_ECONOMY:GET_CITYNUMBER("三途川") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("玛格特洛依德邸") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("雾雨魔法店") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("八目鳗小店") = 40000
+
+CITY_ECONOMY:GET_CITYNUMBER("彼岸") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("魔法之森南部") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("素兔的集落") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("迷途竹林东部") = 20000
+
+CITY_ECONOMY:GET_CITYNUMBER("是非曲直庁") = 70000
+CITY_ECONOMY:GET_CITYNUMBER("边狱") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("幻想风穴") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("太阳花田") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("冈崎研究室") = 40000
+
+CITY_ECONOMY:GET_CITYNUMBER("核融合炉") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("地狱门") = 35000
+CITY_ECONOMY:GET_CITYNUMBER("永远亭") = 70000
+CITY_ECONOMY:GET_CITYNUMBER("笋之里") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("无名之丘") = 25000
+
+CITY_ECONOMY:GET_CITYNUMBER("灵长园") = 50000
+CITY_ECONOMY:GET_CITYNUMBER("畜生界") = 70000
+CITY_ECONOMY:GET_CITYNUMBER("断绝渡者路途之桥") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("旧都温泉街") = 50000
+CITY_ECONOMY:GET_CITYNUMBER("法界") = 20000
+
+CITY_ECONOMY:GET_CITYNUMBER("石油海") = 50000
+CITY_ECONOMY:GET_CITYNUMBER("旧地狱街道") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("魔界门") = 35000
+CITY_ECONOMY:GET_CITYNUMBER("魔界都市秘境") = 80000
+CITY_ECONOMY:GET_CITYNUMBER("魔空间") = 20000
+
+CITY_ECONOMY:GET_CITYNUMBER("灵长园大坟墓") = 50000
+CITY_ECONOMY:GET_CITYNUMBER("地狱暴风域") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("灼热地狱迹") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("旧都欢乐街") = 50000
+CITY_ECONOMY:GET_CITYNUMBER("冰雪世界") = 25000
+
+CITY_ECONOMY:GET_CITYNUMBER("血池地狱") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("地底都市最深部") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("地灵殿") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("PandemonicPlanet") = 50000
+CITY_ECONOMY:GET_CITYNUMBER("魔界最深处") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("灵魔殿") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("幻梦界") = 20000
+
+
+;经济规模の上限值の设定
+FOR LOCAL:0, 1, MAX_CITY
+	CITY_ECONOMY_LIMIT:(LOCAL:0) = MIN(CITY_ECONOMY:(LOCAL:0) * 2, 300000)
+NEXT
+
+CITY_GUARD:GET_CITYNUMBER("梦の第四槐安通路") = 175
+CITY_GUARD:GET_CITYNUMBER("梦世界") = 175
+CITY_GUARD:GET_CITYNUMBER("静寂海") = 150
+CITY_GUARD:GET_CITYNUMBER("桃源乡") = 100
+CITY_GUARD:GET_CITYNUMBER("月兔街") = 150
+
+CITY_GUARD:GET_CITYNUMBER("圣地山姥之地") = 150
+CITY_GUARD:GET_CITYNUMBER("圣域深处") = 125
+CITY_GUARD:GET_CITYNUMBER("浅间净秽山") = 175
+
+CITY_GUARD:GET_CITYNUMBER("月虹市场") = 150
+CITY_GUARD:GET_CITYNUMBER("有顶天") = 100
+CITY_GUARD:GET_CITYNUMBER("天鸟船遗迹") = 150
+CITY_GUARD:GET_CITYNUMBER("绵月亭") = 125
+
+CITY_GUARD:GET_CITYNUMBER("妖怪之山山顶") = 100
+CITY_GUARD:GET_CITYNUMBER("天人之都") = 175
+CITY_GUARD:GET_CITYNUMBER("桃园") = 125
+CITY_GUARD:GET_CITYNUMBER("丰饶海") = 125
+CITY_GUARD:GET_CITYNUMBER("药捣场") = 100
+
+CITY_GUARD:GET_CITYNUMBER("比那名居家屋敷") = 125
+CITY_GUARD:GET_CITYNUMBER("幽明结界") = 125
+CITY_GUARD:GET_CITYNUMBER("表之月面") = 150
+CITY_GUARD:GET_CITYNUMBER("月之都") = 175
+
+CITY_GUARD:GET_CITYNUMBER("风神之湖") = 100
+CITY_GUARD:GET_CITYNUMBER("伪天棚") = 100
+
+CITY_GUARD:GET_CITYNUMBER("虹龙洞") = 125
+CITY_GUARD:GET_CITYNUMBER("云上の宝船") = 125
+CITY_GUARD:GET_CITYNUMBER("四季之门") = 125
+CITY_GUARD:GET_CITYNUMBER("白玉楼") = 150
+
+CITY_GUARD:GET_CITYNUMBER("守矢神社") = 175
+CITY_GUARD:GET_CITYNUMBER("龙珠采掘场") = 125
+CITY_GUARD:GET_CITYNUMBER("玄云海") = 100
+CITY_GUARD:GET_CITYNUMBER("后户之国") = 175
+CITY_GUARD:GET_CITYNUMBER("七千大阶段") = 125
+CITY_GUARD:GET_CITYNUMBER("梦幻世界") = 125
+CITY_GUARD:GET_CITYNUMBER("梦幻馆") = 150
+
+CITY_GUARD:GET_CITYNUMBER("茨华仙的屋敷") = 150
+CITY_GUARD:GET_CITYNUMBER("御柱の墓场") = 150
+CITY_GUARD:GET_CITYNUMBER("辉针城") = 175
+CITY_GUARD:GET_CITYNUMBER("梦殿大祀庙") = 175
+CITY_GUARD:GET_CITYNUMBER("西行妖") = 150
+
+CITY_GUARD:GET_CITYNUMBER("九霄瀑布") = 150
+CITY_GUARD:GET_CITYNUMBER("守矢索道") = 85
+CITY_GUARD:GET_CITYNUMBER("神灵庙") = 175
+CITY_GUARD:GET_CITYNUMBER("仙界") = 125
+CITY_GUARD:GET_CITYNUMBER("梦幻门") = 150
+
+CITY_GUARD:GET_CITYNUMBER("迷途之家") = 150
+CITY_GUARD:GET_CITYNUMBER("八云屋敷") = 150
+
+CITY_GUARD:GET_CITYNUMBER("妖怪的树海") = 125
+CITY_GUARD:GET_CITYNUMBER("人里的畑") = 125
+CITY_GUARD:GET_CITYNUMBER("龙神像") = 125
+CITY_GUARD:GET_CITYNUMBER("人里住宅街") = 150
+CITY_GUARD:GET_CITYNUMBER("里山之湖") = 100
+
+CITY_GUARD:GET_CITYNUMBER("无人踏入的溪谷") = 125
+CITY_GUARD:GET_CITYNUMBER("红魔馆") = 150
+CITY_GUARD:GET_CITYNUMBER("妖精之森") = 125
+CITY_GUARD:GET_CITYNUMBER("铃奈庵") = 125
+CITY_GUARD:GET_CITYNUMBER("阿求屋敷") = 125
+
+CITY_GUARD:GET_CITYNUMBER("秘天崖") = 125
+CITY_GUARD:GET_CITYNUMBER("地下图书馆") = 125
+CITY_GUARD:GET_CITYNUMBER("蚕食鲵吞亭") = 150
+CITY_GUARD:GET_CITYNUMBER("雾雨店") = 150
+CITY_GUARD:GET_CITYNUMBER("后侧的水池") = 100
+CITY_GUARD:GET_CITYNUMBER("里山之道") = 100
+
+CITY_GUARD:GET_CITYNUMBER("大蛤蟆之池") = 100
+CITY_GUARD:GET_CITYNUMBER("红魔馆地下室") = 100
+CITY_GUARD:GET_CITYNUMBER("湖畔") = 100
+CITY_GUARD:GET_CITYNUMBER("柳之运河") = 100
+CITY_GUARD:GET_CITYNUMBER("人里繁华街") = 125
+CITY_GUARD:GET_CITYNUMBER("寺子屋") = 125
+
+CITY_GUARD:GET_CITYNUMBER("妖怪之山的山脚") = 100
+CITY_GUARD:GET_CITYNUMBER("雾之湖") = 100
+CITY_GUARD:GET_CITYNUMBER("兽道") = 100
+CITY_GUARD:GET_CITYNUMBER("博丽神社") = 175
+
+CITY_GUARD:GET_CITYNUMBER("无缘冢") = 100
+CITY_GUARD:GET_CITYNUMBER("廃洋馆") = 125
+CITY_GUARD:GET_CITYNUMBER("香霖堂") = 125
+CITY_GUARD:GET_CITYNUMBER("命莲寺") = 175
+
+CITY_GUARD:GET_CITYNUMBER("再思之道") = 100
+CITY_GUARD:GET_CITYNUMBER("玄武之泽") = 125
+CITY_GUARD:GET_CITYNUMBER("墓地") = 100
+CITY_GUARD:GET_CITYNUMBER("被遗忘的道路") = 100
+CITY_GUARD:GET_CITYNUMBER("水楢之林") = 125
+
+CITY_GUARD:GET_CITYNUMBER("间歇泉地下中心") = 125
+CITY_GUARD:GET_CITYNUMBER("魔法之森北部") = 100
+
+CITY_GUARD:GET_CITYNUMBER("赛之河原") = 125
+CITY_GUARD:GET_CITYNUMBER("转生之道") = 125
+CITY_GUARD:GET_CITYNUMBER("魔法之森西部") = 100
+CITY_GUARD:GET_CITYNUMBER("魔法之森东部") = 100
+CITY_GUARD:GET_CITYNUMBER("迷途竹林北部") = 100
+CITY_GUARD:GET_CITYNUMBER("妹红宅") = 125
+CITY_GUARD:GET_CITYNUMBER("梦幻遗迹") = 150
+
+CITY_GUARD:GET_CITYNUMBER("三途川") = 125
+CITY_GUARD:GET_CITYNUMBER("玛格特洛依德邸") = 150
+CITY_GUARD:GET_CITYNUMBER("雾雨魔法店") = 150
+CITY_GUARD:GET_CITYNUMBER("八目鳗小店") = 125
+
+CITY_GUARD:GET_CITYNUMBER("彼岸") = 150
+CITY_GUARD:GET_CITYNUMBER("魔法之森南部") = 100
+CITY_GUARD:GET_CITYNUMBER("素兔的集落") = 125
+CITY_GUARD:GET_CITYNUMBER("迷途竹林东部") = 100
+
+CITY_GUARD:GET_CITYNUMBER("是非曲直庁") = 175
+CITY_GUARD:GET_CITYNUMBER("边狱") = 125
+CITY_GUARD:GET_CITYNUMBER("幻想风穴") = 100
+CITY_GUARD:GET_CITYNUMBER("太阳花田") = 125
+CITY_GUARD:GET_CITYNUMBER("冈崎研究室") = 150
+
+CITY_GUARD:GET_CITYNUMBER("核融合炉") = 100
+CITY_GUARD:GET_CITYNUMBER("地狱门") = 150
+CITY_GUARD:GET_CITYNUMBER("永远亭") = 175
+CITY_GUARD:GET_CITYNUMBER("笋之里") = 125
+CITY_GUARD:GET_CITYNUMBER("无名之丘") = 100
+
+CITY_GUARD:GET_CITYNUMBER("灵长园") = 150
+CITY_GUARD:GET_CITYNUMBER("畜生界") = 175
+CITY_GUARD:GET_CITYNUMBER("断绝渡者路途之桥") = 150
+CITY_GUARD:GET_CITYNUMBER("旧都温泉街") = 150
+CITY_GUARD:GET_CITYNUMBER("法界") = 100
+
+CITY_GUARD:GET_CITYNUMBER("石油海") = 125
+CITY_GUARD:GET_CITYNUMBER("旧地狱街道") = 125
+CITY_GUARD:GET_CITYNUMBER("魔界门") = 150
+CITY_GUARD:GET_CITYNUMBER("魔界都市秘境") = 175
+CITY_GUARD:GET_CITYNUMBER("魔空间") = 100
+
+CITY_GUARD:GET_CITYNUMBER("灵长园大坟墓") = 175
+CITY_GUARD:GET_CITYNUMBER("地狱暴风域") = 175
+CITY_GUARD:GET_CITYNUMBER("灼热地狱迹") = 150
+CITY_GUARD:GET_CITYNUMBER("旧都欢乐街") = 150
+CITY_GUARD:GET_CITYNUMBER("冰雪世界") = 125
+
+CITY_GUARD:GET_CITYNUMBER("血池地狱") = 150
+CITY_GUARD:GET_CITYNUMBER("地底都市最深部") = 125
+CITY_GUARD:GET_CITYNUMBER("地灵殿") = 150
+CITY_GUARD:GET_CITYNUMBER("PandemonicPlanet") = 175
+CITY_GUARD:GET_CITYNUMBER("魔界最深处") = 100
+CITY_GUARD:GET_CITYNUMBER("灵魔殿") = 150
+CITY_GUARD:GET_CITYNUMBER("幻梦界") = 100

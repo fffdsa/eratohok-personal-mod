@@ -1,0 +1,238 @@
+﻿@SELECT_CHARA_RANDOM_LOGIC_SLG_RANDOM_RISE(对象)
+#DIM 对象
+SIF 对象 == MASTER
+	RETURN 0
+	;放浪していないとだめ
+SIF CFLAG:对象:特殊状态 != 特殊状态_放浪
+	RETURN 0
+	;特殊キャラはだめ（特殊キャラは放浪してなそうな气もするけど）
+SIF IS_SP_CHARA(对象)
+	RETURN 0
+	;野心が皆无なやつもだめ
+SIF ABL:对象:野心 <= 0
+	RETURN 0
+RETURN 1
+
+@SELECT_CHARA_RANDOM_BIAS_SLG_RANDOM_RISE(对象)
+#DIM 对象
+RETURN ABL:对象:野心
+
+;----------------------------------------------
+;蜂起を起こすNPCの候补を选择し、确率ロール
+;----------------------------------------------
+@SLG_RANDOM_RISE
+#DIM LCOUNT
+#DIM 人数
+#DIM 候补, MAX_CHARA_NUM
+#DIM 候补值, MAX_CHARA_NUM
+#DIM 野心无视フラグ
+#DIM 结果
+#DIM 判定值
+#DIM 势力番号
+VARSET 人数
+VARSET 候补
+VARSET 候补值, __INT_MIN__
+
+;10期以降
+SIF DAY < SLG_PP:1
+	RETURN 0
+
+势力番号 = GET_NEW_COUNTRY()
+
+;新しく势力作れないなら戻す
+SIF 势力番号 <= 0
+	RETURN 0
+
+;10%の确率で野心をフラットに扱う
+野心无视フラグ = RAND:100 < 10
+
+IF 野心无视フラグ
+	CALL SELECT_CHARA_RANDOM("SLG_RANDOM_RISE")
+ELSE
+	CALL SELECT_CHARA_RANDOM("SLG_RANDOM_RISE", "SLG_RANDOM_RISE")
+ENDIF
+
+结果 = RESULT
+
+SIF 结果 == -1
+	RETURN 0
+
+判定值 = CALC_RISE_RATE(结果, 野心无视フラグ)
+;确率ロールに失败したら戻る
+
+SIF 判定值 <= RAND:3000
+	RETURN 0
+
+;----确率ロール成功。势力を作成。----
+
+SELECTCASE RAND:7
+	CASE 0, 1
+		COUNTRY_AI_TYPE:势力番号 = AI_通常
+	CASE 2
+		COUNTRY_AI_TYPE:势力番号 = AI_外交
+	CASE 3
+		COUNTRY_AI_TYPE:势力番号 = AI_好战
+	CASE 4
+		COUNTRY_AI_TYPE:势力番号 = AI_防卫
+	CASE 5
+		COUNTRY_AI_TYPE:势力番号 = AI_内政
+	CASE 6
+		COUNTRY_AI_TYPE:势力番号 = AI_蛮行
+ENDSELECT
+
+CALL INIT_CHARA_COUNTRY_COLOR_CAND
+COUNTRY_COLOR:势力番号 = CHARA_COUNTRY_COLOR_CAND_PICK(结果)
+
+LOCAL:1 = 0
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL)
+		CONTINUE
+	LOCAL:1 += GET_SUM_SOLDIER(LOCAL)
+NEXT
+LOCAL:1 /= GET_COUNTRY_NUM()
+
+COUNTRY_SOLDIER:势力番号 = MIN(LOCAL:1, 5000)
+CALL COUNTRY_CREATE(势力番号, GET_ID(结果), 势力实体来源_崛起)
+INDEPENDENCE_COUNTER:势力番号 = 10
+DIPLOMACY_HATE:势力番号 += 10
+
+CALL SET_COUNTRY_AI_TYPE(势力番号)
+
+CALL COUNTRY_SET_TECHNOLOGY(势力番号)
+
+CALL CHANGE_COUNTRY(结果, 势力番号, 1)
+CFLAG:结果:特殊状态 = 0
+
+CALL SP_COUNTRY_RISE(势力番号)
+
+VARSET 候补
+VARSET 人数
+;赞同者をつのる
+FOR LOCAL, 1, CHARANUM
+	SIF LOCAL == 结果
+		CONTINUE
+	;主人公は驮目
+	SIF LOCAL == MASTER
+		CONTINUE
+	;主人公所属で陷落系素质ありなら赞同しない
+	SIF CFLAG:LOCAL:所属 && CFLAG:MASTER:所属 == CFLAG:LOCAL:所属 && (IS_FALLEN(LOCAL) || TALENT:LOCAL:亲友)
+		CONTINUE
+	;君主は驮目
+	SIF GET_COUNTRY_BOSS(CFLAG:LOCAL:所属) == LOCAL
+		CONTINUE
+	;死んでたら驮目
+	SIF CFLAG:LOCAL:特殊状态 == 特殊状态_死亡
+		CONTINUE
+	;捕虏なら驮目ですよねー
+	SIF CFLAG:LOCAL:捕虏先
+		CONTINUE
+	;未登场でも驮目
+	SIF !IS_APPEAR(LOCAL)
+		CONTINUE
+	;特殊キャラはだめ（特殊キャラは放浪してなそうな气もするけど）
+	SIF IS_SP_CHARA(LOCAL)
+		CONTINUE
+	;特殊势力に所属、かつその势力に陷落している场合はダメ
+	SIF IS_SP_COUNTRY(CFLAG:LOCAL:所属) && GETBIT(TALENT:LOCAL:特殊势力陷落系, SP_COUNTRY_TO_CONST(CFLAG:LOCAL:所属))
+		CONTINUE
+	候补:人数 = LOCAL
+	人数 ++
+NEXT
+
+IF 人数 == 0
+	PRINTFORML ……但是，好像谁都不赞同
+	RETURN 1
+ENDIF
+
+CALL FISHER_YATES_SHAFFLE(人数)
+LOCAL:1 = 1
+FOR LOCAL, 0, 人数
+	LOCAL:2 = 候补:(SHAFFLE_ARRAY:(LOCAL))
+	LOCAL:3 = REL_LIKE:(LOCAL:2):结果
+	IF CFLAG:(LOCAL:2):所属
+		LOCAL:3 += REL_HATE:(LOCAL:2):(GET_COUNTRY_BOSS(CFLAG:(LOCAL:2):所属))
+	ELSE
+		LOCAL:3 += 500
+	ENDIF
+	IF LOCAL:3 > LOCAL:1 * 300
+		IF CHECK_BUILDING_FUNCTION_SELECT(-1,CFLAG:(LOCAL:2):所属,建造物_国安部) > 0
+			IF RAND:100 >= 25
+				BUILDING_TEXT = BUILDING_TEXT_国安部_2(CFLAG:(LOCAL:2):所属,(LOCAL:2),1)
+				CONTINUE
+			ELSE
+				BUILDING_TEXT = BUILDING_TEXT_国安部_2(CFLAG:(LOCAL:2):所属,(LOCAL:2),0)
+			ENDIF
+		ENDIF
+		PRINTFORMW %ANAME(LOCAL:2)%赞同了%ANAME(结果)%
+		CALL CHANGE_COUNTRY(LOCAL:2, 势力番号, 1)
+		LOCAL:1 ++
+	ENDIF
+NEXT
+
+RETURN 1
+
+;----------------------------------------------
+;蜂起を起こす确率を算出
+;----------------------------------------------
+@CALC_RISE_RATE(对象, 野心无视フラグ = 0)
+#FUNCTION
+#DIM 对象
+#DIM 判定值
+#DIM 野心无视フラグ
+
+;野心とDAYから判定值を算出
+IF 野心无视フラグ
+	判定值 = 160
+ELSE
+	判定值 = ABL:对象:野心 * 2
+ENDIF
+
+SELECTCASE ABL:对象:野心
+	CASE IS >= ランク阈值:ランク_ＳＬＧ:ランク_A
+		TIMES 判定值, 1.5
+	CASE IS  >= ランク阈值:ランク_ＳＬＧ:ランク_B
+		TIMES 判定值, 1.25
+	CASE IS >= ランク阈值:ランク_ＳＬＧ:ランク_C
+		TIMES 判定值, 1.1
+ENDSELECT
+
+;势力数が少ないほど蜂起しやすい
+判定值 += (MAX_COUNTRY - GET_COUNTRY_NUM()) * 2
+;终盘は蜂起しにくくする（ただでさえ终わらない观战モードがさらに终わらなくなるので）
+判定值 -= LIMIT(DAY / 2 - 50, 0, 200)
+
+SIF TALENT:对象:胆怯
+	判定值 -= 5
+SIF TALENT:对象:反抗的
+	判定值 += 15
+SIF TALENT:对象:坦率
+	判定值 -= 8
+SIF TALENT:对象:老实
+	判定值 -= 5
+SIF TALENT:对象:自尊心高
+	判定值 += 20
+SIF TALENT:对象:傲慢
+	判定值 += 10
+SIF TALENT:对象:自尊心低
+	判定值 -= 15
+SIF TALENT:对象:自制心
+	判定值 -= 5
+SIF TALENT:对象:保守的
+	判定值 -= 5
+SIF TALENT:对象:好奇心
+	判定值 += 5
+SIF TALENT:对象:难以越过的底线
+	判定值 -= 15
+SIF TALENT:对象:压抑
+	判定值 -= 5
+SIF TALENT:对象:解放
+	判定值 += 15
+SIF TALENT:对象:孤高
+	判定值 += 20
+
+;4能力が250越えてたらプラス补正
+SIF ABL:对象:武斗 + ABL:对象:防卫 + ABL:对象:知略 + ABL:对象:政治 > 250
+	判定值 += MAX(ABL:对象:武斗 + ABL:对象:防卫 + ABL:对象:知略 + ABL:对象:政治 - 200, 50)
+
+RETURNF 判定值
+

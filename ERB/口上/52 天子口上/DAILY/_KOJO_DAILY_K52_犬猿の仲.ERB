@@ -1,0 +1,93 @@
+﻿@KOJO_DAILY_K52_FUCK_YOU_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K52_FUCK_YOU_RATE(对象)
+#DIM 对象
+RETURN 300
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K52_FUCK_YOU_DECISION(对象)
+#DIM 对象
+#DIM 紫
+
+紫 = NAME_TO_CHARA("紫")
+
+SIF KDVAR:对象:天子_犬猿の仲
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, -1) && CHECK_KOJO_DAILY_HAPPEN(紫, 1, 0, -1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K52_FUCK_YOU_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K52_FUCK_YOU(对象)
+#DIM 对象
+#DIM 紫
+
+紫 = NAME_TO_CHARA("紫")
+
+CFLAG:对象:面识 = 1
+CFLAG:紫:面识 = 1
+
+KDVAR:对象:天子_犬猿の仲 = 1
+
+PRINTFORML 「%ANAME(MASTER)%ーーーーーー！」
+PRINTFORMW 正当在想发生了什么事情时、%ANAME(对象)%怒气冲天地跑过来了
+PRINTFORMW 旁边还有%ANAME(紫)%……
+;SHOW_IMAGE ai_k52_e2_1
+CALL SHOW_IMAGE("ai_k52_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「为什么这家伙会在这里！？　这种性格恶劣、行踪可疑，欸ー哆，无法信任的家伙！」
+PRINTFORMW 「那是我的台词呢。为什么像你这样的不良会在这里？」
+PRINTFORMW ……看来关系相当不好
+PRINTFORML 因为现在是同伴了，所以不希望他们太过仇视对方……
+CALL ASK_MULTI(@"偏袒%ANAME(对象)%", @"偏袒%ANAME(紫)%", "敷衍一番了事", "谁都不支持")
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 「哎呀、要偏袒那个不良啊」
+		PRINTFORMW 「看来我有点看错你了？」
+		PRINTFORML 「嘿嘿、随你说吧隙间妖怪！」
+		PRINTFORMW 「不愧是%ANAME(MASTER)%、我就知道你会明白我的！」
+		PRINTFORMW 好像得罪了%ANAME(紫)%……
+		CFLAG:紫:好感度 -= 300
+		CFLAG:对象:好感度 += 300
+	CASE 1
+		PRINTFORML 「蛤！？　为什么你这家伙要偏袒她！？」
+		PRINTFORMW 「难以置信！！　我看错你了！」
+		PRINTFORML 「什么看错了的、你思考一下自己平时的品行吧」
+		PRINTFORMW 「否则就无法继续跟随%ANAME(MASTER)%了、对吧？」
+		PRINTFORMW 好像得罪了%ANAME(对象)%……
+		CFLAG:紫:好感度 += 300
+		CFLAG:对象:好感度 -= 300
+	CASE 2
+		PRINTFORMW 「……%ANAME(MASTER)%、你知道我最讨厌这样的吗？」
+		PRINTFORMW 「居然和这个不良一个等级、这让我觉得有点生气啊」
+		PRINTFORMW 好像同时得罪双方了……
+		CFLAG:紫:好感度 -= 300
+		CFLAG:对象:好感度 -= 300
+	CASE 3
+		PRINTFORML 还请别将我卷进来
+		PRINTFORMW 丢开不管了……
+ENDSELECT
+		
+RETURN 1

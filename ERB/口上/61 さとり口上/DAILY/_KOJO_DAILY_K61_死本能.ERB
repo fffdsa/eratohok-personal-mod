@@ -1,0 +1,97 @@
+﻿@KOJO_DAILY_K61_DEATH_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K61_DEATH_RATE(对象)
+#DIM 对象
+RETURN 80
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K61_DEATH_DECISION(对象)
+#DIM 对象
+SIF !TALENT:对象:隶属
+	RETURN 0
+
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+SIF KDVAR:对象:さとり_闭眼 == 1
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, -1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K61_DEATH_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K61_DEATH(对象)
+#DIM 对象
+PRINTFORMW 深夜，觉的寝室
+PRINTFORM 你习惯性的走进来，想品尝一下她那已经完全被开发的美妙肉体
+PRINTFORML 但是，今夜不同
+PRINTFORMW 她原本那顺从的眼神透露出死亡的决意
+;SHOW_IMAGE ai_k61_e5_1
+CALL SHOW_IMAGE("ai_k61_e5_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML %ANAME(MASTER)%，不，或许该称之为主人？她轻笑着棒读着你强迫她改变的称呼
+PRINTFORML 「所有生命的最终目标都是死亡」
+PRINTFORML 「本能冲动的本身一定是爱欲和毁灭性的混合」
+PRINTFORML 「我，爱着您，主人，所以」
+SETCOLOR 0xFF0000
+	PRINTFORML
+	PRINTFORMW 「能 和 我 一 起 去 死 吗 ！」
+	PRINTFORML
+RESETCOLOR
+IF ABL:MASTER:武斗 >= 80
+	PRINTFORMW 不过，她那已经失去了平衡的冲刺，对你来说，可谓是破绽百出，也是，本来她也不是什么擅长肉体的角色，那柴刀被你轻易的夺走，你一把将她抱入了怀里
+ELSE
+	PRINTFORMW 慌乱中，你开始下意识的挣扎起来，不经意间，手按到了什么地方
+	PRINTFORMW 「哈…呼…♥　怎、怎么、现在来了…♥」
+ENDIF
+PRINTFORML 你微笑着用手探寻着那少女的秘所
+PRINTFORML 果然，已经湿透了
+PRINTFORML 想起！你怀着神秘的笑容这么说着
+PRINTFORMW 她下意识的开始读取你的记忆
+PRINTFORMW 然后，她被调教的记忆，你调教她人的记忆
+PRINTFORMW 就这样，进一步在心理层面开发着她
+PRINTFORMW 「欲望，侵犯，调教，读心，眼，今天承蒙关照了」
+PRINTFORML 「是的，主人，请尽可能的使用我吧，我是失去了主人就丧失了人生意义的奴隶而已」
+PRINTFORMW 沉默了一会，她突然站起来，脱下内裤，用两手指尖提起自己的裙子，任由爱液滴滴答答的落下来
+;SHOW_IMAGE ai_k61_e5_2
+CALL SHOW_IMAGE("ai_k61_e5_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「请主人尽情的使用我吧，无论是将我当成肉便器，亦或是公共厕所，亦或是性玩具，亦或是家畜，请不要抛弃我」
+PRINTFORMW 看起来，是完全调教成功了呢，你让她跪坐在地上，然后一边用脚趾按压着她的头，任由她发出呜呜的叫声，一边这么想到
+;SHOW_IMAGE ai_k61_e5_3
+CALL SHOW_IMAGE("ai_k61_e5_3", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML
+PRINTFORML
+PRINTFORMW
+PRINTFORML 「主人的欲望，将会是咱余生的全部目的，所以，背叛了主人的我，理应给自己以制裁」
+PRINTFORMW
+;SHOW_IMAGE ai_k61_e5_4
+CALL SHOW_IMAGE("ai_k61_e5_4", 3200, "left")
+;SHOW_IMAGE_END
+SETCOLOR 0xFF0000
+	PRINTFORMW 觉的眼睛被自己给缝上了
+RESETCOLOR
+KDVAR:对象:さとり_闭眼 = 1
+RETURN 1

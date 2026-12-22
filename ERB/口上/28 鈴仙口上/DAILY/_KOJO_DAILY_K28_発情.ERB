@@ -1,0 +1,119 @@
+﻿@KOJO_DAILY_K28_ESTRUS_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K28_ESTRUS_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K28_ESTRUS_DECISION(对象)
+#DIM 对象
+#DIM 永琳
+永琳 = NAME_TO_CHARA("永琳")
+
+
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("てゐ"), NAME_TO_CHARA("辉夜"))
+	RETURN 0
+
+SIF CFLAG:对象:好感度 < 500 && CFLAG:对象:依存度 < 500
+	RETURN 0
+
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1) && CHECK_KOJO_DAILY_HAPPEN(永琳, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K28_ESTRUS_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K28_ESTRUS(对象)
+#DIM 对象
+
+
+IF KDVAR:对象:铃仙_发情 == 0
+	PRINTFORML 深夜。%ANAME(MASTER)%在巡逻的时候、%ANAME(对象)%向自己招手
+	PRINTFORML 并被邀请到%PRONOUN(对象)%的房间中。%PRONOUN(对象)%的脸额通红
+	PRINTFORMW 呼吸慌乱、难道是感冒了吗……
+	;SHOW_IMAGE ai_k28_e1_1
+	CALL SHOW_IMAGE("ai_k28_e1_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW 「%ANAME(MASTER)%、其实有件事想拜托你……」
+	PRINTFORMW 「我、一直都有在使用师父给我的药。那个……兔子、因为发情期很厉害、所以需要抑制的药」
+	PRINTFORMW 「但是、现在师父不在了、自己又无法调合出药……无法阻止发情期来临了」
+	PRINTFORMW 「然后、今天一整天独自在房间中自己一个做、但完全满足不了……所以那个、拜托你了」
+	PRINTFORML 「拜托你了」这句话、意思是希望能帮忙做床事的对手吗
+	SIF !TALENT:对象:合意
+		PRINTFORMW ……就这样越过底线破坏了双方的关系真的好吗……
+ELSE
+	PRINTFORMW %ANAME(对象)%邀请你到她的房间中
+	PRINTFORMW 「那个……虽然很抱歉、又要拜托你了……」
+	PRINTFORMW 「……不行吗？」
+ENDIF
+PRINTL
+CALL ASK_YN("紧紧抱住", "冷静一点！")
+
+IF RESULT == 0
+	PRINTFORMW 「啊……那个、虽然是我诱惑你的……」
+	PRINTFORMW　「请温柔……一点哦？」
+	;SHOW_IMAGE ai_k28_e1_2
+	CALL SHOW_IMAGE("ai_k28_e1_2", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW 送到嘴边的肉不吃可是男人的耻辱。抱住了%ANAME(对象)%、推倒在床上……
+	CVARSET CFLAG, 6, 0
+	;强制逆调教フラグをオン
+	FLAG:ターンエンド调教 = 1
+ELSE
+	PRINTFORML 虽然知道很难受、但希望能维持现在的关系
+	PRINTFORMW 尝试说服%ANAME(对象)%……
+	PRINTFORMW 「……冷静点……」
+	PRINTFORMW 「……就是因为忍耐不了、所以才会拜托你呀！」
+	PRINTFORMW 正在%ANAME(MASTER)%思考如何令铃仙冷静一点的时候、%ANAME(对象)%推倒了%ANAME(MASTER)%……！
+	;SHOW_IMAGE ai_k28_e1_3
+	CALL SHOW_IMAGE("ai_k28_e1_3", 3200, "left")
+	;SHOW_IMAGE_END
+	IF KDVAR:对象:铃仙_发情
+		PRINTFORMW 「就是因为%ANAME(MASTER)%不愿意帮忙所以是你的错哦……！」
+	ELSE
+		PRINTFORMW 「难道、你以为我谁都可以吗！对手不是%ANAME(MASTER)%就不行啊……！」
+		PRINTFORMW 「啊啊够了、无论如何！要我冷静忍耐什么的我都做不到！　%ANAME(MASTER)%不愿意配合的话、那就只能强迫了！」
+	ENDIF
+	PRINTFORMW %ANAME(MASTER)%骑到%ANAME(MASTER)%身上、解开身上的衣服、露出了美丽的肌肤
+	PRINTFORMW 看来无论如何都说服不了了……
+	FLAG:ターンエンド调教 = 2
+ENDIF
+
+CVARSET CFLAG, 6, 0
+
+CFLAG:对象:调教参加フラグ = 1
+CFLAG:对象:好感度 += 200
+CFLAG:对象:强制友好化 = 1
+BASE:对象:体力 = MAXBASE:对象:体力
+BASE:对象:气力 = MAXBASE:对象:气力
+;それ以降のデイリーイベント发生を溃す
+DAILY_CANCEL = 1
+;フラグ
+KDVAR:对象:铃仙_发情 = 1
+
+RETURN 1
+

@@ -1,0 +1,448 @@
+﻿@EVENT_DAILY_ASSIST_WITH_TRAINING_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_ASSIST_WITH_TRAINING_RATE()
+RETURN 100
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_ASSIST_WITH_TRAINING_DECISION()
+
+SIF !IS_FEMALE(MASTER)
+	RETURN 0
+;捕虏がいるか判定、いない场合はキャンセル
+FOR LOCAL, 0, CHARANUM
+	IF CFLAG:LOCAL:捕虏先 == CFLAG:MASTER:所属
+		BREAK
+	ENDIF
+NEXT
+
+SIF LOCAL == CHARANUM
+	RETURN 0
+
+RETURN 7 <= DAY
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_ASSIST_WITH_TRAINING_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_ASSIST_WITH_TRAINING
+#DIM 对象
+#DIM 捕虏番号, MAX_CHARA_NUM
+
+
+PRINTFORML 监狱管理员来了
+PRINTFORML 「俘虏的抵抗意愿很强烈」
+PRINTFORML 「需要您的协助」
+PRINTFORMW 怎么办？
+CALL ASK_MULTI_JUDGE("去监狱协助调教『痴女向』",CONFIG:203, "还是算了",1)
+IF RESULT == 1
+	PRINTFORML 今天没空处理这些事
+	PRINTFORMW 一口回绝之后，管理员失望的回去了
+	RETURN 1
+ELSE
+	PRINTFORML 没有理由拒绝
+	PRINTFORMW 和管理员到俘虏那里去了
+ENDIF
+CALL SINGLE_DRAWLINE
+$SHOW_LOOP
+PRINTFORML 调教谁呢？
+FOR LOCAL, 0, CHARANUM
+	IF CFLAG:LOCAL:捕虏先 == CFLAG:MASTER:所属
+		捕虏番号:(LOCAL:1) = LOCAL
+		PRINTFORM [{LOCAL:1}]%ANAME(LOCAL), 16, RIGHT%
+		PRINTL
+		LOCAL:1 ++
+	ENDIF
+NEXT
+CALL SINGLE_DRAWLINE
+PRINTFORML [1000]还是算了
+$INPUT_LOOP
+INPUT
+IF RESULT == 1000
+	PRINTFORML 今天没空处理这些事
+	PRINTFORMW 拒绝之后，在管理员失望的眼神中回去了
+	RETURN 1
+ELSEIF RESULT < 0 || RESULT >= LOCAL:1
+	GOTO INPUT_LOOP
+ELSE
+	对象 = 捕虏番号:(RESULT)
+	PRINTFORMW 「要调教%ANAME(对象)%吗？」
+	CALL ASK_YN(@"%ANAME(对象)%调教", "重新考虑")
+	IF RESULT == 1
+		PRINTFORML 「哦呀？那重新选吧」
+		PRINTFORMW 「那么，要调教谁呢？」
+		CALL SINGLE_DRAWLINE
+		GOTO SHOW_LOOP
+	ELSE
+		PRINTFORML 决定调教%ANAME(对象)%
+		PRINTFORML 「好的。这就带去调教室」
+		PRINTFORML %ANAME(对象)%被管理员拖走的时候一直瞪着%ANAME(MASTER)%……
+		CALL CAPTURE(对象, 0)
+	ENDIF
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORMW ・
+	IF IS_FEMALE(对象)
+		SELECTCASE RAND:4
+			CASE 0
+				LOCALS = 监狱士兵
+			CASE 1
+				LOCALS = 哥布林
+			CASE 2
+				LOCALS = 兽人
+			CASE 3
+				LOCALS = 妖怪
+		ENDSELECT
+		PRINTFORMW 让管理员找来了%LOCALS%参与调教
+		PRINTFORML
+		PRINTFORML 换上军官服的%ANAME(MASTER)%走进了调教室
+		PRINTFORML 已经准备好抗争到底的%ANAME(对象)%被束缚在椅子上
+		PRINTFORMW 然而接下去的发展却超出了她的想象……
+		PRINTFORML
+		PRINTFORML %ANAME(MASTER)%打开一瓶媚药含在了嘴里，亲吻了%ANAME(对象)%
+		PRINTFORML 在舌头的推动下、%ANAME(对象)%被迫喝下了混杂着%ANAME(MASTER)%唾液的媚药
+		PRINTFORMW 随后%ANAME(MASTER)%后退几步，等待着药效发作
+		CALL FUCK(对象, "欲望, 奉仕, 性技, Ｍ, 口淫", "接吻丧失", 0, @"%ANAME(MASTER)%的\@RAND:2 ? 嘴唇 # 嘴唇\@", "", "", "协助调教")
+		CALL FUCK(MASTER, "欲望, 奉仕, 性技, 口淫", "接吻丧失", 0, @"%ANAME(对象)%的\@RAND:2 ? 嘴唇 # 嘴唇\@", "", "", "协助调教")
+		PRINTFORML
+		PRINTFORML 不一会儿，%ANAME(对象)%的呼吸急促起来
+		PRINTFORML %ANAME(MASTER)%发觉后，将等候在门外的%LOCALS%叫进来命令他脱下裤子露出已经挺立的肉棒
+		PRINTFORML 正当%ANAME(对象)%以为会被侵犯时，%ANAME(MASTER)%开口说道「放心，我不会强迫你的」
+		PRINTFORMW 「但我会让你主动放弃抵抗的哟❤」
+		PRINTFORML
+		PRINTFORML 在%ANAME(对象)%震惊的目光中，%ANAME(MASTER)%拉着%LOCALS%来到%ANAME(对象)%身前
+		PRINTFORML 伸出手抚摸起%LOCALS%的肉棒，同时紧盯着%ANAME(对象)%的眼睛说
+		PRINTFORMW 「知道吗，这可是特意选出来的极品肉棒哦」
+		PRINTFORML
+		PRINTFORML 因为媚药的影响，%ANAME(对象)%不由自主的看向被撸动着的肉棒
+		PRINTFORML 浓厚的骚臭味混杂着%ANAME(MASTER)%的体香，涌向了%ANAME(对象)%
+		PRINTFORMW 伴随着%ANAME(MASTER)%轻佻的笑声，喷发而出的精液射到了%ANAME(对象)%胸口衣服上
+		PRINTFORML
+		PRINTFORML %ANAME(MASTER)%俯下身伸出舌头舔舐起精液，嫩滑的香舌故意挑逗著%ANAME(对象)%已经挺立的乳头，最后携带着白浊亲吻了%ANAME(对象)%
+		PRINTFORML 已经发情的了%ANAME(对象)%主动喝下了精液，低下头喘著粗气，随后听见%ANAME(MASTER)%说
+		PRINTFORMW 「放弃抵抗的话，就能享用这根肉棒了哦」
+			CALL FUCK(MASTER, "欲望, 性技, 奉仕, 精爱")
+			CALL FUCK(对象, "欲望, 性技, 奉仕, 精爱")
+		PRINTFORML
+		PRINTFORML %ANAME(对象)%听后擡起头，用颤抖著的语气说
+		PRINTFORMW 「我是……绝……绝对不会……屈服的！」
+		PRINTFORML
+		PRINTFORML 然而%ANAME(MASTER)%并没有生气，反而轻笑着说到
+		PRINTFORML 「没关系哦，现在只是刚开始。如果你现在就投降的话岂不是很没意思」
+		PRINTFORML 说完，%ANAME(MASTER)%便命令%LOCALS%躺在地上，自己拉起了军官服的短裙，露出毫无遮挡的%STR_BODY("膣：处女确认：时间经过：感度", MASTER)%
+		PRINTFORML 随后%ANAME(MASTER)%分开双腿蹲了下去，已经湿润了的阴唇摩擦着肉棒
+		PRINTFORMW %ANAME(对象)%看着眼前淫乱的场面，呼吸愈发急促了起来……
+		PRINTFORML
+		PRINTFORML %ANAME(MASTER)%一边进行着素股攻击，一边愉快的欣赏著狼狈的%ANAME(对象)%
+		PRINTFORML 直到身上的肉棒再一次喷发出白浊，%ANAME(MASTER)%才停下了动作
+		PRINTFORML 拿出口袋中的精力剂让%LOCALS%喝了下去，然后带着魅惑的笑容对%ANAME(对象)%说到
+		PRINTFORML 「就算你现在求饶也不行，我要先享用这根肉棒了哦」
+		PRINTFORMW 随后便将迫不及待的淫穴对准肉棒缓缓坐了下去
+		IF TALENT:MASTER:处女 == 1
+			PRINTFORML
+			PRINTFORML %ANAME(对象)%看着%STR_BODY("膣：处女确认：时间经过：感度", MASTER)%刚吞没了小半个龟头，却突然听见%ANAME(MASTER)%说
+			PRINTFORML 「顺带一提，我还是处女哦」
+			PRINTFORML 没等%ANAME(对象)%反应过来，%ANAME(MASTER)%加速坐下，纯洁的证明顺着肉棒流了下来
+			PRINTFORML %ANAME(对象)%愣住了，直到耳边传来%ANAME(MASTER)%轻佻的声音
+			PRINTFORMW 「没见过处女毕业吗？那现在看到了吧」
+		ELSE
+			PRINTFORML
+			PRINTFORML 用%STR_BODY("膣：处女确认：时间经过：感度", MASTER)%吞没了肉棒的%ANAME(MASTER)%擡起头对%ANAME(对象)%说
+			PRINTFORMW 「这跟肉棒正在和我的子宫接吻呢，真期待它的精液射进我子宫呢」
+		ENDIF
+		PRINTFORML
+		PRINTFORML 在%ANAME(对象)%的眼前，%ANAME(MASTER)%跨在%LOCALS%身上摆动着腰，身上的军官服已经被她主动拉开露出胸部
+		PRINTFORML 每次坐下%STR_BODY("胸：性交：骑乘位", 对象)%和妩媚的喘息声都刺激著%ANAME(对象)%的神经
+		PRINTFORML %ANAME(MASTER)%一边露出放荡的表情，一边欣赏著不停颤抖的%ANAME(对象)%
+		PRINTFORML 直到%LOCALS%报告说快要射出来了，%ANAME(MASTER)%才停下动作，命令他从背后将自己抱起来走到%ANAME(对象)%的面前
+		PRINTFORML 随后%ANAME(MASTER)%再次摆动起腰，同时对着%ANAME(对象)%说到
+		PRINTFORMW 「还不投降的话，这根肉棒要被我榨干了哟」
+		PRINTFORML
+		PRINTFORML 再也无法忍受瘙痒的%ANAME(对象)%，小声说道
+		PRINTFORMW 「我……我愿意投降……」
+		PRINTFORML
+		PRINTFORML 然而%ANAME(MASTER)%却故意说
+		PRINTFORML 「回答错误，我想听到的可不是这些哦」
+		PRINTFORML %ANAME(对象)%沉默了一下，然后自暴自弃的大声喊道
+		PRINTFORMW 「我要肉棒！我要大肉棒插进来！」
+		PRINTFORML
+		PRINTFORML 终于听到满意答案的%ANAME(MASTER)%发出了愉悦的笑声，随后拍了拍身后的%LOCALS%
+		PRINTFORML 会意的%LOCALS%猛地抽插了几下，火热的白浊喷发而出，击中了%ANAME(MASTER)%已经张开的子宫
+		PRINTFORMW %ANAME(MASTER)%挺直了身子达到了绝顶，
+		CALL FUCK(MASTER, "欲望, 性技, 性交, Ｃ, Ｖ, Ｖ性交", "处女丧失, 膣内射精", GET_SPERM_ID(LOCALS), @"", @"%LOCALS%", "", "协助调教")
+		PRINTFORML
+		PRINTFORML 接着，%ANAME(MASTER)%靠到了%ANAME(对象)%身上亲吻着她，直到两人都喘不上气才分了开来
+		PRINTFORML 「恭喜你，回答正确，接下去该你来享用肉棒了哦」
+		PRINTFORML 说完便解开了%ANAME(对象)%的束缚，拉着她来到%LOCALS%面前，将她的手按到了肉棒上说到
+		PRINTFORML 「自己选怎么使用它吧」
+		PRINTFORML %ANAME(对象)%感受着手中的坚挺，用颤抖的声音做出了选择……
+		SELECTCASE RAND:19
+			CASE 0
+				PRINTFORML %ANAME(对象)%在床上以趴着的姿势被粗暴地侵犯
+				;TranslatedMark %ANAME(对象)%はベッドの上で四つん这いの姿势のまま乱暴に犯されている
+				PRINTFORML 被强壮的肉棒一次又一次地侵犯腔壁，她颤抖着因为快感而发狂
+				;TranslatedMark 逞しい肉棒で一突き每にゴリゴリと膣壁を抉られて、彼女はビクビクと身を震わせてヨガり狂う
+				PRINTFORMW 伴随着从最深处传来的强烈热度，她大幅度仰起身子达到了绝顶
+				;TranslatedMark やがて最奥へと强烈な热を放たれると共に、彼女は大きく身をのけぞらせながら绝顶した
+			CASE 1
+				PRINTFORML %ANAME(对象)%以正常位的姿势被侵犯的时候发出了不像样的声音
+				;TranslatedMark %ANAME(对象)%は正常位の姿势で犯されながらあられもない声を上げている
+				PRINTFORML %LOCALS%的粘糊糊的腰技完全驯服了她的子宫，让她的眼睛变成了♥形，身体止不住地摇摆
+				;TranslatedMark %LOCALS%のねっとりとした腰遣いに彼女の子宫はすっかり躾けられており、目を♥にして身闷える
+				PRINTFORMW 感觉肉棒在腔内跳动的%ANAME(对象)%紧紧地抱住了他渴求中出
+				;TranslatedMark ペニスが膣内で跳ねるのを感じた%ANAME(对象)%は、全身で彼にしがみ付いて膣出しをおねだりした
+			CASE 2
+				PRINTFORML %ANAME(对象)%以对面坐位被深深插入肉棒并交换着唾液
+				;TranslatedMark %ANAME(对象)%はは对面座位の姿势でペニスを深々とねじ込まれながらキスされている
+				PRINTFORML 不断被侵犯的%ANAME(对象)%身心都处于屈服的边缘，配合着他顺从地缠绕着舌头
+				;TranslatedMark 散々犯され续けた%ANAME(对象)%は身も心もすでに屈服寸前になっており、彼に合わせて从顺に舌を络ませる
+				PRINTFORMW 突然被插入深处，伴随着甜蜜的喘息她轻易地达到了极点，她露出放荡的表情颤抖着
+				;TranslatedMark 不意に突き上げられて甘い喘ぎと共に轻く达してしまい、彼女は荡けた表情でぶるっと震えた
+			CASE 3
+				PRINTFORML %ANAME(对象)%的双手撑在墙上，被他从后面粗暴地侵犯了
+				;TranslatedMark %ANAME(对象)%は两腕を锁で拘束されたまま、彼に乱暴に犯されている
+				PRINTFORML 每次被激烈的冲击撞动子宫时，她的身体都会大幅度颤抖着忍不住发出娇喘
+				;TranslatedMark 激しいストロークでゴスゴスと子宫を小突かれる度に、彼女は身体を跳ねさせて思わず喘いでしまう
+				PRINTFORMW 随着从下腹传来的压倒性的快乐，%ANAME(对象)%渐渐放弃了思考，主动地摇动起了腰
+				;TranslatedMark 下腹部から传わる压倒的な快乐に次第に%ANAME(对象)%の思考は荡けていき、やがて自ら腰を振りだしていた
+			CASE 4
+				PRINTFORML %ANAME(对象)%在他的怀里露出甜美的表情喘着粗气
+				;TranslatedMark %ANAME(对象)%は彼の腕に抱かれながら甘えるような表情で息を荒げている
+				PRINTFORML 被%LOCALS%的技巧驯服的她，变成了一只雌性
+				;TranslatedMark %LOCALS%の巧みなテクニックによって调教された彼女は、ただの一匹の雌にされてしまっていた
+				PRINTFORMW 当他再次将%ANAME(对象)%放在床上将阴茎伸向她时，她主动地打开了身体
+				;TranslatedMark 彼が再び%ANAME(对象)%をベッドに横たえペニスを突き付けると、彼女は自ら身体を开いた
+			CASE 5
+				PRINTFORML 戴着项圈的%ANAME(对象)%被握住项圈的绳子，以站立后背位的姿势侵犯着
+				;TranslatedMark 首轮をされた%ANAME(对象)%は、リードを握られながら立ちバックの姿势で犯されている
+				PRINTFORML 感受着直入脑内的激烈性交，她颤抖着脚试图忍住快感
+				;TranslatedMark 脑天まで贯かれる样な激しいセックスに、彼女はガクガクと足を震わせながらなんとか耐えている
+				PRINTFORMW 但是在被突然地腔内射精后，%ANAME(对象)%发出了很大的娇声，达到了顶峰
+				;TranslatedMark しかし不意打ちの样に膣内射精をされると、%ANAME(对象)%は一际大きな娇声を上げて绝顶してしまった
+			CASE 6
+				PRINTFORML 被注入大量精液的%ANAME(对象)%仰起身子到达了高潮
+				;TranslatedMark どぷどぷと大量の精液を注がれながら%ANAME(对象)%は大きく背を反らして绝顶している
+				PRINTFORML 被侵犯了太多次的她的身体变得无比放荡，子宫坦率地饮下了%LOCALS%的精液
+				;TranslatedMark 散々犯された彼女の身体はすっかり荡けきっており、子宫で%LOCALS%の精液を素直に饮み込んでいく
+				PRINTFORMW 被拔出阴茎后，她的雌穴外垂落着白浊液，露出放荡的阿嘿颜
+				;TranslatedMark ペニスを引き拔かれると、彼女は雌穴からドロリと白浊液を垂らしながらだらしないアヘ颜を晒していた
+			CASE 7
+				PRINTFORML 被他压住身下激烈地冲击着的%LOCALS%不断地痉挛
+				;TranslatedMark 彼に覆い被さられながらドスンドスンと激しいピストンを受けて%LOCALS%は痉挛している
+				PRINTFORML 感受着子宫像是被击溃的冲击，她的脑海一片空白，从喉咙里漏出颤抖的呻吟声
+				;TranslatedMark 一突き每に子宫が溃される程の冲击で、彼女は头が真っ白になりながら喉から震えた呻き声を漏らす
+				PRINTFORMW 肉棒在子宫内射精时，%ANAME(对象)%发出了不像样的声音，高潮了
+				;TranslatedMark ペニスを胎内にねじ込まれながら射精されると、%ANAME(对象)%はあられもない声を上げて绝顶してしまった
+			CASE 8
+				PRINTFORML 趴在床上被他的肉棒插入，%ANAME(对象)%一边抓着枕头一边娇喘
+				;TranslatedMark うつ伏せの姿势で彼のペニスをねじ込まれて、%ANAME(对象)%は枕を掴みながら息を荒げている
+				PRINTFORML 每次被阴茎咯吱咯吱地抠挖阴道肉，她都会被仿佛裂开头的快乐袭击，更加用力地抓住枕头
+				;TranslatedMark ペニスでグリグリと膣肉を抉られる度に、彼女は头がはじけそうな快乐に袭われ、より强く枕を掴む
+				PRINTFORMW 当他发出中出宣告的时候，%ANAME(对象)%因为期待而垂落出口水，不停颤抖着
+				;TranslatedMark 彼が膣内射精を予告すると、%ANAME(对象)%は期待で涎を垂らしながらゾクゾクと背筋を震わせた
+			CASE 9
+				PRINTFORML %ANAME(对象)%和%LOCALS%一起泡在浴池里，发出妩媚的喘息声
+				;TranslatedMark %ANAME(对象)%は%LOCALS%とともに汤船につかりながら色っぽい喘ぎ声を上げている
+				PRINTFORML 她一边被阴茎贯穿一边被爱抚全身，浴室里的热气让她露出了恍惚的表情娇喘着
+				;TranslatedMark ペニスで贯かれながら全身を丹念に爱抚され、风吕场の热气も手传い彼女は惚けたような表情で喘ぐ
+				PRINTFORMW 她忍不住扭动起了腰，他也剧烈地开始腰振，在浴室里响起了%ANAME(对象)%的娇声
+				;TranslatedMark 我慢できずに腰をくねらせると、彼も激しく腰を振り出し、风吕场に%ANAME(对象)%の娇声が响き出した
+			CASE 10
+				PRINTFORML %ANAME(对象)%穿着色情的衣服跨在他身上摆动着腰
+				;TranslatedMark %ANAME(对象)%は卑猥な衣装を着せられながら彼に跨って腰を振っている
+				PRINTFORML 每次坐下都会被巨大的肉棒摩擦子宫，她无意识地露出邋遢的雌性一样的表情
+				;TranslatedMark 腰を落とす度に长大なペニスで子宫まで擦りあげられて、彼女は无意识にだらしない雌の颜を晒す
+				PRINTFORMW %LOCALS%突然抓住了她的腰！随着他的突进，她挺直了身子达到了绝顶
+				;TranslatedMark %LOCALS%が腰を掴んでずん！と突き上げると、彼女はビクンと大きく体を跳ねさせて绝顶した
+			CASE 11
+				PRINTFORML %ANAME(对象)%的蜜穴里滴落出一滴滴精液，跪在他的肉棒前侍奉着
+				;TranslatedMark %ANAME(对象)%は蜜穴から精液を垂らしながら彼のペニスに跪いて奉仕をしている
+				PRINTFORML 已经被这强壮的肉棒多次调教的她已经变得无比服从，热心地用舌头服务着
+				;TranslatedMark この逞しい肉棒に散々躾けられた彼女はすっかりメロメロになってしまい、热心に舌を这わせる
+				PRINTFORMW 肉棒再次指向天空，%ANAME(对象)%期待着下一路，躺在床上打开了身体
+				;TranslatedMark ペニスが再び天を突くほどにそりたつと、%ANAME(对象)%は次を期待して自らベッドに横たわり体を开いた
+			CASE 12
+				PRINTFORML %LOCALS%在推倒她的同时插入了肉棒，%ANAME(对象)%发出了呻吟声
+				;TranslatedMark %LOCALS%に押し倒されながら激しくペニスを打ちつけられ、%ANAME(对象)%は呻き声を上げている
+				PRINTFORML 雄壮的活塞活动和强健的肉棒刺激了雌性的本能，虽然是被侵犯但是她的声音渐渐地灼热了起来
+				;TranslatedMark 雄々しいピストンと逞しい肉棒に雌の本能を刺激され、犯されているにも拘らず次第に彼女の声が热を带びていく
+				PRINTFORMW 在%ANAME(对象)%的最深处释放出灼热的精液后，她再也无法忍受，随着娇声绝顶了
+				;TranslatedMark そして%ANAME(对象)%の最奥で灼热の精液を放たれると、彼女はもはや我慢できずに娇声と共に绝顶した
+			CASE 13
+				PRINTFORML 被他深深刺伤的阴茎刺激了咯吱咯吱的阴道肉，%ANAME(对象)%发出娇声
+				;TranslatedMark 深々と突き刺さった彼のペニスでグリグリと膣肉を刺激され、%ANAME(对象)%は娇声を上げた
+				PRINTFORML 巧妙地连续攻击女人的弱点的她已经沦落成只会让他随心所欲地喘息的雌性了
+				;TranslatedMark 巧みに女の弱点を攻められ续けた彼女はもはや彼の思うがままに喘がされるだけの雌に成り下がっている
+				PRINTFORMW 尽管他用颤抖的声音请求原谅，但进攻却始终没有停止，直到他满足为止，他一直在嘲弄着他的身体
+				;TranslatedMark 震える声で许しを请うも攻めは一向にやまず、彼が满足するまでその身体を延々と嬲られ续けた
+			CASE 14
+				PRINTFORML 跨上%LOCALS%，%ANAME(对象)%带着淫乱的表情，在被命令的同时摇着腰
+				;TranslatedMark %LOCALS%に跨りながら、%ANAME(对象)%は虚ろな表情で命ぜられるままに腰を振っている
+				PRINTFORML 因为粗大肉棒而获得无上快乐的她，变成了坦率行动的淫乱女人
+				;TranslatedMark 特制の药を打たれて前后不觉状态の彼女は、ただ与えられる快乐に素直に动く肉人形になっている
+				PRINTFORMW 身体状况良好，他低低地呻吟着，做了阴道内射精，%ANAME(对象)%带着淫乱的笑容，达到了顶峰
+				;TranslatedMark 具合の良さに彼が低く呻いて膣内射精をすると、%ANAME(对象)%は虚ろな笑みを浮かべながら绝顶した
+			CASE 15
+				PRINTFORML 被他粗暴侵犯的%ANAME(对象)%气喘吁吁地躺在床上
+				;TranslatedMark 彼に散々乱暴に犯された%ANAME(对象)%は息も绝え绝えでベッドに转がっている
+				PRINTFORML 在%LOCALS%的抚摸下腹部的同时，被低声私语着"我会把你准备好直到怀孕为止"，她颤抖着身体
+				;TranslatedMark %LOCALS%に下腹部を抚でられながら「孕むまで仕込んでやる」と嗫かれ、彼女はぶるっと身を震わせた
+				PRINTFORMW 她的表情超出了对怀孕的不安和恐惧，充满了作为一只健壮的雄性所孕育的雌性的喜悦和期待
+				;TranslatedMark その表情は妊娠の不安や恐怖以上に、逞しい雄に孕まされる雌としての悦びと期待に满ちていた
+			CASE 16
+				PRINTFORML %LOCALS%像一只被%ANAME(对象)%覆盖着的狗一样，在梦中坐着
+				;TranslatedMark %LOCALS%は%ANAME(对象)%に覆いかぶさり盛った犬の样に梦中で腰を打ちつけている
+				PRINTFORML 她一边看着满载全体重的激烈活塞翻白眼，一边拼命地抓住床单不小心地忍耐着
+				;TranslatedMark 全体重を乘せた激しいピストンに彼女は目を白黑させながら、必死でシーツを掴んで气をやらない样に耐えている
+				PRINTFORMW 但是没能达到他那无底洞的体力，不久就屈服于阴茎，几次都达到了顶峰
+				;TranslatedMark しかし彼の底なしのスタミナにはかなわず、やがてペニスに屈服してしまい、何度も绝顶させられることになった
+			CASE 17
+				PRINTFORML 在床上被他侵犯的%ANAME(对象)%露出了恍惚的表情，浑身发抖
+				;TranslatedMark ベッドの上で彼に犯されながら%ANAME(对象)%は恍惚の表情を浮かべて身を震わせている
+				PRINTFORML 在他那粘糊糊的温柔爱抚和巧妙的腰姿下，她的理性瞬间被融化成了一只雌性
+				;TranslatedMark 彼のねっとりとした优しい爱抚と巧みな腰遣いに、彼女の理性はあっと言う间に溶かされて一匹の雌にされていた
+				PRINTFORMW 已经无法忍受子宫疼痛的%ANAME(对象)%，用手搂住他的脖子，贪婪地向他索要了阴道内射精
+				;TranslatedMark もはや子宫の疼きに耐えられなくなった%ANAME(对象)%は、彼の首に手を回してあさましく膣内射精をおねだりしだした
+			CASE 18
+				PRINTFORML %ANAME(对象)%虽然被粗暴侵犯，但却发出了无法发出声的声音吐出了泡沫
+				;TranslatedMark %ANAME(对象)%は乱暴に犯されながら声にならない声を上げて泡を吐いている
+				PRINTFORML 被喝了特制的媚药的她，受到了阴茎每次出入都会爆发的快乐，不断地达到了顶峰
+				;TranslatedMark 特制の媚药を饮まされた彼女は、ペニスが出入りするたびに头が爆发する样な快乐を受けて延々と绝顶している
+				PRINTFORMW 不久，子宫里注入了他的子种，她就达到了强烈的绝顶，甚至被下腹传来的热量所迷惑
+				;TranslatedMark やがて子宫に彼の子种を注がれると、彼女は下腹部に传わる热で气を失うほどの强烈な绝顶に达した
+		ENDSELECT
+		CALL FUCK_RAPE(对象, GET_SPERM_ID(LOCALS), @"%LOCALS%の\@RAND:2 ? 肉棒 # 唇\@", @"%LOCALS%")
+		PRINTFORMW
+		PRINTFORML 一段时间后，%ANAME(MASTER)%也加入了进去，淫乱的场景整整持续了一夜
+		PRINTFORML 第二天神清气爽的%ANAME(MASTER)%带着满身的白浊回家了，留下了已经昏迷的%ANAME(对象)%……
+		PRINTFORMW ・
+
+		PRINTFORML 醒来后的%ANAME(对象)%带着%LOCALS%来到办公室，答应成为士官
+		PRINTFORML 但是要求%LOCALS%成为%ANAME(对象)%专用的性处理工具……
+		CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+		CFLAG:对象:好感度 = MAX(0, CFLAG:对象:好感度 + 2500)
+		CFLAG:对象:从属度 = MAX(0, CFLAG:对象:从属度 + 2500)
+		CFLAG:对象:依存度 = MAX(0, CFLAG:对象:依存度 + 500)
+	ELSE
+		PRINTFORML
+		SELECTCASE RAND:4
+			CASE 0
+				LOCALS = 亲卫女兵
+			CASE 1
+				LOCALS = 脱衣舞娘
+			CASE 2
+				LOCALS = 娼妓
+			CASE 3
+				LOCALS = 修女
+		ENDSELECT
+		PRINTFORMW 让管理员带着%LOCALS%一起参与调教
+		PRINTFORML
+		PRINTFORML 换上军官服的%ANAME(MASTER)%走进了调教室
+		PRINTFORML 已经准备好抗争到底的%ANAME(对象)%被脱光衣物束缚在处刑架上
+		PRINTFORMW 然而接下去的发展却超出了他的想象……
+		PRINTFORML
+		PRINTFORML %ANAME(MASTER)%打开一瓶媚药，粗暴的塞进了%ANAME(对象)%嘴里
+		PRINTFORML 无法抵抗的%ANAME(对象)%被迫喝下了媚药
+		PRINTFORMW 随后%ANAME(MASTER)%后退几步，等待着药效发作
+		PRINTFORML
+		PRINTFORML 不一会儿，%ANAME(对象)%的呼吸急促起来，胯下的肉棒慢慢挺立而起
+		PRINTFORML %ANAME(MASTER)%发觉后，将等候在门外的%LOCALS%叫了进来
+		PRINTFORML 随后%ANAME(MASTER)%开口说道「放心，我不会强迫你的」
+		PRINTFORMW 「但我会让你主动放弃抵抗的哟❤」
+		PRINTFORML
+		PRINTFORML 在%ANAME(对象)%震惊的目光中，%ANAME(MASTER)%拉着%LOCALS%来到%ANAME(对象)%身前
+		PRINTFORML 拉开%LOCALS%的衣物爱抚着她的胸部，同时紧盯着%ANAME(对象)%的眼睛说
+		PRINTFORML 「想要摸吗？现在还不行哦」
+		PRINTFORMW 说完，%ANAME(MASTER)%主动伸出舌头亲吻了%LOCALS%，%ANAME(对象)%不由自主的盯着眼前的绝景
+			CALL FUCK(MASTER, "欲望, 奉仕, 性技, 口淫", "接吻丧失", 0, @"%LOCALS%的\@RAND:2 ? 嘴唇 # 嘴唇\@", "", "", "协助调教")
+		PRINTFORML
+		PRINTFORML 舌头和唾液交缠着，淫乱的声音飘进%ANAME(对象)%的耳中，与媚药一同刺激着他的欲望
+		PRINTFORML 察觉到%ANAME(对象)%火热视线的%ANAME(MASTER)%拉开了自己军官服，露出了并没有穿着内衣的娇躯
+		PRINTFORML 同时让%LOCALS%俯下身吮吸起自己已经挺立的乳头，然后她才看向%ANAME(对象)%说到
+		PRINTFORML 「现在投降的话，就可以得到我们两人了哦」
+		PRINTFORML 然而%ANAME(对象)%听后，强撑著用颤抖的语气说
+		PRINTFORMW 「我是……绝……绝对不会……屈服的！」
+		PRINTFORML
+		PRINTFORML %ANAME(MASTER)%听到回答后，却伸出手指轻轻触碰了下%ANAME(对象)%的肉棒说到
+		PRINTFORML 「真可惜，回答错误了呢」
+		PRINTFORML 随后拍了拍手，管理员打开房门赤裸著走了进来
+		PRINTFORML %ANAME(MASTER)%捏了下%LOCALS%的乳头，会意的%LOCALS%这才停下了吮吸站到一边
+		PRINTFORMW 让管理员来到身后的%ANAME(MASTER)%撩起身上军官服的短裙后稍微俯下身，开口说到「开始吧」
+		PRINTFORML
+		PRINTFORML 得到命令的管理员双手抓着%ANAME(MASTER)%纤细的腰，粗大的肉棒猛地插入了她的菊穴
+		PRINTFORML
+		PRINTFORML %ANAME(MASTER)%因为巨大的冲击力，双手按在%ANAME(对象)%身后的木架上保持平衡，
+		PRINTFORML 香甜的吐息与娇喘刺激著%ANAME(对象)%的神经，扭曲着他的表情
+		PRINTFORML 看到%ANAME(对象)%狼狈的模样，%ANAME(MASTER)%发出了轻佻的笑声，命令管理员把自己抱起来
+		PRINTFORML 将已经湿润的%STR_BODY("阴唇：处女确认", MASTER)%与吞没了粗大肉棒的菊穴展露在%ANAME(对象)%眼前
+		PRINTFORML 随后伸出手指塞进他的嘴里开口说道
+		PRINTFORMW 「考虑好了吗？现在投降的话可以享用我的淫穴了哦」
+		PRINTFORML
+		PRINTFORML 「我愿意投降！快让我插进去！」
+		PRINTFORML 再也无法忍受欲望的%ANAME(对象)%喘著粗气屈服了……
+		PRINTFORML 得到满意回答的%ANAME(MASTER)%愉悦的笑了起来，同时收紧了菊穴
+		PRINTFORMW 管理员非常配合的将白浊射进了她的体内……
+			CALL FUCK(MASTER, "欲望, 精爱, 性技, 性交, Ｂ, Ｃ, Ｖ, Ａ, Ａ性交", "Ａ处女丧失, 肠内射精", GET_SPERM_ID("监狱管理员"), "", "监狱管理员", "", "协助调教")
+		PRINTFORML
+		PRINTFORML 让管理员放下自己的%ANAME(MASTER)%解开了%ANAME(对象)%的束缚把他扔在地上
+		PRINTFORML 抓着他的双腿，将%ANAME(对象)%摆出头下脚上的姿势后，坐向了他的屁股
+		IF TALENT:MASTER:处女 == 1
+			PRINTFORML
+			PRINTFORML %ANAME(对象)%眼睁睁看着%ANAME(MASTER)%的%STR_BODY("膣：处女确认：时间经过：感度", MASTER)%吞没了小半个龟头，却突然听见她说
+			PRINTFORML 「给你的惊喜吧，我还是处女哦」
+			PRINTFORML 没等%ANAME(对象)%反应过来，%ANAME(MASTER)%加速坐下，纯洁的证明顺着肉棒流了下来
+			PRINTFORML %ANAME(对象)%愣住了，直到耳边传来%ANAME(MASTER)%轻佻的声音
+			PRINTFORMW 「庆幸吧，能成为我处女毕业的对象」
+		ELSE
+			PRINTFORML
+			PRINTFORML 用%STR_BODY("膣：处女确认：时间经过：感度", MASTER)%吞没了肉棒的%ANAME(MASTER)%擡起头对%ANAME(对象)%说
+			PRINTFORMW 「这跟肉棒正在和我的子宫接吻呢，真期待它的精液射进我子宫呢」
+		ENDIF
+		PRINTFORML
+		PRINTFORML 摆动着腰的%ANAME(MASTER)%，招呼来在边上自慰著的%LOCALS%，让她坐在%ANAME(对象)%脸上舔舐著两人的交合处
+		PRINTFORML 无上的快乐让%ANAME(对象)%按耐不住的射出了白浊，浓厚的精液直冲%ANAME(MASTER)%早已张开的子宫
+		PRINTFORMW 膣穴内的刺激让%ANAME(MASTER)%挺直身子绝顶了……
+		PRINTFORML
+		PRINTFORML 享受完高潮的%ANAME(MASTER)%离开%ANAME(对象)%的身体，随后抓着%LOCALS%的双手与她一起俯下身
+		PRINTFORML 对%ANAME(对象)%和管理员说到
+		PRINTFORML 「明白该怎么做吧？」
+		PRINTFORML
+		PRINTFORML 不需要别的话语，%ANAME(对象)%从身后插入了%ANAME(MASTER)%，管理员进入了%LOCALS%的膣穴
+		PRINTFORMW 男人的低吼与女人的喘息响彻了监狱调教室……
+			CALL FUCK(MASTER, "欲望, 性技, 性交, Ｃ, Ｖ, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失", GET_SPERM_ID("对象"), @"%ANAME(对象)%的嘴唇", @"%ANAME(对象)%", "", "协助调教")
+			CALL FUCK(对象, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(MASTER)%的膣穴")
+		PRINTFORML
+		PRINTFORML 淫乱的场景整整持续了一夜
+		PRINTFORML 第二天神清气爽的%ANAME(MASTER)%带着满身的白浊回家了……
+		PRINTFORMW ・
+		PRINTFORML
+		PRINTFORML 醒来后的%ANAME(对象)%来到办公室，答应成为士官
+		PRINTFORMW 看到%ANAME(MASTER)%和%LOCALS%的时候，他的肉棒再次勃起了……
+		CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+		CFLAG:对象:好感度 = MAX(0, CFLAG:对象:好感度 + 2500)
+		CFLAG:对象:从属度 = MAX(0, CFLAG:对象:从属度 + 2500)
+		CFLAG:对象:依存度 = MAX(0, CFLAG:对象:依存度 + 500)
+	ENDIF
+ENDIF
+
+RETURN 1
+

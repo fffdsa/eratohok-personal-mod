@@ -1,0 +1,777 @@
+﻿@EVENT_DAILY_TUTOR_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_TUTOR_RATE()
+RETURN (DVAR:家庭教师_お气に入りID > 0 ? 250 # 20)
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_TUTOR_DECISION()
+#DIM 对象
+SIF DVAR:家庭教师_发生フラグ == -1
+	RETURN 0
+
+IF DVAR:家庭教师_授业实施回数 > 0
+	对象 = ID_TO_CHARA(DVAR:家庭教师_お气に入りID)
+	IF 对象 == -1
+		DVAR:家庭教师_逢瀬フラグ = 0
+		DVAR:家庭教师_お气に入りID = 0
+		RETURN 0
+	ELSEIF CFLAG:对象:捕虏先 || CFLAG:对象:所属 != CFLAG:MASTER:所属
+		RETURN 0
+	ENDIF
+ENDIF
+RETURN 15 <= DAY
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_TUTOR_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_TUTOR()
+#DIM 对象
+
+IF DVAR:家庭教师_逢瀬フラグ == 1
+	对象 = ID_TO_CHARA(DVAR:家庭教师_お气に入りID)
+	PRINTFORMW 与贵族的女儿幽会了…
+	PRINTFORML
+	SELECTCASE RAND:10
+		CASE 0
+			PRINTFORML 头发已经散乱的少女跨坐在%ANAME(对象)%上面，激烈地摇动着腰
+			PRINTFORML 每当腰上下摇动都会让肉棒挖着全部的膣肉，给予少女极强的快乐
+			PRINTFORML 慢慢地少女变得气息荒乱，膣壁不断收缩，离高潮愈来愈近
+			PRINTFORML 不久少女大大地弓起背高潮同时，膣肉一边痉挛一边紧紧地缠绕肉棒
+			PRINTFORMW %ANAME(对象)%同样到达了极限，腰用力向上突刺将肉棒刺到少女深处射精了
+		CASE 1
+			PRINTFORML %ANAME(对象)%让少女四肢着地并从背后激烈地用腰拍打着少女，响起拍！拍！声
+			PRINTFORML %ANAME(对象)%每次突进少女都会身体震颤发出可爱的呻吟，膣壁紧紧地缠绕肉棒
+			PRINTFORML 少女发出平时想像不到的妖媚的声音，令%ANAME(对象)%陶醉地摇动着腰
+			PRINTFORML 因快乐而全身无力的少女倒在床上，发出甜美的声音
+			PRINTFORMW %ANAME(对象)%压在少女身上膣内射精的同时，少女发出格外大的娇声一同高潮了
+		CASE 2
+			PRINTFORML 经过数次交合后，%ANAME(对象)%与少女一起倒在床上相拥
+			PRINTFORML 二人气息荒乱，互相依偎对方身体沈溺在高潮的余韵之中
+			PRINTFORML 二人横躺在床上说着寝边话度过了甜蜜的时间
+			IF IS_MALE(对象)
+				PRINTFORML 不久后少女一言不发地仰望着%ANAME(对象)%，手指在%ANAME(对象)%的胸膛上打转
+			ELSE
+				PRINTFORML 不久后少女一言不发地仰望着%ANAME(对象)%，用手掌轻轻抚摸着她的脸颊。
+			ENDIF
+			PRINTFORMW 作为回应%ANAME(对象)%与少女温柔地接吻，再次交合了
+		CASE 3
+			PRINTFORML %ANAME(对象)%以正常位压着少女慢慢地摇动着腰
+			PRINTFORML 少女抓着床单妖艳地扭动身体沈溺在快乐之中
+			PRINTFORML 少女淫靡的表情令%ANAME(对象)%的刚直变得更坚硬， 更激烈地刺激着少女的膣内
+			PRINTFORML 少女发出下流的呻吟声，身体震颤着
+			PRINTFORMW %ANAME(对象)%一边观察着少女的反应一边慢慢做爱取乐
+		CASE 4
+			PRINTFORML 少女热情地用口吸吮奉仕着%ANAME(对象)%的肉棒
+			PRINTFORML 少女的脸每次前后移动都会发出淫荡的水声， 意料之外的舒服令%ANAME(对象)%发出呻吟
+			PRINTFORML 喜欢这个反应的少女更激烈地用指和舌全部热情地全力进攻着肉棒
+			PRINTFORML 不久后到达忍耐极限在口内射精后，少女像被喂食的初生鸟儿一样将全部精液喝干浄
+			PRINTFORMW 为了奨励少女热情的奉仕将少女推倒侵犯时，少女表情恍惚身体震颤享受着快感
+		CASE 5
+			PRINTFORML 少女背向%ANAME(对象)%跨坐在肉棒上，%ANAME(对象)%从背后抱着少女揉着少女的胸部令少女漏出闷热的吐息
+			PRINTFORML %ANAME(对象)%责弄着少女的乳首并用舌头滑过后脖令少女全身不断震颤着
+			PRINTFORML 少女一边接受着%ANAME(对象)%的爱抚，一边扭动着腰刺激肉棒给予快感
+			PRINTFORML 不久后少女带着恍惚的表情用甜美的声音呼唤着你的名字，小穴紧紧地收紧
+			PRINTFORMW %ANAME(对象)%也无法忍耐，紧抱着少女在小穴深处释放精液
+		CASE 6
+			PRINTFORML %ANAME(对象)%压在四肢着地的少女身上激烈地摇动着腰
+			PRINTFORML 少女下流地吐着舌头并无法忍耐地发出欢喜的叫声
+			PRINTFORML 肉棒用力擦着膣壁带来强烈的快乐，腰停不下来
+			PRINTFORML 二人身体相互紧贴着舌头相互缠绕，沈醉于野兽般的交尾带来的心神飘荡的感觉
+			PRINTFORMW 最后直到双方疲倦为止不断摇动着腰，无数次在少女的里面释放出精液
+		CASE 7
+			PRINTFORML %ANAME(对象)%以对面座位的姿势与少女交合，与少女接吻
+			PRINTFORML 少女幸福地用手抚摸着%ANAME(对象)%的头，带着幸福的笑容望住%ANAME(对象)%，不时摇动着腰
+			PRINTFORML %ANAME(对象)%因少女的表情和下半身给予的刺激而无法忍耐，二人舌头相互缠绕腰进行着圆周运动
+			PRINTFORML 少女娇喘变得小而急，身体震颤着， 撒娇地依偎着%ANAME(对象)%
+			PRINTFORMW  一边用力抱着少女一边摇动着腰，充分地享受着令人神魂颠倒的激烈性爱
+		CASE 8
+			PRINTFORML %ANAME(对象)%压在高潮了无数次的少女身上用腰激烈地拍打着少女
+			PRINTFORML 少女嘴上虽然说「要死了」向你求饶，小穴却紧紧地缠着肉棒不让其离开
+			PRINTFORML 压倒的快乐盖过理性，无视少女的哀求继续陶醉地摇动着腰
+			PRINTFORML 不久后到达极限将肉棒深深地插入痉挛着的少女的深处，将欲望倾倒而尽
+			PRINTFORMW 事后，露出恍惚表情的少女一边低声说「好厉害」一拥抱着你
+		CASE 9
+			PRINTFORML 少女跨坐在%ANAME(对象)%上面下面深深地吞入肉棒不断移动着腰
+			PRINTFORML 每当摇动着腰少女都会从口中漏出甜蜜的吐息，小穴紧紧地缠绕刺激着肉棒
+			PRINTFORML 少女观察着%ANAME(对象)%的样子在不同的角度动腰，给予强烈的刺激
+			PRINTFORML 少女小幅度扭腰，膣肉磨擦着龟头，%ANAME(对象)%发出意料之外的声音
+			PRINTFORMW 少女见到后开心地笑着，更强烈地动腰，最后在少女的里面射精了无数次
+	ENDSELECT
+	RETURN 1
+ENDIF
+
+;初回
+IF DVAR:家庭教师_发生フラグ == 0
+	DVAR:家庭教师_お气に入りID = 0
+	PRINTFORML 工作时被告知有来客
+	PRINTFORML 查了一下名字后、似乎是领地内某位贵族的使者
+	PRINTFORML 听到是贵族时%ANAME(MASTER)%叹一口气、看来又是麻烦事
+	PRINTFORML 但是对方的影响力相当大、不能胡乱地强行赶走
+	PRINTFORMW %ANAME(MASTER)%不情愿地与使者会面了
+	PRINTFORML
+	PRINTFORML 「初次见面、%ANAME(MASTER)%大人。今日天气真是不错…。」
+	PRINTFORML 男使者夸张地行礼、慢慢地致意
+	PRINTFORMW %ANAME(MASTER)%做出同样的问候后、进行了一会无聊的杂谈
+	PRINTFORML 「…那么、今天我要传达的、是来自我的主人的请求…。」
+	PRINTFORMW 终于来了吗、%ANAME(MASTER)%小心警戒着男人的发言
+	PRINTFORML 「其实今次我是来请求、为我主人的女儿提供一位家庭教师。」
+	PRINTFORML 『家庭教师？』
+	PRINTFORMW 意料之外的发言、让%ANAME(MASTER)%不自觉地发出愚蠢的声音
+	PRINTFORML 「感到惊讶也是很正常的。但是、这是因为有各式各样的缘故。」
+	PRINTFORMW 男人板着脸继续说着
+	PRINTFORML 主人有一个最重要最疼爱的独生女、一直以深藏在大门后足不出户的闺秀的方式养育
+	PRINTFORML 但是最近、她开始好奇外面的世界因此请求主人让其外出了
+	PRINTFORML 就算想像实现她的愿望、但她实在不擅长应付外面跟上来的恶劣虫子
+	PRINTFORMW 看来经过苦思之后、决定要拜托能够信赖的人
+	PRINTFORML 「主人有听闻过阁下各位的评价、对此亦没有问题。」
+	PRINTFORML 「为了主人和大小姐务必拜托你了。」
+	PRINTFORML 男人深深地低下头
+	PRINTFORML 原来如此、知道他想说什么了
+	PRINTFORMW 或许可以利用这次机会强化一下与贵族间的人际关系吧
+	DVAR:家庭教师_发生フラグ = 1
+;2回目以降、娘のお气に入りがいない场合
+ELSEIF DVAR:家庭教师_お气に入りID == 0
+	PRINTFORMW 之前的贵族使者又来拜访了
+	PRINTFORMW 又来拜托关于家庭教师方面的事
+;2回目以降、娘のお气に入りがいる场合
+ELSE
+	对象 = ID_TO_CHARA(DVAR:家庭教师_お气に入りID)
+	PRINTFORMW 之前的贵族使者又来拜访了
+	PRINTFORMW 又来拜托关于家庭教师方面的事
+	PRINTFORMW 少女因为很钟意%ANAME(对象)%所以指名要%ANAME(对象)%了
+	LOCALS = 他
+	SIF IS_FEMALE(对象)
+		LOCALS = 她
+	IF CFLAG:对象:捕虏先 && DVAR:家庭教师_授业实施回数 >= 4
+		PRINTFORML 但是%LOCALS%处于被俘虏的状态、无法派遣
+		PRINTFORML 这样说道后男使者非常慌张、并说因为大小姐说过不是%LOCALS%的话会讨厌
+		PRINTFORMW 今次他会去说服大小姐、但希望能尽早让%LOCALS%回来
+		RETURN 1
+	ELSEIF CFLAG:对象:捕虏先
+		PRINTFORML 但是%LOCALS%处于被俘虏的状态、无法派遣
+		PRINTFORML 这样说道后男使者很慌张
+		PRINTFORMW 相信大小姐能够理解的，希望你能派遣其他人，使者低头说道
+		DVAR:家庭教师_お气に入りID = 0
+	ENDIF
+ENDIF
+
+PRINTFORMW 怎么办……
+CALL ASK_YN("接受", "拒绝")
+IF RESULT == 1
+	PRINTFORML 果然不能参与贵族女儿的胡闹
+	PRINTFORMW 礼貌地拒绝了
+	DVAR:家庭教师_お气に入りID = 0
+	SIF DVAR:家庭教师_授业实施回数 >= 4
+		DVAR:家庭教师_发生フラグ = -1
+	RETURN 1
+ELSE
+	IF DVAR:家庭教师_お气に入りID == 0
+		PRINTFORML 这种程度的事又不麻烦、又可以卖个人情
+		PRINTFORML 而且也对那个不识外面世事的大小姐很感兴趣、决定接受了
+		PRINTFORML 「非常感谢你。我知道阁下一定会答应的。」
+		PRINTFORML 男使者再次夸张地低下头
+		PRINTFORMW 那么、要派遣谁呢？
+		CALL SINGLE_DRAWLINE
+		CALL SELECT_CHARA_LIST_SLG()
+		IF RESULT < 0
+			PRINTFORML 虽然接受了但不幸地现在全部人也很忙碌
+			PRINTFORMW 男使者致谢后、离开了
+			RETURN 1
+		ENDIF
+		对象 = RESULT
+		IF 对象 == MASTER
+			PRINTFORMW %ANAME(对象)%决定亲自去
+		ELSE
+			PRINTFORMW 把任务交给了%ANAME(对象)%
+		ENDIF
+	ELSE
+		PRINTFORML 正好可以解闷、开心地接受了
+		IF 对象 == MASTER
+			PRINTFORMW %ANAME(对象)%想起少女之前的笑容后、就开始想今次她会聊什么话题呢
+		ELSE
+			PRINTFORML 按照指名、交给%ANAME(对象)%了
+			PRINTFORMW 虽然知道他很忙有点抱歉、但他毫不犹豫地接受了
+		ENDIF
+	ENDIF
+ENDIF
+
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+;お气に入りではない场合
+IF DVAR:家庭教师_お气に入りID == 0
+	PRINTFORML 「请过来这边。」
+	PRINTFORML 被招待到住宅后，经过无数道门，终于被带到其中一道门前
+	PRINTFORMW 在门后的应该就是委托人的大小姐了
+	PRINTFORML 仆人开始敲门
+	PRINTFORML 「请进。」
+	PRINTFORMW 门后传来了凛然的声音
+	PRINTFORML 仆人将门打开后、%ANAME(对象)%有点紧张地踏入房间
+	PRINTFORMW 「初次见面、欢迎你来临。很高兴认识你。」
+	PRINTFORML 房间深处有一名少女在等待着、少女有礼地微笑着向%ANAME(对象)%行礼
+	PRINTFORML 她的举止比%ANAME(对象)%预想中更文雅
+	PRINTFORML 又长又充满光泽的黑发、周围脱离现实般的气氛、完完全全是一个公主
+	PRINTFORMW 突然明白到之前来拜访的使者为何如此强调贵族非常痛爱自己女儿的理由了
+	PRINTFORML 「今天阁下能够顺应我的胡闹来到这里、真是非常感谢你。」
+	PRINTFORML 「阁下能够来访我真的很开心。因为实在没什么机会和外人说话、呼呼。」
+	PRINTFORML 原本听说很任性放肆、原本以为是一个轻浮的野丫头结果意外地似乎是一个有礼可靠的孩子
+	PRINTFORMW 这边才是请多多指教了 这样回敬后、开始介绍自己
+	PRINTFORML 「%ANAME(对象)%大人对吧…。」
+	PRINTFORML 少女头微微前倾目不转睛地盯着%ANAME(对象)%的脸
+	PRINTFORML 到底怎么了、是有什么疏忽了吗？%ANAME(对象)%回盯着少女
+	PRINTFORMW 「不、那个…。」
+	PRINTFORML 少女害羞得扭扭拧拧
+	PRINTFORML 「那个…如果可以的话、我可以称呼你做“老师”吗？」
+	PRINTFORML 少女仰望着%ANAME(对象)%胆怯问道
+	PRINTFORMW 了解到那个非常“任性”的意思后放松起来了
+	PRINTFORML 这个称呼感觉不错啊、%ANAME(对象)%跟少女说这个称呼没有所谓后少女的表情明亮起来
+	PRINTFORML 「是、谢谢你、老师。哼哼。」
+	PRINTFORMW 这种事值得那么开心吗、少女看起来像小孩一样天真无邪
+	PRINTFORML 「那么老师？今日要教什么。」
+	PRINTFORML 对呀、第一次的授课
+	PRINTFORMW 首先谈一下少女有兴趣的话题吧
+	CALL TUTOR_COURSE(对象)
+	PRINTFORML
+	PRINTFORMW 差不多是时候了、今日的授课就到此为止吧
+	IF DVAR:家庭教师_お气に入りID == GET_ID(对象)
+		PRINTFORML 「真是非常有趣的话题。非常感谢你、老师。」
+		PRINTFORML 少女送%ANAME(对象)%到住宅门前
+		PRINTFORML 「能够与外界交流真是非常新鲜令人激动呀。如果你下次能再来的话、我会很开心。」
+		PRINTFORMW 「当然、如果老师你愿意的话…。」
+		PRINTFORML 少女扭扭拧拧地望着%ANAME(对象)%
+		PRINTFORML 要是时间许可的话以后会再来、少女听到后温柔地微笑
+		PRINTFORML 「我会等你的。那么、老师、以后再见面吧。」
+		PRINTFORMW 少女文雅地挥手送给后回到住宅深处
+	ELSE
+		PRINTFORML 「非常有趣的授课。十分感谢你、老师。」
+		PRINTFORMW 授课后、少女送别后返回到住宅内
+	ENDIF
+	;MONEY += 2000
+	CALL ADD_MONEY((2000))
+	PRINTFORMW 收到了报酬2000金
+	RETURN 1
+;お气に入りの场合、イベントが进行していく
+ELSE
+	SELECTCASE DVAR:家庭教师_授业实施回数
+		;2回目、ちょっと亲しくなる
+		CASE 0
+			PRINTFORML 「很久不见了、老师。」
+			PRINTFORML 少女见到%ANAME(对象)%后高兴得踏 踏 踏地快步走过来
+			PRINTFORMW 这身姿像小孩子一样可爱、同时总感觉到有种温文尔雅的气质
+			PRINTFORML 「久等了。请再像上次一样说些有趣的话题吧。」
+			PRINTFORMW 在少女轻轻一笑时%ANAME(对象)%察觉到少女身上有花的香气
+			PRINTFORML 「？　我的脸上有什么吗？」
+			PRINTFORMW 一瞬间不小心看入迷了、%ANAME(对象)%告诉对方一时间看入迷而已什么事也没有
+			PRINTFORML 「哼哼、老师真是个奇怪的人呢。」
+			PRINTFORML 「那么、今日也拜托你了。」
+			PRINTFORMW 与少女一起走向事先准备好的房间
+			CALL TUTOR_COURSE(对象)
+			PRINTFORML
+			PRINTFORMW 差不多是时候了、今日的授课就到此为止吧
+			PRINTFORML 「老师、今日也在忙碌之中抽时间过来真是非常感谢你。」
+			PRINTFORML 与少女一边走向住宅大门一边对话
+			PRINTFORMW 虽然如果说自己一点都不忙的话是骗人的、但是这种程度的空闲还是有的请别在意 %ANAME(对象)%这样说道
+			PRINTFORML 「是这样吗？…其实我、以前就觉得老师说的话真是很有趣。」
+			PRINTFORML 「当我向父亲大人说想再听老师说话时父亲大人就骂我任性了…我就在想如果令老师你困扰的话怎么办才好呢。」
+			PRINTFORML 少女双手手掌贴住通红的脸、就像害怕被惩罚一样从手指间偸偸看看着你
+			PRINTFORMW 如同恶作剧暴露了的小孩子一样的举止非常可爱、这样一想就忍不住笑了出来
+			PRINTFORML 「啊、刚刚笑了吧？真是的、我明明是认真的。」
+			PRINTFORML 向生气起来的少女道歉后、告诉了少女这种程度的话无论什么时候叫我来都没有问题
+			PRINTFORMW 「真的吗？这样的话我、非常开心。」
+			PRINTFORML 少女听到%ANAME(对象)%的话语后温柔地开心微笑
+			PRINTFORML 「约定好了哦？来、勾手指尾。」
+			PRINTFORMW 与少女勾手指尾做好约定后在少女的送别之下离开了住宅
+			;MONEY += 3000
+			CALL ADD_MONEY((3000))
+			PRINTFORMW 收到了报酬3000金
+			DVAR:家庭教师_授业实施回数 ++
+		;3回目、お茶を饮む
+		CASE 1
+			PRINTFORML 「你好、老师。今天的天气不错呢。」
+			PRINTFORMW 与在住宅中休息优雅的少女见面了
+			PRINTFORML 「在这种大情天之下尽情地在外面玩、一定会很开心吧。」
+			PRINTFORML 少女罕见地露出忧郁的表情向着虚空的方向叹息
+			PRINTFORMW 看来她真的几乎不会外出
+			PRINTFORML 「但也不可以让觉得我任性的父亲大人困扰呢。」
+			PRINTFORML 但很快就变回平时的温柔表情、转身面向这边
+			PRINTFORMW 「那么老师、今日要说什么话题呢？」
+			CALL TUTOR_COURSE(对象)
+			PRINTFORML
+			PRINTFORMW 差不多是时候了、今日的授课就到此为止吧
+			PRINTFORML 「已经要回去了吗？」
+			PRINTFORML 正当%ANAME(对象)%从座位中站起来时、少女看起来感到很可惜地寻问
+			PRINTFORMW 正当你在想『哎、难道忘记了做什么了吗』的时候、少女开口慢慢说道
+			PRINTFORML 「…如果可以的话、要一起来喝一杯茶吗？」
+			PRINTFORML 少女用有点不安的语调挽留着%ANAME(对象)%、看来是还想多聊一阵
+			PRINTFORML 但是作为只是一个被雇佣的家庭教师却那么亲密真的好吗？
+			PRINTFORMW 吩咐附近的仆人准备茶和茶点后、仆人若无其事地准备好两人分的茶
+			PRINTFORML 「…还是说、有工作要忙吗？」
+			PRINTFORML 少女用微微湿润的瞳孔看着这边
+			PRINTFORML …这种眼神真是犯规、刚刚所想的问题完全无法说出来
+			PRINTFORMW 既然被人这样邀请也无法拒绝了吧、%ANAME(对象)%再度坐在椅子上
+			PRINTFORML 「嘿嘿、非常感谢你、老师。你很温柔呢。」
+			PRINTFORMW 少女双手合十开心地笑着
+			PRINTFORML 「其实我是想让老师品尝一下这个美味的茶。」
+			PRINTFORML 「这个是来自外面世界的、我想一定合你口味哦。」
+			PRINTFORML 「然后这里的点心也不错、请用。」
+			PRINTFORMW 少女平时像大小姐般的气氛开始薄弱起来、就像年纪相同的少女一般彼女欢闹，两人开心地一起享用茶和茶点了
+			;MONEY += 4000
+			CALL ADD_MONEY((4000))
+			PRINTFORMW 收到了报酬4000金
+			DVAR:家庭教师_授业实施回数 ++
+		;4回目、更に亲しくなる
+		CASE 2
+			PRINTFORML 「你好、老师。」
+			PRINTFORMW 进入住宅后就见到少女在门口等着你
+			PRINTFORML 「嘿嘿、听到老师会来后我就在这边等了。」
+			PRINTFORMW 在房间等不就好了吗？不过见到少女开心的笑容后并没有那么不识趣地问这种问题
+			PRINTFORML 「来、老师。再让我听听有趣的话题吧。」
+			PRINTFORML …总觉得距离好像太近了、大概是错觉吧
+			PRINTFORMW 少女一边挨近%ANAME(对象)%毫无保留地说话、并走入住宅
+			CALL TUTOR_COURSE(对象)
+			PRINTFORML
+			PRINTFORMW 铛   铛   时钟钟声响起
+			PRINTFORML 「啊啦、已经是这种时间了吗」
+			PRINTFORMW 看来是太陶醉于话题之中了、已经到了回去的时侯
+			PRINTFORML 「和老师一起时、时间就过得很快…。我想、再聊多一会」
+			PRINTFORML 少女难过地看着时钟的指针说道
+			PRINTFORML 「虽然从来没有经历过恋爱…但在以前爱情故事中的少女们、都是抱着这种心情吗？」
+			PRINTFORMW 这样自言自语后、少女因为自己所说的话而变得满脸通红，大吓一惊
+			PRINTFORML 「不、不！我的意思并不是说对老师抱着这种感情哦！」
+			PRINTFORML 「没错！只是举例而已！就像文学中诗词的表现！」
+			PRINTFORMW 少女慌张的姿态看起来很可爱、稍微恶作剧一下吧
+			PRINTFORML 用正经的样子望着少女，用稍微有点戏剧的语调这么说着
+			PRINTFORML 『真是可惜。如果你真的这么想我就非常幸福了。』
+			PRINTFORMW …说出了令人作呕的台词
+			PRINTFORML 「欸、啊、欸欸、老…老师…？」
+			PRINTFORMW 但这种台词却出现了意料之外的效果、少女变得满脸通红愕在原地
+			PRINTFORML 见到预想外的率直反应后无法维持着表情、忍不住笑了起来
+			PRINTFORML 少女注意到这是开玩笑后、脸红着生气起来
+			PRINTFORML 「真、真是的！老师你、请别这样调戏我！………啊。真的……。」
+			PRINTFORMW 少女双手扶着脸看起来很害羞地望着你
+			;MONEY += 4000
+			CALL ADD_MONEY((4000))
+			PRINTFORMW 收到了报酬4000金
+			DVAR:家庭教师_授业实施回数 ++
+		;5回目、キスをする
+		CASE 3
+			PRINTFORML 「老师、你有恋人吗？」
+			PRINTFORML 在授课开始时， 突然被问到这种问题
+			PRINTFORMW  如同突袭般意料之外的问题令你转移视线，说不出话来
+			PRINTFORML 「啊，不好意思，突然这样问你， 真是失礼了。」
+			PRINTFORML 看到%ANAME(对象)%的反应后少女慌忙地撤回问题， 有点不好意思
+			PRINTFORMW 『 发生什么事了吗？』 装作冷静地反问了少女
+			PRINTFORML 「不，只是...。那个，如果老师你有恋人的话， 我这样令你牺牲时间来陪我会不会不太好呢。」
+			PRINTFORML 少女低头有点支支吾吾地答道
+			PRINTFORML 「来， 那么今日也请多多指教了，老师。」
+			PRINTFORMW 话题被打断后少女好像感到不识趣般望着你
+			CALL TUTOR_COURSE(对象)
+			PRINTFORML
+			PRINTFORML 差不多是时候了、今天的授课就到此为止吧
+			PRINTFORMW %ANAME(对象)%从座位中起来、向少女告别后打算离开房间
+			PRINTFORML 「老师。」
+			PRINTFORML 准备离开时背后的少女突然叫停了你
+			PRINTFORMW 比平时更强烈的语气令你回头看发生什么后、少女好像想说什么一样扭扭拧拧
+			PRINTFORML 「那个…那个…。」
+			PRINTFORML 少女与平时不一样变得口窒窒、因为场面尴尬而摇头
+			PRINTFORMW 少女走近并望着这边、等待下一句话语
+			PRINTFORML 不久后见到少女露出下定决心的表情并开口
+			PRINTFORML 「老、老师…。那个、我…由以前开始…一想到老师时、胸口就扑通扑通地跳停不下来…。」
+			PRINTFORMW 少女用微微震颤的声线继续说话
+			PRINTFORML 「最近我、一直都…满脑子都想着老师、什么的…。」
+			PRINTFORML 「我、我…胸口好痛苦…。这、这种事令老师你很困扰吧…。」
+			PRINTFORML 「我知道、我很任性…。但是、我想不到该怎么办…。」
+			PRINTFORMW 少女的脸渐渐被染上朱红、用湿润的眼神目不转睛地看着你
+			PRINTFORML 「我、我、我…。我不知道、该怎么办才好…。老师……。」
+			PRINTFORML 少女绞尽喉咙发出声音表达自己的想法、并紧紧地抱着%ANAME(对象)%看向这边
+			PRINTFORMW 轻轻地回抱时、那个身体微微地震抖着
+			PRINTFORMW …怎么办？
+			CALL ASK_YN("接吻", "什么都不做")
+			IF RESULT == 1
+				PRINTFORML 无论怎么说和少女始终也是老师和学生的关系
+				PRINTFORML 做这种事实在太不老实了 %ANAME(对象)%阻止了少女
+				PRINTFORML 「老师…。」
+				PRINTFORMW 依依不舍地抚摸着少女的头
+				PRINTFORML 「嗯…抱歉。我、又任性了…。」
+				PRINTFORML 「下次、请再来拜访呀？我会等你的。」
+				PRINTFORMW %ANAME(对象)%做了下次会再来的约定后、背后承受着少女的视线离开了住宅
+			ELSE
+				PRINTFORML 被对方迫近到这样不可能什么都不做
+				PRINTFORMW %ANAME(对象)%抱着少女后、用手抬起对方下巴
+				PRINTFORML 「啊…。」
+				PRINTFORML 靠近少女的脸时、少女柔软的嘴唇吐出了温热的气息
+				PRINTFORMW 满面通红的少女慢慢地合上了双眼
+				PRINTFORMW %ANAME(对象)%抱着少女的同时、嘴唇相叠
+				PRINTFORML 「嗯…！」
+				PRINTFORML 嘴唇球软的触感以及少女的颤动传达到这边
+				PRINTFORMW 双手紧紧地抱着少女、而少女也紧紧地抱着%ANAME(对象)%
+				PRINTFORMW ………
+				PRINTFORML 到底嘴唇相叠多久了呢、几秒还是几分钟呢
+				PRINTFORML 互相好好地感受对方后慢慢地分开了嘴唇、少女发出了依依不舍的声音
+				PRINTFORMW 少女用手摸着嘴唇露出陶醉的表情望着%ANAME(对象)%
+				PRINTFORML 「老师…。」
+				PRINTFORML 这个妖媚的举止令你忍着想一口气推到少女的冲动、温柔地抚摸少女的头
+				PRINTFORMW 少女幸福地笑着、撒娇地依偎着%ANAME(对象)%
+				PRINTFORMW 就这样和少女度过了一段甜蜜的时间
+				DVAR:家庭教师_授业实施回数 ++
+			ENDIF
+			;MONEY += 4000
+			CALL ADD_MONEY((4000))
+			PRINTFORMW 收到了报酬4000金
+		;6回目、こっそりデートする
+		CASE 4
+			PRINTFORML 「老师。我想去住宅外面。」
+			PRINTFORMW 授课开始时、少女突然这样说
+			PRINTFORML %ANAME(对象)%坐在少女旁边听她说着
+			PRINTFORML 「我直到现在为止都在这个住宅被充分地养育长大。」
+			PRINTFORML 「只要向父亲大人拜托的话、无论什么事都可以做到。我能够过得如此奢侈、无论如何感谢父亲大人也不够。」
+			PRINTFORMW %ANAME(对象)%看着少女认真的眼神聆听着
+			PRINTFORML 「但是我无论如何拜托父亲大人、也不被容许外出。总是说『对我来说还太早、很危险』…。」
+			PRINTFORML 以前见过他不少次，作为人父痛爱过头了吧
+			PRINTFORMW 「但是一直以来都让我在这个住宅中闭门不出、我实在忍耐不了。」
+			PRINTFORML 「听了老师的话后、我更想用自己的眼…和耳、体验外面的世界。」
+			PRINTFORML 少女看着%ANAME(对象)%认真地说道
+			PRINTFORML 「今日很幸运、父亲大人外出了。」
+			PRINTFORMW 「我知道这是我的任性。但是、无论如何…和老师的话…。」
+			PRINTFORML 为难了、这件事被揭穿的话一定会被少女的父亲厳厉地斥责吧、恐怕不可能再见到少女
+			PRINTFORML 但是令少女对外面的世界产生憧憬的正是我自己
+			PRINTFORML 而且看见这个如同笼中鸟的少女就让人感到伤感
+			PRINTFORML 而且带少女离开途中没有被发现的话、应该来得及在父亲归来前回来的吧…？
+			PRINTFORMW 再次看了一眼少女、虽然多少带着不安的神情但眼神是认真的
+			PRINTFORMW 怎么办？
+			CALL ASK_YN("偸偸地带出去", "像平时一样授课")
+			IF RESULT == 1
+				PRINTFORML 果然不能这样做、%ANAME(对象)%摇头了
+				PRINTFORML 「老师…。」
+				PRINTFORMW 少女虽然用强烈的视线看过来、但没有继续说下去
+				PRINTFORML 是知道现在的任性和之前不一样吧
+				PRINTFORML 安慰并抚摸抬头露出悲伤表情的少女的头后、少女轻轻地点头了
+				PRINTFORML 至少今日要说点比平时更有趣的话题
+				PRINTFORMW %ANAME(对象)%开始授课了
+			ELSE
+				PRINTFORML %ANAME(对象)%叹一口气点头了
+				PRINTFORML 「老师…！」
+				PRINTFORMW 少女的表情一瞬间明朗起来
+				PRINTFORML 少女这个令人感到有点害羞的笑容、令人不知不觉的听从她的任性
+				PRINTFORMW 在内心都自嘲自己一直都没有责备这个笨蛋父亲
+				PRINTFORML 「那么、快点出发吧。啊哈、真是令人期待。」
+				PRINTFORML 刚才的气氛完全消失无踪、少女高高兴兴地开始打扮
+				PRINTFORML 周围的仆人们什么都没有说若无其事地为大小姐外出作准备
+				PRINTFORMW 之前要喝茶时他们也是什么都没说吧？不、虽然这种时候要是能什么都不说就非常感激…
+				PRINTFORML 「老师、久等了。那么出发吧。」
+				PRINTFORML 结束打扮后少女向你说道
+				PRINTFORMW 身上穿着外出用的衣服、就像初次远足的小孩子一样笑着
+				PRINTFORML 「呵呵、其实就算比起外出、和老师一起出去令我更期待。」
+				PRINTFORML 少女有点脸红像正在做恶作剧般这样告诉你
+				PRINTFORMW 其实我自己都有点期待，%ANAME(对象)%这样说道时、少女有点害羞地看着你
+				PRINTFORML 「嘛、老师真是的。但就算你这样戏弄我我也不会动摇、呵呵。」
+				PRINTFORML 「那么、能请你做我的护花使者对吧？」
+				PRINTFORML 这是当然的，因为这个少女万一受了一点伤自己可是百口莫辩呢
+				PRINTFORMW %ANAME(对象)%一边这样想着、一边牵着少女的手去秘密约会了
+				PRINTFORML ・
+				PRINTFORML ・
+				PRINTFORMW ・
+				PRINTFORML 两人去了各式各样的地方、度过了愉快的约会
+				PRINTFORMW 所有的一切对少女来说都非常新鲜吧、少女身上的一举一动都能感受到她幸福的心情
+				PRINTFORMW 在父亲回来之前梅道住宅并在少女的请求后和少女轻轻吻别了
+				DVAR:家庭教师_授业实施回数 ++
+			ENDIF
+			;MONEY += 4000
+			CALL ADD_MONEY((4000))
+			PRINTFORMW 收到了报酬4000金
+		;7回目、抱く
+		CASE 5
+			PRINTFORML 「啊…你好、老师。」
+			PRINTFORML 进入房间后少女转头看着这边
+			PRINTFORMW 总觉得少女看上去有点没精打采的样子、是身体不舒服吗
+			PRINTFORML 「不、我并不是生病…只是有点、那个…。」
+			PRINTFORML 「还是算了、什么事都没有。」
+			PRINTFORMW 虽然有点在意但少女自己都说什么都没有的话、还是别再问下去吧
+			PRINTFORMW 「来、老师。今天要谈什么话题呢？」
+			PRINTFORMW %ANAME(对象)%坐在少女旁边后、少女牵着%ANAME(对象)%的手并看着%ANAME(对象)%
+			CALL TUTOR_COURSE(对象)
+			PRINTFORML
+			PRINTFORML 「那个、老师…。」
+			PRINTFORML 授课结束后少女开口了
+			PRINTFORMW %ANAME(对象)%隐隐约约感觉到她好像想说什么、目不转睛地看着少女并等待下一句话
+			PRINTFORML 「那个…我…喜欢、老师…。」
+			PRINTFORMW 我早知道、虽然想这么说但还是忍住了
+			PRINTFORML 「每次一想起老师、胸口的跳动就停不下来…晚上也睡不着…。」
+			PRINTFORMW 少女眼神微微湿润气息荒乱紧紧地抱着%ANAME(对象)%
+			PRINTFORML 「请不要觉得我任性…老师…。」
+			PRINTFORML 「但是、已经、我…我……。」
+			PRINTFORMW 少女用难受的表情看着%ANAME(对象)%
+			IF IS_MALE(对象)
+				PRINTFORML 再让少女继续说下去就不是男人了
+			ELSE
+				PRINTFORML 不能再让少女继续说下去了
+			ENDIF
+			PRINTFORMW 无论是接受还是拒绝都应该好好清楚地说出来
+			PRINTFORMW 怎么办？
+			CALL ASK_YN("抱到怀里", "什么都不做")
+			IF RESULT == 1
+				PRINTFORML 果然这样的关系不可以再继续下去
+				PRINTFORMW %ANAME(对象)%将少女推开、断然拒绝了
+				PRINTFORML 「老师…。」
+				PRINTFORML 少女的表情像是快要放声大哭
+				PRINTFORMW 看见这个表情后心中过意不去的%ANAME(对象)%、背向少女依依不舍的视线如逃跑一样跑出住宅
+				PRINTFORML …变成这样的话、应该不能再见那个少女了吧
+				IF IS_MALE(对象)
+					PRINTFORML 不如说放任少女到这种地步自己都是随便的男人吗
+				ELSE
+					PRINTFORML 不如说放任少女到这种地步的自己是任性的人吗
+				ENDIF
+				PRINTFORMW %ANAME(对象)%就这样自我责备着沉重地回去
+				PRINTFORML ・
+				PRINTFORML ・
+				PRINTFORMW ・
+				PRINTFORML 在此之后%ANAME(对象)%没有再见到少女
+				PRINTFORML 偶然会在意想不到的时候想起少女
+				PRINTFORML 在脑袋中的残余印象并不是少女的笑容
+				PRINTFORMW 而是少女最后的泣颜………
+				DVAR:家庭教师_发生フラグ = -1
+			ELSE
+				PRINTFORML %ANAME(对象)%一言不发将少女抱到怀里
+				PRINTFORMW 「啊…。」
+				PRINTFORML 被抱着的少女在%ANAME(对象)%胸口前轻轻地吐息
+				PRINTFORMW 当抱着这个柔软的身体时少女的心跳传过来了
+				PRINTFORML 紧抱着一阵间后、与少女分开并相互注视着
+				PRINTFORML 「老师…。」
+				PRINTFORMW 双眼湿润的少女微笑地看着%ANAME(对象)%
+				PRINTFORMW %ANAME(对象)%温柔地抱起少女、走向寝室
+				PRINTFORML
+				PRINTFORML 与少女一起坐在床上、紧紧相拥同时接吻
+				PRINTFORML 重复多次接吻后、少女的气息逐渐慌乱
+				PRINTFORML 「走到这步真是抱歉。啊…真是非常、羞耻。」
+				PRINTFORMW 少女满脸通红、身体很害羞般震颤
+				PRINTFORML %ANAME(对象)%温柔地抚摸少女的头、让她冷静下来的同时将她脱得一丝不挂
+				PRINTFORML 很快少女的肢体毫无遮掩地在你面前、就像雪一样光滑的白晢肌肤以及长得均整的美丽身体进入你的目光
+				PRINTFORML 「不要、别这样看着我…老师。」
+				PRINTFORMW 在害羞得用手遮住脸的少女耳边说『你真美』时、这次少女已经害羞得满脸通红了
+				PRINTFORML %ANAME(对象)%也贴了自己的衣服并将少女抱到怀里、慢慢地伸出手指
+				PRINTFORML 为了让因紧张而僵硬下来的少女放松、尽量温柔地抚摸少女的身体
+				PRINTFORML 「嗯…啊、啊啊…嗯…呼嗯…。」
+				PRINTFORMW 慢慢地少女的身体开始放松、并禁不住开始喘着大气
+				PRINTFORML 让少女张开双腿并用手指轻轻划过私处时、身体像吓一跳般弹起来
+				PRINTFORML 有着美丽的粉红色的私处虽然仍然紧闭着、但慢慢地渗出少量爱液了
+				PRINTFORML %ANAME(对象)%温柔地让少女躺下来、将勃起到极限的肉棒放到少女的裂缝上
+				PRINTFORML 「啊…。」
+				PRINTFORMW 气息慌乱的少女目不转睛地看着%ANAME(对象)%的肉棒
+				PRINTFORML 就这样压在少女上面温柔地抚摸少女的脸颊、少女带着湿润的眼神轻轻地点头
+				PRINTFORML 将肉棒对准紧闭着的裂缝、慢慢地沈下腰
+				PRINTFORML 「啊嗯！唔～！咕…嗯唔！」
+				PRINTFORMW  在感受到刺破处女膜的触感同时，身体震颤着的少女发出呻吟声
+				PRINTFORML 肉棒插入到一半时暂时停止动腰，窃视着少女的样子
+				PRINTFORML 少女虽然气息慌乱流着眼泪但仍然对%ANAME(对象)%微微一笑
+				PRINTFORML 如同担心她一样轻轻亲吻少女后， 为了扩张紧凑的阴道再度沈下腰
+				PRINTFORMW 「唔、嗯！啊啊 啊…嗯、老、、老师…！」
+				PRINTFORML 整根肉棒插进去后， 紧抱并亲吻流着眼泪震颤着的少女
+				PRINTFORML 「嗯…啊…好、厉害的…压迫感、…老师…。」
+				PRINTFORML 「嗯、我没事、的。欸嘿嘿…老师、全部、进来了…。」
+				PRINTFORMW 抚摸看起来很痛苦的少女的头安慰她，少女扑簌落泪并开心地笑着
+				PRINTFORML 用手支撑着上半身的姿势，慢慢地用肉棒进出紧凑的阴道
+				PRINTFORML 少女虽然痛苦呻吟，但双手双脚用力抱紧着%ANAME(对象)%
+				PRINTFORML 慢慢地扭腰时少女似乎习惯了， 开始大口大口娇喘吐出甘甜的气息
+				PRINTFORML 「啊、啊！啊啊！啊啊！老师、老师…！」
+				PRINTFORMW 少女流着眼泪用苦闷的眼神看着%ANAME(对象)%，身体震颤着的同时如同撒娇般这样叫着
+				PRINTFORML 肉棒在紧绷的阴道紧缠下%ANAME(对象)%同样都接近极限
+				PRINTFORML 将躺在床上的少女抱到怀里，舌头相互缠绕的同时慢慢加快扭腰
+				PRINTFORMW 一沈下腰少女发出混杂着呻吟声的娇喘，痉挛的同时全身紧紧抱着%ANAME(对象)%
+				PRINTFORML 不久后到达了极限的%ANAME(对象)%将肉棒插入少女最深处， 身体震抖着释放大量的精液
+				PRINTFORML 「唔！啊 啊啊啊、啊啊…！」
+				PRINTFORML 少女一边承受膣内射精 感受着由下腹传来的热，一边紧抱着%ANAME(对象)%
+				PRINTFORMW 同时射精中的肉棒被收缩着的阴道刺激，%ANAME(对象)% 因意料之外的快感漏出了呻吟声
+				PRINTFORML 不久后射精结束，%ANAME(对象)%呼出一大口气将肉棒拔出
+				PRINTFORML  作为纯洁证明的血以及大量黏糊糊的精液从少女的私处流出
+				PRINTFORMW 已经没有力气的少女横躺在床上气喘呼呼的同时， 甜蜜地看着从自己私处溢出的体液
+				PRINTFORML
+				PRINTFORML 再被黄昏的太阳照耀着的庭院上，%ANAME(对象)% 和少女并肩而行，走向通往大门的路
+				PRINTFORML  不知怎么总感觉非常地羞耻， 甚至不敢与少女对视一言不发地走着
+				PRINTFORMW 而少女也和这边一样， 除了不时偸看%ANAME(对象)%一眼， 没有多说什么
+				PRINTFORML 好不容易走到大门时%ANAME(对象)%停下脚步， 吸了一口气后望向少女的脸庞
+				PRINTFORML 微微脸红的少女亦都目不转睛地看着%ANAME(对象)%的双眼
+				PRINTFORMW 少女好像想说点什么地张开小嘴， 又好像很害羞地合上小嘴低头
+				PRINTFORML 这样的少女令人忍不住感到可爱，%ANAME(对象)%走近少女， 温柔抱到怀里并接吻
+				PRINTFORMW 热情的亲吻结束后嘴唇分开，少女恍惚地看着%ANAME(对象)%
+				PRINTFORML 「老师…请下次、 能早一点过来吗？约定…好了。」
+				PRINTFORML 一边摸着少女的头一边告诉她一定会来后， 少女满面笑容了
+				PRINTFORMW %ANAME(对象)%一边回忆着少女的体温和气味，一边离开住宅
+				DVAR:家庭教师_授业实施回数 ++
+			ENDIF
+			;MONEY += 4000
+			CALL ADD_MONEY((4000))
+			PRINTFORMW 收到了报酬4000金
+		;8回目、调教
+		CASE 6
+			PRINTFORML 「你好、老师。」
+			PRINTFORMW 进入住宅后， 少女像平时一样用愉快的笑容欢迎你
+			PRINTFORML 看到少女的脸后就想起上一次的事，不知不觉间害羞避开了视线
+			PRINTFORML 偸看少女时、 少女都一样满脸通红害羞得扭扭拧拧
+			PRINTFORMW 羞耻感令二人沉默一言不发
+			PRINTFORML %ANAME(对象)% 为了改变气氛故意假咳一声
+			PRINTFORMW 少女看见后偸偸窃笑、%ANAME(对象)% 看见后都不知不觉跟着一起笑
+			CALL TUTOR_COURSE(对象)
+			PRINTFORML
+			PRINTFORML 授课结束时、少女一言不发地拉一拉%ANAME(对象)%的上衣
+			PRINTFORML 少女微微水润的眼睛仰视着这边
+			PRINTFORMW %ANAME(对象)%轻轻地抚摸少女的头，一起走进寝室
+			PRINTFORML
+			PRINTFORML 「啊、老师…嗯…。」
+			PRINTFORMW 温柔地爱抚少女一丝不挂的全身，少女身体震颤发出苦闷的呻吟声
+			PRINTFORML 「老师、啊…已、已经…嗯嗯！老师…。」
+			PRINTFORML 少女虽然多少有点害羞， 但比起上一次更加积极地向%ANAME(对象)%索求着
+			PRINTFORMW 接吻后温柔地插入，艳丽的身体弓起来漏出甘甜的吐息
+			PRINTFORML 「哈啊、啊…嗯…老师满满的…。」
+			PRINTFORML 「完全、不痛…嗯、是…谢谢你…啾。」
+			PRINTFORMW 因担心少女儿缓慢地动腰，少女发出妖艳的声音刺激着%ANAME(对象)%的色欲
+			PRINTFORML 「啊！啊！啊啊 啊、啊嗯！好激烈、啊！哈啊！」
+			PRINTFORML 「啊、老师！老师！啊 啊 啊啊！有什么、要来了！啊！啊啊啊啊啊啊啊！」
+			PRINTFORMW 进一步沈下腰激烈地欺负阴道深处，少女发出大大的娇声后仰着高潮了
+			PRINTFORML 初次高潮的冲击令少女的身体哆嗦震颤着，在%ANAME(对象)%面前露出放荡的表情
+			PRINTFORMW 这个可爱的表情令%ANAME(对象)%无法再忍耐， 无数无数次陶醉地在少女的身体里注入精液
+			PRINTFORML
+			PRINTFORMW 做了无数次后， 与少女做下次再来的约定后离开了
+			DVAR:家庭教师_授业实施回数 ++
+			;MONEY += 4000
+			CALL ADD_MONEY((4000))
+			PRINTFORMW 收到了报酬4000金
+		;9回目、更に调教
+		CASE 7
+			PRINTFORMW 「 哎呀哎呀！%ANAME(对象)%君、 今日也辛苦你了！」
+			PRINTFORML 在住宅遇上住宅的屋主了
+			PRINTFORMW 被搭话后吓了一跳但仍然保持冷静打招呼
+			PRINTFORML 「啊没什么、这是你来了后女儿比以前更加开朗了、我很感谢你呀、哈哈哈哈！」
+			PRINTFORMW 看来他非常信任我 、有点难过
+			PRINTFORML 「对了、 今日预定会出远门。可以的话请你陪我的女儿久一点吧？」
+			PRINTFORML 听了详细情况后好像直到明天早上都不会回来
+			PRINTFORMW %ANAME(对象)%表示了解后男人放心地离开了
+			PRINTFORML
+			PRINTFORML 「啊、老师…啊啊！啊！啊啊！」
+			PRINTFORML 让少女四肢着床，从后面捉住腰粗暴地用肉棒抽插，少女发出妩媚的叫聱
+			PRINTFORML 每当肉棒插到最深处时，少女身体都会震颤着紧缠着肉棒
+			PRINTFORML 忍耐不住射出第一发后少女露出恍惚的表情身体后仰着高潮了
+			PRINTFORMW 呼了一口气将肉棒拔出后少女靠近你并将你推倒
+			PRINTFORML 「老师…今次、由我来…做…嗯、嗯嗯…。」
+			PRINTFORML 少女坐在%ANAME(对象)%身上， 气色荒乱地将裂缝贴近肉棒，慢慢沈下腰
+			PRINTFORML 肉棒被吞噬的同时少女大口娇喘，身体晃动着
+			PRINTFORML 少女深深地用下面吞下肉棒同时对%ANAME(对象)%说着爱的话语并陶醉地摇动着腰
+			PRINTFORMW %ANAME(对象)%一边欣赏少女摇动着的美丽身体一边品味着肉棒感受到的快乐
+			PRINTFORML 「啊 啊啊、嗯！老师的鸡鸡、啊！…变大了、嗯呼…。」
+			PRINTFORML 少女抚摸下腹部用恍惚的表情看着%ANAME(对象)%
+			PRINTFORMW 为了回应少女的心情用肉棒向上突刺，少女发出妩媚的叫聱震颤着身体
+			PRINTFORML
+			PRINTFORMW 结果那日在少女的请求下一整晚都在做爱
+			DVAR:家庭教师_授业实施回数 ++
+			;MONEY += 4000
+			CALL ADD_MONEY((4000))
+			PRINTFORMW 收到了报酬4000金
+		;10回目、爱人にする
+		CASE 8
+			PRINTFORML 「老师…老师…啊 啊啊、啊！嗯嗯！」
+			PRINTFORML 向倒在床上的少女激烈地摇动着腰
+			PRINTFORML 每次冲刺少女身体都会震颤着，同时阴道蠕动给予肉棒更强烈的刺激
+			PRINTFORMW 肉棒被完全紧缠的快乐令%ANAME(对象)%忍耐不住快要射精了
+			PRINTFORML 「噫噫、老师…！要去、要去了！啊、啊啊！老师…！」
+			PRINTFORML 少女流泪接受着快感同时张开双手索求着%ANAME(对象)%
+			PRINTFORML 已经到达忍耐极限的你倒进少女怀里激烈地缠绕着舌头
+			PRINTFORML 「嗯！嗯嗯、啾、啊、啊啊！嗯！啊啊！老师、啾啾噗…啊啊！」
+			PRINTFORMW 如同融为一体的热情性爱令身心变得溶化同时迎来高潮
+			PRINTFORML
+			PRINTFORML 「哈啊…哈啊…老师、今日都、好厉害呀…。」
+			PRINTFORML 做了无数次后，二人在床上依偎在一起
+			PRINTFORMW 少女抱着%ANAME(对象)%的手臂幸福地微笑
+			PRINTFORML 靠近这个可爱的表情温柔地接吻
+			PRINTFORMW 「嗯、嗯嗯、啾…哈啊…最喜欢、老师…。」
+			PRINTFORML 嘴唇分开，少女用手抱着%ANAME(对象)%的头并目不转睛地看着
+			PRINTFORML 「老师…？」
+			PRINTFORMW 「我、真的，最喜欢老师了。真的…。老师如果可以的话、今后都、一直…」
+			PRINTFORMW 听到这，%ANAME(对象)%用手指碰少女的嘴不让她说下去
+			PRINTFORMW %ANAME(对象)%紧抱着少女并脸对脸，打算说话
+			PRINTFORMW 少女在一瞬间露出惊讶的表情，轻轻点头等待着
+			PRINTFORML
+			PRINTFORML 『我爱你。以后都想一直跟你在一起。』
+			PRINTFORMW
+			PRINTFORMW 看着少女的双瞳坚定地说道
+			PRINTFORML 少女听到后喜极而泣，轻轻点头
+			PRINTFORMW 「是。老师…以后都请、多多指教了…。」
+			PRINTFORMW 将撒娇般靠近过来的少女紧紧抱着，热情地接吻
+			DVAR:家庭教师_逢瀬フラグ = 1
+			;MONEY += 4000
+			CALL ADD_MONEY((4000))
+			PRINTFORMW 收到了报酬4000金
+			PRINTFORMW 贵族的女儿成为了%ANAME(对象)%的爱人
+	ENDSELECT
+ENDIF
+
+RETURN 1
+
+;---------------------------------------------------------------------------------
+;授业内容
+;---------------------------------------------------------------------------------
+@TUTOR_COURSE(ARG:0)
+
+PRINTFORMW 要谈些什么？
+CALL ASK_MULTI("战争话题", "数学话题", "政治话题")
+IF RESULT == 0
+	PRINTFORMW 谈论了关于战争的话题
+	PRINTFORMW ………
+	IF ABL:(ARG:0):武斗 * (RAND:5 + 1) >= 20 * (RAND:5 + 1)
+		PRINTFORMW 「很有趣的话题、老师。」
+		PRINTFORMW 看来她很喜欢这个话题
+		CALL PRINT_ADD_EXP(ARG:0, "武斗经验值",RAND:70 + 10, 1)
+		SIF DVAR:家庭教师_お气に入りID == 0 && HAS_PENIS(ARG:0)
+			DVAR:家庭教师_お气に入りID = GET_ID(ARG:0)
+	ELSE
+		PRINTFORMW 「嗯ー、有点艰深啊。」
+		PRINTFORMW 看来下次还是用其他话题比较好
+	ENDIF
+ELSEIF RESULT == 1
+	PRINTFORMW 谈论了关于数学的话题
+	PRINTFORMW ………
+	IF ABL:(ARG:0):知略 * (RAND:5 + 1) >= 20 * (RAND:5 + 1)
+		PRINTFORMW 「很有趣的话题、老师。」
+		PRINTFORMW 看来她很喜欢这个话题
+		CALL PRINT_ADD_EXP(ARG:0, "知略经验值",RAND:70 + 10, 1)
+		SIF DVAR:家庭教师_お气に入りID == 0 && HAS_PENIS(ARG:0)
+			DVAR:家庭教师_お气に入りID = GET_ID(ARG:0)
+	ELSE
+		PRINTFORMW 「嗯ー、有点艰深啊。」
+		PRINTFORMW 看来下次还是用其他话题比较好
+	ENDIF
+ELSE
+	PRINTFORMW 谈论了关于政治的话题
+	PRINTFORMW ………
+	IF ABL:(ARG:0):政治 * (RAND:5 + 1) >= 20 * (RAND:5 + 1)
+		PRINTFORMW 「很有趣的话题、老师。」
+		PRINTFORMW 看来她很喜欢这个话题
+		CALL PRINT_ADD_EXP(ARG:0, "政治经验值",RAND:70 + 10, 1)
+		SIF DVAR:家庭教师_お气に入りID == 0 && HAS_PENIS(ARG:0)
+			DVAR:家庭教师_お气に入りID = GET_ID(ARG:0)
+	ELSE
+		PRINTFORMW 「嗯ー、有点艰深啊。」
+		PRINTFORMW 看来下次还是用其他话题比较好
+	ENDIF
+ENDIF
+CALL TRAIN_AUTO_ABLUP(ARG:0)
+RETURN 1

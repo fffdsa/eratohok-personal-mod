@@ -1,0 +1,64 @@
+﻿;-------------------------------------------------
+;■特殊势力に关する变数と定数
+;-------------------------------------------------
+;特殊势力数の最大数
+#DIM CONST MAX_SP_COUNTRY = 8
+
+;调教で堕ちるまでの期间
+#DIM CONST TRAIN_FALLEN_TERM = 2, 4, 5, 7
+
+;泛用的な定数割り当て
+;陷落素质（ビット管理）もこれで管理するため、0番をダミーにしておかないとちょっとマズい
+#DIM CONST 特殊势力_ダミー = 0
+#DIM CONST 特殊势力_野盗 = 1
+#DIM CONST 特殊势力_ホフゴブリン = 2
+#DIM CONST 特殊势力_外来人 = 3
+#DIM CONST 特殊势力_触手 = 4
+#DIM CONST 特殊势力_自警团 = 5
+#DIM CONST 特殊势力_サキュバス = 6
+#DIM CONST 特殊势力_狂信者 = 7
+#DIM CONST SP_COUNTRY_ID = -1, 300, 301, 302, 303, 304, 305, 306
+
+#DIM CONST SKILL_SP_COUNTRY_NO = 10000, 10001, 10002, 10003, 10004, 10005, 10006, 10007
+
+;特殊势力が蜂起するまでのクールタイム
+#DIM SAVEDATA SP_COUNTRY_RISE_COOLTIME
+
+;强さ 0~5 0なら出现无し
+#DIM SAVEDATA SP_COUNTRY_RANK, MAX_SP_COUNTRY
+
+;特殊势力の性别
+#DIM SAVEDATA SP_COUNTRY_GENDER, MAX_SP_COUNTRY
+
+;名前をどれにしたか 0势力名 1固有名 2ランダム, 3手入力
+#DIM SAVEDATA SP_COUNTRY_BOSSNAME, MAX_SP_COUNTRY
+
+;手入力时の名前
+#DIMS SAVEDATA SP_COUNTRY_BOSSNAME_LAST_NAME, MAX_SP_COUNTRY
+#DIMS SAVEDATA SP_COUNTRY_BOSSNAME_FIRST_NAME, MAX_SP_COUNTRY
+
+;出现したか 0未出现 1出现济み 2灭んだ
+#DIM SAVEDATA SP_COUNTRY_APPEARED, MAX_SP_COUNTRY
+
+;特殊势力スタートでどれを选んだか
+#DIM SAVEDATA SP_COUNTRY_START, MAX_SP_COUNTRY
+#DIM SP_COUNTRY_START_CHANGE_BOSS
+;陷落
+#DIM SAVEDATA CHARADATA SP_TRAIN_COUNT, MAX_SP_COUNTRY
+
+;特殊势力が初期から蜂起するか
+#DIM SAVEDATA SP_COUNTRY_INITIAL_RISE, MAX_SP_COUNTRY
+
+;野盗の最初の蜂起で都市を夺うか
+#DIM SAVEDATA BANDIT_HAS_INITIAL_CITIES
+
+#DIM CONST 特殊势力スタート_士官 = 1
+#DIM CONST 特殊势力スタート_奴隶 = 2
+#DIM CONST 特殊势力スタート_捕虏 = 3
+#DIM CONST 特殊势力スタート_君主 = 4
+
+#DIMS CONST SP_COUNTRY_NAME = "", "土匪", "哥布林", "外来人", "触手", "自警团", "梦魔", "狂信者"
+#DIMS CONST SP_COUNTRY_NAME_ENG = "", "BANDIT", "GOBLIN", "GAIRAI", "TENTACLE", "VIGILANTE", "SUCCUBUS", "CULTIST"
+#DIMS CONST SP_FALLEN_TALENT_NAME = "", "土匪的性奴隶", "哥布林的肉便器", "实验动物", "被触手寄生", "自警团员", "淫魔", "狂信者"
+
+

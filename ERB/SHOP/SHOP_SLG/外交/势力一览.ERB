@@ -1,0 +1,1021 @@
+﻿;-------------------------------------------------
+;势力一览（34c 样张）：主控与骨架
+;五页各一子文件：势力一览_1_总览 … _5_附属，列位与格数照 34c 约束表
+;本屏按钮码（独立 0-999，不借其它屏号段）：
+;  0 返回 / 1-5 页签 / 6 上页 / 7 下页 / 8 过滤 / 9 在野武将 / 10 关系一览
+;  11-30 表头排序（11+列号，列从 0 起）
+;  100+势力 点势力（开势力详细） / 200+势力 点君主（开人物详情）
+;-------------------------------------------------
+@势力一览
+#DIM FIRST_LINE
+#DIM 我方
+#DIM 页
+#DIM 可见
+#DIM 总页
+#DIM 行
+#DIM 序号
+#DIM 势力
+#DIM 对象
+#DIM 遍历
+#DIM 计
+#DIM 列
+
+势力一览_视角 = 0
+VARSET 势力一览_关系选列, 0
+VARSET 势力一览_关系选行, 0
+我方 = 势力一览_我方()
+CALL TMP_CREATE_COUNTRY_BOSS_MAP
+CALL TMP_CREATE_IS_FREE_MAP
+CALL TMP_CREATE_RECRUIT_BASE_MAP
+;三国力比（外交页）+ 建筑数/状态，进屏建一次
+CALL TMP_CREATE_SUM_SOLDIER_MAP
+CALL TMP_CREATE_SUM_ECONOMY_MAP
+CALL TMP_CREATE_POLITICS_POWER_MAP
+CALL 势力信息_预取(我方, 0, 1)
+;外交方针：进入本屏时为所有现存势力补落定，避免未点开的势力方针显示通常
+FOR 遍历, 1, MAX_COUNTRY
+	IF IS_COUNTRY(遍历)
+		CALL 初始化外交倾向(遍历)
+	ENDIF
+NEXT
+IF 势力一览_页签 < 1 || 势力一览_页签 > 5
+	势力一览_页签 = 1
+ENDIF
+页 = 势力一览_页
+IF 页 < 0
+	页 = 0
+ENDIF
+CALL 势力一览_重排
+
+;进屏先清掉上一屏（本屏比商店帧矮，不清会留残影）
+REDRAW 0
+CLEARLINE LINECOUNT
+
+$REDRAW_LOOP
+REDRAW 0
+FIRST_LINE = LINECOUNT
+可见 = 势力一览_可见数()
+总页 = (可见 - 1) / 势力一览_每页 + 1
+IF 总页 < 1
+	总页 = 1
+ENDIF
+IF 页 > 总页 - 1
+	页 = 总页 - 1
+ENDIF
+势力一览_页 = 页
+
+;---- 外框与版头 ----
+PRINTL +==========================================================================================================================================+
+PRINTFORM |
+CALL 势力一览_版头(势力一览_页签)
+PRINTL
+PRINTL +------------------------------------------------------------------------------------------------------------------------------------------+
+
+;---- 表头：整行按钮，点即排序 ----
+CALL 势力一览_表头(势力一览_页签)
+
+;---- 表体：固定 20 行，不足补空行 ----
+FOR 行, 0, 势力一览_每页
+	序号 = 页 * 势力一览_每页 + 行
+	IF 序号 < 可见
+		势力 = 势力一览_可见势力(序号)
+		CALL 势力一览_行(势力一览_页签, 势力, 序号 + 1)
+	ELSE
+		PRINTFORM |
+		PRINTFORM %TOSTR_SPACE(139)%
+		PRINTL
+	ENDIF
+NEXT
+
+;---- 翻页行（S22/S23）----
+CALL 势力一览_行起
+CALL 势力一览_到左("", 16)
+CALL 势力一览_名钮("[97]上一页", 10, 6, -1)
+CALL 势力一览_到左("第" + TOSTR(页 + 1) + "页/共" + TOSTR(总页) + "页", 32)
+CALL 势力一览_到左("每页[" + TOSTR(势力一览_每页) + "]行", 45)
+CALL 势力一览_到左("", 61)
+CALL 势力一览_名钮("[98]下一页", 10, 7, -1)
+PRINTL
+;---- 合计行（外交页，34c 组织/附属同款）----
+IF 势力一览_页签 == 4
+	PRINTFORM |
+	PRINTFORM  合计 交战 {势力详细_关系计数(我方, 0)}   停战 {势力详细_关系计数(我方, 1)}   同盟 {势力详细_关系计数(我方, 3)}   附属国 {势力详细_关系计数(我方, 6)}   阵营 {势力详细_关系计数(我方, 4)}
+	PRINTL
+ENDIF
+PRINTL +------------------------------------------------------------------------------------------------------------------------------------------+
+
+;---- 页签行（S24）----
+CALL 势力一览_行起
+CALL 势力一览_到左("", 5)
+CALL 势力一览_名钮("[1] 总览", 8, 1, -1)
+CALL 势力一览_到左("", 18)
+CALL 势力一览_名钮("[2] 经济", 8, 2, -1)
+CALL 势力一览_到左("", 31)
+CALL 势力一览_名钮("[3] 军事", 8, 3, -1)
+CALL 势力一览_到左("", 44)
+CALL 势力一览_名钮("[4] 组织", 8, 4, -1)
+CALL 势力一览_到左("", 57)
+CALL 势力一览_名钮("[5] 附属", 8, 5, -1)
+PRINTL
+
+;---- 出口行（S25）----
+CALL 势力一览_行起
+CALL 势力一览_到左("", 5)
+CALL 势力一览_名钮("[99]返回", 9, 0, -1)
+CALL 势力一览_到左("", 18)
+CALL 势力一览_名钮("[96]过滤", 9, 8, -1)
+CALL 势力一览_到左("", 111)
+CALL 势力一览_名钮("[11]在野武将", 11, 9, -1)
+CALL 势力一览_到左("", 126)
+CALL 势力一览_名钮("[12] 关系一览", 13, 10, -1)
+PRINTL
+PRINTL +==========================================================================================================================================+
+REDRAW 1
+
+$INPUT_LOOP
+INPUT
+IF RESULT == 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RETURN 0
+ELSEIF RESULT >= 1 && RESULT <= 5
+	IF RESULT != 势力一览_页签
+		势力一览_页签 = RESULT
+		页 = 0
+		势力一览_页 = 0
+		势力一览_排序列 = -1
+		势力一览_排序降 = 0
+		CALL 势力一览_重排
+	ENDIF
+ELSEIF RESULT == 6
+	页 --
+	IF 页 < 0
+		页 = 总页 - 1
+	ENDIF
+	势力一览_页 = 页
+ELSEIF RESULT == 7
+	页 ++
+	IF 页 > 总页 - 1
+		页 = 0
+	ENDIF
+	势力一览_页 = 页
+ELSEIF RESULT == 8
+	CALL 势力过滤_设定(200)
+	CALL 势力信息_预取(我方, 0, 1)
+	CALL 势力一览_重排
+ELSEIF RESULT == 9
+	CALL 势力一览_在野武将
+	CLEARLINE LINECOUNT
+ELSEIF RESULT == 10
+	CALL 势力一览_关系一览
+	CLEARLINE LINECOUNT
+ELSEIF RESULT >= 11 && RESULT <= 30
+	列 = RESULT - 11
+	IF 势力一览_排序列 == 列
+		势力一览_排序降 = 1 - 势力一览_排序降
+	ELSE
+		势力一览_排序列 = 列
+		势力一览_排序降 = 0
+	ENDIF
+	CALL 势力一览_重排
+	页 = 0
+	势力一览_页 = 0
+ELSEIF RESULT >= 100 && RESULT < 100 + MAX_COUNTRY
+	对象 = RESULT - 100
+	IF IS_COUNTRY(对象)
+		势力一览_视角 = 对象
+		页 = 0
+		势力一览_页 = 0
+		CALL 势力信息_预取(势力一览_我方(), 0, 1)
+		CALL 势力一览_重排
+	ENDIF
+ELSEIF RESULT >= 400 && RESULT < 400 + MAX_COUNTRY
+	对象 = RESULT - 400
+	IF IS_COUNTRY(对象)
+		CALL SHOW_COUNTRY_INFO(对象)
+	ENDIF
+ELSEIF RESULT >= 200 && RESULT < 200 + MAX_COUNTRY
+	;君主：从势力号反查君主，避免把 3000 段角色号带进本屏号段
+	对象 = GET_COUNTRY_BOSS(RESULT - 200)
+	IF 对象 >= 0 && CFLAG:对象:所属 > 0
+		VARSET SHOP_CHARA_LIST, -1
+		计 = 0
+		FOR 遍历, 0, CHARANUM
+			IF CFLAG:遍历:所属 == CFLAG:对象:所属
+				SHOP_CHARA_LIST:(计) = 遍历
+				计 ++
+			ENDIF
+		NEXT
+		CALL SHOW_INFO_WITH_UI(对象, 1)
+	ENDIF
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO REDRAW_LOOP
+
+;-------------------------------------------------
+;版头文字
+;-------------------------------------------------
+@势力一览_版头(页签)
+#DIM 页签
+SELECTCASE 页签
+CASE 1
+	PRINTFORM 势力一览 · 总览
+CASE 2
+	PRINTFORM 势力一览 · 经济
+CASE 3
+	PRINTFORM 势力一览 · 军事
+CASE 4
+	PRINTFORM 势力一览 · 外交
+CASEELSE
+	PRINTFORM 势力一览 · 附属
+ENDSELECT
+RETURN
+
+;-------------------------------------------------
+;表头 / 行：按页签转给子页
+;-------------------------------------------------
+@势力一览_表头(页签)
+#DIM 页签
+SELECTCASE 页签
+CASE 1
+	CALL 势力一览_表头1
+CASE 2
+	CALL 势力一览_表头2
+CASE 3
+	CALL 势力一览_表头3
+CASE 4
+	CALL 势力一览_表头4
+CASEELSE
+	CALL 势力一览_表头5
+ENDSELECT
+RETURN
+
+@势力一览_行(页签, 势力, 序号)
+#DIM 页签
+#DIM 势力
+#DIM 序号
+SELECTCASE 页签
+CASE 1
+	CALL 势力一览_行1(势力, 序号)
+CASE 2
+	CALL 势力一览_行2(势力, 序号)
+CASE 3
+	CALL 势力一览_行3(势力, 序号)
+CASE 4
+	CALL 势力一览_行4(势力, 序号)
+CASEELSE
+	CALL 势力一览_行5(势力, 序号)
+ENDSELECT
+RETURN
+
+;-------------------------------------------------
+;排序：插入排序 势力一览_序
+;-------------------------------------------------
+@势力一览_重排
+#DIM 序
+#DIM 甲
+#DIM 乙
+#DIM 值
+FOR 序, 0, 势力行_数
+	势力一览_序:(序) = 序
+NEXT
+FOR 甲, 1, 势力行_数
+	值 = 势力一览_序:(甲)
+	乙 = 甲 - 1
+	WHILE 乙 >= 0 && 势力一览_应前(势力一览_序:(乙), 值)
+		势力一览_序:(乙 + 1) = 势力一览_序:(乙)
+		乙 --
+	WEND
+	势力一览_序:(乙 + 1) = 值
+NEXT
+RETURN
+
+@势力一览_应前(甲行, 乙行)
+#FUNCTION
+#DIM 甲行
+#DIM 乙行
+#DIM 甲势力
+#DIM 乙势力
+#DIM 甲键
+#DIM 乙键
+甲势力 = 势力行_编号:(甲行)
+乙势力 = 势力行_编号:(乙行)
+IF 势力一览_排序列 < 0
+	RETURNF 0
+ENDIF
+甲键 = 势力一览_键(甲势力, 势力一览_排序列)
+乙键 = 势力一览_键(乙势力, 势力一览_排序列)
+IF 势力一览_排序降
+	IF 甲键 < 乙键
+		RETURNF 1
+	ELSEIF 甲键 > 乙键
+		RETURNF 0
+	ENDIF
+ELSE
+	IF 甲键 > 乙键
+		RETURNF 1
+	ELSEIF 甲键 < 乙键
+		RETURNF 0
+	ENDIF
+ENDIF
+RETURNF 甲势力 > 乙势力
+
+;列 → 排序键（按各页表头的列序）
+;态度列没有数值口，按好感排（态度由好感/敌对推导）
+@势力一览_键(势力, 列)
+#FUNCTION
+#DIM 势力
+#DIM 列
+#DIM 我方
+#DIM 同盟
+#DIM 宗主
+我方 = 势力一览_我方()
+SELECTCASE 势力一览_页签
+CASE 1
+	SELECTCASE 列
+	CASE 0, 1
+		RETURNF 势力
+	CASE 2
+		RETURNF GET_COUNTRY_BOSS(势力)
+	CASE 3
+		RETURNF GET_FAVOR(我方, 势力)
+	CASE 4
+		RETURNF 势力信息_敌对(我方, 势力)
+	CASE 5
+		RETURNF GET_RELATION(我方, 势力)
+	CASE 6
+		RETURNF COUNTRY_AI_DIPLO:(势力)
+	CASE 7
+		RETURNF COUNTRY_AI_TYPE:(势力)
+	CASE 8
+		RETURNF GET_SUM_ECONOMY(势力)
+	CASE 9
+		RETURNF GET_SUM_SOLDIER(势力)
+	CASE 10
+		RETURNF GET_OWN_CITY(势力)
+	CASE 11
+		RETURNF GET_COMMANDER_NUM(势力)
+	CASE 12
+		RETURNF 势力信息_高星(势力, 7)
+	CASE 13
+		RETURNF GET_FAVOR(我方, 势力)
+	CASE 14
+		RETURNF TMP_COUNTRY_IS_NEIBORING:(我方):(势力)
+	ENDSELECT
+CASE 2
+	SELECTCASE 列
+	CASE 0, 1
+		RETURNF 势力
+	CASE 2
+		RETURNF GET_COUNTRY_BOSS(势力)
+	CASE 3
+		RETURNF GET_SUM_ECONOMY(势力)
+	CASE 4
+		RETURNF MONEY:(势力)
+	CASE 5
+		RETURNF GET_OWN_CITY(势力)
+	CASE 6
+		RETURNF 势力详细_建筑合计(势力)
+	ENDSELECT
+CASE 3
+	SELECTCASE 列
+	CASE 0, 1
+		RETURNF 势力
+	CASE 2
+		RETURNF GET_COUNTRY_BOSS(势力)
+	CASE 3
+		RETURNF GET_SUM_SOLDIER(势力)
+	CASE 4
+		RETURNF COUNTRY_SOLDIER:(势力)
+	CASE 5
+		RETURNF GET_RECRUIT_LIMIT(势力)
+	CASE 6
+		RETURNF MAX(GET_SUM_SOLDIER(势力) - COUNTRY_SOLDIER:(势力) - GET_SUM_GUARD(势力), 0)
+	CASE 7
+		RETURNF GET_SUM_GUARD(势力)
+	CASE 8
+		RETURNF GET_COMMANDER_NUM(势力)
+	CASE 9
+		RETURNF 势力信息_高星(势力, 7)
+	ENDSELECT
+CASE 4
+	SELECTCASE 列
+	CASE 0, 1
+		RETURNF 势力
+	CASE 2
+		RETURNF GET_COUNTRY_BOSS(势力)
+	CASE 3
+		RETURNF GET_FAVOR(我方, 势力)
+	CASE 4
+		RETURNF 势力信息_敌对(我方, 势力)
+	CASE 5
+		RETURNF GET_FAVOR(我方, 势力)
+	CASE 6
+		RETURNF GET_RELATION(我方, 势力)
+	CASE 7
+		RETURNF 势力信息_阵营(势力)
+	CASE 8
+		RETURNF TMP_SUM_SOLDIER:(势力)
+	CASE 9
+		RETURNF TMP_SUM_ECONOMY:(势力)
+	CASE 10
+		RETURNF TMP_SUM_POLITICS_POWER:(势力)
+	ENDSELECT
+CASE 5
+	SELECTCASE 列
+	CASE 0, 1
+		RETURNF 势力
+	CASE 2
+		RETURNF GET_COUNTRY_BOSS(势力)
+	CASE 3
+		RETURNF GET_FAVOR(我方, 势力)
+	CASE 4
+		RETURNF 势力信息_敌对(我方, 势力)
+	CASE 5
+		RETURNF 势力信息_宗主(势力)
+	CASE 6
+		RETURNF 势力信息_附庸型(势力)
+	CASE 7
+		RETURNF 势力信息_独立度(势力)
+	CASE 8
+		RETURNF 0
+	CASE 9
+		RETURNF 0
+	ENDSELECT
+ENDSELECT
+RETURNF 0
+
+;-------------------------------------------------
+;单元格按钮：按钮只印文字，补空格单独印（label 带尾随空格会被吞，列会错位）
+;-------------------------------------------------
+@势力一览_名钮(文本, 宽, 号, 色)
+#DIMS 文本
+#DIM 宽
+#DIM 号
+#DIM 色
+#DIM 余
+
+余 = 宽 - 势力一览_宽(文本)
+SIF 余 < 0
+	余 = 0
+IF 色 >= 0
+	SETCOLOR 色
+ENDIF
+PRINTBUTTON @"%文本%", 号
+IF 色 >= 0
+	RESETCOLOR
+ENDIF
+PRINTFORM %TOSTR_SPACE(余)%
+势力一览_列 += 宽
+RETURN
+
+;右对齐版：先补空格，再印按钮（右缘落在这格）
+@势力一览_名钮右(文本, 宽, 号)
+#DIMS 文本
+#DIM 宽
+#DIM 号
+#DIM 空
+
+空 = 宽 - 势力一览_宽(文本)
+SIF 空 < 0
+	空 = 0
+PRINTFORM %TOSTR_SPACE(空)%
+PRINTBUTTON @"%文本%", 号
+势力一览_列 += 宽
+RETURN
+
+;表头按钮：左对齐到列宽，按是否当前排序列染色（照势力详细列头）
+@势力一览_栏钮(文本, 宽, 号)
+#DIMS 文本
+#DIM 宽
+#DIM 号
+#DIM 余
+
+IF 势力一览_排序列 == 号 - 势力一览_按钮_排序首
+	SETCOLOR 势力一览_色_表头选
+ELSE
+	SETCOLOR 势力一览_色_表头
+ENDIF
+PRINTBUTTON @"%文本%", 号
+RESETCOLOR
+余 = 宽 - 势力一览_宽(文本)
+SIF 余 < 0
+	余 = 0
+PRINTFORM %TOSTR_SPACE(余)%
+势力一览_列 += 宽
+RETURN
+
+;左对齐到某格，允许 0 空格（列缘精确，不强制间隔）
+@势力一览_到格(文, 左缘)
+#DIMS 文
+#DIM 左缘
+#DIM 空
+
+空 = 左缘 - 势力一览_列
+SIF 空 < 0
+	空 = 0
+PRINTFORM %TOSTR_SPACE(空)%%文%
+势力一览_列 += 空 + 势力一览_宽(文)
+RETURN 1
+
+;同 到格，带染色
+@势力一览_到格色(文, 左缘, 色)
+#DIMS 文
+#DIM 左缘
+#DIM 色
+#DIM 空
+
+空 = 左缘 - 势力一览_列
+SIF 空 < 0
+	空 = 0
+PRINTFORM %TOSTR_SPACE(空)%
+SETCOLOR 色
+PRINTFORM %文%
+RESETCOLOR
+势力一览_列 += 空 + 势力一览_宽(文)
+RETURN 1
+
+;好感：数字固定从 数字左缘 起；负数把负号挂在左边一格，不推数字
+@势力一览_好感(值, 数字左缘)
+#DIM 值
+#DIM 数字左缘
+
+IF 值 < 0
+	CALL 势力一览_到格("-", 数字左缘 - 1)
+	CALL 势力一览_到格(TOSTR(ABS(值)), 数字左缘)
+ELSE
+	CALL 势力一览_到格(TOSTR(值), 数字左缘)
+ENDIF
+RETURN 1
+
+;国名按钮：[名] + 势力色 + 截断，补到固定宽（抄 势力界面_国链）
+@势力一览_国钮(势力, 名格, 宽)
+#DIM 势力
+#DIM 名格
+#DIM 宽
+#DIMS 名
+#DIMS 标
+#DIM 余
+
+名 = %GET_COUNTRY_NAME(势力)%
+名 = %势力一览_截(名, 名格)%
+标 = %"[" + 名 + "]"%
+SETCOLOR COUNTRY_COLOR:(势力)
+PRINTBUTTON @"%标%", 100 + 势力
+RESETCOLOR
+余 = 宽 - 势力一览_宽(标)
+SIF 余 < 0
+	余 = 0
+PRINTFORM %TOSTR_SPACE(余)%
+势力一览_列 += 宽
+RETURN
+
+;人名按钮：[名]，截到列宽内；色 > 0 时染色（君主用发色）
+@势力一览_人钮(名, 宽, 号, 色)
+#DIMS 名
+#DIM 宽
+#DIM 号
+#DIM 色
+#DIMS 标
+#DIM 余
+
+名 = %势力一览_截(名, 宽 - 3)%
+标 = %"[" + 名 + "]"%
+IF 色 > 0
+	SETCOLOR 色
+ENDIF
+PRINTBUTTON @"%标%", 号
+IF 色 > 0
+	RESETCOLOR
+ENDIF
+余 = 宽 - 势力一览_宽(标)
+SIF 余 < 0
+	余 = 0
+PRINTFORM %TOSTR_SPACE(余)%
+势力一览_列 += 宽
+RETURN
+
+;格：按宽度左对齐补空格；值超宽时按实际宽度推进，不吃掉下一列
+@势力一览_格(文, 宽)
+#DIMS 文
+#DIM 宽
+#DIM 实宽
+
+实宽 = 势力一览_宽(文)
+PRINTFORM %文%
+SIF 实宽 < 宽
+	PRINTFORM %TOSTR_SPACE(宽 - 实宽)%
+势力一览_列 += MAX(实宽, 宽)
+RETURN 1
+
+;按显示格截断，不切半个汉字（抄 势力界面_截）
+@势力一览_截(文, 最大格)
+#FUNCTIONS
+#DIMS 文
+#DIM 最大格
+#DIM 位
+#DIM 长
+#DIM 宽
+#DIM 单格
+#DIMS 结
+
+结 '= ""
+长 = STRLENSU(文)
+宽 = 0
+FOR 位, 0, 长
+	单格 = 2
+	IF ENCODETOUNI(文, 位) < 0x1100
+		单格 = 1
+	ENDIF
+	SIF 宽 + 单格 > 最大格
+		BREAK
+	结 = %结 + SUBSTRINGU(文, 位, 1)%
+	宽 += 单格
+NEXT
+RETURNF 结
+
+;右/左对齐 + 染色
+@势力一览_到右色(文, 右缘, 色)
+#DIMS 文
+#DIM 右缘
+#DIM 色
+#DIM 空
+
+空 = 右缘 + 1 - 势力一览_列 - 势力一览_宽(文)
+SIF 空 < 1
+	空 = 1
+PRINTFORM %TOSTR_SPACE(空)%
+IF 色 >= 0
+	SETCOLOR 色
+ENDIF
+PRINTFORM %文%
+RESETCOLOR
+势力一览_列 += 空 + 势力一览_宽(文)
+RETURN 1
+
+@势力一览_到左色(文, 左缘, 色)
+#DIMS 文
+#DIM 左缘
+#DIM 色
+#DIM 空
+
+空 = 左缘 - 势力一览_列
+SIF 空 < 1
+	空 = 1
+PRINTFORM %TOSTR_SPACE(空)%
+IF 色 >= 0
+	SETCOLOR 色
+ENDIF
+PRINTFORM %文%
+RESETCOLOR
+势力一览_列 += 空 + 势力一览_宽(文)
+RETURN 1
+
+;-------------------------------------------------
+;可见性：过滤只筛显示列表，不动势力数据（菜单 200）
+;-------------------------------------------------
+@势力一览_通过(势力)
+#FUNCTION
+#DIM 势力
+IF !势力过滤_ON:(200)
+	RETURNF 1
+ENDIF
+RETURNF 势力过滤_通过(200, 势力)
+
+@势力一览_可见数
+#FUNCTION
+#DIM 序
+#DIM 势力
+#DIM 数
+数 = 0
+FOR 序, 0, 势力行_数
+	势力 = 势力行_编号:(势力一览_序:(序))
+	IF 势力一览_通过(势力)
+		数 ++
+	ENDIF
+NEXT
+RETURNF 数
+
+@势力一览_可见势力(序号)
+#FUNCTION
+#DIM 序号
+#DIM 序
+#DIM 计
+#DIM 势力
+计 = 0
+FOR 序, 0, 势力行_数
+	势力 = 势力行_编号:(势力一览_序:(序))
+	IF 势力一览_通过(势力)
+		IF 计 == 序号
+			RETURNF 势力
+		ENDIF
+		计 ++
+	ENDIF
+NEXT
+RETURNF 0
+
+;按步进取势力一览（200 过滤 + 当前排序）里的邻国；-1 = 取不到
+;调用前先 CALL 势力一览_重排（#FUNCTION 里不能 CALL）
+@势力一览_邻近势力(势力, 步)
+#FUNCTION
+#DIM 势力
+#DIM 步
+#DIM 序
+#DIM 计
+#DIM 数
+#DIM 位
+#DIM 国
+
+数 = 0
+FOR 序, 0, 势力行_数
+	国 = 势力行_编号:(势力一览_序:(序))
+	IF 势力一览_通过(国)
+		数 ++
+	ENDIF
+NEXT
+SIF 数 <= 0
+	RETURNF -1
+;当前势力在可见列表里的位置；不在表里就从第 0 个算
+位 = -1
+计 = 0
+FOR 序, 0, 势力行_数
+	国 = 势力行_编号:(势力一览_序:(序))
+	IF 势力一览_通过(国)
+		IF 国 == 势力
+			位 = 计
+			BREAK
+		ENDIF
+		计 ++
+	ENDIF
+NEXT
+IF 位 < 0
+	位 = 0
+ENDIF
+位 = (位 + 步 + 数) % 数
+计 = 0
+FOR 序, 0, 势力行_数
+	国 = 势力行_编号:(势力一览_序:(序))
+	IF 势力一览_通过(国)
+		IF 计 == 位
+			RETURNF 国
+		ENDIF
+		计 ++
+	ENDIF
+NEXT
+RETURNF -1
+
+;-------------------------------------------------
+;版面助手（本屏自持，不走别的屏）
+;-------------------------------------------------
+@势力一览_行起
+PRINT |
+势力一览_列 = 2
+RETURN 1
+
+@势力一览_到右(文, 右缘)
+#DIMS 文
+#DIM 右缘
+#DIM 空
+
+空 = 右缘 + 1 - 势力一览_列 - 势力一览_宽(文)
+SIF 空 < 1
+	空 = 1
+PRINTFORM %TOSTR_SPACE(空)%%文%
+势力一览_列 += 空 + 势力一览_宽(文)
+RETURN 1
+
+@势力一览_到左(文, 左缘)
+#DIMS 文
+#DIM 左缘
+#DIM 空
+
+空 = 左缘 - 势力一览_列
+SIF 空 < 1
+	空 = 1
+PRINTFORM %TOSTR_SPACE(空)%%文%
+势力一览_列 += 空 + 势力一览_宽(文)
+RETURN 1
+
+@势力一览_宽(文)
+#FUNCTION
+#DIMS 文
+#DIM 位
+#DIM 长
+#DIM 宽
+
+长 = STRLENSU(文)
+宽 = 0
+FOR 位, 0, 长
+	IF ENCODETOUNI(文, 位) < 0x1100
+		宽 ++
+	ELSE
+		宽 += 2
+	ENDIF
+NEXT
+RETURNF 宽
+
+@势力一览_格字(文, 宽)
+#FUNCTIONS
+#DIMS 文
+#DIM 宽
+#DIM 余
+
+余 = 宽 - 势力一览_宽(文)
+SIF 余 < 0
+	余 = 0
+RETURNF 文 + TOSTR_SPACE(余)
+
+@势力一览_线(种)
+#DIM 种
+#DIM 次
+#DIMS 符
+
+SELECTCASE 种
+CASE 1
+	符 '= "="
+CASE 2
+	符 '= "-"
+ENDSELECT
+PRINT +
+FOR 次, 0, 138
+	PRINTFORM %符%
+NEXT
+PRINTFORML +
+RETURN 1
+
+;-------------------------------------------------
+;在野武将 / 关系一览（页脚入口；单页，不分页）
+;-------------------------------------------------
+@势力一览_在野武将
+#DIM FIRST_LINE
+#DIM 行
+#DIM 计
+#DIM 角色
+
+REDRAW 0
+FIRST_LINE = LINECOUNT
+PRINTL +==========================================================================================================================================+
+PRINTL | 势力一览 · 在野武将
+PRINTL +------------------------------------------------------------------------------------------------------------------------------------------+
+计 = 0
+FOR 角色, 0, CHARANUM
+	SIF CFLAG:(角色):特殊状态 != 特殊状态_放浪
+		CONTINUE
+	SIF 计 >= 20
+		BREAK
+	PRINTFORM |
+	CALL 势力一览_行起
+	CALL 势力一览_到左(TOSTR(计 + 1), 6)
+	CALL 势力一览_到右(SNAME(角色), 24)
+	CALL 势力一览_到左("评价", 30)
+	CALL TMP_PRINT_CHARA_STARS(角色)
+	PRINTL
+	计 ++
+NEXT
+WHILE 计 < 20
+	PRINTFORM |
+	PRINTFORM %TOSTR_SPACE(139)%
+	PRINTL
+	计 ++
+WEND
+PRINTL +------------------------------------------------------------------------------------------------------------------------------------------+
+PRINTFORM |
+CALL 势力一览_行起
+CALL 势力一览_到左("[99]返回", 5)
+PRINTL
+PRINTL +==========================================================================================================================================+
+REDRAW 1
+WAIT
+RETURN
+
+@势力一览_关系一览
+#DIM FIRST_LINE
+#DIM 矩阵国, MAX_COUNTRY
+#DIM 矩阵数
+#DIM 行
+#DIM 列
+#DIM 甲
+#DIM 我方
+#DIM 有选
+#DIMS 列名
+#DIMS 行名
+
+我方 = 势力一览_我方()
+;进表条件照原版：有国、有城、有君主
+矩阵数 = 0
+FOR 甲, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(甲) || GET_OWN_CITY(甲) <= 0
+		CONTINUE
+	SIF TMP_COUNTRY_BOSS_NUMBER:(甲) < 0
+		CONTINUE
+	矩阵国:(矩阵数) = 甲
+	矩阵数 ++
+NEXT
+
+$势力一览_关系_重绘
+;任一列或行被选中时，未选中的行列整体变浅灰
+有选 = 0
+FOR 列, 0, 矩阵数
+	SIF 势力一览_关系选列:(列)
+		有选 = 1
+	SIF 势力一览_关系选行:(列)
+		有选 = 1
+NEXT
+REDRAW 0
+FIRST_LINE = LINECOUNT
+PRINTL +==========================================================================================================================================+
+PRINTL | 势力一览 · 关系一览
+PRINTL +------------------------------------------------------------------------------------------------------------------------------------------+
+;表头：君主短名，一列一国；每个列名是按钮，可多选，选中列整列红色
+PRINTFORM |
+PRINTFORM %TOSTR_SPACE(3)%
+FOR 列, 0, 矩阵数
+	列名 = %TMP_COUNTRY_BOSS_NAME_SHORT:(矩阵国:(列))%
+	列名 = %势力一览_截(列名, 2)%
+	SETCOLOR COUNTRY_COLOR:(矩阵国:(列))
+	PRINTBUTTON @"%列名%", 势力一览_按钮_关系列首 + 列
+	RESETCOLOR
+	PRINTFORM %TOSTR_SPACE(2 - 势力一览_宽(列名))%
+NEXT
+PRINTL
+FOR 行, 0, 矩阵数
+	PRINTFORM |
+	行名 = %TMP_COUNTRY_BOSS_NAME_SHORT:(矩阵国:(行))%
+	行名 = %势力一览_截(行名, 3)%
+	SETCOLOR COUNTRY_COLOR:(矩阵国:(行))
+	PRINTBUTTON @"%行名%", 势力一览_按钮_关系行首 + 行
+	RESETCOLOR
+	PRINTFORM %TOSTR_SPACE(3 - 势力一览_宽(行名))%
+	FOR 列, 0, 矩阵数
+		IF 势力一览_关系选行:(行) && 势力一览_关系选列:(列)
+			SETCOLOR 势力一览_色_关系选交
+		ELSEIF 势力一览_关系选行:(行)
+			SETCOLOR 势力一览_色_关系选行
+		ELSEIF 势力一览_关系选列:(列)
+			SETCOLOR 势力一览_色_关系选列
+		ELSEIF 有选
+			SETCOLOR 势力一览_色_关系未选
+		ELSEIF 行 == 列
+			SETCOLOR カラー_选择不可
+		ELSE
+			CALL TMP_SETCOLOR_COUNTRY_RELATION(矩阵国:(行), 矩阵国:(列))
+		ENDIF
+		IF 行 == 列
+			PRINTFORM %"―", 1, LEFT%
+		ELSE
+			PRINTFORM %TMP_TOSTR_COUNTRY_RELATION(矩阵国:(行), 矩阵国:(列), 0)%
+		ENDIF
+		RESETCOLOR
+	NEXT
+	PRINTL
+NEXT
+PRINTL +------------------------------------------------------------------------------------------------------------------------------------------+
+CALL 势力一览_行起
+CALL 势力一览_名钮("[99]返回", 9, 0, -1)
+PRINTL
+PRINTL +==========================================================================================================================================+
+REDRAW 1
+
+$势力一览_关系_输入
+INPUT
+IF RESULT == 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RETURN
+ELSEIF RESULT >= 势力一览_按钮_关系列首 && RESULT < 势力一览_按钮_关系列首 + 矩阵数
+	列 = RESULT - 势力一览_按钮_关系列首
+	势力一览_关系选列:(列) = 1 - 势力一览_关系选列:(列)
+ELSEIF RESULT >= 势力一览_按钮_关系行首 && RESULT < 势力一览_按钮_关系行首 + 矩阵数
+	行 = RESULT - 势力一览_按钮_关系行首
+	势力一览_关系选行:(行) = 1 - 势力一览_关系选行:(行)
+ELSE
+	GOTO 势力一览_关系_输入
+ENDIF
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO 势力一览_关系_重绘
+
+;-------------------------------------------------
+;当前视角：0=玩家自己，否则=所点势力；进屏重置
+;-------------------------------------------------
+@势力一览_我方
+#FUNCTION
+IF 势力一览_视角 > 0 && IS_COUNTRY(势力一览_视角)
+	RETURNF 势力一览_视角
+ENDIF
+RETURNF CFLAG:MASTER:所属
+
+;-------------------------------------------------
+;[详] 按钮（序号后，宽 5 半角），点击进势力详细
+;-------------------------------------------------
+@势力一览_详钮(势力, 宽)
+#DIM 势力
+#DIM 宽
+#DIMS 标
+标 '= "[详]"
+PRINTBUTTON @"%标%", 势力一览_按钮_详首 + 势力
+势力一览_列 += 势力一览_宽(标)
+CALL 势力一览_格("", 宽 - 势力一览_宽(标))
+RETURN

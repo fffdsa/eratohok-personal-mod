@@ -1,0 +1,169 @@
+﻿@KOJO_DAILY_K57_COMPETE_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K57_COMPETE_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K57_COMPETE_DECISION(对象)
+#DIM 对象
+
+;终わらせたら出ない
+SIF KDVAR:对象:キスメ_飞んで井の中
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K57_COMPETE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K57_COMPETE(对象)
+#DIM 对象
+#DIM 判定值
+
+KDVAR:对象:キスメ_飞んで井の中 = 1
+
+PRINTFORML 深夜……
+PRINTFORMW 在领地内巡逻时、突然有个吊桶掉了下来！
+;TranslatedMark 领内を见回り中、突如としてつるべが降ってきた！
+;SHOW_IMAGE ai_k57_e1_1
+CALL SHOW_IMAGE("ai_k57_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+
+判定值 = (ABL:MASTER:防卫 + 10 - ABL:对象:武斗) * 5
+
+IF RAND:100 > 判定值
+	PRINTFORMW %ANAME(MASTER)%未能避开、头部被吊桶直接击中！
+	;TranslatedMark %ANAME(MASTER)%は避けそこね、头部につるべが直击した！
+	PRINTFORMW 然后就这样晕倒、恢复意识时就已经是早上了……
+	;TranslatedMark そのまま气を失ってしまい、气づいたら朝になっていた……
+	CALL ADD_COOLTIME(MASTER, 2)
+	RETURN 1
+ENDIF
+
+PRINTFORMW ……但、华丽地避开了！
+;TranslatedMark ……が、华丽に回避した！
+;(画像パッチ)
+;SHOW_IMAGE ai_k57_e1_2
+CALL SHOW_IMAGE("ai_k57_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 1, 3)
+PRINTFORMW 「哇……」
+;TranslatedMark 「ちッ……」
+PRINTFORML 袭击者是个与吊桶一体化的少女
+;TranslatedMark 袭击者はつるべと一体化した少女だった
+PRINTFORMW 寻问名字时、自称自己叫%NAME_FORMAL(对象)%
+;TranslatedMark 名を寻ねると、%NAME_FORMAL(对象)%と名乘った
+PRINTFORML 虽然看起来没有失去干劲、但好像没有打算袭击过来的样子
+;TranslatedMark すわやる气かと身构えたが、袭ってくる样子はない
+PRINTFORMW 「……随便你吧？」
+;TranslatedMark 「……好きにすれば？」
+PRINTFORMW 看来她在刚才的突袭被避开了的一刻就判断自己赢不了的样子
+;TranslatedMark どうもさっきの不意打ちを避けられた时点で胜ちはないと判断したらしい
+PRINTFORML 看来已经放弃了……
+;TranslatedMark 胜手に谛めムードを漂わせているが……
+
+PRINTL
+CALL ASK_MULTI_JUDGE("让其做部下", GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象, "投狱", GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象, "处刑", GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象,  "夺去金钱", 1, "侵犯", HAS_PENIS(MASTER))
+;TranslatedMark "部下にする", GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象, "投狱する", GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象, "处刑", GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象,  "有り金を夺う", 1, "犯す", HAS_PENIS(MASTER)
+
+SELECTCASE RESULT
+	CASE 0
+		;(画像パッチ)
+		CALL 画像表示(对象, 1, 1)
+		PRINTFORMW 「……哈？　部下？　我？」
+		;TranslatedMark 「……は？　部下？　私を？」
+		PRINTFORMW 「……嘛、反正我没有所谓」
+		;TranslatedMark 「……まあ、别にいいけど」
+		CALL COLOR_PRINTW(@"%ANAME(对象)%成为了部下", カラー_注意)
+		;TranslatedMark %ANAME(对象)%が部下になりました
+		CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+		CFLAG:对象:好感度 += 500
+	CASE 1
+		;(画像パッチ)
+		CALL 画像表示(对象, 1, 3)
+		PRINTFORMW 「……随便你吧？」
+		;TranslatedMark 「……好きにすれば？」
+		PRINTFORMW 呼叫了支援、将%ANAME(对象)%带走了……
+		;TranslatedMark 应援を呼び、%ANAME(对象)%を连行させた……
+		CALL COLOR_PRINTW(@"俘虏了%ANAME(对象)%", カラー_注意)
+		;TranslatedMark %ANAME(对象)%を捕虏にしました
+		CALL CAPTURE(对象, CFLAG:MASTER:所属)
+	CASE 2
+		;(画像パッチ)
+		CALL 画像表示(对象, 1, 4)
+		PRINTFORMW 「……呜！」
+		;TranslatedMark 「……っ！」
+		PRINTFORMW 「……随便你吧？」
+		;TranslatedMark 「……好きにすれば？」
+		PRINTFORMW 呼叫了支援、将%ANAME(对象)%带走了……
+		;TranslatedMark 应援を呼び、%ANAME(对象)%を连行させた……
+		CALL COLOR_PRINTW(@"把%ANAME(对象)%处刑了", カラー_注意)
+		;TranslatedMark %ANAME(对象)%を处刑しました
+		PRINTL
+		CALL EXECUTION(对象)
+		PRINTL
+		CALL CHANGE_COUNTRY(对象, 0, 1, 1)
+		CFLAG:对象:所属 = 0
+		CFLAG:对象:特殊状态 = 特殊状态_死亡
+	CASE 3
+		;(画像パッチ)
+		CALL 画像表示(对象, 1, 1)
+		PRINTFORMW 「钱……」
+		;TranslatedMark 「金……」
+		PRINTFORMW 「这种程度的话就没办法了」
+		;TranslatedMark 「これだけしかないけど」
+		CALL COLOR_PRINTW("获得了10000金", カラー_注意)
+		;TranslatedMark 金10000を得ました
+		;MONEY += 10000
+		CALL ADD_MONEY((10000))
+		PRINTFORMW %ANAME(对象)%离开了……
+		;TranslatedMark %ANAME(对象)%は立ち去っていった……
+	CASE 4
+		;(画像パッチ)
+		;SHOW_IMAGE ai_k57_e1_3
+		CALL SHOW_IMAGE("ai_k57_e1_3", 3200, "left")
+		;SHOW_IMAGE_END
+		CALL 画像表示(对象, 2, 4)
+		PRINTFORMW 「诶……等等、不、不要……！」
+		;TranslatedMark 「えッ……ちょっ、や、やだ……！」
+		PRINTFORMW 强行将%ANAME(对象)%从吊桶中拉了出来、扒光她身上的衣服……
+		;TranslatedMark 暴れる%ANAME(对象)%をつるべから引きずり出し、その服を剥ぎ取っていった……
+		PRINTFORML
+		CALL FUCK_RAPE(对象, GET_ID(MASTER), @"%ANAME(MASTER)%的肉棒", @"%ANAME(MASTER)%")
+		;TranslatedMark 对象, GET_ID(MASTER), @"%ANAME(MASTER)%のペニス", @"%ANAME(MASTER)%"
+		PRINTFORML 
+		;(画像パッチ)
+		CALL 画像表示(对象, 3, 4)
+		PRINTFORMW 「呼啊……啊咕、哈唔……♥」
+		;TranslatedMark 「ふあ……あくぅっ、はぅう……♥」
+		PRINTFORMW 将失神痉挛着的%ANAME(对象)%弃于地上不顾、并返回据点了……
+		;TranslatedMark 气を失い痉挛するばかりになった%ANAME(对象)%を放置して、据点へ戻った……
+		KDVAR:对象:キスメ_飞んで井の中 = 2
+ENDSELECT
+
+CFLAG:对象:面识 = 1
+
+RETURN 1
+

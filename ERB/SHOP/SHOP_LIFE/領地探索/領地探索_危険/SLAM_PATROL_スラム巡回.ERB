@@ -1,0 +1,144 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_SLAM_PATROL_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_SLAM_PATROL_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_SLAM_PATROL(对象)
+#DIM 对象
+
+PRINTFORML 路过了治安很差的贫民窟
+PRINTFORMW 怎么办？
+PRINTL
+CALL ASK_YN("巡查" ,"避开")
+IF RESULT == 1
+	PRINTFORML 没有必要接近危险
+	PRINTFORMW %ANAME(对象)%走去了其他地方
+	RETURN
+ENDIF
+
+PRINTFORMW 决定去巡查一下
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+SELECTCASE RAND:3
+	CASE 0
+		PRINTFORMW 遇见了打劫现场！
+		IF LIMIT(ABL:对象:武斗, 30, 80) > RAND:100
+			PRINTFORML 发现了%ANAME(对象)%的强盗逃走了
+			PRINTFORMW 得到了居民的感谢
+		ELSE
+			PRINTFORML 强盗的数量很多
+			PRINTFORMW 没有办法、只能当做没看见了
+		ENDIF
+	CASE 1
+		PRINTFORMW 遇到了露出狂！
+		IF RAND:2
+			PRINTFORMW 对方趁着%ANAME(对象)%不由得僵住了的时候逃走了
+		ELSE
+			PRINTFORMW 虽然不由得僵住了、但很快回过神来的%ANAME(对象)%抓住了变态
+		ENDIF
+		PRINTFORMW 他那满足的表情和肉体还残留在眼中
+		CALL FUCK(对象, "露出")
+	CASE 2
+		PRINTFORML 走到了站着一排穿着下流衣服的女性的巷子里
+		PRINTFORML 这里好像是流浪汉使用娼妇们的地方
+		IF IS_MALE(对象) || (HAS_PENIS(对象) && RAND:2) || (CONFIG:202 == 1 && TALENT:对象:0 == 1 && RAND:2)
+			PRINTFORMW 即使穿着衣服也能看出来每个人的身材都很好
+			PRINTFORML 怎么办？
+			CALL ASK_YN("嫖一个" ,"离开")
+			IF RESULT == 1
+				PRINTFORMW 但是没有这种心情的%ANAME(对象)%离开了这里
+				RETURN
+			ENDIF
+			PRINTFORMW 蠢蠢欲动的%ANAME(对象)%买下了一位少女
+			PRINTFORML
+
+			IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+				PRINTFORML 虽然对于客人是位女性这件事感到有些困惑，不过客人毕竟是客人
+				PRINTFORML 尽管少女看起来非常年轻，但已经拥有了与年龄不相符的出色技巧，足以将%ANAME(对象)%送上天国
+				PRINTFORML 灵活的手指刺激着%ANAME(对象)%的敏感部位，又用舌尖轻轻挑逗她的脖颈，令她除了娇喘以外什么都做不到
+				PRINTFORML 稍显稚嫩的胸部紧贴着%ANAME(对象)%的身体，二人相拥在一起，一边摩擦着下体，一边互相逗弄着勃起的乳头，在电击般的快感中融为一体
+				PRINTFORML 时间结束之后，%ANAME(对象)%还沉浸在刚才的余韵之中，于是支付了延长费用，两人整晚都交缠在一起……
+				CALL FUCK(MASTER, "性技, 性交, Ｃ, Ｂ, Ｍ, 接吻, 百合", "接吻丧失", 0, "娼妇少女的嘴唇", "", "", "卖春")
+				PRINTFORML
+				PRINTFORMW 告诉她还会再来找她之后少女羞红了面庞
+			ENDIF
+
+			PRINTFORML 虽然幼小但已经是一个专业娼妇的少女的出色技巧让%ANAME(对象)%非常享受
+			PRINTFORML 稍窄的膣穴紧紧缠住肉棒和她那腰部的动作相配合、给%ANAME(对象)%带来了愉快的刺激
+			PRINTFORML 揉她胸部的时候她发出可爱的娇喘扭动着身体、撒娇般地抱了过来
+			PRINTFORMW 被完全迷住的%ANAME(对象)%付了延长费用后、一整晚都在享受着和她的幽会……
+			CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失", 0, "", "", "娼妇的膣穴", "卖春")
+			PRINTFORML
+			PRINTFORMW 告诉她还会再来找她之后少女羞红了面庞
+		ELSE
+			PRINTFORMW 被误会的流浪汉叫住了
+			PRINTFORML 怎么办？
+			CALL ASK_MULTI("解开误会" ,"释放性欲" ,"离开")
+			IF RESULT == 2
+				PRINTFORMW 不打算搭理对方的%ANAME(对象)%离开了这里
+				RETURN
+			ELSEIF RESULT == 1
+				PRINTFORML %ANAME(对象)%决定释放自己的性欲、露出妖艳的笑容对他勾了勾手指
+				PRINTFORML 他靠近%ANAME(对象)%后、被她拉起手按在了乳肉上
+				PRINTFORMW 兴奋起来的男人跟着%ANAME(对象)%来到她的住处
+				PRINTFORMW
+				PRINTFORML 一路上都在享受爱抚的%ANAME(对象)%刚进门就主动脱下男人的裤子
+				PRINTFORML 满是耻垢的恶臭肉棒让%ANAME(对象)%膣穴一阵骚动、立刻舔了上去
+				PRINTFORML 口交、乳交、舔肛、后背位、骑乘位、正常位等等、在各种玩法中伴随着%ANAME(对象)%愉悦的娇喘
+				PRINTFORML 久违的女人让男人非常兴奋、充满耻垢的恶臭肉棒完全没有萎靡的样子、用%ANAME(对象)%发泄了好几次
+				PRINTFORML 尽管是和肮脏的流浪汉做爱、但是%ANAME(对象)%却异常的兴奋、自己摇起了腰榨取着肉棒
+				PRINTFORMW 然后在被中出的同时第十次高潮的时候、%ANAME(对象)%发出的男人就是她的性奴隶的宣言……
+				CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, 接吻, 口淫, Ｖ性交, Ａ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精, Ａ处女丧失, 肠内射精", GET_SPERM_ID("流浪汉"), @"流浪汉的\@RAND:2 ? 肉棒 # 嘴唇\@", "流浪汉", "", "自宅的淫戏")
+				PRINTFORML
+				PRINTFORML 彻夜交欢之后、直到黎明时分才终于结束了
+				PRINTFORMW %ANAME(对象)%一边抚摸着他的肉棒一边在他耳边低声说道一定要再来这里
+			ELSE
+				PRINTFORML %ANAME(对象)%决定解开他的误解
+				PRINTFORML 但是他完全没有听进%ANAME(对象)%话、强行逼近
+				PRINTFORMW 虽然想要逃走但是却没能摆脱他的纠缠、被他带回了住处
+				PRINTFORML
+
+				IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+					PRINTFORML 正被强行带回家的路上，幸运地碰到了检查风纪的女警小姐，把流浪汉抓走了
+					PRINTFORML 表示感谢后，%ANAME(对象)%正要离开，却被女警小姐牵住手带到了警察局
+					PRINTFORML 被“要确认一下犯罪证据”这么说的女警小姐脱下了衣服，从上到下每一个部位都被仔仔细细地检查了一遍
+					PRINTFORML 尤其是内衣之下的部位，“因为是重要的地方所以要重点检查”，所以不光是被手指，还另外被用舌头确认了一遍
+					PRINTFORML 蜜穴里流出的液体是重要的证物，所以为了取得更多样本，又对小穴进行了额外的刺激，晶莹的液体一直从大腿根流到脚尖
+					PRINTFORML 调查的最后，女警小姐又“让你光着身子这么久很抱歉”这么说着，把自己火热的身体贴了上来，和有些着凉的%ANAME(对象)%交缠在了一起
+					PRINTFORMW 稍微运动一下就不会冷了，这么想着的二人的喘息声不一会儿就回荡在整个警察局中……
+					CALL FUCK(MASTER, "性技, 性交, Ｃ, Ｂ, Ｍ, 接吻, 百合", "接吻丧失", 0, "女警的嘴唇", "", "", "调查事故")
+					PRINTFORML
+					PRINTFORML 离开警局的时候已经是晚上了，好心的女警小姐特意把双腿发软的%ANAME(对象)%送回了家
+					PRINTFORMW 分别的时候，%ANAME(对象)%收到了名片，还有写着后续调查时间的纸条
+					RETURN 1
+				ENDIF
+
+				PRINTFORML 被带到他的栖身之地的%ANAME(对象)%被他当成了性玩具、肆意玩弄著
+				PRINTFORML 口交、乳交、舔肛、后背位、骑乘位、正常位等等、在各种玩法中被玷污了全身
+				PRINTFORML 久违的女人让他非常兴奋、充满耻垢的恶臭肉棒完全没有萎靡的样子、用%ANAME(对象)%发泄了好几次
+				PRINTFORML 尽管是和肮脏的流浪汉做爱、但是不知为何%ANAME(对象)%却异常的兴奋、渐渐地自己摇起了腰
+				PRINTFORMW 然后在被中出的同时第十次高潮的时候、他发出了%ANAME(对象)%就是他的性奴隶的宣言……
+				CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, 接吻, 口淫, Ｖ性交, Ａ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精, Ａ处女丧失, 肠内射精", GET_SPERM_ID("流浪汉"), @"流浪汉的\@RAND:2 ? 肉棒 # 嘴唇\@", "流浪汉", "", "ねぐらでの卖春")
+				PRINTFORML
+				PRINTFORML 被彻夜侵犯之后、直到黎明时分才终于被解放了
+				PRINTFORMW 他一边抚摸著%ANAME(对象)%的小腹一边在%ANAME(对象)%耳边低声说道一定要再来这里
+			ENDIF
+
+		ENDIF
+ENDSELECT
+
+RETURN 1

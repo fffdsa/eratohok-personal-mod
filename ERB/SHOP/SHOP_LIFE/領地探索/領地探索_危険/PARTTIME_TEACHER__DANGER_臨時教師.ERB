@@ -1,0 +1,84 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_PARTTIME_TEACHER_DANGER_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_PARTTIME_TEACHER_DANGER_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_PARTTIME_TEACHER_DANGER(对象)
+#DIM 对象
+
+PRINTFORML 看到了私塾
+PRINTFORMW 听说是孩子们太过精神而有些困扰
+PRINTL
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "政治"))
+CALL ASK_YN("帮忙" ,"离开这里")
+
+IF RESULT == 1
+	PRINTFORML 没心情去陪小孩
+	PRINTFORMW 郑重拒绝了
+	RETURN 1
+ENDIF
+
+PRINTFORML 决定做临时教师
+PRINTFORMW 让充满活力的孩子们坐下后站在了讲坛上
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+
+IF LIMIT(ABL:对象:政治 * 3 / 2, 30, 100) > RAND:100
+	IF IS_MALE(对象)
+		PRINTFORML %ANAME(对象)%的课很受孩子们的欢迎
+		PRINTFORMW 因为愉快的授课获得了答谢、之后离开了私塾
+		CALL PRINT_ADD_EXP(对象, "政治经验值",RAND:80 + 20)
+		RETURN 1
+	ELSE
+	PRINTFORML %ANAME(对象)%的课很受孩子们的欢迎
+	PRINTFORMW 因为孩子们的好学、%ANAME(对象)%决定奖励他们
+	PRINTFORML 
+	PRINTFORML 孩子们因为临时调整的课程而感到疑惑时、%ANAME(对象)%在黑板上写下了生理卫生几个字
+	PRINTFORML 在孩子们惊讶的目光中、%ANAME(对象)%拉开自己的教师服、露出没穿内衣的%STR_BODY("身体", 对象)%
+	PRINTFORML 孩子们虽然并不懂得什么叫性爱、但是在本能的驱动下股闲膨胀了起来
+	PRINTFORML %ANAME(对象)%一边让孩子们抚摸著自己的%STR_BODY("身体", 对象)%、一边讲解著身体部位
+	PRINTFORML 全都讲解完后、%ANAME(对象)%让孩子们脱光衣物、把挺立着的肉棒们亲吻了一遍
+	PRINTFORML 在孩子们的爱抚中、%ANAME(对象)%坐在桌上张开双腿、邀请著已经快要压抑不住的肉棒们
+		IF TALENT:对象:处女 == 1
+		PRINTFORMW 孩子们将第一个名额让给了他们中年龄最小的弱气孩子
+		PRINTFORMW 因为身高不够、他要站在椅子上才勉强够得着
+		PRINTFORMW %ANAME(对象)%看着这根奋力挺起的包茎肉棒、微笑着说
+		PRINTFORMW 「快用你的童贞肉棒让老师成为真正的女人吧」
+		PRINTFORMW 弱气孩子听后、带着快哭出来的表情夺取了%ANAME(对象)%的纯洁
+	ELSE
+		PRINTFORMW 孩子们将第一个名额让给了他们中年龄最小的弱气孩子
+		PRINTFORMW 因为身高不够、他要站在椅子上才勉强够得着
+		PRINTFORMW %ANAME(对象)%看着这根奋力挺起的包茎肉棒、微笑着说
+		PRINTFORMW 「让老师帮助你成为真正的男子汉吧」
+		PRINTFORMW 说完便双腿夹住了孩子的腰、引导他插入了膣穴
+	ENDIF
+	PRINTFORML %ANAME(对象)%一边感受着童贞肉棒在膣穴中奋力抽插的快乐、一边将另外的孩子拉到了身边
+	PRINTFORML 全身上下都成为了性武器、榨取著孩子们的肉棒
+	CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精", GET_SPERM_ID("私塾的孩子"), @"私塾的孩子的\@RAND:2 ? 肉棒 # 嘴唇\@", "私塾的孩子", "",  "临时性教育")
+	PRINTFORML 
+	PRINTFORML 傍晚、私处还不停流出着白浊液的%ANAME(对象)%站起身、衣服都不穿就离开了私塾
+	PRINTFORMW 金色的夕阳照在布满汗珠和白浊的%STR_BODY("身体", 对象)%、%ANAME(对象)%决定以后还要再来
+	CALL PRINT_ADD_EXP(对象, "政治经验值",RAND:80 + 20)
+	ENDIF
+ELSE
+	PRINTFORML ……孩子们听不懂%ANAME(对象)%在说什么
+	PRINTFORMW 深切地体会到这比战斗还要困难后、离开了私塾
+ENDIF
+
+
+RETURN 1
+

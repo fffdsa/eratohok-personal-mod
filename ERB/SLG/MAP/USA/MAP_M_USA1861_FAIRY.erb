@@ -1,0 +1,639 @@
+﻿;==== Export Start ====
+;双面地图：A面 = 美国1861 / B面 = 妖精乡
+;编号由生成脚本平移而来，请勿手工改编号。
+;
+;两面共用同一城市编号空间，因此从开局起两面同时存在、同时被回合结算与AI处理。
+;翻面只是切换绘制入口，不触发 MAPSETUP，不会重置任何城市状态。
+;两面之间不注册任何路线 → 两个互不连通的战区，AI与侵攻天然不会跨面。
+;
+;编号对照：
+;  1..41    A面城市   (USA 1861)
+;  42..70   A面中继点
+;  71..108  B面城市   (FAIRY 原 1..38)
+;  109..119 B面填充区 (FAIRY 原 39..49，原版即未使用)
+;  120..135 B面中继点 (FAIRY 原 50..65)
+;  136..   未使用
+
+;-------------------------------------------------
+;地图绘制。MAP_FACE=0 画A面，=1 画B面
+;ARGS 语义与各原图完全一致（含 FAIRY 的 ARG:1*3 前置空行）
+;-------------------------------------------------
+@DRAWMAP_M_USA1861_FAIRY(ARG:0 = 0, ARG:1 = 0)
+IF MAP_FACE == 1
+	CALL DRAWMAP_INIT(ARG:0, ARG:1 * 3)
+	IF DRAWMAP_MENUBARTYPE != 0
+		CALL DRAWMAP_PRINT_MENU(DRAWMAP_MENUBARTYPE, DRAWMAP_LINECOUNT)
+		DRAWMAP_LINECOUNT++
+		CALL DRAW_MAP_MENU_BUTTONS()
+	ELSE
+		MAP_SHOW_CONFIG = 0
+	ENDIF
+CALL DRAWMAP_LINE("　　　　　　　　　　　　┏无缘冢┓　┌──────魔法之森　　　　　　　　　　　　　", 71)
+CALL DRAWMAP_LINE("　　　　　　　　　　　掘立屋　　┃┏┿━游乐场━茸之森┓｜　　　　　　　　　　　　　", 72, 73, 74)
+CALL DRAWMAP_LINE("　　　　　　　　　　　　┗◇━再思道｜┏┛┏┛　┗┓　┃｜　　　　　　　　　　　　　", 120, 75)
+CALL DRAWMAP_LINE("　　　　　　　　　　　　　　　┃　┃｜┃人形馆━魔法店┃｜　　　　　　　　　　　　　", 76, 77)
+CALL DRAWMAP_LINE("　　　　　　　　　　　　　┏━◇　┗森西部┗┓　┏┛森东部━┓　　　　　　　　　　　", 121, 78, 79)
+CALL DRAWMAP_LINE("　　　　　　　　　　　　山树海　　　│┗━━森南部━━┛｜　┃┏墓地　　　　　　　　", 80, 81, 82)
+CALL DRAWMAP_LINE("　　　　　　　　　　　　┏┛　　　　└────╂────┘　命莲寺　　　　　　　　　", 83)
+CALL DRAWMAP_LINE("　　　　　　　　　　　　┃　　　　　　　　　香霖堂━━◇━━┛　┗━◇━┓　　　　　", 84, 122, 123)
+CALL DRAWMAP_LINE("　　　　　　　　┏◇━森花畑━┓　　　┏━◇━┛　　　　　　　　┌───╂────┐", 124, 85, 125)
+CALL DRAWMAP_LINE("　　　　　　　　┃　　　　　　┃┏━运松岬　　　　　　　　　　　│　┏桜见处━━┓｜", 86, 87)
+CALL DRAWMAP_LINE("　　　　　　　馆门前━━━━┓┃┃　　　┃　　　　　　　　┏━━┿神社前　┏━春小径", 88, 89, 90)
+CALL DRAWMAP_LINE("　　　　┌───╂────┐妖精森━━┓◇　　　　　　　恶戯道┓｜　┃┗宴会场　┃｜", 91, 126, 92, 93)
+CALL DRAWMAP_LINE("　　　　│┏━湖北部━┓┏┿━┛　　　┃┃　　　　　　　┏┛　┗┿水楢木━┛　　┃│", 94, 95)
+CALL DRAWMAP_LINE("　　　　│┃┏━╂━湖东部｜　　　　　人里畑　　　　　　◇　　　｜　┃┗━神社湖┛｜", 96, 97, 127, 98)
+CALL DRAWMAP_LINE("　　　┏┿湖西部┗━┓┃┗┿┓　　　　　┃　　　　　　　┃　　　└─╂──古老的神社", 99)
+CALL DRAWMAP_LINE("　　　┃｜┗━━━湖南部━冰雪家━━◇━┛　　　　　┏大草原━┓　　◇　　　　　　　", 100, 101, 128, 102, 129)
+CALL DRAWMAP_LINE("　　　┃└雾之湖──╂──┘┃　　　　　　　　　　　┃　　　　◇　　┃　　　　　　　", 130)
+CALL DRAWMAP_LINE("　　廃洋馆　　┏━━◇　　◇┛　　　　　　　　　　　┃　　　　┗━忘去道　　　　　　", 103, 131, 132, 104)
+CALL DRAWMAP_LINE("　　　┗━━铃兰畑━━┓　┃　　　　　　　　　　　　┃　　　　　　　┃　　　　　　　", 105)
+CALL DRAWMAP_LINE("　　　　　　　　　　太阳畑┛　　　　　┏━━◇━━鳗屋台━━━◇━━┛　　　　　　　", 106, 133, 107, 134)
+CALL DRAWMAP_LINE("　　　　　　　　　　　┗━━◇━━兽道┛　　　　　　　　　　　　　　　　　　　　　　", 135, 108)
+ELSE
+	CALL DRAWMAP_INIT(ARG:0, 0)
+	IF DRAWMAP_MENUBARTYPE != 0
+		CALL DRAWMAP_PRINT_MENU(DRAWMAP_MENUBARTYPE, DRAWMAP_LINECOUNT)
+		DRAWMAP_LINECOUNT++
+		CALL DRAW_MAP_MENU_BUTTONS()
+	ELSE
+		MAP_SHOW_CONFIG = 0
+	ENDIF
+CALL DRAWMAP_LINE("▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", )
+CALL DRAWMAP_LINE("▒▒▒▒┏━━━━━━┳━━━━━━━━━━━━┓┏━━┓　▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", )
+CALL DRAWMAP_LINE("▒▒▒▒┃　　　　　　┃　　　　　　　　　　　　┃威斯康星━━┓　▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┏━缅因▒▒▒▒", 1,2)
+CALL DRAWMAP_LINE("▒▒┏┛华盛顿领地　┃　　　　达科他领地　　　┃┃　　　　　┃　　▒▒▒▒▒▒▒▒▒▒　┏┛　┏┛▒▒▒▒", )
+CALL DRAWMAP_LINE("▒▒┣━━━━━┓　┗┓　　　　　　　　　　　┃┃　　　　　┗┓　▒▒▒▒纽约北━波士顿┛▒▒▒▒▒▒", 3,4)
+CALL DRAWMAP_LINE("▒▒波特兰　　　┃　　┗┓　　　　　　　　　　┃芝加哥━━底特律┓　　　┗◇┓　┗◇┓▒▒▒▒▒▒", 5,6,7,42,43)
+CALL DRAWMAP_LINE("▒▒┃　　　　　┃　　　┗┳━━━━━━━━━┻┓┗◇┓　　┏克利夫兰━◇━费城┳纽约▒▒▒▒▒▒", 44,8,45,9,10)
+CALL DRAWMAP_LINE("▒▒◇　　　　　┃　　　　┃　　　　　　　　　　┃幸幸纳提━◇┓┃匹兹堡━◇┛　◇▒▒▒▒▒▒▒▒▒▒", 46,11,47,12,48,49)
+CALL DRAWMAP_LINE("▒▒┣━━━┳━┻━┳━━┫　内布拉斯加领地　　┃┃　┏圣路易斯┃┗◇━巴尔的摩┛▒▒▒▒▒▒▒▒▒▒", 13,50,14)
+CALL DRAWMAP_LINE("▒▒旧金山　┃　　　┃　　┗┳━━━━┓　　　　┃◇━路易维尔┏西弗━◇┛┗华盛顿▒▒▒▒▒▒▒▒▒▒", 15,51,16,17,52,18)
+CALL DRAWMAP_LINE("▒▒┗圣何塞┃内华达┃犹他　┃科罗拉多┣━━━━┛密苏里┛┃┏◇┗◇┏◇━弗━◇┛▒▒▒▒▒▒▒▒▒▒", 19,20,53,54,55,21,56)
+CALL DRAWMAP_LINE("▒▒▒▒┃　　┗┓领地┃领地　┃　领地　┃堪萨斯━┓┗◇━列克星敦┓┗里士满━┓▒▒▒▒▒▒▒▒▒▒▒▒▒▒", 22,57,23,24)
+CALL DRAWMAP_LINE("▒▒▒▒┃　　　┣━━┻━━━┻━━┳━┛┃　　　小石城━◇┛┏纳什维尔　　┏◇▒▒▒▒▒▒▒▒▒▒▒▒▒▒", 25,58,26,59)
+CALL DRAWMAP_LINE("▒▒▒▒┗◇　　┗┓　新墨西哥领地　┃　┏俄克拉巴马┛┗◇━田纳西━◇┳夏洛特▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", 60,27,61,28,62,29)
+CALL DRAWMAP_LINE("▒▒▒▒▒▒┗洛杉矶┗━┓　　　　　　┃　┗◇┓　　杰克逊┛　　┏┛　查尔斯顿▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", 30,63,31,32)
+CALL DRAWMAP_LINE("▒▒▒▒▒▒▒▒▒▒┗━◇　┃　　　　┏━┛　┏达拉斯┓　┗伯明翰━◇━┓┏◇┛▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", 64,33,34,65,66)
+CALL DRAWMAP_LINE("▒▒▒▒▒▒▒▒▒▒▒▒▒▒┗━大平原━◇┫　　　┃　　　◇┓　┃┏━◇━亚特兰大▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", 35,67,68,69,36)
+CALL DRAWMAP_LINE("▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒　圣安东━奥斯汀┓┃新奥尔良▒▒▒▒▒▒┗━┓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", 37,38,39)
+CALL DRAWMAP_LINE("▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┗◇┓休斯顿┛▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┗┓▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", 70,40)
+CALL DRAWMAP_LINE("▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┗┓┏┛▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒迈阿密▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", 41)
+CALL DRAWMAP_LINE("▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒┗┛▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒", )
+ENDIF
+
+CALL DRAWMAP_END()
+
+;-------------------------------------------------
+;地图显示模式按钮 + 翻面按钮（同一行输出）
+;为什么复制而不是改 DRAW_MAP_SHOW_CONFIG_BUTTON：
+;  那个函数被所有地图共用，加了翻面按钮会影响到没有AB面的地图；
+;  另外它结尾是 PRINTFORML（换行），无法在其后追加。故在本文件内自带一份。
+;按钮号 10020/10021 由 @USERSHOP_SLG 处理（SHOP\SHOP_SLG.ERB）
+;-------------------------------------------------
+@DRAW_MAP_MENU_BUTTONS()
+PRINTFORM 选择地图显示模式：
+CALL INIT_MAP_SHOW_CONFIG_BUTTON_NAME
+SIF !INRANGE(MAP_SHOW_CONFIG,0,MAP_SHOW_CONFIG_BUTTON_NUM-1)
+	MAP_SHOW_CONFIG = 0
+FOR LOCAL:0,0,MAP_SHOW_CONFIG_BUTTON_NUM
+	SIF MAP_SHOW_CONFIG == LOCAL:0
+		SETCOLOR 0xee7800
+	PRINTBUTTON MAP_SHOW_CONFIG_BUTTON_NAME:(LOCAL:0),(10000+LOCAL:0)
+	RESETCOLOR
+	PRINTFORM %TOSTR_SPACE(2)%
+NEXT
+;翻面：当前面高亮
+SIF MAP_FACE == 0
+	SETCOLOR 0xee7800
+PRINTBUTTON "[美国面]", 10020
+RESETCOLOR
+PRINTFORM %TOSTR_SPACE(2)%
+SIF MAP_FACE == 1
+	SETCOLOR 0xee7800
+PRINTBUTTON "[妖精面]", 10021
+RESETCOLOR
+PRINTFORML
+
+@SET_CITY_NUM_M_USA1861_FAIRY()
+CITY_NUM = 135
+
+@SET_SHORTCITYNAME_M_USA1861_FAIRY()
+CITY_NAME_SHORT:1 = 威斯康星
+CITY_NAME_SHORT:2 = 缅因
+CITY_NAME_SHORT:3 = 纽约北
+CITY_NAME_SHORT:4 = 波士顿
+CITY_NAME_SHORT:5 = 波特兰
+CITY_NAME_SHORT:6 = 芝加哥
+CITY_NAME_SHORT:7 = 底特律
+CITY_NAME_SHORT:8 = 克利夫兰
+CITY_NAME_SHORT:9 = 费城
+CITY_NAME_SHORT:10 = 纽约
+CITY_NAME_SHORT:11 = 幸幸纳提
+CITY_NAME_SHORT:12 = 匹兹堡
+CITY_NAME_SHORT:13 = 圣路易斯
+CITY_NAME_SHORT:14 = 巴尔的摩
+CITY_NAME_SHORT:15 = 旧金山
+CITY_NAME_SHORT:16 = 路易维尔
+CITY_NAME_SHORT:17 = 西弗
+CITY_NAME_SHORT:18 = 华盛顿
+CITY_NAME_SHORT:19 = 圣何塞
+CITY_NAME_SHORT:20 = 密苏里
+CITY_NAME_SHORT:21 = 弗
+CITY_NAME_SHORT:22 = 堪萨斯
+CITY_NAME_SHORT:23 = 列克星敦
+CITY_NAME_SHORT:24 = 里士满
+CITY_NAME_SHORT:25 = 小石城
+CITY_NAME_SHORT:26 = 纳什维尔
+CITY_NAME_SHORT:27 = 俄克拉巴马
+CITY_NAME_SHORT:28 = 田纳西
+CITY_NAME_SHORT:29 = 夏洛特
+CITY_NAME_SHORT:30 = 洛杉矶
+CITY_NAME_SHORT:31 = 杰克逊
+CITY_NAME_SHORT:32 = 查尔斯顿
+CITY_NAME_SHORT:33 = 达拉斯
+CITY_NAME_SHORT:34 = 伯明翰
+CITY_NAME_SHORT:35 = 大平原
+CITY_NAME_SHORT:36 = 亚特兰大
+CITY_NAME_SHORT:37 = 圣安东
+CITY_NAME_SHORT:38 = 奥斯汀
+CITY_NAME_SHORT:39 = 新奥尔良
+CITY_NAME_SHORT:40 = 休斯顿
+CITY_NAME_SHORT:41 = 迈阿密
+CITY_NAME_SHORT:71 = 无缘冢
+CITY_NAME_SHORT:72 = 掘立屋
+CITY_NAME_SHORT:73 = 游乐场
+CITY_NAME_SHORT:74 = 茸之森
+CITY_NAME_SHORT:75 = 再思道
+CITY_NAME_SHORT:76 = 人形馆
+CITY_NAME_SHORT:77 = 魔法店
+CITY_NAME_SHORT:78 = 森西部
+CITY_NAME_SHORT:79 = 森东部
+CITY_NAME_SHORT:80 = 山树海
+CITY_NAME_SHORT:81 = 森南部
+CITY_NAME_SHORT:82 = 墓地
+CITY_NAME_SHORT:83 = 命莲寺
+CITY_NAME_SHORT:84 = 香霖堂
+CITY_NAME_SHORT:85 = 森花畑
+CITY_NAME_SHORT:86 = 运松岬
+CITY_NAME_SHORT:87 = 桜见处
+CITY_NAME_SHORT:88 = 馆门前
+CITY_NAME_SHORT:89 = 神社前
+CITY_NAME_SHORT:90 = 春小径
+CITY_NAME_SHORT:91 = 妖精森
+CITY_NAME_SHORT:92 = 恶戯道
+CITY_NAME_SHORT:93 = 宴会场
+CITY_NAME_SHORT:94 = 湖北部
+CITY_NAME_SHORT:95 = 水楢木
+CITY_NAME_SHORT:96 = 湖东部
+CITY_NAME_SHORT:97 = 人里畑
+CITY_NAME_SHORT:98 = 神社湖
+CITY_NAME_SHORT:99 = 湖西部
+CITY_NAME_SHORT:100 = 湖南部
+CITY_NAME_SHORT:101 = 冰雪家
+CITY_NAME_SHORT:102 = 大草原
+CITY_NAME_SHORT:103 = 廃洋馆
+CITY_NAME_SHORT:104 = 忘去道
+CITY_NAME_SHORT:105 = 铃兰畑
+CITY_NAME_SHORT:106 = 太阳畑
+CITY_NAME_SHORT:107 = 鳗屋台
+CITY_NAME_SHORT:108 = 兽道
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_TYPE:(LOCAL:0) == 1
+		CITY_NAME_SHORT:(LOCAL:0) = ●
+NEXT
+
+@SET_CITYNAME_M_USA1861_FAIRY()
+VARSET CITY_NAME,"无名"
+CITY_NAME:1 = 威斯康星
+CITY_NAME:2 = 缅因
+CITY_NAME:3 = 纽约北
+CITY_NAME:4 = 波士顿
+CITY_NAME:5 = 波特兰
+CITY_NAME:6 = 芝加哥
+CITY_NAME:7 = 底特律
+CITY_NAME:8 = 克利夫兰
+CITY_NAME:9 = 费城
+CITY_NAME:10 = 纽约
+CITY_NAME:11 = 幸幸纳提
+CITY_NAME:12 = 匹兹堡
+CITY_NAME:13 = 圣路易斯
+CITY_NAME:14 = 巴尔的摩
+CITY_NAME:15 = 旧金山
+CITY_NAME:16 = 路易维尔
+CITY_NAME:17 = 西弗
+CITY_NAME:18 = 华盛顿
+CITY_NAME:19 = 圣何塞
+CITY_NAME:20 = 密苏里
+CITY_NAME:21 = 弗雷德里克斯堡
+CITY_NAME:22 = 堪萨斯
+CITY_NAME:23 = 列克星敦
+CITY_NAME:24 = 里士满
+CITY_NAME:25 = 小石城
+CITY_NAME:26 = 纳什维尔
+CITY_NAME:27 = 俄克拉巴马
+CITY_NAME:28 = 田纳西
+CITY_NAME:29 = 夏洛特
+CITY_NAME:30 = 洛杉矶
+CITY_NAME:31 = 杰克逊
+CITY_NAME:32 = 查尔斯顿
+CITY_NAME:33 = 达拉斯
+CITY_NAME:34 = 伯明翰
+CITY_NAME:35 = 大平原
+CITY_NAME:36 = 亚特兰大
+CITY_NAME:37 = 圣安东
+CITY_NAME:38 = 奥斯汀
+CITY_NAME:39 = 新奥尔良
+CITY_NAME:40 = 休斯顿
+CITY_NAME:41 = 迈阿密
+CITY_NAME:42 = 费城-纽约北
+CITY_NAME:43 = 纽约-波士顿
+CITY_NAME:44 = 芝加哥-幸幸纳提
+CITY_NAME:45 = 费城-克利夫兰
+CITY_NAME:46 = 波特兰-旧金山
+CITY_NAME:47 = 圣路易斯-幸幸纳提
+CITY_NAME:48 = 费城-匹兹堡
+CITY_NAME:49 = 巴尔的摩-纽约
+CITY_NAME:50 = 葛底斯堡
+CITY_NAME:51 = 路易维尔-幸幸纳提
+CITY_NAME:52 = 西弗-巴尔的摩
+CITY_NAME:53 = 西弗-列克星敦
+CITY_NAME:54 = 西弗-里士满
+CITY_NAME:55 = 里士满-弗雷德里克斯堡
+CITY_NAME:56 = 华盛顿-弗雷德里克斯堡
+CITY_NAME:57 = 密苏里-列克星敦
+CITY_NAME:58 = 小石城-列克星敦
+CITY_NAME:59 = 里士满-夏洛特
+CITY_NAME:60 = 洛杉矶-圣何塞
+CITY_NAME:61 = 小石城-杰克逊
+CITY_NAME:62 = 田纳西-夏洛特
+CITY_NAME:63 = 俄克拉巴马-达拉斯
+CITY_NAME:64 = 大平原-洛杉矶
+CITY_NAME:65 = 田纳西-伯明翰
+CITY_NAME:66 = 查尔斯顿-亚特兰大
+CITY_NAME:67 = 大平原-圣安东
+CITY_NAME:68 = 休斯顿-达拉斯
+CITY_NAME:69 = 新奥尔良-亚特兰大
+CITY_NAME:70 = 休斯顿-圣安东
+CITY_NAME:71 = 无缘冢
+CITY_NAME:72 = 鼠の掘立小屋
+CITY_NAME:73 = 妖精的游乐场
+CITY_NAME:74 = 蘑菇丛生的森林
+CITY_NAME:75 = 再思之道
+CITY_NAME:76 = 人形屋敷
+CITY_NAME:77 = 魔法使之家
+CITY_NAME:78 = 魔法之森的西侧
+CITY_NAME:79 = 魔法之森的东侧
+CITY_NAME:80 = 危险的山的树海
+CITY_NAME:81 = 魔法之森的南侧
+CITY_NAME:82 = 寺庙的墓地
+CITY_NAME:83 = 命莲寺
+CITY_NAME:84 = 香霖堂
+CITY_NAME:85 = 森林的花田
+CITY_NAME:86 = 能很容易钓到鱼的海角
+CITY_NAME:87 = 神社内樱花很美的场所
+CITY_NAME:88 = 红魔馆的门前
+CITY_NAME:89 = 妖怪神社
+CITY_NAME:90 = 春之小径
+CITY_NAME:91 = 住着妖精的森林
+CITY_NAME:92 = 会被恶作剧的道路
+CITY_NAME:93 = 经常举办宴会的场所
+CITY_NAME:94 = 雾之湖的北侧
+CITY_NAME:95 = 水楢之林
+CITY_NAME:96 = 雾之湖的东侧
+CITY_NAME:97 = 人类的田地
+CITY_NAME:98 = 神社后山的湖
+CITY_NAME:99 = 雾之湖的西侧
+CITY_NAME:100 = 雾之湖的南侧
+CITY_NAME:101 = 琪露诺的雪屋
+CITY_NAME:102 = 广阔的草原
+CITY_NAME:103 = 非常吵闹的廃洋馆
+CITY_NAME:104 = 被遗忘的道路
+CITY_NAME:105 = 水稻田
+CITY_NAME:106 = 向日葵田
+CITY_NAME:107 = 八目鳗小店
+CITY_NAME:108 = 兽道
+CITY_NAME:120 = 遗落着梦幻浪漫的宝物的道路
+CITY_NAME:121 = 被树木阻挡无法进入森林的道路
+CITY_NAME:122 = 经常进行试胆大会的道路
+CITY_NAME:123 = 强行开辟的通往神社的道路
+CITY_NAME:124 = 通往花田的宽阔的道路
+CITY_NAME:125 = 香霖堂诱导客人的道路
+CITY_NAME:126 = 通往海角的道路
+CITY_NAME:127 = 被妖精说着有经常吃人的妖怪的谎的道路
+CITY_NAME:128 = 经常是捉弄人类的道路
+CITY_NAME:129 = 想去吃美味的八目鳗需要通过的道路
+CITY_NAME:130 = 从很久以前就开始使用的道路
+CITY_NAME:131 = 漂亮的铃兰田和阴郁的人形相遇的道路
+CITY_NAME:132 = 通往有着恐怖和温柔两个极端印象的大姐姐的地方的道路
+CITY_NAME:133 = 喝醉之后很容易走错的道路
+CITY_NAME:134 = 能听到歌声即使喝醉了也不会走错的道路
+CITY_NAME:135 = 从山丘地区去见巫女的道路
+
+;-------------------------------------------------
+;城市类型。A面中继点 42..70 与 B面填充/中继点 109..135 及未使用区一律为1；
+;B面城市 71..108 为0。两段都显式写，结果与地图切换前的旧值无关。
+;-------------------------------------------------
+@SET_CITY_TYPE_M_USA1861_FAIRY
+FOR LOCAL:0, 42, MAX_CITY
+	CITY_TYPE:(LOCAL:0) = 1
+NEXT
+FOR LOCAL:0, 71, 109
+	CITY_TYPE:(LOCAL:0) = 0
+NEXT
+
+;-------------------------------------------------
+;路线。A面沿用原有的按名字注册（USA 名字未变，解析结果与原来一致）；
+;B面原图就是按编号注册，此处整体 +70。
+;两面之间不注册任何路线，故为两个互不连通的分量。
+;-------------------------------------------------
+@SET_MAP_ROUTE_M_USA1861_FAIRY
+CALL REGISTER_ROUTE_S("威斯康星", "芝加哥", "底特律")
+CALL REGISTER_ROUTE_S("缅因", "纽约北", "波士顿")
+CALL REGISTER_ROUTE_S("纽约北", "缅因", "波士顿", "费城-纽约北")
+CALL REGISTER_ROUTE_S("波士顿", "缅因", "纽约北", "纽约-波士顿")
+CALL REGISTER_ROUTE_S("波特兰", "波特兰-旧金山")
+CALL REGISTER_ROUTE_S("芝加哥", "威斯康星", "底特律", "芝加哥-幸幸纳提")
+CALL REGISTER_ROUTE_S("底特律", "威斯康星", "芝加哥", "克利夫兰")
+CALL REGISTER_ROUTE_S("克利夫兰", "底特律", "西弗", "费城-克利夫兰", "圣路易斯-幸幸纳提")
+CALL REGISTER_ROUTE_S("费城", "纽约", "费城-纽约北", "费城-克利夫兰", "费城-匹兹堡", "巴尔的摩-纽约")
+CALL REGISTER_ROUTE_S("纽约", "费城", "纽约-波士顿", "巴尔的摩-纽约")
+CALL REGISTER_ROUTE_S("幸幸纳提", "芝加哥-幸幸纳提", "圣路易斯-幸幸纳提", "路易维尔-幸幸纳提")
+CALL REGISTER_ROUTE_S("匹兹堡", "费城-匹兹堡", "葛底斯堡")
+CALL REGISTER_ROUTE_S("圣路易斯", "路易维尔", "圣路易斯-幸幸纳提")
+CALL REGISTER_ROUTE_S("巴尔的摩", "华盛顿", "巴尔的摩-纽约", "葛底斯堡", "西弗-巴尔的摩")
+CALL REGISTER_ROUTE_S("旧金山", "圣何塞", "波特兰-旧金山")
+CALL REGISTER_ROUTE_S("路易维尔", "圣路易斯", "密苏里", "列克星敦", "路易维尔-幸幸纳提")
+CALL REGISTER_ROUTE_S("西弗", "克利夫兰", "西弗-巴尔的摩", "西弗-列克星敦", "西弗-里士满")
+CALL REGISTER_ROUTE_S("华盛顿", "巴尔的摩", "华盛顿-弗雷德里克斯堡")
+CALL REGISTER_ROUTE_S("圣何塞", "旧金山", "洛杉矶-圣何塞")
+CALL REGISTER_ROUTE_S("密苏里", "路易维尔", "密苏里-列克星敦")
+CALL REGISTER_ROUTE_S("弗雷德里克斯堡", "里士满-弗雷德里克斯堡", "华盛顿-弗雷德里克斯堡")
+CALL REGISTER_ROUTE_S("堪萨斯", "小石城", "俄克拉巴马")
+CALL REGISTER_ROUTE_S("列克星敦", "路易维尔", "纳什维尔", "西弗-列克星敦", "密苏里-列克星敦", "小石城-列克星敦")
+CALL REGISTER_ROUTE_S("里士满", "西弗-里士满", "里士满-弗雷德里克斯堡", "里士满-夏洛特")
+CALL REGISTER_ROUTE_S("小石城", "堪萨斯", "俄克拉巴马", "小石城-列克星敦", "小石城-杰克逊")
+CALL REGISTER_ROUTE_S("纳什维尔", "列克星敦", "田纳西")
+CALL REGISTER_ROUTE_S("俄克拉巴马", "堪萨斯", "小石城", "俄克拉巴马-达拉斯")
+CALL REGISTER_ROUTE_S("田纳西", "纳什维尔", "小石城-杰克逊", "田纳西-夏洛特", "田纳西-伯明翰")
+CALL REGISTER_ROUTE_S("夏洛特", "查尔斯顿", "里士满-夏洛特", "田纳西-夏洛特")
+CALL REGISTER_ROUTE_S("洛杉矶", "洛杉矶-圣何塞", "大平原-洛杉矶")
+CALL REGISTER_ROUTE_S("杰克逊", "伯明翰", "小石城-杰克逊")
+CALL REGISTER_ROUTE_S("查尔斯顿", "夏洛特", "田纳西-夏洛特", "查尔斯顿-亚特兰大")
+CALL REGISTER_ROUTE_S("达拉斯", "奥斯汀", "俄克拉巴马-达拉斯", "休斯顿-达拉斯")
+CALL REGISTER_ROUTE_S("伯明翰", "杰克逊", "亚特兰大", "新奥尔良", "田纳西-伯明翰")
+CALL REGISTER_ROUTE_S("大平原", "大平原-洛杉矶", "大平原-圣安东")
+CALL REGISTER_ROUTE_S("亚特兰大", "伯明翰", "迈阿密", "田纳西-伯明翰", "查尔斯顿-亚特兰大", "新奥尔良-亚特兰大")
+CALL REGISTER_ROUTE_S("圣安东", "奥斯汀", "大平原-圣安东", "休斯顿-圣安东")
+CALL REGISTER_ROUTE_S("奥斯汀", "达拉斯", "圣安东", "休斯顿")
+CALL REGISTER_ROUTE_S("新奥尔良", "伯明翰", "休斯顿-达拉斯", "新奥尔良-亚特兰大")
+CALL REGISTER_ROUTE_S("休斯顿", "奥斯汀", "休斯顿-达拉斯", "休斯顿-圣安东")
+CALL REGISTER_ROUTE_S("迈阿密", "亚特兰大")
+CALL REGISTER_ROUTE_S("费城-纽约北", "纽约北", "费城")
+CALL REGISTER_ROUTE_S("纽约-波士顿", "波士顿", "纽约")
+CALL REGISTER_ROUTE_S("芝加哥-幸幸纳提", "芝加哥", "幸幸纳提")
+CALL REGISTER_ROUTE_S("费城-克利夫兰", "克利夫兰", "费城")
+CALL REGISTER_ROUTE_S("波特兰-旧金山", "波特兰", "旧金山")
+CALL REGISTER_ROUTE_S("圣路易斯-幸幸纳提", "克利夫兰", "幸幸纳提", "圣路易斯")
+CALL REGISTER_ROUTE_S("费城-匹兹堡", "费城", "匹兹堡")
+CALL REGISTER_ROUTE_S("巴尔的摩-纽约", "费城", "纽约", "巴尔的摩")
+CALL REGISTER_ROUTE_S("葛底斯堡", "匹兹堡", "巴尔的摩")
+CALL REGISTER_ROUTE_S("路易维尔-幸幸纳提", "幸幸纳提", "路易维尔")
+CALL REGISTER_ROUTE_S("西弗-巴尔的摩", "巴尔的摩", "西弗")
+CALL REGISTER_ROUTE_S("西弗-列克星敦", "西弗", "列克星敦")
+CALL REGISTER_ROUTE_S("西弗-里士满", "西弗", "里士满")
+CALL REGISTER_ROUTE_S("里士满-弗雷德里克斯堡", "弗雷德里克斯堡", "里士满")
+CALL REGISTER_ROUTE_S("华盛顿-弗雷德里克斯堡", "华盛顿", "弗雷德里克斯堡")
+CALL REGISTER_ROUTE_S("密苏里-列克星敦", "密苏里", "列克星敦")
+CALL REGISTER_ROUTE_S("小石城-列克星敦", "列克星敦", "小石城")
+CALL REGISTER_ROUTE_S("里士满-夏洛特", "里士满", "夏洛特")
+CALL REGISTER_ROUTE_S("洛杉矶-圣何塞", "圣何塞", "洛杉矶")
+CALL REGISTER_ROUTE_S("小石城-杰克逊", "小石城", "田纳西", "杰克逊")
+CALL REGISTER_ROUTE_S("田纳西-夏洛特", "田纳西", "夏洛特", "查尔斯顿")
+CALL REGISTER_ROUTE_S("俄克拉巴马-达拉斯", "俄克拉巴马", "达拉斯")
+CALL REGISTER_ROUTE_S("大平原-洛杉矶", "洛杉矶", "大平原")
+CALL REGISTER_ROUTE_S("田纳西-伯明翰", "田纳西", "伯明翰", "亚特兰大")
+CALL REGISTER_ROUTE_S("查尔斯顿-亚特兰大", "查尔斯顿", "亚特兰大")
+CALL REGISTER_ROUTE_S("大平原-圣安东", "大平原", "圣安东")
+CALL REGISTER_ROUTE_S("休斯顿-达拉斯", "达拉斯", "新奥尔良", "休斯顿")
+CALL REGISTER_ROUTE_S("新奥尔良-亚特兰大", "亚特兰大", "新奥尔良")
+CALL REGISTER_ROUTE_S("休斯顿-圣安东", "圣安东", "休斯顿")
+CALL REGISTER_ROUTE(71, 72, 75)
+CALL REGISTER_ROUTE(72, 71, 120)
+CALL REGISTER_ROUTE(73, 74, 75, 76, 78)
+CALL REGISTER_ROUTE(74, 73, 77, 79)
+CALL REGISTER_ROUTE(120, 72, 75)
+CALL REGISTER_ROUTE(75, 71, 73, 78, 120, 121)
+CALL REGISTER_ROUTE(76, 73, 77, 81)
+CALL REGISTER_ROUTE(77, 74, 76, 81)
+CALL REGISTER_ROUTE(121, 75, 80)
+CALL REGISTER_ROUTE(78, 73, 75, 81)
+CALL REGISTER_ROUTE(79, 74, 81, 83)
+CALL REGISTER_ROUTE(80, 121, 85)
+CALL REGISTER_ROUTE(81, 76, 77, 78, 79, 84)
+CALL REGISTER_ROUTE(82, 83)
+CALL REGISTER_ROUTE(83, 79, 82, 122, 123)
+CALL REGISTER_ROUTE(84, 81, 122, 125)
+CALL REGISTER_ROUTE(122, 83, 84)
+CALL REGISTER_ROUTE(123, 83, 87)
+CALL REGISTER_ROUTE(124, 85, 88)
+CALL REGISTER_ROUTE(85, 80, 91, 124)
+CALL REGISTER_ROUTE(125, 84, 86)
+CALL REGISTER_ROUTE(86, 91, 125, 126)
+CALL REGISTER_ROUTE(87, 89, 90, 123)
+CALL REGISTER_ROUTE(88, 91, 94, 124)
+CALL REGISTER_ROUTE(89, 87, 92, 93, 95)
+CALL REGISTER_ROUTE(90, 87, 93, 98)
+CALL REGISTER_ROUTE(91, 85, 86, 88, 96, 97)
+CALL REGISTER_ROUTE(126, 86, 97)
+CALL REGISTER_ROUTE(92, 89, 95, 127)
+CALL REGISTER_ROUTE(93, 89, 90, 95)
+CALL REGISTER_ROUTE(94, 88, 96, 99, 100)
+CALL REGISTER_ROUTE(95, 89, 92, 93, 98, 129)
+CALL REGISTER_ROUTE(96, 91, 94, 99, 100, 101)
+CALL REGISTER_ROUTE(97, 91, 126, 128)
+CALL REGISTER_ROUTE(98, 90, 95)
+CALL REGISTER_ROUTE(99, 94, 96, 100, 103)
+CALL REGISTER_ROUTE(100, 94, 96, 99, 101, 131)
+CALL REGISTER_ROUTE(101, 96, 100, 128, 132)
+CALL REGISTER_ROUTE(128, 97, 101)
+CALL REGISTER_ROUTE(102, 107, 127, 130)
+CALL REGISTER_ROUTE(129, 95, 104)
+CALL REGISTER_ROUTE(130, 102, 104)
+CALL REGISTER_ROUTE(103, 99, 105)
+CALL REGISTER_ROUTE(131, 100, 105)
+CALL REGISTER_ROUTE(132, 101, 106)
+CALL REGISTER_ROUTE(104, 129, 130, 134)
+CALL REGISTER_ROUTE(105, 103, 106, 131)
+CALL REGISTER_ROUTE(106, 105, 132, 135)
+CALL REGISTER_ROUTE(133, 107, 108)
+CALL REGISTER_ROUTE(107, 102, 133, 134)
+CALL REGISTER_ROUTE(134, 104, 107)
+CALL REGISTER_ROUTE(135, 106, 108)
+CALL REGISTER_ROUTE(108, 133, 135)
+
+@MAP_INIT_M_USA1861_FAIRY
+;经济规模（按城市名赋值：A面名字未变，B面名字唯一，故偏移后自动落到正确编号）
+CITY_ECONOMY:GET_CITYNUMBER("威斯康星") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("缅因") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("纽约北") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("波士顿") = 60000
+CITY_ECONOMY:GET_CITYNUMBER("波特兰") = 10000
+CITY_ECONOMY:GET_CITYNUMBER("芝加哥") = 50000
+CITY_ECONOMY:GET_CITYNUMBER("底特律") = 50000
+CITY_ECONOMY:GET_CITYNUMBER("克利夫兰") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("费城") = 50000
+CITY_ECONOMY:GET_CITYNUMBER("纽约") = 60000
+CITY_ECONOMY:GET_CITYNUMBER("幸幸纳提") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("匹兹堡") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("圣路易斯") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("巴尔的摩") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("旧金山") = 35000
+CITY_ECONOMY:GET_CITYNUMBER("路易维尔") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("西弗") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("华盛顿") = 80000
+CITY_ECONOMY:GET_CITYNUMBER("圣何塞") = 10000
+CITY_ECONOMY:GET_CITYNUMBER("密苏里") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("弗雷德里克斯堡") = 10000
+CITY_ECONOMY:GET_CITYNUMBER("堪萨斯") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("列克星敦") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("里士满") = 60000
+CITY_ECONOMY:GET_CITYNUMBER("小石城") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("纳什维尔") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("俄克拉巴马") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("田纳西") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("夏洛特") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("洛杉矶") = 35000
+CITY_ECONOMY:GET_CITYNUMBER("杰克逊") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("查尔斯顿") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("达拉斯") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("伯明翰") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("大平原") = 10000
+CITY_ECONOMY:GET_CITYNUMBER("亚特兰大") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("圣安东") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("奥斯汀") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("新奥尔良") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("休斯顿") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("迈阿密") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("无缘冢") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("鼠の掘立小屋") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("妖精的游乐场") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("蘑菇丛生的森林") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("再思之道") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("人形屋敷") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("魔法使之家") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("魔法之森的西侧") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("魔法之森的东侧") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("危险的山的树海") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("魔法之森的南侧") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("寺庙的墓地") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("命莲寺") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("香霖堂") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("森林的花田") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("能很容易钓到鱼的海角") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("神社内樱花很美的场所") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("红魔馆的门前") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("妖怪神社") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("春之小径") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("住着妖精的森林") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("会被恶作剧的道路") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("经常举办宴会的场所") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("雾之湖的北侧") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("水楢之林") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("雾之湖的东侧") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("人类的田地") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("神社后山的湖") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("雾之湖的西侧") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("雾之湖的南侧") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("琪露诺的雪屋") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("广阔的草原") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("非常吵闹的廃洋馆") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("被遗忘的道路") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("水稻田") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("向日葵田") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("八目鳗小店") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("兽道") = 20000
+;经济上限（原图两边各有一段，此处合并为一段覆盖全部编号）
+FOR LOCAL:0, 1, MAX_CITY
+	CITY_ECONOMY_LIMIT:(LOCAL:0) = MIN(CITY_ECONOMY:(LOCAL:0) * 2, 300000)
+NEXT
+;守备兵数
+CITY_GUARD:GET_CITYNUMBER("威斯康星") = 100
+CITY_GUARD:GET_CITYNUMBER("缅因") = 100
+CITY_GUARD:GET_CITYNUMBER("纽约北") = 100
+CITY_GUARD:GET_CITYNUMBER("波士顿") = 200
+CITY_GUARD:GET_CITYNUMBER("波特兰") = 100
+CITY_GUARD:GET_CITYNUMBER("芝加哥") = 150
+CITY_GUARD:GET_CITYNUMBER("底特律") = 150
+CITY_GUARD:GET_CITYNUMBER("克利夫兰") = 150
+CITY_GUARD:GET_CITYNUMBER("费城") = 175
+CITY_GUARD:GET_CITYNUMBER("纽约") = 150
+CITY_GUARD:GET_CITYNUMBER("幸幸纳提") = 100
+CITY_GUARD:GET_CITYNUMBER("匹兹堡") = 150
+CITY_GUARD:GET_CITYNUMBER("圣路易斯") = 100
+CITY_GUARD:GET_CITYNUMBER("巴尔的摩") = 100
+CITY_GUARD:GET_CITYNUMBER("旧金山") = 150
+CITY_GUARD:GET_CITYNUMBER("路易维尔") = 100
+CITY_GUARD:GET_CITYNUMBER("西弗") = 100
+CITY_GUARD:GET_CITYNUMBER("华盛顿") = 400
+CITY_GUARD:GET_CITYNUMBER("圣何塞") = 100
+CITY_GUARD:GET_CITYNUMBER("密苏里") = 100
+CITY_GUARD:GET_CITYNUMBER("弗雷德里克斯堡") = 200
+CITY_GUARD:GET_CITYNUMBER("堪萨斯") = 100
+CITY_GUARD:GET_CITYNUMBER("列克星敦") = 100
+CITY_GUARD:GET_CITYNUMBER("里士满") = 400
+CITY_GUARD:GET_CITYNUMBER("小石城") = 100
+CITY_GUARD:GET_CITYNUMBER("纳什维尔") = 175
+CITY_GUARD:GET_CITYNUMBER("俄克拉巴马") = 100
+CITY_GUARD:GET_CITYNUMBER("田纳西") = 150
+CITY_GUARD:GET_CITYNUMBER("夏洛特") = 175
+CITY_GUARD:GET_CITYNUMBER("洛杉矶") = 150
+CITY_GUARD:GET_CITYNUMBER("杰克逊") = 100
+CITY_GUARD:GET_CITYNUMBER("查尔斯顿") = 175
+CITY_GUARD:GET_CITYNUMBER("达拉斯") = 100
+CITY_GUARD:GET_CITYNUMBER("伯明翰") = 250
+CITY_GUARD:GET_CITYNUMBER("大平原") = 100
+CITY_GUARD:GET_CITYNUMBER("亚特兰大") = 150
+CITY_GUARD:GET_CITYNUMBER("圣安东") = 100
+CITY_GUARD:GET_CITYNUMBER("奥斯汀") = 200
+CITY_GUARD:GET_CITYNUMBER("新奥尔良") = 150
+CITY_GUARD:GET_CITYNUMBER("休斯顿") = 100
+CITY_GUARD:GET_CITYNUMBER("迈阿密") = 100
+CITY_GUARD:GET_CITYNUMBER("无缘冢") = 125
+CITY_GUARD:GET_CITYNUMBER("鼠の掘立小屋") = 150
+CITY_GUARD:GET_CITYNUMBER("妖精的游乐场") = 125
+CITY_GUARD:GET_CITYNUMBER("蘑菇丛生的森林") = 125
+CITY_GUARD:GET_CITYNUMBER("再思之道") = 125
+CITY_GUARD:GET_CITYNUMBER("人形屋敷") = 150
+CITY_GUARD:GET_CITYNUMBER("魔法使之家") = 150
+CITY_GUARD:GET_CITYNUMBER("魔法之森的西侧") = 125
+CITY_GUARD:GET_CITYNUMBER("魔法之森的东侧") = 125
+CITY_GUARD:GET_CITYNUMBER("危险的山的树海") = 125
+CITY_GUARD:GET_CITYNUMBER("魔法之森的南侧") = 125
+CITY_GUARD:GET_CITYNUMBER("寺庙的墓地") = 150
+CITY_GUARD:GET_CITYNUMBER("命莲寺") = 150
+CITY_GUARD:GET_CITYNUMBER("香霖堂") = 150
+CITY_GUARD:GET_CITYNUMBER("森林的花田") = 125
+CITY_GUARD:GET_CITYNUMBER("能很容易钓到鱼的海角") = 125
+CITY_GUARD:GET_CITYNUMBER("神社内樱花很美的场所") = 125
+CITY_GUARD:GET_CITYNUMBER("红魔馆的门前") = 150
+CITY_GUARD:GET_CITYNUMBER("妖怪神社") = 150
+CITY_GUARD:GET_CITYNUMBER("春之小径") = 125
+CITY_GUARD:GET_CITYNUMBER("住着妖精的森林") = 125
+CITY_GUARD:GET_CITYNUMBER("会被恶作剧的道路") = 125
+CITY_GUARD:GET_CITYNUMBER("经常举办宴会的场所") = 125
+CITY_GUARD:GET_CITYNUMBER("雾之湖的北侧") = 125
+CITY_GUARD:GET_CITYNUMBER("水楢之林") = 150
+CITY_GUARD:GET_CITYNUMBER("雾之湖的东侧") = 125
+CITY_GUARD:GET_CITYNUMBER("人类的田地") = 125
+CITY_GUARD:GET_CITYNUMBER("神社后山的湖") = 125
+CITY_GUARD:GET_CITYNUMBER("雾之湖的西侧") = 125
+CITY_GUARD:GET_CITYNUMBER("雾之湖的南侧") = 125
+CITY_GUARD:GET_CITYNUMBER("琪露诺的雪屋") = 150
+CITY_GUARD:GET_CITYNUMBER("广阔的草原") = 125
+CITY_GUARD:GET_CITYNUMBER("非常吵闹的廃洋馆") = 150
+CITY_GUARD:GET_CITYNUMBER("被遗忘的道路") = 125
+CITY_GUARD:GET_CITYNUMBER("水稻田") = 125
+CITY_GUARD:GET_CITYNUMBER("向日葵田") = 125
+CITY_GUARD:GET_CITYNUMBER("八目鳗小店") = 150
+CITY_GUARD:GET_CITYNUMBER("兽道") = 125
+;==== Export End ====

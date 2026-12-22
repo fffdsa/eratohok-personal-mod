@@ -1,0 +1,107 @@
+﻿;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K54_KAMIOROSHI_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K54_KAMIOROSHI_DECISION(对象)
+#DIM 对象
+#DIM 灵梦
+
+灵梦 = NAME_TO_CHARA("灵梦")
+
+SIF KDVAR:对象:依姬_神降ろし
+	RETURN 0
+
+SIF !IS_COUNTRY(CFLAG:对象:所属) || CFLAG:对象:所属 != CFLAG:灵梦:所属
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0) && CHECK_KOJO_DAILY_HAPPEN(灵梦, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K54_KAMIOROSHI_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K54_KAMIOROSHI(对象)
+#DIM 对象
+#DIM 灵梦
+
+灵梦 = NAME_TO_CHARA("灵梦")
+
+PRINTFORMW 「这、这个还要重复多少次啊？」
+;TranslatedMark 「こ、これを后何回やればいいの？」
+PRINTFORMW 「在你掌握扎实的技艺之前，无论多少次都要继续」
+;TranslatedMark 「あなたがきちんとした技量を身につけるまでは、何回でもです」
+PRINTFORMW %ANAME(对象)%才一相遇就看穿了%ANAME(灵梦)%修行不足，主动提出要给她安排特训
+;TranslatedMark %ANAME(对象)%は、出会って早々に%ANAME(灵梦)%の修行不足を见て取り、特训を付けることを申し出た
+PRINTFORMW 试图逃跑的%ANAME(灵梦)%轻易就被抓住，被迫接受神灵附体的特训
+;TranslatedMark 逃げようとした%ANAME(灵梦)%だったが、あえなく捕まって神降ろしの特训をさせられているのだった
+PRINTFORMW 「只是为了抓住我，就随随便便动用祇园大人的力量？会遭报应的哦」
+;TranslatedMark 「私を捕まえるためだけに祇园样の力を普通使う？罚が当たるわよ」
+PRINTFORMW 「论起滥用神明之力，我可远不及你」
+;TranslatedMark 「神の力の滥用に关しては、あなたほどではありませんよ」
+PRINTFORMW 「若你能好好驾驭神灵力，想要与我抗衡也并非不可能」
+;TranslatedMark 「もし、あなたが神灵の力をちゃんと扱えていれば、私に对抗することも不可能ではなかったでしょう」
+PRINTFORMW 「若想从我手中逃脱，就请更熟练地运用神灵附体吧」
+;TranslatedMark 「私から逃れたくば、もっと神降ろしを使いこなせるようになる事です」
+PRINTFORMW 「做就行了是吧，做就是了……」
+;TranslatedMark 「やればいいんでしょ、やれば……」
+PRINTFORMW %ANAME(灵梦)%一边抱怨着，一边照她说的继续特训
+;TranslatedMark 愚痴をいいながら、言われたとおりに特训を续ける%ANAME(灵梦)%
+PRINTFORMW 与此同时，%ANAME(对象)%也察觉到了%ANAME(灵梦)%对神明之力的驾驭确实在进步
+;TranslatedMark そうした一方で、%ANAME(灵梦)%の神灵の力の扱いが确かに上达している事を%ANAME(对象)%は感じ取った
+PRINTFORMW 「（态度姑且不论，%ANAME(灵梦)%果然很有才能呢）」
+;TranslatedMark 「（态度はともかく、やはり%ANAME(灵梦)%は才能がありますね）」
+PRINTFORMW 「（不过若是让她得意忘形就麻烦了，还是不要轻易夸奖为好）」
+;TranslatedMark 「（しかし、调子に乘られても困るので安易には褒めないでおきましょう）」
+PRINTFORMW 「（作为前辈，我也必须更加精进才行）」
+;TranslatedMark 「（先达として私もさらに精进しなければ）」
+PRINTFORMW %ANAME(对象)%的特训一直持续到日落……
+;TranslatedMark %ANAME(对象)%による特训は日が暮れるまで续いた……
+
+
+CALL COLOR_PRINTW(@"%ANAME(对象)%她们的训练似乎已见成效！", カラー_注意)
+;TranslatedMark CALL COLOR_PRINTW(@"%ANAME(对象)%达は、特训の成果が出ているようだ！", カラー_注意)
+CALL COLOR_PRINTW(@"%ANAME(对象)%的能力上升了", カラー_注意)
+;TranslatedMark CALL COLOR_PRINTW(@"%ANAME(对象)%の能力が上升した", カラー_注意)
+ABL:对象:武斗 += 3
+ABL:对象:防卫 += 1
+ABL:对象:知略 += 1
+CALL COLOR_PRINTW(@"%ANAME(灵梦)%的能力上升了", カラー_注意)
+;TranslatedMark CALL COLOR_PRINTW(@"%ANAME(灵梦)%の能力が上升した", カラー_注意)
+ABL:灵梦:武斗 += 5
+ABL:灵梦:防卫 += 3
+ABL:灵梦:知略 += 2
+
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_PERSONAL, NO:对象, "火雷神")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(对象)%学会了＜火雷神＞", カラー_注意)
+;TranslatedMark 	CALL COLOR_PRINTW(@"%ANAME(对象)%は＜火雷神＞を习得した", カラー_注意)
+
+CALL SKILL_LEARN_BY_NAME(灵梦, スキル_ジャンル_PERSONAL, NO:灵梦, "神灵附体")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(灵梦)%学会了＜神灵附体＞", カラー_注意)
+;TranslatedMark 	CALL COLOR_PRINTW(@"%ANAME(灵梦)%は＜神降ろし＞を习得した", カラー_注意)
+
+
+KDVAR:对象:依姬_神降ろし = 1
+
+RETURN 1
+

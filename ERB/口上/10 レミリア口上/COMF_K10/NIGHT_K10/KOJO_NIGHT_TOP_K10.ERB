@@ -1,0 +1,1223 @@
+﻿;─────────────────────────────────────── 
+;■闺_攻め_实行前
+;　泛用台词「KOJO_K10_共_闺_攻_泛用.ERB」を呼び出す前に
+;　特殊なコマンドを个别に表示してRETURNする
+;─────────────────────────────────────── 
+@KOJO_K10_NIGHT_BEFORE_TOP(レミリア_对象)
+#DIM レミリア
+#DIM レミリア_对象
+#DIMS レミリア机嫌
+
+IF !レミリア_对象
+	レミリア_对象 = MASTER
+ENDIF
+
+レミリア = NAME_TO_CHARA("レミリア")
+レミリア机嫌 '= TOSTR_EMOTION(レミリア)
+
+;─────────────────────────────────────── 
+;◆慰安中の攻めは煽らず暧昧に奉仕
+;─────────────────────────────────────── 
+IF FLAG:调教モード == 调教_慰安
+	PRINTFORM 「
+	IF RAND:5 == 0
+		PRINTFORM %CALLNAME_K10(レミリア_对象)%
+		PRINTFORM %SPLIT_R("……：、：。")%
+		PRINTFORM %SPLIT_R("这里、是：这样、感觉：哈、呼")%
+		PRINTFORM %SPLIT_R("……会变得舒服吗？：……可以吗？：……会让你高兴吗？")%
+	ENDIF
+	PRINTFORM %SPLIT_R("哈呼、啊：呜——：嗯呜：嗯呜")%
+	PRINTFORM %BREAK_K10("中", レミリア_对象)%
+	PRINTFORM %SPLIT_R("嗯……：嗯呼……：嗯咕……：哈啊……：嗯呜……：嗯：哈呜：呼啊")%
+	PRINTFORM %BREAK_K10("末", レミリア_对象)%
+	PRINTFORML 」
+	RETURN 0
+ENDIF
+
+;─────────────────────────────────────── 
+;◆不机嫌时
+;─────────────────────────────────────── 
+SELECTCASE レミリア机嫌
+	CASE "恨", "怒", "愤"
+		IF PALAM:レミリア:怒主 <= PALAM:レミリア:怒外
+			PRINTDATAL
+				DATAFORM 「不知怎的有点烦躁。让我稍微迁怒一下也没关系吧？」
+				;TranslatedMark 「なんだかいらいらしていたの。ちょっとだけ八つ当たりしちゃってもいい？」
+				DATAFORM 「虽然不是在生%CALLNAME_K10(レミリア_对象)%的气，但就是想欺负人」
+				;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%に怒ってるのとは违うんだけど、いじめたい气分だわ」
+				DATAFORM 「就是想做点坏事。可以吧？」
+				;TranslatedMark 「恶いことしたい气分なの。いいでしょ？」
+				DATAFORM 「想欺负你一下。%CALLNAME_K10(レミリア_对象)%，陪我玩玩？」
+				;TranslatedMark 「いじめたりしちゃいたいわ。%CALLNAME_K10(レミリア_对象)%、付き合ってくれる？」
+			ENDDATA
+		ELSE
+			PRINTDATAL
+				DATAFORM 「区区家畜」
+				;TranslatedMark 「家畜のくせに」
+				DATAFORM 「你最好后悔」
+				;TranslatedMark 「后悔するといいわ」
+				DATAFORM 「服从我的命令」
+				;TranslatedMark 「私の命令に从いなさい」
+				DATAFORM 「我不喜欢」
+				;TranslatedMark 「气にいらないわ」
+				DATAFORM 「想要惩罚？这么想要？」
+				;TranslatedMark 「お仕置きが欲しい？　そんなに」
+				DATAFORM 「我可没心情让着你」
+				;TranslatedMark 「让ってあげる气分じゃないの」
+			ENDDATA
+		ENDIF
+		RETURN 0
+
+	CASE "郁", "悲", "忧"
+		IF PALAM:レミリア:哀主 <= PALAM:レミリア:哀外
+			PRINTDATAL
+				DATAFORM 「不知怎的有点难过。让%CALLNAME_K10(レミリア_对象)%抱抱我」
+				;TranslatedMark 「なんだか悲しい气持ちだったの。%CALLNAME_K10(レミリア_对象)%をだっこさせて」
+				DATAFORM 「倒不是讨厌%CALLNAME_K10(レミリア_对象)%，只是没那个心情」
+				;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%が嫌なわけじゃないけど、气が乘らないの」
+				DATAFORM 「要是%CALLNAME_K10(レミリア_对象)%能好好抱紧我，我就会打起精神来」
+				;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%がちゃんとぎゅうってさせてくれたら元气になるわ」
+				DATAFORM 「让我抱紧一点可以吗？不知怎的有点难过」
+				;TranslatedMark 「いっぱい抱きついていい？　なんだか悲しかったの」
+			ENDDATA
+		ELSE
+			PRINTDATAL
+				DATAFORM 「真是的。给我老实点」
+				;TranslatedMark 「もうっ。大人しくして」
+				DATAFORM 「不听我的话吗？」
+				;TranslatedMark 「私の言うことが闻けないの？」
+				DATAFORM 「你把我当什么了」
+				;TranslatedMark 「私を何だと思っているの」
+				DATAFORM 「那种事，无聊死了」
+				;TranslatedMark 「そんなの、つまんないわ」
+				DATAFORM 「到底哪里让你这么不满意了？」
+				;TranslatedMark 「何がそんなに气にいらないの？」
+				DATAFORM 「…………」
+			ENDDATA
+		ENDIF
+		RETURN 0
+
+	CASE  "狂", "恐", "怯"
+		IF PALAM:レミリア:怖主 <= PALAM:レミリア:怖外
+			PRINTDATAL
+				DATAFORM 「%CALLNAME_K10(レミリア_对象)%，我可不懂这种事」
+				;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%、私こういうの知らないわ」
+				DATAFORM 「要是%CALLNAME_K10(レミリア_对象)%不好好抚摸我，可是会会有可怕的事情发生」
+				;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%がちゃんと抚でてくれないと、怖いことになるんだから」
+				DATAFORM 「那到底是怎么回事？%CALLNAME_K10(レミリア_对象)%，给我好好贴着别动」
+				;TranslatedMark 「あれって何が起きているの？　%CALLNAME_K10(レミリア_对象)%、ちゃんとくっついてなさい」
+				DATAFORM 「为什么要做那种事呢？%CALLNAME_K10(レミリア_对象)%你怎么想？」
+				;TranslatedMark 「どうしてあんなことをするのかしら？　%CALLNAME_K10(レミリア_对象)%はどう思う？」
+			ENDDATA
+		ELSE
+		PRINTDATAL
+			DATAFORM 「…………」
+			DATAFORM 「不要」
+			;TranslatedMark 「いやよ」
+			DATAFORM 「搞不太懂呢」
+			;TranslatedMark 「よくわからないわ」
+			DATAFORM 「没那个心情呢」
+			;TranslatedMark 「そんな气分じゃないわ」
+			DATAFORM 「好怪呢」
+			;TranslatedMark 「ヘンよ」
+		ENDDATA
+		ENDIF
+		RETURN 0
+
+	CASEELSE
+ENDSELECT
+
+;─────────────────────────────────────── 
+;◆不机嫌だと喋らない
+;─────────────────────────────────────── 
+IF !GROUPMATCH(レミリア机嫌, "恨", "怒", "愤", "郁", "悲", "忧", "狂", "恐", "怯")
+	IF SELECTCOM == PREVCOM
+		IF RAND:10 == 0 && IS_INITIATIVE(レミリア) && CHECK_K9("活力", レミリア_对象) && (( IS_MPLY(レミリア) && MPLY_NUM == 1 )||( IS_MTAR(レミリア) && MTAR_NUM == 1 ))
+			PRINTDATA
+				DATAFORM 「嗯呜……
+				;TranslatedMark 「んんぅ……
+				DATAFORM 「来嘛
+				;TranslatedMark 「ほらぁ
+				DATAFORM 「这样啊
+				;TranslatedMark 「こうね
+				DATAFORM 「再用力点——
+				;TranslatedMark 「もっとぉ
+				DATAFORM 「就这样
+				;TranslatedMark 「このまま
+				DATAFORM 「再一下下
+				;TranslatedMark 「もうちょっと
+				DATAFORM 「一直
+				;TranslatedMark 「ずうっと
+			ENDDATA
+			;实行逆转のコマンド
+			IF GROUPMATCH(SELECTCOM, 111, 101, 102, 100, 211, 130, 131, 132, 150, 151)
+				PRINTDATAL
+					DATAFORM 想要%KOJO_COM_NAME_TARGET_K10(SELECTCOM)%嘛」
+					;TranslatedMark %KOJO_COM_NAME_TARGET_K10(SELECTCOM)%たいの」
+					DATAFORM 想要%KOJO_COM_NAME_PLAYER_K10(SELECTCOM)%……这是在撒娇吗？」
+					;TranslatedMark %KOJO_COM_NAME_PLAYER_K10(SELECTCOM)%たいって甘えて？」
+				ENDDATA
+				LOCAL:0 = COM_EXP:(レミリア):(SELECTCOM+1000)
+			;实行逆转のコマンド以外
+			ELSE
+				PRINTDATAL
+					DATAFORM 想要%KOJO_COM_NAME_PLAYER_K10(SELECTCOM)%呢」
+					;TranslatedMark %KOJO_COM_NAME_PLAYER_K10(SELECTCOM)%たいわ」
+					DATAFORM 想要%KOJO_COM_NAME_TARGET_K10(SELECTCOM)%……这是在撒娇吗？」
+					;TranslatedMark %KOJO_COM_NAME_TARGET_K10(SELECTCOM)%たいって甘えて？」
+				ENDDATA
+				LOCAL:0 = COM_EXP:(レミリア):(SELECTCOM)
+			ENDIF
+			;性癖设定を参照して该当コマンドの经验回数をチェック
+			;NTR系で经验を稼いでいる场合に违和感が出るからどうしたものか
+			IF RAND:5 == 0
+				IF LOCAL:0 > 100
+					PRINTFORM 「都已经调教过
+					;TranslatedMark 「もう何百回も
+					PRINTDATAL
+						DATAFORM 好几百次了
+						;TranslatedMark 躾したんだから
+						DATAFORM 做过了
+						;TranslatedMark したんだから
+						DATAFORM 疼爱过了
+						;TranslatedMark 可爱がってるんだから
+						DATAFORM 重复过这么多次了
+						;TranslatedMark 缲り返しているんだから
+					ENDDATA
+					PRINTFORM %BREAK_K10("中", レミリア_对象)%
+					PRINTDATAL
+						DATAFORM %CALLNAME_K10(レミリア_对象)%也该习惯了吧？」
+						;TranslatedMark %CALLNAME_K10(レミリア_对象)%もさすがに惯れたわよね？」
+						DATAFORM %CALLNAME_K10(レミリア_对象)%你也喜欢的对吧？」
+						;TranslatedMark %CALLNAME_K10(レミリア_对象)%だって好きよね？」
+						DATAFORM 身体已经变得不做不行了对吧？」
+						;TranslatedMark しないとだめな体になってくれたわよね？」
+						DATAFORM 该怎么回应，还记得吧？」
+						;TranslatedMark どう应えたらいいか、忆えてるわよね？」
+						DATAFORM 对还能再做几万次有兴趣对吧？」
+						;TranslatedMark あと何万回できるか兴味があるわよね？」
+					ENDDATA
+				ELSEIF LOCAL:0 > 35
+					PRINTFORML 「都做过几十次了，早就习惯了吧」
+					;TranslatedMark 「何十回もしたんだから、もう惯れてるわよね」
+				ELSE
+					PRINTFORML 「才{LOCAL:0}次而已，我得好好教教你更多才行」
+					;TranslatedMark 「まだ{LOCAL:0}回しかしてないから、もっとたくさん教えてあげなくちゃ」
+				ENDIF
+			ENDIF
+		ENDIF
+	ENDIF
+ENDIF
+
+;─────────────────────────────────────── 
+;●レミリア_对象が攻め（主导权によるものもある）
+;─────────────────────────────────────── 
+;おねだりされる・させる
+IF SELECTCOM == 111
+	IF IS_MALE(MASTER)
+		LOCALS:0 '= "把精液榨出来"
+		LOCALS:1 '= "白色的"
+	ELSE
+		LOCALS:0 '= "把爱液都刮出来"
+		LOCALS:1 '= "透明"
+	ENDIF
+	PRINTDATAL
+		DATAFORM 「是%LOCALS:0%，对吧」
+		;TranslatedMark 「%LOCALS:0%、でしょ」
+		DATAFORM 「想喝血对吧？%LOCALS:1%的」
+		;TranslatedMark 「血を饮んで欲しいのよね？　%LOCALS:1%のを」
+		DATAFORM 「说你是我的东西」
+		;TranslatedMark 「私のものだと言いなさい」
+		DATALIST
+			DATAFORM 「%CALLNAME_K10(レミリア_对象)%的血全都是可以任我处置的血对吧」
+			;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%の血は全部私の好きにしていい血よね」
+			DATAFORM 「红色的也好，白色的也好，透明的也好」
+			;TranslatedMark 「红いのも、白いのも、透明なのも」
+		ENDLIST
+	ENDDATA
+	RETURN 0
+ENDIF
+
+;颜面骑乘 Ａ颜面骑乘する・させる（ターゲットは喋れない）
+IF SELECTCOM == 101 || SELECTCOM == 102
+	IF IS_MPLY(レミリア)
+		PRINTDATA
+			DATAFORM 「这是奖励。我的血也分你一点」
+			;TranslatedMark 「ご褒美よ。私の血も分けてあげる」
+			DATAFORM 「让我舒服点。做不好可要惩罚你」
+			;TranslatedMark 「气持ちよくしなさい。上手にできないとお仕置きよ」
+			DATALIST
+				DATAFORM 「毛？……没有啊。诶？明明很普通吧」
+				;TranslatedMark 「毛？　……ないけど。へん？　别に普通でしょ」
+				DATAFORM 「我妹妹那种地方也没长那么多呢？」
+				;TranslatedMark 「妹だってこんなところ、そんなに生えてないわよ？」
+			ENDLIST
+			DATAFORM 「得好好管教才行。让你停止呼吸吧」
+			;TranslatedMark 「躾をしなくちゃ。息を止めてあげる」
+		ENDDATA
+		RETURN 0
+	ENDIF
+ENDIF
+
+;自慰する・させる（触手も）
+IF SELECTCOM == 100 || SELECTCOM == 211
+	;レミリアがする
+	IF IS_MPLY(レミリア)
+		PRINTDATAL
+			DATAFORM 「%CALLNAME_K10(レミリア_对象)%，给我记住怎么做才能让我高兴」
+			;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%、どうしたら私が悦ぶか忆えなさい」
+			DATAFORM 「好好看着」
+			;TranslatedMark 「よく见ていなさい」
+			DATAFORM 「看……这样。%CALLNAME_K10(レミリア_对象)%」
+			;TranslatedMark 「ほら……こうよ。%CALLNAME_K10(レミリア_对象)%」
+		ENDDATA
+		PRINTDATAL
+			DATAFORM 「嗯……呼啊」
+			;TranslatedMark 「んっ……ふあぁっ」
+			DATAFORM 「哈啊……被看着……做，好舒服❤」
+			;TranslatedMark 「はああぁ……っ。见られてぇ……するの、いい❤」
+			DATAFORM 「嗯呜……好舒服……啊」
+			;TranslatedMark 「んくぅ……气持ちい……あっ」
+		ENDDATA
+	;レミリアがレミリア_对象にさせる
+	ELSE
+		;ペニスあり
+		IF HAS_PENIS(レミリア_对象)
+			PRINT 「那个
+			;TranslatedMark 「その
+			;小さい
+			IF GET_PENISSIZE(レミリア_对象) < 0
+				;フタナリ
+				IF IS_FEMALE(レミリア_对象)
+					PRINTDATAL
+						DATAFORM 会流出精液的小豆豆
+						;TranslatedMark 精液の出る%CALL_DIRTY_K10("Ｃ")%
+						DATAFORM 好大的小豆豆
+						;TranslatedMark おっきな%CALL_DIRTY_K10("Ｃ")%
+						DATAFORM 女孩子肉棒
+						;TranslatedMark 女の子%CALL_DIRTY_K10("Ｐ")%
+						DATAFORM 可爱的肉棒
+						;TranslatedMark 可爱い%CALL_DIRTY_K10("Ｐ")%
+					ENDDATA
+				;おねショタ
+				ELSEIF TALENT:レミリア_对象:体格 == 体格_子供 || TALENT:レミリア_对象:幼稚 || TALENT:レミリア_对象:幼儿
+					PRINTDATAL
+						DATAFORM 小孩子肉棒
+						;TranslatedMark こども%CALL_DIRTY_K10("Ｐ")%
+						DATAFORM 包茎肉棒
+						DATAFORM 小小的肉棒
+						;TranslatedMark ちっちゃな%CALL_DIRTY_K10("Ｐ")%
+						DATAFORM 可爱的肉棒
+						;TranslatedMark 可爱い%CALL_DIRTY_K10("Ｐ")%
+					ENDDATA
+				;诘られたい派
+				ELSE
+					PRINTDATAL
+						DATAFORM 包皮肉棒
+						;TranslatedMark 皮被り%CALL_DIRTY_K10("Ｐ")%
+						DATAFORM 小小的肉棒
+						;TranslatedMark ちっちゃな%CALL_DIRTY_K10("Ｐ")%
+						DATAFORM 像小孩子一样的肉棒
+						;TranslatedMark 子どもみたいな%CALL_DIRTY_K10("Ｐ")%
+						DATAFORM 寒酸的肉棒
+						;TranslatedMark 粗末な%CALL_DIRTY_K10("Ｐ")%
+					ENDDATA
+				ENDIF
+			;大きい
+			ELSEIF GET_PENISSIZE(レミリア_对象) > 0
+				;フタナリ
+				IF IS_FEMALE(レミリア_对象)
+					PRINTDATAL
+						DATAFORM 下流的肉棒
+						;TranslatedMark いやらしい%CALL_DIRTY_K10("Ｐ")%
+						DATAFORM 好大的肉棒
+						;TranslatedMark おっきな%CALL_DIRTY_K10("Ｐ")%
+						DATAFORM 红血白血都满满的肉棒
+						;TranslatedMark 红い血も白い血も、いっぱいの%CALL_DIRTY_K10("Ｐ")%
+						DATAFORM 总是很大的变态肉棒
+						;TranslatedMark いつもおっきい变态%CALL_DIRTY_K10("Ｐ")%
+					ENDDATA
+				;おねショタ
+				ELSEIF TALENT:レミリア_对象:体格 == 体格_子供 || TALENT:レミリア_对象:幼稚 || TALENT:レミリア_对象:幼儿
+					PRINTDATAL
+						DATAFORM 只有那里好大的肉棒
+						;TranslatedMark そこだけおっきな%CALL_DIRTY_K10("Ｐ")%
+						DATAFORM 光那里长了的肉棒
+						;TranslatedMark そこばかり育っちゃった%CALL_DIRTY_K10("Ｐ")%
+					ENDDATA
+				;おどかしたい派
+				ELSE
+					PRINTDATAL
+						DATAFORM 有魄力的肉棒
+						;TranslatedMark 迫力のある%CALL_DIRTY_K10("Ｐ")%
+						DATAFORM 红血白血都满满的肉棒
+						;TranslatedMark 红い血も白い血も、いっぱいの%CALL_DIRTY_K10("Ｐ")%
+						DATAFORM 好大
+						;TranslatedMark 大きいの
+						DATAFORM 可怕的肉棒
+						;TranslatedMark こわい%CALL_DIRTY_K10("Ｐ")%
+						DATAFORM 大得吓人的肉棒
+						;TranslatedMark 怖いくらいおっきな%CALL_DIRTY_K10("Ｐ")%
+					ENDDATA
+				ENDIF
+			;普通
+			ELSE
+				PRINTFORM 肉棒
+			ENDIF
+			PRINTDATAL
+				DATAFORM 、好好撸出来给我享用」
+				;TranslatedMark 、确り扱いて私に御驰走して」
+				DATALIST
+					DATAFORM 是我的东西」
+					;TranslatedMark は私のものよ」
+					DATAFORM 「把白浊榨出来。成为家畜吧」
+					;TranslatedMark 「白い血を榨り出しなさい。家畜になるの」
+				ENDLIST
+				DATALIST
+					DATAFORM 、要努力撸」
+					;TranslatedMark 、顽张って扱くのよ」
+					DATAFORM 「%CALLNAME_K10(レミリア_对象)%是家畜，除了榨出来以外没有存在价值，给我深信这一点」
+					;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%は家畜で、榨り出すこと以外に存在价值がないって思い込んで」
+				ENDLIST
+				DATAFORM 、一边想着自己是家畜一边拼命自慰吧」
+				;TranslatedMark 、自分が家畜だと思い込みながら必死にオナニーしなさい」
+				DATAFORM 就算空了出不来了也要继续摩擦」
+				;TranslatedMark 空っぽになって出なくなっても擦り续けるのよ」
+				DATALIST
+					DATAFORM 、不好好努力撸的话会被抛弃的，给我害怕起来」
+					;TranslatedMark 、顽张って扱かないと舍てられるって恐れなさい」
+					DATAFORM 「不做到那种程度就没意思了」
+					;TranslatedMark 「そのくらいでなくちゃ面白くないわ」
+				ENDLIST
+			ENDDATA
+		;ペニスなし
+		ELSE
+			PRINTDATAL
+				DATAFORM 「那个小豆豆，好好玩弄它，给我献上融化般的快感」
+				;TranslatedMark 「その%CALL_DIRTY_K10("Ｃ")%、确り扱いて私にとろとろを御驰走して」
+				DATALIST
+					DATAFORM 「%CALLNAME_K10(レミリア_对象)%的小穴是我的」
+					;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%の%CALL_DIRTY_K10("Ｖ")%は私のよ」
+					DATAFORM 「把透明的血榨出来。成为家畜吧」
+					;TranslatedMark 「透明の血を榨り出しなさい。家畜になるの」
+				ENDLIST
+				DATALIST
+					DATAFORM 「努力从小穴里把爱液抠出来」
+					;TranslatedMark 「顽张って%CALL_DIRTY_K10("Ｖ")%から爱液を掻き出しなさい」
+					DATAFORM 「%CALLNAME_K10(レミリア_对象)%要深信自己只是我的家畜，除此之外没有存在价值」
+					;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%は私の家畜で、他に存在价值がないって思い込んで」
+				ENDLIST
+				DATALIST
+					DATAFORM 「一边害怕被抛弃，一边即使高潮了也要继续贯穿小穴」
+					;TranslatedMark 「舍てられることを恐れながら、イッてもイッても%CALL_DIRTY_K10("Ｖ")%を穿り续けるのよ」
+					DATAFORM 「不做到那种程度就没意思了」
+					;TranslatedMark 「そのくらいでなくちゃ面白くないわ」
+				ENDLIST
+			ENDDATA
+		ENDIF
+		IF SELECTCOM == 211
+			PRINTDATAL
+				DATAFORM 「来，让我更激烈地摩擦」
+				;TranslatedMark 「ほら、もっと激しく擦らせなさい」
+				DATAFORM 「动作太慢了。好好操控了吗？　给我更激烈地看看」
+				;TranslatedMark 「动きが迟いわ。ちゃんと操っているの？　もっと激しくして见せて」
+			ENDDATA
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;排泄指示
+IF GROUPMATCH(SELECTCOM, 130, 131, 132, 150, 151) && IS_MTAR(レミリア) && IS_INITIATIVE(レミリア)
+	LOCALS:0 '= ""
+	IF GROUPMATCH(SELECTCOM, 130, 131, 132)
+		LOCALS:0 '= "尿尿"
+	ELSE
+		LOCALS:0 '= "放屁"
+	ENDIF
+	;レミリアがレミリア_对象に排泄指示
+	PRINTDATAL
+		DATAFORM 「来快点，把%LOCALS:0%漏出来吧」
+		;TranslatedMark 「ほら早く、%LOCALS:0%をお漏らしなさい」
+		DATAFORM 「我看着你呢。漏出来吧」
+		;TranslatedMark 「见ていてあげるわ。漏らしなさい」
+		DATAFORM 「用自己的排泄物去感受吧」
+		;TranslatedMark 「自分の排泄で感じてしまえ」
+		DATAFORM 「换气和打扫女仆都会做的呢？　虽然会一边抱怨」
+		;TranslatedMark 「换气も扫除もメイドがしてくれるわよ？　文句を言いながらね」
+		DATAFORM 「要在人前漏出%LOCALS:0%吗？　真难看」
+		;TranslatedMark 「人前で%LOCALS:0%を漏らすのね？　みっともないわ」
+		DATAFORM 「花的时间有点太久了。需要调教一下吗」
+		;TranslatedMark 「ちょっと时间がかかりすぎね。躾がいるかしら」
+		DATAFORM 「太慢了。快点」
+		;TranslatedMark 「迟いわ。早くしなさい」
+		DATAFORM 「我命令的事情，绝不允许犹豫。无论是什么」
+		;TranslatedMark 「私が命令したら踌躇うことは许さないわ。どんなことでも」
+	ENDDATA
+ENDIF
+
+;─────────────────────────────────────── 
+;●实行が攻め
+;─────────────────────────────────────── 
+;捕虏逆调教（80～99）
+IF SELECTCOM >= 80 && SELECTCOM <= 99
+	;首缔め
+	IF SELECTCOM == 94
+		IF !IS_INITIATIVE(レミリア)
+			PRINTDATAL
+				DATAFORM 「比起夹紧，我更喜欢咬下去」
+				;TranslatedMark 「缔めるより噛みつくほうが好きよ」
+				DATAFORM 「想死吗？　赏你我考虑一下」
+				;TranslatedMark 「死にたいのかしら？　考えてあげるわよ」
+				DATAFORM 「如果喜欢痛苦的话，我可以吸到濒死为止呢」
+				;TranslatedMark 「苦しいのが好きなら死ぬ寸前まで吸ってあげるのに」
+			ENDDATA
+		ENDIF
+		PRINTDATAL
+			DATAFORM 「我会这样做到你失去意识为止」
+			;TranslatedMark 「气を失うまでこうしてあげる」
+			DATAFORM 「看来你喜欢死呢」
+			;TranslatedMark 「死ぬのが好きなのね」
+			DATAFORM 「口水也能稍微填饱肚子呢」
+			;TranslatedMark 「涎でも少しおなかは膨れるわね」
+		ENDDATA
+		RETURN 0
+
+	;腹パン
+	ELSEIF SELECTCOM == 97
+		IF IS_MALE(MASTER)
+			LOCALS:0 '= "快点射精"
+		ELSE
+			LOCALS:0 '= "快点弄得湿漉漉的"
+		ENDIF
+		IF !IS_INITIATIVE(レミリア)
+			PRINTDATAL
+				DATAFORM 「简直想把你送给妹妹当玩具呢。虽然我不想给」
+				;TranslatedMark 「妹にあげたくなるくらいマゾよね。あげたくないけど」
+				DATAFORM 「变态。%LOCALS:0%」
+				;TranslatedMark 「变态。%LOCALS:0%」
+				DATAFORM 「来，奖励！开心吗？看」
+				;TranslatedMark 「ほぉら、ご褒美！　嬉しい？　ほらっ」
+				DATAFORM 「自己要求的，还喊疼？%CALLNAME_K10(レミリア_对象)%」
+				;TranslatedMark 「自分から求めておいて、痛がるの？　%CALLNAME_K10(レミリア_对象)%」
+			ENDDATA
+		ELSE
+			PRINTDATAL
+				DATAFORM 「愚者只有用疼痛才能学会把戏。%LOCALS:0%」
+				;TranslatedMark 「愚か者は痛みでしか芸を觉えないわ。%LOCALS:0%」
+				DATAFORM 「这是调教。%LOCALS:0%」
+				;TranslatedMark 「これは躾よ。%LOCALS:0%」
+			ENDDATA
+		ENDIF
+		RETURN 0
+
+	;目隐し
+	ELSEIF SELECTCOM == 84
+		IF !IS_INITIATIVE(レミリア)
+			PRINTDATAL
+				DATAFORM 「我懂黑暗里感觉更好」
+				;TranslatedMark 「暗いほうがいい气持ちはわかるわ」
+				DATAFORM 「想要黑暗呢」
+				;TranslatedMark 「暗が欲しいのね」
+				DATAFORM 「喜欢夜晚呢」
+				;TranslatedMark 「夜が好きなのね」
+			ENDDATA
+		ENDIF
+		PRINTDATAL
+			DATAFORM 「给%CALLNAME_K10(レミリア_对象)%夜晚」
+			;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%に夜をあげる」
+			DATAFORM 「随我喜欢」
+			;TranslatedMark 「私の好きにされなさい」
+			DATAFORM 「弱小的人类只能在恐惧中等待的黑暗」
+			;TranslatedMark 「か弱い人间は怯えて待つだけの暗」
+		ENDDATA
+
+	;绳
+	ELSEIF SELECTCOM == 85
+		IF !IS_INITIATIVE(レミリア)
+			PRINTDATAL
+				DATAFORM 「%CALLNAME_K10(レミリア_对象)%也想被关进地牢试试吗？如果喜欢动弹不得的话」
+				;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%も地下牢に闭じ込められてみる？　动けないのが好きなら」
+				DATAFORM 「不是想要手脚麻痹吧？得手下留情才行」
+				;TranslatedMark 「手足を麻痹させて欲しいわけじゃないのよね？　手加减しなきゃ」
+				DATAFORM 「得注意别太用力呢」
+				;TranslatedMark 「力を入れ过ぎないように气を付けないとね」
+			ENDDATA
+		ENDIF
+		PRINTDATAL
+			DATAFORM 「来，完成了。可怜又可爱」
+			;TranslatedMark 「さあ、できた。可哀想で可爱いわ」
+			DATAFORM 「束缚很舒服吗？就算听说舒服我也不想被绑」
+			;TranslatedMark 「拘束って气持ちいいの？　良いって闻いてもされたくはないけど」
+			DATAFORM 「这样你就动不了」
+			;TranslatedMark 「これで动けないわよ」
+		ENDDATA
+
+	;それ以外
+	ELSEIF SELECTCOM >= 80 && SELECTCOM <= 99
+		IF !IS_INITIATIVE(レミリア)
+			PRINTDATAL
+				DATAFORM 「既然是%CALLNAME_K10(レミリア_对象)%希望的，就不需要手下留情了呢」
+				;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%が望んだのだから、手加减はいらないわね」
+				DATAFORM 「想当家畜吗？变态」
+				;TranslatedMark 「家畜になりたかったの？　变态」
+				DATAFORM 「因为是你要我做的，这是温柔」
+				;TranslatedMark 「赖まれてしているのだから、优しさよ」
+				DATAFORM 「可以吧」
+				;TranslatedMark 「良いのね」
+			ENDDATA
+		ENDIF
+		PRINTDATAL
+			DATAFORM 「痛吗？感到喜悦吧。为我给予的痛楚」
+			;TranslatedMark 「痛い？　悦びなさい。私の与える痛みを」
+			DATAFORM 「有点太紧了？还早着呢」
+			;TranslatedMark 「少しきつ过ぎる？　まだいいでしょ？」
+			DATAFORM 「这是本小姐在调教你」
+			;TranslatedMark 「躾けてあげてるの」
+			DATAFORM 「给我流个不停」
+			;TranslatedMark 「垂れ流しになりなさい」
+			DATAFORM 「来来来」
+			;TranslatedMark 「ほらほらっ」
+		ENDDATA
+		RETURN 0
+	ENDIF
+ENDIF
+
+;スカ系
+IF SELECTCOM >= 130 && SELECTCOM <= 159
+	;纯攻め
+	IF IS_INITIATIVE(レミリア)
+		;130放尿する 131尿を挂ける 132口内放尿する
+		IF GROUPMATCH(SELECTCOM, 130, 131, 132)
+			PRINTDATAL
+				DATAFORM 「虽然讨厌打扫，但弄脏倒是很愉快呢」
+				;TranslatedMark 「扫除するのは嫌いだけど、污すのは愉しいわ」
+				DATAFORM 「我来弄脏你」
+				;TranslatedMark 「污してあげる」
+			ENDDATA
+		;150放屁する　151颜骑放屁する
+		ELSEIF GROUPMATCH(SELECTCOM, 150, 151)
+			PRINTDATAL
+				DATAFORM 「虽然不太明白，但好像是要这样做呢」
+				;TranslatedMark 「よくわからないけど、こうするらしいわ」
+				DATAFORM 「像狗一样，记住气味服从就好」
+				;TranslatedMark 「犬みたいに、匂いを忆えて从えばいいわ」
+			ENDDATA
+		;140利尿剂を饮ませる
+		ELSEIF SELECTCOM == 140
+			PRINTDATAL
+				DATAFORM 「只是利尿剂。让你失禁」
+				;TranslatedMark 「ただの利尿剂よ。お漏らしさせてあげる」
+				DATALIST
+					DATAFORM 「这不是有害或者会上瘾的药，所以不用害怕」
+					;TranslatedMark 「害があったり、中毒しちゃうお药じゃないから怖がらないでいいわ」
+					DATAFORM 「如果因为这药上瘾了，那也挺有趣的」
+					;TranslatedMark 「この药で中毒になるなら、それも面白いけれど」
+				ENDLIST
+			ENDDATA
+		;141浣肠する
+		ELSEIF SELECTCOM == 141
+			PRINTDATAL
+				DATAFORM 「让我来弄脏你」
+				;TranslatedMark 「污させてあげる」
+				DATAFORM 「厕所也需要管理对吧？这是我专用的，随我喜欢」
+				;TranslatedMark 「トイレも管理が必要でしょ？　私专用だし、好きにするわ」
+				DATAFORM 「玩弄活人偶很有趣呢」
+				;TranslatedMark 「生きた人形で游ぶのは愉しいわ」
+				DATAFORM 「特别地、深深地、注入到最深处」
+				;TranslatedMark 「特别に深く、奥の奥まで注いであげる」
+			ENDDATA
+		;142浣肠＆プラグする
+		ELSEIF SELECTCOM == 142
+			PRINTDATAL
+				DATAFORM 「不这样的话会随便漏出来对吧？给你选了粗的塞子，放心吧」
+				;TranslatedMark 「こうしないと胜手に漏らすでしょ？　太い栓を选んであげたから安心して」
+				DATAFORM 「让你丢脸地变脏」
+				;TranslatedMark 「みっともなく秽してあげる」
+				DATALIST
+					DATAFORM 「想推出塞子，一抽一抽地动着，真可怜呢」
+					;TranslatedMark 「栓を押し出そうとして、ひくひく动いてかわいそうね」
+					DATAFORM 「做着无用功的后穴，努力的样子真可爱呢」
+					;TranslatedMark 「无驮な努力する%CALL_DIRTY_K10("Ａ")%、健气で可爱いわ」
+				ENDLIST
+			ENDDATA
+		ELSE
+			PRINTFORML 「我来弄脏你」
+			;TranslatedMark 「污してあげる」
+		ENDIF
+	;奉仕攻め
+	ELSE
+		;140利尿剂を饮まさせられる
+		IF SELECTCOM == 140
+			PRINTDATAL
+				DATAFORM 「想失禁吗？每次上厕所都因为小便感到愉悦，真是辛苦呢」
+				;TranslatedMark 「お漏らしがしたいの？　おしっこして悦ぶなんてトイレのたびに感じて大变ね」
+				DATAFORM 「喜欢忍耐吗？很省燃料呢」
+				;TranslatedMark 「我慢するのが好きなの？　燃费がいいのね」
+			ENDDATA
+		;141浣肠させられる
+		ELSEIF SELECTCOM == 141
+			PRINTDATAL
+				DATAFORM 「我又不是清洁工？看着倒是可以赏你」
+				;TranslatedMark 「私は扫除系じゃないのよ？　见てはあげるけど」
+				DATAFORM 「想要这个？肚子痛得难受反而喜欢上了呢」
+				;TranslatedMark 「これが欲しいの？　おなかが痛くて苦しいのが好きになっちゃったのね」
+				DATAFORM 「好啊。特别为你注得深深的，到最里面去」
+				;TranslatedMark 「いいわ。特别に深く、奥の奥まで注いであげる」
+				DATAFORM 「好啊。虽然不是清洁工，但因为是可爱的宠物，就帮你管理一下」
+				;TranslatedMark 「いいわ。扫除系じゃないけど、可爱いペットだから管理してあげる」
+			ENDDATA
+		;142浣肠＆プラグさせられる
+		ELSEIF SELECTCOM == 142
+			PRINTDATAL
+				DATAFORM 「我又不是清洁工？看着倒是可以赏你」
+				;TranslatedMark 「私は扫除系じゃないのよ？　见てはあげるけど」
+				DATAFORM 「想要这个？肚子痛得难受反而喜欢上了呢」
+				;TranslatedMark 「これが欲しいの？　おなかが痛くて苦しいのが好きになっちゃったのね」
+				DATAFORM 「会撒娇的好孩子，就特别给你注到最里面」
+				;TranslatedMark 「おねだりできていい子だから、特别に奥の奥まで注いであげる」
+				DATAFORM 「好啊。虽然不是清洁工，但因为是可爱的宠物，就帮你管理一下」
+				;TranslatedMark 「いいわ。扫除系じゃないけど、可爱いペットだから管理してあげる」
+				DATALIST
+					DATAFORM 「想把塞子推出来，一抽一抽地动，真可怜呢」
+					;TranslatedMark 「栓を押し出そうとして、ひくひく动いて哀れね」
+					DATAFORM 「做着无用功的后穴，努力的样子真可爱呢」
+					;TranslatedMark 「无驮な努力する%CALL_DIRTY_K10("Ａ")%、健气で可爱いわ」
+				ENDLIST
+			ENDDATA
+		ELSE
+			PRINTFORML 「弄脏也没关系」
+			;TranslatedMark 「污していいのよ」
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;触手系
+IF SELECTCOM >= 200 && SELECTCOM <= 219
+	IF SELECTCOM >= 200
+		;纯攻め
+		IF IS_INITIATIVE(レミリア)
+			PRINTDATAL
+				DATAFORM 「想让我增加对吧？让你和低等淫魔玩玩」
+				;TranslatedMark 「增やして欲しいんでしょ？　低级淫魔と游ばせてあげる」
+				DATAFORM 「我来操控，你去玩吧」
+				;TranslatedMark 「私が操るから、游んであげなさい」
+				DATAFORM 「去和那孩子玩。让你出来」
+				;TranslatedMark 「あの子と游びなさい。出してあげる」
+			ENDDATA
+		;奉仕攻め
+		ELSE
+			PRINTDATAL
+				DATAFORM 「喜欢我的宠物呢。让你玩玩吧」
+				;TranslatedMark 「私のペットがお气に入りなのね。游ばせてあげるわ」
+				DATAFORM 「想全身都被侵犯呢」
+				;TranslatedMark 「全身犯されたいのね」
+				DATAFORM 「这孩子，能把%CALLNAME_K10(レミリア_对象)%吃掉。和我一样」
+				;TranslatedMark 「この子、%CALLNAME_K10(レミリア_对象)%のこと食べちゃえるのよ。私と同じ」
+			ENDDATA
+		ENDIF
+	ELSE
+		;纯攻め
+		IF IS_INITIATIVE(レミリア)
+			PRINTDATAL
+				DATAFORM 「习惯了就可爱了吧？给我习惯」
+				;TranslatedMark 「惯れたら可爱いでしょ？　惯れなさい」
+				DATAFORM 「讨厌的话多可怜。明明会让你舒服的」
+				;TranslatedMark 「嫌がると可哀想でしょ。气持ち良くしてくれるのに」
+				DATAFORM 「因为是可靠的孩子，让你增加也可以。在%CALLNAME_K10(レミリア_对象)%的肚子里呢」
+				;TranslatedMark 「赖りになる子だから、增やしてくれてもいいのよ。%CALLNAME_K10(レミリア_对象)%のオナカでね」
+			ENDDATA
+		;奉仕攻め
+		ELSE
+			PRINTDATAL
+				DATAFORM 「喜欢我的宠物呢。让你玩玩吧」
+				;TranslatedMark 「私のペットがお气に入りなのね。游ばせてあげるわ」
+				DATAFORM 「想全身都被侵犯呢」
+				;TranslatedMark 「全身犯されたいのね」
+				DATAFORM 「那孩子，能把%CALLNAME_K10(レミリア_对象)%吃掉。和我一样」
+				;TranslatedMark 「その子、%CALLNAME_K10(レミリア_对象)%のこと食べちゃえるのよ。私と同じ」
+			ENDDATA
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;不机嫌な状态で话せるのはここまで
+IF GROUPMATCH(レミリア机嫌, "恨", "怒", "愤", "郁", "悲", "忧", "狂", "恐", "怯")
+	RETURN 0
+ENDIF
+
+;─────────────────────────────────────── 
+;◆机嫌が恶いと喋らない
+;─────────────────────────────────────── 
+;ペニバン装着时は泛用攻めを喋らない
+IF SELECTCOM == 50
+	PRINT 「
+	PRINTDATA
+		DATAFORM %SPLIT_R("这个：")%在和真的一模一样的肉棒上
+		;TranslatedMark %SPLIT_R("この：")%本物そっくりの%CALL_DIRTY_K10("Ｐ")%で
+		DATAFORM 很厉害的肉棒对吧？用这个
+		;TranslatedMark すごい%CALL_DIRTY_K10("Ｐ")%でしょ？　これで
+		DATAFORM %SPLIT_R("这个：")%粗大的玩具
+		;TranslatedMark %SPLIT_R("この：")%太い玩具で
+		DATAFORM 用%SPLIT_R("这个：")%蛇身粗的玩具
+		;TranslatedMark %SPLIT_R("この：")%蛇腹の玩具で
+		DATAFORM %SPLIT_R("这个：")%会震动的玩具
+		;TranslatedMark %SPLIT_R("この：")%振动する玩具で
+		DATAFORM %SPLIT_R("这个：")%用会动的玩具
+		;TranslatedMark %SPLIT_R("この：")%うねうね动く玩具で
+		DATAFORM 这是形状奇怪的玩具呢。用这个
+		;TranslatedMark これヘンな形の玩具よね。これで
+	ENDDATA
+	PRINTDATA
+		DATAFORM 想被侵犯？
+		;TranslatedMark 犯して欲しい？
+		DATAFORM 好好疼爱你
+		;TranslatedMark 可爱がってあげる
+		DATAFORM 抱抱你
+		;TranslatedMark 抱いてあげる
+		DATAFORM 让你变成好孩子
+		;TranslatedMark いいこにしてあげる
+	ENDDATA
+	PRINTFORML 」
+	RETURN 0
+ENDIF
+
+;１对１の性交系
+IF ( IS_MPLY(レミリア) && ( GROUPMATCH(SELECTCOM, 30, 31, 32, 33, 34, 35, 36)||GROUPMATCH(SELECTCOM, 40, 41, 42, 43, 44, 45, 46) ) ) || ( IS_EQUIP_PLAYER(レミリア, 30, 31, 32, 33, 34, 35, 36) || IS_EQUIP_PLAYER(レミリア, 40, 41, 42, 43, 44, 45, 46) )
+	IF HAS_PENIS(レミリア)
+		LOCALS:0 '= "肉棒"
+		LOCALS:1 '= ""
+	ELSE
+		LOCALS:0 '= "玩具的" + "肉棒"
+		LOCALS:1 '= "的模仿"
+	ENDIF
+	;主导权がある
+	IF IS_INITIATIVE(レミリア)
+		;陷落がある
+		IF CHECK_K10("陷落", レミリア_对象)
+			;サド素质でたまに
+			IF GETBIT(TALENT:レミリア:淫乱系, 素质_淫乱_サド) && RAND:10 == 0
+				IF IS_MALE(レミリア_对象)
+					PRINTFORML 「喜欢被女人侵犯？变态」
+					;TranslatedMark 「女に犯されるのが好き？　变态」
+				ELSE
+					PRINTFORML 「%LOCALS:0%的话什么都行？变态」
+					;TranslatedMark 「%LOCALS:0%なら何でもいいの？　变态」
+				ENDIF
+			;サド素质でたまに
+			ELSEIF GETBIT(TALENT:レミリア:淫乱系, 素质_淫乱_サド) && RAND:10 == 0
+				IF HAS_PENIS(レミリア)
+					;Ａ插入
+					IF GROUPMATCH(SELECTCOM, 40, 41, 42, 43, 44, 45, 46) || IS_EQUIP_PLAYER(レミリア, 40, 41, 42, 43, 44, 45, 46)
+						PRINTFORML 「赏你，射在你后穴里」
+						;TranslatedMark 「%CALL_DIRTY_K10("Ａ")%に出してあげるっ」
+					;Ｖ插入
+					ELSE
+						PRINTFORML 「射在小穴里。给我接好吸血鬼的血」
+						;TranslatedMark 「%CALL_DIRTY_K10("Ｖ")%に出してあげる。吸血鬼の血を受け止めなさいっ」
+					ENDIF
+				ENDIF
+			ELSE
+				PRINTDATAL
+					DATAFORM 「你是我的东西。感到喜悦吧」
+					;TranslatedMark 「おまえは私のものよ。悦びなさいっ」
+					DATAFORM 「喜欢%LOCALS:0%对吧？连心都给我堕落吧」
+					;TranslatedMark 「%LOCALS:0%が好きなんでしょ？　心まで私に堕ちなさいっ」
+				ENDDATA
+			ENDIF
+		;陷落がない
+		ELSE
+			;サド素质でたまに
+			IF GETBIT(TALENT:レミリア:淫乱系, 素质_淫乱_サド) && RAND:10 == 0
+				IF IS_MALE(レミリア_对象)
+					PRINTFORML 「说什么喜欢被女人侵犯，真是无可救药的母狗呢」
+					;TranslatedMark 「女に犯されるのが好きだなんて、とんでもない牝犬ね」
+				ELSE
+					PRINTFORML 「只要是肉棒就什么都行吗？真是无可救药的母狗呢」
+					;TranslatedMark 「%CALL_DIRTY_K10("Ｐ")%なら何でもいいのかしら？　とんでもない牝犬ね」
+				ENDIF
+			ELSE
+				PRINTDATAL
+					DATAFORM 「来啊来啊。给我叫出来，说最喜欢%LOCALS:0%了」
+					;TranslatedMark 「ほらほらっ。%LOCALS:0%大好きですって鸣きなさい」
+					DATAFORM 「这里很舒服对吧？来啊」
+					;TranslatedMark 「ここがいいんでしょう？　ほらっ」
+					DATAFORM 「给我说%ANAME(レミリア_对象)%是用来伺候%LOCALS:0%的穴」
+					;TranslatedMark 「%ANAME(レミリア_对象)%は%LOCALS:0%を扱くための穴ですって言いなさいっ」
+					DATAFORM 「用%LOCALS:0%给你配种吧」
+					;TranslatedMark 「%LOCALS:0%で种付け%LOCALS:1%してあげるわっ」
+				ENDDATA
+			ENDIF
+		ENDIF
+
+	;主导权がない
+	ELSE
+		PRINTDATAL
+			DATAFORM 「啊啊。好舒服」
+			;TranslatedMark 「あぁっ。气持ちいいっ」
+			DATAFORM 「出来吧……嘿！%CALLNAME_K10(レミリア_对象, "ぁ")%……好啊❤」
+			;TranslatedMark 「出そう……っ！　%CALLNAME_K10(レミリア_对象, "ぁ")%っ……いいっ❤」
+		ENDDATA
+	ENDIF
+ENDIF
+
+;指爱抚
+IF IS_MTAR(レミリア) && GROUPMATCH(SELECTCOM, 0, 1, 3, 4, 10) || IS_EQUIP_TARGET(レミリア, 0, 1, 3, 4, 10)
+	IF CHECK_K10("陷落", レミリア_对象)
+		PRINTDATAL
+			DATAFORM 「用我的手指感到喜悦吧」
+			;TranslatedMark 「私の指で悦びなさい」
+			DATAFORM 「本小姐用指头让你舒服」
+			;TranslatedMark 「私の指で悦ばせてあげるわ」
+			DATAFORM 「想要被这样对待对吧？像这样」
+			;TranslatedMark 「こうされるのがいいんでしょ？　こうして」
+		ENDDATA
+	ELSE
+		PRINTDATAL
+			DATAFORM 「本小姐摸摸就让你舒服」
+			;TranslatedMark 「触って悦ばせてあげるわ」
+			DATAFORM 「想要被这样对待对吧？像这样」
+			;TranslatedMark 「こうされるのがいいんでしょ？　こうして」
+		ENDDATA
+	ENDIF
+ENDIF
+
+;足爱抚
+IF IS_MPLY(レミリア) && GROUPMATCH(SELECTCOM, 14) || IS_EQUIP_PLAYER(レミリア, 14)
+	IF CHECK_K10("陷落", レミリア_对象)
+		PRINTDATAL
+			DATAFORM 「被我的脚摩擦着感到喜悦吧」
+			;TranslatedMark 「私の足に擦られて悦びなさい」
+			DATAFORM 「本小姐用脚趾让你舒服」
+			;TranslatedMark 「足の指で悦ばせてあげるわ」
+			DATAFORM 「被踩着发情吧」
+			;TranslatedMark 「踏まれて闷えなさい」
+			DATAFORM 「本小姐踩你」
+			;TranslatedMark 「踏んであげるわ」
+			DATAFORM 「要穿鞋吗？你喜欢紧一点的对吧」
+			;TranslatedMark 「靴を履く？　きついほうが好きなんでしょ」
+			DATAFORM 「想要被这样对待对吧？像这样」
+			;TranslatedMark 「こうされるのがいいんでしょ？　こうして」
+		ENDDATA
+	ELSE
+		PRINTDATAL
+			DATAFORM 「被踩着感到喜悦吧」
+			;TranslatedMark 「踏まれて悦びなさい」
+			DATAFORM 「本小姐踩你」
+			;TranslatedMark 「踏んであげるわ」
+			DATAFORM 「想要被这样对待对吧？像这样」
+			;TranslatedMark 「こうされるのがいいんでしょ？　こうして」
+		ENDDATA
+	ENDIF
+ENDIF
+
+;玩具爱抚
+IF IS_MTAR(レミリア) && GROUPMATCH(SELECTCOM, 60, 61, 62, 63, 64, 65, 66) || IS_EQUIP_TARGET(レミリア, 60, 61, 62, 63, 64, 65, 66)
+	PRINTDATAL
+		DATAFORM 「人偶配玩具，很合适。不可爱吗」
+		;TranslatedMark 「お人形に玩具、似合うわよ。可爱いじゃない」
+		DATAFORM 「比起我的手指更喜欢玩具？那就用玩具惩罚你，直到你讨厌玩具为止」
+		;TranslatedMark 「この私の指より玩具が好き？　玩具が嫌いになるまで玩具でお仕置きよ」
+		DATAFORM 「这个玩具就像从家畜身上榨血的挤奶机呢」
+		;TranslatedMark 「この玩具は家畜から血を榨る榨乳机みたいなものね」
+	ENDDATA
+ENDIF
+
+;─────────────────────────────────────── 
+;◆泛用攻め（コマンド番号に关わらずソースを见る）
+;─────────────────────────────────────── 
+CALL TEASE_K10(レミリア_对象)
+
+;─────────────────────────────────────── 
+;◆戻る
+;─────────────────────────────────────── 
+RETURN 0
+
+;─────────────────────────────────────── 
+;■闺_攻め_实行后
+;─────────────────────────────────────── 
+@KOJO_K10_NIGHT_AFTER_TOP(レミリア_对象)
+#DIM レミリア
+#DIM レミリア_对象
+#DIMS レミリア机嫌
+#DIM レミリア_表示フラグ
+#DIMS レミリア_最大部位称
+
+IF !レミリア_对象
+	レミリア_对象 = MASTER
+ENDIF
+
+レミリア = NAME_TO_CHARA("レミリア")
+レミリア机嫌 '= TOSTR_EMOTION(レミリア)
+
+;この边りのDIMはSOURCE_K10系の流用
+レミリア_表示フラグ = 0
+レミリア_最大部位称 '= ""
+
+;─────────────────────────────────────── 
+;◆不机嫌
+;─────────────────────────────────────── 
+SELECTCASE レミリア机嫌
+	CASE "恨", "怒", "愤"
+		RETURN 0
+	CASE "郁", "悲", "忧"
+		RETURN 0
+	CASE  "狂", "恐", "怯"
+		RETURN 0
+ENDSELECT
+
+;─────────────────────────────────────── 
+;◆不机嫌でない
+;─────────────────────────────────────── 
+;●Ｐ绝顶
+IF NOWEX:レミリア_对象:射精 > NOWEX:レミリア_对象:Ｃ绝顶 && NOWEX:レミリア_对象:射精 > NOWEX:レミリア_对象:Ｂ绝顶 && NOWEX:レミリア_对象:射精 > NOWEX:レミリア_对象:Ａ绝顶 && NOWEX:レミリア_对象:射精 > NOWEX:レミリア_对象:Ｍ绝顶 && NOWEX:レミリア_对象:射精 >NOWEX:レミリア_对象:Ｖ绝顶
+	レミリア_表示フラグ = 1
+	レミリア_最大部位称 '= "肉棒"
+;●Ｃ绝顶
+ELSEIF NOWEX:レミリア_对象:Ｃ绝顶 >NOWEX:レミリア_对象:Ｖ绝顶 && NOWEX:レミリア_对象:Ｃ绝顶 > NOWEX:レミリア_对象:Ｂ绝顶 && NOWEX:レミリア_对象:Ｃ绝顶 > NOWEX:レミリア_对象:Ａ绝顶 && NOWEX:レミリア_对象:Ｃ绝顶 > NOWEX:レミリア_对象:Ｍ绝顶 && NOWEX:レミリア_对象:Ｃ绝顶 > NOWEX:レミリア_对象:射精
+	レミリア_表示フラグ = 1
+	レミリア_最大部位称 '= "小豆豆"
+;●Ｖ绝顶
+ELSEIF NOWEX:レミリア_对象:Ｖ绝顶 > NOWEX:レミリア_对象:Ｃ绝顶 &&NOWEX:レミリア_对象:Ｖ绝顶 > NOWEX:レミリア_对象:Ｂ绝顶 && NOWEX:レミリア_对象:Ｖ绝顶 > NOWEX:レミリア_对象:Ａ绝顶 && NOWEX:レミリア_对象:Ｖ绝顶 > NOWEX:レミリア_对象:Ｍ绝顶 && NOWEX:レミリア_对象:Ｖ绝顶 > NOWEX:レミリア_对象:射精
+	レミリア_表示フラグ = 1
+	レミリア_最大部位称 '= "小穴"
+;●Ａ绝顶
+ELSEIF NOWEX:レミリア_对象:Ａ绝顶 > NOWEX:レミリア_对象:Ｃ绝顶 && NOWEX:レミリア_对象:Ａ绝顶 > NOWEX:レミリア_对象:Ｂ绝顶 && NOWEX:レミリア_对象:Ａ绝顶 >NOWEX:レミリア_对象:Ｖ绝顶 && NOWEX:レミリア_对象:Ａ绝顶 > NOWEX:レミリア_对象:Ｍ绝顶 && NOWEX:レミリア_对象:Ａ绝顶 > NOWEX:レミリア_对象:射精
+	レミリア_表示フラグ = 1
+	レミリア_最大部位称 '= "后穴"
+;●Ｂ绝顶
+ELSEIF NOWEX:レミリア_对象:Ｂ绝顶 > NOWEX:レミリア_对象:Ｃ绝顶 && NOWEX:レミリア_对象:Ｂ绝顶 >NOWEX:レミリア_对象:Ｖ绝顶 && NOWEX:レミリア_对象:Ｂ绝顶 > NOWEX:レミリア_对象:Ａ绝顶 && NOWEX:レミリア_对象:Ｂ绝顶 > NOWEX:レミリア_对象:Ｍ绝顶 && NOWEX:レミリア_对象:Ｂ绝顶 > NOWEX:レミリア_对象:射精
+	レミリア_表示フラグ = 1
+	レミリア_最大部位称 '= "乳头"
+;●Ｍ绝顶
+ELSEIF NOWEX:レミリア_对象:Ｍ绝顶 > NOWEX:レミリア_对象:Ｃ绝顶 && NOWEX:レミリア_对象:Ｍ绝顶 > NOWEX:レミリア_对象:Ｂ绝顶 && NOWEX:レミリア_对象:Ｍ绝顶 > NOWEX:レミリア_对象:Ａ绝顶 && NOWEX:レミリア_对象:Ｍ绝顶 >NOWEX:レミリア_对象:Ｖ绝顶 && NOWEX:レミリア_对象:Ｍ绝顶 > NOWEX:レミリア_对象:射精
+	レミリア_表示フラグ = 1
+	レミリア_最大部位称 '= "嘴巴"
+ENDIF
+
+;レミリアに主导权があれば、レミリア_对象がなんらかの绝顶を得た场合にコメントする（调子に乘って煽る）
+IF IS_INITIATIVE(レミリア) && レミリア_表示フラグ == 1
+	;レミリア_对象にＰがあり、射精した场合
+	IF HAS_PENIS(レミリア_对象) && NOWEX:レミリア_对象:射精 > 0
+		;レミリア_对象が男性
+		IF IS_MALE(レミリア_对象)
+			PRINTDATAL
+				DATAFORM 「用%レミリア_最大部位称%高潮了？好像还能再榨出来呢」
+				;TranslatedMark 「%レミリア_最大部位称%でイッているの？　まだ绞り出せそうね」
+				DATAFORM 「用%レミリア_最大部位称%高潮到射出来了呢」
+				;TranslatedMark 「%レミリア_最大部位称%でイッて出ちゃったのね」
+				DATAFORM 「%レミリア_最大部位称%高潮了呢。为了我，全都射出来吧」
+				;TranslatedMark 「%レミリア_最大部位称%いったのね。私のために出し尽くしなさい」
+				DATAFORM 「好香的味道。再多欺负一下%レミリア_最大部位称%就能射出来？是这样对吧」
+				;TranslatedMark 「いい匂い。もっと%レミリア_最大部位称%ををいじめたら出せる？　こうでしょ」
+				DATAFORM 「还不够。白色的血。给我榨出来」
+				;TranslatedMark 「まだ足りないわ。白い血。榨り出しなさい」
+				DATAFORM 「那血，全都是我的东西」
+				;TranslatedMark 「その血は全部、私のものよ」
+				DATAFORM 「这种白色的血，就算吸到干涸也不会变成尸体呢。看招」
+				;TranslatedMark 「この白い血は涸れるまで吸っても尸にはならないのよね。ほらっ」
+				DATAFORM 「射出来了射出来了……再多射点」
+				;TranslatedMark 「出た出た……もっと出しなさい」
+				DATAFORM 「把%レミリア_最大部位称%弄成这样会射得更多？再用力一点这样弄的话」
+				;TranslatedMark 「%レミリア_最大部位称%をこうしたらもっと出る？　もっと强くこうしたら」
+				DATAFORM 「好像很美味的血的气味。来啊，再射出来」
+				;TranslatedMark 「美味しそうな血の匂い。ほらあまだ出して」
+				DATAFORM 「这种白色的血就算洒了也不会留下污渍呢。可以射出来」
+				;TranslatedMark 「この白い血なら零しても染みにはならないわね。出していいわ」
+				DATAFORM 「玩弄%レミリア_最大部位称%的话还能再榨出来对吧？给我咻咻——地射出来」
+				;TranslatedMark 「%レミリア_最大部位称%を弄ればまだ榨り出せるのよね？　びゅっびゅーって出しなさい」
+				DATAFORM 「我虽然食量小，但用这种白色的血当餐点的话完全不够呢。还没完」
+				;TranslatedMark 「私小食だけど、この白い血で食事をすると全然足りないの。まだよ」
+				DATALIST
+					DATAFORM 「怎么了？刚才不是还很愉悦吗」
+					;TranslatedMark 「どうしたの？　さっきまであんなに悦んでたでしょ」
+					DATAFORM 「我会继续帮你弄%レミリア_最大部位称%的。还不够的东西」
+					;TranslatedMark 「%レミリア_最大部位称%续けてあげる。まだ足りないもの」
+				ENDLIST
+				DATAFORM 「是从这里射出来的对吧？我来帮你榨。看招」
+				;TranslatedMark 「ここから出てるんでしょ？　榨ってあげる。ほらっ」
+			ENDDATA
+		;レミリア_对象が女性
+		ELSE
+			PRINTDATAL
+				DATAFORM 「用%レミリア_最大部位称%高潮了？好像还能再榨出来呢」
+				;TranslatedMark 「%レミリア_最大部位称%でイッているの？　まだ绞り出せそうね」
+				DATAFORM 「用%レミリア_最大部位称%高潮到射精了呢」
+				;TranslatedMark 「%レミリア_最大部位称%でイッて射精したのね」
+				DATAFORM 「%レミリア_最大部位称%高潮了呢。为了我，全都射出来吧」
+				;TranslatedMark 「%レミリア_最大部位称%いったのね。私のために出し尽くしなさい」
+				DATAFORM 「好香的味道。再多欺负一下%レミリア_最大部位称%就能射出来？是这样对吧」
+				;TranslatedMark 「いい匂い。もっと%レミリア_最大部位称%ををいじめたら出せる？　こうでしょ」
+				DATAFORM 「明明是女孩子却射这么多，舒服吗？」
+				;TranslatedMark 「女の子なのにこんなに出して、气持ちいい？」
+				DATAFORM 「还不够呢。白色的血。从女孩子%レミリア_最大部位称%里榨出来吧」
+				;TranslatedMark 「まだ足りないわ。白い血。女の子%レミリア_最大部位称%から榨り出しなさい」
+				DATAFORM 「那血，全都是我的东西」
+				;TranslatedMark 「その血は全部、私のものよ」
+				DATAFORM 「这种白色的血，就算吸到干涸也不会变成尸体呢。看招」
+				;TranslatedMark 「この白い血は涸れるまで吸っても尸にはならないのよね。ほらっ」
+				DATAFORM 「射出来了射出来了……%レミリア_最大部位称%很舒服吗？再多射点」
+				;TranslatedMark 「出た出た……%レミリア_最大部位称%がいいの？　もっと出しなさい」
+				DATAFORM 「把%レミリア_最大部位称%弄成这样会射得更多？再用力一点这样弄的话」
+				;TranslatedMark 「%レミリア_最大部位称%をこうしたらもっと出る？　もっと强くこうしたら」
+				DATAFORM 「好像很美味的血的气味。来啊，再射出来」
+				;TranslatedMark 「美味しそうな血の匂い。ほらあまだ出して」
+				DATAFORM 「这种白色的血就算洒了也不会留下污渍呢。可以射出来」
+				;TranslatedMark 「この白い血なら零しても染みにはならないわね。出していいわ」
+				DATAFORM 「玩弄%レミリア_最大部位称%的话还能再榨出来对吧？给我咻咻——地射出来」
+				;TranslatedMark 「%レミリア_最大部位称%を弄ればまだ榨り出せるのよね？　びゅっびゅーって出しなさい」
+				DATAFORM 「我虽然食量小，但用这种白色的血当餐点的话完全不够呢。还没完」
+				;TranslatedMark 「私小食だけど、この白い血で食事をすると全然足りないの。まだよ」
+				DATALIST
+					DATAFORM 「怎么了？刚才不是还很愉悦吗」
+					;TranslatedMark 「どうしたの？　さっきまであんなに悦んでたでしょ」
+					DATAFORM 「我会继续帮你弄%レミリア_最大部位称%的。还不够的东西」
+					;TranslatedMark 「%レミリア_最大部位称%续けてあげる。まだ足りないもの」
+				ENDLIST
+			ENDDATA
+		ENDIF
+	;レミリア_对象にＰがあり、射精しなかった场合
+	ELSEIF HAS_PENIS(レミリア_对象)
+		;レミリア_对象が男性
+		IF IS_MALE(レミリア_对象)
+			PRINTDATAL
+				DATAFORM 「%レミリア_最大部位称%明明都快去了，却射不出来呢」
+				;TranslatedMark 「%レミリア_最大部位称%はイッてそうなのに、出ないわね」
+				DATAFORM 「已经射光了吗？明明好像去了，却射不出来呢」
+				;TranslatedMark 「もう出し尽くしちゃったの？　いったみたいなのに、出ないわね」
+				DATAFORM 「射不出来？还不够呢。白色的血。给我榨出来」
+				;TranslatedMark 「出ないの？　まだ足りないわ。白い血。榨り出しなさい」
+				DATAFORM 「射不出来了？我的饭已经结束了吗？」
+				;TranslatedMark 「出なくなっちゃったの？　私のごはんはもう终わり？」
+				DATAFORM 「射不出来呢。对%レミリア_最大部位称%这样做的话会不会射更多？再用力一点这样做呢？」
+				;TranslatedMark 「出ないのね。%レミリア_最大部位称%をこうしたらもっと出る？　もっと强くこうしたら？」
+				DATAFORM 「明明闻起来是美味的血的味道，却射不出来呢。还很稀薄……再努力一点？」
+				;TranslatedMark 「美味しそうな血の匂いはするのに、出ないわね。薄いし……もっと顽张って？」
+				DATAFORM 「我说了可以射的。射不出来吗？」
+				;TranslatedMark 「出していいって言ってるのに。出せないの？」
+				DATAFORM 「真无聊呢。明明都去了却射不出来。给我射精」
+				;TranslatedMark 「つまんないわね。いってるのに出ないなんて。射精しなさい」
+				DATAFORM 「就算射不出来也要强行榨出来」
+				;TranslatedMark 「出なくても无理矢理榨り出しなさいっ」
+				DATAFORM 「射不出来呢。强行让你射出来的话会害怕吗？就算是白色的，畏惧我的人类的血也很好喝呢」
+				;TranslatedMark 「出ないわ。无理矢理出させたら畏れる？　白くても私を畏れる人间の血が美味しいわ」
+				DATAFORM 「如果射不出白色的血，我就吸红色的血。害怕的话就给我射精」
+				;TranslatedMark 「白い血を出せないなら、红い血を吸うわ。恐ろしければ射精しなさい」
+				DATAFORM 「已经没有了吗？」
+				;TranslatedMark 「もう残ってないの？」
+				DATAFORM 「没射出来就去了吗？已经结束了？还不够呢」
+				;TranslatedMark 「出さないでいったの？　もう终わり？　まだ足りないわ」
+				DATAFORM 「射不出来？不想射？明明我都这样摸你了」
+				;TranslatedMark 「出ないの？　出さない气？　私が触ってあげているのに」
+				DATAFORM 「真无聊呢。明明去了却射不出来。给我射精」
+				;TranslatedMark 「つまんないわね。いっても出ないなんて。射精しなさい」
+				DATALIST
+					DATAFORM 「你一个人在那里陶醉什么？好好地把美味的东西射出来」
+					;TranslatedMark 「何をひとりで悦んでいるの？　ちゃんと美味しいのを出しなさい」
+					DATAFORM 「不射的话，就在你淫荡的%レミリア_最大部位称%上扎针惩罚你」
+					;TranslatedMark 「でないと、いやらしい%レミリア_最大部位称%に针を刺してお仕置きよ」
+				ENDLIST
+				DATALIST
+					DATAFORM 「怎么了？刚才还那么陶醉，现在却射不出来了」
+					;TranslatedMark 「どうしたの？　さっきまであんなに悦んでたのに、出ないわ」
+					DATAFORM 「我会继续帮你弄%レミリア_最大部位称%的。还不够的东西」
+					;TranslatedMark 「%レミリア_最大部位称%续けてあげる。まだ足りないもの」
+				ENDLIST
+			ENDDATA
+		;レミリア_对象が女性
+		ELSE
+			PRINTDATAL
+				DATAFORM 「%レミリア_最大部位称%明明都快去了，却射不出来呢」
+				;TranslatedMark 「%レミリア_最大部位称%はイッてそうなのに、出ないわね」
+				DATAFORM 「已经射光了吗？因为是女孩子就觉得可以不射吗？」
+				;TranslatedMark 「もう出し尽くしちゃったの？　女の子だから出さなくていいと思ってる？」
+				DATAFORM 「射不出来？好不容易长出来了，给我榨出来」
+				;TranslatedMark 「出ないの？　せっかくついてるんだから、榨り出しなさい」
+				DATAFORM 「射不出来了？我的饭已经结束了吗？」
+				;TranslatedMark 「出なくなっちゃったの？　私のごはんはもう终わり？」
+				DATAFORM 「射不出来呢。对%レミリア_最大部位称%这样做的话会不会射更多？再用力一点这样做呢？」
+				;TranslatedMark 「出ないのね。%レミリア_最大部位称%をこうしたらもっと出る？　もっと强くこうしたら？」
+				DATAFORM 「明明闻起来是美味的血的味道，却射不出来呢。还很稀薄……再努力一点？」
+				;TranslatedMark 「美味しそうな血の匂いはするのに、出ないわね。薄いし……もっと顽张って？」
+				DATAFORM 「我说了可以射的。射不出来吗？」
+				;TranslatedMark 「出していいって言ってるのに。出せないの？」
+				DATAFORM 「真无聊呢。明明有蜜的味道，却射不出白色的血。好好射出来」
+				;TranslatedMark 「つまんないわね。蜜の匂いはするのに、白い血が出ないわ。ちゃんと出しなさい」
+				DATAFORM 「就算射不出来也要强行榨出来」
+				;TranslatedMark 「出なくても无理矢理榨り出しなさいっ」
+				DATAFORM 「射不出来呢。强行让你射出来的话会害怕吗？就算是白色的，畏惧我的人类的血也很好喝呢」
+				;TranslatedMark 「出ないわ。无理矢理出させたら畏れる？　白くても私を畏れる人间の血が美味しいわ」
+				DATAFORM 「如果射不出白色的血，我就吸红色的血。害怕的话就给我射精」
+				;TranslatedMark 「白い血を出せないなら、红い血を吸うわ。恐ろしければ射精しなさい」
+				DATAFORM 「已经没有了吗？」
+				;TranslatedMark 「もう残ってないの？」
+				DATAFORM 「没射出来就去了吗？已经结束了？还不够呢」
+				;TranslatedMark 「出さないでいったの？　もう终わり？　まだ足りないわ」
+				DATAFORM 「射不出来？不想射？明明我都这样摸你了」
+				;TranslatedMark 「出ないの？　出さない气？　私が触ってあげているのに」
+				DATAFORM 「真无聊呢。明明去了却射不出来。给我射精」
+				;TranslatedMark 「つまんないわね。いっても出ないなんて。射精しなさい」
+				DATALIST
+					DATAFORM 「你一个人在那里陶醉什么？好好地把美味的东西射出来」
+					;TranslatedMark 「何をひとりで悦んでいるの？　ちゃんと美味しいのを出しなさい」
+					DATAFORM 「不射的话，就在你淫荡的%レミリア_最大部位称%上扎针惩罚你」
+					;TranslatedMark 「でないと、いやらしい%レミリア_最大部位称%に针を刺してお仕置きよ」
+				ENDLIST
+				DATALIST
+					DATAFORM 「怎么了？刚才还那么陶醉，现在却射不出来了」
+					;TranslatedMark 「どうしたの？　さっきまであんなに悦んでたのに、出ないわ」
+					DATAFORM 「我会继续帮你弄%レミリア_最大部位称%的。还不够的东西」
+					;TranslatedMark 「%レミリア_最大部位称%续けてあげる。まだ足りないもの」
+				ENDLIST
+			ENDDATA
+		ENDIF
+	;レミリア_对象にＰがない场合
+	ELSE
+		PRINTDATAL
+			DATAFORM 「用%レミリア_最大部位称%去了吗？好像还能再抠出来一点呢」
+			;TranslatedMark 「%レミリア_最大部位称%でイッた？　まだ掻き出せそうね」
+			DATAFORM 「用%レミリア_最大部位称%去了吗？蜜的量一下子变多了呢。来，再多射点」
+			;TranslatedMark 「%レミリア_最大部位称%でイッているの？　蜜の量が一气に增えたわ。ほら、もっと出して」
+			DATAFORM 「继续去的话透明的血会流得更多对吧。再去一次」
+			;TranslatedMark 「续けていったほうが透明な血がたくさん出るでしょ。まだいきなさい」
+			DATAFORM 「把%レミリア_最大部位称%弄得更红点，再加把劲。给我插深点」
+			;TranslatedMark 「もっと%レミリア_最大部位称%真っ赤にして顽张って。深くいきなさい」
+			DATAFORM 「用%レミリア_最大部位称%高潮了？不更激烈点的话，黏糊糊的东西可出不来呢」
+			;TranslatedMark 「%レミリア_最大部位称%でイッた？　もっと激しくしないと、とろとろのは出ないのかしら」
+			DATAFORM 「变成笨蛋也没关系。继续用%レミリア_最大部位称%高潮。这是命令」
+			;TranslatedMark 「ばかになっちゃっていいわ。%レミリア_最大部位称%いき续けなさい。命令よ」
+			DATAFORM 「给我流得更多点。好香的味道」
+			;TranslatedMark 「もっと垂れ流しになって。美味しそうな匂い」
+			DATAFORM 「不够。蜜汁太稀了。用%レミリア_最大部位称%插得更深点」
+			;TranslatedMark 「足りないわ。蜜は薄いの。%レミリア_最大部位称%もっと深くいって」
+			DATAFORM 「黏糊糊的呢。稍微浓了点。给我流出更多蜜汁来」
+			;TranslatedMark 「とろとろね。少し浓いわ。もっと蜜を垂らしなさい」
+			DATAFORM 「好香的血的味道」
+			;TranslatedMark 「美味しそうな血の匂い」
+			DATAFORM 「玩弄%レミリア_最大部位称%就能榨出蜜汁呢。给我流更多出来」
+			;TranslatedMark 「%レミリア_最大部位称%を弄れば蜜が榨り出せるのね。もっと垂らしなさい」
+			DATALIST
+				DATAFORM 「一个人在那陶醉什么？给我好好地用美味的蜜汁弄湿」
+				;TranslatedMark 「何をひとりで悦んでいるの？　ちゃんと美味しい蜜を濡らしなさい」
+				DATAFORM 「不射的话，就在你淫荡的%レミリア_最大部位称%上扎针惩罚你」
+				;TranslatedMark 「でないと、いやらしい%レミリア_最大部位称%に针を刺してお仕置きよ」
+			ENDLIST
+			DATALIST
+				DATAFORM 「怎么了？刚才不是还很愉悦吗」
+				;TranslatedMark 「どうしたの？　さっきまであんなに悦んでたでしょ」
+				DATAFORM 「我会继续帮你弄%レミリア_最大部位称%的。还不够的东西」
+				;TranslatedMark 「%レミリア_最大部位称%续けてあげる。まだ足りないもの」
+			ENDLIST
+		ENDDATA
+	ENDIF
+	レミリア_表示フラグ = 0
+ENDIF
+
+
+;─────────────────────────────────────── 
+;◆戻る
+;─────────────────────────────────────── 
+RETURN 0
+

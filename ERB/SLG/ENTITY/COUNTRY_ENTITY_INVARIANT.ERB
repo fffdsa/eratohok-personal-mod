@@ -1,0 +1,325 @@
+﻿;========== 势力实体：不变量自检 ==========
+;COUNTRY_CHECK / COUNTRY_CHECK_ALL：只返回问题条数，打印交给调试页（§8.2 规则 6）
+;不修数据
+
+;---- A3 临时验收：门面 vs 后端直读逐项对照 ----
+;返回不一致条数，0 = 全等。只查存续势力的 9 个整数字段。
+@COUNTRY_VERIFY_FACADE()
+#FUNCTION
+LOCAL:0 = 0
+
+;先一次点城：CITY_OWNER 扫一遍（500 格）写进核对表，避免「每个势力各扫 500 格」把体检拖慢
+VARSET 势力实体_城数核对, 0
+FOR LOCAL:3, 0, MAX_CITY
+	SIF !INRANGE(CITY_OWNER:(LOCAL:3), 0, MAX_COUNTRY - 1)
+		CONTINUE
+		势力实体_城数核对:(CITY_OWNER:(LOCAL:3)) += 1
+NEXT
+
+FOR LOCAL:1, 0, MAX_COUNTRY
+	SIF !COUNTRY_EXISTS(LOCAL:1)
+		CONTINUE
+	IF COUNTRY_GET(LOCAL:1, 势力实体字段_君主) != COUNTRY_BOSS:(LOCAL:1)
+		LOCAL:0 += 1
+		PRINTFORML [{LOCAL:1}] 君主 门面={COUNTRY_GET(LOCAL:1, 势力实体字段_君主)} 直读={COUNTRY_BOSS:(LOCAL:1)}
+	ENDIF
+	IF COUNTRY_GET(LOCAL:1, 势力实体字段_颜色) != COUNTRY_COLOR:(LOCAL:1)
+		LOCAL:0 += 1
+		PRINTFORML [{LOCAL:1}] 颜色 门面={COUNTRY_GET(LOCAL:1, 势力实体字段_颜色)} 直读={COUNTRY_COLOR:(LOCAL:1)}
+	ENDIF
+	IF COUNTRY_GET(LOCAL:1, 势力实体字段_政策) != COUNTRY_POLICY:(LOCAL:1)
+		LOCAL:0 += 1
+		PRINTFORML [{LOCAL:1}] 政策 门面={COUNTRY_GET(LOCAL:1, 势力实体字段_政策)} 直读={COUNTRY_POLICY:(LOCAL:1)}
+	ENDIF
+	IF COUNTRY_GET(LOCAL:1, 势力实体字段_AI类型) != COUNTRY_AI_TYPE:(LOCAL:1)
+		LOCAL:0 += 1
+		PRINTFORML [{LOCAL:1}] AI类型 门面={COUNTRY_GET(LOCAL:1, 势力实体字段_AI类型)} 直读={COUNTRY_AI_TYPE:(LOCAL:1)}
+	ENDIF
+	IF COUNTRY_GET(LOCAL:1, 势力实体字段_AI外交倾向) != COUNTRY_AI_DIPLO:(LOCAL:1)
+		LOCAL:0 += 1
+		PRINTFORML [{LOCAL:1}] AI外交倾向 门面={COUNTRY_GET(LOCAL:1, 势力实体字段_AI外交倾向)} 直读={COUNTRY_AI_DIPLO:(LOCAL:1)}
+	ENDIF
+	IF COUNTRY_GET(LOCAL:1, 势力实体字段_事件ID) != COUNTRY_EVENT_ID:(LOCAL:1)
+		LOCAL:0 += 1
+		PRINTFORML [{LOCAL:1}] 事件ID 门面={COUNTRY_GET(LOCAL:1, 势力实体字段_事件ID)} 直读={COUNTRY_EVENT_ID:(LOCAL:1)}
+	ENDIF
+	IF COUNTRY_GET(LOCAL:1, 势力实体字段_状态) != 势力实体_状态:(LOCAL:1)
+		LOCAL:0 += 1
+		PRINTFORML [{LOCAL:1}] 状态 门面={COUNTRY_GET(LOCAL:1, 势力实体字段_状态)} 直读={势力实体_状态:(LOCAL:1)}
+	ENDIF
+	;有城数来自上面那次点城（独立于 GET_OWN_CITY，避免自证）
+	LOCAL:2 = 势力实体_城数核对:(LOCAL:1)
+	IF COUNTRY_GET(LOCAL:1, 势力实体字段_是否有城) != (LOCAL:2 > 0 ? 1 # 0)
+		LOCAL:0 += 1
+		PRINTFORML [{LOCAL:1}] 是否有城 门面={COUNTRY_GET(LOCAL:1, 势力实体字段_是否有城)} 独立点城={LOCAL:2}
+	ENDIF
+	IF COUNTRY_GET(LOCAL:1, 势力实体字段_是否特殊势力) != IS_SP_COUNTRY(LOCAL:1)
+		LOCAL:0 += 1
+		PRINTFORML [{LOCAL:1}] 是否特殊势力 门面={COUNTRY_GET(LOCAL:1, 势力实体字段_是否特殊势力)} 直读={IS_SP_COUNTRY(LOCAL:1)}
+	ENDIF
+NEXT
+PRINTFORML 门面等值对照：不一致 {LOCAL:0} 条
+RETURNF LOCAL:0
+
+;---- 13 类残留判零：返回非零项数，0 = 干净 ----
+;口径同 COUNTRY_PURGE_RESIDUE；大数组抽样首末，标量全查
+;科技不在 13 类内（科技随国走），不查
+@COUNTRY_CHECK_RESIDUE(势力)
+#FUNCTION
+#DIM 势力
+#DIM 序号
+#DIM 键号
+#DIM 问题
+
+SIF !INRANGE(势力, 0, MAX_COUNTRY - 1)
+	RETURNF 0
+问题 = 0
+键号 = 效果_槽位上限 - 1
+
+;1 条约：任一端是该势力即算残留
+FOR 序号, 1, MAX_PACT
+	SIF PACT_A:(序号) == 势力 || PACT_B:(序号) == 势力
+		问题 += 1
+NEXT
+;2 效果持久层（首末抽样）
+IF 势力加成账本:(势力):0 != 0 || 势力加成乘算:(势力):0 != 0 || 势力加成最终加算:(势力):0 != 0 || 势力加成最终乘算:(势力):0 != 0
+	问题 += 1
+ENDIF
+IF 势力加成账本:(势力):(键号) != 0 || 势力加成乘算:(势力):(键号) != 0 || 势力加成最终加算:(势力):(键号) != 0 || 势力加成最终乘算:(势力):(键号) != 0
+	问题 += 1
+ENDIF
+;3 重建层（首末抽样）
+IF 效果重建层:(势力):0 != 0 || 效果重建乘算:(势力):0 != 0 || 效果重建最终加算:(势力):0 != 0 || 效果重建最终乘算:(势力):0 != 0
+	问题 += 1
+ENDIF
+IF 效果重建层:(势力):(键号) != 0
+	问题 += 1
+ENDIF
+;4 动作型
+SIF 当前效果_占用格数(势力) != 0
+	问题 += 1
+;5 关系矩阵：行首、行末、列首、列末
+IF COUNTRY_FAVOR:(势力):0 != 0 || COUNTRY_HOSTILITY:(势力):0 != 0 || COUNTRY_WAR:(势力):0 != 0 || COUNTRY_PEACE:(势力):0 != 0 || COUNTRY_PASSAGE:(势力):0 != 0 || COUNTRY_TRUCE:(势力):0 != 0
+	问题 += 1
+ENDIF
+IF COUNTRY_FAVOR:0:(势力) != 0 || COUNTRY_HOSTILITY:0:(势力) != 0 || COUNTRY_WAR:0:(势力) != 0 || COUNTRY_TRUCE:0:(势力) != 0
+	问题 += 1
+ENDIF
+;6 状态标量 + 兵池 + 封锁
+IF COUNTRY_AGGRESSION:(势力) != 0 || COUNTRY_AGGRESSION_SET:(势力) != 0 || COUNTRY_PRESTIGE:(势力) != 0 || DIPLOMACY_HATE:(势力) != 0 || COUNTRY_AI_DIPLO:(势力) != 0
+	问题 += 1
+ENDIF
+IF COUNTRY_SOLDIER:(势力) != 0 || COUNTRY_IS_CLOSED:(势力) != 0
+	问题 += 1
+ENDIF
+;7 阵营：自己的槽 + 任何槽把自己当盟主
+IF CAMP_OF:(势力) != 0
+	问题 += 1
+ENDIF
+FOR 序号, 1, MAX_CAMP
+	SIF CAMP_LEADER:(序号) == 势力
+		问题 += 1
+NEXT
+;8 决议（首末槽）
+IF DECISION_COUNTRY_STATE:(势力):0 != 0 || DECISION_COUNTRY_TIMER:(势力):0 != 0 || DECISION_COUNTRY_DATA:(势力):0 != 0 || DECISION_COUNTRY_COOLDOWN:(势力):0 != 0
+	问题 += 1
+ENDIF
+序号 = 决议_槽位上限 - 1
+IF DECISION_COUNTRY_STATE:(势力):(序号) != 0 || DECISION_COUNTRY_TIMER:(势力):(序号) != 0
+	问题 += 1
+ENDIF
+;9 建筑（首末槽）
+IF TMP_BUILDING_EXIST_FLAG:(势力):0 != 0 || TMP_BUILDING_BUFF_FLAG:(势力):0 != 0 || TMP_BUILDING_CNT:(势力):0 != 0
+	问题 += 1
+ENDIF
+序号 = BUILDING_NUM - 1
+IF TMP_BUILDING_EXIST_FLAG:(势力):(序号) != 0 || BUILDING_SKILL_COLDTIME:(势力):(序号) != 0
+	问题 += 1
+ENDIF
+;10 研究机构
+IF RESEARCH_UNIVERSITY_POINT:(势力) != 0 || RESEARCH_UNIVERSITY_BOOST:(势力) != 0 || IS_RESEARCH_AGREEMENT_WITH_SP:(势力) != 0 || SPECIALIZATION_Protectorate:(势力) != 0 || CONTINUOUS_FOCUS:(势力) != 0
+	问题 += 1
+ENDIF
+;11 外交标记
+IF DONE_DIPLOMACY_FRIENDSHIP:(势力) != 0 || DONE_DIPLOMACY_REQUEST:(势力) != 0 || DONE_DIPLOMACY_SCANDAL:(势力) != 0 || DONE_DIPLOMACY_SABOTAGE:(势力) != 0
+	问题 += 1
+ENDIF
+;12 杂项
+IF SCENARIO_START_COUNTRY:(势力) != 0 || AUTO_INVEST_PRICE:(势力) != 0 || 送金策略:(势力) != 0 || 送金倍数:(势力) != 0 || COUNTRY_NOTARGET_TERM:(势力) != 0
+	问题 += 1
+ENDIF
+SIF PHEROMONE:(势力):0 != 0 || AI_DIPLOMACY_TERM:(势力) != 0
+	问题 += 1
+;13 部队：0 与 100 号活跃槽、PREV 只到 MAX_UNIT
+IF UNIT_SOLDIER:(势力):0 != 0 || UNIT_SOLDIER:(势力):100 != 0 || UNIT_POSITION:(势力):0 != 0 || UNIT_TARGET:(势力):0 != 0 || UNIT_COMMANDER:(势力):0 != 0
+	问题 += 1
+ENDIF
+SIF UNIT_SOLDIER_PREV:(势力):0 != 0
+	问题 += 1
+
+RETURNF 问题
+
+;---- 14 条不变量 ----
+;单势力：1,2,3,5,6,7,9,10,12,13,14；全局：4,8,11（在 CHECK_ALL）
+;返回问题条数，0 = 全部一致。只查一致性，不做业务判定。
+@COUNTRY_CHECK(势力)
+#FUNCTION
+#DIM 势力
+SIF !INRANGE(势力, 0, MAX_COUNTRY - 1)
+	RETURNF 0
+LOCAL:0 = 0
+
+;1 存在性：状态=存活 必须 IS_COUNTRY；IS_COUNTRY 必须状态=存活。死亡中豁免。
+IF (势力实体_状态:(势力) == 势力实体状态_存活 && !IS_COUNTRY(势力)) || (IS_COUNTRY(势力) && 势力实体_状态:(势力) != 势力实体状态_存活 && 势力实体_状态:(势力) != 势力实体状态_死亡中)
+	LOCAL:0 += 1
+	PRINTFORML [实体自检] {势力} 存在性 状态={势力实体_状态:(势力)} IS_COUNTRY={IS_COUNTRY(势力)}
+ENDIF
+
+;2 君主：COUNTRY_BOSS 存的是角色 ID，ID_TO_CHARA 找不到返回 -1
+LOCAL:1 = -1
+SIF COUNTRY_BOSS:(势力) >= 1
+	LOCAL:1 = ID_TO_CHARA(COUNTRY_BOSS:(势力))
+IF COUNTRY_BOSS:(势力) >= 1 && !INRANGE(LOCAL:1, 0, CHARANUM - 1)
+	LOCAL:0 += 1
+	PRINTFORML [实体自检] {势力} 幽灵君主 角色ID={COUNTRY_BOSS:(势力)} 槽位={LOCAL:1}
+ENDIF
+
+;5 同盟：COUNTRY_ALLY 双向对称；ALLY_OF 派生 = 有任一边时 1
+LOCAL:1 = 0
+IF 势力 > 0 && INRANGE(势力, 0, MAX_COUNTRY - 1)
+	FOR LOCAL:3, 0, MAX_COUNTRY
+		IF LOCAL:3 == 势力
+			CONTINUE
+		ENDIF
+		IF COUNTRY_ALLY:(势力):(LOCAL:3) != COUNTRY_ALLY:(LOCAL:3):(势力)
+			LOCAL:0 += 1
+			PRINTFORML [实体自检] {势力}-{LOCAL:3} 同盟不对称 {COUNTRY_ALLY:(势力):(LOCAL:3)}/{COUNTRY_ALLY:(LOCAL:3):(势力)}
+		ENDIF
+		IF COUNTRY_ALLY:(势力):(LOCAL:3) != 0
+			LOCAL:1 = 1
+		ENDIF
+	NEXT
+ENDIF
+IF ALLY_OF:(势力) != LOCAL:1
+	LOCAL:0 += 1
+	PRINTFORML [实体自检] {势力} 同盟派生不一致 ALLY_OF={ALLY_OF:(势力)} 应为{LOCAL:1}
+ENDIF
+
+;6 阵营：CAMP_LEADER 按槽存盟主势力，CAMP_OF[势力] 存槽；双向回指
+LOCAL:4 = CAMP_OF:(势力)
+LOCAL:6 = -1
+SIF INRANGE(LOCAL:4, 1, MAX_CAMP - 1)
+	LOCAL:6 = CAMP_LEADER:(LOCAL:4)
+LOCAL:5 = 0
+FOR LOCAL:3, 1, MAX_CAMP
+	LOCAL:5 += (势力 > 0) && (CAMP_LEADER:(LOCAL:3) == 势力) && (LOCAL:3 != LOCAL:4)
+NEXT
+IF (LOCAL:4 > 0 && (LOCAL:6 <= 0 || (LOCAL:6 != 势力 && (!INRANGE(LOCAL:6, 0, MAX_COUNTRY - 1) || CAMP_OF:(LOCAL:6) != LOCAL:4)))) || LOCAL:5 > 0
+	LOCAL:0 += 1
+	PRINTFORML [实体自检] {势力} 阵营悬空 CAMP_OF={LOCAL:4} 槽盟主={LOCAL:6} 反向盟主={LOCAL:5}
+ENDIF
+
+;7 条约：任一端是该势力的条约，另一端必须存活且不同
+FOR LOCAL:3, 1, MAX_PACT
+	IF PACT_A:(LOCAL:3) != 势力 && PACT_B:(LOCAL:3) != 势力
+		CONTINUE
+	ENDIF
+	LOCAL:1 = (PACT_A:(LOCAL:3) == 势力 ? PACT_B:(LOCAL:3) # PACT_A:(LOCAL:3))
+	IF !INRANGE(LOCAL:1, 1, MAX_COUNTRY - 1) || !IS_COUNTRY(LOCAL:1) || LOCAL:1 == 势力
+		LOCAL:0 += 1
+		PRINTFORML [实体自检] {势力} 条约残端 槽={LOCAL:3} 对方={LOCAL:1}
+	ENDIF
+NEXT
+
+;8 包围网：本势力所在包围网的目标与成员必须存活（逐成员归 CHECK_ALL）
+LOCAL:1 = GET_UNION_TARGET(势力)
+IF LOCAL:1 > 0 && (!INRANGE(LOCAL:1, 0, MAX_COUNTRY - 1) || !IS_COUNTRY(LOCAL:1))
+	LOCAL:0 += 1
+	PRINTFORML [实体自检] {势力} 包围网靶子悬空 目标={LOCAL:1}
+ENDIF
+
+;9 效果：动作型在用的键必须已登记
+FOR LOCAL:3, 0, 当前效果_格数
+	LOCAL:1 = 当前效果_键:(势力):(LOCAL:3)
+	SIF LOCAL:1 <= 0
+		CONTINUE
+	IF !INRANGE(LOCAL:1, 0, 效果_编号上限 - 1) || 效果_登记:(LOCAL:1) == 0
+		LOCAL:0 += 1
+		PRINTFORML [实体自检] {势力} 未登记效果键 格={LOCAL:3} 键={LOCAL:1}
+	ENDIF
+NEXT
+
+;10 残留：空槽不得带 13 类数据
+IF !IS_COUNTRY(势力) && 势力实体_状态:(势力) == 势力实体状态_空槽
+	LOCAL:1 = COUNTRY_CHECK_RESIDUE(势力)
+	IF LOCAL:1 != 0
+		LOCAL:0 += LOCAL:1
+		PRINTFORML [实体自检] {势力} 空槽残留 {LOCAL:1} 项
+	ENDIF
+ENDIF
+
+;12 素质：存储未落地（E-ENT-05），读到非零即异常
+FOR LOCAL:3, 0, 128
+	SIF 势力_素质(势力, LOCAL:3) != 0
+		LOCAL:0 += 1
+NEXT
+
+;13 峰值 / 14 累计：势力_历史 表未落地（E-ENT-05），暂无可检数据
+
+RETURNF LOCAL:0
+
+;---- 全量跑：单势力 11 条 + 全局 3 条（角色所属 / 包围网成员 / 代号唯一）----
+@COUNTRY_CHECK_ALL()
+#FUNCTION
+LOCAL:1 = 0
+
+;单势力
+FOR LOCAL:0, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL:0) && 势力实体_状态:(LOCAL:0) == 势力实体状态_空槽
+		CONTINUE
+	LOCAL:1 += COUNTRY_CHECK(LOCAL:0)
+NEXT
+
+;4 角色所属 ∈ 存活势力 或 0（只计数，明细看调试页）
+FOR LOCAL:2, 0, CHARANUM
+	LOCAL:3 = CFLAG:(LOCAL:2):所属
+	SIF LOCAL:3 <= 0
+		CONTINUE
+	IF !INRANGE(LOCAL:3, 1, MAX_COUNTRY - 1) || !IS_COUNTRY(LOCAL:3)
+		LOCAL:1 += 1
+	ENDIF
+NEXT
+
+;8 包围网成员必须存活
+FOR LOCAL:0, 0, MAX_TREATY_U
+	FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+		LOCAL:3 = TREATY_U_COUNTRY:(LOCAL:0):(LOCAL:2)
+		SIF LOCAL:3 <= 0
+			CONTINUE
+		IF !INRANGE(LOCAL:3, 1, MAX_COUNTRY - 1) || !IS_COUNTRY(LOCAL:3)
+			LOCAL:1 += 1
+		ENDIF
+	NEXT
+NEXT
+
+;10 空槽残留（全量；CHECK 只覆盖被调用的编号）
+FOR LOCAL:0, 0, MAX_COUNTRY
+	SIF IS_COUNTRY(LOCAL:0) || 势力实体_状态:(LOCAL:0) != 势力实体状态_空槽
+		CONTINUE
+	LOCAL:2 = COUNTRY_CHECK_RESIDUE(LOCAL:0)
+	SIF LOCAL:2 != 0
+		LOCAL:1 += LOCAL:2
+NEXT
+
+;11 代号唯一：只比非空代号（E-ENT-06 尚未覆盖剧本/接管路径，空代号不算红灯）
+FOR LOCAL:0, 1, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL:0) || 势力_代号:(LOCAL:0) == ""
+		CONTINUE
+	FOR LOCAL:2, LOCAL:0 + 1, MAX_COUNTRY
+		IF IS_COUNTRY(LOCAL:2) && 势力_代号:(LOCAL:2) == 势力_代号:(LOCAL:0)
+			LOCAL:1 += 1
+		ENDIF
+	NEXT
+NEXT
+
+RETURNF LOCAL:1

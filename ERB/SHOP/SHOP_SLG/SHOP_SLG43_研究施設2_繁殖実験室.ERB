@@ -1,0 +1,427 @@
+﻿;-------------------------------------------------
+;「研究施设」繁殖实验室
+;-------------------------------------------------
+@LaboGAIRAI_breedingROOM
+#DIM FIRST_LINE
+FIRST_LINE = LINECOUNT
+
+CALL SINGLE_DRAWLINE
+PRINTL ★繁殖实验室
+;TranslatedMark ★繁殖实验室
+PRINTL 　使用「生命之素」来人工繁殖生命
+;TranslatedMark 「生命の素」を用いて人工的に生命体を繁殖させます
+CALL SINGLE_DRAWLINE
+
+PRINTBUTTON "{1}[ 　　提取生命之素 ]", 1
+;TranslatedMark {1}[ 生命の素取り出し ]
+PRINTL
+PRINTL
+PRINTBUTTON "{2}[ 　　　　　培养槽 ]", 2
+;TranslatedMark {2}[ 　　　　　培养槽 ]
+PRINTL
+PRINTL
+PRINTBUTTON "{9}[ 　　　　　　取消 ]", 9
+;TranslatedMark {9}[ 　　　　　　戻る ]
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+SELECTCASE RESULT
+	CASE 9
+		REDRAW 1
+		RETURN
+	CASE 1
+		CALL LaboGAIRAI_breedingROOM_extractingFETUS
+	CASE 2
+		CALL LaboGAIRAI_breedingROOM_CULTUREVESSEL
+	CASEELSE
+		CLEARLINE 1
+		GOTO INPUT_LOOP
+ENDSELECT
+
+CLEARLINE LINECOUNT - FIRST_LINE
+RESTART
+
+;-------------------------------------------------
+;「繁殖实验室」生命の素の取り出し
+;-------------------------------------------------
+@LaboGAIRAI_breedingROOM_extractingFETUS
+#DIM 实验对象
+#DIMS 名前
+#DIM 取り出し元
+#DIM 加工元识别ナンバー
+#DIM 一括取出可能フラグ
+#DIM 一括对象, 999
+#DIM FIRST_LINE
+FIRST_LINE = LINECOUNT
+
+CALL SINGLE_DRAWLINE
+PRINTL 　从实验对象中提取生命之素
+;TranslatedMark 选择した实验对象から生命の素を取り出します
+PRINTL 　（妊娠状态会被接触）
+;TranslatedMark （妊娠状态は解除されます）
+CALL SINGLE_DRAWLINE
+
+FOR 实验对象, 0, CHARANUM
+	IF 外来人に监禁:实验对象:0 == 1 && CFLAG:实验对象:妊娠期间 >= 1
+		IF STRLENS(ANAME(实验对象)) >= MAX_CHARANAME_LENGTH
+			名前 = %SNAME(实验对象)%
+		ELSE
+			名前 = %ANAME(实验对象)%
+		ENDIF
+		CALL PRINTBUTTON_CENTER(@"[%名前, MAX_CHARANAME_LENGTH, LEFT%]", 实验对象, 0)
+		一括对象:实验对象 = 1
+		一括取出可能フラグ = 1
+		PRINTL
+	ENDIF
+NEXT
+PRINTL
+
+CALL SINGLE_DRAWLINE
+IF 一括取出可能フラグ == 1
+	PRINTBUTTON "1001[全部取出]", 1001
+	;TranslatedMark 1001[一括取出]
+	PRINTL
+ENDIF
+PRINTBUTTON "1000[取消]", 1000
+;TranslatedMark 1000[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 1000
+	REDRAW 1
+	RETURN
+
+ELSEIF RESULT == 1001 && 一括取出可能フラグ == 1
+	PRINTFORML 要从实验对象中取出全部生命之素吗？
+	;TranslatedMark 实验对象から全ての生命の素を取り出しますか？
+
+	;はい／いいえ入力处理
+	CALL ASK_YN()
+	IF RESULT == 0
+		FOR LOCAL:0, 0, CHARANUM
+			IF 一括对象:(LOCAL:0) == 1
+				;空いている加工元识别ナンバーを検索・割り当て
+				FOR LOCAL:1, 0, 999
+					IF IS_GOODS_EXECUTED:(LOCAL:1) == 0
+						加工元识别ナンバー = LOCAL:1
+						BREAK
+					ENDIF
+				NEXT
+
+				IS_GOODS_EXECUTED:加工元识别ナンバー = 1
+				NAME_BEFORE_GOODS_EXECUTED:加工元识别ナンバー = LOCAL:0
+
+				NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:7 = 从「%ANAME(LOCAL:0)%」身上提取的生命之素
+				;TranslatedMark 「%ANAME(LOCAL:0)%」から取り出された生命の素
+				TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:0 = 1
+				HAVE_GOODS_EXECUTED:7 += 1
+				NAME_FATHER_FETUS:加工元识别ナンバー = CFLAG:(LOCAL:0):子の父亲
+
+				CFLAG:(LOCAL:0):行动不能状态 = 0
+				CFLAG:(LOCAL:0):妊娠期间 = 0
+				CFLAG:(LOCAL:0):子の父亲 = 0
+				TALENT:(LOCAL:0):妊娠 = 0
+				CALL MOTHER_SHRINK_BUSTSIZE((LOCAL:0))
+				CALL MOTHER_STOP_MILKING((LOCAL:0))
+
+				PRINTFORML 从%ANAME(LOCAL:0)%处获得了★记念品[生命之素]
+				;TranslatedMark %ANAME(LOCAL:0)%から★记念品[生命の素]を手に入れました
+				一括对象:(LOCAL:0) = 0
+
+			ENDIF
+		NEXT
+		WAIT
+	ENDIF
+
+ELSEIF 外来人に监禁:RESULT:0 == 1 && CFLAG:RESULT:妊娠期间 >= 1
+	取り出し元 = RESULT
+	PRINTFORML 要从%ANAME(取り出し元)%身上提取生命之素吗？
+	;TranslatedMark %ANAME(取り出し元)%から生命の素を取り出しますか？
+
+	;はい／いいえ入力处理
+	CALL ASK_YN()
+	IF RESULT == 0
+		;空いている加工元识别ナンバーを検索・割り当て
+		FOR LOCAL:0, 0, 999
+			IF IS_GOODS_EXECUTED:(LOCAL:0) == 0
+				加工元识别ナンバー = LOCAL:0
+				BREAK
+			ENDIF
+		NEXT
+
+		IS_GOODS_EXECUTED:加工元识别ナンバー = 1
+		NAME_BEFORE_GOODS_EXECUTED:加工元识别ナンバー = 取り出し元
+
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:7 = 从「%ANAME(取り出し元)%」身上提取的生命之素
+		;TranslatedMark 「%ANAME(取り出し元)%」から取り出された生命の素
+		TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:0 = 1
+		HAVE_GOODS_EXECUTED:7 += 1
+		NAME_FATHER_FETUS:加工元识别ナンバー = CFLAG:取り出し元:子の父亲
+
+		CFLAG:取り出し元:行动不能状态 = 0
+		CFLAG:取り出し元:妊娠期间 = 0
+		CFLAG:取り出し元:子の父亲 = 0
+		TALENT:取り出し元:妊娠 = 0
+		CALL MOTHER_SHRINK_BUSTSIZE(取り出し元)
+		CALL MOTHER_STOP_MILKING(取り出し元)
+
+		PRINTFORMW 从%ANAME(取り出し元)%处获得了★纪念品[生命之素]
+		;TranslatedMark %ANAME(取り出し元)%から★记念品[生命の素]を手に入れました
+
+	ENDIF
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+CLEARLINE LINECOUNT - FIRST_LINE
+RESTART
+
+;-------------------------------------------------
+;「繁殖实验室」培养槽
+;-------------------------------------------------
+@LaboGAIRAI_breedingROOM_CULTUREVESSEL
+#DIM 加工元识别ナンバー
+#DIM FATHER
+#DIM 父亲ID
+#DIMS 父亲名
+#DIM FIRST_LINE
+FIRST_LINE = LINECOUNT
+
+CALL SINGLE_DRAWLINE
+PRINTL 　战略回合结束时培养生命之素
+;TranslatedMark 战略ターン终了时に生命の素を培养します
+PRINTL 　每次点击都会切换状态
+;TranslatedMark 选择ごとに状态が切り替わります
+CALL SINGLE_DRAWLINE
+
+FOR 加工元识别ナンバー, 0, 999
+	IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:0 > 0 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:1 > 0
+		PRINTBUTTON @"{加工元识别ナンバー}[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:7%]", 加工元识别ナンバー
+
+		父亲ID = NAME_FATHER_FETUS:加工元识别ナンバー
+		FATHER = ID_TO_CHARA(父亲ID)
+		IF NAME_FATHER_FETUS:加工元识别ナンバー == GET_SPERM_ID("触手")
+			父亲名 = 触手
+		ELSEIF FATHER == -1
+			父亲名 = 不明
+		ELSE
+			父亲名 = %ANAME(FATHER)%
+		ENDIF
+		SIF 父亲名 == ""
+			父亲名 = 不明
+		PRINTFORM 　父:%父亲名%
+		IF Incubate_FETUS:加工元识别ナンバー == 1
+			SETCOLOR カラー_绿
+			PRINT [ 培养中 ]
+			;TranslatedMark [ 培养中 ]
+			RESETCOLOR
+		ENDIF
+		PRINTL
+	ENDIF
+NEXT
+PRINTL
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "1000[取消]", 1000
+;TranslatedMark 1000[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 1000
+	REDRAW 1
+	RETURN
+
+ELSEIF TYPE_GOODS_EXECUTED:RESULT:7:0 > 0 || TYPE_GOODS_EXECUTED:RESULT:7:1 > 0
+	SELECTCASE Incubate_FETUS:RESULT
+		CASE 0
+			Incubate_FETUS:RESULT = 1
+		CASE 1
+			Incubate_FETUS:RESULT = 0
+	ENDSELECT
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+CLEARLINE LINECOUNT - FIRST_LINE
+RESTART
+
+;-------------------------------------------------
+;「繁殖实验室」培养槽 战略ターン终了时の处理
+;-------------------------------------------------
+@LaboGAIRAI_breedingROOM_CULTUREVESSEL_TURNEND
+#DIM 种类
+#DIM 加工元识别ナンバー
+#DIM MOTHER
+#DIM FATHER
+#DIM 父亲ID
+#DIM 新生儿
+#DIM 外来人势力
+#DIM 识别ナンバーカウント
+#DIM 变更可能, 5
+
+SIF !HAVE_GOODS_EXECUTED:7
+	RETURN
+
+CALL SINGLE_DRAWLINE("-", カラー_选择不可)
+PRINTFORMW 开始进行繁殖实验
+;TranslatedMark 繁殖实验を开始します
+
+外来人势力 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_外来人)
+
+FOR 加工元识别ナンバー, 0, 999
+	IF (TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:0 > 0 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:1 > 0) && Incubate_FETUS:加工元识别ナンバー == 1
+		MOTHER = NAME_BEFORE_GOODS_EXECUTED:加工元识别ナンバー
+		父亲ID = NAME_FATHER_FETUS:加工元识别ナンバー
+		FATHER = ID_TO_CHARA(父亲ID)
+
+		;ターゲットを退避
+		LOCAL:0 = TARGET
+
+		;キャラを追加
+		ADDVOIDCHARA
+
+		;作成したキャラをターゲットにする
+		TARGET = CHARANUM - 1
+
+		;NOの设定
+		NO = FLAG:子供カウント + MIN_NO_CHILD
+		FLAG:子供カウント ++
+
+		;父亲・母亲のIDを设定
+		CFLAG:母亲 = GET_ID(MOTHER)
+		CFLAG:父亲 = 父亲ID
+
+		;素质と能力の决定
+		CALL CHILD_SETTING
+
+		;初期设定(※素质决定后に行う)
+		CALL INIT_NEWCHARA(TARGET)
+
+		CALL RANDOM_CHARA_SKILL_SETTING
+		CALL CHILD_SKILL_SETTING
+		CALL RANDOM_CHARA_CLOTH_SETTING()
+		CALL CHILD_TAG_SETTING()
+		;ターゲットの再设定
+		TARGET = LOCAL:0
+
+		新生儿 = CHARANUM - 1
+		CALL CHANGE_COUNTRY(新生儿, CFLAG:MASTER:所属, 1)
+
+		PRINTFORMW 生命之素培养成功！
+		;TranslatedMark 生命の素の培养に成功しました！
+
+		FLAG:能力表示モード = 0
+		CALL SHOW_INFO_WITH_UI(新生儿, 0, 0)
+		CALL SINGLE_DRAWLINE
+
+		PRINTFORMW 你要培养这个孩子吗？
+		;TranslatedMark この子を育成しますか？
+		CALL ASK_YN("培养", "不培养")
+		;TranslatedMark "育成する", "育成しない"
+		IF RESULT == 1
+			CALL DELETE_CHARA(新生儿)
+			PRINTFORML 通过地下渠道卖掉了
+			;TranslatedMark 里ルートで卖却しました
+			PRINTFORMW 获得了国库资金500
+			;TranslatedMark 国库资金として500得ました
+			MONEY:(CFLAG:MASTER:所属) += 500
+			NAME_BEFORE_GOODS_EXECUTED:加工元识别ナンバー = 0
+			NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:7 = ""
+			TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:0 = 0
+			TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:1 = 0
+			HAVE_GOODS_EXECUTED:7 = MAX(HAVE_GOODS_EXECUTED:7 - 1, 0)
+			NAME_FATHER_FETUS:加工元识别ナンバー = 0
+			Incubate_FETUS:加工元识别ナンバー = 0
+
+			识别ナンバーカウント = 0
+			FOR 种类, 1, 7
+				IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:0 == 1 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:1 == 1
+					识别ナンバーカウント ++
+				ENDIF
+			NEXT
+			IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:8:0 == 1 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:8:1 == 1
+				识别ナンバーカウント ++
+			ENDIF
+			IF 识别ナンバーカウント == 0
+				IS_GOODS_EXECUTED:加工元识别ナンバー = 0
+			ENDIF
+
+			CONTINUE
+		ENDIF
+
+		PRINTFORMW 要作为实验对象监禁起来吗？
+		;TranslatedMark 实验体として监禁しますか？
+		CALL ASK_YN("监禁", "不监禁")
+		;TranslatedMark "监禁する", "监禁しない"
+		IF RESULT == 0
+			;CFLAG:新生儿:捕虏先 = CFLAG:MASTER:所属
+			CALL CAPTURE(新生儿,CFLAG:MASTER:所属)
+			子供捕虏:新生儿:0 = 1
+			PRINTFORMW 被关进了监狱
+			;TranslatedMark 投狱しました
+		ENDIF
+		PRINTFORML 要自己取名么？
+		;TranslatedMark 自分で名前を付けますか？
+		CALL ASK_YN("手动命名", "随机命名")
+		;TranslatedMark "手动で命名", "ランダムに命名"
+		IF RESULT == 0
+			;手动での命名处理
+			CALL INPUT_CHILD_NAME(新生儿)
+		ELSE
+			;ランダムに命名
+			CALL RANDOM_CHILD_NAMING(新生儿)
+			PRINTFORMW 这个孩子的姓名就决定是「%CSTR:(新生儿):1%」\@ CSTR:(新生儿):2 != "" ? 、字「%CSTR:(新生儿):2%」 # \@了
+			;TranslatedMark この子の名は「%CSTR:(新生儿):1%」\@ CSTR:(新生儿):2 != "" ? 、字は「%CSTR:(新生儿):2%」 # \@に决まったようです
+			CALL SINGLE_EMPTY_LINE()
+		ENDIF
+
+		CFLAG:新生儿:行动不能状态 = 行动不能_子供
+
+		NAME_BEFORE_GOODS_EXECUTED:加工元识别ナンバー = 0
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:7 = ""
+		TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:0 = 0
+		TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:1 = 0
+		HAVE_GOODS_EXECUTED:7 = MAX(HAVE_GOODS_EXECUTED:7 - 1, 0)
+		NAME_FATHER_FETUS:加工元识别ナンバー = 0
+		Incubate_FETUS:加工元识别ナンバー = 0
+
+		;出生时不选教育机关:学校/触手/调教/洗脑 已作课程 1-4,在据点「教育」页排课
+
+		;ミッション达成
+		IF ACHIEVEMENT_MISSION:53 == 1
+			ACHIEVEMENT_MISSION:53 = 2
+			SETCOLOR カラー_注意
+			PRINTL 任务完成!
+			;TranslatedMark ミッション达成!
+			RESETCOLOR
+			WAIT
+		ENDIF
+
+		识别ナンバーカウント = 0
+		FOR 种类, 1, 7
+			IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:0 == 1 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:1 == 1
+				识别ナンバーカウント ++
+			ENDIF
+		NEXT
+		IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:8:0 == 1 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:8:1 == 1
+			识别ナンバーカウント ++
+		ENDIF
+		IF 识别ナンバーカウント == 0
+			IS_GOODS_EXECUTED:加工元识别ナンバー = 0
+		ENDIF
+	ENDIF
+NEXT
+

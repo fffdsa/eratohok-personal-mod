@@ -1,0 +1,62 @@
+﻿@KOJO_DAILY_K83_PRISON_BREAK_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K83_PRISON_BREAK_RATE(对象)
+#DIM 对象
+RETURN 200
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K83_PRISON_BREAK_DECISION(对象)
+#DIM 对象
+
+SIF CFLAG:对象:捕虏先 == CFLAG:MASTER:所属
+	RETURN 0
+
+SIF FLAG:クリアフラグ
+	RETURN 0
+	
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 1, -1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K83_PRISON_BREAK_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K83_PRISON_BREAK(对象)
+#DIM 对象
+
+PRINTFORMW 「虽然偶尔被这么对待也挺有趣的，但是已经厌倦了呢。我就拿点值钱的东西再回去算了。」
+;TranslatedMark 「たまにはこういうのも面白いかと思ったけど、もう饱きたちゃったわね。それじゃあ、金目の物を顶いて归ろうかしら」
+PRINTFORM 被关在牢里的
+;TranslatedMark 牢につながれていた
+CALL COLOR_PRINT(@"%NAME_FORMAL(对象)%", カラー_注意)
+PRINTFORML 用穿墙术逃了出来，顺便物色了一下值钱的东西……
+;TranslatedMark は、壁拔けの术で牢から脱出し、ついでに金目の物を物色して行った……
+CALL COLOR_PRINTW(@"被%ANAME(GET_COUNTRY_BOSS(CFLAG:对象:捕虏先))%囚禁的%ANAME(对象)%已经不再是俘虏了", カラー_注意)
+
+LOCAL = MIN(RAND(300, 750), MONEY:(CFLAG:对象:捕虏先))
+MONEY:(CFLAG:对象:捕虏先) -= LOCAL
+
+CALL COLOR_PRINTW(@"%ANAME(GET_COUNTRY_BOSS(CFLAG:对象:捕虏先))%的国库减少了{LOCAL}", カラー_注意)
+CALL CAPTURE(对象, 0)
+
+RETURN 1
+
+@KOJO_DAILY_K83_PRISON_BREAK_ALLOW_WHEN_WANDERING()
+RETURN 1

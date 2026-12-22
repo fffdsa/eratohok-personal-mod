@@ -1,0 +1,41 @@
+﻿;---------------------
+;对应するデイリーのDISABLEを返す。设定しない场合、イベントは发生しない。
+;---------------------
+@KOJO_DAILY_K75_DERIVATION_DUMMY1_DISABLE(对象)
+#DIM 对象
+RETURN KOJO_DAILY_GET_DISABLE_CONFIG(对象, "FROM_THE_DEEP")
+
+
+;---------------------
+;发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K75_DERIVATION_DUMMY1_DECISION(对象)
+#DIM 对象
+#DIM 白莲
+
+白莲 = NAME_TO_CHARA("白莲")
+SIF 白莲 == -1
+	RETURN 0
+
+;开始イベント、终了イベント后ならだめ
+SIF GROUPMATCH(KDVAR:对象:水蜜_仄暗い水の底から, 1, 2)
+	RETURN 0
+;白莲が同じ势力ならカウントは抑えられる
+IF CFLAG:白莲:所属 == CFLAG:对象:所属 && CFLAG:白莲:捕虏先 == 0
+	KDVAR:对象:水蜜_水底爆发カウント = 0
+	RETURN 0
+ENDIF
+
+KDVAR:对象:水蜜_水底爆发カウント ++
+
+
+RETURN 0
+
+;---------------------
+;本体
+;---------------------
+@KOJO_DAILY_K75_DERIVATION_DUMMY1(对象)
+#DIM 对象
+;なにもしない
+RETURN 1

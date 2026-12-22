@@ -1,0 +1,343 @@
+﻿;-------------------------------------------------
+;页签 5：组织（中间层样张 I01~I26）
+;定隔式：块内按固定空格段写，不做列锚点
+;块内数据行缩进 = 竖线 + 5 空格
+;细线 4 条（版头后 / 阵营后 / 同盟后 / 联邦后），第 5 条由框架画
+;口径（30卷 §5.3~5.5）：
+;  ALLY_OF    = 该国所属「顶层」同盟槽；联邦是挂在它下面的内部同盟
+;  CAMP_*     = 写入层存的是**国号**（数据.ERB 用 IS_COUNTRY 校验过），
+;               与 30卷 §5.4 写的「成员是同盟槽」不一致，以实际代码为准
+;  CAMP_LEADER= 盟主国号，不能再过 ALLY_LEADER
+;列表一律每行最多 10 项，超出续行（续行缩进同块）
+;-------------------------------------------------
+@势力详细_组织(势力)
+#DIM 势力
+#DIM 槽
+#DIM 盟槽
+#DIM 位
+#DIM 国
+#DIM 数
+#DIMS 标
+
+;本页正文 18 行，定高跟着走，底部不留空行
+势力详细_定高行 = 18
+
+槽 = 势力信息_阵营(势力)
+
+;---- 版头后：细线 ----
+CALL 势力界面_线(2)
+
+;---- 阵营 ----
+CALL 势力界面_文("| 阵营")
+PRINTL
+IF 槽 > 0
+	;注意：写入层 CAMP_LEADER / CAMP_MEMBER 存的是国号（数据.ERB 里 IS_COUNTRY 校验过），
+	;不是 30卷 描述的同盟槽。以实际代码为准，这里直接当国号用。
+	国 = CAMP_LEADER:(槽)
+	CALL 阵营参战义务判定(槽)
+	CALL 势力界面_文("|     名称 ")
+	CALL 势力界面_国链(国, 14)
+	CALL 势力界面_文("          阵营类型 ")
+	PRINTFORML %阵营类型_名称%
+	CALL 势力界面_文("|     领袖 ")
+	CALL 势力界面_国链(国, 14)
+	CALL 势力界面_文("    成员 ")
+	CALL 势力详细_阵营人数(槽)
+	PRINTFORM %TOSTR(RESULT)%
+	CALL 势力界面_文("     参战义务 ")
+	IF 阵营类型_参战义务
+		PRINTFORM 有
+	ELSE
+		PRINTFORM 无
+	ENDIF
+	;退出冷却没有存储（CAMP_TERM 是阵营本身的期限，不是退出冷却）
+	CALL 势力界面_文("    退出冷却 --")
+	PRINTL
+	;成员行：数据层没有主次之分，全体列在主要成员；次要成员占位 --
+	CALL 势力界面_文("|     主要成员 ")
+	CALL 势力详细_印阵营名单(槽)
+	IF RESULT == 0
+		PRINTFORM --
+	ENDIF
+	PRINTL
+	CALL 势力界面_文("|     次要成员 --")
+	PRINTL
+ELSE
+	CALL 势力界面_文("|     名称 --          阵营类型 --")
+	PRINTL
+	CALL 势力界面_文("|     领袖 --    成员 --     参战义务 --    退出冷却 --")
+	PRINTL
+	CALL 势力界面_文("|     主要成员 --")
+	PRINTL
+	CALL 势力界面_文("|     次要成员 --")
+	PRINTL
+ENDIF
+
+;---- 阵营后：细线 ----
+CALL 势力界面_线(2)
+
+;---- 同盟 ----
+CALL 势力界面_文("| 同盟")
+PRINTL
+CALL 势力界面_文("|     永久同盟 ")
+CALL 势力详细_印同盟名单(势力, 1)
+IF RESULT == 0
+	PRINTFORM --
+ENDIF
+PRINTL
+CALL 势力界面_文("|     期限同盟 ")
+CALL 势力详细_印同盟名单(势力, 0)
+IF RESULT == 0
+	PRINTFORM --
+ENDIF
+PRINTL
+
+;---- 同盟后：细线 ----
+CALL 势力界面_线(2)
+
+;---- 联邦 ----
+CALL 势力界面_文("| 联邦")
+PRINTL
+CALL 势力界面_文("|     名称 ")
+;联邦没有名字表，有联邦时先占位用本国名；无联邦印 --
+IF FED_TYPE:(势力) > 0
+	CALL 势力界面_国链(势力, 14)
+ELSE
+	PRINTFORM --
+ENDIF
+CALL 势力界面_文("        联邦类型 ")
+;无联邦时类型也印 --，不印「无联邦」这三个字
+IF FED_TYPE:(势力) > 0
+	CALL 势力详细_联邦类型名(势力)
+	PRINTFORM %联邦类型_名称%
+ELSE
+	PRINTFORM --
+ENDIF
+PRINTL
+CALL 势力界面_文("|     宗主国 --")
+PRINTL
+CALL 势力界面_文("|     附属国 ")
+CALL 势力详细_印附属名单(势力)
+IF RESULT == 0
+	PRINTFORM --
+ENDIF
+PRINTL
+
+;---- 联邦后：细线 ----
+CALL 势力界面_线(2)
+
+;---- 外交关联 ----
+CALL 势力界面_文("| 外交关联")
+PRINTL
+CALL 势力界面_文("|     宗主 ")
+国 = 势力信息_宗主(势力)
+IF 国 > 0
+	CALL 势力界面_国链(国, 14)
+ELSE
+	PRINTFORM --
+ENDIF
+CALL 势力界面_文("        附庸 ")
+PRINTFORM %TOSTR(势力详细_关系计数(势力, 6))%
+CALL 势力界面_文("           盟友 ")
+PRINTFORM %TOSTR(势力详细_关系计数(势力, 3))%
+CALL 势力界面_文("           交战 ")
+PRINTFORM %TOSTR(势力详细_关系计数(势力, 0))%
+CALL 势力界面_文("           停战 ")
+PRINTFORM %TOSTR(势力详细_关系计数(势力, 1))%
+PRINTL
+RETURN 1
+
+;================================================
+;名单打印：每行最多 10 项，超出换行，续行缩进同块
+;返回本次印了几项（RESULT）
+;================================================
+
+;阵营成员：CAMP_MEMBER 存的是国号
+@势力详细_印阵营名单(槽)
+#DIM 槽
+#DIM 位
+#DIM 国
+#DIM 数
+#DIMS 名
+
+数 = 0
+IF !INRANGE(槽, 1, MAX_CAMP - 1)
+	RESULT = 0
+	RETURN
+ENDIF
+FOR 位, 0, MAX_COUNTRY
+	国 = CAMP_MEMBER:(槽):(位)
+	SIF !IS_COUNTRY(国)
+		CONTINUE
+	名 = %GET_COUNTRY_NAME(国)%
+	CALL 势力详细_印项一(名, 数)
+	数 = RESULT
+NEXT
+RESULT = 数
+RETURN
+
+;阵营人数（CAMP_MEMBER 里的国数）
+;调用方用的是 CALL，所以这里不能标 #FUNCTION，结果走 RESULT
+@势力详细_阵营人数(槽)
+#DIM 槽
+#DIM 位
+#DIM 数
+
+数 = 0
+IF !INRANGE(槽, 1, MAX_CAMP - 1)
+	RESULT = 0
+	RETURN
+ENDIF
+FOR 位, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(CAMP_MEMBER:(槽):(位))
+		CONTINUE
+	数 ++
+NEXT
+RESULT = 数
+RETURN
+
+;同盟名单：双向矩阵，永久=1 只出 COUNTRY_ALLY==-1，永久=0 只出期限同盟
+@势力详细_印同盟名单(势力, 永久)
+#DIM 势力
+#DIM 永久
+#DIM 位
+#DIM 期
+#DIM 数
+#DIMS 名
+
+数 = 0
+FOR 位, 0, MAX_COUNTRY
+	SIF 位 == 势力 || !IS_COUNTRY(位)
+		CONTINUE
+	期 = COUNTRY_ALLY:(势力):(位)
+	IF 期 == 0
+		CONTINUE
+	ENDIF
+	IF 永久 == 1 && 期 != -1
+		CONTINUE
+	ENDIF
+	IF 永久 == 0 && 期 <= 0
+		CONTINUE
+	ENDIF
+	名 = %GET_COUNTRY_NAME(位)%
+	CALL 势力详细_印项二(名, 期, 数)
+	数 = RESULT
+NEXT
+RESULT = 数
+RETURN
+
+;与势力有同盟边的国，按 [名] 印
+@势力详细_印同盟成员国(势力, 已印)
+#DIM 势力
+#DIM 已印
+#DIM 位
+#DIM 数
+#DIMS 名
+
+数 = 已印
+FOR 位, 0, MAX_COUNTRY
+	SIF 位 == 势力 || !IS_COUNTRY(位)
+		CONTINUE
+	SIF COUNTRY_ALLY:(势力):(位) == 0
+		CONTINUE
+	名 = %GET_COUNTRY_NAME(位)%
+	CALL 势力详细_印项一(名, 数)
+	数 = RESULT
+NEXT
+RESULT = 数
+RETURN
+
+;附属国：SOVEREIGN 反推，项 = [名](附属类型)
+@势力详细_印附属名单(国)
+#DIM 国
+#DIM 遍历
+#DIM 数
+#DIMS 名
+#DIMS 类
+
+数 = 0
+FOR 遍历, 0, MAX_COUNTRY
+	SIF SOVEREIGN:(遍历) != 国
+		CONTINUE
+	名 = %GET_COUNTRY_NAME(遍历)%
+	类 = %势力详细_附庸名(遍历)%
+	CALL 势力详细_印项三(名, 类, 数)
+	数 = RESULT
+NEXT
+RESULT = 数
+RETURN
+
+;================================================
+;单项输出（每行满 10 项换行，续行缩进竖线+5空格）
+;================================================
+;无后缀项：[名]
+@势力详细_印项一(名, 已印)
+#DIMS 名
+#DIM 已印
+#DIMS 标
+
+标 = %"[" + 名 + "]"%
+CALL 势力详细_印项摆位(已印)
+PRINTFORM %标%
+RESULT = 已印 + 1
+RETURN
+
+;同盟项：期 = -1 印 [名]，期限同盟印 [名](剩余回数)
+@势力详细_印项二(名, 期, 已印)
+#DIMS 名
+#DIM 期
+#DIM 已印
+#DIMS 标
+
+IF 期 == -1
+	标 = %"[" + 名 + "]"%
+ELSE
+	标 = %"[" + 名 + "](" + TOSTR(期) + ")"%
+ENDIF
+CALL 势力详细_印项摆位(已印)
+PRINTFORM %标%
+RESULT = 已印 + 1
+RETURN
+
+;附属国项：[名](附属类型)
+@势力详细_印项三(名, 类, 已印)
+#DIMS 名
+#DIMS 类
+#DIM 已印
+#DIMS 标
+
+标 = %"[" + 名 + "](" + 类 + ")"%
+CALL 势力详细_印项摆位(已印)
+PRINTFORM %标%
+RESULT = 已印 + 1
+RETURN
+
+;摆位：首项直接印；行内项前 1 空格；满 10 项换行并缩进
+@势力详细_印项摆位(已印)
+#DIM 已印
+
+IF 已印 == 0
+	RETURN
+ENDIF
+IF 已印 % 10 == 0
+	PRINTL
+	PRINT |
+	CALL 势力界面_文("     ")
+ELSE
+	CALL 势力界面_文(" ")
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;联邦类型名：FED_TYPE → TRYCALLFORM 类型函数 → 联邦类型_名称
+;-------------------------------------------------
+@势力详细_联邦类型名(国)
+#DIM 国
+#DIM 类型
+
+联邦类型_名称 '= "无联邦"
+类型 = FED_TYPE:(国)
+SIF 类型 <= 0
+	RETURN
+TRYCALLFORM 联邦类型_%TOSTR(类型)%(国)
+RETURN

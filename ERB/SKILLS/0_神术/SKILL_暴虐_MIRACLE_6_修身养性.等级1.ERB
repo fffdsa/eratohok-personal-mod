@@ -1,0 +1,145 @@
+﻿@SKILL_0_MIRACLE_6_EXIST
+RETURN 1
+@SKILL_0_MIRACLE_6_NAME
+RESULTS = 修身养性
+@SKILL_0_MIRACLE_6_LEVEL
+RETURN 1
+;返回本技能属于哪一信仰
+;0或本函数不存在=通用
+;1=暴虐 2=诡术 3=腐朽 4=色欲
+@SKILL_0_MIRACLE_6_FROMWHO
+RETURN 1
+@SKILL_0_MIRACLE_6_LEVELUP(对象)
+#DIM 对象
+RETURN 0
+@SKILL_0_MIRACLE_6_SELFLEARN(对象)
+;返回自学优先度
+;不允许自学的技能直接返回0或不添加本函数,基础技能的升级版技能也同上
+#DIM 对象
+#DIM 优先度
+#DIM 技能ID = 6
+优先度 = 0
+;信仰等级要求
+CALLFORM SKILL_0_MIRACLE_{技能ID}_LEVEL
+SIF ABL:对象:信仰 < FAITH_LEVEL:RESULT
+	RETURN 0
+;神术等级加成,一般认为越高越强
+优先度 += RESULT * 20
+;角色属性（武斗与防卫双属性）
+SIF ABL:对象:武斗 >= 80
+	优先度 -= 10
+SIF ABL:对象:武斗 <= 50
+	优先度 += 20
+SIF ABL:对象:防卫 >= 80
+	优先度 -= 10
+SIF ABL:对象:防卫 <= 50
+	优先度 += 20
+;角色是否主公
+;势力方针/倾向
+IF CFLAG:对象:所属 == CFLAG:MASTER:所属 ;暂时无用
+	SELECTCASE COUNTRY_POLICY:(CFLAG:对象:所属)
+		CASE 政策_经济
+			优先度 -= 20
+		CASE 政策_征兵
+			优先度 += 15
+		CASE 政策_防卫
+			优先度 += 10
+		CASEELSE ;政策未定
+	ENDSELECT
+ELSE
+	SELECTCASE COUNTRY_AI_TYPE:(CFLAG:对象:所属)
+		CASE AI_通常
+		CASE AI_好战
+			优先度 += 15
+		CASE AI_防卫
+			优先度 += 10
+		CASE AI_外交
+			优先度 -= 20
+		CASE AI_内政
+			优先度 -= 20
+		CASE AI_蛮行
+			优先度 += 20
+		CASE AI_ホフゴブリン
+	ENDSELECT
+ENDIF
+;角色成长型
+SELECTCASE TALENT:对象:300 
+	CASE 0 ;万能 武防知政
+		优先度 += 10
+	CASE 1 ;知将 武防知
+		优先度 += 20
+	CASE 2 ;学士 政治
+		优先度 -= 50
+	CASE 3 ;两道 武防政
+		优先度 += 20
+	CASE 4 ; 武官 武防
+		优先度 += 30
+	CASE 5 ;军师 知略
+		优先度 -= 20
+	CASE 6 ;文官 政治
+		优先度 -= 50
+	CASE 7 ;芸能 歌唱
+		优先度 -= 50
+	CASE 8 ;料理
+		优先度 -= 50
+	CASE 9 ;天才
+		优先度 += 10
+ENDSELECT
+RETURN MAX(优先度,0)
+@SKILL_0_MIRACLE_6_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1
+@SKILL_0_MIRACLE_6_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+@SKILL_0_MIRACLE_6_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 随机值
+对象侧 = !发动侧
+随机值=RAND(2,5)
+CALL PRINT_ADD_EXP(发动者, "武斗经验值",随机值 * 10, 0)
+随机值=RAND(2,5)
+CALL PRINT_ADD_EXP(发动者, "防卫经验值",随机值 * 10, 0)
+CALL TRAIN_AUTO_ABLUP(发动者)
+@SKILL_0_MIRACLE_6_EXPLANATION
+RESULTS = 技能发动时，自身武斗和防卫能力总共随机中幅提升。
+@SKILL_0_MIRACLE_6_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1000

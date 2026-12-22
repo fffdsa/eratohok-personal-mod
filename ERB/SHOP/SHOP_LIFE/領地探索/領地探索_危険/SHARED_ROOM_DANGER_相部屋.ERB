@@ -1,0 +1,109 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_SHARED_ROOM_DANGER_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_SHARED_ROOM_DANGER_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_SHARED_ROOM_DANGER(对象)
+#DIM 对象
+
+PRINTFORMW 因为已经太晚了、所以决定住旅馆
+PRINTFORMW 但是很不巧的是客人太多了、只有合租房间才有空位
+PRINTFORML
+CALL ASK_MULTI("放弃", "与人同住")
+
+IF RESULT == 0
+	PRINTFORML 只能放弃住宿了
+	PRINTFORMW 回到据点的时候、已经完全进入深夜了
+	RETURN 1
+ENDIF
+
+PRINTFORMW 只是住一晚的话还可以接受
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+
+IF IS_MALE(对象) || (HAS_PENIS(对象) && RAND:2) || (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORMW 同一房间内的是一位美丽的女性
+	PRINTFORMW 打招呼的时候、她的眼睛里亮起了妖异的色彩
+	PRINTFORMW
+	PRINTFORMW ……深夜、从睡眠中醒来的时候、发现自己无法动弹了
+	PRINTFORMW 全身赤裸、被捆了起来！
+	PRINTFORML 而且、同住在这个房间的女性跨坐在%ANAME(对象)%身上、扭动着腰肢
+	PRINTFORML 挣扎着想要逃走的%ANAME(对象)%、最后再她的性技下屈服了
+	PRINTFORM %ANAME(对象)%就这样、被她
+	IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+		PRINTFORM 折磨着高潮
+	ELSE
+		PRINTFORM 榨精
+	ENDIF
+
+	PRINTFORMW 了一次又一次……
+	CALL FUCK(对象, "性技, 性交, Ｃ" + (IS_FEMALE(对象) ? ", 百合, Ｂ, Ｍ" # "射精, Ｖ插入"), "童贞丧失, 接吻丧失", 0, "偶遇的女性的嘴唇", "", "偶遇的女性的膣穴", "强奸")
+	PRINTFORML
+	PRINTFORMW %ANAME(对象)%被解放的时候、太阳已经完全升起了
+
+ELSE
+	IF CONFIG:203
+		PRINTFORMW 同一房间内的是一位中年男性、%ANAME(对象)%在他身上感觉到属于犯罪者的味道
+		PRINTFORMW 打招呼的时候、他的眼睛里亮起了讨厌的神色
+		PRINTFORMW 在他表示难得相识而敬酒的时候、%ANAME(对象)%将他击晕了过去……
+		PRINTFORMW
+		PRINTFORMW ……在午夜的房间内、响起了肉体的拍打声和床的吱呀声
+		PRINTFORMW 终于醒来的男人、发现自己无法动弹了
+		PRINTFORMW 全身赤裸、被捆了起来！
+		PRINTFORML 之前还被自己看作是猎物的%ANAME(对象)%正跨坐在男人身上、扭动着腰肢
+		PRINTFORML 从猎手变成猎物的男人挣扎著、却被%ANAME(对象)%拿刀抵住了脖子
+		PRINTFORML 凶器上传来的冰冷温度和正骑在自己身上驰骋的女人形成了强烈的反差
+		PRINTFORML 看到遭受生命威胁的男人停止了无谓的挣扎、%ANAME(对象)%才放下了手中的凶器
+		PRINTFORML %ANAME(对象)%注视着男人、带着轻佻的语气问『明明是想强奸女人、被女人强奸的感觉怎么样、人渣先生』
+		PRINTFORML 刚说完%ANAME(对象)%就猛然加快了动作、像是要将肉棒吞下去一样
+		PRINTFORML 每一次抽插的时候、爱液都会从%STR_BODY("膣：处女确认", 对象)%里喷出
+		PRINTFORMW 强烈的刺激让男人不由自主的发出闷哼声……
+		PRINTFORML
+		PRINTFORML 就在男人快要射精的时候、%ANAME(对象)%突然拿出一瓶药喝了一半、其余的含在嘴里，随后俯下身用嘴喂给了男人
+		PRINTFORML 冰冷的药水随着女人的亲吻传递给了男人、两人的舌头交缠着、直到%ANAME(对象)%确认男人将药水喝了下去
+		PRINTFORML 只是一瞬间、颤抖著的肉棒变得更坚硬了、同时散发出火热的气息
+		PRINTFORML 这时%ANAME(对象)%才抬起头、微笑着对男人说这是特制的精力药剂、对男性还会有强烈的催情功效
+		PRINTFORMW 今晚的惩罚不能这么早就结束……
+		PRINTFORML
+		PRINTFORML 因为药剂的刺激、男人眼中理智消退了、只留下了交配的本能、%ANAME(对象)%这才松开了男人的束缚
+		PRINTFORML 口交、乳交、舔肛、后背位、骑乘位、正常位等等、在各种玩法中伴随着%ANAME(对象)%愉悦的娇喘
+		PRINTFORMW 最终男人在%ANAME(对象)%的最深处射精的时候、%PRONOUN(对象)%也高潮了、用子宫容纳了他所有的种子
+		CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, 接吻, 口淫, Ｖ性交, Ａ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精, Ａ处女丧失, 肠内射精", GET_SPERM_ID("中年男人"), @"中年男人的\@RAND:2 ? 嘴唇 # 嘴唇\@", "中年男人", "", "对人渣的惩罚")
+		PRINTFORML
+		PRINTFORMW ……等男人醒来的时候%ANAME(对象)%已经不在了、在桌上留着一张字条
+		PRINTFORMW 『感谢你身上那根肉棒吧、这次就放过你、以后绝对不能犯罪、不然等待你的就是牢房了哦』
+		PRINTFORMW 明白自己逃过一劫的男人终于放下心来、却发现手中的字条背面还写着什么
+		PRINTFORMW 『如果实在忍不住、就到XXXXXXX来、让我来帮助你发泄性欲❤』
+	ELSE
+		PRINTFORMW 同一房间内的是一位中年男性
+		PRINTFORMW 打招呼的时候、他的眼睛里亮起了讨厌的神色
+		PRINTFORMW 在他表示难得相识而敬酒的时候、%ANAME(对象)%没有怀疑喝了下去……
+		PRINTFORMW
+		PRINTFORMW 在午夜的房间内、响起了肉体的拍打声和%ANAME(对象)%的喘息声
+		PRINTFORMW 酒被下了药、%ANAME(对象)%直接不省人事了
+		PRINTFORMW 男人压在被绳子绑起来的%ANAME(对象)%身上、用自己的肉棒不断的抽插著
+		PRINTFORMW 脑海完全被快感填满的%ANAME(对象)%、即使行动受到了限制也自己扭动起腰肢
+		PRINTFORMW 每一次抽插的时候、爱液都会从%STR_BODY("膣：处女确认：时间经过：Ｖ插入：中出し", 对象)%里喷出
+		PRINTFORMW 不久后男人在%ANAME(对象)%的最深处射精的时候、%PRONOUN(对象)%也高潮了、用子宫容纳了他所有的种子
+		CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("偶遇的男人"), @"偶遇的男人的\@RAND:2 ? 肉棒 # 嘴唇\@", "偶遇的男人", "", "强奸")
+		PRINTFORML
+		PRINTFORMW ……好像睡过头了、醒来的时候男人已经不在了
+		PRINTFORMW 明明睡了个好觉却依然感觉很疲劳、到达发生了什么呢……
+
+	ENDIF
+ENDIF
+RETURN 1

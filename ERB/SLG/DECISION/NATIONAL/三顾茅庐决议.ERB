@@ -1,0 +1,139 @@
+﻿;-------------------------------------------------
+;国家决议：三顾茅庐（立刻、一次性）
+;代价：主角休息 3 回合；效果：会晤 1 位随机在野士官，可按原价 25% 招募
+;解锁门：人事lv2《感化之术》（源头唯一，直查科技等级）
+;-------------------------------------------------
+
+@DECISION_AUTOREG_SANGU
+CALL 决议_注册(决议_国家, "NAT_ZZ_SANGU")
+RETURN
+
+@条目_定义_NAT_ZZ_SANGU
+	条目_名 '= "三顾茅庐"
+	条目_类型 '= "人事"
+	条目_条件文本 '= "人事lv2《感化之术》解锁；本势力存在可会晤的在野士官"
+	条目_效果文本 '= "立刻：主角休息3回合；会晤1位随机在野士官，可按原价25\%招募（限1次）"
+	条目_条件函数名 '= "DECISION_NAT_ZZ_SANGU_CONDITION"
+	RETURN
+
+@DECISION_NAT_ZZ_SANGU_CONDITION(国, 槽位)
+#DIM 国
+#DIM 槽位
+#DIM 编号
+#DIM 主角
+
+SIF 国 != DECISION_GET_PLAYER_COUNTRY()
+	RETURN 0
+SIF TECHNOLOGY_STATUS:(国):TECHNOLOGY_EMPLOYMENT < 2
+	RETURN 0
+主角 = DECISION_GET_PLAYER_CHARA()
+FOR 编号, 0, CHARANUM
+	SIF CFLAG:编号:特殊状态 != 特殊状态_放浪
+		CONTINUE
+	SIF REL_LIKE:编号:主角 - REL_HATE:编号:主角 < -1000
+		CONTINUE
+	RETURN 1
+NEXT
+RETURN 0
+
+;发起：付出休息代价；在野士官已不在则取消发起（框架随后不扣代价）
+@DECISION_NAT_ZZ_SANGU_ACTION(国, 槽位)
+#DIM 国
+#DIM 槽位
+#DIM 主角
+#DIM 候补, MAX_CHARA_NUM
+#DIM 人数
+#DIM 编号
+
+主角 = DECISION_GET_PLAYER_CHARA()
+
+人数 = 0
+FOR 编号, 0, CHARANUM
+	SIF CFLAG:编号:特殊状态 != 特殊状态_放浪
+		CONTINUE
+	SIF REL_LIKE:编号:主角 - REL_HATE:编号:主角 < -1000
+		CONTINUE
+	候补:人数 = 编号
+	人数 ++
+NEXT
+IF 人数 < 1
+	PRINTFORMW 天下之大，已无可以会晤的在野之士……
+	RETURN 0
+ENDIF
+
+PRINTFORML 为了与在野之士相见，%ANAME(主角)%把时间花在了路上……
+CALL ADD_COOLTIME(主角, 3)
+RETURN 1
+
+;结算：会晤 1 位随机在野士官
+@DECISION_NAT_ZZ_SANGU_RESOLVE(国, 槽位)
+#DIM 国
+#DIM 槽位
+#DIM 候补, MAX_CHARA_NUM
+#DIM 人数
+#DIM 编号
+#DIM 对象
+#DIM 雇用额
+#DIM FIRST_LINE
+#DIM 主角
+
+主角 = DECISION_GET_PLAYER_CHARA()
+人数 = 0
+FOR 编号, 0, CHARANUM
+	SIF CFLAG:编号:特殊状态 != 特殊状态_放浪
+		CONTINUE
+	SIF REL_LIKE:编号:主角 - REL_HATE:编号:主角 < -1000
+		CONTINUE
+	候补:人数 = 编号
+	人数 ++
+NEXT
+IF 人数 < 1
+	PRINTFORMW 好不容易腾出时间，途中却与在野之士擦肩而过……
+	RETURN 1
+ENDIF
+
+对象 = 候补:(RAND:人数)
+PRINTFORMW 身为在野武将的%ANAME(对象)%同意与%ANAME(主角)%会面……
+
+IF TALENT:对象:亲爱 || TALENT:对象:隶属 || TALENT:对象:所有者
+	PRINTFORML 因为现在是自由的放浪之身、请求道、务必让其陪在%ANAME(主角)%身边
+	CALL ASK_YN("接受", "拒绝")
+	IF RESULT == 0
+		PRINTFORMW 以%ANAME(对象)%的实力，没有拒绝的道理
+		CALL COLOR_PRINTW(@"%ANAME(对象)%成为了同伴", カラー_注意)
+		CALL CHANGE_COUNTRY(对象, 国)
+	ELSE
+		PRINTFORML 现在还不是时候，断然拒绝了……
+	ENDIF
+	RETURN 1
+ENDIF
+
+;报价一律压到基础价的 25%
+雇用额 = MAX(SCOUT_CALC_PRICE_BASIS(对象) * 25 / 100, 1)
+
+CALL ICPRINT(@"现在仍是自由的放浪之身、提出可以用<{雇用额}>金受雇", "L", カラー_注意)
+SIF IS_FALLEN(对象)
+	PRINTFORML 因为有%ANAME(主角)%在、所以提出的金额相当少
+	PRINTFORML 从自信满满的话来看、实力肯定不错……
+
+FIRST_LINE = LINECOUNT
+$SANGU_SHOW_LOOP
+CALL SHOW_SIMPLE_INFO(对象)
+PRINTL
+CALL ASK_MULTI_JUDGE(@"花{雇用额}金雇用 现在:{MONEY}", MONEY >= 雇用额, "放弃", 1, "显示能力", 2)
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 战力再多也不会嫌少
+		PRINTFORMW 聘用%ANAME(对象)%成为士官……
+		CALL COLOR_PRINTW(@"%ANAME(对象)%成为了同伴", カラー_注意)
+		CALL CHANGE_COUNTRY(对象, 国)
+		CALL ADD_MONEY(-1*(雇用额))
+	CASE 1
+		PRINTFORML 现在不需要
+		PRINTFORML 决定拒绝……
+	CASE 2
+		CALL SHOW_INFO_WITH_UI(对象, 0)
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SANGU_SHOW_LOOP
+ENDSELECT
+RETURN 1

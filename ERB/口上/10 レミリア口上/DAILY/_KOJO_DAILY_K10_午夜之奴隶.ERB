@@ -1,0 +1,111 @@
+﻿@KOJO_DAILY_K10_HOBGOBLIN_SLAVE_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K10_HOBGOBLIN_SLAVE_RATE(对象)
+#DIM 对象
+RETURN 100
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K10_HOBGOBLIN_SLAVE_DECISION(对象)
+#DIM 对象
+#DIM ゴブリン
+ゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+
+SIF ゴブリン == -1 || CFLAG:对象:所属 != ゴブリン
+	RETURN 0
+
+SIF !KDVAR:对象:レミリア_にくべん鬼ごっこ || KDVAR:对象:レミリア_ホフゴブ奴隶
+	RETURN 0
+
+
+SIF !GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_ホフゴブリン)
+	RETURN 0
+
+SIF !CAN_TATTOO_ANYWHERE(对象)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K10_HOBGOBLIN_SLAVE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K10_HOBGOBLIN_SLAVE(对象)
+#DIM 对象
+#DIM ゴブリン
+
+ゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+KDVAR:对象:レミリア_ホフゴブ奴隶 = 1
+
+PRINTFORML 红魔馆·王座间。
+PRINTFORML %ANAME(对象)%亲手布置的房间、%ANAME(对象)%和往常一样呆在那里。
+PRINTFORMW ……不，“像往常一样”是不对的
+PRINTFORML %PRONOUN(对象)%没有坐在宝座上
+;SHOW_IMAGE ai_k10_e3_1
+CALL SHOW_IMAGE("ai_k10_e3_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 坐在那里的，是显露着卑鄙笑脸的哥布林。
+PRINTFORMW %ANAME(对象)%一丝不挂地跪在他面前、为那根肉棒用嘴服务着……
+PRINTFORMW 「嗯，呼，噗地……」
+PRINTFORML 一边缠绕着唾液，一边咕噜地舔弄着漂亮的肉茎
+PRINTFORML 在脸和头发上，已经有数发的白浊附着在上面。
+PRINTFORML 对热情的奖赏，他用脚责弄着%ANAME(对象)%的私处
+PRINTFORMW %ANAME(对象)%甜美地吐着气、享受着欺凌……
+PRINTFORML 哥布林对%ANAME(对象)%轻视地说道。
+PRINTFORMW 你现在就是个低贱的肉便器、为了不管是谁看到都会明白、我给你雕刻一下把？　呐
+PRINTFORMW 「雕刻……？」
+PRINTFORML 就这样为他们张开了大腿之后、也有过对身体猥亵涂鸦的事
+PRINTFORML 但是，文身和这种事情的是完全不一样的。不管怎样，再也擦不掉了
+PRINTFORML 如此一来，作为性奴隶的处境，就不再只是一时的游戏了。
+PRINTFORMW 这是一个卖掉自己贞操的女人，比千言万语更易懂的主张，一边度过这样的生活。
+PRINTFORMW 「……太荒唐了！我得考虑一下。」
+PRINTFORMW 「我%NAME_FORMAL(对象)%、是高傲的吸血鬼」
+PRINTFORML 是的，无论是多么的淫荡，被当作奴隶一样欺负，这一点是不变的
+PRINTFORML 游戏是游戏，不会越过界限……“当初是怎么想的”。
+PRINTFORMW 「呵呵，但是现在的我，是为你们准备的玩具啊。」
+PRINTFORMW 「如何使用玩具，它都只凭主人的任性。」
+PRINTFORMW 「嗯，如果你们希望的话，请把证明给我。♥」
+;SHOW_IMAGE ai_k10_e3_2
+CALL SHOW_IMAGE("ai_k10_e3_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 戏弄游戏。那个想法在长期的调教和凌辱中被破坏了
+PRINTFORML 随着白浊连同自己的什么东西一起流进、现在「高傲的%NAME_FORMAL(对象)%」被完全取代了
+PRINTFORML 现在的%ANAME(对象)%、从本质上来说，已经成为他们专用的肉便器
+PRINTFORMW 那样的%PRONOUN(对象)%、不会拒绝这个完美的提议的
+PRINTFORML 哥布林嘻嘻地笑着，在%ANAME(对象)%的项圈上拉上扣
+PRINTFORMW 一边责弄湿透的私处，一边带着去了手术室……
+
+CALL SET_TATTOO_RANKED(对象, "肉便器", 0, タトゥー_颊, タトゥー_肩, タトゥー_背, タトゥー_额, タトゥー_胸, タトゥー_尻, タトゥー_秘部, タトゥー_腹, タトゥー_腿, タトゥー_足首)
+PRINTL
+CALL COLOR_PRINTW(@"%ANAME(对象)%の『%GET_TATTOO_NAME(RESULT)%』に、%TATTOO:对象:RESULT%刻上了刺青……", カラー_ピンク)
+CALL COLOR_PRINTW(@"%ANAME(对象)%从心底，成为了哥布林的奴隶。", カラー_ピンク)
+PRINTFORML 
+PRINTFORML 施术后，他们立刻狠狠地使用了肉便器……
+FOR LOCAL, 0, 3
+	CALL FUCK_GANGBANG_SP(对象, GET_SPERM_ID("哥布林"), "哥布林の肉棒", "哥布林", ゴブリン)
+NEXT
+
+RETURN 1
+

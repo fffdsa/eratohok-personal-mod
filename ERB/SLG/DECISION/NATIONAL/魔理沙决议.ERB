@@ -1,0 +1,131 @@
+﻿;-------------------------------------------------
+;国家决议：魔理沙偷走了重要的东西
+;解锁：魔理沙在本势力（按名字查）且本国拥有《雾雨魔法店》（实时判定）
+;性质：可重复 + 冷却 5 期；立刻结算；无代价
+;效果随机四选一：59％个人金钱 / 20％魔法知识 / 20％好感依存 / 1％妖术知识
+;撤除：删本文件 + 删 DECISION_REGISTRY.ERB 里的那行 CALL
+;-------------------------------------------------
+
+;ENG 用 ZZ 前缀：决议槽位按 ENG 字母序分配，排最后可保证老档里既有决议的状态不错位
+@DECISION_AUTOREG_MARISA
+CALL 决议_注册(决议_国家, "NAT_ZZ_MARISA_STEAL")
+RETURN
+
+@条目_定义_NAT_ZZ_MARISA_STEAL
+	条目_名 '= "魔理沙偷走了重要的东西"
+	条目_类型 '= "事件"
+	条目_条件文本 '= "魔理沙在本势力 且 拥有《雾雨魔法店》"
+	条目_效果文本 '= "立刻随机四选一：59％得1000~9999金；20％选角色加知略/武斗经验；20％随机士官好感+500依存+50；1％选士官得妖术知识；冷却5期"
+	条目_发起播报 '= "魔理沙的扫帚影子一闪而过，她似乎又去「借」什么东西了……"
+	条目_冷却期数 = 5
+	条目_条件函数名 '= "DECISION_NAT_ZZ_MARISA_STEAL_CONDITION"
+	RETURN
+
+;条件只读：玩家所属势力 + 魔理沙在本势力 + 本国拥有《雾雨魔法店》
+@DECISION_NAT_ZZ_MARISA_STEAL_CONDITION(国, 槽位)
+#DIM 国
+#DIM 槽位
+#DIM 玩家国
+#DIM 魔理沙
+
+玩家国 = DECISION_GET_PLAYER_COUNTRY()
+SIF !IS_COUNTRY(玩家国) || 国 != 玩家国
+	RETURN 0
+;按名字查，不用编号；别用 CHECK_BUILDING_FUNCTION_SELECT（会连带要求可行动）
+魔理沙 = NAME_TO_CHARA("魔理沙")
+SIF 魔理沙 < 0 || 魔理沙 >= CHARANUM || CFLAG:魔理沙:所属 != 国
+	RETURN 0
+SIF TMP_BUILDING_EXIST_FLAG:国:建造物_雾雨魔法店 > 0
+	RETURN 1
+RETURN 0
+
+;效果：随机四选一
+;59％：个人金钱 1000~9999（抽两次取大者）；20％：知略与武斗经验；20％：好感/依存；1％：妖术知识
+@DECISION_NAT_ZZ_MARISA_STEAL_RESOLVE(国, 槽位)
+#DIM 国
+#DIM 槽位
+#DIM 抽签
+#DIM 金额签1
+#DIM 金额签2
+#DIM 对象
+#DIM 金额
+#DIM 取得值
+
+抽签 = RAND:100
+SELECTCASE 抽签
+	CASE 0 TO 58
+		金额签1 = RAND:9000
+		金额签2 = RAND:9000
+		金额 = MAX(金额签1, 金额签2) + 1000
+		CALL ADD_MONEY((金额))
+		PRINTFORML 魔理沙偷走了重要的东西，顺手把 {金额} 金塞给了你
+		PRINTFORML 所持金＋{金额}（现在:{MONEY}）
+	CASE 59 TO 78
+		PRINTFORML 魔理沙掏出一本偷来的魔法书：「来，让本大盗教你两手。」
+		CALL SELECT_CHARA_LIST_SLG()
+		对象 = RESULT
+		IF 对象 < 0 || 对象 >= CHARANUM
+			PRINTFORML 没人愿意学，魔理沙扫兴地飞走了（效果取消）
+			RETURN
+		ENDIF
+		取得值 = MAX(SPECIAL_TRAIN_CALC_EFFECT(对象, GETNUM(ABL, "知略")), 50)
+		CALL GAIN_THIS_TIME(对象, GETNUM(ABL, "知略"), 取得值, SPECIAL_TRAIN_CAP_STEP(ABL:对象:知略), 1, -1)
+		取得值 = MAX(SPECIAL_TRAIN_CALC_EFFECT(对象, GETNUM(ABL, "武斗")), 50)
+		CALL GAIN_THIS_TIME(对象, GETNUM(ABL, "武斗"), 取得值, SPECIAL_TRAIN_CAP_STEP(ABL:对象:武斗), 1, -1)
+		PRINTFORML %ANAME(对象)% 得到了魔理沙的魔法知识传授
+	CASE 79 TO 98
+		对象 = DECISION_NAT_ZZ_MARISA_STEAL_RANDOM_OFFICER(国)
+		IF 对象 < 0
+			PRINTFORML 国内没有可以施恩的士官（效果取消）
+			RETURN
+		ENDIF
+		CALL CHARA_ADD_EMOTION(对象, 2, 500)
+		CALL CHARA_ADD_EMOTION(对象, 3, 50)
+		PRINTFORML 参演魔理沙的怪盗剧让 %ANAME(对象)% 心生仰慕，好感度+500、依存度+50
+	CASEELSE
+		PRINTFORML 魔理沙神秘兮兮地捧出一本禁书：「这个……你敢看吗？」
+		CALL SELECT_CHARA_LIST_SLG()
+		对象 = RESULT
+		IF 对象 < 0 || 对象 >= CHARANUM
+			PRINTFORML 没人敢接这本书，魔理沙悻悻地收了起来（效果取消）
+			RETURN
+		ENDIF
+		IF TALENT:对象:妖术知识
+			PRINTFORML %ANAME(对象)% 早就通晓妖术，魔理沙无趣地收起了禁书
+		ELSE
+			TALENT:对象:妖术知识 = 1
+			PRINTFORML %ANAME(对象)% 从禁书中掌握了<妖术知识>
+		ENDIF
+ENDSELECT
+RETURN
+
+;取势力里的一名随机士官；排除主角/俘虏/放浪死亡/动物；无候选返回 -1
+@DECISION_NAT_ZZ_MARISA_STEAL_RANDOM_OFFICER(国)
+#FUNCTION
+#DIM 国
+#DIM 编号
+#DIM 候选数
+#DIM 命中
+#DIM 主角
+
+SIF !IS_COUNTRY(国)
+	RETURNF -1
+主角 = DECISION_GET_PLAYER_CHARA()
+命中 = -1
+候选数 = 0
+FOR 编号, 0, CHARANUM
+	SIF 编号 == 主角
+		CONTINUE
+	SIF CFLAG:编号:所属 != 国
+		CONTINUE
+	SIF CFLAG:编号:捕虏先
+		CONTINUE
+	SIF GROUPMATCH(CFLAG:编号:特殊状态, 1, 2)
+		CONTINUE
+	SIF IS_ANIMAL(编号)
+		CONTINUE
+	候选数 ++
+	SIF RAND(候选数) == 0
+		命中 = 编号
+NEXT
+RETURNF 命中

@@ -1,0 +1,379 @@
+﻿@EVENT_DAILY_REPAYMENT_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;发生确率(1000分率 100で10%)
+;---------------------
+@EVENT_DAILY_REPAYMENT_RATE()
+RETURN (DVAR:恩返し_发生フラグ || DVAR:恩返し_通い妻フラグ > 0 ? 250 # 30)
+
+
+;---------------------
+;确率以外の发生判定
+;---------------------
+@EVENT_DAILY_REPAYMENT_DECISION()
+SIF DVAR:恩返し_发生フラグ == -1
+	RETURN 0
+SIF DAY < 10
+	RETURN 0
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+RETURN 1
+
+;---------------------
+;ジャンル
+;---------------------
+@EVENT_DAILY_REPAYMENT_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体　ハブとして扱う
+;---------------------
+@EVENT_DAILY_REPAYMENT()
+#DIM 对象
+
+TRYCALLFORM EVENT_DAILY_REPAYMENT_%TOSTR(DVAR:恩返し_发生フラグ)%
+SIF RESULT
+	DVAR:恩返し_发生フラグ ++
+RETURN 1
+
+;---------------------
+;初回
+;---------------------
+@EVENT_DAILY_REPAYMENT_0()
+#DIM 对象
+对象 = RAND(1, VARSIZE("恩返し_种类"))
+PRINTFORMW 久违的假日
+PRINTFORMW %ANAME(MASTER)%在森林中散步时、听到了微微的呻吟声
+PRINTFORMW 有谁受伤了吗？
+PRINTFORM 跟随声音向草木茂盛的方向前进后、见到一只被陷阱捕捉了的%恩返し_种类:对象%
+PRINTFORMW %恩返し_种类:对象%见到%ANAME(MASTER)%后、摆出警戒的姿势
+PRINTFORMW 陷阱紧紧地拘束着%恩返し_种类:对象%、令其无法自力逃生
+PRINTFORMW 仔细一看那个陷阱已经相当残旧、看来是谁放置后就遗忘了的样子
+PRINTFORMW 怎么办……
+CALL ASK_MULTI("帮助", "放置", "做成晚餐")
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORMW %ANAME(MASTER)%看见%恩返し_种类:对象% 悲惨的模样后，决定伸出援手了
+		PRINTFORMW 将%恩返し_种类:对象%从陷阱中解放后，%恩返し_种类:对象%盯着%ANAME(MASTER)%一会
+		PRINTFORMW 不久后便转身， 一溜烟地逃跑了
+		PRINTFORMW 做了好事后心情变得不错，%ANAME(MASTER)%心情愉快地结束散步了
+		DVAR:恩返し_动物番号 = 对象
+	CASE 1
+		PRINTFORMW 跟自己没什么关系吧
+		PRINTFORMW %ANAME(MASTER)%离开了
+		DVAR:恩返し_发生フラグ = -1
+		RETURN 0
+	CASE 2
+		PRINTFORMW %ANAME(MASTER)%将%恩返し_种类:对象%刺死后，拿回去奖励给部下了
+		CALL PRINT_ADD_EXP(MASTER, EXPNAME:(GET_EXP(GETNUM(ABL, "料理"))),50, 1)
+		CALL TRAIN_AUTO_ABLUP(MASTER)
+		DVAR:恩返し_发生フラグ = -1
+		RETURN 0
+ENDSELECT
+RETURN 1
+
+;---------------------
+;2回目
+;---------------------
+@EVENT_DAILY_REPAYMENT_1()
+PRINTFORMW 工作时被告知有客人来访
+PRINTFORMW 会见后无论怎么看对方都只是个村娘
+PRINTFORMW 「…初次见面，我是以前受到这边士兵帮助的人」
+PRINTFORMW 「因为实在受到了不少帮助、所以希望能够做点什么报答这份恩情」
+PRINTFORMW 如此彬彬有礼的姑娘令人感到敬佩
+PRINTFORMW 但是士兵帮助人民是理所当然的、不需要太在意
+PRINTFORMW 「但是…如果无法报答这份恩情的话，我会良心不安的、我一定好好工作的、拜托你了！」
+PRINTFORMW 少女露出认真的表情缠着%ANAME(MASTER)%不肯轻易放弃
+PRINTFORMW 既然意志那么坚定的话、让她如愿会比较好吧
+PRINTFORMW 怎么办……
+CALL ASK_YN("让她帮忙工作", "还是拒绝吧")
+IF RESULT == 1
+	PRINTFORMW 即使如此都不能随便让外人帮忙
+	PRINTFORMW 这份心意就收下了，但真的不需要。%ANAME(MASTER)%这样说道后、少女一时间还是纠缠不放
+	PRINTFORMW 不久后露出依依不舍的表情望着%ANAME(MASTER)%、失望地离开了
+	DVAR:恩返し_发生フラグ = -1
+	RETURN 0
+ENDIF
+
+PRINTFORMW 这样的话就让她帮忙做一些简单的工作吧
+PRINTFORMW 「谢谢你！我会加油的！」
+PRINTFORMW 少女的表情一瞬间明亮起来、并顺势抱着%ANAME(MASTER)%
+PRINTFORMW 「啊、对、对不起…太高兴了、诶嘿嘿…」
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+PRINTFORMW 多得少女的帮忙工作有所进展
+SELECTCASE RAND:3
+	CASE 0
+		SETCOLOR カラー_オレンジ
+		PRINTFORML 兵数增加了500人！
+		RESETCOLOR
+		COUNTRY_SOLDIER:(CFLAG:MASTER:所属) += 500
+	CASE 1
+		SETCOLOR カラー_オレンジ
+		PRINTFORML 资金增加了1000！
+		RESETCOLOR
+		;MONEY += 500
+		CALL ADD_MONEY((500))
+	CASE 2
+		SETCOLOR カラー_オレンジ
+		PRINTFORML 评判上升了些许！
+		RESETCOLOR
+		FOR LOCAL, 1, MAX_COUNTRY
+			SIF IS_COUNTRY(LOCAL)
+				CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:MASTER:所属, 30, 0)
+				CALL SET_FAVOR(LOCAL, CFLAG:MASTER:所属, 200)
+		NEXT
+ENDSELECT
+PRINTFORMW 少女に礼貌地告别时、看起来很高兴地笑了
+PRINTFORMW 「诶嘿嘿、能为%ANAME(MASTER)%工作真是太好了…」
+PRINTFORMW 嗯哼、看来受到帮助的不只士兵和自己
+PRINTFORMW 但正当准备提出疑问前、少女精神不错地挥着手离开了
+RETURN 1
+
+;---------------------
+;3回目
+;---------------------
+@EVENT_DAILY_REPAYMENT_2()
+PRINTFORMW 假日，%ANAME(MASTER)%的家有客人来访
+PRINTFORMW 「你好，我又来帮忙了」
+PRINTFORMW 是以前曾经来帮忙的少女，为什么会知道自己家的位置呢？
+PRINTFORMW 「那个， 我向宫殿那边请假， 然后就请教你家的位置了」
+PRINTFORMW 我军处理个人情报实在太轻率了，%ANAME(MASTER)%这样想着
+PRINTFORMW 但之前的帮忙作为报恩已经足够了，%ANAME(MASTER)%这样拒绝时、少女看起来有点垂头丧气
+PRINTFORMW 「那么，那个...让我帮你煮饭吧！拜托你了！」
+PRINTFORMW 这次连理由都没有啊， 但就这样拒绝少女的心意也不太好
+PRINTFORMW 怎么办……
+CALL ASK_YN("让她帮忙煮饭", "拒绝")
+IF RESULT == 1
+	PRINTFORMW 这份心意就收下了，但真的不需要。%ANAME(MASTER)%这样说道后、少女一时间还是纠缠不放
+	PRINTFORMW 不久后露出依依不舍的表情望着%ANAME(MASTER)%、失望地离开了
+	DVAR:恩返し_发生フラグ = -1
+	RETURN 0
+ENDIF
+
+PRINTFORMW 如果这样能满足她的话那就没所谓了
+PRINTFORMW 「是、让我助你一臂之力吧！」
+PRINTFORMW 少女看起来很高兴、干劲满满地走向厨房
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+PRINTFORMW 少女的料理味道朴素, 整体上还算可以
+PRINTFORMW 是因为干劲过头了吗，分量稍微有点多
+PRINTFORMW 「诶嘿嘿... 看起来合你的口味呢， 我很高兴」
+PRINTFORML 「那个， 我准备好餐后酒了， 我帮你斟酒吧...请用」
+PRINTFORMW %ANAME(MASTER)% 无法拒绝并喝酒时， 注意到天色已经变暗
+PRINTFORMW 跟少女说你差不多是时候回家了时， 少女开始支支吾吾
+PRINTFORMW 正当站起来准备送少女回家时， 少女突然抱着你
+PRINTFORML 「那么突然很抱歉……但是、我不想回去……」
+PRINTFORMW %ANAME(MASTER)%因为太突然而感到不知所措时， 少女 继续抱着%ANAME(MASTER)%并用湿润的眼神抬头望着%ANAME(MASTER)%
+PRINTFORML 「... 求你了... 可以抱我吗？？」
+PRINTFORMW 突然之间在说什么，%ANAME(MASTER)% 劝喻少女冷静下来
+PRINTFORML 「那、那个、我，对%ANAME(MASTER)%... 那时候就、 那个...」
+PRINTFORML 少女满脸通红地努力发出声音
+PRINTFORMW 少女认真的话语，令%ANAME(MASTER)% 稍微有点惊讶并认真地听着
+PRINTFORML 「感到为难了吗...?还是说、我、没有魅力吗...?」
+PRINTFORMW 和少女对上视线
+PRINTFORMW …那双眼睛，看起来并不像说谎
+PRINTFORML 被女生如此逼近，根本不可能拒绝
+PRINTFORMW %ANAME(MASTER)%温柔地握住少女抱住自己的手，嘴唇相互重叠
+PRINTFORML 「嗯……！」
+PRINTFORMW 少女身体微微震颤着并接受了
+PRINTFORMW 为了缓解紧张气氛，努力隔着衣服温柔地爱抚少女的身体
+PRINTFORML 「嗯、嗯嗯…啊啾……哈啊……」
+PRINTFORMW 嘴唇重叠间少女微微呼出甘甜的吐息，轻抚着%ANAME(MASTER)%的脸颊
+PRINTFORML 「嗯！啊…啊、嗯……咕嗯……！」
+PRINTFORMW 将手伸入衣服，用手指抚摸阴部，能感觉到微微湿润
+PRINTFORMW 确认后%ANAME(MASTER)%保持嘴唇重叠，就这样温柔地推倒了少女
+CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "村娘の唇", "", "村娘の膣")
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+PRINTFORMW 第二天早上张开眼睛，看不到少女的身姿
+PRINTFORMW 枕边放着还有余温残留的食物，看来是少女为自己淮备的早餐
+PRINTFORMW 强行令自己还没睡醒的脑袋清醒，并在早餐冷下来前吃掉了
+RETURN 1
+
+
+;---------------------
+;4回目
+;---------------------
+@EVENT_DAILY_REPAYMENT_3()
+
+PRINTFORMW 「啊…你、你好…」
+PRINTFORMW 少女又来访了、看起来有点害羞
+PRINTFORMW 「今、今日我带了鳗鱼和蔬菜过来了！」
+PRINTFORMW 「然后那个…可以的话、再次……」
+PRINTFORMW 已经无法拒绝了、%ANAME(MASTER)%让少女进入自己的家
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+PRINTFORMW 「哈啊♥嗯♥啊啊♥」
+PRINTFORMW 餐后、被褥之中状况非常激烈
+PRINTFORML 「啊♥啊♥啊啊♥那边、好棒♥」
+PRINTFORML %ANAME(MASTER)%前后摇动着腰令少女发出愉快的娇声，小穴不断收紧
+PRINTFORMW 少女承受着之前作为处女未能想像到的激烈抽插， 扭动着身体
+PRINTFORML 「嗯♥啊♥啊啊♥更多♥」
+PRINTFORML 少女妖艳的动作和充满肉欲的表情，令%ANAME(MASTER)%兴奋地加速、更激烈地摇动腰抽插少女的身体
+PRINTFORMW 然后保持节拍地结合、少女的喘息声再次响起、膣肉蠕动着刺激肉棒令%ANAME(MASTER)%难以忍受
+PRINTFORML 「唔♥嗯嗯♥去了♥要去了♥啊♥%ANAME(MASTER)%桑♥%ANAME(MASTER)%桑♥啊啊♥」
+PRINTFORMW 临近绝顶、少女身体颤抖著并呼唤%ANAME(MASTER)%的名字
+PRINTFORML 「啊♥去了去了♥♥♥要♥♥♥去了了嗯嗯嗯嗯嗯嗯♥♥♥♥♥」
+PRINTFORML 少女大大地弓起背、并发出分外大的喘娇声高潮时
+PRINTFORMW 小穴紧紧缠着肉棒，%ANAME(MASTER)%到达极限，在少女里面释放灼热的精液
+CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "村娘の唇", "", "村娘の膣")
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+PRINTFORML 少女睡在%ANAME(MASTER)%的手臂上
+PRINTFORMW 陷入沉睡的意识之中、朦朦胧胧地看见少女幸福的表情
+PRINTFORMW …%ANAME(MASTER)%眼前有不可思议的东西
+IF 恩返し_种类:(DVAR:恩返し_动物番号) == "鹤"
+	PRINTFORML 少女的后背有什么柔软的东西，%ANAME(MASTER)%好奇查看了
+	PRINTFORMW 看起来就跟%恩返し_种类:(DVAR:恩返し_动物番号)%的羽翼一样
+	PRINTFORML 「嗯…」
+	PRINTFORMW 被褥中的少女扭动着身体
+	PRINTFORML 然后%ANAME(MASTER)%的手中、感觉到像羽毛一样的触感
+	PRINTFORMW 在被褥中用手摸索时、感觉触摸到浓密的羽毛
+ELSE
+	PRINTFORML 少女的头发之中有什么东西轻轻地弹出来
+	PRINTFORMW 看起来就跟%恩返し_种类:(DVAR:恩返し_动物番号)%的耳朵一样
+	PRINTFORML 「嗯…」
+	PRINTFORMW 被褥中的少女扭动着身体
+	PRINTFORML %ANAME(MASTER)%的大腿、有种绵绵的感觉
+	PRINTFORMW 在被褥中用手摸索时、感觉到毛茸茸的触感
+ENDIF
+PRINTFORML 「嗯嗯…」
+PRINTFORMW 少女的身体轻轻地震颤著
+PRINTFORML 这是什么呢、被褥中的绵漏出来了吗？梦吗？还是说…
+PRINTFORMW 思考时睡意来袭、%ANAME(MASTER)%的意识和疑问共同被带到梦的深处之中
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+PRINTFORMW 明早、醒来时、果然又见不到少女的身姿
+RETURN 1
+
+;---------------------
+;最后
+;---------------------
+@EVENT_DAILY_REPAYMENT_4()
+#DIM 对象
+PRINTFORML 「你好，诶嘿，我又来打扰了」
+PRINTFORMW 少女又来了
+PRINTFORML 已经理所当然地来到自己家里，并走向厨房
+PRINTFORMW 这个身姿看起来就只是个村娘
+PRINTFORMW …之前的事，果然只是梦而已吗？
+PRINTFORML 但是那个触感非常真实
+PRINTFORMW 万一少女是怪物或妖怪之类的话，接近%ANAME(MASTER)%说不定有什么企图
+PRINTFORMW 怎么办……？
+
+CALL ASK_YN("质问正体", "退治")
+
+IF RESULT == 1
+	PRINTFORML 这家伙是化成人类，偷偷接近自己的妖怪
+	PRINTFORMW 完全不知道她有什么目的，应该趁她现在大意时将其退治
+	PRINTFORML %ANAME(MASTER)%走到厨房接近少女背后，心一横一刀斩下去！
+	PRINTFORMW 到最后に%ANAME(MASTER)%看见少女还带着一副完全搞不懂怎么回事的表情
+	PRINTFORMW …少女断气时、变化成%恩返し_种类:(DVAR:恩返し_动物番号)%的尸体、果然是由妖怪化成的人类
+	PRINTFORML 虽然不清楚少女会否做对自己不利的事情、但这样就解决了
+	PRINTFORMW 虽然总感觉在什么地方见过这只%恩返し_种类:(DVAR:恩返し_动物番号)%、但应该只是错觉吧
+	PRINTFORMW %ANAME(MASTER)%将尸体适当地掩埋在庭院中、并将所有事抛诸脑后了
+	DVAR:恩返し_发生フラグ = -1
+	RETURN 0
+ENDIF
+
+
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+PRINTFORMW 饭后，晚酌时质问少女正体为何物
+PRINTFORML 「………」
+PRINTFORMW 被%ANAME(MASTER)%质问的少女低头不语，抬头时带着微妙的表情开口了
+PRINTFORML 「我...以前，是%ANAME(MASTER)%救助了的%恩返し_种类:(DVAR:恩返し_动物番号)%…」
+PRINTFORMW 「当我被陷阱困住时，%ANAME(MASTER)%、解救了我……」
+PRINTFORMW 听到这番话语后，%ANAME(MASTER)%想起自己曾经解救过一只%恩返し_种类:(DVAR:恩返し_动物番号)%
+PRINTFORML 「我并不是想欺骗你……只是、想报答、当时的恩情而已……」
+PRINTFORMW 少女蹒跚地用震颤的声音回答
+PRINTFORML 「人类的金钱非常贵重，实、实在难以获得、然后……我就只能做、这种事了……」
+PRINTFORMW 「……对不起」
+PRINTFORML 少女低头哭泣、带着泪声尽力挤出声音
+PRINTFORMW 看来没有说谎
+PRINTFORML 看见少女低头震颤着哭泣的样子，已经没办法将她退治了
+PRINTFORMW 但是，该说什么呢？
+CALL ASK_MULTI_JUDGE("邀请到我军", CAN_ADD_RANDOM_CHARA(), "以后再来也没关系", 1, "以后别再来了", 1)
+IF RESULT == 2
+	PRINTFORML 这样的话已经足够了
+	PRINTFORMW 在此之后、不想再跟妖怪扯上关系
+	PRINTFORMW 要求少女以后别再来了
+	PRINTFORML 少女听到后不久
+	PRINTFORMW 挤出了声音、感到困扰的话就没办法了、这样低声说着
+	PRINTFORML 最后、说了一句「谢谢你」作辞别后
+	PRINTFORMW 下一瞬间、变回%恩返し_种类:(DVAR:恩返し_动物番号)%的姿态、就这样消失在夜晚的阴暗中
+	PRINTFORMW 原地只剩下残留着少女余温的衣服……
+ELSEIF RESULT == 1
+	PRINTFORML 用手抚摸著少女低下的头
+	PRINTFORMW 一瞬间少女的身体变得僵硬、但发现纯粹只是抚摸自己的头后、带着害怕的表情抬起头
+	PRINTFORML 不需要道歉、你已经充分地报恩了
+	PRINTFORMW 抚摸著少女的头并如此告诉她后、少女逐渐停止哽咽并用微微湿润的眼睛看着你
+	PRINTFORML 以后想来这边的话也没关系、非常欢迎你
+	PRINTFORMW 「诶嘿嘿…是……在此以后、请多多指教了…♥」
+	PRINTFORML 将双眼带着泪光地欢笑的少女抱到怀里
+	PRINTFORMW 双唇重叠、就这样推倒了……
+	DVAR:恩返し_通い妻フラグ = 1
+ELSE
+	PRINTFORML 用手抚摸著少女低下的头
+	PRINTFORMW 一瞬间少女的身体变得僵硬、但发现纯粹只是抚摸自己的头后、带着害怕的表情抬起头
+	PRINTFORML 不需要道歉、你已经充分地报恩了
+	PRINTFORMW 抚摸著少女的头并如此告诉她后、少女逐渐停止哽咽并用微微湿润的眼睛看着你
+	PRINTFORML 如果可以的话来我们的军队吧？这样邀请少女
+	PRINTFORMW 「诶、那个…那个」
+	PRINTFORMW 突然的邀请、虽然令少女感到不知所措
+	PRINTFORMW 但经过短暂的思考后、少女望着%ANAME(MASTER)%嫣然一笑地回答
+	PRINTFORMW 「诶嘿嘿…是……在此以后、请多多指教了…♥」
+	PRINTFORML 将双眼带着泪光地欢笑的少女抱到怀里
+	PRINTFORMW 双唇重叠、就这样推倒了……
+	CALL CREATE_RANDOM_CHARA(0,0,1)
+	对象 = RESULT
+	ABL:对象:武斗 = 15 + RAND:10
+	ABL:对象:防卫 = 15 + RAND:10
+	ABL:对象:知略 = 15 + RAND:10
+	ABL:对象:政治 = 25 + RAND:10
+	ABL:对象:歌唱 = 35 + RAND:10
+	ABL:对象:料理 = 45 + RAND:10
+	CALL TAG_INIT(对象,25)
+	CALL LEARN_SKILL_GENERAL_BY_NAME(对象, "实干家")
+	CALL LEARN_SKILL_GENERAL_BY_NAME(对象, "治疗")
+	IF 恩返し_种类:(DVAR:恩返し_动物番号) == "鹤"
+		TALENT:对象:动物耳 = 0
+		TALENT:对象:尾巴 = 0
+	ELSEIF 恩返し_种类:(DVAR:恩返し_动物番号) == "兔"
+		TALENT:对象:动物耳 = 1
+		TALENT:对象:尾巴 = 0
+	ELSE
+		TALENT:对象:动物耳 = 1
+		TALENT:对象:尾巴 = 1
+	ENDIF
+	CALL VIRGINIZE_LOST(对象, 初体验_处女)
+	CALL VIRGINIZE_LOST(对象, 初体验_キス)
+	SEXUAL_EXPERIENCE:(对象):初体验_处女 = %ANAME(MASTER)%
+	SEXUAL_LAST_EXPERIENCE:(对象):初体验_处女 = %ANAME(MASTER)%
+	SEXUAL_EXPERIENCE:(对象):初体验_キス = %ANAME(MASTER)%
+	SEXUAL_LAST_EXPERIENCE:(对象):初体验_キス = %ANAME(MASTER)%
+	TALENT:对象:反抗的 = 0
+	TALENT:对象:难以越过的底线 = 0
+	TALENT:对象:傲娇 = 0
+	TALENT:对象:合意 = 1
+	TALENT:对象:献身的 = 1
+	CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+	CFLAG:对象:好感度 = 1200
+	CFLAG:对象:依存度 = 1200
+	CFLAG:对象:从属度 = 1200
+	CALL COLOR_PRINTW(@"%ANAME(对象)%加入我军了", カラー_注意)
+	CALL FUCK_MAKELOVE(对象, GET_ID(MASTER), @"%ANAME(MASTER)%的嘴唇", @"%ANAME(MASTER)%")
+	CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, @"%ANAME(对象)%的嘴唇", "", @"%ANAME(对象)%的膣穴")
+	DVAR:恩返し_キャラID= GET_ID(对象)
+	PRINTFORMW
+ENDIF
+DVAR:恩返し_发生フラグ = -1
+RETURN 0

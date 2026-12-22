@@ -1,0 +1,764 @@
+﻿;-------------------------------------------------
+;ソースの处理など
+;-------------------------------------------------
+@SOURCE_CHECK
+#DIM Ignore
+CALL COLOR_LINE
+
+;そのコマンドに对应する继续状态の处理を中断
+FOR LOCAL:0, 0, MPLY_NUM
+	FOR LOCAL:1, 0, MTAR_NUM
+		;prevents chosen continuous action from stacking on an identical existing one
+        ;PRINTFORML CUTTING {SELECTCOM} WITH PLY {MPLY:0} AND TAR {MTAR:0}
+		CALL RELEASE_EQUIP_EX(SELECTCOM, MPLY:(LOCAL:0), MTAR:(LOCAL:1))
+	NEXT
+NEXT
+
+;コマンド实行时の地の文
+CALL COM_TEXT_BEFORE
+
+;コマンドを实行するにあたって干渉するコマンドを外す
+IF COM_CONFLICT_FLAG:(SELECTCOM)
+	RESULT = 0
+	TRYCALLFORM COM_IS_EQUIP{SELECTCOM}
+	IF RESULT
+		CALL SET_EQUIP(SELECTCOM)
+		CALL RELEASE_EQUIP(RESULT, 1, 0)
+	ELSE
+		CALL RELEASE_CONFLICT_COM(SELECTCOM)
+	ENDIF
+ENDIF
+
+Ignore = -1
+
+;コマンドを实行した结果
+CALL SET_EQUIP(SELECTCOM)
+;Single action selected in cancel mode 
+;We had to put it in MEQUIP:0 to see what it conflicted with, but now we delete it
+IF (RESULT == 0) && TFLAG:1
+	CALL RELEASE_EQUIP(0, 1, 0)
+;continuing action in either mode
+ELSE
+	;record the action we just called COM_TEXT_BEFORE and SET_EQUIP on, and ignore it for the rest of this turn
+	Ignore = RESULT
+ENDIF
+
+;装着系アイテムや继续状态の处理
+FOR LOCAL:0, 0, MAX_MEQUIP
+	SIF (LOCAL == Ignore)
+		CONTINUE
+	IF MEQUIP:(LOCAL:0) >= 0
+		TRYCALLFORM COM_EQUIP{MEQUIP:(LOCAL:0)}(LOCAL:0)
+	ENDIF
+NEXT
+
+;同性の场合のソース补正
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0)
+		CALL SOURCE_SEX_CHECK(LOCAL:0)
+	ENDIF
+NEXT
+
+;EQUIPに对应する地の文
+FOR LOCAL:0, 0, MAX_MEQUIP
+	IF (LOCAL == Ignore)
+		CONTINUE
+	ENDIF
+	;地の文カットフラグが立っているなら表示しない
+	IF MEQUIP:(LOCAL:0) >= 0 && !MEQUIP_CUT:(LOCAL:0)
+		TRYCALLFORM COM_TEXT_BEFORE_EQUIP{MEQUIP:(LOCAL:0)}(LOCAL:0)
+	ELSE
+	ENDIF
+NEXT
+
+;コマンド实行时の口上
+CALL KOJO_COM
+
+;★コマンドによる体力の消费を0にする暂定措置
+;CVARSET DOWNBASE, 0, 0
+
+;●露出ソースの保存
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0)
+		SOURCE:(LOCAL:0):露出保存 = SOURCE:(LOCAL:0):露出
+	ENDIF
+NEXT
+
+;●ペニバン装着时の快Ｐソースを快Ｃソースに变换
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0) && !HAS_PENIS(LOCAL:0)
+		SOURCE:(LOCAL:0):快Ｃ += SOURCE:(LOCAL:0):快Ｐ / 6
+		SOURCE:(LOCAL:0):快Ｐ = 0
+	ENDIF
+NEXT
+
+
+CALL CREATE_STACK_SPERM_MAP()
+
+;●主人のソース处理
+;CALL SOURCE_CHECK_MASTER
+IF IS_PARTICIPATE_TRAIN(MASTER)
+	CALL SOURCE_CHECK_1(MASTER)
+	CALL SOURCE_CHECK_2(MASTER)
+ENDIF
+
+;以下、MASTERは处理济みのため弹く
+
+;●ターゲットのソース处理
+;快乐系ソースと绝顶の处理
+FOR LOCAL:0, 0, MTAR_NUM
+	SIF MTAR:(LOCAL:0) != MASTER
+		CALL SOURCE_CHECK_1(MTAR:(LOCAL:0))
+NEXT
+
+;快乐系以外のソースの处理
+FOR LOCAL:0, 0, MTAR_NUM
+	SIF MTAR:(LOCAL:0) != MASTER
+		CALL SOURCE_CHECK_2(MTAR:(LOCAL:0))
+NEXT
+
+;●ターゲット以外のソース处理
+FOR LOCAL:0, 0, CHARANUM
+	IF LOCAL != MASTER && IS_PARTICIPATE_TRAIN(LOCAL:0) && !IS_MTAR(LOCAL:0)
+		;快乐系ソースと绝顶の处理
+		CALL SOURCE_CHECK_1(LOCAL:0)
+	ENDIF
+NEXT
+
+FOR LOCAL:0, 0, CHARANUM
+	IF LOCAL != MASTER && IS_PARTICIPATE_TRAIN(LOCAL:0) && !IS_MTAR(LOCAL:0)
+		;快乐系以外のソースの处理
+		CALL SOURCE_CHECK_2(LOCAL:0)
+	ENDIF
+NEXT
+
+;ここまでMASTERを弹く
+
+;绝顶表示を行った场合は改行
+IF TFLAG:3
+	PRINTL 
+ENDIF
+
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0)
+		;ソース以外の变动处理
+		CALL SOURCE_CHANGE_OTHER_STATUS(LOCAL:0)
+	ENDIF
+NEXT
+
+LOCAL:10 = 0
+;メッセージ表示
+CALL COM_TEXT_AFTER
+
+LOCAL:10 |= RESULT
+
+;パラメータ变动后の口上
+CALL KOJO_COM_AFTER
+
+LOCAL:10 |= RESULT
+
+IF LOCAL:10
+	PRINTL 
+ENDIF
+
+;各种经验の取得
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0)
+		CALL EXP_GOT_CHECK(LOCAL:0)
+	ENDIF
+NEXT
+
+;テキストの表示
+CALL COM_TEXT_LAST
+
+CALL COLOR_LINE
+
+;好感度・依存度・从属度の变动处理とその表示
+SETCOLOR COLOR("シルバー")
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0) && LOCAL != MASTER
+		CALL LOVE_UP_CHECK(LOCAL:0)
+	ENDIF
+NEXT
+PRINTL 
+
+SIF FLAG:调教中表示简略化
+	SKIPDISP 1
+
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0)
+		CALL PRINT_BASE_LOSE(LOCAL:0)
+	ENDIF
+NEXT
+PRINTL
+
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0)
+		CALL PRINT_EXP_UP(LOCAL:0)
+	ENDIF
+NEXT
+
+;调教ソースの表示
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0)
+		CALL SHOW_SOURCE(LOCAL:0)
+	ENDIF
+NEXT
+SIF FLAG:调教中表示简略化
+	SKIPDISP 0
+
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0)
+		CALL TRAIN_AUTO_ABLUP(LOCAL:0)
+		CALL TALENT_CHECK(LOCAL:0)
+		CALL CHECK_SEXUAL_PREFERENCE(LOCAL:0)
+	ENDIF
+NEXT
+PRINTL 
+
+
+RESETCOLOR
+
+
+
+
+;逆调教中なら机嫌を常にリセット
+IF FLAG:调教モード == 4
+	FOR LOCAL:0, 0, CHARANUM
+		IF IS_PARTICIPATE_TRAIN(LOCAL:0)
+			FOR LOCAL:1, 10, 16
+				PALAM:(LOCAL:0):(LOCAL:1) = 0
+			NEXT
+		ENDIF
+	NEXT
+ENDIF
+
+;MASTERは机嫌を0に
+FOR LOCAL:0, 10, 16
+	PALAM:MASTER:LOCAL = 0
+NEXT
+
+;疲劳回复判定
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0) && TCVAR:(LOCAL:0):51
+		;每ターンの自然回复
+		TCVAR:(LOCAL:0):26 -= 100 + TALENT:(LOCAL:0):回复快 * 50 - TALENT:(LOCAL:0):回复慢 * 50
+
+		;疲劳回复のソースによる回复
+		TCVAR:(LOCAL:0):26 -= SOURCE:(LOCAL:0):疲劳回复
+
+		;疲劳深度が0以下なら复归
+		IF TCVAR:(LOCAL:0):26 <= 0
+			TCVAR:(LOCAL:0):51 = 0
+			BASE:(LOCAL:0):体力 = MIN(MAX(BASE:(LOCAL:0):体力, 100) + MAX(MAXBASE:(LOCAL:0):体力 * MAX(RAND:10 + 25 - TCVAR:(LOCAL:0):21 * 2, 5) / 100, 100), MAXBASE:(LOCAL:0):体力)
+			CALL KOJO_EVENT(LOCAL:0, 19)
+			SETCOLOR カラー_注意
+			PRINTFORML %ANAME(LOCAL:0)%的疲劳状态恢复了！
+			RESETCOLOR
+			;1-1の捕虏调教中に主人公の体力が枯渇し、かつ逆调教が始まった场合、
+			;ここでMPLYを再指定しなおさないと诘む
+			SIF LOCAL:0 == MASTER && FLAG:调教モード == 调教_捕虏调教 && TRAIN_GET_PARTICIPANT_COUNT() == 2
+				MPLY:0 = MASTER
+		ENDIF
+	ENDIF
+NEXT
+
+
+
+
+;气绝回复判定
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0) && TCVAR:(LOCAL:0):52
+		;每ターンの自然回复
+		TCVAR:(LOCAL:0):23 -= 100 + TALENT:(LOCAL:0):回复快 * 50 - TALENT:(LOCAL:0):回复慢 * 50
+
+		;绝顶による回复
+		TCVAR:(LOCAL:0):23 -= SUM_NOWEX(LOCAL:0) * 50
+
+		;苦痛のソースによる回复
+		TCVAR:(LOCAL:0):23 -= SOURCE:(LOCAL:0):苦痛 / 2
+
+		;气绝回复のソースによる回复
+		TCVAR:(LOCAL:0):23 -= SOURCE:(LOCAL:0):气绝回复
+
+		;气绝深度が0以下なら复归
+		IF TCVAR:(LOCAL:0):23 <= 0
+			TCVAR:(LOCAL:0):52 = 0
+			BASE:(LOCAL:0):气力 = MIN(MAX(BASE:(LOCAL:0):气力, 100) + MAX(MAXBASE:(LOCAL:0):气力 * MAX(RAND:10 + 25 - TCVAR:(LOCAL:0):22 * 2, 5) / 100, 100), MAXBASE:(LOCAL:0):气力)
+			CALL KOJO_EVENT(LOCAL:0, 19)
+			SETCOLOR カラー_注意
+			IF SUM_NOWEX(LOCAL:0) >= 1
+				IF SOURCE:(LOCAL:0):苦痛 >= 50
+					PRINTFORML %ANAME(LOCAL:0)%的意识被痛苦和快感强行拉了回来！
+				ELSE
+					PRINTFORML %ANAME(LOCAL:0)%的意识被激烈的快感拉了回来！
+				ENDIF
+			ELSEIF SOURCE:(LOCAL:0):苦痛 >= 50
+				PRINTFORML %ANAME(LOCAL:0)%的意识被痛苦拉了回来！
+			ELSEIF SOURCE:(LOCAL:0):气绝回复 >= 50
+				PRINTFORML %ANAME(LOCAL:0)%的意识被强行拉了回来！
+			ELSE
+				PRINTFORML %ANAME(LOCAL:0)%取回了意识！
+			ENDIF
+			RESETCOLOR
+		ENDIF
+	ENDIF
+NEXT
+
+;体力切れによる行动不能判定
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0) && !TCVAR:(LOCAL:0):51 && !TCVAR:(LOCAL:0):53 && BASE:(LOCAL:0):体力 <= 0
+		WAIT
+		PRINTL 
+		;捕虏调教かつターゲット场合
+		IF FLAG:调教モード == 2 && LOCAL:0 != MASTER
+			CALL KOJO_EVENT(LOCAL:0, 17)
+			PRINTFORML %ANAME(LOCAL:0)%已经筋疲力尽了…
+			;体力0による行动不能
+			TCVAR:(LOCAL:0):51 = 1
+		;逆调教で主人公の场合
+		ELSEIF FLAG:调教モード == 4 && LOCAL:0 == MASTER
+			PRINTFORML %ANAME(LOCAL:0)%的体力已经到达了极限…
+			;体力0による行动不能
+			TCVAR:(LOCAL:0):51 = 1
+		;捕虏调教でない、あるいは捕虏调教でターゲットでない场合
+		ELSE
+			IF FLAG:调教モード == 2
+				PRINTFORML %ANAME(LOCAL:0)%已经累了、无法再继续进行调教了…
+				;体力0による行动不能
+				TCVAR:(LOCAL:0):51 = 1
+			ELSE
+				CALL KOJO_EVENT(LOCAL:0, 11)
+				PRINTFORML %ANAME(LOCAL:0)%已经筋疲力尽了…
+				;体力0による行动不能
+				TCVAR:(LOCAL:0):51 = 1
+			ENDIF
+		ENDIF
+		;行动不能回数を加算
+		TCVAR:(LOCAL:0):21 ++
+		;行动不能深度
+		TCVAR:(LOCAL:0):26 = RAND:301 + 150 + TCVAR:(LOCAL:0):21 * 100
+		;行动不能になった时のEQUIP解除
+		CALL DOWN_RELEASE_EQUIP(LOCAL:0)
+	ENDIF
+NEXT
+
+;气力切れによる失神判定
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0) && !TCVAR:(LOCAL:0):52 && !TCVAR:(LOCAL:0):53 && BASE:(LOCAL:0):气力 <= 0
+		WAIT
+		PRINTL 
+		;捕虏调教かつターゲット场合
+		IF FLAG:调教モード == 2 && LOCAL:0 != MASTER
+			CALL KOJO_EVENT(LOCAL:0, 18)
+			PRINTFORML %ANAME(LOCAL:0)%因为快感失去了意识…
+		;逆调教で主人公の场合
+		ELSEIF FLAG:调教モード == 4 && LOCAL:0 == MASTER
+			PRINTFORML %ANAME(LOCAL:0)%因为快感失去了意识…
+		;捕虏调教でない、あるいは捕虏调教でターゲットでない场合
+		ELSE
+			CALL KOJO_EVENT(LOCAL:0, 12)
+			PRINTFORML %ANAME(LOCAL:0)%因为快感失去了意识…
+			;调教参加キャラが１人の场合
+			IF TFLAG:44 == 1
+				;行动不能になったのがプレイヤーなら行动侧反转
+				IF IS_MPLY(LOCAL:0)
+					LOCAL:5 = MPLY:0
+					LOCAL:6 = MTAR:0
+					CALL CLEAR_MPLY
+					CALL CLEAR_MTAR
+					CALL ADD_MPLY(LOCAL:6)
+					CALL ADD_MTAR(LOCAL:5)
+				ENDIF
+			;调教参加キャラが复数の场合
+			ELSE
+				;行动不能になったキャラをプレイヤーから外す
+				CALL DEL_MPLY(LOCAL:0)
+			ENDIF
+		ENDIF
+		;气力0による失神
+		TCVAR:(LOCAL:0):52 = 1
+		;气绝深度
+		TCVAR:(LOCAL:0):23 = RAND:301 + 150 + TCVAR:(LOCAL:0):22 * 100
+		;气绝回数を加算
+		TCVAR:(LOCAL:0):22 ++
+		;行动不能になった时のEQUIP解除
+		CALL DOWN_RELEASE_EQUIP(LOCAL:0)
+	ENDIF
+NEXT
+
+;催眠の场合の催眠解除判定
+FOR LOCAL:0, 0, CHARANUM
+	SIF !IS_PARTICIPATE_TRAIN(LOCAL) || TCVAR:LOCAL:催眠中 <= 0
+		CONTINUE
+	IF RAND:100 >= (TCVAR:LOCAL:催眠中 * 3) - MAX(ABL:MASTER:催眠 * 5 + ABL:LOCAL:催眠 * 5 + SQRT(EXP:LOCAL:被催眠经验)) + (SUM_NOWEX(LOCAL) / 5) - GETBIT(TALENT:LOCAL:淫乱系, 素质_淫乱_傀儡) * 30
+		TCVAR:LOCAL:催眠中 ++
+		SIF 0 < (TCVAR:LOCAL:催眠中 * 3) - MAX(ABL:MASTER:催眠 * 5 + ABL:LOCAL:催眠 * 5 + SQRT(EXP:LOCAL:被催眠经验)) + (SUM_NOWEX(LOCAL) / 5) - GETBIT(TALENT:LOCAL:淫乱系, 素质_淫乱_傀儡) * 30
+			CALL COLOR_PRINTL(@"对%ANAME(LOCAL)%的催眠效果变弱了!", カラー_注意)
+	ELSE
+		CALL COLOR_PRINTL(@"%ANAME(LOCAL)%的催眠被解开了！", カラー_注意)
+		LOCAL:1 = MAX(TCVAR:LOCAL:催眠中 * 50 - MAX(ABL:MASTER:催眠 + ABL:LOCAL:催眠 / 2, 0) * 10, 0)
+		CFLAG:LOCAL:好感度 -= LOCAL:1
+		CFLAG:LOCAL:从属度 -= LOCAL:1
+		CFLAG:LOCAL:依存度 -= LOCAL:1
+		CFLAG:LOCAL:支配度 -= LOCAL:1
+		TCVAR:LOCAL:催眠中 = -1
+	ENDIF
+NEXT
+
+
+;离脱判定
+FOR LOCAL:0, 0, CHARANUM
+	;疲劳中、气绝中は判定しない
+	IF IS_PARTICIPATE_TRAIN(LOCAL:0) && !TCVAR:(LOCAL:0):51 && !TCVAR:(LOCAL:0):52 && !TCVAR:(LOCAL:0):53 && !IS_ANIMAL(LOCAL:0)
+		LOCALS:0 = %TOSTR_EMOTION(LOCAL:0)%
+
+		;醉い限界
+		IF PALAM:(LOCAL:0):醉意 >= 10000 + MAX((ABL:(LOCAL:0):肝脏 - 5) * 1000, 0)
+			WAIT
+			PRINTL 
+			CALL KOJO_EVENT(LOCAL:0, 32)
+			TCVAR:(LOCAL:0):53 = 1
+
+		;感情が「怒」「恨」で主人公に对して怒りを感じた场合(会いに行く・闺に呼ぶ・捕虏会话のとき、または捕虏调教でメインターゲットでない（助手である）とき)
+		ELSEIF (LOCALS:0 == "怒" || LOCALS:0 == "恨") && CUP:(LOCAL:0):怒主 > 0 && (GROUPMATCH(FLAG:调教モード, 0, 1, 6) || (FLAG:调教モード == 2 && FINDELEMENT(PRISONER_TARGET, LOCAL:0) == -1))
+			SIF CFLAG:(LOCAL:0):调教中归らない
+				CONTINUE
+			SIF TALENT:(LOCAL:0):特殊势力素质
+				CONTINUE
+			SIF IS_SP_COUNTRY(CFLAG:MASTER:所属) && CFLAG:(LOCAL:0):所属 == CFLAG:MASTER:所属 && GETBIT(TALENT:(LOCAL:0):特殊势力陷落系, SP_COUNTRY_TO_CONST(CFLAG:MASTER:所属))
+				CONTINUE
+			IF IS_BIND(LOCAL:0)
+				WAIT
+				PRINTL
+				;とりあえず50以上の武斗でランダムで拔け出されることにしたが、もうすこしランダムの比重を减らしたい（さらに体力と气力も加えて计算するか）
+				;绳を使用してた场合アイテムとしての绳が消灭するペナルティがあっても良いかもしれない
+				IF ABL:(LOCAL:0):武斗 > RAND(50, 200)
+					SETCOLOR カラー_警告
+					PRINTFORML %ANAME(LOCAL:0)%撕裂了拘束
+					RESETCOLOR
+				;绳拔け判定失败につき、离脱キャンセル
+				ELSE
+					SETCOLOR カラー_注意
+					PRINTFORML %ANAME(LOCAL:0)%挣扎着解开了拘束
+					RESETCOLOR
+					CONTINUE
+				ENDIF
+			ENDIF
+			WAIT
+			PRINTL 
+			PRINTFORMW %ANAME(LOCAL:0)%的愤怒到达了极限
+			IF FLAG:调教モード == 1 || TFLAG:54 > 0
+				CALL KOJO_EVENT(LOCAL:0, 15)
+				TCVAR:(LOCAL:0):53 = 5
+			ELSE
+				CALL KOJO_EVENT(LOCAL:0, 13)
+				TCVAR:(LOCAL:0):53 = 3
+			ENDIF
+			CALL DEL_MPLY(LOCAL:0)
+			CALL DEL_MTAR(LOCAL:0)
+			;EQUIP解除
+			CALL RELEASE_ALL_EQUIP(LOCAL:0)
+
+		;感情が「悲」「郁」で主人公に对して哀しみを感じた场合(会いに行く・闺に呼ぶ・捕虏会话のとき、または捕虏调教でメインターゲットでない（助手である）とき)
+		ELSEIF (LOCALS:0 == "悲" || LOCALS:0 == "郁") && CUP:(LOCAL:0):哀主 > 0 && (GROUPMATCH(FLAG:调教モード, 0, 1, 6) || (FLAG:调教モード == 2 && FINDELEMENT(PRISONER_TARGET, LOCAL:0) == -1))
+			SIF CFLAG:(LOCAL:0):调教中归らない
+				CONTINUE
+			SIF TALENT:(LOCAL:0):特殊势力素质
+				CONTINUE
+			SIF IS_SP_COUNTRY(CFLAG:MASTER:所属) && CFLAG:(LOCAL:0):所属 == CFLAG:MASTER:所属 && GETBIT(TALENT:(LOCAL:0):特殊势力陷落系, SP_COUNTRY_TO_CONST(CFLAG:MASTER:所属))
+				CONTINUE
+			SIF IS_BIND(LOCAL:0)
+				CONTINUE
+			WAIT
+			PRINTL 
+			PRINTFORMW %ANAME(LOCAL:0)%的悲哀到达了极限
+			IF FLAG:调教モード == 1 || TFLAG:54 > 0
+				CALL KOJO_EVENT(LOCAL:0, 16)
+				TCVAR:(LOCAL:0):53 = 6
+			ELSE
+				CALL KOJO_EVENT(LOCAL:0, 14)
+				TCVAR:(LOCAL:0):53 = 4
+			ENDIF
+			CALL DEL_MPLY(LOCAL:0)
+			CALL DEL_MTAR(LOCAL:0)
+			;EQUIP解除
+			CALL RELEASE_ALL_EQUIP(LOCAL:0)
+		ENDIF
+	ENDIF
+NEXT
+
+
+;-------------------------------------------------
+;主人公の快乐系ソースと射精・绝顶の处理(开始)
+;-------------------------------------------------
+@SOURCE_CHECK_MASTER
+;●ソースが上限值を超えた场合、上限值に修正
+FOR LOCAL:0, 0, 100
+	SOURCE:MASTER:(LOCAL:0) = LIMIT(SOURCE:MASTER:(LOCAL:0), 0, 100000000)
+NEXT
+
+;●ソースの计算(MASTER专用)
+FOR LOCAL:0, 0, 100
+	TRYCALLFORM CALC_SOURCE_MASTER{LOCAL:0}(MASTER)
+NEXT
+
+;●绝顶の处理
+CALL SOURCE_ORGASM(MASTER)
+
+;●PALAMにCUPの值を加える
+;CUPCHECKだと表示面で不都合があるため、独自に处理
+FOR LOCAL:0, 0, 100
+	IF GROUPMATCH(LOCAL:0, 40)
+		;润滑はLv9まで
+		LOCAL:1 = PALAMLV:9
+	ENDIF
+
+	;快感パラメータは独自处理(绝顶により低下)
+	IF LOCAL:0 >= 0 && LOCAL:0 <= 9
+		LOCAL:2 = PALAM:MASTER:(LOCAL:0)
+		PALAM:MASTER:(LOCAL:0) = LIMIT(PALAM:MASTER:(LOCAL:0) + CUP:MASTER:(LOCAL:0) - 10000 * NOWEX:MASTER:(LOCAL:0), 0, 9999)
+
+		IF LOCAL:0 <= 5
+			;快感系の经验取得
+			CALL ADD_EXP_SENSE(MASTER, LOCAL:0, LOCAL:2)
+		ENDIF
+	;パラメータ上升量にキャップを挂ける
+	ELSEIF PALAM:MASTER:(LOCAL:0) + CUP:MASTER:(LOCAL:0) > LOCAL:1
+		PALAM:MASTER:(LOCAL:0) = LOCAL:1
+	ELSE
+		PALAM:MASTER:(LOCAL:0) += CUP:MASTER:(LOCAL:0)
+	ENDIF
+NEXT
+
+IF NOWEX:MASTER:射精 >= 1
+	;射精した场合潮吹きのPALAMを0に
+	PALAM:MASTER:潮吹 = 0
+ENDIF
+
+;-------------------------------------------------
+;ARG:0番のキャラについて、快乐系ソースと绝顶の处理(开始)
+;-------------------------------------------------
+@SOURCE_CHECK_1(ARG:0)
+;●ソースが上限值を超えた场合、上限值に修正
+FOR LOCAL:0, 0, 100
+	SOURCE:(ARG:0):(LOCAL:0) = LIMIT(SOURCE:(ARG:0):(LOCAL:0), 0, 100000000)
+NEXT
+
+;●快乐系ソースの计算
+;快乐系(0～9)のみを计算
+FOR LOCAL:0, 0, 10
+	TRYCALLFORM CALC_SOURCE{LOCAL:0}(ARG:0)
+NEXT
+
+;●状况に应じたパラメータ上升の补正
+;FOR LOCAL:0, 0, 5
+;	;异常经验による效果增加(异常经验1000で约1.5倍、10000で约6倍)
+;	IF EXP:(ARG:0):50 >= 1000000
+;		CUP:(ARG:0):(LOCAL:0) = CUP:(ARG:0):(LOCAL:0) * (12 + (EXP:(ARG:0):50 / 1000000 * 5 + 95) / 100)
+;	ELSEIF EXP:(ARG:0):50 >= 10000
+;		CUP:(ARG:0):(LOCAL:0) = CUP:(ARG:0):(LOCAL:0) * (6 + (EXP:(ARG:0):50 / 10000 * 5 + 95) / 100)
+;	ELSEIF EXP:(ARG:0):50 >= 100
+;		CUP:(ARG:0):(LOCAL:0) = CUP:(ARG:0):(LOCAL:0) * (EXP:(ARG:0):50 / 100 * 5 + 95) / 100
+;	ENDIF
+;NEXT
+
+;●素质などによるパラメータ上升の补正(快感系)
+CALL UP_TALENT_CHECK1(ARG:0)
+
+;●デート场所によるパラメータ上升の补正(快感系)
+CALL UP_DATE_CHECK1(ARG:0)
+
+;●绝顶の处理
+CALL SOURCE_ORGASM(ARG:0)
+
+;●ターゲット以外のキャラに感应のソースを追加する
+;プレイヤーまたはターゲットなら欲情上升量を记录
+IF IS_MPLY(ARG:0) || IS_MTAR(ARG:0)
+	TFLAG:52 += CUP:(ARG:0):欲情
+	TFLAG:58 = MAX(SOURCE:(ARG:0):逸脱, TFLAG:58)
+
+	;ターゲットが绝顶していた场合
+	FOR LOCAL:0, 0, 6
+		IF NOWEX:(ARG:0):(LOCAL:0) > 0
+			TFLAG:53 += NOWEX:(ARG:0):(LOCAL:0)
+		ENDIF
+	NEXT
+
+;プレイヤー・ターゲットでないなら记录した欲情上升量に应じて感应・逸脱のソースを追加する(行动不能なら除く)
+ELSEIF !(TCVAR:(ARG:0):51 || TCVAR:(ARG:0):52 || TCVAR:(ARG:0):53)
+	IF TFLAG:52 >= 30000
+		SOURCE:(ARG:0):感应 += 3000
+	ELSEIF TFLAG:52 >= 10000
+		SOURCE:(ARG:0):感应 += 1500
+	ELSEIF TFLAG:52 >= 3000
+		SOURCE:(ARG:0):感应 += 500
+	ELSEIF TFLAG:52 >= 500
+		SOURCE:(ARG:0):感应 += 150
+	ELSEIF TFLAG:52 >= 100
+		SOURCE:(ARG:0):感应 += 50
+	ENDIF
+
+	SOURCE:(ARG:0):感应 += TFLAG:53 * 100
+	SOURCE:(ARG:0):逸脱 += TFLAG:58 / 3
+ENDIF
+
+;麻药つかってたら欢喜が入る
+SIF TCVAR:(ARG:0):麻药
+	SOURCE:(ARG:0):欢喜 += 500
+
+
+;-------------------------------------------------
+;ARG:0番のキャラについて、快乐系以外のソースの处理(开始)
+;-------------------------------------------------
+@SOURCE_CHECK_2(ARG:0)
+;气绝・睡眠中・催眠中は感情に关わるソースを全てゼロにする
+IF TCVAR:(ARG:0):52 || TCVAR:(ARG:0):53 == 1 || TCVAR:(ARG:0):催眠中 > 0
+	FOR LOCAL:0, 10, 40
+		IF SOURCENAME:(LOCAL:0) != "苦痛"
+			SOURCE:(ARG:0):(LOCAL:0) = 0
+		ENDIF
+	NEXT
+	SOURCE:(ARG:0):欲情追加 = 0
+ENDIF
+
+;各ソースによるパラメータの变动量を计算(快乐系(0～9)は飞ばす)
+FOR LOCAL:0, 10, 100
+	TRYCALLFORM CALC_SOURCE{LOCAL:0}(ARG:0)
+NEXT
+
+;●性癖设定に应じたソースの追加
+CALL ADD_SOURCE_TENDENCY(ARG:0)
+
+;●素质などによるパラメータ上升の补正(快感系以外)
+CALL UP_TALENT_CHECK2(ARG:0)
+
+;●デート场所によるパラメータ上升の补正(快感系以外)
+CALL UP_DATE_CHECK2(ARG:0)
+
+;●欲望经验值の取得
+;今回の欲情パラメータの增加量と绝顶回数が影响する
+LOCAL:0 = MIN(CUP:(ARG:0):欲情 / ((ABL:(ARG:0):欲望 + 1) * (ABL:(ARG:0):欲望 + 1) * 100), 30)
+EXP:(ARG:0):欲望经验值 += LOCAL:0
+
+;●润滑增加の处理
+IF !IS_MALE(ARG:0)
+	;快感による润滑增加
+	LOCAL:0 = (CUP:(ARG:0):0 + CUP:(ARG:0):1 + CUP:(ARG:0):2 + CUP:(ARG:0):3 + CUP:(ARG:0):4) / 5
+	;快感パラメータの上升が合计100以下なら润滑は增加しない
+	IF LOCAL:0 < 20
+		LOCAL:0 = 0
+	ENDIF
+
+	;欲情上升による润滑の增加
+	IF FLAG:ウフフフラグ
+		;ウフフ中
+		LOCAL:0 += CUP:(ARG:0):欲情 / 2
+	ELSE
+		;非ウフフ
+		LOCAL:0 += CUP:(ARG:0):欲情 / 10
+	ENDIF
+
+	IF TALENT:(ARG:0):容易湿
+		TIMES LOCAL:0, 2.50
+	ENDIF
+	IF TALENT:(ARG:0):不易湿
+		TIMES LOCAL:0, 0.40
+	ENDIF
+	;男性・男の娘は少し濡れづらい
+	IF GROUPMATCH(TALENT:(ARG:0):性别, 0, 4)
+		TIMES LOCAL:0, 0.60
+	ENDIF
+
+	CUP:(ARG:0):润滑 += LOCAL:0
+ENDIF
+
+;●失神or睡眠状态なら机嫌の变动量をゼロにする
+IF TCVAR:(ARG:0):52 || TCVAR:(ARG:0):53 == 1
+	FOR LOCAL:0, 10, 16
+		CUP:(ARG:0):(LOCAL:0) = 0
+	NEXT
+ENDIF
+
+;●PALAMにCUPの值を加える
+;CUPCHECKだと表示面で不都合があるため、独自に处理
+FOR LOCAL:0, 0, 100
+	IF GROUPMATCH(LOCAL:0, 40)
+		;润滑はLv9まで
+		LOCAL:1 = PALAMLV:9
+	ELSEIF GROUPMATCH(LOCAL:0, 10, 11, 12, 13, 14, 15)
+		;机嫌は1000000まで
+		LOCAL:1 = 1000000
+	ELSE
+		;それ以外はLv25まで
+		LOCAL:1 = PALAMLV:25
+	ENDIF
+
+	;强制友好化ありなら补正
+	IF CFLAG:(ARG:0):强制友好化 && GROUPMATCH(LOCAL, GETNUM(CUP, "怒主"), GETNUM(CUP, "哀主"), GETNUM(CUP, "怖主"), GETNUM(CUP, "怒外"), GETNUM(CUP, "哀外"), GETNUM(CUP, "怖外"))
+		IF CUP:(ARG:0):(LOCAL:0) > 0
+			CUP:(ARG:0):(LOCAL:0) = 0
+		ELSEIF CUP:(ARG:0):(LOCAL:0) > -100
+			CUP:(ARG:0):(LOCAL:0) += RAND(-20, 0)
+		ENDIF
+	ENDIF
+
+	;强制友好化ありなら补正
+;	SIF GROUPMATCH(LOCAL, GETNUM(CUP, "怒主"), GETNUM(CUP, "哀主"), GETNUM(CUP, "怖主"), GETNUM(CUP, "怒外"), GETNUM(CUP, "哀外"), GETNUM(CUP, "怖外"))
+;		PRINTFORML PALAM %PALAMNAME:(LOCAL)% : {CUP:(ARG:0):LOCAL}
+
+	;快感パラメータは独自处理(绝顶により低下)
+	IF LOCAL:0 >= 0 && LOCAL:0 <= 9
+		LOCAL:2 = PALAM:(ARG:0):(LOCAL:0)
+		PALAM:(ARG:0):(LOCAL:0) = LIMIT(PALAM:(ARG:0):(LOCAL:0) + CUP:(ARG:0):(LOCAL:0) - 10000 * NOWEX:(ARG:0):(LOCAL:0), 0, 9999)
+
+		IF LOCAL:0 <= 5
+			;快感系の经验取得
+			CALL ADD_EXP_SENSE(ARG:0, LOCAL:0, LOCAL:2)
+		ENDIF
+	;パラメータ上升量にキャップを挂ける
+	ELSEIF PALAM:(ARG:0):(LOCAL:0) + CUP:(ARG:0):(LOCAL:0) > LOCAL:1
+		PALAM:(ARG:0):(LOCAL:0) = LOCAL:1
+	ELSE
+		PALAM:(ARG:0):(LOCAL:0) += CUP:(ARG:0):(LOCAL:0)
+	ENDIF
+NEXT
+
+IF NOWEX:(ARG:0):射精 >= 1
+	;射精した场合潮吹きのPALAMを0に
+	PALAM:(ARG:0):潮吹 = 0
+ENDIF
+
+
+;-------------------------------------------------
+;调教ソースの表示
+;-------------------------------------------------
+@SHOW_SOURCE(ARG:0)
+LOCAL:2 = 0
+LOCAL:4 = 0
+SETCOLOR COLOR("シルバー")
+FOR LOCAL:0, 0, 100
+	;SOURCEの并び设定を取得
+	LOCAL:1 = GET_SORTED_SOURCE(LOCAL:0)
+	IF LOCAL:1 >= 0 && SOURCE:(ARG:0):(LOCAL:1) > 0
+		;Local:2 is flipped to 1 on the first nonzero source
+		IF !LOCAL:2
+			LOCAL:2 = 1
+			PRINTFORM %ANAME(ARG:0), 10%:
+			LOCAL:4 = 10
+		ENDIF
+
+		LOCALS:0 = %SOURCENAME:(LOCAL:1)%({SOURCE:(ARG:0):(LOCAL:1)})
+		LOCAL:4 += STRLENS(LOCALS:0) + 1
+		PRINTFORM %LOCALS:0%
+		IF LOCAL:4 >= 100
+			PRINTL
+			PRINT            
+			LOCAL:4 = 12
+		ENDIF
+	ENDIF
+NEXT
+IF LOCAL:2
+	PRINTL 
+ENDIF
+RESETCOLOR

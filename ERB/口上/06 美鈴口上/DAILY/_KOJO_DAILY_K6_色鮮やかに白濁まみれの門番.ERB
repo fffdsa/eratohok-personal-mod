@@ -1,0 +1,116 @@
+﻿@KOJO_DAILY_K6_HOBGOBLIN_GANGBANG_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	SETBIT LOCAL,EVENT_TAG_强奸
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K6_HOBGOBLIN_GANGBANG_RATE(对象)
+#DIM 对象
+RETURN 300
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K6_HOBGOBLIN_GANGBANG_DECISION(对象)
+#DIM 对象
+#DIM ゴブリン
+
+ゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+
+SIF !CHECK_KOJO_DAILY_HAPPEN(对象, -1, 1)
+	RETURN 0
+
+SIF ゴブリン == -1 || CFLAG:对象:捕虏先 != ゴブリン || CFLAG:对象:所属 == ゴブリン
+	RETURN 0
+
+SIF KDVAR:对象:美铃_白浊
+	RETURN 0
+
+SIF GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_ホフゴブリン)
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K6_HOBGOBLIN_GANGBANG_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K6_HOBGOBLIN_GANGBANG(对象)
+#DIM 对象
+#DIM ゴブリン
+
+ゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+
+PRINTFORML 被哥布林捉住的%ANAME(对象)%、被关在牢狱中……
+PRINTFORMW 这时、哥布林们来了
+PRINTFORMW 「你们……做这种事、大小姐不会不管的……」
+PRINTFORML 虽然%ANAME(对象)%坚强地怒瞪着哥布林们、但在两腕被拘束之下毫无压迫力
+PRINTFORML 他们也发现了吗、一直奸笑着嘲笑%PRONOUN(对象)%……
+PRINTFORML 坚强是好、但理解一下你自己的立场吧、他们笑着说道
+PRINTFORMW 他们解开了腰布、将勃起的肉棒露出在%PRONOUN(对象)%面前
+PRINTFORMW 「你、你让我看见什么东、到底想……难道、不要、停手啊！」
+PRINTFORML %ANAME(对象)%虽然抵抗、但在两手被拘束的状态下也做不了什么
+PRINTFORMW 很快衣服就被扒光、无数的哥布林一个一个围上去……
+PRINTFORML 
+PRINTFORML 
+PRINTFORML 
+FOR LOCAL, 0, 3
+	CALL FUCK_GANGBANG_SP(对象, GET_SPERM_ID("哥布林"), "哥布林の肉棒", "哥布林", ゴブリン)
+NEXT
+PRINTFORML 
+PRINTFORML 
+PRINTFORML 
+PRINTFORMW 「咿♥　啊咿、啊、啊啊、啊哈啊啊♥」
+PRINTFORMW ……大概经过半日了吧
+;SHOW_IMAGE ai_k6_e1_1
+CALL SHOW_IMAGE("ai_k6_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 哥布林一个个轮流到访监狱、「使用」%ANAME(对象)%
+PRINTFORML 最初坚强的%ANAME(对象)%、在毫不留情的凌辱下也屈服了
+PRINTFORML 即使如此他们仍然不断侵犯着%ANAME(对象)%……现在的%PRONOUN(对象)%接受着凌辱
+PRINTFORML 「咿……噢噗♥　咕噗、唔呼、唔唔♥」
+PRINTFORML 肉棒递到眼前后、%PRONOUN(对象)%开始陶醉地吸啜着
+PRINTFORML 与此同时两穴被激烈抽插、沾满白浊精液的二穴发出淫荡的水声
+PRINTFORMW 「――啊 哈啊啊啊啊♥」
+PRINTFORML 不久后哥布林理所当然地在膣内射精后、%ANAME(对象)%发出格外妖艳的声音高潮了
+PRINTFORML 子宫热流涌入的感觉、比起怀孕的恐惧，%ANAME(对象)%以感受到快感
+PRINTFORML 察觉到时机适合后、看起来像领袖的哥布林向%PRONOUN(对象)%说话了
+PRINTFORMW 成为我们的肉便器的话、就能给你更多肉棒哦
+PRINTFORMW 「是、我做♥　我做你们的精液便器♥　所以请给我更多肉棒♥」
+PRINTFORML 因为激烈的凌辱而发狂的%ANAME(对象)%、完全不感到烦恼
+PRINTFORML 看见为了获得更多快乐而下贱地出卖自己未来的%PRONOUN(对象)%、令他们哈哈大笑
+PRINTFORMW 然后他们在%PRONOUN(对象)%身上、戴上了作为便器证明、坚固的铁颈圈……
+PRINTFORML
+CALL COLOR_PRINTL(@"%ANAME(对象)%成为了哥布林的肉便器", カラー_注意)
+TRYCALLFORM %SP_COUNTRY_NAME_ENG:特殊势力_ホフゴブリン%_FALLEN_LEAVE_MARK(对象)
+PRINTFORML 
+PRINTFORMW 然后、他们在%ANAME(对象)%的肉体上、发泄了满满的欲望……
+
+FOR LOCAL, 0, 3
+	CALL FUCK_GANGBANG_SP(对象, GET_SPERM_ID("哥布林"), "哥布林の肉棒", "哥布林", ゴブリン)
+NEXT
+
+KDVAR:对象:美铃_白浊 = 1
+SETBIT TALENT:对象:特殊势力陷落系, 特殊势力_ホフゴブリン
+CALL CHANGE_COUNTRY(对象, ゴブリン, 1)
+
+RETURN 1
+

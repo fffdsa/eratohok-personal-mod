@@ -1,0 +1,17 @@
+﻿;-------------------------------------------------
+;「阵营管理」左栏菜单项（情报分类 54）
+;屏本体：@阵营界面_主（三屏框架，ERB/SLG/CAMP/）
+;-------------------------------------------------
+@SHOP_SLG_NAME54
+RESULTS:0 '= "阵营管理"
+
+@SHOP_SLG_CHECK54
+SIF FLAG:クリアフラグ
+	RETURN 0
+SIF FLAG:观战モード
+	RETURN 0
+RETURN 1
+
+@SHOP_SLG_EVENTBUY54
+CALL 阵营界面_主
+RETURN 1

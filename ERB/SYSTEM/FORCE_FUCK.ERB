@@ -1,0 +1,601 @@
+﻿;-------------------------------------------------
+;セックスしました的なシーンで泛用的に用いる关数
+;部位文字列には加算したい经验值をカンマ区切りで记述
+;追加处理文字列にはその他追加の处理をカンマ区切りで记述
+;膣内射精相手IDは追加处理文字列に膣内射精を含めた场合に使用
+;キス相手、セックス相手、シチュはそれぞれ对象が「接吻丧失」「处女丧失」「Ａ处女丧失」を指定した场合に使用。
+;-------------------------------------------------
+@FUCK(对象, 经验值文字列, 追加处理文字列, 膣内射精相手ID = 0, キス相手 = "", セックス相手 = "", 童贞相手 = "", シチュ = "")
+#DIM 对象
+#DIMS 经验值文字列
+#DIMS 追加处理文字列
+#DIM 膣内射精相手ID
+#DIMS キス相手
+#DIMS セックス相手
+#DIMS 童贞相手
+#DIMS シチュ
+
+CALL FUCK_EXP_PROCESS(对象, 经验值文字列)
+CALL FUCK_EXTRA_PROCESS(对象, 经验值文字列, 追加处理文字列, 膣内射精相手ID, キス相手, セックス相手, 童贞相手, シチュ)
+CALL TRAIN_AUTO_ABLUP(对象, 0)
+CALL CHECK_SEXUAL_PREFERENCE(对象)
+;-------------------------------------------------
+;特殊势力用ラッパー
+;-------------------------------------------------
+@FUCK_SP(对象, 经验值文字列, 追加处理文字列, 势力番号, 膣内射精相手ID = 0, キス相手 = "", セックス相手 = "", 童贞相手 = "", シチュ = "")
+#DIM 对象
+#DIMS 经验值文字列
+#DIMS 追加处理文字列
+#DIM 势力番号
+#DIM 膣内射精相手ID
+#DIMS キス相手
+#DIMS セックス相手
+#DIMS 童贞相手
+#DIMS シチュ
+ABL:对象:主导度Ｎ -= (15 + RAND:15) * (MIN(2 , (TALENT:对象:Ｍ气质 + TALENT:对象:胆怯 + TALENT:对象:怕痛 + TALENT:对象:贞操观念 + TALENT:对象:悲观的)) + 2) / (TALENT:对象:坚强 * 2 + TALENT:对象:不在乎贞操 + TALENT:对象:自尊心低 + TALENT:对象:感情缺乏 + IS_FALLEN_TO_SP_COUNTRY(对象) * 3 + 1) / MAX(1 , SP_TRAIN_COUNT:对象:SP_COUNTRY_TO_CONST(势力番号))
+ABL:对象:主导度Ｕ -= (10 + RAND:10) * (MIN(3 , (TALENT:对象:Ｍ气质 + TALENT:对象:倒错的 + TALENT:对象:解放 + TALENT:对象:接受快感 + TALENT:对象:容易中毒 + TALENT:对象:胆怯 + TALENT:对象:怕痛)) + 3) / (TALENT:对象:自制心 + TALENT:对象:坚强 + TALENT:对象:感情缺乏 + IS_FALLEN_TO_SP_COUNTRY(对象) * 3 + 1) / MAX(1 , SP_TRAIN_COUNT:对象:SP_COUNTRY_TO_CONST(势力番号))
+CALL CHARA_ABL_GROWTH(对象, GETNUM(ABL, "倒错度"), (10 + RAND:5) * MIN(5 , (TALENT:对象:Ｍ气质 + TALENT:对象:倒错的 + TALENT:对象:解放 + TALENT:对象:接受快感 + TALENT:对象:容易中毒) * 2 + 1) / (TALENT:对象:自制心 + TALENT:对象:冷漠 + TALENT:对象:感情缺乏 + IS_FALLEN_TO_SP_COUNTRY(对象) * 3 + 1) / MAX(1 , SP_TRAIN_COUNT:对象:SP_COUNTRY_TO_CONST(势力番号) - 2))
+ABL:对象:主导度Ｎ = LIMIT(ABL:对象:主导度Ｎ, -1000, 1000)
+ABL:对象:主导度Ｕ = LIMIT(ABL:对象:主导度Ｕ, -1000, 1000)
+ABL:对象:倒错度 = LIMIT(ABL:对象:倒错度, 0, 1000)
+IF SP_TRAIN_IS_DECREASE_CFLAG(对象, 势力番号)
+	追加处理文字列 '= 追加处理文字列 + ", CFLAG减少"
+	IF CFLAG:对象:所属 == 势力番号
+		CALL CHANGE_RELATION_O_TO_C(对象, 势力番号, 30, -30)
+	ELSE
+		CALL CHANGE_RELATION_O_TO_C(对象, 势力番号, 30, -30)
+		CALL CHANGE_RELATION_O_TO_C(对象, CFLAG:对象:所属, -30, 30)
+	ENDIF
+ENDIF
+CALL FUCK(对象, 经验值文字列, 追加处理文字列, 膣内射精相手ID, キス相手, セックス相手, 童贞相手, シチュ)
+
+
+
+;-------------------------------------------------
+;FUCKの糖衣用
+;レイプ
+;-------------------------------------------------
+@FUCK_RAPE(对象, 膣内射精相手ID, キス相手, セックス相手)
+#DIM 对象
+#DIM 膣内射精相手ID
+#DIMS キス相手
+#DIMS セックス相手
+CALL FUCK(对象, @"欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, \@ !RAND:3 ? Ｕ, # \@ Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 射精, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", 膣内射精相手ID, キス相手, セックス相手, "", "强奸")
+
+;-------------------------------------------------
+;FUCKの糖衣用
+;レイプに避妊つけただけ
+;-------------------------------------------------
+@FUCK_RAPE_HININ(对象, キス相手, セックス相手)
+#DIM 对象
+#DIMS キス相手
+#DIMS セックス相手
+CALL FUCK(对象, @"欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, \@ !RAND:3 ? Ｕ, # \@ Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 射精, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("不明"), キス相手, セックス相手,  "", "强奸")
+
+
+;-------------------------------------------------
+;FUCKの糖衣用
+;レイプに兽奸つけただけ
+;-------------------------------------------------
+@FUCK_BEAST(对象, 膣内射精相手ID, キス相手, セックス相手)
+#DIM 对象
+#DIM 膣内射精相手ID
+#DIMS キス相手
+#DIMS セックス相手
+CALL FUCK(对象, @"欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, \@ !RAND:3 ? Ｕ, # \@ Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 射精, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 兽奸, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", 膣内射精相手ID, キス相手, セックス相手,  "", "强奸")
+
+;-------------------------------------------------
+;FUCKの糖衣用
+;レイプに触手つけただけ
+;-------------------------------------------------
+@FUCK_TENTACLE(对象, 膣内射精相手ID, キス相手, セックス相手)
+#DIM 对象
+#DIM 膣内射精相手ID
+#DIMS キス相手
+#DIMS セックス相手
+CALL FUCK(对象, @"欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, \@ !RAND:3 ? Ｕ, # \@ Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 射精, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 触手, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", 膣内射精相手ID, キス相手, セックス相手, "", "强奸")
+
+
+;-------------------------------------------------
+;FUCKの糖衣用
+;轮奸
+;-------------------------------------------------
+@FUCK_GANGBANG(对象, 膣内射精相手ID, キス相手, セックス相手)
+#DIM 对象
+#DIM 膣内射精相手ID
+#DIMS キス相手
+#DIMS セックス相手
+CALL FUCK(对象, @"欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, \@ !RAND:3 ? Ｕ, # \@ Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 射精, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", 膣内射精相手ID, キス相手, セックス相手, "", "轮奸")
+
+;-------------------------------------------------
+;FUCKの糖衣用
+;轮奸からCFLAG减少を拔いたもの
+;-------------------------------------------------
+;@FUCK_GANGBANG_NO_DECREASE_CFLAG(对象, 膣内射精相手ID, キス相手, セックス相手)
+;#DIM 对象
+;#DIM 膣内射精相手ID
+;#DIMS キス相手
+;#DIMS セックス相手
+;CALL FUCK(对象, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 射精, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", 膣内射精相手ID, キス相手, セックス相手, "", "轮奸")
+
+
+;-------------------------------------------------
+;FUCKの糖衣用
+;乱交
+;-------------------------------------------------
+@FUCK_GROUP(对象, 膣内射精相手ID, キス相手, セックス相手)
+#DIM 对象
+#DIM 膣内射精相手ID
+#DIMS キス相手
+#DIMS セックス相手
+CALL FUCK(对象, @"欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, \@ !RAND:3 ? Ｕ, # \@ 百合, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 射精, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", 膣内射精相手ID, キス相手, セックス相手, "", "乱交")
+
+;-------------------------------------------------
+;FUCKの糖衣用
+;和奸
+;-------------------------------------------------
+@FUCK_MAKELOVE(对象, 膣内射精相手ID, キス相手, セックス相手)
+#DIM 对象
+#DIM 膣内射精相手ID
+#DIMS キス相手
+#DIMS セックス相手
+CALL FUCK(对象, "欲望, 奉仕, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 性交, 精爱, 射精, 接吻, 口淫, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, 膣内射精, 肠内射精, 口内射精", 膣内射精相手ID, キス相手, セックス相手, "", "和奸")
+
+;-------------------------------------------------
+;FUCKの糖衣用
+;レイプのシチュを调教にしただけ
+;-------------------------------------------------
+@FUCK_TRAIN(对象, 膣内射精相手ID, キス相手, セックス相手)
+#DIM 对象
+#DIM 膣内射精相手ID
+#DIMS キス相手
+#DIMS セックス相手
+CALL FUCK(对象, @"欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, \@ !RAND:3 ? Ｕ, # \@ Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 射精, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", 膣内射精相手ID, キス相手, セックス相手, "", "调教")
+
+;-------------------------------------------------
+;FUCKの糖衣用
+;特殊势力による轮奸
+;-------------------------------------------------
+@FUCK_GANGBANG_SP(对象, 膣内射精相手ID, キス相手, セックス相手, 势力番号)
+#DIM 对象
+#DIM 膣内射精相手ID
+#DIMS キス相手
+#DIMS セックス相手
+#DIM 势力番号
+
+LOCALS '= "接吻丧失, 处女丧失, Ａ处女丧失, 性癖取得, 膣内射精"
+SIF SP_TRAIN_IS_DECREASE_CFLAG(势力番号)
+	LOCALS '= LOCALS + ", CFLAG减少"
+CALL FUCK(对象, @"欲望, 奉仕, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, \@ !RAND:3 ? Ｕ, # \@ Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 射精, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, Ｖ性交, Ａ性交", LOCALS, 膣内射精相手ID, キス相手, セックス相手, "", "轮奸")
+
+;-------------------------------------------------
+;FUCKの糖衣用
+;特殊势力による轮奸 レズ版
+;-------------------------------------------------
+@FUCK_GANGBANG_LES_SP(对象, 膣内射精相手ID, キス相手, セックス相手, 势力番号)
+#DIM 对象
+#DIM 膣内射精相手ID
+#DIMS キス相手
+#DIMS セックス相手
+#DIM 势力番号
+
+LOCALS '= "接吻丧失, 处女丧失, Ａ处女丧失, 性癖取得"
+SIF SP_TRAIN_IS_DECREASE_CFLAG(势力番号)
+	LOCALS '= LOCALS + ", CFLAG减少"
+CALL FUCK(对象, @"Ｃ, Ｖ, Ａ, Ｂ, Ｍ, \@ !RAND:3 ? Ｕ, # \@ Ｖ扩张, Ａ扩张, 性交, 百合, 自慰, 露出, 排泄, 射精, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸", LOCALS, 膣内射精相手ID, キス相手, セックス相手, "", "轮奸")
+
+;-------------------------------------------------
+;FUCKにおける、部位に经验值を加算する关数
+;-------------------------------------------------
+@FUCK_EXP_PROCESS(对象, 经验值指定文字列)
+#DIM 对象
+#DIMS 经验值指定文字列
+#DIM 主导度低下倍率
+#DIM 倒错度倍率
+#DIMS 经验值, 100
+VARSET 主导度低下倍率
+VARSET 倒错度倍率
+VARSET 经验值
+SPLIT 经验值指定文字列, ",", 经验值
+LOCAL:1 = 0
+FOR LOCAL, 0, VARSIZE("经验值")
+	;空文字列ならスキップ
+	SIF 经验值:LOCAL == ""
+		CONTINUE
+	;スペースを除去
+	经验值:LOCAL = %REPLACE(经验值:LOCAL, " ", "")%
+	经验值:LOCAL = %REPLACE(经验值:LOCAL, "　", "")%
+
+	IF 经验值:LOCAL == "Ｃ"
+		EXP:对象:Ｃ感经验值 += ABL:对象:Ｃ感 * 5 + 4 + RAND:3
+		LOCAL:1 += ABL:对象:Ｃ感
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "Ｖ" && HAS_VAGINA(对象)
+		EXP:对象:Ｖ感经验值 += ABL:对象:Ｖ感 * 5 + 4 + RAND:4
+		LOCAL:1 += ABL:对象:Ｖ感
+		CALL TIGHTNESS_DECREASE_V(对象, RAND(5, 10))
+		SELECTCASE RAND:3
+			CASE 0
+				SEXUAL_PREFERENCE_EXP:对象:性的嗜好_爱抚されたい ++
+			CASE 1
+				SEXUAL_PREFERENCE_EXP:对象:性的嗜好_道具を使われたい ++
+			CASE 2
+				SEXUAL_PREFERENCE_EXP:对象:性的嗜好_奉仕されたい ++
+		ENDSELECT
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "Ｂ"
+		EXP:对象:Ｂ感经验值 += ABL:对象:Ｂ感 * 5 + 4 + RAND:4
+		LOCAL:1 += ABL:对象:Ｂ感
+		SELECTCASE RAND:3
+			CASE 0
+				SEXUAL_PREFERENCE_EXP:对象:性的嗜好_爱抚されたい ++
+			CASE 1
+				SEXUAL_PREFERENCE_EXP:对象:性的嗜好_道具を使われたい ++
+			CASE 2
+				SEXUAL_PREFERENCE_EXP:对象:性的嗜好_奉仕されたい ++
+		ENDSELECT
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "Ａ"
+		EXP:对象:Ａ感经验值 += ABL:对象:Ａ感 * 5 + 4 + RAND:4
+		CALL TIGHTNESS_DECREASE_A(对象, RAND(5, 10))
+		LOCAL:1 += ABL:对象:Ａ感
+		SELECTCASE RAND:3
+			CASE 0
+				SEXUAL_PREFERENCE_EXP:对象:性的嗜好_爱抚されたい ++
+			CASE 1
+				SEXUAL_PREFERENCE_EXP:对象:性的嗜好_道具を使われたい ++
+			CASE 2
+				SEXUAL_PREFERENCE_EXP:对象:性的嗜好_奉仕されたい ++
+		ENDSELECT
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "Ｍ"
+		EXP:对象:Ｍ感经验值 += ABL:对象:Ｍ感 * 4 + 4 + RAND:3
+		LOCAL:1 += ABL:对象:Ｍ感
+		SELECTCASE RAND:3
+			CASE 0
+				SEXUAL_PREFERENCE_EXP:对象:性的嗜好_爱抚されたい ++
+			CASE 1
+				SEXUAL_PREFERENCE_EXP:对象:性的嗜好_道具を使われたい ++
+			CASE 2
+				SEXUAL_PREFERENCE_EXP:对象:性的嗜好_奉仕されたい ++
+		ENDSELECT
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "Ｕ"
+		EXP:对象:Ｕ感经验值 += ABL:对象:Ｕ感 * 4 + 4 + RAND:3
+		EXP:对象:Ｕ开发经验 += RAND(1, 6)
+		LOCAL:1 += ABL:对象:Ｕ感
+		SELECTCASE RAND:3
+			CASE 0
+				SEXUAL_PREFERENCE_EXP:对象:性的嗜好_爱抚されたい ++
+			CASE 1
+				SEXUAL_PREFERENCE_EXP:对象:性的嗜好_道具を使われたい ++
+			CASE 2
+				SEXUAL_PREFERENCE_EXP:对象:性的嗜好_奉仕されたい ++
+		ENDSELECT
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "欲望"
+		EXP:对象:欲望经验值 += ABL:对象:欲望 * 5 + 7 + LOCAL:1 + RAND:10
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "性技"
+		EXP:对象:性技经验值 += ABL:对象:性技 * 2 + 3 + RAND:5
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "奉仕"
+		EXP:对象:奉仕经验值 += ABL:对象:奉仕 * 3 + 5 + RAND:7
+		SEXUAL_PREFERENCE_EXP:对象:性的嗜好_奉仕したい += 3
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "性交"
+		EXP:对象:性交经验值 += ABL:对象:性交 * 2 + 4 + RAND:6
+		;受け攻めの判定がコレ单体ではできないので、性的嗜好は加算しない
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "百合" && IS_FEMALE(对象)
+		EXP:对象:百合经验值 += 15 + RAND:10
+		SEXUAL_PREFERENCE_EXP:对象:性的嗜好_同性と交わりたい += 3
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "ＢＬ" && IS_MALE(对象)
+		EXP:对象:ＢＬ经验值 += 15 + RAND:10
+		SEXUAL_PREFERENCE_EXP:对象:性的嗜好_同性と交わりたい += 3
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "露出"
+		EXP:对象:露出经验值 += ABL:对象:露出 * 6 + 6 + RAND:10
+		SEXUAL_PREFERENCE_EXP:对象:性的嗜好_露出したい += 3
+		倒错度倍率 ++
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "自慰"
+		EXP:对象:自慰经验值 += ABL:对象:自慰 * 3 + 5 + RAND:6
+		SEXUAL_PREFERENCE_EXP:对象:性的嗜好_露出したい += 3
+		SEXUAL_PREFERENCE_EXP:对象:性的嗜好_辱められたい += 3
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "精爱"
+		EXP:对象:精爱经验值 += ABL:对象:精爱 * 5 + 5 + RAND:5
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "射精" && HAS_PENIS(对象)
+		EXP:对象:射精经验值 += ABL:对象:射精 * 2 + 3 + RAND:4
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "喷乳" && TALENT:对象:母乳体质
+		EXP:对象:喷乳经验值 += ABL:对象:喷乳 * 2 + 3 + RAND:4
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "排泄"
+		IF CONFIG:92 == 0
+			EXP:对象:排泄经验值 += ABL:对象:排泄 * 2 + 3 + RAND:4
+			倒错度倍率 ++
+			SEXUAL_PREFERENCE_EXP:对象:性的嗜好_污されたい += 3
+		ENDIF
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "触手"
+		EXP:对象:触手经验值 += ABL:对象:触手 * 3 + 5 + RAND:8
+		倒错度倍率 += 2
+		SEXUAL_PREFERENCE_EXP:对象:性的嗜好_触手で犯されたい += 3
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "被虐"
+		EXP:对象:被虐经验值 += ABL:对象:被虐 * 3 + 5 + RAND:5
+		倒错度倍率 += 3
+		主导度低下倍率 ++
+		SEXUAL_PREFERENCE_EXP:对象:性的嗜好_虐げられたい += 3
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "加虐"
+		EXP:对象:嗜虐经验值 += ABL:对象:加虐 * 3 + 5 + RAND:5
+		倒错度倍率 += 3
+		SEXUAL_PREFERENCE_EXP:对象:性的嗜好_虐げたい += 3
+		CONTINUE
+	ENDIF
+
+
+	IF 经验值:LOCAL == "Ｖ扩张" && HAS_VAGINA(对象)
+		EXP:对象:Ｖ扩张经验 += RAND(1,6)
+		CALL TIGHTNESS_DECREASE_V(对象, RAND(10, 20))
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "Ａ扩张"
+		EXP:对象:Ａ扩张经验 += RAND(1,6)
+		CALL TIGHTNESS_DECREASE_A(对象, RAND(10, 20))
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "苦痛快乐"
+		EXP:对象:苦痛快乐经验 += RAND(20, 30)
+		主导度低下倍率 ++
+		倒错度倍率 ++
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "紧缚"
+		EXP:对象:紧缚经验 += 3 + RAND:4
+		主导度低下倍率 ++
+		倒错度倍率 ++
+		SEXUAL_PREFERENCE_EXP:对象:性的嗜好_缚られたい += 3
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "接吻"
+		EXP:对象:接吻经验 += 2 + RAND:8
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "口淫"
+		EXP:对象:口淫经验 += 3 + RAND:5
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "Ｖ插入"
+		EXP:对象:Ｖ插入经验 += 3 + RAND:5
+		SEXUAL_PREFERENCE_EXP:对象:性的嗜好_性交したい ++
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "Ｖ性交"
+		EXP:对象:Ｖ性交经验 += 3 + RAND:5
+		SEXUAL_PREFERENCE_EXP:对象:性的嗜好_性交されたい ++
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "Ａ插入"
+		EXP:对象:Ａ插入经验 += 3 + RAND:5
+		SEXUAL_PREFERENCE_EXP:对象:性的嗜好_性交したい ++
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "Ａ性交"
+		EXP:对象:Ａ性交经验 += 3 + RAND:5
+		SEXUAL_PREFERENCE_EXP:对象:性的嗜好_性交されたい ++
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "Ｕ插入"
+		EXP:对象:Ｕ插入经验 += 3 + RAND:5
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "轮奸"
+		EXP:对象:轮奸经验 += 3 + RAND(2, MAX(3, MIN(8, ABL:对象:欲望)))
+		倒错度倍率 += 2
+		SEXUAL_PREFERENCE_EXP:对象:性的嗜好_轮奸されたい += 3
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "兽奸"
+		EXP:对象:兽奸经验 += 3 + RAND:3
+		倒错度倍率 += 2
+		SEXUAL_PREFERENCE_EXP:对象:性的嗜好_兽と交わりたい += 3
+		CONTINUE
+	ENDIF
+	IF 经验值:LOCAL == "药物依存"
+		CFLAG:对象:药物依存 += RAND(20, 50)
+		倒错度倍率 += 2
+		CONTINUE
+	ENDIF
+
+	IF 经验值:LOCAL == "撮影"
+		EXP:对象:撮影经验 += 3 + RAND(2, MAX(3, MIN(8, ABL:对象:露出)))
+		倒错度倍率 += 2
+	ENDIF
+
+	IF 经验值:LOCAL == "卖春"
+		EXP:对象:卖春经验 += 3 + RAND(2, MAX(3, MIN(8, ABL:对象:欲望)))
+		倒错度倍率 += 2
+		SEXUAL_PREFERENCE_EXP:对象:性的嗜好_春を卖りたい += 3
+		CONTINUE
+	ENDIF
+NEXT
+
+ABL:对象:主导度Ｕ -= (8 + RAND:5) * MIN(3, 主导度低下倍率) * (MIN(2 , (TALENT:对象:Ｍ气质 + TALENT:对象:胆怯 + TALENT:对象:怕痛 + TALENT:对象:贞操观念 + TALENT:对象:悲观的)) + 2) / (TALENT:对象:坚强 * 2 + TALENT:对象:不在乎贞操 + TALENT:对象:自尊心低 + TALENT:对象:感情缺乏 + 1) / MAX(1 , (IS_SP_COUNTRY(CFLAG:对象:捕虏先) || IS_FALLEN_TO_SP_COUNTRY(对象)) * 5)
+CALL CHARA_ABL_GROWTH(对象, GETNUM(ABL, "倒错度"), (5 + RAND:5) * MIN(3, 倒错度倍率) * MIN(5 , (TALENT:对象:Ｍ气质 + TALENT:对象:倒错的 + TALENT:对象:解放 + TALENT:对象:接受快感 + TALENT:对象:容易中毒) * 2 + 1) / (TALENT:对象:自制心 + TALENT:对象:冷漠 + TALENT:对象:感情缺乏 + 1) / MAX(1 , (IS_SP_COUNTRY(CFLAG:对象:捕虏先) || IS_FALLEN_TO_SP_COUNTRY(对象)) * 5))
+EXP:对象:绝顶经验 += LOCAL:1 * (60 + RAND:81) / 100
+
+SELECTCASE ABL:对象:性知识
+	CASE 0
+		EXP:对象:性知识经验值 += 10
+	CASE 1
+		EXP:对象:性知识经验值 += 8
+	CASE 2
+		EXP:对象:性知识经验值 += 6
+	CASE 3
+		EXP:对象:性知识经验值 += 3
+	CASE 4
+		EXP:对象:性知识经验值 += 2
+	CASE 5
+		EXP:对象:性知识经验值 += 0
+ENDSELECT
+ABL:对象:倒错度 = LIMIT(ABL:对象:倒错度, 0, 1000)
+ABL:对象:主导度Ｎ = LIMIT(ABL:对象:主导度Ｎ, -1000, 1000)
+ABL:对象:主导度Ｕ = LIMIT(ABL:对象:主导度Ｕ, -1000, 1000)
+
+;-------------------------------------------------
+;FUCKにおける、追加处理(开始)关数
+;-------------------------------------------------
+@FUCK_EXTRA_PROCESS(对象, 经验值文字列, 追加处理指定文字列, 膣内射精相手ID = 0, キス相手 = "", セックス相手 = "", 童贞相手 = "", シチュ = "")
+#DIM 对象
+#DIMS 经验值文字列
+#DIMS 追加处理指定文字列
+#DIMS 追加处理, 100
+#DIM 膣内射精相手ID
+#DIMS キス相手
+#DIMS セックス相手
+#DIMS 童贞相手
+#DIMS シチュ
+VARSET 追加处理
+SPLIT 追加处理指定文字列, ",", 追加处理
+
+IF STRFIND(シチュ, "调教") != -1
+	SEXUAL_PREFERENCE_EXP:对象:性的嗜好_调教されたい ++
+ELSEIF STRFIND(シチュ, "催眠") != -1
+	SEXUAL_PREFERENCE_EXP:对象:性的嗜好_催眠をかけられたい ++
+ENDIF
+
+FOR LOCAL, 0, VARSIZE("追加处理")
+	SIF 追加处理:LOCAL == ""
+		CONTINUE
+	;スペースを除去
+	追加处理:LOCAL = %REPLACE(追加处理:LOCAL, " ", "")%
+	追加处理:LOCAL = %REPLACE(追加处理:LOCAL, "　", "")%
+	IF 追加处理:LOCAL == "接吻丧失"
+		CALL KISS_COMMON(对象, キス相手, シチュ)
+		CONTINUE
+	ENDIF
+
+	IF 追加处理:LOCAL == "处女丧失"
+		CALL VIRGIN_COMMON(对象, セックス相手, シチュ)
+		CONTINUE
+	ENDIF
+
+	IF 追加处理:LOCAL == "Ａ处女丧失"
+		CALL VIRGIN_COMMON_A(对象, セックス相手, シチュ)
+		CONTINUE
+	ENDIF
+
+	IF 追加处理:LOCAL == "童贞丧失"
+		CALL DOUTEI_COMMON(对象, 童贞相手, シチュ)
+		CONTINUE
+	ENDIF
+
+	IF 追加处理:LOCAL == "CFLAG减少" && 对象 != MASTER
+		CFLAG:对象:好感度 = MAX(CFLAG:对象:好感度 - LIMIT(CFLAG:对象:好感度 / (GETBIT(TALENT:对象:淫乱系, 素质_淫乱_浮气癖) ? 5 # 10), 200, (GETBIT(TALENT:对象:淫乱系, 素质_淫乱_浮气癖) ? 5000 # 10000)) , -1000)
+		CFLAG:对象:依存度 = MAX(CFLAG:对象:依存度 - LIMIT(CFLAG:对象:依存度 / (GETBIT(TALENT:对象:淫乱系, 素质_淫乱_浮气癖) ? 5 # 10), 200, (GETBIT(TALENT:对象:淫乱系, 素质_淫乱_浮气癖) ? 5000 # 10000)) , -1000)
+		CFLAG:对象:从属度 = MAX(CFLAG:对象:从属度 - LIMIT(CFLAG:对象:从属度 / (GETBIT(TALENT:对象:淫乱系, 素质_淫乱_浮气癖) ? 5 # 10), 200, (GETBIT(TALENT:对象:淫乱系, 素质_淫乱_浮气癖) ? 5000 # 10000)) , -1000)
+		CFLAG:对象:支配度 = MAX(CFLAG:对象:支配度 - LIMIT(CFLAG:对象:支配度 / (GETBIT(TALENT:对象:淫乱系, 素质_淫乱_浮气癖) ? 5 # 10), 200, (GETBIT(TALENT:对象:淫乱系, 素质_淫乱_浮气癖) ? 5000 # 10000)) , -1000)
+		CALL CHECK_LOSE_RELATION_TALENT(对象)
+		CONTINUE
+	ENDIF
+
+	IF 追加处理:LOCAL == "膣内射精"
+		EXP:对象:膣内射精经验 += RAND(2, 5)
+		IF STRFIND(经验值文字列, "轮奸") != -1
+			FOR LOCAL:1, 0, RAND(6, 10)
+				CALL RECORD_CREAMPIE(对象, 膣内射精相手ID, CUM_AMOUNT_CORRECTION(膣内射精相手ID, 对象, 射精部位_膣内, 3), 射精部位_膣内)
+			NEXT
+		ELSE
+			FOR LOCAL:1, 0, RAND(1, 4)
+				CALL RECORD_CREAMPIE(对象, 膣内射精相手ID, CUM_AMOUNT_CORRECTION(膣内射精相手ID, 对象, 射精部位_膣内, RAND(5, 11)), 射精部位_膣内)
+			NEXT
+		ENDIF
+		CONTINUE
+	ENDIF
+
+	IF 追加处理:LOCAL == "肠内射精"
+		EXP:对象:肠内射精经验 += RAND(2, 5)
+		IF STRFIND(经验值文字列, "轮奸") != -1
+			FOR LOCAL:1, 0, RAND(6, 10)
+				CALL RECORD_CREAMPIE(对象, 膣内射精相手ID, CUM_AMOUNT_CORRECTION(膣内射精相手ID, 对象, 射精部位_アナル, 3), 射精部位_アナル)
+			NEXT
+		ELSE
+			FOR LOCAL:1, 0, RAND(1, 4)
+				CALL RECORD_CREAMPIE(对象, 膣内射精相手ID, CUM_AMOUNT_CORRECTION(膣内射精相手ID, 对象, 射精部位_アナル, RAND(5, 11)), 射精部位_アナル)
+			NEXT
+		ENDIF
+		CONTINUE
+	ENDIF
+
+	IF 追加处理:LOCAL == "口内射精"
+		EXP:对象:口内射精经验 += RAND(2, 5)
+		IF STRFIND(经验值文字列, "轮奸") != -1
+			FOR LOCAL:1, 0, RAND(6, 10)
+				CALL RECORD_CREAMPIE(对象, 膣内射精相手ID, CUM_AMOUNT_CORRECTION(膣内射精相手ID, 对象, 射精部位_口, 3), 射精部位_口)
+			NEXT
+		ELSE
+			FOR LOCAL:1, 0, RAND(1, 4)
+				CALL RECORD_CREAMPIE(对象, 膣内射精相手ID, CUM_AMOUNT_CORRECTION(膣内射精相手ID, 对象, 射精部位_口, RAND(5, 11)), 射精部位_口)
+			NEXT
+		ENDIF
+		CONTINUE
+	ENDIF
+NEXT

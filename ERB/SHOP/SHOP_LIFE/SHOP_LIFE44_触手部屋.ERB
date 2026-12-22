@@ -1,0 +1,136 @@
+﻿;-------------------------------------------------
+;「触手部屋」の名称
+;娯乐担当のページと表示を合わせるため右カラムキャラリストでの表示に改变しました
+;メニュー表示も合わせましたが戻した方が良いことがある场合はお知らせください
+;-------------------------------------------------
+@SHOP_LIFE_NAME44
+RESULTS:0 '= "触手部屋"
+
+;-------------------------------------------------
+;「触手部屋」の选择可否
+;-------------------------------------------------
+@SHOP_LIFE_CHECK44
+SIF !ITEM:触手部屋
+	RETURN 0
+SIF CFLAG:MASTER:捕虏先
+	RETURN 0
+SIF !CFLAG:MASTER:所属
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「触手部屋」の选择可能キャラ存在判定
+;-------------------------------------------------
+@SHOP_LIFE_CHECKCHARA44(ARG:0)
+SIF !IS_SYOKUSYU_MANAGE(ARG:0)
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「触手部屋」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY44
+FLAG:据点フェイズページ = 1
+FLAG:夜这い = 0
+RETURN 0
+
+;-------------------------------------------------
+;「触手部屋」の右カラムキャラリストボタン表示に追尾させる情报
+;　この追记后デフォルトの情报を表示しない场合はRETURN 1
+;-------------------------------------------------
+@SHOP_LIFE_BUTTON_ADD44(ARG:0)
+PRINTPLAIN  
+PRINTFORM 妖:
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(ARG:0):妖术)
+PRINTFORM  {ABL:(ARG:0):妖术, 2, RIGHT} 
+RETURN 1
+
+;-------------------------------------------------
+;「触手部屋」の右カラムキャラリスト１のボタン（关数未指定なら选择中色なし表示）
+;-------------------------------------------------
+@SHOP_LIFE_LIST1_BUTTON44(ARG:0, ARG:1)
+;キャラ, 选择中カラー表示フラグ, ボタン番号に追加する数值, CHECKCHARAの戻り值, 行动济みマークをオフにするフラグ
+CALL COLUMN_RIGHT_CHARALIST_BUTTON(ARG:0, ARG:0 == ID_TO_CHARA(FLAG:触手部屋管理者), SHOP_LIFE_LIST1_ADD_INPUT, ARG:1, 1)
+RETURN 0
+
+;-------------------------------------------------
+;「触手部屋」の右カラム表示处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY_SHOW44
+;触手部屋の管理が可能なキャラの数を数える
+LOCAL:9 = 0
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_SYOKUSYU_MANAGE(LOCAL:0)
+		LOCAL:9 ++
+	ENDIF
+NEXT
+
+;タイトル
+CALL COLUMN_RIGHT_TITLE("管理者选择", "0", "1", "0", "0")
+CALL COLUMN_RIGHT_PRINTL
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+
+;说明行由引擎自己补到 92 列，以后改文案不用再数空格
+SETCOLOR カラー_注释
+PRINTFORM %" 触手部屋的管理者需要 <妖术知识>・性知识Lv4以上・主人公以外的角色还需要触手Lv3以上 ", 90, LEFT%
+RESETCOLOR
+CALL COLUMN_RIGHT_PRINTL
+SETCOLOR カラー_注释
+PRINTFORM %" 触手部屋的管理者、每回合都会得到若干的妖术经验值和触手经验值", 92, LEFT%
+RESETCOLOR
+CALL COLUMN_RIGHT_PRINTL
+CALL COLOR_PRINT(" 现在的管理者是", カラー_注释)
+IF ID_TO_CHARA(FLAG:触手部屋管理者) == -1
+	FONTSTYLE 1
+	CALL COLOR_PRINT(" 不存在 ", カラー_注释)
+	CALL COLOR_PRINT(TOSTR_SPACE(69), カラー_注释)
+	FONTSTYLE 0
+ELSEIF IS_SYOKUSYU_MANAGE(ID_TO_CHARA(FLAG:触手部屋管理者))
+	CALL COLOR_PRINT(@"%ANAME(ID_TO_CHARA(FLAG:触手部屋管理者)), 14, LEFT% ", カラー_オレンジ, " ", カラー_注释)
+	CALL COLOR_PRINT(TOSTR_SPACE(61), カラー_注释)
+
+ELSE
+	CALL COLOR_PRINT(@"%ANAME(ID_TO_CHARA(FLAG:触手部屋管理者)), 14, LEFT% ", カラー_オレンジ, "但是现在", カラー_注释, "无法进行管理", カラー_选择中, " ", カラー_注释)
+	CALL COLOR_PRINT(TOSTR_SPACE(41), カラー_注释)
+ENDIF
+;上面三种分支都已补到 92 列
+CALL COLUMN_RIGHT_PRINTL
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+
+;标准的なキャラリストとページ移动
+;ARG:0=2 リスト１行に并べるボタン数を2に变える
+;中栏角色行 = (28 + 2) × 2 - 2 = 58 列
+CALL COLUMN_RIGHT_CHARALIST(2, 1, 28)
+
+RETURN 0
+
+;-------------------------------------------------
+;「触手部屋」のリスト１入力处理
+;-------------------------------------------------
+@SHOP_LIFE_USERSHOP44(ARG:0)
+CALL SINGLE_DRAWLINE
+IF ARG:0 >= 0 && IS_SYOKUSYU_MANAGE(ARG:0)
+	IF ARG:0 == ID_TO_CHARA(FLAG:触手部屋管理者)
+		PRINTFORMW %ANAME(ARG:0)%不再是触手部屋的管理者了
+		FLAG:触手部屋管理者 = 0
+	ELSE
+		PRINTFORMW %ANAME(ARG:0)%被设定为了触手部屋的管理者
+		FLAG:触手部屋管理者 = GET_ID(ARG:0)
+	ENDIF
+ENDIF
+RETURN 1
+
+;-------------------------------------------------
+;キャラARG:0が触手部屋を管理可能であるかどうかを判定する关数
+;-------------------------------------------------
+@IS_SYOKUSYU_MANAGE(ARG:0)
+#FUNCTION
+IF CFLAG:(ARG:0):所属 == CFLAG:MASTER:所属 && CFLAG:(ARG:0):捕虏先 == 0
+	IF TALENT:(ARG:0):妖术知识 && ABL:(ARG:0):性知识 >= 4 && (ARG:0 == MASTER || ABL:(ARG:0):触手 >= 3)
+		RETURNF 1
+	ENDIF
+ENDIF
+RETURNF 0
+

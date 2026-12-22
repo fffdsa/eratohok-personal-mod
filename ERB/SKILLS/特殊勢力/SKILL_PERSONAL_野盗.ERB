@@ -1,0 +1,100 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_10001_PERSONAL_0_EXIST
+RETURN 1
+
+@SKILL_10001_PERSONAL_0_NAME
+RESULTS = 卑劣的灵魂
+
+;レベルは1-5まで
+@SKILL_10001_PERSONAL_0_LEVEL
+RETURN 3
+
+;对象选择
+@SKILL_10001_PERSONAL_0_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1
+
+;发动判定
+@SKILL_10001_PERSONAL_0_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+
+LOCAL:2 = 0
+FOR LOCAL:1, 0, (BATTLE_COMMANDER_NUM:对象侧)
+	LOCAL:3 = BATTLE_COMMANDER:对象侧:(LOCAL:1)
+	IF LOCAL:3 >= 0 && IS_FEMALE(LOCAL:3)
+		LOCAL:2 = 1
+		BREAK
+	ENDIF
+NEXT
+
+
+
+RETURN LOCAL:2
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_10001_PERSONAL_0_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_10001_PERSONAL_0_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+
+PRINTFORML %ANAME(发动者)%看见敌方部队的女性之后性奋了起来！
+BATTLE_武斗パワー:发动侧:发动番号 = BATTLE_武斗パワー:发动侧:发动番号 * (100 + SP_COUNTRY_RANK:(特殊势力_野盗) * 5) / 100
+BATTLE_防卫パワー:发动侧:发动番号 = BATTLE_防卫パワー:发动侧:发动番号 * (100 + SP_COUNTRY_RANK:(特殊势力_野盗) * 5) / 100
+BATTLE_知略パワー:发动侧:发动番号 = BATTLE_知略パワー:发动侧:发动番号 * (100 + SP_COUNTRY_RANK:(特殊势力_野盗) * 5) / 100
+
+
+@SKILL_10001_PERSONAL_0_EXPLANATION
+RESULTS = 当敌方部队存在女性时触发。使自身的武斗、防卫与知略提升。
+
+@SKILL_10001_PERSONAL_0_IS_RATE_VARIABLE
+RETURN 1
+
+@SKILL_10001_PERSONAL_0_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN SP_COUNTRY_RANK:(特殊势力_野盗) * 200

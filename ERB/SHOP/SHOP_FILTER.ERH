@@ -1,0 +1,24 @@
+﻿;-------------------------------------------------
+;通用角色过滤（位掩码，每个菜单一份）
+;数据 SHOP_FILTER_DATA:(菜单):0..10，每项 0=不限
+;开关 SHOP_FILTER_ON:(菜单)  0=关 1=开
+;-------------------------------------------------
+;0=性别(bit0-5 男/女/女双/男双/男娘/男娘双) 1=处女(bit0处女 bit1非处女)
+;2=关系(bit0恋慕 bit1服从 bit2隶属 bit3亲爱 bit4主人 bit5烙印 bit6恋人 bit7亲友 bit8所有者)
+;3=主人公的陷落(bit0未陷落 bit1已陷落)
+;4=所属(bit0自势力 bit1己方俘虏 bit2非己方势力 bit3俘虏) 5=成长型(bit0-10 万能…天才/无能)
+;6=角色类型(bit0固定 bit1泛用 bit2特殊) 7=子女(bit0孩子 bit1非孩子 bit2主角子女 bit3非主角子女)
+;8=特殊势力陷落(bit0主角所属势力 bit1主角所属势力外) 9=孕育状态(bit0妊娠 bit1未妊娠)
+;10=生理状态(bit0危险日 bit1安全日 bit2怀孕 bit3临产 bit4育儿)
+;11=种族(bit0-41 对应 种族 常量) 12=标签(种族)(bit0-22 对应 TAG 编号)
+#DIM SAVEDATA SHOP_FILTER_ON, 100
+#DIM SAVEDATA SHOP_FILTER_DATA, 100, 13
+#DIM GLOBAL SAVEDATA SHOP_FILTER_SAVE, 100, 13
+
+;位选项折行：标签列宽 14（本页 PRINTFORM %标签, 14, RIGHT% 的列宽），中栏 92 列
+#DIM CONST 过滤_标签列宽 = 14
+#DIM CONST 过滤_按钮行宽 = 77
+
+;列表上方过滤条的按钮号：>=11 走 EVENTBUY_LIFE 的 ELSE 分支，避开菜单按钮 0-10 与翻页 96-99
+;※94/95 是本作顶栏的 QSAVE/QLOAD，85-89 是排序/地图，91-93 是设定/存档/取档，只剩 90 可用
+#DIM CONST SHOP_FILTER_BUTTON_SET = 90

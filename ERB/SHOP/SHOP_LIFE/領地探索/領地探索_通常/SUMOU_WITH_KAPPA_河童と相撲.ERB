@@ -1,0 +1,56 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_SUMOU_WITH_KAPPA_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_SUMOU_WITH_KAPPA_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_SUMOU_WITH_KAPPA(对象)
+#DIM 对象
+
+PRINTFORML 沿着河边散步的时候河童从河中出现了
+PRINTFORMW 他爽朗地打着招呼、邀请一起相扑
+PRINTL
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "武斗"))
+CALL ASK_YN("答应" ,"拒绝")
+
+IF RESULT == 1
+	PRINTFORML 不想和全身湿漉漉的家伙相扑
+	PRINTFORMW %ANAME(对象)%郑重拒绝了
+	RETURN 1
+ENDIF
+
+PRINTFORML 看着那充满干劲的脸实在是无法拒绝
+PRINTFORML %ANAME(对象)%对他行了个抱拳礼
+PRINTFORMW 干吧！
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+
+IF LIMIT(ABL:对象:武斗, 30, 100) >= RAND:75
+	PRINTFORML %ANAME(对象)%漂亮的赢了！
+	PRINTFORMW 服气的他低下头来把捕获到的鱼给了我
+	CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:100 + 10, 1)
+ELSE
+	PRINTFORML 河童太强了、输了
+	PRINTFORMW 他开心的笑着说请给他黄瓜
+	PRINTFORMW 因为没随身带著所以把他带到了附近的农家、买给了他
+	IF MONEY >= 100
+		;MONEY -= 100
+		CALL ADD_MONEY(-1*(100))
+		CALL ICPRINT("支付了<100>金", "L", カラー_注意)
+	ENDIF
+ENDIF
+
+RETURN 1

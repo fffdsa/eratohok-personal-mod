@@ -1,0 +1,82 @@
+﻿@KOJO_DAILY_K150_GIVE_ME_MONEY_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K150_GIVE_ME_MONEY_RATE(对象)
+#DIM 对象
+RETURN 80
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K150_GIVE_ME_MONEY_DECISION(对象)
+#DIM 对象
+SIF MONEY < 10000
+	RETURN 0
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K150_GIVE_ME_MONEY_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K150_GIVE_ME_MONEY(对象)
+#DIM 对象
+#DIM 金额
+#DIM 上升值
+#DIM 能力值
+金额 = MIN(IFRAND("1000, 5000, 10000, 30000, 50000", 1), MONEY)
+;SHOW_IMAGE ai_k150_e4_1
+CALL SHOW_IMAGE("ai_k150_e4_1", 3200, "left")
+;SHOW_IMAGE_END
+
+PRINTFORMW 「%ANAME(MASTER)%、请给我钱？」
+PRINTFORML 工作时、刚想到%ANAME(对象)%、%ANAME(对象)%就突然来访、还伸出了一个茶碗
+PRINTFORMW 好像是来乞讨的……
+CALL ICPRINT(@"……好想要<{金额}>金啊」", "W", カラー_注意)
+PRINTFORMW 相当强硬的价格设定啊……
+PRINTFORML 现在的所持金钱:{MONEY}
+
+CALL ASK_YN("给", "不给")
+
+IF RESULT == 1
+	PRINTFORMW 「小气鬼！」
+	PRINTFORML %ANAME(对象)%生气地离开了……
+	RETURN 1
+ENDIF
+
+PRINTFORMW 「真的要给我么？　太好了！」
+PRINTFORMW 「谢谢你啊！」
+PRINTFORMW %ANAME(对象)%露出财迷的表情离开了……
+;MONEY -= 金额
+CALL ADD_MONEY(-1*(金额))
+IF 金额 < 10000
+	上升值 = RAND:10000 < 金额
+ELSE
+	上升值 = RAND:((金额 * 3 + 30000) / 20000)
+ENDIF
+
+SIF 上升值 == 0
+	RETURN 1
+
+能力值 = IFRAND(@"{GETNUM(ABL, "武斗")}, {GETNUM(ABL, "防卫")}, {GETNUM(ABL, "知略")}, {GETNUM(ABL, "政治")}", 1)
+
+CALL ICPRINT(@"干劲十足的%ANAME(对象)%的%ABLNAME:能力值%提高了<{上升值}>", "W", カラー_注意)
+
+ABL:对象:能力值 += 上升值
+
+RETURN 1

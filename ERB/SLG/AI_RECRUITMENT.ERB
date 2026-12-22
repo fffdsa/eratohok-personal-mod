@@ -1,0 +1,105 @@
+﻿@SLG_AI_RECRUITMENT(势力)
+#DIM 势力
+#DIM 君主
+#DIM 对象
+#DIM 候补
+#DIM 基础额
+#DIM 评价值, VARSIZE("SCOUT_CANDIDATES")
+#DIM 支払额
+#DIM 确率
+VARSET 评价值, __INT_MIN__
+
+君主 = GET_COUNTRY_BOSS(势力)
+
+
+;创建评估值
+;只要能用手头的钱支付，基本上都会选择最有能力的家伙，但是讨厌也会影响吧？
+FOR 候补, 0, VARSIZE("SCOUT_CANDIDATES")
+	对象 = ID_TO_CHARA(SCOUT_CANDIDATES:候补)
+	SIF 对象 == -1
+		CONTINUE
+	IF CFLAG:对象:特殊状态 != 特殊状态_放浪
+		SCOUT_CANDIDATES:候补 = 0
+		CONTINUE
+	ENDIF
+
+	基础额 = SCOUT_CALC_PRICE_BASIS(对象) * 2 / 3
+	基础额 = SCOUT_CALC_PRICE_TECHNOLOGY_CORRECTION(基础额, 势力)
+	SIF DAY % 5 == 0
+		基础额 = MAX(基础额 / 2,1)
+
+	;基本的に值段と同一
+	评价值:候补 = 基础额
+
+	;君主からみたそいつへの关系性を考虑
+	评价值:候补 *= 1500 + REL_LIKE:君主:对象 - REL_HATE:君主:对象
+	评价值:候补 /= 1500
+
+	;金が足りなければ评价值は低い（确实に雇用できるキャラをより评价する）
+	SIF MONEY:势力 < 基础额
+		评价值:候补 = 评价值:候补 * MONEY:势力 / 基础额
+
+	评价值:候补 = 评价值:候补 * RAND(80, 120) / 100
+NEXT
+
+;每回合最多尝试3人
+FOR LOCAL, 0, 3
+	候补 = FINDELEMENT(评价值, MAXARRAY(评价值))
+	对象 = ID_TO_CHARA(SCOUT_CANDIDATES:候补)
+
+	SIF 对象 == -1
+		BREAK
+
+	支払额 = MIN(MONEY:势力, 评价值)
+
+	基础额 = SCOUT_CALC_PRICE_BASIS(对象) * 2 / 3
+	基础额 = SCOUT_CALC_PRICE_TECHNOLOGY_CORRECTION(基础额, 势力)
+
+	SIF DAY % 5 == 0
+		基础额 /= 2
+
+	SIF IS_SP_COUNTRY(势力)
+		TIMES 基础额, 1.5
+
+	;半额なきゃ谛める
+	IF 支払额 < 基础额 / 2
+		评价值:候补 = __INT_MIN__
+		CONTINUE
+	ENDIF
+
+	IF 基础额 == 0
+		确率 = 100 * 支払额
+	ELSE
+		确率 = 100 * 支払额 / 基础额
+		;原版没有判断只有上面这一行，不确定有没有问题
+	ENDIF
+	确率 = 确率 * (1500 + REL_LIKE:对象:君主 - REL_HATE:对象:君主 - DIPLOMACY_HATE:势力 * 30) / 1500
+	;如果是特殊势力
+	IF IS_SP_COUNTRY(势力)
+		PRINTFORML %ANAME(君主)%委托奴隶商人、想要找到%ANAME(对象)%……
+		;通常の1/6 ~ 1/2の确率
+		IF RAND:100 < 确率 / 7 - SP_COUNTRY_RANK:SP_COUNTRY_TO_CONST(势力)
+			CALL COLOR_PRINTL(@"%ANAME(对象)%中了奴隶商人的策略", カラー_ピンク)
+			CALL COLOR_PRINTL(@"%ANAME(对象)%被%ANAME(君主)%捕获了", カラー_ピンク)
+			CALL CAPTURE(对象, 势力, 1)
+			SCOUT_CANDIDATES:候补 = 0
+			;跳转信仰事件
+			TRYCALL SHOP_LIFE_USERSHOP68_BOSSRECRUITMENT(君主,对象)
+		ELSE
+			评价值:候补 = __INT_MIN__
+		ENDIF
+	ELSE
+		PRINTFORML %ANAME(君主)%尝试雇用流浪中的%ANAME(对象)%……
+		IF RAND:100 < 确率
+			CALL COLOR_PRINTL(@"%ANAME(对象)%接受了雇用", カラー_注意)
+			CALL COLOR_PRINTL(@"%ANAME(对象)%移籍进了%ANAME(君主)%势力", カラー_注意)
+			CALL CHANGE_COUNTRY(对象, 势力, 1)
+			SCOUT_CANDIDATES:候补 = 0
+			;跳转信仰事件
+			TRYCALL SHOP_LIFE_USERSHOP68_BOSSRECRUITMENT(君主,对象)
+		ELSE
+			评价值:候补 = __INT_MIN__
+		ENDIF
+	ENDIF
+NEXT
+

@@ -1,0 +1,51 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_STRANGE_RESTAURANT_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_STRANGE_RESTAURANT_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------    
+@TERRITORY_EVENT_STRANGE_RESTAURANT(对象)
+#DIM 对象
+
+PRINTFORML 在商店街散步的时候看见了有些在意的饮食店
+PRINTFORML 乍一看只是普通的料理店……
+PRINTFORML 
+CALL ASK_YN("进去试试", "放弃")
+
+IF RESULT == 1 
+	PRINTFORML 肚子还不饿
+	PRINTFORML 作罢
+	RETURN 1
+ENDIF
+
+PRINTFORML 正好有点饿了
+PRINTFORMW 决定进去看看
+PRINTFORML 
+PRINTFORML 店里面很阴暗、有奇怪的氛围
+PRINTFORML 店员身上也散发著让人不安的气氛
+PRINTFORMW 满心怀疑的点了菜、端上的料理竟然非常地美味
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+
+IF RAND:3
+	PRINTFORML 吃得非常饱
+ELSE
+	PRINTFORML 肚子吃坏了
+	PRINTFORML 暗自发誓再也不回去了
+	CALL ADD_COOLTIME(对象, 2)
+ENDIF
+
+RETURN 1

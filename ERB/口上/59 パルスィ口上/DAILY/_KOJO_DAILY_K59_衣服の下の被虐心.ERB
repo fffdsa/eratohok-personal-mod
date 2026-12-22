@@ -1,0 +1,182 @@
+﻿@KOJO_DAILY_K59_MASOCHISM_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K59_MASOCHISM_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K59_MASOCHISM_DECISION(对象)
+#DIM 对象
+
+SIF !IS_SLAVE(对象)
+	RETURN 0
+
+SIF KDVAR:对象:パルスィ_衣服の下の被虐心
+	RETURN 0
+
+SIF ABL:对象:被虐 < ランク阈值:ランク_その他:ランク_D
+	RETURN 0
+
+SIF TALENT:对象:无接吻经验 || TALENT:对象:处女 || TALENT:对象:后庭处女
+	RETURN 0
+
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K59_MASOCHISM_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K59_MASOCHISM(对象)
+#DIM 对象
+
+;书きすぎちゃった♥
+
+PRINTFORML 深夜的街道上、%ANAME(MASTER)%和%ANAME(对象)%正在散步
+PRINTFORMW 但这并不是巡逻、从%ANAME(MASTER)%的手里拿着的链子连接到了%ANAME(对象)%的项圈上就可以看出
+;SHOW_IMAGE ai_k59_e1_1
+CALL SHOW_IMAGE("ai_k59_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML %ANAME(MASTER)%时不时透过衣服来回抚摸著%ANAME(对象)%的%STR_BODY("尻", 对象)%
+PRINTFORML %ANAME(对象)%发出小小的喘息声、但是并没有拒绝和反抗
+PRINTFORMW 只是一直被%ANAME(MASTER)%引导著走路
+PRINTFORMW ――停在这里
+PRINTFORMW 在街道中心的广场上、%ANAME(MASTER)%停下了脚步
+PRINTFORML %ANAME(MASTER)%点了点头、不用具体的语言命令%ANAME(对象)%就把自己的衣服脱掉了
+PRINTFORML %STR_BODY("胸：爱抚", 对象)%和%STR_BODY("尻：感触", 对象)%が、在月光的照耀下显得洁白无比
+PRINTFORML %PRONOUN(对象)%并没有穿内衣
+PRINTFORMW 取而代之的是%ANAME(对象)%身上的麻绳、正束缚著%PRONOUN(对象)%
+PRINTFORML 「ッ……」
+PRINTFORML 绳子不断摩擦著的%STR_BODY("阴唇", 对象)%、正缓缓流出了爱液
+PRINTFORML 爱液缓缓在%ANAME(对象)%的大腿上流淌著、在%PRONOUN(对象)%的正下方留下了水滴滴落的痕迹
+PRINTFORML 如果仔细观察就能发现、%ANAME(对象)%一路走过之后留下的水滴痕迹
+PRINTFORMW 这是作为母狗调教出来的成果
+PRINTFORMW 「哈っ❤、啊❤、ッ嗯ぅ❤」
+PRINTFORML ――看看具体情况吧
+PRINTFORML %ANAME(MASTER)%把手伸向了%ANAME(对象)%的秘部、缓缓地抚摸著%PRONOUN(对象)%的入口
+PRINTFORMW 光是如此就让%ANAME(对象)%吐出了灼热的喘息、腰部开始缓缓扭动了起来
+PRINTFORML ――在这么开放、这么容易被人看到的地方发情、真的好吗？
+PRINTFORML 但是%ANAME(对象)%并没有反驳%ANAME(MASTER)%那像是挑衅一样的问题
+PRINTFORMW 不仅如此、仿佛是为了让%ANAME(MASTER)%说更多、向%ANAME(MASTER)%投来谄媚的目光
+PRINTFORML %ANAME(MASTER)%再次点了点头
+PRINTFORML %ANAME(对象)%马上理解了%ANAME(MASTER)%的意思、跪在了%ANAME(MASTER)%的前面脱下他的裤子、露出了早已勃起的肉棒
+PRINTFORMW 用舌尖舔舐著硬挺的肉棒、随后用娇艳的嘴唇把肉棒整根含住
+PRINTFORMW 「嗯呼ッ❤、啾噜❤、嗯❤、唔ッ❤、呼❤、啾噜噜っ❤」
+PRINTFORML %ANAME(对象)%用%ANAME(MASTER)%教给自己的技术、仔细地、充满爱意地奉仕著
+PRINTFORMW 为教给自己快乐的东西而奉仕、这是理所当然的事情
+PRINTFORMW 「嗯ッ❤！　呜呼っ❤、嗯呼っ❤、呼❤、嗯嗯ぅ❤、嗯嗯呜ぅう❤」
+PRINTFORML %ANAME(对象)%洁白的手指伸向了自己的股间、开始持续不断地责弄著流淌著爱液的秘贝
+PRINTFORML 当然%ANAME(MASTER)%也不会放过她这没有命令也擅自行动的行为
+PRINTFORMW 这是缺乏调教的雌性、之后也要好好惩罚她――如此在脑海里提醒著自己
+PRINTFORML 不久%ANAME(MASTER)%发出了低沉的呻吟声。把肉棒从正发出啾噜啾噜的下流声音的%ANAME(对象)%嘴里拔了出来
+PRINTFORML 就这样射在了她的脸上、%ANAME(对象)%双眼紧闭、一边吐出艳丽的喘息声一边接受了精液
+PRINTFORMW 不仅如此、那白浊液就像化妆一样涂满了她的脸庞
+PRINTFORMW 「嗯❤……呼❤、哈啊❤」
+PRINTFORML 最后用嘴亲吻龟头、把在尿道里残留的精液全部吸出来、%ANAME(对象)%的奉仕终于结束了
+PRINTFORMW 那望着%ANAME(MASTER)%的双眼仿佛在说、请你继续羞辱我
+PRINTFORML 真是淫荡下流呢、既然如此那就这么做吧
+PRINTFORML 于是%ANAME(MASTER)%命令%ANAME(对象)%把衣服留在原地、再次在街上开始了散步
+PRINTFORML %ANAME(对象)%安静地跟随着%ANAME(MASTER)%、除了绳子以外身上没有穿任何东西、脸上也涂满了精液、这幅样子说不定比全身赤裸还要更加淫秽呢
+PRINTFORML 她的脚步摇摇晃晃的、因为性快感而双腿无力
+PRINTFORMW 把恍惚著的%ANAME(对象)%带进了小巷子里
+PRINTFORMW ――按照老样子做吧
+PRINTFORML 在%ANAME(MASTER)%的命令下、%ANAME(对象)%双手扶墙、把%STR_BODY("尻", 对象)%翘起
+PRINTFORML 大张著双腿、用指尖张开了%STR_BODY("阴唇", 对象)%展示给%ANAME(MASTER)%看
+PRINTFORMW %ANAME(MASTER)%靠近了过来、在能够感受到呼吸的距离里、凝视着%PRONOUN(对象)%的濡湿秘部
+PRINTFORMW 「因为%ANAME(MASTER)%的原因❤……所以变成这样了❤、看见了吗❤？」
+PRINTFORMW 「被您彻底调教的淫穴❤、骚疼著❤、不断痉挛收缩著❤」
+PRINTFORMW 「好空虚❤、已经忍不住了❤、快点插进我的骚穴里面啊❤、啊❤……」
+PRINTFORML 说着淫乱的话语本身就能触发性快感、%ANAME(对象)%双腿发软不断扭动着腰肢
+PRINTFORMW %STR_BODY("阴唇", 对象)%和%STR_BODY("アナル", 对象)%都因为渴求着快感而不断痉挛收缩著
+PRINTFORML 于是%ANAME(MASTER)%的手指缓缓滑到了裸露的秘贝上
+PRINTFORMW 缓缓滑入的手指插进了粘湿润的地方、没有受到任何阻力
+PRINTFORMW 「哈っ❤、啊❤！　哈❤、嗯哈啊ッ❤、咕❤、啊哈ぁ❤、啊啊ッ❤……啊啊❤」
+PRINTFORML 在膣穴里面、像检查一样慢慢地认真地搅拌著
+PRINTFORMW 即使是不能称之为爱抚的轻轻刺激、%ANAME(对象)%也会发出难以忍耐的娇喘声
+PRINTFORML 那声音传递著%ANAME(对象)%无法满足的饥渴想法
+PRINTFORMW 光用手指、是无法令这种骚疼平息下来的
+PRINTFORMW 「求求您❤、不要用手指❤――把肉棒插进来❤」
+PRINTFORML 这么快就无法忍耐了吗、%ANAME(对象)%不断恳求着
+PRINTFORMW 可能是认为这样无法说服%ANAME(MASTER)%、随后%ANAME(对象)%的语言立刻变得更加过激起来
+PRINTFORMW 「求求您❤、请%ANAME(MASTER)%把肉棒插进来❤、插进我的骚穴里面❤、插进来❤、求求您❤」
+PRINTFORML 既然说到这个份上了那就没有办法了、%ANAME(MASTER)%把自己的肉棒顶在了%ANAME(对象)%的膣穴入口处
+PRINTFORMW 没有给%ANAME(对象)%做好心里准备的时间、一口气把肉棒插进了最深处
+;SHOW_IMAGE ai_k59_e1_2
+CALL SHOW_IMAGE("ai_k59_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「ッ哈❤――呜ッ❤、哦❤、啊啊啊啊啊啊ッ❤！」
+PRINTFORMW %ANAME(对象)%仿佛已经忘记了这是在户外而大声呻吟著
+PRINTFORML 可能是因为之前已经被责弄得不上不下了吧、肉棒一插入膣穴里面%ANAME(对象)%就达到了高潮、从秘贝那里喷出了炙热的潮水
+PRINTFORMW 衣服被弄脏了的%ANAME(MASTER)%皱起了眉头、用力拉着%ANAME(对象)%的项圈拼命拍打着她的%STR_BODY("尻", 对象)%
+PRINTFORMW 「ッ呃❤、啊啊ッ❤、呃❤、啊呜呜呜ッ❤！」
+PRINTFORML 感受着同时被勒著脖子的疼痛和屁股被拍打的疼痛、%ANAME(对象)%反而变得更加开心了
+PRINTFORMW 一边骂着这只发情的母狗、%ANAME(MASTER)%开始抽插了起来
+PRINTFORMW 「啊啊啊ッ❤！　呼噫ッ❤、啊❤、哈啊啊啊ッ❤！」
+PRINTFORML 小腹和屁股撞击著发出啪啪啪的声音
+PRINTFORMW 每当肉棒摩擦蹂躏著%STR_BODY("膣：感度", 对象)%、%ANAME(对象)%都会高声呻吟
+PRINTFORML 大概是因为快感而浑身发软吧、%ANAME(对象)%已经无法自己站起来了
+PRINTFORMW 当然%ANAME(MASTER)%是不会允许的、抱着%ANAME(对象)%的腰继续抽插著
+PRINTFORMW 「啊❤、啊❤、呜噫っ❤、啊❤、啊啊啊ッ❤！」
+PRINTFORML 脖子的压迫感、屁股被打的疼痛感、抽插的性快感、以及在户外性爱的背德感
+PRINTFORMW 这些全部都满足著%ANAME(对象)%的渴求、%PRONOUN(对象)%变得淫荡无比
+PRINTFORMW 在紧紧缠绕的膣穴里面达到了极限的%ANAME(MASTER)%、像要把蛋都塞进去一样把大量浓稠精液射进了膣穴里面
+PRINTFORMW 「啊啊啊啊啊啊啊啊啊啊ーッ❤！」
+PRINTFORML %ANAME(对象)%也向后仰起身体、尽情高潮了
+PRINTFORMW 她全身像过电般颤抖之后、瘫软了下来
+PRINTFORMW 一滴不剩地全部注入了子宫之后、%ANAME(MASTER)%满足地吐了口气拔出肉棒
+PRINTFORMW 「ッ❤、哈❤、啊哈❤、啊❤、啊啊❤」
+PRINTFORML %ANAME(对象)%因为太过强烈的性快感而香汗淋漓、体力几乎耗尽了的样子、但尽管如此、她也没有忘记自己该做的事情
+PRINTFORML %ANAME(对象)%把嘴贴在沾满了爱液和精液的肉棒上面、充满爱意地舔舐著
+PRINTFORMW 等到清扫口交结束之后、肉棒又再次恢复到了刚才还没有侵犯过女人的凶猛姿态
+PRINTFORMW 「呐ぇ❤❤……接下来、是这边❤……」
+PRINTFORML 仿佛是听到了%ANAME(对象)%的声音、感觉从巷子入口处传来了视线
+PRINTFORMW 为了让她们看到、%ANAME(对象)%再次挺起屁股、自己张开了尻穴、把%STR_BODY("アナル：感度", 对象)%展示在%ANAME(MASTER)%的面前
+;SHOW_IMAGE ai_k59_e1_3
+CALL SHOW_IMAGE("ai_k59_e1_3", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 一边骂着母狗、%ANAME(MASTER)%就像%ANAME(对象)%所期望的那样、把肉棒插进了不知羞耻的下流骚穴里面……
+
+CALL FUCK(对象, "欲望, 性技, 性交, 奉仕, 精爱, 露出, 自慰, 被虐, 苦痛快乐, 紧缚, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｖ性交, Ａ性交, 接吻, 口淫", "接吻丧失, 处女丧失, Ａ处女丧失, 口内射精, 膣内射精, 肠内射精", GET_ID(MASTER), @"%ANAME(MASTER)%的肉棒", ANAME(MASTER), "", "调教")
+CALL FUCK(MASTER, "欲望, 性技, 性交, 加虐, Ｃ, 射精, Ｖ插入, Ａ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%的膣穴", "调教")
+
+CALL COLOR_PRINTW(@"%ANAME(对象)%的被虐欲觉醒了", カラー_注意)
+
+SETBIT TALENT:对象:淫乱系, 素质_淫乱_マゾ
+CFLAG:对象:从属度 += 3000
+CFLAG:对象:依存度 += 2000
+TALENT:对象:チョロイン = 1
+TALENT:对象:反抗的 = 0
+TALENT:对象:悲观的 = 0
+TALENT:对象:贞操观念 = 0
+TALENT:对象:倒错的 = 1
+TALENT:对象:Ｍ气质 = 1
+
+KDVAR:对象:パルスィ_衣服の下の被虐心 = 1
+
+RETURN 1
+

@@ -1,0 +1,30 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_GET_LOST_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_GET_LOST_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_GET_LOST(对象)
+#DIM 对象
+
+PRINTFORML …这里是哪里？
+PRINTFORML 进入了陌生的道路之后不小心迷路了
+PRINTFORMW 来回找着路直到精疲力尽、结果最后还是依赖人力车才回到了宫殿
+LOCAL = MIN(MONEY, 2000)
+;MONEY -= LOCAL
+CALL ADD_MONEY(-1*(LOCAL))
+CALL ADD_COOLTIME(对象, 1)
+CALL COLOR_PRINTL(@"支付了{LOCAL}金", カラー_注意)
+RETURN 1

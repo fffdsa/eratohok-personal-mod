@@ -1,0 +1,274 @@
+﻿;-------------------------------------------------
+;页签 1：总览
+;逐行照中间层样张。行尾不封竖线；不加千位分隔
+;淡蓝只染块标题（理念/特质/特性/领地/军备/外交/附属/科技/主要士官/上期）
+;一切国名：方括号 + 势力色 + 可点
+;-------------------------------------------------
+@势力详细_总览(势力)
+#DIM 势力
+#DIM 君主
+#DIM 遍历
+#DIM 对方
+#DIM 盟友数
+#DIM 附庸数
+#DIM 交战数
+#DIM 停战数
+#DIM 最敌
+#DIM 最友
+#DIM 最敌值
+#DIM 最友值
+#DIM 科技和
+#DIM 已印
+#DIMS 字
+#DIMS 字乙
+#DIMS 标
+
+君主 = GET_COUNTRY_BOSS(势力)
+
+盟友数 = 势力详细_关系计数(势力, 3)
+附庸数 = 势力详细_关系计数(势力, 6)
+交战数 = 势力详细_关系计数(势力, 0)
+停战数 = 势力详细_关系计数(势力, 1)
+最敌 = -1
+最友 = -1
+最敌值 = 好感最大 + 1
+最友值 = 好感最小 - 1
+FOR 遍历, 0, MAX_COUNTRY
+	SIF 遍历 == 势力 || !IS_COUNTRY(遍历)
+		CONTINUE
+	IF GET_FAVOR(势力, 遍历) < 最敌值
+		最敌值 = GET_FAVOR(势力, 遍历)
+		最敌 = 遍历
+	ENDIF
+	IF GET_FAVOR(势力, 遍历) > 最友值
+		最友值 = GET_FAVOR(势力, 遍历)
+		最友 = 遍历
+	ENDIF
+NEXT
+
+科技和 = 0
+FOR 遍历, 0, 9
+	科技和 += TECHNOLOGY_STATUS:(势力):(遍历)
+NEXT
+
+CALL 势力界面_线(2)
+
+;方针行（方针中间加一个半角）
+字 = %TOSTR_AI_TYPE(COUNTRY_AI_TYPE:(势力))%
+CALL 应用外交倾向(势力)
+CALL 应用威望等级(势力)
+标 = %"| 方 针 " + 字 + "     外 交 " + 外交倾向_名称 + "      评 价 "%
+PRINTFORM %标%
+CALL TMP_PRINT_COUNTRY_STARS(势力)
+标 = %"      威 望 " + 威望_名称%
+PRINTFORML %标%
+
+;独立行（宗主向左一个半角）
+对方 = 势力信息_宗主(势力)
+CALL 势力界面_文("| 独 立 ")
+PRINTFORM %TOSTR(势力信息_独立度(势力))%
+CALL 势力界面_文("        宗 主 ")
+IF 对方 > 0
+	CALL 势力界面_国(对方)
+ELSE
+	PRINTFORM --
+ENDIF
+PRINTL
+
+;都市行（经济向左一个半角）
+CALL 势力界面_文("| 都 市 ")
+PRINTFORM %TOSTR(GET_OWN_CITY(势力))%
+CALL 势力界面_文("        经 济 ")
+PRINTFORM %TOSTR(GET_SUM_ECONOMY(势力) / 100)%
+CALL 势力界面_文("     科 技 ")
+PRINTFORML %TOSTR(科技和)%
+
+;士官行
+CALL 势力界面_文("| 士 官 ")
+PRINTFORM %TOSTR(GET_COMMANDER_NUM(势力))%
+CALL 势力界面_文("        兵 力 ")
+PRINTFORML %TOSTR(GET_SUM_SOLDIER(势力))%
+
+CALL 势力界面_线(2)
+
+;理念 / 特质 / 特性（无素质存储，印 --）
+CALL 势力界面_蓝字("| 理念")
+PRINTFORML  <-->
+CALL 势力界面_文("|")
+PRINTL
+CALL 势力界面_蓝字("| 特质")
+PRINTFORML  <-->
+CALL 势力界面_文("|")
+PRINTL
+CALL 势力界面_蓝字("| 特性")
+PRINTFORML  <-->
+
+CALL 势力界面_线(2)
+
+;领地
+CALL 势力界面_蓝字("| 领地")
+PRINTL
+CALL 势力界面_文("|     经济 ")
+PRINTFORM %TOSTR(GET_SUM_ECONOMY(势力) / 100)%
+CALL 势力界面_文("    都市 ")
+PRINTFORM %TOSTR(GET_OWN_CITY(势力))%
+CALL 势力界面_文("    建筑 ")
+PRINTFORM %TOSTR(势力详细_建筑合计(势力))%
+CALL 势力界面_文("    控制 ")
+PRINTFORM --
+CALL 势力界面_文("     城防 ")
+PRINTFORML %TOSTR(GET_SUM_GUARD(势力))%
+CALL 势力界面_文("|")
+PRINTL
+
+;军备
+CALL 势力界面_蓝字("| 军备")
+PRINTL
+CALL 势力界面_文("|     兵力 ")
+PRINTFORM %TOSTR(GET_SUM_SOLDIER(势力))%
+CALL 势力界面_文("    上限 ")
+PRINTFORML %TOSTR(GET_RECRUIT_LIMIT(势力))%
+CALL 势力界面_文("|     士官 ")
+PRINTFORM %TOSTR(GET_COMMANDER_NUM(势力))%
+CALL 势力界面_文("     俘虏 ")
+PRINTFORM %TOSTR(势力详细_俘虏数(势力))%
+CALL 势力界面_文("     ★７ ")
+PRINTFORM %TOSTR(势力信息_高星(势力, 7))%
+CALL 势力界面_文("     部队 ")
+PRINTFORML %TOSTR(GET_UNIT_NUM(势力))%
+CALL 势力界面_文("|")
+PRINTL
+
+;外交
+CALL 势力界面_蓝字("| 外交")
+PRINTL
+CALL 势力界面_文("|     盟友 ")
+PRINTFORM %TOSTR(盟友数)%
+CALL 势力界面_文("   附庸 ")
+PRINTFORM %TOSTR(附庸数)%
+CALL 势力界面_文("   交战 ")
+PRINTFORM %TOSTR(交战数)%
+CALL 势力界面_文("   停战 ")
+PRINTFORML %TOSTR(停战数)%
+
+CALL 势力界面_文("|     最敌视 ")
+IF 最敌 >= 0
+	CALL 势力界面_国(最敌)
+	CALL 势力界面_文(" ")
+	PRINTFORM %TOSTR(好感_显示(最敌值))%
+ELSE
+	PRINTFORM --
+ENDIF
+CALL 势力界面_文("    最友好 ")
+IF 最友 >= 0
+	CALL 势力界面_国(最友)
+	CALL 势力界面_文(" ")
+	PRINTFORML %TOSTR(好感_显示(最友值))%
+ELSE
+	PRINTFORM --
+	PRINTL
+ENDIF
+
+CALL 势力界面_文("|")
+PRINTL
+
+;附属
+CALL 势力界面_蓝字("| 附属")
+PRINTL
+CALL 势力界面_文("|     宗主 ")
+IF 对方 > 0
+	CALL 势力界面_国(对方)
+ELSE
+	PRINTFORM --
+ENDIF
+CALL 势力界面_文("  附属类型 ")
+PRINTFORM %势力详细_附庸名(势力)%
+CALL 势力界面_文("  独立度 ")
+PRINTFORML %TOSTR(势力信息_独立度(势力))%
+CALL 势力界面_文("|")
+PRINTL
+
+;科技
+CALL 势力界面_蓝字("| 科技")
+PRINTL
+CALL 势力界面_文("|")
+FOR 遍历, 0, 9
+	标 = %"     " + 势力详细_科技名(遍历) + " "%
+	CALL 势力界面_文(标)
+	SIF 遍历 < 8
+		PRINTFORM %TOSTR(TECHNOLOGY_STATUS:(势力):(遍历))%
+	SIF 遍历 < 8
+		CALL 势力界面_文(" ")
+	SIF 遍历 == 8
+		PRINTFORML %TOSTR(TECHNOLOGY_STATUS:(势力):(遍历))%
+NEXT
+
+CALL 势力界面_线(2)
+
+;主要士官
+CALL 势力界面_蓝字("| 主要士官 ")
+已印 = 0
+FOR 遍历, 0, CHARANUM
+	SIF CFLAG:遍历:所属 != 势力
+		CONTINUE
+	SIF 已印 >= 7
+		BREAK
+	SIF 已印 > 0
+		CALL 势力界面_文(" ")
+	SETCOLOR COUNTRY_COLOR:(势力)
+	PRINTBUTTON @"[%SNAME(遍历)%]", 1000 + 遍历
+	RESETCOLOR
+	已印 ++
+NEXT
+SIF 已印 == 0
+	PRINTFORM --
+PRINTL
+CALL 势力界面_文("|")
+PRINTL
+
+;上期：按势力记录（@势力上期历史_记录 每回合末写入）
+;  征税=上回税额 / 国库·经济·私金·兵力·领地=期末现值−期初基准
+;  私金只对玩家势力有意义，别国印 --
+CALL 势力界面_蓝字("| 上期")
+CALL 势力界面_文("    征税 ")
+IF 上期历史_已采样:(势力)
+	PRINTFORM %势力界面_带号(上期历史_征税额:(势力))%
+ELSE
+	PRINTFORM --
+ENDIF
+CALL 势力界面_文("    国库 ")
+IF 上期历史_已采样:(势力)
+	PRINTFORM %势力界面_带号(上期历史_国库变化:(势力))%
+ELSE
+	PRINTFORM --
+ENDIF
+CALL 势力界面_文("    经济 ")
+IF 上期历史_已采样:(势力)
+	PRINTFORM %势力界面_带号(上期历史_经济变化:(势力))%
+ELSE
+	PRINTFORM --
+ENDIF
+CALL 势力界面_文("    私金 ")
+IF 势力 == CFLAG:MASTER:所属 && 上期历史_已采样:(势力)
+	PRINTFORML %势力界面_带号(上期历史_私金变化:(势力))%
+ELSE
+	PRINTFORML --
+ENDIF
+CALL 势力界面_文("|         兵力 ")
+IF 上期历史_已采样:(势力)
+	PRINTFORM %势力界面_带号(上期历史_兵力变化:(势力))%
+ELSE
+	PRINTFORM --
+ENDIF
+;领地变化：正=占领、负=沦陷，是同一个数
+CALL 势力界面_文("    沦陷 ")
+IF 上期历史_已采样:(势力)
+	SIF 上期历史_领地变化:(势力) < 0
+		PRINTFORM %TOSTR(0 - 上期历史_领地变化:(势力))%
+	SIF 上期历史_领地变化:(势力) >= 0
+		PRINTFORM 0
+ELSE
+	PRINTFORM --
+ENDIF
+PRINTL
+RETURN 1

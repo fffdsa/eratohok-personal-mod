@@ -1,0 +1,186 @@
+﻿@EVENT_DAILY_TERRITORY_NINE_FALL_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_TERRITORY_NINE_FALL_RATE()
+RETURN 50
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_TERRITORY_NINE_FALL_DECISION()
+#DIM 九天滝
+九天滝 = GET_CITYNUMBER("九霄瀑布")
+
+SIF 九天滝 == -1
+	RETURN 0
+SIF CITY_OWNER:九天滝 != CFLAG:MASTER:所属
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_TERRITORY_NINE_FALL_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_TERRITORY_NINE_FALL
+
+PRINTFORMW 在九天瀑布散步时遇到巡逻中的天狗
+IF IS_MALE(MASTER) || (HAS_PENIS(MASTER) && RAND:2)
+	PRINTFORML 天狗少女注意到%ANAME(MASTER)%后就降落到这边了
+	PRINTFORML 「最近这里附近不太安全请多多小心」 少女这样忠告你了
+	PRINTFORMW 少女说完后准备回去巡逻
+	PRINTFORML 怎么办？
+	CALL ASK_MULTI("送别" ,"邀请散步" ,"带到无人处")
+	IF RESULT == 0
+		PRINTFORML 向少女说「巡逻辛苦你了」后，少女低头行礼并飞翔而去
+		PRINTFORMW 听从少女的忠告，在卷入麻烦前回家了
+	ELSEIF RESULT == 1
+		PRINTFORML 难得有机会来一起散步吧
+		PRINTFORMW 少女考虑了一下后点头了
+		PRINTFORMW 一边闲聊一边享受山上的景色无所事事走着
+		PRINTFORML …不久后就被少女带到少女的秘密隐居处
+		PRINTFORML 在有点高的树上，枝叶构成了自然的墙，周围看不到里头同时形成了惬意的空间
+		PRINTFORML 在休息躺下时少女骑了上来
+		PRINTFORML 在%ANAME(MASTER)%惊讶时少女的脸靠了过来，用情欲的视线看着你
+		PRINTFORMW …少女柔软的触感以及炽热的气息令人无法再忍耐了
+		PRINTFORML
+		SELECTCASE RAND:5
+			CASE 0
+				PRINTFORML 脱掉衣服后少女露出了线条优美的肉体
+				PRINTFORML 一边揉捏胸部一边舐颈脖时少女身体震颤撒娇般呻吟
+				PRINTFORML 手指慢慢地在少女身上游走，当摸到私处时发现已经湿透了
+				PRINTFORML %ANAME(MASTER)%压在躺在落叶上的少女身上，阴茎贴近少女后在少女渇求下深入进去了
+				PRINTFORMW 尽情地享受了少女的火热和柔软的身体
+			CASE 1
+				PRINTFORML 与少女拥抱紧紧相连同时相互缠绕着舌头
+				PRINTFORML 雌穴变得湿润并且轻轻地痉挛并夹住肉棒
+				PRINTFORML 感到舒畅的%ANAME(MASTER)%不禁发出了呻吟， 少女脸上露出了恶作剧的笑容，开始努力扭动着腰肢
+				PRINTFORML 毫不示弱地抓出少女的腰往向上突袭，少女发出愉快的喘息声并全身不断颤抖着
+				PRINTFORMW 在瀑布的水流声里%ANAME(MASTER)%两人互相探索着彼此
+			CASE 2
+				PRINTFORML 从四肢着地的少女的背后猛烈冲刺着
+				PRINTFORML 少女刚才威风凛凛的表情已经荡然无存，脸上充斥着欲求不满的神色
+				PRINTFORML 像狗一样喘息着渇求着%ANAME(MASTER)%的少女令%ANAME(MASTER)%陶醉地用力扭腰
+				PRINTFORML 少女的雌穴像是生物一样不断蠕动收缩着，渇求着精液的滋润
+				PRINTFORMW %ANAME(MASTER)%在少女身上发射了许多次直到疲惫不堪
+			CASE 3
+				PRINTFORML 少女美丽白皙的身体让人感到愉快
+				PRINTFORML %ANAME(MASTER)%两人仿佛忘记了时间，一边喘气一边互相索取着，直到汗流浃背
+				PRINTFORML 少女的吐息打在%ANAME(MASTER)%的脸上，脸颊不断靠近过来
+				PRINTFORML 抚摸少女脸庞时少女欢喜又害羞地说着刚刚好舒服并开始接吻了
+				PRINTFORMW 这个动作令%ANAME(MASTER)%忍耐不住再次压倒少女身上
+			CASE 4
+				PRINTFORML 当正在和少女疯狂的交合时，另一个天狗接近了过来
+				PRINTFORML 受到惊吓的少女请求停下来，%ANAME(MASTER)%却突然开始激烈的冲刺起来
+				PRINTFORML 在意想不到的进攻中，少女毫不犹豫地仰着身子，露出了微弱的可爱的喘息声
+				PRINTFORML 感觉拼死忍耐着娇喘声的少女十分可爱，%ANAME(MASTER)%更加猛烈的进攻起来
+				PRINTFORMW 天狗离开后和少女一起登上了顶峰
+		ENDSELECT
+		CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失, 接吻丧失", 0, "天狗娘的嘴唇", "", "天狗娘的膣穴", "和奸")
+		PRINTFORML
+		PRINTFORML 日暮时分，在少女的引导下踏上了归途
+		PRINTFORMW 临别时，与少女约定重逢的时间，少女脸上浮现出开心的笑容
+	ELSEIF RESULT == 2
+		PRINTFORML 隔着衣服%ANAME(MASTER)%也能模糊的看到少女身体诱人的曲线
+		PRINTFORML %ANAME(MASTER)%叫住刚想要飞走的少女，骗少女说有个可疑的家伙。
+		PRINTFORMW 少女对%ANAME(MASTER)%的话没有任何怀疑，被带领到了阴暗的角落
+		PRINTFORML
+		PRINTFORML 将少女带入阴影处的%ANAME(MASTER)%从背后将其推到在地
+		PRINTFORML 粗暴的在反抗中将少女下身的衣物脱去，当触碰到裂缝时少女发出了小小的悲鸣
+		PRINTFORMW 和刚刚少女威风凛凛截然不同的哭泣的样子让%ANAME(MASTER)%感到更加兴奋，粗暴的将下体插入
+		PRINTFORML 处女摸被突破的感觉令少女的身子高高仰起，发出不成音调的哀鸣
+		PRINTFORML 扑哧扑哧的阴道紧紧缠绕着肉棒、强烈的刺激令%ANAME(MASTER)%不禁发出低吟
+		PRINTFORMW 对少女的哭泣请求毫不在意，更加肆无忌惮的冲击着少女纯洁无瑕的肉体
+		PRINTFORML 少女一边呜咽抽泣着，身子一边时不时痉挛，给肉棒带来了舒适的刺激
+		PRINTFORML 无视哭泣的少女不断的突刺释放，直到少女精疲力尽只会茫然的自言自语
+		PRINTFORMW 但是当%ANAME(MASTER)%轻吻过来时却一边哭泣一边老实的将舌头缠绕上来
+		PRINTFORMW 满意这个表情的%ANAME(MASTER)%再次使用难得的极品肉穴用到满足为止
+		CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失, 接吻丧失", 0, "天狗娘的嘴唇", "", "天狗娘的膣穴", "强奸")
+		PRINTFORML
+		PRINTFORML 那么、在外面停留太久被流浪的妖怪盯上就不好了
+		PRINTFORMW %ANAME(MASTER)%将疲惫不堪的少女留在原地就迅速离开了
+	ENDIF
+ELSE
+	PRINTFORML 男天狗一看到%ANAME(MASTER)%就落了下来
+	PRINTFORML 「最近这里附近不太安全请多多小心」 男天狗这样忠告你了
+	PRINTFORML %ANAME(MASTER)%表示感谢时他一直紧紧盯着%ANAME(MASTER)%的脸
+	PRINTFORMW 男人表示如果为此困惑可以雇用他护卫
+	PRINTFORML 怎么办？
+	CALL ASK_MULTI("请求护卫" ,"拒绝")
+	IF RESULT == 1
+		PRINTFORML %ANAME(MASTER)%拒绝护卫后便耸耸肩飞走了
+		PRINTFORMW %ANAME(MASTER)%目送天狗离开后听从劝告，早早的回家了
+		IF RAND:2 == 0
+			PRINTFORML ……但是，中途失足掉进了河里
+			PRINTFORMW 虽然不至于受什么大的创伤，但是感冒了
+			CALL ADD_COOLTIME(MASTER, 1)
+		ENDIF
+	ELSEIF RESULT == 0
+		PRINTFORML 因为一个人行走不能放心，所以决定请天狗护卫
+		PRINTFORMW 一边闲聊一边享受山上的景色无所事事走着
+		PRINTFORML …走了一会儿他忽然说附近有推荐去的地方
+		PRINTFORML 怎么办？
+		CALL ASK_MULTI("拜托向导" ,"停下")
+		IF RESULT == 1
+			PRINTFORML 虽然很感谢你的推荐，但现在我该回去，我这样回答道
+			PRINTFORMW 他虽然很失落，但还是把%ANAME(MASTER)%平安无事的送到家里去了
+		ELSEIF RESULT == 0
+			PRINTFORML 因为难的来到这里所以就拜托了，这样回答道
+			PRINTFORMW 于是被他抓住了胳膊，拉倒在附近的茂密里去了
+			PRINTFORML
+			SELECTCASE RAND:5
+				CASE 0
+					PRINTFORML 被带入隐蔽处的%ANAME(MASTER)%被突然推倒在地上
+					PRINTFORML 被吓了一跳的%ANAME(MASTER)%连抵抗机会都没有就被压在地上、被粗暴地插入
+					PRINTFORML 被突然袭击的%ANAME(MASTER)%因为痛苦和恐怖而呻吟，但天狗毫不在乎地挺动着腰，深深地蹂躙着
+					PRINTFORML 天狗粗壮的肉棒毫不费劲地把阴道肉挤开，在其中剜动，%ANAME(MASTER)%的身体毫不抗拒作为雌性被调教
+					PRINTFORMW 和小混混一样的粗鲁地强奸引起了%ANAME(MASTER)%悲痛的呻吟，被内射了好几发
+				CASE 1
+					PRINTFORML %ANAME(MASTER)%一被带到阴影处就被推倒侵犯了
+					PRINTFORML 在天狗熟练般的技巧前%ANAME(MASTER)%被强行高潮了好几次
+					PRINTFORML 即使想要逃跑，但终究是无法提起力气反抗，只能被无情的用力突刺
+					PRINTFORML 身体完全屈服于他，雌穴一直发痒渇求着肉棒塞满
+					PRINTFORMW %ANAME(MASTER)%一直被侵犯到天狗满足为止，然后就这样一个人被放置在原地
+				CASE 2
+					PRINTFORML %ANAME(MASTER)%被一下子捆绑起来压在地上侵犯
+					PRINTFORML 粗大的肉棒激烈地冲撞着雌穴！咚啾！肉体碰撞的声音不断响起
+					PRINTFORML 突破子宫口的一击令%ANAME(MASTER)%发出悲鸣，眼睛向上翻白微微喘息着
+					PRINTFORML 突然天狗的精液在雌穴中爆发，%ANAME(MASTER)%的身体无法抑制的达到高潮
+					PRINTFORMW 从子宫里抽出的天狗很满足地抚摸着%ANAME(MASTER)%的下腹后飞走了
+				CASE 3
+					PRINTFORML 被天狗激烈地侵犯着的%ANAME(MASTER)%露出了下流的阿嘿颜
+					PRINTFORML 被带进阴暗处时他突然变脸推倒并扒掉%ANAME(MASTER)%身上的衣服、粗暴地侵犯了
+					PRINTFORML %ANAME(MASTER)%拼命地挣扎逃离如同野兽般的激烈强奸，但还是徒劳地被播种好几次
+					PRINTFORML 第三次被中出时%ANAME(MASTER)%的理性之壁终于崩坏了，之后毫不抵抗乖乖接受眼前的雄性
+					PRINTFORMW 被狠狠地强奸后、%ANAME(MASTER)%主动地痛爱般对眼前的肉棒进行扫除口交
+				CASE 4
+					PRINTFORML 在阴暗处被袭击后%ANAME(MASTER)%徒劳地抵抗然后被抓住了
+					PRINTFORML 天狗将%ANAME(MASTER)%被扒光衣服带上项圈，像狗一样被激烈的侵犯了好几次
+					PRINTFORML 如果想抵抗或逃跑的话，就会被毫不留情地打屁股、%ANAME(MASTER)%因为疼痛和恐惧而屈服了
+					PRINTFORML 再加上天狗出色的肉棒和技巧巧妙地刺激了雌穴，%ANAME(MASTER)%的心因为快乐而融化
+					PRINTFORMW 作为原人类的%ANAME(MASTER)%成为了主人的宠物记念被满被满地责弄疯狂高潮了
+			ENDSELECT
+			CALL FUCK(MASTER, "欲望, 奉仕, 性技, 性交, 精爱, Ｃ, Ｖ, Ｂ, Ｍ, Ｖ性交", "接吻丧失, 处女丧失, 膣内射精", GET_SPERM_ID("天狗"), @"天狗の\@RAND:2 ? 肉棒 # 唇\@", "天狗", "", "强奸")
+		ENDIF
+		PRINTFORML
+		PRINTFORMW 不久后、%ANAME(MASTER)%总算逃回了家
+	ENDIF
+ENDIF
+
+RETURN 1

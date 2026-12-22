@@ -1,0 +1,142 @@
+﻿@KOJO_DAILY_K14_PUPPET_SHOW_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K14_PUPPET_SHOW_RATE(对象)
+#DIM 对象
+RETURN 100
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K14_PUPPET_SHOW_DECISION(对象)
+#DIM 对象
+
+SIF !IS_SLAVE(对象) || !TALENT:对象:合意
+	RETURN 0
+
+SIF KDVAR:对象:アリス_人形剧の前に
+	RETURN 0
+
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K14_PUPPET_SHOW_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K14_PUPPET_SHOW(对象)
+#DIM 对象
+
+
+KDVAR:对象:アリス_人形剧の前に = 1
+
+
+PRINTFORML 「……啊」
+PRINTFORML 经过走廊的时候、和%ANAME(对象)%擦肩而过。
+PRINTFORML ……但是、她很露骨的把视线移开了
+PRINTFORML %ANAME(对象)%已经屈服于%ANAME(MASTER)%的胯下了才对、但是她似乎忘记了这一点
+PRINTFORML 看来需要“提醒”她一下为好……
+
+CALL ASK_YN("调教", "回头再说")
+
+IF RESULT == 1
+	PRINTFORML 嘛，算了
+	PRINTFORML 现在先不管她……
+	RETURN 1
+ENDIF
+
+PRINTFORML 可不能对自己的主人表现出这样的态度哦
+PRINTFORMW 抱着想要惩罚一下她的念头、把手放在了%ANAME(对象)%的身上
+PRINTFORML 「……呜、请等一下」
+PRINTFORMW 「我现在正要去人里表演人偶剧呢……要是这样做下去的话、我会非常困扰的」
+PRINTFORML 手被推了回来
+PRINTFORML 看来是已经忘了自己的身份了
+PRINTFORML 这样看来、有必要重新调教了……
+
+CALL ASK_YN("现在 马上", "等人偶剧表演完再说")
+
+IF RESULT == 0
+	PRINTFORML 「啊……不行啊……！」
+	PRINTFORML 你知道吗
+	PRINTFORML 一边用手和嘴服务了肉棒、再去表演人偶剧也是可以的哦
+	PRINTFORMW 不管不顾的把她拽进房间
+	PRINTFORMW 无视%ANAME(对象)%的抵抗，粗暴的把她的衣服剥下来，向她那柔软的肌肤伸出了手……
+	PRINTFORML 
+	PRINTFORML 
+	PRINTFORML 
+	PRINTFORMW 啊，啊哈……♥
+	PRINTFORML  感受着绝顶后的余韵，%ANAME(对象)%的身体微微颤抖着。
+	;SHOW_IMAGE ai_k14_e3_3
+	CALL SHOW_IMAGE("ai_k14_e3_3", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORML 全身微微出汗，从口和两穴中溢出%ANAME(MASTER)%的白浊
+	PRINTFORMW 啊哈……哇，我是%ANAME(MASTER)%大人的东西……♥
+	PRINTFORMW 谢谢您让我想了起来……♥
+	PRINTFORML 将肉棒贴在%ANAME(对象)%脸上，让她用嘴来清洁早已沾满爱液精液的阴茎。る
+	PRINTFORML 脸上沾满着白浊，两穴滴滴答答的流出白色的液体的%ANAME(对象)%穿上最低限度的服装
+	PRINTFORMW 	不被允许洗澡，也不被允许穿内衣，送她去表演木偶剧……
+	PRINTFORML 
+	PRINTFORML 
+	PRINTFORML 
+	;SHOW_IMAGE ai_k14_e3_1
+	CALL SHOW_IMAGE("ai_k14_e3_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW 沉溺于性交的快乐中，感觉像要飘起来一样的%ANAME(对象)%完全没有办法把精神集中在表演人偶剧上。
+	PRINTFORMW 但是，在表演中那种艳丽的姿态，让观众们在另一种意义上倾倒了。
+	PRINTFORMW 回来后的%ANAME(对象)%，再次被%ANAME(MASTER)%充分的开发了一番。
+ELSE
+	PRINTFORML 好吧
+	PRINTFORMW 不过，回去之后就是”教育“的时间了，做好觉悟吧。
+	PRINTFORML 被告知了这样的话，%ANAME(对象)%垂下了脸
+	PRINTFORMW 什么话都没说，呆呆的出去了。
+	PRINTFORML 
+	PRINTFORML 
+	PRINTFORML 
+	;SHOW_IMAGE ai_k14_e3_2
+	CALL SHOW_IMAGE("ai_k14_e3_2", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORML 	一想到回去之后将要发生的事情，%ANAME(对象)%就似乎没办法集中精神表演人偶剧了。
+	PRINTFORMW 但是，在表演中那种艳丽的姿态，让观众们在另一种意义上倾倒了。
+	PRINTFORMW 。。。回来了的%ANAME(对象)%，脸颊红彤彤的
+	PRINTFORML 看来，她似乎对于接下来要发生的事情，也是抱着某种期待的。
+	PRINTFORMW 跑到屋里来的%ANAME(对象)%被粗暴的剥下衣服，柔软的肌肤被上下摸索着。
+	PRINTFORML 
+	PRINTFORML 
+	PRINTFORML 
+	;SHOW_IMAGE ai_k14_e3_3
+	CALL SHOW_IMAGE("ai_k14_e3_3", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW 呜、啊啊、哈……♥”
+	PRINTFORML  感受着绝顶后的余韵，%ANAME(对象)%的身体微微颤抖着。
+	PRINTFORML 全身微微出汗，从口和两穴中溢出%ANAME(MASTER)%的白浊
+	PRINTFORMW 啊哈……哇，我是%ANAME(MASTER)%大人的东西……♥
+	PRINTFORMW 谢谢您让我想了起来……♥
+	PRINTFORML 将肉棒贴在精疲力尽的%ANAME(对象)%脸上，让她用嘴来清洁早已沾满爱液精液的阴茎。
+	PRINTFORMW 此后一直疼爱着%ANAME(对象)%直到天亮为止……
+ENDIF
+
+CALL FUCK(MASTER, "欲望, Ｃ, 射精, Ｖ插入, Ａ插入", "童贞丧失, 接吻丧失", GET_SPERM_ID("不明"), @"%ANAME(对象)%的嘴唇", "", @"%ANAME(对象)%的膣穴")
+FOR LOCAL, 0, 3
+	CALL FUCK(对象, "欲望, Ａ, Ｖ, Ｃ, Ｂ, Ｍ, 奉仕, 性技, 精爱, Ｖ性交, Ａ性交, 接吻, 口淫", "膣内射精, 肛内射精, 口内射精, 后庭处女丧失, 处女丧失, 接吻丧失", GET_ID(MASTER), @"%ANAME(MASTER)%的肉棒", ANAME(MASTER), "", "调教")
+NEXT
+
+RETURN 1

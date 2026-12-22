@@ -1,0 +1,83 @@
+﻿@KOJO_DAILY_K26_ASLEEP_1_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K26_ASLEEP_1_RATE(对象)
+#DIM 对象
+RETURN 40
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K26_ASLEEP_1_DECISION(对象)
+#DIM 对象
+
+SIF CFLAG:对象:好感度 < 500
+	RETURN 0
+
+SIF KDVAR:对象:慧音_うたたね发见
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K26_ASLEEP_1_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K26_ASLEEP_1(对象)
+#DIM 对象
+
+PRINTFORMW 有事情去了%ANAME(对象)%的房间，但是没有反应
+PRINTFORMW 这个时间的%PRONOUN(对象)%应该在自己的房间工作才对.
+PRINTL
+CALL ASK_YN("偷窥一下", "是不是外出了呢")
+
+IF RESULT == 1
+	PRINTFORMW 大概是偶然出去了吧
+	PRINTFORMW %ANAME(MASTER)%离开了
+	KDVAR:对象:慧音_うたたね发见 = 1
+	RETURN 1
+ENDIF
+
+PRINTFORMW 惊讶地一看，发现%ANAME(对象)%正趴在桌子上。
+PRINTFORMW 看来工作中打瞌睡了.
+;SHOW_IMAGE ai_k26_e1_1
+CALL SHOW_IMAGE("ai_k26_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL ASK_MULTI("叫醒", "盖上毛毯", "离开")
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORMW 轻轻地摇了摇%ANAME(对象)%
+		PRINTFORMW 「嗯.。嗯.。？哇，啊、%ANAME(MASTER)%か……」
+		PRINTFORMW 「我.。我打瞌睡了吗？被你看到了真是有点害羞」
+		PRINTFORMW 「稍微睡一会，头脑也变得清醒了。剩下的工作很快就做完了」
+		PRINTFORMW %PRONOUN(对象)%羞答答地回去工作了……
+		CFLAG:对象:好感度 += 50
+	CASE 1
+		PRINTFORMW 大概是累了吧。也不好叫醒她
+		PRINTFORMW 给她盖上了毯子，之后就离开了……
+		CFLAG:对象:好感度 += 100
+	CASE 2
+		PRINTFORMW 大概是累了吧。也不好叫醒她
+		PRINTFORMW 静静关上了门，悄悄离开了……
+ENDSELECT
+
+KDVAR:对象:慧音_うたたね发见 = 1
+
+RETURN 1

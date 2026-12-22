@@ -1,0 +1,159 @@
+﻿@KOJO_DAILY_K36_DRUG_ADDICTION_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	SETBIT LOCAL,EVENT_TAG_强奸
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K36_DRUG_ADDICTION_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K36_DRUG_ADDICTION_DECISION(对象)
+#DIM 对象
+#DIM 小町
+
+小町 = NAME_TO_CHARA("小町")
+
+SIF CFLAG:小町:所属 != CFLAG:对象:所属
+	RETURN 0
+
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_药物中毒)
+	RETURN 0
+
+SIF KDVAR:对象:四季映姬_ヤク || !KDVAR:小町:小町_ヤク
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0) && CHECK_KOJO_DAILY_HAPPEN(小町, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K36_DRUG_ADDICTION_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K36_DRUG_ADDICTION(对象)
+#DIM 对象
+#DIM 小町
+KDVAR:对象:四季映姬_ヤク = 1
+小町 = NAME_TO_CHARA("小町")
+
+PRINTFORML 昏暗的街角巷尾，%ANAME(对象)%穿行于此间
+PRINTFORMW 因为发觉%ANAME(小町)%最近模样古怪，出于担心便偷偷跟了过来
+PRINTFORML 只见走在前方的%ANAME(小町)%突然停下，拐进一栋脏乱的小楼
+PRINTFORMW 似乎是家店铺，看%ANAME(小町)%熟门熟路的样子，不像偶然路过
+PRINTFORML %ANAME(对象)%在门前驻足良久，终于下定决心进去一探究竟
+PRINTFORMW ……然后，目睹了令她难以置信的景象
+PRINTFORMW 「哈啊♥　啊啊、啊、好棒、咿、哈啊、啊♥」
+PRINTFORMW 「什……！」
+PRINTFORML 一个店主模样的微胖男人，正在%ANAME(小町)%身后疯狂耸动
+PRINTFORMW 强奸现场？似乎并不是…
+PRINTFORML %ANAME(小町)%脸上的狂喜不似作伪、没有任何反抗行为，甚至还迎合地扭著腰
+PRINTFORMW 不知已经过多少次交合，%STR_BODY("身体", 小町)%上盖满了白浊……
+PRINTFORMW ……不过，再怎么说，也不至于到这种地步吧
+PRINTFORMW 正当%ANAME(对象)%思索之时，男人给%ANAME(小町)%喂下了什么
+PRINTFORMW 「啊哈啊啊♥　来了来了来了♥」
+PRINTFORML 可以断定，是某种危险的违禁药品
+PRINTFORMW 信赖的部下被毒品控制了！%ANAME(对象)%怒不可遏，当即冲入店内
+PRINTFORMW 「那边的先生，请立刻停止你的犯罪行为，举起手来！」
+PRINTFORML 面对阎魔的强势入场，男人却根本不把她当回事一样……依然我行我素地活塞运动着
+PRINTFORMW %STR_BODY("膣", 小町)%被鸡巴抽插得气喘吁吁的%ANAME(小町)%，注意到%ANAME(对象)%到来后
+PRINTFORML 「哈啊♥　这不是四季大人么，您怎么也到这儿来了、啊♥」
+PRINTFORML 「四季大人您是不是、也想尝尝、边嗑药边做爱的滋味呀♥」
+PRINTFORMW 「店主老爷他技术可好了，包您满意哦、噢噢噢噢♥」
+PRINTFORML 时不时夹杂几声浪叫，%ANAME(小町)%断断续续地说着南辕北辙的话题
+PRINTFORMW 事情的严重性超出想象。别的暂且不管，当务之急是要把%ANAME(小町)%从这个男人手里救出来！
+PRINTFORML 「不。小町，我是来带你回去的」
+PRINTFORMW 「那边的先生，你若是识相的话，就快放开我的部下，然后保证不会再有下――唔咕」
+PRINTFORML 话语戛然而止，嘴被什么东西堵住了
+;SHOW_IMAGE ai_k36_e2_1
+CALL SHOW_IMAGE("ai_k36_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 眼前的男人仍停留在原地，代为行动的是%ANAME(小町)%，用她的双唇
+PRINTFORMW 某种液体灌入口中，来不及思考地吞了下去。那究竟是什么？%ANAME(对象)%在咽下的瞬间明白了
+PRINTFORMW 「咔啊、哈――啊、啊啊……！」
+PRINTFORML 「哼哼，感觉如何啊四季大人，老爷的药，够劲吧？」
+PRINTFORMW 「一下子就欲火焚身了是吧？来，让我帮您脱了这些碍事的衣服」
+PRINTFORML 就好像从身体内部被引爆了，果然是货真价实的不法药品
+PRINTFORML 手脚无力，只能眼睁睁看着%ANAME(小町)%一步步逼近
+PRINTFORMW 赤裸的胴体，在汗水映衬下，泛起艳丽的色泽，令%ANAME(对象)%不由得晃了神
+PRINTFORML ……衣衫褪尽，远处旁观的男人露出了猥琐的笑容
+PRINTFORML %STR_BODY("胸：爱抚", 对象)%、%STR_BODY("腰", 对象)%、%STR_BODY("阴唇", 对象)%皆暴露在空气中，被那咸湿的视线刺得发疼
+PRINTFORMW 甘甜的蜜汁从体内不断渗出，%STR_BODY("膣", 对象)%散发着诱人的潮气
+PRINTFORMW 「哈、啊、啊啊――啊……♥」
+PRINTFORML 男人用手指向他自己的股间，做出示意。%ANAME(对象)%一眼望去，那根刚从%ANAME(小町)%身体里拔出的鸡巴一下子占据了她视野的全部
+PRINTFORMW 大！粗！硬！棍上还残存着上一位体内留下的未干涸爱液，这根污秽之物牢牢抓住了%ANAME(对象)%的目光与心神
+PRINTFORML 「啊哈哈，四季大人，您是不是也想尝尝这根玩意的好？」
+PRINTFORMW 「这样才对嘛，四季大人，放下成见，来和我一起享受它的美妙吧！」
+PRINTFORMW 「不、这是错误的、不要、放开我啊……！」
+;SHOW_IMAGE ai_k36_e2_2
+CALL SHOW_IMAGE("ai_k36_e2_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML %ANAME(对象)%被%ANAME(小町)%按得死死，双腿间的角度也被拉开到了极限
+PRINTFORMW 受%ANAME(小町)%盛情邀请的男人，把鸡巴对准%ANAME(对象)%湿润的阴唇，压下身躯
+PRINTFORMW 「啊、不行、不可以、啊、啊、啊啊啊啊啊啊啊啊啊♥」
+PRINTFORML 一口气捅到底。痛楚？根本谈不上，席卷一切的快感潮流轰击著全身每一处角落
+PRINTFORMW 这，就是药物作用下的性爱――忘记了自己正在被强奸的事实，%ANAME(对象)%的意识在极乐中逐渐迷失……
+
+FOR LOCAL, 0, 5
+	CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 接吻, 口淫, 药物依存, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, CFLAG减少", GET_SPERM_ID("卖人"), @"卖人の\@RAND:2 ? 肉棒 # 唇\@", "卖人", "", "轮奸")
+	CALL FUCK(小町, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 接吻, 口淫, 药物依存, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, CFLAG减少", GET_SPERM_ID("卖人"), @"卖人の\@RAND:2 ? 肉棒 # 唇\@", "卖人", "", "轮奸")
+NEXT
+
+;SHOW_IMAGE ai_k36_e2_4
+CALL SHOW_IMAGE("ai_k36_e2_4", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「啊嗯♥　啊、哈、啊啊、来了♥　直接射在里面、啊、哈、太强了♥」
+PRINTFORMW 「哈啊、老爷～，人家帮您把鸡巴舔干净，接下来也照顾下人家嘛、嗯唔♥　啾噜、嗯姆♥」
+PRINTFORMW ……至此，已有半日
+PRINTFORML 发・颜・口・胸・腹・以及两穴，浑身无处不覆盖着一层厚厚的白浊
+PRINTFORML 看来即便是阎魔也无法在药物与性的双重毒害下维持理智呢
+PRINTFORMW 事到如今，要问她的子宫内已容纳了多少股精液，完全是无法计量了
+PRINTFORMW 拔出插在上司体内的鸡巴，%ANAME(小町)%边砸吧著嘴边为它清理
+PRINTFORMW 而躺在一旁的%ANAME(对象)%，也不打算让已接纳无数精子的%STR_BODY("膣：处女确认：时间经过", 对象)%闲下来，立刻插入自己的手指翻搅，回味悠长
+PRINTFORML 见身下的两只雌兽学会了顺从，男人又掏出了全新的药来
+PRINTFORMW 几乎在同时，两人都打了个激灵，伸长手臂争相乞求
+PRINTFORML 能否拥有它，取决于你们的行动――话音未落，两人便急不可耐地把手、嘴、双乳，把贞操、把一切都用作侍奉，把全身心都献给男人
+PRINTFORMW 怎么看都不过是两个人尽可夫的毒瘾患者罢了。「严苛的阎魔」与「随性的死神」，已是再也回不去的曾经……
+
+CALL COLOR_PRINTW(@"%ANAME(小町)%获得了＜淫乱＞", カラー_警告)
+CALL COLOR_PRINTW(@"%ANAME(对象)%获得了＜淫乱＞", カラー_警告)
+CALL COLOR_PRINTW(@"%ANAME(对象)%获得了＜药物中毒＞", カラー_警告)
+CALL COLOR_PRINTW(@"%ANAME(对象)%扔掉了贞操", カラー_警告)
+
+SETBIT TALENT:小町:淫乱系, 素质_淫乱_淫乱
+SETBIT TALENT:对象:淫乱系, 素质_淫乱_淫乱
+SETBIT TALENT:对象:淫乱系, 素质_淫乱_药物中毒
+TALENT:对象:坚强 = 0
+TALENT:对象:孤高 = 0
+TALENT:对象:自制心 = 0
+TALENT:对象:冷漠 = 0
+TALENT:对象:保守的 = 0
+TALENT:对象:难以越过的底线 = 0
+TALENT:对象:贞操观念 = 0
+TALENT:对象:否定快感 = 0
+TALENT:对象:自尊心高 = 0
+TALENT:对象:自尊心低 = 1
+TALENT:对象:不在乎贞操 = 1
+TALENT:对象:解放 = 1
+TALENT:对象:接受快感 = 1
+TALENT:对象:倒错的 = 1
+TALENT:对象:容易中毒 = 1
+TALENT:对象:チョロイン = 1

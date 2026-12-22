@@ -1,0 +1,104 @@
+﻿;-------------------------------------------------
+;势力历史结算（E-ENT-05）
+;每回合尾部记一次：首见建立回合、最近更新回合、八项峰值及达成回合。
+;峰值只升不降；回合序号用 势力_历史_回合，不用 DAY（DAY 是日期）。
+;槽义见 SLG_VARIABLE_Diplomacy.ERH 的 势力_历史。
+;-------------------------------------------------
+@势力_历史_回合结算
+#DIM 势力
+#DIM 城
+#DIM 主
+#DIM 槽
+#DIM 建筑, MAX_COUNTRY
+#DIM 贡金
+
+;建筑数一次扫完全图（不走 势力详细_建筑合计，避免每国重复扫城）
+VARSET 建筑, 0
+FOR 城, 1, MAX_CITY
+	主 = CITY_OWNER:(城)
+	IF !INRANGE(主, 1, MAX_COUNTRY - 1) || CITY_TYPE:(城) != 0
+		CONTINUE
+	ENDIF
+	FOR 槽, 0, MAX_BUILDING_SLOT_NUM
+		SIF CITY_BUILDING:(城):(槽) > 0
+			建筑:(主) ++
+	NEXT
+NEXT
+
+势力_历史_回合 += 1
+FOR 势力, 1, MAX_COUNTRY
+	IF !IS_COUNTRY(势力)
+		CONTINUE
+	ENDIF
+	IF 势力_历史:(势力):(0) == 0
+		势力_历史:(势力):(0) = 势力_历史_回合
+	ENDIF
+	势力_历史:(势力):(1) = 势力_历史_回合
+
+	;本回合贡金 = 累计贡金（29）的增量，用来做 8 号峰值
+	贡金 = 势力_历史:(势力):(29) - 势力_历史:(势力):(44)
+	势力_历史:(势力):(44) = 势力_历史:(势力):(29)
+	;收入：沿用上回税额表（回合结算前由税收流程写好）
+	CALL 势力_历史_累计(势力, 24, 上回税额:(势力))
+
+	CALL 势力_历史_峰值(势力, 2, GET_OWN_CITY(势力))
+	CALL 势力_历史_峰值(势力, 3, GET_COMMANDER_NUM(势力))
+	CALL 势力_历史_峰值(势力, 4, GET_SUM_ECONOMY(势力))
+	CALL 势力_历史_峰值(势力, 5, 建筑:(势力))
+	CALL 势力_历史_峰值(势力, 6, GET_SUM_SOLDIER(势力))
+	CALL 势力_历史_峰值(势力, 7, MONEY:(势力))
+	CALL 势力_历史_峰值(势力, 8, 贡金)
+	CALL 势力_历史_峰值(势力, 9, GET_UNIT_NUM(势力))
+NEXT
+RETURN
+
+;首次读屏时补一次快照（旧档没有历史表；也让新档不必等到回合结束才显示）
+@势力_历史_懒初始化(势力)
+#DIM 势力
+
+IF !IS_COUNTRY(势力)
+	RETURN 0
+ENDIF
+IF 势力_历史:(势力):(0) > 0
+	RETURN 0
+ENDIF
+IF 势力_历史_回合 < 1
+	势力_历史_回合 = 1
+ENDIF
+势力_历史:(势力):(0) = 势力_历史_回合
+势力_历史:(势力):(1) = 势力_历史_回合
+CALL 势力_历史_峰值(势力, 2, GET_OWN_CITY(势力))
+CALL 势力_历史_峰值(势力, 3, GET_COMMANDER_NUM(势力))
+CALL 势力_历史_峰值(势力, 4, GET_SUM_ECONOMY(势力))
+CALL 势力_历史_峰值(势力, 5, 势力详细_建筑合计(势力))
+CALL 势力_历史_峰值(势力, 6, GET_SUM_SOLDIER(势力))
+CALL 势力_历史_峰值(势力, 7, MONEY:(势力))
+CALL 势力_历史_峰值(势力, 9, GET_UNIT_NUM(势力))
+RETURN 1
+
+;峰值槽 槽，达成回合记在 槽+8
+@势力_历史_峰值(势力, 槽, 值)
+#DIM 势力
+#DIM 槽
+#DIM 值
+
+IF !INRANGE(势力, 1, MAX_COUNTRY - 1)
+	RETURN 0
+ENDIF
+IF 值 > 势力_历史:(势力):(槽)
+	势力_历史:(势力):(槽) = 值
+	势力_历史:(势力):(槽 + 8) = 势力_历史_回合
+ENDIF
+RETURN 1
+
+;累计槽：20..31
+@势力_历史_累计(势力, 槽, 量)
+#DIM 势力
+#DIM 槽
+#DIM 量
+
+IF !INRANGE(势力, 1, MAX_COUNTRY - 1) || !INRANGE(槽, 20, 44)
+	RETURN 0
+ENDIF
+势力_历史:(势力):(槽) += 量
+RETURN 1

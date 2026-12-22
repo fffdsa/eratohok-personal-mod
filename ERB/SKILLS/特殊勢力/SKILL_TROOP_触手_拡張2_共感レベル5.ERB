@@ -1,0 +1,88 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_10202_TROOP_3_EXIST
+RETURN 1
+
+@SKILL_10202_TROOP_3_NAME
+RESULTS = 共感等级5
+
+;レベルは1-5まで
+@SKILL_10202_TROOP_3_LEVEL
+RETURN 5
+
+;对象选择
+@SKILL_10202_TROOP_3_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+
+;发动判定
+@SKILL_10202_TROOP_3_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_10202_TROOP_3_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+
+;效果をここに记述
+@SKILL_10202_TROOP_3_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML 对对方的心理了如指掌，攻击力・防御力大幅度上升！
+TIMES BATTLE_ATK:发动侧, 1.20
+TIMES BATTLE_DEF:发动侧, 1.20
+
+@SKILL_10202_TROOP_3_EXPLANATION
+RESULTS = 自己部队的攻击力・防御力大幅度上升
+
+@SKILL_10202_TROOP_3_NO_LEARN_INIT
+@SKILL_10202_TROOP_3_CANT_LEARN_FROM_SHOP
+
+@SKILL_10202_TROOP_3_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1000

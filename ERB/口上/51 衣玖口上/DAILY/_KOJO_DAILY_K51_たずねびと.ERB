@@ -1,0 +1,114 @@
+﻿@KOJO_DAILY_K51_WHERE_IS_TENSHI_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K51_WHERE_IS_TENSHI_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K51_WHERE_IS_TENSHI_DECISION(对象)
+#DIM 对象
+#DIM 天子
+天子 = NAME_TO_CHARA("天子")
+
+;发生济みなら驮目
+SIF KDVAR:对象:衣玖_たずねびと
+	RETURN 0
+
+;MASTERが天子なら驮目
+SIF MASTER == 天子
+	RETURN 0
+
+;自分の势力の捕虏なら驮目
+SIF CFLAG:天子:捕虏先 == CFLAG:MASTER:所属
+	RETURN 0
+
+;天子が死んでたら驮目
+SIF CFLAG:天子:特殊状态 == 特殊状态_死亡
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1) && CHECK_KOJO_DAILY_HAPPEN(天子, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K51_WHERE_IS_TENSHI_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K51_WHERE_IS_TENSHI(对象)
+#DIM 对象
+#DIM 天子
+天子 = NAME_TO_CHARA("天子")
+
+PRINTFORML 在房间工作时，%ANAME(对象)%来访问了
+;TranslatedMark 在房间工作时、%ANAME(对象)%过来拜访了
+;SHOW_IMAGE ai_k51_e1_1
+CALL SHOW_IMAGE("ai_k51_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「%ANAME(MASTER)%，其实我有个请求」
+;TranslatedMark 「%ANAME(MASTER)%さん、实はお愿いがありまして」
+PRINTFORM 「我本来被托付了照看我们家首领小姐……
+;TranslatedMark 「私が目付役をしている、总领娘样……
+CALL COLORPRINT(NAME_FORMAL(天子), カラー_注意)
+PRINTFORMW 的职责的，虽然是这样」
+;TranslatedMark のことですが」
+PRINTFORMW 「请帮我寻找%PRONOUN(天子)%，确保她在我的眼睛能看到的地方」
+;TranslatedMark 「%PRONOUN(天子)%を探し、私の目の届くところに确保していただきたいのです」
+PRINTFORML 确保是非常严格的说法
+;TranslatedMark 确保とはずいぶん物々しい言い方だ
+PRINTFORML 当问到原因时，%ANAME(对象)%的话语含糊其辞
+;TranslatedMark わけを问うと、%ANAME(对象)%は言叶を浊した
+PRINTFORML 「那个……怎么说呢，首领小姐是个非常奔放的人……」
+;TranslatedMark 「その……なんといいますか、总领娘样は非常に奔放な方でして……」
+PRINTFORMW 「放任%PRONOUN(天子)%不管的话……可以说是纠纷的根源吗」
+;TranslatedMark 「%PRONOUN(天子)%を野放しにしておくのは……トラブルの元になるといいますか」
+IF CFLAG:天子:面识
+	PRINTFORMW 确实，从%PRONOUN(天子)%的性格来看，这是很明显的……
+	;TranslatedMark 确かに、%PRONOUN(天子)%の性格を考えると、それは明らかなことだ……
+ELSE
+	PRINTFORMW 虽然和%PRONOUN(天子)%没见过面，但既然%ANAME(对象)%说到这个地步了，就应该是这样吧……
+	;TranslatedMark %PRONOUN(天子)%と面识はないが、%ANAME(对象)%がここまで言うからにはそうなのだろう……
+ENDIF
+PRINTFORMW 「当然，会有作战计划的，不会是无理的要求」
+;TranslatedMark 「もちろん、作战などもあるでしょうし、无理にとは言えません」
+PRINTFORMW 「所以，能请您考虑一下吗？」
+;TranslatedMark 「ですが、どうか考えていただけないでしょうか？」
+PRINTFORML 
+CALL ASK_YN("好的", "不行")
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORMW 「非常感谢。不用再到处低头求人了」
+		;TranslatedMark 「ありがとうございます。あちこちに头を下げにいかずに济みそうです」
+		PRINTFORMW 「那么，对不起，请多关照。我也会尽力协助的」
+		;TranslatedMark 「では、すみませんがよろしくお愿いします。私も可能な限り协力しますから」
+		PRINTFORML 恭恭敬敬地行礼，%ANAME(对象)%离开了……
+		;TranslatedMark 恭しく礼をし、%ANAME(对象)%は立ち去った……
+		KDVAR:对象:衣玖_たずねびと = 1
+	CASE 1
+		PRINTFORMW 「是吗……」
+		;TranslatedMark 「そうですか……」
+		PRINTFORMW 「没办法，首领小姐的事我自己去找，百忙之中打扰您了。」
+		;TranslatedMark 「仕方がありませんね。总领娘样のことは自分で探すことにします。お忙しいところ失礼しました」
+		PRINTFORML %ANAME(对象)%离开了……
+		;TranslatedMark %ANAME(对象)%离开了……
+		KDVAR:对象:衣玖_たずねびと = 2
+ENDSELECT
+
+RETURN 1
+

@@ -1,0 +1,48 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_NOPPERABOU_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_NOPPERABOU_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_NOPPERABOU(对象)
+#DIM 对象
+PRINTFORML 走在夜路上的%ANAME(对象)%、听到了不知从哪传来了哭声
+PRINTFORML 在河边伫立的柳树下、有一位少女蹲在那里
+PRINTFORML 是离家出走的姑娘吧、还是不要自找麻烦比较好……
+PRINTFORML 
+CALL ASK_YN("打招呼", "离去")
+
+IF RESULT == 1
+	PRINTFORML 多一事不如少一事
+	PRINTFORML 决定赶紧离开
+	RETURN 1
+ENDIF
+
+PRINTFORML 不能置之不理、%ANAME(对象)%向少女打了招呼
+PRINTFORMW ……慢慢地转过头来的少女、竟然没有脸！
+PRINTFORMW 是无面！
+
+IF LIMIT(MAXBASE:对象:气力, 1500, 2500) > RAND:3000
+	PRINTFORML %ANAME(对象)%忍住了差点就脱口而出的悲鸣
+	PRINTFORMW 对著露出正体的无面大喝一声！
+	PRINTFORML 那气势让对方感到了害怕、慌忙的逃走了……
+	CALL ICPRINT(@"%ANAME(对象)%的气力上升了<50>、变成了<{MAXBASE:对象:气力}>", "L", カラー_注意)
+ELSE
+	PRINTFORML %ANAME(对象)%因为这吓人的事情发出了悲鸣、逃走了！
+	PRINTFORMW 不小心在逃跑时摔倒在地、受伤了……
+	CALL ADD_COOLTIME(对象, 1)
+ENDIF
+
+RETURN 1

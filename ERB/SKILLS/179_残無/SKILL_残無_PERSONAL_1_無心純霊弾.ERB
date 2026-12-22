@@ -1,0 +1,89 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_179_PERSONAL_1_EXIST
+RETURN 1
+
+@SKILL_179_PERSONAL_1_NAME
+RESULTS = 无心纯灵弹
+;TranslatedMark 无心纯灵弹
+
+;レベルは1-5まで
+@SKILL_179_PERSONAL_1_LEVEL
+RETURN 4
+
+;对象选择
+@SKILL_179_PERSONAL_1_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+;部队对象
+RETURN 1
+
+;发动判定
+@SKILL_179_PERSONAL_1_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_179_PERSONAL_1_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_179_PERSONAL_1_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML 敌方部队受到了伤害！
+;TranslatedMark 敌部队にダメージ！
+CALL DECREASE_SOLDIER(对象势力, 对象部队, RAND(100, 1500), 1)
+
+@SKILL_179_PERSONAL_1_EXPLANATION
+RESULTS = 技能发动时，敌方部队兵力随机减少100~1499人。
+;TranslatedMark 敌部队に100から1500のダメージ。
+
+
+
+
+@SKILL_179_PERSONAL_1_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 200

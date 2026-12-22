@@ -1,0 +1,34 @@
+﻿[SKIPSTART]
+DEBUG.ERB
+=========
+概要
+----
+　eratohoKマップ制作支援を作っていくしていく中でそれらのマップ读み込み、表示が适正に行われるかを确かめるためのシステムが必要だと思ったので作成。
+今后类似した机能がほしいと思った场合はここに突っ込んでいく。
+[SKIPEND]
+
+@DEBUGMENU()
+
+ALIGNMENT CENTER
+CALL SINGLE_DRAWLINE
+PRINTL Welcome Debug
+CALL SINGLE_DRAWLINE
+ALIGNMENT LEFT
+WHILE 1
+	CALL SINGLE_DRAWLINE
+	PRINTL DEBUG MENU
+	CALL SINGLE_DRAWLINE
+	PRINTBUTTON "0[          放弃]", 0
+	PRINTL
+	PRINTBUTTON "1[      调试地图]", 1
+	PRINTL
+	;立绘自检已挪到「数据操作」→ 16[立绘debug] → 1[立绘自检]
+	;（ERB\SYSTEM\立绘\帕秋莉立绘.ERB @立绘_调试画面）
+	INPUT
+	SELECTCASE RESULT
+		CASE 0
+			RETURN
+		CASE 1
+			CALL MAPDEBUG()
+	ENDSELECT
+WEND

@@ -1,0 +1,95 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_GROUP_SEX_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_GROUP_SEX_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_GROUP_SEX(对象)
+#DIM 对象
+
+IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORML 正走在欢乐街的路上的时候，%ANAME(对象)%被一位陌生的女人抓住了手臂
+	PRINTFORML 对方上下打量着%ANAME(对象)%的身体，问道，要不要去感受一下快乐的滋味
+	PRINTFORML 感到可疑的%ANAME(对象)%追问起她话里的意思
+	PRINTFORML 似乎在前面某个店下面有很多可爱的女孩子正在分享彼此的身体
+	PRINTFORML ……虽然话说得有些委婉，但这不管怎么想都是百合版的乱交派对啊
+	PRINTFORML 不过虽然欢乐街上什么事情都可能发生，但实在没想到大白天都会受到这种邀请……
+ELSE
+	PRINTFORML 在某条欢乐街散步的时候、有一个陌生的可疑男人靠了过来
+	PRINTFORML 然后问道、要一起去做开心的事么
+	PRINTFORML 有些在意的%ANAME(对象)%详细询问了一下
+	PRINTFORML 说是在前面的店铺下面有男女聚集在一起、在做那种事情
+	PRINTFORML ……也就是说、在召集乱交派对的参加者
+	PRINTFORML 虽然是走在欢乐街上但是没想到大白天都会收到这样的邀请……
+ENDIF
+
+PRINTL
+CALL ASK_MULTI("参加", "把他们都抓起来", "放弃")
+
+SELECTCASE RESULT
+	CASE 2
+		PRINTFORML 没有兴趣
+		PRINTFORML 摆脱\@ (CONFIG:202 == 1 && TALENT:对象:0 == 1) ? 女人 # 男人\@直接离开了
+	CASE 1
+		PRINTFORML 不能容忍这样的混账事！
+		PRINTFORML 抓住了\@ (CONFIG:202 == 1 && TALENT:对象:0 == 1) ? 女人 # 男人\@、交给了士兵
+		CALL ICPRINT("作为纲纪粛正的回礼、获得了<3000>金", "L", カラー_注意)
+	CASE 0
+		PRINTFORML 很感兴趣
+		PRINTFORMW 决定接受\@ (CONFIG:202 == 1 && TALENT:对象:0 == 1) ? 女人 # 男人\@的邀请
+		IF IS_FEMALE(对象)
+		
+			IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+				PRINTFORML 答应之后，女人兴奋地抓住了%ANAME(对象)%的肩膀，向着附近的店里走去
+				PRINTFORMW %ANAME(对象)%没有丝毫抵抗地被她推着前进，进入了某个店的地下
+				PRINTFORML
+				PRINTFORML 无数赤裸的少女交缠在一起，正互相摩擦着身体
+				PRINTFORML 音响正大声播放着暧昧的音乐，少女们火热的喘息和色情的体液碰撞声充满了整个房间
+				PRINTFORMW 浓厚女性的味道弥漫在空气中，站在门口的%ANAME(对象)%只要闻一闻，就感觉自己的身体也渐渐变得燥热起来
+				PRINTFORML 和带她进来的女人一起，几个少女立刻缠上了%ANAME(对象)%的%STR_BODY("身体", 对象)%，抚摸起她敏感带手顺带脱去了她的衣服
+				PRINTFORML 完全被点燃欲望的%ANAME(对象)%，在无数手指的刺激之下一边颤抖着身子一边成为了裸体
+				PRINTFORMW 昏暗的地下室里没有时间概念，%ANAME(对象)%和她们一起享受着肉欲的盛宴，被柔软的身体摩擦着秘部一连高潮了好几次
+				CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, 百合", "接吻丧失",0, "偶遇的女人的\@RAND:2 ? 阴唇 # 嘴唇\@", "0", "",  "乱交")
+			ELSE
+				PRINTFORML 答应之后、男人露出了下流的笑容搂住了%ANAME(对象)%的%STR_BODY("腰", 对象)%
+				PRINTFORMW %ANAME(对象)%完全没有抵抗就这样被男人带着、进入了某个店的地下
+				PRINTFORML 
+				PRINTFORML 在那里有无数赤裸的男女正在乱交
+				PRINTFORML 和大音量播放的音乐一起、在房间中回响着下流的体液声和喘息声
+				PRINTFORMW 空气中充满了男人和女人的气味、让%ANAME(对象)%感觉自己的身体也变得火热起来
+				PRINTFORML 带她进来的男人、立马抱住了%ANAME(对象)%的%STR_BODY("身体", 对象)%、一边爱抚一边脱去了彼此的衣服
+				PRINTFORML 完全性奋起来的%ANAME(对象)%、就这样扭着身体变成了裸体
+				PRINTFORMW 整个晚上%ANAME(对象)%和他们一起享受着肉欲盛宴、被无数的肉棒奉仕着内射了好几次
+				CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精", GET_SPERM_ID("偶遇的男人"), @"偶遇的男人的\@RAND:2 ? 肉棒 # 嘴唇\@", "偶遇的男人", "",  "乱交")
+			ENDIF
+			
+			PRINTFORML 
+			PRINTFORMW 完全沈迷于肉欲中的%ANAME(对象)%、离开的时候被邀请着参加下一次聚会
+		ELSE
+			PRINTFORMW 答应之后、男人露出了下流的笑容把%ANAME(对象)%带到了某个店的地下
+			PRINTFORML 
+			PRINTFORML 在那里有无数赤裸的男女正在乱交
+			PRINTFORML 和大音量播放的音乐一起、在房间中回响着下流的体液声和喘息声
+			PRINTFORMW 空气中充满了男人和女人的气味、让%ANAME(对象)%感觉自己的身体也变得火热起来
+			PRINTFORML 一位赤裸的少女抱住了%ANAME(对象)%、一边爱抚一边脱去了%ANAME(对象)%的衣服
+			PRINTFORML 完全性奋起来的%ANAME(对象)%粗暴的堵住了她的嘴唇、交缠着舌头变成了裸体
+			PRINTFORMW 整个晚上%ANAME(对象)%和她们一起享受着肉欲盛宴、被反复求欢和她们做爱了好几次
+			CALL FUCK(对象, "性技, 性交, Ｃ, 射精", "童贞丧失, 接吻丧失, Ｖ插入", 0, "行きずりの少女の唇", "", "行きずりの少女の膣", "乱交")
+			PRINTFORML 
+			PRINTFORMW 完全满足的%ANAME(对象)%、离开的时候被邀请着参加下一次聚会
+		ENDIF
+ENDSELECT
+RETURN 1
+

@@ -1,0 +1,353 @@
+﻿@EVENT_DAILY_DRUG_SEX_TAG()
+	LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_强奸
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_DRUG_SEX_RATE()
+RETURN 50
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_DRUG_SEX_DECISION()
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_DRUG_SEX_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_DRUG_SEX_SETTARGET()
+
+CALL SELECT_CHARA_RANDOM("DAILY_DRUG_SEX")
+SIF RESULT == -1
+	RETURN 0
+DAILY_TARGET:0 = RESULT
+RETURN 1
+
+@SELECT_CHARA_RANDOM_LOGIC_DAILY_DRUG_SEX(对象)
+#DIM 对象
+RETURN IS_FEMALE(对象) && CFLAG:对象:捕虏先 == 0 && !IS_COUNTRY(CFLAG:对象:所属) && (CFLAG:对象:特殊状态 == 特殊状态_放浪 || 对象 == MASTER)
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_DRUG_SEX()
+#DIM 对象
+
+对象 = DAILY_TARGET:0
+
+
+IF TALENT:对象:体格 == 体格_子供
+	PRINTFORMW 「小姑娘很可爱嘛，现在一个人吗？」
+	;TranslatedMark 「お嬢ちゃん可爱いね、今一人かな？」
+ELSE
+	PRINTFORMW 「你很可爱嘛，现在一个人吗？」
+	;TranslatedMark 「君可爱いね、今一人かい？」
+ENDIF
+PRINTFORMW %ANAME(对象)%在流浪的时候被一个青年男子搭话了
+;TranslatedMark %ANAME(对象)%が放浪中、青年に话しかけられた
+PRINTFORMW 这个男人看起来像是流氓地痞
+;TranslatedMark 身なりを见るにいかにもごろつきと言った男だ
+PRINTFORMW 警戒着听完他说的话，被对方邀请一起去做“舒服的事”
+;TranslatedMark 警戒しながら话を闻くと、一绪に“良い事”をしないかという诱いだった
+PRINTFORMW 男子在邀请%ANAME(对象)%的同时露出了怀里的小包
+;TranslatedMark 男は彼女を诱いながら懐から小さな包みを见せる
+PRINTFORMW 看起来是麻药
+;TranslatedMark 麻药の样だ
+IF CFLAG:对象:药物依存 >= 60
+	PRINTFORMW 看到麻药的%ANAME(对象)%毫不犹豫地点了头
+	;TranslatedMark それを见た%ANAME(对象)%は一も二も无くコクコクと颔いた
+	PRINTFORMW 那双眼睛中充满了期待，秘所已经湿润了起来
+	;TranslatedMark その目は药への期待に满ちており、秘所はすでに濡れだしていた
+	PRINTFORMW 男子将%ANAME(对象)%抱进了附近的建筑物中
+	;TranslatedMark 男は%ANAME(对象)%を抱きながら近くの建物の中に入って行った
+ELSEIF 对象 == MASTER
+	PRINTFORMW 怎么办呢?
+	;TranslatedMark どうしよう？
+	CALL ASK_YN("跟着去", "拒绝")
+	IF RESULT == 0
+		PRINTFORMW 尽管了解其中的风险，但还是好奇心更胜一筹
+		;TranslatedMark 危ないとわかっていたが、好奇心の方が胜った
+		PRINTFORMW %ANAME(对象)%接受了男子的邀请
+		;TranslatedMark %ANAME(对象)%は男の诱いに乘ることにした
+		PRINTFORMW 男子赶紧把%ANAME(对象)%抱进了附近的建筑物中
+		;TranslatedMark 男は早速%ANAME(对象)%を抱きながら近くの建物の中に入って行った
+	ELSE
+		PRINTFORMW 不能做这么危险的事
+		;TranslatedMark そんな危ない真似は出来ない
+		PRINTFORMW %ANAME(对象)%拒绝男子的邀请后离开了这里
+		;TranslatedMark %ANAME(对象)%は男の诱いを断り立ち去った
+		SIF RAND:2 == 0
+			RETURN 1
+		PRINTFORMW 但是他固执地贴了上来
+		;TranslatedMark しかし彼はしつこくついてきた
+		PRINTFORMW 正要对贴住自己的男子发火时，突然脖子被什么刺了一下
+		;TranslatedMark 驯れ驯れしく体を寄せてくる男にいい加减怒ろうとした时、首筋に何かを刺された
+		PRINTFORMW %ANAME(对象)%条件反射地将他推开，怒斥男子干了什么
+		;TranslatedMark %ANAME(对象)%は反射的に払いのけ、何をしたのかと男を怒鸣りつける
+		PRINTFORMW 但是下一刻自己的视野就扭曲了，身体里似乎有什幺正在涌出
+		;TranslatedMark しかし次第に视界が歪みだし、身体の奥から何かがこみ上げてきた
+		PRINTFORMW 男子一边淫笑一边看着身体颤抖的%ANAME(对象)%不断流出冷汗
+		;TranslatedMark ガクガクと身体を震わせ冷や汗を流す%ANAME(对象)%を、男はニヤニヤと见つめている
+		PRINTFORMW 被注射了特制的麻药，%ANAME(对象)%已经连站都站不稳了
+		;TranslatedMark 特制の麻药を打たれてしまい、%ANAME(对象)%はもはやまともに立つこともままならない
+		PRINTFORMW 男子把想要反抗的%ANAME(对象)%紧紧抱住，带进了附近的建筑物里
+		;TranslatedMark 男はなんとか抵抗しようとする彼女を抱きながら、近くの建物の中に入って行った
+	ENDIF
+ELSE
+	LOCAL = RAND:10
+	SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_淫乱) == 1 || GETBIT(TALENT:对象:淫乱系, 素质_淫乱_精液便女) == 1
+		LOCAL += 5
+	SIF TALENT:对象:不在乎贞操 == 1 || TALENT:对象:解放 == 1 || TALENT:对象:接受快感 == 1
+		LOCAL += 3
+	SIF TALENT:对象:好奇心 == 1 || TALENT:对象:坦率 == 1 || TALENT:对象:乐观的 == 1
+		LOCAL += 1
+	SIF TALENT:对象:贞操观念 == 1
+		LOCAL -= 5
+	SIF TALENT:对象:处女 == 1
+		LOCAL -= 4
+	SIF TALENT:对象:保守的 == 1 || TALENT:对象:难以越过的底线 == 1 || TALENT:对象:否定快感 == 1
+		LOCAL -= 3
+	SIF TALENT:对象:讨厌男人 == 1
+		LOCAL -= 2
+	SIF TALENT:对象:胆怯 == 1 || TALENT:对象:自制心 == 1
+		LOCAL -= 1
+	PRINTFORML
+	IF LOCAL >= 7
+		PRINTFORMW 尽管了解其中的风险，但还是好奇心更胜一筹
+		;TranslatedMark 危ないとわかっていたが、好奇心の方が胜った
+		PRINTFORMW %ANAME(对象)%接受了男子的邀请
+		;TranslatedMark %ANAME(对象)%は男の诱いに乘ることにした
+		PRINTFORMW 男子赶紧把%ANAME(对象)%抱进了附近的建筑物中
+		;TranslatedMark 男は早速%ANAME(对象)%を抱きながら近くの建物の中に入って行った
+	ELSE
+		PRINTFORMW 不能做这么危险的事
+		;TranslatedMark そんな危ない真似は出来ない
+		PRINTFORMW %ANAME(对象)%拒绝男子的邀请后离开了这里
+		;TranslatedMark %ANAME(对象)%は男の诱いを断り立ち去った
+		SIF RAND:2 == 0
+			RETURN 1
+		PRINTFORMW 但是他固执地贴了上来
+		;TranslatedMark しかし彼はしつこくついてきた
+		PRINTFORMW 正要对贴住自己的男子发火时，突然脖子被什么刺了一下
+		;TranslatedMark 驯れ驯れしく体を寄せてくる男にいい加减怒ろうとした时、首筋に何かを刺された
+		PRINTFORMW %ANAME(对象)%条件反射地将他推开，怒斥男子干了什么
+		;TranslatedMark %ANAME(对象)%は反射的に払いのけ、何をしたのかと男を怒鸣りつける
+		PRINTFORMW 但是下一刻自己的视野就扭曲了，身体里似乎有什幺正在涌出
+		;TranslatedMark しかし次第に视界が歪みだし、身体の奥から何かがこみ上げてきた
+		PRINTFORMW 男子一边淫笑一边看着身体颤抖的%ANAME(对象)%不断流出冷汗
+		;TranslatedMark ガクガクと身体を震わせ冷や汗を流す%ANAME(对象)%を、男はニヤニヤと见つめている
+		PRINTFORMW 被注射了特制的麻药，%ANAME(对象)%已经连站都站不稳了
+		;TranslatedMark 特制の麻药を打たれてしまい、%ANAME(对象)%はもはやまともに立つこともままならない
+		PRINTFORMW 男子把想要反抗的%ANAME(对象)%紧紧抱住，带进了附近的建筑物里
+		;TranslatedMark 男はなんとか抵抗しようとする彼女を抱きながら、近くの建物の中に入って行った
+	ENDIF
+ENDIF
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORML 昏暗的地下室里，%ANAME(对象)%在和男子交合著
+;TranslatedMark 薄暗い地下室で%ANAME(对象)%が男と交わっている
+PRINTFORMW 两人的周围堆满了使用过的药品和注射器
+;TranslatedMark 二人の周围には使用济みの药品や注射器が多数转がっている
+SELECTCASE RAND:25
+	CASE 0
+		PRINTFORML %ANAME(对象)%像骑马一样接受从下往上的冲击，娇喘著摇动自己的小蛮腰
+		;TranslatedMark %ANAME(对象)%はロデオの样に激しく下から突き上げられながら、ひぃひぃ喘いで自らも腰を振っている
+		PRINTFORML 露出阿嘿颜邋遢地吐出舌头的表情非常淫荡，精神也很恍惚
+		;TranslatedMark だらしなく舌を垂らしながらアヘ颜を晒すその表情は酷く淫らだが、同时に恍惚としている
+		PRINTFORMW 在充分接收他的精液后，%ANAME(对象)%痉挛个不停发出了不像样的娇声
+		;TranslatedMark 彼の精液をたっぷりと注ぎ込まれながら、%ANAME(对象)%は二度三度と痉挛してあられもない娇声を上げた
+	CASE 1
+		PRINTFORML 在男子的侵犯下，%ANAME(对象)%露出了下流的表情嘴里不断重复著猥琐的话语
+		;TranslatedMark 男に犯されながら%ANAME(对象)%はこの上なくだらしない颜を晒して卑猥な言叶を连呼している
+		PRINTFORMW 男子对于%ANAME(对象)%的反应很是兴奋，更加激烈地摆动腰，一直交合到了天亮
+		;TranslatedMark %ANAME(对象)%の反应を乐しむように男も激しく腰を振り续け、交わりは夜が明けるまで续いた
+	CASE 2
+		PRINTFORML 被男子按住被进行了激烈活塞运动的%ANAME(对象)%快发狂了
+		;TranslatedMark 男に压し挂かられるながら激しいピストンを受けて%ANAME(对象)%はヨガり狂っている
+		PRINTFORML 他的大肉棒不断进出，结合处两人的体液和下流的声音一起溢出
+		;TranslatedMark 彼の太いペニスが出入りする度に、结合部からは卑猥な音がと共に二人の体液が溢れ出る
+		PRINTFORMW 两人忘记了时间沉迷于性爱中，%ANAME(对象)%高潮了无数无数次
+		;TranslatedMark 二人は时间も忘れてひたすら激しいセックスに没头し、%ANAME(对象)%は何度も何度も绝顶することになった
+	CASE 3
+		PRINTFORML 每次被男子强劲的肉棒突时，%ANAME(对象)%都会颤抖著发出娇喘声
+		;TranslatedMark 男の逞しいペニスで一突きされる度に%ANAME(对象)%はだらしない喘ぎ声と共に体を跳ねさせる
+		PRINTFORML 由于麻药作用导致脑内被快乐埋没的%ANAME(对象)%垂著舌头痴痴地笑着
+		;TranslatedMark 麻药の效果で头の中が快乐で埋め尽くされている%ANAME(对象)%はだらしなく舌を垂らしながら笑っている
+		PRINTFORMW 男子毫不犹豫地进行了腔内射精，%ANAME(对象)%不仅没有抵抗而且露出恍惚的表情接受了
+		;TranslatedMark 男がためらいなく膣内射精をすると、%ANAME(对象)%も抵抗するどころか恍惚の表情でそれを受け入れた
+	CASE 4
+		PRINTFORML 男子让%ANAME(对象)%趴在地上，抓住腰激烈地用肉棒冲击著
+		;TranslatedMark 男は%ANAME(对象)%に四つん这いの格好をさせて腰を掴み、激しく肉棒をねじ込んでいる
+		PRINTFORML 子宫每次被突击的时候快乐都像洪水一样用来，%ANAME(对象)%像母狗一样喘叫着
+		;TranslatedMark 子宫を小突かれる度に快乐が洪水のように押し寄せ、%ANAME(对象)%はアヘアヘと雌犬の样に喘ぐ
+		PRINTFORMW 用身体最深处接受了男子的浊流，%ANAME(对象)%大幅度仰起身子达到了绝顶
+		;TranslatedMark 男の热い浊流を身体の奥で受け止めながら、%ANAME(对象)%は大きく背中を反らして绝顶した
+	CASE 5
+		PRINTFORML %ANAME(对象)%被他抱住不断摆动着腰，嘴里叫喊着想要更多快乐
+		;TranslatedMark %ANAME(对象)%は彼に抱きつき腰を振りながらもっともっとと快乐のおねだりをしている
+		PRINTFORML 他笑着将新药放到她的嘴边喂下，%ANAME(对象)%的头像融化了一样，因为快乐颤抖著
+		;TranslatedMark 彼が笑いながら新しい药を口移しで饮ませると、%ANAME(对象)%は头がトロケそうな快乐で体を震わせる
+		PRINTFORMW 沉迷于药物性爱的%ANAME(对象)%听从男子的吩咐用身体侍奉着他，沉溺于肉欲中
+		;TranslatedMark すっかりシャブセックスにハマった%ANAME(对象)%は男に言われるがままに奉仕し、肉欲におぼれた
+	CASE 6
+		PRINTFORML 因为麻药效果而精神恍惚的%ANAME(对象)%按照男子的吩咐用身体侍奉着他
+		;TranslatedMark 麻药ですっかり惚けてしまった%ANAME(对象)%は男に言われるがままに奉仕をしている
+		PRINTFORML 每次从男子的肉棒里榨取出精液时，都会作为奖赏被注入新的麻药，%ANAME(对象)%的身体颤抖著
+		;TranslatedMark 男のペニスから精液を榨り取る度にご褒美と称して新たな麻药を打たれ、%ANAME(对象)%は身を震わせる
+		PRINTFORMW 渐渐地，就算没有发出命令，%ANAME(对象)%也自然地摆动腰，贪图著被给予的快乐
+		;TranslatedMark 次第に命令されずとも%ANAME(对象)%は自ら腰を振りだし、与えられる快乐を贪りだした
+	CASE 7
+		PRINTFORML %ANAME(对象)%露出一副恍惚的表情，吐出灼热的突袭摆动着腰
+		;TranslatedMark %ANAME(对象)%は恍惚といった表情で热い吐息を吐きながらゆさゆさと腰を振っている
+		PRINTFORML 雌穴里被肉棒深深地刺入，从那里传来的快感让%ANAME(对象)%露出忍不住的表情喘叫
+		;TranslatedMark 雌穴には深々とペニスが突き刺さっており、そこから传わる热に%ANAME(对象)%はたまらないといった颜で喘ぐ
+		PRINTFORMW 男子的精液在最深处吐出的同时，%ANAME(对象)%也全身痉挛达到了绝顶
+		;TranslatedMark やがて男の精液を最奥に吐き出されると共に%ANAME(对象)%は全身を痉挛させながら绝顶した
+	CASE 8
+		PRINTFORML 和男子抱在一起，舌头互相纠缠沉迷在浓厚的性爱中的%ANAME(对象)%不断发出娇喘
+		;TranslatedMark 男と抱きしめあい舌を络ませながらの浓厚なセックスに%ANAME(对象)%は梦中になって喘いでいる
+		PRINTFORML 每次动腰的时候都会给腔肉带来一阵阵刺激，%ANAME(对象)%忍不住发出娇喘痉挛著绝顶了
+		;TranslatedMark 腰をくねらせる度にペニスが膣肉をゴリゴリと刺激し、%ANAME(对象)%は切なげな喘ぎ声を漏らして痉挛する
+		PRINTFORMW 被仿佛要熔化的错觉围绕，两人沉沦于寻求更深层次的快乐
+		;TranslatedMark まるでどろどろに溶けていく错觉を味わいながら、二人はより深い快乐を求めてセックスに没头した
+	CASE 9
+		PRINTFORML 以正常位的姿势不断对子宫进行着突进，%ANAME(对象)%止不住地娇喘
+		;TranslatedMark 正常位の姿势でゴツンゴツンと子宫を激しく小突かれ、%ANAME(对象)%はひたすら喘がされる
+		PRINTFORML 脑内就像电流流过一样带来压倒性的快乐，%ANAME(对象)%痉挛的同时嘴里吐出了求饶的话语
+		;TranslatedMark 脑内に电流が走るような压倒的な快乐に、%ANAME(对象)%は痉挛しながら思わず许しの言叶を吐くが
+		PRINTFORMW 男子更进一步地将肉棒插入，%ANAME(对象)%发出不像样的声音绝顶了
+		;TranslatedMark 男に更に深くへと肉棒をねじ込まれ、%ANAME(对象)%は声にならない声を上げて绝顶させられた
+	CASE 10
+		PRINTFORML 药的效果让%ANAME(对象)%腔内异常敏感，男子的肉棒每次摩擦都让她发出娇喘
+		;TranslatedMark 药の效果か%ANAME(对象)%の膣肉は异常に敏感になっており、男のペニスが擦れる度にひぃひぃ喘ぐ
+		PRINTFORML 理性被融化的%ANAME(对象)%脚缠上了他的腰，紧紧抱住渴求着播种
+		;TranslatedMark 理性がすっかり溶けた%ANAME(对象)%は两脚で彼の腰をしっかりと抱きしめながら子种を求める
+		PRINTFORMW 男子的特浓精液像是要回应%ANAME(对象)%一样吐了出来，%ANAME(对象)%发出愉悦的声音颤抖著高潮了
+		;TranslatedMark %ANAME(对象)%のおねだりに应えるように男が特浓の精液を吐き出すと、彼女は悦びの声を上げて全身を震わせた
+	CASE 11
+		PRINTFORML 被男子的强健肉棒迷住的%ANAME(对象)%紧紧抱住他不断摆动着腰
+		;TranslatedMark 男の逞しいペニスにメロメロになった%ANAME(对象)%は彼に缒り付く样にして腰を振っている
+		PRINTFORML 感受到肉棒膨胀的%ANAME(对象)%将肉棒吞到了最深处，紧紧地绷紧腔道
+		;TranslatedMark ペニスが膨れ上がるのを感じた%ANAME(对象)%は最奥までペニスを咥えこむと、ぎゅううと膣を缔め上げる
+		PRINTFORMW 男子低低地呻吟后射出了精液，%ANAME(对象)%带着欢喜的声音达到绝顶，子宫将精液一滴不剩地饮了下去
+		;TranslatedMark 男が低く呻いて射精をすると%ANAME(对象)%は欢喜の声を上げ绝顶しながら、子宫で一滴残らず饮み込んで行った
+	CASE 12
+		PRINTFORML 把屁股伸出来以背后位激烈地被摆动腰冲击著，%ANAME(对象)%颤抖著痉挛了
+		;TranslatedMark お尻を突き出す格好で背后から激しく腰を打ちつけられ、%ANAME(对象)%はビクンビクンと痉挛する
+		PRINTFORML 伴随着啪啪啪的柔肉拍打声和%ANAME(对象)%的娇声，两人不断接近著绝顶
+		;TranslatedMark ぱぁん、ぱぁんと柔肉の打ち合う音と%ANAME(对象)%の娇声がリズミカルに响く度に二人は绝顶へと升っていく
+		PRINTFORMW 很快男子达到极限射精了，%ANAME(对象)%感受到下腹部带来的灼热，大声喘叫着达到绝顶
+		;TranslatedMark やがて男が限界に达し射精すると、%ANAME(对象)%も下腹部に传わる热を感じながら一际大きく喘いで绝顶した
+	CASE 13
+		PRINTFORML 被注射麻药的%ANAME(对象)%在被男子侵犯的时候露出忍不住的表情扭动着身体
+		;TranslatedMark 麻药を打たれた%ANAME(对象)%は男に犯されながらたまらないといった表情で身体をくねらせヨガる
+		PRINTFORML 看到那淫乱的姿态，男子的兴奋无法停息，猛烈地蹂躏著%ANAME(对象)%的内部
+		;TranslatedMark その淫らな姿に男の兴奋も休まることはなく、猛烈な势いでピストンして%ANAME(对象)%の中を蹂躙する
+		PRINTFORMW 已经沦为野兽的两人，忘却了时间沉迷于充满肉欲的激烈交尾
+		;TranslatedMark もはや兽に成り下がった二人は、时间も忘れてひたすら沸き上がる肉欲のままに激しい交尾を续けた
+	CASE 14
+		PRINTFORML 感受到子宫被抽送造成的强力冲击，%ANAME(对象)%带着愉悦的表情激烈地娇喘
+		;TranslatedMark どちゅん、どちゅんと子宫に响くような荒々しい抽送に、%ANAME(对象)%は悦びの表情で激しく喘ぐ
+		PRINTFORML %ANAME(对象)%的身体完全屈服于男子的肉棒，她感觉到自己的子宫为了接受男子的种子而降下
+		;TranslatedMark %ANAME(对象)%の身体はすっかり男のペニスに屈服し、彼女は子宫が降りて男の种を孕もうとしているのを感じる
+		PRINTFORMW 即便宣言要中出射精，%ANAME(对象)%也不抵抗而是接受了子宫里的灼热浊流，带着愉悦的声音达到了绝顶
+		;TranslatedMark 膣内射精を宣言されても%ANAME(对象)%は抵抗せずに子宫で热い浊流を受け止め、悦びの声を上げて绝顶した
+	CASE 15
+		PRINTFORML 被男子在舌吻的同时爱抚秘所和乳房，%ANAME(对象)%漏出了苦闷的吐息
+		;TranslatedMark 男にうなじに舌を这わされながら秘所と乳房を爱抚され、%ANAME(对象)%は切ない吐息を漏らしている
+		PRINTFORML 对受到药的效果而子宫骚动的%ANAME(对象)%并不满足，抚摸他的肉棒催促着真正的性爱
+		;TranslatedMark 药の效果で子宫が热く疼く%ANAME(对象)%にはそれだけでは物足りず、彼のペニスを抚でながらセックスを催促する
+		PRINTFORMW 男子温柔地将她推倒把肉棒塞了进去，%ANAME(对象)%感受到至上的幸福感达到了绝顶
+		;TranslatedMark 男に优しく押し倒されてペニスをねじ込まれると、%ANAME(对象)%はこの上ない至福感を味わいながら绝顶した
+	CASE 16
+		PRINTFORML 男子以后背位的姿势将肉棒塞进了最深处，%ANAME(对象)%身体颤抖，止不住喘息
+		;TranslatedMark 后背位の格好で男のペニスで天井をこすられて%ANAME(对象)%はガクガクと震えながらだらしなく喘ぐ
+		PRINTFORML 肉棒每次进出时都会让快乐走遍全身，拼命地忍住不要倒下
+		;TranslatedMark ペニスが出入りする度にゾクゾクと身震いするような快乐が走り、倒れ込みそうになるのを必死で堪える
+		PRINTFORMW 很快男子就在%ANAME(对象)%的体内放出了种子，%ANAME(对象)%紧紧抓住床单全身颤抖著绝顶了
+		;TranslatedMark ほどなく男が%ANAME(对象)%の中に子种を放つと、彼女はシーツを掴みながら全身を震わせて绝顶した
+	CASE 17
+		PRINTFORML 被注射麻药后变得呆滞的%ANAME(对象)%被男子抱住侵犯
+		;TranslatedMark 麻药を打たれトロンとした表情になった%ANAME(对象)%は男に抱きしめられながら犯されている
+		PRINTFORML 每次子宫被突进，%ANAME(对象)%的喉中都会漏出雌性的娇声，大脑里完全被快乐埋没了
+		;TranslatedMark 子宫を突き上げられる度に%ANAME(对象)%の喉からは雌の声が漏れ、头の中が快乐で埋め尽くされていく
+		PRINTFORMW 很快就变成%ANAME(对象)%自己在艳丽地摆动腰，随着男子射精，喘叫着一起达到了绝顶
+		;TranslatedMark 次第に%ANAME(对象)%の方も艳めかしく腰をくねらせだし、男の射精と共に大きく喘いで绝顶した
+	CASE 18
+		PRINTFORML 因为药的效果而幸福的%ANAME(对象)%流着口水在男子的身上激烈地乱舞
+		;TranslatedMark 药の效果で昂ぶった%ANAME(对象)%はよだれを垂らしながら男の上で激しく乱れている
+		PRINTFORML 每次肉棒挖掘腔肉的时候都会带来麻痹一样的快感，%ANAME(对象)%更激烈地继续摆动腰
+		;TranslatedMark ペニスに膣肉を抉られる度に痹れるような快乐が走り、%ANAME(对象)%はより激しく腰を振り续ける
+		PRINTFORMW 完全成为性爱的俘虏的%ANAME(对象)%随着男子射精，发出不像样的娇声达到了绝顶
+		;TranslatedMark すっかりセックスの虏になった%ANAME(对象)%は男に射精されながらあられもなく娇声を上げて绝顶した
+	CASE 19
+		PRINTFORML %ANAME(对象)%一边和男子面对面舌吻，一边让肉棒深深地突刺自己
+		;TranslatedMark %ANAME(对象)%は男と向かい合い舌を络ませながら、ペニスを深々と突き刺されている
+		PRINTFORML 陷入全身燃烧的错觉的%ANAME(对象)%，在男子的肉棒冲击和爱抚下发出不像样的娇声扭动着身体
+		;TranslatedMark 全身が燃え上がるような感觉に陷った%ANAME(对象)%は、男のペニスや爱抚全てにだらしなく喘ぎ身をくねらせる
+		PRINTFORMW 被狠狠地咬了一口乳头后，%ANAME(对象)%发出从所未有的叫声达到了绝顶
+		;TranslatedMark 痛いほどに起った乳首を甘噛みされると、%ANAME(对象)%は声にならない声を上げながら绝顶した
+	CASE 20
+		PRINTFORML 因为媚药而变得敏感的%ANAME(对象)%每次被男子的手指抚摸肌肤都会颤抖著漏出甜美的吐息
+		;TranslatedMark 媚药で敏感になった%ANAME(对象)%は男の指が肌を抚でる度に甘い吐息を漏らしてビクビクと震える
+		PRINTFORML 腔肉也变得黏黏糊糊，男子的肉棒被突然夹紧，忍不住在腔内直接中出了
+		;TranslatedMark 膣肉もトロトロになっており、男のペニスをぎゅっぎゅと缔め付け男はたまらず膣内射精をしてしまう
+		PRINTFORMW 子宫内传来的压倒性的灼热让%ANAME(对象)%的大脑被快乐染上，发出幸福的声音达到了顶点
+		;TranslatedMark 子宫に传わる压倒的な热量に%ANAME(对象)%は头の中が快乐で染め上がり、幸せそうな声を出してアクメに达した
+	CASE 21
+		PRINTFORML %ANAME(对象)%被软绵绵的感觉宝威，像狗一样流着口水被他抱住
+		;TranslatedMark %ANAME(对象)%はふわふわとした感觉に包まれて犬の样にだらしなく涎を垂らして彼にしがみ付いている
+		PRINTFORML 男子缓缓地摆动腰部让肉棒进出时，%ANAME(对象)%漏出撒娇一样的喘娇声痉挛了
+		;TranslatedMark 男が缓やかに腰を动かし、ペニスを出し入れする度に、%ANAME(对象)%は甘える样な喘ぎ声を漏らし痉挛する
+		PRINTFORMW 一边舌吻一边接受男子的种子，%ANAME(对象)%感受到作为雌性的快乐高潮了无数次
+		;TranslatedMark 舌を络ませながら男の子种を受け止め、%ANAME(对象)%は雌の喜びを感じながら何度も何度もアクメに达した
+	CASE 22
+		PRINTFORML %ANAME(对象)%以被男子压住的姿势一边接吻一边被侵犯，忍不住漏出了难过的声音
+		;TranslatedMark %ANAME(对象)%は男に覆いかぶさられる格好で犯されキスをしながら切なげな声を漏らしている
+		PRINTFORML 随着温柔的活塞男子用力吸著舌头，她的视野里一片白茫茫，子宫感到很疼痛
+		;TranslatedMark 优しいピストンと共に男に舌を强く吸われると目の前がチカチカと光り子宫がきゅんきゅん疼いてしまう
+		PRINTFORMW 感受到肉棒膨胀的%ANAME(对象)%两脚缠上了他的腰，感受着腔内中出达到了高潮
+		;TranslatedMark ペニスが膨れ上がるのを感じた%ANAME(对象)%は两脚で彼の腰にぎゅっとしがみ付き、膣内射精を受けながら绝顶した
+	CASE 23
+		PRINTFORML %ANAME(对象)%带着不像样的表情披头散发地跨在男子的身上大幅度摆动腰
+		;TranslatedMark %ANAME(对象)%はだらしない表情で男に跨り发を振り乱し娇声を上げながら大きく腰を振っている
+		PRINTFORML 因为药而变得常时绝顶的%ANAME(对象)%腔内被肉棒摩擦时翻着白眼发狂了
+		;TranslatedMark 药で常时绝顶状态になっている%ANAME(对象)%はペニスが膣内をこする度に目を白黑させて发狂した样にヨガる
+		PRINTFORMW 持续整晚的性爱结束，天亮起来的时候，%ANAME(对象)%被男子抱在怀里露出一副恍惚的表情
+		;TranslatedMark 夜通し续いたセックスが终わり夜が明ける顷には、男の腕に抱かれながら恍惚の表情で横たわる彼女の姿があった
+	CASE 24
+		PRINTFORML 嘟噜噜噜！随着男子精液释放的声音，%ANAME(对象)%发出喜悦的娇喘达到了顶点
+		;TranslatedMark びゅるるる！と势いよく男の精液を放たれ%ANAME(对象)%は喜悦の声を上げてアクメに达する
+		PRINTFORML 药的效果让%ANAME(对象)%的身体比平时更佳敏感，迷乱于被注入体内的灼热感觉
+		;TranslatedMark 药により%ANAME(对象)%の身体はこの上なく敏感になっており、胎内に注がれる灼热の感觉にひたすら身闷える
+		PRINTFORMW 男子将肉棒拔出后，从痉挛的雌穴中溢出了好几发被释放的精液
+		;TranslatedMark 男がペニスを引き拔くと、痉挛する雌穴からは既に何发も放たれ收まりきらなくなった精液がごぽっと溢れ出た
+ENDSELECT
+CALL FUCK_GANGBANG(对象, GET_SPERM_ID("地痞"), @"暴徒的\@ RAND:2 ? 阴茎 # 唇\@", "暴徒")
+CFLAG:对象:药物依存 += RAND(40, 80)
+PRINTFORML
+PRINTFORML %ANAME(对象)%在和男子告别后也忘不了性爱带来的快感
+;TranslatedMark %ANAME(对象)%は男と别れた后もシャブセックスの快感を忘れられず
+PRINTFORMW 无意识地一边揉弄股间一边考虑下一次见面
+;TranslatedMark 无意识に股间を弄りながらまた会いに来たいと考えていた
+RETURN 1

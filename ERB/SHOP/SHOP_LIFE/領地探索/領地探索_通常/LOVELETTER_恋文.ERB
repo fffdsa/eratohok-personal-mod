@@ -1,0 +1,73 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_LOVELETTER_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_LOVELETTER_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_LOVELETTER(对象)
+#DIM 对象
+PRINTFORMW 在街上散步的时候、突然有一位\@ (IS_MALE(对象) == 1 || (HAS_PENIS(对象) && RAND:2) ||(CONFIG:202 == 1 && TALENT:对象:0 == 1)) ? 女性 # 男性 \@出现在了%ANAME(对象)%的面前
+PRINTFORML 向着不知何事的%ANAME(对象)%、递出了一封信
+PRINTFORMW 似乎是一封情书
+PRINTFORMW 对方的脸一片通红……
+PRINTFORML 
+CALL ASK_MULTI("姑且收下", "拒绝", "带去旅馆")
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 因为太过突然了不能马上做出回答、姑且先收下吧
+		PRINTFORMW 这么传达之后、\@ (IS_MALE(对象) == 1 || (HAS_PENIS(对象) && RAND:2) ||(CONFIG:202 == 1 && TALENT:对象:0 == 1)) ? 她 # 他 \@轻轻点头迅速离开了
+	CASE 1
+		PRINTFORML 虽然很遗憾但是我不能收下
+		PRINTFORMW 这么传达之后、\@ (IS_MALE(对象) == 1 || (HAS_PENIS(对象) && RAND:2) ||(CONFIG:202 == 1 && TALENT:对象:0 == 1)) ? 她 # 他 \@垂头丧气的离开了
+	CASE 2
+		PRINTFORML 读了情书的%ANAME(对象)%、向对方传达道不了解彼此的话是无法交往的
+		PRINTFORMW 对正想着怎么办才好、有些茫然的\@ (IS_MALE(对象) == 1 || (HAS_PENIS(对象) && RAND:2) ||(CONFIG:202 == 1 && TALENT:对象:0 == 1)) ? 她 # 他 \@、提议互相了解一下
+		PRINTFORMW 察觉到这话是什么意思的\@ (IS_MALE(对象) == 1 || (HAS_PENIS(对象) && RAND:2) ||(CONFIG:202 == 1 && TALENT:对象:0 == 1)) ? 她 # 他 \@、红著脸被%ANAME(对象)%带进了旅馆……
+		PRINTFORMW
+		IF IS_MALE(对象)
+			PRINTFORMW 她的身体柔软又有弹性、非常符合%ANAME(对象)%的喜好
+			PRINTFORMW 虽然是处女但是感度也很好、可爱的身体扭动弹起让人大饱眼福
+			PRINTFORMW 撒娇般紧紧缠上来的少女、完全记住了%ANAME(对象)%的存在……
+			CALL FUCK(对象, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "偶遇的女性的嘴唇", "", "偶遇的女性的膣穴", "和奸")
+			
+		ELSEIF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORML 刚一脱好衣服，她就依偎到了%ANAME(对象)%的怀里
+			PRINTFORML 好像还对这种事有一点恐惧，少女满脸通红地微微颤抖着
+			PRINTFORMW 从身后轻轻抱住她，%ANAME(对象)%在少女耳边呢喃着安抚的话语
+			PRINTFORM 感受着压在后背上的
+			IF TALENT:对象:胸围尺寸 == -2 || TALENT:对象:胸围尺寸 == -1
+				PRINTFORM 两粒硬邦邦的突起
+			ELSE
+				PRINTFORM 两团软绵绵的存在
+			ENDIF
+			PRINTFORML ，少女的身体由于不同的原因也染上了红色
+			PRINTFORML 二人热情地交换唾液，%ANAME(对象)%的指甲轻轻摩擦着少女娇嫩的处女膜，透明的爱液渐渐流出，打湿了洁白的床单
+			PRINTFORML 偶尔欺负一下少女的阴蒂，触电般的快感令她在%ANAME(对象)%怀中不断扭动着
+			PRINTFORML 随后，少女的身体突然一阵紧绷，升调的呻吟标志着她已经达到了高潮
+			PRINTFORMW 抚摸着怀中筋疲力尽的少女的头，%ANAME(对象)%温柔地向她承诺，下一次是她的回合……
+			CALL FUCK(对象, "性技, 性交, Ｃ, Ｂ, Ｍ, 接吻, 百合, 奉仕", "接吻丧失", 0, "仰慕者的少女的嘴唇", "", "", "和奸")
+			
+		ELSE
+			PRINTFORMW 难道是没怎么做过这种事么、他的性技非常拙劣
+			PRINTFORMW 但是那充满爱慕之心的热情的腰部动作、缠住了%ANAME(对象)%
+			PRINTFORMW %ANAME(对象)%引领着他在不知不觉中登上了绝顶、在被膣内射精的同时自己也高潮了……
+			CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("偶遇的男人"), "偶遇的男人的嘴唇", "偶遇的男人", "", "和奸")
+		ENDIF
+		PRINTFORML 
+		PRINTFORMW 约好再会之后、和\@ (IS_MALE(对象) == 1 || (HAS_PENIS(对象) && RAND:2) ||(CONFIG:202 == 1 && TALENT:对象:0 == 1)) ? 她 # 他 \@分别了
+ENDSELECT
+
+RETURN 1

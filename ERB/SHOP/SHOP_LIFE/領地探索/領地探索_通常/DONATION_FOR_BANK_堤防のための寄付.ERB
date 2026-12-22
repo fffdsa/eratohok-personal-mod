@@ -1,0 +1,59 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_DONATION_FOR_BANK_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_DONATION_FOR_BANK_DECISION(对象)
+#DIM 对象
+RETURN IS_COUNTRY(CFLAG:对象:所属)
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_DONATION_FOR_BANK(对象)
+#DIM 对象
+#DIM 对象都市
+
+CALL DAILY_EVENT_RAND_CITYSELECT(0)
+对象都市 = RESULT
+SIF 对象都市 < 0
+	RETURN 0
+PRINTFORML 在%CITY_NAME:对象都市%散步之时、遇到了因为河川的泛滥而困扰的村子
+PRINTFORML 制作堤防或许可以帮到村子、但是不一定会成功
+PRINTL
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "政治"))
+CALL ASK_MULTI_JUDGE("花5000金制作堤防", MONEY >= 5000, "不管",1)
+
+IF RESULT == 1
+	PRINTFORML 不好意思现在舍不得
+	PRINTFORMW 什么都不说直接离开了村子
+	RETURN 1
+ENDIF
+
+PRINTFORML 不是吝啬的时候
+PRINTFORMW %ANAME(对象)%立刻叫来了技术人员、打算制作堤防
+CALL COLOR_PRINTW("支付了5000金", カラー_注意)
+;MONEY -= 5000
+CALL ADD_MONEY(-1*(5000))
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF LIMIT(ABL:对象:政治, 50, 100) > RAND:100
+	PRINTFORML 成功了！
+	PRINTFORMW 顺利的完成了坚固的堤防
+	CITY_GUARD:对象都市 += 15
+	PRINTFORMW 被村民们感谢了
+	CALL ICPRINT(@"%CITY_NAME:对象都市%的防卫率上升了<15>、变成了<{CITY_GUARD:对象都市}>", "W", カラー_注意)
+ELSE
+	PRINTFORML 失败了！
+	PRINTFORML 没有成功的完成堤防
+	PRINTFORMW 像是在逃避领民们一般气馁的离开了
+ENDIF
+RETURN 1
+

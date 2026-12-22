@@ -1,0 +1,76 @@
+﻿@KOJO_DAILY_K98_DESCENDANT_OF_LILIPUT_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K98_DESCENDANT_OF_LILIPUT_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K98_DESCENDANT_OF_LILIPUT_DECISION(对象)
+#DIM 对象
+#DIM 正邪
+
+正邪 = NAME_TO_CHARA("正邪")
+
+SIF KDVAR:正邪:正邪_反逆の狼烟 != 1
+	RETURN 0
+
+SIF KDVAR:对象:针妙丸_小人の末裔
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 0) && CHECK_KOJO_DAILY_HAPPEN(正邪, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K98_DESCENDANT_OF_LILIPUT_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K98_DESCENDANT_OF_LILIPUT(对象)
+#DIM 对象
+#DIM 正邪
+
+CFLAG:对象:面识 = 1
+
+正邪 = NAME_TO_CHARA("正邪")
+
+PRINTFORMW 「啊，你就是%ANAME(正邪)%带过来的同伴吗？」
+PRINTFORML 返回据点时，突然有声音在叫自己
+PRINTFORMW ……但是，看不到有任何人……
+PRINTFORMW 「这边这边！下面啊、下面」
+;SHOW_IMAGE ai_k98_e2_1
+CALL SHOW_IMAGE("ai_k98_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 向下看后，有一个非常细小的人望着自己
+PRINTFORMW 看来是小人……
+PRINTFORMW 「初次见面，我是%NAME_FORMAL(对象)%。和%ANAME(正邪)%正在一起建造弱者的乐园」
+PRINTFORMW 「我已经从%ANAME(正邪)%听到你会帮忙了。多多指教了！」
+PRINTFORML 语毕、%NAME_FORMAL(对象)%伸出手打算握手，你伸出尾指作出回应
+;SHOW_IMAGE ai_k98_e1_1
+CALL SHOW_IMAGE("ai_k98_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW %ANAME(对象)%紧紧地抱着你的尾指。看起来放心了的样子
+PRINTFORMW 「%ANAME(正邪)%实在很难相处、说不定还会有什么不愉快的磨擦」
+PRINTFORMW 「但是、她的本性是个好孩子、可以的话希望你能温柔对待她」
+PRINTFORMW 虽然身体细小、但就像%ANAME(正邪)%的监护人一样
+PRINTFORMW 点头答应了%ANAME(对象)%的请求……
+
+KDVAR:对象:针妙丸_小人の末裔 = 1
+
+RETURN 1

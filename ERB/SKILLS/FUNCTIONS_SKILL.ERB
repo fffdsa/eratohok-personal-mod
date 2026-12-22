@@ -1,0 +1,641 @@
+﻿;---------------------------------
+;指定した名前のパッシブスキルを探す
+;---------------------------------
+@PASSIVE_SKILL_NAME_TO_ID(スキル名)
+#FUNCTION
+#DIM 发动者
+#DIMS スキル名
+SELECTCASE スキル名
+	CASE "可造之材"
+		RETURNF 0
+	CASE "实干家"
+		RETURNF 1
+	CASE "治疗"
+		RETURNF 2
+	CASE "明察"
+		RETURNF 3
+	CASE "职务人员"
+		RETURNF 4
+ENDSELECT
+
+RETURNF -1
+
+;---------------------------------
+;指定した名前のパッシブスキルがあるかを探す
+;---------------------------------
+@FIND_PASSIVE_SKILL(发动者, スキル名)
+#FUNCTION
+#DIM 发动者
+#DIMS スキル名
+#DIM スキルID
+#DIM パッシブ
+
+スキルID = PASSIVE_SKILL_NAME_TO_ID(スキル名)
+
+SIF スキルID == -1
+	THROW 该当する名前のスキルなし
+
+パッシブ = FINDELEMENT(SKILL_GENRE_ENG, "PASSIVE")
+
+FOR LOCAL, 0, MAX_SKILL_SLOT
+	SIF SKILL_NO_SLOT:发动者:パッシブ:LOCAL == 0 && SKILL_ID_SLOT:发动者:パッシブ:LOCAL == スキルID
+		RETURNF 1
+NEXT
+RETURNF 0
+
+@FIND_GENERAL_SKILL(发动者, スキル名)
+#DIM 发动者
+#DIMS スキル名
+#DIM ジャンル
+#DIM スキルID
+FOR LOCAL, 0, VARSIZE("SKILL_GENRE")
+	FOR LOCAL:1, 0, MAX_SKILLS
+		TRYCCALLFORM SKILL_0_%SKILL_GENRE_ENG:LOCAL%_{LOCAL:1}_NAME()
+			IF RESULTS == スキル名
+				ジャンル = LOCAL
+				スキルID = LOCAL:1
+				GOTO FOUND
+			ENDIF
+		CATCH
+			CONTINUE
+		ENDCATCH
+	NEXT
+NEXT
+
+RETURN 0
+
+$FOUND
+
+FOR LOCAL, 0, MAX_SKILL_SLOT
+	IF SKILL_NO_SLOT:发动者:ジャンル:LOCAL == 0 && SKILL_ID_SLOT:发动者:ジャンル:LOCAL == スキルID
+		RETURN 1
+	ENDIF
+NEXT
+
+RETURN 0
+
+;---------------------------------
+;SP, BASE, CAPTURE, ESCAPEスキル发动用
+;---------------------------------
+@SKILL_COMBAT_INVOKE(发动者, 发动番号, ジャンル, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+
+SIF BATTLE_SKILL_SEALED:发动侧:发动番号 || BATTLE_SUMMONED_CHARA:发动侧:发动番号
+	RETURN 0
+
+FOR LOCAL, 0, MAX_SKILL_SLOT
+	SIF SKILL_NO_SLOT:发动者:ジャンル:LOCAL < 0
+		CONTINUE
+	SIF SKILL_ID_SLOT:发动者:ジャンル:LOCAL < 0
+		CONTINUE
+	CALL SKILL_COMBAT_TRY_INVOKE(发动者, 发动番号, ジャンル, SKILL_NO_SLOT:发动者:ジャンル:LOCAL, SKILL_ID_SLOT:发动者:ジャンル:LOCAL, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+NEXT
+
+;---------------------------------
+;SP, BASE, CAPTURE, ESCAPEスキル发动用 CAPTUREでは发动侧が捕缚侧、ESCAPEでは发动侧が逃走侧
+;---------------------------------
+@SKILL_COMBAT_TRY_INVOKE(发动者, 发动番号, ジャンル, スキルNO, スキルID, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM ジャンル
+#DIM スキルNO
+#DIM スキルID
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+
+SIF BATTLE_SKILL_SEALED:发动侧:发动番号
+	RETURN -1
+
+;存在判定
+TRYCCALLFORM SKILL_{スキルNO}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_EXIST
+CATCH
+	RETURN -1
+ENDCATCH
+;对象选择
+TRYCCALLFORM SKILL_{スキルNO}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+	IF !RESULT
+		RESETCOLOR
+		RETURN 0
+	ENDIF
+CATCH
+ENDCATCH
+;发动率判定
+CALLFORM SKILL_{スキルNO}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+
+;统一加成:技能发动率(科技战斗lv1/lv7 各+5/+10%,查询为10000制,此处千分制/10换算)
+RESULT += GET_BONUS_TOTAL((CFLAG:发动者:所属), 效果_技能发动率) / 10
+
+;(触手势力扩张パッチ)发动者が触手势力であるとき共感レベルによりスキル发动率上升
+IF CFLAG:发动者:所属 == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手) || (CFLAG:发动者:所属 == CHANGE_Government_TENTACLE:0 && CHANGE_Government_TENTACLE:1 == 2 && IS_COUNTRY(CHANGE_Government_TENTACLE:0))
+	SIF TENTACLE_SYMPATHY_LV >= 1
+		RESULT += 100
+	SIF TENTACLE_SYMPATHY_LV >= 5
+		RESULT += 100
+ENDIF
+
+IF RAND:1000 >= RESULT * BATTLE_SKILL_RATE:发动侧:发动番号 / 100
+	RESETCOLOR
+	RETURN 0
+ENDIF
+;发动判定
+CALLFORM SKILL_{スキルNO}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+IF !RESULT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+;TRYCCALLFORM SKILL_{发动者}_%ジャンル%_{スキル}_INVOKE_TEXT(发动者)
+;	CATCH
+CALLFORM SKILL_PRINT_INVOKE(发动者, ジャンル, スキルNO, スキルID)
+;ENDCATCH
+CALLFORM SKILL_{スキルNO}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+RETURN RESULT
+
+;---------------------------------
+;国家方针・研究スキル
+;---------------------------------
+@TECHNOLOGY_PERSONAL_SKILL_COMBAT_INVOKE(发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+#DIM 都市
+
+SIF BATTLE_COMMANDER_NUM:发动侧 == 0
+	RETURN 0
+
+SIF BATTLE_SKILL_SEALED:发动侧:发动番号 || BATTLE_SUMMONED_CHARA:发动侧:发动番号
+	RETURN 0
+
+发动者 = BATTLE_COMMANDER:(发动侧):0
+发动番号 = 0
+;国人众参战
+SIF TECHNOLOGY_STATUS:(CFLAG:发动者:所属):TECHNOLOGY_BATTLE_SKILL >= 2
+	CALL SKILL_COMBAT_TRY_INVOKE(发动者, 发动番号, スキル_ジャンル_PERSONAL, 0, 40, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+
+
+@TECHNOLOGY_TROOP_SKILL_COMBAT_INVOKE(发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+#DIM 都市
+
+SIF BATTLE_COMMANDER_NUM:发动侧 == 0
+	RETURN 0
+
+SIF BATTLE_SKILL_SEALED:发动侧:发动番号 || BATTLE_SUMMONED_CHARA:发动侧:发动番号
+	RETURN 0
+
+发动者 = BATTLE_COMMANDER:(发动侧):0
+发动番号 = 0
+;弹幕强化
+SIF TECHNOLOGY_STATUS:(CFLAG:发动者:所属):TECHNOLOGY_BATTLE_SKILL >= 3
+	CALL SKILL_COMBAT_TRY_INVOKE(发动者, 发动番号, スキル_ジャンル_TROOP, 0, 34, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+SIF TECHNOLOGY_STATUS:(CFLAG:发动者:所属):TECHNOLOGY_BATTLE_SKILL >= 4
+	CALL SKILL_COMBAT_TRY_INVOKE(发动者, 发动番号, スキル_ジャンル_TROOP, 0, 35, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+SIF TECHNOLOGY_STATUS:(CFLAG:发动者:所属):TECHNOLOGY_BATTLE_SKILL >= 5
+	CALL SKILL_COMBAT_TRY_INVOKE(发动者, 发动番号, スキル_ジャンル_TROOP, 0, 36, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+SIF TECHNOLOGY_STATUS:(CFLAG:发动者:所属):TECHNOLOGY_BATTLE_SKILL >= 6
+	CALL SKILL_COMBAT_TRY_INVOKE(发动者, 发动番号, スキル_ジャンル_TROOP, 0, 37, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+
+;(触手势力扩张パッチ)发动者が触手势力であるとき共感レベルにより能力上升
+IF CFLAG:发动者:所属 == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手) || (CFLAG:发动者:所属 == CHANGE_Government_TENTACLE:0 && CHANGE_Government_TENTACLE:1 == 2 && IS_COUNTRY(CHANGE_Government_TENTACLE:0))
+	SELECTCASE TENTACLE_SYMPATHY_LV
+		CASE 2
+			CALL SKILL_COMBAT_TRY_INVOKE(发动者, 发动番号, スキル_ジャンル_TROOP, 10202, 1, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+		CASE 3,4
+			CALL SKILL_COMBAT_TRY_INVOKE(发动者, 发动番号, スキル_ジャンル_TROOP, 10202, 2, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+		CASE IS >= 5
+			CALL SKILL_COMBAT_TRY_INVOKE(发动者, 发动番号, スキル_ジャンル_TROOP, 10202, 3, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+	ENDSELECT
+ENDIF
+
+;---------------------------------
+;スキル发动时のデフォルト地の文
+;---------------------------------
+@SKILL_PRINT_INVOKE(发动者, ジャンル, スキルNO, スキルID)
+#DIM 发动者
+#DIM スキルNO
+#DIM スキルID
+#DIM ジャンル
+CALLFORM SKILL_{スキルNO}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_NAME
+PRINTFORML %ANAME(发动者)%发动了技能「%RESULTS%」！
+
+;---------------------------------
+;暗杀の效果用
+;---------------------------------
+@COMBAT_ASSASINATE(对象侧, 对象番号)
+#DIM 对象侧
+#DIM 对象番号
+BATTLE_武斗:对象侧:对象番号 = 0
+BATTLE_防卫:对象侧:对象番号 = 0
+BATTLE_知略:对象侧:对象番号 = 0
+BATTLE_政治:对象侧:对象番号 = 0
+BATTLE_妖术:对象侧:对象番号 = 0
+BATTLE_料理:对象侧:对象番号 = 0
+BATTLE_歌唱:对象侧:对象番号 = 0
+BATTLE_武斗パワー:对象侧:对象番号 = 0
+BATTLE_防卫パワー:对象侧:对象番号 = 0
+BATTLE_知略パワー:对象侧:对象番号 = 0
+BATTLE_妖术パワー:对象侧:对象番号 = 0
+BATTLE_歌唱パワー:对象侧:对象番号 = 0
+BATTLE_料理パワー:对象侧:对象番号 = 0
+BATTLE_SKILL_RATE:对象侧:对象番号 = 0
+BATTLE_SKILL_SEALED:对象侧:对象番号 = 1
+
+;---------------------------------
+;召唤系スキル
+;---------------------------------
+@BATTLE_SUMMON(发动侧, 对象, 部队フラグ)
+#DIM 发动侧
+#DIM 对象
+#DIM 部队フラグ
+
+FOR LOCAL:0, 0, VARSIZE("BATTLE_COMMANDER", 1)
+	SIF BATTLE_COMMANDER:发动侧:LOCAL >= 0
+		CONTINUE
+	SIF 部队フラグ == 0 && BATTLE_COMMANDER_NUM:发动侧 >= MAX_CITY_COMMANDER
+		BREAK
+	BATTLE_COMMANDER:发动侧:LOCAL = 对象
+	BATTLE_武斗:发动侧:LOCAL = ABL:对象:武斗
+	BATTLE_防卫:发动侧:LOCAL = ABL:对象:防卫
+	BATTLE_知略:发动侧:LOCAL = ABL:对象:知略
+	BATTLE_政治:发动侧:LOCAL = ABL:对象:政治
+	BATTLE_歌唱:发动侧:LOCAL = ABL:对象:歌唱
+	BATTLE_料理:发动侧:LOCAL = ABL:对象:料理
+	BATTLE_妖术:发动侧:LOCAL = ABL:对象:妖术
+	BATTLE_武斗パワー:发动侧:LOCAL = ABL_POWER(BATTLE_武斗:发动侧:LOCAL, BATTLE_COMMANDER:发动侧:LOCAL, GETNUM(ABL, "武斗"))
+	BATTLE_防卫パワー:发动侧:LOCAL = ABL_POWER(BATTLE_防卫:发动侧:LOCAL, BATTLE_COMMANDER:发动侧:LOCAL, GETNUM(ABL, "防卫"))
+	BATTLE_知略パワー:发动侧:LOCAL = ABL_POWER(BATTLE_知略:发动侧:LOCAL, BATTLE_COMMANDER:发动侧:LOCAL, GETNUM(ABL, "知略"))
+	BATTLE_妖术パワー:发动侧:LOCAL = ABL_POWER(BATTLE_妖术:发动侧:LOCAL, BATTLE_COMMANDER:发动侧:LOCAL, GETNUM(ABL, "妖术"))
+	BATTLE_歌唱パワー:发动侧:LOCAL = ABL_POWER(BATTLE_歌唱:发动侧:LOCAL, BATTLE_COMMANDER:发动侧:LOCAL, GETNUM(ABL, "歌唱"))
+	BATTLE_料理パワー:发动侧:LOCAL = ABL_POWER(BATTLE_料理:发动侧:LOCAL, BATTLE_COMMANDER:发动侧:LOCAL, GETNUM(ABL, "料理"))
+	BATTLE_妖术パワー:发动侧:LOCAL = ABL_POWER(BATTLE_妖术:发动侧:LOCAL, BATTLE_COMMANDER:发动侧:LOCAL, GETNUM(ABL, "妖术"))
+	BATTLE_SKILL_RATE:发动侧:LOCAL = 0
+	BATTLE_SUMMONED_CHARA:发动侧:LOCAL = 1
+	BATTLE_COMMANDER_NUM:发动侧 ++
+	RETURN 1
+NEXT
+RETURN 0
+
+;---------------------------------
+;モブ召唤系スキル
+;---------------------------------
+@BATTLE_ADD_MOB(发动侧, 部队フラグ, 名前, 武斗值, 防卫值, 知略值,  政治值, 妖术值, 料理值, 歌唱值)
+#DIM 发动侧
+#DIM 部队フラグ
+#DIM 对象
+#DIMS 名前
+#DIM 武斗值
+#DIM 防卫值
+#DIM 知略值
+#DIM 政治值
+#DIM 妖术值
+#DIM 料理值
+#DIM 歌唱值
+
+CALL ADD_VOID_CHARA()
+对象 = RESULT
+NAME:对象 = %名前%
+CALLNAME:对象 = %名前%
+TALENT:对象:战斗モブ = 1
+ABL:对象:武斗 = 武斗值
+ABL:对象:防卫 = 防卫值
+ABL:对象:知略 = 知略值
+ABL:对象:政治 = 政治值
+ABL:对象:妖术 = 妖术值
+ABL:对象:料理 = 料理值
+ABL:对象:歌唱 = 歌唱值
+FOR LOCAL, 0, VARSIZE("BATTLE_COMMANDER", 1)
+	SIF BATTLE_COMMANDER:发动侧:LOCAL >= 0
+		CONTINUE
+	SIF 部队フラグ == 0 && BATTLE_COMMANDER_NUM:发动侧 >= MAX_CITY_COMMANDER
+		BREAK
+	BATTLE_COMMANDER:发动侧:LOCAL = 对象
+	BATTLE_武斗:发动侧:LOCAL = ABL:对象:武斗
+	BATTLE_防卫:发动侧:LOCAL = ABL:对象:防卫
+	BATTLE_知略:发动侧:LOCAL = ABL:对象:知略
+	BATTLE_政治:发动侧:LOCAL = ABL:对象:政治
+	BATTLE_歌唱:发动侧:LOCAL = ABL:对象:歌唱
+	BATTLE_料理:发动侧:LOCAL = ABL:对象:料理
+	BATTLE_妖术:发动侧:LOCAL = ABL:对象:妖术
+	BATTLE_武斗パワー:发动侧:LOCAL = ABL_POWER(BATTLE_武斗:发动侧:LOCAL, BATTLE_COMMANDER:发动侧:LOCAL, GETNUM(ABL, "武斗"))
+	BATTLE_防卫パワー:发动侧:LOCAL = ABL_POWER(BATTLE_防卫:发动侧:LOCAL, BATTLE_COMMANDER:发动侧:LOCAL, GETNUM(ABL, "防卫"))
+	BATTLE_知略パワー:发动侧:LOCAL = ABL_POWER(BATTLE_知略:发动侧:LOCAL, BATTLE_COMMANDER:发动侧:LOCAL, GETNUM(ABL, "知略"))
+	BATTLE_妖术パワー:发动侧:LOCAL = ABL_POWER(BATTLE_妖术:发动侧:LOCAL, BATTLE_COMMANDER:发动侧:LOCAL, GETNUM(ABL, "妖术"))
+	BATTLE_歌唱パワー:发动侧:LOCAL = ABL_POWER(BATTLE_歌唱:发动侧:LOCAL, BATTLE_COMMANDER:发动侧:LOCAL, GETNUM(ABL, "歌唱"))
+	BATTLE_料理パワー:发动侧:LOCAL = ABL_POWER(BATTLE_料理:发动侧:LOCAL, BATTLE_COMMANDER:发动侧:LOCAL, GETNUM(ABL, "料理"))
+	BATTLE_妖术パワー:发动侧:LOCAL = ABL_POWER(BATTLE_妖术:发动侧:LOCAL, BATTLE_COMMANDER:发动侧:LOCAL, GETNUM(ABL, "妖术"))
+	BATTLE_SKILL_RATE:发动侧:LOCAL = 0
+	BATTLE_SUMMONED_CHARA:发动侧:LOCAL = 1
+	BATTLE_COMMANDER_NUM:发动侧 ++
+	RETURN 对象
+NEXT
+RETURN -1
+
+
+;---------------------------------
+;スキル发动时のデフォルト地の文
+;---------------------------------
+@SKILL_INIT(对象)
+#DIM 对象
+#DIM ジャンル
+#DIM 对象NO
+#DIM スキルID
+
+
+FOR ジャンル, 0, SKILL_GENRE_NUM
+	FOR スキルID, 0, MAX_SKILL_SLOT
+		SKILL_NO_SLOT:对象:ジャンル:スキルID = -1
+		SKILL_ID_SLOT:对象:ジャンル:スキルID = -1
+	NEXT
+NEXT
+
+对象NO = NO:对象
+TRYCALLFORM SKILL_INIT_{对象NO}_GENERAL(对象)
+
+;ジャンルごとで习得させていく
+FOR ジャンル, 0, SKILL_GENRE_NUM
+	FOR スキルID, 0, MAX_SKILLS
+		;0番は泛用にするので、「あなた」には何も学ばせない
+		SIF 对象NO == 0
+			GOTO CANCEL
+		TRYCCALLFORM SKILL_{对象NO}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_EXIST
+			;初期状态で习得不可のスキルは弹く
+			TRYCCALLFORM SKILL_{对象NO}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_NO_LEARN_INIT
+				GOTO CANCEL
+			CATCH
+				CALL SKILL_LEARN(对象, ジャンル, 对象NO, スキルID)
+			ENDCATCH
+		CATCH
+			$CANCEL
+		ENDCATCH
+	NEXT
+NEXT
+
+;---------------------------------
+;スキルの说明
+;---------------------------------
+@SKILL_EXPLANATION(ジャンル, スキルNO, スキルID, スペース)
+#DIM ジャンル
+#DIM スキルNO
+#DIM スキルID
+#DIMS アクセサ
+#DIMS キャラ名
+#DIMS スキル名
+#DIMS レベル
+#DIMS 说明
+#DIMS 传达不可
+#DIMS 发动率
+#DIM スペース
+;描画内容を用意
+アクセサ = SKILL_{スキルNO}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_
+CALLFORM %アクセサ%NAME
+スキル名 = %(STRLENS(RESULTS:0) > 20 ? TOHALF(RESULTS:0) # RESULTS:0)%
+IF スキルNO == 0
+	TRYCCALLFORM SKILL_{スキルNO}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_FROMWHO
+	;本函数为神术专有函数,找不到就视为正常通用技能,找到则按照信仰分配名称
+		SELECTCASE RESULT
+			CASE 0
+				キャラ名 = 泛用
+			CASE 1
+				キャラ名 = 暴虐
+			CASE 2
+				キャラ名 = 诡术
+			CASE 3
+				キャラ名 = 腐朽
+			CASE 4
+				キャラ名 = 色欲
+		ENDSELECT
+	CATCH
+		キャラ名 = 泛用
+	ENDCATCH
+ELSEIF スキルNO > 10000
+	キャラ名 = 特殊
+ELSE
+	キャラ名 = %SNAME(NO_TO_CHARA(スキルNO))%
+ENDIF
+CALLFORM %アクセサ%LEVEL
+レベル '= TOSTR(RESULT)
+
+CALLFORM %アクセサ%EXPLANATION
+说明 = %RESULTS%
+
+IF ジャンル == スキル_ジャンル_PASSIVE || ジャンル == スキル_ジャンル_MIRACLE
+	发动率 '= "  --"
+ELSE
+	TRYCCALLFORM %アクセサ%RATE_VARABLE
+		发动率 '= "可变"
+	CATCH
+		CALLFORM %アクセサ%RATE
+		发动率 = %DECIMAL_STRING(RESULT, 1)%
+	ENDCATCH
+ENDIF
+
+TRYCCALLFORM %アクセサ%CANT_TELL
+	传达不可 '= "传达不可"
+CATCH
+	传达不可 '= ""
+ENDCATCH
+
+PRINTFORML %スキル名, 35, LEFT%LV%レベル, 3, LEFT% 发动率%发动率, 6, LEFT%%SKILL_GENRE:ジャンル, 6, LEFT%%传达不可, 10, LEFT%%キャラ名, MAX_CHARANAME_LENGTH/2, LEFT%
+PRINTFORML %TOSTR_SPACE(スペース)%%说明%
+
+
+;---------------------------------
+;空きスロットにスキルのセット
+;习得できれば1が戻る　空きがなければ0
+;---------------------------------
+@SKILL_LEARN_BY_NAME(对象, ジャンル, スキルNO, スキル名)
+#DIM 对象
+#DIM ジャンル
+#DIM スキルNO
+#DIMS スキル名
+#DIM スキルID
+#DIM 空きスロット
+
+;いっぱいならだめ
+空きスロット = GET_EMPTY_SKILL_SLOT(对象, ジャンル)
+SIF 空きスロット == -1
+	RETURN 0
+
+FOR スキルID, 0, MAX_SKILLS
+	TRYCCALLFORM SKILL_{スキルNO}_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_NAME
+		IF RESULTS == スキル名
+			CALL SKILL_LEARN(对象, ジャンル, スキルNO, スキルID)
+			RETURN RESULT
+		ENDIF
+	CATCH
+	ENDCATCH
+NEXT
+
+RETURN 0
+
+
+;---------------------------------
+;空きスロットにスキルのセット
+;习得できれば1が戻る　空きがなければ0
+;---------------------------------
+@SKILL_LEARN(对象, ジャンル, スキルNO, スキルID)
+#DIM 对象
+#DIM ジャンル
+#DIM スキルNO
+#DIM スキルID
+#DIM 空きスロット
+
+;いっぱいならだめ
+空きスロット = GET_EMPTY_SKILL_SLOT(对象, ジャンル)
+SIF 空きスロット == -1
+	RETURN 0
+
+;重复してたらダメでしょ
+SIF CHECK_SKILL_DUPLICATE(对象, ジャンル, スキルNO, スキルID)
+	RETURN 0
+
+SKILL_NO_SLOT:对象:ジャンル:空きスロット = スキルNO
+SKILL_ID_SLOT:对象:ジャンル:空きスロット = スキルID
+
+;星评价を作り直す
+TMP_CHARA_STARS_DIRTY:对象 = 1
+TMP_CHARA_STARS_CACHED = 0
+
+RETURN 1
+
+;---------------------------------
+;指定スキルを忘れる
+;忘れたら1が戻る　そもそも空なら0
+;---------------------------------
+@SKILL_FORGET(对象, ジャンル, スロット)
+#DIM 对象
+#DIM ジャンル
+#DIM スロット
+
+SIF GROUPMATCH(-1, SKILL_NO_SLOT:对象:ジャンル:スロット, SKILL_ID_SLOT:对象:ジャンル:スロット)
+	RETURN 0
+
+SKILL_NO_SLOT:对象:ジャンル:スロット = -1
+SKILL_ID_SLOT:对象:ジャンル:スロット = -1
+
+;星评价を作り直す
+TMP_CHARA_STARS_DIRTY:对象 = 1
+TMP_CHARA_STARS_CACHED = 0
+
+RETURN 1
+
+;---------------------------------
+;指定した名前のスキルを忘れる
+;忘れたら1が戻る
+;---------------------------------
+@SKILL_FORGET_BY_NAME(对象, ジャンル, スキル名)
+#DIM 对象
+#DIM ジャンル
+#DIMS スキル名
+#DIM スロット
+
+FOR スロット, 0, MAX_SKILL_SLOT
+	SIF GROUPMATCH(-1, SKILL_NO_SLOT:对象:ジャンル:スロット, SKILL_ID_SLOT:对象:ジャンル:スロット)
+		CONTINUE
+	TRYCCALLFORM SKILL_{SKILL_NO_SLOT:对象:ジャンル:スロット}_%SKILL_GENRE_ENG:ジャンル%_{SKILL_ID_SLOT:对象:ジャンル:スロット}_NAME
+		IF RESULTS == スキル名
+			CALL SKILL_FORGET(对象, ジャンル, スロット)
+			RETURN RESULT
+		ENDIF
+	CATCH
+	ENDCATCH
+NEXT
+
+RETURN 0
+
+
+;---------------------------------
+;空きスロットの取得　空きがなければ-1
+;---------------------------------
+@GET_EMPTY_SKILL_SLOT(对象, ジャンル)
+#FUNCTION
+#DIM 对象
+#DIM ジャンル
+#DIM 空きスロット
+;空きスロットを探す
+空きスロット = -1
+FOR LOCAL, 0, MAX_SKILL_SLOT
+	IF SKILL_NO_SLOT:对象:ジャンル:LOCAL < 0 && SKILL_ID_SLOT:对象:ジャンル:LOCAL < 0
+		空きスロット = LOCAL
+		BREAK
+	ENDIF
+NEXT
+
+RETURNF 空きスロット
+
+;---------------------------------------
+;泛用スキル初期化处理用、名前からスキル拾ってきて觉えさせるやつ
+;普通にやるぶんにはSKILL_LEARN_BY_NAMEつかえ
+;---------------------------------------
+@LEARN_SKILL_GENERAL_BY_NAME(对象, 泛用スキル名)
+#DIM 对象
+#DIMS 泛用スキル名
+#DIM ジャンル
+#DIM スキルID
+#DIM 空きスロット
+FOR ジャンル, 0, SKILL_GENRE_NUM
+	FOR スキルID, 0, MAX_SKILLS
+		TRYCCALLFORM SKILL_0_%SKILL_GENRE_ENG:ジャンル%_{スキルID}_NAME
+			SIF RESULTS == 泛用スキル名
+				GOTO FOUND
+		CATCH
+		ENDCATCH
+	NEXT
+NEXT
+
+SIF ジャンル == SKILL_GENRE_NUM
+	THROW %ANAME(对象)%中指定的%泛用スキル名%不存在
+
+$FOUND
+
+SIF CHECK_SKILL_DUPLICATE(对象, ジャンル, 0, スキルID)
+	RETURN 0
+
+空きスロット = GET_EMPTY_SKILL_SLOT(对象, ジャンル)
+
+SIF 空きスロット == -1
+	RETURN 0
+
+CALL SKILL_LEARN(对象, ジャンル, 0, スキルID)
+
+RETURN 1
+
+
+;---------------------------------------
+;指定したスキルをもう觉えているかを调べる
+;---------------------------------------
+@CHECK_SKILL_DUPLICATE(对象, ジャンル, スキルNO, スキルID)
+#FUNCTION
+#DIM 对象
+#DIM ジャンル
+#DIM スキルID
+#DIM スキルNO
+#DIM スキル
+
+FOR スキル, 0, MAX_SKILL_SLOT
+	SIF SKILL_NO_SLOT:对象:ジャンル:スキル == スキルNO && SKILL_ID_SLOT:对象:ジャンル:スキル == スキルID
+		RETURNF 1
+NEXT
+
+RETURNF 0

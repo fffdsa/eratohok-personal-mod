@@ -1,0 +1,76 @@
+﻿@KOJO_DAILY_K137_SUBSTITUTE_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K137_SUBSTITUTE_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K137_SUBSTITUTE_DECISION(对象)
+#DIM 对象
+
+SIF !IS_LOVER(对象)
+	RETURN 0
+
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("依姬"), NAME_TO_CHARA("丰姬"), NAME_TO_CHARA("永琳"), NAME_TO_CHARA("辉夜"))
+	RETURN 0
+
+SIF KDVAR:对象:纯狐_あの子のかわり
+	RETURN 0
+
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K137_SUBSTITUTE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K137_SUBSTITUTE(对象)
+#DIM 对象
+
+PRINTFORMW 「%ANAME(MASTER)%、能稍微打扰一下吗」
+PRINTFORMW 「我有点话想跟你说」
+PRINTFORMW 晚上、%ANAME(对象)%拜访了%ANAME(MASTER)%的寝室
+PRINTFORMW 平时的%PRONOUN(对象)%虽然不像什么难以触摸的人、但现在实在看不懂她想做什么
+PRINTFORMW ……突然、被%ANAME(对象)%抱住了
+;SHOW_IMAGE ai_k137_e1_1
+CALL SHOW_IMAGE("ai_k137_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 这个拥抱、应该并不是因为对自己有爱慕之情吧
+PRINTFORMW 「果然、跟我儿子很像、%ANAME(MASTER)%」
+IF IS_MALE(MASTER)
+	PRINTFORMW 「虽然容貌、思想不一样、但灵魂很相似」
+ELSE
+	PRINTFORMW 「虽然容貌、思想……就连性别都不一样、但灵魂很相似」
+ENDIF
+PRINTFORMW 「这种事并不足以引起我的注意、理由只有一个、见到你时、就想起我的儿子」
+PRINTFORMW 「被那个可恨的嫦娥杀掉、我可怜的儿子」
+PRINTFORMW 没错、这个拥抱方式、跟母亲拥抱儿子般一样
+PRINTFORMW %ANAME(对象)%大概将%ANAME(MASTER)%、 和已经死去的儿子重叠了吧
+PRINTFORMW %PRONOUN(对象)%到底在想什么呢、从表情完全看不透
+PRINTFORMW 「虽然知道令你感到困扰、但让我稍微保持这样一会吧」
+PRINTFORMW 「很快、就能平静下来了……」
+PRINTFORMW %ANAME(对象)%说完之后、在一段时间内继续抱着%ANAME(MASTER)%……
+
+KDVAR:对象:纯狐_あの子のかわり = 1
+
+RETURN 1

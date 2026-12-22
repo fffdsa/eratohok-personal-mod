@@ -1,0 +1,48 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_FIND_A_OZIZOU_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_FIND_A_OZIZOU_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_FIND_A_OZIZOU(对象)
+#DIM 对象
+
+PRINTFORML 在远离村落的道路上、发现了一个衰败的地藏像
+PRINTFORML 因为是行人很少的道路、所以被遗忘在这里了吧
+
+PRINTL
+CALL ASK_MULTI("打扫干浄", "奉上贡品", "不管")
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 这样下去太可怜了
+		PRINTFORML %ANAME(对象)%决定为它打扫一下
+		PRINTFORML ……虽然很累但是比刚才干净多了
+		PRINTFORMW 心情愉快地返回了据点
+		CALL ADD_COOLTIME(对象, 1)
+		MAXBASE:对象:体力 += 100
+		CALL COLOR_PRINTW(@"体力最大值提高了100、变成了{MAXBASE:对象:体力}", カラー_注意)
+	CASE 1
+		PRINTFORML 把带着的点心供上后双手合十拜了拜
+		PRINTFORMW …是心理作用么感觉心情变好了一点
+		MAXBASE:对象:体力 += 50
+		CALL COLOR_PRINTW(@"体力最大值提高了50、变成了{MAXBASE:对象:体力}", カラー_注意)
+	CASE 2
+		PRINTFORML 太麻烦了懒得管
+		PRINTFORMW 姑且双手合十拜了拜、然后就离开了那个地方
+ENDSELECT
+
+RETURN 1
+

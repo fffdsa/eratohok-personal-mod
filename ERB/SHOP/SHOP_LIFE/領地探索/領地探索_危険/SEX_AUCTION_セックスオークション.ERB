@@ -1,0 +1,248 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_SEX_AUCTION_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_SEX_AUCTION_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_SEX_AUCTION(对象)
+#DIM 对象
+
+PRINTFORML 夜晚在繁华街上散步的时候被一个男人打了招呼
+PRINTFORMW 说是在前面的店里面有有趣的节目
+PRINTFORML 怎么办？
+PRINTL
+CALL ASK_YN("去看看" ,"离开")
+IF RESULT == 1
+	PRINTFORMW 太过可疑、无视他直接离开
+	RETURN
+ENDIF
+PRINTFORML 输给了好奇心、决定去看看
+PRINTFORMW 在他的带领下进入了地下的酒吧
+PRINTFORML
+PRINTFORML 在那里竟然举行着性拍卖
+PRINTFORML 脖子上挂着牌子的女性们站在舞台之上
+PRINTFORML 客人一边投去下流的视线一边竞拍著
+PRINTFORMW 之前的男人悄悄地问道%ANAME(对象)%不参加么
+PRINTFORML 怎么办？
+PRINTL
+CALL ASK_YN("参加" ,"离开")
+IF RESULT == 1
+	PRINTFORML 不能参加这种糟糕的节目
+	PRINTFORMW %ANAME(对象)%决定快步离开
+	IF IS_MALE(对象)
+		RETURN
+	ENDIF
+	PRINTFORML 但是被男人抓住了手腕
+	PRINTFORML 威胁道因为商品不足所以必须要参加
+	PRINTFORMW 看来从一开始就是这个打算
+	IF LIMIT(ABL:对象:防卫, 30, 80) > RAND:100
+		PRINTFORMW 最后还是甩开了他顺利逃走了
+		RETURN
+	ENDIF
+	PRINTFORMW 男人的力气非常大、没能逃掉的%ANAME(对象)%被带进了店的最里面…
+ELSEIF RESULT == 0
+	IF IS_MALE(对象) || (HAS_PENIS(对象) && RAND:2) || (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+		PRINTFORML 决定加入进去
+		PRINTFORML %ANAME(对象)%仔细地评价著少女们
+		PRINTFORMW 在其中找到了自己喜欢的那一位的%ANAME(对象)%决定拍下她
+		PRINTFORML …竞拍虽然激烈但还是成功的得到了她
+		PRINTFORMW 搂住面红耳赤呼吸慌乱的她的腰、走向了准备好的单间
+		PRINTFORML
+
+		IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORML 脱衣服的期间，少女的视线似乎一直在若有若无地向%ANAME(对象)%的胸口飘去
+			PRINTFORM 随着上衣的滑落，一双
+			IF TALENT:对象:胸围尺寸 == -2 || TALENT:对象:胸围尺寸 == -1
+				PRINTFORM 娇小但十分可爱的
+			ELSEIF TALENT:对象:胸围尺寸 == 1 || TALENT:对象:胸围尺寸 == 2
+				PRINTFORM 比从外面看起来更加雄伟的
+			ELSE
+				PRINTFORM 标准又精致的
+			ENDIF
+			PRINTFORML 乳房呈现在少女的眼前
+			PRINTFORM 像是在做对比一样，少女也低头看了一下自己的胸部，随即换上了一副
+			IF TALENT:对象:胸围尺寸 == -2 || TALENT:对象:胸围尺寸 == -1
+				PRINTFORML 莫名带有优越感的怜悯的表情，令%ANAME(对象)%有些不爽
+			ELSEIF TALENT:对象:胸围尺寸 == 1 || TALENT:对象:胸围尺寸 == 2
+				PRINTFORML 咬着牙不甘心的表情，在%ANAME(对象)%看起来非常有趣
+			ELSE
+				PRINTFORML 像是找到同伴了一般的表情，弄得%ANAME(对象)%一头雾水
+			ENDIF
+			PRINTFORMW 小插曲过后，脱光了衣服的%ANAME(对象)%立刻推倒了少女……
+			PRINTFORML
+			PRINTFORML %ANAME(对象)%抚弄着少女柔软的肌肤，从上到下每寸每厘都不愿漏过
+			PRINTFORML 少女身上薄薄的汗水反射着晶莹的光芒，滑溜溜的触感像是在触摸果冻一样
+			PRINTFORMW 指尖划过胸前突起的时候，少女的呻吟声似乎增大了几分，看来这里就是她敏感的地方了
+			PRINTFORML 将樱色的突起含到嘴中，少女的心跳随着汗液的咸味一同传来，被%ANAME(对象)%听得一清二楚
+			PRINTFORML 一边轻咬着逐渐坚硬的乳头，%ANAME(对象)%把手伸向了少女的秘所，香甜的花蜜早已满溢而出，打湿了床单
+			PRINTFORML 无力抵抗一波接一波的快感，少女眼角浮现出泪珠，朦胧的眼神也渐渐失去焦点
+			PRINTFORML 随着意识逐渐沉醉于快乐，少女的身体也自发地索求着更多，她无意识地伸出双手，将%ANAME(对象)%紧紧按在自己身上
+			PRINTFORMW 不久，随着积攒的快感爆发，少女的身体猛地向后弓起，触电一般地在空中颤抖了几下，随后软绵绵地倒回床上，大口大口地喘着粗气
+			PRINTFORML 过了很长一会儿，少女才慢慢从高潮的余韵中恢复过来。%ANAME(对象)%刚想确认一下她是否安好，就被她一把抓住手臂，翻身按在了床上
+			PRINTFORMW 少女气鼓鼓地嘟着脸颊，缓缓向%ANAME(对象)%逼近。看到少女脸上不服输的表情，%ANAME(对象)%知道，这次可能是她的回合了……
+			CALL FUCK(对象, "性技, 性交, Ｃ, Ｂ, Ｍ, 欲望, 接吻, 百合", "童贞丧失", 0, "商品少女的嘴唇", "", "", "卖春")
+			PRINTFORML
+			PRINTFORML 二人告别的时候，少女突然用力揉了一下%ANAME(对象)%的胸部，随即逃进了店的深处
+			PRINTFORMW 感到胸口被塞进了什么粗糙的东西，掏出来一看是一张写着联系方式的纸条
+			RETURN
+		ENDIF
+
+		PRINTFORML %ANAME(对象)%进入房间之后立即就扑向了她、紧紧地抱住了她的全身
+		PRINTFORML 揉弄着她那富有弹力的柔软肌肤的时候、她发出愉悦的喘息扭动着身体诱惑起%ANAME(对象)%
+		PRINTFORMW 互相都无法忍耐地躺倒在床上、%ANAME(对象)%直接把肉棒插入了她那已经完全湿透的小穴
+		PRINTFORML 「啊嗯♥啊嗯♥不行♥太激烈了♥啊嗯♥」
+		PRINTFORML 被激烈顶弄著的她陷入痴狂、收缩的蜜肉不停刺激著男根
+		PRINTFORML 挺动腰部剜动膣内的时候、她大幅后仰全身颤抖、高声娇喘著
+		PRINTFORMW 在她的索求下射精了一次又一次、得到远超费用的极乐……
+		CALL FUCK(对象, "性技, 性交, Ｃ, 射精", "童贞丧失", 0, "", "", "商品少女的膣穴", "卖春")
+		PRINTFORML
+		PRINTFORMW 离开会场的时候、她偷偷塞来了一张写着连络方式的纸条
+		RETURN
+	ELSE
+		PRINTFORML 被氛围影响的%ANAME(对象)%点头答应了他的邀请
+		PRINTFORMW 他嘿嘿一笑、把%ANAME(对象)%带进了店的最里面…
+	ENDIF
+ENDIF
+PRINTFORML
+IF CONFIG:203
+	PRINTFORML 与性拍卖的所有者交谈后、%ANAME(对象)%走向了舞台
+	PRINTFORML %ANAME(对象)%排在了其他女性的最后
+	PRINTFORML 突然加入的极上品让顾客们讨论起来
+	PRINTFORML 轮到%ANAME(对象)%时、她高声公布了自己作为军官的身份、并且保证是自愿参加的性拍卖
+	PRINTFORML 高贵的身份与美艳的身姿让顾客们一阵欢呼、激烈地竞拍起来
+	PRINTFORMW %ANAME(对象)%因为男人们的视线和周围的气氛、忍不住揉捏起已经挺立的乳首
+ELSE
+	PRINTFORML 被打药剥光的%ANAME(对象)%像其他女性一样排在了里面
+	PRINTFORML 突然加入的极上品让顾客们一阵欢呼、激烈地竞争起来
+	PRINTFORMW 在药物作用下陷入了朦胧之中的%ANAME(对象)%因为男人们的视线和周围的气氛、忍不住发出了呻吟
+ENDIF
+
+
+IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	SELECTCASE RAND:3
+		CASE 0
+			PRINTFORML %ANAME(对象)%被一个带着厚厚的眼镜的女性拍下了
+			PRINTFORMW 走向单间的路上，不时能感受到她投来的黏糊糊的眼光
+			PRINTFORML
+			PRINTFORML 和她们一同进入单间的还有一个半人高塞得鼓鼓的箱子
+			PRINTFORML 箱子一打开，弹出来的居然是一大堆各式各样的COSPLAY服装！
+			PRINTFORMW 看来这个人应该是个宅女，%ANAME(对象)%从她不知哪里掏出来的照相机和嘴角滴下的口水可以确认这一点
+			PRINTFORML
+			PRINTFORML 看来%ANAME(对象)%被当成了换装人偶，她正照着指令一件一件地换着衣服，并被摆起了各种各样丢人的POSE
+			PRINTFORML 虽然也有正常一些的服装，不过绝大部分都是些过分强调耻部的衣服，完美地把别人的视线引向害羞的地方
+			PRINTFORMW 透明的水手服、只能遮到大腿根部的婚纱、还有根本算不上衣服的一卷丝带……只要想一想穿在身上的样子，就足够大多数人打退堂鼓了
+			PRINTFORML 若放在平时，她恐怕绝对不会穿这些衣服吧，不过因为药的作用，她的羞耻心逐渐丢到了九霄云外
+			PRINTFORML 不仅气势勃勃的穿了上去，还按照吩咐摆了许多诱人的姿势，装作不经意间泄露出重要的部位，甚至故意撑开股间，把最深处的花蕊也“不小心地”暴露出来……
+			PRINTFORML 看着眼前一闪一闪的闪光灯，想到自己丢人的样子不久就会成为对方自慰的点心，%ANAME(对象)%身上不由得染上一层微微的粉红
+			PRINTFORMW 皮肤渗出一层细细的汗珠，呼吸也渐渐变得粗重，莫名感到一丝兴奋的%ANAME(对象)%摆动作时好像也更加卖力了一些……
+			CALL FUCK(对象, "欲望, 露出")
+			PRINTFORML
+			PRINTFORML 第二天，做好了照片洗出来就送来一份副本的约定后，二人互相告别离开
+		CASE 1
+			PRINTFORML %ANAME(对象)%被一对双子姐妹拍下了
+			PRINTFORMW 二人一左一右地抱着她的胳膊，把她带向了单间
+			PRINTFORML
+			PRINTFORML 还没做好心理准备，%ANAME(对象)%就遭到了暴风骤雨一般的攻势
+			PRINTFORML 该说真不愧是姐妹吗，二人的配合简直天衣无缝，一个的手才刚从身上离开。另一个人就立刻填补空缺，不给%ANAME(对象)%留下一秒的休息时间
+			PRINTFORML 四只灵巧的手同时刺激着全身所有性感带，二人呼出的气息舔舐着她的每一寸皮肤，%ANAME(对象)%的身体迅速染上炽热的红潮
+			PRINTFORMW 面对姐妹的联合进攻，%ANAME(对象)%毫无招架之力，立刻沉溺在了无上的快乐之中，沦为了对方的玩物
+			PRINTFORML 然而正戏才刚刚开始，精疲力尽的%ANAME(对象)%被压在身下，两姐妹分别骑在她的脸上和腹部，一边交换着唾液，一边摩擦着乳首
+			PRINTFORML 已经成为人形按摩器的%ANAME(对象)%也没有闲着，正努力地试图用舌头和手指满足二人的欲望
+			PRINTFORML 二人的爱液流淌在她身上，%ANAME(对象)%像吸吮花蜜一样贪婪地吞咽着流进嘴里的蜜汁
+			PRINTFORMW 忽然，姐妹的身体一阵颤抖，看来是同时达到了高潮。喷涌而出的体液涌进了%ANAME(对象)%的鼻孔，几乎要令她窒息
+			PRINTFORML 对于服务十分满意的两姐妹，像是给予奖赏一般，居高临下地抚摸着%ANAME(对象)%的性器，将她带上了新一轮的绝顶
+			PRINTFORML 一脸坏笑的姐妹，望着还停留在高潮余波中的%ANAME(对象)%，不知从哪里掏出了两个U形的双头按摩棒
+			PRINTFORML 一端装入自己的身体里，另一端对准了床上的%ANAME(对象)%，粗壮的按摩棒瞬间贯穿了%ANAME(对象)%的双穴
+			PRINTFORMW 遭到预想之上刺激的%ANAME(对象)%，再一次翻着白眼到达了天国……
+			CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, 接吻, 口淫, 百合", "处女丧失, 接吻丧失, Ａ处女丧失",0, @"双子少女的\@RAND:2 ? 秘贝 # 嘴唇\@", "双头按摩棒", "", "橡木ションで买われての卖春")
+			PRINTFORML
+			PRINTFORML 第二天早上，从睡梦中醒过来的三人依然保持着连成一体的状态
+		CASE 2
+			PRINTFORML %ANAME(对象)%意外地被一位可爱的小女孩拍下了
+			PRINTFORMW 没有理会%ANAME(对象)%的疑惑，小女孩一蹦一跳地把她领进了单间
+			PRINTFORML
+			PRINTFORML 兴奋地站在床上的小女孩，不知从那里掏出了让%ANAME(对象)%愣住的东西
+			PRINTFORML 那是一个皮质的项圈和配套的链条，就是市面上很常见的为大型犬类准备的宠物道具
+			PRINTFORML 似乎没有注意到%ANAME(对象)%的惊讶，小女孩天真无邪地说道：
+			PRINTFORML “因为爸爸妈妈不让在家里养大狗狗，所以姐姐能扮演一下我的狗狗吗”，然后可怜兮兮的望着%ANAME(对象)%
+			PRINTFORMW 尽管理性告诉她要拒绝这个请求，但在药的作用下，%ANAME(对象)%还是阴差阳错地点了点头……
+			PRINTFORML
+			PRINTFORML 狗是不穿衣服的，所以%ANAME(对象)%理所当然地被剥成了裸体
+			PRINTFORML 同样，狗也做不出人的动作，所以%ANAME(对象)%只能四肢着地地在地上趴着前行
+			PRINTFORML 女孩往墙边扔出一根木棍，%ANAME(对象)%连忙爬过去，用嘴把它叼了起来，一边恭顺地摇着屁股，一边把它放在主人的脚边
+			PRINTFORML 开心的女孩决定奖励一下自己的宠物，伸手抚摸起了%ANAME(对象)%的肚皮，兴奋的%ANAME(对象)%的下体立马泛滥了起来
+			PRINTFORML %ANAME(对象)%扑到了女孩，在她的脸上胡乱地舔舐着。但胯下溢出的蜜汁沿着%ANAME(对象)%的大腿留下，打湿了女孩白色的长袜
+			PRINTFORML “唔，脏狗狗，要惩罚”这么说着的女孩脱下了袜子，把湿漉漉的玉足伸到%ANAME(对象)%的眼前，要求她用舌头清理干净
+			PRINTFORMW 舔舐沾满汗水和自己爱液的脚趾，%ANAME(对象)%感觉自己的下面好像变得更加湿润了……
+			CALL FUCK(对象, "欲望, 奉仕, 性技, Ｍ, 百合, 露出")
+			PRINTFORML
+			PRINTFORML 第二天，%ANAME(对象)%把女孩送回了家，顺便说服了她的父母给她养一只狗
+	ENDSELECT
+
+	RETURN 1
+ENDIF
+
+
+SELECTCASE RAND:3
+	CASE 0
+		IF CONFIG:203
+			PRINTFORML %ANAME(对象)%被一个肥胖的有钱男人拍下了
+			PRINTFORMW 一边被他揉着屁股、一边被带去了准备好的单间
+			PRINTFORML
+			PRINTFORML 进入房间的%ANAME(对象)%把他推倒在了床上、掏出勃起的肉棒直接塞入了膣穴
+			PRINTFORML 粗大的肉棒那仿佛要顶入子宫一般的激烈抽插让%ANAME(对象)%的无底性欲得到些许缓解
+			PRINTFORML 男人被高贵之人的娇躯激发了性欲、加上让头脑一片空白的快感使男人抱住了%ANAME(对象)%
+			PRINTFORMW 不久后他一边发出猪一样的呻吟声一边射精的时候、%ANAME(对象)%也大幅后仰著身体、品尝著雌性的愉悦……
+		ELSE
+			PRINTFORML %ANAME(对象)%被一个肥胖的有钱男人拍下了
+			PRINTFORMW 一边被他揉着屁股、一边被带去了准备好的单间
+			PRINTFORML
+			PRINTFORML 进入房间的他把%ANAME(对象)%推倒在了床上、掏出勃起的肉棒直接插了进去
+			PRINTFORML 粗大的肉棒那仿佛要顶入子宫一般的激烈抽插让%ANAME(对象)%的身体弹了起来
+			PRINTFORML 但是在药物的影响下完全没有感到痛苦、让头脑一片空白的快感让%ANAME(对象)%眼含春水、抱住了他
+			PRINTFORMW 不久后他一边发出猪一样的呻吟声一边射精的时候、%ANAME(对象)%也大幅后仰著身体、品尝著雌性的愉悦……
+		ENDIF
+	CASE 1
+		IF CONFIG:203
+			PRINTFORML %ANAME(对象)%被筋骨隆起的高大妖怪拍下了
+			PRINTFORMW 走向单间的时候目光完全被他股间的膨胀吸引住了
+			PRINTFORML
+			PRINTFORML 结束了第一次战斗的%ANAME(对象)%跪在他的双腿之间、热情的奉仕着他那雄壮的肉棒
+			PRINTFORML 被想像以上的坚挺肉棒和热情的性爱所疼爱的%ANAME(对象)%却还没满足
+			PRINTFORML 在热情的奉仕下他再次勃起后、%ANAME(对象)%摆出了诱惑的姿势要求他再来一次
+			PRINTFORMW 他也很中意%ANAME(对象)%的样子、全程都被%ANAME(对象)%的身体吸引、射精了一次又一次……
+		ELSE
+			PRINTFORML %ANAME(对象)%被筋骨隆起的高大妖怪拍下了
+			PRINTFORMW 走向单间的时候目光完全被他股间的膨胀吸引住了
+			PRINTFORML
+			PRINTFORML 结束了第一次战斗的%ANAME(对象)%跪在他的双腿之间、热情的奉仕着他那雄壮的肉棒
+			PRINTFORML 被想像以上的坚挺肉棒和热情的性爱所疼爱的%ANAME(对象)%现在已经完全成为了他的俘虏
+			PRINTFORML 在热情的奉仕下他再次勃起后、%ANAME(对象)%摆出了服从的姿势央求着再来一次
+			PRINTFORMW 他也很中意%ANAME(对象)%的样子、全程都像把%ANAME(对象)%的身体当做人肉飞机杯一样粗暴地对待、射精了一次又一次……
+		ENDIF
+	CASE 2
+		PRINTFORML %ANAME(对象)%意外的被一位小男孩拍下了
+		PRINTFORMW 带著对应该是童贞的他的举动的困惑、走向了单间
+		PRINTFORML
+		PRINTFORML %ANAME(对象)%跨坐在躺在床上的他的身上、一边温柔的接吻一边扭动着腰
+		PRINTFORML 每次扭动腰肢的时候他发出的呻吟、和他阵阵颤抖的肉棒、让%ANAME(对象)%也浑身发颤
+		PRINTFORML 每次他忍不住射精的时候、雌性的快感和母性混杂在一起的感觉让%ANAME(对象)%心中发烫
+		PRINTFORMW 察觉到他正一点点觉醒为雄性并渐渐积极地主动侵犯起来的%ANAME(对象)%、发出了愉悦的娇声……
+ENDSELECT
+CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, 接吻, 口淫, Ｖ性交, Ａ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精, Ａ处女丧失, 肠内射精", GET_SPERM_ID("拍卖会客户"), @"拍卖会客户的\@RAND:2 ? 肉棒 # 嘴唇\@", "拍卖会客户", "", "橡木ションで买われての卖春")
+PRINTFORML
+PRINTFORML 翌日清晨、%ANAME(对象)%带著体内残留的热量、摇摇晃晃的离开了店铺
+
+RETURN 1

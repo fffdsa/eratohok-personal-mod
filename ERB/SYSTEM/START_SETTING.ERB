@@ -1,0 +1,814 @@
+﻿;-------------------------------------
+;统合开局设定（一页・预制按钮直选）
+;-------------------------------------
+@UNIFIED_START_SETTING
+#DIM ランダムキャラ
+#DIM 性知识最大
+#DIM 君主
+#DIM ボーナス
+#DIM ボーナス条件
+#DIM 难度
+#DIM 处刑
+#DIM 战死
+#DIM 战死率
+#DIM 战死范围
+#DIM 被捕
+#DIM 外交要求
+#DIM 外交对象
+#DIM 妊娠
+#DIM 子性别
+#DIM ランダム性别
+#DIM 特殊调教
+#DIM 调教范围
+#DIM 调教对象
+#DIM 排尿
+#DIM 百合
+#DIM 强制处女
+#DIM 关イベント
+#DIM 操作
+#DIM FIRST_LINE
+#DIM IN
+
+ランダムキャラ = 0
+性知识最大 = 0
+君主 = 0
+ボーナス = -1
+难度 = 1
+处刑 = 1
+战死 = 0
+战死率 = 2
+战死范围 = 0
+被捕 = 0
+外交要求 = 0
+外交对象 = 0
+妊娠 = 0
+子性别 = 2
+ランダム性别 = 2
+特殊调教 = 2
+调教范围 = 0
+调教对象 = 0
+排尿 = 0
+百合 = 0
+强制处女 = 0
+;默认关闭不可规避事件(bit0)
+关イベント = 1
+操作 = 0
+
+ボーナス条件 = !FLAG:观战モード && FLAG:あなた新规作成 && MASTER == NAME_TO_CHARA("あなた")
+;奨励の选择はCONFIG:700に持ち回す（0=不领取）
+ボーナス = LIMIT(CONFIG:700 - 1, -1, 12)
+
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+CALL SINGLE_DRAWLINE
+PRINTL ★★开局设定★★
+PRINTL ※点击按钮直接选择，全部设定完后按 99[开始游戏]
+CALL SINGLE_DRAWLINE
+
+;--- 基本
+IF FLAG:OPランダムキャラ使用 == 0
+	LOCALS:0 = 随机角色
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	CALL PRINTBUTTON_EX("[使用]", 100, 1, ランダムキャラ == 1)
+	CALL PRINTBUTTON_EX("[不使用]", 101, 1, ランダムキャラ == 0)
+	PRINTL
+ENDIF
+IF !FLAG:观战モード
+	LOCALS:0 = 性知识
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	CALL PRINTBUTTON_EX("[设为5]", 110, 1, 性知识最大 == 1)
+	CALL PRINTBUTTON_EX("[保持原值]", 111, 1, 性知识最大 == 0)
+	PRINTL
+ENDIF
+IF FLAG:OP选择势力 > 0 && COUNTRY_BOSS:(CFLAG:MASTER:所属) != GET_ID(MASTER) && !IS_SP_COUNTRY(CFLAG:MASTER:所属)
+	LOCALS:0 = 君主
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	CALL PRINTBUTTON_EX("[以君主开始]", 120, 1, 君主 == 1)
+	CALL PRINTBUTTON_EX("[保持原样]", 121, 1, 君主 == 0)
+	PRINTL
+ENDIF
+IF ボーナス条件
+	LOCALS:0 = 新规作成奖励
+	SETCOLOR カラー_赤
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	PRINTFORM 
+	IF ボーナス < 0
+		PRINTBUTTON "[选择奖励: 不领取]", 130
+	ELSE
+		SELECTCASE ボーナス
+			CASE 0
+				PRINTBUTTON "[选择奖励: 素质【酒豪】]", 130
+			CASE 1
+				PRINTBUTTON "[选择奖励: 素质【上天的使者】]", 130
+			CASE 2
+				PRINTBUTTON "[选择奖励: 素质【君主的器量】]", 130
+			CASE 3
+				PRINTBUTTON "[选择奖励: 素质【向心力】]", 130
+			CASE 4
+				PRINTBUTTON "[选择奖励: 素质【妖术知识】+妖术10]", 130
+			CASE 5
+				PRINTBUTTON "[选择奖励: 素质【技师】]", 130
+			CASE 6
+				PRINTBUTTON "[选择奖励: 技能【可造之材】【实干家】]", 130
+			CASE 7
+				PRINTBUTTON "[选择奖励: 素质【精力超群】]", 130
+			CASE 8
+				PRINTBUTTON "[选择奖励: 金5万]", 130
+			CASE 9
+				PRINTBUTTON "[选择奖励: 道具【催眠术】]", 130
+			CASE 10
+				PRINTBUTTON "[选择奖励: 3人【易于攻略】【合意】]", 130
+			CASE 11
+				PRINTBUTTON "[选择奖励: 简单调教套装]", 130
+			CASEELSE
+				PRINTBUTTON "[选择奖励: 不需要]", 130
+		ENDSELECT
+	ENDIF
+	RESETCOLOR
+	PRINTL
+ENDIF
+
+IF !FLAG:观战モード
+	CALL SINGLE_DRAWLINE
+	LOCALS:0 = 难度
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	CALL PRINTBUTTON_EX("[EASY]", 140, 1, 难度 == 0)
+	CALL PRINTBUTTON_EX("[NORMAL]", 141, 1, 难度 == 1)
+	CALL PRINTBUTTON_EX("[HARD]", 142, 1, 难度 == 2)
+	CALL PRINTBUTTON_EX("[LUNATIC]", 143, 1, 难度 == 3)
+	CALL PRINTBUTTON_EX("[NIGHTMARE]", 144, 1, 难度 == 4)
+	PRINTL
+
+	LOCALS:0 = 被捕后处决
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	CALL PRINTBUTTON_EX("[全部处决]", 150, 1, 处刑 == 0)
+	CALL PRINTBUTTON_EX("[不会处决]", 151, 1, 处刑 == 1)
+	CALL PRINTBUTTON_EX("[非东方可处决]", 152, 1, 处刑 == 2)
+	PRINTL
+
+	LOCALS:0 = 全灭时战死
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	CALL PRINTBUTTON_EX("[会]", 160, 1, 战死 == 1)
+	CALL PRINTBUTTON_EX("[不会]", 161, 1, 战死 == 0)
+	PRINTL
+	IF 战死
+		LOCALS:0 '= " 战死概率"
+		PRINTFORM %LOCALS:0, 14, RIGHT% 
+		CALL PRINTBUTTON_EX("[低]", 170, 1, 战死率 == 1)
+		CALL PRINTBUTTON_EX("[中]", 171, 1, 战死率 == 2)
+		CALL PRINTBUTTON_EX("[高]", 172, 1, 战死率 == 3)
+		PRINTL
+		LOCALS:0 '= " 战死对象"
+		PRINTFORM %LOCALS:0, 14, RIGHT% 
+		CALL PRINTBUTTON_EX("[全部角色]", 180, 1, 战死范围 == 0)
+		CALL PRINTBUTTON_EX("[仅随机角色]", 181, 1, 战死范围 == 1)
+		PRINTL
+	ENDIF
+
+	LOCALS:0 = 全灭时被捕
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	CALL PRINTBUTTON_EX("[中]", 190, 1, 被捕 == 0)
+	CALL PRINTBUTTON_EX("[低]", 191, 1, 被捕 == 1)
+	CALL PRINTBUTTON_EX("[永不]", 192, 1, 被捕 == 2)
+	PRINTL
+
+	LOCALS:0 = 外交性要求
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	CALL PRINTBUTTON_EX("[总是提出]", 200, 1, 外交要求 == 0)
+	CALL PRINTBUTTON_EX("[概率提出]", 201, 1, 外交要求 == 1)
+	CALL PRINTBUTTON_EX("[性知识3常时]", 202, 1, 外交要求 == 2)
+	CALL PRINTBUTTON_EX("[无视条件100%]", 203, 1, 外交要求 == 3)
+	PRINTL
+
+	LOCALS:0 = 外交要求对象
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	CALL PRINTBUTTON_EX("[随机]", 210, 1, 外交对象 == 0)
+	CALL PRINTBUTTON_EX("[总是主人公]", 211, 1, 外交对象 == 1)
+	CALL PRINTBUTTON_EX("[总是君主]", 212, 1, 外交对象 == 2)
+	PRINTL
+
+	CALL SINGLE_DRAWLINE
+	LOCALS:0 = 允许怀孕
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	CALL PRINTBUTTON_EX("[可以]", 220, 1, 妊娠 == 0)
+	CALL PRINTBUTTON_EX("[不可以]", 221, 1, 妊娠 == 1)
+	PRINTL
+	IF !妊娠
+		LOCALS:0 '= " 孩子性别"
+		PRINTFORM %LOCALS:0, 14, RIGHT% 
+		CALL PRINTBUTTON_EX("[总是男孩]", 230, 1, 子性别 == 0)
+		CALL PRINTBUTTON_EX("[总是女孩]", 231, 1, 子性别 == 1)
+		CALL PRINTBUTTON_EX("[完全随机]", 232, 1, 子性别 == 2)
+		PRINTL
+	ENDIF
+	LOCALS:0 = 随机角色性别
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	CALL PRINTBUTTON_EX("[总是男性]", 240, 1, ランダム性别 == 0)
+	CALL PRINTBUTTON_EX("[总是女性]", 241, 1, ランダム性别 == 1)
+	CALL PRINTBUTTON_EX("[完全随机]", 242, 1, ランダム性别 == 2)
+	PRINTL
+
+	LOCALS:0 = 强制处女
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	CALL PRINTBUTTON_EX("[TK经典]", 380, 1, 强制处女 == 0)
+	CALL PRINTBUTTON_EX("[处女化与纯洁化]", 381, 1, 强制处女 == 1)
+	CALL PRINTBUTTON_EX("[全部处女化]", 382, 1, 强制处女 == 2)
+	PRINTL
+
+	CALL SINGLE_DRAWLINE
+	LOCALS:0 = 特殊势力调教
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	CALL PRINTBUTTON_EX("[不允许]", 250, 1, 特殊调教 == 0)
+	CALL PRINTBUTTON_EX("[仅女性角色]", 251, 1, 特殊调教 == 1)
+	CALL PRINTBUTTON_EX("[允许]", 252, 1, 特殊调教 == 2)
+	PRINTL
+	IF 特殊调教 != 0
+		LOCALS:0 '= " 调教范围"
+		PRINTFORM %LOCALS:0, 14, RIGHT% 
+		CALL PRINTBUTTON_EX("[所有特殊势力]", 260, 1, 调教范围 == 0)
+		CALL PRINTBUTTON_EX("[仅主人公势力]", 261, 1, 调教范围 == 1)
+		CALL PRINTBUTTON_EX("[主人公以外]", 262, 1, 调教范围 == 2)
+		PRINTL
+		LOCALS:0 '= " 调教对象"
+		PRINTFORM %LOCALS:0, 14, RIGHT% 
+		CALL PRINTBUTTON_EX("[以下全部]", 270, 1, 调教对象 == 0)
+		CALL PRINTBUTTON_EX("[仅俘虏]", 271, 1, 调教对象 == 1)
+		CALL PRINTBUTTON_EX("[仅加入者]", 272, 1, 调教对象 == 2)
+		PRINTL
+	ENDIF
+	LOCALS:0 = 被调教者排尿
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	CALL PRINTBUTTON_EX("[不会]", 280, 1, 排尿 == 0)
+	CALL PRINTBUTTON_EX("[会]", 281, 1, 排尿 == 1)
+	PRINTL
+	LOCALS:0 = 探索事件百合化
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	CALL PRINTBUTTON_EX("[不启用]", 290, 1, 百合 == 0)
+	CALL PRINTBUTTON_EX("[启用]", 291, 1, 百合 == 1)
+	PRINTL
+
+	CALL SINGLE_DRAWLINE
+	LOCALS:0 = 日常事件倍率
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	PRINTBUTTON "[－]", 300
+	PRINTFORM {DAILY_EVENT_ODDS} 
+	PRINTBUTTON "[＋]", 301
+	PRINTL
+	LOCALS:0 = 日常事件个数
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	PRINTBUTTON "[－]", 302
+	PRINTFORM {DAILY_EVENT_COUNT} 
+	PRINTBUTTON "[＋]", 303
+	PRINTL
+	LOCALS:0 = 口上事件倍率
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	PRINTBUTTON "[－]", 304
+	PRINTFORM {KOJO_DAILY_EVENT_ODDS} 
+	PRINTBUTTON "[＋]", 305
+	PRINTL
+	LOCALS:0 = 口上事件个数
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	PRINTBUTTON "[－]", 306
+	PRINTFORM {KOJO_DAILY_EVENT_COUNT} 
+	PRINTBUTTON "[＋]", 307
+	PRINTL
+
+	CALL SINGLE_DRAWLINE
+	LOCALS:0 = 关闭部分事件
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	FOR LOCAL:9, 0, 4
+		;LOCALSは文字列なので{}展开に渡すと「整数でない」警告が出る。连结して渡す
+		IF (关イベント & (1 << LOCAL:9))
+			LOCALS:2 '= "[×" + EVENT_TAG_NAME:(LOCAL:9) + "]"
+		ELSE
+			LOCALS:2 '= "[" + EVENT_TAG_NAME:(LOCAL:9) + "]"
+		ENDIF
+		CALL PRINTBUTTON_EX(LOCALS:2, 320 + LOCAL:9, 1, 0)
+	NEXT
+	PRINTL
+	PRINTFORM %" ", 14, RIGHT% 
+	PRINTBUTTON "[不关闭]", 310
+	FOR LOCAL:9, 4, EVENT_TAG_TYPE_NUM
+		;LOCALSは文字列なので{}展开に渡すと「整数でない」警告が出る。连结して渡す
+		IF (关イベント & (1 << LOCAL:9))
+			LOCALS:2 '= "[×" + EVENT_TAG_NAME:(LOCAL:9) + "]"
+		ELSE
+			LOCALS:2 '= "[" + EVENT_TAG_NAME:(LOCAL:9) + "]"
+		ENDIF
+		CALL PRINTBUTTON_EX(LOCALS:2, 320 + LOCAL:9, 1, 0)
+	NEXT
+	PRINTL
+	PRINTFORML ※「不可规避」指无法回避、必定发生的事件。默认屏蔽(按钮显示×)；想让这类事件出现，再点一次该按钮。
+ENDIF
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[读取配置]", 900
+PRINTFORM 
+PRINTBUTTON "[保存配置]", 901
+PRINTFORM 
+PRINTBUTTON "[默认]", 902
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTBUTTON " 99[开始游戏]", 99
+PRINTL
+CALL SINGLE_DRAWLINE
+
+$INPUT_LOOP
+INPUT
+IN = RESULT
+
+IF IN == 99
+	操作 = 0
+	GOTO SETTING_END
+ELSEIF IN == 100
+	ランダムキャラ = 1
+ELSEIF IN == 101
+	ランダムキャラ = 0
+ELSEIF IN == 110
+	性知识最大 = 1
+ELSEIF IN == 111
+	性知识最大 = 0
+ELSEIF IN == 120
+	君主 = 1
+ELSEIF IN == 121
+	君主 = 0
+ELSEIF IN == 130 && ボーナス条件
+	CALL UNIFIED_BONUS_LIST(ボーナス)
+	IF RESULT != -2
+		ボーナス = RESULT
+	ENDIF
+ELSEIF IN == 140
+	难度 = 0
+ELSEIF IN == 141
+	难度 = 1
+ELSEIF IN == 142
+	难度 = 2
+ELSEIF IN == 143
+	难度 = 3
+ELSEIF IN == 144
+	难度 = 4
+ELSEIF IN == 150
+	处刑 = 0
+ELSEIF IN == 151
+	处刑 = 1
+ELSEIF IN == 152
+	处刑 = 2
+ELSEIF IN == 160
+	战死 = 1
+ELSEIF IN == 161
+	战死 = 0
+ELSEIF IN == 170
+	战死率 = 1
+ELSEIF IN == 171
+	战死率 = 2
+ELSEIF IN == 172
+	战死率 = 3
+ELSEIF IN == 180
+	战死范围 = 0
+ELSEIF IN == 181
+	战死范围 = 1
+ELSEIF IN == 190
+	被捕 = 0
+ELSEIF IN == 191
+	被捕 = 1
+ELSEIF IN == 192
+	被捕 = 2
+ELSEIF IN == 200
+	外交要求 = 0
+ELSEIF IN == 201
+	外交要求 = 1
+ELSEIF IN == 202
+	外交要求 = 2
+ELSEIF IN == 203
+	外交要求 = 3
+ELSEIF IN == 210
+	外交对象 = 0
+ELSEIF IN == 211
+	外交对象 = 1
+ELSEIF IN == 212
+	外交对象 = 2
+ELSEIF IN == 220
+	妊娠 = 0
+ELSEIF IN == 221
+	妊娠 = 1
+ELSEIF IN == 230
+	子性别 = 0
+ELSEIF IN == 231
+	子性别 = 1
+ELSEIF IN == 232
+	子性别 = 2
+ELSEIF IN == 240
+	ランダム性别 = 0
+ELSEIF IN == 241
+	ランダム性别 = 1
+ELSEIF IN == 242
+	ランダム性别 = 2
+ELSEIF IN == 380
+	强制处女 = 0
+ELSEIF IN == 381
+	强制处女 = 1
+ELSEIF IN == 382
+	强制处女 = 2
+ELSEIF IN == 250
+	特殊调教 = 0
+ELSEIF IN == 251
+	特殊调教 = 1
+ELSEIF IN == 252
+	特殊调教 = 2
+ELSEIF IN == 260
+	调教范围 = 0
+ELSEIF IN == 261
+	调教范围 = 1
+ELSEIF IN == 262
+	调教范围 = 2
+ELSEIF IN == 270
+	调教对象 = 0
+ELSEIF IN == 271
+	调教对象 = 1
+ELSEIF IN == 272
+	调教对象 = 2
+ELSEIF IN == 280
+	排尿 = 0
+ELSEIF IN == 281
+	排尿 = 1
+ELSEIF IN == 290
+	百合 = 0
+ELSEIF IN == 291
+	百合 = 1
+ELSEIF IN == 300
+	DAILY_EVENT_ODDS = ROUND_DECREMENT(DAILY_EVENT_ODDS, 0, 10)
+ELSEIF IN == 301
+	DAILY_EVENT_ODDS = ROUND_INCREMENT(DAILY_EVENT_ODDS, 0, 10)
+ELSEIF IN == 302
+	DAILY_EVENT_COUNT = ROUND_DECREMENT(DAILY_EVENT_COUNT, 0, 10)
+ELSEIF IN == 303
+	DAILY_EVENT_COUNT = ROUND_INCREMENT(DAILY_EVENT_COUNT, 0, 10)
+ELSEIF IN == 304
+	KOJO_DAILY_EVENT_ODDS = ROUND_DECREMENT(KOJO_DAILY_EVENT_ODDS, 0, 10)
+ELSEIF IN == 305
+	KOJO_DAILY_EVENT_ODDS = ROUND_INCREMENT(KOJO_DAILY_EVENT_ODDS, 0, 10)
+ELSEIF IN == 306
+	KOJO_DAILY_EVENT_COUNT = ROUND_DECREMENT(KOJO_DAILY_EVENT_COUNT, 0, 10)
+ELSEIF IN == 307
+	KOJO_DAILY_EVENT_COUNT = ROUND_INCREMENT(KOJO_DAILY_EVENT_COUNT, 0, 10)
+ELSEIF IN == 310
+	关イベント = 0
+ELSEIF IN >= 320 && IN < 320 + EVENT_TAG_TYPE_NUM
+	关イベント = 关イベント ^ (1 << (IN - 320))
+ELSEIF IN == 900
+	CALL CONFIG_LOAD(1)
+	难度 = CONFIG:314
+	处刑 = CONFIG:304
+	IF CONFIG:305 == 0
+		战死 = 0
+	ELSE
+		战死 = 1
+		战死率 = CONFIG:305
+	ENDIF
+	战死范围 = CONFIG:309
+	被捕 = CONFIG:306
+	外交要求 = CONFIG:308
+	外交对象 = CONFIG:307
+	妊娠 = CONFIG:1
+	IF CONFIG:4 >= 100
+		子性别 = 0
+	ELSEIF CONFIG:4 <= 0
+		子性别 = 1
+	ELSE
+		子性别 = 2
+	ENDIF
+	IF CONFIG:3 >= 100
+		ランダム性别 = 0
+	ELSEIF CONFIG:3 <= 0
+		ランダム性别 = 1
+	ELSE
+		ランダム性别 = 2
+	ENDIF
+	特殊调教 = CONFIG:80
+	调教范围 = CONFIG:81
+	调教对象 = CONFIG:82
+	排尿 = CONFIG:90
+	百合 = CONFIG:202
+	强制处女 = CONFIG:701
+	ボーナス = LIMIT(CONFIG:700 - 1, -1, 12)
+	CLEARLINE LINECOUNT
+	FIRST_LINE = LINECOUNT
+	GOTO SHOW_LOOP
+ELSEIF IN == 901
+	操作 = 1
+	GOTO SETTING_END
+ELSEIF IN == 902
+	ランダムキャラ = 0
+	性知识最大 = 0
+	君主 = 0
+	ボーナス = -1
+	难度 = 1
+	处刑 = 1
+	战死 = 0
+	战死率 = 2
+	战死范围 = 0
+	被捕 = 0
+	外交要求 = 0
+	外交对象 = 0
+	妊娠 = 0
+	子性别 = 2
+	ランダム性别 = 2
+	特殊调教 = 2
+	调教范围 = 0
+	调教对象 = 0
+	排尿 = 0
+	百合 = 0
+		强制处女 = 0
+		;默认关闭不可规避事件(bit0)
+		关イベント = 1
+	ENDIF
+GOTO SHOW_LOOP
+
+$SETTING_END
+;--- CONFIGへの反映
+IF !FLAG:观战モード
+	CONFIG:314 = 难度
+	CONFIG:304 = 处刑
+	IF 战死
+		CONFIG:305 = 战死率
+		CONFIG:309 = 战死范围
+	ELSE
+		CONFIG:305 = 0
+	ENDIF
+	CONFIG:306 = 被捕
+	CONFIG:308 = 外交要求
+	CONFIG:307 = 外交对象
+	CONFIG:1 = 妊娠
+	SELECTCASE 子性别
+		CASE 0
+			CONFIG:4 = 100
+		CASE 1
+			CONFIG:4 = 0
+		CASEELSE
+			CONFIG:4 = 50
+	ENDSELECT
+	SELECTCASE ランダム性别
+		CASE 0
+			CONFIG:3 = 100
+		CASE 1
+			CONFIG:3 = 0
+		CASEELSE
+			CONFIG:3 = 50
+	ENDSELECT
+	CONFIG:80 = 特殊调教
+	IF 特殊调教 != 0
+		CONFIG:81 = 调教范围
+		CONFIG:82 = 调教对象
+	ENDIF
+	CONFIG:90 = 排尿
+	CONFIG:91 = 排尿
+	CONFIG:202 = 百合
+	CONFIG:701 = 强制处女
+ENDIF
+IF ボーナス条件
+	CONFIG:700 = ボーナス + 1
+ENDIF
+
+;--- 保存だけして戻る
+IF 操作 == 1
+	CALL CONFIG_SAVE(1)
+	CLEARLINE LINECOUNT
+	FIRST_LINE = LINECOUNT
+	GOTO SHOW_LOOP
+ENDIF
+
+;--- 开始
+IF FLAG:OPランダムキャラ使用 == 1
+	FLAG:ランダムキャラ使用 = 1
+ELSEIF FLAG:OPランダムキャラ使用 == -1
+	FLAG:ランダムキャラ使用 = 0
+ELSE
+	FLAG:ランダムキャラ使用 = ランダムキャラ
+ENDIF
+IF 性知识最大
+	ABL:MASTER:性知识 = 5
+ENDIF
+IF 君主 && FLAG:OP选择势力 > 0
+	CALL COUNTRY_CHANGE_BOSS(CFLAG:MASTER:所属, GET_ID(MASTER), -1)
+ENDIF
+IF ボーナス条件
+	IF ボーナス >= 0
+		CALL UNIFIED_APPLY_ANATA_BONUS(ボーナス)
+	ENDIF
+	FLAG:あなた新规作成 = 0
+ENDIF
+
+IF !FLAG:观战モード
+	;0でも呼ぶ:选择を解除したときにDAILY_DISABLEを戻すため
+	CALL UNIFIED_BAN_EVENT_BY_PRESET(关イベント)
+ENDIF
+
+CALL UNIFIED_VIRGINIZE(CONFIG:701)
+
+REDRAW 1
+RETURN
+
+;-------------------------------------
+;新规作成奨励の选择ページ
+;-------------------------------------
+@UNIFIED_BONUS_LIST(现在)
+#DIM 现在
+#DIM FIRST_LINE
+FIRST_LINE = LINECOUNT
+$BONUS_LOOP
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+CALL SINGLE_DRAWLINE
+PRINTL 选择新规作成奖励
+CALL SINGLE_DRAWLINE
+CALL PRINTBUTTON_EX("[ 0] 素质【酒豪】", 0, 1, 现在 == 0)
+PRINTL
+CALL PRINTBUTTON_EX("[ 1] 素质【上天的使者】", 1, 1, 现在 == 1)
+PRINTL
+CALL PRINTBUTTON_EX("[ 2] 素质【君主的器量】", 2, 1, 现在 == 2)
+PRINTL
+CALL PRINTBUTTON_EX("[ 3] 素质【向心力】", 3, 1, 现在 == 3)
+PRINTL
+CALL PRINTBUTTON_EX("[ 4] 素质【妖术知识】+妖术10", 4, 1, 现在 == 4)
+PRINTL
+CALL PRINTBUTTON_EX("[ 5] 素质【技师】", 5, 1, 现在 == 5)
+PRINTL
+CALL PRINTBUTTON_EX("[ 6] 技能【可造之材】【实干家】", 6, 1, 现在 == 6)
+PRINTL
+CALL PRINTBUTTON_EX("[ 7] 素质【精力超群】", 7, 1, 现在 == 7)
+PRINTL
+CALL PRINTBUTTON_EX("[ 8] 金5万", 8, 1, 现在 == 8)
+PRINTL
+CALL PRINTBUTTON_EX("[ 9] 道具【催眠术】", 9, 1, 现在 == 9)
+PRINTL
+CALL PRINTBUTTON_EX("[10] 3人【易于攻略】【合意】", 10, 1, 现在 == 10)
+PRINTL
+CALL PRINTBUTTON_EX("[11] 简单调教套装", 11, 1, 现在 == 11)
+PRINTL
+CALL PRINTBUTTON_EX("[12] 不需要", 12, 1, 现在 == 12)
+PRINTL
+CALL SINGLE_DRAWLINE
+CALL PRINTBUTTON_EX("[不领取]", 13, 1, 现在 == -1)
+PRINTL
+PRINTBUTTON "[取消]", 99
+PRINTL
+CALL SINGLE_DRAWLINE
+INPUT
+IF RESULT == 99
+	RETURN -2
+ELSEIF INRANGE(RESULT, 0, 12)
+	RETURN RESULT
+ELSEIF RESULT == 13
+	RETURN -1
+ENDIF
+GOTO BONUS_LOOP
+
+;-------------------------------------
+;新规作成奨励の适用
+;-------------------------------------
+@UNIFIED_APPLY_ANATA_BONUS(ARG:0)
+#DIM 选择ボーナス
+选择ボーナス = ARG:0
+SELECTCASE 选择ボーナス
+	CASE 0
+		TALENT:MASTER:酒豪 = 1
+	CASE 1
+		TALENT:MASTER:上天的使者 = 1
+	CASE 2
+		TALENT:MASTER:君主的器量 = 1
+	CASE 3
+		TALENT:MASTER:向心力 = 1
+	CASE 4
+		TALENT:MASTER:妖术知识 = 1
+		ABL:MASTER:妖术 = 10
+	CASE 5
+		TALENT:MASTER:技师 = 1
+	CASE 6
+		CALL LEARN_SKILL_GENERAL_BY_NAME(MASTER, "可造之材")
+		CALL LEARN_SKILL_GENERAL_BY_NAME(MASTER, "实干家")
+	CASE 7
+		TALENT:MASTER:精力超群 = 1
+	CASE 8
+		CALL ADD_MONEY((50000))
+	CASE 9
+		ITEM:GETNUM(ITEM, "催眠术") = 1
+	CASE 10
+		PRINTFORML 请好好决定想要指定的中意的3人！
+		CALL SINGLE_DRAWLINE
+		CALL SELECT_CHARA_LIST_MULTI_ONLY_LOGIC_SLG(3, "NONE", "NONE")
+		FOR LOCAL, 0, SELECTED_CHARA_NUM
+			LOCAL:1 = SELECTED_CHARA:LOCAL
+			TALENT:(LOCAL:1):チョロイン = 1
+			TALENT:(LOCAL:1):合意 = 1
+			CALL CHARA_ADD_EMOTION((LOCAL:1), 2, 1000)
+			CALL CHARA_ADD_EMOTION((LOCAL:1), 4, 1000)
+			CALL CHARA_ADD_EMOTION((LOCAL:1), 3, 1000)
+			CALL CHARA_ADD_EMOTION((LOCAL:1), 5, 1000)
+		NEXT
+	CASE 11
+		ITEM:跳蛋            = 1
+		ITEM:振动棒              = 1
+		ITEM:肛用振动棒        = 1
+		ITEM:阴蒂夹        = 1
+		ITEM:乳头夹      = 1
+		ITEM:穿戴式假阴茎        = 1
+		ITEM:飞机杯          = 1
+		ITEM:绳                  = 1
+		ITEM:鞭                  = 1
+		ITEM:眼罩              = 1
+		ITEM:润滑液         += 10
+		ITEM:精力超群丸             += 5
+		ITEM:摄像机        = 1
+		ITEM:录像带       += 5
+ENDSELECT
+
+;-------------------------------------
+;事件TAGの一括关闭
+;-------------------------------------
+@UNIFIED_BAN_EVENT_BY_PRESET(ARG:0)
+#DIM BAN
+;ARG:0 はビットマスク(bit i = EVENT_TAG_i を无效化)
+BAN = ARG:0
+;选择变更に追从させるため、まず全解除
+FOR LOCAL, 0, DAILY_EVENT_NUM:デイリー_通常
+	DAILY_DISABLE:LOCAL = 0
+NEXT
+SIF BAN == 0
+	RETURN
+CALL CREATE_TMP_EVENT_DAILY_TAG_MAP()
+FOR LOCAL, 0, DAILY_EVENT_NUM:デイリー_通常
+	SIF (BAN & TMP_EVENT_DAILY_TAG_MAP:LOCAL) == BAN
+		DAILY_DISABLE:LOCAL = 1
+NEXT
+
+;-------------------------------------
+;强制处女化（DEBUGの全体处理を流用）
+;ARG:0=0:TK标准 1:纯狐以外 2:全员
+;-------------------------------------
+@UNIFIED_VIRGINIZE(ARG:0)
+#DIM 对象
+IF ARG:0 == 0
+	RETURN
+ENDIF
+FOR 对象, 0, CHARANUM
+	IF 对象 == MASTER
+	ELSEIF ARG:0 == 1 && NO:对象 == 137
+	ELSE
+		CALL UNIFIED_VIRGINIZE_ONE(对象)
+	ENDIF
+NEXT
+
+@UNIFIED_VIRGINIZE_ONE(对象, 经验消去 = 1)
+#DIM 对象
+#DIM 经验
+#DIM 经验消去
+CALL VIRGINIZE(对象, 初体验_处女)
+CALL VIRGINIZE(对象, 初体验_童贞)
+CALL VIRGINIZE(对象, 初体验_キス)
+CALL VIRGINIZE(对象, 初体验_アナル处女)
+;新规生成キャラは经验值が元から0なので省略可
+SIF !经验消去
+	RETURN
+;绝顶经验は自慰でも增えるため消さない
+EXP:对象:苦痛快乐经验 = 0
+EXP:对象:Ｖ扩张经验 = 0
+EXP:对象:Ａ扩张经验 = 0
+EXP:对象:紧缚经验 = 0
+EXP:对象:膣内射精经验 = 0
+EXP:对象:肠内射精经验 = 0
+EXP:对象:口内射精经验 = 0
+EXP:对象:Ｕ开发经验 = 0
+EXP:对象:约会经验 = 0
+EXP:对象:接吻经验 = 0
+EXP:对象:口淫经验 = 0
+EXP:对象:ＮＴＲ经验 = 0
+EXP:对象:失禁经验 = 0
+EXP:对象:心创经验 = 0
+EXP:对象:出产经验 = 0
+EXP:对象:触手出产经验 = 0
+EXP:对象:夜袭经验 = 0
+EXP:对象:异常经验 = 0
+EXP:对象:轮奸经验 = 0
+EXP:对象:兽奸经验 = 0
+EXP:对象:卖春经验 = 0
+EXP:对象:撮影经验 = 0
+EXP:对象:近亲相奸经验 = 0
+EXP:对象:被催眠经验 = 0
+EXP:对象:授孕经验 = 0
+EXP:对象:妊娠经验 = 0
+EXP:对象:催眠绝顶经验 = 0
+EXP:对象:Ｖ插入经验 = 0
+EXP:对象:Ｖ性交经验 = 0
+EXP:对象:Ａ插入经验 = 0
+EXP:对象:Ａ性交经验 = 0
+EXP:对象:Ｕ插入经验 = 0
+EXP:对象:性知识经验值 = 0
+EXP:对象:榨乳经验值 = 0
+EXP:对象:Ｕ性交经验 = 0
+FOR 经验, 0, 900
+	COM_EXP:(对象):(经验) = 0
+	COM_EXP:(对象):(经验 + 1000) = 0
+	COM_EXP:(对象):(经验 + 2000) = 0
+NEXT

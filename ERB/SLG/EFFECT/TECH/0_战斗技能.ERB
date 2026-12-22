@@ -1,0 +1,73 @@
+﻿;================================================
+;战斗技能线（TECHNOLOGY_BATTLE_SKILL = 0）
+;
+;每档一个函数：名字、描述、效果全部定义在函数里。
+;等级 1..N 的累加由本文件的 @合并科技_0 负责。
+;科技系统只查等级、调合并函数、收效果（EFFECT_CORE.ERB）。
+;
+;效果函数（全局通用，决议/事件里也能直接调）：
+;  CALL 效果加算(势力, 效果, 10)      固定值 +10
+;  CALL 效果乘算(势力, 效果, 10000)   百分比 +100%（10000 = +1.0）
+;================================================
+
+;译者注：神灵庙的灵界BGM
+;建筑解锁不在这条线:lv1寺子屋归政治lv3、lv3红雾发生器归征兵lv7
+
+@科技_0_1(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BATTLE_SKILL:1 '= "妖精的支援"
+	TECHNOLOGY_DESC:TECHNOLOGY_BATTLE_SKILL:1 '= "战斗中技能的发动率+5\%"
+	CALL 效果乘算(势力, 效果_技能发动率, 500)
+	RETURN
+
+@科技_0_2(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BATTLE_SKILL:2 '= "妖精参战"
+	TECHNOLOGY_DESC:TECHNOLOGY_BATTLE_SKILL:2 '= "战斗中可以发动妖精参战技能。部队人数增加+1000～2000"
+	RETURN
+
+@科技_0_3(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BATTLE_SKILL:3 '= "炎弹幕"
+	TECHNOLOGY_DESC:TECHNOLOGY_BATTLE_SKILL:3 '= "战斗中可以发动炎弹幕技能。部队的攻击力+5\%"
+	RETURN
+
+@科技_0_4(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BATTLE_SKILL:4 '= "灵界出神"
+	TECHNOLOGY_DESC:TECHNOLOGY_BATTLE_SKILL:4 '= "战斗中可以发动灵界Trance技能。部队的防御力+5\%"
+	RETURN
+
+@科技_0_5(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BATTLE_SKILL:5 '= "曲射激光"
+	TECHNOLOGY_DESC:TECHNOLOGY_BATTLE_SKILL:5 '= "战斗中可以发动曲射激光技能。部队的攻击力+7\%"
+	RETURN
+
+@科技_0_6(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BATTLE_SKILL:6 '= "森罗结界"
+	TECHNOLOGY_DESC:TECHNOLOGY_BATTLE_SKILL:6 '= "战斗中可以发动森罗结界技能。部队的防御力+7\%"
+	RETURN
+
+@科技_0_7(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BATTLE_SKILL:7 '= "妖精应援团"
+	TECHNOLOGY_DESC:TECHNOLOGY_BATTLE_SKILL:7 '= "战斗中技能的发动率+10\%"
+	CALL 效果乘算(势力, 效果_技能发动率, 1000)
+	RETURN
+
+;------------------------------------------------
+;整线合并：等级>0 时，把 @科技_0_1 .. @科技_0_等级 依次触发
+;------------------------------------------------
+@合并科技_0(势力, 等级)
+#DIM 势力
+#DIM 等级
+#DIM 档
+
+	档 = 1
+	WHILE 档 <= 等级
+		TRYCALLFORM 科技_0_{档}(势力)
+		档 += 1
+	WEND
+	RETURN

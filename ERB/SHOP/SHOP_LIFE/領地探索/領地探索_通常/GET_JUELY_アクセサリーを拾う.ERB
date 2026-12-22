@@ -1,0 +1,38 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_GET_JUERY_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_GET_JUERY_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_GET_JUERY(对象)
+#DIM 对象
+
+PRINTFORML 探索的时候、拣到了一个遗失物
+PRINTFORML 是一个闪闪发光的珠宝饰品
+PRINTFORML 
+CALL ASK_YN("卖给商店", "交给卫兵")
+
+IF RESULT == 0
+	PRINTFORML 打算卖掉赚点小钱、走到了附近的珠宝店
+	PRINTFORML 但是、被店主气势汹汹的怒骂了
+	PRINTFORML 那好像是几天前这个店里被偷走的东西
+	PRINTFORML 筋疲力尽后总算是解开了误会
+	CALL ADD_COOLTIME(对象, 1)
+ELSEIF RESULT == 1
+	PRINTFORML 私藏不太好
+	PRINTFORML 交给卫兵了
+ENDIF
+
+RETURN 1

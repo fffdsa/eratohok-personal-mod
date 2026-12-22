@@ -1,0 +1,496 @@
+﻿;-------------------------------------------------
+;## 「房间休息」の存在判定
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA8_COM1_EXIST
+RETURN 1
+
+;-------------------------------------------------
+;## 「房间休息」の名称
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA8_COM1_NAME
+IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == MASTER
+	RESULTS:0 '= "士官的状况"
+ELSE
+	RESULTS:0 '= "房间休息"
+ENDIF
+RETURN 1
+
+;-------------------------------------------------
+;## 「房间休息」の选择可否
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA8_COM1_CHECK
+RETURN 1
+
+;-------------------------------------------------
+;## 「房间休息」の选择可能角色存在判定
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA8_COM1_CHECKCHARA(ARG:0)
+
+SIF MASTER == ARG:0
+	RETURN 0
+SIF CFLAG:(ARG:0):行动济み
+	RETURN 0
+SIF CFLAG:(ARG:0):捕虏先
+	RETURN 0
+SIF CFLAG:MASTER:所属 != CFLAG:(ARG:0):所属
+	RETURN 0
+SIF CFLAG:(ARG:0):行动不能状态 == 行动不能_临月
+	RETURN 0
+SIF COOLTIME:(ARG:0):0
+	RETURN 0
+SIF IS_ANIMAL(ARG:0)
+	RETURN 0
+
+RETURN 1
+
+;-------------------------------------------------
+;## 「房间休息」のメイン处理
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA8_COM1_MAIN
+#DIM L_COUNTER
+#DIM 对象
+
+;重置
+CALL COM_AUTO_RANDOMIZED_WEIGHTED_START
+
+;候补追加
+FOR L_COUNTER, 0, CHARANUM
+	CALL SHOP_LIFE48_MAP1_AREA8_COM1_CHECKCHARA(L_COUNTER)
+	SIF !RESULT
+		CONTINUE
+	CALL COM_AUTO_RANDOMIZED_WEIGHTED_VALUE(L_COUNTER, 10)
+NEXT
+
+;结果取得
+对象 = COM_AUTO_RANDOMIZED_WEIGHTED_RESULT()
+;候选为空时会返回 -1：直接拿去索引角色数组会炸（TRAIN_TARGET_SETTING 等）
+IF 对象 < 0
+	PRINTFORMW  现在没有合适的人在，什么都没发生。
+	RETURN 0
+ENDIF
+
+;调教初期设定
+CALL TRAIN_TARGET_SETTING(对象)
+
+FLAG:ウフフフラグ = 0
+
+;相手が子供なら子育て模式
+IF CFLAG:对象:行动不能状态 == 行动不能_子供
+	FLAG:调教モード = 调教_子育て
+;除此之外は通常の前往会面模式
+ELSE
+	FLAG:调教モード = 调教_会う
+ENDIF
+
+;行动开始时の共通处理
+CALL START_TRAIN_COMMON
+
+CALL SHOP_LIFE48_MAP1_AREA8_COM1_TEXT_1(对象)
+WAIT
+CALL FIRST_IMPRESSION(对象)
+PRINTL 
+CALL SHOP_LIFE48_MAP1_AREA8_COM1_TEXT_2(对象)
+WAIT
+
+CFLAG:对象:面识 = 1
+
+;描写をクリアしない
+LINES_SHOP = LINECOUNT
+
+RETURN 1
+
+;-------------------------------------------------
+;## 描写１
+;	口上主が自由に变えられるように
+;	@KOJO_EVENT_DEFAULT(ARG)に移した方がいいかも
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA8_COM1_TEXT_1(对象)
+#DIM 对象
+
+IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == MASTER
+	PRINTFORML  %ANAME(MASTER)%去兵营窥视，士官%ANAME(对象)%露出了脸
+	;TranslatedMark %ANAME(MASTER)%が兵舎を覗きに行くと、士官の%ANAME(对象)%が颜を出した
+	PRINTFORML  %ANAME(对象)%见到自势力的君主%ANAME(MASTER)%不知所措，邀请他到居室
+	;TranslatedMark %ANAME(对象)%は自势力の君主である%ANAME(MASTER)%に会って户惑ったのか、居室へ诱ってきた
+ELSE
+	PRINTFORML  当%ANAME(MASTER)%在居室里宽敞时，就听到了敲门的声音
+	;TranslatedMark %ANAME(MASTER)%が居室で寛いでいると、扉を叩く音が闻こえた
+	PRINTFORML  客人是%ANAME(对象)%
+	;TranslatedMark 客人は%ANAME(对象)%だった
+	IF HAS_SAME_FATHER(MASTER, 对象) || HAS_SAME_MOTHER(MASTER, 对象)
+		PRINTFORML  %ANAME(对象)%好像是来看作为兄弟姐妹的%ANAME(MASTER)%的样子
+		;TranslatedMark %ANAME(对象)%は兄弟姊妹である%ANAME(MASTER)%の样子を见にきたようだ
+	ELSEIF CFLAG:MASTER:父亲 == GET_ID(对象)
+		PRINTFORML  %ANAME(对象)%好象是来看作为父亲的我孩子的%ANAME(MASTER)%的情况
+		;TranslatedMark %ANAME(对象)%は父亲として我が子である%ANAME(MASTER)%の样子を见にきたようだ
+	ELSEIF CFLAG:MASTER:母亲 == GET_ID(对象)
+		PRINTFORML  %ANAME(对象)%好像作为母亲来看%ANAME(MASTER)%的样子
+		;TranslatedMark %ANAME(对象)%は母亲として%ANAME(MASTER)%の样子を见にきたようだ
+	ELSEIF CFLAG:对象:父亲 == GET_ID(MASTER)
+		PRINTFORML  %ANAME(对象)%好像是因为想见作为父亲的%ANAME(MASTER)%而来的
+		;TranslatedMark %ANAME(对象)%は父亲である%ANAME(MASTER)%に会いたくなって访れたようだ
+	ELSEIF CFLAG:对象:母亲 == GET_ID(MASTER)
+		PRINTFORML  %ANAME(对象)%好像是因为想见作为母亲的%ANAME(MASTER)%而来的
+		;TranslatedMark %ANAME(对象)%は母亲である%ANAME(MASTER)%に会いたくなって访れたようだ
+	ELSEIF TALENT:对象:恋人
+		PRINTFORML  %ANAME(对象)%似乎无论如何都想见作为恋人的%ANAME(MASTER)%
+		;TranslatedMark %ANAME(对象)%は恋人である%ANAME(MASTER)%にどうしても会いたかったようだ
+	ELSEIF TALENT:对象:烙印
+		PRINTFORML  %ANAME(对象)%若看不到烙印之主%ANAME(MASTER)%的脸就无法平静
+		;TranslatedMark %ANAME(对象)%は烙印の主である%ANAME(MASTER)%の颜を见られないと落ち着かなかったようだ
+	ELSEIF GET_COUNTRY_FROM_BOSS_NAME(NAME:对象) == CFLAG:MASTER:所属
+		PRINTFORML  %ANAME(对象)%似乎是来看自势力士官%ANAME(MASTER)%的样子
+		;TranslatedMark %ANAME(对象)%は自势力の士官である%ANAME(MASTER)%の样子を见にきたようだ
+	ELSEIF TALENT:对象:恋慕
+		PRINTFORML  %ANAME(对象)%好像想看%ANAME(MASTER)%的脸
+		;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%の颜が见たくなったらしい
+	ELSEIF TALENT:对象:服从
+		PRINTFORML  %ANAME(对象)%似乎是希望对%ANAME(MASTER)%有所顾忌而降临的
+		;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%に构って欲しくて访れたようだ
+	ELSEIF TALENT:对象:主人 || TALENT:对象:烙印
+		PRINTFORML  %ANAME(对象)%似乎是来确认%ANAME(MASTER)%是怎样度过每一天的
+		;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%が日々をどう过ごしているか确认しにきたようだ
+	ELSEIF TALENT:对象:亲友
+		PRINTFORML  %ANAME(对象)%似乎闲得慌，到好友%ANAME(MASTER)%那里来玩了
+		;TranslatedMark %ANAME(对象)%は暇を持て余して亲友の%ANAME(MASTER)%の元へ游びにきたようだ
+	ELSEIF CFLAG:对象:面识 == 0
+		PRINTFORML  似乎是来拜访同样势力的%ANAME(MASTER)%的
+		;TranslatedMark 同一势力である%ANAME(MASTER)%に挨拶をしようと访れたらしい
+	ELSE
+		PRINTFORML  %ANAME(对象)%似乎想和%ANAME(MASTER)%加深交流
+		;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%と交流を深めたいと考えているようだ
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;## 描写２
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA8_COM1_TEXT_2(对象)
+#DIM 对象
+
+IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == MASTER
+	PRINTFORM %ANAME(对象)%是
+	;TranslatedMark %ANAME(对象)%は
+	IF TALENT:对象:坦率 || TALENT:对象:乐观的 || TALENT:对象:傲慢
+		PRINTFORM 用骄傲的笑容沏茶，
+		;TranslatedMark 夸らし气な笑颜で茶を淹れて、
+	ELSEIF TALENT:对象:冷漠 || TALENT:对象:感情缺乏
+		PRINTFORM 淡淡地沏茶，
+		;TranslatedMark 淡々と茶を淹れて、
+	ELSEIF TALENT:对象:胆怯 || TALENT:对象:悲观的 || TALENT:对象:自尊心低
+		PRINTFORM 泡茶，客气地
+		;TranslatedMark 茶を淹れて、远虑がちに
+	ELSEIF TALENT:对象:反抗的 || TALENT:对象:傲娇
+		PRINTFORM 倒茶，连续不断
+		;TranslatedMark 茶を淹れて、つっけんどんに
+	ELSEIF TALENT:对象:献身的
+		PRINTFORM 用恭敬的动作沏茶，如果合口味
+		;TranslatedMark 恭しい仕草で茶を淹れて、口に合えばと
+	ENDIF
+ELSE
+	IF WEATHERNUM == 天候_昙天
+		PRINTFORML  外面天色阴沉，连指尖都发凉。
+	ELSEIF WEATHERNUM == 天候_雨天
+		PRINTFORML  外面下着雨，湿气渗进了屋里。
+	ELSEIF WEATHERNUM == 天候_雪天
+		PRINTFORML  外面飘着雪，冷得厉害。
+	ELSE
+		PRINTFORML  外面阳光正好，很适合散步。
+	ENDIF
+	PRINTFORM  %ANAME(对象)%是
+	;TranslatedMark %ANAME(对象)%は
+	IF TALENT:对象:坦率 || TALENT:对象:乐观的 || TALENT:对象:傲慢
+		PRINTFORM 带着骄傲的笑容
+		;TranslatedMark 夸らし气な笑颜で手土产の
+	ELSEIF TALENT:对象:冷漠 || TALENT:对象:感情缺乏
+		PRINTFORM 淡然，淡然
+		;TranslatedMark 淡々と
+	ELSEIF TALENT:对象:胆怯 || TALENT:对象:悲观的 || TALENT:对象:自尊心低
+		PRINTFORM 作为礼品很客气
+		;TranslatedMark 手土产として远虑がちに
+	ELSEIF TALENT:对象:反抗的 || TALENT:对象:傲娇
+		PRINTFORM 连续不断
+		;TranslatedMark つっけんどんに
+	ELSEIF TALENT:对象:献身的
+		PRINTFORM 用恭敬的动作，如果合口味
+		;TranslatedMark 恭しい仕草で、口に合えばと
+	ENDIF
+ENDIF
+PRINTDATA
+	DATAFORM 牡丹饼
+	;TranslatedMark おはぎ
+	DATAFORM 槲叶糕
+	;TranslatedMark 柏饼
+	DATAFORM 间隙
+	;TranslatedMark すあま
+	DATAFORM 包子
+	;TranslatedMark 馒头
+	DATAFORM 轻易,轻易
+	;TranslatedMark かるかん
+	DATAFORM 葛饼
+	;TranslatedMark 葛饼
+	DATAFORM 灯笼
+	;TranslatedMark ういろう
+	DATAFORM 铜锣烧烤
+	;TranslatedMark どら烧き
+	DATAFORM 樱花饼
+	;TranslatedMark 桜饼
+	DATAFORM 金牙
+	;TranslatedMark 金つば
+	DATAFORM 大福
+	DATAFORM 桃山
+	DATAFORM 羊羹
+	DATAFORM 水羊羹
+	DATAFORM 鹿娃
+	;TranslatedMark 鹿の子
+	DATAFORM 五家宝
+	DATAFORM 甜纳豆
+	;TranslatedMark 甘纳豆
+	DATAFORM 脆饼
+	;TranslatedMark 煎饼
+	DATAFORM 蜂蜜蛋糕
+	;TranslatedMark カステラ
+	DATAFORM 烤鸡肉串
+	;TranslatedMark 烧き鸟
+	DATAFORM 上升,上升
+	;TranslatedMark 上升ルパイ
+	DATAFORM 航空公司
+	;TranslatedMark エクレア
+	DATAFORM 布丁，布丁
+	;TranslatedMark プリン
+	DATAFORM 巧克力蛋糕
+	;TranslatedMark ガトーショコラ
+	DATAFORM 子布莱迪亚曼
+	;TranslatedMark サブレディアマン
+	DATAFORM 十字架千斤顶
+	;TranslatedMark ステンドグラスクッキー
+	DATAFORM 滑雪球
+	;TranslatedMark スノーボール
+	DATAFORM 阿玛丽蒂
+	;TranslatedMark アマレッティ
+	DATAFORM 羊角面包
+	;TranslatedMark クロッカン
+	DATAFORM 冰箱曲奇
+	;TranslatedMark アイスボックスクッキー
+	DATAFORM 快捷手表
+	;TranslatedMark ショートブレッド
+	DATAFORM 佛罗兰经
+	;TranslatedMark フロランタン
+	DATAFORM 加勒特
+	;TranslatedMark ガレット
+	DATAFORM 朗格德影子
+	;TranslatedMark ラングドシャ
+	DATAFORM 自定义
+	;TranslatedMark ビスキュイ
+	DATAFORM 可丽饼干
+	;TranslatedMark クレープ
+	DATAFORM 萨巴兰
+	;TranslatedMark サバラン
+	DATAFORM 冰淇淋，冰激凌
+	;TranslatedMark アイスクリーム
+	DATAFORM 果子露冰淇淋
+	;TranslatedMark シャーベット
+	DATAFORM 通货膨胀
+	;TranslatedMark スフレ
+	DATAFORM 奶油泡芙
+	;TranslatedMark シュークリーム
+	DATAFORM 花蛋糕
+	;TranslatedMark ショートケーキ
+	DATAFORM 水果果冻
+	;TranslatedMark フルーツゼリー
+	DATAFORM 松露巧克力
+	;TranslatedMark トリュフチョコレート
+	DATAFORM 蛋挞
+	;TranslatedMark タルト
+	DATAFORM 塔菲
+	;TranslatedMark タフィー
+	DATAFORM 甜甜圈
+	;TranslatedMark ドーナツ
+	DATAFORM 温哥华
+	;TranslatedMark バームクーヘン
+	DATAFORM 面包蛋糕
+	;TranslatedMark パウンドケーキ
+	DATAFORM 黄油蛋糕
+	;TranslatedMark バターケーキ
+	DATAFORM 巴伐罗亚
+	;TranslatedMark ババロア
+	DATAFORM 水果蛋糕
+	;TranslatedMark フルーツケーキ
+	DATAFORM 热蛋糕
+	;TranslatedMark ホットケーキ
+	DATAFORM 马卡龙
+	;TranslatedMark マカロン
+	DATAFORM 麦当劳
+	;TranslatedMark マドレーヌ
+	DATAFORM 棉花糖
+	;TranslatedMark マシュマロ
+	DATAFORM 蜜饯栗子
+	;TranslatedMark マロングラッセ
+	DATAFORM 肉馅饼
+	;TranslatedMark ミートパイ
+	DATAFORM 千层派
+	;TranslatedMark ミルフィーユ
+	DATAFORM 慕斯蛋糕
+	;TranslatedMark ムースケーキ
+	DATAFORM 叶派
+	;TranslatedMark リーフパイ
+	DATAFORM 奶酪蛋糕
+	;TranslatedMark チーズケーキ
+	DATAFORM 鲜奶酪蛋糕
+	;TranslatedMark レアチーズケーキ
+	DATAFORM 卷心蛋糕
+	;TranslatedMark ロールケーキ
+	DATAFORM 华夫饼干
+	;TranslatedMark ワッフル
+	DATAFORM 面包
+	;TranslatedMark パン
+	DATAFORM 比萨
+	;TranslatedMark ピザ
+	DATAFORM 月饼
+	;TranslatedMark 月饼
+	DATAFORM 芝麻团子
+	;TranslatedMark 胡麻团子
+	DATAFORM 豆沙包
+	;TranslatedMark あんまん
+	DATAFORM 肉包子
+	;TranslatedMark にくまん
+	DATAFORM 桃包子
+	;TranslatedMark 桃馒头
+	DATAFORM 杏仁豆腐
+	DATAFORM 蛋挞，蛋挞
+	;TranslatedMark エッグタルト
+	DATAFORM 芒果布丁
+	;TranslatedMark マンゴープリン
+	DATAFORM 粽子
+	;TranslatedMark ちまき
+	DATAFORM 饺子
+	;TranslatedMark 饺子
+	DATAFORM 收拾、整理
+	;TranslatedMark しゅうまい
+	DATAFORM 春卷
+	;TranslatedMark 春卷き
+	DATAFORM 小笼包
+	;TranslatedMark 小笼包
+	DATAFORM 春饼
+	;TranslatedMark 春饼
+	DATAFORM 葱油年糕
+	;TranslatedMark 葱油饼
+	DATAFORM 冲浪垫圈
+	;TranslatedMark サーターアンダーギー
+	DATAFORM 皮划艇
+	;TranslatedMark カヌレ
+	DATAFORM 烤玉米
+	;TranslatedMark スコーン
+	DATAFORM 面包圈
+	;TranslatedMark パンナコッタ
+	DATAFORM 尤洛斯
+	;TranslatedMark チュロス
+	DATAFORM 库格罗夫
+	;TranslatedMark クグロフ
+	DATAFORM 布朗尼
+	;TranslatedMark ブラウニー
+	DATAFORM 卡夫蒂
+	;TranslatedMark クラフティ
+	DATAFORM 叫做康诺罗的筒状的意大利点心
+	;TranslatedMark カンノーロという筒状の意大利果子
+	DATAFORM 名叫Shutlen的德国点心面包
+	;TranslatedMark シュトレンという德国の果子パン
+	DATAFORM 叫做panetone的意大利点心面包
+	;TranslatedMark パネトーネという意大利の果子パン
+	DATAFORM 英国的一种叫做敏间谍的点心
+	;TranslatedMark ミンスパイという英国の果子
+	DATAFORM 名为布拉曼杰的法国的冷糕
+	;TranslatedMark ブラマンジェという法国の冷果
+	DATAFORM 名为Busbosa的土耳其蛋糕
+	;TranslatedMark バスブーサという土耳其のケーキ
+	DATAFORM 叫做卡布里什卡的俄罗斯曲奇
+	;TranslatedMark カヴリーシュカというロシアのクッキー
+	DATAFORM 德国传统的点心
+	;TranslatedMark シュトゥルーデルという德国の传统的な果子
+	DATAFORM 叫做香肠的尘埃及点心
+	;TranslatedMark クナーファという埃及の果子
+	DATAFORM 俄罗斯名叫布林茨的可丽普
+	;TranslatedMark ブリンツというロシアのクレープ
+	DATAFORM 名为卢克马德斯的希腊风味甜甜圈
+	;TranslatedMark ルクマデスという希腊风ドーナツ
+	DATAFORM 印度奶油点心
+	;TranslatedMark ラスマライという印度のクリーム果子
+	DATAFORM 叫做乌皮派的美国烤点心
+	;TranslatedMark ウーピーパイというアメリカの烧き果子
+	DATAFORM 叫做帕瓦·德·日内瓦的生巧克力
+	;TranslatedMark パヴェ・ド・ジュネーブという生チョコレート
+	DATAFORM 叫做Muharebi的土耳其布丁
+	;TranslatedMark ムハッレビという土耳其のプディング
+	DATAFORM 雷切法郎菲律宾的布丁
+	;TranslatedMark レチェ・フランという菲律宾のプディング
+ENDDATA
+
+IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == MASTER
+	PRINTFORML 伸出手来
+	;TranslatedMark を差し出してきた
+	PRINTFORML  %ANAME(MASTER)%接受了%ANAME(对象)%的陷阱
+	;TranslatedMark %ANAME(MASTER)%は%ANAME(对象)%のもて没有を受けることにした
+	IF TALENT:对象:恋人
+		PRINTFORML  准备好茶后，%ANAME(对象)%马上跟着来了
+		;TranslatedMark お茶の用意を终えると、%ANAME(对象)%が早速密着してきた
+	ELSEIF TALENT:对象:烙印
+		PRINTFORML  准备好茶后，%ANAME(对象)%问道："有什么命令吗？"
+		;TranslatedMark お茶の用意を终えると、%ANAME(对象)%は何か命令があるのではと寻ねてきた
+	ELSEIF TALENT:对象:恋慕
+		PRINTFORML  准备好茶后，%ANAME(对象)%微笑着接近%ANAME(MASTER)%
+		;TranslatedMark お茶の用意を终えると、%ANAME(对象)%は微笑んで、%ANAME(MASTER)%に寄り添ってきた
+	ELSEIF TALENT:对象:服从
+		PRINTFORML  准备好茶后，%ANAME(对象)%就坐在下座上很紧张
+		;TranslatedMark お茶の用意を终えると、%ANAME(对象)%は下座に座って紧张しているようだ
+	ELSEIF TALENT:对象:主人 || TALENT:对象:烙印
+		PRINTFORML  准备好茶后，%ANAME(对象)%便显露出不认为是在君主面前的宽松。
+		;TranslatedMark お茶の用意を终えると、%ANAME(对象)%は君主を前にしているとは思えない寛ぎを见せている
+	ELSEIF TALENT:对象:亲友
+		PRINTFORML  准备好茶后，%ANAME(对象)%开始亲切地闲聊起来
+		;TranslatedMark お茶の用意を终えると、%ANAME(对象)%は亲し气に杂谈し始めた
+	ENDIF
+ELSE
+	IF TALENT:对象:坦率 || TALENT:对象:乐观的 || TALENT:对象:傲慢
+		PRINTFORML 递过来的
+		;TranslatedMark を渡してきた
+	ELSEIF TALENT:对象:冷漠 || TALENT:对象:感情缺乏
+		PRINTFORML 递来包裹说是手礼
+		;TranslatedMark の包みを渡してきて手土产だと言い添えた
+	ELSEIF TALENT:对象:胆怯 || TALENT:对象:悲观的 || TALENT:对象:自尊心低
+		PRINTFORML 伸出手来
+		;TranslatedMark を差し出してきた
+	ELSEIF TALENT:对象:反抗的 || TALENT:对象:傲娇
+		PRINTFORML 强加给我
+		;TranslatedMark を押し付けてきた
+	ELSEIF TALENT:对象:献身的
+		PRINTFORML 伸出手来
+		;TranslatedMark を差し出してきた
+	ELSE
+		PRINTFORML 好像带来了
+		;TranslatedMark を持ってきたようだ
+	ENDIF
+	PRINTFORML  %ANAME(MASTER)%把%ANAME(对象)%邀请到居室，沏了茶招待他。
+	;TranslatedMark %ANAME(MASTER)%は%ANAME(对象)%を居室に招き入れ、茶を淹れてもてなすことにした
+	IF TALENT:对象:恋人
+		PRINTFORML  %ANAME(对象)%靠近%ANAME(MASTER)%进入房间，紧紧地贴在一起
+		;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%に寄り添って部屋に入り、密着してきた
+	ELSEIF TALENT:对象:烙印
+		PRINTFORML  %ANAME(对象)%立刻向%ANAME(MASTER)%询问，有没有需要帮忙的地方
+		;TranslatedMark %ANAME(对象)%は早速、何か手传うことはないかと%ANAME(MASTER)%に寻ねてきた
+	ELSEIF TALENT:对象:恋慕
+		PRINTFORML  %ANAME(对象)%微笑着，贴近%ANAME(MASTER)%走了进来
+		;TranslatedMark %ANAME(对象)%は微笑んで、%ANAME(MASTER)%に寄り添って入ってきた
+	ELSEIF TALENT:对象:服从
+		PRINTFORML  %ANAME(对象)%不好意思地走了进来，坐在下座，很紧张
+		;TranslatedMark %ANAME(对象)%は申し译なさそうに入ってきて下座に座り、紧张している
+	ELSEIF TALENT:对象:主人 || TALENT:对象:烙印
+		PRINTFORML  %ANAME(对象)%堂堂正正地走进来，像我家一样开始放松起来
+		;TranslatedMark %ANAME(对象)%は堂々と入ってきて、我が家のように寛ぎ始めた
+	ELSEIF TALENT:对象:亲友
+		PRINTFORML  %ANAME(对象)%的视线转动着，寻找着有没有有趣的事情
+		;TranslatedMark %ANAME(对象)%は视线を巡らせて、面白いことはないかと探している
+	ENDIF
+ENDIF
+
+RETURN 0
+

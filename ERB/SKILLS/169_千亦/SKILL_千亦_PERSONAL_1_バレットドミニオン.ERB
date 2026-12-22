@@ -1,0 +1,98 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_169_PERSONAL_1_EXIST
+RETURN 1
+
+@SKILL_169_PERSONAL_1_NAME
+RESULTS = 弹幕领土
+;TranslatedMark バレットドミニオン
+
+;レベルは1-5まで
+@SKILL_169_PERSONAL_1_LEVEL
+RETURN 4
+
+;对象选择
+@SKILL_169_PERSONAL_1_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+;部队对象
+RETURN 1
+
+;发动判定
+@SKILL_169_PERSONAL_1_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_169_PERSONAL_1_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_169_PERSONAL_1_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML %ANAME(发动者)%的能力让一切回归了虚无！
+;TranslatedMark %ANAME(发动者)%の能力で全ては无（かみ）に归る！
+PRINTFORML 己方部队的武斗・防卫・知略・料理的数值均变为政治的数值了！
+;TranslatedMark 政治が武斗・防卫・知略・料理として扱われる！
+BATTLE_武斗:发动侧:发动番号 = BATTLE_政治:发动侧:发动番号
+BATTLE_武斗パワー:发动侧:发动番号 = BATTLE_歌唱パワー:发动侧:发动番号
+BATTLE_防卫:发动侧:发动番号 = BATTLE_政治:发动侧:发动番号
+BATTLE_防卫パワー:发动侧:发动番号 = BATTLE_歌唱パワー:发动侧:发动番号
+BATTLE_知略:发动侧:发动番号 = BATTLE_政治:发动侧:发动番号
+BATTLE_知略パワー:发动侧:发动番号 = BATTLE_歌唱パワー:发动侧:发动番号
+BATTLE_料理:发动侧:发动番号 = BATTLE_政治:发动侧:发动番号
+BATTLE_料理パワー:发动侧:发动番号 = BATTLE_歌唱パワー:发动侧:发动番号
+
+@SKILL_169_PERSONAL_1_EXPLANATION
+RESULTS = 技能发动时，自身武斗、防卫、知略、料理替换为政治值，对应能力替换为歌唱能力值。
+;TranslatedMark 政治を武斗・防卫・知略・料理として扱う。
+
+@SKILL_169_PERSONAL_1_CANT_TELL
+
+
+@SKILL_169_PERSONAL_1_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 250

@@ -1,0 +1,52 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_NICE_FRUIT_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_NICE_FRUIT_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_NICE_FRUIT(对象)
+#DIM 对象
+
+PRINTFORML 走在乡间的小路上突然发现一株结出看起来已经成熟感觉很好吃的水果的树
+PRINTFORMW 怎么办？
+CALL ASK_YN("取几颗来吃", "直接通过")
+
+IF RESULT == 1
+	PRINTFORML 不能贪嘴
+	PRINTFORML 作罢
+	RETURN 1
+ENDIF
+
+PRINTFORML 机会难得还是吃看看吧
+PRINTFORMW %ANAME(对象)%伸手摘了一颗水果、咬了一口
+PRINTFORML 
+IF RAND:2
+	PRINTFORML 好吃！
+	PRINTFORML 果实又新鲜又甜
+	PRINTFORMW %ANAME(对象)%感觉气力变得充沛于是继续进行探索
+	MAXBASE:对象:体力 += 50
+	CALL ICPRINT(@"体力最大值提高了<50>、变成了<{MAXBASE:对象:体力}>", "L", カラー_注意)
+ELSE
+	PRINTFORML 难吃！
+	PRINTFORML 果肉干涩的像沙子一样、一口下去口中袭来一股让舌头发麻的苦涩味
+	PRINTFORML %ANAME(对象)%丢掉了水果、把果肉慌忙的吐了出来
+	PRINTFORMW 因为口中残留的苦味而皱着眉头急急忙忙的走掉了
+	IF MAXBASE:对象:体力 > 50
+		MAXBASE:对象:体力 -= 50
+		CALL ICPRINT(@"体力最大值下降了<50>、变成了<{MAXBASE:对象:体力}>", "L", カラー_注意)
+	ENDIF
+ENDIF
+
+RETURN 1

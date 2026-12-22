@@ -1,0 +1,85 @@
+﻿@KOJO_DAILY_K32_MIZUASOBI_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K32_MIZUASOBI_RATE(对象)
+#DIM 对象
+RETURN 35
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K32_MIZUASOBI_DECISION(对象)
+#DIM 对象
+
+;好感度が必要
+SIF CFLAG:对象:好感度 >= 500
+	RETURN 0
+
+;一回きり
+SIF KDVAR:对象:文_水游び
+	RETURN 0
+
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象,  1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K32_MIZUASOBI_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+;----------------------------------
+;水游び
+;----------------------------------
+@KOJO_DAILY_K32_MIZUASOBI(对象)
+#DIM 对象
+
+
+PRINTFORMW 「哈～、好热……那个、%ANAME(MASTER)%、已经要回去了吗？」
+PRINTFORMW 「现在天空飞的时候感觉不错、但像这样走路的话、真的好热好讨厌啊……」
+PRINTFORML 在这个闷热的天气中、%ANAME(MASTER)%和%ANAME(对象)%一起在领地巡逻
+PRINTFORML %ANAME(对象)%汗流浃背。看起来真的很热呢
+;SHOW_IMAGE ai_k32_e1_1
+CALL SHOW_IMAGE("ai_k32_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW %ANAME(对象)%拨着自己的衣领、让人不知该往哪看……
+PRINTFORML 「嗯……啊、等等、%ANAME(MASTER)%、看看这边啊、有条不错的河」
+PRINTFORMW 「这种炎热的天气、然后加上凉快的河流！　要做的事只有一件对吧？」
+PRINTFORMW 「来吧、来吧、一起来吧、这种程度玩乐的话不算偸懒！　呐？」
+PRINTFORML 正如%ANAME(对象)%所说、眼前的确有一条非常适合洗澡和玩水的小河
+PRINTFORML 
+PRINTFORML 那么、该怎么做呢……
+PRINTFORML
+CALL ASK_YN("一起嬉水", "不行")
+IF RESULT == 0
+	;SHOW_IMAGE ai_k32_e1_2
+	CALL SHOW_IMAGE("ai_k32_e1_2", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORML 「真不概是%ANAME(MASTER)%！　我就知道你会这样说！」
+	PRINTFORML 「决定好了的话就事不延迟吧！」
+	PRINTFORML 与%ANAME(对象)%手牵手、一起享受玩水的乐趣……
+	PRINTFORMW
+	PRINTFORMW
+	PRINTFORMW
+	PRINTFORML 回到据点后%ANAME(MASTER)%感到全身发冷
+	PRINTFORML 看来感冒了……
+	CALL ADD_COOLTIME(MASTER, 3)
+	KDVAR:对象:文_水游び = 1
+ELSE
+	PRINTFORMW 「诶诶ー？　只是稍微一下而己、呐？」
+	PRINTFORMW 「……不行？　哈、没办法了……」
+	PRINTFORML 工作时不能偸懒
+	PRINTFORMW 拒绝邀请、并继续巡逻了……
+	KDVAR:对象:文_水游び = 2
+ENDIF
+
+RETURN 1

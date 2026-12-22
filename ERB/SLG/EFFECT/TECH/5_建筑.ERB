@@ -1,0 +1,79 @@
+﻿;================================================
+;建筑线（TECHNOLOGY_BUILDINGS = 5）
+;
+;每档一个函数：名字、描述、效果全部定义在函数里。
+;等级 1..N 的累加由本文件的 @合并科技_5 负责。
+;科技系统只查等级、调合并函数、收效果（EFFECT_CORE.ERB）。
+;
+;效果函数（全局通用，决议/事件里也能直接调）：
+;  CALL 效果加算(势力, 效果, 10)      固定值 +10
+;  CALL 效果乘算(势力, 效果, 10000)   百分比 +100%（10000 = +1.0）
+;================================================
+
+;建筑扩展新增科技线
+;建筑线效果:大基建赤字主题(收入减+消耗减),槽位档 lv2/lv5,解锁档 lv3/lv7;lv4 解高新工业园区与河童工业园区
+;建筑lv5:兼任三级建筑解锁门(与《工业升级》二级、《产业革命》四级成序列)
+
+@科技_5_1(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BUILDINGS:1 '= "大兴土木"
+	TECHNOLOGY_DESC:TECHNOLOGY_BUILDINGS:1 '= "国库收入-3\%(玩家在该势力时俸禄同减);建筑花费-5\%"
+	CALL 效果乘算(势力, 效果_国库收入, -300)
+	CALL 效果乘算(势力, 效果_建筑费, -500)
+	RETURN
+
+@科技_5_2(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BUILDINGS:2 '= "工程标准化"
+	TECHNOLOGY_DESC:TECHNOLOGY_BUILDINGS:2 '= "建筑花费再-5\%(累计-10\%);所有城市建筑槽位+1"
+	CALL 效果乘算(势力, 效果_建筑费, -500)
+	RETURN
+
+@科技_5_3(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BUILDINGS:3 '= "工业升级"
+	TECHNOLOGY_DESC:TECHNOLOGY_BUILDINGS:3 '= "国库与俸禄惩罚减轻为-2.5\%;解锁二级建筑"
+	CALL 效果乘算(势力, 效果_国库收入, 50)
+	RETURN
+
+@科技_5_4(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BUILDINGS:4 '= "国土开发"
+	TECHNOLOGY_DESC:TECHNOLOGY_BUILDINGS:4 '= "解锁《国土资源局》《高新工业园区》建造"
+	RETURN
+
+@科技_5_5(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BUILDINGS:5 '= "大规模生产"
+	TECHNOLOGY_DESC:TECHNOLOGY_BUILDINGS:5 '= "解锁三级建筑;建筑花费再-10\%(累计-20\%);建筑槽位再+1(累计+2)"
+	CALL 效果乘算(势力, 效果_建筑费, -1000)
+	RETURN
+
+@科技_5_6(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BUILDINGS:6 '= "新星都市"
+	TECHNOLOGY_DESC:TECHNOLOGY_BUILDINGS:6 '= "高级建筑的都市经济需求-15\%;解锁《定向实验室》建造"
+	CALL 效果乘算(势力, 效果_高级建筑需求, -1500)
+	RETURN
+
+@科技_5_7(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BUILDINGS:7 '= "产业革命"
+	TECHNOLOGY_DESC:TECHNOLOGY_BUILDINGS:7 '= "解锁四级建筑;建筑花费再-10\%(累计-30\%)"
+	CALL 效果乘算(势力, 效果_建筑费, -1000)
+	RETURN
+
+;------------------------------------------------
+;整线合并：等级>0 时，把 @科技_5_1 .. @科技_5_等级 依次触发
+;------------------------------------------------
+@合并科技_5(势力, 等级)
+#DIM 势力
+#DIM 等级
+#DIM 档
+
+	档 = 1
+	WHILE 档 <= 等级
+		TRYCALLFORM 科技_5_{档}(势力)
+		档 += 1
+	WEND
+	RETURN

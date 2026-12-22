@@ -1,0 +1,155 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_GAMBLE_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_GAMBLE_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_GAMBLE(对象)
+#DIM 对象
+
+PRINTFORML 在酒场喝酒的时候、被一位其他客人邀请用扑克赌一场
+IF IS_MALE(对象) || (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORML 赢了的话就能享用她的身体、输了的话要给她5000金
+ELSE
+	PRINTFORML 赢了的话能获得10000金、输了的话就要肉偿
+ENDIF
+PRINTL
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "知略"))
+
+CALL ASK_MULTI_JUDGE("参加", IS_FEMALE(对象) || (IS_MALE(对象) && MONEY >= 5000), "拒绝", 1)
+
+IF RESULT == 1
+	PRINTFORML 没有兴趣
+	PRINTFORML 继续独酌
+	RETURN 1
+ENDIF
+
+PRINTFORML 开赌！
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+
+IF LIMIT(ABL:对象:知略, 50, 90) > RAND:100
+	PRINTFORMW 胜利了！
+	IF IS_MALE(对象) || (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	
+		IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORML 是认为自己绝对不会输么、一脸震惊的女人耸拉着肩膀、垂头丧气
+			PRINTFORML 不愿献出身体的女人提出希望用10000金代替肉偿
+			PRINTL
+			
+			CALL ASK_MULTI("要钱", "要你")
+			SELECTCASE RESULT
+				CASE 0
+					PRINTFORML 女人不甘心地把钱拍在桌上
+					PRINTFORMW 随后就头也不回地离开了，嘴里说着下次一定要打败你之类的话
+					CALL ICPRINT("得到了<10000>金", "L", カラー_注意)
+					;MONEY += 10000
+					CALL ADD_MONEY((10000))
+					RETURN 1
+				CASE 1
+					PRINTFORMW 被逼迫履行赌约的女人不情愿地点了点头
+					PRINTFORMW %ANAME(对象)%搂住女人的腰、把她带到了附近的旅馆
+					PRINTFORML
+					PRINTFORML 女人一言不发地被%ANAME(对象)%脱光了衣服，满脸通红地低垂着头
+					PRINTFORML 和外表看来正好相反，她对于这种事好像十分害羞，一直微妙地遮着自己隐秘的部位
+					PRINTFORML %ANAME(对象)%被这种反应勾起了兴趣，转而攻击起了一些不重要的地方
+					PRINTFORML 逐渐被挑起欲望的她开始不停扭动身体，渴望能从%ANAME(对象)%处得到一些更加直接的刺激，但%ANAME(对象)%始终假装没有看到
+					PRINTFORML 就算想要自己动手也总会被%ANAME(对象)%拨到一边，不满足于细水长流的快感的她发出了欲求不满的呻吟
+					PRINTFORML 看到时机已到的%ANAME(对象)%一口气刺激起了她全身的性感带，突如其来的快感直接将她送上了前所未有的决定
+					PRINTFORMW 夜晚剩下的时间里，她努力侍奉着%ANAME(对象)%的身体，以期换取进入高潮的许可
+					RETURN 1
+			ENDSELECT
+		ENDIF
+		
+		PRINTFORML 是认为自己绝对不会输么、一脸震惊的女人耸拉着肩膀、垂头丧气
+		PRINTFORMW 被逼迫履行赌约的女人不情愿地点了点头
+		PRINTFORMW %ANAME(对象)%搂住女人的腰、把她带到了附近的旅馆
+		PRINTL 
+		PRINTFORML 立即剥掉衣服之后、她用手遮著自己的胸部和秘所
+		PRINTFORML 和之前的态度完全相反、好像还很纯洁的样子、低垂著通红的脸
+		PRINTFORML 被勾起了兴趣的%ANAME(对象)%扑向了有些胆怯的她、一整晚都在认真的开发那个肉体敏感的部位
+		PRINTFORML 效果非常显著、刚才还和黄花闺女一样羞耻的她、如今已经觉醒了作为雌性的喜悦、娇躯乱颤不停高声地呻吟著
+		PRINTFORMW %ANAME(对象)%和她就这样、直到彼此的体力耗尽进入睡眠之前一直贪婪地发泄著性欲
+		CALL FUCK(对象, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "酒场的女客的嘴唇", "", "酒场的女客的膣穴", "和奸")
+	ELSE
+		PRINTFORML 按照约定得到了赌金
+		CALL ICPRINT(@"获得了<10000>金", "L", カラー_注意)
+		;MONEY += 10000
+		CALL ADD_MONEY((10000))
+	ENDIF
+ELSE
+	PRINTFORMW 输了……
+	IF IS_FEMALE(对象)
+	
+		IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			IF MONEY >= 5000
+				PRINTFORML 女人用表情暗示你还可以有付钱之外的选项
+				PRINTL
+				
+				CALL ASK_MULTI("交出金钱", "交出身体")
+				SELECTCASE RESULT
+					CASE 0
+						PRINTFORML 按照约定支付了赌金
+						CALL ICPRINT("失去了<5000>金", "L", カラー_注意)
+						;MONEY -= 5000
+						CALL ADD_MONEY(-1*(5000))
+						RETURN 1
+					CASE 1
+						PRINTFORML 不想交钱，希望可以用身体代替
+						PRINTFORMW 女人微微一笑，伸手搂住%ANAME(对象)%，向附近的旅馆走去
+						$FUCK_SCENE
+						PRINTFORML
+						PRINTFORML 粗暴地剥掉%ANAME(对象)%的衣服，女人用鉴赏的眼光打量着她的身体
+						IF TALENT:对象:喜欢引人注目 || GETBIT(TALENT:对象:淫乱系, 素质_淫乱_露出狂)
+							PRINTFORML 对此丝毫不以为意的%ANAME(对象)%，像是炫耀一般地展示起了自己的隐私部位
+						ELSE
+							PRINTFORML 被这种眼神弄得有些不舒服，%ANAME(对象)%微微挪动着身体，企图遮住自己的私密部位
+						ENDIF
+						PRINTFORML 但女人才不给她这样的机会，她立刻扑倒了%ANAME(对象)%，照着%ANAME(对象)%敏感的地方就开始胡乱地舔舐起来，弄得她身上到处都是唾液的痕迹
+						PRINTFORML 不满足于这些事情，她把秘穴压向%ANAME(对象)%的脸颊，要求她制造出尽可能多的蜜液，然后涂抹在自己身上
+						PRINTFORML 过了不久，%ANAME(对象)%浑身沾满了二人的体液，在灯光下闪烁着晶莹的光芒
+						PRINTFORML 早就失去正常判断力的%ANAME(对象)%，一边玩弄着身上的液体，一边对女人的各种要求言听计从
+						PRINTFORMW 就算是各种淫靡的姿势也无所谓，这些影像被女人的手机镜头永远保存了起来
+						CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｃ, Ｂ, Ｍ, 接吻, 口淫, 百合, 露出", "接吻丧失",0, @"酒场的女客的嘴唇\@RAND:2 ? 秘贝 # 嘴唇\@", "", "", "和奸")
+						PRINTFORML
+						PRINTFORMW 第二天，女人把浑身黏糊糊的%ANAME(对象)%洗干净后送回了家
+						RETURN 1
+				ENDSELECT
+			ELSE 
+				PRINTFORML 身上没有钱可以交出来的钱，%ANAME(对象)%只好提出用身体付账
+				PRINTFORMW 女人微微一笑，伸手搂住%ANAME(对象)%，向附近的旅馆走去
+				GOTO FUCK_SCENE
+			ENDIF 
+		ENDIF
+		
+		PRINTFORML 男用手搂住了%ANAME(对象)%的腰、说要陪他一整晚
+		PRINTFORMW 约定就是约定。%ANAME(对象)%只能默默从了他
+		PRINTFORML 
+		PRINTFORML 男人用他精湛的手法、很快就让%ANAME(对象)%露出了飘飘然的表情
+		PRINTFORML 被粗壮的肉棒魅惑了的%ANAME(对象)%、毫不犹豫地掰开了自己的%STR_BODY("膣", 对象)%请求着插入
+		PRINTFORMW 那粗暴又不失技巧的腰技让%ANAME(对象)%什么也不在乎了、即使是膣内射精也毫不抵抗地接受了
+		CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("流氓"), @"流氓的\@RAND:2 ? 肉棒 # 嘴唇\@", "流氓", "", "和奸")
+		PRINTFORML 
+		PRINTFORMW 天色发白的时候终于被解放了的%ANAME(对象)%、按着下腹部带着蹒跚的步伐踏上了归途
+	ELSE
+		PRINTFORML 按照约定支付了赌金
+		CALL ICPRINT("失去了<5000>金", "L", カラー_注意)
+		;MONEY -= 5000
+		CALL ADD_MONEY(-1*(5000))
+	ENDIF
+ENDIF
+
+RETURN 1

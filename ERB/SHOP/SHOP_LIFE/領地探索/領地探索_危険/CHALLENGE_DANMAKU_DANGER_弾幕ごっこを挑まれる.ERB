@@ -1,0 +1,88 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_CHALLENGE_DANMAKU_DANGER_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_CHALLENGE_DANMAKU_DANGER_DECISION(对象)
+#DIM 对象
+RETURN IS_FEMALE(对象)
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_CHALLENGE_DANMAKU_DANGER(对象)
+#DIM 对象
+PRINTFORML 走在路上的时候、突然被流浪的妖怪发起了弹幕挑战
+PRINTFORML 赢了的话就给钱
+PRINTFORML 但是、输得的话就要让他肆意责弄身体
+
+PRINTL
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "武斗"))
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "知略"))
+CALL ASK_YN("接受", "拒绝")
+IF RESULT == 1
+	PRINTFORML 怎么想都觉得赌注不相称
+	PRINTFORML 拒绝了
+	RETURN 1
+ENDIF
+
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF LIMIT(ABL:对象:武斗 + ABL:对象:知略, 75, 150) > RAND:150
+	PRINTFORML 漂亮的胜利了！
+	PRINTFORML 赢了比试让自己更加自信了
+	IF CONFIG:203 && IS_FEMALE(对象)
+		PRINTFORML 正在妖怪自我怀疑时、%ANAME(对象)%提出了一个要求
+		PRINTFORMW 妖怪露出屈辱的表情、但作为手下败将只能跟着少女走了……
+		PRINTFORML
+		PRINTFORML 在牢房中、妖怪被捆绑在桌子上、%ANAME(对象)%骑在他身上不停摇动着腰
+		PRINTFORML 作为败北的代价妖怪被%ANAME(对象)%狠狠榨取著精液、露出恍惚的表情吐出舌头
+		PRINTFORML 女人那粗暴得性爱、让妖怪此时身心完完全全的被征服了
+		PRINTFORML 休息结束后，她%STR_BODY("身体", 对象)%69式坐在他身上，用嘴吮吸着肉棒、妖怪用炽热的目光看着面前流淌下精液的小穴,请求着下次。
+		;TranslatedMark 休憩を终えた彼がその%STR_BODY("身体", 对象)%を抱き寄せると、%ANAME(对象)%は热っぽい视线を送って次を索求する
+		PRINTFORMW 而%ANAME(对象)%也回应了他的要求、转过身把肉棒插入了小穴、激烈的上下活动着
+		CALL FUCK(对象, "欲望, 性交, 奉仕, 性技, Ｖ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("战败妖怪"), @"战败妖怪的\@RAND:2 ? 肉棒 # 嘴唇\@", "战败妖怪", "", "逆强奸的榨取")
+		PRINTFORML
+		PRINTFORMW %ANAME(对象)%榨取了妖怪一整晚后、让他拖着颤抖的身体离开了据点
+	ENDIF
+	CALL ICPRINT("获得了赏金<10000>金", "L", カラー_注意)
+	CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:80 + 60, 1)
+	CALL PRINT_ADD_EXP(对象, "知略经验值",RAND:80 + 60, 1)
+	;MONEY += 10000
+	CALL ADD_MONEY((10000))
+	RETURN 1
+ENDIF
+
+PRINTFORML 居然输了
+PRINTFORMW 输了比试的%ANAME(对象)%、按照约定被妖怪带回了巣穴……
+PRINTFORML
+
+IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORML 妖怪粗暴地剥下%ANAME(对象)%的衣服，将她按在地上
+	PRINTFORML 没有进行任何前戏，妖怪直接把自己的性器贴上了%ANAME(对象)%%STR_BODY("阴唇: 处女确认", 对象)%
+	PRINTFORML 起初干燥的摩擦让%ANAME(对象)%痛的叫出了声，但对方像小河一般泛滥的爱液迅速提供了润滑，使%ANAME(对象)%也逐渐感到了快感
+	PRINTFORML 强行夺走%ANAME(对象)%的嘴唇，妖怪灵活的舌头在%ANAME(对象)%的口腔里胡乱地搅拌着，溢出的唾液沿着嘴角滴到了地上
+	PRINTFORML 妖怪唾液中费洛蒙的味道侵蚀着%ANAME(对象)%的理性，令她渐渐配合起了对方的动作
+	PRINTFORMW 就算对方什么也没说，%ANAME(对象)%也会主动上去摩擦起下体，%ANAME(对象)%就这么成为了妖怪的俘虏……
+	CALL FUCK(对象, "欲望, 性交, 奉仕, 性技,Ｃ, Ｖ, Ｍ, Ｂ, 接吻, 口淫, 百合", "接吻丧失",0, @"流浪妖怪的\@RAND:2 ? 阴唇 # 嘴唇\@", "", "", "败北した末の强奸")
+	PRINTFORML
+	PRINTFORMW 被解放后依然感到恋恋不舍的%ANAME(对象)%，主动留下了内裤
+ELSE
+	PRINTFORML %ANAME(对象)%的跨间流淌出大量的白浊精液、奄奄一息
+	PRINTFORML 作为败北的代价被妖怪狠狠侵犯了的%ANAME(对象)%、露出恍惚的表情躺在地上
+	PRINTFORML 妖怪那粗暴得性爱、让%ANAME(对象)%此时身心完完全全的被征服了
+	PRINTFORML 休息结束的他抱住了%STR_BODY("身体", 对象)%、%ANAME(对象)%投出热切的视线索求着下一次
+	PRINTFORMW 而妖怪也回应了她的要求立刻把肉棒插入%ANAME(对象)%的小穴、激烈的抽插着
+	CALL FUCK(对象, "欲望, 性交, 奉仕, 性技, Ｖ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("流浪妖怪"), @"流浪妖怪的\@RAND:2 ? 肉棒 # 嘴唇\@", "流浪妖怪", "", "败北した末の强奸")
+	PRINTFORML
+	PRINTFORMW 被侵犯了一整晚后重获自由的%ANAME(对象)%、拖着颤抖的身体回到了据点
+ENDIF
+
+RETURN 1

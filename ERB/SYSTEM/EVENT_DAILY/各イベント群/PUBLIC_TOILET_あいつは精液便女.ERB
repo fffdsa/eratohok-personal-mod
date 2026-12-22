@@ -1,0 +1,163 @@
+﻿@EVENT_DAILY_PUBLIC_TOILET_TAG()
+	LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_PUBLIC_TOILET_RATE()
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_PUBLIC_TOILET_DECISION()
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_PUBLIC_TOILET_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_PUBLIC_TOILET_SETTARGET()
+FOR LOCAL, 0, CHARANUM
+	;捕虏でなく、死んでおらず、便所所持者の女で、1/3の确率
+	IF !CFLAG:LOCAL:捕虏先 && CFLAG:LOCAL:特殊状态 != 特殊状态_死亡 && GETBIT(TALENT:LOCAL:淫乱系, 素质_淫乱_精液便女) && IS_FEMALE(LOCAL) && !RAND:3 && IS_APPEAR(LOCAL)
+		DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+		DAILY_TARGET_NUM ++
+	ENDIF
+NEXT
+SIF DAILY_TARGET_NUM < 1
+	RETURN 0
+RETURN 1
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_PUBLIC_TOILET()
+#DIM 对象
+#DIM ID
+#DIMS 竿役
+
+FOR LOCAL, 0, DAILY_TARGET_NUM
+	对象 = DAILY_TARGET:LOCAL
+	PRINTFORMW %ANAME(对象)%成为了精液便所的身体、每晚每晚都会感到饥渴难耐……
+	SELECTCASE RAND:12
+		CASE 0
+			PRINTFORML %ANAME(对象)%去做娼妇的工作了
+			PRINTFORML 被侵犯了无数次而变得熟练的技巧令客人非常满足
+			PRINTFORML %ANAME(对象)%被无数客人买下、嘴巴、小穴、菊穴都被染上了白色
+			PRINTFORML 但即使如此、客人和娼妇、没有暴力和不讲理的"正当"关系、令%ANAME(对象)%得不到满足
+			PRINTFORML 即使身体内外都被染成白色、还是没有满足%ANAME(对象)%的肉欲
+			IF CFLAG:对象:所属 == CFLAG:MASTER:所属
+				CALL COLOR_PRINTL("资金多少有所增加了", カラー_注意)
+				;MONEY += RAND(3000, 10000)
+				CALL ADD_MONEY((RAND(3000, 10000)))
+			ENDIF
+			竿役 = 娼馆的客人
+		CASE 1
+			PRINTFORML %ANAME(对象)%去做士兵们的慰安妇了
+			PRINTFORML 最初士兵们虽然感到惊讶、但当%ANAME(对象)%自行跪下用嘴吸允自己的肉棒时、眼神变了
+			PRINTFORML 争先恐后地聚集在%ANAME(对象)%身边、将%ANAME(对象)%所有穴都塞满了
+			PRINTFORML 长时间缺乏女人的他们粗暴地使著腰、%ANAME(对象)%高潮了好几次……
+			PRINTFORML 之后、%ANAME(对象)%成为所有士兵们的性伴侣了
+			竿役 = 兵士
+		CASE 2
+			PRINTFORML %ANAME(对象)%去做公众便所的便器了
+			PRINTFORML 无数的男人一个一个拜访、用%ANAME(对象)%处理性欲了
+			PRINTFORML 被连名字也不知道的男人使用后舍弃掉的快感、%ANAME(对象)%感到兴奋得受不了
+			PRINTFORML 天亮时、大腿被画上了十几个「正」字
+			PRINTFORML 作为使用费的零钱和纸币被强行塞入了肉穴之中
+			IF CFLAG:对象:所属 == CFLAG:MASTER:所属
+				CALL COLOR_PRINTL("资金多少有所增加了", カラー_注意)
+				;MONEY += RAND(500, 1000)
+				CALL ADD_MONEY((RAND(500, 1000)))
+			ENDIF
+			竿役 = 偶遇的男人
+		CASE 3
+			PRINTFORML %ANAME(对象)%作为壁尻被人使用了
+			PRINTFORML 连脸都没见过的男人，随意使用着同样看不见脸的%ANAME(对象)%
+			PRINTFORML 被当成飞机杯...都不如地对待，%ANAME(对象)%感到兴奋得受不了
+			PRINTFORML 天亮时，几十人分量的精液从小穴和菊穴流出、洒落在地上
+			PRINTFORML 墙壁的另一边、%ANAME(对象)%露出淫荡的啊嘿颜……
+			竿役 = 偶遇的男人
+		CASE 4
+			PRINTFORML %ANAME(对象)%参加乱交派对了
+			PRINTFORML 会场上无数男女交合著
+			PRINTFORML %ANAME(对象)%的肉体、对男人们十分有魅力
+			PRINTFORML %ANAME(对象)%与不认识的陌生男人们、度过了热情的时间
+			PRINTFORML 但是、这种过于「正派」的场合、令少女想作为便器被使用的欲望得不到满足……
+			竿役 = 乱交パーティーの参加者
+		CASE 5
+			PRINTFORML %ANAME(对象)%被路过的男人搭讪了
+			PRINTFORML 走到旅馆、进入房间、%ANAME(对象)%就开始跪下吞吐著男人的肉棒
+			PRINTFORML 巧妙的口技、令男人一瞬间在口内射出大量白浊的精液
+			PRINTFORML 兴奋了的男人、就这样将%ANAME(对象)%推倒在床上、用肉棒将已经完全湿润的阴部贯穿……
+			PRINTFORML 两人就这样直到天亮为止、做了几十次……
+			PRINTFORML 随便沐浴后、两人交换联络方式、并分别了
+			竿役 = 偶遇的男人
+		CASE 6
+			PRINTFORML %ANAME(对象)%在贫民街上徘徊
+			PRINTFORML 像%ANAME(对象)%这样的女人一个人在贫民街上徘徊的话、理所当然地被恶人缠上了
+			PRINTFORML %ANAME(对象)%被人威胁然后被带到废墟、之后被尽情地侵犯了……
+			PRINTFORML 无论嘴巴、小穴、菊穴都被一个个粗暴的肉棒抽插的快感、这正是少女所追求的快乐...
+			PRINTFORML 不久后满足了的男人们、将所有穴都溢出精液的%ANAME(对象)%置之不理、就这样离开了
+			竿役 = 地痞
+		CASE 7
+			PRINTFORML %ANAME(对象)%被行为不良的男人们跟踪了
+			PRINTFORML 男人们让%ANAME(对象)%喝下了奇怪的药后开始侵犯
+			PRINTFORML 因为药的效果然意识朦胧的%ANAME(对象)%、自行跪下吸允肉棒、张开大腿、乞求着快乐
+			PRINTFORML 但是、即使没有药物的效果、少女还是一样会做相同的事吧……
+			PRINTFORML 男人们对着狼狈不堪的%ANAME(对象)%射精后、将全身沾满精液的少女弃置于路边并离开了
+			竿役 = 地痞
+		CASE 8
+			PRINTFORML %ANAME(对象)%被数名男人求爱后，被带到旅馆
+			PRINTFORML 进入房间并锁上门后，衣服被粗暴地扒下
+			PRINTFORML 然后就这样，不容分说地被侵犯了几次……
+			竿役 = 偶遇的男人
+		CASE 9
+			PRINTFORML %ANAME(对象)%被流浪汉搭讪了
+			PRINTFORML 吸吮完充满污垢的肉棒后他非常钟意，推倒了%ANAME(对象)%
+			PRINTFORML 然后就这样， 肮脏的肉棒开始在已经湿透了的阴部抽插
+			PRINTFORML %ANAME(对象)%和流浪汉交合了几次，相互接吻，子宫接受了精液……
+			PRINTFORML 屈服于与流浪汉性爱之下的%ANAME(对象)%，被单方面做出今后继续见面的约定
+			竿役 = 流浪汉
+		CASE 10
+			PRINTFORML %ANAME(对象)%被路过的男人搭讪了
+			PRINTFORML 被男人带到小路，然后被用后立体位的姿势尽情侵犯了
+			PRINTFORML 男人夺去了%ANAME(对象)%的内裤，命令%ANAME(对象)%就这样回去
+			PRINTFORML %ANAME(对象)%感受到被内射在到膣内的精液慢慢流到大腿，就这样返回据点
+			竿役 = 偶遇的男人
+		CASE 11
+			PRINTFORML %ANAME(对象)%全裸走向流浪汉聚居之处
+			PRINTFORML 流浪汉兴奋地将%ANAME(对象)%围着、推倒、并侵犯了
+			PRINTFORML 在堕落的地方如此堕落地做爱，%ANAME(对象)%感到兴奋得超乎想像
+			PRINTFORML 少女积极地吸吮肉棒、摇动着腰、膣内承受了被数次、数十次射精
+			PRINTFORML 不久天亮后，全身沾染上白色微黄精液的%ANAME(对象)%独自躺在河边……
+			竿役 = 流浪汉
+	ENDSELECT
+	CALL FUCK_GANGBANG(对象, GET_SPERM_ID("不明"), @"%竿役%的\@ RAND:2 ? 肉棒 # 嘴唇\@", @"%竿役%")
+
+	PRINTFORMW
+NEXT
+
+RETURN 1
+
+@EVENT_DAILY_PUBLIC_TOILET_ALLOW_WHEN_WANDERING
+RETURN 1
+

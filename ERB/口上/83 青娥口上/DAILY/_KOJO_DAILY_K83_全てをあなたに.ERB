@@ -1,0 +1,180 @@
+﻿@KOJO_DAILY_K83_I_GIVE_YOU_EVERYTHING_I_HAVE_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K83_I_GIVE_YOU_EVERYTHING_I_HAVE_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K83_I_GIVE_YOU_EVERYTHING_I_HAVE_DECISION(对象)
+#DIM 对象
+#DIM 芳香
+
+芳香 = NAME_TO_CHARA("芳香")
+
+SIF MASTER == 芳香
+	RETURN 0
+
+SIF !IS_SLAVE(对象)
+	RETURN 0
+
+SIF IS_SLAVE(芳香) || IS_LOVER(芳香) || IS_SLAVED_BY(对象)
+	RETURN 0
+
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+SIF KDVAR:对象:青娥_全てをあなたに
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1) && CHECK_KOJO_DAILY_HAPPEN(芳香, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K83_I_GIVE_YOU_EVERYTHING_I_HAVE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K83_I_GIVE_YOU_EVERYTHING_I_HAVE(对象)
+#DIM 对象
+#DIM 芳香
+
+芳香 = NAME_TO_CHARA("芳香")
+
+PRINTFORMW 「%ANAME(MASTER)%大人，可以打扰一下吗？」
+;TranslatedMark 「%ANAME(MASTER)%样、少しよろしいですか？」
+PRINTFORML 在自己的房间里工作的时候，%ANAME(对象)%正好穿过墙壁进入房间
+;TranslatedMark 自室で仕事をしていると、%ANAME(对象)%が壁をすり拔けて部屋に入ってくるところだった
+PRINTFORMW 多亏了我的调教，她看我的眼神变得非常顺从……
+;TranslatedMark 躾けてやった甲斐あって、こちらを见る彼女の目はすっかり从顺なものになっている……
+PRINTFORMW 「不用说，我是%ANAME(MASTER)%大人忠实的仆人，发誓永远忠诚」
+;TranslatedMark 「言うまでもないことですが、私は%ANAME(MASTER)%样の忠实なしもべ、永远の忠诚を誓う身ですわ」
+PRINTFORMW 「所以，我所拥有的东西，都是您的……身体、知识、一切」
+;TranslatedMark 「ですから、私のもつ全ては、贵方样のもの……カラダも、知识も、なにもかも」
+PRINTFORMW 「当然……我的僵尸也不例外。」
+;TranslatedMark 「そう……私の、キョンシーも、もちろん」
+PRINTFORML %ANAME(对象)%对着门外使了个眼色，%ANAME(芳香)%就进来了
+;TranslatedMark %ANAME(对象)%が扉に向けて目配せすると、%ANAME(芳香)%が入ってきた
+IF IS_MALE(MASTER)
+	PRINTFORML 浑身裹着能勾起男人情欲的淫荡服装……
+	;TranslatedMark 男の情欲をそそるような、淫らな衣装に身を包んでいる……
+	PRINTFORMW 也许是心理作用吧，我觉得那个肢体也变成了喜欢男人的东西……？
+	;TranslatedMark 心なしか、その肢体も男好きのするものになっているような气がするが……？
+ELSE
+	PRINTFORML 身上裹着一身淫荡的服装，甚至能勾起作为女人的%ANAME(MASTER)%的情欲……
+	;TranslatedMark 女である%ANAME(MASTER)%の情欲すらもそそるような、淫らな衣装に身を包んでいる……
+	PRINTFORMW 也许是无心吧，我觉得那肢体本身也是淫荡的……？
+	;TranslatedMark 心なしか、その肢体自体も淫らなものになっているような气がするが……？
+ENDIF
+PRINTFORMW 「因为我要侍奉你，所以必须要有与之相称的姿态……对吧？」
+;TranslatedMark 「あなたにお仕えするのですもの、それに相应しい姿にいたしませんと……ね？」
+PRINTFORMW 「%ANAME(MASTER)%大人，请一定要疼爱我和%ANAME(芳香)%两个人……」
+;TranslatedMark 「%ANAME(MASTER)%样、どうか、私と%ANAME(芳香)%、二人とも可爱がってくださいまし……」
+PRINTFORML ……也就是说，因为自己想要被疼爱，所以要献出%ANAME(芳香)%
+;TranslatedMark ……つまりは自分が可爱がってほしいから、%ANAME(芳香)%を捧げるということらしい
+PRINTFORMW 嗯，这说明了她的心已经完全变成了%ANAME(MASTER)%的东西吧
+;TranslatedMark まあ、彼女が心まで%ANAME(MASTER)%のものになっているということを示してはいるだろう
+PRINTFORMW %ANAME(对象)%应该就是打算这样，也穿着和%ANAME(芳香)%相对应的淫乱的衣服
+;TranslatedMark %ANAME(对象)%はすっかりそのつもりらしく、%ANAME(芳香)%と对になるような淫らな衣装に身を包んでいる
+PRINTFORML 应该怎么办呢……
+;TranslatedMark どうしたものか……
+PRINTFORML
+CALL ASK_MULTI("好好疼爱一番", "现在很忙……", "打一耳光")
+SELECTCASE RESULT
+	CASE 1
+		PRINTFORMW 「啊啊……怎么会……」
+		;TranslatedMark 「あぁん……そんな……」
+		PRINTFORMW 「是想让我心急吗，原来是这样的兴趣吗？」
+		;TranslatedMark 「焦らしたいと、そういう趣向ですのね？　もう……」
+		PRINTFORMW 「如果需要的话，请随时叫我，因为%ANAME(对象)%已经是你的东西了……」
+		;TranslatedMark 「必要とあらば、いつでも呼んでくださいまし、%ANAME(对象)%は贵方样のものですので……」
+		PRINTFORMW 遗憾的是，现在没有那种心情
+		;TranslatedMark 残念ながら今はそんな气分ではない
+		PRINTFORMW 让两个人回去了……
+		;TranslatedMark 二人を归らせた……
+	CASE 2
+		PRINTFORMW 「啊……！」
+		;TranslatedMark 「あぁっ……！」
+		PRINTFORML 是谁在什么时候拜托你那样做的
+		;TranslatedMark 谁がいつそんなことを赖んだ
+		PRINTFORMW 既然是自己的东西，就不要擅自行动……
+		;TranslatedMark 自分のものだというのなら、胜手なことをするな……
+		PRINTFORMW 如此主张着，打了%ANAME(对象)%的脸
+		;TranslatedMark そう主张し、%ANAME(对象)%の颊を张り倒した
+		PRINTFORMW 「是，非常抱歉……」
+		;TranslatedMark 「はい、申し译ございません……」
+		PRINTFORMW 「是我多管闲事了，对不起……」
+		;TranslatedMark 「差し出がましいことをいたしました、失礼いたします……」
+		PRINTFORMW %ANAME(对象)%因为疼痛而按住脸颊的表情，总觉得有些恍惚……
+		;TranslatedMark 痛みに颊を押さえる%ANAME(对象)%の表情は、どこか恍惚としたものに思えた……
+		CFLAG:对象:从属度 += 300
+	CASE 0
+		PRINTFORMW 既然都这么说了，那就尽情享受吧……
+		;TranslatedMark そこまで言うなら、たっぷりと愉しませてもらおう……
+		PRINTFORMW 把两个人推倒在床上……
+		;TranslatedMark 二人をベッドに押し倒した……
+		CALL COLOR_PRINTW(@"%ANAME(芳香)%发下了服从的誓言", カラー_注意)
+		CALL COLOR_PRINTW(@"取得了%ANAME(芳香)%的合意", カラー_注意)
+
+		;全员の调教参加フラグをクリア
+		CVARSET CFLAG, 6, 0
+
+		CFLAG:对象:从属度 += 500
+		CFLAG:对象:依存度 += 300
+		TALENT:对象:チョロイン = 1
+		CFLAG:对象:调教参加フラグ = 1
+		CFLAG:对象:调教中归らない = 1
+		CFLAG:对象:强制友好化 = 1
+		BASE:对象:体力 = MAXBASE:对象:体力
+		BASE:对象:气力 = MAXBASE:对象:气力
+
+		CFLAG:芳香:从属度 = MAX(CFLAG:芳香:从属度, 1500)
+		CFLAG:芳香:依存度 = MAX(CFLAG:芳香:依存度, 300)
+		TALENT:芳香:服从 = 1
+		TALENT:芳香:合意 = 1
+		TALENT:芳香:反抗的 = 0
+		TALENT:芳香:チョロイン = 1
+		TALENT:芳香:不易湿 = 0
+		TALENT:芳香:保守的 = 0
+		TALENT:芳香:自制心 = 0
+		CFLAG:芳香:调教参加フラグ = 1
+		CFLAG:芳香:调教中归らない = 1
+		CFLAG:芳香:强制友好化 = 1
+		BASE:芳香:体力 = MAXBASE:芳香:体力
+		BASE:芳香:气力 = MAXBASE:芳香:气力
+		TALENT:芳香:Ｃ钝感 = 0
+		TALENT:芳香:Ｂ钝感 = 0
+		TALENT:芳香:Ｖ钝感 = 0
+		TALENT:芳香:Ａ钝感 = 0
+		TALENT:芳香:Ｃ敏感 = 1
+		TALENT:芳香:Ｂ敏感 = 1
+		TALENT:芳香:Ｖ敏感 = 1
+		TALENT:芳香:Ａ敏感 = 1
+		CALL SET_BUSTSIZE(芳香, 1)
+		TALENT:芳香:美臀 = 1
+		TALENT:芳香:美脚 = 1
+		;强制逆调教フラグをオン
+		FLAG:ターンエンド调教 = 1
+		;それ以降のデイリーイベント发生を溃す
+		DAILY_CANCEL = 1
+ENDSELECT
+
+KDVAR:对象:青娥_全てをあなたに = 1
+RETURN 1

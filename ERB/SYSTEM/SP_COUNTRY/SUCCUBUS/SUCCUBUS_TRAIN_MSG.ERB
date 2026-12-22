@@ -1,0 +1,888 @@
+﻿@SUCCUBUS_TRAIN_MSG(对象, 士官フラグ)
+#DIM 对象
+#DIM プレイ番号
+#DIM 势力番号
+#DIM 士官フラグ
+
+
+
+势力番号 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_サキュバス)
+
+IF HAS_VAGINA(对象) && HAS_PENIS(对象)
+	プレイ番号 = RAND:4
+ELSEIF HAS_VAGINA(对象)
+	プレイ番号 = RAND_POCKET(4, 0, 1)
+ELSEIF HAS_PENIS(对象)
+	プレイ番号 = RAND_POCKET(4, 0, 2)
+ELSE
+	プレイ番号 = RAND_POCKET(4, 0, 1, 2)
+ENDIF
+
+势力番号 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_サキュバス))
+
+SELECTCASE プレイ番号
+	;-------------------------ここからふたなり专用-------------------------
+	CASE 0
+		SELECTCASE RAND:10
+			CASE 0
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%和半阴半阳的梦魔正在交合
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスと交わっている
+					PRINTFORML 插入对方、被对方插入、互相吸吮著彼此的肉棒
+					;TranslatedMark 相手を贯き、贯かれては、お互いのモノをしゃぶりあう
+					PRINTFORML 让意识沉浸在梦中、%ANAME(MASTER)%持续贪求着快感
+					;TranslatedMark 意识を梦に荡けさせながら、%ANAME(MASTER)%は快乐を贪り续ける
+					PRINTFORML 这行为一直持续到了两人的身体都变得一片雪白为止……
+					;TranslatedMark 行为は二人の身体が真っ白になるまで续いた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被半阴半阳的梦魔推倒了
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスに押し倒されている
+					PRINTFORML 插入对方、被对方插入、吸吮肉棒、被吸吮肉棒
+					;TranslatedMark 贯かれ、贯かされては、モノをしゃぶられ、しゃぶらされる
+					PRINTFORML 即使知道必须要忍耐住、但还是在梦魔的技术面前屈服了
+					;TranslatedMark 耐えなければならないとは知っていても、サキュバスの技术の前に屈してしまいそうになる
+					PRINTFORML 这行为一直持续到了%ANAME(对象)%字面意义上的精疲力竭为止……
+					;TranslatedMark 行为は%ANAME(对象)%が文字通り精根尽き果てるまで续いた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 奉仕, 性技, 性交, 射精, 精爱, 百合, 接吻, 口淫, Ｃ, Ｖ, Ｍ, Ｖ插入, Ｖ性交", "童贞丧失, 处女丧失, 接吻丧失, 口内射精", 势力番号, GET_SPERM_ID("梦魔"), "梦魔的肉棒", "梦魔", "梦魔的膣穴", "强奸")
+			CASE 1
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%和梦魔正在乱交
+					;TranslatedMark %ANAME(对象)%はサキュバスたちと乱交している
+					PRINTFORML 和拥有人人都羡慕的极上的肉体的对方、插入被插入、舔舐被舔舐、吸吮被吸吮
+					;TranslatedMark 谁もが羡むような极上の肉体を相手に、贯いては贯かれ、舐め、舐められ、しゃぶりしゃぶられる
+					PRINTFORML 梦之世界的时间是无限的。%ANAME(对象)%字面意义上的「一直」、沉溺于快感之中……
+					;TranslatedMark 梦の世界では时间すら无限になる。%ANAME(对象)%は文字通り「ずっと」、快乐に溺れ续けた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被卷入了梦魔们的乱交
+					;TranslatedMark %ANAME(对象)%はサキュバスたちの乱交に卷き込まれている
+					PRINTFORML 在一切都按照她们的所想而运转的梦之世界里、%ANAME(对象)%的任何抵抗都毫无意义
+					;TranslatedMark 何もかも彼女らの思い通りになる梦の世界では、%ANAME(对象)%のささやかな抵抗など无意味でしかない
+					PRINTFORML 在极上的肉体和极上的技术之前、%ANAME(对象)%被一次又一次送上了高潮
+					;TranslatedMark 极上の肉体と极上の技术の前に、%ANAME(对象)%は何度も绝顶させられる
+					PRINTFORML 梦之世界的时间是无限的、%ANAME(对象)%字面意义上的「一直」、处于快感之中……
+					;TranslatedMark 梦の世界では时间すら无限で、%ANAME(对象)%は文字通り「ずっと」、快乐に晒され续けた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 奉仕, 性技, 性交, 射精, 精爱, 百合, 接吻, 口淫, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 轮奸, Ｖ性交, Ａ性交, Ｖ插入, Ａ插入", "童贞丧失, 处女丧失, Ａ处女丧失, 接吻丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("梦魔"), "梦魔的肉棒", "梦魔", "梦魔的膣穴", "乱交")
+			CASE 2
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%被好几位梦魔责弄著
+					;TranslatedMark %ANAME(对象)%は几人ものサキュバスに弄ばれている
+					PRINTFORML 和拥有人人都羡慕的极上的肉体的对方、插入被插入、舔舐被舔舐、吸吮被吸吮
+					;TranslatedMark 谁もが羡むような极上の肉体を相手に、贯いては贯かれ、舐め、舐められ、しゃぶりしゃぶられる
+					PRINTFORML 梦之世界的时间是无限的。%ANAME(对象)%字面意义上的「一直」、沉溺于快感之中……
+					;TranslatedMark 梦の世界では时间すら无限になる。%ANAME(对象)%は文字通り「ずっと」、快乐に溺れ续けた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被卷入了梦魔们的乱交
+					;TranslatedMark %ANAME(对象)%はサキュバスたちの乱交に卷き込まれている
+					PRINTFORML 在一切都按照她们的所想而运转的梦之世界里、%ANAME(对象)%的任何抵抗都毫无意义
+					;TranslatedMark 何もかも彼女らの思い通りになる梦の世界では、%ANAME(对象)%のささやかな抵抗など无意味でしかない
+					PRINTFORML 在极上的肉体和极上的技术之前、%ANAME(对象)%被一次又一次送上了高潮
+					;TranslatedMark 极上の肉体と极上の技术の前に、%ANAME(对象)%は何度も绝顶させられる
+					PRINTFORML 梦之世界的时间是无限的、%ANAME(对象)%字面意义上的「一直」、处于快感之中……
+					;TranslatedMark 梦の世界では时间すら无限で、%ANAME(对象)%は文字通り「ずっと」、快乐に晒され续けた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 奉仕, 性技, 性交, 射精, 精爱, 百合, 接吻, 口淫, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 轮奸, Ｖ性交, Ａ性交, Ｖ插入, Ａ插入", "童贞丧失, 处女丧失, Ａ处女丧失, 接吻丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("梦魔"), "梦魔的肉棒", "梦魔", "梦魔的膣穴", "乱交")
+			CASE 3
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%被梦魔从后面插入了、自己也插入了其他梦魔
+					;TranslatedMark %ANAME(对象)%は后ろからサキュバスに贯かれながら、自らも别のサキュバスを贯いている
+					PRINTFORML 女性部位和男性部位同时获得的快感、让%ANAME(对象)%意识恍惚
+					;TranslatedMark 女の部分と男の部分の两方で与えられる快乐に、%ANAME(对象)%の意识は荡けている
+					PRINTFORML 不久后梦魔在%ANAME(对象)%体内射精的时候、在那刺激下%ANAME(对象)%也射精了
+					;TranslatedMark やがてサキュバスが%ANAME(对象)%の中に精を放つと、その刺激に%ANAME(对象)%も射精する
+					PRINTFORML 在梦醒之前这行为一直在持续著……
+					;TranslatedMark 行为は梦が觉めるまで续いた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被梦魔从后面插入了、也被强迫插入了其他梦魔
+					;TranslatedMark %ANAME(对象)%は后ろからサキュバスに贯かれながら、自らも别のサキュバスを贯かされている
+					PRINTFORML 女性部位和男性部位同时获得的快感、削减了%ANAME(对象)%的反抗意志
+					;TranslatedMark 女の部分と男の部分两方から快乐を与えられ、%ANAME(对象)%の抗う意志が削がれていく
+					PRINTFORML 不久后梦魔在%ANAME(对象)%体内射精的时候、在那刺激下%ANAME(对象)%也射精了
+					;TranslatedMark やがてサキュバスが%ANAME(对象)%の中に精を放つと、その刺激に%ANAME(对象)%も射精してしまう
+					PRINTFORML 在梦醒之前这行为一直在持续著……
+					;TranslatedMark 行为は梦が觉めるまで续いた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 奉仕, 性技, 性交, 精爱, 射精, 百合, Ｃ, Ｖ, 轮奸, Ｖ性交, Ｖ插入", "童贞丧失, 处女丧失", 势力番号, GET_SPERM_ID("梦魔"), "", "梦魔", "梦魔的膣穴", "乱交")
+			CASE 4
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%和梦魔互相爱抚著彼此的肉棒
+					;TranslatedMark %ANAME(对象)%はサキュバスとお互いのモノを爱抚しあっている
+					PRINTFORML 互相口交、乳交、手交、榨取了无数次精液、把彼此的身体都染成了白色
+					;TranslatedMark 互いに口で、胸で、手で、何度も精を榨り取り、互いの身体を白く染めていく
+					PRINTFORML 激烈的舌吻在一起、把口腔中积聚的白浊混合在一起
+					;TranslatedMark 浓厚な口づけをかわし、口腔に溜めた白浊を混ぜ合う
+					PRINTFORML 这行为一直持续到了%ANAME(对象)%的意识溶于梦中为止……
+					;TranslatedMark 行为は%ANAME(对象)%の意识が梦に溶けるまで续いた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被梦魔爱抚著、也被强迫爱抚对方
+					;TranslatedMark %ANAME(对象)%はサキュバスに爱抚され、爱抚させられている
+					PRINTFORML 用口交乳交手交榨取精液、同时也被榨取、身体完全染成了白色
+					;TranslatedMark 口や胸、手で精を榨り取り、榨らされ、身体は白く染まっている
+					PRINTFORML 想要忍耐住的意志、被梦魔过人的技术削减了
+					;TranslatedMark 堪えなくてはという意志も、サキュバスの人ならざる技术によって削がれていく
+					PRINTFORML 这行为一直持续到了%ANAME(对象)%的意识溶于梦中为止……
+					;TranslatedMark 行为は%ANAME(对象)%の意识が梦に溶けるまで续いた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 奉仕, 性技, 精爱, 射精, 百合, Ｃ, 接吻, 口淫", "接吻丧失, 口内射精", 势力番号, GET_SPERM_ID("不明"), @"梦魔的\@ RAND:2 ? 肉棒 # 唇 \@", "", "", "调教")
+			CASE 5
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%和梦魔在一起磨豆腐
+					;TranslatedMark %ANAME(对象)%はサキュバスと贝合わせをしている
+					PRINTFORML 互相扭动腰肢、摩擦著敏感的粘膜
+					;TranslatedMark お互いに腰を摇すり、敏感な粘膜を擦り合わせていく
+					PRINTFORML 在那快感之下、勃起的肉棒猛地射精了
+					;TranslatedMark その快感に、勃起した一物からはびゅるびゅると精が放たれていく
+					PRINTFORML 这行为一直持续到了彼此的身体都变得一片雪白为止……
+					;TranslatedMark 行为は互いの身体が白浊で真っ白になるまで续いた……
+				ELSE
+					PRINTFORML %ANAME(对象)%和梦魔在一起磨豆腐
+					;TranslatedMark %ANAME(对象)%はサキュバスと贝合わせをしている
+					PRINTFORML 即使想要抵抗、但是在梦魔们的性技下却无法忍耐
+					;TranslatedMark 抵抗せねばと思っていても、梦魔ならではの性技は堪えがたいものだった
+					PRINTFORML 在快感下、勃起的肉棒猛地射精了
+					;TranslatedMark 快感に、勃起した一物からびゅるびゅると精を放ってしまう
+					PRINTFORML 这行为一直持续到了彼此的身体都变得一片雪白为止……
+					;TranslatedMark 行为は互いの身体が白浊で真っ白になるまで续いた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 奉仕, 性技, 射精, 百合, Ｃ", "", 势力番号, GET_SPERM_ID("梦魔"), "", "", "", "调教")
+			CASE 6
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%被梦魔同时责弄著秘部和肉棒
+					;TranslatedMark %ANAME(对象)%はサキュバスに秘部とペニスの两方を弄くり回されている
+					PRINTFORML 被从里侧摩擦的敏感的肉棒、猛地射出了白浊
+					;TranslatedMark 敏感な棒を里侧から擦られ、白浊をびゅるびゅると吐き出される
+					PRINTFORML 梦魔发出声音吸吮著如同从水龙头中喷出的精子、然后吸收了……
+					;TranslatedMark 蛇口のように吐き出される种を梦魔は音をたてて啜り、吸收していく……
+				ELSE
+					PRINTFORML %ANAME(对象)%被梦魔同时责弄著秘部和肉棒
+					;TranslatedMark %ANAME(对象)%はサキュバスに秘部とペニスの两方を弄くり回されている
+					PRINTFORML 被从里侧摩擦的敏感的肉棒、违背了自己的意志直接射精了
+					;TranslatedMark 敏感な棒を里侧から擦られ、意志と关わらず射精してしまう
+					PRINTFORML 梦魔发出声音吸吮著如同从水龙头中喷出的精子、然后吸收了……
+					;TranslatedMark 蛇口のように吐き出される种を梦魔は音をたてて啜り、吸收していく……
+					PRINTFORML 
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 奉仕, 性技, 射精, 百合, Ｃ, Ｖ", "", 势力番号, GET_SPERM_ID("梦魔"), "", "", "", "调教")
+			CASE 7
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%被飞机杯责弄著
+					;TranslatedMark %ANAME(对象)%は张り型とオナホールで责められている
+					PRINTFORML 梦魔用巧妙的技术操纵道具、给予%ANAME(对象)%快感
+					;TranslatedMark サキュバスは巧みな技で道具を操り、%ANAME(对象)%に快乐を与える
+					PRINTFORML %ANAME(对象)%后弓著背高潮了、射出了好几次白浊
+					;TranslatedMark %ANAME(对象)%は背を反りかえらせながら绝顶し、白浊を何度も放っている
+					PRINTFORML 直到%ANAME(对象)%昏迷为止、梦魔完全没有打算放过%ANAME(对象)%……
+					;TranslatedMark %ANAME(对象)%が气绝するまで、サキュバスは许さなかった……
+				ELSE
+					PRINTFORML %ANAME(对象)%被飞机杯责弄著
+					;TranslatedMark %ANAME(对象)%は张り型とオナホールで责められている
+					PRINTFORML 梦魔用巧妙的技术操纵道具、给予%ANAME(对象)%快感
+					;TranslatedMark サキュバスは巧みな技で道具を操り、%ANAME(对象)%に快乐を与える
+					PRINTFORML 想要忍耐住的意志被动摇了、%ANAME(对象)%高潮了好几次
+					;TranslatedMark 耐えなくてはという意志も荡かされ、%ANAME(对象)%は何度も绝顶している
+					PRINTFORML 直到%ANAME(对象)%昏迷为止、梦魔完全没有打算放过%ANAME(对象)%……
+					;TranslatedMark %ANAME(对象)%が气绝するまで、サキュバスは许さなかった……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 奉仕, 性技, 射精, 百合, Ｃ, Ｖ", "处女丧失", 势力番号, GET_SPERM_ID("梦魔"), "", "振动棒", "", "调教")
+			CASE 8
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%被半阴半阳的梦魔遮住眼睛、绑了起来、从后面插入了
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスに目隐しをされ、缚られ、后ろから突き上げられている
+					PRINTFORML 在那巧妙的腰技下、%ANAME(对象)%激烈地高潮了
+					;TranslatedMark 巧みな腰使いに、%ANAME(对象)%は激しく绝顶している
+					PRINTFORML 而且同时还被温柔的捋动着肉棒、让%ANAME(对象)%如同坏掉的水龙头一般流出了精子
+					;TranslatedMark さらにはペニスを优しく扱かれ、%ANAME(对象)%は坏れた蛇口のように种を垂れ流している
+					PRINTFORML 这行为一直持续到了%ANAME(对象)%昏迷为止……
+					;TranslatedMark 行为は%ANAME(对象)%が气绝しても续いた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被半阴半阳的梦魔遮住眼睛、绑了起来、从后面插入了
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスに目隐しをされ、缚られ、后ろから突き上げられている
+					PRINTFORML 在那巧妙的腰技下、让%ANAME(对象)%的身体不顾自身意志直接高潮了
+					;TranslatedMark 巧みな腰使いに、%ANAME(对象)%は意志にかかわらず绝顶してしまう
+					PRINTFORML 而且同时还被温柔的捋动着肉棒、虽然想要忍耐住但还是射精了一次又一次
+					;TranslatedMark さらにはペニスを优しく扱かれ、耐えようと思いながらも何度も射精する
+					PRINTFORML 直到%ANAME(对象)%昏迷为止、梦魔一直在责弄著%ANAME(对象)%……
+					;TranslatedMark %ANAME(对象)%が气绝するまで、サキュバスは%ANAME(对象)%を嬲り续けた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 性技, 精爱, 性交, 射精, 百合, Ｃ, Ｖ, 紧缚, 苦痛快乐, 被虐, Ｖ性交", "处女丧失, 膣内射精", 势力番号, GET_SPERM_ID("梦魔"), "", "", "", "调教")
+			CASE 9
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%被梦魔们彻底榨干了
+					;TranslatedMark %ANAME(对象)%はサキュバスたちに彻底して榨り取られている
+					PRINTFORML 在被束缚的状态下被吸吮、捋动、让%ANAME(对象)%发出了愉悦的呻吟声
+					;TranslatedMark 束缚された状态でしゃぶられ、扱かれ、%ANAME(对象)%は悦びの声をあげる
+					PRINTFORML 在肉棒无法勃起的时候、她通过责弄%ANAME(对象)%的膣穴和尻穴、强行让肉棒勃起了
+					;TranslatedMark そのモノが勃たなくなると、彼女らは%ANAME(对象)%の膣や尻穴を弄び、强引に勃たせていく
+					PRINTFORML 这行为一直持续到了她们全员都被满足为止……
+					;TranslatedMark 行为は彼女ら全员が满足するまで续けられた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被梦魔们彻底榨干了
+					;TranslatedMark %ANAME(对象)%はサキュバスたちに彻底して榨り取られている
+					PRINTFORML 在被束缚的状态下被吸吮、捋动、让紧咬牙关的%ANAME(对象)%发出了沉闷的愉悦呻吟声
+					;TranslatedMark 束缚された状态でしゃぶられ、扱かれ、%ANAME(对象)%は噛みしめた齿の奥からくぐもった快乐の声をあげる
+					PRINTFORML 在肉棒无法勃起的时候、她通过责弄%ANAME(对象)%的膣穴和尻穴、强行让肉棒勃起了
+					;TranslatedMark そのモノが勃たなくなると、彼女らは%ANAME(对象)%の膣や尻穴を弄び、强引に勃たせていく
+					PRINTFORML 这行为一直持续到了她们全员满足为止……
+					;TranslatedMark 行为は彼女ら全员が满足するまで续いた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 射精, 射精, 射精, 百合, Ｃ, Ｃ, 紧缚, 苦痛快乐, 被虐", "", 势力番号, GET_SPERM_ID("梦魔"), "", "", "", "乱交")
+		ENDSELECT
+	CASE 1
+		;-------------------------ここから要ペニス-------------------------
+		SELECTCASE RAND:13
+			CASE 0
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%和梦魔交合著
+					;TranslatedMark %ANAME(对象)%はサキュバスと交わっている
+					PRINTFORML 插入了梦魔那作为女人理想的身体、射了一次又一次
+					;TranslatedMark 女としての理想にあるようなサキュバスの身体を贯いては、何度も种を放っていく
+					PRINTFORML 在梦之世界里没有「弹尽粮绝」这种事。两人只顾一味地贪求着快感
+					;TranslatedMark 梦の世界に「弹切れ」などはない。二人はただひたすらに快乐を贪っていく
+					PRINTFORML 这行为持续了一整晚……
+					;TranslatedMark 行为は一晚中续いた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被梦魔推倒了
+					;TranslatedMark %ANAME(对象)%はサキュバスに押し倒されている
+					PRINTFORML 因为梦魔那作为女人理想的肉体、身体违背意志射精了
+					;TranslatedMark 女としての理想にあるようなサキュバスの肉体のせいで、意志と关わらず射精してしまう
+					PRINTFORML 在梦之世界里没有「弹尽粮绝」这种事、%ANAME(对象)%被无限榨取著精液
+					;TranslatedMark 梦の世界に「弹切れ」などはなく、%ANAME(对象)%は无限に精を榨り取られていく
+					PRINTFORML 这行为一直持续到了%ANAME(对象)%字面意义上的精疲力竭为止……
+					;TranslatedMark 行为は%ANAME(对象)%が文字通り精魂尽き果てるまで续いた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 奉仕, 性交, 射精, 百合, Ｃ, Ｖ插入", "童贞丧失", 势力番号, 0, "", "", "梦魔的膣穴", "调教")
+			CASE 1
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%从后面插入了梦魔
+					;TranslatedMark %ANAME(对象)%はサキュバスを后ろから突き上げている
+					PRINTFORML 搂住那极上的肉体的腰肢、只为了肉棒的快感猛烈地挺动腰部
+					;TranslatedMark 极上の肉体を腰から抱え、ただペニスの快乐を求めて猛然と突き上げる
+					PRINTFORML 猛地射出了大量精液、梦魔把它吸收了、化作了自己的热量
+					;TranslatedMark びゅるびゅると精を放つたび、サキュバスはそれを吸收し、己の力としていく
+					PRINTFORML 性交从晚上一直持续到了天明……
+					;TranslatedMark 性交は夜が白むまで续いた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被强迫从后面插入了梦魔
+					;TranslatedMark %ANAME(对象)%はサキュバスを后ろから突き上げさせられている
+					PRINTFORML 虽然不想听从、但因为那雌穴极上的紧致度、所以忍不住动起了腰
+					;TranslatedMark 从ってたまるかとは思いつつも、その雌穴の极上の缔まりに、思わず腰が动いてしまう
+					PRINTFORML 身体违背意志射精的时候、梦魔把那精液吸收化作了自己的力量
+					;TranslatedMark 意志とは关わらず射精してしまうたび、サキュバスはその精を吸收し己の力とする
+					PRINTFORML 性交从晚上一直持续到了天明……
+					;TranslatedMark 性交は夜が白むまで续いた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 性交, 性技, 射精, Ｃ, Ｖ插入", "童贞丧失", 势力番号, GET_SPERM_ID("梦魔"), "", "", "梦魔的膣穴", "调教")
+			CASE 2
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%和梦魔一起、飘落在了某个少女的梦中
+					;TranslatedMark %ANAME(对象)%はサキュバスと共に、とある少女の梦に舞い降りた
+					PRINTFORML 梦魔的魅力魅惑了少女、把那纯洁的身体培育成了成熟的女性
+					;TranslatedMark 梦魔の魅力で少女を魅了し、うぶだったその身体を女に育て上げていく
+					PRINTFORML 最初还很笨拙的少女、最后变得如同娼妇一样淫乱、和两个人交错在一起
+					;TranslatedMark 初めはぎこちなかった少女も、最后には娼妇のように淫らに、二人と交わるようになっていた
+					PRINTFORML 在少女体力到达极限后、%ANAME(对象)%也在继续和梦魔交合著……
+					;TranslatedMark 少女が体力の限界を迎えたあとも、%ANAME(对象)%はサキュバスと交わり续けた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被梦魔、带到了某个少女的梦中
+					;TranslatedMark %ANAME(对象)%はサキュバスに、とある少女の梦へと连れて行かれた
+					PRINTFORML 被梦魔的魅力魅惑的少女、推倒了%ANAME(对象)%、献上了自己的纯洁
+					;TranslatedMark 梦魔の魅力で魅了された少女は、%ANAME(对象)%を押し倒し、己の纯洁を捧げる
+					PRINTFORML %ANAME(对象)%看到不听自己阻止、露出娼妇一样的表情扭动腰肢的少女、忍不住射精了
+					;TranslatedMark %ANAME(对象)%の静止も闻かず娼妇颜向けの腰使いを见せる少女に、%ANAME(对象)%は耐えきれず种を放ってしまう
+					PRINTFORML 淫乱之宴、一直持续到了少女醒来为止……
+					;TranslatedMark 淫らな宴は、少女が朝になって目觉めるまで续いた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 奉仕, 性交, 射精, 百合, Ｃ, Ｖ插入", "童贞丧失", 势力番号, 0, "", "", "少女の膣", "调教")
+			CASE 3
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%得到了梦魔的口交服务
+					;TranslatedMark %ANAME(对象)%はサキュバスにしゃぶってもらっている
+					PRINTFORML 那除了梦魔以外其他人无法模仿的极上的舌技、让%ANAME(对象)%射精了一次又一次
+					;TranslatedMark 梦魔以外には真似ることのできない极上の舌技に、%ANAME(对象)%は何度も种を放っている
+					PRINTFORML 梦魔吸收了被吸出来的精液、化作了自己的力量
+					;TranslatedMark 啜り取った精をサキュバスは吸收し、己の力としていく
+					PRINTFORML %ANAME(对象)%在那之后、继续射精强化她们……
+					;TranslatedMark %ANAME(对象)%はそのあとも、彼女らの强化に协力し续けた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被梦魔用嘴榨取著精液
+					;TranslatedMark %ANAME(对象)%はサキュバスに口で榨り取られている
+					PRINTFORML 那除了梦魔以外其他人无法模仿的极上的舌技、%ANAME(对象)%的身体违背了自己的意志射精了
+					;TranslatedMark 梦魔以外には真似ることのできない极上の舌技に、%ANAME(对象)%は意志と关系なく射精してしまう
+					PRINTFORML 梦魔吸收了被吸出来的精液、化作了自己的力量
+					;TranslatedMark 啜り取った精をサキュバスは吸收し、己の力としていく
+					PRINTFORML %ANAME(对象)%在那之后、被强迫着继续强化她们……
+					;TranslatedMark %ANAME(对象)%はそのあとも、彼女らの强化に协力させられた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 射精, 射精, Ｃ, Ｃ, 百合", "", 势力番号)
+			CASE 4
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%得到了梦魔的手交服务
+					;TranslatedMark %ANAME(对象)%はサキュバスにペニスを扱いてもらっている
+					PRINTFORML 用那在许多男性的梦中才会出现的榨精手法、让%ANAME(对象)%射精了一次又一次
+					;TranslatedMark 几多の男の梦にあらわれては精を绞ってきたその手业に、%ANAME(对象)%は何度も种を放っている
+					PRINTFORML 梦魔吸收了被吸出来的精液、化作了自己的力量
+					;TranslatedMark 啜り取った精をサキュバスは吸收し、己の力としていく
+					PRINTFORML %ANAME(对象)%在那之后、继续射精强化她们……
+					;TranslatedMark %ANAME(对象)%はそのあとも、彼女らの强化に协力し续けた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被梦魔强行捋动着肉棒
+					;TranslatedMark %ANAME(对象)%はサキュバスにペニスを扱かれている
+					PRINTFORML 用那在许多男性的梦中才会出现的榨精手法、责弄著%ANAME(对象)%
+					;TranslatedMark 几多の男の梦にあらわれては精を绞ってきたその手业に、%ANAME(对象)%は弄ばれるがままだ
+					PRINTFORML 梦魔吸收了被吸出来的精液、化作了自己的力量
+					;TranslatedMark 啜り取った精をサキュバスは吸收し、己の力としていく
+					PRINTFORML %ANAME(对象)%在那之后、被强迫着继续强化她们……
+					;TranslatedMark %ANAME(对象)%はそのあとも、彼女らの强化に协力させられた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 射精, 射精, Ｃ, Ｃ, 百合", "", 势力番号)
+			CASE 5
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%被梦魔足交著
+					;TranslatedMark %ANAME(对象)%はサキュバスに足で扱いてもらっている
+					PRINTFORML 梦魔笑着用脚趾责弄著被绑住的%ANAME(对象)%那勃起的肉棒
+					;TranslatedMark 缚られながらも一物を勃起させる%ANAME(对象)%を、サキュバスは笑いながら足指で弄ぶ
+					PRINTFORML 猛地喷出的精子所弄脏的脚尖、梦魔让%ANAME(对象)%自身舔干净了……
+					;TranslatedMark 势いよく放たれた子种で污れた指先を、サキュバスは%ANAME(对象)%自身に舐め取らせた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被梦魔足交著
+					;TranslatedMark %ANAME(对象)%はサキュバスに足で扱いてもらっている
+					PRINTFORML 虽然想要挣扎抵抗、但是手脚都被绑住而无法做到
+					;TranslatedMark 抵抗しようと暴れるが、手足を缚られていてはどうにもならなかった
+					PRINTFORML 虽然想着至少也要忍耐住、但是在梦魔那熟练的技术面前也无法实现
+					;TranslatedMark せめて耐えようとしているのだが、サキュバスの熟练の技の前にはどうにもならない
+					PRINTFORML %ANAME(对象)%很快就到达了极限、射出了白色的种子……
+					;TranslatedMark %ANAME(对象)%はとうとう限界を迎え、白い种を解き放ってしまった……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 射精, Ｃ, 紧缚, 被虐, 百合", "", 势力番号)
+			CASE 6
+				IF 士官フラグ
+					PRINTFORML 好几位梦魔推倒了%ANAME(对象)%、开始责弄
+					;TranslatedMark 几人ものサキュバスが%ANAME(对象)%を押し倒し、弄んでいる
+					PRINTFORML 有的把自己的秘部压在%ANAME(对象)%脸上、让%ANAME(对象)%舔舐著滴落的梦魔爱蜜
+					;TranslatedMark ある者はその颜面に秘部を押しつけ、滴る梦魔の蜜を舐め取らせている
+					PRINTFORML 有的用巧妙的舌技舔舐著%ANAME(对象)%的乳头、还有的跨坐在%ANAME(对象)%身上不停的扭动着腰
+					;TranslatedMark またある者は%ANAME(对象)%の乳首を巧みな舌技でねぶり、ある者は秘部同士を合体させ腰を振りたくっている
+					PRINTFORML 简直像是梦一般的快感、让%ANAME(对象)%如同坏掉的水龙头一般不停的射精……
+					;TranslatedMark 文字通り梦のような快乐に、%ANAME(对象)%は坏れた蛇口のように精を放ち续けている……
+				ELSE
+					PRINTFORML 好几位梦魔推倒了%ANAME(对象)%、开始责弄
+					;TranslatedMark 几人ものサキュバスが%ANAME(对象)%を押し倒し、弄んでいる
+					PRINTFORML 有的把自己的秘部压在%ANAME(对象)%脸上、让%ANAME(对象)%舔舐著滴落的梦魔爱蜜
+					;TranslatedMark ある者はその颜面に秘部を押しつけ、滴る梦魔の蜜を舐め取らせている
+					PRINTFORML 有的用巧妙的舌技舔舐著%ANAME(对象)%的乳头、还有的跨坐在%ANAME(对象)%身上不停的扭动着腰
+					;TranslatedMark またある者は%ANAME(对象)%の乳首を巧みな舌技でねぶり、ある者は秘部同士を合体させ腰を振りたくっている
+					PRINTFORML 这完全不可能忍受的快感、让%ANAME(对象)%如同坏掉的水龙头一般不停的射精……
+					;TranslatedMark 堪えられるはずもなく、%ANAME(对象)%は坏れた蛇口のように精を放ち续けている……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 技巧, 性技, 奉仕, 性交, 射精, 百合, Ｃ, Ｂ, Ｍ, Ｖ插入, Ａ插入", "接吻丧失, 童贞丧失", 势力番号, GET_SPERM_ID("梦魔"), "梦魔的秘贝", "梦魔", "梦魔的膣穴", "乱交")
+			CASE 7
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%得到了梦魔的乳交服务
+					;TranslatedMark %ANAME(对象)%はサキュバスに胸でペニスを扱いてもらっている
+					PRINTFORML 被柔软滑嫩有弹性的乳房所包裹、让%ANAME(对象)%忍不住挺起的腰部因为快感而不停颤抖
+					;TranslatedMark もっちりとした柔らかな乳房に包まれ、%ANAME(对象)%は腰が拔けるような快感に震えている
+					PRINTFORML 不久后%ANAME(对象)%射精的时候、梦魔吸收了榨取出的精液、化为了自己的力量
+					;TranslatedMark やがて%ANAME(对象)%が精を放つと、サキュバスは榨り取った精を吸收し、己の力としていく
+					PRINTFORML %ANAME(对象)%在那之后、继续射精强化她们……
+					;TranslatedMark %ANAME(对象)%はそのあとも、彼女らの强化に协力し续けた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被梦魔强行乳交著
+					;TranslatedMark %ANAME(对象)%はサキュバスに胸でペニスを扱かれている
+					PRINTFORML 被柔软滑嫩有弹性的乳房所包裹、让%ANAME(对象)%忍不住挺起的腰部忍耐著快感
+					;TranslatedMark もっちりとした柔らかな乳房に包まれ、%ANAME(对象)%は腰が拔けるような快感に闷えている
+					PRINTFORML 不久后%ANAME(对象)%忍不住射精的时候、梦魔吸收了榨取出的精液、化为了自己的力量
+					;TranslatedMark やがて%ANAME(对象)%が堪えきれず精を放つと、サキュバスは榨り取った精を吸收し、己の力としていく
+					PRINTFORML %ANAME(对象)%在那之后、被强迫着继续强化她们……
+					;TranslatedMark %ANAME(对象)%はそのあとも、彼女らの强化に协力させられた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 射精, Ｃ, 百合", "", 势力番号, GET_SPERM_ID("梦魔"), "", "", "")
+			CASE 8
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%被梦魔蒙住眼睛、绑住身体、推倒在地
+					;TranslatedMark %ANAME(对象)%はサキュバスに目隐しをされ、缚られ、押し倒されている
+					PRINTFORML 在那巧妙的腰技下、%ANAME(对象)%激烈地高潮了
+					;TranslatedMark 巧みな腰使いに、%ANAME(对象)%は激しく绝顶している
+					PRINTFORML 接着被舌尖责弄著乳头、让%ANAME(对象)%如同坏掉的水龙头一般流出了精子
+					;TranslatedMark さらには乳首を舌先で弄ばれ、%ANAME(对象)%は坏れた蛇口のように种を垂れ流している
+					PRINTFORML 这行为一直持续到了%ANAME(对象)%昏迷为止……
+					;TranslatedMark 行为は%ANAME(对象)%が气绝しても续いた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被梦魔蒙住眼睛、绑住身体、推倒在地
+					;TranslatedMark %ANAME(对象)%はサキュバスに目隐しをされ、缚られ、押し倒されている
+					PRINTFORML 在那巧妙的腰技下、让%ANAME(对象)%的身体不顾自身意志直接高潮了
+					;TranslatedMark 巧みな腰使いに、%ANAME(对象)%は意志にかかわらず绝顶してしまう
+					PRINTFORML 接着被舌尖责弄著乳头、虽然想要忍耐住但是%ANAME(对象)%还是射精了一次又一次
+					;TranslatedMark さらには乳首を舌先で弄ばれ、耐えようと思いながらも何度も射精する
+					PRINTFORML 直到%ANAME(对象)%昏迷为止、梦魔一直在责弄著%ANAME(对象)%……
+					;TranslatedMark %ANAME(对象)%が气绝するまで、サキュバスは%ANAME(对象)%を嬲り续けた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 性技, 精爱, 性交, 射精, 百合, Ｃ, 紧缚, 苦痛快乐, 被虐, Ｖ插入", "童贞丧失", 势力番号, GET_SPERM_ID("梦魔"), "", "", "梦魔的膣穴", "乱交")
+			CASE 9
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%被梦魔们彻底榨干了
+					;TranslatedMark %ANAME(对象)%はサキュバスたちに彻底して榨り取られている
+					PRINTFORML 在被束缚的状态下被吸吮、捋动、让%ANAME(对象)%发出了愉悦的呻吟声
+					;TranslatedMark 束缚された状态でしゃぶられ、扱かれ、%ANAME(对象)%は悦びの声をあげる
+					PRINTFORML 在肉棒无法勃起的时候、她通过责弄%ANAME(对象)%的尻穴、强行让肉棒勃起了
+					;TranslatedMark そのモノが勃たなくなると、彼女らは%ANAME(对象)%の尻穴を弄び、强引に勃たせていく
+					PRINTFORML 这行为一直持续到了她们全员都被满足为止……
+					;TranslatedMark 行为は彼女ら全员が满足するまで续けられた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被梦魔们彻底榨干了
+					;TranslatedMark %ANAME(对象)%はサキュバスたちに彻底して榨り取られている
+					PRINTFORML 在被束缚的状态下被吸吮、捋动、让紧咬牙关的%ANAME(对象)%发出了沉闷的愉悦呻吟声
+					;TranslatedMark 束缚された状态でしゃぶられ、扱かれ、%ANAME(对象)%は噛みしめた齿の奥からくぐもった快乐の声をあげる
+					PRINTFORML 在肉棒无法勃起的时候、她通过责弄%ANAME(对象)%的尻穴、强行让肉棒勃起了
+					;TranslatedMark そのモノが勃たなくなると、彼女らは%ANAME(对象)%の尻穴を弄び、强引に勃たせていく
+					PRINTFORML 这行为一直持续到了她们全员满足为止……
+					;TranslatedMark 行为は彼女ら全员が满足するまで续いた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 射精, 射精, 射精, 百合, Ｃ, Ｃ, 紧缚, 苦痛快乐, 被虐", "", 势力番号, GET_SPERM_ID("梦魔"), "", "", "", "乱交")
+			CASE 10
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%被梦魔用飞机杯捋动着肉棒
+					;TranslatedMark %ANAME(对象)%はオナホールでペニスを扱かれている
+					PRINTFORML 飞机杯内部无数的沟壑所给予的快感、让%ANAME(对象)%腰部一颤射出了白浊
+					;TranslatedMark オナホール内部に仕込まれた无数の襞に与えられる快乐で、%ANAME(对象)%は腰を震わせ白浊を放っている
+					PRINTFORML 梦魔完全不允许已经受不了了、到达极限的%ANAME(对象)%呻吟出来
+					;TranslatedMark もう无理だ、限界だと%ANAME(对象)%が唤いてもサキュバスは决して许さない
+					PRINTFORML 直到%ANAME(对象)%弹尽粮绝为止、梦魔的行为一直在持续著……
+					;TranslatedMark %ANAME(对象)%の子种が枯れ果てるまで、サキュバスは行为をやめなかった……
+				ELSE
+					PRINTFORML %ANAME(对象)%被梦魔用飞机杯捋动着肉棒
+					;TranslatedMark %ANAME(对象)%はオナホールでペニスを扱かれている
+					PRINTFORML 飞机杯内部无数的沟壑、让%ANAME(对象)%无法忍耐的射精了
+					;TranslatedMark オナホール内部に仕込まれた无数の襞により、%ANAME(对象)%は堪えられきれず射精してしまう
+					PRINTFORML 已经受不了了、到达极限的%ANAME(对象)%忍不住想要发出呻吟、但是梦魔完全不允许
+					;TranslatedMark もう无理だ、限界だと%ANAME(对象)%が唤いても、サキュバスは决して许さない
+					PRINTFORML %ANAME(对象)%弹尽粮绝之后这行为还在继续……
+					;TranslatedMark %ANAME(对象)%の子种が枯れ果てるまで续いた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 射精, Ｃ, 百合", "", 势力番号, GET_SPERM_ID("梦魔"), "", "", "")
+			CASE 11
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%被半阴半阳的梦魔插入了尻穴、自己也插入了其他梦魔的小穴
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスに尻穴を穿たれながら、别のサキュバスを穿っている
+					PRINTFORML 从身后被插入并刺激著前列腺、让%ANAME(对象)%射精了一次又一次
+					;TranslatedMark 里侧から男性机能をごりごりと刺激され、%ANAME(对象)%のペニスは何度も精を放っている
+					PRINTFORML %ANAME(对象)%自己也积极的晃动着腰、贪求着快感……
+					;TranslatedMark %ANAME(对象)%自身も积极的に腰を振り、快乐を贪っていった……
+				ELSE
+					PRINTFORML %ANAME(对象)%被半阴半阳的梦魔插入了尻穴、同时也被强迫插入了其他梦魔的小穴
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスに尻穴を穿たれながら、别のサキュバスを穿たされている
+					PRINTFORML 从身后被插入并刺激著前列腺、让%ANAME(对象)%射精了一次又一次
+					;TranslatedMark 里侧から男性机能をごりごりと刺激され、%ANAME(对象)%のペニスは何度も精を放ってしまう
+					PRINTFORML 最后终于无法忍耐的%ANAME(对象)%、也开始晃起了腰……
+					;TranslatedMark とうとう堪えられず、%ANAME(对象)%も腰を振り始めてしまった……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 射精, 性交, 性技, 奉仕, Ｃ, Ａ, Ａ插入", "童贞丧失, Ａ处女丧失, 肠内射精", 势力番号, GET_SPERM_ID("梦魔"), "", "梦魔", "梦魔的肛门", "乱交")
+			CASE 12
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%和半阴半阳的梦魔享受着“击剑”的快感
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスと兜合わせを乐しんでいる
+					PRINTFORML 梦魔那无人能比的健壮的肉棒、让%ANAME(对象)%一直在晃动着腰
+					;TranslatedMark これ以上ないほど雄々しいサキュバスのモノに、%ANAME(对象)%はへこへこと腰を振っている
+					PRINTFORML お返しに梦魔が巧みな腰使いをみせると、%ANAME(对象)%はみっともなく精を吐き出した……
+					;TranslatedMark お返しにサキュバスが巧みな腰使いをみせると、%ANAME(对象)%はみっともなく精を吐き出した……
+					PRINTFORML 行为一直持续到梦魔满足为止……
+					;TranslatedMark 行为はサキュバスが满足するまで续けられた……
+
+				ELSE
+					PRINTFORML %ANAME(对象)%与梦魔享受着击剑的快感
+					;TranslatedMark %ANAME(对象)%はサキュバスと兜合わせさせられている
+					PRINTFORML 梦魔那无人能比的健壮的肉棒、已经让%ANAME(对象)%屈服了
+					;TranslatedMark これ以上ないほど雄々しいサキュバスのモノに、%ANAME(对象)%は既に屈してしまいそうだ
+					PRINTFORML 梦魔使出那精妙的腰技的时候、%ANAME(对象)%忍不住射精了……
+					;TranslatedMark サキュバスが巧みな腰使いをみせると、%ANAME(对象)%は堪えきれず射精してしまった……
+					PRINTFORML 行为一直持续到梦魔满足为止……
+					;TranslatedMark 行为はサキュバスが满足するまで续けられた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 射精, 性交, 性技, 奉仕, Ｃ", "", 势力番号, GET_SPERM_ID("梦魔"), "", "", "")
+		ENDSELECT
+	;-------------------------ここから要Ｖ-------------------------
+	CASE 2
+		SELECTCASE RAND:12
+			CASE 0
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%和半阴半阳的梦魔正在交合
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスと交わっている
+					PRINTFORML 在梦魔那精妙的腰技之下、%ANAME(对象)%大声娇喘著
+					;TranslatedMark 梦魔ならではの巧みな腰使いに、%ANAME(对象)%は甘い声をあげてヨガる
+					PRINTFORML 不久后白浊直接注入胎内的时候、%ANAME(对象)%不停大声喊着要去了要去了、激烈高潮了
+					;TranslatedMark やがて白浊がその胎内に注がれると、%ANAME(对象)%はたまらないといわんばかりに绝顶する
+					PRINTFORML 之后、%ANAME(对象)%接着被梦魔调教了好几次……
+					;TranslatedMark その后も、%ANAME(对象)%は何度もサキュバスに躾けられた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被半阴半阳的梦魔推倒了
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスに押し倒されている
+					PRINTFORML 抵抗的意志、被梦魔那精妙的腰技所软化了
+					;TranslatedMark 抵抗の意志も、梦魔ならではの巧みな腰使いに懐柔されてしまう
+					PRINTFORML 不久后白浊直接注入胎内的时候、%ANAME(对象)%忍不住高潮了
+					;TranslatedMark やがて白浊がその胎内に注がれると、%ANAME(对象)%は堪えきれず绝顶する
+					PRINTFORML 之后、%ANAME(对象)%接着被梦魔调教了好几次……
+					;TranslatedMark その后も、%ANAME(对象)%は何度もサキュバスに躾けられた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 性交, 精爱, 百合, Ｖ, Ｖ性交", "处女丧失, 膣内射精", 势力番号, GET_SPERM_ID("梦魔"), "", "梦魔", "", "调教")
+			CASE 1
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%和半阴半阳的梦魔正在交合
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスと交わっている
+					PRINTFORML 从后面被巧妙的抽插著、让%ANAME(对象)%发出了心荡神驰的娇喘
+					;TranslatedMark 后ろからの巧みな突きに、%ANAME(对象)%は荡けた声を上げている
+					PRINTFORML 不久后白浊直接注入胎内的时候、%ANAME(对象)%不停大声喊着要去了要去了、激烈高潮了
+					;TranslatedMark やがて白浊がその胎内に注がれると、%ANAME(对象)%はたまらないといわんばかりに绝顶する
+					PRINTFORML 之后、%ANAME(对象)%接着被梦魔调教了好几次……
+					;TranslatedMark その后も、%ANAME(对象)%は何度もサキュバスに躾けられた……
+				ELSE
+					PRINTFORML %ANAME(对象)%和半阴半阳的梦魔正在交合
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスと交わっている
+					PRINTFORML 从后面被巧妙的抽插著、让抵抗的意志完全溶化了
+					;TranslatedMark 后ろからの巧みな突きに、抵抗の意志が甘く荡かされていく
+					PRINTFORML 不久后白浊直接注入胎内的时候、%ANAME(对象)%忍不住高潮了
+					;TranslatedMark やがて白浊がその胎内に注がれると、%ANAME(对象)%は堪えきれず绝顶する
+					PRINTFORML 之后、%ANAME(对象)%接着被梦魔调教了好几次……
+					;TranslatedMark その后も、%ANAME(对象)%は何度もサキュバスに躾けられた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 性交, 精爱, 百合, Ｖ, Ｖ性交", "处女丧失, 膣内射精", 势力番号, GET_SPERM_ID("梦魔"), "", "梦魔", "", "调教")
+			CASE 2
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%跨坐在半阴半阳的梦魔身上扭动着腰
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスの上で腰を振っている
+					PRINTFORML 从下面被不断顶着、让%ANAME(对象)%不停地娇喘
+					;TranslatedMark 下から突き上げられ、%ANAME(对象)%は甘い声をあげてよがっている
+					PRINTFORML 不久后白浊直接注入胎内的时候、%ANAME(对象)%不停大声喊着要去了要去了、激烈高潮了
+					;TranslatedMark やがて白浊がその胎内に注がれると、%ANAME(对象)%はたまらないといわんばかりに绝顶する
+					PRINTFORML 之后、%ANAME(对象)%接着被梦魔调教了好几次……
+					;TranslatedMark その后も、%ANAME(对象)%は何度もサキュバスに躾けられた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被强迫跨坐在半阴半阳的梦魔身上扭动着腰
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスの上で腰を振らされている
+					PRINTFORML 从下面被不断顶着、让%ANAME(对象)%发出了甘甜的呻吟声
+					;TranslatedMark 下から突き上げられ、%ANAME(对象)%は甘い声をあげてしまう
+					PRINTFORML 不久后白浊直接注入胎内的时候、%ANAME(对象)%因为那快感直接高潮了
+					;TranslatedMark やがて白浊がその胎内に注がれると、%ANAME(对象)%はその快乐に绝顶してしまう
+					PRINTFORML 之后、%ANAME(对象)%接着被梦魔调教了好几次……
+					;TranslatedMark その后も、%ANAME(对象)%は何度もサキュバスに躾けられた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 性交, 精爱, 百合, Ｖ, Ｖ性交", "处女丧失, 膣内射精", 势力番号, GET_SPERM_ID("梦魔"), "", "梦魔", "", "调教")
+			CASE 3
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%被梦魔舔舐著秘唇
+					;TranslatedMark %ANAME(对象)%はサキュバスに秘唇を舐めてもらっている
+					PRINTFORML 那巧妙的舌技让腰部不停颤抖的%ANAME(对象)%下面不断分泌著淫蜜
+					;TranslatedMark 巧みな舌技に腰は震え、%ANAME(对象)%ははしたない蜜を次から次に分泌させる
+					PRINTFORML 当被吸吮舔舐到淫核的时候、%ANAME(对象)%后仰著高潮了……
+					;TranslatedMark 淫核を舐め上げられると、%ANAME(对象)%は背を反らして绝顶した……
+				ELSE
+					PRINTFORML %ANAME(对象)%被梦魔舔舐著秘唇
+					;TranslatedMark %ANAME(对象)%はサキュバスに秘唇を舐められている
+					PRINTFORML 在那巧妙的舌技之下、%ANAME(对象)%的身体违背了意志开始有了感觉
+					;TranslatedMark 巧みな舌技に、%ANAME(对象)%は意志と关わらず感じてしまっている
+					PRINTFORML 当被吸吮舔舐到淫核的时候、%ANAME(对象)%后仰著高潮了……
+					;TranslatedMark 淫核を舐め上げられ、%ANAME(对象)%は背を反らして绝顶してしまった……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, Ｃ, 百合", "", 势力番号)
+			CASE 4
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%被梦魔责弄著秘部
+					;TranslatedMark %ANAME(对象)%はサキュバスに秘部を弄ばれている
+					PRINTFORML 梦魔用巧妙的指技进攻著弱点、让%ANAME(对象)%发出了娇喘声
+					;TranslatedMark 巧みな指技で弱いところを攻められ、%ANAME(对象)%は甘い声をあげている
+					PRINTFORML 作为最后一击被摩擦著最大的弱点、让%ANAME(对象)%猛地潮吹了……
+					;TranslatedMark とどめといわんばかりに最大の弱点を擦られ、%ANAME(对象)%は潮まで喷いて绝顶した……
+				ELSE
+					PRINTFORML %ANAME(对象)%被梦魔责弄著秘部
+					;TranslatedMark %ANAME(对象)%はサキュバスに秘部を弄ばれている
+					PRINTFORML 梦魔用巧妙的指技进攻著弱点、让%ANAME(对象)%发出了娇喘声
+					;TranslatedMark 巧みな指技で弱いところを攻められ、%ANAME(对象)%は甘い声をあげている
+					PRINTFORML 作为最后一击被摩擦著最大的弱点、让%ANAME(对象)%猛地潮吹了……
+					;TranslatedMark とどめといわんばかりに最大の弱点を擦られ、%ANAME(对象)%は潮まで喷いて绝顶した……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, Ｖ, 百合", "处女丧失", 势力番号, GET_SPERM_ID("不明"), "", "梦魔", "", "调教")
+			CASE 5
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%用乳房奉仕著半阴半阳的梦魔的肉棒
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスのモノに乳房で奉仕している
+					PRINTFORML 通过乳肉传来的肉棒的硬度和热度、让%ANAME(对象)%无法掩饰住兴奋
+					;TranslatedMark 乳肉を通じて传わる一物の硬さと热さに、%ANAME(对象)%は兴奋を隐せない
+					PRINTFORML 那热情奉仕的样子让梦魔也非常满足
+					;TranslatedMark 热心に奉仕する姿は梦魔をも满足させるものだったようだ
+					PRINTFORML 在她高潮射精的同时、%ANAME(对象)%也高潮了……
+					;TranslatedMark 彼女が绝顶し种を放つと同时に、%ANAME(对象)%も绝顶した……
+				ELSE
+					PRINTFORML %ANAME(对象)%被强迫奉仕著半阴半阳的梦魔的肉棒
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスのモノに奉仕させられている
+					PRINTFORML 通过乳肉传来的肉棒的硬度和热度、削弱了%ANAME(对象)%抵抗的意志
+					;TranslatedMark 乳肉を通じて传わる一物の逞しさが、%ANAME(对象)%から抵抗の意志を削いでいく
+					PRINTFORML %ANAME(对象)%最后忘记了自我、变得主动奉仕着她
+					;TranslatedMark %ANAME(对象)%は最后には我を忘れ、彼女に奉仕するようになっていた
+					PRINTFORML 在她高潮射精的同时、%ANAME(对象)%也高潮了……
+					;TranslatedMark 彼女が绝顶し种を放つと同时に、%ANAME(对象)%も绝顶した……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 性技, 奉仕, 精爱, Ｂ, 百合", "", 势力番号, GET_SPERM_ID("梦魔"), "", "", "")
+			CASE 6
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%和梦魔正在乱交
+					;TranslatedMark %ANAME(对象)%はサキュバスたちと乱交している
+					PRINTFORML 和拥有人人都羡慕的极上的肉体的对方、奉仕被奉仕、舔舐被舔舐、被对方插入
+					;TranslatedMark 谁もが羡むような极上の肉体を相手に、奉仕しては贯かれ、舐め、舐められる
+					PRINTFORML 梦之世界的时间是无限的。%ANAME(对象)%字面意义上的「一直」、沉溺于快感之中……
+					;TranslatedMark 梦の世界では时间すら无限になる。%ANAME(对象)%は文字通り「ずっと」、快乐に溺れ续けた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被卷入了梦魔们的乱交
+					;TranslatedMark %ANAME(对象)%はサキュバスたちの乱交に卷き込まれている
+					PRINTFORML 在一切都按照她们的所想而运转的梦之世界里、%ANAME(对象)%的任何抵抗都毫无意义
+					;TranslatedMark 何もかも彼女らの思い通りになる梦の世界では、%ANAME(对象)%のささやかな抵抗など无意味でしかない
+					PRINTFORML 在极上的肉体和极上的技术之前、%ANAME(对象)%被一次又一次送上了高潮
+					;TranslatedMark 极上の肉体と极上の技术の前に、%ANAME(对象)%は何度も绝顶させられる
+					PRINTFORML 梦之世界的时间是无限的、%ANAME(对象)%字面意义上的「一直」、处于快感之中……
+					;TranslatedMark 梦の世界では时间すら无限で、%ANAME(对象)%は文字通り「ずっと」、快乐に晒され续けた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 奉仕, 性技, 性交, 精爱, 百合, 接吻, 口淫, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 轮奸, Ｖ性交, Ａ性交", "处女丧失, 接吻丧失, Ａ处女丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("梦魔"), "梦魔的肉棒", "梦魔", "梦魔的膣穴", "调教")
+			CASE 7
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%和梦魔在一起磨豆腐
+					;TranslatedMark %ANAME(对象)%はサキュバスと贝合わせをしている
+					PRINTFORML 互相扭动腰肢、摩擦著敏感的粘膜
+					;TranslatedMark お互いに腰を摇すり、敏感な粘膜を擦り合わせていく
+					PRINTFORML 那快感、让%ANAME(对象)%发出娇喘迎来了高潮
+					;TranslatedMark その快感に、%ANAME(对象)%は甘い声を上げながら绝顶する
+					PRINTFORML 这行为一直持续到了因为疲劳而无法动弹为止…………
+					;TranslatedMark 行为は互いが疲劳で动けなくなるまで续いた……
+				ELSE
+					PRINTFORML %ANAME(对象)%和梦魔在一起磨豆腐
+					;TranslatedMark %ANAME(对象)%はサキュバスと贝合わせをしている
+					PRINTFORML 即使想要抵抗、但是在梦魔们的性技下却无法忍耐
+					;TranslatedMark 抵抗せねばと思っていても、梦魔ならではの性技は堪えがたいものだった
+					PRINTFORML 在快感下、%ANAME(对象)%背部一颤迎来了高潮
+					;TranslatedMark 快感に、%ANAME(对象)%は背を震わせながら绝顶してしまう
+					PRINTFORML 这行为一直持续到了梦魔满足为止……
+					;TranslatedMark 行为はサキュバスが满足するまで续いた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 奉仕, 性技, 百合, Ｃ", "", 势力番号)
+			CASE 8
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%和梦魔互相爱抚著身体
+					;TranslatedMark %ANAME(对象)%はサキュバスとお互いの身体を爱抚しあっている
+					PRINTFORML 互相用手和嘴进攻著对方身体的敏感部位
+					;TranslatedMark 互いに口や手で、互いの身体の敏感なところを责め合っていく
+					PRINTFORML 激烈的舌吻在一起、交换著唾液
+					;TranslatedMark 浓厚な口づけをかわし、唾液を交换し合っていく
+					PRINTFORML 这行为一直持续到了%ANAME(对象)%的意识溶于梦中为止……
+					;TranslatedMark 行为は%ANAME(对象)%の意识が梦に溶けるまで续いた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被梦魔爱抚著、也被强迫爱抚对方
+					;TranslatedMark %ANAME(对象)%はサキュバスに爱抚され、爱抚させられている
+					PRINTFORML 被梦魔用手和嘴触碰著敏感的部位
+					;TranslatedMark 口や手でもって、敏感なところを触れあわされている
+					PRINTFORML 想要忍耐住的意志、被梦魔过人的技术削减了
+					;TranslatedMark 堪えなくてはという意志も、サキュバスの人ならざる技术によって削がれていく
+					PRINTFORML 这行为一直持续到了%ANAME(对象)%的意识溶于梦中为止……
+					;TranslatedMark 行为は%ANAME(对象)%の意识が梦に溶けるまで续いた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 奉仕, 性技, 百合, Ｃ, 接吻, 口淫", "接吻丧失", 势力番号, GET_SPERM_ID("不明"), "梦魔的唇", "", "", "调教")
+			CASE 9
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%和半阴半阳的梦魔一起、飘落在了某个少女的梦中
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスと共に、とある少女の梦に舞い降りた
+					PRINTFORML 被梦魔的魅力魅惑的少女、和%ANAME(对象)%分别把身体献给了梦魔
+					;TranslatedMark 梦魔の魅力で少女を魅了し、それぞれサキュバスに身体をささげていく
+					PRINTFORML 最初还很笨拙的少女、最后变得如同娼妇一样暴露出了淫乱的本性
+					;TranslatedMark 初めはぎこちなかった少女も、最后には娼妇のように淫らな本性をさらしていたなっていた
+					PRINTFORML 在少女体力到达极限后、%ANAME(对象)%也在继续和梦魔交合著……
+					;TranslatedMark 少女が体力の限界を迎えたあとも、%ANAME(对象)%はサキュバスと交わり续けた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被半阴半阳的梦魔、带到了某个少女的梦中
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスに、とある少女の梦へと连れて行かれた
+					PRINTFORML 被梦魔的魅力魅惑的少女、推倒了%ANAME(对象)%、爱抚著那个身体
+					;TranslatedMark 梦魔の魅力で魅了された少女は、%ANAME(对象)%を押し倒し、その身体に爱抚していく
+					PRINTFORML %ANAME(对象)%看到不听阻止、露出娼妇一样的表情奉仕自己的少女、忍不住高潮了
+					;TranslatedMark %ANAME(对象)%の静止も闻かず娼妇颜向けの技を见せる少女に、%ANAME(对象)%は耐えきれず绝顶してしまう
+					PRINTFORML 抵抗意志萎靡了的%ANAME(对象)%、在之后被梦魔尽情的享用了……
+					;TranslatedMark 抵抗する意志の萎えた%ANAME(对象)%は、その后サキュバスにたっぷりといただかれた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 性技, 奉仕, 性交, 精爱, 百合, Ｖ, Ｂ, Ｃ, Ｖ性交", "接吻丧失, 处女丧失, 膣内射精", 势力番号, GET_SPERM_ID("梦魔"), "少女の唇", "梦魔", "", "调教")
+			CASE 10
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%和梦魔一起、飘落在了某个少女的梦中
+					;TranslatedMark %ANAME(对象)%はサキュバスと共に、とある少女の梦に舞い降りた
+					PRINTFORML 梦魔的魅力魅惑了少女、把那纯洁的身体培育成了成熟的女性
+					;TranslatedMark 梦魔の魅力で少女を魅了し、うぶだったその身体を女に育て上げていく
+					PRINTFORML 最初还很笨拙的少女、最后变得如同娼妇一样淫乱、和两个人交错在一起
+					;TranslatedMark 初めはぎこちなかった少女も、最后には娼妇のように淫らに、二人と交わるようになっていた
+					PRINTFORML 在少女体力到达极限后、%ANAME(对象)%也在继续和梦魔交合著……
+					;TranslatedMark 少女が体力の限界を迎えたあとも、%ANAME(对象)%はサキュバスと交わり续けた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被半阴半阳的梦魔、带到了某个少女的梦中
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスに、とある少女の梦へと连れて行かれた
+					PRINTFORML 被梦魔的魅力魅惑的少女、推倒了%ANAME(对象)%、爱抚著那个身体
+					;TranslatedMark 梦魔の魅力で魅了された少女は、%ANAME(对象)%を押し倒し、その身体に爱抚していく
+					PRINTFORML %ANAME(对象)%看到不听阻止、露出娼妇一样的表情奉仕自己的少女、忍不住高潮了
+					;TranslatedMark %ANAME(对象)%の静止も闻かず娼妇颜向けの技を见せる少女に、%ANAME(对象)%は耐えきれず绝顶してしまう
+					PRINTFORML 抵抗意志萎靡了的%ANAME(对象)%、在之后被梦魔尽情的享用了……
+					;TranslatedMark 抵抗する意志の萎えた%ANAME(对象)%は、その后サキュバスにたっぷりといただかれた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 奉仕, 性技, 百合, Ｃ, Ｖ, Ｂ", "接吻丧失", 势力番号, 0, "少女の唇", "", "", "调教")
+			CASE 11
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%被两位半阴半阳的梦魔同时抽插著两穴
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバス二人に二穴をごりごりと抉られている
+					PRINTFORML 同时从前后感受到的精妙腰技、让%ANAME(对象)%大声淫叫着
+					;TranslatedMark 前后からの巧みな腰使いに、%ANAME(对象)%はたまらないといった声をあげてヨガる
+					PRINTFORML 当被浓厚的精子射入的时候、%ANAME(对象)%后仰著高潮了……
+					;TranslatedMark 浓厚な种をつけられると、%ANAME(对象)%は背を反らして绝顶した……
+				ELSE
+					PRINTFORML %ANAME(对象)%被两位半阴半阳的梦魔同时抽插著两穴
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバス二人に二穴をごりごりと抉られている
+					PRINTFORML 同时从前后感受到的精妙腰技、让%ANAME(对象)%翻起白眼不停喘息
+					;TranslatedMark 前后からの巧みな腰使いに、%ANAME(对象)%は目を白黑させ喘ぐしかない
+					PRINTFORML 当被浓厚的精子射入的时候、%ANAME(对象)%被强行送上了高潮……
+					;TranslatedMark 浓厚な种をつけられると、%ANAME(对象)%は否应なしに绝顶させられてしまった……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 性交, 精爱, 百合, Ｖ, Ａ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 肠内射精", 势力番号, GET_SPERM_ID("梦魔"), "", "梦魔", "", "乱交")
+		ENDSELECT
+	;-------------------------ここから泛用-------------------------
+	CASE 3
+		SELECTCASE RAND:6
+			CASE 0
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%跪在坐在椅子上的梦魔面前、舔着她的嫩足
+					;TranslatedMark %ANAME(对象)%は椅子に座るサキュバスの下に跪き、足をしゃぶっている
+					PRINTFORML 明明应该是屈辱的事情、但是%ANAME(对象)%却主动进行着
+					;TranslatedMark 屈辱的なことだというのに、%ANAME(对象)%は自ら进んでそれを行っていた
+					PRINTFORML 不时被用脚趾责弄著乳头作为「奖赏」、让%ANAME(对象)%在欢喜和快感下颤抖
+					;TranslatedMark 时折「ご褒美」と称して足指で乳首をつねられると、%ANAME(对象)%は欢喜と快感にうち震える
+					PRINTFORML 直到梦魔满足为止、这倒错的行为一直在持续著……
+					;TranslatedMark サキュバスが满足するまで、倒错した行为は续けられた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被强迫跪在坐在椅子上的梦魔面前、舔着她的嫩足
+					;TranslatedMark %ANAME(对象)%は椅子に座るサキュバスの下に跪き、足をしゃぶらされている
+					PRINTFORML 被强迫做这种屈辱的事情、让%ANAME(对象)%怒瞪着她。但是在梦之世界中、完全无法违逆她们
+					;TranslatedMark 屈辱的なことを强要され、%ANAME(对象)%は彼女を睨みつける。だが梦の世界では、彼女らには逆らえない
+					PRINTFORML 因为那反抗的态度而被用脚趾责弄著乳头作为「惩罚」的时候、让%ANAME(对象)%在那痛苦和快感下身体一跳
+					;TranslatedMark 反抗的な态度の罚として足指で乳首をつねられると、%ANAME(对象)%は痛みと快感に身を跳ねさせる
+					PRINTFORML 直到梦魔满足为止、这倒错的行为一直在持续著……
+					;TranslatedMark サキュバスが满足するまで、倒错した行为は续けられた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 奉仕, 性技, 口淫", "接吻丧失", 势力番号, GET_SPERM_ID("梦魔"), "サキュバスの足", "", "", "调教")
+			CASE 1
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%把脸埋在坐在椅子上的梦魔的股间、舔舐着她的秘贝
+					;TranslatedMark %ANAME(对象)%は椅子に座るサキュバスの股间に颜を埋め、秘贝を舐めている
+					PRINTFORML 那涌出的梦魔之蜜、让%ANAME(对象)%头脑一片恍惚
+					;TranslatedMark 涌き上がる梦魔の蜜は、%ANAME(对象)%の头をくらくらさせる
+					PRINTFORML 渐渐变得兴奋起来的梦魔抓住了%ANAME(对象)%的头、紧紧压在自己胯下然后迎来了高潮
+					;TranslatedMark 次第に兴奋してきたのか、サキュバスは%ANAME(对象)%の头を抱え、自らの股座に押しつけながら绝顶する
+					PRINTFORML 这行为一直到梦魔满足为止、重复了好几次……
+					;TranslatedMark 行为はサキュバスが满足するまで、何度も缲り返された……
+				ELSE
+					PRINTFORML %ANAME(对象)%被强迫舔舐著坐在椅子上的梦魔的秘贝
+					;TranslatedMark %ANAME(对象)%は椅子に座るサキュバスに、秘贝を舐めさせられている
+					PRINTFORML 涌出的梦魔之蜜让头脑一片恍惚、夺走了抵抗的意志
+					;TranslatedMark 涌き上がる梦魔の蜜は头をくらくらとさせ、抵抗の意志を夺っていく
+					PRINTFORML 渐渐变得兴奋起来的梦魔抓住了%ANAME(对象)%的头、紧紧压在自己胯下然后迎来了高潮
+					;TranslatedMark 次第に兴奋してきたのか、サキュバスは%ANAME(对象)%の头を抱え、自らの股座に押しつけながら绝顶する
+					PRINTFORML 这行为一直到梦魔满足为止、重复了好几次……
+					;TranslatedMark 行为はサキュバスが满足するまで、何度も缲り返された……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 奉仕, 性技, 口淫", "接吻丧失", 势力番号, GET_SPERM_ID("梦魔"), "梦魔的秘贝", "", "", "调教")
+			CASE 2
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%被梦魔拘束住、不停鞭打
+					;TranslatedMark %ANAME(对象)%はサキュバスに拘束され、鞭打たれている
+					PRINTFORML 在锐利的破空声后、响起了打在肉体上听起来非常痛的声音
+					;TranslatedMark 锐い风切り音のあと、肉を打つ痛々しい音が响く
+					PRINTFORML 身体上被不断留下红痕、%ANAME(对象)%发出了蕴含着快感的悲鸣声
+					;TranslatedMark 身体に红い线を残しながら、%ANAME(对象)%は悲鸣とともに快感の声をあげる
+					PRINTFORML 虽然还是觉得痛、但是那身体已经出现了兴奋的征兆……
+					;TranslatedMark 痛みを觉えながらも、その身体は兴奋の兆しをあらわしていた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被梦魔拘束住、不停鞭打
+					;TranslatedMark %ANAME(对象)%はサキュバスに拘束され、鞭打たれている
+					PRINTFORML 在锐利的破空声后、响起了打在肉体上听起来非常痛的声音
+					;TranslatedMark 锐い风切り音のあと、肉を打つ痛々しい音が响く
+					PRINTFORML 身体上被不断留下红痕、%ANAME(对象)%发出了苦闷呻吟声
+					;TranslatedMark 身体に红い线を残しながら、%ANAME(对象)%はくぐもった呻き声をあげる
+					PRINTFORML 拷问一直持续到了%ANAME(对象)%失去意识……
+					;TranslatedMark 拷问は%ANAME(对象)%が气を失うまで续いた……
+				ENDIF
+				CALL FUCK_SP(对象, "紧缚, 苦痛快乐, 被虐", "", 势力番号, GET_SPERM_ID("梦魔"), "", "", "")
+			CASE 3
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%被半阴半阳的梦魔插入了尻穴
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスに尻穴を穿たれている
+					PRINTFORML 被比男性的肉棒还要雄壮的梦魔肉棒贯穿、让%ANAME(对象)%受不了的发出了娇喘声
+					;TranslatedMark 男のモノより雄々しいモノに贯かれ、%ANAME(对象)%はたまらない快乐の声を上げている
+					PRINTFORML 不久后当梦魔射精的时候、%ANAME(对象)%背部一颤迎来了高潮
+					;TranslatedMark やがてサキュバスが白浊を放つと、%ANAME(对象)%は背を震わせて绝顶した
+					PRINTFORML 之后、%ANAME(对象)%也在继续被梦魔责弄著……
+					;TranslatedMark その后も、%ANAME(对象)%はサキュバスに弄ばれ续けた……
+				ELSE
+					PRINTFORML %ANAME(对象)%被半阴半阳的梦魔插入了尻穴
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスに尻穴を穿たれている
+					PRINTFORML 被比男性的肉棒还要雄壮的梦魔肉棒贯穿、让%ANAME(对象)%的身体违背了意志开始娇喘
+					;TranslatedMark 男のモノより雄々しいモノに贯かれ、%ANAME(对象)%は意志と关わらず喘がされる
+					PRINTFORML 不久后当梦魔射精的时候、%ANAME(对象)%丢人的迎来了高潮
+					;TranslatedMark やがてサキュバスが白浊を放つと、%ANAME(对象)%はみっともなく绝顶した
+					PRINTFORML 之后、%ANAME(对象)%也在继续被梦魔责弄著……
+					;TranslatedMark その后も、%ANAME(对象)%はサキュバスに弄ばれ续けた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 性交, 射精, Ａ, 百合, Ａ性交", "Ａ处女丧失, 肠内射精", 势力番号, GET_SPERM_ID("梦魔"), "", "梦魔", "", "调教")
+			CASE 4
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%用嘴奉仕著半阴半阳的梦魔的肉棒
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスのモノに口で奉仕している
+					PRINTFORML 用嘴品尝著那比男性的肉棒还要雄壮的梦魔肉棒的滋味、让%ANAME(对象)%兴奋起来了
+					;TranslatedMark 男のモノより雄々しいそれを口で味わい、%ANAME(对象)%は兴奋している
+					PRINTFORML 不久后当梦魔在%ANAME(对象)%的口腔深处射精的时候、%ANAME(对象)%一脸恍惚地把精液全喝了下去……
+					;TranslatedMark やがてサキュバスがその口腔の一番奥で子种を放つと、%ANAME(对象)%は逞しさに恍惚としながらそれを饮み干した……
+				ELSE
+					PRINTFORML %ANAME(对象)%被强迫用嘴奉仕著半阴半阳的梦魔的肉棒
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスのモノに口で奉仕させられている
+					PRINTFORML 被迫品尝到的那比男性的肉棒还要雄壮的梦魔肉棒的滋味、让%ANAME(对象)%的身体违背自身意志开始兴奋了
+					;TranslatedMark 男のモノより雄々しいそれを味わわされ、%ANAME(对象)%の身体は否应なく兴奋する
+					PRINTFORML 不久后当梦魔在%ANAME(对象)%的口腔深处射精的时候、%ANAME(对象)%被迫充分品尝到了那精液的滋味……
+					;TranslatedMark やがてサキュバスがその口腔の一番奥で子种を放つと、%ANAME(对象)%はしっかりと味わわされた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 性技, 奉仕, 精爱, 百合, 口淫", "接吻丧失, 口内射精", 势力番号, GET_SPERM_ID("梦魔"), "梦魔的肉棒", "", "", "调教")
+			CASE 5
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%用手奉仕著半阴半阳的梦魔的肉棒
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスのモノに手で奉仕している
+					PRINTFORML 手中传来的那比男性的肉棒还要雄壮的梦魔肉棒的热度、让%ANAME(对象)%兴奋起来了
+					;TranslatedMark 男のモノより雄々しいそれの热を手で感じ、%ANAME(对象)%は兴奋している
+					PRINTFORML 不久后梦魔把精液射在%ANAME(对象)%脸上的时候、%ANAME(对象)%伸出舌头品尝那精液的味道……
+					;TranslatedMark やがてサキュバスが%ANAME(对象)%の颜面に子种をぶちまけると、%ANAME(对象)%は舌を伸ばしてそれを味わった……
+				ELSE
+					PRINTFORML %ANAME(对象)%被强迫用手奉仕著半阴半阳的梦魔的肉棒
+					;TranslatedMark %ANAME(对象)%は半阴阳のサキュバスのモノに手で奉仕させられている
+					PRINTFORML 手中传来的那比男性的肉棒还要雄壮的梦魔肉棒的热度、让%ANAME(对象)%的身体变得兴奋了
+					;TranslatedMark 男のモノより雄々しいそれの热を手で感じ、%ANAME(对象)%の身体は兴奋している
+					PRINTFORML 不久后梦魔把精液射在了%ANAME(对象)%的脸上……
+					;TranslatedMark やがてサキュバスは%ANAME(对象)%の颜面に子种をぶちまけた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 性技, 奉仕, 精爱, 百合", "", 势力番号, GET_SPERM_ID("梦魔"), "", "", "")
+			CASE 6
+				IF 士官フラグ
+					PRINTFORML %ANAME(对象)%爱抚著梦魔的身体
+					;TranslatedMark %ANAME(对象)%はサキュバスの身体を爱抚している
+					PRINTFORML %ANAME(对象)%尽情享受着那极上的身体
+					;TranslatedMark 女として极上の身体を、%ANAME(对象)%は思い切り堪能している
+					PRINTFORML 不久后梦魔高潮的时候、让%ANAME(对象)%的心中充满了幸福……
+					;TranslatedMark やがてサキュバスが绝顶すると、%ANAME(对象)%の心は至福に满たされた……
+					PRINTFORML 行为一直持续到梦魔满足为止……
+					;TranslatedMark 行为はサキュバスが满足するまで续けられた……
+				ELSE
+					PRINTFORML %ANAME(对象)%爱抚著梦魔的身体
+					;TranslatedMark %ANAME(对象)%はサキュバスの身体を爱抚している
+					PRINTFORML %ANAME(对象)%尽情享受着那极上的身体
+					;TranslatedMark 女として极上の身体を、%ANAME(对象)%は思い切り堪能している
+					PRINTFORML 不久后梦魔高潮的时候、让%ANAME(对象)%的心中充满了幸福……
+					;TranslatedMark やがてサキュバスが绝顶すると、%ANAME(对象)%の心は至福に满たされた……
+					PRINTFORML 行为一直持续到梦魔满足为止……
+					;TranslatedMark 行为はサキュバスが满足するまで续けられた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 性技, 奉仕, 百合", "", 势力番号, GET_SPERM_ID("梦魔"), "", "", "")
+		ENDSELECT
+ENDSELECT

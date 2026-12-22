@@ -1,0 +1,897 @@
+﻿;========== 势力实体：界面投影 ==========
+;每个页签一个只读投影 CE_Project_*，界面只调这里（§三 L1）
+;只读派生，不存状态。当前阶段 A1：骨架占位，函数在 B/F 阶段落地
+
+;-------------------------------------------------
+;敌对度 [甲]→[乙]，-100 ~ +100
+;-------------------------------------------------
+@COUNTRY_PROJECT_HOSTILITY(甲, 乙)
+#FUNCTION
+#DIM 甲
+#DIM 乙
+IF !IS_COUNTRY(甲) || !IS_COUNTRY(乙) || 甲 == 乙
+	RETURNF 0
+ENDIF
+RETURNF LIMIT(COUNTRY_HOSTILITY:(甲):(乙) + COUNTRY_HOSTILITY_BASE:(甲):(乙), 敌对度最小, 敌对度最大)
+
+;-------------------------------------------------
+;外交威望分数（-10 ~ +10）；等级另用 GET_PRESTIGE_LEVEL
+;-------------------------------------------------
+@COUNTRY_PROJECT_PRESTIGE(势力)
+#FUNCTION
+#DIM 势力
+IF !IS_COUNTRY(势力)
+	RETURNF 0
+ENDIF
+RETURNF COUNTRY_PRESTIGE:(势力)
+
+;-------------------------------------------------
+;国际恶名
+;-------------------------------------------------
+@COUNTRY_PROJECT_INFAMY(势力)
+#FUNCTION
+#DIM 势力
+IF !IS_COUNTRY(势力)
+	RETURNF 0
+ENDIF
+RETURNF DIPLOMACY_HATE:(势力)
+
+;-------------------------------------------------
+;宗主势力编号，0 = 独立
+;-------------------------------------------------
+@COUNTRY_PROJECT_SOVEREIGN(势力)
+#FUNCTION
+#DIM 势力
+IF !IS_COUNTRY(势力)
+	RETURNF 0
+ENDIF
+RETURNF SOVEREIGN:(势力)
+
+;-------------------------------------------------
+;附庸类型 / 独立度 / 剩余期限（-1 永久）
+;-------------------------------------------------
+@COUNTRY_PROJECT_VASSAL_TYPE(势力)
+#FUNCTION
+#DIM 势力
+IF !IS_COUNTRY(势力)
+	RETURNF 0
+ENDIF
+RETURNF VASSAL_TYPE:(势力)
+
+@COUNTRY_PROJECT_INDEPENDENCE(势力)
+#FUNCTION
+#DIM 势力
+IF !IS_COUNTRY(势力)
+	RETURNF 0
+ENDIF
+RETURNF VASSAL_INDEP:(势力)
+
+@COUNTRY_PROJECT_VASSAL_TERM(势力)
+#FUNCTION
+#DIM 势力
+IF !IS_COUNTRY(势力)
+	RETURNF 0
+ENDIF
+RETURNF VASSAL_TERM:(势力)
+
+;-------------------------------------------------
+;同盟：1 同盟 / 2 永久同盟 / 0 非
+;-------------------------------------------------
+@COUNTRY_PROJECT_ALLY(甲, 乙)
+#FUNCTION
+#DIM 甲
+#DIM 乙
+#DIM 期
+IF !IS_COUNTRY(甲) || !IS_COUNTRY(乙) || 甲 == 乙
+	RETURNF 0
+ENDIF
+期 = COUNTRY_ALLY:(甲):(乙)
+IF 期 == 0
+	RETURNF 0
+ENDIF
+IF 期 == -1
+	RETURNF 2
+ENDIF
+RETURNF 1
+
+;-------------------------------------------------
+;阵营：势力编号→阵营槽，0 = 无
+;-------------------------------------------------
+@COUNTRY_PROJECT_CAMP(势力)
+#FUNCTION
+#DIM 势力
+IF !IS_COUNTRY(势力)
+	RETURNF 0
+ENDIF
+RETURNF CAMP_OF:(势力)
+
+@COUNTRY_PROJECT_SAME_CAMP(甲, 乙)
+#FUNCTION
+#DIM 甲
+#DIM 乙
+IF !IS_COUNTRY(甲) || !IS_COUNTRY(乙) || 甲 == 乙
+	RETURNF 0
+ENDIF
+IF CAMP_OF:(甲) > 0 && CAMP_OF:(甲) == CAMP_OF:(乙)
+	RETURNF 1
+ENDIF
+RETURNF 0
+
+;-------------------------------------------------
+;两国之间的条约数 / 第 序 条条约的槽号（序从 0 起，0 = 没有）
+;-------------------------------------------------
+@COUNTRY_PROJECT_PACT_COUNT(甲, 乙)
+#FUNCTION
+#DIM 甲
+#DIM 乙
+#DIM 序
+#DIM 槽
+#DIM 数
+IF !IS_COUNTRY(甲) || !IS_COUNTRY(乙) || 甲 == 乙
+	RETURNF 0
+ENDIF
+FOR 序, 0, 条约有效数
+	槽 = 条约有效槽:(序)
+	IF PACT_A:(槽) == 甲 && PACT_B:(槽) == 乙
+		数 ++
+	ENDIF
+NEXT
+RETURNF 数
+
+@COUNTRY_PROJECT_PACT_SLOT(甲, 乙, 序)
+#FUNCTION
+#DIM 甲
+#DIM 乙
+#DIM 序
+#DIM 遍历
+#DIM 槽
+IF !IS_COUNTRY(甲) || !IS_COUNTRY(乙) || 甲 == 乙
+	RETURNF 0
+ENDIF
+FOR 遍历, 0, 条约有效数
+	槽 = 条约有效槽:(遍历)
+	IF PACT_A:(槽) == 甲 && PACT_B:(槽) == 乙
+		IF 序 == 0
+			RETURNF 槽
+		ENDIF
+		序 --
+	ENDIF
+NEXT
+RETURNF 0
+
+;-------------------------------------------------
+;★阈值以上的人数（排除死亡）
+;调用前须已执行 TMP_PREPARE_CHARA_STARS_CACHED
+;-------------------------------------------------
+@COUNTRY_PROJECT_HIGH_STAR(势力, 阈值)
+#FUNCTION
+#DIM 势力
+#DIM 阈值
+#DIM 角色
+#DIM 数
+;函数内 #DIM 的变量是静态的，不清零会跨调用累加
+数 = 0
+IF !IS_COUNTRY(势力)
+	RETURNF 0
+ENDIF
+FOR 角色, 0, CHARANUM
+	SIF CFLAG:(角色):所属 == 势力 && TMP_CHARA_STARS:(角色) >= 阈值 && CFLAG:(角色):特殊状态 != 特殊状态_死亡
+		数 ++
+NEXT
+RETURNF 数
+
+;-------------------------------------------------
+;态度文字。GET_ATTITUDE 是命令式（结果落在全局 态度_显示），
+;而 #FUNCTION(S) 内禁止 CALL，所以本函数也是命令式：
+;调用后立刻读 势力信息_态度_值（先取后存，不许在同一个 PRINTFORM 里连调两次）
+;-------------------------------------------------
+@COUNTRY_PROJECT_ATTITUDE(势力, 对方)
+#DIM 势力
+#DIM 对方
+势力信息_态度_值 '= ""
+IF !IS_COUNTRY(势力) || !IS_COUNTRY(对方)
+	RETURN
+ENDIF
+CALL GET_ATTITUDE(势力, 对方)
+势力信息_态度_值 '= 态度_显示
+RETURN
+
+;-------------------------------------------------
+;硬条件：由调用方拼位掩码，每次现算、玩家关不掉
+;1 有城 / 2 排除我方 / 4 有关系 / 8 是我的附庸 / 16 是我的同盟 / 32 同阵营
+;（64 邻接、128 行为_CONDITION 未接：本工程无邻接查询函数，行为位需另带行为编号，待定）
+;-------------------------------------------------
+@COUNTRY_PROJECT_PASS_FILTER(我方, 势力, 硬条件)
+#FUNCTION
+#DIM 我方
+#DIM 势力
+#DIM 硬条件
+IF 硬条件 & 1
+	SIF GET_OWN_CITY(势力) <= 0
+		RETURNF 0
+ENDIF
+IF 硬条件 & 2
+	SIF 势力 == 我方
+		RETURNF 0
+ENDIF
+IF 硬条件 & 4
+	SIF GET_RELATION(我方, 势力) == 0 || GET_RELATION(我方, 势力) == 2
+		RETURNF 0
+ENDIF
+IF 硬条件 & 8
+	SIF SOVEREIGN:(势力) != 我方
+		RETURNF 0
+ENDIF
+IF 硬条件 & 16
+	SIF COUNTRY_PROJECT_ALLY(我方, 势力) == 0
+		RETURNF 0
+ENDIF
+IF 硬条件 & 32
+	SIF !COUNTRY_PROJECT_SAME_CAMP(我方, 势力)
+		RETURNF 0
+ENDIF
+IF 硬条件 & 64
+	SIF !TMP_COUNTRY_IS_NEIBORING:(我方):(势力)
+		RETURNF 0
+ENDIF
+RETURNF 1
+
+;-------------------------------------------------
+;条款资源名（资源_* 常量 → 中文）
+;-------------------------------------------------
+@COUNTRY_PROJECT_RESOURCE_NAME(资源)
+#FUNCTIONS
+#DIM 资源
+SELECTCASE 资源
+	CASE 资源_金钱
+		RETURNF "金钱"
+	CASE 资源_兵力
+		RETURNF "兵力"
+	CASE 资源_城市
+		RETURNF "城市"
+	CASE 资源_士官
+		RETURNF "士官"
+	CASE 资源_人质
+		RETURNF "人质"
+	CASE 资源_好感
+		RETURNF "好感"
+	CASE 资源_通行
+		RETURNF "通行"
+	CASE 资源_不攻击
+		RETURNF "不攻击"
+	CASE 资源_参战
+		RETURNF "参战"
+ENDSELECT
+RETURNF "—"
+
+;-------------------------------------------------
+;一次预取：进屏时调用一次，翻页只读 势力行_*
+;我方   = 观察者（好感/敌对/关系都是「我方对国」的方向）
+;硬条件 = 位掩码，见 势力信息_硬条件通过
+;排序   = 1 经济降序（默认）/ 2 外交优先（关系→好感→经济→势力编号）
+;注：势力行_经济 存 GET_SUM_ECONOMY/100（显示单位「百」，与旧版一致）
+;-------------------------------------------------
+@COUNTRY_PROJECT_PREFETCH(我方, 硬条件, 排序)
+#DIM 我方
+#DIM 硬条件
+#DIM 排序
+#DIM 势力
+#DIM 行
+#DIM 插入位置
+
+CALL TMP_PREPARE_CHARA_STARS_CACHED
+势力行_数 = 0
+
+FOR 势力, 1, MAX_COUNTRY
+	SIF !IS_COUNTRY(势力)
+		CONTINUE
+	SIF !COUNTRY_PROJECT_PASS_FILTER(我方, 势力, 硬条件)
+		CONTINUE
+	行 = 势力行_数
+	势力行_编号:(行) = 势力
+	势力行_经济:(行) = GET_SUM_ECONOMY(势力) / 100
+	势力行_国库:(行) = MONEY:(势力)
+	势力行_兵力:(行) = GET_SUM_SOLDIER(势力)
+	势力行_城市:(行) = GET_OWN_CITY(势力)
+	势力行_士官:(行) = GET_COMMANDER_NUM(势力)
+	势力行_高星:(行) = COUNTRY_PROJECT_HIGH_STAR(势力, 7)
+	势力行_好感:(行) = GET_FAVOR_DISPLAY(我方, 势力)
+	势力行_敌对:(行) = COUNTRY_PROJECT_HOSTILITY(我方, 势力)
+	势力行_关系:(行) = GET_RELATION(我方, 势力)
+	势力行_印象:(行) = %TMP_TOSTR_COUNTRY_RELATION(我方, 势力, 1)%
+	势力行_数 ++
+NEXT
+
+;插入排序：行下标是「表里的位置」，势力编号存在 势力行_编号
+FOR 行, 1, 势力行_数
+	插入位置 = 行
+	WHILE 插入位置 > 0 && COUNTRY_PROJECT_SORT_BEFORE(排序, 插入位置, 插入位置 - 1)
+		CALL COUNTRY_PROJECT_SWAP_ROWS(插入位置, 插入位置 - 1)
+		插入位置 --
+	WEND
+NEXT
+
+RETURN
+
+;-------------------------------------------------
+;甲行是否应排在乙行之前
+;-------------------------------------------------
+@COUNTRY_PROJECT_SORT_BEFORE(排序, 甲行, 乙行)
+#FUNCTION
+#DIM 排序
+#DIM 甲行
+#DIM 乙行
+IF 排序 == 2
+	SIF 势力行_关系:(甲行) != 势力行_关系:(乙行)
+		RETURNF 势力行_关系:(甲行) < 势力行_关系:(乙行)
+	SIF 势力行_好感:(甲行) != 势力行_好感:(乙行)
+		RETURNF 势力行_好感:(甲行) > 势力行_好感:(乙行)
+ENDIF
+SIF 势力行_经济:(甲行) != 势力行_经济:(乙行)
+	RETURNF 势力行_经济:(甲行) > 势力行_经济:(乙行)
+RETURNF 势力行_编号:(甲行) < 势力行_编号:(乙行)
+
+;-------------------------------------------------
+;交换两行的全部列
+;-------------------------------------------------
+@COUNTRY_PROJECT_SWAP_ROWS(甲, 乙)
+#DIM 甲
+#DIM 乙
+SWAP 势力行_编号:(甲), 势力行_编号:(乙)
+SWAP 势力行_经济:(甲), 势力行_经济:(乙)
+SWAP 势力行_国库:(甲), 势力行_国库:(乙)
+SWAP 势力行_兵力:(甲), 势力行_兵力:(乙)
+SWAP 势力行_城市:(甲), 势力行_城市:(乙)
+SWAP 势力行_士官:(甲), 势力行_士官:(乙)
+SWAP 势力行_高星:(甲), 势力行_高星:(乙)
+SWAP 势力行_好感:(甲), 势力行_好感:(乙)
+SWAP 势力行_敌对:(甲), 势力行_敌对:(乙)
+SWAP 势力行_关系:(甲), 势力行_关系:(乙)
+SWAP 势力行_印象:(甲), 势力行_印象:(乙)
+RETURN
+
+;================================================
+;第八批：势力详细页 [2][3][6] 的只读取数口
+;六个口，界面只调这里，不读散数组（34b 红线 1）
+;================================================
+
+;-------------------------------------------------
+;城列表：第 N 座城的城号，-1 = 没有
+;只算「有主的都市」（CITY_TYPE 0），中继地点不算
+;-------------------------------------------------
+@城列表(势力, 序号)
+#FUNCTION
+#DIM 势力
+#DIM 序号
+#DIM 城
+#DIM 计数
+
+IF !INRANGE(势力, 0, MAX_COUNTRY - 1) || 序号 < 0
+	RETURNF -1
+ENDIF
+计数 = 0
+FOR 城, 1, MAX_CITY
+	IF CITY_OWNER:(城) != 势力 || CITY_TYPE:(城) != 0
+		CONTINUE
+	ENDIF
+	SIF 计数 == 序号
+		RETURNF 城
+	计数 ++
+NEXT
+RETURNF -1
+
+;-------------------------------------------------
+;城名
+;-------------------------------------------------
+@城名字(城)
+#FUNCTIONS
+#DIM 城
+
+SIF !INRANGE(城, 0, MAX_CITY - 1)
+	RETURNF ""
+RETURNF GET_CITYNAME(城)
+
+;-------------------------------------------------
+;城字段：0 经济 / 1 经济上限 / 2 守备兵 / 3 城防 / 4 建筑数 / 5 控制% / 6 危险度
+;5 与 6 没有存储，返回 -1（界面印 --），不许凑数
+;-------------------------------------------------
+@城字段(城, 字段)
+#FUNCTION
+#DIM 城
+#DIM 字段
+#DIM 槽
+#DIM 计数
+
+IF !INRANGE(城, 0, MAX_CITY - 1)
+	RETURNF -1
+ENDIF
+SELECTCASE 字段
+	CASE 0
+		RETURNF CITY_ECONOMY:(城)
+	CASE 1
+		RETURNF CITY_ECONOMY_LIMIT:(城)
+	CASE 2
+		RETURNF CITY_SOLDIER:(城)
+	CASE 3
+		RETURNF CITY_GUARD:(城)
+	CASE 4
+		计数 = 0
+		FOR 槽, 0, MAX_BUILDING_SLOT_NUM
+			SIF CITY_BUILDING:(城):(槽) > 0
+				计数 ++
+		NEXT
+		RETURNF 计数
+ENDSELECT
+RETURNF -1
+
+;-------------------------------------------------
+;部队列表：第 N 支部队的格号，-1 = 没有
+;-------------------------------------------------
+@部队列表(势力, 序号)
+#FUNCTION
+#DIM 势力
+#DIM 序号
+#DIM 格
+#DIM 计数
+
+IF !INRANGE(势力, 0, MAX_COUNTRY - 1) || 序号 < 0
+	RETURNF -1
+ENDIF
+计数 = 0
+FOR 格, 0, MAX_UNIT
+	SIF UNIT_SOLDIER:(势力):(格) <= 0
+		CONTINUE
+	SIF 计数 == 序号
+		RETURNF 格
+	计数 ++
+NEXT
+RETURNF -1
+
+;-------------------------------------------------
+;部队字段：0 兵力 / 1 所在城 / 2 目标城 / 3 疲劳 / 4 主将 / 5 是否战斗
+;4 取第 0 号将领的角色下标（-1 = 无将领）
+;  UNIT_COMMANDER 是三段 16 位 ID 的打包值，不能直接当角色下标
+;5 部队级无存储（CITY_IS_ATTACKED 是城级），返回 -1
+;-------------------------------------------------
+@部队字段(势力, 格, 字段)
+#FUNCTION
+#DIM 势力
+#DIM 格
+#DIM 字段
+
+IF !INRANGE(势力, 0, MAX_COUNTRY - 1) || !INRANGE(格, 0, MAX_UNIT - 1)
+	RETURNF -1
+ENDIF
+SELECTCASE 字段
+	CASE 0
+		RETURNF MAX(0, UNIT_SOLDIER:(势力):(格))
+	CASE 1
+		RETURNF UNIT_POSITION:(势力):(格)
+	CASE 2
+		RETURNF UNIT_TARGET:(势力):(格)
+	CASE 3
+		RETURNF UNIT_TIRED_COUNT:(势力):(格)
+	CASE 4
+		RETURNF GET_UNIT_COMMANDER(势力, 格, 0)
+ENDSELECT
+RETURNF -1
+
+;-------------------------------------------------
+;兵力三分：0 城内 / 1 未分配（兵池） / 2 出征
+;三者相加 = GET_SUM_SOLDIER
+;-------------------------------------------------
+@兵力三分(势力, 档)
+#FUNCTION
+#DIM 势力
+#DIM 档
+#DIM 城
+#DIM 格
+#DIM 计数
+
+IF !INRANGE(势力, 0, MAX_COUNTRY - 1)
+	RETURNF 0
+ENDIF
+SELECTCASE 档
+	CASE 0
+		计数 = 0
+		FOR 城, 1, MAX_CITY
+			SIF CITY_OWNER:(城) != 势力
+				CONTINUE
+			计数 += CITY_SOLDIER:(城)
+		NEXT
+		RETURNF 计数
+	CASE 1
+		RETURNF COUNTRY_SOLDIER:(势力)
+	CASE 2
+		计数 = 0
+		FOR 格, 0, MAX_UNIT
+			计数 += MAX(0, UNIT_SOLDIER:(势力):(格))
+		NEXT
+		RETURNF 计数
+ENDSELECT
+RETURNF 0
+
+;-------------------------------------------------
+;附庸列表：第 N 个附庸的国号，-1 = 没有
+;-------------------------------------------------
+@附庸列表(势力, 序号)
+#FUNCTION
+#DIM 势力
+#DIM 序号
+#DIM 国
+#DIM 计数
+
+IF !INRANGE(势力, 0, MAX_COUNTRY - 1) || 序号 < 0
+	RETURNF -1
+ENDIF
+计数 = 0
+FOR 国, 0, MAX_COUNTRY
+	IF 国 == 势力 || !IS_COUNTRY(国)
+		CONTINUE
+	ENDIF
+	SIF SOVEREIGN:(国) != 势力
+		CONTINUE
+	SIF 计数 == 序号
+		RETURNF 国
+	计数 ++
+NEXT
+RETURNF -1
+
+;================================================
+;第九批：34b 八屏供口（35 卷 §1.2 的九个 COUNTRY_PROJECT_*）
+;一屏一个 CALL 型函数，结果落 势力实体_投影[48] / 势力实体_投影名[4]
+;界面只调本函数与下面两个取值口，不读散数组
+;列义写在各函数头；无存储的字段返回 0/-1，不凑数
+;================================================
+
+;-------------------------------------------------
+;取值口：投影缓冲第 列 项；越界 -1
+;-------------------------------------------------
+@COUNTRY_PROJECT_FIELD(列)
+#FUNCTION
+#DIM 列
+SIF !INRANGE(列, 0, 47)
+	RETURNF -1
+RETURNF 势力实体_投影:(列)
+
+@COUNTRY_PROJECT_TEXT(列)
+#FUNCTIONS
+#DIM 列
+SIF !INRANGE(列, 0, 3)
+	RETURNF ""
+RETURNF 势力实体_投影名:(列)
+
+;-------------------------------------------------
+;屏 [1] 总览 / [3] 军备：身份 + 状态 + 单值派生
+;0 编号 / 1 颜色 / 2 政策 / 3 AI类型 / 4 AI外交倾向 / 5 事件ID
+;6 状态 / 7 诞生回合 / 8 城数 / 9 经济(百) / 10 总兵力 / 11 科技和
+;12 威望 / 13 恶名 / 14 宗主 / 15 附庸类型 / 16 独立度 / 17 附庸期限
+;18 城防 / 19 士官 / 20-22 素质三槽 / 23 对参照势力关系码
+;名 0 = 显示名，名 1 = 代号
+;-------------------------------------------------
+@COUNTRY_PROJECT_BASIC(势力, 参照势力)
+#DIM 势力
+#DIM 参照势力
+#DIM 键
+
+VARSET 势力实体_投影, 0
+势力实体_投影名:0 = %""%
+势力实体_投影名:1 = %""%
+IF !IS_COUNTRY(势力)
+	RETURN
+ENDIF
+
+势力实体_投影:0 = 势力
+势力实体_投影:1 = COUNTRY_COLOR:(势力)
+势力实体_投影:2 = COUNTRY_POLICY:(势力)
+势力实体_投影:3 = COUNTRY_AI_TYPE:(势力)
+势力实体_投影:4 = COUNTRY_AI_DIPLO:(势力)
+势力实体_投影:5 = COUNTRY_EVENT_ID:(势力)
+势力实体_投影:6 = 势力实体_状态:(势力)
+势力实体_投影:7 = 势力实体_诞生回合:(势力)
+势力实体_投影:8 = GET_OWN_CITY(势力)
+势力实体_投影:9 = GET_SUM_ECONOMY(势力) / 100
+势力实体_投影:10 = GET_SUM_SOLDIER(势力)
+FOR 键, 0, TECHNOLOGY_MAX_GENRE
+	势力实体_投影:11 += TECHNOLOGY_STATUS:(势力):(键)
+NEXT
+势力实体_投影:12 = COUNTRY_PRESTIGE:(势力)
+势力实体_投影:13 = DIPLOMACY_HATE:(势力)
+势力实体_投影:14 = SOVEREIGN:(势力)
+势力实体_投影:15 = VASSAL_TYPE:(势力)
+势力实体_投影:16 = VASSAL_INDEP:(势力)
+势力实体_投影:17 = VASSAL_TERM:(势力)
+势力实体_投影:18 = GET_SUM_GUARD(势力)
+势力实体_投影:19 = GET_COMMANDER_NUM(势力)
+势力实体_投影:20 = 势力_素质(势力, 0)
+势力实体_投影:21 = 势力_素质(势力, 1)
+势力实体_投影:22 = 势力_素质(势力, 2)
+势力实体_投影:23 = GET_RELATION(势力, 参照势力)
+势力实体_投影名:0 = %COUNTRY_GET_NAME(势力)%
+势力实体_投影名:1 = %势力_代号(势力)%
+RETURN
+
+;-------------------------------------------------
+;屏 [1] 国力 / [3] 军备：派生量
+;0 总兵力 / 1 城内 / 2 未分配 / 3 出征 / 4 城数 / 5 经济(百)
+;6 建筑 / 7 士官 / 8 城防 / 9 高星 / 10 部队数
+;-------------------------------------------------
+@COUNTRY_PROJECT_POWER(势力)
+#DIM 势力
+#DIM 序
+#DIM 城
+#DIM 槽
+
+VARSET 势力实体_投影, 0
+IF !IS_COUNTRY(势力)
+	RETURN
+ENDIF
+
+势力实体_投影:0 = GET_SUM_SOLDIER(势力)
+势力实体_投影:1 = 兵力三分(势力, 0)
+势力实体_投影:2 = 兵力三分(势力, 1)
+势力实体_投影:3 = 兵力三分(势力, 2)
+势力实体_投影:4 = GET_OWN_CITY(势力)
+势力实体_投影:5 = GET_SUM_ECONOMY(势力) / 100
+FOR 序, 0, GET_OWN_CITY(势力)
+	城 = 城列表(势力, 序)
+	SIF 城 < 0
+		CONTINUE
+	FOR 槽, 0, MAX_BUILDING_SLOT_NUM
+		SIF CITY_BUILDING:(城):(槽) > 0
+			势力实体_投影:6 += 1
+	NEXT
+NEXT
+势力实体_投影:7 = GET_COMMANDER_NUM(势力)
+势力实体_投影:8 = GET_SUM_GUARD(势力)
+势力实体_投影:9 = COUNTRY_PROJECT_HIGH_STAR(势力, 7)
+FOR 序, 0, MAX_UNIT
+	SIF UNIT_SOLDIER:(势力):(序) > 0
+		势力实体_投影:10 += 1
+NEXT
+RETURN
+
+;-------------------------------------------------
+;屏 [4] 外交：对参照势力的关系
+;0 关系码 / 1 好感(显示) / 2 敌对 / 3 战争 / 4 停战 / 5 同盟 / 6 同阵营 / 7 条约数
+;-------------------------------------------------
+@COUNTRY_PROJECT_RELATION(势力, 参照势力)
+#DIM 势力
+#DIM 参照势力
+
+VARSET 势力实体_投影, 0
+IF !IS_COUNTRY(势力) || !IS_COUNTRY(参照势力) || 势力 == 参照势力
+	RETURN
+ENDIF
+
+势力实体_投影:0 = GET_RELATION(势力, 参照势力)
+势力实体_投影:1 = GET_FAVOR_DISPLAY(势力, 参照势力)
+势力实体_投影:2 = LIMIT(COUNTRY_HOSTILITY:(势力):(参照势力) + COUNTRY_HOSTILITY_BASE:(势力):(参照势力), 敌对度最小, 敌对度最大)
+势力实体_投影:3 = COUNTRY_WAR:(势力):(参照势力)
+势力实体_投影:4 = COUNTRY_TRUCE:(势力):(参照势力)
+势力实体_投影:5 = COUNTRY_PROJECT_ALLY(势力, 参照势力)
+势力实体_投影:6 = COUNTRY_PROJECT_SAME_CAMP(势力, 参照势力)
+势力实体_投影:7 = COUNTRY_PROJECT_PACT_COUNT(势力, 参照势力)
+RETURN
+
+;-------------------------------------------------
+;屏 [5] 组织 / [6] 附属：槽引用
+;0 同盟槽 / 1 阵营槽 / 2 宗主 / 3 附庸类型 / 4 独立度 / 5 附庸期限
+;6 附庸数 / 7 同盟成员槽数
+;-------------------------------------------------
+@COUNTRY_PROJECT_ORG(势力)
+#DIM 势力
+#DIM 序
+#DIM 槽
+
+VARSET 势力实体_投影, 0
+IF !IS_COUNTRY(势力)
+	RETURN
+ENDIF
+
+势力实体_投影:0 = ALLY_OF:(势力)
+势力实体_投影:1 = CAMP_OF:(势力)
+势力实体_投影:2 = SOVEREIGN:(势力)
+势力实体_投影:3 = VASSAL_TYPE:(势力)
+势力实体_投影:4 = VASSAL_INDEP:(势力)
+势力实体_投影:5 = VASSAL_TERM:(势力)
+FOR 序, 0, MAX_COUNTRY
+	SIF SOVEREIGN:(序) == 势力 && IS_COUNTRY(序)
+		势力实体_投影:6 += 1
+NEXT
+FOR 槽, 0, MAX_COUNTRY
+	SIF 槽 != 势力 && COUNTRY_ALLY:(势力):(槽) != 0
+		势力实体_投影:7 += 1
+NEXT
+RETURN
+
+;-------------------------------------------------
+;屏 [5] 人物：角色子集汇总（不搬角色属性，只给数量与君主引用）
+;0 士官数 / 1 君主角色ID / 2 君主槽 / 3 高星数 / 4 俘虏数(无取数口，恒 0)
+;-------------------------------------------------
+@COUNTRY_PROJECT_CHARACTERS(势力)
+#DIM 势力
+
+VARSET 势力实体_投影, 0
+IF !IS_COUNTRY(势力)
+	RETURN
+ENDIF
+
+势力实体_投影:0 = GET_COMMANDER_NUM(势力)
+势力实体_投影:1 = COUNTRY_BOSS:(势力)
+势力实体_投影:2 = GET_COUNTRY_BOSS(势力)
+势力实体_投影:3 = COUNTRY_PROJECT_HIGH_STAR(势力, 7)
+RETURN
+
+;-------------------------------------------------
+;屏 [2] 领地：城侧汇总（逐城明细仍走 城列表 / 城字段 / 城危险度）
+;0 城数 / 1 经济 / 2 城内兵 / 3 建筑 / 4 最大成长 / 5 控制(-1 无存储)
+;6 最高危险度 / 7 临战城数
+;危险度取 TMP_CITY_RISK，调用方须先 CALL TMP_CREATE_CITY_RISK_MAP
+;-------------------------------------------------
+@COUNTRY_PROJECT_CITIES(势力)
+#DIM 势力
+#DIM 序
+#DIM 城
+#DIM 槽
+#DIM 险
+
+VARSET 势力实体_投影, 0
+势力实体_投影:5 = -1
+IF !IS_COUNTRY(势力)
+	RETURN
+ENDIF
+
+势力实体_投影:0 = GET_OWN_CITY(势力)
+FOR 序, 0, 势力实体_投影:0
+	城 = 城列表(势力, 序)
+	SIF 城 < 0
+		CONTINUE
+	势力实体_投影:1 += CITY_ECONOMY:(城)
+	势力实体_投影:2 += CITY_SOLDIER:(城)
+	势力实体_投影:4 += CITY_ECONOMY_LIMIT:(城)
+	FOR 槽, 0, MAX_BUILDING_SLOT_NUM
+		SIF CITY_BUILDING:(城):(槽) > 0
+			势力实体_投影:3 += 1
+	NEXT
+	险 = TMP_CITY_RISK:(势力):(城)
+	势力实体_投影:6 = MAX(势力实体_投影:6, 险)
+	SIF 险 >= 6
+		势力实体_投影:7 += 1
+NEXT
+RETURN
+
+;-------------------------------------------------
+;屏 [6] 包围网：引用视图，成员资格与目标都不是势力字段
+;0 包围网槽(-1 无) / 1 包围网目标(-1 无) / 2 联邦型 / 3 成员数 / 4 包围网期限
+;-------------------------------------------------
+@COUNTRY_PROJECT_UNION(势力)
+#DIM 势力
+#DIM 槽
+#DIM 国
+
+VARSET 势力实体_投影, 0
+势力实体_投影:0 = -1
+势力实体_投影:1 = -1
+IF !IS_COUNTRY(势力)
+	RETURN
+ENDIF
+
+势力实体_投影:1 = GET_UNION_TARGET(势力)
+FOR 槽, 0, MAX_TREATY_U
+	SIF 势力实体_投影:0 >= 0
+		BREAK
+	FOR 国, 0, MAX_TREATY_COUNTRY
+		IF TREATY_U_COUNTRY:(槽):(国) == 势力
+			势力实体_投影:0 = 槽
+			BREAK
+		ENDIF
+	NEXT
+NEXT
+IF 势力实体_投影:0 >= 0
+	SIF INRANGE(势力实体_投影:0, 0, MAX_TREATY_U - 1)
+		势力实体_投影:4 = TREATY_U_TERM:(势力实体_投影:0)
+	FOR 国, 0, MAX_TREATY_COUNTRY
+		SIF TREATY_U_COUNTRY:(势力实体_投影:0):(国) > 0
+			势力实体_投影:3 += 1
+	NEXT
+ENDIF
+势力实体_投影:2 = FED_TYPE:(势力)
+RETURN
+
+;-------------------------------------------------
+;屏 [7] 修正：来源汇总（定义与存储归 33 卷；明细仍走 修正_数量 / 修正_取）
+;0 当前效果条数 / 1-4 四通道非零键数 / 5 科技和 / 6 素质数
+;-------------------------------------------------
+@COUNTRY_PROJECT_BONUS(势力)
+#DIM 势力
+#DIM 键
+#DIM 序
+
+VARSET 势力实体_投影, 0
+IF !IS_COUNTRY(势力)
+	RETURN
+ENDIF
+
+势力实体_投影:0 = 当前效果_占用格数(势力)
+FOR 键, 0, 效果_槽位上限
+	SIF 势力加成账本:(势力):(键) != 0
+		势力实体_投影:1 += 1
+	SIF 势力加成乘算:(势力):(键) != 0
+		势力实体_投影:2 += 1
+	SIF 势力加成最终加算:(势力):(键) != 0
+		势力实体_投影:3 += 1
+	SIF 势力加成最终乘算:(势力):(键) != 0
+		势力实体_投影:4 += 1
+NEXT
+FOR 序, 0, TECHNOLOGY_MAX_GENRE
+	势力实体_投影:5 += TECHNOLOGY_STATUS:(势力):(序)
+NEXT
+FOR 序, 0, 128
+	SIF 势力_素质(势力, 序) != 0
+		势力实体_投影:6 += 1
+NEXT
+RETURN
+
+;-------------------------------------------------
+;屏 [8] 历史：取数口
+;0 建立回合 / 1 最近更新回合 / 2 当前城市 / 3 当前士官 / 4 当前经济
+;5 当前建筑 / 6 当前兵力 / 7 当前国库
+;8..15 峰值：城市 士官 经济 建筑 兵力 国库 贡金 部队 / 16..23 对应峰值回合
+;数据在 势力_历史（E-ENT-05），未记录时全 0
+;-------------------------------------------------
+@COUNTRY_PROJECT_HISTORY(势力)
+#DIM 势力
+#DIM 槽
+
+VARSET 势力实体_投影, 0
+IF !IS_COUNTRY(势力)
+	RETURN
+ENDIF
+
+;旧档/新档首读：表里还没这一国就先记一笔当前快照
+CALL 势力_历史_懒初始化(势力)
+
+势力实体_投影:0 = 势力_历史:(势力):(0)
+势力实体_投影:1 = 势力_历史:(势力):(1)
+IF 势力实体_投影:0 <= 0
+	;旧档首次读屏时表还是空的，退回诞生回合（若旧层有）
+	势力实体_投影:0 = 势力实体_诞生回合:(势力)
+ENDIF
+势力实体_投影:2 = GET_OWN_CITY(势力)
+势力实体_投影:3 = GET_COMMANDER_NUM(势力)
+势力实体_投影:4 = GET_SUM_ECONOMY(势力)
+势力实体_投影:5 = 势力详细_建筑合计(势力)
+势力实体_投影:6 = GET_SUM_SOLDIER(势力)
+势力实体_投影:7 = MONEY:(势力)
+FOR 槽, 2, 10
+	势力实体_投影:(槽 + 6) = 势力_历史:(势力):(槽)
+NEXT
+FOR 槽, 2, 10
+	势力实体_投影:(槽 + 14) = 势力_历史:(势力):(槽 + 8)
+NEXT
+RETURN
+
+;-------------------------------------------------
+;城危险度：0 安全 … 6 城内敌部队（口径归 TMP_CREATE_CITY_RISK_MAP）
+;调用方须先 CALL TMP_CREATE_CITY_RISK_MAP
+;-------------------------------------------------
+@城危险度(城)
+#FUNCTION
+#DIM 城
+#DIM 主
+
+SIF !INRANGE(城, 0, MAX_CITY - 1)
+	RETURNF -1
+主 = CITY_OWNER:(城)
+SIF !INRANGE(主, 0, MAX_COUNTRY - 1)
+	RETURNF 0
+RETURNF TMP_CITY_RISK:(主):(城)
+
+;-------------------------------------------------
+;城临战：危险度 6 即临战（§2.3）
+;-------------------------------------------------
+@城临战(城)
+#FUNCTION
+#DIM 城
+RETURNF (城危险度(城) >= 6 ? 1 # 0)

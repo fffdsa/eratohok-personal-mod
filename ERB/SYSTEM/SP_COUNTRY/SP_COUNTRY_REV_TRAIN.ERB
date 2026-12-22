@@ -1,0 +1,91 @@
+﻿@SP_COUNTRY_REV_TRAIN()
+#DIM 知り合い参加者, 4
+#DIM 知り合い参加数
+#DIM 特殊势力定数
+#DIMS 特殊势力英名
+VARSET 知り合い参加者
+VARSET 知り合い参加数
+;全员の调教参加フラグを解除
+CVARSET CFLAG, 6, 0
+
+
+特殊势力定数 = SP_COUNTRY_TO_CONST(CFLAG:MASTER:捕虏先)
+特殊势力英名 = %SP_COUNTRY_NAME_ENG:特殊势力定数%
+
+;势力ごとの特殊なイベント
+;发生したなら1を戻す　その后の调教は发生しない
+TRYCCALLFORM %特殊势力英名%_REV_TRAIN_SP_EVENT(CFLAG:MASTER:捕虏先)
+	SIF RESULT
+		RETURN 0
+CATCH
+ENDCATCH
+
+;势力ごとの定期的イベントとして使う
+;その后の调教をキャンセルするなら1を返す
+TRYCCALLFORM %特殊势力英名%_REV_TRAIN_REGULAR_EVENT(CFLAG:MASTER:捕虏先)
+	SIF RESULT
+		RETURN 0
+CATCH
+ENDCATCH
+
+;知り合いの参加数を决定する 4人まで
+CALL FISHER_YATES_SHAFFLE(CHARANUM)
+FOR LOCAL:0, 0, CHARANUM
+	LOCAL:1 = SHAFFLE_ARRAY:(LOCAL:0)
+	{
+		IF CFLAG:(LOCAL:1):面识 &&
+			!IS_SP_CHARA(LOCAL:1) && 
+			(CFLAG:(LOCAL:1):所属 == CFLAG:MASTER:捕虏先 ||	CFLAG:(LOCAL:1):捕虏先 == CFLAG:MASTER:捕虏先) &&
+			RAND:2
+	}
+		知り合い参加者:知り合い参加数 = LOCAL:1
+		知り合い参加数 ++
+		CFLAG:(LOCAL:1):调教参加フラグ = 1
+		SIF 知り合い参加数 == 4
+			BREAK
+	ENDIF
+NEXT
+
+;特殊势力に堕ちたキャラが参加するイベント
+;第二引数は#DIM REFすること
+SIF 知り合い参加数 > 0
+	TRYCALLFORM %特殊势力英名%_REV_TRAIN_MSG(CFLAG:MASTER:捕虏先, 知り合い参加者, 知り合い参加数)
+
+
+;参加者决定アルゴリズム(犬豚を参加させるための处置)
+TRYCCALLFORM %特殊势力英名%_REV_TRAIN_CHOOSE_PARTICIPANT(CFLAG:MASTER:捕虏先)
+CATCH
+	FOR LOCAL, 0, 4
+		FOR LOCAL:1, 0, CHARANUM
+			IF TALENT:(LOCAL:1):特殊势力素质 == 特殊势力定数 && !CFLAG:(LOCAL:1):调教参加フラグ && CFLAG:(LOCAL:1):所属 == CFLAG:MASTER:捕虏先
+				CFLAG:(LOCAL:1):调教参加フラグ = 1
+				CFLAG:(LOCAL:1):TEXT_LAST非表示 = 1
+				BREAK
+			ENDIF
+		NEXT
+	NEXT
+ENDCATCH
+
+;逆调教开始前のなんやかや
+FLAG:调教モード = 调教_逆调教特殊
+FLAG:ウフフフラグ = 1
+FLAG:逆调教回数 ++
+ITEM:A_跳蛋 = 1
+ITEM:A_振动棒 = 1
+ITEM:A_肛用振动棒 = 1
+ITEM:A_穿戴式假阴茎 = 1
+ITEM:A_飞机杯 = 1
+ITEM:A_阴蒂夹 = 1
+ITEM:A_乳头夹 = 1
+ITEM:A_榨乳机 = 1
+ITEM:A_针 = 1
+ITEM:A_鞭 = 1
+ITEM:A_媚药 = 99
+ITEM:A_排卵诱发剂 = 99
+ITEM:A_润滑液 = 99
+ITEM:A_穿戴式假阴茎 = 1
+
+CFLAG:MASTER:解放カウンタ = 0
+
+RETURN 1
+

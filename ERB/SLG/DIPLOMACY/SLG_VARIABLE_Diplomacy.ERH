@@ -1,0 +1,183 @@
+﻿;================================================
+;外交重置：新数据结构
+;阶段 0：只建数据，不接线。方案见 开发资料卷/30_外交重置方案卷.md
+;================================================
+
+;---- 数值 ----
+;好感 [A][B] = A 对 B，非对称
+#DIM SAVEDATA COUNTRY_FAVOR, MAX_COUNTRY, MAX_COUNTRY
+;敌对度 [A][B] = A 对 B 的威胁评估与开战意愿，-100 ~ +100，负数是合法值
+#DIM SAVEDATA COUNTRY_HOSTILITY, MAX_COUNTRY, MAX_COUNTRY
+;直接值 + 基准值（30 卷 19.5）：直接值由一次性事件写，基准值每回合缓慢漂移
+#DIM SAVEDATA COUNTRY_FAVOR_BASE, MAX_COUNTRY, MAX_COUNTRY
+#DIM SAVEDATA COUNTRY_HOSTILITY_BASE, MAX_COUNTRY, MAX_COUNTRY
+;侵略度 0-100
+#DIM SAVEDATA COUNTRY_AGGRESSION, MAX_COUNTRY
+;侵略度是否已按方针映射过（1 = 已映射，之后只由事件改，不再覆盖）
+#DIM SAVEDATA COUNTRY_AGGRESSION_SET, MAX_COUNTRY
+;外交威望分数 -10 ~ +10；等级 1-7 由 GET_PRESTIGE_LEVEL 派生，不存
+#DIM SAVEDATA COUNTRY_PRESTIGE, MAX_COUNTRY
+;AI 外交倾向 0-6，与 AI 方针(COUNTRY_AI_TYPE)分开
+#DIM SAVEDATA COUNTRY_AI_DIPLO, MAX_COUNTRY
+;外交倾向是否已确认（1 = 已按剧本/角色预设/事件定下，不重掷；君主更替时清除）
+#DIM SAVEDATA COUNTRY_AI_DIPLO_SET, MAX_COUNTRY
+;角色外交方针预设表（运行时重建，不入存档）；编号取 キャラＩＤ
+#DIM CONST 角色方针_编号上限 = 200
+#DIM 角色方针_已建表
+#DIM 角色方针_候选数, 角色方针_编号上限
+#DIM 角色方针_候选值, 角色方针_编号上限, 3
+#DIM 角色方针_候选权重, 角色方针_编号上限, 3
+
+;---- 状态矩阵 ----
+;0 无 / 1 战争中（默认状态；战争不计回合，没有期限，只能停战或灭国结束）
+#DIM SAVEDATA COUNTRY_WAR, MAX_COUNTRY, MAX_COUNTRY
+;0 无 / -1 永久 / N 剩余回合
+#DIM SAVEDATA COUNTRY_TRUCE, MAX_COUNTRY, MAX_COUNTRY
+;0 无 / 1 和平（显式议和：战争是默认状态，和平必须写下来才算）
+#DIM SAVEDATA COUNTRY_PEACE, MAX_COUNTRY, MAX_COUNTRY
+#DIM SAVEDATA COUNTRY_PASSAGE, MAX_COUNTRY, MAX_COUNTRY
+
+;---- 同盟（双向矩阵，与 COUNTRY_TRUCE 同构，不再共享槽）----
+#DIM CONST MAX_ALLY = 96
+;COUNTRY_ALLY:A:B = A 对 B 的同盟期限，0 无 / -1 永久 / N 剩余回合；对称写入
+#DIM SAVEDATA COUNTRY_ALLY, MAX_COUNTRY, MAX_COUNTRY
+;兼容派生：该国与任意国有同盟时 = 1，否则 0（仅供旧界面/调试读取，不再有槽语义）
+#DIM SAVEDATA ALLY_OF, MAX_COUNTRY
+
+;---- 阵营 ----
+#DIM CONST MAX_CAMP = 96
+#DIM SAVEDATA CAMP_LEADER, MAX_CAMP
+#DIM SAVEDATA CAMP_MEMBER, MAX_CAMP, MAX_COUNTRY
+;阵营槽 → 势力 的身份 0 非成员 / 1 领导者 / 2 主要 / 3 次要（附庸随宗主带入）
+#DIM SAVEDATA CAMP_IDENT, MAX_CAMP, MAX_COUNTRY
+#DIM SAVEDATA CAMP_TYPE, MAX_CAMP
+;0 无 / -1 永久 / N 剩余回合
+#DIM SAVEDATA CAMP_TERM, MAX_CAMP
+;派生：该国所属阵营，0 = 无
+#DIM SAVEDATA CAMP_OF, MAX_COUNTRY
+;阵营间关系：0 中立 / 1 敌对 / 2 友好，对称（30 卷 9.11b）
+#DIM SAVEDATA CAMP_RELATION, MAX_CAMP, MAX_CAMP
+;待确认的阵营行动：0 无 / 1 谈和 / 2 同盟；确认位 1 发起方 / 2 应答方
+#DIM SAVEDATA CAMP_PENDING_ACTION, MAX_CAMP, MAX_CAMP
+#DIM SAVEDATA CAMP_PENDING_CONFIRM, MAX_CAMP, MAX_CAMP
+
+;---- 联邦与附庸 ----
+;挂在宗主国上，0 = 不是宗主
+#DIM SAVEDATA FED_TYPE, MAX_COUNTRY
+;宗主国 ID，0 = 独立
+#DIM SAVEDATA SOVEREIGN, MAX_COUNTRY
+#DIM SAVEDATA VASSAL_TYPE, MAX_COUNTRY
+#DIM SAVEDATA VASSAL_INDEP, MAX_COUNTRY
+;0 无 / -1 永久 / N 剩余回合
+#DIM SAVEDATA VASSAL_TERM, MAX_COUNTRY
+;贡金/贡兵调整档：1 极低 .. 4 默认 .. 7 极高；0 = 未设按默认
+#DIM SAVEDATA VASSAL_GOLD_LEVEL, MAX_COUNTRY
+#DIM SAVEDATA VASSAL_SOLDIER_LEVEL, MAX_COUNTRY
+
+;---- 条约 ----
+#DIM CONST MAX_PACT = 96
+#DIM CONST MAX_PACT_TERM = 4
+#DIM SAVEDATA PACT_A, MAX_PACT
+#DIM SAVEDATA PACT_B, MAX_PACT
+#DIM SAVEDATA PACT_TYPE, MAX_PACT
+;0 无 / -1 永久 / N 剩余回合
+#DIM SAVEDATA PACT_TERM, MAX_PACT
+;1 = 甲给乙 / 2 = 乙给甲 / 0 = 空
+#DIM SAVEDATA PACT_GIVE, MAX_PACT, MAX_PACT_TERM
+#DIM SAVEDATA PACT_RES, MAX_PACT, MAX_PACT_TERM
+#DIM SAVEDATA PACT_AMT, MAX_PACT, MAX_PACT_TERM
+
+;---- 条款资源 ----
+#DIM CONST 资源_金钱 = 1
+#DIM CONST 资源_兵力 = 2
+#DIM CONST 资源_城市 = 3
+#DIM CONST 资源_士官 = 4
+#DIM CONST 资源_人质 = 5
+#DIM CONST 资源_好感 = 6
+#DIM CONST 资源_通行 = 7
+#DIM CONST 资源_不攻击 = 8
+#DIM CONST 资源_参战 = 9
+
+;---- 有效槽表 ----
+;遍历一律走这里，不许扫满 96 个空槽
+;新建：表[有效数] = 槽号，有效数 ++
+;解散：表里找到槽号，用表尾填补，有效数 --（不做槽号压缩，阵营成员引用槽号）
+#DIM SAVEDATA 阵营有效槽, MAX_CAMP
+#DIM SAVEDATA 阵营有效数
+#DIM SAVEDATA 条约有效槽, MAX_PACT
+#DIM SAVEDATA 条约有效数
+
+;---- 数值上下限 ----
+;好感内部为两位小数定点:10000 = 显示 100.00(旧满值 1500 → 新 10000)
+#DIM CONST 敌对度最大 = 100
+#DIM CONST 敌对度最小 = -100
+#DIM CONST 好感最大 = 10000
+#DIM CONST 好感最小 = -10000
+#DIM CONST 威望最大 = 10
+#DIM CONST 威望最小 = -10
+
+;---- 条约同步用临时区（不存档，每次重建前重置）----
+#DIM DIPLO_TMP_组, MAX_COUNTRY
+
+;---- 势力界面用临时区（每屏重算的派生值，不存档）----
+;一张势力表的行数据快照，进屏时由 势力信息_预取 一次填满，翻页只读
+;行下标（0~势力行_数-1）与势力编号是两个维度，不许混用
+#DIM 势力行_编号, MAX_COUNTRY
+#DIM 势力行_数
+#DIM 势力行_经济, MAX_COUNTRY
+#DIM 势力行_国库, MAX_COUNTRY
+#DIM 势力行_兵力, MAX_COUNTRY
+#DIM 势力行_城市, MAX_COUNTRY
+#DIM 势力行_士官, MAX_COUNTRY
+#DIM 势力行_高星, MAX_COUNTRY
+#DIM 势力行_好感, MAX_COUNTRY
+#DIM 势力行_敌对, MAX_COUNTRY
+#DIM 势力行_关系, MAX_COUNTRY
+#DIMS 势力行_印象, MAX_COUNTRY
+;势力选择器多选：选中标记按势力编号存，翻页不清空
+#DIM 势力选择_集, MAX_COUNTRY
+#DIM 势力选择_数
+;势力信息_态度 的输出位（命令式函数，返回值走这里）
+#DIMS 势力信息_态度_值
+;上回各国税额：AMOUNT_COUNTRY_TAX 是 @GAIN_COUNTRY_TAX 的函数局部变量，
+;界面读不到，回合结算尾部拷一份到这里供附属页算贡金
+#DIM 上回税额, MAX_COUNTRY
+;敌对评估用的邻国数，每回合由 @外交基准漂移_ALL 重算一次（不入存档）
+#DIM 外交_邻国数, MAX_COUNTRY
+;敌对评估用的现存势力数，每回合重算（不入存档）
+#DIM 外交_总势力数
+
+;---- 势力历史（E-ENT-05）----
+;每势力 96 槽：0 建立回合 / 1 最近更新回合
+;2..9 峰值：城市 士官 经济 建筑 兵力 国库 贡金 部队 / 10..17 对应峰值回合
+;20..31 累计：歼灭 被歼灭 征兵 阵亡 收入 花费国库 新建建筑 拆除 投资 贡金收入 贡兵 赠礼支出
+;32..38 战绩：交战 胜 负 最大歼敌 叛乱 被讨伐 讨伐他人
+;40..43 外交：结盟 破盟 附庸 独立 / 44 上次累计贡金（算单回合峰值）
+#DIM SAVEDATA 势力_历史, MAX_COUNTRY, 96
+;回合序号（历史表用；DAY 是日期，不等于回合）
+#DIM SAVEDATA 势力_历史_回合
+;---- 上期历史（各势力上期收支增减，供势力详细·总览「上期」块）----
+;由 @势力上期历史_记录 每回合末写入；已采样=0 表示还没结转过
+#DIM SAVEDATA 上期历史_已采样, MAX_COUNTRY
+#DIM SAVEDATA 上期历史_征税额, MAX_COUNTRY
+#DIM SAVEDATA 上期历史_国库变化, MAX_COUNTRY
+#DIM SAVEDATA 上期历史_经济变化, MAX_COUNTRY
+#DIM SAVEDATA 上期历史_私金变化, MAX_COUNTRY
+#DIM SAVEDATA 上期历史_兵力变化, MAX_COUNTRY
+#DIM SAVEDATA 上期历史_领地变化, MAX_COUNTRY
+#DIM SAVEDATA 上期历史_期初国库, MAX_COUNTRY
+#DIM SAVEDATA 上期历史_期初经济, MAX_COUNTRY
+#DIM SAVEDATA 上期历史_期初私金, MAX_COUNTRY
+#DIM SAVEDATA 上期历史_期初兵力, MAX_COUNTRY
+#DIM SAVEDATA 上期历史_期初城数, MAX_COUNTRY
+
+;---- 迁移标记 ----
+#DIM SAVEDATA DIPLOMACY_MIGRATED
+;旧条约(TREATY_A/C)已搬成新层。老档只搬一次，之后旧表不再参与任何逻辑
+#DIM SAVEDATA DIPLO_TREATY_MIGRATED
+
+;---- 势力一览界面状态（跨会话保留）----
+;1 基础 / 2 外交 / 3 组织 / 4 军事，0 视为 1（旧档无此值）
+#DIM SAVEDATA 势力一览_列组
+;当前页签 1 基础 / 2 外交 / 3 组织 / 4 军事 / 5 在野武将 / 6 关系一览 / 7 印象一览
+#DIM SAVEDATA 势力一览_页签

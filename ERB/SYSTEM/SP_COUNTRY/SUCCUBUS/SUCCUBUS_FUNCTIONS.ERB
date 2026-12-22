@@ -1,0 +1,286 @@
+﻿;--------------------------------------
+;ターンエンド时のサキュバスの处理
+;--------------------------------------
+@TURNEND_SUCCUBUS
+;3ターンに1回、ドレイン
+CALL SUCCUBUS_DRAIN(DAY % 3 == 0)
+
+
+;--------------------------------------
+;灭亡时の处理
+;--------------------------------------
+@SUCCUBUS_DESTROY_MSG
+CALL SINGLE_DRAWLINE
+SETCOLOR カラー_注意
+PRINTFORML
+PRINTFORML
+PRINTFORML
+PRINTFORMW  尽管很多人不愿意梦魔就此被击败，毕竟能与幻想乡少女随心所欲地做爱是最好不过的
+PRINTFORMW  但是理性克制住了欲望，再加贤者们软硬兼施下，幻想乡的军队最终攻克了梦魔的老巢
+PRINTFORMW 遭到了毁灭性破坏的梦魔、遭到的贤者们的清洗
+PRINTFORMW  为了不被消减而向哆来咪寻求庇护的它们，被关押至专属梦之世界的地狱
+PRINTFORMW 以防万一哆来咪·苏伊特牢牢锁住了通往梦之世界的道路、现在应该没问题了……
+PRINTFORMW  现在，它们应该得到了它们应有的审判了罢………
+PRINTFORML
+PRINTFORML
+PRINTFORML
+RESETCOLOR
+
+;--------------------------------------
+;サキュバスの初期化处理
+;--------------------------------------
+@SUCCUBUS_INIT(ARG:0)
+#DIM LCOUNT
+VARSET LOCAL
+
+SIF GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_サキュバス) != -1
+	RETURN 0
+
+SIF SP_COUNTRY_RANK:特殊势力_サキュバス == 0
+	RETURN 0
+
+SIF GET_NEW_COUNTRY() == -1
+	RETURN 0
+
+CALL CREATE_SP_COUNTRY(特殊势力_サキュバス)
+LOCAL = RESULT
+CALL INIT_SP_COUNTRY(LOCAL)
+
+RETURN LOCAL
+
+;-------------------------------------------------
+;DESC  :サキュバス所属时に闺・捕虏调教前にアイテムを追加する处理
+;-------------------------------------------------
+@START_TRAIN_COMMON_SUCCUBUS()
+ITEM:A_振动棒 = 1
+ITEM:A_肛用振动棒 = 1
+ITEM:A_乳头夹 = 1
+ITEM:A_阴蒂夹 = 1
+ITEM:A_双头龙 = 1
+ITEM:A_穿戴式假阴茎 = 1
+ITEM:A_媚药 = 99
+ITEM:A_润滑液 = 99
+ITEM:A_眼罩 = 1
+
+
+@SELECT_CHARA_RANDOM_LOGIC_SUCCUBUS_DRAIN(对象)
+#DIM 对象
+#DIM 梦魔
+
+梦魔 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_サキュバス))
+
+;MASTERはサキュバスで特殊势力スタートした场合は除外
+SIF 对象 == MASTER && SP_COUNTRY_START:特殊势力_サキュバス
+	RETURN 0
+;サキュバス所属で捕虏でない　またはサキュバス势力の捕虏　念のためSPキャラを除外
+RETURN ((CFLAG:对象:所属 == 梦魔 && !CFLAG:对象:捕虏先) || CFLAG:对象:捕虏先 == 梦魔) && !IS_SP_CHARA(对象)
+
+;-----------------------------
+;サキュバスの定期イベント
+;-----------------------------
+@SUCCUBUS_DRAIN(条件)
+#DIM 梦魔
+#DIM 条件
+#DIM 对象, 2
+#DIM メッセージ
+#DIM 吸收候补, 5
+#DIM 吸收对象
+#DIM 吸收值
+
+梦魔 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_サキュバス))
+
+
+;サキュバス势力があり、条件を满たしている
+SIF 梦魔 == -1 || !条件
+	RETURN -1
+
+CALL SELECT_CHARA_RANDOM("SUCCUBUS_DRAIN")
+
+对象 = RESULT
+
+SIF 对象 == -1
+	RETURN 0
+
+吸收候补:0 = (RAND:(MAX(ABL:对象:武斗, 1)))
+吸收候补:1 = (RAND:(MAX(ABL:对象:知略, 1)))
+吸收候补:2 = (RAND:(MAX(ABL:对象:政治, 1)))
+吸收候补:3 = (RAND:(MAX(ABL:对象:歌唱, 1)))
+吸收候补:4 = (RAND:(MAX(ABL:对象:料理, 1)))
+
+吸收对象 = FINDELEMENT(吸收候补, MAXARRAY(吸收候补))
+SELECTCASE 吸收对象
+	CASE 0
+		吸收对象 = GETNUM(ABL, "武斗")
+	CASE 1
+		吸收对象 = GETNUM(ABL, "知略")
+	CASE 2
+		吸收对象 = GETNUM(ABL, "政治")
+	CASE 3
+		吸收对象 = GETNUM(ABL, "歌唱")
+	CASE 4
+		吸收对象 = GETNUM(ABL, "料理")
+ENDSELECT
+
+SIF ABL:对象:吸收对象 < 10
+	RETURN -1
+
+吸收值 = LIMIT(ABL:对象:吸收对象 / 10, 1, 3)
+
+对象:1 = GET_COUNTRY_BOSS(梦魔)
+
+SIF 对象:1 == -1
+	RETURN -1
+
+CALL SINGLE_DRAWLINE
+SETCOLOR カラー_ピンク
+PRINTFORMW 梦魔从%ANAME(对象)%那吸收了精气……
+;TranslatedMark サキュバスは%ANAME(对象)%から精气を吸收している……
+PRINTFORML 
+SETCOLOR カラー_警告
+PRINTFORMW 梦魔夺取了%ANAME(对象)%的能力！
+;TranslatedMark サキュバスは%ANAME(对象)%の能力を夺い取った！
+PRINTFORMW %ANAME(对象)%的%ABLNAME:吸收对象%降低了{吸收值}！
+;TranslatedMark %ANAME(对象)%の%ABLNAME:吸收对象%が{吸收值}下がった！
+PRINTFORMW %ANAME(对象:1)%的%ABLNAME:吸收对象%提高了{吸收值}！
+;TranslatedMark %ANAME(对象:1)%の%ABLNAME:吸收对象%が{吸收值}上がった！
+RESETCOLOR
+PRINTFORML 
+ABL:(对象:0):吸收对象 -= 吸收值
+ABL:(对象:1):吸收对象 += 吸收值
+
+
+;-----------------------------
+;サキュバスに捕らえられたときのイベント
+;-----------------------------
+@MASTER_CAPTURED_SUCCUBUS(ARG:0)
+PRINTFORMW 被抓住地%ANAME(MASTER)%被人带到了梦魔的面前…
+;TranslatedMark 捕らえられた%ANAME(MASTER)%はサキュバスの前に引きずり出された…
+IF IS_MALE(MASTER)
+	PRINTFORMW 梦魔看见%ANAME(MASTER)%的时候、低声嘟哝道真是个好男人
+	;TranslatedMark サキュバスは%ANAME(MASTER)%を见ると、いい男ねと呟く
+	PRINTFORMW 邀请道、不成为我们的眷属、一起做很多舒服的事么？
+	;TranslatedMark 私たちの眷属になって、たくさんイイコトをしない？　と诱ってきた
+	PRINTFORMW 那就意味着要成为梦魔吧、但是怎么也比拒绝后的待遇要好……
+	;TranslatedMark それはつまり梦魔になるということだが、拒否するより待遇はマシになるようだ……
+	PRINTFORMW 要接受吗？
+	;TranslatedMark 受け入れますか？
+	CALL ASK_YN("接受", "拒绝")
+	IF RESULT == 0
+		PRINTFORMW 怎么也比被关进监狱要好。%ANAME(MASTER)%点头的时候、梦魔露出了微笑
+		;TranslatedMark 投狱されるよりはマシだろう。%ANAME(MASTER)%が颔くと、サキュバスはにっこりと笑う
+		PRINTFORMW 接着他们直接就包围住了%ANAME(MASTER)%、开始爱抚%ANAME(MASTER)%的身体
+		;TranslatedMark そのまま彼女らは%ANAME(MASTER)%を取り围み、その身体を爱抚し始めた
+		PRINTFORMW 在那令人恍惚的快感之中、%ANAME(MASTER)%的意识沉入了梦中……
+		;TranslatedMark 气が远くなるほどの快乐の中で、%ANAME(MASTER)%の意识は梦に荡けていった……
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(MASTER)%变成了淫魔
+		;TranslatedMark %ANAME(MASTER)%は淫魔になりました
+		RESETCOLOR
+	ELSE
+		PRINTFORMW 我是不会协助你们作恶的。%ANAME(MASTER)%坚毅地说到
+		;TranslatedMark お前达になど手を贷すか。%ANAME(MASTER)%は毅然として言い放つ
+		PRINTFORMW 她们露出了苦笑、把%ANAME(MASTER)%关进了监狱……
+		;TranslatedMark 彼女らは苦笑しながらも、%ANAME(MASTER)%を投狱した……
+	ENDIF
+ELSEIF GETBIT(TALENT:MASTER:特殊势力陷落系, 特殊势力_サキュバス)
+	PRINTFORMW 又来了呢、她们一边轻抚著%ANAME(MASTER)%的身体一边低声说道
+	;TranslatedMark また来てくれたのねと、彼女らは%ANAME(MASTER)%の身体に手を这わせながらささやく
+	PRINTFORMW 仅仅是这样、%ANAME(MASTER)%的身体、就想起了被他们刻入大脑的快感、股间湿透了
+	;TranslatedMark それだけで%ANAME(MASTER)%の身体は、彼らに刻み込まれた快乐を思い出して濡れてしまう
+	PRINTFORMW 在%ANAME(MASTER)%开始发出甘甜喘息的时候、她们寻问道、又想和我们做舒服的事么？
+	;TranslatedMark %ANAME(MASTER)%の声が甘く荡け始めた顷、また私たちとイイコトをする？　と彼女らは寻ねる
+	PRINTFORMW 要接受吗？
+	;TranslatedMark 受け入れますか？
+	CALL ASK_YN("接受", "拒绝")
+	IF RESULT == 0
+		PRINTFORMW 完全被她们发掘出的女人的本性、让%ANAME(MASTER)%点了点头
+		;TranslatedMark 彼らによって育て上げられた女の本性が、%ANAME(MASTER)%を颔かせた
+		PRINTFORMW 对%ANAME(MASTER)%说完欢迎回来后、梦魔开始爱抚起%ANAME(MASTER)%……
+		;TranslatedMark おかえりという言叶を%ANAME(MASTER)%にかけると、サキュバスは%ANAME(MASTER)%を爱抚しはじめた……
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(MASTER)%再一次、成为了梦之世界的居民
+		;TranslatedMark %ANAME(MASTER)%は再び、梦の世界の住人となった
+		RESETCOLOR
+	ELSE
+		PRINTFORMW 梦魔们似乎没有想过居然会被拒绝、都感到非常意外
+		;TranslatedMark 拒否されるということは考えになかったらしく、サキュバス达はしばし意外そうにしていた
+		PRINTFORMW 露出无畏的笑容说道、既然这样、那就让你回忆一下梦之世界的美妙之处吧
+		;TranslatedMark それならそれで、梦の世界の素晴らしさを思い出させてあげると、不敌に笑う
+		PRINTFORMW 梦魔们把%ANAME(MASTER)%关进了监狱……
+		;TranslatedMark サキュバス达は%ANAME(MASTER)%を投狱した……
+	ENDIF
+ELSE
+	PRINTFORMW 梦魔慢慢打量著%ANAME(MASTER)%的身体。
+	;TranslatedMark サキュバスは%ANAME(MASTER)%の体をじっくりと眺める。
+	PRINTFORMW 邀请道、不成为我们的眷属、一起做很多舒服的事么？
+	;TranslatedMark 私たちの眷属になって、たくさんイイコトをしない？　と诱ってきた
+	PRINTFORMW 虽然是荒唐的提议，但就算拒绝，也要说服对方接受吧
+	;TranslatedMark とんでもない提案だが、拒否しようと、受け入れるように仕向けてくるのだろう
+	PRINTFORMW 要接受吗？
+	;TranslatedMark 受け入れますか？
+	CALL ASK_YN("接受", "拒绝")
+	IF RESULT == 0
+		PRINTFORMW 反正被做的事是不会改变的。%ANAME(MASTER)%无力地点头答应了
+		;TranslatedMark どうせされることは变わらないのだ。%ANAME(MASTER)%は力なく颔く
+		PRINTFORMW 这样才对嘛、梦魔露出了淫荡的笑容
+		;TranslatedMark そうこなくちゃと、サキュバスは淫荡な笑みを浮かべた
+		PRINTFORMW %ANAME(MASTER)%、转生为梦魔了……
+		;TranslatedMark %ANAME(MASTER)%は、梦魔として生まれ变わっていく……
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(MASTER)%变成了梦魔
+		;TranslatedMark %ANAME(MASTER)%はサキュバスになりました
+		RESETCOLOR
+	ELSE
+		PRINTFORMW 竟然能做到这种事么。当%ANAME(MASTER)%断然拒绝的时候、梦魔露出了吃惊的表情
+		;TranslatedMark そんなことができるか。%ANAME(MASTER)%がきっぱりと拒否すると、サキュバスは惊いた颜をする
+		PRINTFORMW 为什么？　和只知道做舒服的事情的她们、无法拥有同样的价值观
+		;TranslatedMark どうして？　こんなに气持ちいいのにという彼女らとは、价值观を共有できそうもない
+		PRINTFORMW 梦魔们把%ANAME(MASTER)%关进了监狱……
+		;TranslatedMark サキュバス达は%ANAME(MASTER)%を投狱した……
+	ENDIF
+ENDIF
+IF RESULT == 0
+	CALL CHANGE_COUNTRY(MASTER, ARG:0, 1)
+	SETBIT TALENT:MASTER:特殊势力陷落系, 特殊势力_サキュバス
+	CALL PLAYER_FALLEN_TO_SP_COUNTRY(ARG:0)
+	CALL SUCCUBUS_FALLEN_LEAVE_MARK(MASTER)
+
+	RETURN 0
+ELSE
+	CALL CAPTURE(MASTER, ARG:0)
+	RETURN 2
+ENDIF
+
+;--------------------------------------
+;エンディング
+;--------------------------------------
+@SUCCUBUS_ENDING
+
+PRINTFORML 在梦魔们释放的淫气面前，幻想乡的少女与贤者们束手无策
+;TranslatedMark 梦魔达の放つ淫气の前に、幻想乡の少女たちはなすすべもなかった
+PRINTFORML 每个人都屈服于甜蜜的快乐，变成了梦魔
+;TranslatedMark 谁も彼もが甘い快乐の前に屈し、梦魔へと成り果てていった
+PRINTFORMW ……不久，魅魔支配了幻想乡全境
+PRINTFORMW  无尽的快感之中，贤者们都堕落为了公用肉便器
+PRINTFORMW  昔日傲气凌人的大妖，也不顾自身身份，全天在淫乱之中成为了最没有贞操与尊严的，下体没有停止流精液的性奴隶
+PRINTFORMW  梦境的管理者哆来咪也堕落于此，成为了最淫荡的，被万人骑的荡妇
+;TranslatedMark ……やがて、サキュバスは幻想乡全土を支配した
+PRINTFORMW 现在幻想乡变成了巨大的乱交会场，男女们在各处随意的交配着，享受着快乐。
+;TranslatedMark 今や幻想乡は巨大な乱交会场となっており、あちこちで男女がまぐわい、快乐を乐しんでいる
+PRINTFORML 贞操这个概念，在那里已经不复存在了……
+;TranslatedMark 贞操という概念など、そこにはもはや存在していない……
+IF CFLAG:MASTER:所属 == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_サキュバス) && IS_FEMALE(MASTER)
+	PRINTFORMW 
+	PRINTFORML ……其中也有%ANAME(MASTER)%的身影
+	;TranslatedMark ……その中に、%ANAME(MASTER)%の姿もあった
+	PRINTFORMW 穿着淫荡的衣服的%PRONOUN(MASTER)%和其他的少女们在一起，互相交配着。
+	;TranslatedMark 淫らな衣装に身を包んだ%PRONOUN(MASTER)%は、他の少女たちと一绪になり、交わりあっている
+	PRINTFORMW 对现在的%ANAME(MASTER)%来说，只有黏膜互相摩擦的快感才是真实的，其他的都无所谓
+	;TranslatedMark 今の%ANAME(MASTER)%にとっては粘膜のこすれあう快感のみが真实であり、それ以外などどうでもよかった
+	PRINTFORMW 就这样，一直沉浸在快乐的海洋里……
+	;TranslatedMark そうしてずっと、心地よい快乐の海に溺れ续けるのだ……
+	CALL FUCK_SP(MASTER, "欲望, 奉仕, 性技, 性交, 射精, 精爱, 百合, 接吻, 口淫, Ｃ, Ｖ, Ｍ, Ｖ插入, Ｖ性交", "童贞丧失, 处女丧失, 接吻丧失, 口内射精", GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_サキュバス), GET_SPERM_ID("梦魔"), "梦魔的阴茎", "梦魔", "梦魔的膣", "强奸")
+ENDIF
+PRINTFORML 
+PRINTFORMW 少女们淫荡的声音，永远回荡在幻想乡……
+;TranslatedMark 少女达の淫らな声が、いつまでも幻想乡に响き续けていた……

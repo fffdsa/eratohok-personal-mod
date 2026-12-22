@@ -1,0 +1,98 @@
+﻿@KOJO_DAILY_K86_GOODJOB_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K86_GOODJOB_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K86_GOODJOB_DECISION(对象)
+#DIM 对象
+#DIM 白莲
+#DIM 青娥
+
+白莲 = NAME_TO_CHARA("白莲")
+青娥 = NAME_TO_CHARA("青娥")
+
+SIF KDVAR:对象:神子_气にいった
+	RETURN 0
+
+SIF KDVAR:白莲:白莲_白莲からの劝诱 != 2
+	RETURN 0
+
+SIF IS_LOVER(对象) || IS_SLAVE(对象)
+	RETURN 0
+
+SIF CFLAG:青娥:所属 != CFLAG:对象:所属
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K86_GOODJOB_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K86_GOODJOB(对象)
+#DIM 对象
+#DIM 白莲
+#DIM 青娥
+
+白莲 = NAME_TO_CHARA("白莲")
+青娥 = NAME_TO_CHARA("青娥")
+
+CFLAG:对象:面识 = 1
+
+PRINTFORMW 「啊，%ANAME(MASTER)%君，是吗？」
+;TranslatedMark 「ああ、ちょっと君、えー……%ANAME(MASTER)%、だったか？」
+PRINTFORML 在走廊里走着，擦肩而过的时候被%ANAME(对象)%搭话了
+;TranslatedMark 廊下を步いていると、すれ违いざまに%ANAME(对象)%に声をかけられた
+PRINTFORMW 「听说了。听说你拒绝了那个臭和尚的邀请」
+;TranslatedMark 「闻いたよ。あの生臭坊主の诱いを断ったそうじゃないか」
+PRINTFORML %ANAME(MASTER)%因%ANAME(对象)%的话而不知所措
+;TranslatedMark %ANAME(对象)%の言叶に、%ANAME(MASTER)%は面食らう
+PRINTFORMW 臭和尚就是指%ANAME(白莲)%吧。应该谁都不知道见过她……
+;TranslatedMark 生臭坊主というのは%ANAME(白莲)%のことだろう。彼女と会ったことは谁も知らないはずだが……
+PRINTFORMW 「你在吃惊什么？当权者有优秀的"眼光"。我的"眼光"可以穿过墙壁」
+;TranslatedMark 「何を惊いている？　权力者には、优秀な"目"がつきものだ。私の"目"は、壁をすり拔けられるのさ」
+PRINTFORMW 「啊，没必要感到内疚。倒不如说我心情好。因为我把那个破戒僧的鼻子给你露出来了」
+;TranslatedMark 「ああ、后ろめたく思う必要はないよ。むしろ私は气分がいい。あの破戒僧の鼻を明かしてやったんだから」
+PRINTFORMW 「那只老鼠还是狸猫……虽然不知道是谁出的主意，但一定很后悔吧，哈哈！」
+;TranslatedMark 「あの鼠か、狸か……谁の入れ知惠か知らんが、さぞ悔しがったろうなぁ、くくっ！」
+PRINTFORML %ANAME(对象)%抱着肚子，颤抖着肩膀。笑了一会儿，突然恢复了正脸。
+;TranslatedMark %ANAME(对象)%は腹を抱え、肩を震わせる。しばしくっくっと笑ってから、不意に真颜に戻った。
+PRINTFORML 「嘛，就是这么回事。你对我表示忠诚」
+;TranslatedMark 「まぁ、そういうことだ。君は私への忠诚を示した」
+PRINTFORMW 「我喜欢你。我对你的评价更高了。恭喜」
+;TranslatedMark 「君、气に入ったよ。私からの君への评价はより高まった。おめでとう」
+PRINTFORMW 「要说的只有这些。再见」
+;TranslatedMark 「话はそれだけだ。ではな」
+PRINTFORML 只说了这些话，%ANAME(对象)%就离开了
+;TranslatedMark 言うだけ言って、%ANAME(对象)%は立ち去っていった
+PRINTFORMW 好像是意外的收获……
+;TranslatedMark 思わぬ收获になったようだ……
+CALL COLOR_PRINTW(@"%ANAME(对象)%の信赖を得ました", カラー_注意)
+CFLAG:对象:好感度 += 500
+CFLAG:对象:支配度 += 500
+CFLAG:对象:依存度 += 100
+KDVAR:对象:神子_气にいった = 1
+
+RETURN 1

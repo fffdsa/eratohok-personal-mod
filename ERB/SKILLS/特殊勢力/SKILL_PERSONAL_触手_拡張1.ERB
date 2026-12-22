@@ -1,0 +1,106 @@
+﻿
+;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_10201_TROOP_0_EXIST
+RETURN 1
+
+@SKILL_10201_TROOP_0_NAME
+RESULTS = City・Eater
+
+;レベルは1-5まで
+@SKILL_10201_TROOP_0_LEVEL
+RETURN 5
+
+;对象选择
+@SKILL_10201_TROOP_0_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动判定
+@SKILL_10201_TROOP_0_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_10201_TROOP_0_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_10201_TROOP_0_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 战场都市
+#DIM 经济力基准
+对象侧 = !发动侧
+
+IF 发动部队 < 0
+	战场都市 = 发动势力
+	PRINTFORML %ANAME(发动者)%将%GET_RELAYNAME(战场都市)%的居民变成了触手的傀儡！
+
+	经济力基准 = CITY_ECONOMY:战场都市 / 2
+	CITY_ECONOMY:战场都市 -= 经济力基准
+	经济力基准 /= 2
+	CALL INCREASE_SOLDIER(发动势力, 发动部队, 经济力基准, 1)
+ELSE
+	战场都市 = UNIT_POSITION:发动势力:发动部队
+	PRINTFORML %ANAME(发动者)%将%GET_RELAYNAME(战场都市)%的居民变成了触手的傀儡！
+
+	经济力基准 = CITY_ECONOMY:战场都市 / 2
+	CITY_ECONOMY:战场都市 -= 经济力基准
+	经济力基准 /= 2
+	CALL INCREASE_SOLDIER(发动势力, 发动部队, 经济力基准, 1)
+ENDIF
+
+@SKILL_10201_TROOP_0_EXPLANATION
+RESULTS = 将作为战场的都市的一半经济力转化为触手兵。
+
+@SKILL_10201_TROOP_0_NO_LEARN_INIT
+@SKILL_10201_TROOP_0_CANT_LEARN_FROM_SHOP
+@SKILL_10201_TROOP_0_CANT_TELL
+
+
+@SKILL_10201_TROOP_0_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 300

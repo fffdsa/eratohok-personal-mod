@@ -1,0 +1,149 @@
+﻿;-------------------------------------------------
+;特殊区画 01~06 的安装/撤去（通用「设置-撤去」流程）
+;01~06 保留为薄壳，函数名不变；表定义见 特殊区画_定义.ERH
+;-------------------------------------------------
+@Colonial_Office_GOODS_EXECUTED_01
+	CALL GOODS_EXECUTED_通用设置撤去(1)
+	RETURN
+
+@Colonial_Office_GOODS_EXECUTED_02
+	CALL GOODS_EXECUTED_通用设置撤去(2)
+	RETURN
+
+@Colonial_Office_GOODS_EXECUTED_03
+	CALL GOODS_EXECUTED_通用设置撤去(3)
+	RETURN
+
+;触手部屋副管理人：TYPE_GOODS_EXECUTED 第 5 列
+@Colonial_Office_GOODS_EXECUTED_04
+	CALL GOODS_EXECUTED_通用设置撤去(5)
+	RETURN
+
+;精子力发电所：TYPE_GOODS_EXECUTED 第 4 列
+@Colonial_Office_GOODS_EXECUTED_05
+	CALL GOODS_EXECUTED_通用设置撤去(4)
+	RETURN
+
+@Colonial_Office_GOODS_EXECUTED_06
+	CALL GOODS_EXECUTED_通用设置撤去(6)
+	RETURN
+
+;物品号 = TYPE_GOODS_EXECUTED / NAME_AFTER_GOODS_EXECUTED 的纪念品列
+@GOODS_EXECUTED_通用设置撤去(物品号)
+#DIM 物品号
+#DIM 加工元识别ナンバー
+#DIM 连邦ナンバー
+
+$GOODS_EXECUTED_通用_显示
+SELECTCASE 物品号
+CASE 1
+	PRINTL 可以设置・撤去磔刑像
+	;TranslatedMark 磔刑像を设置・撤去できます
+	PRINTL 作为与各势力的态度恶化的交换，获得自国和从属国・永久同盟国的经济增长速度不重复的buff
+	;TranslatedMark 各势力の态度恶化と引换えに自国や从属国・永久同盟国の经济成长スピードに重复しないバフを得ます
+CASE 2
+	PRINTL 可以设置・撤去肉便器
+	;TranslatedMark 肉便器を设置・撤去できます
+	PRINTL 作为与各势力的态度恶化的交换，获得自国和从属国・永久同盟国的兵力增长速度不重复的buff
+	;TranslatedMark 各势力の态度恶化と引换えに自国や从属国・永久同盟国の兵士增加スピードに重复しないバフを得ます
+	PRINTL 但是工厂人员在育儿状态或是小孩的场合、会获得部队疲劳度回复量不重复的buff
+	;TranslatedMark ただし加工元が育儿中の子供の场合の效果は、部队疲劳度回复量への重复しないバフとなります
+CASE 3
+	PRINTL 可以设置・撤去性奴隶
+	;TranslatedMark 性奴隶を设置・撤去できます
+	PRINTL 作为与各势力的态度恶化的交换，获得自国和从属国・永久同盟国的部队疲劳度回复量增长速度不重复的buff
+	;TranslatedMark 各势力の态度恶化と引换えに自国や从属国・永久同盟国の部队疲劳度回复量に重复しないバフを得ます
+CASE 4
+	;精子力发电所
+	FOR LOCAL:0, 0, MAX_COUNTRY
+		FOR LOCAL:1, 0, MAX_COUNTRY
+			IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+				连邦ナンバー = LOCAL:0
+				BREAK
+			ENDIF
+		NEXT
+	NEXT
+	PRINTL 可以启动精子力发电厂
+	;TranslatedMark 精子力发电所を稼动することができます
+	PRINTL 作为与各势力的态度恶化的交换，自国和从属国・永久同盟国获得国库资金
+	;TranslatedMark 各势力の态度恶化と引换えに自国や从属国・永久同盟国は国库资金を得らます
+	PRINTFORML 而且可以取得特殊资源「高浓度精力」　现在的高浓度精力量[{RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:2}]
+	;TranslatedMark さらに特殊资源も得ます　现在の高浓度精力量[{RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:2}]
+	PRINTL 但是工厂人员是育儿状态或是小孩的场合、得到的国库资金量会减少、并且无法取得特殊资源
+	;TranslatedMark ただし加工元が育儿中の子供の场合、得られる国库资金量は低减し、特殊资源は得られません
+CASE 5
+	PRINTL 让触手房的副管理员工作
+	;TranslatedMark 触手部屋副管理人を动かせることができます
+	PRINTL 获得研究点
+	;TranslatedMark 研究ポイントを得ます
+	PRINTL 但是工厂人员是育儿状态或是小孩的场合，效果会降低
+	;TranslatedMark ただし加工元が育儿中の子供の场合、效果が低减します
+CASE 6
+	;テンタクル・ビーコン
+	FOR LOCAL:0, 0, MAX_COUNTRY
+		FOR LOCAL:1, 0, MAX_COUNTRY
+			IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+				连邦ナンバー = LOCAL:0
+				BREAK
+			ENDIF
+		NEXT
+	NEXT
+	PRINTL 可以启动触手・信标
+	;TranslatedMark テンタクル・ビーコンを稼动することができます
+	PRINTFORML 作为与各势力的态度恶化的交换可以获得特殊资源「触手能量」　现在的触手能量[{RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:3}]
+	;TranslatedMark 各势力の态度恶化と引换えに特殊资源を得ます　现在の触手エネルギー量[{RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:3}]
+ENDSELECT
+CALL SINGLE_DRAWLINE
+
+FOR 加工元识别ナンバー, 0, 999
+	IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:物品号:0 == 1 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:物品号:1 == 1
+		SETCOLOR カラー_绿
+		PRINTBUTTON @"{加工元识别ナンバー}[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:物品号%]", 加工元识别ナンバー
+		RESETCOLOR
+		PRINTL
+	ELSEIF TYPE_GOODS_EXECUTED:加工元识别ナンバー:物品号:0 == 2 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:物品号:1 == 2
+		PRINTBUTTON @"{加工元识别ナンバー}[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:物品号%]", 加工元识别ナンバー
+		SETCOLOR カラー_注意
+		PRINTL [使用中]
+		RESETCOLOR
+	ELSEIF TYPE_GOODS_EXECUTED:加工元识别ナンバー:物品号:1 >= 3
+		SETCOLOR カラー_灰色
+		PRINTFORM {加工元识别ナンバー}[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:物品号%]
+		SETCOLOR カラー_警告
+		PRINTL [不能使用]
+		;TranslatedMark [使用できません]
+		RESETCOLOR
+	ENDIF
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "999[取消]", 999
+;TranslatedMark 999[戻る]
+PRINTL
+
+REDRAW 0
+
+$GOODS_EXECUTED_通用_输入
+INPUT
+
+IF RESULT == 999
+	REDRAW 1
+	RETURN
+
+ELSEIF TYPE_GOODS_EXECUTED:RESULT:物品号:0 == 1
+	TYPE_GOODS_EXECUTED:RESULT:物品号:0 = 2
+ELSEIF TYPE_GOODS_EXECUTED:RESULT:物品号:1 == 1
+	TYPE_GOODS_EXECUTED:RESULT:物品号:1 = 2
+ELSEIF TYPE_GOODS_EXECUTED:RESULT:物品号:0 == 2
+	TYPE_GOODS_EXECUTED:RESULT:物品号:0 = 1
+ELSEIF TYPE_GOODS_EXECUTED:RESULT:物品号:1 == 2
+	TYPE_GOODS_EXECUTED:RESULT:物品号:1 = 1
+ELSE
+	CLEARLINE 1
+	GOTO GOODS_EXECUTED_通用_输入
+ENDIF
+GOTO GOODS_EXECUTED_通用_显示
+
+;-------------------------------------------------
+;战略フェイズ终了时の「特殊区画」の处理
+;-------------------------------------------------

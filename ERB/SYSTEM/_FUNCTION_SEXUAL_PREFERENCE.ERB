@@ -1,0 +1,25 @@
+﻿;--------------------------------
+;性的嗜好の变化(开始)
+;--------------------------------
+@CHECK_SEXUAL_PREFERENCE(对象)
+#DIM 对象
+#DIM 嗜好数
+VARSET 嗜好数
+
+FOR LOCAL, 0, VARSIZE("SEXUAL_PREFERENCE_EXP")
+	SIF GETBIT(SEXUAL_PREFERENCE:对象:0, LOCAL)
+		嗜好数 ++
+NEXT
+
+FOR LOCAL, 0, VARSIZE("SEXUAL_PREFERENCE_EXP")
+	;嗜好获得に必要な最低经验值は100。ただし嗜好をふたつ获得するごとに50ふえていく
+	IF !GETBIT(SEXUAL_PREFERENCE:对象:0, LOCAL) && SEXUAL_PREFERENCE_EXP:对象:LOCAL > 100 + 嗜好数 / 2 * 50
+		PRINTFORML %ANAME(对象)%的样子很奇怪……
+		;TranslatedMark %ANAME(对象)%の样子がおかしい……
+		CALL COLOR_PRINTW(@"%ANAME(对象)%在经过各种各样的性经验后，好像有了", GETDEFCOLOR(), @"<%SEXUAL_PREFERENCE_STR:LOCAL%>", カラー_ピンク, "的感觉……", GETDEFCOLOR())
+		SETBIT SEXUAL_PREFERENCE:对象:0, LOCAL
+		;嗜好数1->2みたいな变动をしたときのために嗜好数を增やす
+		;一度に复数个取得可能な状态になることはまずないと思われるが、仕样としてはこうするのが正しいので
+		嗜好数 ++
+	ENDIF
+NEXT

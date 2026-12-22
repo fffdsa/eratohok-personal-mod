@@ -1,0 +1,119 @@
+﻿@KOJO_DAILY_K80_PENANCE_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K80_PENANCE_RATE(对象)
+#DIM 对象
+RETURN 50
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K80_PENANCE_DECISION(对象)
+#DIM 对象
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K80_PENANCE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K80_PENANCE(对象)
+#DIM 对象
+
+SELECTCASE IFRAND("0, 1, 2, 3", 1, "4", ABL:对象:欲望 > 3 && HAS_PENIS(MASTER))
+	CASE 0
+		PRINTFORMW 今日果然很寒冷、外面还下着雪……
+		PRINTFORMW 正当打算休休闲闲地呆在据点时、见到%ANAME(对象)%在被炉里轻松地休息
+		;SHOW_IMAGE ai_k80_e1_1
+		CALL SHOW_IMAGE("ai_k80_e1_1", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「啊啊、%ANAME(MASTER)%。正好、过来这边」
+		PRINTFORMW 「我现在、正在进行一种叫暑苦行的修行。透过忍耐炎热、来磨练自己」
+		PRINTFORMW 「每日都是修行、仙道的日子就是那么艰辛……亦因为这样我无法离开这里、所以请帮我拿橘子过来」
+		PRINTFORMW 「喂快点快点！　进行暑苦行的话不能没有橘子的！」
+		PRINTFORMW ……就这样被%ANAME(对象)%当成跑腿使唤了……
+		CALL PRINT_ADD_EXP(对象, "武斗经验值",30, 1)
+		CALL TRAIN_AUTO_ABLUP(对象)
+
+	CASE 1
+		PRINTFORMW 今日好热。能看见阳气升腾……
+		PRINTFORMW 正当打算休休闲闲地呆在据点时、看见%ANAME(对象)%用水桶向自己泼水
+		PRINTFORMW 「啊啊、%ANAME(MASTER)%。正好、过来这边」
+		PRINTFORMW 「我现在、正在进行一种叫寒苦行的修行。透过忍耐严寒、来磨练自己」
+		PRINTFORMW 「每日都是修行、仙道的日子就是那么艰辛……另外、午餐吃素面就好」
+		PRINTFORMW 「别忘记素面要有生姜和大葱！　一定不要忘记呀！」
+		PRINTFORMW ……就这样被%ANAME(对象)%当成跑腿使唤了……
+		CALL PRINT_ADD_EXP(对象, "知略经验值",30, 1)
+		CALL TRAIN_AUTO_ABLUP(对象)
+	CASE 2
+		PRINTFORMW 「%ANAME(MASTER)%、一起来苦行吧」
+		PRINTFORMW 偶然遇到%ANAME(对象)%时、她就这么说了……
+		;SHOW_IMAGE ai_k80_e1_2
+		CALL SHOW_IMAGE("ai_k80_e1_2", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORM 「人里开了新的甜品店了。听说尤其是
+		SELECTCASE RAND:6
+			CASE 0
+				PRINT 团子
+			CASE 1
+				PRINT 馅蜜
+			CASE 2
+				PRINT 蕨饼
+			CASE 3
+				PRINT 雪糕
+			CASE 4
+				PRINT 蛋糕
+			CASE 5
+				PRINT 芭菲
+		ENDSELECT
+		PRINTFORMW 非常有人气啊」
+		PRINTFORMW 「尽情吃喜欢的食物、再回头审视自己的食欲、这就是食苦行」
+		PRINTFORMW 「所以就出发吧！　因为那家店很有人气所以应该大排长龙了！　快！」
+		CALL PRINT_ADD_EXP(对象, "料理经验值",30, 1)
+		CALL TRAIN_AUTO_ABLUP(对象)
+	CASE 3
+		PRINTFORMW %ANAME(对象)%正在睡午觉……
+		PRINTFORMW 那么空闲的话就过来锻炼吧、%PRONOUN(对象)%听到后就非常愤慨了
+		PRINTFORMW 「你说我空闲！？　怎么看我都正在修练好吗！」
+		PRINTFORMW 「听好了、这是寝苦行、先满足自己的懒惰之心、然后再回头审视自己懒惰的苦行！」
+		PRINTFORMW 「因此、我现在非常忙哦……说起来能不能帮我随便准备什么食物吗。我肚子饿了」
+		PRINTFORMW 被%ANAME(对象)%当成跑腿使唤了……
+		CALL PRINT_ADD_EXP(对象, "政治经验值",30, 1)
+		CALL TRAIN_AUTO_ABLUP(对象)
+	CASE 4
+		PRINTFORMW 深夜、%ANAME(对象)%来访你的房间了
+		PRINTFORMW 「%ANAME(MASTER)%、到修行的时间了……来吧」
+		PRINTFORMW 语毕、%PRONOUN(对象)%将身体贴近%ANAME(MASTER)%、敞开自己的衣服……
+		;SHOW_IMAGE ai_k80_e1_3
+		CALL SHOW_IMAGE("ai_k80_e1_3", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「这是房中术、透过吸取他人精气来活化自己精气的秘术、是修行。没错、这是修行」
+		PRINTFORMW 「所以、一定要、认真地做、……来吧……♥」
+		PRINTFORMW 带着迷荡的表情、%PRONOUN(对象)%捉着%ANAME(MASTER)%的手、放到自己的阴部
+		PRINTFORMW 一整晚、与%ANAME(对象)%交合了……
+		CALL FUCK(对象, "Ｃ, Ｂ, Ｖ, Ｍ, 欲望, 奉仕, 性技, 性交, 精爱. Ｖ性交", "处女丧失, 接吻丧失, 膣内射精", GET_ID(MASTER), @"%ANAME(MASTER)%的肉棒", ANAME(MASTER), "", "和奸")
+		CALL FUCK(MASTER, "Ｃ, 欲望, 性技, 性交, 射精, Ｖ插入", "童贞丧失", GET_SPERM_ID("不明"), "", "", @"%ANAME(对象)%的膣穴", "和奸")
+ENDSELECT
+
+
+
+RETURN 1
+

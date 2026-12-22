@@ -1,0 +1,1142 @@
+﻿
+
+;-------------------------------------------------
+;「族长会议」の名称
+;-------------------------------------------------
+@SHOP_SLG_NAME44
+IF CHANGE_Government_GOBLIN:1 == 2
+	RESULTS:0 '= "评议会"
+	;TranslatedMark 评议会
+ELSE
+	RESULTS:0 '= "族长会议"
+	;TranslatedMark 族长会议
+ENDIF
+
+;-------------------------------------------------
+;「族长会议」の选择可否
+;-------------------------------------------------
+@SHOP_SLG_CHECK44
+SIF FLAG:クリアフラグ
+	RETURN 0
+SIF FLAG:观战モード
+	RETURN 0
+SIF CFLAG:MASTER:所属 == 0
+	RETURN 0
+SIF CHANGE_Government_GOBLIN:0 > 0 && CFLAG:MASTER:所属 == CHANGE_Government_GOBLIN:0 && CHANGE_Government_GOBLIN:1 == 2
+	RETURN 1
+SIF CFLAG:MASTER:所属 != GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「族长会议」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_SLG_EVENTBUY44
+CALL QuriltaiGOBLIN
+RETURN 1
+
+;-------------------------------------------------
+;「族长会议」本体
+;-------------------------------------------------
+@QuriltaiGOBLIN
+#DIM 自势力
+#DIM 君主
+#DIM 部队编成可能フラグ
+#DIM 部队编成ナンバー
+#DIM 残り任期
+#DIM プレイヤー加算
+#DIM 最终支持率, 999
+#DIM 支持率暂定トップ
+#DIM 支持率トップ
+#DIM 应援对象
+#DIM 要请对象
+#DIM FIRST_LINE
+
+CALL SET_GOBLIN_Approval_rate
+
+自势力 = CFLAG:MASTER:所属
+君主 = GET_COUNTRY_BOSS(自势力)
+残り任期 = 3 - (DAY % 3)
+SIF 残り任期 == 3
+	残り任期 = 0
+
+プレイヤー加算 = 0
+FOR 要请对象, 0, CHARANUM
+	SIF CFLAG:要请对象:所属 == CFLAG:MASTER:所属 && CFLAG:要请对象:捕虏先 != CFLAG:要请对象:所属 && 要请对象 != MASTER && 他の士官を应援:要请对象:0 && 他の士官应援对象:要请对象:0 == MASTER
+		プレイヤー加算 += ゴブリン支持率:要请对象:0
+NEXT
+
+最终支持率:MASTER = ゴブリン支持率:MASTER:0 + プレイヤー加算
+FOR LOCAL, 0, CHARANUM
+	IF CFLAG:LOCAL:所属 == CFLAG:MASTER:所属 && CFLAG:LOCAL:捕虏先 != CFLAG:LOCAL:所属 && LOCAL != MASTER
+		最终支持率:LOCAL = ゴブリン支持率:LOCAL:0
+		SIF 他の士官を应援:MASTER:0 && 他の士官应援对象:MASTER:0 == LOCAL
+			最终支持率:LOCAL += 最终支持率:MASTER
+	ELSEIF LOCAL != MASTER
+		最终支持率:LOCAL = 0
+	ENDIF
+NEXT
+
+支持率暂定トップ = -1
+支持率トップ = -1
+FOR LOCAL, 0, CHARANUM
+	IF CFLAG:LOCAL:所属 == CFLAG:MASTER:所属 && CFLAG:LOCAL:捕虏先 != CFLAG:LOCAL:所属
+		IF 支持率暂定トップ < 0
+			支持率暂定トップ = LOCAL
+		ELSEIF 最终支持率:LOCAL > 最终支持率:支持率暂定トップ
+			支持率暂定トップ = LOCAL
+		ENDIF
+	ENDIF
+NEXT
+支持率トップ = 支持率暂定トップ
+
+IF CHANGE_Government_GOBLIN:1 == 2
+	部队编成可能フラグ = 0
+	部队编成ナンバー = 0
+	FOR LOCAL:0, 0, MAX_UNIT
+		IF UNIT_SOLDIER:自势力:(LOCAL:0) <= 0
+			部队编成可能フラグ = 1
+			部队编成ナンバー = LOCAL:0
+			BREAK
+		ENDIF
+	NEXT
+ENDIF
+
+FIRST_LINE = LINECOUNT
+
+CALL SINGLE_DRAWLINE
+IF CHANGE_Government_GOBLIN:1 == 2
+	PRINTL ★评议会
+	;TranslatedMark ★评议会
+ELSE
+	PRINTL ★族长会议
+	;TranslatedMark ★族长会议
+ENDIF
+PRINTL 　管理内政
+;TranslatedMark 内政を管理します
+CALL SINGLE_DRAWLINE
+
+PRINT 现在的
+;TranslatedMark 现在の
+IF CHANGE_Government_GOBLIN:1 == 2
+	PRINT 议长
+	;TranslatedMark 议长
+ELSE
+	PRINTL 族长
+	;TranslatedMark 族长
+ENDIF
+PRINTFORM [ %ANAME(君主)% ] 支持率[ {ゴブリン支持率:君主:0} ]
+SIF  他の士官を应援:MASTER:0 && 他の士官应援对象:MASTER:0 == 君主
+	PRINTFORM ＋ 加算[ {ゴブリン支持率:MASTER:0 + プレイヤー加算} ]
+IF CHANGE_Government_GOBLIN:1 == 1
+	PRINTFORM 任期[ 终身 ]
+	;TranslatedMark 任期[ 终身 ]
+ELSE
+	PRINTFORM 任期还有[ {残り任期} ]个回合
+	;TranslatedMark 任期あと[ {残り任期} ]ターン
+ENDIF
+
+IF CHANGE_Government_GOBLIN:1 == 2
+	PRINTFORML 集权性[ 分权体制 ]
+	;TranslatedMark 集权性[ 分权体制 ]
+ELSEIF CHANGE_Government_GOBLIN:1 == 1
+	PRINTFORML 集权性[ 中央集权 ]
+	;TranslatedMark 集权性[ 中央集权 ]
+ELSE
+	PRINTFORML 集权性[ {Centralization_power_GOBLIN} ]
+	;TranslatedMark 集权性[ {Centralization_power_GOBLIN} ]
+ENDIF
+
+PRINTFORM 支持率トップ[ %ANAME(支持率トップ)% ] 支持率[ {ゴブリン支持率:支持率トップ:0} ]
+IF 他の士官を应援:MASTER:0 && 他の士官应援对象:MASTER:0 == 支持率トップ
+	PRINTFORML ＋ 加算[ {最终支持率:MASTER} ]
+ELSE
+	PRINTL
+ENDIF
+
+SIF 君主 != MASTER
+	PRINTFORM 你的支持率[ {ゴブリン支持率:MASTER:0} ] ＋ 加算[ {プレイヤー加算} ]
+	;TranslatedMark あなたの支持率[ {ゴブリン支持率:MASTER:0} ] ＋ 加算[ {プレイヤー加算} ]
+
+IF 他の士官を应援:MASTER:0
+	PRINTFORML 支持[ %ANAME(他の士官应援对象:MASTER:0)% ]中
+	;TranslatedMark [ %ANAME(他の士官应援对象:MASTER:0)% ]を应援している
+ELSE
+	PRINTFORML
+ENDIF
+
+PRINTL
+IF !STATUE_GOBLIN_COUNCIL:0
+	PRINTBUTTON "[1] 公众便器的管理", 1
+	;TranslatedMark [1] 公众便器を管理する
+	PRINTL
+ENDIF
+PRINTBUTTON "[2] 支持其他士官", 2
+;TranslatedMark [2] 他の士官を应援する
+PRINTL
+PRINTBUTTON "[3] 请求其他士官支持", 3
+;TranslatedMark [3] 他の士官に应援してもらう
+PRINTL
+PRINTBUTTON "[4] 绑架其他势力的俘虏", 4
+;TranslatedMark [4] 他势力の捕虏を拉致する
+PRINTL
+IF CHANGE_Government_GOBLIN:1 == 2 && MONEY:(CFLAG:MASTER:所属) >= 5000 && 部队编成可能フラグ == 1 && DAY >= SLG_PP:1
+	PRINTBUTTON "[6] 煽动起义(国库10000消费)", 6
+	;TranslatedMark [6] 蜂起を扇动する(国库10000消费)
+	PRINTL
+ELSEIF CHANGE_Government_GOBLIN:1 != 2
+	PRINTBUTTON "[5] 出去掠夺", 5
+	;TranslatedMark [5] 略夺に出かける
+	PRINTL
+ENDIF
+
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "1000[取消]", 1000
+;TranslatedMark 1000[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 1000
+	REDRAW 1
+	RETURN
+
+ELSEIF RESULT == 1 && !STATUE_GOBLIN_COUNCIL:0
+	CALL QuriltaiGOBLIN_MANAGE_PublicLavatory
+ELSEIF RESULT == 2
+	CALL QuriltaiGOBLIN_SUPPORT_other
+ELSEIF RESULT == 3
+	CALL QuriltaiGOBLIN_SUPPORT_ME
+ELSEIF RESULT == 4
+	CALL QuriltaiGOBLIN_Abduction
+ELSEIF RESULT == 5 && CHANGE_Government_GOBLIN:1 != 2
+	CALL QuriltaiGOBLIN_GOTO_Predatoriness
+ELSEIF RESULT == 6 && CHANGE_Government_GOBLIN:1 == 2 && MONEY:(CFLAG:MASTER:所属) >= 10000 && 部队编成可能フラグ == 1 && DAY >= SLG_PP:1
+	CALL QuriltaiGOBLIN_Agitation(部队编成ナンバー)
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+CLEARLINE LINECOUNT - FIRST_LINE
+RESTART
+
+;-------------------------------------------------
+;「族长会议」公众便器を管理する
+;-------------------------------------------------
+@QuriltaiGOBLIN_MANAGE_PublicLavatory
+#DIM 性奴隶
+#DIMS 名前
+#DIM FIRST_LINE
+#DIM 残り陷落ターン
+#DIM 情报表示キャラ
+FIRST_LINE = LINECOUNT
+
+;SHOW_INFOの初期画面を基本情报にする
+FLAG:能力表示モード = 0
+
+CALL SINGLE_DRAWLINE
+PRINTL 公众便器的管理
+;TranslatedMark 公众便器を管理します
+CALL SINGLE_DRAWLINE
+
+FOR 性奴隶, 0, CHARANUM
+	CALL CHANGE_GOBLIN_subject(性奴隶)
+	IF ホフゴブリンに监禁:性奴隶:0 >= 1
+		残り陷落ターン = TRAIN_FALLEN_TERM:3 - (CFLAG:性奴隶:所属 == CFLAG:MASTER:所属)
+		IF STRLENS(姓名_显示(性奴隶)) >= MAX_CHARANAME_LENGTH
+			名前 = %SNAME(性奴隶)%
+		ELSE
+			名前 = %姓名_显示(性奴隶)%
+		ENDIF
+		CALL PRINTBUTTON_CENTER(@"[%名前, MAX_CHARANAME_LENGTH, LEFT%]", 性奴隶, 0)
+		CALL PRINT_SEX(性奴隶, 1, 0, 2)
+		PRINT
+		PRINTBUTTON "[能力]", 性奴隶 + 2000
+		PRINT
+		SELECTCASE ホフゴブリンに监禁:性奴隶:0
+			CASE 1
+				PRINTFORM [ 待　　机 ]
+				;TranslatedMark [ 待　　机 ]
+			CASE 2
+				PRINT [
+				SETCOLOR カラー_绿
+				PRINTFORM  公众便器
+				;TranslatedMark 公众便器
+				RESETCOLOR
+				PRINT ]
+		ENDSELECT
+		IF GETBIT(TALENT:性奴隶:特殊势力陷落系, 特殊势力_ホフゴブリン)
+			SETCOLOR カラー_选择中
+			PRINTFORML 　已陷落
+			;TranslatedMark 陷落济
+		ELSEIF SP_TRAIN_COUNT:性奴隶:特殊势力_ホフゴブリン >= 残り陷落ターン - 1
+			PRINTFORML 　马上陷落
+			;TranslatedMark まもなく陷落
+		ELSEIF SP_TRAIN_COUNT:性奴隶:特殊势力_ホフゴブリン >= 残り陷落ターン - 2
+			SETCOLOR カラー_选择不可
+			PRINTFORML 　即将陷落
+			;TranslatedMark もうすぐ陷落
+		ELSE
+			PRINTL
+		ENDIF
+	ENDIF
+	RESETCOLOR
+NEXT
+PRINTL
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[ 600][统一　运用终止]", 600
+;TranslatedMark [ 600][一括　运用中止]
+PRINTL
+PRINTBUTTON "[ 700][统一　运用开始]", 700
+;TranslatedMark [ 700][一括　运用开始]
+PRINTL
+PRINTBUTTON "[1000][　　　取消]", 1000
+;TranslatedMark [1000][　　　戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 1000
+	REDRAW 1
+	RETURN
+ELSEIF RESULT == 600
+	FOR 性奴隶, 0, CHARANUM
+		IF ホフゴブリンに监禁:性奴隶:0 == 2
+			ホフゴブリンに监禁:性奴隶:0 = 1
+		ENDIF
+	NEXT
+ELSEIF RESULT == 700
+	FOR 性奴隶, 0, CHARANUM
+		IF ホフゴブリンに监禁:性奴隶:0 == 1
+			ホフゴブリンに监禁:性奴隶:0 = 2
+		ENDIF
+	NEXT
+ELSEIF RESULT >= 2000
+	情报表示キャラ = RESULT - 2000
+	;对象キャラの情报を表示
+	CALL SINGLE_DRAWLINE
+	CALL SHOW_INFO(情报表示キャラ)
+	CALL SINGLE_DRAWLINE
+	WAIT
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RESTART
+ELSEIF ホフゴブリンに监禁:RESULT:0 == 1
+	ホフゴブリンに监禁:RESULT:0 = 2
+ELSEIF ホフゴブリンに监禁:RESULT:0 == 2
+	ホフゴブリンに监禁:RESULT:0 = 1
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+CLEARLINE LINECOUNT - FIRST_LINE
+RESTART
+
+;-------------------------------------------------
+;「族长会议」他の士官を应援する
+;-------------------------------------------------
+@QuriltaiGOBLIN_SUPPORT_other
+#DIM 应援对象
+#DIM 要请对象
+#DIMS 名前
+#DIM 支持率加算
+#DIM FIRST_LINE
+FIRST_LINE = LINECOUNT
+
+支持率加算 = 0
+FOR 要请对象, 0, CHARANUM
+	SIF CFLAG:要请对象:所属 == CFLAG:MASTER:所属 && CFLAG:要请对象:捕虏先 != CFLAG:要请对象:所属 && 要请对象 != MASTER && 他の士官を应援:要请对象:0 && 他の士官应援对象:要请对象:0 == MASTER
+		支持率加算 += ゴブリン支持率:要请对象:0
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTL 支持其他士官
+;TranslatedMark 他の士官を应援します
+PRINT 现在的支持对象
+;TranslatedMark 现在の应援对象
+IF !他の士官を应援:MASTER:0
+	PRINTL [ 无 ]
+	;TranslatedMark [ なし ]
+ELSE
+	PRINTFORML [ %ANAME(他の士官应援对象:MASTER:0)% ] 支持率[ {ゴブリン支持率:(他の士官应援对象:MASTER:0):0} ] ＋加算 [ {ゴブリン支持率:MASTER:0} ] ＋ 加算[ {支持率加算} ]
+ENDIF
+PRINTFORML 你的支持率[ {ゴブリン支持率:MASTER:0} ] ＋ 加算[ {支持率加算} ]
+;TranslatedMark あなたの支持率[ {ゴブリン支持率:MASTER:0} ] ＋ 加算[ {支持率加算} ]
+CALL SINGLE_DRAWLINE
+
+FOR 应援对象, 0, CHARANUM
+	IF CFLAG:应援对象:所属 == CFLAG:MASTER:所属 && CFLAG:应援对象:捕虏先 != CFLAG:应援对象:所属 && 应援对象 != MASTER
+		IF STRLENS(姓名_显示(应援对象)) >= MAX_CHARANAME_LENGTH
+			名前 = %SNAME(应援对象)%
+		ELSE
+			名前 = %姓名_显示(应援对象)%
+		ENDIF
+		IF 他の士官を应援:MASTER:0 && 应援对象 == 他の士官应援对象:MASTER:0
+			CALL PRINTBUTTON_CENTER(@"[%名前, MAX_CHARANAME_LENGTH, LEFT%]", 应援对象, 0, 0)
+		ELSE
+			CALL PRINTBUTTON_CENTER(@"[%名前, MAX_CHARANAME_LENGTH, LEFT%]", 应援对象, 0)
+		ENDIF
+		PRINTFORM  支持率[ {ゴブリン支持率:应援对象:0} ]
+		PRINTL
+	ELSEIF 应援对象 == 他の士官应援对象:MASTER:0
+		他の士官を应援:MASTER:0 = 0
+		他の士官应援对象:MASTER:0 = 0
+	ENDIF
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[ 900][支持终止]", 900
+;TranslatedMark [ 900][应援中止]
+PRINTL
+PRINTBUTTON "[1000][　　取消]", 1000
+;TranslatedMark [1000][　　戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 1000
+	REDRAW 1
+	RETURN
+ELSEIF RESULT == 900
+	他の士官を应援:MASTER:0 = 0
+	他の士官应援对象:MASTER:0 = 0
+ELSEIF CFLAG:RESULT:所属 == CFLAG:MASTER:所属 && CFLAG:RESULT:捕虏先 != CFLAG:RESULT:所属
+	他の士官を应援:MASTER:0 = 1
+	他の士官应援对象:MASTER:0 = RESULT
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+CLEARLINE LINECOUNT - FIRST_LINE
+RESTART
+
+;-------------------------------------------------
+;「族长会议」他の士官に应援してもらう
+;-------------------------------------------------
+@QuriltaiGOBLIN_SUPPORT_ME
+#DIM 要请对象
+#DIMS 名前
+#DIM 支持率加算
+#DIM FIRST_LINE
+FIRST_LINE = LINECOUNT
+
+支持率加算 = 0
+FOR 要请对象, 0, CHARANUM
+	SIF CFLAG:要请对象:所属 == CFLAG:MASTER:所属 && CFLAG:要请对象:捕虏先 != CFLAG:要请对象:所属 && 要请对象 != MASTER && 他の士官を应援:要请对象:0 && 他の士官应援对象:要请对象:0 == MASTER
+		支持率加算 += ゴブリン支持率:要请对象:0
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTL 请求其他士官支持
+;TranslatedMark 他の士官に应援してもらいます
+PRINTFORML 你的支持率[ {ゴブリン支持率:MASTER:0} ] ＋ 加算[ {支持率加算} ]
+;TranslatedMark あなたの支持率[ {ゴブリン支持率:MASTER:0} ] ＋ 加算[ {支持率加算} ]
+CALL SINGLE_DRAWLINE
+
+FOR 要请对象, 0, CHARANUM
+	IF CFLAG:要请对象:所属 == CFLAG:MASTER:所属 && CFLAG:要请对象:捕虏先 != CFLAG:要请对象:所属 && 要请对象 != MASTER && (IS_FALLEN(要请对象) || TALENT:要请对象:亲友)
+		IF STRLENS(姓名_显示(要请对象)) >= MAX_CHARANAME_LENGTH
+			名前 = %SNAME(要请对象)%
+		ELSE
+			名前 = %姓名_显示(要请对象)%
+		ENDIF
+		CALL PRINTBUTTON_CENTER(@"[%名前, MAX_CHARANAME_LENGTH, LEFT%]", 要请对象, 0)
+		IF 他の士官を应援:要请对象:0 && MASTER == 他の士官应援对象:要请对象:0
+			PRINTL [ 支持中 ]
+			;TranslatedMark [ 应援中 ]
+		ELSE
+			PRINTL
+		ENDIF
+	ELSEIF MASTER == 他の士官应援对象:要请对象:0
+		他の士官を应援:要请对象:0 = 0
+		他の士官应援对象:要请对象:0 = 0
+	ENDIF
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[ 800][统一终止]", 800
+;TranslatedMark [ 800][一括中止]
+PRINTL
+PRINTBUTTON "[ 900][统一支持]", 900
+;TranslatedMark [ 900][一括应援]
+PRINTL
+PRINTBUTTON "[1000][　　取消]", 1000
+;TranslatedMark [1000][　　戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 1000
+	REDRAW 1
+	RETURN
+ELSEIF RESULT == 800
+	FOR 要请对象, 0, CHARANUM
+		IF CFLAG:要请对象:所属 == CFLAG:MASTER:所属 && CFLAG:要请对象:捕虏先 != CFLAG:要请对象:所属 && 要请对象 != MASTER && 他の士官を应援:要请对象:0 && 他の士官应援对象:要请对象:0 == MASTER
+			他の士官を应援:要请对象:0 = 0
+			他の士官应援对象:要请对象:0 = 0
+		ENDIF
+	NEXT
+ELSEIF RESULT == 900
+	FOR 要请对象, 0, CHARANUM
+		IF CFLAG:要请对象:所属 == CFLAG:MASTER:所属 && CFLAG:要请对象:捕虏先 != CFLAG:要请对象:所属 && 要请对象 != MASTER && (IS_FALLEN(要请对象) || TALENT:要请对象:亲友)
+			他の士官を应援:要请对象:0 = 1
+			他の士官应援对象:要请对象:0 = MASTER
+		ENDIF
+	NEXT
+ELSEIF CFLAG:RESULT:所属 == CFLAG:MASTER:所属 && CFLAG:RESULT:捕虏先 != CFLAG:RESULT:所属 && RESULT != MASTER && (IS_FALLEN(RESULT) || TALENT:RESULT:亲友)
+	IF MASTER == 他の士官应援对象:RESULT:0 && 他の士官を应援:RESULT:0 == 1
+		他の士官を应援:RESULT:0 = 0
+		他の士官应援对象:RESULT:0 = 0
+	ELSE
+		他の士官を应援:RESULT:0 = 1
+		他の士官应援对象:RESULT:0 = MASTER
+	ENDIF
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+CLEARLINE LINECOUNT - FIRST_LINE
+RESTART
+
+;-------------------------------------------------
+;「族长会议」略夺に出かける
+;-------------------------------------------------
+@QuriltaiGOBLIN_GOTO_Predatoriness
+#DIM FIRST_LINE, 2
+#DIM 略夺对象势力
+#DIM 略夺对象势力名
+#DIM 略夺对象都市
+
+FIRST_LINE:0 = LINECOUNT
+
+略夺对象势力 = Destination_Predatoriness_GOBLIN:0
+略夺对象势力名 = GET_COUNTRY_BOSS(略夺对象势力)
+略夺对象都市 = Destination_Predatoriness_GOBLIN:1
+
+CALL SINGLE_DRAWLINE
+PRINTL 出去掠夺
+;TranslatedMark 略夺に出かけます
+CALL SINGLE_DRAWLINE
+
+PRINTFORML 掠夺兵数[ {SOLDIER_Predatoriness_GOBLIN} ]
+;TranslatedMark 略夺兵数[ {SOLDIER_Predatoriness_GOBLIN} ]
+PRINT 目的地
+;TranslatedMark 行先
+IF !略夺对象势力 || !IS_COUNTRY(略夺对象势力)
+	PRINTFORML [ 无 ]
+	;TranslatedMark [ なし ]
+ELSE
+	PRINTFORML [ %ANAME(略夺对象势力名)% ]势力 [ %CITY_NAME:略夺对象都市% ]
+	;TranslatedMark [ %ANAME(略夺对象势力名)% ]势力 [ %CITY_NAME:略夺对象都市% ]
+ENDIF
+PRINTL
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[1][掠夺兵数的设定]", 1
+;TranslatedMark [1][略夺兵数の设定]
+PRINTL
+PRINTBUTTON "[2][　掠夺兵的解散]", 2
+;TranslatedMark [2][　略夺兵の解散]
+PRINTL
+IF SOLDIER_Predatoriness_GOBLIN > 0
+	PRINTBUTTON "[3][　掠夺的目的地]", 3
+	;TranslatedMark [3][　　略夺の行先]
+	PRINTL
+ENDIF
+PRINTBUTTON "[10][　　　　　取消]", 10
+;TranslatedMark [10][　　　　　戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 10
+	REDRAW 1
+	RETURN
+ELSEIF RESULT == 2
+	;MONEY += SOLDIER_Predatoriness_GOBLIN * 100
+	CALL ADD_MONEY((SOLDIER_Predatoriness_GOBLIN * 100))
+	SOLDIER_Predatoriness_GOBLIN = 0
+	Destination_Predatoriness_GOBLIN:0 = 0
+	Destination_Predatoriness_GOBLIN:1 = 0
+ELSEIF RESULT == 1
+	CALL QuriltaiGOBLIN_GOTO_Predatoriness_DESIGN_SOLDIER
+ELSEIF RESULT == 3 && SOLDIER_Predatoriness_GOBLIN > 0
+	CALL QuriltaiGOBLIN_GOTO_Predatoriness_DECISION_Destination
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+CLEARLINE LINECOUNT - FIRST_LINE:0
+RESTART
+
+;-------------------------------------------------
+;「略夺に出かける」略夺兵数の设定
+;-------------------------------------------------
+@QuriltaiGOBLIN_GOTO_Predatoriness_DESIGN_SOLDIER
+#DIM 追加兵数限度
+#DIM 最大略夺兵数
+#DIM 入力兵数
+
+追加兵数限度 = MONEY / 100
+最大略夺兵数 = 追加兵数限度 + SOLDIER_Predatoriness_GOBLIN
+
+CALL SINGLE_DRAWLINE
+PRINTL 以所持金作为基准来编成掠夺兵(比例 所持金:掠夺兵数 = 100:1)
+;TranslatedMark 所持金を元手に略夺兵を编成します(レート 所持金:略夺兵数 = 100:1)
+PRINTL 请输入掠夺兵数(输入0时不会改变)
+;TranslatedMark 略夺兵数を入力してください(0を入力すると变更されません)
+PRINTFORML 现在的所持金[ {MONEY} ] 最大兵数[ {最大略夺兵数} ]
+;TranslatedMark 现在の所持金[ {MONEY} ] 最大兵数[ {最大略夺兵数} ]
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[     0]", 0
+PRINTL
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 0
+	RETURN
+ELSEIF RESULT <= 最大略夺兵数
+	;CALL 会把返回值写回 RESULT(此处为 0)，先存进本地变量
+	入力兵数 = RESULT
+	;MONEY += SOLDIER_Predatoriness_GOBLIN * 100
+	CALL ADD_MONEY((SOLDIER_Predatoriness_GOBLIN * 100))
+	SOLDIER_Predatoriness_GOBLIN = 入力兵数
+	;MONEY -= RESULT * 100
+	CALL ADD_MONEY(-1*(入力兵数 * 100))
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+;-------------------------------------------------
+;「略夺に出かける」略夺の行先
+;-------------------------------------------------
+@QuriltaiGOBLIN_GOTO_Predatoriness_DECISION_Destination
+#DIM 都市
+#DIM 都市所持势力
+#DIM FIRST_LINE
+
+PRINTFORML 请选择要掠夺的城市(不能选择自己势力的城市)
+;TranslatedMark 略夺したい都市を选择してください(自势力の都市は不可)
+CALL SINGLE_DRAWLINE
+
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP
+CALL SET_CITY_COLOR_COUNTRY
+CALL SET_CITY_COLOR_UNIT
+CALL DRAWMAP
+CALL RESET_CITY_COLOR
+CALL SINGLE_DRAWLINE
+
+PRINTBUTTON " 0[取消]", 0
+;TranslatedMark 0[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+SIF RESULT == 0
+	RETURN
+
+IF !INRANGE(RESULT, 1000, 1000 + MAX_CITY - 1)
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+都市 = RESULT - 1000
+都市所持势力 = CITY_OWNER:都市
+
+IF 都市所持势力 == CFLAG:MASTER:所属
+	PRINTFORMW 不能选择自己势力的城市
+	;TranslatedMark 自势力の都市は选择できません
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+IF 都市 >= 0
+
+	;对象キャラの情报を表示
+	CALL SINGLE_DRAWLINE
+	CALL SHOW_CITY_INFO(都市)
+	CALL SINGLE_DRAWLINE
+	PRINTFORML 确定要掠夺这个城市吗？
+	;TranslatedMark この都市を略夺しますか？
+
+	;はい／いいえ入力处理
+	CALL ASK_YN()
+	IF RESULT == 1
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+	Destination_Predatoriness_GOBLIN:0 = CITY_OWNER:都市
+	Destination_Predatoriness_GOBLIN:1 = 都市
+
+	RETURN 1
+ENDIF
+CLEARLINE 1
+GOTO INPUT_LOOP
+
+;-------------------------------------------------
+;「族长会议」他势力の捕虏を拉致する
+;-------------------------------------------------
+@QuriltaiGOBLIN_Abduction
+#DIM FIRST_LINE
+#DIM 拉致可能
+#DIM 对象势力
+#DIM 所属势力
+#DIM 对象
+#DIM 支持率
+#DIM 集权性
+
+;他势力の捕虏の数を数える
+拉致可能 = 0
+FOR LOCAL:0, 0, CHARANUM
+	CALL SELECT_CHARA_LIST_SHOW_LOGIC_ABLE_Abduction_CHARA(LOCAL:0)
+	IF RESULT
+		拉致可能 = 1
+		BREAK
+	ENDIF
+NEXT
+
+IF 拉致可能 <= 0
+	PRINTFORMW 没有可以绑架的士官
+	;TranslatedMark 拉致可能な士官がいません
+	RETURN 0
+ENDIF
+
+IF MONEY < 10000
+	PRINTFORMW 资金不足(需要所持金10000)
+	;TranslatedMark 资金が足りません(所持金10000必要)
+	RETURN 0
+ENDIF
+
+FIRST_LINE = LINECOUNT
+
+$CHARA_LIST_LOOP
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 可以绑架其他国家的战俘（消费个人资金10000）
+;TranslatedMark 他国の捕虏拉致できます（个人资金10000消费）
+PRINTFORML 请选择你想要绑架的军官
+;TranslatedMark 拉致したい士官を选择して下さい
+CALL SINGLE_DRAWLINE
+
+CALL SELECT_CHARA_LIST_ONLY_LOGIC_SLG("ABLE_Abduction_CHARA", "NONE")
+
+
+SIF RESULT == -1
+	RETURN 0
+
+对象 = RESULT
+
+;对象キャラの情报を表示
+FLAG:能力表示モード = 0
+CALL SINGLE_DRAWLINE
+CALL SHOW_INFO(对象)
+CALL SINGLE_DRAWLINE
+PRINTFORML 确定要绑架这个角色吗？
+;TranslatedMark このキャラを拉致しますか？
+
+PRINTBUTTON " 0[　　　　　　　　　否]", 0
+;TranslatedMark 0[　　　　　　　　　いいえ]
+PRINTL
+PRINTBUTTON " 1[　　　　　小心地绑架]", 1
+;TranslatedMark 1[　　　　　丁重に拉致する]
+PRINTL
+IF CHANGE_Government_GOBLIN:1 != 2 && IS_FEMALE(对象) && CFLAG:对象:所属 != CFLAG:MASTER:所属
+	PRINTL
+	PRINTBUTTON " 2[粗暴地绑架（※凌辱）]", 2
+	;TranslatedMark 2[手荒に拉致する（※凌辱）]
+	PRINTL
+ENDIF
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO CHARA_LIST_LOOP
+ELSEIF RESULT == 1
+	对象势力 = CFLAG:对象:捕虏先
+	所属势力 = CFLAG:对象:所属
+	SETCOLOR カラー_注意
+	PRINTFORML 与势力内部的哥布林合作绑架了%ANAME(GET_COUNTRY_BOSS(对象势力))%势力所囚禁的%ANAME(对象)%！
+	;TranslatedMark 内部にいたホフゴブリンと协力して%ANAME(GET_COUNTRY_BOSS(对象势力))%势力に囚われていた%ANAME(对象)%を拉致した！
+	RESETCOLOR
+	PRINTFORML 与%ANAME(GET_COUNTRY_BOSS(对象势力))%势力之间的关系恶化了
+	;TranslatedMark %ANAME(GET_COUNTRY_BOSS(对象势力))%势力との关系が恶化しました
+	CALL DIPLOMACY_WORSEN_RELATION(对象势力, 666)
+	CALL CAPTURE(对象, CFLAG:MASTER:所属)
+	;MONEY -= 10000
+	CALL ADD_MONEY(-1*(10000))
+	PRINTFORML 支持率上升了
+	;TranslatedMark 支持率が上升しました
+	支持率 = ゴブリン支持率:MASTER:0
+	ゴブリン支持率:MASTER:0 += 1
+	SETCOLOR カラー_注意
+	PRINTFORMW 支持率：[ {支持率} ] → [ {ゴブリン支持率:MASTER:0} ]
+	PRINTFORML
+	RESETCOLOR
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RESTART
+ELSEIF RESULT == 2 && CHANGE_Government_GOBLIN:1 != 2 && IS_FEMALE(对象) && CFLAG:对象:所属 != CFLAG:MASTER:所属
+	对象势力 = CFLAG:对象:捕虏先
+	所属势力 = CFLAG:对象:所属
+	CALL QuriltaiGOBLIN_Abduction_MSG(对象)
+	PRINTFORML 与%ANAME(GET_COUNTRY_BOSS(对象势力))%势力之间的关系恶化了
+	;TranslatedMark %ANAME(GET_COUNTRY_BOSS(对象势力))%势力との关系が恶化しました
+	CALL DIPLOMACY_WORSEN_RELATION(对象势力, 666)
+	PRINTFORML
+	IF IS_COUNTRY(所属势力)
+		PRINTFORML 与%ANAME(GET_COUNTRY_BOSS(所属势力))%势力之间的关系恶化了
+		;TranslatedMark %ANAME(GET_COUNTRY_BOSS(所属势力))%势力との关系が恶化しました
+		CALL DIPLOMACY_WORSEN_RELATION(所属势力, 1333)
+	ENDIF
+	CALL CAPTURE(对象, CFLAG:MASTER:所属)
+	;MONEY -= 10000
+	CALL ADD_MONEY(-1*(10000))
+	IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == MASTER
+		PRINTFORML 支持率与集权性上升了
+		;TranslatedMark 支持率と集权性が上升しました
+		支持率 = ゴブリン支持率:MASTER:0
+		ゴブリン支持率:MASTER:0 += 2
+		集权性 = Centralization_power_GOBLIN
+		Centralization_power_GOBLIN += 5
+		SETCOLOR カラー_注意
+		PRINTFORML 支持率：[ {支持率} ] → [ {ゴブリン支持率:MASTER:0} ]
+		PRINTFORML
+		PRINTFORMW 集权性：[ {集权性} ] → [ {Centralization_power_GOBLIN} ]
+		;TranslatedMark 集权性：[ {集权性} ] → [ {Centralization_power_GOBLIN} ]
+		PRINTFORML
+		RESETCOLOR
+	ELSE
+		PRINTFORML 支持率上升了
+		;TranslatedMark 支持率が上升しました
+		支持率 = ゴブリン支持率:MASTER:0
+		ゴブリン支持率:MASTER:0 += 2
+		SETCOLOR カラー_注意
+		PRINTFORMW 支持率：[ {支持率} ] → [ {ゴブリン支持率:MASTER:0} ]
+		PRINTFORML
+		RESETCOLOR
+	ENDIF
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RESTART
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_ABLE_Abduction_CHARA(对象)
+#DIM 对象
+RETURN 对象 != MASTER && CFLAG:对象:捕虏先 && CFLAG:对象:捕虏先 != CFLAG:MASTER:所属 && !IS_SP_CHARA(对象)
+
+;-------------------------------------------------
+;「他势力の捕虏を拉致する」メッセージ
+;-------------------------------------------------
+@QuriltaiGOBLIN_Abduction_MSG(对象)
+#DIM 对象
+#DIM 势力番号
+
+LOCAL:1 = CFLAG:(对象):捕虏先
+
+SETCOLOR カラー_注意
+PRINTFORML 内部和我们合作的哥布林协助我们绑架了被%ANAME(GET_COUNTRY_BOSS(LOCAL:1))%势力囚禁的%ANAME(对象)%!
+;TranslatedMark 内部にいたホフゴブリンと协力して%ANAME(GET_COUNTRY_BOSS(LOCAL:1))%势力に囚われていた%ANAME(对象)%を拉致した！
+RESETCOLOR
+PRINTFORMW 霍夫哥布林把口枷塞进%ANAME(对象)%大喊大叫的嘴里,然后抱起%ANAME(对象)%的身体把%PRONOUN(对象)%带出去……
+;TranslatedMark ホフゴブリンは暴れる%ANAME(对象)%に猿辔を噛ませると、その身体を抱え上げて外へと连れ出した……
+PRINTFORML
+;(画像パッチ)
+CALL 画像表示(对象, 2, 5)
+PRINTFORML 被带到阴暗处的%ANAME(对象)%被哥布林他们侵犯了
+;TranslatedMark 物阴に连れ込まれた%ANAME(对象)%はホフゴブリン达に犯された
+SELECTCASE RAND:25
+	CASE 0
+		PRINTFORML 与哥布林们低矮的体型相比，他们胯下却有根与体型完全不符的粗壮巨根，每次向上突进的时候都使得%ANAME(对象)%的身躯剧烈颤抖着
+		;TranslatedMark 彼らの身の丈に似合わぬ凶恶なペニスによる攻めに、一突き每に思わず呻き声を上げてしまう
+		PRINTFORML 每次被挖到G点和阴道肉壁时都会有麻木的刺激感蔓延开来，使得%ANAME(对象)%的身体不由得颤抖着挺起来
+		;TranslatedMark ゴリゴリと膣肉を抉られる度に痹れるような快乐が走り、%ANAME(对象)%ゾクゾクと背筋を震わせる
+		PRINTFORMW 他们为了让%ANAME(对象)%的身心完全屈服在肉棒的淫威下，不断往子宫里注入特浓的精液
+		;TranslatedMark 彼らは%ANAME(对象)%の身も心も躾ける样に子宫へとたっぷりと特浓の精液を注ぎ込み续けた
+	CASE 1
+		PRINTFORML 喘息得像是雌犬一样，每次被粗暴地撞击子宫的时候，都会刺激到雌性的本能，甜美的喘息都在下意识中忍不住地泄露出来
+		;TranslatedMark 犬の样な恰好で荒々しく子宫を小突かれる度に雌の本能を刺激されて、甘い吐息が漏れてしまう
+		PRINTFORML 被几乎要把子宫溶化的灼热精液注入体内时，%ANAME(对象)%不由得身体向后仰，达到了绝顶
+		;TranslatedMark 不意に荡けきった子宫に灼热の精液を注がれ、%ANAME(对象)%は思わず体をのけぞらせて绝顶する
+		PRINTFORMW %ANAME(对象)%感受到下腹蔓延的热量和快乐而颤抖着，身心渐渐染上了身处雌性的喜悦
+		;TranslatedMark %ANAME(对象)%は下腹部に広がる热と快乐を感じて震えながら、雌の悦びに染まっていった
+	CASE 2
+		PRINTFORML 在同时被抽插着前后的肉穴时，%ANAME(对象)%发出阵阵淫荡的声音颤抖着
+		;TranslatedMark 前后の穴を同时に抉られながら、%ANAME(对象)%ははヒィヒィとだらしないよがり声を上げて震える
+		PRINTFORML 两根粗壮的肉棒每次前后夹击着挖掘着肉壁的时候，强烈的刺激感都会使得大脑一片空白
+		;TranslatedMark 二本の野太いペニスが前后する度に挟まれた肉が激しく抉られて、头の中が真っ白になってしまう
+		PRINTFORMW 但是%ANAME(对象)%的表情没有痛苦的样子，无法抗拒的快乐使得脸上浮现出一脸淫荡的表情
+		;TranslatedMark しかし%ANAME(对象)%はの表情に苦痛の色はなく、抗えない快乐にだらしない雌の表情になっていた
+	CASE 3
+		PRINTFORML 用尽全力的力道不断冲撞着子宫和直肠深处，%ANAME(对象)%的身体剧烈地不时颤抖起来
+		;TranslatedMark 全体重を乘せた激しいピストンで子宫を溃されて、%ANAME(对象)%ははビクビクと体を痉挛させる
+		PRINTFORML 每次用肉棒刺激子宫口的时候，%ANAME(对象)%的双眼都不禁上翻
+		;TranslatedMark ボルチオをペニスで刺激される度に、目の前が真っ白になるほどの快乐が%ANAME(对象)%を袭う
+		PRINTFORMW 在如此剧烈的刺激与强硬的进攻下，%ANAME(对象)%的身心很快就承受不住完全屈服了，伴随着淫荡的喘息声逐渐自己动起了腰
+		;TranslatedMark すぐに%ANAME(对象)%は身も心も屈服させられてしまい、淫らな喘ぎと共に自ら腰を振りだした
+	CASE 4
+		PRINTFORML 以压倒性的技术被攻击，%ANAME(对象)%的身体马上就被肉棒俘虏了
+		;TranslatedMark 压倒的なテクニックで攻め立てられ、%ANAME(对象)%の体はすぐにペニスの虏にされてしまった
+		PRINTFORML 不管%ANAME(对象)%如何用着毫无说服力的模糊音拒绝着，哥布林们也只是一边淫笑着一边极力发泄肉欲
+		;TranslatedMark ゴブリン达は抵抗の言叶を吐きながらだらしなくヨガる%ANAME(对象)%をゲラゲラと笑いながら犯す
+		PRINTFORMW %ANAME(对象)%在那之后也不断被他们取而代之的侵犯，直到被侵犯至高潮而无意识
+		;TranslatedMark %ANAME(对象)%はその后も代わる代わる彼らに犯され续け、气を失ってしまう程の绝顶させられた
+	CASE 5
+		PRINTFORML 被他们粗壮的肉棒不断地训练着，%ANAME(对象)%达数次被推上了高潮的顶峰，放声娇喘着
+		;TranslatedMark 彼らの野太いペニスに延々と躾けられ、%ANAME(对象)%は何度目かのアクメに达して娇声を上げる
+		PRINTFORML 最初反抗的%ANAME(对象)%，现在也在快乐中屈服，露出淫荡的表情
+		;TranslatedMark 初めは抗っていた%ANAME(对象)%も、今や快乐に屈してアヘアヘとだらしない表情でヨガっている
+		PRINTFORMW 在感受着他们渗入子宫的精液的同时，%ANAME(对象)%大大地挺起了身体，达到了高潮
+		;TranslatedMark 子宫に染み込んでくる彼らの体液を感じながら、%ANAME(对象)%は大きく体を反らして绝顶した
+	CASE 6
+		PRINTFORML 一边被肉棒粗暴地蹂躏着早已湿透的淫壶一边控制不住地用阴道裹紧着肉棒，%ANAME(对象)%流着泪呻吟着
+		;TranslatedMark 穴という穴にペニスをねじ込まれながら乱暴に扱われて、%ANAME(对象)%は泪を流して呻いている
+		PRINTFORML 他们把%ANAME(对象)%的身体当作飞机杯肆意侵犯着，把特浓的精液注入她体内，数次之后依旧性欲高涨
+		;TranslatedMark 彼らは%ANAME(对象)%の体を性玩具の样に扱い、欲望のままに彼女の中に特浓のザーメンを注ぎ込む
+		PRINTFORMW 在暴力的快乐中，理性逐渐被冲走，%ANAME(对象)%逐渐被肉棒侵犯成了下贱的雌犬
+		;TranslatedMark 暴力的な快乐に理性は次第に押し流されて、%ANAME(对象)%は一匹の雌に成り下がっていった
+	CASE 7
+		PRINTFORML 在哥布林们的欲望下，%ANAME(对象)%的里外都被精液完全覆盖并填充着
+		;TranslatedMark 彼らの欲望を中にも外にも延々と放たれた%ANAME(对象)%は精液でドロドロにされてしまっている
+		PRINTFORML 哥布林们被满身精液散发着精液气味的%ANAME(对象)%和那一脸被肉棒冲击变得高潮无力而又稍微扭曲的娇媚表情吸引住了
+		;TranslatedMark 雄臭い精液を嗅がされ续けた%ANAME(对象)%はすっかり惚けており、だらしない雌の颜を晒している
+		PRINTFORMW 然后他们又把精液注入子宫，%ANAME(对象)%伴随着无法抑制的的娇喘声一起绝顶了
+		;TranslatedMark そしてまた彼らのザーメンを子宫に注がれると、%ANAME(对象)%はあられもない声と共に绝顶した
+	CASE 8
+		PRINTFORML 对于从子宫到大脑都能感受到的刺激感和被雄壮的肉柱冲击着宫门，身体不由自主地挺起发抖了起来
+		;TranslatedMark ドスドスと子宫から脑天まで响くような雄々しいピストンに、思わず身体が跳ねてしまう
+		PRINTFORML %ANAME(对象)%不管如何想方设法地忍耐着刺激感，但是每次子宫口被撞击的时候，都会忍不住从口中泄露出娇媚的喘息
+		;TranslatedMark %ANAME(对象)%は何とか堪えようとするが、子宫を一突きされる每にその声に色气が混ざっていく
+		PRINTFORMW 不久后精液气势汹汹地射了进去，%ANAME(对象)%大大地身体向后仰，最终达到了高潮
+		;TranslatedMark やがてザーメンが势いよく放たれると、%ANAME(对象)%は大きく体を反らしながら绝顶してしまった
+	CASE 9
+		PRINTFORML 用凶暴的肉棒不断地挖出女人的弱点，%ANAME(对象)%被无法抗拒的快乐冲击着神经，瞳孔逐渐上翻了起来
+		;TranslatedMark 凶暴な肉棒で女の弱点を抉られ续けて%ANAME(对象)%は抗いようのない快乐で目を白黑とさせる
+		PRINTFORML 此时凸起的乳头突然被揪住拉扯，%ANAME(对象)%伴随着快慢不一的急促喘息声达到了高潮
+		;TranslatedMark 不意に乳首を摘み上げられると、%ANAME(对象)%はあられもない声と共に潮を吹いて绝顶してしまう
+		PRINTFORMW 伴随着高潮带来的作用，潮吹的妹汁随着紧紧包裹肉棒的阴道喷溅了出来，并随着哥布林对着子宫射出的精液溅射出去
+		;TranslatedMark その反动で膣肉がペニスをぎゅうっと缔め上げると、势いよく胎内にゴブリンの精液が放たれた
+	CASE 10
+		PRINTFORML 以后立位的姿势激烈地向上冲击着腰间，%ANAME(对象)%像是下贱的雌性一般一脸高潮地表情不断喘息着
+		;TranslatedMark 立バックの姿势で激しく腰を打ち付けられ、%ANAME(对象)%はだらしない雌の表情を晒しながら喘ぐ
+		PRINTFORML %ANAME(对象)%的淫壶完全被调教成了他们的形状，一边充分感受着他们的大小一边控制不住地享受着贯通下腹带来的刺激感
+		;TranslatedMark %ANAME(对象)%の蜜壶はすっかり彼らのペニスに驯染み、その形をハッキリと感じながらヨガリ狂う
+		PRINTFORMW 噗啾！随着精液射满子宫并在小穴中蔓延开来，%ANAME(对象)%好几次都控制不住地颤抖着
+		;TranslatedMark びゅるるる！と势いよく膣内射精を放たれながら、%ANAME(对象)%は何度目かのアクメに达した
+	CASE 11
+		PRINTFORML 啪啪啪啪的肉体拍打在一起的声音和%ANAME(对象)%不规则的喘息声，有节奏地回响着
+		;TranslatedMark ぱんぱんぱんと肉の打ち合う音と%ANAME(对象)%のあられもない喘ぎ声がリズミカルに响いている
+		PRINTFORML 被他们的精液刺激发情的%ANAME(对象)%，用简直像雌犬一样的淫荡表情摆动着腰
+		;TranslatedMark 彼らの体液で发情させられた%ANAME(对象)%は、まるで雌犬の样なだらしない表情で腰を振っている
+		PRINTFORMW 一次又一次地被注入他们的精液，每次%ANAME(对象)%都像雌犬一样重复着绝顶
+		;TranslatedMark 何度も何度も彼らの种を注がれながら、その度に%ANAME(对象)%は雌の悦びと共に绝顶を缲り返した
+	CASE 12
+		PRINTFORML %ANAME(对象)%的上下穴口都被肉棒深深地贯穿着，伴随着上下不一的节奏抽动的同时，被贯穿着喉咙带来的不适感不由得眼角落泪
+		;TranslatedMark %ANAME(对象)%は上下の口をペニスで深々と贯かれ、前后から激しくピストンされ泪目で呻いている
+		PRINTFORML 尽管被完全像是对着人偶飞机杯一样粗暴地侵犯着，%ANAME(对象)%的身体却对刺激反应并而激烈地痉挛
+		;TranslatedMark オナホの样な乱暴な扱いにも关わらず、%ANAME(对象)%の体は刺激に素直に反应してビクビクと痉挛する
+		PRINTFORMW 不久喉咙深处和子宫内部都被灼热的精液灌满并刺激着，%ANAME(对象)%也被剧烈刺激达到了高潮
+		;TranslatedMark やがて喉奥と膣奥に灼热の精液をぶちまけられると、%ANAME(对象)%は强烈な绝顶に达してしまった
+	CASE 13
+		PRINTFORML 哥布林们像是要极力地享用所得的战利品所有肉穴一样，迫不及待地用力把肉棒捅了进去
+		;TranslatedMark ゴブリン达は极上の战利品にむしゃぶりつく样に群がり、ペニスを穴という穴にねじ込んでいる
+		PRINTFORML %ANAME(对象)%虽然极力忍耐着不断袭来的刺激浪潮，但由于他们执拗的野性进攻，达到无数次违心的绝顶
+		;TranslatedMark %ANAME(对象)%は必死でもがくも、彼らの执拗で野性的な攻めにより何度も望まぬ绝顶に达せられる
+		PRINTFORMW 被他们中意的%ANAME(对象)%，到全身变得粘稠为止之前，一直被当成人形飞机杯侵犯下去
+		;TranslatedMark 彼らに气に入られた%ANAME(对象)%は全身がドロドロになるまで延々と犯され续ける羽目になった
+	CASE 14
+		PRINTFORML %ANAME(对象)%在戈布林他们激烈的进攻中喘息着，咬紧牙关想办法忍耐
+		;TranslatedMark %ANAME(对象)%はゴブリン达の激しい攻めに喘ぎながらも、齿を食いしばって何とか耐えようとする
+		PRINTFORML 可早已忍耐不住的蜜壶逐渐屈服于快乐，每次被刺到深处都会有难以抗拒的快乐袭击%ANAME(对象)%
+		;TranslatedMark しかし蜜壶は快乐に屈服してしまっており、一突きされる度に抗いがたい快乐が%ANAME(对象)%を袭う
+		PRINTFORMW 在被因为刺激而用力裹紧肉棒的密壶里不断抽插着，他们变得更加兴奋了，一直侵犯%ANAME(对象)%直到失去意识为止
+		;TranslatedMark 痉挛してペニスを络みつく极上の蜜壶に彼らは兴奋し、%ANAME(对象)%が气を失うまで犯し续けた
+	CASE 15
+		PRINTFORML %ANAME(对象)%以跪趴的姿势翘起了屁股，被肉棒从后面激烈地往前下方顶着，不由得像雌犬一样喘息起来
+		;TranslatedMark %ANAME(对象)%は四つん这いの格好で激しく背后からペニスを打ち付けられ、豚の样に喘いでいる
+		PRINTFORML 他们那凶恶的肉棒很快就冲刷了%ANAME(对象)%的理性，让%ANAME(对象)%逐渐沦为了屈服于肉棒的贱奴隶
+		;TranslatedMark 彼らの凶恶なペニスはすぐに%ANAME(对象)%の理性を洗い流し、もはやただの雌に成り下がっていた
+		PRINTFORMW 当哥布林们满足的时候，%ANAME(对象)%在地上不禁地反复伸缩着身体，扭动着淫荡的动作，脸上的表情早已被击碎理性的快乐变得微微扭曲
+		;TranslatedMark ゴブリン达が满足する顷には、%ANAME(对象)%は地べたに转がり无样なアヘ颜を晒していた
+	CASE 16
+		PRINTFORML 不断地为肉棒服务，%ANAME(对象)%的全身都是精液，黏糊糊的
+		;TranslatedMark 延々とペニスに奉仕させられ续け、%ANAME(对象)%の全身はザーメンでドロドロになっている
+		PRINTFORML 不断地闻着充满雄性气息的呛人肉棒，头不禁僵住了，下腹的子宫位置不由得隐隐作痛
+		;TranslatedMark むせ返る样な雄の臭いを嗅がされ续け、头がクラクラしてたまらなく子宫が疼いてしまっている
+		PRINTFORMW %ANAME(对象)%在那之后也一直被他们的精液所吸引，每次都被以难以抗拒的刺激和快乐而达到顶峰
+		;TranslatedMark %ANAME(对象)%はその后も彼らの精を浴びせられ续け、その度に抗いがたい热と快乐で绝顶させられた
+	CASE 17
+		PRINTFORML 用粗壮的肉棒激烈地搅拌蜜罐，%ANAME(对象)%一脸出神的表情伴随着淫荡的声音，浑身颤抖着高潮了
+		;TranslatedMark 野太いペニスで蜜壶を激しくかき回され、%ANAME(对象)%はあられもない声を上げて痉挛する
+		PRINTFORML 被哥布林们用肉棒践踏着身心，%ANAME(对象)%逐渐完全屈服于肉棒的淫威下
+		;TranslatedMark ゴブリン达に代わる代わる犯され续け、%ANAME(对象)%はすっかりペニスに屈服してしまっている
+		PRINTFORMW 他们一边嘲讽着眼冒♥的%ANAME(对象)%，一边继续侵犯到天亮
+		;TranslatedMark 彼らは目を♥にしてヨガる%ANAME(对象)%を嘲りながら、その后も夜が明けるまで犯し续けた
+	CASE 18
+		PRINTFORML 巨大的肉棒压迫着阴道肉壁，%ANAME(对象)%上翻着眼睛喘息着
+		;TranslatedMark 巨大なペニスで膣内をいっぱいに压迫されて、%ANAME(对象)%は目を白黑させて喘いでいる
+		PRINTFORML 只需轻轻地被撞击就会被顶到子宫的冲击袭击%ANAME(对象)%，不由得让身体颤抖起来
+		;TranslatedMark 轻く小突かれるだけで子宫を蹴られる样な冲击が%ANAME(对象)%を袭い、思わず体を跳ねさせてしまう
+		PRINTFORMW 压倒性的肉棒立刻破坏了%ANAME(对象)%的理性，理智被肉棒完全冲击变得粉碎，一脸高潮的表情不断娇喘着
+		;TranslatedMark 压倒的なペニスに%ANAME(对象)%の理性はすぐに破坏され、あられもない表情で悦びの声を上げだした
+	CASE 19
+		PRINTFORML %ANAME(对象)%跨坐在哥布林上面，被他们命令的那样摆动腰，为肉棒服务
+		;TranslatedMark %ANAME(对象)%はゴブリンの上に跨って彼らに命ぜられるままに腰を振り、そのペニスに奉仕している
+		PRINTFORML 由于他们特制的媚药的效果，%ANAME(对象)%除了让肉棒戳进尽力戳进子宫内部之外难以思考其他的事情
+		;TranslatedMark 彼ら特制の媚药の效果で、%ANAME(对象)%はもはやおちんぽをハメられる事しか考えられなくなっている
+		PRINTFORMW 被他们嘲笑着那可怜又淫荡的样子，%ANAME(对象)%露出了一脸高潮的表情，继续上下动着腰部
+		;TranslatedMark 浅ましい样子を彼らに嘲られながら、%ANAME(对象)%はだらしないアヘ颜を晒して腰を振り续けた
+	CASE 20
+		PRINTFORML 哥布林们为了将%ANAME(对象)%的身心完全屈服并将其训练成为宠物而激烈的用肉棒冲击着子宫口
+		;TranslatedMark ゴブリン达は%ANAME(对象)%を押し倒すとペットを躾ける样に激しくペニスを打ち付ける
+		PRINTFORML %ANAME(对象)%被屈辱地侵犯的时候极力保持着理智，但每次被肉棒冲击到最深处都会有麻木的快感蔓延至全身，不由得浑身颤抖起来
+		;TranslatedMark %ANAME(对象)%は屈辱に震えながらも、一突きされる度に痹れるような快乐が走り思わずヨガってしまう
+		PRINTFORMW 突然在毫无准备的情况下被内射进子宫，%ANAME(对象)%终于无法忍耐而发出了让人更加兴奋的娇喘声并达到了高潮
+		;TranslatedMark 不意打ちの样に膣内射精をされると、%ANAME(对象)%はあられもない娇声を上げて绝顶してしまった
+	CASE 21
+		PRINTFORML %ANAME(对象)%的菊穴用力地裹紧着肉棒，发出雌犬般的呻吟声，痉挛着
+		;TranslatedMark %ANAME(对象)%は尻穴に深々とペニスをねじ込まれて兽の样な呻き声を上げて痉挛している
+		PRINTFORML 每次肉棒进出都会有灼烧的感觉，%ANAME(对象)%不由得上翻瞳孔，浑身颤抖
+		;TranslatedMark ペニスが出入りする度に灼ける样な感觉が広がり、%ANAME(对象)%は目を白黑させて体を跳ねさせる
+		PRINTFORMW 在那之后被调教了很多次的%ANAME(对象)%的菊穴，事后变得微微肿胀了起来并控制不住地反复收缩着
+		;TranslatedMark その后もたっぷりと躾けられた%ANAME(对象)%の尻穴は、事后もだらしなく开きっぱなしになっていた
+	CASE 22
+		PRINTFORML %ANAME(对象)%不断地喘着气并微微吐出舌头，以将身下密所完全展示出来的"大"字形躺在地上
+		;TranslatedMark %ANAME(对象)%は息を荒げてだらしなく舌を垂らしながら、大の字で地べたに转がっている
+		PRINTFORML 两处肉穴都紧闭着并不时地随着颤抖的身体溢出来精液，那微微红肿且不断微微张合的样子说明了%ANAME(对象)%被侵犯了数次
+		;TranslatedMark その雌穴は无样に开きっぱなしのまま白浊液を垂らしており、%ANAME(对象)%が犯された回数を物语る
+		PRINTFORMW 尽管被轮奸了，%ANAME(对象)%还是露出了恍惚的表情，身体颤抖着
+		;TranslatedMark レイプされたにも关わらず%ANAME(对象)%は恍惚の表情を见せており、身体を震わせていた
+	CASE 23
+		PRINTFORML 不断地被哥布林侵犯，%ANAME(对象)%咬紧牙关忍耐着
+		;TranslatedMark 绝え间なくゴブリン达に犯されながらも、%ANAME(对象)%は齿をくいしばって耐えようとしている
+		PRINTFORML 但是，由于他们压倒性的性行为，使得被他们多次送上绝顶，渐渐地从喉咙里吐出甘甜的气息
+		;TranslatedMark しかし彼らの压倒的なセックスにより、何度も绝顶させられ、次第に喉から甘い吐息が漏れだす
+		PRINTFORMW 之后在不断地被调教中，%ANAME(对象)%的理性终于被粉碎，浅浅地自己扭动起了纤腰
+		;TranslatedMark その后も延々调教される内に、ついに%ANAME(对象)%の理性は砕かれ、浅ましく腰を振り出していた
+	CASE 24
+		PRINTFORML 被绳子捆起来并在重点敏感部位用绳子紧紧束缚住，并被抱着向上顶着侵犯，%ANAME(对象)%不时地呻吟起来
+		;TranslatedMark 绳で缚られたまま抱え上げられて乱暴にペニスをぶち込まれ、%ANAME(对象)%は呻き声を上げる
+		PRINTFORML 咕啾！咕啾！随着肉棒裹紧肉棒的同时子宫被精液灌满了，%ANAME(对象)%的双眼也在强烈的刺激下上翻
+		;TranslatedMark ゴス！ゴス！と子宫が溃れる样なピストンに、%ANAME(对象)%は目の前が真っ白になってしまう
+		PRINTFORMW 经过一个小时的调教，%ANAME(对象)%完全被他们俘虏了
+		;TranslatedMark 小一时间もそうして躾けられ续けた结果、すっかり%ANAME(对象)%は彼らの虏にされてしまった
+ENDSELECT
+CALL FUCK_SP(对象, "欲望, 精爱, 奉仕, 性交, Ａ, Ｖ, 轮奸, Ｖ性交, Ａ性交", "膣内射精, 处女丧失, Ａ处女丧失", 势力番号, GET_SPERM_ID("哥布林"), @"哥布林的\@ RAND:2 ? 唇 # 阴茎 \@", "哥布林", "", "轮奸")
+;TranslatedMark 对象, "欲望, 精爱, 奉仕, 性交, Ａ, Ｖ, 轮奸, Ｖ性交, Ａ性交", "膣内射精, 处女丧失, Ａ处女丧失", 势力番号, GET_SPERM_ID("ホフゴブリン"), @"ホフゴブリンの\@ RAND:2 ? 唇 # ペニス \@", "ホフゴブリン", "", "轮奸"
+CALL FUCK_SP(对象, "欲望, 精爱, 奉仕, 性交, Ａ, Ｖ, 轮奸, Ｖ性交, Ａ性交", "膣内射精, 处女丧失, Ａ处女丧失", 势力番号, GET_SPERM_ID("哥布林"), @"哥布林的\@ RAND:2 ? 唇 # 阴茎 \@", "哥布林", "", "轮奸")
+;TranslatedMark 对象, "欲望, 精爱, 奉仕, 性交, Ａ, Ｖ, 轮奸, Ｖ性交, Ａ性交", "膣内射精, 处女丧失, Ａ处女丧失", 势力番号, GET_SPERM_ID("ホフゴブリン"), @"ホフゴブリンの\@ RAND:2 ? 唇 # ペニス \@", "ホフゴブリン", "", "轮奸"
+PRINTFORML
+PRINTFORMW %ANAME(对象)%被肆意侵犯后，哥布林们把她塞进破口袋给带回了自己的国家……
+;TranslatedMark %ANAME(对象)%を好き放题に犯した后、ホフゴブリン达は彼女をボロ袋に诘め込んで自国へ持ち归ってきた……
+PRINTFORML
+
+;-------------------------------------------------
+;「评议会」蜂起を扇动する
+;-------------------------------------------------
+@QuriltaiGOBLIN_Agitation(部队编成ナンバー)
+#DIM 都市
+#DIM 都市所持势力
+#DIM 部队编成ナンバー
+#DIM 蜂起兵数
+#DIM FIRST_LINE
+
+PRINTFORML 请选择你想要煽动起义的城市(只能选择敌对势力)
+;TranslatedMark 蜂起を扇动したい都市を选择してください(敌对势力のみ可能)
+CALL SINGLE_DRAWLINE
+
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP
+CALL SET_CITY_COLOR_COUNTRY
+CALL SET_CITY_COLOR_UNIT
+CALL DRAWMAP
+CALL RESET_CITY_COLOR
+CALL SINGLE_DRAWLINE
+
+PRINTBUTTON " 0[取消]", 0
+;TranslatedMark 0[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+SIF RESULT == 0
+	RETURN
+
+IF !INRANGE(RESULT, 1000, 1000 + MAX_CITY - 1)
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+都市 = RESULT - 1000
+都市所持势力 = CITY_OWNER:都市
+
+IF GET_RELATION(CFLAG:MASTER:所属, 都市所持势力) >= 1
+	PRINTFORMW 你不能选择非敌对势力的城市
+	;TranslatedMark 敌对していない势力の都市は选择できません
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+IF 都市 >= 0
+
+	;对象キャラの情报を表示
+	CALL SINGLE_DRAWLINE
+	CALL SHOW_CITY_INFO(都市)
+	CALL SINGLE_DRAWLINE
+	PRINTFORML 确定要在这个城市煽动起义吗？
+	;TranslatedMark この都市で蜂起を扇动しますか？
+
+	;はい／いいえ入力处理
+	CALL ASK_YN()
+	IF RESULT == 1
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+
+	PRINTFORML %CITY_NAME:都市%中赞同我们的民众起义了！
+	;TranslatedMark %CITY_NAME:都市%で我々に赞同する民众が蜂起した！
+	MONEY:(CFLAG:MASTER:所属) -= 10000
+	TMP_MYUNIT_ONCITY_READY = 0
+	UNIT_POSITION:(CFLAG:MASTER:所属):部队编成ナンバー = 都市
+	蜂起兵数 = CITY_ECONOMY:都市 / 10
+	TMP_MYUNIT_ONCITY_READY = 0
+	UNIT_SOLDIER:(CFLAG:MASTER:所属):部队编成ナンバー = 蜂起兵数
+	COUNTRY_SOLDIER:(CFLAG:MASTER:所属) += 蜂起兵数
+	UNIT_TARGET:(CFLAG:MASTER:所属):部队编成ナンバー = 0
+	UNIT_COMMANDER:(CFLAG:MASTER:所属):部队编成ナンバー = 0
+	RETURN 1
+ENDIF
+CLEARLINE 1
+GOTO INPUT_LOOP

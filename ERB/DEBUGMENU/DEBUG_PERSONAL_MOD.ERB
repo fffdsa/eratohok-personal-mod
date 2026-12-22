@@ -1,0 +1,121 @@
+﻿;-------------------------------------------------
+;【临时】个人修正 挂载测试
+; 入口：CONFIG 画面 86[DEBUG] → 5[杂项测试] → 30[个人修正 挂载测试(临时)]
+; 做法：选角色后直接挂/删示例集，观察账本、MAXBASE、列表与到期
+; 【怎么删】1) 删本文件 2) 删杂项测试菜单的显示行 3) 删 RESULT == 30 的整段
+;-------------------------------------------------
+@DEBUG_PERSONAL_MOD
+#DIM 角色
+#DIM 结果
+#DIM FIRST_LINE
+#DIM 首次
+#DIMS 消息
+
+	CALL SELECT_CHARA_LIST_ONLY_LOGIC_SLG("NONE", "NONE", "SLG_COUNTRY")
+	IF RESULT < 0
+		RETURN
+	ENDIF
+	角色 = RESULT
+	消息 = ""
+	首次 = 1
+
+$DEBUG_PERSONAL_MOD_LOOP
+	IF !首次
+		CLEARLINE LINECOUNT - FIRST_LINE
+	ENDIF
+	首次 = 0
+	FIRST_LINE = LINECOUNT
+
+	LOCAL:5 = 个人效果_占用格数(角色)
+	LOCAL:6 = 个人修正_数量(角色)
+	LOCAL:7 = 角色加成账本:(角色):(角色加成_经验获得_百分比)
+	LOCAL:8 = 角色加成账本:(角色):(角色加成_数值_体力上限_值)
+	LOCAL:9 = MAXBASE:(角色):0
+
+	PRINTFORML —— 个人修正测试：%ANAME(角色)%(ID:{角色}) ——
+	PRINTFORML 占用格 {LOCAL:5}/96　修正数{LOCAL:6}
+	PRINTFORML 经验获得账本{LOCAL:7}　体力上限账本{LOCAL:8}　MAXBASE{LOCAL:9}
+	FOR LOCAL, 0, LOCAL:6
+		LOCALS:0 = %个人修正_取(角色, LOCAL, 0)%
+		LOCALS:1 = %个人修正_取(角色, LOCAL, 3)%
+		PRINTFORML 　{LOCAL + 1}.%LOCALS:0%　剩余%LOCALS:1%
+	NEXT
+	;槽位转储：格/键/值/剩余/集/层，用于核对挂载结果
+	PRINTL [槽位]
+	FOR LOCAL, 0, 个人修正_格数
+		SIF 个人效果_键:(角色):(LOCAL) <= 0
+			CONTINUE
+		PRINTFORML 　格{LOCAL,2} 键{个人效果_键:(角色):(LOCAL),4} 值{个人效果_值:(角色):(LOCAL),6} 剩余{个人效果_剩余回合:(角色):(LOCAL),3} 集{个人效果_集:(角色):(LOCAL)} 层{个人效果_层数:(角色):(LOCAL)}
+	NEXT
+	PRINTFORML [定义] 500条数{个人修正_条数(个人修正_集_能力锻炼)} 501条数{个人修正_条数(个人修正_集_限时激励)} 501剩余0{个人修正_取剩余(个人修正_集_限时激励, 0)}
+	IF 消息 != ""
+		PRINTFORML %消息%
+	ENDIF
+	PRINTL
+	PRINTBUTTON "[1]挂 能力锻炼(永久)", 1
+	PRINTBUTTON "[2]挂 限时激励(3回合)", 2
+	PRINTBUTTON "[3]删 能力锻炼", 3
+	PRINTBUTTON "[4]删 限时激励", 4
+	PRINTBUTTON "[5]清空全部", 5
+	PRINTBUTTON "[6]好感设为80(触发条件修正)", 6
+	PRINTBUTTON "[7]好感设为0(撤销条件修正)", 7
+	PRINTBUTTON "[8]过一回合(结算条件/递减)", 8
+	PRINTBUTTON "[9]换角色", 9
+	PRINTBUTTON "[0]返回", 0
+	PRINTL
+
+	INPUT
+
+	IF RESULT == 0
+		CLEARLINE LINECOUNT - FIRST_LINE
+		RETURN
+	ELSEIF RESULT == 1
+		CALL 个人效果_增加集(角色, 个人修正_集_能力锻炼)
+		结果 = RESULT
+		SIF 结果 == 0
+			消息 = "挂载失败：容量不足或定义不存在（看 DEBUG 日志 43）"
+		SIF 结果 > 0
+			消息 = %"已挂 能力锻炼，批次 " + TOSTR(结果)%
+	ELSEIF RESULT == 2
+		CALL 个人效果_增加集(角色, 个人修正_集_限时激励)
+		结果 = RESULT
+		SIF 结果 == 0
+			消息 = "挂载失败：容量不足或定义不存在"
+		IF 结果 > 0
+			LOCAL:10 = 个人修正_取剩余(个人修正_集_限时激励, 0)
+			LOCAL:11 = 个人效果_找格(角色, 角色加成_经验获得_百分比, 个人修正_集_限时激励)
+			LOCAL:12 = -99
+			IF LOCAL:11 >= 0
+				LOCAL:12 = 个人效果_剩余回合:(角色):(LOCAL:11)
+			ENDIF
+			消息 = %"已挂｜配方剩余" + TOSTR(LOCAL:10) + "｜格" + TOSTR(LOCAL:11) + "｜槽剩余" + TOSTR(LOCAL:12)%
+		ENDIF
+	ELSEIF RESULT == 3
+		CALL 个人效果_删除集(角色, 个人修正_集_能力锻炼)
+		消息 = %"已删 能力锻炼，格数 " + TOSTR(RESULT)%
+	ELSEIF RESULT == 4
+		CALL 个人效果_删除集(角色, 个人修正_集_限时激励)
+		消息 = %"已删 限时激励，格数 " + TOSTR(RESULT)%
+	ELSEIF RESULT == 5
+		CALL 个人效果_清除全部(角色)
+		消息 = "已清空全部槽位"
+	ELSEIF RESULT == 6
+		CFLAG:(角色):好感度 = 80
+		消息 = "好感已设为 80，点 [8] 结算可条件挂集"
+	ELSEIF RESULT == 7
+		CFLAG:(角色):好感度 = 0
+		消息 = "好感已设为 0，点 [8] 结算可撤销"
+	ELSEIF RESULT == 8
+		;模拟一次回合末：递减 → 条件 → 替换（与 TURNEND 同序）
+		CALL 个人修正_回合末递减(角色)
+		CALL 个人修正_条件_结算
+		CALL 个人修正_替换_结算
+		消息 = "已结算一次（递减/条件/替换）"
+	ELSEIF RESULT == 9
+		CALL SELECT_CHARA_LIST_ONLY_LOGIC_SLG("NONE", "NONE", "SLG_COUNTRY")
+		IF RESULT >= 0
+			角色 = RESULT
+		ENDIF
+		消息 = "已换角色"
+	ENDIF
+	GOTO DEBUG_PERSONAL_MOD_LOOP

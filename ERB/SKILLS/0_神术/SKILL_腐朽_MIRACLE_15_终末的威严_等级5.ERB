@@ -1,0 +1,113 @@
+﻿;-----------------------------------
+;终末的威严 (0 / Lv5 / ID=20)
+;效果：按我方疲劳值减少我方受到的伤害、按敌方疲劳值增加敌方受到的伤害，每1点疲劳值增减3点
+;-----------------------------------
+@SKILL_0_MIRACLE_15_EXIST
+RETURN 1
+@SKILL_0_MIRACLE_15_NAME
+RESULTS = 终末的威严
+@SKILL_0_MIRACLE_15_LEVEL
+RETURN 5
+@SKILL_0_MIRACLE_15_FROMWHO
+RETURN 3
+; AI 学习优先度
+@SKILL_0_MIRACLE_15_SELFLEARN(对象)
+#DIM 对象
+#DIM 技能ID = 15
+CALLFORM SKILL_0_MIRACLE_{技能ID}_LEVEL
+SIF ABL:对象:信仰 < FAITH_LEVEL:RESULT
+	RETURN 0
+LOCAL = RESULT * 20
+SIF ABL:对象:武斗 + ABL:对象:防卫 >= 140
+	LOCAL += 30
+SIF ABL:对象:武斗 + ABL:对象:防卫 >= 180
+	LOCAL += 30
+SIF ABL:对象:武斗 + ABL:对象:防卫 <= 60
+	LOCAL -= 100
+SIF ABL:对象:武斗 + ABL:对象:防卫 <= 100
+	LOCAL -= 60
+SELECTCASE COUNTRY_AI_TYPE:(CFLAG:对象:所属)
+	CASE AI_好战
+		LOCAL += 20
+	CASE AI_蛮行
+		LOCAL += 30
+	CASE AI_内政, AI_外交
+		LOCAL -= 20
+ENDSELECT
+RETURN MAX(LOCAL, 0)
+;对象选择
+@SKILL_0_MIRACLE_15_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+#DIM 对象侧
+对象侧 = !发动侧
+SIF BATTLE_COMMANDER_NUM:对象侧 == 0
+	RETURN 0
+RETURN 1
+;发动判定
+@SKILL_0_MIRACLE_15_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+#DIM 对象侧
+对象侧 = !发动侧
+RETURN BATTLE_COMMANDER_NUM:对象侧 > 0
+;效果をここに记述
+@SKILL_0_MIRACLE_15_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+#DIM 对象侧
+#DIMS ジャンル
+#DIM 我方疲惫值
+#DIM 敌方疲惫值
+#DIM 我方减伤
+#DIM 敌方加伤
+对象侧 = !发动侧
+
+; ===== 安全读取疲劳度（区分野战与攻城战）=====
+IF 发动部队 < 0
+	我方疲惫值 = CITY_TIRED_COUNT:发动势力
+ELSE
+	我方疲惫值 = UNIT_TIRED_COUNT:发动势力:发动部队
+ENDIF
+
+IF 对象部队 < 0
+	敌方疲惫值 = CITY_TIRED_COUNT:对象势力
+ELSE
+	敌方疲惫值 = UNIT_TIRED_COUNT:对象势力:对象部队
+ENDIF
+
+; 我方减伤按自身疲惫值计算，敌方加伤按对方疲惫值计算；每1点疲劳值增减3点
+我方减伤 = 我方疲惫值 * 3
+敌方加伤 = 敌方疲惫值 * 3
+BATTLE_RATE_DMG:发动侧 -= 我方减伤
+BATTLE_RATE_DMG:对象侧 += 敌方加伤
+RETURN 1
+@SKILL_0_MIRACLE_15_REALINVOKE(发动者)
+#DIM 发动者
+RETURN 0
+@SKILL_0_MIRACLE_15_EXPLANATION
+RESULTS = 技能发动时，我方疲劳值减少我方受到的伤害，敌方疲劳值增加敌方受到的伤害，每1点疲劳值略微增减。
+@SKILL_0_MIRACLE_15_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1000

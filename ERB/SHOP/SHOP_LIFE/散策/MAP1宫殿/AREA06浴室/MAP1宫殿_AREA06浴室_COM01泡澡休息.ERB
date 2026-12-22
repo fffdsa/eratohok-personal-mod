@@ -1,0 +1,193 @@
+﻿;-------------------------------------------------
+;## 「汤殿で寛ぐ」の存在判定
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA6_COM1_EXIST
+RETURN 1
+
+;-------------------------------------------------
+;## 「汤殿で寛ぐ」の名称
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA6_COM1_NAME
+IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == MASTER
+	RESULTS:0 '= "士官的状况"
+ELSE
+	RESULTS:0 '= "汤殿里放松"
+ENDIF
+RETURN 1
+
+;-------------------------------------------------
+;## 「汤殿で寛ぐ」の选择可否
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA6_COM1_CHECK
+RETURN 1
+
+;-------------------------------------------------
+;## 「汤殿で寛ぐ」の选择可能角色存在判定
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA6_COM1_CHECKCHARA(ARG:0)
+
+SIF MASTER == ARG:0
+	RETURN 0
+SIF CFLAG:(ARG:0):行动济み
+	RETURN 0
+SIF CFLAG:(ARG:0):捕虏先
+	RETURN 0
+SIF CFLAG:MASTER:所属 != CFLAG:(ARG:0):所属
+	RETURN 0
+SIF GROUPMATCH(CFLAG:(ARG:0):行动不能状态, 行动不能_临月, 行动不能_怪我, 行动不能_子供)
+	RETURN 0
+SIF COOLTIME:(ARG:0):0
+	RETURN 0
+SIF IS_ANIMAL(ARG:0)
+	RETURN 0
+SIF !TALENT:(ARG:0):合意 && !TALENT:(ARG:0):烙印 || (CFLAG:(ARG:0):2 >= 500 && IS_SAMESEX(MASTER, ARG:0))
+	RETURN 0
+
+RETURN 1
+
+;-------------------------------------------------
+;## 「汤殿で寛ぐ」のメイン处理
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA6_COM1_MAIN
+#DIM L_COUNTER
+#DIM 对象
+
+;重置
+CALL COM_AUTO_RANDOMIZED_WEIGHTED_START
+
+;候补追加
+FOR L_COUNTER, 0, CHARANUM
+	CALL SHOP_LIFE48_MAP1_AREA6_COM1_CHECKCHARA(L_COUNTER)
+	SIF !RESULT
+		CONTINUE
+	CALL COM_AUTO_RANDOMIZED_WEIGHTED_VALUE(L_COUNTER, 10)
+NEXT
+
+;结果取得
+对象 = COM_AUTO_RANDOMIZED_WEIGHTED_RESULT()
+;候选为空时会返回 -1：直接拿去索引角色数组会炸（TRAIN_TARGET_SETTING 等）
+IF 对象 < 0
+	PRINTFORMW  现在没有合适的人在，什么都没发生。
+	RETURN 0
+ENDIF
+
+FLAG:12 = 8
+
+;调教初期设定：普通会话（主人公主导，MPLY=MASTER／MTAR=对象）
+;※旧代码在这里重复调了两次 TRAIN_TARGET_SETTING 且完全没设模式，会残留上一场的值
+CALL 散策_调教开始(对象, 调教_会う, 0)
+
+CALL SHOP_LIFE48_MAP1_AREA6_COM1_TEXT_1(对象)
+WAIT
+CALL FIRST_IMPRESSION(对象)
+PRINTL 
+CALL SHOP_LIFE48_MAP1_AREA6_COM1_TEXT_2(对象)
+WAIT
+
+CFLAG:对象:面识 = 1
+
+;描写をクリアしない
+LINES_SHOP = LINECOUNT
+
+RETURN 1
+
+;-------------------------------------------------
+;## 描写１
+;	口上主が自由に变えられるように
+;	@KOJO_EVENT_DEFAULT(ARG)に移した方がいいかも
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA6_COM1_TEXT_1(对象)
+#DIM 对象
+
+IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == MASTER
+	PRINTFORML  %ANAME(对象)%从更衣所打招呼说%ANAME(MASTER)%在浴池里很宽敞
+	;TranslatedMark %ANAME(MASTER)%が汤船で寛いでいると脱衣所から%ANAME(对象)%が声を挂けてきた
+	PRINTFORML  %ANAME(MASTER)%裹着毛巾迎接%ANAME(对象)%
+	;TranslatedMark %ANAME(MASTER)%がタオルを卷いて%ANAME(对象)%を迎え入れると
+	PRINTFORML  %ANAME(对象)%对作为自势力的君主的%ANAME(MASTER)%一边踌躇一边进入了澡盆
+	;TranslatedMark %ANAME(对象)%は自势力の君主である%ANAME(MASTER)%に户惑いつつも汤船に入ってきた
+ELSE
+	PRINTFORML  %ANAME(对象)%从更衣所打招呼说%ANAME(MASTER)%在浴池里很宽敞
+	;TranslatedMark %ANAME(MASTER)%が汤船で寛いでいると脱衣所から%ANAME(对象)%が声を挂けてきた
+	IF HAS_SAME_FATHER(MASTER, 对象) || HAS_SAME_MOTHER(MASTER, 对象)
+		PRINTFORML  %ANAME(对象)%想和作为兄弟姐妹的%ANAME(MASTER)%一起享受洗澡
+		;TranslatedMark %ANAME(对象)%は兄弟姊妹である%ANAME(MASTER)%と一绪に风吕を乐しもうと考えたようだ
+	ELSEIF CFLAG:MASTER:父亲 == GET_ID(对象)
+		PRINTFORML  %ANAME(对象)%似乎想和作为父亲的我的孩子%ANAME(MASTER)%一起享受洗澡的乐趣
+		;TranslatedMark %ANAME(对象)%は父亲として我が子である%ANAME(MASTER)%と风吕を乐しもうと考えたようだ
+	ELSEIF CFLAG:MASTER:母亲 == GET_ID(对象)
+		PRINTFORML  %ANAME(对象)%好像是作为母亲和%ANAME(MASTER)%一起泡澡来的
+		;TranslatedMark %ANAME(对象)%は母亲として%ANAME(MASTER)%と一绪に风吕に浸かりに来たようだ
+	ELSEIF CFLAG:对象:父亲 == GET_ID(MASTER)
+		PRINTFORML  %ANAME(对象)%似乎想和父亲%ANAME(MASTER)%一起洗澡
+		;TranslatedMark %ANAME(对象)%は父亲である%ANAME(MASTER)%と一绪に风吕に入りたいようだ
+	ELSEIF CFLAG:对象:母亲 == GET_ID(MASTER)
+		PRINTFORML  %ANAME(对象)%似乎想和作为母亲的%ANAME(MASTER)%一起洗澡
+		;TranslatedMark %ANAME(对象)%は母亲である%ANAME(MASTER)%と一绪に风吕に入りたいようだ
+	ELSEIF TALENT:对象:恋人
+		PRINTFORML  %ANAME(对象)%似乎想和身为恋人的%ANAME(MASTER)%一起洗澡
+		;TranslatedMark %ANAME(对象)%は恋人である%ANAME(MASTER)%と一绪に风吕に入りたいようだ
+	ELSEIF TALENT:对象:烙印
+		PRINTFORML  %ANAME(对象)%若看不到烙印之主%ANAME(MASTER)%的脸就无法平静
+		;TranslatedMark %ANAME(对象)%は烙印の主である%ANAME(MASTER)%の颜を见られないと落ち着かなかったようだ
+	ELSEIF GET_COUNTRY_FROM_BOSS_NAME(NAME:对象) == CFLAG:MASTER:所属
+		PRINTFORML  %ANAME(对象)%似乎想和自势力的军官%ANAME(MASTER)%一起享受洗澡的乐趣
+		;TranslatedMark %ANAME(对象)%は自势力の士官である%ANAME(MASTER)%と一绪に风吕を乐しもうと考えたようだ
+	ELSEIF TALENT:对象:恋慕
+		PRINTFORML  %ANAME(对象)%似乎想和%ANAME(MASTER)%一起洗澡
+		;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%と一绪に风吕を乐しもうと考えたようだ
+	ELSEIF TALENT:对象:服从
+		PRINTFORML  %ANAME(对象)%似乎是想冲走%ANAME(MASTER)%的后背而来的
+		;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%の背中を流そうとやってきたらしい
+	ELSEIF TALENT:对象:主人 || TALENT:(对象):烙印
+		PRINTFORML  %ANAME(对象)%似乎是和%ANAME(MASTER)%一起在浴室里享受
+		;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%と风吕で乐しもうとやってきたようだ
+	ELSEIF TALENT:对象:亲友
+		PRINTFORML  %ANAME(对象)%似乎想和好友%ANAME(MASTER)%一起洗澡
+		;TranslatedMark %ANAME(对象)%は亲友の%ANAME(MASTER)%と风吕を乐しもうと考えたようだ
+	ELSEIF CFLAG:对象:面识 == 0
+		PRINTFORML  似乎是来加深与同样势力的%ANAME(MASTER)%的交流
+		;TranslatedMark 同一势力である%ANAME(MASTER)%と交流を深めようとやってきたらしい
+	ELSE
+		PRINTFORML  %ANAME(对象)%似乎是来加深与%ANAME(MASTER)%的交流
+		;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%と交流を深めようとやってきたらしい
+	ENDIF
+	PRINTFORML  %ANAME(MASTER)%裹着毛巾迎接%ANAME(对象)%
+	;TranslatedMark %ANAME(MASTER)%はタオルを卷いて%ANAME(对象)%を迎え入れた
+ENDIF
+
+;-------------------------------------------------
+;## 描写２
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA6_COM1_TEXT_2(对象)
+#DIM 对象
+
+IF !IS_SAMESEX(MASTER, 对象)
+	PRINTFORM  %ANAME(对象)%是
+	;TranslatedMark %ANAME(对象)%は
+	IF TALENT:(对象):冷漠 || TALENT:(对象):感情缺乏 || TALENT:(对象):解放
+		PRINTFORML 好像不在意和异性一起泡在浴池里
+		;TranslatedMark 异性と一绪に汤船に浸かっている事を气にしていないらしい
+	ELSEIF TALENT:(对象):害羞 || TALENT:(对象):老实 || TALENT:(对象):保守的 || TALENT:(对象):贞操观念
+		PRINTFORML 对和异性一起泡澡感到困惑的样子……
+		;TranslatedMark 异性と一绪に汤船に浸かっている事に户惑っている样子だ……
+	ELSEIF TALENT:(对象):接受快感 || TALENT:(对象):好奇心 || TALENT:(对象):不在乎贞操
+		PRINTFORML 能和异性一起享受浴池好像很开心……
+		;TranslatedMark 异性と一绪に风吕を乐しめる事に嬉しそうだ……
+	ELSEIF TALENT:(对象):小恶魔
+		PRINTFORML 笑嘻嘻地浮起脸来，接近了%ANAME(MASTER)%
+		;TranslatedMark ニンマリと笑みを浮かべると、%ANAME(MASTER)%に近づいてきた
+	ELSE
+		PRINTFORML 对和异性一起泡澡有些客气
+		;TranslatedMark 异性と一绪に汤船に浸かることに若干远虑を见せている
+	ENDIF
+ELSE
+	PRINTFORML  %ANAME(对象)%浸在浴池里感觉很舒服
+	;TranslatedMark %ANAME(对象)%は汤船に浸かって气持ちが良さそうだ
+ENDIF
+
+PRINTFORML  偶然遇见的%ANAME(MASTER)%和%ANAME(对象)%一起入浴…
+;TranslatedMark 偶然出会った%ANAME(MASTER)%と%ANAME(对象)%は共に入浴した…
+
+RETURN 0
+

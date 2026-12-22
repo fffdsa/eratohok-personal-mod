@@ -1,0 +1,77 @@
+﻿@KOJO_DAILY_K139_MOON_STYLE_TRAINING_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K139_MOON_STYLE_TRAINING_RATE(对象)
+#DIM 对象
+RETURN 50
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K139_MOON_STYLE_TRAINING_DECISION(对象)
+#DIM 对象
+
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("依姬"), NAME_TO_CHARA("丰姬"), NAME_TO_CHARA("サグメ"), NAME_TO_CHARA("永琳"), NAME_TO_CHARA("辉夜"))
+	RETURN 0
+
+SIF KDVAR:对象:月之门番_月面式训练
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K139_MOON_STYLE_TRAINING_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K139_MOON_STYLE_TRAINING(对象)
+#DIM 对象
+
+PRINTFORMW 「啊啊、%ANAME(MASTER)%。能陪我训练一下么？」
+PRINTFORMW 被%ANAME(对象)%叫住了
+PRINTFORML 「对了、可不要随便答应哦？」
+PRINTFORML 「因为是月之姐妹直接传授的训练、非常辛苦」
+PRINTFORMW 「老实说、做完之后几天身体都无法行动」
+PRINTFORML 「但学会的东西会牢牢被身体记住。要来么？」
+PRINTFORML 总觉得这是%ANAME(对象)%的挑战
+PRINTFORML 都被这么说了、有种不答应就不行的感觉……
+PRINTFORML 
+CALL ASK_YN("尝试一下", "还是算了")
+
+IF RESULT == 1
+	PRINTFORMW 「嗯。明智的选择」
+	PRINTFORMW 「那么再见」
+	PRINTFORMW %ANAME(对象)%离开了……
+	KDVAR:对象:月之门番_月面式训练 = 1
+	RETURN 1
+ENDIF
+
+PRINTFORMW 「我就猜到你会这么说的」
+PRINTFORMW 「那好、趁热打铁。现在就去训练场吧」
+PRINTFORMW 和%ANAME(对象)%进行了训练……
+PRINTFORMW 正如%PRONOUN(对象)%说的那样、非常的可怕……
+CALL PRINT_ADD_EXP(MASTER, EXPNAME:GET_EXP(GETNUM(ABL, "武斗")),RAND(100, 150), 1)
+CALL PRINT_ADD_EXP(MASTER, EXPNAME:GET_EXP(GETNUM(ABL, "防卫")),RAND(100, 150), 1)
+CALL TRAIN_AUTO_ABLUP(MASTER)
+CALL ADD_COOLTIME(MASTER, 3, 1)
+WAIT
+
+KDVAR:对象:月之门番_月面式训练 = 1
+
+RETURN 1

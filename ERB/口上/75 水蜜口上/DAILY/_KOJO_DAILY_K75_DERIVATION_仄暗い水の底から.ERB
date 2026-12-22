@@ -1,0 +1,70 @@
+﻿;---------------------
+;对应するデイリーのDISABLEを返す。设定しない场合、イベントは发生しない。
+;---------------------
+@KOJO_DAILY_K75_DERIVATION_FROM_THE_DEEP_DISABLE(对象)
+#DIM 对象
+RETURN KOJO_DAILY_GET_DISABLE_CONFIG(对象, "FROM_THE_DEEP")
+
+
+;---------------------
+;发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K75_DERIVATION_FROM_THE_DEEP_DECISION(对象)
+#DIM 对象
+
+;开始イベント前、终了イベント后ならだめ
+SIF GROUPMATCH(KDVAR:对象:水蜜_仄暗い水の底から, 0, 2)
+	RETURN 0
+;滞在カウント残っててもだめ
+SIF KDVAR:对象:水蜜_水底滞在カウント > 0
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;本体
+;---------------------
+@KOJO_DAILY_K75_DERIVATION_FROM_THE_DEEP(对象)
+#DIM 对象
+;SHOW_IMAGE ai_k75_e2_1
+CALL SHOW_IMAGE("ai_k75_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「我回来了」
+PRINTFORMW 之前失踪了的%ANAME(对象)%、摇摇晃晃地回来了
+PRINTFORMW 「这么突然消失不见真是对不起呢、已经没事了」
+PRINTFORMW 失踪之前的憔悴模样不见了、反而容光焕发
+PRINTFORMW 问她去了哪里、%ANAME(对象)%却摇了摇头
+PRINTFORMW （怎么可以说呢……？　竟然沉入了血池地狱里）
+PRINTFORMW （在那里我也会『浮不起来』以及『溺水』……这两者、都是普通的水无法办到的事情）
+PRINTFORMW （无论是谁、都有一种解除压力的办法、而这就是我的方法了）
+
+CALL COLOR_PRINTW(@"%ANAME(对象)%回归了", カラー_注意)
+CALL COLOR_PRINTW(@"%ANAME(对象)%的能力・素质发生了变化", カラー_注意)
+
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_PERSONAL, NO:对象, "幽灵船永久停泊")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(对象)%学会了技能＜幽灵船永久停泊＞", カラー_注意)
+
+
+ABL:对象:武斗 += 10
+ABL:对象:防卫 += 10
+ABL:对象:知略 += 10
+TALENT:对象:妖术知识 = 1
+ABL:对象:妖术 += 5
+
+TALENT:对象:讨厌男人 = 0
+TALENT:对象:解放 = 1
+TALENT:对象:Ｓ气质 = 1
+TALENT:对象:Ｍ气质 = 1
+
+CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属)
+
+
+KDVAR:对象:水蜜_仄暗い水の底から = 2
+
+RETURN 1
+
+
+
+

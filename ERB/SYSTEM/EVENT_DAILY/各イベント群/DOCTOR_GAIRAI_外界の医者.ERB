@@ -1,0 +1,170 @@
+﻿@EVENT_DAILY_DOCTOR_GAIRAI_TAG()
+	LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_强奸
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_DOCTOR_GAIRAI_RATE()
+RETURN 35
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_DOCTOR_GAIRAI_DECISION()
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_DOCTOR_GAIRAI_GENRE()
+RETURN デイリー_ジャンル_トレーナー
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_DOCTOR_GAIRAI()
+;外界の医者による治疗
+IF CFLAG:MASTER:所属 != 0 && CFLAG:MASTER:捕虏先 == 0
+	;[空虚][崩坏]が付いたキャラの数を调べる(自国限定)
+	LOCAL:2 = 0
+	FOR LOCAL:0, 0, CHARANUM
+		IF (CFLAG:(LOCAL:0):所属 == CFLAG:MASTER:所属 || CFLAG:(LOCAL:0):捕虏先 == CFLAG:MASTER:所属) && (TALENT:(LOCAL:0):空虚 || TALENT:(LOCAL:0):崩坏)
+			LOCAL:2 ++
+		ENDIF
+	NEXT
+
+	;[空虚][崩坏]のキャラがいる
+	IF LOCAL:2
+
+		PRINTFORML 有外界的医生来访
+		PRINTFORML
+
+		PRINTFORMW 「…听说这里有心灵受创的人」
+		PRINTFORMW 「治疗心伤也是医生的工作。能否让我进行治疗呢」
+		PRINTL
+		PRINTFORML ★★可以治疗一位有[空虚]或[崩坏]的角色★★
+		PRINTFORML ★★请选择要治疗的角色★★
+		CALL SINGLE_DRAWLINE
+
+		;全员の调教参加フラグをクリア
+		CVARSET CFLAG, 6, 0
+
+		;ページ数の计算
+		LOCAL:6 = (LOCAL:2 - 1) / 44 + 1
+		LOCAL:7 = 1
+
+		$SHOW_LOOP
+
+		;キャラリストの表示
+		LOCAL:8 = 0
+		LOCAL:9 = 0
+		LOCAL:10 = (LOCAL:7 - 1) * 44
+		LOCAL:11 = LOCAL:7 * 44
+		LOCAL:12 = 4
+		FOR LOCAL:0, 0, CHARANUM
+			IF (CFLAG:(LOCAL:0):所属 == CFLAG:MASTER:所属 || CFLAG:(LOCAL:0):捕虏先 == CFLAG:MASTER:所属) && (TALENT:(LOCAL:0):空虚 || TALENT:(LOCAL:0):崩坏)
+				IF LOCAL:8 >= LOCAL:10 && LOCAL:8 < LOCAL:11
+					IF LOCAL:9 % 2 != 0
+						PRINTPLAIN 　
+					ELSEIF LOCAL:9 >= 1
+						PRINTL
+						LOCAL:12 ++
+					ENDIF
+					CALL PRINT_PARTNER_DATA(LOCAL:0)
+					LOCAL:9 ++
+				ENDIF
+				LOCAL:8 ++
+			ENDIF
+		NEXT
+		PRINTL
+		CALL SINGLE_DRAWLINE
+
+		IF LOCAL:6 >= 2
+			LOCAL:12 += 2
+			IF LOCAL:7 > 1
+				PRINT [  8] 前一页
+			ELSE
+				PRINT
+			ENDIF
+			LOCALS:0 = page{LOCAL:7}/{LOCAL:6}
+			PRINTPLAINFORM %LOCALS:0, 28, LEFT%
+			IF LOCAL:7 < LOCAL:6
+				PRINT [  9] 后一页
+			ENDIF
+			PRINTL
+			CALL SINGLE_DRAWLINE
+		ENDIF
+
+		PRINTL [  0] 不治疗
+
+		REDRAW 0
+
+		$INPUT_LOOP
+		INPUT
+
+		;治疗しない
+		IF RESULT == 0
+			REDRAW 1
+			PRINTFORML %ANAME(MASTER)%拒绝了治疗
+			PRINTFORMW 「是、是么…。就算是有什么特殊情况、我也不会说出去的…」
+		;察看前一页
+		ELSEIF RESULT == 8 && LOCAL:7 > 1
+			LOCAL:7 = MAX(1, LOCAL:7 - 1)
+			CLEARLINE LOCAL:12
+			GOTO SHOW_LOOP
+		;后のページ
+		ELSEIF RESULT == 9 && LOCAL:7 < LOCAL:6
+			LOCAL:7 = MIN(LOCAL:6, LOCAL:7 + 1)
+			CLEARLINE LOCAL:12
+			GOTO SHOW_LOOP
+		ELSE
+			LOCAL:5 = NO_TO_CHARA(RESULT - 100)
+			IF LOCAL:5 >= 0 && (CFLAG:(LOCAL:5):所属 == CFLAG:MASTER:所属 || CFLAG:(LOCAL:5):捕虏先 == CFLAG:MASTER:所属) && (TALENT:(LOCAL:5):空虚 || TALENT:(LOCAL:5):崩坏)
+				REDRAW 1
+				PRINTFORMW 「是要治疗%ANAME(LOCAL:5)%么？　好、交给我吧！」
+				PRINTFORMW 「我的身体、和针合而为一！　一针同体！　阻疾伤去！　元・气・恢・复～～～～～～！」
+				SETCOLOR カラー_注意
+				IF TALENT:(LOCAL:5):崩坏
+					PRINTFORMW %ANAME(LOCAL:5)%失去了<崩坏>
+				ELSE
+					PRINTFORMW %ANAME(LOCAL:5)%失去了<空虚>
+				ENDIF
+				RESETCOLOR
+				TALENT:(LOCAL:5):崩坏 = 0
+				TALENT:(LOCAL:5):空虚 = 0
+				CFLAG:(LOCAL:5):崩坏 = MIN(CFLAG:(LOCAL:5):崩坏, 1000)
+				PRINTFORMW 「这样就没事了。但是、短时间内还是不要让其太过勉强」
+			ELSE
+				CLEARLINE 1
+				GOTO INPUT_LOOP
+			ENDIF
+		ENDIF
+
+	;[空虚][崩坏]のキャラがいない场合(クリア济みなら何も起きない)
+	ELSEIF !FLAG:クリアフラグ
+		SETCOLOR カラー_注意
+		PRINTFORMW 有一位外界的医生来拜访了
+		RESETCOLOR
+
+		PRINTFORMW 「听说这里有人受伤了。作为医生希望能让我来治疗他们」
+		PRINTFORMW ………………
+		;征兵限界を超えて兵の确保が可能
+		LOCAL:0 = MIN(GET_SUM_ECONOMY(CFLAG:MASTER:所属) / 200, 2000)
+		COUNTRY_SOLDIER:(CFLAG:MASTER:所属) += LOCAL:0
+		SETCOLOR カラー_注意
+		PRINTFORMW 我军的士兵数增加了{LOCAL:0}
+		RESETCOLOR
+		LOCAL:2 = 1
+	ENDIF
+ENDIF
+
+RETURN LOCAL:2 > 0

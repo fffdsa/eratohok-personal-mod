@@ -1,0 +1,124 @@
+﻿;-------------------------------------------------
+;■定数
+;-------------------------------------------------
+;保护国の最大数
+#DIM CONST MAX_TREATY_M = 100
+
+;保护国に对する宗主国の最大数
+#DIM CONST MAX_TREATY_M_su = 100
+
+;植民地の最大数
+#DIM CONST MAX_TREATY_CO = 100
+
+;植民地に对する宗主国の最大数
+#DIM CONST MAX_TREATY_CO_su = 100
+
+;傀儡国の最大数
+#DIM CONST MAX_TREATY_P = 100
+
+;傀儡国に对する宗主国の最大数
+#DIM CONST MAX_TREATY_P_su = 100
+
+;-------------------------------------------------
+;■条约に关する变数
+;-------------------------------------------------
+
+;その国は他国と从属被从属关系が存在する(0=独立国 1=宗主国 2=保护国 3=植民地 4=傀儡国)
+#DIM SAVEDATA COUNTRY_Protectorate, MAX_COUNTRY
+
+;保护国关系が存在する
+#DIM SAVEDATA IS_TREATY_M, MAX_TREATY_M
+
+;保护国参加国(最后の要素:0=保护国 1=宗主国)
+#DIM SAVEDATA TREATY_M_COUNTRY, MAX_TREATY_M, MAX_TREATY_COUNTRY, 2
+
+;植民地关系が存在する
+#DIM SAVEDATA IS_TREATY_CO, MAX_TREATY_CO
+
+;植民地参加国(最后の要素:0=植民地 1=宗主国)
+#DIM SAVEDATA TREATY_CO_COUNTRY, MAX_TREATY_CO, MAX_TREATY_COUNTRY, 2
+
+;傀儡国关系が存在する
+#DIM SAVEDATA IS_TREATY_P, MAX_TREATY_P
+
+;傀儡国参加国(最后の要素:0=傀儡国 1=宗主国)
+#DIM SAVEDATA TREATY_P_COUNTRY, MAX_TREATY_P, MAX_TREATY_COUNTRY, 2
+
+;その国には连邦关系が存在する
+#DIM SAVEDATA IS_TREATY_UNI, MAX_COUNTRY
+
+;连邦参加国(2番目の要素:连邦ナンバー 最后の要素:0=连邦参加国 1=连邦主导国)
+#DIM SAVEDATA TREATY_UNI_COUNTRY, MAX_COUNTRY, MAX_COUNTRY, 2
+
+;连邦ナンバーごとに使用する同盟变数(「TREATY_A_COUNTRY:(LOCAL:0):0」や「TREATY_A_TERM:(LOCAL:0)」の「LOCAL:0」部分)
+;「1」以上を使用してください
+#DIM SAVEDATA Union_Use_ALLIANCE_NUMBER, MAX_COUNTRY
+
+;从属国简易变数参考
+;第2引数:0=从属国种别(0=独立国 1=宗主国 2=保护国 3=植民地 4=傀儡国) 1=从属国ナンバー 2=宗主国势力
+#DIM SAVEDATA COUNTRY_Protectorate_REFERENCE, MAX_COUNTRY, 4
+
+;连邦ナンバー简易变数参考
+;第2引数:0=连邦ナンバー 1=连邦主导国
+#DIM SAVEDATA COUNTRY_Union_REFERENCE, MAX_COUNTRY, 2
+
+
+;-------------------------------------------------
+;■势力に关する变数 ※0番の势力は无所属で固定
+;-------------------------------------------------
+#DIM SUMMON_SUMMON
+
+#DIM Colonial_prisoner
+
+#DIM Integrate_Suzerainty
+
+#DIM Integrate_Protectorate
+
+#DIM INDEPENDENCE_university
+
+;研究・教育机关の担当者
+#DIM SAVEDATA RESEARCHER_UNION
+
+;研究・教育机关の研究ポイント
+#DIM SAVEDATA RESEARCH_UNIVERSITY_POINT, MAX_COUNTRY
+
+;研究・教育机关の有している特殊资源
+;(最后の要素:0=ダミー 1= 2=高浓度精力 3=触手エネルギー 4=Quasi-stellar Tentacle Obliterator充填率)
+#DIM SAVEDATA RESEARCH_UNIVERSITY_SP_POINT, MAX_COUNTRY, 5
+
+;研究・教育机关の有しているバフ
+;(最后の要素:0=ダミー 1=人的资源增 2=经济成长增 3=部队疲劳度减)
+#DIM SAVEDATA RESEARCH_UNIVERSITY_SP_BUFF, MAX_COUNTRY, 4
+
+;研究・教育机关による研究ブースト
+#DIM SAVEDATA RESEARCH_UNIVERSITY_BOOST, MAX_COUNTRY
+
+;特殊势力と交流可能
+;(最后の要素:0=ダミー 1=野盗 2=ホフゴブリン 3=外来人 4=触手 5=自警团 6=サキュバス 7=狂信者)
+#DIM SAVEDATA RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP, MAX_COUNTRY, 10
+
+;特殊势力が连邦にいる(2番目の要素:连邦ナンバー)
+;(最后の要素:0=ダミー 1=野盗 2=ホフゴブリン 3=外来人 4=触手 5=自警团 6=サキュバス 7=狂信者)
+#DIM SAVEDATA IS_SP_COUNTRY_IN_UNION, MAX_COUNTRY, 10
+
+;その势力は外来人と研究协定を缔结している
+#DIM SAVEDATA IS_RESEARCH_AGREEMENT_WITH_SP, MAX_COUNTRY
+
+;连邦が受け取れるバフ
+;(2番目の要素:连邦ナンバー 最后の要素:0=部队疲劳度回复 1=经济成长 2=兵士增加)
+#DIM SAVEDATA CAN_ACCEPT_UNION_BUFF, MAX_COUNTRY, 5
+
+;活用可能な特殊知识・特殊建造物
+;(最后の要素:0=ダミー 1= 2=人体实验 3=生体发电 4=精子力发电 5=テンタクル・ビーコン 6=テンタクル・ダイソン炮 7=Quasi-stellar Tentacle Obliterator 8=マトリョーシ奸ブレイン)
+#DIM SAVEDATA RESEARCH_UNIVERSITY_CAN_KNOWLEDGE_SP, MAX_COUNTRY, 10
+
+;当该シナリオ中で泛幻想乡防卫同盟が结成された
+#DIM SAVEDATA FORMED_PanGENSOKYO_Defense_League
+
+;特化从属国
+;0=征税 1=支援 2=防壁 3=地方自治
+#DIM SAVEDATA SPECIALIZATION_Protectorate, MAX_COUNTRY
+
+;继续方针
+;1=经济支援 2=防卫布告 3=国际协调 4=从属国を宥める 5=自治权向上
+#DIM SAVEDATA CONTINUOUS_FOCUS, MAX_COUNTRY

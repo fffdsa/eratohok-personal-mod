@@ -1,0 +1,126 @@
+﻿;-------------------------------------------------
+;定期イベント
+;-------------------------------------------------
+@GOBLIN_REV_TRAIN_REGULAR_EVENT(势力)
+#DIM 势力
+
+SIF FLAG:逆调教回数 == 0 || FLAG:逆调教回数 % 4 != 0
+	RETURN 0
+
+PRINTFORML 当调教时间临近之时、%ANAME(MASTER)%像往常一样被拘束在调教室中、
+;TranslatedMark 调教の时间が近づくと、%ANAME(MASTER)%はいつものように调教部屋で拘束され、
+PRINTFORMW 剩下的就只是等著被哥布林们玷污了
+;TranslatedMark あとはホフゴブリン达に污されるのを待つのみとなった
+PRINTFORML 来到这里的哥布林问道、怎么样、也差不多该成为俺们的奴隶了吧
+;TranslatedMark やってきたホフゴブリンは、どうだ、そろそろ俺达の奴隶になる气になったか、と寻ねた
+PRINTFORMW 如果承认自己是奴隶的话、还能给你一定程度上的行动自由……
+;TranslatedMark 奴隶になることを认めれば、ある程度の行动の自由はくれてやるぞ、と……
+PRINTFORML 即使一直拒绝、这些家伙也肯定会继续玷污自己吧
+;TranslatedMark このまま拒否し续けても、こいつらは自分を污し续けるだろう
+PRINTFORML 点头的话、肯定会变得轻松很多
+;TranslatedMark 首を縦に振れば、いくらかは乐になれるのかもしれない
+PRINTFORMW 该怎么办……
+;TranslatedMark どうするべきだろうか……
+CALL ASK_YN("放弃抵抗并接受（奴隶化)", "不可能成为那些家伙的奴隶")
+IF RESULT == 0
+	PRINTFORML %ANAME(MASTER)%点头的时候、哥布林嘿嘿一笑
+	;TranslatedMark %ANAME(MASTER)%が颔くと、ホフゴブリンはニヤリと笑った
+	IF HAS_PENIS(MASTER)
+		CALL SET_PIERCE(MASTER, ピアス_ペニス, 0)
+		IF RESULT
+			CALL COLOR_PRINTW(@"然后那阴茎上、被安上了让人心痛的环……", カラー_ピンク)
+		ELSE
+			CALL COLOR_PRINTW(@"然后那阴茎上、再次被刻下了不会消失的烙印……", カラー_ピンク)
+		ENDIF
+	ELSE
+		CALL SET_PIERCE(MASTER, ピアス_乳首, 0)
+		IF RESULT
+			CALL COLOR_PRINTW(@"然后那乳头上、被安上了让人心痛的环……", カラー_ピンク)
+		ELSE
+			CALL COLOR_PRINTW(@"然后那乳房上、再次被刻下了不会消失的烙印……", カラー_ピンク)
+		ENDIF
+	ENDIF
+	PRINTFORMW 而且在脖子上、戴上了家畜用的项圈
+	;TranslatedMark さらにその首に、家畜用の首轮が嵌められた
+	SETCOLOR カラー_注意
+	PRINTFORMW %ANAME(MASTER)%成为了哥布林的性奴隶
+	;TranslatedMark %ANAME(MASTER)%はホフゴブリンの性奴隶となりました
+	RESETCOLOR
+	SETBIT TALENT:MASTER:特殊势力陷落系, 特殊势力_ホフゴブリン
+	CALL CHANGE_COUNTRY(MASTER, 势力, 1)
+	CALL PLAYER_FALLEN_TO_SP_COUNTRY(势力)
+	RETURN 1
+ELSE
+	PRINTFORML 是么、得到答案的哥布林并不是很在乎%ANAME(MASTER)%的拒绝
+	;TranslatedMark そうかよと、%ANAME(MASTER)%の拒否を特に气にした风でもなくホフゴブリンは受け止める
+	PRINTFORML 那就只能接着侵犯、必须要教育她有必要明白自己的立场了、那脸上露出了下流的笑容……
+	;TranslatedMark ならもっと犯して、自分の立场ってのを教えてやらなくちゃなぁと、その颜は下卑た笑みを浮かべた……
+	PRINTFORMW 他们就这样、围住了%ANAME(MASTER)%……
+	;TranslatedMark 彼らはそのまま、%ANAME(MASTER)%に群がっていく……
+ENDIF
+
+;-------------------------------------------------
+;知り合いがきたときのイベント
+;-------------------------------------------------
+@GOBLIN_REV_TRAIN_MSG(势力, 知り合い参加者, 知り合い参加数)
+#DIM 势力
+#DIM REF 知り合い参加者
+#DIM 知り合い参加数
+CALL SINGLE_DRAWLINE
+PRINTFORML 当调教时间临近之时、%ANAME(MASTER)%像往常一样被拘束在调教室中、
+;TranslatedMark 调教の时间が近づくと、%ANAME(MASTER)%はいつものように调教部屋で拘束され、
+PRINTFORMW 剩下的就只是等著被男人们玷污了
+;TranslatedMark あとは男达に污されるのを待つのみとなった
+PRINTFORMW 到来的哥布林、带来了%ANAME(MASTER)%的熟人
+;TranslatedMark やってきたホフゴブリンは、%ANAME(MASTER)%が良く见知った相手を连れてきていた
+PRINTFORMW %ANAME(知り合い参加者:0, 知り合い参加数)%…
+PRINTFORMW 脖子上戴着家畜用的项圈、乳房上安著让人心痛的乳环、下腹被刻下了「奴隶」字样和心形的烙印
+;TranslatedMark 首には家畜用の首轮がかけられ、乳房には痛々しいピアス、下腹に「奴隶」の文字とハートの烧き印が押されている
+PRINTFORMW 虽然一副悲惨的样子、但是却露出的幸福的表情。那瞳孔中除了空虚空无一物
+;TranslatedMark 惨めな姿なのだろうが、幸せそうな表情を浮かべている。その瞳がどこか虚ろなことさえのぞけば
+PRINTFORMW 事前就被尽情侵犯过了、全身都沾满了精液、身上所有的穴里都不停滴落着大量的白浊
+;TranslatedMark 事前にたっぷりと犯されてきたのだろう、全身精液まみれで、あらゆる穴からは大量の浊液が滴り落ちている
+IF HAS_PENIS(MASTER)
+	PRINTFORMW 那充满性欲的视线、不是看着%ANAME(MASTER)%、而是凝聚在%ANAME(MASTER)%屹立的男根之上
+	;TranslatedMark 性欲に满ちた视线は、%ANAME(MASTER)%ではなく、%ANAME(MASTER)%のいきり立った男根に注がれている
+	PRINTFORMW ……但是、和「现在的主人」的肉棒比起来、完全不行啊……
+	;TranslatedMark ……だが、「今の主人」のモノと比べたのだろう、どこか物足りなげでもあった……
+ELSE
+	PRINTFORMW 那充满性欲的视线、与其说是看着%ANAME(MASTER)%、不如说是在注视着%ANAME(MASTER)%的身体…
+	;TranslatedMark 性欲に满ちた视线は、%ANAME(MASTER)%というより、%ANAME(MASTER)%のカラダに对して注がれていた…
+ENDIF
+PRINTFORMW 哥布林笑着说道、也让你使用一下俺们的奴隶吧
+;TranslatedMark ホフゴブリンはニヤニヤとしながら、俺たちの奴隶をお前にも使わせてやるよと言った
+PRINTFORMW 哥布林紧紧地抓住和「曾经」的%ANAME(知り合い参加者:0, 知り合い参加数)%认识的事不放……
+;TranslatedMark かつて%ANAME(知り合い参加者:0, 知り合い参加数)%と知り合い「だった」ことを、掴んでいるようだ……
+PRINTFORMW 张开大腿去让%ANAME(MASTER)%使用吧、哥布林如此说道的时候、%ANAME(知り合い参加者:0, 知り合い参加数)%顺从的遵从了……
+;TranslatedMark 使ってやるから股をひらけ、ホフゴブリンがそのように言うと、%ANAME(知り合い参加者:0, 知り合い参加数)%は从顺に从った……
+
+
+;-------------------------------------------------
+;参加者选择アルゴリズム
+;-------------------------------------------------
+@GOBLIN_REV_TRAIN_CHOOSE_PARTICIPANT(势力)
+#DIM 势力
+FOR LOCAL:0, 0, 4
+	;确率で犬豚が对象に
+	IF !RAND:20
+		FOR LOCAL:1, 0, CHARANUM
+			IF CFLAG:(LOCAL:1):所属 == 势力 && IS_ANIMAL(LOCAL:1) && !CFLAG:(LOCAL:1):调教参加フラグ
+				CFLAG:(LOCAL:1):调教参加フラグ = 1
+				BREAK
+			ENDIF
+		NEXT
+		CALL ADD_ANIMAL(势力, RAND:3 + 1)
+		CFLAG:(CHARANUM -1):调教参加フラグ = 1
+	;普通に野盗を选出
+	ELSE
+		FOR LOCAL:1, 0, CHARANUM
+			IF TALENT:(LOCAL:1):特殊势力素质 == 特殊势力_ホフゴブリン && !CFLAG:(LOCAL:1):调教参加フラグ && CFLAG:(LOCAL:1):所属 == 势力
+				CFLAG:(LOCAL:1):调教参加フラグ = 1
+				CFLAG:(LOCAL:1):TEXT_LAST非表示 = 1
+				BREAK
+			ENDIF
+		NEXT
+	ENDIF
+NEXT

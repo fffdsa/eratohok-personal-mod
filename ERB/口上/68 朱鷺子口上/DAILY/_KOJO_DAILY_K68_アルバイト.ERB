@@ -1,0 +1,89 @@
+﻿@KOJO_DAILY_K68_PARTTIME_JOB_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K68_PARTTIME_JOB_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K68_PARTTIME_JOB_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:朱鹭子_アルバイト
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K68_PARTTIME_JOB_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K68_PARTTIME_JOB(对象)
+#DIM 对象
+
+KDVAR:对象:朱鹭子_アルバイト = 1
+
+;(画像パッチ)
+;SHOW_IMAGE ai_k68_e1_1
+CALL SHOW_IMAGE("ai_k68_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 1, 1)
+PRINTFORML 路过走廊时、看见%ANAME(对象)%走过
+;TranslatedMark 廊下を步いていると、向こうから%ANAME(对象)%が步いてきた
+PRINTFORML 手上拿着大量的书籍……
+;TranslatedMark 大量の书类を抱えている……
+
+CALL ASK_YN("帮忙", "不理会")
+;TranslatedMark "手传う", "放っておく"
+
+IF RESULT == 1
+	PRINTFORML 并不是什么值得在意的事
+	;TranslatedMark 气にすることでもないだろう
+	PRINTFORMW 不去理会了……
+	;TranslatedMark 放っておくことにした……
+	RETURN 1
+ENDIF
+
+;(画像パッチ)
+CALL 画像表示(对象, 1, 2)
+PRINTFORML 「来帮我忙吗？　谢谢你」
+;TranslatedMark 「手传ってくれるの？　ありがとう」
+PRINTFORML 一个人拿那么多东西负担实在太重了
+;TranslatedMark 一人で抱えるには大荷物だ
+PRINTFORMW 聊了几句后、%ANAME(对象)%好像要整理资料室的样子
+;TranslatedMark 话を闻くに、%ANAME(对象)%は资料室の整理をしていたらしい
+PRINTFORML 「因为资料管理工作方面招募人手、我自己跑去申请帮忙了」
+;TranslatedMark 「资料の管理の仕事の募集があったから、自分で申し込んだのよね」
+PRINTFORMW 「工作休息时可以看一下书、又能收到钱」
+;TranslatedMark 「仕事の合间には本も读めて、お金ももらえるし」
+PRINTFORMW 「我觉得这个工作很适合自己。又能够帮到大家忙」
+;TranslatedMark 「私にはぴったりかなって思ったの。皆の役に立つしね」
+PRINTFORML 聊了一阵后、工作完成了
+;TranslatedMark しばしそうして话をしているうちに、作业が终わった
+PRINTFORMW 「多谢你的帮忙。那么再见了！」
+;TranslatedMark 「手传ってくれてありがと。それじゃあね！」
+PRINTFORML 向%ANAME(MASTER)%传达谢意以后、%ANAME(对象)%离开了……
+;TranslatedMark %ANAME(MASTER)%に一礼すると、%ANAME(对象)%は去って行った……
+
+CFLAG:对象:好感度 += 30
+
+
+RETURN 1

@@ -1,0 +1,159 @@
+﻿@EVENT_DAILY_ASSASSIN_GIRL_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;发生确率(1000分率 100で10%)
+;---------------------
+@EVENT_DAILY_ASSASSIN_GIRL_RATE()
+RETURN 30
+
+;---------------------
+;确率以外の发生判定
+;---------------------
+@EVENT_DAILY_ASSASSIN_GIRL_DECISION()
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+SIF DVAR:暗杀者_完了フラグ
+	RETURN 0
+RETURN 1
+
+;---------------------
+;ジャンル
+;---------------------
+@EVENT_DAILY_ASSASSIN_GIRL_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;---------------------
+@EVENT_DAILY_ASSASSIN_GIRL
+#DIM 对象
+
+PRINTFORMW 从谍报员那得知了暗杀者的下一个目标为你
+PRINTFORML 怎么办？
+CALL ASK_MULTI("设置陷阱" ,"用兵固防" ,"隐藏行踪")
+IF RESULT == 2
+	PRINTFORMW 暂时将自己的行踪隐藏了起来
+	PRINTFORMW …虽然没有受到伤害，但在这期间没能行动
+	CALL ADD_COOLTIME(MASTER, 1)
+ELSEIF RESULT == 1
+	PRINTFORMW 用士兵暂时巩固了周围的防御
+	PRINTFORMW …虽然没有受到伤害，但却被周围称为胆小鬼
+	FOR LOCAL, 1, MAX_COUNTRY
+		CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:MASTER:所属, -50, 50)
+		CALL SET_FAVOR(LOCAL, CFLAG:MASTER:所属, -666)
+	NEXT
+	CALL COLOR_PRINTW("因为有懦夫的将领，其他国家的评价下降了…", カラー_注意)
+ELSEIF RESULT == 0
+	PRINTFORMW 设置了陷阱
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORMW ・
+	LOCAL = ((ABL:MASTER:防卫 + ABL:MASTER:知略) / 10 * (RAND:6 + 1)) - (5 * (RAND:10 + 1))
+	IF LOCAL <= 0
+		PRINTFORMW 失败了……
+		PRINTFORMW 虽然及时得到了援助，但却还是受了重伤。
+		CALL ADD_COOLTIME(MASTER, 3)
+		ABL:MASTER:武斗 = MAX(ABL:MASTER:武斗 - 2, 0)
+		CALL COLOR_PRINTW("武斗下降了2…", カラー_警告)
+	ELSEIF LOCAL < 10
+		PRINTFORMW 成功了!
+		PRINTFORMW 虽然暗杀者逃脱了，但不会再来了
+		CALL PRINT_ADD_EXP(MASTER, "防卫经验值",RAND:80 + 10, 1)
+		CALL PRINT_ADD_EXP(MASTER, "知略经验值",RAND:80 + 10, 1)
+		CALL TRAIN_AUTO_ABLUP(MASTER)
+		DVAR:暗杀者_完了フラグ = 1
+	ELSEIF LOCAL >= 10
+		PRINTFORMW 成功地抓住了暗杀者！
+		PRINTFORML 暗杀者竟然是可怜的少女
+		PRINTFORMW 被锁链紧紧缠绕的少女狠狠的瞪着你
+		PRINTFORML 怎么办？
+		CALL ASK_MULTI_JUDGE("处刑", 1,"交给士兵", 1,"侵犯", HAS_PENIS(MASTER))
+		IF RESULT == 0
+			PRINTFORMW 不能置之不理
+			PRINTFORMW 你把她处死了
+			FOR LOCAL, 1, MAX_COUNTRY
+				CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:MASTER:所属, 50, -50)
+				CALL SET_FAVOR(LOCAL, CFLAG:MASTER:所属, 666)
+			NEXT
+			CALL COLOR_PRINTW("成功地反杀暗杀者作为你的战功，他国的评价因而上升了", カラー_注意)
+		ELSEIF RESULT == 1
+			PRINTFORMW 交给士兵
+			PRINTFORMW 有新鲜的肉便器让士兵们欢呼雀跃起来
+			COUNTRY_SOLDIER:(CFLAG:MASTER:所属) += 3000
+			CALL COLOR_PRINTW("她受到好评，志愿兵增加了三千人", カラー_注意)
+			PRINTFORMW
+		ELSEIF RESULT == 2
+			PRINTFORMW 作为报复你侵犯了她
+			PRINTFORML 被训练过的暗杀者，在被侵犯的时间里也紧紧的闭着嘴，一直忍耐着。
+			PRINTFORML 但是受过训练的紧致肉体十分结实、作为肉玩具让你十分享受
+			PRINTFORML 在阴道内毫不留情的发射让她的身体微微颤抖发出小声的呻吟
+			PRINTFORMW 从股间流出混杂着红色液体的白浊物、她依然坚强的颤抖着
+			IF !(ABL:MASTER:性技 + RAND:3 >= 4)
+				PRINTFORMW 你厌倦了她的反应，你把她卖给了收藏家
+				;MONEY += 10000
+				CALL ADD_MONEY((10000))
+				CALL COLOR_PRINT("她卖了10000金", カラー_注意)
+				PRINTFORMW
+			ELSE
+				PRINTFORML 你无论怎么说都想让这孩子屈服
+				PRINTFORML 抱住她疲惫不堪的她，就搬到调教房间去了
+				PRINTFORMW 即使在调教房间里她也很坚强，但那肩膀却微微地颤抖着……
+				PRINTFORML
+				PRINTFORMW 你把她锁起来就马上开始调教了
+				PRINTFORML 时而激烈、时而温柔、时而使用手指、或者使用工具
+				PRINTFORML 不断的反复爱抚、毫不留情地用肉棒挖着G点
+				PRINTFORMW 服药、精心准备接吻、给予疼痛、放置play
+				PRINTFORML 只要有空就去她的身边，一边改变自己的手法一边不断的疼爱
+				PRINTFORML 她虽然也很努力的忍耐，但身体却越来越敏感了。
+				PRINTFORMW 不久身体就完全屈服了、无法控制的发出喘息并且不断扭动着身体
+				PRINTFORML 在那个情况下你猛攻她的弱点的话、就会在无法忍耐的娇喘声里绝顶
+				PRINTFORML 对由于羞耻和屈辱发抖的少女、你温柔地慢慢地爱抚、灵敏度不断的上升
+				PRINTFORMW 然后在最后变得更激烈、为了让她去而不断反复侵犯、在她内心刻上女人的快乐
+				PRINTFORMW 当天、她在反复的潮吹绝顶中、从暗杀者堕落到雌犬
+				PRINTFORML
+				PRINTFORML 因为你的技术她完全成为了顺服于你的雌犬
+				PRINTFORMW 现在自己开发自己的身体、像狗一样不断蹭着期望获得奨励
+				PRINTFORML 怎么办？
+				CALL ASK_YN("卖掉", "成为同伴")
+				IF RESULT == 0
+					PRINTFORMW 因为厌倦了，就卖给了收藏家
+					CALL COLOR_PRINT("被调教好的她卖了100000金", カラー_注意)
+					PRINTFORMW
+					;MONEY += 100000
+					CALL ADD_MONEY((100000))
+				ELSEIF RESULT == 1
+					PRINTFORML 既然到手了就舍不得放掉了
+					PRINTFORML 你决定把她当成伙伴
+					PRINTFORMW 告诉她以后也会好好疼爱她的，她高兴地点头了
+					CALL CREATE_RANDOM_CHARA(0,0,1)
+					SIF RESULT == -1
+						RETURN 1
+					对象 = RESULT
+					ABL:对象:武斗 = 40 + RAND:30
+					ABL:对象:防卫 = 30 + RAND:20
+					ABL:对象:知略 = 30 + RAND:20
+					ABL:对象:政治 = 10 + RAND:10
+					ABL:对象:歌唱 = 15 + RAND:20
+					ABL:对象:料理 = 15 + RAND:20
+					CALL LEARN_SKILL_GENERAL_BY_NAME(对象, "偷袭＋＋")
+					TALENT:对象:合意 = 1
+					CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+					CFLAG:对象:好感度 = 1200
+					CFLAG:对象:依存度 = 1000
+					CFLAG:对象:从属度 = 3000
+					CALL FUCK_MAKELOVE(对象, GET_ID(MASTER), @"%ANAME(MASTER)%的嘴唇", ANAME(MASTER))
+					CALL FUCK_MAKELOVE(对象, GET_ID(MASTER), @"%ANAME(MASTER)%的嘴唇", ANAME(MASTER))
+					CALL FUCK_MAKELOVE(对象, GET_ID(MASTER), @"%ANAME(MASTER)%的嘴唇", ANAME(MASTER))
+					CALL FUCK_MAKELOVE(对象, GET_ID(MASTER), @"%ANAME(MASTER)%的嘴唇", ANAME(MASTER))
+					CALL FUCK_MAKELOVE(对象, GET_ID(MASTER), @"%ANAME(MASTER)%的嘴唇", ANAME(MASTER))
+					CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%的膣穴")
+					CALL COLOR_PRINT(@"%ANAME(对象)%加入我军了", カラー_注意)
+					PRINTFORMW
+				ENDIF
+			ENDIF
+		ENDIF
+		DVAR:暗杀者_完了フラグ = 1
+	ENDIF
+ENDIF
+RETURN 1

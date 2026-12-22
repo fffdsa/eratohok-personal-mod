@@ -1,0 +1,592 @@
+﻿;-------------------------------------------------
+;ARG:0とARG:1の势力の间にARG:0を保护国,ARG:1を宗主国とする条约を成立させる关数
+;成功したら1 空きがなければ0
+;-------------------------------------------------
+@INIT_Markgraf(ARG:0, ARG:1)
+IF !IS_COUNTRY(ARG:0) || !IS_COUNTRY(ARG:1)
+	THROW 请为0号参数和1号参数分别指定正确的势力号
+ENDIF
+
+FOR LOCAL:0, 0, MAX_TREATY_M
+	IF IS_TREATY_M:(LOCAL:0) <=0
+		; 空きがあれば成立
+		; 缔结
+		TREATY_M_COUNTRY:(LOCAL:0):0:0 = ARG:0
+		TREATY_M_COUNTRY:(LOCAL:0):1:1 = ARG:1
+		IS_TREATY_M:(LOCAL:0) = 1
+		边境伯である:(GET_COUNTRY_BOSS(ARG:0)):0 = 1
+		;新层是唯一真源；旧层由 SET_VASSAL 末尾的单国投影写
+		CALL SET_VASSAL(ARG:1, ARG:0, 6, -1)
+
+		CALL INIT_Union(ARG:0, ARG:1)
+		;连邦を作成,あるいはARG:1が主导する连邦にARG:0が加盟
+
+		;对象从属国士官の特殊なフラグを消去
+		FOR LOCAL:1, 0, CHARANUM
+			IF CFLAG:(LOCAL:1):所属 == ARG:0 && 奴隶士官フラグ:(LOCAL:1):0 == 1
+				奴隶士官フラグ:(LOCAL:1):0 = 0
+			ENDIF
+		NEXT
+
+		CALL INVALIDATE_RELATION_CACHE
+		RETURN 1
+	ENDIF
+NEXT
+RETURN 0
+
+;-------------------------------------------------
+;ARG:0とARG:1の势力の间にARG:0を植民地,ARG:1を宗主国とする条约を成立させる关数
+;成功したら1 空きがなければ0
+;-------------------------------------------------
+@INIT_Colony(ARG:0, ARG:1)
+IF !IS_COUNTRY(ARG:0) || !IS_COUNTRY(ARG:1)
+	THROW 请为0号参数和1号参数分别指定正确的势力号
+ENDIF
+
+FOR LOCAL:0, 0, MAX_TREATY_CO
+	IF IS_TREATY_CO:(LOCAL:0) <=0
+		; 空きがあれば成立
+		; 缔结
+		TREATY_CO_COUNTRY:(LOCAL:0):0:0 = ARG:0
+		TREATY_CO_COUNTRY:(LOCAL:0):1:1 = ARG:1
+		IS_TREATY_CO:(LOCAL:0) = 1
+
+		CALL SET_VASSAL(ARG:1, ARG:0, 2, -1)
+
+		CALL INIT_Union(ARG:0, ARG:1)
+		;连邦を作成,あるいはARG:1が主导する连邦にARG:0が加盟
+
+		;ARG:1が特殊势力でなくなったホフゴブリン势力である场合、特化を地方自治にする
+		SIF ARG:1 == CHANGE_Government_GOBLIN:0 && CHANGE_Government_GOBLIN:1 == 2
+			SPECIALIZATION_Protectorate:(ARG:0) = 3
+
+		CALL INVALIDATE_RELATION_CACHE
+		RETURN 1
+	ENDIF
+NEXT
+
+RETURN 0
+;-------------------------------------------------
+;ARG:0とARG:1の势力の间にARG:0を傀儡国,ARG:1を宗主国とする条约を成立させる关数
+;成功したら1 空きがなければ0
+;-------------------------------------------------
+@INIT_Pupet(ARG:0, ARG:1)
+IF !IS_COUNTRY(ARG:0) || !IS_COUNTRY(ARG:1)
+	THROW 请为0号参数和1号参数分别指定正确的势力号
+ENDIF
+
+FOR LOCAL:0, 0, MAX_TREATY_P
+	IF IS_TREATY_P:(LOCAL:0) <=0
+		; 空きがあれば成立
+		; 缔结
+		TREATY_P_COUNTRY:(LOCAL:0):0:0 = ARG:0
+		TREATY_P_COUNTRY:(LOCAL:0):1:1 = ARG:1
+		IS_TREATY_P:(LOCAL:0) = 1
+
+		CALL SET_VASSAL(ARG:1, ARG:0, 4, -1)
+
+		CALL INIT_Union(ARG:0, ARG:1)
+		;连邦を作成,あるいはARG:1が主导する连邦にARG:0が加盟
+
+		;ARG:1が特殊势力でなくなったホフゴブリン势力である场合、特化を地方自治にする
+		SIF ARG:1 == CHANGE_Government_GOBLIN:0 && CHANGE_Government_GOBLIN:1 == 2
+			SPECIALIZATION_Protectorate:(ARG:0) = 3
+
+		CALL INVALIDATE_RELATION_CACHE
+		RETURN 1
+	ENDIF
+NEXT
+
+RETURN 0
+
+;-------------------------------------------------
+;从属国ARG:0に宗主国ARG:1が缔结しているものと同样の条约を成立させる关数
+;-------------------------------------------------
+@INIT_Protectorate_TREATY(ARG:0, ARG:1)
+#DIM 宗主国外交关系
+#DIM 外交关系期间
+#DIM 宗主国君主
+#DIM 从属国君主
+#DIM 相手国君主
+
+宗主国君主 = GET_COUNTRY_BOSS(ARG:1)
+从属国君主 = GET_COUNTRY_BOSS(ARG:0)
+
+IF !IS_COUNTRY(ARG:0) || !IS_COUNTRY(ARG:1)
+	THROW 请为0号参数和1号参数分别指定正确的势力号
+ENDIF
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	宗主国外交关系 = CHECK_COUNTRY_RELATION_F(ARG:1, LOCAL:0)
+	相手国君主 = GET_COUNTRY_BOSS(LOCAL:0)
+	IF 宗主国外交关系 == 1
+		;LOCAL:0がARG:1と停战のとき
+		外交关系期间 = GET_RELATION_TERM(ARG:1, LOCAL:0)
+		PRINTFORML %ANAME(从属国君主)%,%ANAME(宗主国君主)%与%ANAME(相手国君主)%停战了
+		CALL INIT_CEASEFIRE(ARG:0, LOCAL:0, 外交关系期间)
+	ELSEIF 宗主国外交关系 == 2
+		;LOCAL:0がARG:1と包围网のとき,停战条约缔结
+		外交关系期间 = GET_RELATION_TERM(ARG:1, LOCAL:0)
+		PRINTFORML %ANAME(从属国君主)%,%ANAME(宗主国君主)%的联合与%ANAME(相手国君主)%停战了
+		CALL INIT_CEASEFIRE(ARG:0, LOCAL:0, 外交关系期间)
+	ELSEIF 宗主国外交关系 == 3
+		;LOCAL:0がARG:1と同盟のとき
+		外交关系期间 = GET_RELATION_TERM(ARG:1, LOCAL:0)
+		PRINTFORML %ANAME(从属国君主)%,%ANAME(宗主国君主)%的同盟与%ANAME(相手国君主)%结成了同盟
+		CALL INIT_ALLIANCE(ARG:0, LOCAL:0, 外交关系期间)
+	ELSEIF 宗主国外交关系 == 4
+		;LOCAL:0がARG:1と永久同盟のとき
+		;本来宗主国の永久同盟国は既に宗主国と连邦を形成しているはずだが念のため
+		PRINTFORML %ANAME(从属国君主)%,%ANAME(宗主国君主)%的永久同盟，与%ANAME(相手国君主)%结成了永久同盟
+		CALL INIT_ALLIANCE(ARG:0, LOCAL:0, 9999)
+	ENDIF
+NEXT
+CALL 附庸外交_同步(ARG:1)
+
+;-------------------------------------------------
+;保护国または植民地であるARG:0をその宗主国ARG:1から独立させ永久同盟とする条约を成立させる关数
+;成功したら1 失败したら0
+;-------------------------------------------------
+@INIT_Protectorate_Independence(ARG:0, ARG:1)
+#DIM 宗主国君主
+#DIM 从属国君主
+
+宗主国君主 = GET_COUNTRY_BOSS(ARG:1)
+从属国君主 = GET_COUNTRY_BOSS(ARG:0)
+
+IF !IS_COUNTRY(ARG:0) || !IS_COUNTRY(ARG:1)
+	THROW 请为0号参数和1号参数分别指定正确的势力号
+ENDIF
+
+;从属关系を検索
+SELECTCASE COUNTRY_Protectorate:(ARG:0)
+	;保护国の场合
+	CASE 2
+		FOR LOCAL:0, 0, MAX_TREATY_M
+			IF TREATY_M_COUNTRY:(LOCAL:0):0:0 == ARG:0
+				IF TREATY_M_COUNTRY:(LOCAL:0):1:1 == ARG:1
+					CALL COUNTRY_VASSALIZE(ARG:1, ARG:0, 0)
+
+					;独立即脱离联邦
+					IF IS_TREATY_UNI:(ARG:0)
+						CALL INIT_Union_RENOUNCE(ARG:0)
+					ENDIF
+
+					;保护国君主を保护国国の所属とする
+					CFLAG:从属国君主:所属 = ARG:0
+					PRINTFORML %ANAME(从属国君主)%回到了%ANAME(从属国君主)%势力的阵营
+
+					CALL INVALIDATE_RELATION_CACHE
+					RETURN 1
+				ENDIF
+			ENDIF
+		NEXT
+	;植民地の场合
+	CASE 3
+		FOR LOCAL:0, 0, MAX_TREATY_CO
+			IF TREATY_CO_COUNTRY:(LOCAL:0):0:0 == ARG:0
+				IF TREATY_CO_COUNTRY:(LOCAL:0):1:1 == ARG:1
+					CALL COUNTRY_VASSALIZE(ARG:1, ARG:0, 0)
+
+					;独立即脱离联邦
+					IF IS_TREATY_UNI:(ARG:0)
+						CALL INIT_Union_RENOUNCE(ARG:0)
+					ENDIF
+
+					PRINTFORML %ANAME(从属国君主)%势力从%ANAME(宗主国君主)%势力独立了
+
+					CALL INVALIDATE_RELATION_CACHE
+					RETURN 1
+				ENDIF
+			ENDIF
+		NEXT
+	;傀儡国の场合
+	CASE 4
+		FOR LOCAL:0, 0, MAX_TREATY_P
+			IF TREATY_P_COUNTRY:(LOCAL:0):0:0 == ARG:0
+				IF TREATY_P_COUNTRY:(LOCAL:0):1:1 == ARG:1
+					CALL COUNTRY_VASSALIZE(ARG:1, ARG:0, 0)
+
+					;独立即脱离联邦
+					IF IS_TREATY_UNI:(ARG:0)
+						CALL INIT_Union_RENOUNCE(ARG:0)
+					ENDIF
+
+					PRINTFORML %ANAME(从属国君主)%势力从%ANAME(宗主国君主)%势力独立了
+
+					CALL INVALIDATE_RELATION_CACHE
+					RETURN 1
+				ENDIF
+			ENDIF
+	NEXT
+ENDSELECT
+
+CALL CHECK_NON_Protectorate(ARG:1)
+
+RETURN 0
+
+;-------------------------------------------------
+;傀儡国または植民地であるARG:0をその宗主国ARG:1に统合させる关数
+;成功したら1 失败したら0
+;-------------------------------------------------
+@INIT_Protectorate_Integrate(ARG:0, ARG:1)
+#DIM 宗主国君主
+#DIM 从属国君主
+
+宗主国君主 = GET_COUNTRY_BOSS(ARG:1)
+从属国君主 = GET_COUNTRY_BOSS(ARG:0)
+
+IF !IS_COUNTRY(ARG:0) || !IS_COUNTRY(ARG:1)
+	THROW 请为0号参数和1号参数分别指定正确的势力号
+ENDIF
+
+;兵数の移动
+CALL CLEAR_ALL_UNIT(ARG:0)
+COUNTRY_SOLDIER:(ARG:1) += COUNTRY_SOLDIER:(ARG:0)
+COUNTRY_SOLDIER:(ARG:0) = 0
+
+;领地の接收
+PRINTL
+SETCOLOR カラー_注意
+PRINTFORML %ANAME(从属国君主)%的城市变成了%ANAME(宗主国君主)%的领地
+RESETCOLOR
+FOR LOCAL:0, 0, MAX_CITY
+	IF CITY_OWNER:(LOCAL:0) == ARG:0
+		IF 城市实体_收口开关 == 1
+			CALL CITY_TRANSFER(LOCAL:0, ARG:1, 城市实体方式_统一)
+		ELSE
+			CITY_OWNER:(LOCAL:0) = ARG:1
+		ENDIF
+		PRINTFORML %GET_CITYNAME(LOCAL:0)%被%ANAME(宗主国君主)%所支配了
+	ENDIF
+NEXT
+WAIT
+
+PRINTL
+PRINTFORMW %ANAME(从属国君主)%军的士兵加入了我们的军队
+
+;まず奴隶士官フラグが立っている士官から处理
+;傀儡士官を自动で登用
+IF CONFIG:303 == 0
+	;傀儡士官の组み込み
+	PRINTL
+	FOR LOCAL:0, 0, CHARANUM
+		IF CFLAG:(LOCAL:0):所属 == ARG:0 && 奴隶士官フラグ:(LOCAL:0):0 == 1
+			IF !CFLAG:(LOCAL:0):捕虏先 || CFLAG:(LOCAL:0):捕虏先 == ARG:1
+				CALL CHANGE_COUNTRY(LOCAL:0, ARG:1, 1)
+				奴隶士官フラグ:(LOCAL:0):0 = 0
+				PRINTFORML 登用了%ANAME(LOCAL:0)%
+			ELSE
+				CALL CHANGE_COUNTRY(LOCAL:0, ARG:1)
+				奴隶士官フラグ:(LOCAL:0):0 = 0
+				SETCOLOR カラー_シアン
+				PRINTFORML %ANAME(LOCAL:0)%被%ANAME(GET_COUNTRY_BOSS(CFLAG:(LOCAL:0):捕虏先))%囚禁了
+				RESETCOLOR
+			ENDIF
+		ENDIF
+	NEXT
+	WAIT
+
+;傀儡士官を自动で投狱
+ELSEIF CONFIG:303 == 1
+	;傀儡士官の组み込み
+	PRINTL
+	FOR LOCAL:0, 0, CHARANUM
+		IF CFLAG:(LOCAL:0):所属 == ARG:0 && 奴隶士官フラグ:(LOCAL:0):0 == 1
+			IF !CFLAG:(LOCAL:0):捕虏先 || CFLAG:(LOCAL:0):捕虏先 == ARG:1
+				CALL CHANGE_COUNTRY(LOCAL:0, 0, 1)
+				CALL CAPTURE(LOCAL:0, ARG:1)
+				奴隶士官フラグ:(LOCAL:0):0 = 0
+				PRINTFORML %ANAME(LOCAL:0)%被投入了监狱
+			ELSE
+				CALL CHANGE_COUNTRY(LOCAL:0, ARG:1)
+				奴隶士官フラグ:(LOCAL:0):0 = 0
+				SETCOLOR カラー_シアン
+				PRINTFORML %ANAME(LOCAL:0)%被%ANAME(GET_COUNTRY_BOSS(CFLAG:(LOCAL:0):捕虏先))%囚禁了
+				RESETCOLOR
+			ENDIF
+		ENDIF
+	NEXT
+	WAIT
+
+;手动で选择
+ELSE
+	FOR LOCAL:0, 0, CHARANUM
+		IF CFLAG:(LOCAL:0):所属 == ARG:0 && 奴隶士官フラグ:(LOCAL:0):0 == 1
+			CALL INIT_Protectorate_Integrate_SET_TREATMENT(ARG:0, ARG:1)
+			BREAK
+		ENDIF
+	NEXT
+ENDIF
+IF 奴隶士官フラグ:从属国君主:0 == 1
+	CALL CHANGE_COUNTRY(从属国君主, 0, 1)
+	CALL CAPTURE(从属国君主, ARG:1)
+	奴隶士官フラグ:从属国君主:0 = 0
+	PRINTFORML %ANAME(从属国君主)%被投入了监狱
+ENDIF
+
+;士官の组み込み
+PRINTL
+SETCOLOR カラー_注意
+PRINTFORML 侍奉%ANAME(从属国君主)%的士官被编入了%ANAME(宗主国君主)%势力的阵营
+RESETCOLOR
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):所属 == ARG:0
+		IF !CFLAG:(LOCAL:0):捕虏先 || CFLAG:(LOCAL:0):捕虏先 == ARG:1
+			CALL CHANGE_COUNTRY(LOCAL:0, ARG:1, 1)
+			PRINTFORML %ANAME(LOCAL:0)%被登用了
+		ELSE
+			CALL CHANGE_COUNTRY(LOCAL:0, ARG:1)
+			SETCOLOR カラー_シアン
+			PRINTFORML %ANAME(LOCAL:0)%被%ANAME(GET_COUNTRY_BOSS(CFLAG:(LOCAL:0):捕虏先))%囚禁了
+			RESETCOLOR
+		ENDIF
+	ENDIF
+NEXT
+WAIT
+
+;ARG:0势力の捕虏となっていたキャラの处理
+;ARG:0势力が捕虏持ってるか
+IF CMATCH(CFLAG:捕虏先, ARG:0)
+	PRINTL
+	LOCAL:2 = 0
+	FOR LOCAL:0, 0, CHARANUM
+		IF CFLAG:(LOCAL:0):捕虏先 == ARG:0
+			;自阵営の士官なら、そのまま元に戻る
+			IF CFLAG:(LOCAL:0):所属 == ARG:1
+				CALL CAPTURE(LOCAL:0, 0)
+				SETCOLOR カラー_注意
+				PRINTFORML 被%ANAME(从属国君主)%势力所囚禁的%ANAME(LOCAL:0)%回到了%ANAME(宗主国君主)%势力
+				RESETCOLOR
+				LOCAL:2 = 1
+			ENDIF
+		ENDIF
+	NEXT
+	IF LOCAL:2
+		WAIT
+	ENDIF
+	PRINTL
+	PRINTFORMW %ANAME(从属国君主)%的俘虏，今后由%ANAME(宗主国君主)%进行管理
+	FOR LOCAL:0, 0, CHARANUM
+		IF CFLAG:(LOCAL:0):捕虏先 == ARG:0
+			;第三势力の士官なら、投狱
+			CALL CAPTURE(LOCAL:0, ARG:1)
+			奴隶士官フラグ:(LOCAL:0):0 = 0
+			PRINTFORML %ANAME(LOCAL:0)%被投入了监狱
+		ENDIF
+	NEXT
+ENDIF
+
+;从属国简易变数参考のリセット：旧层由投影维护，这里不再手写
+
+;旧势力の后始末（统合=合并：账本取并集后灭掉附庸，科技不动）
+CALL COUNTRY_MERGE(ARG:1, ARG:0)
+
+CALL CHECK_NON_Protectorate(ARG:1)
+
+RETURN 1
+
+;-------------------------------------------------
+;统合された势力の奴隶士官フラグが立っている士官の处遇を个别に设定 ARG:0=统合された势力 ARG:1=统合した势力
+;-------------------------------------------------
+@INIT_Protectorate_Integrate_SET_TREATMENT(ARG:0, ARG:1)
+;キャラの扱い设定用变数
+#DIM COMMANDER_NUM
+Integrate_Suzerainty = ARG:1
+Integrate_Protectorate = ARG:0
+
+;●士官の人数+捕虏の人数をカウント
+COMMANDER_NUM = GET_COMMANDER_NUM(ARG:0)
+
+;士官が一人もいなければ戻る
+IF COMMANDER_NUM == 0
+	;DEBUGPRINTFORML {ARG:0}番号の%ANAME(GET_COUNTRY_BOSS(ARG:0))%势力に士官が谁もいませんでした
+	RETURN
+ENDIF
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 侍奉%ANAME(GET_COUNTRY_BOSS(ARG:0))%的傀儡士官中，请选择要登用的士官
+CALL SINGLE_DRAWLINE
+
+CALL SELECT_CHARA_LIST_MULTI_ONLY_LOGIC_SLG(-1, "Integrate_SET_TREATMENT", "Integrate_SET_TREATMENT")
+
+FOR LOCAL, 0, SELECTED_CHARA_NUM
+	LOCAL:1 = SELECTED_CHARA:(LOCAL)
+		CALL CHANGE_COUNTRY(LOCAL:1, ARG:1)
+		奴隶士官フラグ:(LOCAL:1):0 = 0
+		PRINTFORML %ANAME(LOCAL:1)%被登用了
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 侍奉%ANAME(GET_COUNTRY_BOSS(ARG:0))%的傀儡士官中，请选择要投狱的士官
+CALL SINGLE_DRAWLINE
+
+CALL SELECT_CHARA_LIST_MULTI_ONLY_LOGIC_SLG(-1, "Integrate_SET_TREATMENT", "Integrate_SET_TREATMENT")
+
+FOR LOCAL, 0, SELECTED_CHARA_NUM
+	LOCAL:1 = SELECTED_CHARA:(LOCAL)
+		CALL CAPTURE(LOCAL:1, ARG:1)
+		奴隶士官フラグ:(LOCAL:1):0 = 0
+		PRINTFORML %ANAME(LOCAL:1)%被投入了监狱
+NEXT
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_Integrate_SET_TREATMENT(对象)
+#DIM 对象
+RETURN CFLAG:对象:所属 == Integrate_Protectorate && !IS_SP_CHARA(对象) && 奴隶士官フラグ:对象:0 == 1
+
+@SELECT_CHARA_LIST_SELECT_LOGIC_Integrate_SET_TREATMENT(对象)
+#DIM 对象
+RETURN CFLAG:对象:捕虏先 == 0 || CFLAG:对象:捕虏先 == Integrate_Suzerainty
+
+;-------------------------------------------------
+;从属国であるARG:0をその宗主国ARG:1から独立させる关数
+;成功したら1 失败したら0
+;-------------------------------------------------
+@INIT_Protectorate_RENOUNCE(ARG:0, ARG:1)
+#DIM 宗主国君主
+#DIM 从属国君主
+
+宗主国君主 = GET_COUNTRY_BOSS(ARG:1)
+从属国君主 = GET_COUNTRY_BOSS(ARG:0)
+
+IF !IS_COUNTRY(ARG:0) || !IS_COUNTRY(ARG:1)
+	THROW 引数0番と1番にはそれぞれ正しい势力番号を指定してください
+ENDIF
+
+;从属关系を検索
+SELECTCASE COUNTRY_Protectorate:(ARG:0)
+	;保护国の场合
+	CASE 2
+		FOR LOCAL:0, 0, MAX_TREATY_M
+			IF TREATY_M_COUNTRY:(LOCAL:0):0:0 == ARG:0 && TREATY_M_COUNTRY:(LOCAL:0):1:1 == ARG:1
+				CALL COUNTRY_VASSALIZE(ARG:1, ARG:0, 3)
+
+				;从属状态を解いたら连邦からも脱退させる
+				IF IS_TREATY_UNI:(ARG:0)
+					CALL INIT_Union_RENOUNCE(ARG:0)
+				ENDIF
+
+				;保护国君主を保护国国の所属とする
+				CFLAG:从属国君主:所属 = ARG:0
+				PRINTFORML %ANAME(从属国君主)%回到了%ANAME(从属国君主)%所属的势力
+				;TranslatedMark %ANAME(从属国君主)%は%ANAME(从属国君主)%势力の所属に戻りました
+
+				CALL INVALIDATE_RELATION_CACHE
+				RETURN 1
+			ENDIF
+		NEXT
+	;植民地の场合
+	CASE 3
+		FOR LOCAL:0, 0, MAX_TREATY_CO
+			IF TREATY_CO_COUNTRY:(LOCAL:0):0:0 == ARG:0 && TREATY_CO_COUNTRY:(LOCAL:0):1:1 == ARG:1
+				CALL COUNTRY_VASSALIZE(ARG:1, ARG:0, 3)
+
+				PRINTFORML %ANAME(从属国君主)%势力从%ANAME(宗主国君主)%势力独立了
+				;TranslatedMark %ANAME(从属国君主)%势力は%ANAME(宗主国君主)%势力から独立しました
+
+				;从属状态を解いたら连邦からも脱退させる
+				IF IS_TREATY_UNI:(ARG:0)
+					CALL INIT_Union_RENOUNCE(ARG:0)
+				ENDIF
+
+				CALL INVALIDATE_RELATION_CACHE
+				RETURN 1
+			ENDIF
+		NEXT
+	;傀儡国の场合
+	CASE 4
+		FOR LOCAL:0, 0, MAX_TREATY_P
+			IF TREATY_P_COUNTRY:(LOCAL:0):0:0 == ARG:0 && TREATY_P_COUNTRY:(LOCAL:0):1:1 == ARG:1
+				CALL COUNTRY_VASSALIZE(ARG:1, ARG:0, 3)
+
+				奴隶士官フラグ:从属国君主:0 = 0
+
+				PRINTFORML %ANAME(从属国君主)%势力从%ANAME(宗主国君主)%势力独立了
+				;TranslatedMark %ANAME(从属国君主)%势力と%ANAME(宗主国君主)%势力から独立しました
+
+				;从属状态を解いたら连邦からも脱退させる
+				IF IS_TREATY_UNI:(ARG:0)
+					CALL INIT_Union_RENOUNCE(ARG:0)
+				ENDIF
+
+				CALL INVALIDATE_RELATION_CACHE
+				RETURN 1
+			ENDIF
+		NEXT
+ENDSELECT
+
+CALL CHECK_NON_Protectorate(ARG:1)
+
+RETURN 0
+
+;-------------------------------------------------
+;ARG:0の从属国をARG:1の植民地に变更する关数
+;-------------------------------------------------
+@INIT_Protectorate_Asset_Purchase(让渡势力, 让受势力)
+#DIM 让渡势力
+#DIM 让受势力
+#DIM 让渡连邦ナンバー
+#DIM 让受连邦ナンバー
+#DIM 对象从属国
+
+;让受势力の所属连邦を検索
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == 让受势力 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == 让受势力
+			让受连邦ナンバー = LOCAL:0
+			BREAK
+		ENDIF
+	NEXT
+NEXT
+
+FOR LOCAL:0, 0, MAX_TREATY_M
+	IF TREATY_M_COUNTRY:(LOCAL:0):1:1 == 让渡势力 && TREATY_M_COUNTRY:(LOCAL:0):0:0 >= 1
+		对象从属国 = TREATY_M_COUNTRY:(LOCAL:0):0:0
+		CALL INIT_Protectorate_RENOUNCE(对象从属国, 让渡势力)
+		CALL INIT_Union_RENOUNCE(对象从属国)
+		CALL INIT_Colony(对象从属国, 让受势力)
+	ELSEIF TREATY_CO_COUNTRY:(LOCAL:0):1:1 == 让渡势力 && TREATY_CO_COUNTRY:(LOCAL:0):0:0 >= 1
+		对象从属国 = TREATY_CO_COUNTRY:(LOCAL:0):0:0
+		CALL INIT_Protectorate_RENOUNCE(对象从属国, 让渡势力)
+		CALL INIT_Union_RENOUNCE(对象从属国)
+		CALL INIT_Colony(对象从属国, 让受势力)
+		IF 对象从属国 == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_サキュバス))
+			IS_SP_COUNTRY_IN_UNION:让受连邦ナンバー:6 = 1
+		ELSEIF 对象从属国 == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+			IS_SP_COUNTRY_IN_UNION:让受连邦ナンバー:2 = 1
+		ELSEIF 对象从属国 == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_外来人)
+			PRINTFORML %ANAME(GET_COUNTRY_BOSS(让受势力))%势力和外来人缔结了研究协定
+			;TranslatedMark %ANAME(GET_COUNTRY_BOSS(让受势力))%势力は外来人达と研究协定を结びました
+			IS_SP_COUNTRY_IN_UNION:让受连邦ナンバー:3 = 1
+			IS_RESEARCH_AGREEMENT_WITH_SP:让受势力 = 1
+		ENDIF
+	ELSEIF TREATY_P_COUNTRY:(LOCAL:0):1:1 == 让渡势力 && TREATY_P_COUNTRY:(LOCAL:0):0:0 >= 1
+		对象从属国 = TREATY_P_COUNTRY:(LOCAL:0):0:0
+		CALL INIT_Protectorate_RENOUNCE(对象从属国, 让渡势力)
+		CALL INIT_Union_RENOUNCE(对象从属国)
+
+		IF 对象从属国 == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手)
+			CALL INIT_Pupet(对象从属国, 让受势力)
+			IS_SP_COUNTRY_IN_UNION:让受连邦ナンバー:4 = 1
+			RESEARCH_UNIVERSITY_CAN_KNOWLEDGE_SP:让受势力:5 = 1
+			PRINTFORML %ANAME(GET_COUNTRY_BOSS(让受势力))%势力研究了「触手·信标」，建造了特殊区划
+			;TranslatedMark %ANAME(GET_COUNTRY_BOSS(让受势力))%势力は「テンタクル・ビーコン」を研究し、特殊区画に建造しました
+		ELSE
+			CALL INIT_Colony(对象从属国, 让受势力)
+		ENDIF
+	ENDIF
+NEXT
+
+CALL CHECK_NON_Protectorate(让渡势力)
+
+;-------------------------------------------------
+;宗主国であったARG:0に从属国が存在しない场合宗主国判定をリセット
+;-------------------------------------------------
+@CHECK_NON_Protectorate(ARG:0)
+
+;P7 翻向后：新层是唯一真源，旧层由投影维护，这里不再手写旧层。
+;仍保留「是否还是宗主」的判定，供调用方按返回语义使用（不返回 = 仍是宗主）
+SIF !IS_SUZERAIN(ARG:0)
+	RETURN
+
+

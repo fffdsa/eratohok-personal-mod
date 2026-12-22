@@ -1,0 +1,299 @@
+﻿@EVENT_DAILY_GOBLIN_PRISONER_ABD_TAG()
+	LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_强奸
+	SETBIT LOCAL,EVENT_TAG_被捕获
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_GOBLIN_PRISONER_ABD_RATE()
+RETURN 100
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_GOBLIN_PRISONER_ABD_DECISION()
+#DIM ゴブリン
+ゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_ホフゴブリン))
+SIF ゴブリン == -1
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用K
+;---------------------
+@EVENT_DAILY_GOBLIN_PRISONER_ABD_GENRE()
+RETURN デイリー_ジャンル_特殊势力
+
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_GOBLIN_PRISONER_ABD_SETTARGET()
+#DIM ゴブリン
+#DIM 连邦ナンバー
+#DIM 连邦构成国, MAX_COUNTRY
+VARSET 连邦构成国
+连邦ナンバー = 0
+ゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_ホフゴブリン))
+
+;(从属国パッチ)ゴブリンのいる连邦构成国を検索
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF IS_SP_COUNTRY_IN_UNION:(LOCAL:0):2 == 1
+		连邦ナンバー = LOCAL:0
+		BREAK
+	ENDIF
+NEXT
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0) = 1
+	ELSEIF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1) = 1
+	ENDIF
+NEXT
+
+FOR LOCAL, 0, CHARANUM
+	;ゴブリン势力に所属しておらず、ゴブリン势力の捕虏でもなく、君主でもなく、妊娠している动物以外の女性キャラから选择(从属国パッチ)ゴブリンが加入している连邦构成国の所属又は捕虏先はダメ
+	IF CFLAG:(LOCAL):所属 != ゴブリン && !GROUPMATCH(CFLAG:(LOCAL):捕虏先, 0, ゴブリン) && IS_FEMALE(LOCAL) && !IS_ANIMAL(LOCAL) && !IS_SP_CHARA(LOCAL) && !TALENT:LOCAL:特殊势力素质 && !IS_SP_COUNTRY(CFLAG:LOCAL:捕虏先) && 连邦构成国:(CFLAG:LOCAL:所属) != 1 && 连邦构成国:(CFLAG:LOCAL:捕虏先) != 1
+		DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+		DAILY_TARGET_NUM ++
+	ENDIF
+NEXT
+SIF DAILY_TARGET_NUM < 1
+	RETURN 0
+RETURN 1
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_GOBLIN_PRISONER_ABD()
+#DIM 对象
+#DIM ゴブリン
+#DIM 势力番号
+
+ゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_ホフゴブリン))
+对象 = DAILY_TARGET:(RAND:DAILY_TARGET_NUM)
+LOCAL:1 = CFLAG:(对象):捕虏先
+
+PRINTFORML …在某个暗月无光的夜晚
+;TranslatedMark …月の出ていないある暗い夜
+PRINTFORML %ANAME(GET_COUNTRY_BOSS(LOCAL:1))%势力的监狱里有可疑的影子在蠢动
+;TranslatedMark %ANAME(GET_COUNTRY_BOSS(LOCAL:1))%势力の牢狱に怪しい影が蠢いている
+PRINTFORMW 吱…随着尖锐的声音散开，牢门被打开了
+;TranslatedMark キィ…と小さく轧みながら牢の扉が开いた
+PRINTFORML 在监狱里睡着的%ANAME(对象)%，被那个声音吵醒了
+;TranslatedMark 牢狱で眠っていた%ANAME(对象)%は、その物音に目を觉まして身を起こした
+PRINTFORML 在这样的深夜里她正纳闷着是什么事的时候，几只哥布林进入了牢房
+;TranslatedMark こんな夜更けに何事かと彼女が讶しんでいると、何匹かのホフゴブリンが牢屋の中に入ってきた
+PRINTFORMW 其中也有熟人……记得是在这里做杂事的妖精
+;TranslatedMark 中には见知った颜もいる…たしかここで杂用系をしていたゴブリンだ
+PRINTFORML %ANAME(对象)%对深夜的来访者感到困惑时，他们脸上浮现出卑微的笑容袭来！
+;TranslatedMark %ANAME(对象)%が深夜の来访者に困惑していると、彼らは下卑た笑みを浮かべて袭い挂かった！
+PRINTFORML 正要因如此突发的事情不禁悲鸣起来的时候，嘴被另一只手抢险掐住捂了起来
+;TranslatedMark 突如の事に悲鸣を上げようとした彼女だが、それよりも早く口を塞がれ取り押さえられてしまった
+PRINTFORMW 哥布林任由极力挣扎的%ANAME(对象)%咬破手，抱起她的身体带了出去……
+;TranslatedMark ホフゴブリンは暴れる%ANAME(对象)%に猿辔を噛ませると、その身体を抱え上げて外へと连れ出した……
+PRINTFORML
+PRINTFORML 被带到阴暗处的%ANAME(对象)%被哥布林他们侵犯了
+;TranslatedMark 物阴に连れ込まれた%ANAME(对象)%はホフゴブリン达に犯された
+SELECTCASE RAND:25
+	CASE 0
+		PRINTFORML 与哥布林们低矮的体型相比，他们胯下却有根与提个完全不符的粗壮巨根，每次向上突进的时候都使得%ANAME(对象)%的身躯剧烈颤抖着
+		;TranslatedMark 彼らの身の丈に似合わぬ凶恶なペニスによる攻めに、一突き每に思わず呻き声を上げてしまう
+		PRINTFORML 每次被挖到G点和阴道肉壁时都会有麻木的刺激感蔓延开来，使得%ANAME(对象)%的身体不由得颤抖着挺起来
+		;TranslatedMark ゴリゴリと膣肉を抉られる度に痹れるような快乐が走り、%ANAME(对象)%ゾクゾクと背筋を震わせる
+		PRINTFORMW 他们为了让%ANAME(对象)%的身心完全屈服在肉棒的淫威下，不断往子宫里注入特浓的精液
+		;TranslatedMark 彼らは%ANAME(对象)%の身も心も躾ける样に子宫へとたっぷりと特浓の精液を注ぎ込み续けた
+	CASE 1
+		PRINTFORML 喘息得像是雌犬一样，每次被粗暴地撞击子宫的时候，都会刺激到雌性的本能，甜美的喘息都在下意识中忍不住地泄露出来
+		;TranslatedMark 犬の样な恰好で荒々しく子宫を小突かれる度に雌の本能を刺激されて、甘い吐息が漏れてしまう
+		PRINTFORML 被几乎要把子宫溶化的灼热精液注入体内时，%ANAME(对象)%不由得身体向后仰，达到了绝顶
+		;TranslatedMark 不意に荡けきった子宫に灼热の精液を注がれ、%ANAME(对象)%は思わず体をのけぞらせて绝顶する
+		PRINTFORMW %ANAME(对象)%感受到下腹蔓延的热量和快乐而颤抖着，身心渐渐染上了身处雌性的喜悦
+		;TranslatedMark %ANAME(对象)%は下腹部に広がる热と快乐を感じて震えながら、雌の悦びに染まっていった
+	CASE 2
+		PRINTFORML 在同时被抽插着前后的肉穴时，%ANAME(对象)%发出阵阵淫荡的声音颤抖着
+		;TranslatedMark 前后の穴を同时に抉られながら、%ANAME(对象)%ははヒィヒィとだらしないよがり声を上げて震える
+		PRINTFORML 两根粗壮的肉棒每次前后夹击着挖掘着肉壁的时候，强烈的刺激感都会使得大脑一片空白
+		;TranslatedMark 二本の野太いペニスが前后する度に挟まれた肉が激しく抉られて、头の中が真っ白になってしまう
+		PRINTFORMW 但是%ANAME(对象)%的表情没有痛苦的样子，无法抗拒的快乐使得脸上浮现出一脸淫荡的表情
+		;TranslatedMark しかし%ANAME(对象)%はの表情に苦痛の色はなく、抗えない快乐にだらしない雌の表情になっていた
+	CASE 3
+		PRINTFORML 用尽全力的力道不断冲撞着子宫和直肠深处，%ANAME(对象)%的身体剧烈地不时颤抖起来
+		;TranslatedMark 全体重を乘せた激しいピストンで子宫を溃されて、%ANAME(对象)%ははビクビクと体を痉挛させる
+		PRINTFORML 每次用肉棒刺激子宫口的时候，%ANAME(对象)%的双眼都不禁上翻
+		;TranslatedMark ボルチオをペニスで刺激される度に、目の前が真っ白になるほどの快乐が%ANAME(对象)%を袭う
+		PRINTFORMW 在如此剧烈的刺激与强硬的进攻下，%ANAME(对象)%的身心很快就承受不住完全屈服了，伴随着淫荡的喘息声逐渐自己动起了腰
+		;TranslatedMark すぐに%ANAME(对象)%は身も心も屈服させられてしまい、淫らな喘ぎと共に自ら腰を振りだした
+	CASE 4
+		PRINTFORML 以压倒性的技术被攻击，%ANAME(对象)%的身体马上就被肉棒俘虏了
+		;TranslatedMark 压倒的なテクニックで攻め立てられ、%ANAME(对象)%の体はすぐにペニスの虏にされてしまった
+		PRINTFORML 不管%ANAME(对象)%如何用着毫无说服力的模糊音拒绝着，哥布林们也只是一边淫笑着一边极力发泄肉欲
+		;TranslatedMark ゴブリン达は抵抗の言叶を吐きながらだらしなくヨガる%ANAME(对象)%をゲラゲラと笑いながら犯す
+		PRINTFORMW %ANAME(对象)%在那之后也不断被他们取而代之的侵犯，直到被侵犯至高潮而无意识
+		;TranslatedMark %ANAME(对象)%はその后も代わる代わる彼らに犯され续け、气を失ってしまう程の绝顶させられた
+	CASE 5
+		PRINTFORML 被他们粗壮的肉棒不断地训练着，%ANAME(对象)%达数次被推上了高潮的顶峰，放声娇喘着
+		;TranslatedMark 彼らの野太いペニスに延々と躾けられ、%ANAME(对象)%は何度目かのアクメに达して娇声を上げる
+		PRINTFORML 最初反抗的%ANAME(对象)%，现在也在快乐中屈服，露出淫荡的表情
+		;TranslatedMark 初めは抗っていた%ANAME(对象)%も、今や快乐に屈してアヘアヘとだらしない表情でヨガっている
+		PRINTFORMW 在感受着他们渗入子宫的精液的同时，%ANAME(对象)%大大地挺起了身体，达到了高潮
+		;TranslatedMark 子宫に染み込んでくる彼らの体液を感じながら、%ANAME(对象)%は大きく体を反らして绝顶した
+	CASE 6
+		PRINTFORML 一边被肉棒粗暴地蹂躏着早已湿透的淫壶一边控制不住地用阴道裹紧着肉棒，%ANAME(对象)%流着泪呻吟着
+		;TranslatedMark 穴という穴にペニスをねじ込まれながら乱暴に扱われて、%ANAME(对象)%は泪を流して呻いている
+		PRINTFORML 他们把%ANAME(对象)%的身体当作飞机杯肆意侵犯着，把特浓的精液注入她体内，数次之后依旧性欲高涨
+		;TranslatedMark 彼らは%ANAME(对象)%の体を性玩具の样に扱い、欲望のままに彼女の中に特浓のザーメンを注ぎ込む
+		PRINTFORMW 在暴力的快乐中，理性逐渐被冲走，%ANAME(对象)%逐渐被肉棒侵犯成了下贱的雌犬
+		;TranslatedMark 暴力的な快乐に理性は次第に押し流されて、%ANAME(对象)%は一匹の雌に成り下がっていった
+	CASE 7
+		PRINTFORML 在哥布林们的欲望下，%ANAME(对象)%的里外都被精液完全覆盖并填充着
+		;TranslatedMark 彼らの欲望を中にも外にも延々と放たれた%ANAME(对象)%は精液でドロドロにされてしまっている
+		PRINTFORML 哥布林们被满身精液散发着精液气味的%ANAME(对象)%和那一脸被肉棒冲击变得高潮无力而又稍微扭曲的娇媚表情吸引住了
+		;TranslatedMark 雄臭い精液を嗅がされ续けた%ANAME(对象)%はすっかり惚けており、だらしない雌の颜を晒している
+		PRINTFORMW 然后他们又把精液注入子宫，%ANAME(对象)%伴随着无法抑制的的娇喘声一起绝顶了
+		;TranslatedMark そしてまた彼らのザーメンを子宫に注がれると、%ANAME(对象)%はあられもない声と共に绝顶した
+	CASE 8
+		PRINTFORML 对于从子宫到大脑都能感受到的刺激感和被雄壮的肉柱冲击着宫门，身体不由自主地挺起发抖了起来
+		;TranslatedMark ドスドスと子宫から脑天まで响くような雄々しいピストンに、思わず身体が跳ねてしまう
+		PRINTFORML %ANAME(对象)%不管如何想方设法地忍耐着刺激感，但是每次子宫口被撞击的时候，都会忍不住从口中泄露出娇媚的喘息
+		;TranslatedMark %ANAME(对象)%は何とか堪えようとするが、子宫を一突きされる每にその声に色气が混ざっていく
+		PRINTFORMW 不久后精液气势汹汹地射了进去，%ANAME(对象)%大大地身体向后仰，最终达到了高潮
+		;TranslatedMark やがてザーメンが势いよく放たれると、%ANAME(对象)%は大きく体を反らしながら绝顶してしまった
+	CASE 9
+		PRINTFORML 用凶暴的肉棒不断地挖出女人的弱点，%ANAME(对象)%被无法抗拒的快乐冲击着神经，瞳孔逐渐上翻了起来
+		;TranslatedMark 凶暴な肉棒で女の弱点を抉られ续けて%ANAME(对象)%は抗いようのない快乐で目を白黑とさせる
+		PRINTFORML 此时凸起的乳头突然被揪住拉扯，%ANAME(对象)%伴随着快慢不一的急促喘息声达到了高潮
+		;TranslatedMark 不意に乳首を摘み上げられると、%ANAME(对象)%はあられもない声と共に潮を吹いて绝顶してしまう
+		PRINTFORMW 伴随着高潮带来的作用，潮吹的妹汁随着紧紧包裹肉棒的阴道喷溅了出来，并随着哥布林对着子宫射出的精液溅射出去
+		;TranslatedMark その反动で膣肉がペニスをぎゅうっと缔め上げると、势いよく胎内にゴブリンの精液が放たれた
+	CASE 10
+		PRINTFORML 以后立位的姿势激烈地向上冲击着腰间，%ANAME(对象)%像是下贱的雌性一般一脸高潮地表情不断喘息着
+		;TranslatedMark 立バックの姿势で激しく腰を打ち付けられ、%ANAME(对象)%はだらしない雌の表情を晒しながら喘ぐ
+		PRINTFORML %ANAME(对象)%的淫壶完全被调教成了他们的形状，一边充分感受着他们的大小一边控制不住地享受着贯通下腹带来的刺激感
+		;TranslatedMark %ANAME(对象)%の蜜壶はすっかり彼らのペニスに驯染み、その形をハッキリと感じながらヨガリ狂う
+		PRINTFORMW 噗啾！随着精液射满子宫并在小穴中蔓延开来，%ANAME(对象)%好几次都控制不住地颤抖着
+		;TranslatedMark びゅるるる！と势いよく膣内射精を放たれながら、%ANAME(对象)%は何度目かのアクメに达した
+	CASE 11
+		PRINTFORML 啪啪啪啪的肉体拍打在一起的声音和%ANAME(对象)%不规则的喘息声，有节奏地回响着
+		;TranslatedMark ぱんぱんぱんと肉の打ち合う音と%ANAME(对象)%のあられもない喘ぎ声がリズミカルに响いている
+		PRINTFORML 被他们的精液刺激发情的%ANAME(对象)%，用简直像雌犬一样的淫荡表情摆动着腰
+		;TranslatedMark 彼らの体液で发情させられた%ANAME(对象)%は、まるで雌犬の样なだらしない表情で腰を振っている
+		PRINTFORMW 一次又一次地被注入他们的精液，每次%ANAME(对象)%都像雌犬一样重复着绝顶
+		;TranslatedMark 何度も何度も彼らの种を注がれながら、その度に%ANAME(对象)%は雌の悦びと共に绝顶を缲り返した
+	CASE 12
+		PRINTFORML %ANAME(对象)%的上下穴口都被肉棒深深地贯穿着，伴随着上下不一的节奏抽动的同时，被贯穿着喉咙带来的不适感不由得眼角落泪
+		;TranslatedMark %ANAME(对象)%は上下の口をペニスで深々と贯かれ、前后から激しくピストンされ泪目で呻いている
+		PRINTFORML 尽管被完全像是对着人偶飞机杯一样粗暴地侵犯着，%ANAME(对象)%的身体却对刺激反应并而激烈地痉挛
+		;TranslatedMark オナホの样な乱暴な扱いにも关わらず、%ANAME(对象)%の体は刺激に素直に反应してビクビクと痉挛する
+		PRINTFORMW 不久喉咙深处和子宫内部都被灼热的精液灌满并刺激着，%ANAME(对象)%也被剧烈刺激达到了高潮
+		;TranslatedMark やがて喉奥と膣奥に灼热の精液をぶちまけられると、%ANAME(对象)%は强烈な绝顶に达してしまった
+	CASE 13
+		PRINTFORML 哥布林们像是要极力地享用所得的战利品所有肉穴一样，迫不及待地用力把肉棒捅了进去
+		;TranslatedMark ゴブリン达は极上の战利品にむしゃぶりつく样に群がり、ペニスを穴という穴にねじ込んでいる
+		PRINTFORML %ANAME(对象)%虽然极力忍耐着不断袭来的刺激浪潮，但由于他们执拗的野性进攻，达到无数次违心的绝顶
+		;TranslatedMark %ANAME(对象)%は必死でもがくも、彼らの执拗で野性的な攻めにより何度も望まぬ绝顶に达せられる
+		PRINTFORMW 被他们中意的%ANAME(对象)%，到全身变得粘稠为止之前，一直被当成人形飞机杯侵犯下去
+		;TranslatedMark 彼らに气に入られた%ANAME(对象)%は全身がドロドロになるまで延々と犯され续ける羽目になった
+	CASE 14
+		PRINTFORML %ANAME(对象)%在戈布林他们激烈的进攻中喘息着，咬紧牙关想办法忍耐
+		;TranslatedMark %ANAME(对象)%はゴブリン达の激しい攻めに喘ぎながらも、齿を食いしばって何とか耐えようとする
+		PRINTFORML 可早已忍耐不住的蜜壶逐渐屈服于快乐，每次被刺到深处都会有难以抗拒的快乐袭击%ANAME(对象)%
+		;TranslatedMark しかし蜜壶は快乐に屈服してしまっており、一突きされる度に抗いがたい快乐が%ANAME(对象)%を袭う
+		PRINTFORMW 在被因为刺激而用力裹紧肉棒的密壶里不断抽插着，他们变得更加兴奋了，一直侵犯%ANAME(对象)%直到失去意识为止
+		;TranslatedMark 痉挛してペニスを络みつく极上の蜜壶に彼らは兴奋し、%ANAME(对象)%が气を失うまで犯し续けた
+	CASE 15
+		PRINTFORML %ANAME(对象)%以跪趴的姿势翘起了屁股，被肉棒从后面激烈地往前下方顶着，不由得像雌犬一样喘息起来
+		;TranslatedMark %ANAME(对象)%は四つん这いの格好で激しく背后からペニスを打ち付けられ、豚の样に喘いでいる
+		PRINTFORML 他们那凶恶的肉棒很快就冲刷了%ANAME(对象)%的理性，让%ANAME(对象)%逐渐沦为了屈服于肉棒的贱奴隶
+		;TranslatedMark 彼らの凶恶なペニスはすぐに%ANAME(对象)%の理性を洗い流し、もはやただの雌に成り下がっていた
+		PRINTFORMW 当哥布林们满足的时候，%ANAME(对象)%在地上不禁地反复伸缩着身体，扭动着淫荡的动作，脸上的表情早已被击碎理性的快乐变得微微扭曲
+		;TranslatedMark ゴブリン达が满足する顷には、%ANAME(对象)%は地べたに转がり无样なアヘ颜を晒していた
+	CASE 16
+		PRINTFORML 不断地为肉棒服务，%ANAME(对象)%的全身都是精液，黏糊糊的
+		;TranslatedMark 延々とペニスに奉仕させられ续け、%ANAME(对象)%の全身はザーメンでドロドロになっている
+		PRINTFORML 不断地闻着充满雄性气息的呛人肉棒，头不禁僵住了，下腹的子宫位置不由得隐隐作痛
+		;TranslatedMark むせ返る样な雄の臭いを嗅がされ续け、头がクラクラしてたまらなく子宫が疼いてしまっている
+		PRINTFORMW %ANAME(对象)%在那之后也一直被他们的精液所吸引，每次都被以难以抗拒的刺激和快乐而达到顶峰
+		;TranslatedMark %ANAME(对象)%はその后も彼らの精を浴びせられ续け、その度に抗いがたい热と快乐で绝顶させられた
+	CASE 17
+		PRINTFORML 用粗壮的肉棒激烈地搅拌蜜罐，%ANAME(对象)%一脸出神的表情伴随着淫荡的声音，浑身颤抖着高潮了
+		;TranslatedMark 野太いペニスで蜜壶を激しくかき回され、%ANAME(对象)%はあられもない声を上げて痉挛する
+		PRINTFORML 被哥布林们用肉棒践踏着身心，%ANAME(对象)%逐渐完全屈服于肉棒的淫威下
+		;TranslatedMark ゴブリン达に代わる代わる犯され续け、%ANAME(对象)%はすっかりペニスに屈服してしまっている
+		PRINTFORMW 他们一边嘲讽着眼冒♥的%ANAME(对象)%，一边继续侵犯到天亮
+		;TranslatedMark 彼らは目を♥にしてヨガる%ANAME(对象)%を嘲りながら、その后も夜が明けるまで犯し续けた
+	CASE 18
+		PRINTFORML 巨大的肉棒压迫着阴道肉壁，%ANAME(对象)%上翻着眼睛喘息着
+		;TranslatedMark 巨大なペニスで膣内をいっぱいに压迫されて、%ANAME(对象)%は目を白黑させて喘いでいる
+		PRINTFORML 只需轻轻地被撞击就会被顶到子宫的冲击袭击%ANAME(对象)%，不由得让身体颤抖起来
+		;TranslatedMark 轻く小突かれるだけで子宫を蹴られる样な冲击が%ANAME(对象)%を袭い、思わず体を跳ねさせてしまう
+		PRINTFORMW 压倒性的肉棒立刻破坏了%ANAME(对象)%的理性，理智被肉棒完全冲击变得粉碎，一脸高潮的表情不断娇喘着
+		;TranslatedMark 压倒的なペニスに%ANAME(对象)%の理性はすぐに破坏され、あられもない表情で悦びの声を上げだした
+	CASE 19
+		PRINTFORML %ANAME(对象)%跨坐在哥布林上面，被他们命令的那样摆动腰，为肉棒服务
+		;TranslatedMark %ANAME(对象)%はゴブリンの上に跨って彼らに命ぜられるままに腰を振り、そのペニスに奉仕している
+		PRINTFORML 由于他们特制的媚药的效果，%ANAME(对象)%除了让肉棒戳进尽力戳进子宫内部之外难以思考其他的事情
+		;TranslatedMark 彼ら特制の媚药の效果で、%ANAME(对象)%はもはやおちんぽをハメられる事しか考えられなくなっている
+		PRINTFORMW 被他们嘲笑着那可怜又淫荡的样子，%ANAME(对象)%露出了一脸高潮的表情，继续上下动着腰部
+		;TranslatedMark 浅ましい样子を彼らに嘲られながら、%ANAME(对象)%はだらしないアヘ颜を晒して腰を振り续けた
+	CASE 20
+		PRINTFORML 哥布林们为了将%ANAME(对象)%的身心完全屈服并将其训练成为宠物而激烈的用肉棒冲击着子宫口
+		;TranslatedMark ゴブリン达は%ANAME(对象)%を押し倒すとペットを躾ける样に激しくペニスを打ち付ける
+		PRINTFORML %ANAME(对象)%被屈辱地侵犯的时候极力保持着理智，但每次被肉棒冲击到最深处都会有麻木的快感蔓延至全身，不由得浑身颤抖起来
+		;TranslatedMark %ANAME(对象)%は屈辱に震えながらも、一突きされる度に痹れるような快乐が走り思わずヨガってしまう
+		PRINTFORMW 突然在毫无准备的情况下被内射进子宫，%ANAME(对象)%终于无法忍耐而发出了让人更加兴奋的娇喘声并达到了高潮
+		;TranslatedMark 不意打ちの样に膣内射精をされると、%ANAME(对象)%はあられもない娇声を上げて绝顶してしまった
+	CASE 21
+		PRINTFORML %ANAME(对象)%的菊穴用力地裹紧着肉棒，发出雌犬般的呻吟声，痉挛着
+		;TranslatedMark %ANAME(对象)%は尻穴に深々とペニスをねじ込まれて兽の样な呻き声を上げて痉挛している
+		PRINTFORML 每次肉棒进出都会有灼烧的感觉，%ANAME(对象)%不由得上翻瞳孔，浑身颤抖
+		;TranslatedMark ペニスが出入りする度に灼ける样な感觉が広がり、%ANAME(对象)%は目を白黑させて体を跳ねさせる
+		PRINTFORMW 在那之后被调教了很多次的%ANAME(对象)%的菊穴，事后变得微微肿胀了起来并控制不住地反复收缩着
+		;TranslatedMark その后もたっぷりと躾けられた%ANAME(对象)%の尻穴は、事后もだらしなく开きっぱなしになっていた
+	CASE 22
+		PRINTFORML %ANAME(对象)%不断地喘着气并微微吐出舌头，以将身下密所完全展示出来的"大"字形躺在地上
+		;TranslatedMark %ANAME(对象)%は息を荒げてだらしなく舌を垂らしながら、大の字で地べたに转がっている
+		PRINTFORML 两处肉穴都紧闭着并不时地随着颤抖的身体溢出来精液，那微微红肿且不断微微张合的样子说明了%ANAME(对象)%被侵犯了数次
+		;TranslatedMark その雌穴は无样に开きっぱなしのまま白浊液を垂らしており、%ANAME(对象)%が犯された回数を物语る
+		PRINTFORMW 尽管被轮奸了，%ANAME(对象)%还是露出了恍惚的表情，身体颤抖着
+		;TranslatedMark レイプされたにも关わらず%ANAME(对象)%は恍惚の表情を见せており、身体を震わせていた
+	CASE 23
+		PRINTFORML 不断地被哥布林侵犯，%ANAME(对象)%咬紧牙关忍耐着
+		;TranslatedMark 绝え间なくゴブリン达に犯されながらも、%ANAME(对象)%は齿をくいしばって耐えようとしている
+		PRINTFORML 但是，由于他们压倒性的性行为，使得被他们多次送上绝顶，渐渐地从喉咙里吐出甘甜的气息
+		;TranslatedMark しかし彼らの压倒的なセックスにより、何度も绝顶させられ、次第に喉から甘い吐息が漏れだす
+		PRINTFORMW 之后在不断地被调教中，%ANAME(对象)%的理性终于被粉碎，浅浅地自己扭动起了纤腰
+		;TranslatedMark その后も延々调教される内に、ついに%ANAME(对象)%の理性は砕かれ、浅ましく腰を振り出していた
+	CASE 24
+		PRINTFORML 被绳子捆起来并在重点敏感部位用绳子紧紧束缚住，并被抱着向上顶着侵犯，%ANAME(对象)%不时地呻吟起来
+		;TranslatedMark 绳で缚られたまま抱え上げられて乱暴にペニスをぶち込まれ、%ANAME(对象)%は呻き声を上げる
+		PRINTFORML 咕啾！咕啾！随着肉棒裹紧肉棒的同时子宫被精液灌满了，%ANAME(对象)%的双眼也在强烈的刺激下上翻
+		;TranslatedMark ゴス！ゴス！と子宫が溃れる样なピストンに、%ANAME(对象)%は目の前が真っ白になってしまう
+		PRINTFORMW 经过一个小时的调教，%ANAME(对象)%完全被他们俘虏了
+		;TranslatedMark 小一时间もそうして躾けられ续けた结果、すっかり%ANAME(对象)%は彼らの虏にされてしまった
+ENDSELECT
+CALL FUCK_SP(对象, "欲望, 精爱, 奉仕, 性交, Ａ, Ｖ, 轮奸, Ｖ性交, Ａ性交", "膣内射精, 处女丧失, Ａ处女丧失", 势力番号, GET_SPERM_ID("哥布林"), @"哥布林的\@ RAND:2 ? 唇 # 肉棒 \@", "哥布林", "", "轮奸")
+CALL FUCK_SP(对象, "欲望, 精爱, 奉仕, 性交, Ａ, Ｖ, 轮奸, Ｖ性交, Ａ性交", "膣内射精, 处女丧失, Ａ处女丧失", 势力番号, GET_SPERM_ID("哥布林"), @"哥布林的\@ RAND:2 ? 唇 # 肉棒 \@", "哥布林", "", "轮奸")
+PRINTFORML
+PRINTFORMW %ANAME(对象)%被肆意侵犯后，哥布林们把她塞进破口袋给带走了……
+;TranslatedMark %ANAME(对象)%を好き放题に犯した后、ホフゴブリン达は彼女をボロ袋に诘め込んでいずこかへと连れ去った……
+CALL CAPTURE(对象, ゴブリン)
+CALL COLOR_PRINT(@"被%ANAME(GET_COUNTRY_BOSS(LOCAL:1))%势力俘虏的%ANAME(对象)%被哥布林绑架、成为了哥布林的俘虏", カラー_注意)
+PRINTFORMW
+
+RETURN 1

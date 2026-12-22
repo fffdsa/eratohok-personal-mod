@@ -1,0 +1,299 @@
+﻿;-------------------------------------------------
+;会谈する
+;-------------------------------------------------
+@DIPLOMACY_TALK(ARG:0)
+#DIM 君主
+#DIM FIRST_LINE
+FIRST_LINE = LINECOUNT
+君主 = GET_COUNTRY_BOSS(ARG:0)
+
+PRINTFORML 和%ANAME(君主)%进行了会谈……
+PRINTFORML 以前接待的时候、常说道「喜欢」金钱
+PRINTFORML 为了让%ANAME(君主)%满足、打算怎么办呢……
+CALL SINGLE_DRAWLINE
+;增加"进行谈判"选项(免费;成功率=基础50%+外交线谈判成功率键,成功升好感/失败降好感)
+CALL ASK_MULTI_JUDGE(@"用国库资金援助 现在:{MONEY:(CFLAG:MASTER:所属)}", 1, "提供「快乐」(对方性知识最少也要3)", ABL:君主:性知识 >= 3, "进行谈判(免费)", 1, "取消", 1)
+SIF RESULT == 3
+	RETURN 0
+IF RESULT == 1
+	CALL DIPLOMACY_TALK_SEX(君主)
+	IF RESULT == -1
+		CLEARLINE LINECOUNT - FIRST_LINE
+		RESTART
+	ELSE
+		PRINTL
+	ENDIF
+	;好感度上升・敌对值下降基准值
+	LOCAL:2 = RESULT
+	LOCAL = SQRT(TMP_GET_POLITICS_POWER(CFLAG:MASTER:所属)) / 10
+	LOCAL:1 = SQRT(TMP_GET_COOKING_POWER(CFLAG:MASTER:所属)) / 10
+
+	LOCAL:2 = MAX(LOCAL:2 * (LOCAL + LOCAL:1 + 100) / 100, 5)
+	LOCAL:2 = LOCAL:2 * 100 / GET_DIFFICULTY_CORRECTION()
+	;互いの国同士の好感度を上升させ敌对值を低下させる
+	LOCAL:2 = SLG_BUILDING_DIPLOMACY_SEXTALK_ADDINCOME(LOCAL:2)
+	;加深友好外交效果增幅(键28,外交lv3 +15%/lv6 +30%,乘区)
+	LOCAL:2 = LOCAL:2 * (10000 + GET_BONUS_TOTAL(CFLAG:MASTER:所属, 效果_外交行动)) / 10000
+	CALL DIPLOMACY_IMPROVE_RELATION(ARG:0, LOCAL:2 * 40 / 3)
+	CALL SLG_BUILDING_DIPLOMACY_SEXTALK_CHANGE_从属依存(君主)
+	CALL SLG_BUILDING_DIPLOMACY_SEXTALK_CHANGE_RELATION(CFLAG:君主:所属)
+	;跳转信仰事件
+	TRYCALL SHOP_LIFE_USERSHOP68_LUST_COMMON2("性爱外交",MASTER,君主)
+ELSEIF RESULT == 2
+	CALL DIPLOMACY_NEGOTIATE(ARG:0)
+	WAIT
+ELSEIF RESULT == 0
+	CALL SEND_MONEY_AMOUNT_INPUT(ARG:0, 0)
+	IF RESULT < 0
+		CLEARLINE LINECOUNT - FIRST_LINE
+		RESTART
+	ENDIF
+	CALL SEND_MONEY(ARG:0, RESULT)
+	;计入赠礼共享好感额度（与兵力/经济同一额度）
+	送礼好感累计:(ARG:0) += RESULT
+	WAIT
+ENDIF
+
+RETURN 1
+
+;-------------------------------------------------
+;送金处理用关数
+;-------------------------------------------------
+@CALC_SEND_MONEY_EFFECT(ARG:0)
+#FUNCTION
+RETURNF LIMIT(SQRT(ARG:0 * 2) * RAND(900, 1100) / 1000, 0, 300)
+
+;-------------------------------------------------
+;送金基准值:送的钱 与 对方每回合经济收入(城市税基数) 的比例
+;  比例上限 300%(送满对方一回合收入 = 100%，再多也只按 3 倍算)
+;  关系越好效果越差:按现好感打折，最低打到 20%
+;  收入基准 = 城市税基数 + 500(所有势力都给500保底收入;
+;    否则无城市/极穷的势力送1金就能拿满效果)
+;-------------------------------------------------
+@CALC_SEND_MONEY_BASE(ARG:0, ARG:1)
+#FUNCTION
+#DIM 收入
+#DIM 比例
+#DIM CONST 收入保底 = 500
+收入 = GET_SUM_ECONOMY(ARG:0) / 100 + 收入保底
+比例 = MIN(ARG:1 * 100 / 收入, 300)
+比例 = 比例 * MAX(100 - REL_LIKE:(GET_COUNTRY_BOSS(ARG:0)):(GET_COUNTRY_BOSS(CFLAG:MASTER:所属)) / 15, 20) / 100
+RETURNF MAX(比例, 0)
+
+;-------------------------------------------------
+;送金预览:这笔钱能涨多少好感(与送金同一条算式，供设定画面与提示行显示)
+;-------------------------------------------------
+@CALC_SEND_MONEY_GAIN(ARG:0, ARG:1)
+#FUNCTION
+#DIM 基准值
+#DIM 料理力
+#DIM 政治力
+#DIM 上升值
+基准值 = CALC_SEND_MONEY_BASE(ARG:0, ARG:1)
+料理力 = SQRT(TMP_GET_COOKING_POWER(CFLAG:MASTER:所属)) / 10
+政治力 = SQRT(TMP_GET_POLITICS_POWER(CFLAG:MASTER:所属)) / 10
+;口径：好感量纲 ±10000 后，下限 5 改 ×20/3（≈33，取整 30），见 01a §一.1 D 组
+上升值 = MAX(基准值 * (料理力 + 政治力 + 100) / 100, 30)
+上升值 = 上升值 * 100 / GET_DIFFICULTY_CORRECTION()
+上升值 = 上升值 * (10000 + GET_BONUS_TOTAL(CFLAG:MASTER:所属, 效果_外交行动)) / 10000
+;旧值 → 内部值
+上升值 = 上升值 * 40 / 3
+RETURNF 上升值
+
+;-------------------------------------------------
+;送金处理
+;-------------------------------------------------
+@SEND_MONEY(ARG:0, ARG:1)
+CALL ICPRINT(@"%ANAME(MASTER)%用国库资金向%ANAME(GET_COUNTRY_BOSS(ARG:0))%送去了<{ARG:1}>金……", "L", カラー_注意)
+MONEY:(CFLAG:MASTER:所属) -= ARG:1
+;历史累计：赠礼支出（31，金当量）
+CALL 势力_历史_累计(CFLAG:MASTER:所属, 31, ARG:1)
+;送金效果:按送的钱占对方一回合收入的比例算(上限300%)，关系越好越打折
+LOCAL = CALC_SEND_MONEY_BASE(ARG:0, ARG:1)
+;好感度上升・敌对值下降基准值
+LOCAL:1 = SQRT(TMP_GET_COOKING_POWER(CFLAG:MASTER:所属)) / 10
+LOCAL:2 = SQRT(TMP_GET_POLITICS_POWER(CFLAG:MASTER:所属)) / 10
+
+
+;与 @CALC_SEND_MONEY_GAIN 同一算式：结果先按旧值算，下面再换算成内部值
+LOCAL:3 = MAX(LOCAL * (LOCAL:1 + LOCAL:2 + 100) / 100, 30)
+LOCAL:3 = LOCAL:3 * 100 / GET_DIFFICULTY_CORRECTION()
+
+;加深友好外交效果增幅(键28,外交lv3 +15%/lv6 +30%,乘区)
+LOCAL:3 = LOCAL:3 * (10000 + GET_BONUS_TOTAL(CFLAG:MASTER:所属, 效果_外交行动)) / 10000
+;最后的好感增加量带 ±10% 随机(预览行显示的是中值)
+LOCAL:3 = MAX(LOCAL:3 * RAND(900, 1100) / 1000, 1)
+;旧值 → 内部值
+LOCAL:3 = LOCAL:3 * 40 / 3
+
+;互いの国同士の好感度を上升させ敌对值を低下させる
+CALL DIPLOMACY_IMPROVE_RELATION(ARG:0, LOCAL:3)
+;跳转信仰事件
+TRYCALL SHOP_LIFE_USERSHOP68_CONFERENCE(CFLAG:MASTER:1,ARG:0,ARG:1)
+;返回实际上升值（赠礼·金 共享好感额度用）
+RETURN LOCAL:3
+
+;-------------------------------------------------
+;赠礼数额输入(会谈/三种赠礼共用同一界面)
+;ARG:0=对方势力 ARG:1=当前设定额(0=不显示该行) ARG:2=资源(0金 1兵 2经济)
+;返回:数额; -1=玩家取消
+;界面照任务栏:每个选项后面直接写好感加多少，不用自己算
+;-------------------------------------------------
+@SEND_MONEY_AMOUNT_INPUT(ARG:0, ARG:1, ARG:2 = 0)
+#DIM 资源
+#DIM FIRST_LINE
+#DIM 基准收入
+#DIM 金额
+#DIM 收益
+#DIM 上限
+#DIM 最少
+#DIM NOWREDRAW
+#DIM CONST 倍数 = 25, 50, 100, 150, 200, 300
+#DIM CONST 收入保底 = 500
+资源 = ARG:2
+IF 资源 < 0 || 资源 > 2
+	资源 = 0
+ENDIF
+;基准与上下限：金=国库/对方收入；兵=未分配兵力/对方每回合征兵；经济=可转移20%/对方经济基准
+IF 资源 == 1
+	上限 = COUNTRY_SOLDIER:(CFLAG:MASTER:所属)
+	最少 = 500
+	基准收入 = GET_每回合征兵(ARG:0)
+ELSEIF 资源 == 2
+	上限 = GET_SUM_ECONOMY(CFLAG:MASTER:所属) / 500
+	最少 = 50
+	基准收入 = MAX(GET_SUM_ECONOMY(ARG:0) / 500, 1)
+ELSE
+	上限 = MONEY:(CFLAG:MASTER:所属)
+	最少 = 1
+	基准收入 = GET_SUM_ECONOMY(ARG:0) / 100 + 收入保底
+ENDIF
+CURRENTREDRAW
+NOWREDRAW = RESULT
+FIRST_LINE = LINECOUNT
+
+$SEND_MONEY_LOOP
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+IF 资源 == 1
+	PRINTFORML 要支援多少兵力……(点下面的选项、或直接输数字; 输0以下取消)
+	CALL ICPRINT(@"现在的未分配兵力:<{上限}>", "L", カラー_注意)
+ELSEIF 资源 == 2
+	PRINTFORML 要转移多少经济力……(点下面的选项、或直接输数字; 输0以下取消)
+	CALL ICPRINT(@"现在可转移经济力:<{上限}>", "L", カラー_注意)
+ELSE
+	PRINTFORML 要送多少钱……(点下面的选项、或直接输数字; 输0以下取消)
+	CALL ICPRINT(@"现在的国库:<{上限}>", "L", カラー_注意)
+ENDIF
+SIF ARG:1 > 0
+	PRINTFORML 当前设定:{ARG:1}
+IF 资源 == 1
+	PRINTFORML 对方每回合征兵基准 {基准收入}(送满三倍的量后、好感增加量封顶)
+ELSEIF 资源 == 2
+	PRINTFORML 对方经济力基准 {基准收入}(送满三倍的量后、好感增加量封顶)
+ELSE
+	PRINTFORML 对方每回合收入基准 {基准收入}(送满三次收入的量后、好感增加量封顶)
+ENDIF
+CALL SINGLE_DRAWLINE
+FOR LOCAL, 0, VARSIZE("倍数")
+	金额 = MAX(基准收入 * 倍数:LOCAL / 100, 1)
+	SIF 金额 < 最少 || 金额 > 上限
+		CONTINUE
+	收益 = 送礼_本次好感(资源, ARG:0, 金额)
+	IF 资源 == 1
+		PRINTBUTTON @"[{金额, 7, RIGHT}兵]", 金额
+	ELSEIF 资源 == 2
+		PRINTBUTTON @"[{金额, 7, RIGHT}经]", 金额
+	ELSE
+		PRINTBUTTON @"[{金额, 7, RIGHT}金]", 金额
+	ENDIF
+	IF 倍数:LOCAL == 300
+		PRINTFORML 好感约+{好感_显示(收益)}(已到封顶、再多送也不会更多)
+	ELSE
+		PRINTFORML 好感约+{好感_显示(收益)}
+	ENDIF
+NEXT
+IF 上限 >= 最少
+	金额 = 上限
+	收益 = 送礼_本次好感(资源, ARG:0, 金额)
+	IF 资源 == 1
+		PRINTBUTTON @"[{金额, 7, RIGHT}兵]", 金额
+		PRINTFORML 好感约+{好感_显示(收益)}(全部未分配兵力)
+	ELSEIF 资源 == 2
+		PRINTBUTTON @"[{金额, 7, RIGHT}经]", 金额
+		PRINTFORML 好感约+{好感_显示(收益)}(全部可转移)
+	ELSE
+		PRINTBUTTON @"[{金额, 7, RIGHT}金]", 金额
+		PRINTFORML 好感约+{好感_显示(收益)}(全部国库)
+	ENDIF
+ENDIF
+CALL SINGLE_DRAWLINE
+IF 资源 == 1
+	PRINTFORML 也可以直接输数字(最少500、不能超过未分配兵力; 输0以下取消)
+ELSEIF 资源 == 2
+	PRINTFORML 也可以直接输数字(最少50、不能超过可转移上限; 输0以下取消)
+ELSE
+	PRINTFORML 也可以直接输数字(1以上、不能超过国库; 输0以下取消)
+ENDIF
+PRINTFORM [0] 取消
+REDRAW 1
+INPUT
+金额 = RESULT
+IF 金额 <= 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	REDRAW NOWREDRAW
+	RETURN -1
+ELSEIF 金额 < 最少 || 金额 > 上限
+	GOTO SEND_MONEY_LOOP
+ENDIF
+CLEARLINE LINECOUNT - FIRST_LINE
+REDRAW NOWREDRAW
+RETURN 金额
+
+;-------------------------------------------------
+;谈判(会谈免费选项;成功率=基础50%+键25(外交lv1/3/5=+5/+10/+15%),成功升好感/失败降好感)
+;-------------------------------------------------
+@DIPLOMACY_NEGOTIATE(ARG:0)
+#DIM 成功率
+#DIM 变化量
+#DIM 君主
+#DIM 掷骰
+#DIM 判定
+君主 = GET_COUNTRY_BOSS(ARG:0)
+
+PRINTFORML %ANAME(MASTER)%与%ANAME(君主)%就两国关系展开了谈判……
+成功率 = 50 + GET_BONUS_TOTAL(CFLAG:MASTER:所属, 效果_谈判成功率) / 100
+掷骰 = RAND(100)
+IF 掷骰 <= 5
+	判定 = 0
+ELSEIF 掷骰 >= 96
+	判定 = 4
+ELSEIF 掷骰 < 成功率
+	判定 = 1
+ELSEIF 掷骰 < 成功率 + (100 - 成功率) / 2
+	判定 = 2
+ELSE
+	判定 = 3
+ENDIF
+SELECTCASE 判定
+CASE 0
+	变化量 = RAND(60, 101) * 2
+	CALL DIPLOMACY_IMPROVE_RELATION(ARG:0, 变化量 * 40 / 3)
+	PRINTFORML 大成功！（掷骰 {掷骰}）谈判取得超预期成果，%ANAME(君主)%对本次会谈的结果非常满意
+CASE 1
+	变化量 = RAND(30, 101)
+	CALL DIPLOMACY_IMPROVE_RELATION(ARG:0, 变化量 * 40 / 3)
+	PRINTFORML 成功（掷骰 {掷骰}）谈判进行得很顺利，%ANAME(君主)%对本次会谈的结果感到满意
+CASE 2
+	PRINTFORML 无功而返（掷骰 {掷骰}）双方没有达成任何实质性的共识
+CASE 3
+	变化量 = RAND(10, 51)
+	CALL DIPLOMACY_WORSEN_RELATION(ARG:0, 变化量 * 40 / 3)
+	PRINTFORML 失败（掷骰 {掷骰}）谈判不欢而散，%ANAME(君主)%怒气冲冲地离开了会场
+CASE 4
+	变化量 = RAND(50, 101) * 2
+	CALL DIPLOMACY_WORSEN_RELATION(ARG:0, 变化量 * 40 / 3)
+	PRINTFORML 大失败！（掷骰 {掷骰}）谈判彻底破裂，%ANAME(君主)%拂袖而去，两国关系大幅恶化
+ENDSELECT
+RETURN 1
+

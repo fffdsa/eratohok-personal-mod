@@ -1,0 +1,69 @@
+﻿;---------------------
+;对应するデイリーのDISABLEを返す。设定しない场合、イベントは发生しない。
+;---------------------
+@KOJO_DAILY_K141_DERIVATION_WHERE_IS_MY_SISTER_DISABLE(对象)
+#DIM 对象
+RETURN KOJO_DAILY_GET_DISABLE_CONFIG(对象, "WHERE_IS_MY_SISTER")
+
+
+;---------------------
+;发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K141_DERIVATION_WHERE_IS_MY_SISTER_DECISION(对象)
+#DIM 对象
+#DIM 白莲
+白莲 = NAME_TO_CHARA("白莲")
+
+;监视中でなければ戻る
+SIF KDVAR:对象:命莲_捜索愿 != 1
+	RETURN 0
+
+IF CFLAG:对象:所属 != CFLAG:MASTER:所属
+	CALL SINGLE_DRAWLINE
+	PRINTFORML 因为所属不同了，%ANAME(对象)%对%ANAME(MASTER)%的委托好像取消了……
+	CALL SINGLE_DRAWLINE
+	KDVAR:对象:命莲_捜索愿 = 2
+	RETURN 0
+ENDIF
+
+SIF !ALLSAMES(CFLAG:MASTER:所属, CFLAG:白莲:所属, CFLAG:对象:所属)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;----------------------------------
+;「たずねびと」の派生イベント
+;----------------------------------
+@KOJO_DAILY_K141_DERIVATION_WHERE_IS_MY_SISTER(对象)
+#DIM 对象
+#DIM 白莲
+白莲 = NAME_TO_CHARA("白莲")
+
+PRINTFORML 在房间工作时，%ANAME(对象)%过来拜访了
+;TranslatedMark 在房间工作时、%ANAME(对象)%过来拜访了
+;SHOW_IMAGE ai_k141_e2_1
+CALL SHOW_IMAGE("ai_k141_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「%ANAME(MASTER)%，姐姐的事谢谢您了」
+;TranslatedMark 「%ANAME(MASTER)%、姊の件はありがとう」
+PRINTFORMW 「好久没和姐姐说话了，真的很高兴。」
+;TranslatedMark 「久々に话せて嬉しかった」
+PRINTFORMW 「我本来想送给您一点谢礼，可不巧我是个僧侣，没有什么贵重物品之类的」
+;TranslatedMark 「何かお礼を、と思ったが、あいにく仆は僧侣で、金品のたぐいは持っていない」
+PRINTFORMW 「但是作为回报，我保证我会帮助你的」
+;TranslatedMark 「その代わり、君に力を贷すと约束しよう」
+PRINTFORML 语毕、%ANAME(对象)%从房间离开了
+;TranslatedMark 语毕、%ANAME(对象)%从房间离开了
+PRINTFORML 他的态度，也许是心理作用吧，变得柔和了……
+;TranslatedMark 彼の态度は、心なしか柔らかになっていた……
+CALL COLOR_PRINTW(@"%ANAME(对象)%的好感度上升了", カラー_注意)
+CALL COLOR_PRINTW(@"%ANAME(对象)%的能力上升了", カラー_注意)
+CFLAG:对象:好感度 += 700
+CFLAG:对象:依存度 += 200
+ABL:对象:武斗 += 5
+CALL LEARN_SKILL_GENERAL_BY_NAME(对象, "统率力")
+SIF RESULT 
+	CALL COLOR_PRINTW(@"%ANAME(对象)%习得了技能「统率力」！", カラー_注意)
+KDVAR:对象:命莲_捜索愿 = 2
+RETURN 1

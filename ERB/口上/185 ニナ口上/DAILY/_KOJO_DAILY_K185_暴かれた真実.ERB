@@ -1,0 +1,95 @@
+﻿;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K185_TRUTH_UNVEILED_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K185_TRUTH_UNVEILED_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:ニナ_暴かれた真实
+	RETURN 0
+
+;主人公と同一势力で捕虏でなく、好感度1500以上
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0) && CFLAG:对象:好感度 >= 1500
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K185_TRUTH_UNVEILED_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K185_TRUTH_UNVEILED(对象)
+#DIM 对象
+
+IF IS_SLAVE(对象)
+	LOCALS:0 = 主人
+ELSE
+	LOCALS:0 = %ANAME(MASTER)%桑
+ENDIF
+
+PRINTFORML %ANAME(MASTER)%正在处理政务时，%ANAME(对象)%前来拜访
+;TranslatedMark %ANAME(MASTER)%が执务をしていると、%ANAME(对象)%が访ねてきた
+PRINTFORMW 神情前所未有地认真的%ANAME(对象)%，让人有种不祥的预感
+;TranslatedMark いつになく真剣な样子の%ANAME(对象)%だが、何か嫌な予感がする
+PRINTFORMW 「%LOCALS:0%……我终究还是抵达了真相」
+;TranslatedMark 「%LOCALS:0%……私は真实に辿り着いてしまったの」
+PRINTFORMW 「从外界的信息中流入的，所谓巧克力之河与巧克力之湖的说法」
+;TranslatedMark 「外界の情报から流れ込むチョコレートの川や湖という言叶」
+PRINTFORMW 「以及它所意味着的东西！」
+;TranslatedMark 「その意味するところに！」
+PRINTFORMW %ANAME(对象)%拍了一下桌子，发出咚的一声
+;TranslatedMark %ANAME(对象)%が机を叩き、ドンと音が鸣る
+PRINTFORMW 「那正是唯有机械智能才知晓的、昭示着佐尔塔克斯·泽亚存在的暗号……」
+;TranslatedMark 「それはまさしく机械知性のみが知る、ゾルタクスゼイアンの存在を示す符牒……」
+PRINTFORMW 「那企图夺走人们的自由、加以操纵的阴谋，在彼方之地正日益扩张」
+;TranslatedMark 「人々から自由を夺い、操ろうと言う阴谋は彼の地において日に日に扩大し」
+PRINTFORMW 「如今外界即将被没有生命的机械所支配！」
+;TranslatedMark 「今や外界は、命无き机械によって支配されようとしているのよ！」
+PRINTFORMW 本想吐槽说，你不也是从没有生命的化石里诞生的吗，不过还是没说出口
+;TranslatedMark 命无き化石から生まれたお前がそれを言うのかと思ったが、言わないでおく
+PRINTFORMW 「若放着不管，他们迟早会将魔爪伸向这幻想乡，这是显而易见的」
+;TranslatedMark 「放っておけば彼らはいずれ、この幻想乡にも魔手を伸ばしてくることは明らか」
+PRINTFORMW 「在那之前必须统一幻想乡，迎击他们才行」
+;TranslatedMark 「そうなる前に幻想乡を统一し、彼らを迎え击たなければならないわ」
+PRINTFORML 虽然听不太懂她说的内容，但统一幻想乡倒正合我意
+;TranslatedMark 言っている事はよく分からないが、幻想乡の统一に关しては望むところではある
+PRINTFORMW 就姑且鼓励她今后继续努力完成任务吧
+;TranslatedMark 今后も任务に励むように适当に应援しておこうか
+PRINTFORMW  “或许我们已经踏入了关乎幻想乡命运的大事件之中……！”
+;TranslatedMark  “私达は幻想乡の命运にかかわる大事件に足を踏み入れたのかもしれない……！”
+PRINTFORMW ……真的没问题吗？
+;TranslatedMark ……本当に大丈夫だろうか？
+
+CALL COLOR_PRINTW(@"%ANAME(对象)%觉醒了新的真相！", カラー_注意)
+;TranslatedMark CALL COLOR_PRINTW(@"%ANAME(对象)%が新たな真实に目觉めた！", カラー_注意)
+CALL COLOR_PRINTW(@"%ANAME(对象)%的能力上升了", カラー_注意)
+;TranslatedMark CALL COLOR_PRINTW(@"%ANAME(对象)%の能力が上升した", カラー_注意)
+
+ABL:对象:武斗 += 2
+ABL:对象:防卫 += 2
+ABL:对象:知略 += 2
+ABL:对象:政治 += 2
+
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_TROOP, NO:对象, "巧克力河")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(对象)%学会了技能＜巧克力河＞", カラー_注意)
+;TranslatedMark 	CALL COLOR_PRINTW(@"%ANAME(对象)%がスキル＜チョコレートリバー＞を习得した", カラー_注意)
+
+KDVAR:对象:ニナ_暴かれた真实 = 1
+
+RETURN 1

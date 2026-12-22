@@ -1,0 +1,81 @@
+﻿@KOJO_DAILY_K31_PLEASE_GET_BACK_MY_HOME_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K31_PLEASE_GET_BACK_MY_HOME_RATE(对象)
+#DIM 对象
+RETURN 500
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K31_PLEASE_GET_BACK_MY_HOME_DECISION(对象)
+#DIM 对象
+#DIM 妹红宅
+妹红宅 = GET_CITYNUMBER("妹红宅")
+
+
+SIF 妹红宅 == -1
+	RETURN 0
+
+SIF CITY_OWNER:妹红宅 == CFLAG:MASTER:所属
+	RETURN 0
+
+SIF KDVAR:对象:妹红_おうちかえして
+	RETURN 0
+
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("てゐ"), NAME_TO_CHARA("铃仙"), NAME_TO_CHARA("辉夜"), NAME_TO_CHARA("永琳"))
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K31_PLEASE_GET_BACK_MY_HOME_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K31_PLEASE_GET_BACK_MY_HOME(对象)
+#DIM 对象
+#DIM 妹红宅
+妹红宅 = GET_CITYNUMBER("妹红宅")
+
+
+
+PRINTFORML 在房间工作时、%ANAME(对象)%过来拜访了
+;SHOW_IMAGE ai_k31_e1_1
+CALL SHOW_IMAGE("ai_k31_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「呐、%ANAME(MASTER)%」
+PRINTFORMW 「其实有件事想拜托你……」
+PRINTFORMW 「希望你能帮我夺回我的家。果然、只有自己的家才能安心入睡」
+PRINTFORMW 「如果你已经有作战安排了的话、我就不勉强你了、如何」
+PRINTFORML
+CALL ASK_YN("好的", "不行")
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORMW 「谢谢你、帮大忙了」
+		PRINTFORMW 「那么、很抱歉要麻烦你。我会尽我所能协助你的」
+		PRINTFORML 语毕、%ANAME(对象)%离开了
+		KDVAR:对象:妹红_おうちかえして = 1
+	CASE 1
+		PRINTFORMW 「这样啊」
+		PRINTFORMW 「那么、没有办法了。抱歉打扰你了」
+		PRINTFORML %ANAME(对象)%离开了……
+		KDVAR:对象:妹红_おうちかえして = 2
+ENDSELECT
+RETURN 1

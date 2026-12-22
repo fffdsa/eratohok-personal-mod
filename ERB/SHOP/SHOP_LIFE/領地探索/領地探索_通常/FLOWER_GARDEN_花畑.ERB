@@ -1,0 +1,53 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_FLOWER_GARDEN_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_FLOWER_GARDEN_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_FLOWER_GARDEN(对象)
+#DIM 对象
+
+PRINTFORML 探索时、遇见了漂亮的花海
+PRINTFORML 妖精们在里面开心的跳着舞
+PRINTFORML 
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "歌唱"))
+CALL ASK_MULTI("躺下", "摘花", "唱歌")
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 直接就躺在了花海里
+		PRINTFORMW 在阳光和花香中、感到了阵阵睡意
+		PRINTFORML
+		PRINTFORML 突然注意到、妖精们都聚集在身边
+		PRINTFORMW 似乎是被%ANAME(对象)%影响了也一起在午睡的样子
+		PRINTFORML 天空已经完全变成黄昏
+		PRINTFORMW 挥手和天真无邪的她们告别后踏上了归途
+	CASE 1
+		PRINTFORML 因为难得所以决定摘几朵花
+		PRINTFORML 装饰在据点里吧……
+	CASE 2
+		PRINTFORMW 心情愉快地%ANAME(对象)%决定高歌一曲
+		PRINTFORML 
+		IF LIMIT(ABL:对象:歌唱 * 2, 30, 80) > RAND:100
+			PRINTFORML 不知不觉间被妖精们包围了
+			PRINTFORML 唱完之后收到了掌声
+			CALL PRINT_ADD_EXP(对象, "歌唱经验值",RAND:100 + 60)
+		ELSE
+			PRINTFORML ……得到了妖精们发出的嘘声
+			PRINTFORML 受到打击后直接回去了
+		ENDIF
+ENDSELECT
+
+RETURN 1

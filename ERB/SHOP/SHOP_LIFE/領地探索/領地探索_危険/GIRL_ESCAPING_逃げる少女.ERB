@@ -1,0 +1,102 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_GIRL_ESCAPING_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_GIRL_ESCAPING_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_GIRL_ESCAPING(对象)
+#DIM 对象
+
+PRINTFORML 在街上走着、有一个少女从巷子拐角飞奔了过来
+PRINTFORML 感觉少女的样子有些不对劲的%ANAME(对象)%打算问一问发生了什么
+PRINTFORMW 这时听到了靠近这边的男人们的怒喊声和脚步声
+PRINTFORML
+CALL ASK_MULTI("藏起少女", "捉住少女", "不管")
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 好像正在被追赶着
+		PRINTFORML %ANAME(对象)%把她藏了起来
+		PRINTFORML 对着询问少女的去向的追过来的男人们、指了个错误的方向
+		IF !RAND:3 && MONEY > 0
+			PRINTFORML 相信了这个的他们跑了过去
+			PRINTFORML 喊道已经没事了、但是少女已经不见了
+			PRINTFORML 正惊讶于少女是在之前逃走了么的时候、发现钱包不见了
+			PRINTFORML 看来是被刚才的少女偸走的……
+			LOCAL = MIN(MONEY, 3000)
+			;MONEY -= LOCAL
+			CALL ADD_MONEY(-1*(LOCAL))
+			CALL ICPRINT(@"失去了<{LOCAL}>金", "L", カラー_注意)
+			RETURN 1
+		ELSEIF IS_MALE(对象) || (HAS_PENIS(对象) && RAND:2) || (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORML 相信了这个的他们跑了过去
+			PRINTFORML 告诉少女已经没事了
+			PRINTFORML 她说道非常感谢帮助想要给出回报
+			PRINTFORML 
+			CALL ASK_MULTI("要去金钱", "要求肉偿", "拒绝")
+			SELECTCASE RESULT
+				CASE 0
+					PRINTFORML 说道想要钱
+					PRINTFORML 想到会有这种事的少女、递来了一个包裹
+					CALL ICPRINT("获得了<3000>金", "L", カラー_注意)
+					;MONEY += 3000
+					CALL ADD_MONEY((3000))
+				CASE 1
+					PRINTFORML 说道想要她
+						IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+							PRINTFORML 尽管多少有些惊讶，但想到会有这种事的少女，顺从地被%ANAME(对象)%带走了
+							PRINTFORML 
+							PRINTFORMW 少女美丽的胴体，与%ANAME(对象)%的身体重叠在一起
+							PRINTFORMW 虽然过去没有多少关于这方面的经验，但少女的天赋不错，只是稍微点拨了一下，就立马对这种女生之间的事情熟练起来了
+							PRINTFORMW 不仅如此，本应掌握在%ANAME(对象)%手中的主导权不知何时被抢走了，少女脸上闪过着一丝狡黠的笑容，翻身将%ANAME(对象)%压在了下面
+							PRINTFORMW 面对这预料之外的发展，%ANAME(对象)%得到了不少与平时不同的快感……
+							CALL FUCK(对象, "性技, 性交, Ｃ, Ｂ ,Ｍ ,百合", "接吻丧失", 0, "小偷少女的嘴唇", "", "", "丧失_和奸")
+						ENDIF
+					PRINTFORML 想到会有这种事的少女、顺从地被%ANAME(对象)%带走了
+					PRINTFORML 
+					PRINTFORMW 她那华奢的身体、在%ANAME(对象)%身上跃动着
+					PRINTFORMW 看来少女很有天赋、只是稍微爱抚一下就立刻淫荡起来、接受了%ANAME(对象)%
+					PRINTFORMW 表情渐渐变得像雌性一样、自己抱紧了%ANAME(对象)%撒娇求欢
+					PRINTFORMW 之后连续疼爱了变得完全顺从的少女好几次……
+					CALL FUCK(对象, "性技, 性交, Ｃ, 射精", "童贞丧失, 接吻丧失", 0, "小偷少女的嘴唇", "", "小偷少女的膣穴", "丧失_和奸")
+				CASE 2
+					PRINTFORML 说道不需要回报
+					PRINTFORML 少女非常惊讶、发现%ANAME(对象)%的推辞很坚决后离开了
+			ENDSELECT
+		ELSE
+			PRINTFORML ……但是、少女不小心发出了声音、被发现了
+			PRINTFORML 冲动的男人们袭击了过来
+			PRINTFORML %ANAME(对象)%和少女虽然想要逃走、但是却被一起抓住了……
+			PRINTFORML 
+			PRINTFORMW 在某个地下室、%ANAME(对象)%正被侵犯着
+			PRINTFORMW 他们把%ANAME(对象)%当做了上等的性奴、不停地用来慰安自己
+			PRINTFORML 现在也被一个男人膣内射精了、%ANAME(对象)%全身颤抖着到达了绝顶
+			PRINTFORMW %STR_BODY("阴唇：Ｖ插入：中出し", 对象)%阵阵收缩、滴着精液迎接着下一次插入
+			CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 接吻, 口淫, 紧缚, 被虐, Ｖ性交, Ａ性交, 轮奸", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精", GET_SPERM_ID("地痞"), @"地痞的\@RAND:2 ? 肉棒 # 嘴唇\@", "地痞", "", "丧失_轮奸")
+			PRINTFORML 
+			PRINTFORML 被狠狠地玷污之后、%ANAME(对象)%总算找到了空隙和少女一起逃出去了            
+		ENDIF
+	CASE 1
+		PRINTFORML 应该是小偸吧
+		PRINTFORML 突然抓住少女、交给了男人们
+		CALL ICPRINT("获得了抓住少女的回礼<3000>金", "L", カラー_注意)
+		;MONEY += 3000
+		CALL ADD_MONEY((3000))
+	CASE 2
+		PRINTFORML 和自己没有关系
+		PRINTFORML 少女跑过去之后、没过多久有一群凶神恶煞的男人们追了上去
+ENDSELECT
+
+RETURN 1

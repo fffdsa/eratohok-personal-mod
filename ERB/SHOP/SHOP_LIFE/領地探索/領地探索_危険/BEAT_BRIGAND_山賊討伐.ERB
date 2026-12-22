@@ -1,0 +1,115 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_BEAT_BRIGAND_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_BEAT_BRIGAND_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_BEAT_BRIGAND(对象)
+#DIM 对象
+PRINTFORML 领民因为附近出现了山贼而非常困扰
+PRINTFORML 被拜托想想办法
+PRINTL
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "武斗"))
+
+CALL ASK_YN("尝试讨伐", "放弃")
+
+IF RESULT == 1
+	PRINTFORML 独自前去太危险了
+	PRINTFORMW 决定抛弃领民返回据点
+	RETURN 1
+ENDIF
+
+PRINTFORML 不能放过他们
+PRINTFORML %ANAME(对象)%决定前去讨伐山贼
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+
+IF LIMIT(ABL:对象:武斗, 30, 80) > RAND:100
+	IF IS_MALE(对象) || !CONFIG:203
+		PRINTFORML 成功了！
+		PRINTFORML %ANAME(对象)%非常顺利的讨伐了山贼
+		PRINTFORMW 在领民的感谢中返回了据点
+		CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:150 + 10, 1)
+		RETURN 1
+	ELSE
+		PRINTFORML 成功了！
+		PRINTFORML %ANAME(对象)%非常顺利的讨伐了山贼
+		PRINTFORMW 山贼们在%ANAME(对象)%杀死他们前投降了、获得胜利的%ANAME(对象)%把他们叫进了山寨
+		PRINTFORML
+		PRINTFORML %ANAME(对象)%坐在首领的位置上、命令跪着的山贼擡起头
+		PRINTFORML 山贼们颤抖著露出恐惧的表情看向%ANAME(对象)%、看到的却是拉开自己的衣服正揉捏著%STR_BODY("胸：爱抚", 对象)%的淫乱女人
+		PRINTFORML %ANAME(对象)%露出狂野的笑容命令男人的第一件事就是、奉仕她到满意为止
+		PRINTFORML 男人到再也忍耐不住、争先恐后的冲向%ANAME(对象)%、女人命令最大最臭的肉棒优先插入自己的淫穴
+		PRINTFORMW 其余男人只能撸动着肉棒等待在正享受着的女人旁边
+		PRINTFORML
+		PRINTFORML 男人很快就到达了限界、%ANAME(对象)%露出轻蔑的笑容收紧了阴道、把精液一滴不漏的吸到了%STR_BODY("膣：处女确认：时间经过:Ｖ插入:中出し", 对象)%里
+		PRINTFORML 踢开了男人后、女人用手接住正从淫穴中流出的精液一口喝了下去、又命令其余男人一起上前来奉仕
+		PRINTFORMW 之后山贼们也持续的在享受着的%ANAME(对象)%的%STR_BODY("身体", 对象)%中尽情的注入著种子
+		CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, 精爱, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 轮奸, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, 膣内射精, 肠内射精", GET_SPERM_ID("山贼"), @"山贼的\@RAND:2 ? 肉棒 # 嘴唇\@", "山贼", "", "胜利后的淫宴")
+		PRINTFORML
+		PRINTFORMW %ANAME(对象)%榨取了所有山贼的精液、让男人们之后来据点报道
+		PRINTFORMW 在领民的感谢中返回了据点
+		COUNTRY_SOLDIER:(CFLAG:对象:所属) += 5000
+		CALL ICPRINT("兵数增加了<5000>", "L", カラー_注意)
+		CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:150 + 10, 1)
+	ENDIF
+	RETURN 1
+ENDIF
+
+IF IS_MALE(对象)
+	PRINTFORML 失败了！
+	PRINTFORMW 山贼比想象中的更强、反被山贼打倒的%ANAME(对象)%拼命的逃走了
+	CALL ADD_COOLTIME(对象, 2)
+	RETURN 1
+ENDIF
+
+PRINTFORML 失败了！
+PRINTFORMW 山贼比想象中的更强、反被山贼打倒的%ANAME(对象)%被他们拖回了山寨
+PRINTFORML
+
+IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORML 被五花大绑的%ANAME(对象)%，首先被作为战利品呈给了他们的老大
+	PRINTFORML 没有想到的是，山贼的首领居然意外地是个女强人
+	PRINTFORMW 不过结果没有什么差别，%ANAME(对象)%照样被剥光衣服按在了床上
+	PRINTFORML
+	PRINTFORML 首领的卧室里传出了女人们的喘息声
+	PRINTFORML 能成为山贼首领的女人果然与众不同，性技和欲望都远非正常人可比拟，马上就令%ANAME(对象)%因快感失去力量
+	PRINTFORML %ANAME(对象)%在巧妙的刺激下眼中浮出爱心，自发地配合对方扭动起身体
+	PRINTFORML 滚烫的秘贝紧贴在一起，二人拉锯般一前一后摆动着腰部，把溢出的爱液互相涂抹到对方的小腹上
+	PRINTFORMW 理性早就退出了舞台，完全沦为欲望奴隶的二人，像野兽一样沉浸在一次又一次的高潮之中
+	CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 百合", "接吻丧失",0, @"山贼女老大的\@RAND:2 ? 阴唇 # 嘴唇\@", "", "", "败北した末の强奸")
+	IF ABL:对象:性技 + ABL:对象:奉仕 + ABL:对象:百合 >= 5 + RAND:10
+		PRINTFORML
+		PRINTFORMW 用高超的技巧征服了女首领，为自己争取到了自由
+	ELSE
+		PRINTFORML
+		PRINTFORMW 完全败在了女首领的技巧之下，不过趁她休息的时候偷偷溜走了
+	ENDIF
+ELSE
+	PRINTFORML %ANAME(对象)%变成了山贼们的肉便器
+	PRINTFORML 抵抗就会被殴打、被持续的侵犯着、%ANAME(对象)%变得非常顺从地奉仕着他们
+	PRINTFORML 现在淫乱的身体也跨坐在一个山贼的身上自己晃动着腰部
+	PRINTFORML 男人到达限界的时候%ANAME(对象)%露出空虚的笑容收紧了阴道、把精液一滴不漏的吸到了%STR_BODY("膣：处女确认：时间经过:Ｖ插入:中出し", 对象)%里
+	PRINTFORMW 之后山贼们也持续的在中意的%ANAME(对象)%的%STR_BODY("身体", 对象)%中尽情的注入著种子
+	CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, 精爱, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 轮奸, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, 膣内射精, 肠内射精", GET_SPERM_ID("山贼"), @"山贼的\@RAND:2 ? 肉棒 # 嘴唇\@", "山贼", "", "败北した末の轮奸")
+	PRINTFORML
+	PRINTFORMW %ANAME(对象)%被狠狠的侵犯后、总算逃回来了
+ENDIF
+
+CALL ADD_COOLTIME(对象, 2)
+
+RETURN 1
+

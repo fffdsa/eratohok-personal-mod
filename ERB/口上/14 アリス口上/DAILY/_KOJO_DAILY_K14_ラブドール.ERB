@@ -1,0 +1,126 @@
+﻿@KOJO_DAILY_K14_LOVEDOLL_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K14_LOVEDOLL_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K14_LOVEDOLL_DECISION(对象)
+#DIM 对象
+
+SIF !IS_SLAVE(对象) || !TALENT:对象:合意
+	RETURN 0
+
+SIF ABL:对象:欲望 < ランク阈值:ランク_その他:ランク_B
+	RETURN 0
+
+SIF KDVAR:对象:アリス_ラブドール
+	RETURN 0
+
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K14_LOVEDOLL_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K14_LOVEDOLL(对象)
+#DIM 对象
+
+PRINTFORML 受到邀请后、去拜访%ANAME(对象)%的房间了
+PRINTFORMW 进门见到%ANAME(对象)%坐在椅子上、面向前方……？
+PRINTFORMW 「哗！」
+PRINTFORMW 突然、暗处有人大叫！
+PRINTFORMW ……仔细一看、也是%ANAME(对象)%
+PRINTFORMW 那么、坐在椅子上的到底是……？
+PRINTFORMW 「吓到了吧？　哼哼、我按自己的模样制作的哦」
+PRINTFORMW 「来、起来吧、『我』」
+;SHOW_IMAGE ai_k14_e2_1
+CALL SHOW_IMAGE("ai_k14_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML %ANAME(对象)%命令后、「那个」慢慢地站起来了
+PRINTFORML ……无论怎么看、「那个」都是%ANAME(对象)%
+PRINTFORMW 服装、发型不用说、就连五官、恐怕甚至身体细节都跟本人一模一样的人偶……
+PRINTFORMW 「如何？　这是我的自信作、在我制作的人偶之中也出类拔萃呢」
+PRINTFORML 确实做得不错、但这个到底用来做什么呢？
+PRINTFORMW 这样寻问后、%ANAME(对象)%的表情变得淫荡了起来
+PRINTFORMW 「很简单、虽然平时一直跟你做、但有时晚上无法跟你睡吧？」
+PRINTFORMW 「这种时候真不希望你对他女人出手啊……所以、为了这种时候我制作了这个孩子」
+PRINTFORMW 「嘛 也可以当作战力使用……、但这是其次」
+PRINTFORMW 「要是我不在时无法使用我的话、能使用这个孩子吗？」
+PRINTFORMW 「哼哼、就连下面都做得跟我一模一样……♥」
+PRINTFORMW 「无论何时也请使用『我』吧……♥」
+PRINTFORML 即使是人偶、精巧得像活着般、和%ANAME(对象)%一模一样
+PRINTFORMW 如此地相似、无法说话再加上空虚的眼神、反而有种背德的感觉……
+PRINTFORML 注意到时、%ANAME(MASTER)%感到了强烈的兴奋感
+PRINTFORMW 快点试用一下礼物也不是坏事吧
+PRINTFORMW 「啊啦……♥　哼哼、居然那么兴奋、令我有点妒忌啊、对自己」
+PRINTFORMW 「所以现在、除了这个孩子之外……也好好、疼爱我吧……？」
+PRINTFORMW 当然、为了我如此地努力、当然要好好地慰劳一下
+PRINTFORMW 将%ANAME(对象)%带到床上后、和人偶一起好好疼爱了……
+
+CALL COLOR_PRINTW(@"%ANAME(对象)%人偶加入了", カラー_注意)
+
+CALL SAVE_CUSTOM_DATA(-1, 对象)
+CALL LOAD_CUSTOM_DATA(-1)
+LOCAL = CHARANUM - 1
+CALL CHANGE_COUNTRY(LOCAL, CFLAG:MASTER:所属, 1)
+
+NAME:LOCAL = 爱丽丝人偶
+CALLNAME:LOCAL = 爱丽丝人偶
+CSTR:LOCAL:0 =
+CSTR:LOCAL:1 = %ANAME(对象)%人偶
+CSTR:LOCAL:3 = %ANAME(对象)%ニンギョウ
+CSTR:LOCAL:4 = %ANAME(对象)%ニンギョウ
+CSTR:LOCAL:5 =
+CSTR:LOCAL:6 = %ANAME(对象)%ニンギョウ
+CSTR:LOCAL:7 = %ANAME(对象)%ニンギョウ
+CSTR:LOCAL:8 = 人形
+TALENT:LOCAL:チョロイン = 1
+TALENT:LOCAL:隶属 = 1
+TALENT:LOCAL:服从 = 1
+TALENT:LOCAL:合意 = 1
+CFLAG:LOCAL:从属度 = 10000
+CFLAG:LOCAL:依存度 = 3000
+CALL VIRGINIZE(LOCAL, 初体验_处女)
+CALL VIRGINIZE(LOCAL, 初体验_童贞)
+CALL VIRGINIZE(LOCAL, 初体验_アナル处女)
+CALL VIRGINIZE(LOCAL, 初体验_キス)
+CALL REMOVE_TAG(LOCAL, 标签_妖怪)
+CALL REMOVE_TAG(LOCAL, 标签_妖怪)
+CALL SET_RACE(LOCAL, 种族_人偶)
+CALL SKILL_FORGET_BY_NAME(对象, スキル_ジャンル_PERSONAL, "七色の人形遣い")
+
+
+
+IF HAS_PENIS(MASTER)
+	CALL FUCK(MASTER, "欲望, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", GET_SPERM_ID("不明"), @"%ANAME(对象)%的嘴唇", "", @"%ANAME(对象)%的膣穴")
+	CALL FUCK(对象, "欲望, Ｖ, Ｃ, Ｂ, 奉仕, 性技, 精爱, Ｖ性交, 接吻, 口淫", "膣内射精, 处女丧失, 接吻丧失", GET_ID(MASTER), @"%ANAME(MASTER)%的肉棒", ANAME(MASTER), "", "调教")
+	CALL FUCK(LOCAL, "欲望, Ｖ, Ｃ, Ｂ, 奉仕, 性技, 精爱, Ｖ性交, 接吻, 口淫", "膣内射精, 处女丧失, 接吻丧失", GET_ID(MASTER), @"%ANAME(MASTER)%的肉棒", ANAME(MASTER), "", "调教")
+ELSE
+	CALL FUCK(MASTER, "欲望, 性技, 奉仕, 性交, Ｃ, Ｂ, Ｍ, 百合, 接吻", "接吻丧失", 0, @"%ANAME(对象)%的嘴唇", "", "","调教")
+	CALL FUCK(对象, "欲望, 性技, 奉仕, 性交, Ｃ, Ｂ, Ｍ, 百合, 接吻", "接吻丧失", 0, @"%ANAME(MASTER)%的嘴唇", "", "", "调教")
+	CALL FUCK(LOCAL, "欲望, 性技, 奉仕, 性交, Ｃ, Ｂ, Ｍ, 百合, 接吻", "接吻丧失", 0, @"%ANAME(MASTER)%的嘴唇", "", "", "调教")
+ENDIF
+KDVAR:对象:アリス_ラブドール = 1
+
+RETURN 1

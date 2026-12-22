@@ -1,0 +1,354 @@
+﻿;声が出ない
+@KOJO_K10_CANNOT_TALK(レミリア_对象)
+#DIM レミリア_对象
+#DIM レミリア
+
+IF !レミリア_对象
+	レミリア_对象 = MASTER
+ENDIF
+
+レミリア = NAME_TO_CHARA("レミリア")
+
+;口枷（试验的にかなり细かく区切ってみた。ランダム性は上がるが试行回数が足りないので妙な声になる可能性も）
+IF SELECTCOM == 86 || IS_EQUIP_TARGET(レミリア, 86)
+	PRINT 「
+	PRINTFORM %SPLIT_R("呜：嗯：咕：嗯咕：唔：噗")%
+	PRINTFORM %SPLIT_R("呜：：嗯：：啊：：唔：：噗")%
+	PRINTFORM %SPLIT_R("——：：：呜：：：呃：：：哦")%
+	PRINTFORM %SPLIT_R("咕呼：：：呜噗：：：啾：：：呼唔：：：唔啊：：：嗯咕")%
+	PRINTFORM %SPLIT_R("——：呜：呃")%
+	PRINTFORM %SPLIT_R("。：：、：：……")%
+	PRINTFORM %SPLIT_R("呜：嗯：咕：嗯咕：唔：噗")%
+	PRINTFORM %SPLIT_R("呜：：嗯：：啊：：唔：：噗")%
+	PRINTFORM %SPLIT_R("——：：：呜：：：呃：：：哦")%
+	PRINTFORM %SPLIT_R("。呜：。咕：。呼：。唔：：、啊：、呜：、呼：、噗：：啊哈……")%
+	PRINTFORM %SPLIT_R("咕呼：：：呜噗：：：啾：：：呼唔：：：唔啊：：：嗯咕")%
+	PRINTFORM %SPLIT_R("——：呜：呃")%
+	PRINTFORM %SPLIT_R("。：：、：：……")%
+	PRINTFORM %SPLIT_R("呜：嗯：咕：嗯咕：唔：噗")%
+	PRINTFORM %SPLIT_R("呜：：嗯：：啊：：唔：：噗")%
+	PRINTFORM %SPLIT_R("——：：：呜：：：呃：：：哦")%
+	PRINTFORM %SPLIT_R("咕呼：：：呜噗：：：啾：：：呼唔：：：唔啊：：：嗯咕")%
+	PRINTFORM %SPLIT_R("——：呜：呃")%
+	PRINTFORM %SPLIT_R("……：：：：：：：：")%
+	PRINTL 」
+	RETURN 0
+ENDIF
+
+;バードキス（PLAYERでもTARGETでも）
+IF SELECTCOM == 340 || IS_EQUIP(レミリア, 340)
+CFLAG:250 = 1;初めてキスをしたフラグ※パッチ变更部分
+	PRINT 「
+	;陷落しているか主导权があるとき
+	IF CHECK_K10("陷落", レミリア_对象) || IS_INITIATIVE(レミリア)
+		PRINTDATA
+			DATAFORM 啾……嗯
+			DATAFORM 嗯。啾❤　啾
+			;TranslatedMark ん。ちゅっ❤　ちゅっ
+			DATAFORM ……嗯……呼
+			;TranslatedMark ……んっ……ふ
+			DATAFORM 嗯咕……嗯
+			;TranslatedMark んくっ……ん
+			DATAFORM 啾……❤　嗯
+			;TranslatedMark ちゅ……❤　ん
+			DATAFORM 啾……❤　呼、啊
+			;TranslatedMark ちゅ……っ❤　ふ、あ
+		ENDDATA
+		PRINTFORM %BREAK_K10("末", レミリア_对象)%
+	;陷落してなくて主导权もないとき
+	ELSE
+		PRINTDATA
+			DATAFORM ……呜？　……
+			;TranslatedMark ……う？　……
+			DATAFORM 嗯……呀
+			;TranslatedMark ん……や
+			DATAFORM 嗯唔……？　嗯
+			;TranslatedMark んむ……？　ん
+			DATAFORM 嗯！　……呜
+			;TranslatedMark んっ！　……う
+			DATAFORM 嗯？　嗯……嗯
+			;TranslatedMark ん？　ん……ん
+			DATAFORM 嗯唔……？　嗯
+			;TranslatedMark んむ……？　ん
+		ENDDATA
+		PRINTFORM %BREAK_K10("末", レミリア_对象)%
+	ENDIF
+	PRINTL 」
+	RETURN 0
+ENDIF
+
+;ソフトキス（PLAYERでもTARGETでも）
+IF SELECTCOM == 341 || IS_EQUIP(レミリア, 341)
+CFLAG:250 = 1;初めてキスをしたフラグ※パッチ变更部分
+	PRINT 「
+	;陷落しているか主导权があるとき
+	IF CHECK_K10("陷落", レミリア_对象) || IS_INITIATIVE(レミリア)
+		PRINTDATA
+			DATAFORM 啾❤　嗯咕
+			;TranslatedMark ちゅっ❤　んくぅ
+			DATAFORM 啊呜……啾❤　嗯呜
+			;TranslatedMark あむ……ちゅっ❤　んぅ
+			DATAFORM 嗯呜……❤　啾
+			;TranslatedMark んぅ……❤　ちゅっ
+			DATAFORM 啊呜、嗯❤　啊呜
+			;TranslatedMark あむ、ん❤　あむ
+			DATAFORM 嗯呜、嗯。啾
+			;TranslatedMark んぅ、ん。ちゅっ
+			DATAFORM 嗯呜
+			;TranslatedMark んぅ
+		ENDDATA
+		PRINTFORM %BREAK_K10("中", レミリア_对象)%
+
+		PRINTDATA
+			DATAFORM 啊呜……呼。喜欢
+			;TranslatedMark あむ……ふ。好き
+			DATAFORM 呼啊
+			;TranslatedMark ふぁ
+			DATAFORM 呼❤　嗯咕。很好
+			;TranslatedMark ふ❤　んく。いいわ
+			DATAFORM 嗯……呼
+			;TranslatedMark ん……ふ
+			DATAFORM 嗯咕
+			;TranslatedMark んく
+			DATAFORM 啾
+			;TranslatedMark ちゅ
+		ENDDATA
+		PRINTFORM %BREAK_K10("末", レミリア_对象)%
+	;陷落してなくて主导权もないとき
+	ELSE
+		PRINTDATA
+			DATAFORM ……呜……
+			;TranslatedMark ……う……
+			DATAFORM 唔……呜
+			;TranslatedMark むっ……う
+			DATAFORM 唔咕、嗯
+			;TranslatedMark むく、ん
+			DATAFORM 嗯……嗯咕
+			;TranslatedMark ん……んく
+			DATAFORM 咕……呜、嗯
+			;TranslatedMark くっ……う、ん
+			DATAFORM 嗯咕……
+			;TranslatedMark んくぅ……
+		ENDDATA
+		PRINTDATA
+			DATAFORM 。呀。呼
+			;TranslatedMark っ。や。ふ
+			DATAFORM 、咕呼
+			;TranslatedMark 、くふ
+			DATAFORM 呼……啊咕
+			;TranslatedMark ふ……ぁく
+			DATAFORM 嗯……
+			;TranslatedMark ん……
+			DATAFORM 。呼啊
+			;TranslatedMark 。ふぁ
+			DATAFORM 嗯呜
+			;TranslatedMark んぅ
+		ENDDATA
+		PRINTFORM %BREAK_K10("末", レミリア_对象)%
+	ENDIF
+	PRINTL 」
+	RETURN 0
+ENDIF
+
+;キス（闺）ディープキス（PLAYERでもTARGETでも）
+IF SELECTCOM == 20 || SELECTCOM == 342 || IS_EQUIP(レミリア, 20, 342)
+CFLAG:250 = 1;初めてキスをしたフラグ※パッチ变更部分
+	;陷落しているか主导权があるとき
+	IF CHECK_K10("陷落", レミリア_对象) || IS_INITIATIVE(レミリア)
+		PRINT 「
+		PRINTDATA
+			DATAFORM 啾。嗯唔
+			;TranslatedMark ちゅっ。んく
+			DATAFORM 嗯嘞——
+			;TranslatedMark んれぇ
+			DATAFORM 唔、呼啊嘞呜
+			;TranslatedMark く、ふぁれぅ
+			DATAFORM 啊嗯。哈嗯、嗯
+			;TranslatedMark あむっ。はむ、ん
+			DATAFORM 嗯诶
+			;TranslatedMark んぇ
+			DATAFORM 嗯
+			;TranslatedMark ん
+		ENDDATA
+		PRINTFORM %BREAK_K10("中", レミリア_对象)%
+
+		PRINTDATA
+			DATAFORM 啊嗯。呼
+			;TranslatedMark あむ。ふ
+			DATAFORM 呼啊
+			;TranslatedMark ふぁ
+			DATAFORM 呼、嗯唔
+			;TranslatedMark ふ、んく
+			DATAFORM 嗯呼
+			;TranslatedMark んふ
+			DATAFORM 嗯噗啊
+			;TranslatedMark んぷあ
+			DATAFORM 啾
+			;TranslatedMark ちゅ
+		ENDDATA
+		PRINTFORM %BREAK_K10("中", レミリア_对象)%
+
+		PRINTDATA
+			DATAFORM 啾……嗯唔
+			;TranslatedMark ちゅっ……んく
+			DATAFORM 嘞呜、啾
+			;TranslatedMark れる、ちゅ
+			DATAFORM 唔、呼啊。嘞呜
+			;TranslatedMark く、ふぁ。れぅ
+			DATAFORM 啊嗯……哈嗯、嗯
+			;TranslatedMark あむっ……はむ、ん
+			DATAFORM 嗯
+			;TranslatedMark ん
+		ENDDATA
+		PRINTDATA
+			DATAFORM 啊嗯。呼
+			;TranslatedMark あむ。ふ
+			DATAFORM 嗯呼——
+			;TranslatedMark んふぅ
+			DATAFORM 哈啊
+			;TranslatedMark はぁ
+			DATAFORM 呼
+			;TranslatedMark ふ
+			DATAFORM 嗯。噗、呼啊
+			;TranslatedMark ん。ぷ、ふあ
+			DATAFORM 啾。哈呼
+			;TranslatedMark ちゅ。はふ
+		ENDDATA
+		PRINTFORM %BREAK_K10("末", レミリア_对象)%
+		PRINTL 」
+
+	;陷落してなくて主导权もないとき
+	ELSE
+		PRINT 「
+		PRINTDATA
+			DATAFORM ……呜……
+			;TranslatedMark ……う……
+			DATAFORM 唔……呜
+			;TranslatedMark むっ……う
+			DATAFORM 啊咕、嗯嘞——
+			;TranslatedMark あぐ、んれぇ
+			DATAFORM 呼……嗯咕
+			;TranslatedMark ふ……んぐ
+			DATAFORM 咕……呜、嗯
+			;TranslatedMark くっ……う、ん
+			DATAFORM 嗯咕……
+			;TranslatedMark んくぅ……
+		ENDDATA
+		PRINTDATA
+			DATAFORM 。呀。呼
+			;TranslatedMark っ。や。ふ
+			DATAFORM 、咕呼
+			;TranslatedMark 、くふ
+			DATAFORM 呼……嗯唔
+			;TranslatedMark ふ……んく
+			DATAFORM 嗯……
+			;TranslatedMark ん……
+			DATAFORM 。呼啊
+			;TranslatedMark 。ふぁ
+			DATAFORM 嗯呜
+			;TranslatedMark んぅ
+		ENDDATA
+		PRINTFORM %BREAK_K10("末", レミリア_对象)%
+		PRINTL 」
+	ENDIF
+	RETURN 0
+ENDIF
+
+;その他
+;PLAYER 2=舐阴 8=舐肛 9=吸吮乳头 11=フェラ 20=接吻 104=足舐め 107=龟头フェラ 330=日常口奉仕
+;TARGET 90=イラマ 101=颜面骑乘 102=Ａ颜面骑乘 105=Ｗ颜面骑乘 132=口内放尿 210=触手口辱
+
+PRINT 「
+PRINTDATA
+	DATAFORM 嗯、嗯唔
+	;TranslatedMark ん、んく
+	DATAFORM 嗯嘞……啾
+	;TranslatedMark んれぇ……ぢゅ
+	DATAFORM 唔呼、啾——
+	;TranslatedMark くふ、ぢゅうっ
+	DATAFORM 啊嗯
+	;TranslatedMark あむっ
+	DATAFORM 嗯诶
+	;TranslatedMark んぇ
+	DATAFORM 嗯啊呜
+	;TranslatedMark んぁむ
+	DATAFORM 嗯噗
+	;TranslatedMark んぷ
+ENDDATA
+PRINTDATA
+	DATAFORM 、啊呜、呼
+	;TranslatedMark 、あむ、ふ
+	DATAFORM 、呼、呜噗
+	;TranslatedMark 、ふ、ぅぷ
+	DATAFORM ……嗯、呜、呼咕
+	;TranslatedMark ……ん、む、ふぐ
+	DATAFORM ……呼咕呜。呼
+	;TranslatedMark ……ふぐぅ。ふ
+	DATAFORM 。嗯。噗
+	;TranslatedMark 。ん。ぷ
+	DATAFORM 。噗呼啊
+	;TranslatedMark 。ぷふぁ
+	DATAFORM 。啊噗、呼
+	;TranslatedMark 。あぷ、ふ
+ENDDATA
+PRINTFORM %BREAK_K10("中", レミリア_对象)%
+
+PRINTDATA
+	DATAFORM 哈啊、哈
+	;TranslatedMark はあっ、は
+	DATAFORM 呼呜！嗯
+	;TranslatedMark ふぅっ！　ん
+	DATAFORM 哈噗！嗯呜
+	;TranslatedMark はぷっ！　んぅ
+	DATAFORM 哈啊！哈啊
+	;TranslatedMark はあっ！　はぁ
+	DATAFORM 嗯哈啊
+	;TranslatedMark んはぁ
+	DATAFORM 哈——、呼
+	;TranslatedMark はーっ、ふ
+	DATAFORM 哈啊
+	;TranslatedMark はぁ
+ENDDATA
+PRINTFORM %BREAK_K10("中", レミリア_对象)%
+
+PRINTDATA
+	DATAFORM 嗯咕
+	;TranslatedMark んく
+	DATAFORM 嗯嘞诶呜呜
+	;TranslatedMark んれぇうぅ
+	DATAFORM 咕呼呜啾噗、嗯呜
+	;TranslatedMark くふぅちゅぷ、んぅ
+	DATAFORM 嗯咕呜、啾
+	;TranslatedMark んくう、ぢゅ
+	DATAFORM 嗯诶……呜啊
+	;TranslatedMark んぇ……むぁ
+	DATAFORM 嘞呜
+	;TranslatedMark れう
+	DATAFORM 嗯呼
+	;TranslatedMark んふ
+ENDDATA
+PRINTDATA
+	DATAFORM 呼咕。嗯呼呜
+	;TranslatedMark ふぐ。んふぅ
+	DATAFORM 嗯噗
+	;TranslatedMark んぷ
+	DATAFORM 哈噗
+	;TranslatedMark はぷ
+	DATAFORM ……噢、呼
+	;TranslatedMark ……ぉ、ふ
+	DATAFORM ……嗯。噗噢
+	;TranslatedMark ……ん。ぷお
+	DATAFORM ……嗯噗、啾
+	;TranslatedMark ……んぷ、ぢゅ
+ENDDATA
+PRINTFORM %BREAK_K10("末", レミリア_对象)%
+
+PRINTL 」
+RETURN 0
+
+
+;─────────────────────────────────────── 
+;●戻る
+;─────────────────────────────────────── 
+RETURN 0
+

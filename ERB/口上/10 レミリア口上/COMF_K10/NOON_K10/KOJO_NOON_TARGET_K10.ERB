@@ -1,0 +1,615 @@
+﻿;─────────────────────────────────────── 
+;■日常_レミリア_对象_实行前
+;─────────────────────────────────────── 
+@KOJO_K10_NOON_BEFORE_TARGET(レミリア_对象)
+#DIM レミリア
+#DIM レミリア_对象
+#DIMS レミリア机嫌
+
+IF !レミリア_对象
+	レミリア_对象 = MASTER
+ENDIF
+
+レミリア = NAME_TO_CHARA("レミリア")
+レミリア机嫌 '= TOSTR_EMOTION(レミリア)
+
+;─────────────────────────────────────── 
+;●机嫌が恶ければ通常のコマンド口上は喋らない
+;─────────────────────────────────────── 
+レミリア机嫌 = %TOSTR_EMOTION(レミリア)%
+SELECTCASE レミリア机嫌
+	CASE "恨", "怒", "愤"
+		IF PALAM:レミリア:怒主 <= PALAM:レミリア:怒外
+
+		ELSE
+			PRINTDATAL
+				DATAFORM 「那家伙在搞什么啊」
+				;TranslatedMark 「あいつは何やってるの」
+				DATAFORM 「真是的！给我振作点啊」
+				;TranslatedMark 「もう！　しっかりしてよね」
+				DATAFORM 「真没脑子」
+				;TranslatedMark 「短络ね」
+				DATAFORM 「我不明白理由」
+				;TranslatedMark 「理由が分からない」
+				DATAFORM 「哼」
+				;TranslatedMark 「ふん」
+			ENDDATA
+		ENDIF
+		RETURN 0
+
+	CASE "郁", "悲", "忧"
+		IF PALAM:レミリア:哀主 <= PALAM:レミリア:哀外
+
+		ELSE
+			PRINTDATAL
+				DATAFORM 「好无聊啊」
+				;TranslatedMark 「退屈なの」
+				DATAFORM 「我讨厌太阳」
+				;TranslatedMark 「太阳は嫌いよ」
+				DATAFORM 「好困啊」
+				;TranslatedMark 「眠いわ」
+			ENDDATA
+		ENDIF
+		RETURN 0
+
+	CASE  "狂", "恐", "怯"
+		IF PALAM:レミリア:怖主 <= PALAM:レミリア:怖外
+
+		ELSE
+			PRINTDATAL
+				DATAFORM 「你搞得很奇怪吧」
+				;TranslatedMark 「おかしなことにしたでしょ」
+				DATAFORM 「哪、哪有这种事」
+				;TranslatedMark 「な、译ない」
+				DATAFORM 「你在说什么啊」
+				;TranslatedMark 「何言ってるのよ」
+			ENDDATA
+		ENDIF
+		RETURN 0
+
+	CASEELSE
+
+ENDSELECT
+
+;─────────────────────────────────────── 
+;●同一コマンド
+;─────────────────────────────────────── 
+IF SELECTCOM == PREVCOM
+	;レミリアに主导权なし
+	IF !IS_INITIATIVE(レミリア)
+		PRINTDATAL
+			DATAFORM 「还想再多%KOJO_COM_NAME_PLAYER_K10(SELECTCOM)%是吧。好啊」
+			;TranslatedMark 「もっと%KOJO_COM_NAME_PLAYER_K10(SELECTCOM)%たいのね。いいわ」
+			DATAFORM 「还想再多%KOJO_COM_NAME_PLAYER_K10(SELECTCOM)%吗？好啊」
+			;TranslatedMark 「もっと%KOJO_COM_NAME_PLAYER_K10(SELECTCOM)%たいかしら。いいわ」
+			DATAFORM 「我也还、想再%KOJO_COM_NAME_TARGET_K10(SELECTCOM)%呢」
+			;TranslatedMark 「私もまだ、%KOJO_COM_NAME_TARGET_K10(SELECTCOM)%たいわ」
+			DATAFORM 「好啊。就这样吧」
+			;TranslatedMark 「いいわ。このままね」
+		ENDDATA
+	;レミリアに主导权あり
+	ELSE
+		PRINTDATAL
+			DATAFORM 「还不想%KOJO_COM_NAME_PLAYER_K10(SELECTCOM)%吗？」
+			;TranslatedMark 「まだ%KOJO_COM_NAME_PLAYER_K10(SELECTCOM)%たくはないかしら？」
+			DATAFORM 「我想再多%KOJO_COM_NAME_TARGET_K10(SELECTCOM)%一点。可以吧？」
+			;TranslatedMark 「もっと%KOJO_COM_NAME_TARGET_K10(SELECTCOM)%たいわ。いいわよね？」
+			DATAFORM 「就这样？好啊」
+			;TranslatedMark 「このまま？　いいわよ」
+			DATAFORM 「我想再这样一些」
+			;TranslatedMark 「もう少しこうして%KOJO_COM_NAME_TARGET_K10(SELECTCOM)%たいわ」
+		ENDDATA
+	ENDIF
+;─────────────────────────────────────── 
+;●同一コマンドでない
+;─────────────────────────────────────── 
+ELSE
+	;レミリアに主导权なし
+	IF !IS_INITIATIVE(レミリア)
+		PRINTDATAL
+			DATAFORM 「想%KOJO_COM_NAME_PLAYER_K10(SELECTCOM)%吗？好啊」
+			;TranslatedMark 「%KOJO_COM_NAME_PLAYER_K10(SELECTCOM)%たいの？　いいわよ」
+			DATAFORM 「想%KOJO_COM_NAME_PLAYER_K10(SELECTCOM)%是吧。我知道了」
+			;TranslatedMark 「%KOJO_COM_NAME_PLAYER_K10(SELECTCOM)%たいのね。わかったわ」
+			DATAFORM 「想%KOJO_COM_NAME_PLAYER_K10(SELECTCOM)%吗？好吧」
+			;TranslatedMark 「%KOJO_COM_NAME_PLAYER_K10(SELECTCOM)%たいかしら。そうね」
+			DATAFORM 「我也想%KOJO_COM_NAME_TARGET_K10(SELECTCOM)%呢」
+			;TranslatedMark 「私も%KOJO_COM_NAME_TARGET_K10(SELECTCOM)%たいわ」
+		ENDDATA
+	;レミリアに主导权あり
+	ELSE
+		PRINTDATAL
+			DATAFORM 「想%KOJO_COM_NAME_TARGET_K10(SELECTCOM)%呢。可以吧？」
+			;TranslatedMark 「%KOJO_COM_NAME_TARGET_K10(SELECTCOM)%たいわ。いいわよね？」
+			DATAFORM 「想%KOJO_COM_NAME_TARGET_K10(SELECTCOM)%呢」
+			;TranslatedMark 「%KOJO_COM_NAME_TARGET_K10(SELECTCOM)%たいわ」
+			DATAFORM 「我想%KOJO_COM_NAME_TARGET_K10(SELECTCOM)%，你陪我」
+			;TranslatedMark 「%KOJO_COM_NAME_TARGET_K10(SELECTCOM)%たいから、付き合いなさい」
+			DATAFORM 「不想%KOJO_COM_NAME_PLAYER_K10(SELECTCOM)%吗？」
+			;TranslatedMark 「%KOJO_COM_NAME_PLAYER_K10(SELECTCOM)%たくはない？」
+		ENDDATA
+	ENDIF
+ENDIF
+
+;─────────────────────────────────────── 
+;●会话
+;─────────────────────────────────────── 
+IF SELECTCOM == 300
+	;レミリアに主导权あり（话し手）
+	IF IS_INITIATIVE(レミリア)
+		IF RAND:13 == 0
+			IF CSTR:レミリア_对象:99 != "咲夜"
+				PRINTFORML 「我家的女仆是很优秀，就是太爱扩展空间了」
+				;TranslatedMark 「うちのメイドは优秀なんだけど、空间を広げ过ぎなのよね」
+			ELSE
+				PRINTFORML 「我觉得我家的女仆很优秀。除了太爱扩展空间这点以外」
+				;TranslatedMark 「うちのメイドは优秀だと思ってるわよ。空间を広げ过ぎること以外はね」
+			ENDIF
+		ELSEIF RAND:12 == 0
+			IF CSTR:レミリア_对象:99 != "フラン"
+				PRINTFORML 「对了对了，有没有好的家庭教师？我妹妹偶尔会叫我“那家伙”呢」
+				;TranslatedMark 「そうそう、いい家庭教师はいない？　たまに妹が私をあいつって呼ぶの」
+			ELSE
+				PRINTFORML 「对了对了，我在找不会死的家庭教师」
+				;TranslatedMark 「そうそう、死なない家庭教师を探しているわ」
+			ENDIF
+		ELSE
+			PRINTDATAL
+				DATAFORM 「啊——啊，好想去月亮上啊」
+				;TranslatedMark 「あーあ、月へ行きたいわ」
+				DATAFORM 「唔——嗯。雾是不是有点薄了？」
+				;TranslatedMark 「うーむ。雾が薄いかしら」
+				DATAFORM 「没什么有趣的事吗」
+				;TranslatedMark 「面白いことはないの」
+				DATAFORM 「房间？红色的不容易显出血渍吧」
+				;TranslatedMark 「部屋？　红いほうが血の污れが目立たないでしょ」
+				DATAFORM 「诶？蝙蝠很可爱吧」
+				;TranslatedMark 「え？　蝙蝠は可爱いでしょ」
+				DATAFORM 「大图书馆？那个房间一股霉味。有什么好的」
+				;TranslatedMark 「大图书馆？　あの部屋はかび臭いわ。何がいいの」
+				DATAFORM 「是啊。我不太去人间之里」
+				;TranslatedMark 「そうね。人间の里にはあまり行かないわ」
+				DATAFORM 「放着不管？知识分子光知道看书，不怎么派得上用场呢」
+				;TranslatedMark 「放っておくの？　知识人は本ばっかり读んでて、あんまり役に立たないわね」
+				DATAFORM 「我来。这是还上次欠账的机会」
+				;TranslatedMark 「やるわよ。何时ぞやの借りを返すチャンスなの」
+				DATAFORM 「棺材是给死人用的吧」
+				;TranslatedMark 「棺桶は死人の入るものだったら」
+				DATAFORM 「大概四点睡。早睡早起是我的骄傲」
+				;TranslatedMark 「寝るのは４时くらい。早寝早起きが自慢なの」
+				DATAFORM 「呐，玩捉鬼游戏吗？赢了的话就给我血」
+				;TranslatedMark 「ねぇ鬼ごっこしない？　胜ったら血をちょうだい」
+			ENDDATA
+		ENDIF
+	;レミリアに主导权なし（闻き手）
+	ELSE
+		PRINTDATAL
+			DATAFORM 「房间？红色的不容易显出血渍」
+			;TranslatedMark 「部屋？　红いほうが血が目立たないからよ」
+			DATAFORM 「是牙太短了吗？不洒出来喝掉很难呢」
+			;TranslatedMark 「牙が短いのかしらね。零さないで饮むのは难しいわ」
+			DATAFORM 「这个？我在造雾呢」
+			;TranslatedMark 「これ？　雾を作っているの」
+			DATAFORM 「那个好像很有趣呢」
+			;TranslatedMark 「面白そうね、それ」
+			DATAFORM 「还有那种故事吗？说来听听啊」
+			;TranslatedMark 「他にもそういう话はある？　话してみなさいよ」
+			DATAFORM 「所以士兵才增加了那么多啊」
+			;TranslatedMark 「それであんなに兵が增えてたのね」
+			DATAFORM 「好啊。那个作战，我来帮你」
+			;TranslatedMark 「いいわ。その作战、协力してあげる」
+			DATAFORM 「好像很好玩。也让我来」
+			;TranslatedMark 「乐しそうね。私にもさせて」
+			DATAFORM 「我食量很小的」
+			;TranslatedMark 「私は小食なの」
+			DATAFORM 「可以吃」
+			;TranslatedMark 「食べてもいいのよ」
+			DATAFORM 「不太能让我到外面去呢。我可是病弱少女」
+			;TranslatedMark 「あんまり外に出して贳えないの。病弱っ娘なのよ」
+		ENDDATA
+	ENDIF
+	RETURN 0
+
+;─────────────────────────────────────── 
+;●酒
+;─────────────────────────────────────── 
+ELSEIF SELECTCOM == 310
+	IF IS_INITIATIVE(レミリア)
+		PRINTFORML 「不是带着好东西嘛」
+		;TranslatedMark 「いいもの持ってるじゃない」
+		PRINTFORML 「红色的好」
+		;TranslatedMark 「红いのがいいわ」
+	ELSE
+		PRINTFORML 「有红色的吗？快点给我」
+		;TranslatedMark 「红いのはある？　早くちょうだい」
+	ENDIF
+
+;─────────────────────────────────────── 
+;●蜂蜜水
+;─────────────────────────────────────── 
+ELSEIF SELECTCOM == 311
+	PRINTFORML 「我喝红色的会更有精神，不过心意我收下了」
+	;TranslatedMark 「私は红いほうが元气出るけど、气持ちは受け取っておくわ」
+
+;─────────────────────────────────────── 
+;●水浴び
+;─────────────────────────────────────── 
+ELSEIF SELECTCOM == 354
+	PRINTDATAL
+		DATAFORM 「好冰！你泼水了吧」
+		;TranslatedMark 「冷たぁい！　水かけたでしょ」
+		DATAFORM 「衣服都黏答答地贴在身上了」
+		;TranslatedMark 「服がぺたぺたくっつくわ」
+		DATAFORM 「躲在树荫下的话太阳也没关系呢」
+		;TranslatedMark 「木阴で潜っちゃえば太阳も平气ね」
+		DATAFORM 「到这边来。有块岩石看起来能在阴凉处休息」
+		;TranslatedMark 「こっちにいらっしゃいよ。日阴に休めそうな岩があるわ」
+	ENDDATA
+
+;─────────────────────────────────────── 
+;●泳ぐ
+;─────────────────────────────────────── 
+ELSEIF SELECTCOM == 355
+	IF TFLAG:18 == 1
+		PRINTFORML 「%CALLNAME_K10(レミリア_对象)%很会游泳嘛。教教我嘛」
+		;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%の泳ぎ上手だわ。教えてよぉ」
+	ELSEIF TFLAG:18 == -1
+		IF TFLAG:17 == 1
+			PRINTFORML 「%CALLNAME_K10(レミリア_对象)%！？你在干什么」
+			;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%！？　何してるの」
+		ELSEIF TFLAG:17 == 2
+			PRINTFORML 「咕噗！呜噗！呜——！」
+			;TranslatedMark 「ごぽっ！　うぷっ！　う～～～っ！」
+		ELSE
+			PRINTFORML 「%CALLNAME_K10(レミリア_对象)%！？你在干什么！到这边来……咕噗！呜——！」
+			;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%！？　何してるの！　こっちに……ごぽっ！　う～～～っ！」
+		ENDIF
+	ELSE
+		PRINTFORML 「%CALLNAME_K10(レミリア_对象)%也会游泳呢」
+		;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%も泳げるのね」
+	ENDIF
+
+;─────────────────────────────────────── 
+;●スキンシップ・头を抚でる・发を梳く・栉で发を梳く・背中を流す
+;─────────────────────────────────────── 
+ELSEIF GROUPMATCH(SELECTCOM, 320, 321, 322, 323, 358)
+	PRINTDATAL
+		DATAFORM 「我喜欢被%CALLNAME_K10(レミリア_对象)%抱着」
+		;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%に抱っこされるの好きよ」
+		DATAFORM 「就这样一直待着别动」
+		;TranslatedMark 「ずっとこうしていなさい」
+		DATAFORM 「能照顾我可是你的荣幸」
+		;TranslatedMark 「私の世话ができるなんて光栄でしょ」
+		DATAFORM 「那种顺从是必须的」
+		;TranslatedMark 「その从顺さが必要なのよ」
+	ENDDATA
+
+;─────────────────────────────────────── 
+;●见つめる・甘い言叶
+;─────────────────────────────────────── 
+ELSEIF GROUPMATCH(SELECTCOM, 324, 325)
+	PRINTDATAL
+		DATAFORM 「就算那样盯着我看，不说话的话我可不知道」
+		;TranslatedMark 「そんなに颜を见たって、喋らなくちゃわからないわよ」
+		DATAFORM 「要玩瞪眼游戏吗？我可很强」
+		;TranslatedMark 「にらめっこなの？　私强いわよ」
+		DATAFORM 「肚子饿了吗？我可不饿」
+		;TranslatedMark 「おなかが减ったのかしら？　私は减ってないわ」
+	ENDDATA
+
+;─────────────────────────────────────── 
+;●训练系
+;─────────────────────────────────────── 
+ELSEIF GROUPMATCH(SELECTCOM, 301, 302, 303, 304, 305, 306, 307)
+	SELECTCASE SELECTCOM
+		CASE 301
+			PRINTFORML 「来玩捉鬼游戏吧。我来当鬼。因为我是吸血『鬼』嘛」
+			;TranslatedMark 「鬼ごっこしましょ。私が鬼ね。吸血『鬼』なんだから」
+			IF CHECK_K10("陷落",レミリア_对象)
+				PRINTFORML 「嘎嗷——。%CALLNAME_K10(レミリア_对象)%——。我要吃掉你哦——！啊哈哈哈」
+				;TranslatedMark 「がーおー。%CALLNAME_K10(レミリア_对象)%～っ。食べちゃうぞー！　あはははっ」
+			ENDIF
+		CASE 302
+			PRINTFORML 「利用对手的力量呢。好像很有趣」
+			;TranslatedMark 「相手の力を利用するのね。面白そうだわ」
+			IF CHECK_K10("陷落",レミリア_对象)
+				PRINTFORML 「我想利用%CALLNAME_K10(レミリア_对象)%的力量，把你推倒看看」
+				;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%の力を利用して、押し倒してみたいわ」
+			ENDIF
+		CASE 303
+			PRINTFORML 「书？写着能让玩耍变有趣的东西？让我看看」
+			;TranslatedMark 「本？　游びが面白くなること、书いてある？　见てみるわね」
+			IF CHECK_K10("陷落",レミリア_对象)
+				PRINTFORML 「战略性的东西我也想稍微了解一点。不然都跟不上%CALLNAME_K10(レミリア_对象)%的话题了」
+				;TranslatedMark 「战略的なことも少しは知りたいわ。%CALLNAME_K10(レミリア_对象)%のお话についていけないし」
+			ENDIF
+		CASE 304
+			PRINTFORML 「要去大图书馆？我也去。就当是工作游戏」
+			;TranslatedMark 「大图书馆に行くの？　私もするわ。仕事ごっこ」
+			IF CHECK_K10("陷落",レミリア_对象)
+				PRINTFORML 「确认内容可不是我的工作」
+				;TranslatedMark 「中身の确认は私の仕事じゃないわ」
+				PRINTFORML 「文件这种东西又无聊，文章还长得毫无意义」
+				;TranslatedMark 「书类ってつまらないし、无驮に文章が长いもの」
+				PRINTFORML 「听取总结好的报告，然后盖章，这才是我的工作」
+				;TranslatedMark 「まとめた话を闻いて、捺印するのが私の仕事よ」
+			ENDIF
+		CASE 305
+			PRINTFORML 「巡游幻想乡？希望有有趣的事发生呢」
+			;TranslatedMark 「幻想乡巡り？　面白いことがあるといいわね」
+			IF CHECK_K10("陷落",レミリア_对象)
+				PRINTFORML 「是约会。可以吧」
+				;TranslatedMark 「デートよ。いいでしょう」
+			ENDIF
+		CASE 306
+			PRINTFORML 「可以啊，不过你对歌声有自信吗？难听的歌我可不想听」
+			;TranslatedMark 「いいけど、声に自信はあるの？　下手な歌は聴きたくないわ」
+			IF CHECK_K10("陷落",レミリア_对象)
+				PRINTFORML 「妈妈杀了我♪　爸爸吃了我♪」
+				;TranslatedMark 「お母さんが私を杀して♪　お父さんが私を食べている♪」
+				PRINTFORML 「……讨厌鹅妈妈童谣？」
+				;TranslatedMark 「……マザーグースは嫌い？」
+			ENDIF
+		CASE 307
+			PRINTFORML 「要给我做什么？做点有趣的东西出来」
+			;TranslatedMark 「何を作ってくれるの？　面白いものを作って」
+			IF CHECK_K10("陷落",レミリア_对象)
+				PRINTFORML 「我可不行。我是负责吃的。我又不知道婴儿在生菜的哪里」
+				;TranslatedMark 「私はだめよ。食べる役。赤ちゃんがレタスのどこにいるのか知らないもの」
+			ENDIF
+	ENDSELECT
+
+;─────────────────────────────────────── 
+;●猥谈
+;─────────────────────────────────────── 
+ELSEIF SELECTCOM == 309
+	;レミリアに主导权がある（话し手）
+	IF IS_INITIATIVE(レミリア)
+		IF MARK:レミリア:既成事实 == 0
+			PRINTFORML 「之前看的漫画里有嘴唇重叠的场景来着」
+			;TranslatedMark 「この前读んだ漫画に唇を重ねる场面があったのだけど」
+			PRINTFORML 「那个是什么感觉？虽然不想做但有点在意」
+			;TranslatedMark 「あれってどんな感じなの？　したくはないけど气になるの」
+		ELSEIF MARK:レミリア:既成事实 == 1
+			PRINTFORML 「接吻不是脸会靠得超近吗？睁着眼睛的话会吓一跳的」
+			;TranslatedMark 「キスって颜がすごく近づくじゃない？　目を开いてるとびっくりするわ」
+		ELSEIF MARK:レミリア:既成事实 == 2
+			PRINTFORML 「拥抱有什么特别的含义吗？要是有趣的话我想知道」
+			;TranslatedMark 「ハグって何か变わった意味があるの？　面白いことなら知りたいわ」
+		ELSEIF MARK:レミリア:既成事实 == 3
+			PRINTFORML 「没长那个……很奇怪吗？很正常吧」
+			;TranslatedMark 「生えてないのって……变なの？　普通でしょ」
+		ENDIF
+	;レミリアに主导权がない（闻き手）
+	ELSE
+		IF MARK:レミリア:既成事实 == 0
+			PRINTFORML 「那种程度我还是知道的。是从莴苣里生出来的对吧」
+			;TranslatedMark 「そのくらい知ってるわ。レタスから产まれるのよね」
+		ELSEIF MARK:レミリア:既成事实 == 1
+			PRINTFORML 「还有别的意思吗？嘴唇相触是约定的印记吧」
+			;TranslatedMark 「他に意味があるの？　唇を触れ合わせるのは约束の印でしょ」
+		ELSEIF MARK:レミリア:既成事实 == 2
+			PRINTFORML 「人类会做奇妙的事情呢」
+			;TranslatedMark 「人间って奇妙なことをするのね」
+		ELSEIF MARK:レミリア:既成事实 == 3
+			PRINTFORML 「那个挺舒服的。再来一次」
+			;TranslatedMark 「あれ气持ちよかったわ。またしなさい」
+		ENDIF
+	ENDIF
+
+;─────────────────────────────────────── 
+;●食事
+;─────────────────────────────────────── 
+ELSEIF SELECTCOM == 351
+	PRINTFORML 「偶尔也想尝尝人类的食物呢。大蒜和沙丁鱼就算了」
+	;TranslatedMark 「たまには人间用の食事も食べてみたいわ。にんにくや鰯は嫌よ」
+	;おごり发生の场合
+	IF IS_MALE(レミリア_对象) && IS_FEMALE(レミリア)
+		PRINTFORML 「可以吗？真开心。那我就恭敬不如从命了」
+		;TranslatedMark 「いいの？　嬉しいわ。ご驰走になるわね」
+	ENDIF
+
+;─────────────────────────────────────── 
+;●移动
+;─────────────────────────────────────── 
+ELSEIF GROUPMATCH(SELECTCOM, 390, 391)
+	IF IS_INITIATIVE(レミリア)
+		IF SELECTCOM == 390
+			PRINTFORML 「要出门了。嗯——阳伞……有了有了」
+			;TranslatedMark 「出挂けるわよ。えーっと日伞……あったあった」
+		ELSE
+			PRINTFORML 「去别的地方吧」
+			;TranslatedMark 「别のところへ行くわよ」
+		ENDIF
+	ELSE
+		IF SELECTCOM == 390
+			PRINTFORML 「要出门？我去准备阳伞，等着」
+			;TranslatedMark 「出挂けるの？　日伞を用意するから待って」
+		ELSE
+			PRINTFORML 「要去别的地方呢」
+			;TranslatedMark 「别のところへ行くのね」
+		ENDIF
+	ENDIF
+
+	;TFLAG:17は诱い方の种类。0=通常
+	IF TFLAG:17 == 0
+		IF TFLAG:18 == 1
+			PRINTFORML 「%CALLNAME_K10(レミリア_对象)%想去%GET_PLACENAME(TFLAG:54)%呢」
+			;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%は%GET_PLACENAME(TFLAG:54)%に行きたいのね」
+		ELSEIF TFLAG:18 == 0
+			PRINTFORML 「好啊。去%GET_PLACENAME(TFLAG:54)%吧」
+			;TranslatedMark 「いいわ。%GET_PLACENAME(TFLAG:54)%に行きましょう」
+		ELSE
+			PRINTFORML 「%GET_PLACENAME(TFLAG:54)%？唔——……嘛，算了」
+			;TranslatedMark 「%GET_PLACENAME(TFLAG:54)%？　うーむ……まぁいっか」
+		ENDIF
+
+	;TFLAG:17は诱い方の种类。1=レミリアが胜手に决定
+	ELSEIF TFLAG:17 == 1
+		PRINTFORML 「那就去%GET_PLACENAME(TFLAG:54)%吧」
+		;TranslatedMark 「じゃあ%GET_PLACENAME(TFLAG:54)%へ行きましょう」
+
+	;TFLAG:17は诱い方の种类。2=レミリアの行きたいデート先
+	ELSEIF TFLAG:17 == 2
+		IF TFLAG:18 == 1
+			PRINTFORML 「%GET_PLACENAME(TFLAG:54)%就行？」
+			;TranslatedMark 「%GET_PLACENAME(TFLAG:54)%でいいの？」
+			PRINTFORML 「你不是有想去的地方吗？　我来陪你吧」
+			;TranslatedMark 「行きたいところがあったんじゃない？　付き合って贳うけど」
+		ELSE
+			PRINTFORML 「%GET_PLACENAME(TFLAG:54)%可以吗？　真拿你没办法呢」
+			;TranslatedMark 「%GET_PLACENAME(TFLAG:54)%でいい？　恶いわね」
+		ENDIF
+
+	;TFLAG:17は诱い方の种类。3=レミリアが行きたいデート先以外
+	ELSE
+		IF TFLAG:18 == 1
+			PRINTFORML 「%CALLNAME_K10(レミリア_对象)%想去%GET_PLACENAME(TFLAG:54)%呢」
+			;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%は%GET_PLACENAME(TFLAG:54)%に行きたいのね」
+			PRINTFORML 「嘛，好吧。如果%CALLNAME_K10(レミリア_对象)%想去的话，本小姐就陪你吧」
+			;TranslatedMark 「まぁいいわ。%CALLNAME_K10(レミリア_对象)%が行きたいなら付き合ってあげるわよ」
+		ELSEIF TFLAG:18 == 0
+			PRINTFORML 「如果%CALLNAME_K10(レミリア_对象)%想去%GET_PLACENAME(TFLAG:54)%的话，可以」
+			;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%が%GET_PLACENAME(TFLAG:54)%に行きたいならいいわよ」
+		ELSE
+			PRINTFORML 「%GET_PLACENAME(TFLAG:54)%——。嘛，本小姐就陪你」
+			;TranslatedMark 「%GET_PLACENAME(TFLAG:54)%ー。まぁ付き合ってあげる」
+		ENDIF
+	ENDIF
+	RETURN 0
+
+;─────────────────────────────────────── 
+;●归还
+;─────────────────────────────────────── 
+ELSEIF SELECTCOM == 392
+	PRINTDATAL
+		DATAFORM 「回去得真早呢」
+		;TranslatedMark 「归るのはやいのね」
+		DATAFORM 「要回去了？」
+		;TranslatedMark 「归っちゃうの？」
+		DATAFORM 「这就要回去了？　太阳还没升起呢」
+		;TranslatedMark 「もう归るの？　日はまだ升らないのに」
+	ENDDATA
+	RETURN 0
+
+;─────────────────────────────────────── 
+;●お腹の音
+;─────────────────────────────────────── 
+ELSEIF SELECTCOM == 326
+	PRINTFORML 「听到什么了吗？　有点可怕呢」
+	;TranslatedMark 「何か聴こえるの？　ちょっと怖いわ」
+	RETURN 0
+
+;─────────────────────────────────────── 
+;●その他
+;─────────────────────────────────────── 
+ELSE
+	PRINTDATAL
+		DATAFORM 「唔——嗯」
+		;TranslatedMark 「うーむ」
+		DATAFORM 「带点有趣的东西来啊」
+		;TranslatedMark 「何か面白い奴もってきてよ」
+		DATAFORM 「我听到了一些传闻」
+		;TranslatedMark 「噂を闻いたけど」
+		DATAFORM 「红茶洒出来了」
+		;TranslatedMark 「红茶をこぼしちゃった」
+		DATAFORM 「是这样吗」
+		;TranslatedMark 「こうかな」
+		DATAFORM 「%CALLNAME_K10(レミリア_对象)%，在做什么呢」
+		;TranslatedMark 「%CALLNAME_K10(レミリア_对象)%、なにしてるの」
+		DATAFORM 「没事的」
+		;TranslatedMark 「平气よ」
+		DATAFORM 「放哪儿了呢——」
+		;TranslatedMark 「何处に置いたかなぁ」
+		DATAFORM 「真遗憾呢——」
+		;TranslatedMark 「残念だったねぇ」
+		DATAFORM 「给我打起精神来啊」
+		;TranslatedMark 「しっかりしてよね」
+		DATAFORM 「动作利索点」
+		;TranslatedMark 「キビキビ动きなさい」
+		DATAFORM 「真没办法呢」
+		;TranslatedMark 「しょうがないわね」
+		DATAFORM 「谁知道呢」
+		;TranslatedMark 「さあね」
+		DATAFORM 「天气不好人家才不想出门呢。晴天就是坏天气」
+		;TranslatedMark 「天气恶い中出かけたくないのよ。晴れは恶い天气」
+	ENDDATA
+	RETURN 0
+ENDIF
+
+;─────────────────────────────────────── 
+;●戻る
+;─────────────────────────────────────── 
+RETURN 0
+
+
+
+;─────────────────────────────────────── 
+;■日常_レミリア_对象_实行后
+;─────────────────────────────────────── 
+@KOJO_K10_NOON_AFTER_TARGET(レミリア_对象)
+#DIM レミリア
+#DIM レミリア_对象
+#DIMS レミリア机嫌
+
+IF !レミリア_对象
+	レミリア_对象 = MASTER
+ENDIF
+
+レミリア = NAME_TO_CHARA("レミリア")
+レミリア机嫌 '= TOSTR_EMOTION(レミリア)
+
+;─────────────────────────────────────── 
+;●机嫌が恶ければ通常のコマンド口上は喋らない
+;─────────────────────────────────────── 
+レミリア机嫌 = %TOSTR_EMOTION(レミリア)%
+SELECTCASE レミリア机嫌
+	CASE "恨", "怒", "愤"
+		RETURN 0
+
+	CASE "郁", "悲", "忧"
+		RETURN 0
+
+	CASE  "狂", "恐", "怯"
+		RETURN 0
+
+	CASEELSE
+
+ENDSELECT
+
+;─────────────────────────────────────── 
+;●主人公のＭ绝顶
+;─────────────────────────────────────── 
+IF NOWEX:レミリア_对象:Ｍ绝顶 > NOWEX:レミリア_对象:Ｃ绝顶 && NOWEX:レミリア_对象:Ｍ绝顶 > NOWEX:レミリア_对象:Ｂ绝顶 && NOWEX:レミリア_对象:Ｍ绝顶 > NOWEX:レミリア_对象:Ａ绝顶 && NOWEX:レミリア_对象:Ｍ绝顶 > NOWEX:レミリア_对象:Ｖ绝顶 && NOWEX:レミリア_对象:Ｍ绝顶 > NOWEX:レミリア_对象:射精
+	IF NOWEX:レミリア_对象:Ｍ绝顶 > 0
+		PRINTFORM 「
+
+		PRINTDATA
+			DATAFORM 要去了
+			;TranslatedMark イッちゃったの
+			DATAFORM 变得好舒服了
+			;TranslatedMark 气持ち良くなっちゃったの
+			DATAFORM 去了
+			;TranslatedMark イッたの
+		ENDDATA
+		PRINTFORM ？　
+
+		PRINTDATA
+			DATAFORM 用嘴
+			;TranslatedMark おくちで
+			DATAFORM 用舌头
+			;TranslatedMark 舌で
+			DATAFORM 用喉咙
+			;TranslatedMark 喉で
+		ENDDATA
+		PRINTFORM %BREAK_K10("末", レミリア_对象)%
+
+		PRINTFORML 」
+	ENDIF
+ENDIF
+
+;─────────────────────────────────────── 
+;●戻る
+;─────────────────────────────────────── 
+RETURN 0
+

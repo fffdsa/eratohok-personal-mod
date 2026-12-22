@@ -1,0 +1,505 @@
+﻿;-------------------------------------------------
+;「说得させる」の名称
+;-------------------------------------------------
+@SHOP_LIFE_NAME32
+RESULTS:0 '= "说得俘虏"
+
+;-------------------------------------------------
+;「说得させる」の选择可否判定
+;-------------------------------------------------
+@SHOP_LIFE_CHECK32
+SIF CFLAG:MASTER:捕虏先
+	RETURN 0
+SIF !CFLAG:MASTER:所属
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「说得させる」の选择可能キャラ存在判定（说得される侧）
+;-------------------------------------------------
+@SHOP_LIFE_CHECKCHARA32(ARG:0)
+;非主人公、主人公势力に所属していない、主人公势力の捕虏
+RETURN CHECK91(ARG:0, 2, ARG:0 != MASTER && CFLAG:(ARG:0):所属 != CFLAG:MASTER:所属 && CFLAG:(ARG:0):捕虏先 == CFLAG:MASTER:所属)
+
+;-------------------------------------------------
+;「说得させる」の选择可能キャラ存在判定（说得する侧）
+;-------------------------------------------------
+@SHOP_LIFE_CHECKCHARA_SUB32(ARG:0)
+;捕虏でない、通常状态または育儿中、同一势力
+RETURN CHECK91(ARG:0, 2, CFLAG:(ARG:0):捕虏先 == 0 && GROUPMATCH(CFLAG:(ARG:0):行动不能状态, 0, 2) && CFLAG:(ARG:0):所属 == CFLAG:MASTER:所属 && !IS_ANIMAL(ARG:0))
+
+;-------------------------------------------------
+;关数名变更にともなうSHOPフォルダ外ファイルからの呼び出し对应
+;※SYSTEM\EVENT_SETTOKU.ERB	@EVENT_SETTOKU	CALL CHECK_SELECTABLE1012(LOCAL:0)されている
+;※SYSTEM\TURNEND.ERB からCALL CHECK_SELECTABLE_SETTOKU(LOCAL:10)されている
+;-------------------------------------------------
+@CHECK_SELECTABLE1012(ARG:0)
+CALL SHOP_LIFE_CHECKCHARA32(ARG:0)
+
+@CHECK_SELECTABLE_SETTOKU(ARG:0)
+CALL SHOP_LIFE_CHECKCHARA_SUB32(ARG:0)
+
+;-------------------------------------------------
+;「说得させる」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY32
+FLAG:据点フェイズページ = 1
+FLAG:夜这い = 0
+RETURN 0
+
+
+;-------------------------------------------------
+;「说得させる」の右カラムキャラリスト１のボタン（关数未指定なら选择中色なし表示）
+;-------------------------------------------------
+@SHOP_LIFE_LIST1_BUTTON32(ARG:0, ARG:1)
+;キャラ, 选择中カラー表示フラグ, ボタン番号に追加する数值, CHECKCHARAの戻り值
+CALL COLUMN_RIGHT_CHARALIST_BUTTON(ARG:0, MENUVAR:0 == ARG:0, SHOP_LIFE_LIST1_ADD_INPUT, ARG:1, 0, "TOP")
+RETURN
+
+;-------------------------------------------------
+;「说得させる」の右カラムキャラリスト２のボタン（关数未指定なら选择中色なし表示）
+;-------------------------------------------------
+@SHOP_LIFE_LIST2_BUTTON32(ARG:0, ARG:1)
+;キャラ, 选择中カラー表示フラグ, ボタン番号に追加する数值, CHECKCHARAの戻り值
+CALL COLUMN_RIGHT_CHARALIST_BUTTON(ARG:0, CFLAG:(ARG:0):捕虏调教の助手, SHOP_LIFE_LIST2_ADD_INPUT, ARG:1, 0, "BOTTOM")
+RETURN 0
+
+;-------------------------------------------------
+;「捕虏の调教」の右カラムキャラリストボタン（上）表示に追尾させる情报
+;　デフォルトの情报を表示しない场合はRETURN 1
+;-------------------------------------------------
+@SHOP_LIFE_BUTTON_ADD_TOP32(ARG:0)
+#DIM 说得者君主
+#DIM 对象君主
+#DIM 忠诚
+#DIM 诱惑
+说得者君主 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+对象君主 = GET_COUNTRY_BOSS(CFLAG:(ARG:0):所属)
+IF 对象君主 == -1
+	忠诚 = 0
+ELSE
+	忠诚 = SETTOKU_REL_EFFECT(ARG:0, 对象君主)
+ENDIF
+
+IF 说得者君主 == -1
+	诱惑 = 0
+ELSE
+	诱惑 = SETTOKU_REL_EFFECT(ARG:0, 说得者君主)
+ENDIF
+
+PRINTFORM 知:
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(ARG:0):知略)
+PRINTFORM {ABL:(ARG:0):知略, 3, RIGHT}
+PRINTFORM 政:
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(ARG:0):政治)
+PRINTFORM {ABL:(ARG:0):政治, 3, RIGHT}
+PRINTFORM 忠诚:
+CALL PRINT_GRADATIONBAR(忠诚, 100, 10, 0xFF5E7E, , 1)
+PRINTFORM  诱惑:
+CALL PRINT_GRADATIONBAR(诱惑, 100, 10, 0x60A74E)
+RETURN 1
+
+;-------------------------------------------------
+;「捕虏の调教」の右カラムキャラリストボタン（上）表示に追尾させる情报
+;　デフォルトの情报を表示しない场合はRETURN 1
+;-------------------------------------------------
+@SHOP_LIFE_BUTTON_ADD_BOTTOM32(ARG:0)
+#DIM 说得者君主
+#DIM 忠诚
+说得者君主 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+
+IF 说得者君主 == -1
+	忠诚 = 0
+ELSE
+	忠诚 = SETTOKU_REL_EFFECT(ARG:0, 说得者君主)
+ENDIF
+
+PRINTFORM 知:
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(ARG:0):知略)
+PRINTFORM {ABL:(ARG:0):知略, 3, RIGHT}
+PRINTFORM 政:
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(ARG:0):政治)
+PRINTFORM {ABL:(ARG:0):政治, 3, RIGHT}
+PRINTFORM 忠诚:
+;本人行不出忠诚值，但补同宽的空条，保证整行等宽
+IF ARG == 说得者君主
+	CALL PRINT_GRADATIONBAR(0, 100, 10, 0xFF5E7E, , 1)
+ELSE
+	CALL PRINT_GRADATIONBAR(忠诚, 100, 10, 0xFF5E7E, , 1)
+ENDIF
+
+RETURN 1
+
+
+;-------------------------------------------------
+;「说得させる」の右カラム表示处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY_SHOW32
+;タイトル
+CALL COLUMN_RIGHT_TITLE("请选择对象和负责人", "0", "1", "对象与担当者1CT", "")
+CALL COLUMN_RIGHT_PRINTL
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+IF MENUVAR:0 >= 0 && CFLAG:(MENUVAR:0):捕虏先 == CFLAG:MASTER:所属
+	PRINTBUTTON "[就这样决定]", 1
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM [就这样决定]
+	RESETCOLOR
+ENDIF
+PRINTPLAIN
+;说明文字由引擎自己补到 80 列(本行 = 12 按钮 + 80 = 92)，改文案不用再数空格
+SETCOLOR カラー_注释
+PRINTFORM %"对所属势力的君主十分忠诚、但心情在诱惑下朝着这边慢慢倾斜", 80, LEFT%
+RESETCOLOR
+CALL COLUMN_RIGHT_PRINTL
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+
+;右カラムの上下２のキャラリスト上とページ移动を呼ぶ
+;中栏角色行 = 67 列（知/政/忠诚/诱惑；条是半角，10+10 格 = 20 列）
+CALL COLUMN_RIGHT_CHARALIST_TOP(1, 1, 67)
+;上段的翻页行：补到 92 列后打竖线，和别的行一致
+CALL COLUMN_RIGHT_PRINTL(64)
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+
+;现在参加している助手の数を数える
+LOCAL:1 = 0
+FOR LOCAL:0, 0, CHARANUM
+	;选择可能な条件を满たしているかどうかを判定
+	TRYCALLFORM SHOP_LIFE_CHECKCHARA_SUB{FLAG:据点フェイズ选择コマンド}(LOCAL:0)
+	IF RESULT == 1
+		;选择中の人数を数える
+		IF CFLAG:(LOCAL:0):捕虏调教の助手
+			LOCAL:1 ++
+		ENDIF
+	ELSE
+		;条件を满たしていなければ强制的にＯＦＦ
+		CFLAG:(LOCAL:0):捕虏调教の助手 = 0
+	ENDIF
+NEXT
+
+PRINTFORM 最多可以同时说得3人
+SIF LOCAL:1 >= 3
+	SETCOLOR カラー_オレンジ
+;计数各占 3 格右对齐
+PRINTFORM (现在{LOCAL:1, 3, RIGHT}/{3, 3, RIGHT}人)
+RESETCOLOR
+PRINTFORM
+PRINTBUTTON "[自动选择]", 2
+CALL COLOR_PRINT("(请选择正确的对象)", カラー_注释)
+;中栏 = 62 列（原 60 + 计数定宽 2）
+CALL COLUMN_RIGHT_PRINTL(62)
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+;右カラムの上下２のキャラリスト下とページ移动を呼ぶ
+;中栏角色行 = 51 列（知/政/忠诚；条是半角，10 格 = 10 列）
+CALL COLUMN_RIGHT_CHARALIST_BOTTOM(1, 1, 51)
+RETURN 0
+
+;-------------------------------------------------
+;「说得させる」の右カラムボタンの入力处理补佐
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY_SUB32(ARG:0)
+;このメンバーで决定
+SELECTCASE ARG:0
+	CASE 1
+		IF MENUVAR:0 >= 0 && CFLAG:(MENUVAR:0):捕虏先 == CFLAG:MASTER:所属
+			CALL SHOP_LIFE_SETTOKU(MENUVAR:0)
+			IF !RESULT
+				REDRAW 1
+			ELSE
+				SHOP_TIME ++
+				LINES_SHOP = LINECOUNT
+				BEGIN TURNEND
+			ENDIF
+		ENDIF
+	CASE 2
+		CALL SHOP_LIFE_SETTOKU_SELECT_BEST_MEMBER(MENUVAR:0)
+ENDSELECT
+RETURN 0
+
+;-------------------------------------------------
+;「说得させる」のリスト１入力处理
+;-------------------------------------------------
+@SHOP_LIFE_USERSHOP32(ARG:0)
+MENUVAR:0 = ARG:0
+
+;-------------------------------------------------
+;「说得させる」のリスト２入力处理
+;-------------------------------------------------
+@SHOP_LIFE_USERSHOP_SUB32(ARG:0)
+;选择可能な条件を满たしていないキャラなら戻る
+RESULT = 0
+TRYCALLFORM SHOP_LIFE_CHECKCHARA_SUB{FLAG:据点フェイズ选择コマンド}(ARG:0)
+IF RESULT != 1
+	RETURN 0
+ENDIF
+
+LOCAL:5 = 0
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):捕虏调教の助手
+		LOCAL:5 ++
+	ENDIF
+NEXT
+
+IF CFLAG:(ARG:0):捕虏调教の助手 || LOCAL:5 < 3
+	;调教参加フラグを反转
+	CFLAG:(ARG:0):捕虏调教の助手 = !CFLAG:(ARG:0):捕虏调教の助手
+ENDIF
+
+;-------------------------------------------------
+;「说得させる」の对象自动选择
+;-------------------------------------------------
+@SHOP_LIFE_SETTOKU_SELECT_BEST_MEMBER(对象, 最大数 = 3)
+#DIM 对象
+#DIM 候补, MAX_CHARA_NUM
+#DIM 候补值, MAX_CHARA_NUM
+#DIM 候补数
+#DIM 说得者数
+#DIM 最大数
+VARSET 候补, -1
+VARSET 候补值, __INT_MIN__
+VARSET 候补数
+VARSET 说得者数
+CVARSET CFLAG, GETNUM(CFLAG, "捕虏调教の助手"), 0
+
+FOR LOCAL:0, 0, CHARANUM
+	;选择可能な条件を满たしているかどうかを判定
+	TRYCALLFORM SHOP_LIFE_CHECKCHARA_SUB{FLAG:据点フェイズ选择コマンド}(LOCAL:0)
+	IF RESULT == 1
+		候补:候补数 = LOCAL
+		候补值:候补数 = CALC_SETTOKU_EFFECT(LOCAL, 对象) - (对象 > 0 ? CALC_SETTOKU_EFFECT_TARGET(对象, LOCAL) # 0)
+		候补数 ++
+	ENDIF
+NEXT
+
+SIF 候补数 == 0
+	RETURN 0
+
+WHILE 1
+	LOCAL = FINDELEMENT(候补值, MAXARRAY(候补值), 0, 候补数)
+	SIF 候补值:LOCAL == __INT_MIN__ || 候补:LOCAL == -1
+		BREAK
+	CFLAG:(候补:LOCAL):捕虏调教の助手 = 1
+
+	候补值:LOCAL = __INT_MIN__
+	候补:LOCAL = -1
+	说得者数 ++
+	SIF 说得者数 >= 最大数
+		BREAK
+WEND
+
+RETURN 0
+
+;-------------------------------------------------
+;说得イベント(@EVENT_PRISONERから流用)
+;-------------------------------------------------
+@SHOP_LIFE_SETTOKU(对象)
+#DIM 说得者, 3
+#DIM 说得者数
+#DIM 对象
+#DIM 忠诚, 2
+#DIM 诱惑, 2
+#DIM 说得者君主
+#DIM 对象君主
+
+VARSET 说得者, -1
+VARSET 说得者数
+
+SIF !(对象 >= 0 && CFLAG:(对象):捕虏先 == CFLAG:MASTER:所属)
+	RETURN 0
+
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:LOCAL:捕虏调教の助手
+		说得者:说得者数 = LOCAL
+		说得者数 ++
+	ENDIF
+NEXT
+
+IF 说得者:0 == -1
+	PRINTFORMW 请先设定负责说得的人
+	RETURN 0
+ENDIF
+
+说得者君主 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+对象君主 = GET_COUNTRY_BOSS(CFLAG:对象:所属)
+IF 对象君主 == -1
+	忠诚:0 = 0
+ELSE
+	忠诚:0 = SETTOKU_REL_EFFECT(对象, 对象君主)
+ENDIF
+诱惑:0 = SETTOKU_REL_EFFECT(对象, 说得者君主)
+
+FOR LOCAL, 0, VARSIZE("说得者")
+	SIF 说得者:LOCAL == -1
+		BREAK
+	CALL DO_SETTOKU(对象, 说得者:LOCAL)
+	SIF RESULT == 2
+		BREAK
+NEXT
+
+IF 对象君主 == -1
+	忠诚:1 = 0
+ELSE
+	忠诚:1 = SETTOKU_REL_EFFECT(对象, 对象君主)
+ENDIF
+诱惑:1 = SETTOKU_REL_EFFECT(对象, 说得者君主)
+
+IF 对象君主 != -1
+	PRINTFORM 忠诚:
+	CALL PRINT_GRADATIONBAR(忠诚:0, 100, 10, 0xFF5E7E, , 1)
+	PRINT  →
+	CALL PRINT_GRADATIONBAR(忠诚:1, 100, 10, 0xFF5E7E, , 1)
+ENDIF
+PRINTFORM 诱惑:
+CALL PRINT_GRADATIONBAR(诱惑:0, 100, 10, 0xFF5E7E, , 1)
+PRINT  →
+CALL PRINT_GRADATIONBAR(诱惑:1, 100, 10, 0xFF5E7E, , 1)
+PRINTL
+
+RETURN 1
+
+
+;战略
+;判定值を以下を基准に算出
+;1.互いの自身の君主への印象
+;2.互いの相手の君主への印象
+;3.互いの政治力
+;4.互いの知略
+;判定值が大きいほど有利
+@DO_SETTOKU(对象, 说得者)
+#DIM 说得者
+#DIM 对象
+#DIM 说得者君主
+#DIM 对象君主
+#DIM 判定基础值,2
+#DIM 判定值
+#DIM 效果量, 2
+VARSET 判定基础值
+说得者君主 = GET_COUNTRY_BOSS(CFLAG:说得者:所属)
+对象君主 = GET_COUNTRY_BOSS(CFLAG:对象:所属)
+
+;说得侧の判定值
+;君主の场合は忠诚最大として扱う
+
+判定基础值:0 = CALC_SETTOKU_EFFECT(说得者, 对象)
+判定基础值:1 = CALC_SETTOKU_EFFECT_TARGET(对象, 说得者)
+
+PRINTFORML -<%ANAME(说得者)%>正在说得<%ANAME(对象)%>-
+	判定值 = (判定基础值:0 - 判定基础值:1) * 2
+	;说得效率加成键(PERSUADE_POWER,万分比):人事lv2 +10%,仅判定值>0 时按比例增幅
+	;(旧人事线固定点键205/206已随人事线重做清空,改由本键承担)
+	SIF 判定值 > 0
+		判定值 = 判定值 * (10000 + GET_BONUS_TOTAL(CFLAG:说得者:所属, 效果_说得效率)) / 10000
+
+CALL FIND_GENERAL_SKILL(说得者, "能言善辩")
+LOCAL = RESULT
+CALL FIND_GENERAL_SKILL(说得者, "能言善辩＋")
+LOCAL |= RESULT
+CALL FIND_GENERAL_SKILL(说得者, "能言善辩＋＋")
+LOCAL |= RESULT
+SIF RESULT
+	判定值 += RAND(5, 15)
+
+CALL FIND_GENERAL_SKILL(说得者, "散布谣言")
+LOCAL = RESULT
+CALL FIND_GENERAL_SKILL(说得者, "散布谣言＋")
+LOCAL |= RESULT
+CALL FIND_GENERAL_SKILL(说得者, "散布谣言＋＋")
+LOCAL |= RESULT
+SIF RESULT
+	判定值 += RAND(5, 15)
+
+SELECTCASE 判定值
+	CASE IS <= -100
+		PRINTFORMW %ANAME(说得者)%被反过来影响了
+	CASE IS <= -60
+		PRINTFORMW %ANAME(说得者)%被对方笼络了
+	CASE IS < 0
+		PRINTFORMW %ANAME(说得者)%说得失败了
+	CASE IS <= 30
+		PRINTFORMW %ANAME(说得者)%说得工作顺利进行中
+	CASE IS <= 60
+		PRINTFORMW %ANAME(说得者)%说得工作进行的是十分顺利
+	CASE IS <= 100
+		PRINTFORMW %ANAME(说得者)%说得工作进行的相当顺利
+	CASE IS > 100
+		PRINTFORMW %ANAME(说得者)%成功感化了%ANAME(对象)%
+ENDSELECT
+
+CFLAG:对象:行动济み = 1
+CFLAG:说得者:行动济み = 1
+
+
+效果量:0 = 判定值
+效果量:1 = 判定值
+
+IF 判定值 > 0
+	SIF REL_LIKE:对象:说得者君主 < REL_HATE:对象:说得者君主
+		TIMES 效果量:1, 1.5
+	CALL CHANGE_RELATION_O_TO_C(对象, CFLAG:说得者:所属, 效果量:0, -效果量:1)
+	CALL CHANGE_RELATION_O_TO_O(对象, 说得者, 效果量:0 / 2, -效果量:1 / 2)
+	CALL CHANGE_RELATION_O_TO_C(说得者, CFLAG:说得者:所属, 效果量:0 / 3, -效果量:1 / 3)
+ELSEIF 判定值 < 0
+	CALL CHANGE_RELATION_O_TO_C(对象, CFLAG:说得者:所属, 效果量:0 / 2, -效果量:1 / 2)
+	CALL CHANGE_RELATION_O_TO_O(对象, 说得者, RAND(5, 10), -RAND(5, 10))
+ENDIF
+{
+IF SETTOKU_REL_EFFECT(对象, 说得者君主) >= 95 && 判定值 > 100 &&
+ABL_POWER(ABL:说得者:政治, 说得者, GETNUM(ABL, "政治")) + ABL_POWER(ABL:说得者:知略, 说得者, GETNUM(ABL, "知略")) > (ABL_POWER(ABL:对象:政治, 对象, GETNUM(ABL, "政治")) + ABL_POWER(ABL:对象:知略, 对象, GETNUM(ABL, "知略")))*90/100
+}
+	CALL COLOR_PRINTW(@"说得的结果：%ANAME(对象)%表达了移籍的意愿……", カラー_注意)
+	CALL CHANGE_COUNTRY(对象, CFLAG:说得者:所属, 1)
+	MENUVAR:0 = 0
+	RETURN 2
+ELSEIF SETTOKU_REL_EFFECT(对象, 说得者君主) >= 95 && 判定值 > 100
+	CALL COLOR_PRINTW(@"说得的结果：%ANAME(对象)%已经动摇了，但%ANAME(说得者)%的劝诱说辞让%ANAME(对象)%无法接受", カラー_注意)
+ELSE
+	CALL COLOR_PRINTW(@"说得的结果：%ANAME(对象)%完全没有同意的迹象", カラー_注意)
+ENDIF
+
+RETURN 1
+
+
+;-------------------------------------------------
+;(ARG:0)のキャラから(ARG:1)のキャラに对する
+;-------------------------------------------------
+@SETTOKU_REL_EFFECT(ARG:0, ARG:1)
+#FUNCTION
+SIF ARG:0 == ARG:1
+	RETURNF 100
+RETURNF MAX((REL_LIKE:(ARG:0):(ARG:1) - REL_HATE:(ARG:0):(ARG:1)) * 100 / 1500, 0)
+
+;-------------------------------------------------
+;(ARG:0)がARG:1を说得する场合の说得能力を算出
+;-------------------------------------------------
+@CALC_SETTOKU_EFFECT(ARG:0, ARG:1)
+#FUNCTION
+RETURNF SETTOKU_BASE_EFFECT(ARG:0) + SETTOKU_REL_EFFECT(ARG:0, ARG:1) / 2
+
+;-------------------------------------------------
+;(ARG:0)がARG:1に说得される场合の说得能力を算出
+;-------------------------------------------------
+@CALC_SETTOKU_EFFECT_TARGET(ARG:0, ARG:1)
+#FUNCTION
+#DIM 君主
+君主 = GET_COUNTRY_BOSS(CFLAG:(ARG:1):所属)
+RETURNF SETTOKU_BASE_EFFECT(ARG:0) - (君主 >= 0 ? SETTOKU_REL_EFFECT(ARG:1, 君主) # 0)
+
+
+;-------------------------------------------------
+;(ARG:0)のキャラの基础说得能力を算出
+;-------------------------------------------------
+@SETTOKU_BASE_EFFECT(ARG:0)
+#FUNCTION
+#DIM 君主
+君主 = GET_COUNTRY_BOSS(CFLAG:(ARG:0):所属)
+LOCAL = 0
+IF ARG:0 != 君主 && 君主 >= 0
+	LOCAL += SETTOKU_REL_EFFECT(ARG:0, 君主) / 2
+ELSEIF ARG:0 == 君主
+	LOCAL += 50
+ENDIF
+RETURNF LOCAL + ABL_POWER(ABL:(ARG:0):政治, ARG:0, GETNUM(ABL, "政治")) / 1000 + ABL_POWER(ABL:(ARG:0):知略, ARG:0, GETNUM(ABL, "知略")) / 1000

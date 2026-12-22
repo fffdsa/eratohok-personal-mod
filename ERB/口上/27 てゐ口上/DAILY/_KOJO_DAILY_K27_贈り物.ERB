@@ -1,0 +1,86 @@
+﻿@KOJO_DAILY_K27_PRESENT_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K27_PRESENT_RATE(对象)
+#DIM 对象
+RETURN 100
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K27_PRESENT_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:てゐ_赠り物 == 1
+	RETURN 0
+
+SIF !IS_LOVER(对象)
+	RETURN 0
+
+SIF GET_EMPTY_SKILL_SLOT(MASTER, スキル_ジャンル_TROOP) == -1
+	RETURN 0
+
+SIF GET_EMPTY_SKILL_SLOT(对象, スキル_ジャンル_TROOP) == -1
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K27_PRESENT_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K27_PRESENT(对象)
+#DIM 对象
+
+;(画像パッチ)
+CALL 画像表示(对象, 1, 1)
+PRINTFORMW 「%ANAME(MASTER)%，可以吗？」
+;TranslatedMark 「%ANAME(MASTER)%、ちょっといい？」
+PRINTFORMW 当%ANAME(MASTER)%担任政务时，%ANAME(对象)%问道……
+;TranslatedMark %ANAME(MASTER)%が政务を执っていると、%ANAME(对象)%が寻ねてきた……
+PRINTFORMW 「不，没什么大不了的」
+;TranslatedMark 「いや、大したことじゃないんだけどさ」
+PRINTFORMW 「%ANAME(MASTER)%在我心中也是特别的，所以我不希望你受什么伤」
+;TranslatedMark 「%ANAME(MASTER)%は私のなかでも特别だからさ、あんまり怪我とかしてほしくないなって思ってるんだよね」
+PRINTFORMW 「嘛，怎么说呢，就是这么回事。收下这个吧」
+;TranslatedMark 「まあ、なんていうかそういうわけだから。これ受け取ってよ」
+PRINTFORML 飞快的说着，%ANAME(对象)%就把手里的东西强塞了过来
+;TranslatedMark 早口で语ると、%ANAME(对象)%は手に持っていたものを押しつけてきた
+PRINTFORMW 确认收到后，马上就转过身去
+;TranslatedMark 受け取ると、さっさと踵を返す
+;(画像パッチ)
+CALL 画像表示(对象, 4, 4)
+PRINTFORMW 「嗯，这可不是我的角色啊……！话说完了！那么！」
+;TranslatedMark 「うーんこういうのは私のキャラじゃないなぁ……！　话はそれだけだから！　じゃ！」
+PRINTFORMW 目送着满脸通红的%ANAME(对象)%的背影……
+;TranslatedMark いくらか颊を赤くした%ANAME(对象)%の背中を见送った……
+
+CALL SKILL_LEARN_BY_NAME(MASTER, スキル_ジャンル_TROOP, NO:对象, "大穴牟迟大人的药")
+;TranslatedMark 大穴牟迟样の药
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_TROOP, NO:对象, "大穴牟迟大人的药")
+;TranslatedMark 大穴牟迟样の药
+CALL COLOR_PRINTL(@"%ANAME(对象)%和%ANAME(MASTER)%学会了技能<大穴牟迟大人的药>", カラー_注意)
+;译补
+CALL COLOR_PRINTL("获得了3个替身人偶", カラー_注意)
+;TranslatedMark 身代わり人形を3つもらった
+ITEM:替身人偶 += 3
+
+KDVAR:对象:てゐ_赠り物 = 1
+
+RETURN 1

@@ -1,0 +1,905 @@
+﻿;-------------------------------------------------
+;## 「討伐任務」の存在判定
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA22_COM1_EXIST
+RETURN 1
+
+;-------------------------------------------------
+;## 「討伐任務」の名称
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA22_COM1_NAME
+RESULTS:0 '= "討伐任務"
+RETURN 1
+
+;-------------------------------------------------
+;## 「討伐任務」の選択可否
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA22_COM1_CHECK(ARG:0)
+RETURN 1
+
+;-------------------------------------------------
+;## 「討伐任務」の選択可能角色存在判定
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA22_COM1_CHECKCHARA(ARG:0)
+
+SIF MASTER == ARG:0
+	RETURN 0
+SIF !IS_MASTER(ARG:0)
+	RETURN 0
+SIF CFLAG:(ARG:0):行動済み
+	RETURN 0
+SIF CFLAG:(ARG:0):捕虜先
+	RETURN 0
+SIF CFLAG:MASTER:所属 != CFLAG:(ARG:0):所属
+	RETURN 0
+SIF CFLAG:(ARG:0):行動不能状態 == 行動不能_臨月
+	RETURN 0
+SIF COOLTIME:(ARG:0):0
+	RETURN 0
+SIF IS_ANIMAL(ARG:0)
+	RETURN 0
+
+RETURN 1
+
+;-------------------------------------------------
+;## 「討伐任務」のメイン処理
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA22_COM1_MAIN
+#DIM L_COUNTER
+#DIM 對象
+#DIM FP
+
+;重置
+CALL COM_AUTO_RANDOMIZED_WEIGHTED_START
+
+;候補追加
+FOR L_COUNTER, 0, CHARANUM
+	CALL SHOP_LIFE48_MAP1_AREA22_COM1_CHECKCHARA(L_COUNTER)
+	SIF !RESULT
+		CONTINUE
+	CALL COM_AUTO_RANDOMIZED_WEIGHTED_VALUE(L_COUNTER, 10)
+NEXT
+
+;結果取得
+對象 = COM_AUTO_RANDOMIZED_WEIGHTED_RESULT()
+
+CALL SHOP_LIFE48_MAP1_AREA22_COM1_TEXT_1(對象)
+$INPUT_LOOP
+
+RESETCOLOR
+CALL COLOR_LINE
+PRINTFORM   所持FP:
+SETCOLOR COLOR("オレンジ")
+PRINTFORM  %NO_FORMAT(GAMBLE_MONEY)%
+RESETCOLOR
+PRINTL 
+CALL COLOR_LINE
+PRINTFORM   [ 100]商人を探す
+PRINT 　　
+PRINTFORM  [ 101]討伐地に向かう
+PRINTL 
+
+CALL COLOR_LINE
+PRINT   [   0]返回
+
+INPUT 0
+
+IF RESULT == 0
+RETURN 1
+
+ELSEIF RESULT == 100
+	CALL GAMBLE_GYOUSYOU
+
+ELSEIF RESULT == 101
+	CALL GAMBLE_UDEKURABE(MASTER, 對象)
+
+ELSEIF RESULT != 0 && RESULT != 100 && RESULT != 101
+	LOCAL:1 = RESULT
+	;追い出されフラグ（RETURN 2）が立っている時はそのまま追い出される
+	IF RESULT == 2 
+		PRINTL
+		CALL COLOR_LINE
+		PRINTFORMW  一眨眼工夫就过去了
+		;TranslatedMark またたく間に時間が過ぎてしまった
+		SHOP_TIME ++
+		BEGIN TURNEND
+		RETURN 1
+	ENDIF
+ENDIF
+
+CALL COLOR_LINE
+PRINTFORMW  一眨眼工夫就过去了
+;TranslatedMark またたく間に時間が過ぎてしまった
+CFLAG:對象:行動済み = 1
+
+;描写をクリアしない
+LINES_SHOP = LINECOUNT
+
+SHOP_TIME ++
+BEGIN TURNEND
+RETURN 1
+
+GOTO INPUT_LOOP
+;-------------------------------------------------
+;## 描写１
+;	口上主が自由に変えられるように
+;	@KOJO_EVENT_DEFAULT(ARG)に移した方がいいかも
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA22_COM1_TEXT_1(對象)
+#DIM 對象
+
+PRINTFORML  %ANAME(MASTER)%正准备去讨伐任务时，%ANAME(對象)%打了招呼
+;TranslatedMark %ANAME(MASTER)%が討伐任務に出かけようとすると、%ANAME(對象)%が声を掛けてきた
+PRINTFORMW  总算是跟过来了
+;TranslatedMark どうやら付いて来てくれるようだ
+
+;============================================================================== 
+;■討伐☆
+;============================================================================== 
+@GAMBLE_UDEKURABE(ARG:0, ARG:1)
+#DIM 角色登録番号, 2
+#DIM 体力値, 2
+#DIM 打撃, 2
+#DIM 守り, 2
+#DIM 賢さ, 2
+#DIM 歌, 2
+#DIM シャドウサーヴァント登場回数
+#DIM ドラゴン登場回数
+#DIMS 勝敗
+#DIMS 敵
+#DIM 敵LV
+#DIM クリティカル判定
+#DIM 連勝
+#DIM プールFP
+#DIM 對象
+#DIM COOL_TIME
+;初期化
+シャドウサーヴァント登場回数 = 0
+連勝 = 0
+;============================================================================== 
+;◆各種パラメータの代入
+;体力…これが0になるとゲームを進行できなくなる
+;打撃…打殺置き換え　攻撃力これが相手より勝っていた場合勝利となる
+;防衛…防衛置き換え　そのまま体力の減少が減る
+;知略…知略置き換え　相手の策略が分かり攻撃力が減少するとか？
+;歌唱…クリティカル判定　クリティカルはでも上昇する
+;浅・深陥落持ちはクリティカルやクリティカルが出やすい
+角色登録番号:0 = ARG:0
+角色登録番号:1 = ARG:1
+体力値:0 = MAXBASE:(ARG:0):体力
+体力値:1 = MAXBASE:(ARG:1):体力
+打撃:0 = ABL:(ARG:0):武闘
+打撃:1 = ABL:(ARG:1):武闘
+守り:0 = ABL:(ARG:0):防衛
+守り:1 = ABL:(ARG:1):防衛
+賢さ:0 = ABL:(ARG:0):知略
+賢さ:1 = ABL:(ARG:1):知略
+歌:0 = ABL:(ARG:0):歌唱
+歌:1 = ABL:(ARG:1):歌唱
+;============================================================================== 
+$ENTRY
+CALL TITLE_CATEGORY_GENERAL("討伐地")
+PRINTL 
+	SETCOLOR COLOR("シルバー")
+	PRINTL 
+	PRINTL   根据被安排的地图，前面似乎有此次的目的地。
+	;TranslatedMark 手配された地図によれば、この先に今回の目的地があるようだ
+	PRINTL   朝着目的地走去，发现你们的士兵打了招呼
+	;TranslatedMark 目的地へと向かっていると、あなた達に気がついた兵士が声を掛けてきた
+	CALL COLOR_LINE
+	SETCOLOR COLOR("默認")
+PRINTFORML   「任务辛苦了！」
+;TranslatedMark 「任務お疲れ様です！」
+PRINTFORML   「在这里，参加讨伐的各位，正在进行参加接待」
+;TranslatedMark 「ここでは討伐に參加いただける方の、參加受付を行っております」
+PRINTFORML   「讨伐的规则是不同于通常的规则，如果可以的话建议您确认一下」
+;TranslatedMark 「討伐のルールは通常とは異なるルールですので、宜しければ一度ご確認されることをおすすめいたします」
+PRINTFORML   「关于讨伐的规则请看说明」
+;TranslatedMark 「討伐のルールについては【説明】をご覧下さい」
+PRINTFORML   「那么，恭候您的加入！」
+;TranslatedMark 「それでは、參加お待ちしております！」
+CALL COLOR_LINE
+CALL ASK_MULTI ("参加","看说明","賞品一覧","返回")
+	;◆説明
+	IF RESULT == 1
+			PRINTFORML   ◇◇关于讨伐◇◇
+			;TranslatedMark ◇◇討伐について◇◇
+			PRINTFORML   讨伐以1比1连战作战，根据连胜数能得到报偿
+			;TranslatedMark 討伐は1対1の連戦で戦い、連勝数に応じて報償が得られます
+			PRINTFORML   10连胜的话FP:10，10连胜的话更加FP:20被送
+			;TranslatedMark 10連勝するとFP:10、10連勝すると更にFP:20が送られます
+			PRINTFORML   如果连胜数多的话，还可以送奖品
+			;TranslatedMark 連勝数が多くなれば【賞品】も送られます
+			PRINTL
+			WAIT
+			PRINTFORML   ◇◇胜利条件◇◇
+			;TranslatedMark ◇◇勝利条件◇◇
+			PRINTFORML   如果能采取比对方LV更高的【策略】的话，就胜利了
+			;TranslatedMark 相手のLvより高い【策】を取ることができれば勝利となります
+			PRINTFORML   【策：有3种每场选择
+			;TranslatedMark 【策】は３種あり１戦ごとに選択します
+			PRINTL
+			PRINTFORML   用力压战斗（【武斗】的能力判定）。
+			;TranslatedMark 力押しで戦う（【武闘】の能力で判定）、
+			PRINTFORML   窥探对方的情况(【智略】的能力判定)
+			;TranslatedMark 相手の様子を窺い戦う(【知略】の能力で判定)
+			CALL COLOR_PRINTL("  攻撃の隙を見て戦う（【防衛】の能力で判定、", GETDEFCOLOR(), "絶対勝つが辛勝であればダメージが2倍", カラー_赤)
+			PRINTL
+			WAIT
+			PRINTFORML   ◇◇连战◇◇
+			;TranslatedMark ◇◇連戦◇◇
+			PRINTFORML   讨伐参加者一边消费【体力】一边连战
+			;TranslatedMark 討伐參加者は【体力】を消費しながら連戦することになります
+			PRINTFORML   胜利时的体力减少值根据讨伐参加者的能力值和对手的LV差变动
+			;TranslatedMark 勝利時の体力減少値は討伐參加者の能力値と相手のLv差により変動します
+			PRINTFORML   等级差大的话也有恢复的情况
+			;TranslatedMark レベル差が大きければ回復する場合もあります
+			PRINTFORML   败北时和对手LV同值的体力减少
+			;TranslatedMark 敗北時には相手のLvと同値の体力が減少します
+			PRINTFORML   讨伐参加者的【体力】变成0的话战斗不能强制性地结束
+			;TranslatedMark 討伐參加者の【体力】が0になると戦闘不能となり強制的に終了します
+			CALL COLOR_PRINTL("  それまでの連戦で得られた", GETDEFCOLOR(), "FPの数は半分", カラー_赤, "になります", GETDEFCOLOR())
+			CALL COLOR_PRINTL("  また、", GETDEFCOLOR(), "討伐參加者に冷卻時間が付与されます", カラー_赤, "", GETDEFCOLOR())
+			PRINTFORML   因为体力会在下次对战前显示，所以请十分注意体力来挑战连战
+			;TranslatedMark 体力は次の対戦前表示されますので、体力には十分に気を付けて連戦に挑んでください
+			PRINTFORML   
+			PRINTFORML   输了的话可以选择是再战还是看败北事件
+			;TranslatedMark 負けた場合は再戦するか敗北事件を見るか選ぶことが出来ます
+			PRINTFORML   如果选择了再战，连胜数被重置继续讨伐可能
+			;TranslatedMark 再戦を選択した場合、連勝数は重置されますが討伐を続けることが可能です
+			PRINTFORML   如果选择了败北事件，连胜数被重置，变得不能继续讨伐
+			;TranslatedMark 敗北事件を選択した場合、連勝数は重置され、討伐を続けることが出来なくなります
+			CALL COLOR_PRINTL("  さらに", GETDEFCOLOR(), "討伐參加者に冷卻時間が付与される", カラー_赤, "ため、ご注意ください", GETDEFCOLOR())
+			PRINTL
+			WAIT
+			PRINTFORML   ◇◇◇注意◇◇
+			;TranslatedMark ◇◇注意◇◇
+			PRINTFORML   连胜中退场的话可以全额领取赔偿。
+			;TranslatedMark 連勝中にリタイアすると報償を全額受け取ることができますが、
+			PRINTFORML   4连胜以下退场的话不能得到FP，请注意
+			;TranslatedMark 4連勝以下でリタイアした場合はFPは得られませんでご注意ください
+			PRINTL
+			WAIT
+			PRINTFORML   ◇◇50连胜攻略提示◇◇
+			;TranslatedMark ◇◇50連勝攻略ヒント◇◇
+			PRINTFORML   偶尔会发生暴击。
+			;TranslatedMark 稀にクリティカルが発生します。
+			PRINTFORML   暴击性的发动受到【歌唱】和【体力】的影响
+			;TranslatedMark クリティカルの発動は【歌唱】と【体力】に影響を受けます
+			PRINTFORML   
+			PRINTFORML   体力每5胜略微恢复
+			;TranslatedMark 体力は5勝ごとに少し回復します
+			PRINTFORML   而且有亲密的對象的话回复量上升，有利地推进游戏吧
+			;TranslatedMark また親しい相手がいると回復量に上昇し有利にゲームを進めることができるでしょう
+			PRINTL
+			WAIT
+			GOTO ENTRY
+	ELSEIF RESULT == 2
+			PRINTFORML   ◇◇賞品一覧◇◇
+			PRINTL
+			PRINTFORML     5連勝……【FP:30】
+			PRINTFORML    10連勝……【FP:50】
+			PRINTFORML    15連勝……【FP:150】
+			PRINTFORML    20連勝……【FP:200】
+			PRINTFORML    25連勝……【葡萄酒】
+			PRINTFORML    30連勝……【FP:300】【替身人偶】
+			PRINTFORML    40連勝……【FP:500】
+			PRINTFORML    50連勝……【媚薬】
+			PRINTFORML    60連勝……【FP:550】
+			PRINTFORML    70連勝……【FP:600】
+			PRINTFORML    80連勝……【FP:650】
+			PRINTFORML    90連勝……【FP:700】 【替身人偶】
+			PRINTFORML   100連勝……【醸造酒】
+			PRINTFORML   110連勝……【FP:750】
+			PRINTFORML   120連勝……【FP:800】
+			PRINTFORML   130連勝……【FP:850】
+			PRINTFORML   140連勝……【FP:900】
+			PRINTFORML   150連勝……【排卵誘発剤】
+			PRINTFORML   160連勝……【FP:950】【替身人偶】
+			PRINTFORML   170連勝……【FP:1000】
+			PRINTFORML   180連勝……【FP:1050】
+			PRINTFORML   190連勝……【FP:1100】
+			PRINTFORML   200連勝……【絶倫丸】
+			WAIT
+			GOTO ENTRY
+	ELSEIF RESULT == 3
+		PRINTFORMW  这次决定不干了
+		;TranslatedMark 今回はやめることにした
+		RETURN
+	ENDIF
+;◆表示
+IF 角色登録番号:0 != 角色登録番号:1
+	PRINTFORML   「谁参加？」
+	;TranslatedMark 「どなたが參加しますか？」
+	PRINTL
+	PRINTFORML   请选择讨伐参加者
+	;TranslatedMark 討伐參加者を選択してください
+	PRINTFORM   本人
+	CALL VIT(角色登録番号:0,体力値:0)
+;	PRINTL
+	PRINTFORM   随从
+	;TranslatedMark お供
+	CALL VIT(角色登録番号:1,体力値:1)
+	PRINTL
+	
+	CALL ASK_YN("亲自参加","拜托伙伴们")
+	IF RESULT == 0
+		討伐參加者= 0
+	ELSE
+		討伐參加者= 1
+	ENDIF
+ELSE
+	討伐參加者 = 0
+ENDIF
+	PRINTFORML  「畏まりました。%ANAME(角色登録番号:(討伐參加者))%さんを登録いたします」
+	PRINTL
+
+;◆登場敵の決定
+	$BATTLE
+CALL TITLE_CATEGORY_GENERAL("討伐地")
+PRINTL 
+	IF 連勝 < 30
+		RESULT = RAND:21
+	ELSEIF 連勝 < 50
+		RESULT = RAND:14
+	ELSEIF 連勝 < 100
+		RESULT = RAND:12
+	ELSE
+		RESULT = RAND:10
+	ENDIF
+	SELECTCASE RESULT
+		CASE 0
+			敵 = シャドウサーヴァント
+			シャドウサーヴァント登場回数 += 1
+			敵LV = 60 +シャドウサーヴァント登場回数*10
+			敵NO = 0
+		CASE 1
+			敵 = ドラゴン
+			ドラゴン登場回数 += 1
+			敵LV = 80 +ドラゴン登場回数*10
+			敵NO = 1
+		CASE 2
+			敵 = エニグマ
+			敵LV = 130
+			敵NO = 2
+		CASE 3
+			敵 = ヒュドラ
+			敵LV = 125
+			敵NO = 3
+		CASE 4
+			敵 = ムシュマッヘ
+			敵LV = 120
+			敵NO = 4
+		CASE 5
+			敵 = 魔猪
+			敵LV = 110
+			敵NO = 5
+		CASE 6
+			敵 = 大鬼
+			敵LV = 100
+			敵NO = 6
+		CASE 7
+			敵 = スプリガン
+			敵LV = 90
+			敵NO = 7
+		CASE 8
+			敵 = バイコーン
+			敵LV = 80
+			敵NO = 8
+		CASE 9
+			敵 = デーモン
+			敵LV = 75
+			敵NO = 9
+		CASE 10
+			敵 = ゲイザー
+			敵LV = 70
+			敵NO = 10
+		CASE 11
+			敵 = キメラ
+			敵LV = 65
+			敵NO = 11
+		CASE 12
+			敵 = イフリータ
+			敵LV = 60
+			敵NO = 12
+		CASE 13
+			敵 = ラミア
+			敵LV = 55
+			敵NO = 13
+		CASE 14
+			敵 = 機械兵
+			敵LV = 50
+			敵NO = 14
+		CASE 15
+			敵 = ウェアウルフ
+			敵LV = 45
+			敵NO = 15
+		CASE 16
+			敵 = ワイバーン
+			敵LV = 40
+			敵NO = 16
+		CASE 17
+			敵 = 人造人
+			敵LV = 35
+			敵NO = 17
+		CASE 18
+			敵 = 海賊
+			敵LV = 30
+			敵NO = 18
+		CASE 19
+			敵 = ゾンビ
+			敵LV = 20
+			敵NO = 19
+		CASE 20
+			敵 = 黎明の手
+			敵LV = 10
+			敵NO = 20
+	ENDSELECT
+	;◆画面表示
+	PRINTL 
+	CALL VIT(角色登録番号:(討伐參加者),体力値:討伐參加者)
+	PRINTL
+	PRINTFORM   今回の敵は%敵% (LV {敵LV})だ。
+	SETCOLOR COLOR("イエロー")
+	PRINTFORML   \@ 連勝 == 0 ?# {連勝}連勝中\@
+	SETCOLOR COLOR("默認")
+	;◆命令
+	PRINTFORML   どの作戦で行こうか？
+			PRINTL 
+			CALL ASK_MULTI("全力攻击","看着对方的姿势再战斗","趁着对方攻击的机会战斗","谢绝")
+			IF 戦闘状態 =="正常"
+				IF RAND:50 <= 歌:討伐參加者
+				クリティカル判定 =1
+				ENDIF
+			ELSEIF 戦闘状態 =="軽症"
+				IF RAND:25 <= 歌:討伐參加者
+				クリティカル判定 =1
+				ENDIF
+			ELSEIF 戦闘状態 =="中等症"
+				IF RAND:20 <= 歌:討伐參加者
+				クリティカル判定 =1
+				ENDIF
+			ELSEIF 戦闘状態 =="重症"
+				IF RAND:10 <= 歌:討伐參加者
+				クリティカル判定 =1
+				ENDIF
+			ENDIF
+
+			;◇命令ごとの分岐
+			IF RESULT == 3
+				連勝 = 0
+				PRINTW   这次决定暂缓
+				;清算
+				GAMBLE_MONEY += GAMBLE_POOL
+				SETCOLOR COLOR("オレンジ")
+				PRINTFORMW    得到了总计【FP:{GAMBLE_POOL}】
+				SETCOLOR COLOR("默認")
+				;プールFPを初期化
+				GAMBLE_POOL = 0
+				RETURN 2
+			ELSEIF RESULT == 0
+				SIF 連勝 == 0
+				PRINTFORML   %ANAME(ARG:(討伐參加者))%决定用力量战斗
+				;TranslatedMark %ANAME(ARG:(討伐參加者))%は力押しで戦うことにした
+				IF 打撃:討伐參加者 *((10+5*クリティカル判定)/10) < 敵LV
+					勝敗 = 負けた
+					体力値:討伐參加者 -= 敵LV
+				ELSE
+					勝敗 = 勝った
+					体力値:討伐參加者 -= 敵LV*2 - (守り:討伐參加者* (10+5*クリティカル判定)/10)
+				ENDIF
+			ELSEIF RESULT == 1
+				PRINTFORML   %ANAME(ARG:(討伐參加者))%决定一边看着对方的情况一边战斗
+				;TranslatedMark %ANAME(ARG:(討伐參加者))%は相手の様子を見ながら戦うことにした
+				IF 賢さ:討伐參加者 *((10+5*クリティカル判定)/10) < 敵LV
+					勝敗 = 負けた
+					体力値:討伐參加者 -= 敵LV
+				ELSE
+					勝敗 = 勝った
+					体力値:討伐參加者 -= 敵LV*2 - 守り:討伐參加者 *((10+5*クリティカル判定)/10)
+				ENDIF
+			ELSEIF RESULT == 2
+				PRINTFORML   %ANAME(ARG:(討伐參加者))%决定瞄准对手的间隙进行战斗
+				;TranslatedMark %ANAME(ARG:(討伐參加者))%は相手の隙を狙って戦うことにした
+				IF 守り:討伐參加者 *((10+5*クリティカル判定)/10) < 敵LV
+					勝敗 = 辛勝した
+					体力値:討伐參加者 -= 敵LV*2
+				ELSE
+					勝敗 = 勝った
+					体力値:討伐參加者 -= 敵LV*2 - 守り:討伐參加者 *((10+5*クリティカル判定)/10)
+				ENDIF
+			ENDIF
+			;◆結果表示
+				IF クリティカル判定
+					SETCOLOR COLOR("イエロー")
+					PRINTFORML   %ANAME(角色登録番号:(討伐參加者))%は \@ SPCSV(角色登録番号:(討伐參加者)) ? 会心の一撃# クリティカル \@を繰り出した
+					WAIT
+					SETCOLOR COLOR("默認")
+				ENDIF
+				PRINTFORMW   %ANAME(角色登録番号:(討伐參加者))%は%敵%に%勝敗%
+				CALL COLOR_LINE
+			;◇ドクターストップ
+			IF 体力値:討伐參加者 <= 1
+				PRINTFORML   %ANAME(角色登録番号:(討伐參加者))%は体力の限界だ
+				PRINTFORMW   决定不参加了
+				;TranslatedMark 參加を控えることにした
+				PRINTFORML
+				;清算
+				GAMBLE_MONEY += GAMBLE_POOL/2
+				SETCOLOR COLOR("オレンジ")
+				PRINTFORMW    合計で【FP:{GAMBLE_POOL/2}】を得た
+				SETCOLOR COLOR("默認")
+				COOL_TIME = RAND(1, CONFIG:200 ? 5 # 3)
+				CALL ADD_COOLTIME(角色登録番号:(討伐參加者), COOL_TIME)
+				RESETCOLOR
+				;プールFPを初期化
+				GAMBLE_POOL = 0
+				RETURN 2
+			ENDIF
+			;◇負けたときの処理
+			STRFIND 勝敗,"負けた"
+			IF  !RESULT
+				;清算
+				GAMBLE_MONEY += GAMBLE_POOL/2
+				SETCOLOR COLOR("オレンジ")
+				PRINTFORMW    合計で【FP:{GAMBLE_POOL/2}】を得た
+				SETCOLOR COLOR("默認")
+				;プールFPを初期化
+				GAMBLE_POOL = 0
+				連勝 = 0
+				;敗北事件
+				IF IS_FEMALE(角色登録番号:(討伐參加者))
+					PRINTFORML   看败北事件吗？
+					;TranslatedMark 敗北事件を見ますか？
+					PRINTL
+					CALL ASK_YN("看事件" , "停止")
+					IF RESULT == 0
+						CALL TOUBATU_HAIBOKU(角色登録番号:(討伐參加者), 敵NO)
+						COOL_TIME = RAND(2, CONFIG:200 ? 5 # 3)
+						CALL ADD_COOLTIME(角色登録番号:(討伐參加者), COOL_TIME)
+						RESETCOLOR
+						連勝 = 0
+						RETURN 2
+					ELSE
+						PRINTFORML   这次决定不干了
+						;TranslatedMark 今回はやめることにした
+						PRINTFORML
+					ENDIF
+				ENDIF
+				CALL VIT(角色登録番号:(討伐參加者),体力値:(討伐參加者))
+				PRINTFORML   再一次决胜负吗？
+				;TranslatedMark もう一度勝負しますか
+				PRINTL
+				CALL ASK_YN("继续" , "停止")
+				IF RESULT == 0
+					PRINTFORML   决定继续下去
+					;TranslatedMark 続けることにした
+					PRINTFORML
+					GOTO BATTLE
+				ELSE
+				PRINTFORML   这次决定不干了
+				;TranslatedMark 今回はやめることにした
+				PRINTFORML
+				連勝 = 0
+				RETURN 2
+				ENDIF
+			ELSE
+			;◇勝ったときの処理
+			連勝 += 1
+			;連勝処理
+			CALL RENSYO_SEISAN(角色登録番号:(討伐參加者),連勝)
+			;5回合ごとに回復
+			CALL KAIHUKU(角色登録番号:(討伐參加者),体力値:(討伐參加者),連勝)
+			体力値:(討伐參加者) = RESULT
+			GOTO BATTLE
+			ENDIF
+;============================================================================== 
+;◆体力表示
+;============================================================================== 
+@VIT(ARG:0,ARG:1)
+#DIM 現在の体力
+#DIM 角色登録番号
+;ARG:0 角色登録番号　ARG:1 現在の体力
+角色登録番号 = ARG:0
+現在の体力 = ARG:1
+戦闘状態 = ""
+	PRINTFORM    %ANAME(ARG:0)%    武闘 {ABL:角色登録番号:武闘} 知略 {ABL:角色登録番号:知略}　防衛 {ABL:角色登録番号:防衛}  体力
+CALL PRINT_SHORT_VIT(角色登録番号,現在の体力)
+PRINTFORML  {現在の体力}/{MAXBASE:(ARG:0):体力}
+RETURN
+
+
+;◇短縮版の体力情報の表示
+@PRINT_SHORT_VIT(ARG:0, ARG:1)
+	IF MAXBASE:(ARG:0):体力 > 0
+;		LOCAL:0 = BASE:(ARG:0):体力 * 100 / MAXBASE:(ARG:0):体力
+		LOCAL:0 = ARG:1* 100 / MAXBASE:(ARG:0):体力
+
+	ELSE
+		LOCAL:0 = 100
+	ENDIF
+
+	;CALL PRINT_SLIDER(-1000, MAXBASE:(LOCAL:0):体力, BASE:(LOCAL:0):体力, 44, 0x4128cc, 0xcb1267)
+
+	IF LOCAL:0 < 0
+		LOCAL:1 = COLOR("グレー")
+	ELSEIF LOCAL:0 <= 50
+		LOCAL:1 = COLOR("レッド")
+	ELSEIF LOCAL:0 <= 60
+		LOCAL:1 = COLOR("イエロー")
+	ELSEIF LOCAL:0 <= 80
+		LOCAL:1 = COLOR("オレンジ")
+	ELSEIF LOCAL:0 <= 100
+		LOCAL:1 = COLOR("默認")
+	ELSE
+		LOCAL:1 = COLOR("ピンク")
+	ENDIF
+
+	CALL PRINT_COLORBAR(ARG:1, MAXBASE:(ARG:0):体力, 25, UNICODE(0x2585), UNICODE(0x2585), LOCAL:1, 0x404040)
+	PRINT  
+
+	SETCOLOR LOCAL:1
+
+	IF LOCAL:0 < 0
+		SETCOLOR COLOR("グレー")
+		PRINTFORM  不能战斗
+		;TranslatedMark 戦闘不能
+	ELSEIF LOCAL:0 <= 50
+		SETCOLOR COLOR("レッド")
+		PRINTFORM  重病
+		;TranslatedMark 重症
+	ELSEIF LOCAL:0 <= 60
+		SETCOLOR COLOR("イエロー")
+		PRINTFORM  中等症
+	ELSEIF LOCAL:0 <= 80
+		SETCOLOR COLOR("オレンジ")
+		PRINTFORM  軽症
+	ELSEIF LOCAL:0 <= 100
+		SETCOLOR COLOR("默認")
+		PRINTFORM  平常
+	ELSE
+		SETCOLOR COLOR("ピンク")
+		PRINTFORM  绝佳状态
+		;TranslatedMark 絶好調
+	ENDIF
+
+	RESETCOLOR
+	PRINT  
+;============================================================================== 
+;◆連勝勝利
+;============================================================================== 
+@RENSYO_SEISAN(ARG:0,ARG:1)
+#DIM 對象
+#DIM 連勝数
+#DIM LCOUNT
+對象 = ARG:0
+連勝数 = ARG:1
+
+;連勝数で賞品がない回数ならRETURN
+IF 連勝数 == 5
+	CALL RENSYO_MASSAGE(對象,連勝数)
+			PRINTFORML
+			PRINTFORML         5連勝……【FP:30】
+			PRINTFORML        10連勝……【FP:50】
+			PRINTFORML        15連勝……【FP:150】
+			PRINTFORML        20連勝……【FP:200】
+			PRINTFORML        25連勝……【葡萄酒】
+			PRINTFORML        30連勝……【FP:300】【替身人偶】
+			PRINTFORML        40連勝……【FP:500】
+			PRINTFORML        50連勝……【媚薬】
+			PRINTFORML        60連勝……【FP:550】
+			PRINTFORML        70連勝……【FP:600】
+			PRINTFORML        80連勝……【FP:650】
+			PRINTFORML        90連勝……【FP:700】 【替身人偶】
+			PRINTFORML       100連勝……【醸造酒】
+			PRINTFORML       110連勝……【FP:750】
+			PRINTFORML       120連勝……【FP:800】
+			PRINTFORML       130連勝……【FP:850】
+			PRINTFORML       140連勝……【FP:900】
+			PRINTFORML       150連勝……【排卵誘発剤】
+			PRINTFORML       160連勝……【FP:950】【替身人偶】
+			PRINTFORML       170連勝……【FP:1000】
+			PRINTFORML       180連勝……【FP:1050】
+			PRINTFORML       190連勝……【FP:1100】
+			PRINTFORML       200連勝……【絶倫丸】
+			PRINTL
+	CALL COLOR_PRINT("  【FP:30】を入手了", カラー_オレンジ)
+	WAIT
+	GAMBLE_POOL += 30
+ELSEIF 連勝数 == 10
+	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【FP:50】を入手了", カラー_オレンジ)
+	WAIT
+	GAMBLE_POOL += 50
+ELSEIF 連勝数 == 15
+ 	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【FP:150】を入手了", カラー_オレンジ)
+	WAIT
+	GAMBLE_POOL += 150
+ELSEIF 連勝数 == 20
+	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【FP:200】を入手了", カラー_オレンジ)
+	WAIT
+	GAMBLE_POOL += 200
+ELSEIF 連勝数 == 25
+ 	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【葡萄酒】を入手了", カラー_オレンジ)
+WAIT
+	ITEM:葡萄酒 += 1
+ELSEIF 連勝数 == 30
+ 	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【FP:300】と【替身人偶】を入手了", カラー_オレンジ)
+WAIT
+	GAMBLE_POOL += 300
+	ITEM:替身人偶 += 1
+ELSEIF 連勝数 == 40
+ 	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【FP:500】を入手了", カラー_オレンジ)
+	WAIT
+	GAMBLE_POOL += 500
+ELSEIF  連勝数 == 50
+	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【媚薬】を入手了", カラー_オレンジ)
+	WAIT
+		ITEM:媚薬 += 1
+		PRINTFORM   50勝おめでとう
+		REPEAT ITEM:媚薬
+			PRINTFORM  !
+		REND
+	PRINTW
+	IF !ITEM:絶倫丸 && RAND:10 >9
+	CALL COLOR_PRINTL("  副賞として【絶倫丸】を入手了", カラー_オレンジ)
+	ITEM:絶倫丸 = 1
+	ENDIF
+ELSEIF 連勝数 == 60
+	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【FP:550】を入手了", カラー_オレンジ)
+	WAIT
+	GAMBLE_POOL += 550
+ELSEIF 連勝数 == 70
+ 	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【FP:600】を入手了", カラー_オレンジ)
+	WAIT
+	GAMBLE_POOL += 600
+ELSEIF 連勝数 == 80
+	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【FP:650】を入手了", カラー_オレンジ)
+	WAIT
+	GAMBLE_POOL += 650
+ELSEIF 連勝数 == 90
+ 	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【FP:700】と【替身人偶】を入手了", カラー_オレンジ)
+WAIT
+	GAMBLE_POOL += 700
+	ITEM:替身人偶 += 1
+ELSEIF 連勝数 == 100
+	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【醸造酒】を入手了", カラー_オレンジ)
+	WAIT
+		ITEM:醸造酒 += 1
+		PRINTFORM   100勝おめでとう
+		REPEAT ITEM:醸造酒
+			PRINTFORM  !
+		REND
+	PRINTW
+	IF !ITEM:果実酒 && RAND:10 >9
+	CALL COLOR_PRINTL("  副賞として【果実酒】を入手了", カラー_オレンジ)
+	ITEM:果実酒 = 1
+	ENDIF
+ELSEIF 連勝数 == 110
+ 	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【FP:750】を入手了", カラー_オレンジ)
+	WAIT
+	GAMBLE_POOL += 750
+ELSEIF 連勝数 == 120
+	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【FP:800】を入手了", カラー_オレンジ)
+	WAIT
+	GAMBLE_POOL += 800
+ELSEIF 連勝数 == 130
+ 	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【FP:850】を入手了", カラー_オレンジ)
+	WAIT
+	GAMBLE_POOL += 850
+ELSEIF 連勝数 == 140
+	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【FP:900】を入手了", カラー_オレンジ)
+	WAIT
+	GAMBLE_POOL += 900
+ELSEIF 連勝数 == 150
+ 	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【排卵誘発剤】を入手了", カラー_オレンジ)
+WAIT
+	ITEM:排卵誘発剤 += 1
+ELSEIF 連勝数 == 160
+ 	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【FP:950】と【替身人偶】を入手了", カラー_オレンジ)
+WAIT
+	GAMBLE_POOL += 950
+	ITEM:替身人偶 += 1
+ELSEIF 連勝数 == 170
+ 	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【FP:1000】を入手了", カラー_オレンジ)
+	WAIT
+	GAMBLE_POOL += 1000
+ELSEIF 連勝数 == 180
+	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【FP:1050】を入手了", カラー_オレンジ)
+	WAIT
+	GAMBLE_POOL += 1050
+ELSEIF 連勝数 == 190
+ 	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【FP:1100】を入手了", カラー_オレンジ)
+	WAIT
+	GAMBLE_POOL += 1100
+ELSEIF 連勝数 == 200
+	CALL RENSYO_MASSAGE(對象,連勝数)
+	CALL COLOR_PRINTL("  【絶倫丸】を入手了", カラー_オレンジ)
+	WAIT
+		ITEM:絶倫丸 += 1
+		PRINTFORM   200勝おめでとう
+		REPEAT ITEM:絶倫丸
+			PRINTFORM  !
+		REND
+	PRINTW
+	IF !ITEM:桃源香 && RAND:10 >9
+	CALL COLOR_PRINTL("  副賞として【桃源香】を入手了", カラー_オレンジ)
+	ITEM:桃源香 = 1
+	ENDIF
+CALL COLOR_LINE
+ENDIF
+;◇連勝時コメント
+@RENSYO_MASSAGE(ARG:0,ARG:1)
+	PRINTFORML   {ARG:1}連勝おめでとうございます！
+	PRINTFORML   {ARG:1}连胜的%ANAME(ARG:0)%大人被授予奖品
+	;TranslatedMark {ARG:1}連勝された%ANAME(ARG:0)%様には賞品が授与されます
+
+;============================================================================== 
+;◆回復
+;============================================================================== 
+@KAIHUKU(ARG:0,ARG:1, ARG:2)
+#DIM 對象
+#DIM 連勝
+#DIM 現在の体力
+#DIM 回復フラグ
+;CALL KAIHUKU(對象,現在の体力,連勝)
+;ARG:0 連勝
+;ARG:1 現在の体力
+對象 = ARG:0
+現在の体力 = ARG:1
+連勝 = ARG:2
+;5戦に一度回復する
+回復フラグ = 連勝 % 5
+IF !回復フラグ ==0
+	RETURN 現在の体力
+ENDIF
+			SIF TALENT:對象:親愛
+				現在の体力 += 300
+
+			SIF TALENT:(對象):恋慕 || TALENT:(對象):親友 || TALENT:(對象):義兄弟
+				現在の体力 += 200
+
+			SIF TALENT:(對象):恋人
+				現在の体力 += 100
+
+			SIF TALENT:對象:隷属
+				現在の体力 += 300
+
+			SIF TALENT:(對象):服従
+				現在の体力 += 200
+
+			SIF TALENT:(對象):烙印
+				現在の体力 += 50
+
+			SIF TALENT:(對象):所有者
+				現在の体力 += 300
+
+			SIF TALENT:(對象):主人
+				現在の体力 += 200
+
+			SIF TALENT:(對象):刻印
+				現在の体力 += 50
+			現在の体力 += 50
+			PRINTFORMW    %ANAME(對象)%は体力が{現在の体力-(ARG:1)}回復した
+RETURN 現在の体力
+

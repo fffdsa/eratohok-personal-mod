@@ -1,0 +1,130 @@
+﻿;-----------------------------------
+;冰符「アイシクルフォール」
+;チルノの三能力合计で威力・发动率が变动する
+;LUNATICは强力だが、HARDが解禁されるくらいチルノが育つ顷にはもうゲームが终わっている。
+;ロマン技である。
+;-----------------------------------
+@SKILL_5_PERSONAL_0_EXIST
+RETURN 1
+
+@SKILL_5_PERSONAL_0_NAME
+SELECTCASE SKILL_5_PERSONAL_0_CHECK_POWER()
+	CASE 1
+		RESULTS = 冰瀑 -EASY-
+	CASE 2
+		RESULTS = 冰瀑 -NORMAL-
+	CASE 3
+		RESULTS = 冰瀑 -HARD-
+	CASE 4
+		RESULTS = 冰瀑 -LUNATIC-
+	CASEELSE
+		RESULTS = 冰瀑 -EASY-
+ENDSELECT
+
+;能力次第でレベルを变动させる
+;2-5
+@SKILL_5_PERSONAL_0_LEVEL
+RETURN SKILL_5_PERSONAL_0_CHECK_POWER() + 1
+
+;对象选择
+@SKILL_5_PERSONAL_0_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+;敌部队对象
+RETURN 1
+
+;发动判定
+@SKILL_5_PERSONAL_0_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;效果をここに记述
+@SKILL_5_PERSONAL_0_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+SELECTCASE SKILL_5_PERSONAL_0_CHECK_POWER()
+	CASE 0, 1
+		LOCAL:3 = 0
+		LOCAL:4 = 0
+	CASE 2
+		LOCAL:3 = 6
+		LOCAL:4 = 500
+	CASE 3
+		LOCAL:3 = 12
+		LOCAL:4 = 1500
+	CASE 4
+		LOCAL:3 = 20
+		LOCAL:4 = 2500
+ENDSELECT
+PRINTFORML 敌方部队受到了伤害！
+SIF GROUPMATCH(SKILL_5_PERSONAL_0_CHECK_POWER(), 0, 1)
+	PRINTFORML ……然而这张符卡正面一块全是安全区，因此敌人屁事没有！
+CALL DECREASE_SOLDIER(对象势力, 对象部队, MAX(GET_SOLDIER(对象势力, 对象部队) * LOCAL:3 / 100, LOCAL:4), 1)
+
+
+@SKILL_5_PERSONAL_0_EXPLANATION
+RESULTS = 自身武斗、知略、政治、防卫合计不足150无伤害；达到150/250/300时，敌方兵力分别减少的幅度随档位提高（有保底）。
+
+@SKILL_5_PERSONAL_0_CANT_TELL
+
+@SKILL_5_PERSONAL_0_CHECK_POWER
+#FUNCTION
+#DIM チルノ
+チルノ = NAME_TO_CHARA("チルノ")
+SIF チルノ == -1
+	RETURNF 0
+SELECTCASE ABL:チルノ:武斗 + ABL:チルノ:知略 + ABL:チルノ:政治 + ABL:チルノ:防卫
+	CASE IS < 150
+		RETURNF 1
+	CASE IS < 250
+		RETURNF 2
+	CASE IS < 300
+		RETURNF 3
+	CASEELSE
+		RETURNF 4
+ENDSELECT
+
+@SKILL_5_PERSONAL_0_IS_RATE_VARIABLE
+RETURN 1
+
+@SKILL_5_PERSONAL_0_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN (150 + SKILL_5_PERSONAL_0_CHECK_POWER() * 20)
+
+

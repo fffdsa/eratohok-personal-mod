@@ -1,0 +1,93 @@
+﻿;================================================
+;外交行为注册表
+;================================================
+
+;-------------------------------------------------
+;登记一个外交行为
+;缺任一必选钩子则拒绝登记并报错
+;探测用非法势力号 (-1,-1)，钩子必须对非法号提前返回
+;返回 1 成功 / 0 失败
+;-------------------------------------------------
+@DIPLO_REGISTER(分类, ENG, 名称, 按钮码基址, 标签)
+#DIM 分类
+#DIMS ENG
+#DIMS 名称
+#DIM 按钮码基址
+#DIMS 标签
+
+IF DIPLO_NUM >= MAX_DIPLO
+	PRINTFORML 外交行为登记失败: %名称% (%ENG%) 池已满
+	RETURN 0
+ENDIF
+
+TRYCCALLFORM DIPLO_%ENG%_CONDITION(-1, -1)
+CATCH
+	PRINTFORML 外交行为登记失败: %名称% (%ENG%) 缺 DIPLO_%ENG%_CONDITION
+	RETURN 0
+ENDCATCH
+
+TRYCCALLFORM DIPLO_%ENG%_INFO(-1, -1)
+CATCH
+	PRINTFORML 外交行为登记失败: %名称% (%ENG%) 缺 DIPLO_%ENG%_INFO
+	RETURN 0
+ENDCATCH
+
+TRYCCALLFORM DIPLO_%ENG%_PRICE(-1, -1)
+CATCH
+	PRINTFORML 外交行为登记失败: %名称% (%ENG%) 缺 DIPLO_%ENG%_PRICE
+	RETURN 0
+ENDCATCH
+
+TRYCCALLFORM DIPLO_%ENG%_EXECUTE(-1, -1)
+CATCH
+	PRINTFORML 外交行为登记失败: %名称% (%ENG%) 缺 DIPLO_%ENG%_EXECUTE
+	RETURN 0
+ENDCATCH
+
+TRYCCALLFORM DIPLO_%ENG%_AI_SCORE(-1, -1)
+CATCH
+	PRINTFORML 外交行为登记失败: %名称% (%ENG%) 缺 DIPLO_%ENG%_AI_SCORE
+	RETURN 0
+ENDCATCH
+
+DIPLO_CAT:(DIPLO_NUM) = 分类
+DIPLO_ENG:(DIPLO_NUM) = %ENG%
+DIPLO_NAME:(DIPLO_NUM) = %名称%
+DIPLO_BASE:(DIPLO_NUM) = 按钮码基址
+DIPLO_TAG:(DIPLO_NUM) = %标签%
+DIPLO_NUM ++
+RETURN 1
+
+;-------------------------------------------------
+;重建注册池（幂等）
+;-------------------------------------------------
+@DIPLO_BUILD_POOL
+IF DIPLO_POOL_BUILT
+	RETURN
+ENDIF
+
+DIPLO_NUM = 0
+VARSET DIPLO_CAT, 0
+VARSET DIPLO_ENG, ""
+VARSET DIPLO_NAME, ""
+VARSET DIPLO_BASE, 0
+VARSET DIPLO_TAG, ""
+
+;类别, ENG, 中文名, 按钮码基址, 标签
+CALL DIPLO_REGISTER(DIPLO_类_关系, "CEASEFIRE", "提出停战", 100, "关系")
+
+DIPLO_POOL_BUILT = 1
+RETURN
+
+;-------------------------------------------------
+;按 ENG 查找行为号，找不到返回 -1
+;-------------------------------------------------
+@DIPLO_FIND(ENG)
+#DIMS ENG
+#DIM 检查
+FOR 检查, 0, DIPLO_NUM
+	IF DIPLO_ENG:(检查) == ENG
+		RETURN 检查
+	ENDIF
+NEXT
+RETURN -1

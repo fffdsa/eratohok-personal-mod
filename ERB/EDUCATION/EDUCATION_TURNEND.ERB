@@ -1,0 +1,133 @@
+﻿;-------------------------------------------------
+;教育 回合末结算
+;  课程队列的队首在本期结束时结算一门,结算完再推进一步。
+;  调用方:@TURNEND_COMMON(每期只过一次;统一后/俘虏/战略阶段终了都走同一条路,
+;    所以放在这里,教育不会因为路线不同而停掉)
+;  对象判定用据点UI同一个 @EDU_CAN_TEACH(界面与结算失配不了)。
+;-------------------------------------------------
+@EDUCATION_TURNEND
+#DIM 教育对象
+
+FOR 教育对象, 0, CHARANUM
+	IF !EDU_CAN_TEACH(教育对象)
+		CONTINUE
+	ENDIF
+	SELECTCASE 教育内容:教育对象:0
+		CASE 教育课程_学校
+			CALL EDU_COURSE_SCHOOL(教育对象)
+		CASE 教育课程_触手
+			CALL EDU_COURSE_TENTACLE(教育对象)
+		CASE 教育课程_调教
+			CALL EDU_COURSE_TRAIN(教育对象)
+		CASE 教育课程_洗脑
+			CALL EDU_COURSE_BRAINWASH(教育对象)
+		;七维属性课(只给对应属性的经验):整份给量 = 教育课程_会见判当量 判会见,
+		;  而学校教育是六门各 1/教育课程_学校分母 -> 一门专业比六门学校合计还重
+		;  课程号 5..11 连续排,故用区间 CASE + 课程号偏移取能力名
+		CASE 教育课程_武斗 TO 教育课程_料理
+			CALL EDU_COURSE_STAT(教育对象, EDU_COURSE_ABILITY(教育内容:教育对象:0))
+	ENDSELECT
+	;本期结算做完再推进课程队列(队首出队 -> 下一项接任)
+	CALL EDU_QUEUE_ADVANCE(教育对象)
+NEXT
+RETURN
+
+;-------------------------------------------------
+;课程给量:某能力に经验值を与える
+;  ARG:2 = 分母(1 = 专业课程整份;教育课程_学校分母 = 学校教育六门之一)
+;  单位是「会见一判」的期望给量 —— 一判的算式见 EDUCATION.ERH 的「一判」段。
+;  ★走 @ADD_EXP_SLG(与会见【同一条路】):入口内【自带结算】,
+;    所以调用侧不必再写 TRAIN_AUTO_ABLUP(写了也不加倍,纯幂等空转);
+;    也【不夹档】—— 会见没有等级档,课程要"相当于 N 判会见"就得同一条路。
+;-------------------------------------------------
+@EDU_ADD_COURSE_EXP(对象, ARGS:1, ARG:2 = 1)
+#DIM 对象
+#DIM 对象项目
+#DIM 给量
+SIF ARG:2 <= 0
+	RETURN 0
+对象项目 = GETNUM(ABL, ARGS:1)
+;一判的期望给量 = MIN(乱数基准值, 100) × 骰子数 × 每骰点数 / 100
+;  ★骰子数/每骰点数一改,这里必须跟着走:只写"基准 点"的话,课程给量会与会见脱钩
+;  专业课 = 教育课程_会见判当量 份,学校教育项 = 再除以 ARG:2 分母
+给量 = MIN(EDU_COURSE_ROLL_BASE(对象, 对象项目), 100) * 教育一判_骰子数 * 教育一判_每骰点数 * 教育课程_会见判当量 / (100 * ARG:2)
+CALL ADD_EXP_SLG(对象, 对象项目, 给量)
+;RESULT = 本次实际写入的点数(0 = 没写),原样交回调用侧
+RETURN RESULT
+
+;-------------------------------------------------
+;课程:学校教育 -> 七维(妖术以外)の经验值
+;  六门:武斗/防卫/知略/政治/歌唱/料理。野心(ABL 99)は接续だけ济ませて供给元を置いていない
+;  (下の @EDU_ADD_COURSE_EXP(对象,"野心") の注记を参照)。
+;  ★给量 = 专业的 1/教育课程_学校分母(六门合计 = 半门专业):
+;    所以这里 6 个调用都要把分母传进去,漏传就变成"六门各拿一整份专业"。
+;-------------------------------------------------
+@EDU_COURSE_SCHOOL(对象)
+#DIM 对象
+PRINTFORML %EDU_TEXT(教育语料_学校, ANAME(对象))%
+;TranslatedMark %ANAME(对象)%は学校で学んできた
+CALL EDU_ADD_COURSE_EXP(对象, "武斗", 教育课程_学校分母)
+CALL EDU_ADD_COURSE_EXP(对象, "防卫", 教育课程_学校分母)
+CALL EDU_ADD_COURSE_EXP(对象, "知略", 教育课程_学校分母)
+CALL EDU_ADD_COURSE_EXP(对象, "政治", 教育课程_学校分母)
+CALL EDU_ADD_COURSE_EXP(对象, "歌唱", 教育课程_学校分母)
+CALL EDU_ADD_COURSE_EXP(对象, "料理", 教育课程_学校分母)
+;野心(ABL 99)は【意图的に与えない】。接续侧(ABLUP_EXPNAME99/CALC_ABLUP_EXP99/
+;TRAIN_AUTO_ABLUP_AMBITION)は用意してあるが、经验值の供给元をここに置くと
+;教育が野心を押し上げ、独立・叛乱・クーデター判定に波及するため保留。
+;有效化するときはこの1行と ABL.ERB の CALL TRAIN_AUTO_ABLUP_AMBITION を戻す。
+;  ※那个 CALL 已随函数一起搬进 ABL_EXP_FUNCTION.ERB。
+;CALL EDU_ADD_COURSE_EXP(对象, "野心")
+RETURN
+
+;-------------------------------------------------
+;课程:触手调教 -> 妖术 の经验值と妖术知识
+;-------------------------------------------------
+@EDU_COURSE_TENTACLE(对象)
+#DIM 对象
+	PRINTFORML %EDU_TEXT(教育语料_触手入, ANAME(对象))%
+;TranslatedMark %ANAME(对象)%は触手に渍けられた
+IF CFLAG:对象:子の成长度 < 6
+	PRINTFORML %EDU_TEXT(教育语料_触手幼, ANAME(对象))%
+	;TranslatedMark うねる触手が幼い%ANAME(对象)%の躰を这いまわる…
+	CALL FUCK(对象, "Ｃ, Ｂ, 苦痛快乐, 苦痛快乐, 紧缚, 被虐, 被虐, 触手, 露出")
+ELSE
+	PRINTFORML %EDU_TEXT(教育语料_触手长, ANAME(对象))%
+	;TranslatedMark うねる触手が成长途中の%ANAME(对象)%の躰を这いまわる…
+	CALL FUCK(对象, "欲望, 精爱, 射精, Ｃ, Ｂ, 苦痛快乐, 紧缚, 被虐, 触手, 露出")
+ENDIF
+IF !TALENT:(对象):妖术知识
+	TALENT:(对象):妖术知识 = 1
+	PRINTFORML %EDU_TEXT(教育语料_触手得, ANAME(对象))%
+	;TranslatedMark 触手と触れ合った%ANAME(对象)%は妖术知识を身に着けた
+ENDIF
+CALL EDU_ADD_COURSE_EXP(对象, "妖术")
+RETURN
+
+;-------------------------------------------------
+;课程:「教育」(调教) -> 经验值なし(不涨属性,只走调教)
+;-------------------------------------------------
+@EDU_COURSE_TRAIN(对象)
+#DIM 对象
+PRINTFORML %EDU_TEXT(教育语料_调教入, ANAME(对象))%
+;TranslatedMark %ANAME(对象)%は「教育」と称して调教された…
+IF CFLAG:对象:子の成长度 < 6
+	PRINTFORML %EDU_TEXT(教育语料_调教幼, ANAME(对象))%
+	;TranslatedMark まだ幼い%ANAME(对象)%にとっては快乐より苦痛が胜っているようだった
+	CALL FUCK(对象, "Ｃ, Ｃ, Ｂ, Ｂ, Ｖ, Ｖ, Ａ, Ａ, Ｍ, Ｍ, 苦痛快乐, 苦痛快乐, 被虐, 被虐, 露出")
+ELSE
+	PRINTFORML %EDU_TEXT(教育语料_调教长, ANAME(对象))%
+	CALL FUCK(对象, "欲望, 精爱, 射精, 射精, Ｃ, Ｃ, Ｂ, Ｂ, Ｖ, Ｖ, Ａ, Ａ, Ｍ, Ｍ, 苦痛快乐, 被虐, 露出")
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;课程:洗脑 -> 从属度・依存度
+;-------------------------------------------------
+@EDU_COURSE_BRAINWASH(对象)
+#DIM 对象
+PRINTFORML %EDU_TEXT(教育语料_洗脑, ANAME(对象))%
+;TranslatedMark %ANAME(对象)%は洗脑されている…
+CALL CHARA_ADD_EMOTION(对象, 3, 30)
+CALL CHARA_ADD_EMOTION(对象, 4, 150)
+RETURN

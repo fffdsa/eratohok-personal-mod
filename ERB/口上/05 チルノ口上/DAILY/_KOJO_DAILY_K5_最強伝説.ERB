@@ -1,0 +1,127 @@
+﻿@KOJO_DAILY_K5_SAIKYOU_LEGEND_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K5_SAIKYOU_LEGEND_RATE(对象)
+#DIM 对象
+RETURN 60
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K5_SAIKYOU_LEGEND_DECISION(对象)
+#DIM 对象
+
+;主人公は大妖精、レティ以外
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("大妖精"), NAME_TO_CHARA("レティ"))
+	RETURN 0
+
+;5能力の合计が250以上必要
+SIF ABL:MASTER:武斗 + ABL:MASTER:知略 + ABL:MASTER:政治 + ABL:MASTER:歌唱 + ABL:MASTER:料理 < 250
+	RETURN 0
+
+;一回きり
+SIF KDVAR:对象:チルノ_最强传说
+	RETURN 0
+
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K5_SAIKYOU_LEGEND_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K5_SAIKYOU_LEGEND(对象)
+#DIM 对象
+#DIMS 答え文字列 = "左", "右", "上", "下"
+#DIM アップ能力
+#DIM 答え
+
+;上がる能力を出しておく
+SELECTCASE RAND:100
+	CASE IS < 40
+		アップ能力 = GETNUM(ABL, "武斗")
+	CASE IS < 60
+		アップ能力 = GETNUM(ABL, "知略")
+	CASE IS < 80
+		アップ能力 = GETNUM(ABL, "政治")
+	CASE IS < 90
+		アップ能力 = GETNUM(ABL, "料理")
+	CASEELSE
+		アップ能力 = GETNUM(ABL, "歌唱")
+ENDSELECT
+
+PRINTFORMW 「喂喂！　%ANAME(MASTER)%！」
+PRINTFORMW 在据点巡视的时候、突然%ANAME(对象)%撞了过来
+PRINTFORMW 「感觉到你很强啊！」
+PRINTFORMW 「但是我更强！　来一决胜负吧！」
+PRINTFORMW ……不知道为什么、%ANAME(对象)%整个人都燃起来了
+PRINTFORML 充满了干劲……
+PRINTL
+CALL ASK_YN("奉陪", "恕不奉陪")
+IF RESULT == 1
+	PRINTFORMW 「诶？　不一决胜负么？」
+	PRINTFORMW 「……啊！　你肯定是在恐惧着我的力量吧！」
+	PRINTFORMW 「我果然是最强的！　哈哈哈！」
+	PRINTFORMW %ANAME(对象)%昂首挺胸的丢下了这句话、离开了这里……
+	KDVAR:对象:チルノ_最强传说 = 1
+	RETURN 1
+ENDIF
+
+PRINTFORMW 这个想法有点危险啊。看来要好好教训她
+PRINTFORMW %ANAME(MASTER)%点头同意了……
+PRINTFORMW 「这才像话！　要来了！」
+PRINTFORML %ANAME(对象)%释放了冰瀑
+
+;4回、正しい选择肢を选ぶ
+FOR LOCAL, 0, 4
+	;答えを出しておく
+	答え = RAND:4
+	CALL COLOR_PRINTL(@"向%答え文字列:答え%避开！", カラー_警告)
+	FOR LOCAL:1, 0, VARSIZE("答え文字列")
+		PRINTFORML [{LOCAL:1}] %答え文字列:(LOCAL:1)%
+	NEXT
+	TINPUT 2000, -1, 1
+	;失败したら强制终了
+	SIF RESULT != 答え
+		BREAK
+	SIF LOCAL != 3
+		PRINTFORML 「这才像话！　再试试这个！」
+NEXT
+
+;失败したパターン
+IF LOCAL != 4
+	PRINTFORML %ANAME(MASTER)%试图回避！
+	PRINTFORMW 但是、壮观的弹幕命中了%ANAME(MASTER)%！
+	PRINTFORMW 「做到了！　我赢了！」
+	PRINTFORMW 「我果然是最强的！」
+	CALL COLOR_PRINTW(@"%ANAME(MASTER)%受伤了", カラー_警告)
+	CALL ADD_COOLTIME(MASTER, 3)
+ELSE
+	;成功
+	PRINTFORML 完美的回避了弹幕！
+	PRINTFORMW 「呜……！　干的不错……！」
+	PRINTFORMW 「哼！　这次只是我没有认真而已！　你可不要骄傲啊！」
+	PRINTFORMW %ANAME(对象)%逃走了……
+	CALL COLOR_PRINTW(@"%ANAME(对象)%在之后、偸偸地进行了特训", カラー_注意)
+	CALL COLOR_PRINTW(@"%ANAME(对象)%的%ABLNAME:アップ能力%提高了5", カラー_注意)
+	ABL:对象:アップ能力 += 5
+ENDIF
+
+KDVAR:对象:チルノ_最强传说 = 1
+RETURN 1

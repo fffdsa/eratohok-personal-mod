@@ -1,0 +1,114 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_ORC_VILLAGE_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_ORC_VILLAGE_DECISION(对象)
+#DIM 对象
+RETURN IS_COUNTRY(CFLAG:对象:所属)
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_ORC_VILLAGE(对象)
+#DIM 对象
+
+PRINTFORML 在领地内巡查时见到逃难的人、得知郊外出现了一个兽人村落
+PRINTFORML 人们央求着消灭那些兽人
+PRINTL
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "武斗"))
+CALL ASK_YN("亲自前去讨伐", "交给士兵")
+
+IF RESULT == 1
+	PRINTFORML 觉得这种小事情不用自己去
+	PRINTFORML 就交给士兵们解决吧
+	RETURN 1
+ENDIF
+
+PRINTFORML 果然还是不能放任不管
+PRINTFORML %ANAME(对象)%决定亲自前去讨伐
+PRINTFORMW 问清楚方位后、%ANAME(对象)%来到了兽人村落
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+
+IF LIMIT(ABL:对象:武斗, 30, 100) > RAND:100
+	IF IS_MALE(对象)
+		PRINTFORML %ANAME(对象)%成功地战胜了兽人！
+		PRINTFORMW 兽人们投降了、%ANAME(对象)%要求他们加入势力通过战斗赎罪
+		COUNTRY_SOLDIER:(CFLAG:对象:所属) += 1000
+		CALL ICPRINT("因为兽人们的力量、士兵增加了能和<1000>人匹敌的战力", "L", カラー_注意)
+		RETURN 1
+	ELSE
+	PRINTFORML %ANAME(对象)%成功地战胜了兽人！
+	PRINTFORML 兽人们投降了、大喊著愿意为%ANAME(对象)%效力
+	PRINTFORMW 获胜后的%ANAME(对象)%嘴角闪过一丝不易察觉的笑容，呵斥着让兽人们排好队跪在了地上……
+	PRINTFORML 
+	PRINTFORML %ANAME(对象)%坐在兽人首领的石椅上、面前是一片跪倒的兽人
+	PRINTFORML 跪在最前列的兽人首领、在%ANAME(对象)%命令下擡起了头
+	PRINTFORML 却听到%ANAME(对象)%冰冷的问他刚才在看什么
+	PRINTFORML 兽人首领颤栗著忘记了呼吸、过了好一会儿才低下头认命一样的回答在偷看女人的裙底
+	PRINTFORML %ANAME(对象)%听完后命令他爬到自己面前、分开双腿将裙子撩了起来、问道现在看清楚了吗
+	PRINTFORML 正以为自己聼错了的兽人首领被%ANAME(对象)%用脚踢在下巴被迫提高了视线、映入眼帘的却是毫无遮挡的%STR_BODY("阴唇：处女确认", 对象)%
+	PRINTFORML 极度震惊的兽人首领呆住了、但是%ANAME(对象)%却没给他反应时间、强行将他拉了过来、把他的头按在了%STR_BODY("阴唇：处女确认", 对象)%上
+	PRINTFORML 兽人首领本能的舔舐起来、粗糙的舌头让%ANAME(对象)%发出了一声愉悦的娇哼声
+	PRINTFORML 其余的兽人听到声响后偷偷擡起头、看到了自己的首领正在奉仕露出满意表情的%ANAME(对象)%
+	PRINTFORML 正当他们以为自己产生幻觉的时候、却听见了%ANAME(对象)%对他们发布了第一个命令
+	PRINTFORMW 命令的内容竟然是脱下裤子、让肉棒接受%ANAME(对象)%检阅
+	PRINTFORML 
+	PRINTFORML %ANAME(对象)%一边享受着舔阴奉仕、一边欣赏著兽人们脱下裤子后露出的青色粗壮肉棒
+	PRINTFORML 女人终于放开了兽人首领、命令他站起来脱去裤子、比其余兽人更加雄伟的肉棒伴随着骚臭味展露在%ANAME(对象)%面前
+	PRINTFORML %ANAME(对象)%用力撕开了自己身上的衣物、%STR_BODY("胸", 对象)%暴露在兽人们火热的视线中
+	PRINTFORML 女人抚摸著兽人首领那一只手都握不住的雄伟肉棒、说道要用乳交榨精来作为他偷看女人裙底的惩罚
+	PRINTFORML 话音刚落%ANAME(对象)%就坐直了身体、柔软的胸部将青色肉棒夹在中间、兽人首领舒爽的浑身颤抖了起来
+	PRINTFORMW 其余兽人忍不住开始撸动肉棒、却被%ANAME(对象)%呵斥着停下动作、女人告诉他们不能将精液浪费在这里
+	PRINTFORML 
+	PRINTFORML 在%ANAME(对象)%乳肉的进攻下、兽人首领喘著粗气报告说再也忍不住了、说完就在女人的胸前喷射了白浊
+	PRINTFORML 浓厚又腥臭的精液顺着%STR_BODY("胸：爱抚", 对象)%缓缓流下、%ANAME(对象)%撇了撇嘴踢开兽人首领、命令另一个离的最近的兽人走过来
+	PRINTFORML 看着面前这根足够粗但低于兽人们平均长度的肉棒、%ANAME(对象)%不愿意让它造访膣穴、就命令他转过身
+	PRINTFORML 兽人听话的转了过去、没料到菊穴感受到异物的侵略、原来%ANAME(对象)%直接用舌头进攻著兽人菊穴
+	PRINTFORMW 正当兽人在享受这从未有过的体验时、肉棒却被一只柔软的手揉捏著龟头、双倍的刺激让兽人直接射在了%ANAME(对象)%手上
+	PRINTFORML 
+	PRINTFORML 又踢开一名兽人的%ANAME(对象)%冷漠的品尝着手上的腥臭精液、同时寻找起下一个「猎物」
+	PRINTFORML 环视了一圈后、%ANAME(对象)%在角落中发现了目标、一名身材矮小通红著脸的兽人儿童
+	PRINTFORML 眼神发亮的%ANAME(对象)%、站起身来到了兽人儿童面前、却发现他有一根与年龄不符堪比兽人首领的粗壮肉棒
+	PRINTFORML 寻获宝物的%ANAME(对象)%散发出令人恐惧的气息、直接把兽人儿童推倒在地跨坐了上去
+	PRINTFORML 迫不及待的将这跟童贞肉棒塞入%STR_BODY("膣：处女确认", 对象)%、充实的感觉让%ANAME(对象)%愉悦的眯起眼
+	PRINTFORML %ANAME(对象)%开始上下运动着腰、命令身下的兽人儿童张开嘴
+	PRINTFORML 女人俯下身体、毫不在意兽人儿童嘴里传出的臭味亲吻了过去、粗糙的兽人舌头和女人柔软的香舌交缠在一起交换著唾液
+	PRINTFORML 兽人儿童的童贞肉棒再也按耐不住、生命中射出的第一发精液没有受到任何阻拦就进入了%ANAME(对象)%早已等著造访的子宫
+	PRINTFORML %ANAME(对象)%用力抱着兽人儿童迎来了高潮、在一阵颤抖后才按住地面撑起身体
+	PRINTFORMW 女人露出满意的微笑张开了嘴、从舌尖滑落的晶莹唾液笔直的滴进兽人儿童嘴里
+	PRINTFORML 
+	PRINTFORML %ANAME(对象)%从失神了的兽人儿童身上站了起来、走向其余的兽人们
+	PRINTFORML 来到已经休息完毕的兽人首领面前、命令他将自己抱了起来、用还在往外流下精液的膣穴摩擦著再次挺立的青色肉棒
+	PRINTFORML 但是兽人首领却没下一步动作、对女人说如果想要肉棒就成为兽人们的性奴隶
+	PRINTFORML %ANAME(对象)%露出危险的眼神看向兽人首领、宛如凶猛野兽看向猎物一样的冰冷视线让兽人首领被性欲支配了的脑子终于反应过来
+	PRINTFORML 眼前这名看似柔软的女人之前瞬间就将兽人们打倒在地、现在掌握主导权的并不是自己、而是这名危险的女人
+	PRINTFORML 颤抖著的兽人首领在无声的威胁下将肉棒插入%ANAME(对象)%的膣穴、女人终于收起了杀意开始享受起来
+	PRINTFORML 同时看向剩下的兽人们要求他们一起过来奉仕、周围肉棒憋到快要炸开的的兽人们靠了过来
+	PRINTFORML 几个最敏捷的兽人抢到了%ANAME(对象)%的%STR_BODY("アナル：处女确认", 对象)%和双手
+	PRINTFORML 其余慢了一步的兽人们只能用青色肉棒磨蹭著这具%STR_BODY("身体", 对象)%缓解欲火
+	PRINTFORMW 获得了肉棒天国的%ANAME(对象)%闭上了眼、享受着兽人们的奉仕
+	CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 接吻, 口淫, 轮奸, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("败北的兽人"), @"败北的兽人的\@RAND:2 ? 菊穴 # 嘴唇\@", "败北的童贞兽人", "",  "兽人村落的狂野狩猎")
+	CALL FUCK(对象, "欲望, 精爱, 性技, 性交, Ｂ, Ｃ, Ｖ, Ａ, Ａ性交", "Ａ处女丧失, 肠内射精", GET_SPERM_ID("败北的兽人"), "", "败北的兽人", "", "兽人村落的狂野狩猎")
+	PRINTFORML 
+	PRINTFORML 直到夜晚赤裸著的%ANAME(对象)%才带领双腿发软的兽人们离开村落
+	PRINTFORML 回领地的路上、%ANAME(对象)%仍然在兽人们恐惧的眼神中不断刺激着肉棒
+	PRINTFORMW 一路上为了满足女人的性欲而走走停停、等到目的地的时候已经天亮了
+	COUNTRY_SOLDIER:(CFLAG:对象:所属) += 2000
+	CALL ICPRINT("因为兽人们的力量、士兵增加了能和<2000>人匹敌的战力", "L", カラー_注意)
+	ENDIF
+	RETURN 1
+ENDIF
+
+PRINTFORML 被打败了…
+PRINTFORMW 幸好%ANAME(对象)%有所准备、抓住机会逃回了领地
+
+RETURN 1

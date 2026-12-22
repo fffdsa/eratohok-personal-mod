@@ -1,0 +1,233 @@
+﻿;==========================================================
+;SKILL_0_MIRACLE_20_戏命师.ERB
+;==========================================================
+@SKILL_0_MIRACLE_20_EXIST
+RETURN 1
+@SKILL_0_MIRACLE_20_NAME
+RESULTS = 戏命师
+@SKILL_0_MIRACLE_20_LEVEL
+RETURN 5
+@SKILL_0_MIRACLE_20_LEVELUP(对象)
+#DIM 对象
+@SKILL_0_MIRACLE_20_FROMWHO
+RETURN 2
+@SKILL_0_MIRACLE_20_SELFLEARN(对象)
+#DIM 对象
+#DIM 优先度
+#DIM 技能ID = 20
+#DIM 上任
+#DIM IDX
+#DIM IDX2
+#DIM IDX3
+优先度 = 0
+CALLFORM SKILL_0_MIRACLE_{技能ID}_LEVEL
+SIF ABL:对象:信仰 < FAITH_LEVEL:RESULT
+	RETURN 0
+优先度 += RESULT * 20
+SIF FIND_GENERAL_SKILLF(对象,技能ID)
+	优先度 += 20
+SIF ABL:对象:知略 + ABL:对象:政治 >= 140
+	优先度 += 30
+SIF ABL:对象:知略 + ABL:对象:政治 >= 180
+	优先度 += 30
+SIF ABL:对象:知略 + ABL:对象:政治 <= 60
+	优先度 -= 100
+SIF ABL:对象:知略 + ABL:对象:政治 <= 100
+	优先度 -= 60
+上任 = 0
+IF CFLAG:对象:所属 != 0
+	FOR IDX, 0, MAX_CITY
+		IF CITY_COMMANDER:(IDX) != 0
+			FOR IDX2, 0, MAX_CITY_COMMANDER
+				IF GET_CITY_COMMANDER(IDX, IDX2) == 对象
+					上任 = 1
+					优先度 += 50
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+	FOR IDX, 0, MAX_COUNTRY
+		IF IS_COUNTRY(IDX)
+			FOR IDX2, 0, MAX_UNIT
+				IF UNIT_COMMANDER:(IDX):(IDX2) != 0
+					FOR IDX3, 0, MAX_UNIT_COMMANDER
+						IF GET_UNIT_COMMANDER(IDX, IDX2, IDX3) == 对象
+							上任 = 1
+							优先度 += 50
+						ENDIF
+					NEXT
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+ENDIF
+SIF !上任
+	优先度 -= 300
+IF CFLAG:对象:所属 == CFLAG:MASTER:所属
+	SELECTCASE COUNTRY_POLICY:(CFLAG:对象:所属)
+		CASE 政策_经济
+			优先度 += 0
+		CASE 政策_征兵
+			优先度 += 10
+		CASE 政策_防卫
+			优先度 += 0
+		CASEELSE
+	ENDSELECT
+ELSE
+	SELECTCASE COUNTRY_AI_TYPE:(CFLAG:对象:所属)
+		CASE AI_通常
+			优先度 += 0
+		CASE AI_好战
+			优先度 += 20
+		CASE AI_防卫
+			优先度 += 0
+		CASE AI_外交
+			优先度 += 10
+		CASE AI_内政
+			优先度 += 0
+		CASE AI_蛮行
+			优先度 += 30
+		CASE AI_ホフゴブリン
+	ENDSELECT
+ENDIF
+SELECTCASE TALENT:对象:300
+	CASE 0
+		优先度 += 10
+	CASE 1
+		优先度 += 20
+	CASE 2
+		优先度 += 30
+	CASE 3
+		优先度 -= 20
+	CASE 4
+		优先度 -= 20
+	CASE 5
+		优先度 += 50
+	CASE 6
+		优先度 -= 20
+	CASE 7
+		优先度 -= 50
+	CASE 8
+		优先度 -= 50
+	CASE 9
+		优先度 += 10
+ENDSELECT
+RETURN MAX(优先度,0)
+@SKILL_0_MIRACLE_20_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1
+@SKILL_0_MIRACLE_20_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+SIF 发动部队 < 0
+	RETURN 0
+RETURN 1
+@SKILL_0_MIRACLE_20_EXPLANATION
+RESULTS = 技能发动时，极大概率提升我方士官技能发动率、恢复自身部队疲劳、提升自身武斗、防卫、知略，微小概率召唤分身。
+
+@SKILL_0_MIRACLE_20_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1000
+
+@SKILL_0_MIRACLE_20_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM IDX
+#DIM DICE_NUM
+#DIM COUNT_DICE,5
+#DIM COUNT_123
+#DIM ADD_RATE
+#DIM HEAL_TIRE
+#DIM CAN_SUMMON_FLAG
+
+对象侧 = !发动侧
+SETCOLOR 180,80,220
+PRINTFORML %ANAME(发动者)%施展戏命之术，九枚命运之骰同时转动！
+RESETCOLOR
+
+COUNT_DICE:1=0
+COUNT_DICE:2=0
+COUNT_DICE:3=0
+COUNT_DICE:4=0
+
+FOR IDX,1,9
+	DICE_NUM = RAND(1,4)
+	COUNT_DICE:DICE_NUM +=1
+NEXT
+
+COUNT_123 = 0
+IF COUNT_DICE:1 >=1
+	COUNT_123 +=1
+ENDIF
+IF COUNT_DICE:2 >=1
+	COUNT_123 +=1
+ENDIF
+IF COUNT_DICE:3 >=1
+	COUNT_123 +=1
+ENDIF
+
+ADD_RATE = 5 * COUNT_DICE:1
+HEAL_TIRE = 2 * COUNT_DICE:2
+
+IF COUNT_DICE:1 > 0
+	PRINTFORML 我方全员斗志昂扬！士官发动率+{ADD_RATE}
+	FOR IDX, 0, BATTLE_COMMANDER_NUM:发动侧
+		BATTLE_SKILL_RATE:发动侧:IDX += ADD_RATE
+	NEXT
+ENDIF
+
+IF COUNT_DICE:2 > 0
+	PRINTFORML 我方部队疲劳得到恢复！恢复疲劳{HEAL_TIRE}点
+	UNIT_TIRED_COUNT:发动势力:发动部队 = MAX(UNIT_TIRED_COUNT:发动势力:发动部队 - HEAL_TIRE, 0)
+ENDIF
+
+IF COUNT_DICE:3 > 0
+	PRINTFORML %ANAME(发动者)%自身武斗、防卫与知略提升！共叠乘{COUNT_DICE:3}次×1.03
+	REPEAT COUNT_DICE:3
+		TIMES BATTLE_武斗パワー:发动侧:发动番号, 1.03
+		TIMES BATTLE_防卫パワー:发动侧:发动番号, 1.03
+		TIMES BATTLE_知略パワー:发动侧:发动番号, 1.03
+	REND
+ENDIF
+
+IF COUNT_123 >= 3 && COUNT_DICE:4 >= 1
+	PRINTFORML %ANAME(发动者)%幻化出一道分身！
+	CAN_SUMMON_FLAG = 发动部队 >= 0
+	CALL BATTLE_SUMMON(发动侧, 发动者, CAN_SUMMON_FLAG)
+ENDIF

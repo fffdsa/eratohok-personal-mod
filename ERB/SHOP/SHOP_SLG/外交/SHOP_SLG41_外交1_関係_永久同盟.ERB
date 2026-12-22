@@ -1,0 +1,87 @@
+﻿;-------------------------------------------------
+;永久同盟を申し込む
+;-------------------------------------------------
+@DIPLOMACY_ALLIANCE_INDIFINITE(相手势力)
+#DIM 势力
+#DIM 相手势力
+#DIM 君主
+#DIM 相手君主
+#DIM 相手外交计画
+#DIM 判定值
+#DIM 期间
+势力 = CFLAG:MASTER:所属
+
+;永久同盟需外交lv3解锁
+IF TECHNOLOGY_STATUS:势力:TECHNOLOGY_DIPLOMACY < 3
+	PRINTFORMW 永久同盟提案、需要外交科技《外交官养成》(外交lv3)解锁
+	RETURN 0
+ENDIF
+
+IF CHECK_COUNTRY_RELATION_F(势力, 相手势力) != 3
+	PRINTFORMW 永久同盟提案、只能在现在同盟中的势力间提出
+	;TranslatedMark 永久同盟は、现在同盟中の势力にしか提案することができません
+	RETURN 0
+ENDIF
+
+IF COUNTRY_Protectorate:相手势力 > 1
+	;区分本国/他国附属国(他国附属国的合并入口在外交合并侧)
+	IF COUNTRY_Protectorate_REFERENCE:相手势力:2 == 势力
+		PRINTFORMW 你不能和我国的附属国缔结永久同盟
+		;TranslatedMark 自国の从属国と永久同盟を缔结することはできません
+	ELSE
+		PRINTFORMW 你不能和他国的附属国缔结永久同盟
+		;TranslatedMark 他国の从属国と永久同盟を缔结することはできません
+	ENDIF
+	RETURN 0
+ENDIF
+
+;拥有附属国的国家必然已组成联邦
+;  (INIT_Markgraf/INIT_Colony/INIT_Pupet 结尾都会 INIT_Union(附属国,宗主国) 把宗主国设为联邦发起国)。
+;  若按"对方已在联邦即拒绝",永久同盟永远无法成立 -> 外交合并(前置=永久同盟/关系4)也无法进行。
+;  故只当双方都已有联邦时拒绝(两个联邦无法合并);对方单方有联邦时,我方加入对方的联邦。
+IF IS_TREATY_UNI:势力 == 1 && IS_TREATY_UNI:相手势力 == 1
+	PRINTFORMW 双方都已组成联邦、无法缔结永久同盟
+	;TranslatedMark 互いに既に连邦を形成しているため、永久同盟を缔结することはできません
+	RETURN 0
+ENDIF
+
+IF IS_SP_COUNTRY(相手势力)
+	PRINTFORMW 不可能和这样的人结成伙伴
+	;TranslatedMark こんな连中と手を组むわけにはいきません
+	RETURN 0
+ENDIF
+
+君主 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+相手君主 = GET_COUNTRY_BOSS(相手势力)
+
+PRINTFORMW %ANAME(君主)%对%ANAME(相手君主)%提出了无期限同盟的提案
+;TranslatedMark %ANAME(君主)%は%ANAME(相手君主)%に无期限の同盟を提案した
+
+;好感80以上/内部8000（单轴；旧版另要求厌恶为0）
+IF GET_FAVOR(相手势力, 势力) >= 8000
+	PRINTFORMW %ANAME(相手君主)%决定和%ANAME(君主)%一起统治天下…
+	;TranslatedMark %ANAME(相手君主)%は%ANAME(君主)%と共に天下を统べる决意を固めたようだ…
+	CALL INIT_ALLIANCE(势力, 相手势力, 9999)
+
+	PRINTL
+	SETCOLOR カラー_注意
+	PRINTFORMW 和%ANAME(相手君主)%的无期限同盟成立了
+	;TranslatedMark %ANAME(相手君主)%と无期限の同盟が成立しました
+	RESETCOLOR
+	;对方已有联邦(如其附属国带来的联邦)时,我方加入对方的联邦;
+	;  否则对方加入我方联邦、双方都无联邦时新建联邦。
+	IF IS_TREATY_UNI:相手势力 == 1
+		CALL INIT_Union(CFLAG:MASTER:所属, 相手势力)
+	ELSE
+		CALL INIT_Union(相手势力, CFLAG:MASTER:所属)
+	ENDIF
+	;跳转信仰事件
+	TRYCALL SHOP_LIFE_USERSHOP68_ALLIANCE_INDIFINITE(相手势力)
+;不成立
+ELSE
+	PRINTFORML 但是、%ANAME(相手君主)%拒绝了%ANAME(君主)%的提案
+	;TranslatedMark だが、%ANAME(相手君主)%は%ANAME(君主)%の提案を断った
+	PRINTFORMW 好像是%ANAME(君主)%还没有被对方信任的样子…
+	;TranslatedMark まだ%ANAME(君主)%のことをそこまで信用できないようだ…
+ENDIF
+

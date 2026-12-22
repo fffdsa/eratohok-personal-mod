@@ -1,0 +1,59 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_GET_A_RING_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_GET_A_RING_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_GET_A_RING(对象)
+#DIM 对象
+#DIM 仲间
+PRINTFORML 探索时、发现地面有个闪着光的东西
+PRINTFORML 从土里拣起了一枚闪着光的戒指
+PRINTFORML 是谁掉落在这里的吧
+PRINTL
+CALL ASK_MULTI_JUDGE("寻找失主", 1,"送给同伴", 对象 == MASTER, "私藏", 1, "丢掉", 1)
+SELECTCASE RESULT 
+	CASE 0
+		PRINTFORML 去寻找戒指的失主
+		PRINTFORML 找到了失主
+		PRINTFORML ……平安的把戒指送回了失主手上
+		PRINTFORMW %ANAME(对象)%心满意足的回到了据点
+	CASE 1
+		PRINTFORMW 要当礼物送给谁？
+		CALL SELECT_CHARA_LIST_SLG()
+		仲间 = RESULT
+		IF 仲间 == -1 || 仲间 == 对象
+			PRINTFORMW 哎、果然还是卖掉好了
+			CALL ICPRINT("戒指卖了<2000>金", "L", カラー_注意)
+			;MONEY += 2000
+			CALL ADD_MONEY((2000))
+		ELSE
+			CALL CHARA_ADD_EMOTION(仲间, 2, 150)
+			PRINTFORMW %ANAME(仲间)%收到戒指后感到十分高兴
+			CALL ICPRINT("好感度提高了<150>", "L", カラー_注意)
+		ENDIF
+	CASE 2
+		PRINTFORML 拣到了好东西
+		PRINTFORMW 卖给商店赚点零花钱
+		CALL ICPRINT("戒指卖了<2000>金", "L", カラー_注意)
+		;MONEY += 2000
+		CALL ADD_MONEY((2000))
+	CASE 3
+		PRINTFORML 仔细一看是镶着玻璃的便宜货
+		PRINTFORMW %ANAME(对象)%把戒指丢掉后返回了宫殿
+ENDSELECT
+
+RETURN 1
+

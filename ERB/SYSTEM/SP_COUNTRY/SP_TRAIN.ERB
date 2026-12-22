@@ -1,0 +1,201 @@
+﻿;-------------------------------------------------
+;特殊势力による调教
+;-------------------------------------------------
+@SP_TRAIN(势力)
+#DIM 势力
+#DIM 对象
+#DIM 表示フラグ
+#DIM 势力定数
+#DIMS 势力名
+#DIM 支持率トップ
+
+;(ホフゴブリン扩张パッチ)自势力がホフゴブリンであって、かつ特殊势力であることをやめた场合、ターン终了时の处理を利用して处理を终了
+CALL SET_GOBLIN_Approval_rate
+IF CFLAG:MASTER:所属 == CHANGE_Government_GOBLIN:0 && CHANGE_Government_GOBLIN:1 == 2 && 势力 == CFLAG:MASTER:所属 && IS_COUNTRY(势力)
+	CALL QuriltaiGOBLIN_PublicLavatory_TURNEND
+	CALL QuriltaiGOBLIN_EVENT_TURNEND
+	RETURN
+ENDIF
+
+;(触手势力扩张パッチ)自势力が触手であって、かつ特殊势力であることをやめた场合、ターン终了时の处理を利用して处理を终了
+IF CFLAG:MASTER:所属 == CHANGE_Government_TENTACLE:0 && CHANGE_Government_TENTACLE:1 == 2 && 势力 == CFLAG:MASTER:所属 && IS_COUNTRY(势力)
+	CALL Breeding_AREA_TENTACLE_01_TURNEND
+	CALL Breeding_AREA_TENTACLE_10_absorbent_TURNEND
+	RETURN
+ENDIF
+
+势力定数 = SP_COUNTRY_TO_CONST(势力)
+
+SIF !势力定数
+	RETURN 0
+
+势力名 = %SP_COUNTRY_NAME_ENG:势力定数%
+
+SIF 势力名 == ""
+	RETURN 0
+
+表示フラグ = 0
+
+TRYCCALLFORM %势力名%_DOES_TRAIN
+CATCH
+	RETURN
+ENDCATCH
+
+;(外来人扩张パッチ)自势力が外来人势力である、または外来人と研究协定を缔结しているとき、研究施设を利用して处理を终了
+IF (CFLAG:MASTER:所属 == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_外来人) || IS_RESEARCH_AGREEMENT_WITH_SP:(CFLAG:MASTER:所属)) && 势力 == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_外来人)
+	CALL LaboGAIRAI_TRYexperiment
+	RETURN
+ENDIF
+;(ホフゴブリン扩张パッチ)自势力がホフゴブリンであるとき、ターン终了时の处理を利用して处理を终了
+IF CFLAG:MASTER:所属 == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン) && 势力 == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+	CALL SET_GOBLIN_Approval_rate
+	CALL QuriltaiGOBLIN_PublicLavatory_TURNEND
+	CALL QuriltaiGOBLIN_Predatoriness_TURNEND
+	CALL QuriltaiGOBLIN_EVENT_TURNEND
+	RETURN
+ENDIF
+;(触手势力扩张パッチ)自势力が触手であるとき、ターン终了时の处理を利用して处理を终了
+IF CFLAG:MASTER:所属 == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手) && 势力 == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手)
+	CALL Breeding_AREA_TENTACLE_01_TURNEND
+	CALL Breeding_AREA_TENTACLE_10_absorbent_TURNEND
+	RETURN
+ENDIF
+;(ホフゴブリン扩张パッチ)念のためホフゴブリンが特殊势力であることをやめた场合处理を终了
+SIF 势力 == CHANGE_Government_GOBLIN:0 && CHANGE_Government_GOBLIN:1 == 2
+	RETURN 0
+
+;(触手扩张パッチ)念のため触手が特殊势力であることをやめた场合处理を终了
+SIF 势力 == CHANGE_Government_TENTACLE:0 && CHANGE_Government_TENTACLE:1 == 2
+	RETURN 0
+
+FOR 对象, 0, CHARANUM
+	SIF !IS_TRAIN_BY_SP_COUNTRY(对象, 势力)
+		CONTINUE
+	IF !表示フラグ
+		CALL SINGLE_DRAWLINE("-", カラー_选择不可)
+		RESETCOLOR
+		PRINTFORMW %SP_COUNTRY_NAME:势力定数%调教了被囚禁的各国的士官……
+		PRINTFORML
+		表示フラグ = 1
+	ENDIF
+	;(画像パッチ)
+	; SIF 势力 != GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン) || 势力 != GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手)
+	; 	CALL 画像表示(对象, 2, 5)
+	TRYCALLFORM %势力名%_TRAIN_MSG(对象, GETBIT(TALENT:对象:特殊势力陷落系, 势力定数) || SP_TRAIN_COUNT:对象:势力定数 >= (TRAIN_FALLEN_TERM:2 - (CFLAG:对象:所属 == 势力)))
+	SP_TRAIN_COUNT:对象:势力定数 ++
+
+	IF IS_BETRAY_TO_SP_COUNTRY(对象, 势力)
+		PRINTFORML
+		SETCOLOR カラー_警告
+		TRYCALLFORM %势力名%_FALLEN_MSG(对象)
+		RESETCOLOR
+		SIF CFLAG:对象:所属 != 势力
+			CALL CHANGE_COUNTRY(对象, 势力, 1)
+		SETBIT TALENT:对象:特殊势力陷落系, 势力定数
+		SIF SP_TRAIN_IS_DECREASE_CFLAG(对象, 势力)
+			CALL LOSE_RELATION_TALENT(对象)
+		TRYCALLFORM %势力名%_FALLEN_LEAVE_MARK(对象)
+		SIF 对象 == MASTER
+			CALL PLAYER_FALLEN_TO_SP_COUNTRY(势力)
+		CALL CLOTH_RESET(对象)
+		CALL SET_CLOTH_BY_NAME(对象, 衣装部位_首, "奴隶项圈")
+
+		IF 对象 != MASTER && CFLAG:对象:所属 == CFLAG:MASTER:所属
+			CFLAG:对象:好感度 = MAX(CFLAG:对象:好感度, 500)
+			CFLAG:对象:从属度 = MAX(CFLAG:对象:从属度, 1000)
+			CFLAG:对象:依存度 = MAX(CFLAG:对象:依存度, 500)
+			CFLAG:对象:支配度 = MAX(CFLAG:对象:支配度, 0)
+			TALENT:对象:合意 = 1
+		ENDIF
+	ENDIF
+	PRINTL
+	WAIT
+NEXT
+
+;(ホフゴブリン扩张パッチ)集权性变动
+IF CFLAG:MASTER:所属 != GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン) && 势力 == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン) && CHANGE_Government_GOBLIN:1 == 0
+	IF DAY <= 15
+		SELECTCASE RAND:10
+			CASE 0 TO 1
+				Centralization_power_GOBLIN -= 10
+			CASE 5 TO 9
+				Centralization_power_GOBLIN += 10
+		ENDSELECT
+	ELSE
+		IF Centralization_power_GOBLIN <= 100
+			Centralization_power_GOBLIN -= 10
+		ELSE
+			Centralization_power_GOBLIN += 10
+		ENDIF
+	ENDIF
+	PRINTFORML 哥布林的集权性[ {Centralization_power_GOBLIN} ]
+	PRINTL
+
+	IF Centralization_power_GOBLIN <= 0
+		SETCOLOR カラー_警告
+		PRINTFORML 哥布林宣布他们将会为所有人与妖的自由而战
+		PRINTFORML 虽然不知道有多少是真的，但是至少与幻想乡的存在方式不相容！
+		SETCOLOR カラー_注意
+		PRINTFORMW 哥布林不再是一个特殊势力
+		PRINTL
+		RESETCOLOR
+
+		COUNTRY_EVENT_ID:势力 = 0
+		FOR LOCAL, 0, CHARANUM
+			IF TALENT:LOCAL:特殊势力素质 && CFLAG:LOCAL:所属 == 势力
+				TALENT:LOCAL:特殊势力素质 = 0
+				非特殊ホフゴブリン:LOCAL:0 = 1
+				CALL SKILL_LEARN_BY_NAME(LOCAL, スキル_ジャンル_TROOP, 10102, "在黑旗的指引下前进！")
+				SIF RESULT
+					CALL COLOR_PRINTW(@"%ANAME(LOCAL)%习得了技能＜在黑旗的指引下前进！＞", カラー_注意)
+			ENDIF
+			IF !IS_TOHO_CHARA(LOCAL) && CFLAG:LOCAL:所属 == 势力
+				CALL SKILL_LEARN_BY_NAME(LOCAL, スキル_ジャンル_TROOP, 10102, "在黑旗的指引下前进！")
+				SIF RESULT
+					CALL COLOR_PRINTW(@"%ANAME(LOCAL)%习得了技能＜在黑旗的指引下前进！＞", カラー_注意)
+			ENDIF
+		NEXT
+
+		FOR LOCAL, 0, MAX_COUNTRY
+			IF COUNTRY_Protectorate:LOCAL >= 3 && COUNTRY_Protectorate_REFERENCE:LOCAL:2 == 势力
+				SPECIALIZATION_Protectorate:LOCAL = 3
+			ENDIF
+		NEXT
+
+		CHANGE_Government_GOBLIN:1 = 2
+	ELSEIF Centralization_power_GOBLIN >= 200
+		SETCOLOR カラー_警告
+		PRINTFORML %ANAME(GET_COUNTRY_BOSS(势力))%宣称自己是哥布林的王！
+		PRINTFORMW 哥布林为了统治整个幻想乡而开始了行动……
+		RESETCOLOR
+		CALL SKILL_LEARN_BY_NAME(GET_COUNTRY_BOSS(势力), スキル_ジャンル_TROOP, 10101, "王者的威光")
+		SIF RESULT
+			CALL COLOR_PRINTW(@"%ANAME(GET_COUNTRY_BOSS(势力))%习得了技能＜王者的威光＞", カラー_注意)
+		COUNTRY_SOLDIER:势力 += 50000
+		ゴブリン支持率:(GET_COUNTRY_BOSS(势力)):0 = MAX(150, ゴブリン支持率:(GET_COUNTRY_BOSS(势力)):0)
+		PRINTL
+
+		CHANGE_Government_GOBLIN:1 = 1
+	ENDIF
+ENDIF
+
+;(ホフゴブリン扩张パッチ)AIゴブリンの选挙イベント
+IF CFLAG:MASTER:所属 != GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン) && 势力 == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン) && DAY % 3 == 0 && CHANGE_Government_GOBLIN:1 != 1
+	支持率トップ = -1
+	FOR LOCAL, 0, CHARANUM
+		IF CFLAG:LOCAL:所属 == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン) && LOCAL != MASTER
+			IF 支持率トップ < 0
+				支持率トップ = LOCAL
+			ELSEIF ゴブリン支持率:LOCAL:0 > ゴブリン支持率:支持率トップ:0
+				支持率トップ = LOCAL
+			ENDIF
+		ENDIF
+	NEXT
+	IF 支持率トップ != GET_COUNTRY_BOSS(GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン))
+		LOCAL = GET_COUNTRY_BOSS(GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン))
+		PRINTFORMW 哥布林的首领似乎从%ANAME(LOCAL)%变成了%ANAME(支持率トップ)%的样子……
+		PRINTFORML
+		CALL COUNTRY_CHANGE_BOSS(GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン), GET_ID(支持率トップ), -1)
+	ENDIF
+ENDIF
+

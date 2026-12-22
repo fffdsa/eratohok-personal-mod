@@ -1,0 +1,71 @@
+﻿@KOJO_DAILY_K25_OPERATE_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K25_OPERATE_RATE(对象)
+#DIM 对象
+RETURN 100
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K25_OPERATE_DECISION(对象)
+#DIM 对象
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K25_OPERATE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラから随机に一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K25_OPERATE(对象)
+#DIM 对象
+	PRINTFORMW 米斯蒂娅如常地摆摊，经营着摊档的生意了…
+	;SHOW_IMAGE ai_k25_e2_1
+	CALL SHOW_IMAGE("ai_k25_e2_1", 3200, "left")
+	;SHOW_IMAGE_END
+	SELECTCASE RAND:7
+		CASE 0
+			PRINTFORMW 「是！谢谢光临~♪」
+		CASE 1
+			PRINTFORMW 「欢迎光临~♪」
+		CASE 2
+			PRINTFORMW 「美味浓郁~♪入口即溶~~♪」
+		CASE 3
+			PRINTFORMW 「是！你点的八目鳗到了~」
+		CASE 4
+			PRINTFORMW 「谢谢光临！」
+		CASE 5
+			PRINTFORMW 「把渺小~用狂热去忘掉~♪」
+		CASE 6
+			PRINTFORMW 「是！请慢用~」
+	ENDSELECT
+	SELECTCASE RAND:3
+		CASE 0
+			PRINTFORMW 看来生意相当不错…
+			LOCAL = RAND(5000,7000)
+			CALL ICPRINT(@"收到了报酬<{LOCAL}>金", "L", カラー_注意)
+		CASE 1
+			PRINTFORMW 看来赚到了一定收入…
+			LOCAL = RAND(2000,4000)
+			CALL ICPRINT(@"收到了报酬<{LOCAL}>金", "L", カラー_注意)
+		CASE 2
+			PRINTFORMW 看来今日生意一般…
+			LOCAL = RAND(500,1000)
+			CALL ICPRINT(@"收到了报酬<{LOCAL}>金", "L", カラー_注意)
+	ENDSELECT
+RETURN 1

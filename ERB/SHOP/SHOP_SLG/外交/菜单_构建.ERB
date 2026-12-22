@@ -1,0 +1,35 @@
+﻿;-------------------------------------------------
+; 菜单构建：把 LOCALS:起..止-1 里非空项印成按钮
+; - 按钮号 = 槽号；灰显开关 = LOCAL:(槽+100)，非 0 不可点
+; - 每行 3 个（外交主菜单）或 1 个（外务省子菜单）
+; - 文本宽度固定 18 格，与调用方原排版一致
+;-------------------------------------------------
+
+@MENU_BUILD(起, 止, 每行)
+#DIM 起
+#DIM 止
+#DIM 每行
+#DIM 序
+#DIM 列
+
+列 = 0
+FOR 序, 起, 止
+	IF LOCALS:序 == ""
+		CONTINUE
+	ENDIF
+	IF 每行 == 1
+		PRINTL
+	ELSEIF 列 % 每行 == 0
+		PRINTL
+	ENDIF
+	列 ++
+	PRINT
+	IF LOCAL:(序 + 100)
+		SETCOLOR カラー_选择不可
+		PRINTPLAINFORM {序, 2}[%LOCALS:(序), 18%]
+		RESETCOLOR
+	ELSE
+		PRINTBUTTON @"{序, 2}[%LOCALS:(序), 18%]", 序
+	ENDIF
+NEXT
+RETURN

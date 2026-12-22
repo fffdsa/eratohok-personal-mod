@@ -1,0 +1,1601 @@
+﻿;SLG关数の中でも、特に高速化用の特殊变数
+;状况次第で意图した结果が得られないことも多いため、取り扱いは控えるのが无难
+
+;-------------------------------------------------
+;外交上限计数器（原 A1 关系缓存已删，这里只数新结构的条数）
+;同盟 = 同同盟槽的其他国；停战 = COUNTRY_TRUCE 非 0
+;附庸不计入（与原版一致：从属国不占同盟/停战的额度）
+;上层读取点：SHOP_SLG41_外交、0_关系 的限额判定
+;-------------------------------------------------
+@TMP_REFRESH_TREATY_COUNT
+VARSET COUNTRY_TREATY_NO, 0
+FOR LOCAL:0, 1, MAX_COUNTRY
+	IF !IS_COUNTRY(LOCAL:0) || SOVEREIGN:(LOCAL:0) > 0
+		CONTINUE
+	ENDIF
+	FOR LOCAL:1, 1, MAX_COUNTRY
+		IF !IS_COUNTRY(LOCAL:1) || LOCAL:1 == LOCAL:0 || SOVEREIGN:(LOCAL:1) > 0
+			CONTINUE
+		ENDIF
+		IF COUNTRY_ALLY:(LOCAL:0):(LOCAL:1) != 0
+			COUNTRY_TREATY_NO:(LOCAL:0):0 ++
+		ENDIF
+		IF COUNTRY_TRUCE:(LOCAL:0):(LOCAL:1) != 0
+			COUNTRY_TREATY_NO:(LOCAL:0):1 ++
+		ENDIF
+	NEXT
+NEXT
+RETURN
+
+;-------------------------------------------------
+;外交关系变更后的收尾
+;※同盟/停战已经是自有真值的结构，不需要重建；这里只补旧从属字段
+;-------------------------------------------------
+@INVALIDATE_RELATION_CACHE
+CALL DIPLO_SYNC_VASSAL_ALL
+
+;-------------------------------------------------
+;现在の部队マップを作成する关数
+;-------------------------------------------------
+@TMP_CREATE_UNIT_MAP
+;部队の位置も兵力も变わっていなければ前回作った表をそのまま使う
+;(位置/兵力を书く场所で TMP_MYUNIT_ONCITY_READY = 0 に落としている)
+SIF TMP_MYUNIT_ONCITY_READY
+	RETURN
+VARSET TMP_UNIT_ONCITY_CNT, 0
+VARSET TMP_UNIT_ONCITY_NUM, 0
+VARSET TMP_MYUNIT_ONCITY, 0
+TMP_MYUNIT_ONCITY_READY = 1
+
+FOR LOCAL:0, 1, MAX_COUNTRY
+	IF IS_COUNTRY(LOCAL:0)
+		;单位扫描必须用 MAX_UNIT，禁止硬编码 10/20（历史：漏扫 10~19 号部队）
+		FOR LOCAL:1, 0, MAX_UNIT
+			IF UNIT_SOLDIER:(LOCAL:0):(LOCAL:1) > 0
+				LOCAL:3 = UNIT_POSITION:(LOCAL:0):(LOCAL:1)
+				;自军の部队だけは都市ごとの表に立てておく(IS_STAY_MYUNIT用)
+				IF LOCAL:0 == CFLAG:MASTER:所属 && INRANGE(LOCAL:3, 0, MAX_CITY)
+					TMP_MYUNIT_ONCITY:(LOCAL:3) = 1
+				ENDIF
+				;槽位上限取表实际宽度（MAX_UNIT_ONCITY），随表维度自动适配
+				FOR LOCAL:2, 0, VARSIZE("TMP_UNIT_ONCITY_CNT", 1)
+					IF TMP_UNIT_ONCITY_CNT:(LOCAL:3):(LOCAL:2) == 0
+						TMP_UNIT_ONCITY_CNT:(LOCAL:3):(LOCAL:2) = LOCAL:0
+						TMP_UNIT_ONCITY_NUM:(LOCAL:3):(LOCAL:2) = LOCAL:1
+						BREAK
+					ENDIF
+				NEXT
+			ENDIF
+		NEXT
+	ENDIF
+NEXT
+
+;-------------------------------------------------
+;单位扫描自检：每回合核对存活部队是否都已登记进城上部队表
+;漏登记/漏扫描立刻报警，防止 10~19 号被无视类 bug 静默复发
+;受 debug菜单 20号（AI调试显示 FLAG:121）控制，开启调试时才运行
+;-------------------------------------------------
+@CHECK_UNIT_MAP(势力)
+#DIM 势力
+#DIM 部队
+#DIM 槽位
+#DIM 城市
+#DIM 找到
+
+FOR 部队, 0, MAX_UNIT
+	SIF UNIT_SOLDIER:势力:部队 <= 0
+		CONTINUE
+	城市 = UNIT_POSITION:势力:部队
+	找到 = 0
+		FOR 槽位, 0, VARSIZE("TMP_UNIT_ONCITY_CNT", 1)
+			IF TMP_UNIT_ONCITY_CNT:城市:槽位 == 势力 && TMP_UNIT_ONCITY_NUM:城市:槽位 == 部队
+				找到 = 1
+				BREAK
+			ENDIF
+		NEXT
+	SIF !找到
+		PRINTFORML [单位自检]%ANAME(GET_COUNTRY_BOSS(势力))% {部队 + 1}号部队 位置%GET_CITYNAME(城市)% 未登记进城上部队表！（槽位满或扫描遗漏）
+NEXT
+
+;-------------------------------------------------
+;部队マップをする关数
+;-------------------------------------------------
+@TMP_MODIFY_UNIT_MAP(势力, 部队, 移动元, 移动先 = 0)
+#DIM 势力
+#DIM 部队
+#DIM 移动元
+#DIM 移动先
+#DIM 插入位置
+#DIM 削除位置
+#DIM シフト
+
+SIF 移动元 == 0
+	GOTO DELETE_SKIPPED
+
+FOR 削除位置, 0, VARSIZE("TMP_UNIT_ONCITY_CNT", 1)
+	SIF TMP_UNIT_ONCITY_CNT:移动元:削除位置 != 势力
+		CONTINUE
+	SIF TMP_UNIT_ONCITY_NUM:移动元:削除位置 != 部队
+		CONTINUE
+	;ARRAY系命令が多次元配列に对应してないのほんまクソ
+	;おかげさまでこういうゴミみたいなコードがうまれる
+	FOR シフト, 削除位置, VARSIZE("TMP_UNIT_ONCITY_CNT", 1) - 1
+		TMP_UNIT_ONCITY_CNT:移动元:シフト = TMP_UNIT_ONCITY_CNT:移动元:(シフト + 1)
+		TMP_UNIT_ONCITY_NUM:移动元:シフト = TMP_UNIT_ONCITY_NUM:移动元:(シフト + 1)
+	NEXT
+	BREAK
+NEXT
+
+SIF 削除位置 == VARSIZE("TMP_UNIT_ONCITY_CNT")
+	THROW TMP_MODIFY_UNIT_MAPにて、该当都市に存在しない势力/部队を指定しました
+
+TMP_UNIT_ONCITY_CNT:移动元:(VARSIZE("TMP_UNIT_ONCITY_CNT", 1) - 1) = 0
+TMP_UNIT_ONCITY_NUM:移动元:(VARSIZE("TMP_UNIT_ONCITY_NUM", 1) - 1) = 0
+
+$DELETE_SKIPPED
+
+SIF 移动元 == 0
+	RETURN
+
+FOR 插入位置, 0, VARSIZE("TMP_UNIT_ONCITY_CNT", 1)
+	SIF TMP_UNIT_ONCITY_CNT:移动先:插入位置
+		CONTINUE
+	TMP_UNIT_ONCITY_CNT:移动先:插入位置 = 势力
+	TMP_UNIT_ONCITY_NUM:移动先:插入位置 = 部队
+	BREAK
+NEXT
+
+
+;-------------------------------------------------
+;君主のキャラ番号と略名マップを作成する关数
+;ARG:0 略名を1文字にするフラグ
+;-------------------------------------------------
+@TMP_CREATE_COUNTRY_BOSS_MAP
+VARSET TMP_COUNTRY_BOSS_NUMBER, -1
+VARSET TMP_COUNTRY_BOSS_NAME_SHORT, ""
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF COUNTRY_BOSS:(LOCAL:0) >= 1
+		TMP_COUNTRY_BOSS_NUMBER:(LOCAL:0) = ID_TO_CHARA(COUNTRY_BOSS:(LOCAL:0))
+		SUBSTRING NAME:(TMP_COUNTRY_BOSS_NUMBER:(LOCAL:0)), 0, 2
+		TMP_COUNTRY_BOSS_NAME_SHORT:(LOCAL:0) = %RESULTS:0%
+	ENDIF
+NEXT
+
+;-------------------------------------------------
+;国家同士の邻接关系マップを作成する关数
+;LOCAL 0:起点となる都市 , 1:起点都市侧のCITY_ROUTE参照用カウンタ
+;      2:起点都市に邻接する中继点のCITY_ROUTE参照用カウンタ
+;      5:参照先の都市番号 , 6:起点都市に邻接する中继点に邻接する都市の番号
+;-------------------------------------------------
+@TMP_CREATE_COUNTRY_NEIBORING_MAP
+;邻接关系は都市の所有者/种别が变わるまで不变。每フレーム全都市总当り(约25万回)と
+;IS_ROUTE(约1万回)をやり直さないよう、前回の状态と一致していれば结果を流用する。
+LOCAL:9 = 0
+FOR LOCAL:8, 1, CITY_NUM + 1
+	LOCAL:7 = CITY_OWNER:(LOCAL:8) * 4 + CITY_TYPE:(LOCAL:8)
+	IF LOCAL:7 != TMP_NEIBORING_KEY:(LOCAL:8)
+		LOCAL:9 = 1
+		BREAK
+	ENDIF
+NEXT
+IF !LOCAL:9 && TMP_COUNTRY_NEIBORING_BUILT
+	RETURN
+ENDIF
+FOR LOCAL:8, 1, CITY_NUM + 1
+	TMP_NEIBORING_KEY:(LOCAL:8) = CITY_OWNER:(LOCAL:8) * 4 + CITY_TYPE:(LOCAL:8)
+NEXT
+TMP_COUNTRY_NEIBORING_BUILT = 1
+VARSET TMP_COUNTRY_IS_NEIBORING, 0
+
+;地形(都市の种类と道路)はゲーム中不变なので、到达关系を一度だけ展开しておく
+;以后の再构筑はこの表を引くだけで、IS_ROUTEを呼ばない
+IF TMP_CITY_NEIBOR_STAMP != CITY_NUM
+	VARSET TMP_CITY_NEIBOR_CNT, 0
+	FOR LOCAL:5, 1, CITY_NUM + 1
+		SIF CITY_TYPE:(LOCAL:5) != 0
+			CONTINUE
+		FOR LOCAL:6, 1, CITY_NUM + 1
+			SIF LOCAL:5 == LOCAL:6 || !IS_ROUTE(LOCAL:5, LOCAL:6)
+				CONTINUE
+			TMP_CITY_NEIBOR_LIST:(LOCAL:5):(TMP_CITY_NEIBOR_CNT:(LOCAL:5)) = LOCAL:6
+			TMP_CITY_NEIBOR_CNT:(LOCAL:5) ++
+		NEXT
+	NEXT
+	TMP_CITY_NEIBOR_STAMP = CITY_NUM
+ENDIF
+;FOR LOCAL:0 , 1 , MAX_CITY
+;	SIF CITY_TYPE:(LOCAL:0) != 0 || CITY_OWNER:(LOCAL:0) == 0
+;		CONTINUE
+;	;中继点ではなく无所属都市でもない
+;	FOR LOCAL:1 , 0 , 10
+;		;CITY_ROUTEから邻接している都市を参照
+;		LOCAL:5 = CITY_ROUTE:(LOCAL:0):(LOCAL:1)
+;		;中继点ではなく中立都市でもない
+;		IF CITY_TYPE:(LOCAL:5) == 0 && CITY_OWNER:(LOCAL:5)
+;		;两都市の支配势力が异なる
+;			IF CITY_OWNER:(LOCAL:0) != CITY_OWNER:(LOCAL:5)
+;				;起点侧の势力から见て对象都市の支配势力との邻接フラグだけを立てる
+;				TMP_COUNTRY_IS_NEIBORING:(CITY_OWNER:(LOCAL:0)):(CITY_OWNER:(LOCAL:5)) = 1
+;;					DEBUGPRINTFORML 接续 {LOCAL:0} , {LOCAL:5}
+;			ENDIF
+;		;中继点であれば更にループを展开
+;		ELSEIF CITY_TYPE:(LOCAL:5) == 1
+;			FOR LOCAL:2 , 0 , 10
+;				;CITY_ROUTEから邻接している都市を参照
+;				LOCAL:6 = CITY_ROUTE:(LOCAL:5):(LOCAL:2)
+;				;中继点ではなく中立都市でもない
+;				IF CITY_TYPE:(LOCAL:6) == 0 && CITY_OWNER:(LOCAL:6)
+;				;两都市の支配势力が异なる
+;					IF CITY_OWNER:(LOCAL:0) != CITY_OWNER:(LOCAL:6)
+;						;起点侧の势力から见て对象都市の支配势力との邻接フラグだけを立てる
+;						TMP_COUNTRY_IS_NEIBORING:(CITY_OWNER:(LOCAL:0)):(CITY_OWNER:(LOCAL:6)) = 1
+;;							DEBUGPRINTFORML 中继 {LOCAL:0} , {LOCAL:6}
+;					ENDIF
+;				ENDIF
+;			NEXT
+;		ENDIF
+;	NEXT
+;NEXT
+
+;幻想乡春の都市总当り方式。IS_ROUTEが复数の中继点に对应しだしたらこちらのほうが安全に运用できます
+;变更点は最初に势力别で回すのではなく、别势力でつながっている都市があれば两都市の支配势力を见て处理をする感じです
+;起点となる都市
+FOR LOCAL:0, 1, CITY_NUM + 1
+	;中继点ではなく中立都市でもない
+	SIF CITY_TYPE:(LOCAL:0) != 0 || CITY_OWNER:(LOCAL:0) == 0
+		CONTINUE
+	LOCAL:1 = CITY_OWNER:(LOCAL:0)
+	FOR LOCAL:2, 0, TMP_CITY_NEIBOR_CNT:(LOCAL:0)
+		LOCAL:3 = TMP_CITY_NEIBOR_LIST:(LOCAL:0):(LOCAL:2)
+		SIF CITY_OWNER:(LOCAL:3) == 0 || CITY_OWNER:(LOCAL:3) == LOCAL:1
+			CONTINUE
+		TMP_COUNTRY_IS_NEIBORING:(LOCAL:1):(CITY_OWNER:(LOCAL:3)) = 1
+	NEXT
+NEXT
+
+;-------------------------------------------------
+;包围网による讨伐对象のマップを作成する关数
+;-------------------------------------------------
+@TMP_CREATE_UNION_TARGET_MAP
+VARSET TMP_COUNTRY_UNION_TARGET, -1
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF COUNTRY_BOSS:(LOCAL:0) >= 1
+		TMP_COUNTRY_UNION_TARGET:(LOCAL:0) = GET_UNION_TARGET(LOCAL:0)
+	ENDIF
+NEXT
+
+;-------------------------------------------------
+;ARG:0番の都市上に敌势力部队が存在するかどうかを判定する关数
+;-------------------------------------------------
+@TMP_IS_STAY_ENEMY_UNIT(ARG:0, ARG:1)
+#FUNCTION
+IF ARG:0 <= 0 || ARG:0 >= MAX_CITY
+	RETURNF 0
+ENDIF
+
+FOR LOCAL:0, 1, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL:0) || GET_RELATION(ARG:1, LOCAL:0) != 0
+		CONTINUE
+	FOR LOCAL:1, 0, MAX_UNIT
+		IF UNIT_SOLDIER:(LOCAL:0):(LOCAL:1) > 0 && UNIT_POSITION:(LOCAL:0):(LOCAL:1) == ARG:0
+			RETURNF 1
+		ENDIF
+	NEXT
+NEXT
+RETURNF 0
+
+;-------------------------------------------------
+;士官の部队所属マップを作成する关数(0=フリー、1=游击、2=防卫、-1=その他特殊状态)
+;こちらに条件を追加した场合は、@IS_FREEにも追加すること
+;-------------------------------------------------
+@TMP_CREATE_IS_FREE_MAP
+CVARSET TMP_IS_FREE, 0, 0
+
+;ID→キャラ番号の逆引き表を作り直す
+;守将/部队将の1枠ごとに ID_TO_CHARA を呼ぶと、その中で全キャラ(约190人)の
+;CFLAG:キャラＩＤ を GET_ID 关数呼び出し付きで走查する。表引き1回に置き换える。
+VARSET TMP_ID_KEY, -1
+FOR LOCAL:4, 0, CHARANUM
+	LOCAL:5 = CFLAG:(LOCAL:4):キャラＩＤ
+	SIF LOCAL:5 < 1
+		CONTINUE
+	LOCAL:6 = LOCAL:5 % 4096
+	FOR LOCAL:7, 0, 4096
+		SIF TMP_ID_KEY:(LOCAL:6) == LOCAL:5 || TMP_ID_KEY:(LOCAL:6) < 0
+			BREAK
+		LOCAL:6 = (LOCAL:6 + 1) % 4096
+	NEXT
+	;同じIDが复数いても ID_TO_CHARA と同じく若い番号を残す
+	IF TMP_ID_KEY:(LOCAL:6) < 0
+		TMP_ID_KEY:(LOCAL:6) = LOCAL:5
+		TMP_ID_CHARA:(LOCAL:6) = LOCAL:4
+	ENDIF
+NEXT
+
+FOR LOCAL:0, 0, CHARANUM
+	;CFLAGのチェック
+	IF CFLAG:(LOCAL:0):捕虏先 || CFLAG:(LOCAL:0):特殊状态 || CFLAG:(LOCAL:0):行动不能状态 == 行动不能_子供
+		TMP_IS_FREE:(LOCAL:0):0 = -1
+		CONTINUE
+	;素质チェック
+	ELSEIF TALENT:(LOCAL:0):触手妊娠 || TALENT:(LOCAL:0):Ａ触手妊娠 || TALENT:(LOCAL:0):Ｕ触手妊娠 || IS_ANIMAL(LOCAL:0)
+		TMP_IS_FREE:(LOCAL:0):0 = -1
+		CONTINUE
+	ELSEIF COOLTIME:(LOCAL:0):0
+		TMP_IS_FREE:(LOCAL:0):0 = -1
+	ENDIF
+NEXT
+
+FOR LOCAL:0, 0, MAX_CITY
+	LOCAL:1 = CITY_COMMANDER:(LOCAL:0)
+	LOCAL:2 = LOCAL:1 & 0xFFFF
+	IF LOCAL:2 >= 1
+		LOCAL:3 = TMP_ID_TO_CHARA_FAST(LOCAL:2)
+		IF LOCAL:3 >= 0
+			TMP_IS_FREE:(LOCAL:3):0 = 2
+		ENDIF
+	ENDIF
+	LOCAL:2 = (LOCAL:1 >> 16) & 0xFFFF
+	IF LOCAL:2 >= 1
+		LOCAL:3 = TMP_ID_TO_CHARA_FAST(LOCAL:2)
+		IF LOCAL:3 >= 0
+			TMP_IS_FREE:(LOCAL:3):0 = 2
+		ENDIF
+	ENDIF
+NEXT
+FOR LOCAL:0, 0, MAX_COUNTRY
+	SIF COUNTRY_BOSS:(LOCAL:0) < 1
+		CONTINUE
+	FOR LOCAL:1, 0, MAX_UNIT
+		SIF UNIT_SOLDIER:(LOCAL:0):(LOCAL:1) <= 0
+			CONTINUE
+		LOCAL:2 = UNIT_COMMANDER:(LOCAL:0):(LOCAL:1)
+		FOR LOCAL:3, 0, 3
+			LOCAL:4 = (LOCAL:2 >> (16 * LOCAL:3)) & 0xFFFF
+			IF LOCAL:4 >= 1
+				LOCAL:5 = TMP_ID_TO_CHARA_FAST(LOCAL:4)
+				IF LOCAL:5 >= 0
+					TMP_IS_FREE:(LOCAL:5):0 = 1
+				ENDIF
+			ENDIF
+		NEXT
+	NEXT
+NEXT
+
+;-------------------------------------------------
+;@TMP_CREATE_IS_FREE_MAP が作った逆引き表でIDからキャラ番号を引く
+;-------------------------------------------------
+@TMP_ID_TO_CHARA_FAST(ARG:0)
+#FUNCTION
+IF ARG:0 < 1
+	RETURNF -1
+ENDIF
+LOCAL:0 = ARG:0 % 4096
+FOR LOCAL:1, 0, 4096
+	IF TMP_ID_KEY:(LOCAL:0) == ARG:0
+		RETURNF TMP_ID_CHARA:(LOCAL:0)
+	ENDIF
+	SIF TMP_ID_KEY:(LOCAL:0) < 0
+		RETURNF -1
+	LOCAL:0 = (LOCAL:0 + 1) % 4096
+NEXT
+RETURNF -1
+
+;-------------------------------------------------
+;ARG:0番の势力について、フリーな武将の数を取得する关数
+;直前に TMP_CREATE_IS_FREE_MAP 关数の呼び出しが必要
+;-------------------------------------------------
+@TMP_GET_IS_FREE_NUM(ARG:0)
+#FUNCTION
+#DIM 人数
+VARSET 人数
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):所属 == ARG:0 && TMP_IS_FREE:(LOCAL:0):0 == 0
+		人数 ++
+	ENDIF
+NEXT
+RETURNF 人数
+;-------------------------------------------------
+;ARG:0番の势力について、政治パワーの合计值を返す关数
+;直前に TMP_CREATE_IS_FREE_MAP 关数の呼び出しが必要
+;-------------------------------------------------
+@TMP_GET_POLITICS_POWER(ARG:0)
+#FUNCTION
+LOCAL:1 = 0
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):所属 == ARG:0
+		;-1=捕虏/特殊/行动不能、0=待机、1=部队将、2=守将
+		SIF TMP_IS_FREE:(LOCAL:0):0 == -1
+			CONTINUE
+		IF TMP_IS_FREE:(LOCAL:0):0 == 0
+			;待机中の士官は70%
+			LOCAL:1 += ABL_POWER(ABL:(LOCAL:0):政治, LOCAL:0) * 70 / 100
+		ELSE
+			;部队を率いている/城を守っている士官も政治力を发挥(30%)
+			LOCAL:1 += ABL_POWER(ABL:(LOCAL:0):政治, LOCAL:0) * 30 / 100
+		ENDIF
+	ENDIF
+NEXT
+IF CHECK_BUILDING_FUNCTION_SELECT(-1,ARG:0,建造物_地方政府) > 0
+	FOR LOCAL:0, 0, RESULT:1
+		LOCAL:1 += ABL_POWER(80, -1)
+	NEXT
+ENDIF
+;政治力全域乘区:科技政治lv1-6(键23,累计+5~30%;并合/外交/投资等消费点全受益)
+RETURNF LOCAL:1 * (10000 + GET_BONUS_TOTAL(ARG:0, 效果_政治力)) / 10000
+
+;-------------------------------------------------
+;ARG:0番の势力について、料理パワーの合计值を返す关数
+;直前に TMP_CREATE_IS_FREE_MAP 关数の呼び出しが必要
+;-------------------------------------------------
+@TMP_GET_COOKING_POWER(ARG:0)
+#FUNCTION
+LOCAL:1 = 0
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):所属 == ARG:0 && TMP_IS_FREE:(LOCAL:0):0 == 0
+		LOCAL:1 += ABL_POWER(ABL:(LOCAL:0):料理, LOCAL:0)
+	ENDIF
+NEXT
+RETURNF LOCAL:1
+
+@TMP_CREATE_POLITICS_POWER_MAP
+VARSET TMP_SUM_POLITICS_POWER
+FOR LOCAL:0, 0, CHARANUM
+	SIF TMP_IS_FREE:(LOCAL:0):0 == 0
+		TMP_SUM_POLITICS_POWER:(CFLAG:(LOCAL:0):所属) += ABL_POWER(ABL:(LOCAL:0):政治, LOCAL:0)
+NEXT
+;政治力乘区(键23):按各势力自身科技乘算(与TMP_GET_POLITICS_POWER同步;0号跳过)
+FOR LOCAL:0, 0, MAX_COUNTRY
+	SIF IS_COUNTRY(LOCAL:0)
+		TMP_SUM_POLITICS_POWER:(LOCAL:0) = TMP_SUM_POLITICS_POWER:(LOCAL:0) * (10000 + GET_BONUS_TOTAL(LOCAL:0, 效果_政治力)) / 10000
+NEXT
+
+@TMP_CREATE_COOKING_POWER_MAP
+VARSET TMP_SUM_COOKING_POWER
+FOR LOCAL:0, 0, CHARANUM
+	SIF TMP_IS_FREE:(LOCAL:0):0 == 0
+		TMP_SUM_COOKING_POWER:(CFLAG:(LOCAL:0):所属) += ABL_POWER(ABL:(LOCAL:0):料理, LOCAL:0)
+NEXT
+
+;-------------------------------------------------
+;每回合征兵基准（赠礼·兵力的比例分母）
+;与 @COUNTRY_ADD_SOLDIER 同一公式：政治加权 / 歌唱补正 / 政策 / 征兵效率；只算不加兵
+;改 COUNTRY_ADD_SOLDIER 时同步这里
+;前置：CALL TMP_CREATE_IS_FREE_MAP
+;-------------------------------------------------
+@TMP_CREATE_RECRUIT_BASE_MAP
+VARSET TMP_SUM_RECRUIT_POL
+VARSET TMP_SUM_SINGING_POWER
+VARSET TMP_RECRUIT_BASE
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):所属 > 0 && TMP_IS_FREE:(LOCAL:0):0 == 0
+		TMP_SUM_RECRUIT_POL:(CFLAG:(LOCAL:0):所属) += ABL_POWER((ABL:(LOCAL:0):政治 * 7 + ABL:(LOCAL:0):武斗 * 3) / 10, LOCAL:0)
+		TMP_SUM_SINGING_POWER:(CFLAG:(LOCAL:0):所属) += ABL_POWER(ABL:(LOCAL:0):歌唱, LOCAL:0)
+	ENDIF
+NEXT
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF IS_COUNTRY(LOCAL:0)
+		LOCAL:1 = SQRT(TMP_SUM_RECRUIT_POL:(LOCAL:0)) * 3 / 2 + SQRT(TMP_SUM_SINGING_POWER:(LOCAL:0)) * 5 / 4
+		TMP_RECRUIT_BASE:(LOCAL:0) = GET_SUM_ECONOMY(LOCAL:0) / 100 * (LOCAL:1 + 10) * 5 / 10000
+		SIF COUNTRY_POLICY:(LOCAL:0) == 政策_征兵
+			TMP_RECRUIT_BASE:(LOCAL:0) = TMP_RECRUIT_BASE:(LOCAL:0) * 150 / 100
+		TMP_RECRUIT_BASE:(LOCAL:0) = TMP_RECRUIT_BASE:(LOCAL:0) * (10000 + GET_BONUS_TOTAL(LOCAL:0, 效果_征兵效率)) / 10000
+		SIF TMP_RECRUIT_BASE:(LOCAL:0) < 1
+			TMP_RECRUIT_BASE:(LOCAL:0) = 1
+	ENDIF
+NEXT
+
+@GET_每回合征兵(势力)
+#FUNCTION
+#DIM 势力
+RETURNF MAX(TMP_RECRUIT_BASE:(势力), 1)
+
+
+
+
+
+;-------------------------------------------------
+;●战线の计算についてのメモ
+;-------------------------------------------------
+;	新たに都市Ａを攻略した场合
+;		Ａが敌都市と邻接していれば战线＋1
+;	Ａが邻接する自军の都市について
+;		敌都市と邻接していなければ战线－1
+
+;	都市Ａを夺われた场合
+;		Ａが敌都市と邻接していれば战线－1
+;	Ａが邻接する自军の都市について
+;		敌都市と邻接していなければ战线＋1
+
+;	※敌都市……自军・无所属・Ａ以外の都市
+
+;-------------------------------------------------
+;ARG:0番の势力がARG:1番の都市を获得した场合に增减する战线の数を返す
+;-------------------------------------------------
+@TMP_CHANGE_LINE_ONGET(ARG:0, ARG:1)
+#FUNCTION
+LOCAL:10 = 0
+
+;邻接都市のリストを作成
+LOCAL:9 = 0
+;路线槽位扫描按维度自适应:硬编码 10 装不下 12 条连接的剧本,会越界丢路
+FOR LOCAL:0, 0, VARSIZE("CITY_ROUTE", 1)
+	LOCAL:3 = CITY_ROUTE:(ARG:1):(LOCAL:0)
+	IF LOCAL:3 > 0
+		;都市の场合
+		IF CITY_TYPE:(LOCAL:3) == 0
+			LOCAL:(LOCAL:9 + 20) = LOCAL:3
+			LOCAL:9 ++
+		;中继地点の场合
+		ELSE
+			;もう一段阶ルート探索
+			FOR LOCAL:1, 0, VARSIZE("CITY_ROUTE", 1)
+				LOCAL:4 = CITY_ROUTE:(LOCAL:3):(LOCAL:1)
+				IF LOCAL:4 > 0 && LOCAL:4 != ARG:1
+					LOCAL:(LOCAL:9 + 20) = LOCAL:4
+					LOCAL:9 ++
+				ENDIF
+			NEXT
+		ENDIF
+	ENDIF
+NEXT
+
+;●都市ARG:1が敌都市と邻接していれば战线＋1
+FOR LOCAL:0, 0, LOCAL:9
+	LOCAL:3 = CITY_OWNER:(LOCAL:(LOCAL:0 + 20))
+	;无所属都市は无害なものとみなして、期限付き同盟以下の关系の势力は敌とみなして判定
+	IF LOCAL:3 != 0 && GET_RELATION(ARG:0, LOCAL:3) <= 3
+		;战线を＋1
+		LOCAL:10 ++
+		BREAK
+	ENDIF
+NEXT
+
+;●邻接する自军の都市について、他の敌都市と邻接していなければ战线－1
+FOR LOCAL:0, 0, LOCAL:9
+	LOCAL:3 = LOCAL:(LOCAL:0 + 20)
+	LOCAL:4 = CITY_OWNER:(LOCAL:3)
+	IF LOCAL:4 == ARG:0
+		;邻接する自军の都市１つにつき、战线を－1する
+		LOCAL:10 --
+		FOR LOCAL:1, 0, VARSIZE("CITY_ROUTE", 1)
+			LOCAL:5 = CITY_ROUTE:(LOCAL:3):(LOCAL:1)
+			IF LOCAL:5 > 0 && LOCAL:5 != ARG:1
+				;都市の场合
+				IF CITY_TYPE:(LOCAL:5) == 0
+					LOCAL:6 = CITY_OWNER:(LOCAL:5)
+					IF LOCAL:6 != 0 && GET_RELATION(ARG:0, LOCAL:6) <= 3
+						;他の敌都市と邻接していれば、事前に减らした分をキャンセルするために战线を＋1
+						LOCAL:10 ++
+						BREAK
+					ENDIF
+				;中继地点の场合
+				ELSE
+					LOCAL:11 = 0
+					;もう一段阶ルート探索
+					FOR LOCAL:2, 0, VARSIZE("CITY_ROUTE", 1)
+						LOCAL:6 = CITY_ROUTE:(LOCAL:5):(LOCAL:2)
+						IF LOCAL:6 > 0 && LOCAL:6 != LOCAL:3 && LOCAL:6 != ARG:1
+							LOCAL:7 = CITY_OWNER:(LOCAL:6)
+							IF LOCAL:7 != 0 && GET_RELATION(ARG:0, LOCAL:7) <= 3
+								;他の敌都市と邻接していれば、事前に减らした分をキャンセルするために战线を＋1
+								LOCAL:10 ++
+								LOCAL:11 = 1
+								BREAK
+							ENDIF
+						ENDIF
+					NEXT
+					;二重ループから拔けるためのフラグ管理
+					IF LOCAL:11
+						BREAK
+					ENDIF
+				ENDIF
+			ENDIF
+		NEXT
+	ENDIF
+NEXT
+
+RETURNF LOCAL:10
+
+;-------------------------------------------------
+;ARG:0番の势力がARG:1番の都市を失った场合に增减する战线の数を返す
+;-------------------------------------------------
+@TMP_CHANGE_LINE_ONLOSE(ARG:0, ARG:1)
+#FUNCTION
+LOCAL:10 = 0
+
+;邻接都市のリストを作成
+LOCAL:9 = 0
+;路线槽位扫描按维度自适应:硬编码 10 装不下 12 条连接的剧本,会越界丢路
+FOR LOCAL:0, 0, VARSIZE("CITY_ROUTE", 1)
+	LOCAL:3 = CITY_ROUTE:(ARG:1):(LOCAL:0)
+	IF LOCAL:3 > 0
+		;都市の场合
+		IF CITY_TYPE:(LOCAL:3) == 0
+			LOCAL:(LOCAL:9 + 20) = LOCAL:3
+			LOCAL:9 ++
+		;中继地点の场合
+		ELSE
+			;もう一段阶ルート探索
+			FOR LOCAL:1, 0, VARSIZE("CITY_ROUTE", 1)
+				LOCAL:4 = CITY_ROUTE:(LOCAL:3):(LOCAL:1)
+				IF LOCAL:4 > 0 && LOCAL:4 != ARG:1
+					LOCAL:(LOCAL:9 + 20) = LOCAL:4
+					LOCAL:9 ++
+				ENDIF
+			NEXT
+		ENDIF
+	ENDIF
+NEXT
+
+;●都市ARG:1が敌都市と邻接していれば战线－1
+FOR LOCAL:0, 0, LOCAL:9
+	LOCAL:3 = CITY_OWNER:(LOCAL:(LOCAL:0 + 20))
+	;无所属都市は无害なものとみなして、期限付き同盟以下の关系の势力は敌とみなして判定
+	IF LOCAL:3 != 0 && GET_RELATION(ARG:0, LOCAL:3) <= 3
+		;战线を－1
+		LOCAL:10 --
+		BREAK
+	ENDIF
+NEXT
+
+;●邻接する自军の都市について、他の敌都市と邻接していなければ战线＋1
+FOR LOCAL:0, 0, LOCAL:9
+	LOCAL:3 = LOCAL:(LOCAL:0 + 20)
+	LOCAL:4 = CITY_OWNER:(LOCAL:3)
+	IF LOCAL:4 == ARG:0
+		;邻接する自军の都市１つにつき、战线を＋1する
+		LOCAL:10 ++
+		FOR LOCAL:1, 0, VARSIZE("CITY_ROUTE", 1)
+			LOCAL:5 = CITY_ROUTE:(LOCAL:3):(LOCAL:1)
+			IF LOCAL:5 > 0 && LOCAL:5 != ARG:1
+				;都市の场合
+				IF CITY_TYPE:(LOCAL:5) == 0
+					LOCAL:6 = CITY_OWNER:(LOCAL:5)
+					IF LOCAL:6 != 0 && GET_RELATION(ARG:0, LOCAL:6) <= 3
+						;他の敌都市と邻接していれば、事前に减らした分をキャンセルするために战线を－1
+						LOCAL:10 --
+						BREAK
+					ENDIF
+				;中继地点の场合
+				ELSE
+					LOCAL:11 = 0
+					;もう一段阶ルート探索
+					FOR LOCAL:2, 0, VARSIZE("CITY_ROUTE", 1)
+						LOCAL:6 = CITY_ROUTE:(LOCAL:5):(LOCAL:2)
+						IF LOCAL:6 > 0 && LOCAL:6 != LOCAL:3 && LOCAL:6 != ARG:1
+							LOCAL:7 = CITY_OWNER:(LOCAL:6)
+							IF LOCAL:7 != 0 && GET_RELATION(ARG:0, LOCAL:7) <= 3
+								;他の敌都市と邻接していれば、事前に减らした分をキャンセルするために战线を－1
+								LOCAL:10 --
+								LOCAL:11 = 1
+								BREAK
+							ENDIF
+						ENDIF
+					NEXT
+					;二重ループから拔けるためのフラグ管理
+					IF LOCAL:11
+						BREAK
+					ENDIF
+				ENDIF
+			ENDIF
+		NEXT
+	ENDIF
+NEXT
+
+RETURNF LOCAL:10
+
+;-----------------------------
+;势力の星评价を用意
+;-----------------------------
+@TMP_PREPARE_COUNTRY_STARS()
+#DIM 士官数, MAX_COUNTRY
+#DIM 都市数, MAX_COUNTRY
+#DIM 能力值, MAX_COUNTRY
+#DIM 经济值, MAX_COUNTRY
+#DIM 防卫值, MAX_COUNTRY
+#DIM 兵力值, MAX_COUNTRY
+#DIM 合计ポイント, MAX_COUNTRY
+#DIM 势力数
+;有效势力の实番号リスト(ランキングの走查を势力数ぶんに缩める)
+#DIM 势力番号, MAX_COUNTRY
+VARSET 士官数, __INT_MIN__
+VARSET 都市数, __INT_MIN__
+VARSET 能力值, __INT_MIN__
+VARSET 经济值, __INT_MIN__
+VARSET 防卫值, __INT_MIN__
+VARSET 兵力值, __INT_MIN__
+VARSET 合计ポイント, __INT_MAX__
+VARSET 势力数, 0
+VARSET TMP_COUNTRY_STARS, 0
+;---ランキング用TMP_COUNTRY_STARS数准备シーケンス---
+;值合计用意
+;旧实装は势力ごとに「都市全域(经济/防卫/都市数)」と「角色全员(士官数/高星者)」を
+;丸ごと再走查していて、势力数×都市数/角色数 の二重ループになっていた。
+;どの势力も同じテーブルを见ているだけなので、各テーブルを1回だけ走查して集计する。
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL)
+		CONTINUE
+	士官数:LOCAL = 0
+	都市数:LOCAL = 0
+	能力值:LOCAL = 0
+	经济值:LOCAL = 0
+	防卫值:LOCAL = 0
+	;总兵力=国家直辖兵+都市守备兵+全部队(旧GET_SUM_SOLDIERと同じ口径)
+	兵力值:LOCAL = COUNTRY_SOLDIER:LOCAL
+	FOR LOCAL:1, 0, MAX_UNIT
+		兵力值:LOCAL += MAX(0, UNIT_SOLDIER:LOCAL:(LOCAL:1))
+	NEXT
+	合计ポイント:LOCAL = 0
+	势力番号:势力数 = LOCAL
+	势力数 ++
+NEXT
+
+;都市テーブル1回走查(旧:GET_SUM_ECONOMY/GET_SUM_GUARD/GET_OWN_CITY を势力数ぶん呼ぶ)
+FOR LOCAL, 0, MAX_CITY
+	LOCAL:1 = CITY_OWNER:LOCAL
+	SIF !INRANGE(LOCAL:1, 0, MAX_COUNTRY - 1)
+		CONTINUE
+	SIF COUNTRY_BOSS:(LOCAL:1) < 1
+		CONTINUE
+	经济值:(LOCAL:1) += CITY_ECONOMY:LOCAL
+	防卫值:(LOCAL:1) += CITY_GUARD:LOCAL
+	兵力值:(LOCAL:1) += CITY_SOLDIER:LOCAL
+	;都市数は旧GET_OWN_CITYに合わせて1..CITY_NUMのみ数える
+	IF LOCAL >= 1 && LOCAL <= CITY_NUM
+		都市数:(LOCAL:1) ++
+	ENDIF
+NEXT
+
+;角色テーブル1回走查(旧:势力ごとにCHARANUM件を走查)
+FOR LOCAL, 0, CHARANUM
+	LOCAL:1 = CFLAG:LOCAL:所属
+	SIF !INRANGE(LOCAL:1, 0, MAX_COUNTRY - 1)
+		CONTINUE
+	SIF COUNTRY_BOSS:(LOCAL:1) < 1
+		CONTINUE
+	;士官数は旧实装どおり死亡者も数える
+	士官数:(LOCAL:1) ++
+	;死亡者已可挂高星,此计数须排除死亡,否则虚增精英人数
+	SIF CFLAG:LOCAL:特殊状态 == 特殊状态_死亡
+		CONTINUE
+	SIF TMP_CHARA_STARS:LOCAL >= 7
+		能力值:(LOCAL:1) ++
+NEXT
+
+;ポイント用意　各分野の顺位の值の合计なので、小さい方がよい
+;倍率が1より小さければ大势に影响を与えない分野、大きければ与える分野
+;重み:经济×2 > 都市×3/2 = 兵力×3/2 > 能力×1 > 士官÷2 > 防卫÷4
+;旧实装は MAXARRAY+FINDELEMENT で96枠を每回走查していた(分野数×势力数の二重走查)。
+;有效势力リストだけを见て最大值を选ぶ(同值は小さい番号が先=旧实装と同顺)
+FOR LOCAL, 0, 势力数
+	LOCAL:1 = 势力番号:0
+	FOR LOCAL:2, 1, 势力数
+		LOCAL:3 = 势力番号:(LOCAL:2)
+		IF 士官数:(LOCAL:3) > 士官数:(LOCAL:1)
+			LOCAL:1 = LOCAL:3
+		ENDIF
+	NEXT
+	士官数:(LOCAL:1) = __INT_MIN__
+	合计ポイント:(LOCAL:1) += LOCAL / 2
+
+	LOCAL:1 = 势力番号:0
+	FOR LOCAL:2, 1, 势力数
+		LOCAL:3 = 势力番号:(LOCAL:2)
+		IF 都市数:(LOCAL:3) > 都市数:(LOCAL:1)
+			LOCAL:1 = LOCAL:3
+		ENDIF
+	NEXT
+	都市数:(LOCAL:1) = __INT_MIN__
+	合计ポイント:(LOCAL:1) += LOCAL * 3 / 2
+
+	LOCAL:1 = 势力番号:0
+	FOR LOCAL:2, 1, 势力数
+		LOCAL:3 = 势力番号:(LOCAL:2)
+		IF 能力值:(LOCAL:3) > 能力值:(LOCAL:1)
+			LOCAL:1 = LOCAL:3
+		ENDIF
+	NEXT
+	能力值:(LOCAL:1) = __INT_MIN__
+	合计ポイント:(LOCAL:1) += LOCAL
+
+	LOCAL:1 = 势力番号:0
+	FOR LOCAL:2, 1, 势力数
+		LOCAL:3 = 势力番号:(LOCAL:2)
+		IF 经济值:(LOCAL:3) > 经济值:(LOCAL:1)
+			LOCAL:1 = LOCAL:3
+		ENDIF
+	NEXT
+	经济值:(LOCAL:1) = __INT_MIN__
+	合计ポイント:(LOCAL:1) += LOCAL * 2
+
+	LOCAL:1 = 势力番号:0
+	FOR LOCAL:2, 1, 势力数
+		LOCAL:3 = 势力番号:(LOCAL:2)
+		IF 防卫值:(LOCAL:3) > 防卫值:(LOCAL:1)
+			LOCAL:1 = LOCAL:3
+		ENDIF
+	NEXT
+	防卫值:(LOCAL:1) = __INT_MIN__
+	合计ポイント:(LOCAL:1) += LOCAL / 4
+
+	LOCAL:1 = 势力番号:0
+	FOR LOCAL:2, 1, 势力数
+		LOCAL:3 = 势力番号:(LOCAL:2)
+		IF 兵力值:(LOCAL:3) > 兵力值:(LOCAL:1)
+			LOCAL:1 = LOCAL:3
+		ENDIF
+	NEXT
+	兵力值:(LOCAL:1) = __INT_MIN__
+	合计ポイント:(LOCAL:1) += LOCAL * 3 / 2
+NEXT
+
+;TMP_COUNTRY_STARSの数
+LOCAL:2 = 5
+;このTMP_COUNTRY_STARS数でのTMP_COUNTRY_STARS付与回数
+LOCAL:3 = 0
+
+;TMP_COUNTRY_STARSを付与
+FOR LOCAL, 0, 势力数
+	LOCAL:1 = 势力番号:0
+	FOR LOCAL:4, 1, 势力数
+		LOCAL:5 = 势力番号:(LOCAL:4)
+		IF 合计ポイント:(LOCAL:5) < 合计ポイント:(LOCAL:1)
+			LOCAL:1 = LOCAL:5
+		ENDIF
+	NEXT
+	合计ポイント:(LOCAL:1) = __INT_MAX__
+	TMP_COUNTRY_STARS:(LOCAL:1) = LOCAL:2
+	LOCAL:3 ++
+	IF LOCAL:2 <= 势力数 % 5
+		IF 势力数 / 5 + 1 <= LOCAL:3
+			LOCAL:3 = 0
+			LOCAL:2 --
+		ENDIF
+	ELSE
+		IF 势力数 / 5 <= LOCAL:3
+			LOCAL:3 = 0
+			LOCAL:2 --
+		ENDIF
+	ENDIF
+	;そのTMP_COUNTRY_STARS数でTMP_COUNTRY_STARSを与えた回数が势力数の1/5より大きい、ないしそのTMP_COUNTRY_STARS数が总数の5で割ったあまりなら继续
+NEXT
+
+
+
+;-----------------------------
+;星评价を表示
+;TMP_CREATE_STARS_MAPとセット
+;-----------------------------
+@TMP_PRINT_COUNTRY_STARS(势力番号)
+#DIM 势力番号
+SELECTCASE TMP_COUNTRY_STARS:势力番号
+	CASE 5
+		LOCAL:1 = カラー_ピンク
+	CASE 4
+		LOCAL:1 = カラー_オレンジ
+	CASE 3
+		LOCAL:1 = カラー_绿
+	CASE 2
+		LOCAL:1 = カラー_シアン
+	CASE 1
+		LOCAL:1 = カラー_灰色
+	CASEELSE
+		LOCAL:1 = 0X000000
+ENDSELECT
+FOR LOCAL, 0, 5
+	IF LOCAL < TMP_COUNTRY_STARS:势力番号
+		CALL COLOR_PRINT("★", LOCAL:1)
+	ELSE
+		PRINT ☆
+	ENDIF
+NEXT
+
+;-----------------------------
+;整帧绘制用:上次结果仍有效就不重算
+;据点/战略每次点击都会整帧重画,不缓存就是每帧白算约175万步
+;无效化:行动开始(START_TRAIN_COMMON)、技能习得/遗忘、换期(DAY)→由能力值指纹缩小到实际变化者
+;-----------------------------
+@TMP_PREPARE_CHARA_STARS_CACHED
+SIF TMP_CHARA_STARS_CACHED && TMP_CHARA_STARS_STAMP:0 == CHARANUM && TMP_CHARA_STARS_STAMP:1 == DAY
+	RETURN
+CALL TMP_PREPARE_CHARA_STARS(0)
+
+;-----------------------------
+;キャラの星评价を用意
+;百分位口径不变,只修健壮性
+;  1) 统计池=有效角色(IS_APPEAR 且 非死亡)。未登场/死亡不进池、不占桶,
+;     但其自身仍按同一口径"照常评定"。原实现把死亡者点数强制置0,
+;     于是死亡者长期霸占最低星档,把活人整体抬升(虚高)
+;  2) 开头 VARSET TMP_CHARA_STARS,0:未被本次覆盖的下标=干净空值0,
+;     不再继承上一位被删角色的残留星(消除"新生儿评十星"的直接成因)
+;  3) 分桶见函数末尾:按"累计人数查表",与角色下标无关
+;-----------------------------
+@TMP_PREPARE_CHARA_STARS(FULL = 1)
+#DIM FULL
+#DIM 合计ポイント, MAX_CHARA_NUM
+;星分数上限:计分实际上界约2690(七项能力2150+字母等级奖励90+技能450),取4096留余量
+#DIM CONST 星分数上限 = 4096
+#DIM 度数, 4096
+#DIM 累积, 4096
+#DIM 有效数
+#DIM 累计
+#DIM 上位数
+;档位:星 n 及以上档的"从上往下累计人数"上限(每档至少 1 人)
+#DIM 档位, 11
+#DIM 能力 = GETNUM(ABL, "武斗"), GETNUM(ABL, "防卫"), GETNUM(ABL, "知略"), GETNUM(ABL, "政治"), GETNUM(ABL, "妖术"), GETNUM(ABL, "料理"), GETNUM(ABL, "歌唱")
+;初回/角色增减/FULL指定なら全员作り直す。それ以外は污れた人だけ
+;污れ印が付いていない人も、七项能力の指纹と照合して变化があれば拾う
+IF !TMP_CHARA_STARS_BUILT || TMP_CHARA_STARS_STAMP:0 != CHARANUM || FULL
+	VARSET TMP_CHARA_STARS_DIRTY, 1
+	TMP_CHARA_STARS_BUILT = 1
+ELSE
+	;换期などの静的な变化を拾う(行动分は行动开始时に既に印が付いている)
+	FOR LOCAL, 0, CHARANUM
+		SIF TMP_CHARA_STARS_DIRTY:LOCAL
+			CONTINUE
+		FOR LOCAL:1, 0, VARSIZE("能力")
+			SIF ABL:LOCAL:(能力:(LOCAL:1)) != TMP_CHARA_STARS_ABL:(LOCAL):(LOCAL:1)
+				TMP_CHARA_STARS_DIRTY:LOCAL = 1
+		NEXT
+	NEXT
+ENDIF
+VARSET 合计ポイント, 0
+VARSET TMP_CHARA_STARS, 0
+
+;值合计用意(污れていない人は前回の分数をそのまま使う)
+FOR LOCAL, 0, CHARANUM
+	SIF !TMP_CHARA_STARS_DIRTY:LOCAL
+		CONTINUE
+	合计ポイント:LOCAL = 0
+	合计ポイント:LOCAL += ABL:LOCAL:武斗
+	合计ポイント:LOCAL += ABL:LOCAL:防卫
+	合计ポイント:LOCAL += ABL:LOCAL:知略
+	合计ポイント:LOCAL += ABL:LOCAL:政治
+	合计ポイント:LOCAL += ABL:LOCAL:妖术 * 3 / 2
+	合计ポイント:LOCAL += MAX(ABL:LOCAL:料理 - 50, 0)
+	合计ポイント:LOCAL += MAX(ABL:LOCAL:歌唱 - 50, 0)
+	FOR LOCAL:1, 0, VARSIZE("能力")
+		SELECTCASE 能力:(LOCAL:1)
+			CASE GETNUM(ABL, "武斗"), GETNUM(ABL, "防卫"), GETNUM(ABL, "知略"), GETNUM(ABL, "政治")
+				SELECTCASE ALPHABET_RANK(ABL:LOCAL:(能力:(LOCAL:1)), 0)
+					CASE "S"
+						合计ポイント:LOCAL += 15
+					CASE "A"
+						合计ポイント:LOCAL += 10
+					CASE "B"
+						合计ポイント:LOCAL += 5
+				ENDSELECT
+			CASE GETNUM(ABL, "妖术")
+				SELECTCASE ALPHABET_RANK(ABL:LOCAL:(能力:(LOCAL:1)), 1)
+					CASE "S"
+						合计ポイント:LOCAL += 30
+					CASE "A"
+						合计ポイント:LOCAL += 25
+					CASE "B"
+						合计ポイント:LOCAL += 20
+					CASE "C"
+						合计ポイント:LOCAL += 15
+					CASE "D"
+						合计ポイント:LOCAL += 10
+					CASE "E"
+						合计ポイント:LOCAL += 5
+				ENDSELECT
+			CASE GETNUM(ABL, "料理"), GETNUM(ABL, "歌唱")
+				;料理/歌唱上限300,拿分类2=ランク_部队(阈值5000~80000)查恒不命中,是死代码;
+				;  这里用分类0=ランク_ＳＬＧ,与四大能力同尺度
+				SELECTCASE ALPHABET_RANK(ABL:LOCAL:(能力:(LOCAL:1)), 0)
+					CASE "S"
+						合计ポイント:LOCAL += 20
+					CASE "A"
+						合计ポイント:LOCAL += 15
+					CASE "B"
+						合计ポイント:LOCAL += 10
+					CASE "C"
+						合计ポイント:LOCAL += 5
+				ENDSELECT
+		ENDSELECT
+	NEXT
+	FOR LOCAL:1, 0, SKILL_GENRE_NUM
+		FOR LOCAL:2, 0, MAX_SKILL_SLOT
+			LOCALS = SKILL_{SKILL_NO_SLOT:(LOCAL):(LOCAL:1):(LOCAL:2)}_%SKILL_GENRE_ENG:(LOCAL:1)%_{SKILL_ID_SLOT:(LOCAL):(LOCAL:1):(LOCAL:2)}
+			TRYCCALLFORM %LOCALS%_EXIST
+				CALLFORM %LOCALS%_LEVEL
+				SELECTCASE RESULT
+					CASE 2
+						合计ポイント:LOCAL += 3
+					CASE 3
+						合计ポイント:LOCAL += 7
+					CASE 4
+						合计ポイント:LOCAL += 10
+					CASE 5
+						合计ポイント:LOCAL += 15
+				ENDSELECT
+			CATCH
+			ENDCATCH
+		NEXT
+	NEXT
+	;算好的人把分数存起来(分桶阶段只读这张表)
+	TMP_CHARA_STARS_POINT:LOCAL = 合计ポイント:LOCAL
+	;同时に能力值の指纹も保存(次回の变化検测基准)
+	FOR LOCAL:1, 0, VARSIZE("能力")
+		TMP_CHARA_STARS_ABL:(LOCAL):(LOCAL:1) = ABL:LOCAL:(能力:(LOCAL:1))
+	NEXT
+NEXT
+
+
+
+;作り直し终わったので污れを落とす
+VARSET TMP_CHARA_STARS_DIRTY, 0
+
+;-----------------------------
+;星の分桶
+;  1) 统计池=有效角色(IS_APPEAR 且 非死亡),未登场/死亡不进池、不占桶
+;  2) 前缀和求"比我分数低的有效角色数"
+;  3) 星 = 按"从上往下的累计人数"查档位表,档宽见下方(金字塔档宽)
+;     同分同星、与角色下标无关
+;-----------------------------
+VARSET 度数, 0
+有效数 = 0
+FOR LOCAL, 0, CHARANUM
+	SIF CFLAG:LOCAL:特殊状态 == 特殊状态_死亡
+		CONTINUE
+	SIF !IS_APPEAR(LOCAL)
+		CONTINUE
+	有效数 ++
+	度数:(MIN(TMP_CHARA_STARS_POINT:LOCAL, 星分数上限 - 1)) ++
+NEXT
+
+累计 = 0
+FOR LOCAL, 0, 星分数上限
+	累计 += 度数:LOCAL
+	累积:LOCAL = 累计
+NEXT
+
+;档位:星 n 及以上档的"从上往下累计人数"上限,每档至少 1 人(池子小也不空档)
+;  改比例只改下面这几行的分子(百分比);全部改小则高档变窄、低档变宽
+档位:10 = MAX(有效数 * 10 / 100, 1)
+档位:9 = 档位:10 + MAX(有效数 * 10 / 100, 1)
+档位:8 = 档位:9 + MAX(有效数 * 10 / 100, 1)
+档位:7 = 档位:8 + MAX(有效数 * 10 / 100, 1)
+档位:6 = 档位:7 + MAX(有效数 * 10 / 100, 1)
+档位:5 = 档位:6 + MAX(有效数 * 10 / 100, 1)
+档位:4 = 档位:5 + MAX(有效数 * 10 / 100, 1)
+档位:3 = 档位:4 + MAX(有效数 * 10 / 100, 1)
+档位:2 = 档位:3 + MAX(有效数 * 10 / 100, 1)
+
+FOR LOCAL, 0, CHARANUM
+	;上位数 = 分数"严格高于"我的有效角色数(同分既不算高也不算低 → 同分同星)
+	上位数 = 有效数 - 累积:(MIN(TMP_CHARA_STARS_POINT:LOCAL, 星分数上限 - 1))
+	IF 有效数 < 10
+		;池子不足 10 人:按名次给 1~有效数,不套档宽(与旧行为一致)
+		TMP_CHARA_STARS:LOCAL = LIMIT(有效数 - 上位数, 1, 10)
+	ELSE
+		SELECTCASE 上位数
+			CASE IS < 档位:10
+				TMP_CHARA_STARS:LOCAL = 10
+			CASE IS < 档位:9
+				TMP_CHARA_STARS:LOCAL = 9
+			CASE IS < 档位:8
+				TMP_CHARA_STARS:LOCAL = 8
+			CASE IS < 档位:7
+				TMP_CHARA_STARS:LOCAL = 7
+			CASE IS < 档位:6
+				TMP_CHARA_STARS:LOCAL = 6
+			CASE IS < 档位:5
+				TMP_CHARA_STARS:LOCAL = 5
+			CASE IS < 档位:4
+				TMP_CHARA_STARS:LOCAL = 4
+			CASE IS < 档位:3
+				TMP_CHARA_STARS:LOCAL = 3
+			CASE IS < 档位:2
+				TMP_CHARA_STARS:LOCAL = 2
+			CASEELSE
+				TMP_CHARA_STARS:LOCAL = 1
+		ENDSELECT
+		ENDIF
+NEXT
+
+;计算完了:キャッシュ识别子を更新
+TMP_CHARA_STARS_STAMP:0 = CHARANUM
+TMP_CHARA_STARS_STAMP:1 = DAY
+TMP_CHARA_STARS_CACHED = 1
+
+;-----------------------------
+;キャラの星评价を表示
+;TMP_CREATE_STARS_MAPとセット
+;-----------------------------
+@TMP_PRINT_CHARA_STARS(对象)
+#DIM 对象
+FOR LOCAL, 0, 10
+	IF LOCAL < TMP_CHARA_STARS:对象
+		CALL COLOR_PRINT("★", GET_CHARA_STARS_COLOR(对象))
+	ELSE
+		PRINT ☆
+	ENDIF
+NEXT
+;-----------------------------
+;キャラの星评价をシンプルに表示
+;-----------------------------
+@TMP_PRINT_CHARA_STARS_NUM(对象)
+#DIM 对象
+CALL COLOR_PRINT(@"★{TMP_CHARA_STARS:对象, 2, RIGHT}", GET_CHARA_STARS_COLOR(对象))
+
+;-----------------------------
+;キャラの星评价用の色を取得
+;-----------------------------
+@GET_CHARA_STARS_COLOR(对象)
+#FUNCTION
+#DIM 对象
+SELECTCASE TMP_CHARA_STARS:对象
+	CASE 1
+		RETURNF カラー_灰色
+	CASE 2
+		RETURNF カラー_明灰色
+	CASE 3
+		RETURNF カラー_青
+	CASE 4
+		RETURNF カラー_シアン
+	CASE 5
+		RETURNF カラー_绿
+	CASE 6
+		RETURNF カラー_黄
+	CASE 7
+		RETURNF カラー_オレンジ
+	CASE 8
+		RETURNF カラー_赤
+	CASE 9
+		RETURNF カラー_ピンク
+	CASE 10
+		RETURNF カラー_パ紫
+ENDSELECT
+RETURNF 0x000000
+
+;-----------------------------
+;ある都市が各势力の都市と接续しているかのマップを作成
+;-----------------------------
+@TMP_CREATE_CONNECTION_MAP
+VARSET TMP_CONNECTED_TO_US, 0
+VARSET TMP_CONNECTED_TO_US_ONLY, 0
+VARSET TMP_CONNECTED_TO_ENEMY, 0
+
+FOR LOCAL, 0, MAX_COUNTRY
+	;自势力との接续を确认
+	FOR LOCAL:1, 0, MAX_CITY
+		IF CITY_OWNER:(LOCAL:1) == LOCAL
+			TMP_CONNECTED_TO_US:(LOCAL):(LOCAL:1) = 1
+			CONTINUE
+		ENDIF
+;路线槽位扫描按维度自适应:硬编码 10 装不下 12 条连接的剧本,会越界丢路
+		FOR LOCAL:2, 0, VARSIZE("CITY_ROUTE", 1)
+			SIF CITY_ROUTE:(LOCAL:1):(LOCAL:2) < 1
+				BREAK
+			IF CITY_TYPE:(CITY_ROUTE:(LOCAL:1):(LOCAL:2)) == 1
+				FOR LOCAL:3, 0, VARSIZE("CITY_ROUTE", 1)
+					SIF CITY_ROUTE:(CITY_ROUTE:(LOCAL:1):(LOCAL:2)):(LOCAL:3) < 1
+						BREAK
+					SIF CITY_ROUTE:(CITY_ROUTE:(LOCAL:1):(LOCAL:2)):(LOCAL:3) == CITY_ROUTE:(LOCAL:1):(LOCAL:2)
+						CONTINUE
+					IF CITY_OWNER:(CITY_ROUTE:(CITY_ROUTE:(LOCAL:1):(LOCAL:2)):(LOCAL:3)) == LOCAL
+						TMP_CONNECTED_TO_US:(LOCAL):(LOCAL:1) = 1
+						BREAK
+					ENDIF
+				NEXT
+			ENDIF
+			SIF CITY_OWNER:(CITY_ROUTE:(LOCAL:1):(LOCAL:2)) == LOCAL
+				TMP_CONNECTED_TO_US:(LOCAL):(LOCAL:1) = 1
+			SIF TMP_CONNECTED_TO_US:(LOCAL):(LOCAL:1)
+				BREAK
+		NEXT
+	NEXT
+
+	;敌との接续を确认
+	FOR LOCAL:1, 0, MAX_CITY
+		SIF CITY_OWNER:(LOCAL:1) != LOCAL
+			CONTINUE
+		FOR LOCAL:2, 0, VARSIZE("CITY_ROUTE", 1)
+			SIF CITY_ROUTE:(LOCAL:1):(LOCAL:2) < 1
+				BREAK
+			IF CITY_TYPE:(CITY_ROUTE:(LOCAL:1):(LOCAL:2)) == 1
+				FOR LOCAL:3, 0, VARSIZE("CITY_ROUTE", 1)
+					SIF CITY_ROUTE:(CITY_ROUTE:(LOCAL:1):(LOCAL:2)):(LOCAL:3) < 1
+						BREAK
+					SIF CITY_ROUTE:(CITY_ROUTE:(LOCAL:1):(LOCAL:2)):(LOCAL:3) == CITY_ROUTE:(LOCAL:1):(LOCAL:2)
+						CONTINUE
+					IF GET_RELATION(LOCAL, CITY_OWNER:(CITY_ROUTE:(CITY_ROUTE:(LOCAL:1):(LOCAL:2)):(LOCAL:3))) == 0 && IS_COUNTRY(CITY_OWNER:(CITY_ROUTE:(CITY_ROUTE:(LOCAL:1):(LOCAL:2)):(LOCAL:3)))
+						TMP_CONNECTED_TO_ENEMY:(LOCAL):(LOCAL:1) = 1
+						BREAK
+					ENDIF
+				NEXT
+			ELSE
+				TMP_CONNECTED_TO_ENEMY:LOCAL:(LOCAL:1) = (GET_RELATION(LOCAL, CITY_OWNER:(LOCAL:1)) == 0 && IS_COUNTRY(CITY_OWNER:(LOCAL:1)))
+			ENDIF
+		NEXT
+	NEXT
+
+	;自势力とのみつながっているかを确认
+	FOR LOCAL:1, 0, MAX_CITY
+		;そもそも自势力都市と系がっていない场合、および都市所有者が自分でない场合は驮目
+		SIF !TMP_CONNECTED_TO_US:(LOCAL):(LOCAL:1)
+			CONTINUE
+		SIF CITY_OWNER:(LOCAL:1) != LOCAL
+			CONTINUE
+		FOR LOCAL:2, 0, VARSIZE("CITY_ROUTE", 1)
+			LOCAL:4 = 0
+			SIF CITY_ROUTE:(LOCAL:1):(LOCAL:2) < 1
+				BREAK
+			IF CITY_TYPE:(CITY_ROUTE:(LOCAL:1):(LOCAL:2)) == 1
+				FOR LOCAL:3, 0, VARSIZE("CITY_ROUTE", 1)
+					SIF CITY_ROUTE:(CITY_ROUTE:(LOCAL:1):(LOCAL:2)):(LOCAL:3) < 1
+						CONTINUE
+					SIF CITY_ROUTE:(CITY_ROUTE:(LOCAL:1):(LOCAL:2)):(LOCAL:3) == CITY_ROUTE:(LOCAL:1):(LOCAL:2)
+						CONTINUE
+					IF CITY_OWNER:(CITY_ROUTE:(CITY_ROUTE:(LOCAL:1):(LOCAL:2)):(LOCAL:3)) != LOCAL
+						LOCAL:4 = 1
+						BREAK
+					ENDIF
+				NEXT
+			ENDIF
+			SIF CITY_TYPE:(CITY_ROUTE:(LOCAL:1):(LOCAL:2)) != 1 && CITY_OWNER:(CITY_ROUTE:(LOCAL:1):(LOCAL:2)) != LOCAL
+				LOCAL:4 = 1
+			SIF LOCAL:4
+				BREAK
+		NEXT
+		SIF !LOCAL:4
+			TMP_CONNECTED_TO_US_ONLY:(LOCAL):(LOCAL:1) = 1
+	NEXT
+NEXT
+
+;-----------------------------
+;各势力がどう飞び地になっているかのマップを作成
+;-----------------------------
+@TMP_CREATE_ENCLAVE_MAP
+#DIM CURRENT_NODE
+#DIM CURRENT_LOOP
+#DIM WORK_NODE
+#DIM NODE_STACK, MAX_CITY
+#DIM LOOP_STACK, MAX_CITY
+#DIM CHECKED, MAX_CITY
+#DIM PASSED, MAX_CITY
+#DIM PASSED_NUM
+#DIM ENCLAVE_SIZE
+#DIM POINTER
+VARSET TMP_ENCLAVE_NUM
+VARSET TMP_ENCLAVE_SIZE
+VARSET TMP_MAX_ENCLAVE_SIZE
+
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL)
+		CONTINUE
+	VARSET NODE_STACK
+	VARSET LOOP_STACK
+	VARSET CHECKED
+	VARSET POINTER
+	VARSET PASSED
+	VARSET PASSED_NUM
+	CURRENT_NODE = 1
+	CURRENT_LOOP = 0
+	FOR LOCAL:1, 1, GET_CITY_NUM() + 1
+		CURRENT_NODE = LOCAL:1
+		;对象势力の都市でなければスルー
+		SIF CITY_OWNER:CURRENT_NODE != LOCAL:0
+			CONTINUE
+		;チェック济みなら飞ばす
+		SIF CHECKED:CURRENT_NODE
+			CONTINUE
+		;新しい飞び地なので飞び地の数を增やす
+		TMP_ENCLAVE_NUM:LOCAL ++
+		ENCLAVE_SIZE ++
+		;通过都市に记录
+		PASSED:0 = CURRENT_NODE
+		PASSED_NUM ++
+		;------ここから再归处理（的なもの）-----
+		$RECURSION
+		;カレントノードをチェックする
+		CHECKED:CURRENT_NODE = 1
+		;カレントノードの接续都市を调べる
+		FOR LOCAL:2, CURRENT_LOOP, 10
+			WORK_NODE = CITY_ROUTE:CURRENT_NODE:(LOCAL:2)
+			;チェック济みなら飞ばす
+			SIF CHECKED:WORK_NODE
+				CONTINUE
+			SIF WORK_NODE == 0
+				BREAK
+			;接续先が中继点でなく、对象势力の都市でないなら飞ばす
+			SIF CITY_TYPE:(WORK_NODE) == 0 && CITY_OWNER:WORK_NODE != LOCAL
+				CONTINUE
+			;-------------再归处理---------------
+			;中继地点でないなら、飞び地サイズを增やす
+			SIF CITY_TYPE:WORK_NODE == 0
+				ENCLAVE_SIZE ++
+			;通过都市に记录
+			PASSED:PASSED_NUM = WORK_NODE
+			PASSED_NUM ++
+			;スタックにCURRENT_NODEと现在のループ状况を退避
+			NODE_STACK:POINTER = CURRENT_NODE
+			LOOP_STACK:POINTER = CURRENT_LOOP
+			POINTER ++
+			;CURRENT_NODEに接续先を入れる
+			CURRENT_NODE = WORK_NODE
+			CURRENT_LOOP = 0
+			GOTO RECURSION
+		NEXT
+		;GOTO RECURSION(再归呼び出しに相当)せず最后までいけたら、
+		;再归でいうRETURNの处理に入る
+		POINTER --
+		;ポインターが0以上（まだ再归できる）なら再归
+		IF POINTER >= 0
+			CURRENT_NODE = NODE_STACK:POINTER
+			CURRENT_LOOP = LOOP_STACK:POINTER
+			GOTO RECURSION
+		ENDIF
+		;再归しつくしたら通过都市すべてにENCLAVE_SIZEを记录する
+		FOR LOCAL:2, 0, PASSED_NUM
+			SIF CITY_TYPE:(PASSED:(LOCAL:2)) == 1
+				CONTINUE
+			TMP_ENCLAVE_SIZE:LOCAL:(PASSED:(LOCAL:2)) = ENCLAVE_SIZE
+		NEXT
+		;次の都市を见る前に、初期化が必要な变数を初期化
+		POINTER = 0
+		ENCLAVE_SIZE = 0
+		PASSED_NUM = 0
+	NEXT
+	LOCAL:2 = 0
+	FOR LOCAL:1, 0, GET_CITY_NUM() + 1
+		TMP_MAX_ENCLAVE_SIZE:(LOCAL) = MAX(TMP_MAX_ENCLAVE_SIZE:LOCAL, TMP_ENCLAVE_SIZE:(LOCAL):(LOCAL:1))
+	NEXT
+NEXT
+
+
+;-----------------------------
+;ある势力からみて、自势力の都市がどれくらい重要かのマップを作成する
+;-----------------------------
+@TMP_CREATE_DEFENSIVE_IMPORTANCE_MAP
+#DIM 势力
+#DIM 都市
+VARSET TMP_DEFFENSIVE_IMPORTANCE
+
+FOR 势力, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(势力)
+		CONTINUE
+	FOR 都市, 1, GET_CITY_NUM() + 1
+		SIF CITY_OWNER:都市 != 势力
+			CONTINUE
+		TMP_DEFFENSIVE_IMPORTANCE:势力:都市 += CITY_ECONOMY:都市 * CITY_GUARD:都市 / MAX((TMP_CHANGE_LINE_ONLOSE(势力, 都市) + 2) / 2, 1)
+		;DEBUGPRINTFORML 势力{势力} 都市{都市} 防御重要 {TMP_DEFFENSIVE_IMPORTANCE:势力:都市}
+	NEXT
+NEXT
+
+;-----------------------------
+;ある势力からみて、敌势力の都市がどれくらい价值のあるところかのマップを作成する
+;-----------------------------
+@TMP_CREATE_OFFENSIVE_IMPORTANCE_MAP
+#DIM 势力
+#DIM 都市
+VARSET TMP_OFFENSIVE_IMPORTANCE
+
+FOR 势力, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(势力)
+		CONTINUE
+	FOR 都市, 1, GET_CITY_NUM() + 1
+		TMP_OFFENSIVE_IMPORTANCE:势力:都市 += CITY_ECONOMY:都市 * CITY_GUARD:都市 / MAX((TMP_CHANGE_LINE_ONGET(势力, 都市) + 2) / 2, 1)
+		;DEBUGPRINTFORML 势力{势力} 都市{都市} 经济{CITY_ECONOMY:都市/ 100} 防御{CITY_GUARD:都市} 战线{TMP_CHANGE_LINE_ONGET(势力, 都市)} 重要 {TMP_OFFENSIVE_IMPORTANCE:势力:都市}
+	NEXT
+NEXT
+
+;-----------------------------
+;ある势力がある都市に攻め込めるかのマップを生成
+;-----------------------------
+@TMP_CREATE_IS_INVADABLE_MAP()
+#DIM 势力
+#DIM 都市
+
+VARSET TMP_IS_INVADABLE
+VARSET TMP_IS_BYPASS
+
+FOR 势力, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(势力)
+		CONTINUE
+	FOR 都市, 0, MAX_CITY
+		;その都市と敌对してないならダメ
+		SIF GET_RELATION(势力, CITY_OWNER:都市) != 0
+			CONTINUE
+		;中继点なしの接续先を优先する
+		FOR LOCAL, 0, VARSIZE("CITY_ROUTE", 1)
+			SIF CITY_ROUTE:都市:LOCAL == 0
+				BREAK
+			;接续先が都市で、かつ攻め込む起点にできる关系性ならその都市の番号を入れる
+			;方向: GET_RELATION(城主, 势力) 与统一判定一致
+			IF CITY_TYPE:(CITY_ROUTE:都市:LOCAL) == 0 && TMP_IS_PASSAGE_ALLOWED_F(GET_RELATION(CITY_OWNER:(CITY_ROUTE:都市:LOCAL), 势力), CITY_OWNER:(CITY_ROUTE:都市:LOCAL), 势力)
+				TMP_IS_INVADABLE:势力:都市 = CITY_ROUTE:都市:LOCAL
+				BREAK
+			ENDIF
+		NEXT
+		;もう决定してたらこの后にはいかず、次の都市の调查にうつる
+		SIF TMP_IS_INVADABLE:势力:都市
+			CONTINUE
+		;まだ决定していなければ、中继点からとる
+		FOR LOCAL, 0, VARSIZE("CITY_ROUTE", 1)
+			SIF CITY_ROUTE:都市:LOCAL == 0
+				BREAK
+			;接续先が中继地点なら接续先を见る
+			IF CITY_TYPE:(CITY_ROUTE:都市:LOCAL) == 1
+				LOCAL:1 = CITY_ROUTE:都市:LOCAL
+				FOR LOCAL:2, 0, VARSIZE("CITY_ROUTE", 1)
+					SIF GROUPMATCH(CITY_ROUTE:(LOCAL:1):(LOCAL:2), 0, 都市)
+						CONTINUE
+					IF TMP_IS_PASSAGE_ALLOWED_F(GET_RELATION(CITY_OWNER:(CITY_ROUTE:(LOCAL:1):(LOCAL:2)), 势力), CITY_OWNER:(CITY_ROUTE:(LOCAL:1):(LOCAL:2)), 势力)
+						TMP_IS_INVADABLE:势力:都市 = CITY_ROUTE:(LOCAL:1):(LOCAL:2)
+						TMP_IS_BYPASS:势力:都市 = 1
+						GOTO END
+					ENDIF
+				NEXT
+			ENDIF
+		NEXT
+		$END
+	NEXT
+NEXT
+
+;FOR 势力, 0, MAX_COUNTRY
+;	SIF !IS_COUNTRY(势力)
+;		CONTINUE
+;	DEBUGPRINTFORML ------%ANAME(GET_COUNTRY_BOSS(势力))%------
+;	FOR 都市, 1, GET_CITY_NUM() + 1
+;		DEBUGPRINTFORML %GET_CITYNAME(都市)% 攻击元:%GET_CITYNAME(TMP_IS_INVADABLE:势力:都市)%
+;	NEXT
+;NEXT
+
+
+;--------------------------------------------------------
+;ARG:0番の都市のリスクをチェック
+; 6 现在敌部队が存在する
+; 5 邻接する中继地に敌部队を确认
+; 4 邻国が敌对（中继地なし）
+; 3 その他
+; 2 邻国は停战ないし同盟中だが、邻国と同盟している国が殴ってくる可能性がある
+; 1 邻国は停战ないし同盟中だが、邻国と同盟している国が殴ってくる可能性がない
+; 0 安全
+;--------------------------------------------------------
+@TMP_CREATE_CITY_RISK_MAP()
+#DIM 势力
+#DIM 都市
+#DIM 都市保有势力
+#DIM 都市邻接势力
+#DIM 中继点接续先
+
+VARSET TMP_CITY_RISK
+
+FOR 势力, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(势力)
+		CONTINUE
+	FOR 都市, 0, MAX_CITY
+		SIF CITY_OWNER:都市 != 势力
+			CONTINUE
+		;敌部队がいれば6 これ以上はないので次の都市へ
+		IF TMP_IS_STAY_ENEMY_UNIT(都市, 势力)
+			TMP_CITY_RISK:势力:都市 = 6
+			CONTINUE
+		ENDIF
+		;邻接都市を走查
+		FOR LOCAL:0, 0, VARSIZE("CITY_ROUTE", 1)
+			SIF CITY_ROUTE:都市:(LOCAL:0) == 0
+				BREAK
+			;リスク5以上になってたらこれ以上はないので拔ける
+			SIF TMP_CITY_RISK:势力:都市 >= 5
+				BREAK
+			;接续先が都市
+			IF CITY_TYPE:(CITY_ROUTE:都市:(LOCAL:0)) == 0
+				都市邻接势力 = CITY_OWNER:(CITY_ROUTE:都市:(LOCAL:0))
+				;接续先の所有者との关系で决まる
+				SELECTCASE GET_RELATION(势力, 都市邻接势力)
+					CASE 0
+						;无所属でない敌なら4
+						SIF IS_COUNTRY(都市邻接势力)
+							TMP_CITY_RISK:势力:都市 = MAX(TMP_CITY_RISK:势力:都市, 4)
+					CASE IS != 5
+						IF TMP_CITY_RISK:势力:都市 < 2
+							;邻接势力が停战～同盟だが、その同盟势力が殴ってくる可能性があるなら2
+							FOR LOCAL:1, 0, MAX_COUNTRY
+								IF IS_COUNTRY(LOCAL:1) && !GROUPMATCH(LOCAL:1, 势力, 都市邻接势力) && GROUPMATCH(GET_RELATION(都市邻接势力, LOCAL:1), 3, 4) && GET_RELATION(势力, LOCAL:1) == 0
+									TMP_CITY_RISK:势力:都市 = MAX(TMP_CITY_RISK:势力:都市, 2)
+									BREAK
+								ENDIF
+							NEXT
+						ENDIF
+				ENDSELECT
+			;中继点
+			ELSE
+				;中继点上に敌がいるなら５
+				;==1:返回2(停战/包围网/限时同盟)是友军停驻,不算敌,避免抬高风险值
+				IF IS_STAY_ENEMY_UNIT(CITY_ROUTE:都市:(LOCAL:0), 势力) == 1
+					TMP_CITY_RISK:势力:都市 = 5
+					BREAK
+				ENDIF
+				;ここからあと、4以上のリスクは出ないので、もうその值なってるなら次へ
+				SIF TMP_CITY_RISK:势力:都市 >= 4
+					CONTINUE
+				;中继点の接续先を取得
+;路线槽位扫描按维度自适应:硬编码 10 装不下 12 条连接的剧本,会越界丢路
+				FOR LOCAL:1, 0, VARSIZE("CITY_ROUTE", 1)
+					SIF GROUPMATCH(CITY_ROUTE:(CITY_ROUTE:都市:(LOCAL:0)):(LOCAL:1), 0, 都市)
+						CONTINUE
+					中继点接续先 = CITY_ROUTE:(CITY_ROUTE:都市:(LOCAL:0)):(LOCAL:1)
+					都市邻接势力 = CITY_OWNER:中继点接续先
+					;无所属ならノーリスクと同义
+					SIF !IS_COUNTRY(都市邻接势力)
+						CONTINUE
+					;邻接先が敌なら３
+					IF GET_RELATION(势力, 都市邻接势力) == 0
+						TMP_CITY_RISK:势力:都市 = MAX(TMP_CITY_RISK:势力:都市, 3)
+						BREAK
+					;邻接先が同盟国だが、その同盟国が殴ってきうるなら1
+					ELSEIF GROUPMATCH(GET_RELATION(势力, 都市邻接势力), 3, 4) && TMP_CITY_RISK:势力:都市 < 1
+						FOR LOCAL:2, 0, MAX_COUNTRY
+							SIF IS_COUNTRY(LOCAL:2) && !GROUPMATCH(LOCAL:2, 势力, 都市邻接势力) && GROUPMATCH(GET_RELATION(都市邻接势力, LOCAL:2), 3, 4) && GET_RELATION(势力, LOCAL:2) == 0
+								TMP_CITY_RISK:势力:都市 = MAX(TMP_CITY_RISK:势力:都市, 1)
+						NEXT
+					ENDIF
+				NEXT
+			ENDIF
+		NEXT
+	NEXT
+NEXT
+
+;FOR 势力, 0, MAX_COUNTRY
+;	SIF !IS_COUNTRY(势力)
+;		CONTINUE
+;	DEBUGPRINTFORML ------%ANAME(GET_COUNTRY_BOSS(势力))%------
+;	FOR 都市, 1, GET_CITY_NUM() + 1
+;		DEBUGPRINTFORML %GET_CITYNAME(都市)% リスク:{TMP_CITY_RISK:势力:都市}
+;	NEXT
+;NEXT
+
+
+;--------------------------------------------------------
+;所持都市数のマップを作成
+;--------------------------------------------------------
+@TMP_CREATE_OWN_CITY_MAP
+#DIM 势力
+#DIM 都市
+VARSET TMP_OWN_CITY
+FOR 势力, 0, MAX_COUNTRY
+	FOR 都市, 1, GET_CITY_NUM() + 1
+		SIF CITY_OWNER:都市 == 势力
+			TMP_OWN_CITY:势力 ++
+	NEXT
+NEXT
+
+;--------------------------------------------------------
+;经济力合计のマップを作成
+;--------------------------------------------------------
+@TMP_CREATE_SUM_ECONOMY_MAP
+#DIM 都市
+VARSET TMP_SUM_ECONOMY
+VARSET TMP_SUM_ECONOMY_LIMIT
+;实在都市は1..CITY_NUM。残りは经济0の空きスロットなので走查しない
+FOR 都市, 1, CITY_NUM + 1
+	TMP_SUM_ECONOMY:(CITY_OWNER:都市) += CITY_ECONOMY:都市
+	TMP_SUM_ECONOMY_LIMIT:(CITY_OWNER:都市) += CITY_ECONOMY_LIMIT:都市
+NEXT
+
+;--------------------------------------------------------
+;兵力合计のマップを作成
+;--------------------------------------------------------
+@TMP_CREATE_SUM_SOLDIER_MAP
+#DIM 势力
+#DIM 都市
+#DIM 部队
+VARSET TMP_SUM_SOLDIER
+;实在势力のみ走查(IS_COUNTRYと同じ判定を直接读む)
+FOR 势力, 0, MAX_COUNTRY
+	SIF COUNTRY_BOSS:(势力) < 1
+		CONTINUE
+	TMP_SUM_SOLDIER:势力 = COUNTRY_SOLDIER:势力
+	FOR 部队, 0, MAX_UNIT
+		TMP_SUM_SOLDIER:势力 += MAX(0, UNIT_SOLDIER:势力:部队)
+	NEXT
+NEXT
+;实在都市は1..CITY_NUM
+FOR 都市, 1, CITY_NUM + 1
+	TMP_SUM_SOLDIER:(CITY_OWNER:都市) += CITY_SOLDIER:都市
+NEXT

@@ -1,0 +1,62 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_DAIJOBU_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_DAIJOBU_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_DAIJOBU(对象)
+#DIM 对象
+PRINTFORML 探索的时候、遇到了一个穿着白衣看起来很可疑的人
+PRINTFORML 他自称是医生、问能不能配合他做个实验
+PRINTFORML 很奇怪、不知为何有种奇妙的说服力
+PRINTFORMW 怎么办？
+
+PRINTL
+CALL ASK_YN("接受", "拒绝")
+IF RESULT == 1
+	PRINTFORML 不行、果然还是不想参与这种可疑的实验
+	PRINTFORMW %ANAME(对象)%果断拒绝后离开了
+	RETURN 1
+ENDIF
+
+PRINTFORML 有趣
+PRINTFORML 于是答应了接受实验
+PRINTFORMW 博士见状高兴的手足舞蹈、拉着%ANAME(对象)%的手腕就往附近的小屋跑去
+PRINTFORML 
+PRINTFORML 昏暗的小屋中坐在椅子上的%ANAME(对象)%头上戴着一个奇怪的装置
+PRINTFORML 因为什么都看不见所以感觉很不安、而且还被皮带给固定了无法动弹
+PRINTFORML 博士打开一个开关之后眼前变得一片空白、%ANAME(对象)%失去了意识
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF RAND:3 == 0
+	PRINTFORML 实验成功了！
+	PRINTFORML 感觉身体充满了力量
+	PRINTFORML %ANAME(对象)%向博士道谢之后离开了这里
+	CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:100 + 10, 1)
+	CALL PRINT_ADD_EXP(对象, "知略经验值",RAND:100 + 10, 1)
+	CALL PRINT_ADD_EXP(对象, "政治经验值",RAND:100 + 10, 1)
+ELSE
+	PRINTFORML 实验失败了
+	PRINTFORML 一种全身乏力身体力量被抽空的感觉袭来
+	PRINTFORMW 博士赶紧离开了
+	SIF MAXBASE:对象:体力 - 100 < 1000
+		RETURN 1
+	MAXBASE:对象:体力 -= 100
+	CALL ICPRINT(@"体力最大值下降了<100>、变成了<{MAXBASE:对象:体力}>", "W", カラー_注意)
+ENDIF
+
+RETURN 1
+

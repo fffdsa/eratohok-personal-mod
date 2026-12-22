@@ -1,0 +1,92 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_0_PERSONAL_28_EXIST
+RETURN 1
+
+@SKILL_0_PERSONAL_28_NAME
+RESULTS = 能言善辩＋
+
+;レベルは1-5まで
+@SKILL_0_PERSONAL_28_LEVEL
+RETURN 2
+
+;对象选择
+@SKILL_0_PERSONAL_28_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1
+
+;发动判定
+@SKILL_0_PERSONAL_28_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_0_PERSONAL_28_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_0_PERSONAL_28_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 夺う兵数
+#DIM 君主
+对象侧 = !发动侧
+
+IF 对象部队 >= 0
+	君主 = GET_COUNTRY_BOSS(对象势力)
+ELSE
+	君主 = GET_COUNTRY_BOSS(CITY_OWNER:对象势力)
+ENDIF
+
+夺う兵数 = MIN(GET_SOLDIER(对象势力, 对象部队) * RAND(1, 5) / 100, 2000)
+PRINTFORML \@ 君主 >= 0 ? %ANAME(君主)% # 敌人 \@部队的士兵受到到能言善辩的%ANAME(发动者)%的蛊惑，接连叛变了！
+CALL DECREASE_SOLDIER(对象势力, 对象部队, 夺う兵数, 1)
+CALL INCREASE_SOLDIER(发动势力, 发动部队, 夺う兵数, 1)
+
+@SKILL_0_PERSONAL_28_EXPLANATION
+RESULTS = 技能发动时，随机夺取敌方部队略微部分兵力，最多可至较多兵力，并加入我方部队。
+
+@SKILL_0_PERSONAL_28_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 125

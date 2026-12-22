@@ -1,0 +1,291 @@
+﻿;-------------------------------------------------
+;DUI-06 #2 赠礼（金钱 / 兵力 / 经济力 同屏）
+;统一公式见 34 卷 §3.5：以送金为骨架，兵/经济力折算后走同一条好感结算。
+;金钱落地 @SEND_MONEY；兵/经济力本屏直接结算，不再跳旧单屏。
+;-------------------------------------------------
+@外交_赠礼(势力)
+#DIM 势力
+#DIM FIRST_LINE
+#DIM 我方
+#DIM 签
+#DIM 金额
+#DIM 数量
+#DIM 比例
+#DIM 基准
+#DIM 收益
+#DIM 上限
+#DIM CONST 收入保底 = 500
+
+IF !IS_COUNTRY(势力)
+	RETURN
+ENDIF
+;后续好感的政治/料理补正依赖 IS_FREE 表（#FUNCTION 内不能 CALL，这里建）
+CALL TMP_CREATE_IS_FREE_MAP
+我方 = CFLAG:MASTER:所属
+签 = 1
+金额 = 0
+数量 = 0
+FIRST_LINE = -1
+CALL SINGLE_DRAWLINE
+PRINTFORML ◇赠礼◇  对象：%GET_COUNTRY_NAME(势力)%
+CALL SINGLE_DRAWLINE
+
+$REDRAW_LOOP
+REDRAW 0
+IF FIRST_LINE >= 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+ENDIF
+FIRST_LINE = LINECOUNT
+IF 签 == 1
+	SETCOLOR カラー_选择中
+ENDIF
+PRINTBUTTON "[金钱]", 赠礼_签_金钱
+RESETCOLOR
+PRINTFORM %TOSTR_SPACE(2)%
+IF 签 == 2
+	SETCOLOR カラー_选择中
+ENDIF
+PRINTBUTTON "[兵力]", 赠礼_签_兵力
+RESETCOLOR
+PRINTFORM %TOSTR_SPACE(2)%
+IF 签 == 3
+	SETCOLOR カラー_选择中
+ENDIF
+PRINTBUTTON "[经济力]", 赠礼_签_经济力
+RESETCOLOR
+PRINTL
+CALL SINGLE_DRAWLINE
+
+基准 = GET_SUM_ECONOMY(势力) / 100 + 收入保底
+IF 签 == 1
+	PRINTFORML 国库：{MONEY:(我方)}　　对方每回合收入基准：{基准}
+	IF 金额 > 0
+		收益 = CALC_SEND_MONEY_GAIN(势力, 金额)
+		PRINTFORML 金额：{金额}　　预计好感 +{好感_显示(收益)}　（实际带 ±10％ 随机）
+	ELSE
+		PRINTL 金额：未设定（可直接输入数字，或点比例）
+	ENDIF
+	上限 = MONEY:(我方)
+	CALL 赠礼_比例行(上限, 0)
+ELSEIF 签 == 2
+	上限 = COUNTRY_SOLDIER:(我方)
+	PRINTFORML 未分配兵力：{上限}　最少 500　（1 兵 ≈ 100 金当量）
+	IF 数量 > 0
+		收益 = 赠礼_兵好感(势力, 数量)
+		PRINTFORML 数量：{数量}　　预计好感 +{好感_显示(收益)}
+	ELSE
+		PRINTL 数量：未设定（可直接输入数字，或点比例）
+	ENDIF
+	CALL 赠礼_比例行(上限, 500)
+ELSE
+	上限 = GET_SUM_ECONOMY(我方) / 500
+	PRINTFORML 可送经济力上限：{上限}（我方 20％）　最少 50　（1 经济力 ≈ 220 金当量）
+	IF 数量 > 0
+		收益 = 赠礼_经济好感(势力, 数量)
+		PRINTFORML 数量：{数量}　　预计好感 +{好感_显示(收益)}
+	ELSE
+		PRINTL 数量：未设定（可直接输入数字，或点比例）
+	ENDIF
+	CALL 赠礼_比例行(上限, 50)
+ENDIF
+
+CALL SINGLE_DRAWLINE
+CALL 确认行("确认赠送", 确认行_按钮_确定, 确认行_按钮_取消)
+REDRAW 1
+
+INPUT
+IF RESULT == 赠礼_签_金钱
+	签 = 1
+	金额 = 0
+	数量 = 0
+ELSEIF RESULT == 赠礼_签_兵力
+	签 = 2
+	金额 = 0
+	数量 = 0
+ELSEIF RESULT == 赠礼_签_经济力
+	签 = 3
+	金额 = 0
+	数量 = 0
+ELSEIF RESULT == 赠礼_全部国库
+	IF 签 == 1
+		金额 = MONEY:(我方)
+	ELSE
+		数量 = 上限
+		IF 签 == 2 && 数量 < 500
+			数量 = 0
+		ENDIF
+	ENDIF
+ELSEIF RESULT >= 赠礼_比例_25 && RESULT <= 赠礼_比例_300
+	比例 = 25
+	IF RESULT == 赠礼_比例_50
+		比例 = 50
+	ELSEIF RESULT == 赠礼_比例_100
+		比例 = 100
+	ELSEIF RESULT == 赠礼_比例_150
+		比例 = 150
+	ELSEIF RESULT == 赠礼_比例_200
+		比例 = 200
+	ELSEIF RESULT == 赠礼_比例_300
+		比例 = 300
+	ENDIF
+	IF 签 == 1
+		金额 = 基准 * 比例 / 100
+		IF 金额 < 1
+			金额 = 1
+		ENDIF
+		IF 金额 > MONEY:(我方)
+			金额 = MONEY:(我方)
+		ENDIF
+	ELSE
+		数量 = 上限 * 比例 / 100
+		IF 数量 > 上限
+			数量 = 上限
+		ENDIF
+	ENDIF
+ELSEIF RESULT == 确认行_按钮_取消
+	REDRAW 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	REDRAW 1
+	RETURN 0
+ELSEIF RESULT == 确认行_按钮_确定
+	IF 签 == 1
+		IF 金额 <= 0 || 金额 > MONEY:(我方)
+			GOTO REDRAW_LOOP
+		ENDIF
+		CALL SEND_MONEY(势力, 金额)
+		REDRAW 0
+		CLEARLINE LINECOUNT - FIRST_LINE
+		REDRAW 1
+		RETURN 1
+	ELSEIF 签 == 2
+		IF 数量 < 500 || 数量 > COUNTRY_SOLDIER:(我方)
+			GOTO REDRAW_LOOP
+		ENDIF
+		收益 = 赠礼_兵好感(势力, 数量)
+		COUNTRY_SOLDIER:(我方) -= 数量
+		COUNTRY_SOLDIER:(势力) += 数量
+		CALL 势力_历史_累计(我方, 31, 数量 * 100)
+		CALL DIPLOMACY_IMPROVE_RELATION(势力, 收益)
+		PRINTFORMW 已向%GET_COUNTRY_NAME(势力)%转让{数量}兵
+		REDRAW 0
+		CLEARLINE LINECOUNT - FIRST_LINE
+		REDRAW 1
+		RETURN 1
+	ELSE
+		IF 数量 < 50 || 数量 > GET_SUM_ECONOMY(我方) / 500
+			GOTO REDRAW_LOOP
+		ENDIF
+		收益 = 赠礼_经济好感(势力, 数量)
+		CALL SHIFT_ECONOMY(我方, 势力, 数量 * 100)
+		CALL 势力_历史_累计(我方, 31, 数量 * 220)
+		CALL DIPLOMACY_IMPROVE_RELATION(势力, 收益)
+		PRINTFORMW 已向%GET_COUNTRY_NAME(势力)%转让{数量}经济力
+		TRYCALL SHOP_LIFE_USERSHOP68_CONFERENCE(我方, 势力)
+		REDRAW 0
+		CLEARLINE LINECOUNT - FIRST_LINE
+		REDRAW 1
+		RETURN 1
+	ENDIF
+ELSEIF RESULT > 0
+	;直接输入数量/金额
+	IF 签 == 1
+		金额 = RESULT
+	ELSE
+		数量 = RESULT
+	ENDIF
+ELSE
+	GOTO REDRAW_LOOP
+ENDIF
+GOTO REDRAW_LOOP
+
+;-------------------------------------------------
+;比例按钮行：上限为 0 时只画 [全部]
+;-------------------------------------------------
+@赠礼_比例行(上限, 最少)
+#DIM 上限
+#DIM 最少
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[25%]", 赠礼_比例_25
+PRINTFORM %TOSTR_SPACE(1)%
+PRINTBUTTON "[50%]", 赠礼_比例_50
+PRINTFORM %TOSTR_SPACE(1)%
+PRINTBUTTON "[100%]", 赠礼_比例_100
+PRINTFORM %TOSTR_SPACE(1)%
+PRINTBUTTON "[150%]", 赠礼_比例_150
+PRINTFORM %TOSTR_SPACE(1)%
+PRINTBUTTON "[200%]", 赠礼_比例_200
+PRINTFORM %TOSTR_SPACE(1)%
+PRINTBUTTON "[300%]", 赠礼_比例_300
+PRINTL
+PRINTBUTTON "[全部]", 赠礼_全部国库
+PRINTL
+RETURN
+
+;-------------------------------------------------
+;兵/经济力折算好感（与旧单屏同一公式，含政治·料理补正）
+;-------------------------------------------------
+@赠礼_兵好感(势力, 数量)
+#FUNCTION
+#DIM 势力
+#DIM 数量
+#DIM 值
+#DIM 我方
+#DIM 基准
+#DIM 比例
+我方 = CFLAG:MASTER:所属
+IF 数量 < 1
+	RETURNF 0
+ENDIF
+IF GET_SUM_ECONOMY(我方) <= 0 || GET_SUM_ECONOMY(势力) <= 0
+	RETURNF 0
+ENDIF
+;比例门槛（参考送金）：低于下限不加好感，高于上限按上限量计算
+基准 = GET_每回合征兵(势力)
+IF 基准 <= 0
+	RETURNF 0
+ENDIF
+比例 = 数量 * 100 / 基准
+IF 比例 < 赠礼_比例下限
+	RETURNF 0
+ENDIF
+IF 比例 > 赠礼_比例上限
+	数量 = 基准 * 赠礼_比例上限 / 100
+ENDIF
+值 = SQRT(数量 * 26000 / GET_SUM_ECONOMY(我方)) + SQRT(数量 * 26000 / GET_SUM_ECONOMY(势力))
+值 = LIMIT(值, 25, 350)
+值 = 值 * (SQRT(TMP_GET_POLITICS_POWER(我方)) / 10 + SQRT(TMP_GET_COOKING_POWER(我方)) / 10 + 100) / 100
+;旧值 → 内部值
+RETURNF 值 * 40 / 3
+
+@赠礼_经济好感(势力, 数量)
+#FUNCTION
+#DIM 势力
+#DIM 数量
+#DIM 值
+#DIM 我方
+#DIM 基准
+#DIM 比例
+我方 = CFLAG:MASTER:所属
+IF 数量 < 1
+	RETURNF 0
+ENDIF
+IF GET_SUM_ECONOMY(我方) <= 0 || GET_SUM_ECONOMY(势力) <= 0
+	RETURNF 0
+ENDIF
+;经济力基准 = 对方经济力/500（与20%可送上限同一单位）
+基准 = GET_SUM_ECONOMY(势力) / 500
+IF 基准 <= 0
+	RETURNF 0
+ENDIF
+比例 = 数量 * 100 / 基准
+IF 比例 < 赠礼_比例下限
+	RETURNF 0
+ENDIF
+IF 比例 > 赠礼_比例上限
+	数量 = 基准 * 赠礼_比例上限 / 100
+ENDIF
+值 = SQRT(数量 * 230000 / GET_SUM_ECONOMY(我方)) + SQRT(数量 * 230000 / GET_SUM_ECONOMY(势力))
+值 = LIMIT(值, 25, 350)
+值 = 值 * (SQRT(TMP_GET_POLITICS_POWER(我方)) / 10 + SQRT(TMP_GET_COOKING_POWER(我方)) / 10 + 100) / 100
+;旧值 → 内部值
+RETURNF 值 * 40 / 3

@@ -1,0 +1,547 @@
+﻿
+
+;-------------------------------------------------
+;「研究施设」の名称
+;-------------------------------------------------
+@SHOP_SLG_NAME43
+RESULTS:0 '= "研究设施"
+;TranslatedMark 研究施设
+
+;-------------------------------------------------
+;「研究施设」の选择可否
+;-------------------------------------------------
+@SHOP_SLG_CHECK43
+SIF FLAG:クリアフラグ
+	RETURN 0
+SIF FLAG:观战モード
+	RETURN 0
+SIF CFLAG:MASTER:所属 == 0
+	RETURN 0
+SIF IS_RESEARCH_AGREEMENT_WITH_SP:(CFLAG:MASTER:所属)
+	RETURN 1
+SIF CFLAG:MASTER:所属 != GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_外来人)
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「研究施设」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_SLG_EVENTBUY43
+;旧「研究设施」入口已并入科技屏 #35 栏1；保留本入口作兼容转发
+CALL 科技_打开栏(1)
+RETURN 1
+
+;-------------------------------------------------
+;「研究施设」本体
+;-------------------------------------------------
+@LaboGAIRAI
+#DIM 实验对象
+#DIM 被实验对象
+#DIMS 名前
+#DIM FIRST_LINE
+#DIM 残り陷落ターン
+#DIM 情报表示キャラ
+;本屏已并入科技屏 #35 栏1；函数保留为壳，残留调用一律转统一屏
+CALL 科技_打开栏(1)
+RETURN
+FIRST_LINE = LINECOUNT
+
+;SHOW_INFOの初期画面を基本情报にする
+FLAG:能力表示モード = 0
+
+LOCALS:0 = 无
+;TranslatedMark なし
+LOCALS:1 = 委托进行
+;TranslatedMark おまかせ
+LOCALS:2 = 快乐实验
+;TranslatedMark 快乐テスト
+LOCALS:3 = 苦痛实验
+;TranslatedMark 苦痛テスト
+LOCALS:4 = 女性器实验
+;TranslatedMark 女性器テスト
+LOCALS:5 = 男性器实验
+;TranslatedMark 男性器テスト
+LOCALS:6 = 异种交配
+;TranslatedMark 异种交配
+LOCALS:7 = 自体受精
+;TranslatedMark 自家受精
+LOCALS:8 = 主实验
+;TranslatedMark 本试验
+LOCALS:9 = 感觉实验
+;TranslatedMark 感觉テスト
+LOCALS:10 = C改造
+LOCALS:11 = P改造
+LOCALS:12 = B改造
+LOCALS:13 = V改造
+LOCALS:14 = A改造
+LOCALS:15 = U改造
+
+CALL SINGLE_DRAWLINE
+PRINTL ★研究设施
+;TranslatedMark ★研究施设
+PRINTL 　管理实验对象
+;TranslatedMark 实验对象を管理します
+CALL SINGLE_DRAWLINE
+
+FOR 实验对象, 0, CHARANUM
+	CALL CHANGE_GAIRAI_subject(实验对象)
+	IF 外来人に监禁:实验对象:0 == 1
+		残り陷落ターン = TRAIN_FALLEN_TERM:3 - (CFLAG:实验对象:所属 == CFLAG:MASTER:所属)
+		IF STRLENS(ANAME(实验对象)) >= MAX_CHARANAME_LENGTH
+			名前 = %SNAME(实验对象)%
+		ELSE
+			名前 = %ANAME(实验对象)%
+		ENDIF
+		IF 实验内容:实验对象:0 == 16
+			CALL PRINTBUTTON_CENTER(@"[%名前, MAX_CHARANAME_LENGTH, LEFT%]", 实验对象, 0, 0)
+		ELSE
+			CALL PRINTBUTTON_CENTER(@"[%名前, MAX_CHARANAME_LENGTH, LEFT%]", 实验对象, 0)
+		ENDIF
+		CALL PRINT_SEX(实验对象, 1, 0, 2)
+		PRINT
+		PRINTBUTTON "[能力]", 实验对象 + 2000
+		PRINT
+		IF GETBIT(TALENT:实验对象:特殊势力陷落系, 特殊势力_外来人)
+			SETCOLOR カラー_选择中
+			PRINTFORM  已陷落　　　　
+			;TranslatedMark 陷落济
+		ELSEIF SP_TRAIN_COUNT:实验对象:特殊势力_外来人 >= 残り陷落ターン - 1
+			PRINTFORM  马上陷落　
+			;TranslatedMark まもなく陷落
+		ELSEIF SP_TRAIN_COUNT:实验对象:特殊势力_外来人 >= 残り陷落ターン - 2
+			SETCOLOR カラー_选择不可
+			PRINTFORM  即将陷落　
+			;TranslatedMark もうすぐ陷落
+		ELSE
+			PRINTFORM  　　　　　　　
+		ENDIF
+		RESETCOLOR
+		SELECTCASE 实验内容:实验对象:0
+			CASE 0 TO 7, 9 TO 15
+				PRINTFORM [ %LOCALS:(实验内容:实验对象:0)% ]
+			CASE 8
+				被实验对象 = 被对象者:实验对象:0
+				PRINTFORM [ 和%ANAME(被实验对象)%的交配 ]
+				;TranslatedMark [ %ANAME(被实验对象)%と交配 ]
+			CASE 16
+				PRINTFORM [ 交配实验中 ]
+				;TranslatedMark [ 交配实验中 ]
+		ENDSELECT
+		PRINTL
+	ENDIF
+NEXT
+PRINTL
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[ 200][全部　实验终止]", 200
+;TranslatedMark [ 200][一括　实验中止]
+PRINTL
+PRINTBUTTON "[ 300][全部　委托进行]", 300
+;TranslatedMark [ 300][一括　おまかせ]
+PRINTL
+PRINTBUTTON "[ 400][全部　快乐实验]", 400
+;TranslatedMark [ 400][一括快乐テスト]
+PRINTL
+PRINTBUTTON "[ 500][繁殖实验室]", 500
+;TranslatedMark [ 500][繁殖实验室]
+PRINTL
+PRINTBUTTON "[1000][　　　取消]", 1000
+;TranslatedMark [1000][　　　戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 1000
+	REDRAW 1
+	RETURN
+ELSEIF RESULT == 500
+	CALL LaboGAIRAI_breedingROOM
+ELSEIF RESULT == 200
+	FOR 实验对象, 0, CHARANUM
+		IF 外来人に监禁:实验对象:0 == 1
+			实验内容:实验对象:0 = 0
+			被对象者:实验对象:0 = 0
+		ENDIF
+	NEXT
+ELSEIF RESULT == 300
+	FOR 实验对象, 0, CHARANUM
+		IF 外来人に监禁:实验对象:0 == 1
+			实验内容:实验对象:0 = 1
+			被对象者:实验对象:0 = 0
+		ENDIF
+	NEXT
+ELSEIF RESULT == 400
+	FOR 实验对象, 0, CHARANUM
+		IF 外来人に监禁:实验对象:0 == 1
+			实验内容:实验对象:0 = 2
+			被对象者:实验对象:0 = 0
+		ENDIF
+	NEXT
+ELSEIF RESULT >= 2000
+	情报表示キャラ = RESULT - 2000
+	;对象キャラの情报を表示
+	CALL SINGLE_DRAWLINE
+	CALL SHOW_INFO(情报表示キャラ)
+	CALL SINGLE_DRAWLINE
+	WAIT
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RESTART
+ELSEIF 外来人に监禁:RESULT:0 == 1 && 实验内容:RESULT:0 != 16
+	CALL LaboGAIRAI_experiment(RESULT)
+
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+CLEARLINE LINECOUNT - FIRST_LINE
+RESTART
+
+;-------------------------------------------------
+;「研究施设」实验内容の选择
+;-------------------------------------------------
+@LaboGAIRAI_experiment(实验对象)
+#DIM 实验对象
+#DIM 选择不能フラグ, 16
+
+LOCALS:0 = 无
+;TranslatedMark なし
+LOCALS:1 = 委托进行
+;TranslatedMark おまかせ
+LOCALS:2 = 快乐实验
+;TranslatedMark 快乐テスト
+LOCALS:3 = 苦痛实验
+;TranslatedMark 苦痛テスト
+LOCALS:4 = 女性器实验
+;TranslatedMark 女性器テスト
+LOCALS:5 = 男性器实验
+;TranslatedMark 男性器テスト
+LOCALS:6 = 异种交配
+;TranslatedMark 异种交配
+LOCALS:7 = 自体受精
+;TranslatedMark 自家受精
+LOCALS:8 = 主实验
+;TranslatedMark 本试验
+LOCALS:9 = 感觉实验
+;TranslatedMark 感觉テスト
+LOCALS:10 = C改造
+LOCALS:11 = P改造
+LOCALS:12 = B改造
+LOCALS:13 = V改造
+LOCALS:14 = A改造
+LOCALS:15 = U改造
+
+LOCALS:50 = 什么也不做
+;TranslatedMark 何もしません
+LOCALS:51 = 随机进行实验
+;TranslatedMark ランダムに实验します
+LOCALS:52 = 以快乐责备为中心的实验
+;TranslatedMark 快乐责め中心に实验します
+LOCALS:53 = 以痛苦责备为中心的实验
+;TranslatedMark 苦痛责め中心に实验します
+LOCALS:54 = 以妊娠能力为中心的实验（可能导致妊娠）
+;TranslatedMark 妊娠机能の实验をします(妊娠の可能性)
+LOCALS:55 = 以男性器为中心的实验
+;TranslatedMark 男性器中心に实验します
+LOCALS:56 = 尝试进行异种交配（兽奸・触手）
+;TranslatedMark 异种交配を试みます(兽奸・触手)
+LOCALS:57 = 以实验对象自己的精液来尝试进行交配
+;TranslatedMark 对象自身の精液を用いて交配を试みます
+LOCALS:58 = 与其他实验对象进行交配的实验
+;TranslatedMark 他の实验对象との交配を试みます
+LOCALS:59 = 对皮肤感觉的调查(不会失去处女)
+;TranslatedMark 皮肤の感觉を调查します(处女を丧失しない)
+LOCALS:60 = 阴蒂的改造
+;TranslatedMark クリトリスを改造します
+LOCALS:61 = 男性器的改造
+;TranslatedMark 男性器を改造します
+LOCALS:62 = 胸的改造
+;TranslatedMark 胸を改造します
+LOCALS:63 = 阴道・子宫的改造
+;TranslatedMark 膣・子宫を改造します
+LOCALS:64 = 肛门的改造
+;TranslatedMark アナルを改造します
+LOCALS:65 = 尿道的改造
+;TranslatedMark 尿道を改造します
+
+;对象キャラの情报を表示
+CALL SINGLE_DRAWLINE
+CALL SHOW_HEADER(实验对象)
+
+PRINTFORML 现在的实验内容[ %LOCALS:(实验内容:实验对象:0)% ]  冷却时间[ {COOLTIME:实验对象:0} ]回合
+;TranslatedMark 现在の实验内容[ %LOCALS:(实验内容:实验对象:0)% ]  クールタイム[ {COOLTIME:实验对象:0} ]ターン
+PRINTL
+
+FOR LOCAL:0, 0, 4
+	PRINTBUTTON @"{LOCAL:0, 2}[%LOCALS:(LOCAL:0), 14%]", LOCAL:0
+	PRINTFORML 　%LOCALS:(50 + LOCAL:0)%
+NEXT
+
+IF HAS_VAGINA(实验对象)
+	PRINTBUTTON @"{4, 2}[%LOCALS:4, 14%]", 4
+	选择不能フラグ:4 = 0
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM {4, 2}[%LOCALS:4, 14%]
+	RESETCOLOR
+	选择不能フラグ:4 = 1
+ENDIF
+PRINTFORML 　%LOCALS:54%
+
+IF HAS_PENIS(实验对象)
+	PRINTBUTTON @"{5, 2}[%LOCALS:5, 14%]", 5
+	选择不能フラグ:5 = 0
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM {5, 2}[%LOCALS:5, 14%]
+	RESETCOLOR
+	选择不能フラグ:5 = 1
+ENDIF
+PRINTFORML 　%LOCALS:55%
+
+IF HAS_VAGINA(实验对象)
+	PRINTBUTTON @"{6, 2}[%LOCALS:6, 14%]", 6
+	选择不能フラグ:6 = 0
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM {6, 2}[%LOCALS:6, 14%]
+	RESETCOLOR
+	选择不能フラグ:6 = 1
+ENDIF
+PRINTFORML 　%LOCALS:56%
+
+IF HAS_VAGINA(实验对象) && HAS_PENIS(实验对象)
+	PRINTBUTTON @"{7, 2}[%LOCALS:7, 14%]", 7
+	选择不能フラグ:7 = 0
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM {7, 2}[%LOCALS:7, 14%]
+	RESETCOLOR
+	选择不能フラグ:7 = 1
+ENDIF
+PRINTFORML 　%LOCALS:57%
+
+IF HAS_PENIS(实验对象)
+	PRINTBUTTON @"{8, 2}[%LOCALS:8, 14%]", 8
+	选择不能フラグ:8 = 0
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM {8, 2}[%LOCALS:8, 14%]
+	RESETCOLOR
+	选择不能フラグ:8 = 1
+ENDIF
+PRINTFORML 　%LOCALS:58%
+
+
+PRINTBUTTON @"{9, 2}[%LOCALS:9, 14%]", 9
+选择不能フラグ:9 = 0
+PRINTFORML 　%LOCALS:59%
+
+IF (TALENT:实验对象:性别 == 1 || TALENT:实验对象:性别 == 2) && COOLTIME:实验对象:0 <= 0
+	PRINTBUTTON @"{10, 2}[%LOCALS:10, 14%]", 10
+	选择不能フラグ:10 = 0
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM {10, 2}[%LOCALS:10, 14%]
+	RESETCOLOR
+	选择不能フラグ:10 = 1
+ENDIF
+PRINTFORML 　%LOCALS:60%
+
+IF COOLTIME:实验对象:0 <= 0
+	PRINTBUTTON @"{11, 2}[%LOCALS:11, 14%]", 11
+	选择不能フラグ:11 = 0
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM {11, 2}[%LOCALS:11, 14%]
+	RESETCOLOR
+	选择不能フラグ:11 = 1
+ENDIF
+PRINTFORML 　%LOCALS:61%
+
+IF (TALENT:实验对象:性别 == 1 || TALENT:实验对象:性别 == 2) && COOLTIME:实验对象:0 <= 0
+	PRINTBUTTON @"{12, 2}[%LOCALS:12, 14%]", 12
+	选择不能フラグ:12 = 0
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM {12, 2}[%LOCALS:12, 14%]
+	RESETCOLOR
+	选择不能フラグ:12 = 1
+ENDIF
+PRINTFORML 　%LOCALS:62%
+
+IF HAS_VAGINA(实验对象) && COOLTIME:实验对象:0 <= 0
+	PRINTBUTTON @"{13, 2}[%LOCALS:13, 14%]", 13
+	选择不能フラグ:13 = 0
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM {13, 2}[%LOCALS:13, 14%]
+	RESETCOLOR
+	选择不能フラグ:13 = 1
+ENDIF
+PRINTFORML 　%LOCALS:63%
+
+FOR LOCAL:0, 14, 16
+	IF COOLTIME:实验对象:0 > 0
+		SETCOLOR カラー_选择不可
+		PRINTPLAINFORM {LOCAL:0, 2}[%LOCALS:(LOCAL:0), 14%]
+		RESETCOLOR
+		选择不能フラグ:(LOCAL:0) = 1
+	ELSE
+		PRINTBUTTON @"{LOCAL:0, 2}[%LOCALS:(LOCAL:0), 14%]", LOCAL:0
+		选择不能フラグ:(LOCAL:0) = 0
+	ENDIF
+	PRINTFORML 　%LOCALS:(50 + LOCAL:0)%
+NEXT
+
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "1000[取消]", 1000
+;TranslatedMark 1000[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 1000
+	REDRAW 1
+	RETURN
+
+ELSEIF RESULT >= 0 && RESULT <= 15 && 选择不能フラグ:RESULT == 0
+	SELECTCASE RESULT
+		CASE 0
+			实验内容:实验对象:0 = 0
+		CASE 1
+			实验内容:实验对象:0 = 1
+		CASE 2
+			实验内容:实验对象:0 = 2
+		CASE 3
+			实验内容:实验对象:0 = 3
+		CASE 4
+			实验内容:实验对象:0 = 4
+		CASE 5
+			实验内容:实验对象:0 = 5
+		CASE 6
+			实验内容:实验对象:0 = 6
+		CASE 7
+			实验内容:实验对象:0 = 7
+		CASE 8
+			CALL LaboGAIRAI_experiment_crossingTEST(实验对象)
+		CASE 9
+			实验内容:实验对象:0 = 9
+		CASE 10
+			实验内容:实验对象:0 = 10
+		CASE 11
+			实验内容:实验对象:0 = 11
+		CASE 12
+			实验内容:实验对象:0 = 12
+		CASE 13
+			实验内容:实验对象:0 = 13
+		CASE 14
+			实验内容:实验对象:0 = 14
+		CASE 15
+			实验内容:实验对象:0 = 15
+	ENDSELECT
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+;「本试验」から变更する场合被实验对象をリセット
+IF 被对象者:实验对象:0 > 0 && 实验内容:实验对象:0 != 8
+	实验内容:(被对象者:实验对象:0):0 = 0
+	被对象者:实验对象:0 = 0
+ENDIF
+
+;-------------------------------------------------
+;「研究施设」本试验
+;-------------------------------------------------
+@LaboGAIRAI_experiment_crossingTEST(实验对象)
+#DIM 实验对象
+#DIM 被实验对象
+#DIM FIRST_LINE
+FIRST_LINE = LINECOUNT
+
+$CHARA_LIST_LOOP
+
+PRINTFORML %ANAME(实验对象)%作为父亲进行交配实验
+;TranslatedMark %ANAME(实验对象)%を父亲として交配实验をおこないます
+PRINTFORML 请选择作为母胎的实验体
+;TranslatedMark 母胎となる实验体を选择してください
+experiment_crossing_oneself = 实验对象
+CALL SINGLE_DRAWLINE
+
+CALL SELECT_CHARA_LIST_ONLY_LOGIC_SLG("crossingTEST", "NONE")
+
+
+SIF RESULT == -1
+	RETURN 0
+
+被实验对象 = RESULT
+
+PRINTFORML 要选择%ANAME(被实验对象)%做为母胎吗？
+;TranslatedMark %ANAME(被实验对象)%を母胎にしますか？
+
+;はい／いいえ入力处理
+CALL ASK_YN()
+IF RESULT == 1
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO CHARA_LIST_LOOP
+ENDIF
+
+实验内容:实验对象:0 = 8
+实验内容:被实验对象:0 = 16
+被对象者:实验对象:0 = 被实验对象
+
+RETURN 1
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_crossingTEST(对象)
+#DIM 对象
+RETURN 外来人に监禁:对象:0 == 1 && HAS_VAGINA(对象) && 对象 != experiment_crossing_oneself
+
+;-------------------------------------------------
+;「研究施设」バストサイズを变更(事业冻结)
+;-------------------------------------------------
+;@LaboGAIRAI_experiment_ChangeBust(实验对象)
+;#DIM 实验对象
+;#DIM 现在バスト
+;#DIMS 现在バスト文字
+
+;现在バスト = GET_BUSTSIZE(实验对象)
+;现在バスト文字 = TOSTR_BUSTSIZE(现在バスト)
+
+;PRINTFORML %ANAME(实验对象)%のバストサイズを变更します 现在[ %现在バスト文字% ]
+;PRINTL
+;PRINTBUTTON "[-2  绝壁  ]", -2
+;PRINTL
+;PRINTBUTTON "[-1  贫乳  ]", -1
+;PRINTL
+;PRINTBUTTON "[ 0  并乳  ]", 0
+;PRINTL
+;PRINTBUTTON "[ 1  巨乳  ]", 1
+;PRINTL
+;PRINTBUTTON "[ 2  爆乳  ]", 2
+;PRINTL
+;PRINTL
+;PRINTBUTTON "[99 やめる ]", 99
+
+;REDRAW 0
+
+;$INPUT_LOOP
+;INPUT
+
+;IF RESULT == 99
+;	REDRAW 1
+;	RETURN
+;
+;ELSEIF RESULT == 现在バスト
+;	PRINTL バストサイズを变更しません
+;	REDRAW 1
+;	RETURN
+;ELSEIF RESULT >= -2  && RESULT <= 2
+

@@ -1,0 +1,107 @@
+﻿;========== 势力实体：门面 ==========
+;唯一对外入口。只做转发与校验，不写业务判定（红线 §11-7）
+;A3 验收：同一批势力，COUNTRY_GET 与直读后端逐项全等
+
+;---- 存在 ----
+;「是否存续」就是本函数，不占字段编号
+@COUNTRY_EXISTS(势力)
+#FUNCTION
+#DIM 势力
+SIF !INRANGE(势力, 0, MAX_COUNTRY - 1)
+	RETURNF 0
+RETURNF IS_COUNTRY(势力)
+
+;---- 读：只覆盖整数字段 ----
+;返回 -1 = 编号越界或字段不存在；名称是字符串，走 COUNTRY_GET_NAME
+@COUNTRY_GET(势力, 字段)
+#FUNCTION
+#DIM 势力
+#DIM 字段
+SIF !INRANGE(势力, 0, MAX_COUNTRY - 1)
+	RETURNF -1
+SELECTCASE 字段
+	CASE 势力实体字段_君主
+		;存的是角色 ID，不是槽位；要槽位用 GET_COUNTRY_BOSS
+		RETURNF COUNTRY_BOSS:(势力)
+	CASE 势力实体字段_势力编号
+		;就是它自己；显示名走 COUNTRY_GET_NAME
+		RETURNF 势力
+	CASE 势力实体字段_颜色
+		RETURNF COUNTRY_COLOR:(势力)
+	CASE 势力实体字段_政策
+		RETURNF COUNTRY_POLICY:(势力)
+	CASE 势力实体字段_AI类型
+		RETURNF COUNTRY_AI_TYPE:(势力)
+	CASE 势力实体字段_AI外交倾向
+		RETURNF COUNTRY_AI_DIPLO:(势力)
+	CASE 势力实体字段_事件ID
+		RETURNF COUNTRY_EVENT_ID:(势力)
+	CASE 势力实体字段_状态
+		RETURNF 势力实体_状态:(势力)
+	CASE 势力实体字段_是否有城
+		RETURNF (GET_OWN_CITY(势力) > 0 ? 1 # 0)
+	CASE 势力实体字段_是否特殊势力
+		RETURNF IS_SP_COUNTRY(势力)
+ENDSELECT
+RETURNF -1
+
+;---- 读：势力名（名源 0 = 领袖名，名源 1 = 势力名，空则回退领袖名） ----
+;本体从 SYSTEM\_FUNCTIONS_ADD.ERB 迁来（脊4），那边只留转发
+@COUNTRY_GET_NAME(势力)
+#FUNCTIONS
+#DIM 势力
+SIF !INRANGE(势力, 0, MAX_COUNTRY - 1)
+	THROW "错误势力ID":{势力}
+SIF !IS_COUNTRY(势力)
+	RETURNF ""
+SIF 势力 == 0
+	RETURNF "无所属"
+;名源 1 且势力名非空才用势力名；其余一律回退领袖名，保证不显示空串
+SIF 势力_名源:(势力) == 势力实体名源_势力名 && 势力_名:(势力) != ""
+	RETURNF 势力_名:(势力)
+LOCAL:0 = GET_COUNTRY_BOSS(势力)
+SIF LOCAL:0 < 0
+	RETURNF "（无君主）"
+RETURNF ANAME(LOCAL:0)
+
+;---- 写：返回 1=已写 0=拒绝 ----
+;君主与三个派生字段不在此处写：
+;  君主 → COUNTRY_CHANGE_BOSS（D5，只换 ID 与颜色，不碰科技）
+;  势力编号 / 是否有城 / 是否特殊势力 → 派生，无写入意义
+@COUNTRY_SET(势力, 字段, 值)
+#FUNCTION
+#DIM 势力
+#DIM 字段
+#DIM 值
+SIF !INRANGE(势力, 0, MAX_COUNTRY - 1)
+	RETURNF 0
+SELECTCASE 字段
+	CASE 势力实体字段_颜色
+		COUNTRY_COLOR:(势力) = 值
+	CASE 势力实体字段_政策
+		COUNTRY_POLICY:(势力) = 值
+	CASE 势力实体字段_AI类型
+		COUNTRY_AI_TYPE:(势力) = 值
+	CASE 势力实体字段_AI外交倾向
+		COUNTRY_AI_DIPLO:(势力) = 值
+	CASE 势力实体字段_事件ID
+		COUNTRY_EVENT_ID:(势力) = 值
+	CASE 势力实体字段_状态
+		势力实体_状态:(势力) = 值
+	CASEELSE
+		RETURNF 0
+ENDSELECT
+RETURNF 1
+
+;---- 状态回填：旧档没有这个变量，按存在性补一次 ----
+;只补「空槽 + 有君主」这一种，死亡中不碰；已灭亡的势力本来就不存在，不会被命中
+;诞生回合同理：旧档没有这一列（0），未知的按读档回合记，保证「存活必有诞生回合」
+@COUNTRY_STATUS_SYNC_ALL
+FOR LOCAL, 0, MAX_COUNTRY
+	IF 势力实体_状态:(LOCAL) == 势力实体状态_空槽 && IS_COUNTRY(LOCAL)
+		势力实体_状态:(LOCAL) = 势力实体状态_存活
+	ENDIF
+	IF 势力实体_状态:(LOCAL) != 势力实体状态_空槽 && 势力实体_诞生回合:(LOCAL) < 1
+		势力实体_诞生回合:(LOCAL) = MAX(DAY, 1)
+	ENDIF
+NEXT

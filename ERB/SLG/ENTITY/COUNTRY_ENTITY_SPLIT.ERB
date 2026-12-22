@@ -1,0 +1,39 @@
+﻿;========== 势力实体：分裂 / 独立 ==========
+;认领流：S9（第三波）
+;CALL 型：CALL COUNTRY_SPLIT(母势力, 新势力, 是否附庸)，成功 1 / 失败 0
+;不做建势力本体：编号与身份由调用方先用 COUNTRY_CREATE 建好（旧路径至少要先设 COUNTRY_BOSS）
+;已定口径（卷 §4.6）：
+;  新国科技 = 母国当前等级，不减；附庸时「母势力」传宗主，不传旧主
+;  与母国默认无条约（战争），不继承同盟/阵营
+
+@COUNTRY_SPLIT(母势力, 新势力, 是否附庸)
+#DIM 母势力
+#DIM 新势力
+#DIM 是否附庸
+#DIM 营号
+
+;两侧都必须是已建立的势力（IS_COUNTRY = COUNTRY_BOSS >= 1），且不能是同一国
+IF !IS_COUNTRY(母势力) || !IS_COUNTRY(新势力) || 母势力 == 新势力
+	RETURN 0
+ENDIF
+
+;1 科技：抄母国当前国家科技，并把新君主个人科技抬到同一水平
+CALL COUNTRY_INHERIT_TECHNOLOGY(新势力, 母势力)
+
+;2 关系：与母国回到交战（默认战争），不设停战
+COUNTRY_TRUCE:(母势力):(新势力) = 0
+COUNTRY_TRUCE:(新势力):(母势力) = 0
+COUNTRY_PEACE:(母势力):(新势力) = 0
+COUNTRY_PEACE:(新势力):(母势力) = 0
+COUNTRY_WAR:(母势力):(新势力) = 1
+COUNTRY_WAR:(新势力):(母势力) = 1
+
+;3 同盟/阵营：新国从同盟槽与阵营成员表摘出，不继承母国
+CALL LEAVE_ALLY(新势力)
+FOR 营号, 1, MAX_CAMP
+	CAMP_MEMBER:(营号):(新势力) = 0
+NEXT
+CAMP_OF:(新势力) = 0
+CALL CAMP_REBUILD
+
+RETURN 1

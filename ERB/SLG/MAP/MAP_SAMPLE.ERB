@@ -1,0 +1,370 @@
+﻿
+;このファイルのSAMPLEのところをそれぞれのマップのMAPIDに置き换えよう
+@DRAWMAP_SAMPLE(ARG:0 = 0)
+
+;マップを书くための初期设定をする关数　详细は关数のコメントを见ればいいけどおまじないでも使える
+CALL DRAWMAP_INIT(ARG:0, , 1)
+IF DRAWMAP_MENUBARTYPE != 0
+	CALL DRAWMAP_PRINT_MENU(DRAWMAP_MENUBARTYPE, DRAWMAP_LINECOUNT)
+	DRAWMAP_LINECOUNT++
+	CALL DRAW_MAP_SHOW_CONFIG_BUTTON()
+ELSE
+	MAP_SHOW_CONFIG = 0
+ENDIF
+;ここにマップを书く
+;都市名はそれぞれ被らない短缩名を决めて书き込もう CITY_NAME_SHORTと一致させる
+;横に连续で都市名を并べると境目を认识できないから间になにか记号を挟もう
+;都市名縦书きは许されません
+;地图全部で縦27行以下でないとエラーが出る
+;横幅はデフォルトの画面幅が无いから不明だが全角47文字以上は画面からはみ出る可能性に注意　デフォルトマップは幅44
+;太い线で都市と都市のつながりを表现するのが一般的
+;中继地点は◇で记述しよう todo:中继地点に使う记号を初期设定できるようにする
+;マップ上に都市の短缩名と一致しない文字列を书き込んでもいい
+;细い线で地域を表すということもある
+;地图を书いたら残りの引数にその行に存在する中继地点の名前を登录する　CITY_NAMEで登录するものと一致させる
+;                    01　　　　　　　　　　　　　　　　　　　　222324　　　　　　　　　　　　　　　　　　　44　　47
+CALL DRAWMAP_LINE_S("　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　北海道　　　")
+CALL DRAWMAP_LINE_S("　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　┃　　　　")
+CALL DRAWMAP_LINE_S("　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　◇　　　　", "青函隧道")
+CALL DRAWMAP_LINE_S("　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　┌东北──╂───┐")
+CALL DRAWMAP_LINE_S("　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　｜　　┏━青森━┓｜")
+CALL DRAWMAP_LINE_S("　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　｜　　┃　　　　┃｜")
+CALL DRAWMAP_LINE_S("　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　｜　　秋田━━岩手｜")
+CALL DRAWMAP_LINE_S("　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　｜　　┃┃　　　┃｜")
+CALL DRAWMAP_LINE_S("　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　｜　　┃┗━━┓┃｜")
+CALL DRAWMAP_LINE_S("　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　｜　　山形━━宫城｜")
+CALL DRAWMAP_LINE_S("　　　　　　　　　　　　　　　　　　　　　　　　┌中部───────┤┏━┛┃　　　┃｜")
+CALL DRAWMAP_LINE_S("　　　　　　　　　　　　　　　　　　　　　　　　｜　　　　　　　┏━┿┛　　┃┏━━┛｜")
+CALL DRAWMAP_LINE_S("　　　　　　　　　　　　　　　　　　　　　　　　｜石川┓　┏━新潟━┿━━━福岛━━┓｜")
+CALL DRAWMAP_LINE_S("　　　　　　　　　　　　　　　　　　　　　　　　｜┃┃┗富山┓┃┗┓├─┏━┛╂──╂┤")
+CALL DRAWMAP_LINE_S("　　　　　　　　┌中国─────┬近畿─────┤┃┗━┓┃┃┃　┗┿┓┃┏栃木━茨城｜")
+CALL DRAWMAP_LINE_S("　　　　　　　　│　┏岛根━鸟取┿┓　　　　　┏┿福井┓┃┃┃┃┏━┿群马┛┃┏━┛┃｜")
+CALL DRAWMAP_LINE_S("　　　　　　　　│山口┃┏━┛┃┏兵库━━┓┏┛└╂┐┃┃┃┗长野┓└─┗━埼玉━┓┃｜")
+CALL DRAWMAP_LINE_S("　　┌九州───┤┃┗広岛━冈山┛┃┗┓┏京都━滋贺┿岐阜┛┏┛┃┃　┏┿━┛┃　┃┃｜")
+CALL DRAWMAP_LINE_S("　　│佐贺━福冈┿◇┌╂──╂─┤┃　大阪┃┗━┓┃｜┃┃┏┛　┃┗山梨┿━东京━千叶｜", "关门桥")
+CALL DRAWMAP_LINE_S("　　│┃　┏┛┃└─┤◇　　◇　｜◇　┃┗奈良━三重┿┛┃┃　　┃┏┛┗┿┓　┃　┃　｜", "岛波海道", "瀬户大桥", "淡路岛")
+CALL DRAWMAP_LINE_S("　　│长崎┃┏大分　│┃　　┃　└╂┐┃　┃　　┃┗┿━爱知━━静冈━━┿神奈川━◇　｜", "高速公路")
+CALL DRAWMAP_LINE_S("　　│　　熊本　┃　│┃┏━香川┓┃｜和歌山━━┛　├─────────┴───关东─┘")
+CALL DRAWMAP_LINE_S("　　│　　┃┗宫崎　│爱媛━━━德岛├───────┘　　　　　　　　　　　　　　　　　")
+CALL DRAWMAP_LINE_S("　　│　鹿儿岛┛　　│┗━高知━┛　│　　　　　　　　　　　　　　　　　　　　　　　　　")
+CALL DRAWMAP_LINE_S("　　└──╂────┴四国─────┘　　　　　　　　　　　　　　　　　　　　　　　　　")
+CALL DRAWMAP_LINE_S("　　冲绳━◇　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　", "奄美大岛")
+CALL DRAWMAP_LINE_S("　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　")
+
+CALL DRAWMAP_END()
+
+;都市の数を设定する关数だぞ　中继地点は数える必要が无いぞ
+@SET_CITY_NUM_SAMPLE()
+CITY_NUM = 47
+
+;地图に表示する名前を登录する关数　地图で实际に使ってる表示と番号を结びつけるために使う
+;CITY_NAME_SHORT:都市の番号 = マップで表示する文字列
+@SET_SHORTCITYNAME_SAMPLE()
+CITY_NAME_SHORT:1 = 北海道
+CITY_NAME_SHORT:2 = 青森
+CITY_NAME_SHORT:3 = 岩手
+CITY_NAME_SHORT:4 = 秋田
+CITY_NAME_SHORT:5 = 宫城
+CITY_NAME_SHORT:6 = 山形
+CITY_NAME_SHORT:7 = 福岛
+CITY_NAME_SHORT:8 = 新潟
+CITY_NAME_SHORT:9 = 茨城
+CITY_NAME_SHORT:10 = 栃木
+CITY_NAME_SHORT:11 = 群马
+CITY_NAME_SHORT:12 = 长野
+CITY_NAME_SHORT:13 = 富山
+CITY_NAME_SHORT:14 = 千叶
+CITY_NAME_SHORT:15 = 埼玉
+CITY_NAME_SHORT:16 = 山梨
+CITY_NAME_SHORT:17 = 静冈
+CITY_NAME_SHORT:18 = 爱知
+CITY_NAME_SHORT:19 = 岐阜
+CITY_NAME_SHORT:20 = 石川
+CITY_NAME_SHORT:21 = 东京
+CITY_NAME_SHORT:22 = 神奈川
+CITY_NAME_SHORT:23 = 三重
+CITY_NAME_SHORT:24 = 滋贺
+CITY_NAME_SHORT:25 = 福井
+CITY_NAME_SHORT:26 = 和歌山
+CITY_NAME_SHORT:27 = 奈良
+CITY_NAME_SHORT:28 = 京都
+CITY_NAME_SHORT:29 = 大阪
+CITY_NAME_SHORT:30 = 兵库
+CITY_NAME_SHORT:31 = 德岛
+CITY_NAME_SHORT:32 = 冈山
+CITY_NAME_SHORT:33 = 鸟取
+CITY_NAME_SHORT:34 = 高知
+CITY_NAME_SHORT:35 = 爱媛
+CITY_NAME_SHORT:36 = 香川
+CITY_NAME_SHORT:37 = 広岛
+CITY_NAME_SHORT:38 = 岛根
+CITY_NAME_SHORT:39 = 山口
+CITY_NAME_SHORT:40 = 福冈
+CITY_NAME_SHORT:41 = 大分
+CITY_NAME_SHORT:42 = 熊本
+CITY_NAME_SHORT:43 = 佐贺
+CITY_NAME_SHORT:44 = 宫崎
+CITY_NAME_SHORT:45 = 鹿儿岛
+CITY_NAME_SHORT:46 = 长崎
+CITY_NAME_SHORT:47 = 冲绳
+
+;中继地点は特别な表示になる
+;todo:CITY_TYPEをCONSTで扱うようにする
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_TYPE:(LOCAL:0) == 1
+		CITY_NAME_SHORT:(LOCAL:0) = ●
+NEXT
+
+;都市の正式名称と中继地点の名称
+@SET_CITYNAME_SAMPLE()
+;エラー防止のために一度初期化しておく
+;todo:ここでやる意味はある？适切な场所に移动
+VARSET CITY_NAME, "无名"
+
+CITY_NAME:1 = 北海道
+CITY_NAME:2 = 青森县
+CITY_NAME:3 = 岩手县
+CITY_NAME:4 = 秋田县
+CITY_NAME:5 = 宫城县
+CITY_NAME:6 = 山形县
+CITY_NAME:7 = 福岛县
+CITY_NAME:8 = 新潟县
+CITY_NAME:9 = 茨城县
+CITY_NAME:10 = 栃木县
+CITY_NAME:11 = 群马县
+CITY_NAME:12 = 长野县
+CITY_NAME:13 = 富山县
+CITY_NAME:14 = 千叶县
+CITY_NAME:15 = 埼玉县
+CITY_NAME:16 = 山梨县
+CITY_NAME:17 = 静冈县
+CITY_NAME:18 = 爱知县
+CITY_NAME:19 = 岐阜县
+CITY_NAME:20 = 石川县
+CITY_NAME:21 = 东京都
+CITY_NAME:22 = 神奈川县
+CITY_NAME:23 = 三重县
+CITY_NAME:24 = 滋贺县
+CITY_NAME:25 = 福井县
+CITY_NAME:26 = 和歌山县
+CITY_NAME:27 = 奈良县
+CITY_NAME:28 = 京都府
+CITY_NAME:29 = 大阪府
+CITY_NAME:30 = 兵库县
+CITY_NAME:31 = 德岛县
+CITY_NAME:32 = 冈山县
+CITY_NAME:33 = 鸟取县
+CITY_NAME:34 = 高知县
+CITY_NAME:35 = 爱媛县
+CITY_NAME:36 = 香川县
+CITY_NAME:37 = 広岛县
+CITY_NAME:38 = 岛根县
+CITY_NAME:39 = 山口县
+CITY_NAME:40 = 福冈县
+CITY_NAME:41 = 大分县
+CITY_NAME:42 = 熊本县
+CITY_NAME:43 = 佐贺县
+CITY_NAME:44 = 宫崎县
+CITY_NAME:45 = 鹿儿岛县
+CITY_NAME:46 = 长崎县
+CITY_NAME:47 = 冲绳县
+
+;こっちは中继地点も登录する　地图で呼び出すときに使う名前なので间违えないこと
+CITY_NAME:50 = 青函隧道
+CITY_NAME:51 = 高速公路
+CITY_NAME:52 = 淡路岛
+CITY_NAME:53 = 瀬户大桥
+CITY_NAME:54 = 岛波海道
+CITY_NAME:55 = 关门桥
+CITY_NAME:56 = 奄美大岛
+
+;CITY_TYPEを设定する关数
+;todo:中继地点を登录するだけの关数になってる　CITY_TYPEに对する扩张がされないなら必要ないのでは？　あるいは扩张されるとしたらどのように？
+;todo:CITY_TYPEを定数化する
+@SET_CITY_TYPE_SAMPLE
+FOR LOCAL:0, 50, MAX_CITY
+	CITY_TYPE:(LOCAL:0) = 1
+NEXT
+
+;据点からつながってる道を登录する
+@SET_MAP_ROUTE_SAMPLE
+;ここで使う名前はCITY_NAMEの方であることに注意
+CALL REGISTER_ROUTE_S(  "北海道",   "青函隧道")
+CALL REGISTER_ROUTE_S(  "青森县",         "岩手县",   "秋田县", "青函隧道")
+CALL REGISTER_ROUTE_S(  "岩手县",         "青森县",   "秋田县",       "宫城县")
+CALL REGISTER_ROUTE_S(  "秋田县",         "青森县",   "岩手县",       "宫城县",       "山形县")
+CALL REGISTER_ROUTE_S(  "宫城县",         "岩手县",   "秋田县",       "山形县",       "福岛县")
+CALL REGISTER_ROUTE_S(  "山形县",         "秋田县",   "宫城县",       "福岛县",       "新潟县")
+CALL REGISTER_ROUTE_S(  "福岛县",         "宫城县",   "山形县",       "新潟县",       "茨城县",       "栃木县", "群马县")
+CALL REGISTER_ROUTE_S(  "新潟县",         "山形县",   "福岛县",       "群马县",       "长野县",       "富山县")
+CALL REGISTER_ROUTE_S(  "茨城县",         "福岛县",   "群马县",       "千叶县",       "埼玉县")
+CALL REGISTER_ROUTE_S(  "栃木县",         "福岛县",   "茨城县",       "群马县",       "埼玉县")
+CALL REGISTER_ROUTE_S(  "群马县",         "福岛县",   "新潟县",       "栃木县",       "长野县",       "埼玉县")
+CALL REGISTER_ROUTE_S(  "长野县",         "新潟县",   "群马县",       "富山县",       "山梨县",       "静冈县", "爱知县")
+CALL REGISTER_ROUTE_S(  "富山县",         "新潟县",   "长野县",       "岐阜县",       "石川县")
+CALL REGISTER_ROUTE_S(  "千叶县",         "茨城县",   "埼玉县",       "东京都", "高速公路")
+CALL REGISTER_ROUTE_S(  "埼玉县",         "茨城县",   "栃木县",       "群马县",       "千叶县",       "山梨县", "东京都")
+CALL REGISTER_ROUTE_S(  "山梨县",         "长野县",   "埼玉县",       "静冈县",       "东京都",     "神奈川县")
+CALL REGISTER_ROUTE_S(  "静冈县",         "长野县",   "山梨县",       "爱知县",     "神奈川县")
+CALL REGISTER_ROUTE_S(  "爱知县",         "长野县",   "山梨县",       "静冈县",       "岐阜县",       "三重县")
+CALL REGISTER_ROUTE_S(  "岐阜县",         "富山县",   "爱知县",       "石川县",       "三重县",       "滋贺县", "福井县")
+CALL REGISTER_ROUTE_S(  "石川县",         "富山县",   "岐阜县",       "福井县")
+CALL REGISTER_ROUTE_S(  "东京都",         "千叶县",   "埼玉县",       "山梨县",     "神奈川县")
+CALL REGISTER_ROUTE_S("神奈川县",         "山梨县",   "东京都",       "静冈县", "高速公路")
+CALL REGISTER_ROUTE_S(  "三重县",         "爱知县",   "岐阜县",       "滋贺县",     "和歌山县",       "奈良县", "京都府")
+CALL REGISTER_ROUTE_S(  "滋贺县",         "岐阜县",   "三重县",       "福井县",       "京都府")
+CALL REGISTER_ROUTE_S(  "福井县",         "岐阜县",   "石川县",       "滋贺县",       "京都府")
+CALL REGISTER_ROUTE_S("和歌山县",         "三重县",   "奈良县",       "大阪府")
+CALL REGISTER_ROUTE_S(  "奈良县",         "三重县", "和歌山县",       "京都府",       "大阪府")
+CALL REGISTER_ROUTE_S(  "京都府",         "三重县",   "滋贺县",       "福井县",       "奈良县",       "大阪府", "兵库县")
+CALL REGISTER_ROUTE_S(  "大阪府",       "和歌山县",   "奈良县",       "京都府",       "兵库县")
+CALL REGISTER_ROUTE_S(  "兵库县",         "京都府",   "大阪府",       "冈山县",       "鸟取县",       "淡路岛")
+CALL REGISTER_ROUTE_S(  "德岛县",         "高知县",   "爱媛县",       "香川县",       "淡路岛")
+CALL REGISTER_ROUTE_S(  "冈山县",         "兵库县",   "鸟取县",       "広岛县",     "瀬户大桥")
+CALL REGISTER_ROUTE_S(  "鸟取县",         "兵库县",   "冈山县",       "広岛县",       "岛根县")
+CALL REGISTER_ROUTE_S(  "高知县",         "德岛县",   "爱媛县")
+CALL REGISTER_ROUTE_S(  "爱媛县",         "德岛县",   "高知县",       "香川县", "岛波海道")
+CALL REGISTER_ROUTE_S(  "香川县",         "德岛县",   "爱媛县",     "瀬户大桥")
+CALL REGISTER_ROUTE_S(  "広岛县",         "冈山县",   "鸟取县",       "岛根县",       "山口县", "岛波海道")
+CALL REGISTER_ROUTE_S(  "岛根县",         "鸟取县",   "広岛县",       "山口县")
+CALL REGISTER_ROUTE_S(  "山口县",         "広岛县",   "岛根县",       "关门桥")
+CALL REGISTER_ROUTE_S(  "福冈县",         "大分县",   "熊本县",       "佐贺县",       "关门桥")
+CALL REGISTER_ROUTE_S(  "大分县",         "福冈县",   "熊本县",       "宫崎县")
+CALL REGISTER_ROUTE_S(  "熊本县",         "福冈县",   "大分县",       "宫崎县",     "鹿儿岛县")
+CALL REGISTER_ROUTE_S(  "佐贺县",         "福冈县",   "长崎县")
+CALL REGISTER_ROUTE_S(  "宫崎县",         "大分县",   "熊本县",     "鹿儿岛县")
+CALL REGISTER_ROUTE_S("鹿儿岛县",         "熊本县",   "宫崎县",     "奄美大岛")
+CALL REGISTER_ROUTE_S(  "长崎县",         "佐贺县")
+CALL REGISTER_ROUTE_S(  "冲绳县",       "奄美大岛")
+
+CALL REGISTER_ROUTE_S("青函隧道", "北海道", "青森县")
+CALL REGISTER_ROUTE_S("高速公路", "千叶县", "神奈川县")
+CALL REGISTER_ROUTE_S("淡路岛", "兵库县", "德岛县")
+CALL REGISTER_ROUTE_S("瀬户大桥", "冈山县", "香川县")
+CALL REGISTER_ROUTE_S("岛波海道", "広岛县", "爱媛县")
+CALL REGISTER_ROUTE_S("关门桥", "山口县", "福冈县")
+CALL REGISTER_ROUTE_S("奄美大岛", "鹿儿岛县", "冲绳县")
+
+
+;都市の细かい设定
+@MAP_INIT_SAMPLE
+
+;经济规模の初期化
+;ここでは适当に割り振られているが实际のマップではある程度ゲーム的にするために地域ごとに经济规模を分散させよう
+;こんな关东一极集中のマップとかゲームにならないからね
+CALL CITY_ECONOMY_S(  "北海道", 60000)
+CALL CITY_ECONOMY_S(  "青森县", 15000)
+CALL CITY_ECONOMY_S(  "岩手县", 15000)
+CALL CITY_ECONOMY_S(  "秋田县", 15000)
+CALL CITY_ECONOMY_S(  "宫城县", 30000)
+CALL CITY_ECONOMY_S(  "山形县", 15000)
+CALL CITY_ECONOMY_S(  "福岛县", 30000)
+CALL CITY_ECONOMY_S(  "新潟县", 30000)
+CALL CITY_ECONOMY_S(  "茨城县", 60000)
+CALL CITY_ECONOMY_S(  "栃木县", 30000)
+CALL CITY_ECONOMY_S(  "群马县", 30000)
+CALL CITY_ECONOMY_S(  "长野县", 30000)
+CALL CITY_ECONOMY_S(  "富山县", 15000)
+CALL CITY_ECONOMY_S(  "千叶县", 60000)
+CALL CITY_ECONOMY_S(  "埼玉县", 60000)
+CALL CITY_ECONOMY_S(  "山梨县", 15000)
+CALL CITY_ECONOMY_S(  "静冈县", 60000)
+CALL CITY_ECONOMY_S(  "爱知县", 100000)
+CALL CITY_ECONOMY_S(  "岐阜县", 30000)
+CALL CITY_ECONOMY_S(  "石川县", 15000)
+CALL CITY_ECONOMY_S(  "东京都", 125000)
+CALL CITY_ECONOMY_S("神奈川县", 100000)
+CALL CITY_ECONOMY_S(  "三重县", 30000)
+CALL CITY_ECONOMY_S(  "滋贺县", 30000)
+CALL CITY_ECONOMY_S(  "福井县", 15000)
+CALL CITY_ECONOMY_S("和歌山县", 15000)
+CALL CITY_ECONOMY_S(  "奈良县", 15000)
+CALL CITY_ECONOMY_S(  "京都府", 30000)
+CALL CITY_ECONOMY_S(  "大阪府", 100000)
+CALL CITY_ECONOMY_S(  "兵库县", 60000)
+CALL CITY_ECONOMY_S(  "德岛县", 15000)
+CALL CITY_ECONOMY_S(  "冈山县", 30000)
+CALL CITY_ECONOMY_S(  "鸟取县", 15000)
+CALL CITY_ECONOMY_S(  "高知县", 15000)
+CALL CITY_ECONOMY_S(  "爱媛县", 30000)
+CALL CITY_ECONOMY_S(  "香川县", 15000)
+CALL CITY_ECONOMY_S(  "広岛县", 60000)
+CALL CITY_ECONOMY_S(  "岛根县", 15000)
+CALL CITY_ECONOMY_S(  "山口县", 30000)
+CALL CITY_ECONOMY_S(  "福冈县", 60000)
+CALL CITY_ECONOMY_S(  "大分县", 15000)
+CALL CITY_ECONOMY_S(  "熊本县", 30000)
+CALL CITY_ECONOMY_S(  "佐贺县", 15000)
+CALL CITY_ECONOMY_S(  "宫崎县", 15000)
+CALL CITY_ECONOMY_S("鹿儿岛县", 30000)
+CALL CITY_ECONOMY_S(  "长崎县", 15000)
+CALL CITY_ECONOMY_S(  "冲绳县", 15000)
+
+;经济规模の上限值の设定
+;こっちも好きなようにやろう
+FOR LOCAL:0, 1, MAX_CITY
+	CITY_ECONOMY_LIMIT:(LOCAL:0) = MIN(CITY_ECONOMY:(LOCAL:0) * 2, 300000)
+NEXT
+
+;防卫倍率の基本设定
+;数值%の防御力上升を得る
+;以下は元から贴ってあった目安的なもの　地图ごとにある程度目安を决めよう
+;todo:正直大きい差が出たりするものではないのでもっと大胆に数字を动かしてもいいのでは？
+;todo:目安はもともと乘っていたものを使っているのでゲームバランスに合わせてある程度数字を弄る
+;防御补正+25%
+	;よくわからないけど防御力をより高めたい场所にオプションで
+;防卫目的据点+25%
+	;防卫を考えて据点が整备されている场合はプラス
+;要塞都市补正+25%
+	;その中でも特に防卫を重点に置いているものはさらにプラス
+;地形补正+25%
+;防御に适さない地形-15%
+	;その他周围の地形で差
+
+CALL CITY_GUARD_S(  "北海道", 150)
+CALL CITY_GUARD_S(  "青森县", 150)
+CALL CITY_GUARD_S(  "岩手县", 150)
+CALL CITY_GUARD_S(  "秋田县", 150)
+CALL CITY_GUARD_S(  "宫城县", 125)
+CALL CITY_GUARD_S(  "山形县", 150)
+CALL CITY_GUARD_S(  "福岛县", 150)
+CALL CITY_GUARD_S(  "新潟县", 150)
+CALL CITY_GUARD_S(  "茨城县", 85)
+CALL CITY_GUARD_S(  "栃木县", 125)
+CALL CITY_GUARD_S(  "群马县", 150)
+CALL CITY_GUARD_S(  "长野县", 150)
+CALL CITY_GUARD_S(  "富山县", 125)
+CALL CITY_GUARD_S(  "千叶县", 85)
+CALL CITY_GUARD_S(  "埼玉县", 85)
+CALL CITY_GUARD_S(  "山梨县", 175)
+CALL CITY_GUARD_S(  "静冈县", 150)
+CALL CITY_GUARD_S(  "爱知县", 100)
+CALL CITY_GUARD_S(  "岐阜县", 175)
+CALL CITY_GUARD_S(  "石川县", 150)
+CALL CITY_GUARD_S(  "东京都", 100)
+CALL CITY_GUARD_S("神奈川县", 100)
+CALL CITY_GUARD_S(  "三重县", 150)
+CALL CITY_GUARD_S(  "滋贺县", 125)
+CALL CITY_GUARD_S(  "福井县", 150)
+CALL CITY_GUARD_S("和歌山县", 175)
+CALL CITY_GUARD_S(  "奈良县", 175)
+CALL CITY_GUARD_S(  "京都府", 150)
+CALL CITY_GUARD_S(  "大阪府", 85)
+CALL CITY_GUARD_S(  "兵库县", 150)
+CALL CITY_GUARD_S(  "德岛县", 150)
+CALL CITY_GUARD_S(  "冈山县", 150)
+CALL CITY_GUARD_S(  "鸟取县", 150)
+CALL CITY_GUARD_S(  "高知县", 200)
+CALL CITY_GUARD_S(  "爱媛县", 150)
+CALL CITY_GUARD_S(  "香川县", 100)
+CALL CITY_GUARD_S(  "広岛县", 150)
+CALL CITY_GUARD_S(  "岛根县", 175)
+CALL CITY_GUARD_S(  "山口县", 150)
+CALL CITY_GUARD_S(  "福冈县", 100)
+CALL CITY_GUARD_S(  "大分县", 150)
+CALL CITY_GUARD_S(  "熊本县", 125)
+CALL CITY_GUARD_S(  "佐贺县", 100)
+CALL CITY_GUARD_S(  "宫崎县", 150)
+CALL CITY_GUARD_S("鹿儿岛县", 150)
+CALL CITY_GUARD_S(  "长崎县", 125)
+CALL CITY_GUARD_S(  "冲绳县", 100)

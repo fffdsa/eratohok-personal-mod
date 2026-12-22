@@ -1,0 +1,51 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_COOK_MASHROOM_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_COOK_MASHROOM_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_COOK_MASHROOM(对象)
+#DIM 对象
+
+PRINTFORML 在森林中找到了不可思议形状的蘑菇
+PRINTFORML 看上去有种可以吃的感觉……
+PRINTL
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "料理"))
+CALL ASK_YN("试着料理一下", "放弃")
+
+IF RESULT == 1
+	PRINTFORML 外行人不应该轻举妄动
+	PRINTFORMW %ANAME(对象)%返回了据点
+	RETURN 1
+ENDIF
+
+PRINTFORML 食欲战胜了对危险的思考
+PRINTFORMW %ANAME(对象)%把蘑菇带回去烹饪了
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF LIMIT(ABL:对象:料理 * 2, 50, 100) < RAND:100
+	PRINTFORML 好吃！
+	PRINTFORML 极上的味道让脸颊不由得舒缓了下来
+	CALL PRINT_ADD_EXP(对象, "料理经验值",RAND:80 + 10, 1)
+	RETURN 1
+ENDIF
+
+PRINTFORML 糟了！
+PRINTFORML 不只是因为有毒还是因为调理失败了、吃坏了肚子
+PRINTFORMW 这肯定是教训…冒着冷汗按住肚子的%ANAME(对象)%强烈的这么想着
+CALL ADD_COOLTIME(对象, 2)
+
+RETURN 1

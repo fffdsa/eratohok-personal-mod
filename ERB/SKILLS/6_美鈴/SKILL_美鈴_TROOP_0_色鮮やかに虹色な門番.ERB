@@ -1,0 +1,85 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_6_TROOP_0_EXIST
+RETURN 1
+
+@SKILL_6_TROOP_0_NAME
+RESULTS = 色彩艳丽的门卫
+
+;レベルは1-5まで
+@SKILL_6_TROOP_0_LEVEL
+RETURN 5
+
+;对象选择
+@SKILL_6_TROOP_0_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 能力, 3
+VARSET 能力
+COMBAT_SKILL_TARGET = 发动番号
+RETURN 1
+
+;发动判定
+@SKILL_6_TROOP_0_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+IF 发动部队 < 0
+	RETURN CITY_OWNER:发动势力 == CFLAG:(发动者):所属
+ELSE
+	RETURN CITY_OWNER:(UNIT_POSITION:发动势力:发动部队) == CFLAG:(发动者):所属
+ENDIF
+RETURN 0
+
+;效果をここに记述
+@SKILL_6_TROOP_0_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML 一定要守住这里！我方部队的防御提升！
+TIMES BATTLE_DEF:发动侧, 1.1
+RETURN 1
+
+;
+@SKILL_6_TROOP_0_EXPLANATION
+RESULTS = 技能发动时，若所在地都市属于自身势力，则我方部队防御力中幅提升。
+
+@SKILL_6_TROOP_0_CANT_TELL
+
+@SKILL_6_TROOP_0_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1000

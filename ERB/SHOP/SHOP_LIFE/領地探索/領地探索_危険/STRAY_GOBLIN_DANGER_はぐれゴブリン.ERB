@@ -1,0 +1,99 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_STRAY_GOBLIN_DANGER_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_STRAY_GOBLIN_DANGER_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_STRAY_GOBLIN_DANGER(对象)
+#DIM 对象
+
+
+PRINTFORML 探索时、遇见了浑身破破烂烂的哥布林
+PRINTFORML 似乎是被解雇了、恳求着我雇用他
+PRINTL
+CALL ASK_YN("雇用", "赶走")
+
+IF RESULT == 1
+	PRINTFORML 没有那种余地
+	PRINTFORMW 把他赶走了
+	RETURN 1
+ENDIF
+
+PRINTFORMW 太可怜了、决定雇用他
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF !IS_COUNTRY(CFLAG:对象:所属)
+	PRINTFORML 是个完全没用的家伙……
+	RETURN 1
+ENDIF
+
+IF IS_MALE(对象)
+	PRINTFORML 哥布林非常热情的工作著
+	PRINTFORMW 把人事工作交给他后希望入伍的人增加了
+	COUNTRY_SOLDIER:(CFLAG:对象:所属) += 3000
+	CALL ICPRINT(@"兵数增加了<3000>、变成了<{COUNTRY_SOLDIER:(CFLAG:对象:所属)}>", "W", カラー_注意)
+
+ELSEIF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORML
+	PRINTFORML 大概是之前被解雇过的原因吧，他工作的十分努力，所以%ANAME(对象)%把指导新人的任务托付给他
+	PRINTFORML 此刻，他正在站在讲台上面，在大教室里给新入伍的士兵们讲解战术和兵法
+	PRINTFORMW 坐在角落里旁听的%ANAME(对象)%，悄悄将魔爪伸向身旁正认真听讲的少女士兵
+	PRINTFORML 因为是在大庭广众之下，少女不敢做出激烈的反抗，只好默默忍受着%ANAME(对象)%的玩弄
+	PRINTFORML 把手插入制服的缝隙，%ANAME(对象)%直接抚摸着少女柔软的肉体，微微沁出的汗水进一步增添了触感
+	PRINTFORMW 将手探入少女的内裤，恶作剧地抚摸着逐渐变硬的阴蒂，随着她身体的微微颤抖，紧闭的秘缝中也逐渐渗出水滴
+	PRINTFORML 本来还装作无动于衷的少女，脸颊逐渐染上潮红，吐出的气息也炽热起来，不停扭动的身体像是在配合%ANAME(对象)%的动作
+	PRINTFORML 忽然她被叫到回答问题，所有人的眼睛都向这里看来，但%ANAME(对象)%却对此无动于衷，反而加大了手上的动作
+	PRINTFORMW 突然陷入巨大羞耻感的少女，在紧张与刺激中居然达到了高潮……
+	CALL FUCK(对象, "欲望, 奉仕, 性技, 百合, 露出")
+	PRINTFORML
+	PRINTFORML 没有回答上问题的少女，下课后被叫过去训话
+	PRINTFORMW 感到问心有愧的%ANAME(对象)%，一边帮少女开脱，一边将手搭上了她的臀部
+ELSEIF CONFIG:203
+	PRINTFORML
+	PRINTFORML 深夜、在%ANAME(对象)%的房间内响起了肉体碰撞的声音
+	PRINTFORMW 在床上、%ANAME(对象)%露出高傲的表情骑在哥布林身上享受着奉仕
+	PRINTFORML 不仅是工作热情、性技还非常高超的他、被%ANAME(对象)%当作慰安工具使用着
+	PRINTFORMW 让他白天是部下、晚上则变成了泄欲道具、每晚都被%ANAME(对象)%榨取着
+	PRINTFORML 被顶弄到弱点的时候、%ANAME(对象)%情不自禁的捏着%STR_BODY("乳首：欲情", 对象)%
+	PRINTFORMW 子宫已经完全做好了准备、张开了子宫口等待着被肉棒突入
+	PRINTFORML %ANAME(对象)%收缩著%STR_BODY("膣：感度", 对象)%、命令哥布林在加大力度
+	PRINTFORML 听到长官的要求他把肉棒插入了最深处、%ANAME(对象)%愉悦的俯下身让哥布林吮吸%STR_BODY("乳首：欲情", 对象)%
+	PRINTFORML 粗大的肉棒不停摩擦着%STR_BODY("膣：感度", 对象)%、%ANAME(对象)%感到高潮即将到来、于是命令哥布林立刻将精液射进子宫
+	PRINTFORML 在哥布林的一阵颤抖中、喷射出的精液冲刷著%ANAME(对象)%的子宫、女人同时迎来了高潮
+	PRINTFORML 享受完余韵后、%ANAME(对象)%命令哥布林坐在床边、自己张开双腿蹲在地上对着肉棒进行乳夹口交
+	PRINTFORML 布满汗珠的柔嫩%STR_BODY("胸：爱抚", 对象)%和%ANAME(对象)%长官的口淫让哥布林很快又再次挺起了肉棒
+	PRINTFORMW %ANAME(对象)%感受着坚挺的异族肉棒、露出愉悦的笑容后将哥布林推倒在床上、再一次跨坐了上去……
+	CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("哥布林"), @"哥布林の\@RAND:2 ? 肉棒 # 唇\@", "哥布林", "", "调教哥布林")
+	PRINTFORML
+	PRINTFORML 激烈性交过后的第二天、两个人像什么也没发生一样正常的工作着
+	PRINTFORMW 偶尔看到从附近经过的%ANAME(对象)%穿着军服的%STR_BODY("身体", 对象)%、哥布林的肉棒又会挺立起来……
+ELSE
+	PRINTFORML
+	PRINTFORML 深夜、在%ANAME(对象)%的房间内响起了娇喘声
+	PRINTFORMW 在床上、%ANAME(对象)%露出不检点的表情被哥布林侵犯着
+	PRINTFORML 不仅是工作热情、性技还非常高超的他、转眼间就俘虏了%ANAME(对象)%
+	PRINTFORMW 和他变成了白天是部下、晚上是主人的关系、每晚都被调教著
+	PRINTFORML 被顶弄到弱点的时候、%ANAME(对象)%身体一阵巨跳
+	PRINTFORMW 被狠狠疼爱的子宫已经完全做好了准备、张开了子宫口等待着种子
+	PRINTFORML %ANAME(对象)%收缩著%STR_BODY("膣：感度", 对象)%、不断说着淫语央求着射精
+	PRINTFORMW 为了回应雌性的要求他把肉棒插入最深处射精的时候、%ANAME(对象)%大声淫叫着高潮了
+	CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("哥布林"), @"哥布林の\@RAND:2 ? 肉棒 # 唇\@", "哥布林", "", "调教")
+	PRINTFORML
+	PRINTFORML 激烈性交过后的第二天、两个人像什么也没发生一样正常的工作着
+	PRINTFORMW 偶尔闻到从附近经过的他散发出的体味、让%ANAME(对象)%不禁发出了轻微的呻吟声
+ENDIF
+
+RETURN 1

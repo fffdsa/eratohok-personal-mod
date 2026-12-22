@@ -1,0 +1,172 @@
+﻿@EVENT_DAILY_LEWDNESS_CURSE_TAG()
+	LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_NTR
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_LEWDNESS_CURSE_RATE()
+RETURN 30
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_LEWDNESS_CURSE_DECISION()
+SIF DVAR:淫纹_发生フラグ < 0
+	RETURN 0
+SIF DVAR:淫纹_浸食中キャラID
+	RETURN 0
+RETURN 12 <= DAY
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_LEWDNESS_CURSE_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_LEWDNESS_CURSE
+#DIM 对象
+
+IF DVAR:淫纹_发生フラグ == 0
+	PRINTFORML 有一天在%ANAME(MASTER)%的梦中，恶魔现身了
+	PRINTFORML 那个恶魔低声说道，要是跟他契约的话能赐予给你强大的力量
+	PRINTFORML 他的话语莫名其妙地充满说服力…
+	DVAR:淫纹_发生フラグ = 1
+ELSEIF DVAR:淫纹_发生フラグ == 1 && GETBIT(TALENT:MASTER:日常系, 素质_デイリー_淫纹)
+	PRINTFORML 恶魔再度现身
+	PRINTFORML 再次见到恶魔的%ANAME(MASTER)%感到子宫疼痛、将雌犬一样发情
+	PRINTFORML 见到%ANAME(MASTER)%这副姿态后恶魔满足地笑着、来回抚摸著下腹部
+	PRINTFORML 在微微震颤的%ANAME(MASTER)%的耳边强迫做更进一步的契约
+ELSE
+	PRINTFORML 恶魔再度现身
+	PRINTFORML 从脑袋中响起声音强迫进行契约…
+ENDIF
+PRINTFORMW 怎么办？
+IF GETBIT(TALENT:MASTER:日常系, 素质_デイリー_淫纹)
+	CALL ASK_MULTI_JUDGE("进行契约" , 1, "拒绝" , 1, "请侵犯我吧", IS_FEMALE(MASTER))
+ELSE
+	CALL ASK_YN("进行契约", "拒绝")
+ENDIF
+IF RESULT == 1
+	PRINTFORML 不可能接受这种契约
+	PRINTFORML %ANAME(MASTER)%拒绝后恶魔发出仿佛从地底传来的笑声
+	PRINTFORMW 告知以后会再来后恶魔周围浮现出黑雾并消失了
+	RETURN 1
+ELSEIF RESULT == 2
+	PRINTFORML 无法停止疼痛的%ANAME(MASTER)%缠着恶魔要求侵犯自己
+	PRINTFORML 恶魔歪嘴、然后轻轻一笑降到%ANAME(MASTER)%面前
+	PRINTFORML 然后一根空我的肉棒出现在慌张失措的%ANAME(MASTER)%眼前
+	PRINTFORML 红黑色形状奇特的肉棒噗通噗通地激烈脉动着
+	PRINTFORMW %ANAME(MASTER)%嗅到到过于浓厚的雄性臭味后感觉到自己的子宫开始排卵、用恍惚的表情亲吻肉棒
+	PRINTFORML
+	PRINTFORML 被恶魔的肉棒深深地插入令%ANAME(MASTER)%像要发狂一样摇着头不停娇喘著
+	PRINTFORML 和恶魔的性爱感受到难以形容的无上快乐、每次突刺都令%ANAME(MASTER)%感觉到理性快要崩溃
+	PRINTFORML 但对于现在的%ANAME(MASTER)%而言感觉非常棒，一心一意地沉溺于令自己发狂的快乐快感之中
+	PRINTFORMW 肉棒哆啾！一声深入到胎内、令%ANAME(MASTER)%强烈地弓起背高潮了
+	PRINTFORML %ANAME(MASTER)%露出阿黑颜身体微微震颤著、但他完全不在意更激烈地进行活塞运动
+	PRINTFORML 正在高潮的%ANAME(MASTER)%因为肉棒阵激烈地抽插而更强烈地高潮、全身痉挛吐白沫
+	PRINTFORML 强烈的快乐令%ANAME(MASTER)%流泪求饶、已回答%ANAME(MASTER)%请求的是连绵不断的高潮
+	PRINTFORMW %ANAME(MASTER)%完全成为恶魔的玩具、一晚中身心屈服于他暴力的性爱
+	CALL FUCK_RAPE(MASTER, GET_SPERM_ID("恶魔"), @"恶魔の\@ RAND:2 ? 肉棒 # 唇\@", @"恶魔")
+	PRINTFORML
+	PRINTFORML 翌日、醒来的%ANAME(MASTER)%因从子宫传来的强烈快乐而情不自禁地高潮了
+	PRINTFORMW 气息荒乱地摸摸下腹、感觉里面充满了恶魔的精液
+	RETURN 1
+ELSE
+	PRINTFORML 无法抵抗力量的诱惑、%ANAME(MASTER)%进行契约了
+	PRINTFORML 恶魔点头并说道、作为契约的代价必须献出一个女人
+	PRINTFORML %ANAME(MASTER)%询问到底是什么意思，但是恶魔只是自顾自的笑着
+	PRINTFORML 那无言的压迫力让我咽了一口口水
+	PRINTFORMW 要选谁？
+	CALL SELECT_CHARA_LIST_ONLY_LOGIC_SEX("LEWDNESS_CURSE", "NONE")
+	对象 = RESULT
+	IF 对象 == -1
+		PRINTFORML ……不、果然不可能接受这种契约
+		PRINTFORML %ANAME(MASTER)%拒绝后恶魔发出仿佛从地底传来的笑声
+		PRINTFORMW 告知以后会再来后恶魔周围浮现出黑雾并消失了
+		RETURN 1
+	ELSE
+		IF 对象 == MASTER
+			PRINTFORMW %ANAME(MASTER)%用震抖的声音说要献出自己的身体
+			PRINTFORML 恶魔露出令人毛骨悚然的笑容同意了
+			PRINTFORML 他摸一摸%ANAME(MASTER)%的下腹部后、%ANAME(MASTER)%因为下腹传来强烈的热感忍不住按著肚子跪下了
+			PRINTFORML 「已经接受贡品了、这样契约就成立了」
+			PRINTFORMW 不知所措的%ANAME(MASTER)%想捉住恶魔时、%ANAME(MASTER)%突然感到自己的身体充满力量！
+		ELSE
+			PRINTFORML ……恶魔的契约。事到如今，真的没问题吗……
+			CALL ASK_YN("相信她", "即便如此也想要力量")
+			IF RESULT == 0
+				PRINTFORML ……相信她不会被魔鬼摆布
+				DVAR:淫纹_纯爱フラグ = 1
+			ELSE
+				PRINTFORML 虽然有些不安，但对力量的欲望是无法抑制的……
+			ENDIF
+			PRINTFORMW %ANAME(对象)%的名字告诉恶魔了
+			PRINTFORML 恶魔脸带满足的笑容、打了一个响指
+			PRINTFORML 「已经接受贡品了、这样契约就成立了」
+			PRINTFORMW 不知所措的%ANAME(MASTER)%想捉住恶魔时、%ANAME(MASTER)%突然感到自己的身体充满力量！
+		ENDIF
+		LOCAL = (100 - ABL:MASTER:武斗) / 6
+		SIF LOCAL <= 0
+			LOCAL = 2
+		ABL:MASTER:武斗 += LOCAL
+		LOCAL:1 = (100 - ABL:MASTER:知略) / 6
+		SIF LOCAL:1 <= 0
+			LOCAL:1 = 2
+		ABL:MASTER:知略 += LOCAL:1
+		LOCAL:2 = (100 - ABL:MASTER:政治) / 6
+		SIF LOCAL:2 <= 0
+			LOCAL:2 = 2
+		ABL:MASTER:政治 += LOCAL:2
+		LOCAL:3 = (100 - ABL:MASTER:防卫) / 6
+		SIF LOCAL:3 <= 0
+			LOCAL:3 = 2
+		ABL:MASTER:防卫 += LOCAL:3
+		CALL COLOR_PRINT(@"%ANAME(MASTER)%的武斗值上升了{LOCAL}！", カラー_オレンジ)
+		PRINTFORML
+		CALL COLOR_PRINT(@"%ANAME(MASTER)%的防卫值上升了{LOCAL:3}！", カラー_オレンジ)
+		PRINTFORML
+		CALL COLOR_PRINT(@"%ANAME(MASTER)%的知略值上升了{LOCAL:1}！", カラー_オレンジ)
+		PRINTFORML
+		CALL COLOR_PRINT(@"%ANAME(MASTER)%的政治值上升了{LOCAL:2}！", カラー_オレンジ)
+		PRINTFORMW
+		PRINTFORML 恶魔化成黑烟消失了
+		IF 对象 == MASTER
+			PRINTFORMW %ANAME(MASTER)%情绪高涨、意识再次在睡梦之中消散了
+			PRINTFORML
+			PRINTFORML …翠日、醒来的%ANAME(MASTER)%抚摸自己的下腹部
+			PRINTFORML 没有任何变化吗、想起那个时候的灼热感%ANAME(MASTER)%恐惧地抬头
+			PRINTFORML 但当%ANAME(MASTER)%压下不安感从床上起来，并为了换衣服脱掉睡衣
+			PRINTFORMW 在下腹部、恶魔的契约刻印慢慢地显露……
+			CALL COLOR_PRINT(@"%ANAME(对象)%被刻上淫纹了", カラー_ピンク)
+			PRINTFORMW
+		ELSE
+			PRINTFORMW %ANAME(MASTER)%情绪高涨、意识再次在睡梦之中消散了
+			PRINTFORML
+			PRINTFORML …同一时间、%ANAME(对象)%因为下腹部强烈的灼热感而猛然起床
+			PRINTFORML 满身汗的%ANAME(对象)%抚摸自己下腹部查看怎么回事时，刚才的灼热感就像幻觉一样消失了
+			PRINTFORMW 疑惑地以为是错觉的少女重新躺在床上、恶魔的契约刻印慢慢地显露……
+			CALL COLOR_PRINT(@"%ANAME(对象)%被刻上淫纹了", カラー_ピンク)
+			PRINTFORMW
+		ENDIF
+		DVAR:淫纹_浸食中キャラID = GET_ID(对象)
+		DVAR:淫纹_浸食值 = 1
+	ENDIF
+ENDIF
+RETURN 1
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_LEWDNESS_CURSE(对象)
+#DIM 对象
+RETURN CFLAG:对象:行动不能状态 != 行动不能_子供 && CFLAG:对象:所属 == CFLAG:MASTER:所属 && !IS_ANIMAL(对象) && CFLAG:对象:捕虏先 == 0 && !IS_MALE(对象) && !GETBIT(TALENT:对象:日常系, 素质_デイリー_淫纹)

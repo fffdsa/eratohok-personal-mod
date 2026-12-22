@@ -1,0 +1,172 @@
+﻿@KOJO_DAILY_K1_KAIMONO_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K1_KAIMONO_RATE(对象)
+#DIM 对象
+RETURN 80
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K1_KAIMONO_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:灵梦_买い物
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K1_KAIMONO_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K1_KAIMONO(对象)
+#DIM 对象
+
+KDVAR:对象:灵梦_买い物 = 1
+
+PRINTFORMW %ANAME(MASTER)%和%ANAME(对象)%一起去村子里买东西
+;TranslatedMark %ANAME(MASTER)%は%ANAME(对象)%とともに、物资の买い出しに里を访れていた
+PRINTFORML ……被%ANAME(对象)%带着到处跑、
+;TranslatedMark ……%ANAME(对象)%があちこち回るのに连れ步かされたとか、
+PRINTFORMW 不如说是去拿包更准确些
+;SHOW_IMAGE ai_k1_e4_1
+CALL SHOW_IMAGE("ai_k1_e4_1", 3200, "left")
+;SHOW_IMAGE_END
+;TranslatedMark 荷物持ちをやらされたとか言ったほうが正确かもしれないが
+PRINTFORML 那也总算告一段落了
+;TranslatedMark それもようやく、一段落がついたところだ
+PRINTFORMW %ANAME(MASTER)%的双手已经被满满当当的购物袋塞满了……
+;TranslatedMark 既に%ANAME(MASTER)%の两手はぱんぱんの买い物袋で塞がっている……
+PRINTFORMW 「嘛，大概是这样吧」
+;TranslatedMark 「まあ、こんなものかしらね」
+PRINTFORMW 「%ANAME(MASTER)%，还有什么要买的东西吗？」
+;TranslatedMark 「%ANAME(MASTER)%、ほかに何か、买っておくものはある？」
+PRINTFORMW %ANAME(对象)%一边看着购物便条一边询问
+;TranslatedMark 买い物メモを见ながら、%ANAME(对象)%が访ねてくる
+PRINTFORML 那么，这里有些什么呢……
+;TranslatedMark さて、何かあっただろうか……
+
+CALL ASK_MULTI("预先准备武器吧", "预先准备好防具吧", "添置粮食吧", "不买避孕套吗？")
+
+SELECTCASE RESULT
+	CASE 0
+		;SHOW_IMAGE ai_k1_e4_2
+		CALL SHOW_IMAGE("ai_k1_e4_2", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「是啊，有备无患总是好的」
+		;TranslatedMark 「そうね、备えあれば忧い无しだわ」
+		PRINTFORML 在武器店新买了几件武器……
+		;TranslatedMark 武器屋でいくつか、武器を新调した……
+		CALL PRINT_ADD_EXP(MASTER, "武斗经验值",50, 1)
+		CALL PRINT_ADD_EXP(对象, "武斗经验值",50, 1)
+		CALL TRAIN_AUTO_ABLUP(MASTER)
+		CALL TRAIN_AUTO_ABLUP(对象)
+	CASE 1
+		;SHOW_IMAGE ai_k1_e4_2
+		CALL SHOW_IMAGE("ai_k1_e4_2", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「是啊，有备无患总是好的」
+		;TranslatedMark 「そうね、备えあれば忧い无しだわ」
+		PRINTFORML 在防具店新买了几件防具……
+		;TranslatedMark 防具屋でいくつか、防具を新调した……
+		CALL PRINT_ADD_EXP(MASTER, "防卫经验值",50, 1)
+		CALL PRINT_ADD_EXP(对象, "防卫经验值",50, 1)
+		CALL TRAIN_AUTO_ABLUP(MASTER)
+		CALL TRAIN_AUTO_ABLUP(对象)
+	CASE 2
+		;SHOW_IMAGE ai_k1_e4_2
+		CALL SHOW_IMAGE("ai_k1_e4_2", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「是啊，有备无患总是好的」
+		;TranslatedMark 「そうね、备えあれば忧い无しだわ」
+		PRINTFORML 在蔬菜店买了几样蔬菜……
+		;TranslatedMark 八百屋でいくつか、野菜を买っておいた……
+		CALL PRINT_ADD_EXP(MASTER, "料理经验值",50, 1)
+		CALL PRINT_ADD_EXP(对象, "料理经验值",50, 1)
+		CALL TRAIN_AUTO_ABLUP(MASTER)
+		CALL TRAIN_AUTO_ABLUP(对象)
+	CASE 3
+		IF TALENT:对象:隶属
+			PRINTFORMW 「……安全套？」
+			;TranslatedMark 「……ゴム？」
+			;SHOW_IMAGE ai_k1_e4_4
+			CALL SHOW_IMAGE("ai_k1_e4_4", 3200, "left")
+			;SHOW_IMAGE_END
+			PRINTFORML 「不需要那种东西。如果要抱我的话，就不用考虑避孕了」
+			;TranslatedMark 「要らないでしょそんなの。私を"使う"なら、避妊なんて考えなくていいから」
+			PRINTFORMW 「我早就属于%ANAME(MASTER)%的东西了。所以可以尽情地在小穴里射出来哟……♥」
+			;TranslatedMark 「私はとっくに%ANAME(MASTER)%のものなんだから。好きなだけ膣内に出していいんだからね……♥」
+			PRINTFORMW 这是调教的成果
+			;TranslatedMark 躾けてやった成果だろう
+			PRINTFORMW %ANAME(对象)%浮现出少女般的艳颜，在耳边嗫嚅
+			;TranslatedMark %ANAME(对象)%は少女らしからぬ艳颜を浮かべ、耳元で嗫いてきた
+			PRINTFORMW 回到据点后，好好疼爱她吧……
+			;TranslatedMark 据点に归ったら、たっぷりと可爱がってやることにしよう……
+			TALENT:对象:チョロイン = 1
+		ELSEIF TALENT:对象:亲爱
+			PRINTFORMW 「……安全套？」
+			;TranslatedMark 「……ゴム？」
+			PRINTFORML 「确实，避孕是很重要的……」
+			;TranslatedMark 「まあ确かに、避妊は大事なことだけど……」
+			;SHOW_IMAGE ai_k1_e4_4
+			CALL SHOW_IMAGE("ai_k1_e4_4", 3200, "left")
+			;SHOW_IMAGE_END
+			PRINTFORMW 「但是，如果%ANAME(MASTER)%期望的话，没有也没关系哦」
+			;TranslatedMark 「でも、%ANAME(MASTER)%が望むなら、别になくたっていいのよ？」
+			PRINTFORMW 「……我想要%ANAME(MASTER)%的孩子，想要被授予」
+			;TranslatedMark 「……こっちは、%ANAME(MASTER)%の子供、授かりたいって思ってるんだから」
+			PRINTFORMW 只说了几句，%ANAME(对象)%可能觉得不好意思，把脸转开了
+			;TranslatedMark 言うだけ行って、%ANAME(对象)%は气耻ずかしくなったのか颜をそらした
+			PRINTFORMW %ANAME(对象)%害羞的逃开了，%ANAME(MASTER)%也只好跟着回到了据点…
+			;TranslatedMark 照れたのかさっさと步き出す%ANAME(对象)%を追って、据点に戻った……
+			TALENT:对象:チョロイン = 1
+		ELSEIF TALENT:对象:合意 || IS_FALLEN(对象)
+			PRINTFORMW 「……安全套？」
+			;TranslatedMark 「……ゴム？」
+			PRINTFORML 「确实，避孕是很重要的……」
+			;SHOW_IMAGE ai_k1_e4_3
+			CALL SHOW_IMAGE("ai_k1_e4_3", 3200, "left")
+			;SHOW_IMAGE_END
+			;TranslatedMark 「まあ确かに、避妊は大事なことだけど……」
+			PRINTFORML 「……和女孩子在一起的时候，会堂堂正正地去买那种东西吗？」
+			;TranslatedMark 「……女の子连れてるときに、堂々とそういうの买う？　普通」
+			PRINTFORMW 虽然被%ANAME(对象)%稍微吓了一跳，但还是买了一个安全套。……
+			;TranslatedMark %ANAME(对象)%に若干呆れられながらも、コンドームを买っておいた……
+			ITEM:避孕套 = LIMIT(ITEM:避孕套 + 3, 0, 99)
+		ELSE
+			PRINTFORMW 「……安全套？」
+			;TranslatedMark 「……ゴム？」
+			;SHOW_IMAGE ai_k1_e4_5
+			CALL SHOW_IMAGE("ai_k1_e4_5", 3200, "left")
+			;SHOW_IMAGE_END
+			PRINTFORML 「不需要那个的吧。话说回来，带女孩子的时候别买那种东西了」
+			;TranslatedMark 「要らないでしょそんなの。っていうか女の子连れてるときにそういうの买うのやめなさいよ」
+			PRINTFORMW 「没有幽默感吗？吃惊……」
+			;TranslatedMark 「デリカシーとかないの？　呆れた……」
+			PRINTFORML %ANAME(对象)%给了我一个白眼。
+			;TranslatedMark %ANAME(对象)%に白い目で见られてしまった
+			PRINTFORMW 好像开玩笑过头了……
+			;TranslatedMark ちょっと冗谈が过ぎたようだ……
+			CFLAG:对象:好感度 -= 300
+		ENDIF
+ENDSELECT
+
+
+RETURN 1

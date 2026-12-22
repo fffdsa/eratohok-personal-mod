@@ -1,0 +1,97 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_87_PERSONAL_0_EXIST
+RETURN 1
+
+@SKILL_87_PERSONAL_0_NAME
+RESULTS = 魔奴化巫女的伪退治
+
+;レベルは1-5まで
+@SKILL_87_PERSONAL_0_LEVEL
+RETURN 2
+
+;对象选择
+@SKILL_87_PERSONAL_0_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1
+
+;发动判定
+@SKILL_87_PERSONAL_0_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_87_PERSONAL_0_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_87_PERSONAL_0_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML %ANAME(发动者)%变成了灵梦！
+LOCAL:1 = NAME_TO_CHARA("灵梦")
+BATTLE_武斗:发动侧:发动番号 = ABL:(LOCAL:1):武斗
+BATTLE_防卫:发动侧:发动番号 = ABL:(LOCAL:1):防卫
+BATTLE_知略:发动侧:发动番号 = ABL:(LOCAL:1):知略
+BATTLE_歌唱:发动侧:发动番号 = ABL:(LOCAL:1):歌唱
+BATTLE_料理:发动侧:发动番号 = ABL:(LOCAL:1):料理
+BATTLE_妖术:发动侧:发动番号 = ABL:(LOCAL:1):妖术
+BATTLE_武斗パワー:发动侧:发动番号 = ABL_POWER(BATTLE_武斗:发动侧:发动番号, 发动者)
+BATTLE_防卫パワー:发动侧:发动番号 = ABL_POWER(BATTLE_防卫:发动侧:发动番号, 发动者)
+BATTLE_知略パワー:发动侧:发动番号 = ABL_POWER(BATTLE_知略:发动侧:发动番号, 发动者)
+BATTLE_歌唱パワー:发动侧:发动番号 = ABL_POWER(BATTLE_歌唱:发动侧:发动番号, 发动者)
+BATTLE_料理パワー:发动侧:发动番号 = ABL_POWER(BATTLE_料理:发动侧:发动番号, 发动者)
+BATTLE_妖术パワー:发动侧:发动番号 = ABL_POWER(BATTLE_妖术:发动侧:发动番号, 发动者)
+
+
+@SKILL_87_PERSONAL_0_EXPLANATION
+RESULTS = 技能发动时，自身武斗、防卫、知略、歌唱、料理、妖术及其能力替换为灵梦的对应基础值。
+
+
+
+
+@SKILL_87_PERSONAL_0_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 125

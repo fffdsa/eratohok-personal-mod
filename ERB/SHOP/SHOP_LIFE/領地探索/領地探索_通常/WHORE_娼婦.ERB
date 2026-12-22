@@ -1,0 +1,120 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_WHORE_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_WHORE_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_WHORE(对象)
+#DIM 对象
+
+
+IF IS_MALE(对象) || (HAS_PENIS(对象) && RAND:2)
+	PRINTFORML 在欢乐街散步的时候、被妓女搭讪了
+	PRINTFORML 说道、要玩一晚么？
+	PRINTFORML 
+	CALL ASK_YN("同意", "放弃")
+
+	IF RESULT == 1
+		PRINTFORML 没有那种心情
+		PRINTFORML 拒绝了
+		RETURN 1
+	ENDIF
+	
+	PRINTFORMW 她长得很不错
+	PRINTFORMW %ANAME(对象)%点了点头、于是她把%PRONOUN(对象)%带到了附近的小屋里
+	PRINTFORML 
+	PRINTFORMW 她的肉体和技术都非常出色、%ANAME(对象)%已经射了好几次
+	PRINTFORMW 每次插入时她都会娇喘道不行了、好粗、好大、扭动着妖艳的身体
+	PRINTFORMW %ANAME(对象)%像野兽般和她交合了一整晚……
+	CALL FUCK(对象, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "娼妇的嘴唇", "", "娼妇的膣穴", "和奸")
+	LOCAL = MIN(MONEY, 3000)
+	;MONEY -= LOCAL
+	CALL ADD_MONEY(-1*(LOCAL))
+	CALL ICPRINT(@"支付了<{LOCAL}>金", "L", カラー_注意)
+	RETURN 1
+ENDIF
+
+
+PRINTFORML 在欢乐街散步的时候、被妓女叫住了
+PRINTFORML ……似乎是觉得自己是她的同行、想要分自己工作
+PRINTFORML 
+CALL ASK_YN("要求工作", "解开误会")
+
+IF RESULT == 1
+	PRINTFORML 不打算当妓女
+	PRINTFORML 迅速解开了误会
+	RETURN 1
+ENDIF
+
+IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORML 尽管%ANAME(对象)%一再辩解，但对方却好像根本没有听进去
+	PRINTFORMW %ANAME(对象)%被强行换上了妓女的服装，半透明的薄衣完全遮不住%ANAME(对象)%的肌肤
+	PRINTFORML 给她换好工作服后，妓女立刻带着她脱下的衣服不见了踪影，留下%ANAME(对象)%站在昏暗的小巷子里
+	IF TALENT:对象:害羞 || TALENT:对象:贞操观念
+		PRINTFORML 羞红了脸的%ANAME(对象)%在墙角缩成一团，完全拿不出走上街的勇气
+	ELSEIF TALENT:对象:喜欢引人注目 || TALENT:对象:不在乎贞操 || TALENT:对象:不知羞耻 || GETBIT(TALENT:对象:淫乱系, 素质_淫乱_娼妇)
+		PRINTFORML 觉得这样也没什么的%ANAME(对象)%，只是稍微迟疑了一下，就大大方方地走了出去
+	ELSE
+		PRINTFORML 其实并没有这种想法的%ANAME(对象)%，一边躲避着路人的视线，一边沿着墙角悄悄向家溜去
+	ENDIF
+	PRINTFORML 忽然，一只手搭上了%ANAME(对象)%的肩膀，吓了一跳的%ANAME(对象)%连忙扭头看去，发现是一个浑身散发着酒气、双眼迷离的女人
+	IF (TALENT:对象:害羞 || TALENT:对象:贞操观念) && !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_娼妇)
+		PRINTFORML %ANAME(对象)%立刻尖叫起来，慌忙用手遮住%STR_BODY("胸：爱抚",　对象)%，同时努力试图甩开对方的手
+	ELSEIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_娼妇)
+		PRINTFORML 愣了一下，随即立刻换上了一副营业用的微笑，自己的手也缠上了对方的身体
+	ELSE 
+		PRINTFORML 还没有做好心理准备的%ANAME(对象)%愣在了原地，只能呆呆地看着对方手中挥舞的钞票
+	ENDIF
+	PRINTFORMW 女人的力气比想象中要大，她一把抱住%ANAME(对象)%的肩膀，不由分说地把%ANAME(对象)%带进了附近的小屋
+	PRINTFORML
+	PRINTFORML %ANAME(对象)%用全身奉侍着对方
+	PRINTFORML 遵照客人的命令，用手指和舌头刺激对方小穴的%ANAME(对象)%丝毫不敢怠慢，尽力安抚着肉壁上每一条褶皱
+	PRINTFORMW 而对方也没有闲着，伸出脚趾逗弄起%ANAME(对象)%的阴蒂，看着她因忍受快感而浑身颤抖的样子，女人汹涌的淫液打湿了%ANAME(对象)%的头发
+	PRINTFORML 女人的身体因酒精而炽热，炙烤着缠绕在身上的%ANAME(对象)%，使她逐渐如中暑一般失去了理智
+	PRINTFORML 艳丽的躯体相互重叠着，两对迷人的乳房在挤压中改变形状，唾液从相连的嘴角溢出，沿着脸颊一路淌下，滴入胸前的山谷中
+	PRINTFORML 完全沉醉于性爱中的%ANAME(对象)%早就忘记了矜持，如同真正的娼妇一样喊着色情的话语，一心只想着满足客人的欲望
+	PRINTFORMW 卖力扭动腰肢的%ANAME(对象)%与客人一同达到了高潮，因快乐而翻起的眼瞳中浮现出粉红色的爱心……
+	PRINTFORMW 尽管早已超过了约定的时间，但尚未满足的%ANAME(对象)%丝毫不肯停下身体的动作……
+	CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｃ, Ｂ, Ｍ, 口淫, 卖春, 百合, 接吻", "接吻丧失", 0, @"醉酒的女客人的\@RAND:2 ? 秘贝 # 嘴唇\@", "", "", "卖春")
+	PRINTFORML
+	PRINTFORMW 结束了工作的%ANAME(对象)%，悄悄给客人留下了联系方式
+	;MONEY += 5000
+	CALL ADD_MONEY((5000))
+	CALL ICPRINT("获得了<5000>金", "L", カラー_注意)
+	RETURN 1
+ENDIF
+
+PRINTFORML 她把妓女的服装借给了%ANAME(对象)%
+PRINTFORMW 能直接看见肌肤的透明薄衣、与其说是衣服不如说是内衣
+PRINTFORML %ANAME(对象)%羞红了脸、同时心中激起了类似期待的感情
+PRINTFORML 和妓女在胡同里站了一会、很快就有男人通过了
+PRINTFORMW %ANAME(对象)%摆出强调%STR_BODY("胸：爱抚",　对象)%的姿势诱惑着他
+PRINTFORMW 注意到那个的男人决定买下%ANAME(对象)%的一夜、一起进入了附近的小屋
+PRINTFORML 
+PRINTFORMW %ANAME(对象)%用嘴奉仕著男人
+PRINTFORMW 用嘴捋动着肉竿、同时用舌头舐弄着浮现的血管和龟头
+PRINTFORMW 察觉到他快到达极限后、%ANAME(对象)%躺在床上、张开双脚邀请他插入
+PRINTFORMW 他扑向了%ANAME(对象)%、气势汹汹的把肉棒插了进去开始激烈的晃动着腰
+PRINTFORMW %ANAME(对象)%一边发出像娼妇一样的妖艳的喘息、一边说著娇媚的淫语
+PRINTFORMW 全身潮红的%PRONOUN(对象)%、渐渐地开始认真地扭动起腰肢
+PRINTFORMW %ANAME(对象)%完全沉醉于其中、做出了超过收取费用的奉仕……
+CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｖ, Ｍ, 口淫, 卖春, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("娼馆的客人"), "客人的肉棒", "客", "", "卖春")
+PRINTFORML 
+PRINTFORMW 结束工作的%ANAME(对象)%、身心都已经完全变成了娼妇
+;MONEY += 5000
+CALL ADD_MONEY((5000))
+CALL ICPRINT("获得了<5000>金", "L", カラー_注意)
+
+RETURN 1

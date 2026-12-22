@@ -1,0 +1,36 @@
+﻿;-------------------------------------------------
+;实验任务 FACTION（独有）：派系门控演示
+;门控：所属 == 外来人 / ホフゴブリン / 触手；调试强制开关可绕过
+;-------------------------------------------------
+
+;出现条件：特殊派系门控（局部变量写法，与 SHOP_SLG54 一致）
+@MISSION_TEST_FACTION_CONDITION(槽位)
+#DIM 槽位
+#DIM 外来人
+#DIM ホフゴブリン
+#DIM 触手
+外来人 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_外来人)
+ホフゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+触手 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手)
+IF MISSION_DEBUG_GATE_FORCE || CFLAG:MASTER:所属 == 外来人 || CFLAG:MASTER:所属 == ホフゴブリン || CFLAG:MASTER:所属 == 触手
+	RETURN 1
+ENDIF
+RETURN 0
+
+;决策
+@MISSION_TEST_FACTION_DECISION(槽位)
+#DIM 槽位
+CALL ASK_YN("现在完成任务", "再等等")
+IF RESULT == 0
+	MISSION_STATE:(ミッション_独有):(槽位) = 3
+	PRINTL 任务完成！可以在详情里领取报酬了
+ENDIF
+RETURN 0
+
+;领奖（国库资金）
+@MISSION_TEST_FACTION_REWARD(槽位)
+#DIM 槽位
+MONEY:(CFLAG:MASTER:所属) += 1000
+PRINTFORML 国库获得金钱 1000
+RETURN 0
+;条件/报酬文本

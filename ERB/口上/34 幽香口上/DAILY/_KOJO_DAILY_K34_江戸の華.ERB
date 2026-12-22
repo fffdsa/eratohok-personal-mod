@@ -1,0 +1,174 @@
+﻿@KOJO_DAILY_K34_COMPETE_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K34_COMPETE_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K34_COMPETE_DECISION(对象)
+#DIM 对象
+
+;マスターにペニスがないと出ない
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+;终わらせたら出ない
+SIF KDVAR:对象:幽香_江户の华
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K34_COMPETE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K34_COMPETE(对象)
+#DIM 对象
+#DIM 判定值
+
+PRINTFORMW 「呼、你就是%ANAME(MASTER)%？　长着一副苦闷的脸呢」
+PRINTFORML %ANAME(MASTER)%的据点、受到一位突然出现的女性攻击
+PRINTFORML 仅仅靠着一人之力、将卫兵相继打倒、最后走到%ANAME(MASTER)%面前
+PRINTFORMW 从她的手就能看出、是一位非常高雅的人……
+;SHOW_IMAGE ai_k34_e1_1
+CALL SHOW_IMAGE("ai_k34_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「虽然听说这里有实力强大的人……看来期望落空了呢」
+PRINTFORM 「我是
+CALL COLOR_PRINT(@"%NAME_FORMAL(对象)%", カラー_注意)
+PRINTFORMW 。嘛、虽然你貌似完全没有值得我注意的价值」
+PRINTFORML %NAME_FORMAL(对象)%……是幻想乡首屈一指的强者
+PRINTFORMW 但是、突然暴力闯入这边、到底是有什么事呢
+PRINTFORMW 「并不是什么大事。我不容许有任何人比我强大」
+PRINTFORMW 「所以、只要任何人有比我强的可能、我就会将其打倒」
+PRINTFORMW 「……嘛、你这家伙这种程度就不需要担心了」
+PRINTFORML ……换句话说、在做武者修行吗
+PRINTFORMW 「如何？　要跟我战一场吗？　嘛、虽然结果显而易见呢」
+PRINTFORM 「如果你胜利的话、
+CALL COLOR_PRINT(@"要做什么都可以", カラー_注意, )
+PRINTFORMW 」
+PRINTFORM 「不过、我胜利的话……对了、
+CALL COLOR_PRINT(@"就拿走你所有的金钱吧", カラー_注意, )
+PRINTFORMW 」
+PRINTFORMW 「虽然我并不是很需要钱、但我很想看看你这家伙被夺去所有钱财后后悔万分的表情♪」
+PRINTFORML 看上去从容不迫的%ANAME(对象)%非常强大、完全摸不清底细
+PRINTFORML 没错，但是也不是什么不能赢的对手。怎么办……
+PRINTFORML 
+CALL ASK_YN("接受", "请她回去")
+
+IF RESULT == 1
+	PRINTFORMW 对手是对手。这样随便战斗会对自己形势不利。所以请她回去了
+	PRINTFORMW 「呼……临阵脱逃。看来真的期望落空了呢」
+	PRINTFORMW 「嘛、你连作为我的对手价值都没有。打扰你了」
+	PRINTFORMW %ANAME(对象)%离开了……
+	KDVAR:对象:幽香_江户の华 = 1
+ELSE
+	PRINTFORMW 「呼。已能看见结果了」
+	PRINTFORMW %ANAME(MASTER)%将%NAME_FORMAL(对象)%带到据点的中庭……
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORML ・
+	;勇仪と武斗が等しいと50%。以降1胜るごとに5％。
+	判定值 = (ABL:MASTER:武斗 + 10 - ABL:对象:武斗) * 5
+	IF RAND:100 > 判定值
+		;SHOW_IMAGE ai_k34_e1_2
+		CALL SHOW_IMAGE("ai_k34_e1_2", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「真是狼狈呢」
+		PRINTFORML ……果然、%ANAME(对象)%很强
+		PRINTFORMW 但是没想到、居然会被人一拳打倒……
+		PRINTFORMW 「哈。真是无聊。作为令我感到无聊的惩罚、你的钱就归我了」
+		PRINTFORMW 「我没有夺去你的性命、你就应该感谢我呢」
+		CALL COLOR_PRINTW(@"所持金全部被夺走了", カラー_警告)
+		PRINTFORMW 「那么、再见了。虽然我觉得我们不会再见面」
+		PRINTFORMW %ANAME(对象)%离开了……
+		MONEY = 0
+		KDVAR:对象:幽香_江户の华 = 1
+	ELSE
+		;SHOW_IMAGE ai_k34_e1_3
+		CALL SHOW_IMAGE("ai_k34_e1_3", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「骗人吧……我居然……！」
+		PRINTFORML 总算……勉强地胜利了
+		PRINTFORML %ANAME(对象)%的拳力量超乎想像。被打中一拳的话大概就完蛋了
+		PRINTFORMW ……不过会不会被这种单调毫无变化的拳打中又是另一回事了
+		PRINTFORMW 「呼……约定就是约定。随便你吧」
+		PRINTFORMW 原本以为她会逃跑的、意外地遵守承诺呢
+		PRINTFORMW 那么、要怎么办……
+		PRINTL
+		CALL ASK_MULTI_JUDGE("让其做部下", GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象, "投狱", GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象, "处刑", GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象,  "夺去金钱", 1, "侵犯", 1)
+		SELECTCASE RESULT
+			CASE 0
+				PRINTFORMW 「……哈啊？　部下？　我？」
+				PRINTFORMW 「……哈。如果你不怕被自己养的狗反咬的话」
+				CALL COLOR_PRINTW(@"%ANAME(对象)%成为了部下", カラー_注意)
+				CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+				CFLAG:对象:好感度 += 500
+				KDVAR:对象:幽香_江户の华 = 1
+			CASE 1
+				PRINTFORMW 「呼……嘛、这样啊。如果只是这种程度胡闹的话」
+				PRINTFORMW 「就随便你吧」
+				PRINTFORMW %ANAME(对象)%被士兵带走了……
+				CALL COLOR_PRINTW(@"俘虏了%ANAME(对象)%", カラー_注意)
+				CALL CAPTURE(对象, CFLAG:MASTER:所属)
+				KDVAR:对象:幽香_江户の华 = 1
+			CASE 2
+				PRINTFORMW 「……呜！」
+				PRINTFORMW 「……呼、看来我运气用尽了呢、随便你吧」
+				PRINTFORMW %ANAME(对象)%被士兵带走了……
+				CALL COLOR_PRINTW(@"把%ANAME(对象)%处刑了", カラー_注意)
+				PRINTL
+				CALL EXECUTION(对象)
+				PRINTL
+				CALL CHANGE_COUNTRY(对象, 0, 1, 1)
+				CFLAG:对象:所属 = 0
+				CFLAG:对象:特殊状态 = 特殊状态_死亡
+				KDVAR:对象:幽香_江户の华 = 1
+			CASE 3
+				PRINTFORMW 「钱、吗。呼、看来你跟我很相似呢」
+				PRINTFORMW 「来、拿去吧」
+				CALL COLOR_PRINTW(@"得到了100000金", カラー_注意)
+				;MONEY += 100000
+				CALL ADD_MONEY((100000))
+				PRINTFORMW 「那么、再见了。下次在战场上再会吧」
+				PRINTFORMW %ANAME(对象)%离开了……
+				KDVAR:对象:幽香_江户の华 = 1
+			CASE 4
+				PRINTFORMW 「甚……等、等一下……！」
+				PRINTFORMW 将胡闹的%ANAME(对象)%压制住、并扒光了她的衣服……
+				PRINTFORML
+				CALL FUCK_RAPE(对象, GET_ID(MASTER), @"%ANAME(MASTER)%的肉棒", @"%ANAME(MASTER)%")
+				PRINTFORML 
+				PRINTFORMW 「啊……啊啊、啊哈、啊啊……♥」
+				PRINTFORMW 发出下流喘息声、双腿大开股间溢出精液的%ANAME(对象)%、被%ANAME(MASTER)%丢出据点外了……
+				KDVAR:对象:幽香_江户の华 = 2
+		ENDSELECT
+	ENDIF
+ENDIF
+
+CALL COLOR_PRINTW(@"结识了%ANAME(对象)%", カラー_注意)
+CFLAG:对象:面识 = 1
+
+
+
+RETURN 1
+

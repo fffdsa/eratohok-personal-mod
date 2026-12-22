@@ -1,0 +1,29 @@
+﻿;-------------------------------------------------
+;经济力の要求の处理
+;ARG:0は相手の势力番号、ARG:1は要求の重さ。要求を饮むと1、断ると0を返す
+;-------------------------------------------------
+@DIPLOMACTY_REQUESTED_ECONOMY(ARG:0, ARG:1)
+;相手势力の君主のキャラ番号を取得
+LOCAL:5 = GET_COUNTRY_BOSS(ARG:0)
+
+LOCAL:12 = GET_SUM_ECONOMY(CFLAG:MASTER:所属)
+IF ARG:1 == 0
+	LOCAL:11 = LOCAL:12 / 80 / 100 * 100
+ELSEIF ARG:1 == 1
+	LOCAL:11 = LOCAL:12 / 20 / 100 * 100
+ELSE
+	LOCAL:11 = LOCAL:12 / 7 / 100 * 100
+ENDIF
+PRINTFORML %ANAME(LOCAL:5)%、提出了要{LOCAL:11 / 100}经济力的要求
+PRINTFORML 现在的经济力:{LOCAL:12 / 100}
+WAIT
+CALL ASK_YN("接受", "拒绝")
+IF RESULT != 0
+	RETURN 0
+ENDIF
+
+;经济力の移动处理
+CALL SHIFT_ECONOMY(CFLAG:MASTER:所属, ARG:0, LOCAL:11)
+
+RETURN 1
+

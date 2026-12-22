@@ -1,0 +1,457 @@
+﻿@EVENT_DAILY_BATH_PLAY_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_BATH_PLAY_RATE()
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_BATH_PLAY_DECISION()
+RETURN DAY >= 10
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_BATH_PLAY_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_BATH_PLAY_SETTARGET()
+
+CALL SELECT_CHARA_RANDOM("DAILY_BATH_PLAY")
+
+SIF RESULT == -1
+	RETURN 0
+
+DAILY_TARGET:0 = RESULT
+
+RETURN 1
+
+@SELECT_CHARA_RANDOM_LOGIC_DAILY_BATH_PLAY(对象)
+#DIM 对象
+;あなたが男
+SIF 对象 == MASTER
+	RETURN 0
+IF IS_MALE(MASTER)
+	;女キャラ、かつ自国所属かつ捕虏でない、かつ「服从」or「恋慕＆贞操无顿着or解放or合意」or「恋人」or「性知识0」持ち、かつ动物でない
+	{
+		RETURN IS_FEMALE(对象) && CFLAG:对象:所属 == CFLAG:MASTER:所属 && !CFLAG:对象:捕虏先
+			&& (IS_SLAVE(对象) || (IS_LOVER(对象) && (TALENT:对象:不在乎贞操 || TALENT:对象:解放 || TALENT:对象:合意)) || TALENT:对象:恋人 == 1 || ABL:对象:性知识 == 0)
+			&& !IS_ANIMAL(对象) && CFLAG:对象:面识 && CFLAG:对象:行动不能状态 != 行动不能_子供
+	}
+;あなたが女ふたなり
+ELSEIF HAS_PENIS(MASTER)
+		;女キャラ、かつ自国所属かつ捕虏でない、かつ「服从」or「恋慕＆贞操无顿着or解放or合意」or「恋人」or「性知识0」持ち、かつ动物でない
+	IF IS_FEMALE(对象) && CFLAG:对象:所属 == CFLAG:MASTER:所属 && !CFLAG:对象:捕虏先 && (IS_SLAVE(对象) || (IS_LOVER(对象) && (TALENT:对象:不在乎贞操 || TALENT:对象:解放 || TALENT:对象:合意)) || TALENT:对象:恋人 == 1 || ABL:对象:性知识 == 0) && !IS_ANIMAL(对象) && CFLAG:对象:面识 && CFLAG:对象:行动不能状态 != 行动不能_子供
+		RETURN 1
+	;男キャラ、かつ自国所属かつ捕虏でない、かつ性知识有り、かつ面识があり、かつ动物でない
+	ELSEIF IS_MALE(对象) && CFLAG:对象:所属 == CFLAG:MASTER:所属 && !CFLAG:对象:捕虏先 && ABL:对象:性知识 > 0 && CFLAG:对象:面识 == 1 && !IS_ANIMAL(对象) && CFLAG:对象:面识 && CFLAG:对象:行动不能状态 != 行动不能_子供
+		RETURN 1
+	ENDIF
+ELSE
+	IF IS_MALE(对象) && CFLAG:对象:所属 == CFLAG:MASTER:所属 && !CFLAG:对象:捕虏先 && ABL:对象:性知识 > 0 && CFLAG:对象:面识 == 1 && !IS_ANIMAL(对象) && CFLAG:对象:面识 && CFLAG:对象:行动不能状态 != 行动不能_子供
+		RETURN 1
+	ENDIF
+ENDIF
+
+RETURN 0
+
+
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_BATH_PLAY()
+#DIM 对象
+
+
+对象 = DAILY_TARGET:0
+
+IF IS_FEMALE(对象)
+	PRINTFORML 深夜在自己的房间里工作的时候听到了敲门的声音
+	PRINTFORML 都这个时候了会是谁呢、走出房门一看、是抱着盥洗用品的%ANAME(对象)%
+	IF ABL:对象:性知识 > 0
+		PRINTFORML 她的脸上泛着红晕、看上去很害羞的样子
+		PRINTFORMW 问她有什么事、她结结巴巴地问我要不要壹起洗澡
+	ELSE
+		PRINTFORML 看见%ANAME(MASTER)%、她笑着挥手打招呼
+		PRINTFORMW 问她有什么事、对方一脸理所当然地叫我陪她洗澡
+	ENDIF
+	PRINTFORML 怎么办？
+	CALL ASK_YN("一起去", "不用了")
+	IF RESULT == 1
+		PRINTFORML 「不好意思啊、还有工作要做」
+		PRINTFORMW 被拒绝的%ANAME(对象)%一脸遗憾地离去了
+		RETURN 1
+	ELSE
+		PRINTFORML 「多谢邀请、一起去吧」
+		PRINTFORMW %ANAME(MASTER)%应允后、%ANAME(对象)%露出了开心的笑容
+		PRINTFORML
+	ENDIF
+	PRINTFORML 因为是深夜、大浴场空无一人、像是包场了一样
+	PRINTFORML 呆在比平时宽敞的浴场、%ANAME(MASTER)%和%ANAME(对象)%总觉得很兴奋
+	PRINTFORML 互相搓了背、一起泡入浴池中
+	PRINTL
+	PRINTFORML 为了消除积攒的疲劳、两人一边泡澡一边聊着天
+	PRINTFORML 不知是不是在泡澡的原因、比平时更开放、非常起劲地聊着平时不会说的话题
+	PRINTFORMW 聊天的时候、透过毛巾可以看出%ANAME(对象)%身体的线条、不禁跃跃欲试
+	PRINTL
+	PRINTFORML 怎么办？
+	CALL ASK_YN("调戏", "忍耐")
+	IF RESULT == 1
+		PRINTFORML 不想破坏现在的气氛
+		PRINTFORML %ANAME(MASTER)%拼尽全力控制住了就要膨胀起来的老二
+		PRINTFORMW …%ANAME(对象)%悠闲地享受了温泉
+		CFLAG:对象:好感度 += 200
+		CALL PRINT_ADD_EXP(对象, "露出经验值", RAND:10 + 1, 1)
+		CALL TRAIN_AUTO_ABLUP(对象)
+	ELSE
+		PRINTFORML 忍无可忍了、决定要出手
+		PRINTFORML %ANAME(MASTER)%若无其事地靠了过去、轻轻抚摸着%ANAME(对象)%的大腿
+		IF ABL:对象:性知识 == 0
+			PRINTFORML %ANAME(对象)%擡起头、带着茫然的表情看着%ANAME(MASTER)%
+			PRINTFORML 看着对方纯洁的眼神、%ANAME(MASTER)%充满了罪恶感、但还是没能忍住把对方拥入怀中
+			PRINTFORMW %ANAME(对象)%虽然十分困惑却没有反抗、只是委身于%ANAME(MASTER)%
+			PRINTL
+			PRINTFORML %ANAME(对象)%柔嫩的肌肤被抚摸着、她似乎觉得痒痒得而扭动身体、发出咯咯的笑声
+			PRINTFORML 用舌头和手指爱抚了一段时间后、%ANAME(对象)%的脸颊开始渐渐泛红、开始喘息起来
+			PRINTFORML %ANAME(MASTER)%抱起了对方因爱抚而发热、变得迷迷糊糊的身体、将肉棒抵上秘裂
+			PRINTFORML 毫无性知识的%ANAME(对象)%看起来很不安，她紧紧地抱着%ANAME(MASTER)%、可以感受到她激烈的心跳
+			PRINTFORML 为了让对方安心，%ANAME(MASTER)%一边摸着她的头，一边温柔地吻了她一下
+			PRINTFORML 双唇分离后、她的眼眸满溢着无限的爱意♥、带着比刚才更加热切的表情注视着%ANAME(MASTER)%
+			PRINTFORML 紧紧地抱着这样的%ANAME(对象)%、同时慢慢地将肉棒推入美丽的粉色裂缝中
+			PRINTFORMW 破处之痛带使她紧紧地抱着%ANAME(MASTER)%不松手来、悲鸣声在浴场中回响着
+			PRINTL
+			PRINTFORML 为了安慰%ANAME(对象)%、%ANAME(MASTER)%温柔地爱抚着她的身体、同时慢慢地抽送肉棒
+			PRINTFORML 每次在%ANAME(对象)%那紧闭的阴道内抽送时、她的身体都会发出阵阵颤抖、同时将%ANAME(MASTER)%抱得更紧了
+			PRINTFORML 当肉棒推入最深处时、%ANAME(对象)%长叹了一口气、浑身都在发抖
+			PRINTFORMW %ANAME(MASTER)%暂时停止了腰部的动作，抱着眼泪汪汪的%ANAME(对象)%、抚摸着她的头
+			PRINTL
+			PRINTFORML 不久、小穴似乎已经习惯了%ANAME(MASTER)%的存在，%ANAME(MASTER)%就抓着她的腰开始继续突刺
+			PRINTFORML 她的身体猛地一震、发出了可爱的喘息声
+			PRINTFORML %ANAME(对象)%的脑袋被未知的快感所占据、脸上带着荡漾的表情看着%ANAME(MASTER)%
+			PRINTFORML 为了灌输给她这种快感、%ANAME(MASTER)%温柔地运动着腰部
+			PRINTFORMW 不一会儿、浴场里传来了水声和%ANAME(对象)%的娇喊声
+			ABL:对象:性知识 = 1
+		ELSE
+			PRINTFORML %ANAME(对象)%顽皮地笑着、并没有反抗
+			PRINTFORML 看到这种反应、%ANAME(MASTER)%更加大胆地拥抱%ANAME(对象)%
+			PRINTFORMW %ANAME(对象)%贴着%ANAME(MASTER)%的胸膛、带着炙热的视线望着%ANAME(MASTER)%的脸
+			PRINTL
+			PRINTFORML 她一边凝望着一边把脸靠近、轻柔地堵住了%ANAME(MASTER)%的嘴唇
+			PRINTFORML %ANAME(MASTER)%温柔地爱抚着%ANAME(对象)%的身体、同时吸允着她的香唇，她的身体微微地颤抖着
+			PRINTFORML 将舌头探入口腔、虽然一开始有些吃惊但她很快就接受了，两人的舌头就这样纠缠在一起
+			PRINTFORMW 两人就这样沉浸在对方的嘴唇中、互相拥抱着
+			PRINTL
+			PRINTFORML 许久、唇分
+			PRINTL
+			PRINTFORML %ANAME(对象)%因为快感而浑身发热、精神恍惚，呼吸也变得越来越急促
+			PRINTFORML 温柔地抚摸着%ANAME(对象)%的脸颊，她眯起双眼、发出了甜美的喘息声
+			PRINTFORML 有些头昏脑胀的%ANAME(对象)%扶着浴池的边缘、作四脚着地状
+			PRINTFORMW 看着做出如此妩媚姿态的%ANAME(对象)%的%ANAME(MASTER)%、有些把持不住自己
+			PRINTL
+			PRINTFORML 意识到自己做出这种把屁股伸出来似的的动作、%ANAME(对象)%羞愧地满脸通红
+			PRINTFORML 她一边喘息着回头看着%ANAME(MASTER)%
+			PRINTFORML %ANAME(MASTER)%用手指在秘裂上轻轻地来回摩擦、渐渐地因为爱抚变得又热又粘、
+			PRINTFORML %ANAME(对象)%颤抖着身体漏出了「啊~嗯♥」的娇喘声
+			PRINTFORMW %ANAME(MASTER)%为了支撑持而抓住了%ANAME(对象)%颤颤发抖的腰部、将肉棒抵住秘裂慢慢地推进去
+			PRINTL
+			IF TALENT:对象:处女 == 1
+				PRINTFORML %ANAME(对象)%因破处之痛呻吟着、她的手腕止不住地发抖
+				PRINTFORML %ANAME(MASTER)%非常担心地用爱抚来帮助%ANAME(对象)%放松身体、同时继续慢慢地运动腰部
+				PRINTFORMW 每当肉棒侵入紧闭的小穴内、%ANAME(对象)%的身体都是一阵颤抖喉、止不住的呻吟声和喘息声混杂在一起
+				PRINTL
+				PRINTFORML 小穴紧紧地挤压%ANAME(MASTER)%的肉棒、%ANAME(MASTER)%不得不努力克制着想要尽情挥动腰部的冲动
+				PRINTFORML 肉棒深入小穴、用力顶到了子宫口，%ANAME(对象)%深深地吐了一口气、浑身打颤
+				PRINTFORML %ANAME(MASTER)%暂时停下了运动、一边抚摸着边发抖边流泪的%ANAME(对象)%的脑袋、一边亲吻着她给予安慰
+				PRINTFORMW 不过多久、确认对方的小穴已经习惯了自己的存在后、%ANAME(MASTER)%继续开始慢慢地抽送
+			ELSE
+				PRINTFORML 明明才刚开始，%ANAME(对象)%就像是已经去了似的、后仰着身子
+				PRINTFORML 小穴伴随着高潮猛地收紧、肉棒强忍这剧烈的刺激没有射精
+				PRINTFORML 慢慢地抽插着肉棒、颤抖着喉咙的%ANAME(对象)%发出了不太一样的娇喘声
+				PRINTFORMW 终于到达了小穴最深处的肉棒、轻轻地撞击着子宫，伴随着一阵大过一阵的娇喘声、%ANAME(对象)%的身体痉挛了起来
+			ENDIF
+			PRINTL
+			PRINTFORML %ANAME(MASTER)%就像是要仔细品尝这黏糊糊的淫肉似的前后摆动腰部、酸麻的快感不断传来
+			PRINTFORML 肉棒抵着小穴上方摩擦、%ANAME(对象)%的背颤抖着、就连小穴内部都在痉挛
+			PRINTFORML 渴望精液的小穴不断地缠上肉棒、伴随着脉搏跳动的肉壁令人心痒难耐、%ANAME(MASTER)%逐渐加快了腰部的动作
+			PRINTFORML %ANAME(MASTER)%全神贯注地挥动着腰部，一时间、肉体碰撞声、液体飞溅声和%ANAME(对象)%的娇喘声在空荡荡的浴场回响着、交织着
+			PRINTFORMW 到达极限的%ANAME(MASTER)%深深地将腰部往前扎、龟头紧贴着%ANAME(对象)%的子宫口尽情地射精
+			PRINTL
+			PRINTFORML %ANAME(对象)%的喊叫声响彻了整个浴场、她的身体猛烈地后仰、颤抖着
+			PRINTFORML 小穴好像是要榨干最后一滴精液般地收缩着、%ANAME(MASTER)%一边呻吟着持续地射精、两人一同高潮感到非常幸福
+			PRINTFORMW 结束了射精的%ANAME(MASTER)%长吁一口气地拔出了肉棒、大量的白浊液体一下子就从%ANAME(对象)%的的秘处流了出来
+			PRINTL
+			PRINTFORML 神情恍惚的%ANAME(对象)%躺倒在浴池边上、呼哧呼哧地喘着气
+			PRINTFORML 看见对方露出这般表情的%ANAME(MASTER)%、一把抓起着%ANAME(对象)%的胳膊就将她抱起、让她跨坐在自己身上
+			PRINTFORML %ANAME(MASTER)%抓着以对面座位骑在自己身上的%ANAME(对象)%的腰肢、
+			PRINTFORML 而%ANAME(对象)%则用手臂环抱着%ANAME(MASTER)%的脖子、用炙热的目光注视着对方
+			PRINTFORMW %ANAME(MASTER)%也在热情地盯着%ANAME(对象)%的双眸后吻了吻她、慢慢地又一次将肉棒放入了她的体内
+		ENDIF
+		PRINTL
+		CALL FUCK_MAKELOVE(对象, GET_ID(MASTER), @"%ANAME(MASTER)%的嘴唇", ANAME(MASTER))
+		CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%的膣穴")
+		PRINTFORMW
+		PRINTFORML %ANAME(对象)%可爱的反应让%ANAME(MASTER)%欲罢不能、两人兴致满满地做爱之后又做爱
+		PRINTFORML %ANAME(MASTER)%抱着已经软到在地上的%ANAME(对象)%摇摇晃晃地回到了房间
+		PRINTFORML 替她换好衣装后、%ANAME(对象)%躺在床上睁开了眼睛、笑眯眯地看着%ANAME(MASTER)%说道
+		PRINTFORML 「诶嘿…下次、再一起洗澡吧…？」
+		PRINTFORMW %ANAME(MASTER)%吻了吻%ANAME(对象)%、替她盖上毛毯后离开了房间
+		CFLAG:对象:好感度 += 200
+		CALL PRINT_ADD_EXP(对象, "露出经验值", RAND:10 + 1, 1)
+		CALL TRAIN_AUTO_ABLUP(对象)
+	ENDIF
+ELSE   ;对方是男的
+	PRINTL
+	PRINTFORML 深夜、在自己房间工作的%ANAME(MASTER)%听到了敲门声
+	PRINTFORML 一边想着会是谁呢一边去开门、原来是拿着盥洗用品的%ANAME(对象)%
+	PRINTFORMW %ANAME(MASTER)%笑吟吟地问要不要一起去洗澡
+	PRINTL
+	PRINTFORML 怎么办？
+	CALL ASK_YN("应允", "免了")
+	IF RESULT == 1
+		PRINTFORML 「不好意思、还有工作要做」
+		PRINTFORMW 遭到拒绝的%ANAME(对象)%一脸遗憾地离开了
+		RETURN 1
+	ELSEIF RESULT == 0 && ABL:MASTER:露出 >= 3
+		PRINTFORML 听到这般请求的%ANAME(MASTER)%脸都红了、但轻轻叹了口气后还是答应了
+		PRINTFORMW 看到%ANAME(MASTER)%这样反应的%ANAME(对象)%高兴地拉了拉她的手
+	ELSE
+		PRINTFORML 虽然是难得的邀请、但果然还是很不好意思…
+		PRINTFORML 一阵苦恼后、%ANAME(MASTER)%小小地点了点头
+		PRINTFORMW 听到%ANAME(MASTER)%同意后、%ANAME(对象)%高兴地走在了前面
+	ENDIF
+	PRINTFORML
+	PRINTFORML 因为是深夜、大浴场里一个人也没有、就像是包场了似的
+	PRINTFORML 呆在比平时宽敞的浴场、%ANAME(MASTER)%和%ANAME(对象)%总觉得很兴奋
+	PRINTFORML 互相搓了背、一起泡入浴池中
+	PRINTL
+	PRINTFORML 为了消除积攒的疲劳、两人一边泡澡一边聊着天
+	PRINTFORML 不经意间、%ANAME(对象)%的手摸上了%ANAME(MASTER)%的大腿
+	PRINTFORML %ANAME(MASTER)%不由地发出了喘息声、%ANAME(对象)%则笑嘻嘻地把身体靠了上去、继续抚摸
+;===============================================================================
+	IF ABL:MASTER:性知识 == 0
+		PRINTFORML %ANAME(MASTER)%擡起头、带着茫然的表情看着%ANAME(对象)%、毫无性知识的她对正在和及将要发生的事毫无察觉
+		PRINTFORML 看着%ANAME(MASTER)%纯洁的眼神、%ANAME(对象)%的心中充满了罪恶感、但最终还是没能忍住将她拥入怀中
+		PRINTFORMW %ANAME(MASTER)%虽然十分困惑却没有反抗、只是委身于%ANAME(对象)%
+		PRINTL
+		PRINTFORML 柔嫩肌肤被抚摸着的%ANAME(MASTER)%感觉痒痒得、她一边发出咯咯地笑着一边扭动起了身体
+		PRINTFORML 用舌头和手指爱抚了一段时间后、%ANAME(MASTER)%的脸颊开始渐渐泛红、开始喘息起来
+		PRINTFORML %ANAME(对象)%抱起了对方因爱抚而发热、变得迷迷糊糊的身体、将肉棒抵上秘裂
+		PRINTFORML 并没有理解现在的状况的%ANAME(MASTER)%看起来很不安，心跳越来越快的她紧紧地抱着%ANAME(对象)%
+		PRINTFORML 为了让%ANAME(MASTER)%安心，%ANAME(对象)%轻轻地抚摸着她的头，一边温柔地吻了她一下
+		PRINTFORML 双唇分离后、%ANAME(MASTER)%的眼眸满溢着无限的爱意♥、带着比刚才更加热切的表情注视着%ANAME(对象)%
+		PRINTFORML %ANAME(对象)%紧紧地抱着这样的%ANAME(MASTER)%、同时慢慢地将肉棒推入美丽的粉色裂缝中
+		PRINTFORMW 破处之痛带使%ANAME(MASTER)%紧紧地抱着%ANAME(对象)%不松手、悲鸣声在浴场中回响着
+		PRINTL
+		PRINTFORML 为了安慰%ANAME(MASTER)%、%ANAME(对象)%温柔地爱抚着她的身体、同时慢慢地抽送肉棒
+		PRINTFORML 每次在%ANAME(MASTER)%那紧闭的阴道内抽送时、她的身体都会发出阵阵颤抖、同时将%ANAME(对象)%抱得更紧了
+		PRINTFORML 当肉棒推入最深处时、%ANAME(MASTER)%长叹了一口气、浑身都在发抖
+		PRINTFORMW %ANAME(对象)%暂时停止了腰部的动作，抱着眼泪汪汪的%ANAME(MASTER)%、轻抚着她的头
+		PRINTL
+		PRINTFORML 不久、小穴似乎已经习惯了%ANAME(对象)%的存在，%ANAME(对象)%就抓着%ANAME(MASTER)%的腰开始继续突刺
+		PRINTFORML %ANAME(MASTER)%的身体猛地一震、发出了可爱的喘息声
+		PRINTFORML 被未知的快感占据大脑的%ANAME(MASTER)%、脸上带着荡漾的表情看着%ANAME(对象)%
+		PRINTFORML 为了灌输给她这种快感、%ANAME(对象)%继续温柔地运动着腰部
+		PRINTFORMW 不一会儿、浴场里传来了水声和%ANAME(MASTER)%的娇喊声
+		GOTO 标签
+	ELSE
+;===============================================================================
+		PRINTFORMW 隔着毛巾也能看出%ANAME(对象)%的老二已经膨胀起来了
+		PRINTFORML 怎么办？
+		CALL ASK_YN("接受", "拒绝")
+		IF RESULT == 1
+			PRINTFORML
+			PRINTFORML 「不好意思、现在没有那个心情」
+			PRINTFORMW 被甩开了手的%ANAME(对象)%看起来很失望的样子、但也没有再做出出格的举动
+			CFLAG:MASTER:好感度 += 200
+			CALL PRINT_ADD_EXP(MASTER, "露出经验值", RAND:10 + 1, 1)
+		ELSE
+			PRINTFORML
+			PRINTFORML 因欲火上涌而变得开放的%ANAME(MASTER)%决定接受对方的邀请、一边抓着%ANAME(对象)%的手同时热切地看着他
+			PRINTFORML 看到这种反应、%ANAME(对象)%高兴地一把将%ANAME(MASTER)%抱进怀里
+			PRINTFORMW %ANAME(MASTER)%贴着%ANAME(对象)%的胸膛、带着炙热的视线望向%ANAME(对象)%的脸
+			PRINTL
+			PRINTFORML 她一边凝望着一边把脸靠近、用唇堵住了%ANAME(对象)%的嘴
+			PRINTFORML %ANAME(对象)%一边温柔地爱抚着%ANAME(MASTER)%的身体、同时吸允着她的香唇，%ANAME(MASTER)%的身体微微地颤抖着
+			PRINTFORML %ANAME(对象)%将舌头探入口腔、%ANAME(MASTER)%虽然一开始有些吃惊但她很快就接受了，两人的舌头就这样纠缠在一起
+			PRINTFORMW 两人就这样沉浸在对方的嘴唇中、互相拥抱着
+			PRINTL
+			PRINTFORML 许久、唇分
+			PRINTL
+			PRINTFORML %ANAME(MASTER)%因为快感而浑身发热、精神恍惚，呼吸也变得越来越急促
+			PRINTFORML %ANAME(对象)%温柔地抚摸着%ANAME(MASTER)%的脸颊，她眯起双眼、发出了甜美的喘息声
+			PRINTFORML 有些头昏脑胀的%ANAME(MASTER)%扶着浴池的边缘、作四脚着地状
+			PRINTFORMW 看着做出如此妩媚姿态的%ANAME(MASTER)%的%ANAME(对象)%、有些把持不住自己
+			PRINTL
+			PRINTFORML 意识到自己做出这种把屁股伸出来似的的动作、%ANAME(MASTER)%羞愧地满脸通红
+			PRINTFORML 她一边喘息着回头看着%ANAME(对象)%
+			PRINTFORML %ANAME(对象)%用手指在秘裂上轻轻地来回摩擦、渐渐地因为爱抚变得又热又粘、
+			PRINTFORML %ANAME(MASTER)%颤抖着身体漏出了「啊~嗯♥」的娇喘声
+			PRINTFORMW %ANAME(对象)%为了支撑而抓住了%ANAME(MASTER)%颤颤发抖的腰部、将肉棒抵住秘裂慢慢地推进去
+			PRINTL
+			IF TALENT:MASTER:处女 == 1
+				PRINTFORML %ANAME(MASTER)%因破处之痛呻吟着、她的手腕止不住地发抖
+				PRINTFORML %ANAME(对象)%非常担心地用爱抚来帮助%ANAME(MASTER)%放松身体、同时继续慢慢地运动腰部
+				PRINTFORMW 每当肉棒侵入紧闭的小穴内、%ANAME(MASTER)%的身体都是一阵颤抖喉、止不住的呻吟声和喘息声混杂在一起
+				PRINTFORML 小穴紧紧地挤压%ANAME(对象)%的肉棒、%ANAME(对象)%不得不努力克制着想要尽情挥动腰部的冲动
+				PRINTFORML 肉棒深入小穴、用力顶到了子宫口，%ANAME(MASTER)%深深地吐了一口气、浑身打颤
+				PRINTFORML %ANAME(对象)%暂时停下了运动、一边抚摸着边发抖边流泪的%ANAME(MASTER)%的脑袋、一边亲吻着她给予安慰
+				PRINTFORMW 不过多久、确认对方的小穴已经习惯了自己的存在后、%ANAME(对象)%继续开始慢慢地抽送
+			ELSE
+				PRINTFORML 明明才刚开始，%ANAME(MASTER)%就像是已经去了似的、后仰着身子
+				PRINTFORML 小穴伴随着高潮猛地收紧、肉棒强忍这剧烈的刺激没有射精
+				PRINTFORML 慢慢地抽插着肉棒、颤抖着喉咙的%ANAME(MASTER)%发出了不太一样的娇喘声
+				PRINTFORMW 终于到达了小穴最深处的肉棒、轻轻地撞击着子宫，伴随着一阵大过一阵的娇喘声、%ANAME(MASTER)%的身体痉挛了起来
+			ENDIF
+			PRINTL
+			PRINTFORML %ANAME(对象)%就像是要仔细品尝%ANAME(MASTER)%黏糊糊的淫肉似的，腰部前后摆动、酸麻的快感不断传来
+			PRINTFORML 肉棒抵住小穴上方不断摩擦、%ANAME(MASTER)%的背颤抖着、就连小穴内部都在痉挛
+			PRINTFORML 渴望精液的小穴不断地缠上肉棒、伴随着脉搏跳动的肉壁令人心痒难耐、%ANAME(对象)%逐渐加快了腰部的动作
+			PRINTFORMW %ANAME(对象)%全神贯注地挥动着腰部，一时间、肉体碰撞声、液体飞溅声和%ANAME(MASTER)%的娇喘声在空荡荡的浴场回响着、交织着
+			PRINTL
+			PRINTFORMW 到达极限的%ANAME(对象)%深深地将腰部往前扎、龟头紧贴着%ANAME(MASTER)%的子宫口尽情地射精
+			PRINTFORML %ANAME(MASTER)%的喊叫声响彻了整个浴场、她的身体猛烈地后仰、颤抖着
+			PRINTFORML 小穴好像是要榨干最后一滴精液般地收缩着、%ANAME(对象)%一边呻吟着持续地射精、两人一同高潮感到非常幸福
+			PRINTFORMW 结束了射精的%ANAME(对象)%长吁一口气地拔出了肉棒、大量的白浊液体一下子就从%ANAME(MASTER)%的的秘处流了出来
+			PRINTL
+			PRINTFORML 神情恍惚的%ANAME(MASTER)%躺倒在浴池边上、呼哧呼哧地喘着气
+			PRINTFORML 看见对方露出这般表情的%ANAME(对象)%、一把抓起着%ANAME(MASTER)%的胳膊就将她抱起、让她跨坐在自己身上
+			PRINTFORML %ANAME(对象)%抓着以骑在自己身上的%ANAME(MASTER)%的腰肢、而%ANAME(MASTER)%则用手臂环抱着%ANAME(对象)%的脖子、用炙热的目光注视着对方
+			PRINTFORMW %ANAME(对象)%也在热情地盯着%ANAME(MASTER)%的双眸后吻了吻她、慢慢地又一次将肉棒放入了她的体内
+
+			$标签
+			CALL FUCK_MAKELOVE(MASTER, GET_ID(对象), @"%ANAME(对象)%の\@RAND:2 ? 肉棒 # 唇\@", ANAME(对象))
+			CALL FUCK(对象, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(MASTER)%的膣穴")
+			PRINTL
+;===============================================================================
+			SELECTCASE RAND:25
+			CASE 0
+				PRINTFORML %ANAME(对象)%从背后侵犯着把手搭在浴池的边缘的%ANAME(MASTER)%、她受到冲击而后仰着身子
+				PRINTFORML 「啊~！啊~！」
+				PRINTFORML 每一次激烈的撞击都会产生让人头晕目眩的快感、%ANAME(MASTER)%的脑袋里变得一片空白
+				PRINTFORMW 随着男性的呻吟声、一股股精液在小穴内被释放而出、%ANAME(MASTER)%也随着这低沉的呻吟声一道高潮了
+			CASE 1
+				PRINTFORML %ANAME(MASTER)%以背后立位的姿势被粗暴地钉在了肉棒上、涨红了脸、害羞地大喘着气
+				PRINTFORML 每一次撞击都让%ANAME(MASTER)%的双膝发软、大脑放空，身体就好像是麻痹了一样差点摔倒
+				PRINTFORMW %ANAME(对象)%更加激烈地运动起了腰部、%ANAME(MASTER)%的双眼放射出无限的爱意♥、满怀期待地望着他
+			CASE 2
+				PRINTFORML 在浴池中被男人狠狠地侵犯的%ANAME(MASTER)%扭动着身体
+				PRINTFORML 理智已经被快感冲击地七零八落、每一次突击都让%ANAME(MASTER)%脸上那发情般的愉悦表情更加夸张
+				PRINTFORMW %ANAME(MASTER)%那娇艳的反应让%ANAME(对象)%的肉棒如痴如醉、一次又一次地品尝着女人的味道、一次又一次地射精
+			CASE 3
+				PRINTFORML 骑在肉棒上的%ANAME(MASTER)%全身不断地被抚摸、神情恍惚地喘息着
+				PRINTFORML %ANAME(对象)%精湛的性技让%ANAME(MASTER)%的身体欲罢不能、像母狗一般乞求着更多的欢愉
+				PRINTFORMW 肉棒深深地插入体内、%ANAME(MASTER)%的大脑一片空白、紧抱着%ANAME(对象)%一次又一次地高潮
+			CASE 4
+				PRINTFORML 男性抱着%ANAME(MASTER)%的双腿、水花随着一次次剧烈地推进飞溅而出
+				PRINTFORML 小穴因为%ANAME(对象)%无情地攻击而变得黏糊糊的、露出着愉悦的表情的%ANAME(MASTER)%已经完全是只雌性动物了
+				PRINTFORMW 突然大量的精液在子宫内喷涌而出、%ANAME(MASTER)%猛地仰起了身子、心满意足地高潮了
+			CASE 5
+				PRINTFORML 肉棒深深地插入了全身都在被爱抚着的%ANAME(MASTER)%、她的身体猛地一震
+				PRINTFORML 大脑已经在这狂乱的快感下变得恍惚、甜美的喘息声从口中不断漏出、身体也在不断地扭动着
+				PRINTFORMW 完全被对方调教了的%ANAME(MASTER)%不停地扭着腰索求着、一次又一次因为地被播下种子而高潮
+			CASE 6
+				PRINTFORML 两人不光身体紧紧地抱在一起、就连舌头也纠缠得难舍难分，激烈地运动着腰部快乐得不得了
+				PRINTFORML 充满技巧与热情的活塞运动使得%ANAME(MASTER)%的身体与心灵都获得了莫大的满足
+				PRINTFORMW 感受着肉棒在小穴内不断膨胀的%ANAME(MASTER)%用双脚狠狠地夹紧了%ANAME(对象)%的腰部、催促对方赶快射精
+			CASE 7
+				PRINTFORML %ANAME(MASTER)%跨坐在靠在浴池边上的%ANAME(对象)%的身上、两人一边接吻一边互相爱抚、扭动着腰部
+				PRINTFORML 这种交缠在一起的交合方式虽不激烈但却让%ANAME(MASTER)%心驰神往、她扭动着身体展现出淫荡的一面来诱惑%ANAME(对象)%
+				PRINTFORMW 被对方预告内射后、%ANAME(MASTER)%的子宫期待地发疼、%ANAME(MASTER)%深深地蹲下了身子以招待肉棒来到更深处
+			CASE 8
+				PRINTFORML %ANAME(MASTER)%的身体伴随着肉棒的进进出出而颤抖着、浴池内的水也哗啦哗啦地从浴池中飞溅而出
+				PRINTFORML 快感随着小穴内的肉棒不断运动而向外扩散、%ANAME(MASTER)%不由地发出了未曾有过的喘息声
+				PRINTFORMW 灼热感随着肉棒的摩擦从小穴传到子宫、最终扩散至全身，%ANAME(MASTER)%的脑袋好像失去了意识般一次又一次的高潮
+			CASE 9
+				PRINTFORML 深深刺入身体的肉棒猛烈地射精、高潮迭起的%ANAME(MASTER)%仰面朝天
+				PRINTFORML 呆滞着的%ANAME(MASTER)%脑内一片空白、身体因为侵入的温热与快感而一阵阵地颤抖
+				PRINTFORMW 射精过后的%ANAME(对象)%坐在浴池中喘息着、他轻轻地搂住了还沉浸在高潮的余韵之中的%ANAME(MASTER)%
+			CASE 10
+				PRINTFORML 感受着对方火热的手指在身上行走所带来的快感、%ANAME(MASTER)%轻轻地哼出了声
+				PRINTFORML 精湛的指技不断地攻击着%ANAME(MASTER)%的弱点、脑袋里一阵阵地发白、去了好几次
+				PRINTFORMW 垂涎欲滴的%ANAME(MASTER)%主动伸出自己的屁股、不知羞耻地摇晃着向对方索爱
+			CASE 11
+				PRINTFORML 躺在垫子上的%ANAME(MASTER)%被对方压着激烈地侵犯
+				PRINTFORML 犹如野兽交配般的姿势让%ANAME(MASTER)%变得更加兴奋敏感、每一次抽送都像是要去了一般
+				PRINTFORMW 体内火烧火燎的%ANAME(MASTER)%一边感受着子宫内的温度一边被侵犯着
+			CASE 12
+				PRINTFORML 两人浑身沾满泡沫、在垫子上一边交缠着一边互相清洗
+				PRINTFORML 火烧火燎的%ANAME(MASTER)%和%ANAME(对象)%贪婪地责弄着对方的身体、双方的性器都兴奋地充着血
+				PRINTFORMW 体表清洁完毕后、%ANAME(对象)%用他那特浓肥皂液清洗起了%ANAME(MASTER)%的体内、舒服得高潮了好几次
+			CASE 13
+				PRINTFORML %ANAME(对象)%在浴池中掐着%ANAME(MASTER)%的脖子、将她按在水中并激烈地运动着腰部
+				PRINTFORML 受到痛苦刺激而挣扎的%ANAME(MASTER)%本能地收缩着小穴、给肉棒带来了莫大的快感
+				PRINTFORMW 对方似乎很中意这种Play、%ANAME(MASTER)%直到倒下为止都在被虐待着
+			CASE 14
+				PRINTFORML 对方那无与伦比的肉棒与激情四射的性爱俘获了%ANAME(MASTER)%的心
+				PRINTFORML 被当被抓着腰捅向最深处%ANAME(MASTER)%便会发出悦耳的娇喘声、小穴随着身体的后仰而收紧
+				PRINTFORMW 体内被注入了大量的炙热、%ANAME(MASTER)%撒娇似的依偎在%ANAME(对象)%身上、发出着模糊不清的声音
+			CASE 15
+				PRINTFORML 被抱着腰部的%ANAME(MASTER)%跨坐在%ANAME(对象)%身上、随着激烈的摆动而气喘吁吁
+				PRINTFORML 子宫内被不停搅动着、%ANAME(MASTER)%的雌性本能已经完全被唤醒了、露出了好似荡妇般的表情
+				PRINTFORMW 尽管已经变得神志不清、%ANAME(MASTER)%却还依然紧紧地抱着对方索求精液
+			CASE 16
+				PRINTFORML 浴池里的水啪哒啪哒地随着活塞运动而四处飞溅、%ANAME(MASTER)%激烈地喘息着
+				PRINTFORML 滚烫的身体敏锐地感受着在小穴内进出的肉棒、不由自主地发出了喘息声
+				PRINTFORMW 快要射精的%ANAME(对象)%更加卖力地抽动着腰部、浑身颤抖的%ANAME(MASTER)%因为期待而漏出了更甜美的叫声
+			CASE 17
+				PRINTFORML %ANAME(MASTER)%口吐兰气、靠在%ANAME(对象)%的胸膛上温柔地爱抚着
+				PRINTFORML 饱受疼爱的%ANAME(MASTER)%的身体已经完全使不上力气、全身心地享受着舒适的快乐
+				PRINTFORMW 就这么过了一会、%ANAME(对象)%催促着继续做下去、眼中满是期待的%ANAME(MASTER)%点了点头
+			CASE 18
+				PRINTFORML 浴池内的%ANAME(MASTER)%被%ANAME(对象)%抱着喘着气、收缩着的秘所刺激着肉棒
+				PRINTFORML 魁梧的肉棒在小穴里肆意蹂躙着、%ANAME(MASTER)%颤抖着疲软的身体发出了悦耳的娇喘声
+				PRINTFORMW 每当子宫受到冲击、快感便涌上%ANAME(MASTER)%心头、不知高潮了多少次
+			CASE 19
+				PRINTFORML %ANAME(MASTER)%被对方命令着坐上了肉棒、%ANAME(对象)%则懒洋洋地看着自己卖力地扭动着腰肢
+				PRINTFORML 每当被粗大的冠状沟掏着小穴时、%ANAME(MASTER)%都像是眼前要冒出了火花、身体自己加快了速度
+				PRINTFORMW 虽然感到羞耻、但%ANAME(MASTER)%的脑袋和身体都像是失去了知觉、变得只能听从%ANAME(对象)%的命令全心全意地侍奉
+			CASE 20
+				PRINTFORML 在浴池中洗澡的%ANAME(MASTER)%夸张地揉搓着乳房、一边扭动着身体一边媚叫着
+				PRINTFORML 被充分疼爱过的%ANAME(MASTER)%的身体已经变得很敏感了、被轻轻地捏住乳头就到达了高潮
+				PRINTFORMW 看到这样的反应而感到满意的%ANAME(对象)%一边笑着一边抱起了%ANAME(MASTER)%的一条腿、 再一次将肉棒深深地扎入她的体内
+			CASE 21
+				PRINTFORML 正在洗澡的%ANAME(MASTER)%突然被对方抱着举起了一条腿
+				PRINTFORML 激烈的活塞运动一次又一次地冲击着子宫、%ANAME(MASTER)%的身体都变得乱糟糟的、渐渐地发出了浪荡的喊叫声
+				PRINTFORMW 不久之后、%ANAME(对象)%在小穴的深处释放出了大量的精液、浑身灼热的%ANAME(MASTER)%颤抖着高潮了
+			CASE 22
+				PRINTFORML 洗澡时被%ANAME(对象)%从背后侵犯的%ANAME(MASTER)%懒洋洋地运动着
+				PRINTFORML %ANAME(MASTER)%已经完全被对方的肉棒所驯服、不论被多么粗暴地侵犯都只会觉得快乐
+				PRINTFORMW %ANAME(对象)%的精力好像怎么也用不完、精液从%ANAME(MASTER)%那被光临了不知多少次的小穴里溢了出来
+			CASE 23
+				PRINTFORML %ANAME(MASTER)%和%ANAME(对象)%的舌头纠缠在一起、腰部激烈地拍打着、浴池里的水都飞溅了出来
+				PRINTFORML 肉棒在厚实的媚肉内来回地搅拌、露着不检点的表情的%ANAME(MASTER)%沉醉于反复地高潮
+				PRINTFORMW 被热烈的快感浪潮冲击着的%ANAME(MASTER)%像是抓住救命稻草般紧紧地抱着%ANAME(对象)%、被一次又一次地种下种子
+			CASE 24
+				PRINTFORML %ANAME(MASTER)%骑在了躺在垫子上的%ANAME(对象)%的身上、那副扭动身体的姿态简直犹如娼妇般淫荡
+				PRINTFORML 浑身泡沫的%ANAME(MASTER)%把自己的身体当作是肥皂、里里外外地清洁着%ANAME(对象)%的身体
+				PRINTFORMW 作为赏赐的精液在小穴内喷薄而出、叫喊着的%ANAME(MASTER)%的身体大幅地后仰
+		ENDSELECT
+		CALL FUCK_MAKELOVE(MASTER, GET_ID(对象), @"%ANAME(对象)%の\@RAND:2 ? 肉棒 # 唇\@", ANAME(对象))
+		PRINTFORMW
+		PRINTFORML 结果两人一直做爱到要在浴池里泡晕了为止
+		PRINTFORML 无力地倒下的%ANAME(MASTER)%被%ANAME(对象)%抱回了自己的房间
+		PRINTFORML %ANAME(对象)%温柔地将%ANAME(MASTER)%放到床上躺平、还抚摸着她的脑袋道了晚安
+		PRINTFORMW %ANAME(MASTER)%那因快感而发热的脑袋已经变得意识模糊、和%ANAME(对象)%接吻后便睡着了
+		ENDIF
+	ENDIF
+ENDIF
+
+RETURN 1

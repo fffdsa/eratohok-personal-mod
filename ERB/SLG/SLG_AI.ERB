@@ -1,0 +1,1339 @@
+﻿;注意点
+;この关数自体ループ内で呼ばれる前提なので、ループを使用とO(n^2)になる。TMP化できるものはTMPを利用すること。
+@AI_ACTION(势力)
+#DIM 势力
+#DIM 攻击兵数
+#DIM 防卫兵数
+#DIM 都市
+#DIM 部队
+#DIM 部队作成失败
+#DIM キャラ
+#DIM USETIME
+#DIM 已编成数
+#DIM 二线数量上限
+#DIM 二线上限
+#DIM 战线数
+#DIM 自国都市索引
+#DIM 同属索引
+
+SETCOLOR COUNTRY_COLOR:势力
+PRINTFORML %ANAME(GET_COUNTRY_BOSS(势力))%思考中……
+RESETCOLOR
+
+;ユニット关连
+CALL TMP_CREATE_UNIT_MAP
+
+;ランダムキャラを使用している场合
+IF FLAG:ランダムキャラ使用
+	;士官数が足りなければ士官を募集
+	CALL RECRUIT_AI(势力)
+ENDIF
+
+;外交の处理
+SIF DAY >= SLG_PP:0 && !IS_SP_COUNTRY(势力)
+	CALL SLG_AI_DIPLOMACY(势力)
+
+;建造物の建筑
+IF IS_SP_COUNTRY(势力)
+	CALL SLG_AI_BUILDING_SP(势力)
+ELSE
+	CALL SLG_AI_BUILDING_NORMAL(势力)
+ENDIF
+
+;CALL SLG_AI_DEVELOPMENT_SLOT(势力)
+
+;都市をもたない（野盗など）ならスキップする
+SIF TMP_OWN_CITY:势力 < 1
+	GOTO NORMAL_AI_THINK_ENDED
+
+;こっから先军事なので军事开始してなければスキップ
+SIF DAY < SLG_PP:1
+	GOTO NORMAL_AI_THINK_ENDED
+
+CALL AI_DEPLOY_ARMY(势力)
+
+;防卫を全て解除(自国都市だけを回す)
+FOR 自国都市索引, 0, TMP_COUNTRY_CITY_CNT:势力
+	都市 = TMP_COUNTRY_CITY:势力:(自国都市索引)
+	;敌部队のいる都市は解除不可
+	IF !TMP_IS_STAY_ENEMY_UNIT(都市, 势力)
+		COUNTRY_SOLDIER:势力 += CITY_SOLDIER:都市
+		CITY_SOLDIER:都市 = 0
+		SIF GET_CITY_COMMANDER(都市, 0) != -1
+			TMP_IS_FREE:GET_CITY_COMMANDER(都市, 0):0 = 0
+		SIF GET_CITY_COMMANDER(都市, 1) != -1
+			TMP_IS_FREE:GET_CITY_COMMANDER(都市, 1):0 = 0
+		CITY_COMMANDER:都市 = 0
+	ENDIF
+NEXT
+
+;方针の设定
+CALL SLG_AI_SETDOCTRINE(势力)
+
+;既存部队のうち、おかしな状况に陷っちゃってるものを解体する
+CALL SLG_AI_FORCE_CLEAR_UNIT(势力)
+
+;このターン攻击にさく兵力と防御にさく兵力を决定する
+CALL SLG_AI_DECIDE_SOLDIER_NUM(势力)
+攻击兵数 = RESULT:0
+防卫兵数 = RESULT:1
+
+;本回合的军势计划（按救援前的攻击兵数判定二线数量与兵数上限；RESULT:2 = 战线数）
+;提前到救援之前：救援会消耗攻击兵数，若在其后判档会把档位压低，
+;二线数量上限随之偏小，"部队数量"几乎全由救援段决定
+CALL GET_ARMY_PLAN(势力, 攻击兵数)
+二线数量上限 = RESULT:0
+二线上限 = RESULT:1
+战线数 = RESULT:2
+已编成数 = 0
+
+;救出（新建救援部队有兵数下限/上限与自己的数量上限，不再无限占满部队槽）
+;救援从防卫预算支出，不占攻击兵数——否则救援先跑会把攻击兵池吃光、编成段造不出主力
+CALL SLG_AI_RESCUE(势力, 防卫兵数, 二线数量上限, 二线上限)
+
+部队作成失败 = 0
+;部队の侵攻判定
+FOR 部队, 0, MAX_UNIT
+	;既存部队の场合、移动できない连中は飞ばす
+	IF UNIT_SOLDIER:势力:部队 > 0
+		;敌がいるなら飞ばす
+		SIF TMP_IS_STAY_ENEMY_UNIT(UNIT_POSITION:势力:部队, 势力)
+			CONTINUE
+		;すでに目的地があるなら飞ばす
+		SIF UNIT_TARGET:势力:部队
+			CONTINUE
+		;敌の土地にいるなら飞ばす
+		SIF GET_RELATION(势力, CITY_OWNER:(UNIT_POSITION:势力:部队)) == 0
+			CONTINUE
+		CALL GET_UNIT_COMMANDER_ALL(势力, 部队)
+		;最低兵数割ってるなら解体
+		;余剰兵力を攻击に振り分ける
+		IF UNIT_SOLDIER:势力:部队 < AI_ARMY_PROPERTY:(COUNTRY_AI_TYPE:势力):AI_最低兵数 / MAX(MATCH(RESULT, -1, 0, 3) * 3, 1)
+			;DEBUGPRINTFORML 兵数割り　解体
+			攻击兵数 += UNIT_SOLDIER:势力:部队
+			CALL CLEAR_UNIT(势力, 部队, 1)
+			CONTINUE
+		;许容疲劳度を超えていたら解体
+		;余剰兵力は攻击に振り分ける
+		ELSEIF UNIT_TIRED_COUNT:势力:部队 > AI_ARMY_PROPERTY:(COUNTRY_AI_TYPE:势力):AI_许容疲劳度
+			;DEBUGPRINTFORML  %ANAME(GET_COUNTRY_BOSS(势力))%の{部队}部队　疲劳度限界越えにつき解体 疲劳度:{UNIT_TIRED_COUNT:势力:部队} 许容:{AI_ARMY_PROPERTY:(COUNTRY_AI_TYPE:势力):AI_许容疲劳度}
+			攻击兵数 += UNIT_SOLDIER:势力:部队
+			CALL CLEAR_UNIT(势力, 部队, 1)
+			CONTINUE
+		ENDIF
+
+	ELSEIF UNIT_SOLDIER:势力:部队 <= 0 && 部队作成失败 == 0
+		;既存部队でなければ、部队の作成を试みる
+		CALL SLG_AI_CREATE_UNIT(势力, 部队, 攻击兵数, 已编成数, 二线数量上限, 二线上限, 战线数)
+		;作れなかったら飞ばす
+		IF 攻击兵数 == RESULT:0
+			部队作成失败 = 1
+			CONTINUE
+		ENDIF
+		攻击兵数 = RESULT:0
+		已编成数 = RESULT:1
+	ENDIF
+	;最终的に部队ができてたら攻击先の决定
+	SIF UNIT_SOLDIER:势力:部队 > 0
+		CALL SLG_AI_INVASION_SETTARGET(势力, 部队)
+NEXT
+
+;;#;FOR 部队, 0, MAX_UNIT
+;;#;	SIF UNIT_SOLDIER:势力:部队 > 0
+;;#;			DEBUGPRINTFORML %ANAME(GET_COUNTRY_BOSS(势力))%の{部队}部队 兵数{UNIT_SOLDIER:势力:部队} 现在地%GET_CITYNAME(UNIT_POSITION:势力:部队)% 目的地%GET_CITYNAME(UNIT_TARGET:势力:部队)%
+;;#;NEXT
+
+;AI调试显示（开关: debug菜单 20号）——编成与目标确定后各部队概览
+IF FLAG:AI调试显示
+	FOR 部队, 0, MAX_UNIT
+		SIF UNIT_SOLDIER:势力:部队 <= 0
+			CONTINUE
+		IF UNIT_TARGET:势力:部队
+			PRINTFORML [AI部队]%ANAME(GET_COUNTRY_BOSS(势力))% {部队}号 兵:{UNIT_SOLDIER:势力:部队} 将:{GET_UNIT_COMMANDER_NUM(势力, 部队)} 位置:%GET_CITYNAME(UNIT_POSITION:势力:部队)% 目标:%GET_CITYNAME(UNIT_TARGET:势力:部队)%
+		ELSE
+			PRINTFORML [AI部队]%ANAME(GET_COUNTRY_BOSS(势力))% {部队}号 兵:{UNIT_SOLDIER:势力:部队} 将:{GET_UNIT_COMMANDER_NUM(势力, 部队)} 位置:%GET_CITYNAME(UNIT_POSITION:势力:部队)% 目标:未定
+		ENDIF
+	NEXT
+ENDIF
+
+;编成后统一再分配武将（强将配主力、兵多者多得将）
+CALL REDISTRIBUTE_GENERALS(势力)
+
+;防御特化/地方自治的植民地・傀儡国:不编野战部队(攻击分已被压成0),
+;把全部兵力摊进自国各城的城防兵并配守将。
+;@SLG_AI_DEFENSE 只在"危险度>=2"的城配兵,腹地城市会被整段跳过,
+;这类附属国因此既不出兵也不守城、兵力全堆在未分配兵力里(外交部"防卫特化"名不副实)
+IF (COUNTRY_Protectorate:势力 == 3 || COUNTRY_Protectorate:势力 == 4) && (SPECIALIZATION_Protectorate:势力 == 2 || SPECIALIZATION_Protectorate:势力 == 3)
+	CALL AI_DEFENSE_SPECIALIZED_GARRISON(势力)
+ELSE
+	CALL SLG_AI_DEFENSE(势力)
+ENDIF
+;通常のAI思考终了
+$NORMAL_AI_THINK_ENDED
+
+
+;クールタイム减少处理と、このターンに割り当てたフラグ削除处理
+IF 势力 != CFLAG:MASTER:所属
+	;所属キャラの一览を使う(全キャラ走查をやめる)
+	FOR 同属索引, 0, TMP_COUNTRY_CHARA_CNT:势力
+		キャラ = TMP_COUNTRY_CHARA:势力:(同属索引)
+		COOLTIME:キャラ:0 = MAX(COOLTIME:キャラ:0 - 1 , 0)
+		ASSIGNED_THIS_TURN:キャラ:0 = 0
+	NEXT
+ENDIF
+
+CALL SINGLE_EMPTY_LINE()
+
+;-----------------------------------------------
+;残存兵数における、攻击兵にまわす兵数・防御にまわす兵数を决定する处理
+;-----------------------------------------------
+@SLG_AI_DECIDE_SOLDIER_NUM(势力)
+#DIM 势力
+#DIM 都市
+#DIM 攻击スコア倍率
+#DIM 攻击都市数
+#DIM 防卫都市数
+#DIM 攻击スコア合计
+#DIM 防卫スコア合计
+#DIM 比率
+#DIM 攻击兵数
+#DIM 防卫兵数
+VARSET 攻击スコア合计
+VARSET 防卫スコア合计
+VARSET 攻击都市数
+VARSET 防卫都市数
+攻击スコア倍率 = 100
+攻击スコア倍率 += MIN(10 * (TMP_OWN_CITY:势力 * 100 / MAX(GET_CITY_NUM(), 1) / 5), 50)
+攻击スコア倍率 += MAX((20 - DAY) * 10, 0)
+
+FOR 都市, 1, GET_CITY_NUM() + 1
+	;そこが敌の都市で、かつ自势力と接续しているなら、攻击スコアに加算
+	IF TMP_IS_INVADABLE:势力:都市
+		攻击スコア合计 += TMP_OFFENSIVE_IMPORTANCE:势力:都市 * 攻击スコア倍率 / 100
+		攻击都市数 ++
+	ENDIF
+	;そこが自势力の都市で、敌から殴られうるなら、防卫スコアに加算
+	IF CITY_OWNER:都市 == 势力 && TMP_CITY_RISK:势力:都市 >= 2
+		防卫スコア合计 += TMP_DEFFENSIVE_IMPORTANCE:势力:都市
+		防卫都市数 ++
+	ENDIF
+NEXT
+
+;AIタイプに
+攻击スコア合计 = 攻击スコア合计 * AI_ARMY_PROPERTY:(COUNTRY_AI_TYPE:势力):AI_攻防バランス / 100
+
+攻击スコア合计 /= MAX(攻击都市数, 1)
+防卫スコア合计 /= MAX(防卫都市数, 1)
+
+;(从属国パッチ)植民地・傀儡国であって防卫特化・地方自治であるとき攻击スコアを0にする
+SIF (COUNTRY_Protectorate:势力 == 3 || COUNTRY_Protectorate:势力 == 4) && (SPECIALIZATION_Protectorate:势力 == 2 || SPECIALIZATION_Protectorate:势力 == 3)
+	攻击スコア合计 = 0
+;攻击スコアが0なら攻めるべき场所がないので、すべて防卫に回しておく
+;唯一邻接している势力と停战した场合、これがないとエラー落ちする
+IF 攻击スコア合计 == 0
+	RETURN 0, COUNTRY_SOLDIER:势力
+ENDIF
+
+;DEBUGPRINTFORML %ANAME(GET_COUNTRY_BOSS(势力))%の攻击スコア{攻击スコア合计} 防卫スコア{防卫スコア合计}
+比率 = 攻击スコア合计 * 1000 / (攻击スコア合计 + 防卫スコア合计)
+
+攻击兵数 = MIN(COUNTRY_SOLDIER:势力 * 比率 / 1000, COUNTRY_SOLDIER:势力)
+防卫兵数 = COUNTRY_SOLDIER:势力 - 攻击兵数
+;DEBUGPRINTFORML %ANAME(GET_COUNTRY_BOSS(势力))%の比率{比率}, 攻击都市{攻击都市数, 2} 防卫都市{防卫都市数}
+;DEBUGPRINTFORML %ANAME(GET_COUNTRY_BOSS(势力))%の攻击兵{攻击兵数, 5} 防卫兵{防卫兵数, 5} 兵数{COUNTRY_SOLDIER:势力, 7}
+RETURN 攻击兵数, 防卫兵数
+
+;-----------------------------------------------
+;变なことになってる部队を解体する
+;-----------------------------------------------
+@SLG_AI_FORCE_CLEAR_UNIT(势力)
+#DIM 势力
+#DIM 部队
+
+FOR 部队, 0, MAX_UNIT
+	SIF UNIT_SOLDIER:势力:部队 <= 0
+		CONTINUE
+	;现在地が停战对象なら解散
+	SIF GET_RELATION(势力, CITY_OWNER:(UNIT_POSITION:势力:部队)) == 1
+		CALL CLEAR_UNIT(势力, 部队, 1)
+	;目的地が敌でないなら解散
+	SIF GET_RELATION(势力, CITY_OWNER:(UNIT_TARGET:势力:部队)) != 0
+		CALL CLEAR_UNIT(势力, 部队, 1)
+	;部队の现在位置が中继地点かつ移动先を失っていれば解散する
+	SIF !UNIT_TARGET:势力:部队 && CITY_TYPE:(UNIT_POSITION:势力:部队) == 1
+		CALL CLEAR_UNIT(势力, 部队, 1)
+NEXT
+
+;-----------------------------------------------
+;部队を救出する
+;-----------------------------------------------
+@SLG_AI_RESCUE(势力, 攻击兵数, 二线数量上限, 二线上限)
+#DIM 势力
+#DIM 都市
+#DIM 部队
+#DIM 攻击兵数
+;救援新建部队受"数量上限 + 兵数上下限"约束,否则按敌方小部队配兵会造出 15 支 266 兵的空壳占满部队槽、抽干城防
+#DIM 二线数量上限
+#DIM 二线上限
+#DIM AI_TYPE
+#DIM 最低兵数
+#DIM 救援已建
+#DIM 都市保有者
+#DIM 防卫候补都市, MAX_CITY
+#DIM 防卫スコア, MAX_CITY
+#DIM 防卫スコア合计
+#DIM 救援候补
+#DIM 都市上部队
+#DIM 敌势力
+#DIM 敌部队
+#DIM 敌兵数, MAX_UNIT_ONCITY
+#DIM 敌部队能力, MAX_UNIT_ONCITY
+#DIM 仮想敌兵数
+#DIM 仮想敌能力
+#DIM 部队能力
+#DIM 必要兵数
+#DIM 补充兵数
+#DIM ポジション
+VARSET 防卫スコア
+VARSET 防卫候补都市
+VARSET 防卫スコア合计
+救援已建 = 0
+
+;最低兵数口径与 @SLG_AI_CREATE_UNIT 一致（城市越少单队越小），再与编成下限取大
+AI_TYPE = COUNTRY_AI_TYPE:势力
+最低兵数 = MAX(AI_ARMY_PROPERTY:AI_TYPE:AI_最低兵数 / MAX(6 - TMP_OWN_CITY:势力, 1), 编成下限)
+
+;防卫スコアの合计を算出する
+FOR 都市, 1, GET_CITY_NUM() + 1
+	都市保有者 = CITY_OWNER:都市
+	;敌がいないなら救援しない
+	SIF !TMP_IS_STAY_ENEMY_UNIT(都市, 势力)
+		CONTINUE
+	;助ける必要のないところなら放置
+	SIF !(IS_COUNTRY(都市保有者) && GROUPMATCH(GET_RELATION(势力, 都市保有者), 3, 4, 5))
+		CONTINUE
+	防卫スコア:都市 = TMP_DEFFENSIVE_IMPORTANCE:势力:都市 * (GET_RELATION(势力, 都市保有者) == 5 ? 10 # 7) / 10
+	防卫スコア合计 += 防卫スコア:都市
+	;自国领土でも飞び地は放弃しがち
+	SIF 都市保有者 == 势力
+		防卫スコア:都市 = 防卫スコア:都市 * TMP_ENCLAVE_SIZE:势力:都市 / TMP_MAX_ENCLAVE_SIZE:势力
+NEXT
+
+SIF 防卫スコア合计 == 0
+	RETURN 攻击兵数
+
+;DEBUGPRINTFORML 防卫スコア合计:{防卫スコア合计}
+WHILE 1
+	;もっとも防卫スコアの高いところを救援にいく
+	救援候补 = FINDELEMENT(防卫スコア, MAXARRAY(防卫スコア))
+	;DEBUGPRINTFORML 救援候补:%GET_CITYNAME(救援候补)% 防卫スコア:{防卫スコア:救援候补}
+	;10%ない,ないし防卫スコア0なら助けない
+	SIF 防卫スコア:救援候补 < 防卫スコア合计 / 10 || 防卫スコア:救援候补 == 0
+		BREAK
+
+	VARSET 敌部队能力
+	VARSET 敌兵数
+	;存在する敌部队の能力を计算
+	FOR 都市上部队, 0, VARSIZE("TMP_UNIT_ONCITY_CNT", 1)
+		敌势力 = TMP_UNIT_ONCITY_CNT:救援候补:都市上部队
+		敌部队 = TMP_UNIT_ONCITY_NUM:救援候补:都市上部队
+		SIF !IS_COUNTRY(敌势力) || GET_RELATION(势力, 敌势力) != 0
+			CONTINUE
+		敌兵数:都市上部队 = UNIT_SOLDIER:敌势力:敌部队
+		CALL GET_COMMANDER_ALL(敌势力, 敌部队)
+		CALL SET_BATTLE_MIRROR_VAL(0, RESULT:0, RESULT:1, RESULT:2)
+		CALL BATTLE_PREPARE_VARS_EACH(0, 0)
+		敌部队能力:都市上部队 = BATTLE_ATK:0 + BATTLE_DEF:0 + BATTLE_INT:0
+	NEXT
+
+	;敌の中で「もっとも多い兵数」「もっとも强い能力」を兼ね备える部队を仮想敌とする
+	仮想敌兵数 = 敌兵数:FINDELEMENT(敌兵数, MAXARRAY(敌兵数))
+	仮想敌能力 = 敌部队能力:FINDELEMENT(敌部队能力, MAXARRAY(敌部队能力))
+
+	;既存の部队を使う
+	FOR 部队, 0, MAX_UNIT
+		SIF UNIT_SOLDIER:势力:部队 <= 0
+			CONTINUE
+		SIF UNIT_TARGET:势力:部队
+			CONTINUE
+		SIF TMP_IS_STAY_ENEMY_UNIT(UNIT_POSITION:势力:部队, 势力) == 1
+			CONTINUE
+		SIF GET_RELATION(势力, CITY_OWNER:(UNIT_POSITION:势力:部队)) == 0
+			CONTINUE
+		CALL GET_COMMANDER_ALL(势力, 部队)
+		CALL SET_BATTLE_MIRROR_VAL(0, RESULT:0, RESULT:1, RESULT:2)
+		CALL BATTLE_PREPARE_VARS_EACH(0, 0)
+		部队能力 = BATTLE_ATK:0 + BATTLE_DEF:0 + BATTLE_INT:0
+		必要兵数 = 仮想敌兵数 * (部队能力 >= 仮想敌能力 ? 80 # 120) / 100
+		;敌部队の能力の80%ないなら、まず胜てないので谛める
+		SIF 部队能力 < 仮想敌能力 * 4 / 5
+			CONTINUE
+		;攻击兵数と部队兵数足して仮想敌の(能力で胜ってるなら80%、负けてるなら120%）ないなら、まず胜てないので谛める
+		SIF 攻击兵数 + UNIT_SOLDIER:势力:部队 < 必要兵数
+			CONTINUE
+		;补充
+		IF UNIT_SOLDIER:势力:部队 < 必要兵数
+			补充兵数 = MIN(必要兵数 - UNIT_SOLDIER:势力:部队, 攻击兵数)
+			UNIT_SOLDIER:势力:部队 += 补充兵数
+			攻击兵数 -= 补充兵数
+			COUNTRY_SOLDIER:势力 -= 补充兵数
+		ENDIF
+		CALL MOVE_UNIT(势力, 部队, 救援候补, 1)
+		GOTO DONE
+		BREAK
+	NEXT
+
+	;派遣してなければ新规部队を検讨
+	FOR 部队, 0, MAX_UNIT
+		SIF UNIT_SOLDIER:势力:部队 > 0
+			CONTINUE
+		;救援新编部队数量上限：本势力本回合新建的救援部队不超过"二线数量上限"
+		;无此判定时本循环会把 0~19 号空槽逐个塞满
+		SIF 救援已建 >= 二线数量上限
+			GOTO RESCUE_UNIT_DONE
+		CALL CHECK_BEST_COMMANDER(势力)
+		CALL SET_BATTLE_MIRROR_VAL(0, BEST_COMMANDER:0, BEST_COMMANDER:1, BEST_COMMANDER:2)
+		CALL BATTLE_PREPARE_VARS_EACH(0, 0)
+		部队能力 = BATTLE_ATK:0 + BATTLE_DEF:0 + BATTLE_INT:0
+		必要兵数 = 仮想敌兵数 * (部队能力 >= 仮想敌能力 ? 80 # 120) / 100
+		SIF 部队能力 < 仮想敌能力 * 4 / 5
+			CONTINUE
+		;兵数钳制：下限=最低兵数/编成下限（防"266 兵空壳"），上限=二线上限
+		;没有下限时敌方小部队会把救援部队一起拖小
+		必要兵数 = MIN(MAX(必要兵数, 最低兵数), 二线上限)
+		SIF 攻击兵数 < 必要兵数
+			CONTINUE
+		UNIT_SOLDIER:势力:部队 = 必要兵数
+		攻击兵数 -= 必要兵数
+		COUNTRY_SOLDIER:势力 -= 必要兵数
+		救援已建 ++
+		;武将统一由编成表的再分配阶段配置
+		;PRINTFORML 救出部队作成 兵数{UNIT_SOLDIER:势力:部队}
+		CALL MOVE_UNIT(势力, 部队, 救援候补, 1)
+	NEXT
+
+	$DONE
+		防卫スコア:救援候补 = 0
+WEND
+
+$RESCUE_UNIT_DONE
+RETURN 攻击兵数
+
+;-------------------------------------------------
+;国库を消费して超限征兵（免费线=经济×10 内由自动增兵免费补）
+;总上限=免费线×AI_DEPLOY:0；留保额 + 超限递增单价 两道闸；防卫受威胁时留保减半
+;-------------------------------------------------
+@AI_DEPLOY_ARMY(势力)
+#DIM 势力
+#DIM 免费线
+#DIM 总上限
+#DIM 基础单价
+#DIM 超限单价
+#DIM 超出比
+#DIM 留保额
+#DIM 可雇兵数
+#DIM 雇用兵数
+
+;免费线 = 征兵上限（经济×10），仅作超限递增单价的基准（线内基础价、线上加价）
+免费线 = GET_RECRUIT_LIMIT(势力)
+
+;总上限 = 免费线 × 类型系数（AI_DEPLOY 第 1 列，130%~350%）
+总上限 = 免费线 * AI_DEPLOY:(COUNTRY_AI_TYPE:势力):0 / 100
+SIF TMP_SUM_SOLDIER:势力 >= 总上限
+	RETURN
+
+;留保额：保留给建筑/外交/应急（势力弱时留保更小）；防卫受威胁时留保减半应急
+留保额 = MONEY:势力 * AI_DEPLOY:(COUNTRY_AI_TYPE:势力):(TMP_COUNTRY_STARS:势力 > 2 ? 1 # 2) / 100
+CALL CHECK_ARMY_THREAT(势力)
+SIF RESULT:0 > 0 && COUNTRY_AI_TYPE:势力 == AI_防卫
+	留保额 /= 2
+
+;超限单价：现兵数每超出免费线 100%，单价 +50%（越买越贵，国库慢慢消耗）
+基础单价 = MAX(SLG_EXTRA_DRAFT_CALC_RATE(势力) - 1, 1)
+超限单价 = 基础单价
+IF TMP_SUM_SOLDIER:势力 > 免费线
+	超出比 = (TMP_SUM_SOLDIER:势力 - 免费线) * 100 / MAX(免费线, 1)
+	超限单价 = 基础单价 * (100 + 超出比 / 2) / 100
+ENDIF
+
+;可雇兵数 = 可动用国库 / 超限单价；实际雇佣取「钱能买的」与「上限余量」较小者
+可雇兵数 = (MONEY:势力 - 留保额) / 超限单价
+雇用兵数 = MIN(可雇兵数, 总上限 - TMP_SUM_SOLDIER:势力)
+
+;AI调试显示（开关: debug菜单 20号）——征兵量/上限/单价（含0）
+IF FLAG:AI调试显示
+	PRINTFORML [AI征兵]%ANAME(GET_COUNTRY_BOSS(势力))% 免费线:{免费线} 总上限:{总上限} 留保:{留保额} 现兵:{TMP_SUM_SOLDIER:势力} 雇用:{雇用兵数} 单价:{超限单价}
+ENDIF
+
+SIF 雇用兵数 <= 0
+	RETURN
+
+MONEY:势力 -= 超限单价 * 雇用兵数
+COUNTRY_SOLDIER:势力 += 雇用兵数
+TMP_SUM_SOLDIER:势力 += 雇用兵数
+
+;超限征兵提示已删除（所有模式均不显示征兵消息，机制保留）
+
+
+;-------------------------------------------------
+;部队を生成する
+;-------------------------------------------------
+@SLG_AI_CREATE_UNIT(势力, 部队, 攻击兵数, 已编成数, 二线数量上限, 二线上限, 战线数)
+#DIM 势力
+#DIM 部队
+#DIM 攻击兵数
+#DIM 已编成数
+#DIM 二线数量上限
+#DIM 二线上限
+#DIM 战线数
+#DIM 出兵难易度, 2
+#DIM 武将数
+#DIM 兵数候补
+#DIM 最低兵数
+#DIM 确定兵数
+#DIM 出兵数
+#DIM ポジション
+#DIM AI_TYPE
+#DIM 浮动
+#DIM 浮动上限
+#DIM 浮动下限
+#DIM 战线
+#DIM 剩余支数
+
+
+AI_TYPE = COUNTRY_AI_TYPE:势力
+
+;老档兜底：AI机制参数表非SAVEDATA，读入零值时重填
+IF AI_主力占比:AI_通常 == 0
+	CALL INIT_AI_MECHANIC_TABLE
+ENDIF
+
+最低兵数 = AI_ARMY_PROPERTY:AI_TYPE:AI_最低兵数 / MAX(6 - TMP_OWN_CITY:势力, 1)
+;主力单队规模上限：主力出兵不超过此值，超出的兵留给二线，
+;避免大国把整个攻击兵池塞进一支超巨型主力。下限取 最低兵数*2，保证主力仍是全场最大的一支。
+确定兵数 = MAX(AI_ARMY_PROPERTY:AI_TYPE:AI_确定兵数, 最低兵数 * 2)
+;DEBUGPRINTFORML %ANAME(GET_COUNTRY_BOSS(势力))%の部队作成试行 攻击兵数{攻击兵数} 最低兵数{最低兵数} 确定兵数{确定兵数}
+
+;兵数が最低割ってたら部队は作らない
+SIF 攻击兵数 < 最低兵数
+	RETURN 攻击兵数, 已编成数
+
+;编满计划的部队数即结束（剩余归防御）
+SIF 已编成数 >= 1 + 二线数量上限
+	RETURN 攻击兵数, 已编成数
+
+CALL CHECK_BEST_COMMANDER(势力)
+
+武将数 = MAX_UNIT_COMMANDER - MATCH(BEST_COMMANDER, -1)
+
+;武将なし部队を作ろうとしている场合、
+;すでに武将なし部队が存在する场合は谛める（兵の无驮になりがちなのであまり作らせたくない）
+;都市数が少ない（序盘、穷地）の场合は缓和
+IF 武将数 == 0
+	IF TMP_OWN_CITY:势力 <= 10
+		LOCAL:1 = 0
+		FOR LOCAL, 0, MAX_UNIT
+			SIF UNIT_SOLDIER:势力:LOCAL <= 0
+				CONTINUE
+			IF UNIT_COMMANDER:势力:LOCAL == 0
+				LOCAL:1 ++
+				IF (LOCAL:1 == 2 && TMP_OWN_CITY:势力 <= 5) || (LOCAL:1 == 1 && INRANGE(TMP_OWN_CITY:势力, 6, 10))
+					RETURN 攻击兵数, 已编成数
+				ENDIF
+			ENDIF
+		NEXT
+	ELSE
+		RETURN 攻击兵数, 已编成数
+	ENDIF
+ENDIF
+
+	;决定编成兵力
+	;主力（第1支）：按战线浮动占比（AI_主力占比+浮动，战线越长浮动越偏负），保底最低兵数
+	IF 已编成数 == 0
+		IF 攻击兵数 >= 最低兵数 * 2
+			;战线浮动（分段线性）：1条→+30%~+15%；5条→±15%；9条→-30%~-15%
+			战线 = MAX(MIN(战线数, 9), 1)
+			IF 战线 <= 5
+				;1~5条：上限30→15、下限15→-15
+				浮动上限 = 30 - (战线 - 1) * 15 / 4
+				浮动下限 = 15 - (战线 - 1) * 15 / 2
+			ELSE
+				;5~9条：上限15→-15、下限-15→-30
+				浮动上限 = 15 - (战线 - 5) * 15 / 2
+				浮动下限 = -15 - (战线 - 5) * 15 / 4
+			ENDIF
+			浮动 = RAND(浮动下限, 浮动上限 + 1)
+			出兵数 = MAX(攻击兵数 * (AI_主力占比:AI_TYPE + 浮动) / 100, 最低兵数)
+			;主力单队规模上限：超出的兵留给二线
+			出兵数 = MIN(出兵数, 确定兵数)
+			;主力占比过高导致二线不足最低兵数时，主力让出保底一支二线
+			SIF 攻击兵数 - 出兵数 < 最低兵数
+				出兵数 = MAX(攻击兵数 - 最低兵数, 最低兵数)
+		ELSE
+			;只够1支的兵量，全塞主力
+			出兵数 = 攻击兵数
+		ENDIF
+	ELSE
+		;二线吃剩余兵：均分到剩余支数 ±10%；兵提前分完则取消；最后一支收尾拿完剩余
+		SIF 攻击兵数 < 最低兵数
+			RETURN 攻击兵数, 已编成数
+		;最后一支二线：剩余兵全放进来（没分完则收尾）
+		IF 已编成数 >= 二线数量上限
+			出兵数 = 攻击兵数
+		ELSE
+			剩余支数 = 二线数量上限 - 已编成数 + 1
+			出兵数 = 攻击兵数 / 剩余支数 * RAND(90, 111) / 100
+			出兵数 = MIN(MAX(出兵数, 最低兵数), 二线上限)
+		ENDIF
+	ENDIF
+
+;编成下限（常量，与 @SLG_AI_RESCUE 同一口径）：低于此值不建，防产生打不动的空壳部队
+SIF 出兵数 < 编成下限
+	RETURN 攻击兵数, 已编成数
+
+;DEBUGPRINTFORML 部队作成 RESULT:0 {BEST_COMMANDER:0} RESULT:1 {BEST_COMMANDER:1} RESULT:2 {BEST_COMMANDER:2}
+;DEBUGPRINTFORML 出兵:{出兵数}
+
+
+UNIT_SOLDIER:势力:部队 = 出兵数
+COUNTRY_SOLDIER:势力 -= 出兵数
+攻击兵数 -= 出兵数
+已编成数 ++
+FOR ポジション, 0, MAX_UNIT_COMMANDER
+	SIF BEST_COMMANDER:ポジション == -1
+		CONTINUE
+	CALL SET_UNIT_COMMANDER(势力, 部队, ポジション, BEST_COMMANDER:ポジション)
+	;IS_FREE_MAPを直接书き换えたほうが速い
+	TMP_IS_FREE:(BEST_COMMANDER:ポジション):0 = 1
+NEXT
+
+;DEBUGPRINTFORML 部队作成 兵数{UNIT_SOLDIER:势力:部队}
+
+RETURN 攻击兵数, 已编成数
+
+;-------------------------------------------------
+;部队に空きがあるときに、
+;部队の武将を再设定する
+;-------------------------------------------------
+@SLG_AI_FILL_UNIT(势力, 部队)
+#DIM 势力
+#DIM 部队
+#DIM 武将数
+
+武将数 = GET_UNIT_COMMANDER_NUM(势力, 部队)
+
+;すでに3人いるなら戻る
+SIF 武将数 == MAX_UNIT_COMMANDER
+	RETURN
+
+;单骑运用に意味がある组み合わせであれば戻る
+CALL CHECK_UNIT_COMBO(势力, 部队)
+SIF RESULT == 1
+	RETURN
+
+CALL CHECK_BEST_COMMANDER(势力)
+
+;追加できるやつがいないなら戻る
+SIF MATCH(BEST_COMMANDER, -1) == VARSIZE("BEST_COMMANDER")
+	RETURN
+
+FOR LOCAL, 0, VARSIZE("BEST_COMMANDER")
+	SIF BEST_COMMANDER:LOCAL == -1
+		BREAK
+	;DEBUGPRINTFORML {势力} {部队} 补充 %ANAME(BEST_COMMANDER:LOCAL)%
+	CALL SET_UNIT_COMMANDER_ANYWHERE(势力, 部队, BEST_COMMANDER:LOCAL)
+	TMP_IS_FREE:(BEST_COMMANDER:LOCAL):0 = 1
+NEXT
+
+;-------------------------------------------------
+;部队の攻击先を决定する
+;-------------------------------------------------
+@SLG_AI_INVASION_SETTARGET(势力, 部队)
+#DIM 势力
+#DIM 部队, 2
+#DIM 都市
+#DIM 攻击候补スコア, MAX_CITY
+#DIM 次のスコア
+#DIM 关系性
+#DIM 都市保有势力
+#DIM 攻击候补
+#DIM 攻击候补势力
+#DIM 攻击候补部队
+#DIM 现在スコア
+#DIM 自部队能力, 3
+#DIM 敌部队能力, 3
+#DIM 攻击评价スコア
+#DIM 候补
+#DIM 攻击实行
+#DIM 最小都市数
+#DIM 类型
+#DIM 基准守军
+#DIM 守军比
+#DIM 守军系数
+#DIM 全线分流有效
+#DIM 首目标评分
+#DIM 己方攻击兵力
+#DIM 敌军前线守军
+#DIM 可侵攻城数
+#DIM 城索引
+#DIM 部队索引
+
+VARSET 攻击实行
+VARSET 攻击候补スコア, __INT_MIN__
+
+CALL GET_UNIT_COMMANDER_ALL(势力, 部队)
+CALL SET_BATTLE_MIRROR_VAL(0, RESULT:0, RESULT:1, RESULT:2)
+CALL BATTLE_PREPARE_VARS_EACH(0, 0)
+自部队能力:0 = BATTLE_ATK:0
+自部队能力:1 = BATTLE_DEF:0
+自部队能力:2 = BATTLE_INT:0
+
+	最小都市数 = TMP_MIN_OWN_CITY
+
+		;类型权重查表基准（好战/蛮行激进、防卫/外交/内政保守）
+		类型 = COUNTRY_AI_TYPE:势力
+		;守军反比的归一基准（10万=AI中期典型规模）
+		基准守军 = 100000
+
+		;老档兜底：AI机制参数表非SAVEDATA，读入零值时重填
+		IF AI_全线阈值:AI_通常 == 0
+			CALL INIT_AI_MECHANIC_TABLE
+		ENDIF
+
+		;全线分流判定：己方攻击兵力 > 敌军前线守军 × 阈值% 且可攻城市≥2
+		全线分流有效 = 0
+		IF AI_全线阈值:类型 > 0 && AI_全线阈值:类型 < 900
+			己方攻击兵力 = COUNTRY_SOLDIER:势力
+			FOR 部队索引, 0, MAX_UNIT
+				SIF UNIT_SOLDIER:势力:部队索引 > 0
+					己方攻击兵力 += UNIT_SOLDIER:势力:部队索引
+			NEXT
+			敌军前线守军 = 0
+			可侵攻城数 = 0
+			FOR 城索引, 1, GET_CITY_NUM() + 1
+				IF TMP_IS_INVADABLE:势力:城索引
+					敌军前线守军 += CITY_SOLDIER:城索引
+					可侵攻城数 ++
+				ENDIF
+			NEXT
+			IF 可侵攻城数 >= 2 && 敌军前线守军 > 0 && 己方攻击兵力 > 敌军前线守军 * AI_全线阈值:类型 / 100
+				全线分流有效 = 1
+			ENDIF
+		ENDIF
+
+		;スコアを计算
+	FOR 都市, 1, GET_CITY_NUM() + 1
+	SIF !TMP_IS_INVADABLE:势力:都市
+		CONTINUE
+
+	都市保有势力 = CITY_OWNER:都市
+
+	攻击候补スコア:都市 = TMP_OFFENSIVE_IMPORTANCE:势力:都市 * RAND(80, 120)
+
+	;类型权重: 守军反比——守得越严越难啃（整数除法，小守军自动无惩罚；好战/蛮行敢啃硬骨头、防卫/外交/内政只打软柿子）
+	守军比 = CITY_SOLDIER:都市 / 基准守军
+	守军系数 = MAX(100 - AI_进攻权重:类型:AI_进攻权重_守军 * 守军比 / 10, 20)
+	攻击候补スコア:都市 = 攻击候补スコア:都市 * 守军系数 / 100
+
+	;关系が恶いほど狙われやすい
+	;关系项 = 国家层好感 + 有向敌对度 + 国际恶名（30卷 §18.5 选城关系项）
+	;三项同一把尺子，最后统一乘 100/3000
+	;下限 300 = 10%：原来下限 1（0.03%）等于「永不攻打」，同盟/阵营本来就不在可攻击集合里
+	;上限 6000：恶名 ×50 单独就能顶到 2000 以上，加个上限防叠加失控
+	;量纲 ×20/3:基线 1500→10000、恶名系数 50→330、上下限 300/6000→2000/40000、分母 3000→20000
+	IF IS_COUNTRY(都市保有势力)
+		关系性 = 10000 - GET_FAVOR(势力, 都市保有势力) + GET_HOSTILITY(势力, 都市保有势力) * 15 + DIPLOMACY_HATE:都市保有势力 * 330
+		关系性 = LIMIT(关系性, 2000, 40000) * 100 / 20000
+	ELSE
+		;无主城不吃关系项，等价于原版的中性 100%
+		关系性 = 100
+	ENDIF
+	攻击候补スコア:都市 = 攻击候补スコア:都市 * 关系性 / 100
+
+	;类型权重: 仇恨——越敌视越优先的加成按类型缩放（好战/蛮行追仇人、防卫/外交/内政淡化；无主城无关系不乘）
+	SIF IS_COUNTRY(都市保有势力)
+		攻击候补スコア:都市 = 攻击候补スコア:都市 * AI_进攻权重:类型:AI_进攻权重_仇恨 / 100
+
+	;势力间效果：来源识别由效果层内部完成，系统层不认修正
+	IF IS_COUNTRY(都市保有势力)
+		攻击候补スコア:都市 = 攻击候补スコア:都市 * 效果_势力间_乘数(势力, 都市保有势力, 效果_势力间进攻欲望) / 10000
+	ENDIF
+
+	;直接つながってないなら2/3
+	攻击候补スコア:都市 = 攻击候补スコア:都市 * (TMP_CONNECTED_TO_US:势力:都市 + 2) / 3
+	;最大の飞び地に对する攻击元の飞び地サイズの比
+	攻击候补スコア:都市 = 攻击候补スコア:都市 * MAX(TMP_ENCLAVE_SIZE:势力:(TMP_IS_INVADABLE:势力:都市), 1) / TMP_MAX_ENCLAVE_SIZE:势力
+
+	;自国のほうが大きいなら、都市数の差1につき10%狙いやすくする
+	;自国のほうが小さいなら、都市数の差1につき6%狙いやすくする
+		IF IS_COUNTRY(都市保有势力)
+			IF TMP_OWN_CITY:势力 > TMP_OWN_CITY:都市保有势力
+				;类型权重: 弱敌——大欺小的加成按类型缩放（好战/蛮行专挑弱者）
+				攻击候补スコア:都市 = 攻击候补スコア:都市 + 攻击候补スコア:都市 * (TMP_OWN_CITY:势力 - TMP_OWN_CITY:都市保有势力) * 10 * AI_进攻权重:类型:AI_进攻权重_弱敌 / 10000
+			ELSE
+				攻击候补スコア:都市 = 攻击候补スコア:都市 + 攻击候补スコア:都市 * (TMP_OWN_CITY:都市保有势力 - TMP_OWN_CITY:势力) * 6 / 100
+			ENDIF
+
+			;类型权重: 弱敌——"全图最弱势力×1.5"按类型缩放（小打大分支不乘）
+			SIF 都市保有势力 == FINDELEMENT(TMP_OWN_CITY, 最小都市数)
+				攻击候补スコア:都市 = 攻击候补スコア:都市 * (150 * AI_进攻权重:类型:AI_进攻权重_弱敌 / 100) / 100
+
+		;都市势力が包围网の讨伐对象なら攻击候补スコアを5倍に
+		SIF TMP_COUNTRY_UNION_TARGET:势力 == 都市保有势力
+			攻击候补スコア:都市 *= 5
+	;无所属都市は优先的に狙う
+	ELSE
+		;类型权重: 无主城——扩地欲望按类型缩放（好战/蛮行狂扩地、防卫淡出）
+		攻击候补スコア:都市 = 攻击候补スコア:都市 * 4 * AI_进攻权重:类型:AI_进攻权重_无主城 / 100
+	ENDIF
+
+	;主人公の都市に对しては难易度补正
+	SIF 都市保有势力 == CFLAG:MASTER:所属
+		攻击候补スコア:都市 = 攻击候补スコア:都市 * GET_DIFFICULTY_CORRECTION() / 100
+
+	;同盟か停战したい相手の都市なら1/3に（类型权重: 保守修正——好战/蛮行无视该修正）
+	SIF GROUPMATCH(CHECK_AI_DIPLOMACY_PLAN(势力, 都市保有势力), AI_外交计画_停战, AI_外交计画_同盟)
+		攻击候补スコア:都市 = 攻击候补スコア:都市 * AI_进攻权重:类型:AI_进攻权重_保守修正 / 300
+
+	;特殊势力同士はバイアスがかかる
+	SIF IS_SP_COUNTRY(势力) && IS_SP_COUNTRY(都市保有势力)
+		攻击候补スコア:都市 /= 3
+
+	;中继地点を经由する场合は轻视する
+	SIF TMP_IS_BYPASS:势力:都市
+		攻击候补スコア:都市 /= 2
+
+	;侵略度闸门（4.7）：连续权重，不做硬阈值
+	;50 = 旧版行为（×1.0）；0 → ×0.5；100 → ×1.5
+	;无主城也吃这个闸门——不想扩张的国家连空地都不抢
+	攻击候补スコア:都市 = 攻击候补スコア:都市 * (50 + GET_AGGRESSION(势力)) / 100
+
+	;特に序盘は固定されがちなので摇らがせる
+	攻击候补スコア:都市 = 攻击候补スコア:都市 * RAND(80, 120) / 100
+NEXT
+
+;候补上位10个をみる
+;首目标评分：用于佯攻阈值比较（原始最高分）
+首目标评分 = MAXARRAY(攻击候补スコア)
+FOR 候补, 0, 10
+
+	攻击候补 = FINDELEMENT(攻击候补スコア, MAXARRAY(攻击候补スコア))
+
+	;DEBUGPRINTFORML 攻击候补 %GET_CITYNAME(攻击候补)% スコア{攻击候补スコア:攻击候补}
+
+	;攻击候补でないものだったら戻す
+	SIF 攻击候补スコア:攻击候补 == __INT_MIN__
+		BREAK
+
+	现在スコア = 攻击候补スコア:攻击候补
+	攻击候补スコア:攻击候补 = __INT_MIN__
+
+	次のスコア = MAXARRAY(攻击候补スコア)
+	;すでにそこを狙っている部队を探す
+	FOR 部队:1, 0, MAX_UNIT
+		SIF UNIT_SOLDIER:势力:(部队:1) <= 0
+			CONTINUE
+		SIF 部队:1 == 部队
+			CONTINUE
+		SIF UNIT_TARGET:势力:(部队:1) != 攻击候补 && UNIT_POSITION:势力:(部队:1) != 攻击候补
+			CONTINUE
+		;DEBUGPRINTFORML すでに狙われている
+
+		;全线分流：已被瞄准的候选在有其他候选时跳过，迫使本品另选目标；仅剩最后一个目标时允许堆叠
+		IF 全线分流有效 && 次のスコア != __INT_MIN__
+			GOTO CANCEL
+		;佯攻：已锁定候选评分≥首目标×佯攻阈值%时，允许作为第二目标
+		ELSEIF AI_佯攻阈值:类型 > 0 && AI_佯攻阈值:类型 < 900 && 现在スコア >= 首目标评分 * AI_佯攻阈值:类型 / 100
+			;允许保留当前候选
+		ELSE
+			;攻击候补が1个所のみの场合、次のスコアは__INT_MIN__が出てくる。その场合1.5倍するとアンダーフローしてクソデカ值になってしまうはず
+			SIF 次のスコア != __INT_MIN__
+				次のスコア = 次のスコア * 15 / 10
+
+					;DEBUGPRINTFORML 现在スコア{现在スコア} 次のスコア{次のスコア}
+			;すでにそこは狙われているか自部队がいて、スコアが次のやつの部队一つにつき1.5倍ないなら戻す
+			SIF 现在スコア < 次のスコア
+				GOTO CANCEL
+		ENDIF
+	NEXT
+
+	都市保有势力 = CITY_OWNER:攻击候补
+
+	IF IS_COUNTRY(都市保有势力)
+
+		IF TMP_IS_STAY_ENEMY_UNIT(攻击候补)
+			FOR LOCAL, 0, VARSIZE("TMP_UNIT_ONCITY_CNT", 1)
+				SIF !IS_COUNTRY(TMP_UNIT_ONCITY_CNT:(攻击候补):LOCAL)
+					CONTINUE
+				攻击候补势力 = TMP_UNIT_ONCITY_CNT:(攻击候补):LOCAL
+				攻击候补部队 = TMP_UNIT_ONCITY_NUM:(攻击候补):LOCAL
+				SIF GET_RELATION(势力, 攻击候补势力) != 0
+					CONTINUE
+				BREAK
+			NEXT
+			CALL GET_UNIT_COMMANDER_ALL(攻击候补势力, 攻击候补部队)
+			CALL SET_BATTLE_MIRROR_VAL(1, RESULT, RESULT:1, RESULT:2)
+			CALL BATTLE_PREPARE_VARS_EACH(1, 攻击候补)
+			CALL BATTLE_SOLDIER_RATE_CORRECTION(势力, 部队, 攻击候补势力, 攻击候补部队)
+			CALL BATTLE_TIREDNESS_CORRECTION(势力, 部队, 攻击候补势力, 攻击候补部队)
+			CALL BATTLE_COMMANDER_POWER_CORRECTION(势力, 部队, 攻击候补势力, 攻击候补部队)
+			敌部队能力:0 = BATTLE_ATK:1
+			敌部队能力:1 = BATTLE_DEF:1
+			敌部队能力:2 = BATTLE_INT:1
+
+			;胜ってる要素をカウント
+			攻击评价スコア = ((UNIT_SOLDIER:势力:部队 * 100) / MAX(UNIT_SOLDIER:攻击候补势力:攻击候补部队, 1)) * 3
+
+			FOR LOCAL:1, 0, 3
+				攻击评价スコア += 自部队能力:(LOCAL:1) * 100 / MAX(敌部队能力:(LOCAL:1), 1)
+			NEXT
+			;DEBUGPRINTFORML スコア: {攻击评价スコア} {势力}, {部队}
+			;胜ってる要素が一定ないとキャンセル（类型修正: 好战/蛮行降门槛敢打、防卫/外交/内政升门槛只打有把握的）
+			SELECTCASE TMP_OWN_CITY:势力
+				CASE IS < 5
+					SIF 攻击评价スコア < 500 + AI_门槛修正:类型
+						GOTO CANCEL
+				CASE 5 TO 9
+					SIF 攻击评价スコア < 600 + AI_门槛修正:类型
+						GOTO CANCEL
+				CASEELSE
+					SIF 攻击评价スコア < 700 + AI_门槛修正:类型
+						GOTO CANCEL
+			ENDSELECT
+		ENDIF
+
+		CALL CHECK_BEST_COMMANDER(都市保有势力, 1)
+		CALL SET_BATTLE_MIRROR_VAL(1, BEST_COMMANDER:0, BEST_COMMANDER:1, -1)
+		CALL BATTLE_PREPARE_VARS_EACH(1, 攻击候补)
+		CALL BATTLE_SOLDIER_RATE_CORRECTION(势力, 部队, 攻击候补, -1)
+		CALL BATTLE_TIREDNESS_CORRECTION(势力, 部队, 攻击候补, -1)
+		CALL BATTLE_COMMANDER_POWER_CORRECTION(势力, 部队, 攻击候补, -1)
+
+		敌部队能力:0 = BATTLE_ATK:1
+		敌部队能力:1 = BATTLE_DEF:1
+		敌部队能力:2 = BATTLE_INT:1
+
+		;胜ってる要素をカウント
+		攻击评价スコア = ((UNIT_SOLDIER:势力:部队 * 100) / MAX(CITY_SOLDIER:攻击候补, 1)) * 3
+
+		FOR LOCAL:1, 0, 3
+			攻击评价スコア += 自部队能力:(LOCAL:1) * 100 / MAX(敌部队能力:(LOCAL:1), 1)
+		NEXT
+		;DEBUGPRINTFORML スコア: {攻击评价スコア} {势力}, {部队}
+		;胜ってる要素が一定ないとキャンセル（类型修正: 好战/蛮行降门槛敢打、防卫/外交/内政升门槛只打有把握的）
+		SELECTCASE TMP_OWN_CITY:势力
+			CASE IS < 5
+				SIF 攻击评价スコア < 500 + AI_门槛修正:类型
+					GOTO CANCEL
+			CASE 5 TO 9
+				SIF 攻击评价スコア < 600 + AI_门槛修正:类型
+					GOTO CANCEL
+			CASEELSE
+				SIF 攻击评价スコア < 700 + AI_门槛修正:类型
+					GOTO CANCEL
+		ENDSELECT
+	ENDIF
+
+	CALL MOVE_UNIT(势力, 部队, TMP_IS_INVADABLE:势力:攻击候补, 1)
+	UNIT_TARGET:势力:部队 = 攻击候补
+
+	;DEBUGPRINTFORML 攻击地点を%GET_CITYNAME(UNIT_TARGET:势力:部队)%に确定
+	;DEBUGPRINTFORML 出发地点を%GET_CITYNAME(UNIT_POSITION:势力:部队)%に确定
+	攻击实行 = 1
+	;AI调试显示（开关: debug菜单 20号）
+	IF FLAG:AI调试显示
+		PRINTFORML [进攻目标]%ANAME(GET_COUNTRY_BOSS(势力))% AI:{COUNTRY_AI_TYPE:势力} 目标:%GET_CITYNAME(攻击候补)% 守军:{CITY_SOLDIER:攻击候补} 评分:{现在スコア}
+	ENDIF
+	BREAK
+	$CANCEL
+	;DEBUGPRINTFORML キャンセル
+NEXT
+
+IF !攻击实行
+	;DEBUGPRINTFORML 有效な攻击对象なし。解散 {势力}, {部队}
+	CALL CLEAR_UNIT(势力, 部队, 1)
+ELSE
+	;无所属都市ならナメてかかる
+	IF !IS_COUNTRY(CITY_OWNER:攻击候补)
+		CALL CHECK_UNIT_COMBO(势力, 部队)
+		IF !RESULT
+				;DEBUGPRINTFORML %GET_CITYNAME(UNIT_TARGET:势力:部队)%攻め。武将解除。兵数:{UNIT_SOLDIER:势力:部队}
+			LOCAL = GET_UNIT_COMMANDER(势力, 部队, 2)
+			SIF LOCAL >= 0
+				TMP_IS_FREE:(LOCAL):0 = 0
+			CALL CLEAR_UNIT_COMMANDER(势力, 部队, 2)
+			IF UNIT_SOLDIER:势力:部队 >= CITY_SOLDIER:攻击候补
+				LOCAL = GET_UNIT_COMMANDER(势力, 部队, 1)
+				SIF LOCAL >= 0
+					TMP_IS_FREE:(LOCAL):0 = 0
+				CALL CLEAR_UNIT_COMMANDER(势力, 部队, 1)
+			ENDIF
+		ENDIF
+	ENDIF
+ENDIF
+
+
+
+;DEBUGPRINTFORML 侵攻先:%GET_CITYNAME(UNIT_TARGET:势力:部队)% 位置:{UNIT_POSITION:势力:部队}
+$DONE
+;-----------------------------------------------
+;防卫
+;-----------------------------------------------
+@SLG_AI_DEFENSE(势力)
+#DIM 势力
+#DIM 部队
+#DIM 防卫スコア, MAX_CITY
+#DIM 防卫スコア合计
+#DIM 初期兵数
+#DIM 振り分け兵数
+#DIM 都市数
+	#DIM 都市
+	#DIM 武将数
+	#DIM 总兵力
+	#DIM 部队防卫フラグ, MAX_UNIT
+#DIM ポジション
+#DIM 项番
+#DIM 自国都市索引
+#DIM AI类型
+VARSET 防卫スコア合计
+VARSET 防卫スコア, __INT_MIN__
+VARSET 部队防卫フラグ
+
+AI类型 = COUNTRY_AI_TYPE:势力
+;老档兜底：AI机制参数表非SAVEDATA，读入零值时重填
+IF AI_防御前推比例:AI_通常 == 0
+	CALL INIT_AI_MECHANIC_TABLE
+ENDIF
+
+	;弹性防御：只把部分兵池前推到城市，其余留在 COUNTRY_SOLDIER 作机动预备
+	初期兵数 = COUNTRY_SOLDIER:势力 * MIN(MAX(AI_防御前推比例:AI类型, 0), 100) / 100
+	总兵力 = GET_SUM_SOLDIER(势力)
+	武将数 = TMP_GET_IS_FREE_NUM(势力)
+
+都市数 = 0
+;まずスコアを记录
+;自国都市だけを回す
+FOR 自国都市索引, 0, TMP_COUNTRY_CITY_CNT:势力
+	都市 = TMP_COUNTRY_CITY:势力:(自国都市索引)
+	;敌と接续しているなら防卫スコアに加算
+	;最大飞び地でないなら、飞び地サイズの比だけ轻减
+	IF TMP_CITY_RISK:势力:都市 >= 2
+		;敌がいる都市はダメ
+		SIF TMP_IS_STAY_ENEMY_UNIT(都市, 势力) == 1
+			CONTINUE
+		防卫スコア:都市 = TMP_DEFFENSIVE_IMPORTANCE:势力:都市 * TMP_ENCLAVE_SIZE:势力:都市 / MAX(TMP_MAX_ENCLAVE_SIZE:势力, 1)
+		防卫スコア合计 += 防卫スコア:都市
+		都市数 ++
+	ENDIF
+NEXT
+
+SIF 都市数 == 0 || 防卫スコア合计 <= 0
+	RETURN
+;兵力振り分け＋武将振り分け
+;武将振り分けの都合、大きい顺に取得します
+FOR 项番, 0, 都市数
+	都市 = FINDELEMENT(防卫スコア, MAXARRAY(防卫スコア))
+	SIF 防卫スコア:都市 == __INT_MIN__
+		BREAK
+	SIF COUNTRY_SOLDIER:势力 <= 0
+		CONTINUE
+	;全体に对するスコアの割合で
+	振り分け兵数 = 初期兵数 * 防卫スコア:都市 / 防卫スコア合计
+	CITY_SOLDIER:都市 = MIN(振り分け兵数, COUNTRY_SOLDIER:势力)
+	COUNTRY_SOLDIER:势力 = MAX(COUNTRY_SOLDIER:势力 - 振り分け兵数, 0)
+	;DEBUGPRINTFORML COUNTRY_SOLDIER:{COUNTRY_SOLDIER:势力}
+	;既存部队の配置
+	FOR 部队, 0, MAX_UNIT
+		SIF UNIT_SOLDIER:势力:部队 <= 0
+			CONTINUE
+		SIF UNIT_TARGET:势力:部队
+			CONTINUE
+		SIF TMP_IS_STAY_ENEMY_UNIT(UNIT_POSITION:势力:部队, 势力) == 1
+			CONTINUE
+		SIF GET_RELATION(势力, CITY_OWNER:(UNIT_POSITION:势力:部队)) == 0
+			CONTINUE
+		SIF 部队防卫フラグ:部队
+			CONTINUE
+		CALL MOVE_UNIT(势力, 部队, 都市, 1)
+		部队防卫フラグ:部队 = 1
+		BREAK
+	NEXT
+	;武将配置
+	;余裕があれば2人配置（城兵不足底线默认不派守将，防"将比兵多"；全军<1500的残破国家例外仍派）
+	IF 武将数 && (CITY_SOLDIER:都市 >= 配将底线 || 总兵力 < 配将例外总兵)
+		CALL CHECK_BEST_COMMANDER(CITY_OWNER:都市, 1)
+		FOR ポジション, 0, VARSIZE("MAX_CITY_COMMANDER") - (武将数 < 都市数 + 1)
+			SIF BEST_COMMANDER:ポジション == -1
+				CONTINUE
+			武将数 --
+			;CREATE_IS_FREE_MAPを呼んだほうが安全だが、ここで呼ぶには迟い。IS_FREE_MAPを直接书き换えたほうが速い
+			TMP_IS_FREE:(BEST_COMMANDER:ポジション):0 = 2
+			CALL SET_CITY_COMMANDER(都市, ポジション, BEST_COMMANDER:ポジション)
+		NEXT
+	ENDIF
+		防卫スコア:都市 = __INT_MIN__
+		;DEBUGPRINTFORML %GET_CITYNAME(都市)%の防卫兵 {CITY_SOLDIER:都市}
+NEXT
+
+;给重兵把守的城市补守将（仅非侵略型AI）
+CALL REINFORCE_DEFENDERS(势力)
+
+;-----------------------------------------------
+;防御特化・地方自治的植民地/傀儡国专用:不编野战部队,把全部兵力摊到自国各城当城防兵并配守将
+;  与 @SLG_AI_DEFENSE 的唯一区别是「不按危险度(TMP_CITY_RISK)筛城」。
+;  按危险度筛的话,不接敌的腹地城市一座都分不到兵,
+;  与特化的本意「不组建部队,而是加强都市的防御」相违背。
+;-----------------------------------------------
+@AI_DEFENSE_SPECIALIZED_GARRISON(势力)
+#DIM 势力
+#DIM 防卫スコア, MAX_CITY
+#DIM 防卫スコア合计
+#DIM 初期兵数
+#DIM 振り分け兵数
+#DIM 都市数
+#DIM 都市
+#DIM 武将数
+#DIM 总兵力
+#DIM ポジション
+#DIM 项番
+#DIM 自国都市索引
+
+VARSET 防卫スコア合计
+VARSET 防卫スコア, __INT_MIN__
+
+初期兵数 = COUNTRY_SOLDIER:势力
+总兵力 = GET_SUM_SOLDIER(势力)
+武将数 = TMP_GET_IS_FREE_NUM(势力)
+
+;自国的所有城市都算进来(不问危险度)
+;  飞地越难守,所以按飞地大小的比例下调优先级;
+;  城上有敌军的城市不能增减城兵,跳过(交给在城部队打);
+;  优先级用 MAX(...,1) 兜底,危险度为0的城市也一定能分到兵
+都市数 = 0
+FOR 自国都市索引, 0, TMP_COUNTRY_CITY_CNT:势力
+	都市 = TMP_COUNTRY_CITY:势力:(自国都市索引)
+	SIF TMP_IS_STAY_ENEMY_UNIT(都市, 势力) == 1
+		CONTINUE
+	防卫スコア:都市 = MAX(TMP_DEFFENSIVE_IMPORTANCE:势力:都市 * TMP_ENCLAVE_SIZE:势力:都市 / MAX(TMP_MAX_ENCLAVE_SIZE:势力, 1), 1)
+	防卫スコア合计 += 防卫スコア:都市
+	都市数 ++
+NEXT
+
+SIF 都市数 == 0 || 防卫スコア合计 <= 0
+	RETURN
+
+;兵力分配＋守将分配(守将从优先级高的城市开始配)
+FOR 项番, 0, 都市数
+	都市 = FINDELEMENT(防卫スコア, MAXARRAY(防卫スコア))
+	SIF 防卫スコア:都市 == __INT_MIN__
+		BREAK
+	SIF COUNTRY_SOLDIER:势力 <= 0
+		CONTINUE
+	振り分け兵数 = 初期兵数 * 防卫スコア:都市 / 防卫スコア合计
+	CITY_SOLDIER:都市 = MIN(振り分け兵数, COUNTRY_SOLDIER:势力)
+	COUNTRY_SOLDIER:势力 = MAX(COUNTRY_SOLDIER:势力 - 振り分け兵数, 0)
+	;守将配置:城兵不足时不派守将(防"将比兵多");全军<1500的残破国家例外
+	IF 武将数 && (CITY_SOLDIER:都市 >= 配将底线 || 总兵力 < 配将例外总兵)
+		CALL CHECK_BEST_COMMANDER(CITY_OWNER:都市, 1)
+		FOR ポジション, 0, VARSIZE("MAX_CITY_COMMANDER") - (武将数 < 都市数 + 1)
+			SIF BEST_COMMANDER:ポジション == -1
+				CONTINUE
+			武将数 --
+			;CREATE_IS_FREE_MAPを呼んだほうが安全だが、ここで呼ぶには迟い。IS_FREE_MAPを直接书き换えたほうが速い
+			TMP_IS_FREE:(BEST_COMMANDER:ポジション):0 = 2
+			CALL SET_CITY_COMMANDER(都市, ポジション, BEST_COMMANDER:ポジション)
+		NEXT
+	ENDIF
+	防卫スコア:都市 = __INT_MIN__
+NEXT
+
+;-----------------------------------------------
+;建造物
+;-----------------------------------------------
+@SLG_AI_DEVELOPMENT_SLOT(势力)
+#DIM 势力
+; #DIM 兵舎数
+; #DIM 独占市场数@BUILDING_SET_INFO_ID_101
+; #DIM 都市
+; #DIM 安全都市, MAX_CITY
+; #DIM 安全都市数
+; #DIM 危险都市, MAX_CITY
+; #DIM 危险都市数
+; #DIM 警戒都市, MAX_CITY
+; #DIM 警戒都市数
+
+; #DIM 建设予定
+
+; #DIM CONST AI_DEVELOPMENT_COST = 1000
+; #DIM コスト
+
+; ;ベース1000として、都市の数5ごとに200（最大2000）增える
+; コスト = AI_DEVELOPMENT_COST + MIN((TMP_OWN_CITY:势力 / 5) * 200, 2000)
+
+; ; DEBUGPRINTFORML %ANAME(GET_COUNTRY_BOSS(势力))%の建设  国库{MONEY:势力} 阈值{MONEY:势力 * AI_DEVELOPMENT_PROPERTY:(COUNTRY_AI_TYPE:势力):0 / 100} コスト{コスト}
+
+; IF MONEY:势力 * AI_DEVELOPMENT_PROPERTY:(COUNTRY_AI_TYPE:势力):0 / 100 < AI_DEVELOPMENT_COST
+; 	; DEBUGPRINTFORML 予算不足のため建设谛め
+; 	RETURN
+; ENDIF
+
+; VARSET 兵舎数
+; VARSET 独占市场数
+; VARSET 安全都市数
+; VARSET 危险都市数
+; VARSET 警戒都市数
+
+; FOR 都市, 0, CITY_NUM + 1
+; 	SIF CITY_OWNER:都市 != 势力
+; 		CONTINUE
+; 	SELECTCASE CITY_DEVELOPMENT:都市
+; 		CASE 建造物_兵舎
+; 			兵舎数 ++
+; 		CASE 建造物_独占市场
+; 			独占市场数 ++
+; 		CASE 0
+; 			;敌と直接邻接、中继地点に敌を确认、今まさに敌がいるなら危险都市とする
+; 			IF TMP_CITY_RISK:势力:都市 >= 4
+; 				危险都市:危险都市数 = 都市
+; 				危险都市数 ++
+; 			ELSEIF TMP_CITY_RISK:势力:都市 == 0
+; 				安全都市:安全都市数 = 都市
+; 				安全都市数 ++
+; 			ELSEIF TMP_CITY_RISK:势力:都市 >= 1
+; 				警戒都市:警戒都市数 = 都市
+; 				警戒都市数 ++
+; 			ENDIF
+; 	ENDSELECT
+; NEXT
+
+; ;空きがないなら戻る
+; IF 安全都市数 + 危险都市数 + 警戒都市数 == 0
+; 	; DEBUGPRINTFORML 空きがないので谛め
+; 	RETURN
+; ENDIF
+
+;都市数が阈值以下なら弓橹でガードをもくろむ
+; IF TMP_OWN_CITY:势力 <= AI_DEVELOPMENT_PROPERTY:(COUNTRY_AI_TYPE:势力):1
+; 	建设予定 = 建造物_弓橹
+; ELSEIF CAN_BUILD_DEVELOPMENT(建造物_本据地, 势力)
+; 	建设予定 = 建造物_本据地
+; ELSEIF CAN_BUILD_DEVELOPMENT(建造物_忍びの里, 势力)
+; 	建设予定 = 建造物_忍びの里
+; ELSEIF CAN_BUILD_DEVELOPMENT(建造物_集积所, 势力)
+; 	建设予定 = 建造物_集积所
+; ELSEIF CAN_BUILD_DEVELOPMENT(建造物_税务署, 势力)
+; 	建设予定 = 建造物_税务署
+; ELSEIF CAN_BUILD_DEVELOPMENT(建造物_大宴会场, 势力)
+; 	建设予定 = 建造物_大宴会场
+; ;兵舎と独占市场を优先
+; ELSEIF 独占市场数 < 2 || 兵舎数 < 2
+; 	建设予定 = (兵舎数 < 独占市场数 ? 建造物_兵舎 # 建造物_独占市场)
+; ELSE
+; 	;なかなか塾系を考虑して守将を配置できない（期待できる效果が低い）ので塾系の确率は低めで.
+; 	;また弓橹は通常建设しない（ゲーム进行が迟くなるおそれがあるので）
+; 	SELECTCASE IFRAND("0,1,5", 1, "2TO4", RAND:100 < 30)
+; 		CASE 0
+; 			建设予定 = 建造物_兵舎
+; 		CASE 1
+; 			建设予定 = 建造物_独占市场
+; 		CASE 2
+; 			建设予定 = 建造物_武芸塾
+; 		CASE 3
+; 			建设予定 = 建造物_战略塾
+; 		CASE 4
+; 			建设予定 = 建造物_知略塾
+; 		CASE 5
+; 			建设予定 = 建造物_汤治场
+; 	ENDSELECT
+; ENDIF
+
+; IF GROUPMATCH(建设予定, 建造物_弓橹, 建造物_武芸塾, 建造物_战略塾, 建造物_知略塾, 建造物_本据地)
+; 	;弓橹、塾系は前线か准前线に建てようとする（塾系はAIが守将を前线に置きたがる都合）
+; 	VARSET 安全都市
+; 	ARRAYCOPY "危险都市", "安全都市"
+; 	FOR 都市, 危险都市数, 危险都市数 + 警戒都市数
+; 		安全都市:都市 = 警戒都市:(都市 - 危险都市数)
+; 	NEXT
+; 	安全都市数 = 危险都市数 + 警戒都市数
+; ELSE
+; 	;通常は安全な（敌と邻接していない）都市に建てようとする
+; 	;AIによって敌都市と间接的だったり直接的に邻接した都市も许容する
+; 	IF AI_DEVELOPMENT_PROPERTY:(COUNTRY_AI_TYPE:势力):1 >= 1
+; 		FOR 都市, 0, 警戒都市数
+; 			安全都市:安全都市数 = 警戒都市:都市
+; 			安全都市数++
+; 		NEXT
+; 		IF AI_DEVELOPMENT_PROPERTY:(COUNTRY_AI_TYPE:势力):1 == 2
+; 			FOR 都市, 0, 危险都市数
+; 				安全都市:安全都市数 = 危险都市:都市
+; 				安全都市数++
+; 			NEXT
+; 		ENDIF
+; 	ENDIF
+; ENDIF
+
+; ;ここまででまだ候补がないなら戻る
+; IF 安全都市数 <= 0
+; 	; DEBUGPRINTFORML %GET_DEVELOPMENT_NAME(建设予定)%に适切な都市がないため谛め
+; 	RETURN
+; ENDIF
+
+; 都市 = 安全都市:(RAND:安全都市数)
+; CITY_BUILDING:都市:0 = 建设予定
+; ;跳转信仰事件
+; TRYCALL SHOP_LIFE_USERSHOP68_BOSSBUILD(GET_COUNTRY_BOSS(势力),建设予定)
+; ; DEBUGPRINTFORML %CITY_NAME:都市%に%GET_DEVELOPMENT_NAME(建设予定)%を建设 {MONEY:势力} → {MONEY:势力 - コスト}
+; MONEY:势力 -= コスト
+
+
+
+;-----------------------------------------------
+;技术
+;-----------------------------------------------
+@SLG_AI_TECHNOLOGY(势力)
+#DIM 势力
+#DIM ジャンル
+#DIM ステージ
+#DIM 候补值, TECHNOLOGY_MAX_GENRE
+
+	;老档兜底: AI_BASE_SETTING 只在 NEWGAME 调用, 偏好表非SAVEDATA 读档即零值 → 重灌(同 @GET_ARMY_PLAN 处理)
+	IF AI_TECHNOLOGY_PREFERENCE:(AI_通常):TECHNOLOGY_BATTLE_SKILL == 0
+		CALL INIT_AI_TECH_PREF_TABLE
+	ENDIF
+
+;DEBUGPRINTFORM %ANAME(GET_COUNTRY_BOSS(势力))%:
+
+ジャンル = TECHNOLOGY_RESEARCH_TARGET:势力 / 100
+ステージ = TECHNOLOGY_RESEARCH_TARGET:势力 % 100
+
+;习得中(点数化:0 < 进度 < 成本 才算在研,否则 AI 永远不换目标)
+IF TECHNOLOGY_RESEARCH_PROGRESS:势力 > 0 && TECHNOLOGY_RESEARCH_PROGRESS:势力 < GET_RESEARCH_COST(ジャンル, ステージ)
+	;DEBUGPRINTFORML 习得中につき新规选择スキップ
+	RETURN
+ENDIF
+
+VARSET 候补值, 100
+
+FOR LOCAL, 0, TECHNOLOGY_MAX_GENRE
+	候补值:LOCAL += AI_TECHNOLOGY_PREFERENCE:(COUNTRY_AI_TYPE:势力):LOCAL
+	候补值:LOCAL = MAX(候补值:LOCAL - TECHNOLOGY_STATUS:势力:LOCAL * 5, 1)
+
+	;そのジャンルもう取れないならダメ
+	IF !IS_TECHNOLOGY_EXISTS(LOCAL, TECHNOLOGY_STATUS:势力:LOCAL + 1)
+		候补值:LOCAL = __INT_MIN__
+	ELSE
+		候补值:LOCAL = RAND:(候补值:LOCAL)
+	ENDIF
+	;DEBUGPRINTFORML 候补值:{LOCAL} {候补值:LOCAL}
+NEXT
+
+IF MAXARRAY(候补值) == __INT_MIN__
+	;DEBUGPRINTFORML もう习得する技术がない
+	RETURN
+ENDIF
+
+ジャンル = FINDELEMENT(候补值, MAXARRAY(候补值))
+
+TECHNOLOGY_RESEARCH_TARGET:势力 = ジャンル * 100 + TECHNOLOGY_STATUS:势力:ジャンル + 1
+
+PRINTFORML %ANAME(GET_COUNTRY_BOSS(势力))%的『%GET_TECHNOLOGY_NAME(ジャンル, TECHNOLOGY_STATUS:势力:ジャンル + 1)%』开始研究了

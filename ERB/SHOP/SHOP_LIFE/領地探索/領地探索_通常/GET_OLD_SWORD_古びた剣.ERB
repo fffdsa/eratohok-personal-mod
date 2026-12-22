@@ -1,0 +1,57 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_GET_OLD_SWORD_EXISTS()
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_GET_OLD_SWORD_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_GET_OLD_SWORD(对象)
+#DIM 对象
+PRINTFORML 探索时、发现了一把古剣
+PRINTFORML 虽然被放置了很长时间、但是打磨打磨后应该还能用
+
+PRINTL
+CALL ASK_MULTI("带回去打磨", "卖到武器店", "丢掉")
+
+IF RESULT == 2
+	PRINTFORML 这种破烂的武器已经不能用了
+	PRINTFORMW 扔掉后返回了据点
+	RETURN 1
+ELSEIF RESULT == 1
+	PRINTFORML 这样的东西说不定可以卖掉
+	PRINTFORML 把剣带到了武器屋
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORMW ・
+	CALL ICPRINT("剣卖了<1000>金！", "W", カラー_注意)
+	PRINTFORMW 意料之外的临时收入让%ANAME(对象)%一脸开心的返回了据点
+	RETURN 1
+ENDIF
+
+PRINTFORML 说不定是好东西
+PRINTFORMW %ANAME(对象)%把剑带回了据点、开始打磨
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+
+IF RAND:3 == 0
+	PRINTFORML 是把不错的宝剑
+	PRINTFORML 因为挺喜欢所以决定自己用
+	CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:50 + 10, 1)
+ELSE
+	PRINTFORML 是到处都有的普通货
+	PRINTFORML 因为觉得自己不需要它、于是决定送给部下
+ENDIF
+
+RETURN 1
+

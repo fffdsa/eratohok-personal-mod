@@ -1,0 +1,94 @@
+﻿@KOJO_DAILY_K8_TENTACLE_GANGBANG_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K8_TENTACLE_GANGBANG_RATE(对象)
+#DIM 对象
+RETURN 300
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K8_TENTACLE_GANGBANG_DECISION(对象)
+#DIM 对象
+#DIM 触手
+触手 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手)
+
+SIF 触手 == -1 || CFLAG:对象:捕虏先 != 触手 || CFLAG:对象:所属 == 触手
+	RETURN 0
+
+SIF KDVAR:对象:パチュリー_爱しい子
+	RETURN 0
+
+SIF GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_触手)
+	RETURN 0
+
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K8_TENTACLE_GANGBANG_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K8_TENTACLE_GANGBANG(对象)
+#DIM 对象
+#DIM 触手
+触手 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手)
+PRINTFORMW 「嘶、噫、啊……啊♥」
+PRINTFORML 可以听到从身体的深处传来咕啾咕啾的声音
+PRINTFORMW 在%ANAME(对象)%体内筑巢的触手们、蠢蠢欲动地发出着声响
+;SHOW_IMAGE ai_k8_e4_1
+CALL SHOW_IMAGE("ai_k8_e4_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 被触手囚禁的%ANAME(对象)%、在每日被用作苗床的过程中、遭到了寄生
+PRINTFORMW 从那以来、这个声音――以及随之而来的快感就一直折磨着我
+PRINTFORMW 「嗯哈啊、啊、啊啊、啊啊啊♥」
+PRINTFORML 钻进阴道内的触手、biu biu 地释放出精子
+PRINTFORML 即使被种下了可怖的种子、%ANAME(对象)%却依然沉浸在幸福感之中
+PRINTFORMW 事到如今、就连大脑也被寄生了的%ANAME(对象)%开始认为取悦触手们是至高无上的快乐
+PRINTFORMW 「哈啊啊啊……♥」
+PRINTFORML 被强制植入的「为什么呢？」的疑问，淹没了原本想要做点什么的念头
+PRINTFORML 不光这么舒服、托触手的福，就连哮喘也变好了、体力也增强了。有什么不好吗
+PRINTFORMW 更重要的是……怎么能让「这孩子」孤单一人呢
+PRINTFORMW 「快过来……♥」
+PRINTFORML 她伸出双手，温柔地抱着触手的幼体
+PRINTFORML 它们会在女性的阴道内繁殖、在能独自生存后便会产出
+PRINTFORMW 这些幼体便是数日前%ANAME(对象)%刚刚产下的触手。
+PRINTFORMW 「啊、嗯、等等、真是的」
+PRINTFORMW 「明明才刚刚出生、就已经想让女人怀孕了吗？」
+PRINTFORMW 「好吧、就让妈妈、就让妈妈我再当一次妈妈吧……♥」
+PRINTFORML 幼体吸附在は%ANAME(对象)%的乳房上、并尝试着进入秘贝
+PRINTFORML 对于这样可怕的行为、%ANAME(对象)%不但没有反感、反而非常主动地迎了上去
+PRINTFORMW 受着虚假的母性所驱使、为触手的繁栄而竭尽全力的%PRONOUN(对象)%、如今已经成为了一个优秀的苗床……
+PRINTFORML 
+CALL COLOR_PRINTL(@"%ANAME(对象)%遭到了触手的寄生", カラー_注意)
+TRYCALLFORM %SP_COUNTRY_NAME_ENG:特殊势力_触手%_FALLEN_LEAVE_MARK(对象)
+PRINTFORML 
+
+FOR LOCAL, 0, 3
+	CALL FUCK_GANGBANG_SP(对象, GET_SPERM_ID("触手"), "触手", "触手", 触手)
+NEXT
+
+KDVAR:对象:パチュリー_爱しい子 = 1
+SETBIT TALENT:对象:特殊势力陷落系, 特殊势力_触手
+CALL CHANGE_COUNTRY(对象, 触手, 1)
+
+RETURN 1

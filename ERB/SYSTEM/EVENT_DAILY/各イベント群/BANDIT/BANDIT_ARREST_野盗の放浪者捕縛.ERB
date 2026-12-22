@@ -1,0 +1,142 @@
+﻿@EVENT_DAILY_BANDIT_ARREST_TAG()
+	LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_强奸
+	SETBIT LOCAL,EVENT_TAG_被捕获
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_BANDIT_ARREST_RATE()
+RETURN 50
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_BANDIT_ARREST_DECISION()
+#DIM 土匪
+土匪 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_野盗))
+SIF 土匪 == -1
+	RETURN 0
+
+RETURN 1
+
+
+@EVENT_DAILY_BANDIT_ARREST_SETTARGET()
+
+;放浪中キャラからターゲットをランダム选出
+FOR LOCAL, 0, CHARANUM
+	;女で、捕虏でなく死亡もしておらず、何处にも所属していない(あなたは放浪判定じゃなくて未登场判定になってるから追加でこうする)
+	IF IS_FEMALE(LOCAL) && CFLAG:LOCAL:捕虏先 == 0 && !IS_COUNTRY(CFLAG:LOCAL:所属) && (CFLAG:LOCAL:特殊状态 == 特殊状态_放浪 || LOCAL == MASTER)
+		DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+		DAILY_TARGET_NUM ++
+	ENDIF
+NEXT
+
+;候补がいなければ戻す
+SIF DAILY_TARGET_NUM < 1
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_BANDIT_ARREST_GENRE()
+RETURN デイリー_ジャンル_特殊势力
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_BANDIT_ARREST
+#DIM 对象
+#DIM 土匪
+
+土匪 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_野盗))
+对象 = DAILY_TARGET:(RAND:DAILY_TARGET_NUM)
+
+PRINTFORMW %ANAME(对象)%在流浪时，突然被一群可疑的男人捉走了
+;TranslatedMark %ANAME(对象)%は放浪中、突然怪しい男たちに捕まってしまった
+PRINTFORML
+SELECTCASE RAND:7
+	CASE 0
+		PRINTFORMW %ANAME(对象)%被那群男人带到死胡同里，剥光侵犯了
+		;TranslatedMark %ANAME(对象)%は男たちに路地里に连れ込まれ、裸に剥かれて犯されている
+		PRINTFORMW %ANAME(对象)%咬紧牙关，拼死地抵抗著突然的凌辱
+		;TranslatedMark 突然の凌辱に齿を食いしばり必死で抵抗する%ANAME(对象)%だが
+		PRINTFORMW 但身体却与其意识相反，因为那些男人不断地对子宫进行着小幅度的突刺而喘气
+		;TranslatedMark 几度も子宫を小突かれ续ける内に、その意思に反して身体の奥深くがうずきだし、息を荒げてしまっている
+		PRINTFORMW 在子宫接受了几次射精后，%ANAME(对象)%终于发出了下流的娇喘声高潮了
+		;TranslatedMark やがて几度目かの射精を子宫に受けると、遂にあられもない声を上げながら绝顶してしまった
+	CASE 1
+		PRINTFORMW %ANAME(对象)%被男人们带上小船上，运到某个地方
+		;TranslatedMark %ANAME(对象)%は男たちに小舟に乘せられ、いずこかへと运ばれている
+		PRINTFORMW 在这个上等货的面前，那群男人完全忍耐不住，压住挣扎的%ANAME(对象)%开始侵犯
+		;TranslatedMark 上玉を前にして男たちは我慢できず、暴れる%ANAME(对象)%を押さえつけて犯し始めた
+		PRINTFORMW %ANAME(对象)%的身体因为上面和下面的口都被肉棒粗暴地塞著而前后摇动，亦因为痛苦而哭泣和低吟
+		;TranslatedMark 上と下の口を肉棒で乱暴に塞がれたまま身体を前后に摇すられ、%ANAME(对象)%は痛みと苦しさで泣きながら呻く
+		PRINTFORMW 当到达目的地时，%ANAME(对象)%的身体已经完全被他们的精液弄脏了
+		;TranslatedMark 目的地に着く顷には、%ANAME(对象)%の体の中は彼らの精液で污されつくしていた
+	CASE 2
+		PRINTFORMW %ANAME(对象)%被那群男人剥光了衣服，押到了暗淡无光的小屋中
+		;TranslatedMark %ANAME(对象)%は男たちによって身ぐるみを剥され、薄暗い小屋に押しこめられた
+		PRINTFORMW 那群男人包围着胆怯的%ANAME(对象)%，如同野兽般袭击了过去
+		;TranslatedMark 怯えている%ANAME(对象)%に男たちが群がり、兽の样に袭いかかった
+		PRINTFORMW 两穴都被肉棒插入不停激烈的抽插著，让%ANAME(对象)%因为这股冲击而不断痉挛
+		;TranslatedMark 两穴にペニスをねじ込まれながら、激しく腰を打ち付けられ、%ANAME(对象)%はその冲击でビクンビクンと痉挛する
+		PRINTFORMW 当那些男人满足完自己欲望而拔出肉棒时，%ANAME(对象)%的小穴和后穴都已经悲惨地合不拢了
+		;TranslatedMark 男たちが满足してペニスを拔き取る顷には、その两穴は无残に开き切ってしまっていた
+	CASE 3
+		PRINTFORMW %ANAME(对象)%被打了奇怪的药，脑海一片模糊
+		;TranslatedMark %ANAME(对象)%は怪しい药をうたれ、ぼんやりとしている
+		PRINTFORMW 就算被那些男人抚摸著性器官也没有露出不悦，%ANAME(对象)%随着刺激身体颤抖发出娇喘
+		;TranslatedMark 男たちに性器を弄られても嫌がりもせず、刺激に合わせて身体を震わせ喘ぎ声を出す
+		PRINTFORMW 被肉棒粗暴地插入小穴的时候、不仅没有感到疼痛反而因为那热度而更加想要、自己扭动起腰
+		;TranslatedMark 乱暴にペニスをねじ込まれている膣からも、痛みどころか焦がされる样な热を感じ、自ら腰をくねらせる
+		PRINTFORMW 被男人们狠狠地玷污之后、%ANAME(对象)%被他们带回了据点
+		;TranslatedMark 男たちに散々污された后、%ANAME(对象)%は彼らのアジトへと运ばれていった
+		CFLAG:对象:药物依存 += 100
+	CASE 4
+		PRINTFORMW %ANAME(对象)%被那群男人绑着双手，带到了没有人烟的丛林中侵犯了
+		;TranslatedMark %ANAME(对象)%は男たちに羽交い绞めにされ、人目につかない茂みに连れ込まれ犯されてる
+		PRINTFORMW %ANAME(对象)%被堵住了嘴，一个男人压在%ANAME(对象)%身上、把肉棒插入到最深处激烈的抽插著
+		;TranslatedMark 猿辔をされて、男の一人に覆い被さられ、肉棒を深々とハメられ激しいピストンをされている
+		PRINTFORMW 当男人说道要中出的时候，虽然%ANAME(对象)%拼命地摇头并想逃脱，但结果仍然被那个男人在身体深处射精了
+		;TranslatedMark 男が中に出すぞと告げると、必死で首を振って逃れようとしたが、结局%ANAME(对象)%の奥深くで射精されてしまった
+		PRINTFORMW 对呆然的%ANAME(对象)%的凌辱尚未结束，之后亦不断有替代的男人侵犯着她
+		;TranslatedMark 呆然とする%ANAME(对象)%だが、凌辱はそれでは终わらず、その后も代わる代わる男たちに犯されてしまった
+	CASE 5
+		PRINTFORMW %ANAME(对象)%被那些男人带到附近的洞穴侵犯了
+		;TranslatedMark %ANAME(对象)%は手顷な洞窟に运び込まれ、男たちに犯されている
+		PRINTFORMW 他们当中有一个男人拥有着超巨大的肉棒，肉棒直捣着子宫口的交合让%ANAME(对象)%翻起了白眼
+		;TranslatedMark 彼らの中でも特に巨大なペニスを持つ男に、ペニスを子宫口までねじ込まれて%ANAME(对象)%は目を白黑させる
+		PRINTFORMW 不断地给予女性的重要部位凶恶的刺激，让%ANAME(对象)%有节奏地喘息著
+		;TranslatedMark 女の急所に绝え间なく与えられる凶恶な刺激に对し、%ANAME(对象)%はリズミカルに喘ぐ
+		PRINTFORMW 终于在那个男人射精时，%ANAME(对象)%的脑海中已经忘记了逃走，完全被快感所填满了
+		;TranslatedMark やがて男に射精されると、%ANAME(对象)%の头の中は逃げることも忘れてしまう程に快感で埋め尽くされてしまった
+	CASE 6
+		PRINTFORMW %ANAME(对象)%被那群男人蒙着双眼，后缚著双手带走了
+		;TranslatedMark %ANAME(对象)%は目隐しをされ、两手を背后に缚られた格好で男たちに连れられている
+		PRINTFORMW 在%ANAME(对象)%的大腿附近不时有白浊液体滴落，看来在被捉住的时候已经被那群男人侵犯过了
+		;TranslatedMark その足元には时折白浊液が垂れ落ちている、捕まった际に散々男たちに犯された迹だ
+		PRINTFORMW 虽然%ANAME(对象)%流着泪拼命地忍耐，但那群男人不时突然抚摸%ANAME(对象)%的身体
+		;TranslatedMark 泪を流しながらも必死で耐えようとしている%ANAME(对象)%だが、时折男たちが不意打ちの样にその身体を弄ると
+		PRINTFORMW 每一次都令%ANAME(对象)%身体一颤，发出自己并不想要的喘气声
+		;TranslatedMark その度に体を震わせ、望まない喘ぎ声を出させられてしまった
+ENDSELECT
+CALL FUCK_GANGBANG(对象, GET_SPERM_ID("土匪"), @"土匪の\@ RAND:2 ? 肉棒 # 唇\@", "土匪")
+PRINTFORML
+PRINTFORM
+CALL COLOR_PRINT(@"%ANAME(对象)%作为土匪的性奴隶被捉走了", カラー_警告)
+PRINTFORMW
+CALL CAPTURE(对象, 土匪)
+RETURN 1
+

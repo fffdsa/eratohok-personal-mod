@@ -1,0 +1,336 @@
+﻿;-------------------------------------------------
+;## 「ガチャを引く」の存在判定
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA14_COM2_EXIST
+RETURN 1
+
+;-------------------------------------------------
+;## 「ガチャを引く」の名称
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA14_COM2_NAME
+RESULTS:0 '= "進行抽卡"
+RETURN 1
+
+;-------------------------------------------------
+;## 「ガチャを引く」の選択可否
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA14_COM2_CHECK(ARG:0)
+SIF GAMBLE_MONEY < 200
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;## 「ガチャを引く」の選択可能角色存在判定
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA14_COM2_CHECKCHARA(ARG:0)
+
+RETURN 1
+
+;-------------------------------------------------
+;## 「ガチャを引く」のメイン処理
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA14_COM2_MAIN
+
+PRINTFORML  FP：200卡车好像可以抽1次
+;TranslatedMark FP:200でガチャが1回引けるようだ
+PRINTFORML  我该怎么办啊？
+;TranslatedMark どうしようか
+$INPUT_LOOP
+
+RESETCOLOR
+CALL COLOR_LINE
+PRINTFORM   所持FP:
+SETCOLOR COLOR("オレンジ")
+PRINTFORM  %NO_FORMAT(GAMBLE_MONEY)%
+RESETCOLOR
+PRINTL 
+CALL COLOR_LINE
+PRINTFORM   [ 100]FP交換
+PRINT 　　
+PRINTFORM  [101]引荐
+;TranslatedMark [ 101]ガチャを引く
+PRINT 　　
+PRINTFORM  [102]观赏展览品
+;TranslatedMark [ 102]景品を見る
+PRINTL 
+CALL COLOR_LINE
+PRINT   [   0]返回
+
+INPUT 0
+
+IF RESULT == 0
+CALL COLOR_LINE
+
+PRINTFORMW  一眨眼工夫就过去了
+;TranslatedMark またたく間に時間が過ぎてしまった
+
+SHOP_TIME ++
+BEGIN TURNEND
+RETURN
+
+ELSEIF RESULT == 100
+	CALL GAMBLE_EXCHANGE
+
+ELSEIF RESULT == 101
+	CALL Gacha
+
+ELSEIF RESULT == 102
+	CALL KEIHIN
+ENDIF
+
+GOTO INPUT_LOOP
+
+;描写をクリアしない
+LINES_SHOP = LINECOUNT
+
+RETURN 1
+
+;============================================================================== 
+;◇FPの交換（レイアウトをメイン頁に統一・タイトル・テキスト・情報・ボタンの順に）
+;============================================================================== 
+@GAMBLE_EXCHANGE
+	#DIM RATE = 1000
+	#DIM MAXBALL = 0
+	MAXBALL = MONEY / RATE
+	IF GAMBLE_MONEY > 999999999999
+		MAXBALL = MAXBALL - ( MAXBALL + GAMBLE_MONEY - 9999999999999 )
+	ENDIF
+	CALL TITLE_CATEGORY_GENERAL("FPの交換")
+	PRINTL 
+	SETCOLOR COLOR("シルバー")
+	PRINTFORML   可以换成可以乱花钱的"FP"
+	;TranslatedMark 金をガチャで使用できる「FP」と交換することができるらしい
+	PRINTFORML   要换几个积分呢？（輸入または選択）
+	;TranslatedMark 何ポイント交換しようか？（輸入または選択）
+	RESETCOLOR
+	CALL COLOR_LINE
+
+	CALL COLOR_PRINTL("  所持金:", GETDEFCOLOR(), @"%NO_FORMAT(MONEY)%", カラー_オレンジ, "  所持FP:", GETDEFCOLOR(), @"%NO_FORMAT(GAMBLE_MONEY)%", カラー_オレンジ, "  FP単価:", GETDEFCOLOR(), "1,000", カラー_オレンジ, "/FP")
+	CALL COLOR_LINE
+
+	IF MAXBALL >= 10
+		PRINT   
+		PRINTFORM  [{10 ,4}]%NO_FORMAT(10), 6%ポイント交換
+		PRINT   
+		SETCOLOR COLOR("シルバー")
+		PRINTPLAINFORM FP:%NO_FORMAT(10), 6%  金:%NO_FORMAT(MONEY), 10% - %NO_FORMAT(10*RATE), 10% = %NO_FORMAT(MONEY-(10*RATE)), 10%
+		RESETCOLOR
+	ELSE
+		PRINT   
+		SETCOLOR COLOR("グレー")
+		PRINTPLAINFORM [{10 ,4}]%NO_FORMAT(10), 6%ポイント交換
+		PRINT   
+		PRINTPLAINFORM FP:%NO_FORMAT(10), 6%  金:%NO_FORMAT(MONEY), 10% - %NO_FORMAT(10*RATE), 10% = %NO_FORMAT(MONEY-(10*RATE)), 10%
+		RESETCOLOR
+	ENDIF
+	PRINTL 
+	IF MAXBALL >= 100
+		PRINT   
+		PRINTFORM  [{100 ,4}]%NO_FORMAT(100), 6%ポイント交換
+		PRINT   
+		SETCOLOR COLOR("シルバー")
+		PRINTPLAINFORM FP:%NO_FORMAT(100), 6%  金:%NO_FORMAT(MONEY), 10% - %NO_FORMAT(100*RATE), 10% = %NO_FORMAT(MONEY-(100*RATE)), 10%
+		RESETCOLOR
+	ELSE
+		PRINT   
+		SETCOLOR COLOR("グレー")
+		PRINTPLAINFORM [{100 ,4}]%NO_FORMAT(100), 6%ポイント交換
+		PRINT   
+		PRINTPLAINFORM FP:%NO_FORMAT(100), 6%  金:%NO_FORMAT(MONEY), 10% - %NO_FORMAT(100*RATE), 10% = %NO_FORMAT(MONEY-(100*RATE)), 10%
+		RESETCOLOR
+	ENDIF
+	PRINTL 
+	LOCALS:0 = 限界まで
+	IF MAXBALL >= 1
+		PRINT   
+		PRINTFORM  [{MAXBALL, 4}]%LOCALS:0, 8%交換
+		PRINT   
+		SETCOLOR COLOR("シルバー")
+		PRINTPLAINFORM FP:%NO_FORMAT(MAXBALL), 6%  金:%NO_FORMAT(MONEY), 10% - %NO_FORMAT(MAXBALL*RATE), 10% = %NO_FORMAT(MONEY-(MAXBALL*RATE)), 10%
+		RESETCOLOR
+	ELSE
+		PRINT   
+		SETCOLOR COLOR("グレー")
+		PRINTPLAINFORM [{MAXBALL, 4}]%LOCALS:0, 8%交換
+		PRINT   
+		PRINTPLAINFORM FP:%NO_FORMAT(MAXBALL), 6%  金:%NO_FORMAT(MONEY), 10% - %NO_FORMAT(MAXBALL*RATE), 10% = %NO_FORMAT(MONEY-(MAXBALL*RATE)), 10%
+		RESETCOLOR
+	ENDIF
+	PRINTL 
+
+	CALL COLOR_LINE
+	PRINTFORM   [   0]返回
+	PRINTL 
+
+	$INPUT_LOOP
+	INPUT 0
+
+	IF RESULT <= 0 || RESULT > MAXBALL
+		RETURN
+	ENDIF
+
+	CLEARLINE 1
+	PRINTL 
+	LOCAL = ABS(RESULT)
+	LOCAL:1 = ABS(RESULT) * 1000
+	IF RESULT > 0
+		IF LOCAL:1 > MONEY
+			PRINTFORML  钱不够
+			;TranslatedMark 金が足りない
+			RETURN
+
+		ELSE
+			PRINTFORML  金%NO_FORMAT(LOCAL:1)%を消費し、FP{LOCAL}を購入した
+			MONEY -= LOCAL:1
+			GAMBLE_MONEY += LOCAL
+			GAMBLE_MONEY = LIMIT(GAMBLE_MONEY, 0, 9999999999999)
+		ENDIF
+	ENDIF
+	WAIT
+
+	RETURN 0
+
+;============================================================================== 
+;■景品一覧
+;============================================================================== 
+@KEIHIN
+
+PRINTFORML            ◇◇景品一覧◇◇
+PRINTL
+PRINTFORML     【特賞】 不可思議的懷表
+PRINTFORML     【１等】 蒸餾酒 or 麻醉乙醚 or 神瓶之酒
+PRINTFORML     【２等】 桃源香 or 日本酒
+PRINTFORML     【３等】 絶倫丸 or 排卵誘発剤
+PRINTFORML     【４等】 果実酒 or 醸造酒 or 替身人偶 or 蜂蜜酒 or 媚薬
+PRINTFORML     【５等】 麥酒 or 葡萄酒 or 清酒 各5個
+PRINTFORML     【６等】 避孕套 5個
+PRINTFORML     【７等】 濁酒 5個
+PRINTL 
+CALL COLOR_LINE
+PRINTFORM   [   0]返回
+PRINTL 
+$INPUT_LOOP
+INPUT 0
+
+;============================================================================== 
+;■ガチャ
+;============================================================================== 
+@Gacha
+
+	IF GAMBLE_MONEY > 200
+		PRINTFORML  请输入使用的次数。 (MAX {MIN(99,GAMBLE_MONEY / 200)})
+		;TranslatedMark ガチャを引く回数を輸入してください。 (MAX {MIN(99,GAMBLE_MONEY / 200)})
+		INPUT
+		SIF RESULT > 99
+			RESULT = 99
+		IF RESULT < 1
+			GOTO INPUT_LOOP
+		ELSEIF RESULT * 200 > GAMBLE_MONEY
+			LOCAL = GAMBLE_MONEY / 200
+			GAMBLE_MONEY -= LOCAL * 200
+			CALL KUZI, LOCAL
+		ELSE
+			GAMBLE_MONEY -= RESULT * 200
+			CALL KUZI, RESULT
+		ENDIF
+	ELSEIF GAMBLE_MONEY > 200
+		CALL KUZI,1
+		GAMBLE_MONEY -= 200
+	ELSE
+		PRINTW 缺少FP
+		;TranslatedMark FPが足りません
+	ENDIF
+	$INPUT_LOOP
+
+@KUZI, ARG
+#DIM ITEMID = 154, 170, 250, 251, 260, 151, 152, 153, 162, 262, 261, 265, 252, 383, 384, 253, 267, 150
+#DIM ITEMNUM,18
+
+VARSET ITEMNUM,0
+LOCAL = 0
+FOR COUNT,0, ARG
+	LOCAL = RAND:100
+	SELECTCASE LOCAL
+		CASE IS < 10
+			;10/100 避孕套
+			ITEMNUM:8 += 5
+		CASE IS < 60
+			;50/100 で何か道具
+			LOCAL = RAND:8
+			SELECTCASE LOCAL
+				CASE 7
+					;麥酒
+					ITEMNUM:LOCAL += 5
+				CASE 6
+					;葡萄酒
+					ITEMNUM:LOCAL += 5
+				CASE 5
+					;清酒
+					ITEMNUM:LOCAL += 5
+				CASEELSE
+					;そのほか  x1
+					ITEMNUM:LOCAL += 1
+			ENDSELECT
+		CASE IS < 70
+			;10/100でレア
+			LOCAL = RAND:2
+			SELECTCASE LOCAL
+				CASE 0
+					;絶倫丸
+					ITEMNUM:9 += 1
+				CASEELSE
+					;排卵誘発剤
+					ITEMNUM:10 += 1
+			ENDSELECT
+		CASE IS < 75
+			;5/100でレア
+			LOCAL = RAND:5
+			SELECTCASE LOCAL
+				CASE 0
+					;日本酒
+					ITEMNUM:11 += 1
+				CASEELSE
+					;桃源香
+					ITEMNUM:12 += 1
+			ENDSELECT
+		CASE IS < 78
+			;3/100でレア
+			LOCAL = RAND:5
+			SELECTCASE LOCAL
+				CASE 0
+					;麻醉乙醚
+					ITEMNUM:13 += 1
+				CASE 1
+					;神瓶之酒
+					ITEMNUM:14 += 1
+				CASEELSE
+					;蒸餾酒
+					ITEMNUM:15 += 1
+			ENDSELECT
+		CASE IS < 79
+			;1/100 で不可思議的懷表
+			ITEMNUM:16 += 1
+		;5/100で 1 MORE!
+		CASE IS < 84
+			PRINTW 1 MORE！
+			COUNT -= 2
+		CASEELSE
+			;1/100で濁酒
+			ITEMNUM:17 += 5
+	ENDSELECT
+NEXT
+
+FOR COUNT,0, 18
+	IF ITEMNUM:COUNT > 0
+		PRINTFORML  %ITEMNAME:(ITEMID:COUNT)%ｘ{ITEMNUM:COUNT}が当たりました！
+		CALL CHECK_ITEMMAX, ITEMID:COUNT
+		SIF RESULT == 0
+			CALL GET_ITEM, ITEMID:COUNT, ITEMNUM:COUNT
+	ELSE
+		CONTINUE
+	ENDIF
+NEXT
+PRINTW
+
+RETURN 0
+

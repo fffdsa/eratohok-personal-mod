@@ -1,0 +1,729 @@
+﻿;-------------------------------------------------
+;「斗技场」の本体
+;-------------------------------------------------
+@SHOP_LIFE_ARENA(对象)
+#DIM 对象
+#DIM 敌战斗力
+#DIM 相手男
+#DIMS CONST 相手候补男 = "狼男", "天狗", "鬼", "流浪妖怪", "流氓"
+#DIMS CONST 相手候补女 = "天狗の娘", "河童の娘", "女佣兵", "巫女", "土匪の娘"
+#DIMS 相手名前
+#DIM 出场キャラ, 3
+#DIM 对战相手がキャラ
+#DIM OPPONENT_ID
+#DIM 战斗システム
+#DIM 新战斗系统公开
+
+DUMPRAND
+VARSET 出场キャラ, -1
+VARSET BUILDING_ARENA_SEX,0
+;ひとりめ
+CALL SELECT_CHARA_RANDOM("ARENA_MAIN")
+出场キャラ:0 = RESULT
+LOCALS:0 = %ANAME(RESULT)%(目安:{ARENA_GET_POWER(RESULT)})
+
+;ふたりめとさんにんめは非自势力
+CALL SELECT_CHARA_RANDOM_MULTI(2, "ARENA_SUB")
+出场キャラ:1 = SELECTED_CHARA:0
+出场キャラ:2 = SELECTED_CHARA:1
+SIF 出场キャラ:1 >= 0
+	LOCALS:1 = %ANAME(出场キャラ:1)%(目安:{ARENA_GET_POWER(出场キャラ:1)})
+
+SIF 出场キャラ:2 >= 0
+	LOCALS:2 = %ANAME(出场キャラ:2)%(目安:{ARENA_GET_POWER(出场キャラ:2)})
+
+FOR LOCAL,0, 3
+	SIF 出场キャラ:LOCAL == -1
+		LOCALS:LOCAL = 选择不可
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTFORML %ANAME(对象)%来到地下斗技场
+PRINTFORML 里面很多人类和妖怪，气氛几近沸腾
+
+IF !RAND:5
+	SELECTCASE RAND:4
+		CASE 0
+			PRINTFORML 在中央圆形的擂台上，败北的女战士在众人面前被凌辱…
+		CASE 1
+			PRINTFORML 其中一个擂台，有个女奴隶刚被鬼怪打败，好像要被侵犯了…
+		CASE 2
+			PRINTFORML 赌上赌注的观众们在擂台旁摩拳擦掌地吆喝着…
+		CASE 3
+			PRINTFORML 满身是血的剑斗士把%ANAME(对象)%用担架抬了出去…
+	ENDSELECT
+
+	PRINTFORML 「欢迎光临，这里是斗技场」
+	PRINTFORML 「正如您所见的,这里热闹非凡」
+	PRINTFORML 「和普通的不同，这是有女斗士的竞技场。」
+	PRINTFORML 「其中的意味……你明白吧?」
+	IF IS_MALE(对象)
+		PRINTFORML 他脸上现出卑鄙的笑容
+	ELSE
+		PRINTFORML 他舔着嘴唇看着%ANAME(对象)%的身体，脸上露出下流的笑容
+	ENDIF
+	PRINTFORML 「赢了的话就拿钱回去」
+ENDIF
+
+PRINTFORML
+PRINTFORML 「…那么，和谁战斗？强敌才能赚钱」
+CALL COLOR_PRINTL("「报名费是", , "5000", カラー_注意, "」")
+IF 出场キャラ >= 0
+	PRINTFORML 「...正思考时，另一名像你一样的战士也报了名」
+	CALL PRINT_ARENA_IMAGE(出场キャラ:0,出场キャラ:1,出场キャラ:2)
+ENDIF
+
+PRINTFORML
+IF IS_MALE(对象)
+	相手男 = 0
+ELSE
+	相手男 = 1
+ENDIF
+战斗システム = 0
+; 新战斗系统暂时隐藏：开关行不进菜单，恒走 ARENA_BATTLE_OLD。要恢复就把下一行的 0 改成 1
+新战斗系统公开 = 0
+WHILE 1
+	PRINTFORML 己方的实力:{ARENA_GET_POWER(对象)}
+	LOCAL:9 = LINECOUNT
+	; 开关行单独拼成字符串再传参：带三引号的条件表达式塞进 CALL 参数表会触发"没有闭合的\""（解析器认不出 \@…\@ 里的引号）
+	LOCALS:10 = 对手性别  \@相手男 ? 男 # 女\@
+	IF 新战斗系统公开
+		LOCALS:11 = 战斗系统  \@战斗システム ? 新 # 老\@
+		CALL ASK_MULTI_JUDGE("弱的敌人(预计:60)", 1, "普通的敌人(预计:120)", 1, "强的敌人(预计:150)", 1, "太强了(预计:180)", 1, "回去吧", 1, @"%LOCALS:0%", 出场キャラ:0 != -1, @"%LOCALS:1%", 出场キャラ:1 != -1, @"%LOCALS:2%", 出场キャラ:2 != -1, LOCALS:10, 1, LOCALS:11, 1)
+	ELSE
+		CALL ASK_MULTI_JUDGE("弱的敌人(预计:60)", 1, "普通的敌人(预计:120)", 1, "强的敌人(预计:150)", 1, "太强了(预计:180)", 1, "回去吧", 1, @"%LOCALS:0%", 出场キャラ:0 != -1, @"%LOCALS:1%", 出场キャラ:1 != -1, @"%LOCALS:2%", 出场キャラ:2 != -1, LOCALS:10, 1)
+	ENDIF
+	IF RESULT < 8
+		BREAK
+	ENDIF
+	IF RESULT == 8
+		相手男 = !相手男
+	ELSEIF 新战斗系统公开
+		战斗システム = !战斗システム
+	ENDIF
+	REDRAW 0
+	CLEARLINE LINECOUNT - LOCAL:9 + 1
+WEND
+对战相手がキャラ = 0
+
+SELECTCASE RESULT
+	CASE 0
+		敌战斗力 = 40 + RAND:40
+	CASE 1
+		敌战斗力 = 100 + RAND:40
+	CASE 2
+		敌战斗力 = 130 + RAND:40
+	CASE 3
+		敌战斗力 = 160 + RAND:40
+	CASE 4
+		INITRAND
+		RETURN 0
+	CASE 5, 6, 7
+		OPPONENT_ID = 出场キャラ:(RESULT - 5)
+		敌战斗力 = ARENA_GET_POWER(OPPONENT_ID) * RAND(80, 120) / 100
+		对战相手がキャラ = 1
+ENDSELECT
+
+PRINTFORML 金5000を支払った
+;MONEY -= 5000
+CALL ADD_MONEY(-1*(5000))
+
+IF !对战相手がキャラ
+	IF 相手男
+		相手名前 = %相手候补男:(RAND:VARSIZE("相手候补男"))%
+	ELSE
+		相手名前 = %相手候补女:(RAND:VARSIZE("相手候补女"))%
+	ENDIF
+ELSE
+	相手名前 = %ANAME(OPPONENT_ID)%
+	相手男 = IS_MALE(OPPONENT_ID)
+ENDIF
+
+PRINTFORML 「好，那这家伙就是你对手」
+PRINTFORMW 对手的名字是%相手名前%
+PRINTFORML 「为了不死而努力吧，嘿嘿」
+PRINTFORMW %ANAME(对象)%穿过接待处，向着剑斗场走去
+IF IS_MALE(对象)
+	PRINTFORML %ANAME(对象)%点了点头
+ELSE
+	PRINTFORML %ANAME(对象)%到更衣室换上了特制战斗服以后
+ENDIF
+PRINTFORMW 穿过接待处，向着剑斗场走去
+
+IF !对战相手がキャラ
+	IF 相手男
+		SELECTCASE RAND:4
+			CASE 0
+				PRINTFORML 「嘿嘿，真可爱啊」
+				PRINTFORMW %相手名前%舔着嘴唇
+			CASE 1
+				PRINTFORML 「我的对手，居然是上等尤物啊，嘎吱嘎吱」
+				PRINTFORMW %相手名前%露出下流的笑容
+			CASE 2
+				PRINTFORML 「这好像很有趣呢，嘿嘿」
+				PRINTFORMW %相手名前%的胯股之间看得见的鼓起了
+			CASE 3
+				PRINTFORML 「已经无法忍耐了！快点让我干吧！」
+				PRINTFORMW %相手名前%眼里发着红光
+		ENDSELECT
+	ELSE
+		SELECTCASE RAND:4
+			CASE 0
+				PRINTFORML 「绝不能被打败！」
+				PRINTFORMW %相手名前%摆好了架势
+			CASE 1
+				PRINTFORML 「…绝对不会输的！」
+				PRINTFORMW %相手名前%朝这边瞪了一眼
+			CASE 2
+				PRINTFORML 「让我赶快打倒你回家吧」
+				PRINTFORMW 可是与言词相反，她微微颤抖着
+			CASE 3
+				PRINTFORML 「%ANAME(对象)%实力不足啊」
+				PRINTFORMW %相手名前%的脸上露出了凶狠的笑容
+		ENDSELECT
+	ENDIF
+ENDIF
+
+IF 战斗システム == 0
+	CALL ARENA_BATTLE_OLD(对象, 相手名前, 敌战斗力)
+ELSE
+	CALL ARENA_BATTLE_NEW(对象, 相手名前, 敌战斗力)
+ENDIF
+
+
+IF RESULT > 0
+	CALL ARENA_WIN(对象, 相手名前, 相手男, 对战相手がキャラ ? OPPONENT_ID # -1)
+	LOCAL = ARENA_CALC_MONEY(对象, 敌战斗力)
+	SIF BUILDING_ARENA_SEX
+		LOCAL = LIFE_BUILDING_ADD_ARENA_INCOME(LOCAL)
+	CALL COLOR_PRINTW(@"得到了奖金{LOCAL}", カラー_注意)
+	;MONEY += LOCAL
+	CALL ADD_MONEY((LOCAL))
+	CALL ARENA_ADD_EXP(对象, 敌战斗力, 1)
+
+ELSE
+	CALL ARENA_LOSE(对象, 相手名前, 相手男, 对战相手がキャラ ? OPPONENT_ID # -1)
+	CALL ARENA_ADD_EXP(对象, 敌战斗力, 0)
+ENDIF
+
+CFLAG:对象:行动济み = 1
+
+INITRAND
+
+RETURN 1
+
+
+;-------------------------------------------------
+;「斗技场」の对战相手决定
+;-------------------------------------------------
+@SELECT_CHARA_RANDOM_LOGIC_ARENA_MAIN(对象)
+#DIM 对象
+SIF MASTER == 对象
+	RETURN 0
+SIF IS_SP_COUNTRY_CHARA(对象)
+	RETURN 0
+SIF IS_ANIMAL(对象)
+	RETURN 0
+SIF CFLAG:对象:捕虏先
+	RETURN 0
+SIF TALENT:对象:奴隶市场モブ
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「斗技场」の对战相手决定 - 主人公と同一势力は除く
+;-------------------------------------------------
+@SELECT_CHARA_RANDOM_LOGIC_ARENA_SUB(对象)
+#DIM 对象
+SIF CFLAG:MASTER:所属 == CFLAG:对象:所属
+	RETURN 0
+SIF 对象 == MASTER
+	RETURN 0
+CALL SELECT_CHARA_RANDOM_LOGIC_ARENA_MAIN(对象)
+RETURN RESULT
+
+;-------------------------------------------------
+;「斗技场」战斗力算出
+;-------------------------------------------------
+@ARENA_GET_POWER(对象)
+#FUNCTION
+#DIM 对象
+RETURNF MAX(ABL:对象:武斗 + ABL:对象:防卫, ABL:对象:武斗 + ABL:对象:知略, ABL:对象:防卫 + ABL:对象:知略, 1)
+
+;-------------------------------------------------
+;「斗技场」赏金算出
+;-------------------------------------------------
+@ARENA_CALC_MONEY(对象, 敌战斗力)
+#FUNCTION
+#DIM 对象
+#DIM 战斗力
+#DIM 敌战斗力
+#DIM 实力比
+#DIM 赏金
+战斗力 = ARENA_GET_POWER(对象)
+实力比 = 敌战斗力 * 100 / 战斗力
+赏金 = 5000 + 敌战斗力 * 50 * RAND(80, 120) / 100
+SIF 实力比 > 100
+	赏金 = 赏金 * 实力比 / 100
+RETURNF 赏金
+
+;-------------------------------------------------
+;「斗技场」同幅换算:计数 → 【按统一需求表能升的级数】
+;  原版的升级链是整数除法(原版需求 = int(基准表 / RATE)),低段会被截断成 1 点一级,
+;  所以同样一场斗技场,按理想值算会比原版少给级数。这里用同一套算式复刻它:
+;      计数 = 经验点(1 计数 = 1 点),需求 = NEED_EXP_BASE(等级) * 10 / 万分
+;  ※不叠 可造之材/收藏/懒散 —— 截断区(需求 1-2 点)被原版的 MAX(…,1) 吃掉,
+;    高等级段对这三个被动的角色会多给几级(可接受)。
+;-------------------------------------------------
+@ARENA_LEGACY_LEVELS(角色, 能力索引, 计数)
+#FUNCTION
+#DIM 角色
+#DIM 能力索引
+#DIM 计数
+#DIM 等级
+#DIM 残
+#DIM 必要
+#DIM 万分
+#DIM 上限
+#DIMS 名称
+SIF 角色 < 0 || 角色 >= CHARANUM
+	RETURNF 0
+SIF !IS_SLG_ABL(能力索引)
+	RETURNF 0
+SIF 计数 < 1
+	RETURNF 0
+名称 '= ABLNAME:(能力索引)
+万分 = GROWTYPE_MULT_万分(角色, 名称)
+SIF 万分 < 1
+	万分 = 成长倍率_基准
+上限 = SLG_ABL_CAP(能力索引)
+等级 = ABL:(角色):(能力索引)
+残 = 计数
+WHILE 残 > 0 && 等级 < 上限
+	必要 = NEED_EXP_BASE(等级) * 10 / 万分
+	SIF 必要 < 1
+		必要 = 1
+	SIF 残 < 必要
+		BREAK
+	残 -= 必要
+	等级 ++
+WEND
+RETURNF 等级 - ABL:(角色):(能力索引)
+
+;-------------------------------------------------
+;「斗技场」经验值加算处理
+;  【升级幅度 · 与原版对等】六项一律走"原版级数 → 按需求给量":
+;    先用 @ARENA_LEGACY_LEVELS 把计数折成原版能升的级数,再用 @CALC_EXP_BY_NEED
+;    (「给 N 级」= 百分比 N*100)按【现在的】实际需求付点数。
+;    所以给出的级数 = 原版级数,一点不多一点不少;而且付的是级数不是倍率,
+;    成长系数(教育)不会再把斗技场的幅度顶高 —— 两边都回到原版口径。
+;    ★写入用 @ADD_EXP_RAW_SLG(已定值,不过乘区):这里的值本来就是最终值,
+;      再乘一次成长型/成长系数就是重复计算(原版那两样已经在级数里折过了)。
+;  【停顿 + 播报 · 爽感】升级只有被"看见"才算爽:
+;    给量阶段把结算静默传 1(只写不结算),末尾 CALL TRAIN_AUTO_ABLUP 统一结算一次
+;    (与原版同形:六条给量行 -> 然后才是升级行),随后对比升级前后等级,
+;    但凡升过级就【WAIT 等一次按键】,并补一行汇总(★这一场一共提升 N 级)。
+;  ※末尾这一次 CALL 同时结算斗技场陵辱系(情色系)攒下的经验 —— 别删。
+;  ※汇总统计的是 ABL 0-69 全部能力(含情色系),不是只有斗技场给量的六项。
+;-------------------------------------------------
+@ARENA_ADD_EXP(对象, 敌战斗力, 胜利)
+#DIM 对象
+#DIM 敌战斗力
+#DIM 胜利
+#DIM 经验值总量
+#DIM 获得经验值, 6
+#DIM 原版级数, 6
+#DIM 六项, 6
+#DIM 升级前, 70
+#DIM 升级后, 70
+#DIM 合计升格
+
+VARSET 获得经验值
+;★必须清:计数为 0 的那一项不会进下面的赋值,残留值会变成"白给的级数"
+VARSET 原版级数
+
+经验值总量 = MAX(ARENA_CALC_EXP(对象, 敌战斗力) / (胜利 == 1 ? 1 # 5), 1)
+
+FOR LOCAL, 0, 经验值总量
+	获得经验值:(IFRAND("0TO2", 1, "3TO5", RAND:100 < 50)) ++
+NEXT
+
+六项:0 = GETNUM(ABL, "武斗")
+六项:1 = GETNUM(ABL, "防卫")
+六项:2 = GETNUM(ABL, "知略")
+六项:3 = GETNUM(ABL, "政治")
+六项:4 = GETNUM(ABL, "歌唱")
+六项:5 = GETNUM(ABL, "料理")
+
+;升级前快照(结算发生在下面的 TRAIN_AUTO_ABLUP,所以快照要取在给量之前)
+FOR LOCAL, 0, 70
+	升级前:LOCAL = ABL:(对象):LOCAL
+NEXT
+
+;只给量不结算(第 5 实参=1),末尾统一结算播报 —— 与原版同形
+FOR LOCAL, 0, 6
+	SIF 获得经验值:LOCAL > 0
+		原版级数:LOCAL = ARENA_LEGACY_LEVELS(对象, 六项:LOCAL, 获得经验值:LOCAL)
+	SIF 原版级数:LOCAL > 0
+		CALL ADD_EXP_RAW_SLG(对象, 六项:LOCAL, CALC_EXP_BY_NEED(对象, 六项:LOCAL, 原版级数:LOCAL * 100), 1, 1)
+NEXT
+
+CALL TRAIN_AUTO_ABLUP(对象)
+
+;【播报+停顿】原版那样【一项一项说清升了多少】,然后停一下等按键(爽感)
+合计升格 = 0
+FOR LOCAL, 0, 70
+	升级后:LOCAL = ABL:(对象):LOCAL
+	SIF 升级后:LOCAL > 升级前:LOCAL
+		合计升格 += 升级后:LOCAL - 升级前:LOCAL
+NEXT
+IF 合计升格 > 0
+	SETCOLOR カラー_オレンジ
+	PRINTFORML
+	FOR LOCAL, 0, 70
+		SIF 升级后:LOCAL > 升级前:LOCAL
+			PRINTFORML ★%ABLNAME:(LOCAL)%　+{升级后:LOCAL - 升级前:LOCAL}　(Lv{升级前:LOCAL}→{升级后:LOCAL})
+	NEXT
+	PRINTFORML 　%ANAME(对象)%在这场死斗里一共提升了{合计升格}级
+	RESETCOLOR
+	WAIT
+ENDIF
+
+RETURN 1
+
+;-------------------------------------------------
+;「斗技场」赏金算出
+;-------------------------------------------------
+@ARENA_CALC_EXP(对象, 敌战斗力)
+#FUNCTION
+#DIM 对象
+#DIM 战斗力
+#DIM 敌战斗力
+#DIM 实力比
+#DIM 经验值
+战斗力 = ARENA_GET_POWER(对象)
+实力比 = 敌战斗力 * 100 / 战斗力
+经验值 = (RAND:20 + 10 + 敌战斗力 / 5) * 实力比 / 100
+RETURNF 经验值
+
+;-------------------------------------------------
+;「斗技场」战斗パート
+;-------------------------------------------------
+@ARENA_BATTLE_OLD(对象, 相手名前, 敌战斗力)
+#DIM 对象
+#DIMS 相手名前
+#DIM 敌战斗力
+#DIM 累积结果
+#DIM 战斗结果
+
+CALL SINGLE_DRAWLINE
+PRINTFORMW %ANAME(对象)%一摆好架势，裁判的讯号就响了！
+累积结果 = 0
+WHILE 1
+	战斗结果 = RAND(ARENA_GET_POWER(对象) / 2, ARENA_GET_POWER(对象)) - RAND(敌战斗力 / 2, 敌战斗力)
+	IF 战斗结果 > 0
+		PRINTFORML %ANAME(对象)%的攻击击中了%相手名前%！
+		PRINTFORMW %相手名前%受伤了
+	ELSE
+		PRINTFORML 没能避开%相手名前%的攻击！
+		PRINTFORMW %ANAME(对象)%受伤了
+	ENDIF
+	IF 战斗结果 > 0
+		累积结果  ++
+	ELSE
+		累积结果 --
+	ENDIF
+	SIF ABS(累积结果) >= 3
+		BREAK
+WEND
+
+CALL SINGLE_DRAWLINE
+PRINTFORM 「到此为止！」
+
+RETURN 累积结果
+
+;-------------------------------------------------
+;「斗技场」战斗パート（新システム）
+;-------------------------------------------------
+@ARENA_BATTLE_NEW(对象, 相手名前, 敌战斗力)
+#DIM 对象
+#DIMS 相手名前
+#DIM 敌战斗力
+#DIM 战斗结果
+#DIM 玩家出招
+#DIM 敌人出招
+#DIM 我方血量
+#DIM 敌方血量
+#DIM 我方战力
+#DIM 敌方战力
+#DIM 基础伤害
+
+CALL SINGLE_DRAWLINE
+PRINTFORMW %ANAME(对象)%一摆好架势，裁判的讯号就响了！
+
+我方战力 = ARENA_GET_POWER(对象)
+敌方战力 = 敌战斗力
+我方血量 = 我方战力 * 10
+敌方血量 = 敌方战力 * 10
+基础伤害 = MAX(10, (我方战力 + 敌方战力) / 10)
+
+WHILE 1
+    ; 背景色：优势黄、劣势红、均势灰
+    IF 我方血量 > 敌方血量 * 3 / 2
+        SETBGCOLOR 40, 30, 0
+    ELSEIF 我方血量 < 敌方血量 / 2
+        SETBGCOLOR 50, 0, 0
+    ELSE
+        SETBGCOLOR 20, 20, 20
+    ENDIF
+
+    PRINTFORML
+    PRINTFORML 【战况】 --------------------------------------------------
+    PRINTFORM 你 [HP: {我方血量, 5}]   ｜   %相手名前% [HP: {敌方血量, 5}]
+    PRINTFORML
+
+    PRINTFORM 战况：
+    IF 我方血量 > 敌方血量 * 3 / 2
+        PRINTFORML %ANAME(对象)% 处于绝对优势！压得对手喘不过气！
+    ELSEIF 我方血量 > 敌方血量
+        PRINTFORML %ANAME(对象)% 略占上风，步步紧逼。
+    ELSEIF 我方血量 == 敌方血量
+        PRINTFORML 双方势均力敌，都在寻找对方的破绽。
+    ELSEIF 我方血量 < 敌方血量 / 2
+        PRINTFORML %ANAME(对象)% 陷入绝境，随时可能倒下！
+    ELSE
+        PRINTFORML %ANAME(对象)% 处于劣势，被对手压制了。
+    ENDIF
+    PRINTFORML -----------------------------------------------------------
+
+    PRINTFORML 请选择你的行动：
+    PRINTL [1] 强力攻击（石头）
+    PRINTL [2] 迅捷反击（剪刀）
+    PRINTL [3] 蓄力重击（布）
+    PRINTL [4] 严密防守（抵消伤害）
+    INPUT
+    LOCAL:0 = RESULT
+
+    SIF LOCAL:0 < 1 || LOCAL:0 > 4
+        LOCAL:0 = 1
+    玩家出招 = LOCAL:0
+
+    敌人出招 = RAND(1, 4)
+
+    PRINTFORM 你使出了：
+    IF 玩家出招 == 1
+        PRINTFORM 强力攻击
+    ELSEIF 玩家出招 == 2
+        PRINTFORM 迅捷反击
+    ELSEIF 玩家出招 == 3
+        PRINTFORM 蓄力重击
+    ELSE
+        PRINTFORM 严密防守
+    ENDIF
+
+    PRINTFORM  ｜  %相手名前% 使出了：
+    IF 敌人出招 == 1
+        PRINTFORM 强力攻击
+    ELSEIF 敌人出招 == 2
+        PRINTFORM 迅捷反击
+    ELSEIF 敌人出招 == 3
+        PRINTFORM 蓄力重击
+    ELSE
+        PRINTFORM 严密防守
+    ENDIF
+    PRINTFORML
+
+    战斗结果 = 0
+    LOCAL:1 = 0 ; 对敌伤害
+    LOCAL:2 = 0 ; 对我伤害
+
+    ; 出招判定
+    IF 玩家出招 == 4
+        IF 敌人出招 == 4
+            PRINTFORMW 双方都在谨慎防守，互相试探。
+            PRINTL 【观众】：“喂！快打啊！别磨蹭！”
+        ELSE
+            PRINTFORMW %ANAME(对象)%采取了防守姿态，化解了%相手名前%的攻击！
+            ; 防守时受到的伤害与自身属性成反比
+            LOCAL:2 = 9*基础伤害 * RAND(10, 20) / (100 + 我方战力 / 10)
+            PRINTFORMW 你受到了一点擦伤（伤害：{LOCAL:2}）
+            PRINTL 【观众】：“噢——！精彩的防守！”
+        ENDIF
+
+    ELSEIF 敌人出招 == 4
+        PRINTFORMW %相手名前%采取了防守姿态！你的攻击被挡下了。
+        ; 对方防守时造成的擦伤与自身属性成正比
+        LOCAL:1 = 9*基础伤害 * RAND(10, 20) * 我方战力 / (100 * 敌方战力)
+        PRINTFORMW 对方受到了一点擦伤（伤害：{LOCAL:1}）
+        PRINTL 【观众】：“切，是个胆小鬼！”
+
+    ELSE
+        IF 玩家出招 == 敌人出招
+            PRINTFORMW 双方招数撞在了一起，势均力敌！
+            LOCAL:1 = 8*基础伤害 * RAND(5, 10) / 100
+            LOCAL:2 = 8*基础伤害 * RAND(5, 10) / (100 + 我方战力 / 10)
+            PRINTFORMW 双方各受到反震伤害（对你：{LOCAL:2}，对敌：{LOCAL:1}）
+            PRINTL 【观众】：“砰！好硬的对碰！”
+
+        ELSEIF (玩家出招 == 1 && 敌人出招 == 2) || (玩家出招 == 2 && 敌人出招 == 3) || (玩家出招 == 3 && 敌人出招 == 1)
+            PRINTFORMW %ANAME(对象)%看破了对手的破绽，造成了巨大的伤害！
+            LOCAL:1 = 9*基础伤害 * (我方战力 / MAX(1, 敌方战力)) * RAND(80, 120) / 100
+            PRINTFORMW （对敌伤害：{LOCAL:1}）
+            SELECTCASE RAND:3
+                CASE 0
+                    PRINTL 【观众】：“打得好！就是这样！”
+                CASE 1
+                    PRINTL 【观众】：“上啊！把他打趴下！”
+                CASE 2
+                    PRINTL 【观众】：“哦哦哦！鲜血飞溅出来了！”
+            ENDSELECT
+
+        ELSE
+            PRINTFORMW %ANAME(对象)%露出了破绽，被%相手名前%狠狠击中！
+            LOCAL:2 = 9*基础伤害  * (敌方战力 * 100 / MAX(1, 我方战力)) * RAND(80, 120) / 100
+            PRINTFORMW （受到伤害：{LOCAL:2}）
+            SELECTCASE RAND:3
+                CASE 0
+                    PRINTL 【观众】：“反击！继续反击！”
+                CASE 1
+                    PRINTL 【观众】：“站起来啊！别装死！”
+                CASE 2
+                    PRINTL 【观众】：“嘘——！真没劲！”
+            ENDSELECT
+        ENDIF
+    ENDIF
+
+    敌方血量 -= LOCAL:1
+    我方血量 -= LOCAL:2
+
+    SIF 敌方血量 < 0
+        敌方血量 = 0
+    SIF 我方血量 < 0
+        我方血量 = 0
+
+    PRINTFORML
+    INPUTMOUSEKEY
+
+    SIF 我方血量 <= 0 || 敌方血量 <= 0
+        BREAK
+WEND
+
+RESETBGCOLOR
+CALL SINGLE_DRAWLINE
+IF 敌方血量 <= 0 || 敌方血量 < 我方血量
+    CALL COLOR_PRINTL(@"「到此为止！胜者，%ANAME(对象)%！」", カラー_注意)
+    PRINTL 【观众】：全场爆发出雷鸣般的掌声和欢呼声！
+    RETURN 1
+ELSE
+    CALL COLOR_PRINTL(@"「到此为止！胜者，%相手名前%！」", カラー_注意)
+    PRINTL 【观众】：观众席上传来了震耳欲聋的倒彩声……
+    RETURN -1
+ENDIF
+
+;-------------------------------------------------
+;「斗技场」胜利
+;-------------------------------------------------
+@ARENA_WIN(对象, 相手名前, 相手男, 相手キャラ)
+#DIM 对象
+#DIMS 相手名前
+#DIM 相手男
+#DIM 相手キャラ
+
+PRINTFORMW %ANAME(对象)%漂亮地取胜了！
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF !相手男
+	PRINTFORML 精疲力尽的%相手名前%跪倒在%ANAME(对象)%面前的地上
+	PRINTFORMW 观众台响起了激烈的要求侵犯她的呼声
+	PRINTFORML 怎么办？
+	CALL ASK_MULTI_JUDGE("什么也不做", 1 ,"侵犯", HAS_PENIS(对象))
+	IF RESULT == 0
+		PRINTFORML 不打算让他们如愿
+		PRINTFORMW %ANAME(对象)%温柔地抱起她，一起离开了斗技场
+	ELSE
+		CALL PRINT_FUCK_FACE(相手キャラ,900,7)
+		PRINTFORML 不想浪费这样的机会
+		PRINTFORMW %ANAME(对象)%笑了笑，向她慢慢走近
+		CALL ARENA_RAPE_MALE(对象, 相手名前, 相手キャラ)
+		IF 相手キャラ != -1
+			IF GET_COUNTRY_BOSS(CFLAG:相手キャラ:所属) == 相手キャラ
+				PRINTFORMW %ANAME(相手キャラ)%败北之后，连身体也被凌辱的消息，立刻在幻想乡中四处传播开来……
+				FOR LOCAL, 0, MAX_COUNTRY
+					SIF !IS_COUNTRY(LOCAL) || GROUPMATCH(LOCAL, CFLAG:对象:所属, CFLAG:相手キャラ:所属)
+						CONTINUE
+					CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:相手キャラ:所属, -300, 300)
+					CALL SET_FAVOR(LOCAL, CFLAG:相手キャラ:所属, -4000)
+				NEXT
+			ENDIF
+			CALL LIFE_BUILDING_ARENA_DECREASE_JUDGEMENT(相手キャラ)
+			CFLAG:相手キャラ:好感度 -= 500
+			CALL CHARA_ADD_EMOTION(相手キャラ, 4, 500)
+			CALL CHARA_ADD_EMOTION(相手キャラ, 3, 500)
+			IF BUILDING_SKILL_BUFF:(CFLAG:MASTER:所属):建造物_情色竞技场 > 0 && GET_COUNTRY_BOSS(CFLAG:相手キャラ:所属) != 相手キャラ
+				PRINTFORML 在被侵犯后，没有选择的%ANAME(相手キャラ)%被丢入了%ANAME(MASTER)%的大牢
+				;CFLAG:相手キャラ:捕虏先 = CFLAG:MASTER:所属
+				CALL CAPTURE(相手キャラ,CFLAG:MASTER:所属)
+				CFLAG:相手キャラ:好感度 -= 500
+				CALL CHARA_ADD_EMOTION(相手キャラ, 4, 500)
+				CALL CHARA_ADD_EMOTION(相手キャラ, 3, 500)
+				CALL BUILDING_SKILL_BUFF_DECREASE(CFLAG:MASTER:所属,建造物_情色竞技场)
+			ENDIF
+		ENDIF
+		BUILDING_ARENA_SEX = 1
+	ENDIF
+ELSE
+	PRINTFORML %ANAME(对象)%的胜利遭受到了观众的嘘声
+	PRINTFORML 然后对无力的躺在地上的%相手名前%大声辱骂起来
+	PRINTFORML %ANAME(对象)%走到%相手名前%旁边、居高临下的看着他冷笑着说
+	PRINTFORMW 『只有这点本事吗』
+	PRINTFORMW 决定要怎么做呢
+	CALL ASK_MULTI_JUDGE("放过他", 1 ,"逆侵犯他『痴女向』", IS_FEMALE(对象) && CONFIG:203)
+	IF RESULT == 0
+		PRINTFORMW %ANAME(对象)%踢了他一脚后转身离去了……
+	ELSE
+		PRINTFORML
+		PRINTFORMW %ANAME(对象)%抬起手叫停了仍在辱骂%相手名前%的观众们
+		PRINTFORML 在突然到来的寂静中、%ANAME(对象)%的话语传入了所有观众的耳中
+		PRINTFORML 『都想看败者被侵犯吧』
+		CALL ARENA_WINRAPE_FEMALE(对象, 相手名前, 相手キャラ)
+		BUILDING_ARENA_SEX = 1
+	ENDIF
+ENDIF
+PRINTFORML
+PRINTFORMW %ANAME(对象)%领取了奖金，以轻快的步伐离开了斗技场。
+
+;-------------------------------------------------
+;「斗技场」败北
+;-------------------------------------------------
+@ARENA_LOSE(对象, 相手名前, 相手男, 相手キャラ)
+#DIM 对象
+#DIMS 相手名前
+#DIM 相手男
+#DIM 相手キャラ
+
+PRINTFORMW %ANAME(对象)%被打倒了…
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF !相手男
+	PRINTFORML 观众对着败北的%ANAME(对象)%骂声四起
+ELSE
+	PRINTFORMW 观众对着败北的%ANAME(对象)%骂声四起
+	PRINTFORML %相手名前%慢慢地走近无力地趴在地上的%ANAME(对象)%
+	PRINTFORMW %ANAME(对象)%想要逃走,可是却被他扑倒了
+	CALL ARENA_RAPE_FEMALE(对象, 相手名前, 相手キャラ)
+	IF GET_COUNTRY_BOSS(CFLAG:对象:所属) == 对象
+		PRINTFORMW %ANAME(对象)%败北之后，连身体也被凌辱的消息，立刻在幻想乡中四处传播开来……
+		FOR LOCAL, 0, MAX_COUNTRY
+			SIF !IS_COUNTRY(LOCAL) || LOCAL == CFLAG:对象:所属
+				CONTINUE
+			CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:对象:所属, -300, 300)
+			CALL SET_FAVOR(LOCAL, CFLAG:对象:所属, -4000)
+		NEXT
+	ENDIF
+	BUILDING_ARENA_SEX = 1
+ENDIF
+CALL ADD_COOLTIME(对象, 2)
+PRINTFORML
+PRINTFORMW …%ANAME(对象)%拖着疲惫的身子回到据点

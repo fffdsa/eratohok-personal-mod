@@ -1,0 +1,473 @@
+﻿;-------------------------------------------------
+;感觉用泛用
+;-------------------------------------------------
+@SHOW_INFO_DESCRIPTION_SENSE(文字列, 数值)
+#DIMS 文字列
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_B
+		PRINTFORML 被完全开发的%文字列%极端敏感、成为了明显的弱点
+	CASE IS >= ランク阈值:ランク_その他:ランク_C
+		PRINTFORML %文字列%得到了一定程度的开发、变得相当敏感
+	CASE IS >= ランク阈值:ランク_その他:ランク_D
+		PRINTFORML %文字列%能明确的感受到快感
+	CASE IS >= ランク阈值:ランク_その他:ランク_E
+		PRINTFORML %文字列%和普通人一样敏感
+	CASE IS >= ランク阈值:ランク_その他:ランク_F
+		PRINTFORML %文字列%开始能感觉到快感
+	CASE IS >= ランク阈值:ランク_その他:ランク_G
+		PRINTFORML %文字列%似乎感觉不到快感
+	CASEELSE
+ENDSELECT
+
+;-------------------------------------------------
+;Ｃ感觉
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_0(对象, 数值)
+#DIM 对象
+#DIM 数值
+LOCALS = \@ IS_MALE(对象) ? 阴茎 # 秘核 \@
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML %LOCALS%敏感到即使是被风吹过都能直接高潮
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 已经完全开发的%LOCALS%、敏感到用手指轻轻触碰就能迎来高潮
+	CASEELSE
+		CALL SHOW_INFO_DESCRIPTION_SENSE(LOCALS, 数值)
+ENDSELECT
+
+;-------------------------------------------------
+;Ｖ感觉
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_1(对象, 数值)
+#DIM 对象
+#DIM 数值
+SIF !HAS_VAGINA(对象)
+	RETURN 0
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 时刻恳求着快感的小穴不停的蠢动、不停溢出着爱液
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 已经完全开发的小穴、敏感到用手指轻轻触碰就能迎来高潮
+	CASEELSE
+		CALL SHOW_INFO_DESCRIPTION_SENSE("女穴", 数值)
+ENDSELECT
+
+;-------------------------------------------------
+;Ａ感觉
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_2(对象, 数值)
+#DIM 对象
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 时刻恳求着快感的菊穴不停的蠢动、变成了充满着贪欲的性器
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 已经完全开发的菊穴、敏感到用手指轻轻触碰就能迎来高潮
+	CASEELSE
+		CALL SHOW_INFO_DESCRIPTION_SENSE("菊穴", 数值)
+ENDSELECT
+
+;-------------------------------------------------
+;Ｂ感觉
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_3(对象, 数值)
+#DIM 对象
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 乳房敏感到即使是被风吹过都能直接高潮
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 已经完全开发的乳房的尖端、期待着快感时刻保持着挺立
+	CASEELSE
+		CALL SHOW_INFO_DESCRIPTION_SENSE("乳房", 数值)
+ENDSELECT
+
+;-------------------------------------------------
+;Ｍ感觉
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_4(对象, 数值)
+#DIM 对象
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 嘴巴完全转变为了性器、这个敏感度让饮食变得十分困难
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 被完全开发的嘴唇、敏感到即使是轻吻一下都能迎来高潮
+	CASEELSE
+		CALL SHOW_INFO_DESCRIPTION_SENSE("唇", 数值)
+ENDSELECT
+
+;-------------------------------------------------
+;Ｕ感觉
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_5(对象, 数值)
+#DIM 对象
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML  尿道作为性感带重生，甚至在排尿的刺激下达到高潮
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML  完全被开发的尿道，完全变成了产生快乐的器官
+	CASEELSE
+		CALL SHOW_INFO_DESCRIPTION_SENSE("尿道", 数值)
+ENDSELECT
+
+;-------------------------------------------------
+;欲望
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_12(对象, 数值)
+#DIM 对象
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 淫乱的欲望支配了头脑、时刻都在贪求着快感
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 陷入了淫乱的欲望沼泽中、渇望着快感
+	CASE IS >= ランク阈值:ランク_その他:ランク_B
+		PRINTFORML 完全无法抵抗淫乱的行为
+	CASE IS >= ランク阈值:ランク_その他:ランク_C
+		PRINTFORML 已经习惯了淫乱的行为
+ENDSELECT
+
+;-------------------------------------------------
+;性技
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_13(对象, 数值)
+#DIM 对象
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 这个技巧即使是神都要甘拜下风
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 高超的技巧、不论对手是谁都能让对方迷失
+	CASE IS >= ランク阈值:ランク_その他:ランク_B
+		PRINTFORML 拥有着即使是和娼妇相比也不会输的技术
+	CASE IS >= ランク阈值:ランク_その他:ランク_C
+		PRINTFORML 拥有着相当不错的性技
+ENDSELECT
+
+;-------------------------------------------------
+;性知识
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_14(对象, 数值)
+#DIM 对象
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_性知识:ランク_S
+		PRINTFORML 性的世界的知识极为渊博
+	CASE IS >= ランク阈值:ランク_性知识:ランク_A
+		PRINTFORML 关于性的事情、连已经失传的技巧都已经知道
+	CASE IS >= ランク阈值:ランク_性知识:ランク_B
+		PRINTFORML 详细的知道有关性的事情
+	CASE IS >= ランク阈值:ランク_性知识:ランク_C
+		PRINTFORML 掌握了普通的性知识
+	CASE IS >= ランク阈值:ランク_性知识:ランク_D
+		PRINTFORML 性知识很少
+	CASEELSE
+		PRINTFORML 完全不懂有关性的事情
+ENDSELECT
+
+;-------------------------------------------------
+;奉仕
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_20(对象, 数值)
+#DIM 对象
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 比起自己更优先考虑如何更好的奉仕他人
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 认为为奉仕他人获得的喜悦无法替代
+	CASE IS >= ランク阈值:ランク_その他:ランク_B
+		PRINTFORML 很喜欢奉仕他人
+	CASE IS >= ランク阈值:ランク_その他:ランク_C
+		PRINTFORML 察觉了奉仕他人的快感
+ENDSELECT
+
+;-------------------------------------------------
+;性交
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_21(对象, 数值)
+#DIM 对象
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 没有性交就无法生存下去了
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 一天到晚、都在考虑着性交的事
+	CASE IS >= ランク阈值:ランク_その他:ランク_B
+		PRINTFORML 沈溺在性交的快感之中
+	CASE IS >= ランク阈值:ランク_その他:ランク_C
+		PRINTFORML 接受了性交的快感
+ENDSELECT
+
+;-------------------------------------------------
+;百合
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_22(对象, 数值)
+#DIM 对象
+#DIM 数值
+SIF IS_MALE(对象)
+	RETURN 0
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 非常了解女体的滋味
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 积极的考虑着和交往交合
+	CASE IS >= ランク阈值:ランク_その他:ランク_B
+		PRINTFORML 沈溺在于同性的交往之中
+	CASE IS >= ランク阈值:ランク_その他:ランク_C
+		PRINTFORML 接受了同性之间的行为
+ENDSELECT
+
+;-------------------------------------------------
+;ＢＬ
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_23(对象, 数值)
+#DIM 对象
+#DIM 数值
+SIF IS_FEMALE(对象)
+	RETURN 0
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 非常了解男体的滋味
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 积极的考虑着和交往交合
+	CASE IS >= ランク阈值:ランク_その他:ランク_B
+		PRINTFORML 沈溺在于同性的交往之中
+	CASE IS >= ランク阈值:ランク_その他:ランク_C
+		PRINTFORML 接受了同性之间的行为
+ENDSELECT
+
+;-------------------------------------------------
+;露出
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_24(对象, 数值)
+#DIM 对象
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 被看到痴态时能感到无上的快感
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 积极的考虑着让他人欣赏自己的痴态
+	CASE IS >= ランク阈值:ランク_その他:ランク_B
+		PRINTFORML 沈溺在暴露自己的痴态的快感中
+	CASE IS >= ランク阈值:ランク_その他:ランク_C
+		PRINTFORML 接受了露出的快感
+ENDSELECT
+
+;-------------------------------------------------
+;自慰
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_25(对象, 数值)
+#DIM 对象
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 不时常自慰就活不下去了
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 不自慰的话就无法平静下来
+	CASE IS >= ランク阈值:ランク_その他:ランク_B
+		PRINTFORML 沈溺在自慰的快感中
+	CASE IS >= ランク阈值:ランク_その他:ランク_C
+		PRINTFORML 接受了自慰的快感
+ENDSELECT
+
+
+;-------------------------------------------------
+;精爱
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_26(对象, 数值)
+#DIM 对象
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 没有精液就无法生存下去了
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 完美的精液中毒
+	CASE IS >= ランク阈值:ランク_その他:ランク_B
+		PRINTFORML 沈溺在精液带来的快感中
+	CASE IS >= ランク阈值:ランク_その他:ランク_C
+		PRINTFORML 没有抵抗精液了
+ENDSELECT
+
+;-------------------------------------------------
+;射精
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_27(对象, 数值)
+#DIM 对象
+#DIM 数值
+SIF !HAS_PENIS(对象)
+	RETURN 
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 脑海中全是射精的快感、无时无刻都在考虑着发泄射精的欲望
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 射精时能感到无上的快感
+	CASE IS >= ランク阈值:ランク_その他:ランク_B
+		PRINTFORML 沈溺在射精的快感中
+	CASE IS >= ランク阈值:ランク_その他:ランク_C
+		PRINTFORML 接受了射精的快感
+ENDSELECT
+
+;-------------------------------------------------
+;喷乳
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_28(对象, 数值)
+#DIM 对象
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 乳房就像是坏掉的水龙头一样一直流着母乳
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 拥有充足奶水的乳房、稍微刺激就会流出母乳
+	CASE IS >= ランク阈值:ランク_その他:ランク_B
+		PRINTFORML 沈溺在分泌母乳的快感中
+	CASE IS >= ランク阈值:ランク_その他:ランク_C
+		PRINTFORML 接受了分泌母乳的快感
+ENDSELECT
+
+;-------------------------------------------------
+;排泄
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_29(对象, 数值)
+#DIM 对象
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 排泄行为和性行为同义
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 积极的考虑着进行排泄行为
+	CASE IS >= ランク阈值:ランク_その他:ランク_B
+		PRINTFORML 沈溺在排泄带来的快感中
+	CASE IS >= ランク阈值:ランク_その他:ランク_C
+		PRINTFORML 接受了排泄行为
+ENDSELECT
+
+;-------------------------------------------------
+;触手
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_30(对象, 数值)
+#DIM 对象
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 没有触手就无法生存下去了
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 比起人来说更优先考虑与触手交合
+	CASE IS >= ランク阈值:ランク_その他:ランク_B
+		PRINTFORML 沈溺在触手带来的快感中
+	CASE IS >= ランク阈值:ランク_その他:ランク_C
+		PRINTFORML 接受了触手
+ENDSELECT
+
+;-------------------------------------------------
+;出产
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_31(对象, 数值)
+#DIM 对象
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 认真的考虑着自己要不要成为只为了孕育孩子进行生产的存在
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 肚子里没有孩子的话就无法平静
+	CASE IS >= ランク阈值:ランク_その他:ランク_B
+		PRINTFORML 沈溺在出产带来的快感中
+	CASE IS >= ランク阈值:ランク_その他:ランク_C
+		PRINTFORML 接受了孕育孩子进行生产
+ENDSELECT
+
+;-------------------------------------------------
+;被虐
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_33(对象, 数值)
+#DIM 对象
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 没有疼痛就无法生存下去了
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 积极的考虑着如何受到更多的惩罚
+	CASE IS >= ランク阈值:ランク_その他:ランク_B
+		PRINTFORML 沈溺在疼痛带来的快感中
+	CASE IS >= ランク阈值:ランク_その他:ランク_C
+		PRINTFORML 接受了疼痛
+ENDSELECT
+
+;-------------------------------------------------
+;加虐
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_34(对象, 数值)
+#DIM 对象
+#DIM 数值
+SELECTCASE 数值
+	CASE IS >= ランク阈值:ランク_その他:ランク_S
+		PRINTFORML 虐待别人的时候才能感到活着的喜悦
+	CASE IS >= ランク阈值:ランク_その他:ランク_A
+		PRINTFORML 积极的考虑着给予他人更多的惩罚
+	CASE IS >= ランク阈值:ランク_その他:ランク_B
+		PRINTFORML 觉醒了调教虐待他人的快感
+	CASE IS >= ランク阈值:ランク_その他:ランク_C
+		PRINTFORML 接受了被人施虐
+ENDSELECT
+
+;-------------------------------------------------
+;性的嗜好
+;-------------------------------------------------
+@SHOW_INFO_SEXUAL_PREFERENCE_DESCRIPTION(对象)
+#DIM 对象
+
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_爱抚したい)
+	PRINTFORML 想要爱抚他人
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_奉仕したい)
+	PRINTFORML 想要奉仕他人
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_性交したい)
+	PRINTFORML 想要上他人
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_道具を使いたい)
+	PRINTFORML 想要用性玩具责弄他人
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_虐げたい)
+	PRINTFORML 想要虐待他人
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_辱めたい)
+	PRINTFORML 想要侮辱他人
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_触手で犯したい)
+	PRINTFORML 想要用触手侵犯他人
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_爱抚されたい)
+	PRINTFORML 想要被他人爱抚
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_奉仕されたい)
+	PRINTFORML 想要被他人奉仕
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_性交されたい)
+	PRINTFORML 想要被他人上
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_道具を使われたい)
+	PRINTFORML 想要被他人用性玩具责弄
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_虐げられたい)
+	PRINTFORML 想要被他人虐待
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_辱められたい)
+	PRINTFORML 想要被他人侮辱
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_触手で犯されたい)
+	PRINTFORML 想要被他人用触手侵犯
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_缚られたい)
+	PRINTFORML 内心隐藏着想要被绑起来侵犯的愿望
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_兽と交わりたい)
+	PRINTFORML 内心隐藏着和野兽交合的愿望
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_露出したい)
+	PRINTFORML 内心隐藏着想把自己的肉体暴露在众人眼中的愿望
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_催眠をかけられたい)
+	PRINTFORML 内心隐藏着想被催眠、成为他人的人偶的愿望
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_春を卖りたい)
+	PRINTFORML 内心隐藏着想卖身给不认识的对象的愿望
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_撮影されたい)
+	PRINTFORML 内心隐藏着想被拍摄自己的痴态的愿望
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_污されたい)
+	PRINTFORML 内心隐藏着想要被排泄物弄脏的愿望
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_调教されたい)
+	PRINTFORML 内心隐藏着想要被性调教的愿望
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_轮奸されたい)
+	PRINTFORML 内心隐藏着想要被无数人轮奸的愿望
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_妊娠したい)
+	PRINTFORML 内心隐藏着想要怀上他人的后代的愿望
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_近亲相奸したい)
+	PRINTFORML 内心隐藏着想要和亲属交合的愿望
+SIF GETBIT(SEXUAL_PREFERENCE:对象:0, 性的嗜好_同性と交わりたい)
+	PRINTFORML 内心隐藏着想要和同性交合的愿望

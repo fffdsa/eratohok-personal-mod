@@ -1,0 +1,38 @@
+﻿;-------------------------------------------------
+; 外交・要求附属：把对方设为保护国（宗主＝我方），永久
+; 走接受度判定（同从属劝告），失败会被拒绝
+;-------------------------------------------------
+
+@外交_要求附属(对方)
+#DIM 对方
+#DIM 我
+#DIM 君主
+
+我 = CFLAG:MASTER:所属
+IF COUNTRY_Protectorate:(对方) >= 1
+	PRINTFORMW 对方已经是附属国
+	RETURN 0
+ENDIF
+君主 = GET_COUNTRY_BOSS(对方)
+;接受度判定依赖这些临时统计表
+CALL TMP_CREATE_COUNTRY_NEIBORING_MAP
+CALL TMP_CREATE_SUM_ECONOMY_MAP
+CALL TMP_CREATE_SUM_SOLDIER_MAP
+CALL TMP_CREATE_POLITICS_POWER_MAP
+PRINTFORML %ANAME(MASTER)%要求%ANAME(君主)%成为我国的附属国（保护国）……
+IF DIPLOMACY_REQUEST_CHECK(我, 对方, 300, 0, 1)
+	PRINTFORMW %ANAME(君主)%接受了我国的附属要求
+	CALL SET_VASSAL(我, 对方, 6, -1)
+	IF RESULT == 0
+		PRINTFORMW 附属化失败（类型或归属校验未通过）
+		RETURN 0
+	ENDIF
+	CALL DIPLO_SYNC_VASSAL_ALL
+	DIPLOMACY_HATE:我 += 3
+	PRINTFORMW %ANAME(君主)% 成为了我国的保护国
+	RETURN 1
+ELSE
+	PRINTFORMW %ANAME(君主)%拒绝了我国的附属要求……
+	DIPLOMACY_HATE:我 += 1
+	RETURN 0
+ENDIF

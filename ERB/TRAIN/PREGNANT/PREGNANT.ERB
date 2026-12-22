@@ -1,0 +1,1715 @@
+﻿;妊娠关连のイベント
+
+;---------------------------------------------------------
+;ARG:0番のキャラの妊娠チェック
+;---------------------------------------------------------
+@CHECK_PREGNANT(ARG:0)
+;性别的に膣がない场合は特殊な药を使わないと妊娠しない
+SIF !HAS_VAGINA(ARG:0)
+	RETURN
+
+;中出し量の计算　妊娠确率に使用。
+LOCAL:2 = 0
+FOR LOCAL:0, 0, WOMB_RECORD_MAX
+	SIF WOMB_SPERM_ID:(ARG:0):LOCAL == 0
+		CONTINUE
+	IF IS_ANIMAL_SPERM(WOMB_SPERM_ID:(ARG:0):LOCAL)
+		LOCAL:2 += WOMB_SPERM_AMOUNT:(ARG:0):LOCAL / 5
+	ELSE
+		LOCAL:2 += WOMB_SPERM_AMOUNT:(ARG:0):LOCAL
+	ENDIF
+NEXT
+
+SIF IS_SP_CHARA(ARG:0)
+	RETURN
+
+SIF CFLAG:(ARG:0):行动不能状态 == 行动不能_子供
+	RETURN
+
+;既に妊娠状态なら判定スキップ
+IF CFLAG:(ARG:0):妊娠期间 >= 1
+	RETURN
+ENDIF
+
+SIF CFLAG:(ARG:0):避妊药残ターン
+	RETURN
+
+;コンフィグによる妊娠抑制があれば戻る
+IF CONFIG:1 == 1
+	RETURN
+ENDIF
+
+;膣内射精量が0以下なら妊娠判定に入らない
+SIF LOCAL:2 <= 0
+	RETURN
+
+;母亲没有可继承种族（纯蓬莱人/人偶/机器人/埴轮）则不怀孕
+SIF 可继承种族数(ARG:0) <= 0
+	RETURN
+
+;中出し量が1以上の场合
+
+;妊娠判定に使う乱数の基本最大值
+LOCAL:5 = 1000
+
+;孕みたがり所持だと极めて孕みやすい
+IF GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_孕みたがり)
+	IF CFLAG:(ARG:0):排卵诱发剂
+		LOCAL:5 /= 10
+	ELSE
+		LOCAL:5 /= 5
+	ENDIF
+;兽变化中は确率上升
+ELSEIF TALENT:(ARG:0):动物耳 || TALENT:(ARG:0):尾巴
+	;排卵诱发剂使用中は确率上升
+	IF CFLAG:(ARG:0):排卵诱发剂
+		LOCAL:5 /= 20
+	ELSE
+		LOCAL:5 /= 8
+	ENDIF
+;排卵诱发剂使用中は确率上升
+ELSEIF CFLAG:(ARG:0):排卵诱发剂
+	LOCAL:5 /= 6
+ENDIF
+
+;危险日なら倍率ドン
+SIF IS_OVULATION(ARG:0)
+	LOCAL:5 /= 2
+
+;良质母胎だとさらにドドン
+SIF GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_良质母胎)
+	LOCAL:5 /= 2
+
+;★デバッグ用(100%妊娠)
+;LOCAL:5 = 1
+IF CONFIG:557
+	CALL PRINT_IMAGE_ANIMATION("implant",0,7,3,1)
+	CALL PRINT_IMAGE_ANIMATION("implant",0,3,1,0)
+	CALL PRINT_IMAGE("implant2")
+ENDIF
+;怀孕几率乘数（交流设定「怀孕几率乘数」CONFIG:19）：0=原来的100％ 1=原来的10％ 2=原来的30％ 3=原来的50％ 4=原来的200％ 5=内射必定怀孕
+LOCAL:7 = 0
+IF CONFIG:19 == 5
+	;内射必定怀孕，跳过随机判定
+	LOCAL:7 = 1
+ELSE
+	SELECTCASE CONFIG:19
+		CASE 1
+			LOCAL:6 = 10
+		CASE 2
+			LOCAL:6 = 30
+		CASE 3
+			LOCAL:6 = 50
+		CASE 4
+			LOCAL:6 = 200
+		CASEELSE
+			LOCAL:6 = 100
+		ENDSELECT
+		;角色加成：妊娠补正乘在几率乘数上（值键=百分点，百分比键=万分比）
+		LOCAL:6 = CALC_CHARA_BONUS(ARG:0, LOCAL:6, 角色加成_数值_妊娠补正_值, 角色加成_数值_妊娠补正_百分比)
+		;种族系数：妖怪100 / 人类120 / 灵体80
+		LOCAL:6 = LOCAL:6 * 怀孕系数(ARG:0) / 100
+		SIF RAND:(LOCAL:5) * 100 < SQRT(LOCAL:2 * 100 + 300) * LOCAL:6
+			LOCAL:7 = 1
+ENDIF
+
+IF LOCAL:7
+	;谁の子供かを判定
+	LOCAL:3 = RAND:(LOCAL:2)
+	FOR LOCAL:0, 0, WOMB_RECORD_MAX
+		SIF WOMB_SPERM_ID:(ARG:0):(LOCAL:0) == 0
+			CONTINUE
+		LOCAL:3 -= WOMB_SPERM_AMOUNT:(ARG:0):(LOCAL:0)
+		IF LOCAL:3 <= 0
+			;妊娠期间を1に设定
+			;出来た子供の父亲を种付け履历から予测して记录する
+			;いろんな人から种を受けてたらだれが亲だかわからなくなったりする处理をする
+			CALL RECORD_FATHER_FROM_CREAMPIE_HISTORY(ARG:0)
+			;妊娠发觉
+			CALL DETECT_PREGNANCY(ARG:0)
+			IF CONFIG:557
+				CALL PRINT_IMAGE_ANIMATION("implant",0,12,5,0)
+				CALL PRINT_IMAGE("implant11")
+			ENDIF
+
+			BREAK
+		ENDIF
+	NEXT
+ENDIF
+
+
+;---------------------------------------------------------
+;妊娠关系のメッセージを表示するかどうか ARG:0=妊娠したキャラの番号
+;※关系判定は GET_RELATION が都度导出する
+;---------------------------------------------------------
+@IS_PREGNANT_MSG(ARG:0)
+#FUNCTION
+;观战モードでなく、捕虏ないし放浪中の场合、主人公以外は分からない
+SIF (CFLAG:MASTER:捕虏先 != 0 || CFLAG:MASTER:所属 == 0) && !FLAG:观战モード && ARG:0 != MASTER
+	RETURNF 0
+RETURNF 1
+
+;---------------------------------------------------------
+;ターンエンド时に行う妊娠出产关连の处理
+;---------------------------------------------------------
+@TURNEND_PREGNANT_CHECK
+#DIM 仕官させないフラグ
+;外交上限用计数器
+CALL TMP_REFRESH_TREATY_COUNT
+;母亲のチェックをする
+FOR LOCAL:0, 0, CHARANUM
+	;死亡したキャラ、未登场のキャラは处理しない
+	IF CFLAG:(LOCAL:0):特殊状态 == 特殊状态_死亡
+		CONTINUE
+	ELSEIF !IS_APPEAR(LOCAL:0)
+		CONTINUE
+	ENDIF
+	CALL TURNEND_PREGNANT_CHECK_MOTHER(LOCAL:0)
+NEXT
+
+;子供の处理をする
+FOR LOCAL:0, 0, CHARANUM
+	;死亡したキャラは处理しない
+	IF CFLAG:(LOCAL:0):特殊状态 == 特殊状态_死亡
+		CONTINUE
+	ENDIF
+	CALL TURNEND_PREGNANT_CHECK_CHILD(LOCAL:0)
+NEXT
+
+;---------------------------------------------------------
+;ターンエンド时に行う妊娠出产关连の处理の母亲系の处理
+;---------------------------------------------------------
+@TURNEND_PREGNANT_CHECK_MOTHER(ARG:0)
+
+CALL UPDATE_CREAMPIE_HISTORY(ARG:0)
+
+;出产后
+IF CFLAG:(ARG:0):育儿期间 >= 1
+	;出产后期间を进める
+	CFLAG:(ARG:0):育儿期间 ++
+
+	;育儿对象のキャラ番号を取得
+	LOCAL:5 = ID_TO_CHARA(CFLAG:(ARG:0):育儿对象)
+
+	;育儿中かつ母亲が主人公以外で所属が同じ、捕虏でないなら自动で育てる
+	SIF LOCAL:5 >= 0 && ARG:0 != MASTER && CFLAG:(ARG:0):所属 == CFLAG:(LOCAL:5):所属 && !CFLAG:(LOCAL:5):捕虏先 && !CFLAG:(LOCAL:5):行动济み && !CFLAG:(ARG:0):捕虏先
+		CALL MOTHER_AUTO_REARING(ARG:0, LOCAL:5, CFLAG:(ARG:0):育儿期间)
+
+	;出产后期间が8に达した
+	IF CFLAG:(ARG:0):育儿期间 >= 7
+		;出产后の各种初期化处理
+		CALL RESET_MOTHER_STATE(ARG:0, 1)
+	ENDIF
+ENDIF
+
+;妊娠していない
+IF TALENT:(ARG:0):妊娠 == 0
+	CALL UPDATE_CREAMPIE_HISTORY(ARG:0)
+	CALL CHECK_PREGNANT(ARG:0)
+;妊娠中
+ELSE
+	;妊娠7期目
+	IF CFLAG:(ARG:0):妊娠期间 >= (GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_良质母胎) ? 3 # 7)
+		;7期で出产する
+		CALL BIRTH_CHILD(ARG:0)
+		RETURN 1
+	;妊娠5期目
+	ELSEIF CFLAG:(ARG:0):妊娠期间 >=  (GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_良质母胎) ? 2 # 5) && CFLAG:(ARG:0):行动不能状态 != 行动不能_临月
+		;4期たったら临月となり通常の活动ができなくなる
+		IF IS_PREGNANT_MSG(ARG:0)
+			CALL KOJO_EVENT(ARG:0, 41)
+			SIF CFLAG:(ARG:0):行动不能状态 == 行动不能_育儿
+				CALL KOJO_EVENT(ID_TO_CHARA(CFLAG:(ARG:0):育儿对象), 46)
+			CALL SINGLE_EMPTY_LINE()
+		ENDIF
+
+		;临月状态に设定
+		CFLAG:(ARG:0):行动不能状态 = 行动不能_临月
+	ENDIF
+	;妊娠期间を进める
+	CFLAG:(ARG:0):妊娠期间 ++
+ENDIF
+
+
+;---------------------------------------------------------
+;妊娠が发觉したときの处理をまとめる关数
+;---------------------------------------------------------
+@DETECT_PREGNANCY(ARG:0)
+#DIM BUSTSIZE
+TALENT:(ARG:0):妊娠 = 1
+CFLAG:(ARG:0):妊娠期间 = 1
+CALL CLEAR_CREAMPIE_HISTORY(ARG:0)
+
+IF IS_PREGNANT_MSG(ARG:0)
+	IF ARG:0 == MASTER
+		PRINTFORML %ANAME(ARG:0)%感觉身体有些异常…
+		;TranslatedMark %ANAME(ARG:0)%は体の变调を感じた…
+	ELSE
+		PRINTFORML %ANAME(ARG:0)%的样子有些奇怪…
+		;TranslatedMark %ANAME(ARG:0)%の样子がおかしい…
+	ENDIF
+	PRINTFORM 好像%ANAME(ARG:0)%怀上了
+	;TranslatedMark どうやら%ANAME(ARG:0)%は
+	IF GET_SPERM_NAME(CFLAG:(ARG:0):子の父亲) != "不明"
+		CALL COLOR_PRINT(GET_SPERM_NAME(CFLAG:(ARG:0):子の父亲), カラー_注意, "的")
+		;TranslatedMark GET_SPERM_NAME(CFLAG:(ARG:0):子の父亲), カラー_注意, "の"
+	ELSE
+		CALL COLOR_PRINT("不知道名字的某人", カラー_注意, "的")
+		;TranslatedMark "名も知れぬ谁か", カラー_注意, "の"
+	ENDIF
+	PRINTFORML 的孩子的样子
+	;TranslatedMark 子供を身篭った样だ
+	SETCOLOR カラー_注意
+	PRINTFORMW %ANAME(ARG:0)%[妊娠]了
+	;TranslatedMark %ANAME(ARG:0)%は[妊娠]しました
+	RESETCOLOR
+ENDIF
+
+;体调が变化して母乳が出だす
+IF !TALENT:(ARG:0):母乳体质
+	IF IS_PREGNANT_MSG(ARG:0)
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(ARG:0)%的胸部开始流出了母乳
+		;TranslatedMark %ANAME(ARG:0)%の胸から母乳が出るようになりました
+		RESETCOLOR
+	ENDIF
+	TALENT:(ARG:0):母乳体质 = 1
+	;妊娠による一时的な母乳体质のフラグ
+	CFLAG:(ARG:0):一时的母乳体质 = 1
+ENDIF
+
+;女性が妊娠したときすでに妊娠で胸が大きくなっている场合、あるいはもう大きくならない场合を除き胸が大きくなる
+IF IS_FEMALE(ARG:0) && GET_BUSTSIZE(ARG:0) != 2 && CFLAG:(ARG:0):妊娠时バストサイズ增加 == 0
+	BUSTSIZE = GET_BUSTSIZE(ARG:0)
+	CFLAG:(ARG:0):妊娠时バストサイズ增加 = 1
+	IF IS_PREGNANT_MSG(ARG:0) && BUSTSIZE < 2
+		SETCOLOR カラー_注意
+		PRINTFORMW 妊娠状态的%ANAME(ARG:0)%的胸部变大了一个尺寸
+		;TranslatedMark 妊娠により%ANAME(ARG:0)%の胸のサイズが一段阶大きくなりました
+		RESETCOLOR
+	ENDIF
+	SIF BUSTSIZE != 2
+		CALL SET_BUSTSIZE(ARG:0, BUSTSIZE + 1)
+ENDIF
+
+
+IF IS_PREGNANT_MSG(ARG:0)
+	CALL KOJO_EVENT(ARG:0, 40)
+	;育儿中に妊娠したら子供がそれにリアクションをするイベントを插し込む
+	SIF CFLAG:(ARG:0):行动不能状态 == 行动不能_育儿 && ID_TO_CHARA(CFLAG:(ARG:0):育儿对象) > 0 && CFLAG:(ID_TO_CHARA(CFLAG:(ARG:0):育儿对象)):所属 == CFLAG:(ARG:0):所属
+		CALL KOJO_EVENT(ID_TO_CHARA(CFLAG:(ARG:0):育儿对象), 45)
+ENDIF
+
+;あなた以外は状况によって崩坏する场合がある
+IF ARG:0 != MASTER
+	;父亲不明で出产がLv2以下なら崩坏值が增加
+	IF CFLAG:(ARG:0):子の父亲 == 0 && ABL:(ARG:0):出产 <= 2
+		IF CFLAG:(ARG:0):捕虏先 == CFLAG:MASTER:所属
+			CALL CHARA_ADD_COLLAPSE((ARG:0), 1200)
+			CALL TALENT_CHECK(ARG:0)
+		ELSE
+			CALL CHARA_ADD_COLLAPSE((ARG:0), 600)
+			CALL TALENT_CHECK(ARG:0)
+		ENDIF
+	;父亲が主人公、出产がLv2以下、捕虏调教、[恋慕][服从][亲友][恋人][烙印]なしなら崩坏值が增加
+	ELSEIF CFLAG:(ARG:0):子の父亲 == GET_ID(MASTER) && ABL:(ARG:0):出产 <= 2 && CFLAG:(ARG:0):捕虏先 >= 1 && CFLAG:(ARG:0):捕虏先 == CFLAG:MASTER:所属
+		IF !TALENT:(ARG:0):恋慕 && !TALENT:(ARG:0):服从 && !TALENT:(ARG:0):亲友 && !TALENT:(ARG:0):恋人 && !TALENT:(ARG:0):烙印
+			CALL CHARA_ADD_COLLAPSE((ARG:0), 1200)
+			CALL TALENT_CHECK(ARG:0)
+		ENDIF
+	ENDIF
+ENDIF
+
+EXP:(ARG:0):妊娠经验 ++
+
+SIF ID_TO_CHARA(CFLAG:(ARG:0):子の父亲) != -1
+	EXP:(ID_TO_CHARA(CFLAG:(ARG:0):子の父亲) ):授孕经验 ++
+
+SIF IS_PREGNANT_MSG(ARG:0)
+	CALL SINGLE_EMPTY_LINE()
+
+;---------------------------------------------------------
+;中だし履历から父亲を取得して记录する关数
+;父亲候补が复数いたり子供と母亲で记录の方法が别なことを吸收する
+;---------------------------------------------------------
+@RECORD_FATHER_FROM_CREAMPIE_HISTORY(ARG:0)
+#DIM FATHER_CANDIDATE
+;父亲候补のIDを取得する
+;复数候补がいる场合0が归ってくることに留意
+FATHER_CANDIDATE = GET_FATHER_CANDIDATE_FROM_CREAMPIE_HISTORY(ARG:0)
+
+;子供の父亲の记录と母亲の父亲の记录でルールが违うのを吸收する处理
+;子供の父亲には个人名だけが入るのに对し、母亲の相手は种族、グループなどでも父亲として记录される
+;复数の父亲候补がいる场合
+IF FATHER_CANDIDATE == 0
+	;父亲不明にする
+	CFLAG:(ARG:0):子の父亲 = 0
+	;父亲の记录をつける(父亲不明)
+	CALL REFRESH_PREGNANT_RECORD(ARG:0, 0)
+;父亲候补が特定のキャラ
+ELSE
+	;父亲のIDを记录
+	CFLAG:(ARG:0):子の父亲 = FATHER_CANDIDATE
+	;父亲の记录をつける
+	CALL REFRESH_PREGNANT_RECORD(ARG:0, FATHER_CANDIDATE)
+	;特殊精液なら、里子フラグをたてる
+	;SIF FATHER_CANDIDATE < 0
+	;	CFLAG:(ARG:0):里子フラグ = 1
+ENDIF
+
+;---------------------------------------------------------
+;子供を出产する处理を行う关数
+;---------------------------------------------------------
+@BIRTH_CHILD(ARG:0)
+#DIM 仕官させないフラグ
+#DIM 子供
+
+IF IS_CONFISCATE_CHILD(ARG:0)
+	SETCOLOR カラー_注意
+	PRINTFORMW %ANAME(ARG:0)%的孩子快要出生了
+	;TranslatedMark そろそろ%ANAME(ARG:0)%の子供が产まれそうです
+	RESETCOLOR
+	PRINTFORMW %ANAME(ARG:0)%平安的结束了分娩
+	;TranslatedMark %ANAME(ARG:0)%は无事に出产を终えました
+	PRINTFORMW 刚生出来的孩子直接被没收了……
+	;TranslatedMark 生まれた子供は没收されてしまったようだ……
+	仕官させないフラグ = 1
+ELSE
+	;普通の时の处理は长いから切りだし
+	;仕官させない场合は-1、そうでないなら子供の番号が归る
+	CALL NORMAL_BIRTH_CHILD(ARG:0)
+	IF RESULT == -1
+		仕官させないフラグ = 1
+	ELSE
+		仕官させないフラグ = 0
+		子供 = RESULT
+	ENDIF
+ENDIF
+;出产时の状态に合わせた共通处理
+IF 仕官させないフラグ
+	;仕官させないとき
+	;仕官させないときは妊娠休暇终了
+	CFLAG:(ARG:0):行动不能状态 = 0
+	;育儿をしないなら休暇终了
+	;バストサイズと母乳体质を戻す
+	CFLAG:(ARG:0):行动不能状态 = 0
+	CFLAG:(ARG:0):妊娠期间 = 0
+	CFLAG:(ARG:0):子の父亲 = 0
+	TALENT:(ARG:0):妊娠 = 0
+	CALL MOTHER_SHRINK_BUSTSIZE(ARG:0)
+	CALL MOTHER_STOP_MILKING(ARG:0)
+ELSE
+	;士官させるとき
+	;捕虏でないなら育儿状态に设定
+	IF CFLAG:(ARG:0):捕虏先 == 0
+		;育儿をするなら育儿休暇
+		CFLAG:(ARG:0):行动不能状态 = 行动不能_育儿
+		CFLAG:(ARG:0):育儿对象 = GET_ID(子供)
+	ELSE
+		;捕虏の场合育儿できない
+		CFLAG:(ARG:0):行动不能状态 = 0
+		CFLAG:(ARG:0):妊娠期间 = 0
+		CFLAG:(ARG:0):子の父亲 = 0
+		TALENT:(ARG:0):妊娠 = 0
+		CALL MOTHER_SHRINK_BUSTSIZE(ARG:0)
+		CALL MOTHER_STOP_MILKING(ARG:0)
+	ENDIF
+	;子供を被育儿状态に设定
+	CFLAG:子供:行动不能状态 = 行动不能_子供
+ENDIF
+
+;∨缔まりがゆるくなる
+;扩张经验付かないのかって？　ホルモンやら何やらの效果でおにくの柔软性上がってただけだからノーカンノーカン
+LOCAL = MAX(TALENT:(ARG:0):Ｖ紧致度 / 5, 1)
+CALL TIGHTNESS_DECREASE_V(ARG:0, (RAND:LOCAL + RAND:LOCAL + RAND:LOCAL) / 3)
+
+EXP:(ARG:0):出产经验 += 1
+EXP:(ARG:0):出产经验值 += 1
+CALL TRAIN_AUTO_ABLUP(ARG:0, 1)
+
+SIF !仕官させないフラグ
+	CFLAG:(ARG:0):育儿期间 = 1
+
+;性知识がLv0ならLv1になる
+IF ABL:(ARG:0):性知识 == 0
+	ABL:(ARG:0):性知识 = 1
+	IF IS_PREGNANT_MSG(ARG:0)
+		PRINTFORML %ANAME(ARG:0)%通过分娩获得了最低限度的性知识
+		;TranslatedMark %ANAME(ARG:0)%は出产を通して最低限の性知识を身につけたようです
+		SETCOLOR カラー_オレンジ
+		PRINTFORML %ANAME(ARG:0)%的性知识提高了(Lv{ABL:(ARG:0):性知识})
+		;TranslatedMark %ANAME(ARG:0)%の性知识が上升しました(Lv{ABL:(ARG:0):性知识})
+		RESETCOLOR
+	ENDIF
+ENDIF
+;妊娠关系のフラグをクリア
+CFLAG:(ARG:0):妊娠期间 = 0
+CFLAG:(ARG:0):子の父亲 = 0
+TALENT:(ARG:0):妊娠 = 0
+
+SIF IS_PREGNANT_MSG(ARG:0)
+	CALL SINGLE_EMPTY_LINE()
+
+CALL CLEAR_CREAMPIE_HISTORY(ARG:0)
+
+;---------------------------------------------------------
+;通常の子供出产处理を行う
+;子供の生成に关系することや子供が仕官するかに影响するものだけをここに书き、そうでないならこの关数の亲の方で共通部分として处理することを意图して分けた
+;RESULT CASE
+	;-1:子供仕官しない
+	;else:仕官する
+;---------------------------------------------------------
+@NORMAL_BIRTH_CHILD(MOTHER)
+#DIM MOTHER
+#DIM CHILD
+#DIM FATHER
+#DIM 变更可能, 5
+;里子フラグが立っていたら、里子に出したことにする
+IF IS_FOSTER_CHILD(MOTHER)
+	IF IS_PREGNANT_MSG(MOTHER)
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(MOTHER)%就快要分娩了
+		;TranslatedMark %ANAME(MOTHER)%が产气づいたようです
+		PRINTFORMW 生下来的孩子、被%ANAME(MOTHER)%寄养在了外面……
+		;TranslatedMark 生まれた子供を、%ANAME(MOTHER)%は里子に出しました……
+		CALL SINGLE_EMPTY_LINE()
+		RESETCOLOR
+		RETURN -1
+	ELSE
+		RETURN -1
+	ENDIF
+ENDIF
+
+;子供を生成
+CALL CREATE_CHILD(MOTHER)
+CHILD = RESULT
+
+IF RESULT == -1
+	IF IS_PREGNANT_MSG(MOTHER)
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(MOTHER)%就快要分娩了
+		;TranslatedMark %ANAME(MOTHER)%が产气づいたようです
+		PRINTFORMW 生下来的孩子、被%ANAME(MOTHER)%寄养在了外面……
+		;TranslatedMark 生まれた子供を、%ANAME(MOTHER)%は里子に出しました……
+		RESETCOLOR
+		CALL SINGLE_EMPTY_LINE()
+		RETURN -1
+	ELSE
+		RETURN -1
+	ENDIF
+ENDIF
+
+;捕虏の场合
+IF CFLAG:MOTHER:捕虏先 >= 1
+	;子の所属を母亲が囚われている势力にする
+	CALL CHANGE_COUNTRY(CHILD, CFLAG:MOTHER:捕虏先, 1)
+ELSE
+	;子の所属を母亲と同じにする
+	CALL CHANGE_COUNTRY(CHILD, CFLAG:MOTHER:所属, 1)
+ENDIF
+
+IF IS_PREGNANT_MSG(MOTHER)
+	;父亲のキャラ番号を取得
+	FATHER = ID_TO_CHARA(CFLAG:MOTHER:子の父亲)
+
+	IF MOTHER == MASTER
+		SETCOLOR カラー_注意
+		PRINTFORMW 孩子就快要出生了
+		;TranslatedMark そろそろ子供が产まれそうです
+		RESETCOLOR
+
+		;父亲が同一势力にいれば出产に立ち会う际の口上を表示
+		IF FATHER >= 0 && CFLAG:FATHER:捕虏先 == 0 && CFLAG:FATHER:所属 >= 1 && CFLAG:FATHER:特殊状态 == 0 && ((CFLAG:MASTER:捕虏先 == 0 && CFLAG:FATHER:所属 == CFLAG:MASTER:所属) || (CFLAG:MASTER:捕虏先 >= 1 && CFLAG:MASTER:捕虏先 == CFLAG:FATHER:所属))
+			CALL KOJO_EVENT(FATHER, 43)
+		ELSE
+			PRINTFORMW %ANAME(MOTHER)%平安的结束了分娩
+			;TranslatedMark %ANAME(MOTHER)%は无事に出产を终えました
+		ENDIF
+	ELSE
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(MOTHER)%就快要分娩了
+		;TranslatedMark %ANAME(MOTHER)%が产气づいたようです
+		RESETCOLOR
+
+		;口上の表示
+		CALL KOJO_EVENT(MOTHER, 42)
+	ENDIF
+
+	CALL VIRGIN_COMMON(MOTHER, "出产")
+
+	IF IS_MALE(CHILD)
+		PRINTFORMW 是个健康的男孩子
+		;TranslatedMark 元气な男の子です
+	ELSE
+		PRINTFORMW 是个健康的女孩子
+		;TranslatedMark 元气な女の子です
+	ENDIF
+	IF !FLAG:观战モード && (CFLAG:MASTER:所属 == CFLAG:MOTHER:所属 || CFLAG:MASTER:所属 == CFLAG:MOTHER:捕虏先)
+		IF CONFIG:16 == 1
+			GOTO AUTO_RECRUIT
+		ELSEIF CONFIG:16 == 2
+			GOTO AUTO_CANCEL
+		ENDIF
+		;观战でない
+		FLAG:能力表示モード = 0
+		CALL SHOW_INFO_WITH_UI(CHILD, 0, 0)
+		CALL SINGLE_DRAWLINE
+
+		;(从属国パッチ)捕虏が产んだ子供の处理
+		IF CFLAG:MASTER:所属 == CFLAG:MOTHER:捕虏先
+			PRINTFORML 这孩子是俘虏生的孩子
+			;TranslatedMark この子は捕虏が产んだ子供です
+			PRINTFORMW 和他的亲人一样投入狱中吗？
+			;TranslatedMark 亲と同样に投狱しますか？
+			CALL ASK_YN("投狱", "不投狱")
+			;TranslatedMark "投狱する", "投狱しない"
+			IF RESULT == 0
+				; CFLAG:CHILD:捕虏先 = CFLAG:MASTER:所属
+				CALL CAPTURE(CHILD,CFLAG:MASTER:所属)
+				子供捕虏:CHILD:0 = 1
+				PRINTFORMW 被关进了监狱
+				;TranslatedMark 投狱しました
+				PRINTFORML 要自己取名么？
+				;TranslatedMark 自分で名前を付けますか？
+				CALL ASK_YN("手动命名", "随机命名")
+				;TranslatedMark "手动で命名", "ランダムに命名"
+				IF RESULT == 0
+					;手动での命名处理
+					CALL INPUT_CHILD_NAME(CHILD)
+					;出生时不选教育机关:学校/触手/调教/洗脑 已作课程 1-4,在据点「教育」页排课
+					;CALL SET_BIRTH_CHILD_SCHOOL(CHILD)
+					RETURN CHILD
+				ELSE
+					;ランダムに命名
+					CALL RANDOM_CHILD_NAMING(CHILD)
+					PRINTFORMW 这个孩子的姓名就决定是「%CSTR:(CHILD):1%」\@ CSTR:(CHILD):2 != "" ? 、字「%CSTR:(CHILD):2%」 # \@了
+					;TranslatedMark この子の名は「%CSTR:(CHILD):1%」\@ CSTR:(CHILD):2 != "" ? 、字は「%CSTR:(CHILD):2%」 # \@に决まったようです
+					CALL SINGLE_EMPTY_LINE()
+					;出生时不选教育机关:学校/触手/调教/洗脑 已作课程 1-4,在据点「教育」页排课
+					;CALL SET_BIRTH_CHILD_SCHOOL(CHILD)
+					RETURN CHILD
+				ENDIF
+			ENDIF
+		ENDIF
+
+		PRINTFORMW 这个孩子、要当做本国将来的士官而进行教育么？
+		;TranslatedMark この子を将来、自国の仕官となるように教育しますか？
+		CALL ASK_MULTI("是", "是（今后自动当做士官）", "不要", "不要（今后自动无视）")
+		;TranslatedMark "する", "する（今后自动的に士官にする）", "しない", "しない（今后自动的に无视する）"
+		IF GROUPMATCH(RESULT, 2, 3)
+			SIF RESULT == 3
+				CONFIG:16 = 2
+			$AUTO_CANCEL
+			PRINTFORMW 不需要进行教育
+			;TranslatedMark 教育するのはやめておきます
+			CALL DELETE_CHARA(CHILD)
+			;仕官させないフラグ
+			RETURN -1
+		ELSE
+			SIF RESULT == 1
+				CONFIG:16 = 1
+			$AUTO_RECRUIT
+			PRINTFORML 要自己取名么？
+			;TranslatedMark 自分で名前を付けますか？
+			CALL ASK_YN("手动命名", "随机命名")
+			;TranslatedMark "手动で命名", "ランダムに命名"
+			IF RESULT == 0
+				;手动での命名处理
+				CALL INPUT_CHILD_NAME(CHILD)
+				;出生时不选教育机关:学校/触手/调教/洗脑 已作课程 1-4,在据点「教育」页排课
+				;CALL SET_BIRTH_CHILD_SCHOOL(CHILD)
+				RETURN CHILD
+			ENDIF
+		ENDIF
+	ENDIF
+	;ランダムに命名
+	CALL RANDOM_CHILD_NAMING(CHILD)
+	PRINTFORMW 这个孩子的姓名就决定是「%CSTR:(CHILD):1%」\@ CSTR:(CHILD):2 != "" ? 、字「%CSTR:(CHILD):2%」 # \@了
+	;TranslatedMark この子の名は「%CSTR:(CHILD):1%」\@ CSTR:(CHILD):2 != "" ? 、字は「%CSTR:(CHILD):2%」 # \@に决まったようです
+	CALL SINGLE_EMPTY_LINE()
+	;出生时不选教育机关:学校/触手/调教/洗脑 已作课程 1-4,在据点「教育」页排课
+	;CALL SET_BIRTH_CHILD_SCHOOL(CHILD)
+;メッセージ表示を行わない场合、ランダムに名前を设定
+ELSE
+	;ランダムに命名
+	CALL RANDOM_CHILD_NAMING(CHILD)
+ENDIF
+
+RETURN CHILD
+
+
+;---------------------------------------------------------
+;(从属国パッチ)ARG:0の教育机关での教育方法を设定
+;★当前【无人调用】:出生/再诞时不问教育机关 —— 那 4 项(学校/触手/调教/洗脑)是课程 1-4,在据点「教育」页排课。
+;  要恢复 = 解注释各调用点(出生 4 处 + 再诞 1 处);本体保留可用。
+;---------------------------------------------------------
+@SET_BIRTH_CHILD_SCHOOL(ARG:0)
+#DIM 变更可能, 5
+
+;(从属国パッチ)「研究・教育机关」が利用可能であるとき教育方法を选べる
+IF IS_TREATY_UNI:(CFLAG:MASTER:所属) && CFLAG:(ARG:0):所属 == CFLAG:MASTER:所属
+	PRINTFORML 教育机关将实行怎样的教育？
+	PRINTFORML (之后可以在「外交部」中进行变更)
+	PRINTBUTTON "[1] 在学校中教育", 1
+	PRINTL
+	IF ID_TO_CHARA(FLAG:触手部屋管理者) != -1
+		变更可能:2 = 1
+		PRINTBUTTON "[2] 泡在触手群中锻炼妖术", 2
+	ENDIF
+	PRINTL
+	IF CFLAG:(ARG:0):捕虏先 > 0 || 奴隶士官フラグ:(ARG:0):0 == 1 || 子供捕虏:(ARG:0):0 == 1
+		变更可能:3 = 1
+		PRINTBUTTON "[3] 「教育」(调教)", 3
+		PRINTL
+		变更可能:4 = 1
+		PRINTBUTTON "[4] 洗脑", 4
+	ENDIF
+	PRINTL
+
+	$INPUT_LOOP_SCHOOL
+	INPUT
+
+	SIF RESULT > 4 || (RESULT == 2 && 变更可能:2 != 1) || (RESULT == 3 && 变更可能:3 != 1) || (RESULT == 4 && 变更可能:4 != 1)
+		GOTO INPUT_LOOP_SCHOOL
+
+	SELECTCASE RESULT
+		CASE 1
+			教育内容:(ARG:0):0 = RESULT
+			PRINTFORML [%ANAME(ARG:0)%]在学校中进行教育
+			PRINTFORMW 战略回合结束时增加各种经验值
+			PRINTFORML
+		CASE 2
+			教育内容:(ARG:0):0 = RESULT
+			PRINTFORML [%ANAME(ARG:0)%]被泡在触手群中锻炼妖术
+			PRINTFORMW 战略回合结束时增加妖术经验值
+			PRINTFORML
+		CASE 3
+			教育内容:(ARG:0):0 = RESULT
+			PRINTFORML [%ANAME(ARG:0)%]进行名为「教育」的调教
+			PRINTFORMW 战略回合结束时增加各种经验值
+			PRINTFORML
+		CASE 4
+			教育内容:(ARG:0):0 = RESULT
+			PRINTFORML [%ANAME(ARG:0)%]接受洗脑
+			PRINTFORMW 战略回合结束时增从属度・依存度
+			PRINTFORML
+	ENDSELECT
+ENDIF
+
+
+;---------------------------------------------------------
+;ARG:0が、产んだ子供を没收されるか
+;---------------------------------------------------------
+@IS_CONFISCATE_CHILD(ARG:0)
+#FUNCTION
+#DIM 连邦ナンバー
+#DIM 连邦构成国, MAX_COUNTRY
+VARSET 连邦构成国
+
+;(从属国パッチ)主人公势力の从属国・永久同盟国を検索
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			连邦ナンバー = LOCAL:0
+			BREAK
+		ENDIF
+	NEXT
+NEXT
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0) = 1
+	ELSEIF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1) = 1
+	ENDIF
+NEXT
+
+SIF FLAG:观战モード
+	RETURNF 1
+
+;主人公の势力の捕虏になっている场合、没收されない(从属国パッチ)主人公势力の从属国・永久同盟国の捕虏になっている场合、没收されない
+SIF CFLAG:(ARG:0):捕虏先 && (CFLAG:(ARG:0):捕虏先 == CFLAG:MASTER:所属 || 连邦构成国:(CFLAG:(ARG:0):捕虏先) == 1)
+	RETURNF 0
+
+;特殊势力所属で、かつその特殊势力が主人公のところでなければ、没收される
+SIF IS_SP_COUNTRY(CFLAG:(ARG:0):所属) && CFLAG:(ARG:0):所属 != CFLAG:MASTER:所属
+	RETURNF 1
+
+;捕虏で、かつその势力が主人公の势力でない场合、没收される
+SIF CFLAG:(ARG:0):捕虏先 && CFLAG:(ARG:0):捕虏先 != CFLAG:MASTER:所属
+	RETURNF 1
+
+RETURNF 0
+
+;---------------------------------------------------------
+;ARG:0が、产んだ子供を里子に出すか。
+;---------------------------------------------------------
+@IS_FOSTER_CHILD(ARG:0)
+#FUNCTION
+#DIM 连邦ナンバー
+#DIM 连邦构成国, MAX_COUNTRY
+VARSET 连邦构成国
+
+;交流设定：不允许寄养孩子时，一律不把孩子寄养出去
+SIF CONFIG:18
+	RETURNF 0
+
+SIF ARG:0 == MASTER && !IS_COUNTRY(CFLAG:MASTER:所属)
+	RETURNF 1
+
+SIF CFLAG:MASTER:所属 == CFLAG:(ARG:0):所属
+	RETURNF 0
+
+;SIF CFLAG:(ARG:0):子の父亲 < 0 && GROUPMATCH(GET_SPERM_NAME(CFLAG:(ARG:0):子の父亲), "", "不明")
+;	RETURNF 1
+
+SIF FLAG:观战モード && RAND:4
+	RETURNF 1
+
+;(从属国パッチ)主人公势力の从属国・永久同盟国を検索
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			连邦ナンバー = LOCAL:0
+			BREAK
+		ENDIF
+	NEXT
+NEXT
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0) = 1
+	ELSEIF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1) = 1
+	ENDIF
+NEXT
+
+;(从属国パッチ)主人公の势力・主人公势力の从属国・永久同盟国の捕虏になっている场合、里子に出さない
+SIF CFLAG:(ARG:0):捕虏先 && (CFLAG:(ARG:0):捕虏先 == CFLAG:MASTER:所属 || 连邦构成国:(CFLAG:(ARG:0):捕虏先) == 1)
+	RETURNF 0
+
+IF CFLAG:MASTER:所属 != CFLAG:(ARG:0):所属
+	IF CFLAG:(ARG:0):子の父亲 == GET_ID(MASTER) && (IS_FALLEN(ARG:0))
+		RETURNF 0
+	ELSE
+		RETURNF RAND:4
+	ENDIF
+ENDIF
+
+RETURNF RAND:4
+
+;---------------------------------------------------------
+;ターンエンド时の妊娠出产关系の处理の子供用
+;---------------------------------------------------------
+@TURNEND_PREGNANT_CHECK_CHILD(ARG:0)
+
+;被育儿状态の子供(从属国パッチ)死んでいたら判定しない
+IF CFLAG:(ARG:0):行动不能状态 == 行动不能_子供 && CFLAG:(ARG:0):特殊状态 != 特殊状态_死亡
+	;一部能力の初期值を现在の值で上书き
+	;CALL SET_INI_ABL(ARG:0, "武斗")
+	;CALL SET_INI_ABL(ARG:0, "知略")
+	;CALL SET_INI_ABL(ARG:0, "政治")
+	;CALL SET_INI_ABL(ARG:0, "歌唱")
+	;CALL SET_INI_ABL(ARG:0, "料理")
+
+	;子供が十分に成长した
+	IF CFLAG:(ARG:0):子の成长度 == 6
+		;主人公势力の士官ならメッセージを表示
+		IF CFLAG:(ARG:0):所属 == CFLAG:MASTER:所属
+			SETCOLOR カラー_注意
+			PRINTFORML 虽然还很幼小进过成长的%ANAME(ARG:0)%已经可以一个人行动了
+			;TranslatedMark まだ幼いながらも%ANAME(ARG:0)%は一人で行动できる程度にまで成长しました
+			PRINTFORMW %ANAME(ARG:0)%加入了我国的士官(？)之中
+			;TranslatedMark %ANAME(ARG:0)%が我が国の士官(？)として加わりました
+			CALL SINGLE_EMPTY_LINE
+			RESETCOLOR
+		ENDIF
+
+		;精神力の设定
+		CALL SET_MIND_POWER(ARG:0)
+		CALL SET_BODYSIZE(ARG:0)
+
+		;INI_MAXBASE:(ARG:0):2 = MAXBASE:(ARG:0):2
+		;被育儿状态を解除
+		CFLAG:(ARG:0):行动不能状态 = 0
+	ENDIF
+ENDIF
+
+;[幼儿]があり成长度が15以上の子供を成长させる(从属国パッチ)死んでいたら判定しない
+;成长(成人化)的判据除了"孩童编号区间"还要收 [幼儿]:繁殖地「再诞」会把成人角色幼儿化
+;但保留其原有编号,只判 IS_CHILD 的话这类角色永远进不来,
+;保留下来的 [幼儿] 与 成长后胸部/ヒップ 等还原值就一直收不了尾
+IF TALENT:(ARG:0):幼儿 && CFLAG:(ARG:0):子の成长度 >= 15 && (IS_CHILD(ARG:0) || TALENT:(ARG:0):幼儿)&& CFLAG:(ARG:0):特殊状态 != 特殊状态_死亡
+	IF IS_PREGNANT_MSG(ARG:0)
+		SETCOLOR カラー_注意
+		PRINTFORML 年幼的%ANAME(ARG:0)%出色的成长了
+		;TranslatedMark 幼かった%ANAME(ARG:0)%は今や立派に成长しました
+		PRINTFORMW %ANAME(ARG:0)%失去了[幼儿]、一部分素质发生了变化
+		;TranslatedMark %ANAME(ARG:0)%は[幼儿]を失い、一部の素质が变化しました
+		CALL SINGLE_EMPTY_LINE
+		RESETCOLOR
+	ENDIF
+	CALL SET_BUSTSIZE(ARG:0, TALENT:(ARG:0):成长后胸部)
+	CALL SET_HIPSIZE(ARG:0, TALENT:(ARG:0):成长后ヒップ)
+
+	IF LINEAGE_TO_FIXED(ARG:0) < 0 && ID_TO_CHARA(CFLAG:(ARG:0):父亲) < 0 && ID_TO_CHARA(CFLAG:(ARG:0):母亲) < 0
+		SELECTCASE RAND:100
+			CASE 0 TO 60
+				TALENT:(ARG:0):体格 = 体格_普通
+			CASE 61 TO 70
+				TALENT:(ARG:0):体格 = 体格_小柄
+			CASE 71 TO 80
+				TALENT:(ARG:0):体格 = 体格_长身
+			CASE 81 TO 87
+				TALENT:(ARG:0):体格 = 体格_子供
+			CASE 88 TO 94
+				TALENT:(ARG:0):体格 = 体格_大柄
+			CASEELSE
+				TALENT:(ARG:0):体格 = 体格_巨大
+		ENDSELECT
+
+		SELECTCASE RAND:100
+			CASE 0 TO 60
+				TALENT:(ARG:0):体型 = 体型_普通
+			CASE 61 TO 70
+				TALENT:(ARG:0):体型 = 体型_スレンダー
+			CASE 71 TO 80
+				TALENT:(ARG:0):体型 = 体型_グラマー
+			CASE 81 TO 86
+				TALENT:(ARG:0):体型 = 体型_丰满
+			CASE 87 TO 93
+				TALENT:(ARG:0):体型 = 体型_细身
+			CASE 94 TO 97
+				TALENT:(ARG:0):体型 = 体型_肥满
+			CASEELSE
+				TALENT:(ARG:0):体型 = 体型_痩せすぎ
+		ENDSELECT
+	ELSE
+		;RAND:31 - 15 is just adding a value between -1.5 and 1.5. Could be RAND:(RANGE*2 + 1) - RANGE.
+		TALENT:(ARG:0):体格 = LIMIT(ROUND_NEAREST(HEIGHT_GENE(ARG:0) + RAND:31 - 15, 10), -2, 3)
+		TALENT:(ARG:0):体型 = LIMIT(ROUND_NEAREST(WEIGHT_GENE(ARG:0) + RAND:31 - 15, 10), -3, 3)
+	ENDIF
+
+	;(从属国パッチ)そのキャラの教育内容フラグ・捕虏经验子供フラグをリセット
+	教育内容:(ARG:0):0 = 0
+	子供捕虏:(ARG:0):0 = 0
+	;成人了就把课程队列与监护人一并清掉
+	;(留着的话队列会一直挂在已成人角色身上,占存档且在界面上误导)
+	CALL EDU_QUEUE_CLEAR(ARG:0)
+
+	TALENT:(ARG:0):幼稚 = TALENT:(ARG:0):成长后幼稚
+	TALENT:(ARG:0):幼儿 = 0
+	CALL SET_BODYSIZE(ARG:0)
+	;ランダムキャラの设定を流用して阴毛を设定
+	;あくまで暂定的な措置・完全ランダムで遗传はしない
+	CALL SET_INMOU_RANDOM(ARG:0)
+	CALL SET_ARMPIT_RANDOM(ARG:0)
+ENDIF
+
+;---------------------------------------------------------
+;CALCULATE HEIGHT AND WEIGHT GENETICS
+;10* larger than usable to simulate decimal
+;---------------------------------------------------------
+;This is to compensate for the engine's tendency to round numbers toward zero.
+@ROUND_NEAREST(ARG:0 = 0, ARG:1 = 0)
+#FUNCTION
+IF ARG:0 == 0
+	RETURNF ARG:0
+ELSEIF ARG:1 == 1 || ARG:1 == 0
+	RETURNF ARG:0
+ELSEIF ARG:0 > 0
+	RETURNF (ARG:0 + (ARG:1 / 2)) / ARG:1
+ELSE
+	RETURNF (ARG:0 - (ARG:1 / 2)) / ARG:1
+ENDIF
+
+@HEIGHT_GENE(ARG:0)
+#FUNCTION
+LOCAL:0 = LINEAGE_TO_FIXED(ARG:0)
+LOCAL:1 = ID_TO_CHARA(CFLAG:(ARG:0):父亲)
+LOCAL:2 = ID_TO_CHARA(CFLAG:(ARG:0):母亲)
+SIF LOCAL:0 < 0 && LOCAL:1 < 0 && LOCAL:2 < 0
+	RETURNF 0
+LOCAL:3 = 0
+LOCAL:4 = 0
+IF LOCAL:0 >= 0
+	LOCAL:3 += TALENT:(LOCAL:0):体格
+	LOCAL:4 ++
+ENDIF
+IF LOCAL:1 >= 0
+	LOCAL:3 += TALENT:(LOCAL:1):体格
+	LOCAL:4 ++
+ENDIF
+IF LOCAL:2 >= 0
+	LOCAL:3 += TALENT:(LOCAL:2):体格
+	LOCAL:4 ++
+ENDIF
+
+RETURNF 10 * LOCAL:3 / MAX(LOCAL:4, 1)
+
+@WEIGHT_GENE(ARG:0)
+#FUNCTION
+LOCAL:0 = LINEAGE_TO_FIXED(ARG:0)
+LOCAL:1 = ID_TO_CHARA(CFLAG:(ARG:0):父亲)
+LOCAL:2 = ID_TO_CHARA(CFLAG:(ARG:0):母亲)
+SIF LOCAL:0 < 0 && LOCAL:1 < 0 && LOCAL:2 < 0
+	RETURNF 0
+LOCAL:3 = 0
+LOCAL:4 = 0
+IF LOCAL:0 >= 0
+	LOCAL:3 += TALENT:(LOCAL:0):体型
+	LOCAL:4 ++
+ENDIF
+IF LOCAL:1 >= 0
+	LOCAL:3 += TALENT:(LOCAL:1):体型
+	LOCAL:4 ++
+ENDIF
+IF LOCAL:2 >= 0
+	LOCAL:3 += TALENT:(LOCAL:2):体型
+	LOCAL:4 ++
+ENDIF
+
+RETURNF 10 * LOCAL:3 / MAX(LOCAL:4, 1)
+
+;---------------------------------------------------------
+;ターンエンド时に行う妊娠关连の处理(ハブ)
+;---------------------------------------------------------
+@TURNEND_PREGNANT_PHASE
+CALL SINGLE_DRAWLINE
+PRINTFORML 妊娠・出产报告
+CALL COLOR_LINE
+CALL TURNEND_PREGNANT_CHECK
+CALL TURNEND_PREGNANT_CHECK_SYOKUSYU
+
+;---------------------------------------------------------
+;ターンエンド时に行う妊娠出产关连の处理(触手出产)
+;---------------------------------------------------------
+@TURNEND_PREGNANT_CHECK_SYOKUSYU
+
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):触手产卵实行者 || CFLAG:(LOCAL:0):触手Ａ产卵实行者 || CFLAG:(LOCAL:0):触手Ｕ产卵实行者
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(LOCAL:0)%分娩出的触手的孩子、瞬间就长大了然后从%ANAME(LOCAL:0)%的腹中爬了出来
+		;TranslatedMark %ANAME(LOCAL:0)%に产み付けられた触手の子供は、瞬く间に大きく育ち%ANAME(LOCAL:0)%のお腹から这い出そうとしています
+		SIF GETBIT(TALENT:(LOCAL:0):淫乱系, 素质_淫乱_苗床)
+			PRINTFORMW 苗床化的%ANAME(LOCAL:0)%、因为生下触手的孩子感到了无上的喜悦……
+			;TranslatedMark 苗床と化した%ANAME(LOCAL:0)%は、触手の子を产み出せることにこの上ない悦びを觉えているようだ……
+		RESETCOLOR
+		PRINTL
+
+		;口上の表示
+		CALL KOJO_EVENT(LOCAL:0, 44)
+
+		VARSET LOCAL, 0, 10, 30
+
+		IF CFLAG:(LOCAL:0):触手产卵实行者
+			LOCAL:12 = RAND:2 + 3
+			LOCAL:13 = (ABL:(LOCAL:0):Ｖ感 + 1) * LOCAL:12 * 2
+			LOCAL:14 = MIN(ABL:(LOCAL:0):Ｖ感, 25) * LOCAL:12 * LIMIT(ABL:(LOCAL:0):触手 * 50 + EXP:(LOCAL:0):Ｖ扩张经验, 50, 200) / 100
+			CALL FUCK(LOCAL, "Ｖ, 触手, Ｖ扩张")
+		ENDIF
+
+		IF CFLAG:(LOCAL:0):触手Ａ产卵实行者
+			LOCAL:22 = RAND:2 + 3
+			LOCAL:23 = (ABL:(LOCAL:0):Ａ感 + 1) * LOCAL:22 * 2
+			LOCAL:24 = MIN(ABL:(LOCAL:0):Ａ感, 25) * LOCAL:22 * LIMIT(ABL:(LOCAL:0):触手 * 50 + EXP:(LOCAL:0):Ａ扩张经验, 50, 200) / 100
+			CALL FUCK(LOCAL, "Ａ, 触手, Ａ扩张")
+		ENDIF
+
+		IF CFLAG:(LOCAL:0):触手Ｕ产卵实行者
+			LOCAL:32 = RAND:2 + 3
+			LOCAL:33 = (ABL:(LOCAL:0):Ｕ感 + 1) * LOCAL:32 * 2
+			LOCAL:34 = MIN(ABL:(LOCAL:0):Ｕ感, 25) * LOCAL:32 * LIMIT(ABL:(LOCAL:0):触手 * 50 + EXP:(LOCAL:0):Ｕ开发经验, 50, 200) / 100
+			CALL FUCK(LOCAL, "Ｕ, 触手")
+		ENDIF
+
+		PRINTL
+		PRINTFORML <%ANAME(LOCAL:0)%>
+		CALL PRINT_ADD_EXP(LOCAL:0, "出产经验", 1)
+		CALL PRINT_ADD_EXP(LOCAL:0, "触手出产经验", LOCAL:12 + LOCAL:22)
+		CALL TRAIN_AUTO_ABLUP(LOCAL:0)
+		PRINTL
+
+		;妊娠履历の记录
+		CALL REFRESH_PREGNANT_RECORD(LOCAL:0, GET_SPERM_ID("触手"), LOCAL:12 + LOCAL:22)
+
+		;●崩坏值の计算と追加
+		LOCAL:30 = 0
+		LOCAL:31 = 0
+
+		;嫌恶要素
+		IF ABL:(LOCAL:0):出产 < 3 && ABL:(LOCAL:0):触手 < 3
+			LOCAL:31 += 1600
+			LOCAL:30 = 1
+		ENDIF
+
+		;苦痛要素
+		IF CFLAG:(LOCAL:0):触手产卵实行者 && ABL:(LOCAL:0):Ｖ感 < 5
+			IF CFLAG:(LOCAL:0):触手Ａ产卵实行者 >= 1 && ABL:(LOCAL:0):Ａ感 < 5
+				LOCAL:31 += 900 + LOCAL:30 * 1200
+			ELSE
+				LOCAL:31 += 600 + LOCAL:30 * 800
+			ENDIF
+		ELSEIF CFLAG:(LOCAL:0):触手Ａ产卵实行者 && ABL:(LOCAL:0):Ａ感 < 5
+			LOCAL:31 += 600 + LOCAL:30 * 800
+		ENDIF
+
+		;妊娠要素
+		IF TALENT:(LOCAL:0):妊娠
+			TIMES LOCAL:31, 1.50
+			LOCAL:31 += 800
+		ENDIF
+
+		CALL CHARA_ADD_COLLAPSE((LOCAL:0), LOCAL:31)
+
+		IF TALENT:(LOCAL:0):妊娠 && CFLAG:(LOCAL:0):触手产卵实行者
+			SETCOLOR カラー_注意
+			PRINTFORMW 触手同化了%ANAME(LOCAL:0)%的子宫内怀着的孩子、更加坚韧的成长了(妖术ボーナス+{CFLAG:(LOCAL:0):妊娠期间 * 2})
+			;TranslatedMark 触手は%ANAME(LOCAL:0)%の胎内に宿っていた子供と同化し、より强韧に育ちました(妖术ボーナス+{CFLAG:(LOCAL:0):妊娠期间 * 2})
+			PRINTL
+			RESETCOLOR
+
+			;妊娠关系のフラグをクリア
+			SIF CFLAG:(LOCAL:0):行动不能状态 == 行动不能_临月
+				CFLAG:(LOCAL:0):行动不能状态 = 0
+			CFLAG:(LOCAL:0):妊娠期间 = 0
+			CFLAG:(LOCAL:0):子の父亲 = 0
+			TALENT:(LOCAL:0):妊娠 = 0
+
+			;中出し履历をクリア
+			CALL CLEAR_CREAMPIE_HISTORY(LOCAL:0)
+			IF CFLAG:(LOCAL:0):育儿期间 == 0
+				PRINTFORMW 被触手堕胎的冲击让身体的妊娠反应平息了
+				;TranslatedMark 触手による堕胎のショックで体の反应が收まっていく
+				CALL MOTHER_SHRINK_BUSTSIZE(LOCAL:0)
+				CALL MOTHER_STOP_MILKING(LOCAL:0)
+			ENDIF
+		ENDIF
+
+		LOCAL:5 = ID_TO_CHARA(CFLAG:(LOCAL:0):触手产卵实行者)
+		LOCAL:6 = ID_TO_CHARA(CFLAG:(LOCAL:0):触手Ａ产卵实行者)
+		LOCAL:7 = ID_TO_CHARA(CFLAG:(LOCAL:0):触手Ｕ产卵实行者)
+		LOCAL:8 = LOCAL:12 * 4 + LOCAL:14 / 3 + CFLAG:(LOCAL:0):妊娠期间 * 2
+		LOCAL:9 = LOCAL:22 * 4 + LOCAL:24 / 3
+		LOCAL:10 = LOCAL:32 * 4 + LOCAL:34 / 3
+
+		LOCAL:11 = LOCAL:8 + LOCAL:9 + LOCAL:10
+
+		IF LOCAL:5 >= 0
+			PRINTFORML <%ANAME(LOCAL:5)%>
+			CALL PRINT_ADD_EXP(LOCAL:5, "妖术经验值",(LOCAL:8) * 10)
+			CALL TRAIN_AUTO_ABLUP(LOCAL:5)
+		ENDIF
+
+		IF LOCAL:6 >= 0
+			PRINTFORML <%ANAME(LOCAL:6)%>
+			CALL PRINT_ADD_EXP(LOCAL:6, "妖术经验值",(LOCAL:9) * 10)
+			CALL TRAIN_AUTO_ABLUP(LOCAL:6)
+			PRINTL
+		ENDIF
+
+		IF LOCAL:7 >= 0
+			PRINTFORML <%ANAME(LOCAL:7)%>
+			CALL PRINT_ADD_EXP(LOCAL:7, "妖术经验值",(LOCAL:10) * 10)
+			CALL TRAIN_AUTO_ABLUP(LOCAL:7)
+			PRINTL
+		ENDIF
+
+
+		WAIT
+
+		TALENT:(LOCAL:0):触手妊娠 = 0
+		TALENT:(LOCAL:0):Ａ触手妊娠 = 0
+		TALENT:(LOCAL:0):Ｕ触手妊娠 = 0
+		CFLAG:(LOCAL:0):触手产卵实行者 = 0
+		CFLAG:(LOCAL:0):触手Ａ产卵实行者 = 0
+		CFLAG:(LOCAL:0):触手Ｕ产卵实行者 = 0
+	ENDIF
+NEXT
+
+
+;---------------------------------------------------------
+;出产后の腹亲の状态を元に戻す(育儿解除、胸サイズ变更、母乳体质削除)
+;ARG:0は腹亲のキャラ番号、ARG:1は各种メッセージを表示するかどうかのフラグ
+;---------------------------------------------------------
+@RESET_MOTHER_STATE(ARG:0, ARG:1 = 1)
+CALL MOTHER_END_REARING(ARG:0, ARG:1)
+CALL MOTHER_SHRINK_BUSTSIZE(ARG:0, ARG:1)
+CALL MOTHER_STOP_MILKING(ARG:0, ARG:1)
+
+SIF IS_PREGNANT_MSG(ARG:0)
+	CALL SINGLE_EMPTY_LINE
+
+;---------------------------------------------------------
+;育儿の终了处理
+;---------------------------------------------------------
+@MOTHER_END_REARING(ARG:0, ARG:1 = 1)
+;育儿对象のキャラ番号を取得
+LOCAL:5 = ID_TO_CHARA(CFLAG:(ARG:0):育儿对象)
+
+;育儿中
+IF LOCAL:5 >= 0
+	IF CFLAG:(ARG:0):行动不能状态 == 行动不能_临月
+		;例外状况として、子育て中に临月になる场合がある　それ用の分岐
+		IF ARG:1 && IS_PREGNANT_MSG(ARG:0)
+			SETCOLOR カラー_注意
+			PRINTFORMW %ANAME(ARG:0)%抱着膨胀的腹部结束了对之前的孩子的育儿
+			;TranslatedMark %ANAME(ARG:0)%は膨らんだ腹を抱えながら前の子供の育儿を终えました
+			RESETCOLOR
+		ENDIF
+	ELSE
+		IF ARG:1 && IS_PREGNANT_MSG(ARG:0)
+			SETCOLOR カラー_注意
+			PRINTFORMW %ANAME(ARG:0)%结束了育儿复归了队伍
+			;TranslatedMark %ANAME(ARG:0)%は育儿を终えて复归しました
+			RESETCOLOR
+		ENDIF
+		;育儿状态を解除
+		CFLAG:(ARG:0):行动不能状态 = 0
+	ENDIF
+	CFLAG:(ARG:0):育儿对象 = 0
+	;子育てが终わると【子供人质】が解除
+	IF TALENT:(ARG:0):小孩人质 > 0
+		SETCOLOR カラー_注意
+		PRINTFORMW 被当做人质的自己的孩子那健康成长的姿态让%ANAME(ARG:0)%放下心来、克服了对%ANAME(MASTER)%的恐惧心
+		;TranslatedMark %ANAME(ARG:0)%は人质であった我が子の逞しく成长した姿に安堵し、%ANAME(MASTER)%に对する恐怖心を克服しました。
+		RESETCOLOR
+		TALENT:(ARG:0):小孩人质 = 0
+	ENDIF
+	;育儿期间のリセット
+	CFLAG:(ARG:0):育儿期间 = 0
+ENDIF
+
+;---------------------------------------------------------
+;出产したが育てない场合、ないし育儿终了时のバストサイズ戻す处理
+;---------------------------------------------------------
+@MOTHER_SHRINK_BUSTSIZE(ARG:0, ARG:1)
+;育儿对象のキャラ番号を取得
+LOCAL:5 = ID_TO_CHARA(CFLAG:(ARG:0):育儿对象)
+
+;「育儿终了时に妊娠している」「出产时に育儿中である」场合を除いてバストサイズを戻す
+IF !TALENT:(ARG:0):妊娠 && LOCAL:5 < 0 && CFLAG:(ARG:0):妊娠时バストサイズ增加
+	IF ARG:1 && IS_PREGNANT_MSG(ARG:0)
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(ARG:0)%由于生产而变大的胸部恢复了原状
+		;TranslatedMark 出产により大きくなっていた%ANAME(ARG:0)%の胸は元に戻りました
+		RESETCOLOR
+	ENDIF
+	SIF INRANGE(GET_BUSTSIZE(ARG:0), -1, 2)
+		CALL SET_BUSTSIZE(ARG:0, GET_BUSTSIZE(ARG:0) - 1)
+	CFLAG:(ARG:0):妊娠时バストサイズ增加 = 0
+ENDIF
+
+;---------------------------------------------------------
+;出产したが育てない场合、ないし育儿终了时のバストサイズ戻す处理
+;---------------------------------------------------------
+@MOTHER_STOP_MILKING(ARG:0, ARG:1)
+;育儿对象のキャラ番号を取得
+LOCAL:5 = ID_TO_CHARA(CFLAG:(ARG:0):育儿对象)
+
+;一时的に母乳体质になっていた场合(
+IF CFLAG:(ARG:0):一时的母乳体质 && !TALENT:(ARG:0):妊娠 && LOCAL:5 < 0
+	;胸の大きさに应じたABL:喷乳を持ってると母乳体质が永续化する
+	IF ( GET_BUSTSIZE(ARG:0) < 0 && ABL:(ARG:0):喷乳 >= ランク阈值:ランク_その他:ランク_A ) || ( GET_BUSTSIZE(ARG:0) == 0 && ABL:(ARG:0):喷乳 >= ランク阈值:ランク_その他:ランク_B ) || ( GET_BUSTSIZE(ARG:0) > 0 && ABL:(ARG:0):喷乳 >= ランク阈值:ランク_その他:ランク_C )
+		IF ARG:1 && IS_PREGNANT_MSG(ARG:0)
+			SETCOLOR カラー_注意
+			PRINTFORMW %ANAME(ARG:0)%反复的喷乳行为、导致结束育儿之后母乳也无法停止分泌
+			;TranslatedMark %ANAME(ARG:0)%は度重なる喷乳により、子育てが终わったにも系わらず母乳が止まらなくなりました
+			RESETCOLOR
+			CALL KOJO_EVENT(ARG:0, 99)
+		ENDIF
+	ELSE
+		IF ARG:1 && IS_PREGNANT_MSG(ARG:0)
+			SETCOLOR カラー_注意
+			PRINTFORMW %ANAME(ARG:0)%的母乳停止分泌了
+			;TranslatedMark %ANAME(ARG:0)%の母乳は止まりました
+			RESETCOLOR
+		ENDIF
+		TALENT:(ARG:0):母乳体质 = 0
+	ENDIF
+	;妊娠による一时的な母乳体质のフラグ
+	CFLAG:(ARG:0):一时的母乳体质 = 0
+ENDIF
+
+
+
+;---------------------------------------------------------
+;手动で子供の名前を设定する关数  ARG:0=子供のキャラ番号
+;---------------------------------------------------------
+@INPUT_CHILD_NAME(ARG:0)
+#DIM FIRST_LINE
+;父亲、母亲のキャラ番号を取得
+LOCAL:5 = ID_TO_CHARA(CFLAG:(ARG:0):父亲)
+LOCAL:6 = ID_TO_CHARA(CFLAG:(ARG:0):母亲)
+
+;姓の初期设定
+IF LOCAL:5 >= 0 && CSTR:(LOCAL:5):0 != ""
+	CSTR:(ARG:0):0 = %CSTR:(LOCAL:5):0%
+	CSTR:(ARG:0):5 = %CSTR:(LOCAL:5):5%
+ELSEIF LOCAL:6 >= 0 && CSTR:(LOCAL:6):0 != ""
+	CSTR:(ARG:0):0 = %CSTR:(LOCAL:6):0%
+	CSTR:(ARG:0):5 = %CSTR:(LOCAL:6):5%
+ENDIF
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP
+
+CALL SINGLE_DRAWLINE
+PRINTFORML ★★★打算给这个孩子取什么名字呢？★★★
+;TranslatedMark ★★★この子にどんな名前を付けますか？★★★
+CALL SINGLE_DRAWLINE
+
+;命名
+PRINTFORM   姓:%CSTR:(ARG:0):0, 10, LEFT%%CSTR:(ARG:0):5, 10, LEFT%
+IF LOCAL:5 >= 0 && CSTR:(LOCAL:5):0 != ""
+	PRINTBUTTON "[父方]", 110
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAIN [父方]
+	RESETCOLOR
+ENDIF
+IF LOCAL:6 >= 0 && CSTR:(LOCAL:6):0 != ""
+	PRINTBUTTON "[母方]", 111
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAIN [母方]
+	RESETCOLOR
+ENDIF
+IF CSTR:(ARG:0):0 != ""
+	PRINTBUTTON "[消去]", 112
+ENDIF
+PRINTBUTTON "[姓/名互换]", 150
+PRINTL
+PRINTFORM   名:%CSTR:(ARG:0):1, 10, LEFT%%CSTR:(ARG:0):6, 10, LEFT%
+PRINTBUTTON "[输入]", 120
+;TranslatedMark "[入力]", 120
+PRINTBUTTON "[随机(汉字)]", 121
+;TranslatedMark "[ランダム(汉字)]", 121
+PRINTBUTTON "[随机(片假名)]", 123
+;TranslatedMark "[ランダム(カナ)]", 123
+PRINTBUTTON "[随机(日本名)]", 124
+;TranslatedMark "[ランダム(日本名)]", 124
+IF CSTR:(ARG:0):1 != ""
+	PRINTBUTTON "[消去]", 122
+ENDIF
+PRINTL
+PRINTFORM   字:%CSTR:(ARG:0):2, 10, LEFT%%CSTR:(ARG:0):7, 10, LEFT%
+PRINTBUTTON "[输入]", 130
+;TranslatedMark "[入力]", 130
+PRINTBUTTON "[随机]", 131
+;TranslatedMark "[ランダム]", 131
+IF CSTR:(ARG:0):2 != ""
+	PRINTBUTTON "[消去]", 132
+ENDIF
+PRINTL
+PRINTFORM 爱称:%CSTR:(ARG:0):98, 10, LEFT%
+PRINTBUTTON "[输入]", 140
+;TranslatedMark "[入力]", 140
+IF CSTR:(ARG:0):98 != ""
+	PRINTBUTTON "[消去]", 141
+ENDIF
+PRINTL
+;姓名显示：1-4（0 视同 1；不选＝前姓后名·只显示名）
+PRINTFORML 姓名显示:
+CALL PRINT_SELECT_BUTTON("[前姓后名·只显示名]", 161, INRANGE(TALENT:(ARG:0):姓名显示, 0, 1))
+PRINTFORM  
+CALL PRINT_SELECT_BUTTON("[前姓后名·显示全名]", 162, TALENT:(ARG:0):姓名显示 == 2)
+PRINTL
+PRINTFORM %TOSTR_SPACE(10)%
+CALL PRINT_SELECT_BUTTON("[前名后姓·只显示名]", 163, TALENT:(ARG:0):姓名显示 == 3)
+PRINTFORM  
+CALL PRINT_SELECT_BUTTON("[前名后姓·显示全名]", 164, TALENT:(ARG:0):姓名显示 == 4)
+PRINTL
+PRINTL
+PRINTL ※必须要取名
+;TranslatedMark ※名は必须です
+IF CSTR:(ARG:0):1 == ""
+	SETCOLOR カラー_选择不可
+	PRINTPLAIN [决定]
+	RESETCOLOR
+ELSE
+	PRINTBUTTON "[决定]", 999
+ENDIF
+
+;他のキャラとの重复チェック
+LOCAL:1 = 0
+FOR LOCAL:0, 0, CHARANUM
+	IF LOCAL:0 != ARG:0 && CSTR:(ARG:0):0 == CSTR:(LOCAL:0):0 && CSTR:(ARG:0):1 == CSTR:(LOCAL:0):1
+		LOCAL:1 = 1
+		BREAK
+	ENDIF
+NEXT
+IF LOCAL:1
+	SETCOLOR 0xc41818
+	PRINT   ◆存在同姓同名的角色◆
+	;TranslatedMark ◆同姓同名のキャラが存在します◆
+	RESETCOLOR
+ENDIF
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+
+IF RESULT == 110 && LOCAL:5 >= 0 && CSTR:(LOCAL:5):0 != ""
+	CSTR:(ARG:0):0 = %CSTR:(LOCAL:5):0%
+	CSTR:(ARG:0):5 = %CSTR:(LOCAL:5):5%
+	GOTO SHOW_LOOP
+
+ELSEIF RESULT == 111 && LOCAL:6 >= 0 && CSTR:(LOCAL:6):0 != ""
+	CSTR:(ARG:0):0 = %CSTR:(LOCAL:6):0%
+	CSTR:(ARG:0):5 = %CSTR:(LOCAL:6):5%
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+
+ELSEIF RESULT == 112
+	CSTR:(ARG:0):0 =
+	CSTR:(ARG:0):5 =
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+
+;姓名显示：1-4
+ELSEIF RESULT >= 161 && RESULT <= 164
+	TALENT:(ARG:0):姓名显示 = RESULT - 160
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+
+ELSEIF RESULT == 150
+	;姓与名互换(含读音): 中式<->日洋的字段排序替换
+	LOCALS:0 = %CSTR:(ARG:0):0%
+	LOCALS:1 = %CSTR:(ARG:0):5%
+	CSTR:(ARG:0):0 = %CSTR:(ARG:0):1%
+	CSTR:(ARG:0):5 = %CSTR:(ARG:0):6%
+	CSTR:(ARG:0):1 = %LOCALS:0%
+	CSTR:(ARG:0):6 = %LOCALS:1%
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+
+ELSEIF RESULT == 120
+	PRINTL 请输入设定的名
+	;TranslatedMark 设定する名を入力して下さい
+	$INPUTS_LOOP3
+	INPUTS
+	IF RESULTS == ""
+		CSTR:(ARG:0):1 =
+		CSTR:(ARG:0):6 =
+	ELSE
+		CSTR:(ARG:0):1 = %RESULTS%
+		CSTR:(ARG:0):6 =
+	ENDIF
+	GOTO SHOW_LOOP
+
+ELSEIF RESULT == 121
+	LOCAL:0 = TARGET
+	TARGET = ARG:0
+	CALL SET_FIRST_NAME
+	TARGET = LOCAL:0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+
+ELSEIF RESULT == 122
+	CSTR:(ARG:0):1 =
+	CSTR:(ARG:0):6 =
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+
+ELSEIF RESULT == 123
+	LOCAL:0 = TARGET
+	TARGET = ARG:0
+	IF IS_MALE(TARGET)
+		CALL SET_FIRST_NAME_KM
+	ELSE
+		CALL SET_FIRST_NAME_KF
+	ENDIF
+	TARGET = LOCAL:0
+	CLEARLINE 11
+	GOTO SHOW_LOOP
+
+ELSEIF RESULT == 124
+	LOCAL:0 = TARGET
+	TARGET = ARG:0
+	IF IS_MALE(TARGET)
+		CALL SET_FIRST_NAME_JM
+	ELSE
+		CALL SET_FIRST_NAME_JF
+	ENDIF
+	TARGET = LOCAL:0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+
+ELSEIF RESULT == 130
+	PRINTL 请输入设定的字
+	;TranslatedMark 设定する字を入力して下さい
+	$INPUTS_LOOP4
+	INPUTS
+	IF RESULTS == ""
+		CSTR:(ARG:0):2 =
+		CSTR:(ARG:0):7 =
+	ELSE
+		CSTR:(ARG:0):2 = %RESULTS%
+		CSTR:(ARG:0):7 =
+	ENDIF
+	GOTO SHOW_LOOP
+
+ELSEIF RESULT == 131
+	LOCAL:0 = TARGET
+	TARGET = ARG:0
+	CALL SET_MIDDLE_NAME
+	TARGET = LOCAL:0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+
+ELSEIF RESULT == 132
+	CSTR:(ARG:0):2 =
+	CSTR:(ARG:0):7 =
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 140
+	PRINTL 请输入设定的爱称
+	;TranslatedMark 设定する爱称を入力して下さい
+	INPUTS
+	CSTR:(ARG:0):98 = %RESULTS%
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 141
+	CSTR:(ARG:0):98 =
+	GOTO SHOW_LOOP
+ELSEIF RESULT != 999 || (CALLNAME:(ARG:0) == "" && CSTR:(ARG:0):1 == "")
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+REDRAW 1
+
+PRINTL 名字是什么形式的？
+;TranslatedMark 名前はどういう形式にしますか？
+PRINTL [0] 只有名（和名风・洋风）
+;TranslatedMark [0] 名のみ（和名风・洋风）
+PRINTL [1] 姓名结合（中华风）
+;TranslatedMark [1] 姓名合わせて（中华风）
+$INPUT_LOOP2
+INPUT
+IF RESULT == 0
+	PRINTFORMW 设定为了只有名
+	;TranslatedMark 名のみで设定しました
+	NAME:(ARG:0) = %CSTR:(ARG:0):1%
+ELSEIF RESULT == 1
+	PRINTFORMW 设定为了姓名结合
+	;TranslatedMark 姓名合わせてで设定しました
+	;姓名を合わせて名前を设定
+	NAME:(ARG:0) = %CSTR:(ARG:0):0%%CSTR:(ARG:0):1%
+ELSE
+	GOTO INPUT_LOOP2
+ENDIF
+
+;CALLNAMEはNAMEと同一に
+CALLNAME:(ARG:0) = %NAME:(ARG:0)%
+
+
+;---------------------------------------------------------
+;ランダムに子供の名前を设定する关数  ARG:0=子供のキャラ番号
+;---------------------------------------------------------
+@RANDOM_CHILD_NAMING(ARG:0)
+LOCAL:4 = TARGET
+TARGET = ARG:0
+
+;父亲、母亲のキャラ番号を取得
+LOCAL:5 = ID_TO_CHARA(CFLAG:24)
+LOCAL:6 = ID_TO_CHARA(CFLAG:21)
+
+;姓の设定(父亲优先)
+IF LOCAL:5 >= 0 && CSTR:(LOCAL:5):0 != ""
+	CSTR:0 = %CSTR:(LOCAL:5):0%
+	CSTR:5 = %CSTR:(LOCAL:5):5%
+ELSEIF LOCAL:6 >= 0 && CSTR:(LOCAL:6):0 != ""
+	CSTR:0 = %CSTR:(LOCAL:6):0%
+	CSTR:5 = %CSTR:(LOCAL:6):5%
+ENDIF
+;姓名显示素质继承：父优先，其次母（0=跟随全局不继承）
+IF LOCAL:5 >= 0 && INRANGE(TALENT:(LOCAL:5):姓名显示, 1, 4)
+	TALENT:姓名显示 = TALENT:(LOCAL:5):姓名显示
+ELSEIF LOCAL:6 >= 0 && INRANGE(TALENT:(LOCAL:6):姓名显示, 1, 4)
+	TALENT:姓名显示 = TALENT:(LOCAL:6):姓名显示
+ENDIF
+
+;姓がなく亲が动物キャラならカタカナ名
+LOCAL:10 = (LOCAL:5 >= 0 && (TALENT:(LOCAL:5):动物耳 || TALENT:(LOCAL:5):尾巴))
+LOCAL:11 = (LOCAL:6 >= 0 && (TALENT:(LOCAL:6):动物耳 || TALENT:(LOCAL:6):尾巴))
+IF (LOCAL:10 || LOCAL:11) && CSTR:0 == ""
+	;↓これだとFAMILYNAMEまで设定されるっぽいか
+	;カナ名の决定
+	;CALL SET_RANDOM_NAME_K(TALENT:性别)
+	;名からNAMEとCALLNAMEを设定
+	;NAME = %CSTR:1%
+	;CALLNAME = %CSTR:1%
+
+	;东方系は姓なしかつカナ名ではない动物キャラが结构おおく一括でカナ名にすると违和感が出る
+	;未发表バリアントで自作したカナ判定を流用して使用する
+
+	;父亲不明の场合の处理がよくわからんかったので母亲依存にしちゃえ
+	IF CHECK_KATAKANA(NAME:(LOCAL:6), 0)
+		IF IS_MALE(ARG:0)
+			CALL SET_FIRST_NAME_KM
+		ELSE
+			CALL SET_FIRST_NAME_KF
+		ENDIF
+		;名でNAMEを设定
+		NAME = %CSTR:1%
+		CALLNAME = %NAME%
+		CSTR:3 = %CSTR:6%
+	ELSE
+		IF IS_MALE(ARG:0)
+			CALL SET_FIRST_NAME_JM
+		ELSE
+			CALL SET_FIRST_NAME_JF
+		ENDIF
+		;名でNAMEを设定
+		NAME = %CSTR:1%
+		CALLNAME = %NAME%
+		CSTR:3 = %CSTR:6%
+	ENDIF
+ELSE
+	SELECTCASE RAND:100
+		CASE 0 TO 80
+			IF IS_MALE(ARG:0)
+				CALL SET_FIRST_NAME_JM
+			ELSE
+				CALL SET_FIRST_NAME_JF
+			ENDIF
+			;名でNAMEを设定
+			NAME = %CSTR:1%
+			CALLNAME = %NAME%
+			CSTR:3 = %CSTR:6%
+		CASEELSE
+			IF IS_MALE(ARG:0)
+				CALL SET_FIRST_NAME_KM
+			ELSE
+				CALL SET_FIRST_NAME_KF
+			ENDIF
+			;名でNAMEを设定
+			NAME = %CSTR:1%
+			CALLNAME = %NAME%
+			CSTR:3 = %CSTR:6%
+	ENDSELECT
+ENDIF
+
+TARGET = LOCAL:4
+
+;---------------------------------------------------------
+;母亲による自动育儿处理  ARG:0=母亲のキャラ番号、ARG:1=子供のキャラ番号、ARG:2=育儿期间
+;---------------------------------------------------------
+@MOTHER_AUTO_REARING(ARG:0, ARG:1, ARG:2)
+
+MPLY:0 = ARG:0
+MTAR:0 = ARG:1
+
+SIF IS_COUNTRY(CFLAG:(ARG:0):所属) && CFLAG:(ARG:0):所属 == CFLAG:MASTER:所属
+	PRINTFORML %ANAME(ARG:0)%正在教育%ANAME(ARG:1)%……
+	;TranslatedMark %ANAME(ARG:0)%は%ANAME(ARG:1)%を教育している……
+
+FOR LOCAL, 0, 5
+	SELECTCASE RAND:6
+		CASE 0
+			LOCAL:1 = GETNUM(ABL, "武斗")
+		CASE 1
+			LOCAL:1 = GETNUM(ABL, "防卫")
+		CASE 2
+			LOCAL:1 = GETNUM(ABL, "知略")
+		CASE 3
+			LOCAL:1 = GETNUM(ABL, "政治")
+		CASE 4
+			LOCAL:1 = GETNUM(ABL, "歌唱")
+		CASE 5
+			LOCAL:1 = GETNUM(ABL, "料理")
+	ENDSELECT
+	CALL COM_SLG_TRAIN_MAIN_PROCESS(LOCAL:1, 1)
+NEXT
+
+CALL TRAIN_AUTO_ABLUP(ARG:1, 1)
+
+;-----------------------------------------
+;相手の子を产んだことがあるか调べる
+;相手专用を立てとくと、それ以外の子を产んだことがある场合に0が归るようになる
+;-----------------------------------------
+@HAVE_GIVEN_BIRTH_ITS_CHILD(对象, 相手, 相手专用 = 0)
+#FUNCTION
+#DIM 对象
+#DIM 妊娠记录
+#DIM 相手
+#DIM 相手ID
+#DIM 相手の子产んだフラグ
+#DIM 相手专用
+
+相手ID = GET_ID(相手)
+相手の子产んだフラグ = 0
+
+FOR 妊娠记录, 0, PREGNANT_RECORD_MAX
+	;专用フラグが立っていて、相手以外の子を孕んでいる场合はダメ
+	IF 相手专用 && !GROUPMATCH(PREGNANT_RECORD_FATHER:对象:妊娠记录, 0, 相手ID)
+		RETURNF 0
+	ELSEIF PREGNANT_RECORD_FATHER:对象:妊娠记录 == 相手ID
+		相手の子产んだフラグ = 1
+	ENDIF
+NEXT
+
+RETURNF 相手の子产んだフラグ
+
+
+;--------------------------------------------------------
+;Looks backward through character # ARG:0's lineage for the first fixed (non-master) character found
+;ARG:1 is a flag for checking animals
+;returns character #
+;-1 Default
+;-2 Dog
+;-3 Pig
+;-4 Horse
+;-5 Monkey
+;--------------------------------------------------------
+@LINEAGE_TO_FIXED(ARG:0, ARG:1 = 0)
+#FUNCTION
+#DIM BRANCH, 100
+#DIM BLACKLIST, 1000
+#DIM BRANCH_P
+#DIM BLACKLIST_P
+
+VARSET BRANCH, -1
+VARSET BLACKLIST, -1
+BRANCH_P = 0
+BLACKLIST_P = 0
+
+BRANCH:BRANCH_P = ARG:0
+
+
+WHILE BRANCH_P != -1 && BRANCH_P < VARSIZE("BRANCH") && BLACKLIST_P < VARSIZE("BLACKLIST")
+	IF IS_TOHO_CHARA(BRANCH:BRANCH_P) && BRANCH:BRANCH_P != 0
+		;found a fixed character
+		RETURNF BRANCH:BRANCH_P
+	ELSEIF ARG:1 && (CFLAG:(BRANCH:BRANCH_P):父亲 != 0) && (CFLAG:(BRANCH:BRANCH_P):父亲 == GET_SPERM_ID("犬") || TALENT:(BRANCH:BRANCH_P):动物 == 动物_犬)
+		;dog, or dog father
+		RETURNF -2
+	ELSEIF ARG:1 && (CFLAG:(BRANCH:BRANCH_P):父亲 != 0) && (CFLAG:(BRANCH:BRANCH_P):父亲 == GET_SPERM_ID("豚") || TALENT:(BRANCH:BRANCH_P):动物 == 动物_豚)
+		;pig, or pig father
+		RETURNF -3
+	ELSEIF ARG:1 && (CFLAG:(BRANCH:BRANCH_P):父亲 != 0) && (CFLAG:(BRANCH:BRANCH_P):父亲 == GET_SPERM_ID("马") || TALENT:(BRANCH:BRANCH_P):动物 == 动物_马)
+		;horse, or horse father
+		RETURNF -4
+	ELSEIF ARG:1 && (CFLAG:(BRANCH:BRANCH_P):父亲 != 0) && (CFLAG:(BRANCH:BRANCH_P):父亲 == GET_SPERM_ID("猿") || TALENT:(BRANCH:BRANCH_P):动物 == 动物_猿)
+		;monkey, or monkey father
+		RETURNF -5
+	ELSEIF (ID_TO_CHARA(CFLAG:(BRANCH:BRANCH_P):母亲) == -1 || MATCH(BLACKLIST, ID_TO_CHARA(CFLAG:(BRANCH:BRANCH_P):母亲))) && (ID_TO_CHARA(CFLAG:(BRANCH:BRANCH_P):父亲) == -1 || MATCH(BLACKLIST, ID_TO_CHARA(CFLAG:(BRANCH:BRANCH_P):父亲)))
+		;both mother and father are blacklisted or null so blacklist this character and step back to the last branch
+		BLACKLIST:BLACKLIST_P = BRANCH:BRANCH_P
+		BLACKLIST_P ++
+		BRANCH_P --
+	ELSEIF ID_TO_CHARA(CFLAG:(BRANCH:BRANCH_P):母亲) == -1 || MATCH(BLACKLIST, ID_TO_CHARA(CFLAG:(BRANCH:BRANCH_P):母亲))
+		;mother is blacklisted or null so continue down father path
+		BRANCH:(BRANCH_P+1) = ID_TO_CHARA(CFLAG:(BRANCH:BRANCH_P):父亲)
+		BRANCH_P ++
+	ELSE
+		;mother available so continue down that path
+		BRANCH:(BRANCH_P+1) = ID_TO_CHARA(CFLAG:(BRANCH:BRANCH_P):母亲)
+		BRANCH_P ++
+	ENDIF
+WEND
+
+RETURNF -1

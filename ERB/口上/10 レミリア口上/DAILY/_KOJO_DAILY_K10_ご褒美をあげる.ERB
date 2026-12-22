@@ -1,0 +1,278 @@
+﻿;※このデイリーイベントは廃止（死イベント）。CREATE_KOJO_DAILY_MAP_K10.ERB の登录から外したので发生しない
+;淫语は CALL_DIRTY_K10 の固定语になった（プレイヤー入力は效かない）
+@KOJO_DAILY_K10_ASK_DIRTY_NAME_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K10_ASK_DIRTY_NAME_RATE(对象)
+#DIM 对象
+RETURN 500
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K10_ASK_DIRTY_NAME_DECISION(对象)
+#DIM 对象
+
+;对象口上デイリー入力系使用の设定が「使用」でなければ戻る
+SIF レミリア_口上デイリー入力系使用 != 2
+	RETURN 0
+
+;奴隶でも恋人でもない、または合意がなければ戻る
+SIF ( !IS_SLAVE(对象) && !IS_LOVER(对象) ) || !TALENT:对象:合意
+	RETURN 0
+
+;一回きり
+SIF KDVAR:对象:レミリア_ご褒美をあげる
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K10_ASK_DIRTY_NAME_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K10_ASK_DIRTY_NAME(对象)
+#DIM 对象
+#DIM レミリア_对象
+#DIMS BEFORE_DIRTY_P
+#DIMS BEFORE_DIRTY_V
+#DIMS BEFORE_DIRTY_A
+#DIMS BEFORE_DIRTY_C
+#DIMS BEFORE_DIRTY_B
+#DIMS NOW_DIRTY_P
+#DIMS NOW_DIRTY_V
+#DIMS NOW_DIRTY_A
+#DIMS NOW_DIRTY_C
+#DIMS NOW_DIRTY_B
+
+;リセット
+レミリア_对象 = MASTER
+
+
+
+SETCOLOR レミリア_口上カラー
+
+;ロードデータ用の初期化
+レミリア_淫语频度 = 0
+レミリア_淫语Ｐ '= "那个"
+レミリア_淫语Ｖ '= "里面"
+レミリア_淫语Ｃ '= "那里"
+レミリア_淫语Ａ '= "那里"
+レミリア_淫语Ｂ '= "那里"
+;リセット
+BEFORE_DIRTY_P '= レミリア_淫语Ｐ
+BEFORE_DIRTY_V '= レミリア_淫语Ｖ
+BEFORE_DIRTY_A '= レミリア_淫语Ａ
+BEFORE_DIRTY_C '= レミリア_淫语Ｃ
+BEFORE_DIRTY_B '= レミリア_淫语Ｂ
+NOW_DIRTY_P '= レミリア_淫语Ｐ
+NOW_DIRTY_V '= レミリア_淫语Ｖ
+NOW_DIRTY_A '= レミリア_淫语Ａ
+NOW_DIRTY_C '= レミリア_淫语Ｃ
+NOW_DIRTY_B '= レミリア_淫语Ｂ
+
+PRINTFORMDL 醒来时，门缝里夹着一封信。
+PRINTFORMDL 封口处盖着%ANAME(对象)%的戒指印。
+PRINTFORMDW 是一封把我叫进屋的请帖——看着像是传唤状
+PRINTL
+PRINTFORML 「你来了，%CALLNAME_K10(レミリア_对象)%。高兴吧？」
+PRINTFORMDL %ANAME(レミリア_对象)%刚走进房间，%ANAME(对象)%亮晶晶的眼睛就眯成了笑。
+PRINTFORMDW 桌上摆的点心比平时豪华得多
+PRINTL
+PRINTFORML 「给你的奖励——从今天起，就由%ANAME(对象)%来送」
+PRINTFORML 「这就给你看看你最喜欢的、最下流的话，%CALLNAME_K10(レミリア_对象)%！」
+PRINTFORMDW %ANAME(对象)%得意洋洋地骂着粗话。
+PRINTL
+PRINTFORML 「……？　你不高兴吗？反应太淡了吧」
+PRINTFORML 「偶尔也不想让我说一下吗？」
+PRINTFORML 「我还以为这有什么特别的意思……不是吗？」
+PRINTFORMDW %ANAME(对象)%歪着头，一脸不解
+PRINTL
+PRINTFORML 「虽然不想用太下流的话」
+PRINTFORML 「%CALLNAME_K10(レミリア_对象)%要是心情能好起来，我也会开心。」
+PRINTFORMW 「说说你喜欢的称呼嘛。说吧。」
+
+LOCAL:0 = LINECOUNT
+$SHOW_LOOP
+RESETCOLOR
+CALL SINGLE_DRAWLINE
+CALL ICPRINT("<教えたい名称を><全角仮名><で入力・または决定する（平仮名・片仮名はどちらでも可能）>", "L", カラー_选择不可, カラー_オレンジ, カラー_选择不可)
+PRINTL
+PRINTFORM   Ｐ呼称 :
+RESETCOLOR
+PRINTFORM %NOW_DIRTY_P, 20, LEFT%
+PRINTBUTTON "  [输入]", "输入Ｐ"
+PRINTL
+PRINTFORM   Ｖ呼称 :
+RESETCOLOR
+PRINTFORM %NOW_DIRTY_V, 20, LEFT%
+PRINTBUTTON "  [输入]", "输入Ｖ"
+PRINTL
+PRINTFORM   Ｃ呼称 :
+RESETCOLOR
+PRINTFORM %NOW_DIRTY_C, 20, LEFT%
+PRINTBUTTON "  [输入]", "输入Ｃ"
+PRINTL
+PRINTFORM   Ａ呼称 :
+RESETCOLOR
+PRINTFORM %NOW_DIRTY_A, 20, LEFT%
+PRINTBUTTON "  [输入]", "输入Ａ"
+PRINTL
+PRINTFORM   Ｂ呼称 :
+RESETCOLOR
+PRINTFORM %NOW_DIRTY_B, 20, LEFT%
+PRINTBUTTON "  [输入]", "输入Ｂ"
+
+PRINTBUTTON "  [决定]", "决定"
+PRINTL
+CALL SINGLE_DRAWLINE
+
+;初期值指定入力
+INPUTS 决定
+
+IF RESULTS == "决定"
+	レミリア_淫语Ｐ '= NOW_DIRTY_P
+	レミリア_淫语Ｖ '= NOW_DIRTY_V
+	レミリア_淫语Ａ '= NOW_DIRTY_A
+	レミリア_淫语Ｃ '= NOW_DIRTY_C
+	レミリア_淫语Ｂ '= NOW_DIRTY_B
+	CLEARLINE LINECOUNT - LOCAL:0
+	PRINTL
+
+ELSEIF RESULTS == "输入Ｐ"
+	CLEARLINE 1
+	SETCOLOR カラー_选择不可
+	PRINTL Ｐ呼称输入中
+	RESETCOLOR
+	IF RESULTS != NOW_DIRTY_P
+		INPUTS %NOW_DIRTY_P%
+		LOCALS:0 = %RESULTS%
+		;半角を1字と数えてLOCALS:0の0字目から20字目までを切り出す
+		SUBSTRING LOCALS:0, 0, 20
+		NOW_DIRTY_P '= LOCALS:0
+	ENDIF
+	CLEARLINE LINECOUNT - LOCAL:0
+	GOTO SHOW_LOOP
+
+ELSEIF RESULTS == "输入Ｖ"
+	CLEARLINE 1
+	SETCOLOR カラー_选择不可
+	PRINTL Ｖ呼称输入中
+	RESETCOLOR
+	IF RESULTS != NOW_DIRTY_V
+		INPUTS %NOW_DIRTY_V%
+		LOCALS:0 = %RESULTS%
+		SUBSTRING LOCALS:0, 0, 20
+		NOW_DIRTY_V '= LOCALS:0
+	ENDIF
+	CLEARLINE LINECOUNT - LOCAL:0
+	GOTO SHOW_LOOP
+
+ELSEIF RESULTS == "输入Ａ"
+	CLEARLINE 1
+	SETCOLOR カラー_选择不可
+	PRINTL Ａ呼称输入中
+	RESETCOLOR
+	IF RESULTS != NOW_DIRTY_A
+		INPUTS %NOW_DIRTY_A%
+		LOCALS:0 = %RESULTS%
+		SUBSTRING LOCALS:0, 0, 20
+		NOW_DIRTY_A '= LOCALS:0
+	ENDIF
+	CLEARLINE LINECOUNT - LOCAL:0
+	GOTO SHOW_LOOP
+
+ELSEIF RESULTS == "输入Ｃ"
+	CLEARLINE 1
+	SETCOLOR カラー_选择不可
+	PRINTL Ｃ呼称输入中
+	RESETCOLOR
+	IF RESULTS != NOW_DIRTY_C
+		INPUTS %NOW_DIRTY_C%
+		LOCALS:0 = %RESULTS%
+		SUBSTRING LOCALS:0, 0, 20
+		NOW_DIRTY_C '= LOCALS:0
+	ENDIF
+	CLEARLINE LINECOUNT - LOCAL:0
+	GOTO SHOW_LOOP
+
+ELSEIF RESULTS == "输入Ｂ"
+	CLEARLINE 1
+	SETCOLOR カラー_选择不可
+	PRINTL Ｂ呼称输入中
+	RESETCOLOR
+	IF RESULTS != NOW_DIRTY_B
+		INPUTS %NOW_DIRTY_B%
+		LOCALS:0 = %RESULTS%
+		SUBSTRING LOCALS:0, 0, 20
+		NOW_DIRTY_B '= LOCALS:0
+	ENDIF
+	CLEARLINE LINECOUNT - LOCAL:0
+	GOTO SHOW_LOOP
+
+ELSE
+	CLEARLINE LINECOUNT - LOCAL:0
+	GOTO SHOW_LOOP
+ENDIF
+
+SETCOLOR カラー_选择不可
+PRINTFORML ➡Ｐ呼称 : %レミリア_淫语Ｐ%
+PRINTFORML   Ｖ呼称 : %レミリア_淫语Ｖ%
+PRINTFORML   Ａ呼称 : %レミリア_淫语Ａ%
+PRINTFORML   Ｃ呼称 : %レミリア_淫语Ｃ%
+PRINTFORML   Ｂ呼称 : %レミリア_淫语Ｂ%
+PRINTL
+
+SETCOLOR レミリア_口上カラー
+
+IF NOW_DIRTY_P == BEFORE_DIRTY_P && NOW_DIRTY_V == BEFORE_DIRTY_V && NOW_DIRTY_A == BEFORE_DIRTY_A && NOW_DIRTY_C == BEFORE_DIRTY_C && NOW_DIRTY_B == BEFORE_DIRTY_B
+	PRINTFORMDW %ANAME(レミリア_对象)%は%ANAME(对象)%に全てこれまで通りに呼んで欲しいと传えた
+	PRINTL
+	PRINTFORML 「什么嘛。不需要吗？真没劲。我可是想让你高兴点儿的」
+	PRINTFORML 「不过%CALLNAME_K10(レミリア_对象)%就是喜欢高贵的我吧，那就这样好了。」
+	PRINTFORML 「难得来一趟，好好歇着吧」
+	PRINTFORMDL %ANAME(对象)%像是办完了事一样，自顾自满意地说完，喝起茶来
+ELSE
+	PRINTFORMDW %ANAME(レミリア_对象)%は%ANAME(对象)%に呼び方を传えた
+	PRINTL
+	PRINTFORML 「那就是%CALLNAME_K10(レミリア_对象)%喜欢的称呼吧。我记下了」
+	PRINTFORML 「多喊几声你就会高兴了？」
+	CALL KOJO_ASK("正是如此", "也不是那样的")
+	IF RESULT == 0
+		PRINTFORML 「好啊。那就期待着下一次吧。」
+		PRINTFORML 「%CALLNAME_K10(レミリア_对象)%会高兴得多。」
+		PRINTFORML 「难得来一趟，好好歇着吧」
+		PRINTFORMDL %ANAME(对象)%像是办完了事一样，自顾自满意地说完，喝起茶来
+		レミリア_淫语频度 = 2
+	ELSE
+		PRINTFORML 「真麻烦。知道了。那就期待下一次吧。」
+		PRINTFORML 「难得来一趟，好好歇着吧」
+		PRINTFORMDL %ANAME(对象)%像是办完了事一样，自顾自满意地说完，喝起茶来
+		レミリア_淫语频度 = 1
+	ENDIF
+ENDIF
+WAIT
+RESETCOLOR
+CFLAG:对象:好感度 = CFLAG:对象:好感度 + 100
+CFLAG:对象:依存度 = CFLAG:对象:依存度 + 100
+CFLAG:对象:从属度 = CFLAG:对象:从属度 + 100
+KDVAR:对象:レミリア_ご褒美をあげる = 1
+
+RETURN 1

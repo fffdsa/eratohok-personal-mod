@@ -1,0 +1,114 @@
+﻿;-------------------------------------------------
+;## 「ソファで转寝」の存在判定
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA14_COM1_EXIST
+RETURN 1
+
+;-------------------------------------------------
+;## 「ソファで转寝」の名称
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA14_COM1_NAME
+RESULTS:0 '= "躺沙发上"
+RETURN 1
+
+;-------------------------------------------------
+;## 「ソファで转寝」の选择可否
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA14_COM1_CHECK(ARG:0)
+RETURN 1
+
+;-------------------------------------------------
+;## 「ソファで转寝」の选择可能角色存在判定
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA14_COM1_CHECKCHARA(ARG:0)
+
+SIF MASTER == ARG:0
+	RETURN 0
+SIF !TALENT:(ARG:0):主人 && !TALENT:(ARG:0):烙印
+	RETURN 0
+SIF CFLAG:(ARG:0):行动济み
+	RETURN 0
+SIF COOLTIME:(ARG:0):0
+	RETURN 0
+SIF IS_ANIMAL(ARG:0)
+	RETURN 0
+SIF CFLAG:(ARG:0):支配度 <= 0
+	RETURN 0
+;招来闺房の选择可否判定
+RESULT = 0
+CALL SHOP_LIFE_CHECKCHARA_NEYA(ARG:0)
+IF !RESULT
+	RETURN 0
+ENDIF
+
+RETURN 1
+
+;-------------------------------------------------
+;## 「ソファで转寝」のメイン处理
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA14_COM1_MAIN
+#DIM L_COUNTER
+#DIM 对象
+
+;重置
+CALL COM_AUTO_RANDOMIZED_WEIGHTED_START
+
+;候补追加
+FOR L_COUNTER, 0, CHARANUM
+	RESULT = 0
+	CALL SHOP_LIFE48_MAP1_AREA14_COM1_CHECKCHARA(L_COUNTER)
+	SIF !RESULT
+		CONTINUE
+	CALL COM_AUTO_RANDOMIZED_WEIGHTED_VALUE(L_COUNTER, CFLAG:L_COUNTER:支配度)
+NEXT
+
+;结果取得
+对象 = COM_AUTO_RANDOMIZED_WEIGHTED_RESULT()
+;候选为空时会返回 -1：直接拿去索引角色数组会炸（TRAIN_TARGET_SETTING 等）
+IF 对象 < 0
+	PRINTFORMW  现在没有合适的人在，什么都没发生。
+	RETURN 0
+ENDIF
+
+;逆调教场景（对象把主人公绑起来摆弄）：模式・MPLY・MTAR 全部交给公共处理
+CALL 散策_调教开始(对象)
+
+CALL SHOP_LIFE48_MAP1_AREA14_COM1_TEXT(对象)
+WAIT
+
+LINES_SHOP = LINECOUNT
+
+RETURN 1
+
+;-------------------------------------------------
+;## 描写１
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA14_COM1_TEXT(对象)
+#DIM 对象
+
+PRINTFORML  %ANAME(MASTER)%躺在沙发上，被谁摇醒了
+;TranslatedMark %ANAME(MASTER)%がソファで转寝していると、谁かに摇り起こされた
+WAIT
+PRINTL 
+PRINTFORML  唤醒我的是%ANAME(对象)%
+;TranslatedMark 起こしてくれたのは%ANAME(对象)%だった
+PRINTFORML  虽然想站起来，但手脚不动，一看完全被绑起来了。
+;TranslatedMark 立とうとしたが手足が动かず、见るとすっかり缚り上げられていた
+PRINTFORML  %ANAME(对象)%露出的笑容，仿佛说已经得到了可以当作娱乐的"玩具"
+;TranslatedMark %ANAME(对象)%は娯乐になりそうな『玩具』を入手了と言わんばかりの笑颜だ
+WAIT
+PRINTL 
+IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == MASTER
+	PRINTFORML  那么说来今天早上，为了打扫希望借钥匙寄存着
+	;TranslatedMark そういえば今朝、扫除のために键を贷して欲しいと言われて预けていたが
+	PRINTFORML  是计划性的犯罪吗……
+	;TranslatedMark 计画的な犯行だったのだろうか…
+ELSE
+	PRINTFORML  听说锁着呢
+	;TranslatedMark 键は挂けてあるそうだ
+	PRINTFORML  为了打扫有时会被借出去……
+	;TranslatedMark 扫除のために借し出されることがあるが…
+ENDIF
+
+RETURN 0
+

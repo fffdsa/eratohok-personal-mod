@@ -1,0 +1,101 @@
+﻿@KOJO_DAILY_K137_ARCHENEMY_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K137_ARCHENEMY_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K137_ARCHENEMY_DECISION(对象)
+#DIM 对象
+#DIM 依姬
+#DIM 丰姬
+#DIM サグメ
+
+依姬 = NAME_TO_CHARA("依姬")
+丰姬 = NAME_TO_CHARA("丰姬")
+サグメ = NAME_TO_CHARA("サグメ")
+
+SIF !IS_COUNTRY(CFLAG:对象:所属)
+    RETURN 0
+
+{
+    SIF (CFLAG:依姬:捕虏先 == CFLAG:对象:所属 && !GETBIT(KDVAR:对象:纯狐_不倶戴天, 0)) ||
+        (CFLAG:丰姬:捕虏先 == CFLAG:对象:所属 && !GETBIT(KDVAR:对象:纯狐_不倶戴天, 1)) ||
+        (CFLAG:サグメ:捕虏先 == CFLAG:对象:所属 && !GETBIT(KDVAR:对象:纯狐_不倶戴天, 2))
+}
+    RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0, -1) && (CHECK_KOJO_DAILY_HAPPEN(依姬, -1, 1, -1) || CHECK_KOJO_DAILY_HAPPEN(丰姬, -1, 1, -1) || CHECK_KOJO_DAILY_HAPPEN(サグメ, -1, 1, -1))
+
+RETURN 0
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K137_ARCHENEMY_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K137_ARCHENEMY(对象)
+#DIM 对象
+#DIM 依姬
+#DIM 丰姬
+#DIM サグメ
+
+依姬 = NAME_TO_CHARA("依姬")
+丰姬 = NAME_TO_CHARA("丰姬")
+サグメ = NAME_TO_CHARA("サグメ")
+
+;SHOW_IMAGE ai_k137_e2_1
+CALL SHOW_IMAGE("ai_k137_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 「嫦娥啊！　你看到了么！」
+PRINTFORML 「这被我抓住的月之民那可悲的样子！」
+
+IF CFLAG:依姬:捕虏先 ==  CFLAG:对象:所属 && !GETBIT(KDVAR:对象:纯狐_不倶戴天, 0)
+    PRINTFORMW %ANAME(对象)%抓住了%ANAME(依姬)%、情绪高扬……
+    SETBIT KDVAR:对象:纯狐_不倶戴天, 0
+    CALL COLOR_PRINTW(@"%ANAME(对象)%的武斗上升了3", カラー_注意)
+    ABL:对象:武斗 += 3
+    CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_PERSONAL, NO:对象, "用于杀人的纯粹弹幕")
+    SIF RESULT
+        CALL COLOR_PRINTW(@"%ANAME(对象)%习得了技能＜用于杀人的纯粹弹幕＞", カラー_注意)
+ENDIF
+
+IF CFLAG:丰姬:捕虏先 == CFLAG:对象:所属 && !GETBIT(KDVAR:对象:纯狐_不倶戴天, 1)
+    PRINTFORMW %ANAME(对象)%抓住了%ANAME(丰姬)%、情绪高扬……
+    SETBIT KDVAR:对象:纯狐_不倶戴天, 1
+    CALL COLOR_PRINTW(@"%ANAME(对象)%的防卫上升了3", カラー_注意)
+    ABL:对象:防卫 += 3
+    CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_TROOP, NO:对象, "战栗的寒冷之星")
+    SIF RESULT
+        CALL COLOR_PRINTW(@"%ANAME(对象)%习得了技能＜战栗的寒冷之星＞", カラー_注意)
+
+ENDIF
+
+IF CFLAG:サグメ:捕虏先 == CFLAG:对象:所属 && !GETBIT(KDVAR:对象:纯狐_不倶戴天, 2)
+    PRINTFORMW %ANAME(对象)%抓住了%ANAME(サグメ)%、情绪高扬……
+    SETBIT KDVAR:对象:纯狐_不倶戴天, 2
+    CALL COLOR_PRINTW(@"%ANAME(对象)%的知略上升了3", カラー_注意)
+    ABL:对象:知略 += 3
+    CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_TROOP, NO:对象, "溢出的瑕秽")
+    SIF RESULT
+        CALL COLOR_PRINTW(@"%ANAME(对象)%习得了技能＜溢出的瑕秽＞", カラー_注意)
+ENDIF
+
+
+RETURN 1

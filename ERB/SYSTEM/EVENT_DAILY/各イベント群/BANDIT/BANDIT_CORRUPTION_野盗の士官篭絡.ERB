@@ -1,0 +1,499 @@
+﻿@EVENT_DAILY_BANDIT_CORRUPTION_TAG()
+	LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	SETBIT LOCAL,EVENT_TAG_强奸
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_BANDIT_CORRUPTION_RATE()
+RETURN (DVAR:麻药渍け_ターゲット > 0 ? 250 # 30)
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_BANDIT_CORRUPTION_DECISION()
+#DIM 野盗
+野盗 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_野盗))
+
+SIF CFLAG:MASTER:所属 != 野盗
+	RETURN 0
+
+SIF ITEM:麻药 <= 0
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_BANDIT_CORRUPTION_GENRE()
+RETURN デイリー_ジャンル_特殊势力
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_BANDIT_CORRUPTION()
+#DIM 对象
+#DIM 实行者
+#DIM 野盗
+野盗 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_野盗))
+
+对象 = ID_TO_CHARA(DVAR:麻药渍け_ターゲット)
+实行者 = ID_TO_CHARA(DVAR:麻药渍け_职务人员ID)
+
+IF DVAR:麻药渍け_篭络段阶 > 0
+	;职务人员が死亡、捕虏、他の势力に移っている场合は最初からになる
+	IF 实行者 < 0 || CFLAG:实行者:所属 != CFLAG:MASTER:所属 || CFLAG:实行者:捕虏先 != 0
+		PRINTFORML 那个军官笼络计划因为负责的工作人员不在了而终止了
+		;TranslatedMark 例の士官笼络计画は担当の职务人员がいなくなってしまった为顿挫してしまった
+		PRINTFORMW 估计要从头开始重新规划吧
+		;TranslatedMark 作战を最初からやり直す必要があるだろう
+		DVAR:麻药渍け_ターゲット = 0
+		DVAR:麻药渍け_职务人员ID = 0
+		DVAR:麻药渍け_篭络段阶 = 0
+	ENDIF
+
+	;ターゲットが死亡、捕虏になっている场合は最初からになる
+	IF 对象 < 0 || CFLAG:对象:捕虏先 != 0 || CFLAG:对象:特殊状态 == 特殊状态_死亡
+		PRINTFORML 那个军官笼络计划因为无法对目标出手，不得不中断
+		;TranslatedMark 例の士官笼络计画はターゲットが手の出せない状况になってしまい中断せざるを得なくなった
+		PRINTFORMW 放弃，寻找新的目标吧
+		;TranslatedMark 谛めて新しいターゲットを探す事にしよう
+		DVAR:麻药渍け_ターゲット = 0
+		DVAR:麻药渍け_职务人员ID = 0
+		DVAR:麻药渍け_篭络段阶 = 0
+	ENDIF
+ENDIF
+;初回、ターゲットと职务人员决定
+IF DVAR:麻药渍け_篭络段阶 == 0
+	PRINTFORML 制定了笼络敌国女军官的计划
+	;TranslatedMark 敌国の女士官を笼络する计画を立てた
+	PRINTFORML 如果成功的话，就能得到强大的战斗力，而且还能变成比什么都好的性奴隶吧
+	;TranslatedMark 成功すれば大きな战力に、何よりも良い性奴隶になるだろう
+	PRINTFORMW 以谁为目标呢？
+	;TranslatedMark 谁をターゲットにしようか？
+	CALL SELECT_CHARA_LIST_ONLY_LOGIC_SLG("BANDIT_CORRUPTION_TARGET", "BANDIT_CORRUPTION_TARGET")
+	IF RESULT < 0
+		PRINTFORMW 还是算了
+		;TranslatedMark やはりやめることにした
+		RETURN 1
+	ENDIF
+	对象 = RESULT
+	PRINTFORML 决定以%ANAME(对象)%为目标
+	;TranslatedMark %ANAME(对象)%をターゲットにする事にした
+	PRINTFORMW 给谁负责好呢？
+	;TranslatedMark 谁に任せようか？
+	CALL SELECT_CHARA_LIST_ONLY_LOGIC_SLG("BANDIT_CORRUPTION_SPY", "BANDIT_CORRUPTION_SPY")
+	IF RESULT < 0
+		PRINTFORMW 还是算了
+		;TranslatedMark やはりやめることにした
+		RETURN 1
+	ENDIF
+	实行者 = RESULT
+	IF 实行者 == MASTER
+		PRINTFORML %ANAME(实行者)%打算自己亲自实行计划
+		;TranslatedMark %ANAME(实行者)%自ら计画を实行する事にした
+		PRINTFORMW %ANAME(实行者)%一边笑着一边开始做计划的准备
+		;TranslatedMark %ANAME(实行者)%はニヤリと笑いながら计画を实行する准备を始めた
+	ELSE
+		PRINTFORML 决定委托给%ANAME(实行者)%
+		;TranslatedMark %ANAME(实行者)%に任せる事にした
+		PRINTFORMW 他淫笑着，开始做计划的准备
+		;TranslatedMark 彼はニヤニヤと笑いながら计画を实行する准备を始めた
+	ENDIF
+	DVAR:麻药渍け_ターゲット = GET_ID(对象)
+	DVAR:麻药渍け_职务人员ID = GET_ID(实行者)
+;职务人员とターゲットが健在の场合、笼络作战は续行される
+ELSE
+	对象 = ID_TO_CHARA(DVAR:麻药渍け_ターゲット)
+	实行者 = ID_TO_CHARA(DVAR:麻药渍け_职务人员ID)
+	PRINTFORML 决定继续执行上次笼络%ANAME(对象)%的计划
+	;TranslatedMark 前回に引き续き%ANAME(对象)%を笼络する作战を实行する事にした
+	PRINTFORMW %ANAME(实行者)%手里拿着特制的药朝她身边走去
+	;TranslatedMark %ANAME(实行者)%は特制の药を手に彼女の元に向かった
+ENDIF
+
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF DVAR:麻药渍け_篭络段阶 == 0
+	PRINTFORML %ANAME(实行者)%成功装作商人拜见了%ANAME(对象)%
+	;TranslatedMark %ANAME(实行者)%は商人に化けて%ANAME(对象)%に谒见することに成功した
+	PRINTFORML 为了不被怀疑，因此他毕恭毕敬，举止礼貌，和%ANAME(对象)%打招呼
+	;TranslatedMark 怪しまれない样に礼仪正しく振る舞い、%ANAME(对象)%と挨拶を交わす
+	PRINTFORML 面对谦卑态度的%ANAME(实行者)%，%ANAME(对象)%摆出一副傲慢的态度
+	;TranslatedMark へりくだった态度の%ANAME(实行者)%に对し、少々伟そうな态度を取る%ANAME(对象)%に
+	PRINTFORMW %ANAME(实行者)%虽然内心很焦躁，但还是在想今后该如何调教她
+	;TranslatedMark %ANAME(实行者)%は内心苛々しながらも、これからどのように调教してやろうかと考える
+	PRINTFORML 短暂的交谈后，%ANAME(实行者)%献上了外来产的高级点心
+	;TranslatedMark しばし他爱无い会话を交わした后、%ANAME(实行者)%は外来产の高级果子を献上した
+	PRINTFORML …而特制的点心，当然也包含了满满的媚药和麻药
+	;TranslatedMark …もちろんただの果子ではなく、中には特制の媚药と麻药がたっぷりと含まれている
+	PRINTFORML %ANAME(对象)%毫不怀疑地欣然接受，拿出一个看上去很好吃的点心含在嘴里
+	;TranslatedMark %ANAME(对象)%は疑う事も无く喜んで受け取ると、一つ摘まんで美味しそうに口に含んだ
+	PRINTFORMW 看到这一幕的%ANAME(实行者)%在心中微笑着离开了房间
+	;TranslatedMark それを见た%ANAME(实行者)%は心の中でほくそ笑みながら部屋を后にした
+	PRINTFORML
+	PRINTFORML 深夜，%ANAME(对象)%在床上呻吟
+	;TranslatedMark 深夜、%ANAME(对象)%はベッドの中で呻いていた
+	PRINTFORML 那张脸被染成了红色，一边喘着气一边扭着大腿互相摩擦
+	;TranslatedMark その颜は赤く染まっており、息を荒げながらもじもじと内股をこすり合わせている
+	PRINTFORML %ANAME(对象)%今天一整天身体都像火烧一样热
+	;TranslatedMark %ANAME(对象)%は今日一日中、身体が火照って仕方がなかった
+	PRINTFORML 本以为睡觉总会有办法的，可是到了晚上，身体的亢奋感越来越强烈了
+	;TranslatedMark 眠れば何とかなるだろうと思っていたが、夜になりますます身体の疼きは强くなるばかりだった
+	PRINTFORMW 但是%ANAME(对象)%不知道原因，所以只是在床上翻来覆去
+	;TranslatedMark しかし%ANAME(对象)%にはその原因はわからず、ベッドの中でひたすら闷々としている
+	PRINTFORML %ANAME(对象)%终于忍不住了，将手指伸向慢慢湿透的秘所
+	;TranslatedMark %ANAME(对象)%は遂に我慢できなくなり、ゆっくりと濡れそぼる秘所へと指を伸ばした
+	PRINTFORML 只是轻轻触摸，令人麻痹的快感就在身体中游动，她的身体因为刺激而猛地一抽，发出了甜美的呻吟
+	;TranslatedMark 轻くなぞるだけで痹れるような快乐が走り、彼女は身体をビクンと跳ねさせ甘い吐息を漏らした
+	PRINTFORML 声音在安静的卧室里回响着，%ANAME(对象)%是不是被谁听到了呢
+	;TranslatedMark 静かな寝室に响いたその声に、%ANAME(对象)%は谁かに闻かれたのではないかとビクッと震える
+	PRINTFORML 然而应该不是，周围静悄悄的，放下心来了的她再次继续自慰
+	;TranslatedMark しかしそんなはずもなく、周围はしんと静まりかえっており、ほっと安堵した彼女は再び己を慰めだした
+	PRINTFORMW 她屏住呼吸，手指的活动慢慢变得激烈起来，不久她的喘息声再次开始在房间里回响
+	;TranslatedMark 息を潜めながらも次第に指の动きは激しくなっていき、やがて彼女の喘ぎ声が部屋の中に响き出した
+	LOCAL:0 = RAND:3 + 3
+	SETCOLOR カラー_オレンジ
+	CALL FUCK(对象, "Ｃ, Ｂ, 自慰, 欲望")
+	RESETCOLOR
+	PRINTFORML
+	PRINTFORML 结果%ANAME(对象)%一直自慰到天亮
+	;TranslatedMark 结局%ANAME(对象)%は夜が白むまでオナニーを续けてしまった
+	PRINTFORMW 已经绝顶了好几次之后，她露出了满足的表情
+	;TranslatedMark しかし何度も达したものの彼女はどこか满ち足りない表情を见せていた
+	CFLAG:对象:药物依存 += RAND(20, 50)
+	ITEM:麻药 -= 1
+	DVAR:麻药渍け_篭络段阶 ++
+ELSEIF DVAR:麻药渍け_篭络段阶 == 1
+	PRINTFORML %ANAME(实行者)%再次拜见了%ANAME(对象)%
+	;TranslatedMark %ANAME(实行者)%は再び%ANAME(对象)%に谒见している
+	PRINTFORML 一边打招呼一边瞥了她一眼，看到她脸上微微泛出了红晕
+	;TranslatedMark 挨拶をしながら彼女の颜をチラと见やると、微かに颊を染めている样子がうかがえた
+	PRINTFORMW 上次交给她的"点心"的效果似乎表现出来了，%ANAME(实行者)%在不被她发觉的情况下阴笑了一下
+	;TranslatedMark 前回渡した“果子”の效果が表れているようだ、%ANAME(实行者)%は彼女に见られない样にニヤリと笑う
+	PRINTFORML %ANAME(实行者)%这次除了上次的点心作为贡品，还附赠了焚香…告诉她有放松的效果
+	;TranslatedMark %ANAME(实行者)%は今回も献上品として前回の果子と共に香を渡した…リラックス出来る效果があると啸いて
+	PRINTFORML 没有察觉到他的意图的%ANAME(对象)%很高兴地接受了
+	;TranslatedMark 彼の思惑に气付かない%ANAME(对象)%はそれを喜んで受け取った
+	PRINTFORMW %ANAME(实行者)%内心一笑，就早早地离开了房间
+	;TranslatedMark %ANAME(实行者)%は内心ほくそ笑むと早々に部屋を后にした
+	PRINTFORML
+	PRINTFORML 深夜，一个影子在被焚香充满的的漆黑房间里运动着，发出喘息声
+	;TranslatedMark 深夜、香の焚かれた真っ暗な部屋の中で影が蠢き、喘ぎ声が响いていた
+	PRINTFORML %ANAME(对象)%穿着睡衣，用桌子的角擦着胯股之间，轻轻地晃动着腰
+	;TranslatedMark %ANAME(对象)%は寝间着姿で机の角に股间を擦り付けながらかくかくと腰を振っている
+	PRINTFORML 因为特制的焚香而兴奋起来，让她表情显得很下流，简直就像一只发情的母狗
+	;TranslatedMark 特制の香によって昂ぶらされたその表情はだらしなく、まるで盛りのついた雌犬の样だった
+	PRINTFORMW 最近的她光靠手指已经不够了，像这样蹭桌角自慰成了每天的必修课
+	;TranslatedMark 最近の彼女は指だけでは物足りなくなってしまい、このように己を慰めるのが日课になっていた
+	PRINTFORML 和以前不同，她已经完全不再压抑自己声音了，只是如同发狂一般沉迷于自慰
+	;TranslatedMark 以前とは违い、もはや声を潜めることも无くあられもなくヨガリ狂い、自慰に没头している
+	PRINTFORML 过了一会，%ANAME(对象)%达到了高潮，她的脚颤抖着，发出了激烈的娇声，剧烈地仰着身体
+	;TranslatedMark そのうち足をガクガクと震わせながら、%ANAME(对象)%は娇声と共に大きく背を反らして绝顶に达した
+	PRINTFORML 那张脸露出了失神的表情，曾经的羞耻感已经被快感冲散了
+	;TranslatedMark その颜は恍惚としており、かつての耻じらいはすでに快乐によって押し流されつつあった
+	PRINTFORMW 暂时靠在桌子上沉浸在绝顶的余韵中后，%ANAME(对象)%又开始摇起腰来
+	;TranslatedMark しばし机に寄りかかり绝顶の余韵に浸った后、%ANAME(对象)%は再び腰を振り始めた
+	LOCAL:0 = RAND:3 + 3
+	SETCOLOR カラー_オレンジ
+	CALL FUCK(对象, "Ｃ, Ｂ, 自慰, 欲望")
+	RESETCOLOR
+	PRINTFORML
+	PRINTFORML 结果，%ANAME(对象)%的淫荡行为一直持续到黎明
+	;TranslatedMark 结局、%ANAME(对象)%の淫らな行为は、明け方近くまで续いた
+	PRINTFORMW 精疲力尽倒在床上的她，一副出神的表情颤抖着身体
+	;TranslatedMark くたくたになりベッドに倒れ込んだ彼女は、惚けたような表情で身体を震わせていた
+	CFLAG:对象:药物依存 += RAND(20, 50)
+	ITEM:麻药 -= 1
+	DVAR:麻药渍け_篭络段阶 ++
+ELSEIF DVAR:麻药渍け_篭络段阶 == 2
+	PRINTFORML %ANAME(实行者)%再次拜见了%ANAME(对象)%
+	;TranslatedMark %ANAME(实行者)%は再び%ANAME(对象)%に谒见している
+	PRINTFORML 不过她在%ANAME(实行者)%的问候中已经是心不在焉的样子了，扭动着身体
+	;TranslatedMark しかし彼女は%ANAME(实行者)%の挨拶にも上の空の样子で、身体をもじもじさせている
+	PRINTFORML 似乎她的身体不舒服……%ANAME(实行者)%故意献上茶，装作关心她的样子
+	;TranslatedMark 体调がすぐれないようですね、と%ANAME(实行者)%はわざとらしく彼女を气遣うとお茶を差し出した
+	PRINTFORML 喝了这个的话一定能冷静下来的，%ANAME(对象)%毫不怀疑地告诉了她
+	;TranslatedMark これを饮めばきっと落ち着きますよ、そう告げる彼の言叶に%ANAME(对象)%は疑う事も无くそれを口にした
+	PRINTFORMW 向她担保了这一点的%ANAME(实行者)%暂时和她说了些无关紧要的话，等着她
+	;TranslatedMark それを确かめた%ANAME(实行者)%はしばし彼女と他爱无い会话をして、待った
+	PRINTFORML 没过多久，时间到了，%ANAME(对象)%的眼神变得迷乱，连句话都说不出来了
+	;TranslatedMark さほど间を置くことも无くその时は来た、%ANAME(对象)%の目がとろんとして吕律が回らなくなりだす
+	PRINTFORML 终于身体无力地靠在沙发上，难受地喘起气来
+	;TranslatedMark やがて体に力が入らなくなったようにソファに寄りかかり、辛そうに息を荒げだした
+	PRINTFORML %ANAME(实行者)%判断是时候了，于是装作要上来照顾她的样子接近并支撑着她的身体
+	;TranslatedMark %ANAME(实行者)%は顷合いだと判断すると、彼女を介抱する振りをして近づき身体を支える
+	PRINTFORML 然后不经意地揉了揉胸，%ANAME(对象)%发出甜美的呻吟，身体颤抖着
+	;TranslatedMark そしてさりげなく胸を揉むと、%ANAME(对象)%は甘い吐息を漏らして体を震わせた
+	PRINTFORMW %ANAME(实行者)%抱着无法抵抗的她，带她进了卧室
+	;TranslatedMark %ANAME(实行者)%はろくに抵抗も出来ない彼女を抱きかかえるようにして寝室へと连れ込んだ
+	PRINTFORML
+	PRINTFORML %ANAME(实行者)%让%ANAME(对象)%坐在床上，让她喝剩下的茶
+	;TranslatedMark %ANAME(实行者)%は%ANAME(对象)%をベッドに腰かけさせると、お茶の残りを饮ませる
+	PRINTFORML 于是她的呼吸越来越迷乱，蜂拥而来的快感让她的身体不住地颤抖
+	;TranslatedMark するとますます彼女の息は荒げだし、押し寄せる快乐でビクビクと身体を震わせ出した
+	PRINTFORML 无视了在这情况下仍残留着一丝理性的她，%ANAME(实行者)%直接把她推倒在床上，粗暴地脱下衣服
+	;TranslatedMark それでもかすかに残る理性で抵抗する彼女を无视し、%ANAME(实行者)%は彼女をベッドに押し倒し乱暴に服を脱がせる
+	PRINTFORML 虽然%ANAME(对象)%想逃脱，但只要轻轻地玩弄性感带，令人麻痹的快感就会奔涌而出，让身体不住地抽搐
+	;TranslatedMark %ANAME(对象)%はなんとか逃れようとしたが、性感带を轻く弄られるだけで痹れるような快乐が走り身体が痉挛してしまう
+	PRINTFORMW 他顺着黏糊糊的蜜裂，指尖往上滑动，她一边颤抖一边发出娇声
+	;TranslatedMark 彼が续けてトロトロになった割れ目をなぞる样に指を这わせると、彼女はビクンビクンと痉挛しながら娇声を上げた
+	PRINTFORML %ANAME(实行者)%带着神魂颠倒的表情，岔开了%ANAME(对象)%的双腿，掏出了自己的阴茎
+	;TranslatedMark %ANAME(实行者)%は惚けた表情で力なく横たわる%ANAME(对象)%の两足を広げると、ペニスを取り出す
+	PRINTFORML 她发出小小的悲鸣声，然后眼睛不由得被那健壮的肉棒牢牢地吸住，咽下了一口唾沫
+	;TranslatedMark 彼女は小さく悲鸣を上げるも、その逞しい肉棒に思わず钉付けになり、ごくりと生唾を饮み込んだ
+	PRINTFORML %ANAME(实行者)%像是要让她看完全过程似的，对准了不断溢出爱液的蜜裂，慢慢地将阴茎插进去
+	;TranslatedMark %ANAME(实行者)%は彼女に见せつける样に、爱液の溢れる蜜壶に、ゆっくりとペニスをねじ込んだ
+	PRINTFORML 感觉到进入小腹部的灼热，%ANAME(对象)%全身向后仰去，强烈的刺激让她无法发出声音，不住地颤抖着
+	;TranslatedMark 下腹部に潜りこんでくる灼热の感觉に、%ANAME(对象)%は全身をのけぞらせながら声にならない声を上げて震えた
+	IF TALENT:对象:处女 == 1
+		PRINTFORMW 她的阴道紧紧地缠绕着插进去的阴茎，以一种难以认为是处女的程度收缩着
+		;TranslatedMark その膣肉は处女のそれとは思えない程に蠢き、ペニスに络みついてきた
+	ELSE
+		PRINTFORMW 已经调教好的阴道缠绕着插进去的阴茎，不停收缩着
+		;TranslatedMark すっかり出来上がっていた膣肉はペニスに络みつく样に蠢いてきた
+	ENDIF
+	PRINTFORML %ANAME(实行者)%觉得快要射精了，将阴茎深深地插进阴道深处
+	;TranslatedMark %ANAME(实行者)%は思わず射精しそうになるのをこらえ、膣の奥深くまで深々とペニスを沈めていく
+	PRINTFORML %ANAME(对象)%全身抽搐，流着泪，像坏掉的人偶一样反复发出粉色的呻吟声
+	;TranslatedMark %ANAME(对象)%は全身を痉挛させ泪を流しながら、坏れた人形の样に缲り返しピンク色の喘ぎ声を上げている
+	PRINTFORML %ANAME(实行者)%享受着这不停痉挛脉动缠绕在一起的极品小穴，抽插着阴茎
+	;TranslatedMark %ANAME(实行者)%は痉挛し脉打つ样に络みついて来る极上の膣肉を堪能する样にペニスを出し入れする
+	PRINTFORML 每当阴茎从因药效变得非常敏感的小穴往外抽出时，%ANAME(对象)%的脑袋就会变得一片空白，然后迷乱起来
+	;TranslatedMark 药の效果ですっかり敏感になっている膣肉をペニスで抉られる度に、%ANAME(对象)%は头が真っ白になりヨガり狂う
+	PRINTFORMW 过了一会儿，在房间里响起了%ANAME(对象)%的娇声和令人讨厌的蜜汁水声
+	;TranslatedMark しばしの间、部屋の中に%ANAME(对象)%の娇声といやらしい蜜音が响き渡った
+	PRINTFORML 当%ANAME(对象)%的脑袋已经完全沉浸在快感之中的时候，她的阴道里突然感受到迸发出的更强烈的热量
+	;TranslatedMark そして%ANAME(对象)%の头がすっかり快乐で荡けきった顷、突如彼女の膣奥にさらに强烈な热がぶちまけられた
+	PRINTFORML 面对从小腹受到的突如其来的冲击，她瞬间达到了失去意识的绝顶，仰着身子发出了激烈的娇声
+	;TranslatedMark 不意に下腹部に与えられた冲击に、彼女は一瞬气を失うほどの绝顶に达し、大きく背をのけぞらせて娇声を上げた
+	PRINTFORML %ANAME(对象)%的小穴紧紧地吸着阴茎，每次向子宫里射出精液时她都会达到连续绝顶
+	;TranslatedMark %ANAME(对象)%の膣肉はきつくペニスを缔め上げ、子宫に精液を吐き出される度に彼女は连续でアクメに达した
+	PRINTFORMW 在这之后继续被%ANAME(实行者)%侵犯，很快%ANAME(对象)%就连自己动腰的力气都没有了
+	;TranslatedMark その后も%ANAME(实行者)%に犯され续け、%ANAME(对象)%が自ら腰を振り出すのに时间はかからなかった
+	CALL FUCK_RAPE(对象, GET_ID(实行者), @"%ANAME(实行者)%の\@RAND:2 ? 阴茎 # 唇\@", @"%ANAME(实行者)%")
+	CALL FUCK_RAPE(对象, GET_ID(实行者), @"%ANAME(实行者)%の\@RAND:2 ? 阴茎 # 唇\@", @"%ANAME(实行者)%")
+	PRINTFORML
+	PRINTFORML 被充分疼爱的%ANAME(对象)%就这样躺在床上，正如梦中所见的那样
+	;TranslatedMark たっぷりと可爱がられた%ANAME(对象)%は梦见心地のままベッドの上で横たわっている
+	PRINTFORMW %ANAME(实行者)%在她耳边说会再来的时候，%ANAME(对象)%身体猛地战栗了一下
+	;TranslatedMark %ANAME(实行者)%が彼女の耳元でまた来ると告げると、%ANAME(对象)%はぶるっと身震いした
+	CFLAG:对象:药物依存 += RAND(20, 50)
+	ITEM:麻药 -= 1
+	DVAR:麻药渍け_篭络段阶 ++
+ELSEIF DVAR:麻药渍け_篭络段阶 == 3
+	PRINTFORML 当%ANAME(实行者)%到来的时候，%ANAME(对象)%的身体颤抖了一下
+	;TranslatedMark %ANAME(实行者)%が访れると%ANAME(对象)%はビクッと身体を震わせた
+	PRINTFORML %ANAME(实行者)%看到这个反应后咧开嘴，完全不掩饰地笑了起来
+	;TranslatedMark %ANAME(实行者)%はその反应を见てニヤリと、もはや隐さずに笑う
+	PRINTFORML %ANAME(对象)%想起了上次的事，对%ANAME(实行者)%说让他离开
+	;TranslatedMark 前回の事を思い出した%ANAME(对象)%は%ANAME(实行者)%に出て行くように告げる
+	PRINTFORMW 但是，%ANAME(实行者)%看穿了那声音中微微夹杂着颤抖，所以毫不在意地走近她
+	;TranslatedMark しかしその声にかすかに震えが混じっていることを见拔いた%ANAME(实行者)%は意に介さずに彼女に步み寄る
+	PRINTFORML 随着%ANAME(实行者)%的慢慢靠近，%ANAME(对象)%的呼吸渐渐急促，最后低下了头
+	;TranslatedMark %ANAME(实行者)%がゆっくりと近つくにつれ、%ANAME(对象)%は次第に息を荒げだし、ついには俯いてしまった
+	PRINTFORML 即使靠过来的%ANAME(实行者)%用手在%ANAME(对象)%的腰上来回抚摸，她也只是颤抖着身体，并不抵抗
+	;TranslatedMark %ANAME(实行者)%が%ANAME(对象)%の腰に手を回す程に近づいても、彼女は身体を震わせるばかりで抵抗しない
+	PRINTFORML 然后%ANAME(实行者)%在她的耳边温柔地低语着："你想要药吧？"
+	;TranslatedMark そして%ANAME(实行者)%は彼女の耳元で优しく「药が欲しいんだろう？」と嗫いた
+	PRINTFORML 听到那句话，她打了个寒噤，仰望着%ANAME(实行者)%，脸上已经完全被染成了红色
+	;TranslatedMark その言叶でぶるっと身震いし%ANAME(实行者)%を见上げた彼女の颜は、既にすっかり赤く染まっていた
+	PRINTFORMW %ANAME(实行者)%凝视着她，从怀里拿出药来
+	;TranslatedMark %ANAME(实行者)%は彼女を见つめながら、懐から药を取り出す
+	PRINTFORML 看到这一幕，%ANAME(对象)%就想起了之前的行为，身体颤抖着吞了一口唾沫
+	;TranslatedMark それを见るだけで%ANAME(对象)%は以前の行为を思い出し、身体を震わせごくりと生唾を饮んだ
+	PRINTFORML 尽管如此%ANAME(对象)%还是弱弱地想说出拒绝的话，但却突然被他抚摸屁股，不由得发出声音
+	;TranslatedMark %ANAME(对象)%はそれでも小さく拒绝の言叶を吐こうとしたが、不意に彼に尻を抚でられ情けない声を上げる
+	PRINTFORML 变得十分敏感，成为快乐的俘虏的%ANAME(对象)%的身体仅仅因此就开始难受，她发出了甜蜜的喘息
+	;TranslatedMark すっかり敏感になり快乐の虏になっていた%ANAME(对象)%の身体はそれだけで疼きだし、彼女は甘い吐息を漏らした
+	PRINTFORMW %ANAME(实行者)%抱着抵抗力变弱的%ANAME(对象)%的腰向卧室走去
+	;TranslatedMark %ANAME(实行者)%は抵抗の弱まった%ANAME(对象)%の腰を抱きながら寝室へと向かった
+	PRINTFORML
+	PRINTFORML 让%ANAME(对象)%躺在床上，爱抚着她的整个身体
+	;TranslatedMark %ANAME(对象)%をベッドに横たわらせ、全身をねっとりと爱抚する
+	PRINTFORML 她在%ANAME(实行者)%的抚摸下，不停地喘气，眼神也慢慢变成了♥
+	;TranslatedMark 彼女は目を♥にしながら%ANAME(实行者)%にされるがままにただ喘いでいる
+	PRINTFORML 身心马上都被融化的%ANAME(对象)%心中，刚才还残留着微弱的抵抗心已经消失了
+	;TranslatedMark すぐに身も心もとろとろにされた%ANAME(对象)%には、先ほどまで微かに残っていた抵抗心もすでに消え去っていた
+	PRINTFORMW %ANAME(实行者)%轻轻地弹了一下她的突起，她的身体猛地一颤，很容易就让她绝顶了
+	;TranslatedMark %ANAME(实行者)%が彼女の突起を轻く弹くと、彼女は身体を跳ねさせて简单に绝顶に达する
+	PRINTFORML 但是对于现在已经沉迷于药物性爱的%ANAME(对象)%来说那还不够
+	;TranslatedMark しかしシャブセックスにハマってしまっている今の%ANAME(对象)%にはそれでは物足りなかった
+	PRINTFORML 仿佛看穿了她的内心一般，%ANAME(实行者)%拿出了药
+	;TranslatedMark そんな彼女の心の内を见透かしたかのように%ANAME(实行者)%が药を差し出す
+	PRINTFORML %ANAME(对象)%像一只发情的母狗那样邋遢地垂着舌头，焦急地凝视着它
+	;TranslatedMark %ANAME(对象)%は盛った雌犬の样にだらしなく舌を垂らしながら、焦がれる样にそれを见つめる
+	PRINTFORMW %ANAME(实行者)%要求她，如果想要药的话，就自己张开大腿求他睡她
+	;TranslatedMark %ANAME(实行者)%は彼女に、药が欲しければ自ら股を开いておねだりをしろと要求する
+	PRINTFORML %ANAME(对象)%对这个命令犹豫了一瞬间，但还是无法抵抗身体的亢奋
+	;TranslatedMark その命令に%ANAME(对象)%は流石に一瞬踌躇ったが、身体の火照りには抗えなかった
+	PRINTFORML 她以服从的姿势对%ANAME(实行者)%岔开腿，绞尽脑汁地说出向他乞求的话语
+	;TranslatedMark 彼女は服从のポーズで%ANAME(实行者)%に股を开き、おずおずと思いつく限りのおねだりの言叶を吐く
+	PRINTFORMW %ANAME(实行者)%很满意，就把药给了%ANAME(对象)%
+	;TranslatedMark %ANAME(实行者)%はそれに满足すると、%ANAME(对象)%に药を与えてやる
+	PRINTFORML 于是%ANAME(对象)%的脑袋立刻在快感中溶化了，她露出了恍惚的表情，身体开始颤抖
+	;TranslatedMark するとすぐさま%ANAME(对象)%の头は快乐でとろけだし、恍惚の表情を见せて身体を震わせだした
+	PRINTFORML 溢满爱液的小穴仿佛充满了渴望，把阴茎慢慢地插进去之后，她发出了愉悦的声音
+	;TranslatedMark 爱液が溢れ出し物欲しそうにぱくぱくする雌穴に、ペニスをねじ込んでやると、彼女は悦びの声をあげる
+	PRINTFORMW %ANAME(实行者)%每往里突进一下，%ANAME(对象)%就会发出不知廉耻地呻吟，沉溺在融化般的肉欲中
+	;TranslatedMark %ANAME(实行者)%の一突き每に、%ANAME(对象)%はあられもない声を上げて溶ける样な肉欲に溺れていった
+	CALL FUCK_RAPE(对象, GET_ID(实行者), @"%ANAME(实行者)%の\@RAND:2 ? 阴茎 # 唇\@", @"%ANAME(实行者)%")
+	CALL FUCK_RAPE(对象, GET_ID(实行者), @"%ANAME(实行者)%の\@RAND:2 ? 阴茎 # 唇\@", @"%ANAME(实行者)%")
+	PRINTFORML
+	PRINTFORMW 太阳落山的时候，%ANAME(对象)%被%ANAME(实行者)%抱在怀里，作出一幅像是在对他撒娇一样的姿态
+	;TranslatedMark 日が暮れる顷には、%ANAME(实行者)%の腕の中で甘える样に抱かれている%ANAME(对象)%の姿があった
+	CFLAG:对象:药物依存 += RAND(20, 50)
+	ITEM:麻药 -= 1
+	DVAR:麻药渍け_篭络段阶 ++
+;この段阶は何パターンかランダムに出して、药物中毒になったら次に进む样にしてもいいかも？
+ELSEIF DVAR:麻药渍け_篭络段阶 == 4
+	PRINTFORML 深夜的宫殿里，%ANAME(对象)%和%ANAME(实行者)%一起在深夜的宫殿里徘徊
+	;TranslatedMark 深夜の宫殿内を、%ANAME(对象)%は%ANAME(实行者)%と共に深夜の宫殿内を徘徊している
+	PRINTFORML 但是由于%ANAME(实行者)%的命令，她连内衣都没穿，暴露出了一丝不挂的裸体
+	;TranslatedMark しかし%ANAME(实行者)%の命令で下着すら身に着けておらず、一糸まとわぬ裸体を晒していた
+	PRINTFORML 她羞涩地红着脸，在药物的诱惑下服从%ANAME(实行者)%的命令
+	;TranslatedMark 彼女は羞耻で颜を真っ赤にしながらも、药を饵にされ%ANAME(实行者)%の命令に从顺に从っている
+	PRINTFORML 虽说是深夜，但不知何时会遭遇到谁的紧张感和背德感，让%ANAME(对象)%的呼吸急促颤抖
+	;TranslatedMark 深夜とはいえいつ谁に遭遇するかもわからない紧张感と背德感で、%ANAME(对象)%は息を荒げ震わせる
+	PRINTFORMW 本人也没注意到，她的蜜穴已经湿了，爱液一滴滴地在走廊里留下了痕迹
+	;TranslatedMark 本人も气づかぬうちにその秘所は濡れぼそり、ぽたぽたと廊下に爱液を垂らしていた
+	PRINTFORML 短暂地享受了一番她羞耻的样子之后，%ANAME(实行者)%命令%ANAME(对象)%撅起屁股
+	;TranslatedMark 彼女の羞耻する姿を暂く堪能した后、%ANAME(实行者)%は%ANAME(对象)%に尻を突き出す样に命令する
+	PRINTFORML %ANAME(对象)%不由得怀疑难道要在这里做，脸色因此抽搐了一下，咽下了口水之后用手靠着墙，撅起了屁股
+	;TranslatedMark %ANAME(对象)%はまさかここでと颜を引き挛らせるも、ごくりと喉を鸣らしてからおずおずと壁に手をつけ尻を突き出した
+	PRINTFORML 她的小穴早已因本能的期待而湿润了，%ANAME(实行者)%猛地向着深处插了进去，在突如其来的刺激下她猛地颤抖了起来，发出娇声
+	;TranslatedMark 期待で濡れきっている雌穴に、%ANAME(实行者)%がいきなり奥深くまで突き刺すと、彼女はビクンと跳ねて娇声を上げた
+	PRINTFORMW 自己的声音在寂静的夜里回响起来，%ANAME(对象)%因为害怕可能会有人听到她的声音，急忙用手捂住了自己的嘴
+	;TranslatedMark 静寂に响く自らの声に%ANAME(对象)%は谁かに闻かれたかもしれないと畏れ、急いで手で口をふさぐ
+	PRINTFORML 但是%ANAME(实行者)%却毫不在意地用手扶住她的腰，在她黏糊糊的小穴不停地来回抽插
+	;TranslatedMark しかし%ANAME(实行者)%はそんな事もお构いなしに腰を打ちつけ、彼女のとろとろの膣肉をゴリゴリとえぐり出す
+	PRINTFORML %ANAME(对象)%全身都在不停颤抖，只能勉强咬紧牙关忍耐，但她的呻吟声却依旧从她的嘴里漏出来
+	;TranslatedMark %ANAME(对象)%は身を震わせ何とか齿をくいしばって耐えようとするが、齿の隙间からはひぃひぃと喘ぎ声が漏れていた
+	PRINTFORML %ANAME(实行者)%享受着她的反应，把她的脸转过来，把她期待已久的药喂到了她的嘴里
+	;TranslatedMark %ANAME(实行者)%はそんな彼女の反应を愉しみ、颜を引き寄せると、口移しで待望の药を饮ませてやる
+	PRINTFORMW %ANAME(对象)%立刻露出了情迷意乱的表情，阴道紧紧地缠着阴茎
+	;TranslatedMark するとすぐに%ANAME(对象)%はトロンとした表情になり、膣がぎゅうっとペニスを缔めつけてきた
+	PRINTFORML 当%ANAME(实行者)%轻轻向子宫口挺入时，她头往后仰着，发出甜美愉悦的声音
+	;TranslatedMark %ANAME(实行者)%がコツンと轻く子宫口を小突くと、彼女は大きく背中をのけぞらせて甘い悦びの声を上げる
+	PRINTFORML 仿佛在品尝一缩一缩的阴道一样，%ANAME(实行者)%激烈地晃动着腰，啪啪啪的肉体碰撞声响起
+	;TranslatedMark 蠢く膣肉を味わうように%ANAME(实行者)%が激しく腰を振り、ぱぁん、ぱぁんと肉の打ち合う音が响く
+	PRINTFORML 全身都被如怒涛般一波又一波的快感所吞噬，%ANAME(对象)%已经忘记了抑制住声音，陷入了迷乱的状态
+	;TranslatedMark 全身がトロけ怒涛の样な快乐の波にさらされながら、%ANAME(对象)%はもはや声を抑える事も忘れヨガり狂う
+	PRINTFORML 然后，看到她像预料的一般，脑袋几乎快要融化的时候，%ANAME(实行者)%趁势猛烈地释放出精液
+	;TranslatedMark そして彼女の头が溶けそうになる顷合いを见计らったかの样に、势いよく%ANAME(实行者)%の精液が放たれると
+	PRINTFORMW %ANAME(对象)%达到了她一直渴望的高潮，很用力地发出了娇声
+	;TranslatedMark %ANAME(对象)%は大きくのけぞり待ち望んでいた绝顶に达しながら、一际大きな娇声を发した
+	PRINTFORML 幸运的是，由于太过舒服，她因此破音了，所以声音没有在宫殿里回响
+	;TranslatedMark 幸いな事にあまりの快乐にその娇声はかすれ、声にならない声となっており、宫殿内に响かずに济んだ
+	PRINTFORML 但是%ANAME(对象)%的脑袋已经完全没有在意这件事的余裕了，她露出了恍惚的神情，身体当场失力倒下
+	;TranslatedMark しかし%ANAME(对象)%にはもはやそんな事を心配する头も残っておらず、すっかり惚けきった表情でその场に崩れ落ちる
+	PRINTFORMW %ANAME(实行者)%抱着她回了卧室，还给她再次吃了药，整整侵犯了一个晚上
+	;TranslatedMark %ANAME(实行者)%は彼女を抱えあげて寝室に连れ归ると、更に药を饮ませて一晚中たっぷりと犯してやった
+	CALL FUCK_RAPE(对象, GET_ID(实行者), @"%ANAME(实行者)%の\@RAND:2 ? 阴茎 # 唇\@", @"%ANAME(实行者)%")
+	CALL FUCK_RAPE(对象, GET_ID(实行者), @"%ANAME(实行者)%の\@RAND:2 ? 阴茎 # 唇\@", @"%ANAME(实行者)%")
+	CFLAG:对象:药物依存 += RAND(20, 50)
+	ITEM:麻药 -= 1
+	DVAR:麻药渍け_篭络段阶 ++
+ELSEIF DVAR:麻药渍け_篭络段阶 == 5
+	PRINTFORML 在%ANAME(对象)%的房间里回响着男女交合的声音
+	;TranslatedMark %ANAME(对象)%の自室に男女の交わる音が响き渡っている
+	PRINTFORML 跨坐在%ANAME(实行者)%上面，她一边口水，一边晃动着腰，脸上已经不再是过去的样子了
+	;TranslatedMark %ANAME(实行者)%の上でだらしなく涎を垂らしながら腰を振る彼女に、かつての面影はすでになく
+	PRINTFORMW 她完全成为了麻药和性爱所带来的快乐的俘虏
+	;TranslatedMark すっかりと麻药とセックスによってもたらされる快乐の虏になっていた
+	PRINTFORML %ANAME(实行者)%抓住腰向上顶，%ANAME(对象)%发出喜悦的声音，全身颤抖着
+	;TranslatedMark %ANAME(实行者)%が腰を掴んで突き上げると、%ANAME(对象)%は悦びの声を上げて全身を震わせる
+	PRINTFORMW 小穴紧紧地缠在阴茎上，让%ANAME(实行者)%无法忍耐直接在阴道内射精，她也身体往后仰去，绝顶了
+	;TranslatedMark 膣肉の缔め付けに%ANAME(实行者)%がたまらず膣内射精すると、彼女も大きく背を反らしながら绝顶した
+	PRINTFORML 感受着在下腹部蔓延的热量，她继续一下一下地收缩着小穴，狂乱地品尝着连续绝顶
+	;TranslatedMark 下腹部に広がる热に彼女はビクンビクンとのけぞりながらヨガり狂い、连续绝顶を味わう
+	PRINTFORML %ANAME(实行者)%射满了她的小穴之后，%ANAME(对象)%无力地倒在他的身上
+	;TranslatedMark やがて%ANAME(实行者)%にたっぷりと膣出しされた%ANAME(对象)%はくたっと力なく倒れ込んだ
+	PRINTFORML 即使在这种状态下，无法平息欲火的她，依然用手环抱着%ANAME(实行者)%的脖子，扭着腰向他索要第二次
+	;TranslatedMark その状态でも疼きの收まらない彼女は、%ANAME(实行者)%の首に手を回して腰をくねらせ次をおねだりし始める
+	PRINTFORMW 但是%ANAME(实行者)%没有回应%ANAME(对象)%，抽出阴茎，冷淡地把她扔到了地板上
+	;TranslatedMark しかし%ANAME(实行者)%は%ANAME(对象)%に应えず、ペニスを引き拔きそっけなく彼女を床に放り出した
+	PRINTFORML 倒在地上的%ANAME(对象)%用颤抖的手把身体撑起来，不知道发生了什么，看着%ANAME(实行者)%
+	;TranslatedMark 床に倒れる%ANAME(对象)%は震える腕で体を支えながら、何が起きたのかわからず%ANAME(实行者)%を见あげる
+	PRINTFORML 如果是之前的话会在这个时候受到更多的侵犯，她无意识地露出贪婪的表情
+	;TranslatedMark いつもならばここからさらに何度も气を失うほど犯されるのに、と无意识に物欲しそうな表情を见せる
+	PRINTFORML %ANAME(实行者)%看见她那样的反应，内心一笑，故意地叹着气
+	;TranslatedMark %ANAME(实行者)%はそんな彼女の反应に内心ほくそ笑むとわざとらしくため息をつき
+	PRINTFORMW 不能再和你继续交往了，麻药和性交都已经做完了 他这样宣告着
+	;TranslatedMark これ以上お前に付き合えない、麻药もセックスもお预けだ　と宣告する
+	PRINTFORML 听到这些话之后，%ANAME(对象)%露出了像是看到世界终结的表情，她紧紧抓住他，哽咽着追问，“那为什么，为什么，你要过来，侵犯我”
+	;TranslatedMark その言叶に%ANAME(对象)%はこの世の终わりの样な表情を见せ「なんで、なぜ、犯して、ここまで来て」と彼に缒り付く
+	PRINTFORML %ANAME(实行者)%慢慢地弯下身子，与%ANAME(对象)%四目相对，静静地在她耳边低声私语
+	;TranslatedMark %ANAME(实行者)%はゆっくりと身をかがめ%ANAME(对象)%に目线を合わせると、静かに耳元で嗫いた
+	PRINTFORMW 如果一定想要继续的话，就来我们那边吧，这样的话就尽情地疼爱你…
+	;TranslatedMark どうしてもというのならば、俺たちのところに来い、そうすれば好き放题可爱がってやる…と
+	PRINTFORML %ANAME(对象)%听了那句话后，身体猛地震颤了一下
+	;TranslatedMark %ANAME(对象)%はその言叶を闻いてゾクッと背中を震わせる
+	PRINTFORML 即使是现在已经完全迷乱的%ANAME(对象)%也知道那是怎么回事
+	;TranslatedMark 今の惚けた%ANAME(对象)%にもそれがどういう事なのかはわかる
+	PRINTFORMW %ANAME(对象)%像迷路的孩子一样露出为难的表情，她的视线在%ANAME(实行者)%和其他地方交错，身体微微颤抖着
+	;TranslatedMark %ANAME(对象)%は迷子の子供の样に困った表情で、%ANAME(实行者)%と虚空を交互に见つめながら小さく震えていた
+	PRINTFORML
+	PRINTFORML 但是很快，她无力地点了点头
+	;TranslatedMark しかしやがて、彼女は力なく颔いた
+	PRINTFORMW
+	PRINTFORML 于是在这时，%ANAME(实行者)%粗暴地推倒了她
+	;TranslatedMark その途端、%ANAME(实行者)%は乱暴に彼女を押し倒した
+	PRINTFORML 当%ANAME(对象)%再次发出悲鸣的时候，阴茎已经深深地插进了她蜜穴的最深处
+	;TranslatedMark そして%ANAME(对象)%が悲鸣を上げる间もなく、ペニスを彼女の蜜壶の最奥まで深々と突き刺した
+	PRINTFORMW 突然的插入让她感受到了仿佛穿透脑门般强烈的冲击，绝顶的同时发出了很响亮的娇声
+	;TranslatedMark いきなりの插入で彼女は脑天に突き拔ける程の强烈な冲击を受け、绝顶に达し大きく娇声を响かせる
+	PRINTFORML %ANAME(实行者)%称赞着她，宣告要给她作为奖赏的标记，然后粗暴地动着腰蹂躏着子宫
+	;TranslatedMark %ANAME(实行者)%は彼女を褒めながらご褒美のマーキングを宣告すると、子宫まで蹂躙するように荒々しく腰を振る
+	PRINTFORML %ANAME(对象)%虽然被粗暴地侵犯，但已经在期待的快感中迷乱，露出了阿嘿颜表情
+	;TranslatedMark %ANAME(对象)%は乱暴に犯されながらも待望の快乐にあへあへと惚けた表情を见せヨガり狂う
+	PRINTFORMW 然后，感受着%ANAME(实行者)%的话语所带来的愉悦，将身体交给了压倒性的快感，将之前的不安全部抛之脑后
+	;TranslatedMark そして%ANAME(实行者)%の言叶に悦びを感じながら、先程までの不安も吹き飞ぶほどの压倒的な快乐に身を委ねた
+	CALL FUCK_RAPE(对象, GET_ID(实行者), @"%ANAME(实行者)%の\@RAND:2 ? 阴茎 # 唇\@", @"%ANAME(实行者)%")
+	CALL FUCK_RAPE(对象, GET_ID(实行者), @"%ANAME(实行者)%の\@RAND:2 ? 阴茎 # 唇\@", @"%ANAME(实行者)%")
+	PRINTFORML
+	PRINTFORML 成功笼络了%ANAME(对象)%
+	;TranslatedMark %ANAME(对象)%を笼络することに成功しました
+	CALL COLOR_PRINT(@"%ANAME(对象)%は野盗の肉便器になりました", カラー_警告)
+	PRINTFORMW
+	CALL CHANGE_COUNTRY(对象, 野盗, 1)
+	SETBIT TALENT:对象:特殊势力陷落系, 特殊势力_野盗
+	CALL TALENT_LOSE_PRIDE(对象)
+	CFLAG:对象:药物依存 += RAND(30, 60)
+	ITEM:麻药 -= 1
+	DVAR:麻药渍け_ターゲット = 0
+	DVAR:麻药渍け_职务人员ID = 0
+	DVAR:麻药渍け_篭络段阶 = 0
+ENDIF
+
+RETURN 1
+
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_BANDIT_CORRUPTION_TARGET(对象)
+#DIM 对象
+RETURN CFLAG:对象:行动不能状态 != 行动不能_子供 && !IS_ANIMAL(对象) && CFLAG:对象:所属 != CFLAG:MASTER:所属 && GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象 && IS_COUNTRY(CFLAG:对象:所属) && !IS_SP_CHARA(对象) && !IS_MALE(对象)
+
+@SELECT_CHARA_LIST_SELECT_LOGIC_BANDIT_CORRUPTION_TARGET(对象)
+#DIM 对象
+RETURN CFLAG:对象:捕虏先 == 0
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_BANDIT_CORRUPTION_SPY(对象)
+#DIM 对象
+RETURN CFLAG:对象:行动不能状态 != 行动不能_子供 && !IS_ANIMAL(对象) && CFLAG:对象:所属 == CFLAG:MASTER:所属 && HAS_PENIS(对象)
+
+@SELECT_CHARA_LIST_SELECT_LOGIC_BANDIT_CORRUPTION_SPY(对象)
+#DIM 对象
+RETURN CFLAG:对象:捕虏先 == 0
+

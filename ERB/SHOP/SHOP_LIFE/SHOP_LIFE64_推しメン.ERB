@@ -1,0 +1,229 @@
+﻿;-------------------------------------------------
+;「お气に入り」の名称
+;-------------------------------------------------
+@SHOP_LIFE_NAME64
+RESULTS:0 '= "最爱角色"
+
+;-------------------------------------------------
+;「お气に入り」の选择可否
+;-------------------------------------------------
+@SHOP_LIFE_CHECK64
+SIF CFLAG:MASTER:捕虏先
+	RETURN 0
+SIF FLAG:お气に入り指定キャラ
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「お气に入り」の选择可能キャラ存在判定
+;-------------------------------------------------
+@SHOP_LIFE_CHECKCHARA64(ARG:0)
+;非主人公、捕虏でない
+RETURN ARG:0 != MASTER && CFLAG:(ARG:0):所属 == CFLAG:MASTER:所属 && CFLAG:(ARG:0):捕虏先 == 0 && !IS_ANIMAL(ARG:0)
+
+;-------------------------------------------------
+;「お气に入り」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY64
+FLAG:据点フェイズページ = 1
+FLAG:夜这い = 0
+RETURN 0
+
+;-------------------------------------------------
+;「お气に入り」の右カラム表示处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY_SHOW64
+CALL COLUMN_RIGHT_TITLE("对象者选择", "0", "1", "0", "0")
+;注释をオレンジにして目立たせたいので分ける
+CALL COLOR_PRINT("  限定1回", カラー_选择中)
+CALL COLUMN_RIGHT_PRINTL
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+
+CALL COLOR_PRINT(" 重新分配能力值  ", カラー_注释)
+CALL COLOR_PRINT("限定一回", カラー_选择中)
+CALL COLOR_PRINT(" ", カラー_注释)
+CALL COLOR_PRINT("一人", カラー_选择中)
+CALL COLOR_PRINT("请注意只能选择一个人", カラー_注释)
+;中栏 = 17 + 8 + 1 + 4 + 20 = 50 列
+CALL COLUMN_RIGHT_PRINTL(50)
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+
+;标准的なキャラリストとページ移动
+CALL COLUMN_RIGHT_CHARALIST
+RETURN 0
+
+;-------------------------------------------------
+;「お气に入り」のリスト１入力处理
+;-------------------------------------------------
+@SHOP_LIFE_USERSHOP64(对象)
+#DIM FIRST_LINE
+#DIM 对象
+#DIM 元の能力, 7
+#DIM 选择项目,1
+#DIM 选择详细,1
+#DIM 变化量,1
+#DIM ポイント, 1
+#DIM 振り分け后, 7
+#DIM LOOPCOUNT, 1
+#DIM LOOPMAX, 1
+VARSET ポイント
+VARSET 振り分け后
+元の能力:0 = ABL:对象:武斗
+元の能力:1 = ABL:对象:防卫
+元の能力:2 = ABL:对象:知略
+元の能力:3 = ABL:对象:政治
+元の能力:4 = ABL:对象:妖术
+元の能力:5 = ABL:对象:歌唱
+元の能力:6 = ABL:对象:料理
+ポイント = SUMARRAY(元の能力)
+
+FLAG:能力表示モード = 0
+
+FIRST_LINE = LINECOUNT
+REDRAW 0
+$SHOW_LOOP
+CALL SINGLE_DRAWLINE
+PRINTFORML 把%ANAME(对象)%设定为最爱角色、可以在原先的能力值的范围内、重新调整能力值
+PRINTFORML 设定成最爱角色后还能拥有其他各种各样的补正
+PRINTFORML 但是、最爱角色只能设定一次。请慎重考虑
+PRINTFORML 剩下的点数:{ポイント}
+CALL SINGLE_DRAWLINE
+CALL ICPRINT(@"<%ANAME(对象)%>を设定中", "L", カラー_注意)
+CALL SINGLE_DRAWLINE
+PRINTFORM 武斗:{振り分け后:0, 3} 元:{元の能力:0, 3} -- 
+CALL PRINTBUTTON_FAVORITE("[ +1]", 200, 振り分け后:0, ポイント,   1)
+CALL PRINTBUTTON_FAVORITE("[ -1]", 201, 振り分け后:0, ポイント,  -1)
+CALL PRINTBUTTON_FAVORITE("[+10]", 202, 振り分け后:0, ポイント,  10)
+CALL PRINTBUTTON_FAVORITE("[-10]", 203, 振り分け后:0, ポイント, -10)
+PRINTL
+PRINTFORM 防卫:{振り分け后:1, 3} 元:{元の能力:1, 3} -- 
+CALL PRINTBUTTON_FAVORITE("[ +1]", 210, 振り分け后:1, ポイント,   1)
+CALL PRINTBUTTON_FAVORITE("[ -1]", 211, 振り分け后:1, ポイント,  -1)
+CALL PRINTBUTTON_FAVORITE("[+10]", 212, 振り分け后:1, ポイント,  10)
+CALL PRINTBUTTON_FAVORITE("[-10]", 213, 振り分け后:1, ポイント, -10)
+PRINTL
+PRINTFORM 知略:{振り分け后:2, 3} 元:{元の能力:2, 3} -- 
+CALL PRINTBUTTON_FAVORITE("[ +1]", 220, 振り分け后:2, ポイント,   1)
+CALL PRINTBUTTON_FAVORITE("[ -1]", 221, 振り分け后:2, ポイント,  -1)
+CALL PRINTBUTTON_FAVORITE("[+10]", 222, 振り分け后:2, ポイント,  10)
+CALL PRINTBUTTON_FAVORITE("[-10]", 223, 振り分け后:2, ポイント, -10)
+PRINTL
+PRINTFORM 政治:{振り分け后:3, 3} 元:{元の能力:3, 3} -- 
+CALL PRINTBUTTON_FAVORITE("[ +1]", 230, 振り分け后:3, ポイント,   1)
+CALL PRINTBUTTON_FAVORITE("[ -1]", 231, 振り分け后:3, ポイント,  -1)
+CALL PRINTBUTTON_FAVORITE("[+10]", 232, 振り分け后:3, ポイント,  10)
+CALL PRINTBUTTON_FAVORITE("[-10]", 233, 振り分け后:3, ポイント, -10)
+PRINTL
+IF TALENT:对象:妖术知识
+	PRINTFORM 妖术:{振り分け后:4, 3} 元:{元の能力:4, 3} -- 
+	CALL PRINTBUTTON_FAVORITE("[ +1]", 240, 振り分け后:4, ポイント,   1)
+	CALL PRINTBUTTON_FAVORITE("[ -1]", 241, 振り分け后:4, ポイント,  -1)
+	CALL PRINTBUTTON_FAVORITE("[+10]", 242, 振り分け后:4, ポイント,  10)
+	CALL PRINTBUTTON_FAVORITE("[-10]", 243, 振り分け后:4, ポイント, -10)
+	PRINTL
+ENDIF
+PRINTFORM 歌唱:{振り分け后:5, 3} 元:{元の能力:5, 3} -- 
+CALL PRINTBUTTON_FAVORITE("[ +1]", 250, 振り分け后:5, ポイント,   1)
+CALL PRINTBUTTON_FAVORITE("[ -1]", 251, 振り分け后:5, ポイント,  -1)
+CALL PRINTBUTTON_FAVORITE("[+10]", 252, 振り分け后:5, ポイント,  10)
+CALL PRINTBUTTON_FAVORITE("[-10]", 253, 振り分け后:5, ポイント, -10)
+PRINTL
+PRINTFORM 料理:{振り分け后:6, 3} 元:{元の能力:6, 3} -- 
+CALL PRINTBUTTON_FAVORITE("[ +1]", 260, 振り分け后:6, ポイント,   1)
+CALL PRINTBUTTON_FAVORITE("[ -1]", 261, 振り分け后:6, ポイント,  -1)
+CALL PRINTBUTTON_FAVORITE("[+10]", 262, 振り分け后:6, ポイント,  10)
+CALL PRINTBUTTON_FAVORITE("[-10]", 263, 振り分け后:6, ポイント, -10)
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTFORML [0] 决定
+PRINTFORML [999] 取消
+$INPUT_LOOP_1
+INPUT 999
+IF RESULT == 999
+	REDRAW 1
+	RETURN 0
+ELSEIF RESULT == 0
+	REDRAW 1
+	PRINTFORML 用以上条件结束最爱角色的设定么？
+	SIF ポイント > 0
+		CALL COLOR_PRINTL("还有多余的点数哦？　点数剩下来也没有什么用处哦？", カラー_注意)
+	CALL ASK_YN("结束", "再修改一下")
+	IF RESULT == 0
+		ABL:对象:武斗 = 振り分け后:0
+		ABL:对象:防卫 = 振り分け后:1
+		ABL:对象:知略 = 振り分け后:2
+		ABL:对象:政治 = 振り分け后:3
+		ABL:对象:妖术 = 振り分け后:4
+		ABL:对象:歌唱 = 振り分け后:5
+		ABL:对象:料理 = 振り分け后:6
+		PRINTFORMW %ANAME(对象)%成为了最爱角色！
+		FLAG:据点フェイズ选择コマンド = DEFAULT_MENU_NUM
+		FLAG:お气に入り指定キャラ = GET_ID(对象)
+		RETURN 1
+	ELSEIF RESULT == 1
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+ELSE
+	选择项目 = (RESULT - 200) / 10
+	选择详细 = (RESULT - 200) % 10
+	SELECTCASE 选择详细
+		CASE 0
+			选择详细 = 1
+		CASE 1
+			选择详细 = -1
+		CASE 2
+			选择详细 = 10
+		CASE 3
+			选择详细 = -10
+		CASEELSE
+			CLEARLINE LINECOUNT - FIRST_LINE
+			GOTO SHOW_LOOP
+	ENDSELECT
+	IF !INRANGE(选择项目, 0, 6) || 选择项目 == 4 && !TALENT:对象:妖术知识 || !FAVORITE_CAN_CHOOSE(振り分け后:选择项目, ポイント, 选择详细)
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+	振り分け后:选择项目 += 选择详细
+	ポイント -= 选择详细
+ENDIF
+
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO SHOW_LOOP
+
+;-------------------------------------------------
+;「お气に入り」の处理用ボタン
+;-------------------------------------------------
+@PRINTBUTTON_FAVORITE(文字列, 番号, 现在值, ポイント, 变化量)
+#DIMS 文字列
+#DIM 番号
+#DIM 现在值
+#DIM ポイント
+#DIM 变化量
+IF FAVORITE_CAN_CHOOSE(现在值, ポイント, 变化量)
+	PRINTBUTTON 文字列, 番号
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAINFORM %文字列%
+	RESETCOLOR
+ENDIF
+
+;-------------------------------------------------
+;「お气に入り」の处理の选择可否
+;-------------------------------------------------
+@FAVORITE_CAN_CHOOSE(现在值, ポイント, 变化量)
+#FUNCTION
+#DIM 现在值
+#DIM ポイント
+#DIM 变化量
+SIF 变化量 > ポイント
+	RETURNF 0
+SIF 变化量 + 现在值 > 300
+	RETURNF 0
+SIF 变化量 + 现在值 < 0
+	RETURNF 0
+
+RETURNF 1
+

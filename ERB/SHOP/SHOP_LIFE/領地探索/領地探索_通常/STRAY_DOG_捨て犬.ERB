@@ -1,0 +1,57 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_STRAY_DOG_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_STRAY_DOG_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_STRAY_DOG(对象)
+#DIM 对象
+
+
+PRINTFORML 探索时、发现了一只脏兮兮的狗
+PRINTFORML 看起来以前是被饲养的狗、被主人遗弃了吧
+PRINTFORMW 怎么办？
+PRINTL
+CALL ASK_YN("带回去", "赶走")
+
+IF RESULT == 1
+	PRINTFORML 没有照顾这脏狗的空闲
+	PRINTFORMW 于是直接把狗赶走了
+	RETURN 1
+ENDIF
+
+PRINTFORMW 太可怜了、决定带回去
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF !IS_COUNTRY(CFLAG:对象:所属)
+	PRINTFORML 是只蠢狗……
+	RETURN 1
+ENDIF
+
+SELECTCASE RAND:3
+	CASE 0
+		PRINTFORML 变得可爱的狗成为了军队的吉祥物
+		PRINTFORMW 接受了部下的提议尝试使用在广告塔上结果让参军的志愿者增加了
+		COUNTRY_SOLDIER:(CFLAG:对象:所属) += 3000
+		CALL ICPRINT(@"兵数增加了<3000>、变成了<{COUNTRY_SOLDIER:(CFLAG:对象:所属)}>", "W", カラー_注意)
+	CASE 1
+		PRINTFORMW 变得可爱的狗成为了城市的吉祥物
+	CASE 2
+		PRINTFORML 狗和%ANAME(对象)%很亲近
+		PRINTFORMW 训练中和工作中、在%ANAME(对象)%身旁伫立的威风凛凛的身姿获得了很高的评价
+ENDSELECT
+
+

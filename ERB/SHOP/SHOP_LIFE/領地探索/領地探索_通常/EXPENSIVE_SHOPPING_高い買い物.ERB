@@ -1,0 +1,100 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_EXPENSIVE_SHOPPING_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_EXPENSIVE_SHOPPING_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_EXPENSIVE_SHOPPING(对象)
+#DIM 对象
+
+PRINTFORML 因为有新到的武器、%ANAME(对象)%去了店里
+PRINTFORML 虽然发现了易于使用的武器、但是价格有点高
+CALL ICPRINT("说是卖<5000>金……", "L", カラー_注意)
+PRINTFORML
+PRINTFORML 所持金:{MONEY}
+CALL ASK_MULTI("払う", "放弃", "口で払う", "身体で払う")
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 人身安全是无可代替的
+		PRINTFORMW 决定付钱
+		CALL ICPRINT("金<5000>を支払った", "L", カラー_注意)
+		CALL PRINT_ADD_EXP(对象, "防卫经验值",100 + RAND:50)
+	CASE 1
+		PRINTFORML 价格实在抬高了
+		PRINTFORML 决定放弃
+	CASE 2
+		PRINTFORML 能让我用嘴来支付么……
+		PRINTFORMW 店主目不转睛地顶着%ANAME(对象)%看了一会、然后把%ANAME(对象)%带到了店的最里面
+		PRINTFORML 
+		IF IS_MALE(对象) || RAND:2 || (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORMW %ANAME(对象)%发出哔咭哔咭的声音、舔舐著女店主的秘唇
+			PRINTFORML 每当活动舌头时、雌性的味道都会在口中扩散、让头阵阵发晕
+			PRINTFORML 虽然最开始只是为了交易而已、但是不知不觉间也变得入迷了
+			PRINTFORMW 店主高声娇喘著潮吹了、%ANAME(对象)%闭着眼睛被喷了一脸……
+			CALL FUCK(对象, "欲望, 性技, 奉仕, 口淫" + (IS_FEMALE(对象) ? ",百合" # ""), "接吻丧失", 0, "店主の秘贝", "", "", "卖春")
+		ELSE
+			PRINTFORMW %ANAME(对象)%发出啾噜啾噜的声音、嗍著店主的肉棒
+			PRINTFORML 每当用嘴唇捋动肉竿时、雄性的味道都会在肺部扩散、让头阵阵发晕
+			PRINTFORML 虽然最开始只是为了交易而已、但是不知不觉间也变得入迷了
+			PRINTFORMW 店主一声低吟、在%ANAME(对象)%的口中射出了精液、%ANAME(对象)%露出迷离的眼神把精液全吞了下去……
+			CALL FUCK(对象, "欲望, 性技, 奉仕, 口淫, 精爱", "接吻丧失, 口内射精", 0, "店主的肉棒", "", "", "卖春")
+			PRINTFORML 
+			IF ABL:对象:性技 + ABL:对象:奉仕 > RAND:8
+				PRINTFORML %ANAME(对象)%的奉仕让店主很满意
+				PRINTFORMW 把武器白送给了%ANAME(对象)%
+				CALL PRINT_ADD_EXP(对象, "防卫经验值",150)
+			ELSE
+				PRINTFORML %ANAME(对象)%的奉仕完全没有让店主满意
+				PRINTFORMW 要求被拒绝了……
+			ENDIF
+		ENDIF
+	CASE 3
+		PRINTFORML 愿意用身体来支付……
+		IF (HAS_PENIS(对象) && RAND:2) || IS_MALE(对象)
+			PRINTFORMW 女店主一脸惊讶的样子、面红耳赤地打量著%ANAME(对象)%的身体、然后带到了店的最里面
+			PRINTFORML 
+			PRINTFORMW 店主的娇声在不断回响
+			PRINTFORML %ANAME(对象)%从后面插入了店主、前后晃动着腰
+			PRINTFORML 二人身体间的相性非常好、已经交合了好几次
+			PRINTFORMW 用力的揉搓著那颤动的乳房、她的膣穴也紧紧的收缩著
+			PRINTFORMW 无法忍耐的%ANAME(对象)%射精的时候、店主也弓著背高潮了……
+			CALL FUCK(对象, "欲望, 性交, 奉仕, 性技, Ｃ, 射精" + (IS_FEMALE(对象) ? ", 百合, Ｂ, Ｖ" # ""), "接吻丧失, 童贞丧失", 0, @"店主的\@ RAND:2 ? 嘴唇 # 秘贝\@", "", "店主的膣穴", "卖春")
+		ELSEIF RAND:2 || (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORMW 女店主一脸惊讶的样子、面红耳赤地打量著%ANAME(对象)%的身体、然后带到了店的最里面
+			PRINTFORML 
+			PRINTFORMW 两个女人的娇声在不断回响
+			PRINTFORML %ANAME(对象)%和店主的身体重叠再一次、分享著快乐
+			PRINTFORML 互相接触摩擦著%STR_BODY("胸：感度", 对象)%や%STR_BODY("阴唇：欲情", 对象)%、已经高潮了好几次
+			PRINTFORMW %ANAME(对象)%嘴唇微张的时候、店主自己主动亲吻上去伸出了舌头
+			PRINTFORMW 两个人又一起、同时弓著背高潮了……
+			CALL FUCK(对象, "欲望, 性交, 奉仕, 性技, Ｂ, Ｖ, Ｍ, Ｃ, 百合, 接吻", "接吻丧失", 0, @"店主的\@ RAND:2 ? 嘴唇 # 秘贝\@", "", "", "卖春")
+		ELSE
+			PRINTFORMW 店主一脸惊讶的样子、目不转睛地盯着%ANAME(对象)%的身体、然后带到了店的最里面
+			PRINTFORML 
+			PRINTFORMW %ANAME(对象)%的娇声在不断回响
+			PRINTFORMW 店主从后面插入了%ANAME(对象)%的%STR_BODY("膣：处女确认：时间经过：Ｖ插入：绝顶", 对象)%、前后晃动着腰
+			PRINTFORMW 二人身体间的相性非常好、已经用两个穴交合了好几次
+			PRINTFORMW 每次被玩弄%STR_BODY("胸：性交：后背位", 对象)%和%STR_BODY("アナル：感度")%、%ANAME(对象)%都会受不了的发出娇喘　
+			PRINTFORMW 不久后店主在膣内尽情射精的时候、让%ANAME(对象)%全身颤抖著高潮了……
+			CALL FUCK(对象, "欲望, 性交, 奉仕, 性技, Ｂ, Ｖ, Ｍ, Ｃ, Ａ, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, 膣内射精, 肠内射精", GET_SPERM_ID("店主"), @"店主的\@ RAND:2 ? 嘴唇 # 肉棒\@", "店主", "", "卖春")
+		ENDIF
+		PRINTFORML 
+		PRINTFORMW 店主对%ANAME(对象)%的身体感到非常满意
+		PRINTFORMW 免费把武器送给了%ANAME(对象)%
+		CALL PRINT_ADD_EXP(对象, "防卫经验值",150)        
+ENDSELECT
+
+RETURN 1

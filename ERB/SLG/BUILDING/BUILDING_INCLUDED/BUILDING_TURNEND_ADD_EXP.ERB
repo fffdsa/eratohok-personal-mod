@@ -1,0 +1,182 @@
+﻿@SLG_BUILDING_TURNEND_ADD_EXP()
+    #DIM CHARA_ID
+    #DIM COUNTRY_ID
+    #DIM 序号
+    #DIM 属性索引
+    #DIM 百分比合计, 7
+
+    CALL TMP_CREATE_IS_FREE_MAP
+    CHARA_ID = 0
+    VARSET SHOW_FLAG,1
+    FOR CHARA_ID, 0, CHARANUM
+        SIF TMP_IS_FREE:CHARA_ID:0 != 0
+            CONTINUE
+        COUNTRY_ID = CFLAG:CHARA_ID:所属
+
+        ;【总加算】先把四座楼对该属性的百分比合并,再一次性落盘(落地点仍是 @BUILDING_GAIN_EXP)。
+        ;  序号口径 = EDU_ABL_NAME 的同一张表:0武斗 1防卫 2知略 3政治 4妖术 5歌唱 6料理
+        ;  ★妖术(序号 4)没有任何楼供给 -> 合计恒 0 -> 下面落盘时自然被跳过。
+        ;  ★为什么必须合并:旧写法是四座楼各自 CALL 一次落地点,而 @ADD_EXP_RAW_SLG 是
+        ;    「入口即结算」,于是每角色每期最多触发 17 次结算、并且各夹一次档(最多 4 档)。
+        ;    合并后每属性只落一次、只夹一次档,总额被 档 卡住 —— 这才是「叠得太严重」的正解。
+        ;  ★代价(有意):保底 50 点从「每楼一次」变成「整体一次」,满打满算每属性每期少给
+        ;    不超过 150 点;低等级时合并额本来就低于档,所以低等级几乎不变。
+        VARSET 百分比合计
+
+        IF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID,建造物_大学园区) > 0
+            百分比合计:0 += BUILDING_PERCENT_大学园区(0,CHARA_ID)
+            百分比合计:1 += BUILDING_PERCENT_大学园区(1,CHARA_ID)
+            百分比合计:2 += BUILDING_PERCENT_大学园区(2,CHARA_ID)
+            ;★标题必须靠这个「只写不读」的变量来调用:@BUILDING_TEXT_xx 是 #FUNCTION,
+            ;  不能当语句直接 CALL,只能写成赋值。别删这一行(它和 SHOW_FLAG 一起保证
+            ;  「每势力每栋楼每期只打一次标题」)。
+            SIF SHOW_FLAG:COUNTRY_ID:0
+                BUILDING_TEXT = BUILDING_TEXT_大学园区(COUNTRY_ID)
+            SHOW_FLAG:COUNTRY_ID:0 = 0
+        ENDIF
+
+        IF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID,建造物_社会保障部) > 0
+            百分比合计:0 += BUILDING_PERCENT_社会保障部(0,CHARA_ID)
+            百分比合计:1 += BUILDING_PERCENT_社会保障部(1,CHARA_ID)
+            百分比合计:2 += BUILDING_PERCENT_社会保障部(2,CHARA_ID)
+            百分比合计:3 += BUILDING_PERCENT_社会保障部(3,CHARA_ID)
+            百分比合计:5 += BUILDING_PERCENT_社会保障部(5,CHARA_ID)
+            百分比合计:6 += BUILDING_PERCENT_社会保障部(6,CHARA_ID)
+            SIF SHOW_FLAG:COUNTRY_ID:1
+                BUILDING_TEXT = BUILDING_TEXT_社会保障部(COUNTRY_ID)
+            SHOW_FLAG:COUNTRY_ID:1 = 0
+        ENDIF
+
+        IF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID,建造物_寺子屋) > 0
+            百分比合计:2 += BUILDING_PERCENT_寺子屋(2,CHARA_ID)
+            百分比合计:3 += BUILDING_PERCENT_寺子屋(3,CHARA_ID)
+            SIF SHOW_FLAG:COUNTRY_ID:2
+                BUILDING_TEXT = BUILDING_TEXT_寺子屋(COUNTRY_ID)
+            SHOW_FLAG:COUNTRY_ID:2 = 0
+        ENDIF
+        IF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID,建造物_神学院) > 0
+            百分比合计:0 += BUILDING_PERCENT_神学院(0,CHARA_ID)
+            百分比合计:1 += BUILDING_PERCENT_神学院(1,CHARA_ID)
+            百分比合计:2 += BUILDING_PERCENT_神学院(2,CHARA_ID)
+            百分比合计:3 += BUILDING_PERCENT_神学院(3,CHARA_ID)
+            百分比合计:5 += BUILDING_PERCENT_神学院(5,CHARA_ID)
+            百分比合计:6 += BUILDING_PERCENT_神学院(6,CHARA_ID)
+            SIF SHOW_FLAG:COUNTRY_ID:3
+                BUILDING_TEXT = BUILDING_TEXT_神学院(COUNTRY_ID)
+            SHOW_FLAG:COUNTRY_ID:3 = 0
+        ENDIF
+
+        ;【落盘】每个属性一次:一次 @CALC_EXP_BY_NEED + 一次 @BUILDING_GAIN_EXP
+        ;  (@BUILDING_GAIN_EXP 内部按该属性当前值取档,合并后就是唯一的这一次夹取)
+        FOR 序号, 0, 7
+            SIF 百分比合计:序号 < 1
+                CONTINUE
+            属性索引 = GETNUM(ABL, EDU_ABL_NAME(序号))
+            CALL BUILDING_GAIN_EXP(CHARA_ID, 属性索引, CALC_EXP_BY_NEED(CHARA_ID, 属性索引, 百分比合计:序号))
+        NEXT
+
+    NEXT
+
+;-------------------------------------------------
+;【四座楼的「百分比」计算】只算不落盘 —— 落盘统一在主循环末尾那一次 @BUILDING_GAIN_EXP。
+;  返回值 = 该楼对该属性的给量百分比(100 = 该角色【实际需求】的 1 级当量);
+;           0 = 这栋楼不管这个属性,或该属性已到该栋楼的上限。
+;  参数 序号 = EDU_ABL_NAME 的同一张表:0武斗 1防卫 2知略 3政治 4妖术 5歌唱 6料理
+;  ★旧写法里「效果量 是静态私有变量、缺 CASEELSE 时会沿用上次残留值」那个坑,
+;    随本次改造消失:现在每个分支都显式 RETURNF,不存在"沿用上一次"的可能。
+;  ★阈值的分母是 MAX(需求,1),给量为 0 时主循环会因 合计<1 而跳过,不必在这里兜。
+;-------------------------------------------------
+@BUILDING_PERCENT_神学院(序号, CHARA_ID)
+#FUNCTION
+#DIM 序号
+#DIM CHARA_ID
+#DIM 属性索引
+;覆盖 武斗/防卫/知略/政治/歌唱/料理。给量 = 实际需求 × 百分比(5 级当量:上限 500),
+;  <A(80) 降到 3 级当量(300),≥A 视为满级不再给。
+SIF 序号 < 0 || 序号 > 6 || 序号 == 4
+    RETURNF 0
+属性索引 = GETNUM(ABL, EDU_ABL_NAME(序号))
+SELECTCASE ABL:CHARA_ID:(属性索引)
+    CASE IS < ランク阈值:ランク_ＳＬＧ:ランク_D
+        RETURNF 500
+    CASE IS < ランク阈值:ランク_ＳＬＧ:ランク_A
+        RETURNF 300
+ENDSELECT
+RETURNF 0
+
+@BUILDING_PERCENT_寺子屋(序号, CHARA_ID)
+#FUNCTION
+#DIM 序号
+#DIM CHARA_ID
+#DIM 属性索引
+;覆盖 知略/政治。给量 = 实际需求 × 百分比(3 级当量:上限 300),B(70) 以上不再给。
+SIF 序号 != 2 && 序号 != 3
+    RETURNF 0
+属性索引 = GETNUM(ABL, EDU_ABL_NAME(序号))
+SIF ABL:CHARA_ID:(属性索引) >= ランク阈值:ランク_ＳＬＧ:ランク_B
+    RETURNF 0
+RETURNF 300
+
+@BUILDING_PERCENT_社会保障部(序号, CHARA_ID)
+#FUNCTION
+#DIM 序号
+#DIM CHARA_ID
+#DIM 属性索引
+;覆盖 武斗/防卫/知略/政治/歌唱/料理。给量 = 实际需求 × 百分比(5 级当量:上限 500),
+;  D(50) 以上不再给。
+SIF 序号 < 0 || 序号 > 6 || 序号 == 4
+    RETURNF 0
+属性索引 = GETNUM(ABL, EDU_ABL_NAME(序号))
+SIF ABL:CHARA_ID:(属性索引) >= ランク阈值:ランク_ＳＬＧ:ランク_D
+    RETURNF 0
+RETURNF 500
+
+@BUILDING_PERCENT_大学园区(序号, CHARA_ID)
+#FUNCTION
+#DIM 序号
+#DIM CHARA_ID
+#DIM 属性索引
+;覆盖 武斗/防卫/知略。给量 = 实际需求 × 百分比:<B(70) = 1 级(100) / <A(80) = 0.50 级(50)。
+;  上限切在 A(80):≥80 一律不给(否则满级角色照样继续加)。
+;  ※旧码这里有一处漏括号(ABL:CHARA_ID:成长属性),改 #FUNCTION 时一并统一为 (属性索引)。
+SIF 序号 != 0 && 序号 != 1 && 序号 != 2
+    RETURNF 0
+属性索引 = GETNUM(ABL, EDU_ABL_NAME(序号))
+SELECTCASE ABL:CHARA_ID:(属性索引)
+    CASE IS < ランク阈值:ランク_ＳＬＧ:ランク_B
+        RETURNF 100
+    CASE IS < ランク阈值:ランク_ＳＬＧ:ランク_A
+        RETURNF 50
+ENDSELECT
+RETURNF 0
+
+;-------------------------------------------------
+;【建筑给量的唯一落地点】上面四座建筑共用
+;  建筑从此与特训走【同一个「档」】。
+;    必须走这里才夹档:直接调 @ADD_EXP_SLG 时封顶档恒 -1(= 不夹),
+;    "社会保障部 3000%"在天才身上能到 30×2.0 = 60 级。
+;  档 = @SPECIAL_TRAIN_CAP_STEP(该能力值):<E40→20 / <D50→15 / <B70→10 / <S100→5 / ≥100→0
+;  夹取在 @CALC_GAIN_THIS_TIME 内做,且是【先乘后夹】。
+;  显示由常量 建筑给量_显示 控制(见 ABL_VARIABLE.ERH):0 不显示 / 1 只自家势力 / 2 全部。
+;  返回值 = 实际写入的点数(0 = 没写),放进 RESULT;调用方 CALL 之后直接读 RESULT
+;  (同族入口 @ADD_EXP_SLG / @GAIN_THIS_TIME 同款写法)。
+;  ★体内有 CALL -> 只能当语句 CALL,不要写进表达式(那样报 Lv2);
+;    纯计算的 @CALC_GAIN_THIS_TIME 是 #FUNCTION,内联调用才正当。
+;-------------------------------------------------
+@BUILDING_GAIN_EXP(CHARA_ID, 成长属性, 效果量)
+    #DIM CHARA_ID
+    #DIM 成长属性
+    #DIM 效果量
+    #DIM 显示
+    IF 效果量 < 1
+        RESULT = 0
+        RETURN
+    ENDIF
+    显示 = 0
+    IF 建筑给量_显示 >= 2
+        显示 = 1
+    ELSEIF 建筑给量_显示 == 1 && CFLAG:CHARA_ID:所属 == CFLAG:MASTER:所属
+        显示 = 1
+    ENDIF
+    CALL GAIN_THIS_TIME(CHARA_ID, 成长属性, 效果量, SPECIAL_TRAIN_CAP_STEP(ABL:CHARA_ID:(成长属性)), 显示, -1)
+    RETURN RESULT

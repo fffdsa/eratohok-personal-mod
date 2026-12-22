@@ -1,0 +1,91 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_98_PERSONAL_1_EXIST
+RETURN 1
+
+@SKILL_98_PERSONAL_1_NAME
+RESULTS = 你给我变大吧
+
+;レベルは1-5まで
+@SKILL_98_PERSONAL_1_LEVEL
+RETURN 1
+
+;对象选择
+@SKILL_98_PERSONAL_1_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 能力, 3
+VARSET 能力
+对象侧 = !发动侧
+SIF BATTLE_COMMANDER_NUM:对象侧 == 0
+	RETURN 0
+
+FOR LOCAL, 0, BATTLE_COMMANDER_NUM:对象侧
+	能力:LOCAL = BATTLE_武斗:对象侧:LOCAL + BATTLE_知略:对象侧:LOCAL
+NEXT
+
+COMBAT_SKILL_TARGET = FINDELEMENT(能力, MAXARRAY(能力))
+RETURN 1
+
+;发动判定
+@SKILL_98_PERSONAL_1_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;效果をここに记述
+@SKILL_98_PERSONAL_1_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML 被变大的%ANAME(BATTLE_COMMANDER:对象侧:COMBAT_SKILL_TARGET)%的武斗提升！
+TIMES BATTLE_武斗パワー:对象侧:COMBAT_SKILL_TARGET, 1.15
+RETURN 1
+
+;
+@SKILL_98_PERSONAL_1_EXPLANATION
+RESULTS = 技能发动时，敌方随机一名士官武斗能力中幅提升。
+
+@SKILL_98_PERSONAL_1_CANT_TELL
+
+
+
+
+@SKILL_98_PERSONAL_1_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 150

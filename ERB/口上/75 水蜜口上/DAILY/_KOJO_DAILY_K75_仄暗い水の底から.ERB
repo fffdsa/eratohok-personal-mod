@@ -1,0 +1,95 @@
+﻿@KOJO_DAILY_K75_FROM_THE_DEEP_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K75_FROM_THE_DEEP_RATE(对象)
+#DIM 对象
+RETURN 250
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K75_FROM_THE_DEEP_DECISION(对象)
+#DIM 对象
+#DIM 白莲
+
+白莲 = NAME_TO_CHARA("白莲")
+
+;(从属国パッチ)边境伯であるときもダメ
+SIF GET_COUNTRY_BOSS(CFLAG:对象:所属) == 对象 || 边境伯である:对象:0
+	RETURN 0
+
+;开始イベント、终了イベント后ならだめ
+SIF GROUPMATCH(KDVAR:对象:水蜜_仄暗い水の底から, 1, 2)
+	RETURN 0
+
+;爆发カウント最低4必要
+SIF KDVAR:对象:水蜜_水底爆发カウント < 4
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0) && CHECK_KOJO_DAILY_HAPPEN(白莲, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K75_FROM_THE_DEEP_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K75_FROM_THE_DEEP(对象)
+#DIM 对象
+#DIM 白莲
+
+白莲 = NAME_TO_CHARA("白莲")
+
+PRINTFORML 「想沉在水底……」
+;TranslatedMark 「沈めたい……」
+PRINTFORMW %ANAME(对象)%独自一人在房间里自言自语
+;TranslatedMark 自室で一人、%ANAME(对象)%はそのようにつぶやいた
+;SHOW_IMAGE ai_k75_e1_1
+CALL SHOW_IMAGE("ai_k75_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 对于身为船幽灵的她而言、沉船等同于呼吸和吃饭
+;TranslatedMark 船幽灵である彼女にとって、船を沈めたり沈んだりすることは呼吸や食事に等しい
+PRINTFORML 那股不断骚动的力量、平时一直被%ANAME(白莲)%的力量抑制着
+;TranslatedMark あまりにも物騒なそれは、普段であれば%ANAME(白莲)%の力によって抑制されている
+PRINTFORMW 但是、现在%ANAME(白莲)%不在了
+;TranslatedMark だが、今はその%ANAME(白莲)%がいない
+PRINTFORML 无论多么强大的人也不会停止呼吸
+;TranslatedMark いかに意思の强い者でも、それで呼吸を止められたりはしない
+PRINTFORMW %ANAME(对象)%同样如此。%PRONOUN(对象)%的忍耐已经达到了极限
+;TranslatedMark %ANAME(对象)%のこれも同じことだ。%PRONOUN(对象)%は限界を迎えていた
+PRINTFORMW 「又是、那里、我要过去了」
+;TranslatedMark 「また、あそこ、いこっかな」
+PRINTFORML 被冲动侵蚀得头脑发昏的%PRONOUN(对象)%自言自语道
+;TranslatedMark 冲动に侵されぼんやりとした头で、%PRONOUN(对象)%はそのようにつぶやいた
+;SHOW_IMAGE ai_k75_e1_2
+CALL SHOW_IMAGE("ai_k75_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 然后漫无目的地离开了房间、离开了据点、一个人去了某个地方
+;TranslatedMark そうしてふらりと部屋を、据点を后にすると、一人どこかへ出かけていった
+PRINTFORMW 沉入了谁都无法找到的、能够让自己沉没的昏暗地方……
+;TranslatedMark 谁にもとがめられることなく、沈め沈められることのできる场所へ……
+PRINTFORML 
+CALL COLOR_PRINTW(@"%ANAME(对象)%失踪了", カラー_警告)
+;TranslatedMark %ANAME(对象)%が行方不明になりました
+KDVAR:对象:水蜜_仄暗い水の底から = 1
+KDVAR:对象:水蜜_水底滞在カウント = 5
+CALL CHANGE_COUNTRY(对象, 0)
+CFLAG:对象:特殊状态 = 0
+
+RETURN 1
+

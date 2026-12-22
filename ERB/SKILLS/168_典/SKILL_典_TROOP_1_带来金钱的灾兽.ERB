@@ -1,0 +1,86 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_168_TROOP_2_EXIST
+RETURN 1
+
+@SKILL_168_TROOP_2_NAME
+RESULTS = 带来金钱的灾兽
+
+;レベルは1-5まで
+@SKILL_168_TROOP_2_LEVEL
+RETURN 3
+
+;对象选择
+@SKILL_168_TROOP_2_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动判定
+@SKILL_168_TROOP_2_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_168_TROOP_2_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_168_TROOP_2_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+LOCAL = RAND(2000, 4500)
+PRINTFORML %ANAME(发动者)%凭借口才与诡计赚取了钱财！
+PRINTFORML 国库资金增加了{LOCAL}！
+MONEY:(CFLAG:(发动者):所属) += LOCAL
+BATTLE_RATE_ATC:对象侧 += 5
+PRINTFORML 我方部队受到的伤害增加了！
+
+@SKILL_168_TROOP_2_EXPLANATION
+RESULTS = 技能发动时，我方国库金钱增加较多量，我方部队受到的伤害小幅增加。
+
+@SKILL_168_TROOP_2_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 500

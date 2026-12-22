@@ -1,0 +1,76 @@
+﻿@KOJO_DAILY_K38_FESTIVAL_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K38_FESTIVAL_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K38_FESTIVAL_DECISION(对象)
+#DIM 对象
+#DIM 静叶
+
+静叶 = NAME_TO_CHARA("静叶")
+
+SIF CFLAG:对象:所属 != CFLAG:静叶:所属
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0, -1) && CHECK_KOJO_DAILY_HAPPEN(静叶, -1, 0, -1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K38_FESTIVAL_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@KOJO_DAILY_K38_FESTIVAL_SETTARGET(对象)
+#DIM 对象
+CALL DAILY_EVENT_RAND_CITYSELECT(1)
+SIF RESULT == -1
+	RETURN 0
+DAILY_TARGET:0 = RESULT
+RETURN 1
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K38_FESTIVAL(对象)
+#DIM 对象
+#DIM 静叶
+#DIM 对象都市
+
+静叶 = NAME_TO_CHARA("静叶")
+对象都市 = DAILY_TARGET:0
+;SHOW_IMAGE ai_k38_e1_1
+CALL SHOW_IMAGE("ai_k38_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+
+PRINTFORMW %ANAME(对象)%和%ANAME(静叶)%参加了%CITY_NAME:对象都市%当地的丰穣祭……
+PRINTFORMW 多亏少女们的帮忙、%CITY_NAME:对象都市%得到了大丰收！
+IF 对象都市 > 0
+	LOCAL:1 = RAND(5000, 15000)
+	CALL MODIFY_CITY_ECONOMY(对象都市, RAND(10000, 30000))
+	RESETCOLOR
+ENDIF
+
+RETURN 1
+
+

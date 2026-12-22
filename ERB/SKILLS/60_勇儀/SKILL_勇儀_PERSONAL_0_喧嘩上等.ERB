@@ -1,0 +1,106 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_60_PERSONAL_0_EXIST
+RETURN 1
+
+@SKILL_60_PERSONAL_0_NAME
+RESULTS = 喧哗上等
+
+;レベルは1-5まで
+@SKILL_60_PERSONAL_0_LEVEL
+RETURN 4
+
+;对象选择
+@SKILL_60_PERSONAL_0_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动判定
+@SKILL_60_PERSONAL_0_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN GET_SOLDIER(发动势力, 发动部队) > 0 && GET_SOLDIER(对象势力, 对象部队) > 0
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_60_PERSONAL_0_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_60_PERSONAL_0_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML 直到一方全灭之前不会停止战斗！
+
+WHILE GET_SOLDIER(发动势力, 发动部队) > 0 && GET_SOLDIER(对象势力, 对象部队) > 0
+	IF 发动侧 == 0
+		CALL BATTLE_PREPARE_VARS(发动势力, 发动部队, 对象势力, 对象部队)
+	ELSE
+		CALL BATTLE_PREPARE_VARS(对象势力, 对象部队, 发动势力, 发动部队)
+	ENDIF
+
+	BATTLE_INT:发动侧 = 1
+	BATTLE_INT:对象侧 = 1
+
+	IF 发动侧 == 0
+		CALL BATTLE_CALC_CORE(发动势力, 发动部队, 对象势力, 对象部队)
+	ELSE
+		CALL BATTLE_CALC_CORE(对象势力, 对象部队, 发动势力, 发动部队)
+	ENDIF
+
+	VARSET BATTLE_RATE_DMG
+
+	CALL DECREASE_SOLDIER(发动势力, 发动部队, MAX(BATTLE_DMG:发动侧, 100), 1)
+	CALL DECREASE_SOLDIER(对象势力, 对象部队, MAX(BATTLE_DMG:对象侧, 100), 1)
+WEND
+
+@SKILL_60_PERSONAL_0_EXPLANATION
+RESULTS = 技能发动时，双方部队持续战斗到一方全灭；每轮重新计算伤害，双方各减少本轮各自受到的伤害（有保底）。
+
+
+
+
+@SKILL_60_PERSONAL_0_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 250

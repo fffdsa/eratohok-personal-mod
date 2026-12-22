@@ -1,0 +1,83 @@
+﻿@KOJO_DAILY_K144_ZOOPHILIA_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	SETBIT LOCAL,EVENT_TAG_兽奸
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K144_ZOOPHILIA_RATE(对象)
+#DIM 对象
+RETURN 300
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K144_ZOOPHILIA_DECISION(对象)
+#DIM 对象
+
+SIF !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_雌犬)
+	RETURN 0
+
+SIF KDVAR:对象:あうん_雌犬
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K144_ZOOPHILIA_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K144_ZOOPHILIA(对象)
+#DIM 对象
+
+;SHOW_IMAGE ai_k144_e1_1
+CALL SHOW_IMAGE("ai_k144_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「啊嗯♥　嗯、嗯♥　啊啊♥」
+PRINTFORML 在不知何处的野地里、有一群野狗
+PRINTFORML 从那中心传出的声音虽然有点像狗的、但怎么听都是人声
+PRINTFORMW ……声音的主人是%ANAME(对象)%
+PRINTFORMW 从后面被野狗顶弄、以四肢着地的姿势、扭着腰承受着插入自己体内的东西
+PRINTFORMW 「啊哈♥　最喜欢了、啊嗯♥　嗯、啊嗯♥」
+PRINTFORMW 用淫乱的表情和野兽性交的%PRONOUN(对象)%、已经完全没有了作为守护神佛的狛犬的威厳
+PRINTFORMW 和野兽交合多次之后、现在的%PRONOUN(对象)%、已经沦为了一只发情的母狗
+;SHOW_IMAGE ai_k144_e1_2
+CALL SHOW_IMAGE("ai_k144_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「嗯♥　呜、哈啊、啊啊啊♥」
+PRINTFORML 野狗一声低吠后、从那肉棒中猛地射出了大量黏糊的白浊
+PRINTFORML 发情的子宫被精子注入的感觉、让%ANAME(对象)%也高潮了
+PRINTFORMW ……但是、这并不是结束。野狗群中还剩下好几只
+PRINTFORML 射精后的狗从%ANAME(对象)%身上退下后、立即就有其他的狗压了上去
+PRINTFORML 成为了群体中地位最底下的、负责性处理的母狗%ANAME(对象)%、这次仰躺在地、愉悦地接受了插入
+PRINTFORMW 而且自己用嘴巴服侍起了伸到嘴边的散发着野兽臭味的肉棒
+;SHOW_IMAGE ai_k144_e1_3
+CALL SHOW_IMAGE("ai_k144_e1_3", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「咕啾♥　嗯、咕、嗯嗯♥」
+PRINTFORMW 伴随着舔舐的水声、%ANAME(对象)%不停奉仕着肉棒
+PRINTFORMW 之后直到整群野狗都满足为止、%ANAME(对象)%一直在和它们交配着……
+
+FOR LOCAL, 0, 3
+	CALL FUCK(对象, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 性交, 自慰, 精爱, 露出, 排泄, 射精, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, 兽奸, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("犬"), "犬的肉棒", "犬", "", "轮奸")
+NEXT
+
+KDVAR:对象:あうん_雌犬 = 1
+
+RETURN 1

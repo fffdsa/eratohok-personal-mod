@@ -1,0 +1,65 @@
+﻿;-------------------------------------------------
+;渡されたキャラが性奴隶にされている「ホフゴブリンに监禁」を1にする
+;渡されたキャラが性奴隶にされていないとき「ホフゴブリンに监禁」を0にする
+;-------------------------------------------------
+@CHANGE_GOBLIN_subject(性奴隶)
+#DIM 性奴隶
+#DIM ホフゴブリン
+
+ホフゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+
+;ホフゴブリンに调教されうる状态、又は、ホフゴブリン势力が特殊势力をやめたとき、「ホフゴブリンに监禁」を1にする。そうでないとき「ホフゴブリンに监禁」を0にする
+IF IS_TRAIN_BY_SP_COUNTRY(性奴隶, ホフゴブリン) == 1 || (CHANGE_Government_GOBLIN:1 == 2 && CHANGE_Government_GOBLIN:0 > 0 && CFLAG:性奴隶:捕虏先 == CHANGE_Government_GOBLIN:0 && !CFLAG:性奴隶:软禁中 && CFLAG:性奴隶:行动不能状态 != 行动不能_子供)
+	SIF ホフゴブリンに监禁:性奴隶:0 == 0
+		ホフゴブリンに监禁:性奴隶:0 = 1
+ELSE
+	ホフゴブリンに监禁:性奴隶:0 = 0
+ENDIF
+
+;-------------------------------------------------
+;支持率を设定する
+;-------------------------------------------------
+@SET_GOBLIN_Approval_rate
+#DIM ホフゴブリン
+#DIM 美铃
+#DIM 小恶魔
+#DIM パチュリー
+#DIM 咲夜
+#DIM レミリア
+#DIM フランドール
+
+ホフゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+美铃 = NAME_TO_CHARA("美铃")
+小恶魔 = NAME_TO_CHARA("小恶魔")
+咲夜 = NAME_TO_CHARA("咲夜")
+パチュリー = NAME_TO_CHARA("パチュリー")
+レミリア = NAME_TO_CHARA("レミリア")
+フランドール = NAME_TO_CHARA("フランドール")
+
+IF !CHANGE_Government_GOBLIN:0
+	CHANGE_Government_GOBLIN:0 = ホフゴブリン
+	Centralization_power_GOBLIN = 100
+ENDIF
+
+FOR LOCAL, 0, CHARANUM
+	IF ゴブリン支持率:LOCAL:0 <= 0 && CFLAG:LOCAL:所属 == CHANGE_Government_GOBLIN:0
+		IF GET_COUNTRY_BOSS(CHANGE_Government_GOBLIN:0) == LOCAL
+			ゴブリン支持率:LOCAL:0 = 70
+		ELSEIF IS_SP_CHARA(LOCAL)
+			ゴブリン支持率:LOCAL:0 = 50
+		ELSEIF !IS_TOHO_CHARA(LOCAL)
+			ゴブリン支持率:LOCAL:0 = 30
+		ELSEIF LOCAL == レミリア
+			ゴブリン支持率:LOCAL:0 = 60
+		ELSEIF LOCAL == 咲夜
+			ゴブリン支持率:LOCAL:0 = 50
+		ELSEIF LOCAL == 美铃 &&  LOCAL == 小恶魔 &&  LOCAL == パチュリー &&  LOCAL == フランドール
+			ゴブリン支持率:LOCAL:0 = 40
+		ELSE
+			ゴブリン支持率:LOCAL:0 = 1
+		ENDIF
+	ELSEIF ゴブリン支持率:LOCAL:0 <= 0
+		ゴブリン支持率:LOCAL:0 = 0
+	ENDIF
+NEXT
+

@@ -1,0 +1,1413 @@
+﻿;-------------------------------------------------
+;# 01 COM_CATEGORY_NUM 爱抚する
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_1(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚する += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚する += AUTO_N_TYPE_活发(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚する += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚する += AUTO_N_TYPE_クール(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚する += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚する += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚する += AUTO_N_TYPE_魅了(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚する += AUTO_N_TYPE_魅了(MASTER, 0)
+;-------------------------------------------------
+;## 性的嗜好补正
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚する && (GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_爱抚したい) || GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_奉仕したい))
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚する *= 3
+ENDIF
+;-------------------------------------------------
+;## 陷落倾向补正
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚する && TALENT:MAIN_PLAYER:恋慕
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚する *= 2
+ENDIF
+;-------------------------------------------------
+;## 特殊势力补正
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚する && TALENT:MAIN_PLAYER:特殊势力素质 == 特殊势力_自警团
+	TIMES COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚する, 1.3
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 02 COM_AUTO_CATEGORY_NUM_性交する
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_2(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+#DIM COM_AUTO_CHECK_FLAG_IS_CATEGORY	;可否フラグ
+#DIM FALLEN_FLAG
+
+FALLEN_FLAG = IS_FALLEN_TO_SP_COUNTRY(MAIN_PLAYER) && FLAG:调教モード == 调教_逆调教特殊
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する += AUTO_N_TYPE_活发(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する += AUTO_N_TYPE_クール(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する += AUTO_N_TYPE_魅了(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する += AUTO_N_TYPE_魅了(MASTER, 0)
+;-------------------------------------------------
+;## 可否チェック
+;-------------------------------------------------
+;可否チェックリセット
+VARSET COM_AUTO_CHECK_FLAG_IS_CATEGORY
+;润滑追加チェックリセット
+VARSET COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH
+;-------------------------------------------------
+;### 对象が慰安モブや特殊势力
+;	特殊势力の场合、サキュバスや自警团は除く
+;-------------------------------------------------
+IF CHECK_SP_SADIST_CHARA(MAIN_PLAYER) || GROUPMATCH(TALENT:MAIN_PLAYER:慰安妇, 慰安_キャラ_犬, 慰安_キャラ_豚,  慰安_キャラ_马, 慰安_キャラ_猿)
+	;---------------------------------------------
+	;对象男性・实行女性
+	;---------------------------------------------
+	IF IS_MALE(MAIN_TARGET) && IS_FEMALE(MAIN_PLAYER)
+		;对象の润滑・实行の倒错度800以上・实行の主导度Ｕ800以上・实行のサドが必要
+		IF COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_TARGET) && ABL:MAIN_PLAYER:倒错度 >= 800  - FALLEN_FLAG * 300 && ABL:MAIN_PLAYER:主导度Ｕ >= 800 - FALLEN_FLAG * 300 && GETBIT(TALENT:MAIN_PLAYER:淫乱系, 素质_淫乱_サド)
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;对象の润滑を满たせば条件を达成する
+		ELSEIF ABL:MAIN_PLAYER:倒错度 >= 800 && ABL:MAIN_PLAYER:主导度Ｕ >= 800 - FALLEN_FLAG * 300 && GETBIT(TALENT:MAIN_PLAYER:淫乱系, 素质_淫乱_サド)
+			COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH = 1
+		ENDIF
+	;---------------------------------------------
+	;对象男性・实行男性
+	;---------------------------------------------
+	ELSEIF IS_MALE(MAIN_TARGET) && IS_MALE(MAIN_PLAYER)
+		;对象の润滑・实行の倒错度500以上・实行の主导度Ｕ500以上
+		IF COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_TARGET) && ABL:MAIN_PLAYER:倒错度 >= 500 - FALLEN_FLAG * 300 && ABL:MAIN_PLAYER:主导度Ｕ >= 500 - FALLEN_FLAG * 300
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;对象の润滑を满たせば条件を达成する
+		ELSEIF ABL:MAIN_PLAYER:倒错度 >= 500 - FALLEN_FLAG * 300 && ABL:MAIN_PLAYER:主导度Ｕ >= 500 - FALLEN_FLAG * 300
+			COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH = 1
+		ENDIF
+	;---------------------------------------------
+	;对象女性・实行女性　
+	;---------------------------------------------
+	ELSEIF IS_FEMALE(MAIN_TARGET) && IS_FEMALE(MAIN_PLAYER)
+		;对象の润滑・实行の倒错度100以上・实行の主导度Ｕ100以上
+		IF COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_TARGET) && ABL:MAIN_PLAYER:倒错度 >= 100 - FALLEN_FLAG * 300 && ABL:MAIN_PLAYER:主导度Ｕ >= 300 - FALLEN_FLAG * 300
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;对象の润滑を满たせば条件を达成する
+		ELSEIF ABL:MAIN_PLAYER:倒错度 >= 100 - FALLEN_FLAG * 300 && ABL:MAIN_PLAYER:主导度Ｕ >= 100 - FALLEN_FLAG * 300
+			COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH = 1
+		ENDIF
+	;---------------------------------------------
+	;对象女性・实行男性
+	;---------------------------------------------
+	ELSEIF IS_FEMALE(MAIN_TARGET) && IS_MALE(MAIN_PLAYER)
+		;对象の润滑
+		IF  COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_TARGET) 
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;对象の润滑を满たせば条件を达成する
+		ELSE
+			COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH = 1
+		ENDIF
+	ENDIF
+;-------------------------------------------------
+;### 对象が慰安モブや特殊势力でない
+;	または特殊势力であってもサキュバスや自警团
+;-------------------------------------------------
+ELSE
+	;---------------------------------------------
+	;对象男性＆实行女性 逆转するので最も倒错度と主导度Ｕを要する
+	;---------------------------------------------
+	IF IS_MALE(MAIN_TARGET) && IS_FEMALE(MAIN_PLAYER)
+		;对象の润滑が不十分ならサド气が必要
+		IF !COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_TARGET) && ABL:MAIN_PLAYER:倒错度 >= 500 - FALLEN_FLAG * 300 && ABL:MAIN_PLAYER:主导度Ｕ >= 500 - FALLEN_FLAG * 300
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;对象の润滑が充分なら、实行の倒错度300以上・实行の主导度Ｕ300以上
+		ELSEIF COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_TARGET) && ABL:MAIN_PLAYER:倒错度 >= 300 - FALLEN_FLAG * 300 && ABL:MAIN_PLAYER:主导度Ｕ >= 300 - FALLEN_FLAG * 300
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;对象の润滑を满たせば条件が达成される
+		ELSEIF ABL:MAIN_PLAYER:倒错度 >= 300 - FALLEN_FLAG * 300 && ABL:MAIN_PLAYER:主导度Ｕ >= 300 - FALLEN_FLAG * 300
+			COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH = 1
+		ENDIF
+	;---------------------------------------------
+	;对象男性＆实行男性 男役を好む
+	;---------------------------------------------
+	ELSEIF IS_MALE(MAIN_TARGET) && IS_MALE(MAIN_PLAYER)
+		;对象の润滑が不十分ならサド气が必要
+		IF !COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_TARGET) && ABL:MAIN_PLAYER:倒错度 >= 100 - FALLEN_FLAG * 300 && ABL:MAIN_PLAYER:主导度Ｕ >= 300 - FALLEN_FLAG * 300
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;对象の润滑が充分なら、实行の主导度Ｕ-100以上
+		ELSEIF COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_TARGET) && ABL:MAIN_PLAYER:主导度Ｕ >= -100 - FALLEN_FLAG * 300
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;对象の润滑を满たせば条件が达成される
+		ELSEIF ABL:MAIN_PLAYER:主导度Ｕ >= -100 - FALLEN_FLAG * 300
+			COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH = 1
+		ENDIF
+	;---------------------------------------------
+	;对象女性＆实行女双 男役を好む
+	;---------------------------------------------
+	ELSEIF IS_FEMALE(MAIN_TARGET) && IS_FEMALE(MAIN_PLAYER) && HAS_PENIS(MAIN_PLAYER)
+		;对象の润滑が不十分ならサド气が必要
+		IF !COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_TARGET) && ABL:MAIN_PLAYER:倒错度 >= 100 - FALLEN_FLAG * 300 && ABL:MAIN_PLAYER:主导度Ｕ >= 300 - FALLEN_FLAG * 300
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;对象の润滑が充分なら、实行の主导度Ｕ-100以上
+		ELSEIF COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_TARGET) && ABL:MAIN_PLAYER:主导度Ｕ >= -100 - FALLEN_FLAG * 300
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;对象の润滑を满たせば条件が达成される
+		ELSEIF ABL:MAIN_PLAYER:主导度Ｕ >= -100 - FALLEN_FLAG * 300
+			COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH = 1
+		ENDIF
+	;---------------------------------------------
+	;对象女性＆实行女性 女役を好む
+	;---------------------------------------------
+	ELSEIF IS_FEMALE(MAIN_TARGET) && IS_FEMALE(MAIN_PLAYER)
+		;对象の润滑が不十分ならサド气が必要
+		IF !COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_TARGET) && ABL:MAIN_PLAYER:倒错度 >= 300 - FALLEN_FLAG * 300 && ABL:MAIN_PLAYER:主导度Ｕ >= 500 - FALLEN_FLAG * 300
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;对象の润滑が充分なら、实行の倒错度100以上・实行の主导度Ｕ100以上
+		ELSEIF COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_TARGET) && ABL:MAIN_PLAYER:倒错度 >= 100 - FALLEN_FLAG * 300 && ABL:MAIN_PLAYER:主导度Ｕ >= 100 - FALLEN_FLAG * 300
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;对象の润滑を满たせば条件が达成される
+		ELSEIF ABL:MAIN_PLAYER:倒错度 >= 100 - FALLEN_FLAG * 300 && ABL:MAIN_PLAYER:主导度Ｕ >= 100 - FALLEN_FLAG * 300
+			COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH = 1
+		ENDIF
+	;---------------------------------------------
+	;对象女性＆实行男性
+	;---------------------------------------------
+	ELSEIF IS_FEMALE(MAIN_TARGET) && IS_MALE(MAIN_PLAYER)
+		;对象の润滑が不十分なら、实行の倒错度100以上・实行の主导度Ｕ100以上
+		IF !COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_TARGET) && ABL:MAIN_PLAYER:倒错度 >= 100 - FALLEN_FLAG * 300 && ABL:MAIN_PLAYER:主导度Ｕ >= 100 - FALLEN_FLAG * 300
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;对象の润滑が充分なら无条件
+		ELSEIF COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_TARGET)
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;对象の润滑を满たせば条件が达成される
+		ELSE
+			COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH = 1
+		ENDIF
+	ENDIF
+ENDIF
+;-------------------------------------------------
+;## 性的嗜好补正
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する > 0 && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_性交したい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する *= 3
+ENDIF
+;-------------------------------------------------
+;## 陷落倾向补正
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する > 0 && TALENT:MAIN_PLAYER:恋慕
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する *= 2
+ENDIF
+;-------------------------------------------------
+;## 特殊势力补正
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する > 0 && TALENT:MAIN_PLAYER:特殊势力素质
+	TIMES COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する, 1.3
+ENDIF
+
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する > 0 && GROUPMATCH(TALENT:MAIN_PLAYER:特殊势力素质, 特殊势力_ホフゴブリン, 特殊势力_狂信者)
+	TIMES COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する, 2.0
+ENDIF
+;-------------------------------------------------
+;## 特殊势力陷落补正
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する > 0 && (GETBIT(TALENT:MAIN_PLAYER:特殊势力陷落系, 特殊势力_サキュバス) || GETBIT(TALENT:MAIN_PLAYER:特殊势力陷落系, 特殊势力_狂信者))
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する *= 2
+ENDIF
+;-------------------------------------------------
+;## その他补正
+;-------------------------------------------------
+;	插入状态补正	@IS_INSERT_MUTUAL	3=ARG:1がARG:0のＶに插入	4=ARG:1がARG:0のＡに插入
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する > 0 && GROUPMATCH(IS_INSERT_MUTUAL(MAIN_PLAYER, MAIN_TARGET), 3, 4)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する /= 2
+ENDIF
+; ターン数补正 初めの５ターンくらいは他の行动をとりやすい
+; IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する > 0
+; 	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する /= 10
+; ENDIF
+;	コンフィグ设定补正 男主人公への逆调教の倾向が我慢させる
+;	竿を弄らない设定とコメントされていて性交制限されていたので、雌化かと思い后ろは积极に掘るようにしてみる
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する > 0 && CONFIG:8 == 1 && MAIN_TARGET == MASTER && HAS_PENIS(MAIN_TARGET) && GROUPMATCH(FLAG:调教モード, 调教_逆调教特殊, 调教_逆调教通常, 调教_慰安)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する *= 2
+ENDIF
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する > 0 && CFLAG:MAIN_TARGET:排卵诱发剂
+	TIMES COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する, 2
+ENDIF
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する > 0 && IS_OVULATION(MAIN_TARGET)
+	TIMES COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する, 1.3
+ENDIF
+;	疲劳
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する > 0 && BASE:MAIN_PLAYER:体力 <= MAXBASE:MAIN_PLAYER:体力 / 2
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する /= 10
+ENDIF
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する > 0 && FLAG:调教モード == 调教_慰安
+	TIMES COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する, 2
+ENDIF
+;-------------------------------------------------
+;## 不可
+;-------------------------------------------------
+IF !COM_AUTO_CHECK_FLAG_IS_CATEGORY
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交する = -1
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 03 COM_AUTO_CATEGORY_NUM_润滑追加する
+;	性交できないとき、避妊できないときの受け皿にも
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_3(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する += AUTO_N_TYPE_活发(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する += AUTO_N_TYPE_クール(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する += AUTO_N_TYPE_魅了(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する += AUTO_N_TYPE_魅了(MASTER, 0)
+;-------------------------------------------------
+;## 性的嗜好补正
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する > 0  && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_性交したい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する *= 3
+ENDIF
+;-------------------------------------------------
+;## 特殊势力补正
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する > 0 && TALENT:MAIN_PLAYER:特殊势力素质 == 特殊势力_ホフゴブリン
+	TIMES COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する, 1.5
+ENDIF
+;-------------------------------------------------
+;## 陷落倾向补正
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する > 0 && TALENT:MAIN_PLAYER:恋慕
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する *= 2
+ENDIF
+;-------------------------------------------------
+;## 特殊素质补正
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する > 0 && TALENT:MAIN_PLAYER:技师
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する *= 2
+ENDIF
+;-------------------------------------------------
+;## その他补正
+;-------------------------------------------------
+;	濡れが足りない
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する > 0 && !COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_TARGET)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する *= 3
+ENDIF
+;-------------------------------------------------
+;## 不可
+;-------------------------------------------------
+IF !COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加する = -1
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 04 COM_AUTO_CATEGORY_NUM_避妊する
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_4(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊する += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊する += AUTO_N_TYPE_活发(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊する += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊する += AUTO_N_TYPE_クール(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊する += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊する += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊する += AUTO_N_TYPE_魅了(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊する += AUTO_N_TYPE_魅了(MASTER, 0)
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊する > 0 && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_性交したい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊する *= 3
+ENDIF
+;-------------------------------------------------
+;## 陷落倾向
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊する > 0 && TALENT:MAIN_PLAYER:恋慕
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊する *= 2
+ENDIF
+;-------------------------------------------------
+;## その他补正
+;-------------------------------------------------
+;	技师
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊する > 0 && TALENT:MAIN_PLAYER:技师
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊する *= 2
+ENDIF
+;-------------------------------------------------
+;## 不可
+;-------------------------------------------------
+;	特殊势力や慰安モブ等の攻めキャラあるいは动物
+IF CHECK_SP_SADIST_CHARA(MAIN_PLAYER) || GROUPMATCH(TALENT:MAIN_PLAYER:慰安妇, 慰安_キャラ_犬, 慰安_キャラ_豚, 慰安_キャラ_马, 慰安_キャラ_猿)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊する = -1
+ENDIF
+;	实行にＰがない、对象にＶがない
+IF !HAS_PENIS(MAIN_PLAYER) || !HAS_VAGINA(MAIN_TARGET)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊する = -1
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 05 COM_AUTO_CATEGORY_NUM_道具使う
+;	同所属・倒错度100以上・主导度Ｕ100以上
+;	违所属・无条件
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_5(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う += GET_PERVERSION_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う += AUTO_N_TYPE_活发(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う += AUTO_N_TYPE_クール(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う += AUTO_N_TYPE_魅了(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う += AUTO_N_TYPE_魅了(MASTER, 0)
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う > 0 && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_道具を使いたい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う *= 3
+ENDIF
+;-------------------------------------------------
+;## 陷落倾向
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う > 0 && TALENT:MAIN_PLAYER:主人
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う *= 2
+ENDIF
+;-------------------------------------------------
+;## 特殊势力
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う > 0 && TALENT:MAIN_PLAYER:特殊势力素质 == 特殊势力_外来人
+	TIMES COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う, 1.5
+ENDIF
+;-------------------------------------------------
+;## その他补正
+;-------------------------------------------------
+;	技师
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う > 0 && TALENT:MAIN_PLAYER:技师
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う *= 2
+ENDIF
+;	道具使用の指定されていた慰安モブ
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う > 0 && TALENT:MAIN_PLAYER:慰安妇 == 慰安_キャラ_妖精
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う *= 2
+ENDIF
+;-------------------------------------------------
+;## 不可
+;-------------------------------------------------
+IF !CHECK_SP_SADIST_CHARA(MAIN_PLAYER)
+	IF CFLAG:MAIN_PLAYER:所属 == CFLAG:MAIN_TARGET:所属
+		IF ABL:MAIN_PLAYER:倒错度 < 100 || ABL:MAIN_PLAYER:主导度Ｕ < 100
+			COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使う = -1
+		ENDIF
+	ENDIF
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 06 COM_AUTO_CATEGORY_NUM_加虐する
+;	同所属・倒错度300以上・主导度Ｕ300以上
+;	违所属・倒错度100以上・主导度Ｕ100以上
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_6(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する += GET_PERVERSION_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する += AUTO_N_TYPE_活发(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する += AUTO_N_TYPE_クール(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する += AUTO_N_TYPE_魅了(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する += AUTO_N_TYPE_魅了(MASTER, 0)
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する > 0 && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_虐げたい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する *= 3
+ENDIF
+;-------------------------------------------------
+;## 陷落倾向
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する > 0 && TALENT:MAIN_PLAYER:主人
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する *= 2
+ENDIF
+;-------------------------------------------------
+;## 特殊势力
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する > 0 && TALENT:MAIN_PLAYER:特殊势力素质 == 特殊势力_狂信者
+	TIMES COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する, 1.3
+ENDIF
+;-------------------------------------------------
+;## その他补正
+;-------------------------------------------------
+;	主导度Ｕが高く设定されていた慰安モブ
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する > 0 && GROUPMATCH(TALENT:MAIN_PLAYER:慰安妇, 慰安_キャラ_天狗, 慰安_キャラ_野盗, 慰安_キャラ_月人)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する *= 2
+ENDIF
+;## 不可
+IF !CHECK_SP_SADIST_CHARA(MAIN_PLAYER)
+	IF CFLAG:MAIN_PLAYER:所属 == CFLAG:MAIN_TARGET:所属
+		IF ABL:MAIN_PLAYER:倒错度 < 300 || ABL:MAIN_PLAYER:主导度Ｕ < 300
+			COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する = -1
+		ENDIF
+	ELSE
+		IF ABL:MAIN_PLAYER:倒错度 < 100 || ABL:MAIN_PLAYER:主导度Ｕ < 100
+			COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_加虐する = -1
+		ENDIF
+	ENDIF
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 07 COM_AUTO_CATEGORY_NUM_酷く加虐する
+;	攻め役特殊キャラは除く
+;	同所属・倒错度800以上・主导度Ｕ800以上・サド
+;	违所属・倒错度500以上・主导度Ｕ500以上
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_7(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_酷く加虐する = GET_INITIATIVE_U_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_酷く加虐する += GET_PERVERSION_RANK(MAIN_PLAYER) * 5
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_酷く加虐する > 0 && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_虐げたい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_酷く加虐する *= 3
+ENDIF
+;-------------------------------------------------
+;## 不可
+;-------------------------------------------------
+IF !CHECK_SP_SADIST_CHARA(MAIN_PLAYER)
+	IF CFLAG:MAIN_PLAYER:所属 == CFLAG:MAIN_TARGET:所属
+		IF !GETBIT(TALENT:MAIN_PLAYER:淫乱系, 素质_淫乱_サド) || ABL:MAIN_PLAYER:倒错度 < 800 || ABL:MAIN_PLAYER:主导度Ｕ < 800
+			COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_酷く加虐する = -1
+		ENDIF
+	ELSE
+		IF ABL:MAIN_PLAYER:倒错度 < 500 || ABL:MAIN_PLAYER:主导度Ｕ < 500
+			COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_酷く加虐する = -1
+		ENDIF
+	ENDIF
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 08 COM_AUTO_CATEGORY_NUM_露出する
+;	倒错度300以上 主导度Ｕ-300未满
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_8(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する += GET_PERVERSION_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する += AUTO_N_TYPE_活发(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する += AUTO_N_TYPE_クール(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する += AUTO_N_TYPE_魅了(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する += AUTO_N_TYPE_魅了(MASTER, 0)
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する > 0  && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_露出したい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する *= 3
+ENDIF
+;-------------------------------------------------
+;## 陷落倾向
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する > 0 && TALENT:MAIN_PLAYER:服从
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する *= 2
+ENDIF
+;-------------------------------------------------
+;## 特殊势力陷落
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する > 0 && GETBIT(TALENT:MAIN_PLAYER:特殊势力陷落系, 特殊势力_野盗)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する *= 2
+ENDIF
+;-------------------------------------------------
+;## その他补正
+;-------------------------------------------------
+;	名前通りの慰安モブ
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する > 0 && TALENT:MAIN_PLAYER:慰安妇 == 慰安_キャラ_露出狂
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する *= 2
+ENDIF
+;-------------------------------------------------
+;## 不可
+;-------------------------------------------------
+IF CHECK_SP_SADIST_CHARA(MAIN_PLAYER) && TALENT:MAIN_PLAYER:慰安妇 != 慰安_キャラ_露出狂
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する = -1
+ENDIF
+IF ABL:MAIN_PLAYER:倒错度 < 300 || ABL:MAIN_PLAYER:主导度Ｕ >= -300
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出する = -1
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 09 COM_AUTO_CATEGORY_NUM_小排泄する
+;	排泄1・倒错度100以上・主导度Ｕが-100未满か主导度が100以上
+;	陷落倾向がＳかＭか判别しにくいのでどっちでも
+;	四足步行の动物は制限しない
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_9(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄する += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄する += GET_PERVERSION_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄する += AUTO_N_TYPE_活发(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄する += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄する += AUTO_N_TYPE_クール(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄する += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄する += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄する += AUTO_N_TYPE_魅了(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄する += AUTO_N_TYPE_魅了(MASTER, 0)
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄する > 0 && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_辱められたい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄する *= 3
+ENDIF
+;-------------------------------------------------
+;## 特殊势力陷落
+;-------------------------------------------------
+; IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄する > 0 && TALENT:MAIN_PLAYER:特殊势力陷落系 == 特殊势力_野盗
+; 	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄する *= 2
+; ENDIF
+;-------------------------------------------------
+;## その他补正
+;-------------------------------------------------
+;	慰安妇
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄する > 0 && TALENT:MAIN_PLAYER:慰安妇 == 慰安_キャラ_露出狂
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄する *= 2
+ENDIF
+;## 不可
+IF !CHECK_SP_SADIST_CHARA(MAIN_PLAYER)
+	IF !GROUPMATCH(TALENT:MAIN_PLAYER:慰安妇, 慰安_キャラ_犬, 慰安_キャラ_豚, 慰安_キャラ_马, 慰安_キャラ_猿)
+		IF ABL:MAIN_PLAYER:排泄 < 1 || ABL:MAIN_PLAYER:倒错度 < 100 || (ABL:MAIN_PLAYER:主导度Ｕ > -100 && ABL:MAIN_PLAYER:主导度Ｕ < 100)
+			COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄する = -1
+		ENDIF
+	ENDIF
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 10 COM_AUTO_CATEGORY_NUM_大排泄する
+;	排泄2・倒错度300以上・主导度Ｕが-300未满か主导度が300以上
+;	陷落倾向がＳかＭか判别しにくいのでどっちでも
+;	四足步行の动物は制限しない
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_10(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄する += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄する += GET_PERVERSION_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄する += AUTO_N_TYPE_活发(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄する += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄する += AUTO_N_TYPE_クール(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄する += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄する += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄する += AUTO_N_TYPE_魅了(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄する += AUTO_N_TYPE_魅了(MASTER, 0)
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄する > 0 && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_辱められたい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄する *= 3
+ENDIF
+;-------------------------------------------------
+;## 特殊势力陷落
+;-------------------------------------------------
+; IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄する > 0 && TALENT:MAIN_PLAYER:特殊势力陷落系 == 特殊势力_野盗
+; 	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄する *= 2
+; ENDIF
+;-------------------------------------------------
+;## その他补正
+;-------------------------------------------------
+;	慰安妇
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄する > 0 && TALENT:MAIN_PLAYER:慰安妇 == 慰安_キャラ_露出狂
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄する *= 2
+ENDIF
+;-------------------------------------------------
+;## 不可
+;-------------------------------------------------
+IF !CHECK_SP_SADIST_CHARA(MAIN_PLAYER)
+	IF !GROUPMATCH(TALENT:MAIN_PLAYER:慰安妇, 慰安_キャラ_犬, 慰安_キャラ_豚, 慰安_キャラ_马, 慰安_キャラ_猿)
+		IF ABL:MAIN_PLAYER:排泄 < 2 || ABL:MAIN_PLAYER:倒错度 < 300 || (ABL:MAIN_PLAYER:主导度Ｕ > -300 && ABL:MAIN_PLAYER:主导度Ｕ < 300)
+			COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄する = -1
+		ENDIF
+	ENDIF
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 11 COM_AUTO_CATEGORY_NUM_触手を扱う
+;	同势力・妖术知识・倒错度500以上・主导度Ｕ500以上
+;	违势力・妖术知识・倒错度300以上・主导度Ｕ300以上
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_11(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う += GET_PERVERSION_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う += AUTO_N_TYPE_活发(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う += AUTO_N_TYPE_クール(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う += AUTO_N_TYPE_魅了(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う += AUTO_N_TYPE_魅了(MASTER, 0)
+
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う > 0 && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_触手で犯したい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う *= 3
+ENDIF
+;-------------------------------------------------
+;## 陷落倾向
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う > 0 && TALENT:MAIN_PLAYER:主人
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う *= 2
+ENDIF
+;-------------------------------------------------
+;## 特殊势力
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う > 0 && TALENT:MAIN_PLAYER:特殊势力素质 == 特殊势力_触手
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う *= 10
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う += 10
+
+ENDIF
+;-------------------------------------------------
+;## 不可
+;-------------------------------------------------
+IF !TALENT:MAIN_PLAYER:妖术知识
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う = -1
+ENDIF
+IF !CHECK_SP_SADIST_CHARA(MAIN_PLAYER)
+	IF CFLAG:MAIN_PLAYER:所属 == CFLAG:MAIN_TARGET:所属
+		IF ABL:MAIN_PLAYER:倒错度 < 500 || ABL:MAIN_PLAYER:主导度Ｕ < 500
+			COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う = -1
+		ENDIF
+	ELSE
+		IF ABL:MAIN_PLAYER:倒错度 < 300 || ABL:MAIN_PLAYER:主导度Ｕ < 300
+			COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱う = -1
+		ENDIF
+	ENDIF
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 12 COM_AUTO_CATEGORY_NUM_爱抚させる
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_12(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚させる += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * -1 * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚させる += AUTO_N_TYPE_活发(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚させる += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚させる += AUTO_N_TYPE_クール(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚させる += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚させる += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚させる += AUTO_N_TYPE_魅了(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚させる += AUTO_N_TYPE_魅了(MASTER, 1)
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚させる > 0 && (GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_爱抚されたい) || GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_奉仕されたい))
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚させる *= 3
+ENDIF
+;-------------------------------------------------
+;## 陷落倾向
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚させる > 0 && TALENT:MAIN_PLAYER:恋慕
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚させる *= 2
+ENDIF
+;-------------------------------------------------
+;## 特殊势力陷落
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚させる > 0 && GETBIT(TALENT:MAIN_PLAYER:特殊势力陷落系, 特殊势力_自警团)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_爱抚させる *= 2
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 13 COM_AUTO_CATEGORY_NUM_性交させる
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_13(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+#DIM COM_AUTO_CHECK_FLAG_IS_CATEGORY	;可否フラグ
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる += AUTO_N_TYPE_活发(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる += AUTO_N_TYPE_クール(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる += AUTO_N_TYPE_魅了(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる += AUTO_N_TYPE_魅了(MASTER, 0)
+;-------------------------------------------------
+;## 可否チェック
+;-------------------------------------------------
+;可否チェックリセット
+VARSET COM_AUTO_CHECK_FLAG_IS_CATEGORY
+;润滑追加チェックリセット
+VARSET COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH
+;-------------------------------------------------
+;### 对象が慰安モブや特殊势力
+;	特殊势力の场合、サキュバスや自警团は除く
+;-------------------------------------------------
+IF CHECK_SP_SADIST_CHARA(MAIN_TARGET) || GROUPMATCH(TALENT:MAIN_TARGET:慰安妇, 慰安_キャラ_犬, 慰安_キャラ_豚, 慰安_キャラ_马, 慰安_キャラ_猿)
+	;---------------------------------------------
+	;实行男性
+	;---------------------------------------------
+	IF IS_MALE(MAIN_PLAYER)
+		;实行の润滑・实行の倒错度800以上・实行の主导度Ｕ-800未满・实行のマゾが必要
+		IF COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_PLAYER) && ABL:MAIN_PLAYER:倒错度 >= 800 && ABL:MAIN_PLAYER:主导度Ｕ < -800 && GETBIT(TALENT:MAIN_PLAYER:淫乱系, 素质_淫乱_マゾ)
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;实行の润滑を满たせば条件を达成する
+		ELSEIF ABL:MAIN_PLAYER:倒错度 >= 800 && ABL:MAIN_PLAYER:主导度Ｕ < -800 && GETBIT(TALENT:MAIN_PLAYER:淫乱系, 素质_淫乱_マゾ)
+			COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH = 1
+		ENDIF
+	;---------------------------------------------
+	;实行女性
+	;---------------------------------------------
+	ELSE
+		;实行の润滑
+		IF COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_PLAYER) 
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;实行の润滑を满たせば条件を达成する
+		ELSE
+			COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH = 1
+		ENDIF
+	ENDIF
+;-------------------------------------------------
+;### 对象が慰安モブや特殊势力でない
+;	または特殊势力であってもサキュバスや自警团
+;-------------------------------------------------
+ELSE
+	;-------------------------------------------------
+	;对象女性＆实行男性 逆转するので最も倒错度と主导度Ｕマイナスを要する
+	;-------------------------------------------------
+	IF IS_FEMALE(MAIN_TARGET) && IS_MALE(MAIN_PLAYER)
+		;自分の润滑が不十分ならマゾ气が必要
+		IF !COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_PLAYER) && ABL:MAIN_PLAYER:倒错度 >= 500 && ABL:MAIN_PLAYER:主导度Ｕ < -500
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;自分の润滑が充分なら、实行の倒错度300以上・实行の主导度Ｕ-300未满
+		ELSEIF COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_PLAYER) && ABL:MAIN_PLAYER:倒错度 >= 300 && ABL:MAIN_PLAYER:主导度Ｕ < -300
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;实行の润滑を满たせば条件を达成する
+		ELSEIF ABL:MAIN_PLAYER:倒错度 >= 300 && ABL:MAIN_PLAYER:主导度Ｕ < -300
+			COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH = 1
+		ENDIF
+	;---------------------------------------------
+	;对象男性＆实行男性 男役を好む
+	;---------------------------------------------
+	ELSEIF IS_MALE(MAIN_TARGET) && IS_MALE(MAIN_PLAYER)
+		;自分の润滑が不十分ならマゾ气が必要
+		IF !COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_PLAYER) && ABL:MAIN_PLAYER:倒错度 >= 300 && ABL:MAIN_PLAYER:主导度Ｕ < -500
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;自分の润滑が充分なら、实行の倒错度100以上・实行の主导度Ｕ-100未满
+		ELSEIF COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_PLAYER) && ABL:MAIN_PLAYER:倒错度 >= 100 && ABL:MAIN_PLAYER:主导度Ｕ < -300
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;实行の润滑を满たせば条件を达成する
+		ELSEIF ABL:MAIN_PLAYER:倒错度 >= 100 && ABL:MAIN_PLAYER:主导度Ｕ < -300
+			COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH = 1
+		ENDIF
+	;---------------------------------------------
+	;对象女性＆实行女性 女役を好む
+	;---------------------------------------------
+	ELSEIF IS_FEMALE(MAIN_TARGET) && IS_FEMALE(MAIN_PLAYER)
+		;自分の润滑が不十分ならマゾ气が必要
+		IF !COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_PLAYER) && ABL:MAIN_PLAYER:倒错度 >= 100 && ABL:MAIN_PLAYER:主导度Ｕ < -300
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;自分の润滑が充分なら、实行の主导度Ｕ100未满
+		ELSEIF COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_PLAYER) && ABL:MAIN_PLAYER:主导度Ｕ < 100
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;实行の润滑を满たせば条件を达成する
+		ELSEIF ABL:MAIN_PLAYER:主导度Ｕ < 100
+			COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH = 1
+		ENDIF
+	;---------------------------------------------
+	;对象男性＆实行女性
+	;---------------------------------------------
+	ELSEIF IS_MALE(MAIN_TARGET) && IS_FEMALE(MAIN_PLAYER)
+		;自分の润滑が不十分ならならマゾ气が必要
+		IF !COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_PLAYER) && ABL:MAIN_PLAYER:倒错度 >= 100 && ABL:MAIN_PLAYER:主导度Ｕ < -100
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;自分の润滑が充分なら无条件
+		ELSEIF COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_PLAYER)
+			COM_AUTO_CHECK_FLAG_IS_CATEGORY = 1
+		;实行の润滑を满たせば条件を达成する
+		ELSE
+			COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH = 1
+		ENDIF
+	ENDIF
+ENDIF
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる > 0 && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_性交されたい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる *= 3
+ENDIF
+;-------------------------------------------------
+;## 陷落倾向
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる > 0 && TALENT:MAIN_PLAYER:恋慕
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる *= 2
+ENDIF
+;-------------------------------------------------
+;## 特殊势力
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる > 0 && GROUPMATCH(TALENT:MAIN_PLAYER:特殊势力素质, 特殊势力_サキュバス, 特殊势力_狂信者)
+	TIMES COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる, 1.5
+ENDIF
+;-------------------------------------------------
+;## 特殊势力陷落
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる > 0 && (GETBIT(TALENT:MAIN_PLAYER:特殊势力陷落系, 特殊势力_ホフゴブリン) || GETBIT(TALENT:MAIN_PLAYER:特殊势力陷落系, 特殊势力_狂信者))
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる *= 2
+ENDIF
+;-------------------------------------------------
+;## その他补正
+;-------------------------------------------------
+;	插入状态 @IS_INSERT_MUTUAL	1=ARG:0がARG:1のＶに插入	2=ARG:0がARG:1のＡに插入
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる > 0 && GROUPMATCH(IS_INSERT_MUTUAL(MAIN_PLAYER, MAIN_TARGET), 1, 2)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる /= 2
+ENDIF
+;	疲劳
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる > 0 && BASE:MAIN_PLAYER:体力 <= MAXBASE:MAIN_PLAYER:体力 / 2
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる /= 10
+ENDIF
+;-------------------------------------------------
+;## 不可
+;-------------------------------------------------
+IF !COM_AUTO_CHECK_FLAG_IS_CATEGORY
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる = -1
+ENDIF
+;	コンフィグ设定・男主人公への逆调教の倾向が我慢させる
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる > 0 && CONFIG:8 == 1 && MAIN_TARGET == MASTER && HAS_PENIS(MAIN_TARGET) && GROUPMATCH(FLAG:调教モード, 调教_逆调教特殊, 调教_逆调教通常, 调教_慰安)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_性交させる = -1
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 14 COM_AUTO_CATEGORY_NUM_润滑追加させる
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_14(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加させる += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * -1 * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加させる += AUTO_N_TYPE_活发(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加させる += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加させる += AUTO_N_TYPE_クール(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加させる += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加させる += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加させる += AUTO_N_TYPE_魅了(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加させる += AUTO_N_TYPE_魅了(MASTER, 1)
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加させる > 0 && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_性交されたい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加させる *= 3
+ENDIF
+;-------------------------------------------------
+;## 陷落倾向
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加させる > 0 && TALENT:MAIN_PLAYER:恋慕
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加させる *= 2
+ENDIF
+;-------------------------------------------------
+;## 特殊素质
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加させる > 0 && TALENT:MAIN_PLAYER:技师
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加させる *= 2
+ENDIF
+;-------------------------------------------------
+;## その他补正
+;-------------------------------------------------
+;	濡れが足りない
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加させる > 0 && !COM_AUTOSELECT_IS_WET_ENOUGH(MAIN_PLAYER)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加させる *= 3
+ENDIF
+;-------------------------------------------------
+;## 不可
+;-------------------------------------------------
+IF !COM_AUTO_CHECK_FLAG_IS_WET_ENOUGH
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_润滑追加させる = -1
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 15 COM_AUTO_CATEGORY_NUM_避妊させる
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_15(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊させる += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * -1 * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊させる += AUTO_N_TYPE_活发(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊させる += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊させる += AUTO_N_TYPE_クール(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊させる += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊させる += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊させる += AUTO_N_TYPE_魅了(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊させる += AUTO_N_TYPE_魅了(MASTER, 1)
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊させる > 0 && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_性交されたい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊させる *= 3
+ENDIF
+;-------------------------------------------------
+;## 陷落倾向
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊させる > 0 && TALENT:MAIN_PLAYER:恋慕
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊させる *= 2
+ENDIF
+;-------------------------------------------------
+;## 特殊素质
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊させる > 0 && TALENT:MAIN_PLAYER:技师
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊させる *= 2
+ENDIF
+;-------------------------------------------------
+;## 不可
+;-------------------------------------------------
+IF !HAS_PENIS(MAIN_TARGET) || !HAS_VAGINA(MAIN_PLAYER)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_避妊させる = -1
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 16 COM_AUTO_CATEGORY_NUM_道具使わせる
+;	同所属・无条件
+;	违所属・倒错度100以上・主导度Ｕ100以上
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_16(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使わせる += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * -1 * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使わせる += GET_PERVERSION_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使わせる += AUTO_N_TYPE_活发(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使わせる += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使わせる += AUTO_N_TYPE_クール(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使わせる += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使わせる += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使わせる += AUTO_N_TYPE_魅了(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使わせる += AUTO_N_TYPE_魅了(MASTER, 1)
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使わせる > 0 && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_道具を使われたい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使わせる *= 3
+ENDIF
+;-------------------------------------------------
+;## 陷落倾向
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使わせる > 0 && TALENT:MAIN_PLAYER:服从
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使わせる *= 2
+ENDIF
+;-------------------------------------------------
+;## 特殊势力陷落
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使わせる > 0 && GETBIT(TALENT:MAIN_PLAYER:特殊势力陷落系, 特殊势力_外来人)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使わせる *= 2
+ENDIF
+;-------------------------------------------------
+;## 特殊素质
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使わせる > 0 && TALENT:MAIN_PLAYER:技师
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使わせる *= 2
+ENDIF
+;-------------------------------------------------
+;## 不可
+;-------------------------------------------------
+IF CFLAG:MAIN_PLAYER:所属 != CFLAG:MAIN_TARGET:所属
+	IF ABL:MAIN_PLAYER:倒错度 < 100 || ABL:MAIN_PLAYER:主导度Ｕ >= -100
+		COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_道具使わせる = -1
+	ENDIF
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 17 COM_AUTO_CATEGORY_NUM_被虐する
+;	倒错度300以上・主导度Ｕ-300未满
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_17(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_被虐する += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * -1 * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_被虐する += GET_PERVERSION_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_被虐する += AUTO_N_TYPE_活发(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_被虐する += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_被虐する += AUTO_N_TYPE_クール(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_被虐する += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_被虐する += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_被虐する += AUTO_N_TYPE_魅了(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_被虐する += AUTO_N_TYPE_魅了(MASTER, 1)
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_被虐する > 0 && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_虐げられたい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_被虐する *= 3
+ENDIF
+;-------------------------------------------------
+;## 陷落倾向
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_被虐する > 0 && TALENT:MAIN_PLAYER:服从
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_被虐する *= 2
+ENDIF
+;-------------------------------------------------
+;## 特殊势力陷落
+;-------------------------------------------------
+; IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_被虐する > 0 && TALENT:MAIN_PLAYER:特殊势力陷落系 == 特殊势力_狂信者
+; 	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_被虐する *= 2
+; ENDIF
+;-------------------------------------------------
+;## 不可
+;-------------------------------------------------
+IF ABL:MAIN_PLAYER:倒错度 < 300 || ABL:MAIN_PLAYER:主导度Ｕ >= -300
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_被虐する = -1
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 18 COM_AUTO_CATEGORY_NUM_酷く被虐する
+;	倒错度800以上・主导度Ｕ800以上・マゾ
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_18(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_酷く被虐する = GET_INITIATIVE_U_RANK(MAIN_PLAYER) * -1 * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_酷く被虐する += GET_PERVERSION_RANK(MAIN_PLAYER) * 5
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_酷く被虐する > 0 && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_虐げられたい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_酷く被虐する *= 3
+ENDIF
+;-------------------------------------------------
+;## 不可
+;-------------------------------------------------
+IF ABL:MAIN_PLAYER:倒错度 < 800 || ABL:MAIN_PLAYER:主导度Ｕ >= -800 && !GETBIT(TALENT:MAIN_PLAYER:淫乱系, 素质_淫乱_マゾ)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_酷く被虐する = -1
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 19 COM_AUTO_CATEGORY_NUM_露出させる
+;	同所属・倒错度300以上・主导度Ｕ300以上
+;	违所属・倒错度100以上・主导度Ｕ100以上
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_19(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出させる += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * -1 * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出させる += GET_PERVERSION_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出させる += AUTO_N_TYPE_活发(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出させる += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出させる += AUTO_N_TYPE_クール(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出させる += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出させる += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出させる += AUTO_N_TYPE_魅了(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出させる += AUTO_N_TYPE_魅了(MASTER, 1)
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出させる > 0 && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_辱めたい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出させる *= 3
+ENDIF
+;-------------------------------------------------
+;## 陷落倾向
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出させる > 0 && TALENT:MAIN_PLAYER:主人
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出させる *= 2
+ENDIF
+;-------------------------------------------------
+;## 特殊势力
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出させる > 0 && TALENT:MAIN_PLAYER:特殊势力素质 == 特殊势力_野盗
+	TIMES COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出させる, 1.5
+ENDIF
+;-------------------------------------------------
+;## 不可
+;-------------------------------------------------
+IF !CHECK_SP_SADIST_CHARA(MAIN_PLAYER)
+	IF CFLAG:MAIN_PLAYER:所属 == CFLAG:MAIN_TARGET:所属
+		IF ABL:MAIN_PLAYER:倒错度 < 300 || ABL:MAIN_PLAYER:主导度Ｕ < 300
+			COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出させる = -1
+		ENDIF
+	ELSE
+		IF ABL:MAIN_PLAYER:倒错度 < 100 || ABL:MAIN_PLAYER:主导度Ｕ < 100
+			COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_露出させる = -1
+		ENDIF
+	ENDIF
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 20 COM_AUTO_CATEGORY_NUM_小排泄させる
+;	排泄1・倒错度100以上・主导度Ｕが-100未满か主导度が100以上
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_20(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄させる += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * -1 * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄させる += GET_PERVERSION_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄させる += AUTO_N_TYPE_活发(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄させる += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄させる += AUTO_N_TYPE_クール(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄させる += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄させる += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄させる += AUTO_N_TYPE_魅了(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄させる += AUTO_N_TYPE_魅了(MASTER, 1)
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄させる > 0 && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_辱めたい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄させる *= 3
+ENDIF
+;-------------------------------------------------
+;## 特殊势力
+;-------------------------------------------------
+; IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄させる > 0 && TALENT:MAIN_PLAYER:特殊势力素质 == 特殊势力_狂信者
+; 	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄させる *= 2
+; ENDIF
+;-------------------------------------------------
+;## 不可
+;-------------------------------------------------
+IF !CHECK_SP_SADIST_CHARA(MAIN_PLAYER)
+	IF ABL:MAIN_PLAYER:排泄 < 1 || ABL:MAIN_PLAYER:倒错度 < 100 || (ABL:MAIN_PLAYER:主导度Ｕ >= -100 && ABL:MAIN_PLAYER:主导度Ｕ < 100)
+		COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_小排泄させる = -1
+	ENDIF
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 21 COM_AUTO_CATEGORY_NUM_大排泄させる
+;	排泄2・倒错度300以上・主导度Ｕが-300未满か主导度が300以上
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_21(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄させる += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * -1 * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄させる += GET_PERVERSION_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄させる += AUTO_N_TYPE_活发(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄させる += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄させる += AUTO_N_TYPE_クール(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄させる += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄させる += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄させる += AUTO_N_TYPE_魅了(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄させる += AUTO_N_TYPE_魅了(MASTER, 1)
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄させる > 0  && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_辱めたい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄させる *= 3
+ENDIF
+;-------------------------------------------------
+;## 特殊势力
+;-------------------------------------------------
+; IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄させる > 0 && TALENT:MAIN_PLAYER:特殊势力素质 == 特殊势力_狂信者
+; 	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄させる *= 2
+; ENDIF
+;-------------------------------------------------
+;## 不可
+;-------------------------------------------------
+IF !CHECK_SP_SADIST_CHARA(MAIN_PLAYER)
+	IF ABL:MAIN_PLAYER:排泄 < 2 || ABL:MAIN_PLAYER:倒错度 < 300 || (ABL:MAIN_PLAYER:主导度Ｕ >= -300 && ABL:MAIN_PLAYER:主导度Ｕ < 300)
+		COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_大排泄させる = -1
+	ENDIF
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 22 COM_AUTO_CATEGORY_NUM_触手を扱わせる
+;	妖术知识・倒错度500以上・主导度Ｕ-500未满
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_22(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱わせる += GET_INITIATIVE_U_RANK(MAIN_PLAYER) * -1 * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱わせる += GET_PERVERSION_RANK(MAIN_PLAYER) * 5
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱わせる += AUTO_N_TYPE_活发(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱わせる += AUTO_N_TYPE_大人しい(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱わせる += AUTO_N_TYPE_クール(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱わせる += AUTO_N_TYPE_凛とした(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱わせる += AUTO_N_TYPE_游び人(MAIN_PLAYER, 1)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱わせる += AUTO_N_TYPE_魅了(MAIN_PLAYER, 0)
+COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱わせる += AUTO_N_TYPE_魅了(MASTER, 1)
+;-------------------------------------------------
+;## 性的嗜好
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱わせる > 0  && GETBIT(SEXUAL_PREFERENCE:MAIN_PLAYER:0, 性的嗜好_触手で犯されたい)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱わせる *= 3
+ENDIF
+;-------------------------------------------------
+;## 陷落倾向
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱わせる > 0 && TALENT:MAIN_PLAYER:服从
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱わせる *= 2
+ENDIF
+;-------------------------------------------------
+;## 特殊势力陷落
+;-------------------------------------------------
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱わせる > 0 && GETBIT(TALENT:MAIN_PLAYER:特殊势力陷落系, 特殊势力_触手)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱わせる *= 2
+ENDIF
+;-------------------------------------------------
+;## 不可
+;-------------------------------------------------
+IF !TALENT:MAIN_TARGET:妖术知识
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱わせる = -1
+ENDIF
+IF ABL:MAIN_PLAYER:倒错度 < 500 || ABL:MAIN_PLAYER:主导度Ｕ >= -500
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_触手を扱わせる = -1
+ENDIF
+
+RETURN 0
+
+;-------------------------------------------------
+;# 23 COM_AUTO_CATEGORY_NUM_说得
+;-------------------------------------------------
+@COM_AUTOSELECT_SET_CATEGORY_PRIORITY_23(MAIN_PLAYER, MAIN_TARGET)
+#DIM MAIN_PLAYER
+#DIM MAIN_TARGET
+#DIM L_COUNTER
+#DIM L_COUNTER_CHECK
+
+;-------------------------------------------------
+;## 基础
+;-------------------------------------------------
+;TFLAG:55 现在时间
+IF FLAG:调教モード == 调教_逆调教通常 && CFLAG:MAIN_PLAYER:所属 != CFLAG:MAIN_TARGET:所属 && TFLAG:55 >= 5 && FLAG:劝诱经过期间 > 3
+	L_COUNTER_CHECK = 4
+	FOR L_COUNTER, 0, COM_AUTO_CATEGORY_NUM_MAX + 1
+		L_COUNTER_CHECK += MAX(COM_AUTO_CATEGORY_PRIORITY:L_COUNTER, 0)
+	NEXT
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_说得 = LIMIT(FLAG:劝诱经过期间 * 20, 0, 90)
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_说得 = L_COUNTER_CHECK * COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_说得 / (100 - COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_说得)
+ELSE
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_说得 = -1
+ENDIF
+IF COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_说得 <= 0
+	COM_AUTO_CATEGORY_PRIORITY:COM_AUTO_CATEGORY_NUM_说得 = -1
+ENDIF
+
+;DEBUGPRINTFORML      FLAG:劝诱经过期间 {FLAG:劝诱经过期间}期
+
+RETURN 0
+

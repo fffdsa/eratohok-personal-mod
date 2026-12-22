@@ -1,0 +1,78 @@
+﻿@KOJO_DAILY_K14_VOODOO_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K14_VOODOO_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K14_VOODOO_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:アリス_お守り
+	RETURN 0
+
+SIF !IS_FALLEN(对象)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K14_VOODOO_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K14_VOODOO(对象)
+#DIM 对象
+
+;(画像パッチ)
+CALL 画像表示(对象, 1, 2)
+PRINTFORMW 「啊啊、%ANAME(MASTER)%、这个给你」
+;TranslatedMark 「ああ、%ANAME(MASTER)%、はいこれ」
+PRINTFORML 在谈话室遇到了%ANAME(对象)%
+;TranslatedMark 谈话室で%ANAME(对象)%と出くわした
+PRINTFORMW 少女突然、递人偶给%ANAME(MASTER)%……
+;TranslatedMark 彼女は唐突に、人形を手渡してきた……
+PRINTFORMW 「这是防止受伤的护身符哦。因为实在不希望你受伤」
+;TranslatedMark 「怪我防止のお守りよ。怪我はしてほしくないから」
+PRINTFORMW 「效果我可以保证。因为是我制造的」
+;TranslatedMark 「效果のほどは保证するわ。私谨制だもの」
+PRINTFORMW 「话是这样说、这个虽然防止不了几次……但未雨绸缪始终是好事」
+;TranslatedMark 「といっても、そう何度も防げるわけではないけど……转ばぬ先の杖ね」
+PRINTFORML 看来是替身人偶
+;TranslatedMark どうやらそれは身代わり人形のようだ
+PRINTFORMW 市贩品的设计都有种诡异的感觉、这个没有大概是因为是%ANAME(对象)%的作品吧……
+;TranslatedMark 市贩品と少しデザインが异なるのは、%ANAME(对象)%の手作りだからだろう……
+;(画像パッチ)
+CALL 画像表示(对象, 1, 1)
+PRINTFORMW 「那么、我告辞了」
+;TranslatedMark 「それじゃ、私はこれで」
+PRINTFORMW %ANAME(对象)%离开了……
+;TranslatedMark %ANAME(对象)%は立ち去っていった……
+
+CALL COLOR_PRINTW("得到了3个替身人偶", カラー_注意)
+;TranslatedMark 身代わり人形を3つもらいました
+ITEM:替身人偶 += 3
+CFLAG:对象:好感度 += 30
+
+
+KDVAR:对象:アリス_お守り = 1
+
+RETURN 1

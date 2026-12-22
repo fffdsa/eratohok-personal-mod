@@ -1,0 +1,166 @@
+﻿;-------------------------------------------------
+;DUI-09 #6 条约台（双栏：左=我方付出，右=对方付出）
+;【未完成·本批取消 2026-12-08】条款额固定 5000、还价未做；入口已从外交面板移出，@外交_条约台 全工程 0 CALL。
+;8 关系动作 + 5 条约类型。机制不在本屏实现：
+;  - 条约落地走 @TREATY_PROPOSE(甲, 乙, 类型, 期限)（条约管线，已有）
+;  - 永久同盟 / 撕约若 DM-09 未提供新口，沿用现有同盟函数，注释标「待 DM-09」
+;  - 条款增删（PACT_GIVE/PACT_RES/PACT_AMT）本版只显示，不编辑
+;-------------------------------------------------
+@外交_条约台(势力)
+#DIM 势力
+#DIM FIRST_LINE
+#DIM 类型
+#DIM 期限
+#DIM 序
+#DIM 槽
+#DIM 条数
+#DIM 条款数
+
+IF !IS_COUNTRY(势力)
+	RETURN
+ENDIF
+类型 = 1
+期限 = 10
+条款数 = 0
+条数 = 势力信息_条约数(CFLAG:MASTER:所属, 势力)
+;真实 API：外交_条约草稿清 → 外交_条约加条款 ×N → 外交_条约提议
+CALL 外交_条约草稿清
+
+$REDRAW_LOOP
+REDRAW 0
+FIRST_LINE = LINECOUNT
+CALL SINGLE_DRAWLINE
+PRINTFORML ◇条约台◇  对象：%GET_COUNTRY_NAME(势力)%
+CALL SINGLE_DRAWLINE
+;现行条约只读一行
+IF 条数 > 0
+	槽 = 势力信息_条约槽(CFLAG:MASTER:所属, 势力, 0)
+	PRINTFORML 现行条约：类型 {PACT_TYPE:槽} · 期限 {PACT_TERM:槽} · 共 {条数} 条
+ELSE
+	PRINTL 现行条约：无
+ENDIF
+CALL SINGLE_DRAWLINE
+;双栏
+PRINTL ┌─ 我方付出 ──────────────┐｜┌─ 对方付出 ──────────────┐
+FOR 序, 0, 4
+	IF 条数 > 0 && 序 < MAX_PACT_TERM
+		PRINTFORM │ {序 + 1}. %资源名(PACT_RES:槽:序)% {PACT_AMT:槽:序}
+	ELSE
+		PRINTFORM │ {序 + 1}. ―
+	ENDIF
+	PRINTFORM %TOSTR_SPACE(10)%
+	PRINTFORM │｜│ {序 + 1}. ―
+	PRINTFORM %TOSTR_SPACE(10)%
+	PRINTL │
+NEXT
+PRINTL └─────────────────────────┘｜└─────────────────────────┘
+PRINTL 条款：外交_条约加条款(给予方 1=我方 / 2=对方, 资源, 数量)
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[我方付金钱5000]", 条约_条款_我方
+PRINTFORM %TOSTR_SPACE(1)%
+PRINTBUTTON "[对方付金钱5000]", 条约_条款_对方
+PRINTFORM %TOSTR_SPACE(1)%
+PRINTBUTTON "[清空条款]", 条约_条款_清空
+PRINTFORML 　已加条款：{条款数}
+;5 条约类型
+PRINTFORM 条约类型：
+PRINTBUTTON "[1 朝贡]", 条约_类型_首 + 0
+PRINTBUTTON "[2 分期赔款]", 条约_类型_首 + 1
+PRINTBUTTON "[3 驻军权]", 条约_类型_首 + 2
+PRINTBUTTON "[4 通行权]", 条约_类型_首 + 3
+PRINTBUTTON "[5 其他]", 条约_类型_首 + 4
+PRINTFORML 　当前：{类型}
+;期限
+PRINTFORM 期限：
+PRINTBUTTON "[永久]", 条约_期限_永久
+PRINTBUTTON "[10回合]", 条约_期限_10
+PRINTBUTTON "[30回合]", 条约_期限_30
+PRINTBUTTON "[自定]", 条约_期限_自定
+PRINTFORML 　当前：{期限}
+CALL SINGLE_DRAWLINE
+;8 关系动作
+PRINTBUTTON "[停战]", 条约_动作_停战
+PRINTBUTTON "[同盟]", 条约_动作_同盟
+PRINTBUTTON "[永久同盟]", 条约_动作_永久
+PRINTBUTTON "[外交并合]", 条约_动作_并合
+PRINTL
+PRINTBUTTON "[破弃]", 条约_动作_破弃
+PRINTBUTTON "[寻求保护]", 条约_动作_保护
+PRINTBUTTON "[降伏劝告]", 条约_动作_降伏
+PRINTBUTTON "[从属劝告]", 条约_动作_从属
+PRINTL
+CALL SINGLE_DRAWLINE
+CALL 确认行("提交所选类型与期限", 确认行_按钮_确定, 确认行_按钮_取消)
+REDRAW 1
+
+INPUT
+IF RESULT == 确认行_按钮_取消
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RETURN 0
+ELSEIF RESULT >= 条约_类型_首 && RESULT <= 条约_类型_首 + 4
+	类型 = RESULT - 条约_类型_首 + 1
+ELSEIF RESULT == 条约_条款_我方
+	CALL 外交_条约加条款(1, 资源_金钱, 5000)
+	条款数 ++
+ELSEIF RESULT == 条约_条款_对方
+	CALL 外交_条约加条款(2, 资源_金钱, 5000)
+	条款数 ++
+ELSEIF RESULT == 条约_条款_清空
+	CALL 外交_条约草稿清
+	条款数 = 0
+ELSEIF RESULT == 条约_期限_永久
+	期限 = -1
+ELSEIF RESULT == 条约_期限_10
+	期限 = 10
+ELSEIF RESULT == 条约_期限_30
+	期限 = 30
+ELSEIF RESULT == 条约_期限_自定
+	期限 = 20
+ELSEIF RESULT == 条约_动作_停战
+	CALL DIPLO_DISPATCH("CEASEFIRE", CFLAG:MASTER:所属, 势力)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RETURN 1
+ELSEIF RESULT == 条约_动作_同盟
+	CALL DIPLOMACY_ALLIANCE(势力)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RETURN 1
+ELSEIF RESULT == 条约_动作_永久
+	;待 DM-09：若提供 @条约_永久同盟 则改调该口
+	CALL DIPLOMACY_ALLIANCE_INDIFINITE(势力)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RETURN 1
+ELSEIF RESULT == 条约_动作_并合
+	CALL DIPLOMACY_PERSONAL_UNION(势力)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RETURN 1
+ELSEIF RESULT == 条约_动作_破弃
+	;真实 API：@PACT_BREAK(槽, 违约方)
+	槽 = 势力信息_条约槽(CFLAG:MASTER:所属, 势力, 0)
+	IF 槽 > 0
+		CALL PACT_BREAK(槽, CFLAG:MASTER:所属)
+	ENDIF
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RETURN 1
+ELSEIF RESULT == 条约_动作_保护
+	CALL DIPLOMACY_Protectorate(势力)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RETURN 1
+ELSEIF RESULT == 条约_动作_降伏
+	CALL DIPLOMACY_SURRENDER(势力)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RETURN 1
+ELSEIF RESULT == 条约_动作_从属
+	CALL DIPLOMACY_PUPPET(势力)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RETURN 1
+ELSEIF RESULT == 确认行_按钮_确定
+	;真实 API：@外交_条约提议(对方, 条约类型, 期限)
+	CALL 外交_条约提议(势力, 类型, 期限)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RETURN 1
+ELSE
+	CLEARLINE 1
+	GOTO REDRAW_LOOP
+ENDIF
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO REDRAW_LOOP

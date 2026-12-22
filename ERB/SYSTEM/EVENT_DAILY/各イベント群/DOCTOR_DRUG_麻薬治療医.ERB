@@ -1,0 +1,153 @@
+﻿@EVENT_DAILY_DOCTOR_DRUG_TAG()
+	LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_强奸
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_DOCTOR_DRUG_RATE()
+RETURN 40
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_DOCTOR_DRUG_DECISION()
+;同势力所属で捕虏でない药物依存(CFLAGのほう)所持者
+LOCAL:1 = 0
+FOR LOCAL:0, 0, CHARANUM
+	SIF (CFLAG:(LOCAL:0):所属 == CFLAG:MASTER:所属 && !CFLAG:(LOCAL:0):捕虏先) && (CFLAG:(LOCAL:0):药物依存)
+		LOCAL:1 ++
+NEXT
+SIF LOCAL:1 < 1
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_DOCTOR_DRUG_GENRE()
+RETURN デイリー_ジャンル_トレーナー
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_DOCTOR_DRUG()
+#DIM 对象
+
+CALL COLOR_PRINT("外界的医生来拜访了", カラー_注意)
+PRINTFORML
+PRINTFORMW 「哟」
+PRINTFORMW 「听说这里有吃药的人在于是我就来了。我是医生」
+PRINTFORMW 「在人生崩坏之前、赶紧和那种东西断绝关系吧」
+PRINTFORMW 「靠俺的治疗法、可以斩断对药物的依赖」
+PRINTFORMW 「不过、是还没被认可的做法。怎么样？」
+PRINTL
+CALL SINGLE_DRAWLINE
+
+CALL SELECT_CHARA_LIST_ONLY_LOGIC_SEX("DOCTOR_DRUG", "DEFAULT", "DOCTOR_DRUG")
+
+;治疗しない
+IF RESULT == -1
+	REDRAW 1
+	PRINTFORML %ANAME(MASTER)%拒绝了治疗
+	PRINTFORMW 「是么。……啊、这也没办法」
+	RETURN 1
+ENDIF
+
+对象 = RESULT
+
+IF !IS_FEMALE(对象) || 5 < RAND:100
+	IF (对象)  != MASTER
+		PRINTFORMW 「要治疗%ANAME(对象)%么？　明白了」
+		PRINTFORMW 「能稍微出去一下么。很快就会结束的」
+	ELSE
+		PRINTFORMW 「要治疗你自己么？　明白了」
+		PRINTFORMW 「请过来一下。很快就会结束的」
+	ENDIF
+	PRINTFORML
+	PRINTFORML
+	PRINTFORML
+	SETCOLOR カラー_注意
+	IF GETBIT(TALENT:(对象):淫乱系, 素质_淫乱_药物中毒)
+		PRINTFORMW %ANAME(对象)%失去了<药物中毒>
+	ELSE
+		PRINTFORMW %ANAME(对象)%斩断了对药物的依赖心
+	ENDIF
+	RESETCOLOR
+	PRINTFORML
+	PRINTFORML
+	PRINTFORML
+	CLEARBIT TALENT:(对象):淫乱系, 素质_淫乱_药物中毒
+	CFLAG:(对象):药物依存 = 0
+	PRINTFORMW 「这也就没问题了。……不要再去打药了啊」
+	PRINTFORMW 医生离去了……
+	RETURN 1
+ENDIF
+
+IF 对象  != MASTER
+	PRINTFORMW 「要治疗%ANAME(对象)%么？　明白了」
+	PRINTFORMW 「能稍微出去一下么。很快就会结束的」
+	PRINTFORMW 虽然也有些惊讶、%ANAME(MASTER)%还是离开了座位……
+ELSE
+	PRINTFORMW 「要治疗你自己么？　明白了」
+	PRINTFORMW 「请过来一下。很快就会结束的」
+	PRINTFORMW 虽然也有些惊讶、%ANAME(MASTER)%还是跟上去了……
+ENDIF
+PRINTFORML
+PRINTFORML
+PRINTFORML
+PRINTFORMW 「哈哈、没想到这么简单就能骗到」
+PRINTFORMW 自称为医生的男人脱掉了衣服、在诊察台上猛烈晃动着腰
+PRINTFORMW 在他身下、应该在接受治疗的%ANAME(对象)%、同样也一丝不挂的躺在那里
+PRINTFORMW 从被肉棒激烈抽插著的秘部中、零落着已经射进去好几发的白浊
+PRINTFORMW %ANAME(对象)%不停发出著淫靡的喘息声、但是眼中却一片空虚
+PRINTFORMW 「竟然能被那种话骗到、真是轻松……呜」
+PRINTFORMW 男人呻吟著、在%ANAME(对象)%的最深处射精的时候、%ANAME(对象)%主动抱住了他也迎来了高潮
+PRINTFORMW 「啊啊、你真是可爱啊、下面也很紧、当俺专用的肉便器吧？　那样的话、就能随便打药了哦」
+PRINTFORMW 「诺、这是追加给你的药。这个也很有效哦？」
+PRINTFORMW 一边说著、男人把锭剂放在了发出娇喘的%ANAME(对象)%的舌头上。%ANAME(对象)%顺从的把它吞了下去
+PRINTFORMW 在两人周围、到处都是使用过的注射器和药箱。%ANAME(对象)%被打入的是、觉醒剂或麻药一类的药物……
+PRINTFORMW 「哎、差不多到时间了。赶紧穿好衣服。……对了、把内袴给我」
+PRINTFORMW 「呵呵、就这样暴露着装满精液的小穴、和同伴见面吧」
+PRINTFORMW 面对这人渣的要求、%ANAME(对象)%没出息地点头同意了……
+CALL FUCK_RAPE(对象, GET_SPERM_ID("医者"), @"暗医者的\@RAND:2 ? 肉棒 # 嘴唇\@", "暗医者")
+PRINTFORML
+PRINTFORML
+PRINTFORM
+IF 对象 != MASTER
+	PRINTFORMW 「对不起、直到结束也没有完全治疗好%ANAME(对象)%」
+	PRINTFORMW 听到医生的说法、%ANAME(MASTER)%很沮丧。但是、本来就是很难解决的问题、批评的话就太过苛责了
+	PRINTFORMW 「如果可以的话、今后也请让我来。我会免费"治疗"%ANAME(对象)%」
+	PRINTFORMW 求之不得。%ANAME(MASTER)%当然点头同意了
+	PRINTFORMW 面对离去的医生、%ANAME(对象)%深深地低下了头……
+ELSE
+	PRINTFORMW 「对不起、直到结束也没有完全治疗好%ANAME(对象)%」
+	PRINTFORMW 医生一脸惭愧的样子、对部下们说明著
+	PRINTFORMW 相信他为了治疗%ANAME(对象)%而非常努力的部下们、非常沮丧、完全没有怀疑他的说明
+	PRINTFORMW 「如果可以的话、今后也请让我来。我会免费"治疗"%ANAME(对象)%」
+	PRINTFORMW 在部下们看不见的角度、来回抚摸著%ANAME(对象)%屁股的医生这么说道
+	PRINTFORMW 面对离去的医生、%ANAME(对象)%深深地低下了头……
+ENDIF
+CFLAG:(对象):药物依存 += RAND(50, 100)
+WAIT
+RETURN 1
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_DOCTOR_DRUG(对象)
+#DIM 对象
+CALL SELECT_CHARA_LIST_SHOW_LOGIC_DEFAULT(对象)
+RETURN RESULT && CFLAG:对象:药物依存 > 0
+
+@SELECT_CHARA_LIST_COLOR_LOGIC_DOCTOR_DRUG(对象)
+#DIM 对象
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_药物中毒)
+	RETURN カラー_警告
+RETURN GETDEFCOLOR()

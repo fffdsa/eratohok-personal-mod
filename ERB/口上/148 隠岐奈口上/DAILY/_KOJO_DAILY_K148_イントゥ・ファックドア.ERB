@@ -1,0 +1,82 @@
+﻿@KOJO_DAILY_K148_INTO_FUCKDOOR_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K148_INTO_FUCKDOOR_RATE(对象)
+#DIM 对象
+RETURN 50
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K148_INTO_FUCKDOOR_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:隐岐奈_ファックドア
+	RETURN 0
+
+SIF !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_精液便女)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K148_INTO_FUCKDOOR_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K148_INTO_FUCKDOOR(对象)
+#DIM 对象
+
+;SHOW_IMAGE ai_k148_e1_1
+CALL SHOW_IMAGE("ai_k148_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「啊♥　啊啊、嗯、哈啊♥」
+PRINTFORMW 「对……就是这样、啊♥　更多、将我啊啊♥」
+PRINTFORML 一个少女正在被一群士兵围着侵犯
+PRINTFORMW 而这名被围着的少女就是%ANAME(对象)%
+PRINTFORMW 「唔♥　啾噜、啾呜、唔唔、咕♥」
+PRINTFORML 但是、这并不是强奸
+PRINTFORMW 倒不如说%ANAME(对象)%本人自愿成为大家的慰安妇
+PRINTFORMW 「啊哈、又、在里面……♥」
+PRINTFORML 从后面抽插着%ANAME(对象)%的男人身体震抖着、向子宫灌入精液
+PRINTFORML 将残余在尿道最后一滴精液射出后、男人发出满足的叹息将肉棒拔出
+PRINTFORMW 在精液从一时间无法闭上的阴道口流出之前
+PRINTFORMW 很快就有其他男人、将%ANAME(对象)%的肉穴塞住
+PRINTFORMW 「哈啊啊啊♥　现在、又要去……啊啊啊♥」
+PRINTFORML 作为秘神常常暗中行动、亦也有着作为贤者的责任
+PRINTFORMW ……但、偶然也会感到寂寞。平时虽然会使用那两人、但这样让男人们帮忙发泄一下也不是坏事
+PRINTFORMW %ANAME(对象)%真心这样想的、%ANAME(对象)%打从心底成为便女了
+PRINTFORMW 「唔咕、唔唔、噜咕、唔、唧咕」
+PRINTFORMW 男人在今日已经不知被射了几发的口中注入白浊液体、%ANAME(对象)%发出声响吞下了
+PRINTFORMW 将已经射精非常敏感的肉棒用舌头清理干净后、很快就开始奉仕下一个人的肉棒
+;SHOW_IMAGE ai_k148_e1_2
+CALL SHOW_IMAGE("ai_k148_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 这个样子、怎么看都已经完全是一个肉便器、精液便女了
+PRINTFORMW 舍弃了作为障碍之神、秘神的责任、%ANAME(对象)%开始不分日夜地从事新的工作了……
+
+FOR LOCAL, 0, 3
+	CALL FUCK_GANGBANG(对象, GET_SPERM_ID("兵士"), "士兵の肉棒", "兵士")
+NEXT
+
+;フラグ
+KDVAR:对象:隐岐奈_ファックドア = 1
+RETURN 1

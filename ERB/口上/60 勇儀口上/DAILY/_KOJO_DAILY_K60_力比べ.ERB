@@ -1,0 +1,179 @@
+﻿@KOJO_DAILY_K60_COMPETE_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K60_COMPETE_RATE(对象)
+#DIM 对象
+RETURN (60 <= ABL:MASTER:武斗) * (20 + (ABL:MASTER:武斗 - 60) * 5)
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K60_COMPETE_DECISION(对象)
+#DIM 对象
+
+;おわってたら出ない
+SIF KDVAR:对象:勇仪_力比べ == -1
+	RETURN 0
+
+;勇仪が放浪してないとだめ
+SIF CFLAG:对象:特殊状态 != 特殊状态_放浪
+	RETURN 0
+
+;マスターにペニスがないと出ない
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 0, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K60_COMPETE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K60_COMPETE(对象)
+#DIM 对象
+#DIM 判定值
+
+PRINTFORMW 「是叫%ANAME(MASTER)%、来着？　在不在！？」
+PRINTFORMW %ANAME(MASTER)%忙于工作时、突然有谁闯进来了
+PRINTFORML 是个有着结实的身体的金发女性。额头长著显眼的角、微微露出的胸部亦引人注目
+PRINTFORMW 我就是%ANAME(MASTER)%、女性听到后爽朗地一笑
+;SHOW_IMAGE ai_k60_e2_1
+CALL SHOW_IMAGE("ai_k60_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+IF IS_MALE(MASTER)
+	PRINTFORMW 「原来如此是你吗！　真是个不错的男人啊、我有事来找你哦」
+ELSE
+	PRINTFORMW 「原来如此是你吗！　作为女人却有两下子嘛、我有事来找你哦」
+ENDIF
+PRINTFORM 「我是%ANAME(对象)%、鬼の四天王、
+CALL COLOR_PRINT(@"%NAME_FORMAL(对象)%", カラー_注意)
+PRINTFORMW 。首先请多多指教」
+PRINTFORML 鬼。原来如此、所以才会长著那么突出的角
+PRINTFORMW 但是一个鬼找我到底有什么事呢
+PRINTFORMW 「没什么大不了的、只是我喜欢强大的家伙、我偶然就会像这样周围走、拜托其他人和自己较量一番」
+PRINTFORML ……换句话说、在做武者修行吗
+PRINTFORMW 现在工作实在很忙、原本打算这样拒绝、%ANAME(对象)%却不肯罢休
+PRINTFORMW 「别这么说嘛、拜托你啦。实际上、对你都有好处的」
+PRINTFORM 「如果你赢了的话、对了……
+CALL COLOR_PRINT(@"我就接受你一个请求吧", カラー_注意)
+PRINTFORMW 」
+PRINTFORMW 「不会骗你的哦？　鬼讨厌说谎的。你相信我就可以了」
+PRINTFORMW 「对了、我让下你吧。我用一只手拿着杯、要是酒洒出一滴就当我输」
+CALL ICPRINT(@"「作为交换……要是我赢了、就让我拿走<所有的钱>吧」", "W", カラー_注意)
+PRINTFORMW 如果还在想到底开什么玩笑、但看来%ANAME(对象)%是认真的
+PRINTFORML ……说起来、根据以前的故事、鬼是对自己力量非常骄傲的妖怪。就算对方留了一手、要赢也不是那么容易
+PRINTFORML 但是――胜利的话、可以拜托任何事。
+PRINTFORMW ……%ANAME(对象)%的脸庞、以及身体、作为女性非常有魅力。就算会输掉所有财产、也有一赌的价值……
+PRINTL
+CALL ASK_YN("正合我意！", "现在很忙")
+IF RESULT == 1
+	PRINTFORMW 不不、现在还有工作。看看这一大堆文件。现在实在没空
+	PRINTFORMW 「唔……。这样吗、真是可惜」
+	PRINTFORMW 「如果还听说你有点实力、想请你务必和我比量下的」
+	PRINTFORMW 「算了、没办法。打扰你了」
+	PRINTFORMW %ANAME(对象)%离开了……
+ELSE
+	PRINTFORMW 「就是这样！　来吧、那就快点开始吧！」
+	PRINTFORMW 被%ANAME(对象)%拉住手腕、带到中庭……
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORML ・
+	;对象と武斗が等しいと50%。以降1胜るごとに5％。
+	判定值 = (ABL:MASTER:武斗 + 10 - ABL:对象:武斗) * 5
+	IF RAND:100 <= 判定值
+		PRINTFORMW 「哈哈哈、　我输了！」
+		PRINTFORML 总算……勉强地胜利了
+		PRINTFORMW 鬼之拳力量超乎想像。勉勉强强地避开、才成功让酒杯洒出一滴酒
+		PRINTFORMW 「的确是这样啦、但也不会改变是你胜利的结果」
+		PRINTFORMW 「接下来……老实说、我没想过会输。就让我听听、你的一个请求吧」
+		;SHOW_IMAGE ai_k60_e2_3
+		CALL SHOW_IMAGE("ai_k60_e2_3", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTL
+		CALL ASK_MULTI("成为我的部下", "成为我的情人", "投狱", "想要力量", "想要钱")
+		SELECTCASE RESULT
+			CASE 0
+				PRINTFORMW 「啊啊、这样的话我也很乐意」
+				PRINTFORMW 「我也很久没遇过能够赢过我的家伙了。那么首先、我们一起大干一场吧！」
+				CALL COLOR_PRINTW(@"%ANAME(对象)%成为了部下", カラー_注意)
+				CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+				CFLAG:对象:好感度 += 500
+			CASE 1
+				PRINTFORMW 「欸、……啊、啊啊、结果是拜托这种？」
+				PRINTFORMW 「唔ー、正所谓英雄好美人吗……不、好吧、已经约定了、答应是会答应的」
+				PRINTFORMW 「那个……该怎么说呢、温柔一点哦？」
+				;SHOW_IMAGE ai_k60_e2_2
+				CALL SHOW_IMAGE("ai_k60_e2_2", 3200, "left")
+				;SHOW_IMAGE_END
+				CALL COLOR_PRINTW(@"%ANAME(对象)%成为了部下", カラー_注意)
+				CALL COLOR_PRINTW(@"取得了%ANAME(对象)%的合意", カラー_ピンク)
+				CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+				TALENT:对象:合意 = 1
+				TALENT:对象:チョロイン = 1
+			CASE 2
+				PRINTFORMW 让如此强大的人任意妄为非常危险
+				PRINTFORMW 将%ANAME(对象)%投狱了
+				PRINTFORMW 「啊？　算了、没办法」
+				PRINTFORMW 「希望你能给我好的待遇吧」
+				CALL COLOR_PRINTW(@"将%ANAME(对象)%投狱了", カラー_注意)
+				CALL CAPTURE(对象, CFLAG:MASTER:所属)
+			CASE 3
+				PRINTFORMW 「呵、明明已经赢了我、却还是渴望力量吗！　哈哈、我最喜欢像你这样的武士了」
+				PRINTFORMW 「好吧、我就传授你鬼流的打架方式吧」
+				CALL COLOR_PRINTW(@"被%ANAME(对象)%教授了打架的方法", カラー_注意)
+				CALL COLOR_PRINTW(@"%ANAME(MASTER)%武斗上升了3", カラー_注意)
+				CALL LEARN_SKILL_GENERAL_BY_NAME(MASTER, "总体战＋＋")
+				SIF RESULT
+					CALL COLOR_PRINTW(@"%ANAME(MASTER)%学会了＜总体战＋＋＞", カラー_注意)
+				CFLAG:对象:好感度 += 300
+				ABL:MASTER:武斗 += 3
+				PRINTFORMW 「那么、再见了。玩得好开心哦！」
+				PRINTFORMW %ANAME(对象)%离开了……
+			CASE 4
+				PRINTFORMW 「钱吗。真是实际」
+				PRINTFORMW 「打倒鬼后获得财宝、都是老故事的套路了」
+				PRINTFORMW 「好吧！　那么、我有的钱都给你吧」
+				CALL COLOR_PRINTW("得到了100000金", カラー_注意)
+				;MONEY += 100000
+				CALL ADD_MONEY((100000))
+				PRINTFORMW 「那么、再见了。玩得好开心哦！」
+				PRINTFORMW %ANAME(对象)%离开了……
+		ENDSELECT
+	ELSE
+		PRINTFORMW 「哈哈哈、我赢了！」
+		;SHOW_IMAGE ai_k60_e2_3
+		CALL SHOW_IMAGE("ai_k60_e2_3", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORML ……果然、赢不了鬼
+		PRINTFORMW 原本还在想只要让杯上的酒洒出来的话应该很轻松、但还是不行……
+		PRINTFORMW 「好了、抱歉不过约定就是约定」
+		PRINTFORMW 「你的所有钱、我全都要了」
+		PRINTFORMW 「以前的话就连命都会拿走的、就当自己拾回一条命吧」
+		CALL COLOR_PRINTW("所持金全部被夺走了", カラー_警告)
+		PRINTFORMW 「那么、再见了。玩得好开心哦！」
+		PRINTFORMW %ANAME(对象)%离开了……
+		MONEY = 0
+	ENDIF
+ENDIF
+
+CALL COLOR_PRINTW(@"结识了%ANAME(对象)%", カラー_注意)
+CFLAG:对象:面识 = 1
+KDVAR:对象:勇仪_力比べ = 1
+
+RETURN 1

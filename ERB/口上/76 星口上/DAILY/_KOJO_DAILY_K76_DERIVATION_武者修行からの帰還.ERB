@@ -1,0 +1,49 @@
+﻿;---------------------
+;对应するデイリーのDISABLEを返す。设定しない场合、イベントは发生しない。
+;---------------------
+@KOJO_DAILY_K76_DERIVATION_KNIGHT_ERRANT_DISABLE(对象)
+#DIM 对象
+RETURN KOJO_DAILY_GET_DISABLE_CONFIG(对象, "KNIGHT_ERRANT")
+
+
+;---------------------
+;发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K76_DERIVATION_KNIGHT_ERRANT_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:星_武者修行 != 1
+	RETURN 0
+
+KDVAR:对象:星_武者修行残りターン --
+
+SIF KDVAR:对象:星_武者修行残りターン
+	RETURN 0
+
+RETURN 1
+
+
+;---------------------
+;本体
+;---------------------
+@KOJO_DAILY_K76_DERIVATION_KNIGHT_ERRANT(对象)
+#DIM 对象
+PRINTFORMW %ANAME(对象)%从武者修行中回来了……
+;SHOW_IMAGE ai_k76_e2_1
+CALL SHOW_IMAGE("ai_k76_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 从姿态之中、就能感觉到强得像是变了个人一样
+PRINTFORMW 看来修行成果、深深地刻进%PRONOUN(对象)%的血肉里……
+PRINTFORMW 「%ANAME(MASTER)%、能够给我那么贵重的机会、真是非常感谢你」
+PRINTFORMW 「作为为你带来困扰的补偿、我会好好为大家发挥作用的。请尽情，使唤我吧」
+CALL COLOR_PRINTW(@"%ANAME(对象)%的武斗,防卫,知略上升了10", カラー_注意)
+CALL COLOR_PRINTW(@"%ANAME(对象)%能够使用技能「正义之威光」了", カラー_注意)
+ABL:对象:武斗 += 10
+ABL:对象:防卫 += 10
+ABL:对象:知略 += 10
+CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属)
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_PERSONAL, NO:对象, "正义之威光")
+
+RETURN 1
+

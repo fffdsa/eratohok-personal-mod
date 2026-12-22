@@ -1,0 +1,180 @@
+﻿@EVENT_DAILY_RANDORI_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;发生确率(1000分率 100で10%)
+;---------------------
+@EVENT_DAILY_RANDORI_RATE()
+RETURN 35
+
+;---------------------
+;确率以外の发生判定
+;---------------------
+@EVENT_DAILY_RANDORI_DECISION()
+RETURN !FLAG:クリアフラグ
+
+;---------------------
+;ジャンル
+;---------------------
+@EVENT_DAILY_RANDORI_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;---------------------
+@EVENT_DAILY_RANDORI
+#DIM 兵数
+#DIM 金额
+
+PRINTFORMW 接到了占领地的士兵们正在进行略夺的报告
+PRINTFORML 怎么办？
+CALL ASK_MULTI("默许" ,"管制" ,"参加")
+IF RESULT == 0
+	PRINTFORML 如果因此就能减少士兵们的不满的话是很划算的
+	PRINTFORMW %ANAME(MASTER)%就装作看不见了
+	FOR LOCAL, 1, MAX_COUNTRY
+		CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:MASTER:所属, -50, 50)
+		CALL SET_FAVOR(LOCAL, CFLAG:MASTER:所属, -666)
+	NEXT
+	CALL COLOR_PRINT(@"他国评价下降了", カラー_注意)
+	PRINTFORMW
+	兵数 = 500 + RAND:100 * 20
+	COUNTRY_SOLDIER:(CFLAG:MASTER:所属) += 兵数
+	CALL COLOR_PRINT(@"流氓们得知后聚集起来、士兵增加了{兵数}人", カラー_注意)
+	PRINTFORMW
+ELSEIF RESULT == 1
+	PRINTFORML 这是违反军规
+	PRINTFORMW %ANAME(MASTER)%命令处死进行掠夺的士兵
+ELSEIF RESULT == 2
+	PRINTFORMW 机会难得、自己也加入吧
+	IF IS_FEMALE(MASTER) && !HAS_PENIS(MASTER)
+		PRINTFORML
+		PRINTFORMW …收获不错
+		金额 = 1000 + RAND:50 * RAND:50
+		;MONEY += 金额
+		CALL ADD_MONEY((金额))
+		CALL COLOR_PRINT(@"得到了{金额}金", カラー_注意)
+		PRINTFORMW
+		FOR LOCAL, 1, MAX_COUNTRY
+			CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:MASTER:所属, -75, 75)
+			CALL SET_FAVOR(LOCAL, CFLAG:MASTER:所属, -1000)
+		NEXT
+		CALL COLOR_PRINT(@"他国评价下降了", カラー_注意)
+		PRINTFORMW
+		兵数 = 500 + RAND:100 * 20
+		COUNTRY_SOLDIER:(CFLAG:MASTER:所属) += 兵数
+		CALL COLOR_PRINT(@"流氓们得知后聚集起来、士兵增加了{兵数}人", カラー_注意)
+		PRINTFORMW
+	ELSE
+		PRINTFORMW 目标是什么？
+		CALL ASK_MULTI("金" ,"武器" ,"女")
+		IF RESULT == 1
+			PRINTFORMW 寻找可以使用的武器
+			PRINTFORML …找到了一把不错的的武器
+			PRINTFORMW 旁边有一具男人的尸体、但没有去在意了
+			CALL PRINT_ADD_EXP(MASTER, "武斗经验值",RAND:50 + 50, 1)
+			CALL PRINT_ADD_EXP(MASTER, "防卫经验值",RAND:50 + 50, 1)
+			CALL TRAIN_AUTO_ABLUP(MASTER)
+		ELSEIF RESULT == 0
+			PRINTFORMW 去找值钱的东西了
+			PRINTFORML …有不少收获
+			PRINTFORMW 对周围的士兵炫耀着、一边踏上了归路
+			金额 = 1000 + RAND:50 * RAND:50
+			;MONEY += 金额
+			CALL ADD_MONEY((金额))
+			CALL COLOR_PRINT(@"得到了{金额}金", カラー_注意)
+			PRINTFORMW
+		ELSEIF RESULT == 2
+			PRINTFORMW 物色着女人
+			PRINTFORML …发现了逃跑晚了的少女
+			PRINTFORML 流泪的怯生生的表情激起了%ANAME(MASTER)%的兽欲
+			PRINTFORMW %ANAME(MASTER)%拖着哭喊的她的手腕、带到了附近的廃屋里
+			PRINTFORML
+			SELECTCASE RAND:7
+				CASE 0
+					PRINTFORML 从附近的廃屋里传来了悲痛的少女的呻吟
+					PRINTFORML %ANAME(MASTER)%把战利品绑缚起来、以露出下半身的样子粗暴地侵犯着
+					PRINTFORMW 被粗暴地贯穿的秘处变得红肿起来、作为处女证据的纯血流了下来
+					PRINTFORML 向不管哭泣的她不断向上抽插着、紧致的膣穴绞紧了插入的东西并给予强烈的刺激
+					PRINTFORML 对着虽然还很年幼、但却有美丽的雌性身体的女孩子、%ANAME(MASTER)%拼命地撞着腰
+					PRINTFORMW 每一次撞击都会使娇弱的肢体猛地抽搐起来、悲鸣声中夹杂着不小心漏出来的娇喘
+					PRINTFORML 非常舒服的达到了极限的%ANAME(MASTER)%一边加速了腰的摆动、一边在她的耳边预告了射精
+					PRINTFORML %ANAME(MASTER)%一把抓住了浑身颤抖着发出高昂悲鸣的她的腰、弄脏了她最重要的地方
+					PRINTFORMW 不管受到过于刺激而精神恍惚的女孩、充分享受了那个身体
+				CASE 1
+					PRINTFORML 衣服敞开的少女跨上了%ANAME(MASTER)%的身体、摆动着腰部
+					PRINTFORML 肉棒深深地插进了耻部、结合处垂落着鲜血、每一次摇晃腰部时痛的连表情都扭曲了
+					PRINTFORMW %ANAME(MASTER)%以帮助她的家族为代价、让女孩为自己主动奉仕
+					PRINTFORML 少女的表情充满了悲痛、哭着咬紧牙关上下摆动着腰部
+					PRINTFORML 可是与她的内心的意愿恰好相反、那是一个极品的敏感小穴、处女特有紧致感刺激着让人非常舒服
+					PRINTFORML 在反复无常中逐渐加快了抽插的动作、女孩发出惨叫一下子身体向后仰变得僵硬起来
+					PRINTFORMW 对停止动作的少女说了关于家族的话、她像是被鞭打一样身体颤抖着、再次动起了腰
+					PRINTFORML 当%ANAME(MASTER)%说了快到限界时、女孩用哭的声音哽咽着恳求拔出膣穴
+					PRINTFORML 像女孩所要求的那样狠狠地射精了、少女发出了悲鸣全身痉挛着
+					PRINTFORMW 在那之后也让女孩充分地奉仕了、把那个纯洁的身体尽情地弄脏了
+				CASE 2
+					PRINTFORML 啪啪啪！啪啪啪！肉体碰撞的声音从廃屋里传来
+					PRINTFORML %ANAME(MASTER)%把作为战利品的女孩推倒了、随心所欲地享受着纯洁少女的身体
+					PRINTFORMW 作为当地的大小姐的她、随着年龄的增长身体也逐渐丰满、身上穿着华美的衣服
+					PRINTFORML 刚开始还很精神地抵抗的女孩、如今精神恍惚地看着自己被侵犯
+					PRINTFORML 玷污大小姐美丽的身体有着比普通调教更强烈的快感、%ANAME(MASTER)%兴奋地摆动着腰
+					PRINTFORMW 雌穴被完全打开、嫩肉紧紧地把茎部绞紧了、柔软的子宫口亲吻着龟头
+					PRINTFORML 因为太过舒服而几乎无法忍受不知道射了几次精、女孩的喉咙流漏出甜美的喘息
+					PRINTFORML 为了稍作休憩而把肉棒拔了出来、从秘处溢出了红的和白的体液
+					PRINTFORMW 在超出想像的战果上、%ANAME(MASTER)%勃起的阴茎还没有平息、一晚上都在侵犯着女孩
+				CASE 3
+					PRINTFORML %ANAME(MASTER)%把少女随便带进了一座马棚里、她一直抵抗着但无法挣脱
+					PRINTFORML 在那里%ANAME(MASTER)%把她固定在配种用的木马上、一边责弄着那美丽的裂缝一边威胁着要让马来侵犯她
+					PRINTFORMW 女孩身体轻微颤抖着、%ANAME(MASTER)%把马的肉棒的情况说明之后、更是吓得浑身发抖哭泣起来
+					PRINTFORML 最后问她要怎么样呢、女孩用颤抖的声音喃喃着会听话的
+					PRINTFORML %ANAME(MASTER)%解开了拘束、命令她把手放墙上、把屁股翘起来、女孩笨拙地服从了
+					PRINTFORML 秘处都湿透了、、%ANAME(MASTER)%抓着女孩的腰、一口气插到了最里面
+					PRINTFORMW 女孩发出了悲鸣、身体猛地弹了起来、膣穴内受到冲击而痉挛着、紧紧地绞住了阴茎
+					PRINTFORML %ANAME(MASTER)%很满意她的那种惨叫、毫不留情地挺起腰来、仿佛要让她好好记住那个东西一样抽插着
+					PRINTFORML 少女颤抖着摇晃的足尖一边呻吟着、拼命支撑起身体忍受着那个冲击
+					PRINTFORMW %ANAME(MASTER)%在她身心都从顺之前、一直持续着充分的调教
+				CASE 4
+					PRINTFORML %ANAME(MASTER)%立刻推倒了她、充分享受着还残留着稚嫩的身体
+					PRINTFORML 女孩被%ANAME(MASTER)%侵犯着、因苦痛和恐怖而号啕大哭着、拼命地呼喊着父母
+					PRINTFORMW 那悲痛哭喊和泪水让%ANAME(MASTER)%更加兴奋、更深入更激烈地晃着腰
+					PRINTFORML 于是一边抱紧了女孩、一边往最深处的地方释放出了欲望
+					PRINTFORML 女孩一瞬间身体颤抖起来、子宫里传来的热度让她哭喊着身体被弄脏了
+					PRINTFORMW 射精结束后歇了口气、只见女孩用空虚的眼神喃喃着「妈妈…妈妈…」
+					PRINTFORML 那个表情刺激起了%ANAME(MASTER)%邪恶的情欲、阴茎直接膨张成了临战态势
+					PRINTFORML 把女孩抱了起来、以对面座位的姿势、全身用力地再次开始振起了腰
+					PRINTFORMW 虽然处于空虚的状态、但是身体反应却十分坦率的女孩、直到厌倦之前就这样一直被凌辱着
+				CASE 5
+					PRINTFORML 颤抖的少女为%ANAME(MASTER)%射精直后的肉棒用小嘴奉仕着
+					PRINTFORML 女孩被%ANAME(MASTER)%命令着、用舌头舔舐着龟头、小手撸着肉棒、像从顺的奴隶一样行动
+					PRINTFORMW 刚开始抵抗得很厉害的她、被揍了两三次后也变得温顺起来、身体也任凭摆布
+					PRINTFORML %ANAME(MASTER)%花了些时间哄了哄因为苦痛而胆怯的女孩、任性而又温柔地抱紧着她
+					PRINTFORML 原本身体就很有天赋的她、没花多少时间喉咙就漏出甘甜的吐息
+					PRINTFORMW 认识到老实一点就不会疼痛的她、为了保护自己从头到尾都很顺从
+					PRINTFORML 在笨拙而又热心的奉仕中%ANAME(MASTER)%的肉棒很快又硬了起来
+					PRINTFORML 看到那样的姿态、女孩虽然很害羞、但在%ANAME(MASTER)%的命令下、还是躺下用手指分开了秘处
+					PRINTFORMW %ANAME(MASTER)%对这意料不到的结果暗自偸笑、再次对女孩的身体沈下了腰
+				CASE 6
+					PRINTFORML %ANAME(MASTER)%对匍伏在地上的作为战利品的少女粗暴地侵犯着
+					PRINTFORML 她被从背后激烈地冲撞着、在处女的第一次被夺走的打击中呻吟着流出了泪水
+					PRINTFORMW 那张可爱的脸因每一次冲击而痛苦扭曲的样子让%ANAME(MASTER)%变得兴奋起来、阴茎更加凶猛地勃起了
+					PRINTFORML 用手抓住女孩的腰、比她先前更深入地沈下腰去、姑娘发出了惨叫请求宽恕
+					PRINTFORML 那样的话、就被命令了自己动起来奉仕、女孩呜咽着哭着一边慢吞吞的动着
+					PRINTFORMW 那个脆弱的姿态让%ANAME(MASTER)%加速了腰的动作、毫不留情地蹂躙着她
+					PRINTFORML 一时间肉体的碰撞声和女孩的悲鸣不断地回响、渐渐的快到了射精的时间了
+					PRINTFORML 已经到达限界的%ANAME(MASTER)%把腰沈到了女孩的最深处、尽情地射精了
+					PRINTFORMW 不管因被玷污殆尽而茫然若失的女孩、直到日暮都在不停地侵犯着
+			ENDSELECT
+			CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失, 接吻丧失", 0, "战灾少女の唇", "", @"战灾少女の膣", "强奸")
+			PRINTFORML
+			PRINTFORMW 满足了的%ANAME(MASTER)%把少女放置在原地、踏上了归路
+		ENDIF
+		FOR LOCAL, 1, MAX_COUNTRY
+			CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:MASTER:所属, -75, 75)
+			CALL SET_FAVOR(LOCAL, CFLAG:MASTER:所属, -1000)
+		NEXT
+		CALL COLOR_PRINT(@"他国评价下降了", カラー_注意)
+		PRINTFORMW
+	ENDIF
+ENDIF
+
+RETURN 1

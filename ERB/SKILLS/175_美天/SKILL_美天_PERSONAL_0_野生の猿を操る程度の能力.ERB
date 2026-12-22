@@ -1,0 +1,91 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_175_PERSONAL_0_EXIST
+RETURN 1
+
+@SKILL_175_PERSONAL_0_NAME
+RESULTS = 操纵野生猿猴程度的能力
+;TranslatedMark 野生の猿を操る程度の能力
+
+;レベルは1-5まで
+@SKILL_175_PERSONAL_0_LEVEL
+RETURN 1
+
+;对象选择
+@SKILL_175_PERSONAL_0_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+;部队对象
+RETURN 1
+
+;发动判定
+@SKILL_175_PERSONAL_0_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_175_PERSONAL_0_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_175_PERSONAL_0_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML 呔！孩儿们，听俺老孙号令！
+;TranslatedMark あ！やせいのさるたちがとびだしてきた！
+CALL INCREASE_SOLDIER(发动势力, 发动部队, RAND(1, 1000), 1)
+
+
+
+@SKILL_175_PERSONAL_0_EXPLANATION
+RESULTS = 技能发动时，我方部队兵力随机增加1~999人。
+;TranslatedMark 自部队の兵数を1～1000增加させる。
+
+
+@SKILL_175_PERSONAL_0_CANT_TELL
+
+@SKILL_175_PERSONAL_0_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 150

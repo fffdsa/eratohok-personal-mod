@@ -1,0 +1,444 @@
+﻿@CITY_SLOT(CITY_ID,SLOT_PTR)
+    #DIM CITY_ID
+    #DIM FIRST_LINE
+    #DIM COUNTRY_ID
+    #DIM SLOT_PTR
+    #DIM TARGET_BUILDING
+    #DIM NOWREDRAW
+    COUNTRY_ID = CFLAG:MASTER:所属
+    ;防闪:整页缓冲重绘(模式照指挥中心/技术研究页):本页上百行按钮,实时逐行输出=滚动闪屏
+    ;进入即 REDRAW 0 挂起绘制并记 FIRST_LINE;循环顶 CLEARLINE 整页后原地重绘,INPUT 一次性呈现;退出清页+恢复原绘制态
+    CURRENTREDRAW
+    NOWREDRAW = RESULT
+    REDRAW 0
+    FIRST_LINE = LINECOUNT
+    $DEV_LOOP
+    REDRAW 0
+    CLEARLINE (LINECOUNT - FIRST_LINE)
+    CALL SINGLE_DRAWLINE
+    PRINTFORML %CITY_NAME:CITY_ID%请选择要建设的设施。
+    PRINTFORML 国库:%NUM_FORMAT(MONEY:COUNTRY_ID)%, %CITY_NAME:CITY_ID%槽位{SLOT_PTR+1} 现在的施设:%GET_BUILDING_NAME(CITY_BUILDING:CITY_ID:SLOT_PTR)%
+    CALL PRINT_BUILDING_LIST_TOPLINE(CITY_ID)
+    DRAWLINE
+    CALL PRINT_BUILDING_LIST(CITY_ID)
+    INPUT
+    IF RESULT >= BUILDING_START && RESULT < BUILDING_NUM
+        TARGET_BUILDING = RESULT
+        IF CAN_BUILD_BUILDING(CITY_ID,TARGET_BUILDING) > 0
+            ;消息在整页清除后打印,否则会被清页抹掉
+            CLEARLINE (LINECOUNT - FIRST_LINE)
+            SIF CITY_BUILDING:CITY_ID:SLOT_PTR
+                PRINTFORM 拆除了%GET_BUILDING_NAME(CITY_BUILDING:CITY_ID:SLOT_PTR)%
+            PRINTFORMW 建造了%GET_BUILDING_NAME(TARGET_BUILDING)%
+            CITY_BUILDING:CITY_ID:SLOT_PTR = TARGET_BUILDING
+            ;独立价:按楼ID扣费(见BUILDING_PRICE.ERB)
+            MONEY:(CFLAG:MASTER:所属) -= GET_BUILDING_PRICE(COUNTRY_ID,TARGET_BUILDING)
+            TRYCALL SHOP_LIFE_USERSHOP68_BOSSBUILD(MASTER,TARGET_BUILDING)
+            REDRAW NOWREDRAW
+            CALL TMP_BUILDING_EXIST_MAP
+            RETURN
+        ENDIF
+    ELSEIF RESULT >= 建造物_类型_经济类*1000 && RESULT <= 建造物_类型_特殊类*1000
+        BUILDING_PRINT_LIST_CONFIG:(RESULT/1000) = 1 - BUILDING_PRINT_LIST_CONFIG:(RESULT/1000)
+    ELSEIF RESULT == -1
+        BUILDING_PRINT_LIST_CONFIG:0 = ((BUILDING_PRINT_LIST_CONFIG:0)+1) % 3
+    ELSEIF RESULT == 0
+        CLEARLINE (LINECOUNT - FIRST_LINE)
+        REDRAW NOWREDRAW
+        RETURN
+    ENDIF
+    GOTO DEV_LOOP
+
+
+@GET_BUILDING_TYPE_NAME(BUILDING_TYPE)
+    #FUNCTIONS
+    SELECTCASE BUILDING_TYPE
+        CASE 建造物_类型_经济类
+            RETURNF "经济类建筑"
+        CASE 建造物_类型_军事类
+            RETURNF "军事类建筑"
+        CASE 建造物_类型_政治类
+            RETURNF "政治类建筑"
+        CASE 建造物_类型_科技类
+            RETURNF "科技类建筑"
+        CASE 建造物_类型_防御类
+            RETURNF "防御类建筑"
+        CASE 建造物_类型_通讯类
+            RETURNF "通讯类建筑"
+        CASE 建造物_类型_色情类
+            RETURNF "色情类建筑"
+        CASE 建造物_类型_幻想类
+            RETURNF "幻想类建筑"
+        CASE 建造物_类型_特殊类
+            RETURNF "特殊类建筑"
+        CASEELSE
+            RETURNF "建筑类型显示出错"
+    ENDSELECT
+
+
+@GET_CANT_BUILD_EXPLANATION(REASON_ID,BUILDING_ID)
+    #FUNCTIONS
+    #DIM REASON_ID
+    #DIM BUILDING_ID
+    #DIM CHARA_ID
+    SIF REASON_ID>0
+        RETURNF ""
+    SIF !IS_BUILDING(BUILDING_ID)
+        RETURNF
+    SELECTCASE REASON_ID
+        CASE 1
+        ;红字统一为"列全未满足的科技"(建筑线等级门+额外解锁门;文案组合见 GET_BUILDING_MISSING_TECH_TEXT)
+        CASE -1, -7
+            IF GET_BUILDING_MISSING_TECH_TEXT(BUILDING_ID) == ""
+                RETURNF "不可建造原因出错：科技"
+            ENDIF
+            RETURNF GET_BUILDING_MISSING_TECH_TEXT(BUILDING_ID)
+        CASE -2
+            RETURNF @"需要国库资金{GET_BUILDING_PRICE(CFLAG:MASTER:所属,BUILDING_ID)}"
+        CASE -3
+            RETURNF "当前势力不能建造"
+        CASE -4
+            RETURNF "该建筑只能建造一个"
+        CASE -5
+            RETURNF @"需要城市经济{GET_CITY_ECONOMY_REQ(CFLAG:MASTER:所属,BUILDING_LEVEL:BUILDING_ID)}"
+        CASE -6
+            SIF BUILDING_TOHO_REQ_ID:BUILDING_ID:0 == 0
+                RETURNF "不可建造原因出错：角色"
+            ;按人物换算下标；找不到人时给明确文案
+            CHARA_ID = GET_TOHO_REQ_CHARA(BUILDING_ID)
+            SIF CHARA_ID < 0 || CHARA_ID >= CHARANUM
+                RETURNF "所需人物不在本局游戏中"
+            ;幻想建筑角色需求红字不点名:替换主角/阵容变化时点名会错乱,统一固定文字
+            SIF CFLAG:CHARA_ID:所属 != CFLAG:MASTER:所属
+                RETURNF "所需人物不在本势力中"
+            SIF CFLAG:CHARA_ID:好感度 < 0
+                RETURNF "所需人物好感度低于0"
+            IF IS_SP_COUNTRY(CFLAG:MASTER:所属)
+                SIF !GETBIT(TALENT:CHARA_ID:特殊势力陷落系, SP_COUNTRY_TO_CONST(CFLAG:MASTER:所属))
+                    RETURNF "所需人物未获得当前特殊势力陷落"
+            ENDIF
+        CASEELSE
+            RETURNF "无法建造，出现BUG"
+    ENDSELECT
+
+;-------------------------------------------------
+;统一建造门文案(表驱动):返回"未满足"的全部建造科技要求
+;条件两部分,判定与 CHECK_BUILDING_TECH_AVAIL / CAN_BUILD_BUILDING(-7)同源:
+;  1. 建筑线等级门:二级=建筑科技lv3《工业升级》、三级=lv5《规模经济》、四级=lv7《产业革命》,一级无门
+;  2. 额外解锁门:由下方登记表 @GET_BUILDING_EXTRA_REQ 一栋一行给出(效果键号/流派/档位)
+;科技名一律经 %GET_TECHNOLOGY_NAME()% 直取 TECHNOLOGY_NAME 数组:科技改名只改 SHOP_SLG35 名称表,此文案自动跟随
+;注意:返回串用 @"" 插值模板整句(RETURNF 裸引号字面量亦可);勿把带引号字面量赋给字符串变量再拼接(引号会入串)
+;-------------------------------------------------
+@GET_BUILDING_MISSING_TECH_TEXT(BUILDING_ID)
+    #FUNCTIONS
+    #DIM BUILDING_ID
+    #DIM 等级科技档
+    #DIM 额外流派
+    #DIM 额外档位
+    #DIM 额外键
+    #DIM 额外未满足
+    SELECTCASE BUILDING_LEVEL:BUILDING_ID
+        CASE 建造物_等级_二级建筑
+            等级科技档 = 3
+        CASE 建造物_等级_三级建筑
+            等级科技档 = 5
+        CASE 建造物_等级_四级建筑
+            等级科技档 = 7
+        CASEELSE
+            等级科技档 = 0
+    ENDSELECT
+    额外键 = GET_BUILDING_EXTRA_REQ(BUILDING_ID)
+    额外流派 = RESULT:1
+    额外档位 = RESULT:2
+    IF 等级科技档 == 0 && 额外键 == 0 && 额外档位 == 0
+        RETURNF ""
+    ENDIF
+    ;额外门两种形态：有效果键(多来源，查键)／无效果键(单来源，直查科技等级)
+    额外未满足 = 0
+    IF 额外键
+        额外未满足 = !GET_BONUS_TOTAL(CFLAG:MASTER:所属, 额外键)
+    ELSEIF 额外档位
+        额外未满足 = TECHNOLOGY_STATUS:(CFLAG:MASTER:所属):(额外流派) < 额外档位
+    ENDIF
+    IF 等级科技档 && TECHNOLOGY_STATUS:(CFLAG:MASTER:所属):TECHNOLOGY_BUILDINGS < 等级科技档
+        IF 额外未满足
+            RETURNF @"需要科技《%GET_TECHNOLOGY_NAME(TECHNOLOGY_BUILDINGS,等级科技档)%》与《%GET_TECHNOLOGY_NAME(额外流派,额外档位)%》"
+        ELSE
+            RETURNF @"需要科技《%GET_TECHNOLOGY_NAME(TECHNOLOGY_BUILDINGS,等级科技档)%》"
+        ENDIF
+    ELSEIF 额外未满足
+        RETURNF @"需要科技《%GET_TECHNOLOGY_NAME(额外流派,额外档位)%》"
+    ENDIF
+    RETURNF ""
+
+;-------------------------------------------------
+;额外解锁门登记表:一栋一行
+;RETURNF=额外解锁效果键号(0=无效果键门) RESULT:1=科技流派 RESULT:2=档位
+;  有效果键：多来源门，判定查键；RETURNF 0 但档位>0：单来源门，判定直查科技等级
+;  两种形态都用 RESULT:1/2 取科技名
+;键号同源:效果定义.ERH 常量 + 效果\TECH 科技线 效果加算 + CAN_BUILD_BUILDING 门-7
+;新增带额外门的建筑:此表加一行 + CHECK 门区加一扇 -7 门(BONUS/desc 已有则不动)
+;-------------------------------------------------
+@GET_BUILDING_EXTRA_REQ(BUILDING_ID)
+    #FUNCTION
+    #DIM BUILDING_ID
+    SELECTCASE BUILDING_ID
+        ;征兵线:大型仓库=超级兵舍lv3 军宣部/空军基地=河童广播lv6 指挥部=总指挥部lv7
+        ;参谋部/情报部=征兵lv5(参谋本部)
+        CASE 建造物_大型仓库
+            RESULT:1 = TECHNOLOGY_CONSCRIPTION
+            RESULT:2 = 3
+            RETURNF 0
+        CASE 建造物_军宣部
+            RESULT:1 = TECHNOLOGY_CONSCRIPTION
+            RESULT:2 = 6
+            RETURNF 0
+        CASE 建造物_空军基地
+            RESULT:1 = TECHNOLOGY_CONSCRIPTION
+            RESULT:2 = 6
+            RETURNF 0
+        CASE 建造物_指挥部
+            RESULT:1 = TECHNOLOGY_CONSCRIPTION
+            RESULT:2 = 7
+            RETURNF 0
+        CASE 建造物_参谋部
+            RESULT:1 = TECHNOLOGY_CONSCRIPTION
+            RESULT:2 = 5
+            RETURNF 0
+        CASE 建造物_情报部
+            RESULT:1 = TECHNOLOGY_CONSCRIPTION
+            RESULT:2 = 5
+            RETURNF 0
+        ;经济线:全国市场=通商口岸lv2 金融大厦/永远亭药业=产业升级lv4(高新工业园区见建筑线,雾雨魔法店见人事线)
+        ;(八目鳗穴=人事lv3广招贤才、河童工业园区=经济lv7经济奇迹;CASE 位置未重排,以各 CASE 上方注释为准)
+        ;经济lv1经济改革 → 人事lv3广招贤才
+        CASE 建造物_八目鳗穴
+            RESULT:1 = TECHNOLOGY_EMPLOYMENT
+            RESULT:2 = 3
+            RETURNF 0
+        CASE 建造物_全国市场
+            RESULT:1 = TECHNOLOGY_TAX
+            RESULT:2 = 2
+            RETURNF 0
+        ;一片花海:科技经济lv1(经济改革;一级建筑无等级门)。源头唯一 → 不设效果键，
+        ;返回 0 + 流派/档位，由文案段按科技等级直接判
+        CASE 建造物_一片花海
+            RESULT:1 = TECHNOLOGY_TAX
+            RESULT:2 = 1
+            RETURNF 0
+        CASE 建造物_金融大厦
+            RESULT:1 = TECHNOLOGY_TAX
+            RESULT:2 = 4
+            RETURNF 0
+        CASE 建造物_永远亭药业
+            RESULT:1 = TECHNOLOGY_TAX
+            RESULT:2 = 4
+            RETURNF 0
+        ;人事线:雾雨魔法店=人事中介网lv1 劳动部=广招贤才lv3 社会保障部=挖角名手lv4 度假区/人力资源部=仁政慕名lv5(大宴会场见政治lv2;永远亭药业见经济lv4)
+        CASE 建造物_雾雨魔法店
+            RESULT:1 = TECHNOLOGY_EMPLOYMENT
+            RESULT:2 = 1
+            RETURNF 0
+        CASE 建造物_劳动部
+            RESULT:1 = TECHNOLOGY_EMPLOYMENT
+            RESULT:2 = 3
+            RETURNF 0
+        CASE 建造物_社会保障部
+            RESULT:1 = TECHNOLOGY_EMPLOYMENT
+            RESULT:2 = 4
+            RETURNF 0
+        ;大宴会场:政治lv2招贤纳士(CASE 位置保留人事线组)
+        CASE 建造物_大宴会场
+            RESULT:1 = TECHNOLOGY_POLITICS
+            RESULT:2 = 2
+            RETURNF 0
+        CASE 建造物_度假区
+            RESULT:1 = TECHNOLOGY_EMPLOYMENT
+            RESULT:2 = 5
+            RETURNF 0
+        CASE 建造物_人力资源部
+            RESULT:1 = TECHNOLOGY_EMPLOYMENT
+            RESULT:2 = 5
+            RETURNF 0
+        ;政治线:科研大楼=招贤纳士lv2(键418,二级建筑) 寺子屋=兴学重教lv3 议会大厅/八云议堂=劳动总动员lv4 国安部/月都数据库=锦衣暗卫lv5
+        ;(大宴会场CASE位置保留人事线组;忍者之里见外交lv4柔和外表;定向实验室见建筑lv6新星都市,三级建筑)
+        CASE 建造物_科研大楼
+            RESULT:1 = TECHNOLOGY_POLITICS
+            RESULT:2 = 2
+            RETURNF 0
+        CASE 建造物_议会大厅
+            RESULT:1 = TECHNOLOGY_POLITICS
+            RESULT:2 = 4
+            RETURNF 0
+        ;政治lv5锦衣暗卫 → 外交lv4柔和外表(CASE 位置保留政治线组)
+        CASE 建造物_忍者之里
+            RESULT:1 = TECHNOLOGY_DIPLOMACY
+            RESULT:2 = 4
+            RETURNF 0
+        CASE 建造物_国安部
+            RESULT:1 = TECHNOLOGY_POLITICS
+            RESULT:2 = 5
+            RETURNF 0
+        ;战斗技能线(本组无额外门:寺子屋在政治lv3兴学重教、红雾发生器在征兵lv7总指挥部,两栋 CASE 位置保留本组)
+        ;战斗技能lv1妖精的支援 → 政治lv3兴学重教(一级建筑无等级门)
+        CASE 建造物_寺子屋
+            RESULT:1 = TECHNOLOGY_POLITICS
+            RESULT:2 = 3
+            RETURNF 0
+        ;战斗技能lv3炎弹幕 → 征兵lv7总指挥部(三级建筑,建筑lv5等级门外额外门)
+        CASE 建造物_红雾发生器
+            RESULT:1 = TECHNOLOGY_CONSCRIPTION
+            RESULT:2 = 7
+            RETURNF 0
+        ;防御线:守卫炮台=逆茂木lv2 大本营=攻击补给lv3 博丽结界=整理补给lv4 长程火炮阵地=棱堡城郭lv6 要石/核熔炉心=常备军体系lv7
+        CASE 建造物_守卫炮台
+            RESULT:1 = TECHNOLOGY_BATTLE_PASSIVE
+            RESULT:2 = 2
+            RETURNF 0
+        CASE 建造物_大本营
+            RESULT:1 = TECHNOLOGY_BATTLE_PASSIVE
+            RESULT:2 = 3
+            RETURNF 0
+        CASE 建造物_博丽结界
+            RESULT:1 = TECHNOLOGY_BATTLE_PASSIVE
+            RESULT:2 = 4
+            RETURNF 0
+        CASE 建造物_长程火炮阵地
+            RESULT:1 = TECHNOLOGY_BATTLE_PASSIVE
+            RESULT:2 = 6
+            RETURNF 0
+        CASE 建造物_要石
+            RESULT:1 = TECHNOLOGY_BATTLE_PASSIVE
+            RESULT:2 = 7
+            RETURNF 0
+        CASE 建造物_核熔炉心
+            RESULT:1 = TECHNOLOGY_BATTLE_PASSIVE
+            RESULT:2 = 7
+            RETURNF 0
+        ;征兵线:红雾发生器=总指挥部lv7(CASE 位置保留战斗技能线组)
+        ;外交线:忍者之里=柔和外表lv4(CASE 位置保留政治线组) 长波电台=停战之轮lv5、外交部=同盟之轮lv6
+        ;(八云议堂在政治lv4劳动总动员、月都数据库在政治lv5锦衣暗卫;CASE 位置保留本组)
+        ;外交lv2柔和的态度 → 政治lv4劳动总动员(二级建筑)
+        CASE 建造物_八云议堂
+            RESULT:1 = TECHNOLOGY_POLITICS
+            RESULT:2 = 4
+            RETURNF 0
+        ;外交lv2柔和的态度 → 政治lv5锦衣暗卫(二级建筑)
+        CASE 建造物_月都数据库
+            RESULT:1 = TECHNOLOGY_POLITICS
+            RESULT:2 = 5
+            RETURNF 0
+        CASE 建造物_长波电台
+            RESULT:1 = TECHNOLOGY_DIPLOMACY
+            RESULT:2 = 5
+            RETURNF 0
+        CASE 建造物_外交部
+            RESULT:1 = TECHNOLOGY_DIPLOMACY
+            RESULT:2 = 6
+            RETURNF 0
+        ;建筑线:国土资源局/高新工业园区=国土开发lv4、定向实验室=新星都市lv6(建筑等级降三级;同线额外门;键开时等级门必开,判定仍走键保持一致;高新工业园区降二级;河童工业园区=经济lv7经济奇迹,CASE 位置保留本组)
+        CASE 建造物_国土资源局
+            RESULT:1 = TECHNOLOGY_BUILDINGS
+            RESULT:2 = 4
+            RETURNF 0
+        CASE 建造物_高新工业园区
+            RESULT:1 = TECHNOLOGY_BUILDINGS
+            RESULT:2 = 4
+            RETURNF 0
+        ;定向实验室:建筑lv6新星都市(三级建筑,等级门=建筑lv5;原表漏项,补回)
+        CASE 建造物_定向实验室
+            RESULT:1 = TECHNOLOGY_BUILDINGS
+            RESULT:2 = 6
+            RETURNF 0
+        ;建筑lv4国土开发 → 经济lv7经济奇迹(二级建筑,建筑lv3等级门外额外门)
+        CASE 建造物_河童工业园区
+            RESULT:1 = TECHNOLOGY_TAX
+            RESULT:2 = 7
+            RETURNF 0
+        ;情色线:旧淫腐街/谈论间/愉悦间/黑话间/博爱间/理解间=情色lv3 国家大妓院/情色竞技场/永恒间=情色lv5
+        ;和平部/真理部/友爱部=情色lv6 赞助竞技场=情色lv7(键号=效果定义.ERH 438-450)
+        ;人偶剧场 情色lv1风雅之道 → 情色lv3色情产业(二级建筑,建筑lv3等级门外额外门)
+        CASE 建造物_人偶剧场
+            RESULT:1 = TECHNOLOGY_ERO
+            RESULT:2 = 3
+            RETURNF 0
+        CASE 建造物_旧淫腐街
+            RESULT:1 = TECHNOLOGY_ERO
+            RESULT:2 = 3
+            RETURNF 0
+        CASE 建造物_谈论间
+            RESULT:1 = TECHNOLOGY_ERO
+            RESULT:2 = 3
+            RETURNF 0
+        CASE 建造物_愉悦间
+            RESULT:1 = TECHNOLOGY_ERO
+            RESULT:2 = 3
+            RETURNF 0
+        CASE 建造物_黑话间
+            RESULT:1 = TECHNOLOGY_ERO
+            RESULT:2 = 3
+            RETURNF 0
+        CASE 建造物_博爱间
+            RESULT:1 = TECHNOLOGY_ERO
+            RESULT:2 = 3
+            RETURNF 0
+        CASE 建造物_理解间
+            RESULT:1 = TECHNOLOGY_ERO
+            RESULT:2 = 3
+            RETURNF 0
+        CASE 建造物_国家大妓院
+            RESULT:1 = TECHNOLOGY_ERO
+            RESULT:2 = 5
+            RETURNF 0
+        CASE 建造物_情色竞技场
+            RESULT:1 = TECHNOLOGY_ERO
+            RESULT:2 = 5
+            RETURNF 0
+        CASE 建造物_永恒间
+            RESULT:1 = TECHNOLOGY_ERO
+            RESULT:2 = 5
+            RETURNF 0
+        CASE 建造物_和平部
+            RESULT:1 = TECHNOLOGY_ERO
+            RESULT:2 = 6
+            RETURNF 0
+        CASE 建造物_真理部
+            RESULT:1 = TECHNOLOGY_ERO
+            RESULT:2 = 6
+            RETURNF 0
+        CASE 建造物_友爱部
+            RESULT:1 = TECHNOLOGY_ERO
+            RESULT:2 = 6
+            RETURNF 0
+        CASE 建造物_赞助竞技场
+            RESULT:1 = TECHNOLOGY_ERO
+            RESULT:2 = 7
+            RETURNF 0
+        CASEELSE
+            RESULT:1 = 0
+            RESULT:2 = 0
+            RETURNF 0
+    ENDSELECT
+@SLG_BUILDING_TURNEND_CLEAR_SP_COUNTRY_BUILDING
+    #DIM CITY_ID
+    #DIM BUILDING_ID
+    #DIM SLOT_PTR
+    FOR CITY_ID,1,CITY_NUM+1
+        SIF !IS_COUNTRY(CITY_OWNER:CITY_ID)
+            CONTINUE
+        SIF IS_SP_COUNTRY(CITY_OWNER:CITY_ID)
+            CONTINUE
+        FOR SLOT_PTR,0,MAX_BUILDING_SLOT_NUM
+            SIF !IS_BUILDING(CITY_BUILDING:CITY_ID:SLOT_PTR)
+                CONTINUE
+            IF BUILDING_TYPE:(CITY_BUILDING:CITY_ID:SLOT_PTR) == 建造物_类型_特殊类
+                ;独立价:退款=该楼实际价一半
+                LOCAL = GET_BUILDING_PRICE(CITY_OWNER:CITY_ID,CITY_BUILDING:CITY_ID:SLOT_PTR) / 2
+                MONEY:(CITY_OWNER:CITY_ID) += LOCAL
+                IF CITY_OWNER:CITY_ID == CFLAG:MASTER:所属
+                    PRINTFORML 拆除了位于%CITY_NAME:CITY_ID%的%GET_BUILDING_NAME(CITY_BUILDING:CITY_ID:SLOT_PTR)%，国库增加了{LOCAL}
+                ENDIF
+                CITY_BUILDING:CITY_ID:SLOT_PTR = 0
+            ENDIF
+        NEXT
+    NEXT

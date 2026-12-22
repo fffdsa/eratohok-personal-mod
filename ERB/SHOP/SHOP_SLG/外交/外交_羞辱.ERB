@@ -1,0 +1,64 @@
+﻿;-------------------------------------------------
+; 外交・羞辱：视关系减双方好感、敌方敌对度上升
+; 临时同盟：首次 -50，之后 -30；停战/交战等：-30；永久同盟不可羞辱
+; 台词从 外交_羞辱文案.ERB 抽取
+;-------------------------------------------------
+
+@外交_羞辱(对方)
+#DIM 对方
+#DIM 我
+#DIM 关系
+#DIM 减点
+#DIM 旧我
+#DIM 旧对
+#DIM 旧敌
+#DIM 新敌
+#DIMS 台词
+
+我 = CFLAG:MASTER:所属
+;永久同盟不给骂（界面已灰，这里兜底）
+IF COUNTRY_ALLY:(我):(对方) == -1
+	PRINTFORMW 不能羞辱永久同盟国
+	RETURN 0
+ENDIF
+;视关系决定这次减多少（显示点）
+IF COUNTRY_ALLY:(我):(对方) > 0
+	减点 = 50
+ELSE
+	减点 = 30
+ENDIF
+CALL SINGLE_DRAWLINE
+PRINTFORML 对%ANAME(GET_COUNTRY_BOSS(对方))%进行外交羞辱吗？
+PRINTFORML 效果：我方对对方好感 -{减点}、对方对我方好感 -{减点}
+PRINTFORML 双方敌对度 +20（各方向）。
+CALL ASK_YN
+IF RESULT != 0
+	PRINTFORML 放弃了外交羞辱
+	RETURN 0
+ENDIF
+台词 = %外交_羞辱文案(对方)%
+SETCOLOR 外交羞辱_台词色
+PRINTFORML 「%台词%」
+RESETCOLOR
+旧我 = GET_FAVOR_DISPLAY(我, 对方)
+旧对 = GET_FAVOR_DISPLAY(对方, 我)
+旧敌 = 势力信息_敌对(我, 对方)
+;国家层好感走 SET_FAVOR（内部值，100 = 显示 1 点）；人物层仍按 1500 刻度
+CALL CHANGE_RELATION_C_TO_C(我, 对方, -200, 200)
+CALL SET_FAVOR(我, 对方, -减点 * 100)
+CALL CHANGE_RELATION_C_TO_C(对方, 我, -200, 200)
+CALL SET_FAVOR(对方, 我, -减点 * 100)
+CALL SET_HOSTILITY(我, 对方, 20)
+CALL SET_HOSTILITY(对方, 我, 20)
+CALL INVALIDATE_RELATION_CACHE
+新敌 = 势力信息_敌对(我, 对方)
+
+
+PRINTFORML
+PRINTFORML
+PRINTFORML
+PRINTFORML 我方对对方好感：{旧我} → {GET_FAVOR_DISPLAY(我, 对方)}
+PRINTFORML 对方对我方好感：{旧对} → {GET_FAVOR_DISPLAY(对方, 我)}
+PRINTFORML 敌对度（我方对对方）：{旧敌} → {新敌}
+WAIT
+RETURN 1

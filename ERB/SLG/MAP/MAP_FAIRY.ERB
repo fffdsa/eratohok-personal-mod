@@ -1,0 +1,354 @@
+﻿;マップ关系
+[SKIPSTART]
+DRAWMAPの内容を分かりやすく提示するためのコメントブロック
+;-------------------------------------------------
+;マップの外观(ダミー关数)
+;-------------------------------------------------
+
+PRINTL 　　　　　　　　　　　　┏无缘冢┓　┌──────魔法の森　　　　　　　　　　　　　1
+PRINTL 　　　　　　　　　　　掘立屋　　┃┏┿━游乐场━茸之森┓｜　　　　　　　　　　　　　2 3 4
+PRINTL 　　　　　　　　　　　　┗◇━再思道｜┏┛┏┛　┗┓　┃｜　　　　　　　　　　　　　50 5
+PRINTL 　　　　　　　　　　　　　　　┃　┃｜┃人形馆━魔法店┃｜　　　　　　　　　　　　　6 7
+PRINTL 　　　　　　　　　　　　　┏━◇　┗森西部┗┓　┏┛森东部━┓　　　　　　　　　　　51 8 9
+PRINTL 　　　　　　　　　　　　山树海　　　│┗━━森南部━━┛｜　┃┏墓地　　　　　　　　10 11 12
+PRINTL 　　　　　　　　　　　　┏┛　　　　└────╂────┘　命莲寺　　　　　　　　　13
+PRINTL 　　　　　　　　　　　　┃　　　　　　　　　香霖堂━━◇━━┛　┗━◇━┓　　　　　14 52 53
+PRINTL 　　　　　　　　┏◇━森花畑━┓　　　┏━◇━┛　　　　　　　　┌───╂────┐54 15 55
+PRINTL 　　　　　　　　┃　　　　　　┃┏━运松岬　　　　　　　　　　　│　┏桜见处━━┓｜16 17
+PRINTL 　　　　　　　馆门前━━━━┓┃┃　　　┃　　　　　　　　┏━━┿神社前　┏━春小径18 19 20
+PRINTL 　　　　┌───╂────┐妖精森━━┓◇　　　　　　　恶戯道┓｜　┃┗宴会场　┃｜21 56 22 23
+PRINTL 　　　　│┏━湖北部━┓┏┿━┛　　　┃┃　　　　　　　┏┛　┗┿水楢木━┛　　┃│24 25
+PRINTL 　　　　│┃┏━╂━湖东部｜　　　　　人里畑　　　　　　◇　　　｜　┃┗━神社湖┛｜26 27 57 28
+PRINTL 　　　┏┿湖西部┗━┓┃┗┿┓　　　　　┃　　　　　　　┃　　　└─╂──古びた神社29
+PRINTL 　　　┃｜┗━━━湖南部━冰雪家━━◇━┛　　　　　┏大草原━┓　　◇　　　　　　　30 31 58 32 59
+PRINTL 　　　┃└雾之湖──╂──┘┃　　　　　　　　　　　┃　　　　◇　　┃　　　　　　　60
+PRINTL 　　廃洋馆　　┏━━◇　　◇┛　　　　　　　　　　　┃　　　　┗━忘去道　　　　　　33 61 62 34
+PRINTL 　　　┗━━铃兰畑━━┓　┃　　　　　　　　　　　　┃　　　　　　　┃　　　　　　　35
+PRINTL 　　　　　　　　　　太阳畑┛　　　　　┏━━◇━━鳗屋台━━━◇━━┛　　　　　　　36 63 37 64
+PRINTL 　　　　　　　　　　　┗━━◇━━兽道┛　　　　　　　　　　　　　　　　　　　　　　65 38
+;个人用メモ
+;　　　　　　　　　　　　┏无01冢┓　┌──────魔法の森　　　　　　　　　　　　　1
+;　　　　　　　　　　　掘02屋　　┃┏┿━游03场━茸04森┓｜　　　　　　　　　　　　　2 3 4
+;　　　　　　　　　　　　┗50━再05道｜┏┛┏┛　┗┓　┃｜　　　　　　　　　　　　　50 5
+;　　　　　　　　　　　　　　　┃　┃｜┃人06馆━魔07店┃｜　　　　　　　　　　　　　6 7
+;　　　　　　　　　　　　　┏━51　┗森08部┗┓　┏┛森09部━┓　　　　　　　　　　　51 8 9
+;　　　　　　　　　　　　山10海　　　│┗━━森11部━━┛｜　┃┏墓12　　　　　　　　10 11 12
+;　　　　　　　　　　　　┏┛　　　　└────╂────┘　命13寺　　　　　　　　　13
+;　　　　　　　　　　　　┃　　　　　　　　　香14堂━━52━━┛　┗━53━┓　　　　　14 52 53
+;　　　　　　　　┏54━森15畑━┓　　　┏━55━┛　　　　　　　　┌───╂────┐54 15 55
+;　　　　　　　　┃　　　　　　┃┏━运16岬　　　　　　　　　　　│　┏桜17处━━┓｜16 17
+;　　　　　　　馆18前━━━━┓┃┃　　　┃　　　　　　　　┏━━┿神19前　┏━春20径18 19 20
+;　　　　┌───╂────┐妖21森━━┓56　　　　　　　恶22道┓｜　┃┗宴23场　┃｜21 56 22 23
+;　　　　│┏━湖24部━┓┏┿━┛　　　┃┃　　　　　　　┏┛　┗┿水25木━┛　　┃│24 25
+;　　　　│┃┏━╂━湖26部｜　　　　　人27畑　　　　　　57　　　｜　┃┗━神28湖┛｜26 27 57 28
+;　　　┏┿湖29部┗━┓┃┗┿┓　　　　　┃　　　　　　　┃　　　└─╂──古びた神社29
+;　　　┃｜┗━━━湖30部━冰31家━━58━┛　　　　　┏大32原━┓　　59　　　　　　　30 31 58 32 59
+;　　　┃└雾33湖──╂──┘┃　　　　　　　　　　　┃　　　　60　　┃　　　　　　　60
+;　　廃34馆　　┏━━61　　62┛　　　　　　　　　　　┃　　　　┗━忘35道　　　　　　33 61 62 34
+;　　　┗━━铃36畑━━┓　┃　　　　　　　　　　　　┃　　　　　　　┃　　　　　　　35
+;　　　　　　　　　　太37畑┛　　　　　┏━━63━━鳗38台━━━64━━┛　　　　　　　36 63 37 64
+;　　　　　　　　　　　┗━━65━━兽39┛　　　　　　　　　　　　　　　　　　　　　　65 38
+
+;┳┫┻╋
+[SKIPEND]
+
+;-------------------------------------------------
+;マップの描画 ARG:0に1を指定すると军事画面用のボタンを生成
+;-------------------------------------------------
+@DRAWMAP_FAIRY(ARG:0 = 0, ARG:1 = 0)
+
+CALL DRAWMAP_INIT(ARG:0, ARG:1 * 3)
+IF DRAWMAP_MENUBARTYPE != 0
+	CALL DRAWMAP_PRINT_MENU(DRAWMAP_MENUBARTYPE, DRAWMAP_LINECOUNT)
+	DRAWMAP_LINECOUNT++
+	CALL DRAW_MAP_SHOW_CONFIG_BUTTON()
+ELSE
+	MAP_SHOW_CONFIG = 0
+ENDIF
+CALL DRAWMAP_LINE("　　　　　　　　　　　　┏无缘冢┓　┌──────魔法之森　　　　　　　　　　　　　", 1)
+CALL DRAWMAP_LINE("　　　　　　　　　　　掘立屋　　┃┏┿━游乐场━茸之森┓｜　　　　　　　　　　　　　", 2, 3, 4)
+CALL DRAWMAP_LINE("　　　　　　　　　　　　┗◇━再思道｜┏┛┏┛　┗┓　┃｜　　　　　　　　　　　　　", 50, 5)
+CALL DRAWMAP_LINE("　　　　　　　　　　　　　　　┃　┃｜┃人形馆━魔法店┃｜　　　　　　　　　　　　　", 6, 7)
+CALL DRAWMAP_LINE("　　　　　　　　　　　　　┏━◇　┗森西部┗┓　┏┛森东部━┓　　　　　　　　　　　", 51, 8, 9)
+CALL DRAWMAP_LINE("　　　　　　　　　　　　山树海　　　│┗━━森南部━━┛｜　┃┏墓地　　　　　　　　", 10, 11, 12)
+CALL DRAWMAP_LINE("　　　　　　　　　　　　┏┛　　　　└────╂────┘　命莲寺　　　　　　　　　", 13)
+CALL DRAWMAP_LINE("　　　　　　　　　　　　┃　　　　　　　　　香霖堂━━◇━━┛　┗━◇━┓　　　　　", 14, 52, 53)
+CALL DRAWMAP_LINE("　　　　　　　　┏◇━森花畑━┓　　　┏━◇━┛　　　　　　　　┌───╂────┐", 54, 15, 55)
+CALL DRAWMAP_LINE("　　　　　　　　┃　　　　　　┃┏━运松岬　　　　　　　　　　　│　┏桜见处━━┓｜", 16, 17)
+CALL DRAWMAP_LINE("　　　　　　　馆门前━━━━┓┃┃　　　┃　　　　　　　　┏━━┿神社前　┏━春小径", 18, 19, 20)
+CALL DRAWMAP_LINE("　　　　┌───╂────┐妖精森━━┓◇　　　　　　　恶戯道┓｜　┃┗宴会场　┃｜", 21, 56, 22, 23)
+CALL DRAWMAP_LINE("　　　　│┏━湖北部━┓┏┿━┛　　　┃┃　　　　　　　┏┛　┗┿水楢木━┛　　┃│", 24, 25)
+CALL DRAWMAP_LINE("　　　　│┃┏━╂━湖东部｜　　　　　人里畑　　　　　　◇　　　｜　┃┗━神社湖┛｜", 26, 27, 57, 28)
+CALL DRAWMAP_LINE("　　　┏┿湖西部┗━┓┃┗┿┓　　　　　┃　　　　　　　┃　　　└─╂──古老的神社", 29)
+CALL DRAWMAP_LINE("　　　┃｜┗━━━湖南部━冰雪家━━◇━┛　　　　　┏大草原━┓　　◇　　　　　　　", 30, 31, 58, 32, 59)
+CALL DRAWMAP_LINE("　　　┃└雾之湖──╂──┘┃　　　　　　　　　　　┃　　　　◇　　┃　　　　　　　", 60)
+CALL DRAWMAP_LINE("　　廃洋馆　　┏━━◇　　◇┛　　　　　　　　　　　┃　　　　┗━忘去道　　　　　　", 33, 61, 62, 34)
+CALL DRAWMAP_LINE("　　　┗━━铃兰畑━━┓　┃　　　　　　　　　　　　┃　　　　　　　┃　　　　　　　", 35)
+CALL DRAWMAP_LINE("　　　　　　　　　　太阳畑┛　　　　　┏━━◇━━鳗屋台━━━◇━━┛　　　　　　　", 36, 63, 37, 64)
+CALL DRAWMAP_LINE("　　　　　　　　　　　┗━━◇━━兽道┛　　　　　　　　　　　　　　　　　　　　　　", 65, 38)
+
+CALL DRAWMAP_END()
+
+;-------------------------------------------------
+;全都市数を返す关数
+;-------------------------------------------------
+@SET_CITY_NUM_FAIRY()
+CITY_NUM = 38
+
+;-------------------------------------------------
+;短缩都市名を设定
+;-------------------------------------------------
+@SET_SHORTCITYNAME_FAIRY()
+CITY_NAME_SHORT:1 = 无缘冢
+CITY_NAME_SHORT:2 = 掘立屋
+CITY_NAME_SHORT:3 = 游乐场
+CITY_NAME_SHORT:4 = 茸之森
+CITY_NAME_SHORT:5 = 再思道
+CITY_NAME_SHORT:6 = 人形馆
+CITY_NAME_SHORT:7 = 魔法店
+CITY_NAME_SHORT:8 = 森西部
+CITY_NAME_SHORT:9 = 森东部
+CITY_NAME_SHORT:10 = 山树海
+CITY_NAME_SHORT:11 = 森南部
+CITY_NAME_SHORT:12 = 墓地
+CITY_NAME_SHORT:13 = 命莲寺
+CITY_NAME_SHORT:14 = 香霖堂
+CITY_NAME_SHORT:15 = 森花畑
+CITY_NAME_SHORT:16 = 运松岬
+CITY_NAME_SHORT:17 = 桜见处
+CITY_NAME_SHORT:18 = 馆门前
+CITY_NAME_SHORT:19 = 神社前
+CITY_NAME_SHORT:20 = 春小径
+CITY_NAME_SHORT:21 = 妖精森
+CITY_NAME_SHORT:22 = 恶戯道
+CITY_NAME_SHORT:23 = 宴会场
+CITY_NAME_SHORT:24 = 湖北部
+CITY_NAME_SHORT:25 = 水楢木
+CITY_NAME_SHORT:26 = 湖东部
+CITY_NAME_SHORT:27 = 人里畑
+CITY_NAME_SHORT:28 = 神社湖
+CITY_NAME_SHORT:29 = 湖西部
+CITY_NAME_SHORT:30 = 湖南部
+CITY_NAME_SHORT:31 = 冰雪家
+CITY_NAME_SHORT:32 = 大草原
+CITY_NAME_SHORT:33 = 廃洋馆
+CITY_NAME_SHORT:34 = 忘去道
+CITY_NAME_SHORT:35 = 铃兰畑
+CITY_NAME_SHORT:36 = 太阳畑
+CITY_NAME_SHORT:37 = 鳗屋台
+CITY_NAME_SHORT:38 = 兽道
+
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_TYPE:(LOCAL:0) == 1
+		CITY_NAME_SHORT:(LOCAL:0) = ●
+NEXT
+
+;-------------------------------------------------
+;都市名を设定する关数
+;-------------------------------------------------
+@SET_CITYNAME_FAIRY()
+VARSET CITY_NAME,"无名"
+CITY_NAME:1 = 无缘冢
+CITY_NAME:2 = 鼠の掘立小屋
+CITY_NAME:3 = 妖精的游乐场
+CITY_NAME:4 = 蘑菇丛生的森林
+CITY_NAME:5 = 再思之道
+CITY_NAME:6 = 人形屋敷
+CITY_NAME:7 = 魔法使之家
+CITY_NAME:8 = 魔法之森的西侧
+CITY_NAME:9 = 魔法之森的东侧
+CITY_NAME:10 = 危险的山的树海
+CITY_NAME:11 = 魔法之森的南侧
+CITY_NAME:12 = 寺庙的墓地
+CITY_NAME:13 = 命莲寺
+CITY_NAME:14 = 香霖堂
+CITY_NAME:15 = 森林的花田
+CITY_NAME:16 = 能很容易钓到鱼的海角
+CITY_NAME:17 = 神社内樱花很美的场所
+CITY_NAME:18 = 红魔馆的门前
+CITY_NAME:19 = 妖怪神社
+CITY_NAME:20 = 春之小径
+CITY_NAME:21 = 住着妖精的森林
+CITY_NAME:22 = 会被恶作剧的道路
+CITY_NAME:23 = 经常举办宴会的场所
+CITY_NAME:24 = 雾之湖的北侧
+CITY_NAME:25 = 水楢之林
+CITY_NAME:26 = 雾之湖的东侧
+CITY_NAME:27 = 人类的田地
+CITY_NAME:28 = 神社后山的湖
+CITY_NAME:29 = 雾之湖的西侧
+CITY_NAME:30 = 雾之湖的南侧
+CITY_NAME:31 = 琪露诺的雪屋
+CITY_NAME:32 = 广阔的草原
+CITY_NAME:33 = 非常吵闹的廃洋馆
+CITY_NAME:34 = 被遗忘的道路
+CITY_NAME:35 = 水稻田
+CITY_NAME:36 = 向日葵田
+CITY_NAME:37 = 八目鳗小店
+CITY_NAME:38 = 兽道
+CITY_NAME:50 = 遗落着梦幻浪漫的宝物的道路
+CITY_NAME:51 = 被树木阻挡无法进入森林的道路
+CITY_NAME:52 = 经常进行试胆大会的道路
+CITY_NAME:53 = 强行开辟的通往神社的道路
+CITY_NAME:54 = 通往花田的宽阔的道路
+CITY_NAME:55 = 香霖堂诱导客人的道路
+CITY_NAME:56 = 通往海角的道路
+CITY_NAME:57 = 被妖精说着有经常吃人的妖怪的谎的道路
+CITY_NAME:58 = 经常是捉弄人类的道路
+CITY_NAME:59 = 想去吃美味的八目鳗需要通过的道路
+CITY_NAME:60 = 从很久以前就开始使用的道路
+CITY_NAME:61 = 漂亮的铃兰田和阴郁的人形相遇的道路
+CITY_NAME:62 = 通往有着恐怖和温柔两个极端印象的大姐姐的地方的道路
+CITY_NAME:63 = 喝醉之后很容易走错的道路
+CITY_NAME:64 = 能听到歌声即使喝醉了也不会走错的道路
+CITY_NAME:65 = 从山丘地区去见巫女的道路
+
+;-------------------------------------------------
+;都市タイプの设定
+;-------------------------------------------------
+@SET_CITY_TYPE_FAIRY
+FOR LOCAL:0, 40, MAX_CITY
+	CITY_TYPE:(LOCAL:0) = 1
+NEXT
+
+;-------------------------------------------------
+;ルートの设定
+;-------------------------------------------------
+@SET_MAP_ROUTE_FAIRY
+CALL REGISTER_ROUTE(1, 2, 5)
+CALL REGISTER_ROUTE(2, 1, 50)
+CALL REGISTER_ROUTE(3, 4, 5, 6, 8)
+CALL REGISTER_ROUTE(4, 3, 7, 9)
+CALL REGISTER_ROUTE(50, 2, 5)
+CALL REGISTER_ROUTE(5, 1, 3, 8, 50, 51)
+CALL REGISTER_ROUTE(6, 3, 7, 11)
+CALL REGISTER_ROUTE(7, 4, 6, 11)
+CALL REGISTER_ROUTE(51, 5, 10)
+CALL REGISTER_ROUTE(8, 3, 5, 11)
+CALL REGISTER_ROUTE(9, 4, 11, 13)
+CALL REGISTER_ROUTE(10, 51, 15)
+CALL REGISTER_ROUTE(11, 6, 7, 8, 9, 14)
+CALL REGISTER_ROUTE(12, 13)
+CALL REGISTER_ROUTE(13, 9, 12, 52, 53)
+CALL REGISTER_ROUTE(14, 11, 52, 55)
+CALL REGISTER_ROUTE(52, 13, 14)
+CALL REGISTER_ROUTE(53, 13, 17)
+CALL REGISTER_ROUTE(54, 15, 18)
+CALL REGISTER_ROUTE(15, 10, 21, 54)
+CALL REGISTER_ROUTE(55, 14, 16)
+CALL REGISTER_ROUTE(16, 21, 55, 56)
+CALL REGISTER_ROUTE(17, 19, 20, 53)
+CALL REGISTER_ROUTE(18, 21, 24, 54)
+CALL REGISTER_ROUTE(19, 17, 22, 23, 25)
+CALL REGISTER_ROUTE(20, 17, 23, 28)
+CALL REGISTER_ROUTE(21, 15, 16, 18, 26, 27)
+CALL REGISTER_ROUTE(56, 16, 27)
+CALL REGISTER_ROUTE(22, 19, 25, 57)
+CALL REGISTER_ROUTE(23, 19, 20, 25)
+CALL REGISTER_ROUTE(24, 18, 26, 29, 30)
+CALL REGISTER_ROUTE(25, 19, 22, 23, 28, 59)
+CALL REGISTER_ROUTE(26, 21, 24, 29, 30, 31)
+CALL REGISTER_ROUTE(27, 21, 56, 58)
+CALL REGISTER_ROUTE(28, 20, 25)
+CALL REGISTER_ROUTE(29, 24, 26, 30, 33)
+CALL REGISTER_ROUTE(30, 24, 26, 29, 31, 61)
+CALL REGISTER_ROUTE(31, 26, 30, 58, 62)
+CALL REGISTER_ROUTE(58, 27, 31)
+CALL REGISTER_ROUTE(32, 37, 57, 60)
+CALL REGISTER_ROUTE(59, 25, 34)
+CALL REGISTER_ROUTE(60, 32, 34)
+CALL REGISTER_ROUTE(33, 29, 35)
+CALL REGISTER_ROUTE(61, 30, 35)
+CALL REGISTER_ROUTE(62, 31, 36)
+CALL REGISTER_ROUTE(34, 59, 60, 64)
+CALL REGISTER_ROUTE(35, 33, 36, 61)
+CALL REGISTER_ROUTE(36, 35, 62, 65)
+CALL REGISTER_ROUTE(63, 37, 38)
+CALL REGISTER_ROUTE(37, 32, 63, 64)
+CALL REGISTER_ROUTE(64, 34, 37)
+CALL REGISTER_ROUTE(65, 36, 38)
+CALL REGISTER_ROUTE(38, 63, 65)
+
+
+@MAP_INIT_FAIRY
+CITY_ECONOMY:GET_CITYNUMBER("无缘冢") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("鼠の掘立小屋") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("妖精的游乐场") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("蘑菇丛生的森林") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("再思之道") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("人形屋敷") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("魔法使之家") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("魔法之森的西侧") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("魔法之森的东侧") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("危险的山的树海") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("魔法之森的南侧") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("寺庙的墓地") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("命莲寺") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("香霖堂") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("森林的花田") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("能很容易钓到鱼的海角") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("神社内樱花很美的场所") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("红魔馆的门前") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("妖怪神社") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("春之小径") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("住着妖精的森林") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("会被恶作剧的道路") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("经常举办宴会的场所") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("雾之湖的北侧") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("水楢之林") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("雾之湖的东侧") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("人类的田地") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("神社后山的湖") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("雾之湖的西侧") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("雾之湖的南侧") = 25000
+CITY_ECONOMY:GET_CITYNUMBER("琪露诺的雪屋") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("广阔的草原") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("非常吵闹的廃洋馆") = 15000
+CITY_ECONOMY:GET_CITYNUMBER("被遗忘的道路") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("水稻田") = 30000
+CITY_ECONOMY:GET_CITYNUMBER("向日葵田") = 40000
+CITY_ECONOMY:GET_CITYNUMBER("八目鳗小店") = 20000
+CITY_ECONOMY:GET_CITYNUMBER("兽道") = 20000
+;经济规模の上限值の设定
+FOR LOCAL:0, 1, 100
+	CITY_ECONOMY_LIMIT:(LOCAL:0) = MIN(CITY_ECONOMY:(LOCAL:0) * 2, 300000)
+NEXT
+
+CITY_GUARD:GET_CITYNUMBER("无缘冢") = 125
+CITY_GUARD:GET_CITYNUMBER("鼠の掘立小屋") = 150
+CITY_GUARD:GET_CITYNUMBER("妖精的游乐场") = 125
+CITY_GUARD:GET_CITYNUMBER("蘑菇丛生的森林") = 125
+CITY_GUARD:GET_CITYNUMBER("再思之道") = 125
+CITY_GUARD:GET_CITYNUMBER("人形屋敷") = 150
+CITY_GUARD:GET_CITYNUMBER("魔法使之家") = 150
+CITY_GUARD:GET_CITYNUMBER("魔法之森的西侧") = 125
+CITY_GUARD:GET_CITYNUMBER("魔法之森的东侧") = 125
+CITY_GUARD:GET_CITYNUMBER("危险的山的树海") = 125
+CITY_GUARD:GET_CITYNUMBER("魔法之森的南侧") = 125
+CITY_GUARD:GET_CITYNUMBER("寺庙的墓地") = 150
+CITY_GUARD:GET_CITYNUMBER("命莲寺") = 150
+CITY_GUARD:GET_CITYNUMBER("香霖堂") = 150
+CITY_GUARD:GET_CITYNUMBER("森林的花田") = 125
+CITY_GUARD:GET_CITYNUMBER("能很容易钓到鱼的海角") = 125
+CITY_GUARD:GET_CITYNUMBER("神社内樱花很美的场所") = 125
+CITY_GUARD:GET_CITYNUMBER("红魔馆的门前") = 150
+CITY_GUARD:GET_CITYNUMBER("妖怪神社") = 150
+CITY_GUARD:GET_CITYNUMBER("春之小径") = 125
+CITY_GUARD:GET_CITYNUMBER("住着妖精的森林") = 125
+CITY_GUARD:GET_CITYNUMBER("会被恶作剧的道路") = 125
+CITY_GUARD:GET_CITYNUMBER("经常举办宴会的场所") = 125
+CITY_GUARD:GET_CITYNUMBER("雾之湖的北侧") = 125
+CITY_GUARD:GET_CITYNUMBER("水楢之林") = 150
+CITY_GUARD:GET_CITYNUMBER("雾之湖的东侧") = 125
+CITY_GUARD:GET_CITYNUMBER("人类的田地") = 125
+CITY_GUARD:GET_CITYNUMBER("神社后山的湖") = 125
+CITY_GUARD:GET_CITYNUMBER("雾之湖的西侧") = 125
+CITY_GUARD:GET_CITYNUMBER("雾之湖的南侧") = 125
+CITY_GUARD:GET_CITYNUMBER("琪露诺的雪屋") = 150
+CITY_GUARD:GET_CITYNUMBER("广阔的草原") = 125
+CITY_GUARD:GET_CITYNUMBER("非常吵闹的廃洋馆") = 150
+CITY_GUARD:GET_CITYNUMBER("被遗忘的道路") = 125
+CITY_GUARD:GET_CITYNUMBER("水稻田") = 125
+CITY_GUARD:GET_CITYNUMBER("向日葵田") = 125
+CITY_GUARD:GET_CITYNUMBER("八目鳗小店") = 150
+CITY_GUARD:GET_CITYNUMBER("兽道") = 125

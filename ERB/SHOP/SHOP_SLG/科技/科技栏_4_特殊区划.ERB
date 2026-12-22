@@ -1,0 +1,322 @@
+﻿;================================================
+; 科技屏 #35｜特殊区划栏（原特殊区画菜单第 1~4 项，纪念品）
+; 第 5~9 项（特殊建造物）归「特殊建筑」栏，不在此重复
+; 列表与状态在本栏；点名称进入原 01~04 整页操作（返回本屏）
+; 原入口 @Colonial_Office_GOODS_EXECUTED 保留在 特殊区画_入口.ERB
+;================================================
+
+@科技栏_4_标题()
+#FUNCTIONS
+RETURNF "★特殊区划　　纪念品・特殊建造物"
+
+;区划项 → HAVE_GOODS_EXECUTED / TYPE_GOODS_EXECUTED 的纪念品号
+@科技栏_4_纪念品号(区划序)
+#FUNCTION
+#DIM 区划序
+IF 区划序 == 4
+	RETURNF 5
+ENDIF
+RETURNF 区划序
+
+;该类纪念品是否已有任意加工元处于「使用中」（TYPE:2）
+@科技栏_4_已设置(区划序)
+#FUNCTION
+#DIM 区划序
+#DIM 号
+#DIM 加工元
+号 = 科技栏_4_纪念品号(区划序)
+FOR 加工元, 0, 999
+	SIF TYPE_GOODS_EXECUTED:加工元:号:0 == 2 || TYPE_GOODS_EXECUTED:加工元:号:1 == 2
+		RETURNF 1
+NEXT
+RETURNF 0
+
+@科技栏_4_状态文(区划序)
+#FUNCTIONS
+#DIM 区划序
+#DIM 号
+号 = 科技栏_4_纪念品号(区划序)
+SIF HAVE_GOODS_EXECUTED:号 <= 0
+	RETURNF "未获得"
+SIF 科技栏_4_已设置(区划序)
+	RETURNF "已设置"
+RETURNF "未设置"
+
+@科技栏_4_上框(势力, 序)
+#DIM 势力
+#DIM 序
+#DIM 区划序
+#DIM 获得数
+#DIM 设置数
+#DIM 号
+#DIMS 段
+#DIMS CONST 标题文 = "◇特殊区划◇　纪念品・特殊建造物"
+#DIMS CONST 前1 = "已获得 "
+#DIMS CONST 中1 = "/4　已设置 "
+#DIMS CONST 后1 = "/4"
+IF 序 == 0
+	段 = %标题文%
+ELSEIF 序 == 1
+	获得数 = 0
+	设置数 = 0
+	FOR 区划序, 1, 5
+		号 = 科技栏_4_纪念品号(区划序)
+		IF HAVE_GOODS_EXECUTED:号 > 0
+			获得数 ++
+		ENDIF
+		SIF 科技栏_4_已设置(区划序)
+			设置数 ++
+	NEXT
+	段 = %科技_接(科技_接(科技_接(科技_接(前1, TOSTR(获得数)), 中1), TOSTR(设置数)), 后1)%
+ELSE
+	段 = ""
+ENDIF
+CALL 科技_格(段, 139)
+RETURN 1
+
+@科技栏_4_画(势力, 行序)
+#DIM 势力
+#DIM 行序
+#DIM 区划序
+#DIM 号
+#DIMS 段
+#DIMS 状态
+#DIMS CONST 编号 = "01", "02", "03", "04"
+#DIMS CONST 纪念名 = "磔刑像", "肉便器", "性奴隶", "触手房间"
+#DIMS CONST 操作名 = "设置・撤去", "设置・撤去", "设置・撤去", "让副管理员工作"
+
+;内嵌二级：加工元列表
+IF 科技栏_层 > 0
+	CALL 科技栏_4_二级画(势力, 行序)
+	RETURN 1
+ENDIF
+
+IF 行序 == 1
+	段 = %科技栏_4_标题()%
+	CALL 科技_格(段, 126)
+ELSEIF 行序 == 3
+	CALL 科技_格("编号", 5)
+	CALL 科技_格("纪念品", 24)
+	CALL 科技_格("状态", 14)
+	CALL 科技_格("操作", 83)
+ELSEIF 行序 >= 4 && 行序 <= 7
+	区划序 = 行序 - 3
+	号 = 科技栏_4_纪念品号(区划序)
+	CALL 科技_格(编号:(区划序 - 1), 5)
+	CALL 科技_钮格(纪念名:(区划序 - 1), 24, 区划序)
+	状态 = %科技栏_4_状态文(区划序)%
+	IF HAVE_GOODS_EXECUTED:号 <= 0
+		SETCOLOR カラー_选择不可
+	ELSEIF 科技栏_4_已设置(区划序)
+		SETCOLOR カラー_选择中
+	ELSE
+		RESETCOLOR
+	ENDIF
+	CALL 科技_格(状态, 14)
+	RESETCOLOR
+	CALL 科技_格(操作名:(区划序 - 1), 83)
+ELSEIF 行序 == 18
+	CALL 科技_格("　4 项一屏显示，无分页；建造物见「特殊建筑」栏", 126)
+ELSEIF 行序 >= 20 && 行序 <= 27
+	CALL 科技栏_4_详行(行序 - 20)
+ELSEIF 行序 == 28
+	CALL 科技_格("点名称进入原屏操作；返回后回到本栏", 126)
+ELSE
+	CALL 科技_格("", 126)
+ENDIF
+RETURN 1
+
+@科技栏_4_详行(序)
+#DIM 序
+#DIM 区划序
+#DIM 号
+#DIMS 段
+#DIMS CONST 纪念名 = "磔刑像", "肉便器", "性奴隶", "触手房间"
+
+IF 科技栏_4_选中 < 1 || 科技栏_4_选中 > 4
+	IF 序 == 0
+		CALL 科技_格("（未选择项目）", 126)
+	ELSE
+		CALL 科技_格("", 126)
+	ENDIF
+	RETURN 1
+ENDIF
+区划序 = 科技栏_4_选中
+号 = 科技栏_4_纪念品号(区划序)
+IF 序 == 0
+	段 = %科技_接("选中：", 纪念名:(区划序 - 1))%
+	CALL 科技_格(段, 126)
+ELSEIF 序 == 1
+	段 = %科技_接("纪念品持有：", TOSTR(HAVE_GOODS_EXECUTED:号))%
+	CALL 科技_格(段, 126)
+ELSEIF 序 == 2
+	段 = %科技栏_4_状态文(区划序)%
+	段 = %科技_接("状态：", 段)%
+	CALL 科技_格(段, 126)
+ELSEIF 序 == 3
+	CALL 科技_格("操作：在原屏逐个加工元设置/撤去", 126)
+ELSE
+	CALL 科技_格("", 126)
+ENDIF
+RETURN 1
+
+@科技栏_4_点(势力, 结果)
+#DIM 势力
+#DIM 结果
+;内嵌二级：本条目不画新页，只在同区域换层
+IF 科技栏_层 > 0
+	CALL 科技栏_4_二级点(势力, 结果)
+	RETURN 1
+ENDIF
+IF 结果 < 1 || 结果 > 4
+	RETURN 1
+ENDIF
+科技栏_4_选中 = 结果
+科技栏_上级项 = 结果
+科技栏_二级页 = 0
+科技栏_层 = 1
+RETURN 1
+
+;-------------------------------------------------
+;二级：加工元列表（01~04 共用，同屏替换）
+;-------------------------------------------------
+@科技栏_4_二级数(纪念号)
+#FUNCTION
+#DIM 纪念号
+#DIM 加工元
+#DIM 数
+数 = 0
+FOR 加工元, 0, 999
+	IF TYPE_GOODS_EXECUTED:加工元:纪念号:0 >= 1 || TYPE_GOODS_EXECUTED:加工元:纪念号:1 >= 1
+		数 ++
+	ENDIF
+NEXT
+RETURNF 数
+
+@科技栏_4_二级第(序, 纪念号)
+#FUNCTION
+#DIM 序
+#DIM 纪念号
+#DIM 加工元
+#DIM 计
+计 = 0
+FOR 加工元, 0, 999
+	IF TYPE_GOODS_EXECUTED:加工元:纪念号:0 >= 1 || TYPE_GOODS_EXECUTED:加工元:纪念号:1 >= 1
+		IF 计 == 序
+			RETURNF 加工元
+		ENDIF
+		计 ++
+	ENDIF
+NEXT
+RETURNF -1
+
+@科技栏_4_加工状态(加工元, 纪念号)
+#FUNCTION
+#DIM 加工元
+#DIM 纪念号
+IF TYPE_GOODS_EXECUTED:加工元:纪念号:0 == 2 || TYPE_GOODS_EXECUTED:加工元:纪念号:1 == 2
+	RETURNF 2
+ELSEIF TYPE_GOODS_EXECUTED:加工元:纪念号:0 == 1 || TYPE_GOODS_EXECUTED:加工元:纪念号:1 == 1
+	RETURNF 1
+ENDIF
+RETURNF 0
+
+@科技栏_4_二级画(势力, 行序)
+#DIM 势力
+#DIM 行序
+#DIM 纪念号
+#DIM 数
+#DIM 总页
+#DIM 序
+#DIM 加工元
+#DIM 状
+#DIMS 段
+#DIMS CONST 纪念名 = "磔刑像", "肉便器", "性奴隶", "触手房间"
+#DIMS CONST 箭头 = " > "
+#DIMS CONST 共前 = "共 "
+#DIMS CONST 共后 = " 个对象"
+
+纪念号 = 科技栏_4_纪念品号(科技栏_上级项)
+数 = 科技栏_4_二级数(纪念号)
+总页 = (数 + 12) / 13
+SIF 总页 < 1
+	总页 = 1
+
+IF 行序 == 1
+	CALL 科技_钮左("[特殊区划]", 科技_按钮_返回, 14)
+	段 = %科技_接(箭头, 纪念名:(科技栏_上级项 - 1))%
+	CALL 科技_格(段, 112)
+ELSEIF 行序 == 3
+	CALL 科技_格("编号", 6)
+	CALL 科技_格("对象", 56)
+	CALL 科技_格("状态", 16)
+	CALL 科技_格("操作", 48)
+ELSEIF 行序 >= 4 && 行序 <= 16
+	序 = 科技栏_二级页 * 13 + (行序 - 4)
+	IF 序 >= 数
+		CALL 科技_格("", 126)
+	ELSE
+		加工元 = 科技栏_4_二级第(序, 纪念号)
+		段 = %TOSTR(加工元 + 1)%
+		CALL 科技_格(段, 6)
+		CALL 科技_钮格(NAME_AFTER_GOODS_EXECUTED:加工元:纪念号, 56, 20000 + 加工元)
+		状 = 科技栏_4_加工状态(加工元, 纪念号)
+		IF 状 == 2
+			CALL 科技_格("使用中", 16)
+			CALL 科技_格("点名字撤去", 48)
+		ELSEIF 状 == 1
+			CALL 科技_格("可设置", 16)
+			CALL 科技_格("点名字设置", 48)
+		ELSE
+			CALL 科技_格("不能使用", 16)
+			CALL 科技_格("", 48)
+		ENDIF
+	ENDIF
+ELSEIF 行序 == 18
+	CALL 科技_格("", 40)
+	段 = %TOSTR(科技栏_二级页 + 1) + "/" + TOSTR(总页)%
+	CALL 科技_格(段, 20)
+	CALL 科技_钮左("[上页]", 6101, 8)
+	CALL 科技_钮左("[下页]", 6102, 8)
+ELSEIF 行序 == 20
+	段 = %科技_接(科技_接(共前, TOSTR(数)), 共后)%
+	CALL 科技_格(段, 126)
+ELSEIF 行序 == 21
+	CALL 科技_格("点名字＝设置/撤去；「不能使用」的条目不可点。", 126)
+ELSE
+	CALL 科技_格("", 126)
+ENDIF
+RETURN 1
+
+@科技栏_4_二级点(势力, 结果)
+#DIM 势力
+#DIM 结果
+#DIM 纪念号
+#DIM 数
+#DIM 总页
+#DIM 加工元
+纪念号 = 科技栏_4_纪念品号(科技栏_上级项)
+数 = 科技栏_4_二级数(纪念号)
+IF 结果 == 6101
+	SIF 科技栏_二级页 > 0
+		科技栏_二级页 --
+	RETURN 1
+ELSEIF 结果 == 6102
+	总页 = (数 + 12) / 13
+	SIF 科技栏_二级页 < 总页 - 1
+		科技栏_二级页 ++
+	RETURN 1
+ELSEIF 结果 >= 20000 && 结果 < 21000
+	加工元 = 结果 - 20000
+	IF TYPE_GOODS_EXECUTED:加工元:纪念号:0 == 1
+		TYPE_GOODS_EXECUTED:加工元:纪念号:0 = 2
+	ELSEIF TYPE_GOODS_EXECUTED:加工元:纪念号:1 == 1
+		TYPE_GOODS_EXECUTED:加工元:纪念号:1 = 2
+	ELSEIF TYPE_GOODS_EXECUTED:加工元:纪念号:0 == 2
+		TYPE_GOODS_EXECUTED:加工元:纪念号:0 = 1
+	ELSEIF TYPE_GOODS_EXECUTED:加工元:纪念号:1 == 2
+		TYPE_GOODS_EXECUTED:加工元:纪念号:1 = 1
+	ENDIF
+	RETURN 1
+ENDIF
+RETURN 1

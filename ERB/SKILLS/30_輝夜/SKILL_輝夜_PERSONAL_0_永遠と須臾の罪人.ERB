@@ -1,0 +1,99 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_30_PERSONAL_0_EXIST
+RETURN 1
+
+@SKILL_30_PERSONAL_0_NAME
+RESULTS = 永远与须臾的罪人
+
+;レベルは1-5まで
+@SKILL_30_PERSONAL_0_LEVEL
+RETURN 5
+
+;对象选择
+@SKILL_30_PERSONAL_0_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+;自部队对象
+RETURN 1
+
+;发动判定
+@SKILL_30_PERSONAL_0_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;效果をここに记述
+@SKILL_30_PERSONAL_0_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML 在，距离现在的百兆年后
+PRINTFORML 全宇宙的恒星将会停止行动，宇宙，将会迎来黑暗时代
+PRINTFORML 然后，又是三涧年
+PRINTFORML 质子崩坏发生，宇宙中存在的所有物全部毁减
+CALL COLOR_PRINTL("「即使如此，宇宙也不会毁灭」", カラー_黄)
+PRINTFORML 剩下的蓬莱人将会在22个无量大数年中，度过所谓的永远
+PRINTFORML 这是永远的罪孽，那么须臾呢？
+PRINTFORML 须臾，相对于永远，便是一瞬的时间
+PRINTFORML 集合了须臾的时间也是在时间中流动，人类们却完全无法感知。
+PRINTFORML 利用这时间就能弄出复数不同的历史来。
+PRINTFORML 也就是，对无限未来的观测
+PRINTFORML 这就是妾身，永远与须臾的罪人
+PRINTFORML 知晓了这一切的你，如何敢在这一宇宙，与妾身开战呢？
+CALL COLOR_PRINTL("「此为，视宇宙之死的不死罪人！」", カラー_黄)
+BATTLE_RATE_GRD:发动侧 += 100
+FOR LOCAL, 0, BATTLE_COMMANDER_NUM:发动侧
+	IF LOCAL != 发动番号
+		CALL BATTLE_KNOCKOUT(发动侧, LOCAL)
+	ENDIF
+NEXT
+FOR LOCAL, 0, BATTLE_COMMANDER_NUM:对象侧
+	CALL BATTLE_KNOCKOUT(对象侧, LOCAL)
+NEXT
+@SKILL_30_PERSONAL_0_EXPLANATION
+RESULTS = 技能发动时，我方部队受到的伤害压倒性减少，除自身外双方其他士官无法战斗。
+
+@SKILL_30_PERSONAL_0_NO_LEARN_INIT
+@SKILL_30_PERSONAL_0_CANT_LEARN_FROM_SHOP
+@SKILL_30_PERSONAL_0_CANT_TELL
+
+
+@SKILL_30_PERSONAL_0_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 100

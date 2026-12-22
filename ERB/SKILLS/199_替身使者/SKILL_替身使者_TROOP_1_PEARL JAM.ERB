@@ -1,0 +1,81 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_199_TROOP_1_EXIST
+RETURN 1
+
+@SKILL_199_TROOP_1_NAME
+RESULTS = 珍珠果酱
+
+;レベルは1-5まで
+@SKILL_199_TROOP_1_LEVEL
+RETURN 5
+
+;对象选择
+@SKILL_199_TROOP_1_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动判定
+@SKILL_199_TROOP_1_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;效果をここに记述
+@SKILL_199_TROOP_1_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORMW 期待您再度光临，Grazie（谢谢）
+IF 发动部队 >= 0
+    UNIT_TIRED_COUNT:发动势力:发动部队 = MAX(UNIT_TIRED_COUNT:发动势力:发动部队 - BATTLE_料理:发动侧:发动番号 / 20, 0)
+ENDIF
+TIMES BATTLE_ATK:发动侧, 1.1
+TIMES BATTLE_DEF:发动侧, 1.1
+
+@SKILL_199_TROOP_1_EXPLANATION
+RESULTS = 根据料理能力减少我方部队疲劳，并增加部队攻击防御
+
+
+@SKILL_199_TROOP_1_CANT_TELL
+
+@SKILL_199_TROOP_1_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 300

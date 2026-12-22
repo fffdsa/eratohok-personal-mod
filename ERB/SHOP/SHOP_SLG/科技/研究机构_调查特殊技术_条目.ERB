@@ -1,0 +1,418 @@
+﻿;-------------------------------------------------
+;特殊技术（SP_TECH_DEF）的说明、前提与效果函数
+;表定义见 特殊技术_定义.ERH
+;由 @Colonial_Office_university_RESEARCH_SP_TECH 调用
+;-------------------------------------------------
+
+;序号 → 表行：1..5 原样，51 → 6，52 → 7
+@SP技术_表行(序号)
+#FUNCTION
+#DIM 序号
+IF 序号 <= 5
+	RETURNF 序号
+ENDIF
+RETURNF 序号 - 45
+
+@SP技术_成本(序号, 是外人)
+#FUNCTION
+#DIM 序号
+#DIM 是外人
+#DIM 行
+行 = SP技术_表行(序号)
+IF 是外人
+	RETURNF SP_TECH_DEF_成本_外来人:行
+ENDIF
+RETURNF SP_TECH_DEF_成本_通常:行
+
+;前提是否成立（1..5 用；51/52 的专有条件在详情/分派里判）
+@SP技术_前提成立(序号)
+#FUNCTION
+#DIM 序号
+#DIM 行
+#DIM 我
+行 = SP技术_表行(序号)
+我 = CFLAG:MASTER:所属
+SELECTCASE SP_TECH_DEF_前提类:行
+CASE 1
+	IF IS_RESEARCH_AGREEMENT_WITH_SP:我 == 1
+		RETURNF 1
+	ENDIF
+CASE 2
+	IF RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:我:4 == 1
+		RETURNF 1
+	ENDIF
+CASE 3
+	IF RESEARCH_UNIVERSITY_CAN_KNOWLEDGE_SP:我:6 == 1
+		RETURNF 1
+	ENDIF
+CASE 4
+	IF RESEARCH_UNIVERSITY_CAN_KNOWLEDGE_SP:我:4 == 1
+		RETURNF 1
+	ENDIF
+ENDSELECT
+RETURNF 0
+
+@SP技术_前提文(序号)
+#DIM 序号
+SELECTCASE 序号
+CASE 1
+	PRINTL 前提条件：与外来人的研究合作
+	;TranslatedMark 前提条件：外来人との研究提携
+CASE 2, 3
+	PRINTL 前提条件：调查触手势力
+	;TranslatedMark 前提条件：触手势力の调查
+CASE 4
+	PRINTL 前提条件：研究特殊技术「触手・戴森炮」
+	;TranslatedMark 前提条件：特殊技术「テンタクル・ダイソン炮」の研究
+CASE 5
+	PRINTL 前提条件：研究特殊技术「精子发电站」
+	;TranslatedMark 前提条件：特殊技术「精子力发电」の研究
+ENDSELECT
+RETURN
+
+;-------------------------------------------------
+;说明（标题 + 效果描述），文案与原屏一致
+;-------------------------------------------------
+@SP技术_说明(序号)
+#DIM 序号
+SELECTCASE 序号
+CASE 1
+	PRINTL 「精子发电站」
+	;TranslatedMark 「精子力发电」
+	PRINTL 说明：让生长着特殊阴茎的角色进行自家发电
+	;TranslatedMark 说明：特殊なペニスを生やした对象を自家发电させ
+	PRINTL 　　将活塞运动和射精时的动能转化为电能
+	;TranslatedMark ピストン运动と射精の运动エネルギーを电力に变换する
+	;PRINTL 吐槽：货真价实用爱发电
+	PRINTL 效果：从纪念品中提取国库资金和特殊资源「高浓度精力」
+	;TranslatedMark 效果：记念品から国库资金と特殊资源「高浓度精力」を抽出できるようになる
+	PRINTL 原型：原子能发电和钚制造
+CASE 2
+	PRINTL 「触手・信标」
+	;TranslatedMark 「テンタクル・ビーコン」
+	PRINTL 说明：释放出可以诱导触手的特殊妖力波，可以引导触手移动
+	;TranslatedMark 说明：触手を诱导する特殊な妖力波を放出し、触手を从える
+	;PRINTL 吐槽：阿克图洛斯·蒙斯克：这个我熟
+	PRINTL 效果：让触手势力成为自己势力的傀儡国
+	;TranslatedMark 效果：触手势力が自势力の傀儡国となる
+	PRINTL 　　从纪念品中提取特殊资源「触手能量」
+	;TranslatedMark 记念品から特殊资源「触手エネルギー」を抽出できるようになる
+	PRINTL 原型：群星(Stellaris)的著名mod更多巨构(Gigastructural Engineering & More)中的巨构：灵能信标
+CASE 3
+	PRINTL 「触手・戴森炮」
+	;TranslatedMark 「テンタクル・ダイソン炮」
+	PRINTL 说明：将触手能量注入被戴森球包裹的触手块中，使其迅速繁殖
+	;TranslatedMark 说明：ダイソン球に包まれた触手の块に触手エネルギーを注入して急速に繁殖させ
+	PRINTL 　　　利用其反作用力，通过隙间向对象投射大量触手
+	;TranslatedMark その反动を利用して、スキマを介し对象に大量の触手を送り込む
+	PRINTL 效果：选择要用触手凌辱的他国士官，让其两回合行动不能。消耗触手能量。
+	;TranslatedMark 效果：选择した他国の士官を触手で陵辱し、行动不能2ターンを付与する。触手エネルギーを消费。
+	PRINTL 原型：群星(Stellaris)的著名mod更多巨构(Gigastructural Engineering & More)中的巨构：尼克尔·戴森炮
+CASE 4
+	PRINTL 「类星触陨」
+	;TranslatedMark 「Quasi-stellar Tentacle Obliterator」
+	PRINTL 说明：以体腔内注入生命之素的生物为核心，将幻想乡中的触手聚集到一处。
+	;TranslatedMark 说明：体腔に生命の素を入れた生体をコアに、幻想乡中の触手を1个所に集め
+	PRINTL 　　　由恒星状触手块所产生的巨大能量聚集到一点上，作为绝顶光线发射
+	;TranslatedMark 恒星状になった触手の块から生み出される膨大なエネルギーを1点に集中させ、绝顶光线として发射する
+	PRINTL 　　　为了防止因为受精导致触手失控，作为核心的生物必须未经历初潮或者遗精
+	;TranslatedMark 受精による触手の暴走を防ぐため、コアとなる生体は初潮や精通がまだでなければならない
+	PRINTL 效果：整合触手势力
+	;TranslatedMark 效果：触手势力を统合する
+	PRINTL 　　　可以通过设置纪念品和生命之素的状态下消耗触手能量，提高填充率
+	;TranslatedMark 记念品と生命の素を设置した状态で触手エネルギーを消费して、充填率を上升させる
+	PRINTL (充填率30％)摧毁敌国的部队，被卷入的士官被赋予行动不能状态5回合
+	;TranslatedMark (充填率30％)敌国の部队を破坏する。卷き込まれた士官に行动不能5ターンを付与する。
+	PRINT (充填率100％)可以攻击敌国的城市。
+	;TranslatedMark (充填率100％)敌国の都市を攻击する。
+	SETCOLOR カラー_警告
+	PRINTL 幻想乡会团结一致与你对抗！
+	;TranslatedMark 幻想乡は一致团结してあなたに立ち向かうだろう！
+	RESETCOLOR
+	PRINTL 原型：群星(Stellaris)的著名mod更多巨构(Gigastructural Engineering & More)中的巨构：类星天陨
+	PRINTL 　　　在银心中制造的一种巨型武器，可以直接湮灭恒星系。一旦建造完成全银河会自行结盟为“泛银河防御同盟”
+CASE 5
+	PRINTL 「矩阵奸脑」
+	;TranslatedMark 「マトリョーシ奸ブレイン」
+	PRINTL 说明：将生命之素插入生物的体腔中，向已经分化成胎儿的生命之素中注入高浓度精力，使生殖细胞高速增殖
+	;TranslatedMark 说明：生体の体腔に生命の素を插入し、胎儿に变化させた生命の素に高浓度精力を注入することで
+	PRINTL 　　　然后将他们作为生物计算机，来进行多层次的运算
+	;TranslatedMark 高速で生殖细胞を增殖させ、これらをもって生体コンピューターとし、多层的に演算を行う
+	PRINTL 　　　为了防止因为生成受精卵而导致失控，作为核心的生物体必须未经历初潮
+	;TranslatedMark 受精卵の生成による暴走を防ぐため、コアとなる生体は初潮や精通がまだでなければならない
+	PRINTL 效果：通过设置纪念品与生命之素，可以消耗高浓度精力，来获得大量的研究点数
+	;TranslatedMark 效果：记念品と生命の素を设置した状态で高浓度精力を消费して、大量の研究ポイントを得る
+	SETCOLOR カラー_警告
+	PRINTL 幻想乡不会给践踏生命尊严的你好脸色吧…
+	;TranslatedMark 幻想乡は生命の尊厳を踏みにじるあなたに良い颜をしないだろう…
+	RESETCOLOR
+	PRINTL 原型：群星(Stellaris)的著名mod更多巨构(Gigastructural Engineering & More)中的巨构：恒星套娃脑
+CASE 51
+	PRINTL 「与外部世界通信」
+	;TranslatedMark 「外の世界と交信する」
+	PRINTL 说明：利用已经变得顺从的博丽大结界的管理者，或许可以通过削弱博丽大结界的效果
+	;TranslatedMark 说明：从顺になった博丽大结界の管理者たちを利用して、博丽大结界の效力を一时的に弱める
+	PRINTL 　　　来获取外部世界的信息，从而增加我们的国力
+	;TranslatedMark 外の世界の情报を得ることで国力を增强させることができるかもしれない
+	PRINTL 效果：不尝试一下怎么知道会有什么效果呢
+	;TranslatedMark 效果：やってみなければ分からない
+	SETCOLOR カラー_警告
+	PRINTL 危险的尝试…
+	;TranslatedMark 危险な试みだ…
+	RESETCOLOR
+CASE 52
+	PRINTL 「进行妖力研究」
+	;TranslatedMark 「妖力研究を实施する」
+	PRINTL 说明：「妖术」的本质究竟是什么？
+	;TranslatedMark 说明：「妖术」の本质とは何なのか
+	PRINTL 　　　或许应该准备「实验体」来尝试进行一下实验
+	;TranslatedMark 「实验体」を用意して实验を行ってみることにしよう
+	PRINTL 效果：不尝试一下怎么知道会有什么效果呢
+	;TranslatedMark 效果：やってみなければ分からない
+	SETCOLOR カラー_警告
+	PRINTL 危险的尝试…
+	;TranslatedMark 危险な试みだ…
+	RESETCOLOR
+ENDSELECT
+RETURN
+
+;-------------------------------------------------
+;详情尾部：完成/前提/点数/研究按钮
+;-------------------------------------------------
+@SP技术_详情(序号, 是外人)
+#DIM 序号
+#DIM 是外人
+#DIM 行
+#DIM 我
+#DIM 点
+#DIM 档
+IF 序号 <= 0
+	RETURN
+ENDIF
+CALL SP技术_说明(序号)
+行 = SP技术_表行(序号)
+我 = CFLAG:MASTER:所属
+点 = RESEARCH_UNIVERSITY_POINT:我
+
+IF 序号 <= 5
+	档 = SP_TECH_DEF_完成档:行
+	IF 档 > 0 && RESEARCH_UNIVERSITY_CAN_KNOWLEDGE_SP:我:档 > 0
+		PRINTL 研究完成
+		;TranslatedMark 研究济み
+	ELSEIF !SP技术_前提成立(序号)
+		CALL SP技术_前提文(序号)
+	ELSEIF 点 < SP技术_成本(序号, 是外人)
+		PRINTL 研究点数不足
+		;TranslatedMark 研究ポイント不足
+	ELSE
+		PRINTBUTTON "[研究]", 100 + 序号
+		;TranslatedMark [研究する]
+		PRINTL
+	ENDIF
+ELSEIF 序号 == 51
+	IF SP_COUNTRY_APPEARED:特殊势力_外来人 >= 1
+		PRINTL 外来人已经成功涌入了
+		;TranslatedMark 既に外来人が押し寄せてきている
+	ELSEIF !(TALENT:(NAME_TO_CHARA("灵梦")):隶属 >= 1 && TALENT:(NAME_TO_CHARA("紫")):隶属 >= 1 && TALENT:(NAME_TO_CHARA("蓝")):隶属 >= 1)
+		PRINTL 前提条件：「灵梦」「紫」「蓝」的隶属
+		;TranslatedMark 前提条件：「灵梦」「紫」「蓝」の隶属
+	ELSEIF 点 < SP技术_成本(序号, 是外人)
+		PRINTL 研究点数不足
+		;TranslatedMark 研究ポイント不足
+	ELSE
+		PRINTBUTTON "[研究]", 151
+		;TranslatedMark [研究する]
+		PRINTL
+	ENDIF
+ELSEIF 序号 == 52
+	IF SP_COUNTRY_APPEARED:特殊势力_触手 >= 1
+		PRINTL 触手已经出现了
+		;TranslatedMark 既に触手が押し寄せてきている
+	ELSEIF !(HAVE_GOODS_EXECUTED:6 >= 5 && ABL:MASTER:妖术 >= 60)
+		PRINTL 前提条件：玩家的妖术技能大于60且拥有纪念品「触手地狱」5个以上
+		;TranslatedMark 前提条件：プレイヤーの妖术60以上かつ记念品「触手地狱」5个以上
+	ELSEIF 点 < SP技术_成本(序号, 是外人)
+		PRINTL 研究点数不足
+		;TranslatedMark 研究ポイント不足
+	ELSE
+		PRINTBUTTON "[研究]", 152
+		;TranslatedMark [研究する]
+		PRINTL
+	ENDIF
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;效果函数（统一 3 参，未用参数保留以支持 CALLFORM 分发）
+;-------------------------------------------------
+@SP技术效果_精子发电站(连邦ナンバー, 连邦主导国, 外交对象)
+#DIM 连邦ナンバー
+#DIM 连邦主导国
+#DIM 外交对象
+PRINTL 「精子发电站」研究完成、可以在特殊区划中进行建造
+;TranslatedMark 「精子力发电」を研究し、特殊区画に建造しました
+PRINTW 可以利用「射精地狱」来使士官堕落了
+;TranslatedMark 「射精地狱」に堕とした士官を利用できるようになりました
+RETURN
+
+@SP技术效果_触手信标(连邦ナンバー, 连邦主导国, 外交对象)
+#DIM 连邦ナンバー
+#DIM 连邦主导国
+#DIM 外交对象
+#DIM 连邦构成国, MAX_COUNTRY
+#DIM 联
+#DIM 国
+
+FOR 联, 0, MAX_COUNTRY
+	IF TREATY_UNI_COUNTRY:连邦ナンバー:联:1 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:联:1) = 1
+	ELSEIF TREATY_UNI_COUNTRY:连邦ナンバー:联:0 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:联:0) = 1
+	ENDIF
+NEXT
+
+PRINTL 「触手・信标」研究完成、可以在特殊区划中进行建造
+;TranslatedMark 「テンタクル・ビーコン」を研究し、特殊区画に建造しました
+PRINTW 可以利用「触手地狱」来使士官堕落了
+;TranslatedMark 「触手地狱」に堕とした士官を利用できるようになりました
+PRINTL
+PRINTFORML 触手・信标成功引导触手们跟随你了
+;TranslatedMark テンタクル・ビーコンを使って触手达を从えることに成功しました
+;触手势力が现存していないときは傀儡国にできない
+IF IS_COUNTRY(外交对象)
+	IF VASSAL_TYPE:(CFLAG:MASTER:所属) > 0
+		PRINTFORMW 触手势力成为了我国的傀儡国。
+		;TranslatedMark 触手势力は我が国の傀儡国となりました。
+		CALL INIT_ALLIANCE(外交对象, 连邦主导国, 9999)
+		FOR 联, 0, MAX_TREATY_P
+			IF IS_TREATY_P:(联) <=0
+				; 空きがあれば成立
+				; 缔结
+				TREATY_P_COUNTRY:(联):0:0 = 外交对象
+				TREATY_P_COUNTRY:(联):1:1 = (CFLAG:MASTER:所属)
+				IS_TREATY_P:(联) = 1
+
+				; 旧层 COUNTRY_Protectorate/_REFERENCE 不再直写：
+				; SET_VASSAL 末尾会做单国投影（Q-06 例外点）
+				; 关系マップは INVALIDATE で旧表から作り直されるので、
+				; ここは新字段だけ书く（キャッシュを直接触らない）
+				CALL SET_VASSAL(CFLAG:MASTER:所属, 外交对象, 4, -1)
+				CALL INVALIDATE_RELATION_CACHE
+			ENDIF
+			BREAK
+		NEXT
+	ELSE
+		PRINTFORMW 触手势力成为了我国的傀儡国。
+		;TranslatedMark 触手势力は我が国の傀儡国となりました。
+		;(从属国パッチ)对象势力が从属国を所有している场合、自势力の植民地に变更
+		IF IS_SUZERAIN(外交对象)
+			CALL INIT_Protectorate_Asset_Purchase(外交对象, CFLAG:MASTER:所属)
+		ENDIF
+		CALL INIT_Pupet(外交对象, (CFLAG:MASTER:所属))
+	ENDIF
+	IS_SP_COUNTRY_IN_UNION:连邦ナンバー:4 = 1
+	PRINTL
+	PRINTFORMW 对于这一事态，各势力都加强了警戒
+	;TranslatedMark この事态に各势力は强く警戒しています
+
+	FOR 国, 1, MAX_COUNTRY
+		SIF !IS_COUNTRY(国) || 国 == CFLAG:MASTER:所属 || 连邦构成国:国 == 1
+			CONTINUE
+		CALL CHANGE_RELATION_C_TO_C(国, CFLAG:MASTER:所属, -200, 300)
+		CALL SET_FAVOR(国, CFLAG:MASTER:所属, -3333)
+	NEXT
+ENDIF
+RETURN
+
+@SP技术效果_戴森炮(连邦ナンバー, 连邦主导国, 外交对象)
+#DIM 连邦ナンバー
+#DIM 连邦主导国
+#DIM 外交对象
+PRINTL 「触手・戴森炮」研究完成、可以在特殊区划中进行建造
+;TranslatedMark 「テンタクル・ダイソン炮」を研究し、特殊区画に建造しました
+PRINTW 通过消费「触手能量」，可以攻击敌国的士官
+;TranslatedMark 「触手エネルギー」を消费して敌国士官を攻击できるようになりました
+RETURN
+
+@SP技术效果_类星触陨(连邦ナンバー, 连邦主导国, 外交对象)
+#DIM 连邦ナンバー
+#DIM 连邦主导国
+#DIM 外交对象
+#DIM 连邦构成国, MAX_COUNTRY
+#DIM 联
+#DIM 国
+
+FOR 联, 0, MAX_COUNTRY
+	IF TREATY_UNI_COUNTRY:连邦ナンバー:联:1 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:联:1) = 1
+	ELSEIF TREATY_UNI_COUNTRY:连邦ナンバー:联:0 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:联:0) = 1
+	ENDIF
+NEXT
+
+PRINTFORML 触手・信标使幻想乡中的触手都聚集到了特殊区划中。
+;TranslatedMark テンタクル・ビーコンを使って幻想乡中の触手を特殊区画に集めました。
+;触手势力が现存していないときは统合できない
+IF IS_COUNTRY(外交对象)
+	PRINTFORMW 成功整合了触手势力。
+	;TranslatedMark 触手势力を统合しました。
+	CALL INIT_Protectorate_Integrate(外交对象, (CFLAG:MASTER:所属))
+	PRINTL
+	PRINTFORMW 对于这种异常事态，各势力都感到了强烈的危机感
+	;TranslatedMark この异常事态に各势力は强い危机感を觉えました
+
+	FOR 国, 1, MAX_COUNTRY
+		SIF !IS_COUNTRY(国) || 国 == CFLAG:MASTER:所属 || 连邦构成国:国 == 1
+			CONTINUE
+		CALL CHANGE_RELATION_C_TO_C(国, CFLAG:MASTER:所属, -300, 450)
+		CALL SET_FAVOR(国, CFLAG:MASTER:所属, -5000)
+	NEXT
+ENDIF
+
+PRINTL 将这些触手聚集到一起，「类星触陨」开始进行启动前的准备
+;TranslatedMark 集まった触手を一块にして、「Quasi-stellar Tentacle Obliterator」を起动する准备を整えました
+PRINTW 接下来只要准备「幼小的纪念品」和「生命之素」，使用「触手能量」进行填充！
+;TranslatedMark あとはコアとなる「幼い记念品」と「生命の素」を准备して「触手エネルギー」を充填するだけです！
+RETURN
+
+@SP技术效果_矩阵奸脑(连邦ナンバー, 连邦主导国, 外交对象)
+#DIM 连邦ナンバー
+#DIM 连邦主导国
+#DIM 外交对象
+PRINTL 「矩阵奸脑」研究完成，作为基础可以在特殊区划中进行建造了。
+;TranslatedMark 「マトリョーシ奸ブレイン」を研究し、その基础を特殊区画に建造しました
+PRINTW 接下来只要准备「幼小的纪念品」和「生命之素」，将「高浓度精力」注入进去！
+;TranslatedMark あとはコアとなる「幼い记念品」と「生命の素」を准备して「高浓度精力」を注入するだけです！
+RETURN
+
+@SP技术效果_外部通信(连邦ナンバー, 连邦主导国, 外交对象)
+#DIM 连邦ナンバー
+#DIM 连邦主导国
+#DIM 外交对象
+PRINTL 博丽的巫女已经准备好了，命令紫和她的式神开始削弱博丽大结界的效力…
+;TranslatedMark 博丽の巫女を用意し、紫とその式神に命じて博丽大结界の效力を弱めさせた…
+PRINTFORMW ……………………
+PRINTFORMW ……
+SIF SP_COUNTRY_RANK:特殊势力_外来人 <= 0
+	SP_COUNTRY_RANK:特殊势力_外来人 = 3
+CALL GAIRAI_RISE
+SIF RESULT == 0
+	PRINTW 但是什么也没有发生
+	;TranslatedMark しかし何も起こらなかった
+RETURN
+
+@SP技术效果_妖力研究(连邦ナンバー, 连邦主导国, 外交对象)
+#DIM 连邦ナンバー
+#DIM 连邦主导国
+#DIM 外交对象
+PRINTL 将「实验体」集中在一个地方，一点一点地注入妖力…
+;TranslatedMark 「实验体」を一个所に集め、少しずつ妖力を注いでいった…
+PRINTFORMW ……………………
+PRINTFORMW ……
+SIF SP_COUNTRY_RANK:特殊势力_触手 <= 0
+	SP_COUNTRY_RANK:特殊势力_触手 = 3
+CALL TENTACLE_RISE
+SIF RESULT == 0
+	PRINTW 但是什么也没有发生
+	;TranslatedMark しかし何も起こらなかった
+RETURN

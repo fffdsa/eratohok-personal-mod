@@ -1,0 +1,158 @@
+﻿;-----------------------------------
+;死亡之舞 (0 / Lv4 / ID=19)
+;效果：献祭自身1/7兵力，造成敌方1/7伤亡；信仰≥10时，伤亡+1000，每5级叠加250。
+;-----------------------------------
+@SKILL_0_MIRACLE_14_EXIST
+RETURN 1
+
+@SKILL_0_MIRACLE_14_NAME
+RESULTS = 死亡之舞
+
+@SKILL_0_MIRACLE_14_LEVEL
+RETURN 4
+
+@SKILL_0_MIRACLE_14_FROMWHO
+RETURN 3
+
+; AI 学习优先度
+@SKILL_0_MIRACLE_14_SELFLEARN(对象)
+#DIM 对象
+#DIM 技能ID = 19
+CALLFORM SKILL_0_MIRACLE_{技能ID}_LEVEL
+SIF ABL:对象:信仰 < FAITH_LEVEL:RESULT
+	RETURN 0
+LOCAL = RESULT * 20
+SIF ABL:对象:武斗 >= 70
+	LOCAL += 20
+SIF ABL:对象:武斗 + ABL:对象:防卫 + ABL:对象:知略 >= 210
+	LOCAL += 30
+SELECTCASE COUNTRY_AI_TYPE:(CFLAG:对象:所属)
+	CASE AI_好战
+		LOCAL += 20
+	CASE AI_蛮行
+		LOCAL += 30
+	CASE AI_内政, AI_外交
+		LOCAL -= 20
+ENDSELECT
+RETURN MAX(LOCAL, 0)
+
+;对象选择
+@SKILL_0_MIRACLE_14_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1
+
+;发动判定
+@SKILL_0_MIRACLE_14_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+#DIM 对象侧
+#DIM FIRST_LINE
+#DIMS ジャンル
+对象侧 = !发动侧
+
+IF CFLAG:发动者:1 == CFLAG:MASTER:1
+	CALL SKILL_0_MIRACLE_14_NAME
+	PRINTL 
+	FIRST_LINE = LINECOUNT
+	PRINTFORML %ANAME(发动者)%持有技能「%RESULTS%」,是否发动?
+	PRINTBUTTON " 0[是]", 0
+	PRINTL  
+	PRINTBUTTON " 1[否]", 1
+	PRINTL 
+	INPUT
+	CLEARLINE LINECOUNT - FIRST_LINE
+	SIF RESULT == 0
+		RETURN 1
+	RETURN 0
+ENDIF
+
+RETURN 1
+
+;效果をここに记述
+@SKILL_0_MIRACLE_14_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+#DIM 对象侧
+#DIMS ジャンル
+#DIM 自军兵力
+#DIM 敌军兵力
+#DIM 献祭
+#DIM 基础
+#DIM 额外
+#DIM 总伤害
+#DIM 信仰值
+#DIM 敌将
+对象侧 = !发动侧
+
+自军兵力 = GET_SOLDIER(发动势力, 发动部队)
+敌军兵力 = GET_SOLDIER(对象势力, 对象部队)
+
+IF 自军兵力 <= 0 || 敌军兵力 <= 0
+	RETURN 0
+ENDIF
+
+; 数值计算
+献祭 = MAX(自军兵力 / 7, 1)
+基础 = MAX(敌军兵力 / 7, 1)
+额外 = 0
+信仰值 = ABL:发动者:信仰
+SIF 信仰值 >= 10
+	额外 = 1000 + ((信仰值 - 5) / 10) * 250
+总伤害 = 基础 + 额外
+SIF 总伤害 > 敌军兵力
+	总伤害 = 敌军兵力
+
+; 获取敌方主将名
+敌将 = GET_UNIT_COMMANDER(对象势力, 对象部队, 0)
+
+; 战报输出
+SETCOLOR 107,142,35
+PRINTFORML 「嘘，随这旋律共舞吧。」
+PRINTFORML 「让一切痛苦，消散于这永恒的回旋。」
+RESETCOLOR
+PRINTFORML %ANAME(发动者)%的士兵带着笑意，于旋舞中交还了节奏。（献祭 {献祭} 兵力）
+
+IF 敌将 >= 0
+	PRINTFORML %ANAME(敌将)%的部队在迷离中翩然起舞，身姿渐渐褪色……（造成 {总伤害} 伤亡）
+ELSE
+	PRINTFORML 敌方部队在迷离中翩然起舞，身姿渐渐褪色……（造成 {总伤害} 伤亡）
+ENDIF
+
+; 扣除兵力（使用标准内置函数）
+CALL DECREASE_SOLDIER(发动势力, 发动部队, 献祭, 1)
+CALL DECREASE_SOLDIER(对象势力, 对象部队, 总伤害, 1)
+
+RETURN 1
+
+@SKILL_0_MIRACLE_14_REALINVOKE(发动者)
+#DIM 发动者
+RETURN 0
+
+@SKILL_0_MIRACLE_14_EXPLANATION
+RESULTS = 技能发动时，献祭小等兵力，造成敌方大量伤亡，效果随信仰的提升而增强。
+
+@SKILL_0_MIRACLE_14_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1000

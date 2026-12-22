@@ -1,0 +1,302 @@
+﻿@KOJO_DAILY_K134_NADENADE_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K134_NADENADE_RATE(对象)
+#DIM 对象
+RETURN 30
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K134_NADENADE_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:ドレミー_なでなでドレミー
+	RETURN 0
+
+;ネトラレミー中は起きない
+SIF KDVAR:对象:ドレミー_ネトラレミー > 0
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1) 
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K134_NADENADE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K134_NADENADE(对象)
+#DIM 对象
+
+PRINTFORML 
+PRINTFORMW 今天的工作终于结束了……
+;TranslatedMark ようやく今日の分の仕事が终わった……
+PRINTFORML 先吃晚饭还是先洗澡呢
+;TranslatedMark 一先ず夕食にしようか、それとも风吕にでもしようか
+PRINTFORML 一边烦恼一边走在走廊上，从会议室传来嘈杂的声音
+;TranslatedMark 悩みながら廊下を步いていると、会议室から騒がしい声が闻こえてくる
+CALL ASK_YN("窥看", "优先吃饭")
+IF RESULT == 0
+	PRINTFORMW 一进屋，包括%ANAME(对象)%在内的几个文官们就展开了激烈的讨论……
+	;TranslatedMark 部屋に入ると%ANAME(对象)%を含む数人の文官たちが激しい讨论を缲り広げていた……
+	;SHOW_IMAGE ai_k134_e4_1
+	CALL SHOW_IMAGE("ai_k134_e4_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORML 「这里应该立即举兵讨伐土匪！」
+	;TranslatedMark 「ここはただちに野盗讨伐の兵を挙げるべきであろうが！」
+	PRINTFORML 「怎么算也出不了一千兵！再这样下去的话就会被邻国偷袭！」
+	;TranslatedMark 「どう计算しても1千の兵しか出せんぞ！　それ以上出せば邻国に背后を突かれる！」
+	PRINTFORML 「现在击打邻国是优先事项吗……」
+	;TranslatedMark 「今は邻国を叩くのが优先事项かと……」
+	PRINTFORML 「不！现在应该努力打好富国强兵的基础！」
+	;TranslatedMark 「否！　今は富国强兵に努め基盘を固めるべきである！」
+	PRINTFORML 「所以因为在当今被土匪袭击周边村庄所带来的损失，想要富国强兵必须先剿匪！」
+	;TranslatedMark 「野盗により近边の村に损害が出始めている今、富国强兵には野盗讨伐だ！」
+	PRINTFORMW 「说什么！再放任邻国的话，会比现在更麻烦的！」
+	;TranslatedMark 「何を言う！　これ以上邻国を放置すれば今以上に厄介になるぞ！」
+	PRINTFORML 
+	PRINTFORML 话怎么也说不完，而且坐不稳，这样下去的话，会把聊天的气氛都讨论死的……
+	;TranslatedMark なかなか话が终わらないうえに座が暗い、このままじゃ死ぬまで讨论しそうな势いだ
+	PRINTFORMW 文官们终于发现了%ANAME(MASTER)%的存在，开始沉默……
+	;TranslatedMark ようやく文官たちが%ANAME(MASTER)%の存在に气付き黙り始める……
+	PRINTFORMW "困扰着剿匪计划的邻国的猛将……不能拉拢到我们势力里来吗？"
+	;TranslatedMark 『攻めることを悩ませる邻国の猛将……わが物にできないだろうか？』
+	PRINTFORML 不由得想起了邻国的猛将
+	;TranslatedMark ついつい邻国の猛将を脑里に浮かべた
+	PRINTFORMW 无论是让她为我效力，还是用手指玩弄那具身体都挺不错啊……
+	;TranslatedMark 配下にして动かせるのも良し、その体に食指をなぞらせても良い……
+	PRINTFORML 「%ANAME(MASTER)%在开玩笑吗？」
+	;TranslatedMark 「%ANAME(MASTER)%、ふざけているのですか？」
+	PRINTFORMW 「现在不是问你希望的地方……！」
+	;TranslatedMark 「今はあなたの希望を闻く场ではなく……！」
+	PRINTFORML 话题还有讨论的余地
+	;TranslatedMark 言叶は未だ讨论の余热を带びている
+	;SHOW_IMAGE ai_k134_e4_2
+	CALL SHOW_IMAGE("ai_k134_e4_2", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW %ANAME(MASTER)%从背后揉了%ANAME(对象)%的两肩
+	;TranslatedMark そうだなそうだなと宥めながら%ANAME(MASTER)%は后ろから、%ANAME(对象)%の两肩を揉んだ
+	PRINTFORMW 「！哈哈！」
+	;TranslatedMark 「！　はうっ！」
+	PRINTFORML 突然被揉肩而变的混乱的%ANAME(对象)%，%ANAME(MASTER)%在别处阐述了自己的战略
+	;TranslatedMark 急に肩を揉まれ混乱する%ANAME(对象)%、それを他所に%ANAME(MASTER)%は自分の战略を述べていく
+	PRINTFORML 
+	CALL ASK_YN("再揉揉肩膀", "停止揉肩")
+	IF RESULT == 0
+		IF RAND:10 == 0
+			PRINTFORMW 「啊～停下！」
+			;TranslatedMark 「もっ、もう！」
+			PRINTFORMW 停下揉着的手，%ANAME(对象)%马上挣脱了手
+			;TranslatedMark 揉んでいた手を止めると、すぐさま%ANAME(对象)%は手から离れる
+			PRINTFORMW 「各位，今天到此为止！解散！」
+			;TranslatedMark 「皆さん、今日はこれまでです！　解散ッ！」
+			PRINTFORMW 稍微有些激动的样子走出房间
+			;TranslatedMark 少し激した样子で部屋を出て行く%ANAME(对象)%
+			PRINTFORMW 
+			PRINTFORMW 「（啊，真是的！竟然在其他人面前这样做！害羞害羞！)」
+			;TranslatedMark 「(あーもう！　他の方々の前でーッ！　耻ずかしい耻ずかしい！)」
+			CALL COLOR_PRINTW("好感度上升了100", カラー_注意)
+			;TranslatedMark "好感度が 100上がった", カラー_注意
+			CFLAG:对象:好感度 += 100
+		ELSE
+			PRINTFORMW 「啊！嗯！哈哈！」
+			;TranslatedMark 「あっ！　んんっ！　はぁん！」
+			PRINTFORML 「那、那是！嗯，当然！」
+			;TranslatedMark 「そ、それは！　む、むろんっ！」
+			PRINTFORML 无法说出自己想说的话，想说的话也说不出口
+			;TranslatedMark 思うように声が出ず、言いたいことが言えない%ANAME(对象)%
+			PRINTFORML 看到这一幕的%ANAME(MASTER)%……
+			;TranslatedMark それを见て%ANAME(MASTER)%は……
+			CALL ASK_YN("摸摸头", "揉揉胸")
+			IF RESULT == 0
+				IF RAND:10 == 0
+					PRINTFORMW 「啊～停下！」
+					;TranslatedMark 「もっ、もう！」
+					PRINTFORMW 刚要抚摸她的头，手就被%ANAME(对象)%甩开
+					;TranslatedMark 头を抚でようとすると、%ANAME(对象)%に手を退けられ离れられた
+					PRINTFORMW 「各位，今天到此为止！解散！」
+					;TranslatedMark 「皆さん、今日はこれまでです！　解散ッ！」
+					PRINTFORMW 稍微有些激动的样子走出房间
+					;TranslatedMark 少し激した样子で部屋を出て行く%ANAME(对象)%
+					PRINTFORML 
+					PRINTFORMW 「（啊，真是的！竟然在其他人面前这样做！害羞害羞！)」
+					;TranslatedMark 「(あーもう！　他の方々の前でーッ！　耻ずかしい耻ずかしい！)」
+					CALL COLOR_PRINTW("好感度上升了200", カラー_注意)
+					;TranslatedMark "好感度が 200上がった", カラー_注意
+					CFLAG:对象:好感度 += 200
+				ELSE
+					PRINTFORMW 「哦，结束了……？」
+					;TranslatedMark 「お、终わった……？」
+					PRINTFORML 停止揉肩后，%ANAME(对象)%像是解放了似的，松了一口气
+					;TranslatedMark 肩を揉むのを止めると、%ANAME(对象)%は解放されたかのように安堵の息を漏らした
+					PRINTFORMW 取下了%ANAME(对象)%的帽子，一边说着可爱的话一边抚摸着头
+					;TranslatedMark そんな%ANAME(对象)%の帽子を取り、可爱がる言叶を并べながら头を抚でる
+					PRINTFORMW 「成……是、那样的、恶作剧是！」
+					;TranslatedMark 「なっ……そ、そういう、たたた戯れは！」
+					PRINTFORML 一边这样说着，一边抚摸着头，尾巴也被摆动着摸着，像动物一样的耳朵像是在抽动着
+					;TranslatedMark そう言いつつ头を抚でれば抚でる程、尻尾は振りまさわされ、动物のような耳をピコピコさせている
+					PRINTFORML 看到这一幕的%ANAME(MASTER)%……
+					;TranslatedMark それを见て%ANAME(MASTER)%は……
+					CALL ASK_YN("继续摸摸头", "不摸了")
+					IF RESULT == 0
+						IF RAND:10 == 0
+							PRINTFORMW 「啊～停下！」
+							;TranslatedMark 「もっ、もう！」					PRINTFORMW 想要再抚摸她的头，却被%ANAME(对象)%推开了手
+							;TranslatedMark 更に头を抚でようとすると、%ANAME(对象)%に手を退けられ离れられた
+							PRINTFORMW 「各位，今天到此为止！解散！」
+							;TranslatedMark 「皆さん、今日はこれまでです！　解散ッ！」
+							PRINTFORMW 稍微有些激动的样子走出房间
+							;TranslatedMark 少し激した样子で部屋を出て行く%ANAME(对象)%
+							PRINTFORML 
+							PRINTFORMW 「（啊，真是的！竟然在其他人面前这样做！害羞害羞！)」
+							;TranslatedMark 「(あーもう！　他の方々の前でーッ！　耻ずかしい耻ずかしい！)」
+							CALL COLOR_PRINTW("好感度上升了300", カラー_注意)
+							;TranslatedMark "好感度が 300上がった", カラー_注意
+							CFLAG:对象:好感度 += 300
+						ELSE
+							PRINTFORMW 「啊，嗯……啊，啊……呃，嗯……啊，啊啊……啊啊啊！」
+							;TranslatedMark 「あっ、んっ……あっ、ああっ……くっ、んっ……あ、あぁん……ひぁあっっ！」
+							PRINTFORML 稍微有点艳丽的声音开始出现，终于其他的文官开始移开视线……
+							;TranslatedMark 少し艳やかな声が出始め、いよいよ他の文官が目を逸らし始めた……
+							PRINTFORMW 无视%ANAME(对象)%的样子，一边说着更可爱的话一边抚摸着头
+							;TranslatedMark そんな%ANAME(对象)%の样子もおかまいなしに、更に可爱がる言叶を并べながら头を抚でる
+							PRINTFORMW 「啊……住手……嗯，啊……啊……已经放弃了……」
+							;TranslatedMark 「あっ……やめっ……んっ、ああっ……あっ……もうやめ……」
+							PRINTFORML 想起被周围的文官看到的事，用羞耻心脸红的%ANAME(对象)%
+							;TranslatedMark 周围の文官に见られている事を思いだし羞耻心で颜を赤らめる%ANAME(对象)%
+							PRINTFORML 看到这一幕的%ANAME(MASTER)%……
+							;TranslatedMark それを见て%ANAME(MASTER)%は……
+							CALL ASK_YN("摸到根本停不下来", "算了不摸了")
+							IF RESULT == 0
+								PRINTFORMW 「啊～停下！」
+								;TranslatedMark 「もっ、もう！」
+								PRINTFORMW 被推开抚摸着的手，%ANAME(对象)%马上挣脱了摸着头的手
+								;TranslatedMark 抚でていた手を払いのけられ、すぐさま%ANAME(对象)%は手から离れる
+								PRINTFORMW 「各位，今天到此为止！解散！」
+								;TranslatedMark 「皆さん、今日はこれまでです！　解散ッ！」
+								PRINTFORMW 不在意被拿走的帽子，稍微有些激动的样子走出房间
+								;TranslatedMark 取られた帽子を气にすることなく、少し激した样子で部屋を出て行く%ANAME(对象)%
+								PRINTFORML 
+								PRINTFORMW 「（啊，真是的！竟然在其他人面前这样做！害羞害羞！)」
+								;TranslatedMark 「(あーもう！　他の方々の前でーッ！　耻ずかしい耻ずかしい！)」
+								CALL COLOR_PRINTW("好感度上升了400", カラー_注意)
+								;TranslatedMark "好感度が 400上がった", カラー_注意
+								CFLAG:对象:好感度 += 400
+							ELSE
+								IF RAND:10 == 0
+									PRINTFORMW 「啊～停下！」
+									;TranslatedMark 「もっ、もう！」
+									PRINTFORMW 停下抚摸着的手，被%ANAME(对象)%推开了手
+									;TranslatedMark 抚でていた手を止めると、%ANAME(对象)%に手を退けられ离れられた
+									PRINTFORMW 「各位，今天到此为止！解散！」
+									;TranslatedMark 「皆さん、今日はこれまでです！　解散ッ！」
+									PRINTFORMW 不在意被拿走的帽子，稍微有些激动的样子走出房间
+									;TranslatedMark 取られた帽子を气にすることなく、少し激した样子で部屋を出て行く%ANAME(对象)%
+									PRINTFORML 
+									PRINTFORMW 「（啊，真是的！竟然在其他人面前这样做！害羞害羞！)」
+									;TranslatedMark 「(あーもう！　他の方々の前でーッ！　耻ずかしい耻ずかしい！)」
+									CALL COLOR_PRINTW("好感度上升了400", カラー_注意)
+									;TranslatedMark "好感度が 400上がった", カラー_注意
+									CFLAG:对象:好感度 += 400
+								ELSE
+									PRINTFORMW 「啊，算了……」
+									;TranslatedMark 「あっ、やめ……」
+									PRINTFORML 停下抚摸着的手，%ANAME(对象)%稍微露出不足的表情
+									;TranslatedMark 抚でていた手を止めると、%ANAME(对象)%は少し物足りなさそうな颜を少し见せる
+									PRINTFORMW 一边提出买通土匪来袭击邻国的提案，一边拍%ANAME(对象)%的双肩
+									;TranslatedMark 野盗に邻国を袭わせる提案をしつつ、%ANAME(对象)%の两肩をポンと叩く
+									PRINTFORMW 「……好吧，那我就用%ANAME(MASTER)%的想法吧」
+									;TranslatedMark 「……良いでしょう、では%ANAME(MASTER)%の考えを使わせて顶きましょうか」
+									PRINTFORMW 文官们对于突然的方案感到困惑，同时也答应了%ANAME(MASTER)%的方案……
+									;TranslatedMark 文官たちは突然の案に困惑しつつ%ANAME(MASTER)%の案を承诺した……
+									PRINTFORMW ・
+									PRINTFORMW ・
+									PRINTFORMW ・
+									PRINTFORMW 「（我挺喜欢刚才的抚摸的，能不能再摸摸我一下？）」
+									;TranslatedMark 「(私としたことが结构ハマっちゃったわね、また抚でてくれないかしら)」
+									CALL COLOR_PRINTW("好感度上升了800", カラー_注意)
+									;TranslatedMark "好感度が 800上がった", カラー_注意
+									CALL COLOR_PRINTW(@"%ANAME(对象)%政治上升了5", カラー_注意)
+									;TranslatedMark @"%ANAME(对象)%の政治が5上升しました", カラー_注意
+									CFLAG:对象:好感度 += 800
+									ABL:对象:政治 += 5
+								ENDIF
+							ENDIF
+						ENDIF
+					ELSE
+						PRINTFORMW 「啊～停下！」
+						;TranslatedMark 「もっ、もう！」
+						PRINTFORMW 停下抚摸着的手，%ANAME(对象)%马上就挣脱了正在抚摸的手
+						;TranslatedMark 抚でていた手を止めると、すぐさま%ANAME(对象)%は手から离れる
+						PRINTFORMW 「各位，今天到此为止！解散！」
+						;TranslatedMark 「皆さん、今日はこれまでです！　解散ッ！」
+						PRINTFORMW 不在意被拿走的帽子，稍微有些激动的样子走出房间
+						;TranslatedMark 取られた帽子を气にすることなく、少し激した样子で部屋を出て行く%ANAME(对象)%
+						PRINTFORML 
+						PRINTFORMW 「（啊，真是的！竟然在其他人面前这样做！害羞害羞！)」
+						;TranslatedMark 「(あーもう！　他の方々の前でーッ！　耻ずかしい耻ずかしい！)」
+						CALL COLOR_PRINTW("好感度上升了300", カラー_注意)
+						;TranslatedMark "好感度が 300上がった", カラー_注意
+						CFLAG:对象:好感度 += 300
+					ENDIF
+				ENDIF
+			ELSE
+				PRINTFORMW 「啊～停下！」
+				;TranslatedMark 「もっ、もう！」
+				PRINTFORMW 在揉胸的时候，被%ANAME(对象)%甩开了手
+				;TranslatedMark 胸を揉もうとすると、%ANAME(对象)%に手を退けられ离れられた
+				PRINTFORMW 「各位，今天到此为止！解散！」
+				;TranslatedMark 「皆さん、今日はこれまでです！　解散ッ！」
+				PRINTFORMW 稍微有些激动的样子走出房间
+				;TranslatedMark 少し激した样子で部屋を出て行く%ANAME(对象)%
+				PRINTFORML 
+				PRINTFORMW 「（啊，真是的！竟然在其他人面前这样做！害羞害羞！)」
+				;TranslatedMark 「(あーもう！　他の方々の前でーッ！　耻ずかしい耻ずかしい！)」
+				CALL COLOR_PRINTW("好感度上升了200", カラー_注意)
+				;TranslatedMark "好感度が 200上がった", カラー_注意
+				CFLAG:对象:好感度 += 200
+			ENDIF
+		ENDIF
+	ELSE
+		PRINTFORMW 「啊～停下！」
+		;TranslatedMark 「もっ、もう！」
+		PRINTFORMW 停下揉着的手，%ANAME(对象)%马上挣脱了手
+		;TranslatedMark 揉んでいた手を止めると、すぐさま%ANAME(对象)%は手から离れる
+		PRINTFORMW 「各位，今天到此为止！解散！」
+		;TranslatedMark 「皆さん、今日はこれまでです！　解散ッ！」
+		PRINTFORMW 稍微有些激动的样子走出房间
+		;TranslatedMark 少し激した样子で部屋を出て行く%ANAME(对象)%
+		PRINTFORML 
+		PRINTFORMW 「（啊，真是的！竟然在其他人面前这样做！害羞害羞！)」
+		;TranslatedMark 「(あーもう！　他の方々の前でーッ！　耻ずかしい耻ずかしい！)」
+		CALL COLOR_PRINTW("好感度上升了100", カラー_注意)
+		;TranslatedMark "好感度が 100上がった", カラー_注意
+		CFLAG:对象:好感度 += 100
+	ENDIF
+ELSE
+	PRINTFORMW 啊，加油啊，如果可以的话稍微减少工作的量
+	;TranslatedMark あー顽张ってくれー、あわよくば少し仕事の量を减らしてくれー
+	PRINTFORMW 今天的晚饭是什么呢，好想吃煮鱼啊
+	;TranslatedMark 今日の夕饭はなんだろうかなー、凄く煮鱼が食べたいなー
+	PRINTFORMW 嗯…但是想洗澡啊，可以在浴室里吃饭吗
+	;TranslatedMark あーでも风吕入りたいなー、お风吕でメシ食っても良いかなー
+	PRINTFORMW %ANAME(MASTER)%一边考虑着今后的计划一边回到了自己的房间……
+	;TranslatedMark %ANAME(MASTER)%は今后の予定を色々考えながら私室へ戻った……
+ENDIF
+KDVAR:对象:ドレミー_なでなでドレミー = 1
+
+RETURN 1

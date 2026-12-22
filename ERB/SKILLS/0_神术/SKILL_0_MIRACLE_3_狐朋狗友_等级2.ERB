@@ -1,0 +1,313 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_0_MIRACLE_3_EXIST
+RETURN 1
+@SKILL_0_MIRACLE_3_NAME
+RESULTS = 狐朋狗友
+;レベルは1-5まで
+@SKILL_0_MIRACLE_3_LEVEL
+RETURN 2
+@SKILL_0_MIRACLE_3_FROMWHO
+;0或不存在=通用 1=暴虐 2=诡术 3=腐朽 4=色欲
+RETURN 0
+@SKILL_0_MIRACLE_3_SELFLEARN(对象)
+;返回自学优先度
+#DIM 对象
+#DIM 优先度
+#DIM 技能ID = 3
+优先度 = 0
+;信仰等级要求
+CALLFORM SKILL_0_MIRACLE_{技能ID}_LEVEL
+SIF ABL:对象:信仰 < FAITH_LEVEL:RESULT
+	RETURN 0
+;神术等级加成
+优先度 += RESULT * 20
+;已有技能不可重复学习
+CALL FIND_GENERAL_SKILL(对象,"狐朋狗友")
+SIF RESULT
+	RETURN 0
+;资金越充裕越倾向（雇佣需花钱）
+SIF MONEY >= 10000
+	优先度 += 30
+SIF MONEY >= 30000
+	优先度 += 30
+SIF MONEY < 3000
+	优先度 -= 30
+;角色属性（雇佣价为我方平均三围的函数，自身弱时更贵，略降）
+SIF ABL:对象:武斗 + ABL:对象:防卫 + ABL:对象:知略 >= 210
+	优先度 += 10
+SIF ABL:对象:武斗 + ABL:对象:防卫 + ABL:对象:知略 <= 90
+	优先度 -= 10
+;角色是否主君（主君亲自上场时更愿花钱补强）
+SIF 对象 == GET_COUNTRY_BOSS(CFLAG:对象:1)
+	优先度 += 10
+;势力方针/倾向（扩张、好战更倾向临时增援）
+IF CFLAG:对象:所属 == CFLAG:MASTER:所属 ;暂时无用
+	SELECTCASE COUNTRY_POLICY:(CFLAG:对象:所属)
+		CASE 政策_经济
+			优先度 += 10
+		CASE 政策_征兵
+			优先度 += 20
+		CASE 政策_防卫
+			优先度 += 10
+		CASEELSE ;政策未定
+	ENDSELECT
+ELSE
+	SELECTCASE COUNTRY_AI_TYPE:(CFLAG:对象:所属)
+		CASE AI_通常
+			优先度 += 0
+		CASE AI_好战
+			优先度 += 20
+		CASE AI_防卫
+			优先度 += 10
+		CASE AI_外交
+			优先度 += 0
+		CASE AI_内政
+			优先度 += 0
+		CASE AI_蛮行
+			优先度 += 20
+		CASE AI_ホフゴブリン
+	ENDSELECT
+ENDIF
+;角色成长型（交涉/统率型更愿雇人）
+SELECTCASE TALENT:对象:300
+	CASE 0 ;万能 武防知政
+		优先度 += 10
+	CASE 1 ;知将 武防知
+		优先度 += 10
+	CASE 2 ;学士 政治 知略
+		优先度 += 10
+	CASE 3 ;两道 武防政
+		优先度 += 10
+	CASE 4 ; 武官 武防
+		优先度 += 0
+	CASE 5 ;军师 知略
+		优先度 += 10
+	CASE 6 ;文官 政治
+		优先度 += 10
+	CASE 7 ;芸能 歌唱
+		优先度 += 0
+	CASE 8 ;料理
+		优先度 += 0
+	CASE 9 ;天才
+		优先度 += 30
+ENDSELECT
+RETURN MAX(优先度,0)
+;对象选择
+@SKILL_0_MIRACLE_3_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 加和
+#DIM 角色
+;我方部队对象
+RETURN 1
+;发动判定
+@SKILL_0_MIRACLE_3_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM FIRST_LINE
+对象侧 = !发动侧
+SIF	发动部队 >= 0 && BATTLE_COMMANDER_NUM:发动侧 >= MAX_UNIT_COMMANDER
+	RETURN 0
+SIF	发动部队 < 0 && BATTLE_COMMANDER_NUM:发动侧 >= MAX_CITY_COMMANDER
+	RETURN 0
+;AI 与玩家均可发动
+IF CFLAG:发动者:1 == CFLAG:MASTER:1
+	CALL SKILL_0_MIRACLE_3_NAME
+	PRINTL 
+	FIRST_LINE = LINECOUNT
+	PRINTFORML %ANAME(发动者)%持有技能「%RESULTS%」,是否发动?
+	PRINTBUTTON " 0[是]", 0
+	PRINTL  
+	PRINTBUTTON " 1[否]", 1
+	PRINTL 
+	INPUT
+	CLEARLINE LINECOUNT - FIRST_LINE
+	SIF RESULT == 0
+		RETURN 1
+	RETURN 0
+ENDIF
+RETURN 1
+;效果をここに记述
+@SKILL_0_MIRACLE_3_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM FIRST_LINE
+#DIM 角色
+#DIM 角色番号
+#DIM 价格武斗
+#DIM 价格防卫
+#DIM 价格知略
+#DIM 价格妖术
+#DIM 价格,500
+#DIM 割引率
+对象侧 = !发动侧
+FOR LOCAL,0,(BATTLE_COMMANDER_NUM:发动侧),1
+	角色 = BATTLE_COMMANDER:发动侧:LOCAL
+	SIF 角色 == -1
+		CONTINUE
+	LOCAL:1 += ABL:角色:武斗
+	LOCAL:2+= ABL:角色:防卫
+	LOCAL:3 += ABL:角色:知略
+NEXT
+价格武斗 = MAX(100-(LOCAL:1)/(BATTLE_COMMANDER_NUM:发动侧)/2,20)
+价格防卫 = MAX(100-(LOCAL:2)/(BATTLE_COMMANDER_NUM:发动侧)/2,20)
+价格知略 = MAX(100-(LOCAL:3)/(BATTLE_COMMANDER_NUM:发动侧)/2,20)
+价格妖术 = 50
+; 信仰 >=10 起，每5级一档，每档折扣0.05；10~14级即第1档 ×0.95
+IF ABL:发动者:信仰 >= 10
+	LOCAL:20 = (ABL:发动者:信仰 - 10) / 5 + 1
+	LOCAL:21 = 100 - LOCAL:20 * 5
+	SIF LOCAL:21 < 0
+		LOCAL:21 = 0
+	割引率 = LOCAL:21
+	价格武斗 = 价格武斗 * 割引率 / 100
+	价格防卫 = 价格防卫 * 割引率 / 100
+	价格知略 = 价格知略 * 割引率 / 100
+	价格妖术 = 价格妖术 * 割引率 / 100
+ENDIF
+FIRST_LINE = LINECOUNT
+; ---- AI 分支：不花钱、50%概率成功、不加好感/从属/依存 ----
+IF CFLAG:发动者:1 != CFLAG:MASTER:1
+	LOCAL:10 = -1
+	LOCAL:11 = 0
+	FOR LOCAL, 0, VARSIZE("SCOUT_CANDIDATES")
+		LOCAL:1 = ID_TO_CHARA(SCOUT_CANDIDATES:LOCAL)
+		IF LOCAL:1 == -1
+			CONTINUE
+		ENDIF
+		IF CFLAG:(LOCAL:1):特殊状态 != 特殊状态_放浪
+			SCOUT_CANDIDATES:(LOCAL) = 0
+			CONTINUE
+		ENDIF
+		价格:LOCAL = (ABL:(LOCAL:1):武斗*价格武斗) + (ABL:(LOCAL:1):防卫*价格防卫) + (ABL:(LOCAL:1):知略*价格知略) + (ABL:(LOCAL:1):妖术*价格妖术)
+		; AI不花钱，但为保持原选择逻辑仍记录最便宜者
+		IF LOCAL:10 == -1 || 价格:LOCAL < LOCAL:11
+			LOCAL:10 = LOCAL
+			LOCAL:11 = 价格:LOCAL
+		ENDIF
+	NEXT
+	SIF LOCAL:10 == -1
+		RETURN 0
+	角色番号 = LOCAL:10
+	角色 = ID_TO_CHARA(SCOUT_CANDIDATES:角色番号)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	; AI发动不花钱，50%概率成功
+	IF RAND:2 == 0
+		PRINTFORML %ANAME(角色)%将在本回合作为友军参战
+		PRINTL
+		CALL BATTLE_ADD_MOB(发动侧, 发动部队 >= 0, ANAME(角色),ABL:角色:武斗,ABL:角色:防卫,ABL:角色:知略,ABL:角色:政治, ABL:角色:妖术, ABL:角色:料理, ABL:角色:歌唱)
+		RETURN 1
+	ELSE
+		PRINTFORML %ANAME(角色)%没有响应……
+		RETURN 0
+	ENDIF
+ENDIF
+; ---- 玩家交互分支（原逻辑）----
+PRINTFORML --请选择你要雇佣的士官--
+FOR LOCAL, 0, VARSIZE("SCOUT_CANDIDATES")
+	LOCAL:1 = ID_TO_CHARA(SCOUT_CANDIDATES:LOCAL)
+	IF LOCAL:1 == -1
+		CONTINUE
+	ENDIF
+	IF CFLAG:(LOCAL:1):特殊状态 != 特殊状态_放浪
+		SCOUT_CANDIDATES:(LOCAL) = 0
+		CONTINUE
+	ENDIF
+	价格:LOCAL = (ABL:(LOCAL:1):武斗*价格武斗) + (ABL:(LOCAL:1):防卫*价格防卫) + (ABL:(LOCAL:1):知略*价格知略) + (ABL:(LOCAL:1):妖术*价格妖术)
+	IF MONEY < 价格:LOCAL
+		SETCOLOR 128,138,135
+		PRINTFORM @"[%ANAME(LOCAL:1), MAX_CHARANAME_LENGTH, LEFT%]"
+		RESETCOLOR
+	ELSE
+		PRINTBUTTON @"[%姓名_显示(LOCAL:1), MAX_CHARANAME_LENGTH, LEFT%]", LOCAL
+	ENDIF
+	PRINTPLAIN   
+	PRINTFORM   金:{价格:LOCAL}
+	PRINT   武:
+	CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(LOCAL:1):武斗)
+	PRINTFORM {ABL:(LOCAL:1):武斗, 3, LEFT}
+	PRINT  防:
+	CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(LOCAL:1):防卫)
+	PRINTFORM {ABL:(LOCAL:1):防卫, 3, LEFT}
+	PRINT  知:
+	CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(LOCAL:1):知略)
+	PRINTFORM {ABL:(LOCAL:1):知略, 3, LEFT}
+	PRINT  妖:
+	CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(LOCAL:1):妖术)
+	PRINTFORM {ABL:(LOCAL:1):妖术, 3, LEFT}
+	PRINTL 
+	SETCOLOR カラー_灰色
+	CALL SINGLE_DRAWLINE
+	RESETCOLOR
+NEXT
+PRINTPLAIN  
+PRINTBUTTON @"[%"取消", MAX_CHARANAME_LENGTH, LEFT%]", 99
+$INPUT_LOOP
+INPUT
+IF RESULT == 99
+	RETURN 0
+ENDIF
+IF RESULT < 0
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ELSEIF VARSIZE("SCOUT_CANDIDATES") <= RESULT
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+角色 = ID_TO_CHARA(SCOUT_CANDIDATES:RESULT)
+角色番号 = RESULT
+IF 角色 == -1 || 价格:角色番号 > MONEY
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+CLEARLINE LINECOUNT - FIRST_LINE
+CALL ADD_MONEY(-1*(价格:角色番号))
+PRINTFORML 支付了{价格:角色番号}，%ANAME(角色)%将在本回合作为友军参战
+PRINTL
+CALL CHARA_ADD_EMOTION(角色, 2, 100)
+CFLAG:角色:好感度 = MAX(CFLAG:角色:好感度, 500)
+CALL CHARA_ADD_EMOTION(角色, 4, 30)
+CFLAG:角色:从属度 = MAX(CFLAG:角色:从属度, 150)
+CALL CHARA_ADD_EMOTION(角色, 3, 15)
+CFLAG:角色:依存度 = MAX(CFLAG:角色:依存度, 75)
+CALL BATTLE_ADD_MOB(发动侧, 发动部队 >= 0, ANAME(角色),ABL:角色:武斗,ABL:角色:防卫,ABL:角色:知略,ABL:角色:政治, ABL:角色:妖术, ABL:角色:料理, ABL:角色:歌唱)
+@SKILL_0_MIRACLE_3_EXPLANATION
+RESULTS = 技能发动时，若我方部队有空位，则可支付雇佣金让一名在野士官本场战斗临时参战，好感度极大增加、从属度大幅增加、依存度中幅增加。（信仰越高越便宜）
+@SKILL_0_MIRACLE_3_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1000

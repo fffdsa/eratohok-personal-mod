@@ -1,0 +1,267 @@
+﻿;-------------------------------------------------
+;ターン终了时の略夺处理
+;-------------------------------------------------
+@QuriltaiGOBLIN_Predatoriness_TURNEND
+#DIM 略夺对象势力
+#DIM 略夺对象都市
+#DIM 略夺兵数
+#DIM 略夺国库
+#DIM 略夺经济力
+#DIM 自势力
+#DIM 略夺率
+#DIM 自势力国库
+#DIM 支持率
+#DIM 集权性
+#DIM 上升支持率
+#DIM 上升集权性
+#DIM 守备队救援フラグ
+#DIM 救援兵数
+#DIM 救援守将
+
+守备队救援フラグ = 0
+救援守将 = 0
+
+SIF !Destination_Predatoriness_GOBLIN:0
+	RETURN 0
+
+CALL SINGLE_DRAWLINE("-", カラー_选择不可)
+RESETCOLOR
+PRINTFORMW 执行掠夺
+;TranslatedMark 略夺を实行します
+PRINTFORML
+
+略夺对象都市 = Destination_Predatoriness_GOBLIN:1
+略夺对象势力 = CITY_OWNER:略夺对象都市
+Destination_Predatoriness_GOBLIN:0 = 略夺对象势力
+略夺兵数 = SOLDIER_Predatoriness_GOBLIN
+自势力 = CFLAG:MASTER:所属
+略夺经济力 = CITY_ECONOMY:略夺对象都市 * 30 / 100
+IF 略夺对象势力 > 0
+	SIF GET_SUM_ECONOMY(略夺对象势力) > 0
+		略夺国库 = MONEY:略夺对象势力 * CITY_ECONOMY:略夺对象都市 / GET_SUM_ECONOMY(略夺对象势力)
+ELSE
+	略夺国库 = CITY_ECONOMY:略夺对象都市 * 30 / (100 * 10)
+ENDIF
+
+IF 略夺对象势力 == CFLAG:MASTER:所属
+	PRINTFORMW 因为已成为自势力的城市，所以掠夺停止了
+	;TranslatedMark 自势力の都市となったので略夺を中止します
+	RETURN
+ENDIF
+
+;都市守备队增加+守将
+IF GET_CITY_COMMANDER(略夺对象都市, 0) < 0 && GET_CITY_COMMANDER(略夺对象都市, 1) < 0 && (COUNTRY_SOLDIER:略夺对象势力 >= 500 || CITY_SOLDIER:略夺对象都市 >= 500)
+	CALL SELECT_CHARA_RANDOM("GOBLIN_Predatoriness_TURNEND")
+	IF RESULT != -1
+		守备队救援フラグ = 1
+		救援守将 = RESULT
+		CALL SET_CITY_COMMANDER(略夺对象都市, 0, 救援守将)
+		救援兵数 = MIN(COUNTRY_SOLDIER:略夺对象势力, 1000 + RAND:4000)
+		IF 救援兵数 > 0
+			CITY_SOLDIER:略夺对象都市 += 救援兵数
+			COUNTRY_SOLDIER:略夺对象势力 -= 救援兵数
+		ENDIF
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(救援守将)%前来支援%GET_CITYNAME(略夺对象都市)%的防御了！
+		;TranslatedMark %ANAME(救援守将)%が%GET_CITYNAME(略夺对象都市)%の防卫に驱け付けた！
+		PRINTFORML
+		RESETCOLOR
+	ENDIF
+ENDIF
+
+;计算用のダミー部队を作成
+TMP_MYUNIT_ONCITY_READY = 0
+UNIT_POSITION:自势力:100 = 略夺对象都市
+TMP_MYUNIT_ONCITY_READY = 0
+UNIT_SOLDIER:自势力:100 = 略夺兵数
+COUNTRY_SOLDIER:自势力 += 略夺兵数
+UNIT_TARGET:自势力:100 = 0
+UNIT_COMMANDER:自势力:100 = 0
+
+CALL SET_UNIT_COMMANDER(自势力, 100, 0, MASTER)
+
+;部队能力を表示
+CALL COLOR_PRINTL("----------彼此的力量----------", カラー_选择不可)
+;TranslatedMark ----------互いの力量----------
+
+CALL PRINT_UNIT_INFO(自势力, 100, 0, 0)
+PRINTFORML
+CALL PRINT_CITY_INFO(略夺对象都市, 0)
+PRINTL
+
+;■战斗の计算
+CALL BATTLE_CALC(自势力, 100, 略夺对象都市, -1)
+
+SIF GROUPMATCH(0, BATTLE_SOL:0, BATTLE_SOL:1)
+	GOTO BATTLE_CANCEL
+
+;■ダメージの适用
+CALL COLOR_PRINTL("---------补正后的力量---------", カラー_选择不可)
+;TranslatedMark ---------补正后の力量---------
+CALL PRINT_UNIT_INFO_COMBAT(自势力, 100, 0, 0, 0)
+PRINTL
+CALL PRINT_CITY_INFO_COMBAT(略夺对象都市, 1, 0)
+PRINTL
+CALL COLOR_PRINTL("------------激战！------------", カラー_选择不可)
+;TranslatedMark ------------激突！------------
+
+CALL DECREASE_SOLDIER(自势力, 100, BATTLE_DMG:0, 1)
+CALL DECREASE_SOLDIER(略夺对象都市, -1,    BATTLE_DMG:1, 1)
+
+$BATTLE_CANCEL
+CALL COLOR_PRINTL("----------战斗后处理----------", カラー_选择不可)
+;TranslatedMark ----------战斗后处理----------
+CITY_IS_ATTACKED:略夺对象都市 = 1
+
+IF CITY_SOLDIER:略夺对象都市 <= 0
+	CALL COLOR_PRINTL(@"%GET_CITYNAME(略夺对象都市)%的守备部队被歼灭了！", カラー_注意)
+	;TranslatedMark %GET_CITYNAME(略夺对象都市)%の守备部队を坏灭させました！
+	;经济力减少
+	CITY_ECONOMY:略夺对象都市 -= 略夺经济力
+	SIF 略夺对象势力 > 0
+		MONEY:略夺对象势力 -= 略夺国库
+
+	;自势力国库の上升と支持率・集权性上升
+	自势力国库 = MONEY:自势力
+	MONEY:自势力 += 略夺国库
+	PRINTFORML 掠夺了国库资金 {略夺国库}
+	;TranslatedMark 国库资金を {略夺国库} 略夺しました
+	IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == MASTER
+		PRINTFORML 支持率与集权性上升了
+		;TranslatedMark 支持率と集权性が上升しました
+		支持率 = ゴブリン支持率:MASTER:0
+		上升支持率 = 略夺国库 / 100
+		SIF 上升支持率 <= 0
+			上升支持率 = 1
+		ゴブリン支持率:MASTER:0 += 上升支持率
+		集权性 = Centralization_power_GOBLIN
+		上升集权性 = 略夺国库 / 100
+		SIF 上升集权性 <= 0
+			上升集权性 = 1
+		Centralization_power_GOBLIN += 上升集权性
+		SETCOLOR カラー_注意
+		PRINTFORML 支持率：[ {支持率} ] → [ {ゴブリン支持率:MASTER:0} ]
+		PRINTFORML
+		PRINTFORMW 集权性：[ {集权性} ] → [ {Centralization_power_GOBLIN} ]
+		;TranslatedMark 集权性：[ {集权性} ] → [ {Centralization_power_GOBLIN} ]
+		PRINTFORML
+		RESETCOLOR
+	ELSE
+		PRINTFORML 支持率上升了
+		;TranslatedMark 支持率が上升しました
+		支持率 = ゴブリン支持率:MASTER:0
+		上升支持率 = 略夺国库 / 100
+		SIF 上升支持率 <= 0
+			上升支持率 = 1
+		ゴブリン支持率:MASTER:0 += 上升支持率
+		SETCOLOR カラー_注意
+		PRINTFORMW 支持率：[ {支持率} ] → [ {ゴブリン支持率:MASTER:0} ]
+		PRINTFORML
+		RESETCOLOR
+	ENDIF
+
+	;部队坏灭时の士官の捕获
+	CALL UNIT_BREAK(0, 自势力, 100, 略夺对象都市, -1)
+
+	CALL DIPLOMACY_WORSEN_RELATION(略夺对象势力, 666)
+
+ELSEIF UNIT_SOLDIER:自势力:100 > CITY_SOLDIER:略夺对象都市 && UNIT_SOLDIER:自势力:100 > 0
+	CALL COLOR_PRINTL(@"趁着%GET_CITYNAME(略夺对象都市)%守备空虚完成了掠夺", カラー_注意)
+	;TranslatedMark %GET_CITYNAME(略夺对象都市)%守备部队の隙をついて略夺しました！
+	略夺率 = 100 - ((CITY_SOLDIER:略夺对象都市 * 100) / UNIT_SOLDIER:自势力:100)
+
+	略夺经济力 = (略夺经济力 * 略夺率) / 100
+	略夺国库 = (略夺国库 * 略夺率) / 100
+
+	;经济力减少
+	CITY_ECONOMY:略夺对象都市 -= 略夺经济力
+	SIF 略夺对象势力 > 0
+		MONEY:略夺对象势力 -= 略夺国库
+
+	;自势力国库の上升と支持率・集权性上升
+	自势力国库 = MONEY:自势力
+	MONEY:自势力 += 略夺国库
+	PRINTFORML 掠夺了国库资金 {略夺国库}
+	;TranslatedMark 国库资金を {略夺国库} 略夺しました
+	IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == MASTER
+		PRINTFORML 支持率与集权性上升了
+		;TranslatedMark 支持率と集权性が上升しました
+		支持率 = ゴブリン支持率:MASTER:0
+		上升支持率 = 略夺国库 / 100
+		SIF 上升支持率 <= 0
+			上升支持率 = 1
+		ゴブリン支持率:MASTER:0 += 上升支持率
+		集权性 = Centralization_power_GOBLIN
+		上升集权性 = 略夺国库 / 100
+		SIF 上升集权性 <= 0
+			上升集权性 = 1
+		Centralization_power_GOBLIN += 上升集权性
+		SETCOLOR カラー_注意
+		PRINTFORML 支持率：[ {支持率} ] → [ {ゴブリン支持率:MASTER:0} ]
+		PRINTFORML
+		PRINTFORMW 集权性：[ {集权性} ] → [ {Centralization_power_GOBLIN} ]
+		;TranslatedMark 集权性：[ {集权性} ] → [ {Centralization_power_GOBLIN} ]
+		PRINTFORML
+		RESETCOLOR
+	ELSE
+		PRINTFORML 支持率上升了
+		;TranslatedMark 支持率が上升しました
+		支持率 = ゴブリン支持率:MASTER:0
+		上升支持率 = 略夺国库 / 100
+		SIF 上升支持率 <= 0
+			上升支持率 = 1
+		ゴブリン支持率:MASTER:0 += 上升支持率
+		SETCOLOR カラー_注意
+		PRINTFORMW 支持率：[ {支持率} ] → [ {ゴブリン支持率:MASTER:0} ]
+		PRINTFORML
+		RESETCOLOR
+	ENDIF
+
+	CALL DIPLOMACY_WORSEN_RELATION(略夺对象势力, 666)
+
+ENDIF
+
+;救援守将解除
+CALL CLEAR_CITY_COMMANDER_FIND(略夺对象都市, 救援守将)
+
+;计算用のダミー部队を解散
+SIF UNIT_SOLDIER:自势力:100 <= 0
+	TMP_MYUNIT_ONCITY_READY = 0
+	UNIT_SOLDIER:自势力:100 = 0
+
+COUNTRY_SOLDIER:自势力 -= UNIT_SOLDIER:自势力:100
+SIF UNIT_SOLDIER:自势力:100 < 略夺兵数
+	SOLDIER_Predatoriness_GOBLIN = UNIT_SOLDIER:自势力:100
+Destination_Predatoriness_GOBLIN:0 = 0
+Destination_Predatoriness_GOBLIN:1 = 0
+
+TMP_MYUNIT_ONCITY_READY = 0
+UNIT_POSITION:自势力:100 = 0
+TMP_MYUNIT_ONCITY_READY = 0
+UNIT_SOLDIER:自势力:100 = 0
+UNIT_TARGET:自势力:100 = 0
+UNIT_COMMANDER:自势力:100 = 0
+
+;ミッション达成
+IF ACHIEVEMENT_MISSION:55 == 1
+	ACHIEVEMENT_MISSION:55 = 2
+	SETCOLOR カラー_注意
+	PRINTL 任务完成!
+	;TranslatedMark ミッション达成!
+	RESETCOLOR
+	WAIT
+ENDIF
+
+WAIT
+
+@SELECT_CHARA_RANDOM_LOGIC_GOBLIN_Predatoriness_TURNEND(对象)
+#DIM 对象
+
+;士官が部队に所属しているかどうかのマップを作成(高速化用)
+CALL TMP_CREATE_IS_FREE_MAP
+
+IF CFLAG:对象:所属 == Destination_Predatoriness_GOBLIN:0 && !CFLAG:对象:捕虏先 && !IS_ANIMAL(对象) && CFLAG:对象:行动不能状态 != 行动不能_子供 && CFLAG:对象:特殊状态 < 1 && TMP_IS_FREE:对象:0 == 0 && GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象
+	RETURN 1
+ELSE
+	RETURN 0
+ENDIF

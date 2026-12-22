@@ -1,0 +1,91 @@
+﻿@KOJO_DAILY_K147_GRAVY_BACK_DANCERS_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K147_GRAVY_BACK_DANCERS_RATE(对象)
+#DIM 对象
+RETURN 35
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K147_GRAVY_BACK_DANCERS_DECISION(对象)
+#DIM 对象
+#DIM 里乃
+
+;マスターにペニスがないと出ない
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+里乃 = NAME_TO_CHARA("里乃")
+
+SIF !(IS_FALLEN(对象) && IS_FALLEN(里乃))
+	RETURN 0
+
+;终わらせたらでない
+SIF KDVAR:对象:舞_肉汁バックダンサーズ
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1) && CHECK_KOJO_DAILY_HAPPEN(里乃, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K147_GRAVY_BACK_DANCERS_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K147_GRAVY_BACK_DANCERS(对象)
+#DIM 对象
+#DIM 里乃
+
+里乃 = NAME_TO_CHARA("里乃")
+
+
+PRINTFORMW 非常饥渴。
+PRINTFORML 为了挽回部下的失败、终于结束了繁忙的工作的%ANAME(MASTER)%像僵尸一样挪着回家中
+PRINTFORMW 和疲惫的身体相反、下半身的肉棒渴望着滋润而屹立不倒
+PRINTFORML 虽然想要处理但是太困了、打开自己房门的时候从里面传出了「欢迎回来！」
+PRINTFORMW 戴着像往常一样偶像风格的风折黑漆帽子的%ANAME(对象)%和%ANAME(里乃)%在里面等候着%ANAME(MASTER)%
+;SHOW_IMAGE ai_k147_e2_1
+CALL SHOW_IMAGE("ai_k147_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 「因为想着持续的禁欲一定很辛苦、于是我们就来了」
+PRINTFORML 「不给努力的%ANAME(MASTER)%奖赏的话可是不行的ー」
+PRINTFORMW 牵着手的两人分别另一只手摆出了迎接的姿势
+PRINTFORML 被催促着躺在床上后、跨坐上来的%ANAME(对象)%用后门迎入了肉棒
+PRINTFORML 「已经做好了准备、请尽情享受吧ー」
+PRINTFORMW %ANAME(里乃)%从旁一边亲吻着%ANAME(MASTER)%一边低声说着情话
+;SHOW_IMAGE ai_k147_e2_2
+CALL SHOW_IMAGE("ai_k147_e2_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 那发热的泥泞洞穴、像在紧握一般一边缠住肉棒一边把肉棒吞下、那异常坚挺的肉棒让%ANAME(对象)%微微痉挛着
+PRINTFORML 「呜、啊♥　怎、怎么样。我的体内♥　」
+PRINTFORMW 看着一边忍受着后庭处的快感一边开始淫乱的舞蹈的%ANAME(对象)%。从%ANAME(MASTER)%的身体深处涌出了不可思议的力量
+PRINTFORML 「那就好。我也、很舒服……啊♥　」
+PRINTFORMW %ANAME(里乃)%跨坐在%ANAME(MASTER)%的脸上、把已经湿透的淫裂压了上去
+PRINTFORMW 在两人的甘露滋润下、%ANAME(MASTER)%感觉内心完全被治愈了
+PRINTFORMW 双手交缠握在一起的%ANAME(里乃)%和%ANAME(对象)%淫糜地扭动起腰肢后、%ANAME(MASTER)%摆脱了疲劳的魔障、迅速射出了第一发
+PRINTFORMW 身体内部被灌入灼热的%ANAME(对象)%在痉挛的同时、吻上了%ANAME(里乃)%那发出高潮娇喘的嘴唇
+PRINTFORMW
+PRINTFORMW 之后、直到到达潜力的极限为止一直在交合的3人、就这样黏黏糊糊地迎来了翌日的朝阳
+
+CALL FUCK(MASTER, "Ｃ, Ｍ, 欲望, 奉仕, 性交, 性技, 接吻, Ｖ插入, Ａ插入", "接吻丧失, 童贞丧失", GET_ID(MASTER), @"%ANAME(里乃)%の唇", "", @"%ANAME(对象)%の肛门", "调教")
+CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 欲望, 奉仕, 性交, 性技, 精爱, 苦痛快乐, 被虐, 接吻, 口淫, Ｖ性交, Ａ性交", "接吻丧失, Ａ处女丧失, 肠内射精, 处女丧失, 膣内射精, 口内射精", GET_ID(MASTER), @"%ANAME(MASTER)%の\@ RAND:2 ? 肉棒 # 唇\@", ANAME(MASTER), "", "调教")
+CALL FUCK(里乃, "Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 欲望, 奉仕, 性交, 性技, 精爱, 苦痛快乐, 被虐, 接吻, 口淫, Ｖ性交, Ａ性交", "接吻丧失, Ａ处女丧失, 肠内射精, 处女丧失, 膣内射精, 口内射精", GET_ID(MASTER), @"%ANAME(MASTER)%の\@ RAND:2 ? 肉棒 # 唇\@", ANAME(MASTER), "", "调教")
+
+KDVAR:对象:舞_肉汁バックダンサーズ = 1
+
+RETURN 1

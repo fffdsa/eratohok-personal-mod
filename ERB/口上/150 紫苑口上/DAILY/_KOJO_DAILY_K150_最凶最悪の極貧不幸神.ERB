@@ -1,0 +1,70 @@
+﻿@KOJO_DAILY_K150_EXTREME_MISFORTUNE_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K150_EXTREME_MISFORTUNE_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K150_EXTREME_MISFORTUNE_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:紫苑_最凶最恶の极贫不幸神
+	RETURN 0
+
+SIF GET_OWN_CITY(CFLAG:对象:所属) != 1
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K150_EXTREME_MISFORTUNE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K150_EXTREME_MISFORTUNE(对象)
+#DIM 对象
+PRINTFORMW 「都已经这样了、其实我对输赢什么的没有兴趣」
+PRINTFORML %ANAME(对象)%一边打量着势力图一边自言自语道
+PRINTFORML 战况对%PRONOUN(对象)%来说已经非常不利了、败北就在眼前
+;SHOW_IMAGE ai_k150_e1_1
+CALL SHOW_IMAGE("ai_k150_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 在这种情况下、%ANAME(对象)%终于改变态度……
+PRINTFORML 「既然逼我拿出了真本事、我要让所有人都输掉！　在对贫苦的恐惧中死去吧！」
+
+CALL COLOR_PRINTW(@"%ANAME(对象)%拿出了真本事", カラー_注意)
+CALL COLOR_PRINTW(@"%ANAME(对象)%的能力上升了", カラー_注意)
+
+ABL:对象:防卫 += 10
+ABL:对象:知略 += 10
+ABL:对象:政治 += 5
+TALENT:对象:妖术知识 = 1
+ABL:对象:妖术 += 15
+
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_TROOP, NO:对象, "最凶最恶的极贫不幸神")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(对象)%习得了技能＜最凶最恶的极贫不幸神＞", カラー_注意)
+
+
+KDVAR:对象:紫苑_最凶最恶の极贫不幸神 = 1
+
+RETURN 1
+

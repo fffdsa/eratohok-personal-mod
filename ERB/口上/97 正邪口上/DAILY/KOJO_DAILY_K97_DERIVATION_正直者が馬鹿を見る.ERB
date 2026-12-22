@@ -1,0 +1,82 @@
+﻿;---------------------
+;对应するデイリーのDISABLEを返す。设定しない场合、イベントは发生しない。
+;---------------------
+@KOJO_DAILY_K97_DERIVATION_BETRAYAL_DISABLE(对象)
+#DIM 对象
+RETURN KOJO_DAILY_GET_DISABLE_CONFIG(对象, "MERCY_PLEASE")
+
+
+;---------------------
+;发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K97_DERIVATION_BETRAYAL_DECISION(对象)
+#DIM 对象
+
+;MASTERがどこかの势力に所属していること
+SIF !CFLAG:MASTER:所属
+	RETURN 0
+
+;对象のデイリー「正直な恳愿」で对象を解放していないかイベント终了济みなら发生しない
+SIF KDVAR:对象:正邪_正直な恳愿 != 1
+	RETURN 0
+
+;3都市以上をMASTERが所有していること
+SIF GET_OWN_CITY(CFLAG:MASTER:所属) < 3
+	RETURN 0
+
+SIF FLAG:クリアフラグ
+	RETURN 0
+
+;正邪が君主になっていたらキャンセルする
+IF GET_COUNTRY_BOSS(CFLAG:对象:所属) == 对象
+	KDVAR:对象:正邪_正直な恳愿 = 2
+	RETURN 0
+ENDIF
+
+;新しい势力を取得
+LOCAL:4 = GET_NEW_COUNTRY()
+
+;新势力が作れない（すでにいっぱい）ならRETURN
+SIF LOCAL:4 == -1
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;本体
+;---------------------
+@KOJO_DAILY_K97_DERIVATION_BETRAYAL(对象)
+#DIM 对象
+
+;SHOW_IMAGE ai_k97_e2_1
+CALL SHOW_IMAGE("ai_k97_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「我非常感激%ANAME(MASTER)%、能够解放被捕的我」
+PRINTFORMW 「我会尽我所能报答这份恩情。即使我是天邪鬼、还是一样会知恩图报的」
+PRINTFORML
+PRINTFORML
+PRINTFORML
+;SHOW_IMAGE ai_k97_e2_2
+CALL SHOW_IMAGE("ai_k97_e2_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「……开玩笑的」
+PRINTFORML
+PRINTFORMW 「以为我会这样说吗！？　啊啊！？」
+PRINTFORMW 「笨ー蛋！　天邪鬼怎么可能会那么老实！」
+PRINTFORMW 「真亏你有种将我投狱啊！　啊啊让我回礼吧、充分地！　呸！」
+PRINTFORMW 「让你体会一下、我深深的怨恨吧 笨ー蛋！」
+
+;直前のターンで追放とかされた场合の对策
+CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+
+
+CALL NPC_INDEPENDENCE(对象, 5, 0, 1)
+
+PRINTFORMW 「等着我、让你见识一下何谓地狱吧！」
+CALL COLOR_PRINTW(@"%ANAME(对象)%打算无论如何都要打倒%ANAME(MASTER)%……", カラー_警告)
+CALL CHANGE_RELATION_C_TO_C(GET_COUNTRY_FROM_BOSS_NAME("正邪"), CFLAG:MASTER:1, -1500, 1500)
+CALL SET_FAVOR(GET_COUNTRY_FROM_BOSS_NAME("正邪"), CFLAG:MASTER:1, -20000)
+KDVAR:对象:正邪_正直な恳愿 = 2
+
+RETURN 1

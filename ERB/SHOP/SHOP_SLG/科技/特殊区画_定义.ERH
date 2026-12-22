@@ -1,0 +1,20 @@
+﻿;================================================
+;GOODS_EXECUTED_DEF：特殊区画 9 项的菜单定义
+;列：名称 / 所需纪念品 id / 知识档 / 触手等级门槛 / 所需SP资源号 / 处理函数名
+;  纪念品 id 0 = 不检查持有量
+;  知识档 0 = 不检查；>0 时查 RESEARCH_UNIVERSITY_CAN_KNOWLEDGE_SP:我:档 == 1
+;  触手等级门槛 0 = 不检查；>0 时 TENTACLE_MENACE_LV >= 门槛 也算通过
+;  所需SP资源号 0 = 不检查；2/3 时查 RESEARCH_UNIVERSITY_SP_POINT:连邦:号 > 0
+;名称对应的日文（TranslatedMark，按 1~9 顺序）：
+;  [1]磔刑像を设置・撤去する / [2]肉便器を设置・撤去する / [3]性奴隶を设置・撤去する
+;  [4]触手部屋副管理人を动かせる / [5]精子力发电所を稼动する / [6]テンタクル・ビーコンを起动する
+;  [7]テンタクル・ダイソン炮を起动する / [8]Quasi-stellar Tentacle Obliteratorを起动する
+;  [9]マトリョーシ奸ブレインを起动する
+;================================================
+#DIMS CONST GOODS_EXECUTED_DEF_名称 = "", "[1]设置、撤去磔刑像", "[2]设置、撤去肉便器", "[3]设置、撤去性奴隶", "[4]让触手房间的副管理员工作", "[5]启动精子发电站", "[6]启动触手・信标", "[7]启动触手・戴森炮", "[8]启动类星触陨", "[9]启动矩阵奸脑"
+
+#DIM CONST GOODS_EXECUTED_DEF_纪念品 = 0, 1, 2, 3, 5, 4, 6, 0, 7, 7
+#DIM CONST GOODS_EXECUTED_DEF_知识档 = 0, 0, 0, 0, 0, 4, 5, 6, 7, 8
+#DIM CONST GOODS_EXECUTED_DEF_触手门槛 = 0, 0, 0, 0, 0, 0, 1, 3, 5, 0
+#DIM CONST GOODS_EXECUTED_DEF_SP = 0, 0, 0, 0, 0, 0, 0, 3, 3, 2
+#DIMS CONST GOODS_EXECUTED_DEF_处理名 = "", "Colonial_Office_GOODS_EXECUTED_01", "Colonial_Office_GOODS_EXECUTED_02", "Colonial_Office_GOODS_EXECUTED_03", "Colonial_Office_GOODS_EXECUTED_04", "Colonial_Office_GOODS_EXECUTED_05", "Colonial_Office_GOODS_EXECUTED_06", "Colonial_Office_GOODS_EXECUTED_07", "Colonial_Office_GOODS_EXECUTED_08", "Colonial_Office_GOODS_EXECUTED_09"

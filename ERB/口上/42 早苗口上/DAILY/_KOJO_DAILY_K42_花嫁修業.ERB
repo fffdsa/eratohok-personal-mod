@@ -1,0 +1,98 @@
+﻿@KOJO_DAILY_K42_HANAYOME_SYUGYOU_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K42_HANAYOME_SYUGYOU_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K42_HANAYOME_SYUGYOU_DECISION(对象)
+#DIM 对象
+#DIM 神奈子
+#DIM 诹访子
+
+神奈子 = NAME_TO_CHARA("神奈子")
+诹访子 = NAME_TO_CHARA("诹访子")
+
+SIF !ALLSAMES(CFLAG:对象:所属, CFLAG:神奈子:所属, CFLAG:诹访子:所属)
+	RETURN 0
+
+SIF !IS_LOVER(对象)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0, 1) && CHECK_KOJO_DAILY_HAPPEN(神奈子, -1, 0, -1) && CHECK_KOJO_DAILY_HAPPEN(诹访子, -1, 0, -1)
+
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K42_HANAYOME_SYUGYOU_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K42_HANAYOME_SYUGYOU(对象)
+#DIM 对象
+#DIM 神奈子
+#DIM 诹访子
+
+神奈子 = NAME_TO_CHARA("神奈子")
+诹访子 = NAME_TO_CHARA("诹访子")
+
+
+LOCALS:0 = \@ RAND:2 ? %ANAME(神奈子)% # %ANAME(诹访子)% \@
+
+SELECTCASE IFRAND("0, 1, 2, 3, 4", 1, "5", RAND:2)
+	CASE 0
+		PRINTFORMW 「因为现在是这样的时代，为了不让思念的人烦恼，自己的身体要自己保护」
+		;TranslatedMark 「こんな时代だからね、想い人を烦わせないよう、自分の身は自分で守れるようになりな」
+		PRINTFORMW 「是的、%LOCALS:0%大人！」
+		PRINTFORMW %ANAME(对象)%从%LOCALS:0%那得到了战斗的指导……
+		CALL PRINT_ADD_EXP(对象, "武斗经验值",50, 1)
+	CASE 1
+		PRINTFORMW 「在这种时代啊、作为一个贤明的女性必须要有能力守护自己的家」
+		PRINTFORMW 「是的、%LOCALS:0%大人！」
+		PRINTFORMW %ANAME(对象)%从%LOCALS:0%那得到了战略的指导……
+		CALL PRINT_ADD_EXP(对象, "知略经验值",50, 1)
+	CASE 2
+		PRINTFORMW 「在有需要时、必须要好好控制着丈夫呢」
+		PRINTFORMW 「是的、%LOCALS:0%大人！」
+		PRINTFORMW %ANAME(对象)%从%LOCALS:0%那得到了政治的指导……
+		CALL PRINT_ADD_EXP(对象, "政治经验值",50, 1)
+	CASE 3
+		;どうでもいいけどかなすわの料理初期ステは对象よりだいぶ低いんだよね……
+		PRINTFORMW 「捉住男人的胃！　这是基本啊」
+		PRINTFORMW 「是的、%LOCALS:0%大人！」
+		PRINTFORMW %ANAME(对象)%从%LOCALS:0%那得到了料理的指导……
+		CALL PRINT_ADD_EXP(对象, "料理经验值",50, 1)
+	CASE 4
+		PRINTFORMW 「果然最重要的是声音、声甜遮百丑啊」
+		PRINTFORMW 「是的、%LOCALS:0%大人！」
+		PRINTFORMW %ANAME(对象)%从%LOCALS:0%那得到了歌唱的指导……
+		CALL PRINT_ADD_EXP(对象, "歌唱经验值",50, 1)
+	CASE 5
+		PRINTFORMW 「有好的床上技巧的话、男人就离不开你了……看吧看吧」
+		PRINTFORMW 「啊！　是、是的、%LOCALS:0%大人啊……♥」
+		PRINTFORMW %ANAME(对象)%从%LOCALS:0%那得到了床事的指导……
+		CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ａ, 欲望, 性技, 奉仕, 性交, 精爱")
+ENDSELECT
+
+CALL TRAIN_AUTO_ABLUP(对象)
+
+
+RETURN 1

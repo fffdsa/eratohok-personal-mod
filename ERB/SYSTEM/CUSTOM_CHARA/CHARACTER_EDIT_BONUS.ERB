@@ -1,0 +1,203 @@
+﻿;-------------------------------------------------
+; 角色统一加成账本编辑页（照抄「能力」页的列表，改写成两键）
+; 按钮码 = 能力下标 * 2（百分比） / 能力下标 * 2 + 1（值）
+; 只值能力没有百分比按钮，名字直接当文本打印
+; 数值段接在 ABL 段之后：VARSIZE("ABL") * 2 + 序号 * 2
+;   0-8 = 体力/气力/精神力的 现值・上限・增减，9-12 = 感情四值（只有百分比）
+;-------------------------------------------------
+@CHARACTER_EDIT_UI_BONUS(对象)
+#DIM 对象
+#DIM 能力
+#DIM 键
+#DIM 值键
+#DIM 列
+
+列 = 0
+FOR 能力, 0, VARSIZE("ABL")
+	SIF ABLNAME:(能力) == ""
+		CONTINUE
+	键 = 角色加成_能力百分比键(能力)
+	值键 = 角色加成_能力值键(能力)
+	SIF 键 <= 0 && 值键 <= 0
+		CONTINUE
+	IF 键 > 0
+		LOCALS:1 = %"[" + ABLNAME:能力 + "]"%
+		PRINTBUTTON LOCALS:1, (能力 * 2)
+		PRINTFORM {角色加成账本:对象:键, 6, RIGHT}
+	ELSE
+		PRINTFORM %"[" + ABLNAME:能力 + "]"%
+	ENDIF
+	PRINTBUTTON "[值]", (能力 * 2 + 1)
+	PRINTFORM {角色加成账本:对象:值键, 4, RIGHT}  
+	列 ++
+	SIF 列 % 2 == 0
+		PRINTL
+NEXT
+SIF 列 % 2 != 0
+	PRINTL
+
+;数值类：体力/气力/精神力 各三键 + 感情四值（感情只有百分比，值键走临时层）
+列 = 0
+PRINTL 【数值】
+FOR 能力, 0, 14
+	SELECTCASE 能力
+		CASE 0
+			LOCALS:2 = "体力现值"
+			键 = 角色加成_数值_体力_百分比
+		CASE 1
+			LOCALS:2 = "体力上限"
+			键 = 角色加成_数值_体力上限_百分比
+		CASE 2
+			LOCALS:2 = "体力增减"
+			键 = 角色加成_数值_体力增减_百分比
+		CASE 3
+			LOCALS:2 = "气力现值"
+			键 = 角色加成_数值_气力_百分比
+		CASE 4
+			LOCALS:2 = "气力上限"
+			键 = 角色加成_数值_气力上限_百分比
+		CASE 5
+			LOCALS:2 = "气力增减"
+			键 = 角色加成_数值_气力增减_百分比
+		CASE 6
+			LOCALS:2 = "精神力现值"
+			键 = 角色加成_数值_精神力_百分比
+		CASE 7
+			LOCALS:2 = "精神力上限"
+			键 = 角色加成_数值_精神力上限_百分比
+		CASE 8
+			LOCALS:2 = "精神力增减"
+			键 = 角色加成_数值_精神力增减_百分比
+		CASE 9
+			LOCALS:2 = "好感度"
+			键 = 角色加成_数值_好感度_百分比
+		CASE 10
+			LOCALS:2 = "依存度"
+			键 = 角色加成_数值_依存度_百分比
+		CASE 11
+			LOCALS:2 = "从属度"
+			键 = 角色加成_数值_从属度_百分比
+		CASE 12
+			LOCALS:2 = "支配度"
+			键 = 角色加成_数值_支配度_百分比
+		CASE 13
+			LOCALS:2 = "经验获得"
+			键 = 角色加成_经验获得_百分比
+	ENDSELECT
+	LOCALS:1 = %"[" + LOCALS:2 + "]"%
+	PRINTBUTTON LOCALS:1, (VARSIZE("ABL") * 2 + 能力 * 2)
+	PRINTFORM {角色加成账本:对象:键, 6, RIGHT}
+	IF 能力 < 9
+		PRINTBUTTON "[值]", (VARSIZE("ABL") * 2 + 能力 * 2 + 1)
+		PRINTFORM {角色加成账本:对象:(键 + 角色加成_值段偏移), 4, RIGHT}
+	ENDIF
+	PRINT "  "
+	列 ++
+	SIF 列 % 2 == 0
+		PRINTL
+NEXT
+SIF 列 % 2 != 0
+	PRINTL
+PRINTL 点名字改百分比(10000=+100%)，点[值]改值(直接加减级数)
+PRINTL 无百分比键的能力只能改[值]；感情四值按获得量吃百分比，值键是临时层
+
+@CHARACTER_EDIT_INPUT_BONUS(对象, 入力值)
+#DIM 对象
+#DIM 入力值
+#DIM 能力
+#DIM 键
+#DIM 是值
+
+IF INRANGE(入力值, VARSIZE("ABL") * 2, VARSIZE("ABL") * 2 + 27)
+	能力 = (入力值 - VARSIZE("ABL") * 2) / 2
+	是值 = 入力值 % 2
+	;感情四值只列百分比，没有值键行
+	IF 是值 && 能力 >= 9
+		RETURN 0
+	ENDIF
+	SELECTCASE 能力
+		CASE 0
+			LOCALS:1 = "体力现值"
+			键 = 角色加成_数值_体力_百分比
+		CASE 1
+			LOCALS:1 = "体力上限"
+			键 = 角色加成_数值_体力上限_百分比
+		CASE 2
+			LOCALS:1 = "体力增减"
+			键 = 角色加成_数值_体力增减_百分比
+		CASE 3
+			LOCALS:1 = "气力现值"
+			键 = 角色加成_数值_气力_百分比
+		CASE 4
+			LOCALS:1 = "气力上限"
+			键 = 角色加成_数值_气力上限_百分比
+		CASE 5
+			LOCALS:1 = "气力增减"
+			键 = 角色加成_数值_气力增减_百分比
+		CASE 6
+			LOCALS:1 = "精神力现值"
+			键 = 角色加成_数值_精神力_百分比
+		CASE 7
+			LOCALS:1 = "精神力上限"
+			键 = 角色加成_数值_精神力上限_百分比
+		CASE 8
+			LOCALS:1 = "精神力增减"
+			键 = 角色加成_数值_精神力增减_百分比
+		CASE 9
+			LOCALS:1 = "好感度"
+			键 = 角色加成_数值_好感度_百分比
+		CASE 10
+			LOCALS:1 = "依存度"
+			键 = 角色加成_数值_依存度_百分比
+		CASE 11
+			LOCALS:1 = "从属度"
+			键 = 角色加成_数值_从属度_百分比
+		CASE 12
+			LOCALS:1 = "支配度"
+			键 = 角色加成_数值_支配度_百分比
+		CASE 13
+			LOCALS:1 = "经验获得"
+			键 = 角色加成_经验获得_百分比
+	ENDSELECT
+	SIF 是值
+		键 += 角色加成_值段偏移
+ELSE
+	SIF !INRANGE(入力值, 0, VARSIZE("ABL") * 2 - 1)
+		RETURN 0
+	能力 = 入力值 / 2
+	是值 = 入力值 % 2
+	IF 是值
+		键 = 角色加成_能力值键(能力)
+	ELSE
+		键 = 角色加成_能力百分比键(能力)
+	ENDIF
+	SIF 键 <= 0
+		RETURN 0
+	LOCALS:1 = ABLNAME:能力
+ENDIF
+
+IF 是值
+	LOCALS:0 = %"值(直接加减级数)"%
+ELSE
+	LOCALS:0 = %"百分比(10000=+100%)"%
+ENDIF
+
+PRINTFORML 编辑%ANAME(对象)%的「%LOCALS:1%」%LOCALS:0%加成
+PRINTFORML 当前值：{角色加成账本:对象:键}
+PRINTFORML 直接输入整数即写入账本(可负)，[不变]退出
+PRINTBUTTON "[不变]", 90001
+PRINTBUTTON "[自定义]", 90002
+PRINTL
+INPUT
+IF RESULT == 90001
+	RETURN 0
+ELSEIF RESULT == 90002
+	PRINTFORML 输入数值
+	INPUT
+ENDIF
+
+角色加成账本:对象:键 = RESULT
+;改的是三个上限键就立刻同步，不用等回合末
+SIF INRANGE(键 - 角色加成_数值_体力上限_百分比, 0, 2) || INRANGE(键 - 角色加成_数值_体力上限_值, 0, 2)
+	CALL CHARA_BONUS_SYNC_MAXBASE(对象)
+PRINTFORML 已设定「%LOCALS:1%」%LOCALS:0% = {RESULT}

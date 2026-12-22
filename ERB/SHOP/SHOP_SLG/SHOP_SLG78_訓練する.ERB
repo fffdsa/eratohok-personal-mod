@@ -1,0 +1,82 @@
+﻿;-------------------------------------------------
+;「训练する」の名称
+;-------------------------------------------------
+@SHOP_SLG_NAME78
+RESULTS:0 '= "训练"
+
+;-------------------------------------------------
+;「训练する」の选择可否
+;-------------------------------------------------
+@SHOP_SLG_CHECK78
+SIF FLAG:观战モード
+	RETURN 0
+SIF CFLAG:MASTER:所属 != 0
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「训练する」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_SLG_EVENTBUY78
+CALL SLG_TRAIN
+RETURN 1
+
+;-------------------------------------------------
+;「训练する」本体
+;-------------------------------------------------
+@SLG_TRAIN
+#DIM 对象项目
+#DIM 取得经验值
+CALL SINGLE_DRAWLINE
+PRINTFORML 利用空闲、锻炼能力
+PRINTFORML 要训练什么？
+CALL SINGLE_DRAWLINE
+PRINTFORM [{GETNUM(ABL, "武斗")}] 武斗 
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:MASTER:武斗)
+PRINTFORML {ABL:MASTER:武斗, 3, RIGHT}
+PRINTFORM [{GETNUM(ABL, "防卫")}] 防卫 
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:MASTER:防卫)
+PRINTFORML {ABL:MASTER:防卫, 3, RIGHT}
+PRINTFORM [{GETNUM(ABL, "知略")}] 知略 
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:MASTER:知略)
+PRINTFORML {ABL:MASTER:知略, 3, RIGHT}
+PRINTFORM [{GETNUM(ABL, "政治")}] 政治 
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:MASTER:政治)
+PRINTFORML {ABL:MASTER:政治, 3, RIGHT}
+IF TALENT:MASTER:妖术知识
+	PRINTFORM [{GETNUM(ABL, "妖术")}] 妖术 
+	CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:MASTER:妖术)
+	PRINTFORML {ABL:MASTER:妖术, 3, RIGHT}
+ENDIF
+PRINTFORM [{GETNUM(ABL, "歌唱")}] 歌唱 
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:MASTER:歌唱)
+PRINTFORML {ABL:MASTER:歌唱, 3, RIGHT}
+PRINTFORM [{GETNUM(ABL, "料理")}] 料理 
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:MASTER:料理)
+PRINTFORML {ABL:MASTER:料理, 3, RIGHT}
+PRINTL 
+CALL SINGLE_DRAWLINE
+PRINTFORML [0] 取消
+PRINTL 
+
+$INPUT_LOOP
+INPUT
+IF RESULT == 0
+	RETURN 0
+ELSEIF !GROUPMATCH(RESULT, GETNUM(ABL, "武斗"), GETNUM(ABL, "防卫"), GETNUM(ABL, "知略"), GETNUM(ABL, "政治"), GETNUM(ABL, "料理"), GETNUM(ABL, "歌唱"), GETNUM(ABL, "妖术"))
+	GOTO INPUT_LOOP
+ELSEIF RESULT == GETNUM(ABL, "妖术") && !TALENT:MASTER:妖术知识
+	GOTO INPUT_LOOP
+ENDIF
+
+对象项目 = RESULT
+;基础点数 / 2;乘区与档夹取交给 @GAIN_THIS_TIME
+取得经验值 = SPECIAL_TRAIN_CALC_EFFECT(MASTER, 对象项目) / 2
+
+PRINTFORML 进行了训练！
+
+CALL GAIN_THIS_TIME(MASTER, 对象项目, 取得经验值, SPECIAL_TRAIN_CAP_STEP(ABL:MASTER:对象项目), 1, -1)
+PRINTFORMW 流了很多汗……
+RESULT = 1
+BEGIN TURNEND
+

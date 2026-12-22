@@ -1,0 +1,78 @@
+﻿@KOJO_DAILY_K150_THANK_YOU_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K150_THANK_YOU_RATE(对象)
+#DIM 对象
+RETURN 100
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K150_THANK_YOU_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:紫苑_ちゃんとしたお礼
+	RETURN 0
+
+SIF KDVAR:对象:紫苑_物乞い != 2
+	RETURN 0
+
+SIF IS_FALLEN(对象)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K150_THANK_YOU_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K150_THANK_YOU(对象)
+#DIM 对象
+;SHOW_IMAGE ai_k150_e3_1
+CALL SHOW_IMAGE("ai_k150_e3_1", 3200, "left")
+;SHOW_IMAGE_END
+
+PRINTFORML 「那个……%ANAME(MASTER)%？　醒着么？」
+PRINTFORMW 深夜、%ANAME(对象)%来访你的房间了
+PRINTFORMW 「谢谢你一直给我免费的食物、否则这样下去都不知道会怎么样……」
+PRINTFORMW 「所以、怎么说呢……想要再次好好地感谢你」
+PRINTFORMW 回想起了、和%ANAME(对象)%相遇时的事
+PRINTFORML 要怎么办……
+PRINTFORML 
+CALL ASK_YN("接受", "不用在意")
+
+IF RESULT == 0
+	PRINTFORML 「谢谢你」
+ELSEIF RESULT == 1
+	PRINTFORML 回复道正因为这样所以才无法摆脱贫乏不是么
+	PRINTFORML 指出这点后、%ANAME(对象)%愤慨不已
+	PRINTFORML 「我才不管！　收下吧」
+ENDIF
+
+PRINTFORMW 「但是、我是贫乏神、无法回报金钱和实物之类的东西」
+PRINTFORMW 「因此……只能把我自己给你了」
+PRINTFORMW 「就、就这样！　仅此而已！」
+PRINTFORMW 是自己感到害羞了么、%ANAME(对象)%迅速地离开了……
+
+CALL COLORPRINT(@"取得了%ANAME(对象)%的合意",カラー_注意,  "W")
+TALENT:对象:合意 = 1
+TALENT:对象:チョロイン = 1
+KDVAR:对象:紫苑_ちゃんとしたお礼 = 1
+
+RETURN 1

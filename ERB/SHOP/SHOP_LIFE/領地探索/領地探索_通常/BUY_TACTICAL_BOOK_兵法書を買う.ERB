@@ -1,0 +1,27 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_BUY_TACTICAL_BOOK_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_BUY_TACTICAL_BOOK_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_BUY_TACTICAL_BOOK(对象)
+#DIM 对象
+
+PRINTFORML 在意外进入的书店里看到了在意的书
+PRINTFORML 好像是兵法书
+PRINTFORMW 难得遇见所以决定买下来读一读
+CALL PRINT_ADD_EXP(对象, "防卫经验值",RAND:100 + 10, 1)
+
+RETURN 1

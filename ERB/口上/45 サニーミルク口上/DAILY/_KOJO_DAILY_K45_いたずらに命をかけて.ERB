@@ -1,0 +1,173 @@
+﻿@KOJO_DAILY_K45_TRICK_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K45_TRICK_RATE(对象)
+#DIM 对象
+RETURN 60
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K45_TRICK_DECISION(对象)
+#DIM 对象
+#DIM スター
+#DIM ルナ
+#DIM 判定值
+ルナ = NAME_TO_CHARA("ルナチャイルド")
+スター = NAME_TO_CHARA("スターサファイア")
+
+SIF GROUPMATCH(MASTER, スター, ルナ, NAME_TO_CHARA("大妖精"), NAME_TO_CHARA("チルノ"), NAME_TO_CHARA("クラウンピース"))
+	RETURN 0
+
+SIF KDVAR:对象:サニー_いたずらに命をかけて == -1
+	RETURN 0
+
+SIF !ALLSAMES(CFLAG:对象:所属, CFLAG:スター:所属, CFLAG:ルナ:所属)
+	RETURN 0
+
+;上で同一势力判定してるのでこれでいい
+SIF GROUPMATCH(GET_COUNTRY_BOSS(CFLAG:对象:所属), 对象,　スター, ルナ)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 0) && CHECK_KOJO_DAILY_HAPPEN(スター, 0, 0) && CHECK_KOJO_DAILY_HAPPEN(ルナ, 0, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K45_TRICK_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K45_TRICK(对象)
+#DIM 对象
+#DIM スター
+#DIM ルナ
+#DIM 判定值
+ルナ = NAME_TO_CHARA("ルナチャイルド")
+スター = NAME_TO_CHARA("スターサファイア")
+
+判定值 = LIMIT(ABL:MASTER:知略 - (ABL:对象:知略 + ABL:ルナ:知略 + ABL:スター:知略), 20, 100)
+
+判定值 += KDVAR:对象:サニー_いたずらに命をかけて * 8
+
+
+IF KDVAR:对象:サニー_いたずらに命をかけて == 0 || 判定值 < RAND:100
+	CALL COLOR_PRINTW("什么情况？？？？", カラー_警告)
+	;TranslatedMark あれっ？？？？
+	PRINTFORML 明明走在熟悉的道路上、却不知不觉间就失去方向了
+	;TranslatedMark いつもの道を步いていたはずなのに、气がついたら全く知らないところに出ていた
+	PRINTFORML 当注意到了的时候、已经找不到回去的路了
+	;TranslatedMark ついでにいうと、振り返った道にも见觉えがない
+	PRINTFORMW 换句话说、迷路了……
+	;TranslatedMark なんと、迷子になってしまったようだ……
+	PRINTFORMW 结果、返回据点时已经是黄昏了
+	;TranslatedMark 结局、据点に戻るころには日がとっぷり暮れてしまった
+	;(画像パッチ)
+	;SHOW_IMAGE ai_k45_e1_1
+	CALL SHOW_IMAGE("ai_k45_e1_1", 3200, "left")
+	;SHOW_IMAGE_END
+	CALL 画像表示(对象, 1, 2)
+	PRINTFORMW 「Yeah、大成功！」
+	;TranslatedMark 「いぇーい、大成功！」
+	;(画像パッチ)
+	CALL 画像表示(スター, 1, 2)
+	PRINTFORMW 「真的没有发现我们呢ー」
+	;TranslatedMark 「まさか气づかないなんてねー」
+	;(画像パッチ)
+	CALL 画像表示(ルナ, 1, 2)
+	PRINTFORMW 「想要发现我们才没有那么容易」
+	;TranslatedMark 「まぁ私たちに气づけるほうが珍しいんだけどね」
+	CALL ADD_COOLTIME(MASTER, 1)
+KDVAR:对象:サニー_いたずらに命をかけて　++
+	RETURN 1
+ENDIF
+
+PRINTFORML 明明走在熟悉的道路上、却不知不觉间就失去方向了……
+;TranslatedMark いつもの道を步いていたはずなのに、气がついたら全く知らないところに出ていた……
+PRINTFORML 但是%ANAME(MASTER)%知道这是妖精的恶作剧！
+;TranslatedMark それは妖精のしわざだと、%ANAME(MASTER)%は见破った！
+PRINTFORMW 捕捉到三只妖精！
+;TranslatedMark いたずらをしていた妖精三匹を捕らえた！
+;(画像パッチ)
+;SHOW_IMAGE ai_k45_e1_2
+CALL SHOW_IMAGE("ai_k45_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 1, 4)
+PRINTFORMW 「哇啊被发现了！　等等%ANAME(ルナ)%、有好好消除我们的气息吗！？」
+;TranslatedMark 「あわわわバレちゃった！　ちょっと%ANAME(ルナ)%、ちゃんと气配消したの！？」
+;(画像パッチ)
+CALL 画像表示(ルナ, 1, 3)
+PRINTFORMW 「%ANAME(对象)%才是！　　有好好控制光线隐藏我们的身影吗！？」
+;TranslatedMark 「%ANAME(对象)%こそ！　　ちゃんと光曲げてたんでしょうね！？」
+;(画像パッチ)
+CALL 画像表示(スター, 1, 2)
+PRINTFORMW 「……」
+PRINTFORMW 「%ANAME(スター)%！　快帮我们逃跑呀！」
+;TranslatedMark 「%ANAME(スター)%！　何逃げようとしてんのよ！」
+PRINTFORML ……根据她们的对话、她们貌似有控制光以及声音相关的能力
+;TranslatedMark ……会话からするに、どうやらそれぞれ光と音と气配に关连した能力をもつらしい
+PRINTFORMW 虽然以妖精的头脑顶多只会拿来用作恶作剧、但如果被聪明的人利用的话、多多少少会用来做不好的事情
+;TranslatedMark 妖精だからいたずらくらいにしか使えないが、もう少し知惠のある辈であれば、いくらでも恶用できるだろう
+PRINTFORMW 危险だ。要怎么办……
+;TranslatedMark 危险だ。どうしたものか……
+PRINTFORML
+CALL ASK_YN("嘛、快走吧", "打入大牢")
+;TranslatedMark "まあ、逃がしてやろう", "牢に放り込んでおく"
+
+IF RESULT == 0
+	;(画像パッチ)
+	CALL 画像表示(对象, 1, 2)
+	;(画像パッチ)
+	CALL 画像表示(ルナ, 1, 2)
+	;(画像パッチ)
+	CALL 画像表示(スター, 1, 2)
+	PRINTFORMW 「诶、可以吗？　太好了！」
+	;TranslatedMark 「えっ、いいの？　やった！」
+	PRINTFORMW 「谢谢你！　这个恩情……我们不会忘记的！」
+	;TranslatedMark 「ありがと！　この恩は……まぁ忘れるかもしんないけど！」
+	PRINTFORMW 三只妖精向远处飞去……
+	;TranslatedMark 三匹はそろってどこかへ飞んでいった……
+	CFLAG:对象:好感度 += 100
+	CFLAG:スター:好感度 += 100
+	CFLAG:ルナ:好感度 += 100
+	IF IS_COUNTRY(CFLAG:对象:所属)
+		CALL COLOR_PRINTW(@"与三只妖精的所属势力、%ANAME(GET_COUNTRY_BOSS(CFLAG:对象:所属))%之间的关系改善了", カラー_注意)
+		;TranslatedMark 三匹が所属する、%ANAME(GET_COUNTRY_BOSS(CFLAG:对象:所属))%との关系が改善されました
+		CALL CHANGE_RELATION_C_TO_C(CFLAG:对象:所属, CFLAG:MASTER:所属, 300, -300)
+		CALL SET_FAVOR(CFLAG:对象:所属, CFLAG:MASTER:所属, 4000)
+	ENDIF
+ELSE
+	;(画像パッチ)
+	CALL 画像表示(对象, 1, 5)
+	;(画像パッチ)
+	CALL 画像表示(ルナ, 1, 4)
+	;(画像パッチ)
+	CALL 画像表示(スター, 1, 4)
+	PRINTFORMW 「诶、放、放过我们吧！　不要ー！」
+	;TranslatedMark 「えっ、ろ、牢屋は勘弁！　やだー！」
+	PRINTFORMW 将三只妖精打入大牢了……
+	;TranslatedMark 三匹まとめて牢屋に放り込んでおいた……
+	CALL CAPTURE(对象, CFLAG:MASTER:所属)
+	CALL CAPTURE(スター, CFLAG:MASTER:所属)
+	CALL CAPTURE(ルナ, CFLAG:MASTER:所属)
+ENDIF
+CFLAG:对象:面识 = 1
+CFLAG:ルナ:面识 = 1
+CFLAG:スター:面识 = 1
+KDVAR:对象:サニー_いたずらに命をかけて = -1
+
+RETURN 1

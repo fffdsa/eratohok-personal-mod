@@ -1,0 +1,297 @@
+﻿;头を抚でる
+
+;-------------------------------------------------
+;コマンド名称
+;-------------------------------------------------
+@COM_NAME321
+RESULTS:0 = 摸头
+RESULTS:1 = 摸头(被役)
+RESULTS:2 = 摸头(请求)
+RESULTS:3 = 摸头(被动)
+
+;-------------------------------------------------
+;选择可否判定
+;-------------------------------------------------
+@COM_ABLE321
+;共通部分
+CALL COM_ABLE_COMMON(321)
+SIF RESULT == 0
+	RETURN 0
+;主人公以外が实行する场合、好感度が500以上必要
+SIF MPLY:0 != MASTER && CFLAG:(MPLY:0):2 < 500
+	RETURN 0
+;怪我なら不可
+SIF CFLAG:(MTAR:0):行动不能状态 == 3
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;メイン处理
+;-------------------------------------------------
+@COM321
+;实行できるかの判定
+CALL COM_ORDER_COMMON
+IF RESULT == 0
+	RETURN 0
+ENDIF
+
+IF MPLY:0 == MASTER
+	LOCAL:0 = 0
+	IF TALENT:(MTAR:0):幼儿 || TALENT:(MTAR:0):幼稚
+		LOCAL:0 = 5
+	ENDIF
+	;コマンドの成否をTFLAG:18にセット
+	CALL JUDGE_COM_RESULT(MTAR:0, 5 + LOCAL:0, 10 - LOCAL:0)
+	LOCAL:1 = MTAR:0
+ELSE
+	;コマンドの成否をTFLAG:18にセット
+	CALL JUDGE_COM_RESULT(MPLY:0, 5, 10)
+	LOCAL:1 = MPLY:0
+ENDIF
+
+;固定で入るソース
+SOURCE:(MPLY:0):接触 = 250
+SOURCE:(MTAR:0):接触 = 250
+
+;亲密に应じた欢乐のソース追加
+SOURCE:(MPLY:0):欢乐 = -10
+SOURCE:(MTAR:0):欢乐 = -10
+CALL ADD_SOURCE_KANRAKU(MPLY:0, 100)
+CALL ADD_SOURCE_KANRAKU(MTAR:0, 100)
+SOURCE:(MPLY:0):欢乐 = MAX(SOURCE:(MPLY:0):欢乐, 0)
+SOURCE:(MTAR:0):欢乐 = MAX(SOURCE:(MTAR:0):欢乐, 0)
+
+;亲密に应じた爱情のソース追加
+CALL ADD_SOURCE_AIZYOU(MPLY:0, 130)
+CALL ADD_SOURCE_AIZYOU(MTAR:0, 130)
+
+;主导权に应じたソースの追加
+CALL ADD_SOURCE_INITIATIVE_N(MPLY:0, 150, 150)
+CALL ADD_SOURCE_INITIATIVE_N(MTAR:0, 150, 150)
+
+IF !TALENT:(MTAR:0):幼儿 && !TALENT:(MTAR:0):幼稚 && !TALENT:(MTAR:0):自尊心低
+	IF TALENT:(MTAR:0):自尊心高
+		SOURCE:(MTAR:0):反感 = 150
+		TIMES SOURCE:(MTAR:0):欢乐, 0.50
+	ELSE
+		SOURCE:(MTAR:0):反感 = 60
+		TIMES SOURCE:(MTAR:0):欢乐, 0.80
+	ENDIF
+ENDIF
+
+IF TALENT:(MPLY:0):母性
+	TIMES SOURCE:(MTAR:0):爱情, 1.50
+ENDIF
+
+;失败
+IF TFLAG:18 == -1
+	TIMES SOURCE:(MPLY:0):欢乐, 0.20
+	TIMES SOURCE:(MPLY:0):爱情, 0.20
+	TIMES SOURCE:(MTAR:0):欢乐, 0.20
+	TIMES SOURCE:(MTAR:0):爱情, 0.20
+	TIMES SOURCE:(MTAR:0):反感, 2.00
+	SOURCE:(MPLY:0):不满 += 500
+	SOURCE:(MTAR:0):不满 += 500
+	TFLAG:37 -= 5
+;成功
+ELSEIF TFLAG:18 == 0
+
+;大成功
+ELSE
+	TIMES SOURCE:(MPLY:0):欢乐, 2.00
+	TIMES SOURCE:(MPLY:0):爱情, 2.00
+	TIMES SOURCE:(MTAR:0):欢乐, 2.00
+	TIMES SOURCE:(MTAR:0):爱情, 2.00
+	TIMES SOURCE:(MTAR:0):反感, 0.50
+	TFLAG:37 += 5
+ENDIF
+
+;主导度变化基准值
+TFLAG:49 = 3
+
+;倒错度变化基准值
+TFLAG:50 = -1
+
+RETURN 1
+
+;-------------------------------------------------
+;固有の实行判定
+;-------------------------------------------------
+@COM_ORDER_PLAYER321(ARG:0)
+;实行值の设定
+TCVAR:(ARG:0):25 = 30
+
+;共通部分
+CALL COM_ORDER(ARG:0)
+
+CALL COM_ORDER_ELEMENT(ARG:0, @"欲望Lv{ABL:(ARG:0):欲望}", ABL:(ARG:0):欲望 * 1)
+CALL COM_ORDER_ELEMENT(ARG:0, @"侍奉Lv{ABL:(ARG:0):奉仕}", ABL:(ARG:0):奉仕 * 3)
+
+;好感度
+IF CFLAG:(ARG:0):2 < 400
+	IF CFLAG:(ARG:0):2 < 50
+		LOCAL:0 = -40
+	ELSEIF CFLAG:(ARG:0):2 < 150
+		LOCAL:0 = -20
+	ELSEIF CFLAG:(ARG:0):2 < 300
+		LOCAL:0 = -10
+	ELSE
+		LOCAL:0 = -5
+	ENDIF
+	CALL COM_ORDER_ELEMENT(ARG:0, @"好感度不足", LOCAL:0)
+ELSE
+	LOCAL:0 = CFLAG:(ARG:0):2 / 75
+	CALL COM_ORDER_ELEMENT(ARG:0, @"好感度", LOCAL:0)
+ENDIF
+
+IF TALENT:(ARG:0):害羞
+	CALL COM_ORDER_ELEMENT(ARG:0, "害羞", -3)
+ENDIF
+IF TALENT:(ARG:0):献身的
+	CALL COM_ORDER_ELEMENT(ARG:0, "献身的", 5)
+ENDIF
+IF TALENT:(ARG:0):母性
+	CALL COM_ORDER_ELEMENT(ARG:0, "母性", 6)
+ENDIF
+IF TFLAG:54
+	;"デート中"
+	CALL COM_ORDER_ELEMENT(ARG:0, "约会中", 4)
+ENDIF
+RETURN 1
+
+;-------------------------------------------------
+;地の文(前文)
+;-------------------------------------------------
+@COM_TEXT_BEFORE321
+;キス中
+IF IS_EQUIP(MPLY:0, 342)
+	LOCALS:0 = 在接吻的同时
+	;TranslatedMark LOCALS:0 = キスをしながら
+	;地の文カット
+	LOCAL:0 = SEARCH_EQUIP_IC(342, MPLY:0, MTAR:0)
+	IF LOCAL:0 >= 0
+		MEQUIP_CUT:(LOCAL:0) = 1
+	ENDIF
+ELSE
+	LOCALS:0 =
+ENDIF
+
+;プレイヤーが主人公侧
+IF MPLY:0 == MASTER
+	;主导权が主人公侧
+	IF IS_INITIATIVE(MASTER)
+		PRINTFORM %ANAME(MPLY:0)%%LOCALS:0%把%ANAME(MTAR:0)%
+		;TranslatedMark %ANAME(MPLY:0)%は%LOCALS:0%%ANAME(MTAR:0)%
+		IF CFLAG:(MTAR:0):2 >= 800
+			PRINTFORMW 紧紧抱住，温柔地抚摸着她的头
+			;TranslatedMark を抱き寄せて优しく头を抚でた
+		ELSE
+			PRINTFORMW 的头抚摸着
+			;TranslatedMark の头を抚でた
+		ENDIF
+	;主导权が相手侧
+	ELSE
+		PRINTFORM %ANAME(MTAR:0)%%LOCALS:0%
+		;TranslatedMark %ANAME(MTAR:0)%は%LOCALS:0%%ANAME(MPLY:0)%
+		IF CFLAG:(MTAR:0):2 >= 800
+			PRINTFORMW 把身体靠过去，要求%ANAME(MPLY:0)%抚摸她的头
+			;TranslatedMark に体を预け、头を抚でるように要求した
+		ELSE
+			PRINTFORMW 要求%ANAME(MPLY:0)%抚摸她的头
+			;TranslatedMark に、头を抚でて欲しいとねだった
+		ENDIF
+	ENDIF
+
+	IF TFLAG:18 == 1
+		IF TALENT:(MTAR:0):幼儿 || TALENT:(MTAR:0):幼稚
+			PRINTFORML %ANAME(MTAR:0)%眯起眼睛，看起来很舒服的样子…
+			;TranslatedMark %ANAME(MTAR:0)%は眼を细め、心地良さそうにしている…
+		ELSE
+			PRINTFORML %ANAME(MTAR:0)%露出害羞的笑容…
+			;TranslatedMark %ANAME(MTAR:0)%は照れ臭そうに、笑みを浮かべている…
+		ENDIF
+	ELSEIF TFLAG:18 == 0
+		IF TALENT:(MTAR:0):幼儿 || TALENT:(MTAR:0):幼稚
+			PRINTFORML %ANAME(MTAR:0)%看起来很开心…
+			;TranslatedMark %ANAME(MTAR:0)%は嬉しそうにしている…
+		ELSE
+			PRINTFORML %ANAME(MTAR:0)%脸颊泛红，一副害羞的样子……
+			;TranslatedMark %ANAME(MTAR:0)%は颊を红潮させ、耻ずかしそうにしている…
+		ENDIF
+	ELSEIF TFLAG:18 == -1
+		PRINTFORML %ANAME(MTAR:0)%以为被当做小孩子，看起来很不高兴…
+		;TranslatedMark %ANAME(MTAR:0)%は子供扱いされて不机嫌そうだ…
+	ENDIF
+;プレイヤーが相手侧
+ELSE
+	;主导权が主人公侧
+	IF IS_INITIATIVE(MASTER)
+		PRINTFORM %ANAME(MTAR:0)%在%LOCALS:0%
+		;TranslatedMark %ANAME(MTAR:0)%は%LOCALS:0%%ANAME(MPLY:0)%に
+		IF CFLAG:(MPLY:0):2 >= 800
+			PRINTFORMW 抱住%ANAME(MPLY:0)%，撒娇着让她抚摸头
+			;TranslatedMark 抱きついて、甘えながら头を抚でてもらった
+		ELSE
+			PRINTFORMW 让%ANAME(MPLY:0)%抚摸头
+			;TranslatedMark 头を抚でてもらった
+		ENDIF
+
+		IF TFLAG:18 == 1
+			IF TALENT:(MPLY:0):母性
+				PRINTFORML %ANAME(MPLY:0)%就像疼爱自己的孩子一样，抚摸着%ANAME(MTAR:0)%…
+				;TranslatedMark %ANAME(MPLY:0)%は我が子を爱おしむかの样に、抚でてくれた…
+			ELSE
+				PRINTFORML %ANAME(MPLY:0)%用笑容温柔地抚摸着%ANAME(MTAR:0)%…
+				;TranslatedMark %ANAME(MPLY:0)%は笑颜で优しく抚でてくれた…
+			ENDIF
+		ELSEIF TFLAG:18 == 0
+			IF TALENT:(MPLY:0):母性
+				PRINTFORML %ANAME(MPLY:0)%的笑容很温柔，只是抚摸着%ANAME(MTAR:0)%…
+				;TranslatedMark %ANAME(MPLY:0)%は笑颜で优しく、ただ抚でてくれた…
+			ELSE
+				PRINTFORML %ANAME(MPLY:0)%惊讶地苦笑着，温柔地抚摸着%ANAME(MTAR:0)%…
+				;TranslatedMark %ANAME(MPLY:0)%は呆れた样に苦笑しながらも、优しく抚でてくれた…
+			ENDIF
+		ELSEIF TFLAG:18 == -1
+			PRINTFORML %ANAME(MPLY:0)%用发自内心的惊讶表情叹了一口气…
+			;TranslatedMark %ANAME(MPLY:0)%は心底呆れたような表情でため息をついた…
+		ENDIF
+	;主导权が相手侧
+	ELSE
+		PRINTFORM %ANAME(MPLY:0)%%LOCALS:0%
+		;TranslatedMark %ANAME(MPLY:0)%は%LOCALS:0%%ANAME(MTAR:0)%
+		IF CFLAG:(MPLY:0):2 >= 800
+			PRINTFORMW 把%ANAME(MTAR:0)%抱在怀里，娇惯地温柔地抚摸着她的头
+			;TranslatedMark を抱き寄せると、甘やかすように优しく头を抚でた
+		ELSE
+			PRINTFORMW 抚摸着%ANAME(MTAR:0)%的头
+			;TranslatedMark の头を抚でてきた
+		ENDIF
+
+		IF TFLAG:18 == 1
+			PRINTFORML %ANAME(MPLY:0)%看起来很开心…
+			;TranslatedMark %ANAME(MPLY:0)%はとても乐しそうだ…
+		ELSEIF TFLAG:18 == 0
+			PRINTFORML %ANAME(MPLY:0)%看着%ANAME(MTAR:0)%的反应很开心…
+			;TranslatedMark %ANAME(MPLY:0)%は%ANAME(MTAR:0)%の反应を见て乐しんでいる…
+		ELSEIF TFLAG:18 == -1
+			PRINTFORML 但是，%ANAME(MPLY:0)%似乎马上就厌倦了…
+			;TranslatedMark が、%ANAME(MPLY:0)%はすぐに饱きてしまったようだ…
+		ENDIF
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;地の文(パラメータ・刻印变动后)
+;-------------------------------------------------
+@COM_TEXT_LAST321
+;日常コマンドに共通の地の文
+CALL COM_TEXT_LAST_LIFE
+
+;-------------------------------------------------
+
+;コマンド区分
+;-------------------------------------------------
+
+@COM_AVAILABLE_WHEN321
+RETURN コマンド_日常

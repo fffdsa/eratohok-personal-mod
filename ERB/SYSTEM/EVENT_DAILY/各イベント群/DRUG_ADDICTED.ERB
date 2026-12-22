@@ -1,0 +1,169 @@
+﻿@EVENT_DAILY_DRUG_ADDICT_TAG()
+	LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	SETBIT LOCAL,EVENT_TAG_强奸
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_DRUG_ADDICT_RATE()
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_DRUG_ADDICT_DECISION()
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_DRUG_ADDICT_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_DRUG_ADDICT_SETTARGET()
+FOR LOCAL, 0, CHARANUM
+	IF !CFLAG:LOCAL:捕虏先 && CFLAG:LOCAL:特殊状态 != 特殊状态_死亡 && IS_FEMALE(LOCAL)
+		;CFLAG:药物依存に应じて判定（最大30）。TALENT药物依存持ちだと50%まで增加。
+		IF (GETBIT(TALENT:LOCAL:淫乱系, 素质_淫乱_药物中毒) ? 50 # MIN(CFLAG:LOCAL:药物依存 / 7, 30)) > RAND:100
+			DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+			DAILY_TARGET_NUM ++
+		ENDIF
+	ENDIF
+NEXT
+
+SIF DAILY_TARGET_NUM < 1
+	RETURN 0
+RETURN 1
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_DRUG_ADDICT()
+#DIM 对象
+#DIMS 竿役
+
+FOR LOCAL, 0, DAILY_TARGET_NUM
+	对象 = DAILY_TARGET:LOCAL
+	PRINTFORMW %ANAME(对象)%因为药物的禁断症状而感到痛苦……
+	SELECTCASE RAND:13
+		CASE 0
+			PRINTFORML %ANAME(对象)%因症状而痛苦不堪时，被一个可疑的药商发现了
+			PRINTFORML 药商要求%ANAME(对象)%的肉体作为药物的交换条件
+			PRINTFORML 如果能得到药的话，自己的贞操怎么都没所谓。%ANAME(对象)%脱掉身上的衣服，与药商交合……
+			PRINTFORML 男人将药物扔向全身沾满精液躺在床上的%ANAME(对象)%后便离去了
+			竿役 = 麻药贩子
+		CASE 1
+			PRINTFORML %ANAME(对象)%为了赚取药费，作为娼妇工作了
+			PRINTFORML %ANAME(对象)%的性爱技术，令客人感到非常满意
+			PRINTFORML %ANAME(对象)%被无数男人买下，并在肉穴里注入精液
+			PRINTFORML %ANAME(对象)%被奸污一整天后获得少量的钱，只足以买到一点点药物……
+			竿役 = 娼馆的客人
+		CASE 2
+			PRINTFORML %ANAME(对象)%被恶劣的男人们轮奸了
+			PRINTFORML 想要获得药物的话，就拿自己的肉体来换
+			PRINTFORML 对于因禁断症状而痛苦的%ANAME(对象)%来说，选择只有一个
+			PRINTFORML 男人们发出咯咯的笑声，%ANAME(对象)%身上所有穴一个一个被塞入肉棒
+			PRINTFORML 不久后，男人们将药扔向全身沾满精液发呆的%ANAME(对象)%……
+			竿役 = 地痞
+		CASE 3
+			PRINTFORML %ANAME(对象)%一边嘿嘿地笑着，一边被男人们轮奸了
+			PRINTFORML 贫民街的恶汉们将奇怪的药卖给%ANAME(对象)%后，%ANAME(对象)%就当场使用了
+			PRINTFORML 明明被人侵犯，%ANAME(对象)%却看起来很幸福，主动在男人上面扭腰
+			PRINTFORML 当男人在膣内注入大量的种子时，%ANAME(对象)%受不了挺起腰高潮了……
+			竿役 = 地痞
+		CASE 4
+			PRINTFORML %ANAME(对象)%为了买药，向偶遇的男人出卖身体了
+			PRINTFORML 被带入旅馆后，%ANAME(对象)%主动积极地撸着、吸吮着男人的肉棒，跨坐在男人上面扭腰
+			PRINTFORML 男人在射精五次以上后，付了不少钱……
+			PRINTFORML %ANAME(对象)%赚到的钱，只足以买少量的药……
+			竿役 = 偶遇的男人
+		CASE 5
+			PRINTFORML %ANAME(对象)%为了买药，向偶遇的男人出卖身体
+			PRINTFORML ……但，与当地黑帮视线接触时，%ANAME(对象)%就被人绑架了！
+			PRINTFORML 那么想要药的话就试试这个吧，他们这样说着，并对%ANAME(对象)%注射可疑的药
+			PRINTFORML %ANAME(对象)%很快受到药效影响，嘿嘿地空虚笑着，男人们开始一个一个侵犯着%ANAME(对象)%……
+			PRINTFORML 他们狠狠地轮奸%ANAME(对象)%后，将浑身精液的%ANAME(对象)%丢到暗巷之中……
+			PRINTFORML 由于可疑药物的效果，%ANAME(对象)%药物中毒症状变得更严重了
+			竿役 = 地痞
+		CASE 6
+			PRINTFORML 受到药物效果影响变得奇怪的%ANAME(对象)%，被流浪汉搭讪了
+			PRINTFORML %ANAME(对象)%主动地吸吮充满污垢的肉棒，主动打开双腿与其性交
+			PRINTFORML  子宫被肉棒不断撞击， 将要将意识吹飞般的快感向%ANAME(对象)%袭来……
+			PRINTFORML 男人离开后，只剩下%ANAME(对象)%，白浊的精液从被内射了几次的肉穴中流出……
+			竿役 = 流浪汉
+		CASE 7
+			PRINTFORML %ANAME(对象)%为了买药，去表演脱衣舞了
+			PRINTFORML 穿着下流的衣服站在舞台上，跳着强调乳房和阴部的舞蹈
+			PRINTFORML 将衣服脱掉，并用手来回责弄着露出在外，已经十分湿润的雌穴
+			PRINTFORML 不久兴奋的客人爬上舞台，脱衣秀变成轮奸秀了……
+			PRINTFORML %ANAME(对象)%获得了大量药物作为表演报酬
+			竿役 = 跳脱衣舞时的客人
+		CASE 8
+			PRINTFORML %ANAME(对象)%去拜访在暗巷里开店的可疑商人了
+			PRINTFORML 商人好心地当场免费赠送药物给%ANAME(对象)%
+			PRINTFORML 获得药物后立即使用的%ANAME(对象)%意识变得朦胧后，被商人推倒，扒光衣服，开始侵犯了
+			PRINTFORML 明明被强奸，%ANAME(对象)%却因为药物的效力而快乐得失常，乞求着膣内射精
+			PRINTFORML 结果少女离开商店时，膣内被内射次数一只手都数不完……
+			PRINTFORML 明明被人侵犯了，少女却为了获得更多药物打算以后再拜访商店……
+			竿役 = 麻药贩子
+		CASE 9
+			PRINTFORML 为了求得药物，%ANAME(对象)%拜访了在暗巷的可疑商人
+			PRINTFORML %ANAME(对象)%说出自己没有钱后，商人要求%ANAME(对象)%与自己做爱来换取药物
+			PRINTFORML 为了获得药，%ANAME(对象)%自行脱掉衣服，背向商人双手扶着墙挺起了屁股
+			PRINTFORML 商人一边嘲笑着%ANAME(对象)%的姿态，一边将阴茎放进少女的肉穴之中……
+			PRINTFORML 少女的喘娇声响遍暗巷……
+			PRINTFORML %ANAME(对象)%获得药物，就是肉穴被灌入大量白浊精液后的事了
+			竿役 = 麻药贩子
+		CASE 10
+			PRINTFORML %ANAME(对象)%被男人们轮奸，并露出下流的啊嘿颜
+			PRINTFORML 可疑的男人提供药物给%ANAME(对象)%注射后，将处于迷眩状态的%ANAME(对象)%卖给其他男人
+			PRINTFORML 口内、菊穴、雌穴都被肉棒插入和抽送，强烈的快乐冲击著%ANAME(对象)%的脑袋……
+			PRINTFORML 完事后，卖药的男人将一点小钱丢给全身沾满精液倒在地上的%ANAME(对象)%……
+			IF CFLAG:对象:所属 == CFLAG:MASTER:所属
+				CALL COLOR_PRINTL("获得了<1>金", カラー_注意)
+				;MONEY += 1
+				CALL ADD_MONEY((1))
+			ENDIF
+			竿役 = 地痞
+		CASE 11
+			PRINTFORML %ANAME(对象)%去拜访卖药的人了
+			PRINTFORML 要是能做白老鼠帮忙实验新药的话就用格外便宜的价钱卖给你，%ANAME(对象)%听到后毫不犹豫答应了
+			PRINTFORML 将新药喝下后，强烈的迷眩感向%ANAME(对象)%袭来
+			PRINTFORML 流着口水，全身痉挛的%ANAME(对象)%被卖药人推倒在地，强行侵犯了……
+			PRINTFORML 完事后，%ANAME(对象)%得到了约定好的药物
+			竿役 = 麻药贩子
+		CASE 12
+			PRINTFORML 我没有钱请卖药给我，被%ANAME(对象)%拜托了的卖药人，要求%ANAME(对象)%拿身体来交换
+			PRINTFORML 为了药物做什么也可以，%ANAME(对象)%自行脱掉衣服，开始吸吮卖药人的肉棒
+			PRINTFORML 是因为很满意%ANAME(对象)%的奉仕吗，卖药人将注射器刺入%ANAME(对象)%的脖子，注入强烈的药物
+			PRINTFORML 途中，%ANAME(对象)%因为幻觉，开始说着下流的话语
+			PRINTFORML 卖药人推倒了%ANAME(对象)%，在肉穴中灌入了满满的精液……
+			竿役 = 麻药贩子
+	ENDSELECT
+	CALL FUCK_RAPE(对象, GET_SPERM_ID("地痞"), @"%竿役%的\@ RAND:2 ? 肉棒 # 嘴唇\@", @"%竿役%")
+	CFLAG:对象:药物依存 += RAND(50, 100)
+
+	PRINTFORMW
+NEXT
+RETURN 1
+
+@EVENT_DAILY_DRUG_ADDICT_ALLOW_WHEN_WANDERING
+RETURN 1
+

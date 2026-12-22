@@ -1,0 +1,34 @@
+﻿;-------------------------------------------------
+;DUI-07 #3 会谈（单栏 + 演出）
+;演出与判定仍在旧 @DIPLOMACY_TALK；本屏只做对象上下文与入口。
+;-------------------------------------------------
+@外交_会谈(势力)
+#DIM 势力
+#DIM FIRST_LINE
+
+IF !IS_COUNTRY(势力)
+	RETURN
+ENDIF
+CALL SINGLE_DRAWLINE
+PRINTFORML ◇会谈◇  对象：%GET_COUNTRY_NAME(势力)%
+CALL SINGLE_DRAWLINE
+PRINTFORML 关系：%TMP_TOSTR_COUNTRY_RELATION(CFLAG:MASTER:所属, 势力, 1)%
+PRINTFORML 好感：{GET_FAVOR_DISPLAY(势力, CFLAG:MASTER:所属)}　　敌对：{势力信息_敌对(CFLAG:MASTER:所属, 势力)}
+PRINTFORM 我方态度：
+CALL 势力信息_态度(CFLAG:MASTER:所属, 势力)
+PRINTFORML %势力信息_态度_值%
+PRINTFORML 会谈不消耗国库；送金请走「赠礼」。
+CALL SINGLE_DRAWLINE
+CALL 确认行("与对方交谈", 确认行_按钮_确定, 确认行_按钮_取消)
+
+$会谈输入
+INPUT
+IF RESULT == 确认行_按钮_取消
+	RETURN 0
+ELSEIF RESULT == 确认行_按钮_确定
+	CALL DIPLOMACY_TALK(势力)
+	RETURN 1
+ELSE
+	CLEARLINE 1
+	GOTO 会谈输入
+ENDIF

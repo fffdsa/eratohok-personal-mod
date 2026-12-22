@@ -1,0 +1,1908 @@
+﻿;子供の诞生关连の处理
+
+;-------------------------
+;ARG:0を母亲として子供を生成する
+;-------------------------
+@CREATE_CHILD(ARG:0)
+;ターゲットを退避
+LOCAL:0 = TARGET
+
+SIF !CAN_ADD_CHILD()
+	RETURN -1
+
+;キャラを追加
+ADDVOIDCHARA
+
+;作成したキャラをターゲットにする
+TARGET = CHARANUM - 1
+
+;NOの设定
+NO = FLAG:子供カウント + MIN_NO_CHILD
+FLAG:子供カウント ++
+
+;父亲・母亲のIDを设定
+CFLAG:母亲 = GET_ID(ARG:0)
+CFLAG:父亲 = CFLAG:(ARG:0):子の父亲
+
+;素质と能力の决定
+CALL CHILD_SETTING
+
+;初期设定(※素质决定后に行う)
+CALL INIT_NEWCHARA(TARGET)
+
+CALL RANDOM_CHARA_SKILL_SETTING
+CALL CHILD_SKILL_SETTING
+CALL RANDOM_CHARA_CLOTH_SETTING()
+CALL CHILD_TAG_SETTING()
+;ターゲットの再设定
+TARGET = LOCAL:0
+RETURN CHARANUM - 1
+
+;-------------------------
+;子供が生诞时の处理
+;-------------------------
+@CHILD_SETTING
+#DIM EAR
+#DIM TAIL
+
+;两亲の取得
+LOCAL:5 = ID_TO_CHARA(CFLAG:父亲)
+LOCAL:6 = ID_TO_CHARA(CFLAG:母亲)
+
+;固定の素质を付与
+TALENT:童贞 = 1
+TALENT:处女 = 1
+TALENT:无接吻经验 = 1
+TALENT:后庭处女 = 1
+TALENT:幼儿 = 1
+TALENT:体格 = 体格_子供
+
+;设定された男性率に应じて性别を设定
+IF RAND:100 < CONFIG:4
+	IF RAND:30 == 0
+		TALENT:性别 = 4
+	ELSEIF RAND:30 == 0
+		TALENT:性别 = 3
+	ELSE
+		TALENT:性别 = 0
+	ENDIF
+ELSE
+	IF RAND:20 == 0
+		TALENT:性别 = 2
+	ELSE
+		TALENT:性别 = 1
+	ENDIF
+	CALL SET_BUSTSIZE(TARGET, -2)
+ENDIF
+
+;■BASE值の决定（双亲平均 + 随机浮动，钳制放宽；无父按原版单亲）
+;父方体力/气力基准：真实父亲取其 MAXBASE；非角色父亲=平庸基准2200/1800 × 种类乘数；无父/不明=-1
+IF LOCAL:5 >= 0
+	LOCAL:9 = MAXBASE:(LOCAL:5):体力
+	LOCAL:10 = MAXBASE:(LOCAL:5):气力
+ELSEIF CFLAG:父亲 < 0
+	LOCAL:9 = 2200 * GET_MOB_FATHER_ABILITY(CFLAG:父亲, 6) / 100
+	LOCAL:10 = 1800 * GET_MOB_FATHER_ABILITY(CFLAG:父亲, 7) / 100
+ELSE
+	LOCAL:9 = -1
+	LOCAL:10 = -1
+ENDIF
+;母方基准（母亲必为真实角色）
+IF LOCAL:6 >= 0
+	LOCAL:11 = MAXBASE:(LOCAL:6):体力
+	LOCAL:12 = MAXBASE:(LOCAL:6):气力
+ELSE
+	LOCAL:11 = 0
+	LOCAL:12 = 0
+ENDIF
+IF LOCAL:9 >= 0
+	;双亲都在：取平均
+	MAXBASE:体力 = (LOCAL:9 + LOCAL:11) / 2 + (RAND:5 - 2) * 100
+	MAXBASE:气力 = (LOCAL:10 + LOCAL:12) / 2 + (RAND:5 - 2) * 100
+ELSE
+	;只有母亲：按原版单亲水平
+	MAXBASE:体力 = LOCAL:11 + (RAND:5 - 2) * 100
+	MAXBASE:气力 = LOCAL:12 + (RAND:5 - 2) * 100
+ENDIF
+MAXBASE:体力 = LIMIT(MAXBASE:体力, 1200, 4000)
+MAXBASE:气力 = LIMIT(MAXBASE:气力, 1000, 3500)
+
+BASE:体力 = MAXBASE:体力
+BASE:气力 = MAXBASE:气力
+
+;精神力は仮设定
+MAXBASE:精神力 = 500
+BASE:精神力 = MAXBASE:精神力
+
+;■成长型の决定（1d100 权重抽卡：天才/无能概率最低，父母少量影响，近亲加成）
+LOCAL:7 = CHILD_GROWTYPE_LOTTERY(LOCAL:5, LOCAL:6)
+TALENT:成长型 = LOCAL:7
+
+;■品质档の决定（出生时判定）：天才=-1无品质；废材0.1%隐藏天才=-2；其余按成长型品质表（0=UR 1=SSR 2=SR 3=R 4=N 5=偏科）
+IF LOCAL:7 == 9 ;天才
+	LOCAL:8 = -1
+ELSEIF LOCAL:7 == 10 && RAND:1000 == 0 ;废材0.1%UR：隐藏天才（用天才数值与妖术）
+	LOCAL:8 = -2
+ELSE
+	LOCAL:8 = CHILD_TIER_ROLL(LOCAL:7)
+ENDIF
+CFLAG:(TARGET):子の能力品质 = LOCAL:8
+
+;■能力值の抽奖（品质档 × 父种类乘数 + 双亲遗传）
+;父方基准（按能力顺序 武/防/知/政/歌/料）：真实父取其 ABL，非角色父=平庸基准×种类乘数，无父=0
+IF LOCAL:5 >= 0
+	LOCAL:9 = ABL:(LOCAL:5):武斗
+	LOCAL:10 = ABL:(LOCAL:5):防卫
+	LOCAL:11 = ABL:(LOCAL:5):知略
+	LOCAL:12 = ABL:(LOCAL:5):政治
+	LOCAL:13 = ABL:(LOCAL:5):歌唱
+	LOCAL:14 = ABL:(LOCAL:5):料理
+	LOCAL:15 = 100
+	LOCAL:16 = 100
+	LOCAL:17 = 100
+	LOCAL:18 = 100
+	LOCAL:19 = 100
+	LOCAL:20 = 100
+ELSEIF CFLAG:父亲 < 0
+	;平庸基准：武30 防25 知20 政15 歌18 料18
+	LOCAL:9 = 30 * GET_MOB_FATHER_ABILITY(CFLAG:父亲, 0) / 100
+	LOCAL:10 = 25 * GET_MOB_FATHER_ABILITY(CFLAG:父亲, 1) / 100
+	LOCAL:11 = 20 * GET_MOB_FATHER_ABILITY(CFLAG:父亲, 2) / 100
+	LOCAL:12 = 15 * GET_MOB_FATHER_ABILITY(CFLAG:父亲, 3) / 100
+	LOCAL:13 = 18 * GET_MOB_FATHER_ABILITY(CFLAG:父亲, 4) / 100
+	LOCAL:14 = 18 * GET_MOB_FATHER_ABILITY(CFLAG:父亲, 5) / 100
+	LOCAL:15 = GET_MOB_FATHER_ABILITY(CFLAG:父亲, 0)
+	LOCAL:16 = GET_MOB_FATHER_ABILITY(CFLAG:父亲, 1)
+	LOCAL:17 = GET_MOB_FATHER_ABILITY(CFLAG:父亲, 2)
+	LOCAL:18 = GET_MOB_FATHER_ABILITY(CFLAG:父亲, 3)
+	LOCAL:19 = GET_MOB_FATHER_ABILITY(CFLAG:父亲, 4)
+	LOCAL:20 = GET_MOB_FATHER_ABILITY(CFLAG:父亲, 5)
+ELSE
+	LOCAL:9 = 0
+	LOCAL:10 = 0
+	LOCAL:11 = 0
+	LOCAL:12 = 0
+	LOCAL:13 = 0
+	LOCAL:14 = 0
+	LOCAL:15 = 100
+	LOCAL:16 = 100
+	LOCAL:17 = 100
+	LOCAL:18 = 100
+	LOCAL:19 = 100
+	LOCAL:20 = 100
+ENDIF
+;母方基准（母亲必为真实角色）
+IF LOCAL:6 >= 0
+	LOCAL:21 = ABL:(LOCAL:6):武斗
+	LOCAL:22 = ABL:(LOCAL:6):防卫
+	LOCAL:23 = ABL:(LOCAL:6):知略
+	LOCAL:24 = ABL:(LOCAL:6):政治
+	LOCAL:25 = ABL:(LOCAL:6):歌唱
+	LOCAL:26 = ABL:(LOCAL:6):料理
+ELSE
+	LOCAL:21 = 0
+	LOCAL:22 = 0
+	LOCAL:23 = 0
+	LOCAL:24 = 0
+	LOCAL:25 = 0
+	LOCAL:26 = 0
+ENDIF
+;六项能力 = 抽奖值 + 双亲遗传/20（歌唱/料理从此也能遗传）
+;天才/隐藏天才：无品质，抽倾向（0-5=武/防/知/政/歌/料），倾向项高其余高
+IF LOCAL:8 < 0
+	LOCAL:27 = RAND:6 ;倾向
+	ABL:武斗 = CHILD_GENIUS_ABL(0, LOCAL:27, LOCAL:15) + (LOCAL:9 + LOCAL:21) / 20
+	ABL:防卫 = CHILD_GENIUS_ABL(1, LOCAL:27, LOCAL:16) + (LOCAL:10 + LOCAL:22) / 20
+	ABL:知略 = CHILD_GENIUS_ABL(2, LOCAL:27, LOCAL:17) + (LOCAL:11 + LOCAL:23) / 20
+	ABL:政治 = CHILD_GENIUS_ABL(3, LOCAL:27, LOCAL:18) + (LOCAL:12 + LOCAL:24) / 20
+	ABL:歌唱 = CHILD_GENIUS_ABL(4, LOCAL:27, LOCAL:19) + (LOCAL:13 + LOCAL:25) / 20
+	ABL:料理 = CHILD_GENIUS_ABL(5, LOCAL:27, LOCAL:20) + (LOCAL:14 + LOCAL:26) / 20
+ELSE
+	ABL:武斗 = CHILD_ABL_ROLL(LOCAL:7, 0, LOCAL:15, LOCAL:8) + (LOCAL:9 + LOCAL:21) / 20
+	ABL:防卫 = CHILD_ABL_ROLL(LOCAL:7, 1, LOCAL:16, LOCAL:8) + (LOCAL:10 + LOCAL:22) / 20
+	ABL:知略 = CHILD_ABL_ROLL(LOCAL:7, 2, LOCAL:17, LOCAL:8) + (LOCAL:11 + LOCAL:23) / 20
+	ABL:政治 = CHILD_ABL_ROLL(LOCAL:7, 3, LOCAL:18, LOCAL:8) + (LOCAL:12 + LOCAL:24) / 20
+	ABL:歌唱 = CHILD_ABL_ROLL(LOCAL:7, 4, LOCAL:19, LOCAL:8) + (LOCAL:13 + LOCAL:25) / 20
+	ABL:料理 = CHILD_ABL_ROLL(LOCAL:7, 5, LOCAL:20, LOCAL:8) + (LOCAL:14 + LOCAL:26) / 20
+ENDIF
+
+;妖术：天才(-1)/隐藏天才(-2) + 妖怪/魔物类父亲 → 强妖术
+IF LOCAL:8 < 0 && CFLAG:父亲 < 0 && GROUPMATCH(GET_SPERM_NAME(CFLAG:父亲), "鬼", "天狗", "梦魔", "梦魔", "流浪妖怪", "野良妖怪", "恶魔", "スライム", "オーク", "哥布林", "ホフゴブリン", "小鬼", "狂信者", "教祖样", "信者", "住持", "尸鬼", "ゾンビ", "战败妖怪", "败北的兽人")
+	ABL:妖术 = RAND(20, 41)
+ENDIF
+;妖术：父母双方都会妖术 → 70%继承弱妖术（已有强妖术则不覆盖）
+IF !ABL:妖术 && LOCAL:5 >= 0 && LOCAL:6 >= 0 && ABL:(LOCAL:5):妖术 > 0 && ABL:(LOCAL:6):妖术 > 0 && RAND:100 < 70
+	ABL:妖术 = RAND(1, 11)
+ENDIF
+
+;■素质の决定
+;臆病、气丈
+CALL CHILD_TALENT_OPPOSE, LOCAL:5, LOCAL:6, 10, 12, 12, 12
+;反抗的、素直
+CALL CHILD_TALENT_OPPOSE, LOCAL:5, LOCAL:6, 11, 13, 20, 20
+;老实
+CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 14, 7
+;プライド高い、プライド低い
+CALL CHILD_TALENT_OPPOSE, LOCAL:5, LOCAL:6, 15, 17, 12, 3
+;傲慢(素直を持つなら确率低下)
+IF TALENT:坦率
+	CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 16, 3
+ELSE
+	CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 16, 12
+ENDIF
+;傲娇(反抗的を持つキャラは高确率・素直と同居しない・遗传によらず完全ランダム)
+IF TALENT:反抗的
+	CALL RCHARA_TALENT_SINGLE, 18, 23
+ELSEIF !TALENT:坦率
+	CALL RCHARA_TALENT_SINGLE, 18, 5
+ENDIF
+;快感に素直、快感の否定
+CALL CHILD_TALENT_OPPOSE, LOCAL:5, LOCAL:6, 70, 71, 9, 5
+;自制心(快感に素直と同居しない)
+IF !TALENT:接受快感
+	CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 20, 7
+ENDIF
+;好奇心、保守的
+CALL CHILD_TALENT_OPPOSE, LOCAL:5, LOCAL:6, 23, 24, 13, 6
+;乐观的、悲观的
+CALL CHILD_TALENT_OPPOSE, LOCAL:5, LOCAL:6, 25, 26, 11, 7
+;难以越过的底线
+CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 27, 6
+;喜欢引人注目
+CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 28, 9
+;贞操观念、贞操无顿着
+CALL CHILD_TALENT_OPPOSE, LOCAL:5, LOCAL:6, 30, 31, 10, 6
+;压抑(一部素质と同居しない)
+IF !TALENT:傲慢 && !TALENT:好奇心 && !TALENT:乐观的 && !TALENT:喜欢引人注目 && !TALENT:接受快感
+	CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 32, 6
+ENDIF
+;孤高(素直を持たないキャラ限定)
+IF !TALENT:坦率
+	CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 34, 6
+ENDIF
+;耻じらい、耻薄い(目立ちたがりを持つなら确率变动)
+IF TALENT:喜欢引人注目
+	CALL CHILD_TALENT_OPPOSE, LOCAL:5, LOCAL:6, 35, 36, 3, 13
+ELSE
+	CALL CHILD_TALENT_OPPOSE, LOCAL:5, LOCAL:6, 35, 36, 13, 7
+ENDIF
+;冷漠(一部素质と同居しない)
+IF !TALENT:好奇心 && !TALENT:喜欢引人注目
+	CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 21, 7
+ENDIF
+;感情缺乏(一部素质と同居しない)
+IF !TALENT:胆怯 && !TALENT:傲慢 && !TALENT:好奇心 && !TALENT:喜欢引人注目 && !TALENT:害羞
+	CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 22, 8
+ENDIF
+;解放(同居しない素质多数)
+IF !TALENT:胆怯 && !TALENT:傲娇 && !TALENT:自制心 && !TALENT:感情缺乏 && !TALENT:保守的 && !TALENT:悲观的
+	IF !TALENT:难以越过的底线 && !TALENT:贞操观念 && !TALENT:压抑 && !TALENT:孤高 && !TALENT:害羞 && !TALENT:否定快感
+		CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 33, 12
+	ENDIF
+ENDIF
+;痛みに强い、痛みに弱い
+CALL CHILD_TALENT_OPPOSE, LOCAL:5, LOCAL:6, 41, 40, 5, 4
+;濡れやすい、濡れにくい
+CALL CHILD_TALENT_OPPOSE, LOCAL:5, LOCAL:6, 42, 43, 8, 5
+;习得早い、习得迟い
+CALL CHILD_TALENT_OPPOSE, LOCAL:5, LOCAL:6, 50, 51, 5, 4
+;舌头灵活
+CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 52, 5
+;容易自慰
+CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 60, 7
+;污臭钝感、污臭敏感
+CALL CHILD_TALENT_OPPOSE, LOCAL:5, LOCAL:6, 61, 62, 8, 8
+;献身的
+CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 63, 9
+;容易中毒
+CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 72, 8
+;倒错的
+CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 80, 8
+;两面通吃(女性の方が确率高め)
+IF IS_MALE(TARGET)
+	CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 81, 14
+ELSE
+	CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 81, 8
+ENDIF
+
+IF !TALENT:TARGET:两面通吃
+	;男嫌い、女嫌い(异性限定)
+	IF IS_MALE(TARGET)
+		CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 83, 9
+	ELSE
+		CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 82, 9
+	ENDIF
+ENDIF
+;Ｓ气质、Ｍ气质
+CALL CHILD_TALENT_OPPOSE, LOCAL:5, LOCAL:6, 84, 85, 8, 8
+;小恶魔(女性の方が确率高め)
+IF IS_MALE(TARGET)
+	CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 86, 3
+ELSE
+	CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 86, 10
+ENDIF
+;魅惑
+CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 87, 8
+;谜之魅力
+CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 88, 2
+;回复早い、回复迟い
+CALL CHILD_TALENT_OPPOSE, LOCAL:5, LOCAL:6, 111, 112, 5, 4
+;幼稚
+;CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 132, 6
+
+;美脚
+SIF !TALENT:性别 == 0
+	CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 113, 12
+;美臀
+SIF !TALENT:性别 == 0
+	CALL CHILD_TALENT_SINGLE, LOCAL:5, LOCAL:6, 114, 12
+
+;父亲が特殊な场合の处理
+;ears and tail determination reworked and added monkey.
+;now ancestry is factored in to the overall chance.
+;45% from mother, 45% from father, 25% bonus chance from ancestor.
+IF GROUPMATCH(CFLAG:父亲, GET_SPERM_ID("犬"), GET_SPERM_ID("豚"), GET_SPERM_ID("马"), GET_SPERM_ID("猿"))
+	TALENT:动物耳 = 1
+	TALENT:尾巴 = 1
+ELSE
+	LOCAL:0 = LINEAGE_TO_FIXED(TARGET)
+	EAR = 0
+	TAIL = 0
+	IF LOCAL:0 >= 0
+		EAR += TALENT:(LOCAL:0):动物耳 * 25
+		TAIL += TALENT:(LOCAL:0):尾巴 * 25
+	ENDIF
+	IF LOCAL:5 >= 0
+		EAR += TALENT:(LOCAL:5):动物耳 * 45
+		TAIL += TALENT:(LOCAL:5):尾巴 * 45
+	ENDIF
+
+	IF LOCAL:6 >= 0
+		EAR += TALENT:(LOCAL:6):动物耳 * 45
+		TAIL += TALENT:(LOCAL:6):尾巴 * 45
+	ENDIF
+	TALENT:动物耳 = EAR > RAND:100
+	TALENT:尾巴 = TAIL > RAND:100
+ENDIF
+
+
+;成长后の[幼稚]を退避し、固定で幼稚を付与
+;Removed earlier genetic call for 132(Child's Mind)(幼稚)
+;now ancestry is factored in to the overall chance.
+;45% from mother, 45% from father, 25% bonus chance from ancestor.
+LOCAL:0 = LINEAGE_TO_FIXED(TARGET)
+LOCAL:1 = 0
+SIF LOCAL:0 >= 0
+	LOCAL:1 += (TALENT:(LOCAL:0):成长后幼稚 || (TALENT:(LOCAL:0):幼稚 && !TALENT:(LOCAL:0):幼儿)) * 25
+SIF LOCAL:5 >= 0
+	LOCAL:1 += (TALENT:(LOCAL:5):成长后幼稚 || (TALENT:(LOCAL:5):幼稚 && !TALENT:(LOCAL:5):幼儿)) * 45
+SIF LOCAL:6 >= 0
+	LOCAL:1 += (TALENT:(LOCAL:6):成长后幼稚 || (TALENT:(LOCAL:6):幼稚 && !TALENT:(LOCAL:6):幼儿)) * 45
+TALENT:成长后幼稚 = LOCAL:1 > RAND:100
+TALENT:幼稚 = 1
+
+;■敏钝感素质の决定(ランダム性高め)
+LOCAL:1 = RAND:100
+IF LOCAL:5 >= 0 && LOCAL:1 < 30
+	FOR LOCAL:0, 101, 111
+		TALENT:(LOCAL:0) = TALENT:(LOCAL:5):(LOCAL:0)
+	NEXT
+	IF LOCAL:1 < 8
+		LOCAL:2 = RAND:10 + 101
+		TALENT:(LOCAL:2) = 1
+	ELSEIF LOCAL:1 < 25
+		LOCAL:2 = RAND:10 + 101
+		TALENT:(LOCAL:2) = 0
+	ENDIF
+	CALL KILL_INCOMPATIBLE_SENSE()
+ELSEIF LOCAL:6 >= 0 && LOCAL:1 < 60
+	FOR LOCAL:0, 101, 111
+		TALENT:(LOCAL:0) = TALENT:(LOCAL:6):(LOCAL:0)
+	NEXT
+	IF LOCAL:1 < 38
+		LOCAL:2 = RAND:10 + 101
+		TALENT:(LOCAL:2) = 1
+	ELSEIF LOCAL:1 < 55
+		LOCAL:2 = RAND:10 + 101
+		TALENT:(LOCAL:2) = 0
+	ENDIF
+	CALL KILL_INCOMPATIBLE_SENSE()
+ELSE
+	;ランダムに敏钝感素质を设定
+	CALL RANDOM_CHARA_SENSE
+ENDIF
+
+;两亲の情报からバストサイズを设定
+LOCAL:0 = RAND:100
+IF LOCAL:6 >= 0
+	SELECTCASE GET_BUSTSIZE(LOCAL:6) - CFLAG:(LOCAL:6):妊娠时バストサイズ增加
+		CASE -2
+			TALENT:成长后胸部 = RAND(-2, 1)
+		CASE -1
+			TALENT:成长后胸部 = RAND(-2, 2)
+		CASE 0
+			TALENT:成长后胸部 = RAND(-2, 2)
+		CASE 1
+			TALENT:成长后胸部 = RAND(-1, 2)
+		CASE 2
+			TALENT:成长后胸部 = RAND(-1, 3)
+	ENDSELECT
+ELSE
+	CALL RANDOM_CHARA_BUSTSIZE
+	TALENT:成长后胸部 = GET_BUSTSIZE(TARGET)
+	CALL SET_BUSTSIZE(TARGET, -2)
+ENDIF
+
+LOCAL:0 = RAND:100
+IF LOCAL:6 >= 0
+	SELECTCASE GET_HIPSIZE(LOCAL:6)
+		CASE -2
+			TALENT:成长后ヒップ = RAND(-2, 1)
+		CASE -1
+			TALENT:成长后ヒップ = RAND(-2, 2)
+		CASE 0
+			TALENT:成长后ヒップ = RAND(-2, 2)
+		CASE 1
+			TALENT:成长后ヒップ = RAND(-1, 2)
+		CASE 2
+			TALENT:成长后ヒップ = RAND(-1, 3)
+	ENDSELECT
+ELSE
+	CALL RANDOM_CHARA_HIPSIZE
+	TALENT:成长后ヒップ = GET_HIPSIZE(TARGET)
+	CALL SET_HIPSIZE(TARGET, -2)
+ENDIF
+
+
+
+
+;两亲の情报から性格を决定
+LOCAL:0 = RAND:100
+IF LOCAL:5 >= 0 && TALENT:(LOCAL:5):性格 != 0 && LOCAL:0 < 35
+	TALENT:性格 = TALENT:(LOCAL:5):性格
+ELSEIF LOCAL:6 >= 0 && TALENT:(LOCAL:6):性格 != 0 && LOCAL:0 < 70
+	TALENT:性格 = TALENT:(LOCAL:6):性格
+ELSE
+	;性格をランダムに决定
+	CALL SET_CHARACTER(TARGET)
+ENDIF
+
+;发色・发の长さの决定
+CALL SET_HAIR(TARGET)
+
+TALENT:TARGET:Ｖ紧致度 = GET_DEFAULT_TIGHTNESS("紧闭")
+TALENT:TARGET:Ａ紧致度 = GET_DEFAULT_TIGHTNESS("紧闭")
+
+
+ABL:野心 = RAND(30, 71)
+
+SIF TALENT:反抗的
+	ABL:野心 += 5
+SIF TALENT:坚强
+	ABL:野心 += 5
+SIF TALENT:自尊心高
+	ABL:野心 += 7
+SIF TALENT:傲慢
+	ABL:野心 += 3
+SIF TALENT:好奇心
+	ABL:野心 += 3
+SIF TALENT:孤高
+	ABL:野心 += 15
+SIF TALENT:胆怯
+	ABL:野心 -= 5
+SIF TALENT:坦率
+	ABL:野心 -= 5
+SIF TALENT:老实
+	ABL:野心 -= 5
+SIF TALENT:自制心
+	ABL:野心 -= 5
+SIF TALENT:冷漠
+	ABL:野心 -= 5
+SIF TALENT:自尊心低
+	ABL:野心 -= 10
+SIF TALENT:压抑
+	ABL:野心 -= 10
+ABL:野心 = MAX(ABL:野心, 0)
+
+
+;-------------------------
+;子供に相反する２つの素质を付与するか决定する关数
+;引数 0:父亲のキャラ番号 1:母亲のキャラ番号 2:素质番号A 3:素质番号B 4:素质Aのランダム时の付加确率 5:素质Bのランダム时の付加确率
+;-------------------------
+@CHILD_TALENT_OPPOSE(ARG:0, ARG:1, ARG:2, ARG:3, ARG:4, ARG:5)
+;各40%で片亲に依存
+IF RAND:10 < 8
+	IF (ARG:0 >= 0 && RAND:2) || ARG:1 < 0
+		TALENT:(ARG:2) = TALENT:(ARG:0):(ARG:2)
+		TALENT:(ARG:3) = TALENT:(ARG:0):(ARG:3)
+	ELSE
+		TALENT:(ARG:2) = TALENT:(ARG:1):(ARG:2)
+		TALENT:(ARG:3) = TALENT:(ARG:1):(ARG:3)
+	ENDIF
+;20%でランダム
+ELSE
+	LOCAL:0 = RAND:100
+	IF LOCAL:0 < ARG:4
+		TALENT:(ARG:2) = 1
+	ELSEIF 99 - LOCAL:0 < ARG:5
+		TALENT:(ARG:3) = 1
+	ENDIF
+ENDIF
+
+;-------------------------
+;子供に特定の素质を付与するか决定する关数
+;引数 0:父亲のキャラ番号 1:母亲のキャラ番号 2:素质番号 3:ランダム时の付加确率
+;-------------------------
+@CHILD_TALENT_SINGLE(ARG:0, ARG:1, ARG:2, ARG:3)
+;各40%で片亲に依存
+IF RAND:10 < 8
+	IF (ARG:0 >= 0 && RAND:2) || ARG:1 < 0
+		TALENT:(ARG:2) = TALENT:(ARG:0):(ARG:2)
+	ELSE
+		TALENT:(ARG:2) = TALENT:(ARG:1):(ARG:2)
+	ENDIF
+;20%でランダム
+ELSE
+	IF RAND:100 < ARG:3
+		TALENT:(ARG:2) = 1
+	ENDIF
+ENDIF
+
+;-------------------------
+;子供にスキルを设定するでござるの卷
+;-------------------------
+@CHILD_SKILL_SETTING
+#DIM 父
+#DIM 母
+#DIM ジャンル
+#DIM スキルID
+#DIM 试行回数
+#DIM スキルNO群, SKILL_GENRE_NUM, MAX_SKILL_SLOT * 2
+#DIM スキルID群, SKILL_GENRE_NUM, MAX_SKILL_SLOT * 2
+#DIM スキルレベル群, SKILL_GENRE_NUM, MAX_SKILL_SLOT * 2
+#DIM スキル数, SKILL_GENRE_NUM
+#DIM スキル数合计
+#DIM 习得确率
+#DIM スキル位置
+#DIM スキル习得数
+#DIM スキル习得中止
+#DIM スキルレベル
+#DIM 总习得数
+#DIM 上限数
+VARSET スキルNO群
+VARSET スキルID群
+VARSET スキルレベル群
+VARSET スキル数
+VARSET スキル数合计
+父 = ID_TO_CHARA(CFLAG:父亲)
+母 = ID_TO_CHARA(CFLAG:母亲)
+
+;见つからなければキャンセル
+SIF 父 < 0
+	GOTO FATHER_CANCEL
+
+FOR ジャンル, 0, SKILL_GENRE_NUM
+	FOR スキルID, 0, MAX_SKILL_SLOT
+		SIF スキル数:ジャンル >= MAX_SKILLS
+			BREAK
+		SIF SKILL_ID_SLOT:父:ジャンル:スキルID == -1
+			CONTINUE
+		SIF SKILL_NO_SLOT:父:ジャンル:スキルID == -1
+			CONTINUE
+		TRYCCALLFORM SKILL_{SKILL_NO_SLOT:父:ジャンル:スキルID}_%SKILL_GENRE_ENG:ジャンル%_{SKILL_ID_SLOT:父:ジャンル:スキルID}_EXIST
+			スキルNO群:ジャンル:(スキル数:ジャンル) = SKILL_NO_SLOT:父:ジャンル:スキルID
+			スキルID群:ジャンル:(スキル数:ジャンル) = SKILL_ID_SLOT:父:ジャンル:スキルID
+			CALLFORM SKILL_{SKILL_NO_SLOT:父:ジャンル:スキルID}_%SKILL_GENRE_ENG:ジャンル%_{SKILL_ID_SLOT:父:ジャンル:スキルID}_LEVEL
+			スキルレベル群:ジャンル:(スキル数:ジャンル) = RESULT
+			スキル数:ジャンル ++
+			スキル数合计 ++
+		CATCH
+		ENDCATCH
+	NEXT
+NEXT
+
+$FATHER_CANCEL
+
+;见つからなければキャンセル（别段问题はないが轻量化のため）
+;あと父亲がNO0の场合もキャンセル　これは泛用スキル觉えてしまうので
+
+SIF 母 < 0
+	GOTO MOTHER_CANCEL
+
+FOR ジャンル, 0, SKILL_GENRE_NUM
+	FOR スキルID, 0, MAX_SKILL_SLOT
+		SIF スキル数:ジャンル >= MAX_SKILLS
+			BREAK
+		SIF SKILL_ID_SLOT:母:ジャンル:スキルID == -1
+			CONTINUE
+		SIF SKILL_NO_SLOT:母:ジャンル:スキルID == -1
+			CONTINUE
+		TRYCCALLFORM SKILL_{SKILL_NO_SLOT:母:ジャンル:スキルID}_%SKILL_GENRE_ENG:ジャンル%_{SKILL_ID_SLOT:母:ジャンル:スキルID}_EXIST
+			スキルNO群:ジャンル:(スキル数:ジャンル) = SKILL_NO_SLOT:母:ジャンル:スキルID
+			スキルID群:ジャンル:(スキル数:ジャンル) = SKILL_ID_SLOT:母:ジャンル:スキルID
+			CALLFORM SKILL_{SKILL_NO_SLOT:母:ジャンル:スキルID}_%SKILL_GENRE_ENG:ジャンル%_{SKILL_ID_SLOT:母:ジャンル:スキルID}_LEVEL
+			スキルレベル群:ジャンル:(スキル数:ジャンル) = RESULT
+			スキル数:ジャンル ++
+			スキル数合计 ++
+		CATCH
+		ENDCATCH
+	NEXT
+NEXT
+
+$MOTHER_CANCEL
+
+;技能继承上限：按品质档（父母双方技能总数1~5个；天才/隐藏天才最少4个）
+IF CFLAG:(TARGET):子の能力品质 < 0 ;天才/隐藏天才
+	上限数 = RAND(4, 7)
+ELSE
+	SELECTCASE CFLAG:(TARGET):子の能力品质
+		CASE 0 ;UR
+			上限数 = 5
+		CASE 1 ;SSR
+			上限数 = RAND(4, 6)
+		CASE 2 ;SR
+			上限数 = RAND(3, 5)
+		CASE 3 ;R
+			上限数 = RAND(2, 4)
+		CASE 4 ;N
+			上限数 = RAND(1, 3)
+		CASE 5 ;偏科
+			上限数 = RAND(1, 4)
+		CASEELSE
+			上限数 = RAND(1, 3)
+	ENDSELECT
+ENDIF
+总习得数 = 0
+
+FOR ジャンル, 0, SKILL_GENRE_NUM
+	SIF 总习得数 >= 上限数
+		BREAK
+	スキル习得中止 = 0
+	FOR スキルレベル, 5, 0, -1
+		SIF 总习得数 >= 上限数
+			BREAK
+		SELECTCASE スキルレベル
+			CASE 5
+				习得确率 = 30
+			CASE 4
+				习得确率 = 50
+			CASE 3
+				习得确率 = 70
+			CASE 1, 2
+				习得确率 = 90
+		ENDSELECT
+		FOR スキル位置, 0, スキル数:ジャンル
+			SIF スキルレベル群:ジャンル:スキル位置 != スキルレベル
+				CONTINUE
+			SIF 习得确率 <= RAND:100
+				CONTINUE
+			CALL SKILL_LEARN(TARGET, ジャンル, スキルNO群:ジャンル:スキル位置, スキルID群:ジャンル:スキル位置)
+			总习得数 ++
+			IF 总习得数 >= 上限数
+				スキル习得中止 = 1
+				BREAK
+			ENDIF
+		NEXT
+		SIF スキル习得中止
+			BREAK
+	NEXT
+NEXT
+
+;-------------------------
+;非真实父亲的种族（按精液名的种类判）
+;返回：种族常量；-1=无种族（纯动物/无法识别）
+;人类以外的未规定种类走随机种族池
+;-------------------------
+@非真实父亲种族(精液ID)
+#FUNCTION
+#DIM 精液ID
+#DIMS 名称
+IF 精液ID >= 0
+	RETURNF -1
+ENDIF
+名称 '= GET_SPERM_NAME(精液ID)
+SELECTCASE 名称
+CASE "鬼"
+	RETURNF 种族_鬼
+CASE "天狗"
+	RETURNF 种族_天狗
+CASE "恶魔", "梦魔"
+	RETURNF 种族_恶魔
+CASE "スライム", "哥布林", "ホフゴブリン", "小鬼", "妖怪", "流浪妖怪", "野良妖怪", "战败妖怪"
+	RETURNF 种族_妖怪
+CASE "オーク", "败北的兽人", "巨大カエル", "狸"
+	RETURNF 种族_妖兽
+CASE "尸鬼", "ゾンビ"
+	RETURNF 种族_僵尸
+CASE "妖精"
+	RETURNF 种族_妖精
+CASE "死神"
+	RETURNF 种族_死神
+CASE "月兔"
+	RETURNF 种族_月兔
+CASE "天人"
+	RETURNF 种族_天人
+CASE "河童"
+	RETURNF 种族_河童
+CASE "幽灵"
+	RETURNF 种族_幽灵
+CASE "月人"
+	RETURNF 种族_月人
+CASE "触手"
+	RETURNF 种族_触手
+CASE "犬", "豚", "马", "猿", "牛", "兔", "「实验动物」"
+	RETURNF -1
+CASE "自警团", "自警团员"
+	;大概率人类，小概率妖怪
+	IF RAND:100 < 90
+		RETURNF 种族_人类
+	ENDIF
+	RETURNF 种族_妖怪
+CASEELSE
+	;未规定种类的路人：随机种族池
+	RETURNF 随机种族抽取()
+ENDSELECT
+
+;-------------------------
+;给子女设置种族
+;-------------------------
+@CHILD_TAG_SETTING
+#DIM 父
+#DIM 母
+父 = ID_TO_CHARA(CFLAG:父亲)
+母 = ID_TO_CHARA(CFLAG:母亲)
+
+;非真实父亲（精液ID为负）：按精液名取种族；-1=无种族（纯动物，另走动物分支）
+LOCAL:19 = -1
+IF 父 < 0 && CFLAG:父亲 < 0
+	LOCAL:19 = 非真实父亲种族(CFLAG:父亲)
+ENDIF
+
+;(触手势力扩张パッチ)父亲が触手であるとき触手タグを付与
+SIF CFLAG:父亲 == GET_SPERM_ID("触手")
+	CALL ADD_TAG(TARGET, 标签_触手)
+
+;种族：按父母主族的类别与混血身份决定
+;LOCAL:28 = 是否追加混血标签
+LOCAL:28 = 0
+
+;主族：多槽时随机 n 选一（玩家乱选的多槽也按这个参与生育）
+LOCAL:20 = -1
+LOCAL:21 = -1
+IF 父 >= 0
+	LOCAL:34 = 0
+	FOR LOCAL, 0, MAX_RACE_SLOT
+		SIF 种族:(父):(LOCAL) >= 0 && 可否继承种族(种族:(父):(LOCAL))
+			LOCAL:34 ++
+	NEXT
+	IF LOCAL:34 > 0
+		LOCAL:35 = RAND:(LOCAL:34)
+		LOCAL:36 = 0
+		FOR LOCAL, 0, MAX_RACE_SLOT
+			IF 种族:(父):(LOCAL) >= 0 && 可否继承种族(种族:(父):(LOCAL))
+				IF LOCAL:36 == LOCAL:35
+					LOCAL:20 = 种族:(父):(LOCAL)
+					BREAK
+				ENDIF
+				LOCAL:36 ++
+			ENDIF
+		NEXT
+	ENDIF
+ENDIF
+IF 母 >= 0
+	LOCAL:34 = 0
+	FOR LOCAL, 0, MAX_RACE_SLOT
+		SIF 种族:(母):(LOCAL) >= 0 && 可否继承种族(种族:(母):(LOCAL))
+			LOCAL:34 ++
+	NEXT
+	IF LOCAL:34 > 0
+		LOCAL:35 = RAND:(LOCAL:34)
+		LOCAL:36 = 0
+		FOR LOCAL, 0, MAX_RACE_SLOT
+			IF 种族:(母):(LOCAL) >= 0 && 可否继承种族(种族:(母):(LOCAL))
+				IF LOCAL:36 == LOCAL:35
+					LOCAL:21 = 种族:(母):(LOCAL)
+					BREAK
+				ENDIF
+				LOCAL:36 ++
+			ENDIF
+		NEXT
+	ENDIF
+ENDIF
+
+;非真实父亲的主族
+IF 父 < 0 && LOCAL:19 >= 0
+	LOCAL:20 = LOCAL:19
+ENDIF
+
+;异人类血统（魔界人/月人/天使/天人）：第一代保留双方种族，第二代起剥离
+LOCAL:30 = 99
+LOCAL:31 = 99
+IF LOCAL:20 == 种族_魔界人 || LOCAL:20 == 种族_月人 || LOCAL:20 == 种族_天使 || LOCAL:20 == 种族_天人
+	IF 父 >= 0
+		LOCAL:30 = CFLAG:(父):异界代数
+	ELSE
+		;非真实父亲视为第一代
+		LOCAL:30 = 0
+	ENDIF
+ENDIF
+IF LOCAL:21 == 种族_魔界人 || LOCAL:21 == 种族_月人 || LOCAL:21 == 种族_天使 || LOCAL:21 == 种族_天人
+	LOCAL:31 = CFLAG:(母):异界代数
+ENDIF
+LOCAL:32 = MIN(LOCAL:30, LOCAL:31) + 1
+
+;纯动物父亲（露出生父的犬/豚/马/猿，或精液列表里的动物）：记录对应的后代标签
+LOCAL:38 = -1
+LOCAL:39 = 0
+IF 父 >= 0
+	SELECTCASE TALENT:(父):慰安妇
+	CASE 慰安_キャラ_犬
+		LOCAL:38 = 标签_犬之后代
+	CASE 慰安_キャラ_豚
+		LOCAL:38 = 标签_豚之后代
+	CASE 慰安_キャラ_马
+		LOCAL:38 = 标签_马之后代
+	CASE 慰安_キャラ_猿
+		LOCAL:38 = 标签_猿之后代
+	ENDSELECT
+ELSEIF CFLAG:父亲 < 0
+	SELECTCASE GET_SPERM_NAME(CFLAG:父亲)
+	CASE "犬"
+		LOCAL:38 = 标签_犬之后代
+		LOCAL:39 = 1
+	CASE "豚"
+		LOCAL:38 = 标签_豚之后代
+		LOCAL:39 = 1
+	CASE "马"
+		LOCAL:38 = 标签_马之后代
+		LOCAL:39 = 1
+	CASE "猿"
+		LOCAL:38 = 标签_猿之后代
+		LOCAL:39 = 1
+	CASE "牛", "兔", "「实验动物」"
+		;无专属后代标签的纯动物
+		LOCAL:39 = 1
+	ENDSELECT
+ENDIF
+
+CALL CLEAR_RACE(TARGET)
+CFLAG:(TARGET):异界代数 = 0
+IF 父 < 0 && 母 < 0
+	CALL ADD_RACE(TARGET, 种族_人类)
+ELSEIF LOCAL:38 >= 0 || LOCAL:39
+	;纯动物父亲：妖怪 + 母亲种族 + 混血 +（有则）动物后代标签
+	CALL ADD_RACE(TARGET, 种族_妖怪)
+	IF LOCAL:21 >= 0
+		CALL ADD_RACE(TARGET, LOCAL:21)
+	ENDIF
+	LOCAL:28 = 1
+	IF LOCAL:38 >= 0
+		CALL ADD_TAG(TARGET, LOCAL:38)
+	ENDIF
+ELSEIF LOCAL:20 >= 0 && LOCAL:20 == LOCAL:21
+	;主族相同：孩子同种族，无混血
+	CALL ADD_RACE(TARGET, LOCAL:20)
+	IF 父 >= 0
+		CFLAG:(TARGET):异界代数 = MAX(CFLAG:(父):异界代数, CFLAG:(母):异界代数)
+	ELSE
+		CFLAG:(TARGET):异界代数 = CFLAG:(母):异界代数
+	ENDIF
+ELSEIF LOCAL:32 <= 1
+	;异人类第一代：双方全部种族槽并集 + 混血（优先于秘神/神/仙人）
+	IF 父 >= 0
+		FOR LOCAL, 0, MAX_RACE_SLOT
+			SIF 种族:(父):(LOCAL) >= 0 && 可否继承种族(种族:(父):(LOCAL))
+				CALL ADD_RACE(TARGET, 种族:(父):(LOCAL))
+		NEXT
+	ENDIF
+	;非真实父亲的种族同样并进来
+	IF LOCAL:19 >= 0
+		CALL ADD_RACE(TARGET, LOCAL:19)
+	ENDIF
+	IF 母 >= 0
+		FOR LOCAL, 0, MAX_RACE_SLOT
+			SIF 种族:(母):(LOCAL) >= 0 && 可否继承种族(种族:(母):(LOCAL))
+				CALL ADD_RACE(TARGET, 种族:(母):(LOCAL))
+		NEXT
+	ENDIF
+	LOCAL:28 = 1
+	CFLAG:(TARGET):异界代数 = LOCAL:32
+ELSEIF LOCAL:20 == 种族_秘神 || LOCAL:21 == 种族_秘神
+	;秘神（隐岐奈专属）：孩子取对方种族 + 秘神之血
+	IF LOCAL:20 == 种族_秘神
+		LOCAL:37 = LOCAL:21
+	ELSE
+		LOCAL:37 = LOCAL:20
+	ENDIF
+	IF LOCAL:37 >= 0
+		CALL ADD_RACE(TARGET, LOCAL:37)
+	ELSE
+		CALL ADD_RACE(TARGET, 种族_秘神)
+	ENDIF
+	CALL ADD_TAG(TARGET, 标签_秘神之血)
+	LOCAL:28 = 1
+ELSEIF LOCAL:20 == 种族_神 || LOCAL:21 == 种族_神
+	;神族：孩子取对方种族 + 神明后代（双方都是神已由同种族分支处理）
+	IF LOCAL:20 == 种族_神
+		LOCAL:37 = LOCAL:21
+	ELSE
+		LOCAL:37 = LOCAL:20
+	ENDIF
+	IF LOCAL:37 >= 0
+		CALL ADD_RACE(TARGET, LOCAL:37)
+	ELSE
+		CALL ADD_RACE(TARGET, 种族_神)
+	ENDIF
+	CALL ADD_TAG(TARGET, 标签_神明后代)
+	LOCAL:28 = 1
+ELSEIF LOCAL:20 == 种族_仙人 || LOCAL:21 == 种族_仙人
+	;仙人：孩子取对方种族 + 仙人后代（双方都是仙人已由同种族分支处理）
+	IF LOCAL:20 == 种族_仙人
+		LOCAL:37 = LOCAL:21
+	ELSE
+		LOCAL:37 = LOCAL:20
+	ENDIF
+	IF LOCAL:37 >= 0
+		CALL ADD_RACE(TARGET, LOCAL:37)
+	ELSE
+		CALL ADD_RACE(TARGET, 种族_仙人)
+	ENDIF
+	CALL ADD_TAG(TARGET, 标签_仙人后代)
+	LOCAL:28 = 1
+ELSE
+	;类别：0=人类 1=妖怪 2=灵体 3=其他
+	LOCAL:22 = RACE_CLASS(LOCAL:20)
+	LOCAL:23 = RACE_CLASS(LOCAL:21)
+
+	IF LOCAL:22 == 0 && LOCAL:23 == 0
+		;人类系 × 人类系：纯人类→人类；含混人→保留混血种族
+		IF LOCAL:20 == 种族_半人半妖 || LOCAL:20 == 种族_半人半灵 || LOCAL:21 == 种族_半人半妖 || LOCAL:21 == 种族_半人半灵
+			IF (LOCAL:20 == 种族_半人半妖 || LOCAL:20 == 种族_半人半灵) && (LOCAL:21 == 种族_半人半妖 || LOCAL:21 == 种族_半人半灵)
+				;双方都是混人：随机取一方
+				IF RAND:2
+					CALL ADD_RACE(TARGET, LOCAL:20)
+				ELSE
+					CALL ADD_RACE(TARGET, LOCAL:21)
+				ENDIF
+			ELSEIF LOCAL:20 == 种族_半人半妖 || LOCAL:20 == 种族_半人半灵
+				CALL ADD_RACE(TARGET, LOCAL:20)
+			ELSE
+				CALL ADD_RACE(TARGET, LOCAL:21)
+			ENDIF
+			LOCAL:28 = 1
+		ELSE
+			CALL ADD_RACE(TARGET, 种族_人类)
+		ENDIF
+	ELSEIF LOCAL:22 == 0 && LOCAL:23 == 1
+		IF LOCAL:20 == 种族_半人半妖 || LOCAL:20 == 种族_半人半灵
+			;混人 × 妖怪：妖怪方
+			CALL ADD_RACE(TARGET, LOCAL:21)
+		ELSE
+			;纯人类 × 妖怪
+			CALL ADD_RACE(TARGET, 种族_半人半妖)
+			CALL ADD_RACE(TARGET, LOCAL:21)
+		ENDIF
+		LOCAL:28 = 1
+	ELSEIF LOCAL:22 == 1 && LOCAL:23 == 0
+		IF LOCAL:21 == 种族_半人半妖 || LOCAL:21 == 种族_半人半灵
+			CALL ADD_RACE(TARGET, LOCAL:20)
+		ELSE
+			CALL ADD_RACE(TARGET, 种族_半人半妖)
+			CALL ADD_RACE(TARGET, LOCAL:20)
+		ENDIF
+		LOCAL:28 = 1
+	ELSEIF LOCAL:22 == 0 && LOCAL:23 == 2
+		IF LOCAL:20 == 种族_半人半灵
+			;半人半灵 × 灵体：灵体方
+			CALL ADD_RACE(TARGET, LOCAL:21)
+		ELSEIF LOCAL:20 == 种族_半人半妖
+			;半人半妖 × 灵体：半人半灵 或 半妖半灵，再并灵体方
+			IF RAND:2
+				CALL ADD_RACE(TARGET, 种族_半人半灵)
+			ELSE
+				CALL ADD_RACE(TARGET, 种族_半妖半灵)
+			ENDIF
+			CALL ADD_RACE(TARGET, LOCAL:21)
+		ELSE
+			;纯人类 × 灵体
+			CALL ADD_RACE(TARGET, 种族_半人半灵)
+			CALL ADD_RACE(TARGET, LOCAL:21)
+		ENDIF
+		LOCAL:28 = 1
+	ELSEIF LOCAL:22 == 2 && LOCAL:23 == 0
+		IF LOCAL:21 == 种族_半人半灵
+			CALL ADD_RACE(TARGET, LOCAL:20)
+		ELSEIF LOCAL:21 == 种族_半人半妖
+			IF RAND:2
+				CALL ADD_RACE(TARGET, 种族_半人半灵)
+			ELSE
+				CALL ADD_RACE(TARGET, 种族_半妖半灵)
+			ENDIF
+			CALL ADD_RACE(TARGET, LOCAL:20)
+		ELSE
+			CALL ADD_RACE(TARGET, 种族_半人半灵)
+			CALL ADD_RACE(TARGET, LOCAL:20)
+		ENDIF
+		LOCAL:28 = 1
+	ELSEIF LOCAL:22 == 1 && LOCAL:23 == 2
+		IF LOCAL:23 == 种族_半妖半灵
+			;妖怪 × 半妖半灵：妖怪方
+			CALL ADD_RACE(TARGET, LOCAL:20)
+		ELSE
+			CALL ADD_RACE(TARGET, 种族_半妖半灵)
+			IF RAND:2
+				CALL ADD_RACE(TARGET, LOCAL:20)
+			ELSE
+				CALL ADD_RACE(TARGET, LOCAL:21)
+			ENDIF
+		ENDIF
+		LOCAL:28 = 1
+	ELSEIF LOCAL:22 == 2 && LOCAL:23 == 1
+		IF LOCAL:20 == 种族_半妖半灵
+			CALL ADD_RACE(TARGET, LOCAL:21)
+		ELSE
+			CALL ADD_RACE(TARGET, 种族_半妖半灵)
+			IF RAND:2
+				CALL ADD_RACE(TARGET, LOCAL:20)
+			ELSE
+				CALL ADD_RACE(TARGET, LOCAL:21)
+			ENDIF
+		ENDIF
+		LOCAL:28 = 1
+	ELSEIF LOCAL:22 == 1 && LOCAL:23 == 1
+		;妖怪 × 妖怪：取一方，不加混血
+		IF RAND:2
+			CALL ADD_RACE(TARGET, LOCAL:20)
+		ELSE
+			CALL ADD_RACE(TARGET, LOCAL:21)
+		ENDIF
+	ELSEIF LOCAL:22 == 2 && LOCAL:23 == 2
+		;灵体 × 灵体：半妖半灵取另一方灵体+混血；其余取一方，不加混血
+		IF LOCAL:20 == 种族_半妖半灵
+			CALL ADD_RACE(TARGET, LOCAL:21)
+			LOCAL:28 = 1
+		ELSEIF LOCAL:21 == 种族_半妖半灵
+			CALL ADD_RACE(TARGET, LOCAL:20)
+			LOCAL:28 = 1
+		ELSE
+			IF RAND:2
+				CALL ADD_RACE(TARGET, LOCAL:20)
+			ELSE
+				CALL ADD_RACE(TARGET, LOCAL:21)
+			ENDIF
+		ENDIF
+	ELSE
+		;其他配对：取父或母之一
+		IF LOCAL:20 >= 0 && LOCAL:21 >= 0
+			IF RAND:2
+				CALL ADD_RACE(TARGET, LOCAL:20)
+			ELSE
+				CALL ADD_RACE(TARGET, LOCAL:21)
+			ENDIF
+			SIF LOCAL:20 != LOCAL:21
+				LOCAL:28 = 1
+		ELSEIF LOCAL:20 >= 0
+			CALL ADD_RACE(TARGET, LOCAL:20)
+		ELSEIF LOCAL:21 >= 0
+			CALL ADD_RACE(TARGET, LOCAL:21)
+		ELSE
+			CALL ADD_RACE(TARGET, 种族_人类)
+		ENDIF
+	ENDIF
+	;第二代起：从种族槽剥离异人类种族
+	IF LOCAL:32 >= 2
+		FOR LOCAL, 0, MAX_RACE_SLOT
+			IF 种族:(TARGET):(LOCAL) == 种族_魔界人 || 种族:(TARGET):(LOCAL) == 种族_月人 || 种族:(TARGET):(LOCAL) == 种族_天使 || 种族:(TARGET):(LOCAL) == 种族_天人
+				CALL REMOVE_RACE(TARGET, 种族:(TARGET):(LOCAL))
+			ENDIF
+		NEXT
+		LOCAL:33 = 0
+		FOR LOCAL, 0, MAX_RACE_SLOT
+			SIF 种族:(TARGET):(LOCAL) >= 0
+				LOCAL:33 = 1
+		NEXT
+		SIF !LOCAL:33
+			CALL ADD_RACE(TARGET, 种族_人类)
+	ENDIF
+ENDIF
+
+;触手：必定继承，且无法去除
+IF (父 >= 0 && IS_RACE(父, 种族_触手)) || (母 >= 0 && IS_RACE(母, 种族_触手)) || LOCAL:19 == 种族_触手
+	CALL ADD_RACE(TARGET, 种族_触手)
+ENDIF
+
+;种族槽补对应标签（不清空，保留下面父母标签继承的结果）
+FOR LOCAL, 0, MAX_RACE_SLOT
+	SIF 种族:(TARGET):(LOCAL) >= 0
+		CALL ADD_RACE_TAGS(TARGET, 种族:(TARGET):(LOCAL))
+NEXT
+
+;标签：原框架，各有一半概率继承父母的标签（蓬莱人不可继承）
+IF 父 >= 0
+	FOR LOCAL, 0, MAX_TAG
+		SIF TAG:父:LOCAL != -1 && RAND:2 && 可继承标签(TAG:父:LOCAL)
+			CALL ADD_TAG(TARGET, TAG:父:LOCAL)
+	NEXT
+ENDIF
+IF 母 >= 0
+	FOR LOCAL, 0, MAX_TAG
+		SIF TAG:母:LOCAL != -1 && RAND:2 && 可继承标签(TAG:母:LOCAL)
+			CALL ADD_TAG(TARGET, TAG:母:LOCAL)
+	NEXT
+ENDIF
+
+;按上面配对判定追加混血标签
+IF LOCAL:28
+	CALL ADD_TAG(TARGET, 标签_混血)
+ENDIF
+;第二代起剥离异人类标签（天使本身不带专属标签）
+IF LOCAL:32 >= 2
+	CALL REMOVE_TAG(TARGET, 标签_魔界人)
+	CALL REMOVE_TAG(TARGET, 标签_月都)
+	CALL REMOVE_TAG(TARGET, 标签_月之民)
+	CALL REMOVE_TAG(TARGET, 标签_天界)
+ENDIF
+CALL SORT_TAGS(TARGET)
+
+;触手标签存在时赋予妖术知识
+IF CFLAG:(TARGET):子の能力品质 < 0 && HAS_TAG(TARGET, 标签_触手)
+	TALENT:妖术知识 = 1
+	ABL:妖术 = RAND:30 + 10
+ENDIF
+RETURN
+
+;-------------------------
+;孩子成长型抽卡：1d100 权重，天才/无能概率最低，父母少量影响，近亲加成
+;父/母为真实角色的キャラ番号（mob 或无父传 -1/任意负值）
+;-------------------------
+@CHILD_GROWTYPE_LOTTERY(父, 母)
+#FUNCTION
+#DIM 父
+#DIM 母
+#DIM 近亲
+#DIM 权重, 11
+#DIM 总和
+#DIM 抽签
+#DIM 计数
+近亲 = CHILD_IS_RELATIVE(父, 母)
+;基准权重：万能15 知将12 学士8 两道10 武官12 军师8 文官8 芸能8 料理8 天才3 无能8（废材8%）
+权重:0 = 15
+权重:1 = 12
+权重:2 = 8
+权重:3 = 10
+权重:4 = 12
+权重:5 = 8
+权重:6 = 8
+权重:7 = 8
+权重:8 = 8
+权重:9 = 3
+权重:10 = 8
+;父母成长型的少量影响
+IF 父 >= 0 && TALENT:父:成长型 >= 0 && TALENT:父:成长型 <= 10
+	权重:(TALENT:父:成长型) += 2
+ENDIF
+IF 母 >= 0 && TALENT:母:成长型 >= 0 && TALENT:母:成长型 <= 10
+	权重:(TALENT:母:成长型) += 2
+ENDIF
+;近亲：稍微提高天才与废材（无能）的机率
+IF 近亲
+	权重:9 += 2
+	权重:10 += 2
+ENDIF
+;按权重抽取
+FOR 计数, 0, 11
+	总和 += 权重:计数
+NEXT
+抽签 = RAND:总和
+FOR 计数, 0, 11
+	IF 抽签 < 权重:计数
+		RETURNF 计数
+	ENDIF
+	抽签 -= 权重:计数
+NEXT
+RETURNF 0
+
+;-------------------------
+;品质档抽奖（0=UR 1=SSR 2=SR 3=R 4=N 5=偏科）：每成长型独立品质表，权重RAND
+;天才(9)无品质不调用本函数；无能(10)的UR为0（0.1%隐藏天才由 @CHILD_SETTING 单独判定）
+;-------------------------
+@CHILD_TIER_ROLL(成长型)
+#FUNCTION
+#DIM 成长型
+#DIM 权重, 6
+#DIM 总和
+#DIM 抽签
+#DIM 计数
+;品质表：UR/SSR/SR/R/N/偏科（每行和=100）
+SELECTCASE 成长型
+	CASE 0 ;万能
+		权重:0 = 1
+		权重:1 = 6
+		权重:2 = 17
+		权重:3 = 30
+		权重:4 = 36
+		权重:5 = 10
+	CASE 1 ;知将
+		权重:0 = 1
+		权重:1 = 5
+		权重:2 = 16
+		权重:3 = 31
+		权重:4 = 37
+		权重:5 = 10
+	CASE 2 ;学士
+		权重:0 = 1
+		权重:1 = 4
+		权重:2 = 13
+		权重:3 = 32
+		权重:4 = 40
+		权重:5 = 10
+	CASE 3 ;两道
+		权重:0 = 1
+		权重:1 = 5
+		权重:2 = 15
+		权重:3 = 30
+		权重:4 = 39
+		权重:5 = 10
+	CASE 4 ;武官
+		权重:0 = 2
+		权重:1 = 7
+		权重:2 = 18
+		权重:3 = 30
+		权重:4 = 33
+		权重:5 = 10
+	CASE 5 ;军师
+		权重:0 = 2
+		权重:1 = 6
+		权重:2 = 17
+		权重:3 = 30
+		权重:4 = 35
+		权重:5 = 10
+	CASE 6 ;文官
+		权重:0 = 1
+		权重:1 = 4
+		权重:2 = 13
+		权重:3 = 33
+		权重:4 = 39
+		权重:5 = 10
+	CASE 7 ;芸能
+		权重:0 = 1
+		权重:1 = 5
+		权重:2 = 15
+		权重:3 = 31
+		权重:4 = 38
+		权重:5 = 10
+	CASE 8 ;料理
+		权重:0 = 1
+		权重:1 = 4
+		权重:2 = 13
+		权重:3 = 32
+		权重:4 = 40
+		权重:5 = 10
+	CASE 10 ;无能
+		权重:0 = 0
+		权重:1 = 1
+		权重:2 = 4
+		权重:3 = 15
+		权重:4 = 50
+		权重:5 = 30
+	CASEELSE ;防御（含天才，正常不会调用）
+		权重:0 = 1
+		权重:1 = 5
+		权重:2 = 15
+		权重:3 = 30
+		权重:4 = 39
+		权重:5 = 10
+ENDSELECT
+FOR 计数, 0, 6
+	总和 += 权重:计数
+NEXT
+抽签 = RAND:总和
+FOR 计数, 0, 6
+	IF 抽签 < 权重:计数
+		RETURNF 计数
+	ENDIF
+	抽签 -= 权重:计数
+NEXT
+RETURNF 4
+
+;-------------------------
+;该能力是否为该成长型的擅长项（能力索引 0-5=武斗/防卫/知略/政治/歌唱/料理）
+;万能=武防知政 知将=武防知 学士=知政 两道=武防政 武官=武防 军师=知 文官=政 芸能=歌 料理=料 天才=全部 无能=无
+;-------------------------
+@CHILD_ABL_FAVORED(成长型, 能力索引)
+#FUNCTION
+#DIM 成长型
+#DIM 能力索引
+SELECTCASE 成长型
+	CASE 0 ;万能
+		SIF 能力索引 <= 3
+			RETURNF 1
+	CASE 1 ;知将
+		SIF 能力索引 <= 1
+			RETURNF 1
+		SIF 能力索引 == 2
+			RETURNF 1
+	CASE 2 ;学士
+		SIF 能力索引 >= 2 && 能力索引 <= 3
+			RETURNF 1
+	CASE 3 ;两道
+		IF 能力索引 == 0 || 能力索引 == 1 || 能力索引 == 3
+			RETURNF 1
+		ENDIF
+	CASE 4 ;武官
+		SIF 能力索引 <= 1
+			RETURNF 1
+	CASE 5 ;军师
+		SIF 能力索引 == 2
+			RETURNF 1
+	CASE 6 ;文官
+		SIF 能力索引 == 3
+			RETURNF 1
+	CASE 7 ;芸能
+		SIF 能力索引 == 4
+			RETURNF 1
+	CASE 8 ;料理
+		SIF 能力索引 == 5
+			RETURNF 1
+	CASE 9 ;天才
+		RETURNF 1
+ENDSELECT
+RETURNF 0
+
+;-------------------------
+;单能力抽奖：按品质档与擅长项给随机范围（品质档 0=UR 1=SSR 2=SR 3=R 4=N 5=偏科）
+;偏科例外：擅长项对标SSR级，非擅长项为0
+;-------------------------
+@CHILD_ABL_ROLL(成长型, 能力索引, 父乘数, 品质档)
+#FUNCTION
+#DIM 成长型
+#DIM 能力索引
+#DIM 父乘数
+#DIM 品质档
+#DIM 擅长
+#DIM 值
+擅长 = CHILD_ABL_FAVORED(成长型, 能力索引)
+SELECTCASE 品质档
+	CASE 0 ;UR
+		IF 擅长
+			值 = RAND(22, 32)
+		ELSE
+			值 = RAND(12, 18)
+		ENDIF
+	CASE 1 ;SSR
+		IF 擅长
+			值 = RAND(16, 26)
+		ELSE
+			值 = RAND(9, 15)
+		ENDIF
+	CASE 2 ;SR
+		IF 擅长
+			值 = RAND(11, 17)
+		ELSE
+			值 = RAND(6, 10)
+		ENDIF
+	CASE 3 ;R
+		IF 擅长
+			值 = RAND(7, 12)
+		ELSE
+			值 = RAND(4, 7)
+		ENDIF
+	CASE 4 ;N
+		IF 擅长
+			值 = RAND(3, 7)
+		ELSE
+			值 = RAND(1, 4)
+		ENDIF
+	CASE 5 ;偏科
+		IF 擅长
+			值 = RAND(16, 26) ;对标SSR
+		ELSE
+			值 = 0
+		ENDIF
+ENDSELECT
+RETURNF 值 * 父乘数 / 100
+
+;-------------------------
+;天才/隐藏天才的能力值：抽倾向（0-5=武斗/防卫/知略/政治/歌唱/料理），倾向项高、其余高
+;-------------------------
+@CHILD_GENIUS_ABL(能力索引, 倾向, 父乘数)
+#FUNCTION
+#DIM 能力索引
+#DIM 倾向
+#DIM 父乘数
+IF 能力索引 == 倾向
+	RETURNF RAND(20, 31) * 父乘数 / 100 ;倾向项20~30
+ENDIF
+RETURNF RAND(12, 19) * 父乘数 / 100 ;其余12~18
+
+;-------------------------
+;父母是否近亲（亲代/子代双向或同父同母；父为 mob/无父 不算近亲）
+;-------------------------
+@CHILD_IS_RELATIVE(父, 母)
+#FUNCTION
+#DIM 父
+#DIM 母
+;父必须为真实角色
+SIF 父 < 0
+	RETURNF 0
+;亲代/子代关系（双向）
+SIF IS_FATHER(母, 父) || IS_MOTHER(母, 父) || IS_FATHER(父, 母) || IS_MOTHER(父, 母)
+	RETURNF 1
+;同父/同母（半血亲，含血缘组）
+SIF HAS_SAME_FATHER(母, 父) || HAS_SAME_MOTHER(母, 父)
+	RETURNF 1
+RETURNF 0
+
+;-------------------------
+;非角色父亲的种类乘数（×100）：平庸基准 武30/防25/知20/政15/歌18/料18/体2200/气1800
+;能力索引 0-5=武斗/防卫/知略/政治/歌唱/料理，6-7=体力/气力
+;100=平庸，140=×1.4，60=×0.6（±40%）；未列出的名字一律平庸（100）
+;真实父亲请直接用其角色能力，不要调本函数
+;-------------------------
+@GET_MOB_FATHER_ABILITY(精液ID, 能力索引)
+#FUNCTION
+#DIM 精液ID
+#DIM 能力索引
+SELECTCASE GET_SPERM_NAME(精液ID)
+	CASE "鬼" ;加武加体减智
+		SELECTCASE 能力索引
+			CASE 0, 6
+				RETURNF 140
+			CASE 1
+				RETURNF 110
+			CASE 2
+				RETURNF 70
+			CASE 3
+				RETURNF 100
+			CASE 4, 5
+				RETURNF 80
+			CASE 7
+				RETURNF 120
+		ENDSELECT
+	CASE "天狗"
+		SELECTCASE 能力索引
+			CASE 0
+				RETURNF 130
+			CASE 1
+				RETURNF 110
+			CASE 2, 3, 5
+				RETURNF 90
+			CASE 4, 6, 7
+				RETURNF 130
+		ENDSELECT
+	CASE "梦魔", "梦魔"
+		SELECTCASE 能力索引
+			CASE 0, 1, 5
+				RETURNF 90
+			CASE 2, 3
+				RETURNF 110
+			CASE 4
+				RETURNF 130
+			CASE 6, 7
+				RETURNF 100
+		ENDSELECT
+	CASE "流浪妖怪", "野良妖怪", "战败妖怪", "败北的兽人"
+		SELECTCASE 能力索引
+			CASE 0
+				RETURNF 110
+			CASE 1, 2, 4
+				RETURNF 100
+			CASE 3
+				RETURNF 80
+			CASE 5
+				RETURNF 90
+			CASE 6, 7
+				RETURNF 110
+		ENDSELECT
+	CASE "恶魔"
+		SELECTCASE 能力索引
+			CASE 0
+				RETURNF 130
+			CASE 1, 3, 4, 7
+				RETURNF 100
+			CASE 2, 6
+				RETURNF 110
+			CASE 5
+				RETURNF 80
+		ENDSELECT
+	CASE "スライム"
+		SELECTCASE 能力索引
+			CASE 0, 3
+				RETURNF 80
+			CASE 1
+				RETURNF 140
+			CASE 2
+				RETURNF 90
+			CASE 4, 5
+				RETURNF 100
+			CASE 6, 7
+				RETURNF 130
+		ENDSELECT
+	CASE "オーク"
+		SELECTCASE 能力索引
+			CASE 0, 6
+				RETURNF 140
+			CASE 1, 7
+				RETURNF 130
+			CASE 2
+				RETURNF 60
+			CASE 3, 5
+				RETURNF 80
+			CASE 4
+				RETURNF 70
+		ENDSELECT
+	CASE "哥布林", "ホフゴブリン", "小鬼"
+		SELECTCASE 能力索引
+			CASE 0, 6
+				RETURNF 130
+			CASE 1
+				RETURNF 100
+			CASE 2, 3, 4, 5
+				RETURNF 80
+			CASE 7
+				RETURNF 110
+		ENDSELECT
+	CASE "狂信者" ;底层狂热信徒：敢打、脑子一般
+		SELECTCASE 能力索引
+			CASE 0
+				RETURNF 110
+			CASE 1, 5
+				RETURNF 90
+			CASE 2
+				RETURNF 90
+			CASE 3
+				RETURNF 80
+			CASE 4
+				RETURNF 100
+			CASE 6
+				RETURNF 110
+			CASE 7
+				RETURNF 100
+		ENDSELECT
+	CASE "教祖样" ;高层教主：知政极高、口才了得
+		SELECTCASE 能力索引
+			CASE 0
+				RETURNF 80
+			CASE 1
+				RETURNF 90
+			CASE 2, 3
+				RETURNF 140
+			CASE 4
+				RETURNF 110
+			CASE 5, 6, 7
+				RETURNF 90
+		ENDSELECT
+	CASE "信者" ;普通信徒：知政尚可
+		SELECTCASE 能力索引
+			CASE 0
+				RETURNF 80
+			CASE 1
+				RETURNF 90
+			CASE 2, 3
+				RETURNF 110
+			CASE 4, 5
+				RETURNF 100
+			CASE 6, 7
+				RETURNF 90
+		ENDSELECT
+	CASE "住持" ;寺院住持：知略更高
+		SELECTCASE 能力索引
+			CASE 0
+				RETURNF 80
+			CASE 1
+				RETURNF 90
+			CASE 2
+				RETURNF 120
+			CASE 3
+				RETURNF 110
+			CASE 4, 5
+				RETURNF 100
+			CASE 6, 7
+				RETURNF 90
+		ENDSELECT
+	CASE "尸鬼", "ゾンビ"
+		SELECTCASE 能力索引
+			CASE 0, 1, 6
+				RETURNF 110
+			CASE 2, 3
+				RETURNF 60
+			CASE 4
+				RETURNF 80
+			CASE 5
+				RETURNF 90
+			CASE 7
+				RETURNF 100
+		ENDSELECT
+	CASE "兵士", "士兵"
+		SELECTCASE 能力索引
+			CASE 0, 1, 6, 7
+				RETURNF 130
+			CASE 2, 4, 5
+				RETURNF 90
+			CASE 3
+				RETURNF 80
+		ENDSELECT
+	CASE "自警团", "自警团员", "监狱管理员"
+		SELECTCASE 能力索引
+			CASE 0, 1, 6
+				RETURNF 110
+			CASE 2, 3, 4, 5
+				RETURNF 90
+			CASE 7
+				RETURNF 100
+		ENDSELECT
+	CASE "土匪", "山贼", "野盗", "强盗", "强盗店主"
+		SELECTCASE 能力索引
+			CASE 0, 6
+				RETURNF 110
+			CASE 1, 7
+				RETURNF 100
+			CASE 2
+				RETURNF 80
+			CASE 3
+				RETURNF 70
+			CASE 4, 5
+				RETURNF 90
+		ENDSELECT
+	CASE "流氓", "地痞", "黑社会", "小混混", "小弟", "小弟们", "ならず者", "ごろつき", "浮浪者"
+		SELECTCASE 能力索引
+			CASE 0, 6
+				RETURNF 110
+			CASE 1, 7
+				RETURNF 100
+			CASE 2
+				RETURNF 80
+			CASE 3
+				RETURNF 70
+			CASE 4, 5
+				RETURNF 90
+		ENDSELECT
+	CASE "流浪汉", "醉汉", "おっさん", "刚腕男", "黑人壮汉"
+		SELECTCASE 能力索引
+			CASE 0, 6
+				RETURNF 100
+			CASE 1, 7
+				RETURNF 90
+			CASE 2, 4, 5
+				RETURNF 80
+			CASE 3
+				RETURNF 70
+		ENDSELECT
+	CASE "痴汉", "援交亲父", "死宅", "暴走族的少年"
+		SELECTCASE 能力索引
+			CASE 0, 3, 4, 5
+				RETURNF 80
+			CASE 1
+				RETURNF 70
+			CASE 2, 6, 7
+				RETURNF 90
+		ENDSELECT
+	CASE "催眠术师", "催眠调教师"
+		SELECTCASE 能力索引
+			CASE 0, 1
+				RETURNF 80
+			CASE 2
+				RETURNF 140
+			CASE 3, 4, 5, 6, 7
+				RETURNF 90
+		ENDSELECT
+	CASE "医者" ;加智
+		SELECTCASE 能力索引
+			CASE 0, 1, 4, 5, 6, 7
+				RETURNF 90
+			CASE 2
+				RETURNF 140
+			CASE 3
+				RETURNF 110
+		ENDSELECT
+	CASE "药商", "药贩", "卖人", "商人", "行商人"
+		SELECTCASE 能力索引
+			CASE 0, 1, 4, 5, 6, 7
+				RETURNF 90
+			CASE 2
+				RETURNF 110
+			CASE 3
+				RETURNF 120
+		ENDSELECT
+	CASE "地主" ;地方豪强：政治高、身板普通
+		SELECTCASE 能力索引
+			CASE 0, 1
+				RETURNF 80
+			CASE 2
+				RETURNF 110
+			CASE 3
+				RETURNF 130
+			CASE 4, 5, 6, 7
+				RETURNF 90
+		ENDSELECT
+	CASE "富豪" ;大富豪：政治最高、身板最差
+		SELECTCASE 能力索引
+			CASE 0, 1
+				RETURNF 70
+			CASE 2
+				RETURNF 120
+			CASE 3
+				RETURNF 140
+			CASE 4
+				RETURNF 100
+			CASE 5, 7
+				RETURNF 90
+			CASE 6
+				RETURNF 80
+		ENDSELECT
+	CASE "贵族"
+		SELECTCASE 能力索引
+			CASE 0, 1, 6
+				RETURNF 80
+			CASE 2
+				RETURNF 120
+			CASE 3
+				RETURNF 130
+			CASE 4, 5
+				RETURNF 100
+			CASE 7
+				RETURNF 90
+		ENDSELECT
+	CASE "外来人"
+		SELECTCASE 能力索引
+			CASE 0, 6
+				RETURNF 110
+			CASE 1, 2, 3, 4, 5, 7
+				RETURNF 100
+		ENDSELECT
+	CASE "山男"
+		SELECTCASE 能力索引
+			CASE 0, 6
+				RETURNF 130
+			CASE 1
+				RETURNF 110
+			CASE 2, 4, 5
+				RETURNF 80
+			CASE 3
+				RETURNF 70
+			CASE 7
+				RETURNF 120
+		ENDSELECT
+	CASE "恶魔祓い"
+		SELECTCASE 能力索引
+			CASE 0
+				RETURNF 110
+			CASE 1, 6, 7
+				RETURNF 100
+			CASE 2
+				RETURNF 130
+			CASE 3, 4, 5
+				RETURNF 90
+		ENDSELECT
+	CASE "犬" ;看门犬：武体气高、知略低
+		SELECTCASE 能力索引
+			CASE 0, 6
+				RETURNF 140
+			CASE 1
+				RETURNF 90
+			CASE 2, 5
+				RETURNF 70
+			CASE 3
+				RETURNF 60
+			CASE 4
+				RETURNF 80
+			CASE 7
+				RETURNF 130
+		ENDSELECT
+	CASE "豚" ;家猪：体格好、身娇体软适合料理
+		SELECTCASE 能力索引
+			CASE 0
+				RETURNF 70
+			CASE 1
+				RETURNF 90
+			CASE 2
+				RETURNF 60
+			CASE 3
+				RETURNF 60
+			CASE 4
+				RETURNF 60
+			CASE 5
+				RETURNF 100
+			CASE 6
+				RETURNF 140
+			CASE 7
+				RETURNF 130
+		ENDSELECT
+	CASE "马" ;骏马：冲撞力强、体气顶尖
+		SELECTCASE 能力索引
+			CASE 0
+				RETURNF 110
+			CASE 1
+				RETURNF 90
+			CASE 2
+				RETURNF 60
+			CASE 3
+				RETURNF 60
+			CASE 4, 5
+				RETURNF 70
+			CASE 6, 7
+				RETURNF 140
+		ENDSELECT
+	CASE "猿" ;猿猴：聪明灵活
+		SELECTCASE 能力索引
+			CASE 0
+				RETURNF 90
+			CASE 1
+				RETURNF 80
+			CASE 2
+				RETURNF 110
+			CASE 3
+				RETURNF 70
+			CASE 4
+				RETURNF 90
+			CASE 5
+				RETURNF 70
+			CASE 6, 7
+				RETURNF 120
+		ENDSELECT
+	CASE "狸" ;狸猫：狡黠、擅长骗人
+		SELECTCASE 能力索引
+			CASE 0
+				RETURNF 70
+			CASE 1
+				RETURNF 90
+			CASE 2
+				RETURNF 120
+			CASE 3, 5
+				RETURNF 90
+			CASE 4
+				RETURNF 100
+			CASE 6, 7
+				RETURNF 100
+		ENDSELECT
+	CASE "巨大カエル"
+		SELECTCASE 能力索引
+			CASE 0, 5
+				RETURNF 80
+			CASE 1
+				RETURNF 110
+			CASE 2, 3
+				RETURNF 60
+			CASE 4
+				RETURNF 70
+			CASE 6, 7
+				RETURNF 130
+		ENDSELECT
+	CASE "触手" ;触手怪：耐打滑溜、知略高
+		SELECTCASE 能力索引
+			CASE 0, 5
+				RETURNF 90
+			CASE 1
+				RETURNF 130
+			CASE 2
+				RETURNF 120
+			CASE 3, 4
+				RETURNF 80
+			CASE 6, 7
+				RETURNF 110
+		ENDSELECT
+	CASE "「实验动物」", "「实验动物」"
+		SELECTCASE 能力索引
+			CASE 0, 4, 5
+				RETURNF 80
+			CASE 1, 3
+				RETURNF 70
+			CASE 2
+				RETURNF 110
+			CASE 6
+				RETURNF 100
+			CASE 7
+				RETURNF 90
+		ENDSELECT
+	CASE "子供", "小孩", "私塾的孩子"
+		SELECTCASE 能力索引
+			CASE 0, 1, 3, 6, 7
+				RETURNF 80
+			CASE 2, 5
+				RETURNF 100
+			CASE 4
+				RETURNF 110
+		ENDSELECT
+ENDSELECT
+RETURNF 100
+

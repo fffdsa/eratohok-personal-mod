@@ -1,0 +1,152 @@
+﻿;-------------------------------------------------
+;「会いに行く」「闺に呼ぶ」「子育て」「捕虏会话」の口上
+;-------------------------------------------------
+;本口上以影华扇口上为基础进行改写
+;=================================================
+;●初次见面的台词
+;=================================================
+@KOJO_TRAIN_START_A1_K80
+;[空虚]状态なら口上を表示しない
+IF TALENT:空虚
+	RETURN
+ENDIF
+PRINTL
+
+;-------------------------------------------------
+;初回
+;-------------------------------------------------
+IF CFLAG:200 == 0
+	CFLAG:200 = 1
+	PRINTL
+	;初次见面的情况
+	IF !CFLAG:17
+		;软禁中
+		IF CFLAG:29 == 1
+		    SETCOLOR 0xF3F3F3
+			PRINTFORMW %ANAME(MASTER)%前往软禁俘虏的房间时，遇见了正在冥思的她
+			RESETCOLOR
+			PRINTL
+			SETCOLOR 0xF4ECEE
+			PRINTFORML 眼前身着粉色挂袍的少女拥有着引人注目的桃色头发
+			RESETCOLOR
+			SETCOLOR 0xF5E1E6
+			PRINTFORML 宽松的着装也无法掩盖她的身姿曼妙
+			RESETCOLOR
+			SETCOLOR 0xF5B8C8
+			PRINTFORMW 即使身处这样的环境下也毫不在意，仿佛被关在牢房里的是我而不是她
+			RESETCOLOR
+			SETCOLOR 0xF69FB5
+			PRINTFORML 
+			PRINTFORML ——――― 独臂有角的仙人【 %NAME_FORMAL(TARGET)% 】——————
+			PRINTFORMW
+			RESETCOLOR 
+			PRINTFORML 在%ANAME(MASTER)%寻思怎么开口前，粉发的少女自顾自的说起话来
+			PRINTL
+			;隶属己方势力
+			IF  CFLAG:所属 != 0
+				PRINTFORML 「没想到我一个隐居深山修行的仙人，也会受到这乱世的牵连」
+				PRINTFORMW 「若是这天下再不太平，我也难以继续修行下去吧」
+				PRINTFORML 「我叫茨华仙」
+				PRINTFORMW 「为了让这场灾难更快的结束，需要我助你一臂之力吗？」
+			;未属己方势力
+			ELSE
+				PRINTFORML 「明明不是这地的管事，却能随意限制他人的自由」
+				PRINTFORMW 「这样的乱世什么时候才到尽头」
+				PRINTFORML 「我叫茨华仙，是个还在修行的仙人」
+				PRINTFORMW 「若你能让这可笑的闹剧结束，我能助你一臂之力」
+			ENDIF
+			PRINTL
+			PRINTFORML 仙人的援助么...确实是个诱人的提案
+			PRINTFORMW 要是有仙人的能力协助，后面的路也会稍微轻松些吧
+		;除此之外
+		ELSE
+			SETCOLOR 0xF3F3F3
+			PRINTFORMW 「——―――冰消浪洗旧苔须」
+			RESETCOLOR
+			PRINTL
+			SETCOLOR 0xF4ECEE
+			PRINTFORML 一位身着粉色挂袍的少女出现在我的面前
+			RESETCOLOR
+			SETCOLOR 0xf2E8EA
+			PRINTFORMW 挂袍上的金色柳叶纹路从衣边向上延伸，直到两座高峰间盛开的牡丹
+			RESETCOLOR
+			PRINTL
+			SETCOLOR 0xF5E1E6
+			PRINTFORML 两侧雪白的发髻巾点缀著恰好过肩的粉发
+			RESETCOLOR
+			SETCOLOR 0xF5C5D1
+			PRINTFORMW 仅仅一眼，便被这位少女所散发的美所吸引
+			RESETCOLOR
+			PRINTL
+			SETCOLOR 0xF5B8C8
+			PRINTFORMW 只是那右臂缠满的层层绷带和左腕拴着锁链与少女的样貌格格不入
+			RESETCOLOR
+			PRINTL
+			SETCOLOR 0xF5ACBE
+			PRINTFORML 「我叫做茨华仙，只是个还在修行的仙人」
+			RESETCOLOR
+			SETCOLOR 0xF69FB5
+			PRINTFORML 
+			PRINTFORML ——――― 独臂有角的仙人【 %NAME_FORMAL(TARGET)% 】——————
+			PRINTFORMW 
+			RESETCOLOR
+            SETCOLOR 0xF69FB5			
+			PRINTFORML 「唉？很在意我的右臂吗？」
+			PRINTFORML 「那是很久以前受的重伤，虽然已经不痛了，但伤口还是有点吓人便包了起来」
+			PRINTFORMW 华扇露出了微妙的表情解释著，似乎不太乐意继续谈论下去
+		ENDIF
+
+	;已经见过，不是服从的情况
+	ELSEIF !TALENT:服从
+		IF CFLAG:好感度 >= 500
+		    SETCOLOR 0xF3F3F3
+			PRINTFORML 「真巧啊%ANAME(MASTER)%，我们又见面了」
+			RESETCOLOR
+		ELSE
+		    SETCOLOR 0xF3F3F3
+			PRINTFORML 「是%ANAME(MASTER)%啊」
+			RESETCOLOR
+		ENDIF
+		    SETCOLOR 0xF4ECEE
+		    PRINTFORMW %ANAME(MASTER)%走在路上时听到一个熟悉的声音，便朝着声音的方向看去
+			RESETCOLOR
+		PRINTL
+			SETCOLOR 0xf2E8EA
+			PRINTFORML 那是一位身着粉色挂袍的少女
+			RESETCOLOR
+			SETCOLOR 0xF5E1E6
+			PRINTFORML 挂袍上的金色柳叶纹路从衣边向上延伸，直到两座高峰间盛开的牡丹
+			RESETCOLOR
+			SETCOLOR 0xF5C5D1
+			PRINTFORML 两侧雪白的发髻巾点缀著恰好过肩的粉发
+			RESETCOLOR
+			SETCOLOR 0xF5B8C8
+			PRINTFORML 但最吸引眼球的依旧是那右臂缠满的层层绷带和左腕拴着锁链
+			RESETCOLOR
+		    SETCOLOR 0xF69FB5
+		    PRINTFORML 
+		    PRINTFORML ——――― 独臂有角的仙人【 %NAME_FORMAL(TARGET)% 】——————
+		    PRINTFORMW 
+		    RESETCOLOR 
+		IF CFLAG:好感度 >= 500
+		    SETCOLOR 0xF69FB5
+			PRINTFORML 初次见面的时候，她给人一种不食人间烟火的感觉
+			PRINTFORML 但随着接触的加深，她身上那股"仙气"越来越少，"人味"越来越浓
+			PRINTFORMW 说她是个喜欢甜食的单纯少女也不为过
+			PRINTL
+			PRINTFORML 「你在这种地方干什么呢？」
+			PRINTFORML 说话的同时不知道从哪掏出一个包子吃了起来
+			PRINTFORMW 「碰巧今天竿打不舒服，所以只好自己一个人出门买点东西了」
+		ELSE
+		    SETCOLOR 0xF69FB5
+			PRINTFORML 初次见面的时候，感觉她像一位不食人间烟火的仙人
+			PRINTFORMW 现在看来，只是一个喜欢说教的修行狂罢了
+			PRINTL
+			PRINTFORML 「最近的修行有没有落下吧？要想在乱世中生存，个人的修行必不可少」
+			PRINTFORMW 又来了，%ANAME(TARGET)%不禁叹了口气
+			PRINTFORML 「看样子你还是和之前那样自暴自弃，并没有好好磨练自己」
+			PRINTFORMW 「凭你这种态度，想在乱世中生存恐怖很容易堕落吧」
+		ENDIF
+		PRINTL
+	ENDIF
+ENDIF

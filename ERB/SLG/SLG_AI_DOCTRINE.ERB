@@ -1,0 +1,88 @@
+﻿;-------------------------------------------------
+;●国家政策の决定
+;政策メモ
+;AIは专用の国策を取得できるようになる
+;-------------------------------------------------
+@SLG_AI_SETDOCTRINE(势力)
+#DIM 势力
+#DIM 势力タイプ
+#DIM 邻接势力
+#DIM 敌と邻接
+#DIM 经济
+#DIM 经济限界
+#DIM 经济比率
+#DIM 兵力
+#DIM 兵力限界
+#DIM 邻接兵力
+#DIM 邻接兵力限界
+#DIM 邻接经济
+#DIM 邻接经济限界
+#DIM 邻接兵力比
+#DIM 邻接经济比
+#DIM スコア, 3
+
+VARSET スコア
+VARSET 邻接经济
+VARSET 邻接经济限界
+VARSET 邻接兵力
+VARSET 邻接兵力限界
+VARSET 敌と邻接
+势力タイプ = COUNTRY_AI_TYPE:势力
+经济 = TMP_SUM_ECONOMY:势力
+经济限界 = TMP_SUM_ECONOMY_LIMIT:势力
+兵力 = TMP_SUM_SOLDIER:势力
+兵力限界 = 经济 * 10
+
+SIF DAY < SLG_PP:1
+	GOTO CANCEL
+
+;邻接する敌对势力のうち、最大の经济と最大の兵力を算出する
+FOR 邻接势力, 1, MAX_COUNTRY
+	IF IS_COUNTRY(邻接势力) && TMP_COUNTRY_IS_NEIBORING:势力:邻接势力 && GET_RELATION(势力, 邻接势力) == 0
+		敌と邻接 = 1
+		邻接经济 = MAX(TMP_SUM_ECONOMY:邻接势力, 邻接经济)
+		邻接兵力 = MAX(TMP_SUM_SOLDIER:邻接势力, 邻接兵力)
+	ENDIF
+NEXT
+
+$CANCEL
+
+;敌と邻接している
+IF 敌と邻接 && DAY >= SLG_PP:1
+	邻接经济比 = 经济 * 100 / MAX(邻接经济, 1)
+	邻接兵力比 = 兵力 * 100 / MAX(邻接兵力, 1)
+	;邻接势力との经济の比ないし兵力の比のうち、小さい（劣っている）ほうで考える
+	SELECTCASE MIN(邻接经济比, 邻接兵力比)
+		;自身より强力
+		CASE 0 TO 74
+			スコア:政策_经济 = 邻接经济比 * 2 / 3
+			スコア:政策_征兵 = 邻接兵力比
+			スコア:政策_防卫 = 邻接兵力比 * 2
+			IF TMP_OWN_CITY:势力 < 3
+				スコア:政策_防卫 *= 2
+			ENDIF
+		;同程度
+		CASE 75 TO 124
+			スコア:政策_经济 = 邻接经济比
+			スコア:政策_征兵 = 邻接兵力比
+			スコア:政策_防卫 = 邻接兵力比
+		;自军より贫弱
+		;防卫を轻视し、经济と兵力に重きをおく
+		CASEELSE
+			スコア:政策_经济 = 邻接经济比
+			スコア:政策_征兵 = 邻接兵力比
+	ENDSELECT
+	SIF TMP_OWN_CITY:势力 < 3
+		スコア:政策_防卫 *= 2
+;敌と邻接していない
+;防卫のことは考えない
+ELSE
+	スコア:政策_经济 = 10000 - (经济 * 10000 / 经济限界)
+	スコア:政策_征兵 = 10000 - (兵力 * 10000 / 兵力限界)
+ENDIF
+
+スコア:政策_经济 = スコア:政策_经济 * AI_POLICY_PRIORITY:势力タイプ:政策_经济 / 100
+スコア:政策_征兵 = スコア:政策_征兵 * AI_POLICY_PRIORITY:势力タイプ:政策_防卫 / 100
+スコア:政策_防卫 = スコア:政策_防卫 * AI_POLICY_PRIORITY:势力タイプ:政策_征兵 / 100
+
+COUNTRY_POLICY:势力 = FINDELEMENT(スコア, MAXARRAY(スコア))

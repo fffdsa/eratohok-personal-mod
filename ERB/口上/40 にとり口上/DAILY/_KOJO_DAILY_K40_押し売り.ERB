@@ -1,0 +1,140 @@
+﻿@KOJO_DAILY_K40_PEDDLE_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K40_PEDDLE_RATE(对象)
+#DIM 对象
+RETURN 100 + KDVAR:对象:にとり_押し卖り累计额 * 100 > 0
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K40_PEDDLE_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:にとり_押し卖り >= 2
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K40_PEDDLE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K40_PEDDLE(对象)
+#DIM 对象
+#DIM 选择肢
+;SHOW_IMAGE ai_k40_e1_1
+CALL SHOW_IMAGE("ai_k40_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+
+IF KDVAR:对象:にとり_押し卖り > 0
+	PRINTFORML ……%ANAME(对象)%前来拜访了
+	;TranslatedMark ……%ANAME(对象)%が访ねてきた
+	PRINTFORMW 「呀%ANAME(MASTER)%，还要再买点什么吗？」
+	;TranslatedMark 「やあ%ANAME(MASTER)%。また何か买ってくれない？」
+ELSE
+	PRINTFORML ……%ANAME(对象)%前来拜访了
+	;TranslatedMark ……%ANAME(对象)%が访ねてきた
+	PRINTFORMW 「呀%ANAME(MASTER)%，其实我稍微有个请求」
+	;TranslatedMark 「やあ%ANAME(MASTER)%。实はお愿いがあるんだけど」
+	PRINTFORMW 「实际上，最近的经费稍微有些不足啊……不赚一些发明必要的资金不行了。所以说，不要来买点什么吗？」
+	;TranslatedMark 「发明に必要な资金を稼ぎたいんだ。というわけで何か买ってくれない？」
+	PRINTFORMW 看来是来卖东西的……
+	;TranslatedMark どうやら押し卖りに来たようだが……
+ENDIF
+PRINTFORML 金:{MONEY}
+;TranslatedMark 金:{MONEY}
+
+CALL ASK_MULTI_JUDGE("超级宣传君（金10000）", MONEY >= 10000, "广域洗脑装置（金15000）", MONEY >= 15000, "Mr.训练（金20000）", MONEY >= 20000, "不需要", 1)
+;TranslatedMark "スーパープロパガンダくん（金10000）", MONEY >= 10000, "広域洗脑装置（金15000）", MONEY >= 15000, "ミスター训练", MONEY >= 20000, "やめとく", 1
+
+IF RESULT == 3
+	PRINTFORML 「诶——？为什么啊——」
+	;TranslatedMark 「えー？　なんだよー」
+	PRINTFORML 告诉她什么也不想买，%ANAME(对象)%只好不情愿地回去了……
+	;TranslatedMark 不要だと传えると、%ANAME(对象)%は渋々归っていった……
+	RETURN 1
+ENDIF
+
+KDVAR:对象:にとり_押し卖り = 1
+选择肢 = RESULT
+
+PRINTFORML 「欢迎选购！」
+;TranslatedMark 「まいどあり！」
+
+SELECTCASE 选择肢
+	CASE 0
+		PRINTFORML 超级宣传君发挥了效果……
+		;TranslatedMark スーパープロパガンダくんが效果を发挥した……
+		CALL COLOR_PRINTW("兵数增加了5000", カラー_注意)
+		COUNTRY_SOLDIER:(CFLAG:MASTER:所属) += 5000
+		;MONEY -= 10000
+		CALL ADD_MONEY(-1*(10000))
+		KDVAR:对象:にとり_押し卖り累计额 += 10000
+	CASE 1
+		PRINTFORML 广域洗脑装置发挥了效果……
+		;TranslatedMark 広域洗脑装置が效果を发挥した……
+		CALL COLOR_PRINTW("同伴的从属度上升了", カラー_注意)
+		FOR LOCAL, 0, CHARANUM
+			SIF CFLAG:LOCAL:所属 == CFLAG:MASTER:所属
+				CFLAG:LOCAL:从属度 += 500
+		NEXT
+		;MONEY -= 15000
+		CALL ADD_MONEY(-1*(15000))
+		KDVAR:对象:にとり_押し卖り累计额 += 15000
+	CASE 2
+		PRINTFORML Mr.训练发挥了效果……
+		;TranslatedMark ミスター训练が效果を发挥した……
+		CALL COLOR_PRINTW("同伴得到了训练", カラー_注意)
+		FOR LOCAL, 0, CHARANUM
+			IF CFLAG:LOCAL:所属 == CFLAG:MASTER:所属
+				;不要直接 EXP:..+= 20:绕过统一入口就绕不过入口的 ×10 换算,
+				;  这个事件实际只会给到别人的 1/10。
+				;  走统一入口后按其它口上同一尺度取 200 点(结算静默=0:保留升级提示)。
+				;  调用侧不要再写 TRAIN_AUTO_ABLUP(入口自带结算)。
+				CALL ADD_EXP_SLG(LOCAL, GETNUM(ABL, "武斗"), 200, 0, 0)
+				CALL ADD_EXP_SLG(LOCAL, GETNUM(ABL, "防卫"), 200, 0, 0)
+				CALL ADD_EXP_SLG(LOCAL, GETNUM(ABL, "知略"), 200, 0, 0)
+			ENDIF
+		NEXT
+		;MONEY -= 20000
+		CALL ADD_MONEY(-1*(20000))
+		KDVAR:对象:にとり_押し卖り累计额 += 20000
+ENDSELECT
+
+SIF KDVAR:对象:にとり_押し卖り累计额 < 100000
+	RETURN 1
+
+PRINTFORML 「谢谢！这样就可以制造新兵器了！」
+;TranslatedMark 「ありがとう！　これで新兵器が作れるよ！」
+PRINTFORMW %ANAME(对象)%开心地跑掉了……
+;TranslatedMark %ANAME(对象)%は嬉しげに立ち去った……
+KDVAR:对象:にとり_押し卖り = 2
+
+CALL COLOR_PRINTW(@"%ANAME(对象)%的知略上升了5", カラー_注意)
+ABL:对象:知略 += 5
+
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_CAPTURE, NO:对象, "菊一文字压缩机")
+IF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(对象)%习得了技能＜菊一文字压缩机＞", カラー_注意)
+ELSE
+	CALL COLOR_PRINTW(@"%ANAME(对象)%的武斗上升了5", カラー_注意)
+	ABL:对象:武斗 += 5
+	CALL COLOR_PRINTW(@"%ANAME(对象)%的防卫上升了5", カラー_注意)
+	ABL:对象:防卫 += 5
+ENDIF

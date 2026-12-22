@@ -1,0 +1,97 @@
+﻿;-------------------------------------------------
+;数期间の调教を要求
+;ARG:0は相手の势力番号、ARG:1は要求の重さ。要求を饮むと1、断ると0を返す
+;-------------------------------------------------
+@DIPLOMACY_REQUESTED_TRAIN(ARG:0, ARG:1)
+#DIM TRAINING_DAY
+
+;自国・相手势力の君主のキャラ番号をそれぞれ取得
+LOCAL:4 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+LOCAL:5 = GET_COUNTRY_BOSS(ARG:0)
+
+;常に主人公が对象
+IF CONFIG:307 == 1
+	LOCAL:6 = MASTER
+;常に君主が对象
+ELSEIF CONFIG:307 == 2
+	LOCAL:6 = LOCAL:4
+;对象が状况によって变化
+ELSE
+	;对象キャラ判定值。正なら君主、负なら主人公が要求の对象になる
+	LOCAL:10 = 0
+
+	;●对象キャラの决定(君主 or 主人公)
+	;君主に对するイメージが恶いほど君主を辱める方向に倾く
+	IF REL_LIKE:(LOCAL:5):(LOCAL:4) >= 800
+		LOCAL:10 -= 20
+	ELSEIF REL_LIKE:(LOCAL:5):(LOCAL:4) >= 300
+		LOCAL:10 -= 10
+	ENDIF
+	IF REL_HATE:(LOCAL:5):(LOCAL:4) >= 800
+		LOCAL:10 += 30
+	ELSEIF REL_HATE:(LOCAL:5):(LOCAL:4) >= 300
+		LOCAL:10 += 15
+	ENDIF
+
+	;主人公との关系の深さに应じて主人公の奉仕を求める方に倾く
+	IF TALENT:(LOCAL:5):亲爱
+		LOCAL:10 -= 40
+	ELSEIF TALENT:(LOCAL:5):恋慕
+		LOCAL:10 -= 20
+	ELSEIF TALENT:(LOCAL:5):恋人
+		LOCAL:10 -= 10
+	ELSEIF TALENT:(LOCAL:5):亲友
+		LOCAL:10 += 20
+	ELSEIF CFLAG:(LOCAL:5):2 >= 500
+		LOCAL:10 -= 5
+	ENDIF
+
+	;性别による判定
+	IF IS_MALE(LOCAL:5)
+		SIF IS_FEMALE(MASTER)
+			LOCAL:10 -= 10
+		SIF IS_FEMALE(LOCAL:4)
+			LOCAL:10 += 10
+	ENDIF
+	IF IS_FEMALE(LOCAL:5)
+		SIF IS_MALE(MASTER)
+			LOCAL:10 -= 10
+		SIF IS_MALE(LOCAL:4)
+			LOCAL:10 += 10
+	ENDIF
+
+	IF LOCAL:10 >= 0
+		LOCAL:6 = LOCAL:4
+	ELSE
+		LOCAL:6 = MASTER
+	ENDIF
+ENDIF
+
+;对象キャラは君主またはあなた
+;内容は别の关数を使い、能力・素质に应じて分岐
+
+;要求の重さと对象キャラへの判定值の大きさに应じて日数を算出　最大7日间
+TRAINING_DAY = MIN(MAX(ABS(LOCAL:10)*(ARG:1), 1), 7)
+
+PRINTFORML %ANAME(LOCAL:5)%对%ANAME(LOCAL:6)%、提出了让其接受自己调教{TRAINING_DAY}天的要求
+
+CALL ASK_YN("接受", "拒绝")
+IF RESULT == 1
+	RETURN 0
+ENDIF
+
+IF LOCAL:6 == MASTER
+	;逆调教要求日数を设定
+	DIPLOMACY_TRAINED_DAY = TRAINING_DAY
+	DIPLOMACY_TRAINING_CHARA = LOCAL:5
+	PRINTL 
+ELSE
+	PRINTFORMW %ANAME(MASTER)%说服了%ANAME(LOCAL:6)%接受了这个要求…
+	;逆调教要求日数を设定
+	DIPLOMACY_TRAINED_DAY -= TRAINING_DAY
+	DIPLOMACY_TRAINING_CHARA = LOCAL:5
+	PRINTL 
+ENDIF
+
+RETURN 1
+

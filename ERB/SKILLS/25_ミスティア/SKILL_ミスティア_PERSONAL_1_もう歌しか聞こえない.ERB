@@ -1,0 +1,94 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_25_PERSONAL_1_EXIST
+RETURN 1
+
+@SKILL_25_PERSONAL_1_NAME
+RESULTS = 已经只能听见歌声了
+
+;レベルは1-5まで
+@SKILL_25_PERSONAL_1_LEVEL
+RETURN 4
+
+;对象选择
+@SKILL_25_PERSONAL_1_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+;部队对象
+RETURN 1
+
+;发动判定
+@SKILL_25_PERSONAL_1_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_25_PERSONAL_1_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_25_PERSONAL_1_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML %ANAME(发动者)%的歌声成为了武器！
+PRINTFORML 武斗、防卫、知略与料理根据歌唱发生变化！
+BATTLE_武斗:发动侧:发动番号 = BATTLE_歌唱:发动侧:发动番号
+BATTLE_武斗パワー:发动侧:发动番号 = BATTLE_歌唱パワー:发动侧:发动番号
+BATTLE_防卫:发动侧:发动番号 = BATTLE_歌唱:发动侧:发动番号
+BATTLE_防卫パワー:发动侧:发动番号 = BATTLE_歌唱パワー:发动侧:发动番号
+BATTLE_知略:发动侧:发动番号 = BATTLE_歌唱:发动侧:发动番号
+BATTLE_知略パワー:发动侧:发动番号 = BATTLE_歌唱パワー:发动侧:发动番号
+BATTLE_料理:发动侧:发动番号 = BATTLE_歌唱:发动侧:发动番号
+BATTLE_料理パワー:发动侧:发动番号 = BATTLE_歌唱パワー:发动侧:发动番号
+
+@SKILL_25_PERSONAL_1_EXPLANATION
+RESULTS = 技能发动时，自身武斗、防卫、知略、料理与对应能力替换为歌唱值。
+
+
+
+
+@SKILL_25_PERSONAL_1_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 250

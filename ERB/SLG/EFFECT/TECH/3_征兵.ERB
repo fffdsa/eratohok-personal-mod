@@ -1,0 +1,96 @@
+﻿;================================================
+;征兵线（TECHNOLOGY_CONSCRIPTION = 3）
+;
+;每档一个函数：名字、描述、效果全部定义在函数里。
+;等级 1..N 的累加由本文件的 @合并科技_3 负责。
+;科技系统只查等级、调合并函数、收效果（EFFECT_CORE.ERB）。
+;
+;效果函数（全局通用，决议/事件里也能直接调）：
+;  CALL 效果加算(势力, 效果, 10)      固定值 +10
+;  CALL 效果乘算(势力, 效果, 10000)   百分比 +100%（10000 = +1.0）
+;================================================
+
+;征兵lv5 参谋本部:参谋部/情报部在此档解锁
+;征兵lv7 总指挥部(红雾发生器在战斗技能lv3)
+;征兵线副作用(desc=累计档值):上限挂点1/3/5/7(各+10%,末档+50%=累计+80%)、
+;国库收入减lv1-7=累计-5/-7.5/-10/-15/-20/-25/-30%(键29,副作用)、敌方火力支援威力减lv2/4/6=累计-5/-10/-15%(键30)
+
+@科技_3_1(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_CONSCRIPTION:1 '= "大型兵舍"
+	TECHNOLOGY_DESC:TECHNOLOGY_CONSCRIPTION:1 '= "征兵上限+10\%;国库收入-5\%"
+	CALL 效果乘算(势力, 效果_征兵上限, 1000)
+	CALL 效果乘算(势力, 效果_征兵国库惩罚, -500)
+	RETURN
+
+@科技_3_2(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_CONSCRIPTION:2 '= "街头演说"
+	TECHNOLOGY_DESC:TECHNOLOGY_CONSCRIPTION:2 '= "每回合兵力恢复+10\%、征兵消耗国库-5\%;国库收入减增强为-7.5\%;敌方火力支援威力-5\%"
+	TECHNOLOGY_FLAVOR:TECHNOLOGY_CONSCRIPTION:2 '= "”不要想你先生能为你们做什么，想想你们能为你先生做什么“"
+	CALL 效果乘算(势力, 效果_征兵效率, 1000)
+	CALL 效果乘算(势力, 效果_征兵支出, -500)
+	CALL 效果乘算(势力, 效果_征兵国库惩罚, -250)
+	CALL 效果乘算(势力, 效果_敌方火力削弱, 500)
+	RETURN
+
+@科技_3_3(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_CONSCRIPTION:3 '= "超级兵舍"
+	TECHNOLOGY_DESC:TECHNOLOGY_CONSCRIPTION:3 '= "征兵上限增强为+20\%、解锁《大型仓库》建造;国库收入减增强为-10\%"
+	CALL 效果乘算(势力, 效果_征兵上限, 1000)
+	CALL 效果乘算(势力, 效果_征兵国库惩罚, -250)
+	RETURN
+
+@科技_3_4(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_CONSCRIPTION:4 '= "天狗传单"
+	TECHNOLOGY_DESC:TECHNOLOGY_CONSCRIPTION:4 '= "每回合兵力恢复增强为+25\%、征兵消耗国库增强为-10\%;敌方火力支援威力增强为-10\%"
+	TECHNOLOGY_FLAVOR:TECHNOLOGY_CONSCRIPTION:4 '= "这种小广告粘鞋底最难清理了"
+	CALL 效果乘算(势力, 效果_征兵效率, 1500)
+	CALL 效果乘算(势力, 效果_征兵支出, -500)
+	CALL 效果乘算(势力, 效果_征兵国库惩罚, -500)
+	CALL 效果乘算(势力, 效果_敌方火力削弱, 500)
+	RETURN
+
+@科技_3_5(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_CONSCRIPTION:5 '= "参谋本部"
+	TECHNOLOGY_DESC:TECHNOLOGY_CONSCRIPTION:5 '= "征兵上限增强为+30\%;解锁《参谋部》《情报部》建造"
+	TECHNOLOGY_FLAVOR:TECHNOLOGY_CONSCRIPTION:5 '= "盟军情报员竭↑诚↓为您服务"
+	CALL 效果乘算(势力, 效果_征兵上限, 1000)
+	CALL 效果乘算(势力, 效果_征兵国库惩罚, -500)
+	RETURN
+
+@科技_3_6(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_CONSCRIPTION:6 '= "河童广播"
+	TECHNOLOGY_DESC:TECHNOLOGY_CONSCRIPTION:6 '= "每回合兵力恢复增强为+45\%、解锁《军宣部》《空军基地》建造;国库收入减增强为-25\%;敌方火力支援威力增强为-15\%"
+	TECHNOLOGY_FLAVOR:TECHNOLOGY_CONSCRIPTION:6 '= "广播入耳三秒视为自动加入超级幻想乡"
+	CALL 效果乘算(势力, 效果_征兵效率, 2000)
+	CALL 效果乘算(势力, 效果_征兵国库惩罚, -500)
+	CALL 效果乘算(势力, 效果_敌方火力削弱, 500)
+	RETURN
+
+@科技_3_7(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_CONSCRIPTION:7 '= "总指挥部"
+	TECHNOLOGY_DESC:TECHNOLOGY_CONSCRIPTION:7 '= "进攻时疲劳-1、征兵上限增强为+80\%、解锁《指挥部》《红雾发生器》建造;国库收入减增强为-30\%"
+	CALL 效果乘算(势力, 效果_征兵上限, 5000)
+	CALL 效果乘算(势力, 效果_征兵国库惩罚, -500)
+	RETURN
+
+;------------------------------------------------
+;整线合并：等级>0 时，把 @科技_3_1 .. @科技_3_等级 依次触发
+;------------------------------------------------
+@合并科技_3(势力, 等级)
+#DIM 势力
+#DIM 等级
+#DIM 档
+
+	档 = 1
+	WHILE 档 <= 等级
+		TRYCALLFORM 科技_3_{档}(势力)
+		档 += 1
+	WEND
+	RETURN

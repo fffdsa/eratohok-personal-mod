@@ -1,0 +1,117 @@
+﻿@KOJO_DAILY_K97_COUNTER_ROCKET_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K97_COUNTER_ROCKET_RATE(对象)
+#DIM 对象
+RETURN 50
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K97_COUNTER_ROCKET_DECISION(对象)
+#DIM 对象
+#DIM 针妙丸
+
+针妙丸 = NAME_TO_CHARA("针妙丸")
+
+;一回きり
+SIF KDVAR:对象:正邪_反逆の狼烟
+	RETURN 0
+
+;主人公が君主でない
+SIF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == MASTER
+	RETURN 0
+
+SIF !IS_COUNTRY(CFLAG:对象:所属)
+	RETURN 0
+
+SIF GET_COUNTRY_BOSS(CFLAG:对象:所属) != 针妙丸
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 0, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K97_COUNTER_ROCKET_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;------------------------------------
+;レミリアからの劝诱
+;-----------------------------------
+@KOJO_DAILY_K97_COUNTER_ROCKET(对象)
+#DIM ボス
+#DIM 对象
+#DIM 红魔馆
+
+CFLAG:对象:面识 = 1
+
+ボス = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+
+;SHOW_IMAGE ai_k97_e3_1
+CALL SHOW_IMAGE("ai_k97_e3_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「哟、你就是%ANAME(MASTER)%吗」
+PRINTFORML 在巡逻时，突然听到有声音在叫自己
+PRINTFORMW 看来不是什幺正直的人......
+PRINTFORMW 「别那么警戒啦。我是%NAME_FORMAL(对象)%。我是来告诉你一件对你不错的事的」
+PRINTFORMW 「你没有想过吗？为什么弱小的人就一定要被人欺负呢」
+PRINTFORMW 「我对此很不满，我一直很期待，强者和弱者的关系逆转的一天」
+PRINTFORMW 「现在、幻想乡充满混乱。要实行计划的话就要趁现在……」
+PRINTFORMW 「……话虽如此，人手实在不足。需要有战斗力的人」
+PRINTFORMW 「如何？你、要跟随我们一起战斗吗」
+PRINTFORMW 原来如此、是来挖角的
+PRINTFORML %PRONOUN(对象)%所属的势力最后如果能存活下来的话，跟随她会是正确的选择
+PRINTFORML 但这样的话，与现在君主的关系，肯定会变得非常恶劣吧
+PRINTFORML 那么、要怎么办……
+CALL SINGLE_DRAWLINE
+PRINTFORML %ANAME(对象)%的领地数:{GET_OWN_CITY(CFLAG:对象:所属)} %ANAME(ボス)%的领地数:{GET_OWN_CITY(CFLAG:MASTER:所属)}
+PRINTFORML 
+CALL ASK_MULTI(@"跟随%ANAME(对象)%", "拒绝", "拘捕")
+
+IF RESULT == 1
+	PRINTFORMW 「这样啊、真是可惜」
+	PRINTFORMW 「再见。希望下次见面时我们不是敌人吧」
+	PRINTFORMW %ANAME(对象)%离开了……
+	KDVAR:对象:正邪_反逆の狼烟 = 2
+	RETURN 1
+ELSEIF RESULT == 2
+	PRINTFORMW 怎可能轻易答应这种事
+	PRINTFORMW 而且这家伙系敌人。必需要拘捕……
+	PRINTFORMW 「呵！　这样呀、那么接招吧！」
+	PRINTFORMW 「『四尺魔法炸弹』！」
+	PRINTFORMW ……利用炸弹爆炸制造混乱后、%ANAME(对象)%逃跑了
+	PRINTFORMW %ANAME(MASTER)%受伤了……
+	CALL ADD_COOLTIME(MASTER, 3)
+	KDVAR:对象:正邪_反逆の狼烟 = 2
+	RETURN 1
+ENDIF
+
+PRINTFORML 「就知道你会这么说」
+PRINTFORMW 「那么……拜托你了」
+PRINTFORMW %ANAME(MASTER)%紧紧地握住了伸向自己的手……
+
+LOCAL:0 = MIN((ABL:MASTER:武斗 + ABL:MASTER:知略 + ABL:MASTER:政治 + ABL:MASTER:防卫) * 200, 50000)
+;MONEY += LOCAL:0
+CALL ADD_MONEY((LOCAL:0))
+
+CFLAG:对象:好感度 = MAX(CFLAG:对象:好感度, 800)
+CFLAG:对象:依存度 = MAX(CFLAG:对象:依存度, 200)
+CALL CHANGE_RELATION_O_TO_O(ボス, MASTER, -500, 500)
+CALL CHANGE_RELATION_O_TO_C(ボス, CFLAG:对象:所属, -500, 500)
+CALL CHANGE_COUNTRY(MASTER, CFLAG:对象:所属, 1)
+
+CALL COLOR_PRINTW(@"收到{LOCAL:0}金安家费", カラー_注意)
+CALL COLOR_PRINTW(@"与%ANAME(ボス)%的外交关系变得非常恶劣了", カラー_警告)
+
+
+KDVAR:对象:正邪_反逆の狼烟 = 1
+
+RETURN 1

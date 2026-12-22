@@ -1,0 +1,86 @@
+﻿;-------------------------------------------------
+;停战を申し込む
+;-------------------------------------------------
+@DIPLOMACY_CEASEFIRE(相手势力)
+#DIM 势力
+#DIM 相手势力
+#DIM 君主
+#DIM 相手君主
+#DIM 相手外交计画
+#DIM 判定值
+#DIM 期间
+#DIM 势力经济
+#DIM 相手势力经济
+
+IF IS_SP_COUNTRY(相手势力)
+	PRINTFORMW 面对停战的要求、对面不屑的笑了出来
+	RETURN 0
+ENDIF
+势力 = CFLAG:MASTER:所属
+君主 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+相手君主 = GET_COUNTRY_BOSS(相手势力)
+
+相手外交计画 = CHECK_AI_DIPLOMACY_PLAN(相手势力, CFLAG:MASTER:所属)
+
+;相手の外交计画内ならば、无条件で成立
+IF GROUPMATCH(相手外交计画, AI_外交计画_停战, AI_外交计画_同盟)
+	PRINTFORMW %ANAME(MASTER)%积极的要求停战、%ANAME(LOCAL:5)%爽快的答应了…
+	GOTO SUCCESS
+ENDIF
+
+势力经济 = GET_SUM_ECONOMY(势力)
+相手势力经济 = GET_SUM_ECONOMY(相手势力)
+
+
+判定值 = (REL_LIKE:相手君主:君主 - REL_HATE:相手君主:君主) * 100 / 1500
+判定值 = 判定值 * MAX(势力经济 * 100 / 相手势力经济, 100) / 100
+判定值 += MAX((势力经济 - 相手势力经济) / 5000, 0)
+
+;DEBUGPRINTFORML 停战のベース判定值:{判定值}
+
+;势力同士の邻接关系マップを作成
+CALL TMP_CREATE_COUNTRY_NEIBORING_MAP
+
+SIF !TMP_COUNTRY_IS_NEIBORING:势力:相手势力
+	判定值 /= 2
+
+;统一加成:停战/同盟交涉判定(科技外交lv1/lv3 各+5)
+判定值 += GET_BONUS_TOTAL(势力, 效果_外交交涉判定)
+IF CHECK_BUILDING_FUNCTION_SELECT(-1,势力,建造物_外交部) > 0
+	判定值 += RESULT:1
+	BUILDING_TEXT = BUILDING_TEXT_外交部(势力)
+ENDIF
+SELECTCASE 判定值
+	CASE IS >= 30
+		PRINTFORMW %ANAME(君主)%提出了停战要求、%ANAME(相手君主)%爽快的答应了…
+	CASE 15 TO 29
+		CALL DIPLOMACY_REQUESTED(相手势力)
+		;要求できるものなし
+		IF RESULT == -1
+			IF INRANGE(判定值, 25, 30)
+				PRINTFORMW %ANAME(君主)%提出了停战要求、%ANAME(相手君主)%苦悩的答应了…
+			ELSE
+				PRINTFORMW %ANAME(君主)%提出了停战要求、%ANAME(相手君主)%苦悩的拒绝了…
+				RETURN
+			ENDIF
+		ELSEIF RESULT == 0
+			RETURN
+		ENDIF
+	CASEELSE
+		PRINTFORMW %ANAME(君主)%的停战提案、被%ANAME(相手君主)%拒绝了…
+		SIF !TMP_COUNTRY_IS_NEIBORING:势力:相手势力
+			PRINTFORMW 领地不相邻的状态下要求停战、比通常情况更难…
+		RETURN
+ENDSELECT
+
+$SUCCESS
+期间 = MAX((REL_LIKE:相手君主:君主 * AI_RELATION:(COUNTRY_AI_DIPLO:相手势力):(COUNTRY_AI_DIPLO:势力) / 100 -  REL_HATE:相手君主:君主 * AI_RELATION:(COUNTRY_AI_DIPLO:相手势力):(COUNTRY_AI_DIPLO:势力) / 100) / 100, 3)
+
+CALL INIT_CEASEFIRE(势力, 相手势力, 期间)
+
+PRINTL
+SETCOLOR カラー_注意
+PRINTFORMW 和%ANAME(相手君主)%达成了{期间}期间内的停战协议
+RESETCOLOR
+;跳转信仰事件
+TRYCALL SHOP_LIFE_USERSHOP68_CEASE_FIRE(势力,相手势力,期间)

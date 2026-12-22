@@ -1,0 +1,114 @@
+﻿@KOJO_DAILY_K87_LENDER_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K87_LENDER_RATE(对象)
+#DIM 对象
+RETURN 100
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K87_LENDER_DECISION(对象)
+#DIM 对象
+
+SIF CFLAG:对象:特殊状态
+	RETURN 0
+
+SIF IS_SP_COUNTRY(CFLAG:MASTER:所属)
+	RETURN 0
+
+SIF KDVAR:对象:マミゾウ_金贷し || KDVAR:对象:マミゾウ_金贷し_返济期限
+	RETURN 0
+
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 0, 0)
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K87_LENDER_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K87_LENDER(对象)
+#DIM 对象
+#DIM 返济期限
+#DIM 融资额
+#DIM 返济额
+
+返济期限 = RAND(5, 10)
+融资额 = MONEY / 10 + GET_SUM_ECONOMY(CFLAG:MASTER:所属) * (ABL:MASTER:武斗 + ABL:MASTER:防卫 + ABL:MASTER:知略 + ABL:MASTER:政治 + 100) / 40000 * (返济期限)
+返济额 = 融资额 * 12 / 10
+
+PRINTFORMW 当%ANAME(MASTER)%工作的时候，侍从告知有客人来了
+;TranslatedMark %ANAME(MASTER)%が仕事をしていると、侍从が来客を告げた
+PRINTFORMW 据说是"可疑的妖兽来访了"
+;TranslatedMark なんでも「胡散臭げな妖兽が访ねてきた」のだそうだ
+PRINTFORMW 虽然很纳闷有什么事，但%ANAME(MASTER)%还是决定见面了
+;TranslatedMark 何の用かと讶りながら、%ANAME(MASTER)%は、会うことにしてみた
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORML ・
+;SHOW_IMAGE ai_k87_e1_1
+CALL SHOW_IMAGE("ai_k87_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「啊啦啊啦。你就是%ANAME(MASTER)%吗。我是%NAME_FORMAL(对象)%。来向你放贷了」
+;TranslatedMark 「これはこれは。おぬしが%ANAME(MASTER)%か。侬は%NAME_FORMAL(对象)%。金贷しをしておる」
+PRINTFORMW 「既然是这样的时代，肯定是需要钱来做各种事情的吧？我来帮你吧」
+;TranslatedMark 「こんな时代じゃから、何かと入り用じゃろ？　侬が助けてやろうじゃなぁないか」
+CALL ICPRINT(@"「这样的话、金额<{融资额}>的融资、期限是<{返济期限}>期、返还额度为<{返济额}>怎么样？」", "W", カラー_注意)
+PRINTFORMW 兵役、训练、外交、任何事情都需要钱
+;TranslatedMark 征兵に训练、外交、何事にも金は必要だ
+PRINTFORMW 虽然不太想借钱，但为了存活下去，只能不择手段
+;TranslatedMark 借金はあまりしたくないが、生き拔くために手段は选んでいられまい
+PRINTFORML 那么，怎么办呢……
+;TranslatedMark さて、どうしようか……
+PRINTFORML
+CALL ASK_MULTI_JUDGE("借", 1, "算了吧", 1, "压制住", GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象)
+
+IF RESULT == 1
+	PRINTFORMW 「是吗，那可太遗憾了」
+	;TranslatedMark 「そうかい、それは残念」
+	PRINTFORMW 「嘛，这次没有缘分吗。那我就告辞了」
+	;TranslatedMark 「ま、今回は缘がなかったかの。それじゃ、侬はおいとまするよ」
+	PRINTFORMW %ANAME(对象)%离开了……
+	;TranslatedMark %ANAME(对象)%は立ち去った……
+	KDVAR:对象:マミゾウ_金贷し = 1
+	RETURN 1
+ELSEIF RESULT == 2
+	PRINTFORMW 「什、你要做什么！？」
+	;TranslatedMark 「な、なにをする！？」
+	PRINTFORMW 很遗憾未经许可的金融业是违法的
+	;TranslatedMark 无许可の金融业は残念ながらご法度だ
+	PRINTFORMW 命令士兵把她抓了起来……
+	;TranslatedMark 兵士に命じ、捕えさせた……
+	KDVAR:对象:マミゾウ_金贷し = 1
+	CALL CAPTURE(对象, CFLAG:MASTER:所属)
+	RETURN 1
+ENDIF
+
+;MONEY += 融资额
+CALL ADD_MONEY((融资额))
+KDVAR:对象:マミゾウ_金贷し_返济额 = 返济额
+KDVAR:对象:マミゾウ_金贷し_返济期限 = 返济期限
+KDVAR:对象:マミゾウ_金贷し = 1
+PRINTFORMW 「那就成交了」
+;TranslatedMark 「契约成立じゃな」
+CALL ICPRINT(@"期限是<{返济期限}>期、返回额度为<{返济额}>、还请多多关照了", "W", カラー_注意)
+PRINTFORMW %ANAME(对象)%离开了……
+;TranslatedMark %ANAME(对象)%は立ち去った……
+
+
+RETURN 1

@@ -1,0 +1,1514 @@
+﻿;-------------------------------------------------
+;战略フェイズ终了时の处理
+;-------------------------------------------------
+@SLG_TURNEND
+;#; #DIM USETIME
+;#; #DIM USETIME_AI
+#DIM 势力行动顺, MAX_COUNTRY
+#DIM 势力
+#DIM 表示フラグ
+;外交上限用计数器
+CALL TMP_REFRESH_TREATY_COUNT
+
+;连邦ナンバー・连邦构成国は VARY_ECONOMY でも使うので1回だけ作る
+TMP_UNION_MEMBER_READY = 0
+CALL TMP_CREATE_UNION_MEMBER_MAP
+
+;野盗は都市をもってたら外交できる
+LOCAL = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_野盗))
+IF LOCAL > 0 && GET_OWN_CITY(LOCAL) > 0
+	COUNTRY_IS_CLOSED:LOCAL = 0
+ELSEIF LOCAL > 0 && GET_OWN_CITY(LOCAL) == 0
+	;ここでフラグたてても、战略ターン中に野盗が都市全ロスト→野盗对象の外交　でエラー落ちする
+	;ねんのため勃てておくが、信赖性はない
+	COUNTRY_IS_CLOSED:LOCAL = 1
+ENDIF
+
+;行动顺の决定
+CALL FISHER_YATES_SHAFFLE(MAX_COUNTRY)
+ARRAYCOPY "SHAFFLE_ARRAY", "势力行动顺"
+
+;(从属国パッチ)从属国状态の确认
+CALL CHECK_Markgraf_start
+CALL CHECK_Markgraf_end
+;附庸特化修正同步：非附庸/灭国/非1或2值时移除，切换时互斥
+FOR LOCAL:0, 0, MAX_COUNTRY
+	CALL 附庸特化_同步(LOCAL:0)
+NEXT
+
+
+;国家间の邻接关系マップの作成(处理の高速化)
+CALL TMP_CREATE_COUNTRY_NEIBORING_MAP
+;接续マップの作成
+CALL TMP_CREATE_CONNECTION_MAP
+;飞び地マップの作成
+CALL TMP_CREATE_ENCLAVE_MAP
+
+CALL TMP_CREATE_COUNTRY_NEIBORING_MAP
+;重要性の设定
+CALL TMP_CREATE_OFFENSIVE_IMPORTANCE_MAP
+CALL TMP_CREATE_DEFENSIVE_IMPORTANCE_MAP
+;リスクと侵攻
+CALL TMP_CREATE_IS_INVADABLE_MAP
+CALL TMP_CREATE_CITY_RISK_MAP
+;士官が行动可能な状态にあるかどうかのリストを作成
+CALL TMP_CREATE_IS_FREE_MAP
+CALL TMP_CREATE_POLITICS_POWER_MAP
+CALL TMP_CREATE_COOKING_POWER_MAP
+;都市数と经济を用意
+CALL TMP_CREATE_OWN_CITY_MAP
+CALL TMP_CREATE_SUM_ECONOMY_MAP
+;兵力を用意
+CALL TMP_CREATE_SUM_SOLDIER_MAP
+CALL TMP_CREATE_UNION_TARGET_MAP
+
+;AI段で何度も使う「势力→自国都市」「势力→所属キャラ」の索引を作る
+CALL TMP_CREATE_COUNTRY_LIST_MAP
+CUSTOMDRAWLINE =
+PRINTFORML 国家内政・外交阶段
+CUSTOMDRAWLINE =
+
+; AI
+;#; USETIME_AI = 0
+FOR LOCAL, 0, MAX_COUNTRY
+	势力 = 势力行动顺:LOCAL
+	SIF !IS_COUNTRY(势力) || (势力 == CFLAG:MASTER:所属 && CONFIG:302 != 1)
+		CONTINUE
+	SIF FLAG:战死エンドフラグ || FLAG:强制エンドフラグ || (COUNTRY_EVENT_ID:势力 == SP_COUNTRY_ID:特殊势力_野盗 && TMP_OWN_CITY:势力 <= 0)
+		CONTINUE
+	;#; USETIME = GETMILLISECOND();
+	CALL AI_ACTION(势力)
+	CALL SINGLE_DRAWLINE("-", カラー_选择不可)
+	;#; USETIME = GETMILLISECOND() - USETIME;
+	;#; USETIME_AI += USETIME
+	;;#; DEBUGPRINTFORML %ANAME(GET_COUNTRY_BOSS(LOCAL:LOCAL))%AI : {USETIME}ms------------
+NEXT
+
+;#; DEBUGPRINTFORML AI TOTAL: {USETIME_AI}ms
+
+CLEARLINE 1
+
+FOR LOCAL, 0, MAX_COUNTRY
+	IF COUNTRY_EVENT_ID:LOCAL == SP_COUNTRY_ID:(特殊势力_野盗) && TMP_OWN_CITY:LOCAL == 0
+		CALL BANDIT_AI(LOCAL)
+	ENDIF
+NEXT
+
+;自军のクールタイム减少处理と、このターンに割り当てたフラグ削除处理
+FOR LOCAL, 0, CHARANUM
+	IF CFLAG:LOCAL:所属 == CFLAG:MASTER:所属
+		SIF !TALENT:LOCAL:回复慢 || RAND:5
+			COOLTIME:LOCAL:0 = MAX(COOLTIME:LOCAL:0 - 1 , 0)
+		IF TALENT:LOCAL:回复快 && !RAND:3
+			COOLTIME:LOCAL:0 = MAX(COOLTIME:LOCAL:0 - 1 , 0)
+		ENDIF
+		ASSIGNED_THIS_TURN:LOCAL:0 = 0
+	ENDIF
+NEXT
+
+IF DAY >= SLG_PP:1
+	表示フラグ = 0
+	CUSTOMDRAWLINE =
+	PRINTFORML 部队行动阶段
+	CUSTOMDRAWLINE =
+	;自军の部队处理
+	IF CFLAG:MASTER:所属 >= 1
+		CALL COUNTRY_TURNEND(CFLAG:MASTER:所属)
+		表示フラグ = 1
+	ENDIF
+	FOR LOCAL, 0, MAX_COUNTRY
+		势力 = 势力行动顺:LOCAL
+		SIF !IS_COUNTRY(势力) || 势力 == CFLAG:MASTER:所属
+			CONTINUE
+		SIF FLAG:战死エンドフラグ || FLAG:强制エンドフラグ || (COUNTRY_EVENT_ID:势力 == SP_COUNTRY_ID:特殊势力_野盗 && TMP_OWN_CITY:势力 <= 0)
+			CONTINUE
+		SIF 表示フラグ
+			CALL SINGLE_DRAWLINE("-", カラー_选择不可)
+		CALL COUNTRY_TURNEND(势力)
+		表示フラグ = 1
+	NEXT
+
+	CUSTOMDRAWLINE =
+	PRINTFORML 都市火力支援
+	CUSTOMDRAWLINE =
+	FOR LOCAL, 0, MAX_COUNTRY
+		势力 = 势力行动顺:LOCAL
+		SIF !IS_COUNTRY(势力)
+			CONTINUE
+		SIF FLAG:战死エンドフラグ || FLAG:强制エンドフラグ || (COUNTRY_EVENT_ID:势力 == SP_COUNTRY_ID:特殊势力_野盗 && TMP_OWN_CITY:势力 <= 0)
+			CONTINUE
+		CALL TURNEND_CITY_ATTACK(势力)
+	NEXT
+
+
+	;观战モード以外だとこの后据点フェイズにそのまま行ってしまうので、その前に势力变化を表示
+	IF !FLAG:观战モード
+		CUSTOMDRAWLINE =
+		PRINTFORML 部队行动后的势力图
+		CUSTOMDRAWLINE =
+		CALL SET_CITY_COLOR_UNIT
+		CALL SET_CITY_COLOR_COUNTRY
+		CALL DRAWMAP
+		CALL RESET_CITY_COLOR
+	ENDIF
+	TRYCALL TMP_BUILDING_EXIST_MAP
+ENDIF
+
+;(从属国パッチ)(处刑机能扩张パッチ)记念品を持っているとき、特殊区划の处理
+FOR LOCAL:0, 0, 10
+	IF HAVE_GOODS_EXECUTED:(LOCAL:0) > 0
+		PRINTFORML 特殊区划阶段
+		CALL COLOR_LINE
+		CALL Colonial_Office_GOODS_EXECUTED_TURN_END
+		BREAK
+	ENDIF
+NEXT
+
+;(从属国パッチ)研究・教育机关での教育
+PRINTFORML 研究・教育机关阶段
+CALL COLOR_LINE
+CALL TMP_PREPARE_CHARA_STARS
+;(从属国パッチ)研究ポイントを担当者の星に合わせて加算
+IF TMP_CHARA_STARS:RESEARCHER_UNION == 0 || RESEARCHER_UNION == 0
+	RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += 1
+ELSEIF TMP_CHARA_STARS:RESEARCHER_UNION >= 1 && TMP_CHARA_STARS:RESEARCHER_UNION <= 3
+	RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += 2
+ELSEIF TMP_CHARA_STARS:RESEARCHER_UNION >= 4 && TMP_CHARA_STARS:RESEARCHER_UNION <= 6
+	RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += 3
+ELSEIF TMP_CHARA_STARS:RESEARCHER_UNION >= 7
+	RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += 4
+ENDIF
+;(从属国パッチ)プレイヤー所属が外来人であるとき更に加算、また研究提携をしているものとみなす
+IF CFLAG:MASTER:所属 == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_外来人)
+	RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += 4
+	IS_RESEARCH_AGREEMENT_WITH_SP:(CFLAG:MASTER:所属) = 1
+ENDIF
+;(从属国パッチ)外来人と研究协定を结んでいるとき更に加算
+IF IS_RESEARCH_AGREEMENT_WITH_SP:(CFLAG:MASTER:所属) == 1
+	RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += 4
+ENDIF
+PRINTFORML 现在的研究点数[ {RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属)} ]
+PRINTL
+;子供の教育は据点フェイズの教育システムへ剥离
+;(@EDUCATION_TURNEND を @TURNEND_COMMON から呼んでおく)
+PRINTFORMW
+
+IF DAY >= SLG_PP:1
+	CUSTOMDRAWLINE =
+	PRINTFORML 雇用・说得阶段
+	CALL COLOR_LINE
+	;#; USETIME = GETMILLISECOND();
+	FOR LOCAL, 0, MAX_COUNTRY
+		SIF !IS_COUNTRY(LOCAL) || (CFLAG:MASTER:所属 == LOCAL && CONFIG:302 == 0)
+			CONTINUE
+		CALL SLG_AI_RECRUITMENT(LOCAL)
+		SIF !IS_SP_COUNTRY(LOCAL)
+			CALL SLG_AI_PERSUASION(LOCAL)
+	NEXT
+	;#; USETIME = GETMILLISECOND() - USETIME;
+	;#; DEBUGPRINTFORML PERSUASION TOTAL: {USETIME}ms
+	CUSTOMDRAWLINE =
+	PRINTFORML 在野武将雇用阶段
+	CALL COLOR_LINE
+	CALL SLG_AI_OFFICER_JOBHUNT()
+ELSE
+	CUSTOMDRAWLINE =
+	PRINTFORML 雇用阶段
+	CALL COLOR_LINE
+	;#; USETIME = GETMILLISECOND();
+	FOR LOCAL, 0, MAX_COUNTRY
+		SIF !IS_COUNTRY(LOCAL) || (CFLAG:MASTER:所属 == LOCAL && CONFIG:302 == 0)
+			CONTINUE
+		CALL SLG_AI_RECRUITMENT(LOCAL)
+	NEXT
+	;#; USETIME = GETMILLISECOND() - USETIME;
+	;#; DEBUGPRINTFORML PERSUASION TOTAL: {USETIME}ms
+ENDIF
+
+; CUSTOMDRAWLINE =
+; PRINTFORML 投资阶段
+; CUSTOMDRAWLINE =
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL) || IS_SP_COUNTRY(LOCAL) || (CFLAG:MASTER:所属 == LOCAL && CONFIG:302 == 0)
+		CONTINUE
+	CALL SLG_AI_INVEST(LOCAL)
+NEXT
+
+
+CUSTOMDRAWLINE =
+PRINTFORML 训练阶段
+CALL COLOR_LINE
+
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL) || IS_SP_COUNTRY(LOCAL) || (CFLAG:MASTER:所属 == LOCAL && CONFIG:302 == 0)
+		CONTINUE
+	CALL SLG_AI_TRAIN(LOCAL)
+NEXT
+
+SIF FLAG:战死エンドフラグ || FLAG:强制エンドフラグ
+	GOTO DEAD
+
+
+
+
+;同盟・包围网の期限チェック
+CALL TREATY_TURNEND
+
+;特殊势力の蜂起判定
+;まず呼び出し用文字列を用意
+;用意できれば确率判定を呼び、判定关数があって通っていれば蜂起
+IF SP_COUNTRY_RISE_COOLTIME == 0
+
+	FOR LOCAL, 0, MAX_SP_COUNTRY
+		LOCALS = %SP_COUNTRY_NAME_ENG:LOCAL%
+		IF LOCALS != ""
+			TRYCCALLFORM %LOCALS%_RISE_RATE()
+				IF RESULT
+					TRYCALLFORM %LOCALS%_RISE()
+					SP_COUNTRY_RISE_COOLTIME = 5
+					SIF CONFIG:300 != 2
+						FORCEWAIT
+					BREAK
+				ENDIF
+			CATCH
+			ENDCATCH
+		ENDIF
+	NEXT
+ELSE
+	SP_COUNTRY_RISE_COOLTIME -= 1
+ENDIF
+
+;特殊势力调教被关闭的话，回合末的捕获也会关闭
+IF CONFIG:80 != 0
+;特殊势力によるターンエンド
+	FOR LOCAL, 0, MAX_COUNTRY
+		TRYCALLFORM TURNEND_%SP_COUNTRY_NAME_ENG:SP_COUNTRY_TO_CONST(LOCAL)%
+	NEXT
+ENDIF
+
+;シナリオ固有のイベント
+TRYCALLFORM SCENARIO_EVENT_%SCENARIOID%
+
+;(从属国パッチ)从属国の独立宣言处理
+CALL SLG_RANDOM_INDEPENDENCE_Protectorate
+
+;ランダムな谋反处理
+IF !DAILY_GET_DISABLE_CONFIG("RANDOM_RISE") && !FLAG:クリアフラグ
+	IF DVAR:蜂起反乱クールタイム <= 0
+		CALL SLG_RANDOM_INDEPENDENCE
+		IF RESULT
+			DVAR:蜂起反乱クールタイム = RAND(1, 4)
+			GOTO RISE_END
+		ENDIF
+		CALL SLG_RANDOM_RISE
+		IF RESULT
+			DVAR:蜂起反乱クールタイム = RAND(1, 4)
+			GOTO RISE_END
+		ENDIF
+	ELSE
+		DVAR:蜂起反乱クールタイム -= 1
+	ENDIF
+ENDIF
+
+$RISE_END
+
+;放浪士官で自国に诱ったキャラがいれば主人公势力へ加入
+CALL GO_TO_MASTERS_COUNTRY(0)
+
+$DEAD
+
+;エンディング・ゲームオーバーのチェック
+CALL ENDING_CHECK
+
+;デッドエンディングなら戻る
+SIF FLAG:强制エンドフラグ
+	RETURN 1
+
+CALL TMP_CREATE_IS_FREE_MAP
+
+;各国军の征兵处理
+FOR LOCAL:0, 0, MAX_COUNTRY
+	SIF IS_COUNTRY(LOCAL:0)
+		CALL COUNTRY_ADD_SOLDIER(LOCAL:0)
+NEXT
+
+;疲劳度の回复ならびに战斗济みフラグの解除
+;单位扫描必须用 MAX_UNIT，禁止硬编码 10/20（历史：漏扫 10~19 号部队）
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_UNIT
+		SIF UNIT_SOLDIER:(LOCAL:0):(LOCAL:1) <= 0
+			CONTINUE
+		SIF !UNIT_FBATTLE:(LOCAL:0):(LOCAL:1)
+			UNIT_TIRED_COUNT:(LOCAL:0):(LOCAL:1) = MAX(UNIT_TIRED_COUNT:(LOCAL:0):(LOCAL:1) - (RAND:3 + 3), 0)
+		;(从属国パッチ)(处刑机能扩张パッチ)部队疲劳度回复バフが有效なとき、连邦构成国の部队の疲劳度を回复
+		SIF CAN_ACCEPT_UNION_BUFF:TMP_UNION_NO:0 == 1 && TMP_UNION_MEMBER:(LOCAL:0) == 1 && UNIT_TIRED_COUNT:(LOCAL:0):(LOCAL:1) > 0
+			UNIT_TIRED_COUNT:(LOCAL:0):(LOCAL:1) = MAX(UNIT_TIRED_COUNT:(LOCAL:0):(LOCAL:1) - 3, 0)
+		;BUILDING_FUNCTION
+		CALL SLG_BUILDING_UNIT_TIRED_RECOVER(LOCAL:0,LOCAL:1)
+		UNIT_FBATTLE:(LOCAL:0):(LOCAL:1) = 0
+	NEXT
+NEXT
+
+;敌对/好感基准漂移（DM-02，30 卷 19.5 H 组）
+;旧「衰减 + 战争/同盟增量」已废：直接值只由事件写、不自动变，
+;改由基准值朝评估目标每回合挪一步；两条轴在同一个循环里处理
+CALL 外交基准漂移_ALL
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL)
+		CONTINUE
+	SIF INDEPENDENCE_COUNTER:LOCAL > 0
+		INDEPENDENCE_COUNTER:LOCAL --
+	IF DIPLOMACY_HATE:LOCAL > 0
+
+		DIPLOMACY_HATE:LOCAL -= DIPLOMACY_HATE:LOCAL / 5 + 1 + (RAND:3 == 0 ? 1 # 0)
+
+		;统一加成:警戒值每回合额外减少(科技外交lv2/lv4 各+1)
+		DIPLOMACY_HATE:LOCAL -= GET_BONUS_TOTAL(LOCAL, 效果_外交警戒衰减)
+		DIPLOMACY_HATE:LOCAL = MAX(DIPLOMACY_HATE:LOCAL, 0)
+	ENDIF
+NEXT
+
+;AI更新
+FOR LOCAL:0, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL)
+		CONTINUE
+	CALL SET_COUNTRY_AI_TYPE(LOCAL)
+	;外交方针：未落定的势力按君主预设补一次，已确认的不重掷
+	CALL 初始化外交倾向(LOCAL)
+	;侵略度初值：按方针映射一次并落标志，之后只由事件改（4.7）
+	CALL 初始化侵略度(LOCAL)
+NEXT
+
+;统计情报の记忆
+CALL STATS_SAVE
+
+;(从属国パッチ)继续方针が国际协调、从属国を宥める、または自治权向上であるときの处理
+SELECTCASE CONTINUOUS_FOCUS:(CFLAG:MASTER:所属)
+	CASE 3
+		CALL SINGLE_DRAWLINE
+		PRINTFORML 继续方针：国际协调
+		CALL COLOR_LINE
+		FOR LOCAL:0, 0, MAX_COUNTRY
+			IF IS_COUNTRY(LOCAL:0) && LOCAL:0 != CFLAG:MASTER:所属
+				PRINTFORML %ANAME(GET_COUNTRY_BOSS(LOCAL:0))%的评价已经改善了
+				CALL DIPLOMACY_IMPROVE_RELATION(LOCAL:0, 266)
+			ENDIF
+		NEXT
+		CALL SINGLE_DRAWLINE
+	CASE 4
+		CALL SINGLE_DRAWLINE
+		PRINTFORML 继续方针：安抚从属国
+		CALL COLOR_LINE
+		FOR LOCAL:0, 0, MAX_COUNTRY
+			IF IS_COUNTRY(LOCAL:0) && LOCAL:0 != CFLAG:MASTER:所属 && TMP_UNION_MEMBER:(LOCAL:0) == 1 && COUNTRY_Protectorate:(LOCAL:0) >= 2
+				PRINTFORML %ANAME(GET_COUNTRY_BOSS(LOCAL:0))%的评价已经改善了
+				CALL DIPLOMACY_IMPROVE_RELATION(LOCAL:0, 533)
+			ENDIF
+		NEXT
+		CALL SINGLE_DRAWLINE
+	CASE 5
+		CALL SINGLE_DRAWLINE
+		PRINTFORML 继续方针：提高自治权
+		CALL COLOR_LINE
+		PRINTFORML %ANAME(GET_COUNTRY_BOSS(COUNTRY_Protectorate_REFERENCE:(CFLAG:MASTER:所属):2))%的评价已经改善了
+		CALL DIPLOMACY_IMPROVE_RELATION(COUNTRY_Protectorate_REFERENCE:(CFLAG:MASTER:所属):2, 533)
+		CALL SINGLE_DRAWLINE
+ENDSELECT
+
+;自动送金
+SIF !FLAG:クリアフラグ
+	CALL AUTO_SENDMONEY
+
+
+;外交济みフラグの解除
+VARSET DONE_DIPLOMACY_FRIENDSHIP, 0
+VARSET DONE_DIPLOMACY_REQUEST, 0
+VARSET DONE_DIPLOMACY_ACTION, 0
+DONE_DIPLOMACY_TALK_TIMES = 0
+DONE_DIPLOMACY_DAMAGE_TIMES = 0
+DONE_DIPLOMACY_SPLIT_TIMES = 0
+VARSET DONE_DIPLOMACY_SCANDAL, 0
+VARSET DONE_DIPLOMACY_SABOTAGE, 0
+;赠礼来源额度(三种赠礼共享)每回合重置
+VARSET 送礼好感累计, 0
+;领地探索フラグを折る
+VARSET DONE_TERRITORYSEARCH, 0
+
+;计略によるパワー1フラグの解除
+CVARSET CFLAG, 34, 0
+
+;强要行为によるヘイトのクールダウン
+;FLAG:99 = MAX(FLAG:99 - MAX(10 - CONFIG:300 * 2, 0), 0)
+
+;技术研究の进捗
+CUSTOMDRAWLINE =
+PRINTFORML 研究阶段
+CALL COLOR_LINE
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL) || (LOCAL == CFLAG:MASTER:所属 && CONFIG:302 != 1)
+		CONTINUE
+	CALL SLG_AI_TECHNOLOGY(LOCAL)
+NEXT
+FOR LOCAL:0, 0, MAX_CITY
+	;(从属国パッチ)スパコンが设置されている都市を保有する势力に对し、研究ブーストをスパコン1台ごとに1加算
+	SIF CHECK_BUILDING_FUNCTION_SELECT(-1,CITY_OWNER:(LOCAL:0),建造物_スパコン) > 0
+		RESEARCH_UNIVERSITY_BOOST:(CITY_OWNER:(LOCAL:0)) += 10
+	;(从属国パッチ)培养槽が设置されている都市を保有する势力に对し、兵士を培养槽1台ごとに200加算
+	COUNTRY_SOLDIER:(CITY_OWNER:(LOCAL:0)) += 200 * GET_CITY_BUILDING_NUM(LOCAL:0,建造物_培养槽)
+NEXT
+CALL PROGRESS_TECHNOLOGY_SEARCH
+;当前效果表：剩余回合递减与到期清除（全工程唯一递减点）
+;放在决议结算之前：本回合新发的效果不先扣一期，5 期就是 5 个完整回合
+CALL 当前效果_回合末递减
+;决议与事件：倒计时结算（国家决议全势力 / 个人决议只跑玩家侧角色）
+CALL PROGRESS_DECISION_TURNEND
+;条件修正：条件成立挂集、不成立删集（通用机制，不含具体修正）
+CALL 修正_条件_结算
+;替换修正：挂上新集后清掉旧集（必须在条件结算之后）
+CALL 修正_替换_结算
+;势力色明度下限：救回旧档/旧路径留下的纯黑势力（纯黑与地图背景、与空槽哨兵 0 都撞）
+CALL 势力色_全员修正
+
+;(从属国パッチ)(处刑机能扩张パッチ)もしプレイヤー所属势力が连邦を形成していない场合、记念品の使用を停止(ver2.1.0で机能停止)
+;IF 连邦构成国:(CFLAG:MASTER:所属) != 1
+;	FOR LOCAL:0, 0, 999
+;		IF IS_GOODS_EXECUTED:(LOCAL:0) == 1
+;			FOR LOCAL:1, 0, 10
+;				IF TYPE_GOODS_EXECUTED:(LOCAL:0):(LOCAL:1):0 > 1
+;					TYPE_GOODS_EXECUTED:(LOCAL:0):(LOCAL:1):0 = 1
+;				ELSEIF TYPE_GOODS_EXECUTED:(LOCAL:0):(LOCAL:1):1 > 1
+;					TYPE_GOODS_EXECUTED:(LOCAL:0):(LOCAL:1):1 = 1
+;				ENDIF
+;			NEXT
+;		ENDIF
+;	NEXT
+;ENDIF
+
+
+;-------------------------------------------------
+;ARG:0番の势力の部队处理
+;-------------------------------------------------
+@COUNTRY_TURNEND(ARG:0)
+#DIM LCOUNT, 3
+
+;ユニット关连
+;部队行动前按最新条约表把新矩阵对齐一次:交战判定/行军目的地解除/有敌不动都读矩阵,
+;条约在部队阶段之后结算,这里兜底同步,避免"游玩中判定用旧关系、读档后才正常"
+CALL INVALIDATE_RELATION_CACHE
+CALL TMP_CREATE_UNIT_MAP
+
+;单位扫描自检：存活部队必须登记进城上部队表，漏登记立刻报警（受 debug菜单20号 AI调试显示 控制）
+IF FLAG:AI调试显示
+	CALL CHECK_UNIT_MAP(ARG:0)
+ENDIF
+
+SETCOLOR COUNTRY_COLOR:(ARG:0)
+PRINTFORML %ANAME(GET_COUNTRY_BOSS(ARG:0))%军行动中...
+RESETCOLOR
+
+CALL SINGLE_EMPTY_LINE()
+[IF_DEBUG]
+;DEBUGPRINTFORM この时点で存在する部队:
+;FOR LOCAL, 0, 10
+;	SIF UNIT_SOLDIER:(ARG:0):(LOCAL:0) > 0
+;		DEBUGPRINTFORM {LOCAL}
+;NEXT
+;DEBUGPRINTFORML
+[ENDIF]
+
+CALL TURNEND_UNIT_MOVE(ARG:0)
+
+CALL TURNEND_UNIT_BATTLE(ARG:0)
+
+CALL KILL_EMPTY_LINE()
+
+;-------------------------------------------------
+;部队の移动
+;-------------------------------------------------
+@TURNEND_UNIT_MOVE(势力)
+#DIM 势力
+#DIM 部队
+#DIM ポジション
+#DIM 士官
+#DIM 中继点
+#DIM 部队现在地
+#DIM 部队目的地
+#DIM 目的地关系
+#DIM 经路判定
+
+FOR 部队, 0, MAX_UNIT
+	SIF UNIT_POSITION:势力:部队 == 0
+		CONTINUE
+	SIF UNIT_SOLDIER:势力:部队 <= 0
+		CONTINUE
+	SIF UNIT_FBATTLE:势力:部队
+		CONTINUE
+	部队现在地 = UNIT_POSITION:势力:部队
+	部队目的地 = UNIT_TARGET:势力:部队
+	;目的地支配国との关系(表读, 方向: 城主→势力, 与统一判定一致)
+	目的地关系 = GET_RELATION(CITY_OWNER:部队目的地, 势力)
+	;停战中の都市が目的地なら目的地を解除
+	IF 目的地关系 == 1
+		UNIT_TARGET:势力:部队 = 0
+		CONTINUE
+	ENDIF
+	;按档位不可通行且非救援(目的地无敌军驻留)的行军目标 → 解除
+	;(0=进攻行军照旧; 档0经典/原版时 只有停战1会被解除, 与原版一致; 救援目标不解除)
+	IF 目的地关系 != 0 && !TMP_IS_PASSAGE_ALLOWED_F(目的地关系, CITY_OWNER:部队目的地, 势力) && !TMP_IS_STAY_ENEMY_UNIT(部队目的地, 势力)
+		UNIT_TARGET:势力:部队 = 0
+		CONTINUE
+	ENDIF
+
+	;敌がいたら移动できない
+	SIF TMP_IS_STAY_ENEMY_UNIT(部队现在地, 势力)
+		CONTINUE
+
+	经路判定 = IS_ROUTE(部队现在地, 部队目的地)
+
+	IF 经路判定 == 1
+		CALL MOVE_UNIT(势力, 部队, 部队目的地, 1)
+	ELSEIF 经路判定 == 2
+		中继点 = GET_RELAYPOINT(部队现在地, 部队目的地)
+		IF 中继点 > 0
+			CALL MOVE_UNIT(势力, 部队, 中继点, 0)
+		ELSE
+			;ありえないはずだが念のため
+			UNIT_TARGET:势力:部队 = 0
+		ENDIF
+	;ありえないはずだが念のため
+	ELSE
+		UNIT_TARGET:势力:部队 = 0
+	ENDIF
+NEXT
+
+;-------------------------------------------------
+;部队の战斗
+;もともとの处理がゴミだったので关数として切り出してリファクタ。
+;-------------------------------------------------
+@TURNEND_UNIT_BATTLE(势力)
+#DIM 势力
+#DIM 部队
+#DIM 敌部队
+#DIM 敌势力
+#DIM ループ
+#DIM 敌势力リスト, VARSIZE("TMP_UNIT_ONCITY_CNT", 1)
+#DIM 敌部队リスト, VARSIZE("TMP_UNIT_ONCITY_CNT", 1)
+#DIM 兵力リスト, VARSIZE("TMP_UNIT_ONCITY_CNT", 1)
+#DIM 敌の数
+#DIM 部队现在地
+#DIM 攻击对象
+
+VARSET 敌势力リスト, 0
+VARSET 敌部队リスト, -1
+VARSET 敌の数
+
+FOR 部队, 0, MAX_UNIT
+	SIF UNIT_POSITION:势力:部队 == 0
+		CONTINUE
+	SIF UNIT_SOLDIER:势力:部队 <= 0
+		CONTINUE
+
+	;行动济みでも战斗する（多对多中被动挨打后不再跳过自己的进攻，与玩家一致）
+
+	;现在地にいる敌性部队を直接走查でリスト化（位置・兵力の原データを直接参照、キャッシュ表に依存しない）
+		部队现在地 = UNIT_POSITION:势力:部队
+		敌の数 = 0
+		FOR LOCAL:0, 1, MAX_COUNTRY
+			SIF !IS_COUNTRY(LOCAL:0) || GET_RELATION(势力, LOCAL:0) != 0
+				CONTINUE
+			FOR ループ, 0, MAX_UNIT
+				敌势力 = LOCAL:0
+				敌部队 = ループ
+				SIF UNIT_SOLDIER:敌势力:敌部队 <= 0 || UNIT_POSITION:敌势力:敌部队 != 部队现在地
+					CONTINUE
+				SIF 敌の数 >= VARSIZE("TMP_UNIT_ONCITY_CNT", 1)
+					BREAK
+				;敌对(关系0)同城即交战
+				;攻城判定仍在下方VS_CASTLE(需「自分与城主敌对」),盟友城只打部队、不动城。
+				敌势力リスト:敌の数 = 敌势力
+				敌部队リスト:敌の数 = 敌部队
+				兵力リスト:敌の数 = UNIT_SOLDIER:敌势力:敌部队
+				敌の数 ++
+			NEXT
+		NEXT
+
+;敌がいなければ、防卫部队との战斗に入る判定まで飞ぶ
+	SIF 敌の数 == 0
+		GOTO VS_CASTLE
+
+	IF 敌の数 == 1
+		攻击对象 = 0
+	ELSE
+		IF 势力 != CFLAG:MASTER:所属 || CONFIG:302
+			攻击对象 = FINDELEMENT(兵力リスト, MINARRAY(兵力リスト, 0, 敌の数))
+		ELSE
+			PRINTFORML 我军的第{部队 + 1}部队的所在地%GET_RELAYNAME(部队现在地)%存在着复数敌方部队
+			PRINTL 要攻击哪个部队？
+			PRINTFORM 自军第{部队 + 1}部队
+			CALL SHOW_UNIT_INFO_SIMPLE(CFLAG:MASTER:所属, 部队)
+
+			FOR ループ, 0, 敌の数
+				敌势力 = 敌势力リスト:ループ
+				敌部队 = 敌部队リスト:ループ
+				PRINTFORM [{ループ, 2}] %SNAME(GET_COUNTRY_BOSS(敌势力)), 6%军
+				CALL SHOW_UNIT_INFO_SIMPLE(敌势力, 敌部队)
+			NEXT
+			PRINTL [99] 取消攻击
+
+			$INPUT_LOOP_SETTARGET
+			INPUT
+			IF INRANGE(RESULT, 0, 敌の数 - 1)
+				攻击对象 = RESULT
+			ELSEIF RESULT == 99
+				攻击对象 = -1
+			ELSE
+				GOTO INPUT_LOOP_SETTARGET
+			ENDIF
+		ENDIF
+	ENDIF
+
+	SIF 攻击对象 < 0
+		CONTINUE
+	敌势力 = 敌势力リスト:攻击对象
+	敌部队 = 敌部队リスト:攻击对象
+
+	CALL BATTLE_UNIT_TO_UNIT(势力, 部队, 敌势力リスト:攻击对象, 敌部队リスト:攻击对象)
+	CALL SINGLE_EMPTY_LINE()
+
+	;敌性部队が１部队だった场合、その部队を击破すれば续けて防卫部队との战斗に入る
+	SIF 敌の数 != 1 || UNIT_SOLDIER:敌势力:敌部队 > 0
+		CONTINUE
+
+	$VS_CASTLE
+
+		敌势力 = CITY_OWNER:部队现在地
+		IF 部队现在地 > 0 && CITY_TYPE:部队现在地 == 0 && GET_RELATION(势力, 敌势力) == 0
+			;同城还残留敌部队时不得越过它直接打城防（合二为一：只看原数据里的同城敌我部队）
+			IF TMP_IS_STAY_ENEMY_UNIT(部队现在地, 势力) == 0
+				CALL BATTLE_UNIT_TO_CITY(势力, 部队, 部队现在地)
+				CALL SINGLE_EMPTY_LINE()
+			ENDIF
+		ENDIF
+	NEXT
+
+;-------------------------------------------------
+;都市からの援护攻击
+;-------------------------------------------------
+@TURNEND_CITY_ATTACK(势力)
+#DIM 势力
+#DIM 都市
+#DIM 与ダメ
+#DIM 敌部队
+#DIM 敌势力
+#DIM 自部队
+#DIM 攻击对象
+#DIM ループ
+#DIM 火力加成
+
+;描画上限までで足りる(200城マップで「96势力×500城」の空回りを避ける)
+SIF CITY_VALID_END < 1
+	CALL CALC_CITY_VALID_END
+FOR 都市, 0, CITY_VALID_END + 1
+	;その势力の都市でないか、すでに殴られているか、守备配备してないなら无视
+	SIF CITY_OWNER:都市 != 势力  || CITY_SOLDIER:都市 <= 0
+		CONTINUE
+
+	与ダメ = 0
+	FOR 自部队, 0, MAX_UNIT
+		IF UNIT_SOLDIER:势力:自部队 > 0 && UNIT_POSITION:势力:自部队 == 都市
+			IF !CITY_IS_ATTACKED:都市
+				与ダメ = SQRT(CITY_SOLDIER:都市 * 3) * (100 + (CITY_GUARD_RATE(都市) - 100) / 2) / 10
+			ENDIF
+			BREAK
+		ENDIF
+	NEXT
+	IF CHECK_BUILDING_FUNCTION_SELECT(都市,势力,建造物_长程火炮阵地) > 0
+		SIF (RESULT:1) >= 1 && (RESULT:1) <= MAX_CITY
+			与ダメ = SQRT(CITY_SOLDIER:(RESULT:1) * 3) * (100 + (CITY_GUARD_RATE(RESULT:1) - 100) / 2) / 10
+		;BUILDING_TEXT = BUILDING_TEXT_长程火炮阵地(势力,都市)
+	ENDIF
+	SIF 与ダメ == 0
+		CONTINUE
+	;统一加成:城市火力支援威力(科技防御lv1/lv5 各+15%,加算;64bit先乘后除防溢出)
+	火力加成 = 10000 + GET_BONUS_TOTAL(势力, 效果_城市火力支援)
+	与ダメ = 与ダメ * 火力加成 / 10000
+		;弓橹がある场合火力が上がる
+	IF CHECK_BUILDING_FUNCTION_SELECT(都市,势力,建造物_弓橹) > 0 && !CITY_IS_ATTACKED:都市
+		;BUILDING_TEXT = BUILDING_TEXT_弓橹(势力,都市)
+		TIMES 与ダメ, 1.1
+	ENDIF
+	IF CHECK_BUILDING_FUNCTION_SELECT(都市,势力,建造物_守卫炮台) > 0 && !CITY_IS_ATTACKED:都市
+		;BUILDING_TEXT = BUILDING_TEXT_守卫炮台(势力,都市)
+		TIMES 与ダメ, 1.3
+	ENDIF
+	FOR 敌势力, 1, MAX_COUNTRY
+		SIF !IS_COUNTRY(敌势力) || GET_RELATION(势力, 敌势力) != 0
+			CONTINUE
+		FOR 敌部队, 0, MAX_UNIT
+			SIF UNIT_SOLDIER:敌势力:敌部队 <= 0 || UNIT_POSITION:敌势力:敌部队 != 都市
+				CONTINUE
+			CALL COLOR_PRINTL(@"%SNAME(GET_COUNTRY_BOSS(势力)), MAX_CHARANAME_LENGTH / 2, LEFT%所支配的%GET_CITYNAME(都市)%发动了援护攻击！", COUNTRY_COLOR:势力)
+			;征兵线副作用:敌方火力支援威力削减(键30,按受击方=攻方势力读键,档值lv2/4/6=-5/-10/-15%)
+			IF GET_BONUS_TOTAL(敌势力, 效果_敌方火力削弱) > 0
+				与ダメ = 与ダメ * (10000 - GET_BONUS_TOTAL(敌势力, 效果_敌方火力削弱)) / 10000
+			ENDIF
+			SETCOLOR COUNTRY_COLOR:敌势力
+			CALL DECREASE_SOLDIER(敌势力, 敌部队, MIN(与ダメ, UNIT_SOLDIER:敌势力:敌部队 - 1), 1)
+			RESETCOLOR
+			;自势力のみウェイト
+			IF (势力 == CFLAG:MASTER:所属 || 敌势力 == CFLAG:MASTER:所属 || FLAG:观战モード) && CFLAG:MASTER:捕虏先 == 0
+				WAIT
+			ENDIF
+		NEXT
+	NEXT
+NEXT
+
+;-------------------------------------------------
+;同盟・包围网の期限チェック
+;-------------------------------------------------
+@TREATY_TURNEND
+#DIM 势力
+#DIM 参加势力, 2
+#DIM 条约
+
+;★
+CUSTOMDRAWLINE =
+PRINTFORML 外交・同盟终了确认
+CALL COLOR_LINE
+
+;同盟のチェック（双向矩阵 COUNTRY_ALLY，上半三角扫，两向同步递减）
+FOR LOCAL:0, 1, MAX_COUNTRY
+	IF !IS_COUNTRY(LOCAL:0)
+		CONTINUE
+	ENDIF
+	FOR LOCAL:1, LOCAL:0 + 1, MAX_COUNTRY
+		IF !IS_COUNTRY(LOCAL:1)
+			CONTINUE
+		ENDIF
+		IF COUNTRY_ALLY:(LOCAL:0):(LOCAL:1) > 0
+			COUNTRY_ALLY:(LOCAL:0):(LOCAL:1) --
+			COUNTRY_ALLY:(LOCAL:1):(LOCAL:0) --
+			IF COUNTRY_ALLY:(LOCAL:0):(LOCAL:1) == 0
+				CALL BREAK_ALLIANCE(LOCAL:0, LOCAL:1)
+			ENDIF
+		ENDIF
+	NEXT
+NEXT
+
+;停战のチェック（行列は对称なので上半分だけ见て两方向へ同时に引く）
+FOR LOCAL:0, 1, MAX_COUNTRY
+	IF !IS_COUNTRY(LOCAL:0)
+		CONTINUE
+	ENDIF
+	FOR LOCAL:1, LOCAL:0 + 1, MAX_COUNTRY
+		IF !IS_COUNTRY(LOCAL:1)
+			CONTINUE
+		ENDIF
+		IF COUNTRY_TRUCE:(LOCAL:0):(LOCAL:1) > 0
+			COUNTRY_TRUCE:(LOCAL:0):(LOCAL:1) --
+			COUNTRY_TRUCE:(LOCAL:1):(LOCAL:0) --
+			IF COUNTRY_TRUCE:(LOCAL:0):(LOCAL:1) == 0
+				CALL BREAK_CEASEFIRE(LOCAL:0, LOCAL:1)
+			ENDIF
+		ENDIF
+	NEXT
+NEXT
+
+FOR 条约, 0, MAX_TREATY_U
+	SIF TREATY_U_TERM:条约 <= 0 || TREATY_U_TERM:条约 == 9999
+		CONTINUE
+	TREATY_U_TERM:条约 --
+	SIF TREATY_U_TERM:条约 == 0
+		CALL BREAK_UNION(条约)
+NEXT
+
+;新模型条约（PACT 表）：持续条款付款 + 期限递减
+;表空时是空转，老档不受影响
+CALL PACT_TURN_SETTLE
+
+;附庸线：期限递降 / 独立度 / 离心摩擦 / 独立战争
+;会改 SOVEREIGN 与双方好感敌对度，所以放在缓存失效之前
+CALL 附庸回合结算
+
+;阵营期限递降（普通剧本阵营表空，这里是空转）
+CALL CAMP_PENDING_SETTLE
+CALL CAMP_TURN_SETTLE
+
+;条约期间の变更があったためキャッシュを无效化
+CALL INVALIDATE_RELATION_CACHE
+
+CALL KILL_EMPTY_LINE()
+RESETCOLOR
+
+;-------------------------------------------------
+;ARG:0番の势力の征兵处理
+;-------------------------------------------------
+@COUNTRY_ADD_SOLDIER(ARG:0)
+#DIM LCOUNT
+#DIM 歌唱パワー
+#DIM 政治パワー
+#DIM 补正
+#DIM 经济力
+#DIM 兵数
+#DIM 增加量
+#DIM 最大增加量
+#DIM 人气所持者数
+#DIM 难易度补正
+#DIM 防卫振り分け表示
+#DIM 防卫振り分け数
+#DIM 征兵加成
+
+;增加する兵数は经济规模×0.5(警逻・歌唱などによる补正あり)
+;最大兵数は经济规模×10
+
+;士官が部队に所属しているかどうかのリストを作成
+
+;歌唱パワー・政治パワーを取得
+政治パワー = 0
+歌唱パワー = 0
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):所属 == ARG:0 && TMP_IS_FREE:(LOCAL:0):0 == 0
+		政治パワー += ABL_POWER((ABL:(LOCAL:0):政治 * 7 + ABL:(LOCAL:0):武斗 * 3) / 10, LOCAL:0)
+		歌唱パワー += ABL_POWER(ABL:(LOCAL:0):歌唱, LOCAL:0)
+	ENDIF
+NEXT
+补正 = SQRT(政治パワー) * 3 / 2 + SQRT(歌唱パワー) * 5 / 4
+
+经济力 = GET_SUM_ECONOMY(ARG:0) / 100
+兵数 = GET_SUM_SOLDIER(ARG:0)
+
+SIF FLAG:兵数增加追加值 > 补正
+	FLAG:兵数增加追加值 = 补正 + (FLAG:兵数增加追加值 - 补正) / 3
+
+;增加量は经济力ベースに补正
+增加量 = 经济力 * (( ARG:0 == CFLAG:MASTER:所属 ? FLAG:兵数增加追加值 # 0) + 补正 + 10) * 5 / 10000
+
+;政策による补正
+SIF COUNTRY_POLICY:(ARG:0) == 政策_征兵
+	TIMES 增加量, 1.50
+
+;AIタイプに应じた兵数の增减
+;IF ARG:0 != CFLAG:MASTER:所属
+;	SELECTCASE COUNTRY_AI_TYPE:(ARG:0)
+;		CASE AI_好战
+;			TIMES LOCAL:2, 1.10
+;		CASE AI_内政
+;			TIMES LOCAL:2, 0.90
+;	ENDSELECT
+;ENDIF
+
+;人气持ち一人につき5%增加
+;50%まで
+人气所持者数 = 0
+FOR LCOUNT, 0, CHARANUM
+	IF TMP_IS_FREE:LCOUNT:0 ==0 && TALENT:LCOUNT:人气 && CFLAG:LCOUNT:所属 == ARG:0
+		增加量 += MAX(增加量 * 5 / 100, 1)
+		人气所持者数 ++
+		SIF 人气所持者数 == 10
+			BREAK
+	ENDIF
+NEXT
+
+IF ARG:0 != CFLAG:MASTER:所属
+	难易度补正 = GET_DIFFICULTY_CORRECTION()
+	SIF 难易度补正 > 100
+		难易度补正 = 100 + (难易度补正 - 100) / 2
+	增加量 = 增加量 * 难易度补正 / 100
+ENDIF
+;BUILDING_FUNCTION
+增加量 = SLG_BUILDING_TURNEND_ADD_SOLDIER(ARG:0,增加量)
+;(从属国パッチ)植民地・傀儡国であって防卫特化・地方自治であるとき增加量にバフ
+SIF (COUNTRY_Protectorate:(ARG:0) == 3 || COUNTRY_Protectorate:(ARG:0) == 4) && SPECIALIZATION_Protectorate:(ARG:0) == 3
+	TIMES 增加量, 1.20
+
+;统一加成:征兵效率(科技征兵lv2/4/6 = +10/15/20%,加算;64bit先乘后除防溢出)
+征兵加成 = 10000 + GET_BONUS_TOTAL((ARG:0), 效果_征兵效率)
+增加量 = 增加量 * 征兵加成 / 10000
+;城市控制力：兵力恢复 × 国力平均控制力/10000（80%～120%）
+增加量 = 增加量 * GET_COUNTRY_CONTROL_AVG(ARG:0) / 10000
+
+;经济力の10倍以上は保持できない
+最大增加量 = MAX(GET_RECRUIT_LIMIT(ARG:0) - 兵数, 0)
+增加量 = MIN(增加量, 最大增加量)
+
+COUNTRY_SOLDIER:(ARG:0) += 增加量
+
+IF ARG:0 == CFLAG:MASTER:所属
+	IF 增加量 == 0
+		CALL COLOR_PRINTL("已达征兵上限,每回合兵力恢复停止。需要更多兵力时,可通过征兵菜单付费征兵(超过上限费用提高),也可提高经济来增加征兵上限", カラー_注意)
+	ELSE
+		PRINTFORMW 我国的兵力恢复了{增加量},当前总兵力:{GET_SUM_SOLDIER(CFLAG:MASTER:所属)} / 征兵上限:{GET_RECRUIT_LIMIT(CFLAG:MASTER:所属)}
+	ENDIF
+ENDIF
+
+;防卫兵数が最低数を割っている都市があるなら自动配分
+防卫振り分け表示 = 0
+FOR LOCAL:0, 0, MAX_CITY
+	IF CITY_OWNER:(LOCAL:0) == ARG:0 && CITY_SOLDIER:(LOCAL:0) < 500 && COUNTRY_SOLDIER:(ARG:0) > 0
+		;敌部队のいる都市は增减不可
+		;补势力参数:缺省=玩家国,AI国的城会被按玩家国关系误判(友军同城也会被跳过)
+		SIF IS_STAY_ENEMY_UNIT(LOCAL:0, ARG:0) == 1
+			CONTINUE
+		防卫振り分け数 = MIN(500 - CITY_SOLDIER:(LOCAL:0), COUNTRY_SOLDIER:(ARG:0))
+		CITY_SOLDIER:(LOCAL:0) += 防卫振り分け数
+		COUNTRY_SOLDIER:(ARG:0) -= 防卫振り分け数
+		防卫振り分け表示 = 1
+		SIF ARG:0 == CFLAG:MASTER:所属
+			PRINTFORML %GET_CITYNAME(LOCAL:0)%的城防兵力补充了{防卫振り分け数}
+	ENDIF
+NEXT
+IF ARG:0 == CFLAG:MASTER:所属 && 防卫振り分け表示
+	WAIT
+ENDIF
+
+;-------------------------------------------------
+;各势力都市の经济规模变动(实际の呼び出しはTURNEND.ERB)
+;-------------------------------------------------
+@VARY_ECONOMY
+#DIM CITY_DAMAGE, 3
+#DIM ECONOMY_POWER, MAX_COUNTRY, 3
+
+;AI外交で条约が变わっている可能性があるので、ここで作り直す(见つかった时点で打ち切るので轻い)
+TMP_UNION_MEMBER_READY = 0
+CALL TMP_CREATE_UNION_MEMBER_MAP
+
+FOR LOCAL:0, 0, MAX_CITY
+	VARSET CITY_DAMAGE
+	VARSET ECONOMY_POWER
+
+	;都市の战斗フラグを消す
+	CITY_IS_ATTACKED:(LOCAL:0) = 0
+
+	;その场所で战斗があった都市の经济规模を减少させる
+	;CITY_IS_ATTACKEDは都市が直接殴られたときのフラグであり、都市上での部队VS部队を参照できない。
+	;なのでCITY_TIRED_COUNTを利用する。
+	CITY_DAMAGE:0 = CITY_TIRED_COUNT:(LOCAL:0) - PAST_CITY_TIRED_COUNT:(LOCAL:0)
+	IF CITY_DAMAGE:0 > 0
+		FOR CITY_DAMAGE:1, 0, MAX(CITY_DAMAGE:0 / 2, 1)
+			CITY_DAMAGE:2 += RAND:3
+			SIF CITY_DAMAGE:2 >= 20
+				BREAK
+		NEXT
+		CITY_ECONOMY:(LOCAL:0) = MAX(CITY_ECONOMY:(LOCAL:0) - (CITY_ECONOMY:(LOCAL:0) * MIN(CITY_DAMAGE:2, 20) / 400), 500)
+		CITY_ECONOMY_LIMIT:(LOCAL:0) = MAX(CITY_ECONOMY_LIMIT:(LOCAL:0) - (CITY_ECONOMY_LIMIT:(LOCAL:0) * MIN(CITY_DAMAGE:2, 20) / 800), 500)
+	ENDIF
+NEXT
+
+;各士官が行动可能な状态にあるかどうかのマップ作成(高速化用)
+CALL TMP_CREATE_IS_FREE_MAP
+
+;キャラごとの补正计算を势力ごとに集约
+FOR LOCAL, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):所属 && TMP_IS_FREE:(LOCAL:0):0 == 0
+		;政治の补正
+		ECONOMY_POWER:(CFLAG:(LOCAL:0):所属):0 += ABL_POWER((ABL:(LOCAL:0):政治 * 7 + ABL:(LOCAL:0):知略 * 3) / 10, LOCAL:0)
+
+		;料理の补正／能力50以下は切り舍てる
+		ECONOMY_POWER:(CFLAG:(LOCAL:0):所属):1 += ABL_POWER(ABL:(LOCAL:0):料理, LOCAL:0)
+	ENDIF
+NEXT
+
+IF CFLAG:MASTER:所属
+
+	SIF FLAG:经济成长追加值 > ECONOMY_POWER:(CFLAG:MASTER:所属):0
+		FLAG:经济成长追加值 = ECONOMY_POWER:(CFLAG:MASTER:所属):0 + (FLAG:经济成长追加值 - ECONOMY_POWER:(CFLAG:MASTER:所属):0) / 3
+	ECONOMY_POWER:(CFLAG:MASTER:所属):0 += FLAG:经济成长追加值
+	ECONOMY_POWER:(CFLAG:MASTER:所属):1 += FLAG:经济成长追加值
+ENDIF
+
+;势力ごとに计算
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF IS_COUNTRY(LOCAL:0) && GET_SUM_ECONOMY(LOCAL:0) && GET_OWN_CITY(LOCAL:0) > 0
+		LOCAL:5 = SQRT(ECONOMY_POWER:(LOCAL:0):0) * 50 + SQRT(ECONOMY_POWER:(LOCAL:0):1) * 30
+
+		;经济规模に应じて阶段状に减衰（经济が高いほど伸びにくい）
+		SELECTCASE GET_SUM_ECONOMY(LOCAL:0) / 100
+			CASE IS < 5000
+			CASE 5000 TO 15000
+				TIMES LOCAL:5, 0.85
+			CASE 15001 TO 40000
+				TIMES LOCAL:5, 0.70
+			CASE 40001 TO 100000
+				TIMES LOCAL:5, 0.55
+			CASE IS > 100000
+				TIMES LOCAL:5, 0.40
+			CASEELSE
+				TIMES LOCAL:5, 0.50
+		ENDSELECT
+
+		SIF COUNTRY_POLICY:(LOCAL:0) == 政策_经济
+			TIMES LOCAL:5, 1.20
+
+;		;内政型だとさらに1.1倍
+;		SELECTCASE COUNTRY_AI_TYPE:(LOCAL:0)
+;		CASE AI_内政
+;			SIF LOCAL != CFLAG:MASTER:所属
+;				TIMES LOCAL:5, 1.10
+;		CASEELSE
+;		ENDSELECT
+
+		;(从属国パッチ)植民地・傀儡国で经济支援・地方自治だとさらに1.2倍
+		IF (COUNTRY_Protectorate:(LOCAL:0) == 3 || COUNTRY_Protectorate:(LOCAL:0) == 4) && SPECIALIZATION_Protectorate:(LOCAL:0) == 3
+			TIMES LOCAL:5, 1.20
+		ENDIF
+
+		;(从属国パッチ)继续方针：经济支援を采用中はさらに1.1倍
+		IF CONTINUOUS_FOCUS:(LOCAL:0) == 1
+			TIMES LOCAL:5, 1.10
+		ENDIF
+
+		;(从属国パッチ)(处刑机能扩张パッチ)经济成长バフが有效なとき、连邦构成国の都市の成长率をさらに1.1倍
+		IF CAN_ACCEPT_UNION_BUFF:TMP_UNION_NO:1 ==1 && TMP_UNION_MEMBER:(LOCAL:0) == 1
+			TIMES LOCAL:5, 1.10
+		ENDIF
+
+		;成长值に所有都市数の补正を挂けて都市を成长させる
+		LOCAL:6 = GET_OWN_CITY(LOCAL:0)
+		CALL GROW_COUNTRY_ECONOMY(LOCAL:0, LOCAL:5 * LOCAL:6 / (LOCAL:6 + 3))
+	ENDIF
+NEXT
+
+;城市控制力：回合末自然增长 + 上限夹紧
+CALL CITY_CONTROL_VARY
+
+;-------------------------------------------------
+;税收处理关数
+;-------------------------------------------------
+@GAIN_COUNTRY_TAX
+#DIM TAX_VALUE
+#DIM POLICY
+#DIM TAX_CITY_ID
+#DIM TAX, 2
+#DIM LUCK_COUNT, MAX_COUNTRY
+#DIM 特别税收
+#DIM AMOUNT_COUNTRY_TAX, MAX_COUNTRY
+#DIM 对象从属国
+#DIM 从属国收入, MAX_COUNTRY
+VARSET TAX_CITY_ID
+VARSET TAX_VALUE
+VARSET POLICY
+VARSET TAX
+VARSET LUCK_COUNT
+;(从属国パッチ)各国のAMOUNT_COUNTRY_TAXと从属国收入をリセット
+VARSET AMOUNT_COUNTRY_TAX
+VARSET 从属国收入
+CALL TMP_CREATE_IS_FREE_MAP
+CALL TMP_CREATE_RECRUIT_BASE_MAP
+
+FOR LOCAL, 0, CHARANUM
+	SIF TALENT:LOCAL:强运 && IS_FREE(LOCAL)
+		LUCK_COUNT:(CFLAG:LOCAL:所属) ++
+NEXT
+
+FOR TAX_CITY_ID, 0, MAX_CITY
+
+	SIF CITY_TYPE:TAX_CITY_ID == 1 || CITY_OWNER:TAX_CITY_ID == 0
+		CONTINUE
+
+	TAX = CITY_ECONOMY:TAX_CITY_ID / 100
+
+	SIF CITY_OWNER:TAX_CITY_ID != CFLAG:MASTER:所属
+		TAX = TAX * 120 / 100
+
+	;政策による税率调整
+	SELECTCASE COUNTRY_POLICY:(CITY_OWNER:TAX_CITY_ID)
+		CASE 政策_经济
+			TAX = TAX * 100 / 100
+		CASE 政策_防卫
+			TAX = TAX * 80 / 100
+		CASE 政策_征兵
+			TAX = TAX * 60 / 100
+	ENDSELECT
+
+	;研究による税收调整(框架键CITY_TAX,加算)
+	SIF GET_BONUS_TOTAL(CITY_OWNER:TAX_CITY_ID, 效果_城市税)
+		TAX = TAX * (10000 + GET_BONUS_TOTAL(CITY_OWNER:TAX_CITY_ID, 效果_城市税)) / 10000
+
+	TAX = TAX * (LUCK_COUNT:(CITY_OWNER:TAX_CITY_ID) * 5 + 100) / 100
+	;城市控制力：税收 × 控制力/10000（80%～120%）
+	TAX = TAX * GET_CITY_CONTROL(TAX_CITY_ID) / 10000
+	;BUILDING_FUNCTION
+	TAX += SLG_BUILDING_TURNEND_TAX_CITY(TAX_CITY_ID)
+	SIF CITY_OWNER:TAX_CITY_ID != CFLAG:MASTER:所属 && GET_DIFFICULTY_CORRECTION() > 100
+		TAX = TAX * GET_DIFFICULTY_CORRECTION() / 100
+	;国库收入乘区(TREASURY_INCOME:经济线+/建筑·人事线-),城市税按所属国系数乘算后再计入
+	TAX = TAX * (10000 + GET_BONUS_TOTAL(CITY_OWNER:TAX_CITY_ID, 效果_国库收入)) / 10000
+	;征兵线副作用:国库收入惩罚(键29负值乘区,同键6结算点不同键)
+	TAX = TAX * (10000 + GET_BONUS_TOTAL(CITY_OWNER:TAX_CITY_ID, 效果_征兵国库惩罚)) / 10000
+	SIF CITY_OWNER:(TAX_CITY_ID) == CFLAG:MASTER:所属
+		TAX:1 += TAX
+	;(从属国パッチ)从属国からの收入を计算するために国家税收总额を计算
+	AMOUNT_COUNTRY_TAX:(CITY_OWNER:TAX_CITY_ID) += TAX
+
+	MONEY:(CITY_OWNER:TAX_CITY_ID) += TAX
+NEXT
+
+;研究による固有收入
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL)
+		CONTINUE
+	特别税收 = 0
+	;BUILDING_FUNCTION
+	特别税收 = SLG_BUILDING_TURNEND_TAX_COUNTRY(LOCAL,特别税收)
+	;固定收入(框架键TREASURY_FLAT,经济线lv1/4 累计+1500/回)
+	特别税收 += GET_BONUS_TOTAL(LOCAL, 效果_国库固定收入)
+	;国库收入乘区:特别税入账同乘(与城市税一致,AMOUNT亦按乘后计供从属国供奉抽取)
+	特别税收 = 特别税收 * (10000 + GET_BONUS_TOTAL(LOCAL, 效果_国库收入)) / 10000
+	;征兵线副作用:国库收入惩罚(键29,同上同点不同键)
+	特别税收 = 特别税收 * (10000 + GET_BONUS_TOTAL(LOCAL, 效果_征兵国库惩罚)) / 10000
+
+	;(从属国パッチ)从属国からの收入を计算するために国家税收总额を计算
+	AMOUNT_COUNTRY_TAX:LOCAL += 特别税收
+
+	IF CFLAG:MASTER:所属 == LOCAL
+		TAX:1 += 特别税收
+		MONEY:LOCAL += 特别税收
+	ELSE
+		MONEY:LOCAL += 特别税收
+	ENDIF
+NEXT
+
+
+;据点立绘的「上期统计」要的征税数（就是下面那行「国库＋X」的值）
+;  立绘设_征税 见 ERB\SYSTEM\CONFIG.ERB 的立绘键段；这里只管写，读在 @立绘_统计行
+立绘设_征税 = TAX:1
+
+IF TAX:1
+	PRINTFORML 在领地进行了征税
+	PRINTFORMW 国库＋{TAX:1}（现在:{MONEY:(CFLAG:MASTER:所属)}）
+ENDIF
+
+;(从属国パッチ)宗主国は植民地・傀儡国の国家税收总额の1/20を取得(征税特化の场合は1/10)
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF COUNTRY_Protectorate:(LOCAL:0) == 1
+		VARSET 从属国收入
+		FOR LOCAL:1, 0, MAX_TREATY_CO
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				IF TREATY_CO_COUNTRY:(LOCAL:1):(LOCAL:2):1 == LOCAL:0
+					FOR LOCAL:3, 0, MAX_TREATY_COUNTRY
+						IF TREATY_CO_COUNTRY:(LOCAL:1):(LOCAL:3):0 > 0
+							对象从属国 = TREATY_CO_COUNTRY:(LOCAL:1):(LOCAL:3):0
+							;新层附庸走 @附庸纳贡，这里跳过避免重复收
+							IF SOVEREIGN:(对象从属国) <= 0
+								从属国收入:(LOCAL:0) += AMOUNT_COUNTRY_TAX:对象从属国
+							ENDIF
+						ENDIF
+					NEXT
+				ENDIF
+			NEXT
+		NEXT
+		FOR LOCAL:1, 0, MAX_TREATY_P
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				IF TREATY_P_COUNTRY:(LOCAL:1):(LOCAL:2):1 == LOCAL:0
+					FOR LOCAL:3, 0, MAX_TREATY_COUNTRY
+						IF TREATY_P_COUNTRY:(LOCAL:1):(LOCAL:3):0 > 0
+							对象从属国 = TREATY_P_COUNTRY:(LOCAL:1):(LOCAL:3):0
+							;新层附庸走 @附庸纳贡，这里跳过避免重复收
+							IF SOVEREIGN:(对象从属国) <= 0
+								从属国收入:(LOCAL:0) += AMOUNT_COUNTRY_TAX:对象从属国
+							ENDIF
+						ENDIF
+					NEXT
+				ENDIF
+			NEXT
+		NEXT
+		IF SPECIALIZATION_Protectorate:(LOCAL:0) == 0
+			从属国收入:(LOCAL:0) = 从属国收入:(LOCAL:0) / 10
+		ELSE
+			从属国收入:(LOCAL:0) = 从属国收入:(LOCAL:0) / 20
+		ENDIF
+		;国库收入乘区:从属国供奉入账同乘(宗主国系数)
+		从属国收入:(LOCAL:0) = 从属国收入:(LOCAL:0) * (10000 + GET_BONUS_TOTAL(LOCAL:0, 效果_国库收入)) / 10000
+		MONEY:(LOCAL:0) += 从属国收入:(LOCAL:0)
+		IF LOCAL:0 == CFLAG:MASTER:所属
+			PRINTFORML 从从属国取得了供奉
+			PRINTFORMW 国库＋{从属国收入:(LOCAL:0)}（现在:{MONEY:(CFLAG:MASTER:所属)}）
+		ENDIF
+	ENDIF
+NEXT
+
+;新附庸线（阶段 5）：按 SOVEREIGN 收贡，与上面的旧从属国供奉互斥
+;旧区块只认 COUNTRY_Protectorate==1，新边只认 SOVEREIGN>0，两边不会重复计
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(LOCAL:0)
+		CONTINUE
+	ENDIF
+	IF SOVEREIGN:(LOCAL:0) <= 0
+		CONTINUE
+	ENDIF
+	CALL 附庸纳贡(LOCAL:0, SOVEREIGN:(LOCAL:0), AMOUNT_COUNTRY_TAX:(LOCAL:0))
+	IF RESULT == 1 && SOVEREIGN:(LOCAL:0) == CFLAG:MASTER:所属
+		PRINTFORML 从{LOCAL:0}取得了贡金
+		PRINTFORMW 国库＋{附庸贡金_数额}（现在:{MONEY:(CFLAG:MASTER:所属)}）
+	ENDIF
+	CALL 附庸征兵(SOVEREIGN:(LOCAL:0), LOCAL:0)
+	IF RESULT == 1 && SOVEREIGN:(LOCAL:0) == CFLAG:MASTER:所属
+		PRINTFORML 从{LOCAL:0}征调了贡兵
+		PRINTFORMW 兵力＋{附庸征兵_数额}
+	ENDIF
+NEXT
+
+;界面用：把本回税额拷成全局（AMOUNT_COUNTRY_TAX 是本函数的局部变量，界面读不到）
+FOR TAX_CITY_ID, 0, MAX_COUNTRY
+	上回税额:(TAX_CITY_ID) = AMOUNT_COUNTRY_TAX:(TAX_CITY_ID)
+NEXT
+
+;-------------------------------------------------
+;ARG:0势力の都市の经济规模を合计ARG:1だけ成长させる关数
+@GROW_COUNTRY_ECONOMY(ARG:0, ARG:1)
+;乱数制御に使用
+#DIM CUT_POS, MAX_CITY
+#DIM ECONOMY_ADD_RATE
+ECONOMY_ADD_RATE = 0
+;所有都市ごとの成长率を、合计成长量を一定にしつつランダムに设定
+LOCAL:12 = GET_OWN_CITY(ARG:0)
+LOCAL:13 = LOCAL:12 * 70
+CUT_POS:0 = 0
+CUT_POS:(LOCAL:12) = LOCAL:13
+FOR LOCAL:1, 1, LOCAL:12
+	CUT_POS:(LOCAL:1) = RAND:(LOCAL:13)
+	FOR LOCAL:2, 1, LOCAL:1
+		IF CUT_POS:(LOCAL:1) < CUT_POS:(LOCAL:2)
+			FOR LOCAL:3, LOCAL:1, LOCAL:2, -1
+				SWAP CUT_POS:(LOCAL:3 - 1), CUT_POS:(LOCAL:3)
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+	SIF CHECK_BUILDING_FUNCTION_SELECT(-1,ARG:0,建造物_长波电台) > 0
+		ECONOMY_ADD_RATE = RESULT:1
+	;科技经济成长键(经济线/政治线,万分率换算为百分点点后并入电台同管道)
+	ECONOMY_ADD_RATE += GET_BONUS_TOTAL(ARG:0, 效果_城市经济增长) / 100
+
+;成长值に应じて都市を成长させる
+LOCAL:14 = 0
+FOR LOCAL:1, 0, MAX_CITY
+	IF CITY_OWNER:(LOCAL:1) == ARG:0
+		CITY_ECONOMY:(LOCAL:1) += ARG:1 * (CUT_POS:(LOCAL:14 + 1) - CUT_POS:(LOCAL:14) + 30) / (LOCAL:12 * 100) * (100+ECONOMY_ADD_RATE) / 100
+
+		;经济规模が限界值を超えていれば限界值が上升
+		IF CITY_ECONOMY:(LOCAL:1) > CITY_ECONOMY_LIMIT:(LOCAL:1)
+			CITY_ECONOMY_LIMIT:(LOCAL:1) += (CITY_ECONOMY:(LOCAL:1) - CITY_ECONOMY_LIMIT:(LOCAL:1)) / 20
+			CITY_ECONOMY_LIMIT:(LOCAL:1) = MIN(CITY_ECONOMY_LIMIT:(LOCAL:1), 999900)
+			CITY_ECONOMY:(LOCAL:1) = CITY_ECONOMY_LIMIT:(LOCAL:1)
+		ENDIF
+		LOCAL:14 ++
+	ENDIF
+NEXT
+
+;-------------------------------------------------
+;都市の疲劳度のリセット　呼び出しはTURNEND_COMMON
+;-------------------------------------------------
+@RESET_CITY_TIRED_COUNT()
+
+VARSET CITY_IS_ATTACKED, 0
+
+;このターンその都市で战斗が起こらなければ、疲劳度はリセットされる
+FOR LOCAL, 0, MAX_CITY
+	SIF CITY_TIRED_COUNT:LOCAL == PAST_CITY_TIRED_COUNT:LOCAL
+		CITY_TIRED_COUNT:LOCAL = 0
+NEXT
+
+;このターンの最终的な都市疲劳度をコピーして戻す
+ARRAYCOPY "CITY_TIRED_COUNT" , "PAST_CITY_TIRED_COUNT"
+
+
+;-------------------------------------------------
+;自国へ诱った士官の移动 ARG:0は移动元の势力番号
+;-------------------------------------------------
+@GO_TO_MASTERS_COUNTRY(ARG:0)
+FOR LOCAL:0, 0, CHARANUM
+	SIF CFLAG:(LOCAL:0):所属 != ARG:0 || !CFLAG:(LOCAL:0):自国劝诱成功フラグ
+		CONTINUE
+	;死亡状态ならフラグをクリア
+	IF CFLAG:(LOCAL:0):特殊状态 == 特殊状态_死亡
+		CFLAG:(LOCAL:0):自国劝诱成功フラグ = 0
+	;现时点で他国の捕虏になっている场合は一时保留
+	ELSEIF CFLAG:(LOCAL:0):捕虏先 >= 1 && CFLAG:(LOCAL:0):捕虏先 != CFLAG:MASTER:所属
+	;现时点で主人公が放浪状态ならフラグをクリア
+	ELSEIF CFLAG:MASTER:所属 == 0
+		CFLAG:(LOCAL:0):自国劝诱成功フラグ = 0
+	;それ以外なら主人公の国家へ移动
+	ELSE
+		LOCAL:2 = GET_COUNTRY_BOSS(CFLAG:(LOCAL:0):所属)
+		SETCOLOR カラー_オレンジ
+		IF LOCAL:2 >= 0
+			PRINTFORMW %ANAME(LOCAL:0)%脱离了%ANAME(LOCAL:2)%势力、来到了%ANAME(MASTER)%身边
+		ELSE
+			PRINTFORMW %ANAME(LOCAL:0)%来到了%ANAME(MASTER)%身边
+		ENDIF
+		RESETCOLOR
+		CALL CHANGE_COUNTRY(LOCAL:0, CFLAG:MASTER:所属, 1)
+		CFLAG:(LOCAL:0):自国劝诱成功フラグ = 0
+		;对象国家との关系が恶化
+		CALL CHANGE_RELATION_C_TO_C(ARG:0, CFLAG:MASTER:所属, -125)
+		CALL SET_FAVOR(ARG:0, CFLAG:MASTER:所属, -833)
+		;君主から主人公への印象はさらに恶化
+		SIF LOCAL:2 >= 0
+			CALL CHANGE_RELATION_O_TO_O(LOCAL:2, MASTER, -125)
+	ENDIF
+NEXT
+
+
+
+;-------------------------------------------------
+;ARG:0势力のARG:1番の部队に「人气」もちの武将が存在する场合、その部队の兵数を增加させる处理
+;-------------------------------------------------
+;@IDOL_GATHER_SOLDIER(ARG:0, ARG:1)
+;#DIM LCOUNT
+;#DIM 武将
+;#DIM 增加数
+;FOR LCOUNT, 0, 3
+;	武将 = GET_UNIT_COMMANDER(ARG:0, ARG:1, LCOUNT)
+;	IF 武将 >= 0 && TALENT:武将:人气
+;		增加数 = GET_SUM_ECONOMY(ARG:0) / 100
+;		TIMES 增加数, 0.10
+;		IF ARG:0 == CFLAG:MASTER:所属
+;			PRINTFORML
+;			PRINTFORML %ANAME(武将)%の人气っぷりが、部队に人を集めているようだ……
+;			PRINTFORM {ARG:1+1}番の部队に
+;			PRINTFORM {增加数}
+;			PRINTFORML の义勇兵が集まりました
+;			PRINTFORML 兵数:{UNIT_SOLDIER:(ARG:0):(ARG:1)} → {UNIT_SOLDIER:(ARG:0):(ARG:1) + 增加数}
+;		ENDIF
+;		UNIT_SOLDIER:(ARG:0):(ARG:1) += 增加数
+;	ENDIF
+;NEXT
+;
+
+;-------------------------------------------------
+;全势力の技术研究を进める
+;-------------------------------------------------
+@PROGRESS_TECHNOLOGY_SEARCH
+#DIM ジャンル
+#DIM ステージ
+#DIM 研究ブースト缲越
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL)
+		CONTINUE
+	;研究队列"空转接手":当前没有在研目标时,先从队列起一项
+	;(只在"某项研究完成"那一瞬间推进队列的话,队列排好但什么都没在研时永远不动;
+	; 玩家势力/未委任/未采用继续方针由被调函数自行判定)
+	CALL RESEARCH_QUEUE_START_NEXT(LOCAL)
+	SIF TECHNOLOGY_RESEARCH_TARGET:LOCAL == -1
+		CONTINUE
+
+	ジャンル = TECHNOLOGY_RESEARCH_TARGET:LOCAL / 100
+	ステージ = TECHNOLOGY_RESEARCH_TARGET:LOCAL % 100
+	;点数化:每回合收入 = 基础10 + 建筑加成(见 @GET_RESEARCH_SPEED)
+	TECHNOLOGY_RESEARCH_PROGRESS:LOCAL += GET_RESEARCH_SPEED(LOCAL, ジャンル, ステージ)
+	;(从属国パッチ)研究ブーストを加算(单位已改为点数)
+	TECHNOLOGY_RESEARCH_PROGRESS:LOCAL += RESEARCH_UNIVERSITY_BOOST:LOCAL
+
+	;(从属国パッチ)研究ブーストをリセット
+	RESEARCH_UNIVERSITY_BOOST:LOCAL = 0
+
+	IF TECHNOLOGY_RESEARCH_PROGRESS:LOCAL >= GET_RESEARCH_COST(ジャンル, ステージ)
+		;(从属国パッチ)使いきれなかった研究ブーストを来期に缲り越し
+		研究ブースト缲越 = TECHNOLOGY_RESEARCH_PROGRESS:LOCAL - GET_RESEARCH_COST(ジャンル, ステージ)
+		RESEARCH_UNIVERSITY_BOOST:LOCAL = 研究ブースト缲越
+		IF LOCAL == CFLAG:MASTER:所属
+			CALL COLOR_PRINTW(@"研究『%GET_TECHNOLOGY_NAME(ジャンル, ステージ)%』已经完成", カラー_注意)
+		ELSE
+			PRINTFORML %ANAME(GET_COUNTRY_BOSS(LOCAL))%的研究『%GET_TECHNOLOGY_NAME(ジャンル, ステージ)%』完成了
+		ENDIF
+		;DEBUGPRINTFORML %ANAME(GET_COUNTRY_BOSS(LOCAL))%: %GET_TECHNOLOGY_NAME(TECHNOLOGY_RESEARCH_TARGET:LOCAL / 100, TECHNOLOGY_RESEARCH_TARGET:LOCAL % 100)% {TECHNOLOGY_RESEARCH_PROGRESS:LOCAL}/{GET_RESEARCH_PERIOD(LOCAL, ジャンル, ステージ)}
+		TECHNOLOGY_STATUS:LOCAL:ジャンル ++
+		;科技等级变了：重建新效果中心的科技缓存
+		CALL 科技加成同步(LOCAL)
+		TECHNOLOGY_RESEARCH_TARGET:LOCAL = -1
+		TECHNOLOGY_RESEARCH_PROGRESS:LOCAL = 0
+		;一次性研究完成事件:经济线lv1完成时国库立即-1000(不足扣至0;老档已学不追扣;AI同享)
+		IF ジャンル == TECHNOLOGY_TAX && TECHNOLOGY_STATUS:LOCAL:ジャンル == 1
+			IF MONEY:LOCAL >= 1000
+				MONEY:LOCAL -= 1000
+			ELSE
+				MONEY:LOCAL = 0
+			ENDIF
+			SIF LOCAL == CFLAG:MASTER:所属
+				CALL COLOR_PRINTW(@"『%GET_TECHNOLOGY_NAME(ジャンル, ステージ)%』:为国库支付了1000金启动投资资金", カラー_注意)
+		ENDIF
+		;外交lv2/lv5研究完成时外交警戒立即-3(累计-6;一次性完成事件,老档已学不追扣;AI同享)
+		IF ジャンル == TECHNOLOGY_DIPLOMACY && (TECHNOLOGY_STATUS:LOCAL:ジャンル == 2 || TECHNOLOGY_STATUS:LOCAL:ジャンル == 5)
+			DIPLOMACY_HATE:LOCAL = MAX(DIPLOMACY_HATE:LOCAL - 3, 0)
+			SIF LOCAL == CFLAG:MASTER:所属
+				CALL COLOR_PRINTW(@"『%GET_TECHNOLOGY_NAME(ジャンル, ステージ)%』:外交警戒立即降低了", カラー_注意)
+		ENDIF
+		;自身の知っている技术より进んでいる场合は+1
+		FOR LOCAL:1, 0, CHARANUM
+			SIF CFLAG:(LOCAL:1):所属 == LOCAL && TECHNOLOGY_STATUS_CHARA:(LOCAL:1):ジャンル < TECHNOLOGY_STATUS:LOCAL:ジャンル
+				TECHNOLOGY_STATUS_CHARA:(LOCAL:1):ジャンル ++
+		NEXT
+		;研究队列:完成当前项后自动接续队内首个可研项(玩家功能;AI 队列恒空,此段天然跳过)
+		;推进逻辑(丢弃已完成项/保留暂不可研项/出队前移/播报)收在
+		; SHOP_SLG35 @RESEARCH_QUEUE_START_NEXT,本处与本函数开头的"空转接手"共用一份实现
+			CALL RESEARCH_QUEUE_START_NEXT(LOCAL)
+		ENDIF
+	NEXT
+
+;势力历史：本轮状态记一次（E-ENT-05）
+CALL 势力_历史_回合结算
+
+;-------------------------------------------------
+;连邦ナンバーと连邦构成国を求める
+;以前は @SLG_TURNEND と @VARY_ECONOMY が同じ二重走查を别々にやっていた
+;-------------------------------------------------
+@TMP_CREATE_UNION_MEMBER_MAP
+SIF TMP_UNION_MEMBER_READY
+	RETURN
+TMP_UNION_MEMBER_READY = 1
+TMP_UNION_NO = 0
+VARSET TMP_UNION_MEMBER, 0
+LOCAL:2 = 0
+FOR LOCAL:0, 0, MAX_COUNTRY
+	SIF LOCAL:2
+		BREAK
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			TMP_UNION_NO = LOCAL:0
+			TMP_UNION_MEMBER:(CFLAG:MASTER:所属) = 1
+			LOCAL:2 = 1
+			BREAK
+		ENDIF
+	NEXT
+NEXT
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF TREATY_UNI_COUNTRY:TMP_UNION_NO:(LOCAL:0):0 > 0
+		TMP_UNION_MEMBER:(TREATY_UNI_COUNTRY:TMP_UNION_NO:(LOCAL:0):0) = 1
+	ELSEIF TREATY_UNI_COUNTRY:TMP_UNION_NO:(LOCAL:0):1 > 0
+		TMP_UNION_MEMBER:(TREATY_UNI_COUNTRY:TMP_UNION_NO:(LOCAL:0):1) = 1
+	ENDIF
+NEXT
+RETURN
+;-------------------------------------------------
+;势力→自国都市 / 势力→所属キャラ の索引
+;CITY_OWNER と CFLAG:所属 はAI段では变わらないので头で1回だけ作る
+;-------------------------------------------------
+@TMP_CREATE_COUNTRY_LIST_MAP
+VARSET TMP_COUNTRY_CITY_CNT, 0
+VARSET TMP_COUNTRY_CHARA_CNT, 0
+FOR LOCAL:0, 1, GET_CITY_NUM() + 1
+	LOCAL:1 = CITY_OWNER:(LOCAL:0)
+	SIF !INRANGE(LOCAL:1, 1, MAX_COUNTRY - 1)
+		CONTINUE
+	TMP_COUNTRY_CITY:(LOCAL:1):(TMP_COUNTRY_CITY_CNT:(LOCAL:1)) = LOCAL:0
+	TMP_COUNTRY_CITY_CNT:(LOCAL:1) ++
+NEXT
+FOR LOCAL:0, 0, MIN(CHARANUM, MAX_CHARA_NUM)
+	LOCAL:1 = CFLAG:(LOCAL:0):所属
+	SIF !INRANGE(LOCAL:1, 0, MAX_COUNTRY - 1)
+		CONTINUE
+	TMP_COUNTRY_CHARA:(LOCAL:1):(TMP_COUNTRY_CHARA_CNT:(LOCAL:1)) = LOCAL:0
+	TMP_COUNTRY_CHARA_CNT:(LOCAL:1) ++
+NEXT
+;最小都市数は部队ごとに变わらないのでここで1回だけ求める
+;TMP_OWN_CITY はTMP_CREATE_OWN_CITY_MAPで构筑济み
+TMP_MIN_OWN_CITY = __INT_MAX__
+FOR LOCAL:0, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL:0)
+		CONTINUE
+	SIF TMP_OWN_CITY:(LOCAL:0) < TMP_MIN_OWN_CITY
+		TMP_MIN_OWN_CITY = TMP_OWN_CITY:(LOCAL:0)
+NEXT
+RETURN

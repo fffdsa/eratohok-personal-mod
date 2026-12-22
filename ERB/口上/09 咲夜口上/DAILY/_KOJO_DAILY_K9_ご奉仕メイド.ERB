@@ -1,0 +1,113 @@
+﻿@KOJO_DAILY_K9_HOBGOBLIN_GANGBANG_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K9_HOBGOBLIN_GANGBANG_RATE(对象)
+#DIM 对象
+RETURN 300
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K9_HOBGOBLIN_GANGBANG_DECISION(对象)
+#DIM 对象
+#DIM ゴブリン
+ゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+
+SIF ゴブリン == -1 || CFLAG:对象:捕虏先 != ゴブリン || CFLAG:对象:所属 == ゴブリン
+	RETURN 0
+
+SIF KDVAR:对象:咲夜_奉仕メイド
+	RETURN 0
+
+SIF GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_ホフゴブリン)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 1)
+
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K9_HOBGOBLIN_GANGBANG_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K9_HOBGOBLIN_GANGBANG(对象)
+#DIM 对象
+#DIM ゴブリン
+ゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+
+PRINTFORML 被哥布林囚禁的%ANAME(对象)%、生活没有发生很大的变化
+PRINTFORMW 从牢狱中解放出来，像往常一样在做女仆的工作……
+PRINTFORMW ……突然，在走廊里擦肩而过的哥布林突然开始抚摸她的屁股
+;SHOW_IMAGE ai_k9_e1_1
+CALL SHOW_IMAGE("ai_k9_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 如果以前在红魔馆被做这样的事、即使是「处理」掉对方也不奇怪
+PRINTFORML 但是、现在的%PRONOUN(对象)%只是脸颊发红
+PRINTFORMW 看到这种情况的哥布林咯咯笑着、拉着%ANAME(对象)%的手进入到隐蔽的地方
+PRINTFORMW 「我很为难……那个，因为现在有工作」
+PRINTFORML 哥布林指了指%ANAME(对象)%的颈部。接下来「你是什么？」问
+PRINTFORML 在%PRONOUN(对象)%的脖子上，镶嵌着沉重的项圈。是从牢里解放出来时安装的
+PRINTFORMW 这证明了、%ANAME(对象)%是哥布林的肉便器这个事实
+PRINTFORML 被囚禁，被关在牢里的%ANAME(对象)%は、受到了激烈的凌辱
+PRINTFORMW 于是，对于自己的存在意义，「觉醒了」的%ANAME(对象)%被允许以对他们的忠诚换取自由
+PRINTFORMW 「对不起……我迷失了自己」
+PRINTFORMW 「对不起，打扰了……♥」
+PRINTFORML 在他面前跪下、解开腰布。出现的一件东西，已经痛的那样勃起着
+PRINTFORMW 一边享受着迎面扑来的男人的香味、%PRONOUN(对象)%一边用嘴含住
+PRINTFORMW 「扶呼♥　噗嗤、啾、っ、んぅ♥」
+PRINTFORML 一边涂抹唾液，一边用嘴唇和口腔内壁服务
+PRINTFORMW 在这期间，手指在大大张开的双腿之间抽插，自慰。是被他们教育出来的行为举止
+PRINTFORML 哥布林先生对女仆的热心服务感到十分欣赏、不久就放开了%PRONOUN(对象)%
+PRINTFORML 把手扶到墙上，屁股转向自己。 多亏了女仆裙那极短的长度，臀部一下子就露出来了
+PRINTFORML 那里并没有穿着内裤、因为肉便器不需要那样的东西，所以并没有被允许穿
+PRINTFORMW 「啊啊……请、请主人大人给我奖励……♥」
+PRINTFORML 为了让主人「使用方便」，自己用手指张开了滴着爱液的阴道
+PRINTFORMW 他急急忙忙地将肉棒的前端擦到阴道口、一口气就把%PRONOUN(对象)%的阴道刺穿了
+PRINTFORMW 「啊っ啊啊啊啊っ♥」
+PRINTFORML 间不容发，激烈的抽送开始了
+PRINTFORML 发出艳丽的女人的声音、%PRONOUN(对象)%为快乐扭动身体
+PRINTFORML 在这段时间里，也没有忘记自己摇着腰，以此来讨好哥布林
+PRINTFORML 为他们服务是自己存在的意义。并不是完全不同了的%ANAME(对象)%
+PRINTFORMW 「呜、啊呜、啊――啊啊啊啊啊啊啊っ♥」
+PRINTFORML 不久他就理所当然地在阴道内射精、发出了喜悦的声音的%ANAME(对象)%同时绝顶了
+PRINTFORMW 曾经感到十分可怕的阴道内射精，现在已经变成幸福的瞬间了。
+PRINTFORML 射精了的肉棒被拔出后、%PRONOUN(对象)%倒在地板上
+;SHOW_IMAGE ai_k9_e2_1
+CALL SHOW_IMAGE("ai_k9_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「非……非常感谢您的使用♥」
+PRINTFORML 承蒙您的关照，感谢是理所当然的
+PRINTFORMW %ANAME(对象)%用额头触碰到地板的跪姿、向他表示谢意
+PRINTFORMW 然后，用嘴巴郑重地打扫了沾满自己爱液的肉棒……
+PRINTFORML 
+CALL COLOR_PRINTL(@"%ANAME(对象)%成为了哥布林的肉便器", カラー_注意)
+TRYCALLFORM %SP_COUNTRY_NAME_ENG:特殊势力_ホフゴブリン%_FALLEN_LEAVE_MARK(对象)
+PRINTFORML 
+
+FOR LOCAL, 0, 3
+	CALL FUCK_GANGBANG_SP(对象, GET_SPERM_ID("哥布林"), "哥布林の肉棒", "哥布林", ゴブリン)
+NEXT
+
+KDVAR:对象:咲夜_奉仕メイド = 1
+SETBIT TALENT:对象:特殊势力陷落系, 特殊势力_ホフゴブリン
+CALL CHANGE_COUNTRY(对象, ゴブリン, 1)
+
+RETURN 1

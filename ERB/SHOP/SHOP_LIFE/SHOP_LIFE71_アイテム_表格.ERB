@@ -1,0 +1,752 @@
+﻿;-------------------------------------------------
+; 道具页（自制价格表，不再依赖 Item.csv 的价格列）
+;   ◆商店◆ 所持金
+;   [消耗] [调教] [开发] [服务]
+;   消耗：150-199 消耗品 + 250-279（开发过才出现）
+;   调教：100-140 只能买一次的实物 + 200-249 一次性道具 + 动物
+;   开发：200-299 未完成
+;   服务：141 142 书籍 + 280-299（除动物）
+;   未开发的只在开发页签出现，开发完即从开发页签消失
+;   名字 买入 卖出 库存 [买入] [批量] [卖出]（批量只在消耗页签）
+;   （开发页签：名字 开发费 开发时间 剩余 [开发]）
+;   [上一页] n/N [下一页] [N行/页] [购买确认:询问/直接]
+;   ▼ 详情（固定 3 行说明 + 1 行购买提示；未选中时也占位）
+;   [商店] [服装] [返回]（装备/调试做完前先不露出）
+;  失败项显示为灰色并写明原因
+;-------------------------------------------------
+@ITEM_SHOP_TABLE
+#DIM 分类 = 0
+#DIM 页 = 1
+#DIM 选中 = -1
+#DIM 编号
+#DIM 序
+#DIM 价
+#DIM 首行
+#DIM 行
+#DIM 条数
+#DIM 总页
+#DIM 开始
+#DIM 可买
+#DIM 可卖
+#DIM 显示
+#DIM 库存
+#DIM 子页
+#DIM 说明行
+#DIM 剩余期
+#DIM 行数
+#DIM 待买编号 = -1
+#DIM 待买数量 = 1
+#DIM 动物犬
+#DIM 动物豚
+#DIM 动物马
+#DIM 动物猿
+#DIM 列表, 1000
+
+首行 = LINECOUNT
+$重画
+REDRAW 0
+CLEARLINE LINECOUNT - 首行
+CALL SINGLE_DRAWLINE
+PRINTFORML ◆商店◆　所持金:%NUM_FORMAT(MONEY)%
+CALL SINGLE_DRAWLINE
+
+;-------- 分类页签（固定表头上方） --------
+PRINTFORM %TOSTR_SPACE(2)%
+CALL SHOP_UI_TAB(分类, 0, "消耗", 10100)
+CALL SHOP_UI_TAB(分类, 1, "调教", 10101)
+CALL SHOP_UI_TAB(分类, 2, "开发", 10102)
+CALL SHOP_UI_TAB(分类, 3, "服务", 10103)
+PRINTL
+CALL SINGLE_DRAWLINE
+
+;-------- 收集当前分类的道具（不按可买过滤） --------
+条数 = 0
+FOR 编号, 0, 1000
+	SIF ITEMNAME:编号 == ""
+		CONTINUE
+	IF 分类 == 0
+		;消耗：150-199 日常消耗品 + 250-279（开发过才出现）
+		显示 = 0
+		IF 编号 >= 150 && 编号 <= 199
+			显示 = 1
+		ELSEIF 编号 >= 250 && 编号 <= 279 && ITEMSALES:编号
+			显示 = 1
+		ENDIF
+		SIF !显示
+			CONTINUE
+	ELSEIF 分类 == 1
+		;调教：100-140 只能买一次的实物 + 200-249 已开发的一次性道具 + 已开发的动物
+		显示 = 0
+		IF 编号 >= 100 && 编号 <= 140
+			显示 = 1
+		ELSEIF 编号 >= 200 && 编号 <= 249 && ITEM:编号 > 0
+			显示 = 1
+		ELSEIF ITEMSALES:编号
+			IF 编号 == 285 || 编号 == 286 || 编号 == 295 || 编号 == 296
+				显示 = 1
+			ENDIF
+		ENDIF
+		SIF !显示
+			CONTINUE
+	ELSEIF 分类 == 2
+		;开发：200-299 里还没开发完的；开发完（或已持有的一次性道具）自动移除
+		IF 编号 < 200 || 编号 > 299
+			CONTINUE
+		ENDIF
+		IF ITEMSALES:编号
+			CONTINUE
+		ENDIF
+		IF 编号 >= 200 && 编号 <= 249 && ITEM:编号 > 0
+			CONTINUE
+		ENDIF
+	ELSE
+		;服务：太平要术之书(141)、淫技大全(142) + 280-299 里除动物（开发过才出现）
+		显示 = 0
+		IF 编号 == 141 || 编号 == 142
+			显示 = 1
+		ELSEIF 编号 >= 280 && 编号 <= 299 && ITEMSALES:编号
+			IF 编号 != 285 && 编号 != 286 && 编号 != 295 && 编号 != 296
+				显示 = 1
+			ENDIF
+		ENDIF
+		SIF !显示
+			CONTINUE
+	ENDIF
+	列表:条数 = 编号
+	条数 ++
+NEXT
+
+;-------- 动物持有数（调教页的动物行显示真实数量；动物是角色不是道具） --------
+动物犬 = 0
+动物豚 = 0
+动物马 = 0
+动物猿 = 0
+IF 分类 == 1
+	FOR 序, 0, CHARANUM
+		IF IS_ANIMAL(序) && CFLAG:序:所属 == CFLAG:MASTER:所属
+			;ADD_ANIMAL 把种类写进 TALENT:动物
+			IF TALENT:序:动物 == 动物_犬
+				动物犬 ++
+			ELSEIF TALENT:序:动物 == 动物_豚
+				动物豚 ++
+			ELSEIF TALENT:序:动物 == 动物_马
+				动物马 ++
+			ELSEIF TALENT:序:动物 == 动物_猿
+				动物猿 ++
+			ENDIF
+		ENDIF
+	NEXT
+ENDIF
+
+;每页行数：10-40，5 的倍数；0/越界按 30
+行数 = 商店_每页行数
+IF 行数 < 10 || 行数 > 40 || 行数 % 5 != 0
+	行数 = 30
+	商店_每页行数 = 30
+ENDIF
+
+总页 = (条数 - 1) / 行数 + 1
+SIF 总页 < 1
+	总页 = 1
+SIF 页 < 1
+	页 = 1
+SIF 页 > 总页
+	页 = 总页
+开始 = (页 - 1) * 行数
+
+;-------- 列表（固定行数） --------
+IF 分类 == 2
+	PRINTFORM %TOSTR_SPACE(1)%名字%TOSTR_SPACE(商店名宽 - 5)%
+	PRINTFORM %TOSTR_SPACE(2)%%TOSTR_SPACE(商店价宽 - 6)%开发费
+	PRINTFORM %TOSTR_SPACE(2)%%TOSTR_SPACE(商店价宽 - 8)%开发时间
+	PRINTFORM %TOSTR_SPACE(2)%%TOSTR_SPACE(商店数宽 - 4)%剩余
+ELSE
+	PRINTFORM %TOSTR_SPACE(1)%名字%TOSTR_SPACE(商店名宽 - 5)%
+	PRINTFORM %TOSTR_SPACE(2)%%TOSTR_SPACE(商店价宽 - 4)%买入
+	PRINTFORM %TOSTR_SPACE(2)%%TOSTR_SPACE(商店价宽 - 4)%卖出
+	PRINTFORM %TOSTR_SPACE(2)%%TOSTR_SPACE(商店数宽 - 4)%库存
+ENDIF
+PRINTL
+FOR 行, 0, 行数
+	序 = 开始 + 行
+	IF 序 < 条数
+		编号 = 列表:序
+		商店_分类 = 分类
+		商店_编号 = 编号
+		CALL SHOP_ITEM_JUDGE
+		价 = 商店_价
+		可买 = 商店_可买
+		;库存：动物按角色数量算，其余按道具数量
+		库存 = ITEM:编号
+		IF 编号 == 285
+			库存 = 动物犬
+		ELSEIF 编号 == 286
+			库存 = 动物豚
+		ELSEIF 编号 == 295
+			库存 = 动物马
+		ELSEIF 编号 == 296
+			库存 = 动物猿
+		ENDIF
+		;可卖：有实物持有数才能卖（动物没有 ITEM，自然卖不了）
+		可卖 = 0
+		IF 分类 != 2 && ITEM:编号 > 0
+			可卖 = 1
+		ENDIF
+		IF 选中 == 编号
+			SETCOLOR カラー_选择中
+		ENDIF
+		PRINTBUTTON @"[%ITEMNAME:编号, 商店名宽 - 2, LEFT%]", 10400 + 编号
+		RESETCOLOR
+		PRINTFORM %TOSTR_SPACE(2)%
+		IF 分类 == 2
+			;剩余：ITEMTIME 从 1 起算，当前这一期也算在内，所以 +1
+			剩余期 = ITEMTERM:编号 - ITEMTIME:编号
+			IF ITEMTIME:编号 >= 1
+				剩余期 ++
+			ENDIF
+			SIF 剩余期 < 0
+				剩余期 = 0
+			PRINTFORM {价, 商店价宽}
+			PRINTFORM %TOSTR_SPACE(2)%
+			PRINTFORM {ITEMTERM:编号, 商店价宽}
+			PRINTFORM %TOSTR_SPACE(2)%
+			PRINTFORM {剩余期, 商店数宽}
+		ELSE
+			IF 价 > 0
+				PRINTFORM {价, 商店价宽}
+				PRINTFORM %TOSTR_SPACE(2)%
+				PRINTFORM {价 / 2, 商店价宽}
+			ELSE
+				PRINTFORM %TOSTR_SPACE(商店价宽)%
+				PRINTFORM %TOSTR_SPACE(2)%
+				PRINTFORM %TOSTR_SPACE(商店价宽)%
+			ENDIF
+			PRINTFORM %TOSTR_SPACE(2)%
+			PRINTFORM {库存, 商店数宽}
+		ENDIF
+		PRINTFORM %TOSTR_SPACE(2)%
+		IF 可买
+			IF 分类 == 2
+				PRINTBUTTON "[开发]", 20000 + 编号
+			ELSE
+				PRINTBUTTON "[买入]", 20000 + 编号
+			ENDIF
+		ELSE
+			SETCOLOR カラー_选择不可
+			IF 分类 == 2
+				PRINTPLAIN [开发]
+			ELSE
+				PRINTPLAIN [买入]
+			ENDIF
+			RESETCOLOR
+		ENDIF
+		;批量：只在消耗页签，夹在买入和卖出中间
+		IF 分类 == 0
+			PRINTFORM %TOSTR_SPACE(2)%
+			IF 可买
+				PRINTBUTTON "[批量]", 31000 + 编号
+			ELSE
+				SETCOLOR カラー_选择不可
+				PRINTPLAIN [批量]
+				RESETCOLOR
+			ENDIF
+		ENDIF
+		;出售：只有消耗/调教有
+		IF 分类 != 2
+			PRINTFORM %TOSTR_SPACE(2)%
+			IF 可卖
+				PRINTBUTTON "[卖出]", 30000 + 编号
+			ELSE
+				SETCOLOR カラー_选择不可
+				PRINTPLAIN [卖出]
+				RESETCOLOR
+			ENDIF
+		ENDIF
+		PRINTL
+	ELSE
+		PRINTL
+	ENDIF
+NEXT
+
+;-------- 翻页（紧跟列表） --------
+PRINTFORM %TOSTR_SPACE(2)%
+CALL SHOP_UI_PAGE(页, 总页)
+;每页行数：点一下循环 30→35→40→10→15→20→25
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON @"[%TOSTR(行数)%]行/页", 10302
+;购买前是否确认：询问 / 直接
+PRINTFORM %TOSTR_SPACE(2)%
+IF 商店_直接购买
+	PRINTBUTTON "[购买确认:直接]", 10303
+ELSE
+	PRINTBUTTON "[购买确认:询问]", 10303
+ENDIF
+PRINTL
+CALL SINGLE_DRAWLINE
+
+;-------- 详情（固定高度：标题 + 3 行说明 + 1 行购买提示） --------
+IF 选中 >= 0
+	PRINTFORML ▼ %ITEMNAME:选中%
+	SETCOLOR カラー_注释
+	;原样打印说明，再按实际行数截到 3 行 / 补空到 3 行
+	行 = LINECOUNT
+	TRYCALLFORM ITEM_EXPLANATION{选中}
+	说明行 = LINECOUNT - 行
+	IF 说明行 > 3
+		CLEARLINE 说明行 - 3
+	ELSEIF 说明行 < 3
+		FOR 序, 说明行, 3
+			PRINTL
+		NEXT
+	ENDIF
+	RESETCOLOR
+	商店_分类 = 分类
+	商店_编号 = 选中
+	CALL SHOP_ITEM_JUDGE
+	价 = 商店_价
+	可买 = 商店_可买
+	IF 待买编号 >= 0
+		;购买确认：这一行替掉购买提示，保持详情区高度不变
+		SETCOLOR カラー_注意
+		PRINTFORM 　购买 %TOSTR(待买数量)% × %ITEMNAME:待买编号%　合计 %NUM_FORMAT(价 * 待买数量)%　所持金 %NUM_FORMAT(MONEY)%　
+		RESETCOLOR
+		PRINTBUTTON "[确认]", 45000
+		PRINTFORM " "
+		PRINTBUTTON "[取消]", 45001
+		PRINTL
+	ELSEIF 可买
+		IF 分类 == 2
+			PRINTFORML 　[可开发] 开发费 %NUM_FORMAT(价)%
+		ELSE
+			PRINTFORML 　[可购买] %NUM_FORMAT(价)%
+		ENDIF
+	ELSEIF 分类 != 2 && ITEM:选中 > 0 && 价 > 0
+		;已经持有的实物：提示回收价（半价）
+		PRINTFORML 　[可卖出] 回收 %NUM_FORMAT(价 / 2)%
+	ELSE
+		SETCOLOR カラー_注意
+		PRINTFORML 　→ %商店_理由%
+		RESETCOLOR
+	ENDIF
+ELSE
+	;未选中也占同样高度，底栏不跳
+	PRINTFORML ▼ （未选择道具）
+	SETCOLOR カラー_注释
+	PRINTL
+	PRINTL 　点列表里的名字可查看说明。
+	PRINTL
+	RESETCOLOR
+	PRINTFORML 　点行尾的键进行购买 / 开发。
+ENDIF
+
+;-------- 底部出口（固定） --------
+;装备 / 调试 做完前先不露出
+CALL SINGLE_DRAWLINE
+PRINTFORM %TOSTR_SPACE(2)%
+SETCOLOR カラー_选择中
+PRINTPLAIN [商店]
+RESETCOLOR
+PRINTFORM %TOSTR_SPACE(2)%
+IF 立绘_有图包()
+	PRINTBUTTON "[服装]", 10200
+	PRINTFORM %TOSTR_SPACE(2)%
+ENDIF
+PRINTBUTTON "[返回]", 9999
+PRINTL
+CALL SINGLE_DRAWLINE
+REDRAW 1
+
+INPUT 9999
+;除了确认/取消，点任何东西都视为放弃待确认的购买
+IF RESULT != 45000 && RESULT != 45001
+	待买编号 = -1
+	待买数量 = 1
+ENDIF
+IF RESULT == 9999
+	REDRAW 1
+	RETURN
+ELSEIF RESULT >= 10100 && RESULT <= 10103
+	分类 = RESULT - 10100
+	页 = 1
+	选中 = -1
+	;换页签丢掉待确认的购买
+	待买编号 = -1
+	待买数量 = 1
+	GOTO 重画
+ELSEIF RESULT == 10300
+	SIF 页 > 1
+		页 -= 1
+	GOTO 重画
+ELSEIF RESULT == 10301
+	SIF 页 < 总页
+		页 += 1
+	GOTO 重画
+ELSEIF RESULT == 10302
+	;每页行数循环：30→35→40→10→15→20→25→30
+	IF 商店_每页行数 < 10 || 商店_每页行数 > 40 || 商店_每页行数 % 5 != 0
+		商店_每页行数 = 30
+	ENDIF
+	商店_每页行数 += 5
+	SIF 商店_每页行数 > 40
+		商店_每页行数 = 10
+	页 = 1
+	GOTO 重画
+ELSEIF RESULT == 10303
+	;购买确认：询问 ↔ 直接
+	IF 商店_直接购买
+		商店_直接购买 = 0
+	ELSE
+		商店_直接购买 = 1
+	ENDIF
+	GOTO 重画
+ELSEIF RESULT == 10202
+	;商店调试：看价目表/上架/开发时间到底断在哪一环
+	CALL SHOP_ITEM_DEBUG_PAGE(首行)
+	GOTO 重画
+ELSEIF RESULT == 10200 || RESULT == 10201
+	;子商店分派：这里统一循环，服装/装备互切不再嵌套调用
+	;  返回值约定：1=回道具 2=去服装 3=去装备 0=退出商店
+	IF RESULT == 10200
+		子页 = 1
+	ELSE
+		子页 = 2
+	ENDIF
+	$子页循环
+	REDRAW 0
+	CLEARLINE LINECOUNT - 首行
+	IF 子页 == 1
+		CALL SHOP_COS
+	ELSE
+		CALL CLOTH_SHOP
+	ENDIF
+	IF RESULT == 1
+		GOTO 重画
+	ELSEIF RESULT == 2
+		子页 = 1
+		GOTO 子页循环
+	ELSEIF RESULT == 3
+		子页 = 2
+		GOTO 子页循环
+	ELSE
+		REDRAW 1
+		RETURN
+	ENDIF
+
+;选中行 → 列表下方显示详情
+ELSEIF RESULT >= 10400 && RESULT < 11400
+	选中 = RESULT - 10400
+	;换了选中目标就取消待确认的购买
+	待买编号 = -1
+	待买数量 = 1
+	GOTO 重画
+
+;确认购买
+ELSEIF RESULT == 45000
+	IF 待买编号 >= 0
+		商店_分类 = 分类
+		商店_编号 = 待买编号
+		商店_数量 = 待买数量
+		CALL SHOP_ITEM_JUDGE
+		IF 商店_可买
+			CALL SHOP_EXEC_BUY
+		ENDIF
+		待买编号 = -1
+		待买数量 = 1
+	ENDIF
+	GOTO 重画
+ELSEIF RESULT == 45001
+	待买编号 = -1
+	待买数量 = 1
+	GOTO 重画
+
+;批量购买（消耗页签）
+ELSEIF RESULT >= 31000 && RESULT < 32000
+	编号 = RESULT - 31000
+	选中 = 编号
+	IF 编号 > 0 && 编号 < 1000 && 分类 == 0
+		商店_分类 = 分类
+		商店_编号 = 编号
+		CALL SHOP_ITEM_JUDGE
+		IF 商店_可买 && 商店_价 > 0
+			CALL SHOP_ASK_COUNT
+			IF 商店_数量 > 0
+				IF 商店_直接购买
+					CALL SHOP_EXEC_BUY
+				ELSE
+					待买编号 = 编号
+					待买数量 = 商店_数量
+				ENDIF
+			ENDIF
+		ENDIF
+	ENDIF
+	GOTO 重画
+
+;卖出（消耗/调教）：回收半价
+ELSEIF RESULT >= 30000 && RESULT < 31000
+	编号 = RESULT - 30000
+	选中 = 编号
+	IF 编号 > 0 && 编号 < 1000 && 分类 != 2
+		;动物是角色，卖出要删角色，暂不开放
+		IF 编号 != 285 && 编号 != 286 && 编号 != 295 && 编号 != 296
+			IF ITEM:编号 > 0
+				商店_分类 = 分类
+				商店_编号 = 编号
+				CALL SHOP_ITEM_JUDGE
+				IF 商店_价 > 0
+					ITEM:编号 -= 1
+					CALL ADD_MONEY(商店_价 / 2)
+					;一次性实物卖光后重新上架
+					IF 编号 <= 140 && ITEM:编号 <= 0
+						ITEMSALES:编号 = 1
+					ENDIF
+				ENDIF
+			ENDIF
+		ENDIF
+	ENDIF
+	GOTO 重画
+
+;买入/开始开发
+ELSEIF RESULT >= 20000 && RESULT < 21000
+	编号 = RESULT - 20000
+	选中 = 编号
+	IF 编号 >= 0 && 编号 < 1000
+		商店_分类 = 分类
+		商店_编号 = 编号
+		商店_数量 = 1
+		CALL SHOP_ITEM_JUDGE
+		IF 商店_可买
+			IF 分类 == 2
+				;开发不是买东西，不做购买确认
+				CALL SHOP_EXEC_DEV
+			ELSEIF 商店_直接购买
+				CALL SHOP_EXEC_BUY
+			ELSE
+				待买编号 = 编号
+				待买数量 = 1
+			ENDIF
+		ENDIF
+	ENDIF
+	GOTO 重画
+ENDIF
+GOTO 重画
+
+;-------------------------------------------------
+;开始开发（读 商店_分类/商店_编号/商店_价）
+;-------------------------------------------------
+@SHOP_EXEC_DEV
+SIF 商店_价 <= 0
+	RETURN
+SIF MONEY < 商店_价
+	RETURN
+CALL ADD_MONEY(0 - 商店_价)
+IF TALENT:MASTER:技师
+	ITEMTIME:商店_编号 = ITEMTERM:商店_编号 + 1 - MAX(ITEMTERM:商店_编号 / 2, 1)
+ELSE
+	;从 1 起计（ITEM_DEVELOPMENT 每天 +1，到 ITEMTERM 完成）
+	ITEMTIME:商店_编号 = 1
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;执行购买（读 商店_分类/商店_编号/商店_价/商店_数量）
+;-------------------------------------------------
+@SHOP_EXEC_BUY
+#DIM 总价
+
+SIF 商店_数量 <= 0
+	RETURN
+SIF 商店_价 <= 0
+	RETURN
+总价 = 商店_价 * 商店_数量
+SIF MONEY < 总价
+	RETURN
+
+;书：当场用在某个角色身上
+IF 商店_编号 >= 141 && 商店_编号 <= 142
+	CALL SELECT_ITEM_USER(商店_编号)
+	SIF RESULT
+		CALL ADD_MONEY(0 - 商店_价)
+	RETURN
+ENDIF
+
+;服务/动物：立刻生效，不进货
+IF 商店_编号 >= 280 && 商店_编号 <= 299
+	IF GROUPMATCH(商店_编号, GETNUM(ITEM, "犬"), GETNUM(ITEM, "豚"), GETNUM(ITEM, "马"), GETNUM(ITEM, "猿"))
+		SELECTCASE 商店_编号
+			CASE GETNUM(ITEM, "犬")
+				CALL ADD_ANIMAL(CFLAG:MASTER:所属, 动物_犬)
+			CASE GETNUM(ITEM, "豚")
+				CALL ADD_ANIMAL(CFLAG:MASTER:所属, 动物_豚)
+			CASE GETNUM(ITEM, "马")
+				CALL ADD_ANIMAL(CFLAG:MASTER:所属, 动物_马)
+			CASE GETNUM(ITEM, "猿")
+				CALL ADD_ANIMAL(CFLAG:MASTER:所属, 动物_猿)
+		ENDSELECT
+		CALL ADD_MONEY(0 - 商店_价)
+	ELSE
+		CALL SELECT_ITEM_USER(商店_编号)
+		SIF RESULT
+			CALL ADD_MONEY(0 - 商店_价)
+	ENDIF
+	RETURN
+ENDIF
+
+;普通道具
+ITEM:商店_编号 += 商店_数量
+CALL ADD_MONEY(0 - 总价)
+;150 以下的实物：买完就下架（原版规则），卖掉才重新上架
+IF 商店_编号 <= 140 && ITEM:商店_编号 > 0
+	ITEMSALES:商店_编号 = 0
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;批量购买：问数量（读 商店_编号/商店_价，写 商店_数量；0=取消）
+;-------------------------------------------------
+@SHOP_ASK_COUNT
+#DIM 上限
+
+商店_数量 = 0
+SIF 商店_价 <= 0
+	RETURN
+上限 = MONEY / 商店_价
+IF 上限 < 1
+	PRINTFORML 　所持金不足，一个也买不了。
+	RETURN
+ENDIF
+PRINTFORML
+PRINTFORML 　批量购买「%ITEMNAME:商店_编号%」　单价 %NUM_FORMAT(商店_价)%　所持金 %NUM_FORMAT(MONEY)%　最多 %TOSTR(上限)% 个
+PRINTFORML 　请输入数量（直接输入数字，0 或取消=不买）：
+INPUT 0
+IF RESULT <= 0 || RESULT >= 8500
+	商店_数量 = 0
+	RETURN
+ENDIF
+商店_数量 = RESULT
+SIF 商店_数量 > 上限
+	商店_数量 = 上限
+RETURN
+
+;-------------------------------------------------
+;道具单价（单参数 #FUNCTION，和价格表同形；已验证这条路能取到值）
+;定价表里有值就用定价表，没有则走定价表内部的 ITEMPRICE 兜底
+;技师 75 折在调用处处理
+;-------------------------------------------------
+@SHOP_ITEM_PRICE(ARG:0)
+#FUNCTION
+
+RETURNF SHOP_ITEM_PRICE_TABLE(ARG:0)
+
+;-------------------------------------------------
+;判定一件道具「能不能买 / 能不能开始开发」
+;  输入：商店_分类（0消耗 1调教 2开发 3服务）、商店_编号
+;  输出：商店_价（含技师折扣）、商店_可买、商店_理由
+;  不用参数、不用 RESULT —— 本工程 CALL 的返回值回传不可靠
+;-------------------------------------------------
+@SHOP_ITEM_JUDGE
+#DIM 剩余期
+
+商店_价 = SHOP_ITEM_PRICE(商店_编号)
+IF 商店_分类 == 2 && TALENT:MASTER:技师
+	商店_价 = 商店_价 * 3 / 4
+ENDIF
+商店_可买 = 0
+商店_理由 '= "条件不足"
+;一次性实物(100-140)：原版买一次就下架；卖掉会重新上架
+IF 商店_分类 != 2 && 商店_编号 <= 140 && ITEM:商店_编号 > 0
+	商店_理由 '= "已持有（只能购入一次）"
+	RETURN
+ENDIF
+;一次性道具(200-249)：开发完成即自动持有；卖掉后会重新回到开发页签
+IF 商店_分类 != 2 && 商店_编号 >= 200 && 商店_编号 <= 249
+	IF ITEM:商店_编号 > 0
+		商店_理由 '= "已持有（只能购入一次）"
+	ELSEIF ITEMTIME:商店_编号 > 0
+		剩余期 = MAX(ITEMTERM:商店_编号 - ITEMTIME:商店_编号 + 1, 0)
+		商店_理由 = %"开发中，剩" + TOSTR(剩余期) + "期"%
+	ELSE
+		商店_理由 '= "尚未开发，请先在[开发]里完成"
+	ENDIF
+	RETURN
+ENDIF
+IF 商店_价 <= 0
+	商店_理由 '= "此道具没有标价"
+	RETURN
+ENDIF
+IF MONEY < 商店_价
+	商店_理由 '= "所持金不足"
+	RETURN
+ENDIF
+IF 商店_分类 == 2
+	IF ITEMSALES:商店_编号
+		商店_理由 '= "已经开发完成，可直接购买"
+	ELSEIF ITEMTIME:商店_编号 > 0
+		剩余期 = MAX(ITEMTERM:商店_编号 - ITEMTIME:商店_编号 + 1, 0)
+		商店_理由 = %"开发中，剩" + TOSTR(剩余期) + "期"%
+	ELSE
+		;先置 1：没有 ITEM_ABLE{n} 的道具视为无条件可开发（同原版开发菜单）
+		RESULT = 1
+		TRYCALLFORM ITEM_ABLE{商店_编号}
+		IF RESULT
+			商店_可买 = 1
+			商店_理由 '= ""
+		ELSE
+			CALL SHOP_ITEM_NEED
+		ENDIF
+	ENDIF
+ELSE
+	;100-199 从不需要开发
+	IF 商店_编号 < 200
+		商店_可买 = 1
+		商店_理由 '= ""
+	ELSEIF !ITEMSALES:商店_编号
+		商店_理由 '= "尚未开发，请先在[开发]里完成"
+	ELSEIF 商店_分类 == 0 && 商店_编号 >= 250 && ITEM:商店_编号 >= 99
+		商店_理由 '= "持有数已达上限"
+	ELSE
+		商店_可买 = 1
+		商店_理由 '= ""
+	ENDIF
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;统一商店框架：分类页签（当前页选中色）
+;-------------------------------------------------
+@SHOP_UI_TAB(当前, 目标, 文本, 按钮号)
+#DIM 当前
+#DIM 目标
+#DIMS 文本
+#DIM 按钮号
+IF 当前 == 目标
+	SETCOLOR カラー_选择中
+ENDIF
+PRINTBUTTON @"[%文本%]", 按钮号
+RESETCOLOR
+PRINTFORM %TOSTR_SPACE(2)%
+RETURN
+
+;-------------------------------------------------
+;统一商店框架：翻页键（到头置灰，不绘制按钮）
+;-------------------------------------------------
+@SHOP_UI_PAGE(页, 总页)
+#DIM 页
+#DIM 总页
+IF 页 <= 1
+	SETCOLOR カラー_选择不可
+	PRINTPLAIN [上一页]
+	RESETCOLOR
+ELSE
+	PRINTBUTTON "[上一页]", 10300
+ENDIF
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTFORM {页, 2}/{总页, 2}
+PRINTFORM %TOSTR_SPACE(2)%
+IF 页 >= 总页
+	SETCOLOR カラー_选择不可
+	PRINTPLAIN [下一页]
+	RESETCOLOR
+ELSE
+	PRINTBUTTON "[下一页]", 10301
+ENDIF
+RETURN

@@ -1,0 +1,52 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_BEAT_A_YOUKAI_EXISTS()
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_BEAT_A_YOUKAI_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_BEAT_A_YOUKAI(对象)
+#DIM 对象
+PRINTFORML 听说这一带有妖怪在作孽
+PRINTFORML 被拜托想想办法
+PRINTL
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "武斗"))
+CALL ASK_YN("试着去讨伐", "放弃")
+
+IF RESULT == 1
+	PRINTFORML 太危险了、还是别干比较好
+	PRINTFORMW 决定放弃
+	RETURN 1
+ENDIF
+
+PRINTFORML 不能忽视领民受到的危害
+PRINTFORMW %ANAME(对象)%进入了妖怪的巣穴
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+
+IF LIMIT(ABL:对象:武斗, 50, 100) > RAND:100
+	PRINTFORML 成功了！
+	PRINTFORML %ANAME(对象)%非常顺利的讨伐了妖怪
+	CALL ICPRINT("收到了报酬<3000>金", "L", カラー_注意)
+	CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:80 + 10, 1)
+	;MONEY += 3000
+	CALL ADD_MONEY((3000))
+	RETURN 1
+ENDIF
+
+PRINTFORML 失败了！
+PRINTFORML 妖怪比想像以上的还要强、反被击败%ANAME(对象)%拼命地逃回去了
+CALL ADD_COOLTIME(对象, 2)
+
+RETURN 1

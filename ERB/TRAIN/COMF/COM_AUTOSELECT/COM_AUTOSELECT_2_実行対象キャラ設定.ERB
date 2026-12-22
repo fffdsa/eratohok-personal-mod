@@ -1,0 +1,645 @@
+﻿;-------------------------------------------------
+;# おまかせ时のプレイヤー选择
+;-------------------------------------------------
+@COM_AUTOSELECT_DECIDE_PLAYER
+#DIM L_COUNTER
+#DIM RETURN_CHARA_NUM
+#DIM DECIDE_REFERENCE_VALUE					;重みの基准
+#DIM MULTI_SITUATION_DECIDE_REFERENCE_VALUE	;状况による重みの乘算补正
+#DIM CHECK_BEING_IAN_SERVE_FEMALE
+#DIM CHECK_BEING_IAN_GUEST_FEMALE
+
+DEBUGPRINTFORML 
+DEBUGPRINTFORML #### DEBUG メインプレイヤー选择 
+
+;-------------------------------------------------
+;## リセット
+;-------------------------------------------------
+CALL COM_AUTO_RANDOMIZED_WEIGHTED_START
+
+;-------------------------------------------------
+;## 慰安时のキャラ性别チェック
+;	FOR文轻量化のため先に确认して代入しておく
+;-------------------------------------------------
+IF FLAG:调教モード == 调教_慰安
+	;慰安サービス侧に女はいるか
+	CHECK_BEING_IAN_SERVE_FEMALE = BEING_IAN_SERVE_FEMALE()
+	;慰安客侧に女はいるか
+	CHECK_BEING_IAN_GUEST_FEMALE = BEING_IAN_GUEST_FEMALE()
+ENDIF
+
+;-------------------------------------------------
+;## 候补设定
+;-------------------------------------------------
+FOR L_COUNTER, 0, CHARANUM
+	;---------------------------------------------
+	;### 不可候补
+	;---------------------------------------------
+	;参加者ではない
+	SIF !CFLAG:L_COUNTER:调教参加フラグ
+		CONTINUE
+	;行动不可能
+	SIF !IS_AUTOSELECT(L_COUNTER)
+		CONTINUE
+	;慰安モード、このキャラが男慰安客、サービス侧に行动可能な女性がいない、客に行动可能な女性がいる
+	SIF FLAG:调教モード == 调教_慰安 && IS_IAN_GUEST_MALE(L_COUNTER) && !CHECK_BEING_IAN_SERVE_FEMALE && CHECK_BEING_IAN_GUEST_FEMALE
+		CONTINUE
+	;---------------------------------------------
+	;### 重みの基准
+	;	主导度Ｕプラス量を元に10～100 +1は0除算回避用
+	;---------------------------------------------
+	DECIDE_REFERENCE_VALUE = MAX((1000 + ABL:L_COUNTER:主导度Ｕ + 1) / 20, 10)
+
+	SIF FLAG:调教モード == 调教_逆调教特殊 && IS_FALLEN_TO_SP_COUNTRY(L_COUNTER)
+		DECIDE_REFERENCE_VALUE += 30
+
+	;---------------------------------------------
+	;### 状况の补正
+	;---------------------------------------------
+	;慰安でないときは主人公に插入している・されているキャラを优先
+	IF FLAG:调教モード != 调教_慰安 && IS_INSERT_MUTUAL(MASTER, L_COUNTER) >= 1
+		MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 100
+	;插入中ではないキャラ
+	ELSE
+		MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 50
+	ENDIF
+
+	;---------------------------------------------
+	;### 重みの计算
+	;---------------------------------------------
+	DECIDE_REFERENCE_VALUE = DECIDE_REFERENCE_VALUE * MULTI_SITUATION_DECIDE_REFERENCE_VALUE
+
+	;---------------------------------------------
+	;### 候补の追加
+	;---------------------------------------------
+	CALL COM_AUTO_RANDOMIZED_WEIGHTED_VALUE(L_COUNTER, DECIDE_REFERENCE_VALUE)
+	DEBUGPRINTFORML      %ANAME(L_COUNTER), MAX_CHARANAME_LENGTH, LEFT%  %TOSTR_SEX(TALENT:L_COUNTER:性别), 6%  重み {DECIDE_REFERENCE_VALUE, 10}
+NEXT
+
+;-------------------------------------------------
+;## 结果取得
+;-------------------------------------------------
+RETURN_CHARA_NUM = COM_AUTO_RANDOMIZED_WEIGHTED_RESULT()
+IF RETURN_CHARA_NUM < 0
+	PRINTFORML ※おまかせ实行者が见つかりませんでした
+	PRINTFORML ※ログをスレにエラー报告して顶けると助かります
+	PRINTFORML ※@COM_AUTOSELECT_DECIDE_PLAYER @COM_AUTO_RANDOMIZED_WEIGHTED_RESULT 
+	RETURN -1
+ENDIF
+
+RETURN RETURN_CHARA_NUM
+
+;-------------------------------------------------
+;# おまかせ时のターゲット选择
+;-------------------------------------------------
+@COM_AUTOSELECT_DECIDE_TARGET(プレイヤー)
+#DIM L_COUNTER
+#DIM プレイヤー
+#DIM RETURN_CHARA_NUM
+#DIM DECIDE_REFERENCE_VALUE					;重みの基准
+#DIM MULTI_SEX_DECIDE_REFERENCE_VALUE		;性别による重みの乘算补正
+#DIM MULTI_VIRGIN_DECIDE_REFERENCE_VALUE	;处女性による重みの乘算补正
+#DIM MULTI_SITUATION_DECIDE_REFERENCE_VALUE	;状况による重みの乘算补正
+
+DEBUGPRINTFORML 
+DEBUGPRINTFORML #### DEBUG メインターゲット选择 
+
+;-------------------------------------------------
+;## リセット
+;-------------------------------------------------
+CALL COM_AUTO_RANDOMIZED_WEIGHTED_START
+
+;-------------------------------------------------
+;## 候补设定
+;-------------------------------------------------
+FOR L_COUNTER, 0, CHARANUM
+	;---------------------------------------------
+	;### 不可候补
+	;---------------------------------------------
+	;参加者ではない　MASTERが调教参加フラグ设定されるのは慰安系のみのようなのでMASTERを除外
+	SIF !CFLAG:L_COUNTER:调教参加フラグ && !( FLAG:调教モード != 调教_慰安 && L_COUNTER == MASTER )
+		CONTINUE
+	;实行者
+	SIF L_COUNTER == プレイヤー
+		CONTINUE
+
+	;---------------------------------------------
+	;### 重みの基准
+	;	主导度Ｕマイナス量を元に10～100
+	;---------------------------------------------
+	DECIDE_REFERENCE_VALUE = MAX((2000 - (1000 + ABL:L_COUNTER:主导度Ｕ)) / 20, 10)
+
+	;---------------------------------------------
+	;### 性别组の补正
+	;---------------------------------------------
+	;对象があなたで实行が浮气癖所持
+	IF L_COUNTER == MASTER && GETBIT(TALENT:プレイヤー:淫乱系, 素质_淫乱_浮气癖)
+		MULTI_SEX_DECIDE_REFERENCE_VALUE = 15
+	;对象があなたで实行が陷落济み ただし特殊势力逆调教を除く
+	ELSEIF L_COUNTER == MASTER && ( TALENT:プレイヤー:恋慕 || TALENT:プレイヤー:服从 || TALENT:プレイヤー:主人 ) && !GROUPMATCH(FLAG:调教モード, 调教_逆调教特殊)
+		MULTI_SEX_DECIDE_REFERENCE_VALUE = 100
+	;两刀or实行ふたなりor对象ふたなり
+	ELSEIF TALENT:プレイヤー:两面通吃 || (HAS_PENIS(プレイヤー) && HAS_VAGINA(プレイヤー)) || (HAS_PENIS(L_COUNTER) && HAS_VAGINA(L_COUNTER))
+		MULTI_SEX_DECIDE_REFERENCE_VALUE = 70
+	;异性
+	ELSEIF (HAS_PENIS(プレイヤー) && HAS_VAGINA(L_COUNTER)) || (HAS_VAGINA(プレイヤー) && HAS_PENIS(L_COUNTER))
+		MULTI_SEX_DECIDE_REFERENCE_VALUE = 70
+	;同性
+	ELSE
+		MULTI_SEX_DECIDE_REFERENCE_VALUE = 1
+	ENDIF
+
+	;---------------------------------------------
+	;### 处女系の补正
+	;---------------------------------------------
+	;マスターが对象で处女系素质を持つとき ただし浮气癖がある场合は除外
+	IF L_COUNTER == MASTER && (TALENT:MASTER:无接吻经验 || (HAS_VAGINA(MASTER) && TALENT:MASTER:处女) || (HAS_PENIS(MASTER) && TALENT:MASTER:童贞)) && !GETBIT(TALENT:プレイヤー:淫乱系, 素质_淫乱_浮气癖)
+		MULTI_VIRGIN_DECIDE_REFERENCE_VALUE = 100
+	;对象が处女系素质を持つとき
+	ELSEIF TALENT:L_COUNTER:无接吻经验 || (HAS_VAGINA(L_COUNTER) && TALENT:L_COUNTER:处女) || (HAS_PENIS(L_COUNTER) && TALENT:L_COUNTER:童贞)
+		MULTI_VIRGIN_DECIDE_REFERENCE_VALUE = 100
+	;处女系は持たないとき
+	ELSE
+		MULTI_VIRGIN_DECIDE_REFERENCE_VALUE = 1
+	ENDIF
+
+	;---------------------------------------------
+	;### 状况の补正
+	;---------------------------------------------
+	;特殊势力逆调教时の男あなた
+	IF L_COUNTER == MASTER && GROUPMATCH(FLAG:调教モード, 调教_逆调教特殊) && IS_MALE(L_COUNTER)
+		MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 20
+	;特殊势力逆调教かつ特殊キャラでない女
+	ELSEIF !IS_SP_CHARA(L_COUNTER) && GROUPMATCH(FLAG:调教モード, 调教_逆调教特殊) && IS_FEMALE(L_COUNTER)
+		MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 70
+	;逆调教の主人公
+	ELSEIF L_COUNTER == MASTER && GROUPMATCH(FLAG:调教モード, 调教_逆调教特殊, 调教_逆调教通常) && !GETBIT(TALENT:プレイヤー:淫乱系, 素质_淫乱_浮气癖)
+		MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 100
+	;逆调教以外の主人公
+	ELSEIF L_COUNTER == MASTER && !GETBIT(TALENT:プレイヤー:淫乱系, 素质_淫乱_浮气癖)
+		MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 70
+	;捕虏调教のターゲット
+	ELSEIF FLAG:调教モード == 调教_捕虏调教 && FINDELEMENT(PRISONER_TARGET, L_COUNTER)
+		MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 70
+	;慰安モードで主导者が慰安客のとき慰安客は确率低下
+	ELSEIF FLAG:调教モード == 调教_慰安 && (TALENT:プレイヤー:慰安妇 || CFLAG:プレイヤー:慰安参加者) && (TALENT:L_COUNTER:慰安妇 || CFLAG:L_COUNTER:慰安参加者)
+		MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 1
+	;慰安モードで主导者がサービス侧のときサービス侧は确率低下
+	ELSEIF FLAG:调教モード == 调教_慰安 && !TALENT:プレイヤー:慰安妇 && !CFLAG:プレイヤー:慰安参加者 && !TALENT:L_COUNTER:慰安妇 && !CFLAG:L_COUNTER:慰安参加者
+		MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 15
+	;それ以外
+	ELSE
+		MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 30
+	ENDIF
+
+	;---------------------------------------------
+	;### 重みの计算
+	;---------------------------------------------
+	DECIDE_REFERENCE_VALUE = DECIDE_REFERENCE_VALUE * MULTI_SEX_DECIDE_REFERENCE_VALUE * MULTI_VIRGIN_DECIDE_REFERENCE_VALUE * MULTI_SITUATION_DECIDE_REFERENCE_VALUE
+
+	;---------------------------------------------
+	;### 候补の追加
+	;---------------------------------------------
+	CALL COM_AUTO_RANDOMIZED_WEIGHTED_VALUE(L_COUNTER, DECIDE_REFERENCE_VALUE)
+	DEBUGPRINTFORML      %ANAME(L_COUNTER), MAX_CHARANAME_LENGTH, LEFT%  %TOSTR_SEX(TALENT:L_COUNTER:性别), 6%  重み {DECIDE_REFERENCE_VALUE, 10}
+NEXT
+
+;-------------------------------------------------
+;## 结果取得
+;-------------------------------------------------
+RETURN_CHARA_NUM = COM_AUTO_RANDOMIZED_WEIGHTED_RESULT()
+IF RETURN_CHARA_NUM < 0
+	PRINTFORML ※おまかせ对象者が见つかりませんでした
+	PRINTFORML ※ログをスレにエラー报告して顶けると助かります
+	PRINTFORML ※@COM_AUTOSELECT_DECIDE_TARGET @COM_AUTO_RANDOMIZED_WEIGHTED_RESULT
+	RETURN -1
+ENDIF
+
+RETURN RETURN_CHARA_NUM
+
+;-------------------------------------------------
+;# 第三者の参加を决定する
+;-------------------------------------------------
+@AUTO_SET_THIRD_PERSON(主导者, 对象者, コマンド)
+#DIM L_COUNTER
+#DIM CHARA_COUNTER
+#DIM コマンド
+#DIM 主导者
+#DIM 对象者
+#DIM 今回候补
+#DIM DECIDE_REFERENCE_VALUE							;候补取得の重み
+#DIM PLAYER_DECIDE_REFERENCE_VALUE					;する侧に回る重みの基准
+#DIM PLAYER_MULTI_SEX_DECIDE_REFERENCE_VALUE		;する侧に回る性别による重みの乘算补正
+#DIM PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE	;する侧に回る状况による重みの乘算补正
+#DIM TARGET_DECIDE_REFERENCE_VALUE					;される侧に回る重みの基准
+#DIM TARGET_MULTI_SEX_DECIDE_REFERENCE_VALUE		;される侧に回る性别による重みの乘算补正
+#DIM TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE	;される侧に回る状况による重みの乘算补正
+#DIM CONST ASSIST_PLAYER_ID = 1						;候补识别用・この番号が选ばれたら实行者
+#DIM CONST ASSIST_TARGET_ID = 2						;候补识别用・この番号が选ばれたら对象者
+#DIM ASSIST_ID_RESULT								;する侧とされる侧どっちが选ばれたか受け取る
+
+DEBUGPRINTFORML 
+DEBUGPRINTFORML #### DEBUG 第三の参加者选择
+
+;候补取得と实行可否チェックを缲り返す
+FOR L_COUNTER, 0, 5
+	SIF RAND:100 > 20
+		CONTINUE
+	DEBUGPRINTFORML      
+	DEBUGPRINTFORML      第三者の参加チェック {L_COUNTER + 1}周目
+
+	;---------------------------------------------
+	;## 今回候补キャラ选择
+	;---------------------------------------------
+
+	;---------------------------------------------
+	;### リセット
+	;---------------------------------------------
+	今回候补 = -1
+	CALL COM_AUTO_RANDOMIZED_WEIGHTED_START
+
+	;---------------------------------------------
+	;### 候补设定
+	;---------------------------------------------
+	FOR CHARA_COUNTER, 0, CHARANUM
+		DECIDE_REFERENCE_VALUE = 0
+		;不可候补 行动できないか、既に实行者あるいは对象者
+		SIF !IS_AUTOSELECT(CHARA_COUNTER) || IS_MPLY(CHARA_COUNTER) || IS_MTAR(CHARA_COUNTER)
+			CONTINUE
+		;CHARA_COUNTERが陷落济みで对象があなた
+		IF 对象者 == MASTER && ( TALENT:CHARA_COUNTER:恋慕 || TALENT:CHARA_COUNTER:服从 || TALENT:CHARA_COUNTER:主人 )
+			DECIDE_REFERENCE_VALUE = 100
+		;CHARA_COUNTERが特殊势力陷落济みで特殊势力逆调教かつ对象がMASTER
+		ELSEIF 对象者 == MASTER && FLAG:调教モード == 调教_逆调教特殊
+			DECIDE_REFERENCE_VALUE = 70
+		;CHARA_COUNTERが两刀、あるいはフタナリがいる
+		ELSEIF TALENT:CHARA_COUNTER:两面通吃 || (HAS_PENIS(CHARA_COUNTER) && HAS_VAGINA(CHARA_COUNTER)) || (HAS_PENIS(主导者) && HAS_VAGINA(主导者)) || (HAS_PENIS(对象者) && HAS_VAGINA(对象者))
+			DECIDE_REFERENCE_VALUE = 70
+		;CHARA_COUNTERの异性がいる
+		ELSEIF (HAS_PENIS(CHARA_COUNTER) && HAS_VAGINA(主导者)) || (HAS_VAGINA(CHARA_COUNTER) && HAS_PENIS(主导者)) || (HAS_PENIS(CHARA_COUNTER) && HAS_VAGINA(对象者)) || (HAS_VAGINA(CHARA_COUNTER) && HAS_PENIS(对象者))
+			DECIDE_REFERENCE_VALUE = 70
+		;两刀もなく全员同性なら消极参加
+		ELSE
+			DECIDE_REFERENCE_VALUE = 1
+		ENDIF
+		;候补追加
+		CALL COM_AUTO_RANDOMIZED_WEIGHTED_VALUE(CHARA_COUNTER, DECIDE_REFERENCE_VALUE)
+		DEBUGPRINTFORML      %ANAME(CHARA_COUNTER), MAX_CHARANAME_LENGTH, LEFT%  %TOSTR_SEX(TALENT:CHARA_COUNTER:性别), 6%  重み {DECIDE_REFERENCE_VALUE, 10}
+	NEXT
+
+	;-----------------------------------------
+	;### 结果取得
+	;-----------------------------------------
+	今回候补 = COM_AUTO_RANDOMIZED_WEIGHTED_RESULT()
+	IF RESULT < 0 || 今回候补 == -1
+		DEBUGPRINTFORML      候补になれるキャラがいないので拔ける
+		BREAK
+	ENDIF
+
+	;---------------------------------------------
+	;## する侧される侧どちらを望むか
+	;---------------------------------------------
+
+	;---------------------------------------------
+	;### リセット
+	;---------------------------------------------
+	CALL COM_AUTO_RANDOMIZED_WEIGHTED_START
+
+	;---------------------------------------------
+	;### 重みの基准
+	;---------------------------------------------
+	;MPLYに加わる欲求
+	PLAYER_DECIDE_REFERENCE_VALUE = MAX((1000 + ABL:今回候补:主导度Ｕ) / 20, 10)
+	;MTARに加わる欲求
+	TARGET_DECIDE_REFERENCE_VALUE = MAX((2000 - (1000 + ABL:今回候补:主导度Ｕ)) / 20, 10)
+
+	;---------------------------------------------
+	;### 性别组の补正
+	;---------------------------------------------
+	;MPLYに加わる欲求 性别组补正
+	PLAYER_MULTI_SEX_DECIDE_REFERENCE_VALUE = 0
+	;MTARに加わる欲求 性别组补正
+	TARGET_MULTI_SEX_DECIDE_REFERENCE_VALUE = 0
+
+	;主导者が实行
+	IF IS_MPLY(主导者) && IS_MTAR(对象者)
+		;相手があなたで今回候补が陷落济み
+		IF 对象者 == MASTER && ( TALENT:今回候补:恋慕 || TALENT:今回候补:服从 || TALENT:今回候补:主人 )
+			PLAYER_MULTI_SEX_DECIDE_REFERENCE_VALUE = 100
+		;今回候补が两刀、あるいは今回候补か相手のどちらかがフタナリ
+		ELSEIF TALENT:今回候补:两面通吃 || (HAS_PENIS(今回候补) && HAS_VAGINA(今回候补)) || (HAS_PENIS(对象者) && HAS_VAGINA(对象者))
+			;男两刀や男ふたなりは攻め手に回りやすい
+			IF IS_MALE(今回候补)
+				PLAYER_MULTI_SEX_DECIDE_REFERENCE_VALUE = 70
+			;女两刀や女ふたなりは受け手に回りやすい
+			ELSE
+				PLAYER_MULTI_SEX_DECIDE_REFERENCE_VALUE = 30
+			ENDIF
+		;相手が异性ならする侧に消极的
+		ELSEIF (HAS_PENIS(今回候补) && HAS_VAGINA(对象者)) || (HAS_VAGINA(今回候补) && HAS_PENIS(对象者))
+			PLAYER_MULTI_SEX_DECIDE_REFERENCE_VALUE = 70
+		;相手が同性ならする侧に消极的
+		ELSE
+			PLAYER_MULTI_SEX_DECIDE_REFERENCE_VALUE = 1
+		ENDIF
+		;相手があなたで今回候补が陷落济み
+		IF 对象者 == MASTER && ( TALENT:今回候补:恋慕 || TALENT:今回候补:服从 || TALENT:今回候补:主人 )
+			TARGET_MULTI_SEX_DECIDE_REFERENCE_VALUE = 50
+		;今回候补が两刀、あるいは今回候补か相手のどちらかがフタナリ
+		ELSEIF TALENT:今回候补:两面通吃 || (HAS_PENIS(今回候补) && HAS_VAGINA(今回候补)) || (HAS_PENIS(主导者) && HAS_VAGINA(主导者))
+			;男两刀や男ふたなりは攻め手に回りやすい
+			IF IS_MALE(今回候补)
+				TARGET_MULTI_SEX_DECIDE_REFERENCE_VALUE = 30
+			;女两刀や女ふたなりは受け手に回りやすい
+			ELSE
+				TARGET_MULTI_SEX_DECIDE_REFERENCE_VALUE = 70
+			ENDIF
+		;相手が异性ならされる侧に消极的
+		ELSEIF (HAS_PENIS(今回候补) && HAS_VAGINA(主导者)) || (HAS_VAGINA(今回候补) && HAS_PENIS(主导者))
+			TARGET_MULTI_SEX_DECIDE_REFERENCE_VALUE = 70
+		;相手が同性ならされる侧に消极的
+		ELSE
+			TARGET_MULTI_SEX_DECIDE_REFERENCE_VALUE = 1
+		ENDIF
+	;主导者が对象
+	ELSE
+		;今回候补が两刀、あるいは今回候补か对象のどちらかがフタナリ
+		IF TALENT:今回候补:两面通吃 || (HAS_PENIS(今回候补) && HAS_VAGINA(今回候补)) || (HAS_PENIS(主导者) && HAS_VAGINA(主导者))
+			;男两刀や男ふたなりは攻め手に回りやすい
+			IF IS_MALE(今回候补)
+				PLAYER_MULTI_SEX_DECIDE_REFERENCE_VALUE = 70
+			;女两刀や女ふたなりは受け手に回りやすい
+			ELSE
+				PLAYER_MULTI_SEX_DECIDE_REFERENCE_VALUE = 30
+			ENDIF
+		;对象が异性ならする侧に消极的
+		ELSEIF (HAS_PENIS(今回候补) && HAS_VAGINA(主导者)) || (HAS_VAGINA(今回候补) && HAS_PENIS(主导者))
+			PLAYER_MULTI_SEX_DECIDE_REFERENCE_VALUE = 70
+		;对象が同性ならする侧に消极的
+		ELSE
+			PLAYER_MULTI_SEX_DECIDE_REFERENCE_VALUE = 1
+		ENDIF
+		;今回候补が两刀、あるいは今回候补か主导のどちらかがフタナリ
+		IF TALENT:今回候补:两面通吃 || (HAS_PENIS(今回候补) && HAS_VAGINA(今回候补)) || (HAS_PENIS(对象者) && HAS_VAGINA(对象者))
+			;男两刀や男ふたなりは攻め手に回りやすい
+			IF IS_MALE(今回候补)
+				TARGET_MULTI_SEX_DECIDE_REFERENCE_VALUE = 30
+			;女两刀や女ふたなりは受け手に回りやすい
+			ELSE
+				TARGET_MULTI_SEX_DECIDE_REFERENCE_VALUE = 70
+			ENDIF
+		;相手が异性ならされる侧に消极的
+		ELSEIF (HAS_PENIS(今回候补) && HAS_VAGINA(对象者)) || (HAS_VAGINA(今回候补) && HAS_PENIS(对象者))
+			TARGET_MULTI_SEX_DECIDE_REFERENCE_VALUE = 70
+		;主导者が同性ならされる侧に消极的
+		ELSE
+			TARGET_MULTI_SEX_DECIDE_REFERENCE_VALUE = 1
+		ENDIF
+	ENDIF
+
+	;---------------------------------------------
+	;### 状况の补正
+	;---------------------------------------------
+	;MPLYに加わる欲求 状况补正
+	PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 0
+	;MTARに加わる欲求 状况补正
+	TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 0
+
+	;捕虏调教のターゲットは仲间の补助に回りやすい
+	IF FLAG:调教モード == 调教_捕虏调教 && FINDELEMENT(PRISONER_TARGET, 今回候补)
+		;主导者が仲间で实行者
+		IF FINDELEMENT(PRISONER_TARGET, 主导者) && IS_MPLY(主导者)
+			PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 100
+			TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 1
+		;对象者が仲间で实行者
+		ELSEIF FINDELEMENT(PRISONER_TARGET, 对象者) && IS_MPLY(对象者)
+			PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 100
+			TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 1
+		;主导者が仲间で对象者
+		ELSEIF FINDELEMENT(PRISONER_TARGET, 主导者) && IS_MTAR(主导者)
+			PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 1
+			TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 100
+		;对象者が仲间で对象者
+		ELSEIF FINDELEMENT(PRISONER_TARGET, 对象者) && IS_MTAR(对象者)
+			PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 1
+			TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 100
+		;他
+		ELSE
+			PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 1
+			TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 100
+		ENDIF
+	;慰安サービス侧は仲间の补助に回りやすい
+	ELSEIF FLAG:调教モード == 调教_慰安 && (!TALENT:今回候补:慰安妇 || !CFLAG:今回候补:慰安参加者)
+		;慰安者で主导者が仲间で实行者
+		IF !TALENT:主导者:慰安妇 && !CFLAG:主导者:慰安参加者 && IS_MPLY(主导者)
+			PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 100
+			TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 1
+		;慰安者で对象者が仲间で实行者
+		ELSEIF !TALENT:对象者:慰安妇 && !CFLAG:对象者:慰安参加者 && IS_MPLY(对象者)
+			PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 100
+			TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 1
+		;慰安者で主导者が仲间で对象者
+		ELSEIF !TALENT:主导者:慰安妇 && !CFLAG:主导者:慰安参加者 && IS_MTAR(主导者)
+			PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 1
+			TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 100
+		;慰安者で对象者が仲间で对象者
+		ELSEIF !TALENT:对象者:慰安妇 && !CFLAG:对象者:慰安参加者 && IS_MTAR(对象者)
+			PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 1
+			TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 100
+		;他
+		ELSE
+			PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 1
+			TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 100
+		ENDIF
+	;慰安客は仲间の补助に回りやすい
+	ELSEIF FLAG:调教モード == 调教_慰安 && (TALENT:今回候补:慰安妇 || CFLAG:今回候补:慰安参加者)
+		;慰安客で主导者が仲间で实行者
+		IF (TALENT:主导者:慰安妇 || CFLAG:主导者:慰安参加者) && IS_MPLY(主导者)
+			PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 100
+			TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 1
+		;慰安客で对象者が仲间で实行者
+		ELSEIF (TALENT:对象者:慰安妇 || CFLAG:对象者:慰安参加者) && IS_MPLY(对象者)
+			PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 100
+			TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 1
+		;慰安客で主导者が仲间で对象者
+		ELSEIF (TALENT:主导者:慰安妇 || CFLAG:主导者:慰安参加者) && IS_MTAR(主导者)
+			PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 1
+			TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 100
+		;慰安客で对象者が仲间で对象者
+		ELSEIF (TALENT:对象者:慰安妇 || CFLAG:对象者:慰安参加者) && IS_MTAR(对象者)
+			PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 1
+			TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 100
+		;他
+		ELSE
+			PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 100
+			TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 1
+		ENDIF
+	;それ以外
+	ELSE
+		PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 1
+		TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE = 1
+	ENDIF
+
+	;---------------------------------------------
+	;### 重みの计算
+	;---------------------------------------------
+	PLAYER_DECIDE_REFERENCE_VALUE = PLAYER_DECIDE_REFERENCE_VALUE * PLAYER_MULTI_SEX_DECIDE_REFERENCE_VALUE * PLAYER_MULTI_SITUATION_DECIDE_REFERENCE_VALUE
+	TARGET_DECIDE_REFERENCE_VALUE = TARGET_DECIDE_REFERENCE_VALUE * TARGET_MULTI_SEX_DECIDE_REFERENCE_VALUE * TARGET_MULTI_SITUATION_DECIDE_REFERENCE_VALUE
+
+	;---------------------------------------------
+	;### 补正 性别制限
+	;---------------------------------------------
+	IF TOSTR_SEX(TALENT:今回候补:性别) == "男性"
+		IF PLAYER_DECIDE_REFERENCE_VALUE > 3 && GROUPMATCH(コマンド, ADD_NUM_对象が实行 + GET_TRAINNUM("胸爱抚"), ADD_NUM_对象が实行 + GET_TRAINNUM("吸吮乳头"), GET_TRAINNUM("口交"), ADD_NUM_对象が实行 + GET_TRAINNUM("强制口交"), GET_TRAINNUM("乳交"), GET_TRAINNUM("泡泡浴"), GET_TRAINNUM("股间性交"), GET_TRAINNUM("臀交"), GET_TRAINNUM("手交责弄龟头"), GET_TRAINNUM("口交责弄龟头"), GET_TRAINNUM("土下座"), GET_TRAINNUM("索求"), ADD_NUM_对象が实行 + GET_TRAINNUM("穿戴式假阴茎口枷"))
+			PLAYER_DECIDE_REFERENCE_VALUE /= 3
+		ENDIF
+		IF TARGET_DECIDE_REFERENCE_VALUE > 3 && GROUPMATCH(コマンド, GET_TRAINNUM("胸爱抚"), GET_TRAINNUM("吸吮乳头"), ADD_NUM_对象が实行 + GET_TRAINNUM("口交"), GET_TRAINNUM("强制口交"), ADD_NUM_对象が实行 + GET_TRAINNUM("乳交"), ADD_NUM_对象が实行 + GET_TRAINNUM("泡泡浴"), ADD_NUM_对象が实行 + GET_TRAINNUM("股间性交"), ADD_NUM_对象が实行 + GET_TRAINNUM("臀交"), ADD_NUM_对象が实行 + GET_TRAINNUM("手交责弄龟头"), ADD_NUM_对象が实行 + GET_TRAINNUM("口交责弄龟头"), ADD_NUM_对象が实行 + GET_TRAINNUM("土下座"), ADD_NUM_对象が实行 + GET_TRAINNUM("索求"), GET_TRAINNUM("穿戴式假阴茎口枷"))
+			TARGET_DECIDE_REFERENCE_VALUE /= 3
+		ENDIF
+	ENDIF
+
+	;---------------------------------------------
+	;### 除外 依次插入
+	;---------------------------------------------
+	;女性かつペニスなしなら问答无用で受け手
+	IF IS_FEMALE(今回候补) && !HAS_PENIS(今回候补) && GROUPMATCH(コマンド, GET_TRAINNUM("依次插入"), GET_TRAINNUM("依次Ａ插入"), GET_TRAINNUM("交替插入"), GET_TRAINNUM("交替Ａ插入"))
+		PLAYER_DECIDE_REFERENCE_VALUE = 0
+	ENDIF
+
+	;---------------------------------------------
+	;### 除外 男性のＡを狙う行为
+	;---------------------------------------------
+	IF TOSTR_SEX(TALENT:今回候补:性别) == "男性" && !GETBIT(CONFIG:11, COM_AUTO_FILTER_男性のＡを狙う行为を许可)
+		;カテゴリで杀すもの
+		IF GROUPMATCH(COM_AUTO_COM_CATEGORY:コマンド, COM_AUTO_CATEGORY_NUM_性交する, COM_AUTO_CATEGORY_NUM_避妊する, COM_AUTO_CATEGORY_NUM_润滑追加する)
+			TARGET_DECIDE_REFERENCE_VALUE = 0
+		ELSEIF GROUPMATCH(COM_AUTO_COM_CATEGORY:コマンド, COM_AUTO_CATEGORY_NUM_性交させる, COM_AUTO_CATEGORY_NUM_避妊させる, COM_AUTO_CATEGORY_NUM_润滑追加させる)
+			PLAYER_DECIDE_REFERENCE_VALUE = 0
+		ENDIF
+		;コマンドで杀すもの
+		IF コマンド < ADD_NUM_对象が实行
+			IF GROUPMATCH(コマンド, GET_TRAINNUM("舐肛"), GET_TRAINNUM("Ａ自我插入"), GET_TRAINNUM("爱抚肛门"), GET_TRAINNUM("肛用振动棒"), GET_TRAINNUM("Ａ扩张气球"), GET_TRAINNUM("肛门拳交"), GET_TRAINNUM("触手Ａ插入"), GET_TRAINNUM("触手Ａ产卵"))
+				TARGET_DECIDE_REFERENCE_VALUE = 0
+			ELSEIF GROUPMATCH(コマンド, GET_TRAINNUM("Ａ颜面骑乘"), GET_TRAINNUM("颜面骑乘"), GET_TRAINNUM("Ｗ颜面骑乘"))
+				PLAYER_DECIDE_REFERENCE_VALUE = 0
+			ENDIF
+		ELSE
+			IF GROUPMATCH(コマンド - ADD_NUM_对象が实行, GET_TRAINNUM("舐肛"), GET_TRAINNUM("Ａ自我插入"), GET_TRAINNUM("爱抚肛门"), GET_TRAINNUM("肛用振动棒"), GET_TRAINNUM("Ａ扩张气球"), GET_TRAINNUM("肛门拳交"), GET_TRAINNUM("触手Ａ插入"), GET_TRAINNUM("触手Ａ产卵"))
+				PLAYER_DECIDE_REFERENCE_VALUE = 0
+			ELSEIF GROUPMATCH(コマンド - ADD_NUM_对象が实行, GET_TRAINNUM("Ａ颜面骑乘"), GET_TRAINNUM("颜面骑乘"), GET_TRAINNUM("Ｗ颜面骑乘"))
+				TARGET_DECIDE_REFERENCE_VALUE = 0
+			ENDIF
+		ENDIF
+	ENDIF
+
+	;---------------------------------------------
+	;### 候补追加
+	;---------------------------------------------
+	SIF PLAYER_DECIDE_REFERENCE_VALUE > 0
+		CALL COM_AUTO_RANDOMIZED_WEIGHTED_VALUE(ASSIST_PLAYER_ID, PLAYER_DECIDE_REFERENCE_VALUE)
+	SIF TARGET_DECIDE_REFERENCE_VALUE > 0
+		CALL COM_AUTO_RANDOMIZED_WEIGHTED_VALUE(ASSIST_TARGET_ID, TARGET_DECIDE_REFERENCE_VALUE)
+	IF PLAYER_DECIDE_REFERENCE_VALUE <= 0 && TARGET_DECIDE_REFERENCE_VALUE <= 0
+		DEBUGPRINTFORML      %ANAME(今回候补), MAX_CHARANAME_LENGTH, LEFT%  %TOSTR_SEX(TALENT:今回候补:性别), 6%  实行者の补佐も对象者の补佐も希望しなかった
+		BREAK
+	ENDIF
+
+	;---------------------------------------------
+	;### 结果取得
+	;---------------------------------------------
+	ASSIST_ID_RESULT = COM_AUTO_RANDOMIZED_WEIGHTED_RESULT()
+	IF ASSIST_ID_RESULT != ASSIST_PLAYER_ID && ASSIST_ID_RESULT != ASSIST_TARGET_ID
+		DEBUGPRINTFORML      %ANAME(今回候补), MAX_CHARANAME_LENGTH, LEFT%  %TOSTR_SEX(TALENT:今回候补:性别), 6%  实行者の补佐も对象者の补佐も希望しなかった
+		BREAK
+	ELSEIF ASSIST_ID_RESULT == ASSIST_PLAYER_ID
+		CALL ADD_MPLY(今回候补)
+		DEBUGPRINTFORM      %ANAME(今回候补), MAX_CHARANAME_LENGTH, LEFT%  %TOSTR_SEX(TALENT:今回候补:性别), 6%
+		IF IS_MPLY(主导者)
+			DEBUGPRINTFORML   主导者%ANAME(主导者)%の补佐・实行を希望した
+		ELSEIF IS_MPLY(对象者)
+			DEBUGPRINTFORML   对象者%ANAME(对象者)%の补佐・实行を希望した
+		ENDIF
+	ELSEIF ASSIST_ID_RESULT == ASSIST_TARGET_ID
+		CALL ADD_MTAR(今回候补)
+		DEBUGPRINTFORM      %ANAME(今回候补), MAX_CHARANAME_LENGTH, LEFT%  %TOSTR_SEX(TALENT:今回候补:性别), 6%
+		IF IS_MTAR(主导者)
+			DEBUGPRINTFORML   主导者%ANAME(主导者)%の补佐・对象を希望した
+		ELSEIF IS_MTAR(对象者)
+			DEBUGPRINTFORML   对象者%ANAME(对象者)%の补佐・对象を希望した
+		ENDIF
+	ENDIF
+
+	;---------------------------------------------
+	;## 实行可否の判定
+	;---------------------------------------------
+	;コマンド判定フラグON
+	COM_ENABLE = 1
+
+	RESULT = 0
+	CALL CHECK_COMABLE(コマンド % ADD_NUM_对象が实行)
+	IF !RESULT
+		;ダメならプレイヤー／ターゲットを外す
+		IF コマンド < ADD_NUM_对象が实行
+			CALL DEL_MPLY(今回候补)
+			CALL DEL_MTAR(今回候补)
+		ELSE
+			CALL DEL_MTAR(今回候补)
+			CALL DEL_MPLY(今回候补)
+		ENDIF
+		;コマンド判定フラグOFF
+		COM_ENABLE = 0
+		DEBUGPRINTFORML      判定に失败したので终える
+		BREAK
+	ENDIF
+
+	;コマンド判定フラグOFF
+	COM_ENABLE = 0
+NEXT
+
+RETURN 0
+
+;-------------------------------------------------
+;# 第三者命令
+;desc  :自动调教时、主导者が第三者に命じる形になるようにする处理
+;param :主导者:その回におけるメイン行动者
+;PARAM :对象者:その回におけるメイン对象者
+;-------------------------------------------------
+@AUTO_SET_REMOVE_MAIN(主导者, 对象者, コマンド)
+#DIM 主导者
+#DIM 对象者
+#DIM コマンド
+#DIM MTARフラグ
+
+;慰安で主导者が慰安客なら7割
+IF FLAG:调教モード == 调教_慰安 && (TALENT:主导者:慰安妇 || CFLAG:主导者:慰安参加者) && RAND:100 < 30
+	RETURN 0
+;慰安以外なら3割
+ELSEIF RAND:100 < 70
+	RETURN 0
+ENDIF
+
+IF IS_MTAR(主导者) && MTAR_NUM > 1 && RAND:100 < 50
+	CALL DEL_MTAR(主导者)
+	MTARフラグ = 1
+ELSEIF IS_MPLY(主导者) && MPLY_NUM > 1 && RAND:100 < 50
+	CALL DEL_MPLY(主导者)
+	MTARフラグ = 0
+ENDIF
+
+;コマンド判定フラグON
+COM_ENABLE = 1
+
+RESULT = 0
+CALL CHECK_COMABLE(コマンド % 1000)
+IF !RESULT
+	;ダメならプレイヤー／ターゲットを戻す
+	IF MTARフラグ
+		CALL ADD_MTAR(主导者)
+	ELSE
+		CALL ADD_MPLY(主导者)
+	ENDIF
+ENDIF
+
+;コマンド判定フラグOFF
+COM_ENABLE = 0
+

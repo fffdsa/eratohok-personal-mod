@@ -1,0 +1,149 @@
+﻿;-------------------------------------------------
+;右カラムに何も表示しない场合
+;左カラムメニューのボタンを呼び出すための空行埋め
+;-------------------------------------------------
+@COLUMN_RIGHT_CLEAR
+FOR LOCAL:0, LINECOUNT - FIRST_COLUMN_RIGHT_LINE, LINES_SHOP_DRAW
+	;空行传 0 = 中栏一列没打
+	CALL COLUMN_RIGHT_PRINTL(0)
+NEXT
+RETURN 0
+
+;-------------------------------------------------
+;右カラムでPRINTL の代わりに使用
+;使用）CALL COLUMN_RIGHT_PRINTL
+;目的）左カラムのボタン表示指定（行番号指定）をなくす
+;-------------------------------------------------
+@COLUMN_RIGHT_PRINTL(ARG:0 = 92, ARG:1 = 1)
+;中栏行收尾：补白到 92 列后打竖线「丨」再换行；第 0 行（残行动回数）不画。
+;ARG:0 = 本行中栏已打列数（默认 92 = 不补）；ARG:1 = 0 则补白和竖线都不做（翻页行）。
+;※散策不要这根丨：由「散策那边调用时传 ARG:1=0」实现，不要在这里动全局。
+LOCAL:1 = LINECOUNT - FIRST_COLUMN_RIGHT_LINE
+IF LOCAL:1 != 0 && ARG:1
+	IF ARG:0 < 92
+		PRINTFORM %TOSTR_SPACE(92 - ARG:0)%
+	ENDIF
+	PRINTFORM 丨
+	;立绘操作条：挂在中栏指定的一段行上（行号见 立绘_操作行 / 立绘_操作尾行；
+	;整段 5 行 = 2 行按钮 ＋ 1 行孕期/精液 ＋ 2 行上期统计），此时光标正好在「丨」右边的空白区
+	IF TIME == 0 && LOCAL:1 >= 立绘_操作行() && LOCAL:1 <= 立绘_操作尾行()
+		CALL 立绘_操作条(LOCAL:1 - 立绘_操作行())
+	ENDIF
+ENDIF
+;改行に伴う处理であるため改行(开始)
+PRINTL 
+;カラムの行番号を计算して返す
+LOCAL:0 = LINECOUNT - FIRST_COLUMN_RIGHT_LINE
+;最大行数に到达していなければメニューを表示する
+IF LOCAL:0 < LINES_SHOP_DRAW
+	CALL COLUMN_LEFT_MENU_SHOW(LOCAL:0)
+ENDIF
+
+;-------------------------------------------------
+;右カラム用タイトル
+;注释をなるべく柔软に表示するため全て文字列で渡す
+;引数の指定が多くコピペして持っていかないと忆えきれない感
+;主人公の场合は行动回数を消费、他のキャラの场合は行动济みになるなど
+;主语や结果の别れるもの、CTについてをどう短く表现したものか
+;リスト下段用のもあると乐そう
+;使用）
+;CALL COLUMN_RIGHT_TITLE("对象者选择", TOSTER(选择人数), "8", "1", "30,000", "文字数足りれば")
+;CALL COLUMN_RIGHT_TITLE("选择对象注释", "选择人数", "最大人数", "消费行动回数", "消费金额", "追加の注释")
+;-------------------------------------------------
+@COLUMN_RIGHT_TITLE(选择对象, 选择人数, 最大人数, 消费行动回数, 消费金额, 追加の注释)
+#DIMS 选择对象
+#DIMS 选择人数
+#DIMS 最大人数
+#DIMS 消费行动回数
+#DIMS 消费金额
+#DIMS 追加の注释
+PRINT ★
+TRYCALLFORM SHOP_LIFE_NAME{FLAG:据点フェイズ选择コマンド}
+PRINTFORM %RESULTS:0% 
+
+IF 选择对象 != "" 
+	PRINTPLAIN   
+	CALL COLORPRINT(选择对象, カラー_注释)
+ENDIF
+
+;选择人数も最大人数も指定されている
+IF 选择人数 != "" && 最大人数 != "" 
+	PRINTPLAIN   
+	;最大人数が1人なら选择人数を无视する
+	IF TOINT(最大人数) == 1
+		CALL COLOR_PRINT("选择人数:", カラー_注释)
+		CALL COLOR_PRINT("1", カラー_选择中)
+		CALL COLOR_PRINT("人", カラー_注释)
+	;选择人数が最大人数以上なら选择中色で表示
+	ELSEIF TOINT(选择人数) >= TOINT(最大人数)
+		CALL COLOR_PRINT("选择人数:", カラー_注释)
+		CALL COLORPRINT(选择人数, カラー_选择中)
+		CALL COLOR_PRINT("/", カラー_注释)
+		CALL COLORPRINT(最大人数, カラー_选择中)
+		CALL COLOR_PRINT("人", カラー_注释)
+	;それ以外なら选择人数は注释色、最大人数は选择中色で表示
+	ELSE
+		CALL COLOR_PRINT("选择人数:", カラー_注释)
+		CALL COLORPRINT(选择人数, カラー_注释)
+		CALL COLOR_PRINT("/", カラー_注释)
+		CALL COLORPRINT(最大人数, カラー_选择中)
+		CALL COLOR_PRINT("人", カラー_注释)
+	ENDIF
+;最大人数のみ指定されている
+ELSEIF 最大人数 != "" 
+	;最大人数が1人ならそのまま表示し他は无视する
+	IF TOINT(最大人数) == 1
+		PRINTPLAIN   
+		CALL COLOR_PRINT("选择人数:", カラー_注释)
+		CALL COLOR_PRINT("1", カラー_选择中)
+		CALL COLOR_PRINT("人", カラー_注释)
+	ENDIF
+ENDIF
+
+IF 消费行动回数 != "" 
+	PRINTPLAIN   
+	CALL COLOR_PRINT("行动消费:", カラー_注释)
+	CALL COLORPRINT(消费行动回数, カラー_选择中)
+ENDIF
+
+IF 消费金额 != ""
+	PRINTPLAIN   
+	CALL COLOR_PRINT("消费金额:", カラー_注释)
+	CALL COLORPRINT(消费金额, カラー_选择中)
+ENDIF
+
+IF 追加の注释 != ""
+	PRINTPLAIN   
+	CALL COLORPRINT(追加の注释, カラー_注释)
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;右カラム用ライン
+;使用）CALL COLUMN_RIGHT_LINE
+;想定）右カラムの幅を调整したい时はここで-の数を调整
+;　　　线を改行するときは上记の右カラム用改行で行う
+;备考）REPEAT_DASH(0)の互换
+;-------------------------------------------------
+@COLUMN_RIGHT_LINE
+LOCAL:0 = 92
+;区切りとして多用されているため
+;ボタンやテキストを目立たせるために暗めにする
+SETCOLOR カラー_灰色
+PRINTFORM %TOSTR_REPEAT("-", LOCAL:0)%
+RESETCOLOR
+
+;-------------------------------------------------
+;数字を文字列化し３桁カンマをつける式中关数
+;使用）%NUM_FORMAT(MONEY)%
+;-------------------------------------------------
+@NUM_FORMAT(ARG:0)
+#FUNCTIONS
+;0だと表示されないので退避
+IF ARG:0 == 0
+	LOCALS:0 '= "0"
+ELSE
+	LOCALS:0 '= TOSTR(ARG:0, "#,###")
+ENDIF
+RETURNF LOCALS:0
+

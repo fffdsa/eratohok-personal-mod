@@ -1,0 +1,388 @@
+﻿@KOJO_DAILY_K26_VIGILANTE_GANGBANG_2_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K26_VIGILANTE_GANGBANG_2_RATE(对象)
+#DIM 对象
+RETURN 100
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K26_VIGILANTE_GANGBANG_2_DECISION(对象)
+#DIM 对象
+#DIM 妹红
+#DIM 自警团
+
+自警团 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_自警团)
+妹红 = NAME_TO_CHARA("妹红")
+
+SIF !IS_FEMALE(对象) || !IS_FEMALE(妹红)
+	RETURN 0
+
+SIF 自警团 == -1
+	RETURN 0
+
+SIF KDVAR:对象:慧音_牝牛と牝犬
+	RETURN 0
+
+SIF !ALLSAMES(CFLAG:妹红:所属, CFLAG:对象:所属, 自警团)
+	RETURN 0
+
+SIF !GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_自警团)
+	RETURN 0
+
+SIF !GETBIT(TALENT:妹红:特殊势力陷落系, 特殊势力_自警团)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0) && CHECK_KOJO_DAILY_HAPPEN(妹红, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K26_VIGILANTE_GANGBANG_2_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K26_VIGILANTE_GANGBANG_2(对象)
+#DIM 对象
+#DIM 妹红
+#DIM 自警团
+
+妹红 = NAME_TO_CHARA("妹红")
+
+自警团 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_自警团)
+
+PRINTFORML 「啊♥ 嗯♥ 啊，啊，啊♥ 那里，啊♥ 请再多一点，更深入一点点，就是这样，嗯....啊啊♥」
+;TranslatedMark 「あっ♥　んっ♥　あ、あ、あ♥　そこッ、あぁッ♥　もっと、もっとチンポぉ、はぁっ♥」
+PRINTFORMW 「嗯，嗯♥唔哇，啊~~…，来吧……嗯，嗯，嗯....嗯啊，嗯……♥」
+;TranslatedMark 「んふぅっ♥　ぢゅるッ、れろッ、れろれろれろ……ぢゅるるッ、ぢゅる、ぢゅぽぉ……♥」
+CALL FUCK_GANGBANG_SP(对象, GET_SPERM_ID("自警团员"), "自警团员の阴茎", "自警团员", 自警团)
+CALL FUCK_GANGBANG_SP(妹红, GET_SPERM_ID("自警团员"), "自警团员の阴茎", "自警团员", 自警团)
+PRINTFORML ……在自警团的据点，今天%ANAME(对象)%和%ANAME(妹红)%担任的任务就是
+;TranslatedMark ……自警团の据点で、今日も%ANAME(对象)%と%ANAME(妹红)%は任务に就いていた
+PRINTFORML 一起对男人们的性服务
+;TranslatedMark すなわち男达への性的奉仕だ
+PRINTFORML %ANAME(对象)%被两个团员穿插前后两个洞穴，摇晃着%STR_BODY("胸：长：精液污れ：轮奸", 对象)%
+;TranslatedMark %ANAME(对象)%は二人の团员に两穴を贯かれ、%STR_BODY("胸：长：精液污れ：轮奸", 对象)%をゆさゆさと摇らしている
+PRINTFORML %ANAME(妹红)%被好几个团员包围着，嘴和两只手都被用作性欲处理的容器，被插入后扭动着%STR_BODY("腰", 妹红)%
+;TranslatedMark %ANAME(妹红)%は何人もの团员に取り围まれながら、口と手を性欲处理のための便器にしては、交尾をねだって%STR_BODY("腰", 妹红)%をくねらせていた
+PRINTFORMW 「啊，再往里……哦♥那里、啊啊啊♥填满了啊♥，啊♥啊♥啊啊♥」
+;TranslatedMark 「あは、もっと奥……おッ♥　そこッ、はぁああんッ♥　ぐりぐりってぇ、あ♥　あ♥　ああっ♥」
+PRINTFORMW 「嗯，啊哈…啊啊啊！……嗯哈♥…啊，请再深入一点……♥」
+;TranslatedMark 「ンッ、ぢゅるッ、ぢゅッ！　こく、こく、んく……んはぁ。あむぅッ、れろれろれろれろ……♥」
+PRINTFORML 脸、胸、腹、腰、小穴都充满着对雄性的渴望，瞳孔中流露出在性欲中的沉醉
+;TranslatedMark 雄の欲望に颜・胸・腹・腰・穴とまみれ、瞳は性欲に荡けている
+PRINTFORMW 各种性技自从属于自警团开始就被反复使用，训练了出来，以至于现在比妓女还要淫荡
+;TranslatedMark 缲り出される性技は自警团に所属してからたっぷりと教え込まれたもので、娼妇よりも淫らだ
+PRINTFORMW 让%STR_BODY("身体", 对象)%跳舞的样子，称为母牛和母狗再贴切不过了
+;TranslatedMark %STR_BODY("身体", 对象)%を踊らせて感じる样は、まさに牝牛と牝犬と称するのが相应しい
+PRINTFORMW 「哈……啊哈……嗯？新的任务是？」
+;TranslatedMark 「はぁ……あはぁ……ん？　新しい任务って？」
+PRINTFORML 让男人们满足了一段时间的两个人，被宣告了新的任务
+;TranslatedMark ひとしきり男达を满足させた二人に、新たな任务が言い渡される
+PRINTFORMW 说是因为备品用完了，所以被叫去买东西去。总而言之得外出了
+;TranslatedMark 备品が切れたので、买い出しに行ってこいとのことだ。要はおつかいだった
+PRINTFORML 明明想再享受一下，但是没办法。于是往浴室走，准备洗澡，却被阻止了
+;TranslatedMark もう少し乐しみたいが、仕方ない。汤浴みするべくシャワー室へ向かおうとすると、止められた
+PRINTFORMW 就这样，去买东西就好了
+;TranslatedMark その格好のまま、买い出しに行けというのだ
+PRINTFORMW 「不，不，但是……那样的话……♥」
+;TranslatedMark 「そんな、いやしかし……そんなのは……♥」
+PRINTFORML 别说是裸体，就连刚才为止还充斥着着猥亵淫行痕迹样子都要被被看到了
+;TranslatedMark 裸どころか、ついさっきまでえげつない淫行を缲り返していた姿を见られてしまう
+PRINTFORMW 在这种正常人的生活很可能即将结束的情况下，两个人感到了兴奋
+;TranslatedMark 人生が终わってしまうようなシチュエーションに、二人は兴奋を觉えてしまう
+PRINTFORML 如果是这种喜欢男人的身体的话，对团员的劝诱也有帮助吧？
+;TranslatedMark その男好きのする身体なら、团员劝诱にも役立つだろう？
+PRINTFORML 男人们一边笑嘻嘻地盯着沾满白浊的躯体，一边告诉她们
+;TranslatedMark 白浊にまみれた肢体をニヤニヤと见つめながら、男达は告げる
+PRINTFORMW 如果有必要的话"穴"也可以使用的，这样嘱咐的男人们硬是把两个人赶了出去……
+;TranslatedMark 必要なら「穴」も使っていいぞと言い放ち、男达は二人を强引に送り出した……
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORML 结果，两个人既没有洗净身体，也没有换衣服，就这样外出了
+;TranslatedMark 结局二人は、身を清めることも服を着ることも许されず、外出することとなった
+;SHOW_IMAGE ai_k26_e4_1
+CALL SHOW_IMAGE("ai_k26_e4_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 白色的皮肤，%STR_BODY("胸：长：精液污れ：轮奸", 对象)%、%STR_BODY("膣：感度：欲情", 对象)%、%STR_BODY("尻：长", 对象)%全部都一目了然的可以被看见
+;TranslatedMark 白い肌、%STR_BODY("胸：长：精液污れ：轮奸", 对象)%、%STR_BODY("膣：感度：欲情", 对象)%、%STR_BODY("尻：长", 对象)%まで全て丸见えだ
+PRINTFORML 当然，路上的男人们都会吃惊，但是看到两人的脖子后就接受了
+;TranslatedMark 当然、道行く男达は仰天するが、二人の首元を见て纳得する
+PRINTFORML %ANAME(对象)%是「招募团员」，%ANAME(妹红)%「团员共用的小穴♥」两人的身上挂着这样的牌子
+;TranslatedMark %ANAME(对象)%には「团员募集中」、%ANAME(妹红)%には「团员共用おまんこ♥」の札がかけられていた
+PRINTFORML 即使被人下流的招呼着，说"我们也可以陪吧"，也笑容满面地回应着
+;TranslatedMark 俺たちのことも相手してくれよ、などと下卑た声をかけられ、にこやかに对应する
+PRINTFORMW 但有时不小心被触碰到时，调教以后变得敏感的雌性化的身体不由自主地产生了下流的反应
+;TranslatedMark ときには触られまでするし、调教の果てに牝と化した身体を敏感に反应させていく
+PRINTFORML ……被指定为采购的店在村子里的贫民窟里
+;TranslatedMark ……买い出しに指定された店は、里の贫民窟にあった
+PRINTFORML 两个人终于走到了一条几乎要撞到肩膀的狭窄胡同里
+;TranslatedMark 肩がぶつかりそうなほど狭い路地を步き、二人はようやく辿り着く
+PRINTFORML 一想到被几个男人看到、触摸到的事情，只是这样子就觉得出来的目的已经达到了
+;TranslatedMark 何人もの男达に见られ、触れられたことを思うと、それだけで达してしまえそうだった
+PRINTFORMW 两人沉浸在恍惚中，打开了店门
+;TranslatedMark 恍惚に浸りながら、二人は店の扉を开く
+PRINTFORMW 「……嗯，这个」
+;TranslatedMark 「……え、これって」
+PRINTFORML 看到内部装修，%ANAME(妹红)%嘟囔着
+;TranslatedMark 内装を见て、%ANAME(妹红)%が呟いた
+PRINTFORML 摆在架子上的是跳蛋、振动器、媚药和暴露的服装……
+;TranslatedMark 棚に并ぶのはローター、バイブ、妖しげな药に卑猥な衣装……
+PRINTFORMW 怎么看都是成人商店
+;TranslatedMark どう见ても、アダルトショップだった
+PRINTFORML %ANAME(对象)%慌慌张张地确认了递过来的便条
+;TranslatedMark 店を间违えたかと、%ANAME(对象)%は慌てて、渡されたメモを确认する
+PRINTFORML 安全套二十箱，化妆瓶一打，媚药五箱……
+;TranslatedMark コンドーム二十箱、ローションボトルが一ダース、媚药五ケース……
+PRINTFORMW 原来如此，不在"这样的店"就买不到的东西被列在便条上
+;TranslatedMark なるほど、「こういう店」でないと买えないものばかりが并べられていた
+PRINTFORMW 「分开买吧，%ANAME(对象)%」
+;TranslatedMark 「て、手分けして买おうか、%ANAME(对象)%」
+PRINTFORML 对%ANAME(妹红)%的提案表示赞同，将要采购的物品放到购物篮里
+;TranslatedMark %ANAME(妹红)%の提案に颔き、品物を买い物笼に移していく
+PRINTFORML 周围的客人对暴露出淫荡姿态的两人不加掩饰的兴奋着，弄得不好的话马上就会被侵犯
+;TranslatedMark 周りの客は淫らな姿を晒す二人に露骨に兴奋しており、下手をすれば今にも犯されかねなかった
+PRINTFORMW “她还想被干多久啊""卖春女！"等等，嘲笑的低声细语在四周作响
+;TranslatedMark 「どれだけヤるつもりだよ」「卖女め」などと、嘲る嗫きが闻こえていた
+PRINTFORML 把要买的商品堆好后，交给店主
+;TranslatedMark どうにか商品を集め、店主に差し出す
+PRINTFORML ……但是，店主摇了摇头
+;TranslatedMark ……が、店主は首を横に振った
+PRINTFORML 「不好意思啊，10000日元不够啊」
+;TranslatedMark 「恶いけどねぇ、金10000じゃ足りないよ」
+PRINTFORMW 「安全套最近开始涨价了吧？如果还有1000左右的钱就好了」
+;TranslatedMark 「コンドームが、こないだから值上がりしたんでねぇ？　あと金1000ほどあればいいんだけどな」
+PRINTFORML 店主一边扭曲着和蛤蟆相似的脸笑着，一边用下流的声音告诉他
+;TranslatedMark ガマガエルに似た颜をニヤニヤと歪めながら、いやらしい声で店主は告げる
+PRINTFORMW 那个眼睛，面向二人的%STR_BODY("身体", 对象)%，特别是%STR_BODY("胸", 对象)%和%STR_BODY("膣", 对象)%
+;TranslatedMark その目は、二人の%STR_BODY("身体", 对象)%、とくに%STR_BODY("胸", 对象)%や%STR_BODY("膣", 对象)%に向けられていた
+PRINTFORML 「最重要的是，我们家是以人类和妖怪为对象来做生意的」
+;TranslatedMark 「何よりウチは、人间や妖怪相手に商卖させてもらってんだ」
+PRINTFORMW 「这种地方没有卖给母牛和母狗的，尤其是浑身是精液的赤身裸体来的」
+;TranslatedMark 「こんな所にザーメンまみれの素っ裸で来るような、牝牛や牝犬に卖ってやるモンはないね」
+PRINTFORML 男人一边近距离地看着%STR_BODY("乳首：欲情", 对象)%，一边放声说道
+;TranslatedMark %STR_BODY("乳首：欲情", 对象)%を息がかかるほど间近で眺めながら、男は言い放つ
+PRINTFORMW 想办法……店主用轻蔑的声音对恳求的二人说
+;TranslatedMark そこをなんとか……と恳愿する二人に、店主は见下した声で言う
+PRINTFORML 「说到这里的话，是啊，如果让我用那个地方的话，我也不是不考虑折扣的」
+;TranslatedMark 「そこまで言うなら、そうだな、その穴使わせてくれたら、割引を考えてやらないでもないなぁ」
+PRINTFORML 「这样的话也能知道是人是妖了，怎么样？」
+;TranslatedMark 「そうすりゃ人妖だってことも分かるからなぁ、どうだい？」
+PRINTFORMW 「那些女人哪里会买这种东西的，你是在耍花招吧？变态」
+;TranslatedMark 「こんなモン爆买いするようなオンナどもなんだ、どうせヤりまくってんだろう？　变态が」
+PRINTFORMW 「啊哈，那样的……嗯♥」
+;TranslatedMark 「あはっ、そんな……っ♥」
+PRINTFORML 用吐着唾沫的眼睛说，喉咙深处露出了恍惚的叹息
+;TranslatedMark 唾でも吐きかけるような目で言われ、喉の奥から恍惚の溜息が漏れる
+PRINTFORMW 虽然大家都说不能只要1000块钱就可以卖身体，但除了接受以外没有其他选择
+;TranslatedMark 金1000ごときで身体を卖れと言われているにもかかわらず、受け入れる以外の选择肢は头になかった
+PRINTFORMW 「对不起……♥」
+;TranslatedMark 「失礼いたします……♥」
+PRINTFORMW 「啊，好厉害的味道……嗯」
+;TranslatedMark 「あぁ、凄い匂い……んぅっ」
+PRINTFORML 两个人同意的点了点头，跪在了柜台后昂首挺胸的他面前
+;TranslatedMark 二人のうちどちらともなく颔き、カウンターでふんぞり返る彼の元に跪く
+PRINTFORMW 放下裤子，露出男根，用期待中疼痛的嘴唇吮吸
+;TranslatedMark ズボンを下ろし、男根を露出させ、期待に疼く唇でしゃぶりついた
+PRINTFORML 「嗯……嗯♥哇，哈啊啊啊，呜…♥」
+;TranslatedMark 「んふぅ……んッ♥　ぢゅるッ、れろッ、ぢゅるぅ」
+PRINTFORMW 「嗯，哈哈，嗯，再深入一点……」
+;TranslatedMark 「れろっ、はむっ、ちゅっ、れろれろれろれろ……」
+PRINTFORMW %ANAME(对象)%叼着竿，用嘴唇一边责弄一边用舌头来回舔
+;TranslatedMark %ANAME(对象)%が竿を咥え、唇で扱きながら舌で舐め回す
+PRINTFORMW %ANAME(妹红)%一边温柔地舔舐着精袋，一边用嘴唇轻轻地摩擦着
+;TranslatedMark %ANAME(妹红)%は玉袋を优しく舐め回しながら、唇ではむはむとマッサージしていた
+PRINTFORMW 两位走在路上谁都会回头看的这种姿色的美女的口交，男人颤抖着腰接受着……
+;TranslatedMark 道行けば谁もが振り返る美女二人のフェラチオを、男は腰を震わせて受け入れている……
+PRINTFORML 「嗯♥嗯，嗯，嗯♥」
+;TranslatedMark 「んッ♥　ぢゅぷッ、くぷぅッ、んッ、んッ♥」
+PRINTFORMW 「哈哈，嗯♥嗯♥嗯，嗯♥」
+;TranslatedMark 「はむっ、んちゅっ♥　んっ♥　ん、んんっ♥」
+PRINTFORML 满口的雄性的臭味，让完全变成母的%ANAME(对象)%的身体充满了欲望
+;TranslatedMark 口一杯に広がる雄の臭いに、すっかり牝に成り果てた%ANAME(对象)%の身体は欲情しきりだ
+PRINTFORML 两人用指尖责弄彼此的%STR_BODY("膣：欲情" ,对象)%，享受着快乐
+;TranslatedMark 二人は互いの%STR_BODY("膣：欲情" ,对象)%を指先で弄び、快乐を贪る
+PRINTFORMW 隔着阴茎接吻，缠绕着舌头来回舔竿
+;TranslatedMark ペニス越しにキスをし、舌を络めて竿を舐め回していた
+PRINTFORMW 「哦，哦，出来了！」
+;TranslatedMark 「お、おおッ、出るッ！」
+PRINTFORML 这样淫靡至极的景象和巧妙的技术让男人不由自主的迎来了极限，从小口放出的浊液污染了两个人的脸
+;TranslatedMark 淫靡极まる光景と巧みな技术に男が限界を迎えれば、铃口から放たれた浊液は二人の颜を污していく
+PRINTFORMW 用手指去舔的话，精子腥臭的味道让饥渴的子宫不由自主的疼痛了起来
+;TranslatedMark 指で舐め取れば、青臭い味は子宫を疼かせた
+PRINTFORML 「啊，还很精神啊……♥那么，继续……嗯♥」
+;TranslatedMark 「ああ、まだ元气で……♥　それなら、续きを……っ♥」
+PRINTFORMW 「啊，狡猾的%ANAME(对象)%，我也想要做」
+;TranslatedMark 「あ、ズルい%ANAME(对象)%、私だってしてもらいたいのに」
+PRINTFORMW 虽然刚才射精了，但是男人的阴茎却还勇猛地挺立着
+;TranslatedMark たった今射精したにも关わらず、男の魔罗は勇ましく反り立っている
+PRINTFORML 一边滴着母汁，一边把手放在柜台上，朝着他伸出%STR_BODY("尻：长：外见：精液污れ", 对象)%
+;TranslatedMark 雌汁をぽたぽたと滴らせながら、カウンターに手をつき、彼にむけて%STR_BODY("尻：长：外见：精液污れ", 对象)%を突き出す
+PRINTFORML 不服输的%ANAME(妹红)%也要效仿
+;TranslatedMark 负けじと、%ANAME(妹红)%もそれに仿う
+PRINTFORMW 两对雌性的屁股诱惑着每一个男人，即使妓院里也很难见到这样淫猥的场景……
+;TranslatedMark 牝二匹の尻がぷりぷりと男を诱う样は、娼馆でもなかなか见られないほど淫猥だ……
+;SHOW_IMAGE ai_k26_e4_2
+CALL SHOW_IMAGE("ai_k26_e4_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「哎呀，两个人必须先喝这个啊」
+;TranslatedMark 「おっと、二人にはまずコレを饮んでもらわないとなぁ」
+PRINTFORML 「嗯」
+;TranslatedMark 「ンッ」
+PRINTFORMW 「嗯？」
+;TranslatedMark 「んぅ？」
+PRINTFORMW 从后面堵住嘴，抵抗不久就会被吞下什么东西
+;TranslatedMark 后ろから口を塞がれ、抵抗する间もなく何か饮み込まされる
+PRINTFORML 「是试用品哦。最近开始使用的排卵诱发剂」
+;TranslatedMark 「试供品だよ试供品。新しく取り扱い始めた排卵诱发剂さ」
+PRINTFORMW 「如果药有效的话，就可以证明不是母牛或母猪了吧？」
+;TranslatedMark 「药がちゃんと效くなら、牝牛や牝豚じゃないって证明できるだろう？」
+PRINTFORML 男人一边笑着一边若无其事地说
+;TranslatedMark ニヤニヤと笑いながら、なんでもないことのように男は言う
+IF TALENT:对象:妊娠
+	PRINTFORMW 就算%ANAME(对象)%已经孕育了，也要让它从上面进一步孕育出来……
+	;TranslatedMark %ANAME(对象)%が既に孕んでいようと、その上からさらに孕ませてやるぞとでも言わんばかりだ……
+ELSE
+	PRINTFORMW 眼睛在说，在这里让它们两个都成为孕妇吧……
+	;TranslatedMark ここで二匹とも孕女にさせてやるぞと、瞳は语っている……
+ENDIF
+PRINTFORMW 「那先从这边的牛开始吧。哇，manko也已经湿了，天哪！」
+;TranslatedMark 「じゃあまずはこっちの牛からだなぁ。おほッ、マンコももう濡れ濡れだ、そらッ！」
+PRINTFORMW 「啊……♥啊，啊啊啊啊啊啊啊啊♥」
+;TranslatedMark 「あん……♥　あっ、あはぁああああッ♥」
+PRINTFORML 店主的阴茎被%ANAME(对象)%的%STR_BODY("阴唇", 对象)%压着
+;TranslatedMark 店主のペニスが、%ANAME(对象)%の%STR_BODY("阴唇", 对象)%に押し当てられる
+PRINTFORML 发情已久的母穴发出淫秽的声音
+;TranslatedMark 发情しきった牝穴は、くちりと卑猥な音をたてる
+PRINTFORMW 一被插入，腰就弯曲了，发出充分表现了性的喜悦的娇声
+;TranslatedMark 插入されるなり、腰を反らし、性の悦びがたっぷりあらわれた娇声をあげる
+PRINTFORMW 「啊，那样的♥啊，啊，好激烈啊♥」
+;TranslatedMark 「アッ、そんな♥　アッ、あ、激しッ、あぁああッ♥」
+PRINTFORML 从一开始就毫不留情的活塞运动，让发出%STR_BODY("膣", 对象)%咻咻的猥亵声音
+;TranslatedMark ピストンは最初から容赦がなく、%STR_BODY("膣", 对象)%はぶぢゅぶぢゅと卑猥音をあげる
+PRINTFORMW 药物作用后的子宫会怦然心动地疼痛着，透露出对中出的渴望诉求
+;TranslatedMark 药の回った子宫がキュンキュンと疼いて、どうか中出ししてほしいと诉えている
+PRINTFORMW 「净是%ANAME(对象)%，我也要啊……」
+;TranslatedMark 「%ANAME(对象)%ばっかり、私だって……」
+PRINTFORML 另一方面，被放任不管的%ANAME(妹红)%，苦闷地扭动着腰，摆动着%STR_BODY("尻：长:外见", 妹红)%
+;TranslatedMark 一方で、放置されてしまった%ANAME(妹红)%は、切なく腰をくねらせながら、%STR_BODY("尻：长:外见", 妹红)%をぷりぷりと振る
+PRINTFORMW 这是一个可以自己打开%STR_BODY("阴唇", 妹红)%宣传的赠品……
+;TranslatedMark %STR_BODY("阴唇", 妹红)%を自ら割り开いてアピールするおまけつきだ……
+PRINTFORML 蓬莱人的%ANAME(妹红)%没有排卵引发剂的效果——但是，让她喝了排卵诱发剂是以生孩子为前提要求的，所以，想要被中出的渴望会让子宫强烈地疼痛
+;TranslatedMark 蓬莱人である%ANAME(妹红)%に排卵诱发剂は效果がない――しかし、それを饮まされたということは子作り前提であり、中出ししてもらえるのだという事实が、子宫を强烈に疼かせていた
+PRINTFORMW 正因为如此，被放任不管是很痛苦的
+;TranslatedMark だからこそ、放っておかれるのはとても辛かった
+PRINTFORMW 「伊希希，如果你那么想理我的话，我们会陪你的」
+;TranslatedMark 「イヒヒ、そんなに构ってほしいなら、俺らが相手してやるよぉ」
+PRINTFORMW 「啊……♥但是我是自警团员专用的，其他人不行……」
+;TranslatedMark 「あっ……♥　でも私、自警团员专用だから、他の人がシちゃ驮目だから……」
+PRINTFORML 在周围看到的客人，忍耐不住的慢慢把%ANAME(妹红)%包围
+;TranslatedMark 周围で见ていた客が、我慢ならぬと%ANAME(妹红)%を取り围む
+PRINTFORMW 不是任务，却被团员以外的人插入……但是眼睛里浮现出的心形，完全没有说服力
+;TranslatedMark 任务でもないのに团员以外に贯かれるのは……と主张するが、瞳にはハートが浮かび、说得力はまるでなかった
+PRINTFORMW 「那么在这里入团就可以了吧？而且，让人看到这样的小穴，不插进去才不是人啊！」
+;TranslatedMark 「ならここで入团すればいいんだろ？　それにこんなマンコ见せられて、突っ込まねぇほうが非人道的ってもんだよなぁ！」
+PRINTFORMW 「不，那样是不行的，啊，....啊啊啊啊啊啊啊啊啊♥」
+;TranslatedMark 「いや、そんな无茶苦茶な、あッ、あはぁああああッ♥」
+PRINTFORML 男子好像不想多说什么了，迅速放下裤子，用滚烫的阴茎贯入了%ANAME(妹红)%
+;TranslatedMark つべこべ言うなとばかりに男は手早くズボンを下ろし、滚る阴茎で%ANAME(妹红)%を贯いた
+PRINTFORML 说不行之类的话也不知道去哪里，%ANAME(妹红)%在性交的快乐中苏醒
+;TranslatedMark 驮目だなどと言っていたのもどこへやら、性交の快乐に%ANAME(妹红)%はよがる
+PRINTFORMW 噗呲噗呲的，每次被阴茎搅动时，快感就会在脑髓里回响
+;TranslatedMark ぐちゅぐちゅと音を立ててペニスに掻き回されるたびに、脑髄の里に快感が响く
+PRINTFORML 「哈♥啊，到里面去♥顶上♥啊，啊哈，啊，那里♥那里♥」
+;TranslatedMark 「はぁッ♥　あ、奥まで♥　突いて♥　あっ、あはぁッ、あ、そこ♥　そこ♥」
+PRINTFORMW 「啊，啊，好的♥新来的阴茎很好哦♥哦，啊♥嗯♥啊啊啊啊♥」
+;TranslatedMark 「あ、あ、いい♥　新人さんおチンポいいよ♥　あぅ♥　あんッ♥　あぁあ♥」
+PRINTFORML 两个人忘记了一开始的目的，沉醉于于和一个连名字都不知道的男人做爱
+;TranslatedMark 二人は当初の目的も忘れ、名も知らぬ男とのセックスによがる
+PRINTFORMW 每次被冲上去都会摇晃%STR_BODY("胸", 对象)%，简直就像是野兽的交配
+;TranslatedMark 突き上げられるたび%STR_BODY("胸", 对象)%を摇らす样は、まさに兽の交尾のごとしだった
+PRINTFORML 「啊，来了，精子来了，精液，怀孕了吧♥啊，啊，啊啊啊♥」
+;TranslatedMark 「あッ、きた、精子きたッ、ザーメン、孕んじゃうッ、♥　あ、あ、あぁああ♥」
+;SHOW_IMAGE ai_k26_e4_3
+CALL SHOW_IMAGE("ai_k26_e4_3", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「来，中出，让我怀孕吧！啊，啊♥啊啊啊啊啊啊啊啊啊啊♥」
+;TranslatedMark 「きてぇっ、中出し、私のこと孕ませて、あっあっ、あ♥　ああぁああああん♥」
+;SHOW_IMAGE ai_k26_e4_4
+CALL SHOW_IMAGE("ai_k26_e4_4", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 不久，男人们迎来了极限，将新鲜且浓厚的种子汁注入两人的最深处
+;TranslatedMark やがて男达が限界を迎え、新鲜かつ浓厚な种汁を二人の最奥に注ぎ込んでいく
+PRINTFORMW 店内充满了两只母兽甜蜜的声音，高潮从阴道口喷出了海水
+;TranslatedMark 兽二匹の甘い声が店内に满ち、绝顶に膣口から潮が喷きだした
+PRINTFORMW 「呼……看来真的是人类和妖怪啊。小穴也用过了，给你特别折扣吧」
+;TranslatedMark 「フゥ……どうやら本当に人妖らしいなぁ。穴も使わせてもらったし、特别に割り引いてあげようじゃないか」
+PRINTFORMW 「呃、哈、啊……谢谢，谢谢……♥」
+;TranslatedMark 「ッ、は、あは……ありがとう、ございます……♥」
+PRINTFORML 店主擦了擦额头上的汗，从%ANAME(对象)%中拔出了男根
+;TranslatedMark 店主は额にかいた汗を拭うと、%ANAME(对象)%から男根を引き拔いた
+PRINTFORMW 手握着肉棒，连尿道里残留的精液都没有遗漏得的注入到膣内
+;TranslatedMark もちろん肉竿を扱いて、尿道に残ったスペルマまで膣内に吐き出すことは忘れなかった
+PRINTFORML 明明是是因为金钱而被侵犯来着，%ANAME(对象)%却说出了感谢的话
+;TranslatedMark 端金と引き换えに犯されたというのに、%ANAME(对象)%は感谢の言叶すら述べた
+PRINTFORML 被干的舒服的话就得在中出之后要感谢对方
+;TranslatedMark こんなにも气持ちよくしていただいて、中出しでイかせていただいたのだから、当然だ
+PRINTFORMW 在自警团%PRONOUN(对象)%接受了这样的"教育"
+;TranslatedMark 少なくとも、自警团で%PRONOUN(对象)%はそう"教育"していただいていた
+PRINTFORML 「哎呀，还没有结束吧？」
+;TranslatedMark 「おっと、まだ终わっちゃねぇよなぁ？」
+PRINTFORMW 「你穿着这样淫秽的打扮来这家店，肯定是那种迷恋做爱的变态吧，我们也来陪你吧？」
+;TranslatedMark 「こんなドエロい格好でこんな店にきて、セックスしてるような变态なんだ、俺らも相手してくれよ？」
+PRINTFORML ……回过神来时，店里的客人全都拿出了男根
+;TranslatedMark ……气がつけば、店内にいた客が全员、男根を取り出している
+PRINTFORMW 两个人对视着，两双眼几乎要发出来"我会打倒你的"这样的视线
+;TranslatedMark ハメ倒してやるからなと言わんばかりの视线が、二人に注がれている
+PRINTFORMW 「啊哈哈……好的，请多关照……♥」
+;TranslatedMark 「あはッ……はい、どうぞよろしくお愿い致します……♥」
+PRINTFORML 不知是从哪里开始先的，两人将头深深地低下
+;TranslatedMark どちらからともなく、深々と头を下げる
+PRINTFORMW 轮奸戏一直演到天黑……
+;TranslatedMark 轮奸剧は日が暮れるまで续いた……
+FOR LOCAL, 0, 3
+	CALL FUCK_GANGBANG(对象, GET_SPERM_ID("地痞"), @"地痞的\@ RAND:2 ? 肉棒 # 唇\@", @"地痞")
+NEXT
+FOR LOCAL, 0, 3
+	CALL FUCK_GANGBANG(妹红, GET_SPERM_ID("地痞"), @"地痞的\@ RAND:2 ? 肉棒 # 唇\@", @"地痞")
+NEXT
+
+PRINTFORMW ・
+PRINTFORMW ・
+PRINTFORMW ・
+PRINTFORML 两人以浑身是白浊液的姿态回到了据点
+;TranslatedMark 白浊まみれの姿で、二人は据点に归投した
+PRINTFORML 在那之后，以花了很多时间做这种程度的工作，以及允许团员以外的人身体为理由
+;TranslatedMark その后は、この程度の仕事に散々时间をかけたこと、团员以外に身体を许したことを理由に、
+PRINTFORMW 充分实施了"再教育"……
+;TranslatedMark たっぷりと"再教育"を施していただいた……
+FOR LOCAL, 0, 3
+	CALL FUCK_GANGBANG_SP(对象, GET_SPERM_ID("自警团员"), "自警团员の阴茎", "自警团员", 自警团)
+NEXT
+FOR LOCAL, 0, 3
+	CALL FUCK_GANGBANG_SP(妹红, GET_SPERM_ID("自警团员"), "自警团员の阴茎", "自警团员", 自警团)
+NEXT
+
+KDVAR:对象:慧音_牝牛と牝犬 = 1
+
+RETURN 1
+

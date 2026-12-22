@@ -1,0 +1,4472 @@
+﻿;-------------------------------------------------
+;シナリオ33
+;
+;-------------------------------------------------
+@SCENARIO_NAME_33
+RESULTS = 幻想少女的七星号游记～浪漫铁道～
+RETURN
+
+@SCENARIO_MAPSELECT_33
+
+MAPID '= "KYUSHU"
+
+
+
+@SCENARIO_INTRO_33
+PRINTFORML
+
+PRINTFORMW 突然，外界的九州出现了幻想少女们。
+PRINTFORMW 看来她们要开始肆意争夺地盘了……
+PRINTFORML
+PRINTFORML 本剧本以九州的铁路线路为舞台。
+PRINTFORML 走遍所有线路后，可按线路获得奖励。
+PRINTFORML 达成纵贯九州也好，乘遍如今已不存在的废线也好。
+PRINTFORML 自由自在地游历九州各地吧！
+
+
+;ランダムキャラは选择に委ねる
+FLAG:OPランダムキャラ使用 = 0
+
+
+@SCENARIO_PLACEMENT_33
+
+;势力设定
+COUNTRY_BOSS:0 = 0
+COUNTRY_COLOR:0 = GETDEFCOLOR()
+
+PRINTFORML
+PRINTFORML 在本剧本中，可以限制登场的角色。
+PRINTFORML 如果选择限制，将仅有妖精大战争+α的角色出现。
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[1] 妖精大战争+α",1
+PRINT
+PRINTBUTTON "[0] 全员登场",0
+PRINTFORML
+$INPUT_LOOP
+INPUT
+IF RESULT > 1 || RESULT < 0
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+IF RESULT
+	SCVAR:500 = 1
+ELSE
+	SCVAR:500 = 0
+	GOTO JUMP_SCENARIO_1
+ENDIF
+
+;;--------サニーミルク;--------
+COUNTRY_BOSS:1 = GET_ID(NAME_TO_CHARA("サニーミルク"))
+COUNTRY_COLOR:1 = 0xFA5882
+CITY_OWNER:GET_CITYNUMBER("日向市") = 1
+CITY_OWNER:GET_CITYNUMBER("杉安") = 1
+;
+CFLAG:(NAME_TO_CHARA("サニーミルク")):1 = 1
+
+;;--------ルナチャイルド;--------
+COUNTRY_BOSS:2 = GET_ID(NAME_TO_CHARA("ルナチャイルド"))
+COUNTRY_COLOR:2 = 0xFFF999
+CITY_OWNER:GET_CITYNUMBER("八代") = 2
+CITY_OWNER:GET_CITYNUMBER("人吉") = 2
+;
+CFLAG:(NAME_TO_CHARA("ルナチャイルド")):1 = 2
+
+;;--------スターサファイア;--------
+COUNTRY_BOSS:3 = GET_ID(NAME_TO_CHARA("スターサファイア"))
+COUNTRY_COLOR:3 = 0x778CFF
+CITY_OWNER:GET_CITYNUMBER("丰后森") = 3
+CITY_OWNER:GET_CITYNUMBER("日田") = 3
+;
+CFLAG:(NAME_TO_CHARA("スターサファイア")):1 = 3
+
+;;--------リリーホワイト;--------
+COUNTRY_BOSS:4 = GET_ID(NAME_TO_CHARA("リリーホワイト"))
+COUNTRY_COLOR:4 = 0xF5A9F2
+CITY_OWNER:GET_CITYNUMBER("大牟田") = 4
+CITY_OWNER:GET_CITYNUMBER("瀬高") = 4
+;
+CFLAG:(NAME_TO_CHARA("リリーホワイト")):1 = 4
+
+;;--------リリーブラック;--------
+COUNTRY_BOSS:5 = GET_ID(NAME_TO_CHARA("リリーブラック"))
+COUNTRY_COLOR:5 = 0x757575
+CITY_OWNER:GET_CITYNUMBER("饭冢") = 5
+CITY_OWNER:GET_CITYNUMBER("下山田") = 5
+;
+CFLAG:(NAME_TO_CHARA("リリーブラック")):1 = 5
+
+;;--------チルノ;--------
+COUNTRY_BOSS:6 = GET_ID(NAME_TO_CHARA("チルノ"))
+COUNTRY_COLOR:6 = 0x00FFF7
+CITY_OWNER:GET_CITYNUMBER("伊万里") = 6
+CITY_OWNER:GET_CITYNUMBER("有田") = 6
+;
+CFLAG:(NAME_TO_CHARA("チルノ")):1 = 6
+
+;;--------大妖精;--------
+COUNTRY_BOSS:7 = GET_ID(NAME_TO_CHARA("大妖精"))
+COUNTRY_COLOR:7 = 0x79FF4B
+CITY_OWNER:GET_CITYNUMBER("加津佐") = 7
+CITY_OWNER:GET_CITYNUMBER("岛原") = 7
+;
+CFLAG:(NAME_TO_CHARA("大妖精")):1 = 7
+
+;;--------エタニティラルバ;--------
+COUNTRY_BOSS:8 = GET_ID(NAME_TO_CHARA("エタニティラルバ"))
+COUNTRY_COLOR:8 = 0x007042
+CITY_OWNER:GET_CITYNUMBER("志布志") = 8
+CITY_OWNER:GET_CITYNUMBER("油津") = 8
+;
+CFLAG:(NAME_TO_CHARA("エタニティラルバ")):1 = 8
+
+;;--------クラウンピース;--------
+COUNTRY_BOSS:9 = GET_ID(NAME_TO_CHARA("クラウンピース"))
+COUNTRY_COLOR:9 = 0xc1ab05
+CITY_OWNER:GET_CITYNUMBER("枕崎") = 9
+CITY_OWNER:GET_CITYNUMBER("山川") = 9
+CITY_OWNER:GET_CITYNUMBER("加世田") = 9
+;
+CFLAG:(NAME_TO_CHARA("クラウンピース")):1 = 9
+
+
+;指定されなかったキャラは放浪 「あなた」は除外（MASTER入れ替えたときに放浪するのを防ぐ）。
+FOR LOCAL:0, 1, CHARANUM
+	SIF CFLAG:(LOCAL:0):1 == 0  && CSTR:(LOCAL:0):99 != "あなた"
+		CFLAG:(LOCAL:0):特殊状态 = 0
+NEXT
+
+;妖精の战争レベルに似合いそうな东方キャラを放浪状态に。妖精のごっこ游びに付き合ってもらうイメージ
+;秋姊妹はステータスはともかく、イメージ的に神样が参加していいものか……
+;マップ広くなったんで追加しました。。。
+CFLAG:(NAME_TO_CHARA("ルーミア")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("リグル")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("ミスティア")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("小恶魔")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("レティ")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("橙")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("メディスン")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("リリカ")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("メルラン")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("ルナサ")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("静叶")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("穣子")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("雏")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("阿求")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("小铃")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("キスメ")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("ヤマメ")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("朱鹭子")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("小伞")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("响子")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("芳香")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("わかさぎ姬")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("赤蛮奇")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("影狼")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("弁弁")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("八桥")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("堇子")):特殊状态 = 特殊状态_放浪
+
+;こっから追加分
+CFLAG:(NAME_TO_CHARA("ルイズ")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("サラ")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("ユキ")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("マイ")):特殊状态 = 特殊状态_放浪
+
+;+α
+CFLAG:(NAME_TO_CHARA("美宵")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("フランドール")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("こいし")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("典")):特殊状态 = 特殊状态_放浪
+CFLAG:(NAME_TO_CHARA("ぬえ")):特殊状态 = 特殊状态_放浪
+
+
+;兵力の初期配置
+CALL INIT_ARMY
+
+;■关系设定
+CALL SHARED_SETTING_RELATION
+;三月精、大チル、リリー2人はそれぞれ仲良し
+CALL INIT_RELATION("サニーミルク", "ルナチャイルド", 500, 0)
+COUNTRY_FAVOR:(1):(2) = 3333
+CALL INIT_RELATION("サニーミルク", "スターサファイア", 500, 0)
+COUNTRY_FAVOR:(1):(3) = 3333
+CALL INIT_RELATION("ルナチャイルド", "サニーミルク", 500, 0)
+COUNTRY_FAVOR:(2):(1) = 3333
+CALL INIT_RELATION("ルナチャイルド", "スターサファイア", 500, 0)
+COUNTRY_FAVOR:(2):(3) = 3333
+CALL INIT_RELATION("スターサファイア", "サニーミルク", 500, 0)
+COUNTRY_FAVOR:(3):(1) = 3333
+CALL INIT_RELATION("スターサファイア", "ルナチャイルド", 500, 0)
+COUNTRY_FAVOR:(3):(2) = 3333
+CALL INIT_RELATION("リリーブラック", "リリーホワイト", 1000, 0)
+COUNTRY_FAVOR:(5):(4) = 6666
+CALL INIT_RELATION("リリーホワイト", "リリーブラック", 1000, 0)
+COUNTRY_FAVOR:(4):(5) = 6666
+CALL INIT_RELATION("チルノ", "大妖精", 500, 0)
+COUNTRY_FAVOR:(6):(7) = 3333
+CALL INIT_RELATION("大妖精", "チルノ", 1000, 0)
+COUNTRY_FAVOR:(7):(6) = 6666
+
+;无所属都市の兵数は经济の2%
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_OWNER:(LOCAL:0) == 0
+		CITY_SOLDIER:(LOCAL:0) = CITY_ECONOMY:(LOCAL:0) * 20 / 1000
+NEXT
+
+GOTO JUMP_SCENARIO_0
+
+$JUMP_SCENARIO_1
+
+;;------------博丽神社组----------
+COUNTRY_BOSS:1 = GET_ID(NAME_TO_CHARA("灵梦"))
+COUNTRY_COLOR:1 = 0x007042
+COUNTRY_AI_TYPE:1 = AI_好战
+
+CITY_OWNER:GET_CITYNUMBER("鹿儿岛中央") = 1
+CITY_OWNER:GET_CITYNUMBER("鹿儿岛") = 1
+
+;博丽神社关系者+α
+CFLAG:(NAME_TO_CHARA("灵梦")):1 = 1
+CFLAG:(NAME_TO_CHARA("魅魔")):1 = 1
+CFLAG:(NAME_TO_CHARA("萃香")):1 = 1
+CFLAG:(NAME_TO_CHARA("玄爷")):1 = 1
+CFLAG:(NAME_TO_CHARA("华扇")):1 = 1
+CFLAG:(NAME_TO_CHARA("あうん")):1 = 1
+CFLAG:(NAME_TO_CHARA("カナ")):1 = 1
+CFLAG:(NAME_TO_CHARA("魅须丸")):1 = 1
+
+;マヨイガからの助っ人
+CFLAG:(NAME_TO_CHARA("紫")):1 = 1
+CFLAG:(NAME_TO_CHARA("蓝")):1 = 1
+CFLAG:(NAME_TO_CHARA("橙")):1 = 1
+
+
+;;------------红魔馆组----------
+COUNTRY_BOSS:2 = GET_ID(NAME_TO_CHARA("レミリア"))
+COUNTRY_COLOR:2 = 0xB40404
+COUNTRY_AI_TYPE:2 = AI_好战
+
+CITY_OWNER:GET_CITYNUMBER("长崎") = 2
+CITY_OWNER:GET_CITYNUMBER("长与") = 2
+
+;红魔馆组
+CFLAG:(NAME_TO_CHARA("レミリア")):1 = 2
+CFLAG:(NAME_TO_CHARA("フランドール")):1 = 2
+CFLAG:(NAME_TO_CHARA("咲夜")):1 = 2
+CFLAG:(NAME_TO_CHARA("美铃")):1 = 2
+CFLAG:(NAME_TO_CHARA("パチュリー")):1 = 2
+CFLAG:(NAME_TO_CHARA("小恶魔")):1 = 2
+
+;地狱组
+CFLAG:(NAME_TO_CHARA("さとり")):1 = 2
+CFLAG:(NAME_TO_CHARA("こいし")):1 = 2
+CFLAG:(NAME_TO_CHARA("燐")):1 = 2
+CFLAG:(NAME_TO_CHARA("空")):1 = 2
+
+
+;;------------月关系者----------
+COUNTRY_BOSS:3 = GET_ID(NAME_TO_CHARA("永琳"))
+COUNTRY_COLOR:3 = 0x778CFF
+COUNTRY_AI_TYPE:3 = AI_外交
+
+CITY_OWNER:GET_CITYNUMBER("大分") = 3
+CITY_OWNER:GET_CITYNUMBER("别府") = 3
+
+;月面组
+CFLAG:(NAME_TO_CHARA("丰姬")):1 = 3
+CFLAG:(NAME_TO_CHARA("依姬")):1 = 3
+CFLAG:(NAME_TO_CHARA("レイセン")):1 = 3
+CFLAG:(NAME_TO_CHARA("月之门番")):1 = 3
+CFLAG:(NAME_TO_CHARA("サグメ")):1 = 3
+CFLAG:(NAME_TO_CHARA("ドレミー")):1 = 3
+CFLAG:(NAME_TO_CHARA("清兰")):1 = 3
+CFLAG:(NAME_TO_CHARA("铃瑚")):1 = 3
+
+;永夜抄组
+CFLAG:(NAME_TO_CHARA("辉夜")):1 = 3
+CFLAG:(NAME_TO_CHARA("永琳")):1 = 3
+CFLAG:(NAME_TO_CHARA("てゐ")):1 = 3
+CFLAG:(NAME_TO_CHARA("铃仙")):1 = 3
+
+
+;;------------命莲寺组----------
+COUNTRY_BOSS:4 = GET_ID(NAME_TO_CHARA("白莲"))
+COUNTRY_COLOR:4 = 0xbf783a
+COUNTRY_AI_TYPE:4 = AI_外交
+
+CITY_OWNER:GET_CITYNUMBER("熊本") = 4
+CITY_OWNER:GET_CITYNUMBER("宇土") = 4
+;命莲寺组
+CFLAG:(NAME_TO_CHARA("白莲")):1 = 4
+CFLAG:(NAME_TO_CHARA("水蜜")):1 = 4
+CFLAG:(NAME_TO_CHARA("一轮")):1 = 4
+CFLAG:(NAME_TO_CHARA("云山")):1 = 4
+CFLAG:(NAME_TO_CHARA("ナズーリン")):1 = 4
+CFLAG:(NAME_TO_CHARA("星")):1 = 4
+CFLAG:(NAME_TO_CHARA("命莲")):1 = 4
+CFLAG:(NAME_TO_CHARA("マミゾウ")):1 = 4
+CFLAG:(NAME_TO_CHARA("小伞")):1 = 4
+CFLAG:(NAME_TO_CHARA("ぬえ")):1 = 4
+
+;女苑
+CFLAG:(NAME_TO_CHARA("女苑")):1 = 4
+
+
+;;------------天狗关系者----------
+COUNTRY_BOSS:5 = GET_ID(NAME_TO_CHARA("龙"))
+COUNTRY_COLOR:5 = 0Xfff1cf
+COUNTRY_AI_TYPE:5 = AI_外交
+
+CITY_OWNER:GET_CITYNUMBER("南宫崎") = 5
+CITY_OWNER:GET_CITYNUMBER("宫崎") = 5
+
+;天狗关系者
+CFLAG:(NAME_TO_CHARA("椛")):1 = 5
+CFLAG:(NAME_TO_CHARA("文")):1 = 5
+CFLAG:(NAME_TO_CHARA("はたて")):1 = 5
+CFLAG:(NAME_TO_CHARA("龙")):1 = 5
+CFLAG:(NAME_TO_CHARA("典")):1 = 5
+CFLAG:(NAME_TO_CHARA("百々世")):1 = 5
+
+;妖怪の山
+CFLAG:(NAME_TO_CHARA("にとり")):1 = 5
+CFLAG:(NAME_TO_CHARA("雏")):1 = 5
+CFLAG:(NAME_TO_CHARA("ネムノ")):1 = 5
+CFLAG:(NAME_TO_CHARA("ミケ")):1 = 5
+CFLAG:(NAME_TO_CHARA("たかね")):1 = 5
+CFLAG:(NAME_TO_CHARA("山如")):1 = 5
+
+
+;;------------魔法の森の皆さん----------
+COUNTRY_BOSS:6 = GET_ID(NAME_TO_CHARA("魔理沙"))
+COUNTRY_COLOR:6 = 0xc1ab05
+COUNTRY_AI_TYPE:6 = AI_内政
+
+CITY_OWNER:GET_CITYNUMBER("佐贺") = 6
+CITY_OWNER:GET_CITYNUMBER("筑后大川") = 6
+
+;魔法の森
+CFLAG:(NAME_TO_CHARA("魔理沙")):1 = 6
+CFLAG:(NAME_TO_CHARA("エレン")):1 = 6
+CFLAG:(NAME_TO_CHARA("成美")):1 = 6
+
+;ブクレシュティの人形师
+CFLAG:(NAME_TO_CHARA("アリス")):1 = 6
+CFLAG:(NAME_TO_CHARA("上海人形")):1 = 6
+CFLAG:(NAME_TO_CHARA("蓬莱人形")):1 = 6
+CFLAG:(NAME_TO_CHARA("大江户人形")):1 = 6
+CFLAG:(NAME_TO_CHARA("ゴリアテ人形")):1 = 6
+
+;魔界一家
+CFLAG:(NAME_TO_CHARA("神绮")):1 = 6
+CFLAG:(NAME_TO_CHARA("梦子")):1 = 6
+CFLAG:(NAME_TO_CHARA("マイ")):1 = 6
+CFLAG:(NAME_TO_CHARA("ユキ")):1 = 6
+CFLAG:(NAME_TO_CHARA("サラ")):1 = 6
+CFLAG:(NAME_TO_CHARA("ルイズ")):1 = 6
+
+
+;;------------妖精の仲间たち----------
+COUNTRY_BOSS:7 = GET_ID(NAME_TO_CHARA("チルノ"))
+COUNTRY_COLOR:7 = 0xa1d8e2
+COUNTRY_AI_TYPE:7 = AI_防卫
+
+CITY_OWNER:GET_CITYNUMBER("博多") = 7
+CITY_OWNER:GET_CITYNUMBER("小仓") = 7
+CITY_OWNER:GET_CITYNUMBER("福冈空港") = 7
+
+;⑨
+CFLAG:(NAME_TO_CHARA("大妖精")):1 = 7
+CFLAG:(NAME_TO_CHARA("チルノ")):1 = 7
+CFLAG:(NAME_TO_CHARA("レティ")):1 = 7
+
+;三妖精+
+CFLAG:(NAME_TO_CHARA("サニーミルク")):1 = 7
+CFLAG:(NAME_TO_CHARA("スターサファイア")):1 = 7
+CFLAG:(NAME_TO_CHARA("ルナチャイルド")):1 = 7
+CFLAG:(NAME_TO_CHARA("エタニティラルバ")):1 = 7
+CFLAG:(NAME_TO_CHARA("クラウンピース")):1 = 7
+
+;リリー
+CFLAG:(NAME_TO_CHARA("リリーホワイト")):1 = 7
+CFLAG:(NAME_TO_CHARA("リリーブラック")):1 = 7
+
+
+;指定されなかったキャラは放浪 「あなた」は除外（MASTER入れ替えたときに放浪するのを防ぐ）。
+FOR LOCAL:0, 1, CHARANUM
+	SIF CFLAG:(LOCAL:0):1 == 0  && CSTR:(LOCAL:0):99 != "あなた"
+		CFLAG:(LOCAL:0):特殊状态 = 1
+NEXT
+
+;兵力の初期配置
+CALL INIT_ARMY
+
+COUNTRY_SOLDIER:6 += 20000
+MONEY:5 += 10000
+MONEY:6 += 10000
+MONEY:7 -= 20000
+
+;■关系设定
+CALL SHARED_SETTING_RELATION
+
+;无所属都市の兵数は经济の10%
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_OWNER:(LOCAL:0) == 0
+		CITY_SOLDIER:(LOCAL:0) = CITY_ECONOMY:(LOCAL:0) * 100 / 1000
+NEXT
+
+$JUMP_SCENARIO_0
+
+
+;-------------------------------------------------
+;定例イベント
+;ターンエンド时に呼び出される
+;一度都市を领有すると都市访问フラグがオンになる
+;SCVAR:(都市)　都市访问フラグ
+;SCVAR:(路线)　0=未访问 1=访问 2=踏破
+;-------------------------------------------------
+@SCENARIO_EVENT_33
+#DIM 都市
+#DIM 自国
+
+SIF !CFLAG:MASTER:所属
+	RETURN
+
+自国 = CFLAG:MASTER:所属
+
+FOR 都市, 1, GET_CITY_NUM() + 1
+	SIF CITY_OWNER:都市 == 自国
+		SCVAR:都市 = 1
+NEXT
+
+;--------------------九州新干线--------------------
+
+IF SCVAR:都市名_鹿儿岛中央 == 1 && SCVAR:都市名_川内 == 1 && SCVAR:都市名_出水 == 1 && SCVAR:都市名_新水俣 == 1 && SCVAR:都市名_新八代 == 1 && SCVAR:都市名_熊本 == 1 && SCVAR:都市名_新玉名 == 1 && SCVAR:都市名_新大牟田 == 1 && SCVAR:都市名_筑后船小屋 == 1 && SCVAR:都市名_久留米 == 1 && SCVAR:都市名_新鸟栖 == 1 && SCVAR:都市名_博多 == 1 && SCVAR:路线_九州新干线 != 2
+	SCVAR:路线_九州新干线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破鹿儿岛本线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+60000
+	MONEY:自国 += 60000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_鹿儿岛中央 == 1 || SCVAR:都市名_川内 == 1 || SCVAR:都市名_出水 == 1 || SCVAR:都市名_新水俣 == 1 || SCVAR:都市名_新八代 == 1 || SCVAR:都市名_熊本 == 1 || SCVAR:都市名_新玉名 == 1 || SCVAR:都市名_新大牟田 == 1 || SCVAR:都市名_筑后船小屋 == 1 || SCVAR:都市名_久留米 == 1 || SCVAR:都市名_新鸟栖 == 1 || SCVAR:都市名_博多 == 1
+	IF SCVAR:路线_九州新干线 == 0
+		SCVAR:路线_九州新干线 = 1
+		PRINTFORML 九州新干线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------西九州新干线--------------------
+
+IF SCVAR:都市名_长崎 == 1 && SCVAR:都市名_谏早 == 1 && SCVAR:都市名_新大村 == 1 && SCVAR:都市名_嬉野温泉 == 1 && SCVAR:都市名_武雄温泉 == 1 && SCVAR:路线_西九州新干线 != 2
+	SCVAR:路线_西九州新干线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破西九州新干线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+25000
+	MONEY:自国 += 25000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_长崎 == 1 || SCVAR:都市名_谏早 == 1 || SCVAR:都市名_新大村 == 1 || SCVAR:都市名_嬉野温泉 == 1 || SCVAR:都市名_武雄温泉 == 1
+	IF SCVAR:路线_西九州新干线 == 0
+		SCVAR:路线_西九州新干线 = 1
+		PRINTFORML 西九州新干线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------博多南线--------------------
+
+IF SCVAR:都市名_博多 == 1 && SCVAR:都市名_博多南 == 1 && SCVAR:路线_博多南线 != 2
+	SCVAR:路线_博多南线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破博多南线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_博多 == 1 || SCVAR:都市名_博多南 == 1
+	IF SCVAR:路线_博多南线 == 0
+		SCVAR:路线_博多南线 = 1
+		PRINTFORML 博多南线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------鹿儿岛本线--------------------
+
+IF SCVAR:都市名_门司港 == 1 && SCVAR:都市名_小仓 == 1 && SCVAR:都市名_西小仓 == 1 && SCVAR:都市名_黑崎 == 1 && SCVAR:都市名_折尾 == 1 && SCVAR:都市名_远贺川 == 1 && SCVAR:都市名_香椎 == 1 && SCVAR:都市名_吉冢 == 1 && SCVAR:都市名_博多 == 1 && SCVAR:都市名_原田 == 1 && SCVAR:都市名_基山 == 1 && SCVAR:都市名_鸟栖 == 1 && SCVAR:都市名_久留米 == 1 && SCVAR:都市名_羽犬冢 == 1 && SCVAR:都市名_筑后船小屋 == 1 && SCVAR:都市名_瀬高 == 1 && SCVAR:都市名_大牟田 == 1 && SCVAR:都市名_荒尾 == 1 && SCVAR:都市名_玉名 == 1 && SCVAR:都市名_熊本 == 1 && SCVAR:都市名_宇土 == 1 && SCVAR:都市名_新八代 == 1 && SCVAR:都市名_八代 == 1 && SCVAR:都市名_水俣 == 1 && SCVAR:都市名_出水 == 1 && SCVAR:都市名_阿久根 == 1 && SCVAR:都市名_川内 == 1 && SCVAR:都市名_伊集院 == 1 && SCVAR:都市名_鹿儿岛中央 == 1 && SCVAR:都市名_鹿儿岛 == 1 && SCVAR:路线_鹿儿岛本线 != 2
+	SCVAR:路线_鹿儿岛本线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破鹿儿岛本线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+150000
+	MONEY:自国 += 150000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_门司港 == 1 || SCVAR:都市名_小仓 == 1 || SCVAR:都市名_西小仓 == 1 || SCVAR:都市名_黑崎 == 1 || SCVAR:都市名_折尾 == 1 || SCVAR:都市名_远贺川 == 1 || SCVAR:都市名_香椎 == 1 || SCVAR:都市名_吉冢 == 1 || SCVAR:都市名_博多 == 1 || SCVAR:都市名_原田 == 1 || SCVAR:都市名_基山 == 1 || SCVAR:都市名_鸟栖 == 1 || SCVAR:都市名_久留米 == 1 || SCVAR:都市名_羽犬冢 == 1 || SCVAR:都市名_筑后船小屋 == 1 || SCVAR:都市名_瀬高 == 1 || SCVAR:都市名_大牟田 == 1 || SCVAR:都市名_荒尾 == 1 || SCVAR:都市名_玉名 == 1 || SCVAR:都市名_熊本 == 1 || SCVAR:都市名_宇土 == 1 || SCVAR:都市名_新八代 == 1 || SCVAR:都市名_八代 == 1 || SCVAR:都市名_水俣 == 1 || SCVAR:都市名_出水 == 1 || SCVAR:都市名_阿久根 == 1 || SCVAR:都市名_川内 == 1 || SCVAR:都市名_伊集院 == 1 || SCVAR:都市名_鹿儿岛中央 == 1 || SCVAR:都市名_鹿儿岛 == 1
+	IF SCVAR:路线_鹿儿岛本线 == 0
+		SCVAR:路线_鹿儿岛本线 = 1
+		PRINTFORML 鹿儿岛本线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------长崎本线--------------------
+
+IF SCVAR:都市名_长崎 == 1 && SCVAR:都市名_谏早 == 1 && SCVAR:都市名_肥前浜 == 1 && SCVAR:都市名_肥前鹿岛 == 1 && SCVAR:都市名_江北（旧肥前山口） == 1 && SCVAR:都市名_久保田 == 1 && SCVAR:都市名_佐贺 == 1 && SCVAR:都市名_新鸟栖 == 1 && SCVAR:都市名_鸟栖 == 1 && SCVAR:路线_长崎本线 != 2
+	SCVAR:路线_长崎本线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破长崎本线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+45000
+	MONEY:自国 += 45000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_长崎 == 1 || SCVAR:都市名_谏早 == 1 || SCVAR:都市名_肥前浜 == 1 || SCVAR:都市名_肥前鹿岛 == 1 || SCVAR:都市名_江北（旧肥前山口） == 1 || SCVAR:都市名_久保田 == 1 || SCVAR:都市名_佐贺 == 1 || SCVAR:都市名_新鸟栖 == 1 || SCVAR:都市名_鸟栖 == 1
+	IF SCVAR:路线_长崎本线 == 0
+		SCVAR:路线_长崎本线 = 1
+		PRINTFORML 长崎本线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------筑丰本线--------------------
+
+IF SCVAR:都市名_若松 == 1 && SCVAR:都市名_折尾 == 1 && SCVAR:都市名_中间 == 1 && SCVAR:都市名_直方 == 1 && SCVAR:都市名_胜野 == 1 && SCVAR:都市名_新饭冢 == 1 && SCVAR:都市名_饭冢 == 1 && SCVAR:都市名_桂川 == 1 && SCVAR:都市名_原田 == 1 && SCVAR:路线_筑丰本线 != 2
+	SCVAR:路线_筑丰本线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破筑丰本线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+45000
+	MONEY:自国 += 45000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_若松 == 1 || SCVAR:都市名_折尾 == 1 || SCVAR:都市名_中间 == 1 || SCVAR:都市名_直方 == 1 || SCVAR:都市名_胜野 == 1 || SCVAR:都市名_新饭冢 == 1 || SCVAR:都市名_饭冢 == 1 || SCVAR:都市名_桂川 == 1 || SCVAR:都市名_原田 == 1
+	IF SCVAR:路线_筑丰本线 == 0
+		SCVAR:路线_筑丰本线 = 1
+		PRINTFORML 筑丰本线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------日丰本线--------------------
+
+IF SCVAR:都市名_小仓 == 1 && SCVAR:都市名_西小仓 == 1 && SCVAR:都市名_城野 == 1 && SCVAR:都市名_行桥 == 1 && SCVAR:都市名_中津 == 1 && SCVAR:都市名_宇佐 == 1 && SCVAR:都市名_杵筑 == 1 && SCVAR:都市名_别府 == 1 && SCVAR:都市名_大分 == 1 && SCVAR:都市名_佐伯 == 1 && SCVAR:都市名_延冈 == 1 && SCVAR:都市名_日向市 == 1 && SCVAR:都市名_佐土原 == 1 && SCVAR:都市名_宫崎 == 1 && SCVAR:都市名_南宫崎 == 1 && SCVAR:都市名_都城 == 1 && SCVAR:都市名_西都城 == 1 && SCVAR:都市名_国分 == 1 && SCVAR:都市名_隼人 == 1 && SCVAR:都市名_鹿儿岛 == 1 && SCVAR:路线_日丰本线 != 2
+	SCVAR:路线_日丰本线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破日丰本线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+100000
+	MONEY:自国 += 100000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_小仓 == 1 || SCVAR:都市名_西小仓 == 1 || SCVAR:都市名_城野 == 1 || SCVAR:都市名_行桥 == 1 || SCVAR:都市名_中津 == 1 || SCVAR:都市名_宇佐 == 1 || SCVAR:都市名_杵筑 == 1 || SCVAR:都市名_别府 == 1 || SCVAR:都市名_大分 == 1 || SCVAR:都市名_佐伯 == 1 || SCVAR:都市名_延冈 == 1 || SCVAR:都市名_日向市 == 1 || SCVAR:都市名_佐土原 == 1 || SCVAR:都市名_宫崎 == 1 || SCVAR:都市名_南宫崎 == 1 || SCVAR:都市名_都城 == 1 || SCVAR:都市名_西都城 == 1 || SCVAR:都市名_国分 == 1 || SCVAR:都市名_隼人 == 1 || SCVAR:都市名_鹿儿岛 == 1
+	IF SCVAR:路线_日丰本线 == 0
+		SCVAR:路线_日丰本线 = 1
+		PRINTFORML 日丰本线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------筑肥线--------------------
+
+IF SCVAR:都市名_博多 == 1 && SCVAR:都市名_西新 == 1 && SCVAR:都市名_侄浜 == 1 && SCVAR:都市名_筑前前原 == 1 && SCVAR:都市名_唐津 == 1 && SCVAR:都市名_山本 == 1 && SCVAR:都市名_伊万里 == 1 && SCVAR:路线_筑肥线 != 2
+	SCVAR:路线_筑肥线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破筑肥线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+35000
+	MONEY:自国 += 35000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_博多 == 1 || SCVAR:都市名_西新 == 1 || SCVAR:都市名_侄浜 == 1 || SCVAR:都市名_筑前前原 == 1 || SCVAR:都市名_唐津 == 1 || SCVAR:都市名_山本 == 1 || SCVAR:都市名_伊万里 == 1
+	IF SCVAR:路线_筑肥线 == 0
+		SCVAR:路线_筑肥线 = 1
+		PRINTFORML 筑肥线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------长崎本线 长与支线--------------------
+
+IF SCVAR:都市名_谏早 == 1 && SCVAR:都市名_长与 == 1 && SCVAR:都市名_长崎 == 1 && SCVAR:路线_长崎本线长与支线 != 2
+	SCVAR:路线_长崎本线长与支线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破长崎本线 长与支线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+15000
+	MONEY:自国 += 25000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_谏早 == 1 || SCVAR:都市名_长与 == 1 || SCVAR:都市名_长崎 == 1
+	IF SCVAR:路线_长崎本线长与支线 == 0
+		SCVAR:路线_长崎本线长与支线 = 1
+		PRINTFORML 长崎本线 长与支线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------佐世保线--------------------
+
+IF SCVAR:都市名_江北（旧肥前山口） == 1 && SCVAR:都市名_武雄温泉 == 1 && SCVAR:都市名_有田 == 1 && SCVAR:都市名_早岐 == 1 && SCVAR:都市名_佐世保 == 1 && SCVAR:路线_佐世保线 != 2
+	SCVAR:路线_佐世保线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破佐世保线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+25000
+	MONEY:自国 += 25000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_江北（旧肥前山口） == 1 || SCVAR:都市名_武雄温泉 == 1 || SCVAR:都市名_有田 == 1 || SCVAR:都市名_早岐 == 1 || SCVAR:都市名_佐世保 == 1
+	IF SCVAR:路线_佐世保线 == 0
+		SCVAR:路线_佐世保线 = 1
+		PRINTFORML 佐世保线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------大村线--------------------
+
+IF SCVAR:都市名_谏早 == 1 && SCVAR:都市名_大村 == 1 && SCVAR:都市名_新大村 == 1 && SCVAR:都市名_ハウステンボス == 1 && SCVAR:都市名_早岐 == 1 && SCVAR:路线_大村线 != 2
+	SCVAR:路线_大村线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破大村线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+25000
+	MONEY:自国 += 25000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_谏早 == 1 || SCVAR:都市名_大村 == 1 || SCVAR:都市名_新大村 == 1 || SCVAR:都市名_ハウステンボス == 1 || SCVAR:都市名_早岐 == 1
+	IF SCVAR:路线_大村线 == 0
+		SCVAR:路线_大村线 = 1
+		PRINTFORML 大村线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------日田彦山线--------------------
+
+IF SCVAR:都市名_城野 == 1 && SCVAR:都市名_香春 == 1 && SCVAR:都市名_田川伊田 == 1 && SCVAR:都市名_田川后藤寺 == 1 && SCVAR:都市名_丰前川崎 == 1 && SCVAR:都市名_添田 == 1 && SCVAR:都市名_夜明 == 1 && SCVAR:路线_日田彦山线 != 2
+	SCVAR:路线_日田彦山线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破日田彦山线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+30000
+	MONEY:自国 += 30000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_城野 == 1 || SCVAR:都市名_香春 == 1 || SCVAR:都市名_田川伊田 == 1 || SCVAR:都市名_田川后藤寺 == 1 || SCVAR:都市名_丰前川崎 == 1 || SCVAR:都市名_添田 == 1 || SCVAR:都市名_夜明 == 1
+	IF SCVAR:路线_日田彦山线 == 0
+		SCVAR:路线_日田彦山线 = 1
+		PRINTFORML 日田彦山线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------后藤寺线--------------------
+
+IF SCVAR:都市名_新饭冢 == 1 && SCVAR:都市名_田川后藤寺 == 1 && SCVAR:路线_后藤寺线 != 2
+	SCVAR:路线_后藤寺线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破后藤寺线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_新饭冢 == 1 || SCVAR:都市名_田川后藤寺 == 1
+	IF SCVAR:路线_后藤寺线 == 0
+		SCVAR:路线_后藤寺线 = 1
+		PRINTFORML 后藤寺线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------筿栗线--------------------
+
+IF SCVAR:都市名_桂川 == 1 && SCVAR:都市名_筿栗 == 1 && SCVAR:都市名_长者原 == 1 && SCVAR:都市名_吉冢 == 1 && SCVAR:路线_筿栗线 != 2
+	SCVAR:路线_筿栗线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破筿栗线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+20000
+	MONEY:自国 += 20000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_桂川 == 1 || SCVAR:都市名_筿栗 == 1 || SCVAR:都市名_长者原 == 1 || SCVAR:都市名_吉冢 == 1
+	IF SCVAR:路线_筿栗线 == 0
+		SCVAR:路线_筿栗线 = 1
+		PRINTFORML 筿栗线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------唐津线--------------------
+
+IF SCVAR:都市名_西唐津 == 1 && SCVAR:都市名_唐津 == 1 && SCVAR:都市名_山本 == 1 && SCVAR:都市名_久保田 == 1 && SCVAR:路线_唐津线 != 2
+	SCVAR:路线_唐津线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破唐津线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+20000
+	MONEY:自国 += 20000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_西唐津 == 1 || SCVAR:都市名_唐津 == 1 || SCVAR:都市名_山本 == 1 || SCVAR:都市名_久保田 == 1
+	IF SCVAR:路线_唐津线 == 0
+		SCVAR:路线_唐津线 = 1
+		PRINTFORML 唐津线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------指宿枕崎线--------------------
+
+IF SCVAR:都市名_鹿儿岛中央 == 1 && SCVAR:都市名_谷山 == 1 && SCVAR:都市名_指宿 == 1 && SCVAR:都市名_山川 == 1 && SCVAR:都市名_枕崎 == 1 && SCVAR:路线_指宿枕崎线 != 2
+	SCVAR:路线_指宿枕崎线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破指宿枕崎线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+25000
+	MONEY:自国 += 25000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_鹿儿岛中央 == 1 || SCVAR:都市名_谷山 == 1 || SCVAR:都市名_指宿 == 1 || SCVAR:都市名_山川 == 1 || SCVAR:都市名_枕崎 == 1
+	IF SCVAR:路线_指宿枕崎线 == 0
+		SCVAR:路线_指宿枕崎线 = 1
+		PRINTFORML 指宿枕崎线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------肥萨线--------------------
+
+IF SCVAR:都市名_八代 == 1 && SCVAR:都市名_人吉 == 1 && SCVAR:都市名_吉松 == 1 && SCVAR:都市名_栗野 == 1 && SCVAR:都市名_隼人 == 1 && SCVAR:路线_肥萨线 != 2
+	SCVAR:路线_肥萨线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破肥萨线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+25000
+	MONEY:自国 += 25000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_八代 == 1 || SCVAR:都市名_人吉 == 1 || SCVAR:都市名_吉松 == 1 || SCVAR:都市名_栗野 == 1 || SCVAR:都市名_隼人 == 1
+	IF SCVAR:路线_肥萨线 == 0
+		SCVAR:路线_肥萨线 = 1
+		PRINTFORML 肥萨线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------吉都线--------------------
+
+IF SCVAR:都市名_吉松 == 1 && SCVAR:都市名_えびの == 1 && SCVAR:都市名_都城 == 1 && SCVAR:路线_吉都线 != 2
+	SCVAR:路线_吉都线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破吉都线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+15000
+	MONEY:自国 += 15000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_吉松 == 1 || SCVAR:都市名_えびの == 1 || SCVAR:都市名_都城 == 1
+	IF SCVAR:路线_吉都线 == 0
+		SCVAR:路线_吉都线 = 1
+		PRINTFORML 吉都线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------三角线--------------------
+
+IF SCVAR:都市名_宇土 == 1 && SCVAR:都市名_三角 == 1 && SCVAR:路线_三角线 != 2
+	SCVAR:路线_三角线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破三角线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_宇土 == 1 || SCVAR:都市名_三角 == 1
+	IF SCVAR:路线_三角线 == 0
+		SCVAR:路线_三角线 = 1
+		PRINTFORML 三角线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------丰肥本线--------------------
+
+IF SCVAR:都市名_熊本 == 1 && SCVAR:都市名_肥后大津 == 1 && SCVAR:都市名_立野 == 1 && SCVAR:都市名_宫地 == 1 && SCVAR:都市名_丰后竹田 == 1 && SCVAR:都市名_大分 == 1 && SCVAR:路线_丰肥本线 != 2
+	SCVAR:路线_丰肥本线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破丰肥本线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+30000
+	MONEY:自国 += 30000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_熊本 == 1 || SCVAR:都市名_肥后大津 == 1 || SCVAR:都市名_立野 == 1 || SCVAR:都市名_宫地 == 1 || SCVAR:都市名_丰后竹田 == 1 || SCVAR:都市名_大分 == 1
+	IF SCVAR:路线_丰肥本线 == 0
+		SCVAR:路线_丰肥本线 = 1
+		PRINTFORML 丰肥本线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------久大本线--------------------
+
+IF SCVAR:都市名_久留米 == 1 && SCVAR:都市名_うきは == 1 && SCVAR:都市名_夜明 == 1 && SCVAR:都市名_日田 == 1 && SCVAR:都市名_由布院 == 1 && SCVAR:都市名_大分 == 1 && SCVAR:路线_久大本线 != 2
+	SCVAR:路线_久大本线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破久大本线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+30000
+	MONEY:自国 += 30000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_久留米 == 1 || SCVAR:都市名_うきは == 1 || SCVAR:都市名_夜明 == 1 || SCVAR:都市名_日田 == 1 || SCVAR:都市名_由布院 == 1 || SCVAR:都市名_大分 == 1
+	IF SCVAR:路线_久大本线 == 0
+		SCVAR:路线_久大本线 = 1
+		PRINTFORML 久大本线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------香椎线--------------------
+
+IF SCVAR:都市名_西户崎 == 1 && SCVAR:都市名_香椎 == 1 && SCVAR:都市名_长者原 == 1 && SCVAR:都市名_宇美 == 1 && SCVAR:路线_香椎线 != 2
+	SCVAR:路线_香椎线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破香椎线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+20000
+	MONEY:自国 += 20000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_西户崎 == 1 || SCVAR:都市名_香椎 == 1 || SCVAR:都市名_长者原 == 1 || SCVAR:都市名_宇美 == 1
+	IF SCVAR:路线_香椎线 == 0
+		SCVAR:路线_香椎线 = 1
+		PRINTFORML 香椎线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------臼之浦线--------------------
+
+IF SCVAR:都市名_佐々 == 1 && SCVAR:都市名_臼ノ浦 == 1 && SCVAR:路线_臼ノ浦线 != 2
+	SCVAR:路线_臼ノ浦线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破臼之浦线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_佐々 == 1 || SCVAR:都市名_臼ノ浦 == 1
+	IF SCVAR:路线_臼ノ浦线 == 0
+		SCVAR:路线_臼ノ浦线 = 1
+		PRINTFORML 臼之浦线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------世知原线--------------------
+
+IF SCVAR:都市名_吉井 == 1 && SCVAR:都市名_世知原 == 1 && SCVAR:路线_世知原线 != 2
+	SCVAR:路线_世知原线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破世知原线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_吉井 == 1 || SCVAR:都市名_世知原 == 1
+	IF SCVAR:路线_世知原线 == 0
+		SCVAR:路线_世知原线 = 1
+		PRINTFORML 世知原线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------唐津线 岸岳支线--------------------
+
+IF SCVAR:都市名_山本 == 1 && SCVAR:都市名_岸岳 == 1 && SCVAR:路线_唐津线岸岳支线 != 2
+	SCVAR:路线_唐津线岸岳支线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破唐津线 岸岳支线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_山本 == 1 || SCVAR:都市名_岸岳 == 1
+	IF SCVAR:路线_唐津线岸岳支线 == 0
+		SCVAR:路线_唐津线岸岳支线 = 1
+		PRINTFORML 唐津线 岸岳支线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------佐贺线--------------------
+
+IF SCVAR:都市名_佐贺 == 1 && SCVAR:都市名_筑后大川 == 1 && SCVAR:都市名_瀬高 == 1 && SCVAR:路线_佐贺线 != 2
+	SCVAR:路线_佐贺线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破佐贺线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+15000
+	MONEY:自国 += 15000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_佐贺 == 1 || SCVAR:都市名_筑后大川 == 1 || SCVAR:都市名_瀬高 == 1
+	IF SCVAR:路线_佐贺线 == 0
+		SCVAR:路线_佐贺线 = 1
+		PRINTFORML 佐贺线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------山野线--------------------
+
+IF SCVAR:都市名_水俣 == 1 && SCVAR:都市名_山野 == 1 && SCVAR:都市名_萨摩大口 == 1 && SCVAR:都市名_栗野 == 1 && SCVAR:路线_山野线 != 2
+	SCVAR:路线_山野线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破山野线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+20000
+	MONEY:自国 += 20000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_水俣 == 1 || SCVAR:都市名_山野 == 1 || SCVAR:都市名_萨摩大口 == 1 || SCVAR:都市名_栗野 == 1
+	IF SCVAR:路线_山野线 == 0
+		SCVAR:路线_山野线 = 1
+		PRINTFORML 山野线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------大隅线--------------------
+
+IF SCVAR:都市名_志布志 == 1 && SCVAR:都市名_鹿屋 == 1 && SCVAR:都市名_海潟温泉 == 1 && SCVAR:都市名_国分 == 1 && SCVAR:路线_大隅线 != 2
+	SCVAR:路线_大隅线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破大隅线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+20000
+	MONEY:自国 += 20000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_志布志 == 1 || SCVAR:都市名_鹿屋 == 1 || SCVAR:都市名_海潟温泉 == 1 || SCVAR:都市名_国分 == 1
+	IF SCVAR:路线_大隅线 == 0
+		SCVAR:路线_大隅线 = 1
+		PRINTFORML 大隅线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------志布志线--------------------
+
+IF SCVAR:都市名_志布志 == 1 && SCVAR:都市名_岩川 == 1 && SCVAR:都市名_西都城 == 1 && SCVAR:路线_志布志线 != 2
+	SCVAR:路线_志布志线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破志布志线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+15000
+	MONEY:自国 += 15000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_志布志 == 1 || SCVAR:都市名_岩川 == 1 || SCVAR:都市名_西都城 == 1
+	IF SCVAR:路线_志布志线 == 0
+		SCVAR:路线_志布志线 = 1
+		PRINTFORML 志布志线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------妻线--------------------
+
+IF SCVAR:都市名_佐土原 == 1 && SCVAR:都市名_杉安 == 1 && SCVAR:路线_妻线 != 2
+	SCVAR:路线_妻线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破妻线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_佐土原 == 1 || SCVAR:都市名_杉安 == 1
+	IF SCVAR:路线_妻线 == 0
+		SCVAR:路线_妻线 = 1
+		PRINTFORML 妻线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------细岛线--------------------
+
+IF SCVAR:都市名_日向市 == 1 && SCVAR:都市名_细岛 == 1 && SCVAR:路线_细岛线 != 2
+	SCVAR:路线_细岛线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破细岛线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_日向市 == 1 || SCVAR:都市名_细岛 == 1
+	IF SCVAR:路线_细岛线 == 0
+		SCVAR:路线_细岛线 = 1
+		PRINTFORML 细岛线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------矢部线--------------------
+
+IF SCVAR:都市名_羽犬冢 == 1 && SCVAR:都市名_黑木 == 1 && SCVAR:路线_矢部线 != 2
+	SCVAR:路线_矢部线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破矢部线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_羽犬冢 == 1 || SCVAR:都市名_黑木 == 1
+	IF SCVAR:路线_矢部线 == 0
+		SCVAR:路线_矢部线 = 1
+		PRINTFORML 矢部线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------宫原线--------------------
+
+IF SCVAR:都市名_丰后森 == 1 && SCVAR:都市名_肥后小国 == 1 && SCVAR:路线_宫原线 != 2
+	SCVAR:路线_宫原线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破宫原线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_丰后森 == 1 || SCVAR:都市名_肥后小国 == 1
+	IF SCVAR:路线_宫原线 == 0
+		SCVAR:路线_宫原线 = 1
+		PRINTFORML 宫原线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------胜田线--------------------
+
+IF SCVAR:都市名_吉冢 == 1 && SCVAR:都市名_宇美 == 1 && SCVAR:都市名_筑前胜田 == 1 && SCVAR:路线_胜田线 != 2
+	SCVAR:路线_胜田线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破胜田线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+15000
+	MONEY:自国 += 15000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_吉冢 == 1 || SCVAR:都市名_宇美 == 1 || SCVAR:都市名_筑前胜田 == 1
+	IF SCVAR:路线_胜田线 == 0
+		SCVAR:路线_胜田线 = 1
+		PRINTFORML 胜田线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------室木线--------------------
+
+IF SCVAR:都市名_远贺川 == 1 && SCVAR:都市名_室木 == 1 && SCVAR:路线_室木线 != 2
+	SCVAR:路线_室木线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破室木线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_远贺川 == 1 || SCVAR:都市名_室木 == 1
+	IF SCVAR:路线_室木线 == 0
+		SCVAR:路线_室木线 = 1
+		PRINTFORML 室木线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------宫田线--------------------
+
+IF SCVAR:都市名_胜野 == 1 && SCVAR:都市名_筑前宫田 == 1 && SCVAR:路线_宫田线 != 2
+	SCVAR:路线_宫田线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破宫田线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_胜野 == 1 || SCVAR:都市名_筑前宫田 == 1
+	IF SCVAR:路线_宫田线 == 0
+		SCVAR:路线_宫田线 = 1
+		PRINTFORML 宫田线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------香月线--------------------
+
+IF SCVAR:都市名_中间 == 1 && SCVAR:都市名_香月 == 1 && SCVAR:路线_香月线 != 2
+	SCVAR:路线_香月线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破香月线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_中间 == 1 || SCVAR:都市名_香月 == 1
+	IF SCVAR:路线_香月线 == 0
+		SCVAR:路线_香月线 = 1
+		PRINTFORML 香月线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------添田线--------------------
+
+IF SCVAR:都市名_香春 == 1 && SCVAR:都市名_大任 == 1 && SCVAR:都市名_添田 == 1 && SCVAR:路线_添田线 != 2
+	SCVAR:路线_添田线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破添田线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+15000
+	MONEY:自国 += 15000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_香春 == 1 || SCVAR:都市名_大任 == 1 || SCVAR:都市名_添田 == 1
+	IF SCVAR:路线_添田线 == 0
+		SCVAR:路线_添田线 = 1
+		PRINTFORML 添田线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------福冈市地铁机场线--------------------
+
+IF SCVAR:都市名_侄浜 == 1 && SCVAR:都市名_天神 == 1 && SCVAR:都市名_博多 == 1 && SCVAR:都市名_福冈空港 == 1 && SCVAR:路线_福冈市地下铁空港线 != 2
+	SCVAR:路线_福冈市地下铁空港线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破福冈市地铁机场线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+20000
+	MONEY:自国 += 20000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_侄浜 == 1 || SCVAR:都市名_天神 == 1 || SCVAR:都市名_博多 == 1 || SCVAR:都市名_福冈空港 == 1
+	IF SCVAR:路线_福冈市地下铁空港线 == 0
+		SCVAR:路线_福冈市地下铁空港线 = 1
+		PRINTFORML 福冈市地铁机场线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------平成筑丰铁道田川线--------------------
+
+IF SCVAR:都市名_行桥 == 1 && SCVAR:都市名_油须原 == 1 && SCVAR:都市名_田川伊田 == 1 && SCVAR:路线_平成筑丰铁道田川线 != 2
+	SCVAR:路线_平成筑丰铁道田川线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破平成筑丰铁道田川线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+15000
+	MONEY:自国 += 15000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_行桥 == 1 || SCVAR:都市名_油须原 == 1 || SCVAR:都市名_田川伊田 == 1
+	IF SCVAR:路线_平成筑丰铁道田川线 == 0
+		SCVAR:路线_平成筑丰铁道田川线 = 1
+		PRINTFORML 平成筑丰铁道田川线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------平成筑丰铁道伊田线--------------------
+
+IF SCVAR:都市名_直方 == 1 && SCVAR:都市名_金田 == 1 && SCVAR:都市名_田川伊田 == 1 && SCVAR:路线_平成筑丰铁道伊田线 != 2
+	SCVAR:路线_平成筑丰铁道伊田线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破平成筑丰铁道伊田线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+15000
+	MONEY:自国 += 15000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_直方 == 1 || SCVAR:都市名_金田 == 1 || SCVAR:都市名_田川伊田 == 1
+	IF SCVAR:路线_平成筑丰铁道伊田线 == 0
+		SCVAR:路线_平成筑丰铁道伊田线 = 1
+		PRINTFORML 平成筑丰铁道伊田线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------平成筑丰铁道糸田线--------------------
+
+IF SCVAR:都市名_田川后藤寺 == 1 && SCVAR:都市名_金田 == 1 && SCVAR:路线_平成筑丰铁道糸田线 != 2
+	SCVAR:路线_平成筑丰铁道糸田线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破平成筑丰铁道糸田线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_田川后藤寺 == 1 || SCVAR:都市名_金田 == 1
+	IF SCVAR:路线_平成筑丰铁道糸田线 == 0
+		SCVAR:路线_平成筑丰铁道糸田线 = 1
+		PRINTFORML 平成筑丰铁道糸田线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------松浦铁道西九州线--------------------
+
+IF SCVAR:都市名_有田 == 1 && SCVAR:都市名_伊万里 == 1 && SCVAR:都市名_松浦 == 1 && SCVAR:都市名_吉井 == 1 && SCVAR:都市名_たびら平户口 == 1 && SCVAR:都市名_佐々 == 1 && SCVAR:都市名_佐世保 == 1 && SCVAR:路线_松浦铁道西九州线 != 2
+	SCVAR:路线_松浦铁道西九州线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破松浦铁道西九州线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+35000
+	MONEY:自国 += 35000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_有田 == 1 || SCVAR:都市名_伊万里 == 1 || SCVAR:都市名_松浦 == 1 || SCVAR:都市名_吉井 == 1 || SCVAR:都市名_たびら平户口 == 1 || SCVAR:都市名_佐々 == 1 || SCVAR:都市名_佐世保 == 1
+	IF SCVAR:路线_松浦铁道西九州线 == 0
+		SCVAR:路线_松浦铁道西九州线 = 1
+		PRINTFORML 松浦铁道西九州线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------岛原铁道线--------------------
+
+IF SCVAR:都市名_谏早 == 1 && SCVAR:都市名_岛原 == 1 && SCVAR:都市名_加津佐 == 1 && SCVAR:路线_岛原铁道线 != 2
+	SCVAR:路线_岛原铁道线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破岛原铁道线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+15000
+	MONEY:自国 += 15000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_谏早 == 1 || SCVAR:都市名_岛原 == 1 || SCVAR:都市名_加津佐 == 1
+	IF SCVAR:路线_岛原铁道线 == 0
+		SCVAR:路线_岛原铁道线 = 1
+		PRINTFORML 岛原铁道线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------球磨川铁道汤前线--------------------
+
+IF SCVAR:都市名_人吉 == 1 && SCVAR:都市名_汤前 == 1 && SCVAR:路线_くま川铁道汤前线 != 2
+	SCVAR:路线_くま川铁道汤前线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破球磨川铁道汤前线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_人吉 == 1 || SCVAR:都市名_汤前 == 1
+	IF SCVAR:路线_くま川铁道汤前线 == 0
+		SCVAR:路线_くま川铁道汤前线 = 1
+		PRINTFORML 球磨川铁道汤前线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------南阿苏铁道高森线--------------------
+
+IF SCVAR:都市名_立野 == 1 && SCVAR:都市名_高森 == 1 && SCVAR:路线_南阿苏铁道高森线 != 2
+	SCVAR:路线_南阿苏铁道高森线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破南阿苏铁道高森线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_立野 == 1 || SCVAR:都市名_高森 == 1
+	IF SCVAR:路线_南阿苏铁道高森线 == 0
+		SCVAR:路线_南阿苏铁道高森线 = 1
+		PRINTFORML 南阿苏铁道高森线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------甘木铁道甘木线--------------------
+
+IF SCVAR:都市名_基山 == 1 && SCVAR:都市名_甘木 == 1 && SCVAR:路线_甘木铁道甘木线 != 2
+	SCVAR:路线_甘木铁道甘木线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破甘木铁道甘木线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_基山 == 1 || SCVAR:都市名_甘木 == 1
+	IF SCVAR:路线_甘木铁道甘木线 == 0
+		SCVAR:路线_甘木铁道甘木线 = 1
+		PRINTFORML 甘木铁道甘木线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------南萨铁道枕崎线--------------------
+
+IF SCVAR:都市名_伊集院 == 1 && SCVAR:都市名_加世田 == 1 && SCVAR:都市名_枕崎 == 1 && SCVAR:路线_南萨铁道枕崎线 != 2
+	SCVAR:路线_南萨铁道枕崎线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破南萨铁道枕崎线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+15000
+	MONEY:自国 += 15000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_伊集院 == 1 || SCVAR:都市名_加世田 == 1 || SCVAR:都市名_枕崎 == 1
+	IF SCVAR:路线_南萨铁道枕崎线 == 0
+		SCVAR:路线_南萨铁道枕崎线 = 1
+		PRINTFORML 南萨铁道枕崎线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------南萨铁道万世线--------------------
+
+IF SCVAR:都市名_萨摩万世 == 1 && SCVAR:都市名_加世田 == 1 && SCVAR:路线_南萨铁道万世线 != 2
+	SCVAR:路线_南萨铁道万世线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破南萨铁道万世线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_萨摩万世 == 1 || SCVAR:都市名_加世田 == 1
+	IF SCVAR:路线_南萨铁道万世线 == 0
+		SCVAR:路线_南萨铁道万世线 = 1
+		PRINTFORML 南萨铁道万世线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------南萨铁道知览线--------------------
+
+IF SCVAR:都市名_知览 == 1 && SCVAR:都市名_加世田 == 1 && SCVAR:路线_南萨铁道知览线 != 2
+	SCVAR:路线_南萨铁道知览线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破南萨铁道知览线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_知览 == 1 || SCVAR:都市名_加世田 == 1
+	IF SCVAR:路线_南萨铁道知览线 == 0
+		SCVAR:路线_南萨铁道知览线 = 1
+		PRINTFORML 南萨铁道知览线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------高千穗铁道高千穗线--------------------
+
+IF SCVAR:都市名_延冈 == 1 && SCVAR:都市名_高千穂 == 1 && SCVAR:路线_高千穂铁道高千穂线 != 2
+	SCVAR:路线_高千穂铁道高千穂线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破高千穗铁道高千穗线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_延冈 == 1 || SCVAR:都市名_高千穂 == 1
+	IF SCVAR:路线_高千穂铁道高千穂线 == 0
+		SCVAR:路线_高千穂铁道高千穂线 = 1
+		PRINTFORML 高千穗铁道高千穗线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------肥萨橙铁道线--------------------
+
+IF SCVAR:都市名_八代 == 1 && SCVAR:都市名_新水俣 == 1 && SCVAR:都市名_水俣 == 1 && SCVAR:都市名_出水 == 1 && SCVAR:都市名_阿久根 == 1 && SCVAR:都市名_川内 == 1 && SCVAR:路线_肥萨おれんじ铁道线 != 2
+	SCVAR:路线_肥萨おれんじ铁道线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破肥萨橙铁道线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+30000
+	MONEY:自国 += 30000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_八代 == 1 || SCVAR:都市名_新水俣 == 1 || SCVAR:都市名_水俣 == 1 || SCVAR:都市名_出水 == 1 || SCVAR:都市名_阿久根 == 1 || SCVAR:都市名_川内 == 1
+	IF SCVAR:路线_肥萨おれんじ铁道线 == 0
+		SCVAR:路线_肥萨おれんじ铁道线 = 1
+		PRINTFORML 肥萨橙铁道线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------宫崎机场线--------------------
+
+IF SCVAR:都市名_田吉 == 1 && SCVAR:都市名_宫崎空港 == 1 && SCVAR:路线_宫崎空港线 != 2
+	SCVAR:路线_宫崎空港线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破宫崎机场线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_田吉 == 1 || SCVAR:都市名_宫崎空港 == 1
+	IF SCVAR:路线_宫崎空港线 == 0
+		SCVAR:路线_宫崎空港线 = 1
+		PRINTFORML 宫崎机场线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------日南线--------------------
+
+IF SCVAR:都市名_志布志 == 1 && SCVAR:都市名_油津 == 1 && SCVAR:都市名_田吉 == 1 && SCVAR:都市名_南宫崎 == 1 && SCVAR:路线_日南线 != 2
+	SCVAR:路线_日南线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破日南线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+20000
+	MONEY:自国 += 20000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_志布志 == 1 || SCVAR:都市名_油津 == 1 || SCVAR:都市名_田吉 == 1 || SCVAR:都市名_南宫崎 == 1
+	IF SCVAR:路线_日南线 == 0
+		SCVAR:路线_日南线 = 1
+		PRINTFORML 日南线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------虾野高原线--------------------
+
+IF SCVAR:都市名_八代 == 1 && SCVAR:都市名_人吉 == 1 && SCVAR:都市名_吉松 == 1 && SCVAR:都市名_えびの == 1 && SCVAR:都市名_都城 == 1 && SCVAR:路线_えびの高原线 != 2
+	SCVAR:路线_えびの高原线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破虾野高原线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+25000
+	MONEY:自国 += 25000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_八代 == 1 || SCVAR:都市名_人吉 == 1 || SCVAR:都市名_吉松 == 1 || SCVAR:都市名_えびの == 1 || SCVAR:都市名_都城 == 1
+	IF SCVAR:路线_えびの高原线 == 0
+		SCVAR:路线_えびの高原线 = 1
+		PRINTFORML 虾野高原线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------福北丰线--------------------
+
+IF SCVAR:都市名_黑崎 == 1 && SCVAR:都市名_折尾 == 1 && SCVAR:都市名_中间 == 1 && SCVAR:都市名_直方 == 1 && SCVAR:都市名_新饭冢 == 1 && SCVAR:都市名_饭冢 == 1 && SCVAR:都市名_桂川 == 1 && SCVAR:都市名_筿栗 == 1 && SCVAR:都市名_长者原 == 1 && SCVAR:都市名_吉冢 == 1 && SCVAR:都市名_博多 == 1 && SCVAR:路线_福北ゆたか线 != 2
+	SCVAR:路线_福北ゆたか线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破福北丰线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+55000
+	MONEY:自国 += 55000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_黑崎 == 1 || SCVAR:都市名_折尾 == 1 || SCVAR:都市名_中间 == 1 || SCVAR:都市名_直方 == 1 || SCVAR:都市名_新饭冢 == 1 || SCVAR:都市名_饭冢 == 1 || SCVAR:都市名_桂川 == 1 || SCVAR:都市名_筿栗 == 1 || SCVAR:都市名_长者原 == 1 || SCVAR:都市名_吉冢 == 1 || SCVAR:都市名_博多 == 1
+	IF SCVAR:路线_福北ゆたか线 == 0
+		SCVAR:路线_福北ゆたか线 = 1
+		PRINTFORML 福北丰线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------原田线--------------------
+
+IF SCVAR:都市名_原田 == 1 && SCVAR:都市名_桂川 == 1 && SCVAR:路线_原田线 != 2
+	SCVAR:路线_原田线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破原田线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_原田 == 1 || SCVAR:都市名_桂川 == 1
+	IF SCVAR:路线_原田线 == 0
+		SCVAR:路线_原田线 = 1
+		PRINTFORML 原田线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------若松线--------------------
+
+IF SCVAR:都市名_若松 == 1 && SCVAR:都市名_折尾 == 1 && SCVAR:路线_若松线 != 2
+	SCVAR:路线_若松线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破若松线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 10000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_若松 == 1 || SCVAR:都市名_折尾 == 1
+	IF SCVAR:路线_若松线 == 0
+		SCVAR:路线_若松线 = 1
+		PRINTFORML 若松线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------日肥线--------------------
+
+IF SCVAR:都市名_佐土原 == 1 && SCVAR:都市名_杉安 == 1 && SCVAR:都市名_村所 == 1 && SCVAR:都市名_汤前 == 1 && SCVAR:都市名_人吉 == 1 && SCVAR:路线_日肥线 != 2
+	SCVAR:路线_日肥线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破日肥线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+25000
+	MONEY:自国 += 25000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_佐土原 == 1 && SCVAR:都市名_杉安 == 1 && SCVAR:都市名_村所 == 1 || SCVAR:都市名_汤前 == 1 || SCVAR:都市名_人吉 == 1
+	IF SCVAR:路线_日肥线 == 0
+		SCVAR:路线_日肥线 = 1
+		PRINTFORML 日肥线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------高千穗线--------------------
+
+IF SCVAR:都市名_延冈 == 1 && SCVAR:都市名_高千穂 == 1 && SCVAR:都市名_日向泊 == 1 && SCVAR:都市名_高森 == 1 && SCVAR:都市名_立野 == 1 && SCVAR:路线_高千穂线 != 2
+	SCVAR:路线_高千穂线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破高千穗线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+25000
+	MONEY:自国 += 25000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_延冈 == 1 && SCVAR:都市名_高千穂 == 1 && SCVAR:都市名_日向泊 == 1 || SCVAR:都市名_高森 == 1 || SCVAR:都市名_立野 == 1
+	IF SCVAR:路线_高千穂线 == 0
+		SCVAR:路线_高千穂线 = 1
+		PRINTFORML 高千穗线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------古江线--------------------
+
+IF SCVAR:都市名_志布志 == 1 && SCVAR:都市名_鹿屋 == 1 && SCVAR:都市名_海潟温泉 == 1 && SCVAR:路线_古江线 != 2
+	SCVAR:路线_古江线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破古江线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+15000
+	MONEY:自国 += 15000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_志布志 == 1 || SCVAR:都市名_鹿屋 == 1 || SCVAR:都市名_海潟温泉 == 1
+	IF SCVAR:路线_古江线 == 0
+		SCVAR:路线_古江线 = 1
+		PRINTFORML 古江线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------上山田线--------------------
+
+IF SCVAR:都市名_饭冢 == 1 && SCVAR:都市名_下山田 == 1 && SCVAR:都市名_丰前川崎 == 1 && SCVAR:路线_上山田线 != 2
+	SCVAR:路线_上山田线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破上山田线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+15000
+	MONEY:自国 += 15000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_饭冢 == 1 || SCVAR:都市名_下山田 == 1 || SCVAR:都市名_丰前川崎 == 1
+	IF SCVAR:路线_上山田线 == 0
+		SCVAR:路线_上山田线 = 1
+		PRINTFORML 上山田线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------油须原线--------------------
+
+IF SCVAR:都市名_下山田 == 1 && SCVAR:都市名_丰前川崎 == 1 && SCVAR:都市名_大任 == 1 && SCVAR:都市名_油须原 == 1 && SCVAR:路线_油须原线 != 2
+	SCVAR:路线_油须原线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破油须原线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+15000
+	MONEY:自国 += 15000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_下山田 == 1 || SCVAR:都市名_丰前川崎 == 1 || SCVAR:都市名_大任 == 1 || SCVAR:都市名_油须原 == 1
+	IF SCVAR:路线_油须原线 == 0
+		SCVAR:路线_油须原线 = 1
+		PRINTFORML 油须原线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------日田彦山线BRT--------------------
+
+IF SCVAR:都市名_添田 == 1 && SCVAR:都市名_夜明 == 1 && SCVAR:路线_日田彦山线 != 2
+	SCVAR:路线_日田彦山线BRT = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破日田彦山线BRT！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 30000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_添田 == 1 || SCVAR:都市名_夜明 == 1
+	IF SCVAR:路线_日田彦山线BRT == 0
+		SCVAR:路线_日田彦山线BRT = 1
+		PRINTFORML 日田彦山线BRT踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------九州肥筑铁道线--------------------
+
+IF SCVAR:都市名_瀬高 == 1 && SCVAR:都市名_南关 == 1 && SCVAR:路线_九州肥筑铁道线 != 2
+	SCVAR:路线_九州肥筑铁道线 = 2
+	SETCOLOR カラー_注意
+	PRINTFORML 已踏破九州肥筑铁道线！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+10000
+	MONEY:自国 += 30000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_瀬高 == 1 || SCVAR:都市名_南关 == 1
+	IF SCVAR:路线_九州肥筑铁道线 == 0
+		SCVAR:路线_九州肥筑铁道线 = 1
+		PRINTFORML 九州肥筑铁道线踏破挑战开始
+		PRINTFORML 进度请在[任务]中确认
+		PRINTFORMW
+	ENDIF
+ENDIF
+;--------------------隈府线（暂称）--------------------
+
+IF SCVAR:都市名_佐贺 == 1 && SCVAR:都市名_筑后大川 == 1 && SCVAR:都市名_瀬高 == 1 && SCVAR:都市名_南关 == 1 && SCVAR:都市名_山鹿 == 1 && SCVAR:都市名_菊池 == 1 && SCVAR:都市名_肥后大津 == 1 && SCVAR:都市名_中津江 == 1 && SCVAR:都市名_肥后小国 == 1 && SCVAR:都市名_丰后森 == 1 && SCVAR:路线_隈府线（仮称） != 2
+	SCVAR:路线_隈府线（仮称） = 2
+	SETCOLOR カラー_注意
+	PRINTFORML (隐藏线路)已踏破改正铁道敷设法别表第113号！
+	RESETCOLOR
+	PRINTFORML 赏金：国库+50000
+	PRINTFORML
+	PRINTFORML 佐贺━瀬高━菊池┳肥后小国━丰后森
+	PRINTFORML 　　　　　　　　┗肥后大津
+	MONEY:自国 += 50000
+	PRINTFORMW
+ELSEIF SCVAR:都市名_佐贺 == 1 || SCVAR:都市名_筑后大川 == 1 || SCVAR:都市名_瀬高 == 1 || SCVAR:都市名_南关 == 1 || SCVAR:都市名_山鹿 == 1 || SCVAR:都市名_菊池 == 1 || SCVAR:都市名_肥后大津 == 1 || SCVAR:都市名_中津江 == 1 || SCVAR:都市名_肥后小国 == 1 || SCVAR:都市名_丰后森 == 1
+	IF SCVAR:路线_隈府线（仮称） == 0
+		SCVAR:路线_隈府线（仮称） = 1
+		PRINTFORMW
+	ENDIF
+ENDIF
+
+@BUTTON_NATIONAL_MISSION_SCENARIO_33
+#DIM 表示路线
+
+LOCALS:1 = 九州新干线
+LOCALS:2 = 西九州新干线
+LOCALS:3 = 山阳新干线
+LOCALS:4 = 博多南线
+LOCALS:5 = 鹿儿岛本线
+LOCALS:6 = 长崎本线
+LOCALS:7 = 筑丰本线
+LOCALS:8 = 日丰本线
+LOCALS:9 = 筑肥线
+LOCALS:10 = 长崎本线长与支线
+LOCALS:11 = 佐世保线
+LOCALS:12 = 大村线
+LOCALS:13 = 日田彦山线
+LOCALS:14 = 后藤寺线
+LOCALS:15 = 筿栗线
+LOCALS:16 = 唐津线
+LOCALS:17 = 指宿枕崎线
+LOCALS:18 = 肥萨线
+LOCALS:19 = 吉都线
+LOCALS:20 = 三角线
+LOCALS:21 = 丰肥本线
+LOCALS:22 = 久大本线
+LOCALS:23 = 香椎线
+LOCALS:24 = 臼ノ浦线
+LOCALS:25 = 世知原线
+LOCALS:26 = 唐津线岸岳支线
+LOCALS:27 = 佐贺线
+LOCALS:28 = 山野线
+LOCALS:29 = 大隅线
+LOCALS:30 = 志布志线
+LOCALS:31 = 妻线
+LOCALS:32 = 细岛线
+LOCALS:33 = 矢部线
+LOCALS:34 = 宫原线
+LOCALS:35 = 胜田线
+LOCALS:36 = 室木线
+LOCALS:37 = 宫田线
+LOCALS:38 = 香月线
+LOCALS:39 = 添田线
+LOCALS:40 = 福冈市地下铁空港线
+LOCALS:41 = 平成筑丰铁道田川线
+LOCALS:42 = 平成筑丰铁道伊田线
+LOCALS:43 = 平成筑丰铁道糸田线
+LOCALS:44 = 松浦铁道西九州线
+LOCALS:45 = 岛原铁道线
+LOCALS:46 = くま川铁道汤前线
+LOCALS:47 = 南阿苏铁道高森线
+LOCALS:48 = 甘木铁道甘木线
+LOCALS:49 = 南萨铁道枕崎线
+LOCALS:50 = 南萨铁道万世线
+LOCALS:51 = 南萨铁道知览线
+LOCALS:52 = 高千穂铁道高千穂线
+LOCALS:53 = 肥萨おれんじ铁道线
+LOCALS:54 = 宫崎空港线
+LOCALS:55 = 日南线
+LOCALS:56 = えびの高原线
+LOCALS:57 = 福北ゆたか线
+LOCALS:58 = 原田线
+LOCALS:59 = 若松线
+LOCALS:60 = 日肥线
+LOCALS:61 = 高千穂线
+LOCALS:62 = 古江线
+LOCALS:63 = 上山田线
+LOCALS:64 = 油须原线
+LOCALS:65 = 日田彦山线BRT
+LOCALS:66 = 九州肥筑铁道线
+LOCALS:67 = 隈府线（仮称）
+
+
+FOR 表示路线, 0, ((路线_隈府线（仮称） - 路线_九州新干线 + 1)/3)+1
+	SELECTCASE SCVAR:(201+(表示路线*3))
+		CASE 1
+			PRINTBUTTON @"{1+(表示路线*3), 2}[%LOCALS:(1+(表示路线*3))%]", 2001+(表示路线*3)
+			PRINT 　
+		CASE 2
+			SETCOLOR カラー_选择中
+			PRINTBUTTON @"{1+(表示路线*3), 2}[%LOCALS:(1+(表示路线*3))%]", 2001+(表示路线*3)
+			RESETCOLOR
+			PRINT 　
+	ENDSELECT
+	SELECTCASE SCVAR:(202+(表示路线*3))
+		CASE 1
+			PRINTBUTTON @"{2+(表示路线*3), 2}[%LOCALS:(2+(表示路线*3))%]", 2002+(表示路线*3)
+			PRINT 　
+		CASE 2
+			SETCOLOR カラー_选择中
+			PRINTBUTTON @"{2+(表示路线*3), 2}[%LOCALS:(2+(表示路线*3))%]", 2002+(表示路线*3)
+			RESETCOLOR
+			PRINT 　
+	ENDSELECT
+	SELECTCASE SCVAR:(203+(表示路线*3))
+		CASE 1
+			PRINTBUTTON @"{3+(表示路线*3), 2}[%LOCALS:(3+(表示路线*3))%]", 2003+(表示路线*3)
+			PRINT 　
+		CASE 2
+			SETCOLOR カラー_选择中
+			PRINTBUTTON @"{3+(表示路线*3), 2}[%LOCALS:(3+(表示路线*3))%]", 2003+(表示路线*3)
+			RESETCOLOR
+	ENDSELECT
+	PRINTL
+NEXT
+
+@SHOW_NATIONAL_MISSION_SCENARIO_33(结果)
+#DIM 结果
+结果 += 200
+
+SELECTCASE 结果
+	CASE 路线_九州新干线
+		SELECTCASE SCVAR:都市名_博多
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 博多
+				RESETCOLOR
+			CASEELSE
+				PRINT 博多
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_新鸟栖
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 新鸟栖
+				RESETCOLOR
+			CASEELSE
+				PRINT 新鸟栖
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_久留米
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 久留米
+				RESETCOLOR
+			CASEELSE
+				PRINT 久留米
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_筑后船小屋
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 筑后船小屋
+				RESETCOLOR
+			CASEELSE
+				PRINT 筑后船小屋
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_新大牟田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 新大牟田
+				RESETCOLOR
+			CASEELSE
+				PRINT 新大牟田
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_新玉名
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 新玉名
+				RESETCOLOR
+			CASEELSE
+				PRINT 新玉名
+		ENDSELECT
+		PRINTL 　→　
+		PRINTL
+		SELECTCASE SCVAR:都市名_熊本
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 熊本
+				RESETCOLOR
+			CASEELSE
+				PRINT 熊本
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_新八代
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 新八代
+				RESETCOLOR
+			CASEELSE
+				PRINT 新八代
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_新水俣
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 新水俣
+				RESETCOLOR
+			CASEELSE
+				PRINT 新水俣
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_出水
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 出水
+				RESETCOLOR
+			CASEELSE
+				PRINT 出水
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_川内
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 川内
+				RESETCOLOR
+			CASEELSE
+				PRINT 川内
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_鹿儿岛中央
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 鹿儿岛中央
+				RESETCOLOR
+			CASEELSE
+				PRINT 鹿儿岛中央
+		ENDSELECT
+		WAIT
+	CASE 路线_西九州新干线
+		SELECTCASE SCVAR:都市名_武雄温泉
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 武雄温泉
+				RESETCOLOR
+			CASEELSE
+				PRINT 武雄温泉
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_嬉野温泉
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 嬉野温泉
+				RESETCOLOR
+			CASEELSE
+				PRINT 嬉野温泉
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_新大村
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 新大村
+				RESETCOLOR
+			CASEELSE
+				PRINT 新大村
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_谏早
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 谏早
+				RESETCOLOR
+			CASEELSE
+				PRINT 谏早
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_长崎
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 长崎
+				RESETCOLOR
+			CASEELSE
+				PRINT 长崎
+		ENDSELECT
+		WAIT
+	CASE 路线_山阳新干线
+		PRINT 未实装
+		WAIT
+	CASE 路线_博多南线
+		SELECTCASE SCVAR:都市名_博多
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 博多
+				RESETCOLOR
+			CASEELSE
+				PRINT 博多
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_博多南
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 博多南
+				RESETCOLOR
+			CASEELSE
+				PRINT 博多南
+		ENDSELECT
+		WAIT
+	CASE 路线_鹿儿岛本线
+		SELECTCASE SCVAR:都市名_门司港
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 门司港
+				RESETCOLOR
+			CASEELSE
+				PRINT 门司港
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_小仓
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 小仓
+				RESETCOLOR
+			CASEELSE
+				PRINT 小仓
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_西小仓
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 西小仓
+				RESETCOLOR
+			CASEELSE
+				PRINT 西小仓
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_黑崎
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 黑崎
+				RESETCOLOR
+			CASEELSE
+				PRINT 黑崎
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_折尾
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 折尾
+				RESETCOLOR
+			CASEELSE
+				PRINT 折尾
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_远贺川
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 远贺川
+				RESETCOLOR
+			CASEELSE
+				PRINT 远贺川
+		ENDSELECT
+		PRINTL 　→　
+		PRINTL
+		SELECTCASE SCVAR:都市名_香椎
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 香椎
+				RESETCOLOR
+			CASEELSE
+				PRINT 香椎
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_吉冢
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 吉冢
+				RESETCOLOR
+			CASEELSE
+				PRINT 吉冢
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_博多
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 博多
+				RESETCOLOR
+			CASEELSE
+				PRINT 博多
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_原田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 原田
+				RESETCOLOR
+			CASEELSE
+				PRINT 原田
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_基山
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 基山
+				RESETCOLOR
+			CASEELSE
+				PRINT 基山
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_鸟栖
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 鸟栖
+				RESETCOLOR
+			CASEELSE
+				PRINT 鸟栖
+		ENDSELECT
+		PRINTL 　→　
+		PRINTL
+		SELECTCASE SCVAR:都市名_久留米
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 久留米
+				RESETCOLOR
+			CASEELSE
+				PRINT 久留米
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_羽犬冢
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 羽犬冢
+				RESETCOLOR
+			CASEELSE
+				PRINT 羽犬冢
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_筑后船小屋
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 筑后船小屋
+				RESETCOLOR
+			CASEELSE
+				PRINT 筑后船小屋
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_瀬高
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 瀬高
+				RESETCOLOR
+			CASEELSE
+				PRINT 瀬高
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_大牟田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 大牟田
+				RESETCOLOR
+			CASEELSE
+				PRINT 大牟田
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_荒尾
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 荒尾
+				RESETCOLOR
+			CASEELSE
+				PRINT 荒尾
+		ENDSELECT
+		PRINTL 　→　
+		PRINTL
+		SELECTCASE SCVAR:都市名_玉名
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 玉名
+				RESETCOLOR
+			CASEELSE
+				PRINT 玉名
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_熊本
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 熊本
+				RESETCOLOR
+			CASEELSE
+				PRINT 熊本
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_宇土
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 宇土
+				RESETCOLOR
+			CASEELSE
+				PRINT 宇土
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_新八代
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 新八代
+				RESETCOLOR
+			CASEELSE
+				PRINT 新八代
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_八代
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 八代
+				RESETCOLOR
+			CASEELSE
+				PRINT 八代
+		ENDSELECT
+		PRINT 　→
+		SETCOLOR カラー_选择不可
+		PRINT 初野信号场（现：新水俣）
+		RESETCOLOR
+		PRINT →　
+		SELECTCASE SCVAR:都市名_水俣
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 水俣
+				RESETCOLOR
+			CASEELSE
+				PRINT 水俣
+		ENDSELECT
+		PRINTL 　→　
+		PRINTL
+		SELECTCASE SCVAR:都市名_出水
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 出水
+				RESETCOLOR
+			CASEELSE
+				PRINT 出水
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_阿久根
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 阿久根
+				RESETCOLOR
+			CASEELSE
+				PRINT 阿久根
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_川内
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 川内
+				RESETCOLOR
+			CASEELSE
+				PRINT 川内
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_伊集院
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 伊集院
+				RESETCOLOR
+			CASEELSE
+				PRINT 伊集院
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_鹿儿岛中央
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 鹿儿岛中央
+				RESETCOLOR
+			CASEELSE
+				PRINT 鹿儿岛中央
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_鹿儿岛
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 鹿儿岛
+				RESETCOLOR
+			CASEELSE
+				PRINT 鹿儿岛
+		ENDSELECT
+		WAIT
+	CASE 路线_长崎本线
+		SELECTCASE SCVAR:都市名_鸟栖
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 鸟栖
+				RESETCOLOR
+			CASEELSE
+				PRINT 鸟栖
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_新鸟栖
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 新鸟栖
+				RESETCOLOR
+			CASEELSE
+				PRINT 新鸟栖
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_佐贺
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 佐贺
+				RESETCOLOR
+			CASEELSE
+				PRINT 佐贺
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_久保田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 久保田
+				RESETCOLOR
+			CASEELSE
+				PRINT 久保田
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_江北（旧肥前山口）
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 江北（旧肥前山口）
+				RESETCOLOR
+			CASEELSE
+				PRINT 江北（旧肥前山口）
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_肥前鹿岛
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 肥前鹿岛
+				RESETCOLOR
+			CASEELSE
+				PRINT 肥前鹿岛
+		ENDSELECT
+		PRINTL 　→　
+		PRINTL
+		SELECTCASE SCVAR:都市名_肥前浜
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 肥前浜
+				RESETCOLOR
+			CASEELSE
+				PRINT 肥前浜
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_谏早
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 谏早
+				RESETCOLOR
+			CASEELSE
+				PRINT 谏早
+		ENDSELECT
+		PRINT 　→
+		SETCOLOR カラー_选择不可
+		PRINT （新线经由）
+		RESETCOLOR
+		PRINT →　
+		SELECTCASE SCVAR:都市名_长崎
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 长崎
+				RESETCOLOR
+			CASEELSE
+				PRINT 长崎
+		ENDSELECT
+		WAIT
+	CASE 路线_筑丰本线
+		SELECTCASE SCVAR:都市名_若松
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 若松
+				RESETCOLOR
+			CASEELSE
+				PRINT 若松
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_折尾
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 折尾
+				RESETCOLOR
+			CASEELSE
+				PRINT 折尾
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_中间
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 中间
+				RESETCOLOR
+			CASEELSE
+				PRINT 中间
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_直方
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 直方
+				RESETCOLOR
+			CASEELSE
+				PRINT 直方
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_胜野
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 胜野
+				RESETCOLOR
+			CASEELSE
+				PRINT 胜野
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_新饭冢
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 新饭冢
+				RESETCOLOR
+			CASEELSE
+				PRINT 新饭冢
+		ENDSELECT
+		PRINTL 　→　
+		PRINTL
+		SELECTCASE SCVAR:都市名_饭冢
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 饭冢
+				RESETCOLOR
+			CASEELSE
+				PRINT 饭冢
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_桂川
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 桂川
+				RESETCOLOR
+			CASEELSE
+				PRINT 桂川
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_原田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 原田
+				RESETCOLOR
+			CASEELSE
+				PRINT 原田
+		ENDSELECT
+		WAIT
+	CASE 路线_日丰本线
+		SELECTCASE SCVAR:都市名_小仓
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 小仓
+				RESETCOLOR
+			CASEELSE
+				PRINT 小仓
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_西小仓
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 西小仓
+				RESETCOLOR
+			CASEELSE
+				PRINT 西小仓
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_城野
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 城野
+				RESETCOLOR
+			CASEELSE
+				PRINT 城野
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_行桥
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 行桥
+				RESETCOLOR
+			CASEELSE
+				PRINT 行桥
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_中津
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 中津
+				RESETCOLOR
+			CASEELSE
+				PRINT 中津
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_宇佐
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 宇佐
+				RESETCOLOR
+			CASEELSE
+				PRINT 宇佐
+		ENDSELECT
+		PRINTL 　→　
+		PRINTL
+		SELECTCASE SCVAR:都市名_杵筑
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 杵筑
+				RESETCOLOR
+			CASEELSE
+				PRINT 杵筑
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_别府
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 别府
+				RESETCOLOR
+			CASEELSE
+				PRINT 别府
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_大分
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 大分
+				RESETCOLOR
+			CASEELSE
+				PRINT 大分
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_佐伯
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 佐伯
+				RESETCOLOR
+			CASEELSE
+				PRINT 佐伯
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_延冈
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 延冈
+				RESETCOLOR
+			CASEELSE
+				PRINT 延冈
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_日向市
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 日向市
+				RESETCOLOR
+			CASEELSE
+				PRINT 日向市
+		ENDSELECT
+		PRINTL 　→　
+		PRINTL
+		SELECTCASE SCVAR:都市名_佐土原
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 佐土原
+				RESETCOLOR
+			CASEELSE
+				PRINT 佐土原
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_宫崎
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 宫崎
+				RESETCOLOR
+			CASEELSE
+				PRINT 宫崎
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_南宫崎
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 南宫崎
+				RESETCOLOR
+			CASEELSE
+				PRINT 南宫崎
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_都城
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 都城
+				RESETCOLOR
+			CASEELSE
+				PRINT 都城
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_西都城
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 西都城
+				RESETCOLOR
+			CASEELSE
+				PRINT 西都城
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_国分
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 国分
+				RESETCOLOR
+			CASEELSE
+				PRINT 国分
+		ENDSELECT
+		PRINTL 　→　
+		PRINTL
+		SELECTCASE SCVAR:都市名_隼人
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 隼人
+				RESETCOLOR
+			CASEELSE
+				PRINT 隼人
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_鹿儿岛
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 鹿儿岛
+				RESETCOLOR
+			CASEELSE
+				PRINT 鹿儿岛
+		ENDSELECT
+		WAIT
+	CASE 路线_筑肥线
+		SELECTCASE SCVAR:都市名_博多
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 博多
+				RESETCOLOR
+			CASEELSE
+				PRINT 博多
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_西新
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 西新
+				RESETCOLOR
+			CASEELSE
+				PRINT 西新
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_侄浜
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 侄浜
+				RESETCOLOR
+			CASEELSE
+				PRINT 侄浜
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_筑前前原
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 筑前前原
+				RESETCOLOR
+			CASEELSE
+				PRINT 筑前前原
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_唐津
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 唐津
+				RESETCOLOR
+			CASEELSE
+				PRINT 唐津
+		ENDSELECT
+		PRINT 　→　
+		SETCOLOR カラー_选择不可
+		PRINT （旧线经由）
+		RESETCOLOR
+		PRINTL 　→　
+		PRINTL
+		SELECTCASE SCVAR:都市名_山本
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 山本
+				RESETCOLOR
+			CASEELSE
+				PRINT 山本
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_伊万里
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 伊万里
+				RESETCOLOR
+			CASEELSE
+				PRINT 伊万里
+		ENDSELECT
+		WAIT
+	CASE 路线_长崎本线长与支线
+		SELECTCASE SCVAR:都市名_谏早
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 谏早
+				RESETCOLOR
+			CASEELSE
+				PRINT 谏早
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_长与
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 长与
+				RESETCOLOR
+			CASEELSE
+				PRINT 长与
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_长崎
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 长崎
+				RESETCOLOR
+			CASEELSE
+				PRINT 长崎
+		ENDSELECT
+		WAIT
+	CASE 路线_佐世保线
+		SELECTCASE SCVAR:都市名_江北（旧肥前山口）
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 江北（旧肥前山口）
+				RESETCOLOR
+			CASEELSE
+				PRINT 江北（旧肥前山口）
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_武雄温泉
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 武雄温泉
+				RESETCOLOR
+			CASEELSE
+				PRINT 武雄温泉
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_有田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 有田
+				RESETCOLOR
+			CASEELSE
+				PRINT 有田
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_早岐
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 早岐
+				RESETCOLOR
+			CASEELSE
+				PRINT 早岐
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_佐世保
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 佐世保
+				RESETCOLOR
+			CASEELSE
+				PRINT 佐世保
+		ENDSELECT
+		WAIT
+	CASE 路线_大村线
+		SELECTCASE SCVAR:都市名_早岐
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 早岐
+				RESETCOLOR
+			CASEELSE
+				PRINT 早岐
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_ハウステンボス
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT ハウステンボス
+				RESETCOLOR
+			CASEELSE
+				PRINT ハウステンボス
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_新大村
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 新大村
+				RESETCOLOR
+			CASEELSE
+				PRINT 新大村
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_大村
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 大村
+				RESETCOLOR
+			CASEELSE
+				PRINT 大村
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_谏早
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 谏早
+				RESETCOLOR
+			CASEELSE
+				PRINT 谏早
+		ENDSELECT
+		WAIT
+	CASE 路线_日田彦山线
+		SELECTCASE SCVAR:都市名_城野
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 城野
+				RESETCOLOR
+			CASEELSE
+				PRINT 城野
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_香春
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 香春
+				RESETCOLOR
+			CASEELSE
+				PRINT 香春
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_田川伊田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 田川伊田
+				RESETCOLOR
+			CASEELSE
+				PRINT 田川伊田
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_田川后藤寺
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 田川后藤寺
+				RESETCOLOR
+			CASEELSE
+				PRINT 田川后藤寺
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_丰前川崎
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 丰前川崎
+				RESETCOLOR
+			CASEELSE
+				PRINT 丰前川崎
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_添田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 添田
+				RESETCOLOR
+			CASEELSE
+				PRINT 添田
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_夜明
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 夜明
+				RESETCOLOR
+			CASEELSE
+				PRINT 夜明
+		ENDSELECT
+		WAIT
+	CASE 路线_后藤寺线
+		SELECTCASE SCVAR:都市名_新饭冢
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 新饭冢
+				RESETCOLOR
+			CASEELSE
+				PRINT 新饭冢
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_田川后藤寺
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 田川后藤寺
+				RESETCOLOR
+			CASEELSE
+				PRINT 田川后藤寺
+		ENDSELECT
+		WAIT
+	CASE 路线_筿栗线
+		SELECTCASE SCVAR:都市名_桂川
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 桂川
+				RESETCOLOR
+			CASEELSE
+				PRINT 桂川
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_筿栗
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 筿栗
+				RESETCOLOR
+			CASEELSE
+				PRINT 筿栗
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_长者原
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 长者原
+				RESETCOLOR
+			CASEELSE
+				PRINT 长者原
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_吉冢
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 吉冢
+				RESETCOLOR
+			CASEELSE
+				PRINT 吉冢
+		ENDSELECT
+		WAIT
+	CASE 路线_唐津线
+		SELECTCASE SCVAR:都市名_久保田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 久保田
+				RESETCOLOR
+			CASEELSE
+				PRINT 久保田
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_山本
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 山本
+				RESETCOLOR
+			CASEELSE
+				PRINT 山本
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_唐津
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 唐津
+				RESETCOLOR
+			CASEELSE
+				PRINT 唐津
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_西唐津
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 西唐津
+				RESETCOLOR
+			CASEELSE
+				PRINT 西唐津
+		ENDSELECT
+		WAIT
+	CASE 路线_指宿枕崎线
+		SELECTCASE SCVAR:都市名_鹿儿岛中央
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 鹿儿岛中央
+				RESETCOLOR
+			CASEELSE
+				PRINT 鹿儿岛中央
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_谷山
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 谷山
+				RESETCOLOR
+			CASEELSE
+				PRINT 谷山
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_指宿
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 指宿
+				RESETCOLOR
+			CASEELSE
+				PRINT 指宿
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_山川
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 山川
+				RESETCOLOR
+			CASEELSE
+				PRINT 山川
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_枕崎
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 枕崎
+				RESETCOLOR
+			CASEELSE
+				PRINT 枕崎
+		ENDSELECT
+		WAIT
+	CASE 路线_肥萨线
+		SELECTCASE SCVAR:都市名_八代
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 八代
+				RESETCOLOR
+			CASEELSE
+				PRINT 八代
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_人吉
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 人吉
+				RESETCOLOR
+			CASEELSE
+				PRINT 人吉
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_吉松
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 吉松
+				RESETCOLOR
+			CASEELSE
+				PRINT 吉松
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_栗野
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 栗野
+				RESETCOLOR
+			CASEELSE
+				PRINT 栗野
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_隼人
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 隼人
+				RESETCOLOR
+			CASEELSE
+				PRINT 隼人
+		ENDSELECT
+		WAIT
+	CASE 路线_吉都线
+		SELECTCASE SCVAR:都市名_吉松
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 吉松
+				RESETCOLOR
+			CASEELSE
+				PRINT 吉松
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_えびの
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT えびの
+				RESETCOLOR
+			CASEELSE
+				PRINT えびの
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_都城
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 都城
+				RESETCOLOR
+			CASEELSE
+				PRINT 都城
+		ENDSELECT
+		WAIT
+	CASE 路线_三角线
+		SELECTCASE SCVAR:都市名_宇土
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 宇土
+				RESETCOLOR
+			CASEELSE
+				PRINT 宇土
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_三角
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 三角
+				RESETCOLOR
+			CASEELSE
+				PRINT 三角
+		ENDSELECT
+		WAIT
+	CASE 路线_丰肥本线
+		SELECTCASE SCVAR:都市名_大分
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 大分
+				RESETCOLOR
+			CASEELSE
+				PRINT 大分
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_丰后竹田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 丰后竹田
+				RESETCOLOR
+			CASEELSE
+				PRINT 丰后竹田
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_宫地
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 宫地
+				RESETCOLOR
+			CASEELSE
+				PRINT 宫地
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_立野
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 立野
+				RESETCOLOR
+			CASEELSE
+				PRINT 立野
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_肥后大津
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 肥后大津
+				RESETCOLOR
+			CASEELSE
+				PRINT 肥后大津
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_熊本
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 熊本
+				RESETCOLOR
+			CASEELSE
+				PRINT 熊本
+		ENDSELECT
+		WAIT
+	CASE 路线_久大本线
+		SELECTCASE SCVAR:都市名_久留米
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 久留米
+				RESETCOLOR
+			CASEELSE
+				PRINT 久留米
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_うきは
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT うきは
+				RESETCOLOR
+			CASEELSE
+				PRINT うきは
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_夜明
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 夜明
+				RESETCOLOR
+			CASEELSE
+				PRINT 夜明
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_日田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 日田
+				RESETCOLOR
+			CASEELSE
+				PRINT 日田
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_丰后森
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 丰后森
+				RESETCOLOR
+			CASEELSE
+				PRINT 丰后森
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_由布院
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 由布院
+				RESETCOLOR
+			CASEELSE
+				PRINT 由布院
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_大分
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 大分
+				RESETCOLOR
+			CASEELSE
+				PRINT 大分
+		ENDSELECT
+		WAIT
+	CASE 路线_香椎线
+		SELECTCASE SCVAR:都市名_西户崎
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 西户崎
+				RESETCOLOR
+			CASEELSE
+				PRINT 西户崎
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_香椎
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 香椎
+				RESETCOLOR
+			CASEELSE
+				PRINT 香椎
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_长者原
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 长者原
+				RESETCOLOR
+			CASEELSE
+				PRINT 长者原
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_宇美
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 宇美
+				RESETCOLOR
+			CASEELSE
+				PRINT 宇美
+		ENDSELECT
+		WAIT
+	CASE 路线_臼ノ浦线
+		SELECTCASE SCVAR:都市名_佐々
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 佐々
+				RESETCOLOR
+			CASEELSE
+				PRINT 佐々
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_臼ノ浦
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 臼ノ浦
+				RESETCOLOR
+			CASEELSE
+				PRINT 臼ノ浦
+		ENDSELECT
+		WAIT
+	CASE 路线_世知原线
+		SELECTCASE SCVAR:都市名_吉井
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 吉井
+				RESETCOLOR
+			CASEELSE
+				PRINT 吉井
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_世知原
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 世知原
+				RESETCOLOR
+			CASEELSE
+				PRINT 世知原
+		ENDSELECT
+		WAIT
+	CASE 路线_唐津线岸岳支线
+		SELECTCASE SCVAR:都市名_山本
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 山本
+				RESETCOLOR
+			CASEELSE
+				PRINT 山本
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_岸岳
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 岸岳
+				RESETCOLOR
+			CASEELSE
+				PRINT 岸岳
+		ENDSELECT
+		WAIT
+	CASE 路线_佐贺线
+		SELECTCASE SCVAR:都市名_佐贺
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 佐贺
+				RESETCOLOR
+			CASEELSE
+				PRINT 佐贺
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_筑后大川
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 筑后大川
+				RESETCOLOR
+			CASEELSE
+				PRINT 筑后大川
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_瀬高
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 瀬高
+				RESETCOLOR
+			CASEELSE
+				PRINT 瀬高
+		ENDSELECT
+		WAIT
+	CASE 路线_山野线
+		SELECTCASE SCVAR:都市名_水俣
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 水俣
+				RESETCOLOR
+			CASEELSE
+				PRINT 水俣
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_山野
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 山野
+				RESETCOLOR
+			CASEELSE
+				PRINT 山野
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_萨摩大口
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 萨摩大口
+				RESETCOLOR
+			CASEELSE
+				PRINT 萨摩大口
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_栗野
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 栗野
+				RESETCOLOR
+			CASEELSE
+				PRINT 栗野
+		ENDSELECT
+		WAIT
+	CASE 路线_大隅线
+		SELECTCASE SCVAR:都市名_志布志
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 志布志
+				RESETCOLOR
+			CASEELSE
+				PRINT 志布志
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_鹿屋
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 鹿屋
+				RESETCOLOR
+			CASEELSE
+				PRINT 鹿屋
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_海潟温泉
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 海潟温泉
+				RESETCOLOR
+			CASEELSE
+				PRINT 海潟温泉
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_国分
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 国分
+				RESETCOLOR
+			CASEELSE
+				PRINT 国分
+		ENDSELECT
+		WAIT
+	CASE 路线_志布志线
+		SELECTCASE SCVAR:都市名_西都城
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 西都城
+				RESETCOLOR
+			CASEELSE
+				PRINT 西都城
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_岩川
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 岩川
+				RESETCOLOR
+			CASEELSE
+				PRINT 岩川
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_志布志
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 志布志
+				RESETCOLOR
+			CASEELSE
+				PRINT 志布志
+		ENDSELECT
+		WAIT
+	CASE 路线_妻线
+		SELECTCASE SCVAR:都市名_佐土原
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 佐土原
+				RESETCOLOR
+			CASEELSE
+				PRINT 佐土原
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_杉安
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 杉安
+				RESETCOLOR
+			CASEELSE
+				PRINT 杉安
+		ENDSELECT
+		WAIT
+	CASE 路线_细岛线
+		SELECTCASE SCVAR:都市名_日向市
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 日向市
+				RESETCOLOR
+			CASEELSE
+				PRINT 日向市
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_细岛
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 细岛
+				RESETCOLOR
+			CASEELSE
+				PRINT 细岛
+		ENDSELECT
+		WAIT
+	CASE 路线_矢部线
+		SELECTCASE SCVAR:都市名_羽犬冢
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 羽犬冢
+				RESETCOLOR
+			CASEELSE
+				PRINT 羽犬冢
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_黑木
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 黑木
+				RESETCOLOR
+			CASEELSE
+				PRINT 黑木
+		ENDSELECT
+		WAIT
+	CASE 路线_宫原线
+		SELECTCASE SCVAR:都市名_丰后森
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 丰后森
+				RESETCOLOR
+			CASEELSE
+				PRINT 丰后森
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_肥后小国
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 肥后小国
+				RESETCOLOR
+			CASEELSE
+				PRINT 肥后小国
+		ENDSELECT
+		WAIT
+	CASE 路线_胜田线
+		SELECTCASE SCVAR:都市名_吉冢
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 吉冢
+				RESETCOLOR
+			CASEELSE
+				PRINT 吉冢
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_宇美
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 宇美
+				RESETCOLOR
+			CASEELSE
+				PRINT 宇美
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_筑前胜田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 筑前胜田
+				RESETCOLOR
+			CASEELSE
+				PRINT 筑前胜田
+		ENDSELECT
+		WAIT
+	CASE 路线_室木线
+		SELECTCASE SCVAR:都市名_远贺川
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 远贺川
+				RESETCOLOR
+			CASEELSE
+				PRINT 远贺川
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_室木
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 室木
+				RESETCOLOR
+			CASEELSE
+				PRINT 室木
+		ENDSELECT
+		WAIT
+	CASE 路线_宫田线
+		SELECTCASE SCVAR:都市名_胜野
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 胜野
+				RESETCOLOR
+			CASEELSE
+				PRINT 胜野
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_筑前宫田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 筑前宫田
+				RESETCOLOR
+			CASEELSE
+				PRINT 筑前宫田
+		ENDSELECT
+		WAIT
+	CASE 路线_香月线
+		SELECTCASE SCVAR:都市名_中间
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 中间
+				RESETCOLOR
+			CASEELSE
+				PRINT 中间
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_香月
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 香月
+				RESETCOLOR
+			CASEELSE
+				PRINT 香月
+		ENDSELECT
+		WAIT
+	CASE 路线_添田线
+		SELECTCASE SCVAR:都市名_香春
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 香春
+				RESETCOLOR
+			CASEELSE
+				PRINT 香春
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_大任
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 大任
+				RESETCOLOR
+			CASEELSE
+				PRINT 大任
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_添田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 添田
+				RESETCOLOR
+			CASEELSE
+				PRINT 添田
+		ENDSELECT
+		WAIT
+
+	CASE 路线_福冈市地下铁空港线
+		SELECTCASE SCVAR:都市名_侄浜
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 侄浜
+				RESETCOLOR
+			CASEELSE
+				PRINT 侄浜
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_天神
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 天神
+				RESETCOLOR
+			CASEELSE
+				PRINT 天神
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_博多
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 博多
+				RESETCOLOR
+			CASEELSE
+				PRINT 博多
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_福冈空港
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 福冈空港
+				RESETCOLOR
+			CASEELSE
+				PRINT 福冈空港
+		ENDSELECT
+		WAIT
+	CASE 路线_平成筑丰铁道田川线
+		SELECTCASE SCVAR:都市名_行桥
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 行桥
+				RESETCOLOR
+			CASEELSE
+				PRINT 行桥
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_油须原
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 油须原
+				RESETCOLOR
+			CASEELSE
+				PRINT 油须原
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_田川伊田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 田川伊田
+				RESETCOLOR
+			CASEELSE
+				PRINT 田川伊田
+		ENDSELECT
+		WAIT
+	CASE 路线_平成筑丰铁道伊田线
+		SELECTCASE SCVAR:都市名_直方
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 直方
+				RESETCOLOR
+			CASEELSE
+				PRINT 直方
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_金田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 金田
+				RESETCOLOR
+			CASEELSE
+				PRINT 金田
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_田川伊田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 田川伊田
+				RESETCOLOR
+			CASEELSE
+				PRINT 田川伊田
+		ENDSELECT
+		WAIT
+	CASE 路线_平成筑丰铁道糸田线
+		SELECTCASE SCVAR:都市名_金田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 金田
+				RESETCOLOR
+			CASEELSE
+				PRINT 金田
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_田川后藤寺
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 田川后藤寺
+				RESETCOLOR
+			CASEELSE
+				PRINT 田川后藤寺
+		ENDSELECT
+		WAIT
+	CASE 路线_松浦铁道西九州线
+		SELECTCASE SCVAR:都市名_有田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 有田
+				RESETCOLOR
+			CASEELSE
+				PRINT 有田
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_伊万里
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 伊万里
+				RESETCOLOR
+			CASEELSE
+				PRINT 伊万里
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_松浦
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 松浦
+				RESETCOLOR
+			CASEELSE
+				PRINT 松浦
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_吉井
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 吉井
+				RESETCOLOR
+			CASEELSE
+				PRINT 吉井
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_たびら平户口
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT たびら平户口
+				RESETCOLOR
+			CASEELSE
+				PRINT たびら平户口
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_佐々
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 佐々
+				RESETCOLOR
+			CASEELSE
+				PRINT 佐々
+		ENDSELECT
+		SELECTCASE SCVAR:都市名_佐世保
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 佐世保
+				RESETCOLOR
+			CASEELSE
+				PRINT 佐世保
+		ENDSELECT
+		WAIT
+	CASE 路线_岛原铁道线
+		SELECTCASE SCVAR:都市名_谏早
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 谏早
+				RESETCOLOR
+			CASEELSE
+				PRINT 谏早
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_岛原
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 岛原
+				RESETCOLOR
+			CASEELSE
+				PRINT 岛原
+		ENDSELECT
+		SELECTCASE SCVAR:都市名_加津佐
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 加津佐
+				RESETCOLOR
+			CASEELSE
+				PRINT 加津佐
+		ENDSELECT
+		WAIT
+	CASE 路线_くま川铁道汤前线
+		SELECTCASE SCVAR:都市名_人吉
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 人吉
+				RESETCOLOR
+			CASEELSE
+				PRINT 人吉
+		ENDSELECT
+		SELECTCASE SCVAR:都市名_汤前
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 汤前
+				RESETCOLOR
+			CASEELSE
+				PRINT 汤前
+		ENDSELECT
+		WAIT
+	CASE 路线_南阿苏铁道高森线
+		SELECTCASE SCVAR:都市名_立野
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 立野
+				RESETCOLOR
+			CASEELSE
+				PRINT 立野
+		ENDSELECT
+		SELECTCASE SCVAR:都市名_高森
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 高森
+				RESETCOLOR
+			CASEELSE
+				PRINT 高森
+		ENDSELECT
+		WAIT
+	CASE 路线_甘木铁道甘木线
+		SELECTCASE SCVAR:都市名_基山
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 基山
+				RESETCOLOR
+			CASEELSE
+				PRINT 基山
+		ENDSELECT
+		SELECTCASE SCVAR:都市名_甘木
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 甘木
+				RESETCOLOR
+			CASEELSE
+				PRINT 甘木
+		ENDSELECT
+		WAIT
+	CASE 路线_南萨铁道枕崎线
+		SELECTCASE SCVAR:都市名_伊集院
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 伊集院
+				RESETCOLOR
+			CASEELSE
+				PRINT 伊集院
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_加世田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 加世田
+				RESETCOLOR
+			CASEELSE
+				PRINT 加世田
+		ENDSELECT
+		SELECTCASE SCVAR:都市名_枕崎
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 枕崎
+				RESETCOLOR
+			CASEELSE
+				PRINT 枕崎
+		ENDSELECT
+		WAIT
+	CASE 路线_南萨铁道万世线
+		SELECTCASE SCVAR:都市名_加世田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 加世田
+				RESETCOLOR
+			CASEELSE
+				PRINT 加世田
+		ENDSELECT
+		SELECTCASE SCVAR:都市名_萨摩万世
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 萨摩万世
+				RESETCOLOR
+			CASEELSE
+				PRINT 萨摩万世
+		ENDSELECT
+		WAIT
+	CASE 路线_南萨铁道知览线
+		SELECTCASE SCVAR:都市名_加世田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 加世田
+				RESETCOLOR
+			CASEELSE
+				PRINT 加世田
+		ENDSELECT
+		SELECTCASE SCVAR:都市名_知览
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 知览
+				RESETCOLOR
+			CASEELSE
+				PRINT 知览
+		ENDSELECT
+		WAIT
+	CASE 路线_高千穂铁道高千穂线
+		SELECTCASE SCVAR:都市名_延冈
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 延冈
+				RESETCOLOR
+			CASEELSE
+				PRINT 延冈
+		ENDSELECT
+		SELECTCASE SCVAR:都市名_高千穂
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 高千穂
+				RESETCOLOR
+			CASEELSE
+				PRINT 高千穂
+		ENDSELECT
+		WAIT
+
+	CASE 路线_肥萨おれんじ铁道线
+		SELECTCASE SCVAR:都市名_八代
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 八代
+				RESETCOLOR
+			CASEELSE
+				PRINT 八代
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_新水俣
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 新水俣
+				RESETCOLOR
+			CASEELSE
+				PRINT 新水俣
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_水俣
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 水俣
+				RESETCOLOR
+			CASEELSE
+				PRINT 水俣
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_出水
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 出水
+				RESETCOLOR
+			CASEELSE
+				PRINT 出水
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_阿久根
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 阿久根
+				RESETCOLOR
+			CASEELSE
+				PRINT 阿久根
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_川内
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 川内
+				RESETCOLOR
+			CASEELSE
+				PRINT 川内
+		ENDSELECT
+		WAIT
+	CASE 路线_宫崎空港线
+		SELECTCASE SCVAR:都市名_田吉
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 田吉
+				RESETCOLOR
+			CASEELSE
+				PRINT 田吉
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_宫崎空港
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 宫崎空港
+				RESETCOLOR
+			CASEELSE
+				PRINT 宫崎空港
+		ENDSELECT
+		WAIT
+	CASE 路线_日南线
+		SELECTCASE SCVAR:都市名_南宫崎
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 南宫崎
+				RESETCOLOR
+			CASEELSE
+				PRINT 南宫崎
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_田吉
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 田吉
+				RESETCOLOR
+			CASEELSE
+				PRINT 田吉
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_油津
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 油津
+				RESETCOLOR
+			CASEELSE
+				PRINT 油津
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_志布志
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 志布志
+				RESETCOLOR
+			CASEELSE
+				PRINT 志布志
+		ENDSELECT
+		WAIT
+
+	CASE 路线_えびの高原线
+		SELECTCASE SCVAR:都市名_八代
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 八代
+				RESETCOLOR
+			CASEELSE
+				PRINT 八代
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_人吉
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 人吉
+				RESETCOLOR
+			CASEELSE
+				PRINT 人吉
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_吉松
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 吉松
+				RESETCOLOR
+			CASEELSE
+				PRINT 吉松
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_えびの
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT えびの
+				RESETCOLOR
+			CASEELSE
+				PRINT えびの
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_都城
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 都城
+				RESETCOLOR
+			CASEELSE
+				PRINT 都城
+		ENDSELECT
+		WAIT
+	CASE 路线_福北ゆたか线
+		SELECTCASE SCVAR:都市名_黑崎
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 黑崎
+				RESETCOLOR
+			CASEELSE
+				PRINT 黑崎
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_折尾
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 折尾
+				RESETCOLOR
+			CASEELSE
+				PRINT 折尾
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_中间
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 中间
+				RESETCOLOR
+			CASEELSE
+				PRINT 中间
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_直方
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 直方
+				RESETCOLOR
+			CASEELSE
+				PRINT 直方
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_胜野
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 胜野
+				RESETCOLOR
+			CASEELSE
+				PRINT 胜野
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_新饭冢
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 新饭冢
+				RESETCOLOR
+			CASEELSE
+				PRINT 新饭冢
+		ENDSELECT
+		PRINTL 　→　
+		PRINTL
+		SELECTCASE SCVAR:都市名_饭冢
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 饭冢
+				RESETCOLOR
+			CASEELSE
+				PRINT 饭冢
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_桂川
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 桂川
+				RESETCOLOR
+			CASEELSE
+				PRINT 桂川
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_筿栗
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 筿栗
+				RESETCOLOR
+			CASEELSE
+				PRINT 筿栗
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_长者原
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 长者原
+				RESETCOLOR
+			CASEELSE
+				PRINT 长者原
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_吉冢
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 吉冢
+				RESETCOLOR
+			CASEELSE
+				PRINT 吉冢
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_博多
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 博多
+				RESETCOLOR
+			CASEELSE
+				PRINT 博多
+		ENDSELECT
+		WAIT
+	CASE 路线_原田线
+		SELECTCASE SCVAR:都市名_桂川
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 桂川
+				RESETCOLOR
+			CASEELSE
+				PRINT 桂川
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_原田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 原田
+				RESETCOLOR
+			CASEELSE
+				PRINT 原田
+		ENDSELECT
+		WAIT
+	CASE 路线_若松线
+		SELECTCASE SCVAR:都市名_若松
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 若松
+				RESETCOLOR
+			CASEELSE
+				PRINT 若松
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_折尾
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 折尾
+				RESETCOLOR
+			CASEELSE
+				PRINT 折尾
+		ENDSELECT
+		WAIT
+
+	CASE 路线_日肥线
+		SELECTCASE SCVAR:都市名_人吉
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 人吉
+				RESETCOLOR
+			CASEELSE
+				PRINT 人吉
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_汤前
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 汤前
+				RESETCOLOR
+			CASEELSE
+				PRINT 汤前
+		ENDSELECT
+		PRINT 　→
+		SETCOLOR カラー_选择不可
+		PRINT （未成线）
+		RESETCOLOR
+		PRINT →　
+		SELECTCASE SCVAR:都市名_村所
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 村所
+				RESETCOLOR
+			CASEELSE
+				PRINT 村所
+		ENDSELECT
+		PRINT 　→
+		SETCOLOR カラー_选择不可
+		PRINT （未成线）
+		RESETCOLOR
+		PRINT →　
+		SELECTCASE SCVAR:都市名_杉安
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 杉安
+				RESETCOLOR
+			CASEELSE
+				PRINT 杉安
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_佐土原
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 佐土原
+				RESETCOLOR
+			CASEELSE
+				PRINT 佐土原
+		ENDSELECT
+		WAIT
+	CASE 路线_高千穂线
+		SELECTCASE SCVAR:都市名_立野
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 立野
+				RESETCOLOR
+			CASEELSE
+				PRINT 立野
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_高森
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 高森
+				RESETCOLOR
+			CASEELSE
+				PRINT 高森
+		ENDSELECT
+		PRINT 　→
+		SETCOLOR カラー_选择不可
+		PRINT （未成线）
+		RESETCOLOR
+		PRINT →　
+		SELECTCASE SCVAR:都市名_日向泊
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 日向泊
+				RESETCOLOR
+			CASEELSE
+				PRINT 日向泊
+		ENDSELECT
+		PRINT 　→
+		SETCOLOR カラー_选择不可
+		PRINT （未成线）
+		RESETCOLOR
+		PRINT →　
+		SELECTCASE SCVAR:都市名_高千穂
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 高千穂
+				RESETCOLOR
+			CASEELSE
+				PRINT 高千穂
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_延冈
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 延冈
+				RESETCOLOR
+			CASEELSE
+				PRINT 延冈
+		ENDSELECT
+		WAIT
+	CASE 路线_古江线
+		SELECTCASE SCVAR:都市名_志布志
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 志布志
+				RESETCOLOR
+			CASEELSE
+				PRINT 志布志
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_鹿屋
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 鹿屋
+				RESETCOLOR
+			CASEELSE
+				PRINT 鹿屋
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_海潟温泉
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 海潟温泉
+				RESETCOLOR
+			CASEELSE
+				PRINT 海潟温泉
+		ENDSELECT
+		PRINT 　→　
+		SETCOLOR カラー_选择不可
+		PRINT 以降1972年开通
+		RESETCOLOR
+		WAIT
+	CASE 路线_上山田线
+		SELECTCASE SCVAR:都市名_饭冢
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 饭冢
+				RESETCOLOR
+			CASEELSE
+				PRINT 饭冢
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_下山田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 下山田
+				RESETCOLOR
+			CASEELSE
+				PRINT 下山田
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_丰前川崎
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 丰前川崎
+				RESETCOLOR
+			CASEELSE
+				PRINT 丰前川崎
+		ENDSELECT
+		WAIT
+	CASE 路线_油须原线
+		SETCOLOR カラー_选择不可
+		PRINT 漆生（未实装）　→　
+		RESETCOLOR
+		SELECTCASE SCVAR:都市名_下山田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 下山田
+				RESETCOLOR
+			CASEELSE
+				PRINT 下山田
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_丰前川崎
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 丰前川崎
+				RESETCOLOR
+			CASEELSE
+				PRINT 丰前川崎
+		ENDSELECT
+		PRINT 　→
+		SETCOLOR カラー_选择不可
+		PRINT （未成线）
+		RESETCOLOR
+		PRINT →　
+		SELECTCASE SCVAR:都市名_大任
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 大任
+				RESETCOLOR
+			CASEELSE
+				PRINT 大任
+		ENDSELECT
+		PRINT 　→
+		SETCOLOR カラー_选择不可
+		PRINT （未成线）
+		RESETCOLOR
+		PRINT →　
+		SELECTCASE SCVAR:都市名_油须原
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 油须原
+				RESETCOLOR
+			CASEELSE
+				PRINT 油须原
+		ENDSELECT
+		WAIT
+	CASE 路线_日田彦山线BRT
+		SELECTCASE SCVAR:都市名_添田
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 添田
+				RESETCOLOR
+			CASEELSE
+				PRINT 添田
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_夜明
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 夜明
+				RESETCOLOR
+			CASEELSE
+				PRINT 夜明
+		ENDSELECT
+		WAIT
+	CASE 路线_九州肥筑铁道线
+		SELECTCASE SCVAR:都市名_瀬高
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 矢部川（现：瀬高）
+				RESETCOLOR
+			CASEELSE
+				PRINT 矢部川（现：瀬高）
+		ENDSELECT
+		PRINT 　→　
+		SELECTCASE SCVAR:都市名_夜明
+			CASE 1
+				SETCOLOR カラー_绿
+				PRINT 南关
+				RESETCOLOR
+			CASEELSE
+				PRINT 南关
+		ENDSELECT
+		WAIT
+ENDSELECT
+

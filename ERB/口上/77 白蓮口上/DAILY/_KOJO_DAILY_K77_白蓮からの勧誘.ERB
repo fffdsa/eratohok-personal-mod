@@ -1,0 +1,122 @@
+﻿@KOJO_DAILY_K77_INVITATION_FROM_BYAKUREN_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K77_INVITATION_FROM_BYAKUREN_RATE(对象)
+#DIM 对象
+RETURN 150
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K77_INVITATION_FROM_BYAKUREN_DECISION(对象)
+#DIM 对象
+#DIM 神子
+
+神子 = NAME_TO_CHARA("神子")
+
+
+SIF KDVAR:对象:白莲_白莲からの劝诱
+	RETURN 0
+
+SIF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) != 神子
+	RETURN 0
+
+SIF GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象
+	RETURN 0
+
+SIF ABL:MASTER:武斗 + ABL:MASTER:知略 + ABL:MASTER:政治 + ABL:MASTER:防卫 < 250
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, -1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K77_INVITATION_FROM_BYAKUREN_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K77_INVITATION_FROM_BYAKUREN(对象)
+#DIM 对象
+#DIM 神子
+神子 = NAME_TO_CHARA("神子")
+CFLAG:对象:面识 = 1
+
+PRINTFORML 有一天、一位女性来拜访%ANAME(MASTER)%这里
+;TranslatedMark ある日、%ANAME(MASTER)%の元を一人の女性が访ねてきた
+PRINTFORML 从举止上可以看出她是个相当有实力的人
+;TranslatedMark 立ち居振る舞いから、かなりの实力者だということがうかがえる
+;SHOW_IMAGE ai_k77_e3_1
+CALL SHOW_IMAGE("ai_k77_e3_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 「初次见面，%ANAME(MASTER)%大人。我是%NAME_FORMAL(对象)%。正如您所见、我是个僧人」
+;TranslatedMark 「初めまして、%ANAME(MASTER)%样。私は%NAME_FORMAL(对象)%。ご览の通り、尼僧をしております」
+PRINTFORMW 「今天来打扰您、不为别的。我想得到%ANAME(MASTER)%的帮助」
+;TranslatedMark 「今日お邪魔したのは、他でもありません。%ANAME(MASTER)%にご助力いただきたいのです」
+PRINTFORML 「在幻想乡中蔓延的战火。为了让其熄灭、我需要有力量的人的帮助」
+;TranslatedMark 「幻想乡に広がった战火。消し止めるためには、力ある者の手助けが要る」
+PRINTFORMW 「如果能得到你的帮助，幻想乡就能离和平更近一步。因此，我就亲自前来拜访了」
+;TranslatedMark 「あなたの助けを得られれば、幻想乡の平和は近づく。だからこうして、私自らうかがいました」
+PRINTFORMW 「而且，您所侍奉的%NAME_FORMAL(神子)%……她所沾染的道教，是一种既邪恶又危险的术」
+;TranslatedMark 「そして、あなたが仕える%NAME_FORMAL(神子)%……彼女が手を染める道教は、邪恶で危险な术です」
+PRINTFORMW 「这样下去定会给%ANAME(MASTER)%大人带来灾难吧」
+;TranslatedMark 「%ANAME(MASTER)%样にもきっと、灾厄をもたらすでしょう」
+PRINTFORMW 「请……拜托您了」
+;TranslatedMark 「どうか……お愿いします」
+PRINTFORMW 说着，%ANAME(对象)%深深地低下了头。这真挚的态度、是表里如一的
+;TranslatedMark 言うと、%ANAME(对象)%は深々と头を下げた。真挚な态度だ。里はあるまい
+PRINTFORML 话虽如此、还是所谓的拉拢。是不足为奇的事情。幻想乡处于混乱的时代。要想生存下去、优秀的人才是必须的
+;TranslatedMark それにしても、引き拔きとは。惊くことではない。幻想乡は混迷の时代にある。生き延びるには、优秀な人材は必须だ
+PRINTFORML ……对我们而言主要的问题是、她是个值得拉拢的人
+;TranslatedMark ……こちらにとっての问题は、彼女がついていくに足るだけの人物かということ、
+PRINTFORMW 但假设选择了她，就会和%ANAME(神子)%敌对
+;TranslatedMark 仮に彼女を选んだとして、%ANAME(神子)%と敌对することになるということだ
+PRINTFORML 那么、怎么办呢……
+;TranslatedMark さて、どうしようか……
+CALL SINGLE_DRAWLINE
+PRINTFORML %ANAME(对象)%的领地数：{GET_OWN_CITY(CFLAG:对象:所属)}%ANAME(神子)%的领地数：{GET_OWN_CITY(CFLAG:MASTER:所属)}
+;TranslatedMark %ANAME(对象)%の领地数:{GET_OWN_CITY(CFLAG:对象:所属)} %ANAME(神子)%の领地数:{GET_OWN_CITY(CFLAG:MASTER:所属)}
+PRINTFORML 
+PRINTFORML 
+CALL ASK_YN("答应", "拒绝")
+IF RESULT == 0
+	PRINTFORMW 「真的吗？谢谢！」
+	;TranslatedMark 「本当ですか？　ありがとうございます！」
+	PRINTFORMW 「那么……今后、请多关照」
+	;TranslatedMark 「では……これから、よろしくお愿いしますね」
+	PRINTFORMW %ANAME(MASTER)%紧握着伸出的手……
+	;TranslatedMark 差し出された手を、%ANAME(MASTER)%は坚く握りしめた……
+	CALL COLOR_PRINTW(@"%ANAME(对象)%の势力に移籍しました", カラー_ピンク)
+	CALL COLOR_PRINTW(@"%ANAME(神子)%との关系が、非常にこじれました", カラー_警告)
+	CFLAG:对象:好感度 += 500
+	CFLAG:对象:依存度 += 100
+	CALL CHANGE_RELATION_O_TO_O(神子, MASTER, -500, 500)
+	CALL CHANGE_RELATION_O_TO_O(神子, 对象, -500, 500)
+	CALL CHANGE_COUNTRY(MASTER, CFLAG:对象:所属, 1)
+	KDVAR:对象:白莲_白莲からの劝诱 = 1
+ELSE
+	PRINTFORMW 「……是吗」
+	;TranslatedMark 「……そうですか」
+	PRINTFORMW 「很遗憾、没办法。只能祈祷至少不要变成敌人吧」
+	;TranslatedMark 「残念ですが、仕方ありませんね。敌としてまみえないことを祈るばかりです」
+	PRINTFORMW 「很抱歉占用了您的时间。那么」
+	;TranslatedMark 「お时间を顶戴して、どうもすみませんでした。では」
+	PRINTFORMW %ANAME(对象)%离开了……
+	;TranslatedMark %ANAME(对象)%は立ち去っていった……
+	KDVAR:对象:白莲_白莲からの劝诱 = 2
+ENDIF
+
+RETURN 1

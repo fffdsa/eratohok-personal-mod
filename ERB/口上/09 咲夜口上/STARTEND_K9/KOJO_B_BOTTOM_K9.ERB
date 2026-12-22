@@ -1,0 +1,276 @@
+﻿;─────────────────────────────────────── 
+;●「捕虏调教」の开始时
+;─────────────────────────────────────── 
+@KOJO_TRAIN_START_B_K9
+#DIM 咲夜_对象
+#DIM 咲夜
+
+咲夜_对象 = MASTER
+咲夜 = NAME_TO_CHARA("咲夜")
+
+;咲夜口上の使用可否设定と初期化
+SIF CFLAG:咲夜:400 == 0
+	CALL KOJO_ASK_RESET_K9
+
+;口上を不使用设定なら戻る
+SIF CFLAG:咲夜:400 == 1
+	RETURN 0
+
+SETCOLOR 咲夜_口上カラー
+
+;─────────────────────────────────────── 
+;○初回
+;─────────────────────────────────────── 
+IF CFLAG:咲夜:202 == 0
+
+	;捕虏调教口上初回呼び出しフラグオン
+	CFLAG:咲夜:202 = 1
+
+	;───────────────────────────────────── 
+	;▼虚ろ
+	;───────────────────────────────────── 
+	IF TALENT:咲夜:空虚
+		PRINTFORML 「啊……嗯……」
+		;TranslatedMark 「あ……うー……」
+		PRINTFORMDL %ANAME(咲夜)%穿着乱糟糟的衣服像人偶一样伸出手……
+		;TranslatedMark %ANAME(咲夜)%は乱れた服装で人形のように手足を投げ出している……
+		WAIT
+		RESETCOLOR
+		RETURN 0
+	ENDIF
+
+	;───────────────────────────────────── 
+	;▼通常初对面
+	;　面识がなく红魔馆メンバーや知人キャラでない场合
+	;───────────────────────────────────── 
+	IF !CHECK_K9("面识")
+		IF CHECK_K9("敬语")
+			PRINTFORML 「%CALLNAME_K9(咲夜_对象)%……一定是什么不好的玩笑吧。你真的有这样的兴趣吗？」
+			;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%……何かの恶い冗谈だと思いたいのですが。本气でこういったご趣味が？」
+			PRINTFORML 「如果是%CALLNAME_K9(咲夜_对象)%所需要的服务的话，我也可以勉为其难地将就一下……」
+			;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%に必要なご奉仕でしたら、お付き合いは致しますが……」
+			PRINTFORML 「我有搞砸了什么吗？竟然要受到这样的责备」
+			;TranslatedMark 「私はこのような责めを受けるほど何か失败をしたのでしょうか？」
+		ELSE
+			PRINTFORML 「这到底是什么意思？」
+			;TranslatedMark 「これはいったい何のつもりなのかしら？」
+			PRINTFORML 「我可不记得你。不论是谁都可以，你已经饥渴到这种程度了？」
+			;TranslatedMark 「あなたなんて见觉えもないのだけど。谁でもいいくらい饥えているの？」
+			PRINTFORML 「不论时间有多么充裕，我的闲暇毕竟有限。还是打扫一下比较好呢」
+			;TranslatedMark 「时间がいくら无限でも、私はそれほど暇ではないわ。扫除でもしていたほうがマシね」
+			PRINTFORML 「能碰别的地方吗」
+			;TranslatedMark 「他を当たってくれるかしら」
+		ENDIF
+	;───────────────────────────────────── 
+	;▼通常初对面ではない
+	;　面识があるまたは红魔馆メンバーや知人キャラの场合
+	;───────────────────────────────────── 
+	ELSE
+		IF KDVAR:咲夜:咲夜_主の主は
+			PRINTFORML 「%CALLNAME_K9(咲夜_对象)%……请多多指教」
+			;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%……どうぞ%ANAME(咲夜)%をよろしくお躾けください」
+		ELSEIF KDVAR:咲夜:咲夜_主の客は
+			PRINTFORML 「%CALLNAME_K9(咲夜_对象)%……让我一直在等，这是怎么回事呢」
+			;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%……待ってはいたのだけれど、これはどういうことかしら」
+			PRINTFORML 「说什么武力屈从的必要性，你认为这真的有效果吗？」
+			;TranslatedMark 「力で从わせる必要なんて、ないのではなくて？」
+		ELSEIF IS_SLAVE(咲夜)
+			PRINTFORML 「%CALLNAME_K9(咲夜_对象)%……请多关照」
+			;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%……よろしくお愿いします」
+			PRINTFORMDL %ANAME(咲夜)%意味深长地低下了头
+			;TranslatedMark %ANAME(咲夜)%は深く头を垂れた
+		ELSEIF CHECK_K9("敬语") && IS_LOVER(咲夜)
+			PRINTFORML 「必须要和这样恶趣味的人交往吗？」
+			;TranslatedMark 「こういったご趣味にまでお付き合いしなくてはなりませんか？」
+			PRINTFORML 「虽然不讨厌被%CALLNAME_K9(咲夜_对象)%拥抱……」
+			;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%に抱かれるのは嫌ではありませんが……」
+			PRINTFORML 「如果认真对待游戏的话，好不容易构建起来的关系就会破坏，这是我为之不安的原因」
+			;TranslatedMark 「游びが本气になって轻く见られると、关系が坏れてしまうことだけが私の不安材料です」
+		ELSEIF CHECK_K9("敬语")
+			PRINTFORML 「必须要和这样恶趣味的人交往吗？」
+			;TranslatedMark 「こういったご趣味にまでお付き合いしなくてはなりませんか？」
+			PRINTFORML 「担心在游戏中认真起来会被轻视」
+			;TranslatedMark 「游びが本气になって轻く见られることは心配です」
+		ELSEIF IS_LOVER(咲夜)
+			PRINTFORML 「……你有什么打算？就算不做这种事，我也不讨厌被%CALLNAME_K9(咲夜_对象)%拥抱」
+			;TranslatedMark 「……何のつもりかしらね？　别にこんなことしなくても、%CALLNAME_K9(咲夜_对象)%に抱かれるのは嫌ではないわ」
+			PRINTFORML 「还是说，有那种不能被满足的兴趣呢」
+			;TranslatedMark 「それとも、それじゃ满足できないような趣味でもあるのかしら」
+			PRINTFORML 「好像选择了个让人困扰的人呢，我……」
+			;TranslatedMark 「困った人を选んでしまったようね、私……」
+		ELSEIF TALENT:咲夜:合意
+			PRINTFORML 「……你有什么打算？就算不做这种事，我也不讨厌被%CALLNAME_K9(咲夜_对象)%拥抱」
+			;TranslatedMark 「……何のつもりかしらね？　别にこんなことしなくても、%CALLNAME_K9(咲夜_对象)%に抱かれるのは嫌ではないわ」
+			PRINTFORML 「还是说，有那种不能被满足的兴趣呢」
+			;TranslatedMark 「それとも、それじゃ满足できないような趣味でもあるのかしら」
+			PRINTFORML 「不好意思，我们间的交往就到此为止吧？」
+			;TranslatedMark 「恶いけどそこまでは付き合いきれないわよ？」
+		ELSE
+			PRINTFORML 「你想干什么？%CALLNAME_K9(咲夜_对象)%是变态吗？」
+			;TranslatedMark 「何のつもりかしらね？　%CALLNAME_K9(咲夜_对象)%、变态なの？」
+			PRINTFORML 「不好意思，能不能碰其他的。哈……」
+			;TranslatedMark 「恶いけど他を当たってくれないかしら。はぁ……」
+		ENDIF
+	ENDIF
+	WAIT
+	RESETCOLOR
+	RETURN 0
+
+;─────────────────────────────────────── 
+;○二回目以降　デレ不足
+;─────────────────────────────────────── 
+ELSE
+
+	;───────────────────────────────────── 
+	;▼虚ろ
+	;───────────────────────────────────── 
+	IF TALENT:咲夜:空虚
+		PRINTFORML 「啊……嗯……」
+		;TranslatedMark 「あ……うー……」
+		PRINTFORMDL %ANAME(咲夜)%穿着乱糟糟的衣服像人偶一样伸出手……
+		;TranslatedMark %ANAME(咲夜)%は乱れた服装で人形のように手足を投げ出している……
+		WAIT
+		RESETCOLOR
+		RETURN 0
+	ENDIF
+
+	;───────────────────────────────────── 
+	;▼通常
+	;───────────────────────────────────── 
+	IF IS_SLAVE(咲夜)
+		PRINTFORML 「%CALLNAME_K9(咲夜_对象)%……请……请多多指教%ANAME(咲夜)%……」
+		;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%……どうぞ……%ANAME(咲夜)%をよろしくお躾けください……」
+	ELSEIF IS_LOVER(咲夜)
+		IF CHECK_K9("敬语")
+			PRINTFORML 「%CALLNAME_K9(咲夜_对象)%……这是给恋人的吗？」
+			;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%……これは恋人になさることでしょうか？」
+		ELSE
+			PRINTFORML 「%CALLNAME_K9(咲夜_对象)%……以为是恋人，是心理作用吗？」
+			;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%……恋人になったと思ったのは气のせいだったかしら？」
+		ENDIF
+	ELSE
+		IF CHECK_K9("敬语")
+			PRINTFORML 「…………」
+		ELSE
+			PRINTFORML 「……讨厌习惯了的自己」
+			;TranslatedMark 「……惯れてきている自分が嫌だわ」
+		ENDIF
+	ENDIF
+	WAIT
+	RESETCOLOR
+	RETURN 0
+
+ENDIF
+
+;─────────────────────────────────────── 
+;●「捕虏调教」の终了时
+;─────────────────────────────────────── 
+@KOJO_TRAIN_END_B_K9
+#DIM 咲夜_对象
+#DIM 咲夜
+
+咲夜_对象 = MASTER
+咲夜 = NAME_TO_CHARA("咲夜")
+
+;口上を不使用设定なら戻る
+SIF CFLAG:咲夜:400 == 1
+	RETURN 0
+
+SETCOLOR 咲夜_口上カラー
+
+PRINTL 
+
+;─────────────────────────────────────── 
+;行动不能
+;─────────────────────────────────────── 
+;离脱济み
+IF TCVAR:咲夜:53 > 1
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;空虚
+IF TALENT:咲夜:空虚
+	PRINTFORML 「嗯……嗯……」
+	;TranslatedMark 「う……んん……」
+	PRINTFORMDL %ANAME(咲夜)%似乎没有注意到%ANAME(咲夜_对象)%要离去
+	;TranslatedMark %ANAME(咲夜)%は%ANAME(咲夜_对象)%が立ち去ろうとしていることに气付いていないようだ
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;酒醉いによる行动不能
+IF TCVAR:咲夜:53 == 1
+	PRINTFORML 「嗯……已经……好舒服啊❤」
+	;TranslatedMark 「んはぁ……もうらめ……气持ちいいわぁ❤」
+	PRINTFORMDL %ANAME(咲夜)%即使睡着了，脸上还带着红晕
+	;TranslatedMark %ANAME(咲夜)%はぐでんぐでんになって赤ら颜をにやつかせながら寝ている
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;快感のあまり气绝
+IF TCVAR:咲夜:52 || BASE:咲夜:气力 <= 300
+	PRINTFORML 「嗯……啊咿❤呼啊……」
+	;TranslatedMark 「んう……ぁふ❤　ふあぁ……」
+	PRINTFORMDL %ANAME(咲夜)%的四肢时不时地抽搐着，带着恍惚的笑容
+	;TranslatedMark %ANAME(咲夜)%はくったりした手足を时々ぴくつかせて、恍惚と笑んでいる
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;疲劳による行动不能
+IF TCVAR:咲夜:51
+	PRINTFORML 「嗯……嗯……」
+	;TranslatedMark 「う……んん……」
+	PRINTFORMDL %ANAME(咲夜)%脸上带着疲倦睡着了
+	;TranslatedMark %ANAME(咲夜)%は疲れ果てた颜で眠っている
+	WAIT
+	RESETCOLOR
+	RETURN 0
+ENDIF
+
+;─────────────────────────────────────── 
+;○初回
+;─────────────────────────────────────── 
+;初めて依存度が300以上になった
+IF CFLAG:203 < 2 && CFLAG:2 >= 300
+	CFLAG:203 = 2
+	PRINTFORML 「……够了。听不见啊」
+	;TranslatedMark 「……もう、いいわ。聴こえないのね」
+
+;初回
+ELSEIF CFLAG:203 < 1
+	CFLAG:203 = 1
+	PRINTFORML 「……是什么呢……啊，好痛……好累啊……」
+	;TranslatedMark 「……何だったのかしら……あぁ、痛い……疲れたわ……」
+
+;─────────────────────────────────────── 
+;○二回目以降　デレ不足
+;─────────────────────────────────────── 
+ELSEIF IS_SLAVE(咲夜)
+	PRINTFORML 「请多关照……」
+	;TranslatedMark 「よろしくお愿いします……」
+
+ELSEIF IS_LOVER(咲夜)
+	PRINTFORML 「已经……到底是什么呢」
+	;TranslatedMark 「もう……何なのかしらね」
+
+ELSEIF CFLAG:咲夜:依存度 >= 300
+	PRINTFORML 「……不论怎样抵抗，结局也是一样的吧？……真累啊……」
+	;TranslatedMark 「……抵抗するのも……疲れるものね……」
+
+ELSE
+	PRINTFORML 「……结束了呢，至今为止侍奉大小姐的人生……」
+	;TranslatedMark 「……终わったのね」
+
+ENDIF
+
+;终了
+WAIT
+RESETCOLOR
+RETURN 0
+

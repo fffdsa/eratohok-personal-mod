@@ -1,0 +1,101 @@
+﻿@KOJO_DAILY_K22_FUN_OF_IMPOSSIBLE_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K22_FUN_OF_IMPOSSIBLE_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K22_FUN_OF_IMPOSSIBLE_DECISION(对象)
+#DIM 对象
+
+SIF !GROUPMATCH(TALENT:MASTER:性别, 0, 1)
+	RETURN 0
+
+SIF !(IS_SLAVE(对象) || IS_LOVER(对象) || IS_SLAVED_BY(对象))
+	RETURN 0
+
+SIF ABL:对象:欲望 < 3
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K22_FUN_OF_IMPOSSIBLE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K22_FUN_OF_IMPOSSIBLE(对象)
+#DIM 对象
+
+IF KDVAR:对象:紫_味わい得ない乐しみ == 0
+	PRINTFORMW 「%ANAME(MASTER)%。要做点、愉快的事吗」
+	PRINTFORMW 深夜时。穿着娇艳衣服的%ANAME(对象)%拜访了%ANAME(MASTER)%的房间
+	PRINTFORMW 愉快的事意思即是、那种事吧……
+	PRINTFORMW 「但是、普通地做感觉有点无聊呢」
+	PRINTFORMW 「所以今天、想试试一个我精心设计的玩法。要试试看吗」
+	PRINTFORMW 精心设计……有%ANAME(对象)%的能力的话、就能够实现很多事情
+	PRINTFORML 到底要做（被做？）什么呢……
+ELSE
+	PRINTFORMW 「%ANAME(MASTER)%。再试试『那个』吧……？」
+	PRINTFORMW 深夜时。穿着娇艳衣服的%ANAME(对象)%拜访了%ANAME(MASTER)%的房间
+	PRINTFORML 那么、要怎么办……
+ENDIF
+
+PRINTFORML
+CALL ASK_YN("参与", "放弃")
+
+IF RESULT == 1
+	PRINTFORMW 「啊啦、这样吗？　真是遗憾」
+	PRINTFORMW 「这样的话、好吧。晚安」
+	PRINTFORMW %ANAME(对象)%离开了……
+	RETURN 1
+ENDIF
+
+PRINTFORMW 「我就知道你会这样说了、那么」
+PRINTFORMW 「就让你感受一般人体验不到的快乐吧……♪」
+PRINTFORMW 语毕、%ANAME(对象)%挥一下手。
+PRINTFORMW %ANAME(MASTER)%的身体感受到强烈的冲击。感到头晕脑胀。当在视觉恢复正常时、%ANAME(MASTER)%的身体――
+
+PRINTFORML
+CALL COLOR_PRINTW(@"竟然、变成了\@ IS_MALE(MASTER) ? 女 # 男 \@性", カラー_注意)
+PRINTFORML
+
+PRINTFORMW 「嗯呼呼、如何？　感觉与平时的自己完全不同吧」
+PRINTFORMW 「不需要担心、之后会好好地、将你的身体还原」
+PRINTFORMW 「所以现在、不用想其他无聊的事……去感受其他人绝对感受不到的、快乐吧……？」
+PRINTFORMW %ANAME(对象)%温柔地压到%ANAME(MASTER)%身上……
+
+;全员の调教参加フラグをクリア
+CVARSET CFLAG, 6, 0
+CFLAG:对象:调教参加フラグ = 1
+CFLAG:对象:好感度 += 200
+CFLAG:对象:支配度 += 200
+CFLAG:对象:强制友好化 = 1
+BASE:对象:体力 = MAXBASE:对象:体力
+BASE:对象:气力 = MAXBASE:对象:气力
+;强制逆调教フラグをオン
+FLAG:ターンエンド调教 = 2
+;それ以降のデイリーイベント发生を溃す
+DAILY_CANCEL = 1
+;フラグ
+KDVAR:对象:紫_味わい得ない乐しみ = 1
+KDVAR:对象:紫_味わい得ない乐しみ_性转换中 = 1
+RETURN 1

@@ -1,0 +1,86 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_ARM_WRESLING_DANGER_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_ARM_WRESLING_DANGER_DECISION(对象)
+#DIM 对象
+RETURN IS_COUNTRY(CFLAG:对象:所属)
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_ARM_WRESLING_DANGER(对象)
+#DIM 对象
+
+PRINTFORML 看见领地内聚集著很多人
+PRINTFORML 对腕力自豪的男人似乎正在召集腕相扑的挑战者
+PRINTL
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "武斗"))
+CALL ASK_YN("挑战", "放弃")
+
+IF RESULT == 1
+	PRINTFORML 对这种事情没有兴趣
+	PRINTFORML 决定放任不理
+	RETURN 1
+ENDIF
+
+PRINTFORML 被挑起兴味的%ANAME(对象)%决定挑战男人
+PRINTFORML 男人的手腕像圆木一样粗、只有这样才有自信做这样的买卖吧
+PRINTFORMW 男人面对%ANAME(对象)%提出的比试、嗤笑一声
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+
+IF LIMIT(ABL:对象:武斗, 30, 100) > RAND:100
+	IF IS_MALE(对象) || !CONFIG:203
+		PRINTFORML %ANAME(对象)%成功地战胜了那个男人！
+		PRINTFORMW 他果断的认输了、说道请一定要让我加入你们势力
+		COUNTRY_SOLDIER:(CFLAG:对象:所属) += 3000
+		CALL ICPRINT("依靠那个男人的力量、士兵增加了能和<3000>人匹敌的战力", "L", カラー_注意)
+		RETURN 1
+	ELSE
+	PRINTFORML %ANAME(对象)%成功地战胜了那个男人！
+	PRINTFORML 他果断的认输了、说道请一定要让我加入你们势力
+	PRINTFORMW 获胜后的%ANAME(对象)%看着男人健壮的身姿，提出了一个条件……
+	PRINTFORML
+	PRINTFORML %ANAME(对象)%提出要求、竟然是让男人奉仕她到满足为止
+	PRINTFORML 他最开始震惊到呆住了、但是很快就因为能上%ANAME(对象)%这样的女人而兴奋了起来
+	PRINTFORMW %ANAME(对象)%领着抚摸著自己屁股的男人进入了办公室
+	PRINTFORML
+	PRINTFORML 明明是作为胜利者、%ANAME(对象)%却带着傲慢的表情主动脱去衣物、露出了%STR_BODY("胸：爱抚", 对象)%和%STR_BODY("身体", 对象)%
+	PRINTFORML 坐在BOSS椅上的%ANAME(对象)%一只手爱抚著自己的%STR_BODY("胸：爱抚", 对象)%对男人说、如果他的肉棒没通过考验就无法加入
+	PRINTFORML 男人自信的脱下裤子、与健壮身姿相配的雄伟肉棒已经挺立而起
+	PRINTFORMW %ANAME(对象)%看到之后、发出了愉悦的轻哼
+	PRINTFORML
+	PRINTFORML 办公室传出了激烈的肉体碰撞声和让人面红耳赤的娇喘
+	PRINTFORML 依旧坐在椅子上的%ANAME(对象)%、张开双腿享受着男人的雄伟肉棒
+	PRINTFORML 在男人的激烈冲刺下、浓厚而火热的白浊进入了%ANAME(对象)%膣内
+	PRINTFORMW 同时%ANAME(对象)%一阵颤抖、%STR_BODY("膣：处女确认：时间经过", 对象)%咬住肉棒高潮了
+	PRINTFORML
+	PRINTFORML 享受完余韵的%ANAME(对象)%、命令仍在粗重喘息的男人躺到地上、自己对准肉棒跨坐了上去
+	PRINTFORML 像一名驰骋战场的女骑士一般、%ANAME(对象)%气势十足的动作让男人沉迷了
+	PRINTFORML 男人配合着%ANAME(对象)%上去运动的腰进行着肉棒突刺、简直就像是女骑士的坐骑一样
+	PRINTFORML %ANAME(对象)%抓住男人的手按向自己上下舞动的%STR_BODY("胸：爱抚", 对象)%
+	PRINTFORML 男人感受着柔软的乳肉和紧致的膣穴、再也无法忍耐了
+	PRINTFORMW 比第一次更加猛烈的射精像箭矢一般突入%ANAME(对象)%子宫内、%ANAME(对象)%大幅后仰挺起小腹激烈绝顶了
+	CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 接吻, 口淫, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精", GET_SPERM_ID("刚腕男"), @"刚腕男的\@RAND:2 ? 肉棒 # 嘴唇\@", "刚腕男", "", "对刚腕男的要求")
+	PRINTFORML
+	PRINTFORML 直到夜晚才和男人走出了办公室
+	PRINTFORMW %ANAME(对象)%手伸进男人的裤子抚摸着肉棒、命令他明天到兵营报道
+	COUNTRY_SOLDIER:(CFLAG:对象:所属) += 3000
+	CALL ICPRINT("依靠那个男人的力量、士兵增加了能和<3000>人匹敌的战力", "L", カラー_注意)
+	ENDIF
+	RETURN 1
+ENDIF
+
+PRINTFORML 被打败了…
+PRINTFORMW 男人说着并没有那么强嘛、嘲笑着%ANAME(对象)%
+
+RETURN 1

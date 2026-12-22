@@ -1,0 +1,113 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_AMAYADORI_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_AMAYADORI_DECISION(对象)
+#DIM 对象
+
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_AMAYADORI(对象)
+#DIM 对象
+
+PRINTFORML 突然下雨时跑进了山中小屋、发现里面已经有一位客人了
+PRINTFORMW 因为只有一张毯子、想使用的话只能在一起取暖…
+PRINTFORML 怎么办？
+PRINTL
+CALL ASK_YN("也进入毯子里" ,"一个人忍着")
+IF RESULT == 1
+	PRINTFORML 抢走毯子的话对方就太可怜了
+	PRINTFORMW %ANAME(对象)%在小屋的角落忍耐着寒冷、等待雨停…
+	IF RAND:2
+		PRINTFORML 
+		PRINTFORMW …但是因此感冒了
+		CALL ADD_COOLTIME(对象, 2)
+	ENDIF
+	RETURN
+ENDIF
+PRINTFORML 无法忍受寒冷、于是决定也进入毯子里
+IF IS_MALE(对象) || (HAS_PENIS(对象) && RAND:2) || (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORMW 少女迅速让%ANAME(对象)%钻进了毯子里
+	PRINTFORML 两个人挤在一起就变得暖和了、但是却充满了尴尬的气氛
+	PRINTFORML 突然间闻到了从她身上飘来的香味
+	PRINTFORMW 偸看她的瞬间和她目光交汇在了一起
+	PRINTFORML 怎么办？
+	CALL ASK_YN("紧紧抱住她" ,"什么也不做")
+	IF RESULT == 1
+		PRINTFORML 虽然有些欲望难耐、但是不能恩将仇报
+		PRINTFORMW %ANAME(对象)%让下面冷静下来、等待着雨停…
+		RETURN
+	ENDIF
+	
+	;修改
+	IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+		PRINTFORML 目光交汇的刹那，少女的脸颊立马红成了一团
+		PRINTFORML 立刻撇开视线的少女，“啊、只是姐、姐姐的身体太美丽了，所以情不自禁地……”这样捂着脸辩解着
+		PRINTFORML 感到很有意思的%ANAME(对象)%，像是恶作剧一般地凑了上去，在少女的耳边轻轻呼了口气
+		PRINTFORMW 少女娇小的身体颤抖了一下，随即软绵绵地倒在了%ANAME(对象)%的怀里
+		PRINTFORML
+		PRINTFORML 尽管外面正下着大雨，却依然掩盖不住屋内回荡着的粘稠水声
+		PRINTFORML 浑身赤裸的少女，不仅是脸颊，浑身上下都好像笼罩着一层淡淡的红晕
+		PRINTFORML 虽然少女用手遮住了脸颊，但%ANAME(对象)%注意到，在微微张开的指缝中，少女因快感而朦胧的双眼正紧紧盯着二人性器结合的地方
+		PRINTFORML %ANAME(对象)%微微一笑，一边加快下体摩擦的频率，一边俯下身去，将自己与她的身体完全重叠在了一起
+		PRINTFORML 摸了摸她的头，%ANAME(对象)%轻轻拨开少女的手，注视着她略带胆怯的双眼，慢慢将自己的嘴唇贴了上去
+		PRINTFORML 二人交换着长时间的亲吻，少女渐渐放下了心中的防备，终于将自己的全身心都交给了面前的人
+		PRINTFORML 尽管毯子十分单薄，但在这个漫长的夜晚里，二人的体温却令彼此感到十分温暖……
+		CALL FUCK(对象, "性技, 性交, Ｃ, Ｂ ,Ｍ ,百合", "", 0, "行きずりの少女", "行きずりの少女", "", "丧失_和奸")
+		PRINTFORML
+		PRINTFORMW 第二天早晨，二人互相致意，分别踏上了回家的路
+		RETURN
+	ENDIF
+	
+	PRINTFORML 感觉到少女把身体稍微贴近后、%ANAME(对象)%轻轻地抱住了她
+	PRINTFORML 少女没有抵抗、反而倚靠在了%ANAME(对象)%身上
+	PRINTFORMW %ANAME(对象)%什么也没说、直接吻了上去、然后压在了她的身上
+	PRINTFORML 
+	PRINTFORML  %ANAME(对象)%们完全忘记了有其他人可能会进来的事情、两个人激烈的交缠在一起
+	PRINTFORML 外表稚嫩的少女反而央求着%ANAME(对象)%更加激烈的搅弄腔穴、发出的娇喘声响彻脑海
+	PRINTFORML 较窄的膣穴裹住了整个肉竿、每次她扭动身体的时候都会传来让人发颤的快感
+	PRINTFORML 忍不住在她的体内射了一次又一次、每次射击的时候少女都会露出欢快的笑颜
+	PRINTFORMW 两人连时间也忘记了、在雨声包围的昏暗小屋中、不断交换着彼此的体液和体温……
+	CALL FUCK(对象, "性技, 性交, Ｃ, 射精", "童贞丧失", 0, "", "", "行きずりの少女の膣", "丧失_和奸")
+	PRINTFORML 
+	PRINTFORML 在雨停之后、%ANAME(对象)%们什么也没说、分别离开了小屋
+	RETURN
+ENDIF
+
+PRINTFORMW 先到的中年男性快速钻进了毯子里
+PRINTFORML 两个人挤在一起就变得暖和了、但是却充满了尴尬的气氛
+PRINTFORML 过了一会、他开始说起了他身上发生的事
+PRINTFORML 说道、在这个年纪、妻子有了外遇并和别人私奔了
+PRINTFORMW 明明自己一直过得那么老实、露出了自嘲的笑容
+PRINTFORML 怎么办？
+CALL ASK_YN("安慰他" ,"安静聆听")
+IF RESULT == 1
+	PRINTFORML 安静地听着他说的话
+	PRINTFORMW 之后得到了发泄后的他的感谢
+	RETURN
+ENDIF
+PRINTFORML 感到同情的%ANAME(对象)%安慰了他
+PRINTFORML 在这期间他把身体靠近了过来并握住了%ANAME(对象)%的手
+PRINTFORMW 完全被纠缠住的%ANAME(对象)%也沈浸在气氛之中、无法拒绝
+PRINTFORML 
+PRINTFORML 在昏暗的山中小屋内、%ANAME(对象)%和男性在敲打窗户的雨声之中激烈交合着
+PRINTFORML 他像是要消解往日的郁闷一般一味地用勃起的肉棒粗暴地在%ANAME(对象)%体内抽插
+PRINTFORML 雄性那像在征服一样的性爱让%ANAME(对象)%身心都完全化作了雌性、露出春意荡漾的表情紧紧地抱住了他
+PRINTFORML 在他那灼热的精液注入子宫的时候、不由得伸直了脚尖、发出高昂的娇喘、迎来了激烈地高潮
+PRINTFORMW 浑身香汗和他热情拥吻的时候感到膣内的肉棒再一次膨胀的%ANAME(对象)%、自己扭动着腰央求起了下一次……
+CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交, 露出", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("中年男性"), @"中年男性の\@RAND:2 ? 肉棒 # 唇\@", "中年男性", "", "丧失_和奸")
+PRINTFORML 
+PRINTFORML 在雨停之后、%ANAME(对象)%们离开了小屋
+PRINTFORMW 体内还残留着他的痕迹的%ANAME(对象)%在他约定下次再会的时候感到内心一阵疼痛
+
+RETURN 1

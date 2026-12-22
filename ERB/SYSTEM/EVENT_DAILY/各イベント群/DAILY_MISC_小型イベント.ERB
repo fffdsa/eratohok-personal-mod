@@ -1,0 +1,146 @@
+﻿@EVENT_DAILY_DAILY_MISC_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_DAILY_MISC_RATE()
+RETURN 100
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_DAILY_MISC_DECISION()
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_DAILY_MISC_GENRE()
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_DAILY_MISC()
+#DIM 对象
+
+SELECTCASE RAND:100
+;能力の上升
+CASE 0 TO 21
+	CALL DAILY_EVENT_RAND_CHARASELECT(0)
+	IF RESULT >= 0
+		对象 = RESULT
+		SELECTCASE RAND:100
+			CASE 0 TO 69
+				LOCAL:1 = 1
+			CASE 70 TO 89
+				LOCAL:1 = 2
+			CASE 90 TO 99
+				LOCAL:1 = 3
+		ENDSELECT
+		SELECTCASE RAND:4
+			CASE 0
+				LOCALS = 武斗
+				ABL:对象:武斗 += LOCAL:1
+				LOCAL:2 = GETNUM(ABL, "武斗")
+			CASE 1
+				LOCALS = 防卫
+				ABL:对象:防卫 += LOCAL:1
+				LOCAL:2 = GETNUM(ABL, "防卫")
+			CASE 2
+				LOCALS = 知略
+				ABL:对象:知略 += LOCAL:1
+				LOCAL:2 = GETNUM(ABL, "知略")
+			CASE 3
+				LOCALS = 政治
+				ABL:对象:政治 += LOCAL:1
+				LOCAL:2 = GETNUM(ABL, "政治")
+		ENDSELECT
+		PRINTFORML %ANAME(对象)%在积极的秘密特训……
+		CALL COLOR_PRINTL(@"%ANAME(对象)%的%LOCALS%提高了{LOCAL:1}、变成了{ABL:对象:(LOCAL:2)}！", カラー_オレンジ)
+	ENDIF
+
+;好景气
+CASE 22 TO 38
+	CALL DAILY_EVENT_RAND_CITYSELECT(0)
+	对象 = RESULT
+	IF 对象 > 0
+		PRINTFORML %CITY_NAME:对象%的经济变好了……
+		SETCOLOR カラー_オレンジ
+		CALL MODIFY_CITY_ECONOMY(对象, RAND(10000, 30000))
+		RESETCOLOR
+		ENDIF
+
+;兵数が增える
+CASE 39 TO 55
+	LOCALS = %ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%
+	LOCAL:1 = GET_OWN_CITY(CFLAG:MASTER:所属)
+	LOCAL:2 = RAND(LOCAL:1 * 300, LOCAL:1 * 300 + 500)
+	COUNTRY_SOLDIER:(CFLAG:MASTER:所属) += LOCAL:2
+	PRINTFORML %LOCALS%的人望、让民众自发组成了义勇军……
+	SETCOLOR カラー_オレンジ
+	PRINTFORML 兵数增加了{LOCAL:2}、变成了{COUNTRY_SOLDIER:(CFLAG:MASTER:所属)}！
+	RESETCOLOR
+
+;サボり魔を取得するか、削除する
+CASE 56 TO 77
+	CALL DAILY_EVENT_RAND_CHARASELECT(0)
+	对象 = RESULT
+	IF 对象 >= 0
+		IF TALENT:对象:懒散
+			PRINTFORML 最近%ANAME(对象)%总感觉浑身充满了干劲……
+			SETCOLOR カラー_オレンジ
+			PRINTFORML %ANAME(对象)%克服了【懒散】！
+			RESETCOLOR
+			TALENT:对象:懒散 = 0
+		ELSE
+			PRINTFORML 最近%ANAME(对象)%总感觉毫无干劲……
+			SETCOLOR カラー_警告
+			PRINTFORML %ANAME(对象)%变得【懒散】了！
+			RESETCOLOR
+			TALENT:对象:懒散 = 1
+		ENDIF
+	ENDIF
+
+;ケガをするか、ケガから复归
+CASE 78 TO 82
+	CALL DAILY_EVENT_RAND_CHARASELECT(0)
+	对象 = RESULT
+	IF 对象 >= 0
+		IF COOLTIME:对象:0
+			PRINTFORML %ANAME(对象)%的伤比预想的要更快治好了
+			SETCOLOR カラー_オレンジ
+			PRINTFORML %ANAME(对象)%从休养时间中复归了！
+			RESETCOLOR
+			COOLTIME:对象:0 = 0
+		ELSE
+			LOCAL:1 = RAND:3 + 1
+			PRINTFORML %ANAME(对象)%好像在训练中受伤了
+			CALL SET_COOLTIME(对象, LOCAL:1)
+		ENDIF
+	ENDIF
+
+;国家の兵力が增加する
+CASE 83 TO 99
+	CALL DAILY_EVENT_RAND_COUNTRYSELECT()
+	对象 = RESULT
+	IF 对象 >= 0 && IS_COUNTRY(对象)
+		LOCAL:1 = RAND(MIN(DAY * 100, 5000), MIN(DAY * 200, 10000))
+		COUNTRY_SOLDIER:(对象) += LOCAL:1
+		PRINTFORML %ANAME(GET_COUNTRY_BOSS(对象))%进行了征兵！
+		CALL COLOR_PRINTL(@"兵数增加了{LOCAL:1}", カラー_注意)
+	ENDIF
+;その他=异常终了
+CASEELSE
+	RETURN 0
+ENDSELECT
+
+RETURN 1

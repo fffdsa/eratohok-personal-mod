@@ -1,0 +1,98 @@
+﻿;-------------------------------------------------
+;## 「主厨を任命」の存在判定
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA10_COM2_EXIST
+RETURN 1
+
+;-------------------------------------------------
+;## 「主厨を任命」の名称
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA10_COM2_NAME
+RESULTS:0 '= "任命主厨"
+RETURN 1
+
+;-------------------------------------------------
+;## 「主厨を任命」の选择可否
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA10_COM2_CHECK
+RETURN 1
+
+;-------------------------------------------------
+;## 「主厨を任命」の选择可能角色存在判定
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA10_COM2_CHECKCHARA(ARG:0)
+RETURN 1
+
+;-------------------------------------------------
+;## 「主厨を任命」のメイン处理
+;　厨房の「用餐」「试食」は主厨に任命された角色しか来なくなる
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA10_COM2_MAIN
+#DIM L_COUNTER
+#DIM 候补, 200
+#DIM 人数
+#DIM L_选择
+#DIM L_角色
+
+CALL TITLE_CATEGORY_GENERAL("任命主厨")
+IF 散策_主厨番号() >= 0
+	PRINTFORML  现在的主厨：%ANAME(散策_主厨番号())%
+ELSE
+	PRINTFORML  现在还没有任命主厨
+ENDIF
+PRINTL 
+PRINTFORML  [ 0]解除任命（输入 0 或 99 也可以）
+人数 = 0
+FOR L_COUNTER, 0, CHARANUM
+	SIF L_COUNTER == MASTER
+		CONTINUE
+	SIF IS_ANIMAL(L_COUNTER) || IS_SP_CHARA(L_COUNTER)
+		CONTINUE
+	SIF CFLAG:(L_COUNTER):捕虏先
+		CONTINUE
+	SIF CFLAG:MASTER:所属 != CFLAG:(L_COUNTER):所属
+		CONTINUE
+	候补:人数 = L_COUNTER
+	人数 ++
+	;标准角色列表：点名字按钮即可任命（番号也可以直接输入）
+	PRINTFORM  [{人数, 2}]
+	CALL COLUMN_RIGHT_CHARALIST_BUTTON(L_COUNTER, 0, SHOP_LIFE_LIST1_ADD_INPUT, 1)
+	PRINTL 
+NEXT
+IF !人数
+	PRINTFORML  （没有可以任命的人）
+	RETURN 0
+ENDIF
+CALL COLOR_LINE
+PRINTFORM   [ 99]返回
+PRINTL 
+
+$INPUT_LOOP
+INPUT
+L_选择 = RESULT
+;标准角色按钮的输入值＝登录番号＋100 → 换算成候补番号
+IF RESULT >= SHOP_LIFE_LIST1_ADD_INPUT
+	L_角色 = NO_TO_CHARA(RESULT - SHOP_LIFE_LIST1_ADD_INPUT)
+	L_选择 = -1
+	FOR L_COUNTER, 0, 人数
+		SIF 候补:L_COUNTER == L_角色
+			L_选择 = L_COUNTER + 1
+	NEXT
+ENDIF
+SIF L_选择 == 99
+	RETURN 0
+IF L_选择 < 0 || L_选择 > 人数
+	PRINTFORML  输入有误
+	GOTO INPUT_LOOP
+ENDIF
+IF L_选择 == 0
+	主厨ID = -1
+	主厨番号 = -1
+	PRINTFORMW  解除了主厨的任命
+	RETURN 1
+ENDIF
+;角色编号为主、登录番号同时记下当对照
+主厨番号 = 候补:(L_选择 - 1)
+主厨ID = GET_ID(主厨番号)
+PRINTFORMW  任命%ANAME(主厨番号)%为主厨
+RETURN 1

@@ -1,0 +1,327 @@
+﻿
+; ;-------------------------------------------------
+; ;建造物の开发(从属国パッチ)スパコン・清扫局・公众便所・培养槽
+; ;-------------------------------------------------
+; @DEVELOP_SLOT(CITY_ID)
+; #DIM CITY_ID
+; #DIM FIRST_LINE
+; #DIM 势力
+; #DIM ジャンル
+; 势力 = CFLAG:MASTER:所属
+; IF MONEY:势力 < 3000
+;     PRINTFORMW 国库里没有足够的钱进行建造%CITY_NAME:CITY_ID%(需要国库3,000)
+;     RETURN 0
+; ENDIF
+
+; FIRST_LINE = LINECOUNT
+
+; CALL SINGLE_DRAWLINE
+
+; PRINTFORML %CITY_NAME:CITY_ID%请选择要建设的设施（需要国库3,000）。
+; PRINTFORML 国库:%NUM_FORMAT(MONEY:势力), 10% 现在的施设:%GET_DEVELOPMENT_NAME(CITY_DEVELOPMENT:CITY_ID)%
+; DRAWLINE
+; FOR LOCAL, 建造物_兵舎, 建造物_培养槽 + 1
+;     SIF !CAN_BUILD_DEVELOPMENT(LOCAL, 势力)
+;         CONTINUE
+;     PRINTBUTTON @"%"[" + GET_DEVELOPMENT_NAME(LOCAL) + "]", 11, LEFT%", LOCAL
+;     PRINTFORML : %GET_DEVELOPMENT_EXPLANATION(LOCAL)%
+; NEXT
+; PRINTBUTTON "[取消]" , 0
+; PRINTL
+; $DEV_LOOP
+; INPUT
+; SELECTCASE RESULT
+;     CASE 建造物_兵舎 TO 建造物_培养槽
+;         IF CAN_BUILD_DEVELOPMENT(LOCAL, 势力)
+;             SIF CITY_DEVELOPMENT:CITY_ID
+;                 PRINTFORM 拆除了%GET_DEVELOPMENT_NAME(CITY_DEVELOPMENT:CITY_ID)%
+;             PRINTFORMW 建造了%GET_DEVELOPMENT_NAME(RESULT)%
+;             CITY_DEVELOPMENT:CITY_ID = RESULT
+;             MONEY:(CFLAG:MASTER:所属) -= 3000
+;             CLEARLINE FIRST_LINE - LINECOUNT
+;             RETURN
+;         ENDIF
+;     CASE 0
+;         CLEARLINE FIRST_LINE - LINECOUNT
+;         RETURN
+;     CASEELSE
+;         CLEARLINE 1
+;         GOTO DEV_LOOP
+; ENDSELECT
+
+; CLEARLINE 1
+; GOTO DEV_LOOP
+
+; ;-------------------------------------------------
+; ;ある势力が特定の建造物を建筑可能かどうか
+; ;技术研究で建てるやつの判定用(从属国パッチ)スパコン・清扫局・公众便所・培养槽
+; ;-------------------------------------------------
+; @CAN_BUILD_DEVELOPMENT(DEVELOPMENT_ID, COUNTRY)
+; #FUNCTION
+; #DIM DEVELOPMENT_ID
+; #DIM COUNTRY
+; #DIM 连邦ナンバー
+; #DIM 连邦构成国, MAX_COUNTRY
+; VARSET 连邦构成国
+
+; SELECTCASE DEVELOPMENT_ID
+;     CASE 建造物_本据地
+;         RETURNF TECHNOLOGY_STATUS:COUNTRY:TECHNOLOGY_BATTLE_PASSIVE >= 5 && GET_DEVELOPMENT_COUNT(DEVELOPMENT_ID, COUNTRY) < 1
+;     CASE 建造物_忍びの里
+;         RETURNF TECHNOLOGY_STATUS:COUNTRY:TECHNOLOGY_DIPLOMACY >= 5 && GET_DEVELOPMENT_COUNT(DEVELOPMENT_ID, COUNTRY) < 1
+;     CASE 建造物_集积所
+;         RETURNF TECHNOLOGY_STATUS:COUNTRY:TECHNOLOGY_CONSCRIPTION >= 5 && GET_DEVELOPMENT_COUNT(DEVELOPMENT_ID, COUNTRY) < 1
+;     CASE 建造物_税务署
+;         RETURNF TECHNOLOGY_STATUS:COUNTRY:TECHNOLOGY_TAX >= 5 && GET_DEVELOPMENT_COUNT(DEVELOPMENT_ID, COUNTRY) < 1
+;     CASE 建造物_大宴会场
+;         RETURNF TECHNOLOGY_STATUS:COUNTRY:TECHNOLOGY_EMPLOYMENT >= 5 && GET_DEVELOPMENT_COUNT(DEVELOPMENT_ID, COUNTRY) < 1
+; 	CASE 建造物_スパコン
+; 		RETURNF IS_RESEARCH_AGREEMENT_WITH_SP:COUNTRY == 1 || COUNTRY == (GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_外来人))
+; 	CASE 建造物_清扫局
+; 		FOR LOCAL:0, 0, MAX_COUNTRY
+; 			FOR LOCAL:1, 0, MAX_COUNTRY
+; 				IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == COUNTRY || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == COUNTRY
+; 					连邦ナンバー = LOCAL:0
+; 					BREAK
+; 				ENDIF
+; 			NEXT
+; 		NEXT
+; 		IF IS_SP_COUNTRY_IN_UNION:连邦ナンバー:2 == 1 || COUNTRY == (GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン))
+; 			RETURNF GET_DEVELOPMENT_COUNT(DEVELOPMENT_ID, COUNTRY) < 1
+; 		ELSE
+; 			RETURNF 0
+; 		ENDIF
+; 	CASE 建造物_公众便所
+; 		FOR LOCAL:0, 0, MAX_COUNTRY
+; 			FOR LOCAL:1, 0, MAX_COUNTRY
+; 				IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == COUNTRY || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == COUNTRY
+; 					连邦ナンバー = LOCAL:0
+; 					BREAK
+; 				ENDIF
+; 			NEXT
+; 		NEXT
+; 		IF IS_SP_COUNTRY_IN_UNION:连邦ナンバー:6 == 1 || COUNTRY == (GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_サキュバス))
+; 			RETURNF GET_DEVELOPMENT_COUNT(DEVELOPMENT_ID, COUNTRY) < 1
+; 		ELSE
+; 			RETURNF 0
+; 		ENDIF
+; 	CASE 建造物_培养槽
+; 		FOR LOCAL:0, 0, MAX_COUNTRY
+; 			FOR LOCAL:1, 0, MAX_COUNTRY
+; 				IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == COUNTRY || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == COUNTRY
+; 					连邦ナンバー = LOCAL:0
+; 					BREAK
+; 				ENDIF
+; 			NEXT
+; 		NEXT
+; 		IF IS_SP_COUNTRY_IN_UNION:连邦ナンバー:4 == 1 || COUNTRY == (GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手))
+; 			RETURNF 1
+; 		ELSE
+; 			RETURNF 0
+; 		ENDIF
+; ENDSELECT
+; RETURNF 1
+
+; ;-------------------------------------------------
+; ;建造物の建筑物名返却
+; ;-------------------------------------------------
+; @GET_DEVELOPMENT_NAME(DEVELOPMENT_ID)
+; #FUNCTIONS
+; #DIM DEVELOPMENT_ID
+; SELECTCASE DEVELOPMENT_ID
+;     CASE 建造物_兵舎
+;         RETURNF "兵舎"
+;     CASE 建造物_独占市场
+;         RETURNF "独占市场"
+;     CASE 建造物_弓橹
+;         RETURNF "弓橹"
+;     CASE 建造物_武芸塾
+;         RETURNF "武芸塾"
+;     CASE 建造物_战略塾
+;         RETURNF "战略塾"
+;     CASE 建造物_知略塾
+;         RETURNF "知略塾"
+;     CASE 建造物_汤治场
+;         RETURNF "汤治场"
+;     CASE 建造物_研究所
+;         RETURNF "研究所"
+;     CASE 建造物_本据地
+;         RETURNF "大本营"
+;     CASE 建造物_忍びの里
+;         RETURNF "忍者之里"
+;     CASE 建造物_集积所
+;         RETURNF "大型仓库"
+;     CASE 建造物_税务署
+;         RETURNF "税务署"
+;     CASE 建造物_大宴会场
+;         RETURNF "大宴会场"
+;     CASE 建造物_酿造所
+;         RETURNF "酿造所"
+;     CASE 建造物_スパコン
+;         RETURNF "超级计算机"
+;     CASE 建造物_清扫局
+;         RETURNF "清扫局"
+;     CASE 建造物_公众便所
+;         RETURNF "公众便所"
+;     CASE 建造物_培养槽
+;         RETURNF "培养槽"
+;     CASEELSE
+;         RETURNF "---"
+; ENDSELECT
+
+; ;-------------------------------------------------
+; ;建造物の说明返却
+; ;-------------------------------------------------
+; @GET_DEVELOPMENT_EXPLANATION(DEVELOPMENT_ID)
+; #FUNCTIONS
+; #DIM DEVELOPMENT_ID
+; SELECTCASE DEVELOPMENT_ID
+;     CASE 建造物_兵舎
+;         RETURNF "每回合的征兵数量和征兵的极限增加"
+;     CASE 建造物_独占市场
+;         RETURNF "都市的收入增加"
+;     CASE 建造物_弓橹
+;         RETURNF "都市的援护射击强化"
+;     CASE 建造物_武芸塾
+;         RETURNF "每回合守将的武斗经验值增加"
+;     CASE 建造物_战略塾
+;         RETURNF "每回合守将的防卫经验值增加"
+;     CASE 建造物_知略塾
+;         RETURNF "每回合守将的知略经验值增加"
+;     CASE 建造物_汤治场
+;         RETURNF "每回合士官与捕虏的印象改善"
+;     CASE 建造物_本据地
+;         RETURNF "全都市的防卫倍率增加%。不重复计算"
+;     CASE 建造物_研究所
+;         RETURNF "技术研究的时间减少1期。不重复计算"
+;     CASE 建造物_忍びの里
+;         RETURNF "将其他势力已经掌握的技术研究缩短1期。不重复计算"
+;     CASE 建造物_集积所
+;         RETURNF "征兵的极限大幅增加。不重复计算"
+;     CASE 建造物_税务署
+;         RETURNF "每回合收入大幅增加。不重复计算"
+;     CASE 建造物_大宴会场
+;         RETURNF "每回合士官与捕虏的印象大幅改善。不重复计算"
+;     CASE 建造物_酿造所
+;         RETURNF "每回合出产酒系道具中的一个。全部99个的时候无效"
+;     CASE 建造物_スパコン
+;         RETURNF "加速自己国家的研究1期。可重复"
+;     CASE 建造物_清扫局
+;         RETURNF "每回合部队疲劳度的恢复量增加。不重复计算"
+;     CASE 建造物_公众便所
+;         RETURNF "肉便器的出产数增加。不重复计算"
+;     CASE 建造物_培养槽
+;         RETURNF "每回合额外生产200人的士兵。可重复"
+;     CASEELSE
+;         RETURNF "---"
+; ENDSELECT
+
+
+; ;-------------------------------------------------
+; ;建造物の建筑物数返却
+; ;-------------------------------------------------
+; @GET_DEVELOPMENT_COUNT(DEVELOPMENT_ID, COUNTRY)
+; #FUNCTION
+; #DIM DEVELOPMENT_ID
+; #DIM COUNTRY
+; #DIM DEVELOPMENT_COUNT
+
+; DEVELOPMENT_COUNT = 0
+; FOR LOCAL, 0, MAX_CITY
+;     SIF CITY_OWNER:(LOCAL) == COUNTRY && CITY_DEVELOPMENT:LOCAL == DEVELOPMENT_ID
+;         DEVELOPMENT_COUNT ++
+; NEXT
+; RETURNF DEVELOPMENT_COUNT
+
+; ;-------------------------------------------------
+; ;塾のある都市の守将に经验值を割り振る
+; ;-------------------------------------------------
+; @CRAM_SCHOOL
+; #DIM 建造物
+; #DIM 守将
+; #DIM 成长个所
+; #DIM 效果量
+
+; FOR LOCAL, 0, MAX_CITY
+;     建造物 = CITY_DEVELOPMENT:LOCAL
+;     成长个所 = 0
+;     SELECTCASE 建造物
+;         CASE 建造物_武芸塾
+;             成长个所 = GETNUM(ABL, "武斗")
+;         CASE 建造物_战略塾
+;             成长个所 = GETNUM(ABL, "防卫")
+;         CASE 建造物_知略塾
+;             成长个所 = GETNUM(ABL, "知略")
+;     ENDSELECT
+;     SIF !成长个所
+;         CONTINUE
+;     FOR LOCAL:1, 0, GET_CITY_COMMANDER_NUM(LOCAL)
+;         守将 = GET_CITY_COMMANDER(LOCAL, LOCAL:1)
+;         SELECTCASE ABL:守将:成长个所
+;             CASE IS < ランク阈值:ランク_ＳＬＧ:ランク_D
+;                 效果量 = MAX(ABLUP_NEED_EXP_SLG(ABL:守将:成长个所) * 3 / 100, 1)
+;             CASE IS < ランク阈值:ランク_ＳＬＧ:ランク_B
+;                 效果量 = MAX(ABLUP_NEED_EXP_SLG(ABL:守将:成长个所) / 100, 1)
+;             CASE IS < ランク阈值:ランク_ＳＬＧ:ランク_A
+;                 效果量 = MAX(ABLUP_NEED_EXP_SLG(ABL:守将:成长个所) / 2 / 100, 1)
+;             CASE IS < ランク阈值:ランク_ＳＬＧ:ランク_S
+;                 效果量 = MAX(ABLUP_NEED_EXP_SLG(ABL:守将:成长个所) / 3 / 100, 1)
+;             CASEELSE
+;                 效果量 = MAX(ABLUP_NEED_EXP_SLG(ABL:守将:成长个所) / 10 / 100, 1)
+;         ENDSELECT
+;         EXP:守将:GET_EXP(成长个所) += 效果量
+;         SIF CFLAG:守将:所属 == CFLAG:MASTER:所属
+;             PRINTFORML %ANAME(守将)%去塾里学习了
+;         CALL TRAIN_AUTO_ABLUP(守将, CFLAG:守将:所属 != CFLAG:MASTER:所属)
+;     NEXT
+; NEXT
+
+; ;-------------------------------------------------
+; ;酿造所の效果
+; ;-------------------------------------------------
+; @BREWERY
+; #DIM 产出
+; #DIM 产出个数, 8
+; {
+;     #DIM CONST 产出对象 =
+;         GETNUM(ITEM, "浊酒"), GETNUM(ITEM, "清酒"), GETNUM(ITEM, "葡萄酒"), GETNUM(ITEM, "麦酒"),
+;         GETNUM(ITEM, "酿造酒"), GETNUM(ITEM, "果实酒"), GETNUM(ITEM, "日本酒"), GETNUM(ITEM, "蒸留酒")
+; }
+
+; VARSET 产出个数
+; FOR LOCAL, 0, MAX_CITY
+;     ;无所属のとき、无所属都市に残った酿造所の恩惠を受けるのを防止
+;     SIF !IS_COUNTRY(CITY_OWNER:LOCAL)
+;         CONTINUE
+;     SIF CITY_OWNER:LOCAL != CFLAG:MASTER:所属
+;         CONTINUE
+;     SIF CITY_DEVELOPMENT:LOCAL != 建造物_酿造所
+;         CONTINUE
+;     SELECTCASE RAND:100
+;         CASE 0 TO 19
+;             产出个数:0 ++
+;         CASE 20 TO 39
+;             产出个数:1 ++
+;         CASE 49 TO 59
+;             产出个数:2 ++
+;         CASE 60 TO 79
+;             产出个数:3 ++
+;         CASE 80 TO 84
+;             产出个数:4 ++
+;         CASE 85 TO 89
+;             产出个数:5 ++
+;         CASE 90 TO 94
+;             产出个数:6 ++
+;         CASE 95 TO 99
+;             产出个数:7 ++
+;     ENDSELECT
+; NEXT
+
+; FOR LOCAL, 0, VARSIZE("产出个数")
+;     SIF 产出个数:LOCAL + ITEM:(产出对象:LOCAL) >= 99
+;         产出个数:LOCAL = 99 - ITEM:(产出对象:LOCAL)
+;     SIF 产出个数:LOCAL <= 0
+;         CONTINUE
+;     ITEM:(产出对象:LOCAL) = 产出个数:LOCAL
+;     PRINTFORML 酿造所，酿造了%ITEMNAME:(产出对象:LOCAL)%{产出个数:LOCAL}个
+; NEXT

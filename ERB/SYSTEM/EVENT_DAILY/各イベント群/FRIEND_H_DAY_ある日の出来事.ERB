@@ -1,0 +1,625 @@
+﻿@EVENT_DAILY_FRIEND_H_DAY_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;发生确率(1000分率 100で10%)
+;---------------------
+@EVENT_DAILY_FRIEND_H_DAY_RATE()
+RETURN 40
+
+;---------------------
+;确率以外の发生判定
+;---------------------
+@EVENT_DAILY_FRIEND_H_DAY_DECISION()
+SIF !(IS_MALE(MASTER) && TALENT:MASTER:童贞 == 0)
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;ジャンル
+;---------------------
+@EVENT_DAILY_FRIEND_H_DAY_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_FRIEND_H_DAY_SETTARGET()
+
+;同じ国に所属している妊娠中でも捕虏でもない女キャラ、对象がいない场合はイベントキャンセル
+FOR LOCAL, 0, CHARANUM
+	IF CFLAG:(LOCAL):所属 == CFLAG:MASTER:所属 && TALENT:LOCAL:妊娠 == 0 && !CFLAG:(LOCAL):捕虏先 && IS_FEMALE(LOCAL) && !IS_ANIMAL(LOCAL)
+		DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+		DAILY_TARGET_NUM ++
+	ENDIF
+NEXT
+
+SIF DAILY_TARGET_NUM == 0
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;本体
+;---------------------
+@EVENT_DAILY_FRIEND_H_DAY
+#DIM 对象
+#DIM 兵数
+
+LOCAL = 0
+
+对象 = DAILY_TARGET:(RAND:DAILY_TARGET_NUM)
+
+CFLAG:对象:面识 = 1
+SELECTCASE RAND:8
+	;军事広报
+	CASE 0
+		PRINTFORML 被安排了为军事宣传而拍摄海报的工作
+		PRINTFORML 自己也不能成为模特、对此而苦恼著的时候遇到了%ANAME(对象)%
+		PRINTFORMW %ANAME(MASTER)%拜托%ANAME(对象)%成为自己的模特、虽然她有点苦恼、但还是答应了
+		PRINTFORML
+		PRINTFORML 摄影进行得很顺利
+		PRINTFORMW 她穿着泳衣拍摄的时候最开始有点困扰、但后面渐渐习惯了
+		PRINTFORML …决定暂时休息一下
+		PRINTFORML 不知道是不是因为紧张、她的脸微微发红了、全身都在冒汗
+		PRINTFORMW 看到她那妖媚的样子和煽情的打扮、%ANAME(MASTER)%的肉棒
+		PRINTFORML 怎么办？
+		CALL ASK_YN("推倒她" ,"忍耐")
+		IF RESULT == 1
+			PRINTFORML 到底在想啥呢
+			PRINTFORMW %ANAME(MASTER)%忍耐住了继续摄影
+			兵数 = MIN(1000 * (DAY / 10), 5000)
+			SIF 兵数 == 0
+				兵数 = 1000
+			COUNTRY_SOLDIER:(CFLAG:MASTER:所属) += 兵数
+			CALL COLOR_PRINTW(@"入伍海报好评如潮、兵员增加了{兵数}人", カラー_注意)
+		ELSEIF RESULT == 0
+			PRINTFORML …管它呢
+			PRINTFORMW %ANAME(MASTER)%推倒了%ANAME(对象)%
+			IF CFLAG:对象:好感度 + RAND:400 >= 1700
+				PRINTFORML %ANAME(对象)%被%ANAME(MASTER)%吓到了但是并没有抵抗
+				PRINTFORMW 确认了她的反应的%ANAME(MASTER)%堵住了她的嘴唇
+				PRINTFORMW 柔软的嘴唇微微吐出甜美的气息
+				PRINTFORML 轻吻结束之后凝视着满脸通红的她
+				PRINTFORMW 当%ANAME(MASTER)%要求继续之后%ANAME(对象)%微微点了点头、全身发软
+				PRINTFORML
+				PRINTFORMW %ANAME(MASTER)%汗水淋漓地趴在了她的身上
+				PRINTFORML 她一边任凭%ANAME(MASTER)%责弄著一边发出妖艳的喘息声扭动着身体
+				PRINTFORMW 只要轻轻抚摸肌肤就会全身颤抖、一边扭著腰一边发出可爱的呻吟声传入%ANAME(MASTER)%的耳朵
+				IF TALENT:对象:处女 == 1
+					PRINTFORMW 身为处女的%ANAME(对象)%流着眼泪带着幸福的表情和%ANAME(MASTER)%纠缠在了一起
+				ELSE
+					PRINTFORMW %ANAME(对象)%一边用发情的表情望着%ANAME(MASTER)%一边紧紧抱住了他
+				ENDIF
+				PRINTFORML %ANAME(MASTER)%用温柔而浓郁的性爱增强%ANAME(对象)%的敏感度、以品尝她的所有可爱
+				IF TALENT:对象:处女 == 1
+					PRINTFORML %ANAME(对象)%那僵硬的身体逐渐放松了、喘息之中夹杂着色气
+				ELSE
+					PRINTFORML %ANAME(对象)%的身体已经完全准备好了、只需要轻轻插入就会微微颤抖达到高潮
+				ENDIF
+				PRINTFORMW 舌头相互缠绕着、两人紧紧抱着彼此的身体专注地扭动着腰肢贪求着快感
+				PRINTFORML %ANAME(对象)%膣穴那紧致的感觉以及快要融化的喘息声令就要到达极限的%ANAME(MASTER)%在她的膣穴深处射精了
+				PRINTFORMW %ANAME(对象)%一边大声呻吟一边反弓著身体同时高潮了了
+				PRINTFORML …强烈的高潮结束之后%ANAME(MASTER)%和%ANAME(对象)%抱在一起倒在了床上、不停喘息
+				PRINTFORML %ANAME(对象)%那汗水的香味以及柔软的肌肤令人心情舒畅感两人就这样沉浸在高潮的余韵里
+				PRINTFORMW 不久之后%ANAME(MASTER)%再次恢复了雄风、%ANAME(对象)%一边吻著%ANAME(MASTER)%说着还要、一边自己把双腿张开了
+				CALL FUCK(对象, "Ｃ, Ｂ, Ｖ, Ｍ, 欲望, 性交, 奉仕, 精爱, 口淫, 接吻, Ｖ性交", "处女丧失, 接吻丧失, 膣内射精", GET_ID(MASTER), @"%ANAME(MASTER)%の\@RAND:2 ? 肉棒 # 唇\@", ANAME(MASTER), "", "和奸")
+				CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%の膣", "和奸")
+				CFLAG:对象:好感度 += 300
+				PRINTFORML
+				PRINTFORML "休息"结束之后的%ANAME(MASTER)%和%ANAME(对象)%重新开始了摄影
+				PRINTFORMW 在接下来的拍摄当中、她作为模特更加兴奋了
+				兵数 = MIN(1000 * (DAY / 8), 10000)
+				SIF 兵数 == 0
+					兵数 = 1000
+				COUNTRY_SOLDIER:(CFLAG:MASTER:所属) += 兵数
+				CALL COLOR_PRINTW(@"入伍海报好评如潮、兵员增加了{兵数}人", カラー_注意)
+			ELSEIF (ABL:MASTER:武斗 / 10) * (RAND:10 + 1) > (ABL:对象:武斗 / 10) * (RAND:10 + 1)
+				PRINTFORML %ANAME(对象)%被%ANAME(MASTER)%吓到了尖叫着进行了抵抗
+				PRINTFORMW 但是%ANAME(MASTER)%强行压在%ANAME(对象)%的身上、夺走了她的嘴唇
+				PRINTFORML 她发出呻吟身体不停颤抖著拼命想要逃跑、但是%ANAME(MASTER)%用力地吸着她的嘴唇
+				PRINTFORML 接吻结束之后%ANAME(对象)%满脸通红地双眼含泪看着%ANAME(MASTER)%
+				PRINTFORMW %ANAME(MASTER)%毫不在乎地把她按住掰开了她的泳衣
+				PRINTFORML
+				PRINTFORMW %ANAME(MASTER)%粗暴地侵犯著穿着泳衣的%ANAME(对象)%
+				PRINTFORML %ANAME(对象)%一边被%ANAME(MASTER)%压在身上侵犯著、一边苦闷地发出悲痛的呻吟
+				PRINTFORMW %ANAME(MASTER)%一边抽插着肉棒一边抚摸著%ANAME(对象)%的肌肤、她不禁一边扭动着身体一边发出小小的悲鸣
+				IF TALENT:对象:处女 == 1
+					PRINTFORML 从大腿根部流出了作为处女的证明、%ANAME(对象)%痛苦地流着眼泪颤抖著
+				ELSE
+					PRINTFORML %ANAME(MASTER)%的行为令%ANAME(对象)%流着眼泪颤抖著拼命抵抗
+				ENDIF
+				PRINTFORML %ANAME(MASTER)%为了蹂躏这样的她而更加激烈地深深插入进去品味着她的肉体
+				IF TALENT:对象:处女 == 1
+					PRINTFORMW 每一次抽插%ANAME(对象)%都会颤抖著发出悲鸣、被撑开的秘所一边痉挛一边流血
+				ELSE
+					PRINTFORMW 但是%ANAME(对象)%的身体违反了她的意志、渐渐习惯了%ANAME(MASTER)%的肉棒、并紧紧缠绕着它
+				ENDIF
+				PRINTFORML 强行侵犯%ANAME(对象)%的行为令%ANAME(MASTER)%欲火高涨、用跳动勃起的肉棒一味地贪求着肉欲
+				PRINTFORML 肉体纠缠在一起、脑海里回荡著%ANAME(对象)%的呻吟声的%ANAME(MASTER)%慢慢到达了极限、直接在%ANAME(对象)%的膣穴中射出了精液
+				PRINTFORMW %ANAME(对象)%因为子宫内的热量而悲鸣着想要逃离、但却被%ANAME(MASTER)%紧紧抓着把精液全部射了进去
+				PRINTFORML …%ANAME(MASTER)%射精结束之后吐了一口气、为了调整呼吸把肉棒暂时拔了出来
+				PRINTFORML 无力地躺着的%ANAME(对象)%、因为被侵犯的事情而一边流着眼泪一边小声呢喃著
+				PRINTFORMW 再次兴奋起来的%ANAME(MASTER)%一直持续侵犯著%ANAME(对象)%、直到满足为止
+				CALL FUCK(对象, "Ｃ, Ｂ, Ｖ, Ｍ, 欲望, 性交, 奉仕, 精爱, 口淫, 接吻, Ｖ性交", "处女丧失, 接吻丧失, 膣内射精", GET_ID(MASTER), @"%ANAME(MASTER)%の\@RAND:2 ? 肉棒 # 唇\@", ANAME(MASTER), "", "强奸")
+				CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%の膣", "强奸")
+				PRINTFORML
+				PRINTFORMW 满足之后的%ANAME(MASTER)%拿起她的写真离开了现场
+				PRINTFORML …海报大受好评
+				PRINTFORMW %ANAME(MASTER)%警惕著%ANAME(对象)%的报复、但是可能是因为被侵犯而感到羞耻、%ANAME(对象)%什么也没做
+				CFLAG:对象:好感度 -= 500
+			ELSE
+				PRINTFORML 但是遭到了%ANAME(对象)%的激烈抵抗、撞开了%ANAME(MASTER)%
+				PRINTFORMW 她在%ANAME(MASTER)%吓到的间隙逃跑了…
+				PRINTFORML
+				FOR LOCAL, 0, CHARANUM
+					SIF CFLAG:(LOCAL):所属 == CFLAG:MASTER:所属 && !CFLAG:(LOCAL):捕虏先 && !IS_ANIMAL(LOCAL)
+						CFLAG:(LOCAL):好感度 -= 300
+				NEXT
+				CALL COLOR_PRINTW("强奸未遂的传言很快就传开了、伙伴们的评价也大幅恶化了…", カラー_注意)
+			ENDIF
+		ENDIF
+	;梦现の宿
+	CASE 1
+		PRINTFORMW …这里是哪里？
+		PRINTFORML %ANAME(MASTER)%发现自己身在某个陌生的地方
+		PRINTFORML 到底是怎么来到这个地方的？脑子像入魔了似的完全无法思考
+		PRINTFORMW 完全被那梦幻般的感觉所束缚著
+		PRINTFORML 环顾四周的时候看见了不远处的一座旅馆
+		PRINTFORML 刚才那里有旅馆吗？啊啊、果然在做梦啊
+		PRINTFORMW 这么理解的%ANAME(MASTER)%抱着踌躇的心情进入了旅馆里面
+		PRINTFORML …旅馆里面没有任何店员、只有一名客人、是%ANAME(对象)%
+		PRINTFORML 她好像也和%ANAME(MASTER)%一样误入了这里
+		PRINTFORMW 两人分析了一下现状但什么都没搞懂
+		PRINTFORML 没办法只好休息了、但是空房间只有一个
+		PRINTFORML %ANAME(MASTER)%和%ANAME(对象)%发现房间里面只有一张床
+		PRINTFORMW 总觉得现在的气氛有点微妙、从刚才开始两人就相互无言地沉默著
+		PRINTFORML 怎么办？
+		CALL ASK_YN("推倒在床上" ,"老实休息")
+		IF RESULT == 1
+			PRINTFORMW 决定老实地休息
+			PRINTFORML
+			PRINTFORML 回过神来的时候%ANAME(MASTER)%已经躺在了自己房间的床上了
+			PRINTFORML 那真的是梦吗？
+			PRINTFORMW 就这样稀里糊涂地度过了这一天
+		ELSEIF RESULT == 0
+			PRINTFORML 反正是在梦里、那就做吧
+			PRINTFORML 这么想着的%ANAME(MASTER)%把%ANAME(对象)%推倒在了床上
+			PRINTFORMW 她一开始扭扭捏捏的、可能同样以为是在梦里吧、并没有怎么抵抗
+			PRINTFORML
+			PRINTFORMW %ANAME(MASTER)%汗流浃背地躺在床上…
+			PRINTFORML 臂弯中抱着同样汗流浃背气喘吁吁的%ANAME(对象)%
+			PRINTFORML %ANAME(MASTER)%和%ANAME(对象)%休息了一会儿就开始拼命贪求着彼此的身体、一次又一次地达到了高潮
+			PRINTFORMW 可能是因为在梦中的关系、身体比平时更加敏感、%ANAME(MASTER)%和%ANAME(对象)%都在拼命渴求着对方
+			PRINTFORML 两人的身体紧紧贴合激烈扭动着、舌头相互紧紧缠绕着进行浓厚的接吻
+			PRINTFORML %ANAME(MASTER)%一边抓住趴着的%ANAME(对象)%的腰、一边从她背后用插入她子宫的气势用力抽插著
+			PRINTFORMW 随后%ANAME(对象)%跨坐在%ANAME(MASTER)%的身上、一边露出啊嘿颜一边激烈扭动着腰、%ANAME(MASTER)%也从下方用力地往上挺动腰部下
+			PRINTFORML 每当腰肢撞击都会有过电般的快感传来、%ANAME(MASTER)%忍不住在她的膣穴内射精数次
+			PRINTFORMW …%ANAME(MASTER)%和%ANAME(对象)%稍微休息了一下就再次开始了性爱、彻夜交欢…
+			CALL FUCK(对象, "Ｃ, Ｂ, Ｖ, Ｍ, 欲望, 性交, 奉仕, 精爱, 口淫, 接吻, Ｖ性交", "处女丧失, 接吻丧失, 膣内射精", GET_ID(MASTER), @"%ANAME(MASTER)%の\@RAND:2 ? 肉棒 # 唇\@", ANAME(MASTER), "", "和奸")
+			CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%の膣", "和奸")
+			PRINTFORML
+			PRINTFORML 回过神来的时候%ANAME(MASTER)%已经躺在了自己房间的床上了
+			PRINTFORMW 那真的是梦吗？
+			PRINTFORML 烦恼著的%ANAME(MASTER)%出门就看见了%ANAME(对象)%
+			PRINTFORMW 她一看见%ANAME(MASTER)%就满脸通红地快步离开了
+			CFLAG:对象:好感度 += 500
+		ENDIF
+	;武斗训练…
+	CASE 2
+		PRINTFORMW 被%ANAME(对象)%参加武斗训练
+		PRINTFORML 怎么办？
+		CALL ASK_YN("答应她" ,"拒绝")
+		IF RESULT == 1
+			PRINTFORMW 因为太忙了所以拒绝了
+		ELSEIF RESULT == 0
+			PRINTFORML 因为正好有空所以答应了
+			PRINTFORMW 虽说是训练、但也是为了打倒对方而进行的
+			PRINTFORML ・
+			PRINTFORML ・
+			PRINTFORMW ・
+			IF ((ABL:MASTER:武斗 / 10) + (ABL:MASTER:防卫 / 20)) * (RAND:8 + 1) <= ((ABL:对象:武斗 / 10) + (ABL:对象:防卫 / 20)) * (RAND:8 + 1)
+				PRINTFORMW 被打倒了…
+				PRINTFORMW 被少女打倒是屈辱、但也是很好的经验
+				CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:100 + 10, 1)
+				CALL TRAIN_AUTO_ABLUP
+			ELSE
+				PRINTFORMW %ANAME(MASTER)%漂亮地打倒了%ANAME(对象)%！
+				PRINTFORML %ANAME(对象)%气喘吁吁地躺在地上
+				PRINTFORMW 周围一个人也没有
+				PRINTFORML 怎么办？
+				CALL ASK_YN("侵犯她" ,"伸出手来")
+				IF RESULT == 1
+					PRINTFORMW 把手伸了出来
+					PRINTFORML 她带着复杂的表情把手递给了%ANAME(MASTER)%
+					PRINTFORMW 随后%ANAME(MASTER)%和%ANAME(对象)%就这次训练交换了意见
+					CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:200 + 20, 1)
+					CALL TRAIN_AUTO_ABLUP
+				ELSEIF RESULT == 0
+					PRINTFORMW %ANAME(MASTER)%再也忍不住袭击了%ANAME(对象)%
+					IF CFLAG:对象:好感度 + RAND:400 >= 1700
+						LOCAL = 1
+						PRINTFORML 令%ANAME(MASTER)%意外的是%ANAME(对象)%没有进行抵抗、虽然很害羞但还是接受了%ANAME(MASTER)%
+						PRINTFORML %ANAME(MASTER)%把手伸进%ANAME(对象)%的内衣里面揉搓着她的乳房、她颤抖著身体从喉咙里吐出了甜美的喘息
+						PRINTFORMW %ANAME(MASTER)%一边爱抚著、一边舔舐著%ANAME(对象)%那带着汗味的脖子
+					ELSE
+						PRINTFORML %ANAME(对象)%虽然惊讶地进行了抵抗、但因为太疲惫了所以力量很弱
+						PRINTFORML %ANAME(MASTER)%把手伸进%ANAME(对象)%的内衣里面揉搓着她的乳房、她颤抖著身体从喉咙里发出了悲鸣声
+						PRINTFORMW %ANAME(MASTER)%一边爱抚著、一边舔舐著%ANAME(对象)%那带着汗味的脖子
+					ENDIF
+					PRINTFORML
+					PRINTFORMW 在荒无人烟的密林深处%ANAME(MASTER)%侵犯了%ANAME(对象)%
+					PRINTFORML %ANAME(MASTER)%抓住趴着的%ANAME(对象)%的腰肢拼命抽插著、她的身体不停颤抖
+					IF TALENT:对象:处女 == 1
+						PRINTFORML 身为处女的%ANAME(对象)%的膣壶却紧紧地缠绕着肉竿、令%ANAME(MASTER)%舒服得差不多就要射精了
+					ELSE
+						PRINTFORML 训练之后的蜜壶非常的柔软、紧紧地缠绕着肉棒、令%ANAME(MASTER)%舒服得差不多就要射精了
+					ENDIF
+					IF LOCAL == 1
+						IF TALENT:对象:处女 == 1
+							PRINTFORMW %ANAME(对象)%一边被%ANAME(MASTER)%抽插著、一边忍耐著痛苦露出了笑容
+						ELSE
+							PRINTFORMW 被%ANAME(MASTER)%责弄著的%ANAME(对象)%脸上露出了喜悦的表情沉溺在快感之中
+						ENDIF
+					ELSE
+						PRINTFORMW %ANAME(MASTER)%的所作所为令她流着眼泪呻吟著、不时颤抖著身体
+					ENDIF
+					PRINTFORML 啪啪啪啪！每次肉与肉的互相撞击都令%ANAME(对象)%发出娇嫩的呻吟声
+					PRINTFORML 每当她扭动身体飞散的汗水都会散发出浓郁的雌性气息不停刺激著%ANAME(MASTER)%的性欲
+					PRINTFORML 为了不崩溃%ANAME(对象)%浑身颤抖拼命忍耐著
+					PRINTFORMW 当龟头顶到了子宫口、%ANAME(对象)%伴随着更大的喘息声打了一个寒颤
+					PRINTFORML %ANAME(MASTER)%不停蹂躏著子宫口、%ANAME(对象)%只能不停颤抖著扭动身体
+					IF LOCAL == 1
+						PRINTFORML %ANAME(对象)%犹豫了一会儿之后小声问%ANAME(MASTER)%是要射在外面还是射在里面
+						PRINTFORML 她那沉溺在羞耻和快乐之中的表情令%ANAME(MASTER)%再也忍耐不住在她的膣穴中不断射出精液
+						PRINTFORMW %ANAME(对象)%发出喜悦的声音接受了所有的精液、比%ANAME(MASTER)%更加反复地高潮
+						CALL FUCK(对象, "Ｃ, Ｂ, Ｖ, Ｍ, 欲望, 性交, 奉仕, 精爱, 口淫, 接吻, Ｖ性交", "处女丧失, 接吻丧失, 膣内射精", GET_ID(MASTER), @"%ANAME(MASTER)%の\@RAND:2 ? 肉棒 # 嘴唇\@", ANAME(MASTER), "", "和奸")
+						CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%的膣穴", "和奸")
+					ELSE
+						PRINTFORML 她恳求着射在外面但是%ANAME(MASTER)%无视她的请求射在了她的膣穴里面
+						PRINTFORML 混杂着屈辱、恐怖及快感的表情刺激了%ANAME(MASTER)%的嗜虐心、很快肉棒就又硬挺了起来
+						PRINTFORMW %ANAME(MASTER)%一直重复侵犯著%ANAME(对象)%直到她精疲力竭再也哭不出来为止
+						CALL FUCK(对象, "Ｃ, Ｂ, Ｖ, Ｍ, 欲望, 性交, 奉仕, 精爱, 口淫, 接吻, Ｖ性交", "处女丧失, 接吻丧失, 膣内射精", GET_ID(MASTER), @"%ANAME(MASTER)%の\@RAND:2 ? 肉棒 # 唇\@", ANAME(MASTER), "", "强奸")
+						CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%の膣", "强奸")
+					ENDIF
+					PRINTFORML
+					PRINTFORMW 结束之后、把满身精液的%ANAME(对象)%放置好之后%ANAME(MASTER)%离开了
+					IF CFLAG:对象:好感度 + RAND:400 >= 1700
+						PRINTFORMW …几日后和%ANAME(对象)%相见时、她邀请%ANAME(MASTER)%有机会的话再次进行训练
+						CFLAG:对象:好感度 += 300
+					ELSE
+						PRINTFORMW …当然之后%ANAME(MASTER)%就被%ANAME(对象)%厌恶著避开了
+						CFLAG:对象:好感度 -= 300
+					ENDIF
+					CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:200 + 20, 1)
+					CALL TRAIN_AUTO_ABLUP
+				ENDIF
+			ENDIF
+		ENDIF
+	;オナニー目击
+	CASE 3
+		PRINTFORML 工作延长到了深夜
+		PRINTFORML %ANAME(MASTER)%走在寂静的宫殿里
+		PRINTFORMW …不知道从哪里传来了微弱的呻吟声
+		PRINTFORML 不知道在哪里但只要侧耳倾听、就会断断续续地听到
+		PRINTFORML 蹑手蹑脚地走向声音传来的方向、发现是从休息室里面传出来的
+		PRINTFORML 门口微微打开了一条缝隙、从里面漏出了灯光
+		PRINTFORMW 小心翼翼静悄悄地往里面看去、发现%ANAME(对象)%正在里面
+		PRINTFORMW …她竟然在沙发上忘我地自慰著
+		PRINTFORML 那是白天、大家一起坐过的沙发
+		PRINTFORML %ANAME(对象)%用手指不停摩擦著耻部、用平常看不到的表情漏出甜美的喘息
+		PRINTFORMW 这种场面、实在是不能轻易接受
+		PRINTFORML 怎么办？
+		CALL ASK_MULTI("闯进去" ,"继续偷窥" ,"立刻离开")
+		IF RESULT == 2
+			PRINTFORML 不行不行
+			PRINTFORMW 偷窥是不行的、%ANAME(MASTER)%悄无声息地离开了
+		ELSEIF RESULT == 1
+			PRINTFORML %ANAME(MASTER)%一直紧盯着%ANAME(对象)%的身影
+			PRINTFORMW %ANAME(对象)%没有注意到%ANAME(MASTER)%的视线、暴露出了不该有的样子
+			PRINTFORML %ANAME(对象)%一边揉搓著自己的耻部一边责弄著自己的乳头、不断发出喘息呻吟
+			PRINTFORML 那时而颤抖的身影令%ANAME(MASTER)%口水直流
+			PRINTFORMW %ANAME(MASTER)%被%ANAME(对象)%那为了不让喘息声漏出来、一边忍耐一边自慰的身影牢牢吸引住了
+			PRINTFORML
+			PRINTFORMW 返回房间里后、%ANAME(MASTER)%的脑海里残留着她的身影和喘息声自慰了好几次
+			CALL FUCK(MASTER, "Ｃ, 射精, 自慰, 自慰", "", 0, "", "", @"",)
+		ELSEIF RESULT == 0
+			PRINTFORML %ANAME(MASTER)%微笑着慢慢打开了门
+			PRINTFORML 听到门吱一声打开之后%ANAME(对象)%大吃一惊抬头看了过来
+			PRINTFORMW 看见站在房间门口的%ANAME(MASTER)%之后她慌慌张张地想要藏起来
+			PRINTFORML %ANAME(MASTER)%反手关上门慢慢靠近%ANAME(对象)%之后、%ANAME(对象)%语无伦次地想要解释
+			PRINTFORML %ANAME(MASTER)%抓住了满脸通红浑身颤抖着想要解释的%ANAME(对象)%的手
+			PRINTFORMW %ANAME(MASTER)%不管不顾地强行把她的衣服剥掉推倒在了沙发上
+			PRINTFORML
+			PRINTFORMW %ANAME(MASTER)%在沙发上压着%ANAME(对象)%侵犯着她
+			PRINTFORML 由于自慰而濡湿的秘所顺利地接受了%ANAME(MASTER)%的肉棒插入
+			PRINTFORML 每次挺动腰肢都会响起沙发的嘎吱作响声和%ANAME(对象)%的娇喘声
+			PRINTFORMW %ANAME(对象)%虽然嘴巴拼命抵抗著但是身体的反应却非常坦率、膣肉蠢动着不停挤压肉棒
+			PRINTFORML 「竟然在这种地方自慰、其实是希望被这么干吧？」%ANAME(MASTER)%低声在她耳边低声私语道
+			PRINTFORML %ANAME(对象)%一边颤抖地挺著身体一边拼命摇头否认
+			PRINTFORML 但是%ANAME(对象)%的膣穴却像是在肯定这个疑问一样更加紧地勒住了%ANAME(MASTER)%的肉棒表示欢迎
+			PRINTFORMW %ANAME(MASTER)%因为%ANAME(对象)%那白天看不到的表情和喘息性奋地激烈挺动着腰肢
+			IF CFLAG:对象:好感度 + RAND:400 >= 1700
+				LOCAL = 1
+				PRINTFORML 已经没有抵抗的话语了、%ANAME(对象)%可爱地扭动着身体紧紧抱住了%ANAME(MASTER)%
+				PRINTFORML 她发出了妩媚的甜美喘息声、无意识地露出了雌性的脸望着%ANAME(MASTER)%
+			ELSE
+				PRINTFORML 她那抵抗的语言渐渐没有了、取而代之的是可爱的喘息声
+				PRINTFORML %ANAME(对象)%拼命咬牙想要忍耐、但是她的脸部表情已经无意识地变成了雌性的脸
+			ENDIF
+			PRINTFORMW 揉捏着她那激凸的乳头、她发出了像要融化一般的荡漾叫声
+			IF LOCAL == 1
+				PRINTFORML %ANAME(MASTER)%一射精、她就发出了喜悦的声音大幅度仰起身子高潮了
+				PRINTFORML %ANAME(对象)%双腿紧紧缠着%ANAME(MASTER)%、子宫把精液一滴不剩地全部吞进了深处
+				PRINTFORMW %ANAME(MASTER)%迷恋着%ANAME(对象)%那可爱的雌性脸持续忘我地侵犯着她…
+				CALL FUCK(对象, "Ｃ, Ｂ, Ｖ, Ｍ, 欲望, 性交, 奉仕, 精爱, 露出, 口淫, 接吻, Ｖ性交", "处女丧失, 接吻丧失, 膣内射精", GET_ID(MASTER), @"%ANAME(MASTER)%の\@RAND:2 ? 肉棒 # 嘴唇\@", ANAME(MASTER), "", "和奸")
+				CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%的膣穴", "和奸")
+				PRINTFORML
+				PRINTFORMW 当天空泛白的时候、%ANAME(MASTER)%将无力躺着的%ANAME(对象)%带回了房间里面
+				PRINTFORMW …几天后见到%ANAME(对象)%、她害羞地打了声招呼
+				CFLAG:对象:好感度 += 500
+			ELSE
+				PRINTFORML 无视她的拼命恳求%ANAME(MASTER)%强行在她的膣穴里面释放了自己的欲望
+				PRINTFORML %ANAME(对象)%双腿伸直颤抖著发出了夹杂着娇吟的悲鸣声大幅度仰起身子高潮了
+				PRINTFORMW 因为%ANAME(对象)%那流泪呜咽的样子而性奋的%ANAME(MASTER)%在那之后一直侵犯着她…
+				CALL FUCK(对象, "Ｃ, Ｂ, Ｖ, Ｍ, 欲望, 性交, 奉仕, 精爱, 露出, 口淫, 接吻, Ｖ性交", "处女丧失, 接吻丧失, 膣内射精", GET_ID(MASTER), @"%ANAME(MASTER)%の\@RAND:2 ? 肉棒 # 嘴唇\@", ANAME(MASTER), "", "强奸")
+				CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%的膣穴", "强奸")
+				PRINTFORML
+				PRINTFORMW 当天空泛白的时候、%ANAME(MASTER)%将无力躺着的%ANAME(对象)%带回了房间里面
+				PRINTFORMW …几天后见到她、她满脸通红地瞪了眼%ANAME(MASTER)%之后离开了
+				CFLAG:对象:好感度 -= 500
+			ENDIF
+		ENDIF
+	;媚药
+	CASE 4
+		PRINTFORMW 通过中介、从炼金术师手里得到了自制的媚药
+		PRINTFORML 这是吃了之后会把连性都不知道怎么写的清纯少女立即变成淫乱婊子的危险药物
+		PRINTFORML 请一定要确认一下药的效果
+		PRINTFORMW 正在烦恼著该怎么办的时候恰巧被%ANAME(对象)%邀请去喝茶
+		PRINTFORML 怎么办？
+		CALL ASK_YN("喂药" ,"什么也不做")
+		IF RESULT == 1
+			PRINTFORML 不想用这种奇怪的药破坏和她之间的关系
+			PRINTFORMW %ANAME(MASTER)%什么也没做光喝茶了
+			CFLAG:对象:好感度 += 200
+		ELSEIF RESULT == 0
+			PRINTFORML %ANAME(MASTER)%决定让她试药
+			PRINTFORMW 来到了%ANAME(对象)%的房间里喝茶
+			PRINTFORML 一边闲聊著、一边趁机在她的茶杯里滴了几滴媚药
+			PRINTFORMW 看到她毫不怀疑地把茶喝进嘴里后%ANAME(MASTER)%的内心窃喜著
+			PRINTFORML …过了一会儿之后、%ANAME(对象)%的样子明显变得非常奇怪
+			PRINTFORML 她满脸通红、气喘吁吁地不断扭动着身体
+			PRINTFORML 她那样子%ANAME(MASTER)%相信了媚药是真的、于是站起来轻轻把手放在了%ANAME(对象)%的肩膀上
+			PRINTFORMW 于是她的身体一震发出了「唔嗯！」的煽情声音
+			PRINTFORML %ANAME(对象)%浑身颤抖、气喘吁吁地想要离开%ANAME(MASTER)%的身边
+			PRINTFORML 她那想方设法保持理性却无法忍耐的姿态唤起了%ANAME(MASTER)%的嗜虐心
+			PRINTFORML 抱住了%ANAME(对象)%之后她也没有抵抗、摸上她的肌肤后她发出了淫荡的喘息声
+			PRINTFORMW %ANAME(MASTER)%把双眼含泪颤抖著无意识靠了过来的%ANAME(对象)%搬到了床上
+			PRINTFORML
+			PRINTFORMW 随后从%ANAME(对象)%的卧室里传来了嘶哑的呻吟声
+			PRINTFORML %ANAME(对象)%跨坐在%ANAME(MASTER)%的身上一边露出啊嘿颜一边上下挺动着腰肢
+			PRINTFORML 媚药的效果非常惊人、%ANAME(MASTER)%只是稍微爱抚了一下%ANAME(对象)%就完全发情了
+			PRINTFORMW 现在的%ANAME(对象)%已经成为了一只只会思考性爱的母狗紧紧缠着%ANAME(MASTER)%不停扭动着腰
+			IF TALENT:对象:处女 == 1
+				PRINTFORML 爱液混合著鲜血不断从把肉棒整根吞入的结合部位流出
+				PRINTFORML 尽管之前还是处女、但是%ANAME(对象)%现在却像是沉迷性爱的婊子一般疯狂呻吟
+				PRINTFORMW 膣穴就像是经过了十年的调教一样柔软紧致、不断刺激着肉棒催促着射精
+			ELSE
+				PRINTFORML 结合部把肉棒尽根吞入、不断流淌著爱液并发出淫猥的声音
+				PRINTFORML %ANAME(对象)%的样子是平时无法想象的、像是沉迷性爱的婊子一般疯狂呻吟
+				PRINTFORMW 膣穴已经完全打开了、但是柔软的内壁却紧紧缠绕着肉棒不断催促着射精
+			ENDIF
+			PRINTFORML %ANAME(对象)%激烈扭动着腰肢望着%ANAME(MASTER)%、娇声诉说着爱语
+			PRINTFORML %ANAME(MASTER)%代替回答轻轻往上挺了下腰、她就立刻仰起身子高声呻吟
+			PRINTFORMW 膣穴紧紧缠绕着肉棒、那快要升天的快感令%ANAME(MASTER)%无法再继续忍耐、用力挺动起腰
+			PRINTFORML %ANAME(对象)%的身体像过电般地痉挛颤抖著、脸上浮现出了高潮余韵的啊嘿颜
+			PRINTFORML 但是很快%ANAME(对象)%就开始更加激烈地扭动腰肢渴求更大的快感和%ANAME(MASTER)%的精子
+			PRINTFORMW 比想象之中还要更加美艳淫乱的%ANAME(对象)%和%ANAME(MASTER)%沉浸在快感中、整晚都在持续交欢
+			CALL FUCK(对象, "Ｃ, Ｂ, Ｖ, Ｍ, 欲望, 性交, 奉仕, 精爱, 口淫, 接吻, Ｖ性交", "处女丧失, 接吻丧失, 膣内射精", GET_ID(MASTER), @"%ANAME(MASTER)%の\@RAND:2 ? 肉棒 # 嘴唇\@", ANAME(MASTER), "", "和奸")
+			CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%的膣穴", "和奸")
+			PRINTFORML
+			PRINTFORMW 当天空再次泛白、把疲惫不堪躺在床上的%ANAME(对象)%独自留下后%ANAME(MASTER)%离开了房间
+			PRINTFORMW …之后、当%ANAME(MASTER)%再次见到%ANAME(对象)%、她不好意思地移开了视线
+			CFLAG:对象:好感度 += 300
+		ENDIF
+	;えっちな本
+	CASE 5
+		PRINTFORML %ANAME(MASTER)%在村子里走着的时候、发现了一家书店
+		PRINTFORMW 走进去随便看了下书、却发现了%ANAME(对象)%
+		PRINTFORML 想和她打招呼、但是她好像正在入迷地看着什么书
+		PRINTFORMW 非常在意到底是什么书的%ANAME(MASTER)%特意绕到了%ANAME(对象)%后面偷看
+		PRINTFORMW …真是好黄色的书啊
+		PRINTFORMW 看着她的侧脸、她脸颊泛红地在聚精会神看着书
+		PRINTFORML 怎么办？
+		CALL ASK_YN("打招呼" ,"离开")
+		IF RESULT == 1
+			PRINTFORML 还是别管了吧
+			PRINTFORMW %ANAME(MASTER)%招呼也没打就这样离开了
+		ELSEIF RESULT == 0
+			PRINTFORML %ANAME(MASTER)%恶作剧地向她打了声招呼
+			PRINTFORMW %ANAME(对象)%发出了可爱的尖叫声
+			PRINTFORML 转过头来发现了%ANAME(MASTER)%后她慌慌张张地想要掩饰
+			PRINTFORML 「万一被大家发现了你正在看这样的书、大家会怎么想呢？」这样低语着
+			PRINTFORML 于是%ANAME(对象)%浑身一震、满脸通红呐呐无言
+			PRINTFORMW 她的样子令%ANAME(MASTER)%确定掌握到了把柄、于是抓住她的手走出了书店
+			PRINTFORML
+			PRINTFORMW %ANAME(MASTER)%把%ANAME(对象)%带到了附近的情人旅馆
+			PRINTFORML 她一靠近旅馆就满脸通红、慌慌张张的、却并没有逃跑
+			PRINTFORML 进入房间之后、她就性奋地一边喘息一边望着%ANAME(MASTER)%
+			PRINTFORML 于是%ANAME(MASTER)%立刻把%ANAME(对象)%推倒在床、趴在了她的身上
+			IF TALENT:对象:处女 == 1
+				PRINTFORMW 她露出害怕的表情颤抖著出声想要制止%ANAME(MASTER)%、但是%ANAME(MASTER)%充耳不闻想要把她的衣服脱下来
+			ELSE
+				PRINTFORMW 她露出羞耻的表情颤抖著出声想要制止%ANAME(MASTER)%、但是%ANAME(MASTER)%充耳不闻想要把她的衣服脱下来
+			ENDIF
+			PRINTFORML 她稍微抵抗了一下、但却像是宠物撒娇一般、%ANAME(MASTER)%不费丝毫力气就把她的衣服脱光了
+			PRINTFORML 脱完衣服之后露出了%ANAME(对象)%那美丽的裸体
+			PRINTFORML 不知道是因为性奋还是紧张、她全身泛红微微颤抖著
+			PRINTFORMW 她那样子令%ANAME(MASTER)%也兴奋不已、忍耐不住脱下了衣服就把她紧紧抱在了一起
+			IF TALENT:对象:处女 == 1
+				PRINTFORML 在%ANAME(MASTER)%的爱抚下她浑身颤抖扭动着身体发出了处女般的娇吟声
+			ELSE
+				PRINTFORML 在%ANAME(MASTER)%的爱抚下她浑身颤抖扭动着身体发出了美艳的呻吟声
+			ENDIF
+			PRINTFORML %ANAME(MASTER)%一边揉搓著乳房一边在%ANAME(对象)%的耳边低语「你是在期待这种事情吧？」、%ANAME(对象)%的背部微微颤抖著
+			PRINTFORMW 她一边喘息一边露出了和平时完全不同的表情
+			PRINTFORML 想要听见她更多的声音、想要看见她更多表情的%ANAME(MASTER)%入迷地用手指和舌头爱抚遍了她的全身各个角落
+			PRINTFORML %ANAME(对象)%也不再抵抗、在%ANAME(MASTER)%的下面不断扭动喘息著
+			PRINTFORML 爱抚了一段时间之后她就一副疲惫的表情无力躺在了床上
+			PRINTFORMW 于是做完了充分前戏的%ANAME(MASTER)%准备把怒挺的肉棒插进她濡湿的秘所深处
+			IF TALENT:对象:处女 == 1
+				PRINTFORML 抚摸著不安的%ANAME(对象)%的头接吻、她的表情立马变得春情荡漾
+				PRINTFORML %ANAME(MASTER)%抓住了%ANAME(对象)%的腰、龟头慢慢的插进了她的体内
+				PRINTFORML 将那紧紧闭合如同在反抗般的处女膣肉强行顶开、一点一点地向深处挺进
+				PRINTFORMW 中间传出了处女膜撕裂的声音、%ANAME(对象)%发出了小小的悲鸣向上仰起了身体
+				PRINTFORML %ANAME(MASTER)%为了照顾她、慢慢地挺动着腰肢、慢慢地把腰压了下去
+				PRINTFORML 每次她呻吟的时候膣穴都会紧紧缠绕着整根肉棒给予刺激、于是%ANAME(MASTER)%也不由得小声呻吟了起来
+				PRINTFORML 随后当插入到最深处的龟头撞击到了子宫口、她立马发出了淫荡的呻吟声弹跳了起来
+				PRINTFORMW 一边感受着下半身的舒适缠绕感、一边看着%ANAME(对象)%、而她正喘息著流泪望着两人的结合部位
+				PRINTFORML 无论如何已经无法再忍耐她那初尝禁果的样子的%ANAME(MASTER)%再次抓住了她的腰一点点开始挺动起来
+				PRINTFORML 这突然的冲击令她发出了娇滴滴的呻吟声、身体像过电般痉挛著不断仰起
+				PRINTFORML 每次抽插都紧紧缠绕着肉棒、让肉棒有种会被吸走的强烈刺激令%ANAME(MASTER)%沉迷其中
+				PRINTFORMW 膣穴随着爱液缓缓流出而变得更加润滑、%ANAME(对象)%的呻吟声也渐渐变得淫荡了起来
+				PRINTFORML %ANAME(MASTER)%在%ANAME(对象)%耳边低声呢喃「明明是第一次、但是感觉这么舒服真是色情啊」、她拼命摇头想要否认
+				PRINTFORML %ANAME(MASTER)%入迷地抽插著、享受着她那从未向任何人展示过的表情和极品的肉体
+				PRINTFORML 当%ANAME(MASTER)%逼近极限的时候感觉膣穴变得更紧了、膣肉激烈痉挛著表明她也快要高潮了
+				PRINTFORMW 她被未知的感觉刺激着紧紧抱住了%ANAME(MASTER)%、这更加刺激了%ANAME(MASTER)%的肉棒
+				PRINTFORML 听着她那仿佛要把大脑融化的甜美呻吟、%ANAME(MASTER)%挺动腰肢开始加速冲刺起来
+				PRINTFORML 随后当%ANAME(对象)%大幅度仰起身体高潮的同时、%ANAME(MASTER)%也把自己的所有欲望都释放到了她的体内最深处
+				PRINTFORML 整根肉棒在突然绞紧的膣穴里面被紧紧缠绕着、这次的射精比以往任何一次都要猛烈、那令腰都要疲软的快感让两人不断颤抖著
+				PRINTFORML 她一边被内射一边用恍惚的下流表情恋慕地望着%ANAME(MASTER)%并不断喘息著
+				PRINTFORMW 当射精结束之后%ANAME(MASTER)%拔出了肉棒、混合了血液的白浊液从秘所的缝隙处缓缓流出
+			ELSE
+				PRINTFORML 抚摸著挺起胸部的%ANAME(对象)%的头接吻、她的表情立马变得春情荡漾
+				PRINTFORML %ANAME(MASTER)%抓住了%ANAME(对象)%的腰、龟头慢慢的插进了她的体内
+				PRINTFORML 膣穴非常紧实、充满了弹性的肉壁不断刺激著%ANAME(MASTER)%的肉棒
+				PRINTFORMW %ANAME(MASTER)%为了享受她那欲求不满的样子、慢慢地挺动着腰肢、慢慢地把腰压了下去
+				PRINTFORML 每次她呻吟的时候膣穴都会紧紧缠绕着整根肉棒给予刺激、于是%ANAME(MASTER)%也不由得小声呻吟了起来
+				PRINTFORML 随后当插入到最深处的龟头撞击到了子宫口、她立马发出了淫荡的呻吟声弹跳了起来
+				PRINTFORML 一边感受着下半身的舒适缠绕感、一边看着%ANAME(对象)%、而她正喘息著望向两人的结合部位
+				PRINTFORMW 第一次看见她那雌性表情的%ANAME(MASTER)%无法继续忍耐、再次抓住了她的腰一点点开始挺动起来
+				PRINTFORML 这突然的冲击令她发出了娇滴滴的呻吟声、身体像过电般痉挛著不断仰起
+				PRINTFORML 每次抽插都紧紧缠绕着肉棒、让肉棒有种会被吸走的强烈刺激令%ANAME(MASTER)%沉迷其中
+				PRINTFORML 膣穴随着爱液缓缓流出而变得更加润滑、%ANAME(对象)%的呻吟声也渐渐变得更加淫荡
+				PRINTFORMW %ANAME(MASTER)%在%ANAME(对象)%耳边低声呢喃「明明是被强迫的、感觉这么舒服真是色情啊」、她拼命摇头想要否认
+				PRINTFORML %ANAME(MASTER)%入迷地抽插著、享受着她那从未向任何人展示过的表情和极品的肉体
+				PRINTFORML 当%ANAME(MASTER)%逼近极限的时候感觉膣穴变得更紧了、膣肉激烈痉挛著表明她也快要高潮了
+				PRINTFORML %ANAME(对象)%随着高潮的接近紧紧抱住了%ANAME(MASTER)%、这更加刺激了%ANAME(MASTER)%的肉棒
+				PRINTFORMW 听着她那仿佛要把大脑融化的甜美呻吟、%ANAME(MASTER)%挺动腰肢开始加速冲刺起来
+				PRINTFORML 随后当%ANAME(对象)%大幅度仰起身体高潮的同时、%ANAME(MASTER)%也把自己的所有欲望都释放到了她的体内最深处
+				PRINTFORML 整根肉棒在突然绞紧的膣穴里面被紧紧缠绕着、这次的射精比以往任何一次都要猛烈、那令腰都要疲软的快感让两人不断颤抖著
+				PRINTFORML 她一边被内射一边用恍惚的下流表情恋慕地望着%ANAME(MASTER)%并不断喘息著
+				PRINTFORMW 当射精结束之后%ANAME(MASTER)%拔出了肉棒、秘所发出了下流的声音一下子溢出了黏糊糊的白浊液
+			ENDIF
+			PRINTFORML %ANAME(对象)%不断喘息著、露出啊嘿颜无力地躺在床上
+			PRINTFORMW 那满足的样子让不安分的た%ANAME(MASTER)%缓缓抚摸着她的肌肤、令她不断扭动着身体
+			PRINTFORML 这样看来还可以继续享受
+			PRINTFORMW 于是%ANAME(MASTER)%为了让昂然的肉棒冷静下来、抓住%ANAME(对象)%的手臂把她再次抱进了怀里
+			CALL FUCK(对象, "Ｃ, Ｂ, Ｖ, Ｍ, 欲望, 性交, 奉仕, 精爱, 口淫, 接吻, Ｖ性交", "处女丧失, 接吻丧失, 膣内射精", GET_ID(MASTER), @"%ANAME(MASTER)%の\@RAND:2 ? 肉棒 # 嘴唇\@", ANAME(MASTER), "", "和奸")
+			CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%的膣穴", "和奸")
+			PRINTFORML
+			PRINTFORML 数次交欢之后、%ANAME(MASTER)%把%ANAME(对象)%留在了旅馆里离开了
+			PRINTFORMW %ANAME(对象)%呆然地躺在床上回味着那被强行侵犯的冲击快感
+			PRINTFORMW …几天后、%ANAME(对象)%一副警惕著会发生什么事的样子、但是除了视线交汇时慌慌张张地移开视线以外、什么也没有发生
+			CFLAG:对象:好感度 += 300
+		ENDIF
+	;壁尻
+	CASE 6
+		PRINTFORML %ANAME(MASTER)%在宫殿里走着的时候、听到了模模糊糊的声音
+		PRINTFORMW 一边思考着这是什么声音一边寻找着声音的来源、结果在仓库里发现了%ANAME(对象)%
+		PRINTFORML 她被埋在倒塌的物品下面动惮不得
+		PRINTFORML 得知%ANAME(MASTER)%来到的她恳求%ANAME(MASTER)%帮她移开身上的物品
+		PRINTFORMW 但是当%ANAME(MASTER)%绕到%ANAME(对象)%背后之后却被那突出的屁股吸引住了
+		PRINTFORML 怎么办？
+		CALL ASK_YN("侵犯她" ,"帮助她")
+		IF RESULT == 1
+			PRINTFORML 决定直接帮助她
+			PRINTFORMW …虽然是一堆力气活、但最后还是顺利救出了她
+			PRINTFORMW 和道谢的她一起收拾了仓库
+			CFLAG:对象:好感度 += 150
+		ELSEIF RESULT == 0
+			PRINTFORML 每当她扭动着身体、那摇晃的屁股就在眼前诱惑著、%ANAME(MASTER)%再也忍耐不住了
+			PRINTFORML 绕到屁股后面的%ANAME(MASTER)%把裙子卷了起来
+			PRINTFORMW 于是整个身体被吓了一跳、%ANAME(对象)%发出了悲鸣声
+			PRINTFORML 无视了她的质问、%ANAME(MASTER)%脱掉了她的内裤
+			PRINTFORML 于是%ANAME(对象)%那像年糕一样柔软洁白的屁股和美丽的粉红色秘贝就暴露在了%ANAME(MASTER)%眼前
+			PRINTFORMW 注意到衣服被脱掉的%ANAME(对象)%发出了抗议声激烈地扭动着身体
+			PRINTFORML 但是%ANAME(MASTER)%不管不顾、紧紧抓住了屁股、准备用舌头舔舐紧闭的秘贝
+			PRINTFORML 当舌尖触碰到%ANAME(对象)%的秘贝、她就惊声尖叫起来、不断扭动屁股
+			PRINTFORML %ANAME(MASTER)%享受着这种反应、时而温柔、时而激烈地持续舔舐著阴部
+			PRINTFORMW 不断抗议的%ANAME(对象)%发现这样毫无作用之后也尽量抑制住了声音
+			PRINTFORML 但是在%ANAME(MASTER)%的不断进攻之下、她的喉咙情不自禁地吐出了呻吟般的喘息声
+			PRINTFORML 爱液从秘所里不断溢出、确认了秘所已经湿透的%ANAME(MASTER)%移开了脸颊掏出了肉棒
+			PRINTFORML %ANAME(对象)%可能是觉得结束了吧、浑身脱力地大口喘着气
+			PRINTFORMW 但是%ANAME(MASTER)%再次紧紧抓住了她的屁股、毫不留情地把肉棒插进了秘所的深处
+			PRINTFORML 啪！一下子插到了里面、她的身体大跳着发出了悲鸣声
+			IF TALENT:对象:处女 == 1
+				PRINTFORML 处女的膣穴紧紧缠绕着肉棒、从结合处传来了撕裂幕布的感觉
+				PRINTFORML %ANAME(对象)%因为破瓜的冲击而颤抖著、从喉咙里发出了嘶哑的声音
+				PRINTFORMW %ANAME(MASTER)%不顾她的样子把腰部沉了下去、毫不留情地蹂躏勒紧的肉穴
+				PRINTFORML 每一次抽插都让她全身痉挛地发出夹杂着哭声的悲鸣、双腿不断颤抖著
+				PRINTFORML 每一次挺动腰肢、膣肉都会紧紧缠绕着肉棒、像要把肉棒从根部都吞噬一般
+				PRINTFORML %ANAME(MASTER)%沉迷其中、持续享受着这具极好的肉穴
+				PRINTFORMW %ANAME(对象)%痛得留下了大颗的眼泪、不断扭动着身体想要逃脱
+				PRINTFORML 不久到达了极限的%ANAME(MASTER)%不顾她的悲鸣在她的膣穴深处尽情地射精了
+			ELSE
+				PRINTFORML 在精心的舐阴下膣穴已经完全张开了、因为插入的冲击而紧紧缠绕着肉棒
+				PRINTFORML %ANAME(对象)%由于突然的插入而瑟瑟发抖著从喉咙里发出了嘶哑的声音
+				PRINTFORMW %ANAME(MASTER)%不顾她的样子挺动着腰肢、享受柔软的膣肉紧缠肉棒的感觉
+				PRINTFORML 每一次抽插都让她全身痉挛地发出娇媚的呻吟声、双腿不断颤抖著
+				PRINTFORML 每一次抽插膣肉都会紧紧缠绕着整根肉棒给予强烈的刺激、稍微不注意的话就会射精
+				PRINTFORML %ANAME(MASTER)%沉迷其中、持续享受着这具极好的肉穴
+				PRINTFORMW 来了感觉的%ANAME(对象)%为了迎合快感而不断扭动着身体发出娇喘声
+				PRINTFORML 不久到达了极限的%ANAME(MASTER)%不顾她的恳求在她的膣穴深处尽情地射精了
+			ENDIF
+			PRINTFORML 因为强行侵犯同伴而性奋的%ANAME(MASTER)%比平时射出了更多的精液
+			PRINTFORML 无法逃脱的%ANAME(对象)%只能一边颤抖著身体一边呜咽著
+			PRINTFORMW …在那之后直到厌倦为止、%ANAME(MASTER)%一直持续享受着%ANAME(对象)%的身体
+			CALL FUCK(对象, "Ｃ, Ｂ, Ｖ, Ｍ, 欲望, 性交, 奉仕, 精爱, Ｖ性交", "处女丧失, 膣内射精", GET_ID(MASTER), @"", ANAME(MASTER), "", "强奸")
+			CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%の膣", "强奸")
+			PRINTFORML
+			PRINTFORMW 多次射精之后终于满足了的%ANAME(MASTER)%把%ANAME(对象)%身上的物品适当挪走后就离开了
+			FOR LOCAL, 0, CHARANUM
+				SIF CFLAG:(LOCAL):所属 == CFLAG:MASTER:所属 && !CFLAG:(LOCAL):捕虏先 && !IS_ANIMAL(LOCAL) && IS_FEMALE(LOCAL)
+					CFLAG:(LOCAL):好感度 -= 500
+			NEXT
+			CALL COLOR_PRINTW("…被她和她的女性朋友讨厌了…", カラー_注意)
+		ENDIF
+	;夜游び
+	CASE 7
+		PRINTFORML 深夜、正在工作中巡逻的时候遇到了%ANAME(对象)%
+		PRINTFORMW 少女一个人在深夜散步是危险的、但是她根本就不听劝告
+		PRINTFORML 怎么办？
+		CALL ASK_MULTI("惩罚她" ,"带她回去" ,"不管她了")
+		IF RESULT == 2
+			PRINTFORMW 不管她了
+			PRINTFORMW …之后她好像被流氓侵犯了
+			CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, 精爱, Ｃ, Ｖ, Ｂ, Ｍ, Ｖ性交, 接吻, 口淫, 轮奸", "接吻丧失, 处女丧失, 膣内射精, 口内射精", GET_SPERM_ID("流氓"), @"流氓の\@RAND:2 ? 肉棒 # 唇\@", @"流氓", "", "轮奸")
+		ELSEIF RESULT == 1
+			PRINTFORMW 因为很危险所以把她带回家了
+		ELSEIF RESULT == 0
+			PRINTFORML 决定惩罚这个不听话的孩子
+			PRINTFORMW %ANAME(MASTER)%把她带进了旅馆里面は彼女を宿に连れ込んだ
+			PRINTFORML
+			PRINTFORMW %ANAME(MASTER)%粗暴地侵犯了讨厌的%ANAME(对象)%
+			PRINTFORML 趴在地上被堵住了嘴的她被激烈地抽插著
+			PRINTFORML 啪！啪！啪！每次肉体撞击她都会发出呻吟声
+			PRINTFORML 为了惩罚不知天高地厚的%ANAME(对象)%粗暴地侵犯蹂躏着肉穴
+			PRINTFORML 因为没有前戏的强奸、秘所红肿了起来
+			PRINTFORMW %ANAME(对象)%流着眼泪不断恳求着原谅、但是%ANAME(MASTER)%丝毫不为所动
+			PRINTFORML 作为回答%ANAME(MASTER)%把肉棒深深地插了进去、%ANAME(对象)%颤抖著大幅度仰起了身体
+			PRINTFORML 当然没有避孕措施、%ANAME(MASTER)%就这么直接在%ANAME(对象)%的膣穴深处多次释放了自己的欲望
+			PRINTFORMW 她只能流着眼泪趴在床上不断抽搐著身体
+			CALL FUCK(对象, "Ｃ, Ｂ, Ｖ, Ｍ, 欲望, 性交, 精爱, 接吻, Ｖ性交", "处女丧失, 接吻丧失, 膣内射精", GET_ID(MASTER), @"%ANAME(MASTER)%の\@RAND:2 ? 肉棒 # 嘴唇\@", ANAME(MASTER), "", "强奸")
+			CALL FUCK(MASTER, "Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%的膣穴", "强奸")
+			PRINTFORML
+			PRINTFORMW 惩罚结束后%ANAME(MASTER)%把满身疮痍的%ANAME(对象)%留在房间里离开了
+			PRINTFORMW …为了慎重起见、%ANAME(MASTER)%一直在防备着%ANAME(对象)%的报复、但是什么也没有发生
+			CFLAG:对象:好感度 -= 300
+		ENDIF
+ENDSELECT
+
+RETURN 1

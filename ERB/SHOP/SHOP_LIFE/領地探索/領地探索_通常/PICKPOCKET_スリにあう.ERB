@@ -1,0 +1,31 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_PICKPOCKET_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_PICKPOCKET_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_PICKPOCKET(对象)
+#DIM 对象
+
+LOCAL = MIN(MONEY, 3000)
+
+PRINTFORML …啊嘞？
+PRINTFORML 发现怀中的钱包不见了！
+PRINTFORMW 看来、是被小偸偸走了
+;MONEY -= LOCAL
+CALL ADD_MONEY(-1*(LOCAL))
+CALL COLOR_PRINTL(@"被偷了{LOCAL}金", カラー_注意)
+
+RETURN 1

@@ -1,0 +1,441 @@
+﻿;-------------------------------------------------
+;エロステータス表示
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION(对象)
+#DIM 对象
+CALL SINGLE_DRAWLINE
+PRINTFORML 肉体
+CALL COLOR_LINE
+
+CALL SHOW_INFO_ERO_DESCRIPTION_BODY(对象)
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 感觉
+CALL COLOR_LINE
+
+CALL SHOW_INFO_ERO_DESCRIPTION_SENSE(对象)
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 性的嗜好
+CALL COLOR_LINE
+
+CALL SHOW_INFO_ERO_DESCRIPTION_FETISH(对象)
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 陷落
+CALL COLOR_LINE
+
+CALL SHOW_INFO_ERO_DESCRIPTION_FALLEN(对象)
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 特殊陷落
+CALL COLOR_LINE
+
+CALL SHOW_INFO_ERO_DESCRIPTION_SP_FALLEN(对象)
+
+CALL SINGLE_DRAWLINE
+PRINTFORML SLG说明
+CALL COLOR_LINE
+TRYCCALLFORM SHOW_CHARA_EXPLANATION_{NO:(对象)}
+	CALL SINGLE_EMPTY_LINE()
+CATCH
+	PRINTFORML 无SLG说明
+	CALL SINGLE_EMPTY_LINE()
+ENDCATCH
+PRINTBUTTON "[更多角色说明]", 19000
+PRINTL
+
+;-------------------------------------------------
+;エロステータス表示　肉体
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_BODY(对象)
+#DIM 对象
+IF TALENT:对象:无接吻经验
+	PRINTFORML 没有与他人接过吻
+ELSE
+	PRINT 向
+	CALL COLOR_PRINT(SEXUAL_EXPERIENCE:对象:初体验_キス == "不明" ? "不认识的人" # SEXUAL_EXPERIENCE:对象:初体验_キス, カラー_ピンク,SEXUAL_EXPERIENCE:对象:初体验_キス == "不明" ? ""#"在", GETDEFCOLOR())
+	SIF SEXUAL_EXPERIENCE_SITUATION:对象:初体验_キス != ""
+		CALL COLOR_PRINT(SEXUAL_EXPERIENCE_SITUATION:对象:初体验_キス, カラー_ピンク, "时", GETDEFCOLOR())
+	PRINTFORML 献上了初吻
+	IF SEXUAL_LAST_EXPERIENCE:对象:初体验_キス != ""
+		CALL COLOR_PRINT("最近和", GETDEFCOLOR(), SEXUAL_LAST_EXPERIENCE:对象:初体验_キス == "不明" ? "不认识的人" # SEXUAL_LAST_EXPERIENCE:对象:初体验_キス, カラー_ピンク, SEXUAL_LAST_EXPERIENCE:对象:初体验_キス == "不明" ? ""#"在", GETDEFCOLOR())
+		SIF SEXUAL_LAST_EXPERIENCE_SITUATION:对象:初体验_キス != ""
+			CALL COLOR_PRINT(SEXUAL_LAST_EXPERIENCE_SITUATION:对象:初体验_キス, カラー_ピンク, "时", GETDEFCOLOR())
+		PRINTFORML 接吻着
+		;TranslatedMark 口づけている
+	ENDIF
+ENDIF
+
+IF HAS_VAGINA(对象)
+	IF TALENT:对象:处女
+		PRINTFORML 保持着膣穴的纯洁
+	ELSE
+		PRINT 向
+		CALL COLOR_PRINT(SEXUAL_EXPERIENCE:对象:初体验_处女 == "不明" ? "不认识的人" # SEXUAL_EXPERIENCE:对象:初体验_处女, カラー_ピンク, SEXUAL_EXPERIENCE:对象:初体验_处女 == "不明" ? ""#"在", GETDEFCOLOR())
+		SIF SEXUAL_EXPERIENCE_SITUATION:对象:初体验_处女 != ""
+			CALL COLOR_PRINT(SEXUAL_EXPERIENCE_SITUATION:对象:初体验_处女, カラー_ピンク, "时", GETDEFCOLOR())
+		PRINTFORML 献出了纯洁
+		;TranslatedMark 纯洁を捧げた
+		IF SEXUAL_LAST_EXPERIENCE:对象:初体验_处女 != ""
+			CALL COLOR_PRINT("最近和", GETDEFCOLOR(), SEXUAL_LAST_EXPERIENCE:对象:初体验_处女 == "不明" ? "不认识的人" # SEXUAL_LAST_EXPERIENCE:对象:初体验_处女, カラー_ピンク, SEXUAL_LAST_EXPERIENCE:对象:初体验_处女 == "不明" ? ""#"在", GETDEFCOLOR())
+			SIF SEXUAL_LAST_EXPERIENCE_SITUATION:对象:初体验_处女 != ""
+				CALL COLOR_PRINT(SEXUAL_LAST_EXPERIENCE_SITUATION:对象:初体验_处女, カラー_ピンク, "时", GETDEFCOLOR())
+			PRINTFORML 交合着
+			;TranslatedMark 交わっている
+		ENDIF
+	ENDIF
+ENDIF
+
+IF TALENT:对象:后庭处女
+	PRINTFORML 保持着菊穴的纯洁
+ELSE
+	PRINT 向
+	CALL COLOR_PRINT(SEXUAL_EXPERIENCE:对象:初体验_アナル处女 == "不明" ? "不认识的人" # SEXUAL_EXPERIENCE:对象:初体验_アナル处女, カラー_ピンク, SEXUAL_EXPERIENCE:对象:初体验_アナル处女 == "不明" ? ""# "在", GETDEFCOLOR())
+	SIF SEXUAL_EXPERIENCE_SITUATION:对象:初体验_アナル处女 != ""
+		CALL COLOR_PRINT(SEXUAL_EXPERIENCE_SITUATION:对象:初体验_アナル处女, カラー_ピンク, "时", GETDEFCOLOR())
+	PRINTFORML 献上了在尻穴的第一次体验
+	;TranslatedMark 尻穴での初体验を捧げた
+	IF SEXUAL_LAST_EXPERIENCE:对象:初体验_アナル处女 != ""
+		CALL COLOR_PRINT("最近和", GETDEFCOLOR(), SEXUAL_LAST_EXPERIENCE:对象:初体验_アナル处女 == "不明" ? "不认识的人" # SEXUAL_LAST_EXPERIENCE:对象:初体验_アナル处女, カラー_ピンク, SEXUAL_LAST_EXPERIENCE:对象:初体验_アナル处女 == "不明" ? ""# "在", GETDEFCOLOR())
+		SIF SEXUAL_LAST_EXPERIENCE_SITUATION:对象:初体验_アナル处女 != ""
+			CALL COLOR_PRINT(SEXUAL_LAST_EXPERIENCE_SITUATION:对象:初体验_アナル处女,カラー_ピンク, "时", GETDEFCOLOR())
+		PRINTFORML 交合着
+		;TranslatedMark 交わっている
+	ENDIF
+ENDIF
+
+IF HAS_PENIS(对象)
+	IF TALENT:对象:童贞
+		PRINTFORML 还是个童贞
+	ELSE
+		PRINT 向
+		CALL COLOR_PRINT(SEXUAL_EXPERIENCE:对象:初体验_童贞 == "不明" ? "不认识的人" # SEXUAL_EXPERIENCE:对象:初体验_童贞, カラー_ピンク, SEXUAL_EXPERIENCE:对象:初体验_童贞 == "不明" ?"" # "在", GETDEFCOLOR())
+		SIF SEXUAL_EXPERIENCE_SITUATION:对象:初体验_童贞 != ""
+			CALL COLOR_PRINT(SEXUAL_EXPERIENCE_SITUATION:对象:初体验_童贞,カラー_ピンク, "时", GETDEFCOLOR())
+		PRINTFORML 献出了童贞
+		;TranslatedMark 童贞を捧げた
+		IF SEXUAL_LAST_EXPERIENCE:对象:初体验_童贞 != ""
+			CALL COLOR_PRINT("最近和", GETDEFCOLOR(), SEXUAL_LAST_EXPERIENCE:对象:初体验_童贞 == "不明" ? "不认识的人" # SEXUAL_LAST_EXPERIENCE:对象:初体验_童贞, カラー_ピンク, SEXUAL_LAST_EXPERIENCE:对象:初体验_童贞 == "不明" ? ""# "在", GETDEFCOLOR())
+			SIF SEXUAL_LAST_EXPERIENCE_SITUATION:对象:初体验_童贞 != ""
+				CALL COLOR_PRINT(SEXUAL_LAST_EXPERIENCE_SITUATION:对象:初体验_童贞,カラー_ピンク, "时", GETDEFCOLOR())
+			PRINTFORML 交合着
+			;TranslatedMark 交わっている
+		ENDIF
+	ENDIF
+ENDIF
+
+IF IS_FEMALE(对象)
+	SELECTCASE GET_BUSTSIZE(对象)
+		CASE -2
+			PRINTFORML 胸部没有凸起、完全是平的
+		CASE -1
+			PRINTFORML 小巧匀称的乳房
+		CASE 0
+			PRINTFORML 富有魅力大小刚好的乳房
+		CASE 1
+			PRINTFORML 看起来非常丰裕柔软的乳房
+		CASE 2
+			PRINTFORML 如同压弯树枝的果实一样无法让人移开视线的乳房
+	ENDSELECT
+	SELECTCASE GET_HIPSIZE(对象)
+		CASE -2
+			PRINTFORML 臀部的肉相当薄，完全平坦
+			;TranslatedMark 尻の肉付きはかなり薄く、まったくの平らだ
+		CASE -1
+			PRINTFORML 臀部虽小却很匀称
+			;TranslatedMark 尻は小ぶりながらも整った形をしている
+		CASE 0
+			PRINTFORML 臀部的形状恰到好处，很有魅力
+			;TranslatedMark 尻はちょうどいい大きさの魅力的な形をしている
+		CASE 1
+			PRINTFORML 丰满而有弹性的臀部无法让人移开视线
+			;TranslatedMark 丰かで弹力のある尻が目をひく
+		CASE 2
+			PRINTFORML 肉乎乎的臀部无法让人移开视线
+			;TranslatedMark はちきれんほど肉の诘まった尻が视线をくぎ付けにする
+	ENDSELECT
+	SIF TALENT:对象:母乳体质
+		CALL COLOR_PRINTL("乳房正在分泌着母乳", カラー_ピンク)
+	SIF TALENT:对象:美脚
+		PRINTFORML 能够取悦异性的纤纤嫩足
+	SIF TALENT:对象:美臀
+		PRINTFORML 非常美丽、想让人用力握住的紧实的臀部
+ENDIF
+
+IF TALENT:对象:妊娠
+	CALL ICPRINT(@"怀上了<\@ GET_SPERM_NAME(CFLAG:对象:子の父亲) == "不明人士" ? 父亲不明 # %GET_SPERM_NAME(CFLAG:(对象):子の父亲)% \@>的孩子", "L", カラー_ピンク)
+	SIF CFLAG:对象:行动不能状态 == 行动不能_临月
+		CALL COLOR_PRINTL("快要临盆时的腹部大幅膨胀", カラー_ピンク)
+ENDIF 
+
+FOR LOCAL, 0, 2
+	IF LOCAL == 0
+		SIF !HAS_VAGINA(对象)
+			CONTINUE
+		LOCAL:1 = TALENT:对象:Ｖ紧致度
+		LOCALS = 女穴
+	ELSE
+		LOCAL:1 = TALENT:对象:Ａ紧致度
+		LOCALS = 尻穴
+	ENDIF
+	SELECTCASE LOCAL:1
+		CASE IS >= 缔まり_ぎちぎち
+			PRINTFORML %LOCALS%连小指都塞不进去
+		CASE IS >= 缔まり_きつきつ
+			PRINTFORML %LOCALS%非常狭小能紧紧地夹住小指
+		CASE IS >= 缔まり_きゅっきゅっ
+			PRINTFORML %LOCALS%能紧紧地夹住手指
+		CASE IS >= 缔まり_名器
+			PRINTFORML %LOCALS%能给予对方极大的快感是当之无愧的名器
+		CASE IS >= 缔まり_普通
+			PRINTFORML %LOCALS%的紧致程度非常普通
+		CASE IS >= 缔まり_ゆるめ
+			PRINTFORML %LOCALS%的紧致程度有些松
+		CASE IS >= 缔まり_ゆるゆる
+			PRINTFORML %LOCALS%有一点松弛
+		CASE IS >= 缔まり_ぽっかり
+			PRINTFORML 被大量使用的%LOCALS%打开之后再也无法闭合了
+		CASE IS >= 缔まり_がばがば
+			PRINTFORML 使用的次数太多，%LOCALS%的形状都变得乱七八糟
+		CASE IS >= 缔まり_崩坏
+			PRINTFORML 被大量使用后、被扩张的%LOCALS%已经走形了
+		CASEELSE
+			PRINTFORML 被大量使用后、完全崩坏的%LOCALS%再也看不出原来的形状了
+	ENDSELECT
+NEXT
+
+SELECTCASE TALENT:对象:阴毛现在值
+	CASE 阴毛_パイパン
+		PRINTFORML 阴毛被脱毛之后、完全光滑的阴阜
+	CASE 阴毛_つるつる
+		PRINTFORML 还没有长出阴毛的光滑的阴阜
+	CASE 阴毛_うっすら
+		PRINTFORML 阴阜上长着一层薄薄的像胎毛一样的阴毛
+	CASE 阴毛_柔毛
+		PRINTFORML 生长着柔软的阴毛
+	CASE 阴毛_ふんわり
+		PRINTFORML 稀薄的阴毛开始在阴阜形成了草丛
+	CASE 阴毛_标准
+		PRINTFORML 生长着均匀的阴毛
+	CASE 阴毛_多め
+		PRINTFORML 阴毛比普通情况稍多一点
+	CASE 阴毛_ふさふさ
+		PRINTFORML 生长着毛绒绒的茂密的阴毛
+	CASE 阴毛_もっさり
+		PRINTFORML 生长着非常浓密的阴毛
+	CASE 阴毛_刚毛
+		PRINTFORML 大量的阴毛形成了密林、完全覆盖了阴阜
+	CASE 阴毛_尻毛
+		PRINTFORML 完全没有打理过的阴毛、随意生长已经蔓延到了臀部
+	CASE 阴毛_ハート型
+		CALL COLOR_PRINTL("阴毛被修整成了非常吸引异性的心形", カラー_ピンク)
+	CASEELSE
+		PRINTFORML 生长着均匀的阴毛
+ENDSELECT
+
+SELECTCASE TALENT:对象:腋毛现在值
+	CASE 腋毛_脱毛济み
+		PRINTFORML 腋毛被脱毛之后、完全光滑的腋窝
+	CASE 腋毛_つるつる
+		PRINTFORML 还没有长出腋毛的光滑的腋窝
+	CASE 腋毛_手入れ济み
+		PRINTFORML 腋下修剪的很干净
+	CASE 腋毛_うっすら
+		PRINTFORML 腋窝下长着一层薄薄的像胎毛一样的腋毛
+	CASE 腋毛_ふんわり
+		PRINTFORML 稀薄的腋毛开始在腋窝形成了草丛
+	CASE 腋毛_普通
+		PRINTFORML 生长着均匀的腋毛
+	CASE 腋毛_多め
+		PRINTFORML 腋毛比普通情况稍多一点
+	CASE 腋毛_ふさふさ
+		PRINTFORML 生长着毛绒绒的茂密的腋毛
+	CASE 腋毛_もっさり
+		PRINTFORML 生长着非常浓密的腋毛
+	CASE 腋毛_刚毛
+		PRINTFORML 大量的腋毛形成了密林、完全覆盖了腋窝
+	CASE 腋毛_密林
+		PRINTFORML 完全没有打理过的腋毛、随意生长已经长出了腋窝
+	CASEELSE
+		PRINTFORML 生长着均匀的腋毛
+ENDSELECT
+
+
+SIF IS_PIERCED(对象, ピアス_乳首) || IS_PIERCED(对象, ピアス_クリトリス) || IS_PIERCED(对象, ピアス_ペニス) || IS_PIERCED(对象, ピアス_ラビア)
+	CALL COLOR_PRINTL("在下流的地方穿了孔", カラー_ピンク)
+
+SIF IS_TATTOOED(对象, タトゥー_颊) || IS_TATTOOED(对象, タトゥー_额)
+	CALL COLOR_PRINTL("在脸上有着非常显眼的文身", カラー_ピンク)
+
+SIF IS_TATTOOED(对象, タトゥー_胸) || IS_TATTOOED(对象, タトゥー_秘部) || IS_TATTOOED(对象, タトゥー_尻)
+	CALL COLOR_PRINTL("下流的地方上有着文身", カラー_ピンク)
+
+CALL SINGLE_EMPTY_LINE()
+
+;-------------------------------------------------
+;エロステータス表示　感觉
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_SENSE(对象)
+#DIM 对象
+#DIM 表示项目 = GETNUM(ABL, "Ｃ感"), GETNUM(ABL, "Ｖ感"), GETNUM(ABL, "Ａ感"), GETNUM(ABL, "Ｂ感"), GETNUM(ABL, "Ｍ感"), GETNUM(ABL, "Ｕ感")
+
+FOR LOCAL, 0, VARSIZE("表示项目")
+	TRYCALLFORM SHOW_INFO_ERO_DESCRIPTION_{表示项目:LOCAL}(对象, ABL:对象:(表示项目:LOCAL))
+NEXT
+
+CALL SINGLE_EMPTY_LINE()
+
+;-------------------------------------------------
+;エロステータス表示　性癖
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_FETISH(对象)
+#DIM 对象
+{
+	#DIM 表示项目 = 
+		GETNUM(ABL, "欲望"), GETNUM(ABL, "性技"), GETNUM(ABL, "性知识"), GETNUM(ABL, "奉仕"), GETNUM(ABL, "性交"),
+		GETNUM(ABL, "百合"), GETNUM(ABL, "ＢＬ"), GETNUM(ABL, "露出"), GETNUM(ABL, "自慰"), GETNUM(ABL, "精爱"),
+		GETNUM(ABL, "射精"), GETNUM(ABL, "喷乳"), GETNUM(ABL, "触手"), GETNUM(ABL, "出产"), GETNUM(ABL, "被虐"), GETNUM(ABL, "加虐")
+}
+
+FOR LOCAL, 0, VARSIZE("表示项目")
+	TRYCALLFORM SHOW_INFO_ERO_DESCRIPTION_{表示项目:LOCAL}(对象, ABL:对象:(表示项目:LOCAL))
+NEXT
+
+TRYCALLFORM SHOW_INFO_SEXUAL_PREFERENCE_DESCRIPTION(对象)
+
+CALL SINGLE_EMPTY_LINE()
+
+;-------------------------------------------------
+;エロステータス表示　陷落
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_FALLEN(对象)
+#DIM 对象
+IF TALENT:对象:亲爱
+	PRINTFORML 好像总是在想着%ANAME(MASTER)%的事情
+ELSEIF TALENT:对象:恋慕
+	PRINTFORML 对%ANAME(MASTER)%抱有恋慕之情
+ENDIF
+
+IF TALENT:对象:隶属
+	PRINTFORML 在灵魂深处发誓对%ANAME(MASTER)%效忠
+ELSEIF TALENT:对象:服从
+	PRINTFORML 屈服于%ANAME(MASTER)%、发誓效忠
+ENDIF
+
+SIF TALENT:对象:烙印
+	PRINTFORML 被刻下了%ANAME(MASTER)%的东西的烙印
+
+IF TALENT:对象:所有者
+	PRINTFORML 对于%ANAME(MASTER)%从心底屈服了，成为了%ANAME(MASTER)%的所有物
+ELSEIF TALENT:对象:主人
+	PRINTFORML %ANAME(MASTER)%是让人屈服的主人
+ENDIF
+
+IF TALENT:对象:崩坏
+	CALL COLOR_PRINTL("心里被完全破坏、再也无法恢复了", カラー_警告)
+ELSEIF TALENT:对象:空虚
+	CALL COLOR_PRINTL("无法承受的负担、让心灵受到了伤害", カラー_注意)
+ENDIF
+CALL SINGLE_EMPTY_LINE()
+
+;-------------------------------------------------
+;エロステータス表示　特殊な陷落
+;-------------------------------------------------
+@SHOW_INFO_ERO_DESCRIPTION_SP_FALLEN(对象)
+#DIM 对象
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_淫乱)
+	CALL COLOR_PRINTL("最喜欢做淫乱的事", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_淫核)
+	CALL COLOR_PRINTL("敏感的秘核时刻都在贪求着快感、不知羞耻的挺了起来", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_淫壶)
+	CALL COLOR_PRINTL("小穴时刻都在蠢动着、没有东西插入的话就无法平静、分泌的蜜汁不停的流了出来", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_尻穴狂い)
+	CALL COLOR_PRINTL("肛门可以说完全代替了性器、时刻贪求着性爱的愉悦而蠢动着", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_淫乳)
+	CALL COLOR_PRINTL("被完全开发变得非常淫乱的乳房、敏感到即使是被风吹过都能感觉到快感", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_荡唇)
+	CALL COLOR_PRINTL("重生为性感带的嘴唇、时刻都在贪求着接吻和口淫的快感", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_射精狂い)
+	CALL COLOR_PRINTL("不管射精多少次都能保持挺立的肉棒、让脑海完全被射精欲填满", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_尿道狂い)
+	CALL COLOR_PRINTL(@"尿道被塑造成性感带，变得非常敏感，只要排尿都能有感觉", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_サド)
+	CALL COLOR_PRINTL("虐待他人能感觉到至高无上的喜悦、施加着暴力就能高潮不已", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_マゾ)
+	CALL COLOR_PRINTL("被他人虐待能感觉到至高无上的喜悦、被施加着暴力就能高潮不已", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_雌犬)
+	CALL COLOR_PRINTL("觉醒了与野兽交配的快感、期待着怀上野兽们的孩子", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_精液便女)
+	CALL COLOR_PRINTL("觉醒了被当作慰安妇使用的快感、不论是谁都可以张开双腿", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_苗床)
+	CALL COLOR_PRINTL("觉醒了与触手交配的快感、对成为它们的母体感受到了喜悦", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_药物中毒)
+	CALL COLOR_PRINTL("已经完全依赖于药物、变得没有那个就活不下去了", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_娼妇)
+	CALL COLOR_PRINTL("觉醒了为了钱张开双腿的快感、彻底沦为了下贱的娼妇", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_生ハメ依存)
+	CALL COLOR_PRINTL("沈溺在与肉棒直接接触的快感之中、完全不考虑带着安全套的性爱了", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_孕みたがり)
+	CALL COLOR_PRINTL("沈溺在子宫直接被内射的快感之中、无论何时都在想着要生孩子", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_ＡＶ女优)
+	CALL COLOR_PRINTL("觉醒了把自己的痴态当作贩卖品的快感、作为ＡＶ女优活动着", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_露出狂)
+	CALL COLOR_PRINTL("把自己的肉体暴露在众目睽睽之下而感到愉悦的变态", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_良质母胎)
+	CALL COLOR_PRINTL("孕育过几次子女的子宫成为了最合适的母胎", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_浓厚精液)
+	CALL COLOR_PRINTL("一发就必然能让女性妊娠的浓厚精液的拥有者", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_傀儡)
+	CALL COLOR_PRINTL("最根本的自我都被催眠改变的人偶", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_浮气癖)
+	CALL COLOR_PRINTL("只要稍微温柔一点的话对谁都会张开大腿的轻浮女", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_自慰狂い)
+	CALL COLOR_PRINTL("非常喜欢手淫，注意到的时候已经在责弄身体了", カラー_ピンク)
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_雌牛)
+	CALL COLOR_PRINTL("被压榨母乳的喜悦让乳房都开始疼了起来，乳头常常立起来", カラー_ピンク)
+
+SIF GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_野盗)
+	CALL COLOR_PRINTL(@"屈服土匪无休止的轮奸、沦为了性奴隶", カラー_ピンク)
+SIF GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_ホフゴブリン)
+	CALL COLOR_PRINTL(@"输给了哥布林的肉棒、接受了作为肉便器的立场", カラー_ピンク)
+SIF GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_外来人)
+	CALL COLOR_PRINTL(@"在外来人的研究之下、沦为了实验动物", カラー_ピンク)
+SIF GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_触手)
+	CALL COLOR_PRINTL(@"被触手寄生、当作母体进行着繁殖", カラー_ピンク)
+SIF GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_自警团)
+	CALL COLOR_PRINTL(@"如果是为了维持自警团，和异性睡觉也是理所当然的", カラー_ピンク)
+SIF GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_サキュバス)
+	CALL COLOR_PRINTL(@"重生为了出现在人们梦中出现的淫魔", カラー_ピンク)
+SIF GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_狂信者)
+	CALL COLOR_PRINTL(@"以性交为教义的邪神的狂信者", カラー_ピンク)
+
+SIF GETBIT(TALENT:对象:日常系, 素质_デイリー_药卖りの性奴隶)
+	CALL COLOR_PRINTL(@"在药商的药和调教下堕落了、沦为了性奴隶", カラー_ピンク)
+SIF GETBIT(TALENT:对象:日常系, 素质_デイリー_贵族の虏)
+	CALL COLOR_PRINTL(@"在贵族的性技巧之前、完全被俘虏了", カラー_ピンク)
+SIF GETBIT(TALENT:对象:日常系, 素质_デイリー_贵族の爱人)
+	CALL COLOR_PRINTL(@"作为贵族的情人中的一位、每天都在接受着宠爱", カラー_ピンク)
+SIF GETBIT(TALENT:对象:日常系, 素质_デイリー_淫纹)
+	CALL COLOR_PRINTL(@"下腹被刻上了淫纹、让脑海完全被淫乱的想法所填满", カラー_ピンク)
+SIF GETBIT(TALENT:对象:日常系, 素质_デイリー_爱欲の淫纹)
+	CALL COLOR_PRINTL(@"下腹被刻上了淫纹、脑海中满是对%ANAME(MASTER)%的淫荡的爱意", カラー_ピンク)
+SIF GETBIT(TALENT:对象:日常系, 素质_デイリー_富豪の爱妾)
+	CALL COLOR_PRINTL(@"在富豪的凌辱下堕落了、接受了作为爱妾的立场", カラー_ピンク)
+SIF GETBIT(TALENT:对象:日常系, 素质_デイリー_元爱妾)
+	CALL COLOR_PRINTL(@"以前是富豪的爱妾、但是现在已经玩腻了所以被抛弃了", カラー_ピンク)
+SIF GETBIT(TALENT:对象:日常系, 素质_デイリー_催眠中毒)
+	CALL COLOR_PRINTL(@"用催眠术替换了人格、随时准备着献上淫乱的小穴", カラー_ピンク)
+SIF GETBIT(TALENT:对象:日常系, 素质_デイリー_カジノの从业员)
+	CALL COLOR_PRINTL(@"作为从业员的同时也是赌场的赠品、接待着无数的顾客", カラー_ピンク)
+SIF GETBIT(TALENT:对象:日常系, 素质_デイリー_マセガキの奴隶)
+	CALL COLOR_PRINTL(@"作为早熟小鬼的性奴隶、每时每刻都在被疼爱着", カラー_ピンク)
+SIF GETBIT(TALENT:对象:日常系, 素质_デイリー_憧憬英雄的人)
+	CALL COLOR_PRINTL(@"对英雄的爱意难以抑制，身体和心灵每时每刻都在渴求着%ANAME(MASTER)%的疼爱", カラー_ピンク)
+SIF GETBIT(TALENT:对象:日常系, 素质_デイリー_暴走族大姐头)
+	CALL COLOR_PRINTL(@"成为了暴走族的首领、被小弟们尊称为大姐头", カラー_ピンク)
+SIF GETBIT(TALENT:对象:日常系, 素质_デイリー_大家的新娘大姐头)
+	CALL COLOR_PRINTL(@"暴走族成员们的共有新娘、每天都要榨取小弟们的肉棒牛奶", カラー_ピンク)
+CALL SINGLE_EMPTY_LINE()
+
+

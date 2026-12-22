@@ -1,0 +1,94 @@
+﻿@KOJO_DAILY_K52_PUNISHMENT_FOR_ME_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K52_PUNISHMENT_FOR_ME_RATE(对象)
+#DIM 对象
+RETURN 125
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K52_PUNISHMENT_FOR_ME_DECISION(对象)
+#DIM 对象
+
+;紫と衣玖は驮目（女なので、上の条件で弹かれるはずだけど）
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("紫"), NAME_TO_CHARA("衣玖"))
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1) && IS_SLAVE(对象) && COOLTIME:对象:0 >= 2 && HAS_PENIS(MASTER)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K52_PUNISHMENT_FOR_ME_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K52_PUNISHMENT_FOR_ME(对象)
+#DIM 对象
+
+PRINTFORML 去探望负伤了的%ANAME(对象)%时、%PRONOUN(对象)%脸上露出看起来有点惭愧的表情……
+;TranslatedMark 负伤した%ANAME(对象)%を见舞いにいくと、%PRONOUN(对象)%は申し译なさそうな表情を见せた……
+;(画像パッチ)
+CALL 画像表示(对象, 1, 7)
+PRINTFORMW 「%ANAME(MASTER)%、对不起、被干掉了……」
+;TranslatedMark 「%ANAME(MASTER)%、ごめんなさい、やらかしちゃったわ……」
+PRINTFORMW 「虽然胜败乃家兵常事、但我实在太不小心了」
+;TranslatedMark 「普段だったら别にどうってことないんだけど、不注意だったわ」
+PRINTFORMW 「……呐、我、失败了……要"惩罚"一下、我吗……？」
+;TranslatedMark 「……ね、私、失败しちゃったから……"お仕置き"、してくれない……？」
+PRINTFORMW 虽然%ANAME(MASTER)%对%ANAME(对象)%的话感到惊讶、但%ANAME(对象)%看起来是认真的
+;TranslatedMark 何を言っているのかと讶る%ANAME(MASTER)%だが、%ANAME(对象)%は本气のようだ
+PRINTFORML 那么、要怎么办呢……
+;TranslatedMark さて、どうするか……
+PRINTFORML
+CALL ASK_YN("惩罚她", "不做任何事")
+;TranslatedMark "お仕置きする", "やめておく"
+IF RESULT == 1
+	;(画像パッチ)
+	CALL 画像表示(对象, 4, 3)
+	PRINTFORMW 「……这样啊」
+	;TranslatedMark 「……そう」
+	PRINTFORMW 「真是温柔的主人。这点我很高兴」
+	;TranslatedMark 「优しいご主人样ね。それはそれで嬉しいことだわ」
+	PRINTFORMW 「……但我也有点不满的地方呢」
+	;TranslatedMark 「……ちょっと物足りないけど」
+	PRINTFORML %ANAME(对象)%自此之后、没有再提出惩罚的要求……
+	;TranslatedMark %ANAME(对象)%はそれきり、お仕置きのことについては言わなかった……
+	RETURN 1
+ENDIF
+;(画像パッチ)
+CALL 画像表示(对象, 4, 4)
+PRINTFORML %ANAME(对象)%渇望这种事的话、那就如她所愿吧……
+;TranslatedMark %ANAME(对象)%がそう望むなら、そうしてやろう……
+PRINTFORMW %ANAME(MASTER)%压到露出恍惚表情的%ANAME(对象)%身上……
+;TranslatedMark %ANAME(MASTER)%は、恍惚の表情を浮かべる%ANAME(对象)%に覆い被さった……
+CFLAG:对象:从属度 += 300
+CFLAG:对象:依存度 += 300
+ABL:对象:主导度Ｕ -= 100
+;全员の调教参加フラグをクリア
+CVARSET CFLAG, 6, 0
+CFLAG:对象:调教参加フラグ = 1
+CFLAG:对象:调教中归らない = 1
+CFLAG:对象:强制友好化 = 1
+BASE:对象:体力 = MAXBASE:对象:体力
+BASE:对象:气力 = MAXBASE:对象:气力
+;强制逆调教フラグをオン
+FLAG:ターンエンド调教 = 1
+TRAIN_PLACE = %ANAME(对象)%的房间
+;それ以降のデイリーイベント发生を溃す
+DAILY_CANCEL = 1
+RETURN 1

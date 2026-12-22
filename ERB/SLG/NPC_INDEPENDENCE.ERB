@@ -1,0 +1,433 @@
+﻿;-------------------------------------------------
+;desc  :NPCの独立の处理
+;param :离反者:离反するキャラの番号
+;param :夺取都市数:夺う都市の数（补正が入る可能性がある）
+;param :夺取都市数固定:上记补正を切るフラグ　オンにする场合呼び出し侧でチェックすること
+;param :イベント发生禁止:说得イベントの发生を禁止するフラグ
+;return:戻り值:戻り值说明
+;-------------------------------------------------
+@NPC_INDEPENDENCE(离反者, 夺取都市数 = 0, 夺取都市数固定 = 0, イベント发生禁止 = 0)
+#DIM 离反者
+#DIM 夺取都市数
+#DIM 夺取都市数固定
+#DIM 离反元君主
+#DIM 离反元势力
+#DIM 新势力
+#DIM 新势力カラー
+#DIM プレイヤー对应
+#DIM イベント发生禁止
+#DIM CONST 对应_怒り = 3
+#DIM CONST 对应_拒否 = 2
+#DIM CONST 对应_受诺 = 1
+#DIM CONST 对应_无关系 = 0
+
+#DIM 武将数
+#DIM 夺取武将数
+#DIM 夺取武将
+
+;离反元君主のキャラ番号
+离反元君主 = GET_COUNTRY_BOSS(CFLAG:(离反者):所属)
+;离反元国家の番号
+离反元势力 = CFLAG:(离反者):所属
+;新しい势力を取得
+新势力 = GET_NEW_COUNTRY()
+
+SIF !CAN_INDEPENDENCE(离反者, 离反元势力)
+	RETURN -1
+
+;夺取都市数を补正する
+夺取都市数 = INDEPENDENCE_STEAL_CITY_NUM(离反元势力, 夺取都市数, 夺取都市数固定)
+
+SIF 夺取都市数 <= 0
+	RETURN -1
+
+;国家色は关数にて自动决定
+
+;プレイヤーの态度をプレイヤー对应に格纳
+プレイヤー对应 = 对应_无关系
+
+;プレイヤーが离反者の所属国家の君主でなく、かつ离反者の同僚である
+IF 离反元君主 != MASTER && CFLAG:MASTER:所属 == CFLAG:(离反者):所属 && !イベント发生禁止
+	CALL NPC_INDEPENDENCE_EVENT(离反者, 离反元君主, 新势力)
+	SIF RESULT == -1
+		RETURN
+	プレイヤー对应 = RESULT
+ENDIF
+
+
+CALL SINGLE_DRAWLINE
+CALL COLOR_PRINTW(@"举兵的%NAME_FORMAL(离反者)%、从%NAME_FORMAL(离反元君主)%的势力中独立了！", カラー_警告)
+
+CALL INIT_CHARA_COUNTRY_COLOR_CAND
+新势力カラー = CHARA_COUNTRY_COLOR_CAND_PICK(离反者)
+
+COUNTRY_COLOR:新势力 = 新势力カラー
+CALL COUNTRY_CREATE(新势力, GET_ID(离反者), 势力实体来源_独立)
+CALL CHANGE_COUNTRY(离反者, 新势力, 1)
+
+INDEPENDENCE_COUNTER:新势力 = 10
+DIPLOMACY_HATE:新势力 += 10
+
+CALL SET_COUNTRY_AI_TYPE(新势力)
+
+;离反元势力の都市の守将を解除
+FOR LOCAL:0, 0, MAX_CITY
+	IF CITY_OWNER:(LOCAL:0) == 离反元势力
+		CITY_COMMANDER:(LOCAL:0) = 0
+	ENDIF
+NEXT
+
+;都市をかすめ取る
+CALL STEAL_CITIES(离反元势力, 新势力, 夺取都市数)
+
+;兵力をかすめ取る
+CALL STEAL_SOLDIER(离反元势力, 新势力)
+
+;ぜんぜんとれなかったときのことを考虑して最低限のこづかい
+COUNTRY_SOLDIER:新势力 += MIN(DAY * 200, 5000)
+
+;武将数をカウントする
+武将数 = 0
+FOR LOCAL:0, 0, CHARANUM
+	;离反元所属でないとだめ
+	SIF CFLAG:(LOCAL:0):所属 != 离反元势力
+		CONTINUE
+	;捕虏ならだめ
+	SIF CFLAG:(LOCAL:0):捕虏先
+		CONTINUE
+	;主人公、离反者、君主はだめ
+	SIF GROUPMATCH(LOCAL:0, MASTER, 离反者, 离反元君主)
+		CONTINUE
+	;特殊キャラもダメ
+	SIF IS_SP_CHARA(LOCAL:0)
+		CONTINUE
+	武将数 ++
+NEXT
+
+SIF 武将数 <= 0
+	GOTO STEAL_COMMANDER_END
+
+;25～50%の武将を夺う。最大10
+夺取武将数 = MIN(武将数 * RAND(25, 50) / 100, 10)
+CALL FISHER_YATES_SHAFFLE(CHARANUM)
+FOR LOCAL, 0, CHARANUM
+	SIF 夺取武将数 == 0
+		BREAK
+	夺取武将 = SHAFFLE_ARRAY:LOCAL
+	;离反元所属でないとだめ
+	SIF CFLAG:(夺取武将):所属 != 离反元势力
+		CONTINUE
+	;捕虏ならだめ
+	SIF CFLAG:(夺取武将):捕虏先
+		CONTINUE
+	;主人公、离反者、君主はだめ
+	SIF GROUPMATCH(夺取武将, MASTER, 离反者, 离反元君主)
+		CONTINUE
+	;特殊キャラもダメ
+	SIF IS_SP_CHARA(夺取武将)
+		CONTINUE
+	;プレイヤーがかかわる场合の陷落济みキャラの扱い
+	IF IS_FALLEN(夺取武将) && プレイヤー对应 != 对应_无关系
+		;里切る场合、陷落济みキャラはついてくる
+		IF プレイヤー对应 == 对应_受诺
+			CALL CHANGE_COUNTRY(夺取武将, 新势力, 1)
+			夺取武将数 --
+		;怒らせた场合は拉致してくる
+		ELSEIF プレイヤー对应 == 对应_怒り
+			CALL CAPTURE(夺取武将, 新势力)
+			夺取武将数 --
+		ENDIF
+		;拒否した场合はなにもしてこない
+	;1/2の确率で同调OR拉致
+	ELSEIF RAND:2
+		IF REL_LIKE:夺取武将:离反元君主 - REL_HATE:夺取武将:离反元君主 > 0
+			CALL CAPTURE(夺取武将, 新势力)
+		ELSE
+			CALL CHANGE_COUNTRY(夺取武将, 新势力, 1)
+		ENDIF
+		夺取武将数 --
+	ENDIF
+NEXT
+
+$STEAL_COMMANDER_END
+
+;离反元势力の部队を解散
+CALL CLEAR_ALL_UNIT(离反元势力, 1)
+;仲はまぁ、恶くもなりますわな
+CALL CHANGE_RELATION_C_TO_C(离反元势力, 新势力, -200, 600)
+CALL SET_FAVOR(离反元势力, 新势力, -5333)
+CALL CHANGE_RELATION_C_TO_C(新势力, 离反元势力, -200, 600)
+CALL SET_FAVOR(新势力, 离反元势力, -5333)
+
+;分裂口径统一走 COUNTRY_SPLIT：科技=离反元当前等级(不减)、永久停战、不继承同盟/阵营
+CALL COUNTRY_SPLIT(离反元势力, 新势力, 0)
+
+;叛乱惩罚：离反者只能偷到落后的技术，随机差 0~2 级（有意设计，不是 bug）
+FOR LOCAL, 0, TECHNOLOGY_MAX_GENRE
+	TECHNOLOGY_STATUS:新势力:LOCAL = MAX(TECHNOLOGY_STATUS:离反元势力:LOCAL - RAND(0, 2), 0)
+NEXT
+
+;反乱势力の都市を表示
+FOR LOCAL:0, 0, MAX_CITY
+	IF CITY_OWNER:(LOCAL:0) == 新势力
+		PRINTFORML %GET_CITYNAME(LOCAL:0)%处在了%ANAME(离反者)%的支配下
+	ENDIF
+NEXT
+;反乱势力に流れた人材
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):所属 == 新势力 && LOCAL:0 != 离反者
+		PRINTFORML %ANAME(LOCAL:0)%成为了%ANAME(离反者)%的属下
+	ELSEIF CFLAG:(LOCAL:0):9 == 新势力
+		SETCOLOR カラー_警告
+		PRINTFORML %ANAME(LOCAL:0)%被%ANAME(离反者)%绑架了
+		RESETCOLOR
+	ENDIF
+NEXT
+
+;-------------------------------------------------
+;desc  :ある离反者が离反できるかの判定
+;param :离反者
+;param :夺取都市数:夺う都市の数(补整が入る可能性あり)
+;param :夺取都市数固定:夺う都市の数を固定するかのフラグ
+;return:离反が可能なら1
+;-------------------------------------------------
+@CAN_INDEPENDENCE(离反者, 夺取都市数, 夺取都市数固定)
+#FUNCTION
+#DIM 离反者
+#DIM 夺取都市数
+#DIM 夺取都市数固定
+#DIM 离反元君主
+#DIM 离反元势力
+#DIM 新势力
+
+;离反元君主のキャラ番号
+离反元君主 = GET_COUNTRY_BOSS(CFLAG:(离反者):所属)
+;离反元国家の番号
+离反元势力 = CFLAG:(离反者):所属
+;新しい势力を取得
+新势力 = GET_NEW_COUNTRY()
+
+
+;捕虏、无所属ならだめ
+SIF CFLAG:(离反者):捕虏先 || !IS_COUNTRY(CFLAG:(离反者):所属)
+	RETURNF 0
+
+;新势力が作れない（すでにいっぱい）ならだめ
+SIF 新势力 == -1
+	RETURNF 0
+
+;离反元が都市数2以上であること
+SIF GET_OWN_CITY(离反元势力) < 2
+	RETURNF 0
+
+SIF GET_OWN_CITY(离反元势力) < INDEPENDENCE_STEAL_CITY_NUM(离反元势力, 夺取都市数, 夺取都市数固定)
+	RETURNF 0
+
+RETURNF 1
+
+;-------------------------------------------------
+;desc  :独立时に夺う都市数を决定する
+;param :离反元势力:离反元の势力番号
+;param :夺取都市数:夺う都市数（补正が入る可能性がある）
+;param :夺取都市数固定:夺う都市数を固定するフラグ　立てる场合は呼び出し侧で离反元の都市数をチェックすること
+;return:夺う都市数
+;-------------------------------------------------
+@INDEPENDENCE_STEAL_CITY_NUM(离反元势力, 夺取都市数, 夺取都市数固定)
+#FUNCTION
+#DIM 离反元势力
+#DIM 离反元势力都市数
+#DIM 夺取都市数
+#DIM 夺取都市数固定
+
+离反元势力都市数 = GET_OWN_CITY(离反元势力)
+
+;夺取都市数固定が立っていなくて、夺取都市数が离反元国家の所有都市数の半分以上なら、半分に调整する
+SIF 离反元势力都市数 / 2 <= 夺取都市数 && !夺取都市数固定
+	夺取都市数 = 离反元势力都市数 / 2
+
+;夺取都市数がない场合、所属势力の1/3を持って行く（最低1)
+SIF 夺取都市数 == 0
+	夺取都市数 = MAX(离反元势力都市数 / 3, 1)
+
+;夺取都市数が离反元国家の所有都市数以上ならやめる
+SIF 离反元势力都市数 <= 夺取都市数
+	RETURNF 0
+
+RETURNF 夺取都市数
+
+;-------------------------------------------------
+;desc  :离反イベント
+;-------------------------------------------------
+@NPC_INDEPENDENCE_EVENT(离反者, 离反元君主, 新势力)
+#DIM 离反者
+#DIM 离反元君主
+#DIM 新势力
+#DIM CONST 对应_怒り = 3
+#DIM CONST 对应_拒否 = 2
+#DIM CONST 对应_受诺 = 1
+#DIM CONST 对应_无关系 = 0
+
+SIF CFLAG:离反者:好感度 <= 300
+	RETURN 0
+
+;それなりに仲が良いと、一绪に来ないかと寻ねられる
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 有一天，突然被%ANAME(离反者)%叫了出来
+PRINTFORMW 在没有其他人的%PRONOUN(离反者)%的房间、%ANAME(离反者)%说出了消息
+PRINTFORML
+PRINTFORML 自己想从%ANAME(离反元君主)%那里叛离。%ANAME(MASTER)%好像挺厉害的，要不要和她一起走。
+PRINTFORML 听见这样的话、因为背叛主君的话感到困惑、无法马上回答
+PRINTFORMW 在给出答复之前不能回去。因为%ANAME(MASTER)%不一定不会向%ANAME(离反元君主)%告密……
+PRINTFORML
+PRINTFORML 听见了不得了的大事。但是、不回答的话就无法离开
+PRINTFORMW 关系到今后的前途、请慎重选择……
+CALL ASK_MULTI(@"帮助%ANAME(离反者)%", @"留在%ANAME(离反元君主)%这里", "说服对方放弃这愚蠢的想法")
+IF RESULT == 0
+	CALL CHANGE_COUNTRY(MASTER, 新势力, 1)
+	PRINTFORML 我就知道你会这么说……%ANAME(离反者)%的脸上浮现出了凶恶的笑容
+	PRINTFORML 一起来吧。%ANAME(离反者)%紧紧的握住了%ANAME(MASTER)%的手……
+	PRINTFORMW 总觉得加入了什么不得了的事情。应该没问题吧……
+	RETURN 对应_受诺
+ELSEIF RESULT == 1
+	PRINTFORMW 不能背叛%ANAME(离反元君主)%……听到这种说法，%ANAME(离反者)%露骨的流露出失望的表情。
+	PRINTFORML 既然这样的话那就快滚吧、你可不要后悔、我建立的国家、眨眼之间就能吞并掉你的国家、发出了这样的宣告
+	PRINTFORML 就在这时%ANAME(离反者)%似乎对这边失去了兴趣，转过头去了。
+	PRINTFORMW 但是似乎没有加害%ANAME(MASTER)%的打算、不过下次见面的时候就是敌人了吧……
+	PRINTL
+	RETURN 对应_拒否
+ELSEIF RESULT == 2
+	PRINTFORM 说着什么傻话呢……
+	;何らかのあなたに对する陷落素质があれば思いとどまる
+	IF IS_FALLEN(离反者)
+		PRINTFORMW %ANAME(MASTER)%拼命的说服，%ANAME(离反者)%叹了口气
+		PRINTFORML 没想到会被%ANAME(MASTER)%这么说
+		PRINTFORML 但是、不想忽视%ANAME(MASTER)%说的话。没办法这次只好忍耐着想法
+		PRINTFORMW 作为代替、让%ANAME(MASTER)%用各种方式满足自己……
+		PRINTFORMW 好像%ANAME(离反者)%放弃了叛离……
+		RETURN -1
+	;なければd100が现在の好感度の1/10より大きければキレる
+	ELSEIF RAND:100 > CFLAG:(离反者):好感度 / 10
+		PRINTFORMW %ANAME(MASTER)%拼命的说服、%ANAME(离反者)%的怒火上升
+		PRINTFORML 没想到会被你这么说
+		PRINTFORML 那样的话%ANAME(MASTER)%已经不需要了。如果不想被卷入旋风消灭的话
+		PRINTFORMW 滚出去、从我的面前消失……
+		PRINTFORML 这么说着，愤怒的%ANAME(离反者)%把你赶出了房间
+		PRINTFORMW 下次再见%ANAME(离反者)%的时候，大概就是在战场上了……
+		PRINTL
+		RETURN 对应_怒り
+	;そうでなければ普通に别れる、なお台词はコピペのままで终わらせたくなかったのでちょこちょこ变えてみた
+	ELSE
+		PRINTFORMW %ANAME(MASTER)%拼命的说服、%ANAME(离反者)%脸上浮现出了厌恶的表情
+		PRINTFORML 不想投靠我的话、就滚出去吧
+		PRINTFORMW 我现在已经知道了%ANAME(MASTER)%对%ANAME(离反元君主)%的忠心，但是最好趁现在多压榨一些东西吧……
+		PRINTFORMW 不对。还没等我反驳，%ANAME(离反者)%就继续说下去了
+		PRINTFORMW 很快，我会将你，以及%ANAME(离反元君主)%的国家一同毁灭掉……
+		PRINTFORML %ANAME(离反者)%毫不掩饰自己愤怒的表情，从%ANAME(MASTER)%的房间离开了
+		PRINTFORMW 和%ANAME(MASTER)%交锋的时候、彼此之间是什么样的表情呢……
+		PRINTL
+		RETURN 对应_拒否
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;泛用型ランダム街强夺候补选择关数
+;ARG:0势力から独立したARG:1势力がARG:2都市かっぱらう关数です。
+;ARG:0のある一都市を夺い、续いてその都市に连续しているARG:0の都市のみを夺います。
+;LOCAL 0:残り强夺予定都市数, 1:健气なカウンタ君, 2:判定する都市番号
+;RETURN 0:强夺できました♪, 1:もしかして：全部夺っても足りないか０を指定, 2:もっとおかしな何かが起きました
+;-------------------------------------------------
+@STEAL_CITIES(独立元, 独立先, 夺取数)
+#DIM 独立元
+#DIM 独立先
+#DIM 夺取数
+#DIM 夺取残数
+#DIM 都市
+#DIM ループ, 2
+#DIM ルート
+#DIM 中继点接续先
+#DIM 夺取候补
+;都市数のチェック
+SIF MATCH(CITY_OWNER, 独立元) <= 1 || 夺取数 <= 0
+	RETURN 1
+夺取残数 = 夺取数
+;都市のシャッフル
+CALL FISHER_YATES_SHAFFLE(GET_CITY_NUM())
+FOR ループ, 0, GET_CITY_NUM()
+	都市 = SHAFFLE_ARRAY:ループ
+	SIF CITY_OWNER:都市 != 独立元
+		CONTINUE
+	CALL TAKEOVER_CITY_FROM_NO(独立先, 都市)
+	PRINTFORML %GET_CITYNAME(都市)%被夺走了
+	夺取残数 --
+	SIF 夺取残数 == 0
+		RETURN 0
+	FOR ルート, 0, VARSIZE("CITY_ROUTE", 1)
+		SIF CITY_ROUTE:都市:ルート < 1
+			BREAK
+		;中继点
+		IF CITY_TYPE:(CITY_ROUTE:都市:ルート) == 1
+			FOR ループ:1, 0, VARSIZE("CITY_ROUTE", 1)
+				中继点接续先 = CITY_ROUTE:(CITY_ROUTE:都市:ルート):(ループ:1)
+				SIF 中继点接续先 == CITY_ROUTE:都市:ルート
+					CONTINUE
+				SIF 中继点接续先 < 1
+					BREAK
+				SIF CITY_OWNER:中继点接续先 != 独立元
+					CONTINUE
+				CALL TAKEOVER_CITY_FROM_NO(独立先, 中继点接续先)
+				PRINTFORML %GET_CITYNAME(中继点接续先)%被夺走了
+				夺取残数 --
+				SIF 夺取残数 == 0
+					RETURN 0
+			NEXT
+		ELSE
+			夺取候补 = CITY_ROUTE:都市:ルート
+			SIF IS_COUNTRY(CITY_OWNER:夺取候补) && GET_OWN_CITY(CITY_OWNER:夺取候补) > 1
+				CONTINUE
+			CALL TAKEOVER_CITY_FROM_NO(独立先, 夺取候补)
+			夺取残数 --
+			SIF 夺取残数 == 0
+				RETURN 0
+		ENDIF
+	NEXT
+	RETURN 1
+NEXT
+;普通ここまできませんが念のため
+RETURN 2
+
+
+;-------------------------------------------------
+;兵力夺取关数
+;呼び出した时点で独立元と独立先は君主、都市が决まっている必要がある
+;-------------------------------------------------
+@STEAL_SOLDIER(独立元, 独立先)
+#DIM 独立元
+#DIM 独立先
+#DIM 独立元兵数
+#DIM 独立元君主
+#DIM 独立先君主
+#DIM 独立元都市数
+#DIM 独立先都市数
+#DIM 都市数比
+#DIM 能力比
+#DIM 兵数比
+#DIM 独立先获得兵数
+独立元君主 = GET_COUNTRY_BOSS(独立元)
+独立先君主 = GET_COUNTRY_BOSS(独立先)
+
+独立元都市数 = GET_OWN_CITY(独立元)
+独立先都市数 = GET_OWN_CITY(独立先)
+
+独立元兵数 = GET_SUM_SOLDIER(独立元)
+
+都市数比 = LIMIT(独立先都市数 * 100 / 独立元都市数, 50, 150)
+能力比 = LIMIT((ABL:独立先君主:知略 + ABL:独立先君主:政治) * 100 / (ABL:独立元君主:知略 + ABL:独立元君主:政治), 50, 150)
+
+兵数比 = (都市数比 + 能力比) / 2
+
+独立先获得兵数 = MIN(独立元兵数, 独立元兵数 * 兵数比 / (兵数比 + 100))
+
+CALL SHIFT_SOLDIER(独立元, 独立先, 独立先获得兵数)
+
+RETURN 1

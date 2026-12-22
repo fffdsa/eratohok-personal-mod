@@ -1,0 +1,62 @@
+﻿;-------------------------------------------------
+;「自动统一」の名称
+;-------------------------------------------------
+@SHOP_SLG_NAME12
+RESULTS:0 '= "自动统一"
+
+;-------------------------------------------------
+;「自动统一」の选择可否
+;-------------------------------------------------
+@SHOP_SLG_CHECK12
+
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL)
+		CONTINUE
+	IF GET_OWN_CITY(LOCAL) > GET_CITY_NUM() * 2 / 3
+		RETURN 1
+	ENDIF
+NEXT
+RETURN 0
+
+;-------------------------------------------------
+;「自动统一」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_SLG_EVENTBUY12
+#DIM 势力
+#DIM 君主
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL)
+		CONTINUE
+	IF GET_OWN_CITY(LOCAL) > GET_CITY_NUM() * 2 / 3
+		势力 = LOCAL
+		君主 = GET_COUNTRY_BOSS(LOCAL)
+		BREAK
+	ENDIF
+NEXT
+
+PRINTFORML 现在，%ANAME(君主)%具有非常大的优势
+PRINTFORML 剩下的游戏基本上就是填色游戏了，要自动统一吗？
+
+CALL ASK_YN("统一", "继续玩")
+
+SIF RESULT == 1
+	RETURN 0
+
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL) || LOCAL == 势力
+		CONTINUE
+	CALL COUNTRY_DESTROY(LOCAL, 0)
+NEXT
+
+
+FOR LOCAL, 1, GET_CITY_NUM() + 1
+	IF 城市实体_收口开关 == 1
+		;统一：保持原路径表现，只改归属
+		CALL CITY_TRANSFER(LOCAL, 势力, 城市实体方式_统一)
+	ELSE
+		CITY_OWNER:LOCAL = 势力
+	ENDIF
+NEXT
+
+RETURN 1
+

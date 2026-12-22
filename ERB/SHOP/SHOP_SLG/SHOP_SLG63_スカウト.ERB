@@ -1,0 +1,490 @@
+﻿;-------------------------------------------------
+;「スカウト」の名称
+;-------------------------------------------------
+@SHOP_SLG_NAME63
+RESULTS:0 '= "招募"
+
+;-------------------------------------------------
+;「スカウト」の选择可否
+;-------------------------------------------------
+@SHOP_SLG_CHECK63
+SIF CFLAG:MASTER:所属 == 0
+	RETURN 0
+;プレイヤーが特殊势力所属なら驮目
+SIF IS_SP_COUNTRY(CFLAG:MASTER:所属)
+	RETURN 0
+;候补がいればok
+FOR LOCAL, 0, VARSIZE("SCOUT_CANDIDATES")
+	SIF ID_TO_CHARA(SCOUT_CANDIDATES:LOCAL) != -1
+		RETURN 1
+NEXT
+RETURN 0
+
+;-------------------------------------------------
+;「スカウト」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_SLG_EVENTBUY63
+CALL SLG_SCOUT
+RETURN 1
+
+;-------------------------------------------------
+;「スカウト」本体
+;-------------------------------------------------
+@SLG_SCOUT
+#DIM 对象
+#DIM 对象添え字
+#DIM FIRST_LINE
+FIRST_LINE = LINECOUNT
+VARSET SHOP_CHARA_LIST, -1
+FOR LOCAL, 0, VARSIZE("SCOUT_CANDIDATES")
+	SHOP_CHARA_LIST:LOCAL = ID_TO_CHARA(SCOUT_CANDIDATES:LOCAL)
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTFORML  为了自国的强化、招募在野的人材吧……
+PRINTFORML  以下是侯选人才的名单、要招募谁呢……
+SIF !SCOUT_COUNT
+	CALL COLOR_PRINTL("第一次招募的时候，★6以下的角色招募金额大幅度降低（一直到军事行动解禁为止）", カラー_注意)
+SETCOLOR カラー_选择不可
+PRINTFORM  所持金:
+SETCOLOR カラー_选择中
+IF STRLENS(NUM_FORMAT(MONEY)) <= 11
+	PRINTFORML %NUM_FORMAT(MONEY), 11%
+ELSE
+	PRINTFORML %NUM_FORMAT(MONEY)%
+ENDIF
+RESETCOLOR
+CALL SINGLE_DRAWLINE
+
+FOR LOCAL, 0, VARSIZE("SCOUT_CANDIDATES")
+	LOCAL:1 = ID_TO_CHARA(SCOUT_CANDIDATES:LOCAL)
+	IF LOCAL:1 == -1
+		CONTINUE
+	ENDIF
+	;何らかの理由で（データ操作とか）放浪していない场合、パージ
+	IF CFLAG:(LOCAL:1):特殊状态 != 特殊状态_放浪
+		SCOUT_CANDIDATES:(LOCAL) = 0
+		CONTINUE
+	ENDIF
+	CALL SCOUT_SHOW_INFO(LOCAL:1, LOCAL)
+	SETCOLOR カラー_灰色
+	CALL SINGLE_DRAWLINE
+	RESETCOLOR
+NEXT
+PRINTFORM %TOSTR_SPACE(1)%
+PRINTBUTTON @"[%"取消", MAX_CHARANAME_LENGTH, LEFT%]", 99
+
+$INPUT_LOOP
+INPUT
+IF RESULT == 99
+	RETURN 0
+ENDIF
+
+IF RESULT < 0
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ELSEIF 100 <= RESULT && RESULT < VARSIZE("SCOUT_CANDIDATES") + 100
+	对象添え字 = RESULT - 100
+	对象 = ID_TO_CHARA(SCOUT_CANDIDATES:对象添え字)
+	IF 对象 == -1
+		CLEARLINE 1
+		GOTO INPUT_LOOP
+	ENDIF
+	CALL SINGLE_DRAWLINE
+	CALL SHOW_INFO_WITH_UI(对象, 1)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RESTART
+ELSEIF VARSIZE("SCOUT_CANDIDATES") <= RESULT
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+对象 = ID_TO_CHARA(SCOUT_CANDIDATES:RESULT)
+对象添え字 = RESULT
+
+
+IF 对象 == -1
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+PRINTFORML 要招募%ANAME(对象)%成为士官的话……
+PRINTFORML 必须给%ANAME(对象)%%NUM_FORMAT(SCOUT_PRICE:对象添え字)%金
+PRINTL
+CALL ASK_MULTI_JUDGE("支付要求的金额", SCOUT_PRICE:对象添え字 <= MONEY, "输入要支付的金额", 1, "拒绝", 1)
+IF RESULT == 2
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RESTART
+ENDIF
+
+IF RESULT == 0
+	LOCAL = SCOUT_PRICE:对象添え字
+ELSE
+	PRINTFORM 要付多少钱……？ (所持金:{MONEY}) 要求额:
+	PRINTBUTTON @"[{SCOUT_PRICE:对象添え字}]", SCOUT_PRICE:对象添え字
+	$PAYMENT_LOOP
+	INPUT
+	LOCAL = RESULT
+	SIF LOCAL > MONEY
+		GOTO PAYMENT_LOOP
+ENDIF
+
+IF !SCOUT_JUDGE_PAYMENT_DISCOUNT(对象, SCOUT_PRICE:对象添え字, LOCAL)
+	PRINTFORMW %ANAME(对象)%的话、不能接受这个金额没有成为士官回去了……
+	SCOUT_CANDIDATES:对象添え字 = 0
+	RESTART
+ENDIF
+
+PRINTFORML 对战力的补强感到安心……
+PRINTFORML 支付给%ANAME(对象)%{LOCAL}金
+
+LOCAL:1 = SCOUT_JUDGE_PAYMENT_PLUS(对象, SCOUT_PRICE:对象添え字, LOCAL)
+
+IF LOCAL:1 && SCOUT_COUNT
+	PRINTFORML %ANAME(对象)%没想到会得到这么多钱！　显得非常高兴……
+	PRINTFORML %ANAME(对象)%的能力值上升了
+	;人事lv4 挖角名手:超额支付招募时额外给经验(键=每1点超额强度的经验点数,固定点)
+	LOCAL:6 = GET_BONUS_TOTAL(CFLAG:MASTER:所属, 效果_超额招募经验)
+	SIF LOCAL:6
+		PRINTFORML %ANAME(对象)%的能力经验也大幅提升了……
+	FOR LOCAL:2, 0, LOCAL:1
+		SELECTCASE RAND:6
+			CASE 0
+				ABL:对象:武斗 ++
+				SIF LOCAL:6
+					CALL ADD_EXP_SLG_NAME(对象, "武斗经验值", LOCAL:6, 0)
+			CASE 1
+				ABL:对象:防卫 ++
+				SIF LOCAL:6
+					CALL ADD_EXP_SLG_NAME(对象, "防卫经验值", LOCAL:6, 0)
+			CASE 2
+				ABL:对象:知略 ++
+				SIF LOCAL:6
+					CALL ADD_EXP_SLG_NAME(对象, "知略经验值", LOCAL:6, 0)
+			CASE 3
+				ABL:对象:政治 ++
+				SIF LOCAL:6
+					CALL ADD_EXP_SLG_NAME(对象, "政治经验值", LOCAL:6, 0)
+			CASE 4
+				ABL:对象:歌唱 ++
+				SIF LOCAL:6
+					CALL ADD_EXP_SLG_NAME(对象, "歌唱经验值", LOCAL:6, 0)
+			CASE 5
+				ABL:对象:料理 ++
+				SIF LOCAL:6
+					CALL ADD_EXP_SLG_NAME(对象, "料理经验值", LOCAL:6, 0)
+		ENDSELECT
+	NEXT
+ENDIF
+
+PRINTFORML 紧握住%ANAME(对象)%的手……
+CALL COLOR_PRINTW(@"%ANAME(对象)%成为了同伴", カラー_注意)
+
+TRYCALL SHOP_LIFE_USERSHOP68_BOSSRECRUITMENT(MASTER,对象)
+
+;MONEY -= LOCAL
+CALL ADD_MONEY(-1*(LOCAL))
+CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+CALL CHARA_ADD_EMOTION(对象, 2, 300)
+CFLAG:对象:好感度 = MAX(CFLAG:对象:好感度, 300)
+CALL CHARA_ADD_EMOTION(对象, 4, 100)
+CFLAG:对象:从属度 = MAX(CFLAG:对象:从属度, 100)
+CALL CHARA_ADD_EMOTION(对象, 3, 50)
+CFLAG:对象:依存度 = MAX(CFLAG:对象:依存度, 50)
+
+SCOUT_CANDIDATES:(对象添え字) = 0
+
+;回数增やして再计算
+SCOUT_COUNT ++
+FOR LOCAL, 0, VARSIZE("SCOUT_CANDIDATES")
+	对象 = ID_TO_CHARA(SCOUT_CANDIDATES:LOCAL)
+	SIF 对象 != -1
+		SCOUT_PRICE:LOCAL = SCOUT_CALC_PRICE(对象)
+NEXT
+RETURN
+
+;-------------------------------------------------
+;スカウト对象の情报表示＋ボタン生成
+;-------------------------------------------------
+@SCOUT_SHOW_INFO(对象, 番号)
+#DIM 对象
+#DIM 番号
+
+PRINTFORM %TOSTR_SPACE(1)%
+PRINTBUTTON @"[%姓名_显示(对象), MAX_CHARANAME_LENGTH, LEFT%]", 番号
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[能力表示]", 番号 + 100
+SIF MONEY < SCOUT_PRICE:番号
+	CALL COLOR_PRINT("资金不足", カラー_警告)
+PRINTL
+;提示额の縦列を目立たせ右揃えに
+SETCOLOR カラー_选择不可
+PRINTFORM  提示额:
+RESETCOLOR
+PRINTFORM  %NUM_FORMAT(SCOUT_PRICE:番号), 10%
+SETCOLOR カラー_选择不可
+PRINTFORM /%TOSTR_SPACE(2)%
+RESETCOLOR
+;星は目立つので名前が目立たなくならないよう少し下げ
+CALL TMP_PRINT_CHARA_STARS_NUM(对象)
+PRINT   武:
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:对象:武斗)
+PRINTFORM {ABL:对象:武斗, 3, LEFT}
+PRINT  防:
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:对象:防卫)
+PRINTFORM {ABL:对象:防卫, 3, LEFT}
+PRINT  知:
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:对象:知略)
+PRINTFORM {ABL:对象:知略, 3, LEFT}
+PRINT  政:
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:对象:政治)
+PRINTFORM {ABL:对象:政治, 3, LEFT}
+PRINT  妖:
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:对象:妖术)
+PRINTFORM {ABL:对象:妖术, 3, LEFT}
+PRINT  料:
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:对象:料理)
+PRINTFORM {ABL:对象:料理, 3, LEFT}
+PRINT  歌唱:
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:对象:歌唱)
+PRINTFORM {ABL:对象:歌唱, 3, LEFT}
+PRINT  野心:
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:对象:野心)
+PRINTFORM {ABL:对象:野心, 3, LEFT}
+
+PRINTL
+
+
+;-------------------------------------------------
+;スカウト对象の额计算
+;-------------------------------------------------
+@SCOUT_CALC_PRICE(对象)
+#FUNCTION
+#DIM 对象
+#DIM 提示额
+#DIM 关系补正
+#DIM 好感度补正
+
+;初回购入なら★6以下は值下げ
+SIF !SCOUT_COUNT && TMP_CHARA_STARS:对象 < 7
+	RETURNF RAND(500, 1000)
+
+提示额 = SCOUT_CALC_PRICE_BASIS(对象)
+
+;最低额保证
+提示额 = MAX(提示额, 5000)
+
+;面识があると割引
+SIF !CFLAG:对象:面识
+	TIMES 提示额, 0.9
+
+;REL_LIKEとREL_HATEの差に基づいて最大30%の补正
+关系补正 = REL_LIKE:对象:MASTER - REL_HATE:对象:MASTER - DIPLOMACY_HATE:(CFLAG:MASTER:所属) * 50
+关系补正 /= 50
+关系补正 = 100 - 关系补正
+
+提示额 = 提示额 * 关系补正 / 100
+
+;好感度に基づいて补正
+好感度补正 = 100 - MIN(MAX(CFLAG:对象:好感度, CFLAG:对象:从属度, CFLAG:对象:支配度) / 100, 30)
+提示额 = 提示额 * 好感度补正 / 100
+
+;日数で补正する
+;50日目で50％オンに
+提示额 = 提示额 * (100 + MIN(DAY, 50)) / 100
+
+;都市数で补正する
+;10都市超える都市数あたり4%
+SIF GET_OWN_CITY(CFLAG:MASTER:所属) > 10
+	提示额 = 提示额 * (100 + (GET_OWN_CITY(CFLAG:MASTER:所属) - 10) * 4) / 100
+
+;乱数を乘せる
+提示额 = 提示额 * RAND(90, 110) / 100
+
+;购入回数一回につき15%
+提示额 = 提示额 * (100 + SCOUT_COUNT * 15) / 100
+
+;研究による补正
+提示额 = SCOUT_CALC_PRICE_TECHNOLOGY_CORRECTION(提示额, CFLAG:MASTER:所属)
+
+RETURNF 提示额
+
+;-------------------------------------------------
+;スカウト对象の额计算(能力部分)
+;AIなども利用する
+;-------------------------------------------------
+@SCOUT_CALC_PRICE_BASIS(对象)
+#FUNCTION
+#DIM 对象
+#DIM 四能力 = GETNUM(ABL, "武斗"), GETNUM(ABL, "防卫"), GETNUM(ABL, "知略"), GETNUM(ABL, "政治")
+#DIM 提示额
+
+;基本额は能力から算出
+提示额 = ABL:对象:武斗 + ABL:对象:防卫 + ABL:对象:知略 + ABL:对象:政治 + ABL:对象:料理 + ABL:对象:歌唱 + (ABL:对象:妖术 * 5)
+提示额 *= 30
+
+FOR LOCAL, 0, VARSIZE("四能力")
+	SIF ABL:对象:(四能力:LOCAL) >= ランク阈值:ランク_ＳＬＧ:ランク_B
+		提示额 += 3000
+NEXT
+
+RETURNF MAX(提示额, 2)
+
+
+;-------------------------------------------------
+;スカウト用
+;-------------------------------------------------
+@SCOUT_CALC_PRICE_TECHNOLOGY_CORRECTION(提示额, 势力)
+#FUNCTION
+#DIM 提示额
+#DIM 势力
+	;招募折扣读框架键SCOUT_COST(人事lv1/3/6,累计-10/-30/-50%)
+	;前7回合(军事行动解禁前,DAY>=7时SCOUT_COUNT自动置1故仅此成立)且从未招募过时,首招折扣固定-30%(仅一次)
+	IF !SCOUT_COUNT && TECHNOLOGY_STATUS:势力:TECHNOLOGY_EMPLOYMENT >= 1
+		提示额 = 提示额 * 70 / 100
+	ELSE
+		提示额 = 提示额 * (10000 + GET_BONUS_TOTAL(势力, 效果_招募费)) / 10000
+	ENDIF
+
+RETURNF MAX(提示额, 1)
+
+
+
+
+;-------------------------------------------------
+;スカウト用、そのターンの候补の准备
+;-------------------------------------------------
+@SCOUT_PREPARE_CANDIDATES
+VARSET SCOUT_CANDIDATES
+VARSET SCOUT_PRICE
+
+;军事行动解禁で初回购入フラグを立てる（初回割引を终了する）
+SIF !SCOUT_COUNT && DAY >= SLG_PP:1
+	SCOUT_COUNT = 1
+
+;初始招募候选显示上限5;人事线候选键(累计+10)按玩家所属国等级加成
+;候选槽数组仍为 SCOUT_MAX_CANDIDATES(=15)大小,只限生成数(键满=5+10=15,与数组等长)
+;额外夹一道上限,免得将来键值调大时越界写 SCOUT_CANDIDATES
+LOCAL:5 = MIN(5 + GET_BONUS_TOTAL(CFLAG:MASTER:所属, 效果_招募候补), SCOUT_MAX_CANDIDATES)
+CALL SELECT_CHARA_RANDOM_MULTI(LOCAL:5, "SCOUT_PREPARE_CANDIDATES")
+
+;候补がいなければなしで。
+IF SELECTED_CHARA_NUM < 1
+	RETURN 0
+ENDIF
+
+;作成した候补配列からランダムで商品とする。
+;この关数をどこで呼び出してもキャラ番号ズレバグが起こらないよう、对象はキャラ番号でなくIDで保存する。
+FOR LOCAL, 0, MIN(SELECTED_CHARA_NUM, LOCAL:5)
+	SCOUT_CANDIDATES:LOCAL = GET_ID(SELECTED_CHARA:LOCAL)
+	SCOUT_PRICE:LOCAL = SCOUT_CALC_PRICE(SELECTED_CHARA:LOCAL)
+NEXT
+
+@SELECT_CHARA_RANDOM_LOGIC_SCOUT_PREPARE_CANDIDATES(对象)
+#DIM 对象
+;SPキャラは对象としない（野盗そのものがリストアップされるのを防ぐ
+SIF IS_SP_CHARA(对象)
+	RETURN 0
+IF IS_COUNTRY(CFLAG:MASTER:所属)
+	LOCAL = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+ELSE
+	LOCAL = MASTER
+ENDIF
+;关系性があまりにも恶いキャラも对象としない
+SIF REL_LIKE:对象:LOCAL - REL_HATE:对象:LOCAL - DIPLOMACY_HATE:(CFLAG:MASTER:所属) * 50 <= -1000
+	RETURN 0
+;放浪中でないとだめ
+SIF CFLAG:对象:特殊状态 != 特殊状态_放浪
+	RETURN 0
+
+RETURN 1
+
+;-------------------------------------------------
+;スカウト对象がどこまで值引きを许すか
+;-------------------------------------------------
+@SCOUT_JUDGE_PAYMENT_DISCOUNT(对象, 提示额, 支払额)
+#FUNCTION
+#DIM 对象
+#DIM 提示额
+#DIM 支払额
+#DIM 倍率
+#DIM 关系补正
+
+倍率 = RAND(90, 100)
+
+SIF TALENT:对象:自尊心低
+	倍率 -= 5
+SIF TALENT:对象:自尊心高
+	倍率 += 5
+SIF TALENT:对象:坦率
+	倍率 -= 5
+SIF TALENT:对象:反抗的
+	倍率 += 5
+SIF TALENT:对象:冷漠
+	倍率 -= 5
+SIF TALENT:对象:孤高
+	倍率 += 20
+
+SIF IS_FALLEN(对象)
+	倍率 -= 10
+
+倍率 -= MIN(MAX(CFLAG:对象:好感度, CFLAG:对象:从属度, CFLAG:对象:支配度) / 100, 50)
+
+;REL_LIKEとREL_HATEの差に基づいて最大15%の补正
+关系补正 = REL_LIKE:对象:MASTER - REL_HATE:对象:MASTER
+关系补正 /= 100
+关系补正 = 100 - 关系补正
+
+倍率 = 倍率 * 关系补正 / 100
+
+;最大100
+倍率 = MIN(倍率, 100)
+
+SIF 支払额 >= 提示额 * 倍率 / 100
+	RETURNF 1
+
+RETURNF 0
+
+;-------------------------------------------------
+;上乘せした时スカウト对象がやる气を出すか、どれくらいだすのか
+;-------------------------------------------------
+@SCOUT_JUDGE_PAYMENT_PLUS(对象, 提示额, 支払额)
+#FUNCTION
+#DIM 对象
+#DIM 提示额
+#DIM 支払额
+#DIM 倍率
+#DIM 关系补正
+
+倍率 = 100
+
+倍率 = TMP_CHARA_STARS:对象 * 5
+
+SIF TALENT:对象:自尊心低
+	倍率 -= 5
+SIF TALENT:对象:自尊心高
+	倍率 += 5
+SIF TALENT:对象:坦率
+	倍率 -= 5
+SIF TALENT:对象:反抗的
+	倍率 += 5
+SIF TALENT:对象:冷漠
+	倍率 -= 5
+SIF TALENT:对象:孤高
+	倍率 += 15
+
+SIF IS_FALLEN(对象)
+	倍率 -= 25
+
+;REL_LIKEとREL_HATEの差に基づいて最大15%の补正
+关系补正 = REL_LIKE:对象:MASTER - REL_HATE:对象:MASTER
+关系补正 /= 100
+关系补正 = 100 - 关系补正
+
+倍率 = 倍率 * 关系补正 / 100
+
+倍率 = LIMIT(倍率, 120, 200)
+
+提示额 = 提示额 * 倍率 / 100
+
+RETURNF LIMIT((支払额 - 提示额) / 300, 0, 50)

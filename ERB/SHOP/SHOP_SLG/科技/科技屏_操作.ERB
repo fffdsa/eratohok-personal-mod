@@ -1,0 +1,109 @@
+﻿;================================================
+; 科技屏 #35｜操作（只改数据，绘制在 _绘制.ERB）
+; 全部带"仅玩家势力"守卫；确认走 ASK_YN（RESULT==0 为是）
+;================================================
+
+; 开始研究：仅"下一档可研"且非当前目标
+@科技_操作_开始研究(势力, 番号)
+#DIM 势力
+#DIM 番号
+#DIM 线
+#DIM 档
+线 = 番号 / 100
+档 = 番号 % 100
+SIF 势力 != CFLAG:MASTER:所属
+	RETURN
+SIF !IS_TECHNOLOGY_RESEARCHABLE(势力, 线, 档) || 番号 == TECHNOLOGY_RESEARCH_TARGET:势力
+	RETURN
+PRINTFORML 开始研究『%GET_TECHNOLOGY_NAME(线, 档)%』吗？（当前研究进度将被重置）
+CALL ASK_YN()
+SIF RESULT != 0
+	RETURN
+CONTINUOUS_FOCUS:(CFLAG:MASTER:所属) = 0
+TECHNOLOGY_RESEARCH_TARGET:势力 = 番号
+TECHNOLOGY_RESEARCH_PROGRESS:势力 = 0
+PRINTFORMW 研究开始了
+
+; 采用继续方针：与在研互斥共槽
+@科技_操作_采用方针(势力, 方针)
+#DIM 势力
+#DIM 方针
+SIF 势力 != CFLAG:MASTER:所属
+	RETURN
+SIF 方针 < 5001 || 方针 > 5005
+	RETURN
+PRINTFORML 采用继续方针？（当前研究进度将被重置）
+CALL ASK_YN()
+SIF RESULT != 0
+	RETURN
+CONTINUOUS_FOCUS:(CFLAG:MASTER:所属) = 方针 - 5000
+TECHNOLOGY_RESEARCH_TARGET:势力 = -1
+TECHNOLOGY_RESEARCH_PROGRESS:势力 = 0
+PRINTFORMW 采用了继续方针
+
+; 加入队列：存在且未完成、未在研究、未入队、队列未满
+@科技_操作_入队(势力, 番号)
+#DIM 势力
+#DIM 番号
+#DIM 线
+#DIM 档
+#DIM 索引
+线 = 番号 / 100
+档 = 番号 % 100
+SIF 势力 != CFLAG:MASTER:所属
+	RETURN
+SIF !IS_TECHNOLOGY_QUEUEABLE(势力, 线, 档) || 番号 == TECHNOLOGY_RESEARCH_TARGET:势力
+	RETURN
+SIF 科技_已在队列(势力, 番号)
+	RETURN
+FOR 索引, 0, RESEARCH_QUEUE_LIMIT
+	IF RESEARCH_QUEUE:(势力):索引 == 0
+		RESEARCH_QUEUE:(势力):索引 = 番号
+		PRINTFORMW 『%GET_TECHNOLOGY_NAME(线, 档)%』已加入研究队列
+		RETURN
+	ENDIF
+NEXT
+PRINTFORMW 研究队列已满
+
+; 清空队列
+@科技_操作_清空队列(势力)
+#DIM 势力
+#DIM 索引
+SIF 势力 != CFLAG:MASTER:所属
+	RETURN
+PRINTFORML 清空研究队列吗？
+CALL ASK_YN()
+SIF RESULT != 0
+	RETURN
+FOR 索引, 0, RESEARCH_QUEUE_LIMIT
+	RESEARCH_QUEUE:(势力):索引 = 0
+NEXT
+PRINTFORMW 研究队列已清空
+
+; 投入自由科研点：全部投入当前在研科技
+; 只累加进度，完成判定仍在回合末（完成时会触发一次性事件，UI 直判会绕过）
+@科技_操作_使用自由点(势力)
+#DIM 势力
+#DIM 线
+#DIM 档
+#DIM 投
+SIF 势力 != CFLAG:MASTER:所属
+	RETURN
+IF TECHNOLOGY_RESEARCH_TARGET:势力 == -1
+	PRINTFORMW 当前没有在研科技（先选择一项开始研究，或采用继续方针）
+	RETURN
+ENDIF
+投 = TECHNOLOGY_FREE_POINT:势力
+IF 投 <= 0
+	PRINTFORMW 没有可用的自由科研点
+	RETURN
+ENDIF
+线 = TECHNOLOGY_RESEARCH_TARGET:势力 / 100
+档 = TECHNOLOGY_RESEARCH_TARGET:势力 % 100
+PRINTFORML 把 {投} 点自由科研点投入『%GET_TECHNOLOGY_NAME(线, 档)%』吗？
+CALL ASK_YN()
+SIF RESULT != 0
+	RETURN
+TECHNOLOGY_FREE_POINT:势力 = 0
+TECHNOLOGY_RESEARCH_PROGRESS:势力 += 投
+PRINTFORMW 已投入 {投} 点（回合结算时判定完成）

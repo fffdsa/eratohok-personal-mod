@@ -1,0 +1,43 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_SWIMMING_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_SWIMMING_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_SWIMMING(对象)
+#DIM 对象
+PRINTFORML 探索时、在森林的深处找到了能沐浴的干浄的水潭
+PRINTFORMW 怎么办？
+PRINTL
+CALL ASK_MULTI("洗个澡", "喝水")
+
+IF RESULT == 1
+	PRINTFORML 水冰冰凉、喝下之后感觉涌出了力量
+	PRINTFORMW 充分的滋润了喉咙的%ANAME(对象)%返回了据点
+	RETURN 1
+ENDIF
+PRINTFORML 难得的机会于是打算洗个澡
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF IS_MALE(对象)
+	PRINTFORML 非常舒服
+	PRINTFORMW 浑身清爽的%ANAME(对象)%返回了据点
+	CALL PRINT_ADD_EXP(对象, "武斗经验值",10)
+ELSE
+	PRINTFORML ……好像有人在偷窥
+	PRINTFORML 注意到的时候那家伙已经逃走了
+	CALL PRINT_ADD_EXP(对象, "露出经验值", 3)
+ENDIF

@@ -1,0 +1,346 @@
+﻿@KOJO_DAILY_K81_TYOUJUUGIGAKU_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K81_TYOUJUUGIGAKU_RATE(对象)
+#DIM 对象
+RETURN 40
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K81_TYOUJUUGIGAKU_DECISION(对象)
+#DIM 对象
+#DIM ミスティア
+ミスティア = NAME_TO_CHARA("ミスティア")
+
+;ミスティアが自军にいないと驮目
+SIF !(CFLAG:ミスティア:所属 == CFLAG:MASTER:所属)
+	RETURN 0
+
+;主人公がミスティアだと驮目
+SIF MASTER == NAME_TO_CHARA("ミスティア")
+	RETURN 0
+
+;对象が女でないとだめ
+SIF !IS_FEMALE(对象)
+	RETURN 0
+
+;主人公と同一势力で捕虏でなく、好感度500以上
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0) && CFLAG:对象:好感度 >= 500
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K81_TYOUJUUGIGAKU_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K81_TYOUJUUGIGAKU(对象)
+#DIM 对象
+#DIM 对象都市
+#DIM ミスティア
+ミスティア = NAME_TO_CHARA("ミスティア")
+
+;自国都市ランダム
+CALL DAILY_EVENT_RAND_CITYSELECT(0)
+对象都市 = RESULT
+SIF 对象都市 < 0
+	RETURN 0
+
+PRINTFORML
+IF KDVAR:对象:响子_鸟兽伎乐 == 0
+	PRINTFORML 「啊，%ANAME(MASTER)%——！今天晚上有安排吗？」
+	;TranslatedMark 「あ、%ANAME(MASTER)%ー！　今日の夕方って予定ある？」
+	PRINTFORMW 工作结束后，%ANAME(对象)%被打了招呼。没有什么特别的计划，有什么事呢？
+	;TranslatedMark 仕事终わりに%ANAME(对象)%が声をかけてきた。特に予定は无いが、何だろう？
+	PRINTFORML 「那就太好了。其实呢？我和米斯蒂亚一起组成了乐队。名字叫"鸟兽伎乐"」
+	;TranslatedMark 「ならちょうど良かった。实はね？　わたし、ミスティアと一绪にバンド组んでるの。『鸟兽伎乐』って言うんだけど」
+	PRINTFORMW 「然后呢？今天正好要开演唱会！如果可以的话来看看吧！」
+	;TranslatedMark 「それでね？　今日ちょうどライブやるの！　もし良かったら见に来てちょうだい！」
+	PRINTFORML %ANAME(对象)%带着明朗的笑容开心地说道。如果被用这样的笑容邀请的话，拒绝大概是不可能的吧
+	;TranslatedMark 朗らかな笑颜で嬉しそうに话す%ANAME(对象)%。こんな笑颜で诱われたら、断るのも惮られるというものだ
+	PRINTFORMW 反正也没有事情。就去看看%ANAME(对象)%的演唱会吧
+	;TranslatedMark どうせ予定は无い。%ANAME(对象)%のライブを见に行ってみよう
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORMW ・
+	;SHOW_IMAGE ai_k81_e2_1
+	CALL SHOW_IMAGE("ai_k81_e2_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW ……鸟兽伎乐的演唱会盛况空前
+	;TranslatedMark ……鸟兽伎乐のライブは盛况だった
+	PRINTFORML 两人的身体被与平时不同的黑色基调的稍短的衣装包裹着，伴随着巨大的爆音，呐喊着意味深长的歌词…
+	;TranslatedMark 二人とも、普段と违う黑を基调としたやや丈の短い衣装に身を包み、凄まじい爆音に乘って意味深な歌词が叫ばれる…
+	PRINTFORMW 与普莉兹姆利巴幻乐团演奏的完善的音乐不同，是一种向年轻人发泄不满和热情的狂野之物
+	;TranslatedMark プリズムリバー幻乐团の完成された音乐とは一味违う、若者の不满や热意をぶちまけたようなワイルドな物だった
+	PRINTFORMW 「啊！%ANAME(MASTER)%，你来了啊！我们的演唱会怎么样？」
+	;TranslatedMark 「あ！　%ANAME(MASTER)%、来てくれてたんだね！　わたし达のライブ、どうだったかな？」
+ELSE
+	PRINTFORML 「啊，%ANAME(MASTER)%！正好」
+	;TranslatedMark 「あ、%ANAME(MASTER)%ー！　ちょうど良かった」
+	PRINTFORMW 「我们今天也要开演唱会！如果可以的话，请再来看看吧！」
+	;TranslatedMark 「わたし达、今日もライブやるの！　もし良かったら、また见に来てちょうだい！」
+	PRINTFORML %ANAME(对象)%依然用开心的笑容邀请道。如果被用这样的笑容邀请的话，拒绝大概是不可能的吧
+	;TranslatedMark 相变わらず嬉しそうな笑颜で话す%ANAME(对象)%。この笑颜で诱われたら、断るのも惮られるというものだ
+	PRINTFORMW 反正也没有事情。再去看看%ANAME(对象)%的演唱会吧
+	;TranslatedMark どうせ予定も无いし。また%ANAME(对象)%のライブを见に行ってみよう
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORMW ・
+	;SHOW_IMAGE ai_k81_e2_1
+	CALL SHOW_IMAGE("ai_k81_e2_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW ……今天鸟兽伎乐的演唱会也很热闹
+	;TranslatedMark ……今日も鸟兽伎乐のライブは盛况だった
+	PRINTFORML 大概是因为年轻人的共鸣吧，会场今天也充满了狂热的气氛
+	;TranslatedMark 若者たちの共感を集めているのか、会场は今日も热狂に包まれていた
+	FONTSTYLE 1
+	SELECTCASE RAND:12
+		CASE 0
+			CALL COLOR_PRINTL("要らないッ、何もッ！　舍ててしまおうッ！！", 0x088A08)
+			FONTSTYLE 0
+			PRINTFORMW %ANAME(对象)%把断舍离唱成了摇滚…
+			;TranslatedMark %ANAME(对象)%は断舍离をロックに歌い上げている…
+		CASE 1
+			CALL COLOR_PRINTL("必杀のーッ、技が讨つのは我が身なのーかーとーッ！！", 0x088A08)
+			FONTSTYLE 0
+			PRINTFORMW %ANAME(对象)%唱出了自己弹幕游戏时的失败经历…
+			;TranslatedMark %ANAME(对象)%は跳ね返ってきた自分の弹幕に当たった失败谈を歌い上げている…
+		CASE 2
+			CALL COLOR_PRINTL("无意味に见えた物に贵方も私もッ、守られていたり、知らずに爱されているのッ！！", 0x088A08)
+			FONTSTYLE 0
+			PRINTFORMW %ANAME(对象)%唱出了彼此间意想不到的羁绊的重要性…
+			;TranslatedMark %ANAME(对象)%は谁かとの思いがけない绊の大切さを说いている…
+		CASE 3
+			CALL COLOR_PRINTL("出会ったことをーッ、悔やみたくなるーくらいに疲れてーるよッ！！", 0x088A08)
+			FONTSTYLE 0
+			PRINTFORMW %ANAME(对象)%拼命歌唱着在寺庙修行的艰辛…
+			;TranslatedMark %ANAME(对象)%はお寺での修行のハードさを必死に歌い上げている…
+		CASE 4
+			CALL COLOR_PRINTL("君の声と、私の声がッ、重なり合えばきっと行けるッ！！", 0x088A08)
+			FONTSTYLE 0
+			PRINTFORMW %ANAME(对象)%用身体表现了唱歌的快乐…
+			;TranslatedMark %ANAME(对象)%は歌うことの乐しさを身体いっばいに表现している…
+		CASE 5
+			CALL COLOR_PRINTL("たった一度与えられたーッ、命は好机だーからッ！！", 0x088A08)
+			FONTSTYLE 0
+			PRINTFORMW %ANAME(对象)%热情歌唱着要抓紧无法挽回的机会…
+			;TranslatedMark %ANAME(对象)%は数少ないチャンスを逃してはならないと热唱している…
+		CASE 6
+			CALL COLOR_PRINTL("谁もがこの乡の明日を梦见るからーッ、我武者罗なっ、その泪とこの勇气あふれ出すーッ！！", 0x088A08)
+			FONTSTYLE 0
+			PRINTFORMW %ANAME(对象)%热情歌唱着对和平的祈祷…
+			;TranslatedMark %ANAME(对象)%は平和への祈りを热く歌い上げている…
+		CASE 7
+			CALL COLOR_PRINTL("马鹿生存者ッ、生きのこれこれ马鹿生存者ッ、ベイベーッ！　ワタシイズムで马鹿生存者ーッ！！", 0x088A08)
+			FONTSTYLE 0
+			PRINTFORMW %ANAME(对象)%唱着表达有时像个傻瓜一样享乐也是很重要的这件事…
+			;TranslatedMark %ANAME(对象)%は、时には马鹿になってハジケることも大切だということを歌い上げている…
+		CASE 8
+			CALL COLOR_PRINTL("怖くはなーいッ、はずなのに震えーてーるッ、光る未来を抱きしめてくれ仏僧ッ！！", 0x088A08)
+			FONTSTYLE 0
+			PRINTFORMW %ANAME(对象)%用轻快痛快的曲调唱出了即使在痛苦与迷茫也要继续前行
+			;TranslatedMark %ANAME(对象)%は迷い苦しみながらも前に进む大切さを、轻快痛快な曲调で歌い上げている…
+		CASE 9
+			CALL COLOR_PRINTL("キミがッ、望むならッ、仏は强くッ、应えてくーれーるのだッ！！", 0x088A08)
+			FONTSTYLE 0
+			PRINTFORMW %ANAME(对象)%充满热情地用歌唱表达着与其一个人痛苦地烦恼,不如先寻求他人的帮助和支持的想法...
+			;TranslatedMark %ANAME(对象)%は一人で思い悩むよりまず谁かに赖って欲しいという思いを歌词に乘せて热唱している…
+		CASE 10
+			CALL COLOR_PRINTL("ハーウェーツーザッ、デージャゾーッ、ラーイーツー、ザッデージャーゾーーッッ！！", 0x088A08)
+			FONTSTYLE 0
+			PRINTFORMW %ANAME(对象)%充满热情地歌唱着由外来语填词的非常难懂的歌曲,就像是随心所欲地吟唱着不太熟悉的经文.....
+			;TranslatedMark %ANAME(对象)%は外来语のような歌词を、势いのままうろ觉えのお经のように热唱している…
+		CASE 11
+			CALL COLOR_PRINTL("ばーくはつだーッ、ばーくはつだーッ、ばーくはつだーッ、げいじゅつだーーッッ！！", 0x088A08)
+			FONTSTYLE 0
+			PRINTFORMW %ANAME(对象)%毫无保留地将歌者的情感喷涌而出...
+			;TranslatedMark %ANAME(对象)%はアーティストとしての情念を冲动のまま、吐き出すように表现している…
+	ENDSELECT
+	PRINTFORML ・
+	PRINTFORMW ・
+	PRINTFORMW 「啊！%ANAME(MASTER)%，你来了啊！今天的演唱会怎么样？」
+	;TranslatedMark 「あ！　%ANAME(MASTER)%、来てくれてたんだね！　今日のライブはどうだったかな？」
+ENDIF
+CALL ASK_YN("呀，太棒了！太感动了！！", "现在的我无法理解（翻译并感）")
+;TranslatedMark "いやーすごかった！　感动した！", "今の仆には理解できない"
+IF RESULT == 0
+	PRINTFORML 爆音带来的震动和高信息量的歌词结合，真是场非常有感情的演唱会！
+	;TranslatedMark 爆音が与える振动とメッセージ性の高い歌词が合わさって、实にエモいライブだった！
+	PRINTFORMW %ANAME(MASTER)%向%ANAME(对象)%传达了非常好的感想
+	;TranslatedMark %ANAME(MASTER)%は%ANAME(对象)%に、とても良かったという感想を传えた
+	PRINTFORML 「果然是这样！？诶嘿嘿嘿♪被%ANAME(MASTER)%这么一说，好像得到了点自信呢♪」
+	;TranslatedMark 「やっぱりそう！？　えへへへー♪　%ANAME(MASTER)%に言われると、何だか自信ついちゃうなー♪」
+	;响子が淫乱取得济みで主人公がペニス持ち
+	IF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_淫乱) && HAS_PENIS(MASTER)
+		PRINTFORMW %ANAME(对象)%抱住了%ANAME(MASTER)%，将微微出汗的大腿压了过来
+		;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%に抱きつきながら、ほのかに汗ばんだ太ももを押し付ける
+		;SHOW_IMAGE ai_k81_e2_3
+		CALL SHOW_IMAGE("ai_k81_e2_3", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORML 和平时不一样，身体被略短的黑色服装包裹住的%ANAME(对象)%，比平时更加散发着女人的魅力
+		;TranslatedMark 普段と违う、丈の短い黑の衣装に身を包んだ%ANAME(对象)%は、いつもより女を感じさせた
+		PRINTFORML 「是LIVE之后的原因吗……总觉得身体有点发热呢…♥ %ANAME(MASTER)%，今后能和我交往吗？」
+		;TranslatedMark 「ライブの后だからかな。何だか身体が火照っちゃった…♥　%ANAME(MASTER)%、これから付き合ってくれる？」
+		PRINTFORMW 她看上去着期待和%ANAME(MASTER)%的行为，双眼中闪烁着的情欲的灯火
+		;TranslatedMark その瞳には%ANAME(MASTER)%との行为を期待する情欲の灯が灯っていた
+		PRINTL
+		;ミスティアとも恳ろな场合
+		IF TALENT:ミスティア:恋慕 && TALENT:ミスティア:合意
+			CALL COLOR_PRINTL("啊！等下啊响子！一个人这样好狡猾啊！", 0xF781F3)
+			;TranslatedMark あーっ！　ちょっと响子！　一人だけズルイわよーっ！
+			PRINTFORMW 一边这样说着，作为响子的搭档的米斯蒂亚也紧紧抱住了%ANAME(MASTER)%，就像是要把她那灼热的嫩肉压在身上似的。
+			;TranslatedMark そう言いながら、响子の相方であるミスティアもまた、火照った柔肉を押し付けるように%ANAME(MASTER)%に抱きついてきた
+			;SHOW_IMAGE ai_k81_e2_4
+			CALL SHOW_IMAGE("ai_k81_e2_4", 3200, "left")
+			;SHOW_IMAGE_END
+			CALL COLOR_PRINTL("我在演唱会之后也很兴奋呢。…不要把同伴排除在外呀？", 0xF781F3)
+			;TranslatedMark 私だってライブの后で兴奋してるんだもん。…仲间外れはイヤよ？
+			PRINTFORMW 与身高不相称的柔软的肉体和火辣辣的炽热，煽动了%ANAME(MASTER)%的情欲
+			;TranslatedMark 背丈に似合わぬむっちりとした肉体の柔らかさと火照りの热が、%ANAME(MASTER)%の%ANAME(MASTER)%の劣情を煽っていく
+			PRINTFORML 「嘿嘿，是啊…。喂，%ANAME(MASTER)%。干脆三个人一起做些舒服的事吧…♥」
+			;TranslatedMark 「えへへ、そうだね…。ねえ、%ANAME(MASTER)%。どうせなら三人一绪に、イイコトしよ…♥」
+			PRINTFORML 两个人虽然看起来体格小却能让人感受到雌性的美丽。%ANAME(MASTER)%一边咽着唾沫一边将两个人紧紧抱住…
+			;TranslatedMark 二人の视线は体格は小さくても立派に牝を感じさせるモノだった。%ANAME(MASTER)%は生唾を饮み込みつつ二人を抱き寄せる…
+			CALL COLOR_PRINT("呼呼呼、就是应该这样♪", 0xF781F3)
+			;TranslatedMark うふふー、そうこなくっちゃね♪
+			CALL COLOR_PRINTL(@"只献给%ANAME(MASTER)%的演唱会♥，尽情享受吧♥",  0x088A08)
+			;TranslatedMark %ANAME(MASTER)%にだけのライブ、乐しんでね♥
+			PRINTFORMW 那天晚上…三个人一起尽情燃烧了自己的欲望
+			;TranslatedMark その夜…、三人ともども大いに燃え上がった
+			CALL FUCK(对象, "Ｖ, 奉仕, 性交, 欲望, 性技, Ｖ性交", "膣内射精, 处女丧失", GET_ID(MASTER), "", ANAME(MASTER), "", "和奸")
+			CALL FUCK(ミスティア, "Ｖ, 奉仕, 性交, 欲望, 性技, Ｖ性交", "膣内射精, 处女丧失", GET_ID(MASTER), "", ANAME(MASTER), "", "和奸")
+			CALL FUCK(MASTER, "Ｃ, 射精, 欲望, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(ミスティア)%の膣", "和奸")
+			CALL FUCK(MASTER, "Ｃ, 射精, 欲望, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%の膣", "和奸")
+			CFLAG:对象:好感度 += 300
+			CFLAG:ミスティア:好感度 += 300
+			CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了300", カラー_シアン)
+			;TranslatedMark %ANAME(对象)%の好感度が300上がった
+			CALL COLOR_PRINTL(@"%ANAME(ミスティア)%的好感度上升了300", カラー_シアン)
+			;TranslatedMark %ANAME(ミスティア)%の好感度が300上がった
+		;そうでない场合
+		ELSE
+			PRINTFORML …被那样的色情的目光注视的话，也没有办法的吧。%ANAME(MASTER)%抱住了%ANAME(对象)%…
+			;TranslatedMark …そんなエロい目を向けられては仕方ない。%ANAME(MASTER)%は%ANAME(对象)%を抱き寄せる…
+			PRINTFORMW ……面对这样色情的目光也是没办法的。%ANAME(MASTER)%抱着%ANAME(对象)%…
+			;TranslatedMark その夜…、二人は大いに燃え上がった
+			CALL FUCK(对象, "Ｖ, 奉仕, 性交, 欲望, 性技, Ｖ性交", "膣内射精, 处女丧失", GET_ID(MASTER), "", ANAME(MASTER), "", "和奸")
+			CALL FUCK(MASTER, "Ｃ, 射精, 欲望, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%の膣", "和奸")
+			CFLAG:对象:好感度 += 300
+			CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了300", カラー_シアン)
+			;TranslatedMark %ANAME(对象)%の好感度が300上がった
+		ENDIF
+	ELSE
+		PRINTFORMW %ANAME(对象)%带着一如既往明亮的笑颜，看向了%ANAME(MASTER)%
+		;TranslatedMark %ANAME(对象)%はいつもの朗らかな笑颜を%ANAME(MASTER)%に向ける
+		PRINTFORMW LIVE中可靠的样子虽然也很棒，但%ANAME(对象)%果然还是适合这样的笑容
+		;TranslatedMark ライブ中の凛々しい样子もいいが、やはり%ANAME(对象)%はこういう笑颜が似合う
+		PRINTFORML 「好——的，%ANAME(MASTER)%也一起参加庆功宴吧！今天我请客哦♪」
+		;TranslatedMark 「よーし、%ANAME(MASTER)%も一绪に打ち上げに行こうよ！　今日は奢っちゃうよ♪」
+		PRINTFORMW 之后，在米斯蒂娅的摊子上享受了庆功宴
+		;TranslatedMark その后、ミスティアの屋台で打ち上げを乐しんだ
+		CFLAG:对象:好感度 += 100
+		CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了100", カラー_シアン)
+		;TranslatedMark %ANAME(对象)%の好感度が100上がった
+	ENDIF
+ELSE
+	PRINTFORML 说实话……完全不明白！现在的自己完全无法理解！
+	;TranslatedMark 正直……さっぱり分かりませんでした！　今の自分には全然！
+	PRINTFORMW %ANAME(MASTER)%向%ANAME(对象)%传达了自己不太明白的感想
+	;TranslatedMark %ANAME(MASTER)%は%ANAME(对象)%に、よく分からなかったという感想を传えた
+	IF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_淫乱) && HAS_PENIS(MASTER)
+		PRINTFORML 「……是吗。对不起，让你感到无聊了吧？」
+		;TranslatedMark 「……そう。退屈させちゃってごめんね？」
+		PRINTFORMW %ANAME(对象)%一边这样说着，一边敞开了胸口的衣服，抱住%ANAME(MASTER)%后，将微微出汗的胸部压了上去
+		;TranslatedMark %ANAME(对象)%はそう言いながら胸元を肌蹴させ、%ANAME(MASTER)%に抱きつき、ほのかに汗ばんだ胸を押し付ける
+		;SHOW_IMAGE ai_k81_e2_3
+		CALL SHOW_IMAGE("ai_k81_e2_3", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORML 和平时不同，身着黑色衣服的%ANAME(对象)%，比平时更能让人感受到女人的魅力
+		;TranslatedMark 普段と违う、黑い衣装に身を包んだ%ANAME(对象)%は、いつもより女を感じさせた
+		PRINTFORML 「那么接下来，就让我给你带来快乐吧…♥」
+		;TranslatedMark 「それじゃあこれから、わたしが乐しませてあげる…♥」
+		PRINTFORMW 她看上去着期待和%ANAME(MASTER)%的行为，双眼中闪烁着的情欲的灯火
+		;TranslatedMark その瞳には%ANAME(MASTER)%との行为を期待する情欲の灯が灯っていた
+		PRINTL
+		;ミスティアとも恳ろな场合
+		IF TALENT:ミスティア:恋慕 && TALENT:ミスティア:合意
+			CALL COLOR_PRINTL("啊！等下啊响子！一个人这样好狡猾啊！", 0xF781F3)
+			;TranslatedMark あーっ！　ちょっと响子！　一人だけズルイわよーっ！
+			PRINTFORMW 一边这样说着，作为响子的搭档的米斯蒂亚也紧紧抱住了%ANAME(MASTER)%，就像是要把她那灼热的嫩肉压在身上似的。
+			;TranslatedMark そう言いながら、响子の相方であるミスティアもまた、火照った柔肉を押し付けるように%ANAME(MASTER)%に抱きついてきた
+			;SHOW_IMAGE ai_k81_e2_4
+			CALL SHOW_IMAGE("ai_k81_e2_4", 3200, "left")
+			;SHOW_IMAGE_END
+			CALL COLOR_PRINTL("要是不开心的话我也有责任。…不要把同伴排除在外呀？", 0xF781F3)
+			;TranslatedMark 乐しくなかったっていうなら私にも责任あるじゃない。…仲间外れは无しよ？
+			PRINTFORMW 与身高不相称的柔软的肉体和火辣辣的炽热，煽动了%ANAME(MASTER)%的情欲
+			;TranslatedMark 背丈に似合わぬむっちりとした肉体の柔らかさと火照りの热が、%ANAME(MASTER)%の%ANAME(MASTER)%の劣情を煽っていく
+			PRINTFORML 「嘿嘿…是啊。%ANAME(MASTER)%。现在开始和我们一起做舒服的事吧…♥」
+			;TranslatedMark 「えへへ…そうだね。ねえ%ANAME(MASTER)%。これから私たちと一绪に、乐しいコト…しよ♥」
+			PRINTFORML 两个人虽然看起来体格小却能让人感受到雌性的美丽。%ANAME(MASTER)%一边咽着唾沫一边将两个人紧紧抱住…
+			;TranslatedMark 二人の视线は体格は小さくても立派に牝を感じさせるモノだった。%ANAME(MASTER)%は生唾を饮み込みつつ二人を抱き寄せる…
+			CALL COLOR_PRINT("呼呼呼、就是应该这样♪", 0xF781F3)
+			;TranslatedMark うふふー、そうこなくっちゃね♪
+			CALL COLOR_PRINTL("只献给%ANAME(MASTER)%的演唱会♥，尽情享受吧♥",  0x088A08)
+			;TranslatedMark たっぷり乐しませてあげるからねー♥
+			PRINTFORMW 那天晚上…三个人一起尽情燃烧了自己的欲望
+			;TranslatedMark その夜…、三人ともども大いに燃え上がった
+			CALL FUCK(对象, "Ｖ, 奉仕, 性交, 欲望, 性技, Ｖ性交", "膣内射精, 处女丧失", GET_ID(MASTER), "", ANAME(MASTER), "", "和奸")
+			CALL FUCK(ミスティア, "Ｖ, 奉仕, 性交, 欲望, 性技, Ｖ性交", "膣内射精, 处女丧失", GET_ID(MASTER), "", ANAME(MASTER), "", "和奸")
+			CALL FUCK(MASTER, "Ｃ, 射精, 欲望, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(ミスティア)%の膣", "和奸")
+			CALL FUCK(MASTER, "Ｃ, 射精, 欲望, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%の膣", "和奸")
+			CFLAG:对象:好感度 += 300
+			CFLAG:ミスティア:好感度 += 300
+			CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了300", カラー_シアン)
+			;TranslatedMark %ANAME(对象)%の好感度が300上がった
+			CALL COLOR_PRINTL(@"%ANAME(ミスティア)%的好感度上升了300", カラー_シアン)
+			;TranslatedMark %ANAME(ミスティア)%の好感度が300上がった
+		;そうでない场合
+		ELSE
+			PRINTFORML …被那样色情的目光注视着，自然没有拒绝的道理。%ANAME(MASTER)%把身体交给了%ANAME(对象)%…
+			;TranslatedMark …そんなエロい目を向けられて、断れるわけが无い。%ANAME(MASTER)%は%ANAME(对象)%に身を任せた…
+			PRINTFORMW ……面对这样色情的目光也是没办法的。%ANAME(MASTER)%抱着%ANAME(对象)%…
+			;TranslatedMark その夜…、二人は大いに燃え上がった
+			CALL FUCK(对象, "Ｖ, 奉仕, 性交, 欲望, 性技, Ｖ性交", "膣内射精, 处女丧失", GET_ID(MASTER), "", ANAME(MASTER), "", "和奸")
+			CALL FUCK(MASTER, "Ｃ, 射精, 欲望, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%の膣", "和奸")
+			CFLAG:对象:好感度 += 300
+			CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了300", カラー_シアン)
+			;TranslatedMark %ANAME(对象)%の好感度が300上がった
+		ENDIF
+	ELSE
+		PRINTFORML 「……是吗」
+		;TranslatedMark 「……そう」
+		PRINTFORMW 于是%ANAME(对象)%把手搭在%ANAME(MASTER)%的肩上
+		;TranslatedMark すると%ANAME(对象)%は%ANAME(MASTER)%の肩に手を置き
+		PRINTFORML 「没关系！总有一天就连%ANAME(MASTER)%也会…理解的明天会到来的！」
+		;TranslatedMark 「大丈夫！　いつか%ANAME(MASTER)%にも…、分かる明日が来るよ！」
+		PRINTFORMW 被带着异常灿烂的笑容的%ANAME(对象)%，用高高在上的目光安慰着……
+		;TranslatedMark すごく良い笑颜の%ANAME(对象)%に、上から目线で慰められた……
+		CFLAG:对象:好感度 += 30
+		CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了30", カラー_シアン)
+		;TranslatedMark %ANAME(对象)%の好感度が30上がった
+	ENDIF
+ENDIF
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORML ・
+CALL COLOR_PRINTW(@"鸟兽伎乐举办LIVE的%CITY_NAME:对象都市%好像变得繁荣一点了", カラー_注意)
+;TranslatedMark 鸟兽伎乐がライブを行った%CITY_NAME:对象都市%の景气が少し良くなったようだ
+CALL MODIFY_CITY_ECONOMY(对象都市, RAND(5000, 10000))
+KDVAR:对象:响子_鸟兽伎乐 = 1
+
+RETURN 1

@@ -1,0 +1,122 @@
+﻿@KOJO_DAILY_K148_LICK_IT_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K148_LICK_IT_RATE(对象)
+#DIM 对象
+RETURN 50
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K148_LICK_IT_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:隐岐奈_秘唇マターラ
+	RETURN 0
+
+SIF IS_LOVER(对象) || IS_SLAVE(对象) || TALENT:对象:合意
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K148_LICK_IT_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K148_LICK_IT(对象)
+#DIM 对象
+
+PRINTFORMW 「什么啊、已经来了吗？」
+PRINTFORML 被叫到%ANAME(对象)%的房间了
+;SHOW_IMAGE ai_k148_e3_1
+CALL SHOW_IMAGE("ai_k148_e3_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 正当疑问到底有什么事的时候、却看到%ANAME(对象)%的裸体
+PRINTFORML 就像完全不在意自己现在是全裸一样、堂堂正正地坐在椅子上
+PRINTFORMW 「怎么了？　快点进来吧」
+PRINTFORML 被催促后、%ANAME(MASTER)%说一声打扰了然后进入房间
+PRINTFORML 忍不住将视线移到乳房及两腿之间……
+PRINTFORMW 「就那么在意吗？　哈哈、这也是呢」
+PRINTFORMW 「那么、其实我呢、最近很无聊」
+PRINTFORMW 「虽然可以叫那两人、但也有点厌倦了……」
+PRINTFORMW 「就是这样、来吧」
+PRINTFORML 来吧、%ANAME(对象)%这样说着的同时、慢慢地张开双腿
+PRINTFORMW 「怎么了？　不要客气、要怎么做呢」
+PRINTFORMW 「舐吧。像狗一样。你很喜欢对吧？　我的身体」
+PRINTFORMW 「来吧、过来这边……」
+PRINTFORML ……的确、%ANAME(对象)%的身体充满魅力
+PRINTFORMW 而且、有种不应该反抗%ANAME(对象)%的感觉
+PRINTFORMW 但是、就这样进行性行为真的没问题吗……？
+
+CALL ASK_YN("舐", "保持冷静")
+
+IF RESULT == 1
+	PRINTFORMW 「呵……？　居然会抗拒吗」
+	PRINTFORMW 「你跟那两人不同、对洗脑之类的会有抵抗啊」
+	PRINTFORML 不可以做这种事……
+	PRINTFORMW 这样回答后、%ANAME(对象)%露出恶人般的笑容
+	PRINTFORMW 看来%ANAME(对象)%用了什么法术之类了
+	PRINTFORMW 大概已经解除了吧、刚才那种不能反抗的观念已经消失了
+	PRINTFORMW 「我钟意你了」
+	PRINTFORMW 「什么时候能够成为我的东西呢……今天可以了。让我看到那么有趣的东西、已经足够了」
+	PRINTFORMW 「已经没有事了。回去吧」
+	PRINTFORMW 一虽然纯粹是单方面的对话、但好像被%ANAME(对象)%钟意上了
+	PRINTFORMW %ANAME(MASTER)%感到无法释然、然后带着这份心情离开房间了……
+	CALL COLOR_PRINTW(@"得到了%ANAME(对象)%的青睐", カラー_注意)
+	;TranslatedMark %ANAME(对象)%に气に入られました
+	TALENT:对象:チョロイン = 1
+	KDVAR:对象:隐岐奈_秘唇マターラ = 1
+	RETURN 1
+ENDIF
+
+PRINTFORML %ANAME(对象)%的身体充满魅力……令%ANAME(MASTER)%无法忍耐……
+PRINTFORML 必须要服从……必须听从她的话……
+PRINTFORML 服从脑袋中响起的声音、%ANAME(对象)%跪下了
+PRINTFORMW 然后、%ANAME(MASTER)%亲吻了\@ HAS_PENIS(对象) ? 勃起的阴茎 # 已经湿了的小穴 \@
+CALL KISS_COMMON(MASTER, @"%ANAME(对象)%の\@ HAS_PENIS(对象) ? 肉棒 # 秘唇 \@")
+PRINTFORMW 「啊哈……没错、这样就好」
+PRINTFORMW 「我喜欢老实的孩子……嗯」
+PRINTFORML 正当下面忘我地奉仕时， 上面也开始发出声音
+PRINTFORMW 就这样、充满喜悦的内心得到了满足
+PRINTFORMW 「既然如此上手就奖赏一下你……将衣服脱掉吧」
+PRINTFORML 深陷于%ANAME(对象)%术式之中的%ANAME(MASTER)%、完全没办法反抗
+PRINTFORMW %ANAME(MASTER)%听到后乖乖地将衣服脱掉了
+PRINTFORMW 「不错的身体。虽然那两人也不差、那么我们快活一下吧？」
+PRINTFORMW 「来、将身体交给我……」
+PRINTFORML 然后被推倒在床上、就这样接受了%ANAME(对象)%
+PRINTFORML 轻吻着这副充满期待的身体
+PRINTFORMW %ANAME(MASTER)%就这样、将身体交给%ANAME(对象)%了……
+
+;全员の调教参加フラグをクリア
+CVARSET CFLAG, 6, 0
+CFLAG:对象:调教参加フラグ = 1
+CFLAG:对象:好感度 += 200
+CFLAG:对象:支配度 += 500
+CFLAG:对象:强制友好化 = 1
+TALENT:对象:合意 = 1
+BASE:对象:体力 = MAXBASE:对象:体力
+BASE:对象:气力 = MAXBASE:对象:气力
+;强制逆调教フラグをオン
+TRAIN_PLACE = %ANAME(对象)%的房间
+FLAG:ターンエンド调教 = 2
+;それ以降のデイリーイベント发生を溃す
+DAILY_CANCEL = 1
+;フラグ
+KDVAR:对象:隐岐奈_秘唇マターラ = 1
+RETURN 1

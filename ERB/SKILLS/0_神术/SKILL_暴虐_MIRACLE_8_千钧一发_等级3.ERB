@@ -1,0 +1,193 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_0_MIRACLE_8_EXIST
+RETURN 1
+@SKILL_0_MIRACLE_8_NAME
+RESULTS = 千钧一发
+;レベルは1-5まで
+@SKILL_0_MIRACLE_8_LEVEL
+RETURN 2
+@SKILL_0_MIRACLE_8_FROMWHO
+;0或不存在=通用 1=0 2=诡术 3=腐朽 4=色欲
+RETURN 1
+@SKILL_0_MIRACLE_8_SELFLEARN(对象)
+;返回自学优先度
+;不允许自学的技能直接返回0或不添加本函数,基础技能的升级版技能也同上
+#DIM 对象
+#DIM 优先度
+#DIM 技能ID = 8
+#DIM 上任
+优先度 = 0
+;信仰等级要求
+CALLFORM SKILL_0_MIRACLE_{技能ID}_LEVEL
+SIF ABL:对象:信仰 < FAITH_LEVEL:RESULT
+	RETURN 0
+;神术等级加成,一般认为越高越强
+优先度 += RESULT * 20
+;已有技能联动
+;SIF FIND_GENERAL_SKILL(对象,"技能名")
+;角色属性
+SIF ABL:对象:武斗 >= 70
+	优先度+= 50
+SIF ABL:对象:武斗 <= 30
+	优先度-= 50
+SIF ABL:对象:防卫 >= 70
+	优先度+= 50
+SIF ABL:对象:防卫 <= 30
+	优先度-= 50
+;角色是否主公
+;SIF 对象 == GET_COUNTRY_BOSS(CFLAG:对象:1)
+;领土数量
+;SIF GET_OWN_CITY(CFLAG:对象:1) <= 3
+;就任情况
+上任 = 0
+IF CFLAG:对象:所属 != 0
+	FOR LOCAL:0, 0, MAX_COUNTRY
+		IF IS_COUNTRY(LOCAL:0)
+			FOR LOCAL:1, 0, MAX_UNIT
+				IF UNIT_COMMANDER:(LOCAL:0):(LOCAL:1) != 0
+					FOR LOCAL:2, 0, MAX_UNIT_COMMANDER
+						IF GET_UNIT_COMMANDER(LOCAL:0, LOCAL:1, LOCAL:2) == 对象
+							;对象 = 势力LOCAL:0的部队LOCAL:1的第LOCAL:2将领
+							上任 = 1
+							SIF GET_UNIT_COMMANDER(LOCAL:0, LOCAL:1, 1) == 0
+								;独自一人领军的情况
+								优先度 += 300
+						ENDIF
+					NEXT
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+ENDIF
+SIF !上任
+	优先度 -= 100
+;势力方针/倾向
+IF CFLAG:对象:所属 == CFLAG:MASTER:所属 ;暂时无用
+	SELECTCASE COUNTRY_POLICY:(CFLAG:对象:所属)
+		CASE 政策_经济
+			优先度 -= 20
+		CASE 政策_征兵
+			优先度 += 20
+		CASE 政策_防卫
+			优先度 -= 20
+		CASEELSE ;政策未定
+	ENDSELECT
+ELSE
+	SELECTCASE COUNTRY_AI_TYPE:(CFLAG:对象:所属)
+		CASE AI_通常
+		CASE AI_好战
+			优先度 += 20
+		CASE AI_防卫
+			优先度 += 10
+		CASE AI_外交
+			优先度 -= 20
+		CASE AI_内政
+			优先度 -= 20
+		CASE AI_蛮行
+			优先度 += 30
+		CASE AI_ホフゴブリン
+	ENDSELECT
+ENDIF
+;角色成长型
+SELECTCASE TALENT:对象:300
+	CASE 0 ;万能 武防知政
+		优先度 += 20
+	CASE 1 ;知将 武防知
+		优先度 += 30
+	CASE 2 ;学士 政治 知略
+		优先度 -= 30
+	CASE 3 ;两道 武防政
+		优先度 += 30
+	CASE 4 ; 武官 武防
+		优先度 += 50
+	CASE 5 ;军师 知略
+		优先度 -= 30
+	CASE 6 ;文官 政治
+		优先度 -= 50
+	CASE 7 ;芸能 歌唱
+		优先度 -= 30
+	CASE 8 ;料理
+		优先度 -= 30
+	CASE 9 ;天才
+ENDSELECT
+RETURN MAX(优先度,0)
+;对象选择
+@SKILL_0_MIRACLE_8_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+;我方部队对象
+COMBAT_SKILL_TARGET = 发动番号
+RETURN 1
+;发动判定
+@SKILL_0_MIRACLE_8_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+@SKILL_0_MIRACLE_8_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 总人数
+#DIM 差值
+对象侧 = !发动侧
+; 双方部队场上总人数
+总人数 = BATTLE_COMMANDER_NUM:发动侧 + BATTLE_COMMANDER_NUM:对象侧
+; 总人数少于7人时，每少1人，发动者自身知略上升10%
+IF 总人数 < 7
+	差值 = 7 - 总人数
+	BATTLE_知略パワー:发动侧:COMBAT_SKILL_TARGET = BATTLE_知略パワー:发动侧:COMBAT_SKILL_TARGET * (100 + 差值 * 10) / 100
+	; 使用全角 ％ 避免 Era 引擎解析报错
+	PRINTFORML %ANAME(发动者)%看破了敌我阵形的空隙，知略上升了{差值 * 10}％！
+ENDIF
+; 总人数少于5人（即比满员少2人以上）时，我方必定发动计策
+; 若对方也已经强制计策，则双方同时触发，强制效果无效
+IF 总人数 < MAX_UNIT_COMMANDER * 2 - 1
+	IF BATTLE_FORCE_SCHEME != -1 && BATTLE_FORCE_SCHEME != 发动侧
+		BATTLE_FORCE_SCHEME = -1
+		PRINTFORML 双方的千军一发相互抵消，计策的强制发动无效了。
+	ELSE
+		BATTLE_FORCE_SCHEME = 发动侧
+		PRINTFORML %ANAME(发动者)%抓住了战机，我方必定发动计策！
+	ENDIF
+ENDIF
+@SKILL_0_MIRACLE_8_EXPLANATION
+RESULTS = 技能发动时，自身知略中幅上升，场上若少于5人，则我方必定发动计策，双方同时发动计策则抵消。
+@SKILL_0_MIRACLE_8_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1000

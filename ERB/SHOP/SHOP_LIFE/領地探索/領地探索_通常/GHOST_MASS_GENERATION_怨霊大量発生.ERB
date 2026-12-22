@@ -1,0 +1,34 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_GHOST_MASS_GENERATION_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_GHOST_MASS_GENERATION_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_GHOST_MASS_GENERATION(对象)
+#DIM 对象
+#DIM 对象都市
+
+CALL DAILY_EVENT_RAND_CITYSELECT(!IS_COUNTRY(CFLAG:对象:所属))
+对象都市 = RESULT
+PRINTFORML %CITY_NAME:对象都市%出现了大量怨灵
+PRINTFORML 虽然没有危害但是让居民十分不安、一部分变成了暴徒
+PRINTFORMW 虽然很快就镇压了、但是混乱还是对街道造成了损失
+LOCAL = MIN(CITY_GUARD:对象都市, 10)
+CITY_GUARD:对象都市 -= LOCAL
+CALL ICPRINT(@"%CITY_NAME:对象都市%的防卫率减少了<{LOCAL}>、变成了<{CITY_GUARD:对象都市}>", "W", カラー_注意)
+RETURN 1
+
+
+RETURN 1

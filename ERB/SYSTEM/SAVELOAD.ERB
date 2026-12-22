@@ -1,0 +1,627 @@
+﻿;-------------------------------------------------
+;データのセーブ
+;-------------------------------------------------
+@SAVE_GAME()
+#DIM FIRST_LINE
+#DIM CONST 最大ページ数 = 10
+#DIM CONST セーブ数 = 20
+#DIM 现在ページ数
+#DIM ロード可能, 200
+#DIMS セーブ名, 200
+#DIM ページ复元济み
+
+IF !ページ复元济み
+	现在ページ数 = SAVELOAD_LASTPAGE
+	ページ复元济み = 1
+ENDIF
+
+IF 现在ページ数 <= 0
+	现在ページ数 = 1
+ELSEIF 现在ページ数 > 最大ページ数
+	现在ページ数 = 最大ページ数
+ENDIF
+
+FOR LOCAL, 0, VARSIZE("ロード可能")
+	CHKDATA LOCAL
+	;CHKDATAは读めるデータのとき0を返す　どうかしてるぜ
+	ロード可能:LOCAL = (RESULT == 0)
+	IF RESULT != 1
+		セーブ名:LOCAL = %RESULTS%
+	ELSE
+		セーブ名:LOCAL = ----
+	ENDIF
+NEXT
+
+FIRST_LINE = LINECOUNT
+
+$SHOW_LOOP
+
+CALL SINGLE_DRAWLINE
+FOR LOCAL, (现在ページ数 - 1) * セーブ数, 现在ページ数 * セーブ数
+	IF ロード可能:LOCAL
+		RESETCOLOR
+	ELSE
+		SETCOLOR カラー_选择不可
+	ENDIF
+	PRINTFORML [{LOCAL, 3, LEFT}] %セーブ名:LOCAL%
+NEXT
+RESETCOLOR
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[前一页]", 9997
+PRINTFORM  Page{现在ページ数}/{最大ページ数} 
+PRINTBUTTON "[下一页]", 9998
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[取消]", 9999
+
+
+INPUT
+
+;セーブ
+IF INRANGE(RESULT, 0, VARSIZE("ロード可能") - 1)
+	LOCAL = RESULT
+	IF ロード可能:LOCAL
+		CALL COLOR_PRINTL(@"{LOCAL}番已经存在了保存数据　要覆盖么？", カラー_注意)
+		CALL ASK_YN
+		IF RESULT == 1
+			CLEARLINE LINECOUNT - FIRST_LINE
+			GOTO SHOW_LOOP
+		ENDIF
+	ENDIF
+	DUMPRAND
+	CALL CREATE_SAVEDATA_NAME_STR()
+	SAVEDATA LOCAL, RESULTS
+	PRINTFORML 保存完毕
+	RETURN 1
+ELSEIF RESULT == 9997
+	现在ページ数 = ROUND_DECREMENT(现在ページ数, 1, 最大ページ数)
+	SAVELOAD_LASTPAGE = 现在ページ数
+	SAVEGLOBAL
+ELSEIF RESULT == 9998
+	现在ページ数 = ROUND_INCREMENT(现在ページ数, 1, 最大ページ数)
+	SAVELOAD_LASTPAGE = 现在ページ数
+	SAVEGLOBAL
+ELSEIF RESULT == 9999
+	RETURN 0
+ENDIF
+
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO SHOW_LOOP
+
+;-------------------------------------------------
+;データのロード
+;-------------------------------------------------
+@LOAD_GAME()
+#DIM FIRST_LINE
+#DIM CONST 最大ページ数 = 10
+#DIM CONST セーブ数 = 20
+#DIM 现在ページ数
+#DIM ロード可能, 200
+#DIMS セーブ名, 200
+#DIM オートセーブロード可能, AUTOSAVE_DOMAIN_NUM
+#DIMS オートセーブ名, AUTOSAVE_DOMAIN_NUM
+#DIM クイックセーブロード可能
+#DIMS クイックセーブ名
+#DIM ページ复元济み
+LOADGLOBAL
+
+IF !ページ复元济み
+	现在ページ数 = SAVELOAD_LASTPAGE
+	ページ复元济み = 1
+ENDIF
+
+IF 现在ページ数 <= 0
+	现在ページ数 = 1
+ELSEIF 现在ページ数 > 最大ページ数
+	现在ページ数 = 最大ページ数
+ENDIF
+
+FOR LOCAL, 0, VARSIZE("ロード可能")
+	CHKDATA LOCAL
+	;CHKDATAは读めるデータのとき0を返す　どうかしてるぜ
+	ロード可能:LOCAL = (RESULT == 0)
+	IF RESULT != 1
+		セーブ名:LOCAL = %RESULTS%
+	ELSE
+		セーブ名:LOCAL = ----
+	ENDIF
+NEXT
+
+FOR LOCAL, 0, AUTOSAVE_DOMAIN_NUM
+	CHKDATA 1000 + LOCAL
+	オートセーブロード可能:LOCAL = (RESULT == 0)
+	IF RESULT != 1
+		オートセーブ名:LOCAL = %RESULTS%
+	ELSE
+		オートセーブ名:LOCAL = ----
+	ENDIF
+NEXT
+
+CHKDATA 9999
+クイックセーブロード可能 = (RESULT == 0)
+IF RESULT != 1
+	クイックセーブ名 = %RESULTS%
+ELSE
+	クイックセーブ名 = ----
+ENDIF
+
+FIRST_LINE = LINECOUNT
+
+$SHOW_LOOP
+
+CALL SINGLE_DRAWLINE
+FOR LOCAL, (现在ページ数 - 1) * セーブ数, 现在ページ数 * セーブ数
+	IF ロード可能:LOCAL
+		RESETCOLOR
+	ELSE
+		SETCOLOR カラー_选择不可
+	ENDIF
+	CALL PRINTBUTTON_EXL(@"[{LOCAL, 3, LEFT}] %セーブ名:LOCAL%", LOCAL, ロード可能:LOCAL)
+NEXT
+RESETCOLOR
+
+CALL COLOR_LINE
+LOCAL = ROUND_DECREMENT(AUTOSAVE_DOMAIN, 0, AUTOSAVE_DOMAIN_NUM - 1)
+LOCAL:1 = LOCAL
+DO
+	IF オートセーブロード可能:LOCAL
+		RESETCOLOR
+	ELSE
+		SETCOLOR カラー_选择不可
+	ENDIF
+	PRINTFORM [{1000 + LOCAL}] %オートセーブ名:LOCAL%
+	IF LOCAL == ROUND_DECREMENT(AUTOSAVE_DOMAIN, 0, AUTOSAVE_DOMAIN_NUM - 1)
+		CALL COLOR_PRINTL("  最新", カラー_注意)
+	ELSE
+		PRINTL
+	ENDIF
+	RESETCOLOR
+	LOCAL = ROUND_DECREMENT(LOCAL, 0, AUTOSAVE_DOMAIN_NUM - 1)
+LOOP LOCAL != LOCAL:1
+
+CALL COLOR_LINE
+SIF !クイックセーブロード可能
+	SETCOLOR カラー_选择不可
+CALL PRINTBUTTON_EXL(@"[9999] %クイックセーブ名%", 9999, クイックセーブロード可能)
+RESETCOLOR
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[前一页]", 10000
+PRINTFORM  Page{现在ページ数}/{最大ページ数} 
+PRINTBUTTON "[下一页]", 10001
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[取消]", 10002
+
+INPUT
+
+;ロード
+IF INRANGE(RESULT, 0, VARSIZE("ロード可能") - 1)
+	LOCAL = RESULT
+	IF !ロード可能:LOCAL
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+	LOADDATA LOCAL
+ELSEIF INRANGE(RESULT, 1000, 1000 + AUTOSAVE_DOMAIN_NUM - 1)
+	LOCAL = RESULT
+	IF !オートセーブロード可能:(LOCAL - 1000)
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+	LOADDATA LOCAL
+ELSEIF RESULT == 9999 && クイックセーブロード可能
+	LOADDATA 9999
+ELSEIF RESULT == 10000
+	现在ページ数 = ROUND_DECREMENT(现在ページ数, 1, 最大ページ数)
+	SAVELOAD_LASTPAGE = 现在ページ数
+	SAVEGLOBAL
+ELSEIF RESULT == 10001
+	现在ページ数 = ROUND_INCREMENT(现在ページ数, 1, 最大ページ数)
+	SAVELOAD_LASTPAGE = 现在ページ数
+	SAVEGLOBAL
+ELSEIF RESULT == 10002
+	RETURN 0
+ENDIF
+
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO SHOW_LOOP
+
+;-------------------------------------------------
+;セーブデータ用の文字列用意
+;-------------------------------------------------
+@CREATE_SAVEDATA_NAME_STR()
+#DIMS データ名
+
+データ名 = %GETTIMES()%
+
+IF FLAG:クリア直后フラグ
+	 データ名 = %データ名% 继承
+	;データ名 = %データ名% 引继ぎ
+ENDIF
+
+データ名 = %データ名% 剧本%SCENARIOID%
+;データ名 = %データ名% シナリオ%SCENARIOID%
+
+IF TIME == 0
+	データ名 = %データ名% 据 残行动:{CALC_SHOP_TIME() - SHOP_TIME}
+ELSE
+	データ名 = %データ名% 战
+ENDIF
+
+
+データ名 = %データ名% {DAY}期
+IF FLAG:观战モード
+	データ名 = %データ名% %"观战", MAX_CHARANAME_LENGTH / 2, LEFT%
+ELSEIF CFLAG:MASTER:所属
+	データ名 = %データ名% %SNAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属)) + "势力", MAX_CHARANAME_LENGTH / 2, LEFT%
+ELSE
+	データ名 = %データ名% %"放浪中", MAX_CHARANAME_LENGTH / 2, LEFT%
+ENDIF
+
+データ名 = %データ名% %SNAME(MASTER), MAX_CHARANAME_LENGTH / 2, LEFT%
+
+IF TIME == 0
+	TRYCCALLFORM SHOP_LIFE_NAME{FLAG:最后に实行したコマンド}
+		データ名 = %データ名% 最终:%RESULTS%
+	CATCH
+	ENDCATCH
+ENDIF
+RESULTS = %データ名%
+
+;-------------------------------------------------
+;オートセーブ时の处理
+;-------------------------------------------------
+@SYSTEM_AUTOSAVE
+DUMPRAND
+CALL CREATE_SAVEDATA_NAME_STR()
+SAVEDATA 1000 + AUTOSAVE_DOMAIN, "自动 " + RESULTS
+AUTOSAVE_DOMAIN = ROUND_INCREMENT(AUTOSAVE_DOMAIN, 0, AUTOSAVE_DOMAIN_NUM - 1)
+SAVEGLOBAL
+
+;-------------------------------------------------
+;クイックセーブ时の处理
+;-------------------------------------------------
+@QUICK_SAVE
+DUMPRAND
+CALL CREATE_SAVEDATA_NAME_STR
+SAVEDATA 9999, "快速 " + RESULTS
+SAVEGLOBAL
+
+@QUICK_LOAD
+LOADDATA 9999
+
+;-------------------------------------------------
+;ロード时の处理(※复数定义可能)
+;-------------------------------------------------
+@EVENTLOAD
+;效果登记表：每次读档重填（通道/登记表不存档）
+;E-EFF-03：编号迁移已删除（账本不再存档，读档后由科技加成同步全量重建）
+CALL 效果_登记初始化
+;个人修正定义表（非存档）：挂载表与账本都在存档里，这里不重算
+CALL 个人修正_初始化
+VARSET 科技加成签名, -1
+
+;セーブデータのアップデート
+CALL UPDATE
+
+;旧档种族/标签兼容（一次性）
+CALL 种族标签兼容()
+
+;マップを准备
+CALL MAPSETUP
+
+;ロード时の初期化处理
+CALL INIT_COMMON
+
+	;科技效果：读档后按等级补建集成层
+		CALL 科技加成同步_全部
+
+IF FLAG:クリア直后フラグ
+	FLAG:クリア直后フラグ = 0
+	CALL PASS_SETTING
+	CALL NEWLOOP(1)
+ENDIF
+
+;E-EFF-03：收掉可能残留的「重建中」标志，避免后续写入落进不存档的重建层
+CALL 效果重建结束
+
+
+;-------------------------------------------------
+;加载周回档数据时的交接处理
+;-------------------------------------------------
+@PASS_SETTING
+#DIM LCOUNT, 2
+#DIM FIRST_LINE
+#DIM MONEY保存
+#DIM ITEMSALES保存, VARSIZE("ITEMSALES")
+#DIM ITEM保存, VARSIZE("ITEM")
+VARSET LOCAL, 0
+
+;有产后角色的情况下，重置状态
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):育儿期间 >= 1
+		;出产后の各种初期化处理
+		CALL RESET_MOTHER_STATE(LOCAL:0, 0)
+	ENDIF
+NEXT
+
+;重置角色的部分信息
+FOR LOCAL:0, 0, CHARANUM
+	CFLAG:(LOCAL:0):所属 = 0
+	CFLAG:(LOCAL:0):捕虏先 = 0
+	CFLAG:(LOCAL:0):捕虏の扱い = 0
+	CFLAG:(LOCAL:0):特殊状态 = 0
+	CFLAG:(LOCAL:0):软禁中 = 0
+	CFLAG:(LOCAL:0):外交要求成功フラグ = 0
+	CFLAG:(LOCAL:0):外交调教カウンタ = 0
+	SIF !GETBIT(TALENT:(LOCAL:0):淫乱系, 素质_淫乱_药物中毒)
+		CFLAG:(LOCAL:0):药物依存 = 0
+	TALENT:(LOCAL:0):空虚 = 0
+	TALENT:(LOCAL:0):崩坏 = 0
+	PALAM:(LOCAL:0):怒主 = 0
+	PALAM:(LOCAL:0):怒外 = 0
+	PALAM:(LOCAL:0):哀主 = 0
+	PALAM:(LOCAL:0):哀外 = 0
+	PALAM:(LOCAL:0):怖主 = 0
+	PALAM:(LOCAL:0):怖外 = 0
+	CFLAG:(LOCAL:0):崩坏 = 0
+	TALENT:(LOCAL:0):日常系 = 0
+	CFLAG:LOCAL:行动济み = 0
+	COOLTIME:LOCAL:0 = 0
+	BASE:(LOCAL:0):精神力 = MAXBASE:(LOCAL:0):精神力
+NEXT
+
+;清除角色间的好感度和敌对度
+FOR LOCAL:0, 0, CHARANUM
+	FOR LOCAL:1, 0, VARSIZE("REL_LIKE")
+		REL_LIKE:(LOCAL:0):(LOCAL:1) = 0
+		REL_HATE:(LOCAL:0):(LOCAL:1) = 0
+	NEXT
+NEXT
+
+;特殊角色的删除但是如果是主人公的话就不会删除（因为继承后会成为问题）
+FOR LOCAL:0, CHARANUM - 1, -1, -1
+	IF IS_SP_CHARA(LOCAL) && LOCAL != MASTER
+		CALL DELETE_CHARA(LOCAL:0)
+	ENDIF
+NEXT
+
+
+CALL SINGLE_DRAWLINE
+PRINTL 读取了引继用数据
+PRINTL 幻想乡掀起了新的风暴
+
+CALL CONFIG_SAVE_EXIST_CHARA()
+
+CALL PASS_RANDOM_CHARA
+
+CALL PASS_CHARA_CHARASELECT()
+FOR LOCAL, 0, CHARANUM
+	SIF LOCAL != NAME_TO_CHARA("あなた")
+		CALL PASS_CHARA(LOCAL)
+NEXT
+CALL SINGLE_DRAWLINE
+PRINTFORMW 角色的引继处理完成
+
+PRINTL 进行道具/资金的引继设定
+PRINTL 要引继道具/资金么？
+PRINTL 引继资金的1/10、最多1000000
+
+;保存しておく
+MONEY保存 = MONEY
+ARRAYCOPY "ITEMSALES", "ITEMSALES保存"
+ARRAYCOPY "ITEM", "ITEM保存"
+
+CALL ASK_YN()
+
+IF RESULT == 1
+	;初期化
+	MONEY = 0
+	VARSET ITEMSALES, 1, 0, 200
+	VARSET ITEMSALES, 0, 200, 300
+	VARSET ITEM, 0
+	REDRAW 1
+ENDIF
+
+MONEY = MIN(MONEY / 10, 1000000)
+
+ITEMSALES:太平要术之书 = 1
+ITEM:太平要术之书 = 0
+ARENA_DONE = 0
+IF ID_TO_CHARA(FLAG:お气に入り指定キャラ) != -1
+	PRINTFORML 指定的最爱角色要初期化么？
+	CALL ASK_YN
+	SIF RESULT == 0
+		FLAG:お气に入り指定キャラ = 0
+ENDIF
+
+
+CALL SINGLE_DRAWLINE
+
+;-------------------------------------------------
+;ランダム・子供キャラの引继ぎ设定
+;LOCAL地狱のRetardedコードだったのでリファクタ。
+;-------------------------------------------------
+@PASS_RANDOM_CHARA
+#DIM 头数
+#DIM 对象
+#DIM 选择キャラID, 10
+;ランダムキャラの人数をカウント
+头数 = 0
+FOR LOCAL:0, 1, CHARANUM
+	SIF (TALENT:对象:カスタムキャラ || IS_RANDOM_CHARA(LOCAL) || IS_CHILD(LOCAL)) && LOCAL:0 != MASTER
+		头数 ++
+NEXT
+
+SIF 头数 <= 0
+	RETURN
+
+;ランダムキャラが存在する场合
+CALL SINGLE_DRAWLINE
+PRINTFORML 可以引继10位随机角色、孩子或是定制角色
+PRINTFORML 请选择要引继的角色
+CALL SINGLE_DRAWLINE
+CALL SELECT_CHARA_LIST_MULTI_ONLY_LOGIC_SLG(VARSIZE("选择キャラID"), "PASS_RANDOM_CHARA", "NONE")
+
+VARSET 选择キャラID
+
+;选择キャラのリストをIDに变更、选择されたキャラの数をカウント
+FOR LOCAL, 0, SELECTED_CHARA_NUM
+	选择キャラID:LOCAL = GET_ID(SELECTED_CHARA:LOCAL)
+NEXT
+
+;选择されていないランダムキャラの削除
+头数 = CHARANUM
+
+FOR LOCAL:0, 0, 头数
+	对象 = 头数 - LOCAL:0 - 1
+	SIF IS_TOHO_CHARA(对象) || 对象 == MASTER
+		CONTINUE
+	IF FINDELEMENT(选择キャラID, GET_ID(对象)) >= 0
+		CFLAG:对象:引き继ぎキャラ = 1
+		CONTINUE
+	ENDIF
+	CALL DELETE_CHARA(对象)
+NEXT
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_PASS_RANDOM_CHARA(对象)
+#DIM 对象
+RETURN 对象 != MASTER && (IS_CHILD(对象) || IS_RANDOM_CHARA(对象) || TALENT:对象:カスタムキャラ)
+
+
+
+;-------------------------------------------------
+;desc  :SLG以外のコンフィグのセーブ
+;param :番号:コンフィグ配列のインデックス
+;-------------------------------------------------
+@CONFIG_SAVE_EXCEPT_SLG(番号)
+#DIM 番号
+FOR LOCAL:0, 0, 1000
+	LOCAL:2 = LOCAL:0 / 50
+	LOCAL:3 = LOCAL:0 % 50
+	LOCAL:4 = LOCAL:0 / 5
+
+	;ＳＬＧパートに关する设定(CONFIG:300からCONFIG:319)を除外
+	SIF !(300 <= LOCAL:0 && LOCAL:0 <= 319)
+		G_CONFIG:番号:(LOCAL:0) = CONFIG:(LOCAL:0)
+
+NEXT
+
+;立绘设置也进同一个设定槽（设置项 = GLOBAL SAVEDATA，见 帕秋莉立绘.ERB @立绘设_设定存）
+CALL 立绘设_设定存(番号)
+
+;グローバル变数を保存
+SAVEGLOBAL
+RETURN
+
+
+
+;-------------------------------------------------
+;desc  :SLG关连のコンフィグのセーブ
+;param :番号:コンフィグ配列のインデックス
+;-------------------------------------------------
+@CONFIG_SAVE_SLG(番号)
+#DIM 番号
+
+FOR LOCAL:0, 300, 320
+	G_CONFIG:番号:(LOCAL:0) = CONFIG:(LOCAL:0)
+NEXT
+
+;グローバル变数を保存
+SAVEGLOBAL
+RETURN
+
+;-------------------------------------------------
+;desc  :SLG关连以外のコンフィグのロード
+;param :番号:コンフィグ配列のインデックス
+;-------------------------------------------------
+@CONFIG_LOAD_EXCEPT_SLG(番号)
+#DIM 番号
+FOR LOCAL:0, 0, 1000
+	LOCAL:2 = LOCAL:0 / 50
+	LOCAL:3 = LOCAL:0 % 50
+	LOCAL:4 = LOCAL:0 / 5
+
+	;ＳＬＧパートに关する设定(CONFIG:300からCONFIG:319)を除外
+	SIF !(300 <= LOCAL:0 && LOCAL:0 <= 319)
+		CONFIG:(LOCAL:0) = G_CONFIG:番号:(LOCAL:0)
+
+NEXT
+
+;立绘设置也从同一个设定槽读回（见 帕秋莉立绘.ERB @立绘设_设定读）
+CALL 立绘设_设定读(番号)
+RETURN
+
+;-------------------------------------------------
+;desc  :SLG关连のコンフィグのロード
+;param :番号:コンフィグ配列のインデックス
+;-------------------------------------------------
+@CONFIG_LOAD_SLG(番号)
+#DIM 番号
+FOR LOCAL, 300, 320
+	CONFIG:(LOCAL:0) = G_CONFIG:番号:(LOCAL:0)
+
+NEXT
+
+
+;-------------------------------------------------
+;DESC  :デイリー・口上デイリーのコンフィグのセーブ
+;ARG   ::
+;-------------------------------------------------
+@CONFIG_SAVE_DAILY(番号)
+#DIM 番号
+
+FOR LOCAL:0, 0, VARSIZE("DAILY_DISABLE")
+	G_DAILY_DISABLE:番号:(LOCAL:0) = DAILY_DISABLE:(LOCAL:0)
+	G_DAILY_DISABLE_NAME:番号:(LOCAL:0) = %DAILY_DISABLE_NAME:(LOCAL:0)%
+NEXT
+
+FOR LOCAL:0, 0, VARSIZE("KOJO_DAILY_DISABLE", 0)
+	FOR LOCAL:1, 0, VARSIZE("KOJO_DAILY_DISABLE", 1)
+		G_KOJO_DAILY_DISABLE:番号:(LOCAL:0):(LOCAL:1)          = KOJO_DAILY_DISABLE:(LOCAL:0):(LOCAL:1)
+		G_KOJO_DAILY_DISABLE_NAME:番号:(LOCAL:0):(LOCAL:1)    '= KOJO_DAILY_DISABLE_NAME:(LOCAL:0):(LOCAL:1)
+	NEXT
+NEXT
+
+G_DAILY_EVENT_COUNT:番号 = DAILY_EVENT_COUNT
+G_KOJO_DAILY_EVENT_ODDS:番号 = KOJO_DAILY_EVENT_ODDS
+G_KOJO_DAILY_EVENT_COUNT:番号 = KOJO_DAILY_EVENT_COUNT
+G_DAILY_EVENT_ODDS:番号 = DAILY_EVENT_ODDS
+
+;グローバル变数を保存
+SAVEGLOBAL
+RETURN
+
+;-------------------------------------------------
+;DESC  :デイリー・口上デイリーのコンフィグのロード
+;ARG   ::
+;-------------------------------------------------
+@CONFIG_LOAD_DAILY(番号)
+#DIM 番号
+
+FOR LOCAL:0, 0, VARSIZE("DAILY_DISABLE")
+	DAILY_DISABLE:(LOCAL:0) = G_DAILY_DISABLE:番号:(LOCAL:0)
+	DAILY_DISABLE_NAME:LOCAL = %G_DAILY_DISABLE_NAME:番号:(LOCAL:0)%
+NEXT
+
+FOR LOCAL:0, 0, VARSIZE("KOJO_DAILY_DISABLE", 0)
+	FOR LOCAL:1, 0, VARSIZE("KOJO_DAILY_DISABLE", 1)
+		KOJO_DAILY_DISABLE:(LOCAL:0):(LOCAL:1)           = G_KOJO_DAILY_DISABLE:番号:(LOCAL:0):(LOCAL:1)
+		KOJO_DAILY_DISABLE_NAME:(LOCAL:0):(LOCAL:1)     '= G_KOJO_DAILY_DISABLE_NAME:番号:(LOCAL:0):(LOCAL:1)
+	NEXT
+NEXT
+
+DAILY_EVENT_COUNT =      G_DAILY_EVENT_COUNT:番号
+KOJO_DAILY_EVENT_ODDS =  G_KOJO_DAILY_EVENT_ODDS:番号
+KOJO_DAILY_EVENT_COUNT = G_KOJO_DAILY_EVENT_COUNT:番号
+DAILY_EVENT_ODDS =       G_DAILY_EVENT_ODDS:番号
+
+;古いバージョン→新しいバージョンでコンフィグを读んだ场合、新しいバージョンでデイリーが追加されていると、DISABLE_NAMEが上书きされて该当デイリーの割り当てが吹き飞ぶため死ぬ
+;なので一旦再生成してやる必要がある
+VARSET DAILY_EVENT_NUM
+VARSET KOJO_DAILY_EVENT_NUM
+CALL CREATE_DAILY_MAP
+CALL CREATE_KOJO_DAILY_MAP
+

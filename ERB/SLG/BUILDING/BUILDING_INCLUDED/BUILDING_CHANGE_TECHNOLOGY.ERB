@@ -1,0 +1,83 @@
+﻿;-------------------------------------------------
+;研究设施的期数减免(1 期 = 2 点，由科技侧换算)
+;建筑知识归建筑域，科技屏不再自己数建筑
+;忍者之里取决于"是否已有势力掌握该档"，所以要带 TREE_ID/STEP_ID
+;-------------------------------------------------
+@BUILDING_RESEARCH_FACILITY(COUNTRY_ID, TREE_ID, STEP_ID)
+    #FUNCTION
+    #DIM COUNTRY_ID
+    #DIM TREE_ID
+    #DIM STEP_ID
+    #DIM 研究机关
+    VARSET 研究机关
+    SIF !IS_COUNTRY(COUNTRY_ID)
+        RETURNF 0
+    ;越界占位:流派/档不合法时不查建筑(忍者之里会索引 TECHNOLOGY_STATUS)
+    SIF !INRANGE(TREE_ID, 0, TECHNOLOGY_MAX_GENRE - 1) || !INRANGE(STEP_ID, 0, TECHNOLOGY_MAX_STAGE - 1)
+        RETURNF 0
+    SIF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID,建造物_研究所) > 0
+        研究机关 += 1
+    IF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID,建造物_忍者之里) > 0
+        FOR LOCAL, 0, MAX_COUNTRY
+            SIF !IS_COUNTRY(LOCAL)
+                CONTINUE
+            IF TECHNOLOGY_STATUS:LOCAL:TREE_ID >= STEP_ID
+                ;口径按文案: 缩短2期
+                研究机关 += 2
+                BREAK
+            ENDIF
+        NEXT
+    ENDIF
+    SIF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID,建造物_科研大楼) > 0
+        研究机关 += (RESULT:1) * 1
+    SIF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID,建造物_定向实验室) > 0
+        ;口径按文案: 减少2期
+        研究机关 += (RESULT:1) * 2
+    ;月都数据库: 研究速度+1
+    SIF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID,建造物_月都数据库) > 0
+        研究机关 += (RESULT:1) * 1
+    RETURNF 研究机关
+
+
+@SLG_BUILDING_TURNEND_CHANGE_RESERCH_SPEED(COUNTRY_ID)
+    #FUNCTION
+    #DIM COUNTRY_ID
+    #DIM RESERCH_ADD
+    RESERCH_ADD = 0
+    IF CHECK_BUILDING_FUNCTION_SELECT(-1,COUNTRY_ID,建造物_月都数据库) > 0
+        RESERCH_ADD +=1
+        BUILDING_TEXT = BUILDING_TEXT_月都数据库(COUNTRY_ID)
+    ENDIF
+    RESERCH_ADD -= SLG_BUILDING_DECREASE_RESERCH_SPEED(COUNTRY_ID)
+    RETURNF RESERCH_ADD
+
+
+@SLG_BUILDING_DECREASE_RESERCH_SPEED(COUNTRY_ID)
+    #FUNCTION
+    #DIM 外来人_COUNTRY_ID
+    #DIM COUNTRY_ID
+    外来人_COUNTRY_ID = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_外来人)
+    SIF !IS_COUNTRY(外来人_COUNTRY_ID) || !IS_COUNTRY(COUNTRY_ID)
+        RETURNF 0
+    SIF 外来人_COUNTRY_ID == COUNTRY_ID
+        RETURNF 0
+    ;科学阻断器是外来人专属,须查外来人势力(查被减速国自己会恒不触发)
+    IF CHECK_BUILDING_FUNCTION_SELECT(-1,外来人_COUNTRY_ID,建造物_科学阻断器) > 0
+        IF COUNTRY_ID == CFLAG:MASTER:所属
+            IF RAND:100 < MIN(20 + DAY,50)
+                BUILDING_TEXT = BUILDING_TEXT_科学阻断器(COUNTRY_ID,1)
+                RETURNF 1
+            ELSE
+                BUILDING_TEXT = BUILDING_TEXT_科学阻断器(COUNTRY_ID,0)
+            ENDIF
+        ELSE
+            IF RAND:100 < MIN(DAY,30)
+                BUILDING_TEXT = BUILDING_TEXT_科学阻断器(COUNTRY_ID,1)
+                RETURNF 1
+            ELSE
+                BUILDING_TEXT = BUILDING_TEXT_科学阻断器(COUNTRY_ID,0)
+            ENDIF
+
+        ENDIF
+    ENDIF
+    RETURNF 0

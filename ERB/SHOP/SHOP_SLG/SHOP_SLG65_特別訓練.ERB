@@ -1,0 +1,225 @@
+﻿;-------------------------------------------------
+;「特别训练」の名称
+;-------------------------------------------------
+@SHOP_SLG_NAME65
+RESULTS:0 '= "特别训练"
+
+;-------------------------------------------------
+;「特别训练」の次行说明指定有无
+;-------------------------------------------------
+@SHOP_SLG_NEXT_LINE_ADD65
+
+;-------------------------------------------------
+;「特别训练」の次行说明指定内容
+;-------------------------------------------------
+@SHOP_SLG_NEXT_LINE_ADD_TEXT65
+IF SPECIAL_TRAIN_IS_BARGAIN()
+	SETCOLOR カラー_注意
+	PRINTFORM %"现在折后费用", 12%
+	RESETCOLOR
+ELSE
+	SIF MONEY < SPECIAL_TRAIN_PRICE
+		SETCOLOR カラー_选择不可
+	LOCALS = %NUM_FORMAT(SPECIAL_TRAIN_PRICE)%
+	SIF STRLENS(LOCALS) > 7
+		LOCALS = "很高"
+
+	PRINTFORM %"料金:" + LOCALS, 12%
+	RESETCOLOR
+ENDIF
+
+;-------------------------------------------------
+;「特别训练」の选择可否
+;-------------------------------------------------
+@SHOP_SLG_CHECK65
+SIF MONEY < SPECIAL_TRAIN_PRICE
+	RETURN 0
+SIF CFLAG:MASTER:所属 == 0
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「特别训练」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_SLG_EVENTBUY65
+CALL SLG_SPECIAL_TRAIN
+RETURN RESULT
+
+;-------------------------------------------------
+;「特别训练」本体
+;-------------------------------------------------
+@SLG_SPECIAL_TRAIN()
+#DIM 对象, 1
+#DIM 对象项目, 1
+#DIM 取得经验值, 1
+$SHOW_LOOP
+CALL SINGLE_DRAWLINE
+PRINTFORM 金
+SETCOLOR カラー_注意
+PRINTFORM %NUM_FORMAT(SPECIAL_TRAIN_PRICE)%
+RESETCOLOR
+PRINTFORML 消费、让部下接受训练
+SIF SPECIAL_TRAIN_IS_BARGAIN()
+	CALL COLOR_PRINTL("现在大减价中！", カラー_注意)
+PRINTFORML 要训练谁？
+PRINTFORML 现在的金钱:%NUM_FORMAT(MONEY)%
+CALL SINGLE_DRAWLINE
+CALL SELECT_CHARA_LIST_SLG()
+IF RESULT == -1
+	RETURN 0
+ELSE
+	对象 = RESULT
+	CALL SINGLE_DRAWLINE
+	PRINTFORML 要训练%ANAME(对象)%的什么能力？
+	CALL SINGLE_DRAWLINE
+	PRINTFORM [{GETNUM(ABL, "武斗")}] 武斗 
+	CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(对象):武斗)
+	PRINTFORML {ABL:(对象):武斗, 3, RIGHT}
+	PRINTFORM [{GETNUM(ABL, "防卫")}] 防卫 
+	CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(对象):防卫)
+	PRINTFORML {ABL:(对象):防卫, 3, RIGHT}
+	PRINTFORM [{GETNUM(ABL, "知略")}] 知略 
+	CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(对象):知略)
+	PRINTFORML {ABL:(对象):知略, 3, RIGHT}
+	PRINTFORM [{GETNUM(ABL, "政治")}] 政治 
+	CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(对象):政治)
+	PRINTFORML {ABL:(对象):政治, 3, RIGHT}
+	IF TALENT:对象:妖术知识
+		PRINTFORM [{GETNUM(ABL, "妖术")}] 妖术 
+		CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(对象):妖术)
+		PRINTFORML {ABL:(对象):妖术, 3, RIGHT}
+	ENDIF
+	PRINTFORM [{GETNUM(ABL, "歌唱")}] 歌唱 
+	CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(对象):歌唱)
+	PRINTFORML {ABL:(对象):歌唱, 3, RIGHT}
+	PRINTFORM [{GETNUM(ABL, "料理")}] 料理 
+	CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(对象):料理)
+	PRINTFORML {ABL:(对象):料理, 3, RIGHT}
+	PRINTL 
+	CALL SINGLE_DRAWLINE
+	PRINTFORML [0] 取消
+	PRINTL 
+	$INPUT_LOOP2
+	INPUT
+	IF RESULT == 0
+		GOTO SHOW_LOOP
+	ELSEIF !GROUPMATCH(RESULT, GETNUM(ABL, "武斗"), GETNUM(ABL, "防卫"), GETNUM(ABL, "知略"), GETNUM(ABL, "政治"), GETNUM(ABL, "料理"), GETNUM(ABL, "歌唱"), GETNUM(ABL, "妖术"))
+		GOTO INPUT_LOOP2
+	ELSEIF RESULT == GETNUM(ABL, "妖术") && !TALENT:(对象):妖术知识
+		GOTO INPUT_LOOP2
+	ELSE
+		对象项目 = RESULT
+		;バーゲン时は安い
+		;SPECIAL_TRAIN_CALC_EFFECT 现在只返回
+		;  "追赶式基础点数"(不乘倍率、不夹上限)。乘区与档夹取交给 @GAIN_THIS_TIME,
+		;  档由 SPECIAL_TRAIN_CAP_STEP 现算并传进去 —— 必须"先乘后夹",否则
+		;  成长型会把"最多 N 级"放大成 N×成长型 级。
+		取得经验值 = SPECIAL_TRAIN_CALC_EFFECT(对象, 对象项目)
+		;0 = 已到该路径上限(S100 以上):若静默什么都不做(既不提示也不给量),等于白花一次钱,
+		;  故这里提示后退回选人。
+		IF 取得经验值 < 1
+			PRINTFORMW %ANAME(对象)%已经无法再通过训练提升了……
+			GOTO SHOW_LOOP
+		ENDIF
+		PRINTFORML 进行了训练！
+		;统一入口:写入经验并在入口内结算升级(不再单独 CALL TRAIN_AUTO_ABLUP)
+		CALL GAIN_THIS_TIME(对象, 对象项目, 取得经验值, SPECIAL_TRAIN_CAP_STEP(ABL:对象:对象项目), 1, -1)
+		PRINTFORMW %ANAME(对象)%流了大量汗水……
+		;MONEY -= SPECIAL_TRAIN_PRICE
+		CALL ADD_MONEY(-1*(SPECIAL_TRAIN_PRICE))
+		SPECIAL_TRAIN_COUNT ++
+		SPECIAL_TRAIN_COUNT_THIS_TURN ++
+		;再计算
+		CALL CALC_SPECIAL_TRAIN_PRICE()
+		IF MONEY >= SPECIAL_TRAIN_PRICE
+			RESTART
+		ELSE
+			PRINTFORML 没有钱再进行下一次特别训练了
+			PRINTFORMW 返回菜单画面
+		ENDIF
+	ENDIF
+	PRINTFORML
+	RETURN 1
+ENDIF
+
+
+@CALC_SPECIAL_TRAIN_PRICE()
+
+;经济值の3倍
+LOCAL = MAX(GET_SUM_ECONOMY(CFLAG:MASTER:所属) / 100 * 3, 3000)
+
+;その周回の实施回数およびそのターンの实施回数で补正
+;SELECTCASE SPECIAL_TRAIN_COUNT
+;	CASE IS < 5
+;		LOCAL += SPECIAL_TRAIN_COUNT * 500
+;	CASE IS < 15
+;		LOCAL += SPECIAL_TRAIN_COUNT * 1000
+;	CASE IS < 50
+;		LOCAL += SPECIAL_TRAIN_COUNT * 1500
+;	CASEELSE
+;		LOCAL += SPECIAL_TRAIN_COUNT * 3000
+;ENDSELECT
+
+;そのターンに行った回数を乘せる
+IF SPECIAL_TRAIN_COUNT_THIS_TURN > 5
+	LOCAL += SPECIAL_TRAIN_COUNT_THIS_TURN * 5000
+ELSE
+	LOCAL += SPECIAL_TRAIN_COUNT_THIS_TURN * 3000
+ENDIF
+
+;势力の都市数を乘せる(6都市以上から)
+LOCAL += MAX((GET_OWN_CITY(CFLAG:MASTER:所属) - 6) * 700, 0)
+
+;势力の★数で补正 ★3を补正0として±20%まで
+LOCAL = LOCAL * (100 + (TMP_COUNTRY_STARS:(CFLAG:MASTER:所属) - 3) * 10) / 100
+
+;乱数を乘せる
+LOCAL = LOCAL * RAND(90, 110) / 100
+
+;日数で补正
+;LOCAL = LOCAL * (100 + MIN(DAY - 20, 100)) / 100
+
+;俸给の方が高いなら、俸给の1/2をよこせ
+SIF LOCAL < CALC_SALARY()
+	LOCAL += CALC_SALARY() / 2
+
+;その周回で最初の特别训练、または5期に1回、1/10で特训できる
+SIF SPECIAL_TRAIN_IS_BARGAIN()
+	LOCAL /= 10
+;1ターン目の最初の1回は500固定
+SIF DAY == 1 && SPECIAL_TRAIN_COUNT == 0
+	LOCAL = 500
+
+SPECIAL_TRAIN_PRICE = LOCAL
+
+
+@SPECIAL_TRAIN_IS_BARGAIN()
+#FUNCTION
+RETURNF (SPECIAL_TRAIN_COUNT == 0 || (DAY % 5 == 0 && SPECIAL_TRAIN_COUNT_THIS_TURN == 0)) && CFLAG:MASTER:所属
+
+
+
+@SPECIAL_TRAIN_CALC_EFFECT(对象, 对象项目)
+#FUNCTION
+#DIM 对象
+#DIM 对象项目
+;给量公式已并入统一入口 ——
+;  追赶式给量 = @CALC_EXP_BY_POWER,等级档上限 = @SPECIAL_TRAIN_CAP_STEP。
+;  这里只留薄包装,给既有的 8 个调用方(特训/训练する/名刀/后宫军训/乱交魔/魔理沙决议…)用。
+;  ★上限口径必须是"实际需求 × 档":用"基准需求 × 档"的话,
+;    所有减免都会变成级数的乘数:万能 20 级、武官・天才 30 级、可造之材+收藏 60 级
+;    —— 这就是"一次特训 2 变 30 多"的根。用实际需求后人人最多 档 级,减免只影响"够不够"。
+;
+;  ★本函数【只返回追赶式"基础点数",不乘倍率、也不夹上限】。
+;    原因:上限的单位是【级】,而乘区(成长型/成长系数)在给量侧 ——
+;    "先夹再乘"会让天才拿到 档×2.0 级,上限失效。
+;    所以乘区与夹取都搬到 @CALC_GAIN_THIS_TIME,由调用方把 档 传进去:
+;      CALL GAIN_THIS_TIME(对象, 项目, SPECIAL_TRAIN_CALC_EFFECT(对象,项目),
+;                          SPECIAL_TRAIN_CAP_STEP(ABL:对象:项目))
+;    本函数保留"已到上限 -> 返回 0"这一条(显式静默,调用方据此不给也不提示),
+;    这样 MAX(…, 50) 之类的调用点写法不会在满级时凭空拿到下限值。
+;  返回 0 = 已到该路径上限(不是"没效果")
+LOCAL:0 = SPECIAL_TRAIN_CAP_STEP(ABL:对象:对象项目)
+SIF LOCAL:0 < 1
+	RETURNF 0
+RETURNF CALC_EXP_BY_POWER(对象, 对象项目, LOCAL:0)

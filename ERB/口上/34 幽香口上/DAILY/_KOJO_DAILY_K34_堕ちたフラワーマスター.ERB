@@ -1,0 +1,180 @@
+﻿@KOJO_DAILY_K34_AFTER_COMPETE_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K34_AFTER_COMPETE_RATE(对象)
+#DIM 对象
+RETURN 60
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K34_AFTER_COMPETE_DECISION(对象)
+#DIM 对象
+
+;マスターにペニスがないと出ない
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+;江户の华にてレイプしていること
+SIF KDVAR:对象:幽香_江户の华 != 2
+	RETURN 0
+
+;终わらせたら出ない
+SIF KDVAR:对象:幽香_堕ちたフラワーマスター
+	RETURN 0
+
+SIF IS_LOVER(对象)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K34_AFTER_COMPETE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K34_AFTER_COMPETE(对象)
+#DIM 对象
+#DIM 判定值
+PRINTFORMW %ANAME(对象)%又来拜访了
+PRINTFORMW 「……再跟我一决胜负吧、不会让你逃的」
+IF TALENT:对象:妊娠
+	;SHOW_IMAGE ai_k34_e2_2
+	CALL SHOW_IMAGE("ai_k34_e2_2", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORML 就算要一决胜负、看着少女膨胀的肚子
+	PRINTFORML 已经怀孕了吧、虽然已经劝告了%ANAME(对象)%为了安全起见还是停手比较好、但她完全充耳不闻
+	PRINTFORML 要怎么办……
+ELSE
+	;SHOW_IMAGE ai_k34_e2_1
+	CALL SHOW_IMAGE("ai_k34_e2_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORML %ANAME(对象)%用可怕的表情盯着这边
+	PRINTFORML 大概是对自己被侵犯的事怀恨在心吧
+	PRINTFORML ……好像有点脸红了……？
+	PRINTFORML
+ENDIF
+
+CALL ASK_YN("做她的对手", "回去")
+
+IF RESULT == 1
+	PRINTFORMW 「……懦夫……！」
+	PRINTFORMW %ANAME(对象)%恶言相向后、离开了……
+	RETURN 1
+ENDIF
+
+PRINTFORMW 「……呜」
+PRINTFORMW %ANAME(MASTER)%将%NAME_FORMAL(对象)%带到中庭……
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORML ・
+;SHOW_IMAGE ai_k34_e2_3
+CALL SHOW_IMAGE("ai_k34_e2_3", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「……呜……！」
+PRINTFORML 赢了……不知怎么回事、%NAME_FORMAL(对象)%战斗时没有任何反应
+PRINTFORML 这样无论如何都能轻松获胜吗……
+PRINTFORMW 「呼……又要侵犯我了吗？　随便你吧」
+PRINTFORMW 那么、要怎么办……
+PRINTL
+CALL ASK_MULTI("侵犯", "提供给士兵", "回去")
+SELECTCASE RESULT
+	CASE 2
+		IF TALENT:对象:妊娠
+			PRINTFORML 不会对孕妇做那么过分的事
+		ELSE
+			PRINTFORML 现在没有这种兴趣
+		ENDIF
+		PRINTFORML 什么也不做就让%ANAME(对象)%回去了
+		PRINTFORMW 「以为这样就可以卖个人情吗？　别得意忘形了……！」
+		PRINTFORML  %ANAME(对象)%恶言相向后、离开了……
+	CASE 1
+		;SHOW_IMAGE ai_k34_e2_4
+		CALL SHOW_IMAGE("ai_k34_e2_4", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「等、等一下、这个……！」
+		PRINTFORML 将%ANAME(对象)%提供给士兵
+		PRINTFORML 让%ANAME(对象)%慰安士兵了……
+		PRINTFORML
+		CALL FUCK_GANGBANG(对象, GET_SPERM_ID("兵士"), @"不知是谁的士兵的\@ RAND:2 ? 肉棒 # 唇\@", "谁とも知らぬ兵士たち")
+		PRINTFORML
+		PRINTFORMW 「啊……啊啊、啊哈、啊啊……♥」
+		PRINTFORMW 发出下流喘息声、双腿大开股间溢出精液的%ANAME(对象)%、被%ANAME(MASTER)%丢出据点外了……
+	CASE 0
+		;SHOW_IMAGE ai_k34_e2_4
+		CALL SHOW_IMAGE("ai_k34_e2_4", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「啊……」
+		PRINTFORML 扒光了%ANAME(对象)%的衣服。就像放弃了一样、没有做任何抵抗
+		IF TALENT:对象:妊娠
+			PRINTFORML 在已经怀孕的身体里、射出种子汁根本毫无意义、算了没所谓了
+			PRINTFORML 舐舐舌头、紧紧抱住%ANAME(对象)%……
+		ELSE
+			PRINTFORML 真是不错。舐舐舌头、紧紧抱住%ANAME(对象)%……
+		ENDIF
+		PRINTFORML
+		CALL FUCK_RAPE(对象, GET_ID(MASTER), @"%ANAME(MASTER)%的肉棒", @"%ANAME(MASTER)%")
+		CALL FUCK(MASTER, "Ｃ, 性交, 射精, 奉仕", "接吻丧失, 童贞丧失", 0, @"%ANAME(对象)%的\@ RAND:2 ? 秘贝 # 嘴唇\@", "", @"%ANAME(对象)%的膣穴")
+		PRINTFORML 
+		PRINTFORMW 「啊……啊啊、啊哈、啊啊……♥」
+		PRINTFORMW 「啊嘿、诶嘿嘿……♥」
+		PRINTFORMW 在责弄完%ANAME(对象)%身体的%ANAME(MASTER)%、从少女身上拔出肉棒稍微休息一下
+		PRINTFORML %ANAME(对象)%全身痉挛、快乐地颤动
+		PRINTFORML 现在要说什么好呢……？
+		CALL ASK_MULTI_JUDGE("命令她发誓成为奴隶", GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象, "叫她下次再过来", 1)
+		SELECTCASE RESULT
+			CASE 1
+				PRINTFORMW 「是……我知道了……♥」
+				PRINTFORMW 下次再过来让我侵犯吧
+				PRINTFORMW 用着厳厉的语气命令、%ANAME(对象)%听到后用沾满精液的脸点头……
+				CFLAG:对象:从属度 += 300
+				CFLAG:对象:依存度 += 100
+			CASE 0
+				PRINTFORMW 「是、我发誓……我是%ANAME(MASTER)%的奴隶……♥」
+				PRINTFORMW 「请好好疼爱我、主人……嗯」
+				PRINTFORMW 递出肉棒、让%ANAME(对象)%亲吻作为誓约之吻、%ANAME(对象)%用沾满精液的脸用陶醉的神情将肉棒含着
+				PRINTFORMW 这个姿态、完全无法看到当初盛气凌人的痕迹了……
+				CALL COLOR_PRINTW(@"让%ANAME(对象)%服从了", カラー_注意)
+				CALL COLOR_PRINTW(@"%ANAME(对象)%成为了奴隶", カラー_注意)
+				IF RAND:3
+					CALL SET_PIERCE_RANKED(对象, 0, ピアス_ラビア, ピアス_ペニス, ピアス_クリトリス, ピアス_乳首, ピアス_へそ, ピアス_耳, ピアス_舌, ピアス_鼻)
+					SIF RESULT != -1
+						CALL COLOR_PRINTW(@"%ANAME(对象)%的%GET_PIERCE_NAME(RESULT)%、被安上了象征着服从的环……", カラー_ピンク)
+				ELSE
+					CALL COLOR_PRINTW(@"作为服从的证明、%ANAME(对象)%的阴毛被修整成了心型……", カラー_ピンク)
+					TALENT:对象:阴毛目标值 = 阴毛_ハート型
+					TALENT:对象:阴毛现在值 = 阴毛_ハート型
+				ENDIF
+				CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+				TALENT:对象:服从 = 1
+				TALENT:对象:烙印 = 1
+				TALENT:对象:合意 = 1
+				TALENT:对象:チョロイン = 1
+				TALENT:对象:自尊心高 = 0
+				TALENT:对象:自尊心低 = 1
+				TALENT:对象:孤高 = 0
+				TALENT:对象:Ｓ气质 = 0
+				TALENT:对象:Ｍ气质 = 1
+				CFLAG:对象:从属度 = MAX(CFLAG:对象:从属度, 1500)
+				CFLAG:对象:依存度 = MAX(CFLAG:对象:依存度, 500)
+				SETBIT TALENT:对象:淫乱系, 素质_淫乱_マゾ
+				KDVAR:对象:幽香_堕ちたフラワーマスター = 1
+		ENDSELECT
+ENDSELECT
+RETURN 1

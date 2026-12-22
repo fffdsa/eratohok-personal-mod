@@ -1,0 +1,115 @@
+﻿@KOJO_DAILY_K71_PROXY_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K71_PROXY_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K71_PROXY_DECISION(对象)
+#DIM 对象
+#DIM 白莲
+
+白莲 = NAME_TO_CHARA("白莲")
+
+SIF KDVAR:白莲:白莲_白莲からの劝诱 != 1
+	RETURN 0
+
+SIF KDVAR:对象:ナズーリン_代わりに私が
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K71_PROXY_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K71_PROXY(对象)
+#DIM 对象
+#DIM 白莲
+#DIM 支度金
+
+白莲 = NAME_TO_CHARA("白莲")
+
+CFLAG:对象:面识 = 1
+
+支度金 = (ABL:MASTER:武斗 + ABL:MASTER:知略 + ABL:MASTER:政治 + ABL:MASTER:防卫) * 100 * RAND(80, 120) / 100
+
+;(画像パッチ)
+;SHOW_IMAGE ai_k71_e1_1
+CALL SHOW_IMAGE("ai_k71_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 1, 1)
+PRINTFORMW 「呼。你就是%ANAME(MASTER)%吗」
+;TranslatedMark 「ふむ。君が%ANAME(MASTER)%か」
+PRINTFORML 有一日、一只老鼠妖怪拜访了房间
+;TranslatedMark ある日、部屋に鼠の妖怪が访ねてきた
+PRINTFORML %PRONOUN(对象)%目不转睛地盯着这边
+;TranslatedMark %PRONOUN(对象)%はこちらを见定めるように眺めてくる
+PRINTFORMW 「失礼了、我是%NAME_FORMAL(对象)%、是这个寺里的人。由于有很多事要做、所以没有住在里面」
+;TranslatedMark 「失礼、私は%NAME_FORMAL(对象)%、この寺の关系者だ。诸事情あって、住み込んではいないが」
+PRINTFORMW 「你、已经决定跟随和帮助圣了吧？」
+;TranslatedMark 「君が、圣の连れてきた助っ人かい？」
+PRINTFORML 没错、点头并这样回答了。
+;TranslatedMark いかにもそうだ、と颔く。
+PRINTFORMW 「原来如此。虽然是从那个假冒圣人抢过来的人、立场有点摇摆不定、但能力应该不错」
+;TranslatedMark 「なるほどね。引き拔きは单にあのエセ圣人への摇さぶりのつもりだったが、中々できるようだ」
+PRINTFORMW 「买到一件比想像中甚至更好的东西、这个是……嗯」
+;TranslatedMark 「思ったよりもいい买い物になったな、これは……うん」
+PRINTFORMW 「……啊啊、抱歉。你不了解我的能力吧」
+;TranslatedMark 「……ああ、すまない。君への用件がまだだったね」
+PRINTFORMW 「我是个探宝家。正好发现了一个珍稀的东西，就送给你当做相识的信物吧」
+;TranslatedMark 「私はダウザーでね。珍しいものを探しては拾っている。お近づきの印にこれをあげよう」
+PRINTFORML 一边这么说着，%ANAME(对象)%交给我的东西是块非常漂亮的宝石。应该有相当的价值吧
+;TranslatedMark そう言って%ANAME(对象)%が渡してきたのは、ずいぶん立派な宝石だった。相当の价值があるだろう
+PRINTFORMW 至少，并不像是作为相识的信物就能一下子给出的东西
+;TranslatedMark 少なくとも、お近づきの印にポンと渡すようなものではなかった
+;(画像パッチ)
+CALL 画像表示(对象, 4, 1)
+PRINTFORMW 「嗯？有什么可惊讶的吗。并没有什么特别深刻的意义。只不过我稍微有些太过老实了」
+;TranslatedMark 「うん？　何を惊いているんだ。别に深い意味なんてないさ。私が度を越したお人好しというだけの话」
+PRINTFORML 「那么……接下来的是自言自语」
+;TranslatedMark 「でまぁ……これは独り言だが」
+PRINTFORML 「圣从立场上来说，是不能把钱和东西随便给出的。但是这样的话，也很难让优秀的人材留在身边」
+;TranslatedMark 「圣は立场上、金や物をホイホイ渡せない。だがそれでは、优秀な人材を手元に留めておくのは难しい」
+PRINTFORML 「所以说，取而代之的是需要有做这种事的人啊。啊啊，究竟会不会有那样的人呢」
+;TranslatedMark 「だから、代わりにそういうことをする者が必要なんだな。あぁ谁かそんな者がいないかなぁ」
+PRINTFORMW 原来是这样吗……这样的话，就老实地收下吧
+;TranslatedMark そういうことか……それなら、大人しく受け取っておくとしよう
+;(画像パッチ)
+CALL 画像表示(对象, 1, 2)
+PRINTFORMW 「对了对了，那样就可以了。别人没有内幕的纯粹的善意，当然应该收下」
+;TranslatedMark 「そうそう、それでいいんだ。人からの里のない纯粋な善意は、受け取っておくべきだよ」
+PRINTFORMW 「谈话就到此为止了。那么我这就告辞了」
+;TranslatedMark 「话はそれだけさ。私はこれで失礼するよ」
+PRINTFORMW 淡淡的说了这么一句，%ANAME(对象)%就自顾自地离开了
+;TranslatedMark 言うだけ言って、%ANAME(对象)%は立ち去っていった
+PRINTFORMW 这件事情，要对%ANAME(白莲)%保密啊……
+;TranslatedMark この件は、%ANAME(白莲)%には黙っておこう……
+CALL COLOR_PRINTL(@"从%ANAME(对象)%那里，得到了{支度金}金", カラー_注意)
+;TranslatedMark %ANAME(对象)%から、金{支度金}を得ました
+;MONEY += 支度金
+CALL ADD_MONEY((支度金))
+KDVAR:对象:ナズーリン_代わりに私が = 1
+
+RETURN 1
+

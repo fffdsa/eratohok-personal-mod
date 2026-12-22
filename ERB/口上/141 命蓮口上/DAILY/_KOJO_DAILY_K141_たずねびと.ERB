@@ -1,0 +1,95 @@
+﻿@KOJO_DAILY_K141_WHERE_IS_MY_SISTER_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K141_WHERE_IS_MY_SISTER_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K141_WHERE_IS_MY_SISTER_DECISION(对象)
+#DIM 对象
+#DIM 白莲
+白莲 = NAME_TO_CHARA("白莲")
+
+;发生济みなら驮目
+SIF KDVAR:对象:命莲_捜索愿
+	RETURN 0
+
+;自分の势力の捕虏なら驮目
+SIF CFLAG:白莲:捕虏先 == CFLAG:MASTER:所属
+	RETURN 0
+
+;天子が死んでたら驮目
+SIF CFLAG:白莲:特殊状态 == 特殊状态_死亡
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1) && CHECK_KOJO_DAILY_HAPPEN(白莲, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K141_WHERE_IS_MY_SISTER_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K141_WHERE_IS_MY_SISTER(对象)
+#DIM 对象
+#DIM 白莲
+白莲 = NAME_TO_CHARA("白莲")
+PRINTFORML 在房间工作时，%ANAME(对象)%过来拜访了
+;TranslatedMark 在房间工作时、%ANAME(对象)%过来拜访了
+PRINTFORMW 「%ANAME(MASTER)%，可以稍微打扰一下吗？其实我有一个请求」
+;TranslatedMark 「%ANAME(MASTER)%、少しいいかな？　实はお愿いがあるんだ」
+;SHOW_IMAGE ai_k141_e1_1
+CALL SHOW_IMAGE("ai_k141_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL ICPRINT(@"「我的姐姐……也就是<%NAME_FORMAL(白莲)%>」", "W", カラー_注意)
+PRINTFORMW 「能帮我找一下%PRONOUN(白莲)%吗？」
+;TranslatedMark 「%PRONOUN(白莲)%を探してくれないか？」
+PRINTFORML 「因为我不知道什么原因，就这样在幻想乡中复活了。」
+;TranslatedMark 「なんの因果か、こうして幻想乡に苏ったんだ」
+PRINTFORMW 「对于曾经被抛下而独自一人的姐姐，至少得打个招呼吧？」
+;TranslatedMark 「かつて一人遗すことになってしまった姊に、挨拶くらいはしておきたいじゃないか」
+PRINTFORMW 「当然，当然，你也有作战计划，所以我也不是说要勉强什么的」
+;TranslatedMark 「もちろん、作战なんかもあるだろうから、无理にとはいわない」
+PRINTFORMW 「只是……如果顺便的话，可以稍稍考虑一下吗？」
+;TranslatedMark 「ただまあ……もののついででいいから、考えておいてくれないかな」
+PRINTFORML 
+CALL ASK_YN("好的", "不行")
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORMW 「谢谢，非常感谢你。」
+		;TranslatedMark 「ありがとう。感谢するよ」
+		PRINTFORMW 「那就麻烦你了。我也会尽可能地帮忙」
+		;TranslatedMark 「じゃあ、すまないがよろしく赖む。仆も可能な限り协力しよう」
+		PRINTFORML 深深地鞠躬之后，%ANAME(对象)%离开了……
+		;TranslatedMark 深々とお辞仪をし、%ANAME(对象)%は立ち去った……
+		KDVAR:对象:命莲_捜索愿 = 1
+	CASE 1
+		PRINTFORMW 「是吗……」
+		;TranslatedMark 「そうか……」
+		PRINTFORMW 「啊，没办法了。到头来自己的事情还得自己想办法去做。我很抱歉在百忙之中打扰您」
+		;TranslatedMark 「まあ、仕方がない。结局は自分の话だ、自分で何とかするさ。忙しいところ济まなかった」
+		PRINTFORML %ANAME(对象)%离开了……
+		;TranslatedMark %ANAME(对象)%离开了……
+		KDVAR:对象:命莲_捜索愿 = 2
+ENDSELECT
+
+RETURN 1
+

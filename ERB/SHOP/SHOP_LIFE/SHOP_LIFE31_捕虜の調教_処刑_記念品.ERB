@@ -1,0 +1,97 @@
+﻿;-------------------------------------------------
+;ARG:0の记念品を取得する
+;(子供フラグが1ならば加工元が育儿中の子供 妊妇フラグが1ならば加工元が妊妇)
+;(物品の种类:0=ダミー 1=磔像 2=肉便器 3=性奴隶 4=射精地狱 5=触手部屋副管理人 6=触手地狱 7=生命の素 8=剥制)
+;-------------------------------------------------
+@GET_GOODS_EXECUTED(ARG:0, 种类, 子供フラグ, 妊妇フラグ)
+#DIM 种类
+#DIM 子供フラグ
+#DIM 妊妇フラグ
+#DIM 加工元识别ナンバー
+
+;空いている加工元识别ナンバーを検索・割り当て
+FOR LOCAL:0, 0, 999
+	IF IS_GOODS_EXECUTED:(LOCAL:0) == 0
+		加工元识别ナンバー = LOCAL:0
+		BREAK
+	ENDIF
+NEXT
+
+IS_GOODS_EXECUTED:加工元识别ナンバー = 1
+NAME_BEFORE_GOODS_EXECUTED:加工元识别ナンバー = ARG:0
+TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:子供フラグ = 1
+记念品である:(ARG:0):0 = 1
+
+HAVE_GOODS_EXECUTED:种类 += 1
+
+IF 种类 == 1
+	IF 子供フラグ == 1
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类 = 被钉在十字架上的幼小的「%ANAME(ARG:0)%」
+	ELSE
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类 = 被钉在十字架上的「%ANAME(ARG:0)%」
+	ENDIF
+ELSEIF 种类 == 2
+	IF 子供フラグ == 1
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类 = 被做成肉便器的幼小的「%ANAME(ARG:0)%」
+	ELSE
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类 = 被做成肉便器的「%ANAME(ARG:0)%」
+	ENDIF
+ELSEIF 种类 == 3
+	IF 子供フラグ == 1
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类 = 被做成性奴隶的幼小的「%ANAME(ARG:0)%」
+	ELSE
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类 = 被做成性奴隶的「%ANAME(ARG:0)%」
+	ENDIF
+ELSEIF 种类 == 4
+	IF 子供フラグ == 1
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类 = 堕进射精地狱的幼小的「%ANAME(ARG:0)%」
+	ELSE
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类 = 堕进射精地狱的「%ANAME(ARG:0)%」
+	ENDIF
+ELSEIF 种类 == 5
+	IF 子供フラグ == 1
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类 = 被任命为触手部屋副管理员的年幼的「%ANAME(ARG:0)%」
+	ELSE
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类 = 被任命为触手部屋副管理员的「%ANAME(ARG:0)%」
+	ENDIF
+ELSEIF 种类 == 6
+	IF 子供フラグ == 1
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类 = 被触手吞噬的幼小的「%ANAME(ARG:0)%」
+	ELSE
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类 = 被触手吞噬的「%ANAME(ARG:0)%」
+	ENDIF
+ELSEIF 种类 == 8
+	IF 子供フラグ == 1
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类 = 被做成标本的幼小的「%ANAME(ARG:0)%」
+	ELSE
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类 = 被做成标本的「%ANAME(ARG:0)%」
+	ENDIF
+ENDIF
+
+PRINTFORMW ★获得了纪念品[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类%]
+PRINTL 
+
+IF 妊妇フラグ == 1
+	TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:子供フラグ = 1
+	IF 子供フラグ == 1
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:7 = 从幼小的「%ANAME(ARG:0)%」那里提取的生命之素
+		TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:1 = 1
+		HAVE_GOODS_EXECUTED:7 += 1
+		NAME_FATHER_FETUS:加工元识别ナンバー = CFLAG:(ARG:0):子の父亲
+	ELSE
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:7 = 从「%ANAME(ARG:0)%」那里提取的生命之素
+		TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:0 = 1
+		HAVE_GOODS_EXECUTED:7 += 1
+		NAME_FATHER_FETUS:加工元识别ナンバー = CFLAG:(ARG:0):子の父亲
+	ENDIF
+	
+	CFLAG:(ARG:0):行动不能状态 = 0
+	CFLAG:(ARG:0):妊娠期间 = 0
+	CFLAG:(ARG:0):子の父亲 = 0
+	TALENT:(ARG:0):妊娠 = 0
+	CALL MOTHER_SHRINK_BUSTSIZE(ARG:0)
+	CALL MOTHER_STOP_MILKING(ARG:0)
+	
+	PRINTFORMW 另外，从%ANAME(ARG:0)%那里获得了★纪念品[生命之素]
+ENDIF
+

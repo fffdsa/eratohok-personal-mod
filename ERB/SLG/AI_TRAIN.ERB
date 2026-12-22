@@ -1,0 +1,112 @@
+﻿;@fn AIによる训练
+;@param 势力 训练(开始)势力の番号
+@SLG_AI_TRAIN(势力)
+#DIM 势力
+#DIM 对象
+#DIM 上升能力
+#DIM 上升量
+
+AI_TRAIN_TERM:势力 --
+
+;说得期限切れ + 士官がいるようならプラン生成
+SIF AI_TRAIN_TERM:势力 <= 0 && CMATCH(CFLAG:所属, 势力) > 1
+	CALL AI_TRAIN_CREATE_PLAN(势力)
+
+FOR LOCAL, 0, AI_TRAIN_MAX_TARGET
+	对象 = ID_TO_CHARA(AI_TRAIN_TARGET:势力:LOCAL)
+
+	SIF 对象 == -1
+		CONTINUE
+	IF CFLAG:对象:所属 != 势力 || CFLAG:对象:捕虏先
+		AI_TRAIN_TARGET:势力:LOCAL = 0
+		CONTINUE
+	ENDIF
+
+	上升能力 = IFRAND(@"{GETNUM(ABL, "武斗")}, {GETNUM(ABL, "防卫")}, {GETNUM(ABL, "知略")}, {GETNUM(ABL, "政治")}", 1, @"{GETNUM(ABL, "料理")}, {GETNUM(ABL, "歌唱")}", RAND:100 > 50, @"{GETNUM(ABL, "妖术")}", TALENT:对象:妖术知识 && RAND:100 > 30)
+	上升量 = RAND:3
+
+	SELECTCASE ABL:对象:上升能力
+		CASE IS >= ランク阈值:ランク_ＳＬＧ:ランク_A
+			上升量 = 1
+		CASE IS < ランク阈值:ランク_ＳＬＧ:ランク_C
+			上升量 += RAND:2
+	ENDSELECT
+
+	SIF FIND_PASSIVE_SKILL(对象, "可造之材")
+		上升量 ++
+
+	SIF FIND_PASSIVE_SKILL(对象, "实干家")
+		上升量 ++
+
+	;妖术の必要经验值高いので
+	SIF 上升能力 == GETNUM(ABL, "妖术")
+		上升量 *= 10
+
+	SIF CFLAG:对象:所属 != CFLAG:MASTER:所属
+		上升量 = 上升量 * GET_DIFFICULTY_CORRECTION() / 100
+
+	;改走唯一入口:直接写 EXP:对象:GET_EXP(上升能力) += 上升量 会绕过统一入口且漏判上限。
+	;给量按入口单位 ×10;调用侧不要再写 TRAIN_AUTO_ABLUP
+	;  —— 入口已经结算过一次,第二次已无级可升。
+	CALL ADD_EXP_SLG(对象, 上升能力,上升量 * 10)
+
+NEXT
+
+;@fn AIによる训练对象リストを生成する
+;@param 势力 对象リストを生成する势力
+@AI_TRAIN_CREATE_PLAN(势力)
+#DIM 势力
+#DIM 势力君主
+#DIM 士官リスト, MAX_CHARA_NUM
+#DIM 能力值リスト, MAX_CHARA_NUM
+#DIM 士官数
+#DIM 训练对象者数
+#DIM 对象
+#DIM 对象位置
+#DIM 训练者数最大
+VARSET 士官リスト, -1
+VARSET 能力值リスト, __INT_MIN__
+VARSET 士官数
+VARSET 训练对象者数
+
+FOR 对象, 0, AI_TRAIN_MAX_TARGET
+	AI_TRAIN_TARGET:势力:对象 = 0
+NEXT
+
+FOR 对象, 0, CHARANUM
+	IF CFLAG:对象:所属 == 势力 && !CFLAG:对象:捕虏先
+		士官リスト:士官数 = 对象
+		能力值リスト:士官数 = ABL:对象:武斗 + ABL:对象:知略 + ABL:对象:防卫 + ABL:对象:妖术 + ABL:对象:料理 + ABL:对象:歌唱 + ABL:对象:政治
+		士官数 ++
+	ENDIF
+NEXT
+
+SIF 士官数 == 0
+	RETURN
+
+;まず能力が最低のキャラ
+IF 士官数 > 0
+	对象位置 = FINDELEMENT(能力值リスト, MINARRAY(能力值リスト, 0, 士官数), 0, 士官数)
+	对象 = GET_ID(士官リスト:对象位置)
+	AI_TRAIN_TARGET:势力:训练对象者数 = 对象
+	ARRAYSHIFT 士官リスト, -1, -1, 对象位置
+	ARRAYSHIFT 能力值リスト, -1, __INT_MIN__ , 对象位置
+	士官数 --
+	训练对象者数 ++
+ENDIF
+
+;あと适宜ランダムに
+WHILE 0 < 士官数 && 训练对象者数 < AI_TRAIN_MAX_TARGET
+	对象位置 = RAND:士官数
+	对象 = GET_ID(士官リスト:对象位置)
+	AI_TRAIN_TARGET:势力:训练对象者数 = 对象
+	ARRAYSHIFT 士官リスト, -1, -1, 对象位置
+	ARRAYSHIFT 能力值リスト, -1, __INT_MIN__ , 对象位置
+	士官数 --
+	训练对象者数 ++
+WEND
+
+SIF 训练对象者数 > 0
+	AI_TRAIN_TERM:势力 = RAND(3, 5)
+
+RETURN

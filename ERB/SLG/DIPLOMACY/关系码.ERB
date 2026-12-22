@@ -1,0 +1,127 @@
+﻿;--------------------------------------------------------
+;关系码：同盟冲突数 / 连邦同属 / 关系码换算 / 包围网讨伐对象
+;纯读层：不写任何外交状态
+;（原 ERB\SLG\SLG_FUNCTION.ERB 抽出，阶段 4.55 文件整合）
+;--------------------------------------------------------
+
+;--------------------------------------------------------
+;同盟の冲突数: ARG:0の盟友(3/4)のうち、ARG:1と交战中(0)の国の数
+;同盟申込の受入判定を下げる软ペナルティ用
+;--------------------------------------------------------
+@COUNT_ALLIANCE_CONFLICT_F(ARG:0, ARG:1)
+#FUNCTION
+#DIM 冲突数
+冲突数 = 0
+FOR LOCAL:0, 1, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL:0) || LOCAL:0 == ARG:0 || LOCAL:0 == ARG:1
+		CONTINUE
+	;甲の同盟国(3/4)で、かつ乙と交战中(0)
+	IF GROUPMATCH(GET_RELATION(ARG:0, LOCAL:0), 3, 4) && GET_RELATION(LOCAL:0, ARG:1) == 0
+		冲突数 ++
+	ENDIF
+NEXT
+RETURNF 冲突数
+
+;-------------------------------------------------
+;ARG:0 与 ARG:1 是否同属一个连邦
+;  同一连邦的国家之间是永久同盟(连邦成立时会为全成员缔结永久同盟)
+;  COUNTRY_Union_REFERENCE:(势力):0 = 所属连邦号,0=未加盟
+;-------------------------------------------------
+@IS_SAME_UNION_F(ARG:0, ARG:1)
+#FUNCTION
+SIF ARG:0 <= 0 || ARG:0 == ARG:1
+	RETURNF 0
+RETURNF COUNTRY_Union_REFERENCE:(ARG:0):0 > 0 && COUNTRY_Union_REFERENCE:(ARG:0):0 == COUNTRY_Union_REFERENCE:(ARG:1):0
+
+;-------------------------------------------------
+;ARG:0番の势力とARG:1番の势力の关系を返す关数（式中タイプ）
+;RESULT:0 …… 敌对=0 停战=1 包围网=2 期限付き同盟=3 永久同盟=4 自国=5
+	;从属国パッチ (ARG:0がARG:1に对して)宗主国=6 保护国=7 植民地=8 傀儡国=9
+;RESULT:1 …… 最も优先度の高い关系の残り期间
+;-------------------------------------------------
+@CHECK_COUNTRY_RELATION_F(ARG:0, ARG:1)
+#FUNCTION
+#DIM 关系
+#DIM 槽
+
+	SIF !INRANGE(ARG:0, 0, MAX_COUNTRY - 1) || !INRANGE(ARG:1, 0, MAX_COUNTRY - 1)
+		RETURNF 0
+	SIF ARG:0 == 0 || ARG:1 == 0
+		RETURNF 0
+
+	SIF ARG:0 == ARG:1
+		RETURNF 5
+
+;附庸优先（与旧实现同序：先看从属，再看同盟）
+	IF SOVEREIGN:(ARG:1) > 0 && SOVEREIGN:(ARG:1) == ARG:0
+		RETURNF 6
+	ENDIF
+	IF SOVEREIGN:(ARG:0) > 0 && SOVEREIGN:(ARG:0) == ARG:1
+		关系 = 附庸_旧层码(VASSAL_TYPE:(ARG:0))
+		RETURNF 5 + 关系
+	ENDIF
+
+	关系 = GET_RELATION(ARG:0, ARG:1)
+;旧码 4 = 永久同盟。新关系码 4 = 同阵营/连邦，要和旧码拆开：
+;  边永久(-1) 或 同连邦 或 无边(纯同阵营) → 4；同阵营但只有期限边 → 3（否则同阵营的期限同盟无法破弃）
+	IF 关系 == 4
+		IF COUNTRY_ALLY:(ARG:0):(ARG:1) == -1 || IS_SAME_UNION_F(ARG:0, ARG:1) || COUNTRY_ALLY:(ARG:0):(ARG:1) == 0
+			RETURNF 4
+		ENDIF
+		RETURNF 3
+	ENDIF
+	IF 关系 == 3
+		IF COUNTRY_ALLY:(ARG:0):(ARG:1) == -1
+			RETURNF 4
+		ENDIF
+	ENDIF
+	RETURNF 关系
+
+;-------------------------------------------------
+;旧关系码（CALL 形式别名）
+;RESULT:0 = 旧关系码；RESULT:1 = 剩余期间（-1 永久按旧约定报 9999）
+;新代码请直接用 GET_RELATION；本函数只为准旧调用点保留
+;-------------------------------------------------
+@CHECK_COUNTRY_RELATION(ARG:0, ARG:1)
+#DIM 关系
+#DIM 槽
+#DIM 期
+
+RESULT:1 = 0
+关系 = CHECK_COUNTRY_RELATION_F(ARG:0, ARG:1)
+
+IF GROUPMATCH(关系, 3, 4)
+	期 = COUNTRY_ALLY:(ARG:0):(ARG:1)
+	IF 期 != 0
+		IF 期 == -1
+			期 = 9999
+		ENDIF
+		RESULT:1 = 期
+	ENDIF
+ELSEIF 关系 == 1
+	期 = COUNTRY_TRUCE:(ARG:0):(ARG:1)
+	IF 期 == -1
+		期 = 9999
+	ENDIF
+	RESULT:1 = 期
+ENDIF
+
+RETURN 关系
+
+;-------------------------------------------------
+;ARG:0番の势力について、所属する包围网の讨伐对象势力を返す关数
+;包围网に参加していないなら-1を返す
+;-------------------------------------------------
+@GET_UNION_TARGET(ARG:0)
+#FUNCTION
+;新包围网：成员返回包围网目标
+IF 效果_持有集(ARG:0, 效果集_修正_包围网成员)
+	RETURNF 包围网_目标国()
+ENDIF
+FOR LOCAL:0, 0, MAX_TREATY_U
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		SIF TREATY_U_COUNTRY:(LOCAL:0):(LOCAL:1) == ARG:0
+			RETURNF TREATY_U_TARGET:(LOCAL:0)
+	NEXT
+NEXT
+RETURNF -1

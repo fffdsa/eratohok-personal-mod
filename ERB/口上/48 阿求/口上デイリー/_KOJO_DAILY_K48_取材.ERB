@@ -1,0 +1,83 @@
+﻿@KOJO_DAILY_K48_INTERVIEW_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K48_INTERVIEW_RATE(对象)
+#DIM 对象
+RETURN 50
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K48_INTERVIEW_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:阿求_取材
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 0, -1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K48_INTERVIEW_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K48_INTERVIEW(对象)
+#DIM 对象
+
+PRINTFORMW 有位病弱的少女拜访据点了……
+;TranslatedMark 据点に病弱そうな少女が访ねてきた……
+;(画像パッチ)
+;SHOW_IMAGE ai_k48_e1_1
+CALL SHOW_IMAGE("ai_k48_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 1, 1)
+PRINTFORML 「你好、你就是%ANAME(MASTER)%对吧？」
+;TranslatedMark 「こんにちは、あなたが%ANAME(MASTER)%ですね？」
+PRINTFORMW 「我的名字是%NAME_FORMAL(对象)%。是幻想乡缘起的作者」
+;TranslatedMark 「私の名前は%NAME_FORMAL(对象)%。幻想乡缘起の著者です」
+PRINTFORML 「在最近的混乱之中、你作为具实力的人物受到各方注目」
+;TranslatedMark 「昨今の混乱の中で、あなたは实力者として注目を浴びている」
+PRINTFORMW 「为了写缘起、有一些事想请教一下你……意下如何呢？」
+;TranslatedMark 「缘起に记すため、お话を伺えたらと思うのですが……いかがでしょう？」
+PRINTFORML
+CALL ASK_YN("接受取材", "拒绝")
+;TranslatedMark "取材を受ける", "断る"
+
+IF RESULT == 0
+	PRINTFORML 「非常感谢你」
+	;TranslatedMark 「ありがとうございます」
+	PRINTFORMW 「那么首先、告诉我你的能力是什么吧……」
+	;TranslatedMark 「ではまず、あなたの能力についてうかがいたいのですが……」
+	PRINTFORMW 接受了%ANAME(对象)%的取材……
+	;TranslatedMark %ANAME(对象)%の取材を受けた……
+	CFLAG:对象:好感度 += 100
+ELSE
+	PRINTFORML 「这样呀……真遗憾」
+	;TranslatedMark 「そうですか……残念です」
+	PRINTFORMW 拒绝了%ANAME(对象)%的取材……
+	;TranslatedMark %ANAME(对象)%の取材を断った……
+ENDIF
+
+CFLAG:对象:面识 = 1
+KDVAR:对象:阿求_取材 = 1
+RETURN 1
+
+
+
+@KOJO_DAILY_K48_INTERVIEW_ALLOW_WHEN_WANDERING()
+RETURN 1

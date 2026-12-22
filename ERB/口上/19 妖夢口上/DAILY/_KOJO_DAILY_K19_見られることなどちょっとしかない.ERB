@@ -1,0 +1,104 @@
+﻿@KOJO_DAILY_K19_EXHIBITIONIST_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K19_EXHIBITIONIST_RATE(对象)
+#DIM 对象
+RETURN 40
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K19_EXHIBITIONIST_DECISION(对象)
+#DIM 对象
+
+SIF !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_露出狂) || TALENT:对象:处女
+	RETURN 0
+
+SIF KDVAR:对象:妖梦_露出狂
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K19_EXHIBITIONIST_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K19_EXHIBITIONIST(对象)
+#DIM 对象
+
+KDVAR:对象:妖梦_露出狂 = 1
+
+PRINTFORML 深夜。
+PRINTFORMW %ANAME(对象)%正走在毫不起眼的暗巷里
+;TranslatedMark 人目につかぬ路地里を缝うように行くのは、%ANAME(对象)%だった
+PRINTFORML ……%PRONOUN(对象)%身上一丝不挂、什么都没有穿
+;TranslatedMark ……%PRONOUN(对象)%は何一つ、身に着けていなかった
+PRINTFORMW %STR_BODY("胸：爱抚", 对象)%和%STR_BODY("乳首：欲情", 对象)%、%STR_BODY("膣：媚药", 对象)%露出的状况下走着……
+;TranslatedMark %STR_BODY("胸：爱抚", 对象)%や%STR_BODY("乳首：欲情", 对象)%、%STR_BODY("膣：媚药", 对象)%を晒して步いている……
+;(画像パッチ)
+;SHOW_IMAGE ai_k19_e2_1
+CALL SHOW_IMAGE("ai_k19_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 4, 1)
+PRINTFORMW 「啊……、哈、啊……♥」
+;TranslatedMark 「あ……、は、あッ……♥」
+PRINTFORML 夜风不时吹过小巷、带来全身被爱抚般的感觉
+;TranslatedMark 时折夜风が路地を通り拔け、そのたびに全身を爱抚されているように感じる
+PRINTFORMW 对于觉醒了露出的快乐的%ANAME(对象)%来说、是难以忍耐的快感
+;TranslatedMark 露出の快乐に目觉めた%ANAME(对象)%にとっては、たまらない快感だ
+PRINTFORMW 最后终于忍耐不了、当场蹲下来
+;TranslatedMark とうとうたまらなくなって、その场にしゃがみ込んでしまう
+PRINTFORMW 「啊、哈、啊、啊♥　哈、啊啊嗯♥」
+;TranslatedMark 「あッ、は、あ、ァッ♥　は、あぁんッ♥」
+PRINTFORMW 开始用自备带来的假阳具插入%STR_BODY("阴唇", 对象)%之中、来回搅动发出很大水声
+;TranslatedMark 持参した张型を%STR_BODY("阴唇", 对象)%にくぐらせ、ぐちゅぐちゅと掻き回し始める
+PRINTFORMW 就像想故意被人看到一样、激烈地来回抽插
+;TranslatedMark 谁かに见せつけるように、激しく拔き差ししていく
+PRINTFORMW 全身一边震抖著、一边贪图著野外自慰的快感
+;TranslatedMark 全身をガクガクと震わせながら、野外オナニーの性感をむさぼっていく
+PRINTFORML 这样说不定会被谁看到的状况、比起真剑决斗更惊险、实在难以忍耐
+;TranslatedMark 谁かに见られてしまうかもしれないという状况が、真剣でのやりとりよりもスリリングで、たまらない
+PRINTFORMW 一于、就故意让谁看见吧……这样想着的同时、快感一口气跑到最高处
+;TranslatedMark いっそ、见つけてくれないだろうか……そんなことを思いながら、高みへと上り诘める
+;(画像パッチ)
+;SHOW_IMAGE ai_k19_e2_2
+CALL SHOW_IMAGE("ai_k19_e2_2", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 2, 5)
+PRINTFORMW 「啊 哈、啊、啊啊啊啊啊ーーーーー♥」
+;TranslatedMark 「あっは、あっ、あぁあああーーーーーっ♥」
+PRINTFORMW 格外响亮的声音响遍暗夜、%STR_BODY("膣：欲情", 对象)%一边高叫一边潮吹了
+;TranslatedMark ひときわ高い声が暗夜を裂き、%STR_BODY("膣：欲情", 对象)%からは音を立てて潮が喷き出した
+PRINTFORMW 果然还是被听见了吗、大街那边开始传来窃窃谈语声……
+;TranslatedMark さすがに闻こえてしまったか、表通りがざわつき始める……
+PRINTFORMW 「哈、啊、啊啊、哈啊……♥」
+;TranslatedMark 「は、あっ、あぁっ、はぁ……♥」
+PRINTFORMW 在被发现之前必须要离开。现在的%ANAME(对象)%还残留着这种程度的冷静理性
+;TranslatedMark 见つかる前に退散しなくては。それくらい考える冷静さは、今の%ANAME(对象)%にも残っている
+PRINTFORMW 不过、下次时、能做出同样正确的判断吗？
+;TranslatedMark けれども、次に同じことをしたとき、同じように正しい判断をできるだろうか？
+PRINTFORMW 被谁发现了、抱着美妙的妄想、%ANAME(对象)%带着高潮的余韵回到据点……
+;TranslatedMark 谁かに见つかってしまう、そんな甘い妄想を抱きながら、%ANAME(对象)%は绝顶の余韵とともに据点へと戻った……
+
+CALL FUCK(对象, "Ｖ, 露出, 自慰, 性技", "处女丧失", 0, "", "振动棒")
+
+RETURN 1

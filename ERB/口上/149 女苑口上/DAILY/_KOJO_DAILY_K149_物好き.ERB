@@ -1,0 +1,74 @@
+﻿@KOJO_DAILY_K149_MONOZUKI_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K149_MONOZUKI_RATE(对象)
+#DIM 对象
+RETURN 200
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K149_MONOZUKI_DECISION(对象)
+#DIM 对象
+#DIM 紫苑
+
+紫苑 = NAME_TO_CHARA("紫苑")
+
+SIF KDVAR:对象:紫苑_物乞い != 2
+	RETURN 0
+
+SIF KDVAR:对象:女苑_物好き
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 0, 0) && CHECK_KOJO_DAILY_HAPPEN(紫苑)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K149_MONOZUKI_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K149_MONOZUKI(对象)
+#DIM 对象
+#DIM 紫苑
+紫苑 = NAME_TO_CHARA("紫苑")
+
+PRINTFORMW 「嗯、你是%ANAME(MASTER)%？」
+PRINTFORMW 在街上巡视的时候、突然被少女搭话了
+PRINTFORMW 穿着感觉异常奢华的服装……
+;SHOW_IMAGE ai_k149_e1_1
+CALL SHOW_IMAGE("ai_k149_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL ICPRINT(@"啊啊、我是<%NAME_FORMAL(对象)%>。是你捡到的%ANAME(紫苑)%的妹妹哟」", "W", カラー_注意)
+PRINTFORMW 「应该知道我姐姐是什么人吧？　贫乏神哦？　竟然会中意她还让她成为同伴、真是奇妙」
+PRINTFORMW 「因为她一脸好奇的样子、就带她游山玩水么」
+PRINTFORMW 「嘛、既然好不容易把她拉进去了、那就好好干吧。那么再见」
+PRINTFORMW 「……啊啊、对了对了。谢谢惠顾」
+PRINTFORMW 不担心姐姐么。只说了这点话、%ANAME(对象)%就离开了
+PRINTFORMW ……最后说的谢谢惠顾、到底是什么意思……
+PRINTFORML
+PRINTFORMW 之后、%ANAME(MASTER)%非常想要散财、于是浪费了大量金钱
+LOCAL = MIN(MONEY / 5, 30000)
+;MONEY -= LOCAL
+CALL ADD_MONEY(-1*(LOCAL))
+CALL ICPRINT(@"浪费了<{LOCAL}>金", "W", カラー_注意)
+CALL COLOR_PRINTW(@"结识了%ANAME(对象)%", カラー_注意)
+CFLAG:对象:面识 = 1
+KDVAR:对象:女苑_物好き = 1
+
+
+RETURN 1

@@ -1,0 +1,566 @@
+﻿;============================================================================== 
+;◇謎の行商人　ボタンが長めなので個別に變更
+;============================================================================== 
+@GAMBLE_GYOUSYOU
+#DIM FIRST_LINE
+
+CALL TITLE_CATEGORY_GENERAL("尋找商人")
+PRINTL 
+	SETCOLOR COLOR("シルバー")
+	PRINTL 
+	PRINTFORML    环顾四周，穿着暴露激烈服装的神秘美女向我搭话……
+	;TranslatedMark 辺りを見回していると露出の激しい衣装を纏った謎の美女が話しかけてきた…
+	PRINTL 
+	PRINTFORML   「啊，好像在找什么东西呢~」
+	;TranslatedMark 「はぁい、なにかお探しのようですね～」
+	PRINTFORML   「如果有FP的话，在这里可以和好的交换」
+	;TranslatedMark 「もしFPをお持ちでしたら、こちらで良いものと交換が出来ますよぉ」
+	PRINTFORML   「如果有FP的话，在这里可以和好的交换」
+	;TranslatedMark 「交換できる商品についての案内書きも用意していますから、事前にちゃーんと確認されて下さいねぇ」
+	PRINTFORML   「啊，交换后不接受退货，请注意」
+	;TranslatedMark 「あ、交換後の返品は受け受けておりませんので、お気をつけ下さ～い」
+	RESETCOLOR
+$INPUT_LOOP
+
+RESETCOLOR
+CALL COLOR_LINE
+PRINTFORM   所持FP:
+SETCOLOR COLOR("オレンジ")
+PRINTFORM  %NO_FORMAT(GAMBLE_MONEY)%
+RESETCOLOR
+PRINTL 
+CALL COLOR_LINE
+PRINTFORM   [ 100]商品と交換する
+PRINT 　　
+PRINTFORM  [ 101]商品説明を見る
+PRINTL 
+CALL COLOR_LINE
+PRINT   [   0]返回
+
+INPUT 0
+
+IF RESULT == 0
+	CALL COLOR_LINE
+	SETCOLOR COLOR("シルバー")
+	PRINTFORML  「あら、お帰りですか？」
+	PRINTFORML  「FPが貯まりましたら是非またご利用下さいねぇ」
+	PRINTFORMW  「またのご来店、お待ちしてま～す」
+	RESETCOLOR
+	PRINTL 
+SHOP_TIME ++
+BEGIN TURNEND
+RETURN
+
+ELSEIF RESULT == 100
+	CALL PRODUCT_EXCHANGE
+ELSEIF RESULT == 101
+	CALL DESCRIPTION_OF_ITEM
+ENDIF
+
+GOTO INPUT_LOOP
+
+;描写をクリアしない
+LINES_SHOP = LINECOUNT
+
+RETURN 1
+
+;============================================================================== 
+;◇FPの交換（レイアウトをメイン頁に統一・タイトル・テキスト・情報・ボタンの順に）
+;============================================================================== 
+@PRODUCT_EXCHANGE
+#DIM 額 = 0, 3000, 3000, 3000, 6000, 6000 ,9000, 9000, 9000, 9000, 9000, 9000 ,9000, 3000, 3000
+CALL TITLE_CATEGORY_GENERAL("商品と交換")
+	PRINTL 
+	LOCALS:0 = 魔術礼装「カルデア戦闘服」
+	IF GAMBLE_MONEY >= 額:1 && GET_EMPTY_SKILL_SLOT(MASTER, 技能_ジャンル_SP) != -1
+		PRINT   
+		PRINTFORM  [{1, 4}]%LOCALS:0, 18%
+		PRINT   
+		SETCOLOR COLOR("シルバー")
+		PRINTPLAINFORM FP:%NO_FORMAT(額:1), 6%
+		RESETCOLOR
+	ELSE
+		PRINT   
+		SETCOLOR COLOR("グレー")
+		PRINTPLAINFORM [{1, 4}]%LOCALS:0, 18%
+		PRINT   
+		PRINTPLAINFORM FP:%NO_FORMAT(額:1), 6%
+		RESETCOLOR
+	ENDIF
+	PRINTL 
+	LOCALS:0 = 魔術礼装「魔術協会制服」
+	IF GAMBLE_MONEY >= 額:2 && GET_EMPTY_SKILL_SLOT(MASTER, 技能_ジャンル_SP) != -1
+		PRINT   
+		PRINTFORM  [{2, 4}]%LOCALS:0, 18%
+		PRINT   
+		SETCOLOR COLOR("シルバー")
+		PRINTPLAINFORM FP:%NO_FORMAT(額:2), 6%
+		RESETCOLOR
+	ELSE
+		PRINT   
+		SETCOLOR COLOR("グレー")
+		PRINTPLAINFORM [{2, 4}]%LOCALS:0, 18%
+		PRINT   
+		PRINTPLAINFORM FP:%NO_FORMAT(額:2), 6%
+		RESETCOLOR
+	ENDIF
+	PRINTL 
+	LOCALS:0 = 魔術礼装「ロイヤルブランド」
+	IF GAMBLE_MONEY >= 額:3 && GET_EMPTY_SKILL_SLOT(MASTER, 技能_ジャンル_SP) != -1
+		PRINT   
+		PRINTFORM  [{3, 4}]%LOCALS:0, 18%
+		PRINT   
+		SETCOLOR COLOR("シルバー")
+		PRINTPLAINFORM FP:%NO_FORMAT(額:3), 6%
+		RESETCOLOR
+	ELSE
+		PRINT   
+		SETCOLOR COLOR("グレー")
+		PRINTPLAINFORM [{3, 4}]%LOCALS:0, 18%
+		PRINT   
+		PRINTPLAINFORM FP:%NO_FORMAT(額:3), 6%
+		RESETCOLOR
+	ENDIF
+		PRINTL 
+	LOCALS:0 = 魔術礼装「アトラス院制服」
+	IF GAMBLE_MONEY >= 額:4 && GET_EMPTY_SKILL_SLOT(MASTER, 技能_ジャンル_BASE) != -1
+		PRINT   
+		PRINTFORM  [{4, 4}]%LOCALS:0, 18%
+		PRINT   
+		SETCOLOR COLOR("シルバー")
+		PRINTPLAINFORM FP:%NO_FORMAT(額:4), 6%
+		RESETCOLOR
+	ELSE
+		PRINT   
+		SETCOLOR COLOR("グレー")
+		PRINTPLAINFORM [{4, 4}]%LOCALS:0, 18%
+		PRINT   
+		PRINTPLAINFORM FP:%NO_FORMAT(額:4), 6%
+		RESETCOLOR
+	ENDIF
+	PRINTL 
+	LOCALS:0 = 魔術礼装「アニバーサリー・ブロンド
+	IF GAMBLE_MONEY >= 額:5 && GET_EMPTY_SKILL_SLOT(MASTER, 技能_ジャンル_SP) != -1
+		PRINT   
+		PRINTFORM  [{5, 4}]%LOCALS:0, 18%
+		PRINT   
+		SETCOLOR COLOR("シルバー")
+		PRINTPLAINFORM FP:%NO_FORMAT(額:5), 6%
+		RESETCOLOR
+	ELSE
+		PRINT   
+		SETCOLOR COLOR("グレー")
+		PRINTPLAINFORM [{5, 4}]%LOCALS:0, 18%
+		PRINT   
+		PRINTPLAINFORM FP:%NO_FORMAT(額:5), 6%
+		RESETCOLOR
+	ENDIF
+	PRINTL 
+	LOCALS:0 = 無銘の長剣の習得
+	IF GAMBLE_MONEY >= 額:6 && GET_EMPTY_SKILL_SLOT(MASTER, 技能_ジャンル_SP) != -1
+		PRINT   
+		PRINTFORM  [{6, 4}]%LOCALS:0, 18%
+		PRINT   
+		SETCOLOR COLOR("シルバー")
+		PRINTPLAINFORM FP:%NO_FORMAT(額:6), 6%
+		RESETCOLOR
+	ELSE
+		PRINT   
+		SETCOLOR COLOR("グレー")
+		PRINTPLAINFORM [{6, 4}]%LOCALS:0, 18%
+		PRINT   
+		PRINTPLAINFORM FP:%NO_FORMAT(額:6), 6%
+		RESETCOLOR
+	ENDIF
+	PRINTL 
+	LOCALS:0 = 無銘の魔槍の習得
+	IF GAMBLE_MONEY >= 額:7 && GET_EMPTY_SKILL_SLOT(MASTER, 技能_ジャンル_SP) != -1
+		PRINT   
+		PRINTFORM  [{7, 4}]%LOCALS:0, 18%
+		PRINT   
+		SETCOLOR COLOR("シルバー")
+		PRINTPLAINFORM FP:%NO_FORMAT(額:7), 6%
+		RESETCOLOR
+	ELSE
+		PRINT   
+		SETCOLOR COLOR("グレー")
+		PRINTPLAINFORM [{7, 4}]%LOCALS:0, 18%
+		PRINT   
+		PRINTPLAINFORM FP:%NO_FORMAT(額:7), 6%
+		RESETCOLOR
+	ENDIF
+	PRINTL 
+	LOCALS:0 = 無銘の強弓の習得
+	IF GAMBLE_MONEY >= 額:8 && GET_EMPTY_SKILL_SLOT(MASTER, 技能_ジャンル_SP) != -1
+		PRINT   
+		PRINTFORM  [{8, 4}]%LOCALS:0, 18%
+		PRINT   
+		SETCOLOR COLOR("シルバー")
+		PRINTPLAINFORM FP:%NO_FORMAT(額:8), 6%
+		RESETCOLOR
+	ELSE
+		PRINT   
+		SETCOLOR COLOR("グレー")
+		PRINTPLAINFORM [{8, 4}]%LOCALS:0, 18%
+		PRINT   
+		PRINTPLAINFORM FP:%NO_FORMAT(額:8), 6%
+		RESETCOLOR
+	ENDIF
+	PRINTL 
+	LOCALS:0 = 無銘の大斧の習得
+	IF GAMBLE_MONEY >= 額:9 && GET_EMPTY_SKILL_SLOT(MASTER, 技能_ジャンル_SP) != -1
+		PRINT   
+		PRINTFORM  [{9, 4}]%LOCALS:0, 18%
+		PRINT   
+		SETCOLOR COLOR("シルバー")
+		PRINTPLAINFORM FP:%NO_FORMAT(額:9), 6%
+		RESETCOLOR
+	ELSE
+		PRINT   
+		SETCOLOR COLOR("グレー")
+		PRINTPLAINFORM [{9, 4}]%LOCALS:0, 18%
+		PRINT   
+		PRINTPLAINFORM FP:%NO_FORMAT(額:9), 6%
+		RESETCOLOR
+	ENDIF
+	PRINTL 
+	LOCALS:0 = 無銘の短刀の習得
+	IF GAMBLE_MONEY >= 額:10 && GET_EMPTY_SKILL_SLOT(MASTER, 技能_ジャンル_SP) != -1
+		PRINT   
+		PRINTFORM  [{10, 4}]%LOCALS:0, 18%
+		PRINT   
+		SETCOLOR COLOR("シルバー")
+		PRINTPLAINFORM FP:%NO_FORMAT(額:10), 6%
+		RESETCOLOR
+	ELSE
+		PRINT   
+		SETCOLOR COLOR("グレー")
+		PRINTPLAINFORM [{10, 4}]%LOCALS:0, 18%
+		PRINT   
+		PRINTPLAINFORM FP:%NO_FORMAT(額:10), 6%
+		RESETCOLOR
+	ENDIF
+	PRINTL 
+	LOCALS:0 = 無銘の駿馬の習得
+	IF GAMBLE_MONEY >= 額:11 && GET_EMPTY_SKILL_SLOT(MASTER, 技能_ジャンル_SP) != -1
+		PRINT   
+		PRINTFORM  [{11, 4}]%LOCALS:0, 18%
+		PRINT   
+		SETCOLOR COLOR("シルバー")
+		PRINTPLAINFORM FP:%NO_FORMAT(額:11), 6%
+		RESETCOLOR
+	ELSE
+		PRINT   
+		SETCOLOR COLOR("グレー")
+		PRINTPLAINFORM [{11, 4}]%LOCALS:0, 18%
+		PRINT   
+		PRINTPLAINFORM FP:%NO_FORMAT(額:11), 6%
+		RESETCOLOR
+	ENDIF
+	PRINTL 
+	LOCALS:0 = 無銘の宝杖の習得
+	IF GAMBLE_MONEY >= 額:12 && GET_EMPTY_SKILL_SLOT(MASTER, 技能_ジャンル_SP) != -1
+		PRINT   
+		PRINTFORM  [{12, 4}]%LOCALS:0, 18%
+		PRINT   
+		SETCOLOR COLOR("シルバー")
+		PRINTPLAINFORM FP:%NO_FORMAT(額:12), 6%
+		RESETCOLOR
+	ELSE
+		PRINT   
+		SETCOLOR COLOR("グレー")
+		PRINTPLAINFORM [{12, 4}]%LOCALS:0, 18%
+		PRINT   
+		PRINTPLAINFORM FP:%NO_FORMAT(額:12), 6%
+		RESETCOLOR
+	ENDIF
+	PRINTL 
+	LOCALS:0 = 麻醉乙醚を購入
+	IF GAMBLE_MONEY >= 額:13
+		PRINT   
+		PRINTFORM  [{13, 4}]%LOCALS:0, 18%
+		PRINT   
+		SETCOLOR COLOR("シルバー")
+		PRINTPLAINFORM FP:%NO_FORMAT(額:13), 6%
+		RESETCOLOR
+	ELSE
+		PRINT   
+		SETCOLOR COLOR("グレー")
+		PRINTPLAINFORM [{13, 4}]%LOCALS:0, 18%
+		PRINT   
+		PRINTPLAINFORM FP:%NO_FORMAT(額:13), 6%
+		RESETCOLOR
+	ENDIF
+	PRINTL 
+	LOCALS:0 = 神瓶之酒を購入
+	IF GAMBLE_MONEY >= 額:14
+		PRINT   
+		PRINTFORM  [{14, 4}]%LOCALS:0, 18%
+		PRINT   
+		SETCOLOR COLOR("シルバー")
+		PRINTPLAINFORM FP:%NO_FORMAT(額:14), 6%
+		RESETCOLOR
+	ELSE
+		PRINT   
+		SETCOLOR COLOR("グレー")
+		PRINTPLAINFORM [{14, 4}]%LOCALS:0, 18%
+		PRINT   
+		PRINTPLAINFORM FP:%NO_FORMAT(額:14), 6%
+		RESETCOLOR
+	ENDIF
+	PRINTL 
+	CALL COLOR_LINE
+	PRINTFORM   [   0]返回
+	PRINTL 
+
+	$INPUT_LOOP
+	INPUT 0
+
+	LOCAL:0 = RESULT
+	IF RESULT == 0
+		RETURN 0
+	ENDIF
+
+	CLEARLINE 1
+	PRINTL 
+		SETCOLOR COLOR("シルバー")
+		SELECTCASE LOCAL:0
+			CASE 1
+				PRINTFORML   「您想要魔术礼装的卡尔迪亚战斗服是吧」
+				;TranslatedMark 「魔術礼装のカルデア戦闘服をご希望ですね」
+				PRINTFORML   「那么请这边走．」
+				;TranslatedMark 「それではこちらをどうぞ～」
+				PRINTL
+				CALL LEARN_SKILL_GENERAL_BY_NAME(MASTER, "全体強化")
+				CALL COLOR_PRINTW(@"   借助%ANAME(MASTER)%礼装的補助、習得了技能「全体強化」！", カラー_注意)
+			CASE 2
+				PRINTFORML   「您想要魔术礼服的魔术协会制服是吧」
+				;TranslatedMark 「魔術礼装の魔術協会制服をご希望ですね」
+				PRINTFORML   「那么请这边走．」
+				;TranslatedMark 「それではこちらをどうぞ～」
+				PRINTL
+				CALL LEARN_SKILL_GENERAL_BY_NAME(MASTER, "霊子譲渡")
+				CALL COLOR_PRINTW(@"   借助%ANAME(MASTER)%礼装的補助、習得了技能「霊子譲渡」！", カラー_注意)
+			CASE 3
+				PRINTFORML   「您想要魔术礼服的皇家品牌对吧」
+				;TranslatedMark 「魔術礼装のロイヤルブランドをご希望ですね」
+				PRINTFORML   「那么请这边走．」
+				;TranslatedMark 「それではこちらをどうぞ～」
+				PRINTL
+				CALL LEARN_SKILL_GENERAL_BY_NAME(MASTER, "鉄の専心")
+				CALL COLOR_PRINTW(@"   借助%ANAME(MASTER)%礼装的補助、習得了技能「鉄の専心」！！", カラー_注意)
+			CASE 4
+				PRINTFORML   「您想要魔术礼装的阿特拉斯院制服是吧」
+				;TranslatedMark 「魔術礼装のアトラス院制服をご希望ですね」
+				PRINTFORML   「那么请这边走．」
+				;TranslatedMark 「それではこちらをどうぞ～」
+				PRINTL
+				CALL LEARN_SKILL_GENERAL_BY_NAME(MASTER, "オシリスの塵")
+				CALL COLOR_PRINTW(@"   借助%ANAME(MASTER)%礼装的補助、習得了技能「奥西里斯尘埃」！", カラー_注意)
+			CASE 5
+				PRINTFORML   「您想要魔术礼装的纪念品金发夹是吧」
+				;TranslatedMark 「魔術礼装のアニバーサリー・ブロンドをご希望ですね」
+				PRINTFORML   「那么请这边走．」
+				;TranslatedMark 「それではこちらをどうぞ～」
+				PRINTL
+				CALL LEARN_SKILL_GENERAL_BY_NAME(MASTER, "騎士の誓い")
+				CALL COLOR_PRINTW(@"   借助%ANAME(MASTER)%礼装的補助、習得了技能「騎士の誓い」！", カラー_注意)
+			CASE 6
+				PRINTFORML   「您希望学习无铭牌的长剑对吧」
+				;TranslatedMark 「無銘の長剣の習得をご希望ですね」
+				PRINTFORML   「那么请到这边来．」
+				;TranslatedMark 「それではこちらにどうぞ～」
+				PRINTL
+				CALL LEARN_SKILL_GENERAL_BY_NAME(MASTER, "無銘の長剣")
+				CALL COLOR_PRINTW(@"   %ANAME(MASTER)%習得技能「無銘の長剣」！！", カラー_注意)
+			CASE 7
+				PRINTFORML   「您希望学习不铭记的魔枪对吧」
+				;TranslatedMark 「無銘の魔槍の習得の習得をご希望ですね」
+				PRINTFORML   「那么请到这边来．」
+				;TranslatedMark 「それではこちらにどうぞ～」
+				PRINTL
+				CALL LEARN_SKILL_GENERAL_BY_NAME(MASTER, "無銘の魔槍")
+				CALL COLOR_PRINTW(@"   %ANAME(MASTER)%習得技能「無銘の魔槍」！！", カラー_注意)
+			CASE 8
+				PRINTFORML   「您希望学习无铭牌的强弓对吧」
+				;TranslatedMark 「無銘の強弓の習得の習得をご希望ですね」
+				PRINTFORML   「那么请到这边来．」
+				;TranslatedMark 「それではこちらにどうぞ～」
+				PRINTL
+				CALL LEARN_SKILL_GENERAL_BY_NAME(MASTER, "無銘の強弓")
+				CALL COLOR_PRINTW(@"   %ANAME(MASTER)%習得技能「無銘の強弓」！！", カラー_注意)
+			CASE 9
+				PRINTFORML   「您希望学习无名大斧吧」
+				;TranslatedMark 「無銘の大斧の習得の習得をご希望ですね」
+				PRINTFORML   「那么请到这边来．」
+				;TranslatedMark 「それではこちらにどうぞ～」
+				PRINTL
+				CALL LEARN_SKILL_GENERAL_BY_NAME(MASTER, "無銘の大斧")
+				CALL COLOR_PRINTW(@"   %ANAME(MASTER)%習得技能「無銘の大斧」！！", カラー_注意)
+			CASE 10
+				PRINTFORML   「您希望学习无铭牌的短刀对吧」
+				;TranslatedMark 「無銘の短刀の習得の習得をご希望ですね」
+				PRINTFORML   「那么请到这边来．」
+				;TranslatedMark 「それではこちらにどうぞ～」
+				PRINTL
+				CALL LEARN_SKILL_GENERAL_BY_NAME(MASTER, "無銘の短刀")
+				CALL COLOR_PRINTW(@"   %ANAME(MASTER)%習得技能「無銘の短刀」！！", カラー_注意)
+			CASE 11
+				PRINTFORML   「您希望学习无名骏马吧」
+				;TranslatedMark 「無銘の駿馬の習得の習得をご希望ですね」
+				PRINTFORML   「那么请到这边来．」
+				;TranslatedMark 「それではこちらにどうぞ～」
+				PRINTL
+				CALL LEARN_SKILL_GENERAL_BY_NAME(MASTER, "無銘の駿馬")
+				CALL COLOR_PRINTW(@"   %ANAME(MASTER)%習得技能「無銘の駿馬」！！", カラー_注意)
+			CASE 12
+				PRINTFORML   「您希望学习无名宝杖对吧」
+				;TranslatedMark 「無銘の宝杖の習得をご希望ですね」
+				PRINTFORML   「那么请到这边来．」
+				;TranslatedMark 「それではこちらにどうぞ～」
+				PRINTL
+				CALL LEARN_SKILL_GENERAL_BY_NAME(MASTER, "無銘の宝杖")
+				CALL COLOR_PRINTW(@"   %ANAME(MASTER)%習得技能「無銘の宝杖」！！", カラー_注意)
+			CASE 13
+				PRINTFORML   「您要买麻醉乙勒吧」
+				;TranslatedMark 「麻醉乙醚をご購入ですね」
+				PRINTFORML   「那么请这边走．」
+				;TranslatedMark 「それではこちらをどうぞ～」
+				PRINTL
+				CALL COLOR_PRINTW(@"   %ANAME(MASTER)%入手了一份麻醉乙醚！", カラー_注意)
+				ITEM:麻醉乙醚 += 1
+			CASE 14
+				PRINTFORML   「您要买神瓶之酒是吧」
+				;TranslatedMark 「神瓶之酒をご購入ですね」
+				PRINTFORML   「那么请这边走．」
+				;TranslatedMark 「それではこちらをどうぞ～」
+				PRINTL
+				CALL COLOR_PRINTW(@"   %ANAME(MASTER)%入手了一份神瓶之酒！", カラー_注意)
+				ITEM:神瓶之酒 += 1
+		ENDSELECT
+		PRINTL
+		RESETCOLOR
+		PRINTFORML    和FP交换了商品……
+		;TranslatedMark FPと商品を交換した…
+	SETCOLOR COLOR("シルバー")
+	PRINTL 
+	PRINTFORML   「每次都有」
+	;TranslatedMark 「毎度あり～」
+	RESETCOLOR
+	GAMBLE_MONEY -= 額:(LOCAL:0)
+	RETURN 0
+;============================================================================== 
+;■商品説明
+;============================================================================== 
+@DESCRIPTION_OF_ITEM
+
+PRINTFORML   ◇◇FPで交換できる賞品について◇◇
+PRINTL
+PRINTFORML   道具の交換や、%ANAME(MASTER)%が技能を覚えることが出来ます
+PRINTFORML   但是技能框没有空位的话，不能记住技能
+;TranslatedMark ただし技能枠に空きがない場合、技能を覚えることは出来ません
+PRINTFORML   另外，一旦忘记技能后，再次取得技能时也需要支付交换所需的FP
+;TranslatedMark また、一度技能を忘れた後、再度取得する場合も交換に必要なFPを支払う必要があります
+PRINTL
+WAIT
+CALL COLOR_PRINTL("  【魔術礼装「カルデア戦闘服」】必要FP、", GETDEFCOLOR(), "3000", カラー_オレンジ)
+PRINTFORML   習得技能「全体強化」
+;TranslatedMark 技能「全体強化」を習得出来る
+PRINTFORML   技能效果「我方全体攻击力上升」
+;TranslatedMark 技能効果「味方全体の攻撃力を上升」
+PRINTFORML   発動率：15.0
+PRINTL
+WAIT
+CALL COLOR_PRINTL("  【魔術礼装「魔術協会制服」】必要FP、", GETDEFCOLOR(), "3000", カラー_オレンジ)
+PRINTFORML   習得技能「霊子譲渡」
+;TranslatedMark 技能「霊子譲渡」を習得出来る
+PRINTFORML   技能效果「我方全体NP上升」
+;TranslatedMark 技能効果「味方単体のNPを増やす」
+PRINTFORML   発動率：20.0
+PRINTL
+WAIT
+CALL COLOR_PRINTL("  【魔術礼装「ロイヤルブランド」】必要FP、", GETDEFCOLOR(), "3000", カラー_オレンジ)
+PRINTFORML   習得技能「鉄の専心」
+;TranslatedMark 技能「鉄の専心」を習得出来る
+PRINTFORML   技能効果「己方単体的防衛・知略上升」
+;TranslatedMark 技能効果「味方単体の防衛・知略上升」
+PRINTFORML   発動率：18.0
+PRINTL
+WAIT
+CALL COLOR_PRINTL("  【魔術礼装「アトラス院制服」】必要FP、", GETDEFCOLOR(), "6000", カラー_オレンジ)
+PRINTFORML   習得技能「奥西里斯的尘埃」
+;TranslatedMark 技能「オシリスの塵」を習得出来る
+PRINTFORML   技能効果「自部隊获得無敵效果」
+;TranslatedMark 技能効果「自部隊へ無敵を付与」
+PRINTFORML   発動率：10.0
+PRINTL
+WAIT
+CALL COLOR_PRINTL("  【魔術礼装「アニバーサリー・ブロンド】必要FP、", GETDEFCOLOR(), "6000", カラー_オレンジ)
+PRINTFORML   習得技能「骑士的誓言」
+;TranslatedMark 技能「騎士の誓い」を習得出来る
+PRINTFORML   技能効果「味方単体にガッツ状態を付与」
+PRINTFORML   発動率：50.0
+PRINTL
+WAIT
+CALL COLOR_PRINTL("  【無銘の長剣の習得】必要FP、", GETDEFCOLOR(), "9000", カラー_オレンジ)
+PRINTFORML   技能【無銘の長剣】を習得出来る
+PRINTFORML   技能効果「給予敵部隊傷害、自身の武闘・防衛を上升」
+PRINTFORML   発動率：20.0
+PRINTL
+WAIT
+CALL COLOR_PRINTL("  【無銘の魔槍の習得】必要FP、", GETDEFCOLOR(), "9000", カラー_オレンジ)
+PRINTFORML   技能【無銘の魔槍】を習得出来る
+PRINTFORML   技能効果「給予敵部隊傷害、自身の防衛を上升」
+PRINTFORML   発動率：20.0
+PRINTL
+WAIT
+CALL COLOR_PRINTL("  【無銘の強弓の習得】必要FP、", GETDEFCOLOR(), "9000", カラー_オレンジ)
+PRINTFORML   技能【無銘の強弓】を習得出来る
+PRINTFORML   技能効果「讓敵部隊連續受損」
+PRINTFORML   発動率：20.0
+PRINTL
+WAIT
+CALL COLOR_PRINTL("  【無銘の大斧の習得】必要FP、", GETDEFCOLOR(), "9000", カラー_オレンジ)
+PRINTFORML   技能【無銘の大斧】を習得出来る
+PRINTFORML   技能効果「給予敵部隊傷害、自身の武闘を上升」
+PRINTFORML   発動率：20.0
+PRINTL
+WAIT
+CALL COLOR_PRINTL("  【無銘の短刀の習得】必要FP、", GETDEFCOLOR(), "9000", カラー_オレンジ)
+PRINTFORML   技能【無銘の短刀】を習得出来る
+PRINTFORML   技能効果「敵一人の武闘と防衛を下降し、低確率で戦闘不能状態を付与」
+PRINTFORML   発動率：20.0
+PRINTL
+WAIT
+CALL COLOR_PRINTL("  【無銘の駿馬の習得】必要FP、", GETDEFCOLOR(), "9000", カラー_オレンジ)
+PRINTFORML   技能【無銘の駿馬】を習得出来る
+PRINTFORML   技能効果「戦闘に先んじて、自部隊が突撃を仕掛ける」
+PRINTFORML   発動率：20.0
+PRINTL
+WAIT
+CALL COLOR_PRINTL("  【無銘の宝杖の習得】必要FP、", GETDEFCOLOR(), "9000", カラー_オレンジ)
+PRINTFORML   技能【無銘の宝杖】を習得出来る
+PRINTFORML   技能効果「自身の知略・魔術・技能発動率を上升」
+PRINTFORML   発動率：20.0
+PRINTL
+WAIT
+CALL COLOR_PRINTL("  【麻醉乙醚の購入】必要FP、", GETDEFCOLOR(), "3000", カラー_オレンジ)
+PRINTFORML   道具「麻醉乙醚」を購入出来る
+PRINTFORML   道具効果「相手の体力を回復させることが出来る」
+PRINTFORML   使用するには相手の体力が50を切っており、使用者に性知識が3必要
+PRINTL
+WAIT
+CALL COLOR_PRINTL("  【神瓶之酒の購入】必要FP、", GETDEFCOLOR(), "3000", カラー_オレンジ)
+PRINTFORML   道具「神瓶之酒」を購入出来る
+PRINTFORML   道具効果「相手の気力を回復させることが出来る」
+PRINTFORML   使用するには相手の気力が50を切っており、使用者に性知識が3必要
+PRINTL
+WAIT
+CALL COLOR_LINE
+PRINTFORM   [   0]返回
+$INPUT_LOOP
+INPUT 0
+
+PRINTW
+
+RETURN 0

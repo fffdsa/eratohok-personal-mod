@@ -1,0 +1,156 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_MIKO_AND_YOUKAI_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_MIKO_AND_YOUKAI_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_MIKO_AND_YOUKAI(对象)
+#DIM 对象
+
+PRINTFORML 遇到了退治妖怪中的巫女
+PRINTFORMW 但是流浪妖怪比她更强
+PRINTFORML 怎么办？
+PRINTFORML
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "武斗"))
+CALL ASK_MULTI_JUDGE("帮助她", 1, "逃走", 1, "帮助她『痴女向』", IS_FEMALE(对象))
+
+SELECTCASE RESULT
+CASE 0
+	PRINTFORML 助她一臂之力
+	PRINTFORMW %ANAME(对象)%拔出剑来加入了战斗
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORMW ・
+	IF LIMIT(ABL:对象:武斗, 40, 90) > RAND:100
+		PRINTFORML %ANAME(对象)%们的攻击打跑了妖怪
+		CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:80 + 10, 1)
+		PRINTFORMW 巫女虽然平安但是却受了伤的样子
+		IF HAS_PENIS(对象) || (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORML 怎么办？
+			CALL ASK_YN("推倒她" ,"搀扶")
+			IF RESULT == 0
+				IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+					PRINTFORMW 从破破烂烂的巫女服的缝隙中露出来的白皙肌肤酿造出一种奇妙的色情感
+					PRINTFORML 虽然两个人都是女孩子，但满脸通红，拼命遮掩着自己的巫女小姐却让%ANAME(对象)%心中萌发出一种奇妙的感情
+					PRINTFORMW 面对一边说着“让我检查一下有没有受伤”一边满脸坏笑地接近着的%ANAME(对象)%，少女只能无助地缩成一团……
+					PRINTFORML
+					PRINTFORML 因为是巫女，所以是对这种事情毫无经验的肉体，在%ANAME(对象)%的攻势下丝毫没有招架之力
+					PRINTFORML 指尖划过胸前粉红色的突起时，少女的身体夸张地颤抖了一下，嘴角漏出一声可爱的悲鸣
+					PRINTFORML 对此感到很有意思的%ANAME(对象)%恶作剧一般地刺激着那个部位，少女的乳头在她的动作下逐渐变得坚硬
+					PRINTFORML %ANAME(对象)%趁势舔了一下少女的阴蒂，随着一阵抽搐，少女的身体绷紧到了极限，接着就软绵绵地倒在了地上
+					PRINTFORMW 看着像一条鱼儿一样不停抽动着的少女，%ANAME(对象)%多少萌生了一点怜悯之情，想着这次就先放过她……
+					PRINTFORML 但是刚要起身，%ANAME(对象)%感到好像传来了一股阻力，原来是眼神还没有脱离迷离状态的少女正拽着她的衣角
+					PRINTFORML 哎呀哎呀，那就没有办法了。于是%ANAME(对象)%再一次将巫女少女压在了身下
+					PRINTFORML 二人的身体交缠在一起，直到夜幕降临……
+					CALL FUCK(对象, "性技, 性交, 奉仕, 接吻, Ｃ, Ｂ, Ｍ, 百合", "接吻丧失", 0, "巫女的嘴唇", "", "", "强奸")
+					PRINTFORML
+					PRINTFORMW 最后，%ANAME(对象)%把精疲力尽的少女抱回了村庄
+					RETURN 1
+				ENDIF
+
+				PRINTFORMW ボロボロの巫女少女の服の隙间から覗く素肌が妙な色气を酿し出していた
+				PRINTFORML 战斗后还很兴奋的%ANAME(对象)%、忍不住推倒了她
+				PRINTFORML 压住挣扎的她把肉棒插入了因为汗液蒸发而散发著女人气味的蜜穴
+				PRINTFORML 堵住她的嘴激烈抽插的时候、那柔软的膣肉都会蠢动收缩
+				PRINTFORMW 忍不住在她体内射精的时候、她猛地伸直了双腿后仰著身体高潮了
+				CALL FUCK(对象, "性技, 性交, Ｃ, Ｖ插入", "童贞丧失, 接吻丧失", 0, "巫女的嘴唇", "", "巫女的膣穴", "强奸")
+				PRINTFORML
+				PRINTFORMW 尽情享受之后把她丢在原地直接离开了
+				RETURN 1
+			ENDIF
+		ENDIF
+		PRINTFORMW %ANAME(对象)%搀扶着她把她送回了村庄
+		RETURN 1
+	ENDIF
+	PRINTFORMW 竟然输了…
+	IF IS_MALE(对象)
+		PRINTFORML 妖怪无视了%ANAME(对象)%把巫女带走了
+		PRINTFORMW %ANAME(对象)%总算是爬回了村庄
+		CALL ADD_COOLTIME(对象, 2)
+		RETURN 1
+	ENDIF
+	IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+		PRINTFORML 一路上恐惧着自己会遭受怎样对待的%ANAME(对象)%，被带到妖怪巢穴后，发现在那里的居然都是一些女性妖怪
+		PRINTFORML 似乎是因为没有男性，所以在出来抢汉子的时候碰上了%ANAME(对象)%她们的样子
+		PRINTFORMW 不过这也无法改变%ANAME(对象)%她们的命运，她们被当做男性的替代品而遭到了更加严酷的对待
+		PRINTFORML 被当做玩具的%ANAME(对象)%们，在下体塞入巨大按摩棒的状态下被迫轮流舔着妖怪的下半身
+		PRINTFORML 不仅如此，几个年幼的妖怪正胡乱蹂躏着她们的乳头，像是要吸出乳汁一样粗暴地吮吸着
+		PRINTFORML 她们的手也不能闲着，必须一刻不停给予饥渴的妖怪们刺激，不然她们迎来的就是雨点般落在屁股上的巴掌
+		PRINTFORML 雌性的气味冲击着她们的理性，没过多久，她们就完全沦为了欲望的奴隶，脸上带着啊嘿颜，全身心地投入了乱交派对之中
+		PRINTFORMW 最后，作为余兴节目，被两条粗大的双头假阳具连成一体的%ANAME(对象)%和巫女在众目睽睽之下同时达到了高潮……
+		CALL FUCK(对象, "欲望, 性交, 性技, 奉仕, 口淫, 接吻, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｖ扩张, Ａ扩张,  露出, 被虐, 苦痛快乐,  轮奸, Ｖ性交, Ａ性交, 百合", "接吻丧失, 处女丧失, Ａ处女丧失",0, @"流浪妖怪的\@RAND:2 ? 秘贝 # 嘴唇\@", "粗大按摩棒", "", "败北した末のねぐらでの调教")
+		PRINTFORML
+		PRINTFORML 沦为妖怪们的性处理用具的%ANAME(对象)%们
+		PRINTFORMW 趁着她们玩累的时候总算是一起逃了出去
+		RETURN 1
+	ENDIF
+
+	PRINTFORMW 被带到妖怪巣穴的%ANAME(对象)%们被当做性奴隶奉仕著妖怪
+	PRINTFORML 从拼命舔舐着他凶恶的肉棒的%ANAME(对象)%们的股间不断滴落着大量的精液
+	PRINTFORML 被狠狠地侵犯之后、明白了自己立场的%ANAME(对象)%们完全成为了顺从的雌性
+	PRINTFORML 令人喘不过气的雄性费洛蒙冲入了鼻子、本来应该是讨厌的味道但如今身体却因为它而开始发烫
+	PRINTFORMW 因为奉仕而满足的他把%ANAME(对象)%和巫女排成一排、再次把那凶恶的肉棒插了进去
+	CALL FUCK(对象, "欲望, 性交, 奉仕, 口淫, 接吻, Ｖ, Ｖ性交", "处女丧失, 膣内射精, 口内射精, 接吻丧失", GET_SPERM_ID("流浪妖怪"), @"流浪妖怪的\@RAND:2 ? 肉棒 # 嘴唇\@", "流浪妖怪", "", "败北した末のねぐらでの调教")
+	PRINTFORML
+	PRINTFORML 持续被狠狠玩弄的%ANAME(对象)%们
+	PRINTFORMW 找到他疲惫的时机后总算是一起逃走了
+RETURN 1
+
+CASE 1
+	PRINTFORML 在被卷入之前逃走了
+	PRINTFORMW 听到从背后传来了她的悲鸣
+	RETURN 1
+
+CASE 2
+PRINTFORMW %ANAME(对象)%和巫女合力打败了妖怪
+PRINTFORML 看了看昏迷了的妖怪、%ANAME(对象)%对巫女说了什么、巫女微笑着点了点头……
+PRINTFORML
+PRINTFORMW 神社中、被捆绑着背靠墙坐在地上的妖怪终于醒了过来、张开眼看到了让他不敢置信的画面
+PRINTFORML %ANAME(对象)%和巫女在床上浑身赤裸的亲吻著、同时正互相爱抚著对方的身体
+PRINTFORMW 听到妖怪苏醒后动静的两人分开嘴唇看了过去、晶莹的唾液滴落在乳肉上……
+PRINTFORML
+PRINTFORML 两人来到妖怪面前、%ANAME(对象)%单手撑著墙、另一只手拉扯著妖怪的头发、让%STR_BODY("膣：处女确认", 对象)%贴在他的嘴上
+PRINTFORML 同时用轻蔑的语气说『战败者就是要接受惩罚』
+PRINTFORMW 巫女则用自己的爱液对妖怪使出了淫咒、『催情』『坚挺肉棒』『精液再生』等咒语的作用让妖怪双眼赤红
+PRINTFORML
+PRINTFORML 妖怪的舔穴奉仕让%ANAME(对象)%的爱液不停流出、正当%ANAME(对象)%想夸赞妖怪的时候、却听到布料的撕裂声
+PRINTFORML 原来妖怪的裤子已经不堪重负、挺立的肉棒硬生生撕开了裤子探了出来
+PRINTFORML %ANAME(对象)%退后几步来到巫女身边、一边揉捏着她的乳肉一边说『开始吧』
+PRINTFORMW 巫女会意的点了点头、对妖怪使用了咒术『消除敌意』后、解开了他的束缚……
+PRINTFORML
+PRINTFORML 巫女把第一个榨取肉棒的机会让给了%ANAME(对象)%
+PRINTFORML %ANAME(对象)%坐到床边、M字打开的双腿把%STR_BODY("阴唇：处女确认", 对象)%展露给妖怪
+PRINTFORMW 巫女抓着妖怪的肉棒、将他牵到%ANAME(对象)%的身前、在肉棒对准膣穴后%ANAME(对象)%命令妖怪插了进去……
+PRINTFORML
+		IF TALENT:对象:处女 == 1
+		PRINTFORML 属于处女的鲜血与爱液混杂在一起流了出来
+		PRINTFORML 巫女惊讶的看向%ANAME(对象)%、没想到%ANAME(对象)%却将她拉了过去吮吸起她的乳头
+		PRINTFORMW 放下心的巫女爱抚著%ANAME(对象)%
+	ELSE
+		PRINTFORML 肉棒一下子突入到了最深处、爱液伴随着动作飞溅而出
+		PRINTFORMW 巫女将乳头塞进%ANAME(对象)%的嘴里享受着轻咬与吮吸
+	ENDIF
+PRINTFORML 妖怪双目赤红、配合着女人的动作奋力顶着腰、随着两人的动作、肉棒和子宫一次次接着吻
+PRINTFORML 不久后妖怪低吼一声、浓厚的白浊毫无阻碍的冲进了%ANAME(对象)%的最深处
+PRINTFORMW %ANAME(对象)%的小腹感受到强烈的热度，迎来了绝顶……
+PRINTFORML
+PRINTFORML 之后巫女让%ANAME(对象)%休息一会、自己开始榨取妖怪的肉棒
+PRINTFORMW 两人就这样玩弄了妖怪一整晚……
+CALL FUCK(对象, "欲望, 性交, 奉仕, 口淫, 接吻, Ｖ, Ｖ性交", "处女丧失, 膣内射精, 口内射精, 接吻丧失", GET_SPERM_ID("流浪妖怪"), @"巫女的\@RAND:2 ? 嘴唇 # 嘴唇\@", "流浪妖怪", "", "和巫女的双人责弄")
+PRINTFORML
+PRINTFORMW 天亮后、已经瘫软在地的妖怪被扔出了神社……
+RETURN 1
+
+ENDSELECT

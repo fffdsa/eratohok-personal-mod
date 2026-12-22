@@ -1,0 +1,201 @@
+﻿;调教中の情报表示
+
+;-------------------------------------------------
+;调教中の情报表示
+;-------------------------------------------------
+@SHOW_STATUS
+;ターン最初の变数の初期化
+TFLAG:0 = 0
+
+;体力气力を0～最大值の范围に收める
+CALL LIFE_LIMIT
+
+;逆调教なら常时主人公をプレイヤーに
+IF GROUPMATCH(FLAG:调教モード, 4, 5, 7)
+	CALL CLEAR_MPLY()
+	CALL CLEAR_MTAR()
+	SIF FLAG:调教モード != 7
+		CALL ADD_MPLY(MASTER)
+ENDIF
+
+;主导权を握っているキャラが疲劳・失神・睡眠・离脱状态になっていれば主导权を解除
+IF FLAG:主导权所有者 >= 0
+	IF TCVAR:(FLAG:主导权所有者):51 || TCVAR:(FLAG:主导权所有者):52 || TCVAR:(FLAG:主导权所有者):53
+		FLAG:主导权所有者 = -1
+	ENDIF
+ENDIF
+
+CUSTOMDRAWLINE ─
+CALL TITLE_CATEGORY_GENERAL("现在的状态")
+PRINTFORM %TOSTR_SPACE(34)%
+IF FLAG:继续コマンド表示绞り込み
+	PRINTBUTTON "[缩小范围:有效]", 5904
+ELSE
+	PRINTBUTTON "[缩小范围:无效]", 5904
+ENDIF
+PRINTFORM %TOSTR_SPACE(STRLENS("   "))%
+IF FLAG:调教中表示简略化
+	PRINTBUTTON "[表示:简略]", 5903
+ELSE
+	PRINTBUTTON "[表示:详细]", 5903
+ENDIF
+PRINTL
+
+CALL SHOW_EQUIP
+CALL COLOR_LINE
+
+CALL PRINT_IMAGE_IN_TRAINING
+;调教コマンドの表示
+CALL SHOW_COMMAND
+
+CALL COLOR_LINE
+
+CALL TITLE_CATEGORY_GENERAL("角色的情报")
+PRINTL
+PRINTFORM %TOSTR_SPACE(STRLENS("    "))%
+IF GROUPMATCH(FLAG:调教モード, 调教_会う, 调教_闺, 调教_捕虏调教, 调教_捕虏会话)
+	PRINTBUTTON " [执行/对象的反转]", 5900
+	PRINTBUTTON " [我命令]", 5901
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAIN  [执行/对象的反转]
+	PRINTPLAIN  [我命令]
+	RESETCOLOR
+ENDIF
+PRINTFORM %TOSTR_SPACE(STRLENS("   "))%
+
+
+PRINTBUTTON "[指令过滤器]", 5905
+PRINTFORM %TOSTR_SPACE(STRLENS("   "))%
+
+;★added a help button
+PRINTBUTTON "[帮助]", 5997
+PRINTFORM %TOSTR_SPACE(STRLENS("   "))%
+
+IF GROUPMATCH(FLAG:调教モード, 调教_会う, 调教_闺, 调教_捕虏调教, 调教_捕虏会话)
+	PRINTBUTTON "[商店]", 5998
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAIN [商店]
+	RESETCOLOR
+ENDIF
+PRINTFORM %TOSTR_SPACE(STRLENS("   "))%
+
+;逆调教・主人公が行动不能のときは终了ボタンをグレー表示(自分の意志で终了できない)
+[IF_DEBUG]
+SIF GROUPMATCH(FLAG:调教モード, 调教_逆调教通常, 调教_慰安, 调教_逆调教特殊)
+	PRINTBUTTON "[指定下次的指令]", 5996
+PRINTBUTTON "[调教终了]", 5999
+PRINTBUTTON "[设定]", 5995
+[ENDIF]
+[IF_NDEBUG]
+IF !GROUPMATCH(FLAG:调教モード, 4, 5, 7) && IS_PLAYABLE(MASTER)
+	PRINTBUTTON "[调教终了]", 5999
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTFORM [调教终了]
+	RESETCOLOR
+ENDIF
+PRINTBUTTON "[设定]", 5995
+[ENDIF]
+PRINTL
+
+CALL COLOR_LINE
+;(画像パッチ)
+; CALL SHOW_STATUS_show_picture
+CALL COLOR_LINE
+
+;逆调教または主人公が行动不能
+IF GROUPMATCH(FLAG:调教モード, 4, 5, 7) || !IS_PLAYABLE(MASTER)
+	CALL TITLE_CATEGORY_GENERAL("角色的情报")
+ELSE
+	CALL TITLE_CATEGORY_GENERAL("现在的对象")
+ENDIF
+PRINTL
+
+;逆调教
+IF GROUPMATCH(FLAG:调教モード, 4, 5, 7)
+	PRINTFORML %TOSTR_SPACE(13)%%TOSTR_SPACE(48)%心情 体力 气力    敏/钝   状态
+;参加人数が2人以上
+ELSEIF TFLAG:44 >= 2
+	PRINTFORML %TOSTR_SPACE(13)%<主导权><实行>  <对象>%TOSTR_SPACE(17)%性感/处女%TOSTR_SPACE(20)%心情 体力 气力    敏/钝   状态
+;参加人数が1人
+ELSE
+	;会いに行く
+	IF FLAG:调教モード == 0
+		IF FLAG:ウフフフラグ
+			PRINTFORML %TOSTR_SPACE(13)%<主导权>%TOSTR_SPACE(50)%心情 醉意 体力 气力    敏/钝   状态
+		ELSE
+			PRINTFORML %TOSTR_SPACE(13)%<主导权>%TOSTR_SPACE(50)%心情 醉意
+		ENDIF
+	;子育て
+	ELSEIF FLAG:调教モード == 3
+		PRINTFORML %TOSTR_SPACE(13)%<主导权>%TOSTR_SPACE(50)%心情
+	ELSE
+		PRINTFORML %TOSTR_SPACE(13)%<主导权>%TOSTR_SPACE(50)%心情 体力 气力    敏/钝   状态
+	ENDIF
+ENDIF
+
+;对象キャラの选择コマンド
+CALL SHOW_PARTICIPANT_SELECTOR
+
+CALL COLOR_LINE
+CALL TITLE_CATEGORY_GENERAL("现在的状况")
+
+;非ウフフ
+IF !FLAG:ウフフフラグ
+	;ムード表示
+	PRINTFORM %TOSTR_SPACE(STRLENS("   "))%气%TOSTR_SPACE(STRLENS("  "))%氛%TOSTR_SPACE(STRLENS(" "))%
+	LOCAL:0 = MAX(0, TFLAG:37)
+	LOCAL:1 = MAX(0, TFLAG:37 - 60)
+	SETCOLOR 0x00FF00
+	FOR LOCAL:2, 0, 6
+		IF LOCAL:0 / 10 > LOCAL:2
+			PRINTFORM %UNICODE(0x2665)%
+		ELSE
+			PRINTFORM _
+		ENDIF
+	NEXT
+	SETCOLOR 0xFF80FF
+	FOR LOCAL:2, 0, 26
+		IF LOCAL:1 / 10 > LOCAL:2
+			PRINTFORM %UNICODE(0x2665)%
+		ELSE
+			PRINTFORM _
+		ENDIF
+	NEXT
+	RESETCOLOR
+	PRINTL
+	PRINTFORM %TOSTR_SPACE(STRLENS("        "))%
+ENDIF
+
+;状况表示
+PRINTFORML               场所 <%TRAIN_PLACE%>
+
+
+;残り时间表示
+PRINT   残余时间
+FOR LOCAL:0, 0, TFLAG:56
+	IF FLAG:ウフフフラグ
+		SETCOLOR 0xFF8080
+	;デートにより追加された时间(10番以降)は紫色で表示
+	ELSEIF LOCAL:0 >= 10
+		SETCOLOR 0xFF00FF
+	ELSE
+		SETCOLOR カラー_注意
+	ENDIF
+	IF TFLAG:55 > LOCAL:0
+		PRINT ★
+	ELSE
+		PRINT ☆
+	ENDIF
+	SIF LOCAL:0 != 0 && LOCAL:0 % 5 == 4
+		PRINT |
+NEXT
+RESETCOLOR
+
+PRINTL
+
+
+
+

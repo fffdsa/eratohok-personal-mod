@@ -1,0 +1,88 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_89_PERSONAL_0_EXIST
+RETURN 1
+
+@SKILL_89_PERSONAL_0_NAME
+RESULTS = 提泰妮娅级
+
+;レベルは1-5まで
+@SKILL_89_PERSONAL_0_LEVEL
+RETURN 5
+
+;对象选择
+@SKILL_89_PERSONAL_0_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 能力, 3
+VARSET 能力
+COMBAT_SKILL_TARGET = 发动番号
+RETURN 1
+
+;发动判定
+@SKILL_89_PERSONAL_0_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+FOR LOCAL, 0, BATTLE_COMMANDER_NUM:发动侧
+	IF BATTLE_COMMANDER:发动侧:LOCAL == NAME_TO_CHARA("アリス")
+		RETURN 1
+	ENDIF
+NEXT
+RETURN 0
+
+;效果をここに记述
+@SKILL_89_PERSONAL_0_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML %ANAME(发动者)%的武斗提升！
+TIMES BATTLE_武斗パワー:发动侧:COMBAT_SKILL_TARGET, 1.5
+RETURN 1
+
+;
+@SKILL_89_PERSONAL_0_EXPLANATION
+RESULTS = 技能发动时，若我方部队中有爱丽丝，则自身武斗能力极大幅提升。
+
+@SKILL_89_PERSONAL_0_CANT_TELL
+
+
+
+
+@SKILL_89_PERSONAL_0_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1000

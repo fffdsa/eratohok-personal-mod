@@ -1,0 +1,467 @@
+﻿;================================================
+; 科技屏 #35｜数据层（从原 SHOP_SLG35_技术研究.ERB 原样搬出）
+; 纯取数/判定，不含绘制
+;================================================
+
+;------------------
+; 研究机关(建筑)带来的期数减免 → 点数加成用
+; 实现在建筑域 @BUILDING_RESEARCH_FACILITY（E-TECH-04：科技侧不再自己数建筑）
+; 1 期 = 2 点(见 @GET_RESEARCH_SPEED)
+;------------------
+@GET_RESEARCH_FACILITY(势力, ジャンル, ステージ)
+#FUNCTION
+#DIM 势力
+#DIM ジャンル
+#DIM ステージ
+
+RETURNF BUILDING_RESEARCH_FACILITY(势力, ジャンル, ステージ)
+
+
+;------------------
+; 该档所需研究点数(与势力无关)
+;------------------
+@GET_RESEARCH_COST(ジャンル, ステージ)
+#FUNCTION
+#DIM ジャンル
+#DIM ステージ
+
+SIF !INRANGE(ジャンル, 0, TECHNOLOGY_MAX_GENRE - 1) || !INRANGE(ステージ, 0, TECHNOLOGY_MAX_STAGE - 1)
+	RETURNF 0
+RETURNF TECHNOLOGY_COST:ジャンル:ステージ
+
+
+;------------------
+; 每回合研究点数收入 = 基础10 + 建筑期数×2 + 回合末建筑速度×2
+; 月都数据库在两边都算(旧版本就双算,保留);科学阻断器为负,最低钳到 1
+;------------------
+@GET_RESEARCH_SPEED(势力, ジャンル, ステージ)
+#FUNCTION
+#DIM 势力
+#DIM ジャンル
+#DIM ステージ
+#DIM 基础
+
+SIF !IS_COUNTRY(势力)
+	RETURNF 0
+基础 = TECHNOLOGY_POINT_PER_TURN
+基础 += GET_RESEARCH_FACILITY(势力, ジャンル, ステージ) * 2
+基础 += SLG_BUILDING_TURNEND_CHANGE_RESERCH_SPEED(势力) * 2
+RETURNF MAX(基础, 1)
+
+
+;------------------
+; 旧接口薄壳:预计还需几回合(向下取整到整回合)
+; 当该档正是当前在研目标时按剩余点数算,否则按全部成本算
+;------------------
+@GET_RESEARCH_PERIOD(势力, ジャンル, ステージ)
+#FUNCTION
+#DIM 势力
+#DIM ジャンル
+#DIM ステージ
+#DIM 残
+#DIM 速度
+;基础研究期间 仅用于 ジャンル==-1 的无科技占位返回
+#DIM CONST 基础研究期间 = 7
+
+SIF !IS_COUNTRY(势力)
+	RETURNF 0
+;ジャンル/ステージ 越界占位：无研究目标时 TARGET=-1 → ジャンル=0、ステージ=-1，
+;直查数组会报越界；返回基础期数占位
+SIF !INRANGE(ジャンル, 0, TECHNOLOGY_MAX_GENRE - 1) || !INRANGE(ステージ, 0, TECHNOLOGY_MAX_STAGE - 1)
+	RETURNF 基础研究期间
+
+残 = GET_RESEARCH_COST(ジャンル, ステージ)
+SIF TECHNOLOGY_RESEARCH_TARGET:势力 == ジャンル * 100 + ステージ
+	残 -= TECHNOLOGY_RESEARCH_PROGRESS:势力
+残 = MAX(残, 0)
+速度 = GET_RESEARCH_SPEED(势力, ジャンル, ステージ)
+RETURNF (残 + 速度 - 1) / 速度
+
+
+;------------------
+; 技术名の返却
+;------------------
+@GET_TECHNOLOGY_NAME(ジャンル, ステージ)
+#FUNCTIONS
+#DIM ジャンル
+#DIM ステージ
+
+;DEBUGPRINTFORML GET_TECHNOLOGY_NAME({ジャンル}, {ステージ})
+;DEBUGPRINTFORML %TECHNOLOGY_NAME:ジャンル:ステージ%
+SIF !IS_TECHNOLOGY_EXISTS(ジャンル,ステージ)
+	RETURNF ""
+
+RETURNF TECHNOLOGY_NAME:ジャンル:ステージ
+
+
+;------------------
+; 技术の说明
+;------------------
+@GET_TECHNOLOGY_DESCRIPTION(ジャンル, ステージ)
+#FUNCTIONS
+#DIM ジャンル
+#DIM ステージ
+
+SIF !IS_TECHNOLOGY_EXISTS(ジャンル,ステージ)
+	RETURNF ""
+
+
+RETURNF TECHNOLOGY_DESC:ジャンル:ステージ
+
+;------------------
+; 技术の描述（风味行；空=无描述）
+;------------------
+@GET_TECHNOLOGY_FLAVOR(ジャンル, ステージ)
+#FUNCTIONS
+#DIM ジャンル
+#DIM ステージ
+
+SIF !IS_TECHNOLOGY_EXISTS(ジャンル,ステージ)
+	RETURNF ""
+
+RETURNF TECHNOLOGY_FLAVOR:ジャンル:ステージ
+
+;------------------
+; 存在する技术か
+;------------------
+@IS_TECHNOLOGY_EXISTS(ジャンル,ステージ)
+#FUNCTION
+#DIM ジャンル
+#DIM ステージ
+
+;DEBUGPRINTFORML IS_TECHNOLOGY_EXISTS({ジャンル}, {ステージ})
+
+SIF !INRANGE(ジャンル, 0, TECHNOLOGY_MAX_GENRE - 1) || !INRANGE(ステージ, 0, TECHNOLOGY_MAX_STAGE - 1)
+	RETURNF 0
+
+RETURNF TECHNOLOGY_NAME:ジャンル:ステージ != ""
+
+;------------------
+; 研究可能か
+;------------------
+@IS_TECHNOLOGY_RESEARCHABLE(势力,ジャンル,ステージ)
+#FUNCTION
+#DIM 势力
+#DIM ジャンル
+#DIM ステージ
+
+SIF !IS_TECHNOLOGY_EXISTS(ジャンル, ステージ)
+	RETURNF 0
+
+RETURNF TECHNOLOGY_STATUS:势力:ジャンル == ステージ - 1
+
+;------------------
+; 队列预排用:只允许加入"前置已就绪"的科技(不能开局把 lv7 排进队)
+; 允许的情况:1) 前置已学,该科技当下就可研(status==stage-1;各线 lv1 天然满足)
+;             2) 前置正在研究中(TARGET==前一项)
+;             3) 前置已在队列里(任意位置;可整线 1-7 排,也可多条线混排)
+; 本函数正向整列扫描,不靠逆序 FOR 找队尾。
+; 注:本函数循环计数器用具名 索引,不用裸 LOCAL。
+;------------------
+@IS_TECHNOLOGY_QUEUEABLE(势力,ジャンル,ステージ)
+#FUNCTION
+#DIM 势力
+#DIM ジャンル
+#DIM ステージ
+#DIM 前一项
+#DIM 索引
+
+SIF !IS_TECHNOLOGY_EXISTS(ジャンル, ステージ)
+	RETURNF 0
+SIF TECHNOLOGY_STATUS:势力:ジャンル >= ステージ
+	RETURNF 0
+
+;1) 可直接研究(前置已学)
+SIF TECHNOLOGY_STATUS:势力:ジャンル == ステージ - 1
+	RETURNF 1
+
+前一项 = ジャンル * 100 + ステージ - 1
+;2) 正在研究的正是前一级(允许在研期间预排下一项)
+SIF TECHNOLOGY_RESEARCH_TARGET:势力 == 前一项
+	RETURNF 1
+
+;3) 前一级已在队列中(正向扫描,含槽 0)
+FOR 索引, 0, RESEARCH_QUEUE_LIMIT
+	SIF RESEARCH_QUEUE:(势力):索引 == 前一项
+		RETURNF 1
+NEXT
+
+RETURNF 0
+
+;------------------
+; 队列里是否排着待研项
+;------------------
+@HAS_RESEARCH_QUEUE(势力)
+#FUNCTION
+#DIM 势力
+#DIM 索引
+
+FOR 索引, 0, RESEARCH_QUEUE_LIMIT
+	SIF RESEARCH_QUEUE:(势力):索引 != 0
+		RETURNF 1
+NEXT
+
+RETURNF 0
+
+;------------------
+; 队列推进:从队首取第一个"可研"项开始研究
+;------------------
+@RESEARCH_QUEUE_START_NEXT(势力)
+#DIM 势力
+#DIM 番号
+#DIM ジャンル
+#DIM ステージ
+#DIM 书き位置
+#DIM 索引
+#DIM 移
+
+SIF !IS_COUNTRY(势力)
+	RETURN
+SIF 势力 != CFLAG:MASTER:所属 || CONFIG:302 || CONTINUOUS_FOCUS:势力 > 0
+	RETURN
+;已有在研目标:交给回合末的进度结算走完,绝不顶掉
+SIF TECHNOLOGY_RESEARCH_TARGET:势力 != -1
+	RETURN
+
+;第一步:丢弃已完成项。写指针法保序紧凑
+书き位置 = 0
+FOR 索引, 0, RESEARCH_QUEUE_LIMIT
+	番号 = RESEARCH_QUEUE:(势力):索引
+	SIF 番号 == 0
+		CONTINUE
+	ジャンル = 番号 / 100
+	ステージ = 番号 % 100
+	SIF TECHNOLOGY_STATUS:势力:ジャンル >= ステージ
+		CONTINUE
+	RESEARCH_QUEUE:(势力):书き位置 = 番号
+	书き位置 ++
+NEXT
+FOR 索引, 书き位置, RESEARCH_QUEUE_LIMIT
+	RESEARCH_QUEUE:(势力):索引 = 0
+NEXT
+
+;第二步:取第一个可研项(前置已学),出队前移并开始研究
+FOR 索引, 0, RESEARCH_QUEUE_LIMIT
+	番号 = RESEARCH_QUEUE:(势力):索引
+	SIF 番号 == 0
+		CONTINUE
+	ジャンル = 番号 / 100
+	ステージ = 番号 % 100
+	;暂不可研(前置未完):保留,继续向后找
+	SIF TECHNOLOGY_STATUS:势力:ジャンル != ステージ - 1
+		CONTINUE
+	TECHNOLOGY_RESEARCH_TARGET:势力 = 番号
+	TECHNOLOGY_RESEARCH_PROGRESS:势力 = 0
+	CALL COLOR_PRINTW(@"研究队列:自动开始研究『%GET_TECHNOLOGY_NAME(ジャンル, ステージ)%』", カラー_注意)
+	FOR 移, 索引, RESEARCH_QUEUE_LIMIT - 1
+		RESEARCH_QUEUE:(势力):移 = RESEARCH_QUEUE:(势力):(移 + 1)
+	NEXT
+	RESEARCH_QUEUE:(势力):(RESEARCH_QUEUE_LIMIT - 1) = 0
+	RETURN
+NEXT
+
+;------------------
+; 界面用：队列计数 / 末项 / 是否已在队列
+;------------------
+@科技_数队列(势力)
+#FUNCTION
+#DIM 势力
+#DIM 索引
+#DIM 计
+
+计 = 0
+FOR 索引, 0, RESEARCH_QUEUE_LIMIT
+	SIF RESEARCH_QUEUE:(势力):索引 != 0
+		计 ++
+NEXT
+RETURNF 计
+
+@科技_已在队列(势力, 番号)
+#FUNCTION
+#DIM 势力
+#DIM 番号
+#DIM 索引
+
+FOR 索引, 0, RESEARCH_QUEUE_LIMIT
+	SIF RESEARCH_QUEUE:(势力):索引 == 番号
+		RETURNF 1
+NEXT
+RETURNF 0
+
+; 第 序数 项（1 基）的显示串；无则空
+@科技_队列第(势力, 序数)
+#FUNCTIONS
+#DIM 势力
+#DIM 序数
+#DIM 索引
+#DIM 计
+#DIM 番号
+#DIM ジャンル
+#DIM ステージ
+#DIM 期
+#DIMS 名
+#DIMS 结
+
+计 = 0
+FOR 索引, 0, RESEARCH_QUEUE_LIMIT
+	番号 = RESEARCH_QUEUE:(势力):索引
+	SIF 番号 == 0
+		CONTINUE
+	计 ++
+	IF 计 == 序数
+		ジャンル = 番号 / 100
+		ステージ = 番号 % 100
+		名 = %GET_TECHNOLOGY_NAME(ジャンル, ステージ)%
+		期 = GET_RESEARCH_PERIOD(势力, ジャンル, ステージ)
+		结 = %TOSTR(计) + ". " + 名 + "(" + TOSTR(期) + "回合)"%
+		RETURNF 结
+	ENDIF
+NEXT
+RETURNF ""
+
+;------------------
+;研究期数表(科技名字/描述/效果在 ERB\SLG\EFFECT\TECH\ 各线文件里定义)
+;------------------
+@INIT_TECHNOLOGY()
+
+;研究成本表 TECHNOLOGY_COST[流派][档](单位:研究点数,旧期数×10)
+;默认曲线:lv1-3=70、lv4=80、lv5=90、lv6=100、lv7=110(仅战斗技能/建筑 2线用此默认;其余线见下方特例)
+;循环上界须覆盖流派8(情色)
+FOR LOCAL, 0, TECHNOLOGY_MAX_GENRE
+	TECHNOLOGY_COST:LOCAL:1 = 70
+	TECHNOLOGY_COST:LOCAL:2 = 70
+	TECHNOLOGY_COST:LOCAL:3 = 70
+	TECHNOLOGY_COST:LOCAL:4 = 80
+	TECHNOLOGY_COST:LOCAL:5 = 90
+	TECHNOLOGY_COST:LOCAL:6 = 100
+	TECHNOLOGY_COST:LOCAL:7 = 110
+NEXT
+;逐条特例(覆盖默认曲线):
+;防御线:40/40/40/50/70/80/90
+TECHNOLOGY_COST:TECHNOLOGY_BATTLE_PASSIVE:1 = 40
+TECHNOLOGY_COST:TECHNOLOGY_BATTLE_PASSIVE:2 = 40
+TECHNOLOGY_COST:TECHNOLOGY_BATTLE_PASSIVE:3 = 40
+TECHNOLOGY_COST:TECHNOLOGY_BATTLE_PASSIVE:4 = 50
+TECHNOLOGY_COST:TECHNOLOGY_BATTLE_PASSIVE:5 = 70
+TECHNOLOGY_COST:TECHNOLOGY_BATTLE_PASSIVE:6 = 80
+TECHNOLOGY_COST:TECHNOLOGY_BATTLE_PASSIVE:7 = 90
+;征兵线:50/50/60/70/80/80/90
+TECHNOLOGY_COST:TECHNOLOGY_CONSCRIPTION:1 = 50
+TECHNOLOGY_COST:TECHNOLOGY_CONSCRIPTION:2 = 50
+TECHNOLOGY_COST:TECHNOLOGY_CONSCRIPTION:3 = 60
+TECHNOLOGY_COST:TECHNOLOGY_CONSCRIPTION:4 = 70
+TECHNOLOGY_COST:TECHNOLOGY_CONSCRIPTION:5 = 80
+TECHNOLOGY_COST:TECHNOLOGY_CONSCRIPTION:6 = 80
+TECHNOLOGY_COST:TECHNOLOGY_CONSCRIPTION:7 = 90
+;外交线:50/50/50/70/80/90/100
+TECHNOLOGY_COST:TECHNOLOGY_DIPLOMACY:1 = 50
+TECHNOLOGY_COST:TECHNOLOGY_DIPLOMACY:2 = 50
+TECHNOLOGY_COST:TECHNOLOGY_DIPLOMACY:3 = 50
+TECHNOLOGY_COST:TECHNOLOGY_DIPLOMACY:4 = 70
+TECHNOLOGY_COST:TECHNOLOGY_DIPLOMACY:5 = 80
+TECHNOLOGY_COST:TECHNOLOGY_DIPLOMACY:6 = 90
+TECHNOLOGY_COST:TECHNOLOGY_DIPLOMACY:7 = 100
+;政治线:50/50/50/70/80/90/100
+TECHNOLOGY_COST:TECHNOLOGY_POLITICS:1 = 50
+TECHNOLOGY_COST:TECHNOLOGY_POLITICS:2 = 50
+TECHNOLOGY_COST:TECHNOLOGY_POLITICS:3 = 50
+TECHNOLOGY_COST:TECHNOLOGY_POLITICS:4 = 70
+TECHNOLOGY_COST:TECHNOLOGY_POLITICS:5 = 80
+TECHNOLOGY_COST:TECHNOLOGY_POLITICS:6 = 90
+TECHNOLOGY_COST:TECHNOLOGY_POLITICS:7 = 100
+;经济线:50/50/50/70/80/90/100
+TECHNOLOGY_COST:TECHNOLOGY_TAX:1 = 50
+TECHNOLOGY_COST:TECHNOLOGY_TAX:2 = 50
+TECHNOLOGY_COST:TECHNOLOGY_TAX:3 = 50
+TECHNOLOGY_COST:TECHNOLOGY_TAX:4 = 70
+TECHNOLOGY_COST:TECHNOLOGY_TAX:5 = 80
+TECHNOLOGY_COST:TECHNOLOGY_TAX:6 = 90
+TECHNOLOGY_COST:TECHNOLOGY_TAX:7 = 100
+;人事线:30/30/30/50/50/60/70
+TECHNOLOGY_COST:TECHNOLOGY_EMPLOYMENT:1 = 30
+TECHNOLOGY_COST:TECHNOLOGY_EMPLOYMENT:2 = 30
+TECHNOLOGY_COST:TECHNOLOGY_EMPLOYMENT:3 = 30
+TECHNOLOGY_COST:TECHNOLOGY_EMPLOYMENT:4 = 50
+TECHNOLOGY_COST:TECHNOLOGY_EMPLOYMENT:5 = 50
+TECHNOLOGY_COST:TECHNOLOGY_EMPLOYMENT:6 = 60
+TECHNOLOGY_COST:TECHNOLOGY_EMPLOYMENT:7 = 70
+;情色线:50/70/70/60/70/50/40
+TECHNOLOGY_COST:TECHNOLOGY_ERO:1 = 50
+TECHNOLOGY_COST:TECHNOLOGY_ERO:2 = 70
+TECHNOLOGY_COST:TECHNOLOGY_ERO:3 = 70
+TECHNOLOGY_COST:TECHNOLOGY_ERO:4 = 60
+TECHNOLOGY_COST:TECHNOLOGY_ERO:5 = 70
+TECHNOLOGY_COST:TECHNOLOGY_ERO:6 = 50
+TECHNOLOGY_COST:TECHNOLOGY_ERO:7 = 40
+
+	RETURN
+
+
+;------------------
+; 发放自由研究点数(事件/决议/任务奖励调用)
+; 只玩家可持有;消费在 UI 侧,累加进 PROGRESS,完成判定仍在回合末
+;------------------
+@科技加自由点(势力, 数量)
+#DIM 势力
+#DIM 数量
+
+SIF !IS_COUNTRY(势力) || 数量 <= 0
+	RETURN
+;AI 势力不发放、不消耗,恒 0
+SIF 势力 != CFLAG:MASTER:所属
+	RETURN
+TECHNOLOGY_FREE_POINT:势力 += 数量
+RETURN
+
+;------------------
+; 按显示宽度折段：返回第 序 段（0 起）文本；宽度口径同 势力界面_宽（半角1/全角2）
+; 供 UI 把长效果文本折进固定行数，超出部分自然截断
+;------------------
+@科技_折段(文, 宽, 序)
+#FUNCTIONS
+#DIMS 文
+#DIM 宽
+#DIM 序
+#DIM 位
+#DIM 长
+#DIM 段宽
+#DIM 起
+#DIM 当前段
+#DIM 字宽
+#DIM 码
+
+当前段 = 0
+起 = 0
+段宽 = 0
+长 = STRLENSU(文)
+FOR 位, 0, 长
+	码 = ENCODETOUNI(文, 位)
+	;换行符为强制分段边界，本身不输出
+	IF 码 == 10 || 码 == 13
+		IF 当前段 == 序
+			RETURNF SUBSTRINGU(文, 起, 位 - 起)
+		ENDIF
+		当前段 ++
+		起 = 位 + 1
+		段宽 = 0
+		CONTINUE
+	ENDIF
+	IF 码 < 0x1100
+		字宽 = 1
+	ELSE
+		字宽 = 2
+	ENDIF
+	IF 段宽 + 字宽 > 宽
+		IF 当前段 == 序
+			RETURNF SUBSTRINGU(文, 起, 位 - 起)
+		ENDIF
+		当前段 ++
+		起 = 位
+		段宽 = 0
+	ENDIF
+	段宽 += 字宽
+NEXT
+IF 当前段 == 序
+	RETURNF SUBSTRINGU(文, 起, 长 - 起)
+ENDIF
+RETURNF ""

@@ -1,0 +1,140 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_165_TROOP_1_EXIST
+RETURN 1
+
+@SKILL_165_TROOP_1_NAME
+RESULTS = 以烟草的烟操纵精神程度的能力
+
+;レベルは1-5まで
+@SKILL_165_TROOP_1_LEVEL
+RETURN 4
+
+;对象选择
+@SKILL_165_TROOP_1_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动判定
+@SKILL_165_TROOP_1_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_165_TROOP_1_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_165_TROOP_1_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM FIRST_LINE
+#DIM 使用目标
+对象侧 = !发动侧
+IF 对象部队 == -1
+;如果对方是守军，只能回复我方疲劳
+	IF 发动部队 != -1
+		UNIT_TIRED_COUNT:发动势力:发动部队 = MAX(UNIT_TIRED_COUNT:发动势力:发动部队 - RAND(4, 8), 0)
+		PRINTFORML 我方部队的疲劳度回复了！
+	ENDIF
+	RETURN 1
+ENDIF
+IF 发动部队 == -1
+;如果我方是守军，只能降低敌方疲劳
+	IF 对象部队 != -1
+		UNIT_TIRED_COUNT:对象势力:对象部队 += RAND(4, 8)
+		PRINTFORML 敌方部队变得疲惫了！
+	ENDIF
+	RETURN 1
+ENDIF
+;接下来是两方都不是守军的情况
+IF CFLAG:发动者:1 != CFLAG:MASTER:1
+;AI使用
+	IF UNIT_TIRED_COUNT:发动势力:发动部队 >= 6
+		PRINTFORML 我方部队的疲劳度回复了！
+		UNIT_TIRED_COUNT:发动势力:发动部队 = MAX(UNIT_TIRED_COUNT:发动势力:发动部队 - RAND(4, 8), 0)
+	ELSE
+		PRINTFORML 敌方部队变得疲惫了！
+		UNIT_TIRED_COUNT:对象势力:对象部队 += RAND(4, 8)
+	ENDIF
+	RETURN 1
+ENDIF
+
+FIRST_LINE = LINECOUNT
+PRINTFORML --当前我军疲劳度{发动部队 == -1?CITY_TIRED_COUNT:发动势力#UNIT_TIRED_COUNT:发动势力:发动部队},请选择发动效果--
+PRINTL
+PRINTBUTTON " 0[敌军疲劳度上升]", 0
+PRINTL
+PRINTL
+PRINTBUTTON " 1[我军疲劳度下降]", 1
+PRINTL
+PRINTL
+$INPUT_LOOP1
+INPUT
+IF RESULT < 0 || RESULT > 1
+	CLEARLINE 1
+	GOTO INPUT_LOOP1
+ENDIF
+CLEARLINE LINECOUNT - FIRST_LINE
+使用目标 = RESULT
+IF 使用目标
+;我军疲劳度下降
+	PRINTFORML 我方部队的疲劳度回复了！
+	UNIT_TIRED_COUNT:发动势力:发动部队 = MAX(UNIT_TIRED_COUNT:发动势力:发动部队 - RAND(4, 8), 0)
+ELSE
+;敌军疲劳度上升
+	PRINTFORML 敌方部队变得疲惫了！
+	UNIT_TIRED_COUNT:对象势力:对象部队 += RAND(4, 8)
+ENDIF
+
+
+@SKILL_165_TROOP_1_EXPLANATION
+RESULTS = 技能发动时，主角可选择敌方部队疲劳度小幅增加或我方部队疲劳度小幅减少；非主角时，我方疲劳≥6则减少，否则敌方增加；仅一方为部队时只影响该部队。
+
+@SKILL_165_TROOP_1_CANT_TELL
+
+@SKILL_165_TROOP_1_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 200

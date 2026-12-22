@@ -1,0 +1,193 @@
+﻿@KOJO_DAILY_K136_IT_LUNATIC_TIME_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K136_IT_LUNATIC_TIME_RATE(对象)
+#DIM 对象
+RETURN 50
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K136_IT_LUNATIC_TIME_DECISION(对象)
+#DIM 对象
+
+;主人公が纯孤かヘカーティアじゃ驮目
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("纯孤"), NAME_TO_CHARA("ヘカーティア"))
+	RETURN 0
+	
+;好感度が1000以上
+SIF MAX(CFLAG:对象:好感度) < 1000
+	RETURN 0
+	
+;对象が女でないとだめ
+SIF !IS_FEMALE(对象)
+	RETURN 0
+	
+;主人公がペニスを持ってないと驮目
+;SIF !HAS_PENIS(MASTER)
+;	RETURN 0
+
+;ARG:0が口上デイリーイベントを实施できるかの简易チェック关数
+;ARG:1 0 MASTERと别势力である 1 MASTERと同一势力である　-1 どちらでもよい
+;ARG:2 0 捕虏でない 1 捕虏である -1 どちらでもよい
+;ARG:3 0 面识がない 1 面识がある -1 どちらでもよい
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, -1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K136_IT_LUNATIC_TIME_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K136_IT_LUNATIC_TIME(对象)
+#DIM 对象
+
+SIF !CFLAG:对象:面识
+	CFLAG:对象:面识 = 1
+	
+IF KDVAR:对象:クラウンピース_ルナティック == 0
+	PRINTFORML 夜深的时候。想着差不多该睡了的%ANAME(MASTER)%的房间外，忽然响起了咚咚的敲门声
+	;TranslatedMark 夜も深まった顷。そろそろ眠ろうかと思った%ANAME(MASTER)%の部屋にコンコン、とノックが响く
+	PRINTFORMW 这种时间会是谁呢？这么想着出来一看，发现%ANAME(对象)%正微笑着站在那里
+	;TranslatedMark こんな时间に谁だろうと出てみると、%ANAME(对象)%がニンマリとした笑颜で立っていた
+	PRINTFORML 「诶嘿嘿。%ANAME(MASTER)%，能稍微聊一会儿吗？」
+	;TranslatedMark 「えへへ。%ANAME(MASTER)%、ちょっといい？」
+	PRINTFORML 这个时间有什么事情吗，正要这么问道，%ANAME(对象)%突然把火把的火焰指向了%ANAME(MASTER)%
+	;TranslatedMark こんな时间にどうしたのか、と闻こうとする前に、%ANAME(对象)%が松明の炎を%ANAME(MASTER)%に向けてきた
+	;SHOW_IMAGE ai_k136_e1_1
+	CALL SHOW_IMAGE("ai_k136_e1_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORML 「来吧，%ANAME(MASTER)%。什么都不要说，看着这火焰！」
+	;TranslatedMark 「さあ、%ANAME(MASTER)%。何も言わずに、この炎を见て！」
+	PRINTFORMW 那个火把的光，好象寄宿着与普通的火焰不同的妖艳的魔力，不知不觉中就被吸引了……
+	;TranslatedMark その松明の光は、ただの炎とは违う妖しい魔力が宿っているようで、思わず魅入られそうになる……
+ELSE
+	PRINTFORML 夜深的时候。想着差不多该睡了的%ANAME(MASTER)%的房间外，忽然响起了咚咚的敲门声
+	;TranslatedMark 夜も深まった顷。そろそろ眠ろうかと思った%ANAME(MASTER)%の部屋にコンコン、とノックが响く
+	PRINTFORMW 这种时间会是谁呢？这么想着出来一看，又是%ANAME(对象)%前来拜访的样子
+	;TranslatedMark こんな时间に谁だろうと出てみると、また%ANAME(对象)%が访ねてきたようだ
+	PRINTFORML 或许是忘不掉上一次激烈的行为吧，扭扭捏捏摩蹭着的大腿上沾满了爱液，呼吸也染上几分艳丽
+	;TranslatedMark 前回の激しい行为が忘れられないのか、もじもじと折り合わせる太ももには爱液が传い、吐息も艳っぽい
+	PRINTFORML 「诶嘿嘿。%ANAME(MASTER)%，那个……就像之前那样…做吧？」
+	;TranslatedMark 「えへへ。%ANAME(MASTER)%、そのぉ……前みたいに…シて？」
+	PRINTFORML 这么说着，%ANAME(对象)%把火把的火焰指向了%ANAME(MASTER)%
+	;TranslatedMark そう言うや、%ANAME(对象)%は松明の炎を%ANAME(MASTER)%に向けてきた
+	;SHOW_IMAGE ai_k136_e1_1
+	CALL SHOW_IMAGE("ai_k136_e1_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORML 「来吧，%ANAME(MASTER)%。什么都不说，看着这火焰……♥」
+	;TranslatedMark 「さあ、%ANAME(MASTER)%。何も言わずに、この炎を见て……♥」
+	PRINTFORMW 那个火把的光，好象寄宿着与普通的火焰不同的妖艳的魔力，不知不觉中就被吸引了……
+	;TranslatedMark その松明の光は、ただの炎とは违う妖しい魔力が宿っているようで、思わず魅入られそうになる……
+ENDIF
+PRINTL
+CALL ASK_YN("盯着火光", "移开视线")
+
+IF RESULT == 0
+	PRINTFORML 正如所说的那样，被散发着妖艳光辉的火焰吸引了…
+	;TranslatedMark 言われるがままに、その妖しくも美しい辉きを放つ炎に魅入る…
+	CALL COLOR_PRINTW("ピキューン！！", カラー_注意)
+	PRINTFORMW 下一个瞬间，疯狂的冲动袭击了%ANAME(MASTER)%的内心
+	;TranslatedMark 次の瞬间、%ANAME(MASTER)%の心を狂气じみた冲动が袭う
+	IF KDVAR:对象:クラウンピース_ルナティック == 0
+		PRINTFORML 「啊哈哈！恶作剧成功——！如果这么简单就被吸引的话，可连地狱都去不了哦♪」
+		;TranslatedMark 「あははっ！　イタズラ成功ー！　こんな手に引っかかるようじゃあ地狱でやっていけないぜー♪」
+		PRINTFORML 「…嗯，诶？」
+		;TranslatedMark 「…って、え？」
+		PRINTFORMW 被名为情欲的疯狂支配的%ANAME(MASTER)%，不由分说地将%ANAME(对象)%拖入房间
+		;TranslatedMark 情欲という名の狂气に支配された%ANAME(MASTER)%は、%ANAME(对象)%を无理やり部屋に引きずり込んだ
+		PRINTFORMW 「啊，啊嘞？虽然没想到会有这样的展开…。%ANAME(MASTER)%…？去、去睡吧！」
+		;TranslatedMark 「あ、あれ？　こういう展开は予想してなかったんだけど…。%ANAME(MASTER)%…？　ね、ねえったら！」
+		PRINTFORML %ANAME(对象)%的话已经无法送到%ANAME(MASTER)%耳中，%ANAME(MASTER)%的眼中除了一只雌性以外，看不到其他别的东西了
+		;TranslatedMark %ANAME(对象)%の言叶はすでに%ANAME(MASTER)%には届いておらず、すでに彼女のことを一匹の雌としか见ていない
+		PRINTFORMW %ANAME(MASTER)%为了尽情侵犯眼前的雌性，而将她推倒在床上……
+		;TranslatedMark %ANAME(MASTER)%は眼前の雌を犯し倒すべく、彼女をベッドに押し倒した……
+	ELSE
+		PRINTFORML 「咿呀！　……啊哈哈♥ 是为了人家吧♥」
+		;TranslatedMark 「きゃっ！　……あはっ♥　シてくれるんだね♥」
+		PRINTFORMW 被名为情欲的疯狂支配的%ANAME(MASTER)%，强行将%ANAME(对象)%拖入房间
+		;TranslatedMark 情欲という名の狂气に支配された%ANAME(MASTER)%は、%ANAME(对象)%を无理やり部屋に引きずり込んだ
+		PRINTFORMW 「啊啊…今天也请激烈一些，%ANAME(MASTER)%…♥」
+		;TranslatedMark 「ああ…今日も激しくして、%ANAME(MASTER)%…♥」
+		PRINTFORMW 为了满足她的愿望，%ANAME(MASTER)%把渴望得到惩罚的妖精推倒在了床上……
+		;TranslatedMark 彼女の望みどおりにすべく、%ANAME(MASTER)%はお仕置きを望む妖精をベッドに押し倒した……
+		CFLAG:对象:好感度 += 300
+		CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了300", 0x00FFFF)
+	ENDIF
+	CVARSET CFLAG, 6, 0
+	;强制调教フラグをオン
+	FLAG:ターンエンド调教 = 1
+	CVARSET CFLAG, 6, 0
+	CFLAG:对象:调教参加フラグ = 1
+	CFLAG:对象:调教中归らない = 1
+	CFLAG:对象:强制友好化 = 1
+	CFLAG:对象:依存度 += 300
+	ABL:对象:主导度Ｕ -= 300
+	BASE:对象:体力 = MAXBASE:对象:体力
+	BASE:对象:气力 = MAXBASE:对象:气力
+	;それ以降のデイリーイベント发生を溃す
+	DAILY_CANCEL = 1
+	;フラグ
+	KDVAR:对象:クラウンピース_ルナティック = 1
+	KDVAR:对象:クラウンピース_ルナティックプレイ中 = 1
+ELSE
+	IF KDVAR:对象:クラウンピース_ルナティック == 0
+		PRINTFORML 仿佛进入内心深处的光挥的妖艳让人本能地感到危险，%ANAME(MASTER)%立刻移开了视线！
+		;TranslatedMark 心の奥まで入り込んでくるような光の妖しさに本能的な危险を觉えて、%ANAME(MASTER)%は目を逸らした！
+		PRINTFORMW 「啊——！真是的！恶作剧失败了呢。呸——」
+		;TranslatedMark 「あー！もうっ！　イタズラ失败じゃん。ちぇーっ」
+		PRINTFORML 为了惩罚淘气的%ANAME(对象)%而试图捉住她，但她却从%ANAME(MASTER)%的手里逃脱了
+		;TranslatedMark %ANAME(对象)%にお仕置きすべく捕らえようとするも、彼女は%ANAME(MASTER)%の手をするりと拔けて逃げ出した
+		PRINTFORMW 「嘿嘿——！才不会那么简单就被抓住的。拜拜♪」
+		;TranslatedMark 「へへーんだ！　そんな简单に捕まらないよーだっ。バイバーイ♪」
+		PRINTFORML %ANAME(对象)%向%ANAME(MASTER)%挥挥手离开了…
+		;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%に手を振って归っていった…
+		PRINTFORMW 真是的。虽说是地狱的妖精，但喜欢恶作剧的本能却一点没变……
+		;TranslatedMark まったく。地狱の妖精とはいえ、イタズラ好きの本分は变わらないようだ……
+	ELSE
+		PRINTFORML 「诶…不看吗…？」
+		;TranslatedMark 「えっ、…见てくれないの…？」
+		PRINTFORMW 她意外地盯着从火焰的光辉中移开视线的%ANAME(MASTER)%
+		;TranslatedMark 炎の辉きから目を逸らした%ANAME(MASTER)%を、彼女は意外そうに见つめた
+		PRINTFORML 「…这样啊。不会像以前那样做了吧…」
+		;TranslatedMark 「…そっか。前みたいにはしてくれないんだ…」
+		PRINTFORMW 然后，稍微寂寞地嘟囔着。她那个样子让人觉得无比可爱，于是温柔地抱住了她
+		;TranslatedMark そして、少し寂しそうに呟いた。そんな彼女の样子が何やら爱らしくなり、优しく抱きしめた
+		PRINTFORML 「诶？」
+		;TranslatedMark 「え？」
+		PRINTFORMW 向困惑的她低声私语。就算不借助疯狂的力量，我也会让你舒服的。这么说道…
+		;TranslatedMark 户惑う彼女に嗫く。　狂气の力なんて借りなくてもキモチよくしてあげるよ。　と…
+		PRINTFORML 「啊♥　…%ANAME(MASTER)%♥ 诶嘿嘿，好开心啊♪」
+		;TranslatedMark 「あ♥　…%ANAME(MASTER)%♥　えへへ、嬉しいなぁ♪」
+		PRINTFORMW …在那之后，两人相爱直到深夜，%ANAME(对象)%似乎得到了满足……
+		;TranslatedMark …その后、夜迟くまでたっぷり爱し合って、%ANAME(对象)%は满足してくれたようだ……
+		IF IS_MALE(对象) || (HAS_PENIS(对象) && RAND:2 == 0)
+			CALL FUCK(对象, "Ｖ, 奉仕, 性交, 欲望, 性技, Ｖ性交", "膣内射精, 处女丧失", GET_ID(MASTER), "", ANAME(MASTER), "", "和奸")
+			CALL FUCK(MASTER, "Ｃ, 射精, 欲望, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%の膣", "和奸")
+		ELSE
+			CALL FUCK(对象, "Ｃ, 奉仕, 性交, 欲望, 性技, 百合", "接吻丧失", 0, @"%ANAME(MASTER)%的嘴唇", "", "", "和奸")
+			CALL FUCK(MASTER, "Ｃ, 奉仕, 性交, 欲望, 性技, 百合", "接吻丧失", 0, @"%ANAME(对象)%的嘴唇", "", "", "和奸")
+		ENDIF
+		CFLAG:对象:好感度 += 200
+		CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了200", 0x00FFFF)
+	ENDIF
+ENDIF
+
+
+RETURN 1
+

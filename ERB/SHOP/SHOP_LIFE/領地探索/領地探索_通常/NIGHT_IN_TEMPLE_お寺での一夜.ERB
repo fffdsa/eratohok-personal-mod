@@ -1,0 +1,42 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_NIGHT_IN_TEMPLE_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_NIGHT_IN_TEMPLE_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_NIGHT_IN_TEMPLE(对象)
+#DIM 对象
+
+PRINTFORML 探索的途中天已经黑了、决定在寺庙借住一晚
+PRINTFORMW 得到了住持的热情款待、明明是在寺庙却被推荐了酒肉
+PRINTFORML 怎么办？
+CALL ASK_YN("接受好意" ,"责难荤腥")
+IF RESULT == 1
+	PRINTFORML 责难为什么寺庙会有荤腥之后他一脸扫兴再也没有说什么了
+	PRINTFORMW %ANAME(对象)%住了一晚后在天亮前赶紧离开了寺庙
+	RETURN
+ENDIF
+
+PRINTFORML 无法拒绝厚意的%ANAME(对象)%喝下了递来的酒
+PRINTFORMW 看到这个的住持露出了满足的笑容、像是在开宴会一样不断的劝著酒
+PRINTFORML 
+PRINTFORMW 翌日清晨、在寝室醒来的%ANAME(对象)%向住持道谢之后离开了寺庙
+IF ABL:对象:肝脏 <= 3
+	PRINTFORML ……连醉了两天
+	CALL ADD_COOLTIME(对象, 2)
+ENDIF
+CALL PRINT_ADD_EXP(对象, "肝脏经验值", RAND(50, 100), 1)
+
+RETURN 1

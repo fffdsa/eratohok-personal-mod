@@ -1,0 +1,163 @@
+﻿@KOJO_DAILY_K17_SOUL_GO_HAPPY_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K17_SOUL_GO_HAPPY_RATE(对象)
+#DIM 对象
+RETURN 35
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K17_SOUL_GO_HAPPY_DECISION(对象)
+#DIM 对象
+
+SIF ABL:对象:欲望 < 3
+	RETURN 0
+
+SIF TALENT:对象:处女 || TALENT:对象:无接吻经验
+	RETURN 0
+
+SIF !IS_LOVER(对象) && !IS_SLAVE(对象) && !IS_SLAVED_BY(对象)
+	RETURN 0
+
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+SIF KDVAR:对象:メルラン_ソウルゴーハッピー
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K17_SOUL_GO_HAPPY_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K17_SOUL_GO_HAPPY(对象)
+#DIM 对象
+
+PRINTFORMW 总觉得股间周围很舒服……
+;TranslatedMark なんだか股间周りがきもちいい……
+PRINTFORM 醒来感到惊异地张开眼睛时、
+;TranslatedMark 怪讶に思いながら%ANAME(MASTER)%が目を觉ますと、
+SELECTCASE IFRAND("0, 1", 1, "2", GET_BUSTSIZE(对象) > 0)
+	CASE 0
+		PRINTFORML 看见被褥突起有东西在里面动着
+		;TranslatedMark 布团が盛り上がっている
+		PRINTFORMW 正当思考到底怎么回事时，看到%ANAME(对象)%在吸吮着%ANAME(MASTER)%的肉棒
+		;TranslatedMark 何事かと思ってまくってみれば、%ANAME(对象)%が%ANAME(MASTER)%のモノをしゃぶっていた
+		;(画像パッチ)
+		;SHOW_IMAGE ai_k17_e1_1
+		CALL SHOW_IMAGE("ai_k17_e1_1", 3200, "left")
+		;SHOW_IMAGE_END
+		CALL 画像表示(对象, 2, 1)
+		PRINTFORMW 「嗯，哼……♥　噗噗，早上好啊，%ANAME(MASTER)%」
+		;TranslatedMark 「んく、ん……♥　ぷはっ、おはよう、%ANAME(MASTER)%」
+		PRINTFORMW 「呵呵，舒服吗？　这样的话，我和%ANAME(MASTER)%都会从早上开始感到幸福」
+		;TranslatedMark 「ふふ、气持ちいい？　こうしたら私も%ANAME(MASTER)%も朝から幸せでしょ？」
+		PRINTFORML %ANAME(对象)%微微一笑，再次低下头进行口交
+		;TranslatedMark %ANAME(对象)%はにっこりと微笑み、口淫を再会する
+		PRINTFORMW 舒服的感觉涌上来，让%ANAME(MASTER)%瞬间射精了……
+		;TranslatedMark こみ上げてくる感觉に、%ANAME(MASTER)%はあっという间に射精してしまった……
+		CALL FUCK(对象, "Ｍ, 奉仕, 精爱, 性技, 欲望, 口淫", "接吻丧失, 口内射精", GET_ID(MASTER), @"%ANAME(MASTER)%的肉棒", "", "", "和奸")
+		CALL FUCK(MASTER, "Ｃ, 射精, 欲望", "")
+		PRINTFORMW 「嗯……嗯……哈……♥　早上开始就这么浓厚了啊……我吃饱了♥」
+		;TranslatedMark 「んくぅっ……んぐ、ん……♥　朝から浓いのが出たわね……ごちそうさまでした♥」
+	CASE 1
+		PRINTFORMW %ANAME(对象)%跨在%ANAME(MASTER)%上面摇动着腰
+		;TranslatedMark %ANAME(对象)%が%ANAME(MASTER)%の上で腰を振っているではないか
+		;(画像パッチ)
+		;SHOW_IMAGE ai_k17_e1_2
+		CALL SHOW_IMAGE("ai_k17_e1_2", 3200, "left")
+		;SHOW_IMAGE_END
+		CALL 画像表示(对象, 2, 1)
+		PRINTFORMW 「啊哈……啊  啊啊……啊呼、嗯嗯……♥」
+		;TranslatedMark 「あはっ……あっんぁあッ……あくっ、うぅんっ……♥」
+		PRINTFORMW 「嗯啊、哈……♥　啊、起来了？　早上好……啊啊！」
+		;TranslatedMark 「んぁっ、は……♥　あ、起きた？　おはよ……あぁんっ！」
+		PRINTFORML %ANAME(对象)%满脸笑容打招呼、但她的表情有着平时没有的淫靡
+		;TranslatedMark にこやかに挨拶してくる%ANAME(对象)%だが、その表情はいつもの彼女らしからぬほど淫靡だ
+		PRINTFORMW %ANAME(对象)%像要将精液榨出一样妖艳地扭腰……
+		;TranslatedMark その腰は精を榨り取ろうとしているかのように妖しくくねっている……
+		PRINTFORMW 「啊……两个人一大早就能够心情舒畅，这难道不是最幸福的事情吗？」
+		;TranslatedMark 「あぅんっ……二人で朝から气持ちよくなれるなんて、最高にハッピーだと思わない？」
+		PRINTFORMW 「啊，等一下啊……我，就要去了……嗯，啊啊♥」
+		;TranslatedMark 「ちょっと待ってね……私、そろそろだから、アッ、は、んぅうッ♥」
+		PRINTFORML 脸上带着沉浸于快感的表情、%ANAME(对象)%埋头努力与%ANAME(MASTER)%性交
+		;TranslatedMark 热に浮かされたような表情で呟くと、%ANAME(对象)%は%ANAME(MASTER)%との性交に没头していく
+		PRINTFORMW 这样奋不顾身淫乱地使腰、令%ANAME(MASTER)%一会就达到高潮
+		;TranslatedMark その献身的かつ淫らな腰使いに、%ANAME(MASTER)%はあっという间に达してしまった
+		CALL FUCK(对象, "Ｖ, 奉仕, 性交, 欲望, 性技, Ｖ性交", "膣内射精, 处女丧失", GET_ID(MASTER), "", ANAME(MASTER), "", "和奸")
+		CALL FUCK(MASTER, "Ｃ, 射精, 欲望, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(对象)%的膣穴", "和奸")
+		PRINTFORMW 「嗯嗯嗯……♥　啊哈……射精满满的……啊哈……唔」
+		;TranslatedMark 「んんんっ……♥　あはっ……一杯射精て……はぁ……っ」
+		PRINTFORMW 「射了很多啊，了不起了不起。」
+		;TranslatedMark 「たくさん射精したのね、えらいえらい」
+	CASE 2
+		PRINTFORML 看见被褥突起有东西在里面动着
+		;TranslatedMark 布团が盛り上がっている
+		PRINTFORMW 正当思考到底怎么回事时，看见%ANAME(对象)%用胸部夹住%ANAME(MASTER)%的肉棒
+		;TranslatedMark 何事かと思ってまくってみれば、%ANAME(对象)%が%ANAME(MASTER)%のモノを胸で扱き上げている
+		;(画像パッチ)
+		;SHOW_IMAGE ai_k17_e1_3
+		CALL SHOW_IMAGE("ai_k17_e1_3", 3200, "left")
+		;SHOW_IMAGE_END
+		CALL 画像表示(对象, 2, 1)
+		PRINTFORMW 「嗯……哈、啊、早上好、%ANAME(MASTER)%」
+		;TranslatedMark 「ん……はっ、あ、おはよ、%ANAME(MASTER)%」
+		PRINTFORMW 「男人都喜欢胸部吧」
+		;TranslatedMark 「男の人って胸、好きよね」
+		PRINTFORMW 「从早上开始就能因为喜欢的东西而心情舒畅，真的很开心吧？」
+		;TranslatedMark 「朝から好きなもので气持ちよくなれるなんて、とってもハッピーでしょ？」
+		PRINTFORML 确实，非常幸福……
+		;TranslatedMark 确かに、とても幸せだ……
+		PRINTFORMW %ANAME(对象)% 丰满柔软的乳房触感、令%ANAME(MASTER)%一会就射精了
+		;TranslatedMark %ANAME(对象)%の丰かな乳房の柔らかな感触は、%ANAME(MASTER)%をあっという间に射精に导いた
+		CALL FUCK(对象, "Ｂ, 奉仕, 精爱, 性技, 欲望")
+		CALL FUCK(MASTER, "Ｃ,　射精, 欲望")
+		PRINTFORMW 「啊哈哈……♥　胸部好热……心情非常好，这真是太好了。」
+		;TranslatedMark 「あはっ……♥　おっぱい热っ……气持ちよかったのね、よかった」
+ENDSELECT
+
+PRINTFORMW 「彼此之间心情舒畅，幸福满满，就是最棒的早晨。」
+;TranslatedMark 「お互いに气持ちよくなって、一杯幸せになって、最高の朝だわ」
+IF IS_LOVER(对象)
+	;(画像パッチ)
+	CALL 画像表示(对象, 2, 2)
+ELSE
+	;(画像パッチ)
+	CALL 画像表示(对象, 2, 1)
+ENDIF
+PRINTFORM 「那么，%ANAME(MASTER)%，今天
+;TranslatedMark 「それじゃあ%ANAME(MASTER)%、今日も
+IF IS_LOVER(对象)
+	PRINTFORMW 也要好好加油吧！」
+	;TranslatedMark 一日、顽张りましょうね？」
+	PRINTFORMW 浮现笑容的%ANAME(对象)%轻轻说了一句，%ANAME(MASTER)%就起来了……
+	;TranslatedMark 笑みを浮かべる%ANAME(对象)%に轻く口づけると、%ANAME(MASTER)%は起き上がった……
+ELSE
+	PRINTFORMW 一天都要好好疼爱我啊……？」
+	;TranslatedMark いっぱい、私のこと、可爱がってね……？」
+	PRINTFORMW 醉心于%ANAME(MASTER)%的%ANAME(对象)%露出了淫靡而谄媚的笑容。
+	;TranslatedMark %ANAME(MASTER)%に心醉した%ANAME(对象)%は、淫靡な、そして媚びたような表情を浮かべる
+	PRINTFORMW 两人轻吻后、%ANAME(MASTER)%起来了……
+	;TranslatedMark 轻く口づけてやると、%ANAME(MASTER)%は起き上がった……
+ENDIF
+
+KDVAR:对象:メルラン_ソウルゴーハッピー = 1
+
+RETURN 1

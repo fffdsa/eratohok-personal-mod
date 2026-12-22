@@ -1,0 +1,95 @@
+﻿@KOJO_DAILY_K29_TREATMENT_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K29_TREATMENT_RATE(对象)
+#DIM 对象
+RETURN 250
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K29_TREATMENT_DECISION(对象)
+#DIM 对象
+
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("辉夜"), NAME_TO_CHARA("铃仙"), NAME_TO_CHARA("てゐ"))
+	RETURN 0
+
+;2ターン以上のクールタイムが必要
+SIF COOLTIME:MASTER:0 <= 1
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K29_TREATMENT_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K29_TREATMENT(对象)
+#DIM 对象
+
+PRINTFORMW %ANAME(对象)%拜访了在原来自己房间休养的%ANAME(MASTER)%
+;TranslatedMark 自室で休养する%ANAME(MASTER)%の元を、%ANAME(对象)%が访ねてきた
+PRINTFORMW 「我听说了哦，你\@ KDVAR:对象:永琳_治疗 ? 又 # \@受伤了？……哎呀，你在干什么啊」
+;TranslatedMark 「闻いたわよ、\@ KDVAR:对象:永琳_治疗 ? また # \@怪我したんだって？　……やれやれ、何をしてるんだか」
+PRINTFORMW 请稍等一下。我马上给你治疗……
+;TranslatedMark 少し待ってなさい。すぐに治疗してあげるから……
+;SHOW_IMAGE ai_k29_e2_1
+CALL SHOW_IMAGE("ai_k29_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+
+CALL COLOR_PRINTW(@"在%ANAME(对象)%的治疗下、%ANAME(MASTER)%的冷却时间变为了0", カラー_注意)
+;TranslatedMark @"%ANAME(对象)%が治疗してくれたため、%ANAME(MASTER)%のクールタイムが0になりました", カラー_注意
+
+COOLTIME:MASTER:0 = 0
+
+IF !TALENT:对象:合意 || ABL:对象:欲望 <= 3
+	PRINTFORMW 「这样就行了。……下次要注意不要受伤」
+	PRINTFORMW 「那么、就这样。 请多保重」
+	RETURN 1
+ENDIF
+
+PRINTFORMW 「嗯，那就……"治疗费"能给我吗？」
+PRINTFORML 治疗费？　那种事之前不是一句也没提到吗
+PRINTFORMW 就在%ANAME(MASTER)%抗议时、%ANAME(对象)%妖艳地笑了
+PRINTFORMW 「嘛，我觉得对你来说也不是什么坏事」
+PRINTFORMW 「因为，不是钱，而是靠身体支付」
+;SHOW_IMAGE ai_k29_e2_2
+CALL SHOW_IMAGE("ai_k29_e2_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 这么说着、%PRONOUN(对象)%将自己的衣服脱下来、露出美丽而丰满的肉体
+PRINTFORMW 「呼呼っ、蓬莱人的性交、见识一下吧……♪」
+PRINTFORMW 看来只好接受了
+PRINTFORMW %ANAME(MASTER)%决定暂时委托身体……
+
+;全员の调教参加フラグをクリア
+CVARSET CFLAG, 6, 0
+CFLAG:对象:调教参加フラグ = 1
+CFLAG:对象:好感度 += 200
+CFLAG:对象:强制友好化 = 1
+BASE:对象:体力 = MAXBASE:对象:体力
+BASE:对象:气力 = MAXBASE:对象:气力
+;强制逆调教フラグをオン
+FLAG:ターンエンド调教 = 2
+;それ以降のデイリーイベント发生を溃す
+DAILY_CANCEL = 1
+;フラグ
+KDVAR:对象:永琳_治疗 = 1
+
+RETURN 1
+

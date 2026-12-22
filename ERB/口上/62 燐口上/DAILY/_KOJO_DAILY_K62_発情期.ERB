@@ -1,0 +1,136 @@
+﻿@KOJO_DAILY_K62_ESTRUS_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K62_ESTRUS_RATE(对象)
+#DIM 对象
+RETURN 25
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K62_ESTRUS_DECISION(对象)
+#DIM 对象
+
+;流石にボスにはおねだりできない
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("さとり"), NAME_TO_CHARA("こいし"))
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K62_ESTRUS_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K62_ESTRUS(对象)
+#DIM 对象
+
+IF IS_SLAVE(对象)
+	LOCALS:0 = ご主人样
+ELSE
+	LOCALS:0 = %ANAME(MASTER)%
+ENDIF
+
+
+
+IF KDVAR:对象:燐_发情期 == 0
+	PRINTFORML 深夜。%ANAME(MASTER)%结束巡逻返回自己房间时、突然被什么人推倒在地！
+	PRINTFORML 正当以为被贼人入屋抢劫而慌张时、却发现侵入者是%ANAME(对象)%
+	;SHOW_IMAGE ai_k62_e2_1
+	CALL SHOW_IMAGE("ai_k62_e2_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW 能感觉到她的脸颊通红、气息慌乱……
+	PRINTFORMW 「抱歉、%LOCALS:0%、虽然我真的不想做这种事」
+	PRINTFORMW 「但是、已经忍耐不……啊哈、看上去很好吃呢、%ANAME(MASTER)%你」
+	PRINTFORML %ANAME(对象)%手放在你的衣服上一边低声嘟噜着、眼神带着不寻常的光芒
+	PRINTFORMW 想吃掉我吗、而且忍耐不了什么、%ANAME(MASTER)%想搞清楚并询问道
+	PRINTFORMW 「如你所知我原本是一只猫。所以是会发情的」
+	PRINTFORMW 「嘛、这种事怎么都好……总之、这种情况无论如何都避免不了」
+	PRINTFORMW 「但是、我可不想对不认识的男人张开双腿……所以、帮一下我吧」
+	PRINTFORMW 帮一下我、这样说着、但是%ANAME(对象)%并没有等待回答
+	PRINTFORML 就已经扒了这边的衣服、然后就脱掉自己的衣服、露出柔软的裸体
+ELSEIF KDVAR:对象:燐_发情期 == 1
+	PRINTFORMW %ANAME(对象)%访问你的房间了……
+	;SHOW_IMAGE ai_k62_e2_1
+	CALL SHOW_IMAGE("ai_k62_e2_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW 「那个ー、又要、拜托你了……」
+	PRINTFORML 看来、又是控制不了发情的样子
+ELSE
+	PRINTFORMW %ANAME(对象)%访问你的房间了……
+	;SHOW_IMAGE ai_k62_e2_1
+	CALL SHOW_IMAGE("ai_k62_e2_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW 「今次一定要、让我做哦……？」
+	PRINTFORML 看来、又是控制不了发情的样子
+ENDIF
+PRINTFORML 那么、该怎么做呢……
+PRINTFORML
+CALL ASK_YN("送到嘴边的肉不吃是男人的……", "冷静一点！")
+IF RESULT == 1
+	IF !KDVAR:对象:燐_发情期 && ABL:MASTER:武斗 < ABL:对象:武斗
+		PRINTFORMW 「不行哦、这样胡闹。很危险吧？」
+		PRINTFORMW 「而且、%LOCALS:0%明明应该知道、你的实力不及我的」
+		PRINTFORMW %ANAME(MASTER)%虽然尝试让%ANAME(对象)%冷静下来、但被轻松按倒在地了
+		PRINTFORMW 「呵呵、别盯着我呀」
+		PRINTFORMW 「胡闹过头的话、说不定之后我要用这个手推车来运走%ANAME(MASTER)%你了哦……？」
+		PRINTFORML %ANAME(对象)%就像故意炫耀一样、将自己的手掌递上来
+		PRINTFORMW 如同刀刃般锐利的利爪、展示在你的眼前
+		PRINTFORMW 「嘛、我并不打算伤害你。只是想你老实一点」
+		IF HAS_PENIS(对象)
+			PRINTFORMW 「老实一点的话、我就用我的『这个』、让你爽到上天国……♪」
+			PRINTFORMW 在她的股间、有着连男人也自愧不如的东西……
+		ELSE
+			PRINTFORMW 「老实一点的话、我就让你爽到上天国……♪」
+		ENDIF
+		PRINTFORMW 看来、无法让她死心了……
+		GOTO START
+	ENDIF
+	PRINTFORMW 冷静一点……这样说服后、%ANAME(对象)%返回自己房间了
+	PRINTFORMW 离开时%ANAME(对象)%、带着满满怨气的表情……
+	KDVAR:对象:燐_发情期 = 2
+	RETURN 1
+ELSE
+	PRINTFORMW 「啊哈、你能这么说我很开心呢……♪」
+	PRINTFORMW %ANAME(对象)%依偎着这边、用舌由头舐到胸口
+	PRINTFORMW 这样的感觉令%ANAME(MASTER)%的身体震颤着
+	IF HAS_PENIS(对象)
+		PRINTFORMW 「好好期待吧、就用我的『这个』、让你爽到上天国……♪」
+		PRINTFORMW 在她的股间、有着连男人也自愧不如的东西……
+	ELSE
+		PRINTFORMW 「好好期待吧、就让你、好好地爽一爽……♪」
+	ENDIF
+	PRINTFORMW %ANAME(MASTER)%放松全身、将身体交给%ANAME(对象)%了……
+	$START
+	;全员の调教参加フラグをクリア
+	CVARSET CFLAG, 6, 0
+	CFLAG:对象:调教参加フラグ = 1
+	CFLAG:对象:好感度 += 200
+	CFLAG:对象:强制友好化 = 1
+	BASE:对象:体力 = MAXBASE:对象:体力
+	BASE:对象:气力 = MAXBASE:对象:气力
+	;强制逆调教フラグをオン
+	FLAG:ターンエンド调教 = 2
+	;それ以降のデイリーイベント发生を溃す
+	DAILY_CANCEL = 1
+	;フラグ
+	KDVAR:对象:燐_发情期 = 1
+	RETURN 1
+ENDIF
+RETURN 1
+

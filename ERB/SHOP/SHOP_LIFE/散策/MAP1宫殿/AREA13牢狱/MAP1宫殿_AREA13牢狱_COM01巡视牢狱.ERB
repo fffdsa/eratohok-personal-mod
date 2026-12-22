@@ -1,0 +1,111 @@
+﻿;-------------------------------------------------
+;## 「牢狱の见回り」の存在判定
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA13_COM1_EXIST
+RETURN 1
+
+;-------------------------------------------------
+;## 「牢狱の见回り」の名称
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA13_COM1_NAME
+RESULTS:0 '= "巡逻牢狱"
+RETURN 1
+
+;-------------------------------------------------
+;## 「牢狱の见回り」の选择可否
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA13_COM1_CHECK(ARG:0)
+RETURN 1
+
+;-------------------------------------------------
+;## 「牢狱の见回り」の选择可能角色存在判定
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA13_COM1_CHECKCHARA(ARG:0)
+
+SIF MASTER == ARG:0
+	RETURN 0
+SIF !TALENT:(ARG:0):烙印
+	RETURN 0
+SIF CFLAG:(ARG:0):行动济み
+	RETURN 0
+SIF CFLAG:(ARG:0):捕虏先
+	RETURN 0
+SIF CFLAG:(ARG:0):所属 != CFLAG:MASTER:所属
+	RETURN 0
+SIF COOLTIME:(ARG:0):0
+	RETURN 0
+SIF IS_ANIMAL(ARG:0)
+	RETURN 0
+SIF CFLAG:(ARG:0):从属度 <= 0
+	RETURN 0
+
+RETURN 1
+
+;-------------------------------------------------
+;## 「牢狱の见回り」のメイン处理
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA13_COM1_MAIN
+#DIM L_COUNTER
+#DIM 对象
+
+;重置
+CALL COM_AUTO_RANDOMIZED_WEIGHTED_START
+
+;候补追加
+FOR L_COUNTER, 0, CHARANUM
+	RESULT = 0
+	CALL SHOP_LIFE48_MAP1_AREA13_COM1_CHECKCHARA(L_COUNTER)
+	SIF !RESULT
+		CONTINUE
+	CALL COM_AUTO_RANDOMIZED_WEIGHTED_VALUE(L_COUNTER, CFLAG:L_COUNTER:从属度)
+NEXT
+
+;结果取得
+对象 = COM_AUTO_RANDOMIZED_WEIGHTED_RESULT()
+;候选为空时会返回 -1：直接拿去索引角色数组会炸（TRAIN_TARGET_SETTING 等）
+IF 对象 < 0
+	PRINTFORMW  现在没有合适的人在，什么都没发生。
+	RETURN 0
+ENDIF
+
+CALL TRAIN_TARGET_SETTING(对象)
+VARSET PRISONER_TARGET, -1
+PRISONER_TARGET:0 = 对象
+
+FLAG:调教モード = 调教_捕虏调教
+FLAG:ウフフフラグ = 1
+
+CALL START_TRAIN_COMMON
+
+CALL SHOP_LIFE48_MAP1_AREA13_COM1_TEXT(对象)
+WAIT
+
+LINES_SHOP = LINECOUNT
+
+RETURN 1
+
+;-------------------------------------------------
+;## 描写１
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA13_COM1_TEXT(对象)
+#DIM 对象
+
+PRINTFORML  %ANAME(MASTER)%去监狱巡视的时候，%ANAME(对象)%在牢里蹲着
+;TranslatedMark %ANAME(MASTER)%が牢狱の见回りに行くと、%ANAME(对象)%が牢の中で蹲っていた
+WAIT
+PRINTL 
+PRINTFORML  惊讶地打招呼，询问是谁被投入监狱
+;TranslatedMark 惊いて声を挂け、谁かに投狱されたのか寻ねる
+PRINTFORML  %ANAME(对象)%摇着头给我看钥匙
+;TranslatedMark %ANAME(对象)%は首を振って键を见せてきた
+PRINTFORML  似乎是被铁栅栏包围着冷静的"只是"
+;TranslatedMark 铁格子に围まれて落ち着いていた『だけ』らしい
+WAIT
+PRINTL 
+PRINTFORML  仿佛在不知不觉中堕落到了无法回头的地步
+;TranslatedMark 知らぬ间に后戻りできないところまで堕ちていたようだ
+PRINTFORML  这需要教养吧……
+;TranslatedMark これは躾の必要があるだろう…
+
+RETURN 0
+

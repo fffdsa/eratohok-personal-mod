@@ -1,0 +1,50 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_WEIRD_MERCHANT_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_WEIRD_MERCHANT_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_WEIRD_MERCHANT(对象)
+#DIM 对象
+
+PRINTFORML 被行商人打了个招呼
+PRINTFORML 看来正在进行新发售的药的试用活动
+PRINTFORML 是花了大量精力的自信作品
+PRINTL
+CALL ASK_YN("试着喝下去", "放弃")
+
+IF RESULT == 1
+	PRINTFORML 不需要那种可疑的东西
+	PRINTFORML 拒绝了
+	RETURN 1
+ENDIF
+
+PRINTFORML 有趣
+PRINTFORML 试着喝下去了
+
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+
+IF !RAND:4
+	PRINTFORML ……感觉心情变好了
+	MAXBASE:对象:气力 += 100
+	CALL ICPRINT(@"气力最大值提高了<100>、变成了{MAXBASE:对象:气力}", "L", カラー_注意)
+ELSE
+	PRINTFORML ……什么也没有发生
+	PRINTFORML 告知道效果因人而异后、行商人离开了
+ENDIF
+
+RETURN 1

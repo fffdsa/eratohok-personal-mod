@@ -1,0 +1,85 @@
+﻿@KOJO_DAILY_K5_FROZEN_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K5_FROZEN_RATE(对象)
+#DIM 对象
+RETURN 50
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K5_FROZEN_DECISION(对象)
+#DIM 对象
+
+SIF MASTER == NAME_TO_CHARA("诹访子")
+    RETURN 0
+
+SIF KDVAR:对象:チルノ_蛙冷冻ごっこ
+    RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K5_FROZEN_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K5_FROZEN(对象)
+#DIM 对象
+
+PRINTFORML 在据点的院子里看见了%ANAME(对象)%
+;TranslatedMark 据点の中庭で%ANAME(对象)%を见かけた
+PRINTFORMW 好像在池塘里做什么……
+;TranslatedMark 池で何かをしているようだ……
+PRINTFORML 「啊，%ANAME(MASTER)%！」
+;TranslatedMark 「あっ、%ANAME(MASTER)%！」
+PRINTFORMW 「在做什么？一看就知道了吧，冷冻青蛙游戏！」
+;TranslatedMark 「何してたかって？　见れば分かるでしょ、蛙冷冻ごっこだよ！」
+PRINTFORMW 「%ANAME(MASTER)%也要玩吗？」
+;TranslatedMark 「%ANAME(MASTER)%もやってみる？」
+PRINTFORML 听起来像是，把青蛙迅速冷冻，然后再解冻的游戏……
+;TranslatedMark 话を闻くと、どうやら蛙を瞬间冷冻させては解冻して游んでいたらしいが……
+
+CALL ASK_YN("做", "不做")
+
+IF RESULT == 1
+    PRINTFORMW 「什么啊，觉得无聊吗」
+    ;TranslatedMark 「なーんだ、つまんないの」
+    PRINTFORMW 再怎么说也不该拿活物当玩具
+    ;TranslatedMark 流石に生き物で游ぶのはいかがなものか
+    PRINTFORMW 拒绝了%ANAME(对象)%的邀请……
+    ;TranslatedMark %ANAME(对象)%の诱いを断った……
+    KDVAR:对象:チルノ_蛙冷冻ごっこ = -1
+    RETURN 1
+ENDIF
+
+;SHOW_IMAGE ai_k5_e1_1
+CALL SHOW_IMAGE("ai_k5_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「就像这样！」
+;TranslatedMark 「そう来なくっちゃ！」
+PRINTFORMW 和%ANAME(对象)%玩了冷冻青蛙游戏……
+;TranslatedMark %ANAME(对象)%と蛙を冻らせて游んだ……
+
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_TROOP, NO:对象, "瞬间冷冻光线")
+SIF RESULT
+    CALL COLOR_PRINTW(@"%ANAME(对象)%学会了技能「瞬间冷冻光线」！", カラー_注意)
+    ;TranslatedMark @"%ANAME(对象)%はスキル「瞬间冷冻光线」を习得した！", カラー_注意
+KDVAR:对象:チルノ_蛙冷冻ごっこ = 1
+
+RETURN 1

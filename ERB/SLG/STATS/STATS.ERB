@@ -1,0 +1,199 @@
+﻿;统计情报に关する处理
+
+;-------------------------------------------------
+;统计情报を生で出力する。デバッグ用。
+;-------------------------------------------------
+@STATS_OUTPUT_RAW
+CALL SINGLE_DRAWLINE
+;读み书き位置
+PRINTFORML STATS_TIME = {STATS_TIME}
+PRINTFORML STATS_STOPPED = {STATS_STOPPED}
+
+;君主ID配列
+FOR LOCAL:0, 0, STATS_COUNTRIES
+	PRINTFORM {STATS_BOSS_ID_LIST:(LOCAL:0)},
+NEXT
+PRINTL
+;经济力データ
+FOR LOCAL:0, 0, STATS_DURATION
+	FOR LOCAL:1, 0, STATS_COUNTRIES
+		PRINTFORM {STATS_GDP:(LOCAL:1):(LOCAL:0)},
+	NEXT
+	PRINTL
+NEXT
+CALL SINGLE_DRAWLINE
+
+;-------------------------------------------------
+;统计情报を整形して出力する。
+;グラフ化の方法が思いつかなかったので、せめてエクセルに贴れる形式で。
+;呼び出しは CALL STATS_OUTPUT(STATS_GDP) というように、表示するデータを引数にとる。
+;-------------------------------------------------
+@STATS_OUTPUT(DATA_ARR)
+#DIM REF DATA_ARR,0,0
+#DIM COUNTRY_COUNT
+
+IF STATS_STOPPED
+	PRINTL 处理统计关系被停止。
+	RETURN
+ENDIF
+
+CALL SINGLE_DRAWLINE
+
+;出力する势力数をカウントする
+COUNTRY_COUNT = 0
+FOR LOCAL:0, 1, STATS_COUNTRIES
+	IF STATS_BOSS_ID_LIST:(LOCAL:0) <= 0
+		BREAK
+	ENDIF
+	COUNTRY_COUNT++
+NEXT
+
+;势力名を出力(1列目は期数なので飞ばす)
+PRINT  ,
+FOR LOCAL:0, 1, 1 + COUNTRY_COUNT
+	;ID_TO_CHARAの影响がよく分かってないまま书いてるので
+	;もしかしたらココでNAME:(-1)になるかもしれない
+	PRINTFORM %ANAME(ID_TO_CHARA( STATS_BOSS_ID_LIST:(LOCAL:0) ) )%,
+NEXT
+PRINTL
+
+;データを记录期间1周ぶん出力
+FOR LOCAL:1, 0, STATS_DURATION
+	;ゼロ期以前なら出力しない
+	IF DATA_ARR:0:(STATS_TIME) < 1
+		CALL STATS_TIME_PLUS
+		CONTINUE
+	ENDIF
+	FOR LOCAL:0, 0, COUNTRY_COUNT + 1
+		PRINTFORM {DATA_ARR:(LOCAL:0):(STATS_TIME)},
+	NEXT
+	PRINTL
+	CALL STATS_TIME_PLUS
+NEXT
+
+;-------------------------------------------------
+;统计情报の记忆
+;每期终了时に呼び出す。
+;-------------------------------------------------
+@STATS_SAVE
+#DIM POS
+
+IF STATS_STOPPED
+	RETURN
+ENDIF
+
+;书き込み先の1行の准备处理
+CALL STATS_SAVE_PREPROCESS(STATS_GDP)
+CALL STATS_SAVE_PREPROCESS(STATS_ARMY)
+CALL STATS_SAVE_PREPROCESS(STATS_WEALTH)
+
+;どの列に书き込むか探す
+FOR LOCAL:0, 1, MAX_COUNTRY
+	;势力がなければCONTINUE
+	SIF !IS_COUNTRY(LOCAL:0)
+		CONTINUE
+	;君主ID配列に検索をかける
+	POS = FINDELEMENT(STATS_BOSS_ID_LIST, COUNTRY_BOSS:(LOCAL:0), 1, VARSIZE("STATS_BOSS_ID_LIST"))
+
+	;见つからなかったら君主ID配列への新规登录を试みる
+	IF POS < 0
+		POS = STATS_ENLIST_BOSS_ID(COUNTRY_BOSS:(LOCAL:0))
+		;それでも书き込み先が得られないならCONTINUE
+		IF POS < 0
+			CONTINUE
+		ENDIF
+;		DEBUGPRINTFORML 【统计追加】 %NAME:ID_TO_CHARA(COUNTRY_BOSS:(LOCAL:0))%
+	ENDIF
+	;统计データの书き込み
+	STATS_GDP:(POS):(STATS_TIME) = GET_SUM_ECONOMY(LOCAL:0)
+	STATS_ARMY:(POS):(STATS_TIME) = GET_SUM_SOLDIER(LOCAL:0)
+	STATS_WEALTH:(POS):(STATS_TIME) = MONEY:(LOCAL:0)
+NEXT
+;书き込み先の行を1つ进める
+CALL STATS_TIME_PLUS
+
+;-------------------------------------------------
+;统计情报を书き込む前处理
+;-------------------------------------------------
+@STATS_SAVE_PREPROCESS(ARR)
+#DIM REF ARR,0,0
+;行头に期数を记录
+ARR:0:(STATS_TIME) = DAY+1
+;行の残りをゼロで埋める
+FOR LOCAL:0, 1, STATS_COUNTRIES
+	ARR:(LOCAL:0):(STATS_TIME) = 0
+NEXT
+
+;-------------------------------------------------
+;[各势力の君主のIDの配列]の空きを探して(ARG:0)を登录する
+;0番要素は期数の记录に使うので触らない。
+;成功したらその位置を、失败したら-1を返す
+;-------------------------------------------------
+@STATS_ENLIST_BOSS_ID(ARG:0)
+#FUNCTION
+FOR LOCAL:0, 1, STATS_COUNTRIES
+	IF STATS_BOSS_ID_LIST:(LOCAL:0) <= 0
+		STATS_BOSS_ID_LIST:(LOCAL:0) = ARG:0
+		RETURNF LOCAL:0
+	ENDIF
+NEXT
+RETURNF -1
+
+;-------------------------------------------------
+;读み书き先の移动
+;-------------------------------------------------
+@STATS_TIME_PLUS(ARG:0 = 1)
+STATS_TIME += ARG:0
+;范围の上に出た
+IF STATS_TIME >= STATS_DURATION
+	STATS_TIME %= STATS_DURATION
+ENDIF
+;范围の下に出た
+WHILE STATS_TIME < 0
+	STATS_TIME += STATS_DURATION
+WEND
+
+;------------------------------------------------
+;条约关系の出力
+;------------------------------------------------
+@TREATY_OUTPUT(ARG:0)
+
+SELECTCASE ARG:0
+CASE 0
+	PRINTL 【期间】　【对象】
+	;停战：矩阵是对称的，只打印上半三角
+	FOR LOCAL:0, 1, MAX_COUNTRY
+		SIF !IS_COUNTRY(LOCAL:0)
+			CONTINUE
+		FOR LOCAL:1, LOCAL:0 + 1, MAX_COUNTRY
+			SIF !IS_COUNTRY(LOCAL:1) || !COUNTRY_TRUCE:(LOCAL:0):(LOCAL:1)
+				CONTINUE
+			IF COUNTRY_TRUCE:(LOCAL:0):(LOCAL:1) == -1
+				PRINTFORM 　　　永久　
+			ELSE
+				PRINTFORM {COUNTRY_TRUCE:(LOCAL:0):(LOCAL:1), 8, RIGHT}　
+			ENDIF
+			PRINTFORM %ANAME(ID_TO_CHARA(COUNTRY_BOSS:(LOCAL:0)))%・%ANAME(ID_TO_CHARA(COUNTRY_BOSS:(LOCAL:1)))%　
+			PRINTL
+		NEXT
+	NEXT
+CASE 1
+	PRINTL 【期间】　【对象】
+	;同盟：双向矩阵，上半三角扫，每条边一行（A・B，期限）
+	FOR LOCAL:0, 1, MAX_COUNTRY
+		SIF !IS_COUNTRY(LOCAL:0)
+			CONTINUE
+		FOR LOCAL:1, LOCAL:0 + 1, MAX_COUNTRY
+			SIF !IS_COUNTRY(LOCAL:1) || COUNTRY_ALLY:(LOCAL:0):(LOCAL:1) == 0
+				CONTINUE
+			IF COUNTRY_ALLY:(LOCAL:0):(LOCAL:1) == -1
+				PRINTFORM 　永久
+			ELSE
+				PRINTFORM {COUNTRY_ALLY:(LOCAL:0):(LOCAL:1), 8, RIGHT}　
+			ENDIF
+			PRINTFORM %ANAME(ID_TO_CHARA(COUNTRY_BOSS:(LOCAL:0)))%・%ANAME(ID_TO_CHARA(COUNTRY_BOSS:(LOCAL:1)))%　
+			PRINTL
+		NEXT
+	NEXT
+
+ENDSELECT

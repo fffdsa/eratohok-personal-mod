@@ -1,0 +1,178 @@
+﻿;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K84_SCAPE_GOAT_RATE(对象)
+#DIM 对象
+RETURN 300
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K84_SCAPE_GOAT_DECISION(对象)
+#DIM 对象
+#DIM 布都
+#DIM 神子
+布都 = NAME_TO_CHARA("布都")
+神子 = NAME_TO_CHARA("神子")
+
+SIF KDVAR:对象:屠自古_身代わり
+	RETURN 0
+
+SIF !CHECK_KOJO_DAILY_HAPPEN(布都, 0, 1) && !CHECK_KOJO_DAILY_HAPPEN(神子, 0, 1)
+	RETURN 0
+
+SIF GROUPMATCH(MASTER, 布都, 神子)
+	RETURN 0
+
+SIF !ALLSAMES(CFLAG:MASTER:所属, CFLAG:对象:捕虏先, CFLAG:布都:捕虏先) && !ALLSAMES(CFLAG:MASTER:所属, CFLAG:对象:捕虏先, CFLAG:神子:捕虏先)
+	RETURN 0
+
+SIF IS_SLAVE(对象) || IS_LOVER(对象) || IS_SLAVED_BY(对象)
+	RETURN 0
+
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 1, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K84_SCAPE_GOAT_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K84_SCAPE_GOAT(对象)
+#DIM 对象
+#DIM 布都
+#DIM 神子
+#DIM 身代わり
+
+布都 = NAME_TO_CHARA("布都")
+神子 = NAME_TO_CHARA("神子")
+
+IF CFLAG:神子:捕虏先 == CFLAG:对象:捕虏先
+	身代わり = 神子
+ELSEIF CFLAG:布都:捕虏先 == CFLAG:布都:捕虏先
+	身代わり = 布都
+ELSE
+	RETURN 1
+ENDIF
+
+PRINTFORMW 巡视监牢的时候，被狱中的%ANAME(对象)%打了个招呼
+;TranslatedMark 牢の见回りをしていると、投狱している%ANAME(对象)%が声をかけてきた
+;SHOW_IMAGE ai_k84_e1_1
+CALL SHOW_IMAGE("ai_k84_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「呐……你这家伙，把%ANAME(身代わり)%也关在牢狱里了吧？」
+;TranslatedMark 「なぁ……お前、%ANAME(身代わり)%のことも牢に入れてるんだろ？」
+PRINTFORMW 「虽然身为俘虏，并没有立场说这样的话……能把她释放掉吗？」
+;TranslatedMark 「捕虏の立场でこういうことを言うのもなんだけど、解放してやってくれないか？」
+PRINTL
+CALL ASK_YN("明白了", "不行")
+
+IF RESULT == 0
+	;SHOW_IMAGE ai_k84_e1_2
+	CALL SHOW_IMAGE("ai_k84_e1_2", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW 「诶……诶？可以吗？」
+	;TranslatedMark 「え……え？　いいのか？」
+	PRINTFORML 说不定是好事吧，毕竟是自己说出的话……
+	;TranslatedMark いいのかもなにも、自分が言い出したことだろう……
+	PRINTFORMW 还是在开玩笑呢，%ANAME(对象)%慌忙摇了摇头
+	;TranslatedMark それとも冗谈だったのかと闻くと、%ANAME(对象)%は慌てて首を振った
+	PRINTFORMW 「不，不是，不是在开玩笑。要是能释放的话就太感谢了」
+	;TranslatedMark 「い、いや、冗谈じゃない。解放してくれるならありがたい」
+	PRINTFORMW 「那个……谢谢你」
+	;TranslatedMark 「その……ありがとう」
+	CALL COLOR_PRINTW(@"释放了%ANAME(身代わり)%", カラー_注意)
+	CALL CAPTURE(身代わり, 0)
+	CFLAG:对象:好感度 += 300
+	KDVAR:对象:屠自古_身代わり = 1
+	RETURN 1
+ENDIF
+
+PRINTFORML 在说什么呢。好不容易抓住的俘虏，怎么有白白放走的道理
+;TranslatedMark 何を言っているのだろう。せっかく捕まえた捕虏を、ただで逃がすはずがないではないか
+PRINTFORMW 从呆滞中回过神来，%ANAME(对象)%咬紧了牙关
+;TranslatedMark 呆れながら返すと、%ANAME(对象)%は食い下がってきた
+PRINTFORMW 「我明白那些。所以说，那个……作为交换，我什么都会做的。我会无条件听从您的……拜托了」
+;TranslatedMark 「それは分かってる。だからその……私が代わりに何でもする。お前に从うから……赖む」
+PRINTFORMW 原来如此。如果能以%ANAME(身代わり)%为交换确实得到%ANAME(对象)%的身心的话，说不定也不算是个坏交易
+;TranslatedMark なるほど。%ANAME(身代わり)%と引き换えに%ANAME(对象)%を确实に得られるのなら、恶い取引ではないだろう
+PRINTFORMW 那么，要怎么办呢……
+;TranslatedMark さて、どうするか……
+PRINTFORML
+CALL ASK_MULTI_JUDGE("作为武将留下来工作",1, "成为情妇",HAS_PENIS(MASTER),"还是不行",1)
+SELECTCASE RESULT
+	CASE 0
+		;SHOW_IMAGE ai_k84_e1_2
+		CALL SHOW_IMAGE("ai_k84_e1_2", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「……我明白了。今后我会为您而战」
+		;TranslatedMark 「……分かった。今后はお前のために战おう」
+		PRINTFORMW 作为武将工作吧……这样告知她后，%ANAME(对象)%点了点头
+		;TranslatedMark 武将として动け……そう传えると、%ANAME(对象)%は颔いた
+		PRINTFORMW 总觉得看起来安心了一些……
+		;TranslatedMark どことなく安心したように见える……
+		CALL COLOR_PRINTW(@"释放了%ANAME(身代わり)%", カラー_注意)
+		CALL CAPTURE(身代わり, 0)
+		CALL COLOR_PRINTW(@"释放了%ANAME(对象)%", カラー_注意)
+		CALL COLOR_PRINTW(@"%ANAME(对象)%成为了武将的一员", カラー_注意)
+		CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+		CFLAG:对象:好感度 += 500
+		CFLAG:对象:依存度 += 100
+		TALENT:对象:チョロイン = 1
+		TALENT:对象:反抗的 = 0
+		KDVAR:对象:屠自古_身代わり = 1
+	CASE 1
+		;SHOW_IMAGE ai_k84_e1_3
+		CALL SHOW_IMAGE("ai_k84_e1_3", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「……」
+		;TranslatedMark 「……っ」
+		PRINTFORMW 成为情妇吧……这样传达到，%ANAME(对象)%脸上浮现出踌躇的表情
+		;TranslatedMark 情妇になれ……そう传えると、%ANAME(对象)%は踌躇するような表情を浮かべた
+		PRINTFORMW 如果不愿意就到此为止了。这么威胁了一下，%PRONOUN(对象)%放弃了似的点了点头
+		;TranslatedMark 嫌ならこの话はなしだ。念を押すと、%PRONOUN(对象)%は谛めたように颔いた
+		PRINTFORMW 「明白了……那么我，就是属于您的」
+		;TranslatedMark 「分かった……私は、お前のものだ」
+		PRINTFORMW 「从今往后，我的身体，请随意使用吧……」
+		;TranslatedMark 「どうぞ、私の身体を、好きにお使い下さい……」
+		IF HAS_PENIS(MASTER)
+			PRINTFORMW 压上了恭敬地低下头的%ANAME(对象)%的身体……
+			;TranslatedMark 恭しく头を下げる%ANAME(对象)%に覆い被さった……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, 欲望, 精爱, 奉仕, 奉仕, 性交, 接吻, 口淫, Ｖ性交", "膣内射精, 接吻丧失, 处女丧失, 口内射精",　GET_ID(MASTER), @"%ANAME(MASTER)%的阴茎", ANAME(MASTER), "", "调教")
+		ENDIF
+		CALL COLOR_PRINTW(@"释放了%ANAME(身代わり)%", カラー_注意)
+		CALL CAPTURE(身代わり, 0)
+		CALL COLOR_PRINTW(@"释放了%ANAME(对象)%", カラー_注意)
+		CALL COLOR_PRINT(@"%ANAME(对象)%宣誓了忠诚", カラー_注意)
+		CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+		TALENT:对象:服从 = 1
+		TALENT:对象:チョロイン = 1
+		TALENT:对象:合意 = 1
+		TALENT:对象:反抗的 = 0
+		CFLAG:对象:从属度 = MAX(CFLAG:对象:从属度, 1500)
+		CFLAG:对象:依存度 = MAX(CFLAG:对象:依存度, 300)
+		KDVAR:对象:屠自古_身代わり = 1
+	CASE 2
+		PRINTFORMW 所以，不管怎么做，都不会放过俘虏的吧……
+		;TranslatedMark だから、何をどうしたところで、捕虏をほいほいと逃すはずがないだろう……
+		PRINTFORMW 「……是吗，我知道了。原本就是我的不应该话，请忘记吧……」
+		;TranslatedMark 「……そうか、分かった。元々ダメ元で言ったことだ、忘れてくれ……」
+		PRINTFORMW 那之后，%ANAME(对象)%陷入了沉默……
+		;TranslatedMark それきり、%ANAME(对象)%は黙り込んだ……
+		KDVAR:对象:屠自古_身代わり = 1
+ENDSELECT
+
+RETURN 1
+

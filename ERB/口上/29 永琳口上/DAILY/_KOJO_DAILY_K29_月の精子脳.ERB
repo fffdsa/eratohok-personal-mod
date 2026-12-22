@@ -1,0 +1,77 @@
+﻿@KOJO_DAILY_K29_CUM_ADDICTION_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K29_CUM_ADDICTION_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K29_CUM_ADDICTION_DECISION(对象)
+#DIM 对象
+
+SIF !HAS_PENIS(对象)
+	RETURN 0
+
+SIF !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_射精狂い)
+	RETURN 0
+
+SIF KDVAR:对象:永琳_精子脑
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K29_CUM_ADDICTION_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K29_CUM_ADDICTION(对象)
+#DIM 对象
+PRINTFORMW %ANAME(对象)%的私房里，响起了奇怪的声音
+PRINTFORMW 混在马达的驱动声中，啪嚓啪嚓的响起
+PRINTFORMW 其来源，是在房间中央放置的巨大机器。
+PRINTFORMW 「哈啊♥　啊啊啊♥　噫、哦哦哦、哈啊♥」
+PRINTFORMW 使用机器的不仅仅是%ANAME(对象)%
+PRINTFORMW 她光着身子，把自己的肉棒插入装在机器上的飞机杯里
+PRINTFORMW 驱动声是机器驱动飞机杯的声音
+PRINTFORMW 「月之头脑」这个名字不知道被抛弃在哪里、不检点的舌头伸出、摆动着腰部
+PRINTFORMW 「呜啊♥　马上、啊、啊、射精了、射精了啊啊啊♥」
+PRINTFORMW 随着快乐而疯狂的声音的同时、浓厚的精液溢出来
+PRINTFORMW 设置在机械上的真空装置，无情地将残留在尿道里的残渣也吸出去
+PRINTFORMW 「呼啊♥　到极限了♥　已经不行了♥　停下来、把这个停下来吧♥」
+PRINTFORMW 已经经过几次射精的%ANAME(对象)%、恳求着机器能够那样做
+PRINTFORMW ……但是，不可能被听到。在装置后面的罐子被装满之前是不会停下的
+PRINTFORMW 这样设定的不仅仅是%ANAME(对象)%なのだから
+PRINTFORMW %PRONOUN(对象)%的四肢被牢牢地约束着，看来也不能按下强制停止按钮……
+PRINTFORMW 事情的开端是，多次经历了射精，自己的肉棒支配了知性的%ANAME(对象)%、改变了自慰的兴趣
+PRINTFORMW 如果有错误的话，是不是看错了从机器得到的快乐和自己的极限了呢？
+PRINTFORMW 「呜噫ーッ♥　去了♥　又要去了♥　啊啊啊啊啊♥」
+PRINTFORMW 再一次的从尿道中射出精子、全身抽搐
+PRINTFORMW 无法动弹的%ANAME(对象)%は、在日落之前一直被自己创造的恶魔绞住……
+
+
+CALL FUCK(对象, "Ｃ, 自慰, 射精, 射精, 射精, 射精, 射精")
+CALL ADD_COOLTIME(对象, 3)
+KDVAR:对象:永琳_精子脑 = 1
+
+RETURN 1

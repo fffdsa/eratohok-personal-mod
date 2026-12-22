@@ -1,0 +1,48 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_ATTEND_BANQUET_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_ATTEND_BANQUET_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_ATTEND_BANQUET(对象)
+#DIM 对象
+PRINTFORML 遭遇了宴会
+PRINTFORML 人类和妖怪混在一起非常热闹
+PRINTFORML ……一个喝醉的人向这边招了招手
+PRINTL
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "肝脏"))
+
+CALL ASK_YN("参加" ,"离开这里")
+IF RESULT == 1
+	PRINTFORML 没有那种心情
+	PRINTFORML %ANAME(对象)%离开了那个地方
+	RETURN 1
+ENDIF
+PRINTFORML 因为很难得所以决定参加
+PRINTFORMW 他欢迎著%ANAME(对象)%、立刻就劝起酒来
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF ABL:对象:肝脏 >= 3 + RAND:4
+	PRINTFORML %ANAME(对象)%豪迈的喝法引起了喝彩
+	PRINTFORMW 开心的宴会持续了一整夜
+ELSE
+	PRINTFORML %ANAME(对象)%喝的酩酊大醉
+	PRINTFORMW 抱着持续疼痛的头踏上了归途
+	CALL ADD_COOLTIME(对象, 1)
+ENDIF
+CALL PRINT_ADD_EXP(对象, "肝脏经验值", RAND(50, 100), 1)
+
+RETURN 1

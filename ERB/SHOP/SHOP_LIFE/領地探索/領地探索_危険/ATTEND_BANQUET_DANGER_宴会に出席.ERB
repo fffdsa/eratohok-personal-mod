@@ -1,0 +1,96 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_ATTEND_BANQUET_DANGER_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_ATTEND_BANQUET_DANGER_DECISION(对象)
+#DIM 对象
+RETURN IS_FEMALE(对象)
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_ATTEND_BANQUET_DANGER(对象)
+#DIM 对象
+PRINTFORML 遭遇了宴会
+PRINTFORML 人类和妖怪混在一起非常热闹
+PRINTFORML ……一个喝醉的人向这边招了招手
+PRINTL
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "肝脏"))
+
+CALL ASK_YN("参加" ,"离开这里")
+IF RESULT == 1
+	PRINTFORML 没有那种心情
+	PRINTFORML %ANAME(对象)%离开了那个地方
+	RETURN 1
+ENDIF
+PRINTFORML 因为很难得所以决定参加
+PRINTFORMW 他欢迎著%ANAME(对象)%、立刻就劝起酒来
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF ABL:对象:肝脏 >= 3 + RAND:4
+
+	IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+		PRINTFORML %ANAME(对象)%的海量得到了大家的称赞
+		PRINTFORML 喝到一半时，%ANAME(对象)%注意到角落里一位妖怪少女正难受地捂着头
+		PRINTFORMW 担心她被男人们拐走，%ANAME(对象)%悄悄挪到她的身边
+		PRINTFORML
+		PRINTFORML 表明来意的%ANAME(对象)%得到了少女的感谢
+		PRINTFORML 但她正要离开时，却被少女抓住了手，压在了她丰满的山谷上
+		PRINTFORMW 会意的%ANAME(对象)%顺势搂起她的腰，把她带到了附近隐秘的角落里
+		PRINTFORML 少女的胸部十分敏感，每次揉捏时她都会不住地扭动身体，发出阵阵喘息
+		PRINTFORML 尽管少女的技术还稍显生疏，但当%ANAME(对象)%与她摩擦秘部的时候，她都会配合%ANAME(对象)%的动作卖力地扭动着腰部
+		PRINTFORMW 二人一同发出高声的呻吟，在四处飞溅的爱液中，她们达到了今夜不知第几次的高潮
+		PRINTFORML
+		CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, 百合", "接吻丧失",0, @"妖怪少女的\@RAND:2 ? 秘贝 # 嘴唇\@", "", "", "和奸")
+	ELSE
+		PRINTFORML %ANAME(对象)%豪迈的喝法引起了喝彩
+		PRINTFORML 在宴会上、%ANAME(对象)%和一位外边不错的青年看上了眼
+		PRINTFORML 聊得兴起后、%ANAME(对象)%和青年一起滚到了床上
+		PRINTFORML 
+		PRINTFORMW 青年每次顶入%STR_BODY("膣：处女确认：时间经过：感度", 对象)%的时候、%ANAME(对象)%都会忍不住的发出娇喘
+		PRINTFORML 他的精力很旺盛、射出的精液都让%ANAME(对象)%的子宫装不下了
+		PRINTFORML 青年一身低吟、不知是第几次在膣内射精的时候、%ANAME(对象)%也全身颤抖著高潮了
+		PRINTFORML 
+		CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("偶遇的男人"), @"偶遇的男人的\@RAND:2 ? 肉棒 # 嘴唇\@", "偶遇的男人", "", "和奸")
+		ENDIF
+		
+		PRINTFORMW 开心的宴会持续了一整夜
+ELSE
+
+	IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+		PRINTFORML %ANAME(对象)%喝得酩酊大醉
+		PRINTFORMW 正被喝醉的男人们纠缠的时候，一个妖怪大姐姐来替她解了围，顺便把她搀到了附近不显眼的地方
+		PRINTFORML
+		PRINTFORML 浑身无力的%ANAME(对象)%没法好好走路，只能半靠在大姐姐的身上
+		PRINTFORML 她的脸颊因酒精而显出潮红，大腿也由于身体的热度而微微摩擦着
+		PRINTFORMW 看到这副模样的大姐姐紧张地吞了吞口水，小心翼翼地向她伸出了手
+		PRINTFORML 大姐姐的手伸进了%ANAME(对象)%的衣服，在她的身体上胡乱地摸索着
+		PRINTFORML 每当触碰到敏感的部位时，%ANAME(对象)%都会发出诱人的喘息声，身体也因快乐的刺激而微微颤抖
+		PRINTFORMW 无法抵抗这幅模样的大姐姐终于咬牙推倒了%ANAME(对象)%，将火热的身体贴了上去……
+		PRINTFORML
+		CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 百合", "接吻丧失",0, "妖怪大姐姐的嘴唇", "", "", "被推倒")
+	ELSE
+		PRINTFORML %ANAME(对象)%喝的酩酊大醉
+		PRINTFORMW 喝醉的男人们假装照顾%ANAME(对象)%、带著%ANAME(对象)%到了床上
+		PRINTFORML 
+		PRINTFORMW 男人们围住了%ANAME(对象)%、侵犯著两穴
+		PRINTFORML 已经不知是被第几人上了、%ANAME(对象)%的全身都被染成了白色
+		PRINTFORML 在不知第几发的精液射出的时候、%ANAME(对象)%也忍不住发出娇喘高潮了
+		PRINTFORML 
+		CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("偶遇的男人"), @"偶遇的男人的\@RAND:2 ? 肉棒 # 嘴唇\@", "偶遇的男人", "", "前后不觉に陷った末の轮奸")
+	ENDIF
+	
+	CALL ADD_COOLTIME(对象, 1)
+ENDIF
+
+CALL PRINT_ADD_EXP(对象, "肝脏经验值", RAND(50, 100), 1)
+
+RETURN 1

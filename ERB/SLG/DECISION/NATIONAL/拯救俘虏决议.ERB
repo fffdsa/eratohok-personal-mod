@@ -1,0 +1,203 @@
+﻿;-------------------------------------------------
+;国家决议：援救被俘的同伴
+;解锁：本国存在被敌国俘虏的同伴（实时判定）
+;性质：可重复（准备 2 期 + 冷却 5 期）；发起时按执行者能力扣国库
+;流程：框架弹面板选俘虏 → 问策略 → 选执行者 → 按能力扣国库 → 2 期后判定
+;数据槽：数据 = (俘虏 * MAX_CHARA_NUM + 执行者) * 2 + 策略；解码一律走 UNPACK_*
+;-------------------------------------------------
+
+@DECISION_AUTOREG_RESCUE
+CALL 决议_注册(决议_国家, "NAT_ZZ_RESCUE")
+RETURN
+
+@条目_定义_NAT_ZZ_RESCUE
+	条目_名 '= "援救被俘的同伴"
+	条目_类型 '= "军事"
+	条目_条件文本 '= "本国存在被敌国俘虏的同伴"
+	条目_效果文本 '= "发起时扣国库＝执行者(武斗+知略+政治)×10；2期后判定；保守:失败只赔冷却；激进:成功率+15，失败有危险后果（需相关事件内容仍开启）"
+	条目_持续期数 = 2
+	条目_冷却期数 = 5
+	条目_目标类型 = 条目_目标_俘虏
+	条目_条件函数名 '= "DECISION_NAT_ZZ_RESCUE_CONDITION"
+	RETURN
+
+;条件只读：玩家所属势力 + 存在落在敌国手里的本国同伴
+@DECISION_NAT_ZZ_RESCUE_CONDITION(国, 槽位)
+#DIM 国
+#DIM 槽位
+#DIM 编号
+
+SIF !IS_COUNTRY(国) || 国 != DECISION_GET_PLAYER_COUNTRY()
+	RETURN 0
+FOR 编号, 0, CHARANUM
+	SIF CFLAG:编号:所属 == CFLAG:MASTER:所属 && CFLAG:编号:捕虏先 != 0 && CFLAG:编号:捕虏先 != CFLAG:MASTER:所属
+		RETURN 1
+NEXT
+RETURN 0
+
+;发起：问策略 → 选执行者 → 按能力扣国库 → 打包存参数
+;返回 0 = 取消发起（框架随后不扣代价、不启动倒计时）
+@DECISION_NAT_ZZ_RESCUE_ACTION(国, 槽位)
+#DIM 国
+#DIM 槽位
+#DIM 俘虏
+#DIM 执行者
+#DIM 策略
+#DIM 扣款
+#DIM 能力
+
+;俘虏由框架的目标子面板写进数据槽
+俘虏 = DECISION_COUNTRY_DATA:国:槽位
+IF 俘虏 < 0 || 俘虏 >= CHARANUM
+	PRINTL 没有选出要救的目标，无法发起
+	DECISION_COUNTRY_DATA:国:槽位 = 0
+	RETURN 0
+ENDIF
+IF CFLAG:俘虏:捕虏先 == 0
+	PRINTFORML %ANAME(俘虏)% 已经不在敌人手上了，无法发起
+	DECISION_COUNTRY_DATA:国:槽位 = 0
+	RETURN 0
+ENDIF
+IF CFLAG:俘虏:捕虏先 == 国
+	PRINTFORML %ANAME(俘虏)% 已经被本国救回来了，无法发起
+	DECISION_COUNTRY_DATA:国:槽位 = 0
+	RETURN 0
+ENDIF
+PRINTFORML 定下了营救 %ANAME(俘虏)% 的作战计划
+;激进档要求相关事件内容仍开着；关闭时该选项灰显
+CALL ASK_MULTI_JUDGE("保守：见势不妙就撤退（失败只赔冷却）", 1, "激进：成功率更高，但失败有危险后果", DECISION_NAT_ZZ_RESCUE_RISK_OPEN())
+策略 = RESULT
+IF !DECISION_NAT_ZZ_RESCUE_RISK_OPEN()
+	PRINTL （相关事件内容已关闭，只能采用保守方案）
+ENDIF
+PRINTFORML 谁去执行营救作战？
+CALL SELECT_CHARA_LIST_ONLY_LOGIC_SLG("RESCUE", "RESCUE")
+IF RESULT < 0 || RESULT >= CHARANUM
+	PRINTL 没人接下这个任务，作战计划搁置了
+	DECISION_COUNTRY_DATA:国:槽位 = 0
+	RETURN 0
+ENDIF
+执行者 = RESULT
+;代价按执行者能力收
+能力 = ABL:执行者:武斗 + ABL:执行者:知略 + ABL:执行者:政治
+扣款 = 能力 * 10
+IF MONEY:(国) < 扣款
+	PRINTFORML 国库不足：这次行动要 {扣款} 金（%ANAME(执行者)% 的能力开销），现在只有 {MONEY:(国)}
+	PRINTL 作战计划搁置了
+	DECISION_COUNTRY_DATA:国:槽位 = 0
+	RETURN 0
+ENDIF
+MONEY:(国) -= 扣款
+PRINTFORML 为这次作战拨出 {扣款} 金（%ANAME(执行者)% 武{ABL:执行者:武斗} 知{ABL:执行者:知略} 政{ABL:执行者:政治}）
+IF 执行者 == MASTER
+	PRINTFORML %ANAME(执行者)%决定亲自带队
+ELSE
+	PRINTFORML 决定让 %ANAME(执行者)% 带队
+ENDIF
+PRINTFORML 营救 %ANAME(俘虏)% 的作战开始了（%策略 ? "激进方案" # "保守方案"%，2 期准备）
+DECISION_COUNTRY_DATA:国:槽位 = DECISION_NAT_ZZ_RESCUE_PACK(俘虏, 执行者, 策略)
+RETURN 1
+
+;结算：解包参数 → 校验双方仍在场 → 判定 → 成功 / 两种失败分叉
+@DECISION_NAT_ZZ_RESCUE_RESOLVE(国, 槽位)
+#DIM 国
+#DIM 槽位
+#DIM 数据
+#DIM 俘虏
+#DIM 执行者
+#DIM 策略
+#DIM 成功率
+
+数据 = DECISION_COUNTRY_DATA:国:槽位
+俘虏 = DECISION_NAT_ZZ_RESCUE_UNPACK_PRISONER(数据)
+执行者 = DECISION_NAT_ZZ_RESCUE_UNPACK_AGENT(数据)
+策略 = DECISION_NAT_ZZ_RESCUE_UNPACK_PLAN(数据)
+IF 俘虏 < 0 || 俘虏 >= CHARANUM || CFLAG:俘虏:捕虏先 == 0 || CFLAG:俘虏:捕虏先 == 国
+	PRINTFORML 营救作战的情报送到了，但 %ANAME(俘虏)% 已经不在敌人手上，作战中止
+	RETURN
+ENDIF
+IF 执行者 < 0 || 执行者 >= CHARANUM || CFLAG:执行者:捕虏先 != 0
+	PRINTFORML 到了动手的时候，却发现执行者已经无法行动，营救作战中止
+	RETURN
+ENDIF
+成功率 = (ABL:执行者:武斗 + ABL:执行者:知略 + ABL:执行者:政治) / 10
+IF 策略
+	成功率 += 15
+ENDIF
+PRINTFORML 营救 %ANAME(俘虏)% 的作战进入最后阶段……
+IF 成功率 >= RAND:30 + DAY / 10
+	PRINTFORML 成功了！
+	PRINTFORML 把被俘虏的 %ANAME(俘虏)% 平安带回来了
+	CALL CAPTURE(俘虏, 0)
+	IF 执行者 == MASTER
+		PRINTFORML %ANAME(俘虏)% 对 %ANAME(执行者)% 的评价大大上升了
+		CALL CHARA_ADD_EMOTION(俘虏, 2, 500)
+		IF DVAR:英雄的你_进行度 == 0 && IS_FEMALE(俘虏)
+			CALL COLOR_PRINT(@"%ANAME(俘虏)%把你视为了她的英雄", カラー_注意)
+			DVAR:英雄的你_角色ID = GET_ID(俘虏)
+			DVAR:英雄的你_进行度 = 1
+		ENDIF
+	ENDIF
+ELSE
+	PRINTFORML 糟糕！
+	IF !策略
+		PRINTFORML %ANAME(执行者)%判断再耗下去会被敌人发现，果断撤退了
+		PRINTFORML 虽然没能救出人，但全体平安无事
+	ELSE
+		PRINTFORML 作战失败了……
+		IF IS_MALE(执行者)
+			PRINTFORML %ANAME(执行者)%拼命逃回去了
+			CALL ADD_COOLTIME(执行者, 3)
+		ELSE
+			PRINTFORML %ANAME(执行者)%被敌兵当成间谍捉住了
+			PRINTFORML %ANAME(执行者)%非常坚强地怒视着敌兵、他们奸笑着将%ANAME(执行者)%带走拷问了……
+			PRINTFORML
+			CALL RESCUE_RAPE(执行者)
+			PRINTFORML
+			IF RAND:3 == 0
+				PRINTFORML 之后、%ANAME(执行者)%和%ANAME(俘虏)%一样、被人捕虏了
+				CALL CAPTURE(执行者, CFLAG:俘虏:捕虏先)
+			ELSE
+				PRINTFORML %ANAME(执行者)%虽然被人狠狠地凌辱、但总算逃回来了
+				CALL ADD_COOLTIME(执行者, 3)
+			ENDIF
+		ENDIF
+	ENDIF
+ENDIF
+RETURN
+
+;参数打包/解包（解码不用 % 取余，一律用除法+减法）
+@DECISION_NAT_ZZ_RESCUE_PACK(俘虏, 执行者, 策略)
+#FUNCTION
+#DIM 俘虏
+#DIM 执行者
+#DIM 策略
+RETURNF (俘虏 * MAX_CHARA_NUM + 执行者) * 2 + 策略
+
+@DECISION_NAT_ZZ_RESCUE_UNPACK_PRISONER(值)
+#FUNCTION
+#DIM 值
+RETURNF 值 / 2 / MAX_CHARA_NUM
+
+@DECISION_NAT_ZZ_RESCUE_UNPACK_AGENT(值)
+#FUNCTION
+#DIM 值
+#DIM 半
+半 = 值 / 2
+RETURNF 半 - 半 / MAX_CHARA_NUM * MAX_CHARA_NUM
+
+@DECISION_NAT_ZZ_RESCUE_UNPACK_PLAN(值)
+#FUNCTION
+#DIM 值
+RETURNF GETBIT(值, 0)
+
+;激进档可用性：同题材日常事件 RESCUE 是否仍开启；找不到按不可用处理
+@DECISION_NAT_ZZ_RESCUE_RISK_OPEN
+#FUNCTION
+#DIM 序号
+
+FOR 序号, 0, DAILY_EVENT_NUM:デイリー_通常
+	SIF DAILY_EVENT_NAME_ENG:デイリー_通常:(序号) == "RESCUE"
+		RETURNF !DAILY_DISABLE:(序号)
+NEXT
+RETURNF 0

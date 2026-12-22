@@ -1,0 +1,137 @@
+﻿@KOJO_DAILY_K1_LOVELY_SAISENBAKO_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K1_LOVELY_SAISENBAKO_RATE(对象)
+#DIM 对象
+RETURN 60
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K1_LOVELY_SAISENBAKO_DECISION(对象)
+#DIM 对象
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K1_LOVELY_SAISENBAKO_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K1_LOVELY_SAISENBAKO(对象)
+#DIM 对象
+#DIM 赛銭
+#DIM 御利益种类
+#DIM 御利益量
+
+IF MASTER == NAME_TO_CHARA("霖之助")
+	LOCALS = %ANAME(MASTER)%桑
+ELSE
+	LOCALS = %ANAME(MASTER)%
+ENDIF
+
+SELECTCASE RAND:100
+	CASE IS < 40
+		赛銭 = 10
+	CASE IS < 60
+		赛銭 = 100
+	CASE IS < 80
+		赛銭 = 500
+	CASE IS < 90
+		赛銭 = 1000
+	CASEELSE
+		赛銭 = 10000
+ENDSELECT
+
+IF KDVAR:对象:灵梦_素敌な赛銭箱 == 0
+	PRINTFORMW 「嗯」
+	;SHOW_IMAGE ai_k1_e3_1
+	CALL SHOW_IMAGE("ai_k1_e3_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORML 工作的时候、%ANAME(对象)%突然出现在面前、伸出了一个小小的木箱
+	PRINTFORMW 看上去像是募金箱……
+	PRINTFORMW 「乐园的绝妙的赛銭箱、携带版。把钱放进去的话说不定会降福哦」
+	PRINTFORM 「想实现的话、就投入赛銭吧。对了、投入
+	CALL COLOR_PRINT(@"{赛銭}", カラー_注意)
+	PRINTFORMW 金大概就差不多了吧」
+	PRINTFORMW ……直接伸到面前的赛銭箱还是第一次看见
+	PRINTFORML 另外、赛銭的金额是可以指定的东西么……
+ELSEIF KDVAR:对象:灵梦_素敌な赛銭箱 == 1
+	PRINTFORML 「我又来了」
+	;SHOW_IMAGE ai_k1_e3_1
+	CALL SHOW_IMAGE("ai_k1_e3_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORML 工作的时候、%ANAME(对象)%来了、伸出了赛钱箱
+	PRINTFORM 「想实现的话、就投入赛銭吧。对了、投入
+	CALL COLOR_PRINT(@"{赛銭}", カラー_注意)
+	PRINTFORML 金大概就差不多了吧」
+	PRINTFORML 和以前一样指定了金额……
+ELSE
+	PRINTFORML 「这次的钱、也会给吧？」
+	;SHOW_IMAGE ai_k1_e3_1
+	CALL SHOW_IMAGE("ai_k1_e3_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORML 工作的时候、%ANAME(对象)%来了、伸出了赛钱箱
+	PRINTFORM 「想实现的话、就投入赛銭吧。对了、投入
+	CALL COLOR_PRINT(@"{赛銭}", カラー_注意)
+	PRINTFORML 金大概就差不多了吧」
+	PRINTFORML 和以前一样指定了金额……
+ENDIF
+PRINTFORML
+CALL ASK_MULTI_JUDGE("把钱放进去", MONEY >= 赛銭, "放弃", 1)
+IF RESULT == 1
+	;SHOW_IMAGE ai_k1_e3_2
+	CALL SHOW_IMAGE("ai_k1_e3_2", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW 「什么、小气！」
+	PRINTFORMW %ANAME(对象)%生气的回去了……
+	KDVAR:对象:灵梦_素敌な赛銭箱 = 2
+ELSE
+	;SHOW_IMAGE ai_k1_e3_3
+	CALL SHOW_IMAGE("ai_k1_e3_3", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW 「呜呼呼、谢谢♪」
+	PRINTFORMW %ANAME(对象)%露出财迷的表情离开了……
+	CFLAG:对象:好感度 += MIN(赛銭 / 10, 500)
+	;MONEY -= 赛銭
+	CALL ADD_MONEY(-1*(赛銭))
+	IF RAND:1000 < LIMIT(赛銭, 200, 800)
+		SELECTCASE RAND:100
+			CASE IS < 40
+				御利益种类 = GETNUM(EXP, "武斗经验值")
+			CASE IS < 80
+				御利益种类 = GETNUM(EXP, "知略经验值")
+			CASEELSE
+				御利益种类 = GETNUM(EXP, "政治经验值")
+		ENDSELECT
+		御利益量 = LIMIT(赛銭 / 50, 5, 50)
+		IF RAND:2
+			CALL COLOR_PRINTW("好像真的有点灵验……", カラー_注意)
+			CALL PRINT_ADD_EXP(MASTER, EXPNAME:御利益种类,御利益量 * 10, 1)
+			CALL TRAIN_AUTO_ABLUP(MASTER)
+		ELSE
+			CALL COLOR_PRINTW(@"好像真的有点灵验……%ANAME(对象)%", カラー_注意)
+			CALL PRINT_ADD_EXP(对象, EXPNAME:御利益种类,御利益量 * 10, 1)
+			CALL TRAIN_AUTO_ABLUP(对象)
+		ENDIF
+	ENDIF
+	KDVAR:对象:灵梦_素敌な赛銭箱 = 1
+ENDIF
+
+
+
+RETURN 1

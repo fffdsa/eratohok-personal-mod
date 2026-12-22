@@ -1,0 +1,69 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_DIG_A_BEER_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_DIG_A_BEER_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_DIG_A_BEER(对象)
+#DIM 对象
+
+PRINTFORML 在森林中散步的时候、在草丛的深处发现了一个不知道在挖着什么的男人
+PRINTFORML 似乎想要挖掘出什么
+PRINTFORMLC 很可疑……
+PRINTL
+CALL ASK_YN("打招呼", "不管")
+
+IF RESULT == 1
+	PRINTFORML 好像不是在干什么坏事的样子
+	PRINTFORMW 决定放任不理、离开这里
+	RETURN 1
+ENDIF
+
+PRINTFORML 听到声音的男人吓了一跳
+PRINTFORML 问道在干什么、他尴尬的笑了笑
+PRINTFORML 好像是看到鬼在这里藏了些东西
+PRINTFORML 听说鬼的酒是想象不到的美味……
+
+PRINTL
+CALL ASK_MULTI("帮忙", "独占", "不管")
+
+IF RESULT == 2
+	PRINTFORML 既然不是在做什么坏事就无所谓了
+	PRINTFORMW 离开了那个地方
+ELSEIF RESULT == 1
+	PRINTFORML 那么美味的酒一定要好好品尝
+	PRINTFORML 当然要独占
+	PRINTFORML %ANAME(对象)%直接斩杀了眼前的男人
+	PRINTFORML 然后继续在男人挖掘的地方挖掘、找到了酒瓶
+	PRINTFORML 里面看起来就是普通的酒
+	PRINTFORML 试着喝了一口
+	PRINTFORML …超美味！
+	PRINTFORML 和男人说的一样非常好喝
+	PRINTFORMW %ANAME(对象)%把酒瓶带了回去、尽情享受着
+	CALL PRINT_ADD_EXP(对象, "肝脏经验值", RAND(50, 100), 1)
+ELSE
+	PRINTFORML 那样的事我也来帮忙吧
+	PRINTFORML %ANAME(对象)%和男人两个人一起往下挖着、不久就看到了酒瓶
+	PRINTFORML 里面看起来就是普通的酒
+	PRINTFORML 试着喝了一口
+	PRINTFORML …超美味！
+	PRINTFORML 和男人说的一样非常好喝
+	PRINTFORMW 两人把酒平分了
+	ITEM:果实酒 += 3
+	CALL COLOR_PRINTW("获得了3个果实酒", カラー_注意)
+ENDIF
+
+
+RETURN 1

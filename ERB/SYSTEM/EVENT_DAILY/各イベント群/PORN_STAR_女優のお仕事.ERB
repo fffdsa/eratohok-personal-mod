@@ -1,0 +1,370 @@
+﻿@EVENT_DAILY_PORN_STAR_TAG()
+	LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_兽奸
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_PORN_STAR_RATE()
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_PORN_STAR_DECISION()
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_PORN_STAR_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_PORN_STAR_SETTARGET()
+FOR LOCAL, 0, CHARANUM
+	;捕虏でなく、死んでおらず、AV女优所持者の女で、1/3の确率
+	IF !CFLAG:LOCAL:捕虏先 && CFLAG:LOCAL:特殊状态 != 特殊状态_死亡 && GETBIT(TALENT:LOCAL:淫乱系, 素质_淫乱_ＡＶ女优) && IS_FEMALE(LOCAL) && !RAND:3 && IS_APPEAR(LOCAL)
+		DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+		DAILY_TARGET_NUM ++
+	ENDIF
+NEXT
+SIF DAILY_TARGET_NUM < 1
+	RETURN 0
+RETURN 1
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_PORN_STAR()
+#DIM 对象
+
+FOR LOCAL, 0, DAILY_TARGET_NUM
+	对象 = DAILY_TARGET:LOCAL
+	PRINTFORMW %ANAME(对象)%作为AV女演员而活动着……
+	;TranslatedMark %ANAME(对象)%は、ＡＶ女优として活动している……
+	SELECTCASE RAND:30
+		CASE 0
+			PRINTFORML 床上的%ANAME(对象)%被肥胖的男演员插入，发出娇喘
+			;TranslatedMark ベッドの上の%ANAME(对象)%が、小太りの男优に贯かれ娇声を上げている
+			PRINTFORML 男人巧妙的腰技让人觉得%PRONOUN(对象)%的不是在表演，而是真心地乐在其中
+			;TranslatedMark 男の巧みな腰使いは、%PRONOUN(对象)%を演技でなく本气で感じさせるに足るものだった
+			PRINTFORML 配合他的撞击，%ANAME(对象)%晃动着腰部，尽情沉溺于快感
+			;TranslatedMark 彼のストロークに合わせ、%ANAME(对象)%は腰を振り、快乐を贪る
+			PRINTFORML 最终，当男人在她的阴道里射精时，%ANAME(对象)%发出了尖声的浪叫，达到了高潮……
+			;TranslatedMark やがて男が膣内に射精すると、%ANAME(对象)%はあられもない声をあげて绝顶した……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, Ｖ性交, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 1
+			PRINTFORML %ANAME(对象)%出演了乱交的视频
+			;TranslatedMark %ANAME(对象)%は乱交もののビデオに出演した
+			PRINTFORML %ANAME(对象)%被多个男人玩弄着身体，发出甜美的声音
+			;TranslatedMark %ANAME(对象)%は复数の男に体をまさぐられながら、甘やかな声をあげている
+			PRINTFORML 不久，%ANAME(对象)%躺下了，张开自己的秘唇要求性交，男人们争先恐后地压在%PRONOUN(对象)%上
+			;TranslatedMark やがて%ANAME(对象)%が寝そべり、自ら秘唇を割り开いて性交をねだると、男たちは我先にと%PRONOUN(对象)%に覆いかぶさる
+			PRINTFORML 之后，在拍摄结束之前，%PRONOUN(对象)%被内射了很多种子汁……
+			;TranslatedMark その后、撮影が终わるまで、%PRONOUN(对象)%はたっぷりと种をつけられた……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, Ｖ性交, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 2
+			PRINTFORML %ANAME(对象)%出演了自慰的视频
+			;TranslatedMark %ANAME(对象)%はオナニーもののビデオに出演した
+			PRINTFORML %ANAME(对象)%跨上固定在台子上的假阴茎，像个妓女一样扭动着臀部
+			;TranslatedMark %ANAME(对象)%は台に固定されたディルドにまたがり、いやらしく腰をくねらせている
+			PRINTFORML 在%PRONOUN(对象)%达到高潮的同时，假阴茎里面的假精液被注入了阴道内
+			;TranslatedMark %PRONOUN(对象)%が绝顶すると同时に、ディルドから疑似精液が膣内に注がれた
+			PRINTFORML 假阴茎被拔出后，从%ANAME(对象)%的阴道里流出假精液的样子被发了出来……
+			;TranslatedMark ディルドが引き拔かれると、%ANAME(对象)%の膣から疑似精液の零れ落ちるさまがアップで写された……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, 自慰, 性交, 精爱, 口淫, Ｖ性交, 撮影", "处女丧失, CFLAG减少, 性癖取得", GET_SPERM_ID("不明"), "", "假阳具", "", "和奸")
+		CASE 3
+			PRINTFORML %ANAME(对象)%出演了颜射的视频
+			;TranslatedMark %ANAME(对象)%はぶっかけもののビデオに出演した
+			PRINTFORML %ANAME(对象)%一个接一个地用嘴服务着多个围着自己男演员的阴茎
+			;TranslatedMark 自らを取り围む几人もの男优のペニスを、%ANAME(对象)%は次から次へ口で奉仕していく
+			PRINTFORML 当男演员射出精液时，%ANAME(对象)%欲罢不能地吮吸着他的阴茎。
+			;TranslatedMark 男优が精を解き放つと、%ANAME(对象)%はたまらないという样子でペニスに吸い付く
+			PRINTFORML 最后，%ANAME(对象)%张大嘴巴，将自己口中满满白浊精液的样子展示在镜头前……
+			;TranslatedMark 最后に、%ANAME(对象)%は大口を开き、白浊のプールのような口中をカメラの前に晒した……
+			CALL FUCK(对象, "精爱, 口淫, 奉仕, 撮影", "CFLAG减少", GET_SPERM_ID("不明"), "男优の阴茎", "", "", "和奸")
+		CASE 4
+			PRINTFORML %ANAME(对象)%从前后被男演员插入，发出娇喘
+			;TranslatedMark %ANAME(对象)%は前后から男优に贯かれ娇声をあげている
+			PRINTFORML 交替着穿过两个洞，发出"%ANAME(对象)%受不了"的声音
+			;TranslatedMark 交互に二穴を贯かれ、%ANAME(对象)%はたまらないといった声をあげる
+			PRINTFORML 不久，男人们撞击地速度加快，同时射出了精液
+			;TranslatedMark やがて男たちのストロークが早まり、同时に种が吐き出された
+			PRINTFORML 镜头拍下了从被拔阴茎的阴道和菊穴内溢出精液的样子……
+			;TranslatedMark モノを引き拔かれた两穴から子种が零れるさまを、カメラが大写しにしている……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 性交, 精爱, 口淫, Ｖ性交, Ａ性交, 撮影", "接吻丧失, 处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 5
+			PRINTFORML %ANAME(对象)%出演了企划作品
+			;TranslatedMark %ANAME(对象)%は企画ものの作品に出演した
+			PRINTFORML %ANAME(对象)%的粉丝们围绕着%PRONOUN(对象)%，按顺序插入
+			;TranslatedMark %ANAME(对象)%のファンが%PRONOUN(对象)%を取り围み、顺番に插入している
+			PRINTFORML %ANAME(对象)%一边喊着受不了一边撅着屁股，用嘴和手奉仕着粉丝们的阴茎
+			;TranslatedMark %ANAME(对象)%はたまらないといった声をあげながら腰をくねらせ、口や手でモノに奉仕している
+			PRINTFORML 拍摄结束后，在所有粉丝都满意的时候，%PRONOUN(对象)%的身上沾满了一层白色的精液……
+			;TranslatedMark 撮影が终わり、ファン全员が满足するころには、%PRONOUN(对象)%の身体は真っ白になっていた……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 性交, 精爱, 口淫, Ｖ性交, Ａ性交, 撮影", "接吻丧失, 处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 6
+			PRINTFORML %ANAME(对象)%出演了轮奸视频
+			;TranslatedMark %ANAME(对象)%は轮奸もののビデオに出演した
+			PRINTFORML 被反派角色的男演员们控制住的%ANAME(对象)%，被激烈地凌辱着
+			;TranslatedMark 恶汉役の男优たちに抑え込まれた%ANAME(对象)%が、激しく凌辱されている
+			PRINTFORML 男人们发出下流的笑声，一个接一个地把精液注入%ANAME(对象)%的嘴巴和二穴之中
+			;TranslatedMark 男たちは下众な笑い声をあげながら、次々と%ANAME(对象)%の口や二穴に精を注ぎ込んでいく
+			PRINTFORML 在给从筋疲力尽的%ANAME(对象)%的阴道和菊穴内不断地流出精液的样子特写后，摄影结束了……
+			;TranslatedMark ぐったりとした%ANAME(对象)%の二穴から子种がどろどろと零れるさまを大写しにして、撮影は终了した……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 性交, 精爱, 口淫, Ｖ性交, Ａ性交, 被虐, 轮奸, 撮影", "接吻丧失, 处女丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 7
+			PRINTFORML %ANAME(对象)%出演了兽奸视频
+			;TranslatedMark %ANAME(对象)%は兽奸もののビデオに出演した
+			PRINTFORML %ANAME(对象)%被大型犬骑着，被激烈地抽插着
+			;TranslatedMark %ANAME(对象)%は大型犬に覆いかぶさられ、激しく突き上げられている
+			PRINTFORML 在与野兽性交的禁欲，%PRONOUN(对象)%激烈地抽搐着
+			;TranslatedMark 兽と交わる禁忌に、%PRONOUN(对象)%は激しくよがり狂う
+			PRINTFORML 不久，狗在阴道深处释放出精子，%ANAME(对象)%流口水达到了高潮……
+			;TranslatedMark やがて犬が膣奥で精を解き放つと、%ANAME(对象)%は涎を垂らして绝顶した……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, Ｖ性交, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("犬"), "犬の阴茎", "犬", "", "和奸")
+		CASE 8
+			PRINTFORML %ANAME(对象)%出演了婚外恋视频
+			;TranslatedMark %ANAME(对象)%は不伦もののビデオに出演した
+			PRINTFORML 酒店风格的布景中，%ANAME(对象)%与中年男演员激烈地性交
+			;TranslatedMark ホテル风のセットで、%ANAME(对象)%は中年の男优と激しく交わっている
+			PRINTFORML 男子插入小穴中，一边说:“你有丈夫，还这么淫荡。”，一边激烈地抽送着腰部
+			;TranslatedMark 夫がいるにも关わらず淫らによがるさまを男は诘り、激しく腰を振りたくる
+			PRINTFORML 不久男子射精后，%ANAME(对象)%就在被注入丈夫以外精子的禁忌之喜悦之中达到高潮……
+			;TranslatedMark やがて男が射精すると、%ANAME(对象)%は夫以外の精を注ぎ込まれる禁忌の悦びに绝顶した……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, Ｖ性交, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 9
+			PRINTFORML %ANAME(对象)%出演了阴道内射精的视频
+			;TranslatedMark %ANAME(对象)%は膣内射精もののビデオに出演した
+			PRINTFORML 喝了排卵诱发剂的%ANAME(对象)%，被男演员以屈曲位侵犯
+			;TranslatedMark 排卵诱发剂を饮んだ%ANAME(对象)%が、男优に屈曲位で犯されている
+			PRINTFORML 不久男子将精液注入子宫，%ANAME(对象)%在对怀孕的期待中高潮了
+			;TranslatedMark やがて男が子宫に种を注ぎ込むと、%ANAME(对象)%は妊娠への期待に绝顶を迎える
+			PRINTFORML 在那之后，拍摄持续到%ANAME(对象)%的子宫被灌满精液为止……
+			;TranslatedMark その后も、%ANAME(对象)%の子宫が种を收めきれなくなるまで撮影は续いた……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, Ｖ性交, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 10
+			PRINTFORML %ANAME(对象)%出演了调教的视频
+			;TranslatedMark %ANAME(对象)%は调教もののビデオに出演した
+			PRINTFORML 被鼻钩遮住眼睛，连口枷也戴上了的%ANAME(对象)%，拘束着被鞭打
+			;TranslatedMark 鼻フックに目隐し、口枷まで嵌められた%ANAME(对象)%が、拘束され鞭打たれている
+			PRINTFORML 每当鞭子打伤皮肤的时候，%ANAME(对象)%就会发出夹杂着悲鸣的甜美呻吟
+			;TranslatedMark 鞭が肌に伤をつけるたび、%ANAME(对象)%は悲鸣交じりの甘いうめき声をあげる
+			PRINTFORML 在%ANAME(对象)%失去意识之前，拍摄一直在持续了……
+			;TranslatedMark %ANAME(对象)%が气を失うまで、撮影は续けられた……
+			CALL FUCK(对象, "被虐, 紧缚, 苦痛快乐, 奉仕, 撮影", "CFLAG减少")
+		CASE 11
+			PRINTFORML %ANAME(对象)%出演了野外露出的视频
+			;TranslatedMark %ANAME(对象)%は露出もののビデオに出演した
+			PRINTFORML 在没有人经过的小巷里，%ANAME(对象)%赤裸着身体，接住了男人的东西
+			;TranslatedMark 人の通らない里路地で%ANAME(对象)%は裸身を晒し、男のモノを受け止めている
+			PRINTFORML 露出的羞耻感让%PRONOUN(对象)%更加燃烧，增加了快乐
+			;TranslatedMark 露出の羞耻は%PRONOUN(对象)%を一层燃え上がらせ、快乐を增幅しているようだ
+			PRINTFORML 当男演员最终释放出了种子汁时，%ANAME(对象)%忘记了自己是在户外，摇晃着凌乱的头发达到了高潮，……
+			;TranslatedMark やがて男优が种を放つと、%ANAME(对象)%は屋外だということも忘れ发を振り乱し绝顶した……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, Ｖ性交, 自慰, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 12
+			PRINTFORML %ANAME(对象)%出演了肛交的视频
+			;TranslatedMark %ANAME(对象)%はアナルもののビデオに出演した
+			PRINTFORML 灌肠后的%ANAME(对象)%的肚子像是在怀孕一样膨胀着
+			;TranslatedMark 浣肠をされた%ANAME(对象)%の腹が、孕んでいるかのようにぽっこり膨らんでいる
+			PRINTFORML 不久肛塞被拔出后，肮脏的东西开始从%ANAME(对象)%的尻穴里嘈杂地流出
+			;TranslatedMark やがてプラグが引き拔かれると、%ANAME(对象)%の尻穴から污物が音を立てて流れ出した
+			PRINTFORML 之后，%ANAME(对象)%用她干净的肛门反复吸纳着男演员的阴茎.……
+			;TranslatedMark その后、%ANAME(对象)%は绮丽になったアナルで、男优のペニスを何度も咥え込んだ……
+			CALL FUCK(对象, "Ｃ, Ａ, Ｂ, Ｍ, 性交, 精爱, 口淫, Ａ性交, 排泄, 露出, 撮影", "接吻丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 13
+			PRINTFORML %ANAME(对象)%自己掰开了阴道口
+			;TranslatedMark %ANAME(对象)%は自ら膣口を割り开いている
+			PRINTFORML 扭动着腰，央求着要内射，男演员就扑了上去
+			;TranslatedMark 腰をくねらせ、いっぱい膣内射精してくださいとおねだりすると、男优が覆いかぶさった
+			PRINTFORML 阴茎被插入了已经濡湿的阴道，%ANAME(对象)%发出受不了的声音!
+			;TranslatedMark 濡れた膣穴にペニスがねじ込まれ、%ANAME(对象)%はたまらないという声をあげる
+			PRINTFORML 直到%ANAME(对象)%的子宫被精液灌满为止，拍摄才停下来……
+			;TranslatedMark %ANAME(对象)%の子宫に精が注ぎ込まれるまで撮影は续いた……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, Ｖ性交, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 14
+			PRINTFORML %ANAME(对象)%被扮演丈夫的男演员拥抱着
+			;TranslatedMark %ANAME(对象)%は夫役の男优に抱かれている
+			PRINTFORML %ANAME(对象)%一边舌吻着彼此，一边被男演员的阴茎插入
+			;TranslatedMark 浓厚なキスを交わしながら、%ANAME(对象)%は男のペニスを受け入れている
+			PRINTFORML 对于男演员腰部的熟练使用，%ANAME(对象)%一边抱着身子一边呼唤他的名字
+			;TranslatedMark 男优の巧みな腰使いに、%ANAME(对象)%は身もだえしながら彼の名前を呼ぶ
+			PRINTFORML 两个人反复的交合着，互相喃喃地说着"我爱你"……
+			;TranslatedMark 二人は何度も交わりながら、「爱している」という言叶を嗫きあった……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, 接吻, Ｖ性交, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 15
+			PRINTFORML %ANAME(对象)%出演了援交的视频
+			;TranslatedMark %ANAME(对象)%は援交もののビデオに出演している
+			PRINTFORML 穿着学生服的%ANAME(对象)%被饰演爸爸的男优暴力插入
+			;TranslatedMark 学生服姿の%ANAME(对象)%がパパ役の男优に激しくガン突きをされヨガリ狂う
+			PRINTFORML 每当被强壮鸡巴敲击子宫时，都会因充满着雌性的快感而痉挛着
+			;TranslatedMark 逞しいちんぽで子宫をノックされる度に雌の悦びでいっぱいになって痉挛する
+			PRINTFORML %ANAME(对象)%被毫不留情地了射了一脸……
+			;TranslatedMark %ANAME(对象)%はあられもなくイキ颜を晒した……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, 接吻, Ｖ性交, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 16
+			PRINTFORML 从村外的妖怪的巢穴里传来了%ANAME(对象)%淫荡的喘息声
+			;TranslatedMark 里外れの妖怪の巣から%ANAME(对象)%のあられもない喘ぎ声が闻こえてくる
+			PRINTFORML %ANAME(对象)%为了拍摄异种间交尾系列而将身体献给了丑陋的妖怪
+			;TranslatedMark %ANAME(对象)%は异种间交尾シリーズの撮影の为に丑い妖怪に自ら身体を捧げている
+			PRINTFORML 被妖怪的鸡巴撬动着阴道肉的感觉让%ANAME(对象)%脊背上肌肉一阵颤抖
+			;TranslatedMark 妖怪チンポで膣肉を抉られる感触に%ANAME(对象)%はゾクゾクと背筋を震わせた
+			PRINTFORML %ANAME(对象)%在被射满了妖怪精液的同时，向了镜头用双手比划着V字手势……
+			;TranslatedMark %ANAME(对象)%は妖怪ザーメンをたっぷりと注がれながら、カメラにダブルピースを向けた……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, 接吻, Ｖ性交, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("流浪妖怪"), @"流浪妖怪的\@RAND:2 ? 肉棒 # 唇\@", "流浪妖怪", "", "和奸")
+		CASE 17
+			PRINTFORML %ANAME(对象)%为了拍摄肮脏的性生活而来到了贫民窟
+			;TranslatedMark %ANAME(对象)%は污セックスの撮影の为にスラムを访れている
+			PRINTFORML 每次遇到流浪者都会邀请他们去拍AV，他们立刻同意并迫不及待的开始
+			;TranslatedMark 浮浪者に出会う度にAV撮影に诱うと、彼らは直ぐに同意してむしゃぶりついてきた
+			PRINTFORML 对于外行只是贪图性欲的不负责任的性爱，%ANAME(对象)%兴奋地把身体交给了他们
+			;TranslatedMark 素人のただ性欲を贪る样な无责任セックスに%ANAME(对象)%は兴奋して身を任せた
+			PRINTFORML 拍摄结束的时候%ANAME(对象)%的子宫里装满了他们的精液……
+			;TranslatedMark 撮影が终わる顷には%ANAME(对象)%の子宫は彼らのザーメンで满杯になっていた……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, 接吻, Ｖ性交, 露出, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("流浪汉"), @"流浪汉的\@RAND:2 ? 肉棒 # 唇\@", "流浪汉", "", "和奸")
+		CASE 18
+			PRINTFORML 乳头上♥嵌着乳环的%ANAME(对象)%跨坐在男人身上
+			;TranslatedMark 乳首に♥のピアスをつけた%ANAME(对象)%が男に跨って踊っている
+			PRINTFORML 每次%ANAME(对象)%晃动着腰部夹着鸡巴时，乳头上的乳环就会晃来晃去发出脆响
+			;TranslatedMark %ANAME(对象)%が腰を振りちんぽを咥え込む度に、乳首のピアスが摇れてチリンチリンと鸣る
+			PRINTFORML 虽然是比平时更尴尬的画面，但兴奋不已的%ANAME(对象)%却激烈地晃动着身体
+			;TranslatedMark いつも以上に耻ずかしい映像だが、兴奋しきった%ANAME(对象)%は激しく身をくねらせる
+			PRINTFORML %ANAME(对象)%被内射时，身体向后仰着淫荡地浪叫了起来……
+			;TranslatedMark %ANAME(对象)%は膣出しされるとだらしない声を上げて身を仰け反らせた……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, 接吻, Ｖ性交, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 19
+			PRINTFORML %ANAME(对象)%出演了偷拍搭讪的幕后视频
+			;TranslatedMark %ANAME(对象)%は盗撮ナンパものの里ビデオに出演している
+			PRINTFORML 穿着一身妓女的服装，忐忑不安地站在街角，引起着男人的注意
+			;TranslatedMark いかにもビッチ丸出しの服装でドキドキしながら街角に立ち道行く男达の视线を浴びる
+			PRINTFORML 然后被搭讪后，不管对方的容貌如何都接受了，抱着胳膊去了酒店
+			;TranslatedMark そしてナンパされると相手の容姿に关わらず受け入れ、腕を络ませてホテルに向かった
+			PRINTFORML 偷拍的和外行人的性交画面好评如潮，%ANAME(对象)%被命令与多个人交合……
+			;TranslatedMark 素人との盗撮エッチ映像は好评で、%ANAME(对象)%は命じられるまま何人とも交わった……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, 接吻, Ｖ性交, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("偶遇的男人"), @"偶遇的男人的\@RAND:2 ? 肉棒 # 唇\@", "偶遇的男人", "", "和奸")
+		CASE 20
+			PRINTFORML %ANAME(对象)%出演了异种间交尾系列
+			;TranslatedMark %ANAME(对象)%は异种间交尾シリーズに出演した
+			PRINTFORML 被巨大的鬼抱住，一边被被粗暴地强奸，一边被快感冲击得翻着白眼
+			;TranslatedMark 巨大な鬼に抱え上げられ、乱暴に突き上げられながら白目を剥いてヨガる
+			PRINTFORML 即使是每一次插入都会让肚子膨胀的冲击，现在的%ANAME(对象)%也把这一切都变成了快乐，接受了它
+			;TranslatedMark 一突き每にお腹が膨れ上がる程の冲击も今の%ANAME(对象)%は全て快乐に变えて受け入れた
+			PRINTFORML 摄影后，看到自己的强奸影像的%ANAME(对象)%无法忍耐，反复自慰……
+			;TranslatedMark 撮影后、自らのレイプ映像を见た%ANAME(对象)%は我慢できずにオナニーを缲り返した……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, 接吻, Ｖ性交, Ｖ扩张, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("流浪妖怪"), @"流浪妖怪的\@RAND:2 ? 肉棒 # 唇\@", "流浪妖怪", "", "和奸")
+		CASE 21
+			PRINTFORML %ANAME(对象)%出演了时停的视频
+			;TranslatedMark %ANAME(对象)%は时间停止もののビデオに出演した
+			PRINTFORML 被丑陋的男人玩弄着她的身体，舔舐着她的全身，却却没有露出一丝厌恶的表情，任其自便
+			;TranslatedMark 丑男に体中を弄られ舐めまわされながらも嫌な颜一つ见せずに好き放题される
+			PRINTFORML 被粗暴地强奸，拼命忍耐着想要发情的冲动，被内射了好几次
+			;TranslatedMark 乱暴にレイプされ、ヨガり狂いたくなる冲动を必死に堪えながら何度も种付けされた
+			PRINTFORML %ANAME(对象)%对不寻常的玩法十分着迷，摄影后邀请男演员去了酒店……
+			;TranslatedMark いつもと违うプレイに%ANAME(对象)%はドハマリし、撮影后に男优を诱ってホテルに向かった……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, 接吻, Ｖ性交, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 22
+			PRINTFORML 赤裸的%ANAME(对象)%在夜晚的公园里趴着
+			;TranslatedMark 素っ裸の%ANAME(对象)%が夜の公园で四つん这いになっている
+			PRINTFORML 拍摄雌犬游戏时的%ANAME(对象)%会像真正的狗一样犬吠，顺从主人
+			;TranslatedMark 雌犬プレイものの撮影中の%ANAME(对象)%は本物の犬の样に鸣き、ご主人样に从顺に从う
+			PRINTFORML 留着口水，央求着"奖励"的样子，简直让人无法想象是在表演
+			;TranslatedMark 涎を垂らして"ご褒美"をねだるその样は演技とは思えないほど样になっていた
+			PRINTFORML 进入正式表演后，一边被粗暴的配种内射，一边多次展示着迷离失神的阿黑颜……
+			;TranslatedMark 本番に入ると、乱暴な种付けマーキングをされながら何度もだらしないイキ颜を晒した……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, 接吻, Ｖ性交, 露出, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 23
+			PRINTFORML 今天是设定成被讨债的主妇的摄影
+			;TranslatedMark 今日は借金取りに犯されている主妇の设定での撮影だ
+			PRINTFORML 戴着结婚戒指的%ANAME(对象)%跨坐在男人身上，一边被骂一边带着悲痛的表情上下晃动着腰
+			;TranslatedMark 结婚指轮を嵌めた%ANAME(对象)%が男に跨り、骂倒されながら悲痛な表情で腰を振っている
+			PRINTFORML 被人问到说和丈夫哪个好的%ANAME(对象)%，因为出轨的背德感而感到后背在颤抖
+			;TranslatedMark 旦那とどちらが良いかと嗫かれた%ANAME(对象)%は、不伦している背德感に背筋を震わせた
+			PRINTFORML %ANAME(对象)%一边对丈夫说忏悔的话，一边阴道潮吹了好几次了……
+			;TranslatedMark %ANAME(对象)%は夫への忏悔の言叶を吐きながら何度も膣出し绝顶をしてしまった……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, 接吻, Ｖ性交, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 24
+			PRINTFORML %ANAME(对象)%出演了素人辣妹系列
+			;TranslatedMark %ANAME(对象)%は素人ギャルセックスシリーズに出演した
+			PRINTFORML 打扮得很随意的%ANAME(对象)%跨坐在男人身上，一边上下晃动着腰一边接受采访
+			;TranslatedMark いかにも头の缓そうな恰好をした%ANAME(对象)%が男に跨り腰を振りながら取材を受けている
+			PRINTFORML 喜欢的体位，手淫频率，口交的要领等，一边做着V字手势一边回答下流的问题
+			;TranslatedMark 好きな体位、オナニー频度、フェラのコツ等々、卑猥な质问をピースしながら答える
+			PRINTFORML 之后的%ANAME(对象)%激烈地性交着，一边对着镜头微笑，一边多次高潮……
+			;TranslatedMark その后の%ANAME(对象)%は激しく乱れまくり、ビデオに笑颜を向けながら何度もアクメした……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, 接吻, Ｖ性交, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 25
+			PRINTFORML %ANAME(对象)%出演了正太控的视频
+			;TranslatedMark %ANAME(对象)%はオネショタもののビデオに出演した
+			PRINTFORML 每当轻轻地把玩着孩子那远超年龄的宏伟阴茎，他就会发出微弱的声音全身颤抖
+			;TranslatedMark 歳不相应の立派なペニスを优しく扱いてやると彼はか弱い声を上げて身震いする
+			PRINTFORML 和孩子交合的不道德感刺激着的%ANAME(对象)%把孩子推倒，用吞下了孩子的阴茎
+			;TranslatedMark 子供と交わる背德感にゾクゾクした%ANAME(对象)%は彼を押し倒すとペニスを咥え込んだ
+			PRINTFORML 享受着他的腰部每一次抽插都变得更加雄壮的样子，一边高潮了好多次……
+			;TranslatedMark 一突き每に雄となっていく彼の腰遣いを乐しみながら何度も绝顶に达した……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, 接吻, Ｖ性交, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("子供"), @"子供の\@RAND:2 ? 肉棒 # 唇\@", "子供", "", "和奸")
+		CASE 26
+			PRINTFORML %ANAME(对象)%出演了异种间交尾系列
+			;TranslatedMark %ANAME(对象)%は异种间交尾シリーズに出演した
+			PRINTFORML 穿着破破烂烂的巫女服的%ANAME(对象)%被妖怪一边摁住一边被强奸
+			;TranslatedMark ボロボロの巫女服の%ANAME(对象)%が妖怪に押さえつけられながら激しく犯されている
+			PRINTFORML %ANAME(对象)%说着坚强的台词，但渐渐地开始从颤抖的喉咙中发出了甜蜜的娇喘
+			;TranslatedMark %ANAME(对象)%は气丈な台词を述べているが、次第に震える喉から甘い吐息が混じりだす
+			PRINTFORML 最终屈服于妖怪鸡巴的%ANAME(对象)%展示着射满精液的潮红的脸庞……
+			;TranslatedMark やがて妖怪チンポに屈服した%ANAME(对象)%はアヘ颜アクメを晒しながら种付けされた……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, 接吻, Ｖ性交, Ｖ扩张, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("流浪妖怪"), @"流浪妖怪的\@RAND:2 ? 肉棒 # 唇\@", "流浪妖怪", "", "和奸")
+		CASE 27
+			PRINTFORML 正在包租温泉进行混浴摄影
+			;TranslatedMark 温泉を贷し切っての混浴ものの撮影をしている
+			PRINTFORML %ANAME(对象)%一边和扮演恋人角色的男人洗澡一边玩弄着对方的身体
+			;TranslatedMark %ANAME(对象)%は恋人役の男と入浴しながら互いの身体を弄りイチャついている
+			PRINTFORML 被温泉的热气热得火辣辣的身体抱住，水花飞溅，激烈地抽插着
+			;TranslatedMark 温泉の热で火照り切った身体を抱かれると、水しぶきを上げながら激しくヨガった
+			PRINTFORML 过于兴奋的他们止不住的多次交合，等到结束的时候，身体和心灵都已经软软的了……
+			;TranslatedMark のぼせてしまう程何度も交わり、终わる顷には身も心もトロトロとなっていた……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, 接吻, Ｖ性交, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 28
+			PRINTFORML %ANAME(对象)%出演了女仆的视频
+			;TranslatedMark %ANAME(对象)%はメイドもののビデオに出演した
+			PRINTFORML 工作中出了差错的%ANAME(对象)%受到了主人的惩罚
+			;TranslatedMark 仕事で粗相をしてしまった%ANAME(对象)%はご主人样からお仕置きを受けている
+			PRINTFORML 被带进卧室激烈地性交，在主人的阴茎的热度下疯狂地晃动着
+			;TranslatedMark 寝室に连れ込まれ激しく抱かれながら、主のペニスの热に闷え狂ってしまう
+			PRINTFORML 避免被夫人知道秘密关系的%ANAME(对象)%让子宫疼痛，用发情的表情点着头……
+			;TranslatedMark 奥样には秘密の关系を约束された%ANAME(对象)%は子宫を疼かせてメス颜で颔いた……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, 接吻, Ｖ性交, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("AV男优"), @"男优の\@RAND:2 ? 肉棒 # 唇\@", "AV男优", "", "和奸")
+		CASE 29
+			PRINTFORML %ANAME(对象)%出演了异种间交尾系列
+			;TranslatedMark %ANAME(对象)%は异种间交尾シリーズに出演した
+			PRINTFORML 被绑在床上的%ANAME(对象)%被身材矮小的妖怪奸淫着、扭动着
+			;TranslatedMark ベッドに缚り付けられた%ANAME(对象)%は小柄なゴブリンに犯され身闷える
+			PRINTFORML 低估小妖怪的%ANAME(对象)%很快就被那个巧妙的技巧弄得神魂颠倒
+			;TranslatedMark 彼を侮っていた%ANAME(对象)%はその巧みなテクにすぐにイキっぱなしにされてしまった
+			PRINTFORML 拍摄结束的时候被妖怪迷住的%ANAME(对象)%把脸贴在它的阴茎上……
+			;TranslatedMark 撮影が终わる顷には彼にメロメロになった%ANAME(对象)%はペニスに颊ずりしていた……
+			CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 性交, 精爱, 口淫, 接吻, Ｖ性交, Ｖ扩张, 撮影", "接吻丧失, 处女丧失, CFLAG减少, 性癖取得, 膣内射精, 口内射精", GET_SPERM_ID("流浪妖怪"), @"流浪妖怪的\@RAND:2 ? 肉棒 # 唇\@", "流浪妖怪", "", "和奸")
+	ENDSELECT
+	PRINTW
+NEXT
+
+RETURN 1
+
+@EVENT_DAILY_PORN_STAR_ALLOW_WHEN_WANDERING
+RETURN 1
+

@@ -1,0 +1,532 @@
+﻿;-------------------------------------------------
+;实验任务栏（DEBUG）
+;新任务框架机制演示：
+;  注册 + 字母序排序池 / 分类显示(泛用/独有/剧情) / 门控 / 进度 / 决策 / 领奖
+;原任务系统(SHOP_SLG54)不受影响，本面板仅做机制实验
+;入口：设定 → 86 DEBUG → 101 任务栏调试
+;-------------------------------------------------
+
+;-------------------------------------------------
+;正式任务栏（菜单54入口，替代原任务页）
+;-------------------------------------------------
+@MISSION_MENU
+MISSION_DEBUG_FLAG = 0
+CALL MISSION_PANEL
+RETURN
+
+;-------------------------------------------------
+;调试任务栏（DEBUG菜单101入口）
+;-------------------------------------------------
+@MISSION_DEBUG_MENU
+MISSION_DEBUG_FLAG = 1
+CALL MISSION_PANEL
+RETURN
+
+;-------------------------------------------------
+;任务栏主面板（共用）：上面选任务，下面看详情
+;-------------------------------------------------
+@MISSION_PANEL
+#DIM FIRST_LINE
+#DIM 选择任务
+
+;打开时重建任务池
+CALL MISSION_BUILD_POOL
+
+FIRST_LINE = LINECOUNT
+选择任务 = -1
+
+$INPUT_LOOP
+
+;REDRAW 缓冲：清屏+重绘不闪烁（一次原子显示）
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+CALL MISSION_DEBUG_DRAW_LIST
+;选中任务 → 列表下方内嵌详情（上面选、下面看，无需来回翻页）
+SIF 选择任务 >= 0
+	CALL MISSION_DRAW_DETAIL(选择任务 / 10000, 选择任务 % 10000)
+REDRAW 1
+
+INPUT
+
+IF RESULT == 99
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RETURN
+ELSEIF RESULT == 9000 || RESULT == 9001 || RESULT == 9002
+	;分类页切换
+	MISSION_DEBUG_CATEGORY = RESULT - 9000
+	选择任务 = -1
+ELSEIF RESULT == 9003
+	;重建池
+	CALL MISSION_BUILD_POOL
+ELSEIF RESULT == 9004
+	;强制直接完成：仅作用于选中的任务（发奖励并置已领）
+	CALL MISSION_DEBUG_FORCE_COMPLETE(选择任务 / 10000, 选择任务 % 10000)
+	WAIT
+ELSEIF RESULT == 9005
+	;重置：仅作用于选中的任务（连旧达成标记一起清，否则 CONDITION 同步会立刻还原）
+	CALL MISSION_DEBUG_RESET_SELECTED(选择任务 / 10000, 选择任务 % 10000)
+	WAIT
+ELSEIF RESULT == 9006
+	;门控强制开关
+	MISSION_DEBUG_GATE_FORCE = !MISSION_DEBUG_GATE_FORCE
+	PRINTFORML 门控强制: %MISSION_DEBUG_GATE_FORCE ? "ON" # "OFF"%
+ELSEIF RESULT == 9007
+	;重置全部（特别询问）
+	CALL ASK_YN("确认重置全部MISSION_STATE？将清空旧达成标记 ACHIEVEMENT_MISSION，所有奖励可重新领取", "取消")
+	IF RESULT == 0
+		VARSET MISSION_STATE, 0
+		VARSET MISSION_PROGRESS, 0
+		VARSET ACHIEVEMENT_MISSION, 0
+		PRINTL 全部MISSION_STATE已重置（含旧达成标记）
+		选择任务 = -1
+	ENDIF
+	WAIT
+ELSEIF RESULT == 9500
+	;MISSION_CLAIM_SELECTED报酬
+	CALL MISSION_CLAIM_SELECTED(选择任务 / 10000, 选择任务 % 10000)
+ELSEIF RESULT == 9501
+	;选中任务决策/行动（进行中任务）
+	CALL MISSION_ACTION_SELECTED(选择任务 / 10000, 选择任务 % 10000)
+	WAIT
+ELSEIF RESULT >= 10000
+	;选中任务（独有=1、剧情=2：分类×10000+槽位）→ 列表下方显示详情
+	选择任务 = RESULT
+ELSEIF RESULT < 1000
+	;选中任务（泛用=分类0：按钮号就是槽位小数字）→ 列表下方显示详情
+	选择任务 = RESULT
+ENDIF
+
+GOTO INPUT_LOOP
+
+;-------------------------------------------------
+;任务列表绘制
+;-------------------------------------------------
+@MISSION_DEBUG_DRAW_LIST
+#DIM 槽位
+#DIMS ENG
+#DIM 条件OK
+
+CALL SINGLE_DRAWLINE
+LOCALS = %"泛用"%
+IF MISSION_DEBUG_CATEGORY == 1
+	LOCALS = %"独有"%
+ELSEIF MISSION_DEBUG_CATEGORY == 2
+	LOCALS = %"剧情"%
+ENDIF
+IF MISSION_DEBUG_FLAG
+	PRINTFORML 【实验任务栏】分类: %LOCALS%
+	PRINTFORML 　　（测试框架：注册+排序池 / 门控 / 进度 / 决策 / 领奖）
+ELSE
+	PRINTFORML 【任务栏】分类: %LOCALS%
+ENDIF
+CALL SINGLE_DRAWLINE
+
+LOCAL:2 = 0
+FOR 槽位, 0, MISSION_NUM:(MISSION_DEBUG_CATEGORY)
+	ENG '= MISSION_NAME_ENG:(MISSION_DEBUG_CATEGORY):(槽位)
+	SIF ENG == ""
+		CONTINUE
+	;状态同步（原版任务 CONDITION 会同步旧状态；常驻任务恒显示）
+	CALL MISSION_REFRESH_STATE(MISSION_DEBUG_CATEGORY, 槽位)
+	;前置隐藏任务不显示（隐藏/显示为内部状态，列表不展示字段）
+	SIF MISSION_STATE:(MISSION_DEBUG_CATEGORY):(槽位) == 0
+		CONTINUE
+	LOCAL:2 ++
+	;完成状态
+	LOCALS = %"未完成"%
+	IF MISSION_STATE:(MISSION_DEBUG_CATEGORY):(槽位) == 3
+		LOCALS = %"可领"%
+	ELSEIF MISSION_STATE:(MISSION_DEBUG_CATEGORY):(槽位) == 4
+		LOCALS = %"已领"%
+	ENDIF
+	PRINTBUTTON @"{LOCAL:2, 3, RIGHT} %MISSION_GENRE:(MISSION_DEBUG_CATEGORY):(槽位), 8, LEFT% %MISSION_NAME:(MISSION_DEBUG_CATEGORY):(槽位), 20, LEFT% %LOCALS%", MISSION_DEBUG_CATEGORY * 10000 + 槽位
+	PRINTL
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[泛用]", 9000
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[独有]", 9001
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[剧情]", 9002
+PRINTFORM %TOSTR_SPACE(2)%
+IF MISSION_DEBUG_FLAG
+	PRINTBUTTON "[重建池]", 9003
+	PRINTL
+	PRINTBUTTON "[强制直接完成]", 9004
+	PRINTFORM %TOSTR_SPACE(2)%
+	PRINTBUTTON "[重置]", 9005
+	PRINTFORM %TOSTR_SPACE(2)%
+	PRINTBUTTON "[重置全部]", 9007
+	PRINTFORM %TOSTR_SPACE(2)%
+	PRINTBUTTON @"[门控强制:%MISSION_DEBUG_GATE_FORCE ? "ON" # "OFF"%]", 9006
+	PRINTFORM %TOSTR_SPACE(2)%
+ENDIF
+PRINTBUTTON "[取消]", 99
+PRINTL
+RETURN
+
+;-------------------------------------------------
+;MISSION_DRAW_DETAIL（内嵌于列表下方）：条件/报酬/状态/进度 + 行动或领奖按钮
+;-------------------------------------------------
+@MISSION_DRAW_DETAIL(分类, 槽位)
+#DIM 分类
+#DIM 槽位
+#DIMS ENG
+
+CALL MISSION_REFRESH_STATE(分类, 槽位)
+ENG '= MISSION_NAME_ENG:(分类):(槽位)
+SIF ENG == ""
+	RETURN
+
+CALL SINGLE_DRAWLINE
+PRINTFORML ▼ %MISSION_NAME:(分类):(槽位)%　(ENG: %ENG%)
+;条件/报酬文本：表里有定义就读表，没有才回落 INFO 钩子
+RESULTS:2 '= ""
+RESULTS:3 '= ""
+IF 条目_有定义(条目_分类号(条目_系统_任务, 分类), 槽位)
+	CALL 条目_输出说明(条目_分类号(条目_系统_任务, 分类), 槽位)
+ELSE
+	TRYCALLFORM MISSION_%ENG%_INFO()
+ENDIF
+PRINTFORML 　条件: %RESULTS:2%
+PRINTFORML 　报酬: %RESULTS:3%
+CALL MISSION_GET_STATUS_TEXT(分类, 槽位)
+CALL MISSION_GET_PROGRESS_TEXT(分类, 槽位)
+PRINTFORML 　状态: %RESULTS:0%　进度: %RESULTS:1%
+
+SELECTCASE MISSION_STATE:(分类):(槽位)
+	CASE 1, 2
+		;进行中：行动/决策按钮（按下后调用任务自己的 DECISION 钩子）
+		PRINTBUTTON "[行动/决策]", 9501
+		PRINTL
+	CASE 3
+		;可领：领取按钮
+		PRINTBUTTON "[领取报酬]", 9500
+		PRINTL
+	CASE 4
+		PRINTL 　（该任务已完成）
+ENDSELECT
+RETURN
+
+;-------------------------------------------------
+;MISSION_CLAIM_SELECTED的报酬（STATE 3 → 4）
+;-------------------------------------------------
+@MISSION_CLAIM_SELECTED(分类, 槽位)
+#DIM 分类
+#DIM 槽位
+#DIM 条目分类
+#DIMS ENG
+SIF 槽位 < 0
+	RETURN
+CALL MISSION_REFRESH_STATE(分类, 槽位)
+SIF MISSION_STATE:(分类):(槽位) != 3
+	RETURN
+ENG '= MISSION_NAME_ENG:(分类):(槽位)
+SIF ENG == ""
+	RETURN
+;表里有定义：一次性效果 / 结算挂载集由表接管（返回非 0 即已结算），都没有才调自定义 _REWARD
+;任务奖励统一归属玩家主角 MASTER（国库按 CFLAG:MASTER:所属，经验给 MASTER）
+条目分类 = 条目_分类号(条目_系统_任务, 分类)
+IF 条目_有定义(条目分类, 槽位)
+	CALL 条目_结算(条目分类, 槽位, MASTER)
+	SIF RESULT == 0
+		TRYCALLFORM MISSION_%ENG%_REWARD(槽位)
+ELSE
+	TRYCALLFORM MISSION_%ENG%_REWARD(槽位)
+ENDIF
+MISSION_STATE:(分类):(槽位) = 4
+PRINTL 已领取报酬！
+RETURN
+
+;-------------------------------------------------
+;选中任务的决策/行动（STATE 1/2 进行中任务）
+;-------------------------------------------------
+@MISSION_ACTION_SELECTED(分类, 槽位)
+#DIM 分类
+#DIM 槽位
+#DIMS ENG
+SIF 槽位 < 0
+	RETURN
+ENG '= MISSION_NAME_ENG:(分类):(槽位)
+SIF ENG == ""
+	RETURN
+CALL MISSION_REFRESH_STATE(分类, 槽位)
+SIF MISSION_STATE:(分类):(槽位) == 4
+	RETURN
+TRYCALLFORM MISSION_%ENG%_DECISION(槽位)
+RETURN
+
+;-------------------------------------------------
+;注册任务：校验 CONDITION 存在 + 按 ENG 字母序插入排序
+;ENG = ENG名  名称 = 中文名
+;注意：这里的插入排序只决定「首次建档」时写进 MISSION_SLOT_ENG 的顺序。
+;槽位一旦落表就钉死，新增任务只填空槽，旧档的 MISSION_STATE 不会错位。
+;-------------------------------------------------
+@REGISTER_MISSION(分类, ENG, 名称, 种类)
+#DIM 分类
+#DIMS ENG
+#DIMS 名称
+#DIMS 种类
+#DIM 插入位置
+
+;不再以槽位 0 探针调用 CONDITION：原版任务的 CONDITION 会顺手写 MISSION_STATE，
+;注册阶段连调 35 次会把各分类 0 号槽的状态刷成 1。存在性由条目定义函数兜住（见 MISSION_BUILD_POOL）
+
+;插入排序：找第一个 ENG >= 新ENG 的位置
+插入位置 = MISSION_TMP_NUM:(分类)
+FOR LOCAL:0, 0, MISSION_TMP_NUM:(分类)
+	SIF MISSION_TMP_ENG:(分类):(LOCAL:0) < ENG
+		CONTINUE
+	插入位置 = LOCAL:0
+	BREAK
+NEXT
+
+;后面整体后移（WHILE 从尾部开始）
+LOCAL:1 = MISSION_TMP_NUM:(分类)
+WHILE LOCAL:1 > 插入位置
+	MISSION_TMP_ENG:(分类):(LOCAL:1) = %MISSION_TMP_ENG:(分类):(LOCAL:1 - 1)%
+	MISSION_TMP_NAME:(分类):(LOCAL:1) = %MISSION_TMP_NAME:(分类):(LOCAL:1 - 1)%
+	MISSION_TMP_GENRE:(分类):(LOCAL:1) = %MISSION_TMP_GENRE:(分类):(LOCAL:1 - 1)%
+	LOCAL:1 --
+WEND
+
+MISSION_TMP_ENG:(分类):(插入位置) = %ENG%
+MISSION_TMP_NAME:(分类):(插入位置) = %名称%
+MISSION_TMP_GENRE:(分类):(插入位置) = %种类%
+MISSION_TMP_NUM:(分类) ++
+RETURN 1
+
+;-------------------------------------------------
+;重建任务池：注册实验任务 → 排序结果写入池数组
+;-------------------------------------------------
+@MISSION_BUILD_POOL
+VARSET MISSION_NAME_ENG, ""
+VARSET MISSION_NAME, ""
+VARSET MISSION_GENRE, ""
+VARSET MISSION_NUM, 0
+VARSET MISSION_TMP_ENG, ""
+VARSET MISSION_TMP_NAME, ""
+VARSET MISSION_TMP_GENRE, ""
+VARSET MISSION_TMP_NUM, 0
+
+;注册实验任务（分类, ENG裸名, 中文名, 种类）——框架会自动拼 MISSION_%ENG%_ 前缀
+;（泛用的 TEST_ABC/TEST_QUEST 两个测试任务已删；保留独有/剧情各一个作分类示例）
+CALL REGISTER_MISSION(ミッション_独有, "TEST_FACTION", "测试·派系任务", "测试")
+CALL REGISTER_MISSION(ミッション_剧情, "TEST_SCENARIO", "测试·剧本任务", "测试")
+
+;载入原版任务（按类型文件注册：MISSION\GENERIC\UNIQUE\SCENARIO\原版任务.ERB）
+CALL MISSION_REGISTER_泛用
+CALL MISSION_REGISTER_独有
+CALL MISSION_REGISTER_剧情
+
+;槽位表落盘（甲案）：首次建档按当前顺序写表；之后只填空槽，已有槽位永不移动
+FOR LOCAL:0, 0, 3
+	LOCAL:2 = 条目_分类号(条目_系统_任务, LOCAL:0)
+	;表自检：同一 ENG 出现两次 = 上次建档被写坏，整表重建（否则列表会出现重复条目）
+	FOR LOCAL:1, 0, 1000
+		SIF MISSION_SLOT_ENG:(LOCAL:0):(LOCAL:1) == ""
+			CONTINUE
+		FOR LOCAL:4, LOCAL:1 + 1, 1000
+			IF MISSION_SLOT_ENG:(LOCAL:0):(LOCAL:4) == MISSION_SLOT_ENG:(LOCAL:0):(LOCAL:1)
+				VARSET MISSION_SLOT_ENG, ""
+				BREAK
+			ENDIF
+		NEXT
+	NEXT
+	;① 找表尾：最后一个非空槽，-1 = 全空
+	;   后面所有循环只跑到表尾，不做 1000 格全表 × 33 任务的平方扫描
+	LOCAL:6 = -1
+	FOR LOCAL:1, 0, 1000
+		SIF MISSION_SLOT_ENG:(LOCAL:0):(LOCAL:1) != ""
+			LOCAL:6 = LOCAL:1
+	NEXT
+	;② 首次建档：按注册顺序（即上面插入排序的结果）落槽位
+	;   旧档的 MISSION_STATE 正是按这个顺序写的，所以不需要迁移
+	IF LOCAL:6 < 0
+		FOR LOCAL:1, 0, MISSION_TMP_NUM:(LOCAL:0)
+			MISSION_SLOT_ENG:(LOCAL:0):(LOCAL:1) = %MISSION_TMP_ENG:(LOCAL:0):(LOCAL:1)%
+		NEXT
+		LOCAL:6 = MISSION_TMP_NUM:(LOCAL:0) - 1
+	ENDIF
+	;③ 新任务补空槽：表里没有的 ENG → 填第一个空槽（没有空槽就接到表尾）
+	FOR LOCAL:1, 0, MISSION_TMP_NUM:(LOCAL:0)
+		LOCAL:3 = 0
+		FOR LOCAL:4, 0, LOCAL:6 + 1
+			IF MISSION_SLOT_ENG:(LOCAL:0):(LOCAL:4) == MISSION_TMP_ENG:(LOCAL:0):(LOCAL:1)
+				LOCAL:3 = 1
+				BREAK
+			ENDIF
+		NEXT
+		SIF LOCAL:3
+			CONTINUE
+		LOCAL:5 = -1
+		FOR LOCAL:4, 0, LOCAL:6 + 1
+			IF MISSION_SLOT_ENG:(LOCAL:0):(LOCAL:4) == ""
+				LOCAL:5 = LOCAL:4
+				BREAK
+			ENDIF
+		NEXT
+		SIF LOCAL:5 < 0
+			LOCAL:5 = LOCAL:6 + 1
+		IF LOCAL:5 > 999
+			PRINTFORML 任务槽位用尽，未登记：%MISSION_TMP_NAME:(LOCAL:0):(LOCAL:1)%
+		ELSE
+			MISSION_SLOT_ENG:(LOCAL:0):(LOCAL:5) = %MISSION_TMP_ENG:(LOCAL:0):(LOCAL:1)%
+			LOCAL:6 = LOCAL:5
+		ENDIF
+	NEXT
+	;④ 落池：按槽位读 ENG，再按 ENG 从 TMP 查名称/种类
+	;   表里有、代码里已删除的 ENG：槽位留空，后面的任务不往前顶
+	FOR LOCAL:1, 0, LOCAL:6 + 1
+		SIF MISSION_SLOT_ENG:(LOCAL:0):(LOCAL:1) == ""
+			CONTINUE
+		LOCAL:3 = -1
+		FOR LOCAL:4, 0, MISSION_TMP_NUM:(LOCAL:0)
+			IF MISSION_TMP_ENG:(LOCAL:0):(LOCAL:4) == MISSION_SLOT_ENG:(LOCAL:0):(LOCAL:1)
+				LOCAL:3 = LOCAL:4
+				BREAK
+			ENDIF
+		NEXT
+		SIF LOCAL:3 < 0
+			CONTINUE
+		;条目表优先：有定义就用表里的名/种类，没有才回落注册行
+		CALL 条目_登记(LOCAL:2, LOCAL:1, MISSION_SLOT_ENG:(LOCAL:0):(LOCAL:1))
+		MISSION_NAME_ENG:(LOCAL:0):(LOCAL:1) = %MISSION_SLOT_ENG:(LOCAL:0):(LOCAL:1)%
+		IF RESULT == 1
+			MISSION_NAME:(LOCAL:0):(LOCAL:1) = %条目_表_名:(LOCAL:2):(LOCAL:1)%
+			MISSION_GENRE:(LOCAL:0):(LOCAL:1) = %条目_表_类型:(LOCAL:2):(LOCAL:1)%
+		ELSE
+			MISSION_NAME:(LOCAL:0):(LOCAL:1) = %MISSION_TMP_NAME:(LOCAL:0):(LOCAL:3)%
+			MISSION_GENRE:(LOCAL:0):(LOCAL:1) = %MISSION_TMP_GENRE:(LOCAL:0):(LOCAL:3)%
+		ENDIF
+		MISSION_NUM:(LOCAL:0) = LOCAL:1 + 1
+	NEXT
+NEXT
+RETURN
+
+;-------------------------------------------------
+;状态 0→1 刷新（条件满足时出现）
+;-------------------------------------------------
+@MISSION_REFRESH_STATE(分类, 槽位)
+#DIM 分类
+#DIM 槽位
+#DIMS ENG
+ENG '= MISSION_NAME_ENG:(分类):(槽位)
+SIF ENG == ""
+	RETURN
+;STATE<=1 时都跑 CONDITION（原版任务的 CONDITION 会同步旧状态：达成2→可领3，已领3→已领4）
+SIF MISSION_STATE:(分类):(槽位) > 1
+	RETURN
+RESULT = 0
+TRYCALLFORM MISSION_%ENG%_CONDITION(槽位)
+SIF RESULT == 1 && MISSION_STATE:(分类):(槽位) == 0
+	MISSION_STATE:(分类):(槽位) = 1
+RETURN
+
+;-------------------------------------------------
+;状态文字（RESULTS:0 返回）
+;-------------------------------------------------
+@MISSION_GET_STATUS_TEXT(分类, 槽位)
+#DIM 分类
+#DIM 槽位
+SELECTCASE MISSION_STATE:(分类):(槽位)
+	CASE 0
+		RESULTS:0 = %"未出现"%
+	CASE 1
+		RESULTS:0 = %"未完成"%
+	CASE 2
+		RESULTS:0 = %"进行中"%
+	CASE 3
+		RESULTS:0 = %"可领"%
+	CASE 4
+		RESULTS:0 = %"已领"%
+ENDSELECT
+RETURN
+
+;-------------------------------------------------
+;进度文字（普通函数，RESULTS:1 返回 "x/y" 或 "-"）
+;-------------------------------------------------
+@MISSION_GET_PROGRESS_TEXT(分类, 槽位)
+#DIM 分类
+#DIM 槽位
+#DIMS ENG
+ENG '= MISSION_NAME_ENG:(分类):(槽位)
+;进度只在有 PROGRESS_MAX 钩子且上限>1 时显示（旧任务无钩子 → "-"）
+;注意：钩子返回值在 RESULT 里，不能读 LOCAL:0（那永远是1）
+IF MISSION_STATE:(分类):(槽位) == 2 || MISSION_STATE:(分类):(槽位) == 3
+	RESULT = 条目_表_进度上限:(条目_分类号(条目_系统_任务, 分类)):(槽位)
+	SIF RESULT <= 0
+		TRYCALLFORM MISSION_%ENG%_PROGRESS_MAX(槽位)
+	IF RESULT > 1
+		RESULTS:1 = %TOSTR(MISSION_PROGRESS:(分类):(槽位)) + "/" + TOSTR(RESULT)%
+		RETURN
+	ENDIF
+ENDIF
+RESULTS:1 = %"-"%
+RETURN
+
+;-------------------------------------------------
+;调试按钮：强制直接完成——仅作用于选中的任务（调用 REWARD 发奖励并置已领）
+;-------------------------------------------------
+@MISSION_DEBUG_FORCE_COMPLETE(分类, 槽位)
+#DIM 分类
+#DIM 槽位
+#DIMS ENG
+IF 槽位 < 0
+	PRINTL 请先在列表选中一个任务，再按「强制直接完成」
+	RETURN
+ENDIF
+ENG '= MISSION_NAME_ENG:(分类):(槽位)
+IF ENG == ""
+	PRINTL 请先在列表选中一个任务，再按「强制直接完成」
+	RETURN
+ENDIF
+IF MISSION_STATE:(分类):(槽位) == 4
+	PRINTFORML %MISSION_NAME:(分类):(槽位)% 已完成，无需重复
+	RETURN
+ENDIF
+;直接完成：发奖励 + 置已领
+TRYCALLFORM MISSION_%ENG%_REWARD(槽位)
+MISSION_STATE:(分类):(槽位) = 4
+PRINTFORML %MISSION_NAME:(分类):(槽位)% 已强制直接完成
+RETURN
+
+;-------------------------------------------------
+;调试按钮：重置——仅作用于选中的任务（回未完成，连旧达成标记一起清）
+;-------------------------------------------------
+@MISSION_DEBUG_RESET_SELECTED(分类, 槽位)
+#DIM 分类
+#DIM 槽位
+#DIMS ENG
+#DIMS 事件号文本
+#DIM 事件号
+IF 槽位 < 0
+	PRINTL 请先在列表选中一个任务，再按「重置」
+	RETURN
+ENDIF
+ENG '= MISSION_NAME_ENG:(分类):(槽位)
+IF ENG == ""
+	PRINTL 请先在列表选中一个任务，再按「重置」
+	RETURN
+ENDIF
+MISSION_STATE:(分类):(槽位) = 0
+MISSION_PROGRESS:(分类):(槽位) = 0
+;旧任务（ENG=OLDxx）：连旧达成标记一起清（否则 CONDITION 同步会立刻还原）
+;（本环境无 VAL/PARSESTR：枚举已注册 OLD 号段、按 "OLD"+两位数字 比对 ENG 还原事件号）
+事件号 = -1
+FOR LOCAL:0, 1, 64
+	SIF LOCAL:0 >= 21 && LOCAL:0 <= 50
+		CONTINUE
+	事件号文本 = %"OLD" + TOSTR(LOCAL:0)%
+	SIF LOCAL:0 < 10
+		事件号文本 = %"OLD0" + TOSTR(LOCAL:0)%
+	IF ENG == 事件号文本
+		事件号 = LOCAL:0
+		BREAK
+	ENDIF
+NEXT
+SIF 事件号 > 0
+	ACHIEVEMENT_MISSION:(事件号) = 0
+PRINTFORML %MISSION_NAME:(分类):(槽位)% 已重置为未完成
+RETURN

@@ -1,0 +1,92 @@
+﻿;-------------------------------------------------
+;育儿用(ARG=子供 ARG:1=教育者
+;-------------------------------------------------
+@教育(ARG,ARG:1,ARG:2)
+VARSET LOCALS
+;★教育方针兜底:孩子的 CFLAG:教育方针 全工程没有任何地方初始化,
+;  新孩子恒为 0,菜单上显示 [无]。会见菜单的 [1] 集中教育 用
+;  「方针在 10 到 15 之间」当守卫,值为 0 时会被踢到最下面的 ELSE,
+;  走 NORMAL_MEET 变成普通会面 —— 表现就是"选了集中教育却什么都没教、也没提示"。
+;  这里兜底成武术(10)并写回 CFLAG,菜单那行 [无] 下次自愈成 [武术]。
+IF ARG:2 < 10 || ARG:2 > 15
+	ARG:2 = 10
+	CFLAG:ARG:教育方针 = 10
+ENDIF
+SELECTCASE ARG:2
+	CASE 10
+		LOCAL = GETNUM(ABL, "武斗")
+		LOCALS = 武术
+	CASE 11
+		LOCAL = GETNUM(ABL, "防卫")
+		LOCALS = 护身
+	CASE 12
+		LOCALS = 兵法
+		LOCAL = GETNUM(ABL, "知略")
+	CASE 13
+		LOCALS = 学问
+		LOCAL = GETNUM(ABL, "政治")
+	CASE 14
+		LOCALS = 歌舞
+		LOCAL = GETNUM(ABL, "歌唱")
+	CASE 15
+		LOCALS = 料理
+		LOCAL = GETNUM(ABL, "料理")
+ENDSELECT
+MPLY:0 = ARG:1
+MTAR:0 = ARG
+
+;──── 集中教育:按一下【连着走 5 判】────
+;  ★用词:一次 = 一判,一判 = 一次,两个词是同一个单位。
+;    所以「完成 5 次」= 走 5 判 = 面板读到「已练 5/5」,不存在"一次五判"这种说法。
+;    一判 = 走一遍 @COM_SLG_TRAIN_MAIN_PROCESS = 扣 教育精神力_每次消耗 点精神力,
+;    5 判正好把孩子 500 的精神力打空 -> 这就是「每回合 5 判」的由来。
+;    育儿场景的集中指令(COMF500-505)是【一条 = 1 判】;两条路共用一个池子,
+;    所以会见这边连着走 5 判之后,手动那边在开关关闭时就没额度了(报「累了」),
+;    开关开启时还剩 教育连判_超额上限 - 5 判。
+;  (期 = 期末结算的一轮;下 = 按键;遍 = 循环里的一趟 —— 见 EDUCATION.ERH 的用词块)
+;  闸、"扣精神力"、走神率、三态播报的细节全在 @EDU_TEACH_ONCE
+;  (EDUCATION_FUNCTION.ERB)。这里只负责:用 EDU_MIND_LIMIT() 当循环上界,
+;  真正的拒绝(判数到顶 / 精神力不足 / 警告线的询问)由函数返回 0 表达。
+;  ★★这条路【恒 5 判封顶,与过度教育开关无关】:EDU_MIND_LIMIT() 不写参数
+;    = 集中教育口径 = 恒 5;开关只管"精神力能不能走负值";
+;    要超过 5 判只能去用子育て场景的手动教育(COMF500-505)。
+LOCAL:2 = EDU_MIND_LIMIT()
+LOCAL:3 = 0
+LOCAL:4 = BASE:ARG:精神力          ;开始值,给结尾那条提示用
+FOR LOCAL:1, 0, LOCAL:2
+	CALL EDU_TEACH_ONCE(ARG, LOCAL)
+	SIF RESULT == 0
+		BREAK
+	LOCAL:3 += 1
+NEXT
+
+;一判都没走成(第一判就被闸挡住) -> 不播报、不结算
+SIF LOCAL:3 == 0
+	RETURN
+
+;精神力反馈:会见前的值 → 会见后的值,以及本次走了几判、每判多少
+PRINTFORML 　精神力 {LOCAL:4} → {BASE:ARG:精神力}　（本次 {LOCAL:3} 判 × －{教育精神力_每次消耗}）
+PRINTFORMW %EDU_TEXT(教育语料_教导收尾, ANAME(ARG:1), ANAME(ARG), LOCALS)%
+CALL TRAIN_AUTO_ABLUP(ARG)
+
+
+@EDUCATION(ARG)
+#FUNCTIONS
+SELECTCASE ARG
+	CASE 10
+		LOCALS = 武术
+	CASE 11
+		LOCALS = 护身
+	CASE 12
+		LOCALS = 兵法
+	CASE 13
+		LOCALS = 学问
+	CASE 14
+		LOCALS = 歌舞
+	CASE 15
+		LOCALS = 料理
+	CASEELSE
+		LOCALS = 无
+ENDSELECT
+RETURNF LOCALS
+

@@ -1,0 +1,88 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_134_PERSONAL_2_EXIST
+RETURN 1
+
+@SKILL_134_PERSONAL_2_NAME
+RESULTS = 奇美拉的噩梦
+;TranslatedMark ナイトメア・オブ・キメラ
+
+;レベルは1-5まで
+@SKILL_134_PERSONAL_2_LEVEL
+RETURN 4
+
+;对象选择
+@SKILL_134_PERSONAL_2_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 能力, 3
+VARSET 能力
+COMBAT_SKILL_TARGET = 发动番号
+RETURN 1
+
+;发动判定
+@SKILL_134_PERSONAL_2_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+LOCAL = (发动部队 >= 0 ? UNIT_SOLDIER:发动势力:发动部队 # CITY_SOLDIER:发动势力)
+LOCAL:1 = (对象部队 >= 0 ? UNIT_SOLDIER:对象势力:对象部队 # CITY_SOLDIER:对象势力)
+RETURN LOCAL * 2 <= LOCAL:1
+
+;效果をここに记述
+@SKILL_134_PERSONAL_2_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML 最终手段！上吧！哆来咪机器人出动！
+;TranslatedMark 最终手段だ！　ゆけ！　ドレミーロボ出动！
+TIMES BATTLE_武斗パワー:发动侧:COMBAT_SKILL_TARGET, 1.20
+TIMES BATTLE_防卫パワー:发动侧:COMBAT_SKILL_TARGET, 1.20
+TIMES BATTLE_知略パワー:发动侧:COMBAT_SKILL_TARGET, 1.20
+RETURN 1
+
+;
+@SKILL_134_PERSONAL_2_EXPLANATION
+RESULTS = 技能发动时，若我方部队兵力不超过敌方部队的一半，则自身武斗、防卫、知略能力大幅提升。
+;TranslatedMark 兵数で大幅に负けている场合に发动。自身の武斗・防卫・知力を增加させる。
+
+
+@SKILL_134_PERSONAL_2_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1000
+
+@SKILL_134_PERSONAL_2_CANT_TELL

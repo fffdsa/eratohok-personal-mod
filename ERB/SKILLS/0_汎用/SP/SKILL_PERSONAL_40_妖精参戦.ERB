@@ -1,0 +1,89 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_0_PERSONAL_40_EXIST
+RETURN 1
+
+@SKILL_0_PERSONAL_40_NAME
+RESULTS = 妖精援军
+
+;レベルは1-5まで
+@SKILL_0_PERSONAL_40_LEVEL
+RETURN 5
+
+;对象选择
+@SKILL_0_PERSONAL_40_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+;部队对象
+RETURN 1
+
+;发动判定
+@SKILL_0_PERSONAL_40_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_0_PERSONAL_40_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_0_PERSONAL_40_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 增员量
+对象侧 = !发动侧
+增员量 = 发动部队 == -1 ? CITY_SOLDIER:发动势力 # UNIT_SOLDIER:发动势力:发动部队
+PRINTFORML 与%CALLNAME:(GET_COUNTRY_BOSS(CFLAG:发动者:所属))%关系很好的妖精们跑了过来！
+CALL INCREASE_SOLDIER(发动势力, 发动部队, RAND(1000, 2000), 1)
+
+
+
+@SKILL_0_PERSONAL_40_EXPLANATION
+RESULTS = 技能发动时，我方部队兵力随机增加较多兵力。
+
+@SKILL_0_PERSONAL_40_CANT_TELL
+
+@SKILL_0_PERSONAL_40_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 150

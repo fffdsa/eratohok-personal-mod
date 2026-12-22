@@ -1,0 +1,91 @@
+﻿;================================================
+;政治线（TECHNOLOGY_POLITICS = 7）
+;
+;每档一个函数：名字、描述、效果全部定义在函数里。
+;等级 1..N 的累加由本文件的 @合并科技_7 负责。
+;科技系统只查等级、调合并函数、收效果（EFFECT_CORE.ERB）。
+;
+;效果函数（全局通用，决议/事件里也能直接调）：
+;  CALL 效果加算(势力, 效果, 10)      固定值 +10
+;  CALL 效果乘算(势力, 效果, 10000)   百分比 +100%（10000 = +1.0）
+;================================================
+
+;政治线(流派7):治安平叛+说得+解锁系(数值可调)
+;政治lv4 劳动总动员(劳动收入/劳动人数/行动回数在此档)
+;政治线:叛乱仅lv1/lv5(档-10/-20\%),
+;劳动人数基础4+键24(lv1/4/7=+2/+6/+8 即共6/10/12),劳动(不含色情)收入lv2/4/6=档5/20/30\%(键9,只乘非色情),
+;政治力乘区lv1-6各+5\%(键23全域乘算),据点行动回数lv4+1/lv7+2
+
+@科技_7_1(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_POLITICS:1 '= "重建保甲"
+	TECHNOLOGY_DESC:TECHNOLOGY_POLITICS:1 '= "叛乱(谋反建国)机率-10\%;劳动人数上限+2(共6);政治力+5\%"
+	CALL 效果乘算(势力, 效果_叛乱率, 1000)
+	CALL 效果乘算(势力, 效果_政治力, 500)
+	CALL 效果加算(势力, 效果_劳动人数, 2)
+	RETURN
+
+@科技_7_2(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_POLITICS:2 '= "招贤纳士"
+	TECHNOLOGY_DESC:TECHNOLOGY_POLITICS:2 '= "劳动收入+5\%;在野士官加入几率+5\%;政治力增强为+10\%;解锁《科研大楼》《大宴会场》建造"
+	CALL 效果乘算(势力, 效果_劳动收入, 500)
+	CALL 效果乘算(势力, 效果_在野加入率, 500)
+	CALL 效果乘算(势力, 效果_政治力, 500)
+	RETURN
+
+@科技_7_3(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_POLITICS:3 '= "仁德教化"
+	TECHNOLOGY_DESC:TECHNOLOGY_POLITICS:3 '= "政治力增强为+15\%;解锁《寺子屋》建造"
+	CALL 效果乘算(势力, 效果_政治力, 500)
+	RETURN
+
+@科技_7_4(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_POLITICS:4 '= "总动员"
+	TECHNOLOGY_DESC:TECHNOLOGY_POLITICS:4 '= "解锁《议会大厅》《八云议堂》建造;劳动(不含色情)收入+20\%;劳动人数上限增强为+6(共10);据点行动回数+1;政治力增强为+20\%"
+	TECHNOLOGY_FLAVOR:TECHNOLOGY_POLITICS:4 '= "你先生最爱的战神经济，幻想乡少女一夜学会光合作用"
+	CALL 效果乘算(势力, 效果_劳动收入, 1500)
+	CALL 效果乘算(势力, 效果_政治力, 500)
+	CALL 效果加算(势力, 效果_劳动人数, 4)
+	RETURN
+
+@科技_7_5(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_POLITICS:5 '= "锦衣暗卫"
+	TECHNOLOGY_DESC:TECHNOLOGY_POLITICS:5 '= "解锁《月都数据库》《国安部》建造;可使用「偷取科技」决议(开发中);叛乱机率增强为-20\%;政治力增强为+25\%"
+	CALL 效果乘算(势力, 效果_叛乱率, 1000)
+	CALL 效果乘算(势力, 效果_政治力, 500)
+	RETURN
+
+@科技_7_6(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_POLITICS:6 '= "泗水寻芳"
+	TECHNOLOGY_DESC:TECHNOLOGY_POLITICS:6 '= "政治力增强为+30\%"
+	TECHNOLOGY_FLAVOR:TECHNOLOGY_POLITICS:6 '= "“风乎舞雩，咏而归”"
+	CALL 效果乘算(势力, 效果_劳动收入, 1000)
+	CALL 效果乘算(势力, 效果_政治力, 500)
+	RETURN
+
+@科技_7_7(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_POLITICS:7 '= "内圣之道"
+	TECHNOLOGY_DESC:TECHNOLOGY_POLITICS:7 '= "据点行动回数再+1(累计+2);劳动人数上限+2"
+	CALL 效果加算(势力, 效果_劳动人数, 2)
+	RETURN
+
+;------------------------------------------------
+;整线合并：等级>0 时，把 @科技_7_1 .. @科技_7_等级 依次触发
+;------------------------------------------------
+@合并科技_7(势力, 等级)
+#DIM 势力
+#DIM 等级
+#DIM 档
+
+	档 = 1
+	WHILE 档 <= 等级
+		TRYCALLFORM 科技_7_{档}(势力)
+		档 += 1
+	WEND
+	RETURN

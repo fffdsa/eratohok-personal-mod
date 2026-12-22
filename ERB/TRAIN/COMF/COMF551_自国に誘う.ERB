@@ -1,0 +1,300 @@
+﻿;自国に诱う
+
+;-------------------------------------------------
+;コマンド名称
+;-------------------------------------------------
+@COM_NAME551
+RESULTS:0 = 邀请来自国
+
+;-------------------------------------------------
+;选择可否判定
+;-------------------------------------------------
+@COM_ABLE551
+;共通部分
+CALL COM_ABLE_COMMON(551)
+SIF RESULT == 0
+	RETURN 0
+;プレイヤーは最大で1人まで
+SIF MPLY_NUM <= 0 || MPLY_NUM > 1
+	RETURN 0
+;ターゲットは最大で1人まで
+SIF MTAR_NUM <= 0 || MTAR_NUM > 1
+	RETURN 0
+;主人公がプレイヤーのとき限定
+SIF MPLY:0 != MASTER
+	RETURN 0
+;自国の仕官は不可
+SIF CFLAG:(MTAR:0):所属 == CFLAG:(MPLY:0):所属
+	RETURN 0
+;会いに行く・闺に呼ぶ・捕虏会话限定
+SIF !GROUPMATCH(FLAG:调教モード, 0, 1, 6)
+	RETURN 0
+;主人公がどこかの势力に所属している场合のみ
+SIF FLAG:调教モード == 6 && CFLAG:(MPLY:0):所属 == 0
+	RETURN 0
+;プレイヤーの口が塞がっているなら不可
+SIF IS_M_HOLD(MPLY:0)
+	RETURN 0
+;特殊キャラは不可
+SIF IS_SP_CHARA(MTAR:0)
+	RETURN 0
+;慰安モブも不可
+SIF TALENT:(MTAR:0):慰安妇
+	RETURN 0
+;相手が君主なら不可(从属国パッチ)相手が从属被从属关系の存在しない势力の君主であるときは保护国任命となる
+FOR LOCAL:0, 0, MAX_COUNTRY
+	SIF (COUNTRY_BOSS:(LOCAL:0) == GET_ID(MTAR:0)) && (COUNTRY_Protectorate:(CFLAG:(MTAR:0):所属) >= 1)
+		RETURN 0
+NEXT
+RETURN 1
+
+;-------------------------------------------------
+;メイン处理
+;-------------------------------------------------
+@COM551
+;●实行值の计算
+CVARSET TCVAR, 24, -10000
+CVARSET TCVAR, 25, 10000
+
+;ターゲットが自国の捕虏の场合
+IF CFLAG:(MTAR:0):捕虏先 == CFLAG:(MPLY:0):所属
+	TCVAR:(MTAR:0):25 = 30
+;それ以外の场合
+ELSE
+	TCVAR:(MTAR:0):25 = 80
+ENDIF
+
+CALL COM_ORDER_BASE(MTAR:0)
+
+;人事lv2 感化之术:「邀请来自国」类判定值+键(固定点)
+LOCAL:1 = GET_BONUS_TOTAL(CFLAG:MASTER:所属, 效果_邀请判定)
+SIF LOCAL:1
+	CALL COM_ORDER_ELEMENT(MTAR:0, "感化之术", LOCAL:1)
+
+IF TALENT:(MTAR:0):反抗的
+	CALL COM_ORDER_ELEMENT(MTAR:0, "反抗的", -5)
+ENDIF
+IF TALENT:(MTAR:0):坚强
+	CALL COM_ORDER_ELEMENT(MTAR:0, "坚强", -5)
+ENDIF
+IF TALENT:(MTAR:0):坦率
+	CALL COM_ORDER_ELEMENT(MTAR:0, "坦率", 5)
+ENDIF
+IF TALENT:(MTAR:0):自尊心高
+	CALL COM_ORDER_ELEMENT(MTAR:0, "自尊心高", -15)
+ENDIF
+IF TALENT:(MTAR:0):自尊心低
+	CALL COM_ORDER_ELEMENT(MTAR:0, "自尊心低", 5)
+ENDIF
+IF TALENT:(MTAR:0):好奇心
+	CALL COM_ORDER_ELEMENT(MTAR:0, "好奇心", 5)
+ENDIF
+IF TALENT:(MTAR:0):保守的
+	CALL COM_ORDER_ELEMENT(MTAR:0, "保守的", -8)
+ENDIF
+IF TALENT:(MTAR:0):孤高
+	CALL COM_ORDER_ELEMENT(MTAR:0, "孤高", -(20 * KOKOU_RATE(MTAR:0) / 100))
+ENDIF
+IF TALENT:(MTAR:0):难以越过的底线
+	CALL COM_ORDER_ELEMENT(MTAR:0, "难以越过的底线", -15)
+ENDIF
+IF GETBIT(TALENT:(MTAR:0):淫乱系, 素质_淫乱_淫乱) && FLAG:ウフフフラグ
+	CALL COM_ORDER_ELEMENT(MTAR:0, "淫乱", 5)
+ENDIF
+
+IF TALENT:(MTAR:0):亲爱
+	CALL COM_ORDER_ELEMENT(MTAR:0, "亲爱", 50)
+ELSEIF TALENT:(MTAR:0):恋慕
+	CALL COM_ORDER_ELEMENT(MTAR:0, "恋慕", 20)
+ELSEIF TALENT:(MTAR:0):亲友
+	CALL COM_ORDER_ELEMENT(MTAR:0, "亲友", 20)
+ENDIF
+
+IF TALENT:(MTAR:0):恋人
+	CALL COM_ORDER_ELEMENT(MTAR:0, "恋人", 10)
+ENDIF
+
+IF TALENT:(MTAR:0):隶属
+	CALL COM_ORDER_ELEMENT(MTAR:0, "隶属", 60)
+ELSEIF TALENT:(MTAR:0):服从
+	CALL COM_ORDER_ELEMENT(MTAR:0, "服从", 30)
+ENDIF
+
+IF TALENT:(MTAR:0):烙印
+	CALL COM_ORDER_ELEMENT(MTAR:0, "烙印", 10)
+ENDIF
+
+IF TALENT:(MTAR:0):所有者
+	CALL COM_ORDER_ELEMENT(MTAR:0, "所有者", 25)
+ELSEIF TALENT:(MTAR:0):主人
+	CALL COM_ORDER_ELEMENT(MTAR:0, "主人", 10)
+ENDIF
+
+
+LOCAL:0 = GET_PALAMLV(PALAM:(MTAR:0):欲情)
+IF LOCAL:0 >= 1
+	CALL COM_ORDER_ELEMENT(MTAR:0, @"欲情Lv{LOCAL:0}", MIN(LOCAL:0 * 2, 30))
+ENDIF
+
+IF TALENT:(MTAR:0):自尊心高
+	LOCAL:0 = 4
+ELSEIF TALENT:(MTAR:0):自尊心低
+	LOCAL:0 = 1
+ELSE
+	LOCAL:0 = 2
+ENDIF
+
+IF MARK:(MTAR:0):既成事实 >= 1
+	CALL COM_ORDER_ELEMENT(MTAR:0, @"既成事实Lv{MARK:(MTAR:0):既成事实}", MARK:(MTAR:0):既成事实 * 3 * LOCAL:0)
+ENDIF
+
+IF FLAG:调教モード == 6
+	CALL COM_ORDER_ELEMENT(MTAR:0, "捕虏会话", -180)
+ELSEIF CFLAG:(MTAR:0):所属 != 0
+	;CALL COM_ORDER_ELEMENT(MTAR:0, "仕えている君主がいる", -45)
+	;今の君主への好印象-恶印象を10で割ったもの
+	LOCAL:0 = (REL_LIKE:(MTAR:0):(GET_COUNTRY_BOSS(CFLAG:(MTAR:0):所属)) - REL_HATE:(MTAR:0):(GET_COUNTRY_BOSS(CFLAG:(MTAR:0):所属))) / 10
+	IF LOCAL:0 >= 0
+		CALL COM_ORDER_ELEMENT(MTAR:0, @"对现在的君主%ANAME(GET_COUNTRY_BOSS(CFLAG:(MTAR:0):所属))%的好印象", -(LOCAL:0))
+	ELSEIF LOCAL:0 <= 0
+		CALL COM_ORDER_ELEMENT(MTAR:0, @"对现在的君主%ANAME(GET_COUNTRY_BOSS(CFLAG:(MTAR:0):所属))%的坏印象", -(LOCAL:0))
+	ENDIF
+ENDIF
+
+;诱われた势力の君主への好印象-恶印象を10で割ったもの
+LOCAL:0 = (REL_LIKE:(MTAR:0):(GET_COUNTRY_BOSS(CFLAG:MASTER:所属)) - REL_HATE:(MTAR:0):(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))) / 10
+IF LOCAL:0 >= 0
+	CALL COM_ORDER_ELEMENT(MTAR:0, @"对君主%ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%的好印象", LOCAL:0)
+ELSEIF LOCAL:0 <= 0
+	CALL COM_ORDER_ELEMENT(MTAR:0, @"对君主%ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%的坏印象", LOCAL:0)
+ENDIF
+
+IF CFLAG:(MTAR:0):2 < 300
+	CALL COM_ORDER_ELEMENT(MTAR:0, "好感度不足", -20)
+ELSEIF CFLAG:(MTAR:0):2 < 500
+	CALL COM_ORDER_ELEMENT(MTAR:0, "好感度不足", -10)
+ELSEIF CFLAG:(MTAR:0):2 < 800
+	CALL COM_ORDER_ELEMENT(MTAR:0, "好感度不足", -5)
+ENDIF
+
+;判定结果を表示
+PRINTFORMW  = {TCVAR:(MTAR:0):24} %TOSTR_COMPARE(TCVAR:(MTAR:0):24, TCVAR:(MTAR:0):25)% 实行值{TCVAR:(MTAR:0):25}
+
+;判定成功
+
+;(从属国パッチ)相手が君主であるときは保护国任命
+FOR LOCAL:1, 0, MAX_COUNTRY
+	IF COUNTRY_BOSS:(LOCAL:1) == GET_ID(MTAR:0)
+		CALL CHECK_COUNTRY_RELATION(CFLAG:MASTER:所属, CFLAG:(MTAR:0):所属)
+		;同盟国ではないときはじく
+		IF RESULT != 3
+			PRINTFORMW 只有同盟国的君主才能被任命为保护国
+			;TranslatedMark 保护国に任命できるのは,同盟国の君主のみです
+			RETURN 1
+		ENDIF
+		IF TCVAR:(MTAR:0):24 >= TCVAR:(MTAR:0):25 && (TALENT:(MTAR:0):亲爱 || TALENT:(MTAR:0):隶属 || ((TALENT:(MTAR:0):恋慕 || TALENT:(MTAR:0):亲友) && CFLAG:(MTAR:0):2 >= 5000))
+			PRINTFORMW %ANAME(MTAR:0)%势力成为了我国的保护国
+			;TranslatedMark %ANAME(MTAR:0)%势力は我が国の保护国になりました
+
+			;ミッション达成
+			IF ACHIEVEMENT_MISSION:3 == 1
+				ACHIEVEMENT_MISSION:3 = 2
+				SETCOLOR カラー_注意
+				PRINTL 任务完成!
+				RESETCOLOR
+				WAIT
+			ENDIF
+
+			CALL CHANGE_COUNTRY(MTAR:0, CFLAG:MASTER:所属, 1)
+			CALL CHECK_Markgraf_start
+			RETURN 1
+		ELSE
+			SIF !(TALENT:(MTAR:0):亲爱 || TALENT:(MTAR:0):隶属)
+				PRINTFORML ×亲爱或者隶属
+			SIF !((TALENT:(MTAR:0):恋慕 || TALENT:(MTAR:0):亲友) && CFLAG:(MTAR:0):2 >= 5000)
+				PRINTFORML ×恋慕或者亲友的其中一个好感度5000以上
+			;捕虏会话の场合
+			IF FLAG:调教モード == 6
+				;口上表示
+				CALL KOJO_EVENT(MTAR:0, 55)
+
+			ELSE
+				;口上表示
+				CALL KOJO_EVENT(MTAR:0, 53)
+			ENDIF
+			RETURN 1
+		ENDIF
+	ENDIF
+NEXT
+
+IF TCVAR:(MTAR:0):24 >= TCVAR:(MTAR:0):25
+	;捕虏会话の场合
+	IF FLAG:调教モード == 6
+		;口上表示
+		CALL KOJO_EVENT(MTAR:0, 54)
+		PRINTL
+
+		PRINTFORML %ANAME(MASTER)%带著%ANAME(MTAR:0)%离开了监狱
+		;TranslatedMark %ANAME(MASTER)%は%ANAME(MTAR:0)%の手引で牢屋を拔け出しました
+		PRINTFORMW %ANAME(MTAR:0)%成为了我国的士官
+		;TranslatedMark %ANAME(MTAR:0)%が我が国の士官になりました
+		CALL CHANGE_COUNTRY(MTAR:0, CFLAG:MASTER:所属, 1)
+		CALL CAPTURE(MASTER, 0)
+		;强制终了フラグを立てる
+		TFLAG:38 = 1
+
+	ELSE
+		;口上表示
+		CALL KOJO_EVENT(MTAR:0, 52)
+		PRINTL
+
+		;自国の捕虏ないし放浪中の场合
+		IF CFLAG:(MTAR:0):捕虏先 == CFLAG:MASTER:所属 || CFLAG:(MTAR:0):特殊状态 == 特殊状态_放浪
+			PRINTFORMW %ANAME(MTAR:0)%成为了我国的士官
+			;TranslatedMark %ANAME(MTAR:0)%が我が国の士官になりました
+			CALL CHANGE_COUNTRY(MTAR:0, CFLAG:MASTER:所属, 1)
+		ELSE
+
+			CALL CHECK_COUNTRY_RELATION(CFLAG:MASTER:所属, CFLAG:(MTAR:0):所属)
+
+			;永久同盟中の国家に所属している场合(从属国パッチ)从属国に所属する者对しても同样の处理
+			IF RESULT == 4 || RESULT >= 7
+				PRINTFORMW %ANAME(MTAR:0)%成为了我国的士官
+				;TranslatedMark %ANAME(MTAR:0)%が我が国の士官になりました
+				CALL CHANGE_COUNTRY(MTAR:0, CFLAG:MASTER:所属, 1)
+
+			;それ以外の场合
+			ELSE
+				PRINTFORMW %ANAME(MTAR:0)%约定好之后会成为我国的士官
+				;TranslatedMark %ANAME(MTAR:0)%は我が国の士官となることを约束しました
+				PRINTFORMW 在同盟・包围网期限结束后、就会去%ANAME(MASTER)%的国家
+				;TranslatedMark 同盟・包围网が解除され次第、%ANAME(MASTER)%の国へ移动します
+				;移动フラグを立てておく
+				CFLAG:(MTAR:0):自国劝诱成功フラグ = 1
+			ENDIF
+		ENDIF
+	ENDIF
+	;跳转信仰事件
+	TRYCALL SHOP_LIFE_USERSHOP68_BOSSPERSUASION(MASTER,MTAR:0)
+;判定失败
+ELSE
+	;捕虏会话の场合
+	IF FLAG:调教モード == 6
+		;口上表示
+		CALL KOJO_EVENT(MTAR:0, 55)
+
+	ELSE
+		;口上表示
+		CALL KOJO_EVENT(MTAR:0, 53)
+	ENDIF
+ENDIF
+
+RETURN 1
+
+;-------------------------------------------------
+
+;コマンド区分
+;-------------------------------------------------
+
+@COM_AVAILABLE_WHEN551
+RETURN コマンド_共通

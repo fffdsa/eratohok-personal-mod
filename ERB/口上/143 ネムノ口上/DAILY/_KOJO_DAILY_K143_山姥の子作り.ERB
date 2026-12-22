@@ -1,0 +1,170 @@
+﻿@KOJO_DAILY_K143_PREGNATE_ME_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K143_PREGNATE_ME_RATE(对象)
+#DIM 对象
+RETURN 500
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K143_PREGNATE_ME_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:ネムノ_子作り
+	RETURN 0
+
+SIF IS_FALLEN(对象)
+	RETURN 0
+
+SIF TALENT:对象:合意
+	RETURN 0
+
+
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+SIF ABL:MASTER:武斗 + ABL:MASTER:防卫 + ABL:MASTER:知略 + ABL:MASTER:政治 < 250
+	RETURN 0
+
+SIF TALENT:对象:妊娠
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K143_PREGNATE_ME_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K143_PREGNATE_ME(对象)
+#DIM 对象
+
+TALENT:对象:合意 = 1
+TALENT:对象:チョロイン = 1
+;SHOW_IMAGE ai_k143_e1_1
+CALL SHOW_IMAGE("ai_k143_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+
+IF IS_MALE(MASTER)
+	PRINTFORMW 「%ANAME(MASTER)%。要我帮你擦背吗？」
+	PRINTFORML %ANAME(MASTER)%洗澡时、%ANAME(对象)%突然进来了
+	PRINTFORML 突然有人进入令你感到惊讶、但令你更惊讶的是现在的%PRONOUN(对象)%身上一丝不挂
+	PRINTFORMW 当慌张地逃避视线时、%ANAME(对象)%却发出很高兴的声音
+	PRINTFORMW 「嗯、%ANAME(MASTER)%见到我感到兴奋吗？　这真是高兴啊。而且正好」
+	PRINTFORML 正当疑惑%PRONOUN(对象)%到底在说什么时、后背突然感觉到一股柔软的触感
+	PRINTFORML 看来%ANAME(对象)%从背后紧贴着自己。换句话说现在感觉到的、是少女的胸部
+	PRINTFORMW %ANAME(MASTER)%能感觉到从背后传达的柔软并富有弹力的触感……
+	PRINTFORMW 「女人生来都一样、想要获得优秀男人的子种、并生下孩子」
+	PRINTFORMW 「而且山姥是在山上度日的、所以必须要生下能够忍耐山中生活的强壮孩子」
+	PRINTFORMW 「但是嘛、在人烟罕至的深山之中、没什么机会接触到男人」
+	PRINTFORMW 「所以当山姥见到满意的男人时、就会将他邀请到家中好好『款待』」
+	PRINTFORML 换句话说%ANAME(对象)%想跟自己做「那种事」吧
+	PRINTFORMW 但是、跟%ANAME(对象)%的关系不是很亲近、为什么要选择自己呢……
+	PRINTFORMW 「那倒是，%ANAME(MASTER)%既有实力，又作为收养种子的对象存在吧？」
+	;TranslatedMark 「そりゃまあ、%ANAME(MASTER)%は实力もあるし、种をもらう相手としてはありだべ？」
+	PRINTFORMW 「而且、我们山姥不会考虑关系是否亲近。只要优秀就好」
+	PRINTFORMW 「还有……你没做过这种事吧？」
+	PRINTFORMW %ANAME(对象)%向前伸出手。%ANAME(MASTER)%的东西、很快就开始变硬了
+	PRINTFORMW 「谁也不会吃亏、你舒服、我舒服、又能做一个强壮的孩子、对吧？」
+	PRINTFORMW 「我有好好喝了『那个药』、现在基本上百发百中」
+	PRINTFORMW 「正所谓助人为乐……对吧♥」
+	PRINTFORML %ANAME(对象)%一边说着、一边用手握着%ANAME(MASTER)%的下面、轻轻地撸着
+	PRINTFORMW 和平时的%PRONOUN(对象)%感觉完全不一样、妖艳的语调、在耳边喃喃细语
+	PRINTFORML 可能没有必要忍耐了……
+ELSE
+	PRINTFORMW 「%ANAME(MASTER)%。要我帮你擦背吗？」
+	PRINTFORML %ANAME(MASTER)%洗澡时、%ANAME(对象)%突然进来了
+	PRINTFORML 这件事本身也让人吃惊，不过最让人吃惊的是%PRONOUN(对象)%竟然把身体晒得一文不名
+	;TranslatedMark そのこと自体にも惊かされたが、なにより%PRONOUN(对象)%が身体を一切隐さず见せつけるように晒していることに惊かされる
+	PRINTFORMW 当慌张地逃避视线时、%ANAME(对象)%却发出很高兴的声音
+	PRINTFORMW 「嗯，%ANAME(MASTER)%看到我家会兴奋吗？传闻说得对」
+	;TranslatedMark 「ん、%ANAME(MASTER)%はうちを见て兴奋するのか？　噂で闻いたとおりだべ」
+	PRINTFORML 正当疑惑%PRONOUN(对象)%到底在说什么时、后背突然感觉到一股柔软的触感
+	PRINTFORML 看来%ANAME(对象)%从背后紧贴着自己。换句话说现在感觉到的、是少女的胸部
+	PRINTFORMW %ANAME(MASTER)%能感觉到从背后传达的柔软并富有弹力的触感……
+	PRINTFORMW 「女人生来都一样、想要获得优秀男人的子种、并生下孩子」
+	PRINTFORMW 「而且山姥是在山上度日的、所以必须要生下能够忍耐山中生活的强壮孩子」
+	PRINTFORMW 「但是嘛、在人烟罕至的深山之中、没什么机会接触到男人」
+	PRINTFORMW 「所以当山姥见到满意的男人时、就会将他邀请到家中好好『款待』」
+	PRINTFORML 换句话说%ANAME(对象)%想跟自己做「那种事」吧
+	PRINTFORMW 但是，和%ANAME(对象)%并不是那么亲近，最重要的是自己是女人。为什么是自己呢……
+	;TranslatedMark しかし、%ANAME(对象)%とはさほど亲しくもないし、なによりも自分は女だ。なんだって自分なのだろうか……
+	PRINTFORMW 「这个嘛、%ANAME(MASTER)%有足够的实力、有作为提供子种的对手资格对吧？」
+	PRINTFORMW 「而且、我们山姥不会考虑关系是否亲近。只要优秀就好」
+	PRINTFORMW 「性别也是如此。%ANAME(MASTER)%吐出种子。没什么问题」
+	;TranslatedMark 「性别だってそうだべ。%ANAME(MASTER)%は子种を吐ける。何も问题は无いべ」
+	PRINTFORMW 「还有……你没做过这种事吧？」
+	PRINTFORMW %ANAME(对象)%向前伸出手。%ANAME(MASTER)%的东西、很快就开始变硬了
+	PRINTFORMW 「谁也不会吃亏、你舒服、我舒服、又能做一个强壮的孩子、对吧？」
+	PRINTFORMW 「我有好好喝了『那个药』、现在基本上百发百中」
+	PRINTFORMW 「正所谓助人为乐……对吧♥」
+	PRINTFORML %ANAME(对象)%一边说着、一边用手握着%ANAME(MASTER)%的下面、轻轻地撸着
+	PRINTFORMW 和平时的%PRONOUN(对象)%感觉完全不一样、妖艳的语调、在耳边喃喃细语
+	PRINTFORML 可能没有必要忍耐了……
+ENDIF
+
+CALL ASK_YN("接受要求", "给我冷静！")
+
+IF RESULT == 1
+	PRINTFORMW 不不、双方对彼此了解不多却做这种事实在不太好
+	PRINTFORMW 拒绝诱惑后、%PRONOUN(对象)%露出可惜的表情
+	PRINTFORMW 「嗯嗯？　你不知道送到嘴边的肉不吃、是男人的耻辱吗？　%ANAME(MASTER)%」
+	PRINTFORMW 「真是可惜……嘛算了、反正我又不急」
+	PRINTFORMW 「于是改变主意的话、随时欢迎你来我的房间……♥」
+	PRINTFORMW 看来继续留在这里的话、又会被%ANAME(对象)%诱惑了
+	PRINTFORMW 用水洗脸令自己稍微冷静一下后、%ANAME(MASTER)%离开了浴场……
+	CALL COLOR_PRINTW(@"被强加了%ANAME(对象)%的合意", カラー_注意)
+	KDVAR:对象:ネムノ_子作り = 1
+	RETURN 1
+ENDIF
+
+IF IS_MALE(MASTER)
+	PRINTFORML 这种情况退缩还是男人吗
+ELSE
+	PRINTFORML 被弄到这种地步，我可没办法不做些什么啊
+ENDIF
+PRINTFORMW 回头并将%ANAME(对象)%推倒了
+PRINTFORMW 「啊哈……♥　对对、这样就好」
+PRINTFORMW 「我们两人一起舒服……让我怀孕吧……♥」
+PRINTFORMW 说到这种份上的话、那就如她所愿吧
+PRINTFORMW 抱住%ANAME(对象)%的身体……
+
+CFLAG:对象:好感度 += 300
+;全员の调教参加フラグをクリア
+CVARSET CFLAG, 6, 0
+CFLAG:对象:调教参加フラグ = 1
+CFLAG:对象:调教中归らない = 1
+CFLAG:对象:强制友好化 = 1
+BASE:对象:体力 = MAXBASE:对象:体力
+BASE:对象:气力 = MAXBASE:对象:气力
+;强制逆调教フラグをオン
+FLAG:ターンエンド调教 = 1
+TRAIN_PLACE = 风吕场
+;それ以降のデイリーイベント发生を溃す
+DAILY_CANCEL = 1
+
+KDVAR:对象:ネムノ_子作り = 2
+
+CALL ADD_EVENTTRAIN_CALLEE("KOJO_DAILY_K143_PREGNATE_ME")
+RETURN 1
+
+@EVENTTRAIN_KOJO_DAILY_K143_PREGNATE_ME
+LOCAL = NAME_TO_CHARA("ネムノ")
+;排卵诱发剂
+CFLAG:LOCAL:排卵诱发剂 = 1

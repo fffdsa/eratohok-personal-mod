@@ -1,0 +1,753 @@
+﻿;-------------------------------------------------
+;シナリオ13
+;
+;-------------------------------------------------
+@SCENARIO_NAME_66
+RESULTS = 现代战争 (架空EU2024)
+RETURN
+
+@SCENARIO_MAPSELECT_66
+
+MAPID '= "M_EU_2025"
+
+
+
+@SCENARIO_INTRO_66
+PRINTFORML
+SETCOLOR カラー_シアン
+RESETCOLOR
+;-------------------------------------------------
+;剧本介绍 - 66号剧本 (2024 / TFR世界观现代战争)
+;-------------------------------------------------
+  SETCOLOR 0x686868
+  PRINTFORML 【2024：历史的终结】
+  RESETCOLOR
+  PRINTFORML
+
+  PRINTFORML 进入二十一世纪的第三个十年，维持了半个多世纪的全球地缘均势迎来了终结。
+  PRINTFORM 大洋彼岸，
+  SETCOLOR 0x00557f
+  PRINTFORM 美利坚合众国
+  RESETCOLOR
+  PRINTFORML 陷入了漫长而痛苦的内部分裂。
+  PRINTFORML 州界之间拉起铁丝网，联邦体系在政治极化与武装对峙中分崩离析。
+  PRINTFORM 这个曾经维持世界秩序的霸权国家将目光彻底收回本土，把
+  SETCOLOR 0xddaa00
+  PRINTFORM 欧亚大陆
+  RESETCOLOR
+  PRINTFORML 留给了一场酝酿已久的巨大风暴。
+  PRINTFORML
+
+  PRINTFORML 失去了大洋彼岸的制衡，旧大陆的地缘断裂带最终未能承受住历史的重力。
+  PRINTFORM 发端于
+  SETCOLOR 0x8b0000
+  PRINTFORM 东欧平原
+  RESETCOLOR
+  PRINTFORML 的局部冲突，
+  PRINTFORML 在持续的军备输送与地缘摩擦中突破了最后的底线。
+  PRINTFORM 曾经依靠贸易与能源深度绑定的
+  SETCOLOR 0x133eff
+  PRINTFORM 欧洲联盟
+  RESETCOLOR
+  PRINTFORM 与
+  SETCOLOR 0x55aa00
+  PRINTFORM 俄罗斯
+  RESETCOLOR
+  PRINTFORM ，彻底撕毁了和平的契约，整个欧陆被卷入
+  SETCOLOR 0x8b0000
+  PRINTFORM 第三次世界大战
+  RESETCOLOR
+  PRINTFORML 的漩涡。
+  PRINTFORML 这并非偶然的失控，而是冷战后积累了三十年的地缘矛盾在这一刻迎来了总清算。
+  PRINTFORML
+
+  PRINTFORML 从波罗的海的冰冷水域到黑海的滩涂，漫长的战线将欧洲切分为两个巨大的武装阵营。
+  PRINTFORM 庞大的
+  SETCOLOR 0x686868
+  PRINTFORM 国家机器
+  RESETCOLOR
+  PRINTFORML 开始以最纯粹的工业力量互相碾压。
+  PRINTFORM 跨国
+  SETCOLOR 0xddaa00
+  PRINTFORM 能源管道
+  RESETCOLOR
+  PRINTFORML 被炸毁，海运航线遭到封锁，古老的城市再次拉响防空警报。
+  PRINTFORML 成千上万的装甲部队在东欧的黑土地上推进，阵地与国界在炮火的犁洗下反复易手。
+  PRINTFORML 每一个国家都被迫绑上战车，将数代人积累的财富投入到这场深不见底的消耗之中。
+  PRINTFORML
+
+  PRINTFORML 当人类以为已经通过经济互融彻底走出了历史的泥潭，地缘冲突的残酷现实却再次证明了和平的脆弱。
+  PRINTFORML 旧有的国际法则正在崩塌，而新秩序的轮廓仍隐藏在漫天的硝烟之后。
+  PRINTFORML 人类的文明是在这场大国博弈的废墟中重新寻找共存的边界，还是会在不断升级的核威慑中走向彻底的虚无？
+  SETCOLOR 0x8b0000
+  PRINTFORML 当旧大陆再次沦为燃烧的修罗场，这场属于全人类的宿命考验，已不可逆转地走向了最终的结局。
+  RESETCOLOR
+
+  PRINTFORMW
+
+
+PRINTFORML 
+PRINTFORMW 
+PRINTFORML
+;ランダムキャラは选择に委ねる
+FLAG:OPランダムキャラ使用 = 0
+
+
+@SCENARIO_PLACEMENT_66
+#DIM 蓝
+#DIM 紫
+
+; =================================================================
+; 现代欧洲时间线势力分配 (按地区重新排列 1~35)
+; 已整合成员分配（不重复角色，BOSS + 成员）
+; =================================================================
+;势力设定
+COUNTRY_BOSS:0 = 0
+COUNTRY_COLOR:0 = GETDEFCOLOR()
+
+; ================= 东欧 =================
+; [1] 俄罗斯 - 蕾米莉亚·斯卡雷特
+COUNTRY_BOSS:1                          = GET_ID(NAME_TO_CHARA("レミリア"))
+COUNTRY_AI_DIPLO:1 = 4
+COUNTRY_COLOR:1                         = 0x373F97
+
+CFLAG:(NAME_TO_CHARA("レミリア")):1         = 1
+CFLAG:(NAME_TO_CHARA("パチュリー")):1       = 1
+CFLAG:(NAME_TO_CHARA("永琳")):1            = 1
+CFLAG:(NAME_TO_CHARA("幽香")):1            = 1
+CFLAG:(NAME_TO_CHARA("レティ")):1          = 1
+CFLAG:(NAME_TO_CHARA("リグル")):1          = 1
+CFLAG:(NAME_TO_CHARA("纯狐")):1            = 1
+CFLAG:(NAME_TO_CHARA("ヘカーティア")):1    = 1
+CFLAG:(NAME_TO_CHARA("クラウンピース")):1  = 1
+
+CITY_OWNER:GET_CITYNUMBER("阿尔汗格尔斯克")    = 1
+CITY_OWNER:GET_CITYNUMBER("涅涅茨")        = 1
+CITY_OWNER:GET_CITYNUMBER("彼得罗扎沃茨克")    = 1
+CITY_OWNER:GET_CITYNUMBER("基洛夫")        = 1
+CITY_OWNER:GET_CITYNUMBER("圣彼得堡")       = 1
+CITY_OWNER:GET_CITYNUMBER("沃洛格达")       = 1
+CITY_OWNER:GET_CITYNUMBER("列宁格勒州")      = 1
+CITY_OWNER:GET_CITYNUMBER("雅多斯拉夫尔")     = 1
+CITY_OWNER:GET_CITYNUMBER("特维尔")        = 1
+CITY_OWNER:GET_CITYNUMBER("诺夫哥罗德")      = 1
+CITY_OWNER:GET_CITYNUMBER("科斯特罗马")      = 1
+CITY_OWNER:GET_CITYNUMBER("普斯科夫")       = 1
+CITY_OWNER:GET_CITYNUMBER("莫斯科")        = 1
+CITY_OWNER:GET_CITYNUMBER("伊万诺沃")       = 1
+CITY_OWNER:GET_CITYNUMBER("图拉")         = 1
+CITY_OWNER:GET_CITYNUMBER("梁赞")         = 1
+CITY_OWNER:GET_CITYNUMBER("布卢加")        = 1
+CITY_OWNER:GET_CITYNUMBER("弗拉基米尔")      = 1
+CITY_OWNER:GET_CITYNUMBER("斯摩棱斯克")      = 1
+CITY_OWNER:GET_CITYNUMBER("下诺夫哥罗德")     = 1
+CITY_OWNER:GET_CITYNUMBER("加里宁")        = 1
+CITY_OWNER:GET_CITYNUMBER("利佩茨克")       = 1
+CITY_OWNER:GET_CITYNUMBER("坦波夫")        = 1
+CITY_OWNER:GET_CITYNUMBER("布良斯克")       = 1
+CITY_OWNER:GET_CITYNUMBER("奥穆尔")        = 1
+CITY_OWNER:GET_CITYNUMBER("奔萨")         = 1
+CITY_OWNER:GET_CITYNUMBER("别尔哥罗德")      = 1
+CITY_OWNER:GET_CITYNUMBER("库尔斯克")       = 1
+CITY_OWNER:GET_CITYNUMBER("沃罗涅日")       = 1
+CITY_OWNER:GET_CITYNUMBER("萨拉托夫")       = 1
+CITY_OWNER:GET_CITYNUMBER("顿巴斯")        = 1
+CITY_OWNER:GET_CITYNUMBER("伏尔加格勒")      = 1
+CITY_OWNER:GET_CITYNUMBER("罗斯托夫")       = 1
+CITY_OWNER:GET_CITYNUMBER("卡尔梅克")       = 1
+CITY_OWNER:GET_CITYNUMBER("迈科普")        = 1
+CITY_OWNER:GET_CITYNUMBER("克拉斯诺")       = 1
+CITY_OWNER:GET_CITYNUMBER("克里米亚")       = 1
+CITY_OWNER:GET_CITYNUMBER("刻赤")         = 1
+CITY_OWNER:GET_CITYNUMBER("索契")         = 1
+
+; [2] 乌克兰 - 芙兰朵露·斯卡雷特
+COUNTRY_BOSS:2                          = GET_ID(NAME_TO_CHARA("フランドール"))
+COUNTRY_AI_DIPLO:2 = 3
+COUNTRY_COLOR:2                         = 0xffff00
+
+CFLAG:(NAME_TO_CHARA("フランドール")):1       = 2
+CFLAG:(NAME_TO_CHARA("ミスティア")):1        = 2
+CFLAG:(NAME_TO_CHARA("てゐ")):1              = 2
+CFLAG:(NAME_TO_CHARA("ルーミア")):1          = 2
+
+CITY_OWNER:GET_CITYNUMBER("苏梅")         = 2
+CITY_OWNER:GET_CITYNUMBER("罗夫诺")        = 2
+CITY_OWNER:GET_CITYNUMBER("哈尔科夫")       = 2
+CITY_OWNER:GET_CITYNUMBER("沃伦")         = 2
+CITY_OWNER:GET_CITYNUMBER("基辅")         = 2
+CITY_OWNER:GET_CITYNUMBER("第聂伯")        = 2
+CITY_OWNER:GET_CITYNUMBER("利沃夫")        = 2
+CITY_OWNER:GET_CITYNUMBER("文尼察")        = 2
+CITY_OWNER:GET_CITYNUMBER("扎波罗热")       = 2
+CITY_OWNER:GET_CITYNUMBER("敖德萨")        = 2
+CITY_OWNER:GET_CITYNUMBER("赫尔松")        = 2
+
+; [3] 白俄罗斯 - 十六夜咲夜
+COUNTRY_BOSS:3                          = GET_ID(NAME_TO_CHARA("咲夜"))
+COUNTRY_AI_DIPLO:3 = 4
+COUNTRY_COLOR:3                         = 0xffffff
+
+CFLAG:(NAME_TO_CHARA("咲夜")):1           = 3
+CFLAG:(NAME_TO_CHARA("大妖精")):1          = 3
+CFLAG:(NAME_TO_CHARA("小恶魔")):1          = 3
+CFLAG:(NAME_TO_CHARA("チルノ")):1          = 3
+
+CITY_OWNER:GET_CITYNUMBER("明斯克")        = 3
+CITY_OWNER:GET_CITYNUMBER("格罗德诺")       = 3
+CITY_OWNER:GET_CITYNUMBER("戈梅利")        = 3
+CITY_OWNER:GET_CITYNUMBER("布列斯特")       = 3
+
+; [4] 波兰 - 雾雨魔理沙
+COUNTRY_BOSS:4                          = GET_ID(NAME_TO_CHARA("魔理沙"))
+COUNTRY_AI_DIPLO:4 = 3
+COUNTRY_COLOR:4                         = 0xDC143C
+
+CFLAG:(NAME_TO_CHARA("魔理沙")):1           = 4
+CFLAG:(NAME_TO_CHARA("妖梦")):1            = 4
+CFLAG:(NAME_TO_CHARA("铃仙")):1            = 4
+CFLAG:(NAME_TO_CHARA("橙")):1              = 4
+CFLAG:(NAME_TO_CHARA("ぬえ")):1            = 4
+
+CITY_OWNER:GET_CITYNUMBER("马祖里亚")       = 4
+CITY_OWNER:GET_CITYNUMBER("但泽")         = 4
+CITY_OWNER:GET_CITYNUMBER("波兹南")        = 4
+CITY_OWNER:GET_CITYNUMBER("卢布林")        = 4
+CITY_OWNER:GET_CITYNUMBER("华沙")         = 4
+CITY_OWNER:GET_CITYNUMBER("奥波莱")        = 4
+CITY_OWNER:GET_CITYNUMBER("西里西亚")       = 4
+CITY_OWNER:GET_CITYNUMBER("克拉科夫")       = 4
+
+; [5] 摩尔多瓦 - 莉莉白
+COUNTRY_BOSS:5                          = GET_ID(NAME_TO_CHARA("リリーホワイト"))
+COUNTRY_AI_DIPLO:5 = 3
+COUNTRY_COLOR:5                         = 0xaaaaff
+
+CFLAG:(NAME_TO_CHARA("リリーホワイト")):1      = 5
+
+CITY_OWNER:GET_CITYNUMBER("摩尔多瓦")       = 5
+
+; ================= 中欧 =================
+; [6] 德意志联邦 - 博丽灵梦
+COUNTRY_BOSS:6                          = GET_ID(NAME_TO_CHARA("灵梦"))
+COUNTRY_AI_DIPLO:6 = 2
+COUNTRY_COLOR:6                         = 0xaaaaaa
+
+CFLAG:(NAME_TO_CHARA("灵梦")):1           = 6
+CFLAG:(NAME_TO_CHARA("萃香")):1           = 6
+CFLAG:(NAME_TO_CHARA("神奈子")):1          = 6
+CFLAG:(NAME_TO_CHARA("诹访子")):1          = 6
+CFLAG:(NAME_TO_CHARA("早苗")):1           = 6
+CFLAG:(NAME_TO_CHARA("美铃")):1           = 6
+CFLAG:(NAME_TO_CHARA("针妙丸")):1         = 6
+
+CITY_OWNER:GET_CITYNUMBER("基尔")         = 6
+CITY_OWNER:GET_CITYNUMBER("汉堡")         = 6
+CITY_OWNER:GET_CITYNUMBER("什未林")        = 6
+CITY_OWNER:GET_CITYNUMBER("不菜梅")        = 6
+CITY_OWNER:GET_CITYNUMBER("柏林")         = 6
+CITY_OWNER:GET_CITYNUMBER("汉诺威")        = 6
+CITY_OWNER:GET_CITYNUMBER("萨克森")        = 6
+CITY_OWNER:GET_CITYNUMBER("菜茵")         = 6
+CITY_OWNER:GET_CITYNUMBER("图林根")        = 6
+CITY_OWNER:GET_CITYNUMBER("萨尔")         = 6
+CITY_OWNER:GET_CITYNUMBER("黑森")         = 6
+CITY_OWNER:GET_CITYNUMBER("巴登")         = 6
+CITY_OWNER:GET_CITYNUMBER("纽堡")         = 6
+CITY_OWNER:GET_CITYNUMBER("符腾堡")        = 6
+CITY_OWNER:GET_CITYNUMBER("慕尼黑")        = 6
+
+; [7] 捷克 - 比那名居天子
+COUNTRY_BOSS:7                          = GET_ID(NAME_TO_CHARA("天子"))
+COUNTRY_AI_DIPLO:7 = 2
+COUNTRY_COLOR:7                         = 0x8eacff
+
+CFLAG:(NAME_TO_CHARA("天子")):1           = 7
+CFLAG:(NAME_TO_CHARA("雏")):1             = 7
+CFLAG:(NAME_TO_CHARA("ナズーリン")):1      = 7
+CFLAG:(NAME_TO_CHARA("小伞")):1           = 7
+
+CITY_OWNER:GET_CITYNUMBER("布拉格")        = 7
+CITY_OWNER:GET_CITYNUMBER("比尔森")        = 7
+
+; [8] 斯洛伐克 - 永江衣玖
+COUNTRY_BOSS:8                          = GET_ID(NAME_TO_CHARA("衣玖"))
+COUNTRY_AI_DIPLO:8 = 2
+COUNTRY_COLOR:8                         = 0xb3e7ff
+
+CFLAG:(NAME_TO_CHARA("衣玖")):1           = 8
+CFLAG:(NAME_TO_CHARA("响子")):1           = 8
+CFLAG:(NAME_TO_CHARA("わかさぎ姬")):1      = 8
+
+CITY_OWNER:GET_CITYNUMBER("斯洛伐克")       = 8
+
+; [9] 奥地利 - 上白泽慧音
+COUNTRY_BOSS:9                          = GET_ID(NAME_TO_CHARA("慧音"))
+COUNTRY_AI_DIPLO:9 = 2
+COUNTRY_COLOR:9                         = 0xffffff
+
+CFLAG:(NAME_TO_CHARA("慧音")):1           = 9
+CFLAG:(NAME_TO_CHARA("阿求")):1           = 9
+CFLAG:(NAME_TO_CHARA("小铃")):1           = 9
+CFLAG:(NAME_TO_CHARA("霖之助")):1         = 9
+
+CITY_OWNER:GET_CITYNUMBER("林茨")         = 9
+CITY_OWNER:GET_CITYNUMBER("蒂罗尔")        = 9
+CITY_OWNER:GET_CITYNUMBER("维也纳")        = 9
+
+; [10] 匈牙利 - 藤原妹红
+COUNTRY_BOSS:10                         = GET_ID(NAME_TO_CHARA("妹红"))
+COUNTRY_AI_DIPLO:10 = 2
+COUNTRY_COLOR:10                        = 0xffb339
+
+CFLAG:(NAME_TO_CHARA("妹红")):1           = 10
+CFLAG:(NAME_TO_CHARA("正邪")):1           = 10
+CFLAG:(NAME_TO_CHARA("雷鼓")):1           = 10
+
+CITY_OWNER:GET_CITYNUMBER("布达佩斯")       = 10
+CITY_OWNER:GET_CITYNUMBER("塞格德")        = 10
+
+; ================= 西欧 =================
+; [11] 法兰西共和国 - 八云紫
+COUNTRY_BOSS:11                         = GET_ID(NAME_TO_CHARA("紫"))
+COUNTRY_AI_DIPLO:11 = 2
+COUNTRY_COLOR:11                        = 0x4169E1
+
+CFLAG:(NAME_TO_CHARA("紫")):1            = 11
+CFLAG:(NAME_TO_CHARA("燐")):1            = 11
+CFLAG:(NAME_TO_CHARA("空")):1            = 11
+CFLAG:(NAME_TO_CHARA("こいし")):1        = 11
+CFLAG:(NAME_TO_CHARA("サグメ")):1        = 11
+CFLAG:(NAME_TO_CHARA("ドレミー")):1      = 11
+
+CITY_OWNER:GET_CITYNUMBER("卡昂")         = 11
+CITY_OWNER:GET_CITYNUMBER("雷恩")         = 11
+CITY_OWNER:GET_CITYNUMBER("亚眠")         = 11
+CITY_OWNER:GET_CITYNUMBER("南特")         = 11
+CITY_OWNER:GET_CITYNUMBER("巴黎")         = 11
+CITY_OWNER:GET_CITYNUMBER("兰斯")         = 11
+CITY_OWNER:GET_CITYNUMBER("沙隆")         = 11
+CITY_OWNER:GET_CITYNUMBER("洛林")         = 11
+CITY_OWNER:GET_CITYNUMBER("普瓦捷")        = 11
+CITY_OWNER:GET_CITYNUMBER("奥尔良")        = 11
+CITY_OWNER:GET_CITYNUMBER("贝尔")         = 11
+CITY_OWNER:GET_CITYNUMBER("列摩日")        = 11
+CITY_OWNER:GET_CITYNUMBER("里昂")         = 11
+CITY_OWNER:GET_CITYNUMBER("波尔多")        = 11
+CITY_OWNER:GET_CITYNUMBER("图卢兹")        = 11
+CITY_OWNER:GET_CITYNUMBER("尼姆")         = 11
+CITY_OWNER:GET_CITYNUMBER("马赛")         = 11
+CITY_OWNER:GET_CITYNUMBER("科西嘉")        = 11
+
+; [12] 荷兰 - 九十九弁弁
+COUNTRY_BOSS:12                         = GET_ID(NAME_TO_CHARA("弁弁"))
+COUNTRY_AI_DIPLO:12 = 2
+COUNTRY_COLOR:12                        = 0xdfb657
+
+CFLAG:(NAME_TO_CHARA("弁弁")):1           = 12
+CFLAG:(NAME_TO_CHARA("八桥")):1           = 12
+
+CITY_OWNER:GET_CITYNUMBER("吕讷")         = 12
+CITY_OWNER:GET_CITYNUMBER("荷兰")         = 12
+
+; [13] 比利时 - 秋静叶
+COUNTRY_BOSS:13                         = GET_ID(NAME_TO_CHARA("静叶"))
+COUNTRY_AI_DIPLO:13 = 2
+COUNTRY_COLOR:13                        = 0xffff00
+
+CFLAG:(NAME_TO_CHARA("静叶")):1           = 13
+CFLAG:(NAME_TO_CHARA("穣子")):1           = 13
+CFLAG:(NAME_TO_CHARA("サニーミルク")):1   = 13
+
+CITY_OWNER:GET_CITYNUMBER("比利时")        = 13
+CITY_OWNER:GET_CITYNUMBER("列日")         = 13
+
+; [14] 大英帝国 - 蓬莱山辉夜
+COUNTRY_BOSS:14                         = GET_ID(NAME_TO_CHARA("辉夜"))
+COUNTRY_AI_DIPLO:14 = 2
+COUNTRY_COLOR:14                        = 0xC8102E
+
+CFLAG:(NAME_TO_CHARA("辉夜")):1           = 14
+CFLAG:(NAME_TO_CHARA("メディスン")):1     = 14
+CFLAG:(NAME_TO_CHARA("レイセン")):1       = 14
+CFLAG:(NAME_TO_CHARA("清兰")):1           = 14
+CFLAG:(NAME_TO_CHARA("铃瑚")):1           = 14
+CFLAG:(NAME_TO_CHARA("ルナチャイルド")):1 = 14
+
+CITY_OWNER:GET_CITYNUMBER("阿伯丁")        = 14
+CITY_OWNER:GET_CITYNUMBER("爱丁堡")        = 14
+CITY_OWNER:GET_CITYNUMBER("格拉斯哥")       = 14
+CITY_OWNER:GET_CITYNUMBER("北爱")         = 14
+CITY_OWNER:GET_CITYNUMBER("曼彻斯特")       = 14
+CITY_OWNER:GET_CITYNUMBER("利物浦")        = 14
+CITY_OWNER:GET_CITYNUMBER("伯明翰")        = 14
+CITY_OWNER:GET_CITYNUMBER("剑桥")         = 14
+CITY_OWNER:GET_CITYNUMBER("加的夫")        = 14
+CITY_OWNER:GET_CITYNUMBER("伦敦")         = 14
+CITY_OWNER:GET_CITYNUMBER("普利茅斯")       = 14
+CITY_OWNER:GET_CITYNUMBER("安普顿")        = 14
+CITY_OWNER:GET_CITYNUMBER("直布罗陀")       = 14
+
+; [15] 爱尔兰 - 爱塔妮缇·拉尔瓦
+COUNTRY_BOSS:15                         = GET_ID(NAME_TO_CHARA("エタニティラルバ"))
+COUNTRY_AI_DIPLO:15 = 1
+COUNTRY_COLOR:15                        = 0x55aa7f
+
+CFLAG:(NAME_TO_CHARA("エタニティラルバ")):1     = 15
+CFLAG:(NAME_TO_CHARA("リリーブラック")):1        = 15
+CFLAG:(NAME_TO_CHARA("スターサファイア")):1      = 15
+
+CITY_OWNER:GET_CITYNUMBER("香农")         = 15
+CITY_OWNER:GET_CITYNUMBER("都柏林")        = 15
+CITY_OWNER:GET_CITYNUMBER("科克")         = 15
+
+; ================= 南欧 (伊比利亚/亚平宁) =================
+; [16] 西班牙 - 摩多罗隐歧奈
+COUNTRY_BOSS:16                         = GET_ID(NAME_TO_CHARA("隐岐奈"))
+COUNTRY_AI_DIPLO:16 = 2
+COUNTRY_COLOR:16                        = 0xdfdf00
+
+CFLAG:(NAME_TO_CHARA("隐岐奈")):1          = 16
+CFLAG:(NAME_TO_CHARA("女苑")):1            = 16
+CFLAG:(NAME_TO_CHARA("紫苑")):1            = 16
+
+CITY_OWNER:GET_CITYNUMBER("卢戈")         = 16
+CITY_OWNER:GET_CITYNUMBER("巴斯克")        = 16
+CITY_OWNER:GET_CITYNUMBER("纳瓦拉")        = 16
+CITY_OWNER:GET_CITYNUMBER("阿维拉")        = 16
+CITY_OWNER:GET_CITYNUMBER("巴塞罗那")       = 16
+CITY_OWNER:GET_CITYNUMBER("马德里")        = 16
+CITY_OWNER:GET_CITYNUMBER("阿拉贡")        = 16
+CITY_OWNER:GET_CITYNUMBER("托菜多")        = 16
+CITY_OWNER:GET_CITYNUMBER("科尔多瓦")       = 16
+CITY_OWNER:GET_CITYNUMBER("巴伦西亚")       = 16
+CITY_OWNER:GET_CITYNUMBER("穆尔西亚")       = 16
+CITY_OWNER:GET_CITYNUMBER("马略卡")        = 16
+CITY_OWNER:GET_CITYNUMBER("塞维利亚")       = 16
+
+; [17] 葡萄牙 - 今泉影狼
+COUNTRY_BOSS:17                         = GET_ID(NAME_TO_CHARA("影狼"))
+COUNTRY_AI_DIPLO:17 = 2
+COUNTRY_COLOR:17                        = 0x006600
+
+CFLAG:(NAME_TO_CHARA("影狼")):1           = 17
+CFLAG:(NAME_TO_CHARA("魅魔")):1           = 17
+CFLAG:(NAME_TO_CHARA("梦美")):1           = 17
+
+CITY_OWNER:GET_CITYNUMBER("波尔图")        = 17
+CITY_OWNER:GET_CITYNUMBER("瓜达")         = 17
+CITY_OWNER:GET_CITYNUMBER("塔伦")         = 17
+CITY_OWNER:GET_CITYNUMBER("里斯本")        = 17
+
+; [18] 意大利 - 四季映姬·夜摩仙那度
+COUNTRY_BOSS:18                         = GET_ID(NAME_TO_CHARA("四季映姬"))
+COUNTRY_AI_DIPLO:18 = 2
+COUNTRY_COLOR:18                        = 0x55aa00
+
+CFLAG:(NAME_TO_CHARA("四季映姬")):1         = 18
+CFLAG:(NAME_TO_CHARA("パルスィ")):1          = 18
+CFLAG:(NAME_TO_CHARA("ヤマメ")):1            = 18
+CFLAG:(NAME_TO_CHARA("キスメ")):1            = 18
+CFLAG:(NAME_TO_CHARA("小町")):1              = 18
+
+CITY_OWNER:GET_CITYNUMBER("威尼斯")        = 18
+CITY_OWNER:GET_CITYNUMBER("都灵")         = 18
+CITY_OWNER:GET_CITYNUMBER("米兰")         = 18
+CITY_OWNER:GET_CITYNUMBER("博洛尼亚")       = 18
+CITY_OWNER:GET_CITYNUMBER("佛罗伦萨")       = 18
+CITY_OWNER:GET_CITYNUMBER("安科纳")        = 18
+CITY_OWNER:GET_CITYNUMBER("罗马")         = 18
+CITY_OWNER:GET_CITYNUMBER("那不勒斯")       = 18
+CITY_OWNER:GET_CITYNUMBER("巴里")         = 18
+CITY_OWNER:GET_CITYNUMBER("撒丁")         = 18
+CITY_OWNER:GET_CITYNUMBER("雷焦")         = 18
+CITY_OWNER:GET_CITYNUMBER("巴勒莫")        = 18
+
+; ================= 巴尔干半岛/东南欧 =================
+; [19] 塞尔维亚 - 日白残无
+COUNTRY_BOSS:19                         = GET_ID(NAME_TO_CHARA("残无"))
+COUNTRY_AI_DIPLO:19 = 3
+COUNTRY_COLOR:19                        = 0x696969
+
+CFLAG:(NAME_TO_CHARA("残无")):1           = 19
+CFLAG:(NAME_TO_CHARA("山如")):1           = 19
+CFLAG:(NAME_TO_CHARA("魅须丸")):1         = 19
+CFLAG:(NAME_TO_CHARA("典")):1             = 19
+CFLAG:(NAME_TO_CHARA("千亦")):1           = 19
+
+CITY_OWNER:GET_CITYNUMBER("贝尔格菜德")      = 19
+CITY_OWNER:GET_CITYNUMBER("尼什")         = 19
+
+; [20] 科索沃 - 埴安神袿姬
+COUNTRY_BOSS:20                         = GET_ID(NAME_TO_CHARA("袿姬"))
+COUNTRY_AI_DIPLO:20 = 3
+COUNTRY_COLOR:20                        = 0xFF69B4
+
+CFLAG:(NAME_TO_CHARA("袿姬")):1           = 20
+
+CITY_OWNER:GET_CITYNUMBER("科索沃")        = 20
+
+; [21] 克罗地亚 - 吉吊八千慧
+COUNTRY_BOSS:21                         = GET_ID(NAME_TO_CHARA("八千慧"))
+COUNTRY_AI_DIPLO:21 = 2
+COUNTRY_COLOR:21                        = 0xFF0000
+
+CFLAG:(NAME_TO_CHARA("八千慧")):1          = 21
+CFLAG:(NAME_TO_CHARA("久侘歌")):1          = 21
+CFLAG:(NAME_TO_CHARA("润美")):1            = 21
+
+CITY_OWNER:GET_CITYNUMBER("克罗地亚")       = 21
+
+; [22] 波黑 - 骊驹早鬼
+COUNTRY_BOSS:22                         = GET_ID(NAME_TO_CHARA("早鬼"))
+COUNTRY_AI_DIPLO:22 = 3
+COUNTRY_COLOR:22                        = 0x0adeff
+
+CFLAG:(NAME_TO_CHARA("早鬼")):1           = 22
+CFLAG:(NAME_TO_CHARA("龙")):1             = 22
+CFLAG:(NAME_TO_CHARA("百々世")):1         = 22
+
+CITY_OWNER:GET_CITYNUMBER("波黑")         = 22
+
+; [23] 黑山 - 饕餮尤魔
+COUNTRY_BOSS:23                         = GET_ID(NAME_TO_CHARA("尤魔"))
+COUNTRY_AI_DIPLO:23 = 4
+COUNTRY_COLOR:23                        = 0x4394ff
+
+CFLAG:(NAME_TO_CHARA("尤魔")):1           = 23
+
+CITY_OWNER:GET_CITYNUMBER("黑山")         = 23
+
+; [24] 阿尔巴尼亚 - 易者
+COUNTRY_BOSS:24                         = GET_ID(NAME_TO_CHARA("易者"))
+COUNTRY_AI_DIPLO:24 = 3
+COUNTRY_COLOR:24                        = 0x55557f
+
+CFLAG:(NAME_TO_CHARA("易者")):1           = 24
+
+CITY_OWNER:GET_CITYNUMBER("地拉那")        = 24
+
+; [25] 希腊 - 河城荷取
+COUNTRY_BOSS:25                         = GET_ID(NAME_TO_CHARA("にとり"))
+COUNTRY_AI_DIPLO:25 = 2
+COUNTRY_COLOR:25                        = 0x77fff4
+
+CFLAG:(NAME_TO_CHARA("にとり")):1          = 25
+CFLAG:(NAME_TO_CHARA("星")):1             = 25
+CFLAG:(NAME_TO_CHARA("白莲")):1           = 25
+CFLAG:(NAME_TO_CHARA("一轮")):1           = 25
+
+CITY_OWNER:GET_CITYNUMBER("塞萨洛")        = 25
+CITY_OWNER:GET_CITYNUMBER("拉里萨")        = 25
+CITY_OWNER:GET_CITYNUMBER("雅典")         = 25
+CITY_OWNER:GET_CITYNUMBER("帕特雷")        = 25
+CITY_OWNER:GET_CITYNUMBER("克里特")        = 25
+
+; [26] 罗马尼亚 - 爱丽丝·玛格特罗伊德
+COUNTRY_BOSS:26                         = GET_ID(NAME_TO_CHARA("アリス"))
+COUNTRY_AI_DIPLO:26 = 2
+COUNTRY_COLOR:26                        = 0xffbf00
+
+CFLAG:(NAME_TO_CHARA("アリス")):1          = 26
+CFLAG:(NAME_TO_CHARA("蓝")):1             = 26
+CFLAG:(NAME_TO_CHARA("妖忌")):1           = 26
+CFLAG:(NAME_TO_CHARA("华扇")):1           = 26
+CFLAG:(NAME_TO_CHARA("芳香")):1           = 26
+
+CITY_OWNER:GET_CITYNUMBER("雅西")         = 26
+CITY_OWNER:GET_CITYNUMBER("克卢日")        = 26
+CITY_OWNER:GET_CITYNUMBER("巴纳特")        = 26
+CITY_OWNER:GET_CITYNUMBER("加拉茨")        = 26
+CITY_OWNER:GET_CITYNUMBER("布勒加斯特")      = 26
+CITY_OWNER:GET_CITYNUMBER("康斯坦察")       = 26
+
+; [27] 保加利亚 - 星熊勇仪
+COUNTRY_BOSS:27                         = GET_ID(NAME_TO_CHARA("勇仪"))
+COUNTRY_AI_DIPLO:27 = 2
+COUNTRY_COLOR:27                        = 0x738c02
+
+CFLAG:(NAME_TO_CHARA("勇仪")):1           = 27
+CFLAG:(NAME_TO_CHARA("屠自古")):1         = 27
+CFLAG:(NAME_TO_CHARA("布都")):1           = 27
+CFLAG:(NAME_TO_CHARA("神子")):1           = 27
+
+CITY_OWNER:GET_CITYNUMBER("鲁塞")         = 27
+CITY_OWNER:GET_CITYNUMBER("索非亚")        = 27
+CITY_OWNER:GET_CITYNUMBER("瓦尔纳")        = 27
+CITY_OWNER:GET_CITYNUMBER("普罗夫")        = 27
+
+; [28] 土耳其 - 古明地觉
+COUNTRY_BOSS:28                         = GET_ID(NAME_TO_CHARA("さとり"))
+COUNTRY_AI_DIPLO:28 = 4
+COUNTRY_COLOR:28                        = 0xffd182
+
+CFLAG:(NAME_TO_CHARA("さとり")):1         = 28
+CFLAG:(NAME_TO_CHARA("水蜜")):1           = 28
+CFLAG:(NAME_TO_CHARA("青娥")):1           = 28
+CFLAG:(NAME_TO_CHARA("マミゾウ")):1        = 28
+CFLAG:(NAME_TO_CHARA("こころ")):1          = 28
+CFLAG:(NAME_TO_CHARA("堇子")):1           = 28
+
+CITY_OWNER:GET_CITYNUMBER("萨姆松")        = 28
+CITY_OWNER:GET_CITYNUMBER("伊斯坦布尔")      = 28
+CITY_OWNER:GET_CITYNUMBER("特拉布宗")       = 28
+CITY_OWNER:GET_CITYNUMBER("安卡拉")        = 28
+CITY_OWNER:GET_CITYNUMBER("布尔萨")        = 28
+CITY_OWNER:GET_CITYNUMBER("卡帕多奇亚")      = 28
+CITY_OWNER:GET_CITYNUMBER("凡城")         = 28
+CITY_OWNER:GET_CITYNUMBER("伊斯帕尔塔")      = 28
+CITY_OWNER:GET_CITYNUMBER("伊兹密尔")       = 28
+CITY_OWNER:GET_CITYNUMBER("卡赫拉曼马拉什")    = 28
+CITY_OWNER:GET_CITYNUMBER("安塔利亚")       = 28
+
+; ================= 北欧 =================
+; [29] 瑞典 - 射命丸文
+COUNTRY_BOSS:29                         = GET_ID(NAME_TO_CHARA("文"))
+COUNTRY_AI_DIPLO:29 = 1
+COUNTRY_COLOR:29                        = 0xaaaaff
+
+CFLAG:(NAME_TO_CHARA("文")):1            = 29
+CFLAG:(NAME_TO_CHARA("赤蛮奇")):1         = 29
+CFLAG:(NAME_TO_CHARA("神绮")):1           = 29
+CFLAG:(NAME_TO_CHARA("梦子")):1           = 29
+CFLAG:(NAME_TO_CHARA("る～こと")):1       = 29
+
+CITY_OWNER:GET_CITYNUMBER("吕勒奥")        = 29
+CITY_OWNER:GET_CITYNUMBER("于默奥")        = 29
+CITY_OWNER:GET_CITYNUMBER("斯德哥尔摩")      = 29
+CITY_OWNER:GET_CITYNUMBER("曼兰")         = 29
+CITY_OWNER:GET_CITYNUMBER("哥德堡")        = 29
+CITY_OWNER:GET_CITYNUMBER("卡尔马")        = 29
+
+; [30] 挪威 - 姬海棠极
+COUNTRY_BOSS:30                         = GET_ID(NAME_TO_CHARA("はたて"))
+COUNTRY_AI_DIPLO:30 = 1
+COUNTRY_COLOR:30                        = 0xff999e
+
+CFLAG:(NAME_TO_CHARA("はたて")):1          = 30
+CFLAG:(NAME_TO_CHARA("神玉")):1            = 30
+CFLAG:(NAME_TO_CHARA("菊理")):1            = 30
+CFLAG:(NAME_TO_CHARA("矜羯罗")):1          = 30
+
+CITY_OWNER:GET_CITYNUMBER("博德")         = 30
+CITY_OWNER:GET_CITYNUMBER("特隆赫姆")       = 30
+CITY_OWNER:GET_CITYNUMBER("奥斯陆")        = 30
+CITY_OWNER:GET_CITYNUMBER("卑尔根")        = 30
+
+; [31] 丹麦 - 犬走椛
+COUNTRY_BOSS:31                         = GET_ID(NAME_TO_CHARA("椛"))
+COUNTRY_AI_DIPLO:31 = 1
+COUNTRY_COLOR:31                        = 0xff8b3e
+
+CFLAG:(NAME_TO_CHARA("椛")):1            = 31
+CFLAG:(NAME_TO_CHARA("サリエル")):1       = 31
+CFLAG:(NAME_TO_CHARA("里香")):1           = 31
+
+CITY_OWNER:GET_CITYNUMBER("维堡")         = 31
+CITY_OWNER:GET_CITYNUMBER("哥本哈根")       = 31
+
+; [32] 芬兰 - 西行寺幽幽子
+COUNTRY_BOSS:32                         = GET_ID(NAME_TO_CHARA("幽幽子"))
+COUNTRY_AI_DIPLO:32 = 3
+COUNTRY_COLOR:32                        = 0xffffff
+
+CFLAG:(NAME_TO_CHARA("幽幽子")):1          = 32
+CFLAG:(NAME_TO_CHARA("明罗")):1            = 32
+CFLAG:(NAME_TO_CHARA("エレン")):1          = 32
+CFLAG:(NAME_TO_CHARA("小兔姬")):1          = 32
+CFLAG:(NAME_TO_CHARA("カナ")):1            = 32
+
+CITY_OWNER:GET_CITYNUMBER("奥卢")         = 32
+CITY_OWNER:GET_CITYNUMBER("米凯莉")        = 32
+CITY_OWNER:GET_CITYNUMBER("坦佩雷")        = 32
+CITY_OWNER:GET_CITYNUMBER("赫尔辛基")       = 32
+
+; ================= 波罗的海 =================
+; [33] 爱沙尼亚 - 莉莉卡·普莉兹姆利巴
+COUNTRY_BOSS:33                         = GET_ID(NAME_TO_CHARA("リリカ"))
+COUNTRY_AI_DIPLO:33 = 3
+COUNTRY_COLOR:33                        = 0x4891D9
+
+CFLAG:(NAME_TO_CHARA("リリカ")):1          = 33
+CFLAG:(NAME_TO_CHARA("理香子")):1          = 33
+CFLAG:(NAME_TO_CHARA("オレンジ")):1        = 33
+
+CITY_OWNER:GET_CITYNUMBER("塔林")         = 33
+
+; [34] 拉脱维亚 - 梅露兰·普莉兹姆利巴
+COUNTRY_BOSS:34                         = GET_ID(NAME_TO_CHARA("メルラン"))
+COUNTRY_AI_DIPLO:34 = 3
+COUNTRY_COLOR:34                        = 0x9E3039
+
+CFLAG:(NAME_TO_CHARA("メルラン")):1         = 34
+CFLAG:(NAME_TO_CHARA("くるみ")):1          = 34
+CFLAG:(NAME_TO_CHARA("エリー")):1          = 34
+
+CITY_OWNER:GET_CITYNUMBER("里加")         = 34
+
+; [35] 立陶宛 - 露娜萨·普莉兹姆利巴
+COUNTRY_BOSS:35                         = GET_ID(NAME_TO_CHARA("ルナサ"))
+COUNTRY_AI_DIPLO:35 = 3
+COUNTRY_COLOR:35                        = 0xFDB913
+
+CFLAG:(NAME_TO_CHARA("ルナサ")):1          = 35
+CFLAG:(NAME_TO_CHARA("レイラ")):1          = 35
+CFLAG:(NAME_TO_CHARA("VIVIT")):1           = 35
+
+CITY_OWNER:GET_CITYNUMBER("维尔纽斯")       = 35
+
+
+
+;指定されなかったキャラは放浪 「あなた」は除外（MASTER入れ替えたときに放浪するのを防ぐ）。
+FOR LOCAL:0, 1, CHARANUM
+	SIF CFLAG:(LOCAL:0):1 == 0  && CSTR:(LOCAL:0):99 != "あなた"
+		CFLAG:(LOCAL:0):特殊状态 = 1
+NEXT
+
+;兵力の初期配置
+CALL INIT_ARMY
+;各国の守备队の初期配备
+
+
+;无所属都市の兵数は经济の7.5%
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_OWNER:(LOCAL:0) == 0
+		CITY_SOLDIER:(LOCAL:0) = CITY_ECONOMY:(LOCAL:0) * 75 / 1000
+NEXT
+
+PRINTFORML 因为俄罗斯打不过欧洲，所以是tk经典混战模式
+PRINTFORML 是否要将所有角色的「野心」属性重置为0,
+PRINTFORML 以防止出现叛乱？（推荐）
+    CALL ASK_YN("是", "否")
+    
+    IF RESULT == 0 ; 选择"是"
+        FOR LOCAL:0, 0, CHARANUM
+            IF LOCAL:0 != MASTER
+                ABL:(LOCAL:0):99 = 0
+            ENDIF
+        NEXT
+        
+        PRINTFORMW 已将所有角色的「野心」属性重置为0（MASTER除外）
+		PRINTFORMW 
+    ELSE
+        PRINTFORMW 保持原有野心值不变
+		PRINTFORMW 
+    ENDIF
+
+
+
+
+;■关系设定
+CALL SHARED_SETTING_RELATION
+
+;同盟关系
+
+
+
+
+
+;-------------------------------------------------
+;定例イベント
+;ターンエンド时に呼び出される
+;-------------------------------------------------
+@SCENARIO_EVENT_66

@@ -1,0 +1,53 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_KARAOKE_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_KARAOKE_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_KARAOKE(对象)
+#DIM 对象
+
+PRINTFORML 路过酒场的时候、听到里面有些吵闹
+PRINTFORML 询问了一下、说是里面在举行歌唱大会
+PRINTFORML 好像也有奖金……
+PRINTFORML
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "歌唱"))
+CALL ASK_YN("参加", "放弃")
+
+IF RESULT == 1
+	PRINTFORML 没那种技术
+	PRINTFORML 决定放弃
+	RETURN 1
+ENDIF
+
+PRINTFORML 这个挺有趣的
+PRINTFORML 决定参加
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF LIMIT(ABL:对象:歌唱 * 2, 50, 90) > RAND:100
+	PRINTFORMW 获胜了！
+	PRINTFORMW 拿到奖金后、一脸开心的踏上了归途
+	;MONEY+=5000
+	CALL ADD_MONEY((5000))
+	CALL ICPRINT("获得了<5000>金", "L", カラー_注意)
+	CALL PRINT_ADD_EXP(对象, "歌唱经验值",RAND:100 + 50)
+ELSE
+	PRINTFORMW 竟然输了……
+	PRINTFORMW 垂头丧气的踏上了归途
+ENDIF
+
+
+RETURN 1

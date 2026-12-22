@@ -1,0 +1,83 @@
+﻿;-------------------------------------------------
+;番号ARG:0のキャラについて、素质を元にどの泛用口上を使うかを决定する
+;-------------------------------------------------
+@SET_KOJO_PATTERN(ARG:0)
+;子供である场合
+IF IS_CHILD(ARG:0)
+	;男性・男双
+	IF GROUPMATCH(TALENT:(ARG:0):性别, 0, 3)
+		CFLAG:(ARG:0):泛用口上パターン = 1300
+	;女性・女双・男の娘
+	ELSE
+		;万能
+		IF TALENT:(ARG:0):成长型 == 0
+			CFLAG:(ARG:0):泛用口上パターン = 1400
+		;知将
+		ELSEIF TALENT:(ARG:0):成长型 == 1
+			CFLAG:(ARG:0):泛用口上パターン = 1400
+		;学士
+		ELSEIF TALENT:(ARG:0):成长型 == 2
+			CFLAG:(ARG:0):泛用口上パターン = 1410
+		;两道
+		ELSEIF TALENT:(ARG:0):成长型 == 3
+			CFLAG:(ARG:0):泛用口上パターン = 1400
+		;武官
+		ELSEIF TALENT:(ARG:0):成长型 == 4
+			CFLAG:(ARG:0):泛用口上パターン = 1400
+		;军师
+		ELSEIF TALENT:(ARG:0):成长型 == 5
+			CFLAG:(ARG:0):泛用口上パターン = 1410
+		;文官
+		ELSEIF TALENT:(ARG:0):成长型 == 6
+			CFLAG:(ARG:0):泛用口上パターン = 1410
+		;芸能
+		ELSEIF TALENT:(ARG:0):成长型 == 7
+			CFLAG:(ARG:0):泛用口上パターン = 1410
+		;料理
+		ELSEIF TALENT:(ARG:0):成长型 == 8
+			CFLAG:(ARG:0):泛用口上パターン = 1400
+		;天才
+		ELSEIF TALENT:(ARG:0):成长型 == 9
+			CFLAG:(ARG:0):泛用口上パターン = 1400
+		ENDIF
+	ENDIF
+
+;通常の泛用キャラの场合(子供以外)
+ELSE
+	;男性・男双
+	IF GROUPMATCH(TALENT:(ARG:0):性别, 0, 3)
+		CFLAG:(ARG:0):泛用口上パターン = 1100
+
+	;女性・女双・男の娘
+	;万能
+	ELSEIF TALENT:(ARG:0):成长型 == 0
+		CFLAG:(ARG:0):泛用口上パターン = 1200
+	;知将
+	ELSEIF TALENT:(ARG:0):成长型 == 1
+		CFLAG:(ARG:0):泛用口上パターン = 1201
+	;学士
+	ELSEIF TALENT:(ARG:0):成长型 == 2
+		CFLAG:(ARG:0):泛用口上パターン = 1202
+	;两道
+	ELSEIF TALENT:(ARG:0):成长型 == 3
+		CFLAG:(ARG:0):泛用口上パターン = 1203
+	;武官
+	ELSEIF TALENT:(ARG:0):成长型 == 4
+		CFLAG:(ARG:0):泛用口上パターン = 1204
+	;军师
+	ELSEIF TALENT:(ARG:0):成长型 == 5
+		CFLAG:(ARG:0):泛用口上パターン = 1205
+	;文官
+	ELSEIF TALENT:(ARG:0):成长型 == 6
+		CFLAG:(ARG:0):泛用口上パターン = 1206
+	;芸能
+	ELSEIF TALENT:(ARG:0):成长型 == 7
+		CFLAG:(ARG:0):泛用口上パターン = 1207
+	;料理
+	ELSEIF TALENT:(ARG:0):成长型 == 8
+		CFLAG:(ARG:0):泛用口上パターン = 1200
+	;天才
+	ELSEIF TALENT:(ARG:0):成长型 == 9
+		CFLAG:(ARG:0):泛用口上パターン = 1200
+	ENDIF
+ENDIF

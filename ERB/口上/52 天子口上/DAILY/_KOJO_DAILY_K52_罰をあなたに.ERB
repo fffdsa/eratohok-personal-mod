@@ -1,0 +1,70 @@
+﻿@KOJO_DAILY_K52_PUNISHMENT_FOR_YOU_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K52_PUNISHMENT_FOR_YOU_RATE(对象)
+#DIM 对象
+RETURN 125
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K52_PUNISHMENT_FOR_YOU_DECISION(对象)
+#DIM 对象
+
+;紫と衣玖は驮目（女なので、上の条件で弹かれるはずだけど）
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("紫"), NAME_TO_CHARA("衣玖"))
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1) && IS_SLAVED_BY(对象) && !IS_LOVER(对象) && HAS_PENIS(MASTER) && COOLTIME:MASTER:0 >= 2
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K52_PUNISHMENT_FOR_YOU_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K52_PUNISHMENT_FOR_YOU(对象)
+#DIM 对象
+
+PRINTFORML 受伤了的%ANAME(MASTER)%躺在床上休息的时候、%ANAME(对象)%过来拜访了……
+;TranslatedMark 负伤した%ANAME(MASTER)%がベッドで横になっていると、%ANAME(对象)%が访ねてきた……
+;(画像パッチ)
+CALL 画像表示(对象, 4, 1)
+PRINTFORMW 「%ANAME(MASTER)%、受伤了吗？　让我看看」
+;TranslatedMark 「%ANAME(MASTER)%、ケガしたんだって？　ちょっと见せてみなさい」
+PRINTFORMW 「……什么啊、这没什么大不了啊。这种程度的伤、我的话完全没有问题。你这不是修行不足吗？」
+;TranslatedMark 「……なによ、大したことないじゃない。こんなの、私だったら余裕で耐えられるわ。修行が足りてないんじゃない？」
+PRINTFORMW 「看来有处罚的必要呢！ 哼哼、能跟我做对手、好好感谢我吧！」
+;TranslatedMark 「これはお仕置きが必要ね！　ふふ、この私が直々に相手してあげるんだから、感谢しなさいよね！」
+;(画像パッチ)
+CALL 画像表示(对象, 2, 1)
+PRINTFORMW 当%ANAME(MASTER)%对%ANAME(对象)%的话感到惊讶时、%ANAME(对象)%压到%ANAME(MASTER)%身上……
+;TranslatedMark 何を言っているのかと讶る%ANAME(MASTER)%に、%ANAME(对象)%は覆い被さってきた……
+CFLAG:对象:好感度 += 300
+CFLAG:对象:依存度 += 300
+CALL CHARA_ABL_GROWTH(对象, GETNUM(ABL, "主导度Ｕ"), 100)
+;全员の调教参加フラグをクリア
+CVARSET CFLAG, 6, 0
+CFLAG:对象:调教参加フラグ = 1
+CFLAG:对象:调教中归らない = 1
+CFLAG:对象:强制友好化 = 1
+BASE:对象:体力 = MAXBASE:对象:体力
+BASE:对象:气力 = MAXBASE:对象:气力
+;强制逆调教フラグをオン
+FLAG:ターンエンド调教 = 2
+;それ以降のデイリーイベント发生を溃す
+DAILY_CANCEL = 1
+RETURN 1

@@ -1,0 +1,184 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_197_PERSONAL_1_EXIST
+RETURN 1
+
+@SKILL_197_PERSONAL_1_NAME
+RESULTS = 用爱发电
+
+;レベルは1-5まで
+@SKILL_197_PERSONAL_1_LEVEL
+RETURN SKILL_197_PERSONAL_1_CHECK_LEVEL()
+
+;对象选择
+@SKILL_197_PERSONAL_1_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动判定
+@SKILL_197_PERSONAL_1_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN CFLAG:发动者:好感度 > 500 && CFLAG:发动者:所属 == CFLAG:MASTER:所属
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_197_PERSONAL_1_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_197_PERSONAL_1_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML Moyou在汉化群里@了全体成员！
+PRINTFORML 经过汉化组各位的努力，最终产生了意想不到的效果——
+SELECTCASE SKILL_197_PERSONAL_1_CHECK_LEVEL()
+	CASE 1
+        PRINTFORML 汉化组的热情吸引了一众有志之士！
+        CALL INCREASE_SOLDIER(发动势力, 发动部队, 300, 1)
+	CASE 2
+        SELECTCASE RAND:2
+            CASE 0
+                PRINTFORML 汉化组的热情吸引了一众有志之士！
+                CALL INCREASE_SOLDIER(发动势力, 发动部队, RAND(400, 600), 1)
+            CASE 1
+                PRINTFORML 汉化组的热情激励了Moyou！
+                TIMES BATTLE_武斗パワー:发动侧:发动番号, 1.1
+                TIMES BATTLE_防卫パワー:发动侧:发动番号, 1.1
+        ENDSELECT
+	CASE 3
+        SELECTCASE RAND:3
+            CASE 0
+                PRINTFORML 汉化组的热情吸引了一众有志之士！
+                CALL INCREASE_SOLDIER(发动势力, 发动部队, RAND(500, 900), 1)
+            CASE 1
+                PRINTFORML 汉化组的热情激励了Moyou！
+                TIMES BATTLE_武斗パワー:发动侧:发动番号, 1.15
+                TIMES BATTLE_防卫パワー:发动侧:发动番号, 1.15
+            CASE 2
+                PRINTFORML 汉化组的热情感染了我方将领！
+                FOR LOCAL, 0, BATTLE_COMMANDER_NUM:发动侧
+	                TIMES BATTLE_武斗パワー:发动侧:LOCAL, 1.06
+	                TIMES BATTLE_防卫パワー:发动侧:LOCAL, 1.06
+                NEXT
+        ENDSELECT
+	CASE 4
+        SELECTCASE RAND:4
+            CASE 0
+                PRINTFORML 汉化组的热情吸引了一众有志之士！
+                CALL INCREASE_SOLDIER(发动势力, 发动部队, RAND(600, 1200), 1)
+            CASE 1
+                PRINTFORML 汉化组的热情激励了Moyou！
+                TIMES BATTLE_武斗パワー:发动侧:发动番号, 1.2
+                TIMES BATTLE_防卫パワー:发动侧:发动番号, 1.2
+            CASE 2
+                PRINTFORML 汉化组的热情感染了我方将领！
+                FOR LOCAL, 0, BATTLE_COMMANDER_NUM:发动侧
+	                TIMES BATTLE_武斗パワー:发动侧:LOCAL, 1.08
+	                TIMES BATTLE_防卫パワー:发动侧:LOCAL, 1.08
+                NEXT
+            CASE 3
+                PRINTFORML 汉化组的热情震慑了敌方将领！
+                FOR LOCAL, 0, BATTLE_COMMANDER_NUM:对象侧
+	                TIMES BATTLE_武斗パワー:对象侧:LOCAL, 0.96
+	                TIMES BATTLE_防卫パワー:对象侧:LOCAL, 0.96
+                NEXT
+        ENDSELECT
+	CASE 5
+        SELECTCASE RAND:5
+            CASE 0
+                PRINTFORML 汉化组的热情吸引了一众有志之士！
+                CALL INCREASE_SOLDIER(发动势力, 发动部队, RAND(700, 1500), 1)
+            CASE 1
+                PRINTFORML 汉化组的热情激励了Moyou！
+                TIMES BATTLE_武斗パワー:发动侧:发动番号, 1.25
+                TIMES BATTLE_防卫パワー:发动侧:发动番号, 1.25
+            CASE 2
+                PRINTFORML 汉化组的热情感染了我方将领！
+                FOR LOCAL, 0, BATTLE_COMMANDER_NUM:发动侧
+	                TIMES BATTLE_武斗パワー:发动侧:LOCAL, 1.1
+	                TIMES BATTLE_防卫パワー:发动侧:LOCAL, 1.1
+                NEXT
+            CASE 3
+                PRINTFORML 汉化组的热情震慑了敌方将领！
+                FOR LOCAL, 0, BATTLE_COMMANDER_NUM:对象侧
+	                TIMES BATTLE_武斗パワー:对象侧:LOCAL, 0.95
+	                TIMES BATTLE_防卫パワー:对象侧:LOCAL, 0.95
+                NEXT
+            CASE 4
+                PRINTFORML 汉化组偷改了敌人的数据
+                CALL DECREASE_SOLDIER(对象势力, 对象部队, RAND(2000, 2500), 1)
+        ENDSELECT
+ENDSELECT
+
+@SKILL_197_PERSONAL_1_EXPLANATION
+RESULTS = 同势力且好感度>500时触发；按好感度档位随机获得：兵力增加、自身或我方全体武斗与防卫能力提升、敌方全体武斗与防卫能力降低、敌方兵力减少，效果随档位提高。
+
+@SKILL_197_PERSONAL_1_CANT_TELL
+
+@SKILL_197_PERSONAL_1_CHECK_LEVEL()
+#FUNCTION
+LOCAL = NAME_TO_CHARA("Moyou")
+SIF LOCAL < 0
+	RETURNF 0
+SELECTCASE CFLAG:LOCAL:好感度
+	CASE IS < 750
+		RETURNF 1
+	CASE IS < 2500
+		RETURNF 2
+	CASE IS < 7500
+		RETURNF 3
+	CASE IS < 15000
+		RETURNF 4
+	CASEELSE
+		RETURNF 5
+ENDSELECT
+RETURNF 1
+
+@SKILL_197_PERSONAL_1_IS_RATE_VARIABLE
+RETURN 1
+
+@SKILL_197_PERSONAL_1_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN (200 + SKILL_197_PERSONAL_1_CHECK_LEVEL() * 20)

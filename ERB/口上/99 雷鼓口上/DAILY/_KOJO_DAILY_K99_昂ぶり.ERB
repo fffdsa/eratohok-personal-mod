@@ -1,0 +1,117 @@
+﻿@KOJO_DAILY_K99_ESTRUS_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K99_ESTRUS_RATE(对象)
+#DIM 对象
+RETURN 35
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K99_ESTRUS_DECISION(对象)
+#DIM 对象
+
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+SIF ABL:对象:欲望 < 3
+	RETURN 0
+
+SIF KDVAR:对象:雷鼓_昂ぶり == -1
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K99_ESTRUS_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K99_ESTRUS(对象)
+#DIM 对象
+;SHOW_IMAGE ai_k99_e1_1
+CALL SHOW_IMAGE("ai_k99_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+
+IF KDVAR:对象:雷鼓_昂ぶり
+	PRINTFORMW 「我回来了。今天也很开心啊」
+	PRINTFORMW ……%ANAME(对象)%好像又去了演唱会
+	PRINTFORMW 这样的话……
+	PRINTFORMW 「那么。还要帮我镇静下来么……？」
+	PRINTFORMW 果然还是来了
+;SHOW_IMAGE ai_k99_e1_2
+CALL SHOW_IMAGE("ai_k99_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+ELSE
+	PRINTFORMW 「我回来了。哈哈、真开心呀！」
+	PRINTFORML 早上就出门了的%ANAME(对象)%、到了深夜时分终于回来了
+	PRINTFORML 满脸红潮、还流着汗。但好像并不是喝了酒回来的……
+	PRINTFORMW 「去了演唱会啦、演唱会。会场里面热情高涨、所以才会这样浑身是汗啊ー」
+	PRINTFORML %ANAME(对象)%一边说着一边跳坐到了椅子上、衬衣里的胸部猛地弹出裸露在了空气之中
+	;SHOW_IMAGE ai_k99_e1_2
+	CALL SHOW_IMAGE("ai_k99_e1_2", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW 老实说、不知道眼睛往哪放才好……
+	PRINTFORMW 「所以说、虽然确实觉得很热、但是也有另一种不同意义上的热起来了啊、在演唱会之后」
+	PRINTFORMW 「有那么多的人、都在看着自己、总觉得兴奋起来了、呐……？」
+	PRINTFORML 注意到的时候、%ANAME(对象)%立即移动到了%ANAME(MASTER)%的身后
+	PRINTFORMW 在耳边的低声私语、是如此的娇媚……
+	PRINTFORMW 「虽说可能洗个冷水澡就可以冷静下来吧」
+	PRINTFORMW 「但是这样的话不觉得无聊么？」
+	PRINTFORMW %ANAME(对象)%身上的香味传入了鼻中
+	PRINTFORMW 虽然说是出汗了、但完全不觉得臭。倒不如说是刚好相反……
+	PRINTFORMW 「想要有谁让自己平静下来、正这么想的时候、%ANAME(MASTER)%就出现了。真是巧呢」
+	PRINTFORMW 「呐、能稍微帮帮我么？」
+	PRINTFORMW 所谓的帮忙、就是指的「那种事」吧……
+ENDIF
+
+PRINTFORMW 那么、要怎么办……
+PRINTFORML
+CALL ASK_YN("帮忙", "还是算了")
+
+CFLAG:对象:好感度 += 300
+;全员の调教参加フラグをクリア
+CVARSET CFLAG, 6, 0
+CFLAG:对象:调教参加フラグ = 1
+CFLAG:对象:调教中归らない = 1
+CFLAG:对象:强制友好化 = 1
+BASE:对象:体力 = MAXBASE:对象:体力
+BASE:对象:气力 = MAXBASE:对象:气力
+
+IF RESULT == 0
+	PRINTFORMW 「我就觉得你会答应的」
+	PRINTFORMW 「那么、试着奏响我吧……」
+	;强制逆调教フラグをオン
+	FLAG:ターンエンド调教 = 1
+ELSE
+	PRINTFORMW 「啊呀、那可不行。在这么愉快的状态下、可不会眼睁睁的让你逃走」
+	PRINTFORMW 「我会好好地让你享受的、所以请不要动哟……♪」
+	PRINTFORMW 虽然想要拒绝、但还是被推倒了……
+	FLAG:ターンエンド调教 = 2
+ENDIF
+
+
+;それ以降のデイリーイベント发生を溃す
+DAILY_CANCEL = 1
+;フラグ
+KDVAR:对象:雷鼓_昂ぶり = 1
+
+RETURN 1
+

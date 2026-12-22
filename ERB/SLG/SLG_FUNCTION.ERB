@@ -1,0 +1,2377 @@
+﻿;SLG部分の各种关数まとめ
+;-------------------------------------------------
+;现存する势力数を返す关数
+;-------------------------------------------------
+@GET_COUNTRY_NUM()
+#FUNCTION
+LOCAL:1 = 0
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF IS_COUNTRY(LOCAL)
+		LOCAL:1 ++
+NEXT
+RETURNF LOCAL:1
+
+;-------------------------------------------------
+;ARG:0番の势力の存在判定
+;-------------------------------------------------
+@IS_COUNTRY(ARG:0)
+#FUNCTION
+SIF !INRANGE(ARG:0, 0, MAX_COUNTRY - 1)
+	RETURNF 0
+RETURNF COUNTRY_BOSS:(ARG:0) >= 1
+
+;-------------------------------------------------
+;ARG:0番の势力について、头首のキャラ番号を返す关数
+;-------------------------------------------------
+@GET_COUNTRY_BOSS(ARG:0)
+#FUNCTION
+RETURNF ID_TO_CHARA(COUNTRY_BOSS:(ARG:0))
+
+;-------------------------------------------------
+;ARG:0番の势力について、防卫兵力の合计值を返す关数
+;-------------------------------------------------
+@GET_SUM_ARMY_DF(ARG:0)
+#FUNCTION
+LOCAL:1 = 0
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_OWNER:(LOCAL:0) == ARG:0
+		LOCAL:1 += CITY_SOLDIER:(LOCAL:0)
+NEXT
+RETURNF LOCAL:1
+
+;-------------------------------------------------
+;ARG:0番の势力について、所持兵数の合计值を返す关数
+;-------------------------------------------------
+@GET_SUM_SOLDIER(ARG:0)
+#FUNCTION
+LOCAL:1 = COUNTRY_SOLDIER:(ARG:0)
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_OWNER:(LOCAL:0) == ARG:0
+		LOCAL:1 += CITY_SOLDIER:(LOCAL:0)
+NEXT
+FOR LOCAL:0, 0, MAX_UNIT
+	LOCAL:1 += MAX(0, UNIT_SOLDIER:(ARG:0):(LOCAL:0))
+NEXT
+RETURNF LOCAL:1
+
+;-------------------------------------------------
+;ARG:0番の势力について、征兵限界を返す关数
+;-------------------------------------------------
+@GET_RECRUIT_LIMIT(势力)
+#FUNCTION
+#DIM 势力
+#DIM 最大保持数
+#DIM 兵舎数
+#DIM 征兵加成
+
+最大保持数 = GET_SUM_ECONOMY(势力) / 10
+
+;BUILDING_FUNCTION
+最大保持数 = SLG_BUILDING_GET_ADD_SOLDIER_LIMIT(势力,最大保持数)
+
+;统一加成:征兵上限(科技征兵lv1/3/5 = +10/15/20%,加算;64bit先乘后除防溢出,误差<1)
+征兵加成 = 10000 + GET_BONUS_TOTAL(势力, 效果_征兵上限)
+最大保持数 = 最大保持数 * 征兵加成 / 10000
+;经济の生值 / 10(表示数值の10倍) ベースで兵舎数が补正
+RETURNF 最大保持数
+
+
+;-------------------------------------------------
+;ARG:0番の势力について、经济规模の合计值を返す关数
+;-------------------------------------------------
+@GET_SUM_ECONOMY(ARG:0)
+#FUNCTION
+LOCAL:1 = 0
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_OWNER:(LOCAL:0) == ARG:0
+		LOCAL:1 += CITY_ECONOMY:(LOCAL:0)
+NEXT
+RETURNF LOCAL:1
+
+;-------------------------------------------------
+;ARG:0番の势力について、都市防卫力の合计值を返す关数
+;-------------------------------------------------
+@GET_SUM_GUARD(ARG:0)
+#FUNCTION
+LOCAL:1 = 0
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_OWNER:(LOCAL:0) == ARG:0
+		LOCAL:1 += CITY_GUARD:(LOCAL:0)
+NEXT
+RETURNF LOCAL:1
+
+
+;-------------------------------------------------
+;ARG:0番の势力について、支配都市数を返す关数
+;-------------------------------------------------
+@GET_OWN_CITY(ARG:0)
+#FUNCTION
+
+RETURNF MATCH(CITY_OWNER, ARG:0, 1, CITY_NUM + 1)
+
+;-------------------------------------------------
+;ARG:0番の势力について、士官数を返す关数
+;-------------------------------------------------
+@GET_COMMANDER_NUM(ARG:0)
+#FUNCTION
+
+RETURNF CMATCH(CFLAG:1, ARG:0)
+
+;-------------------------------------------------
+;ARG:0番の势力について、动物の数を返す关数
+;-------------------------------------------------
+@GET_ANIMAL_NUM(ARG:0)
+#FUNCTION
+LOCAL:1 = 0
+FOR LOCAL, 0, CHARANUM
+	SIF IS_ANIMAL(LOCAL:0) && CFLAG:(LOCAL:0):所属 == ARG:0
+		LOCAL:1 ++
+NEXT
+RETURNF LOCAL:1
+
+;-------------------------------------------------
+;ARG:0番の势力について、现在の部队の数を返す关数
+;-------------------------------------------------
+@GET_UNIT_NUM(ARG:0)
+#FUNCTION
+LOCAL:1 = 0
+IF IS_COUNTRY(ARG:0)
+	FOR LOCAL:0, 0, MAX_UNIT
+		SIF UNIT_SOLDIER:(ARG:0):(LOCAL:0) > 0
+			LOCAL:1 ++
+	NEXT
+ENDIF
+RETURNF LOCAL:1
+
+
+;-------------------------------------------------
+;ARG:1の正负に应じてGET_UNIT_COMMANDER_ALLとGET_CITY_COMMANDER_ALLを呼び出す关数
+;その边透过的に扱えるようにするため作成
+;-------------------------------------------------
+@GET_COMMANDER_ALL(ARG:0, ARG:1)
+IF ARG:1 < 0
+	CALL GET_CITY_COMMANDER_ALL(ARG:0)
+ELSE
+	CALL GET_UNIT_COMMANDER_ALL(ARG:0, ARG:1)
+ENDIF
+RETURN RESULT:0, RESULT:1, RESULT:2
+
+;-------------------------------------------------
+;ARG:1の正负に应じてCITY_SOLDERとUNIT_SOLDIERを取得するための关数
+;CITY_SOLDIERとUNIT_SOLDIERを透过的に扱うために作成。
+;-------------------------------------------------
+@GET_SOLDIER(ARG:0, ARG:1)
+#FUNCTION
+IF ARG:1 < 0
+	RETURNF CITY_SOLDIER:(ARG:0)
+ELSE
+	RETURNF UNIT_SOLDIER:(ARG:0):(ARG:1)
+ENDIF
+RETURNF -1
+
+;-------------------------------------------------
+;ARG:1の正负に应じてCITY_SOLDERとUNIT_SOLDIERを操作するための关数
+;CITY_SOLDIERとUNIT_SOLDIERを透过的に扱うために作成。
+;-------------------------------------------------
+@MODIFY_SOLDIER(ARG:0, ARG:1, ARG:2, ARG:3 = 0)
+IF ARG:1 < 0
+	LOCAL:1 = CITY_OWNER:(ARG:0)
+	LOCAL:2 = MAX(CITY_SOLDIER:(ARG:0) + ARG:2, 0)
+	SIF ARG:3
+		PRINTFORML %@"\@ GET_COUNTRY_BOSS(LOCAL:1) >= 0 ? %SNAME(GET_COUNTRY_BOSS(LOCAL:1))% # 无所属 \@", MAX_CHARANAME_LENGTH / 2, LEFT%军:{CITY_SOLDIER:(ARG:0), 6, RIGHT} → {LOCAL:2}
+	CITY_SOLDIER:(ARG:0) = LOCAL:2
+ELSE
+	LOCAL:1 = ARG:0
+	LOCAL:2 = MAX(UNIT_SOLDIER:(ARG:0):(ARG:1) + ARG:2, 0)
+	SIF ARG:3
+		PRINTFORML %SNAME(GET_COUNTRY_BOSS(LOCAL:1)), MAX_CHARANAME_LENGTH / 2, LEFT%军:{UNIT_SOLDIER:(ARG:0):(ARG:1), 6, RIGHT} → {LOCAL:2}
+	TMP_MYUNIT_ONCITY_READY = 0
+	UNIT_SOLDIER:(ARG:0):(ARG:1) = LOCAL:2
+ENDIF
+
+@INCREASE_SOLDIER(ARG:0, ARG:1, ARG:2, ARG:3 = 0)
+CALL MODIFY_SOLDIER(ARG:0, ARG:1, ABS(ARG:2), ARG:3)
+
+@DECREASE_SOLDIER(ARG:0, ARG:1, ARG:2, ARG:3 = 0)
+CALL MODIFY_SOLDIER(ARG:0, ARG:1, ABS(ARG:2) * -1, ARG:3)
+
+
+;-------------------------------------------------
+;ARG:1の正负に应じてCITY_SOLDERとUNIT_SOLDIERを操作するための关数
+;加减ではなく直接值をセットするとき用
+;-------------------------------------------------
+@SET_SOLDIER(ARG:0, ARG:1, ARG:2, ARG:3 = 0)
+IF ARG:1 < 0
+	LOCAL:1 = CITY_OWNER:(ARG:0)
+	SIF ARG:3
+		PRINTFORML %@"\@ GET_COUNTRY_BOSS(LOCAL:1) >= 0 ? %SNAME(GET_COUNTRY_BOSS(LOCAL:1))% # 无所属 \@", MAX_CHARANAME_LENGTH / 2, LEFT%军:{CITY_SOLDIER:(ARG:0), 6, RIGHT} → {ARG:2}
+	CITY_SOLDIER:(ARG:0) = ARG:2
+ELSE
+	LOCAL:1 = ARG:0
+	SIF ARG:3
+		PRINTFORML %SNAME(GET_COUNTRY_BOSS(LOCAL:1)), MAX_CHARANAME_LENGTH / 2, LEFT%军:{UNIT_SOLDIER:(ARG:0):(ARG:1), 6, RIGHT} → {ARG:2}
+	TMP_MYUNIT_ONCITY_READY = 0
+	UNIT_SOLDIER:(ARG:0):(ARG:1) = ARG:2
+ENDIF
+
+;-------------------------------------------------
+;ARG:0番の都市について、ARG:1番目の守将のキャラ番号を返す关数
+;-------------------------------------------------
+@GET_CITY_COMMANDER(ARG:0, ARG:1)
+#FUNCTION
+SIF !INRANGE_CITY(ARG:0) || !INRANGE_CITY_COMMANDER(ARG:1)
+	RETURNF -1
+
+RETURNF ID_TO_CHARA((CITY_COMMANDER:(ARG:0) >> (16 * ARG:1)) & 0xFFFF)
+
+;-------------------------------------------------
+;ARG:0番の都市について、将全员のキャラ番号をRESULTにつっこんで返す关数
+;-------------------------------------------------
+@GET_CITY_COMMANDER_ALL(ARG:0)
+FOR LOCAL, 0, MAX_CITY_COMMANDER
+	RESULT:LOCAL = GET_CITY_COMMANDER(ARG:0, LOCAL)
+NEXT
+RETURN RESULT:0, RESULT:1, -1
+
+;-------------------------------------------------
+;ARG:0番の都市について、ARG:1番目の守将をARG:2番のキャラに设定する关数
+;※ARG:3 …… 0=ARG:2をキャラ番号で设定  0以外=IDで设定
+;-------------------------------------------------
+@SET_CITY_COMMANDER(ARG:0, ARG:1, ARG:2, ARG:3 = 0)
+SIF !INRANGE_CITY(ARG:0) || !INRANGE_CITY_COMMANDER(ARG:1)
+	RETURN -1
+
+IF ARG:3 == 0
+	LOCAL:0 = GET_ID(ARG:2)
+ELSE
+	LOCAL:0 = ARG:2
+ENDIF
+CITY_COMMANDER:(ARG:0) &= ~(0xFFFF << (16 * ARG:1))
+SIF LOCAL:0 <= 0
+	RETURN 1
+
+CITY_COMMANDER:(ARG:0) |= (LOCAL:0 << (16 * ARG:1))
+RETURN 1
+
+;-------------------------------------------------
+;ARG:0番の都市について、空いてるとこの守将をARG:1番のキャラに设定する关数
+;设定できたらその位置が、できなければ-1が戻る
+;※ARG:2 …… 0=ARG:1をキャラ番号で设定  0以外=IDで设定
+;-------------------------------------------------
+@SET_CITY_COMMANDER_ANYWHERE(ARG:0, ARG:1, ARG:2 = 0)
+SIF !INRANGE_CITY(ARG:0)
+	RETURN -1
+IF GET_CITY_COMMANDER(ARG:0, 0) == -1
+	CALL SET_CITY_COMMANDER(ARG:0, 0, ARG:1)
+	RETURN 0
+ELSEIF GET_CITY_COMMANDER(ARG:0, 1) == -1
+	CALL SET_CITY_COMMANDER(ARG:0, 1, ARG:1)
+	RETURN 1
+ENDIF
+RETURN -1
+;-------------------------------------------------
+;ARG:0番の都市について、ARG:1番目の守将をクリアする关数
+;-------------------------------------------------
+@CLEAR_CITY_COMMANDER(ARG:0, ARG:1)
+#DIM REM_CITY_COMMANDER
+SIF !INRANGE_CITY(ARG:0) || !INRANGE_CITY_COMMANDER(ARG:1)
+	RETURN 0
+
+;クリア
+CALL SET_CITY_COMMANDER(ARG:0, ARG:1, -1)
+SELECTCASE ARG:1
+	CASE MAX_CITY_COMMANDER - 1
+		;もともと最后尾なので何もしなくてよし
+	CASEELSE
+		;现在の将を记忆
+		REM_CITY_COMMANDER = CITY_COMMANDER:(ARG:0)
+		;いったん全部削除してから一人ずつ突っ込み直す
+		CITY_COMMANDER:(ARG:0) = 0
+		FOR LOCAL,0, MAX_CITY_COMMANDER
+			IF LOCAL < ARG:2
+				CITY_COMMANDER:(ARG:0) |= (REM_CITY_COMMANDER & 0xFFFF << 16 * LOCAL)
+			ELSEIF LOCAL > ARG:2
+				CITY_COMMANDER:(ARG:0) |= (REM_CITY_COMMANDER & 0xFFFF << 16 * LOCAL) >> 16
+			ENDIF
+		NEXT
+ENDSELECT
+
+;-------------------------------------------------
+;ARG:0番の都市について、守将の数を返す关数
+;-------------------------------------------------
+@GET_CITY_COMMANDER_NUM(ARG:0)
+#FUNCTION
+VARSET LOCAL:1
+FOR LOCAL:0, 0, MAX_CITY_COMMANDER
+	LOCAL:1 = GET_CITY_COMMANDER(ARG:0, LOCAL:0)
+	SIF LOCAL:1 >= 0
+		LOCAL:2 ++
+NEXT
+RETURNF LOCAL:2
+
+;-------------------------------------------------
+;ARG:0番の都市について、ARG:1が守将なら外す
+;设定できたらその位置が、できなければ-1が戻る
+;※ARG:2 …… 0=ARG:1をキャラ番号で设定  0以外=IDで设定
+;-------------------------------------------------
+@CLEAR_CITY_COMMANDER_FIND(ARG:0, ARG:1, ARG:2 = 0)
+SIF !INRANGE_CITY(ARG:0)
+	RETURN -1
+IF GET_CITY_COMMANDER(ARG:0, 0) == ARG:1
+	CALL CLEAR_CITY_COMMANDER(ARG:0, 0)
+	RETURN 0
+ELSEIF GET_CITY_COMMANDER(ARG:0, 1) == ARG:1
+	CALL CLEAR_CITY_COMMANDER(ARG:0, 1)
+	RETURN 1
+ENDIF
+RETURN -1
+;-------------------------------------------------
+;ARG:0势力のARG:1部队について、ARG:2番目の将のキャラ番号を返す关数
+;-------------------------------------------------
+@GET_UNIT_COMMANDER(ARG:0, ARG:1, ARG:2)
+#FUNCTION
+SIF !INRANGE_COUNTRY(ARG:0) || !INRANGE_UNIT(ARG:1) || !INRANGE_UNIT_COMMANDER(ARG:2)
+	RETURNF -1
+
+RETURNF ID_TO_CHARA((UNIT_COMMANDER:(ARG:0):(ARG:1) >> (16 * ARG:2)) & 0xFFFF)
+
+;-------------------------------------------------
+;ARG:0势力のARG:1部队の将全员のキャラ番号をRESULTにつっこんで返す关数
+;-------------------------------------------------
+@GET_UNIT_COMMANDER_ALL(ARG:0, ARG:1)
+FOR LOCAL, 0, MAX_UNIT_COMMANDER
+	RESULT:LOCAL = GET_UNIT_COMMANDER(ARG:0, ARG:1, LOCAL)
+NEXT
+RETURN RESULT:0, RESULT:1, RESULT:2
+
+;-------------------------------------------------
+;ARG:0势力のARG:1部队について、ARG:2番目の将をARG:3番のキャラに设定する关数
+;※ARG:4 …… 0=ARG:3をキャラ番号で设定  0以外=IDで设定
+;-------------------------------------------------
+@SET_UNIT_COMMANDER(ARG:0, ARG:1, ARG:2, ARG:3, ARG:4 = 0)
+SIF !INRANGE_COUNTRY(ARG:0) || !INRANGE_UNIT(ARG:1) || !INRANGE_UNIT_COMMANDER(ARG:2)
+	RETURN 0
+
+IF ARG:4 == 0
+	LOCAL:0 = GET_ID(ARG:3)
+ELSE
+	LOCAL:0 = ARG:3
+ENDIF
+UNIT_COMMANDER:(ARG:0):(ARG:1) &= ~(0xFFFF << (16 * ARG:2))
+IF LOCAL:0 <= 0
+	RETURN 1
+ENDIF
+UNIT_COMMANDER:(ARG:0):(ARG:1) |= (LOCAL:0 << (16 * ARG:2))
+RETURN 1
+
+;-------------------------------------------------
+;ARG:0势力のARG:1部队について、ARG:2番のキャラを空いてるとこに设定する关数
+;设定できたらその位置が、できなければ-1が戻る
+;※ARG:3 …… 0=ARG:2をキャラ番号で设定  0以外=IDで设定
+;-------------------------------------------------
+@SET_UNIT_COMMANDER_ANYWHERE(ARG:0, ARG:1, ARG:2, ARG:3 = 0)
+SIF !INRANGE_COUNTRY(ARG:0) || !INRANGE_UNIT(ARG:1)
+	RETURN 0
+FOR LOCAL, 0, 3
+	IF GET_UNIT_COMMANDER(ARG:0, ARG:1, LOCAL) == -1
+		CALL SET_UNIT_COMMANDER(ARG:0, ARG:1, LOCAL, ARG:2, ARG:3)
+		RETURN LOCAL
+	ENDIF
+NEXT
+RETURN -1
+
+;-------------------------------------------------
+;ARG:0势力のARG:1部队について、ARG:2番目の将をクリアし、それ以降の将を念のため诘める关数
+;-------------------------------------------------
+@CLEAR_UNIT_COMMANDER(ARG:0, ARG:1, ARG:2)
+#DIM REM_UNIT_COMMANDER
+SIF !INRANGE_COUNTRY(ARG:0) || !INRANGE_UNIT(ARG:1) || !INRANGE_UNIT_COMMANDER(ARG:2)
+	RETURN 0
+
+;クリア
+CALL SET_UNIT_COMMANDER(ARG:0, ARG:1, ARG:2, -1)
+SELECTCASE ARG:2
+	CASE MAX_UNIT_COMMANDER - 1
+		;もともと最后尾なので何もしなくてよし
+	CASEELSE
+		;现在の将を记忆
+		REM_UNIT_COMMANDER = UNIT_COMMANDER:(ARG:0):(ARG:1)
+		;いったん全部削除してから一人ずつ突っ込み直す
+		UNIT_COMMANDER:(ARG:0):(ARG:1) = 0
+		FOR LOCAL,0, MAX_UNIT_COMMANDER
+			IF LOCAL < ARG:2
+				UNIT_COMMANDER:(ARG:0):(ARG:1) |= (REM_UNIT_COMMANDER & 0xFFFF << 16 * LOCAL)
+			ELSEIF LOCAL > ARG:2
+				UNIT_COMMANDER:(ARG:0):(ARG:1) |= (REM_UNIT_COMMANDER & 0xFFFF << 16 * LOCAL) >> 16
+			ENDIF
+		NEXT
+ENDSELECT
+
+;-------------------------------------------------
+;ARG:0势力のARG:1部队について、ARG:2のキャラがいればクリアし、それ以降の将を念のため诘める关数
+;-------------------------------------------------
+@CLEAR_UNIT_COMMANDER_FIND(ARG:0, ARG:1, ARG:2)
+#DIM REM_UNIT_COMMANDER
+SIF !INRANGE_COUNTRY(ARG:0) || !INRANGE_UNIT(ARG:1)
+	RETURN 0
+FOR LOCAL, 0, CHARANUM
+	IF GET_UNIT_COMMANDER(ARG:0, ARG:1, LOCAL) == ARG:2
+		CALL CLEAR_UNIT_COMMANDER(ARG:0, ARG:1, LOCAL)
+		RETURN LOCAL
+	ENDIF
+NEXT
+RETURN -1
+
+;-------------------------------------------------
+;ARG:0势力のARG:1部队を指挥する将の名前(NAME)を返す关数 ARGS:2=复数の将がいる场合に间を区切る文字
+;-------------------------------------------------
+@GET_UNIT_COMMANDER_NAME(ARG:0, ARG:1, ARGS:2 = "・")
+#FUNCTIONS
+LOCALS:0 =
+FOR LOCAL:0, 0, MAX_UNIT_COMMANDER
+	LOCAL:1 = GET_UNIT_COMMANDER(ARG:0, ARG:1, LOCAL:0)
+	IF LOCAL:1 >= 0
+		SIF LOCAL:0 >= 1
+			LOCALS:0 += @"%ARGS:2%"
+		LOCALS:0 += @"%SNAME(LOCAL:1)%"
+		IF CFLAG:(LOCAL:1):行动不能状态 == 行动不能_临月
+			LOCALS:0 += "(临)"
+		ELSEIF TALENT:(LOCAL:1):妊娠
+			LOCALS:0 += "(妊)"
+		ELSEIF CFLAG:(LOCAL:1):行动不能状态 == 行动不能_育儿
+			LOCALS:0 += "(育)"
+		ENDIF
+	ENDIF
+NEXT
+RETURNF LOCALS:0
+
+;-------------------------------------------------
+;ARG:0势力のARG:1部队を指挥する将の名前(CALLNAME)を返す关数 ARGS:2=复数の将がいる场合に间を区切る文字
+;-------------------------------------------------
+@GET_UNIT_COMMANDER_CALLNAME(ARG:0, ARG:1, ARGS:2 = "・")
+#FUNCTIONS
+LOCALS:0 =
+FOR LOCAL:0, 0, MAX_UNIT_COMMANDER
+	LOCAL:1 = GET_UNIT_COMMANDER(ARG:0, ARG:1, LOCAL:0)
+	IF LOCAL:1 >= 0
+		SIF LOCAL:0 >= 1
+			LOCALS:0 += @"%ARGS:2%"
+		LOCALS:0 += @"%ANAME(LOCAL:1)%"
+	ENDIF
+NEXT
+RETURNF LOCALS:0
+
+;-------------------------------------------------
+;ARG:0番の势力のARG:1番部队について、士官数を返す关数
+;-------------------------------------------------
+@GET_UNIT_COMMANDER_NUM(ARG:0, ARG:1)
+#FUNCTION
+VARSET LOCAL
+FOR LOCAL:0, 0, MAX_UNIT_COMMANDER
+	LOCAL:1 = GET_UNIT_COMMANDER(ARG:0, ARG:1, LOCAL:0)
+	SIF LOCAL:1 >= 0
+		LOCAL:2 ++
+NEXT
+RETURNF LOCAL:2
+
+
+;-------------------------------------------------
+;ARG:0势力のARG:1部队の情报をPRINTする关数
+;ARG:2が真なら??を表示
+;-------------------------------------------------
+@PRINT_UNIT_INFO(ARG:0, ARG:1, ARG:2 = 0, ARG:3 = 1)
+IF ARG:2
+	CALL COLOR_PRINT(@"?? %"????军", 10, LEFT% ★:%"??", 4, LEFT% 兵:%"????", 6, LEFT%攻:%"????", 5, LEFT%防:%"????", 5, LEFT%知:%"????", 5, LEFT%", カラー_选择不可)
+	RETURN
+ENDIF
+LOCAL:1 = GET_COUNTRY_BOSS(ARG:0)
+LOCALS:1 = %SNAME(LOCAL:1)%
+LOCALS:2 = %GET_UNIT_COMMANDER_NAME(ARG:0, ARG:1, " ")%
+;あんまり长いなら半角に
+SIF STRLENS(LOCALS:2) >= 25
+	LOCALS:2 = %TOHALF(LOCALS:2)%
+SETCOLOR COUNTRY_COLOR:(ARG:0)
+;部队能力の用意
+CALL GET_UNIT_COMMANDER_ALL(ARG:0, ARG:1)
+CALL SET_BATTLE_MIRROR_VAL(0, RESULT, RESULT:1, RESULT:2)
+PRINTFORM %LOCALS:1, MAX_CHARANAME_LENGTH / 2, LEFT%军:
+IF ARG:3
+	SELECTCASE CHECK_COUNTRY_RELATION_F(CFLAG:MASTER:所属, ARG:0)
+		CASE 0
+			IF IS_COUNTRY(CFLAG:MASTER:所属)
+				SETCOLOR カラー_警告
+				PRINT 敌
+			ELSE
+				PRINT
+			ENDIF
+		CASE 1
+			SETCOLOR カラー_停战
+			PRINT 停
+		CASE 2
+			SETCOLOR カラー_包围网
+			PRINT 连
+		CASE 3
+			SETCOLOR カラー_同盟
+			PRINT 同
+		CASE 4
+			SETCOLOR カラー_永久同盟
+			PRINT 永
+		CASE 5
+			SETCOLOR カラー_シアン
+			PRINT 自
+		CASE 6 TO 9
+			SETCOLOR カラー_シアン
+			PRINTFORM %关系单字(CFLAG:MASTER:所属, ARG:0)%
+	ENDSELECT
+	SETCOLOR COUNTRY_COLOR:(ARG:0)
+	PRINT
+ENDIF
+PRINTFORM  %LOCALS:2, 25, LEFT%
+PRINTFORM ★:{SUM_UNIT_STARS(ARG:0, ARG:1), 4, LEFT}
+PRINTFORM 兵:{UNIT_SOLDIER:(ARG:0):(ARG:1), 6, LEFT}
+PRINTFORM 攻:
+CALL PRINT_ALPHABET_RANK(ランク_部队, ATTACK_LEVEL(0, 0))
+SETCOLOR COUNTRY_COLOR:(ARG:0)
+PRINTFORM   防:
+CALL PRINT_ALPHABET_RANK(ランク_部队, DEFENSE_LEVEL(0, 0))
+SETCOLOR COUNTRY_COLOR:(ARG:0)
+PRINTFORM   知:
+CALL PRINT_ALPHABET_RANK(ランク_部队, INTELLIGENCE_LEVEL(0, 0))
+SETCOLOR COUNTRY_COLOR:(ARG:0)
+PRINTFORM   妖:
+CALL PRINT_ALPHABET_RANK(ランク_部队, MAGIC_LEVEL(0, 0))
+SETCOLOR COUNTRY_COLOR:(ARG:0)
+PRINTFORM   疲:
+PRINTFORM {UNIT_TIRED_COUNT:(ARG:0):(ARG:1), 2, LEFT}
+RESETCOLOR
+
+;-------------------------------------------------
+;都市ARG:0の情报をPRINTする关数
+;-------------------------------------------------
+@PRINT_CITY_INFO(ARG:0, ARG:1 = 1)
+LOCAL:1 = CITY_OWNER:(ARG:0)
+LOCAL:2 = GET_COUNTRY_BOSS(LOCAL:1)
+LOCALS:1 = %(LOCAL:2 != -1 ? SNAME(LOCAL:2) # "无所属")%
+LOCALS:2 = %GET_CITY_COMMANDER_NAME(ARG:0, " ")%
+;あんまり长いなら半角に
+SIF STRLENS(LOCALS:2) >= 25
+	LOCALS:2 = %TOHALF(LOCALS:2)%
+SETCOLOR COUNTRY_COLOR:(LOCAL:1)
+
+;部队能力の用意
+CALL GET_CITY_COMMANDER_ALL(ARG:0)
+CALL SET_BATTLE_MIRROR_VAL(0, RESULT, RESULT:1)
+PRINTFORM %LOCALS:1, MAX_CHARANAME_LENGTH / 2, LEFT%军:
+IF ARG:1
+	SELECTCASE CHECK_COUNTRY_RELATION_F(CFLAG:MASTER:所属, LOCAL:1)
+		CASE 0
+			IF IS_COUNTRY(CFLAG:MASTER:所属)
+				SETCOLOR カラー_警告
+				PRINT 敌
+			ELSE
+				PRINT
+			ENDIF
+		CASE 1
+			SETCOLOR カラー_停战
+			PRINT 停
+		CASE 2
+			SETCOLOR カラー_包围网
+			PRINT 连
+		CASE 3
+			SETCOLOR カラー_同盟
+			PRINT 同
+		CASE 4
+			SETCOLOR カラー_永久同盟
+			PRINT 永
+		CASE 5
+			SETCOLOR カラー_シアン
+			PRINT 自
+		CASE 6 TO 9
+			SETCOLOR カラー_シアン
+			PRINTFORM %关系单字(CFLAG:MASTER:所属, LOCAL:1)%
+	ENDSELECT
+	SETCOLOR COUNTRY_COLOR:(LOCAL:1)
+	PRINT
+ENDIF
+PRINTFORM  %LOCALS:2, 25, LEFT%
+PRINTFORM ★:{SUM_CITY_STARS(ARG:0), 4, LEFT}
+PRINTFORM 兵:{CITY_SOLDIER:(ARG:0), 6, LEFT}
+PRINTFORM 攻:
+CALL PRINT_ALPHABET_RANK(ランク_部队, ATTACK_LEVEL(0, ARG:0))
+SETCOLOR COUNTRY_COLOR:(LOCAL:1)
+PRINTFORM   防:
+CALL PRINT_ALPHABET_RANK(ランク_部队, DEFENSE_LEVEL(0, ARG:0))
+SETCOLOR COUNTRY_COLOR:(LOCAL:1)
+PRINTFORM   知:
+CALL PRINT_ALPHABET_RANK(ランク_部队, INTELLIGENCE_LEVEL(0, ARG:0))
+SETCOLOR COUNTRY_COLOR:(LOCAL:1)
+PRINTFORM   妖:
+CALL PRINT_ALPHABET_RANK(ランク_部队, MAGIC_LEVEL(0, ARG:0))
+RESETCOLOR
+
+;-------------------------------------------------
+;ARG:0势力のARG:1部队の星の数を返す关数
+;-------------------------------------------------
+@SUM_UNIT_STARS(ARG:0, ARG:1)
+#FUNCTION
+LOCAL:2 = 0
+FOR LOCAL:0, 0, MAX_UNIT_COMMANDER
+	LOCAL:1 =GET_UNIT_COMMANDER(ARG:0, ARG:1, LOCAL:0)
+	SIF LOCAL:1 >= 0
+		LOCAL:2 += TMP_CHARA_STARS:(LOCAL:1)
+NEXT
+RETURNF LOCAL:2
+
+;-------------------------------------------------
+;都市ARG:0の星の数を返す关数
+;-------------------------------------------------
+@SUM_CITY_STARS(ARG:0)
+#FUNCTION
+LOCAL:2 = 0
+FOR LOCAL:0, 0, MAX_CITY_COMMANDER
+	LOCAL:1 = GET_CITY_COMMANDER(ARG:0, LOCAL:0)
+	SIF LOCAL:1 >= 0
+		LOCAL:2 += TMP_CHARA_STARS:(LOCAL:1)
+NEXT
+RETURNF LOCAL:2
+
+;-------------------------------------------------
+;都市ARG:0の防卫部队を指挥する将の名前(NAME)を返す关数 ARGS:1=复数の将がいる场合に间を区切る文字
+;-------------------------------------------------
+@GET_CITY_COMMANDER_NAME(ARG:0, ARGS:1 = "・")
+#FUNCTIONS
+LOCALS:0 =
+FOR LOCAL:0, 0, MAX_CITY_COMMANDER
+	LOCAL:1 = GET_CITY_COMMANDER(ARG:0, LOCAL:0)
+	IF LOCAL:1 >= 0
+		SIF LOCAL:0 >= 1
+			LOCALS:0 += @"%ARGS:1%"
+		LOCALS:0 += @"%SNAME(LOCAL:1)%"
+		IF CFLAG:(LOCAL:1):行动不能状态 == 行动不能_临月
+			LOCALS:0 += "(临)"
+		ELSEIF TALENT:(LOCAL:1):妊娠
+			LOCALS:0 += "(妊)"
+		ELSEIF CFLAG:(LOCAL:1):行动不能状态 == 行动不能_育儿
+			LOCALS:0 += "(育)"
+		ENDIF
+	ENDIF
+NEXT
+RETURNF LOCALS:0
+
+;-------------------------------------------------
+;都市ARG:0の防卫部队を指挥する将の名前(CALLNAME)を返す关数 ARGS:1=复数の将がいる场合に间を区切る文字
+;-------------------------------------------------
+@GET_CITY_COMMANDER_CALLNAME(ARG:0, ARGS:1 = "・")
+#FUNCTIONS
+LOCALS:0 =
+FOR LOCAL:0, 0, MAX_CITY_COMMANDER
+	LOCAL:1 = GET_CITY_COMMANDER(ARG:0, LOCAL:0)
+	IF LOCAL:1 >= 0
+		SIF LOCAL:0 >= 1
+			LOCALS:0 += @"%ARGS:1%"
+		LOCALS:0 += @"%ANAME(LOCAL:1)%"
+	ENDIF
+NEXT
+RETURNF LOCALS:0
+
+;-------------------------------------------------
+;都市ARG:0の经济值をARG:1だけ操作する　变数に格纳されている生の值（表示值の100倍）を渡すこと
+;-------------------------------------------------
+@MODIFY_CITY_ECONOMY(ARG:0, ARG:1, ARG:2 = 1)
+
+IF CITY_ECONOMY:(ARG:0) + ARG:1 > CITY_ECONOMY_LIMIT:(ARG:0)
+	CITY_ECONOMY_LIMIT:(ARG:0) += (CITY_ECONOMY:(ARG:0) + ARG:1 - CITY_ECONOMY_LIMIT:(ARG:0)) / 2
+	CITY_ECONOMY:(ARG:0) = CITY_ECONOMY_LIMIT:(ARG:0)
+ELSE
+	CITY_ECONOMY:(ARG:0) = MAX(CITY_ECONOMY:(ARG:0) + ARG:1, 1)
+ENDIF
+
+IF ARG:2
+	IF ARG:1 > 0
+		CALL COLOR_PRINTL(@"%CITY_NAME:(ARG:0)%的经济规模上升{ARG:1 / 100}、变为{CITY_ECONOMY:(ARG:0) / 100}", カラー_注意)
+	ELSE
+		CALL COLOR_PRINTL(@"%CITY_NAME:(ARG:0)%的经济规模减少{ARG:1 * -1 / 100}、、变为{CITY_ECONOMY:(ARG:0) / 100}", カラー_警告)
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;空いている势力番号の中で最も若い番号を返す关数
+;-------------------------------------------------
+@GET_NEW_COUNTRY
+#FUNCTION
+;本体已迁 COUNTRY_ENTITY_LIFECYCLE.ERB 的 COUNTRY_ALLOC_ID，此处只留转发
+RETURNF COUNTRY_ALLOC_ID()
+
+;-------------------------------------------------
+;IDがARG:0の人物を君主とする势力の番号を返す关数
+;-------------------------------------------------
+@GET_COUNTRY_FROM_BOSS_ID(ARG:0)
+#FUNCTION
+IF ARG:0 >= 1
+	FOR LOCAL:0, 1, MAX_COUNTRY
+		SIF COUNTRY_BOSS:(LOCAL:0) == ARG:0
+			RETURNF LOCAL:0
+	NEXT
+ENDIF
+RETURNF -1
+
+;-------------------------------------------------
+;NAMEがARGS:0の人物を君主とする势力の番号を返す关数
+;-------------------------------------------------
+@GET_COUNTRY_FROM_BOSS_NAME(ARGS:0)
+#FUNCTION
+FOR LOCAL:0, 1, MAX_COUNTRY
+	IF COUNTRY_BOSS:(LOCAL:0) >= 1
+		LOCAL:1 = ID_TO_CHARA(COUNTRY_BOSS:(LOCAL:0))
+		SIF LOCAL:1 >= 0 && CSTR:(LOCAL:1):99 == ARGS:0
+			RETURNF LOCAL:0
+	ENDIF
+NEXT
+RETURNF -1
+
+;-------------------------------------------------
+;COUNTRY_EVENT_ID が ARG:0 の值を持つ势力の番号を返す关数
+;-------------------------------------------------
+@GET_COUNTRY_FROM_ID(ARG:0)
+#FUNCTION
+IF ARG:0 != 0
+	FOR LOCAL:0, 1, MAX_COUNTRY
+		SIF COUNTRY_EVENT_ID:(LOCAL:0) == ARG:0
+			RETURNF LOCAL:0
+	NEXT
+ENDIF
+RETURNF -1
+
+;-------------------------------------------------
+;渡された势力にAIタイプを设定する
+;-------------------------------------------------
+@SET_COUNTRY_AI_TYPE(势力)
+#DIM 势力
+#DIM 君主
+#DIM 能力, 4
+#DIM ソート, 4
+君主 = GET_COUNTRY_BOSS(势力)
+
+能力:0 = ABL:君主:武斗
+能力:1 = ABL:君主:防卫
+能力:2 = ABL:君主:知略
+能力:3 = ABL:君主:政治
+
+
+;最高值を求めるだけならFINDELEMENT(MAXARRAY)で十分なんだが
+ARRAYCOPY "能力", "ソート"
+ARRAYSORT ソート, BACK
+
+;知略政治が两方60以上でワンツーフィニッシュしてるなら外交か内政
+IF GROUPMATCH(ソート:0, ABL:君主:知略, ABL:君主:政治) && GROUPMATCH(ソート:1, ABL:君主:知略, ABL:君主:政治) && ソート:1 > 60
+	IF ABL:君主:知略 > ABL:君主:政治
+		COUNTRY_AI_TYPE:势力 = AI_外交
+	ELSE
+		COUNTRY_AI_TYPE:势力 = AI_内政
+	ENDIF
+ELSEIF ソート:0 == ABL:君主:武斗 && ABL:君主:武斗 > ABL:君主:知略 + 30
+	COUNTRY_AI_TYPE:势力 = AI_蛮行
+;1位と2位のあいだの差が小さければ通常
+ELSEIF ソート:0 < ソート:1 + 5
+	COUNTRY_AI_TYPE:势力 = AI_通常
+;武斗が一番高い场合は好战。ただし防卫が2位のとき、10以上差が无ければ防卫になる
+ELSEIF ソート:0 == ABL:君主:武斗
+	IF ソート:1 == ABL:君主:防卫 && ソート:0 < ソート:1 + 10
+		COUNTRY_AI_TYPE:势力 = AI_防卫
+	ELSE
+		COUNTRY_AI_TYPE:势力 = AI_好战
+	ENDIF
+;あとは最大能力を参照
+ELSEIF ソート:0 == ABL:君主:防卫
+	COUNTRY_AI_TYPE:势力 = AI_防卫
+ELSEIF ソート:0 == ABL:君主:知略
+	COUNTRY_AI_TYPE:势力 = AI_外交
+ELSEIF ソート:0 == ABL:君主:政治
+	COUNTRY_AI_TYPE:势力 = AI_内政
+ELSE
+	COUNTRY_AI_TYPE:势力 = AI_通常
+ENDIF
+
+;-------------------------------------------------
+;渡されたAIタイプを文字列にする
+;-------------------------------------------------
+@TOSTR_AI_TYPE(ARG:0)
+#FUNCTIONS
+SELECTCASE ARG:0
+	CASE AI_通常
+		RETURNF "通常"
+	CASE AI_好战
+		RETURNF "好战"
+	CASE AI_防卫
+		RETURNF "防卫"
+	CASE AI_外交
+		RETURNF "外交"
+	CASE AI_内政
+		RETURNF "内政"
+	CASE AI_蛮行
+		RETURNF "蛮行"
+	CASEELSE
+		RETURNF "不明"
+ENDSELECT
+
+RETURNF "通常"
+
+;-------------------------------------------------
+;ARG:0番の势力の政策を文字列として返す关数
+;-------------------------------------------------
+@TOSTR_POLICY(ARG:0)
+#FUNCTIONS
+SIF !INRANGE_COUNTRY(ARG:0)
+	CALLF ERROR(@"{ARG:0}は势力としてあり得る范围を超えています")
+SELECTCASE COUNTRY_POLICY:(ARG:0)
+	CASE 政策_经济
+		RETURNF "经济(经济成长×1.5)"
+	CASE 政策_征兵
+		RETURNF "征兵(兵力恢复×1.5)"
+	CASE 政策_防卫
+		RETURNF "防卫(防卫倍率×1.2)"
+ENDSELECT
+RETURNF ""
+
+;-------------------------------------------------
+;ARG:0番のキャラが将としての仕事を行える状态なら1を、そうでないなら0を返す关数
+;条件:捕虏でない、临月・育儿中でない、部队・都市いずれの将にも设定されていない
+;こちらに条件を追加した场合は、TMP_CREATE_IS_FREE_MAPにも追加すること
+;-------------------------------------------------
+@IS_FREE(ARG:0)
+#FUNCTION
+
+SIF COOLTIME:(ARG:0):0
+	RETURNF 0
+
+;CFLAGのチェック
+SIF CFLAG:(ARG:0):捕虏先 || CFLAG:(ARG:0):特殊状态 ||  CFLAG:(ARG:0):行动不能状态 == 行动不能_子供
+	RETURNF 0
+
+;Kの追加要素に合わせて条件を增やす
+;素质チェック
+SIF TALENT:(ARG:0):触手妊娠 || TALENT:(ARG:0):Ａ触手妊娠 || TALENT:(ARG:0):Ｕ触手妊娠 || IS_ANIMAL(ARG:0)
+	RETURNF 0
+
+LOCAL:2 = CFLAG:(ARG:0):所属
+FOR LOCAL:0, 0, MAX_CITY
+	IF CITY_OWNER:(LOCAL:0) == LOCAL:2
+		FOR LOCAL:1, 0, 2
+			SIF GET_CITY_COMMANDER(LOCAL:0, LOCAL:1) == ARG:0
+				RETURNF 0
+		NEXT
+	ENDIF
+NEXT
+FOR LOCAL:0, 0, MAX_UNIT
+	IF UNIT_SOLDIER:(LOCAL:2):(LOCAL:0) > 0
+		FOR LOCAL:1, 0, 3
+			SIF GET_UNIT_COMMANDER(LOCAL:2, LOCAL:0, LOCAL:1) == ARG:0
+				RETURNF 0
+		NEXT
+	ENDIF
+NEXT
+RETURNF 1
+
+;-------------------------------------------------
+;ARG:0番のキャラが部队に入っている场合、强制的に队から外す关数
+;解除を行った场合1が返る
+;-------------------------------------------------
+@FORCE_FREE(ARG:0)
+SIF CFLAG:(ARG:0):所属 == 0
+	RETURN 0
+
+;防卫部队について判定
+FOR LOCAL:0, 0, MAX_CITY
+	IF CITY_COMMANDER:(LOCAL:0) != 0
+		FOR LOCAL:1, 0, MAX_CITY_COMMANDER
+			IF GET_CITY_COMMANDER(LOCAL:0, LOCAL:1) == ARG:0
+				CALL CLEAR_CITY_COMMANDER(LOCAL:0, LOCAL:1)
+				GOTO SUCCESS
+			ENDIF
+		NEXT
+	ENDIF
+NEXT
+
+;游击部队について判定
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF IS_COUNTRY(LOCAL:0)
+	FOR LOCAL:1, 0, MAX_UNIT
+		IF UNIT_COMMANDER:(LOCAL:0):(LOCAL:1) != 0
+				FOR LOCAL:2, 0, 3
+					IF GET_UNIT_COMMANDER(LOCAL:0, LOCAL:1, LOCAL:2) == ARG:0
+						CALL CLEAR_UNIT_COMMANDER(LOCAL:0, LOCAL:1, LOCAL:2)
+						GOTO SUCCESS
+					ENDIF
+				NEXT
+			ENDIF
+		NEXT
+	ENDIF
+NEXT
+RETURN 0
+$SUCCESS
+RETURN 1
+
+;-------------------------------------------------
+;都市间を移动するルートがあるかどうかを判定する关数(引数は都市番号)
+;戻り值 0=なし 1=あり 2=あり(中继地点を经由)
+;-------------------------------------------------
+@IS_ROUTE(ARG:0, ARG:1)
+#FUNCTION
+IF ARG:0 == ARG:1 || !INRANGE(ARG:0 , 1 , MAX_CITY) || !INRANGE(ARG:1 , 1 , MAX_CITY)
+	RETURNF 0
+ENDIF
+
+;直通ルートの探索
+;路线槽位扫描按维度自适应:硬编码 10 装不下 12 条连接的剧本,会越界丢路
+FOR LOCAL:0, 0, VARSIZE("CITY_ROUTE", 1)
+	SIF CITY_ROUTE:(ARG:0):(LOCAL:0) == ARG:1
+		RETURNF 1
+NEXT
+
+SIF GET_RELAYPOINT(ARG:0, ARG:1) >= 0
+	RETURNF 2
+
+RETURNF 0
+
+;-------------------------------------------------
+;都市间を系ぐ中继地点があれば、その番号を返す关数(引数は都市番号)
+;中继地点がない场合-1を返す
+;-------------------------------------------------
+@GET_RELAYPOINT(ARG:0, ARG:1)
+#FUNCTION
+IF ARG:0 == ARG:1 || !INRANGE(ARG:0 , 1 , MAX_CITY) || !INRANGE(ARG:1 , 1 , MAX_CITY)
+	RETURNF -1
+ENDIF
+
+;共通する中继地点を探索する
+;路线槽位扫描按维度自适应:硬编码 10 装不下 12 条连接的剧本,会越界丢路
+FOR LOCAL:0, 0, VARSIZE("CITY_ROUTE", 1)
+	IF CITY_TYPE:(CITY_ROUTE:(ARG:0):(LOCAL:0)) == 1
+		FOR LOCAL:1, 0, VARSIZE("CITY_ROUTE", 1)
+			SIF CITY_ROUTE:(ARG:1):(LOCAL:1) == CITY_ROUTE:(ARG:0):(LOCAL:0)
+				RETURNF CITY_ROUTE:(ARG:0):(LOCAL:0)
+		NEXT
+	ENDIF
+NEXT
+
+RETURNF -1
+
+
+;--------------------------------------------------------
+;ARG:0番の都市のリスクをチェック
+; 6 现在敌部队が存在する
+; 5 邻接する中继地に敌部队を确认
+; 4 邻国が敌对（中继地なし）
+; 3 その他
+; 2 邻国は停战ないし同盟中だが、邻国と同盟している国が殴ってくる可能性がある
+; 1 邻国は停战ないし同盟中だが、邻国と同盟している国が殴ってくる可能性がない
+; 0 安全
+;
+; TODO:邻国が停战以上の关系であるが、その同盟国が攻め込んでくる关系
+;--------------------------------------------------------
+@GET_CITY_RISK(ARG:0)
+#FUNCTION
+#DIM RET
+#DIM OWNER1
+#DIM OWNER2
+RET = 0
+
+SIF !INRANGE(ARG:0 , 1 , MAX_CITY)
+	RETURNF 0
+
+OWNER1 = CITY_OWNER:(ARG:0)
+
+;敌部队がいるなら问答无用でリスク6
+SIF IS_STAY_ENEMY_UNIT(ARG:0, OWNER1, 1) == 1
+	RETURNF 6
+
+RET = 0
+
+; 邻接都市を走查
+;路线槽位扫描按维度自适应:硬编码 10 装不下 12 条连接的剧本,会越界丢路
+FOR LOCAL:0, 0, VARSIZE("CITY_ROUTE", 1)
+	LOCAL:5 = CITY_ROUTE:(ARG:0):(LOCAL:0)
+
+	SIF LOCAL:5 == -1
+		BREAK
+
+	; 敌部队がいれば危险度5
+	IF IS_STAY_ENEMY_UNIT(LOCAL:5, OWNER1, 1) == 1
+		RETURNF 5
+	ENDIF
+
+	IF CITY_TYPE:(LOCAL:5) == 0
+	; 都市の场合
+		OWNER2 = CITY_OWNER:(LOCAL:5)
+		SELECTCASE GET_RELATION(OWNER1, OWNER2)
+			;邻接する都市が敌国所有である
+			CASE 0
+				SIF  IS_COUNTRY(OWNER2)
+					RETURNF 4
+			;邻接する都市が敌国所有でも自国所有でもない
+			CASE IS != 5
+				FOR LOCAL:1, 0, MAX_COUNTRY
+					;邻接都市の所有国と同盟していて、かつ自国と同盟していない国があるなら、殴ってきうるので危险度２とする
+					SIF IS_COUNTRY(LOCAL:1) && !GROUPMATCH(LOCAL:1, OWNER1, OWNER2) && GROUPMATCH(GET_RELATION(OWNER2, LOCAL:1), 3, 4)　&& GET_RELATION(OWNER1, LOCAL:1) == 0
+						RETURNF 2
+				NEXT
+				;(ほぼありえないが)もしなければ、危险度１とする
+				RETURNF 1
+		ENDSELECT
+	ELSE
+	; 中继地の场合
+		; そうでなければ邻の都市をチェック
+		FOR LOCAL:1, 0, VARSIZE("CITY_ROUTE", 1)
+			LOCAL:6 = CITY_ROUTE:(LOCAL:5):(LOCAL:1)
+
+			SIF LOCAL:6 == -1
+				BREAK
+
+			OWNER2 = CITY_OWNER:(LOCAL:6)
+
+			; 都市の场合
+			IF CITY_TYPE:(LOCAL:6) == 0
+				; 敌なら危险度3以上
+				SIF GET_RELATION(OWNER1, OWNER2) == 0 && IS_COUNTRY(OWNER2)
+					RET = MAX(RET, 3)
+				;自国なら0
+				SIF GET_RELATION(OWNER1, OWNER2) == 5
+					RET = MAX(RET, 0)
+				;その都市の所有国と同盟していて、かつ自国と同盟していない国があるなら、殴ってきうるので危险度1とする
+					SIF IS_COUNTRY(LOCAL:1) && !GROUPMATCH(LOCAL:1, OWNER1, OWNER2) && GROUPMATCH(GET_RELATION(OWNER2, LOCAL:1), 3, 4)　&& GET_RELATION(OWNER1, LOCAL:1) == 0
+					RET = MAX(RET, 1)
+			ENDIF
+		NEXT
+	ENDIF
+NEXT
+
+RETURNF RET
+
+;--------------------------------------------------------
+;ARG:0番の都市がARG:1の国から侵略できるかチェック
+;--------------------------------------------------------
+@IS_INVADABLE(ARG:0, ARG:1)
+#FUNCTION
+SIF !INRANGE(ARG:0 , 1 , MAX_CITY)
+	RETURNF 0
+
+; 支配国と敌对してないとだめ
+SIF !(CITY_OWNER:(ARG:0) == 0 || CHECK_COUNTRY_RELATION_F(CITY_OWNER:(ARG:0),   ARG:1) <= 0)
+	RETURNF 0
+
+; 邻接都市を走查
+;路线槽位扫描按维度自适应:硬编码 10 装不下 12 条连接的剧本,会越界丢路
+FOR LOCAL:0, 0, VARSIZE("CITY_ROUTE", 1)
+	LOCAL:5 = CITY_ROUTE:(ARG:0):(LOCAL:0)
+
+	SIF LOCAL:5 == 0
+		BREAK
+
+	IF CITY_TYPE:(LOCAL:5) == 0
+	; 都市の场合は通行可能であれば1
+		SIF IS_PASSABLE(LOCAL:5, ARG:1)
+			RETURNF 1
+	ELSE
+	; 中继地ならもう1段掘り下げ
+		FOR LOCAL:1, 0, VARSIZE("CITY_ROUTE", 1)
+			LOCAL:6 = CITY_ROUTE:(LOCAL:5):(LOCAL:1)
+
+			SIF LOCAL:6 == -1
+				BREAK
+
+			; 都市かつ通行可能であれば1
+			SIF CITY_TYPE:(LOCAL:6) == 0 && IS_PASSABLE(LOCAL:6, ARG:1)
+				RETURNF 1
+		NEXT
+	ENDIF
+NEXT
+
+RETURNF 0
+
+;--------------------------------------------------------
+;军事通行权 统一判定（唯一规则点，纯比较零扫描）
+;关系值方向 = CHECK_COUNTRY_RELATION_F(城owner, 通行国) 语义
+;档位 CONFIG:315: 0经典(关系>=2,原版)｜1宗主·从属(6-9双向)｜2仅宗主过从属(6)｜3禁止(仅自国5+中继地)
+;自国(5)恒可通行；敌城进攻(0)/停战(1)/中继地 各调用点语境处理原样保留
+;--------------------------------------------------------
+@TMP_IS_PASSAGE_ALLOWED_F(关系值, 城主 = -1, 通行国 = -1)
+#FUNCTION
+#DIM 关系值
+#DIM 城主
+#DIM 通行国
+;单附庸通行权：COUNTRY_PASSAGE:(宗主):(附庸) 1=允许 / 2=拒绝（0=未设走全局档）
+;城主=宗主、通行国=附庸时覆盖全局档；其余关系保持原样
+IF 城主 > 0 && 通行国 > 0 && IS_COUNTRY(城主) && IS_COUNTRY(通行国)
+	IF SOVEREIGN:(通行国) == 城主
+		IF COUNTRY_PASSAGE:(城主):(通行国) == 1
+			RETURNF 1
+		ELSEIF COUNTRY_PASSAGE:(城主):(通行国) == 2
+			RETURNF 0
+		ENDIF
+	ENDIF
+ENDIF
+;自国(5)恒可通行(档1/2/3 会挡掉数值5, 必须先放行)
+	SIF 关系值 == 5
+	RETURNF 1
+SELECTCASE CONFIG:315
+	CASE 0
+		RETURNF 关系值 >= 2
+	CASE 1
+		;从属两边都放行（6 = 城owner是宗主，7 = 城owner是附庸）
+		RETURNF GROUPMATCH(关系值, 6, 7)
+	CASE 2
+		;仅宗主部队能过附庸的城：城owner(附庸)看通行国(宗主) = 7
+		RETURNF 关系值 == 7
+	CASEELSE
+		;档位3: 禁止(仅自国5, 中继地由调用点自理)
+		RETURNF 0
+ENDSELECT
+;所有路径均已RETURNF, 兜底防函数结尾无返回值
+RETURNF 0
+
+;--------------------------------------------------------
+;ARG:1の国がARG:0番の都市を通行可能かチェック
+;--------------------------------------------------------
+@IS_PASSABLE(ARG:0, ARG:1)
+#FUNCTION
+
+; 中继地でなく、支配国との关系を统一判定
+IF CITY_TYPE:(ARG:0) == 0 && TMP_IS_PASSAGE_ALLOWED_F(CHECK_COUNTRY_RELATION_F(CITY_OWNER:(ARG:0), ARG:1), CITY_OWNER:(ARG:0), ARG:1)
+	RETURNF 1
+ENDIF
+
+RETURNF 0
+
+;-------------------------------------------------
+;ARG:0番の都市が他国と邻接しているかどうかを判定する关数
+;-------------------------------------------------
+@IS_NEIBORING_ENEMY(ARG:0)
+#FUNCTION
+SIF !INRANGE(ARG:0 , 1 , MAX_CITY)
+	RETURNF 0
+
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_TYPE:(LOCAL:0) == 0 && IS_ROUTE(ARG:0, LOCAL:0) && CITY_OWNER:(ARG:0) != CITY_OWNER:(LOCAL:0)
+		RETURNF 1
+NEXT
+RETURNF 0
+
+;-------------------------------------------------
+;ARG:0番の都市に存在する部队を取得する关数(最大5势力まで)
+;戻り值 0～4:势力番号
+;-------------------------------------------------
+@GET_STAY_UNIT(ARG:0)
+SIF !INRANGE(ARG:0 , 1 , MAX_CITY)
+	RETURN -1
+
+VARSET LOCAL, -1, 10, 15
+LOCAL:2 = 10
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF IS_COUNTRY(LOCAL:0)
+		FOR LOCAL:1, 0, MAX_UNIT
+			IF UNIT_SOLDIER:(LOCAL:0):(LOCAL:1) > 0 && UNIT_POSITION:(LOCAL:0):(LOCAL:1) == ARG:0
+				LOCAL:(LOCAL:2) = LOCAL:0
+				LOCAL:2 ++
+				BREAK
+			ENDIF
+		NEXT
+	ENDIF
+NEXT
+RETURN LOCAL:10, LOCAL:11, LOCAL:12, LOCAL:13, LOCAL:14
+
+
+;-------------------------------------------------
+;ARG:0番の都市に存在する他势力部队を取得する关数(最大5势力まで)
+;戻り值 0～4:势力番号
+;-------------------------------------------------
+@GET_STAY_ENEMY_UNIT(ARG:0)
+SIF !INRANGE(ARG:0 , 1 , MAX_CITY)
+	RETURN -1
+
+VARSET LOCAL, -1, 10, 15
+LOCAL:2 = 10
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF IS_COUNTRY(LOCAL:0) && LOCAL:0 != CITY_OWNER:(ARG:0) && (!IS_COUNTRY(CITY_OWNER:(ARG:0)) || CHECK_COUNTRY_RELATION_F(CITY_OWNER:(ARG:0), LOCAL:0) == 0)
+		FOR LOCAL:1, 0, MAX_UNIT
+			IF UNIT_SOLDIER:(LOCAL:0):(LOCAL:1) > 0 && UNIT_POSITION:(LOCAL:0):(LOCAL:1) == ARG:0
+				LOCAL:(LOCAL:2) = LOCAL:0
+				LOCAL:2 ++
+				BREAK
+			ENDIF
+		NEXT
+	ENDIF
+NEXT
+RETURN LOCAL:10, LOCAL:11, LOCAL:12, LOCAL:13, LOCAL:14
+
+;-------------------------------------------------
+;ARG:0番の都市に部队が存在するかどうかだけを单纯に返す关数
+;野盗がいる场合は２を返す
+;-------------------------------------------------
+@IS_STAY_UNIT(ARG:0)
+#FUNCTION
+SIF !INRANGE(ARG:0 , 1 , MAX_CITY)
+	RETURNF 0
+
+LOCAL:2 = 0
+LOCAL:3 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_野盗))
+FOR LOCAL:0, 1, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL:0)
+		CONTINUE
+	FOR LOCAL:1, 0, MAX_UNIT
+		SIF UNIT_SOLDIER:(LOCAL:0):(LOCAL:1) <= 0 || UNIT_POSITION:(LOCAL:0):(LOCAL:1) != ARG:0
+			CONTINUE
+		IF LOCAL:0 == LOCAL:3
+			LOCAL:2 = 2
+		ELSEIF LOCAL:2 == 0
+			LOCAL:2 = 1
+		ENDIF
+	NEXT
+NEXT
+RETURNF LOCAL:2
+
+;------------------------------------------------------------
+;ARG:0番の都市に敌对部队が存在するかどうかを返す关数
+;敌对国がいれば1 → 期限付き同盟以下がいれば2 → それ以外で0
+;ARG:2=1 で都市を持たない野盗は无视する
+;高速化テーブル使用
+;------------------------------------------------------------
+@IS_STAY_ENEMY_UNIT(ARG:0, ARG:1 = 0, ARG:2 = 0)
+#FUNCTION
+#DIM RET
+RET = 0
+LOCAL:20 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_野盗))
+
+SIF ARG:1 == 0
+	ARG:1 = CFLAG:MASTER:所属
+
+SIF !INRANGE(ARG:0 , 1 , MAX_CITY)
+	RETURNF 0
+
+FOR LOCAL:0, 1, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL:0)
+		CONTINUE
+	SIF GET_OWN_CITY(LOCAL:20) <= 0 && LOCAL:0 == LOCAL:20 && ARG:2
+		CONTINUE
+	LOCAL:2 = GET_RELATION(ARG:1, LOCAL:0)
+	FOR LOCAL:1, 0, MAX_UNIT
+		SIF UNIT_SOLDIER:(LOCAL:0):(LOCAL:1) <= 0 || UNIT_POSITION:(LOCAL:0):(LOCAL:1) != ARG:0
+			CONTINUE
+		SIF LOCAL:2 == 0
+			RETURNF 1
+		SIF LOCAL:2 < 4
+			RET = 2
+	NEXT
+NEXT
+
+RETURNF RET
+
+;-------------------------------------------------
+;ARG:0番の都市に自军の部队が存在するかどうかだけを单纯に返す关数
+;-------------------------------------------------
+@IS_STAY_MYUNIT(ARG:0)
+#FUNCTION
+SIF !INRANGE(ARG:0 , 1 , MAX_CITY)
+	RETURNF 0
+
+SIF !IS_COUNTRY(CFLAG:MASTER:所属)
+	RETURNF 0
+FOR LOCAL:1, 0, MAX_UNIT
+	IF UNIT_SOLDIER:(CFLAG:MASTER:所属):(LOCAL:1) > 0 && UNIT_POSITION:(CFLAG:MASTER:所属):(LOCAL:1) == ARG:0
+		RETURNF 1
+	ENDIF
+NEXT
+RETURNF 0
+
+
+;-------------------------------------------------
+;ARG:0番の都市がARG:1番の势力と邻接しているかどうかを判定する关数
+;邻接しているなら都市番号を、邻接していなければ 「-1」 を返す
+;-------------------------------------------------
+@IS_NEIGHBORING_COUNTRY(ARG:0, ARG:1)
+#FUNCTION
+SIF !INRANGE(ARG:0, 1, MAX_CITY) || !INRANGE(ARG:1, 1, MAX_COUNTRY) || !IS_COUNTRY(ARG:1)
+	RETURNF -1
+
+FOR LOCAL:0, 0, MAX_CITY
+	SIF IS_ROUTE(ARG:0, LOCAL:0) && CITY_OWNER:(LOCAL:0) == ARG:1
+		RETURNF LOCAL:0
+NEXT
+RETURNF -1
+
+;-------------------------------------------------
+;ARG:0番の势力カラーを变更する关数
+;ARG:1に1を设定すると「变更せずに戻る」が禁止される
+;-------------------------------------------------
+@CHANGE_COUNTRY_COLOR(ARG:0, ARG:1 = 0)
+#DIM FILTER
+#DIM COUNTRY_H, 100
+#DIM COUNTRY_S, 100
+#DIM COUNTRY_V, 100
+#DIM COUNTRY_S2, 100
+#DIM COUNTRY_V2, 100
+#DIM FIRST_LINE
+FILTER = 0
+
+LOCAL:9 = 0
+FOR LOCAL:0, 1, MAX_COUNTRY
+	IF IS_COUNTRY(LOCAL:0) && LOCAL:0 != ARG:0
+		COUNTRY_H:(LOCAL:9) = RGB_TO_H(COUNTRY_COLOR:(LOCAL:0))
+		COUNTRY_S:(LOCAL:9) = RGB_TO_S(COUNTRY_COLOR:(LOCAL:0))
+		COUNTRY_V:(LOCAL:9) = RGB_TO_V(COUNTRY_COLOR:(LOCAL:0))
+		COUNTRY_S2:(LOCAL:9) = POWER(COUNTRY_S:(LOCAL:9), 2)
+		COUNTRY_V2:(LOCAL:9) = POWER(COUNTRY_V:(LOCAL:9), 2)
+		LOCAL:9 ++
+	ENDIF
+NEXT
+
+REDRAW 0
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP
+
+FOR LOCAL:0, 0, 4
+	FOR LOCAL:1, 0, 4
+		LOCAL:3 = 24
+		FOR LOCAL:2, 0, LOCAL:3 + 1
+			IF LOCAL:2 == LOCAL:3
+				LOCAL:5 = 0
+				LOCAL:6 = 0
+				LOCAL:7 = 100 - (LOCAL:0 * 24 + LOCAL:1 * 6)
+			ELSE
+				LOCAL:5 = LOCAL:2 * 360 / LOCAL:3
+				LOCAL:6 = 90 - LOCAL:1 * 20
+				LOCAL:7 = 100 - LOCAL:0 * 20
+			ENDIF
+
+			LOCAL:13 = 0
+			IF FILTER >= 1
+				FOR LOCAL:4, 0, LOCAL:9
+					LOCAL:10 = COS_LIST:(ABS(LOCAL:5 - COUNTRY_H:(LOCAL:4)))
+					LOCAL:20 = POWER(LOCAL:6, 2)
+					LOCAL:21 = POWER(LOCAL:7, 2)
+					LOCAL:22 = COUNTRY_S2:(LOCAL:4)
+					LOCAL:23 = COUNTRY_V2:(LOCAL:4)
+					LOCAL:14 = (LOCAL:20 + 10000) * LOCAL:21
+					LOCAL:15 = (LOCAL:22 + 10000) * LOCAL:23
+					LOCAL:16 = 2 * LOCAL:7 * COUNTRY_V:(LOCAL:4) * (LOCAL:10 * LOCAL:6 * COUNTRY_S:(LOCAL:4) / 1000 + 10000)
+					IF LOCAL:14 + LOCAL:15 - LOCAL:16 < 10000000 * FILTER
+						LOCAL:13 = 1
+						BREAK
+					ENDIF
+				NEXT
+			ENDIF
+
+			IF LOCAL:13
+				SETCOLOR HSV_TO_RGB(LOCAL:5, LOCAL:6, LOCAL:7)
+				PRINTPLAIN □
+			ELSE
+				SETCOLOR HSV_TO_RGB(LOCAL:5, LOCAL:6, LOCAL:7)
+				PRINTBUTTON "■", 0x1000000 + (LOCAL:5 << 14) + (LOCAL:6 << 7) + LOCAL:7
+			ENDIF
+			PRINTPLAIN
+		NEXT
+		PRINTL
+	NEXT
+NEXT
+RESETCOLOR
+CALL SINGLE_DRAWLINE
+PRINTPLAIN 接近既存势力颜色的颜色除外
+PRINTBUTTON "[无]", 100
+PRINTBUTTON "[弱]", 101
+PRINTBUTTON "[强]", 102
+PRINTL
+
+PRINTBUTTON "[采色器]", 201
+PRINTL
+
+IF GET_COUNTRY_BOSS(ARG:0) != -1
+	PRINTBUTTON @"[从%姓名_显示(GET_COUNTRY_BOSS(ARG:0))%的发色那里取色]", 200
+	PRINTL
+ENDIF
+
+IF ARG:1 == 0
+	CALL SINGLE_DRAWLINE
+	PRINTL [0] 不变更
+ENDIF
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 0 && ARG:1 == 0
+	REDRAW 1
+	RETURN
+ELSEIF RESULT == 100 && FILTER != 0
+	FILTER = 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 101 && FILTER != 1
+	FILTER = 1
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 102 && FILTER != 2
+	FILTER = 2
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 200
+	COUNTRY_COLOR:(ARG:0) = 势力色_明度下限(CHARA_COUNTRY_COLOR(GET_COUNTRY_BOSS(ARG:0)))
+	CLEARLINE 1
+	REDRAW 1
+	RETURN
+ELSEIF RESULT == 201
+	CALL COLOR_PICKER(COUNTRY_COLOR:(ARG:0))
+	COUNTRY_COLOR:(ARG:0) = RESULT
+	CLEARLINE 1
+	REDRAW 1
+	RETURN
+ELSEIF RESULT >= 0x1000000 && RESULT < 0x2000000
+	LOCAL:40 = (RESULT >> 14) & 0x1FF
+	LOCAL:41 = (RESULT >> 7) & 0x7F
+	LOCAL:42 = RESULT & 0x7F
+	IF LOCAL:40 >= 0 && LOCAL:40 <= 359 && LOCAL:41 >= 0 && LOCAL:41 <= 100 && LOCAL:42 >= 0 && LOCAL:42 <= 100
+		LOCAL:0 = HSV_TO_RGB(LOCAL:40, LOCAL:41, LOCAL:42)
+		;★
+		;PRINTFORMW 势力色 = {LOCAL:0}
+		COUNTRY_COLOR:(ARG:0) = LOCAL:0
+		CLEARLINE 1
+		REDRAW 1
+		RETURN
+	ENDIF
+ENDIF
+CLEARLINE 1
+GOTO INPUT_LOOP
+
+;-------------------------------------------------
+;能力值ARGS:0が现在值のときの实际の影响力を返す关数  对象は对象のキャラ番号
+;-------------------------------------------------
+@ABL_POWER(现在值, 对象 = -1, 能力 = -1)
+#FUNCTION
+#DIM 现在值
+#DIM 对象
+#DIM 能力
+#DIM 能力值键
+#DIM 百分比键
+#DIM ランク补正外值
+#DIM ランクC补正对象值
+#DIM ランクB补正对象值
+#DIM ランクA补正对象值
+#DIM ランクS补正对象值
+#DIM 好感度补正利用值
+#DIM 基础值
+#DIM 补正值
+#DIM 补正上限
+#DIM 返却值
+
+;角色统一加成:先算能力级数的实际值,再走原有换算
+;   实际值 = (基础 + 值键) × (10000 + 百分比键) / 10000
+IF 能力 >= 0 && 对象 >= 0
+	能力值键 = 角色加成_能力值键(能力)
+	IF 能力值键 > 0
+		百分比键 = 角色加成_能力百分比键(能力)
+		IF 百分比键 > 0
+			现在值 = CALC_CHARA_BONUS(对象, 现在值, 能力值键, 百分比键)
+		ELSE
+			现在值 += GET_CHARA_BONUS(对象, 能力值键)
+		ENDIF
+	ENDIF
+ENDIF
+
+ランクS补正对象值 = MAX(现在值 - ランク阈值:ランク_ＳＬＧ:ランク_S + 1, 0)
+ランクA补正对象值 = MAX(MIN(现在值, ランク阈值:ランク_ＳＬＧ:ランク_S - 1) - ランク阈值:ランク_ＳＬＧ:ランク_A + 1, 0)
+ランクB补正对象值 = MAX(MIN(现在值, ランク阈值:ランク_ＳＬＧ:ランク_A - 1) - ランク阈值:ランク_ＳＬＧ:ランク_B + 1, 0)
+ランクC补正对象值 = MAX(MIN(现在值, ランク阈值:ランク_ＳＬＧ:ランク_B - 1) - ランク阈值:ランク_ＳＬＧ:ランク_C + 1, 0)
+ランク补正外值    = MIN(现在值, ランク阈值:ランク_ＳＬＧ:ランク_C - 1)
+
+
+{
+	基础值 = (ランク补正外值 + ランクS补正对象值) * 250 +
+		ランクC补正对象值 * 450 +
+		ランクB补正对象值 * 750 +
+		ランクA补正对象值 * 1250 +
+		500
+}
+;DEBUGPRINTFORML 现在值: {现在值} 基础值:{基础值}
+;妊娠・临月・育儿まわりの补正
+IF 对象 >= 0
+	IF CFLAG:(对象):行动不能状态 == 行动不能_临月
+		TIMES 基础值, 0.5
+	ELSEIF TALENT:(对象):妊娠
+		TIMES 基础值, 0.75
+	ELSEIF CFLAG:(对象):行动不能状态 == 行动不能_育儿
+		TIMES 基础值, 0.9
+	ENDIF
+	IF TALENT:(对象):崩坏
+		TIMES 基础值, 0.5
+	ELSEIF TALENT:(对象):空虚
+		TIMES 基础值, 0.8
+	ENDIF
+ENDIF
+
+;补正值　万分率
+;主人公の场合
+IF 对象 == MASTER
+	;陷落ひとりあたま2% ただし补正上限は200% つまり100人まで
+	补正值 = 10000 + MIN(FLAG:陷落人数 * 200, 20000)
+;キャラ指定がなければ100%
+ELSEIF 对象 < 0
+	补正值 = 10000
+;违う势力 CONFIG:314の难易度补正が乘る
+ELSEIF CFLAG:MASTER:所属 != CFLAG:(对象):所属
+	补正值 = 10000 * GET_DIFFICULTY_CORRECTION() / 100
+;同一势力でも主人子が捕虏の间はダメ
+ELSEIF (CFLAG:MASTER:捕虏先 != 0 && CFLAG:MASTER:所属 == CFLAG:(对象):所属)
+	补正值 = 10000
+;主人公势力
+ELSE
+	补正值 = 10000
+	;好感度、从属度、依存度の中から一番高いやつを利用する
+	;依存度が先行することはそんなないやろ………………
+	好感度补正利用值 = MAX(CFLAG:(对象):好感度, CFLAG:(对象):从属度, CFLAG:(对象):支配度)
+
+	;妾妻上限两档(好感度每4点+0.01%):研究情色lv4前 通常15%/妾30%/妻50%
+	;研究情色lv4后 通常20%/妾50%/妻100%;陷落系素质ボーナスは从来通り通常侧に上乘せ
+	IF TALENT:(对象):正妻
+		SIF TECHNOLOGY_STATUS:(CFLAG:(对象):所属):TECHNOLOGY_ERO >= 4
+			补正上限 = 10000
+		SIF TECHNOLOGY_STATUS:(CFLAG:(对象):所属):TECHNOLOGY_ERO < 4
+			补正上限 = 5000
+	ELSEIF TALENT:(对象):妾
+		SIF TECHNOLOGY_STATUS:(CFLAG:(对象):所属):TECHNOLOGY_ERO >= 4
+			补正上限 = 5000
+		SIF TECHNOLOGY_STATUS:(CFLAG:(对象):所属):TECHNOLOGY_ERO < 4
+			补正上限 = 3000
+	ELSE
+		SIF TECHNOLOGY_STATUS:(CFLAG:(对象):所属):TECHNOLOGY_ERO >= 4
+			补正上限 = 2000
+		SIF TECHNOLOGY_STATUS:(CFLAG:(对象):所属):TECHNOLOGY_ERO < 4
+			补正上限 = 1500
+		;陷落系素质はボーナスをかける
+		SIF TALENT:(对象):亲爱
+			补正上限 += 1000
+		SIF TALENT:(对象):恋慕 || TALENT:(对象):亲友
+			补正上限 += 500
+		SIF TALENT:(对象):恋人
+			补正上限 += 500
+		SIF TALENT:(对象):隶属
+			补正上限 += 1000
+		SIF TALENT:(对象):服从
+			补正上限 += 500
+		SIF TALENT:(对象):烙印
+			补正上限 += 300
+		SIF TALENT:(对象):主人
+			补正上限 += 500
+		SIF TALENT:(对象):所有者
+			补正上限 += 1000
+	ENDIF
+
+	;お气に入りでもボーナスを得る
+	SIF ID_TO_CHARA(FLAG:お气に入り指定キャラ) == 对象
+		补正上限 += 5000
+
+	;情色科技lv6魅力之极:能力发挥上限档+5%(感情上限补正扩容,在MIN使用前)
+	SIF 对象 >= 0
+		补正上限 = 补正上限 * (10000 + GET_BONUS_TOTAL(CFLAG:对象:所属, 效果_能力发挥上限)) / 10000
+
+	;值4ごとにパワーに0.01%の补正を得る。ただし补正上限(上记两档,素质/お气に入り/情色lv6扩容は引き续き反映)を超えない
+	补正值 = 10000 + MIN(好感度补正利用值 / 4, 补正上限)
+ENDIF
+IF 对象 >= 0 && IS_COUNTRY(CFLAG:对象:所属) && !PREVENT_GET_POLITICS_LOOP_FLAG
+	SIF CHECK_BUILDING_FUNCTION_SELECT(-1,CFLAG:对象:所属,建造物_人力资源部) > 0
+		补正值 = 补正值*(125)/100
+ENDIF
+RETURNF MAX(基础值 * 补正值 / 10000, 1)
+
+
+;-------------------------------------------------
+;兵力の初期配置(开始)关数
+;-------------------------------------------------
+@INIT_ARMY()
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	SIF IS_COUNTRY(LOCAL:0)
+		CALL COUNTRY_INIT_ARMY(LOCAL:0)
+NEXT
+
+@COUNTRY_INIT_ARMY(势力)
+#DIM 势力
+#DIM 都市
+#DIM 经济规模
+#DIM 前线防卫兵数
+#DIM 后方防卫兵数
+
+;经济规模に对する最大兵数の半分を得る
+经济规模 = GET_SUM_ECONOMY(势力) / 20
+
+COUNTRY_SOLDIER:(势力) = 经济规模
+
+前线防卫兵数 = 经济规模 / (MAX(1, GET_OWN_CITY(势力)) * 3 / 2) / 500 * 500
+后方防卫兵数 = (前线防卫兵数 / 500 + 1) / 2 * 500
+
+;防卫兵力の割り振り
+FOR 都市, 0, MAX_CITY
+	IF COUNTRY_SOLDIER:势力 >= 1000
+		IF CITY_OWNER:都市 == 势力
+			IF IS_NEIBORING_ENEMY(都市)
+				CITY_SOLDIER:都市 = 前线防卫兵数
+				COUNTRY_SOLDIER:势力 -= 前线防卫兵数
+			ELSE
+				CITY_SOLDIER:都市 = 后方防卫兵数
+				COUNTRY_SOLDIER:势力 -= 后方防卫兵数
+			ENDIF
+		ENDIF
+	ENDIF
+NEXT
+
+
+
+
+;-------------------------------------------------
+;部队を移动させる关数
+;TMP_UNIT_MAPを操作する。その必要がない场面ではUNIT_POSITIONを直接书き换えてよい
+;-------------------------------------------------
+@MOVE_UNIT(势力, 部队, 移动先, TARGET削除 = 0)
+#DIM 势力
+#DIM 部队
+#DIM 移动先
+#DIM TARGET削除
+CALL TMP_MODIFY_UNIT_MAP(势力, 部队, UNIT_POSITION:势力:部队, 移动先)
+TMP_MYUNIT_ONCITY_READY = 0
+UNIT_POSITION:势力:部队 = 移动先
+
+SIF TARGET削除
+	UNIT_TARGET:势力:部队 = 0
+
+
+;-------------------------------------------------
+;ARG:0势力のARG:1部队を解散させる关数
+;ARG:2クールタイムつけないフラグ
+;-------------------------------------------------
+@CLEAR_UNIT(ARG:0, ARG:1, ARG:2 = 0)
+LOCAL:1 = GET_UNIT_COMMANDER(ARG:0, ARG:1, 0)
+LOCAL:2 = GET_UNIT_COMMANDER(ARG:0, ARG:1, 1)
+LOCAL:3 = GET_UNIT_COMMANDER(ARG:0, ARG:1, 2)
+;クールダウンの设定、负伤などして既に2ターン以上设定されていればそちらを残す
+IF !ARG:2
+	FOR LOCAL:0, 1, 1 + MAX_UNIT_COMMANDER
+		SIF LOCAL:(LOCAL:0) >= 0
+			COOLTIME:(LOCAL:(LOCAL:0)):0 = MAX(COOLTIME:(LOCAL:(LOCAL:0)):0 , 1)
+	NEXT
+ENDIF
+
+;部队マップを更新
+CALL TMP_MODIFY_UNIT_MAP(ARG:0, ARG:1, UNIT_POSITION:(ARG:0):(ARG:1))
+
+COUNTRY_SOLDIER:(ARG:0) += UNIT_SOLDIER:(ARG:0):(ARG:1)
+TMP_MYUNIT_ONCITY_READY = 0
+UNIT_SOLDIER:(ARG:0):(ARG:1) = 0
+TMP_MYUNIT_ONCITY_READY = 0
+UNIT_POSITION:(ARG:0):(ARG:1) = 0
+UNIT_TARGET:(ARG:0):(ARG:1) = 0
+UNIT_COMMANDER:(ARG:0):(ARG:1) = 0
+UNIT_TIRED_COUNT:(ARG:0):(ARG:1) = 0
+UNIT_CAPTURE_CITY:(ARG:0):(ARG:1) = 0
+UNIT_FBATTLE:(ARG:0):(ARG:1) = 0
+
+;-------------------------------------------------
+;ARG:0番の势力の全部队を解散させる关数
+;ARG:1クールタイムつけないフラグ
+;-------------------------------------------------
+@CLEAR_ALL_UNIT(ARG:0, ARG:1 = 0)
+FOR LOCAL:0, 0, MAX_UNIT
+	CALL CLEAR_UNIT(ARG:0, LOCAL:0, ARG:1)
+NEXT
+
+;-------------------------------------------------
+; ARG:0の势力のARG:1番部队がARG:2のクールタイム
+;-------------------------------------------------
+@SET_COMMANDER_COOLTIME(ARG:0, ARG:1, ARG:2=1)
+FOR LOCAL:0, 0, 3
+	SIF GET_UNIT_COMMANDER(ARG:0, ARG:1, LOCAL:0) >= 0
+		COOLTIME:(GET_UNIT_COMMANDER(ARG:0, ARG:1, LOCAL:0)):0 = ARG:2
+NEXT
+
+;----------------------------------------------
+;势力に技术ツリーを设定
+;君主が设定されている必要あり
+;----------------------------------------------
+@COUNTRY_SET_TECHNOLOGY(势力)
+#DIM 势力
+#DIM 君主
+
+君主 = GET_COUNTRY_BOSS(势力)
+
+FOR LOCAL, 0, TECHNOLOGY_MAX_GENRE
+	TECHNOLOGY_STATUS:势力:LOCAL = TECHNOLOGY_STATUS_CHARA:君主:LOCAL
+NEXT
+
+;----------------------------------------------
+;新建的国家从宗主国继承科技树(殖民地/傀儡国成立、玩家独立时使用)
+;  新国家的国家科技直接抄宗主国的国家科技。
+;  只抄君主的个人科技是不够的:新国家的君主多是临时指派或俘虏,
+;  其个人科技几乎是空的,新国家会变成"一点技术都没有"。
+;  同时把君主的个人科技抬到国家水平:不然界面显示会落后于国家,
+;  还要靠每回合"个人<国家则+1"的追平逻辑慢慢补。
+;----------------------------------------------
+@COUNTRY_INHERIT_TECHNOLOGY(新势力, 宗主势力)
+#DIM 新势力
+#DIM 宗主势力
+#DIM 君主
+
+;IS_COUNTRY 自带范围检查
+IF !IS_COUNTRY(新势力) || !IS_COUNTRY(宗主势力)
+	RETURN
+ENDIF
+
+FOR LOCAL, 0, TECHNOLOGY_MAX_GENRE
+	TECHNOLOGY_STATUS:新势力:LOCAL = TECHNOLOGY_STATUS:宗主势力:LOCAL
+NEXT
+
+君主 = GET_COUNTRY_BOSS(新势力)
+IF 君主 >= 0
+	FOR LOCAL, 0, TECHNOLOGY_MAX_GENRE
+		TECHNOLOGY_STATUS_CHARA:君主:LOCAL = TECHNOLOGY_STATUS:新势力:LOCAL
+	NEXT
+ENDIF
+
+;-------------------------------------------------
+;ARG:0番の势力を灭亡させる关数
+;この关数を呼び出すと、对象势力の将が强制的に无所属になるため、事前に将の分配を行なっておくこと
+;所属都市の解除は行わないため、必要に应じて别途处理すること
+;-------------------------------------------------
+@DESTROY_COUNTRY(ARG:0)
+#DIM 宗主国
+#DIM 从属国
+#DIM 从属国カウンター
+#DIM 连邦ナンバー
+
+LOCAL:3 = GET_COUNTRY_BOSS(ARG:0)
+
+;调教要求をされていたorしていた势力灭亡时に变数をリセット
+IF ARG:0 == CFLAG:MASTER:所属 || LOCAL:3 == DIPLOMACY_TRAINING_CHARA
+	DIPLOMACY_TRAINING_CHARA = 0
+	DIPLOMACY_TRAINED_DAY = 0
+ENDIF
+
+;同盟矩阵：灭亡国相关的边行/列全部消掉（对手已不存在），并刷新对方 ALLY_OF 派生
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF COUNTRY_ALLY:(ARG:0):(LOCAL:0) != 0 || COUNTRY_ALLY:(LOCAL:0):(ARG:0) != 0
+		COUNTRY_ALLY:(ARG:0):(LOCAL:0) = 0
+		COUNTRY_ALLY:(LOCAL:0):(ARG:0) = 0
+		IF IS_COUNTRY(LOCAL:0)
+			CALL 同盟刷新派生(LOCAL:0)
+		ENDIF
+	ENDIF
+NEXT
+ALLY_OF:(ARG:0) = 0
+
+;灭亡した国との停战は行ごと消す（相手がもう存在しない）
+FOR LOCAL:0, 0, MAX_COUNTRY
+	COUNTRY_TRUCE:(ARG:0):(LOCAL:0) = 0
+	COUNTRY_TRUCE:(LOCAL:0):(ARG:0) = 0
+NEXT
+
+;阵営からも外す
+IF CAMP_OF:(ARG:0) > 0
+	CAMP_MEMBER:(CAMP_OF:(ARG:0)):(ARG:0) = 0
+	CAMP_OF:(ARG:0) = 0
+ENDIF
+
+FOR LOCAL:0, 0, MAX_TREATY_M
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		;(从属国パッチ)边境伯である场合
+		IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:1):0 == ARG:0
+			TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:1):0 = 0
+			COUNTRY_Protectorate:(ARG:0) = 0
+			CALL CLEAR_VASSAL(ARG:0)
+			IS_TREATY_M:(LOCAL:0) = 0
+
+			;从属国简易变数参考リセット
+			COUNTRY_Protectorate_REFERENCE:(ARG:0):0 = 0
+			COUNTRY_Protectorate_REFERENCE:(ARG:0):1 = 0
+			COUNTRY_Protectorate_REFERENCE:(ARG:0):2 = 0
+
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				宗主国 = TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):1
+				CALL CHECK_NON_Protectorate(宗主国)
+
+				TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):1 = 0
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+
+FOR LOCAL:0, 0, MAX_TREATY_CO
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		;(从属国パッチ)植民地である场合
+		IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:1):0 == ARG:0
+			TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:1):0 = 0
+			COUNTRY_Protectorate:(ARG:0) = 0
+			CALL CLEAR_VASSAL(ARG:0)
+
+			;从属国简易变数参考リセット
+			COUNTRY_Protectorate_REFERENCE:(ARG:0):0 = 0
+			COUNTRY_Protectorate_REFERENCE:(ARG:0):1 = 0
+			COUNTRY_Protectorate_REFERENCE:(ARG:0):2 = 0
+
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				宗主国 = TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1
+				CALL CHECK_NON_Protectorate(宗主国)
+
+				TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1 = 0
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+
+FOR LOCAL:0, 0, MAX_TREATY_P
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		;(从属国パッチ)傀儡国である场合
+		IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:1):0 == ARG:0
+			TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:1):0 = 0
+			COUNTRY_Protectorate:(ARG:0) = 0
+			CALL CLEAR_VASSAL(ARG:0)
+
+			;从属国简易变数参考リセット
+			COUNTRY_Protectorate_REFERENCE:(ARG:0):0 = 0
+			COUNTRY_Protectorate_REFERENCE:(ARG:0):1 = 0
+			COUNTRY_Protectorate_REFERENCE:(ARG:0):2 = 0
+
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				宗主国 = TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1
+				CALL CHECK_NON_Protectorate(宗主国)
+
+				TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1 = 0
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+
+FOR LOCAL:0, 0, MAX_TREATY_M
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		;(从属国パッチ)保护国の宗主国である场合
+		IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:1):1 == ARG:0
+			TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:1):1 = 0
+			COUNTRY_Protectorate:(ARG:0) = 0
+			CALL CLEAR_VASSAL(ARG:0)
+			IS_TREATY_M:(LOCAL:0) = 0
+
+			;从属国简易变数参考リセット
+			COUNTRY_Protectorate_REFERENCE:(ARG:0):0 = 0
+			COUNTRY_Protectorate_REFERENCE:(ARG:0):1 = 0
+			COUNTRY_Protectorate_REFERENCE:(ARG:0):2 = 0
+
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				从属国 = TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):0
+				COUNTRY_Protectorate:从属国 = 0
+				CALL CLEAR_VASSAL(从属国)
+
+				TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):0 = 0
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+
+FOR LOCAL:0, 0, MAX_TREATY_CO
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		;(从属国パッチ)植民地の宗主国である场合
+		IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:1):1 == ARG:0
+			TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:1):1 = 0
+			COUNTRY_Protectorate:(ARG:0) = 0
+			CALL CLEAR_VASSAL(ARG:0)
+
+			;从属国简易变数参考リセット
+			COUNTRY_Protectorate_REFERENCE:(ARG:0):0 = 0
+			COUNTRY_Protectorate_REFERENCE:(ARG:0):1 = 0
+			COUNTRY_Protectorate_REFERENCE:(ARG:0):2 = 0
+
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				从属国 = TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):0
+				COUNTRY_Protectorate:从属国 = 0
+				CALL CLEAR_VASSAL(从属国)
+
+				TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):0 = 0
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+
+FOR LOCAL:0, 0, MAX_TREATY_P
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		;(从属国パッチ)傀儡国の宗主国である场合
+		IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:1):1 == ARG:0
+			TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:1):1 = 0
+			COUNTRY_Protectorate:(ARG:0) = 0
+			CALL CLEAR_VASSAL(ARG:0)
+
+			;从属国简易变数参考リセット
+			COUNTRY_Protectorate_REFERENCE:(ARG:0):0 = 0
+			COUNTRY_Protectorate_REFERENCE:(ARG:0):1 = 0
+			COUNTRY_Protectorate_REFERENCE:(ARG:0):2 = 0
+
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				从属国 = TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):0
+				COUNTRY_Protectorate:从属国 = 0
+				CALL CLEAR_VASSAL(从属国)
+
+				TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):0 = 0
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		;(从属国パッチ)连邦构成国家である场合
+		IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == ARG:0
+			TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 = 0
+			IS_TREATY_UNI:(ARG:0) = 0
+		ELSEIF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == ARG:0
+			TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 = 0
+			IS_TREATY_UNI:(ARG:0) = 0
+		ENDIF
+
+		连邦ナンバー = COUNTRY_Union_REFERENCE:(ARG:0):0
+
+		COUNTRY_Union_REFERENCE:(ARG:0):0 = 0
+		COUNTRY_Union_REFERENCE:(ARG:0):1 = 0
+
+		;(从属国パッチ)1势力しか所属していない连邦を解体
+		CALL CHECK_NON_Union(连邦ナンバー)
+
+	NEXT
+NEXT
+
+LOCAL = FINDELEMENT(TREATY_U_TARGET,ARG:0)
+
+SIF LOCAL != -1
+	CALL BREAK_UNION(LOCAL)
+
+FOR LOCAL:0, 0, MAX_TREATY_U
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		SIF TREATY_U_COUNTRY:LOCAL:(LOCAL:1) == ARG:0
+			TREATY_U_COUNTRY:LOCAL:(LOCAL:1) = 0
+	NEXT
+NEXT
+CALL INVALIDATE_RELATION_CACHE
+
+;调教状态をリセット
+;君主查不到（BOSS=0，或 ID_TO_CHARA 返回 -1）时跳过：以后民 -1 索引 CFLAG 会越界崩
+IF LOCAL:3 >= 0
+	CFLAG:(LOCAL:3):外交调教中 = 0
+	CFLAG:(LOCAL:3):外交要求成功フラグ = 0
+ENDIF
+
+
+
+;(从属国パッチ)研究・教育机关の特殊势力がらみの变数をリセット
+FOR LOCAL:0, 0, 10
+	RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:(ARG:0):(LOCAL:0) = 0
+	RESEARCH_UNIVERSITY_CAN_KNOWLEDGE_SP:(ARG:0):(LOCAL:0) = 0
+NEXT
+
+;士官を无所属にする
+;その势力が保持していた捕虏は归す
+FOR LOCAL:0, 0, CHARANUM
+	SIF CFLAG:(LOCAL:0):所属 == ARG:0
+		CALL CHANGE_COUNTRY(LOCAL:0, 0)
+	IF CFLAG:(LOCAL:0):捕虏先 == ARG:0
+		IF IS_COUNTRY(CFLAG:(LOCAL:0):所属)
+			PRINTFORML 因为%ANAME(LOCAL:3)%的灭亡、%ANAME(LOCAL)%复归了%ANAME(GET_COUNTRY_BOSS(CFLAG:(LOCAL):所属))%势力
+		ELSE
+			PRINTFORML 因为%ANAME(LOCAL:3)%的灭亡、%ANAME(LOCAL)%流浪在外了
+		ENDIF
+		CALL CAPTURE(LOCAL:0, 0)
+	ENDIF
+NEXT
+
+;イベントキャラを削除
+;たいていの场合、この关数に至るまでの处理でARG:0势力の士官はいなくなっている
+;セーフティくらいの意味しかない
+LOCAL:2 = CHARANUM
+FOR LOCAL:0, 0, LOCAL:2
+	LOCAL:1 = LOCAL:2 - LOCAL:0 - 1
+	IF CFLAG:(LOCAL:1):所属 == ARG:0 && IS_SP_CHARA(LOCAL:1) && LOCAL:1 != MASTER && 记念品である:(LOCAL:1):0 == 0
+		CALL DELETE_CHARA(LOCAL:1)
+	ENDIF
+NEXT
+
+;特殊势力の场合、メッセージを表示して该当キャラを削除する
+IF IS_SP_COUNTRY(ARG:0)
+	TRYCCALLFORM %SP_COUNTRY_NAME_ENG:SP_COUNTRY_TO_CONST(ARG:0)%_DESTROY_MSG
+	;该当势力のキャラを削除する
+		LOCAL:1 = CHARANUM
+		FOR LOCAL:0, 0, LOCAL:1
+			LOCAL:2 = LOCAL:1 - LOCAL:0 - 1
+			IF TALENT:(LOCAL:2):特殊势力素质 == SP_COUNTRY_TO_CONST(ARG:0) && IS_SP_CHARA(LOCAL:2) && LOCAL:2 != MASTER && 记念品である:(LOCAL:2):0 == 0
+				CALL DELETE_CHARA(LOCAL:2)
+			ENDIF
+		NEXT
+		SP_COUNTRY_APPEARED:SP_COUNTRY_TO_CONST(ARG:0) = 2
+	CATCH
+	ENDCATCH
+ENDIF
+
+;势力に关わる变数のリセット
+COUNTRY_BOSS:(ARG:0) = 0
+COUNTRY_COLOR:(ARG:0) = 0
+COUNTRY_POLICY:(ARG:0) = 0
+COUNTRY_SOLDIER:(ARG:0) = 0
+COUNTRY_AI_TYPE:(ARG:0) = 0
+COUNTRY_NOTARGET_TERM:(ARG:0) = 0
+COUNTRY_IS_CLOSED:(ARG:0) = 0
+COUNTRY_EVENT_ID:(ARG:0) = 0
+DIPLOMACY_HATE:(ARG:0) = 0
+AUTO_INVEST_PRICE:(ARG:0) = 0
+送金策略:(ARG:0) = 0
+送金倍数:(ARG:0) = 0
+送兵策略:(ARG:0) = 0
+送兵数量:(ARG:0) = 0
+送兵倍数:(ARG:0) = 0
+送经济策略:(ARG:0) = 0
+送经济数量:(ARG:0) = 0
+送经济倍数:(ARG:0) = 0
+送礼好感累计:(ARG:0) = 0
+;国家灭亡清零：单位扫描必须用 MAX_UNIT，禁止硬编码 10/20（历史：漏清零 10~19 号部队=幽灵部队）
+FOR LOCAL:0, 0, MAX_UNIT
+	TMP_MYUNIT_ONCITY_READY = 0
+	UNIT_SOLDIER:(ARG:0):(LOCAL:0) = 0
+	TMP_MYUNIT_ONCITY_READY = 0
+	UNIT_POSITION:(ARG:0):(LOCAL:0) = 0
+	UNIT_TARGET:(ARG:0):(LOCAL:0) = 0
+	UNIT_COMMANDER:(ARG:0):(LOCAL:0) = 0
+NEXT
+AI_DIPLOMACY_TERM:(ARG:0) = 0
+FOR LOCAL:0, 0, VARSIZE("AI_DIPLOMACY_TARGET", 1)
+	AI_DIPLOMACY_TARGET:(ARG:0):(LOCAL:0) = 0
+	AI_DIPLOMACY_PLAN:(ARG:0):(LOCAL:0) = -1
+NEXT
+
+FOR LOCAL, 0, TECHNOLOGY_MAX_GENRE
+	TECHNOLOGY_STATUS:(ARG:0):LOCAL = 0
+NEXT
+TECHNOLOGY_RESEARCH_TARGET:(ARG:0) = -1
+TECHNOLOGY_RESEARCH_PROGRESS:(ARG:0) = 0
+FOR LOCAL, 0, RESEARCH_QUEUE_LIMIT
+	RESEARCH_QUEUE:(ARG:0):LOCAL = 0
+NEXT
+
+
+FOR LOCAL, 0, MAX_CITY
+	IF CITY_OWNER:LOCAL == (ARG:0)
+		CALL CITY_WRITE_OWNER(LOCAL, 0)
+		CITY_SOLDIER:(LOCAL:0) = CITY_ECONOMY:(LOCAL:0) * 75 / 1000
+	ENDIF
+NEXT
+
+@INRANGE_CITY(ARG)
+#FUNCTION
+RETURNF INRANGE(ARG, 0, MAX_CITY - 1)
+
+@INRANGE_CITY_COMMANDER(ARG)
+#FUNCTION
+RETURNF INRANGE(ARG, 0, MAX_CITY_COMMANDER - 1)
+
+@INRANGE_COUNTRY(ARG)
+#FUNCTION
+RETURNF INRANGE(ARG,0, MAX_COUNTRY-1)
+
+@INRANGE_UNIT(ARG)
+#FUNCTION
+;(ホフゴブリン扩张パッチ)略夺部队(部队ナンバー100)に对应
+IF (ARG >= 0 && ARG <= MAX_UNIT-1) || ARG == 100
+	RETURNF 1
+ELSE
+	RETURNF 0
+ENDIF
+
+@INRANGE_UNIT_COMMANDER(ARG)
+#FUNCTION
+RETURNF INRANGE(ARG,0, MAX_UNIT_COMMANDER-1)
+
+;ARGS:0势力が都市ARGS:1を接收する
+@TAKEOVER_CITY_FROM_NAME(ARGS:0, ARGS:1)
+SIF GET_CITYNUMBER(ARGS:1) == -1
+	THROW @TAKEOVER_CITY_FROM_NAMEに渡された引数%ARGS:1%の都市は存在しません
+CALL TAKEOVER_CITY_FROM_NO(GET_COUNTRY_FROM_BOSS_NAME(ARGS:0), GET_CITYNUMBER(ARGS:1))
+
+;ARG:0势力が都市ARG:1を接收する
+@TAKEOVER_CITY_FROM_NO(ARG:0, ARG:1)
+#DIM INVADER,5
+#DIM LCOUNTRY
+#DIM LUNIT
+#DIM CITY_OWNER_ORI
+#DIM STEAL
+
+;残り都市数1のとこから夺おうとしたら戻る
+SIF IS_COUNTRY(CITY_OWNER:(ARG:1)) && GET_OWN_CITY(CITY_OWNER:(ARG:1)) == 1
+	RETURN
+
+IF 城市实体_收口开关 == 1
+	CALL CITY_TRANSFER(ARG:1, ARG:0, 城市实体方式_兼并)
+	RETURN
+ENDIF
+
+CITY_OWNER_ORI = CITY_OWNER:(ARG:1)
+;その都市にいる部队は防御侧だろうが攻击侧だろうが解体する
+FOR LCOUNTRY, 0, MAX_COUNTRY
+	;すべての势力を调べる
+	IF IS_COUNTRY(LCOUNTRY)
+		FOR LUNIT, 0, MAX_UNIT
+			;部队が存在し现在この都市の上にある
+			IF UNIT_SOLDIER:LCOUNTRY:LUNIT > 0 && UNIT_POSITION:LCOUNTRY:LUNIT == ARG:1
+				CALL CLEAR_UNIT(LCOUNTRY, LUNIT, 1)
+			ENDIF
+		NEXT
+	ENDIF
+NEXT
+;その都市の守将と兵士は解散する
+SIF GET_CITY_COMMANDER(ARG:1, 0) >= 0
+	COOLTIME:GET_CITY_COMMANDER(ARG:1, 0):0 = 1
+SIF GET_CITY_COMMANDER(ARG:1, 1) >= 0
+	COOLTIME:GET_CITY_COMMANDER(ARG:1, 1):0 = 1
+CITY_COMMANDER:(ARG:1) = 0
+SIF IS_COUNTRY(CITY_OWNER:(ARG:1))
+	COUNTRY_SOLDIER:(CITY_OWNER:(ARG:1)) += MAX(CITY_SOLDIER:(ARG:1) - 500, 500)
+CITY_SOLDIER:(ARG:1) = MIN(CITY_SOLDIER:(ARG:1), 500)
+
+;都市占领による略夺
+;LOCAL 10:その都市に备蓄されていた财产
+;无所属の都市は经济规模の30%を备蓄しているとみなす
+IF CITY_OWNER_ORI > 0
+	STEAL = MONEY:(CITY_OWNER_ORI) * CITY_ECONOMY:(ARG:1) / GET_SUM_ECONOMY(CITY_OWNER_ORI)
+	MONEY:(CITY_OWNER_ORI) -= STEAL
+	MONEY:(ARG:0) += STEAL
+ELSE
+	STEAL = CITY_ECONOMY:(ARG:1) * 30 / (100 * 10)
+	MONEY:(ARG:0) += STEAL
+ENDIF
+
+
+;统治权を委让する
+CITY_OWNER:(ARG:1) = ARG:0
+
+;-------------------------------------------------
+;部队能力に对する评价
+;-------------------------------------------------
+@TOSTR_UNIT_POWER(ARG:0)
+#FUNCTIONS
+IF ARG:0 <= ABL_POWER(50, -1)
+	RETURNF "最低"
+ELSEIF ARG:0 < 6400
+	RETURNF "乌合の众"
+ELSEIF ARG:0 < 12800
+	RETURNF "弱兵"
+ELSEIF ARG:0 < 25600
+	RETURNF "正规兵"
+ELSEIF ARG:0 < 51200
+	RETURNF "强兵"
+ELSEIF ARG:0 < 102400
+	RETURNF "精锐"
+ELSEIF ARG:0 < 204800
+	RETURNF "超一流"
+ELSEIF ARG:0 < 819200
+	RETURNF "天下无双"
+ENDIF
+RETURNF "神の领域"
+
+@TOSTR_UNIT_POWER_SHORT(ARG:0)
+#FUNCTIONS
+SELECTCASE TOSTR_UNIT_POWER(ARG:0)
+	CASE "最低"
+		RETURNF "最低"
+	CASE "乌合の众"
+		RETURNF "乌合"
+	CASE "弱兵"
+		RETURNF "弱兵"
+	CASE "正规兵"
+		RETURNF "正规"
+	CASE "强兵"
+		RETURNF "强兵"
+	CASE "精锐"
+		RETURNF "精锐"
+	CASE "超一流"
+		RETURNF "一流"
+	CASE "天下无双"
+		RETURNF "无双"
+	CASEELSE
+		RETURNF "神域"
+ENDSELECT
+RETURNF "不明"
+
+;-------------------------------------------------
+;ARG:0のキャラにクールタイムARG:1を设定する
+;-------------------------------------------------
+@SET_COOLTIME(ARG:0, ARG:1, ARG:2 = 1)
+
+IF ARG:2
+	CALL COLOR_PRINTL(@"%ANAME(ARG:0)%的治疗时间为{ARG:1}回合", カラー_注意)
+	IF TALENT:(ARG:0):强运 && RAND:2
+		CALL COLOR_PRINTL(@"……但是、幸运的成功回避了", カラー_注意)
+		RETURN
+	ENDIF
+	;捉虫:避免玩家误解替身人偶被消耗
+	SIF ARG:0 == MASTER && ITEM:替身人偶 > 0 && COOLTIME:MASTER:0 < ARG:1
+		CALL COLOR_PRINTL(@"……但是、替身人偶成为了替身(残り:{ITEM:替身人偶 - 1}个)", カラー_注意)
+ENDIF
+
+IF ARG:0 == MASTER && ITEM:替身人偶 > 0 && COOLTIME:MASTER:0 < ARG:1
+	ITEM:替身人偶 --
+ELSE
+	COOLTIME:(ARG:0):0 = ARG:1
+	CALL FORCE_FREE(ARG:0)
+ENDIF
+
+;-------------------------------------------------
+;ARG:0のキャラにクールタイムARG:1を加算する
+;-------------------------------------------------
+@ADD_COOLTIME(ARG:0, ARG:1, ARG:2 = 1, ARG:3 = 1)
+
+IF ARG:2
+	CALL COLOR_PRINTL(@"%ANAME(ARG:0)%的休息时间增加了{ARG:1}回合", カラー_注意)
+	IF TALENT:(ARG:0):强运 && RAND:2
+		CALL COLOR_PRINTL(@"……但是、幸运的成功回避了", カラー_注意)
+		RETURN
+	ENDIF
+	;捉虫:避免玩家误解替身人偶被消耗
+	SIF ARG:0 == MASTER && ITEM:替身人偶 > 0
+		CALL COLOR_PRINTL(@"……但是、替身人偶成为了替身(残り:{ITEM:替身人偶 - 1}个)", カラー_注意)
+ENDIF
+
+IF ARG:0 == MASTER && ITEM:替身人偶 > 0
+	ITEM:替身人偶 --
+ELSE
+	COOLTIME:(ARG:0):0 += ARG:1
+	SIF ARG:3
+		CALL FORCE_FREE(ARG:0)
+ENDIF
+
+;-------------------------------------------------
+;ARG:0番の都市について驻留部队を含めた防卫兵力を返す关数
+;数しか见てないが敌の同盟军も含めて评价(开始)
+;-------------------------------------------------
+@GET_CITY_GUARD(ARG:0)
+#FUNCTION
+#DIM GUARD
+GUARD = CITY_SOLDIER:(ARG:0)
+SIF CITY_OWNER:(ARG:0) < 1
+	RETURNF GUARD
+
+FOR LOCAL, 1, MAX_COUNTRY
+	SIF CHECK_COUNTRY_RELATION_F(CITY_OWNER:(ARG:0), LOCAL) <= 1
+		CONTINUE
+	FOR LOCAL:1, 0, MAX_UNIT
+		SIF UNIT_SOLDIER:(LOCAL:0):(LOCAL:1) < 1
+			CONTINUE
+		SIF UNIT_POSITION:(LOCAL:0):(LOCAL:1) != ARG:0
+			CONTINUE
+		GUARD += UNIT_SOLDIER:(LOCAL:0):(LOCAL:1)
+	NEXT
+NEXT
+RETURNF GUARD
+
+
+;-------------------------------------------------
+;势力ARG:0の部队ARG:1の现在位置を决定する关数
+;最重要都市を探してそこに作る（评价法は守备部队の配分と同一）
+;-------------------------------------------------
+@SET_NEW_UNIT_POSITION(ARG:0, ARG:1)
+#DIM CITY_COUNT               ;自势力に所属する都市の总数
+#DIM CITY_ID, MAX_CITY        ;自势力都市のIDの一时记录
+#DIM CITY_PHEROMONE, MAX_CITY ;自势力都市のフェロモンの一时记录
+
+SIF GET_OWN_CITY(ARG:0) < 1
+	RETURN
+
+;野盗は特殊处理が必要か？
+;IF COUNTRY_EVENT_ID:(LOCAL:0) == COUNTRY_BANDIT && GET_OWN_CITY(LOCAL:0) == 0
+;ENDIF
+
+VARSET CITY_COUNT
+VARSET CITY_ID
+VARSET CITY_PHEROMONE
+
+;自势力圏都市IDとフェロモン浓度の取得
+FOR LOCAL, 0, MAX_CITY
+	IF CITY_OWNER:(LOCAL:0) == ARG:0
+		CITY_PHEROMONE:LOCAL = PHEROMONE:(ARG:0):LOCAL
+		CITY_ID:CITY_COUNT = LOCAL:0
+		CITY_COUNT ++
+		SIF CITY_COUNT >= GET_OWN_CITY(ARG:0)
+			BREAK
+	ENDIF
+NEXT
+
+;ノームソートなるものをウィキペで见つけて试す
+FOR LOCAL, 1, CITY_COUNT
+	IF CITY_PHEROMONE:(CITY_ID:(LOCAL - 1)) < CITY_PHEROMONE:(CITY_ID:LOCAL)
+		SWAP CITY_ID:(LOCAL - 1), CITY_ID:LOCAL
+		LOCAL = MAX(LOCAL - 2, 0)
+	ENDIF
+NEXT
+
+TMP_MYUNIT_ONCITY_READY = 0
+UNIT_POSITION:(ARG:0):(ARG:1) = CITY_ID:0
+
+IF !(CITY_ID:0)
+	PRINTFORML 场所决定异常
+	FOR LOCAL, 1, CITY_COUNT
+		PRINTFORML {CITY_ID:(LOCAL:1), 3}%CITY_NAME_SHORT:(CITY_ID:(LOCAL:1)), 8%：{CITY_PHEROMONE:(LOCAL:1)}
+	NEXT
+	WAIT
+ENDIF
+
+;-------------------------------------------------
+;对象は捕缚可能なキャラか
+;君主でない、特殊キャラでない、死んでいない、CONFIG:300が3でない（100%逃亡する设定でない）が条件。
+;-------------------------------------------------
+@CAN_CAPTURE(对象)
+#FUNCTION
+#DIM 对象
+SIF !INRANGE(对象, 0, CHARANUM)
+	RETURNF 0
+
+RETURNF 对象 != GET_COUNTRY_BOSS(CFLAG:对象:所属) && !IS_SP_CHARA(对象) && CFLAG:对象:特殊状态 != 特殊状态_死亡 && !(对象 == MASTER && FLAG:战死エンドフラグ)
+
+;-------------------------------------------------
+;关系单字（地图/城市/部队信息用，描述「对方」相对我方）
+;  6=我方是宗主 → 打对方的附庸类型字；7~9=对方是宗主 → 打「主」
+;-------------------------------------------------
+@关系单字(我方, 对方)
+#FUNCTIONS
+#DIM 我方
+#DIM 对方
+#DIM 码
+#DIM 类
+码 = CHECK_COUNTRY_RELATION_F(我方, 对方)
+SELECTCASE 码
+	CASE 0
+		RETURNF "敌"
+	CASE 1
+		RETURNF "停"
+	CASE 2
+		RETURNF "连"
+	CASE 3
+		RETURNF "同"
+	CASE 4
+		RETURNF "永"
+	CASE 5
+		RETURNF "自"
+	CASE 6
+		类 = VASSAL_TYPE:(对方)
+		SELECTCASE 类
+			CASE 1
+				RETURNF "直"
+			CASE 2
+				RETURNF "殖"
+			CASE 3
+				RETURNF "自"
+			CASE 4
+				RETURNF "傀"
+			CASE 5
+				RETURNF "附"
+			CASE 6
+				RETURNF "保"
+		ENDSELECT
+		RETURNF "从"
+	CASE 7, 8, 9
+		RETURNF "主"
+ENDSELECT
+RETURNF ""

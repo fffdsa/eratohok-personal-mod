@@ -1,0 +1,246 @@
+﻿@EVENT_DAILY_VIGIL_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_VIGIL_RATE()
+RETURN 150
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_VIGIL_DECISION()
+SIF !IS_FEMALE(MASTER)
+	RETURN 0
+RETURN DAY >= 10
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_VIGIL_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_VIGIL_SETTARGET()
+
+SIF !IS_SP_COUNTRY(CFLAG:MASTER:所属)
+	RETURN 0
+
+;男で、主人公と同势力で、捕虏でなく死亡もしていないキャラから对象をランダム选出(好感度と从属度が高いキャラの方が选ばれやすい)
+FOR LOCAL, 0, CHARANUM
+	IF IS_MALE(LOCAL) && CFLAG:LOCAL:所属 == CFLAG:MASTER:所属 && CFLAG:LOCAL:捕虏先 == 0 && CFLAG:LOCAL:行动不能状态 != 行动不能_子供
+		DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+		DAILY_TARGET_NUM ++
+	ENDIF
+NEXT
+
+SIF DAILY_TARGET_NUM < 1
+	RETURN 0
+
+RETURN 1
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_VIGIL()
+#DIM 对象
+
+对象 = DAILY_TARGET:(RAND:DAILY_TARGET_NUM)
+
+PRINTFORML 被%ANAME(对象)%要求侍寝
+PRINTFORMW 怎么办？
+CALL ASK_YN("答应", "拒绝")
+
+IF RESULT == 1 && !GETBIT(TALENT:MASTER:淫乱系, 素质_淫乱_淫乱) && !IS_FALLEN_TO_SP_COUNTRY(MASTER)
+	PRINTFORML 今天很累而且没有这个心情
+	PRINTFORMW 被拒绝后%ANAME(对象)%很可惜地耸了耸肩离开了
+	RETURN 1
+ELSEIF RESULT == 1
+	PRINTFORML 因为疲惫想要拒绝、但是一想到被他压在身上身体就饥渴得无法忍受
+	PRINTFORMW %ANAME(MASTER)%扭扭捏捏地轻轻点头之后、%ANAME(对象)%笑着说道会在房间内等着后就离开了
+ELSE
+	PRINTFORML 当然要答应对方的要求
+	PRINTFORMW 凝视着%ANAME(对象)%并眨眼示意后、他笑着说道会在房间内等着后就离开了
+ENDIF
+PRINTFORML
+PRINTFORML 深夜，身穿透明衣服的%ANAME(MASTER)%抱着枕头走在安静的走廊上
+;TranslatedMark 深夜、スケスケの衣装に身を包んだ%ANAME(MASTER)%が枕を抱きながら静まった廊下を步いている
+PRINTFORML %ANAME(MASTER)%那满怀期待的步伐，在本人都没注意到时就加快了脚步
+;TranslatedMark 期待に胸を弹ませている%ANAME(MASTER)%の步调は、本人も气づかぬうちに早足になっていた
+PRINTFORML 喘着粗气、秘处慢慢地渗透着爱液地到了他的房间前
+;TranslatedMark 彼の部屋の前に着く顷には、息はすでに荒くなっており、秘所からはじわりと爱液が渗んでいた
+PRINTFORML 深呼吸后冷静下来，轻轻地敲了一下门，门马上就开了，%ANAME(对象)%出现了
+;TranslatedMark 深呼吸をして落ち着いてから小さく扉を叩くと、すぐに扉が开かれ%ANAME(对象)%が现れた
+PRINTFORMW 确认了%ANAME(MASTER)%那欲求姿态的他笑了笑，把那个火热的身体抱到房间里
+;TranslatedMark %ANAME(MASTER)%の火照った姿を确认した彼はニヤリと笑うと、その身体を抱き寄せて部屋の中へと招き入れた
+PRINTFORML
+SELECTCASE RAND:30
+	CASE 0
+		PRINTFORML %ANAME(MASTER)%跨坐于%ANAME(对象)%上面， 用手在后面支撑著身体激烈地扭腰
+		PRINTFORML 深深地吞下肉棒的小穴随着%ANAME(MASTER)%上下摇动腰部时溢出爱液， 发出猥琐的声音
+		PRINTFORML %ANAME(MASTER)%的表情已经完全陶醉于其中，垂著舌头不停娇喘
+		PRINTFORMW %ANAME(MASTER)%被%ANAME(对象)%雄壮的肉棒抽插取乐了一整晚
+	CASE 1
+		PRINTFORML %ANAME(MASTER)%被%ANAME(对象)%按在床上，一边被肉棒抽插一边被饥渴地缠绕着舌头
+		PRINTFORML 雄壮的肉棒锁定攻击着子宫令%ANAME(MASTER)%的脑袋像爆发一样充满着快感
+		PRINTFORML %ANAME(MASTER)%的雌性本能受到刺激令子宫疼痛起来，身体全身继续奉仕着%ANAME(对象)%等待着他的子种
+		PRINTFORMW 不久，被注入期待已久的子种后，%ANAME(MASTER)%被至高的幸福感包围的同时发出娇声高潮了
+	CASE 2
+		PRINTFORML 在响起了肉体相互碰撞的啪啪声同时，亦响起了%ANAME(MASTER)%充满节奏感的娇喘声
+		PRINTFORML %ANAME(MASTER)%从背后被%ANAME(对象)%粗暴地侵犯，露出了雌犬般的模样
+		PRINTFORML 肉棒挖着膣壁的的感觉令%ANAME(MASTER)%痉挛并声不成声地呻吟着
+		PRINTFORMW %ANAME(对象)%一整晚都被雄壮的肉棒调教，充满幸福感地高潮了好几回
+	CASE 3
+		PRINTFORML 娇喘着的%ANAME(MASTER)%仰躺在床上并被%ANAME(对象)%的肉棒缓慢地抽插
+		PRINTFORML 他就像故意让%ANAME(MASTER)%焦急一样慢慢动腰，%ANAME(MASTER)%的身体不断苦闷挣扎
+		PRINTFORML 阴道和肉棒互相磨擦，令%ANAME(MASTER)%因为从脑袋中爆发的快感而翻白眼，感到快要快狂
+		PRINTFORMW 之后%ANAME(MASTER)%不断地被调教，直到早上时腿和腰已经站不起来了
+	CASE 4
+		PRINTFORML %ANAME(对象)% 用手弹少女的突起时，%ANAME(MASTER)%大大地弓起背发出娇声
+		PRINTFORML 经过他巧妙的爱抚后%ANAME(MASTER)%的身体变得敏感，小穴已经粘糊糊了
+		PRINTFORML 现在插进来的话会怎么样呢?正当这样思考时，他雄壮的肉棒出现在%ANAME(MASTER)%的眼前
+		PRINTFORMW 已经忍耐不了双眼充满♥的%ANAME(MASTER)%将小穴掰开，说出下流话索求了
+	CASE 5
+		PRINTFORML %ANAME(MASTER)%被%ANAME(对象)%抱着，一边扭动身体一边发出喜悦的声音
+		PRINTFORML %ANAME(对象)%粗暴地动腰欺负着子宫，令%ANAME(MASTER)%身体震颤着脑袋变得一片空白
+		PRINTFORML 那根雄壮的肉棒往外抽出，阴道蠕动着将男根紧紧缠着，吸往身体深处
+		PRINTFORMW 他低吼着的同时往%ANAME(MASTER)%里面释出大量精液，%ANAME(MASTER)%露出雌性的表情高潮了
+	CASE 6
+		PRINTFORML %ANAME(MASTER)%和%ANAME(对象)%如同恋人一样互相紧扣双手并陶醉地摇动着腰
+		PRINTFORML 啪！啪！啪！肉体不断相互碰撞，肉棒在阴道内的每一次摩擦都会让%ANAME(MASTER)%露出雌性的表情
+		PRINTFORML 每次突进都会令%ANAME(MASTER)%忍耐不住快要高潮般扭腰，刺激肉棒催促着射精
+		PRINTFORMW 已经完全兴奋的两人不满足于只高潮一两次，一整晚都相爱着
+	CASE 7
+		PRINTFORML %ANAME(MASTER)%受到不知第几次的膣内射精后，发出大大的娇声高潮了
+		PRINTFORML 胎内被注入了大量的子种同时，%ANAME(MASTER)%痉挛地露出阿嘿颜
+		PRINTFORML 为了变更姿势%ANAME(对象)%暂时将肉棒拔出，大量的精液从结合部位溢出来了
+		PRINTFORMW 看见他不知疲惫的肉棒后，子宫感到疼痛的%ANAME(MASTER)%再次张开身体迎接男人
+	CASE 8
+		PRINTFORML %ANAME(MASTER)%以正常位的姿势被%ANAME(对象)%激烈侵犯着
+		PRINTFORML 他每次突进都会向%ANAME(MASTER)%喃喃细语着爱，并像野兽一样蹂躙着小穴内
+		PRINTFORML 在热情的甜言蜜语攻势之下%ANAME(MASTER)%身心慢慢地沉溺在肉欲之中
+		PRINTFORMW 肉棒与子宫口紧密接触就这样释放特浓精液的同时，%ANAME(MASTER)%露出快要失去意识的表情高潮了
+	CASE 9
+		PRINTFORML %ANAME(MASTER)%跨坐于%ANAME(对象)%上面，用下面的口深深地含着肉棒扭动着腰
+		PRINTFORML 腰沈下来时肉棒都会撞到子宫口，令%ANAME(MASTER)%感到脑袋要麻痹般的冲击发出娇声
+		PRINTFORML %ANAME(MASTER)%感觉到子宫因为渴望子种怀孕而降下来，更激烈地扭动着腰
+		PRINTFORMW %ANAME(MASTER)% 一边索求着%ANAME(对象)%的种子一边热心奉仕， 然后因被无数次被播种作为奖励而感到喜悦
+	CASE 10
+		PRINTFORML 床架响起嗄吱嗄吱的声音，%ANAME(MASTER)%跨坐在%ANAME(对象)%身体上不断跳动着
+		PRINTFORML %ANAME(MASTER)%带着下流的表情用下面吞吐着男人的肉棒，像娼妇一样扭动着身体
+		PRINTFORML 忽然他动腰不断往上顶，%ANAME(MASTER)%吓一跳地身体向后仰， 发出喜悦的声音
+		PRINTFORMW 震颤着的%ANAME(MASTER)%一边看着%ANAME(对象)%， 一边为了承受精液更快地动腰了
+	CASE 11
+		PRINTFORML 被%ANAME(对象)%尽情欺负后，%ANAME(MASTER)%横躺在床上微弱地喘息
+		PRINTFORML %ANAME(MASTER)%爱怜地轻抚着被内射的满满的发热的小腹、身体微颤
+		PRINTFORML 在身边休憩的%ANAME(对象)%再次压过来后、%ANAME(MASTER)%瞬间就满脸通红的张开了身体
+		PRINTFORMW 像恋人一样甜蜜的交合了一整晚、伴随着快感、%ANAME(MASTER)%被注入了大量的精子
+	CASE 12
+		PRINTFORML %ANAME(MASTER)%被%ANAME(对象)%侵犯得支撑不住身体，沉溺于快感之中
+		PRINTFORML 在他的精力超群精力之下%ANAME(MASTER)%已经像个坏掉的人偶一样，带着恍惚的表情一边娇喘一边扭动着身体
+		PRINTFORML 在%ANAME(对象)%颤抖着在%ANAME(MASTER)%腔内射精的时候，%ANAME(MASTER)%因强烈的快乐和热感发出陶醉其中的声音
+		PRINTFORMW 直到天明时，在%ANAME(对象)%旁边的%ANAME(MASTER)%露出迷恋的表情抱着男人的手臂
+	CASE 13
+		PRINTFORML %ANAME(MASTER)%跨坐在%ANAME(对象)%上面将肉棒吞到小穴深处，%ANAME(MASTER)%与他接吻着
+		PRINTFORML 一边连系着一边贪图对方一样缠绕着舌头，脑袋因为要溶化一样的感觉而恍惚
+		PRINTFORML %ANAME(MASTER)%幸福地收紧阴道，感觉到肉棒在自己里面跳动后嘿嘿地笑着
+		PRINTFORMW %ANAME(MASTER)%抬起上半身一边和深爱的他互相凝视着、一边慢慢地扭动起腰进行着奉仕
+	CASE 14
+		PRINTFORML %ANAME(MASTER)%四肢着地趴在床上，被肉棒粗暴地插入
+		PRINTFORML %ANAME(对象)%激烈地摇动着腰不断欺负子宫，%ANAME(MASTER)%身体弹跳着般并不断妖媚地娇喘
+		PRINTFORML 龟头再次插到最深处，%ANAME(MASTER)%震颤着扭动身体
+		PRINTFORMW 即使像玩具一样被随意侵犯，%ANAME(MASTER)%仍然感到喜悦并沉迷其中
+	CASE 15
+		PRINTFORML %ANAME(MASTER)%被%ANAME(对象)%戴上了项圈、以站立后背位的姿势承受着激烈地抽插
+		PRINTFORML 他像是在调教宠物一样在抽送的同时拍打着臀肉、每次都会让%ANAME(MASTER)%颤抖地发出娇喘
+		PRINTFORML 一边顶弄着子宫口一边预告到要口内射精后、%ANAME(MASTER)%像小狗一样鸣叫着央求着精子
+		PRINTFORMW 被彻夜调教打下了标记的%ANAME(MASTER)%、在离别时恋恋不舍地用头磨蹭着%ANAME(对象)%
+	CASE 16
+		PRINTFORML %ANAME(MASTER)%被%ANAME(对象)%从背后抱起然后用肉棒激烈地顶弄着
+		PRINTFORML 子宫都要被压垮般的激烈地抽插、让%ANAME(MASTER)%踡起脚尖不停地喘息
+		PRINTFORML 突然受到的像要贯穿头顶般的强烈突刺、不由得让%ANAME(MASTER)%大幅颤抖着身体、就这样高潮了
+		PRINTFORMW 在震颤的腔肉下他也忍不住的朝着胎内射精后、感受到下腹那股灼热的%ANAME(MASTER)%迎来了连续地高潮
+	CASE 17
+		PRINTFORML %ANAME(对象)%温柔地推倒%ANAME(MASTER)%后、一边亲吻着全身一边温柔地爱抚着
+		PRINTFORML 爬遍脖颈、锁骨、背脊、乳房、大腿内侧等全身的性敏感带的巧妙地爱抚让%ANAME(MASTER)%有些喘不过气来
+		PRINTFORML 很快就无法忍受的%ANAME(MASTER)%自己掰开了已经黏糊糊的小穴、央求着他的肉棒
+		PRINTFORMW 和爱抚一样缓慢而又温柔的性爱让%ANAME(MASTER)%忘记了时间、连续交合了好几次
+	CASE 18
+		PRINTFORML %ANAME(MASTER)%被推倒在床上并被肉棒插入的同时，%ANAME(MASTER)%露出喜悦的表情娇喘着
+		PRINTFORML 他热情的性爱中每次抽插快乐都会涌入，身体因雌性的本能震颤并发出喜悦的声音
+		PRINTFORML 双手抚摸著%ANAME(对象)%的头同时%ANAME(MASTER)%露出充满情欲的表情伸出舌头后，他猛扑上来缠绕着舌头
+		PRINTFORMW 陶醉于令脑袋如同要溶化般的热烈性爱之中互相贪婪着身体， 疲倦结束时子宫已经充满精液了
+	CASE 19
+		PRINTFORML %ANAME(MASTER)%躺在床上、被%ANAME(对象)%不停地侵犯着
+		PRINTFORML 腔穴被坚挺的肉柱压得满满的、%ANAME(MASTER)%在极大的快感下吐着舌头露出了啊嘿颜
+		PRINTFORML 在他说道快要射了后%ANAME(MASTER)%紧紧地收缩着腔道、在子宫被白浊射满的时候全身颤抖地高潮了
+		PRINTFORMW 榨出他最后一滴精液后的%ANAME(MASTER)%吸吮着他的肉棒没有放开、露出淫靡的表情扭动着身体邀请着再来一次
+	CASE 20
+		PRINTFORML 一进入房间他就将%ANAME(MASTER)%推倒将肉棒插入
+		PRINTFORML 惊讶的%ANAME(MASTER)%没有抵抗并接受，他不断摇动着腰进行活塞运动
+		PRINTFORML 他如同撒娇般紧抱着%ANAME(MASTER)%拼命地扭腰，令母性本能受到刺激的%ANAME(MASTER)%身体不断震颤着
+		PRINTFORMW 就这样在他满足之前整晚都在撒娇，子宫承受着他的精液，%ANAME(MASTER)% 自身也去了无数次
+	CASE 21
+		PRINTFORML %ANAME(MASTER)%坐在%ANAME(对象)%身上将整根肉棒吞到小穴中
+		PRINTFORML 被他抱到怀里在感觉到对方吐息下的距离互相凝视着同时，二人开始轻轻地摇动着腰
+		PRINTFORML 保持紧贴对方同时，舌头相互缠绕，二人互相比试亲吻对方身体的技巧，享受着缓慢的性爱
+		PRINTFORMW 不久后二人同时到达极限，像恋人一样呼唤对方名字并高潮了
+	CASE 22
+		PRINTFORML 阴道被%ANAME(对象)%的巨大的肉棒所填满的%ANAME(MASTER)%不住地痉挛着
+		PRINTFORML 肉棒每次进出腔内的时候全体腔壁都会被摩擦、被压倒性的快感袭击的%ANAME(MASTER)%一下子就高潮了
+		PRINTFORML 几次活塞运动后%ANAME(MASTER)%的身体已经完全成为了他的肉棒的俘虏、无意识地紧缠着他的肉棒
+		PRINTFORMW 在这惊人的享受下他也很快迎来了极限、射出了大量的精液、让%ANAME(MASTER)%发出了下流的声音再次高潮了
+	CASE 23
+		PRINTFORML 喝了媚药后情欲涌上全身的%ANAME(MASTER)%忍耐不了地依偎着他索求
+		PRINTFORML 他看到这样的%ANAME(MASTER)%后便躺在床上，命令%ANAME(MASTER)%奉仕已经立起的肉棒
+		PRINTFORML %ANAME(MASTER)%像发情的母狗一样扑向肉棒用私处贴近龟头，然后一口气沉下腰整根吞到里面
+		PRINTFORMW 得到期待的肉棒后，%ANAME(MASTER)%高潮了无数次同时在他命令下奉仕了一整晚
+	CASE 24
+		PRINTFORML  %ANAME(MASTER)%抱着%ANAME(对象)%的手臂，带着睡眼惺忪的表情瞌睡着
+		PRINTFORML 被熟练的技巧狠狠地疼爱后，%ANAME(MASTER)%只快就变成只会向撒娇的雌性
+		PRINTFORML 被满满地播种的下腹部被温柔地爱抚，%ANAME(MASTER)%想起之前被做过的事后，子宫再次因情欲而疼痛起来
+		PRINTFORMW 不久后无法忍耐的%ANAME(MASTER)%扭扭捏捏地向他索求后，再度被他推倒时%ANAME(MASTER)%露出喜悦的表情
+	CASE 25
+		PRINTFORML %ANAME(对象)%以播种正常位的姿势侵犯着%ANAME(MASTER)%，激烈地抽插着肉棒
+		PRINTFORML 子宫被激烈的活塞活动不断推撞后雌性的本能受到刺激，%ANAME(对象)%陷落成雌穴沉溺于快感之中
+		PRINTFORML %ANAME(MASTER)%痉挛同时，肉棒也感受着阴道蠕动着的触感，陶醉地激烈摇动着腰
+		PRINTFORMW %ANAME(对象)%低吼射精同时，%ANAME(MASTER)%也感觉到雌性的快乐同时高潮了
+	CASE 26
+		PRINTFORML 子宫接受着%ANAME(对象)%的子种同时，%ANAME(MASTER)%大大地向后仰发出娇声达到高潮了
+		PRINTFORML %ANAME(MASTER)%与他保持连系紧紧相拥，身体因从下腹传来的热感和高潮的余韵而震颤着
+		PRINTFORML 调整一下呼吸后，二人不谋而合舌头再次缠绕在一起腰部不断互相碰撞，再次开始了交合
+		PRINTFORMW 体液互相混杂变得黏黏糊糊，二人一整晚互相贪恋对方沉溺于肉欲之中
+	CASE 27
+		PRINTFORML %ANAME(对象)%一边压住趴在床上的%ANAME(MASTER)%一边用肉棒往深处抽插
+		PRINTFORML 粗大的肉棒刺激子宫口时，%ANAME(MASTER)%身体如同被电击般跳了起来并娇喘着
+		PRINTFORML 过多的冲击令%ANAME(MASTER)%摇头求饶，但他毫不理会并用龟头插进子宫口
+		PRINTFORMW 然后就这样在子宫内释放出灼热的精液，%ANAME(MASTER)%头脑变得一片空白并痉挛的同时高潮了
+	CASE 28
+		PRINTFORML %ANAME(MASTER)%被%ANAME(对象)%举起了双腿、在激烈地侵犯下不停喘息着
+		PRINTFORML 像是要挖出腔壁般的粗暴的抽插、让%ANAME(MASTER)%抓紧了床单拼命地保持着意识
+		PRINTFORML 但是突然间腔内被射入了灼热的精液后、无法忍耐地大幅后弓起身体迎来了高潮
+		PRINTFORMW 即使在那么激烈地进攻下、%ANAME(MASTER)%都是一副恍惚的表情、在受到更加激烈地侵犯时不停地发出着愉悦的娇喘
+	CASE 29
+		PRINTFORML 一回战结束后%ANAME(MASTER)%吸吮著%ANAME(对象)%的肉棒进行着扫除口交
+		PRINTFORML 股间溢着白浊的%ANAME(MASTER)%将给予自己快乐的肉棒充满爱意地细心扫除
+		PRINTFORML %ANAME(MASTER)%热心的奉仕令肉棒再度变硬
+		PRINTFORMW 他推倒%ANAME(MASTER)%，%ANAME(MASTER)%因喜悦震颤同时张开双手迎接
+ENDSELECT
+CALL FUCK_TRAIN(MASTER, GET_ID(对象), @"%ANAME(对象)%の\@RAND:2 ? 肉棒 # 唇\@", ANAME(对象))
+CFLAG:对象:好感度 += 500 - RAND:200
+CFLAG:对象:支配度 += 500 - RAND:200
+CFLAG:对象:面识 = 1
+RETURN 1

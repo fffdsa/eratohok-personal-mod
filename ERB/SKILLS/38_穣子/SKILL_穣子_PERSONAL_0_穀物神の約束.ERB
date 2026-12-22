@@ -1,0 +1,85 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_38_PERSONAL_0_EXIST
+RETURN 1
+
+@SKILL_38_PERSONAL_0_NAME
+RESULTS = 谷物神的允诺
+
+;レベルは1-5まで
+@SKILL_38_PERSONAL_0_LEVEL
+RETURN 3
+
+;对象选择
+@SKILL_38_PERSONAL_0_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 能力, 3
+VARSET 能力
+COMBAT_SKILL_TARGET = 发动番号
+RETURN 1
+
+;发动判定
+@SKILL_38_PERSONAL_0_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+
+SIF 发动部队 < 0
+	RETURN CITY_OWNER:发动势力 == CFLAG:(发动者):所属 
+
+RETURN 0
+
+;效果をここに记述
+@SKILL_38_PERSONAL_0_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML 谷物神的力量使得经济富裕起来！ %GET_CITYNAME(发动势力)%的经济成长了！
+CITY_ECONOMY:发动势力 = MIN(CITY_ECONOMY:发动势力 + 3000, CITY_ECONOMY_LIMIT:发动势力)
+
+RETURN 1
+
+;
+@SKILL_38_PERSONAL_0_EXPLANATION
+RESULTS = 技能发动时，若自身为都市守将，则该都市经济力大幅增加，不超过上限。
+
+@SKILL_38_PERSONAL_0_CANT_TELL
+
+@SKILL_38_PERSONAL_0_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 150

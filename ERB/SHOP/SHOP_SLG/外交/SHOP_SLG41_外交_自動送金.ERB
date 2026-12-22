@@ -1,0 +1,581 @@
+﻿;-------------------------------------------------
+;赠礼（送礼）设置画面：赠送礼物(金) / 兵力支援 / 转移经济
+;框架沿用旧快捷送金：多选 + 每国策略 + 数额 + 统一设定，不另造一套
+;金仍用 送金策略/送金倍数/AUTO_INVEST_PRICE；兵/经济各一套存档变量
+;好感共享额度：送礼好感累计（回合末清零），三种赠礼合计不超过单次封顶
+;按钮码见 送礼_常量.ERH（本屏自管，全部 ≤999）
+;-------------------------------------------------
+@AUTO_SENDMONEY_SETTING
+;旧入口保留：默认赠送礼物(金)
+CALL 外交_送礼(送礼_资源_金钱)
+RETURN
+
+@外交_送礼(资源 = 0)
+#DIM 资源
+#DIM FIRST_LINE
+#DIM 选中, MAX_COUNTRY
+#DIM 选数
+#DIM 基准
+#DIM 数额
+#DIM 选中项
+#DIM 收益
+#DIM CONST 收入保底 = 500
+
+IF 资源 < 0 || 资源 > 2
+	资源 = 0
+ENDIF
+CALL TMP_CREATE_IS_FREE_MAP
+CALL TMP_CREATE_RECRUIT_BASE_MAP
+VARSET 选中
+FIRST_LINE = -1
+
+$SENDMONEY_SETTING_LOOP
+REDRAW 0
+IF FIRST_LINE >= 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+ENDIF
+FIRST_LINE = LINECOUNT
+CALL SINGLE_DRAWLINE
+CALL 送礼_标题(资源)
+PRINTFORML 设定后每回合征税时自动赠送；点[ ]多选、点国名设定数额、点[策略]切换
+PRINTFORML 比例低于{赠礼_比例下限}％不加好感、高于{赠礼_比例上限}％不再增加；三种赠礼共享同一好感额度
+CALL SINGLE_DRAWLINE
+选数 = 0
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF 选中:LOCAL
+		选数 ++
+NEXT
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL) || LOCAL == CFLAG:MASTER:所属 || COUNTRY_IS_CLOSED:LOCAL
+		CONTINUE
+	IF 选中:LOCAL
+		PRINTBUTTON "[x]", 送礼_按钮_多选首 + LOCAL
+	ELSE
+		PRINTBUTTON "[ ]", 送礼_按钮_多选首 + LOCAL
+	ENDIF
+	PRINTBUTTON @"[{LOCAL, 2, LEFT}]%姓名_显示(GET_COUNTRY_BOSS(LOCAL)), MAX_CHARANAME_LENGTH, LEFT%", 送礼_按钮_国名首 + LOCAL
+	CALL 送礼_策略按钮(LOCAL, 资源)
+	SELECTCASE 资源
+	CASE 1
+		基准 = GET_每回合征兵(LOCAL)
+		PRINTFORM  每回合征兵{基准, 7, RIGHT} 
+	CASE 2
+		基准 = MAX(GET_SUM_ECONOMY(LOCAL) / 500, 1)
+		PRINTFORM  经济基准{基准, 8, RIGHT} 
+	CASEELSE
+		基准 = GET_SUM_ECONOMY(LOCAL) / 100 + 收入保底
+		PRINTFORM  收入{基准, 9, RIGHT} 
+	ENDSELECT
+	数额 = GET_送礼数额(资源, LOCAL)
+	IF 数额 > 0
+		收益 = 送礼_本次好感(资源, LOCAL, 数额)
+		PRINTFORML 数额:{数额, 8, RIGHT} 预计好感+{好感_显示(收益)}
+	ELSE
+		PRINTFORML 数额:无
+	ENDIF
+NEXT
+CALL SINGLE_DRAWLINE
+PRINTFORML 已选{选数}个势力（统一切换策略只对已选势力生效）
+PRINTBUTTON "[全选]", 送礼_按钮_全选
+PRINTBUTTON "[清空]", 送礼_按钮_清空
+PRINTBUTTON "[每回合]", 送礼_按钮_每回合
+PRINTBUTTON "[仅一次]", 送礼_按钮_仅一次
+PRINTBUTTON "[不送]", 送礼_按钮_不送
+PRINTBUTTON "[统一金额设定]", 送礼_按钮_统一设定
+PRINTBUTTON "[返回]", 送礼_按钮_返回
+PRINTL
+PRINTBUTTON "[赠送礼物]", 送礼_按钮_金额
+PRINTBUTTON "[兵力支援]", 送礼_按钮_兵力
+PRINTBUTTON "[转移经济]", 送礼_按钮_经济
+PRINTL
+REDRAW 1
+
+$SENDMONEY_SETTING_INPUT
+INPUT
+选中项 = RESULT
+
+IF 选中项 == 送礼_按钮_返回
+	REDRAW 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	REDRAW 1
+	RETURN
+ELSEIF 选中项 == 送礼_按钮_全选
+	FOR LOCAL, 0, MAX_COUNTRY
+		SIF IS_COUNTRY(LOCAL) && LOCAL != CFLAG:MASTER:所属 && !COUNTRY_IS_CLOSED:LOCAL
+			选中:LOCAL = 1
+	NEXT
+ELSEIF 选中项 == 送礼_按钮_清空
+	VARSET 选中
+ELSEIF 选中项 == 送礼_按钮_每回合 || 选中项 == 送礼_按钮_仅一次 || 选中项 == 送礼_按钮_不送
+	IF 选数 == 0
+		PRINTFORML 请先点左侧的[ ]多选势力
+	ELSE
+		IF 选中项 == 送礼_按钮_每回合
+			LOCAL:1 = 1
+		ELSEIF 选中项 == 送礼_按钮_仅一次
+			LOCAL:1 = 2
+		ELSE
+			LOCAL:1 = 0
+		ENDIF
+		FOR LOCAL, 0, MAX_COUNTRY
+			SIF !选中:LOCAL
+				CONTINUE
+			CALL 送礼_写策略(资源, LOCAL, LOCAL:1)
+		NEXT
+	ENDIF
+ELSEIF 选中项 == 送礼_按钮_统一设定
+	CALL 送礼_统一设定(资源)
+ELSEIF 选中项 == 送礼_按钮_金额
+	资源 = 送礼_资源_金钱
+ELSEIF 选中项 == 送礼_按钮_兵力
+	资源 = 送礼_资源_兵力
+ELSEIF 选中项 == 送礼_按钮_经济
+	资源 = 送礼_资源_经济
+ELSEIF 选中项 >= 送礼_按钮_国名首 + 1 && 选中项 < 送礼_按钮_国名首 + MAX_COUNTRY
+	LOCAL = 选中项 - 送礼_按钮_国名首
+	CALL SEND_MONEY_AMOUNT_INPUT(LOCAL, GET_送礼数额(资源, LOCAL), 资源)
+	IF RESULT > 0
+		CALL 送礼_写数额(资源, LOCAL, RESULT)
+	ENDIF
+ELSEIF 选中项 >= 送礼_按钮_多选首 && 选中项 < 送礼_按钮_多选首 + MAX_COUNTRY
+	LOCAL = 选中项 - 送礼_按钮_多选首
+	IF IS_COUNTRY(LOCAL) && LOCAL != CFLAG:MASTER:所属
+		选中:LOCAL = 1 - 选中:LOCAL
+	ENDIF
+ELSEIF 选中项 >= 送礼_按钮_策略首 && 选中项 < 送礼_按钮_策略首 + MAX_COUNTRY
+	LOCAL = 选中项 - 送礼_按钮_策略首
+	IF IS_COUNTRY(LOCAL) && LOCAL != CFLAG:MASTER:所属
+		CALL 送礼_切策略(资源, LOCAL)
+	ENDIF
+ELSE
+	GOTO SENDMONEY_SETTING_LOOP
+ENDIF
+GOTO SENDMONEY_SETTING_LOOP
+
+;-------------------------------------------------
+;标题 / 行内策略按钮
+;-------------------------------------------------
+@送礼_标题(资源)
+#DIM 资源
+SELECTCASE 资源
+CASE 1
+	PRINTL ★赠礼 · 兵力支援
+CASE 2
+	PRINTL ★赠礼 · 转移经济
+CASEELSE
+	PRINTL ★赠礼 · 赠送礼物
+ENDSELECT
+RETURN
+
+@送礼_策略按钮(国, 资源)
+#DIM 国
+#DIM 资源
+#DIM 策略
+SELECTCASE 资源
+CASE 1
+	策略 = 送兵策略:(国)
+CASE 2
+	策略 = 送经济策略:(国)
+CASEELSE
+	策略 = 送金策略:(国)
+ENDSELECT
+IF 策略 == 1
+	PRINTBUTTON "[每回合]", 送礼_按钮_策略首 + 国
+ELSEIF 策略 == 2
+	PRINTBUTTON "[仅一次]", 送礼_按钮_策略首 + 国
+ELSE
+	PRINTBUTTON "[ 不送 ]", 送礼_按钮_策略首 + 国
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;读写：三种资源各一套变量，分支集中在这里
+;-------------------------------------------------
+@送礼_写策略(资源, 国, 值)
+#DIM 资源
+#DIM 国
+#DIM 值
+SELECTCASE 资源
+CASE 1
+	送兵策略:(国) = 值
+CASE 2
+	送经济策略:(国) = 值
+CASEELSE
+	送金策略:(国) = 值
+ENDSELECT
+RETURN
+
+@送礼_切策略(资源, 国)
+#DIM 资源
+#DIM 国
+SELECTCASE 资源
+CASE 1
+	送兵策略:(国) = (送兵策略:(国) + 1) % 3
+CASE 2
+	送经济策略:(国) = (送经济策略:(国) + 1) % 3
+CASEELSE
+	送金策略:(国) = (送金策略:(国) + 1) % 3
+ENDSELECT
+RETURN
+
+@送礼_写数额(资源, 国, 值)
+#DIM 资源
+#DIM 国
+#DIM 值
+SELECTCASE 资源
+CASE 1
+	送兵数量:(国) = 值
+	送兵倍数:(国) = 0
+CASE 2
+	送经济数量:(国) = 值
+	送经济倍数:(国) = 0
+CASEELSE
+	AUTO_INVEST_PRICE:(国) = 值
+	送金倍数:(国) = 0
+ENDSELECT
+;CLEAR:设定数额后把[不送]自动改成[每回合]（沿用旧行为）
+SELECTCASE 资源
+CASE 1
+	SIF 送兵策略:(国) == 0
+		送兵策略:(国) = 1
+CASE 2
+	SIF 送经济策略:(国) == 0
+		送经济策略:(国) = 1
+CASEELSE
+	SIF 送金策略:(国) == 0
+		送金策略:(国) = 1
+ENDSELECT
+RETURN
+
+@送礼_写倍数(资源, 国, 倍数)
+#DIM 资源
+#DIM 国
+#DIM 倍数
+SELECTCASE 资源
+CASE 1
+	送兵倍数:(国) = 倍数
+CASE 2
+	送经济倍数:(国) = 倍数
+CASEELSE
+	送金倍数:(国) = 倍数
+ENDSELECT
+RETURN
+
+;-------------------------------------------------
+;当前应送数额（倍数>0 按基准百分比，否则用固定值）
+;-------------------------------------------------
+@GET_送礼数额(资源, 国)
+#FUNCTION
+#DIM 资源
+#DIM 国
+#DIM 基准
+SELECTCASE 资源
+CASE 1
+	SIF 送兵倍数:(国) > 0
+		RETURNF MAX(送兵倍数:(国) * GET_每回合征兵(国) / 100, 1)
+	RETURNF 送兵数量:(国)
+CASE 2
+	基准 = MAX(GET_SUM_ECONOMY(国) / 500, 1)
+	SIF 送经济倍数:(国) > 0
+		RETURNF MAX(送经济倍数:(国) * 基准 / 100, 1)
+	RETURNF 送经济数量:(国)
+CASEELSE
+	SIF 送金倍数:(国) > 0
+		RETURNF MAX(送金倍数:(国) * (GET_SUM_ECONOMY(国) / 100 + 500) / 100, 1)
+	RETURNF AUTO_INVEST_PRICE:(国)
+ENDSELECT
+RETURNF 0
+
+;旧函数保留：快捷送金金额 = 赠礼·金 的数额
+@GET_快捷送金金额(ARG:0)
+#FUNCTION
+RETURNF GET_送礼数额(送礼_资源_金钱, ARG:0)
+
+;-------------------------------------------------
+;好感：单次封顶值与共享额度剩余
+;上限 = 该资源在 300% 比例时的收益；三种赠礼合计不超过上限
+;-------------------------------------------------
+@送礼_单次上限(资源, 国)
+#FUNCTION
+#DIM 资源
+#DIM 国
+#DIM 基准
+SELECTCASE 资源
+CASE 1
+	基准 = GET_每回合征兵(国)
+	SIF 基准 <= 0
+		RETURNF 0
+	RETURNF 赠礼_兵好感(国, 基准 * 赠礼_比例上限 / 100)
+CASE 2
+	基准 = GET_SUM_ECONOMY(国) / 500
+	SIF 基准 <= 0
+		RETURNF 0
+	RETURNF 赠礼_经济好感(国, 基准 * 赠礼_比例上限 / 100)
+CASEELSE
+	基准 = GET_SUM_ECONOMY(国) / 100 + 500
+	RETURNF CALC_SEND_MONEY_GAIN(国, 基准 * 赠礼_比例上限 / 100)
+ENDSELECT
+RETURNF 0
+
+@送礼_本次好感(资源, 国, 数额)
+#FUNCTION
+#DIM 资源
+#DIM 国
+#DIM 数额
+#DIM 收益
+#DIM 剩余
+SELECTCASE 资源
+CASE 1
+	收益 = 赠礼_兵好感(国, 数额)
+CASE 2
+	收益 = 赠礼_经济好感(国, 数额)
+CASEELSE
+	收益 = CALC_SEND_MONEY_GAIN(国, 数额)
+ENDSELECT
+SIF 收益 <= 0
+	RETURNF 0
+剩余 = 送礼_单次上限(资源, 国) - 送礼好感累计:(国)
+SIF 剩余 <= 0
+	RETURNF 0
+RETURNF MIN(收益, 剩余)
+
+;-------------------------------------------------
+;统一金额设定(对全部可送势力一次性设定)
+;-------------------------------------------------
+@送礼_统一设定(资源 = 0)
+#DIM 资源
+#DIM FIRST_LINE
+#DIM CONST 倍数 = 25, 50, 75, 100, 150, 200, 300
+#DIM 选定
+#DIM 固定额
+#DIM 最少
+IF 资源 < 0 || 资源 > 2
+	资源 = 0
+ENDIF
+FIRST_LINE = LINECOUNT
+CALL SINGLE_DRAWLINE
+PRINTFORML 统一金额设定（对象是全部可送势力、含当前策略为[不送]的）
+IF 资源 == 1
+	PRINTFORML 按「该势力每回合征兵」的倍数设定：
+ELSEIF 资源 == 2
+	PRINTFORML 按「该势力经济力基准」的倍数设定：
+ELSE
+	PRINTFORML 按「该势力每回合收入」的倍数设定：
+ENDIF
+PRINTBUTTON "[×0.25基准]", 1
+PRINTBUTTON "[×0.5基准]", 2
+PRINTBUTTON "[×0.75基准]", 3
+PRINTBUTTON "[×1基准]", 4
+PRINTL
+PRINTBUTTON "[×1.5基准]", 5
+PRINTBUTTON "[×2基准]", 6
+PRINTBUTTON "[×3基准]", 7
+PRINTBUTTON "[改成固定数额]", 9
+PRINTL
+PRINTFORML [0]取消（设定数额后会自动把该势力策略改成[每回合]）
+
+$SENDMONEY_SET_ALL_INPUT
+INPUT
+选定 = RESULT
+IF 选定 >= 1 && 选定 <= 7
+	FOR LOCAL, 0, MAX_COUNTRY
+		SIF !IS_COUNTRY(LOCAL) || LOCAL == CFLAG:MASTER:所属 || COUNTRY_IS_CLOSED:LOCAL
+			CONTINUE
+		CALL 送礼_写倍数(资源, LOCAL, 倍数:(选定 - 1))
+		CALL 送礼_写策略(资源, LOCAL, MAX(送礼_取策略(资源, LOCAL), 1))
+	NEXT
+ELSEIF 选定 == 9
+	最少 = 1
+	IF 资源 == 1
+		最少 = 500
+	ELSEIF 资源 == 2
+		最少 = 50
+	ENDIF
+	PRINTFORML 输入固定数额({最少}～50000)
+	INPUT
+	固定额 = RESULT
+	IF 固定额 >= 最少 && 固定额 <= 50000
+		FOR LOCAL, 0, MAX_COUNTRY
+			SIF !IS_COUNTRY(LOCAL) || LOCAL == CFLAG:MASTER:所属 || COUNTRY_IS_CLOSED:LOCAL
+				CONTINUE
+			CALL 送礼_写数额(资源, LOCAL, 固定额)
+		NEXT
+	ELSE
+		PRINTFORML 已取消
+	ENDIF
+ELSE
+	IF 选定 != 0
+		CLEARLINE 1
+		GOTO SENDMONEY_SET_ALL_INPUT
+	ENDIF
+ENDIF
+CLEARLINE LINECOUNT - FIRST_LINE
+RETURN
+
+@送礼_取策略(资源, 国)
+#FUNCTION
+#DIM 资源
+#DIM 国
+SELECTCASE 资源
+CASE 1
+	RETURNF 送兵策略:(国)
+CASE 2
+	RETURNF 送经济策略:(国)
+CASEELSE
+	RETURNF 送金策略:(国)
+ENDSELECT
+RETURNF 0
+
+;-------------------------------------------------
+;回合末自动赠送（征税时调用）
+;顺序：金 → 兵 → 经济；三国共用 送礼好感累计，额度用尽则只跳过不加好感
+;-------------------------------------------------
+@AUTO_SENDMONEY
+#DIM 送金额
+#DIM 数额
+#DIM 收益
+#DIM 上限
+#DIM 剩余
+#DIM 可送
+#DIM 我方
+
+SIF !IS_COUNTRY(CFLAG:MASTER:所属)
+	RETURN
+我方 = CFLAG:MASTER:所属
+
+;旧档兼容:非法策略/倍数归位
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF 送金策略:LOCAL < 0 || 送金策略:LOCAL > 2
+		送金策略:LOCAL = 0
+	SIF 送金倍数:LOCAL < 0 || 送金倍数:LOCAL > 300
+		送金倍数:LOCAL = 0
+	SIF 送兵策略:LOCAL < 0 || 送兵策略:LOCAL > 2
+		送兵策略:LOCAL = 0
+	SIF 送兵倍数:LOCAL < 0 || 送兵倍数:LOCAL > 300
+		送兵倍数:LOCAL = 0
+	SIF 送经济策略:LOCAL < 0 || 送经济策略:LOCAL > 2
+		送经济策略:LOCAL = 0
+	SIF 送经济倍数:LOCAL < 0 || 送经济倍数:LOCAL > 300
+		送经济倍数:LOCAL = 0
+NEXT
+
+CALL TMP_CREATE_IS_FREE_MAP
+CALL TMP_CREATE_RECRUIT_BASE_MAP
+
+;---- 1 赠送礼物(金) ----
+LOCAL:1 = 0
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL) || LOCAL == 我方 || COUNTRY_IS_CLOSED:LOCAL
+		CONTINUE
+	SIF 送金策略:LOCAL == 0
+		CONTINUE
+	SIF MONEY:(我方) <= 0
+		CONTINUE
+	送金额 = MIN(GET_送礼数额(送礼_资源_金钱, LOCAL), MONEY:(我方))
+	SIF 送金额 <= 0
+		CONTINUE
+	上限 = 送礼_单次上限(送礼_资源_金钱, LOCAL)
+	剩余 = 上限 - 送礼好感累计:(LOCAL)
+	SIF 剩余 <= 0
+		CONTINUE
+	收益 = CALC_SEND_MONEY_GAIN(LOCAL, 送金额)
+	SIF 收益 <= 0
+		CONTINUE
+	IF 收益 > 剩余
+		送金额 = MAX(送金额 * 剩余 / 收益, 1)
+		送金额 = MIN(送金额, MONEY:(我方))
+		收益 = CALC_SEND_MONEY_GAIN(LOCAL, 送金额)
+		SIF 收益 <= 0
+			CONTINUE
+	ENDIF
+	IF LOCAL:1 == 0
+		CALL SINGLE_DRAWLINE
+		LOCAL:1 = 1
+	ENDIF
+	CALL SEND_MONEY(LOCAL, 送金额)
+	送礼好感累计:(LOCAL) += MIN(RESULT, 剩余)
+	SIF 送金策略:LOCAL == 2
+		送金策略:LOCAL = 0
+NEXT
+
+;---- 2 兵力支援 ----
+LOCAL:1 = 0
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL) || LOCAL == 我方 || COUNTRY_IS_CLOSED:LOCAL
+		CONTINUE
+	SIF 送兵策略:LOCAL == 0
+		CONTINUE
+	可送 = COUNTRY_SOLDIER:(我方)
+	SIF 可送 < 500
+		CONTINUE
+	数额 = MIN(GET_送礼数额(送礼_资源_兵力, LOCAL), 可送)
+	SIF 数额 < 500
+		CONTINUE
+	上限 = 送礼_单次上限(送礼_资源_兵力, LOCAL)
+	剩余 = 上限 - 送礼好感累计:(LOCAL)
+	SIF 剩余 <= 0
+		CONTINUE
+	收益 = 赠礼_兵好感(LOCAL, 数额)
+	SIF 收益 <= 0
+		CONTINUE
+	IF 收益 > 剩余
+		数额 = MAX(数额 * 剩余 / 收益, 500)
+		数额 = MIN(数额, 可送)
+		收益 = 赠礼_兵好感(LOCAL, 数额)
+		SIF 收益 <= 0
+			CONTINUE
+	ENDIF
+	IF LOCAL:1 == 0
+		CALL SINGLE_DRAWLINE
+		LOCAL:1 = 1
+	ENDIF
+	COUNTRY_SOLDIER:(我方) -= 数额
+	COUNTRY_SOLDIER:(LOCAL) += 数额
+	CALL 势力_历史_累计(我方, 31, 数额 * 100)
+	CALL DIPLOMACY_IMPROVE_RELATION(LOCAL, 收益)
+	PRINTFORML 已向%GET_COUNTRY_NAME(LOCAL)%支援{数额}兵力
+	送礼好感累计:(LOCAL) += MIN(收益, 剩余)
+	SIF 送兵策略:LOCAL == 2
+		送兵策略:LOCAL = 0
+NEXT
+
+;---- 3 转移经济 ----
+LOCAL:1 = 0
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL) || LOCAL == 我方 || COUNTRY_IS_CLOSED:LOCAL
+		CONTINUE
+	SIF 送经济策略:LOCAL == 0
+		CONTINUE
+	可送 = GET_SUM_ECONOMY(我方) / 500
+	SIF 可送 < 50
+		CONTINUE
+	数额 = MIN(GET_送礼数额(送礼_资源_经济, LOCAL), 可送)
+	SIF 数额 < 50
+		CONTINUE
+	上限 = 送礼_单次上限(送礼_资源_经济, LOCAL)
+	剩余 = 上限 - 送礼好感累计:(LOCAL)
+	SIF 剩余 <= 0
+		CONTINUE
+	收益 = 赠礼_经济好感(LOCAL, 数额)
+	SIF 收益 <= 0
+		CONTINUE
+	IF 收益 > 剩余
+		数额 = MAX(数额 * 剩余 / 收益, 50)
+		数额 = MIN(数额, 可送)
+		收益 = 赠礼_经济好感(LOCAL, 数额)
+		SIF 收益 <= 0
+			CONTINUE
+	ENDIF
+	IF LOCAL:1 == 0
+		CALL SINGLE_DRAWLINE
+		LOCAL:1 = 1
+	ENDIF
+	CALL SHIFT_ECONOMY(我方, LOCAL, 数额 * 100)
+	CALL 势力_历史_累计(我方, 31, 数额 * 220)
+	CALL DIPLOMACY_IMPROVE_RELATION(LOCAL, 收益)
+	PRINTFORML 已向%GET_COUNTRY_NAME(LOCAL)%转移{数额}经济力
+	TRYCALL SHOP_LIFE_USERSHOP68_CONFERENCE(我方, LOCAL)
+	送礼好感累计:(LOCAL) += MIN(收益, 剩余)
+	SIF 送经济策略:LOCAL == 2
+		送经济策略:LOCAL = 0
+NEXT

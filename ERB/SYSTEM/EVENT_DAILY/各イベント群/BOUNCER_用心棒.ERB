@@ -1,0 +1,79 @@
+﻿@EVENT_DAILY_BOUNCER_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_BOUNCER_RATE()
+RETURN 20
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_BOUNCER_DECISION()
+RETURN DAY >= 10
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_BOUNCER_GENRE()
+RETURN デイリー_ジャンル_雇用
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_BOUNCER()
+#DIM 对象
+#DIM 素质
+#DIM 料金
+
+CALL CREATE_RANDOM_CHARA()
+对象 = RESULT
+
+;生成に失败したらRETURN 0
+SIF RESULT == -1
+	RETURN 0
+
+ABL:对象:武斗 = RAND(60, 85)
+ABL:对象:防卫 = RAND(60, 85)
+ABL:对象:知略 = RAND(60, 80)
+ABL:对象:政治 = 280 - (ABL:对象:武斗 + ABL:对象:知略 + ABL:对象:防卫)
+ABL:对象:歌唱 = RAND(20, 40)
+ABL:对象:料理 = 60 - ABL:对象:歌唱
+
+料金 = RAND(20000, 30000)
+
+PRINTFORML %ANAME(MASTER)%正在工作的时候、侍从通知有客来访
+PRINTFORMW 好像是有对自己实力很有自信的人想要成为士官
+PRINTFORML 非常欢迎优秀的人材……如果真的是非常优秀的话
+PRINTFORMW 不管怎样、%ANAME(MASTER)%决定先见一面……
+PRINTFORML
+PRINTFORM 客人的名字是
+CALL COLOR_PRINT(@"%ANAME(对象)%", カラー_注意)
+PRINTFORMW
+PRINTFORML %ANAME(对象)%稍微展示了一下能力、原来如此、是个不简单的家伙
+PRINTFORMW 这样的话、让其加入%ANAME(MASTER)%的势力、肯定会非常活跃的吧……
+PRINTFORM %ANAME(对象)%、要求提供安家费
+CALL COLOR_PRINT(@"{料金}", カラー_注意)
+PRINTFORML 金
+PRINTFORMW 虽然价格不低、但是能迎来有实力的人是钱所无法代替的……
+CALL SINGLE_DRAWLINE
+PRINTFORML 现在的资金:{MONEY}
+CALL ASK_MULTI_JUDGE(@"支付{料金}金雇用", MONEY >= 料金, "拒绝", 1)
+IF RESULT == 0
+	PRINTFORMW 欢迎%ANAME(对象)%的加入……
+	CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+	;MONEY -= 料金
+	CALL ADD_MONEY(-1*(料金))
+ELSE
+	PRINTFORMW 决定让其回去……
+	CALL DELETE_CHARA(对象)
+ENDIF
+RETURN 1

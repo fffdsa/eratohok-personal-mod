@@ -1,0 +1,147 @@
+﻿;现在　KOJO_SYSTEM.ERBで、TCVAR:52 || TCVAR:53（快乐失神or酒醉睡眠や离脱状态）なら
+;口上が抑制されるため体力不足以外は死に分岐
+;酒醉い・快乐失神・疲劳
+@KOJO_K10_SYNCOPE(レミリア_对象)
+#DIM レミリア_对象
+#DIM レミリア
+
+IF !レミリア_对象
+	レミリア_对象 = MASTER
+ENDIF
+
+レミリア = NAME_TO_CHARA("レミリア")
+
+PRINT 「
+PRINTDATA
+	DATAFORM 啊
+	;TranslatedMark あ
+	DATAFORM 啊啊
+	;TranslatedMark あぁ
+	DATAFORM 啊啊
+	;TranslatedMark ああ
+	DATAFORM 啊呜
+	;TranslatedMark あぅ
+	DATAFORM 啊呜
+	;TranslatedMark あう
+	DATAFORM 啊咕
+	;TranslatedMark あく
+	DATAFORM 啊呼
+	;TranslatedMark あふ
+	DATAFORM 啊嗯
+	;TranslatedMark あん
+	DATAFORM 呜
+	;TranslatedMark う
+	DATAFORM 呜啊
+	;TranslatedMark うあ
+	DATAFORM 呜啊
+	;TranslatedMark うぁ
+	DATAFORM 呜呜
+	;TranslatedMark うう
+	DATAFORM 呜呜
+	;TranslatedMark うぅ
+	DATAFORM 呜咕
+	;TranslatedMark うく
+	DATAFORM 嗯哼
+	;TranslatedMark うふ
+	DATAFORM 咕
+	;TranslatedMark く
+	DATAFORM 咕呼啊
+	;TranslatedMark くふあ
+	DATAFORM 咕呼啊
+	;TranslatedMark くふぁ
+	DATAFORM 咕呜
+	;TranslatedMark くう
+	DATAFORM 咕呜
+	;TranslatedMark くぅ
+	DATAFORM 咕呼
+	;TranslatedMark くふ
+	DATAFORM 哈
+	;TranslatedMark は
+	DATAFORM 哈啊
+	;TranslatedMark はあ
+	DATAFORM 哈啊
+	;TranslatedMark はぁ
+	DATAFORM 哈呜
+	;TranslatedMark はう
+	DATAFORM 哈呜
+	;TranslatedMark はぅ
+	DATAFORM 哈啊
+	;TranslatedMark はく
+	DATAFORM 哈呜
+	;TranslatedMark はふ
+	DATAFORM 呼
+	;TranslatedMark ふ
+	DATAFORM 呼啊
+	;TranslatedMark ふあ
+	DATAFORM 呼啊
+	;TranslatedMark ふぁ
+	DATAFORM 呼——
+	;TranslatedMark ふう
+	DATAFORM 呼呜
+	;TranslatedMark ふぅ
+	DATAFORM 嗯
+	;TranslatedMark ん
+	DATAFORM 嗯啊
+	;TranslatedMark んあ
+	DATAFORM 嗯呜
+	;TranslatedMark んう
+	DATAFORM 嗯咕
+	;TranslatedMark んく
+	DATAFORM 嗯呼
+	;TranslatedMark んふ
+	DATAFORM 嗯嗯
+	;TranslatedMark んん
+ENDDATA
+PRINTFORM %BREAK_K10("中", レミリア_对象)%
+
+PRINTDATA
+	DATAFORM 嗯嗯呼
+	;TranslatedMark んんふ
+	DATAFORM 呼啊……
+	;TranslatedMark ふぁ……
+	DATAFORM ……嗯、呜
+	;TranslatedMark ……ん、ぅ
+	DATAFORM 嗯……呜
+	;TranslatedMark ん……う
+	DATAFORM 呼啊啊
+	;TranslatedMark ふあぁ
+	DATAFORM 咕呼
+	;TranslatedMark くふ
+	DATAFORM ……呜
+	;TranslatedMark ……う
+	DATAFORM 哈……
+	;TranslatedMark は……
+	DATAFORM 啊……嗯
+	;TranslatedMark あ……ん
+ENDDATA
+PRINTFORM %BREAK_K10("中", レミリア_对象)%
+
+PRINTDATA
+	DATAFORM 呜、呼
+	;TranslatedMark う、ふ
+	DATAFORM 啊……啊
+	;TranslatedMark あ……ぁ
+	DATAFORM 呼啊
+	;TranslatedMark ふぁ
+	DATAFORM 啊嗯
+	;TranslatedMark あん
+	DATAFORM 哈、呼
+	;TranslatedMark は、ふ
+	DATAFORM 嗯咕……
+	;TranslatedMark んく……
+	DATAFORM 呜……
+	;TranslatedMark う……
+	DATAFORM 哈啊
+	;TranslatedMark はぁ
+	DATAFORM 呼呜……嗯
+	;TranslatedMark ふぅ……ん
+ENDDATA
+
+PRINTFORM %BREAK_K10("末", レミリア_对象)%
+PRINTL 」
+
+;─────────────────────────────────────── 
+;●戻る
+;─────────────────────────────────────── 
+RETURN 0
+

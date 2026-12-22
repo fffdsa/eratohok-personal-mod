@@ -1,0 +1,1514 @@
+﻿;==============================================================================
+;■シナリオ21
+;　倾城乱游の记忆
+;　eraTohloveKHのシナリオ3を他人が移植
+;==============================================================================
+;==============================================================================
+;◆初期设定
+;==============================================================================
+@SCENARIO_NAME_21
+RESULTS = 倾城乱游の记忆
+RETURN
+
+@SCENARIO_INTRO_21
+PRINTFORML
+PRINTFORMW 幻想乡分裂了！
+;TranslatedMark 幻想乡は分裂した！
+PRINTFORMW 各个势力怀抱着不同的想法、开始争斗！
+;TranslatedMark 各々が样々な思惑を络め、争いあう！
+PRINTFORMW 争执的原因是……玩家自身！？
+;TranslatedMark 争いの原因は……プレイヤー自身！？
+PRINTFORMW 好像被什么诅咒了……
+;TranslatedMark 何か咒いのような物をかけられたらしい……
+PRINTFORML
+PRINTFORML ※随机方案
+;TranslatedMark ※ランダム系シナリオです
+PRINTFORML ※不擅长应付傲娇的人还是无视比较好
+;TranslatedMark ※ヤンデレが苦手な方はスルーしたほうが良いかもしれません
+PRINTFORML ※对于喜欢不良少女的人来说，这说不定是一个令人高兴的剧本
+;TranslatedMark ※ヤンデレが好きな方には嬉しいシナリオ、かどうかは定かではありません
+PRINTFORMW
+PRINTL
+
+;ランダムキャラは选择に委ねる
+FLAG:OPランダムキャラ使用 = 0
+@SCENARIO_MAPSELECT_21
+PRINTFORML
+PRINTFORML 要使用哪一张地图游戏？
+;TranslatedMark どのマップでプレイしますか？
+CALL ASK_MULTI("默认", "幻想乡","日本", "欧洲")
+;TranslatedMark "デフォルト","幻想乡", "日本", "ヨーロッパ"
+SELECTCASE RESULT
+	CASE 0
+		MAPID '= "DEFAULT"
+	CASE 1
+		MAPID '= "GENSOU"
+	CASE 2
+		MAPID '= "JAPAN"
+	CASE 3
+		MAPID '= "EU"
+ENDSELECT
+
+@SCENARIO_PLACEMENT_21
+;◇势力设定
+
+;●空势力
+COUNTRY_BOSS:0 = 0
+COUNTRY_COLOR:0 = GETDEFCOLOR()
+;全国空势力
+FOR LOCAL:0, 0, MAX_CITY
+	;空势力
+	CITY_OWNER:(LOCAL:0) = 0
+	;空势力国への兵配备（500～5000）
+	CITY_SOLDIER:(LOCAL:0) = RAND:4500 + 4000
+NEXT
+
+;全员无所属・放浪
+FOR LOCAL:0, 1, CHARANUM
+	IF CSTR:(LOCAL:0):99 != "あなた"
+		;所属势力
+		CFLAG:(LOCAL:0):所属 = 0
+		;特殊状态
+		CFLAG:(LOCAL:0):特殊状态 = 特殊状态_放浪
+	ENDIF
+NEXT
+
+;◇经济规模の设定
+;CALL SHARED_SETTING_ECONOMY
+
+;◇防卫倍率の设定
+;CALL SHARED_SETTING_GUARD
+
+;◇兵力の初期配置
+CALL INIT_ARMY
+
+;◇关系设定
+CALL SHARED_SETTING_RELATION
+
+; ホントはシナリオ开始后に建国してほしいけど、１つも势力が无い状态で[ランダム]を选ぶとエラー落ちするっぽいので回避
+CALL SCENARIO_21_SELECT_RBOSS(7, 12)
+
+
+;==============================================================================
+;◆定例イベント
+;　ターンエンド时に呼び出される
+;==============================================================================
+@SCENARIO_EVENT_21
+#DIM 对象士官番号
+#DIM 暗堕ち君主番号
+
+对象士官番号 = ID_TO_CHARA(SCVAR:3)
+暗堕ち君主番号 = ID_TO_CHARA(SCVAR:4)
+
+IF SCVAR:2 && (对象士官番号 < 0 || 暗堕ち君主番号 < 0)
+	; エラー落ちしないことを最优先にする
+	CALL SCENARIO_21_RESET_SCVARS
+ENDIF
+
+;IF DAY == 1
+;	CALL SCENARIO_21_SELECT_RBOSS(7, 12)
+;ENDIF
+
+;─────────────────────────────────────
+;◇倾城(SCVAR:2 SCVAR:3 SCVAR:4 使用)
+;●概要
+;○使用しているシナリオ用变数
+;　▼SCVAR:2……イベント进行度
+;　▼SCVAR:3……对象士官ID
+;　▼SCVAR:4……暗堕ち君主ID
+;イベントの概要：
+;○进行度０……每ターン陷落持ちは确率で自分より主人公への好感度が高いキャラに友好度-敌对度+。
+;　　　　　　　亲爱だと敌对度の上がり方がより大きくなる。
+;　　　　　　　自军士官と他军でそれぞれ、最も主人公への好意が高い者は友好度・敌对度を表示する。
+;○进行度１……自军君主が自军士官に敌对度が高まると警告する。
+;　　　　　　　▼「君主が大切」「仲间が大切」……で好感度+敌对度-。
+;　　　　　　　▼「士官が大切」……进行度２のフラグオン。
+;○进行度２……主人公势力の君主に睨まれた同势力士官が独立に诱ってくる。
+;　　　　　　　▼「ついていく」……独立
+;　　　　　　　▼「ひきとめる」……进行度３のフラグオン。
+;○进行度３……主人公势力の君主に睨まれた同势力士官が地方派遣され放浪する
+;　　　　　　　内部的には未登场扱いとなり地方派遣と同样に能力に应じて兵追加される。
+;　　　　　　　▼「后を追う」……自军君主に监禁されて捕虏になる。
+;　　　　　　　▼「黙り込む」……现状维持になる。进行度４のフラグオン。
+;○进行度４　　状况が大きく变化したら、それに应じて对象を生き返し、状况に应じた处理をする。
+;　　　　　　　▼主人公の斩首……对象を生き返す（斩首口上を表示できるようにするだけ）
+;　　　　　　　▼主人公の独立……对象を生き返して主人公势力に士官させる。
+;　　　　　　　▼主人公の士官先变更……对象を生き返して主人公势力に士官させる。
+;　　　　　　　▼主人公の无所属化・捕虏でない（灭亡）……对象を生き返して最大势力から国を一つ贳って独立、主人公がそこへ士官。
+;　　　　　　　▼上记にあてはまらない场合、２ターン经过后、对象が生きていると噂に闻く。この段阶では内部的には死んだまま。
+;　　　　　　　▼３ターン经过后、对象を生き返して选择肢を表示する。
+;　　　　　　　▼「独立する」……对象を生き返して最大军から国を一つ贳って独立、主人公がそこへ士官。
+;　　　　　　　▼「他势力へ诱う」……对象を生き返して他军の支配国数を表示したリンクを出し、选择した先に对象と主人公が二人で仕官。
+;　　　　　　　▼「ここに残る」……对象を生き返して对象を地方派遣した君主への敌对度が最も高い君主のいる军へ士官。
+;　　　　　　　主人公は无所属なら自分を监禁した君主に士官して捕虏状态を解除。无所属でなければ现状维持。
+;─────────────────────────────────────
+;●イベント１～２のリセット
+;─────────────────────────────────────
+;警告・逃避行独立まではリセット可
+;３・４・５・６は后に引けない状况なのでリセットしない
+IF DAY % 1 == 0 && SCVAR:2 >= 1 && SCVAR:2 < 3
+	;○主人公が放浪、または捕虏、または妊娠などの行动不能
+	IF CFLAG:MASTER:所属 == 0 || CFLAG:MASTER:捕虏先 || CFLAG:MASTER:行动不能状态
+		CALL SCENARIO_21_RESET_SCVARS
+	;主人公の君主が变わっている
+	ELSEIF 暗堕ち君主番号 != GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+		CALL SCENARIO_21_RESET_SCVARS
+	ENDIF
+	;○对象が特殊状况（放浪または死亡）または捕虏、または妊娠などの行动不能
+	IF CFLAG:对象士官番号:特殊状态 || CFLAG:对象士官番号:捕虏先 || CFLAG:对象士官番号:行动不能状态
+		CALL SCENARIO_21_RESET_SCVARS
+	;对象の君主が变わっている
+	ELSEIF 暗堕ち君主番号 != GET_COUNTRY_BOSS(CFLAG:对象士官番号:所属)
+		CALL SCENARIO_21_RESET_SCVARS
+	ENDIF
+	;○暗堕ち君主特殊状况（放浪または死亡）または捕虏、または妊娠などの行动不能
+	IF CFLAG:暗堕ち君主番号:特殊状态 || CFLAG:暗堕ち君主番号:捕虏先 || CFLAG:暗堕ち君主番号:行动不能状态
+		CALL SCENARIO_21_RESET_SCVARS
+	;暗堕ち君主が君主でなくなっている
+	ELSEIF 暗堕ち君主番号 != GET_COUNTRY_BOSS(CFLAG:暗堕ち君主番号:所属)
+		CALL SCENARIO_21_RESET_SCVARS
+	ENDIF
+	;○好感度逆转（暗堕ちしそうな君主の好感度＞对象の好感度）
+	IF CFLAG:暗堕ち君主番号:好感度 > CFLAG:对象士官番号:好感度
+		CALL SCENARIO_21_RESET_SCVARS
+	ENDIF
+ENDIF
+
+;─────────────────────────────────────
+;●倾城进行度４监禁または日常からの救出
+;─────────────────────────────────────
+;发生条件：
+;イベント进行度が３以上
+;特に何事もなければ地方派遣が起きてから２期续き、３期目に终了する
+IF DAY % 1 == 0 && SCVAR:2 >= 3
+	对象士官番号 = ID_TO_CHARA(SCVAR:3)
+	暗堕ち君主番号 = ID_TO_CHARA(SCVAR:4)
+	;----------------------------------------------------------------------
+	;○途中・主人公が斩首された
+	;----------------------------------------------------------------------
+	IF FLAG:强制エンドフラグ
+		;主人公处刑时の口上を出すために生き返す
+		CALL CHANGE_COUNTRY(对象士官番号, 0, 1, 0)
+	;----------------------------------------------------------------------
+	;○途中・主人公が独立した
+	;----------------------------------------------------------------------
+	ELSEIF CFLAG:MASTER:所属 && GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == MASTER
+		;对象が未登场状态から通常状态になる
+		;主人公の势力に对象が士官
+		CALL CHANGE_COUNTRY(对象士官番号, CFLAG:MASTER:所属, 1, 0)
+		CALL SCENARIO_21_COLOR_LINE
+		SETCOLOR カラー_オレンジ
+		PRINTFORMW 流浪的%ANAME(对象士官番号)%在我们这里成为了士官！
+		;TranslatedMark 放浪していた%ANAME(对象士官番号)%が我が阵に士官した！
+		RESETCOLOR
+		CALL SCENARIO_21_COLOR_LINE
+		PRINTFORMW %ANAME(MASTER)%小跑过去迎接%ANAME(对象士官番号)%
+		;TranslatedMark %ANAME(MASTER)%は小走りになって%ANAME(对象士官番号)%を出迎えた
+		PRINTFORML
+		PRINTFORMW %ANAME(对象士官番号)%似乎是被%ANAME(暗堕ち君主番号)%的士兵追赶而到来的
+		;TranslatedMark %ANAME(对象士官番号)%は%ANAME(暗堕ち君主番号)%の兵に追われて身を潜めていたらしい
+		PRINTFORMW 他这么说着，因为听说了%ANAME(MASTER)%的独立，连夜赶过来仕官
+		;TranslatedMark %ANAME(MASTER)%の独立を知って居ても立っても居られず、士官しに来たことを话した
+		PRINTFORML
+		IF TALENT:对象士官番号:自制心 || TALENT:对象士官番号:难以越过的底线
+			PRINTFORMW %ANAME(对象士官番号)%默默地抱住%ANAME(MASTER)%，直到冷静下来为止一直在抚摸着后背…
+			;TranslatedMark %ANAME(对象士官番号)%は黙って%ANAME(MASTER)%を抱き缔めて落ち着くまで背中を抚で续けた…
+		ELSEIF TALENT:对象士官番号:老实 || TALENT:对象士官番号:悲观的
+			PRINTFORMW %ANAME(对象士官番号)%抱住%ANAME(MASTER)%，感动的流下了眼泪…
+			;TranslatedMark %ANAME(对象士官番号)%は%ANAME(MASTER)%を抱き缔めて感极まった泪を流した…
+		ELSEIF TALENT:对象士官番号:自尊心高 || TALENT:对象士官番号:坚强 || TALENT:对象士官番号:乐观的
+			PRINTFORMW %ANAME(对象士官番号)%紧紧抱住%ANAME(MASTER)%，鼓励着，耐心等待着…
+			;TranslatedMark %ANAME(对象士官番号)%は%ANAME(MASTER)%を抱き缔め、よく耐えて待っていてくれたと何度も褒めた…
+		ELSE
+			PRINTFORMW 两人因彼此的再会而高兴，发誓再也不分开…
+			;TranslatedMark 二人は互いの再会を喜んで、二度と离れまいと誓い合った…
+		ENDIF
+		WAIT
+		CALL SCENARIO_21_RESET_SCVARS
+	;----------------------------------------------------------------------
+	;○途中・主人公は无所属でなく、士官先が暗堕ち君主でない
+	;----------------------------------------------------------------------
+	ELSEIF CFLAG:MASTER:所属 && GET_COUNTRY_BOSS(CFLAG:MASTER:所属) != 暗堕ち君主番号
+		;对象が未登场状态から通常状态になる
+		;主人公の势力に对象が士官
+		CALL CHANGE_COUNTRY(对象士官番号, CFLAG:MASTER:所属, 1, 0)
+		CALL SCENARIO_21_COLOR_LINE
+		SETCOLOR カラー_オレンジ
+		PRINTFORMW 流浪的%ANAME(对象士官番号)%在我们这里成为了士官！
+		;TranslatedMark 放浪していた%ANAME(对象士官番号)%が我が阵に士官した！
+		RESETCOLOR
+		CALL SCENARIO_21_COLOR_LINE
+		PRINTFORMW %ANAME(MASTER)%小跑过去迎接%ANAME(对象士官番号)%
+		;TranslatedMark %ANAME(MASTER)%は小走りになって%ANAME(对象士官番号)%を出迎えた
+		PRINTL
+		PRINTFORML %ANAME(对象士官番号)%似乎是被%ANAME(暗堕ち君主番号)%的士兵追赶而到来的
+		;TranslatedMark %ANAME(对象士官番号)%は%ANAME(暗堕ち君主番号)%の兵に追われて身を潜めていたらしい
+		PRINTFORMW 因为%ANAME(暗堕ち君主番号)%不在了，变成了自由之身，她这么诉说着来见%ANAME(MASTER)%之前的事
+		;TranslatedMark %ANAME(暗堕ち君主番号)%が居なくなって自由の身になり、%ANAME(MASTER)%に会いに来たことを话した
+		PRINTL
+		PRINTFORML 和%ANAME(暗堕ち君主番号)%关系很好的%ANAME(MASTER)%的心情和立场都很复杂
+		;TranslatedMark %ANAME(暗堕ち君主番号)%とも亲しい间柄だった%ANAME(MASTER)%は气持ちも立场も复杂だが
+		PRINTFORMW 现在只为能和%ANAME(对象士官番号)%再会而感到深深的高兴
+		;TranslatedMark 今はただ%ANAME(对象士官番号)%と再会できたことを深く喜んだ
+		PRINTL
+		IF TALENT:对象士官番号:自制心 || TALENT:对象士官番号:难以越过的底线
+			PRINTFORMW %ANAME(对象士官番号)%默默地抱住%ANAME(MASTER)%，直到冷静下来为止一直在抚摸着后背…
+			;TranslatedMark %ANAME(对象士官番号)%は黙って%ANAME(MASTER)%を抱き缔めて落ち着くまで背中を抚で续けた…
+		ELSEIF TALENT:对象士官番号:老实 || TALENT:对象士官番号:悲观的
+			PRINTFORMW %ANAME(对象士官番号)%抱住%ANAME(MASTER)%，感动的流下了眼泪…
+			;TranslatedMark %ANAME(对象士官番号)%は%ANAME(MASTER)%を抱き缔めて感极まった泪を流した…
+		ELSEIF TALENT:对象士官番号:自尊心高 || TALENT:对象士官番号:坚强 || TALENT:对象士官番号:乐观的
+			PRINTFORMW %ANAME(对象士官番号)%紧紧抱住%ANAME(MASTER)%，鼓励着，耐心等待着…
+			;TranslatedMark %ANAME(对象士官番号)%は%ANAME(MASTER)%を抱き缔め、よく耐えて待っていてくれたと何度も褒めた…
+		ELSE
+			PRINTFORMW 两人因彼此的再会而高兴，发誓再也不分开…
+			;TranslatedMark 二人は互いの再会を喜んで、二度と离れまいと誓い合った…
+		ENDIF
+		CALL SCENARIO_21_RESET_SCVARS
+	;----------------------------------------------------------------------
+	;○途中・主人公は无所属で、捕虏ではない（监禁中でないが无所属＝自国が灭ぼされた等）
+	;----------------------------------------------------------------------
+	ELSEIF CFLAG:MASTER:捕虏先 == 0 && CFLAG:MASTER:所属 == 0 && GET_NEW_COUNTRY() > 0
+		;空いている势力の番号を取得
+		LOCAL:4 = GET_NEW_COUNTRY()
+		;对象を新しい势力の君主にする
+		COUNTRY_BOSS:(LOCAL:4) = GET_ID(对象士官番号)
+		;势力实体：旧层直写建国的老路径，这里补状态/清槽（不覆盖上面写好的身份）
+		CALL COUNTRY_ADOPT(LOCAL:4, 势力实体来源_剧本)
+		;对象の新しい势力のカラーを设定（ある程度见えそうな明るさの色でランダム）
+		LOCAL:10 = RAND:359
+		LOCAL:11 = RAND:60 + 10
+		LOCAL:12 = RAND:40 + 50
+		COUNTRY_COLOR:(LOCAL:4) = HSV_TO_RGB(LOCAL:10, LOCAL:11, LOCAL:12)
+		;新しい势力の经济力设定
+		COUNTRY_SOLDIER:(LOCAL:4) = 10000
+		;对象は士官としても引越し
+		CALL CHANGE_COUNTRY(对象士官番号, LOCAL:4, 1, 0)
+		;主人公を新しい势力に士官させる
+		CALL CHANGE_COUNTRY(MASTER, LOCAL:4, 1, 0)
+		;一番多く国を持っている势力をチェックしてLOCAL:15に代入
+		LOCAL:13 = 0
+		LOCAL:14 = 0
+		LOCAL:15 = 0
+		FOR LOCAL:0, 1, MAX_COUNTRY
+			;势力が存在したら所有国を数えて次の势力と比较
+			IF IS_COUNTRY(LOCAL:0)
+				LOCAL:13 = GET_OWN_CITY(LOCAL:0)
+				IF LOCAL:13 > LOCAL:14
+					LOCAL:14 = LOCAL:13
+					LOCAL:15 = LOCAL:0
+				ENDIF
+			ENDIF
+		NEXT
+		;一番多く国を持っている势力から国を一つ夺う
+		FOR LOCAL:0, 0, MAX_CITY
+			IF CITY_OWNER:(MAX_CITY-1-LOCAL:0) == LOCAL:15
+				CITY_OWNER:(MAX_CITY-1-LOCAL:0) = LOCAL:4
+				BREAK
+			ENDIF
+		NEXT
+		;对象の旗扬げ
+		CALL SCENARIO_21_COLOR_LINE
+		PRINTFORMW %ANAME(对象士官番号)%一直这么漫无目的流浪，直到来到%ANAME(MASTER)%身边
+		;TranslatedMark あてもなく放浪する%ANAME(MASTER)%の元へ%ANAME(对象士官番号)%が寻ねて来た
+		PRINTL
+		PRINTFORML 看到令人怀念的脸，%ANAME(MASTER)%发出了声音
+		;TranslatedMark 懐かしい颜を见て%ANAME(MASTER)%が声を上げると
+		IF TALENT:对象士官番号:自制心 || TALENT:对象士官番号:难以越过的底线
+			PRINTFORMW %ANAME(对象士官番号)%默默地抱住%ANAME(MASTER)%，一直抚摸着背部，直到冷静下来
+			;TranslatedMark %ANAME(对象士官番号)%は黙って%ANAME(MASTER)%を抱き缔めて落ち着くまで背中を抚で续けた
+		ELSEIF TALENT:对象士官番号:老实 || TALENT:对象士官番号:悲观的
+			PRINTFORMW %ANAME(对象士官番号)%抱住%ANAME(MASTER)%，流下了感人至深的眼泪
+			;TranslatedMark %ANAME(对象士官番号)%は%ANAME(MASTER)%を抱き缔めて感极まった泪を流した
+		ELSEIF TALENT:对象士官番号:自尊心高 || TALENT:对象士官番号:坚强 || TALENT:对象士官番号:乐观的
+			PRINTFORMW %ANAME(对象士官番号)%紧紧抱住%ANAME(MASTER)%，夸赞着，耐心等待着
+			;TranslatedMark %ANAME(对象士官番号)%は%ANAME(MASTER)%を抱き缔め、よく耐えて待っていてくれたと何度も褒めた
+		ELSE
+			PRINTFORMW 为了再也不分离而紧紧地抱住了%ANAME(MASTER)%
+			;TranslatedMark %ANAME(对象士官番号)%は二度と离れまいと固く%ANAME(MASTER)%を抱き缔めた
+		ENDIF
+		PRINTL
+		PRINTFORML %ANAME(对象士官番号)%果然还是被%ANAME(暗堕ち君主番号)%的士兵追赶，遭遇了危险
+		;TranslatedMark %ANAME(对象士官番号)%はやはり%ANAME(暗堕ち君主番号)%の兵に追われ危险な目に遭ったらしい
+		PRINTFORMW %ANAME(MASTER)%反复点了点头，说是要打算起义、来接我…
+		;TranslatedMark 旗扬げをする、迎えに来たとの言叶に、%ANAME(MASTER)%は缲り返し颔いた…
+		CALL SCENARIO_21_COLOR_LINE
+		SETCOLOR カラー_黄
+		PRINTFORMW %ANAME(对象士官番号)%起义了！
+		;TranslatedMark %ANAME(对象士官番号)%が旗扬げした！
+		RESETCOLOR
+		PRINTFORMW %ANAME(MASTER)%赶到了%ANAME(对象士官番号)%的身边
+		;TranslatedMark %ANAME(MASTER)%が%ANAME(对象士官番号)%の元へ驱けつけた
+		WAIT
+		CALL SCENARIO_21_RESET_SCVARS
+	;----------------------------------------------------------------------
+	;○３期クリアして４期目
+	;----------------------------------------------------------------------
+	ELSEIF SCVAR:2 >= 6
+		;主人公が捕虏でない
+		IF CFLAG:MASTER:捕虏先 == 0
+			CALL SCENARIO_21_COLOR_LINE
+			PRINTFORMW %ANAME(MASTER)%打算到营地外面做一些杂务
+			;TranslatedMark %ANAME(MASTER)%は杂用の为に阵外に出た
+			PRINTL
+			PRINTFORMW 突然，有人叫我停下脚步，回头一看，那里有令人怀念的%ANAME(对象士官番号)%的身影
+			;TranslatedMark 谁かに声をかけられて足を止め、振り返るとそこには懐かしい%ANAME(对象士官番号)%の姿があった
+			IF TALENT:对象士官番号:自制心 || TALENT:对象士官番号:难以越过的底线
+				PRINTFORMW %ANAME(对象士官番号)%默默地抱住%ANAME(MASTER)%，一直抚摸着背部，直到冷静下来
+				;TranslatedMark %ANAME(对象士官番号)%は黙って%ANAME(MASTER)%を抱き缔めて落ち着くまで背中を抚で续けた
+			ELSEIF TALENT:对象士官番号:老实 || TALENT:对象士官番号:悲观的
+				PRINTFORMW %ANAME(对象士官番号)%抱住%ANAME(MASTER)%，流下了感人至深的眼泪
+				;TranslatedMark %ANAME(对象士官番号)%は%ANAME(MASTER)%を抱き缔めて感极まった泪を流した
+			ELSEIF TALENT:对象士官番号:自尊心高 || TALENT:对象士官番号:坚强 || TALENT:对象士官番号:乐观的
+				PRINTFORMW %ANAME(对象士官番号)%紧紧抱住%ANAME(MASTER)%，夸赞着，耐心等待着
+				;TranslatedMark %ANAME(对象士官番号)%は%ANAME(MASTER)%を抱き缔め、よく耐えて待っていてくれたと何度も褒めた
+			ELSE
+				PRINTFORMW 为了再也不分离而紧紧地抱住了%ANAME(MASTER)%
+				;TranslatedMark %ANAME(对象士官番号)%は二度と离れまいと固く%ANAME(MASTER)%を抱き缔めた
+			ENDIF
+		;主人公が捕虏
+		ELSE
+			;主人公が捕虏でなくなる
+			CFLAG:MASTER:捕虏先 = 0
+			CALL SCENARIO_21_COLOR_LINE
+			PRINTFORML %ANAME(对象士官番号)%悄悄潜入了关押着%ANAME(MASTER)%的牢狱，每天都在等待中，被束缚，被侵犯
+			;TranslatedMark 缚られたまま犯されるのを待つだけの日々を过ごす%ANAME(MASTER)%の牢へ%ANAME(对象士官番号)%が忍び込んで来た
+			PRINTFORML 按住几乎要发出感动之声的%ANAME(MASTER)%的嘴，小声的耳语，解开了绳子，带到外面
+			;TranslatedMark 感动の声を上げそうになった%ANAME(MASTER)%の口を押さえて静かにと耳打ちし、绳を解いて外に连れ出す
+			PRINTFORMW 到达安全的地方后，%ANAME(对象士官番号)%反复为自己的迟到而道歉，担心着憔悴的%ANAME(MASTER)%
+			;TranslatedMark 安全な场所まで离れると、%ANAME(对象士官番号)%は迎えが迟くなったことを缲り返し诧び、やつれた%ANAME(MASTER)%を心配した
+			PRINTL
+			IF TALENT:对象士官番号:自制心 || TALENT:对象士官番号:难以越过的底线
+				PRINTFORML 默默地抱着%ANAME(MASTER)%，抚摸着背部，直到冷静下来
+				;TranslatedMark 黙って%ANAME(MASTER)%を抱き缔めて落ち着くまで背中を抚でる
+			ELSEIF TALENT:对象士官番号:老实 || TALENT:对象士官番号:悲观的
+				PRINTFORML 紧紧抱住%ANAME(MASTER)%，流下了感动的眼泪
+				;TranslatedMark %ANAME(MASTER)%を抱き缔めて感极まった泪を流す
+			ELSEIF TALENT:对象士官番号:自尊心高 || TALENT:对象士官番号:坚强 || TALENT:对象士官番号:乐观的
+				PRINTFORML 她紧紧抱住%ANAME(MASTER)%，不停地称赞着
+				;TranslatedMark %ANAME(MASTER)%を抱き缔め、よく耐えて待っていてくれたと何度も褒める
+			ELSE
+				PRINTFORML 紧紧抱着永不分离的%ANAME(MASTER)%
+				;TranslatedMark 二度と离れまいと固く%ANAME(MASTER)%を抱き缔める
+			ENDIF
+		ENDIF
+		PRINTFORML %ANAME(对象士官番号)%果然还是被%ANAME(暗堕ち君主番号)%的士兵追赶，遭遇了危险
+		;TranslatedMark %ANAME(对象士官番号)%はやはり%ANAME(暗堕ち君主番号)%の兵に追われ危险な目に遭ったらしい
+		PRINTFORML 来迎接%ANAME(MASTER)%，邀请他下次一定要一起起义…
+		;TranslatedMark %ANAME(MASTER)%を迎えに来た、今度こそ一绪に独立しようと诱っている…
+		PRINTL
+		CALL ASK_MULTI_JUDGE(@"%ANAME(对象士官番号)%と二人で独立する", GET_NEW_COUNTRY() > 0, "他势力へ诱う", GET_COUNTRY_NUM() > 1, @"%ANAME(暗堕ち君主番号)%の势力に残る", 1)
+		;▼0_独立する
+		IF RESULT == 0
+			PRINTFORMW %ANAME(MASTER)%点了点头…
+			;TranslatedMark %ANAME(MASTER)%は确りと颔いた…
+			;主人公が士官しているなら
+			IF CFLAG:MASTER:所属
+				;主人公势力の守将と部队を解除
+				FOR LOCAL:0, 0, MAX_CITY
+					IF CITY_OWNER:(LOCAL:0) == CFLAG:MASTER:所属
+						CITY_COMMANDER:(LOCAL:0) = 0
+					ENDIF
+				NEXT
+				;主人公が居た阵営の部队を解散
+				CALL CLEAR_ALL_UNIT(CFLAG:MASTER:所属)
+			ENDIF
+			;空いている势力の番号を取得
+			LOCAL:4 = GET_NEW_COUNTRY()
+			;对象を新しい势力の君主にする
+			COUNTRY_BOSS:(LOCAL:4) = GET_ID(对象士官番号)
+			;势力实体：旧层直写建国的老路径，这里补状态/清槽（不覆盖上面写好的身份）
+			CALL COUNTRY_ADOPT(LOCAL:4, 势力实体来源_剧本)
+			;对象の新しい势力のカラーを设定（ある程度见えそうな明るさの色でランダム）
+			LOCAL:10 = RAND:359
+			LOCAL:11 = RAND:60 + 10
+			LOCAL:12 = RAND:40 + 50
+			COUNTRY_COLOR:(LOCAL:4) = HSV_TO_RGB(LOCAL:10, LOCAL:11, LOCAL:12)
+			;一番多く国を持っている势力をLOCAL:15に保存する
+			LOCAL:13 = 0
+			LOCAL:14 = 0
+			LOCAL:15 = 0
+			FOR LOCAL:0, 1, MAX_COUNTRY
+				;势力が存在したら、支配国数を次の势力と比较
+				IF IS_COUNTRY(LOCAL:0)
+					LOCAL:13 = GET_OWN_CITY(LOCAL:0)
+					IF LOCAL:13 > LOCAL:14
+						LOCAL:14 = LOCAL:13
+						LOCAL:15 = LOCAL:0
+					ENDIF
+				ENDIF
+			NEXT
+			;一番多く国を持っている势力から国を一つ夺う
+			FOR LOCAL:0, 0, MAX_CITY
+				IF CITY_OWNER:(MAX_CITY-1-LOCAL:0) == LOCAL:15
+					CITY_OWNER:(MAX_CITY-1-LOCAL:0) = LOCAL:4
+					BREAK
+				ENDIF
+			NEXT
+			;对象の新しい势力の经济力设定
+			COUNTRY_SOLDIER:(LOCAL:4) = 10000
+			;对象は士官としても引越し
+			CALL CHANGE_COUNTRY(对象士官番号, LOCAL:4, 1, 0)
+			;主人公を新しい势力に士官させる
+			CALL CHANGE_COUNTRY(MASTER, LOCAL:4, 1, 0)
+			;对象が元君主から嫌われる
+			CALL CHANGE_RELATION_O_TO_O(暗堕ち君主番号, 对象士官番号, -1000, 1000)
+			;对象が元君主を嫌う
+			CALL CHANGE_RELATION_O_TO_O(对象士官番号, 暗堕ち君主番号, -1000, 1000)
+			;对象の独立or旗扬げ
+			CALL SCENARIO_21_COLOR_LINE
+			SETCOLOR カラー_黄
+			PRINTFORML %ANAME(对象士官番号)%起义了！
+			;TranslatedMark %ANAME(对象士官番号)%が旗扬げした！
+			RESETCOLOR
+			PRINTFORML %ANAME(MASTER)%赶到了%ANAME(对象士官番号)%的身边
+			;TranslatedMark %ANAME(MASTER)%が%ANAME(对象士官番号)%の元へ驱けつけた
+			WAIT
+			CALL SCENARIO_21_RESET_SCVARS
+		;▼1_他势力へ诱う
+		ELSEIF RESULT == 1
+			;主人公の所属する势力があるなら、守将と部队を解除
+			IF CFLAG:MASTER:所属
+				;主人公が居た势力の国の守将を解除
+				FOR LOCAL:0, 0, MAX_CITY
+					IF CITY_OWNER:(LOCAL:0) == CFLAG:MASTER:所属
+						CITY_COMMANDER:(LOCAL:0) = 0
+					ENDIF
+				NEXT
+				;主人公が居た阵営の部队を解散
+				CALL CLEAR_ALL_UNIT(CFLAG:MASTER:所属)
+			ENDIF
+			CALL SCENARIO_21_COLOR_LINE
+			PRINTFORML %ANAME(MASTER)%想了想，制止了她的行为，凭借现在仅有的两个人就起义是鲁莽的
+			;TranslatedMark %ANAME(MASTER)%は少し考え、今二人きりで独立するのは无谋だと制止した
+			PRINTFORMW 冷静下来的%ANAME(对象士官番号)%同意了%ANAME(MASTER)%的话
+			;TranslatedMark 冷静な%ANAME(MASTER)%の言叶に%ANAME(对象士官番号)%が颔く
+			PRINTFORML 虽然不知道各阵营的内情，但可以从%ANAME(对象士官番号)%那里听到战况
+			;TranslatedMark 各阵の内情はわからないが、战况は%ANAME(对象士官番号)%から闻くことができた
+			PRINTFORML 依靠哪一股力量呢…
+			;TranslatedMark どの势力を赖ろう…
+			FOR LOCAL:0, 0, MAX_COUNTRY
+				;存在する・主人公の所属する势力・または君主の势力でなければ
+				IF IS_COUNTRY(LOCAL:0) && LOCAL:0 != CFLAG:MASTER:所属 && LOCAL:0 != CFLAG:暗堕ち君主番号:所属
+					LOCAL:1 = GET_COUNTRY_BOSS(LOCAL:0)
+					PRINTFORML [{LOCAL:0}] %ANAME(LOCAL:1)%（支配国数 : {GET_OWN_CITY(LOCAL:0)}）
+				ENDIF
+			NEXT
+			WHILE 1
+				INPUT
+				;▽势力决定
+				SIF IS_COUNTRY(RESULT) && RESULT != CFLAG:MASTER:所属 && RESULT != CFLAG:暗堕ち君主番号:所属
+					BREAK
+			WEND
+			;决定した势力番号を保存
+			LOCAL:2 = RESULT
+			;君主名取得
+			LOCAL:3 = GET_COUNTRY_BOSS(LOCAL:2)
+			PRINTFORMW 两个人手拉手走向%ANAME(LOCAL:3)%的阵地…
+			;TranslatedMark 二人は手を取り合って%ANAME(LOCAL:3)%阵に向かった…
+			;士官
+			CALL CHANGE_COUNTRY(MASTER, LOCAL:2, 1, 0)
+			CALL CHANGE_COUNTRY(对象士官番号, LOCAL:2, 1, 0)
+			CALL SCENARIO_21_COLOR_LINE
+			SETCOLOR カラー_黄
+			PRINTFORML %ANAME(对象士官番号)%成为了%ANAME(LOCAL:3)%的士官！
+			;TranslatedMark %ANAME(对象士官番号)%が%ANAME(LOCAL:3)%に士官した！
+			PRINTFORMW %ANAME(MASTER)%成为了%ANAME(LOCAL:3)%的士官！
+			;TranslatedMark %ANAME(MASTER)%が%ANAME(LOCAL:3)%に士官した！
+			RESETCOLOR
+			WAIT
+			CALL SCENARIO_21_RESET_SCVARS
+		;▼3_暗堕ち君主のもとに残る
+		ELSE
+			PRINTFORML %ANAME(MASTER)%有些犹豫，拒绝了%ANAME(对象士官番号)%的邀请，说要留在%ANAME(暗堕ち君主番号)%的势力里
+			;TranslatedMark %ANAME(MASTER)%は少し迷って%ANAME(对象士官番号)%の诱いを断り、%ANAME(暗堕ち君主番号)%の势力に残ると话した
+			PRINTFORML %ANAME(对象士官番号)%非常愤怒，问他为什么要追随一个不安分的，随时会杀死自己臣民的君主，
+			;TranslatedMark %ANAME(对象士官番号)%は绝句し、臣下の命を狙うほど乱心した君主になぜ付き从うのかと问う
+			PRINTFORMW %ANAME(MASTER)%说，正因为情况如此奇怪，才不能放任现在的%ANAME(暗堕ち君主番号)%不管
+			;TranslatedMark それほど样子がおかしいからこそ今の%ANAME(暗堕ち君主番号)%を放ってはおけない、と%ANAME(MASTER)%は话す
+			PRINTL
+			PRINTFORML %ANAME(对象士官番号)%沉默了一会儿，然后用颤抖的声音嘀咕道："你选择了独自面对？"
+			;TranslatedMark %ANAME(对象士官番号)%はしばらく黙り込み、やがて震える声で孤独を选ぶのかと呟いた
+			PRINTFORML 不要再和除%ANAME(暗堕ち君主番号)%以外的任何人亲近了
+			;TranslatedMark 二度と%ANAME(暗堕ち君主番号)%以外の谁とも亲しくなってはいけない
+			PRINTFORMW 下一个对手甚至可能会要了你的命，那样的话，%ANAME(MASTER)%会受伤的
+			;TranslatedMark 次の相手は命まで夺われるかもしれない、そうなれば谁より伤つくのは%ANAME(MASTER)%だと续ける
+			PRINTL
+			PRINTFORML 看到%ANAME(MASTER)%点点头，%ANAME(对象士官番号)%露出了死心的表情离开了
+			;TranslatedMark %ANAME(MASTER)%が颔くのを见届けると、%ANAME(对象士官番号)%は谛观の表情を浮かべ立ち去った
+			PRINTFORMW %ANAME(MASTER)%目送着%ANAME(对象士官番号)%的背影，转身回到%ANAME(暗堕ち君主番号)%的阵地里…
+			;TranslatedMark %ANAME(MASTER)%は%ANAME(对象士官番号)%の背を见送って踵を返し、%ANAME(暗堕ち君主番号)%の阵に戻った…
+			;主人公が无所属だったなら
+			IF CFLAG:MASTER:所属 == 0
+				;暗堕ち君主の势力に士官
+				CALL CHANGE_COUNTRY(MASTER, CFLAG:暗堕ち君主番号:所属, 1, 0)
+				;士官表示
+				CALL SCENARIO_21_COLOR_LINE
+				SETCOLOR カラー_黄
+				PRINTFORML %ANAME(MASTER)%成为了%ANAME(暗堕ち君主番号)%的士官！
+				;TranslatedMark %ANAME(MASTER)%が%ANAME(暗堕ち君主番号)%に士官した！
+				RESETCOLOR
+				CALL SCENARIO_21_COLOR_LINE
+				PRINTFORML %ANAME(暗堕ち君主番号)%似乎受到了被捕获的%ANAME(MASTER)%突然成为了士官的冲击
+				;TranslatedMark 捕えていた%ANAME(MASTER)%が急に士官してきたことに%ANAME(暗堕ち君主番号)%は冲击を受けたようだ
+				PRINTFORML 有人救了他，但他知道自己必须回来。
+				;TranslatedMark 谁かに助けられ、けれど戻ってきたことを察したのだろう
+				PRINTFORMW %ANAME(暗堕ち君主番号)%恍惚地伫立着，垂首向%ANAME(MASTER)%谢罪
+				;TranslatedMark %ANAME(暗堕ち君主番号)%はうつけたように立ち尽くし、やがて项垂れて%ANAME(MASTER)%に谢罪した
+			ENDIF
+			;暗堕ち君主に对し最大の敌对度を持つ势力を调べてLOCAL:4に代入
+			LOCAL:1 = 0
+			LOCAL:2 = 0
+			LOCAL:3 = -9999
+			LOCAL:4 = 0
+			LOCAL:5 = CFLAG:暗堕ち君主番号:所属
+			;存在する暗堕ち君主势力でない势力
+			FOR LOCAL:0, 1, MAX_COUNTRY
+				IF IS_COUNTRY(LOCAL:0) && LOCAL:0 != LOCAL:5
+					;今回チェックする势力の君主（※ここ修正）
+					LOCAL:1 = GET_COUNTRY_BOSS(LOCAL:0)
+					;暗堕ち君主への敌对度（※ここ修正）
+					LOCAL:2 = REL_HATE:(LOCAL:1):暗堕ち君主番号
+					;保存した最大敌对度の势力より今回チェックした势力のほうが敌对度が大きければ
+					IF LOCAL:2 > LOCAL:3
+						;今回チェックした敌对度を保存
+						LOCAL:3 = LOCAL:2
+						;今回チェックした势力を保存
+						LOCAL:4 = LOCAL:0
+					ENDIF
+				ENDIF
+			NEXT
+			IF !IS_COUNTRY(LOCAL:4)
+				; 天下统一と同じタイミングで发生するとここに入るかも？ 念のため对应。
+				CALL CHANGE_COUNTRY(对象士官番号, 0, 1, 0)
+				CALL SCENARIO_21_RESET_SCVARS
+				RETURN
+			ENDIF
+			;暗堕ち君主への敌对度が最大の势力はLOCAL:4に决定、そこに对象を士官させる
+			CALL CHANGE_COUNTRY(对象士官番号, LOCAL:4, 1, 0)
+			LOCAL:6 = GET_COUNTRY_BOSS(LOCAL:4)
+			;对象势力と君主势力、互いの友好度-敌对度+
+			CALL CHANGE_RELATION_C_TO_C(LOCAL:5, LOCAL:4, -1000, +1000)
+			CALL SET_FAVOR(LOCAL:5, LOCAL:4, ((-1000) - (+1000)) * 20 / 3)
+			CALL CHANGE_RELATION_C_TO_C(LOCAL:4, LOCAL:5, -1000, +1000)
+			CALL SET_FAVOR(LOCAL:4, LOCAL:5, ((-1000) - (+1000)) * 20 / 3)
+			;士官表示
+			CALL SCENARIO_21_COLOR_LINE
+			SETCOLOR カラー_黄
+			PRINTFORMW %ANAME(对象士官番号)%成为了%ANAME(LOCAL:6)%的士官！
+			;TranslatedMark %ANAME(对象士官番号)%が%ANAME(LOCAL:6)%に士官した！
+			RESETCOLOR
+			CALL SCENARIO_21_COLOR_LINE
+			PRINTFORML %ANAME(对象士官番号)%士官的势力和%ANAME(暗堕ち君主番号)%的势力是死对头
+			;TranslatedMark %ANAME(对象士官番号)%が士官した势力は、%ANAME(暗堕ち君主番号)%の势力と最も敌对している
+			PRINTFORMW 一切都是自己选择的道路。即使后悔也已经晚了，既然下定了决心，也就不能回头…
+			;TranslatedMark 全ては己の选んだ道だ。觉悟を决めるのが迟过ぎたことを后悔はしても、缲り返しはすまい…
+			CALL SCENARIO_21_RESET_SCVARS
+		ENDIF
+	;----------------------------------------------------------------------
+	;○２期クリアして３期目
+	;----------------------------------------------------------------------
+	ELSEIF SCVAR:2 >= 5
+		;イベント进行度を6にする
+		SCVAR:2 = 6
+		;暗堕ち君主の感情
+		PALAM:暗堕ち君主番号:怒外 += 5000
+		;▼主人公が捕虏でない
+		IF CFLAG:MASTER:捕虏先 == 0
+			CALL SCENARIO_21_COLOR_LINE
+			SETCOLOR カラー_黄
+			PRINTFORML 从%ANAME(对象士官番号)%那里收到了告知平安的密信
+			;TranslatedMark %ANAME(对象士官番号)%から无事を知らせる密书が届いた
+			PRINTFORMW 也许是担心他人的目光，信上并没有提到什么坏事，不过，能肯定是熟悉的笔迹
+			;TranslatedMark 人目を气にしてか当たり障りのない文章だが间违いなく见觉えのある笔迹だ…
+			RESETCOLOR
+		;▼主人公が捕虏
+		ELSE
+			;说得してからの期间をリセット
+			FLAG:劝诱经过期间 = 0
+			;解放カウンタをリセット
+			CFLAG:MASTER:解放カウンタ = 0
+			;捕虏逆调教のメイン调教者を暗堕ち君主にする
+			FLAG:逆调教メイン调教者 = GET_ID(暗堕ち君主番号)
+			CALL SCENARIO_21_COLOR_LINE
+			SETCOLOR カラー_黄
+			PRINTFORML 从监牢外面传来看守的窃窃私语声
+			;TranslatedMark 牢の外から看守の嗫き合う声が聴こえた
+			PRINTFORML 据说%ANAME(对象士官番号)%向%ANAME(暗堕ち君主番号)%的爱妾出手，被赶了出去…
+			;TranslatedMark %ANAME(对象士官番号)%が%ANAME(暗堕ち君主番号)%の爱妾に手を出して阵を追われたと噂している…
+			PRINTFORMW 似乎被%ANAME(暗堕ち君主番号)%命令，加强了牢狱的警戒
+			;TranslatedMark %ANAME(暗堕ち君主番号)%から牢狱の警戒を强めるよう命じられたようだ
+			RESETCOLOR
+		ENDIF
+	;----------------------------------------------------------------------
+	;○それ以外で捕虏
+	;----------------------------------------------------------------------
+	ELSEIF CFLAG:MASTER:捕虏先
+		;说得してからの期间をリセット
+		FLAG:劝诱经过期间 = 0
+		;解放カウンタをリセット
+		CFLAG:MASTER:解放カウンタ = 0
+		;捕虏逆调教のメイン调教者を暗堕ち君主にする
+		FLAG:逆调教メイン调教者 = GET_ID(暗堕ち君主番号)
+		;イベントの进行フラグをカウンタに使う
+		SCVAR:2 = SCVAR:2 + 1
+	;----------------------------------------------------------------------
+	;○それ以外
+	;----------------------------------------------------------------------
+	ELSE
+		;イベントの进行フラグをカウンタに使う
+		SCVAR:2 = SCVAR:2 + 1
+	ENDIF
+ENDIF
+
+;─────────────────────────────────────
+;●倾城进行度３地方派遣
+;─────────────────────────────────────
+;发生条件：
+;イベント进行度２（逃避行独立が１回以上起きている）
+;主人公が捕虏でない
+;主人公が行动不能（妊娠・怪我・育儿）でない
+;斩首エンドフラグが立っていない
+;主人公の君主が暗堕ち君主のまま
+;主人公の所属势力が３国以上所有
+;对象が主人公と同势力
+;对象が捕虏でない
+;对象が行动不能（妊娠・怪我・育儿）でない
+;对象が特殊状态（放浪・死亡・削除待ち）でない
+IF DAY % 3 == 0 && SCVAR:2 == 2 && CFLAG:MASTER:所属 && CFLAG:MASTER:捕虏先 == 0 && CFLAG:MASTER:行动不能状态 == 0 && FLAG:强制エンドフラグ == 0
+	对象士官番号 = ID_TO_CHARA(SCVAR:3)
+	暗堕ち君主番号 = ID_TO_CHARA(SCVAR:4)
+	IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 暗堕ち君主番号 && GET_OWN_CITY(CFLAG:MASTER:所属) >= 3 && CFLAG:MASTER:所属 == CFLAG:对象士官番号:所属 && CFLAG:对象士官番号:捕虏先 == 0 && CFLAG:对象士官番号:特殊状态 == 0 && CFLAG:对象士官番号:行动不能状态 == 0
+		;暗堕ち君主のいる势力番号
+		LOCAL:1 = CFLAG:暗堕ち君主番号:所属
+		;暗堕ち君主から对象士官への友好度と敌对度をチェック
+		LOCAL:3 = REL_LIKE:暗堕ち君主番号:对象士官番号
+		LOCAL:4 = REL_HATE:暗堕ち君主番号:对象士官番号
+		;友好度100未满・敌对度视900以上なら
+		IF LOCAL:3 < 100 && LOCAL:4 >= 900
+			;暗堕ち君主が对象士官を地方派遣する
+			CALL SCENARIO_21_COLOR_LINE
+			SETCOLOR カラー_黄
+			PRINTFORMW %ANAME(对象士官番号)%到其他地方放浪了
+			;TranslatedMark %ANAME(对象士官番号)%が地方へ派遣されて放浪した
+			RESETCOLOR
+			;兵数の增加量(武斗・知略・歌唱)
+			LOCAL:2 = (ABL:对象士官番号:武斗 + ABL:对象士官番号:知略 + ABL:对象士官番号:歌唱) * 15 + 300
+			;兵数の增加(一时的に兵数の限界を超えられる)
+			COUNTRY_SOLDIER:(CFLAG:MASTER:所属) += LOCAL:2
+			PRINTFORM 我们的兵力
+			;TranslatedMark 我が阵の兵数が
+			SETCOLOR カラー_オレンジ
+			PRINTFORM {LOCAL:2}
+			RESETCOLOR
+			PRINTFORMW 增加了
+			;TranslatedMark 增加した
+
+			CALL SCENARIO_21_COLOR_LINE
+			IF TALENT:暗堕ち君主番号:自制心 || TALENT:暗堕ち君主番号:难以越过的底线
+				PRINTFORMW 从其他士官了解到了%ANAME(对象士官番号)%的放浪后，%ANAME(MASTER)%追问了有关%ANAME(暗堕ち君主番号)%的事
+				;TranslatedMark 他の士官から%ANAME(对象士官番号)%の放浪について教わった%ANAME(MASTER)%は、%ANAME(暗堕ち君主番号)%を问い诘めた
+				PRINTL
+				PRINTFORML 虽然有着平时的人品做担保，但%ANAME(暗堕ち君主番号)%似乎并没有确认事情真相的打算
+				;TranslatedMark 平素より动じない人柄とはいえ、%ANAME(暗堕ち君主番号)%は事情を确かめる心算もないようだ
+				PRINTFORMW 该多听听%ANAME(对象士官番号)%的话吗，或者说，这也是受诅咒的影响吗
+				;TranslatedMark %ANAME(对象士官番号)%の话をもっと闻いておくべきだったのか、これも咒いの影响なのだろうか
+			ELSEIF TALENT:暗堕ち君主番号:老实 || TALENT:暗堕ち君主番号:悲观的
+				PRINTFORMW %ANAME(暗堕ち君主番号)%很客气地告诉了%ANAME(MASTER)%关于%ANAME(对象士官番号)%的放浪有关的事
+				;TranslatedMark %ANAME(暗堕ち君主番号)%は远虑がちに%ANAME(对象士官番号)%の放浪について%ANAME(MASTER)%へ传えた
+				PRINTL
+				PRINTFORML 虽然突然失去了伙伴，但是%ANAME(暗堕ち君主番号)%比起悲伤更在意的是%ANAME(MASTER)%的态度
+				;TranslatedMark 突然仲间を失ったのに、%ANAME(暗堕ち君主番号)%は哀しむより%ANAME(MASTER)%の态度を气にしているようだ
+				PRINTFORMW 该多听听%ANAME(对象士官番号)%的话吗，或者说，这也是受诅咒的影响吗
+				;TranslatedMark %ANAME(对象士官番号)%の话をもっと闻いておくべきだったのか、これも咒いの影响なのだろうか
+			ELSEIF TALENT:暗堕ち君主番号:自尊心高 || TALENT:暗堕ち君主番号:坚强 || TALENT:暗堕ち君主番号:乐观的
+				PRINTFORMW %ANAME(暗堕ち君主番号)%把%ANAME(对象士官番号)%的放浪的事告诉了%ANAME(MASTER)%
+				;TranslatedMark %ANAME(暗堕ち君主番号)%は%ANAME(对象士官番号)%の放浪を%ANAME(MASTER)%に告げた
+				PRINTL
+				PRINTFORML 虽然被军官拒之门外，%ANAME(暗堕ち君主番号)%却奇怪的满足了
+				;TranslatedMark 士官に背を向けられてしまったというのに%ANAME(暗堕ち君主番号)%は妙に满足气だ
+				PRINTFORMW 该多听听%ANAME(对象士官番号)%的话吗，或者说，这也是受诅咒的影响吗
+				;TranslatedMark %ANAME(对象士官番号)%の话をもっと闻いておくべきだったのか、これも咒いの影响なのだろうか
+			ELSE
+				PRINTFORMW %ANAME(暗堕ち君主番号)%把%ANAME(对象士官番号)%的放浪的事告诉了%ANAME(MASTER)%
+				;TranslatedMark %ANAME(暗堕ち君主番号)%は%ANAME(对象士官番号)%の放浪を%ANAME(MASTER)%に告げた
+				PRINTL
+				PRINTFORML 尽管突然失去了可靠的士官，%ANAME(暗堕ち君主番号)%却丝毫没有动摇的迹象
+				;TranslatedMark 急な放浪で赖れる士官を失ったにも拘わらず、%ANAME(暗堕ち君主番号)%はまるで动摇の色を见せない
+				PRINTFORMW 该多听听%ANAME(对象士官番号)%的话吗，或者说，这也是受诅咒的影响吗
+				;TranslatedMark %ANAME(对象士官番号)%の话をもっと闻いておくべきだったのか、これも咒いの影响なのだろうか
+			ENDIF
+			PRINTFORML %ANAME(暗堕ち君主番号)%向混乱的%ANAME(MASTER)%询问了不追回%ANAME(对象士官番号)%是否合适…
+			;TranslatedMark 混乱する%ANAME(MASTER)%に、%ANAME(暗堕ち君主番号)%は%ANAME(对象士官番号)%の后を追わなくて良いのか寻ねてきた…
+			PRINTL
+			CALL ASK_YN("马上追回", "沉默")
+			;TranslatedMark "后を追う", "黙り込む"
+			;○0_后を追う
+			IF RESULT == 0
+				PRINTFORML %ANAME(MASTER)%想马上追上她
+				;TranslatedMark %ANAME(MASTER)%はすぐに后を追いかけようとした
+				PRINTFORMW %NAME:(暗堕ち君主番号)%悲伤地移开视线，命令士兵把%ANAME(MASTER)%下狱…
+				;TranslatedMark %NAME:(暗堕ち君主番号)%は哀し气に目を逸らし、%ANAME(MASTER)%を投狱するよう兵に命じた…
+				SETCOLOR カラー_黄
+				PRINTFORMW %ANAME(MASTER)%被%NAME:(暗堕ち君主番号)%监禁了
+				;TranslatedMark %ANAME(MASTER)%は%NAME:(暗堕ち君主番号)%に监禁された
+				RESETCOLOR
+				;暗堕ち君主势力の国の守将を解除
+				FOR LOCAL:0, 0, MAX_CITY
+					IF CITY_OWNER:(LOCAL:0) == LOCAL:1
+						CITY_COMMANDER:(LOCAL:0) = 0
+					ENDIF
+				NEXT
+				;暗堕ち君主势力の部队を解散
+				CALL CLEAR_ALL_UNIT(LOCAL:1)
+				;对象が未登场扱いになる
+				CALL CHANGE_COUNTRY(对象士官番号, 0)
+				CFLAG:对象士官番号:特殊状态 = 0
+				;主人公が一时的に无所属になる
+				;主人公が暗堕ち君主势力の捕虏になる
+				CALL CHANGE_COUNTRY(MASTER, 0)
+				CALL CAPTURE(MASTER, LOCAL:1)
+				;捕虏逆调教のメイン调教者を暗堕ち君主にする
+				FLAG:逆调教メイン调教者 = GET_ID(暗堕ち君主番号)
+				;既成事实Lv3に相当
+				CALL SET_COUPLE_STEP(暗堕ち君主番号, 3)
+				;绳を装备
+				;CALL SET_EQUIP(85, 1)
+				;暗堕ち君主の感情
+				PALAM:暗堕ち君主番号:哀主 += 5000
+			;○1_黙り込む
+			ELSE
+				PRINTFORMW 察觉到了她的愤怒，%ANAME(MASTER)%只能保持沉默…
+				;TranslatedMark 煽られていることを察した%ANAME(MASTER)%は黙り込むしかなかった…
+				;暗堕ち君主势力の国の守将を解除
+				FOR LOCAL:0, 0, MAX_CITY
+					IF CITY_OWNER:(LOCAL:0) == LOCAL:1
+						CITY_COMMANDER:(LOCAL:0) = 0
+					ENDIF
+				NEXT
+				;暗堕ち君主势力の部队を解散
+				CALL CLEAR_ALL_UNIT(LOCAL:1)
+				;对象が未登场扱いになる
+				CALL CHANGE_COUNTRY(对象士官番号, 0)
+				CFLAG:对象士官番号:特殊状态 = 0
+				;暗堕ち君主の感情
+				PALAM:暗堕ち君主番号:哀主 += 1000
+			ENDIF
+			;イベントの进行度を３に
+			SCVAR:2 = 3
+		ENDIF
+	ENDIF
+ENDIF
+
+;─────────────────────────────────────
+;●倾城进行度２逃避行独立
+;─────────────────────────────────────
+;发生条件：
+;イベント进行度１または２（暗堕ち君主の警告后、缲り返す）
+;主人公が捕虏でない
+;主人公が行动不能（妊娠・怪我・育儿）でない
+;斩首エンドフラグが立っていない
+;主人公の君主が暗堕ち君主のまま
+;主人公の所属势力が２国以上所有
+;对象が主人公と同势力
+;对象が捕虏でない
+;对象が行动不能（妊娠・怪我・育儿）でない
+;对象が特殊状态（放浪・死亡・削除待ち）でない
+IF DAY % 3 == 0 && (SCVAR:2 == 1 || SCVAR:2 == 2) && CFLAG:MASTER:所属 && CFLAG:MASTER:捕虏先 == 0 && CFLAG:MASTER:行动不能状态 == 0 && FLAG:强制エンドフラグ == 0
+	对象士官番号 = ID_TO_CHARA(SCVAR:3)
+	暗堕ち君主番号 = ID_TO_CHARA(SCVAR:4)
+	IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 暗堕ち君主番号 && GET_OWN_CITY(CFLAG:MASTER:所属) >= 2 && CFLAG:MASTER:所属 == CFLAG:对象士官番号:所属 && CFLAG:对象士官番号:捕虏先 == 0 && CFLAG:对象士官番号:特殊状态 == 0 && CFLAG:对象士官番号:行动不能状态 == 0 && GET_NEW_COUNTRY() > 0
+		;暗堕ち君主のいる势力番号
+		LOCAL:1 = CFLAG:暗堕ち君主番号:所属
+		CALL SCENARIO_21_COLOR_LINE
+		PRINTFORML %ANAME(MASTER)%被召唤到%ANAME(对象士官番号)%的私人房间
+		;TranslatedMark %ANAME(MASTER)%は%ANAME(对象士官番号)%の私室に呼び出された
+		PRINTFORML
+		;初回
+		IF SCVAR:2 == 1
+			PRINTFORML 好像听%ANAME(暗堕ち君主番号)%说了关于%ANAME(MASTER)%和%ANAME(对象士官番号)%的关系
+			;TranslatedMark %ANAME(暗堕ち君主番号)%が%ANAME(MASTER)%と%ANAME(对象士官番号)%の仲について话したのを闻いたようだ
+			PRINTFORML %ANAME(对象士官番号)%也知道你不喜欢两个人的关系
+			;TranslatedMark 君主が二人の关系を快く思っていないことは%ANAME(对象士官番号)%も知っていたらしい
+			IF TALENT:对象士官番号:自制心 || TALENT:对象士官番号:难以越过的底线
+				PRINTFORML 一提到那件事，%ANAME(对象士官番号)%就沉默了
+				;TranslatedMark そのことを话すと%ANAME(对象士官番号)%は黙り込んでしまった
+				PRINTFORML %ANAME(MASTER)%问道："这么叫我很少见呢，是不是有什么事？"
+				;TranslatedMark 呼び出すのは珍しいことだから何か用件があるのではないかと%ANAME(MASTER)%から问う
+				PRINTFORML %ANAME(对象士官番号)%用沉重的声音说，准备从%ANAME(暗堕ち君主番号)%那里独立出来…
+				;TranslatedMark %ANAME(对象士官番号)%は重苦しい声で、%ANAME(暗堕ち君主番号)%から独立する准备があると话した…
+			ELSEIF TALENT:对象士官番号:老实 || TALENT:对象士官番号:悲观的
+				PRINTFORML %ANAME(对象士官番号)%告诉%ANAME(MASTER)%准备举兵从%ANAME(暗堕ち君主番号)%那里独立出来
+				;TranslatedMark %ANAME(对象士官番号)%は兵を挙げて%ANAME(暗堕ち君主番号)%から独立する准备があると%ANAME(MASTER)%に话した
+				PRINTFORML 不安地问道，%ANAME(MASTER)%会不会跟着我…
+				;TranslatedMark %ANAME(MASTER)%はついて来てくれるだろうかと不安げに问われた…
+			ELSEIF TALENT:对象士官番号:自尊心高 || TALENT:对象士官番号:坚强 || TALENT:对象士官番号:乐观的
+				PRINTFORML %ANAME(对象士官番号)%告诉%ANAME(MASTER)%准备举兵从%ANAME(暗堕ち君主番号)%那里独立出来
+				;TranslatedMark %ANAME(对象士官番号)%は兵を挙げて%ANAME(暗堕ち君主番号)%から独立する准备があると%ANAME(MASTER)%に话した
+				PRINTFORML 确认了%ANAME(MASTER)%当然会跟着来…
+				;TranslatedMark %ANAME(MASTER)%は当然ついて来るのだろうと确认された…
+			ELSE
+				PRINTFORML %ANAME(对象士官番号)%告诉%ANAME(MASTER)%准备举兵从%ANAME(暗堕ち君主番号)%那里独立出来
+				;TranslatedMark %ANAME(对象士官番号)%は兵を挙げて%ANAME(暗堕ち君主番号)%から独立する准备があると%ANAME(MASTER)%に话した
+				PRINTFORML 希望%ANAME(MASTER)%能跟着来
+				;TranslatedMark %ANAME(MASTER)%について来て欲しいと言っている…
+			ENDIF
+		;二回目以降
+		ELSE
+			IF TALENT:对象士官番号:自制心 || TALENT:对象士官番号:难以越过的底线
+				PRINTFORML %ANAME(对象士官番号)%看似难以启齿，但却以被逼入绝境的样子向%ANAME(MASTER)%发出了共同起义的邀请
+				;TranslatedMark %ANAME(对象士官番号)%は言い难そうに、けれど追い立てられた样子で%ANAME(MASTER)%を独立に诱った
+				PRINTFORML 她说这样下去反而会走向不好的方向
+				;TranslatedMark このままではかえって良くない方へ向かうのではと话している
+			ELSEIF TALENT:对象士官番号:老实 || TALENT:对象士官番号:悲观的
+				PRINTFORML %ANAME(对象士官番号)%再次谈论着起义的话题
+				;TranslatedMark %ANAME(对象士官番号)%は再び独立について话题にした
+				PRINTFORML 咬着嘴唇说自己不可靠吗…
+				;TranslatedMark 自分では赖りにならないだろうかと唇を噛んでいる…
+			ELSEIF TALENT:对象士官番号:自尊心高 || TALENT:对象士官番号:坚强 || TALENT:对象士官番号:乐观的
+				PRINTFORML %ANAME(对象士官番号)%非常着急，再次邀请%ANAME(MASTER)%一起起义
+				;TranslatedMark %ANAME(对象士官番号)%は焦れた样子で、再び%ANAME(MASTER)%を独立に诱った
+				PRINTFORML 她向我保证，如果我不逃跑的话，她很快就会把我撕碎，但她的声音和眼神似乎并不是在开玩笑的样子。
+				;TranslatedMark 逃れなければ间も无く引き裂かれると断言しているが、声も瞳も冗谈には见えない
+			ELSE
+				PRINTFORML %ANAME(对象士官番号)%再次邀请%ANAME(MASTER)%一起起义
+				;TranslatedMark %ANAME(对象士官番号)%は再び%ANAME(MASTER)%を独立に诱った
+				PRINTFORML 再次说希望你跟着我…
+				;TranslatedMark ついて来て欲しいと改めて言っている…
+			ENDIF
+		ENDIF
+		PRINTFORML
+		CALL ASK_YN("追寻", "留下")
+		;TranslatedMark "ついていく", "引き留める"
+		;○0_ついていく
+		IF RESULT == 0
+			PRINTFORMW %ANAME(对象士官番号)%紧紧抱住了%ANAME(MASTER)%
+			;TranslatedMark %ANAME(对象士官番号)%は%ANAME(MASTER)%を绝对に离さないと抱きしめた
+			CALL SCENARIO_21_COLOR_LINE
+			SETCOLOR カラー_黄
+			PRINTFORML %ANAME(对象士官番号)%举兵从%ANAME(暗堕ち君主番号)%那里独立了！
+			;TranslatedMark %ANAME(对象士官番号)%が兵を挙げ、%ANAME(暗堕ち君主番号)%から独立した！
+			RESETCOLOR
+			PRINTFORML %ANAME(MASTER)%赶到了%ANAME(对象士官番号)%的身边
+			;TranslatedMark %ANAME(MASTER)%が%ANAME(对象士官番号)%の元へ驱けつけた
+			WAIT
+			;元居た势力の国の守将を解除
+			FOR LOCAL:0, 0, MAX_CITY
+				IF CITY_OWNER:(LOCAL:0) == LOCAL:1
+					CITY_COMMANDER:(LOCAL:0) = 0
+				ENDIF
+			NEXT
+			;空いている势力の番号を取得
+			LOCAL:3 = GET_NEW_COUNTRY()
+			;新しい势力の君主は对象士官
+			COUNTRY_BOSS:(LOCAL:3) = GET_ID(对象士官番号)
+			;势力实体：旧层直写建国的老路径，这里补状态/清槽（不覆盖上面写好的身份）
+			CALL COUNTRY_ADOPT(LOCAL:3, 势力实体来源_剧本)
+			;新しい势力のカラー
+			LOCAL:10 = RAND:359
+			LOCAL:11 = RAND:60 + 10
+			LOCAL:12 = RAND:40 + 50
+			COUNTRY_COLOR:(LOCAL:3) = HSV_TO_RGB(LOCAL:10, LOCAL:11, LOCAL:12)
+			;暗堕ち君主势力の国を一つ夺う
+			FOR LOCAL:0, 0, MAX_CITY
+				IF CITY_OWNER:(MAX_CITY-1-LOCAL:0) == LOCAL:1
+					CITY_OWNER:(MAX_CITY-1-LOCAL:0) = LOCAL:3
+					BREAK
+				ENDIF
+			NEXT
+			;经济力设定
+			COUNTRY_SOLDIER:(LOCAL:3) = 10000
+			;对象は士官としても引越し
+			CFLAG:对象士官番号:所属 = LOCAL:3
+			;对象が暗堕ち君主から嫌われる
+			CALL CHANGE_RELATION_O_TO_O(暗堕ち君主番号, 对象士官番号, -300, 300)
+			;对象が暗堕ち君主を嫌う
+			CALL CHANGE_RELATION_O_TO_O(对象士官番号, 暗堕ち君主番号, -300, 300)
+			;暗堕ち君主势力の国の守将を解除
+			FOR LOCAL:0, 0, MAX_CITY
+				IF CITY_OWNER:(LOCAL:0) == LOCAL:1
+					CITY_COMMANDER:(LOCAL:0) = 0
+				ENDIF
+			NEXT
+			;暗堕ち君主の部队を解散
+			CALL CLEAR_ALL_UNIT(LOCAL:1)
+			;主人公を士官させる
+			CFLAG:MASTER:所属 = LOCAL:3
+			CALL SCENARIO_21_RESET_SCVARS
+		;○1_引き留める
+		ELSE
+			PRINTFORMW 当%ANAME(MASTER)%想要挽留她时，%ANAME(对象士官番号)%垂着头说打算离开房间了…
+			;TranslatedMark %ANAME(MASTER)%が引き留めると、%ANAME(对象士官番号)%は项垂れて部屋から出て行くように言った…
+			;イベントの进行度を２に
+			SCVAR:2 = 2
+		ENDIF
+	ENDIF
+ENDIF
+
+;─────────────────────────────────────
+;●倾城进行度１君主の暗堕ち警告
+;─────────────────────────────────────
+;发生条件：
+;イベント进行度が０
+;主人公がどこかの势力にいる
+;主人公が君主でない
+;主人公が行动不能（妊娠・怪我・育儿）でない
+;斩首エンドフラグが立っていない
+;主人公の所属势力が３国以上所有
+IF DAY % 3 == 0 && SCVAR:2 == 0 && CFLAG:MASTER:所属 && GET_COUNTRY_BOSS(CFLAG:MASTER:所属) != MASTER && CFLAG:MASTER:行动不能状态 == 0 && FLAG:强制エンドフラグ == 0 && GET_OWN_CITY(CFLAG:MASTER:所属) >= 3
+	;主人公の仕えている暗堕ちしそうな君主
+	LOCAL:1 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+	;主人公の势力内で最も主人公への好意が高い君主以外の士官をLOCAL:10に代入
+	LOCAL:0 = 0
+	LOCAL:10 = 0
+	LOCAL:11 = -9999
+	LOCAL:12 = 0
+	FOR LOCAL:0, 0, CHARANUM
+		IF CFLAG:(LOCAL:0):所属 == CFLAG:MASTER:所属 && LOCAL:0 != MASTER && LOCAL:0 != LOCAL:1 && !IS_SP_CHARA(LOCAL:0) && !IS_ANIMAL(LOCAL:0)
+			;LOCAL:0の好意を代入
+			LOCAL:12 = CFLAG:(LOCAL:0):好感度
+			IF LOCAL:12 >= LOCAL:11
+				;キャラ番号を代入
+				LOCAL:10 = LOCAL:0
+				;比较用好意を代入
+				LOCAL:11 = LOCAL:12
+			ENDIF
+		ENDIF
+	NEXT
+	;君主以外で主人公への好意が最大の士官
+	LOCAL:0 = LOCAL:10
+	;暗堕ちしそうな君主が亲爱＆对象が亲爱＆对象が君主でない＆对象が主人公でない＆对象が主人公と同一势力＆暗堕ちしそうな君主の好感度+300＜对象の好感度
+	IF TALENT:(LOCAL:1):亲爱 && TALENT:(LOCAL:0):亲爱 && LOCAL:0 != LOCAL:1 && LOCAL:0 != MASTER && CFLAG:(LOCAL:0):所属 == CFLAG:MASTER:所属 && CFLAG:(LOCAL:1):好感度 + 300 < CFLAG:(LOCAL:0):好感度
+		;暗堕ち君主からの好意と敌意をチェック
+		LOCAL:3 = REL_LIKE:(LOCAL:1):(LOCAL:0)
+		LOCAL:4 = REL_HATE:(LOCAL:1):(LOCAL:0)
+		;友好度300未满・敌对度600以上なら
+		IF LOCAL:3 < 300 && LOCAL:4 >= 600
+			;对象が捕虏でない
+			IF CFLAG:(LOCAL:0):捕虏先 == 0
+				CALL SCENARIO_21_COLOR_LINE
+				PRINTFORML %ANAME(LOCAL:1)%带着酒来到了%ANAME(MASTER)%的房间
+				;TranslatedMark %ANAME(MASTER)%の部屋に%ANAME(LOCAL:1)%が酒を持って访れた
+				PRINTFORML
+				;暗堕ちしそうな君主の正妻
+				IF TALENT:(LOCAL:1):正妻
+					IF TALENT:(LOCAL:1):自制心 || TALENT:(LOCAL:1):难以越过的底线
+						PRINTFORML 烦躁的%ANAME(MASTER)%终于听完了多次吞吞吐吐的%ANAME(LOCAL:1)%的话
+						;TranslatedMark 何度も言叶を吞み込む%ANAME(LOCAL:1)%に、焦れた%ANAME(MASTER)%が话を闻き出す
+						PRINTFORML %ANAME(LOCAL:1)%犹豫地回答说她很在意%ANAME(MASTER)%和%ANAME(LOCAL:0)%的关系
+						;TranslatedMark %ANAME(LOCAL:1)%は%ANAME(MASTER)%と%ANAME(LOCAL:0)%の关系を气にしていると踌躇いがちに答えた
+					ELSEIF TALENT:(LOCAL:1):老实 || TALENT:(LOCAL:1):悲观的
+						PRINTFORML %ANAME(LOCAL:1)%一直用郁闷的表情舔着拿来的酒
+						;TranslatedMark %ANAME(LOCAL:1)%はずっと塞いだ表情で持ってきた酒を舐めていた
+						PRINTFORML 到了酒酣耳热的时候，终于用嘶哑的声音问道是不是爱着%ANAME(LOCAL:0)%
+						;TranslatedMark 醉いが回る顷になってようやく、%ANAME(LOCAL:0)%のことを爱しているのかと掠れ声で问った
+					ELSEIF TALENT:(LOCAL:1):自尊心高 || TALENT:(LOCAL:1):坚强 || TALENT:(LOCAL:1):乐观的
+						PRINTFORML %ANAME(LOCAL:1)%又喝了一会酒，眼神迷离
+						;TranslatedMark %ANAME(LOCAL:1)%はしばらくあらぬ方を睨みながら饮んでいたが
+						PRINTFORML 突然，她这么说着：对君主的配偶而寄托感情的%ANAME(LOCAL:0)%作为臣下不值得被信赖
+						;TranslatedMark 唐突に、身の程を弁えず君主の配偶者に悬想している%ANAME(LOCAL:0)%は臣下として信赖に值しない
+						PRINTFORML 她愤愤不平的说，说如果她还不懂事的话，那她就另有打算了
+						;TranslatedMark この上まだ分别无く接するようなら考えがあると愤慨し始めた
+					ELSE
+						PRINTFORML 最初，%ANAME(LOCAL:1)%含糊其辞，但后来又开始絮絮叨叨起来，好像醉了一样
+						;TranslatedMark 最初の内%ANAME(LOCAL:1)%は言叶を浊していたが、次第に醉いも回ったようで话し始めた
+						PRINTFORMW %ANAME(LOCAL:1)%问我是否比起自己，更珍惜%ANAME(LOCAL:0)%
+						;TranslatedMark %ANAME(LOCAL:1)%は自分より%ANAME(LOCAL:0)%のことを大切に想っているのか寻ねてきた
+					ENDIF
+					PRINTFORML 确实，%ANAME(MASTER)%最近更接近%ANAME(LOCAL:0)%，比起作为配偶的%ANAME(LOCAL:1)%的话…
+					;TranslatedMark 确かに%ANAME(MASTER)%はこの顷、配偶者である%ANAME(LOCAL:1)%より%ANAME(LOCAL:0)%と近しいが…
+				;士官の正妻
+				ELSEIF TALENT:(LOCAL:0):正妻
+					IF TALENT:(LOCAL:1):自制心 || TALENT:(LOCAL:1):难以越过的底线
+						PRINTFORML 烦躁的%ANAME(MASTER)%终于听完了多次吞吞吐吐的%ANAME(LOCAL:1)%的话
+						;TranslatedMark 何度も言叶を吞み込む%ANAME(LOCAL:1)%に、焦れた%ANAME(MASTER)%が话を闻き出す
+						PRINTFORML %ANAME(LOCAL:1)%犹豫地问%ANAME(MASTER)%是否至今仍对%ANAME(LOCAL:0)%深信不疑
+						;TranslatedMark %ANAME(LOCAL:1)%は%ANAME(MASTER)%が%ANAME(LOCAL:0)%のことを今も深く想っているのか踌躇いがちに寻ねてきた
+					ELSEIF TALENT:(LOCAL:1):老实 || TALENT:(LOCAL:1):悲观的
+						PRINTFORML %ANAME(LOCAL:1)%一直用郁闷的表情舔着拿来的酒
+						;TranslatedMark %ANAME(LOCAL:1)%はずっと塞いだ表情で持ってきた酒を舐めていた
+						PRINTFORML 到了完全醉了，开始转来转去的时候，终于用嘶哑的声音问，%ANAME(LOCAL:0)%的爱没有变吗
+						;TranslatedMark 醉いが回る顷になってようやく、%ANAME(LOCAL:0)%を爱する气持ちに变わりはないのかと掠れ声で问った
+					ELSEIF TALENT:(LOCAL:1):自尊心高 || TALENT:(LOCAL:1):坚强 || TALENT:(LOCAL:1):乐观的
+						PRINTFORML %ANAME(LOCAL:1)%盯着%ANAME(MASTER)%喝了一会儿酒
+						;TranslatedMark %ANAME(LOCAL:1)%はしばらく%ANAME(MASTER)%を睨みながら饮んでいたが
+						PRINTFORML 突然，她这么说着：对君主的爱人而寄托感情的%ANAME(LOCAL:0)%作为臣下不值得被信赖
+						;TranslatedMark 唐突に、君主の想い人である%ANAME(MASTER)%を顽なに让らない%ANAME(LOCAL:0)%は臣下として信赖に值しない
+						PRINTFORML 如果这个势力还是我的，我可能就会有点动作了
+						;TranslatedMark この上まだ我が物颜をするようなら考えがあると无体なことを言い始めた
+					ELSE
+						PRINTFORML 最初，%ANAME(LOCAL:1)%含糊其辞，但后来又开始絮絮叨叨起来，好像醉了一样
+						;TranslatedMark 最初の内%ANAME(LOCAL:1)%は言叶を浊していたが、次第に醉いも回ったようで话し始めた
+						PRINTFORMW %ANAME(LOCAL:1)%问我是否比起自己，更珍惜%ANAME(LOCAL:0)%
+						;TranslatedMark %ANAME(LOCAL:1)%は自分より%ANAME(LOCAL:0)%のことを大切に想っているのか寻ねてきた
+					ENDIF
+					PRINTFORML 既然%ANAME(MASTER)%是%ANAME(LOCAL:0)%的配偶，那也是理所当然的…
+					;TranslatedMark %ANAME(MASTER)%が%ANAME(LOCAL:0)%の配偶者である以上、当然のことなのだが…
+				;それ以外
+				ELSE
+					IF TALENT:(LOCAL:1):自制心 || TALENT:(LOCAL:1):难以越过的底线
+						PRINTFORML 烦躁的%ANAME(MASTER)%终于听完了多次吞吞吐吐的%ANAME(LOCAL:1)%的话
+						;TranslatedMark 何度も言叶を吞み込む%ANAME(LOCAL:1)%に、焦れた%ANAME(MASTER)%が话を闻き出す
+						PRINTFORML %ANAME(LOCAL:1)%犹豫地回答了她很在意%ANAME(MASTER)%和%ANAME(LOCAL:0)%的关系
+						;TranslatedMark %ANAME(LOCAL:1)%は%ANAME(MASTER)%と%ANAME(LOCAL:0)%の关系を气にしていることを踌躇いがちに答えた
+					ELSEIF TALENT:(LOCAL:1):老实 || TALENT:(LOCAL:1):悲观的
+						PRINTFORML %ANAME(LOCAL:1)%一直用郁闷的表情舔着拿来的酒
+						;TranslatedMark %ANAME(LOCAL:1)%はずっと塞いだ表情で持ってきた酒を舐めていた
+						PRINTFORML 到了酒酣耳热的时候，终于用嘶哑的声音问道是不是爱着%ANAME(LOCAL:0)%
+						;TranslatedMark 醉いが回る顷になってようやく、%ANAME(LOCAL:0)%のことを爱しているのかと掠れ声で问った
+					ELSEIF TALENT:(LOCAL:1):自尊心高 || TALENT:(LOCAL:1):坚强 || TALENT:(LOCAL:1):乐观的
+						PRINTFORML %ANAME(LOCAL:1)%盯着%ANAME(MASTER)%喝了一会儿酒
+						;TranslatedMark %ANAME(LOCAL:1)%はしばらく%ANAME(MASTER)%を睨みながら饮んでいたが
+						PRINTFORML 突然，她这么说着：对君主的爱妾而寄托感情的%ANAME(LOCAL:0)%作为臣下不值得被信赖
+						;TranslatedMark 唐突に、君主の爱妾である%ANAME(MASTER)%に水を向ける%ANAME(LOCAL:0)%は信用できない
+						PRINTFORML 她愤愤不平的说，说如果她还不懂事的话，那她就另有打算了
+						;TranslatedMark この上まだ分别无く接するようなら考えがあると言い出した
+					ELSE
+						PRINTFORML 最初，%ANAME(LOCAL:1)%含糊其辞，但后来又开始絮絮叨叨起来，好像醉了一样
+						;TranslatedMark 最初の内%ANAME(LOCAL:1)%は言叶を浊していたが、次第に醉いも回ったようで话し始めた
+						PRINTFORMW %ANAME(LOCAL:1)%问我是否比起自己，更珍惜%ANAME(LOCAL:0)%
+						;TranslatedMark %ANAME(LOCAL:1)%は自分より%ANAME(LOCAL:0)%のことを大切に想っているのか寻ねてきた
+					ENDIF
+					PRINTFORML 确实，%ANAME(MASTER)%最近和%ANAME(LOCAL:0)%关系很好…
+					;TranslatedMark 确かに%ANAME(MASTER)%はこの顷、%ANAME(LOCAL:0)%と亲しいが…
+				ENDIF
+				SETCOLOR カラー_明灰色
+				PRINTFORML %ANAME(LOCAL:1)%から%ANAME(MASTER)%への好感度 : {CFLAG:(LOCAL:1):好感度}
+				PRINTFORML %ANAME(LOCAL:0)%から%ANAME(MASTER)%への好感度 : {CFLAG:(LOCAL:0):好感度}
+				PRINTFORML %ANAME(LOCAL:1)%から%ANAME(LOCAL:0)%への友好度 : {LOCAL:3}
+				PRINTFORML %ANAME(LOCAL:1)%から%ANAME(LOCAL:0)%への敌对度 : {LOCAL:4}
+				RESETCOLOR
+				PRINTFORML
+				CALL ASK_MULTI(@"%ANAME(LOCAL:1)%が大切", "仲间の大切さは比较できない", @"%ANAME(LOCAL:0)%が大切")
+				;○0_暗堕ち君主が大切
+				IF RESULT == 0
+					PRINTFORML 听见了%ANAME(MASTER)%毫不犹豫的话语，%ANAME(LOCAL:1)%似乎平息了对%ANAME(LOCAL:0)%的愤怒
+					;TranslatedMark 迷いのない%ANAME(MASTER)%の言叶に、%ANAME(LOCAL:1)%は%ANAME(LOCAL:0)%への敌忾心を落ち着けたようだ
+					PRINTFORMW 一会儿抚摸着%ANAME(MASTER)%的头，一会儿又抱了上去，终于满足地离开了…
+					;TranslatedMark しばらく%ANAME(MASTER)%の头を抚でたり抱き缔めたりして、满足气に去って行った…
+					SETCOLOR カラー_明灰色
+					PRINTFORML %ANAME(LOCAL:1)%から%ANAME(MASTER)%への好感度 : {CFLAG:(LOCAL:1):好感度} + 100 = \@ CFLAG:(LOCAL:1):好感度 + 100 <= 0 ? 0 # {CFLAG:(LOCAL:1):好感度 + 100} \@
+					PRINTFORML %ANAME(LOCAL:0)%から%ANAME(MASTER)%への好感度 : {CFLAG:(LOCAL:0):好感度} - 100 = \@ CFLAG:(LOCAL:0):好感度 - 100 <= 0 ? 0 # {CFLAG:(LOCAL:0):好感度 - 100} \@
+					PRINTFORML %ANAME(LOCAL:1)%から%ANAME(LOCAL:0)%への友好度 : {LOCAL:3}
+					PRINTFORML %ANAME(LOCAL:1)%から%ANAME(LOCAL:0)%への敌对度 : {LOCAL:4} - 1000 = \@ LOCAL:4 - 1000 <= 0 ? 0 # {LOCAL:4 - 1000} \@
+					RESETCOLOR
+					;实行者（LOCAL:1）から对象者（LOCAL:0）への敌对度-
+					CALL CHANGE_RELATION_O_TO_O(LOCAL:1, LOCAL:0, 0, -1000)
+					;实行者の好意+
+					CALL CHARA_ADD_EMOTION((LOCAL:1), 2, 100)
+					;对象の好意-
+					CFLAG:(LOCAL:0):好感度 -= 100
+				;○1_仲间の大切さは比较できない
+				ELSEIF RESULT == 1
+					PRINTFORMW %ANAME(LOCAL:1)%似乎无法完全释然，但还是勉强点了点头回到了自己的房间…
+					;TranslatedMark %ANAME(LOCAL:1)%は释然としない样子だったが、渋々颔いて自室に戻ったようだ…
+					SETCOLOR カラー_明灰色
+					PRINTFORML %ANAME(LOCAL:1)%から%ANAME(MASTER)%への好感度 : {CFLAG:(LOCAL:1):好感度}
+					PRINTFORML %ANAME(LOCAL:0)%から%ANAME(MASTER)%への好感度 : {CFLAG:(LOCAL:0):好感度}
+					PRINTFORML %ANAME(LOCAL:1)%から%ANAME(LOCAL:0)%への友好度 : {LOCAL:3}
+					PRINTFORML %ANAME(LOCAL:1)%から%ANAME(LOCAL:0)%への敌对度 : {LOCAL:4} - 500 = \@ LOCAL:4 - 500 <= 0 ? 0 # {LOCAL:4 - 500} \@
+					RESETCOLOR
+					;实行者（LOCAL:1）から对象者（LOCAL:0）への敌对度-
+					CALL CHANGE_RELATION_O_TO_O(LOCAL:1, LOCAL:0, 0, -500)
+				;○2_对象が大切
+				ELSE
+					PRINTFORML %ANAME(LOCAL:1)%眼睛的颜色变了
+					;TranslatedMark %ANAME(LOCAL:1)%の目の色が变わった
+					PRINTFORMW 面无表情，静静地转过身来的%ANAME(LOCAL:1)%似乎下定了什么决心…
+					;TranslatedMark 表情を消して静かに踵を返した%ANAME(LOCAL:1)%は何かを决意したように见える…
+					SETCOLOR カラー_明灰色
+					PRINTFORML %ANAME(LOCAL:1)%から%ANAME(MASTER)%への好感度 : {CFLAG:(LOCAL:1):好感度} - 100 = \@ CFLAG:(LOCAL:1):好感度 - 100 <= 0 ? 0 # {CFLAG:(LOCAL:1):好感度 - 100} \@
+					PRINTFORML %ANAME(LOCAL:0)%から%ANAME(MASTER)%への好感度 : {CFLAG:(LOCAL:0):好感度} + 100 = \@ CFLAG:(LOCAL:0):好感度 + 100 <= 0 ? 0 # {CFLAG:(LOCAL:0):好感度 + 100} \@
+					PRINTFORML %ANAME(LOCAL:1)%から%ANAME(LOCAL:0)%への友好度 : {LOCAL:3} - 500 = \@ LOCAL:3 - 500 <= 0 ? 0 # {LOCAL:3 - 500} \@
+					PRINTFORML %ANAME(LOCAL:1)%から%ANAME(LOCAL:0)%への敌对度 : {LOCAL:4} + 500 = \@ LOCAL:4 + 500 <= 0 ? 0 # {LOCAL:4 + 500} \@
+					RESETCOLOR
+					;实行者（LOCAL:0）から对象者（LOCAL:1）への好意-敌对度+
+					CALL CHANGE_RELATION_O_TO_O(LOCAL:1, LOCAL:0, -500, 500)
+					;实行者の好意-
+					CFLAG:(LOCAL:1):好感度 -= 100
+					;对象の好意+
+					CALL CHARA_ADD_EMOTION((LOCAL:0), 2, 100)
+					;イベントの进行度を１に
+					SCVAR:2 = 1
+					;对象士官を保存
+					SCVAR:3 = GET_ID(LOCAL:0)
+					;暗堕ちした君主を保存
+					SCVAR:4 = GET_ID(LOCAL:1)
+				ENDIF
+			ENDIF
+		ENDIF
+	ENDIF
+ENDIF
+
+;─────────────────────────────────────
+;●倾城进行度０倾城
+;─────────────────────────────────────
+;发生条件：
+;主人公がどこかの势力にいる
+;主人公が君主でない
+;斩首エンドフラグが立っていない
+IF DAY % 1 == 0 && CFLAG:MASTER:所属 && GET_COUNTRY_BOSS(CFLAG:MASTER:所属) != MASTER && FLAG:强制エンドフラグ == 0
+	;主人公の仕える君主
+	LOCAL:2 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+	;国内の表示对象者决定
+	;主人公の势力内で最も主人公への好意が高い君主以外の士官をLOCAL:10に代入
+	LOCAL:0 = 0
+	LOCAL:10 = 0
+	LOCAL:11 = -9999
+	LOCAL:12 = 0
+	FOR LOCAL:0, 0, CHARANUM
+		IF CFLAG:(LOCAL:0):所属 == CFLAG:MASTER:所属 && LOCAL:0 != MASTER && LOCAL:0 != LOCAL:2
+			;LOCAL:0の好意を代入
+			LOCAL:12 = CFLAG:(LOCAL:0):好感度
+			IF LOCAL:12 >= LOCAL:11
+				;キャラ番号を代入
+				LOCAL:10 = LOCAL:0
+				;比较用好意を代入
+				LOCAL:11 = LOCAL:12
+			ENDIF
+		ENDIF
+	NEXT
+	;国外の表示实行者决定
+	;主人公の势力以外で最も主人公への好意が高い士官をLOCAL:20に代入
+	LOCAL:0 = 0
+	LOCAL:20 = 0
+	LOCAL:21 = -9999
+	LOCAL:22 = 0
+	FOR LOCAL:0, 0, CHARANUM
+		IF CFLAG:(LOCAL:0):所属 != CFLAG:MASTER:所属 && LOCAL:0 != MASTER
+			;LOCAL:0の好意を代入
+			LOCAL:22 = CFLAG:(LOCAL:0):好感度
+			IF LOCAL:22 >= LOCAL:21
+				;キャラ番号を代入
+				LOCAL:20 = LOCAL:0
+				;比较用好意を代入
+				LOCAL:21 = LOCAL:22
+			ENDIF
+		ENDIF
+	NEXT
+	;チェック开始
+	FOR LOCAL:0, 0, CHARANUM
+		;实行者(LOCAL:0)が主人公でなく、实行者に陷落素质があるとき
+		IF LOCAL:0 != MASTER && ( TALENT:(LOCAL:0):恋慕 || TALENT:(LOCAL:0):服从 || TALENT:(LOCAL:0):主人 )
+			FOR LOCAL:1, 0, CHARANUM
+				;实行者(LOCAL:0)と对象者(LOCAL:1)が同じでなく、对象者が主人公でなく、实行者好感度+300より对象者好感度が高い
+				;（实行者より对象者が主人公から可爱がられているとみなす）
+				IF LOCAL:0 != LOCAL:1 && LOCAL:1 != MASTER && CFLAG:(LOCAL:0):好感度 + 300 < CFLAG:(LOCAL:1):好感度
+					;实行者と主人公、对象者と主人公が同一势力なら确率で
+					IF CFLAG:(LOCAL:0):所属 == CFLAG:MASTER:所属 && CFLAG:(LOCAL:1):所属 == CFLAG:MASTER:所属 && RAND:10000 <= 3500
+						;上位陷落の时
+						IF TALENT:(LOCAL:0):亲爱 || TALENT:(LOCAL:0):隶属 || TALENT:(LOCAL:0):所有者
+							;嫉妒实行者（LOCAL:0）から嫉妒对象者（LOCAL:1）への友好度-敌对度+
+							CALL CHANGE_RELATION_O_TO_O(LOCAL:0, LOCAL:1, -200, 200)
+						;陷落の时
+						ELSEIF TALENT:(LOCAL:0):恋慕 || TALENT:(LOCAL:0):服从 || TALENT:(LOCAL:0):主人
+							;嫉妒实行者（LOCAL:0）から嫉妒对象者（LOCAL:1）への友好度-敌对度+
+							CALL CHANGE_RELATION_O_TO_O(LOCAL:0, LOCAL:1, -50, 50)
+						ELSE
+						ENDIF
+						;画面に表示する对象は国内で最大好感度の一人だけ（最大好感度のキャラだけ妒かれているように见える）
+						IF LOCAL:1 == LOCAL:10
+							CALL SCENARIO_21_COLOR_LINE
+							IF TALENT:(LOCAL:0):自制心 || TALENT:(LOCAL:0):难以越过的底线
+								PRINTFORML %ANAME(MASTER)%和%ANAME(LOCAL:1)%亲近的时候，%ANAME(LOCAL:0)%的样子似乎有点奇怪…
+								;TranslatedMark %ANAME(MASTER)%が%ANAME(LOCAL:1)%と亲しくしていると%ANAME(LOCAL:0)%の样子が少しおかしい…
+							ELSEIF TALENT:(LOCAL:0):老实 || TALENT:(LOCAL:0):悲观的
+								PRINTFORML %ANAME(LOCAL:0)%似乎对与%ANAME(MASTER)%亲密的%ANAME(LOCAL:1)%抱有自卑感…
+								;TranslatedMark %ANAME(LOCAL:0)%は%ANAME(MASTER)%と亲しい%ANAME(LOCAL:1)%に劣等感を抱いているようだ…
+							ELSEIF TALENT:(LOCAL:0):自尊心高 || TALENT:(LOCAL:0):坚强 || TALENT:(LOCAL:0):乐观的
+								PRINTFORML %ANAME(LOCAL:0)%对与%ANAME(MASTER)%亲近的%ANAME(LOCAL:1)%产生了对抗意识…
+								;TranslatedMark %ANAME(LOCAL:0)%は%ANAME(MASTER)%と亲しい%ANAME(LOCAL:1)%に对抗意识を燃やしている…
+							ELSE
+								PRINTFORML %ANAME(LOCAL:0)%似乎在嫉妒和%ANAME(MASTER)%亲近的%ANAME(LOCAL:1)%…
+								;TranslatedMark %ANAME(LOCAL:0)%が%ANAME(MASTER)%と亲しい%ANAME(LOCAL:1)%に嫉妒しているらしい…
+							ENDIF
+							SETCOLOR カラー_明灰色
+							PRINTFORML %ANAME(LOCAL:0)%から%ANAME(LOCAL:1)%への友好度 : {REL_LIKE:(LOCAL:0):(LOCAL:1)}
+							PRINTFORMW %ANAME(LOCAL:0)%から%ANAME(LOCAL:1)%への敌对度 : {REL_HATE:(LOCAL:0):(LOCAL:1)}
+							RESETCOLOR
+						ENDIF
+					ENDIF
+					;实行者が主人公の势力でなく、对象が主人公の仕える君主なら确率で
+					IF CFLAG:(LOCAL:0):所属 != CFLAG:MASTER:所属 && LOCAL:1 == LOCAL:2 && RAND:10000 <= 3500
+						;上位陷落の时
+						IF TALENT:(LOCAL:0):亲爱 || TALENT:(LOCAL:0):隶属 || TALENT:(LOCAL:0):所有者
+							;嫉妒实行者（LOCAL:0）から嫉妒对象者（LOCAL:1）への好意-敌对度+
+							CALL CHANGE_RELATION_O_TO_O(LOCAL:0, LOCAL:1, -250, 250)
+						;陷落の时
+						ELSEIF TALENT:(LOCAL:0):恋慕 || TALENT:(LOCAL:0):服从 || TALENT:(LOCAL:0):主人
+							;嫉妒实行者（LOCAL:0）から嫉妒对象者（LOCAL:1）への好意-敌对度+
+							CALL CHANGE_RELATION_O_TO_O(LOCAL:0, LOCAL:1, -60, 60)
+						ELSE
+						ENDIF
+						;画面に表示する实行者は国外で最大好感度の一人だけ（最大好感度のキャラだけ妒いているように见える）
+						IF LOCAL:0 == LOCAL:20
+							CALL SCENARIO_21_COLOR_LINE
+							PRINTFORML 收到了来自%ANAME(LOCAL:0)%的信。信上写着对%ANAME(MASTER)%的安危的担心
+							;TranslatedMark %ANAME(LOCAL:0)%から手纸が届いた。%ANAME(MASTER)%の安否を气遣う旨が缀られている
+							IF TALENT:(LOCAL:0):自制心 || TALENT:(LOCAL:0):难以越过的底线
+								PRINTFORML %ANAME(LOCAL:0)%似乎回避了%ANAME(LOCAL:2)%的话题…
+								;TranslatedMark %ANAME(LOCAL:0)%は%ANAME(LOCAL:2)%の话题を避けているようだ…
+							ELSEIF TALENT:(LOCAL:0):老实 || TALENT:(LOCAL:0):悲观的
+								PRINTFORML %ANAME(LOCAL:0)%好像不擅长应付%ANAME(LOCAL:2)%…
+								;TranslatedMark %ANAME(LOCAL:0)%は%ANAME(LOCAL:2)%が苦手なようだ…
+							ELSEIF TALENT:(LOCAL:0):自尊心高 || TALENT:(LOCAL:0):坚强 || TALENT:(LOCAL:0):乐观的
+								PRINTFORML %ANAME(LOCAL:0)%似乎对%ANAME(LOCAL:2)%抱有反感…
+								;TranslatedMark %ANAME(LOCAL:0)%は%ANAME(LOCAL:2)%に反感を抱いているようだ…
+							ELSE
+								PRINTFORML %ANAME(LOCAL:0)%似乎有着对%ANAME(MASTER)%的君主%ANAME(LOCAL:2)%的想法…
+								;TranslatedMark %ANAME(LOCAL:0)%は%ANAME(MASTER)%の君主%ANAME(LOCAL:2)%に思うところがあるようだ…
+							ENDIF
+							SETCOLOR カラー_明灰色
+							PRINTFORML %ANAME(LOCAL:0)%から%ANAME(LOCAL:2)%への友好度 : {REL_LIKE:(LOCAL:0):(LOCAL:2)}
+							PRINTFORMW %ANAME(LOCAL:0)%から%ANAME(LOCAL:2)%への敌对度 : {REL_HATE:(LOCAL:0):(LOCAL:2)}
+							RESETCOLOR
+						ENDIF
+					ENDIF
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+ENDIF
+
+;─────────────────────────────────────
+;◇花一匁（人质を要求される）
+;─────────────────────────────────────
+;发生条件：
+;主人公が捕虏でない
+;主人公が行动不能（妊娠・怪我・育儿）でない
+;主人公が君主でない
+;主人公の所属势力が国所有３以下（条件をプレイヤー侧からの人质要求の条件と同じに改变できたら削りたい）
+IF DAY % 9 == 0 && CFLAG:MASTER:所属 && CFLAG:MASTER:捕虏先 == 0 && CFLAG:MASTER:行动不能状态 == 0 && GET_COUNTRY_BOSS(CFLAG:MASTER:所属) != MASTER && GET_OWN_CITY(CFLAG:MASTER:所属) <= 3 && RAND:10000 <= 5000
+	;一番多く国を持っている势力をチェックしてLOCAL:15に代入
+	LOCAL:13 = 0
+	LOCAL:14 = 0
+	LOCAL:15 = 0
+	FOR LOCAL:0, 1, MAX_COUNTRY
+		;势力が存在したら所有国を数えて次の势力と比较
+		IF IS_COUNTRY(LOCAL:0)
+			LOCAL:13 = GET_OWN_CITY(LOCAL:0)
+			IF LOCAL:13 > LOCAL:14
+				LOCAL:14 = LOCAL:13
+				LOCAL:15 = LOCAL:0
+			ENDIF
+		ENDIF
+	NEXT
+	;最大势力の君主
+	LOCAL:1 = GET_COUNTRY_BOSS(LOCAL:15)
+	;主人公势力の君主
+	LOCAL:2 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+	;最大势力の君主が主人公势力の君主でなく、连合参加中でない、同盟でない、主人公に陷落素质を持っていたらたまに人质要求してくる
+	IF GET_COUNTRY_BOSS(LOCAL:15) != GET_COUNTRY_BOSS(CFLAG:MASTER:所属) && GET_UNION_TARGET(CFLAG:MASTER:所属) == -1 && CHECK_COUNTRY_RELATION_F(LOCAL:15, CFLAG:MASTER:所属) < 2 && ( TALENT:(LOCAL:1):恋慕 || TALENT:(LOCAL:1):服从 || TALENT:(LOCAL:1):主人 )
+		CALL SCENARIO_21_COLOR_LINE
+		PRINTFORML 使者从%ANAME(LOCAL:1)%的阵地前来，宣读了传达要求的书信。
+		;TranslatedMark %ANAME(LOCAL:1)%阵より使者が访れ、要求を传える书状を读み上げた
+		PRINTFORML 虽然表达了对我们的敬畏，但归根结底还是要把%ANAME(MASTER)%作为人质送过去
+		;TranslatedMark 畏まった表现をしているが、つまるところ%ANAME(MASTER)%を人质に寄越せという内容のようだ
+		PRINTFORML
+		PRINTFORML 有着扑灭飞鸟之势的%ANAME(LOCAL:1)%的势力，事到如今还想要人质什么的
+		;TranslatedMark 飞ぶ鸟を落とす势いの%ANAME(LOCAL:1)%阵が今更人质を欲しがるなど
+		PRINTFORML 我只能认为这是预料到会被拒绝，而打算用作开战的理由
+		;TranslatedMark 断られることを见越して开战理由に使う心算としか思えない
+		PRINTFORML 正因为如此，如果答应了要求，就不能期待会有好的待遇了吧
+		;TranslatedMark だからこそ、要求に应じたら应じたで、まともな待遇は期待できないだろう
+		PRINTFORML
+		;君主にも陷落があれば反对する
+		IF TALENT:(LOCAL:2):恋慕 || TALENT:(LOCAL:2):服从 || TALENT:(LOCAL:2):主人
+			PRINTFORML %ANAME(MASTER)%正在回应的时候，把%ANAME(LOCAL:2)%赠送的酒瓶打碎了
+			;TranslatedMark %ANAME(MASTER)%が答えあぐねていると、%ANAME(LOCAL:2)%が赠られた酒瓶を叩き割った
+			PRINTFORML 她们兴奋地下令斩杀使者。
+			;TranslatedMark 激昂して使者を斩れと命じている
+			PRINTFORML
+		ENDIF
+		;プレイヤーがどうするか决める
+		CALL ASK_YN("答应要求", "拒绝要求")
+		;TranslatedMark "要求を吞む", "要求を断る"
+		;………………………………………………………………………………………
+		;●0_要求を吞む
+		;………………………………………………………………………………………
+		IF RESULT == 0
+			PRINTFORML %ANAME(MASTER)%说要去%ANAME(LOCAL:1)%的势力
+			;TranslatedMark %ANAME(MASTER)%は%ANAME(LOCAL:1)%阵に赴くと言った
+			;君主に陷落があれば
+			IF TALENT:(LOCAL:2):恋慕 || TALENT:(LOCAL:2):服从 || TALENT:(LOCAL:2):主人
+				PRINTFORML %ANAME(LOCAL:2)%沉默了，低下了头
+				;TranslatedMark %ANAME(LOCAL:2)%が绝句して头を抱える
+			ENDIF
+			PRINTFORML 使者迫以武力威胁道，一定会卷土重来的
+			;TranslatedMark 使者はここぞとばかりに武力を背景とした胁しをかけて畳み込んだ
+			PRINTFORML 从应该守护势力的君主的立场上，%ANAME(LOCAL:2)%什么也说不出来…
+			;TranslatedMark 阵営を守るべき君主の立场から%ANAME(LOCAL:2)%は何も言えなくなったようだ…
+			CALL SCENARIO_21_COLOR_LINE
+			SETCOLOR カラー_黄
+			PRINTFORML %ANAME(MASTER)%成为了%ANAME(LOCAL:1)%阵营的俘虏
+			;TranslatedMark %ANAME(MASTER)%は%ANAME(LOCAL:1)%阵営の捕虏になった
+			RESETCOLOR
+			WAIT
+			;主人公が最大势力の捕虏になる
+			CFLAG:MASTER:捕虏先 = LOCAL:15
+			;捕虏逆调教のメイン调教者を最大势力の君主にする
+			FLAG:逆调教メイン调教者 = GET_ID(LOCAL:1)
+			;主人公势力の国の守将を解除
+			FOR LOCAL:0, 0, MAX_CITY
+				IF CITY_OWNER:(LOCAL:0) == CFLAG:MASTER:所属
+					CITY_COMMANDER:(LOCAL:0) = 0
+				ENDIF
+			NEXT
+			;主人公势力の部队を解散
+			CALL CLEAR_ALL_UNIT(CFLAG:MASTER:所属)
+			;最大势力の君主の感情
+			PALAM:(LOCAL:1):欲情 += 5000
+			;主人公势力の君主の感情
+			PALAM:(LOCAL:2):哀主 += 5000
+			;最大势力君主から主人公势力君主への友好度+敌对度-
+			CALL CHANGE_RELATION_O_TO_O(LOCAL:1, LOCAL:2, 500, -500)
+			;主人公势力君主から最大势力君主への友好度-敌对度+
+			CALL CHANGE_RELATION_O_TO_O(LOCAL:1, LOCAL:2, -500, 500)
+		;………………………………………………………………………………………
+		;●1_要求を断る
+		;………………………………………………………………………………………
+		ELSE
+			PRINTFORML %ANAME(MASTER)%拒绝了要求
+			;TranslatedMark %ANAME(MASTER)%は要求を跳ねのけた
+			PRINTFORML 我们势力好像导致了%ANAME(LOCAL:1)%的愤怒
+			;TranslatedMark 我が阵営は%ANAME(LOCAL:1)%の怒りを买ったようだ
+			PRINTFORML
+			WAIT
+			;最大势力の君主の感情
+			PALAM:(LOCAL:1):怒外 += 5000
+			;主人公势力の君主の感情
+			PALAM:(LOCAL:2):怒外 += 5000
+			;最大势力君主から主人公势力君主への友好度-敌对度+
+			CALL CHANGE_RELATION_O_TO_O(LOCAL:1, LOCAL:2, -500, 500)
+			;主人公势力君主から最大势力君主への友好度-敌对度+
+			CALL CHANGE_RELATION_O_TO_O(LOCAL:1, LOCAL:2, -500, 500)
+		ENDIF
+	ENDIF
+ENDIF
+
+@SCENARIO_21_RESET_SCVARS
+;イベント进行度をリセット
+SCVAR:2 = 0
+;保存していた对象を消去
+SCVAR:3 = 0
+;保存していた暗堕ち君主を消去
+SCVAR:4 = 0
+
+@SCENARIO_21_AFTERSELECT
+[IF_NDEBUG]
+RETURN
+[ENDIF]
+PRINTFORML
+PRINTFORML ※针对以调试模式启动的玩家的建议：
+;TranslatedMark ※ デバッグモードで起动しているプレイヤーへの提案：
+PRINTFORML 这个剧本，如果亲爱的角色很少的话，可能无法充分享受乐趣
+;TranslatedMark このシナリオは、亲爱のキャラクターが少ない场合は十分に乐しめないかもしれません
+PRINTFORML 要作弊吗？
+;TranslatedMark チートしますか？
+PRINTFORML （现在登场的全体成员都会很亲密，好感度、依赖度、素质等也会适当设定）
+;TranslatedMark （现时点での登场济み全员を亲爱にして、好感度や依存度や素质なども适当に设定します）
+PRINTFORML （不能获得陷落奖金）
+;TranslatedMark （陷落ボーナスの对象にはなりません）
+CALL ASK_YN
+SIF RESULT != 0
+	RETURN
+
+; ERB\TRAIN\TALENT_CHECK.ERB で恋慕や亲爱が付いた场合と矛盾の无いようにしたつもり
+FOR LOCAL, 0, CHARANUM
+	SIF LOCAL == MASTER
+		CONTINUE
+	SIF CSTR:LOCAL:99 == "あなた"
+		CONTINUE
+	SIF CFLAG:LOCAL:所属 == 0 && CFLAG:LOCAL:特殊状态 == 0
+		CONTINUE
+	SIF IS_SAMESEX(MASTER, LOCAL) && !TALENT:LOCAL:两面通吃
+		TALENT:LOCAL:恋人 = 1
+	TALENT:LOCAL:空虚 = 0
+	TALENT:LOCAL:崩坏 = 0
+	TALENT:LOCAL:恋慕 = 1
+	TALENT:LOCAL:亲爱 = 1
+	TALENT:LOCAL:亲友 = 0
+	TALENT:LOCAL:服从 = 0
+	TALENT:LOCAL:隶属 = 0
+	TALENT:LOCAL:烙印 = 0
+	TALENT:LOCAL:主人 = 0
+	TALENT:LOCAL:所有者 = 0
+	TALENT:LOCAL:难以越过的底线 = 0
+	TALENT:LOCAL:冷漠 = 0
+	TALENT:LOCAL:孤高 = 0
+	CFLAG:LOCAL:陷落济み = 1
+	CFLAG:LOCAL:好感度 = MAX(CFLAG:LOCAL:好感度, 10000 + LOCAL * 100)
+	CFLAG:LOCAL:依存度 = MAX(CFLAG:LOCAL:依存度, 3000)
+	ABL:LOCAL:奉仕 = MAX(ABL:LOCAL:奉仕, ランク阈值:ランク_その他:ランク_C)
+NEXT
+
+
+
+; ここから先は、eraTohloveKHの关数を适当に移植または代用品を用意した物
+
+@SCENARIO_21_COLOR_LINE
+#DIM 元の色
+
+元の色 = GETCOLOR()
+SETCOLOR カラー_灰色
+DRAWLINE
+SETCOLOR 元の色
+
+;==============================================================================
+;◆ランダム君主决定
+;ARG:0 势力数最小值
+;ARG:1 势力数最大值
+;==============================================================================
+@SCENARIO_21_SELECT_RBOSS(ARG:0, ARG:1)
+#DIM 今物语の初期势力数
+#DIM 新君主番号
+#DIM 新势力番号
+#DIM 新势力の支配国番号
+#DIM 新势力カラー
+
+今物语の初期势力数 = ARG:0
+IF ARG:1 - ARG:0 > 0
+	今物语の初期势力数 += RAND:(ARG:1 - ARG:0)
+ENDIF
+
+;ループカウンタ
+LOCAL:0 = 1
+
+;ランダム君主决定・ループカウンタが势力数を满たしたら拔ける
+WHILE LOCAL:0 <= 今物语の初期势力数
+	;RANDは0が选ばれるので１足す
+	LOCAL:1 = 1 + RAND:(CHARANUM - 1)
+	;----------------------------------------------------------------------
+	;◇乱数で选ばれたキャラが未所属でない or 死亡している or 主人公 or CSVのあなた
+	;----------------------------------------------------------------------
+	SIF CFLAG:(LOCAL:1):所属 || CFLAG:(LOCAL:1):特殊状态 == 特殊状态_死亡 || LOCAL:1 == MASTER || CSTR:(LOCAL:0):99 == "あなた"
+		CONTINUE
+	;未登场も除外する
+	SIF CFLAG:(LOCAL:1):所属 == 0 && CFLAG:(LOCAL:1):特殊状态 == 0
+		CONTINUE
+	;东方キャラ限定にする（シナリオ选择后に、引き继いだキャラ・カスタムキャラの出现设定になるので。）
+	SIF !IS_TOHO_CHARA(LOCAL:1)
+		CONTINUE
+	;----------------------------------------------------------------------
+	;◇それ以外ならLOCAL:1が君主に当选
+	;----------------------------------------------------------------------
+	新君主番号 = LOCAL:1
+	;空いている势力の番号を取得
+	新势力番号 = GET_NEW_COUNTRY()
+	SIF 新势力番号 == -1
+		RETURN 0 ; 念のため
+	;当选した君主を新しい势力に配属させる
+	CALL CHANGE_COUNTRY(新君主番号, 新势力番号, 1, 0)
+	;新しい势力の君主として新君主IDを设定
+	COUNTRY_BOSS:(新势力番号) = GET_ID(新君主番号)
+	;势力实体：旧层直写建国的老路径，这里补状态/清槽（不覆盖上面写好的身份）
+	CALL COUNTRY_ADOPT(新势力番号, 势力实体来源_剧本)
+
+	COUNTRY_COLOR:新势力番号 = CHARA_COUNTRY_COLOR(新君主番号)
+
+	COUNTRY_SOLDIER:(新势力番号) = 8000
+
+	CALL SP_COUNTRY_RISE(新势力番号, 0)
+	;ループカウンタを追加して缲り返し
+	LOCAL:0 += 1
+WEND

@@ -1,0 +1,284 @@
+﻿;-------------------------------------------------
+;势力过滤：整屏设定页 + 位掩码判定
+;只影响列表显示，不影响实际选择内容
+;每个菜单一份数据（菜单号由调用方定，外交界面用 200 起）
+;-------------------------------------------------
+
+;-------------------------------------------------
+;列表上方的过滤条文字
+;-------------------------------------------------
+@势力过滤_模式(菜单)
+#FUNCTIONS
+#DIM 菜单
+SIF 势力过滤_ON:(菜单)
+	RETURNF "已过滤"
+RETURNF "未过滤"
+
+;-------------------------------------------------
+;过滤判定（1＝通过）
+;-------------------------------------------------
+@势力过滤_通过(菜单, 国)
+#FUNCTION
+#DIM 菜单
+#DIM 国
+#DIM 我方
+#DIM 路
+#DIM 值
+
+SIF !势力过滤_ON:(菜单)
+	RETURNF 1
+SIF !IS_COUNTRY(国)
+	RETURNF 0
+我方 = CFLAG:MASTER:所属
+路 = 势力过滤_DATA:(菜单):0
+
+;0 存在
+IF 势力过滤_DATA:(菜单):0
+	路 = GET_OWN_CITY(国) > 0
+	SIF 路 && !GETBIT(势力过滤_DATA:(菜单):0, 0)
+		RETURNF 0
+	SIF !路 && !GETBIT(势力过滤_DATA:(菜单):0, 1)
+		RETURNF 0
+ENDIF
+
+;1 关系
+IF 势力过滤_DATA:(菜单):1
+	值 = 0
+	SELECTCASE GET_RELATION(我方, 国)
+		CASE 0
+			值 = 1 << 0
+		CASE 1
+			值 = 1 << 1
+		CASE 2
+			值 = 1 << 2
+		CASE 3
+			值 = 1 << 3
+		CASE 4
+			值 = 1 << 4
+		CASE 6
+			值 = 1 << 5
+		CASE 7, 8, 9
+			值 = 1 << 6
+	ENDSELECT
+	SIF !GETBIT(势力过滤_DATA:(菜单):1, 0) && GETBIT(值, 0)
+		RETURNF 0
+	IF 值 == 0
+		RETURNF 0
+	ENDIF
+	SIF !(值 & 势力过滤_DATA:(菜单):1)
+		RETURNF 0
+ENDIF
+
+;2 好感(分档阈值随量纲 ×20/3,取整到百)
+IF 势力过滤_DATA:(菜单):2
+	值 = GET_FAVOR(我方, 国)
+	SIF GETBIT(势力过滤_DATA:(菜单):2, 0) && 值 >= 2000
+		RETURNF 1
+	SIF GETBIT(势力过滤_DATA:(菜单):2, 1) && INRANGE(值, -2000, 1999)
+		RETURNF 1
+	SIF GETBIT(势力过滤_DATA:(菜单):2, 2) && INRANGE(值, -5300, -2001)
+		RETURNF 1
+	SIF GETBIT(势力过滤_DATA:(菜单):2, 3) && 值 <= -5300
+		RETURNF 1
+	RETURNF 0
+ENDIF
+
+;3 敌对度
+IF 势力过滤_DATA:(菜单):3
+	值 = 势力信息_敌对(我方, 国)
+	SIF GETBIT(势力过滤_DATA:(菜单):3, 0) && 值 == 0
+		RETURNF 1
+	SIF GETBIT(势力过滤_DATA:(菜单):3, 1) && INRANGE(值, 1, 30)
+		RETURNF 1
+	SIF GETBIT(势力过滤_DATA:(菜单):3, 2) && INRANGE(值, 31, 70)
+		RETURNF 1
+	SIF GETBIT(势力过滤_DATA:(菜单):3, 3) && 值 >= 71
+		RETURNF 1
+	RETURNF 0
+ENDIF
+
+;4 同盟
+IF 势力过滤_DATA:(菜单):4
+	路 = 势力信息_同盟(我方, 国)
+	SIF GETBIT(势力过滤_DATA:(菜单):4, 0) && 路 == 0
+		RETURNF 0
+	SIF GETBIT(势力过滤_DATA:(菜单):4, 1) && 路 > 0
+		RETURNF 0
+ENDIF
+
+;5 阵营
+IF 势力过滤_DATA:(菜单):5
+	路 = 势力信息_同阵营(我方, 国)
+	SIF GETBIT(势力过滤_DATA:(菜单):5, 0) && !路
+		RETURNF 0
+	SIF GETBIT(势力过滤_DATA:(菜单):5, 1) && 路
+		RETURNF 0
+ENDIF
+
+;6 附庸
+IF 势力过滤_DATA:(菜单):6
+	SIF GETBIT(势力过滤_DATA:(菜单):6, 0) && 势力信息_宗主(国) != 我方
+		RETURNF 0
+	SIF GETBIT(势力过滤_DATA:(菜单):6, 1) && (势力信息_宗主(国) == 0 || 势力信息_宗主(国) == 我方)
+		RETURNF 0
+	SIF GETBIT(势力过滤_DATA:(菜单):6, 2) && 势力信息_宗主(我方) == 0
+		RETURNF 0
+ENDIF
+
+;7 邻接
+IF 势力过滤_DATA:(菜单):7
+	路 = TMP_COUNTRY_IS_NEIBORING:(我方):(国)
+	SIF GETBIT(势力过滤_DATA:(菜单):7, 0) && !路
+		RETURNF 0
+	SIF GETBIT(势力过滤_DATA:(菜单):7, 1) && 路
+		RETURNF 0
+ENDIF
+
+;8 条约
+IF 势力过滤_DATA:(菜单):8
+	路 = 势力信息_条约数(我方, 国)
+	SIF GETBIT(势力过滤_DATA:(菜单):8, 0) && 路 <= 0
+		RETURNF 0
+	SIF GETBIT(势力过滤_DATA:(菜单):8, 1) && 路 > 0
+		RETURNF 0
+ENDIF
+
+RETURNF 1
+
+;-------------------------------------------------
+;设定页
+;-------------------------------------------------
+@势力过滤_设定(菜单)
+#DIM 菜单
+#DIM IN
+#DIM 维
+#DIM 位
+#DIM 基
+#DIM FIRST_LINE
+
+SIF !势力过滤_ON:(菜单)
+	势力过滤_ON:(菜单) = 1
+
+$PAGE_TOP_FILTER_COUNTRY
+REDRAW 0
+FIRST_LINE = LINECOUNT
+CALL SINGLE_DRAWLINE
+PRINTFORML ★势力过滤★
+PRINTL ※点击切换　已选＝变色　0项＝不限　只影响列表显示
+CALL SINGLE_DRAWLINE
+
+;0 存在
+PRINTFORM %"存在",14,RIGHT%
+CALL PRINT_TOGGLE_BUTTON("[不限]", 10, 势力过滤_DATA:(菜单):0 == 0)
+CALL PRINT_TOGGLE_BUTTON("[有城]", 11, GETBIT(势力过滤_DATA:(菜单):0, 0))
+CALL PRINT_TOGGLE_BUTTON("[无城]", 12, GETBIT(势力过滤_DATA:(菜单):0, 1))
+PRINTL
+;1 关系
+PRINTFORM %"关系",14,RIGHT%
+CALL PRINT_TOGGLE_BUTTON("[不限]", 20, 势力过滤_DATA:(菜单):1 == 0)
+CALL PRINT_TOGGLE_BUTTON("[战争]", 21, GETBIT(势力过滤_DATA:(菜单):1, 0))
+CALL PRINT_TOGGLE_BUTTON("[停战]", 22, GETBIT(势力过滤_DATA:(菜单):1, 1))
+CALL PRINT_TOGGLE_BUTTON("[联邦]", 23, GETBIT(势力过滤_DATA:(菜单):1, 2))
+CALL PRINT_TOGGLE_BUTTON("[期间同盟]", 24, GETBIT(势力过滤_DATA:(菜单):1, 3))
+CALL PRINT_TOGGLE_BUTTON("[永久同盟]", 25, GETBIT(势力过滤_DATA:(菜单):1, 4))
+CALL PRINT_TOGGLE_BUTTON("[我是宗主]", 26, GETBIT(势力过滤_DATA:(菜单):1, 5))
+CALL PRINT_TOGGLE_BUTTON("[我是附庸]", 27, GETBIT(势力过滤_DATA:(菜单):1, 6))
+PRINTL
+;2 好感
+PRINTFORM %"好感",14,RIGHT%
+CALL PRINT_TOGGLE_BUTTON("[不限]", 30, 势力过滤_DATA:(菜单):2 == 0)
+CALL PRINT_TOGGLE_BUTTON("[友好]", 31, GETBIT(势力过滤_DATA:(菜单):2, 0))
+CALL PRINT_TOGGLE_BUTTON("[中立]", 32, GETBIT(势力过滤_DATA:(菜单):2, 1))
+CALL PRINT_TOGGLE_BUTTON("[冷淡]", 33, GETBIT(势力过滤_DATA:(菜单):2, 2))
+CALL PRINT_TOGGLE_BUTTON("[敌视]", 34, GETBIT(势力过滤_DATA:(菜单):2, 3))
+PRINTL
+;3 敌对度
+PRINTFORM %"敌对度",14,RIGHT%
+CALL PRINT_TOGGLE_BUTTON("[不限]", 40, 势力过滤_DATA:(菜单):3 == 0)
+CALL PRINT_TOGGLE_BUTTON("[无]", 41, GETBIT(势力过滤_DATA:(菜单):3, 0))
+CALL PRINT_TOGGLE_BUTTON("[低]", 42, GETBIT(势力过滤_DATA:(菜单):3, 1))
+CALL PRINT_TOGGLE_BUTTON("[中]", 43, GETBIT(势力过滤_DATA:(菜单):3, 2))
+CALL PRINT_TOGGLE_BUTTON("[高]", 44, GETBIT(势力过滤_DATA:(菜单):3, 3))
+PRINTL
+;4 同盟
+PRINTFORM %"同盟",14,RIGHT%
+CALL PRINT_TOGGLE_BUTTON("[不限]", 50, 势力过滤_DATA:(菜单):4 == 0)
+CALL PRINT_TOGGLE_BUTTON("[是]", 51, GETBIT(势力过滤_DATA:(菜单):4, 0))
+CALL PRINT_TOGGLE_BUTTON("[否]", 52, GETBIT(势力过滤_DATA:(菜单):4, 1))
+PRINTL
+;5 阵营
+PRINTFORM %"阵营",14,RIGHT%
+CALL PRINT_TOGGLE_BUTTON("[不限]", 60, 势力过滤_DATA:(菜单):5 == 0)
+CALL PRINT_TOGGLE_BUTTON("[同阵营]", 61, GETBIT(势力过滤_DATA:(菜单):5, 0))
+CALL PRINT_TOGGLE_BUTTON("[异阵营]", 62, GETBIT(势力过滤_DATA:(菜单):5, 1))
+PRINTL
+;6 附庸
+PRINTFORM %"附庸",14,RIGHT%
+CALL PRINT_TOGGLE_BUTTON("[不限]", 70, 势力过滤_DATA:(菜单):6 == 0)
+CALL PRINT_TOGGLE_BUTTON("[我的附庸]", 71, GETBIT(势力过滤_DATA:(菜单):6, 0))
+CALL PRINT_TOGGLE_BUTTON("[他人的附庸]", 72, GETBIT(势力过滤_DATA:(菜单):6, 1))
+CALL PRINT_TOGGLE_BUTTON("[本国是附庸]", 73, GETBIT(势力过滤_DATA:(菜单):6, 2))
+PRINTL
+;7 邻接
+PRINTFORM %"邻接",14,RIGHT%
+CALL PRINT_TOGGLE_BUTTON("[不限]", 80, 势力过滤_DATA:(菜单):7 == 0)
+CALL PRINT_TOGGLE_BUTTON("[邻接]", 81, GETBIT(势力过滤_DATA:(菜单):7, 0))
+CALL PRINT_TOGGLE_BUTTON("[不邻接]", 82, GETBIT(势力过滤_DATA:(菜单):7, 1))
+PRINTL
+;8 条约
+PRINTFORM %"条约",14,RIGHT%
+CALL PRINT_TOGGLE_BUTTON("[不限]", 90, 势力过滤_DATA:(菜单):8 == 0)
+CALL PRINT_TOGGLE_BUTTON("[有生效条约]", 91, GETBIT(势力过滤_DATA:(菜单):8, 0))
+CALL PRINT_TOGGLE_BUTTON("[无]", 92, GETBIT(势力过滤_DATA:(菜单):8, 1))
+PRINTL
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[全清]", 1
+PRINT " "
+PRINTBUTTON "[保存]", 2
+PRINT " "
+PRINTBUTTON "[读取]", 3
+PRINT " "
+PRINTBUTTON "[关闭]", 4
+PRINTL
+CALL SINGLE_DRAWLINE
+
+$INPUT_LOOP_FILTER_COUNTRY
+INPUT
+IN = RESULT
+
+;--- 全清 / 保存 / 读取 / 关闭 ---
+IF IN == 1
+	FOR 维, 0, 9
+		势力过滤_DATA:(菜单):(维) = 0
+	NEXT
+ELSEIF IN == 2
+	FOR 维, 0, 9
+		势力过滤_SAVE:(菜单):(维) = 势力过滤_DATA:(菜单):(维)
+	NEXT
+ELSEIF IN == 3
+	FOR 维, 0, 9
+		势力过滤_DATA:(菜单):(维) = 势力过滤_SAVE:(菜单):(维)
+	NEXT
+ELSEIF IN == 4
+	REDRAW 1
+	RETURN
+ELSEIF INRANGE(IN, 10, 92)
+	;10*(维+1) = 不限，其后每一位一档
+	维 = IN / 10 - 1
+	位 = IN % 10
+	IF 位 == 0
+		势力过滤_DATA:(菜单):(维) = 0
+	ELSE
+		势力过滤_DATA:(菜单):(维) = 势力过滤_DATA:(菜单):(维) ^ (1 << (位 - 1))
+	ENDIF
+ELSE
+	GOTO INPUT_LOOP_FILTER_COUNTRY
+ENDIF
+
+;全清以外，任何操作都重新启用过滤
+SIF IN != 1
+	势力过滤_ON:(菜单) = 1
+
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO PAGE_TOP_FILTER_COUNTRY

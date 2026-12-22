@@ -1,0 +1,618 @@
+﻿;-------------------------------------------------
+;シナリオ60
+;-------------------------------------------------
+@SCENARIO_NAME_60
+RESULTS = 当星条旗撕裂时～(1861-1865)
+RETURN
+
+@SCENARIO_MAPSELECT_60
+
+MAPID '= "M_USA_1861"
+
+
+
+@SCENARIO_INTRO_60
+PRINTFORML
+SETCOLOR カラー_シアン
+  PRINTFORML When the cannons spoke at Fort Sumter... 
+  PRINTFORMW the echoes shook the very soul of America 
+  PRINTFORMW far, far away…
+  PRINTFORM 当大炮在
+  SETCOLOR 0x8b0000
+  PRINTFORM 萨姆特堡
+  RESETCOLOR
+  PRINTFORML 发出轰鸣……
+  PRINTFORMW 这回音震颤着美利坚最遥远的灵魂深处……
+  PRINTFORML
+  PRINTFORML 这是个关于"自由"究竟意味着什么的故事。
+  PRINTFORM 北方的工厂主说自由是
+  SETCOLOR 0x133eff
+  PRINTFORM 契约精神
+  RESETCOLOR
+  PRINTFORM ，南方的庄园主说自由是
+  SETCOLOR 0x888888
+  PRINTFORM 财产权利
+  RESETCOLOR
+  PRINTFORMW 。
+  PRINTFORM 而在密西西比的棉花田里，被铁链锁住的
+  SETCOLOR 0x404040
+  PRINTFORM 黑人
+  RESETCOLOR
+  PRINTFORMW 望着北方的星斗，
+  PRINTFORM 默默记诵着
+  SETCOLOR 0x404040
+  PRINTFORM 《独立宣言》
+  RESETCOLOR
+  PRINTFORMW 里那些被刻意遗忘的字句。
+  PRINTFORMW
+
+  PRINTFORML 1861年的美国正经历着最荒诞的悖论：
+  PRINTFORMW 这个以"人人生而平等"立国的国家，
+  PRINTFORMW 此刻却要为"某些人是否该被当作人"而自相残杀。
+  PRINTFORMW 查尔斯顿港的硝烟尚未散尽，
+  PRINTFORMW 各州的民兵组织已在集结。
+  PRINTFORM
+  SETCOLOR 0x133eff
+  PRINTFORM 林肯的白宫
+  RESETCOLOR
+  PRINTFORMW 灯火通明，
+  PRINTFORM
+  SETCOLOR 0x888888
+  PRINTFORM 里士满的议会
+  RESETCOLOR
+  PRINTFORMW 争吵不休。
+  PRINTFORM 这不仅是
+  SETCOLOR 0x133eff
+  PRINTFORM 蓝
+  RESETCOLOR
+  PRINTFORM 与
+  SETCOLOR 0x888888
+  PRINTFORM 灰
+  RESETCOLOR
+  PRINTFORMW 的对抗，
+  PRINTFORMW 更是两种美国梦的生死较量。
+  PRINTFORMW 当兄弟举起枪口对准兄弟，
+  PRINTFORMW 这个国家的未来将由你来决定——
+  PRINTFORM 是让
+  SETCOLOR 0x133eff
+  PRINTFORM 联邦的旗帜
+  RESETCOLOR
+  PRINTFORMW 永远飘扬？
+  PRINTFORM 还是见证一个
+  SETCOLOR 0x888888
+  PRINTFORM 新国家
+  RESETCOLOR
+  PRINTFORMW 的诞生？
+  PRINTFORM 亦或是...找到
+  SETCOLOR 0x800080
+  PRINTFORM 第三条出路
+  RESETCOLOR
+  PRINTFORMW ？
+  PRINTFORMW
+
+  SETCOLOR 0x8b0000
+  PRINTFORML 深红如血。
+  PRINTFORMW 战争的熔炉已准备就绪。
+  RESETCOLOR
+
+
+;ランダムキャラは选择に委ねる
+FLAG:OPランダムキャラ使用 = 0
+
+
+@SCENARIO_PLACEMENT_60
+#DIM サニーミルク
+サニーミルク = NAME_TO_CHARA("サニーミルク")
+
+;势力设定
+COUNTRY_BOSS:0 = 0
+COUNTRY_COLOR:0 = GETDEFCOLOR()
+
+;紫
+COUNTRY_BOSS:1                          = GET_ID(NAME_TO_CHARA("紫"))
+COUNTRY_AI_DIPLO:1 = 2
+COUNTRY_COLOR:1                         = 0x0055ff
+COUNTRY_AI_TYPE:1                       = AI_防卫
+
+CFLAG:(NAME_TO_CHARA("灵梦")):1           = 1
+CFLAG:(NAME_TO_CHARA("魔理沙")):1          = 1
+CFLAG:(NAME_TO_CHARA("橙")):1            = 1
+CFLAG:(NAME_TO_CHARA("アリス")):1          = 1
+CFLAG:(NAME_TO_CHARA("妖梦")):1           = 1
+CFLAG:(NAME_TO_CHARA("幽幽子")):1          = 1
+CFLAG:(NAME_TO_CHARA("蓝")):1            = 1
+CFLAG:(NAME_TO_CHARA("紫")):1            = 1
+CFLAG:(NAME_TO_CHARA("幽香")):1           = 1
+CFLAG:(NAME_TO_CHARA("衣玖")):1           = 1
+CFLAG:(NAME_TO_CHARA("天子")):1           = 1
+CFLAG:(NAME_TO_CHARA("さとり")):1          = 1
+CFLAG:(NAME_TO_CHARA("燐")):1            = 1
+CFLAG:(NAME_TO_CHARA("空")):1            = 1
+CFLAG:(NAME_TO_CHARA("こいし")):1          = 1
+CFLAG:(NAME_TO_CHARA("クラウンピース")):1      = 1
+
+CITY_OWNER:GET_CITYNUMBER("威斯康星")       = 1
+CITY_OWNER:GET_CITYNUMBER("缅因")         = 1
+CITY_OWNER:GET_CITYNUMBER("纽约北")        = 1
+CITY_OWNER:GET_CITYNUMBER("波士顿")        = 1
+CITY_OWNER:GET_CITYNUMBER("波特兰")        = 1
+CITY_OWNER:GET_CITYNUMBER("芝加哥")        = 1
+CITY_OWNER:GET_CITYNUMBER("底特律")        = 1
+CITY_OWNER:GET_CITYNUMBER("克利夫兰")       = 1
+CITY_OWNER:GET_CITYNUMBER("费城")         = 1
+CITY_OWNER:GET_CITYNUMBER("纽约")         = 1
+CITY_OWNER:GET_CITYNUMBER("幸幸纳提")       = 1
+CITY_OWNER:GET_CITYNUMBER("匹兹堡")        = 1
+CITY_OWNER:GET_CITYNUMBER("圣路易斯")       = 1
+CITY_OWNER:GET_CITYNUMBER("巴尔的摩")       = 1
+CITY_OWNER:GET_CITYNUMBER("旧金山")        = 1
+CITY_OWNER:GET_CITYNUMBER("路易维尔")       = 1
+CITY_OWNER:GET_CITYNUMBER("西弗")         = 1
+CITY_OWNER:GET_CITYNUMBER("华盛顿")        = 1
+CITY_OWNER:GET_CITYNUMBER("圣何塞")        = 1
+CITY_OWNER:GET_CITYNUMBER("密苏里")        = 1
+CITY_OWNER:GET_CITYNUMBER("弗雷德里克斯堡")    = 1
+CITY_OWNER:GET_CITYNUMBER("堪萨斯")        = 1
+CITY_OWNER:GET_CITYNUMBER("列克星敦")       = 1
+CITY_OWNER:GET_CITYNUMBER("里士满")        = 1
+CITY_OWNER:GET_CITYNUMBER("小石城")        = 1
+CITY_OWNER:GET_CITYNUMBER("纳什维尔")       = 1
+CITY_OWNER:GET_CITYNUMBER("俄克拉巴马")      = 1
+CITY_OWNER:GET_CITYNUMBER("田纳西")        = 1
+CITY_OWNER:GET_CITYNUMBER("洛杉矶")        = 1
+CITY_OWNER:GET_CITYNUMBER("大平原")        = 1
+CITY_OWNER:GET_CITYNUMBER("夏洛特")        = 1
+CITY_OWNER:GET_CITYNUMBER("杰克逊")        = 1
+CITY_OWNER:GET_CITYNUMBER("查尔斯顿")       = 1
+CITY_OWNER:GET_CITYNUMBER("达拉斯")        = 1
+CITY_OWNER:GET_CITYNUMBER("亚特兰大")       = 1
+CITY_OWNER:GET_CITYNUMBER("圣安东")        = 1
+CITY_OWNER:GET_CITYNUMBER("奥斯汀")        = 1
+CITY_OWNER:GET_CITYNUMBER("新奥尔良")       = 1
+CITY_OWNER:GET_CITYNUMBER("休斯顿")        = 1
+CITY_OWNER:GET_CITYNUMBER("迈阿密")        = 1
+
+
+;丰姬
+COUNTRY_BOSS:2                          = GET_ID(NAME_TO_CHARA("丰姬"))
+COUNTRY_AI_DIPLO:2 = 4
+COUNTRY_COLOR:2                         = 0xaa0000
+COUNTRY_AI_TYPE:2                       = AI_好战
+
+CFLAG:(NAME_TO_CHARA("美铃")):1           = 2
+CFLAG:(NAME_TO_CHARA("小恶魔")):1          = 2
+CFLAG:(NAME_TO_CHARA("パチュリー")):1        = 2
+CFLAG:(NAME_TO_CHARA("咲夜")):1           = 2
+CFLAG:(NAME_TO_CHARA("レミリア")):1         = 2
+CFLAG:(NAME_TO_CHARA("フランドール")):1       = 2
+CFLAG:(NAME_TO_CHARA("てゐ")):1           = 2
+CFLAG:(NAME_TO_CHARA("铃仙")):1           = 2
+CFLAG:(NAME_TO_CHARA("永琳")):1           = 2
+CFLAG:(NAME_TO_CHARA("辉夜")):1           = 2
+CFLAG:(NAME_TO_CHARA("小町")):1           = 2
+CFLAG:(NAME_TO_CHARA("四季映姬")):1         = 2
+CFLAG:(NAME_TO_CHARA("丰姬")):1           = 2
+CFLAG:(NAME_TO_CHARA("依姬")):1           = 2
+CFLAG:(NAME_TO_CHARA("白莲")):1           = 2
+CFLAG:(NAME_TO_CHARA("易者")):1           = 2
+
+
+CITY_OWNER:GET_CITYNUMBER("伯明翰")        = 2
+
+
+;桑尼米尔克
+COUNTRY_BOSS:3                          = GET_ID(NAME_TO_CHARA("サニーミルク"))
+COUNTRY_AI_DIPLO:3 = 5
+COUNTRY_COLOR:3                         = 0xfcff34
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("サニーミルク"),3,0,0)
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("ルナチャイルド"),3,0,0)
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("スターサファイア"),3,0,0)
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("大妖精"),3,0,0)
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("チルノ"),3,0,0)
+CITY_OWNER:GET_CITYNUMBER("俄克拉巴马")      = 3
+
+
+
+
+
+
+;兵力の初期配置
+CALL INIT_ARMY
+
+
+
+
+
+;无所属都市の兵数は经济の7.5%
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_OWNER:(LOCAL:0) == 0
+		CITY_SOLDIER:(LOCAL:0) = CITY_ECONOMY:(LOCAL:0) * 75 / 1000
+NEXT
+
+PRINTFORML
+PRINTFORML 是否要将所有角色的「野心」属性重置为0,
+PRINTFORML 防止出现叛乱?(推荐)
+    CALL ASK_YN("是", "否")
+    
+    IF RESULT == 0 ; 选择"是"
+        FOR LOCAL:0, 0, CHARANUM
+            IF LOCAL:0 != MASTER
+                ABL:(LOCAL:0):99 = 0
+            ENDIF
+        NEXT
+        
+        PRINTFORMW 已将所有角色的「野心」属性重置为0(MASTER除外)
+		PRINTFORMW 
+    ELSE
+        PRINTFORMW 保持原有野心值不变
+		PRINTFORMW 
+    ENDIF
+
+	PRINTFORMW 注意,由于剧本未完成.仅前三期事件有效果
+	PRINTFORMW 顺便问下,
+	PRINTFORML 是否让妖精们加入呢(推荐)？
+	PRINTFORML (妖精们暂无事件,敬请期待)
+    CALL ASK_YN("是", "否")
+    
+    IF RESULT == 0 ; 选择"是"
+
+			
+
+
+
+			
+			
+        PRINTFORMW
+    ELSE
+        PRINTFORMW 保持原有势力不变
+    ENDIF
+
+
+;指定されなかったキャラは放浪 「あなた」は除外（MASTER入れ替えたときに放浪するのを防ぐ）。
+FOR LOCAL:0, 1, CHARANUM
+	SIF CFLAG:(LOCAL:0):1 == 0  && CSTR:(LOCAL:0):99 != "あなた"
+		CFLAG:(LOCAL:0):特殊状态 = 1
+NEXT
+
+
+
+
+
+
+
+;■关系设定
+CALL SHARED_SETTING_RELATION
+;关系设定 
+CALL INIT_RELATION("丰姬", "紫", 0, 1500)
+COUNTRY_FAVOR:(2):(1) = -10000
+CALL INIT_RELATION("紫", "丰姬", 0, 1500)
+COUNTRY_FAVOR:(1):(2) = -10000
+CALL INIT_RELATION("サニーミルク", "丰姬", 500, 500)
+COUNTRY_FAVOR:(3):(2) = 0
+CALL INIT_RELATION("サニーミルク", "紫", 500, 500)
+COUNTRY_FAVOR:(3):(1) = 0
+CALL INIT_RELATION("紫", "サニーミルク", 500, 500)
+COUNTRY_FAVOR:(1):(3) = 0
+CALL INIT_RELATION("丰姬", "サニーミルク", 500, 500)
+COUNTRY_FAVOR:(2):(3) = 0
+
+
+;-------------------------------------------------
+;定例イベント
+;ターンエンド时に呼び出される
+;-------------------------------------------------
+@SCENARIO_EVENT_60
+#DIM 玩家势力ID
+#DIM 丰姬
+#DIM 紫
+丰姬 = NAME_TO_CHARA("丰姬")
+紫 = NAME_TO_CHARA("紫")
+
+; 获取玩家势力信息
+玩家势力ID = CFLAG:MASTER:所属
+
+IF DAY == 1
+    
+	PRINTFORML 察看开局介绍?
+	CALL ASK_YN("是", "否")
+        
+	IF RESULT == 0 ; 选择"是"
+	
+        IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 紫
+		
+		
+ 		SETCOLOR 0x0055ff
+		PRINTFORML 北方合众国：1861，统一的重负
+		RESETCOLOR
+		PRINTFORMW 1861年，美利坚合众国（United States of America），这个原本象征着联邦统一的实体，正面临前所未有的分裂危机。
+		PRINTFORMW 虽然其宣称旨在维护联邦完整性，但战争初期，
+		PRINTFORMW 这个庞大的共和国也暴露出了深刻的内部矛盾和严峻的外部挑战。
+		CALL PRINT_IMAGE("usa1861_day1_1",3200,"left")
+		SETCOLOR 0x0055ff
+		PRINTFORML 内部的裂痕
+		RESETCOLOR
+		PRINTFORMW 尽管北方在经济和人口上占据优势，但其内部并非铁板一块。
+		PRINTFORMW 对奴隶制的看法，在北方也存在光谱。一些人是坚定的废奴主义者，但更多人只是反对奴隶制扩张，而非立即废除它。
+		PRINTFORMW 这种分歧导致了战争目标的不明确——究竟是为了维护联邦统一，还是为了解放奴隶？
+		PRINTFORMW 这种模糊性在初期影响了民意动员和军事战略的制定。
+		PRINTFORMW 政治上，林肯政府面临巨大压力。
+		PRINTFORMW 他是一个相对缺乏全国性政治经验的总统，上任之初就遭遇了国家分裂。
+		PRINTFORMW 内阁成员来自不同派系，彼此间存在摩擦，甚至对林肯的领导力也持保留态度。
+		PRINTFORMW 北方各州虽然忠于联邦，但其各自的地方利益和政治诉求有时也会与联邦政府的整体目标相冲突。
+		PRINTFORMW 军事上，联邦军队在战前规模小且分散，缺乏应对大规模内战的准备。
+		PRINTFORMW 许多有经验的南方军官在战争爆发后选择效忠联盟国，使得联邦军队在初期面临指挥人才的流失。
+		PRINTFORMW 部队的训练、装备和组织水平也参差不齐，军事战略上缺乏统一的规划和执行力。
+		SETCOLOR 0x0055ff
+		PRINTFORML 外部的困境
+		RESETCOLOR
+		PRINTFORMW 北方合众国虽然是国际公认的合法政府，但在外交上也并非一帆风顺。
+		PRINTFORMW 欧洲列强，尤其是英国和法国，对美国内战的态度复杂。
+		PRINTFORMW 他们一方面不愿直接干预，以免激怒北方，从而影响重要的粮食进口和对北方工业品的需求；
+		PRINTFORMW 另一方面，他们也乐见一个分裂而削弱的美国，以维护自身在美洲的势力均衡。
+		PRINTFORMW 英国纺织业虽然需要南方棉花，但其强大的废奴舆论使其难以公开支持蓄奴的联盟国。
+		PRINTFORMW 这种"中立"政策使得北方在初期难以获得明确的国际支持，甚至一度担心欧洲列强的介入。
+		PRINTFORMW 军事上，北方需要在广阔的战线上同时应对南方联盟国。
+		PRINTFORMW 南方的本土作战优势、高昂的士气和对地形的熟悉，使得联邦军队在初期屡遭挫败。
+		PRINTFORMW 如何在漫长的战线中有效调动兵力、补给物资，并击败在自己土地上殊死抵抗的南方军队，是联邦军面临的巨大挑战。
+		SETCOLOR 0x0055ff
+		PRINTFORML 现实的磨砺
+		RESETCOLOR
+		PRINTFORMW 1861年的北方合众国，虽然拥有看似强大的国力，
+		PRINTFORMW 但其内部的政治分歧、军事准备不足以及外交上的谨慎，
+		PRINTFORMW 使得其在内战初期显得步履维艰。它必须迅速适应战争的残酷现实,
+		PRINTFORMW 将松散的联邦凝聚成一个高效的战争机器，并找到明确的战争目标，才能最终实现维护统一的宏愿。
+		PRINTFORMW 
+		CALL PRINT_IMAGE("usa1861_day1_2",3200,"left")
+		SETCOLOR 0x0055ff
+		PRINTFORMW
+		PRINTBUTTON "[联邦万岁!!]", 0
+		PRINTFORMW
+		RESETCOLOR
+		INPUT
+
+        
+        ELSEIF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 丰姬
+		
+		SETCOLOR 0xaa0000
+		PRINTFORML 南方联盟国：1861，虚妄的独立
+		RESETCOLOR
+		PRINTFORMW 1861年，美利坚联盟国（Confederate States of America）在喧嚣中诞生，
+		PRINTFORMW 其基础是对联邦的决裂与对"州权"的极端捍卫，核心则是对奴隶制的固守。
+		PRINTFORMW 这并非一个基于统一民族认同的实体，而是一个因共同利益
+		PRINTFORMW ————维持并扩大奴役非洲裔人口的制度——而仓促拼凑的联盟。
+		SETCOLOR 0xaa0000
+		PRINTFORML 脆弱的内部
+		RESETCOLOR
+		PRINTFORMW 联盟国的内部结构从一开始就充满了内在矛盾。
+		PRINTFORMW 它由11个声称拥有绝对主权的州组成，这种对州权至上的强调，在战时成为其致命弱点。
+		PRINTFORMW 各州倾向于优先考虑自身利益，而非联盟整体需求。
+		PRINTFORMW 这种地方主义使得中央政府的权威受到严重侵蚀，征兵、物资调配和军事战略的执行都面临巨大阻力。
+		PRINTFORMW 南方并没有真正意义上的统一国家概念，只有一系列松散的、为共同目的暂时结合的独立实体。
+		PRINTFORMW 经济上，联盟国过度依赖单一的棉花经济。
+		PRINTFORMW 虽然棉花在战前带来了巨额财富，但在战时，这种单一结构成为了桎梏。
+		PRINTFORMW 北方对南方港口的封锁，迅速切断了联盟国与世界的贸易，使得其赖以生存的商品无法出口，必需品无法进口。
+		PRINTFORMW 同时，南方缺乏必要的工业基础，武器、弹药、铁路设备乃至最基本的军需品都严重依赖进口或战利品。
+		PRINTFORMW 其财政体系也极为脆弱，无法有效筹集战争资金，过度发行纸币导致恶性通货膨胀，进一步削弱了民心。
+		SETCOLOR 0xaa0000
+		PRINTFORML 严峻的外部
+		RESETCOLOR
+		PRINTFORMW 联盟国的外交策略建立在对"棉花外交"的幻想之上。
+		PRINTFORMW 他们坚信，欧洲列强，尤其是英国和法国，会因为对南方棉花的依赖而介入干预，迫使联邦政府承认其独立。
+		PRINTFORMW 然而，这种期待最终落空。
+		PRINTFORMW 欧洲国家并未因此牺牲自身利益卷入一场大规模战争，
+		PRINTFORMW 反而转而寻求新的棉花来源，并对联盟国核心的奴隶制持抵制态度。
+		PRINTFORMW 国际社会普遍不承认联盟国的合法性，使其在外交上陷入孤立无援的境地。
+		PRINTFORMW 军事上，尽管南方拥有一些杰出的军事将领和初期作战的地理优势，
+		PRINTFORMW 但面对北方的压倒性人口、工业生产能力和交通网络，这种优势显得杯水车薪。
+		PRINTFORMW 北方能够持续补充兵员，大规模生产战争物资，并通过铁路系统迅速调动部队和补给。
+		PRINTFORMW 而南方则面临着兵源枯竭、物资短缺和补给线脆弱的困境。
+		SETCOLOR 0xaa0000
+		PRINTFORML 残酷的现实
+		RESETCOLOR
+		PRINTFORMW 1861年的南方联盟国，表面上以激昂的口号和对"自由"的宣言而成立，其核心却是对一种非人道制度的延续。
+		PRINTFORMW 它从一开始就背负着结构性的缺陷：内部的分裂、经济的脆弱、外交的失败以及与北方实力上的巨大差距。
+		PRINTFORMW 这不仅仅是一场捍卫"州权"的战争，更是一场为维护奴役他人权力的反动战争。
+		PRINTFORMW 当炮火在萨姆特堡响起时，联盟国实际上已经踏上了一条不可逆转的毁灭之路。
+		PRINTFORMW 其所谓的"独立"从一开始就是建立在沙滩上的楼阁，其命运在先天缺陷和残酷的现实面前早已注定。
+		PRINTFORMW 
+		
+		SETCOLOR 0xaa0000
+		PRINTFORMW
+		PRINTBUTTON "[邦联万岁!!]", 0
+		PRINTFORMW
+		RESETCOLOR
+		INPUT
+		
+		ENDIF
+    
+	
+	
+    ENDIF
+
+ENDIF
+
+IF DAY == 2
+
+	SETCOLOR 0xaa0000
+	PRINTFORML 联盟国的诞生：1861年2月[史实]
+	RESETCOLOR
+
+	PRINTFORMW 1861年2月，美国南方的分裂走向实质性一步。
+	PRINTFORMW 在亚拉巴马州蒙哥马利，已宣布脱离联邦的七个"棉花州"
+	PRINTFORMW ——南卡罗来纳、密西西比、佛罗里达、阿拉巴马、佐治亚、路易斯安那和得克萨斯——齐聚一堂。
+	PRINTFORMW 2月4日，各州代表召开了联盟国制宪会议。
+	PRINTFORMW 会议迅速推进，于2月8日通过了美利坚联盟国临时宪法，宣告美利坚联盟国正式成立。
+	PRINTFORMW 次日，密西西比州的前联邦参议员杰斐逊·戴维斯被选举为联盟国临时总统，
+	PRINTFORMW 而佐治亚州的亚历山大·H·史蒂芬斯则被选为临时副总统。
+	PRINTFORMW 此次事件标志着南方各州脱离联邦行动的高潮，一个以维护奴隶制和州权为核心的新政治实体诞生，
+	PRINTFORMW 为即将到来的内战奠定了基础。
+	
+	IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 紫
+		SETCOLOR 0x808080
+		PRINTFORML [也许能谈判?(未完成)]
+		RESETCOLOR
+		
+		RESETCOLOR
+		SETCOLOR 0x0055ff
+		PRINTBUTTON "[叛乱必须镇压!!]", 0
+		RESETCOLOR
+		INPUT
+		
+
+		
+	ELSEIF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 丰姬
+		SETCOLOR 0xaa0000
+		PRINTBUTTON "[联盟国万岁!!]", 0
+		RESETCOLOR
+		INPUT
+
+	ENDIF
+	
+	COUNTRY_SOLDIER:(LOCAL:0) += 80000
+	CITY_OWNER:GET_CITYNUMBER("杰克逊")        = 2
+	CITY_OWNER:GET_CITYNUMBER("查尔斯顿")       = 2
+	CITY_OWNER:GET_CITYNUMBER("达拉斯")        = 2
+	CITY_OWNER:GET_CITYNUMBER("亚特兰大")       = 2
+	CITY_OWNER:GET_CITYNUMBER("圣安东")        = 2
+	CITY_OWNER:GET_CITYNUMBER("奥斯汀")        = 2
+	CITY_OWNER:GET_CITYNUMBER("新奥尔良")       = 2
+	CITY_OWNER:GET_CITYNUMBER("休斯顿")        = 2
+	CITY_OWNER:GET_CITYNUMBER("迈阿密")        = 2
+	
+	IF CITY_OWNER:GET_CITYNUMBER("俄克拉巴马") != 3
+		CITY_OWNER:GET_CITYNUMBER("俄克拉巴马") = 2
+	ENDIF
+	COUNTRY_SOLDIER:(2) += 30000
+	
+	PRINTFORMW
+		SETCOLOR 0xff0000
+		PRINTFORMW 南卡罗来纳、密西西比、佛罗里达、阿拉巴马、佐治亚、
+		PRINTFORMW 路易斯安那和得克萨斯宣布脱离联邦，成立美利坚联盟国。
+		PRINTFORMW 
+		PRINTFORMW 美利坚联盟国动员30000军队
+		RESETCOLOR
+		PRINTFORMW
+	
+	ENDIF
+
+IF DAY == 3
+
+		SETCOLOR 0xaa0000
+		PRINTFORML 联盟国的扩张与战争爆发：1861年4-5月[史实]
+		RESETCOLOR
+
+		PRINTFORMW 1861年4月，新生的美利坚联盟国与联邦政府的冲突急剧升级。
+		PRINTFORMW 4月12日，联盟国军队炮轰位于南卡罗来纳州查尔斯顿港的联邦萨姆特堡，标志着美国内战的正式爆发。
+		PRINTFORMW 林肯总统随即征召志愿兵以镇压叛乱，此举促使更多南方州脱离联邦。
+
+		PRINTFORMW 在接下来的一个月里，弗吉尼亚（4月17日）、阿肯色（5月6日）、北卡罗来纳（5月20日）
+		PRINTFORMW 以及田纳西（5月7日，后于6月8日正式加入）相继宣布脱离，加入了联盟国。
+		PRINTFORMW 联盟国也于5月21日将首都从蒙哥马利迁至战略要地里士满，以更好地指挥东线战事。
+		PRINTFORMW 至此，联盟国成员达到11个州，南北双方的全面对抗格局正式形成。
+		
+		IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 紫
+		
+		SETCOLOR 0x0055ff
+		PRINTBUTTON "[分裂之痛，国家不幸。但为联邦存续，此战义不容辞!]", 0  ; 按钮可点击，但点击后无效果
+		RESETCOLOR
+		INPUT
+		
+		ELSEIF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 丰姬
+		
+		SETCOLOR 0xaa0000
+		PRINTBUTTON "[战争已无可避免，但正义在我，信念必胜！]", 0
+		RESETCOLOR
+		INPUT
+		
+		ENDIF
+		
+		CITY_OWNER:GET_CITYNUMBER("弗雷德里克斯堡")    = 2
+		CITY_OWNER:GET_CITYNUMBER("列克星敦")       = 2
+		CITY_OWNER:GET_CITYNUMBER("里士满")        = 2
+		CITY_OWNER:GET_CITYNUMBER("小石城")        = 2
+		CITY_OWNER:GET_CITYNUMBER("夏洛特")        = 2
+		CITY_OWNER:GET_CITYNUMBER("纳什维尔")       = 2
+		CITY_OWNER:GET_CITYNUMBER("田纳西")        = 2
+		COUNTRY_SOLDIER:(2) += 40000
+		
+		PRINTFORMW
+		SETCOLOR 0xff0000
+		PRINTFORMW 弗吉尼亚、阿肯色、北卡罗来纳、田纳西宣布脱离联邦，加入了联盟国。
+		PRINTFORMW
+		PRINTFORMW 美利坚联盟国动员40000军队
+		RESETCOLOR
+		PRINTFORMW
+	
+ENDIF
+
+IF DAY == 4
+
+SETCOLOR 0xaa0000
+		PRINTFORML 棉花外交
+		RESETCOLOR
+
+		PRINTFORMW 美国内战爆发后，南方联盟国将棉花视为其最重要的战略资源。
+		PRINTFORMW 在工业革命的推动下，欧洲，特别是英国的纺织业对南方棉花有着巨大需求。
+		PRINTFORMW 联盟国高层相信，这种经济依赖将迫使英法等欧洲列强介入内战，承认联盟国独立，
+		PRINTFORMW 甚至可能提供军事援助，从而帮助南方赢得战争。这种策略被称为"棉花外交"。
+		PRINTFORMW 然而，北方联邦则全力以赴，试图通过海上封锁切断南方与欧洲的棉花贸易，
+		PRINTFORMW 以削弱联盟国的经济命脉并阻止外部干预。
+		
+
+			
+		
+
+ENDIF
+
+IF DAY == 5
+
+SETCOLOR 0xaa0000
+PRINTFORML 第一次马纳萨斯战役：1861年7月
+RESETCOLOR
+
+PRINTFORMW 1861年7月21日，美国内战爆发后的首次大规模会战在弗吉尼亚州马纳萨斯附近爆发。
+PRINTFORMW 北方联邦军由欧文·麦克道尔准将指挥，总兵力约35,000人；
+PRINTFORMW 南方联盟军则由P.G.T.博雷加德将军和约瑟夫·E·约翰斯顿将军联合指挥，总兵力约32,000人。
+PRINTFORMW 战役围绕重要的马纳萨斯铁路枢纽展开，双方都将其视为决定战争走向的关键战役。
+
+	IF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 紫
+	
+		SETCOLOR 0x0055ff
+		PRINTFORMW 我军于7月16日从华盛顿出发，计划采取钳形攻势包抄南方军左翼。
+		PRINTFORMW 7月21日凌晨，主力部队渡过布尔朗溪，但行动迟缓导致奇袭效果丧失。
+		PRINTFORMW 托马斯·杰克逊将军指挥的弗吉尼亚旅在亨利豪斯山构筑坚固防线，
+		PRINTFORMW 其顽强抵抗为我军带来重大伤亡（伤亡约2,896人）。
+		PRINTFORMW 当日下午，南方援军抵达战场，我军右翼崩溃，最终导致全线溃退。
+		PRINTFORMW 撤退过程中，大量平民观战者与溃兵混杂，场面极度混乱。
+		RESETCOLOR
+
+	ELSEIF GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == 丰姬
+    
+		SETCOLOR 0xaa0000
+		PRINTFORMW 我军充分利用地形优势，在亨利豪斯山建立防御阵地。
+		PRINTFORMW 托马斯·杰克逊将军在此获得"石墙"的威名（伤亡约1,982人）。
+		PRINTFORMW 关键转折点出现在下午4时，厄尔利旅的侧翼进攻击溃联邦军右翼。
+		PRINTFORMW 缴获大量武器装备，包括28门火炮和数千支步枪。
+		PRINTFORMW 但由于组织混乱和后勤不足，未能有效追击溃退的联邦军。
+		RESETCOLOR
+    
+	ENDIF
+		
+		
+		PRINTFORMW 这场战役对双方都产生了深远影响。对北方而言，它彻底粉碎了速胜的幻想，
+		PRINTFORMW 促使联邦政府和军队认识到这是一场漫长而血腥的战争，必须认真备战并进行军事改革。
+		PRINTFORMW 对南方而言，这场胜利极大地鼓舞了士气，增强了他们赢得独立的信心，
+		PRINTFORMW 但也可能导致一些人过度乐观，低估了北方联邦的韧性和最终的实力。
+		
+ENDIF
+
+
+
+IF GET_OWN_CITY(CFLAG:紫:所属) == 0
+SETCOLOR 0x0055ff
+		PRINTFORML 北方合众国：1861，统一的重负
+		RESETCOLOR
+		PRINTFORMW 1861年，美利坚合众国（United States of America），这个原本象征着联邦统一的实体，正面临前所未有的分裂危机。
+		PRINTFORMW 虽然其宣称旨在维护联邦完整性，但战争初期，
+		PRINTFORMW 这个庞大的共和国也暴露出了深刻的内部矛盾和严峻的外部挑战。
+ENDIF

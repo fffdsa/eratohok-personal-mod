@@ -1,0 +1,24 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_GET_LITTLE_MONEY_EXISTS()
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_GET_LITTLE_MONEY_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_GET_LITTLE_MONEY(对象)
+#DIM 对象
+PRINTFORML %ANAME(对象)%看到有钱掉在路边……
+CALL ICPRINT("获得了<500>金", "L", カラー_注意)
+;MONEY += 500
+CALL ADD_MONEY((500))
+RETURN 1

@@ -1,0 +1,228 @@
+﻿;-------------------------------------------------
+; 装备商店（与道具页同一版式）
+;   ◆装备◆ 所持金
+;   [部位页签]（二级菜单，固定表头上方）
+;   名字 买入 卖出 库存 [买入]（固定行数，超出翻页）
+;   ▼ 选中装备 + 说明 + 不能买的原因
+;   [道具] [装备] [服装] [返回]
+; 全部装备都列出来；买不了的 [买入] 置灰
+;-------------------------------------------------
+@CLOTH_SHOP
+#DIM 部位 = 0
+#DIM 页 = 1
+#DIM 选中 = -1
+#DIM 编号
+#DIM 序
+#DIM 价
+#DIM 首行
+#DIM 行
+#DIM 条数
+#DIM 总页
+#DIM 开始
+#DIM 可买
+#DIM 列表, MAX_CLOTH_ID
+#DIMS 名称
+
+首行 = LINECOUNT
+$商店重画
+REDRAW 0
+CLEARLINE LINECOUNT - 首行
+CALL SINGLE_DRAWLINE
+PRINTFORML ◆装备◆　所持金:%NUM_FORMAT(MONEY)%
+CALL SINGLE_DRAWLINE
+
+;-------- 部位页签（固定表头上方，一行） --------
+PRINTFORM %TOSTR_SPACE(2)%
+FOR 行, 0, CLOTH_PART_NUM
+	IF 部位 == 行
+		SETCOLOR カラー_选择中
+	ENDIF
+	PRINTBUTTON @"[%CLOTH_PART_NAME:行%]", 10100 + 行
+	RESETCOLOR
+	PRINTFORM %TOSTR_SPACE(2)%
+NEXT
+PRINTL
+CALL SINGLE_DRAWLINE
+
+;-------- 收集该部位全部装备（有名字就列，不按可买过滤） --------
+条数 = 0
+FOR 编号, 1, MAX_CLOTH_ID
+	CALL GET_CLOTH_NAME(部位, 编号)
+	IF RESULTS:0 == "" || RESULTS:0 == "无" || RESULTS:0 == "无"
+		CONTINUE
+	ENDIF
+	列表:条数 = 编号
+	条数 ++
+NEXT
+总页 = (条数 - 1) / 商店行数 + 1
+SIF 总页 < 1
+	总页 = 1
+SIF 页 < 1
+	页 = 1
+SIF 页 > 总页
+	页 = 总页
+开始 = (页 - 1) * 商店行数
+
+;-------- 列表（固定行数） --------
+PRINTFORM %TOSTR_SPACE(1)%名字%TOSTR_SPACE(商店名宽 - 5)%
+PRINTFORM %TOSTR_SPACE(2)%%TOSTR_SPACE(商店价宽 - 4)%买入
+PRINTFORM %TOSTR_SPACE(2)%%TOSTR_SPACE(商店价宽 - 4)%卖出
+PRINTFORM %TOSTR_SPACE(2)%%TOSTR_SPACE(商店数宽 - 4)%库存
+PRINTL
+FOR 行, 0, 商店行数
+	序 = 开始 + 行
+	IF 序 < 条数
+		编号 = 列表:序
+		CALL GET_CLOTH_NAME(部位, 编号)
+		名称 = %RESULTS:0%
+		价 = 装备价格:(部位):(编号)
+		可买 = 0
+		SIF 价 > 0 && MONEY >= 价 && HAVE_CLOTH:(部位):(编号) < 装备持有上限
+			可买 = 1
+		IF 选中 == 编号
+			SETCOLOR カラー_选择中
+		ENDIF
+		PRINTBUTTON @"[%名称, 商店名宽 - 2, LEFT%]", 10400 + 编号
+		RESETCOLOR
+		PRINTFORM %TOSTR_SPACE(2)%
+		IF 价 > 0
+			PRINTFORM {价, 商店价宽}
+			PRINTFORM %TOSTR_SPACE(2)%
+			PRINTFORM {价 * 装备出售比例 / 100, 商店价宽}
+		ELSE
+			PRINTFORM %TOSTR_SPACE(商店价宽)%
+			PRINTFORM %TOSTR_SPACE(2)%
+			PRINTFORM %TOSTR_SPACE(商店价宽)%
+		ENDIF
+		PRINTFORM %TOSTR_SPACE(2)%
+		PRINTFORM {HAVE_CLOTH:(部位):(编号), 商店数宽}
+		PRINTFORM %TOSTR_SPACE(2)%
+		IF 可买
+			PRINTBUTTON "[买入]", 20000 + 编号
+		ELSE
+			SETCOLOR カラー_选择不可
+			PRINTPLAIN [买入]
+			RESETCOLOR
+		ENDIF
+		PRINTL
+	ELSE
+		PRINTL
+	ENDIF
+NEXT
+
+;-------- 翻页（紧跟列表） --------
+PRINTFORM %TOSTR_SPACE(2)%
+CALL SHOP_UI_PAGE(页, 总页)
+PRINTL
+CALL SINGLE_DRAWLINE
+
+;-------- 详情（固定高度：标题 + 4 行；未选中也占位） --------
+CALL SINGLE_DRAWLINE
+IF 选中 >= 0
+	CALL GET_CLOTH_NAME(部位, 选中)
+	名称 = %RESULTS:0%
+	价 = 装备价格:(部位):(选中)
+	PRINTFORML ▼ %名称%
+	SETCOLOR カラー_注释
+	;1 行描述
+	IF 装备描述:(部位):(选中) != ""
+		PRINTFORML 　%装备描述:(部位):(选中)%
+	ELSE
+		PRINTL 　（暂无说明）
+	ENDIF
+	RESETCOLOR
+	;1 行效果
+	IF 装备有效果:(部位):(选中)
+		IF 装备效果键:(部位):(选中) < 300
+			PRINTFORML 　效果:+{装备效果值:(部位):(选中) / 100}\%
+		ELSE
+			PRINTFORML 　效果:键{装备效果键:(部位):(选中)} +{装备效果值:(部位):(选中)}
+		ENDIF
+	ELSE
+		PRINTL 　效果:无
+	ENDIF
+	;1 行价格
+	IF 价 > 0
+		PRINTFORML 　价格:%NUM_FORMAT(价)%　卖出:%NUM_FORMAT(价 * 装备出售比例 / 100)%
+	ELSE
+		PRINTL 　价格:无标价
+	ENDIF
+	;1 行购买提示
+	IF 价 <= 0
+		SETCOLOR カラー_注意
+		PRINTL 　→ 无法购买：此装备没有标价
+		RESETCOLOR
+	ELSEIF MONEY < 价
+		SETCOLOR カラー_注意
+		PRINTL 　→ 无法购买：所持金不足
+		RESETCOLOR
+	ELSEIF HAVE_CLOTH:(部位):(选中) >= 装备持有上限
+		SETCOLOR カラー_注意
+		PRINTL 　→ 无法购买：持有数已达上限
+		RESETCOLOR
+	ELSE
+		PRINTL 　→ 可以购买，点行内 [买入]
+	ENDIF
+ELSE
+	PRINTFORML ▼ （未选择装备）
+	SETCOLOR カラー_注释
+	PRINTL 　点列表里的名字查看说明。
+	PRINTL 　上方页签切换装备部位。
+	PRINTL
+	RESETCOLOR
+	PRINTL 　点行尾的 [买入] 直接购入。
+ENDIF
+
+;-------- 底部出口（固定） --------
+CALL SINGLE_DRAWLINE
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[商店]", 9998
+PRINTFORM %TOSTR_SPACE(2)%
+SETCOLOR カラー_选择中
+PRINTPLAIN [装备]
+RESETCOLOR
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[服装]", 10200
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[返回]", 9999
+PRINTL
+CALL SINGLE_DRAWLINE
+REDRAW 1
+
+INPUT 9999
+IF RESULT == 9999
+	RETURN 0
+ELSEIF RESULT == 9998
+	RETURN 1
+ELSEIF RESULT == 10200
+	RETURN 2
+ELSEIF RESULT >= 10100 && RESULT < 10100 + CLOTH_PART_NUM
+	部位 = RESULT - 10100
+	页 = 1
+	选中 = -1
+	GOTO 商店重画
+ELSEIF RESULT == 10300
+	SIF 页 > 1
+		页 -= 1
+	GOTO 商店重画
+ELSEIF RESULT == 10301
+	SIF 页 < 总页
+		页 += 1
+	GOTO 商店重画
+ELSEIF RESULT >= 10400 && RESULT < 10500
+	选中 = RESULT - 10400
+	GOTO 商店重画
+
+;买入
+ELSEIF RESULT >= 20000 && RESULT < 21000
+	编号 = RESULT - 20000
+	SIF 编号 <= 0 || 编号 >= MAX_CLOTH_ID
+		GOTO 商店重画
+	选中 = 编号
+	IF 装备价格:(部位):(编号) > 0 && MONEY >= 装备价格:(部位):(编号) && HAVE_CLOTH:(部位):(编号) < 装备持有上限
+		CALL ADD_MONEY(0 - 装备价格:(部位):(编号))
+		HAVE_CLOTH:(部位):(编号) += 1
+	ENDIF
+	GOTO 商店重画
+ENDIF
+GOTO 商店重画

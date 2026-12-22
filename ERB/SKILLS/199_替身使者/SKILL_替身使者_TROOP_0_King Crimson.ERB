@@ -1,0 +1,77 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_199_TROOP_0_EXIST
+RETURN 1
+
+@SKILL_199_TROOP_0_NAME
+RESULTS = 绯红之王
+
+;レベルは1-5まで
+@SKILL_199_TROOP_0_LEVEL
+RETURN 5
+
+;对象选择
+@SKILL_199_TROOP_0_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+;自部队对象
+RETURN 1
+
+;发动判定
+@SKILL_199_TROOP_0_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;效果をここに记述
+@SKILL_199_TROOP_0_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML 绯红之王，把除我之外，所有人的时间都削除掉!
+BATTLE_RATE_GRD_B:发动侧 += 100
+
+@SKILL_199_TROOP_0_EXPLANATION
+RESULTS = 跳过我方部队受到伤害的未来
+
+
+@SKILL_199_TROOP_0_CANT_TELL
+
+@SKILL_199_TROOP_0_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 100

@@ -1,0 +1,1084 @@
+﻿;-------------------------------------------------
+;时间经过イベント
+;-------------------------------------------------
+@EVENTTURNEND
+#PRI
+#DIM 连邦ナンバー
+
+FLAG:战略フェイズページ = 1
+
+;连邦构成国の表はターンエンドごとに作り直す
+TMP_UNION_MEMBER_READY = 0
+
+;据点フェイズ
+IF TIME == 0
+	IF SHOP_TIME >= CALC_SHOP_TIME() || CFLAG:MASTER:捕虏先
+		CALL TURNEND_LIFE
+	ELSE
+		BASE:MASTER:体力 = MAXBASE:MASTER:体力
+		BASE:MASTER:气力 = MAXBASE:MASTER:气力
+		BEGIN SHOP
+	ENDIF
+;战略フェイズ
+ELSE
+	CALL TURNEND_POLITICS
+ENDIF
+
+;(从属国パッチ)外来人势力が连邦にいるとき研究协定を缔结する
+IF CFLAG:MASTER:所属 > 0
+	连邦ナンバー = COUNTRY_Union_REFERENCE:(CFLAG:MASTER:所属):0
+	SIF IS_SP_COUNTRY_IN_UNION:连邦ナンバー:3 == 1
+		IS_RESEARCH_AGREEMENT_WITH_SP:(CFLAG:MASTER:所属) = 1
+ENDIF
+
+;逆调教要求日数が残っている场合
+IF DIPLOMACY_TRAINED_DAY > 0 && !FLAG:ターンエンド调教 && !FLAG:调教要求フラグ
+	DIPLOMACY_TRAINED_DAY --
+	;全员の调教参加フラグを解除
+	CVARSET CFLAG, 6, 0
+	CFLAG:DIPLOMACY_TRAINING_CHARA:调教参加フラグ = 1
+	;捕虏逆调教モード
+	FLAG:调教モード = 5
+	;ウフフモード
+	FLAG:ウフフフラグ = 1
+	PRINTFORML 作为外交交涉的筹码、%ANAME(MASTER)%走向了%ANAME(DIPLOMACY_TRAINING_CHARA)%的寝室……
+	;TranslatedMark %ANAME(MASTER)%は外交交渉の见返りとして、%ANAME(DIPLOMACY_TRAINING_CHARA)%の寝室へ向かった……
+	CALL START_TRAIN_COMMON
+	RETURN
+ENDIF
+
+;君主逆调教要求日数が残っている场合
+IF DIPLOMACY_TRAINED_DAY < 0 && !FLAG:调教要求フラグ
+	DIPLOMACY_TRAINED_DAY ++
+	;捕虏逆调教モード
+	FLAG:调教モード = 调教_慰安
+	FLAG:慰安モード = 3
+	FLAG:慰安场所 = 慰安_行き先_贵族の居住地
+	;ウフフモード
+	FLAG:ウフフフラグ = 1
+	FLAG:调教要求フラグ = 1
+	FLAG:夜这い = 0
+	;アイテムを一通り追加
+	ITEM:A_跳蛋 = 1
+	ITEM:A_振动棒 = 1
+	ITEM:A_肛用振动棒 = 1
+	ITEM:A_穿戴式假阴茎 = 1
+	ITEM:A_飞机杯 = 1
+	ITEM:A_阴蒂夹 = 1
+	ITEM:A_乳头夹 = 1
+	ITEM:A_媚药 = 99
+	ITEM:A_排卵诱发剂 = 99
+	;全员の调教参加フラグを解除
+	CVARSET CFLAG, 6, 0
+	CFLAG:DIPLOMACY_TRAINING_CHARA:调教参加フラグ = 1
+	CFLAG:DIPLOMACY_TRAINING_CHARA:慰安参加者 = 1
+	CFLAG:DIPLOMACY_TRAINING_CHARA:行动济み = 1
+	CFLAG:GET_COUNTRY_BOSS(CFLAG:MASTER:所属):调教参加フラグ = 1
+	PRINTFORMW 作为外交交涉的筹码、%ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%走向了%ANAME(DIPLOMACY_TRAINING_CHARA)%的寝室……
+	;TranslatedMark %ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%は外交交渉の见返りとして、%ANAME(DIPLOMACY_TRAINING_CHARA)%の寝室へ向かった……
+
+	;时间の处理をしないと、「据点フェイズの终了时にここに到达、调教→调教终了でSLGフェイズのターンエンドが呼ばれ、次期の据点フェイズに飞ぶ」みたいな挙动になる
+	;IF TIME == 0
+	;	DAY --
+	;	SIF !FLAG:クリアフラグ
+	;		TIME = 1
+	;ELSEIF TIME == 1
+	;	TIME = 0
+	;	SHOP_TIME = CALC_SHOP_TIME()
+	;ENDIF
+
+	;行动开始时の共通设定
+	CALL START_TRAIN_COMMON
+	REDRAW 1
+	RETURN
+ENDIF
+
+$SKIPPED
+
+;デッドエンディングならBEGIN TITLE
+IF FLAG:强制エンドフラグ == 1
+
+	SETCOLOR カラー_注意
+	PRINTFORMW 我们可以利用当前的数据来创建「周回用存档」
+	;TranslatedMark 现时点でのデータを利用し、「周回用セーブ」を作ることができます
+	PRINTFORMW 通过加载周回用存档，可以引继现在的武将和物品，开始新的剧本
+	;TranslatedMark 周回用セーブをロードすることで、今の武将やアイテムを引き继いで新规にシナリオを开始できます
+	RESETCOLOR
+
+	FLAG:クリア直后フラグ = 1
+
+	CALL SAVE_GAME
+
+	BEGIN TITLE
+;ターンエンド调教が立っているなら即时调教モードに入る
+ELSEIF FLAG:ターンエンド调教
+	SELECTCASE FLAG:ターンエンド调教
+		CASE 1
+			FLAG:调教モード = 1
+		CASE 2
+			FLAG:调教モード = 5
+			FLAG:ウフフフラグ = 1
+		CASE 3
+			FLAG:调教モード = 7
+			FLAG:慰安モード = 3
+	ENDSELECT
+	FLAG:ターンエンド调教 = 0
+	FLAG:ウフフフラグ = 1
+	FLAG:夜这い = 0
+	;时间の处理をしないと、「据点フェイズの终了时にここに到达、调教→调教终了でSLGフェイズのターンエンドが呼ばれ、次期の据点フェイズに飞ぶ」みたいな挙动になる
+	IF TIME == 0
+		IF !FLAG:クリアフラグ
+			TIME = 1
+			DAY --
+		ENDIF
+	ELSEIF TIME == 1
+		TIME = 0
+		SHOP_TIME = CALC_SHOP_TIME()
+	ENDIF
+	FLAG:イベント发生禁止 = 1
+	CALL START_TRAIN_COMMON
+ELSE
+	SIF FLAG:调教要求フラグ
+		FLAG:调教要求フラグ = 0
+	FLAG:イベント发生禁止 = 0
+	BEGIN SHOP
+ENDIF
+
+;-------------------------------------------------
+;据点フェイズ终了时の处理
+;-------------------------------------------------
+@TURNEND_LIFE
+SHOP_TIME = 0
+SHOP_WORK_COUNT = 0
+;会见/集中教育的每回合连判计数(口径见 EDUCATION.ERH 的教育连判_普通上限)
+;  ★放这里而不是下面那个逐角色 FOR 循环内:@TURNEND_LIFE 末尾有 GOTO SKIPPED,
+;    与 SHOP_TIME 同一级、每期必清的旗标必须待在【跳过分支之前】。
+;  ★调教要求触发的第二次据点阶段(那里会重置 SHOP_TIME)不清它:
+;    那是同一期内的续场,精神力也不恢复,所以连判预算按"每期"而非"每据点阶段"算。
+CVARSET CFLAG, 214, 0
+
+SIF FLAG:イベント发生禁止
+	GOTO SKIPPED
+
+;夜に起こるイベント(夜这いなど)
+;CALL EVENT_NIGHT
+
+CALL EVENT_WORK
+
+IF CONFIG:7 == 0
+	;捕虏の扱いを设定
+	CALL SETSTATE_PRISONER
+ELSE
+	;捕虏の人数をカウント
+	LOCAL:5 = 0
+	FOR LOCAL:0, 0, CHARANUM
+		IF LOCAL:0 != MASTER && CFLAG:(LOCAL:0):捕虏先 != 0 && CFLAG:(LOCAL:0):捕虏先 == CFLAG:MASTER:所属 && CFLAG:(LOCAL:0):软禁中 == 0
+			LOCAL:5 ++
+		ENDIF
+	NEXT
+	;捕虏が一人でもいればラインを引く
+	IF LOCAL:5 >= 1
+		CALL SINGLE_DRAWLINE
+	ENDIF
+ENDIF
+
+
+CALL EVENT_PRISONER
+
+;捕虏でなければ、FLAG:逆调教回数（捕虏调教回数）を消す
+IF !CFLAG:MASTER:捕虏先
+	FLAG:逆调教メイン调教者 = 0
+	FLAG:逆调教回数 = 0
+ENDIF
+
+;口上呼び出し
+FOR LOCAL:0, 0, CHARANUM
+	;主人公と同一势力の仕官で、捕虏でない
+	IF CFLAG:(LOCAL:0):所属 != 0 && LOCAL:0 != MASTER && CFLAG:(LOCAL:0):所属 == CFLAG:MASTER:所属 && CFLAG:(LOCAL:0):捕虏先 == 0
+		CALL KOJO_EVENT(LOCAL:0, 30)
+	ENDIF
+NEXT
+
+;デイリーイベント
+CALL EVENT_DAILY
+CALL EVENT_KOJO_DAILY
+
+$SKIPPED
+
+;(从属国パッチ)从属国状态の确认
+CALL CHECK_Markgraf_start
+CALL CHECK_Markgraf_end
+
+;统一后の场合
+IF FLAG:クリアフラグ
+	;一期终了时の处理
+	SIF !FLAG:ターンエンド调教
+		CALL TURNEND_COMMON
+	;クールタイムのリセット
+	CVARSET COOLTIME, 0
+	;ターンを进める
+	DAY ++
+;捕虏の场合
+ELSEIF CFLAG:MASTER:捕虏先 != 0
+	;强制的に自动行动
+	LOCAL:0 = CONFIG:302
+	CONFIG:302 = 1
+
+	CALL SINGLE_DRAWLINE
+
+	;战略フェイズの处理
+	CALL SLG_TURNEND
+
+	;自动行动の设定を元に戻す
+	CONFIG:302 = LOCAL:0
+
+	;一期终了时の处理
+	CALL TURNEND_COMMON
+
+	;ターンを进める
+	DAY ++
+
+ELSE
+	;战略フェイズへ进む
+	TIME = 1
+ENDIF
+
+;-------------------------------------------------
+;战略フェイズ终了时の处理
+;-------------------------------------------------
+@TURNEND_POLITICS
+
+SIF FLAG:イベント发生禁止
+	GOTO SKIPPED
+
+; 防卫兵と部队兵を保存
+ARRAYCOPY "CITY_SOLDIER", "CITY_SOLDIER_PREV"
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_UNIT
+		UNIT_SOLDIER_PREV:(LOCAL:0):(LOCAL:1) = UNIT_SOLDIER:(LOCAL:0):(LOCAL:1)
+	NEXT
+NEXT
+
+;战斗关系の处理
+CALL SLG_TURNEND
+
+;损害を计算
+FOR LOCAL:0, 0, MAX_CITY
+	CITY_SOLDIER_PREV:(LOCAL:0) = CITY_SOLDIER_PREV:(LOCAL:0) - CITY_SOLDIER:(LOCAL:0)
+NEXT
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_UNIT
+		UNIT_SOLDIER_PREV:(LOCAL:0):(LOCAL:1) = UNIT_SOLDIER_PREV:(LOCAL:0):(LOCAL:1) - UNIT_SOLDIER:(LOCAL:0):(LOCAL:1)
+	NEXT
+NEXT
+
+;デッドエンディングなら戻る
+IF FLAG:强制エンドフラグ == 1
+	RETURN
+ENDIF
+
+;一期终了时の处理
+SIF !FLAG:ターンエンド调教
+	CALL TURNEND_COMMON
+
+$SKIPPED
+
+;时间を进める
+DAY ++
+IF FLAG:观战モード
+	TIME = 1
+ELSE
+	TIME = 0
+ENDIF
+
+;-------------------------------------------------
+;一期终了时の处理
+;统一前なら战略フェイズ终了后、统一后なら据点フェイズ终了后に呼ばれる
+;-------------------------------------------------
+@TURNEND_COMMON
+VARSET LOCAL, 0
+VARSET PRISONER_TARGET, -1
+
+;据点立绘「上期统计」的结转：把刚结束这一期落成上期（现值 − 期初基准），并刷新期初基准。
+;   放在 DAY++ 之前 —— 这一期的收支/攻防都已经结算完了（见 @TURNEND_POLITICS 里 SLG_TURNEND 在前）。
+;   见 ERB\SYSTEM\立绘\帕秋莉立绘.ERB 的 @立绘_上期结转
+CALL 立绘_上期结转
+;各势力上期历史：按势力记录本回合收支增减（供势力详细·总览「上期」块）
+CALL 势力上期历史_记录
+
+;奴隶市场の商品リストを更新
+CALL SLAVEMARKET_PREPARE_GOODS
+;スカウトの对象リストを更新
+CALL SCOUT_PREPARE_CANDIDATES
+;「会いに行く」の对象リストのチェック
+CALL MEET_CHECK_CANDIDATES
+
+;このターンの特别训练实施回数をリセット
+;CALC_SPECIAL_TRAIN_PRICEより先にリセットしないと割引が正常に动作しない
+SPECIAL_TRAIN_COUNT_THIS_TURN = 0
+
+;特别训练の价格を更新
+;次のターンの特别训练价格になるので、いったんDAYを1增やした（次のターンの值で）计算し、戻す
+DAY ++
+CALL CALC_SPECIAL_TRAIN_PRICE
+DAY --
+
+;雇用カウンターの操作
+PLAYER_HIRED_COUNTER = MAX(0, PLAYER_HIRED_COUNTER - 1)
+COUNTRY_PLAYER_BELONGED_COUNTER++
+IF COUNTRY_PLAYER_BELONGED_COUNTER == 2
+	ARRAYSHIFT COUNTRY_PLAYER_BELONGED, 1, 0
+	COUNTRY_PLAYER_BELONGED_COUNTER = 0
+ENDIF
+
+;野盗出现しない期间を1へらす
+BANDIT_POP_SUSPENDED = MAX(BANDIT_POP_SUSPENDED - 1, 0)
+
+;自势力でなくなった动物の削除
+FOR LOCAL:0, CHARANUM - 1, -1, -1
+	IF IS_ANIMAL(LOCAL:0) && CFLAG:(LOCAL:0):所属 != CFLAG:MASTER:所属
+		CALL DELETE_CHARA(LOCAL:0)
+	ENDIF
+NEXT
+
+
+ARENA_DONE = 0
+APPOINT_DONE = 0
+
+;都市への投资をクリア
+VARSET CITY_INVESTED
+VARSET CITY_INVEST_COUNT
+NOW_INVEST = 0
+
+;捕虏用变数のクリア
+CVARSET CFLAG, 30, 0
+CVARSET CFLAG, 31, 0
+CVARSET CFLAG, 32, 0
+
+;各子育てコマンドの选择回数をクリア
+FOR LOCAL:0, 110, 130
+	CVARSET CFLAG, LOCAL:0, 0
+NEXT
+
+;口上呼び出し
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):所属 == CFLAG:MASTER:所属 && LOCAL:0 != MASTER
+		CALL SINGLE_DRAWLINE()
+		CALL KOJO_EVENT(LOCAL:0, 31)
+	ENDIF
+NEXT
+
+;触手部屋の管理者に经验值を加算
+IF ITEM:触手部屋 && ID_TO_CHARA(FLAG:触手部屋管理者) >= 0 && IS_SYOKUSYU_MANAGE(ID_TO_CHARA(FLAG:触手部屋管理者))
+		EXP:(ID_TO_CHARA(FLAG:触手部屋管理者)):触手经验值 += 2
+		;妖术经验改走唯一入口(单位换算/上限判定/结算都在入口内)
+		CALL ADD_EXP_SLG(ID_TO_CHARA(FLAG:触手部屋管理者), GETNUM(ABL, "妖术"),20)
+		;下面这行现在成了空转(入口已结算),删掉也不影响结果
+		CALL TRAIN_AUTO_ABLUP(ID_TO_CHARA(FLAG:触手部屋管理者), 1)
+ENDIF
+;-------------信仰插件-----------------------
+;--------神迹、改信、特殊行动阶段------------
+IF !FLAG:クリアフラグ && CFLAG:MASTER:信仰神 ;未统一 且 主角已确定初始信仰
+TRYCCALL SHOP_LIFE_MIRACLE ;如果启用插件
+	CALL SINGLE_DRAWLINE
+	PRINTFORML 信仰践行阶段
+	CALL COLOR_LINE
+	PRAY_DONE = 0
+	MIRACLE_SACRIFICE = RAND:MIRACLE_SACRIFICE_MAX
+	IF MIRACLE_SACRIFICE_COOLTIME
+		MIRACLE_SACRIFICE_COOLTIME --
+		SIF !MIRACLE_SACRIFICE_COOLTIME
+			CALL COLOR_PRINTL(@"献祭功能冷却完毕!", カラー_注意)
+	ENDIF
+	CALL MIRACLE_TRUNEND_SELFCHOICE ;随机角色自行选择信仰
+	PRINTL
+	CALL MIRACLE_TURNEND_SELFLEARN ;自行学习神术
+	CALL MIRACLE_TURNEND_SKILL_LEVELUP ;自动升级神术
+	PRINTW
+	CALL MIRACLE_TRUNEND_SP ; 神迹
+	PRINTW
+	CALL MIRACLE_TRUNEND_EFFECTION ; 无信者受影响
+	PRINTW
+	CALL MIRACLE_TURNEND_ACTIONG ;践行教义行动
+	PRINTW
+	CALL MIRACLE_TURNEND_QUALITY_CHECK ;角色素质的变更检测
+	PRINTL
+	CALL MIRACLE_TURNEND_ITEM_CHECK ;信仰道具回合结束检测
+	PRINTW
+	;发动玩家技能[时间管理大师]27
+	SIF FIND_GENERAL_SKILLF(MASTER,27)
+		TRYCALL SKILL_0_MIRACLE_27_REALINVOKE
+	;等待玩家阅读
+CATCH
+ENDCATCH
+ENDIF
+
+CUSTOMDRAWLINE =
+PRINTFORML 各种报告
+;TranslatedMark 各种报告
+CUSTOMDRAWLINE =
+
+;DEBUG用
+TRYCALL TURN_END_DEBUG()
+
+;主人公用の捕虏状态からの脱出イベント呼び出し
+CALL MASTER_ESCAPE_FROM_PRISON
+
+IF CFLAG:MASTER:所属 <= 0
+	WAIT
+;给料の支给(观战中・捕虏のときはスキップ)◆
+ELSEIF CFLAG:MASTER:捕虏先 == 0
+	CALL SINGLE_DRAWLINE
+	PRINTFORML 工资/征税报告
+	;TranslatedMark 给与/征税报告
+	CALL COLOR_LINE
+	LOCAL:0 = CALC_SALARY()
+	;建筑线俸禄惩罚(TREASURY_INCOME负值,同键):玩家在该势力时俸禄同减(建筑lv1/3 -3%/-2.5%)
+	SIF GET_BONUS_TOTAL(CFLAG:MASTER:所属, 效果_国库收入) < 0
+		LOCAL:0 = LOCAL:0 * (10000 + GET_BONUS_TOTAL(CFLAG:MASTER:所属, 效果_国库收入)) / 10000
+	;MONEY += LOCAL:0
+	CALL ADD_MONEY((LOCAL:0))
+	PRINTFORML %ANAME(MASTER)%领取了这一期的俸禄
+	;TranslatedMark %ANAME(MASTER)%に今期分の俸给が支払われました
+	IF IS_COUNTRY(CFLAG:MASTER:所属)
+		PRINTFORML 所持金＋{LOCAL:0}（现在:{MONEY}）
+	ELSE
+		PRINTFORMW 所持金＋{LOCAL:0}（现在:{MONEY}）
+	ENDIF
+ENDIF
+
+;各势力都市の经济规模变动及び税收处理
+CALL VARY_ECONOMY
+CALL GAIN_COUNTRY_TAX
+
+CALL RESET_CITY_TIRED_COUNT
+
+;显示本回合靠日常活动(巡逻等)积下的成长补正实绩。
+;补正已在上面 VARY_ECONOMY / COUNTRY_ADD_SOLDIER 里消费掉,这里集中给玩家看一次,
+;紧接着就被下面的清零处理抹掉,所以显示必须放在清零之前
+IF CFLAG:MASTER:所属 && (FLAG:经济成长追加值 != 0 || FLAG:兵数增加追加值 != 0)
+	PRINTFORML 本期的活动奖励:经济成长+{FLAG:经济成长追加值}、兵力恢复+{FLAG:兵数增加追加值}
+ENDIF
+
+;经济成长・兵数增强の补正值をクリア
+FLAG:经济成长追加值 = 0
+FLAG:兵数增加追加值 = 0
+
+;外交による调教要求フラグの解除判定
+CALL CHECK_DIPLOMACY_TRAIN_FLAG
+
+;回合末建筑结算起点
+CALL SLG_BUILDING_TURNEND
+;朝のイベント
+;CALL EVENT_MORNING
+
+;アイテム开发イベント
+CALL ITEM_DEVELOPMENT
+
+;特殊な朝イベント
+;CALL EVENT_MORNING_SP
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 来自特殊势力的调教报告
+;TranslatedMark 特殊势力による调教报告
+CALL COLOR_LINE
+
+;特殊势力による调教
+FOR LOCAL, 0, MAX_COUNTRY
+	CALL SP_TRAIN(LOCAL)
+NEXT
+
+;妊娠出产关连の处理
+CALL TURNEND_PREGNANT_PHASE
+
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 逃走・解放
+;TranslatedMark 脱走・解放
+CALL COLOR_LINE
+
+
+;解放カウンタに基づいて解放
+CALL RELEASE_PRISONERS
+
+;捕虏になったときの解放カウンタを加算
+;ただし、特殊势力は自然解放しない
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):捕虏先 && !IS_SP_COUNTRY(CFLAG:(LOCAL:0):捕虏先)
+		CFLAG:(LOCAL:0):解放カウンタ ++
+	ELSE
+		CFLAG:(LOCAL:0):解放カウンタ = 0
+	ENDIF
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 素质获得报告
+;TranslatedMark 素质获得报告
+CALL COLOR_LINE
+
+FOR LOCAL:0, 0, CHARANUM
+	SIF IS_APPEAR(LOCAL:0)
+		;恋慕などの素质变化の处理(二回目)
+		CALL TALENT_CHECK(LOCAL:0)
+NEXT
+
+;キャラクタの能力をどうこうする处理
+CALL TURNEND_CHARA_PROCESS
+
+;子供の教育
+;  ここ(每期に全经路で1回通る)に置くことで统一后も教育が续く
+CALL EDUCATION_TURNEND
+
+;-------------------------------------------------
+;キャラの能力の变动
+;-------------------------------------------------
+@TURNEND_CHARA_PROCESS
+#DIM 对象
+#DIM 汤治场カウント, MAX_COUNTRY
+#DIM 同势力索引
+#DIM 同势力相手
+
+VARSET 汤治场カウント
+
+;同势力の相手一览を作る(内侧で每回全キャラを走查すると CHARANUM の二乘になる)
+VARSET TMP_COUNTRY_MEMBER_CNT, 0
+FOR LOCAL:0, 0, CHARANUM
+	SIF CFLAG:(LOCAL:0):捕虏先 != 0 || !IS_COUNTRY(CFLAG:(LOCAL:0):所属)
+		CONTINUE
+	LOCAL:1 = CFLAG:(LOCAL:0):所属
+	TMP_COUNTRY_MEMBER:(LOCAL:1):(TMP_COUNTRY_MEMBER_CNT:(LOCAL:1)) = LOCAL:0
+	TMP_COUNTRY_MEMBER_CNT:(LOCAL:1) ++
+NEXT
+
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL)
+		CONTINUE
+	;そこのお前！　大宴会场に含まれる关系改善效果は汤治场6个分だぜ！
+	SIF CHECK_BUILDING_FUNCTION_SELECT(-1,LOCAL,建造物_大宴会场)
+		汤治场カウント:LOCAL += (RESULT:1)*6
+NEXT
+
+
+;个人修正到期递减：全员都走，未出场角色的限时也要扣（不能挂在 IS_APPEAR 后面）
+FOR LOCAL:0, 0, CHARANUM
+	CALL 个人修正_回合末递减(LOCAL:0)
+NEXT
+;条件修正与升级替换：照势力侧次序，先条件结算、后替换结算
+CALL 个人修正_条件_结算
+CALL 个人修正_替换_结算
+
+FOR LOCAL:0, 0, CHARANUM
+
+	SIF !IS_APPEAR(LOCAL:0)
+		CONTINUE
+	;体力上限：账本加成按差额写回 MAXBASE，撤销时回落
+	CALL CHARA_BONUS_SYNC_MAXBASE(LOCAL:0)
+
+	;全员の体力・气力を最大まで回复
+	;  体力：现值=保底量、增减=倍率；零加成时与直接回满一致
+	LOCAL:4 = CALC_CHARA_BONUS(LOCAL:0, MAXBASE:(LOCAL:0):0, 角色加成_数值_体力_值, 角色加成_数值_体力增减_百分比)
+	BASE:(LOCAL:0):0 = LIMIT(MAX(BASE:(LOCAL:0):0, 0) + LOCAL:4, 0, MAXBASE:(LOCAL:0):0)
+	BASE:(LOCAL:0):1 = MAXBASE:(LOCAL:0):1
+
+	;毛が成长
+	CALL INMOU_GROW(LOCAL:0)
+	CALL ARMPIT_GROW(LOCAL:0)
+	;缔まりの改善
+	CALL TIGHTNESS_GROW(LOCAL:0)
+
+;(从属国パッチ)蓬莱人に加え妖精も复活する。(处刑扩张パッチ)但し、いずれも记念品にされているときには复活しない(触手势力扩张パッチ)触手吸收中でも复活しない
+	IF HAS_TAG(LOCAL, 标签_不死) && CFLAG:LOCAL:特殊状态 == 特殊状态_死亡 && 记念品である:LOCAL:0 == 0 && 吸收中苗床:LOCAL:0 == 0
+		CALL COLOR_PRINTW("复活！", カラー_注意)
+		;TranslatedMark "リザレクション！", カラー_注意
+		CALL COLOR_PRINTW(@"%NAME_FORMAL(LOCAL)%苏生了", カラー_注意)
+		;TranslatedMark @"%NAME_FORMAL(LOCAL)%が苏りました", カラー_注意
+		CALL CHANGE_COUNTRY(LOCAL, 0, 1)
+	ENDIF
+
+	;このターン～系フラグを折る
+	CFLAG:(LOCAL:0):行动济み = 0
+
+	;捕虏でなく、所属が特殊势力でないなら、调教カウンタを减らしていく
+	IF !IS_SP_COUNTRY(CFLAG:LOCAL:捕虏先) && !IS_SP_COUNTRY(CFLAG:LOCAL:所属)
+		FOR LOCAL:1, 0, VARSIZE("SP_TRAIN_COUNT")
+			SP_TRAIN_COUNT:LOCAL:(LOCAL:1) = MAX(SP_TRAIN_COUNT:LOCAL:(LOCAL:1) - 1, 0)
+		NEXT
+	ENDIF
+
+	IF CFLAG:(LOCAL:0):避妊药残ターン
+		CFLAG:(LOCAL:0):避妊药残ターン = MAX(CFLAG:(LOCAL:0):避妊药残ターン - 1, 0)
+		IF CFLAG:(LOCAL:0):避妊药残ターン == 0
+			CALL COLOR_PRINTL(@"%ANAME(LOCAL)%的避妊药失效了", カラー_注意)
+			;TranslatedMark @"%ANAME(LOCAL)%の避妊药の效果が切れました", カラー_注意
+			CALL CLEAR_CREAMPIE_HISTORY(LOCAL)
+		ENDIF
+	ENDIF
+
+	IF CFLAG:(LOCAL:0):排卵诱发剂
+		CFLAG:(LOCAL:0):排卵诱发剂 = MAX(CFLAG:(LOCAL:0):排卵诱发剂 - 1, 0)
+		SIF CFLAG:(LOCAL:0):排卵诱发剂 == 0
+			CALL COLOR_PRINTL(@"%ANAME(LOCAL)%的排卵诱发剂失效了", カラー_注意)
+			;TranslatedMark @"%ANAME(LOCAL)%の排卵诱发剂の效果が切れました", カラー_注意
+	ENDIF
+
+	;药物依存值を减らす 药物中毒あると300以下にならない
+	IF GETBIT(TALENT:(LOCAL:0):淫乱系, 素质_淫乱_药物中毒)
+		CFLAG:(LOCAL:0):药物依存 = MAX(CFLAG:(LOCAL:0):药物依存 * 9 / 10, 300)
+	ELSE
+		CFLAG:(LOCAL:0):药物依存 = MAX(CFLAG:(LOCAL:0):药物依存 - RAND:(MAX(CFLAG:(LOCAL:0):药物依存 * 1 / 10, 1)), 0)
+
+	ENDIF
+
+	;特定势力に所属していて捕虏でない
+	IF IS_COUNTRY(CFLAG:(LOCAL:0):所属) && !IS_SP_COUNTRY(CFLAG:(LOCAL:0):所属) && CFLAG:(LOCAL:0):捕虏先 == 0
+		;同势力の相手だけを回す(捕虏でない同势力キャラは上の一览に入っている)
+		FOR 同势力索引, 0, TMP_COUNTRY_MEMBER_CNT:(CFLAG:(LOCAL:0):所属)
+			同势力相手 = TMP_COUNTRY_MEMBER:(CFLAG:(LOCAL:0):所属):(同势力索引)
+			SIF 同势力相手 == LOCAL:0
+				CONTINUE
+
+			LOCAL:2 = (1500 - REL_LIKE:(LOCAL:0):(同势力相手)) / 50 + TALENT:(同势力相手):谜之魅力 * 5 + 汤治场カウント:(CFLAG:(LOCAL:0):所属) * 5
+			LOCAL:3 = REL_HATE:(LOCAL:0):(同势力相手) / 50 + TALENT:(同势力相手):谜之魅力 * 5 + 汤治场カウント:(CFLAG:(LOCAL:0):所属) * 5
+			;好感自然成长键(REL_GROWTH:政治lv4/情色lv5各+10%):势力内同袍好感成长乘算
+			LOCAL:2 = LOCAL:2 * (10000 + GET_BONUS_TOTAL(CFLAG:(LOCAL:0):所属, 效果_好感成长)) / 10000
+			LOCAL:3 = LOCAL:3 * (10000 + GET_BONUS_TOTAL(CFLAG:(LOCAL:0):所属, 效果_好感成长)) / 10000
+
+			;自然に上がる好感度は1000まで
+			IF REL_LIKE:(LOCAL:0):(同势力相手) < 1000 + 10 * 汤治场カウント:(CFLAG:(LOCAL:0):所属)
+				REL_LIKE:(LOCAL:0):(同势力相手) = MIN(REL_LIKE:(LOCAL:0):(同势力相手) + LOCAL:2, 1000)
+			ENDIF
+			REL_HATE:(LOCAL:0):(同势力相手) = MAX(REL_HATE:(LOCAL:0):(同势力相手) - LOCAL:3, 0)
+		NEXT
+	;捕虏である
+	ELSEIF CFLAG:(LOCAL:0):捕虏先
+		CALL CHANGE_RELATION_O_TO_C(LOCAL:0, CFLAG:(LOCAL:0):捕虏先, 汤治场カウント * 5, 汤治场カウント * -5)
+	;放浪中
+	ELSEIF CFLAG:LOCAL:特殊状态 == 特殊状态_放浪
+		;特殊势力以外への印象值をフラットにする
+		FOR LOCAL:1, 0, MAX_COUNTRY
+			IF IS_COUNTRY(LOCAL:1) && !IS_SP_COUNTRY(LOCAL:1)
+				LOCAL:2 = GET_COUNTRY_BOSS(LOCAL:1)
+				CALL CHANGE_RELATION_O_TO_C(LOCAL, LOCAL:1, REL_LIKE:LOCAL:(LOCAL:2) / 50 * -1, REL_HATE:LOCAL:(LOCAL:2) / 10 * -1)
+			ENDIF
+		NEXT
+	ENDIF
+
+	;捕虏の场合
+	IF CFLAG:(LOCAL:0):捕虏先 != 0 && CFLAG:(LOCAL:0):捕虏先 == CFLAG:MASTER:所属
+		;捕虏の机嫌变化
+		CALL PRISONER_CHANGE_EMOTION(LOCAL:0)
+
+	;被育儿状态の子供の场合
+	ELSEIF CFLAG:(LOCAL:0):行动不能状态 == 行动不能_子供
+		;机嫌は变动しない
+
+	;捕虏でなく、被育儿状态の子供でもない场合
+	ELSEIF CFLAG:(LOCAL:0):行动不能状态 != 行动不能_子供
+		;现在の机嫌を减衰させる
+		TIMES PALAM:(LOCAL:0):怒外, 0.60
+		TIMES PALAM:(LOCAL:0):哀外, 0.60
+		TIMES PALAM:(LOCAL:0):怖外, 0.60
+		TIMES PALAM:(LOCAL:0):怒主, 0.05
+		TIMES PALAM:(LOCAL:0):哀主, 0.05
+		TIMES PALAM:(LOCAL:0):怖主, 0.05
+
+		;●外的要因による机嫌にランダム值を加える
+		;<压抑>持ちは机嫌が变动しない
+		IF !TALENT:(LOCAL:0):压抑
+			;怪我をしている场合
+			IF CFLAG:(LOCAL:0):行动不能状态 == 3
+				IF RAND:2 == 0
+					PALAM:(LOCAL:0):怒外 += RAND:1001
+				ELSE
+					PALAM:(LOCAL:0):怒外 += RAND:301
+				ENDIF
+				IF RAND:2 == 0
+					PALAM:(LOCAL:0):哀外 += RAND:1001
+				ELSE
+					PALAM:(LOCAL:0):哀外 += RAND:301
+				ENDIF
+
+			ELSE
+				IF RAND:15 == 0
+					PALAM:(LOCAL:0):怒外 += RAND:2001 - 1000
+				ELSE
+					PALAM:(LOCAL:0):怒外 += RAND:601 - 300
+				ENDIF
+				IF RAND:15 == 0
+					PALAM:(LOCAL:0):哀外 += RAND:2001 - 1000
+				ELSE
+					PALAM:(LOCAL:0):哀外 += RAND:601 - 300
+				ENDIF
+			ENDIF
+		ENDIF
+	ENDIF
+
+	;捕虏の收监によるRELATIONの变化
+	SIF CFLAG:(LOCAL:0):捕虏先 != 0
+		CALL PRISONER_CHANGE_RELATION(LOCAL:0)
+
+	;精神力の回复
+	IF CFLAG:(LOCAL:0):精神力回复量补正 == 0
+		BASE:(LOCAL:0):精神力 = MIN(BASE:(LOCAL:0):精神力 + MAXBASE:(LOCAL:0):精神力 / 2, MAXBASE:(LOCAL:0):精神力)
+	ELSE
+		BASE:(LOCAL:0):精神力 = MIN(BASE:(LOCAL:0):精神力 + (MAXBASE:(LOCAL:0):精神力 / 2 * CFLAG:(LOCAL:0):精神力回复量补正 / 100), MAXBASE:(LOCAL:0):精神力)
+		CFLAG:(LOCAL:0):精神力回复量补正 = 0
+	ENDIF
+
+	;崩坏值の减少
+	;  口径 = 「与精神力每期恢复同速」:精神力的每期恢复是 MAXBASE/2(见上),这里也减 MAXBASE/2。
+	;  于是孩子(上限 500)是 250/期,而单次跌破 0 只加 150~350 -> 每期净增有限,
+	;  要连着超额教育(见 EDUCATION.ERH 的教育连判_超额上限)才真的会把孩子练坏。
+	;  分界点 = 精神力上限 2000:上限低于 2000 的角色退得【更慢】(更容易崩),高于 2000 的退得【更快】。
+	;  ※旧式与"只对孩子生效"的改写方式,见《教育系统设计资料》。
+	SIF !TALENT:(LOCAL:0):崩坏
+		CFLAG:(LOCAL:0):崩坏 -= MAXBASE:(LOCAL:0):精神力 / 2
+
+	CFLAG:(LOCAL:0):崩坏 = LIMIT(CFLAG:(LOCAL:0):崩坏, 0, 10000)
+
+	;可造之材か实干家があればランダムに能力经验值获得
+	IF FIND_PASSIVE_SKILL(LOCAL:0, "可造之材")|| FIND_PASSIVE_SKILL(LOCAL:0, "实干家")
+		LOCAL:1 = RAND(1, 4)
+		;这里取【ABL 索引】存进 LOCAL:2 后交给 @ADD_EXP_SLG
+		;  (不要取 EXP 索引直接写 EXP:会绕过统一入口;入口自带结算,
+		;   故本处结算取"静默" = CALL TRAIN_AUTO_ABLUP(LOCAL:0, 1))
+		SELECTCASE IFRAND("0TO5", 1, "6", TALENT:LOCAL:妖术知识)
+			CASE 0
+				LOCAL:2 = GETNUM(ABL, "武斗")
+			CASE 1
+				LOCAL:2 = GETNUM(ABL, "防卫")
+			CASE 2
+				LOCAL:2 = GETNUM(ABL, "知略")
+			CASE 3
+				LOCAL:2 = GETNUM(ABL, "政治")
+			CASE 4
+				LOCAL:2 = GETNUM(ABL, "料理")
+			CASE 5
+				LOCAL:2 = GETNUM(ABL, "歌唱")
+			CASE 6
+				LOCAL:2 = GETNUM(ABL, "妖术")
+				LOCAL:1 *= 20
+		ENDSELECT
+		CALL ADD_EXP_SLG(LOCAL:0, LOCAL:2,(LOCAL:1) * 10)
+		;删掉紧随的 CALL TRAIN_AUTO_ABLUP(LOCAL:0, 1)
+		;  —— 入口已结算过一次,第二次已无级可升。
+	ENDIF
+
+	;子供の成长度を加算
+	SIF TALENT:(LOCAL:0):幼儿
+		CFLAG:(LOCAL:0):子の成长度 = MIN(CFLAG:(LOCAL:0):子の成长度 + 1, 999999)
+
+NEXT
+
+;-------------------------------------------------
+;「会いに行く」での放浪中キャラの用意
+;-------------------------------------------------
+@MEET_CHECK_CANDIDATES()
+
+MEET_CANDIDATES_REST_TURN --
+
+FOR LOCAL, 0, MEET_MAX_CANDIDATES
+	LOCAL:1 = ID_TO_CHARA(MEET_CANDIDATES:LOCAL)
+	SIF LOCAL:1 == -1
+		CONTINUE
+	IF CFLAG:(LOCAL:1):特殊状态 != 特殊状态_放浪 || CFLAG:(LOCAL:1):捕虏先
+		MEET_CANDIDATES:LOCAL = 0
+	ENDIF
+NEXT
+
+IF !IS_COUNTRY(CFLAG:MASTER:所属) || IS_SP_COUNTRY(CFLAG:MASTER:所属)
+	VARSET MEET_CANDIDATES, 0
+	VARSET MEET_CANDIDATES_REST_TURN, 0
+	RETURN 0
+ENDIF
+
+LOCAL:2 = 1
+
+FOR LOCAL, 0, MEET_MAX_CANDIDATES
+	LOCAL:1 = ID_TO_CHARA(MEET_CANDIDATES:LOCAL)
+	IF LOCAL:1 != -1
+		LOCAL:2 = 0
+		BREAK
+	ENDIF
+NEXT
+
+SIF LOCAL:2
+	MEET_CANDIDATES_REST_TURN = 0
+
+SIF MEET_CANDIDATES_REST_TURN > 0
+	RETURN 0
+
+VARSET MEET_CANDIDATES, 0
+VARSET MEET_CANDIDATES_REST_TURN, 0
+
+CALL SELECT_CHARA_RANDOM_MULTI(MEET_MAX_CANDIDATES, "MEET_CHECK_CANDIDATES")
+
+FOR LOCAL, 0, MIN(MEET_MAX_CANDIDATES, SELECTED_CHARA_NUM)
+	MEET_CANDIDATES:LOCAL = GET_ID(SELECTED_CHARA:LOCAL)
+NEXT
+
+SIF SELECTED_CHARA_NUM > 0
+	MEET_CANDIDATES_REST_TURN = 4
+
+@SELECT_CHARA_RANDOM_LOGIC_MEET_CHECK_CANDIDATES(对象)
+#DIM 对象
+RETURN 对象 != MASTER && !CFLAG:对象:捕虏先 && CFLAG:对象:特殊状态 == 特殊状态_放浪
+
+;-------------------------------------------------
+;脱出イベント
+;-------------------------------------------------
+@MASTER_ESCAPE_FROM_PRISON
+
+SIF !(CFLAG:MASTER:捕虏先 && RAND:100 < 15)
+	RETURN -1
+
+CALL SINGLE_DRAWLINE
+PRINTFORMW 被囚禁的%ANAME(MASTER)%、发现看守有空隙
+;TranslatedMark 囚われていた%ANAME(MASTER)%だが、看守の隙を见つけた
+PRINTFORMW 现在的话说不定能够逃走……
+;TranslatedMark 今ならば脱出できるかもしれない……
+CALL ASK_YN("尝试逃跑", "太危险还是算了吧")
+;TranslatedMark "脱出を试みる", "危险な真似はよそう"
+
+IF RESULT == 1
+	PRINTFORMW 失败的坏会遭受残酷的对待吧
+	;TranslatedMark 失败したらどんな酷い目に合わされるかもわからない
+	PRINTFORMW 现在还是乖乖呆着比较好……
+	;TranslatedMark 今はまだ大人しくしていたほうが良さそうだ……
+	CALL SINGLE_DRAWLINE
+	RETURN
+ENDIF
+
+
+PRINTFORMW 不能错过这个机会！
+;TranslatedMark この机を逃す手はない！
+PRINTFORMW %ANAME(MASTER)%尝试着逃跑
+;TranslatedMark %ANAME(MASTER)%は脱出を试みた
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+
+IF RAND:5 <= 3
+	IF !CFLAG:MASTER:所属
+		PRINTFORMW 成功逃走了！
+		;TranslatedMark 脱出に成功した！
+		PRINTFORMW %ANAME(MASTER)%变成了流浪状态
+		;TranslatedMark %ANAME(MASTER)%は放浪する事にしました
+	ELSE
+		PRINTFORMW 成功逃走了！
+		;TranslatedMark 脱出に成功した！
+		PRINTFORMW %ANAME(MASTER)%返回了势力
+		;TranslatedMark %ANAME(MASTER)%は势力に复归しました
+	ENDIF
+	CALL CAPTURE(MASTER, 0)
+	CALL SINGLE_DRAWLINE
+	RETURN
+ENDIF
+
+IF IS_MALE(MASTER)
+	PRINTFORMW 逃跑失败了……
+	;TranslatedMark 脱出に失败してしまった……
+	PRINTFORMW 被发现的%ANAME(MASTER)%在被拷问之后、丢回了牢房
+	;TranslatedMark 见つかった%ANAME(MASTER)%はキツイ拷问を受けた后、牢屋に戻された
+	RETURN
+ENDIF
+
+PRINTFORMW 逃跑失败了……
+;TranslatedMark 脱出に失败してしまった……
+PRINTFORMW 被士兵发现的%ANAME(MASTER)%、被带到其他地方惩罚了
+;TranslatedMark 兵士达に见つかった%ANAME(MASTER)%は、仕置きと称して连れて行かれた
+PRINTFORML
+SELECTCASE RAND:5
+	CASE 0
+		PRINTFORMW %ANAME(MASTER)%被带到了兵営角落里的饲育场
+		;TranslatedMark %ANAME(MASTER)%は兵舎の隅にある饲育场に连れてこられた
+		PRINTFORML 绑着手脚、以赤裸的状态被丢进了猪群之中
+		;TranslatedMark 手足を缚られ、素っ裸の状态で豚の群れの中に放り込まれると
+		PRINTFORMW 兴奋的猪群迅速围了过来、直接把阴茎插入了还没有湿润的腔道中
+		;TranslatedMark たちまち盛りのついた豚达に群がられ、いきなり濡れていない膣にペニスを插入された
+		PRINTFORML 因痛苦和厌恶感发出悲鸣的%ANAME(MASTER)%、完全没有被发情的畜生担心
+		;TranslatedMark 痛みと嫌恶感で悲鸣を上げる%ANAME(MASTER)%だったが、盛りのついた畜生に气遣う心などあるはずもなく
+		PRINTFORMW 只想让眼前的雌性确实的怀孕的猪激烈的抽动着、蹂躙着腔肉
+		;TranslatedMark 目の前の雌を确实に孕ませようとする豚の激しいピストンで、膣を蹂躙されていく
+		PRINTFORML 打算逃走的%ANAME(MASTER)%拼命的挣扎、但那牢牢插入在最深处的肉棒、让她的努力毫无意义
+		;TranslatedMark 必死で逃れようとする%ANAME(MASTER)%の努力も空しく、がっちりと奥深くまで插入されており、それもかなわない
+		PRINTFORMW 不久之后猪发出了一声高叫、噗嗤噗嗤的把黏黏糊糊的精液全都射在了%ANAME(MASTER)%体内
+		;TranslatedMark やがて豚が一际大きな鸣き声を上げると、ぶびゅるぶびゅるとねっとりとした精液が%ANAME(MASTER)%の中へと放たれた
+		PRINTFORMW 那恶心的感触让%ANAME(MASTER)%流着泪开始求饶、士兵们看着她这个姿态哈哈大笑
+		;TranslatedMark そのおぞましい感触に%ANAME(MASTER)%は泪ながらに许しを请うが、兵士达はその姿を见てゲラゲラと笑うばかりだった
+		PRINTFORMW 之后%ANAME(MASTER)%は被数不清得到猪一直交配着、身体里里外外都沾满了稠糊
+		;TranslatedMark その后も%ANAME(MASTER)%は数えきれないほどの豚に种付けされ、身体の中も外もドロドロにされてしまった
+	CASE 1
+		PRINTFORMW %ANAME(MASTER)%被带到了男囚的牢狱
+		;TranslatedMark %ANAME(MASTER)%は男囚用の牢狱に连れてこられた
+		PRINTFORML 监牢中有着大量的犯人。他们看到%ANAME(MASTER)%后　疯狂的叫喊着　女人！强奸！之类的
+		;TranslatedMark 牢の中には大量の囚人がいる。彼らは%ANAME(MASTER)%を见ると　女だ！犯させろ！　と狂气に近い叫びをあげる
+		PRINTFORMW 看起来明白了什么的%ANAME(MASTER)%哽咽的求饶、士兵们毫不在意的把%ANAME(MASTER)%扔进了监牢中
+		;TranslatedMark 何をされるか悟った%ANAME(MASTER)%は颜をひきつらせ许しを请うが、兵士达は无视して牢に%ANAME(MASTER)%を放り込んだ
+		PRINTFORML 昏暗的牢房中、害怕的%ANAME(MASTER)%、从周围的阴暗处感觉到了无数饥渇的视线
+		;TranslatedMark 牢狱の中は薄暗く、怯える%ANAME(MASTER)%は、周围の暗がりから注がれる无数の饥えた视线を感じた
+		PRINTFORMW 察觉到危机打算逃走的%ANAME(MASTER)%、被伸出的无数只手摁在了地板上、衣服被粗暴了撕开了
+		;TranslatedMark 危机を感じ逃れようとする%ANAME(MASTER)%に、无数の手が伸びてきて床に押さえつけると、その服を乱暴に剥ぎ取っていく
+		PRINTFORML 但是尖叫着抵抗的%ANAME(MASTER)%、被强壮的男人团团包围、全身都被随心所欲地玩弄着
+		;TranslatedMark 绝叫を上げて抵抗する%ANAME(MASTER)%だが、屈强な男たちに围まれてはなすすべもなく、全身を好き放题に弄られる
+		PRINTFORMW 之后身体格外健壮的男人在被压住的%ANAME(MASTER)%面前、露出了他凶恶的肉棒
+		;TranslatedMark やがて一际体躯の良い男が押さえつけられた%ANAME(MASTER)%の前に现れ、その凶恶なペニスを露わにした
+		PRINTFORMW %ANAME(MASTER)%用颤抖的声音说着请停下、但是这反而在男人的心中点燃了加虐之火
+		;TranslatedMark これ以上は止める样に震える声で说得する%ANAME(MASTER)%だったが、それがむしろ彼らの加虐心に火をつけてしまった
+		PRINTFORMW 男人们毫不留情的侵犯哭喊着的%ANAME(MASTER)%、被士兵回收时的%ANAME(MASTER)%已经变得破破烂烂的了
+		;TranslatedMark 男达は泣き唤く%ANAME(MASTER)%を容赦なく犯しつくし、兵士に回收される顷には%ANAME(MASTER)%はボロボロにされてしまっていた
+	CASE 2
+		PRINTFORMW %ANAME(MASTER)%被带入了监牢内的拷问间
+		;TranslatedMark %ANAME(MASTER)%は牢屋ではなく拷问部屋に连れてこられた
+		PRINTFORMW %ANAME(MASTER)%看到了大量被固定着的拷问器具、耳边传来了隔壁房间响起的悲鸣声
+		;TranslatedMark %ANAME(MASTER)%が拷问器具の数々に钉付けになっていると、邻の部屋から耳を覆いたくなる样な悲鸣が闻こえてきた
+		PRINTFORML 打算使用道具的士兵们笑着、把%ANAME(MASTER)%摆在了女性用器具的前面
+		;TranslatedMark 使ってみたかった道具があるんだと兵士达は笑い、いかにも女性用といった器具を%ANAME(MASTER)%の前に并べる
+		PRINTFORMW 一件一件的认真说明着使用方法、想象了会遭受什么样的对待的%ANAME(MASTER)%身体颤抖起来
+		;TranslatedMark 一つ一つ丁宁に使い方を说明され、何をされるのか想像してしまった%ANAME(MASTER)%はガクガクと身体を震わせる
+		PRINTFORML 看到她的动作的士兵们奸笑着、说着只要好好的奉仕我们的话就可以放过她
+		;TranslatedMark その姿に兵士达はニヤニヤと笑い、俺たちに奉仕するならやめてやってもいいぞと优しく嗫いた
+		PRINTFORMW 再次从隔壁房间传来的悲鸣声、摧毁了%ANAME(MASTER)%的抵抗心、靠了过去开始恭敬的奉仕
+		;TranslatedMark 再び邻の部屋から闻こえてきた悲鸣に、%ANAME(MASTER)%の抵抗心は折れてしまい、奉仕させてくださいとすがりついた
+		PRINTFORML 得意的士兵们露出的肉棒压向了%ANAME(MASTER)%、让%ANAME(MASTER)%跪着用口和手服务着
+		;TranslatedMark ニヤケる兵士达がペニスを露出し%ANAME(MASTER)%に押し付けると、%ANAME(MASTER)%はひざまづいて口と手を使いそれを扱き出した
+		PRINTFORMW %ANAME(MASTER)%拼命的奉仕着士兵么、在他们射精之后、发出下流的声音把射在手上和口中的精液全部喝光
+		;TranslatedMark %ANAME(MASTER)%は必死で兵士达に奉仕し、彼らが射精すると、两手と口で受け止め下品な音を立てながら饮み干していく
+		PRINTFORMW 被精液弄得黏黏糊糊的%ANAME(MASTER)%、并没有平息他们的欲火、之后继续使用着小穴和菊穴奉仕着士兵们
+		;TranslatedMark 精液でドロドロになった%ANAME(MASTER)%だが、それで彼らが收まるはずもなく、その后は雌穴と尻穴も使い兵士达に奉仕し续けた
+	CASE 3
+		PRINTFORMW %ANAME(MASTER)%被剥光之后、只带着项圈被牵着到处走
+		;TranslatedMark %ANAME(MASTER)%は裸に剥かれると、首轮とリードを付けた格好で连れ回された
+		PRINTFORMW  每次感受到其他士兵投来的混合着好奇和情欲的射线、不能遮盖身体的羞耻让她满脸通红
+		;TranslatedMark 他の兵士に出会うたびに好奇と欲情の混じった视线を投げられるが、身体を隐す事も许されず羞耻で颜を真っ赤にする
+		PRINTFORML 甚至、因为带着项圈被命令着要四肢着地的爬行
+		;TranslatedMark 更に、首轮をつけたのだからそれらしく四つん这いで步け　と命令される
+		PRINTFORML 对于瞪视的%ANAME(MASTER)%，士兵们用剑刺向她威胁，如果不想以逃跑的罪名被处刑就乖乖服从
+		;TranslatedMark 睨みつける%ANAME(MASTER)%に对し、兵士达は剣を突き付け、脱走の罪で处刑されたくなければ大人しく从うように胁す
+		PRINTFORMW %ANAME(MASTER)%说服自己这里只能乖乖地服从，用颤抖的身体匍匐在地上。
+		;TranslatedMark ここは大人しく从うしかないと自分に言い闻かせ、%ANAME(MASTER)%は震える身体で四つん这いになる
+		PRINTFORML 以这个打扮、在兵営内像狗一样爬行的姿态、屈辱和羞耻让%ANAME(MASTER)%头脑沸腾
+		;TranslatedMark その恰好のまま、犬の散步の样に兵舎内を练り步かされ、屈辱と羞耻で%ANAME(MASTER)%の头は沸腾しそうになる
+		PRINTFORMW 不经意间爱液从小穴流下　被士兵指出事实之后、瑟瑟发抖着用干巴巴的话语狡辩着
+		;TranslatedMark 气付かぬうちに雌穴から爱液が垂れだしており　そのことを兵に指摘されると、ブルブルと身体を震わせ弁明の言叶をぼそぼそと呟く
+		PRINTFORML 但是士兵们无视了%ANAME(MASTER)%的话、说着你想要的东西来了、把肉棒插进了%ANAME(MASTER)%的小穴之中
+		;TranslatedMark しかし兵士达は%ANAME(MASTER)%の言叶を无视して、お待ちかねの物だぞと、%ANAME(MASTER)%の雌穴にペニスをぶち込んだ
+		PRINTFORMW 超出想像的坚挺让%ANAME(MASTER)%的上半身弹起、发出了荒谬的喘息声
+		;TranslatedMark 想像以上に昂ぶっていた%ANAME(MASTER)%の身体はビクンと跳ね上がり、あられもない喘ぎ声をあげてしまった
+		PRINTFORMW 之后也反复的、像动物一样交尾被射入了浓厚的精液
+		;TranslatedMark その后も缲り返し、まるで动物の交尾の样な浓厚な种付けをされてしまった
+	CASE 4
+		PRINTFORMW 作为杀鸡儆猴，%ANAME(MASTER)%被绑在了示众台上
+		;TranslatedMark %ANAME(MASTER)%は见せしめとして、晒し台に拘束された
+		PRINTFORML 拼命挣扎着想要逃脱、但是头和双手无法从紧缚中解脱
+		;TranslatedMark 必死で拔け出そうともがくが、头を两手をがっちりと拘束されており拔け出せそうもない
+		PRINTFORMW 这个姿势对士兵们来说、就像是摇着屁股勾引着他们一样、发出了大声的嘲笑声
+		;TranslatedMark その姿に兵士达は、まるで自ら尻を振って诱っているようだと、嘲りの声を上げる
+		PRINTFORMW 之后其中一个士兵抓着%ANAME(MASTER)%的腰、用肉棒摩擦着被汗液湿润的小穴
+		;TranslatedMark やがて一人の兵士が%ANAME(MASTER)%の腰を掴み、汗で濡れだしている秘所にペニスを擦り付けてくる
+		PRINTFORML 拼命的说服对方放弃的%ANAME(MASTER)%、听见士兵发誓说已经原谅她了所以不打算侵犯她
+		;TranslatedMark 必死でやめる样に说得する%ANAME(MASTER)%に、兵士はもうこんなことはしないと誓うなら许してやると告げる
+		PRINTFORMW %ANAME(MASTER)%、听见发誓的那一瞬间被插入了！下半身传来了强烈的冲击
+		;TranslatedMark %ANAME(MASTER)%が、ここで犯されるよりはと誓いの言叶を言おうとした瞬间、ずん！と强烈な冲击が下半身に走った
+		PRINTFORML 像被电击一样的激烈冲击让%ANAME(MASTER)%高声悲鸣。瞬间瞪着眼不知道发生了什么
+		;TranslatedMark 电击が走ったような激しい冲击に%ANAME(MASTER)%が悲鸣を上げる。目がチカチカして一瞬何が起こったのかわからなかったが
+		PRINTFORMW 腔道内传来的感觉让她马上明白已经被插入了。士兵完全没有遵守对%ANAME(MASTER)%说的誓言的打算
+		;TranslatedMark 膣から传わりだした热ですぐに插入されたのだとわかった。兵士は%ANAME(MASTER)%との约束など守るつもりはなかったのだ
+		PRINTFORMW 士兵们一边嘲笑着因为屈辱而流泪的%ANAME(MASTER)%、一边狠狠地侵犯着%ANAME(MASTER)%
+		;TranslatedMark 屈辱で泪目になる%ANAME(MASTER)%を嘲笑いながら、兵士达は散々%ANAME(MASTER)%を犯しつくした
+ENDSELECT
+CALL FUCK_GANGBANG(MASTER, GET_SPERM_ID("士兵"), @"不知道是谁的士兵的\@ RAND:2 ? 肉棒 # 嘴唇\@", "不知道是谁的士兵")
+CALL FUCK_GANGBANG(MASTER, GET_SPERM_ID("士兵"), @"不知道是谁的士兵的\@ RAND:2 ? 肉棒 # 嘴唇\@", "不知道是谁的士兵")
+
+PRINTFORML
+PRINTFORMW %ANAME(MASTER)%被彻底地凌辱之后、重新被扔进了牢房
+;TranslatedMark %ANAME(MASTER)%は散々凌辱された后、牢屋に放り込まれた
+
+RETURN 0
+
+
+;-------------------------------------------------
+;解放カウンタに基づいて捕虏を解放する处理
+;-------------------------------------------------
+@RELEASE_PRISONERS()
+#DIM 特殊捕虏先
+VARSET LOCAL
+
+;主人公が捕虏で监禁日数が4日以上ときのみ发生
+IF CFLAG:MASTER:捕虏先 && CFLAG:MASTER:解放カウンタ >= 5 && RAND:100 < (CFLAG:MASTER:解放カウンタ - 5) * 15 + 15
+	CALL SINGLE_DRAWLINE
+	PRINTFORMW 士兵们打开了%ANAME(MASTER)%的牢房、对%ANAME(MASTER)%说道你可以出去了
+	;TranslatedMark 兵士たちが%ANAME(MASTER)%の牢を开け、%ANAME(MASTER)%に对して外に出るように言った
+	PRINTFORMW 看来%ANAME(MASTER)%好像被释放了…
+	;TranslatedMark どうやら%ANAME(MASTER)%は解放されることになったようだ…
+	PRINTL
+	IF CFLAG:MASTER:所属 == 0
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(MASTER)%变成了流浪之身
+		;TranslatedMark %ANAME(MASTER)%は放浪の身になりました
+		RESETCOLOR
+	ELSE
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(MASTER)%返回了君主身边
+		;TranslatedMark %ANAME(MASTER)%は君主の元へと戻りました
+		RESETCOLOR
+	ENDIF
+	CALL CAPTURE(MASTER, 0)
+ENDIF
+
+FOR LOCAL, 1, CHARANUM
+	特殊捕虏先 = IS_SP_COUNTRY(CFLAG:LOCAL:捕虏先)
+	;もしその国が何らかの理由で灭んでいるのにまだ捕らえられていたら、强制的に解放する
+	IF CFLAG:LOCAL:捕虏先 && !IS_COUNTRY(CFLAG:LOCAL:捕虏先)
+		IF !LOCAL:1
+			CALL SINGLE_DRAWLINE
+			LOCAL:1 = 1
+		ENDIF
+		SETCOLOR カラー_注意
+		IF IS_COUNTRY(CFLAG:LOCAL:所属)
+			PRINTFORML 俘虏后被释放的%ANAME(LOCAL)%、回到了%ANAME(GET_COUNTRY_BOSS(CFLAG:LOCAL:所属))%势力
+			;TranslatedMark 囚われていた%ANAME(LOCAL)%は解放され、%ANAME(GET_COUNTRY_BOSS(CFLAG:LOCAL:所属))%のところに戻りました
+		ELSE
+			PRINTFORML 俘虏后被释放的%ANAME(LOCAL)%、在外流浪
+			;TranslatedMark 囚われていた%ANAME(LOCAL)%は解放され、放浪しました
+			CFLAG:LOCAL:特殊状态 = 特殊状态_放浪
+		ENDIF
+		RESETCOLOR
+	;通常の解放处理
+	ELSEIF LOCAL != MASTER && CFLAG:LOCAL:捕虏先 && CFLAG:LOCAL:捕虏先 != CFLAG:MASTER:所属 && MIN((CFLAG:LOCAL:解放カウンタ - 5) * 5, 30) > RAND:100 && !特殊捕虏先
+		IF !LOCAL:1
+			CALL SINGLE_DRAWLINE
+			LOCAL:1 = 1
+		ENDIF
+		SETCOLOR カラー_注意
+		IF IS_COUNTRY(CFLAG:LOCAL:所属)
+			PRINTFORML 被%ANAME(GET_COUNTRY_BOSS(CFLAG:LOCAL:捕虏先))%俘虏的%ANAME(LOCAL)%\@ CFLAG:LOCAL:解放カウンタ >= 10 ? 好不容易才# \@被释放了、回到了%ANAME(GET_COUNTRY_BOSS(CFLAG:LOCAL:所属))%势力
+			;TranslatedMark %ANAME(GET_COUNTRY_BOSS(CFLAG:LOCAL:捕虏先))%に囚われていた%ANAME(LOCAL)%は\@ CFLAG:LOCAL:解放カウンタ >= 10 ? ようやく# \@解放され、%ANAME(GET_COUNTRY_BOSS(CFLAG:LOCAL:所属))%のところに戻りました
+		ELSE
+			PRINTFORML 被%ANAME(GET_COUNTRY_BOSS(CFLAG:LOCAL:捕虏先))%俘虏的%ANAME(LOCAL)%被释放后、流浪在外
+			;TranslatedMark %ANAME(GET_COUNTRY_BOSS(CFLAG:LOCAL:捕虏先))%に囚われていた%ANAME(LOCAL)%は解放され、放浪しました
+		ENDIF
+		RESETCOLOR
+		CALL CAPTURE(LOCAL:0, 0)
+	;たまに脱走する。特殊势力なら率高め
+	ELSEIF (LOCAL != MASTER && CFLAG:LOCAL:捕虏先 && CFLAG:LOCAL:捕虏先 != CFLAG:MASTER:所属 && 特殊捕虏先 * 12 + 3 > RAND:100)
+		IF !LOCAL:1
+			CALL SINGLE_DRAWLINE
+			LOCAL:1 = 1
+		ENDIF
+		IF CFLAG:LOCAL:捕虏先 != CFLAG:LOCAL:所属 && (!特殊捕虏先 || CFLAG:LOCAL:所属)
+			SETCOLOR カラー_注意
+			IF IS_COUNTRY(CFLAG:LOCAL:所属)
+				PRINTFORML 被%ANAME(GET_COUNTRY_BOSS(CFLAG:LOCAL:捕虏先))%俘虏的%ANAME(LOCAL)%逃走了、回到了%ANAME(GET_COUNTRY_BOSS(CFLAG:LOCAL:所属))%势力
+				;TranslatedMark %ANAME(GET_COUNTRY_BOSS(CFLAG:LOCAL:捕虏先))%に囚われていた%ANAME(LOCAL)%は脱走し、%ANAME(GET_COUNTRY_BOSS(CFLAG:LOCAL:所属))%のところに戻りました
+			ELSE
+				PRINTFORML 被%ANAME(GET_COUNTRY_BOSS(CFLAG:LOCAL:捕虏先))%俘虏的%ANAME(LOCAL)%逃走后、流浪在外
+				;TranslatedMark %ANAME(GET_COUNTRY_BOSS(CFLAG:LOCAL:捕虏先))%に囚われていた%ANAME(LOCAL)%は脱走し、放浪しました
+			ENDIF
+			RESETCOLOR
+			CALL CAPTURE(LOCAL:0, 0)
+		ENDIF
+	ENDIF
+NEXT
+CALL KILL_EMPTY_LINE()
+

@@ -1,0 +1,226 @@
+﻿;-------------------------------------------------
+;降伏劝告を行う
+;-------------------------------------------------
+@DIPLOMACY_SURRENDER(ARG:0)
+DIPLOMACY_DIPLOMAT = ARG:0
+LOCAL:4 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+LOCAL:5 = GET_COUNTRY_BOSS(ARG:0)
+;势力同士の邻接关系マップを作成
+CALL TMP_CREATE_COUNTRY_NEIBORING_MAP
+CALL TMP_CREATE_SUM_ECONOMY_MAP
+CALL TMP_CREATE_SUM_SOLDIER_MAP
+CALL TMP_CREATE_POLITICS_POWER_MAP
+
+IF !TMP_COUNTRY_IS_NEIBORING:(ARG:0):(CFLAG:MASTER:所属)
+	PRINTW 无法对不相邻的势力进行降伏劝告
+	;TranslatedMark 邻接していない势力に降伏劝告を行うことはできません
+	RETURN 0
+ENDIF
+
+IF IS_SP_COUNTRY(ARG:0)
+	PRINTFORMW 劝告被直接拒绝了
+	;TranslatedMark 劝告を突っぱねてきました
+	RETURN 0
+ENDIF
+
+PRINTFORMW %ANAME(MASTER)%劝告%ANAME(LOCAL:5)%直接投降
+;TranslatedMark %ANAME(MASTER)%は%ANAME(LOCAL:5)%に对して降伏するように谕した
+PRINTFORMW ………………
+PRINTFORMW ……
+
+
+;要求受け入れ判定(要求类型=2,劝降判定键210)
+IF DIPLOMACY_REQUEST_CHECK(CFLAG:MASTER:所属, ARG:0, 350, 0, 2)
+	SETCOLOR カラー_注意
+	PRINTFORMW %ANAME(LOCAL:5)%接受了我国的劝降
+	;TranslatedMark %ANAME(LOCAL:5)%は我が国の劝告を受け入れ降伏しました
+	RESETCOLOR
+
+	;跳转信仰事件
+	TRYCALL SHOP_LIFE_USERSHOP68_SURRENDER(ARG:0)
+
+	;(从属国パッチ)对象势力が从属国を所有している场合、自势力の植民地に变更
+	IF COUNTRY_Protectorate:(ARG:0) == 1
+		CALL INIT_Protectorate_Asset_Purchase(ARG:0, CFLAG:MASTER:所属)
+	ENDIF
+
+	;兵数の移动
+	CALL CLEAR_ALL_UNIT(ARG:0)
+	COUNTRY_SOLDIER:(CFLAG:MASTER:所属) += COUNTRY_SOLDIER:(ARG:0)
+	COUNTRY_SOLDIER:(ARG:0) = 0
+
+	;领地の接收
+	PRINTL
+	SETCOLOR カラー_注意
+	PRINTFORML %ANAME(LOCAL:5)%所占领的都市并入了我国的领土
+	;TranslatedMark %ANAME(LOCAL:5)%の所领だった都市は我が国の领土となりました
+	RESETCOLOR
+	FOR LOCAL:0, 0, MAX_CITY
+		IF CITY_OWNER:(LOCAL:0) == ARG:0
+			IF 城市实体_收口开关 == 1
+				CALL CITY_TRANSFER(LOCAL:0, CFLAG:MASTER:所属, 城市实体方式_统一)
+			ELSE
+				CITY_OWNER:(LOCAL:0) = CFLAG:MASTER:所属
+			ENDIF
+			PRINTFORML %GET_CITYNAME(LOCAL:0)%处在了我国的支配之下
+			;TranslatedMark %GET_CITYNAME(LOCAL:0)%を我が国の支配下に置きました
+		ENDIF
+	NEXT
+	WAIT
+
+	PRINTL
+	PRINTFORMW %ANAME(LOCAL:5)%军的士兵加入了我国的兵力
+	;TranslatedMark %ANAME(LOCAL:5)%军の兵士が我が国の兵力として加わりました
+
+	;自动で登用
+	IF CONFIG:303 == 0
+		;士官の组み込み
+		PRINTL
+		SETCOLOR カラー_注意
+		PRINTFORML %ANAME(LOCAL:5)%的下属士官被编入了我国
+		;TranslatedMark %ANAME(LOCAL:5)%に仕えていた士官は我が国の士官として组み込まれました
+		RESETCOLOR
+		FOR LOCAL:0, 0, CHARANUM
+			IF CFLAG:(LOCAL:0):所属 == ARG:0
+				IF !CFLAG:(LOCAL:0):捕虏先 || CFLAG:(LOCAL:0):捕虏先 == CFLAG:MASTER:所属
+					CALL CHANGE_COUNTRY(LOCAL:0, CFLAG:MASTER:所属, 1)
+					PRINTFORML 登用了%ANAME(LOCAL:0)%
+					;TranslatedMark %ANAME(LOCAL:0)%を登用しました
+				ELSE
+					CALL CHANGE_COUNTRY(LOCAL:0, CFLAG:MASTER:所属)
+					SETCOLOR カラー_シアン
+					PRINTFORML 囚禁了%ANAME(LOCAL:0)%的%ANAME(GET_COUNTRY_BOSS(CFLAG:(LOCAL:0):捕虏先))%
+					;TranslatedMark %ANAME(LOCAL:0)%は%ANAME(GET_COUNTRY_BOSS(CFLAG:(LOCAL:0):捕虏先))%に囚われています
+					RESETCOLOR
+				ENDIF
+			ENDIF
+		NEXT
+		WAIT
+
+	;自动で投狱
+	ELSEIF CONFIG:303 == 1
+		;士官の组み込み
+		PRINTL
+		SETCOLOR カラー_注意
+		PRINTFORML %ANAME(LOCAL:5)%的下属士官被投入了大牢
+		;TranslatedMark %ANAME(LOCAL:5)%に仕えていた士官を投狱しました
+		RESETCOLOR
+		FOR LOCAL:0, 0, CHARANUM
+			IF CFLAG:(LOCAL:0):所属 == ARG:0
+				IF !CFLAG:(LOCAL:0):捕虏先 || CFLAG:(LOCAL:0):捕虏先 == CFLAG:MASTER:所属
+					CALL CHANGE_COUNTRY(LOCAL:0, 0, 1)
+					CALL CAPTURE(LOCAL:0, CFLAG:MASTER:所属)
+					PRINTFORML %ANAME(LOCAL:0)%被投入了大牢
+					;TranslatedMark %ANAME(LOCAL:0)%を投狱しました
+				ELSE
+					CALL CHANGE_COUNTRY(LOCAL:0, CFLAG:MASTER:所属)
+					SETCOLOR カラー_シアン
+					PRINTFORML 囚禁了%ANAME(LOCAL:0)%的%ANAME(GET_COUNTRY_BOSS(CFLAG:(LOCAL:0):捕虏先))%
+					;TranslatedMark %ANAME(LOCAL:0)%は%ANAME(GET_COUNTRY_BOSS(CFLAG:(LOCAL:0):捕虏先))%に囚われています
+					RESETCOLOR
+				ENDIF
+			ENDIF
+		NEXT
+		WAIT
+
+	;手动で选择
+	ELSE
+		CALL DIPLOMACY_SURRENDER_SET_TREATMENT(ARG:0)
+	ENDIF
+
+	;ARG:0势力の捕虏となっていたキャラの处理
+	;ARG:0势力が捕虏持ってるか
+	IF CMATCH(CFLAG:捕虏先, ARG:0)
+		PRINTL
+		PRINTFORMW 发现了被%ANAME(LOCAL:5)%囚禁的俘虏
+		;TranslatedMark %ANAME(LOCAL:5)%に囚われていた捕虏を见つけました
+		LOCAL:2 = 0
+		FOR LOCAL:0, 0, CHARANUM
+			IF CFLAG:(LOCAL:0):捕虏先 == ARG:0
+				;自阵営の士官なら、そのまま元に戻る
+				IF CFLAG:(LOCAL:0):所属 == CFLAG:MASTER:所属
+					CALL CAPTURE(LOCAL:0, 0)
+					SETCOLOR カラー_注意
+					PRINTFORML 被%ANAME(LOCAL:5)%势力俘虏的%ANAME(LOCAL:0)%、复归了我国
+					;TranslatedMark %ANAME(LOCAL:5)%势力に囚えられていた%ANAME(LOCAL:0)%は、我が国に复归した
+					RESETCOLOR
+					LOCAL:2 = 1
+				ENDIF
+			ENDIF
+		NEXT
+		IF LOCAL:2
+			WAIT
+		ENDIF
+		FOR LOCAL:0, 0, CHARANUM
+			IF CFLAG:(LOCAL:0):捕虏先 == ARG:0
+				;第三势力の士官なら、TREAT_PRISONERで扱いを决定
+				CALL TREAT_PRISONER(LOCAL:0, ARG:0, CFLAG:MASTER:所属)
+			ENDIF
+		NEXT
+	ENDIF
+
+	;旧势力の后始末
+	CALL COUNTRY_DESTROY(ARG:0, 0)
+
+	;外交补正の加算处理
+	DIPLOMACY_HATE:(CFLAG:MASTER:所属) += 5
+ELSE
+	PRINTFORMW 很遗憾、%ANAME(LOCAL:5)%没有回应我国的劝降要求…
+	;TranslatedMark 残念ながら、%ANAME(LOCAL:5)%は我が国の降伏劝告に应じませんでした…
+	;外交补正の加算处理（他国の警戒が上がったと考えていただければ）
+	DIPLOMACY_HATE:(CFLAG:MASTER:所属) += 1
+ENDIF
+
+RETURN 1
+
+;-------------------------------------------------
+;降伏した势力の士官の处遇を个别に设定 ARG:0=降伏した势力
+;-------------------------------------------------
+@DIPLOMACY_SURRENDER_SET_TREATMENT(ARG:0)
+;キャラの扱い设定用变数
+#DIM COMMANDER_NUM
+
+;●士官の人数+捕虏の人数をカウント
+COMMANDER_NUM = GET_COMMANDER_NUM(ARG:0)
+
+;士官が一人もいなければ戻る
+IF COMMANDER_NUM == 0
+	;DEBUGPRINTFORML {ARG:0}番号の%ANAME(GET_COUNTRY_BOSS(ARG:0))%势力に士官が谁もいませんでした
+	RETURN
+ENDIF
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 请从%ANAME(GET_COUNTRY_BOSS(ARG:0))%下属的士官们、选择要登用的角色
+;TranslatedMark %ANAME(GET_COUNTRY_BOSS(ARG:0))%に仕えていた士官のうち、登用するものを选择してください
+CALL SINGLE_DRAWLINE
+
+CALL SELECT_CHARA_LIST_MULTI_ONLY_LOGIC_SLG(-1, "SURRENDER_SET_TREATMENT", "SURRENDER_SET_TREATMENT")
+
+FOR LOCAL, 0, SELECTED_CHARA_NUM
+	LOCAL:1 = SELECTED_CHARA:(LOCAL)
+	CALL CHANGE_COUNTRY(LOCAL:1, CFLAG:MASTER:所属)
+	PRINTFORML 登用了%ANAME(LOCAL:1)%
+	;TranslatedMark %ANAME(LOCAL:1)%を登用しました
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 请从%ANAME(GET_COUNTRY_BOSS(ARG:0))%下属的士官们、选择要投入大牢的角色
+;TranslatedMark %ANAME(GET_COUNTRY_BOSS(ARG:0))%に仕えていた士官のうち、投狱するものを选择してください
+CALL SINGLE_DRAWLINE
+
+CALL SELECT_CHARA_LIST_MULTI_ONLY_LOGIC_SLG(-1, "SURRENDER_SET_TREATMENT", "SURRENDER_SET_TREATMENT")
+
+FOR LOCAL, 0, SELECTED_CHARA_NUM
+	LOCAL:1 = SELECTED_CHARA:(LOCAL)
+	CALL CAPTURE(LOCAL:1, CFLAG:MASTER:所属)
+	PRINTFORML 把%ANAME(LOCAL:1)%投入了大牢
+	;TranslatedMark %ANAME(LOCAL:1)%を投狱しました
+NEXT
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_SURRENDER_SET_TREATMENT(对象)
+#DIM 对象
+RETURN CFLAG:对象:所属 == DIPLOMACY_DIPLOMAT && !IS_SP_CHARA(对象)
+
+@SELECT_CHARA_LIST_SELECT_LOGIC_SURRENDER_SET_TREATMENT(对象)
+#DIM 对象
+RETURN CFLAG:对象:捕虏先 == 0 || CFLAG:对象:捕虏先 == CFLAG:MASTER:所属

@@ -1,0 +1,87 @@
+﻿@KOJO_DAILY_K9_LOYALTY_FROM_SAKUYA_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K9_LOYALTY_FROM_SAKUYA_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K9_LOYALTY_FROM_SAKUYA_DECISION(对象)
+#DIM 对象
+#DIM レミリア
+レミリア = NAME_TO_CHARA("レミリア")
+
+SIF !(CHECK_KOJO_DAILY_HAPPEN(レミリア, 1, 0))
+	RETURN 0
+
+SIF IS_SLAVE(对象) || IS_LOVER(对象) || TALENT:对象:合意
+	RETURN 0
+
+;一回きり
+SIF KDVAR:对象:咲夜_主の主は
+	RETURN 0
+
+;レミリアがIS_SLAVEでないとだめ
+SIF !IS_SLAVE(レミリア)
+	RETURN 0
+
+;红魔馆メンバーはだめ
+SIF GROUPMATCH(CSTR:MASTER:99, "レミリア", "パチュリー", "美铃", "小恶魔", "フランドール")
+	RETURN 0
+
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K9_LOYALTY_FROM_SAKUYA_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K9_LOYALTY_FROM_SAKUYA(对象)
+#DIM 对象
+#DIM レミリア
+レミリア = NAME_TO_CHARA("レミリア")
+
+;面识を得る
+CFLAG:对象:面识 = 1
+
+
+PRINTFORMW 「对不起。 主人，您有时间吗？」
+PRINTFORML 一副恭敬的样子、%ANAME(对象)%来到了房间
+PRINTFORML 当询问你的主人是什么事时、%ANAME(对象)%开始向殷勤谈话
+PRINTFORMW 「我的主人、蕾米莉亚斯卡雷特、发誓要忠于你」
+PRINTFORMW 「主人的主人，也是主人。所以我向%ANAME(MASTER)%先生也发誓忠诚」
+PRINTFORMW 「无论什么请命令。战斗、或者希望闲谈解闷、我会做到完美无缺」
+PRINTFORMW 「以上、如果需要夜晚的消遣，无论是什么时候都请叫我」
+PRINTFORML 只是说了一句话，也许是停止了时间，%ANAME(对象)%消失了
+PRINTFORML 这是个难得的申请，让我们有效利用它吧……
+CALL COLOR_PRINTW(@"%ANAME(对象)%发誓效忠了", カラー_注意)
+CALL COLOR_PRINTW(@"取得了%ANAME(对象)%的合意", カラー_注意)
+
+CFLAG:对象:从属度 = MAX(CFLAG:对象:从属度 + 1500, 1500)
+CFLAG:对象:依存度 = MAX(CFLAG:对象:依存度 + 300, 300)
+TALENT:对象:合意 = 1
+TALENT:对象:チョロイン = 1
+TALENT:对象:服从 = 1
+KDVAR:对象:咲夜_主の主は = 1
+
+RETURN 1
+

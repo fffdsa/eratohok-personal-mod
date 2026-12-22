@@ -1,0 +1,52 @@
+﻿;-------------------------------------------------
+;实验任务 SCENARIO（剧情）：剧本门控演示
+;门控：SCENARIOID == "33"；调试强制开关可绕过
+;-------------------------------------------------
+
+;出现条件：剧本门控
+@MISSION_TEST_SCENARIO_CONDITION(槽位)
+#DIM 槽位
+IF MISSION_DEBUG_GATE_FORCE || SCENARIOID == "33"
+	RETURN 1
+ENDIF
+RETURN 0
+
+;进度上限（T-02 样板：有本钩子才显示 x/y）
+@MISSION_TEST_SCENARIO_PROGRESS_MAX(槽位)
+#DIM 槽位
+RETURN 3
+
+;决策（T-03 样板：子菜单推进进度，满格自动转可领）
+@MISSION_TEST_SCENARIO_DECISION(槽位)
+#DIM 槽位
+#DIM 上限
+
+上限 = 3
+PRINTFORML 当前进度 {MISSION_PROGRESS:(ミッション_剧情):(槽位)}/{上限}
+PRINTL [1] 推进一次进度（+1）
+PRINTL [2] 直接完成
+PRINTL [9] 取消
+INPUT
+IF RESULT == 1
+	SIF MISSION_PROGRESS:(ミッション_剧情):(槽位) < 上限
+		MISSION_PROGRESS:(ミッション_剧情):(槽位) += 1
+	IF MISSION_PROGRESS:(ミッション_剧情):(槽位) >= 上限
+		MISSION_STATE:(ミッション_剧情):(槽位) = 3
+		PRINTL 已达成，可以领取报酬了
+	ELSE
+		MISSION_STATE:(ミッション_剧情):(槽位) = 2
+		PRINTL 进度推进，任务进行中
+	ENDIF
+ELSEIF RESULT == 2
+	MISSION_STATE:(ミッション_剧情):(槽位) = 3
+	PRINTL 任务完成！可以在详情里领取报酬了
+ENDIF
+RETURN 0
+
+;领奖
+@MISSION_TEST_SCENARIO_REWARD(槽位)
+#DIM 槽位
+CALL ADD_MONEY(2000, 1)
+PRINTFORML 获得金钱 2000
+RETURN 0
+;条件/报酬文本

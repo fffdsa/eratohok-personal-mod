@@ -1,0 +1,626 @@
+﻿;-------------------------------------------------
+;【临时】经验改动 · 实执行体检页
+;
+;  和「经验入口体检(临时)」的分工：
+;    经验入口体检页 = 【算术断言】比相等、比上限、比表值（改的是"期望值文案"）
+;    本页 = 【实执行】直接调用生产代码本身：建筑回合末 / 特训店 / 升级结算 /
+;           老档迁移循环体 / 四则入口 / 口上那三处的新调用 —— 看跑起来有没有问题。
+;
+;  ■ 为什么非要有这一页
+;    静态校验只核对各调用点的【实参文本】，
+;    抓不到"函数体内部的语义被改坏"。下面两条是必须永久守住的回归点：
+;      X1  @ADD_EXP_SLG 的 `EXP:.. += 点数` 不能写成赋值
+;             -> 每次给量都把之前攒的经验顶掉（存量 1000 再给 250 只剩 250）。
+;      X4  @TRAIN_AUTO_ABLUP 的扣减不能只走 @SUB_EXP_SLG（只认九项）
+;             -> 情色系（能力 0-5/12/13/20-35）经验扣不掉；经验不减则 WHILE
+;                条件恒真，那些能力会一路升到 9999。
+;    以后动框架先看这两行。
+;
+;  入口：DEBUG 菜单 →「数据操作」→ 5[杂项测试] → 23[经验改动 实执行(临时)]
+;
+;  【怎么删】只有三处，互不牵连：
+;    1) 删掉本文件            ERB\DEBUGMENU\DEBUG_EXP_EXEC_TEST.ERB
+;    2) 删掉 DEBUG_MENU_INTEGRATE.ERB 的 @DEBUG_MISC_TEST_MENU 里的显示行一行
+;         PRINTL [23]经验改动 实执行(临时)
+;    3) 删掉同函数分派链里 RESULT == 23 的整段
+;       （ELSEIF、它上面那行注释、REDRAW NOWREDRAW、CALL、RETURN 0）
+;  删完即干净（本页不参与任何游戏逻辑）。
+;
+;  安全性：目标固定 MASTER。开头把它的 ABL[0..99] 与 EXP[0..99] 整表快照
+;          （含全部情色系），外加 成长型 与 能力固定フラグ；结尾逐项还原，
+;          所以存档不会被动过。所有给经验都用 结算静默=1，尽量不刷屏。
+;-------------------------------------------------
+@DEBUG_EXP_EXEC_TEST
+#DIM 对象
+#DIM 失败
+#DIM 下标
+#DIM 索引
+#DIM 前值
+#DIM 后值
+#DIM 期望
+#DIM 给量
+#DIM 需求
+#DIM 档
+#DIM 升了
+#DIM 余
+#DIM 实得
+#DIM 期望基础
+#DIM 期望实得
+#DIM 上限点
+;X5 建筑总加算改造后新增
+#DIM 序号武斗
+#DIM 序号妖术
+#DIM 大学百分比
+#DIM 社保百分比
+#DIM 寺子百分比
+#DIM 神学百分比
+#DIM 合计
+#DIM 原成长型
+#DIM 原固定
+#DIM 快照ABL全, 100
+#DIM 快照EXP全, 100
+
+失败 = 0
+对象 = MASTER
+原成长型 = TALENT:(对象):成长型
+原固定 = CFLAG:(对象):能力固定フラグ
+FOR 下标, 0, 100
+	快照ABL全:下标 = ABL:(对象):(下标)
+	快照EXP全:下标 = EXP:(对象):(下标)
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTFORML ★经验改动 · 实执行体检（临时页）
+PRINTFORML 对象：%ANAME(对象)%
+PRINTFORML 常数：特训给量下限={特训给量_下限}点　七维上限={SLG能力_上限}　野心上限={野心_上限}　特训基础值合计上限={特训基础值_合计上限}（级当量）
+CALL SINGLE_DRAWLINE
+
+;=================================================
+;X1 累加语义（回归1 的回归测试）
+;  入口现在乘 成长型×成长系数,所以期望值 =
+;  存量 + @CALC_GAIN_THIS_TIME(基础值)。用同一个纯函数复算,免得期望值写错。
+;=================================================
+PRINTFORML 【X1】入口是「加」还是「设值」（基础值 × 乘区）
+CFLAG:(对象):能力固定フラグ = 1
+索引 = GETNUM(ABL, "武斗")
+ABL:(对象):武斗 = 0
+CALL SET_EXP_SLG(对象, 索引, 1000)
+期望 = 1000 + CALC_GAIN_THIS_TIME(对象, 索引, 250)
+CALL ADD_EXP_SLG(对象, 索引, 250, 0, 1)
+后值 = READ_EXP_SLG(对象, 索引)
+IF 后值 != 期望
+	失败 ++
+	PRINTFORML  ✗ 存量 1000 再给基础 250 → {后值}，应为 {期望}（= 1000+250×乘区）
+ELSE
+	PRINTFORML  ○ 存量 1000 + 基础 250×乘区 → {后值}（累加正确）
+ENDIF
+期望 = 后值 + CALC_GAIN_THIS_TIME(对象, 索引, 100)
+CALL ADD_EXP_SLG(对象, 索引, 100, 0, 1)
+后值 = READ_EXP_SLG(对象, 索引)
+IF 后值 != 期望
+	失败 ++
+	PRINTFORML  ✗ 再给基础 100 → {后值}，应为 {期望}
+ELSE
+	PRINTFORML  ○ 再给基础 100 → {后值}
+ENDIF
+CFLAG:(对象):能力固定フラグ = 原固定
+
+;=================================================
+;X2 四则入口（减 / 乘除 / 置 / 读）
+;=================================================
+PRINTFORML 【X2】四则入口
+索引 = GETNUM(ABL, "防卫")
+CALL SET_EXP_SLG(对象, 索引, 1000)
+CALL SUB_EXP_SLG(对象, 索引, 400)
+后值 = READ_EXP_SLG(对象, 索引)
+IF 后值 != 600
+	失败 ++
+	PRINTFORML  ✗ 减：1000 − 400 → {后值}，应为 600
+ELSE
+	PRINTFORML  ○ 减：1000 − 400 → {后值}
+ENDIF
+CALL SUB_EXP_SLG(对象, 索引, 9999)
+后值 = READ_EXP_SLG(对象, 索引)
+IF 后值 != 0
+	失败 ++
+	PRINTFORML  ✗ 减穿下限：扣 9999 → {后值}，应为 0（下限 0 保护）
+ELSE
+	PRINTFORML  ○ 减穿下限：扣 9999 → {后值}（扣不穿）
+ENDIF
+CALL SET_EXP_SLG(对象, 索引, 1000)
+CALL MUL_EXP_SLG(对象, 索引, 3)
+后值 = READ_EXP_SLG(对象, 索引)
+IF 后值 != 3000
+	失败 ++
+	PRINTFORML  ✗ 乘：1000 × 3 → {后值}，应为 3000
+ELSE
+	PRINTFORML  ○ 乘：1000 × 3 → {后值}
+ENDIF
+CALL MUL_EXP_SLG(对象, 索引, 1, 4)
+后值 = READ_EXP_SLG(对象, 索引)
+IF 后值 != 750
+	失败 ++
+	PRINTFORML  ✗ 除：3000 ÷ 4 → {后值}，应为 750
+ELSE
+	PRINTFORML  ○ 除：3000 ÷ 4 → {后值}
+ENDIF
+CALL SET_EXP_SLG(对象, 索引, 777)
+后值 = READ_EXP_SLG(对象, 索引)
+IF 后值 != 777
+	失败 ++
+	PRINTFORML  ✗ 置：得到 {后值}，应为 777
+ELSE
+	PRINTFORML  ○ 置：777
+ENDIF
+CALL SET_EXP_SLG(对象, 索引, -5)
+后值 = READ_EXP_SLG(对象, 索引)
+IF 后值 != 0
+	失败 ++
+	PRINTFORML  ✗ 置负数 → {后值}，应被 MAX(…,0) 夹成 0
+ELSE
+	PRINTFORML  ○ 置负数 → {后值}（夹到 0）
+ENDIF
+;表外（情色系）必须一律拒绝，且不许动数据
+索引 = GETNUM(ABL, "Ｃ感")
+前值 = EXP:(对象):(GET_EXP(索引))
+IF READ_EXP_SLG(对象, 索引) != -1
+	失败 ++
+	PRINTFORML  ✗ 读情色系 → {READ_EXP_SLG(对象, 索引)}，应为 -1
+ELSE
+	PRINTFORML  ○ 读情色系 → -1（表外拒绝）
+ENDIF
+CALL MUL_EXP_SLG(对象, 索引, 10)
+IF RESULT != -1
+	失败 ++
+	PRINTFORML  ✗ 乘除作用于情色系 → {RESULT}，应为 -1
+ENDIF
+CALL SET_EXP_SLG(对象, 索引, 0)
+IF RESULT != -1
+	失败 ++
+	PRINTFORML  ✗ 置作用于情色系 → {RESULT}，应为 -1
+ENDIF
+IF EXP:(对象):(GET_EXP(索引)) != 前值
+	失败 ++
+	PRINTFORML  ✗ 表外写入口动了数据（{前值} → {EXP:(对象):(GET_EXP(索引))}）
+ELSE
+	PRINTFORML  ○ 三个写入口对情色系全部拒绝且未动数据
+ENDIF
+
+;=================================================
+;X3 九项升级结算全链（给量 → 需求 → 结算 → 扣减）
+;=================================================
+PRINTFORML 【X3】九项升级结算全链（基础值 × 乘区）
+CFLAG:(对象):能力固定フラグ = 0
+索引 = GETNUM(ABL, "武斗")
+ABL:(对象):武斗 = 0
+CALL SET_EXP_SLG(对象, 索引, 0)
+需求 = EXP_NEED(对象, 索引)
+实得 = CALC_GAIN_THIS_TIME(对象, 索引, 需求)
+CALL ADD_EXP_SLG(对象, 索引, 需求, 0, 1)
+升了 = ABL:(对象):武斗
+余 = READ_EXP_SLG(对象, 索引)
+PRINTFORML  基础「恰好一级的需求」{需求} 点 → 乘区后实得 {实得} 点 → Lv{升了}，余 {余} 点
+IF 升了 < 1
+	失败 ++
+	PRINTFORML  ✗ 一级都没升（基础 1 级 × 乘区 应 ≥ 1 级）
+ELSE
+	PRINTFORML  ○ 结算发生：Lv0 → Lv{升了}（基础 1 级 × 乘区 %FMT_两位小数(GROWTYPE_MULT_万分(对象,"武斗"))%）
+ENDIF
+IF 余 >= 需求
+	失败 ++
+	PRINTFORML  ✗ 升级后经验没被扣（余 {余} ≥ 需求 {需求}）→ 扣减失效
+ELSE
+	PRINTFORML  ○ 升级扣减正常（余 {余} < 需求 {需求}）
+ENDIF
+
+;=================================================
+;X4 情色系结算（回归2 的回归测试）
+;  情色系的经验/等级不走框架，但"结算"是共用的 TRAIN_AUTO_ABLUP。
+;  若它的扣减对非九项失效，这里会看到等级直冲 9999、经验却一点没少。
+;=================================================
+PRINTFORML 【X4】情色系结算（扣减必须也覆盖非九项）
+索引 = GETNUM(ABL, "Ｃ感")
+ABL:(对象):Ｃ感 = 0
+EXP:(对象):(GET_EXP(索引)) = 500
+前值 = EXP:(对象):(GET_EXP(索引))
+CALL TRAIN_AUTO_ABLUP(对象, 1)
+后值 = EXP:(对象):(GET_EXP(索引))
+升了 = ABL:(对象):Ｃ感
+PRINTFORML  Ｃ感：Lv0 → Lv{升了}；经验 {前值} → {后值}
+IF 升了 >= 9999
+	失败 ++
+	PRINTFORML  ✗ 情色系等级冲到 {升了} —— 经验扣不掉（扣减对非九项返回 0）
+ELSEIF 后值 >= 前值
+	失败 ++
+	PRINTFORML  ✗ 情色系经验没被消耗（{前值} → {后值}）
+ELSE
+	PRINTFORML  ○ 情色系结算正常：经验被消耗、等级未失控
+ENDIF
+
+;=================================================
+;X5 建筑回合末（百分比计算 + 总加算落盘）
+;  ★建筑已改成【两段式】:
+;     1) @BUILDING_PERCENT_xx(序号, 角色) 只算百分比(100 = 该角色【实际需求】的 1 级当量),
+;        0 = 这栋楼不管这个属性 / 该属性到了这栋楼的上限
+;     2) 主循环把四座楼的百分比【按属性合并】后,每个属性只 CALL 一次 @BUILDING_GAIN_EXP
+;     -> 合计额只被「档」夹一次(旧写法是每座楼各自夹一次,最多 4 档,这就是"叠得太严重")
+;  百分比口径(序号 = EDU_ABL_NAME 的表:0武斗 1防卫 2知略 3政治 4妖术 5歌唱 6料理):
+;    大学园区  : 武/防/知          <B(70)→100   <A(80)→50    ≥A→0
+;    社会保障部: 六维(除妖术)      <D(50)→500   ≥D→0
+;    寺子屋    : 知/政             <B(70)→300   ≥B→0
+;    神学院    : 六维(除妖术)      <D(50)→500   <A(80)→300   ≥A→0
+;  ★本段同时是「返回值契约」的回归测试:@BUILDING_GAIN_EXP 必须 RETURN 实得点数
+;    (CALL 之后读 RESULT)。没有 RETURN 时会打印出
+;    「给量 0 点 → Lv0 → Lv57」这种自相矛盾的假红。
+;=================================================
+PRINTFORML 【X5】建筑回合末（百分比计算 + 总加算落盘）
+索引 = GETNUM(ABL, "武斗")
+序号武斗 = EDU_ABL_INDEX("武斗")
+序号妖术 = EDU_ABL_INDEX("妖术")
+;先重置到 Lv0 再读需求:下面几次测试都在 Lv0 跑,否则读到上一节留下的等级
+ABL:(对象):武斗 = 0
+需求 = EXP_NEED(对象, 索引)
+档 = SPECIAL_TRAIN_CAP_STEP(0)
+上限点 = 需求 * 档
+PRINTFORML  Lv0：实际需求 {需求} 点/级　档 {档}　→ 一次最多 {上限点} 点（= {档} 级）
+
+;-- 1) 百分比:四座楼在 Lv0 各给多少,以及「不管这个属性」必须给 0
+大学百分比 = BUILDING_PERCENT_大学园区(序号武斗, 对象)
+社保百分比 = BUILDING_PERCENT_社会保障部(序号武斗, 对象)
+寺子百分比 = BUILDING_PERCENT_寺子屋(序号武斗, 对象)
+神学百分比 = BUILDING_PERCENT_神学院(序号武斗, 对象)
+PRINTFORML  百分比(Lv0 武斗)：大学 {大学百分比} / 社保 {社保百分比} / 寺子屋 {寺子百分比} / 神学院 {神学百分比}
+IF 大学百分比 != 100 || 社保百分比 != 500 || 神学百分比 != 500
+	失败 ++
+	PRINTFORML  ✗ Lv0 武斗 的百分比应为 大学 100 / 社保 500 / 神学院 500
+ENDIF
+IF 寺子百分比 != 0
+	失败 ++
+	PRINTFORML  ✗ 寺子屋不管武斗,应返回 0,实得 {寺子百分比}
+ENDIF
+IF BUILDING_PERCENT_大学园区(序号妖术, 对象) != 0 || BUILDING_PERCENT_神学院(序号妖术, 对象) != 0
+	失败 ++
+	PRINTFORML  ✗ 四座楼都不管妖术,应一律返回 0
+ENDIF
+
+;-- 2) 总加算:百分比先相加,再算给量(不再是各楼各算一次)
+合计 = 大学百分比 + 社保百分比 + 神学百分比
+期望基础 = CALC_EXP_BY_NEED(对象, 索引, 合计)
+期望实得 = CALC_GAIN_THIS_TIME(对象, 索引, 期望基础, 档)
+ABL:(对象):武斗 = 0
+CALL BUILDING_GAIN_EXP(对象, 索引, 期望基础)
+给量 = RESULT
+升了 = ABL:(对象):武斗
+PRINTFORML  总加算(合计 {合计}％)：基础 {期望基础} → 实得 {给量} 点 → Lv0 → Lv{升了}
+IF 给量 != 期望实得
+	失败 ++
+	PRINTFORML  ✗ 返回值契约：给量 {给量} ≠ 乘区+夹档算出的 {期望实得}（是不是漏了 RETURN？）
+ENDIF
+IF 升了 < 1
+	失败 ++
+	PRINTFORML  ✗ 合计 {合计}％ 连 1 级都没升
+ENDIF
+IF 升了 > 档
+	失败 ++
+	PRINTFORML  ✗ 升了 {升了} 级 > 档 {档}（档没夹住）
+ENDIF
+
+;-- 3) 档夹取:把给量抬到远超档的水平,必须被夹到「需求 × 档」
+ABL:(对象):武斗 = 0
+CALL BUILDING_GAIN_EXP(对象, 索引, CALC_EXP_BY_NEED(对象, 索引, 3000))
+给量 = RESULT
+升了 = ABL:(对象):武斗
+PRINTFORML  超高百分比(3000％)：实得 {给量} 点 → Lv0 → Lv{升了}
+IF 给量 != 上限点
+	失败 ++
+	PRINTFORML  ✗ 应该被夹到「需求 × 档」= {上限点} 点，实得 {给量}（建筑没吃档？）
+ELSE
+	PRINTFORML  ○ 夹到上限 {上限点} 点 = {档} 级（建筑与特训同一口径）
+ENDIF
+IF 升了 > 档
+	失败 ++
+	PRINTFORML  ✗ 升了 {升了} 级 > 档 {档}
+ENDIF
+
+;-- 4) 各楼自己的阈值上限:一到就返回 0
+ABL:(对象):武斗 = ランク阈值:ランク_ＳＬＧ:ランク_A
+IF BUILDING_PERCENT_大学园区(序号武斗, 对象) != 0
+	失败 ++
+	PRINTFORML  ✗ Lv{ABL:(对象):武斗}（A 以上）大学园区仍给出百分比
+ELSE
+	PRINTFORML  ○ A(80) 以上 大学园区给 0
+ENDIF
+IF BUILDING_PERCENT_社会保障部(序号武斗, 对象) != 0
+	失败 ++
+	PRINTFORML  ✗ Lv{ABL:(对象):武斗} 社会保障部仍给出百分比
+ENDIF
+IF BUILDING_PERCENT_神学院(序号武斗, 对象) != 0
+	失败 ++
+	PRINTFORML  ✗ Lv{ABL:(对象):武斗} 神学院仍给出百分比
+ENDIF
+ABL:(对象):武斗 = ランク阈值:ランク_ＳＬＧ:ランク_D
+IF BUILDING_PERCENT_社会保障部(序号武斗, 对象) != 0
+	失败 ++
+	PRINTFORML  ✗ Lv{ABL:(对象):武斗}（D 以上）社会保障部应给 0
+ELSE
+	PRINTFORML  ○ D(50) 以上 社会保障部给 0
+ENDIF
+IF BUILDING_PERCENT_寺子屋(序号武斗, 对象) != 0
+	失败 ++
+	PRINTFORML  ✗ 寺子屋不管武斗,任何等级都应返回 0
+ENDIF
+
+;=================================================
+;X6 特训店（SPECIAL_TRAIN_CALC_EFFECT → GAIN_THIS_TIME 夹档）
+;  SPECIAL_TRAIN_CALC_EFFECT 现在只返回【基础点数】,
+;  乘区与档夹取都在 @GAIN_THIS_TIME / @CALC_GAIN_THIS_TIME —— 这样才"先乘后夹"。
+;=================================================
+PRINTFORML 【X6】特训全链（基础值 → 乘区 → 夹档）
+索引 = GETNUM(ABL, "武斗")
+ABL:(对象):武斗 = 2
+档 = SPECIAL_TRAIN_CAP_STEP(2)
+需求 = EXP_NEED(对象, 索引)
+给量 = SPECIAL_TRAIN_CALC_EFFECT(对象, 索引)
+实得 = CALC_GAIN_THIS_TIME(对象, 索引, 给量, 档)
+CALL GAIN_THIS_TIME(对象, 索引, 给量, 档, 0, 1)
+后值 = ABL:(对象):武斗
+升了 = 后值 - 2
+PRINTFORML  Lv2 一次特训 → Lv{后值}（升 {升了} 级）；基础 {给量} 点 → 实得 {实得} 点 / 档 {档} / 需求 {需求} 点
+IF 实得 > 需求 * 档
+	失败 ++
+	PRINTFORML  ✗ 乘区后实得 {实得} 越过「需求 × 档」= {需求 * 档} 点
+ELSE
+	PRINTFORML  ○ 乘区后实得 {实得} ≤ 「需求 × 档」= {需求 * 档} 点（档是级预算 → 必须夹在乘区之后）
+ENDIF
+IF 实得 < 特训给量_下限
+	失败 ++
+	PRINTFORML  ✗ 实得 {实得} 低于下限 {特训给量_下限} 点
+ELSE
+	PRINTFORML  ○ 实得 {实得} ≥ 下限 {特训给量_下限} 点（下限也夹在乘区之后）
+ENDIF
+SIF 给量 < 特训给量_下限
+	PRINTFORML  ※基础 {给量} 点 < 下限 {特训给量_下限} 点 —— 正常：下限作用在乘区之后的实得上
+;★这条是【硬断言】:
+;  夹档 = 需求(起始等级) × 档,而需求曲线单调不减 -> 每级至少花 需求(起始),
+;  所以 实得 最多买到 档 级。基础值太小的话级数会超过档。
+IF 升了 > 档
+	失败 ++
+	PRINTFORML  ✗ 升了 {升了} 级 > 档 {档} —— 夹档失效（先乘后夹被破坏？）
+ELSE
+	PRINTFORML  ○ 一次特训最多 {档} 级（升 {升了} 级）—— 「档」现在是硬上限
+ENDIF
+
+;=================================================
+;X7 需求表（点数口径）：抽点 + 单调性
+;=================================================
+PRINTFORML 【X7】需求表（点数×100 口径 → 实际点数）· 0-120 共 120 档
+需求 = NEED_EXP_BASE(0)
+IF 需求 != 1500
+	失败 ++
+	PRINTFORML  ✗ NEED_EXP_BASE(0) = {需求}，应为 1500（表底档）
+ELSE
+	PRINTFORML  ○ Lv0 基准需求（表值）{需求} 点
+ENDIF
+;★★这一组是【绝对值硬断言】，抽点覆盖 9 个段界。
+;  只核对 NEED_EXP_BASE(表值) 的话，"需求忘了除 100"这种错误会全绿通过 ——
+;  必须钉【实际需求(点数)】。
+索引 = GETNUM(ABL, "武斗")
+FOR 下标, 0, 9
+	SELECTCASE 下标
+		CASE 0
+			前值 = 0
+			期望 = 15
+		CASE 1
+			前值 = 59
+			期望 = 74
+		CASE 2
+			前值 = 60
+			期望 = 75
+		CASE 3
+			前值 = 79
+			期望 = 208
+		CASE 4
+			前值 = 80
+			期望 = 209
+		CASE 5
+			前值 = 99
+			期望 = 399
+		CASE 6
+			前值 = 100
+			期望 = 400
+		CASE 7
+			前值 = 119
+			期望 = 685
+		CASE 8
+			前值 = 120
+			期望 = 700
+	ENDSELECT
+	ABL:(对象):武斗 = 前值
+	需求 = EXP_NEED(对象, 索引)
+	IF 需求 != 期望
+		失败 ++
+		PRINTFORML  ✗ Lv{前值} 实际需求 {需求} 点，应为 {期望}（表值 {NEED_EXP_BASE(前值)} ÷ 需求表_除数 {需求表_除数}）
+	ELSE
+		PRINTFORML  ○ Lv{前值}：表值 {NEED_EXP_BASE(前值)} ÷ {需求表_除数} = {需求} 点/级
+	ENDIF
+NEXT
+ABL:(对象):武斗 = 0
+前值 = EXP_NEED(对象, 索引)
+FOR 下标, 0, 151
+	ABL:(对象):武斗 = 下标
+	后值 = EXP_NEED(对象, 索引)
+	IF 后值 < 前值
+		失败 ++
+		PRINTFORML  ✗ Lv{下标} 实际需求 {后值} 比上一级 {前值} 还小
+	ENDIF
+	前值 = 后值
+NEXT
+;妖术的能力专属倍率(×5)仍在需求侧:Lv0 应为 15 × 5 = 75
+ABL:(对象):武斗 = 0
+ABL:(对象):妖术 = 0
+前值 = EXP_NEED(对象, GETNUM(ABL, "妖术"))
+IF 前值 != 75
+	失败 ++
+	PRINTFORML  ✗ 妖术 Lv0 实际需求 {前值} 点，应为 75（武斗 15 × 5）
+ELSE
+	PRINTFORML  ○ 妖术 Lv0 实际需求 {前值} 点（= 武斗 15 × 5，能力专属倍率仍在需求侧）
+ENDIF
+FOR 下标, 0, 9
+	SELECTCASE 下标
+		CASE 0
+			前值 = 0
+			期望 = 1500
+		CASE 1
+			前值 = 59
+			期望 = 7400
+		CASE 2
+			前值 = 60
+			期望 = 7500
+		CASE 3
+			前值 = 79
+			期望 = 20800
+		CASE 4
+			前值 = 80
+			期望 = 20900
+		CASE 5
+			前值 = 99
+			期望 = 39900
+		CASE 6
+			前值 = 100
+			期望 = 40000
+		CASE 7
+			前值 = 119
+			期望 = 68500
+		CASE 8
+			前值 = 120
+			期望 = 70000
+	ENDSELECT
+	需求 = NEED_EXP_BASE(前值)
+	IF 需求 != 期望
+		失败 ++
+		PRINTFORML  ✗ Lv{前值} 表值 {需求}，应为 {期望}
+	ELSE
+		PRINTFORML  ○ Lv{前值} 表值 → {需求} 点
+	ENDIF
+NEXT
+前值 = 0
+FOR 下标, 0, 151
+	后值 = NEED_EXP_BASE(下标)
+	IF 后值 < 前值
+		失败 ++
+		PRINTFORML  ✗ Lv{下标} 需求 {后值} 比 Lv{下标 - 1} 的 {前值} 还小
+	ENDIF
+	IF 后值 < 1500
+		失败 ++
+		PRINTFORML  ✗ Lv{下标} 需求 {后值} < 1500（掉到再平衡表底档 1500 以下了）
+	ENDIF
+	前值 = 后值
+NEXT
+PRINTFORML  ○ Lv0-150：需求严格单调不减、且全部 ≥ 1500 点（0-120 = 120 档的底档）
+
+;=================================================
+;X8 老档迁移循环体（与 UPDATE.ERB 1.30.00 块的同一段）
+;=================================================
+PRINTFORML 【X8】老档迁移循环体（九项 ×10 往返）
+CFLAG:(对象):能力固定フラグ = 1
+FOR 下标, 0, 9
+	CALL SET_EXP_SLG(对象, SLG_ABL_INDEX(下标), 下标 + 1)
+NEXT
+FOR 下标, 0, 9
+	CALL MUL_EXP_SLG(对象, SLG_ABL_INDEX(下标), 10)
+NEXT
+FOR 下标, 0, 9
+	后值 = READ_EXP_SLG(对象, SLG_ABL_INDEX(下标))
+	期望 = (下标 + 1) * 10
+	IF 后值 != 期望
+		失败 ++
+		PRINTFORML  ✗ 迁移：序号{下标} 得 {后值}，应为 {期望}
+	ENDIF
+NEXT
+FOR 下标, 0, 9
+	CALL MUL_EXP_SLG(对象, SLG_ABL_INDEX(下标), 1, 10)
+NEXT
+FOR 下标, 0, 9
+	后值 = READ_EXP_SLG(对象, SLG_ABL_INDEX(下标))
+	期望 = 下标 + 1
+	IF 后值 != 期望
+		失败 ++
+		PRINTFORML  ✗ 回滚：序号{下标} 得 {后值}，应为 {期望}
+	ENDIF
+NEXT
+PRINTFORML  ○ 九项 ×10 / ÷10 往返一致（@SLG_ABL_INDEX 序号 0-8 与九项一一对应）
+CFLAG:(对象):能力固定フラグ = 原固定
+
+;=================================================
+;X9 口上收编的三处（按生产文件里的同一调用执行）
+;=================================================
+PRINTFORML 【X9】口上收编的三处
+CFLAG:(对象):能力固定フラグ = 1
+CALL SET_EXP_SLG(对象, GETNUM(ABL, "武斗"), 0)
+CALL SET_EXP_SLG(对象, GETNUM(ABL, "防卫"), 0)
+CALL SET_EXP_SLG(对象, GETNUM(ABL, "知略"), 0)
+CALL ADD_EXP_SLG(对象, GETNUM(ABL, "武斗"), 200, 0, 1)
+CALL ADD_EXP_SLG(对象, GETNUM(ABL, "防卫"), 200, 0, 1)
+CALL ADD_EXP_SLG(对象, GETNUM(ABL, "知略"), 200, 0, 1)
+FOR 下标, 0, 3
+	SELECTCASE 下标
+		CASE 0
+			索引 = GETNUM(ABL, "武斗")
+		CASE 1
+			索引 = GETNUM(ABL, "防卫")
+		CASE 2
+			索引 = GETNUM(ABL, "知略")
+	ENDSELECT
+	后值 = READ_EXP_SLG(对象, 索引)
+	期望 = CALC_GAIN_THIS_TIME(对象, 索引, 200)
+	IF 后值 != 期望
+		失败 ++
+		PRINTFORML  ✗ K40 押し卖り：%EXPNAME:(GET_EXP(索引))% 得 {后值}，应为 {期望}（= 基础 200 × 乘区）
+	ENDIF
+NEXT
+PRINTFORML  ○ K40 押し卖り：武斗/防卫/知略 各基础 200 点（原为直写 EXP += 20，只拿到旁人的 1/10）
+CALL SET_EXP_SLG(对象, GETNUM(ABL, "知略"), 800)
+CALL SET_EXP_SLG(对象, GETNUM(ABL, "政治"), 800)
+CALL SET_EXP_SLG(对象, GETNUM(ABL, "知略"), 0)
+CALL SET_EXP_SLG(对象, GETNUM(ABL, "政治"), 0)
+IF READ_EXP_SLG(对象, GETNUM(ABL, "知略")) != 0 || READ_EXP_SLG(对象, GETNUM(ABL, "政治")) != 0
+	失败 ++
+	PRINTFORML  ✗ K48 阿求：知略/政治 没被清零
+ELSE
+	PRINTFORML  ○ K48 阿求：知略/政治 经验清零（原为直写 EXP = 0）
+ENDIF
+CFLAG:(对象):能力固定フラグ = 原固定
+
+;=================================================
+;X10 性知识（框架外的例外，必须仍然可用）
+;=================================================
+PRINTFORML 【X10】性知识（刻意留在框架外的例外）
+CFLAG:(对象):能力固定フラグ = 0
+ABL:(对象):性知识 = 0
+EXP:(对象):性知识经验值 = 100
+CALL TRAIN_AUTO_ABLUP_KNOWLEDGE(对象, 1)
+升了 = ABL:(对象):性知识
+余 = EXP:(对象):性知识经验值
+IF 升了 != 1 || 余 != 0
+	失败 ++
+	PRINTFORML  ✗ 性知识：给 100 经验 → Lv{升了}、余 {余}，应为 Lv1、余 0
+ELSE
+	PRINTFORML  ○ 性知识：给 100 经验 → Lv1、经验归 0（固定 100/级）
+ENDIF
+
+;=================================================
+;还原（整表回灌，含全部情色系）
+;=================================================
+TALENT:(对象):成长型 = 原成长型
+CFLAG:(对象):能力固定フラグ = 原固定
+FOR 下标, 0, 100
+	ABL:(对象):(下标) = 快照ABL全:下标
+	EXP:(对象):(下标) = 快照EXP全:下标
+NEXT
+CALL SINGLE_DRAWLINE
+IF 失败 == 0
+	PRINTFORMW 实执行体检结束：0 处异常。%ANAME(对象)% 的 ABL/EXP 已整表还原。
+ELSE
+	PRINTFORMW 实执行体检结束：{失败} 处异常，请看上面的 ✗ 行。%ANAME(对象)% 的 ABL/EXP 已整表还原。
+ENDIF
+RETURN 失败

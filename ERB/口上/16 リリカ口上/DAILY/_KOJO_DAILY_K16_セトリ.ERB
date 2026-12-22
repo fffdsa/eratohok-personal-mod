@@ -1,0 +1,125 @@
+﻿@KOJO_DAILY_K16_WHAT_NUMBER_SHALL_WE_PLAY_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K16_WHAT_NUMBER_SHALL_WE_PLAY_RATE(对象)
+#DIM 对象
+RETURN 40
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K16_WHAT_NUMBER_SHALL_WE_PLAY_DECISION(对象)
+#DIM 对象
+#DIM メルラン
+#DIM ルナサ
+
+ルナサ = NAME_TO_CHARA("ルナサ")
+メルラン = NAME_TO_CHARA("メルラン")
+
+SIF KDVAR:对象:リリカ_セトリ
+	RETURN 0
+
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1) && CHECK_KOJO_DAILY_HAPPEN(ルナサ, 1, 0, -1) && CHECK_KOJO_DAILY_HAPPEN(メルラン, 1, 0, -1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K16_WHAT_NUMBER_SHALL_WE_PLAY_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K16_WHAT_NUMBER_SHALL_WE_PLAY(对象)
+#DIM 对象
+#DIM メルラン
+#DIM リリカ
+KDVAR:对象:リリカ_セトリ = 1
+
+;(画像パッチ)
+;SHOW_IMAGE ai_k16_e1_1
+CALL SHOW_IMAGE("ai_k16_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 4, 1)
+PRINTFORMW 「嗯……决定不了」
+;TranslatedMark 「ウーン……决まらない」
+PRINTFORML %ANAME(对象)%好像在烦恼着什么……
+;TranslatedMark %ANAME(对象)%がなにか悩んでいるようだが……
+PRINTFORML
+CALL ASK_YN("你在做什么？", "不理会")
+;TranslatedMark "何をしてるんだ？", "放っておく"
+
+IF RESULT == 1
+	PRINTFORML 应该没什么特别的事吧
+	;TranslatedMark そういうこともあるだろう
+	PRINTFORML 不去管她
+	;TranslatedMark 放っておいた
+	RETURN 1
+ENDIF
+
+;(画像パッチ)
+CALL 画像表示(对象, 1, 1)
+PRINTFORML 「啊啊、%ANAME(MASTER)%」
+;TranslatedMark 「ああ、%ANAME(MASTER)%」
+PRINTFORML 「没什么特别、只是决定不了下次演奏会要用什么乐谱？」
+;TranslatedMark 「いや、次のライブのセトリを决めてるんだけどさ？」
+PRINTFORMW 「露娜姐和梅露姐给我的意见也很极端害我现在也决定不了」
+;TranslatedMark 「ルナ姊もメル姊も极端なのしか出してこないから结局いっつも私が决めてんだけど」
+PRINTFORMW 「而且最近常常老调重弹、我接受不了」
+;TranslatedMark 「最近マンネリ气味だし、参ってるんだよね」
+PRINTFORML 原来如此，怪不得手上的纸、连曲名也没有写下……
+;TranslatedMark なるほど手元の纸には、曲名がずらずらと并べられているようだが……
+PRINTFORML
+CALL ASK_MULTI("开朗一点的乐曲如何？", "抑郁一点的乐曲如何？", "试试更有张力的风格如何？")
+;TranslatedMark "明るい曲はどうだ？", "暗めの曲はどうだ？", "テンションあがる奴はどうだ？"
+
+SELECTCASE RESULT
+	CASE 0
+		;(画像パッチ)
+		CALL 画像表示(对象, 1, 1)
+		PRINTFORML 「嗯ー？　和梅露姐说的差不多啊」
+		;TranslatedMark 「うーん？　メル姊みたいなこと言うんだね」
+		PRINTFORML 「算了、我就试试看吧。谢谢你」
+		;TranslatedMark 「まぁ、それで言ってみるよ。ありがと」
+		PRINTFORMW %ANAME(对象)%开始写笔记了……
+		;TranslatedMark %ANAME(对象)%はメモに何かしら书き込んだ……
+	CASE 1
+		;(画像パッチ)
+		CALL 画像表示(对象, 1, 1)
+		PRINTFORML 「嗯ー？　和露娜姐说的差不多啊」
+		;TranslatedMark 「うーん？　ルナ姊みたいなこと言うんだね」
+		PRINTFORML 「算了、我就试试看吧。谢谢你」
+		;TranslatedMark 「まぁ、それで言ってみるよ。ありがと」
+		PRINTFORMW %ANAME(对象)%开始写笔记了……
+		;TranslatedMark %ANAME(对象)%はメモに何かしら书き込んだ……
+	CASE 2
+		;(画像パッチ)
+		CALL 画像表示(对象, 4, 1)
+		PRINTFORML 「什么张力的、太空泛了吧……不对等一下」
+		;TranslatedMark 「テンション上がるって、そんなフンワリした……いや待てよ」
+		PRINTFORMW 「和鸟兽伎乐合作好像也不错、嗯……嗯」
+		;TranslatedMark 「鸟兽伎乐とコラボなんていいかもね、うん……うん」
+		;(画像パッチ)
+		CALL 画像表示(对象, 1, 2)
+		PRINTFORMW 「嗯、说不定能行！　谢谢你！」
+		;TranslatedMark 「うん、イケそうかも！　ありがとね！」
+		PRINTFORMW 虽然不知道发生什么事、但好像帮上忙了……
+		;TranslatedMark なんだかよく分からないが、助けになったようだ……
+		CALL COLOR_PRINTW(@"%ANAME(对象)%的歌唱上升了2", カラー_注意)
+		;TranslatedMark %ANAME(对象)%の歌唱が2上がった
+		ABL:对象:歌唱 += 2
+ENDSELECT
+
+RETURN 1

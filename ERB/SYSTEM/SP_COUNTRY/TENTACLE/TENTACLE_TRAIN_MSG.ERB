@@ -1,0 +1,981 @@
+﻿@TENTACLE_TRAIN_MSG(对象, 士官フラグ)
+#DIM 对象
+#DIM プレイ番号
+#DIM 势力番号
+#DIM 士官フラグ
+
+
+势力番号 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手)
+
+IF HAS_VAGINA(对象) && HAS_PENIS(对象)
+	SELECTCASE RAND:100
+		CASE IS < 10
+			プレイ番号 = 0
+		CASE IS < 50
+			プレイ番号 = 1
+		CASEELSE
+			プレイ番号 = 2
+	ENDSELECT
+ELSEIF HAS_VAGINA(对象)
+	プレイ番号 = 2
+ELSEIF HAS_PENIS(对象)
+	プレイ番号 = 1
+ELSE
+	RETURN
+ENDIF
+
+势力番号 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_触手))
+
+
+
+LOCALS = 寄生された\@ HAS_PENIS(对象) ? 女 # 男 \@
+FOR LOCAL, 0, CHARANUM
+	SIF COUNTRY_EVENT_ID:(CFLAG:LOCAL:所属) == SP_COUNTRY_ID:特殊势力_触手 && !IS_SAMESEX(对象, LOCAL) && !IS_SP_CHARA(LOCAL) && !RAND:3
+		LOCALS = %ANAME(LOCAL)%
+NEXT
+
+SELECTCASE プレイ番号
+	;-------------------------ここからふたなり专用-------------------------
+	CASE 0
+		SELECTCASE RAND:3
+			CASE 0
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 3, 4)
+					PRINTFORML %ANAME(对象)%被触手榨取著精液
+					;TranslatedMark %ANAME(对象)%は触手に精液を榨り取られている
+					PRINTFORML 被触手寄生强化过的肉体、射出了惊人数量的白浊
+					;TranslatedMark 触手に寄生され强化された肉体は、すさまじい量の白浊を吐き出す
+					PRINTFORML 仅仅是这样还不够满足的触手、同时还责弄著%ANAME(对象)%的膣穴和尻穴、强行增加%ANAME(对象)%的射精量
+					;TranslatedMark 触手はそれだけでは饱き足らず、膣や尻穴を弄り、%ANAME(对象)%の射精量を强引に增やす
+					PRINTFORML 这份快感、让%ANAME(对象)%不停扭动着身体
+					;TranslatedMark その快乐に、%ANAME(对象)%は身もだえしていた
+					PRINTFORML 最后终于被解放的时候、%ANAME(对象)%的腰已经完全直不起来了……
+					;TranslatedMark ようやく解放された顷には、%ANAME(对象)%は腰が立たなくなっていた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 3, 4)
+					PRINTFORML %ANAME(对象)%被触手榨取著精液
+					;TranslatedMark %ANAME(对象)%は触手に精液を榨り取られている
+					PRINTFORML 即使%PRONOUN(对象)%已经到达了极限、但还是被毫不在乎的触手继续榨取着白浊
+					;TranslatedMark %PRONOUN(对象)%が限界を迎えようともお构いなしに、触手は白浊を榨り取っていく
+					PRINTFORML 仅仅是这样还不够满足的触手、同时还责弄著%ANAME(对象)%的膣穴和尻穴、强行增加%ANAME(对象)%的射精量
+					;TranslatedMark 触手はそれだけでは饱き足らず、膣や尻穴を弄り、%ANAME(对象)%の射精量を强引に增やす
+					PRINTFORML 超过极限的射精的痛苦、让%ANAME(对象)%不停扭动着身体
+					;TranslatedMark 限界を超えた射精の苦痛に、%ANAME(对象)%は身もだえしている
+					PRINTFORML 最后终于被解放的时候、%ANAME(对象)%的腰已经完全直不起来了……
+					;TranslatedMark ようやく解放された顷には、%ANAME(对象)%は腰が立たなくなっていた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 性交, 射精, 精爱, Ｃ, Ｖ, Ａ, 触手, Ｖ性交, Ａ性交", "童贞丧失, 处女丧失, Ａ处女丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 1
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%被触手榨取著精液
+					;TranslatedMark %ANAME(对象)%は触手に精液を榨り取られている
+					PRINTFORML 被榨出的白浊通过纤细管状的触手、注入到了%ANAME(对象)%自身的膣穴内
+					;TranslatedMark 榨られた白浊は细い管状の触手を通り、%ANAME(对象)%自身の膣へと注がれていく
+					PRINTFORML 这份快感、让%ANAME(对象)%身体不停颤动
+					;TranslatedMark その快乐に、%ANAME(对象)%は身闷えしている
+					PRINTFORML 最后终于被解放的时候、%ANAME(对象)%的腰已经完全直不起来了……
+					;TranslatedMark ようやく解放された顷には、%ANAME(对象)%は腰が立たなくなっていた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 4)
+					PRINTFORML %ANAME(对象)%被触手榨取著精液
+					;TranslatedMark %ANAME(对象)%は触手に精液を榨り取られている
+					PRINTFORML 被榨出的白浊通过纤细管状的触手、注入到了%ANAME(对象)%自身的膣穴内
+					;TranslatedMark 榨られた白浊は细い管状の触手を通り、%ANAME(对象)%自身の膣へと注がれていく
+					PRINTFORML 超过极限的射精的痛苦、让%ANAME(对象)%身体不停颤动
+					;TranslatedMark 限界を超えた射精の苦痛に、%ANAME(对象)%は身闷えしている
+					PRINTFORML 最后终于被解放的时候、%ANAME(对象)%的腰已经完全直不起来了……
+					;TranslatedMark ようやく解放された顷には、%ANAME(对象)%は腰が立たなくなっていた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 性交, 射精, 精爱, Ｃ, Ｖ, 触手, Ｖ性交", "处女丧失, 童贞丧失, 膣内射精", 势力番号, GET_ID(对象), "触手", "触手", "触手", "强奸")
+			CASE 2
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%被触手同时侵犯著嘴巴和两穴
+					;TranslatedMark %ANAME(对象)%は触手に口や二穴を犯されている
+					PRINTFORML 而且、还有刷子状的触手缠在肉棒之上、激烈的捋动着
+					;TranslatedMark さらに、ペニスにブラシ状の触手が缠わり付き、激しく扱き上げている
+					PRINTFORML 这超强的快感、让%ANAME(对象)%发狂般大声娇喘著
+					;TranslatedMark すさまじい快乐に、%ANAME(对象)%は狂ったような娇声をあげている
+					PRINTFORML 直到%ANAME(对象)%昏迷为止、侵犯一直在持续著……
+					;TranslatedMark %ANAME(对象)%は气绝するまで犯され续けた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%被触手同时侵犯著两穴
+					;TranslatedMark %ANAME(对象)%は触手に二穴を犯されている
+					PRINTFORML 而且、还有刷子状的触手缠在肉棒之上、激烈的捋动着
+					;TranslatedMark さらに、ペニスにブラシ状の触手が缠わり付き、激しく扱き上げている
+					PRINTFORML 这超强的快感、让%ANAME(对象)%无法忍耐的高潮了
+					;TranslatedMark すさまじい快乐に、%ANAME(对象)%は绝顶を堪えきれない
+					PRINTFORML 直到%ANAME(对象)%昏迷为止、侵犯一直在持续著……
+					;TranslatedMark %ANAME(对象)%は气绝するまで犯され续けた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 性交, 射精, 精爱, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 触手, Ｖ性交, Ａ性交", "处女丧失, 童贞丧失, 接吻丧失, Ａ处女丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+				;TranslatedMark 对象, "欲望, 性交, 射精, 精爱, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 触手, Ｖ性交, Ａ性交", "处女丧失, 童贞丧失, キス丧失, Ａ处女丧失, 膣内射精, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸"
+		ENDSELECT
+	;-------------------------ここから要ペニス-----------------------------
+	CASE 1
+		SIF HAS_VAGINA(对象)
+			LOCALS:0 = 寄生された女
+		SELECTCASE RAND:5
+			CASE 0
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 3, 4)
+					PRINTFORML %ANAME(对象)%被触手榨取著精液
+					;TranslatedMark %ANAME(对象)%は触手に精液を榨り取られている
+					PRINTFORML 被触手寄生强化过的肉体、射出了惊人数量的白浊
+					;TranslatedMark 触手に寄生され强化された肉体は、すさまじい量の白浊を吐き出す
+					PRINTFORML 这份快感、让%ANAME(对象)%不停扭动着身体
+					;TranslatedMark その快乐に、%ANAME(对象)%は身もだえしていた
+					PRINTFORML 最后终于被解放的时候、%ANAME(对象)%的腰已经完全直不起来了……
+					;TranslatedMark ようやく解放された顷には、%ANAME(对象)%は腰が立たなくなっていた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 3, 4)
+					PRINTFORML %ANAME(对象)%被触手榨取著精液
+					;TranslatedMark %ANAME(对象)%は触手に精液を榨り取られている
+					PRINTFORML 即使%PRONOUN(对象)%已经到达了极限、但还是被毫不在乎的触手继续榨取着白浊
+					;TranslatedMark %PRONOUN(对象)%が限界を迎えようともお构いなしに、触手は白浊を榨り取っていく
+					PRINTFORML 超过极限的射精的痛苦、让%ANAME(对象)%不停扭动着身体
+					;TranslatedMark 限界を超えた射精の苦痛に、%ANAME(对象)%は身もだえしている
+					PRINTFORML 最后终于被解放的时候、%ANAME(对象)%的腰已经完全直不起来了……
+					;TranslatedMark ようやく解放された顷には、%ANAME(对象)%は腰が立たなくなっていた……
+				ENDIF
+				CALL FUCK_SP(对象, "欲望, 射精, Ｃ, 触手", "童贞丧失", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 1
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 2)
+					PRINTFORML %ANAME(对象)%侵犯著被抓住的女性
+					;TranslatedMark %ANAME(对象)%は捕らえた女を犯している
+					PRINTFORML 按住哭喊的女性、把寄生在自己身上的触手从肉棒和口中转移了过去
+					;TranslatedMark 泣き叫ぶ女を抑えつけながら、口やペニスから己に寄生した触手を移していく
+					PRINTFORML 过了一会之后女性老实了下来、开始变得顺从了。寄生成功了
+					;TranslatedMark そのうちに女は大人しく、从顺になり始めた。寄生が成功したのだ
+					PRINTFORML %ANAME(对象)%立即、开始为了触手的繁荣使用那女性……
+					;TranslatedMark %ANAME(对象)%はさっそく、触手の繁栄のために女を使い始めた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%被%LOCALS:0%推倒并侵犯了
+					;TranslatedMark %ANAME(对象)%は%LOCALS:0%に押し倒され、犯されている
+					PRINTFORML 她通过嘴巴和秘部、转移了寄生在体内的触手
+					;TranslatedMark 彼女は口や秘部を通じて、体内に巣くう触手を移してくる
+					PRINTFORML 虽然%ANAME(对象)%想要抵抗、但是在女性的腰技之下、让%PRONOUN(对象)%身体微颤
+					;TranslatedMark %ANAME(对象)%は抵抗しようとするが、女の腰使いはそれをいなし、%PRONOUN(对象)%を闷えさせる
+					PRINTFORML 结果%PRONOUN(对象)%、到结束为止在女性的膣内射精了一次又一次……
+					;TranslatedMark 结局%PRONOUN(对象)%は、何度も女の膣内で果ててしまった……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性交, 性技, 奉仕, 射精, Ｃ, Ｖ插入, Ａ插入", "童贞丧失", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 2
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 1)
+					PRINTFORML %ANAME(对象)%接受了触手的肉体改造
+					;TranslatedMark %ANAME(对象)%は触手に肉体改造を受けている
+					PRINTFORML 体内寄生的触手从内部改造著%PRONOUN(对象)%的身体
+					;TranslatedMark 体内に寄生した触手が%PRONOUN(对象)%の身体を内侧から造り替えていく
+					PRINTFORML 筋力・精力都被增强了、但是意识也被改写了
+					;TranslatedMark 筋力・精力ともに增强され、自我も书き换えられていく
+					PRINTFORML 改造结束后的%ANAME(对象)%、马上就为了触手的繁荣而提高了自己的肉体……
+					;TranslatedMark 改造の终わった%ANAME(对象)%は早速、自らを触手の繁栄のために提供し始めた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 4)
+					PRINTFORML %ANAME(对象)%被触手改造了肉体
+					;TranslatedMark %ANAME(对象)%は触手に肉体を改造されている
+					PRINTFORML 进入体内的触手、从内部改造著%ANAME(对象)%的肉体
+					;TranslatedMark 体内に入り込んだ触手に、肉体を造り替えられていく
+					PRINTFORML 随着筋力・精力的增强、自我意识也渐渐变得顺从他们了
+					;TranslatedMark 筋力・精力の增强とともに、自我も彼らに从顺なものに变えられる
+					PRINTFORML 改造结束后的%ANAME(对象)%、立即就被触手束缚起来、榨取著精液……
+					;TranslatedMark 改造の终わった%ANAME(对象)%はすぐ、触手に捕らえられ、その精を榨取されていく……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 射精, Ｃ", "童贞丧失", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 3
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 2)
+					PRINTFORML %ANAME(对象)%和%LOCALS:0%交合著
+					;TranslatedMark %ANAME(对象)%は%LOCALS:0%と交わっている
+					PRINTFORML 互相舌吻、互相交合、互相交换着体内寄生的触手
+					;TranslatedMark 互いに口づけあい、交わることで、互いの体内に寄生する触手を交换しているのだ
+					PRINTFORML 随着交换的进行、彼此的腰部动作也变得激烈起来
+					;TranslatedMark 交换が进むにつれ、互いの腰使いも激しくなっていく
+					PRINTFORML 不久后%ANAME(对象)%、在%LOCALS:0%的膣内射出了大量精液……
+					;TranslatedMark やがて%ANAME(对象)%は、%LOCALS:0%の膣内にたっぷりと精を放った……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%被%LOCALS:0%侵犯著
+					;TranslatedMark %ANAME(对象)%は%LOCALS:0%に犯されている
+					PRINTFORML 她通过嘴巴和秘部、转移了寄生在体内的触手
+					;TranslatedMark 彼女は口や秘部を通じて、体内に巣くう触手を移してくる
+					PRINTFORML 虽然%ANAME(对象)%想要抵抗、但是在%LOCALS:0%的腰技之下、让%PRONOUN(对象)%身体微颤
+					;TranslatedMark %ANAME(对象)%は抵抗しようとするが、%LOCALS:0%の腰使いはそれをいなし、%PRONOUN(对象)%を闷えさせる
+					PRINTFORML 结果%PRONOUN(对象)%、到结束为止在她的膣内射精了一次又一次……
+					;TranslatedMark 结局%PRONOUN(对象)%は、何度も彼女の膣内で果ててしまった……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性技, 性交, 奉仕, 射精, Ｃ, Ｖ插入, Ａ插入", "童贞丧失", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 4
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 2)
+					PRINTFORML %ANAME(对象)%作为触手的下属、袭击了附近的村落
+					;TranslatedMark %ANAME(对象)%は触手の手驹として、近くの村落を袭击した
+					PRINTFORML 发现能成为出色母体的年轻姑娘时、强吻上去、侵犯她、把寄生于自己的触手转移过去
+					;TranslatedMark 母体になれそうな若い娘を见つけては、口づけ、犯し、自らに寄生する触手を移す
+					PRINTFORML 已经完全成为了触手的尖兵的失去了自我的%ANAME(对象)%、完全不会受到良心的谴责
+					;TranslatedMark 触手の尖兵となり果て自我を失った%ANAME(对象)%に、良心の呵责などあるはずもない
+					PRINTFORML 回到据点的%ANAME(对象)%、侵犯著被抓住的少女们、把自己的触手寄生在她们身上……
+					;TranslatedMark 据点に戻った%ANAME(对象)%は、捕らえた女达を犯し、自らの触手をさらに寄生させていった……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 7)
+					PRINTFORML %ANAME(对象)%被强迫作为触手的下属、袭击了附近的村落
+					;TranslatedMark %ANAME(对象)%は触手の手驹として、近くの村落を袭击させられた
+					PRINTFORML 发现能成为出色母体的年轻姑娘时就抓住她、送去据点
+					;TranslatedMark 母体になれそうな若い娘を见つけては捕らえ、据点に送っていく
+					PRINTFORML 即使受到了良心的谴责、但是被寄生的%ANAME(对象)%也无法违抗命令
+					;TranslatedMark 良心の呵责を觉えながらも、寄生されている%ANAME(对象)%は逆らうことができない
+					PRINTFORML 回到据点的%ANAME(对象)%、为了补充在战斗中减少的触手、被命令提供精液……
+					;TranslatedMark 据点に戻った%ANAME(对象)%は、战斗で减った触手の补充のため、精を提供させられた……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性交, 性技, 奉仕, 射精, Ｃ, Ｖ插入, Ａ插入", "童贞丧失", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+		ENDSELECT
+	;-------------------------ここから要マンコ-----------------------------
+	CASE 2
+		SELECTCASE RAND:28
+			CASE 0
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 2)
+					PRINTFORML %ANAME(对象)%被触手倒吊了起来、张开了自己的大腿
+					;TranslatedMark %ANAME(对象)%は触手に逆さづりにされ、自ら大股を开いている
+					PRINTFORML 颜色诡异的触手、大声的在裸露的秘部中出入著
+					;TranslatedMark 毒々しい色の触手が、剥き出しの秘部に音を勃てて出入りしている
+					PRINTFORML 明明是在被异形的东西侵犯著、但是已经顺从于他们的%ANAME(对象)%显得非常的高兴
+					;TranslatedMark 异形のものに犯されているというのに、彼らに从顺になった%ANAME(对象)%はひどく悦んでいる
+					PRINTFORML 不久后当触手射出白浊色的粘液时、%ANAME(对象)%疯狂地淫叫了出来……
+					;TranslatedMark やがて触手が白浊色の粘液を注ぎ込むと、%ANAME(对象)%は声を上げてよがり狂った……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 4)
+					PRINTFORML %ANAME(对象)%被触手倒吊了起来、掰开了大腿
+					;TranslatedMark %ANAME(对象)%は触手に逆さづりにされ、足を开かされている
+					PRINTFORML 颜色诡异的触手、正侵犯著裸露的秘部
+					;TranslatedMark 毒々しい色の触手に、剥き出しの秘部を犯されていた
+					PRINTFORML 被异形侵犯的恐惧、让%ANAME(对象)%不停颤抖
+					;TranslatedMark 异形のものに犯される恐怖に、%ANAME(对象)%はただ震えている
+					PRINTFORML 不久后当触手射出白浊色的粘液时、%ANAME(对象)%发出了不成声音的悲鸣……
+					;TranslatedMark やがて触手が白浊色の粘液を注ぎ込むと、%ANAME(对象)%は声にならない悲鸣をあげた……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性交, 精爱, Ｖ, Ｖ性交", "处女丧失, 膣内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 1
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%被触手缠住、抽插著两穴
+					;TranslatedMark %ANAME(对象)%は触手に络みつかれ、两穴を抉られている
+					PRINTFORML 触手顶到最深处的时候、%ANAME(对象)%发出了下流、淫乱的叫声
+					;TranslatedMark 奥の奥を触手が小突くと、%ANAME(对象)%はえげつない、たまらなさげな声をあげてよがる
+					PRINTFORML 二穴的最深处被注入白浊时、已经披头散发的%ANAME(对象)%迎来了高潮……
+					;TranslatedMark 二穴の最奥に白浊が注がれると、%ANAME(对象)%は发を振り乱して绝顶した……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%被触手缠住、抽插著两穴
+					;TranslatedMark %ANAME(对象)%は触手に络みつかれ、两穴を抉られている
+					PRINTFORML 被触手触手顶到最深处、即使心里觉得厌恶但是身体却不由得感到了快感
+					;TranslatedMark 奥の奥を触手に小突かれ、嫌だと思いながらも快感を感じずにはいられない
+					PRINTFORML 二穴的最深处被注入白浊时、%ANAME(对象)%的身体违背了意志迎来了高潮……
+					;TranslatedMark 二穴の最奥に白浊が注がれると、%ANAME(对象)%は自らの意志と关わらず绝顶してしまった……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性交, 精爱, Ｖ, Ａ, Ｖ性交, Ａ性交", "处女丧失, 膣内射精, Ａ处女丧失, 肠内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 2
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%被刷子状的触手、摩擦著全身
+					;TranslatedMark %ANAME(对象)%はブラシのような形状の触手に、全身を擦り上げられている
+					PRINTFORML 被特别仔细地摩擦著性感带、让%ANAME(对象)%发出了淫荡的喘息声
+					;TranslatedMark 性感带を特に念入りに擦り上げられ、%ANAME(对象)%はだらしない喘ぎ声をあげる
+					PRINTFORML 全身都被清净干净的%ANAME(对象)%、张开了自己的双腿、央求着继续这一行为……
+					;TranslatedMark 全身くまなく绮丽になった%ANAME(对象)%は、自ら脚を开き、行为の续きをねだった……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 3, 2)
+					PRINTFORML %ANAME(对象)%被刷子状的触手、摩擦著全身
+					;TranslatedMark %ANAME(对象)%はブラシのような形状の触手に、全身を擦り上げられている
+					PRINTFORML 紧咬牙关想要忍耐、但是性感带被摩擦的时候还是忍不住漏出了娇喘
+					;TranslatedMark 唇を噛んで堪えようとしているが、性感带を擦られると甘い声が漏れてしまう
+					PRINTFORML 全身都被清净干净后、%ANAME(对象)%被「利用」在他们的繁殖中了……
+					;TranslatedMark 全身くまなく绮丽にされた后、%aname(对象)%は彼らの繁殖に「利用」された……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, Ｖ, Ａ, Ｂ, Ｃ, Ｍ", "", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 3
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 2)
+					PRINTFORML %ANAME(对象)%被苦瓜状的触手插入了两穴
+					;TranslatedMark %ANAME(对象)%はゴーヤのような触手を两穴にねじ込まれている
+					PRINTFORML %ANAME(对象)%的两穴都想要坏掉了一样、但是本人却发出了淫乱的娇喘声
+					;TranslatedMark %ANAME(对象)%の穴は悲鸣をあげているが、本人はたまらないと言わんばかりの娇声をあげている
+					PRINTFORML 在射出大量浓厚精子的触手拔出去之后、%ANAME(对象)%的两穴已经松弛到合不上了……
+					;TranslatedMark 浓厚な种がつけられ触手が引き拔かれると、%ANAME(对象)%の两穴は缓んで闭じなくなっていた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 4)
+					PRINTFORML %ANAME(对象)%被苦瓜状的触手插入了两穴
+					;TranslatedMark %ANAME(对象)%はゴーヤのような触手を两穴にねじ込まれている
+					PRINTFORML 两穴被扩张所带来的剧痛、让%ANAME(对象)%只能不停悲鸣著
+					;TranslatedMark 两穴を扩张される激痛に、%ANAME(对象)%はただ悲鸣をあげている
+					PRINTFORML 在射出大量浓厚精子的触手拔出去之后、%ANAME(对象)%的两穴已经松弛到合不上了……
+					;TranslatedMark 浓厚な种がつけられ触手が引き拔かれると、%ANAME(对象)%の两穴は缓んで闭じなくなっていた……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性交, 精爱, Ｖ, Ａ, Ｖ扩张, Ａ扩张, Ｖ性交, Ａ性交", "膣内射精, 处女丧失, Ａ处女丧失, 肠内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 4
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%一味地、央求着触手的精子
+					;TranslatedMark %ANAME(对象)%はひたすら、触手に种をつけてもらっている
+					PRINTFORML 能协助他们的繁殖、让%ANAME(对象)%感到无比的喜悦
+					;TranslatedMark 彼らの繁殖に协力できることに、%ANAME(对象)%はこの上ない悦びを觉えている
+					PRINTFORML 行为终于结束的时候、%PRONOUN(对象)%的腹部如同怀孕一般膨胀了起来……
+					;TranslatedMark 行为が终わる顷には、%PRONOUN(对象)%の腹は妊娠しているかのように膨れあがっていた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 4)
+					PRINTFORML %ANAME(对象)%一味地、被触手授种著
+					;TranslatedMark %ANAME(对象)%はひたすら、触手に种をつけられている
+					PRINTFORML 被他们用来繁殖、让%ANAME(对象)%发出了悲痛的哀嚎
+					;TranslatedMark 彼らの繁殖に利用されることに、%ANAME(对象)%は悲痛な悲鸣をあげている
+					PRINTFORML 行为终于结束的时候、%PRONOUN(对象)%的腹部如同怀孕一般膨胀了起来……
+					;TranslatedMark 行为が终わる顷には、%PRONOUN(对象)%の腹は妊娠しているかのように膨れあがっていた……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性交, 性交, 精爱, Ｖ, Ｖ, Ｖ性交", "处女丧失, 膣内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 5
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%被触手在体内产卵了
+					;TranslatedMark %ANAME(对象)%は触手に卵を产み付けられている
+					PRINTFORML 每次插入两穴的触手吐出卵的时候、%ANAME(对象)%都会扭动着身体
+					;TranslatedMark 两穴にねじ込まれた触手が卵を吐き出すたび、%ANAME(对象)%は身もだえしてよがる
+					PRINTFORML 不久后触手拔出去时、%PRONOUN(对象)%的腹部已经异常膨胀了……
+					;TranslatedMark やがて触手が引き拔かれる顷には、%PRONOUN(对象)%の腹はいびつに膨れあがっていた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 4)
+					PRINTFORML %ANAME(对象)%被触手在体内产卵了
+					;TranslatedMark %ANAME(对象)%は触手に卵を产み付けられている
+					PRINTFORML 每次插入两穴的触手吐出卵的时候、%ANAME(对象)%的脸色就会愈发惨白
+					;TranslatedMark 两穴にねじ込まれた触手が卵を吐き出すたび、%ANAME(对象)%はおぞましさに青ざめている
+					PRINTFORML 不久后触手拔出去时、%PRONOUN(对象)%的腹部已经异常膨胀了……
+					;TranslatedMark やがて触手が引き拔かれる顷には、%PRONOUN(对象)%の腹はいびつに膨れあがっていた……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, Ｖ, Ｖ扩张, Ｖ性交", "处女丧失", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 6
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 2)
+					PRINTFORML %ANAME(对象)%被埋在肉壁之中、被侵犯著雌穴
+					;TranslatedMark %ANAME(对象)%は肉の壁に埋め込まれ、雌穴を犯されている
+					PRINTFORML 作为触手的苗床、只顾著为了他们的繁殖而献身
+					;TranslatedMark 触手の苗床として、ただ彼らの繁殖のために捧げているのだ
+					PRINTFORML 明明连行动的自由都没有、但是%ANAME(对象)%看上去却非常幸福……
+					;TranslatedMark 行动の自由すらないというのに、%ANAME(对象)%はひどく幸せそうによがっている……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 7)
+					PRINTFORML %ANAME(对象)%被埋在肉壁之中、被侵犯著雌穴
+					;TranslatedMark %ANAME(对象)%は肉の壁に埋め込まれ、雌穴を犯されている
+					PRINTFORML 作为触手的苗床、一味地被他们用来繁殖
+					;TranslatedMark 触手の苗床として、ただ彼らの繁殖のために利用されるのだ
+					PRINTFORML 抵抗也只是徒劳、%ANAME(对象)%的子宫被射入了大量粘液……
+					;TranslatedMark 抵抗もむなしく、%ANAME(对象)%の子宫に粘液が注ぎ込まれていく……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性交, 精爱, Ｖ, Ｖ性交", "处女丧失, 膣内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 7
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 2)
+					PRINTFORML %ANAME(对象)%的耳中、有极细的触手钻了进去
+					;TranslatedMark %ANAME(对象)%の耳に、极细の触手が入り込んでいる
+					PRINTFORML 已进入脑中的触手、在%ANAME(对象)%的脑海中灌输了自己是苗床的意识
+					;TranslatedMark 头の中に入り込んだ触手は、自らが苗床だと%ANAME(对象)%の意识に擦り込んでいく
+					PRINTFORML 同时、肉体也在被其他触手责弄著。让效果变成了二倍
+					;TranslatedMark 同时に、肉体への责めも他の触手が行う。これで效果は二倍だ
+					PRINTFORML 「学习」结束时、%ANAME(对象)%已经获得了完全把自己当做他们的繁殖苗床的自我……
+					;TranslatedMark 「学习」が终わるころには、%ANAME(对象)%はすっかり彼らの繁殖苗床としての自我を获得していた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 3, 4)
+					PRINTFORML %ANAME(对象)%的耳中、有极细的触手钻了进去
+					;TranslatedMark %ANAME(对象)%の耳に、极细の触手が入り込んでいる
+					PRINTFORML 已进入脑中的触手、灌输了自己是苗床的意识
+					;TranslatedMark 头の中に入り込んだ触手は、自らが苗床だと意识に擦り込んでいく
+					PRINTFORML 甚至就连屈服的意志、都被触手夺走了
+					;TranslatedMark 屈してなるかという意志すら、触手は夺い去っていく
+					PRINTFORML 「学习」结束后、被灌输了自己是繁殖苗床的意识的%ANAME(对象)%、已经再也不会抵抗他们了……
+					;TranslatedMark 「学习」が终わり、繁殖苗床としての意识を擦り込まれた%ANAME(对象)%は、彼らに抵抗しなくなっていた……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望", "", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+				SP_TRAIN_COUNT:对象:特殊势力_触手 ++
+			CASE 8
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 2)
+					PRINTFORML %ANAME(对象)%被关在了巨大的肉茧中
+					;TranslatedMark %ANAME(对象)%は巨大な肉の茧に闭じ込められている
+					PRINTFORML 在肉茧里、%ANAME(对象)%的肉体得到了触手的改造
+					;TranslatedMark 茧の中で、%ANAME(对象)%の肉体は触手による改造を受けている
+					PRINTFORML 想要把肉体变得更适合作为苗床、是%ANAME(对象)%自身的志愿
+					;TranslatedMark 苗床としてより相应しい肉体に作り替えてほしいと、%ANAME(对象)%自身が志愿したのだ
+					PRINTFORML 不久后从茧中被解放的时候、那身体已经更加适应他们的使用了……
+					;TranslatedMark やがて茧から解放されるころには、その身体はより彼らに顺应したものになっていた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 7)
+					PRINTFORML %ANAME(对象)%被关在了巨大的肉茧中
+					;TranslatedMark %ANAME(对象)%は巨大な肉の茧に闭じ込められている
+					PRINTFORML 在肉茧里、%ANAME(对象)%的肉体被触手改造了
+					;TranslatedMark 茧の中で、%ANAME(对象)%の肉体は触手により改造されている
+					PRINTFORML 把%ANAME(对象)%的肉体改变得更适合作为苗床
+					;TranslatedMark %ANAME(对象)%を、苗床としてより相应しい母体に作り替えようというのだ
+					PRINTFORML 不久后从茧中被解放的时候、那身体已经更加适应他们的使用了……
+					;TranslatedMark やがて茧から解放されるころには、その身体はより彼らに顺应したものになっていた……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, Ｃ, Ｃ, Ｖ, Ｖ, Ａ, Ａ, Ｂ, Ｂ, Ｍ, Ｍ", "", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+				SP_TRAIN_COUNT:对象:特殊势力_触手 ++
+			CASE 9
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%对男人们张开了大腿
+					;TranslatedMark %ANAME(对象)%は男达に股を开いている
+					PRINTFORML 正在对被触手寄生并夺走了自我的男人们进行「维护」
+					;TranslatedMark 触手に寄生され、自我を乘っ取られた男达の「メンテナンス」をしているのだ
+					PRINTFORML 每次被触手增强过的肉棒贯穿的时候、%ANAME(对象)%都会发出淫乱的呻吟
+					;TranslatedMark 触手により增强されたペニスで贯かれるたび、%ANAME(对象)%はたまらないといった声をあげる
+					PRINTFORML 结束的时候、两穴中不停滴落着他们的那根源是触手的精子……
+					;TranslatedMark 终わる顷には、两穴からは、彼らの、もとい触手の子种がどろどろとこぼれ落ちていた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 4)
+					PRINTFORML %ANAME(对象)%被男人们侵犯著
+					;TranslatedMark %ANAME(对象)%は男达に犯されている
+					PRINTFORML 作为母体被被触手寄生并夺走了自我的男人们进行着「修整」
+					;TranslatedMark 触手に寄生され、自我を乘っ取られた男达に母体としての「ならし」をされているのだ
+					PRINTFORML 每次被触手增强过的肉棒贯穿的时候、%ANAME(对象)%都会发出与意志无关的喘息声
+					;TranslatedMark 触手により增强されたペニスで贯かれるたび、%ANAME(对象)%は意志と关系なく喘いでしまう
+					PRINTFORML 结束的时候、两穴中不停滴落着他们的那根源是触手的精子……
+					;TranslatedMark 终わる顷には、两穴からは、彼らの、もとい触手の子种がどろどろとこぼれ落ちていた……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性交, 精爱, 奉仕, Ａ, Ｖ, 轮奸, Ｖ性交, Ａ性交", "膣内射精, 处女丧失, Ａ处女丧失, 接吻丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "轮奸")
+				;TranslatedMark 对象, "触手, 欲望, 性交, 精爱, 奉仕, Ａ, Ｖ, 轮奸, Ｖ性交, Ａ性交", "膣内射精, 处女丧失, Ａ处女丧失, キス丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "轮奸"
+			CASE 10
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 2)
+					PRINTFORML %ANAME(对象)%和男人交合著。但是这男人、也只是被触手寄生并失去了自我的肉人偶而已
+					;TranslatedMark %ANAME(对象)%は男と交わっている。男といっても、触手に寄生され自我を失った、肉の人形だ
+					PRINTFORML 接吻时从嘴吧到胃中、或是交合是从肉棒到子宫、男人体内的触手移动到%PRONOUN(对象)%的体内寄生了
+					;TranslatedMark 口づけた口から胃へ、あるいは交わる肉棒から子宫へ、男の中の触手は%PRONOUN(对象)%の体内に移动し寄生する
+					PRINTFORML 能「得到」他们的寄生、令%ANAME(对象)%感到了深深的喜悦……
+					;TranslatedMark 彼らに寄生「してもらえる」ことに、%ANAME(对象)%は深い悦びを感じていた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 4)
+					PRINTFORML %ANAME(对象)%被男人侵犯著。但是这男人、也只是被触手寄生并失去了自我的肉人偶而已
+					;TranslatedMark %ANAME(对象)%は男に犯されている。男といっても、触手に寄生され自我を失った肉の人形だ
+					PRINTFORML 寄生在男人体内的触手、从男人的口中、或是插入体内的肉棒中、转移到了%PRONOUN(对象)%的身体内
+					;TranslatedMark 男は口から、あるいは交わる肉棒から、自身に巣くう触手を%PRONOUN(对象)%の身体に移していく
+					PRINTFORML 成为了正体不明的东西的住处、让%ANAME(对象)%发出了悲鸣……
+					;TranslatedMark 得体の知れないものの住处にされることに、%ANAME(对象)%は悲鸣をあげている……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性交, 精爱, 奉仕, Ｖ, Ｖ性交", "膣内射精, 处女丧失, 接吻丧失, 口内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+				;TranslatedMark 对象, "触手, 欲望, 性交, 精爱, 奉仕, Ｖ, Ｖ性交", "膣内射精, 处女丧失, キス丧失, 口内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸"
+			CASE 11
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 3, 3)
+					PRINTFORML %ANAME(对象)%睡在肉质水槽之中
+					;TranslatedMark %ANAME(对象)%は肉の水槽の中で眠っている
+					PRINTFORML 水槽中积蓄的粘液、把%ANAME(对象)%的肉体改造的更适合作为苗床
+					;TranslatedMark 水槽に溜められた粘液が、%ANAME(对象)%の肉体をより苗床にふさわしいものに造り替えていく
+					PRINTFORML 即使是在睡着的时候被触手用来繁殖、%PRONOUN(对象)%也没有注意到
+					;TranslatedMark 眠っている间に触手に繁殖のため使われようとも、%PRONOUN(对象)%は气づかない
+					PRINTFORML 之后、醒来的%PRONOUN(对象)%、为了触手的繁栄、再次献上了自己的身体……
+					;TranslatedMark その后、目觉めた%PRONOUN(对象)%は、触手の繁栄のため、再びその身を捧げ始めた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 3, 3)
+					PRINTFORML %ANAME(对象)%被放在肉质水槽之中睡眠
+					;TranslatedMark %ANAME(对象)%は肉の水槽の中で眠らされている
+					PRINTFORML 水槽中积蓄的粘液、把%ANAME(对象)%的肉体改造为适合成为苗床了
+					;TranslatedMark 水槽に溜められた粘液が、%ANAME(对象)%の肉体を苗床に相应しい者に造り替えていく
+					PRINTFORML 即使是在睡着的时候被触手用来繁殖、但是在粘液的作用下也无法醒来
+					;TranslatedMark 眠っている间に触手に繁殖のため使われようとも、目觉めることすら粘液の作用でできない
+					PRINTFORML 之后总算是醒过来的%PRONOUN(对象)%、明白自己被做过什么后脸色一片惨白……
+					;TranslatedMark その后ようやく目觉めた%PRONOUN(对象)%は、自分がされたことを悟って青ざめた……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性交, 奉仕, 精爱, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｖ性交, Ａ性交", "膣内射精, 处女丧失, Ａ处女丧失, 接吻丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+				;TranslatedMark 对象, "触手, 欲望, 性交, 奉仕, 精爱, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｖ性交, Ａ性交", "膣内射精, 处女丧失, Ａ处女丧失, キス丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸"
+			CASE 12
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%的耳中被极细的触手钻了进去
+					;TranslatedMark %ANAME(对象)%の耳に极细の触手が入り込んでいる
+					PRINTFORML 然后进入了大脑、直接发出了电流、让%ANAME(对象)%感到了普通方式完全不可能得到的莫大的快感
+					;TranslatedMark それは脑にまで入り込み、直接电流を流して、普通ならあり得ない莫大な快乐を觉えさせる
+					PRINTFORML 能称之为至高无上的快感、让%ANAME(对象)%流着泪高潮了
+					;TranslatedMark 至高とも呼べるほどの快乐に、%ANAME(对象)%は泪を流してアクメする
+					PRINTFORML 责弄直到%ANAME(对象)%昏迷之后还在持续……
+					;TranslatedMark 责めは、%ANAME(对象)%が气绝してしまうまで续いた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 3, 4)
+					PRINTFORML %ANAME(对象)%的耳中被极细的触手钻了进去
+					;TranslatedMark %ANAME(对象)%の耳に极细の触手が入り込んでいる
+					PRINTFORML 然后进入了大脑、直接发出了电流、让%ANAME(对象)%感到了普通方式完全不可能得到的莫大的快感
+					;TranslatedMark それは脑にまで入り込み、直接电流を流して、普通ならあり得ない莫大な快乐を觉えさせる
+					PRINTFORML 被强行给予的暴力的快感、让%ANAME(对象)%与意志无关直接高潮了
+					;TranslatedMark 无理矢理觉えさせられる暴力的な快乐に、%ANAME(对象)%は意志と关系なくアクメしてしまう
+					PRINTFORML 责弄直到%ANAME(对象)%昏迷之后还在持续……
+					;TranslatedMark 责めは、%ANAME(对象)%が气绝してしまうまで续いた……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, Ｃ, Ｃ, Ｖ, Ｖ, Ａ, Ａ, Ｍ, Ｍ, Ｂ, Ｂ", "", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 13
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%的头、粘著水母一样的触手
+					;TranslatedMark %ANAME(对象)%の头に、クラゲのような触手が取り付いている
+					PRINTFORML 触手向%PRONOUN(对象)%的脑中发出了电流、操纵着肉体
+					;TranslatedMark 触手は%PRONOUN(对象)%の头に电流を流し、肉体を操作する
+					PRINTFORML 让%PRONOUN(对象)%掰开了自己的雌穴、然后触手把自己的繁殖腕插入其中、分离、寄生
+					;TranslatedMark %PRONOUN(对象)%に自ら雌穴を広げさせると、触手はその内に己の繁殖腕を差し込み、切り离し、寄生した
+					PRINTFORML 成为非人存在的栖息地的喜悦、让%ANAME(对象)%流出了泪水……
+					;TranslatedMark 人ならざる者の栖家にされる悦びに、%ANAME(对象)%は泪をこぼした……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 4)
+					PRINTFORML %ANAME(对象)%的头、粘著水母一样的触手
+					;TranslatedMark %ANAME(对象)%の头に、クラゲのような触手が取り付いている
+					PRINTFORML 触手向%PRONOUN(对象)%的脑中发出了电流、操纵着肉体
+					;TranslatedMark 触手は%PRONOUN(对象)%の头に电流を流し、肉体を操作する
+					PRINTFORML 让%PRONOUN(对象)%掰开了自己的雌穴、然后触手把自己的繁殖腕插入其中、分离、寄生
+					;TranslatedMark %PRONOUN(对象)%に自ら雌穴を広げさせると、触手はその内に己の繁殖腕を差し込み、切り离し、寄生した
+					PRINTFORML 成为非人存在的栖息地的恐惧、让%ANAME(对象)%流出了泪水……
+					;TranslatedMark 人ならざる者の栖家にされる恐怖に、%ANAME(对象)%は泪をこぼした……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 自慰, Ｖ, Ｖ性交", "膣内射精, 处女丧失", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 14
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%的头、粘著水母一样的触手
+					;TranslatedMark %ANAME(对象)%の头に、クラゲのような触手が取り付いている
+					PRINTFORML 触手向%PRONOUN(对象)%的脑中发出了电流、操纵着肉体
+					;TranslatedMark 触手は%PRONOUN(对象)%の头に电流を流し、肉体を操作する
+					PRINTFORML 触手让%PRONOUN(对象)%和同样被寄生的男人交合著、然后用子宫接受了那射出的精液
+					;TranslatedMark 触手は%PRONOUN(对象)%を同じく寄生された男と交わらせ、その精を子宫で受け止めさせた
+					PRINTFORML 子宫内被灼热的精子射入的感觉、让%PRONOUN(对象)%高潮了一次又一次……
+					;TranslatedMark 子宫内に热いモノが注がれていく感觉で、%PRONOUN(对象)%は何度も绝顶した……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%的头、粘著水母一样的触手
+					;TranslatedMark %ANAME(对象)%の头に、クラゲのような触手が取り付いている
+					PRINTFORML 触手向%PRONOUN(对象)%的脑中发出了电流、操纵着肉体
+					;TranslatedMark 触手は%PRONOUN(对象)%の头に电流を流し、肉体を操作する
+					PRINTFORML 触手让%PRONOUN(对象)%和同样被寄生的男人交合著、然后用子宫接受了那射出的精液
+					;TranslatedMark 触手は%PRONOUN(对象)%を同じく寄生された男と交わらせ、その精を子宫で受け止めさせた
+					PRINTFORML 子宫内被灼热的精子射入的感觉、让%PRONOUN(对象)%无法抗拒的高潮了……
+					;TranslatedMark 子宫内に热いモノが注がれていく感觉で、%PRONOUN(对象)%は否应なしに绝顶させられた……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性交, 精爱, 奉仕, Ｖ, Ｖ性交", "膣内射精, 处女丧失", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 15
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%的尻穴、被触手钻入了
+					;TranslatedMark %ANAME(对象)%の尻穴に、触手が潜り込んでいる
+					PRINTFORML 触手一边食用%PRONOUN(对象)%的排泄物、一边逆着内脏前进
+					;TranslatedMark それは%PRONOUN(对象)%の排泄物を食い渔りながら、内脏を逆走する
+					PRINTFORML 然后在最后、从口中冲了出来
+					;TranslatedMark そしてついには、口から飞び出した
+					PRINTFORML 人类完全做不到的行为所带来的喜悦、让被串刺的%ANAME(对象)%迎来了高潮……
+					;TranslatedMark 人相手にはできない行为の悦びに、%ANAME(对象)%は文字通り串刺しにされながら绝顶した……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 3, 4)
+					PRINTFORML %ANAME(对象)%的尻穴、被触手钻入了
+					;TranslatedMark %ANAME(对象)%の尻穴に、触手が潜り込んでいる
+					PRINTFORML 触手一边食用%PRONOUN(对象)%的排泄物、一边逆着内脏前进
+					;TranslatedMark それは%PRONOUN(对象)%の排泄物を食い渔りながら、内脏を逆走する
+					PRINTFORML 然后在最后、从口中冲了出来
+					;TranslatedMark そしてついには、口から飞び出した
+					PRINTFORML 人类完全做不到的行为、让%ANAME(对象)%在半癫半狂中忍耐著痛苦……
+					;TranslatedMark 人相手にはできない行为に、%ANAME(对象)%は半狂乱になりながら闷え苦しんだ……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性交, 精爱, Ａ, Ａ, Ａ扩张, Ａ扩张, Ａ性交", "Ａ处女丧失, 肠内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 16
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 2)
+					PRINTFORML 犯错的%ANAME(对象)%、正被触手鞭打著作为惩罚
+					;TranslatedMark ヘマをした%ANAME(对象)%は、罚として触手に鞭打ちされている
+					PRINTFORML 在锐利的破空声后、响起了打在肉体上听起来非常痛的声音
+					;TranslatedMark 锐い风切り音の后、肉を打つ痛々しい音が响く
+					PRINTFORML %ANAME(对象)%在那难以忍耐的痛苦下、却因为快感而陷入恍惚不停扭动着身体……
+					;TranslatedMark %ANAME(对象)%は耐えがたい苦痛と、それにより得られる恍惚に身もだえしている……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 3, 4)
+					PRINTFORML 反抗的%ANAME(对象)%、正被触手鞭打著作为惩罚
+					;TranslatedMark 反抗的な%ANAME(对象)%は、罚として触手に鞭打ちされている
+					PRINTFORML 在锐利的破空声后、响起了打在肉体上听起来非常痛的声音
+					;TranslatedMark 锐い风切り音の后、肉を打つ痛々しい音が响く
+					PRINTFORML %ANAME(对象)%因为那难以忍耐的痛苦、只能不断的发出悲鸣……
+					;TranslatedMark %ANAME(对象)%は耐えがたい苦痛に、ただただ悲鸣をあげている……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 苦痛快乐, 紧缚, 被虐", "", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+				;TranslatedMark 对象, "触手, 欲望, 苦痛快乐, 紧缚, マゾ", "", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸"
+			CASE 17
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 2)
+					PRINTFORML 犯错的%ANAME(对象)%、正被触手电击著作为惩罚
+					;TranslatedMark ヘマをした%ANAME(对象)%は、罚として触手に电击を浴びせられている
+					PRINTFORML 在噼啪声响起后、周围弥漫起了肉烧焦的气味
+					;TranslatedMark ばちばちという音とともに、肉の焦げる匂いがあたりに漂う
+					PRINTFORML %ANAME(对象)%在那难以忍耐的痛苦下、却因为快感而陷入恍惚不停扭动着身体……
+					;TranslatedMark %ANAME(对象)%は耐えがたい苦痛と、それにより得られる恍惚に身もだえしている……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 3, 4)
+					PRINTFORML 犯错的%ANAME(对象)%、正被触手电击著作为惩罚
+					;TranslatedMark ヘマをした%ANAME(对象)%は、罚として触手に电击を浴びせられている
+					PRINTFORML 在噼啪声响起后、周围弥漫起了肉烧焦的气味
+					;TranslatedMark ばちばちという音とともに、肉の焦げる匂いがあたりに漂う
+					PRINTFORML %ANAME(对象)%因为那难以忍耐的痛苦、只能不断的发出悲鸣……
+					;TranslatedMark %ANAME(对象)%は耐えがたい苦痛に、ただただ悲鸣をあげている……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 苦痛快乐, 紧缚, 被虐", "", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+				;TranslatedMark 对象, "触手, 欲望, 苦痛快乐, 紧缚, マゾ", "", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸"
+			CASE 18
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%的雌穴被触手插入了
+					;TranslatedMark %ANAME(对象)%の雌穴に触手が入り込んでいる
+					PRINTFORML 那触手甚至进入了%PRONOUN(对象)%的子宫内、侵犯著子宫内部
+					;TranslatedMark それは%PRONOUN(对象)%の子宫内にまでいたり、その内部までをも犯していく
+					PRINTFORML 从人类对象那无法得到的快感、让%PRONOUN(对象)%身体不停颤动
+					;TranslatedMark 人间相手では得られない快乐に、%PRONOUN(对象)%は身闷えしてヨガる
+					PRINTFORML 不久后被白浊内射之时、%ANAME(对象)%激烈高潮了……
+					;TranslatedMark やがて白浊が吐き出されると、%ANAME(对象)%は激しく绝顶した……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%的雌穴被触手插入了
+					;TranslatedMark %ANAME(对象)%の雌穴に触手が入り込んでいる
+					PRINTFORML 那触手甚至进入了%PRONOUN(对象)%的子宫内、侵犯著子宫内部
+					;TranslatedMark それは%PRONOUN(对象)%の子宫内にまでいたり、その内部までをも犯していく
+					PRINTFORML 从人类对象那无法得到的快感、让%PRONOUN(对象)%身体不停颤动
+					;TranslatedMark 人间相手では得られない快乐に、%PRONOUN(对象)%は身闷えしてヨガる
+					PRINTFORML 不久后被白浊内射之时、%ANAME(对象)%激烈高潮了……
+					;TranslatedMark やがて白浊が吐き出されると、%ANAME(对象)%は激しく绝顶した……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性交, 精爱, Ｖ, Ｖ扩张, Ｖ性交", "处女丧失, 膣内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 19
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%的体内寄生著触手
+					;TranslatedMark %ANAME(对象)%の体内に触手が寄生している
+					PRINTFORML 那触手在%ANAME(对象)%的子宫之内蠢动着、从内部给予著快感
+					;TranslatedMark それは%ANAME(对象)%の子宫の中で蠢き、内部から快乐を与える
+					PRINTFORML 提供自己的肉体作为触手的栖息地所带来的满足感、让%ANAME(对象)%因为快感而不停颤抖著……
+					;TranslatedMark 己の肉体を栖み家として提供できる满足感とともに、%ANAME(对象)%は快感に震えていた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 4)
+					PRINTFORML %ANAME(对象)%的体内寄生著触手
+					;TranslatedMark %ANAME(对象)%の体内に触手が寄生している
+					PRINTFORML 那触手在%ANAME(对象)%的子宫之内蠢动着、从内部给予著快感
+					;TranslatedMark それは%ANAME(对象)%の子宫の中で蠢き、内部から快乐を与える
+					PRINTFORML 自己的肉体被触手当做栖息地使用所带来的恐惧、让%ANAME(对象)%浑身颤抖……
+					;TranslatedMark 己の肉体を栖み家として利用されることに恐怖し、%ANAME(对象)%は震えている……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, Ｖ, Ｖ, Ｖ性交", "处女丧失, 膣内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 20
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%嘴巴被触手塞了进去
+					;TranslatedMark %ANAME(对象)%は口に触手をねじ込まれている
+					PRINTFORML 不只是喉咙、连胃部都被侵犯的喜悦、让%ANAME(对象)%非常满足
+					;TranslatedMark 喉のみならず、胃までをも犯される悦びに、%ANAME(对象)%はよがっている
+					PRINTFORML 不久后触手分离了自己的前端部分、寄生了%ANAME(对象)%
+					;TranslatedMark やがて触手は己の先端部を切り离し、%ANAME(对象)%に寄生した
+					PRINTFORML 提供自己的肉体作为触手的栖息地所带来的满足感、让%ANAME(对象)%因为快感而不停颤抖著……
+					;TranslatedMark 己の肉体を栖み家として提供できる满足感とともに、%ANAME(对象)%は快感に震えていた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 4)
+					PRINTFORML %ANAME(对象)%嘴巴被触手塞了进去
+					;TranslatedMark %ANAME(对象)%は口に触手をねじ込まれている
+					PRINTFORML 不只是喉咙、连胃部都被侵犯的痛苦和屈辱、让%ANAME(对象)%脸色扭曲
+					;TranslatedMark 喉のみならず、胃までをも犯される苦痛と屈辱に、%ANAME(对象)%は颜を歪めている
+					PRINTFORML 不久后触手分离了自己的前端部分、寄生了%ANAME(对象)%
+					;TranslatedMark やがて触手は己の先端部を切り离し、%ANAME(对象)%に寄生した
+					PRINTFORML 自己的肉体被当做栖息地所带来的恐惧、让%ANAME(对象)%浑身颤抖……
+					;TranslatedMark 己の肉体を栖み家とされる恐怖に、%ANAME(对象)%は震えていた……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性技, Ｍ, 苦痛快乐, 被虐", "接吻丧失, 口内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+				;TranslatedMark 对象, "触手, 欲望, 性技, Ｍ, 苦痛快乐, マゾ", "キス丧失, 口内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸"
+			CASE 21
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%正要被花蕾状的触手丸吞
+					;TranslatedMark %ANAME(对象)%は蕾のような触手に丸吞みにされようとしている
+					PRINTFORML 在张开大口的触手的内部、有无数的小触手正在蠢动、急切地等待着猎物
+					;TranslatedMark 大口を开いた触手のその内部には、无数の小さな触手が蠢き、获物を今か今かと待ち构えている
+					PRINTFORML 对被当做饵食的期待、让%ANAME(对象)%心跳不断加速
+					;TranslatedMark 饵食にされることへの期待に、%ANAME(对象)%は胸を高鸣らせている
+					PRINTFORML 不久后%ANAME(对象)%被触手吞了下去、从那里面传出了淫乱的娇喘声
+					;TranslatedMark やがて%ANAME(对象)%が触手に吞まれると、その中からたまらないといった娇声が响いた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 4)
+					PRINTFORML %ANAME(对象)%正要被花蕾状的触手丸吞
+					;TranslatedMark %ANAME(对象)%は蕾のような触手に丸吞みにされようとしている
+					PRINTFORML 在张开大口的触手的内部、有无数的小触手正在蠢动、急切地等待着猎物
+					;TranslatedMark 大口を开いた触手のその内部には、无数の小さな触手が蠢き、获物を今か今かと待ち构えている
+					PRINTFORML 被当做饵食所带来的恐惧、让%ANAME(对象)%不断挣扎、想要脱离触手
+					;TranslatedMark 饵食にされることへの恐怖に、%ANAME(对象)%は暴れるが、触手は离してくれない
+					PRINTFORML 不久后%ANAME(对象)%被触手吞了下去、从那里面传出了悲鸣……
+					;TranslatedMark やがて%ANAME(对象)%が触手に吞まれると、その中から悲鸣が响いた……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性技, 奉仕, 精爱, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ｍ, Ｍ, Ａ, Ａ, Ｖ性交, Ａ性交", "膣内射精, 处女丧失, 接吻丧失, Ａ处女丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+				;TranslatedMark 对象, "触手, 欲望, 性技, 奉仕, 精爱, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ｍ, Ｍ, Ａ, Ａ, Ｖ性交, Ａ性交", "膣内射精, 处女丧失, キス丧失, Ａ处女丧失, 肠内射精, 口内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸"
+			CASE 22
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 2)
+					PRINTFORML %ANAME(对象)%作为触手的下属、袭击了附近的村落
+					;TranslatedMark %ANAME(对象)%は触手の手驹として、近くの村落を袭击した
+					PRINTFORML 发现能成为出色母体的年轻姑娘和能成为士兵的男性后、就亲吻上去让自己体内的触手寄生对方
+					;TranslatedMark 兵になれそうな男や母体になれそうな若い娘を见つけては、口づけて己の体内の触手を寄生させる
+					PRINTFORML 已经完全成为了触手的尖兵的成为了母体的%ANAME(对象)%、完全没有良心这种东西了……
+					;TranslatedMark 触手の兵にして母体になり果てた%ANAME(对象)%に、良心などは残っていなかった……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 7)
+					PRINTFORML %ANAME(对象)%被强迫作为触手的下属、袭击了附近的村落
+					;TranslatedMark %ANAME(对象)%は触手の手驹として、近くの村落を袭击させられた
+					PRINTFORML 发现能成为出色母体的年轻姑娘和能成为士兵的男性后、就亲吻上去让自己体内的触手寄生对方
+					;TranslatedMark 兵になれそうな男や母体になれそうな若い娘を见つけては、口づけて己の体内の触手を寄生させる
+					PRINTFORML 即使受到了良心的谴责、但是被寄生的%ANAME(对象)%也无法违抗触手……
+					;TranslatedMark 良心の呵责を觉えながらも、寄生されている%ANAME(对象)%は触手に逆らえなかった……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性技, 奉仕, 百合", "", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 23
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 3, 3)
+				PRINTFORML %ANAME(对象)%的脸上、粘著风镜一样的触手
+				;TranslatedMark %ANAME(对象)%の颜に、ゴーグルのような触手が张り付いている
+				PRINTFORML 触手让%PRONOUN(对象)%观看着洗脑用的影像、改写%PRONOUN(对象)%的自我
+				;TranslatedMark 触手は%PRONOUN(对象)%に洗脑用の映像を见せ、自我を书换える
+				PRINTFORML 改写结束后、%PRONOUN(对象)%立即、就把身体献给了他们
+				;TranslatedMark 书换えが终わると、%PRONOUN(对象)%は早速、彼らに身体を明け渡した
+				PRINTFORML 直到%ANAME(对象)%昏迷为止、授种一直在持续著……
+				;TranslatedMark %ANAME(对象)%が气绝するまで、种を植え付け续けた……
+				CALL FUCK_SP(对象, "触手, 欲望, 性交, 精爱, Ｖ, Ｖ性交", "膣内射精, 处女丧失", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 24
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%的脖子以下、都被埋在肉块之中
+					;TranslatedMark %ANAME(对象)%は首から下まで、肉の块に埋まっている
+					PRINTFORML 在那其中、有数不清的触手在爱抚著%PRONOUN(对象)%、然后抽插著两穴
+					;TranslatedMark その中では、数え切れない触手が%PRONOUN(对象)%を爱抚し、そして两穴をほじくっている
+					PRINTFORML 在身体完全无法动弹的情况下、%PRONOUN(对象)%一直露出著淫乱的高潮脸……
+					;TranslatedMark 身动き一つ取れない中で、%PRONOUN(对象)%はだらしないヨガり颜を晒し续けた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 3, 4)
+					PRINTFORML %ANAME(对象)%的脖子以下、都被埋在肉块之中
+					;TranslatedMark %ANAME(对象)%は首から下まで、肉の块に埋まっている
+					PRINTFORML 在那其中、有数不清的触手在爱抚著%PRONOUN(对象)%、然后抽插著两穴
+					;TranslatedMark その中では、数え切れない触手が%PRONOUN(对象)%を爱抚し、そして两穴をほじくっている
+					PRINTFORML 在身体完全无法动弹的情况下、%PRONOUN(对象)%只能不停的悲鸣著……
+					;TranslatedMark 身动き一つ取れない中で、%PRONOUN(对象)%はただ悲鸣をあげていた……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性交, 精爱, Ｖ, Ａ, Ｖ性交, Ａ性交", "膣内射精, 处女丧失, Ａ处女丧失, 肠内射精", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 25
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%被触手插入了雌穴
+					;TranslatedMark %ANAME(对象)%は雌穴を触手に贯かれている
+					PRINTFORML 敏感的肉襞被不停摩擦、让%ANAME(对象)%因为快感而显得发狂
+					;TranslatedMark 敏感な肉襞を擦られ、%ANAME(对象)%はヨガり狂っている
+					PRINTFORML 不久后、触手在%ANAME(对象)%的最深处射出了种子
+					;TranslatedMark やがて触手は、%ANAME(对象)%の奥深くで子种を放ち始めた
+					PRINTFORML 当触手拔出时、%PRONOUN(对象)%的腹部如同怀孕一般膨胀了起来……
+					;TranslatedMark 触手が引き拔かれた时、%PRONOUN(对象)%の腹は妊娠したかのように膨れあがっていた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%被触手插入了雌穴
+					;TranslatedMark %ANAME(对象)%は雌穴を触手に贯かれている
+					PRINTFORML 敏感的肉襞被不停摩擦、让%ANAME(对象)%与意志无关感到了强烈快感
+					;TranslatedMark 敏感な肉襞を擦られ、%ANAME(对象)%は意志と关系なくヨガらされる
+					PRINTFORML 不久后、触手在%ANAME(对象)%的最深处射出了种子
+					;TranslatedMark やがて触手は、%ANAME(对象)%の奥深くで子种を放ち始めた
+					PRINTFORML 当触手拔出时、%PRONOUN(对象)%的腹部如同怀孕一般膨胀了起来……
+					;TranslatedMark 触手が引き拔かれた时、%PRONOUN(对象)%の腹は妊娠したかのように膨れあがっていた……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性交, Ｖ扩张, Ｖ, Ｖ, Ｖ性交", "膣内射精, 膣内射精, 处女丧失", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+			CASE 26
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%和%LOCALS:0%交合著
+					;TranslatedMark %ANAME(对象)%は%LOCALS:0%と交わっている
+					PRINTFORML 跨坐在他的身上扭动着腰、不停地榨取着白浊
+					;TranslatedMark 彼の上に跨がって腰を振り、白浊を何度も榨り取っている
+					PRINTFORML 由于%LOCALS:0%的肉体被触手强化过、所以像是无底洞般射出了大量的精子
+					;TranslatedMark %LOCALS:0%の肉体は触手に强化されており、底なしのように种を放っている
+					PRINTFORML 行为终于结束的时候、%ANAME(对象)%的腹部已经膨胀地如同孕妇一般……
+					;TranslatedMark 行为が终わる顷には、%ANAME(对象)%の腹は妊妇のように膨れあがっていた……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 4)
+					PRINTFORML %ANAME(对象)%被%LOCALS:0%侵犯著
+					;TranslatedMark %ANAME(对象)%は%LOCALS:0%に犯されている
+					PRINTFORML 即使恳求道不要这样、但是意识被触手夺走的%LOCALS:0%完全充耳不闻
+					;TranslatedMark やめてくれと恳愿するも、%LOCALS:0%は意识を触手に乘っ取られており、闻き入れない
+					PRINTFORML 在激烈的抽插过程中、%ANAME(对象)%的身体渐渐地感到了快感
+					;TranslatedMark 激しいピストンを受けているうちに、%ANAME(对象)%の身体は快乐にほだされていく
+					PRINTFORML 行为终于结束的时候、%ANAME(对象)%的腹部已经膨胀地如同孕妇一般……
+					;TranslatedMark 行为が终わる顷には、%ANAME(对象)%の腹は妊妇のように膨れあがっていた……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性交, 精爱, Ｖ, Ｍ, Ｃ, Ｂ, Ｖ性交", "膣内射精, 处女丧失, 接吻丧失", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+				;TranslatedMark 对象, "触手, 欲望, 性交, 精爱, Ｖ, Ｍ, Ｃ, Ｂ, Ｖ性交", "膣内射精, 处女丧失, キス丧失", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸"
+			CASE 27
+				IF 士官フラグ
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 5)
+					PRINTFORML %ANAME(对象)%和%LOCALS:0%一边接吻一边交合著
+					;TranslatedMark %ANAME(对象)%は%LOCALS:0%と口づけをかわしながら交わっている
+					PRINTFORML 互相从口中、秘部、交换着体内寄生的触手
+					;TranslatedMark 互いの口から、秘部から、互いの体内に巣くう触手を交换しているのだ
+					PRINTFORML 随着交换的进行行为越发激烈起来、让%ANAME(对象)%因快感而感到非常满足
+					;TranslatedMark 交换が进むにともない行为も激しくなり、%ANAME(对象)%は快乐にヨガっている
+					PRINTFORML 不久后在%LOCALS:0%授种的时候、已经披头散发的%ANAME(对象)%迎来了高潮了……
+					;TranslatedMark やがて%LOCALS:0%が种を植え付けると、%ANAME(对象)%は发を振り乱して绝顶した……
+				ELSE
+					;(画像パッチ)
+					PRINTFORML
+					CALL 画像表示(对象, 2, 4)
+					PRINTFORML %ANAME(对象)%被%LOCALS:0%强吻并侵犯著
+					;TranslatedMark %ANAME(对象)%は%LOCALS:0%に口づけされ、犯されている
+					PRINTFORML 从那口中、秘部、转移著寄生在体内的触手
+					;TranslatedMark その口から、秘部から、体内に巣くう触手を移されているのだ
+					PRINTFORML 随着寄生的进行行为越发激烈起来、让%ANAME(对象)%无法抗拒的感到了快感
+					;TranslatedMark 寄生が进むにともない行为も激しくなり、%ANAME(对象)%は否应なしにヨガらされる
+					PRINTFORML 不久后在%LOCALS:0%授种的时候、让%ANAME(对象)%的身体违背了意志直接高潮了……
+					;TranslatedMark やがて%LOCALS:0%が种を植え付けると、%ANAME(对象)%は意志にかかわらず绝顶させられた……
+				ENDIF
+				CALL FUCK_SP(对象, "触手, 欲望, 性交, 精爱, 奉仕, 性技, Ｖ, Ｍ, Ｃ, Ｂ, Ｖ性交", "膣内射精, 处女丧失, 接吻丧失", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸")
+				;TranslatedMark 对象, "触手, 欲望, 性交, 精爱, 奉仕, 性技, Ｖ, Ｍ, Ｃ, Ｂ, Ｖ性交", "膣内射精, 处女丧失, キス丧失", 势力番号, GET_SPERM_ID("触手"), "触手", "触手", "触手", "强奸"
+		ENDSELECT
+	;-------------------------ここから泛用---------------------------------
+	CASE 3
+ENDSELECT
+

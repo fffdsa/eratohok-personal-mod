@@ -1,0 +1,187 @@
+﻿@KOJO_DAILY_K134_BATH_PLAY_DREAM_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K134_BATH_PLAY_DREAM_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K134_BATH_PLAY_DREAM_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:ドレミー_混浴の诱い
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1) && TALENT:对象:恋慕
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K134_BATH_PLAY_DREAM_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K134_BATH_PLAY_DREAM(对象)
+#DIM 对象
+
+PRINTFORML 深夜，在自己的房间里工作的时候，有听到敲门声
+;TranslatedMark 深夜、自室で仕事をしているとドアをノックする音がした
+PRINTFORML 一边想着这个时候会是谁，一边出去一看，立着一个抱着洗浴用具的%ANAME(对象)%
+;TranslatedMark こんな时分に谁だろうかと思いながら出てみると、洗面用具を胁に抱えた%ANAME(对象)%が立っていた
+IF ABL:对象:性知识 > 0
+	PRINTFORML 也许是心理作用吧，红着脸还扭扭捏捏的有点害羞的样子
+	;TranslatedMark 心なしか颊を染めながら、もじもじとやや耻ずかしそうにしている
+	PRINTFORMW 问 她有什么事，她带着稍稍结巴的语气邀请我一起去洗澡
+	;TranslatedMark 何の用かと访ねると、やや口ごもりながら一绪にお风吕に入らないかと诱ってきた
+ELSE
+	PRINTFORML 看到%ANAME(MASTER)%的%ANAME(对象)%露出笑容挥手
+	;TranslatedMark %ANAME(MASTER)%を见た%ANAME(对象)%は笑颜を见せて手を振ってきた
+	PRINTFORMW 当问她有什么事，她天真可爱地问要一起洗澡吗
+	;TranslatedMark 何の用かと讯ねると、一绪にお风吕に入らないかと无邪气に诱ってきた
+ENDIF
+PRINTFORML 怎么办？
+;TranslatedMark どうしよう？
+CALL ASK_YN("一起去", "礼貌地推辞了")
+IF RESULT == 1
+	PRINTFORML 对不起，我还有工作
+	;TranslatedMark 申し译ないが、まだ仕事がある
+	PRINTFORMW 被拒绝的%ANAME(对象)%很遗憾地离开了
+	;TranslatedMark 断ると%ANAME(对象)%は残念そうに去っていった
+	RETURN 1
+ELSE
+	PRINTFORML 好不容易邀请你，让我一起去吧
+	;TranslatedMark せっかくのお诱いだ、ご一绪させてもらうことにしよう
+	PRINTFORMW 当%ANAME(MASTER)%同意后，%ANAME(对象)%开心地笑了
+	;TranslatedMark %ANAME(MASTER)%が了承すると、%ANAME(对象)%は嬉しそうに笑った
+	PRINTFORML 
+ENDIF
+PRINTFORML 因为是深夜，所以大浴场里没有人，处于包场状态
+;TranslatedMark 深夜なこともあって大浴场には谁もおらず、贷し切り状态だった
+PRINTFORML 在感觉比平时更宽敞的浴场里，%ANAME(MASTER)%和%ANAME(对象)%不知道为什么激昂了起来
+;TranslatedMark 普段よりも広く感じる浴场に%ANAME(MASTER)%と%ANAME(对象)%はなんとなくテンションが上がる
+PRINTFORML 「那我先去冲下身子……」
+;TranslatedMark 「それじゃ身体洗ってくるわね……」
+PRINTFORMW %ANAME(对象)%好像在清洗身体……
+;TranslatedMark %ANAME(对象)%は身体を洗うようだが……
+PRINTFORMW 「嗯？怎么了？%ANAME(MASTER)%？」
+;TranslatedMark 「んっ？　どうかしたの%ANAME(MASTER)%？」
+CALL ASK_YN("帮你洗下身子", "没什么，没事了")
+IF RESULT == 1
+	PRINTFORML 「？是的……」
+	;TranslatedMark 「？　そう……」
+	PRINTFORMW %ANAME(MASTER)%一边眺望着%ANAME(对象)%的身体，一边享受着泡澡的乐趣
+	;TranslatedMark %ANAME(MASTER)%达は身体を洗う%ANAME(对象)%を眺めつつお风吕を乐しんだ
+ELSE
+	PRINTFORML 「要给我洗身体吗？嗯…那就拜托你了」
+	;TranslatedMark 「身体を洗ってやる？　んー…じゃあお愿いしようかしら」
+	PRINTFORML %ANAME(对象)%背向%ANAME(MASTER)%
+	;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%に背を向ける
+	PRINTFORML 「…呵呵，没想到会让别人帮我洗浴呢」
+	;TranslatedMark 「…ふふっ、まさか他人に身体を洗われるなんてね…」
+	PRINTFORMW %ANAME(MASTER)%用海绵开始清洗%ANAME(对象)%的身体…
+	;TranslatedMark %ANAME(MASTER)%はスポンジで%ANAME(对象)%の身体を洗い始めた…
+	PRINTFORML 
+	PRINTFORML 
+	;SHOW_IMAGE ai_k134_e10_1
+	CALL SHOW_IMAGE("ai_k134_e10_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORML 「…没想到洗得还很温柔呢」
+	;TranslatedMark 「…意外と优しく洗うのですね」
+	PRINTFORML 不仅不是很用力，而且还很细心，%ANAME(MASTER)%像是很重视%ANAME(对象)%的背肌再认真清洗
+	;TranslatedMark 强すぎずそれでいて繊细に、%ANAME(对象)%の背肌を大事に扱うようにスポンジで洗う%ANAME(MASTER)%
+	PRINTFORML 「诶，要站起来吗？」
+	;TranslatedMark 「えっ、立つの？」
+	PRINTFORML %ANAME(MASTER)%让%ANAME(对象)%站起来，不仅是背肌，连脚尖的指甲和手指的缝隙也用泡沫包裹着%ANAME(对象)%的身体…
+	;TranslatedMark %ANAME(MASTER)%は%ANAME(对象)%を立たせ、背肌のみならず足先の爪や指の隙间まで%ANAME(对象)%の身体を泡で包んでいく…
+	PRINTFORML 「啊……那里，那里」
+	;TranslatedMark 「あっ……そこっ」
+	PRINTFORMW %ANAME(对象)%被温柔地爱抚大腿内侧，发出性感的声音…
+	;TranslatedMark %ANAME(对象)%は太ももの内侧を优しく爱抚するように洗われ、色っぽい声を漏らしてしまう…
+	PRINTFORML 
+	PRINTFORML
+	PRINTFORML 「（为什么要好好洗啊……呜）」
+	;TranslatedMark 「(な、なんでちゃんと洗うのよ……っ)」
+	PRINTFORML 仿佛全身都被泡沫灼热般的洗净方式，与泡沫不同的是，%ANAME(对象)%一边流着泪一边脸红着用手遮住了脸
+	;TranslatedMark まるで泡で全身を焦らされるような洗われ方に、泡とは违ったぬめりを垂れ流しながら%ANAME(对象)%は赤面し手で颜を隐している
+	PRINTFORML %ANAME(MASTER)%放下手中的海绵，从背后抱住%ANAME(对象)%的身体
+	;TranslatedMark %ANAME(MASTER)%は持っていたスポンジを置き、%ANAME(对象)%の身体を后ろから抱きしめた
+	PRINTFORMW 对于突然的拥抱，%ANAME(对象)%没有出声，尽管如此，她还是捂着脸惊讶不已……
+	;TranslatedMark 突然の抱き缔めに%ANAME(对象)%は声を出さず、それでいて颜を抑えたまま惊いているようだ……
+	PRINTFORML 
+	PRINTFORML
+	PRINTFORML 手指像描着浮现在肩胛骨上的线一样滑了下来，然后将手臂伸入两侧紧紧抱住
+	;TranslatedMark 肩甲骨に浮き出る线をなぞるように指を滑らし、そのまま两胁に腕を入れ强く抱きしめる
+	PRINTFORML  %ANAME(MASTER)%的胸部小而柔软，这让%ANAME(对象)%的背部感觉更强烈了	
+    ;TranslatedMark %ANAME(MASTER)%の胸には、小さくて柔らかい、そんな%ANAME(对象)%の背中の感触がより一层强く感じられた
+	PRINTFORML 「……」
+	PRINTFORML 手拉手五指相扣在一起的感觉……
+	;TranslatedMark 手に手が重なる感触がする……
+	PRINTFORMW %ANAME(对象)%不再用手隐藏自己已经通红的脸，而是把手放在紧紧抱住自己的手臂上
+	;TranslatedMark %ANAME(对象)%は红い颜を隐すのをやめ、自らを抱き缔める腕の上に手を重ねている
+	PRINTFORML 
+	PRINTFORML
+	PRINTFORML 彼此的身体通过泡沫紧贴在一起，共同感受心跳和体温……
+	;TranslatedMark 互いの身体が泡越しに密着し、鼓动や体温を共有しあった……
+	PRINTFORML 「……真幸福啊」
+	;TranslatedMark 「……幸せよ」
+	PRINTFORML %ANAME(对象)%一边用手
+	;TranslatedMark 抚でるような独り言を漏らす%ANAME(对象)%
+	PRINTFORML %ANAME(MASTER)%过了一会儿后，在%ANAME(对象)%的耳朵上呼了一口气
+	;TranslatedMark %ANAME(MASTER)%はしばらくした后、%ANAME(对象)%の耳にふっと吐息を当てた
+	PRINTFORML 「噫！%ANAME(MASTER)%你啊…真是的」
+	;TranslatedMark 「ひぅ！　%ANAME(MASTER)%ったら…もうっ」
+	PRINTFORMW 在安静而柔和的氛围中，仿佛刚交往的情侣一样笑着生气的%ANAME(对象)%
+	;TranslatedMark 静かで柔らかい氛围气から、まるで付き合いたてのカップルのように笑颜で怒る%ANAME(对象)%
+	PRINTFORML
+	PRINTFORML
+	PRINTFORML 一边拥抱，一边像开玩笑一样道歉的%ANAME(MASTER)%
+	;TranslatedMark 抱き缔めながらも、茶化すように谢る%ANAME(MASTER)%
+	PRINTFORML 「呼……你这个人真是……啊呵呵」
+	;TranslatedMark 「ほんっとっ……あなたって人はもうっ……ふふふっ」
+	PRINTFORML 虽然还在笑着，%ANAME(对象)%的手却不想从抱着自己的手臂上放开
+	;TranslatedMark 笑いながらも、%ANAME(对象)%自身を包む腕から手を放そうとしない
+	PRINTFORML %ANAME(MASTER)%用手指玩弄了%ANAME(对象)%的肚脐
+	;TranslatedMark %ANAME(MASTER)%は%ANAME(对象)%のへそを指で弄んだ
+	PRINTFORML 「哎呀」
+	;TranslatedMark 「ひゃんっ」
+	PRINTFORMW %ANAME(对象)%不由得叫出声来松开手
+	;TranslatedMark 思わず声を上げ手を缓める%ANAME(对象)%
+	PRINTFORML
+	PRINTFORML
+	PRINTFORML 在那个空隙%ANAME(MASTER)%拔出一只手抓住了水龙头
+	;TranslatedMark その隙に%ANAME(MASTER)%は片腕を拔いてシャワーの首を掴んだ
+	PRINTFORML 「要冲了吗？我想再这样呆一会可以不？」
+	;TranslatedMark 「もう流しちゃうの？　私はもうちょっとこのままヌメヌメでも良いのになーっ？」
+	PRINTFORML %ANAME(对象)%抬起头，睁开眼睛开玩笑地说
+	;TranslatedMark %ANAME(对象)%は首から上だけ振り向かせ、上目遣いで冗谈气味に言う
+	PRINTFORML %ANAME(MASTER)%一边开玩笑一边转淋浴器，淋浴处慢慢喷出热水
+	;TranslatedMark %ANAME(MASTER)%が冗谈を受け流しつつシャワーコックを捻ると、シャワーの先から徐々に暖かい汤が喷き出す
+	PRINTFORML 稍微降低淋浴的温度，瞄准%ANAME(对象)%紧绷的乳头放热水
+	;TranslatedMark 少しシャワーの威力を下げ、%ANAME(对象)%の张り诘めた乳首を狙ってお汤を当てる
+	PRINTFORML 「啊……真是的…%ANAME(MASTER)%你啊……」
+	;TranslatedMark 「んっ……もう、%ANAME(MASTER)%ったら……」
+	PRINTFORML %ANAME(对象)%露出了似乎感到舒服般的微笑
+	;TranslatedMark 少し感じる素振りを见せつつ微笑む%ANAME(对象)%
+	PRINTFORMW %ANAME(MASTER)%就这样用淋浴的热水把%ANAME(对象)%身体的泡沫洗掉了……
+	;TranslatedMark %ANAME(MASTER)%はそのままシャワーのお汤で%ANAME(对象)%の身体の泡を落としていった……
+	CFLAG:对象:好感度 += 200
+	KDVAR:对象:ドレミー_混浴の诱い = 1
+ENDIF
+
+
+RETURN 1

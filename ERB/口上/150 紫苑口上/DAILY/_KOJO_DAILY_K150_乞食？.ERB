@@ -1,0 +1,124 @@
+﻿@KOJO_DAILY_K150_BEGGER_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K150_BEGGER_RATE(对象)
+#DIM 对象
+RETURN 40
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K150_BEGGER_DECISION(对象)
+#DIM 对象
+
+SIF CFLAG:对象:特殊状态 != 特殊状态_放浪
+	RETURN 0
+
+SIF KDVAR:对象:紫苑_物乞い
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K150_BEGGER_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K150_BEGGER(对象)
+#DIM 对象
+
+KDVAR:对象:紫苑_物乞い = 1
+
+PRINTFORMW 「那个……那里的人、能帮帮我么……？」
+;SHOW_IMAGE ai_k150_e2_1
+CALL SHOW_IMAGE("ai_k150_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 走在路上的时候、从巷子里传来了少女的声音
+PRINTFORMW 看起来像是乞丐一样……
+PRINTFORMW 「这一阵子、什么都没吃……」
+PRINTFORML 「真的很不好意思、但是有什么吃的的话、能给我么？」
+PRINTFORML 
+CALL ASK_YN("施舍", "现在什么都没有")
+
+IF RESULT == 1
+	PRINTFORML 「是么……那也没办法」
+	PRINTFORML 「……肚子好饿啊」
+	PRINTFORML 留下少女、离开了那里……
+	RETURN 1
+ENDIF
+
+CFLAG:对象:面识 = 1
+
+PRINTFORML 「真的么？　太谢谢你了！」
+PRINTFORMW %ANAME(MASTER)%拿出食物之后、%ANAME(对象)%的眼睛一亮……
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+;SHOW_IMAGE ai_k150_e2_2
+CALL SHOW_IMAGE("ai_k150_e2_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 「真的是得救了、谢谢你」
+PRINTFORMW 「平时的话都是妹妹负责赚钱给我花的、但是现在走散了……」
+PRINTFORML 少女自称自己叫%NAME_FORMAL(对象)%
+PRINTFORMW 作为贫乏神的%PRONOUN(对象)%、据说必然会遭受不幸
+PRINTFORMW 失去妹妹的援助正穷困潦倒的时候、%ANAME(MASTER)%刚好路过了
+PRINTFORML 「非常感谢你的帮助、作为回礼有什么我能做的么」
+PRINTFORML 「虽然这么说了、但是我并不能像妹妹一样从其他地方把钱弄来给你……」
+PRINTFORML 似乎听到了很危险的话、那么该怎么办……
+PRINTFORML 
+CALL ASK_MULTI_JUDGE("成为同伴", 1, "教点什么", 1, "让我上吧！", HAS_PENIS(MASTER), "不用了", 1)
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 「诶……是认真的么？」
+		PRINTFORML 「不、并不是讨厌什么的、我可是贫乏神哟」
+		PRINTFORMW 「即使如此也可以的话……请多多关照」
+		PRINTFORMW %ANAME(对象)%提心吊胆地握住了%ANAME(MASTER)%伸出的手……
+		CALL COLOR_PRINTW(@"%ANAME(对象)%成为了同伴", カラー_注意)
+		CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属)
+		KDVAR:对象:紫苑_物乞い = 2
+		CFLAG:对象:好感度 += 500
+	CASE 1
+		PRINTFORML 「就算被这么要求了……嗯ー」
+		PRINTFORML 「嘛、这样的话就让我来教导你吧」
+		CALL COLOR_PRINTW(@"%ANAME(MASTER)%的知略上升了3", カラー_注意)
+		ABL:MASTER:知略 += 3
+	CASE 2
+		PRINTFORML 「诶、诶诶？」
+		PRINTFORMW 「那个、……嘛、如果我可以的话」
+		PRINTFORMW 牵着%ANAME(对象)%的手、把%ANAME(对象)%带进了小巷深处
+		PRINTFORML 脱下衣服、露出白色的肌肤之后、%ANAME(对象)%变得满脸通红
+		PRINTFORMW 亲吻上害羞的%ANAME(对象)%、享受着%ANAME(对象)%的肉体……
+		CALL FUCK(MASTER, "欲望, 性技, 奉仕, 性交, Ｃ, Ｖ插入, 接吻", "童贞丧失, 接吻丧失", 0, @"%ANAME(对象)%的嘴唇", "", @"%ANAME(对象)%的膣穴", "和奸")
+		CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_ID(MASTER), @"%ANAME(对象)%的嘴唇", ANAME(MASTER), "", "和奸")
+		PRINTFORML 
+		PRINTFORMW 「哈、啊、嗯……♥」
+		PRINTFORMW 高潮了数次的%ANAME(对象)%、瘫软在地、从秘唇中零落着点点白浊
+		PRINTFORMW 即使如此、当%ANAME(MASTER)%把肉棒伸到%ANAME(对象)%嘴边之后、还是好好地用嘴开始了扫除口交
+		PRINTFORMW 「……呐、再见面的话还能陪我么？」
+		PRINTFORMW 分别之际、听到了%ANAME(对象)%询问
+		PRINTFORMW 回答道当然、然后离开了……
+		TALENT:对象:合意 = 1
+		TALENT:对象:チョロイン = 1
+		CFLAG:对象:好感度 += 700
+	CASE 3
+		PRINTFORML 「嘛、身为贫乏神的我也没有什么东西能够给你的啊……」
+		PRINTFORMW 「至少让我再道谢一次。谢谢你」
+		PRINTFORMW 告别%ANAME(对象)%、然后离开了……
+		CFLAG:对象:好感度 += 500
+ENDSELECT

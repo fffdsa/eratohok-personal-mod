@@ -1,0 +1,104 @@
+﻿@EVENT_DAILY_CULTIST_PREGNANT_ABD_TAG()
+	LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_强奸
+	SETBIT LOCAL,EVENT_TAG_被捕获
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_CULTIST_PREGNANT_ABD_RATE()
+RETURN 60
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_CULTIST_PREGNANT_ABD_DECISION()
+#DIM 狂信者
+狂信者 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_狂信者))
+SIF 狂信者 == -1
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_CULTIST_PREGNANT_ABD_SETTARGET()
+#DIM 狂信者
+狂信者 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_狂信者))
+FOR LOCAL, 0, CHARANUM
+	;狂信者势力に所属しておらず、狂信者势力の捕虏でもなく、君主でもなく、妊娠している动物以外の女性キャラから选择
+	IF CFLAG:(LOCAL):所属 != 狂信者 && LOCAL != GET_COUNTRY_BOSS(CFLAG:LOCAL:所属) && IS_FEMALE(LOCAL) && CFLAG:(LOCAL):行动不能状态 == 行动不能_临月 && !CFLAG:(LOCAL):捕虏先 && !IS_ANIMAL(LOCAL) && !IS_SP_CHARA(LOCAL) && !TALENT:LOCAL:特殊势力素质
+		DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+		DAILY_TARGET_NUM ++
+	ENDIF
+NEXT
+SIF DAILY_TARGET_NUM < 1
+	RETURN 0
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_CULTIST_PREGNANT_ABD_GENRE()
+RETURN デイリー_ジャンル_特殊势力
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_CULTIST_PREGNANT_ABD
+#DIM 对象
+#DIM 狂信者
+#DIM 势力番号
+
+狂信者 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_狂信者)
+
+对象 = DAILY_TARGET:(RAND:DAILY_TARGET_NUM)
+
+PRINTFORML 深夜、狂信者们侵入了%ANAME(对象)%的寝室
+;TranslatedMark 深夜、%ANAME(对象)%の寝室に狂信者达が侵入した
+PRINTFORML 她睡得很熟、完全没有察觉到
+;TranslatedMark 彼女はぐっすりと眠っており、气づいていない
+PRINTFORMW 他们掀开了被子把耳朵贴在了%ANAME(对象)%的小腹上
+;TranslatedMark 彼らは布团をはぎ取ると%ANAME(对象)%のお腹に耳を当てた
+PRINTFORML 哆咕…确认了有微小脉动的他们、露出下流的笑容用绳子把她捆了起来
+;TranslatedMark トクン…と小さな脉动を确认した彼らは、%ANAME(对象)%には自分たちの仲间となる资格があると判断した
+PRINTFORML 感觉到违和感的%ANAME(对象)%终于醒了、但是这时全身都已经被牢牢抱住完全无法逃走
+;TranslatedMark 违和感を觉えた%ANAME(对象)%が目を觉ましたが、その时にはもう全身を缚り上げられており逃げられなかった
+PRINTFORMW 他们抬起挣扎著的%ANAME(对象)%一起消失在了黑夜之中……
+;TranslatedMark 彼らは暴れる%ANAME(对象)%を担ぎ上げると夜の暗へと连れ去った……
+PRINTFORML
+SELECTCASE RAND:5
+	CASE 0
+		PRINTFORMW 在去老巣的路上、他们毫不在意%ANAME(对象)%肚子里的孩子、粗暴地侵犯了她好几次
+		;TranslatedMark 据点への道中、彼らはお腹の子供をかばう彼女に何度も神圣なる种を注ぎ込んだ
+	CASE 1
+		PRINTFORMW 肚子里的孩子被当做人质受到威胁的她、不得不听从命令主动奉仕他们
+		;TranslatedMark お腹の子供を人质に取られた彼女は、彼らに命ぜられるままに奉仕させられた
+	CASE 2
+		PRINTFORMW 毫不在意还是孕妇的她、狂信者们反复地在她膣内射精了
+		;TranslatedMark 妊妇の彼女を气遣うこともなく、狂信者达は彼女を陵辱しながら彼らの教义を教え込んだ
+	CASE 3
+		PRINTFORMW 被狂信者们激烈侵犯的她、摇著大肚子反复高潮了
+		;TranslatedMark 狂信者达に激しく犯され、彼女は大きなお腹を摇らしながら绝顶を缲り返した
+	CASE 4
+		PRINTFORMW 得到极上的战利品的他们完全无法忍耐、在回到老巣之前就凌辱了她一次又一次
+		;TranslatedMark 据点に到着するなり、狂信者达は%ANAME(对象)%に陵辱の限りを尽くした
+ENDSELECT
+CALL FUCK_SP(对象, "欲望, 精爱, 奉仕, 性交, Ａ, Ｖ, 轮奸", "膣内射精, 处女丧失, Ａ处女丧失", 势力番号, GET_SPERM_ID("狂信者"), @"狂信者的\@ RAND:2 ? 唇 # 肉棒 \@", "狂信者", "", "轮奸")
+CALL CAPTURE(对象, 狂信者)
+CALL COLOR_PRINT(@"%ANAME(对象)%被狂信者劫走了、成为了他们的俘虏", カラー_注意)
+PRINTFORMW
+
+RETURN 1

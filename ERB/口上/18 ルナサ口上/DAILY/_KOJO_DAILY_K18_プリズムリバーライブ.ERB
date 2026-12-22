@@ -1,0 +1,91 @@
+﻿@KOJO_DAILY_K18_PRISMRIVER_LIVE_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K18_PRISMRIVER_LIVE_RATE(对象)
+#DIM 对象
+RETURN 40
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K18_PRISMRIVER_LIVE_DECISION(对象)
+#DIM 对象
+#DIM メルラン
+#DIM リリカ
+リリカ = NAME_TO_CHARA("リリカ")
+メルラン = NAME_TO_CHARA("メルラン")
+
+;三人の所属が同一
+SIF !ALLSAMES(CFLAG:对象:所属, CFLAG:メルラン:所属, CFLAG:リリカ:所属)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象 -1, 0, -1) && CHECK_KOJO_DAILY_HAPPEN(リリカ, -1, 0, -1) && CHECK_KOJO_DAILY_HAPPEN(メルラン, -1, 0, -1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K18_PRISMRIVER_LIVE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@KOJO_DAILY_K18_PRISMRIVER_LIVE_SETTARGET(对象)
+#DIM 对象
+CALL DAILY_EVENT_RAND_CITYSELECT(1)
+DAILY_TARGET:0 = RESULT
+SIF DAILY_TARGET:0 == -1
+	RETURN 0
+RETURN 1
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K18_PRISMRIVER_LIVE(对象)
+#DIM 对象
+#DIM メルラン
+#DIM リリカ
+#DIM 对象都市
+
+リリカ = NAME_TO_CHARA("リリカ")
+メルラン = NAME_TO_CHARA("メルラン")
+
+对象都市 = DAILY_TARGET:0
+
+;对象都市が见つからなければ（まぁないと思うけど）驮目
+SIF 对象都市 == -1
+	RETURN 0
+
+;(画像パッチ)
+;SHOW_IMAGE ai_k18_e2_1
+CALL SHOW_IMAGE("ai_k18_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 1, 2)
+;(画像パッチ)
+CALL 画像表示(メルラン, 1, 2)
+;(画像パッチ)
+CALL 画像表示(リリカ, 1, 2)
+
+PRINTFORMW 普雷兹姆利巴幻乐团在%CITY_NAME:对象都市%举行了演奏会……
+;TranslatedMark プリズムリバー幻乐团が%CITY_NAME:对象都市%でライブを行ったようだ……
+PRINTFORMW 少女们的演奏会非常受欢迎、对经济产生了正面影响！
+;TranslatedMark 大人气の彼女たちのライブは、なかなかの经济效果を生み出した！
+IF 对象都市 > 0
+	CALL MODIFY_CITY_ECONOMY(对象都市, RAND(10000, 30000))
+ENDIF
+
+RETURN 1

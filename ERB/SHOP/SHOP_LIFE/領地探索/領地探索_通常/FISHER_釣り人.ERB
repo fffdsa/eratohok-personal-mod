@@ -1,0 +1,92 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_FISHER_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_FISHER_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_FISHER(对象)
+#DIM 对象
+PRINTFORML 沿着河边散步的时候看到了钓鱼的\@(CONFIG:202 == 1 && TALENT:对象:0 == 1) ? 女孩 # 人\@
+PRINTFORML 被邀请着要不要试试钓鱼
+PRINTFORML
+CALL ASK_YN("试试看", "放弃")
+
+IF RESULT == 1
+	PRINTFORML 没有那种时间
+	PRINTFORML 拒绝了
+	RETURN 1
+ENDIF
+
+PRINTFORML 机会难得就试试看吧
+PRINTFORML 向对方借了工具、开始一边闲聊一边钓鱼
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF IS_MALE(对象)
+	PRINTFORMW 度过了愉快的时间
+	RETURN 1
+ENDIF
+
+PRINTFORMW 在钓鱼的时候、气氛变得非常好
+PRINTFORML
+CALL ASK_YN("诱惑", "放弃")
+
+IF RESULT == 1
+	PRINTFORML 那样太没节操了
+	PRINTFORML 作罢
+	RETURN 1
+ENDIF
+
+IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORML 故意让脚一滑，掉到了河里
+	PRINTFORMW 少女看到了，连忙跳下河去救%ANAME(对象)%，结果两人的衣服都湿透了
+	PRINTFORML
+	PRINTFORML 为了不被路过的人看见，两人转移到了附近的小树林里
+	PRINTFORML 衣服由于被水打湿而变得透明，紧紧贴在了二人的肌肤上
+	PRINTFORML 特别是%ANAME(对象)%，
+	IF (TALENT:对象:娇小体型 || TALENT:对象:小孩体型  || TALENT:对象:体格 == 体格_小柄) && (TALENT:对象:胸围尺寸 == 1 || TALENT:对象:胸围尺寸 == 2)
+		PRINTFORM 与娇小的身体不相称的巨大胸部
+	ELSEIF TALENT:对象:胸围尺寸 == -2 || TALENT:对象:胸围尺寸 == -1
+		PRINTFORM 像小孩子一样的可爱的胸部
+	ELSEIF TALENT:对象:胸围尺寸 == 1 || TALENT:对象:胸围尺寸 == 2
+		PRINTFORM 摇摇欲坠的巨大胸部
+	ELSE
+		PRINTFORM 标准大小的精致的胸部
+	ENDIF
+	PRINTFORML 被濡湿的衣服凸显出了轮廓，在一旁看得目不转睛的少女不由得咽了一口唾沫
+	PRINTFORMW “摸一摸也没关系哦”得到了如此回答的少女不敢怀疑自己的耳朵，直到再次得到%ANAME(对象)%的点头确认之后，才慢慢伸出了颤抖的手……
+	PRINTFORML
+	PRINTFORML 少女似乎对胸部有种谜样的执着，手一碰到%ANAME(对象)%的乳房，就像找到了宝贝一样不愿放手
+	PRINTFORML 她用嘴含着%ANAME(对象)%一边的乳首，像是吃奶的婴儿一样用力吮吸着，让%ANAME(对象)%一度怀疑会不会真的被吸出乳汁来
+	PRINTFORML 胸部传来的快感让%ANAME(对象)%浑身颤抖不已，不自觉地伸手抚慰起了自己的下体
+	PRINTFORML 注意到这点的少女，悄悄把%ANAME(对象)%的手引导到了自己的花瓣上，用自己的膝盖摩擦起%ANAME(对象)%的秘穴作为补偿
+	PRINTFORMW 湿淋淋的衣服不知何时被脱到了一边，二人始终缠绵在一起，直到风把它们吹干……
+	CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｂ, Ｃ, Ｍ, 接吻 ,百合", "接吻丧失",0, "钓鱼的少女的嘴唇", "", "", "和奸")
+	PRINTFORML
+	PRINTFORMW 分别的时候，少女留下两条很大的鱼作为礼物，%ANAME(对象)%拿回家和朋友们煮着吃了
+	RETURN 1
+ENDIF
+
+PRINTFORMW 做出妩媚的动作、诱惑他
+PRINTFORMW 男人似乎非常兴奋、直接把%ANAME(对象)%拉进了附近的树丛中
+PRINTFORML
+PRINTFORMW 男人用力的晃动着腰
+PRINTFORMW 和年轻健壮地男人做爱、让%ANAME(对象)%受不了地发出了淫叫
+PRINTFORMW 不久之后他在膣内射出了精液、已经完全入迷的%ANAME(对象)%、用嘴继续奉仕著拔出去的肉棒……
+CALL FUCK(对象, "欲望, 精爱, 奉仕, 性技, 性交, Ｖ, Ｂ, Ｃ, Ｖ性交, 口淫, 接吻", "接吻丧失, 处女丧失, 膣内射精", GET_SPERM_ID("偶遇的男人"), "偶遇的男人的嘴唇", "偶遇的男人", "", "和奸")
+PRINTFORML
+PRINTFORMW 和男人吻别了
+
+RETURN 1

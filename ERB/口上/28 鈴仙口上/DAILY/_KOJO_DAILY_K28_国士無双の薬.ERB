@@ -1,0 +1,103 @@
+﻿@KOJO_DAILY_K28_TANYAO_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K28_TANYAO_RATE(对象)
+#DIM 对象
+RETURN 100
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K28_TANYAO_DECISION(对象)
+#DIM 对象
+#DIM 永琳
+
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("辉夜"), NAME_TO_CHARA("永琳"))
+	RETURN 0
+
+SIF CFLAG:对象:好感度 < 500 && CFLAG:对象:依存度 < 500
+	RETURN 0
+
+SIF KDVAR:对象:铃仙_国士无双 == -1
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K28_TANYAO_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K28_TANYAO(对象)
+#DIM 对象
+
+IF KDVAR:对象:铃仙_国士无双 == 0
+	PRINTFORMW 「啊、%ANAME(MASTER)%、正好在找你」
+	PRINTFORMW 路过走廊时偶然遇到的%ANAME(对象)%向你搭话了
+	PRINTFORML 「其实我做了新药。是背着师傅大人秘密做的」
+	PRINTFORMW 「因为是秘密制造无法公开测试所以很困扰、%ANAME(MASTER)%要不要试试看？」
+	;SHOW_IMAGE ai_k28_e2_1
+	CALL SHOW_IMAGE("ai_k28_e2_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW 递过来的是一小樽颜色看起来有毒的液体
+	PRINTFORML 要喝掉这个需要相当大的勇气……
+ELSE
+	PRINTFORMW 「啊、%ANAME(MASTER)%」
+	PRINTFORMW 「我又做了药了、要不要试试看？」
+	;SHOW_IMAGE ai_k28_e2_{KDVAR:对象:铃仙_国士无双+1}
+	CALL SHOW_IMAGE(@"ai_k28_e2_{KDVAR:对象:铃仙_国士无双+1}", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORML %ANAME(对象)%好像又做了新药了……
+ENDIF
+
+PRINTFORML 
+CALL ASK_YN("饮用", "还是算了")
+
+IF RESULT == 1
+	PRINTFORMW 「这样吗？　真可惜」
+	PRINTFORMW %ANAME(对象)%离开了……
+	KDVAR:对象:铃仙_国士无双 = -1
+	RETURN 1
+ENDIF
+
+PRINTFORMW 难得有机会就试试看吧
+PRINTFORMW 从%ANAME(对象)%手上拿起小瓶、一饮而尽……
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF KDVAR:对象:铃仙_国士无双 <= 3
+	PRINTFORMW 感觉充满了力量！
+	PRINTFORMW 「啊、原来有这种效果呢、原来如此」
+	PRINTFORMW 「如果参考这个的话、说不定能够做到更好的药出来的！　谢谢你呢！」
+	PRINTFORMW %ANAME(对象)%离开了……
+	CALL ICPRINT(@"%ANAME(MASTER)%的知略上升了<3>", "W", カラー_注意)
+	ABL:MASTER:知略 += 3
+	KDVAR:对象:铃仙_国士无双 += 1
+ELSE
+	PRINTFORMW 突然、%ANAME(MASTER)%爆炸了！
+	PRINTFORMW 「等……%ANAME(MASTER)%！？　没事吧！？」
+	PRINTFORMW 虽然在%ANAME(对象)%的治疗下成功保住性命、但是受伤了……
+	CALL ICPRINT(@"%ANAME(MASTER)%的知略下降了<9>", "W", カラー_注意)
+	ABL:MASTER:知略 -= MIN(ABL:MASTER:知略, 9)
+	CALL ADD_COOLTIME(MASTER, 3)
+	KDVAR:对象:铃仙_国士无双 = -1
+ENDIF
+
+RETURN 1

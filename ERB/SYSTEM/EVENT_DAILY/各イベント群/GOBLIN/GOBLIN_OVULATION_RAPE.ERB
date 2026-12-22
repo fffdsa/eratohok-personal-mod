@@ -1,0 +1,97 @@
+﻿@EVENT_DAILY_GOBLIN_OVULATION_TAG()
+	LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_GOBLIN_OVULATION_RATE()
+RETURN 75
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_GOBLIN_OVULATION_DECISION()
+#DIM ゴブリン
+ゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_ホフゴブリン))
+SIF ゴブリン == -1
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_GOBLIN_OVULATION_SETTARGET()
+#DIM ゴブリン
+ゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_ホフゴブリン))
+FOR LOCAL, 0, CHARANUM
+	;ホフゴブリン势力所属で捕虏でなく妊娠しておらず危险日である女性キャラ
+	SIF CFLAG:LOCAL:所属 != ゴブリン
+		CONTINUE
+	SIF CFLAG:LOCAL:捕虏先
+		CONTINUE
+	SIF CFLAG:LOCAL:妊娠期间
+		CONTINUE
+	SIF !IS_OVULATION(LOCAL)
+		CONTINUE
+	DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+	DAILY_TARGET_NUM ++
+NEXT
+SIF DAILY_TARGET_NUM < 1
+	RETURN 0
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_GOBLIN_OVULATION_GENRE()
+RETURN デイリー_ジャンル_特殊势力
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_GOBLIN_OVULATION
+#DIM 对象
+#DIM ゴブリン
+ゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_ホフゴブリン))
+
+
+对象 = DAILY_TARGET:(RAND:DAILY_TARGET_NUM)
+
+PRINTFORML %ANAME(对象)%被哥布林们包围了
+;TranslatedMark %ANAME(对象)%をホフゴブリンたちが取り围んでいる
+PRINTFORMW 哥布林们轮奸著处于危险日的%ANAME(对象)%、像要让其怀孕
+;TranslatedMark 危险日である%ANAME(对象)%を轮奸し、孕ませようというのだ
+PRINTFORML 为了确保怀孕、在事前就给%PRONOUN(对象)%喂下了排卵诱发剂
+;TranslatedMark 妊娠を确实なものとするために、%PRONOUN(对象)%には事前に排卵诱发剂が投与されてある
+PRINTFORMW 虽然明明是在被侵犯、被强迫怀孕、但是作为奴隶被调教过的%ANAME(对象)%的身体却一阵阵蠢动
+;TranslatedMark これから犯され孕まされようというのに、奴隶として躾けられた%ANAME(对象)%は身体を疼かせている
+PRINTFORML 当无数的肉棒伸到眼前时、%PRONOUN(对象)%脸颊泛红、恳求道想要被侵犯
+;TranslatedMark 目の前に无数のペニスが差し出されると、%PRONOUN(对象)%は颊を上气させ、犯してくれるよう恳愿する
+PRINTFORMW 都不需要说那种话、哥布林们就围住了%ANAME(对象)%、一个接一个的不停在那肉穴中注入著种子……
+;TranslatedMark 言われるまでもないと、ホフゴブリンたちは%ANAME(对象)%に群がり、その肉穴に代わる代わる子种を注ぎ续けた……
+
+;避妊药を无效化し、排卵诱发剂を使ってたことにする
+CFLAG:对象:避妊药残ターン = 0
+CFLAG:对象:排卵诱发剂 = 1
+
+CALL FUCK_SP(对象, "欲望, 精爱, 奉仕, 性交, Ｖ, 轮奸", "膣内射精, 处女丧失", ゴブリン, GET_SPERM_ID("哥布林"), @"哥布林的\@ RAND:2 ? 唇 # 肉棒 \@", "哥布林", "", "轮奸")
+
+FOR LOCAL, 0, 10
+	CALL FUCK_SP(对象, "", "膣内射精, 处女丧失", ゴブリン, GET_SPERM_ID("哥布林"), @"哥布林的\@ RAND:2 ? 唇 # 肉棒 \@", "哥布林", "", "轮奸")
+NEXT
+CALL COLOR_PRINTW(@"%ANAME(对象)%的子宫、被注入了大量浓厚的精液", カラー_ピンク)
+
+RETURN 1

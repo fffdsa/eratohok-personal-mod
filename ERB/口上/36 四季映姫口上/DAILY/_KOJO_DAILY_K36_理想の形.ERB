@@ -1,0 +1,151 @@
+﻿@KOJO_DAILY_K36_YOUR_IDEAL_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K36_YOUR_IDEAL_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K36_YOUR_IDEAL_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:四季映姬_理想の形
+	RETURN 0
+
+SIF ABL:MASTER:武斗 + ABL:MASTER:知略 + ABL:MASTER:防卫 + ABL:MASTER:政治 < 280
+	RETURN 0
+
+SIF GET_OWN_CITY(CFLAG:MASTER:所属) < 8
+	RETURN 0
+
+SIF MASTER == NAME_TO_CHARA("小町")
+	RETURN 0
+
+SIF !IS_LOVER(对象) && !IS_SLAVE(对象)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K36_YOUR_IDEAL_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K36_YOUR_IDEAL(对象)
+#DIM 对象
+
+
+KDVAR:对象:四季映姬_理想の形 = 1
+
+PRINTFORMW %ANAME(MASTER)%在自己的房间工作时、%ANAME(对象)%が过来拜访了
+;SHOW_IMAGE ai_k36_e1_1
+CALL SHOW_IMAGE("ai_k36_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「%ANAME(MASTER)%。有一件事、想问你」
+PRINTFORMW 「即使在幻想乡里你也是少有的人才。然后在我们的协力之下。离幻想乡统一的日子不远了」
+PRINTFORMW 「然后……在这个未来、你能够看见什么？」
+PRINTFORML 「来告诉我你的理想吧」
+PRINTFORML 
+CALL ASK_MULTI("平和", "力", "金", "快乐")
+
+SELECTCASE RESULT
+	CASE 0
+		;SHOW_IMAGE ai_k36_e1_2
+		CALL SHOW_IMAGE("ai_k36_e1_2", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「原来如此」
+		PRINTFORMW 「这个、就算脱离现在这样的战争状态、也不一定会实现」
+		PRINTFORMW 「就算没有了物理上的战争、人们的心灵也不一定会安宁」
+		PRINTFORMW 「这会是一条艰难的道路……但我喜欢」
+		PRINTFORMW 「嗯嗯。让我努力帮忙实现%ANAME(MASTER)%的理想吧」
+		PRINTFORMW 看来、%ANAME(对象)%很满意你的答案……
+		CFLAG:对象:好感度 += 300
+	CASE 1
+		;SHOW_IMAGE ai_k36_e1_2
+		CALL SHOW_IMAGE("ai_k36_e1_2", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「原来如此」
+		PRINTFORMW 「称霸一方……这个、也算是一种理想吧」
+		PRINTFORMW 「虽然作为阎魔很难完全赞同你的答案……不过没有说谎诚实回答是值得赞赏的」
+		PRINTFORMW 「谢谢你能听我说话」
+		PRINTFORMW %ANAME(对象)%离开了……
+	CASE 2
+		;SHOW_IMAGE ai_k36_e1_2
+		CALL SHOW_IMAGE("ai_k36_e1_2", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「原来如此」
+		PRINTFORMW 「不错的答案……从现实层面来考虑吗」
+		PRINTFORMW 「嗯？　怎么了、真是微妙的表情」
+		PRINTFORMW 「啊啊、我们彼岸之人不会考虑钱与恶的关系的」
+		PRINTFORMW 「说起来、你知道为什么三途川会有渡河费的制度吗？」
+		PRINTFORMW 「因为赚钱、本身就是一种善行」
+		PRINTFORMW 「所以、努力赚钱。也是你的善行」
+		PRINTFORMW 看来、%ANAME(对象)%很满意你的答案……
+		CFLAG:对象:好感度 += 300
+	CASE 3
+		IF IS_LOVER(对象)
+			;SHOW_IMAGE ai_k36_e1_3
+			CALL SHOW_IMAGE("ai_k36_e1_3", 3200, "left")
+			;SHOW_IMAGE_END
+			PRINTFORMW 「……哈ー」
+			PRINTFORMW 「你不觉得你自己……过于诚实了吗」
+			PRINTFORMW 「听好了？　快乐的确并不是坏事、但是过于追求会令人变得颓廃」
+			PRINTFORMW 「堕落变得颓廃的人死后会去的地方、应该不言自明吧？」
+			PRINTFORMW 「我不可以让%ANAME(MASTER)%堕入这种末路。暂时禁欲吧」
+			PRINTFORMW %ANAME(对象)%气冲冲地离开了……
+			CFLAG:对象:好感度 -= 300
+			SIF TALENT:对象:合意
+				CALL COLOR_PRINTW(@"失去了%ANAME(对象)%的合意", カラー_注意)
+			TALENT:对象:合意 = 0
+		ELSEIF IS_SLAVE(对象)
+			;SHOW_IMAGE ai_k36_e1_4
+			CALL SHOW_IMAGE("ai_k36_e1_4", 3200, "left")
+			;SHOW_IMAGE_END
+			PRINTFORMW 「……哼哼、是这样吗」
+			PRINTFORML 快乐……这样回答时、%ANAME(对象)%浮现出笑容
+			PRINTFORMW 「嗯嗯、嗯嗯、是这样呢、你是个能将像我这样难以取悦的阎魔也能令其堕落的人呢」
+			PRINTFORMW 「将周围的人卷入、变得像自己一样颓廃的方向前进……是这样的人啊、你」
+			PRINTFORMW 「这条道路最后等待你的只有破灭。被憎恨的人买凶杀死、在不知何处的野外死掉之类的……」
+			PRINTFORMW 「无论如何、你最后能去的地方大概就只有地狱吧」
+			PRINTFORML %ANAME(对象)%的笑容、渐渐变得妖艳
+			PRINTFORML 慢慢地变成女人的表情
+			PRINTFORMW 「你应该……没有恐惧吧、就算你已经知道这种事、还是很想要黏膜互相接触的快乐吧？」
+			PRINTFORMW 「我知道的哦、因为我也、受到你不少的影响、呢」
+			PRINTFORML 语毕、%ANAME(对象)%开始脱掉身上的衣服
+			PRINTFORML 像刚出生一样光滑的身体、 娇媚地依偎着你……
+			PRINTFORMW 「来吧、直到你身体腐朽之前、我们两个人一起追求理想吧」
+			PRINTFORMW 「你不会拒绝吧？　如果你拒绝的话……现在就让你坠入地狱」
+			PRINTFORML 当然、不可能拒绝
+			PRINTFORML 与%ANAME(对象)%做了一堆快乐的事……
+			IF HAS_PENIS(MASTER)
+				CALL FUCK(MASTER, "Ｃ, 射精, 欲望, Ｖ插入", "接吻丧失, 童贞丧失", 0, @"%ANAME(对象)%的嘴唇", "", @"%ANAME(对象)%的膣穴", "和奸")
+				CALL FUCK(对象, "Ｖ, Ｃ, Ｂ, Ｍ, 奉仕, 性交, 欲望, 性技, 精爱, Ｖ性交, 接吻, 口淫", "接吻丧失, 膣内射精, 处女丧失", GET_ID(MASTER), @"%ANAME(MASTER)%的肉棒", ANAME(MASTER), "", "和奸")
+			ELSE
+				CALL FUCK(MASTER, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 百合, 接吻", "接吻丧失", 0, @"%ANAME(对象)%的嘴唇", "", "", "和奸")
+				CALL FUCK(对象, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 百合, 接吻", "接吻丧失", 0, @"%ANAME(MASTER)%的嘴唇", "", "", "和奸")
+			ENDIF
+		ENDIF
+ENDSELECT
+
+RETURN 1
+
+

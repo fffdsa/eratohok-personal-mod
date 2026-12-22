@@ -1,0 +1,110 @@
+﻿@KOJO_DAILY_K72_SMITHING_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K72_SMITHING_RATE(对象)
+#DIM 对象
+RETURN 35
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K72_SMITHING_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:小伞_たたら
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K72_SMITHING_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K72_SMITHING(对象)
+#DIM 对象
+
+KDVAR:对象:小伞_たたら = 1
+
+PRINTFORMW 维修武器时、%ANAME(对象)%来搭话了
+;TranslatedMark 武器の手入れ中、%ANAME(对象)%に话しかけられた
+;(画像パッチ)
+;SHOW_IMAGE ai_k72_e1_1
+CALL SHOW_IMAGE("ai_k72_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 1, 1)
+PRINTFORMW 「咦、%ANAME(MASTER)%。怎么了这个？」
+;TranslatedMark 「あれ、%ANAME(MASTER)%。どうしたのそれ？」
+PRINTFORMW %ANAME(MASTER)%回答自己正在维修武器后、%ANAME(对象)%露出满脸笑容
+;TranslatedMark 武器の手入れをしているのだと返すと、%ANAME(对象)%は笑みを浮かべた
+;(画像パッチ)
+CALL 画像表示(对象, 1, 2)
+PRINTFORMW 「这样的话交给人家吧！　别看我这样我是很擅长锻冶哦」
+;TranslatedMark 「それならわちきに任せてよ！　こう见えても锻冶仕事は得意だからさ」
+PRINTFORML %ANAME(对象)%挺起胸膛骄傲地说道……
+;TranslatedMark 胸を张って自慢げに言う%ANAME(对象)%だが……
+PRINTFORML 
+CALL ASK_YN("交给你了", "还是算了")
+;TranslatedMark "任せる", "やめておく"
+
+IF RESULT == 1
+	PRINTFORML 很担心。还是算了吧
+	;TranslatedMark 心配だ。やめておくことにした
+	;(画像パッチ)
+	CALL 画像表示(对象, 1, 3)
+	PRINTFORMW 「诶ー？　为什么为什么？」
+	;TranslatedMark 「えー？　なんでなんで？」
+	PRINTFORMW 「嘛、那就没有办法了」
+	;TranslatedMark 「まぁ、それならしょうがないけど」
+	PRINTFORMW %ANAME(对象)%有一点不满……
+	;TranslatedMark %ANAME(对象)%は不满げだった……
+	CFLAG:对象:好感度 -= 100
+	RETURN 1
+ENDIF
+
+PRINTFORML 「交给我吧！　你稍微等一下吧？」
+;TranslatedMark 「任せてちょうだい！　ちょっと待っててね？」
+PRINTFORMW %ANAME(对象)%把%ANAME(MASTER)%的武器带回了自己的房间……
+;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%の武器を持って自分の部屋に戻っていった……
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+PRINTFORMW 「久等了！　这样可以了吗？」
+;TranslatedMark 「お待たせ！　こんなもんでいいかな？」
+PRINTFORML %ANAME(MASTER)%的武器变得比之前更好了
+;TranslatedMark %ANAME(MASTER)%の武器は以前よりずっと扱いやすくなっていた
+PRINTFORMW %ANAME(对象)%的技术是货真价实的
+;TranslatedMark %ANAME(对象)%の腕は确かだったようだ
+;(画像パッチ)
+CALL 画像表示(对象, 1, 2)
+PRINTFORMW 「诶嘿嘿、如何？　很厉害吧、想不到吧？」
+;TranslatedMark 「えへへ、どう？　すごいでしょ、惊いた？」
+PRINTFORMW 「如果需要维修的话再跟我说吧、我会帮忙的！」
+;TranslatedMark 「また手入れすることがあったら言ってね、やってあげるから！」
+PRINTFORMW 向%ANAME(对象)%致谢了……
+;TranslatedMark %ANAME(对象)%に礼を言っておいた……
+
+CALL COLOR_PRINTW(@"%ANAME(MASTER)%的武斗上升了3", カラー_注意)
+;TranslatedMark %ANAME(MASTER)%の武斗が3上がった
+ABL:MASTER:武斗 += 3
+IF !TALENT:对象:技师
+	CALL COLOR_PRINTW(@"%ANAME(对象)%获得了＜技师＞", カラー_注意)
+	;TranslatedMark %ANAME(对象)%は＜技师＞を得た
+	TALENT:对象:技师 = 1
+ENDIF
+
+RETURN 1

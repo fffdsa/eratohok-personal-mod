@@ -1,0 +1,155 @@
+﻿@KOJO_DAILY_K94_KAGEROU_HANAUTA_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K94_KAGEROU_HANAUTA_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K94_KAGEROU_HANAUTA_DECISION(对象)
+#DIM 对象
+
+;主人公はペニスがあること
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K94_KAGEROU_HANAUTA_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K94_KAGEROU_HANAUTA(对象)
+#DIM 对象
+
+PRINTFORMW 「哼哼哼♪」
+;TranslatedMark 「ふんふんふ～ん♪」
+PRINTFORMW 走在廊子上，不知从哪里传来了欢歌
+;TranslatedMark 缘侧を步いていると何处かからご机嫌な鼻歌が闻こえてきた
+PRINTFORMW 环顾四周，寻找声音的主人，影狼在院子里晾衣服
+;TranslatedMark 边りを见回し声の主を探すと、影狼が庭で洗濯を干していた
+;SHOW_IMAGE ai_k94_e7_1
+CALL SHOW_IMAGE("ai_k94_e7_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 一边摇动着尾巴一边洗着衣服
+;TranslatedMark 鼻歌交じりに洗い立ての洗濯物を干しながら尻尾をゆらゆら摇らしている
+PRINTFORMW 「哼哼♪哼哼哼♪♪」
+;TranslatedMark 「ふふ～ん♪ふんふんふ～ん♪」
+PRINTFORMW 完全疏忽了，你好像没注意到
+;TranslatedMark 完全に油断しておりあなたには气づいていない样子だ
+PRINTFORMW 怎么办？
+;TranslatedMark どうしよう？
+CALL ASK_MULTI("打声招呼" ,"暂时观望" ,"悄悄离去")
+IF RESULT == 2
+	PRINTFORMW 一瞬间我想打个招呼，但决定不打了
+	;TranslatedMark 一瞬声をかけようかと思ったがやめておく事にした
+	PRINTFORMW 在她发现之前悄悄地走开了
+	;TranslatedMark 彼女に气づかれる前にそっとその场を立ち去った
+ELSEIF RESULT == 1
+	PRINTFORMW 决定坐在廊子上看
+	;TranslatedMark 缘侧に腰かけ见守る事にした
+	PRINTFORMW 「哼哼♪哼哼哼♪哼哼♪哼哼～哼哼♪♪」
+	;TranslatedMark 「ふんふふ～ん♪ふんふんふんふん♪ふ～ふふ～ん♪」
+	PRINTFORMW 也许是情绪高涨了，歌曲的音调也渐渐提高了
+	;TranslatedMark テンションが上がっているのか次第に歌の调子も上がっていく
+	PRINTFORMW 她目不转睛地看着我
+	;TranslatedMark あなたがじっとそれを闻きながら彼女を见守っているとくるりとこちらを向いた
+	PRINTFORMW 目光相遇的瞬间，她像被雷击中一样，手里拿着洗好的衣服停了下来
+	;TranslatedMark 目が合った瞬间、彼女は雷に击たれたかのように洗濯物を手にしたまま停止した
+	PRINTFORMW 一边忍住笑一边凝视，眼看着她的脸变得通红
+	;TranslatedMark 笑いをこらえながら见つめていると、みるみる彼女の颜が真っ赤になっていく
+	PRINTFORMW 「啊…啊啊…」
+	;TranslatedMark 「あっ…あなっ…」
+	PRINTFORMW 一点一点地颤抖着，呻吟般的声音从嗓子里漏了出来
+	;TranslatedMark 小刻みに震えながら呻く样な声を喉から漏らした
+	PRINTFORMW 「不，什么时候…从什么时候开始…」
+	;TranslatedMark 「い、いつ…いつから、そ、そここ、に…」
+	PRINTFORMW 羞得口齿不清
+	;TranslatedMark 羞耻で吕律が回らない样子だ
+	PRINTFORMW 一边情不自禁地笑着，一边从哼哼♪的附近开始说明
+	;TranslatedMark 思わず笑みを零しながら、ふんふんふ～ん♪の边りからだと说明する
+	PRINTFORMW 「～～～～～～！！！」
+	;TranslatedMark 「～～～～～～っ！！！」
+	PRINTFORML 巴西巴西！
+	;TranslatedMark バシバシッ！
+	PRINTFORMW 好痛！
+	;TranslatedMark 痛い痛い！
+	PRINTFORMW 你的回答让她像章鱼一样变得通红，激烈地敲打着洗好的衣服
+	;TranslatedMark あなたの返事に彼女はタコの样に真っ赤になり、激しく洗濯物を叩きつけてきた
+	IF IS_MALE(MASTER)
+		PRINTFORMW 「女孩！在背地里一直盯着看，不，讨厌！笨蛋！零敏感！」
+		;TranslatedMark 「女の子を！物阴からじっと见てるなんてい、い、いやらしい！马鹿！デリカシーゼロ！」
+	ELSE
+		PRINTFORMW 「也……竟然在背地里盯着看！不，太狡猾了！笨蛋！零敏感！」
+		;TranslatedMark 「も……物阴からじっと见てるなんて！ず、ずるいわよ！马鹿！デリカシーゼロ！」
+	ENDIF
+	PRINTFORMW 她羞答答地敲着洗好的衣服，支离破碎地攻了过来
+	;TranslatedMark 彼女は耻ずかしさを隐す样に更に激しく洗濯物を叩きつけながら支离灭裂に攻め立ててきた
+	PRINTFORMW 你笑得太像你期望的那样，却偏偏让她离开了
+	;TranslatedMark あなたはあまりに望んだとおりの反应に笑いながらあえて彼女にされるがままにされた
+	PRINTFORMW 「不能告诉任何人啊！」
+	;TranslatedMark 「谁にも言っちゃだめだからね！」
+	PRINTFORMW 最后她把洗好的衣服推给你，飞快地走了
+	;TranslatedMark 最后にそういうと彼女はあなたに洗濯物を押し付けて脱兔のごとく去って行った
+	PRINTFORMW 哎呀呀，明明是狼，却完全忘了野生
+	;TranslatedMark やれやれ、狼のくせに完全に野生を忘れてるな
+	PRINTFORMW 你回想起她刚才的样子，笑着把剩下的衣服拿在手里
+	;TranslatedMark あなたは先程までの彼女の姿を思い出しふっと笑いながら残りの洗濯物を手に取った
+	CFLAG:对象:好感度 += 150
+	CALL PRINT_ADD_EXP(对象, "露出经验值", RAND:10 + 1, 1)
+	CALL TRAIN_AUTO_ABLUP(对象)
+ELSEIF RESULT == 0
+	PRINTFORMW 「哎呀！？」
+	;TranslatedMark 「ひゃあい！？」
+	PRINTFORMW 你一叫她，她就把耳朵和尾巴摇下来！一声跳了上去
+	;TranslatedMark あなたが声をかけると彼女は耳と尻尾をピーン！と立てて飞び上がった
+	IF IS_SLAVE(对象)
+		PRINTFORMW 「啊…啊…在、在吗…主人…啊，啊哈哈…」
+		;TranslatedMark 「あっ…あっ…い、いたんですか…ご主人样…あ、あははっ…」
+	ELSE
+		PRINTFORMW 「啊…啊…%ANAME(MASTER)%、在、在…啊哈哈…」
+		;TranslatedMark 「あっ…あっ…%ANAME(MASTER)%、い、いたんだ…あははっ…」
+	ENDIF
+	PRINTFORMW 她红着脸向你转过身来，像是掩饰似的半笑
+	;TranslatedMark 彼女は颜を真っ赤にしてあなたに向き直りながら、取り缮う样に半笑いになる
+	PRINTFORMW 瞥了她一眼，尾巴尖急促地摇动着
+	;TranslatedMark チラッと彼女の背后を见ると尻尾の先端が慌ただしく摇れていた
+	PRINTFORMW 不由得嘴角上扬
+	;TranslatedMark その仕草に思わず口端が上がってしまう
+	PRINTFORMW 「不，不对！刚才那个，那个，那个…那个……啊…」
+	;TranslatedMark 「ち、ちがうのっ！さっきのあ、あの、えっと…その……あうっ…」
+	PRINTFORMW 注意到你的笑容的影狼为了欺骗什么而吞吞吐吐
+	;TranslatedMark あなたの笑みに气付いた影狼は何かを误魔化そうとしてモゴモゴと口ごもった
+	PRINTFORMW 「哇，别笑了！喂，不只是哼了点小曲而已，已经！」
+	;TranslatedMark 「わ、笑わないでよっ！ちょ、ちょっと鼻歌を口ずさんでいただけじゃない、もう！」
+	PRINTFORMW 你忍不住笑了出来，她就更红了
+	;TranslatedMark たまらずあなたが笑い声を漏らすと彼女がさらに真っ赤になりながら抗议してきた
+	PRINTFORMW 一边向浮肿的她道歉，一边一起收拾剩下的衣服
+	;TranslatedMark むくれてしまった彼女に谢りながら、一绪に残りの洗濯物を片付けた
+	CFLAG:对象:好感度 += 200
+	CALL PRINT_ADD_EXP(对象, "露出经验值", RAND:6 + 1, 1)
+	CALL TRAIN_AUTO_ABLUP(对象)
+ENDIF
+CALL TRAIN_AUTO_ABLUP
+
+RETURN 1
+
+

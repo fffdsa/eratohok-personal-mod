@@ -1,0 +1,123 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_54_PERSONAL_2_EXIST
+RETURN 1
+
+@SKILL_54_PERSONAL_2_NAME
+RESULTS = 火雷神
+
+;レベルは1-5まで
+@SKILL_54_PERSONAL_2_LEVEL
+RETURN 5
+
+;对象选择
+@SKILL_54_PERSONAL_2_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+;部队对象
+RETURN 1
+
+;发动判定
+@SKILL_54_PERSONAL_2_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_54_PERSONAL_2_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_54_PERSONAL_2_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML 轰雷与其兄弟炎龙们袭击敌方部队！
+
+LOCAL:3 = 0
+
+FOR LOCAL, 0, BATTLE_COMMANDER_NUM:对象侧
+
+	IF HAS_TAG(BATTLE_COMMANDER:对象侧:LOCAL, 标签_神灵)
+		LOCAL:3 += 1
+	ENDIF
+NEXT
+
+;倍率を100倍した整数で管理
+
+LOCAL:4 = 100
+
+IF LOCAL:3 == 1
+	LOCAL:4 = 150
+ELSEIF LOCAL:3 == 2
+	LOCAL:4 = 200
+ELSEIF LOCAL:3 >= 3
+	LOCAL:4 = 250
+ENDIF
+
+SIF LOCAL:3 >= 1
+	PRINTFORML 八雷神之力因感应到敌方的神之气息而狂暴起来！
+
+LOCAL:1 = 8
+
+FOR LOCAL, 0, LOCAL:1
+
+	LOCAL:2 = RAND(180, 360)
+
+	;倍率を适用
+	LOCAL:2 = LOCAL:2 * LOCAL:4 / 100
+
+	CALL DECREASE_SOLDIER(对象势力, 对象部队, LOCAL:2, 1)
+
+NEXT
+
+@SKILL_54_PERSONAL_2_EXPLANATION
+RESULTS = 技能发动时，若敌方部队中有神族士官，则造成8次伤害，每次减少较少兵力；每有一名神族士官伤害极大幅提升，最多可至压倒性。
+
+@SKILL_54_PERSONAL_2_NO_LEARN_INIT
+@SKILL_54_PERSONAL_2_CANT_TELL
+@SKILL_54_PERSONAL_2_CANT_LEARN_FROM_SHOP
+
+@SKILL_54_PERSONAL_2_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 150

@@ -1,0 +1,294 @@
+﻿;-------------------------------------------------
+;MAP1「宫殿」　背景画像にエリア名を重ねて描く
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_NAME
+RESULTS:0 '= "宫殿"
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREAMAX
+RETURN 22
+
+;-------------------------------------------------
+;エリア初期化（位置は @SHOP_LIFE48_MAP1_DRAW の行文字列で指定する）
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_LOAD_AREA_NAME
+RETURN 1
+
+;-------------------------------------------------
+;地图描画：背景画像を出し、その上に「文字と空白だけ」で地区ボタンを重ねる
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_DRAW
+;地图＝字符画（不用背景图）：直接画在正文里，地区名会自动变成按钮
+
+
+;──────────────────────────────────────────────
+;■地图正文（字符画）：一行一条，改这一块即可
+;  ・框线/底纹就用全角字符（┏┃░▒▓※★ 等），半角 | * + H 也照原样显示
+;  ・写进画里的地区名会自动变成 [地区名] 按钮
+;  ・每行末尾只换行（散策不用右栏，不打竖线丨）
+;──────────────────────────────────────────────
+
+CALL SHOP_LIFE48_MAP1_LINE("┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░Ψ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░Ψ░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░++┌──┬──┬──┬─┬──────┬──┬───┬───┬──┬─┬──┬─┐++░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░│▓▓▓▓│▓▓▓▓│▓▓▓▓│||κ**托儿所****├二楼┤▓▓▓▓▓▓│洗衣房│厕所│||│****│▓▓│░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░├ε─┴ε─┴─ε┘||├────┬ε┼──┤会议室├───┴──┤||│浴室│∞│░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░├──┬──┬──┐||│**厨房**│||├──┤▓▓▓▓▓▓│||||||||||||κ||κ****│∽│░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░│▓▓▓▓│▓▓兵舍▓▓▓▓│||├───ε┴ε┼──┴──ε┴─────ε┼─┴──┴┬┤░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░├ε─┴ε─┴ε─┘||κ||||||||||||│▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓κ||政务室||││░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░├─ε┬─ε┬─ε┐||│||||||||||||│▓▓┌────ε────┐▓▓├────ε┼┤░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░│▓▓▓▓│▓▓▓▓│▓▓▓▓│||│||||食堂||||│▓▓│▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│▓▓│▒▒▒▒▒▒▒▒▒▒││░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░└──┴──┴──┴ε┤||||||||||||κ▓▓│▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│▓▓│⊆图书馆∈││░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░░░░░░░░░░░░░░░░░░░░░░░│||||||||||||│▓▓│▓▓▓▓▓▓大厅▓▓▓▓▓▓▓▓│▓▓κ▒▒▒▒▒▒▒▒▒▒││░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░┏━━━λ┓┏λ━┓░░├┬ε────┤▓▓│▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│▓▓├───┬─┴┤░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░┃HHHHHHHH┃┃HHHH┃░░││⊃⊂⊂⊂⊇│▓▓│▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│▓▓κЖФЦ│ЖЦ│░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░┃HH牢狱HH┃┣λ━┫░░││⊆娱乐室∈├┬┴────ε────┴┬┤会客室│客房│░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░┃HHHHHHHH┃┃冰室┃░░││∃⇒⇒⇒⇔││▓▓▓▓▓▓▓▓前厅▓▓▓▓▓▓▓▓│││ЫЭЮκЫЮ│░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░┗━━━━┛┗━━┛░░└┴─────┴┴─┬───────┬─┴┴───┴──┘░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░░░░░░░░░Ψ░░░░░░░░░░░░░░※※※※※※※※Ψ└──门廊───┘Ψ※※※※※※※※░░░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░░░░░░░░░++░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░++░░░░░░░░░░░░░░░░░░++░░░░░░░░░░░░░░░░░░░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░◆□□□□□□□□□□□□□□□□□■░░░░░░░░░░░░░░░░░░░░░░░░░░※※※░░░░※※※░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░△▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▽░░░░░░░░░░░░░░░░░░░░░░░░░░※░░░░░░░░░░Ψ※░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░△▲▲▲▲▲▲▲训练场▲▲▲▲▲▲▲▽░░░░░░░░░░░░░░░░░░░░░░░░░░※Ψ░░庭院░░++※░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░△▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▽░░░░░░░░░░░░░░░░░░░░░░░░░░※++░░░░░░(())※░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░▼☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆★░░░░░░░░░░░░░░░░░░░░░░░░░░※※※※※※※※░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┃░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░┏━━━外出━━━━┓░░░░░░░░░░░░░░░░░░░░░░┃")
+CALL SHOP_LIFE48_MAP1_LINE("┗━━━━━━━━━━━━━━━━━━━━━━┻━━━━━━━━━┻━━━━━━━━━━━┛")
+
+RETURN 0
+
+;-------------------------------------------------
+;地图的一行：文字里出现的地区名自动变成按钮（参考 SLG 的 @DRAWMAP_LINE）
+;  ARGS:0 = 行文字列
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_LINE(ARGS:0)
+#DIMS L_NAMEBUF
+#DIMS L_NOW
+#DIM L_LEN
+#DIM L_POS
+#DIM L_蓄积中
+#DIM L_按钮数
+L_LEN = STRLENSU(ARGS:0)
+L_按钮数 = 0
+L_NAMEBUF '= ""
+L_蓄积中 = 0
+FOR L_POS, 0, L_LEN
+	L_NOW '= SUBSTRINGU(ARGS:0, L_POS, 1)
+	IF STRCOUNT(L_NOW, @"\\w")
+		;文字が连续している间は名前の候补として贮める
+		L_NAMEBUF += L_NOW
+		L_蓄积中 = 1
+		CONTINUE
+	ENDIF
+	IF L_蓄积中
+		;贮めた文字列が地区名ならボタンに、违えばそのまま表示
+		CALL SHOP_LIFE48_MAP1_NAME_TO_BUTTON(L_NAMEBUF)
+		L_按钮数 += RESULT
+		L_蓄积中 = 0
+		L_NAMEBUF '= ""
+	ENDIF
+	PRINTS L_NOW
+NEXT
+;行末に文字列が残っている场合
+IF L_蓄积中
+	CALL SHOP_LIFE48_MAP1_NAME_TO_BUTTON(L_NAMEBUF)
+	L_按钮数 += RESULT
+	L_蓄积中 = 0
+	L_NAMEBUF '= ""
+ENDIF
+;行末换行：散策不用右栏（不补白、不打丨），只换行＋喂左栏行号
+CALL COLUMN_RIGHT_PRINTL(0, 0)
+RETURN 0
+
+;-------------------------------------------------
+;文字列が地区名なら 按钮（括号不自动加，自己写进画里）；地区名でなければそのまま表示する
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_NAME_TO_BUTTON(ARGS:0)
+#DIM L_AREA
+
+FOR L_AREA, 1, 散策_AREA_MAX + 1
+	RESULT = 0
+	TRYCALLFORM SHOP_LIFE48_MAP1_AREA{L_AREA}_EXIST
+	SIF !RESULT
+		CONTINUE
+	RESULTS:0 '= ""
+	TRYCALLFORM SHOP_LIFE48_MAP1_AREA{L_AREA}_NAME
+	SIF RESULTS:0 != ARGS:0
+		CONTINUE
+	;可选择的地区染黄；当前所在地用选择色
+	IF 散策AREA_NUM == L_AREA
+		SETCOLOR カラー_选择中
+	ELSE
+		SETCOLOR カラー_黄
+	ENDIF
+	PRINTBUTTON @"%RESULTS:0%", L_AREA + SHOP_LIFE_LIST1_ADD_INPUT
+	RESETCOLOR
+	RETURN 1
+NEXT
+PRINTS ARGS:0
+RETURN 0
+
+;-------------------------------------------------
+;描述行：文本＋换行，末尾固定空一行（散策不用右栏，不补白不打丨）
+;  与 MAP1_LINE 同款收尾；但不走名字转按钮（描述里出现地区名也不变按钮）
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_DESC_LINE(ARGS:0)
+PRINTS ARGS:0
+CALL COLUMN_RIGHT_PRINTL(0, 0)
+CALL COLUMN_RIGHT_PRINTL(0, 0)
+RETURN 0
+
+;-------------------------------------------------
+;AREA6 浴室
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA6_EXIST
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA6_NAME
+RESULTS:0 '= "浴室"
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA6_CHECK
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA6_DESCRIPTION
+CALL SHOP_LIFE48_MAP1_DESC_LINE("　弥漫着热气的浴场。")
+RETURN 1
+
+;-------------------------------------------------
+;AREA8 兵舍
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA8_EXIST
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA8_NAME
+RESULTS:0 '= "兵舍"
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA8_CHECK
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA8_DESCRIPTION
+CALL SHOP_LIFE48_MAP1_DESC_LINE("　士兵们休息的宿舍。")
+RETURN 1
+
+;-------------------------------------------------
+;AREA9 政务室
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA9_EXIST
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA9_NAME
+RESULTS:0 '= "政务室"
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA9_CHECK
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA9_DESCRIPTION
+CALL SHOP_LIFE48_MAP1_DESC_LINE("　处理政务的房间。")
+RETURN 1
+
+;-------------------------------------------------
+;AREA10 食堂
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA10_EXIST
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA10_NAME
+RESULTS:0 '= "食堂"
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA10_CHECK
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA10_DESCRIPTION
+CALL SHOP_LIFE48_MAP1_DESC_LINE("　大家一起用餐的地方。")
+RETURN 1
+
+;-------------------------------------------------
+;AREA11 图书馆
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA11_EXIST
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA11_NAME
+RESULTS:0 '= "图书馆"
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA11_CHECK
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA11_DESCRIPTION
+CALL SHOP_LIFE48_MAP1_DESC_LINE("　收藏着大量书籍的图书馆。")
+RETURN 1
+
+;-------------------------------------------------
+;AREA13 牢狱
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA13_EXIST
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA13_NAME
+RESULTS:0 '= "牢狱"
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA13_CHECK
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA13_DESCRIPTION
+CALL SHOP_LIFE48_MAP1_DESC_LINE("　关押囚犯的牢狱。")
+RETURN 1
+
+;-------------------------------------------------
+;AREA14 娱乐室
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA14_EXIST
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA14_NAME
+RESULTS:0 '= "娱乐室"
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA14_CHECK
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA14_DESCRIPTION
+CALL SHOP_LIFE48_MAP1_DESC_LINE("　可以休息和娱乐的房间。")
+RETURN 1
+
+;-------------------------------------------------
+;AREA20 训练场
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA20_EXIST
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA20_NAME
+RESULTS:0 '= "训练场"
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA20_CHECK
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA20_DESCRIPTION
+CALL SHOP_LIFE48_MAP1_DESC_LINE("　供士兵们训练的训练场。")
+RETURN 1
+
+;-------------------------------------------------
+;AREA22 外出
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA22_EXIST
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA22_NAME
+RESULTS:0 '= "外出"
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA22_CHECK
+RETURN 1
+
+@SHOP_LIFE48_MAP1_AREA22_DESCRIPTION
+CALL SHOP_LIFE48_MAP1_DESC_LINE("　宫殿外就是城下町，可以到外面办点事。")
+RETURN 1

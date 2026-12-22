@@ -1,0 +1,80 @@
+﻿@KOJO_DAILY_K27_LOST_PROPERTY_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K27_LOST_PROPERTY_RATE(对象)
+#DIM 对象
+RETURN 300
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K27_LOST_PROPERTY_DECISION(对象)
+#DIM 对象
+
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("铃仙"), NAME_TO_CHARA("永琳"), NAME_TO_CHARA("辉夜"))
+	RETURN 0
+
+SIF !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_淫乱)
+	RETURN 0
+
+SIF KDVAR:对象:てゐ_落とし物
+	RETURN 0
+
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K27_LOST_PROPERTY_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K27_LOST_PROPERTY(对象)
+#DIM 对象
+
+PRINTFORML 路过走廊的时候、见到地上有什么东西……
+PRINTFORML 执起来看、发现是女性内衣！
+PRINTFORMW 为什么这里会有这种东西呢、不比起这个、该怎么办呢……
+
+CALL ASK_MULTI("私藏", "就这样放回原位", "交给女性士兵寻找失主")
+
+IF RESULT == 1
+	IF IS_MALE(MASTER)
+		PRINTFORMW 偸窃是不对的
+		PRINTFORMW 但即使想寻找失主、自己拿着这种东西也很可疑
+	ELSE
+		PRINTFORMW 有内衣掉在这种显眼的地方、总觉得很可疑
+		PRINTFORMW 说不定是谁的恶作剧
+	ENDIF
+	PRINTFORMW 多一事不如少一事。就这样放回原位顺其自然吧……
+	KDVAR:对象:てゐ_落とし物 = -1
+	RETURN 1
+ELSEIF RESULT == 2
+	PRINTFORMW 虽然不知道失主是谁、但现在应该很困扰吧
+	PRINTFORMW 将内衣交给女性士兵、让其寻找失主了……
+	KDVAR:对象:てゐ_落とし物 = -1
+	RETURN 1
+ENDIF
+
+PRINTFORMW 机会难得。没有理由不拿回去
+PRINTFORMW 确认周围没有人后、赶快拿起那个、就这样急急返回房间……
+
+KDVAR:对象:てゐ_落とし物 = 1
+
+RETURN 1

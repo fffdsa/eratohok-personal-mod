@@ -1,0 +1,86 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_198_PERSONAL_0_EXIST
+RETURN 1
+
+@SKILL_198_PERSONAL_0_NAME
+RESULTS = 正直者之死
+
+;レベルは1-5まで
+@SKILL_198_PERSONAL_0_LEVEL
+RETURN 5
+
+;对象选择
+@SKILL_198_PERSONAL_0_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+;自部队对象
+RETURN 1
+
+;发动判定
+@SKILL_198_PERSONAL_0_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;效果をここに记述
+@SKILL_198_PERSONAL_0_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML 第一晚，奉献好奇者的头颅。
+PRINTFORML 第二晚，支配美丽的身体。
+PRINTFORML 第三晚，除去嬴弱之人。
+PRINTFORML 第四晚，智者，刺之。
+PRINTFORML 第五晚，长者，惑之。
+PRINTFORML 第六晚，醒者，钉之。
+PRINTFORML 第七晚，怯者，祭之。
+PRINTFORML 第八晚，晨者，毒之。
+PRINTFORML 第九晚，魔女复生，无人生还。
+PRINTFORML 第十晚，旅途结束，终至幻想乡。
+LOCAL:1 = RAND(1, 10)
+FOR LOCAL, 0, LOCAL:1
+	CALL DECREASE_SOLDIER(对象势力, 对象部队, 80, 1)
+NEXT
+@SKILL_198_PERSONAL_0_EXPLANATION
+RESULTS = 苏醒吧，吾最爱之女——爱丽丝·玛格特罗依德
+
+
+@SKILL_198_PERSONAL_0_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 200

@@ -1,0 +1,533 @@
+﻿@EVENT_DAILY_DANMAKU_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_DANMAKU_RATE()
+RETURN 30
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_DANMAKU_DECISION()
+RETURN DAY >= 5
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_DANMAKU_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_DANMAKU_SETTARGET()
+
+;あなたが女でありふたなりではない
+SIF IS_FEMALE(MASTER) && !HAS_PENIS(MASTER)
+	RETURN 1
+
+;遭遇キャラの选出
+FOR LOCAL, 0, CHARANUM
+	;别の势力に所属している、女性キャラ
+	IF CFLAG:(LOCAL):所属 != CFLAG:MASTER:所属 && (IS_COUNTRY(CFLAG:LOCAL:1) || CFLAG:LOCAL:特殊状态 == 特殊状态_放浪) && !CFLAG:(LOCAL):捕虏先 && IS_FEMALE(LOCAL) && !IS_ANIMAL(LOCAL)
+		DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+		DAILY_TARGET_NUM ++
+	ENDIF
+NEXT
+SIF DAILY_TARGET_NUM < 1
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_DANMAKU()
+#DIM 对象
+#DIM 该当能力
+#DIM 对象该当能力
+#DIM 难易度
+#DIM 金额
+
+;弹幕ごっこの该当能力决定、武斗と知略の高いに决定、同值なら武斗で
+IF ABL:MASTER:知略 > ABL:MASTER:武斗
+	该当能力 = ABL:MASTER:知略
+ELSE
+	该当能力 = ABL:MASTER:武斗
+ENDIF
+
+;あなたが男の场合。もしくはふたなりの场合50%の确率で
+IF IS_MALE(MASTER) || (HAS_PENIS(MASTER) && RAND:2)
+	对象 = DAILY_TARGET:(RAND:DAILY_TARGET_NUM)
+	IF ABL:对象:知略 > ABL:对象:武斗
+		对象该当能力 =  ABL:对象:知略
+	ELSE
+		对象该当能力 = ABL:对象:武斗
+	ENDIF
+
+	PRINTFORML 偶然碰到%ANAME(对象)%向他挑战弹幕
+	PRINTFORML 不能逃避、要正面接下对方的挑战
+	PRINTFORML 摆好架势后、她保持着一段距离洒出一片弹幕
+	PRINTFORMW 怎么办？
+	CALL ASK_MULTI("集中精神" , "瞄准衣服", "逃走")
+	IF RESULT == 2
+		PRINTFORML 不想当对手
+		PRINTFORML 直接逃跑了事
+		RETURN 1
+	ELSEIF RESULT == 1
+		PRINTFORML 她在空中飞舞的身姿相当的美丽、这么看着不禁有点心动
+		PRINTFORML 不如做点什么让她看起来更加煽情吧
+		PRINTFORMW %ANAME(MASTER)%鼓起劲的以她的衣服为重点目标瞄准着
+		难易度 = 1
+	ELSE
+		PRINTFORML 这是一个不认真对付的话就会很危险的对手
+		PRINTFORMW 还是集中精神躲开弹幕吧
+		难易度 = 0
+	ENDIF
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORMW ・
+	IF  该当能力 / 10 >= (对象该当能力 / 10) + RAND:3 + 难易度
+		IF 难易度 == 1
+			PRINTFORML 胜利了！
+			PRINTFORML 依照瞄准的目标、她的衣服在%ANAME(MASTER)%的弹幕下变得破破烂烂的
+			PRINTFORML 现在她坐在地上不动、满脸通红的试图用双手遮住若隐若现的细致肌肤
+			PRINTFORMW 怎么办？
+			CALL ASK_MULTI("要钱" , "要酒" , "口交" , "公开自慰" , "不去理会")
+			IF RESULT == 4
+				PRINTFORML 「这是一场好比赛」说完对她伸出了手
+				PRINTFORML 她虽然看起来很失望的样子、但是也向%ANAME(MASTER)%伸出手握着
+				PRINTFORMW 但是她发现这举动让她走光了、马上抽回手、遮住露出来的肌肤慌慌张张的跑了
+				CFLAG:对象:好感度 += 300
+				CALL COLOR_PRINT(@"%ANAME(对象)%的评价提高了", カラー_注意)
+				PRINTFORMW
+			ELSEIF RESULT == 0
+				PRINTFORML 作为胜利的奨赏要求了金钱
+				PRINTFORML 她没办法的怂了耸肩、老老实实的拿出钱来
+				PRINTFORMW 然后她说着下次不会再输了的复仇宣言后、遮住露出来的肌肤慌慌张张的跑了
+				金额 = 1000 + 500 * RAND:6 + 1
+				;MONEY += 金额
+				CALL ADD_MONEY((金额))
+				CALL COLOR_PRINT(@"得到了{金额}金", カラー_注意)
+				PRINTFORML
+				CFLAG:对象:好感度 += 200
+				CALL COLOR_PRINT(@"%ANAME(对象)%的评价提高了", カラー_注意)
+				PRINTFORMW
+			ELSEIF RESULT == 1
+				PRINTFORML 作为胜利的奨赏要求了酒
+				LOCAL = RAND:3 + 1
+				PRINTFORML 她没办法的怂了耸肩、拿出了清酒
+				PRINTFORMW 然后她说着下次不会再输了的复仇宣言后、遮住露出来的肌肤慌慌张张的跑了
+				ITEM:清酒 += LOCAL
+				CALL COLOR_PRINT(@"获得了{LOCAL}瓶清酒", カラー_注意)
+				PRINTFORML
+				CFLAG:对象:好感度 += 200
+				CALL COLOR_PRINT(@"%ANAME(对象)%的评价提高了", カラー_注意)
+				PRINTFORMW
+			ELSEIF RESULT == 2
+				PRINTFORML 压抑不住心中兴奋的%ANAME(MASTER)%向她提出口交的要求
+				IF ABL:对象:性知识 == 0
+					PRINTFORML 但是%ANAME(对象)%一脸茫然的不知道要做什么
+					PRINTFORML 于是%ANAME(MASTER)%拉着她到一个隐密的地方、在她面前掏出肉棒
+					PRINTFORML %ANAME(对象)%吓了一跳、因为这是第一次看到所以忍不住盯着看
+					PRINTFORMW 然后%ANAME(MASTER)%向她说一下该怎么做后催促她开始动作、于是她怯生生的伸出手
+					PRINTFORML
+					PRINTFORML 她握着%ANAME(MASTER)%的肉棒用手指跟舌头轻轻抚弄着
+					PRINTFORML 那个笨拙未经世故的表情与动作让他更加兴奋、肉棒也精神抖擞的坚挺着
+					PRINTFORML 在%ANAME(对象)%的吸允下已经忍耐不住了、于是往前顶住喉头尽情的爆发着精液
+					PRINTFORMW 她感觉很不舒服的不停甩头要逃开、但是被%ANAME(MASTER)%紧紧压住头继续的喷射着
+					PRINTFORML 她一边发出呻吟一边为了能呼吸而不断吞下精液的的喉咙的动作更加舒畅的刺激着肉棒
+					PRINTFORML 过一会在射精结束后被放开的%ANAME(对象)%把被强迫灌入口中的残余精液给吐出来
+					PRINTFORML %ANAME(MASTER)%对于刚刚粗暴的动作道歉、而%ANAME(对象)%眼眶含着泪水鼓起脸颊的瞪着他
+					PRINTFORMW 之后在连番的道歉及下次请她吃甜点的保证下、%ANAME(对象)%心情总算好起来了
+					CALL PRINT_ADD_EXP(对象, "性知识经验值", 100)
+				ELSE
+					PRINTFORML 对于%ANAME(MASTER)%的要求、%ANAME(对象)%的脸不禁抽搐了两下
+					PRINTFORML %ANAME(MASTER)%带着僵直的她到一个隐密的地方、然后掏出肉棒
+					PRINTFORMW 满脸通红的%ANAME(对象)%犹豫了一下、就认命了有点胆怯的伸出手
+					PRINTFORML
+					PRINTFORML 她握着%ANAME(MASTER)%的肉棒用手指跟舌头轻轻抚弄着
+					IF ABL:对象:奉仕 >= 3
+						PRINTFORML 在那个灵巧的奉仕下、肉棒舒畅的快要接近极限了
+					ELSE
+						PRINTFORML 再那个尽力的奉仕下、不由得发出呻吟肉棒舒畅的跳动着
+					ENDIF
+					PRINTFORML 在%ANAME(对象)%的吸允下已经忍耐不住了、于是往前顶住喉头尽情的爆发着精液
+					PRINTFORMW 她感觉很不舒服的不停甩头要逃开、但是被%ANAME(MASTER)%紧紧压住头继续的喷射着
+					PRINTFORML 她一边发出呻吟一边为了能呼吸而不断吞下精液的的喉咙的动作更加舒畅的刺激着肉棒
+					PRINTFORML 过一会在射精结束后被放开的%ANAME(对象)%把被强迫灌入口中的残余精液给吐出来
+					PRINTFORML %ANAME(MASTER)%对于刚刚粗暴的动作道歉、而%ANAME(对象)%眼眶含着泪水鼓起脸颊的瞪着他
+					PRINTFORMW 之后在连番的道歉及下次请她吃甜点的保证下、%ANAME(对象)%心情总算好起来了
+				ENDIF
+				SETCOLOR カラー_オレンジ
+				CALL PRINT_ADD_EXP(对象, "奉仕经验值", 10)
+				CALL PRINT_ADD_EXP(对象, "性技经验值", 10)
+				RESETCOLOR
+			ELSE
+				PRINTFORML %ANAME(MASTER)%嘿嘿的笑着要求她公开手淫
+				IF ABL:对象:性知识 == 0
+					PRINTFORML 但是%ANAME(对象)%一脸茫然的不知道要做什么
+					PRINTFORML %ANAME(MASTER)%把她带到一个隐密的地方后说明着关于手淫的事情
+					PRINTFORML %ANAME(对象)%听着%ANAME(MASTER)%的话后渐渐的红起脸来
+					PRINTFORMW 扭扭捏捏的%ANAME(对象)%被催促之后、慢慢的张开双腿、怯生生的将手伸向私密处
+					PRINTFORML
+					PRINTFORML 她笨拙的用手指在私密处上抚摸着
+					PRINTFORML 被%ANAME(MASTER)%催促着移动手指、然而酥麻的快感更强于羞涩的心情
+					PRINTFORML 而为了让她的感觉更加兴奋、%ANAME(MASTER)%从背后在耳边说着%ANAME(对象)%现在这般可憎的姿态
+					PRINTFORMW 于是她颤抖的加快手指的动作、渐渐的漏出甜美的喘息声
+					PRINTFORML 可能是自己感觉到快乐了、即使%ANAME(MASTER)%停止实况她也忘我的抚弄着阴蒂及乳头
+					PRINTFORML 不久之后、她发出娇媚的喘息、扭动着身躯、颤抖的高潮了
+					PRINTFORML 第一次感受到高潮的她发出极大声的娇吟、痉挛的沈浸在高潮的余韵里
+					PRINTFORMW 「感谢你给我看了这样的好东西」%ANAME(MASTER)%说着这样感谢的话、%ANAME(对象)%听了从脸红到耳根慌慌张张的跑了
+				ELSE
+					PRINTFORML 对于%ANAME(MASTER)%的要求、%ANAME(对象)%的脸不禁抽搐了两下
+					PRINTFORML %ANAME(MASTER)%带着僵直的她到一个隐密的地方、再度的要求着
+					PRINTFORMW 满脸通红的%ANAME(对象)%犹豫了一下、就认命了有点胆怯的张开双腿
+					PRINTFORML
+					PRINTFORML 她笨拙的用手指在私密处上抚摸着
+					PRINTFORML 可能是被%ANAME(MASTER)%观看着、她没有特别投入于自慰的快感里
+					PRINTFORML 而为了让她的感觉更加兴奋、%ANAME(MASTER)%从背后在耳边说着%ANAME(对象)%现在这般可憎的姿态
+					PRINTFORMW 于是她颤抖的加快手指的动作、渐渐的漏出甜美的喘息声
+					PRINTFORML 可能她已经沈浸在自慰的快感中、即使%ANAME(MASTER)%停止实况她也忘我的抚弄着阴蒂及乳头
+					PRINTFORML 不久之后、她发出娇媚的喘息、扭动着身躯、颤抖的高潮了
+					PRINTFORML 似乎忘记了%ANAME(MASTER)%正看着她、带着一脸不检点的表情沈浸在高潮的余韵中
+					PRINTFORMW 「感谢你给我看了这样的好东西」%ANAME(MASTER)%说着这样感谢的话、%ANAME(对象)%听了从脸红到耳根慌慌张张的跑了
+				ENDIF
+				CALL FUCK(对象, "欲望, 性技, 露出, 自慰, Ｃ")
+			ENDIF
+		ELSE
+			PRINTFORML 胜利了！
+			PRINTFORML 她倒在地上认输了
+			PRINTFORMW 有什么要做的吗？
+			CALL ASK_MULTI("要钱" , "要酒", "口交", "不去理会")
+			IF RESULT == 3
+				PRINTFORML 「这是一场好比赛」说完对她伸出了手
+				PRINTFORML 她虽然看起来很失望的样子、但是也向%ANAME(MASTER)%伸出手握着
+				PRINTFORMW 之后做了一些日常谈话后和她分别了
+				CFLAG:对象:好感度 += 300
+				CALL COLOR_PRINT(@"%ANAME(对象)%的评价提高了", カラー_注意)
+				PRINTFORMW
+			ELSEIF RESULT == 0
+				PRINTFORML 作为胜利的奨赏要求了金钱
+				PRINTFORML 她没办法的怂了耸肩、老老实实的拿出钱来
+				PRINTFORMW 然后她说着下次不会再输了的复仇宣言后飞走了
+				金额 = 1000 + 500 * RAND:6 + 1
+				;MONEY += 金额
+				CALL ADD_MONEY((金额))
+				CALL COLOR_PRINT(@"得到了{金额}金", カラー_注意)
+				PRINTFORML
+				CFLAG:对象:好感度 += 200
+				CALL COLOR_PRINT(@"%ANAME(对象)%的评价提高了", カラー_注意)
+				PRINTFORMW
+			ELSEIF RESULT == 1
+				PRINTFORML 作为胜利的奨赏要求了酒
+				LOCAL = RAND:3 + 1
+				PRINTFORML 她没办法的怂了耸肩、拿出了清酒
+				PRINTFORMW 然后她说着下次不会再输了的复仇宣言后飞走了
+				ITEM:清酒 += LOCAL
+				CALL COLOR_PRINT(@"获得了{LOCAL}瓶清酒", カラー_注意)
+				PRINTFORML
+				CFLAG:对象:好感度 += 200
+				CALL COLOR_PRINT(@"%ANAME(对象)%的评价提高了", カラー_注意)
+				PRINTFORMW
+			ELSE
+				PRINTFORML 压抑不住心中兴奋的%ANAME(MASTER)%向她提出口交的要求
+				IF ABL:对象:性知识 == 0
+					PRINTFORML 但是%ANAME(对象)%一脸茫然的不知道要做什么
+					PRINTFORML 于是%ANAME(MASTER)%拉着她到一个隐密的地方、在她面前掏出肉棒
+					PRINTFORML %ANAME(对象)%吓了一跳、因为这是第一次看到所以忍不住盯着看
+					PRINTFORMW 然后%ANAME(MASTER)%向她说一下该怎么做后催促她开始动作、于是她怯生生的伸出手
+					PRINTFORML
+					PRINTFORML 她握着%ANAME(MASTER)%的肉棒用手指跟舌头轻轻抚弄着
+					PRINTFORML 那个笨拙未经世故的表情与动作让他更加兴奋、肉棒也精神抖擞的坚挺着
+					PRINTFORML 在%ANAME(对象)%的吸允下已经忍耐不住了、于是往前顶住喉头尽情的爆发着精液
+					PRINTFORMW 她感觉很不舒服的不停甩头要逃开、但是被%ANAME(MASTER)%紧紧压住头继续的喷射着
+					PRINTFORML 她一边发出呻吟一边为了能呼吸而不断吞下精液的的喉咙的动作更加舒畅的刺激着肉棒
+					PRINTFORML 过一会在射精结束后被放开的%ANAME(对象)%把被强迫灌入口中的残余精液给吐出来
+					PRINTFORML %ANAME(MASTER)%对于刚刚粗暴的动作道歉、而%ANAME(对象)%眼眶含着泪水鼓起脸颊的瞪着他
+					PRINTFORMW 之后在连番的道歉及下次请她吃甜点的保证下、%ANAME(对象)%心情总算好起来了
+					CALL PRINT_ADD_EXP(对象, "性知识经验值", 100)
+					CALL FUCK(对象, "欲望, 性技, 奉仕, 精爱, 口淫", "接吻丧失, 口内射精", 0, @"%ANAME(MASTER)%的肉棒", "", "", "败北后的强奸")
+				ELSE
+					PRINTFORML 对于%ANAME(MASTER)%的要求、%ANAME(对象)%的脸不禁抽搐了两下
+					PRINTFORML %ANAME(MASTER)%带着僵直的她到一个隐密的地方、然后掏出肉棒
+					PRINTFORMW 满脸通红的%ANAME(对象)%犹豫了一下、就认命了有点胆怯的伸出手
+					PRINTFORML
+					PRINTFORML 她握着%ANAME(MASTER)%的肉棒用手指跟舌头轻轻抚弄着
+					IF ABL:对象:奉仕 >= 3
+						PRINTFORML 在那个灵巧的奉仕下、肉棒舒畅的快要接近极限了
+					ELSE
+						PRINTFORML 再那个尽力的奉仕下、不由得发出呻吟肉棒舒畅的跳动着
+					ENDIF
+					PRINTFORML 在%ANAME(对象)%的吸允下已经忍耐不住了、于是往前顶住喉头尽情的爆发着精液
+					PRINTFORMW 她感觉很不舒服的不停甩头要逃开、但是被%ANAME(MASTER)%紧紧压住头继续的喷射着
+					PRINTFORML 她一边发出呻吟一边为了能呼吸而不断吞下精液的的喉咙的动作更加舒畅的刺激着肉棒
+					PRINTFORML 过一会在射精结束后被放开的%ANAME(对象)%把被强迫灌入口中的残余精液给吐出来
+					PRINTFORML %ANAME(MASTER)%对于刚刚粗暴的动作道歉、而%ANAME(对象)%眼眶含着泪水鼓起脸颊的瞪着他
+					PRINTFORMW 之后在连番的道歉及下次请她吃甜点的保证下、%ANAME(对象)%心情总算好起来了
+				ENDIF
+				CALL FUCK(MASTER, "Ｃ, 射精, 欲望")
+				CALL FUCK(对象, "欲望, 性技, 奉仕, 精爱, 口淫", "接吻丧失, 口内射精", 0, @"%ANAME(MASTER)%的肉棒", "", "", "败北后的强奸")
+				RESETCOLOR
+			ENDIF
+		ENDIF
+	ELSE
+		PRINTFORML 居然输了！
+		PRINTFORMW %ANAME(对象)%高喊着胜利的宣言后飞走了
+		CALL ADD_COOLTIME(MASTER, 2)
+		PRINTFORMW
+	ENDIF
+	CALL TRAIN_AUTO_ABLUP(对象)
+	CFLAG:对象:面识 = 1
+;あなたが女の场合
+ELSE
+	PRINTFORML 被流浪妖怪挑战弹幕
+	PRINTFORMW 怎么办？
+	CALL ASK_YN("接受", "逃走")
+	IF RESULT == 1
+		PRINTFORML 现在没有那种心情
+		PRINTFORMW 逃跑也是胜利！
+		RETURN 1
+	ELSE
+		PRINTFORML 不能逃避、要正面接下对方的挑战
+		PRINTFORMW 摆好架势后、他粗暴的洒出一片弹幕
+	ENDIF
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORMW ・
+	IF  该当能力 * (RAND:10 + 1) >= RAND(40 ,70) * (RAND:10 + 1) + (DAY / 2)
+		PRINTFORML 胜利了！
+		PRINTFORMW 一场好胜负能更增加自信
+		CALL PRINT_ADD_EXP(MASTER, "武斗经验值",RAND:100 + 60, 1)
+		CALL PRINT_ADD_EXP(MASTER, "知略经验值",RAND:100 + 60, 1)
+
+	ELSE
+		PRINTFORML 居然输了
+		PRINTFORMW 妖怪扛着变得破破烂烂的%ANAME(MASTER)%回他的巣穴了
+		PRINTFORML
+		SELECTCASE RAND:40
+			CASE 0
+				PRINTFORML %ANAME(MASTER)%在巣穴中被妖怪链上锁链侵犯了
+				PRINTFORML 呈现爬行姿势的%ANAME(MASTER)%正被肉棒插的发出哈…哈…哈…的喘息
+				PRINTFORML 她的子宫正被肉棒抽插调教的发出啪啪啪的碰撞声响、整个脑袋被快感给填满了
+				PRINTFORMW 不久妖怪在一阵低吼声中喷射着大量的精液、%ANAME(MASTER)%后仰着背高潮了
+			CASE 1
+				PRINTFORML %ANAME(MASTER)%被妖怪压在身上侵犯着
+				PRINTFORML 那个相比人类大上很多的肉棒、带给%ANAME(MASTER)%的肉穴很大的压迫感
+				PRINTFORML 一开始还在挣扎悲鸣的%ANAME(MASTER)%、渐渐的被压倒性的快感给吞噬了
+				PRINTFORMW 之后在他的肉棒狠狠的顶进去后射精时、%ANAME(MASTER)%也随着作为雌性的快乐一同高潮了
+			CASE 2
+				PRINTFORML %ANAME(MASTER)%被抱着深深的插进肉棒
+				PRINTFORML 肉棒狠狠的顶着子宫口、%ANAME(MASTER)%感到头皮一阵发麻的发出愉悦的娇吟并颤抖着
+				PRINTFORML %ANAME(MASTER)%的身体已经完全屈服于这个雄性、子宫口也打开着迎接着精液的喷射
+				PRINTFORMW 然后在精液灌注进子宫的同时、%ANAME(MASTER)%的心也完全被俘虏了、开心承受着中出
+			CASE 3
+				PRINTFORML %ANAME(MASTER)%的娇吟声回响在妖怪的巣穴里
+				PRINTFORML %ANAME(MASTER)%以站立背位的姿势在妖怪粗暴的抽插下、露出一脸不检点的表情
+				PRINTFORML 在妖怪特别粗暴的做爱下、%ANAME(MASTER)%已经成为了他的俘虏并且诚实的随着快感迎合着
+				PRINTFORMW 不久妖怪发出要中出内射的预告时、%ANAME(MASTER)%双眼泛着♥紧紧收缩着肉穴索求着精液
+			CASE 4
+				PRINTFORML %ANAME(MASTER)%被他压倒后激烈的侵犯着
+				PRINTFORML 被粗大的肉棒噗哧噗哧的挖着肉穴里的嫩肉时、%ANAME(MASTER)%喘着气感觉眼前有火花不断在闪现着
+				PRINTFORML %ANAME(MASTER)%被超乎想像的快感侵蚀的渐渐忘记反抗、随着本能任由肉棒在她的体内进出着
+				PRINTFORMW 之后深受他喜爱的%ANAME(MASTER)%连休息的时间都没有没完没了的被抽插中出着
+			CASE 5
+				PRINTFORML 被侵犯多次的%ANAME(MASTER)%筋疲力尽的倒卧着
+				PRINTFORML 大量的白浊精液正从那还在一张一合的肉穴里流淌垂落出来、说明着%ANAME(MASTER)%经历过的事情
+				PRINTFORML 即使想逃跑身体也不听使唤的颤抖着、精液也从肉穴里溢出来发出咕噗咕噗的下流声音
+				PRINTFORMW 不久后妖怪回来了、随即巣穴里再度发出%ANAME(MASTER)%的娇吟声
+			CASE 6
+				PRINTFORML %ANAME(MASTER)%正骑在妖怪的身上扭动着腰
+				PRINTFORML 每当沈下腰时肉棒就刺到最深处、%ANAME(MASTER)%不禁漏出甜美的喘息
+				PRINTFORML 虽然是被强迫的、但是渐渐的%ANAME(MASTER)%开始带着媚惑的眼神积极的扭着腰
+				PRINTFORMW 不久妖怪抓着她的腰射出灼热的精液、%ANAME(MASTER)%一阵颤抖的发出愉悦的叫声
+			CASE 7
+				PRINTFORML 她被妖怪抱起来狠狠的用肉棒从下面插了进去
+				PRINTFORML 每插一次就配合着自身的重量就像要贯穿子宫那样激烈的抽送、使得她发出带着哀鸣声的喘息
+				PRINTFORML 妖怪对于她现在的反应感觉相当舒畅、于是配合着她回荡在巣穴的娇吟声粗暴的抽插着
+				PRINTFORMW 对她相当满意的妖怪此后也一味的责弄着并且在她体内喷射着精液
+			CASE 8
+				PRINTFORML %ANAME(MASTER)%一边以对面坐位的姿势做爱一边和妖怪接吻着
+				PRINTFORML %ANAME(MASTER)%此时一脸淫靡积极的交缠着舌头、白浊的精液也不断从蜜穴里溢出
+				PRINTFORML 彼の逞しい一物で肉壶を占领され蹂躙されつくした%ANAME(MASTER)%は身も心もすっかり一匹の雌になっていた
+				PRINTFORMW 为了让他能再奋力的抽插着、%ANAME(MASTER)%发出愉悦的淫叫声更加努力的扭着腰
+			CASE 9
+				PRINTFORML %ANAME(MASTER)%被妖怪激烈的压制侵犯着
+				PRINTFORML 被带回巣穴后、不断的被侵犯着并且宣告要让她怀孕
+				PRINTFORML %ANAME(MASTER)%虽然一开始不停的反抗、但是之后被他的出色技巧及优秀的肉棒给征服了
+				PRINTFORMW 在那之后他在她的体内射出浓浓的白浊精液、%ANAME(MASTER)%也随着作为雌性的快乐一起高潮了
+			CASE 10
+				PRINTFORML 妖怪抬起%ANAME(MASTER)%的双腿以一种居高临下的样子狠狠的往下压制抽插着肉棒
+				PRINTFORML %ANAME(MASTER)%感觉像是要被贯穿子宫那样承受着他的抽插娇喘着
+				PRINTFORML 被这种压制性的性交给蹂躙着、%ANAME(MASTER)%脑海里浮现出的恐惧与莫名的期待不停的交织
+				PRINTFORMW 在他大量的精液喷射进子宫里、那股灼热的感觉让%ANAME(MASTER)%的脑袋里被愉悦给填满了
+			CASE 11
+				PRINTFORML %ANAME(MASTER)%被妖怪的手臂搂抱着用着撒娇的语气贴近着他的胸膛
+				PRINTFORML 被带回来的这几天、被狠狠侵犯筋疲力尽的%ANAME(MASTER)%看上去像是已经屈服的一头雌兽
+				PRINTFORML 但这是为了寻找空隙找机会逃脱的演技、不过躁热的有些疼痛的的子宫让%ANAME(MASTER)%有些感到混乱
+				PRINTFORMW 但是在妖怪对她的身体索求时、%ANAME(MASTER)%的烦悩被身体的愉悦给冲掉再度献上身体
+			CASE 12
+				PRINTFORML %ANAME(MASTER)%一脸痴态的骑在妖怪的身上不停扭着腰
+				PRINTFORML 原来妖怪的体液里混有一种媚药的成分、而现在%ANAME(MASTER)%已经变成了快乐的俘虏
+				PRINTFORML 每当精液喷射在她的肉穴时、%ANAME(MASTER)%感觉到压倒性的快感、并向他说着淫秽的词语
+				PRINTFORMW 现在也期待着在肉穴里膨胀的肉棒射精、%ANAME(MASTER)%积极的收缩着肉穴扭动着腰
+			CASE 13
+				PRINTFORML %ANAME(MASTER)%现在戴着项圈及牵绳、已经成为了妖怪的性奴隶了
+				PRINTFORML 再之前被肉棒持续性的抽插着、现在她的肉穴已经变成了肉棒的形状
+				PRINTFORML 而最近%ANAME(MASTER)%的厌恶感、羞耻心已经慢慢的消失了、内心开始期待焦急着他的侵犯
+				PRINTFORMW 之后在他的要求下做爱接吻着、%ANAME(MASTER)%挺着胸兴奋的缩紧了肉穴
+			CASE 14
+				PRINTFORML %ANAME(MASTER)%被妖怪用正常位的姿势侵犯着
+				PRINTFORML 被他持续的抽插着腰刺激着肉穴、%ANAME(MASTER)%忍不住扭动身体发出娇喘声来
+				PRINTFORML 他巧妙的攻击%ANAME(MASTER)%的弱点、%ANAME(MASTER)%不禁说出乞求的话语
+				PRINTFORMW 这种浓厚的性爱让%ANAME(MASTER)%忘记了要逃跑一味的沈溺在肉欲里
+			CASE 15
+				PRINTFORML %ANAME(MASTER)%被妖怪用着爬行的姿势侵犯
+				PRINTFORML 被肉棒不停的磨蹭着、%ANAME(MASTER)%感到身体发麻般的快感颤抖着
+				PRINTFORML 而在她自己没有发觉的情况下表情已经变得像是一头母狗、滴落着口水喘着气
+				PRINTFORMW 不久在妖怪深深的把肉棒顶进去喷射着大量的精液时、%ANAME(MASTER)%大声的浪叫着迎来高潮了
+			CASE 16
+				PRINTFORML 噗哧噗哧！被喷射着大量的精液、%ANAME(MASTER)%一边向后仰着一边娇吟着
+				PRINTFORML 被带回去的%ANAME(MASTER)%被妖怪没日没夜的持续侵犯着、现在已经变成了性爱的俘虏
+				PRINTFORML 被灌注了精液高潮好几次的%ANAME(MASTER)%感觉一股热度从子宫扩散到全身让她觉得有些苦闷
+				PRINTFORMW 之后从肉穴里流淌出已经收纳不了的黏稠精液的%ANAME(MASTER)%现在的表情微微的露出一点幸福的样子
+			CASE 17
+				PRINTFORML %ANAME(MASTER)%被两头妖怪夹在中间不停的侵犯着
+				PRINTFORML 同时被巨大的肉棒狠狠插着、%ANAME(MASTER)%发出浪叫痉挛着
+				PRINTFORML 每当被肉棒压迫磨蹭着肉穴里的嫩肉时、%ANAME(MASTER)%被这快感刺激的翻着白眼
+				PRINTFORMW 他们着迷的持续侵犯着这个上好的雌性、%ANAME(MASTER)%感受着精液的喷发后高潮了
+			CASE 18
+				PRINTFORML %ANAME(MASTER)%抽插的紧贴在妖怪身上喘息着
+				PRINTFORML 在妖怪那个看不见底的持久力下没日没夜的持续侵犯着、%ANAME(MASTER)%的身体已经被开发好了
+				PRINTFORML 而肉棒挖着里头的嫩肉时、那种从被贯穿全身的快感不禁让她淫叫着、然后着迷于活塞的动作并且配合的扭动着腰
+				PRINTFORMW 不久在她脑袋一片空白时被喷射了大量的精液、%ANAME(MASTER)%发出甜美的娇吟后高潮了
+			CASE 19
+				PRINTFORML %ANAME(MASTER)%正在舔试着妖怪优秀的肉棒
+				PRINTFORML 被他激烈的抽插中入迷的%ANAME(MASTER)%、现在作为一个顺从的性奴隶奉仕着
+				PRINTFORML 当然还残留着想要逃跑的念头、但是被那股浓厚的雄性气味刺激的子宫微微疼痛感觉忍受不住了
+				PRINTFORMW 之后%ANAME(MASTER)%作为一个顺从的性奴隶在他满意前不停的被侵犯着
+			CASE 20
+				PRINTFORML %ANAME(MASTER)%跨坐在他的身上上下起伏着
+				PRINTFORML 她的腰上下移动用着肉穴服务着他的肉棒、嘿嘿的带着淫猥的表情索求着快乐
+				PRINTFORML 那股快感在脑海里回响着、让%ANAME(MASTER)%忘记被侵犯的事情感觉快发疯了
+				PRINTFORMW 不久肉棒狠狠的插进子宫里中出着、%ANAME(MASTER)%大大的后仰着背高潮了
+			CASE 21
+				PRINTFORML %ANAME(MASTER)%趴伏在地上被妖怪侵犯
+				PRINTFORML 被肉棒顶进去不停的磨擦着子宫、感觉身体不自主的颤抖发出娇喘声
+				PRINTFORML 而他反复冲刺着品尝%ANAME(MASTER)%的身体、%ANAME(MASTER)%已经呈现出一种恍神的状态
+				PRINTFORMW 马上的%ANAME(MASTER)%开始忍受不住向他乞求着、之后被期待已久的精液灌注着感到喜悦而颤抖
+			CASE 22
+				PRINTFORML %ANAME(MASTER)%被妖怪从背后抱住抽动着腰
+				PRINTFORML 被舔了脖子捏着乳头、这强烈的感觉让她哆嗦了一下不禁缩紧了肉穴
+				PRINTFORML 被赋予强烈快感变得淫靡的%ANAME(MASTER)%为了让他高兴能得到更多的快感而热情积极的扭动腰身
+				PRINTFORMW 而%ANAME(MASTER)%热情的奉仕让妖怪相当满意而决定给她奨赏灌注精液、她发出欢欣的娇吟后高潮了
+			CASE 23
+				PRINTFORML 感受着腰怪在肉穴里喷射的精液、%ANAME(MASTER)%双眼冒着♥紧紧缠住他高潮了
+				PRINTFORML 灼热的精液喷射在子宫里渐渐扩散的感觉、让%ANAME(MASTER)%心中充满着生为雌性的幸福感
+				PRINTFORML 而他一口气得把肉棒抽出来、咕噗咕噗特别浓稠的精液就从肉穴里溢出来了
+				PRINTFORMW %ANAME(MASTER)%有点依依不舍的让他抚弄着一边在他耳边说着想被中出的耳语、而子宫也微微的发痛着
+			CASE 24
+				PRINTFORML %ANAME(MASTER)%在巣穴中被妖怪一味的侵犯着
+				PRINTFORML 相当喜欢%ANAME(MASTER)%的妖怪连休息的时间都不给、像野兽般激烈的抽插着
+				PRINTFORML 而在连续的高潮中筋疲力尽的%ANAME(MASTER)%、身体却反而越发的紧缠着他的肉棒渇求着精液
+				PRINTFORMW 结果两个人就这么做了一整晚、%ANAME(MASTER)%被灌注精液着到小腹明显发胀的程度了
+			CASE 25
+				PRINTFORML 男女激烈的交合声在妖怪的巣穴里回响着
+				PRINTFORML 与他的外貌不相符的激烈的性爱让%ANAME(MASTER)%的心已经溶解了、整个人变成了快乐的俘虏
+				PRINTFORML 承受着他猛烈的活塞、%ANAME(MASTER)%主动的献上香吻纠缠着舌头
+				PRINTFORMW 不久在一阵颤抖中两只脚缠住他的腰承受着他的爆发、%ANAME(MASTER)%有种全身快溶化的错觉高潮了
+			CASE 26
+				PRINTFORML %ANAME(MASTER)%被从背后抓着腰激烈的侵犯着
+				PRINTFORML 被抽插发出啪啪啪啪碰的肉体碰撞声时、%ANAME(MASTER)%随着碰撞声无奈摇晃着身体、发出淫靡的娇喘声
+				PRINTFORML 通过它的调教%ANAME(MASTER)%的身体已经被开发完成了、身体出现无法忍耐的反应变得那样敏感
+				PRINTFORMW 之后妖怪在肉穴里喷射着大量的精液做为被调教完成的标记、而%ANAME(MASTER)%已经无法抵抗这样的愉悦快感沈浸在高潮里
+			CASE 27
+				PRINTFORML %ANAME(MASTER)%被妖怪中出内射着要让她怀孕生下孩子
+				PRINTFORML 他激烈的活塞动作及凶恶的肉棒不容分说的刺激着子宫催促排卵、对此%ANAME(MASTER)%感到相当厌恶
+				PRINTFORML %ANAME(MASTER)%拼死抵抗着蜂拥而来的快感、但是在子宫微微的发痛时开始忍受不住渐渐发出甜美的喘息声
+				PRINTFORMW 之后在妖怪喷射出特浓的白浊精液时、%ANAME(MASTER)%已经无法抵抗这样压倒性的快乐一起高潮了
+			CASE 28
+				PRINTFORML %ANAME(MASTER)%被迫展示在众多妖怪面前被侵犯着
+				PRINTFORML 抓住他的妖怪像是要炫耀极好的战利品那样抱住%ANAME(MASTER)%在他的朋友面前激烈的抽插着腰
+				PRINTFORML 感受着下腹部的刺激及周围好奇的视线、%ANAME(MASTER)%头脑里一片空白、坦率的娇喘着
+				PRINTFORMW 不久做为屈服的证据在体内最深处被注入大量的精液、%ANAME(MASTER)%一边发出浪叫一边高潮了
+			CASE 29
+				PRINTFORML %ANAME(MASTER)%被妖怪捉回巣穴用锁链链上
+				PRINTFORML 被他当作性奴隶的%ANAME(MASTER)%没日没夜的被侵犯着、身心都快要屈服了
+				PRINTFORML 抚摸着残留余温的下腹部、感受着他喷射出来填满子宫的精液颤抖着
+				PRINTFORMW 尽管%ANAME(MASTER)%在脑海某个角落还有想要逃跑的念头、但是在这之上占多数的却是期待着下次的侵犯
+			CASE 30
+				PRINTFORML 巣穴里肉体的碰撞声和%ANAME(MASTER)%的娇吟有节奏的回响着
+				PRINTFORML %ANAME(MASTER)%被抓着双臂、用肉棒从背后狠狠的插着、让她不禁翻着白眼抽搐着
+				PRINTFORML 每一次突刺对下腹部造成很强烈粗暴的冲击、%ANAME(MASTER)%脑袋一片空白的感受着快感
+				PRINTFORMW 不久肉棒刺激磨蹭着子宫口后射精了、%ANAME(MASTER)%感受到极强烈的快感后仰着背高潮了
+			CASE 31
+				PRINTFORML %ANAME(MASTER)%被妖怪极粗暴的侵犯
+				PRINTFORML %ANAME(MASTER)%拼命的想要逃跑、但是在他的强烈进攻下所给予的快感让他脑袋一片空白颤抖着
+				PRINTFORML 而她一边被用力紧抱着、一边被用着凶恶的肉棒抽插着肉穴、%ANAME(MASTER)%忍受不住、身躯向后仰的发出娇吟
+				PRINTFORMW 之后%ANAME(MASTER)%主动抱着他、随着雌性的本能开始乞求着他的精液
+			CASE 32
+				PRINTFORML %ANAME(MASTER)%带着空洞的表情被妖怪侵犯喘息着
+				PRINTFORML 他强行让不断抵抗的%ANAME(MASTER)%吃下药后、变得失神的样子毫不抵抗的接受了他
+				PRINTFORML 虽然吃了药感觉没有反应但其实还是能感觉到肉棒在子宫口撞击的快感而颤抖着、漏出甜美的喘息声
+				PRINTFORMW 当%ANAME(MASTER)%清醒过来的时候，从那个蜜罐里溢出大量的精液，即使讨厌也明白自己做了什么
+				;TranslatedMark %ANAME(MASTER)%が我に返った时にはその蜜壶からは大量の精液が溢れ、自らがされた事を嫌でも理解させられた
+			CASE 33
+				PRINTFORML %ANAME(MASTER)%抱住妖怪伸直双腿的高潮了
+				PRINTFORML %ANAME(MASTER)%身体高潮的颤抖和肉穴嫩肉的蠕动刺激着他的肉棒、他忍不住的发出呻吟喷射出精液
+				PRINTFORML 被喷射着有数个人分量的灼热精液、%ANAME(MASTER)%被刺激的连续高潮、发出不成声的浪叫
+				PRINTFORMW 结束后当他抽出肉棒时、%ANAME(MASTER)%带着恍神愉悦的表情大字形的躺在床上
+			CASE 34
+				PRINTFORML %ANAME(MASTER)%被妖怪狠狠侵犯后带到热水池里一起泡着
+				PRINTFORML 他一边温柔的爱抚着%ANAME(MASTER)%的身躯、一边说着作为他的妻子今后会好好疼爱的宣言
+				PRINTFORML 对于这种单方面的宣言、被大量的精液灌注在子宫里感觉到微微发疼的%ANAME(MASTER)%脸颊有些潮红着
+				PRINTFORMW 泡完澡后再度被妖怪带回床上、为了生育孩子而继续奋力着、在几次的中出后高潮了
+			CASE 35
+				PRINTFORML %ANAME(MASTER)%被妖怪的孩子们侵犯着
+				PRINTFORML 虽然说是孩子但是因为旺盛的性欲而围在%ANAME(MASTER)%身边、为第一次品尝到的女体兴奋的抽动着腰
+				PRINTFORML 被与岁数不相符出色的肉棒不断的刮着肉穴里的嫩肉、%ANAME(MASTER)%的呻吟声中开始参杂着一些粉红色的喘息
+				PRINTFORMW %ANAME(MASTER)%没有休息的被使用着全身上下的肉洞持续侵犯着、全身上下都沾满他们的精液变得黏呼呼的
+			CASE 36
+				PRINTFORML %ANAME(MASTER)%被妖怪强迫穿上婚纱侵犯着
+				PRINTFORML 妖怪「你的身体及心灵都是我的东西、做为我的妻子要为我生下孩子！」激烈的抽动着腰冲击着子宫
+				PRINTFORML 被强烈的快感冲击着的%ANAME(MASTER)%为了不屈服而咬紧牙齿拼命忍耐着、但是喘息声渐渐的从牙齿间的缝隙漏出来
+				PRINTFORMW 之后被妖怪在子宫里喷射着精液后、%ANAME(MASTER)%已经抵抗不了这愉悦的浪潮忍不住发出娇吟后高潮了
+			CASE 37
+				PRINTFORML %ANAME(MASTER)%跨坐在妖怪的身上拼命的扭动着腰
+				PRINTFORML 因为几次的抵抗而被殴打着、而现在这样无法喘息般激烈的侵犯中%ANAME(MASTER)%已经是个顺从的性奴隶了
+				PRINTFORML 而热情的奉侍感到舒畅得到妖怪的赞扬、%ANAME(MASTER)%感到胸口有种发热发疼的感觉、不由自主的脸红了
+				PRINTFORMW 作为奨赏在体内喷射着大量的精液、使得%ANAME(MASTER)%身体忍不住颤抖着高潮了
+			CASE 38
+				PRINTFORML 双手扶着墙壁挺着俏臀的%ANAME(MASTER)%被妖怪从背后用凶恶的肉棒侵犯着
+				PRINTFORML 啪！啪！肉体碰撞的声音带着强烈的冲击刺激着%ANAME(MASTER)%忍不住发出娇喘
+				PRINTFORML 最初感觉很厌恶的%ANAME(MASTER)%也慢慢的把身体交给快感、露出淫靡的表情涎着口水被侵犯
+				PRINTFORMW 不久突然感觉到下腹部正在扩散的热度、%ANAME(MASTER)%身体剧烈的颤抖着、攀上愉悦的顶点发出娇吟声来
+			CASE 39
+				PRINTFORML %ANAME(MASTER)%和妖怪互相交缠深深的连接着
+				PRINTFORML 在和那凶恶的肉棒不相符温柔的要溶化的做爱中、%ANAME(MASTER)%忍耐不住的扭着腰发出甜美的喘息
+				PRINTFORML 被他射精的时候%ANAME(MASTER)%的内心已经被俘虏了、承受着期待已久的精液喷射而愉悦的大声浪叫着
+				PRINTFORMW 完全屈服的%ANAME(MASTER)%为了怀上这个雄性的孩子而努力积极的交合着
+		ENDSELECT
+		CALL FUCK_RAPE(MASTER, GET_SPERM_ID("流浪妖怪"), @"流浪妖怪的\@RAND:2 ? 肉棒 # 唇\@", @"流浪妖怪")
+		PRINTFORML
+		PRINTFORMW %ANAME(MASTER)%被侵犯后想办法的逃了出去
+		CALL ADD_COOLTIME(MASTER, 2)
+		PRINTFORMW
+	ENDIF
+	CALL TRAIN_AUTO_ABLUP(MASTER)
+ENDIF
+RETURN 1
+
+@EVENT_DAILY_DANMAKU_ALLOW_WHEN_WANDERING
+RETURN 1
+

@@ -1,0 +1,82 @@
+﻿;---------------------
+;对应するデイリーのDISABLEを返す。设定しない场合、イベントは发生しない。
+;---------------------
+@KOJO_DAILY_K51_DERIVATION_WHERE_IS_TENSHI_DISABLE(对象)
+#DIM 对象
+RETURN KOJO_DAILY_GET_DISABLE_CONFIG(对象, "WHERE_IS_TENSHI")
+
+
+;---------------------
+;发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K51_DERIVATION_WHERE_IS_TENSHI_DECISION(对象)
+#DIM 对象
+#DIM 天子
+天子 = NAME_TO_CHARA("天子")
+
+SIF 天子 == -1
+	RETURN 0
+
+;监视中でなければ戻る
+SIF KDVAR:对象:衣玖_たずねびと != 1
+	RETURN 0
+
+SIF !ALLSAMES(CFLAG:MASTER:所属, CFLAG:天子:所属, CFLAG:对象:所属)
+	RETURN 0
+
+IF CFLAG:对象:所属 != CFLAG:MASTER:所属
+	PRINTFORML 因为所属不同的部门，%ANAME(对象)%撤回了对%ANAME(MASTER)%的请求……
+	;TranslatedMark 所属が别になったので、%ANAME(对象)%は%ANAME(MASTER)%への赖みを取り下げたようだ……
+	KDVAR:对象:衣玖_たずねびと = 2
+	RETURN 0
+ENDIF
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@KOJO_DAILY_K51_DERIVATION_WHERE_IS_TENSHI_SETTARGET(对象)
+#DIM 对象
+FOR LOCAL, 0, CHARANUM
+
+NEXT
+RETURN 1
+
+;---------------------
+;本体
+;---------------------
+@KOJO_DAILY_K51_DERIVATION_WHERE_IS_TENSHI(对象)
+#DIM 对象
+#DIM 天子
+天子 = NAME_TO_CHARA("天子")
+
+PRINTFORML 在房间工作时，%ANAME(对象)%来访问了
+;TranslatedMark 在房间工作时、%ANAME(对象)%过来拜访了
+;SHOW_IMAGE ai_k51_e2_1
+CALL SHOW_IMAGE("ai_k51_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「%ANAME(MASTER)%小姐，谢谢您关心我女儿的事」
+;TranslatedMark 「%ANAME(MASTER)%さん、总领娘样の件はありがとうございました」
+PRINTFORMW 「老大娘，要是能再冷静一点就好了……」
+;TranslatedMark 「总领娘样も、もう少し落ちついてくださればいいのですが……」
+PRINTFORMW 「啊，那种话真是无所谓啊。因此，我只是一点心意，还想向您道谢……」
+;TranslatedMark 「ああ、そんな话はどうでもいいことでしたね。それで、ほんの气持ち程度ですがお礼をと思いまして……」
+PRINTFORMW 「对不起，打搅您工作了。那么」
+;TranslatedMark 「お仕事中、失礼しました。では」
+PRINTFORML 把包裹交给这里后，%ANAME(对象)%就离开了房间
+;TranslatedMark こちらに小包を渡すと、%ANAME(对象)%は部屋から立ち去った
+PRINTFORML 少女的态度，变得温柔了……
+;TranslatedMark 少女的态度、变得柔和了……
+CALL COLOR_PRINTW(@"%ANAME(对象)%的好感度上升了", カラー_注意)
+CALL COLOR_PRINTW("金5000を得ました", カラー_注意)
+CFLAG:对象:好感度 += 700
+CFLAG:对象:依存度 += 200
+;MONEY += 5000
+CALL ADD_MONEY((5000))
+KDVAR:对象:衣玖_たずねびと = 2
+
+RETURN 1

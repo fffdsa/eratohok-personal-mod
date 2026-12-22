@@ -1,0 +1,127 @@
+﻿@SELECT_CHARA_RANDOM_LOGIC_SLG_RANDOM_INDEPENDENCE_Protectorate(对象)
+#DIM 对象
+RETURN CAN_RANDOM_INDEPENDENCE_Protectorate(对象)
+
+;----------------------------------------------
+;独立宣言をするNPCの候补を选择し、确率ロール
+;----------------------------------------------
+@SLG_RANDOM_INDEPENDENCE_Protectorate
+#DIM 结果
+#DIM 判定值
+#DIM 野心无视フラグ
+#DIM 宗主国势力
+#DIM 宗主国势力名
+#DIM その他从属国
+
+;10期以降
+SIF !(DAY >= 10)
+	RETURN 0
+
+;10%の确率で野心をフラットに扱う
+野心无视フラグ = RAND:100 < 10
+
+IF 野心无视フラグ
+	CALL SELECT_CHARA_RANDOM("SLG_RANDOM_INDEPENDENCE_Protectorate")
+ELSE
+	CALL SELECT_CHARA_RANDOM("SLG_RANDOM_INDEPENDENCE_Protectorate", "SLG_RANDOM_INDEPENDENCE")
+ENDIF
+
+结果 = RESULT
+
+SIF 结果 == -1
+	RETURN 0
+
+判定值 = CALC_INDEPENDENCE_RATE(结果)
+
+;确率ロールに失败したら戻る
+IF 判定值 <= RAND:10000
+	RETURN 0
+ENDIF
+
+FOR LOCAL:0, 0, MAX_TREATY_M
+	FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+		IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:结果:所属 || TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:结果:所属 || TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:结果:所属
+			FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+				;主人公の势力の从属国は、陷落している场合は独立宣言しない
+				;ただし印象值が非常に恶い场合はなおも独立宣言を企てる
+				;阈值は本人の野心によって变动する
+				SIF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1 == CFLAG:MASTER:所属 && IS_FALLEN(结果) && REL_HATE:结果:MASTER - REL_LIKE:结果:MASTER < 1500 * (100 - ABL:结果:野心) / 100
+					RETURN 0
+				SIF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1 == CFLAG:MASTER:所属 && IS_FALLEN(结果) && REL_HATE:结果:MASTER - REL_LIKE:结果:MASTER < 1500 * (100 - ABL:结果:野心) / 100
+					RETURN 0
+				;宗主国への敌对值が500以上、かつ敌对值が好感度より500以上でなければならない
+				IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+					宗主国势力 = TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1
+					SIF REL_HATE:结果:(GET_COUNTRY_BOSS(宗主国势力)) < 500 || REL_HATE:结果:(GET_COUNTRY_BOSS(宗主国势力)) - REL_LIKE:结果:(GET_COUNTRY_BOSS(宗主国势力)) < 500
+						RETURN 0
+				ELSEIF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+					宗主国势力 = TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1
+					SIF REL_HATE:结果:(GET_COUNTRY_BOSS(宗主国势力)) < 500 || REL_HATE:结果:(GET_COUNTRY_BOSS(宗主国势力)) - REL_LIKE:结果:(GET_COUNTRY_BOSS(宗主国势力)) < 500
+						RETURN 0
+				ENDIF
+			NEXT
+		ENDIF
+	NEXT
+NEXT
+CALL COLOR_PRINTW(@"%NAME_FORMAL(结果)%宣布从%NAME_FORMAL(GET_COUNTRY_BOSS(宗主国势力))%势力中独立了！", カラー_警告)
+CALL INIT_Protectorate_RENOUNCE(CFLAG:结果:所属, 宗主国势力)
+CALL INIT_Union_RENOUNCE(CFLAG:结果:所属)
+CALL CHANGE_RELATION_C_TO_C(CFLAG:结果:所属, 宗主国势力, -500, 500)
+CALL SET_FAVOR(CFLAG:结果:所属, 宗主国势力, -6666)
+CALL CHANGE_RELATION_C_TO_C(宗主国势力, CFLAG:结果:所属, -500, 500)
+CALL SET_FAVOR(宗主国势力, CFLAG:结果:所属, -6666)
+
+;宗主国势力のその他从属国のうち独立宣言势力との关系がより良好であるときその从属国も独立
+その他从属国 = 0
+宗主国势力名 = GET_COUNTRY_BOSS(宗主国势力)
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF (COUNTRY_Protectorate_REFERENCE:(LOCAL:0):0 == 3 || COUNTRY_Protectorate_REFERENCE:(LOCAL:0):0 == 4) && COUNTRY_Protectorate_REFERENCE:(LOCAL:0):2 == 宗主国势力 && IS_COUNTRY(LOCAL:0) && LOCAL:0 != CFLAG:结果:所属
+		その他从属国 = LOCAL:0
+		IF REL_HATE:(GET_COUNTRY_BOSS(その他从属国)):宗主国势力名 > REL_HATE:(GET_COUNTRY_BOSS(その他从属国)):结果 && REL_LIKE:(GET_COUNTRY_BOSS(その他从属国)):宗主国势力名 < REL_LIKE:(GET_COUNTRY_BOSS(その他从属国)):结果 && REL_HATE:(GET_COUNTRY_BOSS(その他从属国)):宗主国势力名 > 100
+			CALL COLOR_PRINTW(@"%NAME_FORMAL(GET_COUNTRY_BOSS(その他从属国))%也从%NAME_FORMAL(GET_COUNTRY_BOSS(宗主国势力))%的势力中宣布独立了！", カラー_警告)
+			CALL INIT_Protectorate_RENOUNCE(その他从属国, 宗主国势力)
+			CALL INIT_Union_RENOUNCE(その他从属国)
+			CALL CHANGE_RELATION_C_TO_C(その他从属国, 宗主国势力, -500, 500)
+			CALL SET_FAVOR(その他从属国, 宗主国势力, -6666)
+			CALL CHANGE_RELATION_C_TO_C(宗主国势力, その他从属国, -500, 500)
+			CALL SET_FAVOR(宗主国势力, その他从属国, -6666)
+		ENDIF
+	ENDIF
+NEXT
+
+RETURN 1
+
+;----------------------------------------------
+;独立宣言できる状态か
+;----------------------------------------------
+@CAN_RANDOM_INDEPENDENCE_Protectorate(对象)
+#FUNCTION
+#DIM 对象
+SIF 对象 == MASTER
+	RETURNF 0
+;新附庸线（SOVEREIGN）由 VASSAL_INDEP 独立度结算接管，不再走旧随机独立
+SIF SOVEREIGN:(CFLAG:对象:所属) > 0
+	RETURNF 0
+;君主でなければならない
+SIF GET_COUNTRY_BOSS(CFLAG:(对象):所属) != 对象
+	RETURNF 0
+;植民地か傀儡国でなければならない
+SIF COUNTRY_Protectorate:(CFLAG:(对象):所属) < 3
+	RETURNF 0
+;无所属でない／いずれかの势力の捕虏ではない／放浪もしくは死亡状态ではないか
+SIF !IS_COUNTRY(CFLAG:对象:所属) || CFLAG:对象:捕虏先 || CFLAG:对象:特殊状态
+	RETURNF 0
+;SPキャラも谋反を起こさない
+SIF IS_SP_CHARA(对象)
+	RETURNF 0
+;特殊势力所属なら驮目
+SIF IS_SP_COUNTRY(CFLAG:对象:所属)
+	RETURNF 0
+;(从属国パッチ)保护国は驮目
+SIF 边境伯である:对象:0 == 1
+	RETURNF 0
+;野心が皆无なやつも谋反を起こさない
+SIF ABL:对象:野心 <= 0
+	RETURNF 0
+
+RETURNF 1

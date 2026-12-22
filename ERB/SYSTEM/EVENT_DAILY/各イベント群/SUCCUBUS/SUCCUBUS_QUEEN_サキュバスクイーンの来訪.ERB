@@ -1,0 +1,383 @@
+﻿;---------------------
+;发生确率(1000分率 100で10%)
+;---------------------
+@EVENT_DAILY_SUCCUBUS_QUEEN_RATE()
+RETURN (DVAR:サキュバスクイーン_精を捧げた回数 > 0 ? 100 # 50)
+
+;---------------------
+;确率以外の发生判定
+;---------------------
+@EVENT_DAILY_SUCCUBUS_QUEEN_DECISION()
+#DIM 梦魔
+梦魔 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_サキュバス))
+
+SIF 梦魔 == -1
+	RETURN 0
+;サキュバス势力所属じゃだめ
+SIF CFLAG:MASTER:所属 == 梦魔
+	RETURN 0
+;男じゃないとだめ
+SIF !IS_MALE(MASTER)
+	RETURN 0
+;童贞じゃだめ
+SIF TALENT:MASTER:童贞 == 1
+	RETURN 0
+;15期以降じゃないとだめ
+SIF DAY < 15
+	RETURN 0
+RETURN 1
+
+;---------------------
+;ジャンル
+;---------------------
+@EVENT_DAILY_SUCCUBUS_QUEEN_GENRE()
+RETURN デイリー_ジャンル_特殊势力
+
+;---------------------
+;本体
+;---------------------
+@EVENT_DAILY_SUCCUBUS_QUEEN
+#DIM 梦魔
+#DIM 对象, 2
+#DIM 吸收候补, 5
+#DIM 吸收对象
+#DIM 吸收值
+
+梦魔 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_サキュバス))
+
+对象 = MASTER
+
+SIF 对象 == -1 || CONFIG:200
+	RETURN -1
+
+吸收候补:0 = (RAND:(MAX(ABL:对象:武斗, 1)))
+吸收候补:1 = (RAND:(MAX(ABL:对象:知略, 1)))
+吸收候补:2 = (RAND:(MAX(ABL:对象:政治, 1)))
+吸收候补:3 = (RAND:(MAX(ABL:对象:歌唱, 1)))
+吸收候补:4 = (RAND:(MAX(ABL:对象:料理, 1)))
+
+吸收对象 = FINDELEMENT(吸收候补, MAXARRAY(吸收候补))
+SELECTCASE 吸收对象
+	CASE 0
+		吸收对象 = GETNUM(ABL, "武斗")
+	CASE 1
+		吸收对象 = GETNUM(ABL, "防卫")
+	CASE 2
+		吸收对象 = GETNUM(ABL, "知略")
+	CASE 3
+		吸收对象 = GETNUM(ABL, "政治")
+	CASE 4
+		吸收对象 = GETNUM(ABL, "歌唱")
+	CASE 5
+		吸收对象 = GETNUM(ABL, "料理")
+ENDSELECT
+
+SIF ABL:对象:吸收对象 < 10
+	RETURN -1
+
+吸收值 = LIMIT(ABL:对象:吸收对象 / 10, 1, 3)
+
+对象:1 = GET_COUNTRY_BOSS(梦魔)
+
+SIF 对象:1 == -1
+	RETURN -1
+
+PRINTFORML
+IF DVAR:サキュバスクイーン_来访フラグ == 0
+	PRINTFORML 深夜，%ANAME(对象)%回到寝室的时候，有种异样的感觉
+	;TranslatedMark 深夜、%ANAME(对象)%が寝室に戻ったとき、なにか异样な感觉を觉えた
+	PRINTFORML 无法判断是梦还是现实的异样的气息……看来这个房间已经被结界笼罩了
+	;TranslatedMark 梦か现实か定からぬ异样な气配…どうやらこの部屋に结界が张られているようだ
+	PRINTFORMW 房间里充满了呛人的淫气，突然注意到床上坐着一个女人
+	;TranslatedMark むせ返る样な淫气が部屋に满ちる中、ふと气付けばベッドに一人の女が腰挂けていた
+	PRINTFORML 那个女人美得不像是这个世界上的东西。任何形容美貌的辞藻都配不上她。
+	;TranslatedMark その女はこの世のものとは思えないほどに美しかった。绝世の美女という言叶では足りないほどの…
+	PRINTFORML 晶莹剔透的白皙肌肤，令人目不忍睹的艳丽嘴唇，那是男人理想中的肉体
+	;TranslatedMark 透き通るような白い肌、眼に烧きつくほど艳やかな唇、男の理想のような肉付きの肢体
+	PRINTFORMW 从它身上散发出来的色香非同寻常。恐怕就算是淫魔，那也是高位的存在吧
+	;TranslatedMark それらから放たれる色香は寻常な物ではなかった。恐らくは淫魔、それも高位の存在であろう
+	PRINTFORML 仿佛心脏被揪住一样的美貌和性感让人目不转睛
+	;TranslatedMark 心脏を鹫づかみにされるかのような美貌と色香に眼が离すことが出来ない
+	PRINTFORMW %ANAME(对象)%勃起了
+	;TranslatedMark すでに%ANAME(对象)%の一物ははち切れんばかりに勃起している
+	PRINTFORM  %ANAME(对象:1)%用舔舐的眼神侵犯着%ANAME(对象)%、
+	;TranslatedMark %ANAME(对象:1)%は%ANAME(对象)%を舐めるように见ると、
+	CALL COLOR_PRINT("『和传闻一样是个好男人』",カラー_ピンク)
+	;TranslatedMark @"『噂どおりいい男ね』", カラー_ピンク
+	PRINTFORML 这样喃喃自语着
+	;TranslatedMark と呟き
+	PRINTFORM  脑中被那样魅惑妖娆的声音所浸染
+	;TranslatedMark 头に染み渡るような妖艳な声で、
+	CALL COLOR_PRINT("『来和我一起做快乐的事情吧？』",カラー_ピンク)
+	;TranslatedMark @"『私と、とってもイイコト、しない？』", カラー_ピンク
+	PRINTFORMW 在耳旁低语着
+	;TranslatedMark と嗫きかける
+	PRINTFORMW %ANAME(对象:1)%用艳丽的动作诱惑了%ANAME(对象)%！
+	;TranslatedMark %ANAME(对象:1)%は艳かしい仕草で%ANAME(对象)%を诱惑してきた！
+ELSE
+	PRINTFORML 深夜，%ANAME(对象)%进入卧室的时候，又感到了异样的气息。好像已经被笼罩了结界
+	;TranslatedMark 深夜、%ANAME(对象)%が寝室に入ったとき、またも异样な气配を感じた。结界が张られたようだ
+	PRINTFORMW 房间里充满了淫气！突然注意到床上坐着一个女人
+	;TranslatedMark 部屋の中に淫气が满ちている！ふと气付けばベッドに女が腰挂けていた
+	PRINTFORML %ANAME(对象:1)%好像又为了夺取%ANAME(对象)%的精气而出现了
+	;TranslatedMark %ANAME(对象:1)%がまたも%ANAME(对象)%の精气を夺いに现われたようだ
+	PRINTFORMW 凭借着一如既往的美貌和色香，%ANAME(对象)%的那个东西已经勃起到无法忍受了
+	;TranslatedMark 相变わらずの美貌と色香により、%ANAME(对象)%の一物はすでにはち切れんばかりに勃起している
+	PRINTFORM  %ANAME(对象:1)%看着那个样子
+	;TranslatedMark その样子を见やると%ANAME(对象:1)%は、
+	CALL COLOR_PRINT(@"『可爱的孩子』",カラー_ピンク)
+	;TranslatedMark @"『可爱い子』", カラー_ピンク
+	PRINTFORML 微笑着说
+	;TranslatedMark と微笑み
+	PRINTFORM  脑中被那样魅惑妖娆的声音所浸染
+	;TranslatedMark 头に染み渡るような妖艳な声で、
+	CALL COLOR_PRINT("『来和我一起做快乐的事情吧？』",カラー_ピンク)
+	;TranslatedMark @"『私と、とってもイイコト、しない？』", カラー_ピンク
+	PRINTFORMW 在耳旁低语着
+	;TranslatedMark と嗫きかける
+	PRINTFORMW %ANAME(对象:1)%用艳丽的动作诱惑了%ANAME(对象)%！
+	;TranslatedMark %ANAME(对象:1)%は艳かしい仕草で%ANAME(对象)%を诱惑してきた！
+ENDIF
+PRINTFORML
+CALL ASK_YN("接受","拒绝")
+;TranslatedMark "受け入れる", "拒否する"
+IF RESULT == 1
+	PRINTFORMW 可是%ANAME(对象)%忍耐了淫魔的诱惑！
+	;TranslatedMark しかし%ANAME(对象)%は淫魔の诱惑に何とか耐えてみせた！
+	PRINTFORML 看见%ANAME(对象)%拿起武器，%ANAME(对象:1)%的身影像雾一样消失了…
+	;TranslatedMark %ANAME(对象)%が武器に手をかけると%ANAME(对象:1)%の姿は雾のように消えた…
+	PRINTFORMW 总算是顶住诱惑把她总算赶走了！
+	;TranslatedMark 诱惑に耐えて何とか追い払えた！
+	FOR LOCAL, 1, MAX_COUNTRY
+		IF IS_COUNTRY(LOCAL) && LOCAL != 梦魔
+			CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:对象:所属, 50, -100)
+			CALL SET_FAVOR(LOCAL, CFLAG:对象:所属, 1000)
+		ELSE
+			CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:对象:所属, -100, 50)
+			CALL SET_FAVOR(LOCAL, CFLAG:对象:所属, -1000)
+		ENDIF
+	NEXT
+	CALL COLOR_PRINTL(@"击退诱惑的%ANAME(对象)%的胆量在其他国家广为人知，得到了好评",カラー_注意)
+	;TranslatedMark @"诱惑を退けた%ANAME(对象)%の胆力は他国に知れ渡り评价が上がった", カラー_注意
+	CALL COLOR_PRINTW(@"但是，梦魔们发出了不满的声音",カラー_注意)
+	;TranslatedMark "しかしサキュバス达からは不满の声が上がった", カラー_注意
+	DVAR:サキュバスクイーン_来访フラグ = 1
+ELSE
+	PRINTFORMW %ANAME(对象)%无法抵抗%ANAME(对象:1)%的诱惑…
+	;TranslatedMark %ANAME(对象)%は%ANAME(对象:1)%の诱惑に抗えなかった…
+	PRINTFORML 每次接近她，就像束缚解开了一样，欲望涌现了出来
+	;TranslatedMark 彼女に近づく度、タガが外れたように性欲が溢れ出て
+	PRINTFORMW 一下子脑子里就满是和她做爱的事
+	;TranslatedMark あっと言う间に头の中が彼女とのセックスの事でいっぱいになってしまった
+	PRINTFORM  %ANAME(对象:1)%笑着，在%ANAME(对象)%的耳边喃喃
+	;TranslatedMark %ANAME(对象:1)%はニヤリと笑い、%ANAME(对象)%の耳元で
+	CALL COLOR_PRINT(@" 多奉献点精力给我吧",カラー_ピンク)
+	;TranslatedMark @"　精をたくさん捧げなさい　", カラー_ピンク
+	PRINTFORML 低语
+	;TranslatedMark と嗫いた
+	PRINTFORMW %ANAME(对象)%完全发情了，本能地追求眼前的雌性……
+	;TranslatedMark %ANAME(对象)%はすっかり发情し、本能のまま目の前の雌を求めた……
+	PRINTFORMW
+	SELECTCASE RAND:7
+		CASE 0
+			PRINTFORML 她跨过%ANAME(对象)%，深深地叼着阴茎，快乐地摇着腰
+			;TranslatedMark 彼女は%ANAME(对象)%に跨り深々とペニスを咥えこんで乐しげに腰を振っている
+			PRINTFORMW %ANAME(对象:1)%的淫壶给予的快感，是至今为止品味过的任何一个女体都无法比拟的魔性的快乐
+			;TranslatedMark %ANAME(对象:1)%の淫壶が与える快感は、今まで味わってきたどの女体とも比べ物にならない魔性の快乐であった
+			PRINTFORML 那顶极上的肉璧仿佛在竭尽全力似的蠢蠢欲动地缠绕着整根肉棒
+			;TranslatedMark その极上の肉壁は正に精を绞る尽くすかのように蠢いて竿全体に络みついてくる
+			PRINTFORMW 为了吸收更多的精子而降下来的子宫口紧紧地吸住%ANAME(对象)%的龟头
+			;TranslatedMark さらに精を吸うために降りてきた子宫口が%ANAME(对象)%の铃口にぢゅうぢゅうと吸い付く
+			PRINTFORML 在快要发疯的快乐中，%ANAME(对象)%忍不住发出娇声，腰不断向上顶着
+			;TranslatedMark 气が狂いそうなほどの快乐に、%ANAME(对象)%はたまらず娇声を上げて腰を浮かしてしまう
+			PRINTFORML 像是很喜欢%ANAME(对象)%的样子，她带着妖艳的笑容巧妙地扭动着腰表达着快乐
+			;TranslatedMark そんな%ANAME(对象)%の样子を爱でる样に、彼女は妖しい笑みを浮かべながら腰を巧みにくねらせ乐しんでいる
+			PRINTFORMW 结果%ANAME(对象)%把全部精力都奉献给了她…
+			;TranslatedMark 结局%ANAME(对象)%は、限界まで彼女に精を捧げてしまった…
+		CASE 1
+			PRINTFORML 她压倒着%ANAME(对象)%，一边互相缠绕着舌头一边巧妙地使腰慢慢地上下移动
+			;TranslatedMark 彼女は%ANAME(对象)%を组み敷き、舌を络ませながら巧みにゆっくりと腰を上下させる
+			PRINTFORMW 在%ANAME(对象:1)%的肉壶面前，迄今尝过的任何名器都相形见绌，给巨物带来天堂般的快感
+			;TranslatedMark %ANAME(对象:1)%の肉壶は今まで味わってきた穴が霞むほどの名器で、一物に天国のような快感を与えて来る
+			PRINTFORML %ANAME(对象)%的理性拼命地想要逃避，但是身体屈服于快乐，无意识地抓住了她的腰
+			;TranslatedMark %ANAME(对象)%の理性は必死で逃れようとするも、身体は快乐に屈し无意识に彼女の腰を掴んでしまっていた
+			PRINTFORMW 看见露出那副模样的%ANAME(对象)%，她浮起妖艳的笑容进行催促射精的冲刺
+			;TranslatedMark そんな%ANAME(对象)%の样子に、彼女は妖艳な笑みを浮かべて射精を促すべくスパートをかける
+			PRINTFORML %ANAME(对象:1)%激烈地挥动腰，让%ANAME(对象)%的头脑被她给予的快乐涂满了
+			;TranslatedMark %ANAME(对象:1)%が激しく腰を振り出すと、%ANAME(对象)%の头の中は彼女が与える快乐で涂りつぶされた
+			PRINTFORMW %ANAME(对象)%高兴地在她体内释放了好多次精液
+			;TranslatedMark %ANAME(对象)%は喜んで彼女の中へと何度も精を放ってしまった…
+		CASE 2
+			PRINTFORML 她带着妖艳的笑容躺在床上，让%ANAME(对象)%向上侵犯
+			;TranslatedMark 彼女は妖しい笑みを浮かべてベッドに横たわり、%ANAME(对象)%を上にして犯させている
+			PRINTFORMW 阴道口紧紧缩窄,紧紧捆缚住整根肉棒,深处的肉壁又热又柔软,摩擦磨蹭着龟头。
+			;TranslatedMark 膣口はきつく缔まり竿全体を绞り上げ、奥の肉壁は热く、そして柔らかく龟头を揉みしだく
+			PRINTFORML 在那极上的身体和魔性的肉壶前，理性完全破碎的%ANAME(对象)%脑子里只有不断撞击腰部
+			;TranslatedMark その极上の身体と魔性の肉壶の前には、%ANAME(对象)%の理性など粉々に砕けもはや腰を振ることしか头に无い
+			PRINTFORMW %ANAME(对象:1)%撒娇地抱住正在侵犯自己的%ANAME(对象)%的肩膀，用脚缠住不让他逃走
+			;TranslatedMark %ANAME(对象:1)%は自分を犯す%ANAME(对象)%の肩に甘えるようにすがりつき、脚を络めて逃がさないようにしている
+			PRINTFORML 然后在%ANAME(对象)%忍不住射精后，她发出喜悦的声音催促下一次而淫靡地活动腰
+			;TranslatedMark そして%ANAME(对象)%が我慢できずに射精すると、彼女は悦びの声を上げて次を促し淫靡に腰を动かす
+			PRINTFORMW %ANAME(对象)%已经没有逃避的方法了，为了她一味地献出了力量…
+			;TranslatedMark もはや%ANAME(对象)%に逃れる术はなく、彼女の为にひたすら精を差し出した…
+		CASE 3
+			PRINTFORML %ANAME(对象)%的肉体被操纵着，匍匐在她的身后疯狂撞击着腰部
+			;TranslatedMark %ANAME(对象)%の肉体は操られ、自ら四つん这いになった彼女の后ろからひたすら腰を打ちつけている
+			PRINTFORMW %ANAME(对象:1)%好像很享受被侵犯的快乐，每次被突入都会发出艳丽的声音煽动情欲
+			;TranslatedMark %ANAME(对象:1)%は犯されるシチュを乐しんでいるようで、一突きされる度に艳やかな声を上げて情欲を煽る
+			PRINTFORML 至今为止从未尝过的极品肉壶所带来的快感涂满了%ANAME(对象)%脑海的全部，让他完全被本能驱使
+			;TranslatedMark 今まで味わったことの无い极上の肉壶が与える快感が、%ANAME(对象)%の头の中を涂り溃し本能を剥き出しにする
+			PRINTFORMW 她愉快地看着身下的雄性每次撞击腰部的时龟头被子宫口摩擦的触感所震撼的样子。
+			;TranslatedMark 腰を打ち付ける度に龟头が天井に擦れる感触に身を震わせる。その样子を彼女は乐しげに眺めている
+			PRINTFORML 不久，即将达到界限的%ANAME(对象)%被命令直接中出，在阴道里尽情地射精了
+			;TranslatedMark やがて%ANAME(对象)%の限界が近づくと彼女に膣出しを命じられ、思う存分に射精した
+			PRINTFORMW 之后成为%ANAME(对象:1)%所有物的%ANAME(对象)%被充分榨取了…
+			;TranslatedMark その后も%ANAME(对象:1)%の为のディルドーとなった%ANAME(对象)%はたっぷりと榨り取られてしまった…
+		CASE 4
+			PRINTFORML %ANAME(对象:1)%带着妖艳的笑容跨过%ANAME(对象)%，深深地叼着阴茎一动不动
+			;TranslatedMark %ANAME(对象:1)%は妖艳な笑みを浮かべて%ANAME(对象)%に跨り、深々とペニスを咥えこんでじっとしている
+			PRINTFORMW 即使不动腰，她的阴道内也像要吃掉肉棒一样缓缓蠕动着，给%ANAME(对象)%带来了前所未有的快感
+			;TranslatedMark 腰を动かさずとも彼女の膣内は热く肉棒を揉みしだくように蠢き、%ANAME(对象)%にかつて无いほどの快感を与えている
+			PRINTFORML 与至今为止品尝过的任何一个肉壶都无法比拟，对不寻常的快感感到本能的恐怖
+			;TranslatedMark 今まで味わってきたどの肉壶とも比べ物にならない、寻常ならざる快感に本能的な恐怖を感じたが、
+			PRINTFORMW %ANAME(对象)%已经被她那魅惑的肉体夺走了自由，完全不能逃跑，只能沉浸在品味快乐的地狱中
+			;TranslatedMark すでに彼女に魅了され肉体の自由が夺われた%ANAME(对象)%は、逃げることも出来ず快乐地狱を味わうしかなかった
+			PRINTFORML 极上的淫壶像是要竭尽全力一样蠢蠢欲动地缠绕着整个肉竿，降下的子宫口紧紧地吸着龟头
+			;TranslatedMark 极上の淫壶が精を绞る尽くすかのように蠢いて竿全体に络みつき、降りてきた子宫口が铃口にぢゅうぢゅうと吸い付く
+			PRINTFORMW 虽然完全没有动，但她却很开心地看着%ANAME(对象)%在自己下面快感地疯狂扭动的样子
+			;TranslatedMark まったく动いていないというのに、自分の下で快感にヨガリ狂う%ANAME(对象)%の姿を彼女は实に乐しげに眺めている
+			PRINTFORML 她爱怜地抚摸着%ANAME(对象)%的脸，命令他尽情的在里面中出吧
+			;TranslatedMark 彼女はそんな%ANAME(对象)%の颜を爱おしそうに抚で、远虑せずに中出しするように命じてきた
+			PRINTFORMW 在那之后%ANAME(对象)%也为了%ANAME(对象:1)%一味地献出了力量…
+			;TranslatedMark 结局その后も%ANAME(对象)%は%ANAME(对象:1)%のためにひたすら精を捧げてしまった…
+		CASE 5
+			PRINTFORML 在%ANAME(对象:1)%魔性的腰技下,%ANAME(对象)%无法再坚持下去了,在被侵犯的状态下发出娇声并达至高潮。
+			;TranslatedMark %ANAME(对象:1)%の魔性の腰使いに骨拔きにされた%ANAME(对象)%は犯されるままに娇声を上げてヨガリ狂っている
+			PRINTFORMW 每当她以骑乘位的姿势猛得坐下，难以置信的快感就将%ANAME(对象)%的心涂满
+			;TranslatedMark 马乘りになった彼女が腰を落とす度、信じられない快感が%ANAME(对象)%の心を涂りつぶす
+			PRINTFORML 忍不住就要射精时,她突然停止腰部的动作,用阴道内部的压力紧紧箍住肉棒的根部。
+			;TranslatedMark たまらず射精しそうになると、不意に彼女が腰の动きを止め膣压で肉棒の根元を强く绞める
+			PRINTFORML %ANAME(对象:1)%在被寸止而手足无措的%ANAME(对象)%耳边
+			;TranslatedMark 生杀しにされて户惑う%ANAME(对象)%の耳元に%ANAME(对象:1)%は
+			PRINTFORMW 「想要射精就要好好向我请求哦。」这样轻轻说道
+			;TranslatedMark 「射精したかったら私におねだりしなさい」　と嗫いてきた
+			PRINTFORML 几乎没有迟疑的%ANAME(对象)%立刻就对她吐露了恳求的话语
+			;TranslatedMark 一瞬踌躇した%ANAME(对象)%だが、次の瞬间には彼女にあさましくおねだりの言叶を吐いていた
+			PRINTFORMW 因为这个反应而心情变好的%ANAME(对象:1)%重新开始了腰的运动
+			;TranslatedMark その反应に气を良くした%ANAME(对象:1)%は腰の动きを再开する
+			PRINTFORMW %ANAME(对象)%沉溺在更深的快乐中，一味地献出了精液…
+			;TranslatedMark %ANAME(对象)%はより深い快乐に溺れ、ひたすら精を献上する羽目になった…
+		CASE 6
+			PRINTFORML %ANAME(对象)%以面对面的姿势把%ANAME(对象:1)%压在墙上紧密地结合在一起
+			;TranslatedMark %ANAME(对象)%は壁を背にした对面座位の格好で%ANAME(对象:1)%と系がり合っている
+			PRINTFORMW 他无法逃离她魔性的淫穴带来的快乐,只能痴迷高潮。
+			;TranslatedMark 彼女の魔性の淫壶が与える快乐に腰を引いて逃げることも出来ず、ただただヨガり狂うことしかできなかった
+			PRINTFORML 她包裹住肉棒的媚肉又软又滑,流出爱液,给%ANAME(对象)%带来至高无上的快感。
+			;TranslatedMark 肉棒を包む彼女の媚肉はトロトロで爱液を溢れさせ、%ANAME(对象)%に极上の快感を与える
+			PRINTFORML 仿佛在嘲弄拼命承受着太过强烈的快乐的%ANAME(对象)%
+			;TranslatedMark 强すぎる快乐に必死に耐える%ANAME(对象)%を嬲るかのように
+			PRINTFORMW %ANAME(对象:1)%把腰深深地拧了进去，%ANAME(对象)%发出悲鸣般的娇声射精了
+			;TranslatedMark %ANAME(对象:1)%は腰を一际深くねじ込ませると、%ANAME(对象)%は悲鸣のような娇声を上げて射精した
+			PRINTFORML 被不断给予的魔性的快乐，%ANAME(对象)%的理性已经彻底崩坏了，全身都染上了快乐的颜色
+			;TranslatedMark 绝え间なく与えられる魔性の快乐に、%ANAME(对象)%の理性は破坏され全身が快乐に染められていく
+			PRINTFORMW %ANAME(对象:1)%像是在玩弄垂涎地挥着腰的%ANAME(对象)%一样，之后也一直在榨精…
+			;TranslatedMark %ANAME(对象:1)%は涎を垂らして腰を振る%ANAME(对象)%を弄ぶように、その后も延々と榨精を续けた…
+	ENDSELECT
+	CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失, キス丧失", 0, "梦魔の唇", "", "梦魔の膣", "和奸")
+	CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失, キス丧失", 0, "梦魔の唇", "", "梦魔の膣", "和奸")
+	PRINTFORML
+	CALL SINGLE_DRAWLINE
+	SETCOLOR カラー_ピンク
+	PRINTFORML %ANAME(对象:1)%的精力被榨取了！
+	;TranslatedMark %ANAME(对象:1)%のエナジードレイン！
+	PRINTFORMW %ANAME(对象:1)%从%ANAME(对象)%那里吸收了精气……
+	;TranslatedMark %ANAME(对象:1)%は%ANAME(对象)%から精气を吸收した……
+	PRINTFORML
+	SETCOLOR カラー_警告
+	PRINTFORMW %ANAME(对象:1)%夺取了%ANAME(对象)%的能力！
+	;TranslatedMark %ANAME(对象:1)%は%ANAME(对象)%の能力を夺い取った！
+	PRINTFORMW %ANAME(对象)%的%ABLNAME:吸收对象%下降了{吸收值}！
+	;TranslatedMark %ANAME(对象)%の%ABLNAME:吸收对象%が{吸收值}下がった！
+	PRINTFORMW %ANAME(对象:1)%的%ABLNAME:吸收对象%上升{吸收值}！
+	;TranslatedMark %ANAME(对象:1)%の%ABLNAME:吸收对象%が{吸收值}上がった！
+	RESETCOLOR
+	PRINTFORML
+	ABL:(MASTER):吸收对象 -= 吸收值
+	ABL:(对象:1):吸收对象 += 吸收值
+	CFLAG:(对象:1):支配度 += 100
+	PRINTFORML
+	IF DVAR:サキュバスクイーン_精を捧げた回数 >= 5
+		PRINTFORML 吸收生命力的榨精的快感，与单纯的射精大不相同
+		;TranslatedMark 生命力を吸い上げるエナジードレインの快感は、ただの射精とは桁违いの物だった
+		PRINTFORML %ANAME(对象)%的理性被那疯狂的快乐烧得一片焦黑,
+		;TranslatedMark その发狂物の快乐に理性を烧き焦がされた%ANAME(对象)%は
+		PRINTFORMW 向%ANAME(对象:1)%恳求着被进一步榨精
+		;TranslatedMark %ANAME(对象:1)%に更なるエナジードレインをおねだりしてしまった
+		CALL COLOR_PRINTW ("呵呵，真好，把你的生命献给我吧♥", カラー_ピンク)
+		;TranslatedMark ふふ…、いいわよ。贵方の生命を私に捧げなさい♥
+		PRINTFORML %ANAME(对象:1)%深深地坐下，完全吞下%ANAME(对象)%的阴茎，进行进一步的榨取
+		;TranslatedMark %ANAME(对象:1)%が深く腰を落として%ANAME(对象)%のペニスを完全に饮み込み、更なるドレインを行う
+		PRINTFORMW 感受到把生命力变成精液而被吸走的快乐，%ANAME(对象)%发出尖叫般的娇声，疯狂地高潮了…
+		;TranslatedMark 生命力を精液に变えてビュルビュルと吸い上げられる快乐に、%ANAME(对象)%は绝叫のような娇声を上げてヨガリ狂った…
+		SETCOLOR カラー_ピンク
+		PRINTFORMW %ANAME(对象:1)%从%ANAME(对象)%那里吸收了更多的精气……
+		;TranslatedMark %ANAME(对象:1)%は%ANAME(对象)%から更に精气を吸收した……
+		PRINTFORML
+		SETCOLOR カラー_警告
+		PRINTFORMW %ANAME(对象:1)%夺取了%ANAME(对象)%的能力！
+		;TranslatedMark %ANAME(对象:1)%は%ANAME(对象)%の能力を夺い取った！
+		PRINTFORMW %ANAME(对象)%的%ABLNAME:吸收对象%下降了{吸收值}！
+		;TranslatedMark %ANAME(对象)%の%ABLNAME:吸收对象%が{吸收值}下がった！
+		PRINTFORMW %ANAME(对象:1)%的%ABLNAME:吸收对象%上升{吸收值}！
+		;TranslatedMark %ANAME(对象:1)%の%ABLNAME:吸收对象%が{吸收值}上がった！
+		RESETCOLOR
+		ABL:(MASTER):吸收对象 -= 吸收值
+		ABL:(对象:1):吸收对象 += 吸收值
+		CFLAG:(对象:1):支配度 += 200
+		DVAR:サキュバスクイーン_精を捧げた回数 ++
+	ENDIF
+	PRINTFORML
+	;自分が君主で无い场合、エナジードレインされすぎるとサキュバスに屈服して势力移动
+	IF DVAR:サキュバスクイーン_精を捧げた回数 >= 10 &&  !(GET_COUNTRY_BOSS(CFLAG:MASTER:所属) == MASTER)
+		PRINTFORMW %ANAME(对象)%的样子很奇怪…
+		;TranslatedMark %ANAME(对象)%の样子がおかしい…
+		PRINTFORMW %ANAME(对象)%成为了%ANAME(对象:1)%给予的快乐的俘虏！
+		;TranslatedMark %ANAME(对象)%は%ANAME(对象:1)%から与えられる快乐の虏となってしまった！
+		CALL COLOR_PRINTW ("呵呵……真好，那就来吧", カラー_ピンク)
+		;TranslatedMark ふふ…　いいわよ、来なさい
+		CALL COLOR_PRINTW("%ANAME(对象)%无法忘记被榨取生命的快乐，叛变到了梦魔势力…",カラー_ピンク)
+		;TranslatedMark "%ANAME(对象)%は生命を榨り取られるほどの快乐を忘れられず、サキュバス势力に下ってしまった…", カラー_ピンク
+		CALL CHANGE_COUNTRY(对象, 梦魔)
+		CALL CLOTH_RESET(对象)
+		CALL SET_CLOTH_BY_NAME(对象, 衣装部位_首, "奴隶の首轮")
+		CALL SUCCUBUS_FALLEN_LEAVE_MARK(对象)
+		SETBIT TALENT:对象:特殊势力陷落系, 特殊势力_サキュバス
+		CFLAG:(对象:1):好感度 += 100
+		CFLAG:(对象:1):支配度 += 1000
+		TALENT:(对象:1):主人 = 1
+		RETURN 1
+	ENDIF
+	PRINTFORML 得到了%ANAME(对象)%的优质精气的%ANAME(对象:1)%满足了，一边接吻一边释放了%ANAME(对象)%
+	;TranslatedMark %ANAME(对象)%の良质な精气を得た%ANAME(对象:1)%は满足したのか、キスをして%ANAME(对象)%を解放した
+	PRINTFORML 因为太过快乐而意识模糊的%ANAME(对象)%恍惚中听见她妖娆地低声私语
+	;TranslatedMark あまりの快乐に意识朦胧となっている%ANAME(对象)%に彼女が妖しく嗫く
+	PRINTFORML
+	CALL COLOR_PRINTW ("　我会再回来的，这次也做了不少好事呢，呼呼", カラー_ピンク)
+	;TranslatedMark
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORMW ・
+	PRINTFORML 回过神来已经是早晨了
+	;TranslatedMark 气づけば朝になっていた
+	PRINTFORML %ANAME(对象)%对昨天晚上的记忆还很模糊…
+	;TranslatedMark %ANAME(对象)%はいまいち昨日の夜の记忆が暧昧だ…
+	PRINTFORMW 有种遭遇了恐怖之事,又像遇见令人心旷神怡之事的感觉……那是梦吗…
+	;TranslatedMark 何か恐ろしい目にあったような、气持ちいい目に会ったような……。梦だったのだろうか…
+	CALL CHANGE_RELATION_C_TO_C(梦魔, CFLAG:MASTER:所属, 200, -100)
+	CALL SET_FAVOR(梦魔, CFLAG:MASTER:所属, 2000)
+	CALL COLOR_PRINTW("……不知为什么梦魔势力的评价上升了",カラー_注意)
+	;TranslatedMark "…なぜかサキュバス势力の评价が上がったようだ", カラー_注意
+	DVAR:サキュバスクイーン_精を捧げた回数 ++
+	DVAR:サキュバスクイーン_来访フラグ = 1
+ENDIF
+RETURN 1

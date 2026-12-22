@@ -1,0 +1,52 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_ARM_WRESLING_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_ARM_WRESLING_DECISION(对象)
+#DIM 对象
+RETURN IS_COUNTRY(CFLAG:对象:所属)
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_ARM_WRESLING(对象)
+#DIM 对象
+
+PRINTFORML 看见领地内聚集著很多人
+PRINTFORML 对腕力自豪的男人似乎正在召集腕相扑的挑战者
+PRINTL
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "武斗"))
+CALL ASK_YN("挑战", "放弃")
+
+IF RESULT == 1
+	PRINTFORML 对这种事情没有兴趣
+	PRINTFORML 决定放任不理
+	RETURN 1
+ENDIF
+
+PRINTFORML 被挑起兴味的%ANAME(对象)%决定挑战男人
+PRINTFORML 男人的手腕像圆木一样粗、只有这样才有自信做这样的买卖吧
+PRINTFORMW 男人面对%ANAME(对象)%提出的比试、嗤笑一声
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+
+IF LIMIT(ABL:对象:武斗, 30, 100) > RAND:100
+	PRINTFORML %ANAME(对象)%成功地战胜了那个男人！
+	PRINTFORMW 他果断的认输了、说道请一定要让我加入你
+	COUNTRY_SOLDIER:(CFLAG:对象:所属) += 3000
+	CALL ICPRINT("依靠那个男人的力量、士兵增加了能和<3000>人匹敌的战力", "L", カラー_注意)
+	RETURN 1
+ENDIF
+
+PRINTFORML 被打败了…
+PRINTFORMW 男人说着并没有那么强嘛、嘲笑着%ANAME(对象)%
+
+RETURN 1

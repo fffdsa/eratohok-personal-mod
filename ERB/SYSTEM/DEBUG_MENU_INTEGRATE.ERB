@@ -1,0 +1,587 @@
+﻿;-------------------------------------------------
+;调试菜单整合
+;1. 角色生成/批量操作(原debug1按钮10/13/12/16)
+;2. 主角编辑(原debug1按钮2/4/15)
+;3. 立绘debug(自检/设置页按钮/差分解锁)
+;全部复用CONFIG_DATA_EDIT.ERB中已有的原版函数, 不改动任何功能本体
+;页面重绘采用 REDRAW 0 + CLEARLINE 原地刷新模式, 避免历史堆积
+;-------------------------------------------------
+
+;-------------------------------------------------
+;角色生成/批量操作菜单 (原按钮10/13/12/16)
+;-------------------------------------------------
+@DEBUG_CHARA_OPERATION_MENU
+#DIM FIRST_LINE
+#DIM NOWREDRAW
+
+CURRENTREDRAW
+NOWREDRAW = RESULT
+REDRAW 0
+
+$MENU_LOOP
+FIRST_LINE = LINECOUNT
+
+CALL SINGLE_DRAWLINE
+PRINTL 角色生成/批量操作
+CALL SINGLE_DRAWLINE
+PRINTL [10]募集单个随机角色(职业/性别/名字倾向)
+PRINTL [13]批量追加随机角色(性别/类别/所属/人数)
+PRINTL [12]随机让复数角色死亡(类别/几率)
+PRINTL [16]生成已有角色的克隆
+PRINTL [17]随机角色口上替换
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "99[返回]", 99
+PRINTL
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 99
+	REDRAW NOWREDRAW
+	RETURN 0
+ELSEIF RESULT == 10
+	CALL CONFIG_DATA_EDIT_RECRUIT_RANDOM_CHARA
+ELSEIF RESULT == 13
+	CALL CONFIG_DATA_EDIT_ADD_RANDOM_CHARA_MULTI
+ELSEIF RESULT == 12
+	CALL CONFIG_DATA_EDIT_RANDOM_DEAD
+ELSEIF RESULT == 16
+	CALL CONFIG_DATA_EDIT_CREATE_CLONE
+ELSEIF RESULT == 17
+	CALL DEBUG_RANDOM_KOJO_REPLACE
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+;子菜单可能改过REDRAW状态, 恢复暂停绘制后原地重绘, 避免历史堆积
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO MENU_LOOP
+
+;-------------------------------------------------
+;主角编辑菜单 (原按钮2/4/15)
+;-------------------------------------------------
+@DEBUG_MASTER_EDIT_MENU
+#DIM FIRST_LINE
+#DIM NOWREDRAW
+
+CURRENTREDRAW
+NOWREDRAW = RESULT
+REDRAW 0
+
+$MENU_LOOP
+FIRST_LINE = LINECOUNT
+
+CALL SINGLE_DRAWLINE
+PRINTL 主角编辑
+CALL SINGLE_DRAWLINE
+PRINTL [2]追加所持金(预制按钮)
+PRINTL [4]追加全道具(不推荐, 建议用隔壁debug2的[9501]道具修改)
+PRINTL [15]替换MASTER(已解除部分限制, 可替换为自己的孩子)
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "99[返回]", 99
+PRINTL
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 99
+	REDRAW NOWREDRAW
+	RETURN 0
+ELSEIF RESULT == 2
+	PRINTFORML 追加所持金(现在:{MONEY}):
+	CALL COUNTRY_DEBUG_PRESET, 5, 1000, 10000, 100000, 1000000, 10000000
+	IF RESULT != -999999 && RESULT != 0
+		MONEY = LIMIT(MONEY + RESULT, 0, 9999999999999)
+		PRINTFORMW 所持金追加完成(现在:{MONEY})
+	ENDIF
+ELSEIF RESULT == 4
+	SETCOLOR カラー_警告
+	PRINTL 【不推荐】全道具追加/贩卖会严重破坏游戏平衡
+	PRINTL 建议使用隔壁 debug2(87) 的 [9501]道具修改 精确调整道具
+	RESETCOLOR
+	CALL ASK_YN("仍然执行", "返回")
+	IF RESULT == 0
+		CALL ASK_YN("番号指定", "全追加")
+		IF RESULT == 0
+			PRINTFORML 番号指定
+			INPUT
+			LOCAL:1 = RESULT
+			PRINTFORML 个数指定
+			INPUT
+			LOCAL:2 = RESULT
+			ITEM:(LOCAL:1) = LOCAL:2
+		ELSE
+			PRINTFORML 获得全道具、购入可能的全道具开始贩卖
+			FOR LOCAL, 0, 499
+				IF ITEMNAME:LOCAL != ""
+					SELECTCASE LOCAL
+						CASE 140
+							ITEMSALES:LOCAL = 1
+							ITEMTERM:LOCAL = 0
+							ITEM:LOCAL = 1
+						CASE 141, 142
+							ITEMSALES:LOCAL = 1
+							ITEMTERM:LOCAL = 0
+						CASE 100 TO 149
+							ITEMSALES:LOCAL = 0
+							ITEM:LOCAL = 1
+							ITEMTERM:LOCAL = 0
+						CASE 150 TO 199
+							ITEMSALES:LOCAL = 1
+							ITEM:LOCAL = 99
+							ITEMTERM:LOCAL = 0
+						CASE 200 TO 249
+							ITEMSALES:LOCAL = 0
+							ITEM:LOCAL = 1
+							ITEMTERM:LOCAL = 0
+						CASE 250 TO 279
+							ITEMSALES:LOCAL = 1
+							ITEM:LOCAL = 99
+							ITEMTERM:LOCAL = 0
+						CASE IS >= 280
+							ITEMSALES:LOCAL = 1
+							ITEMTERM:LOCAL = 0
+					ENDSELECT
+				ENDIF
+			NEXT
+		ENDIF
+	ENDIF
+ELSEIF RESULT == 15
+	CALL CONFIG_DATA_EDIT_SWAP_MASTER
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO MENU_LOOP
+
+;-------------------------------------------------
+;杂项测试菜单 (原按钮8/9/19/20;22-24 是从「数据操作」挪过来的三个经验体检页)
+;-------------------------------------------------
+@DEBUG_MISC_TEST_MENU
+#DIM FIRST_LINE
+#DIM NOWREDRAW
+
+CURRENTREDRAW
+NOWREDRAW = RESULT
+REDRAW 0
+
+$MENU_LOOP
+FIRST_LINE = LINECOUNT
+
+CALL SINGLE_DRAWLINE
+PRINTL 杂项测试
+CALL SINGLE_DRAWLINE
+PRINTL [8]部队转移一览(各势力部队位置)
+PRINTL [9]乱数调整(预制按钮)
+PRINTL [17]复位全部角色行动完毕
+IF FLAG:观战モード
+	LOCALS:0 = 观战中(世界自行运转)
+ELSE
+	LOCALS:0 = 正常模式
+ENDIF
+PRINTFORML [19]观战/正常切换 当前:%LOCALS:0%
+IF FLAG:AI调试显示
+	LOCALS:0 = 已开启
+ELSE
+	LOCALS:0 = 已关闭
+ENDIF
+PRINTFORML [20]AI部队/征兵调试显示 当前:%LOCALS:0%
+PRINTL [21]势力加成一览(账本/重建层/合计)
+PRINTL [22]经验入口体检(临时)
+PRINTL [23]经验改动 实执行(临时)
+PRINTL [24]本次获得 明细(临时)
+PRINTL [25]个人加成体检(临时)
+PRINTL [26]外交 好感/停战 体检(临时)
+PRINTL [27]效果编号体系 自检(P-1迁移)
+PRINTL [28]势力实体 门面/登记 自检(临时)
+PRINTL [29]强制召唤特殊势力(强度/多选)
+PRINTL [30]个人修正 挂载测试(临时)
+PRINTL [31]处刑结局测试(恋恋)
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "99[返回]", 99
+PRINTL
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 99
+	REDRAW NOWREDRAW
+	RETURN 0
+ELSEIF RESULT == 8
+	FOR LOCAL, 0, MAX_COUNTRY
+		SIF !IS_COUNTRY(LOCAL)
+			CONTINUE
+		LOCAL:6 = GET_COUNTRY_BOSS(LOCAL:0)
+		FOR LOCAL:1, 0, MAX_UNIT
+			SIF UNIT_SOLDIER:(LOCAL:0):(LOCAL:1) <= 0
+				CONTINUE
+			CALL PRINT_UNIT_INFO(LOCAL:0, LOCAL:1)
+			PRINTFORM 街:%GET_CITYNAME(UNIT_POSITION:(LOCAL:0):(LOCAL:1))%
+			PRINTL
+		NEXT
+	NEXT
+	RESETCOLOR
+	WAIT
+ELSEIF RESULT == 9
+	PRINTFORML 乱数调整(前进随机数):
+	CALL COUNTRY_DEBUG_PRESET, 4, 1000, 10000, 100000, 1000000
+	IF RESULT != -999999 && RESULT > 0
+		LOCAL:1 = RESULT
+		FOR LOCAL:0, 0, LOCAL:1
+			LOCAL:2 = RAND:2
+		NEXT
+		PRINTFORMW 乱数已前进{LOCAL:1}次
+	ENDIF
+ELSEIF RESULT == 17
+	FOR LOCAL, 0, CHARANUM
+		CFLAG:LOCAL:行动济み = 0
+	NEXT
+	PRINTFORMW 全部角色行动完毕已复位
+ELSEIF RESULT == 19
+	PRINTL [1]切换为观战模式  [2]切换为正常模式  [99]返回
+	INPUT
+	IF RESULT == 1
+		FLAG:观战モード = 1
+		SIF IS_COUNTRY(CFLAG:MASTER:所属)
+			CONFIG:302 = 1
+		PRINTFORMW 已切换为观战模式(世界自行运转)
+	ELSEIF RESULT == 2
+		FLAG:观战モード = 0
+		CONFIG:302 = 0
+		PRINTFORMW 已切换为正常模式(取回自国操作权)
+	ENDIF
+ELSEIF RESULT == 20
+	PRINTL [1]开启AI调试显示  [2]关闭  [99]返回
+	INPUT
+	IF RESULT == 1
+		FLAG:AI调试显示 = 1
+		PRINTFORMW AI调试显示已开启(进攻目标/武将分配/AI征兵/部队概览/AI建楼)
+	ELSEIF RESULT == 2
+		FLAG:AI调试显示 = 0
+		PRINTFORMW AI调试显示已关闭
+	ENDIF
+ELSEIF RESULT == 21
+	CALL DEBUG_BONUS_TEST
+ELSEIF RESULT == 22
+	;经验入口体检(原「数据操作」按钮 15,已挪进本菜单)
+	;  ★先 REDRAW 恢复重绘模式,再 CALL,然后 RETURN 0 提前退出:
+	;    这三个页面都是长输出,若照其它分支走下面的 CLEARLINE,输出会被清屏
+	;    (只能去记录里翻)。提前 RETURN 后由上层 CONFIG_DATA_EDIT 的 RESTART 重绘菜单,
+	;    测试结果就留在屏幕上 —— 与原来放在顶层按钮时的观感一致。
+	REDRAW NOWREDRAW
+	CALL DEBUG_EXP_TEST
+	RETURN 0
+ELSEIF RESULT == 23
+	;经验改动 实执行(原按钮 16)
+	REDRAW NOWREDRAW
+	CALL DEBUG_EXP_EXEC_TEST
+	RETURN 0
+ELSEIF RESULT == 24
+	;本次获得 明细(原按钮 17)
+	REDRAW NOWREDRAW
+	CALL DEBUG_GAIN_BREAKDOWN
+	RETURN 0
+ELSEIF RESULT == 25
+	;个人加成一览+临时挂账自检(测完还原)
+	REDRAW NOWREDRAW
+	CALL DEBUG_CHARA_BONUS_TEST
+	RETURN 0
+ELSEIF RESULT == 30
+	;个人修正：选人挂/删示例集
+	REDRAW NOWREDRAW
+	CALL DEBUG_PERSONAL_MOD
+	RETURN 0
+ELSEIF RESULT == 26
+	;外交 好感/停战自检(测完还原)
+	REDRAW NOWREDRAW
+	CALL DEBUG_DIPLOMACY_TEST
+	RETURN 0
+ELSEIF RESULT == 27
+	;效果编号体系体检：登记表/通道/迁移结果/旧号残留
+	REDRAW NOWREDRAW
+	CALL DEBUG_效果编号体检
+	RETURN 0
+ELSEIF RESULT == 28
+	;势力实体：门面等值对照 + 登记表完整性(A3/A4 验收)
+	REDRAW NOWREDRAW
+	CALL DEBUG_ENTITY_TEST
+	RETURN 0
+ELSEIF RESULT == 29
+	CALL DEBUG_SP_COUNTRY_SUMMON
+ELSEIF RESULT == 31
+	REDRAW NOWREDRAW
+	CALL DEBUG_DEAD_ENDING_TEST
+	RETURN 0
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO MENU_LOOP
+
+;-------------------------------------------------
+;势力加成一览：四通道 + 结算公式 + 写入自检（临时值立即还原）
+;旧消费点读 效果查询(=加算+乘算)；新消费点读 效果结算(基础,势力,效果)
+;-------------------------------------------------
+@DEBUG_BONUS_TEST
+#DIM 势力
+#DIM 效果
+#DIM 账本计
+#DIM 重建计
+#DIM 等级计
+#DIM 旧值
+#DIM 读一
+#DIM 读二
+#DIM 读三
+#DIM 读四
+#DIM 读五
+#DIM 读六
+
+势力 = CFLAG:MASTER:所属
+IF !IS_COUNTRY(势力)
+	PRINTFORMW 当前无所属势力,无法进行加成测试
+	RETURN
+ENDIF
+
+;强制重建，绕开等级签名，确认看到的是当前等级算出的值
+CALL 科技加成重建(势力)
+
+PRINTFORML —— 势力加成一览:%ANAME(GET_COUNTRY_BOSS(势力))%(势力ID:{势力})——
+PRINTFORML 科技等级 战{TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_BATTLE_SKILL)} 防{TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_BATTLE_PASSIVE)} 外{TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_DIPLOMACY)} 征{TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_CONSCRIPTION)} 经{TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_TAX)} 建{TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_BUILDINGS)} 人{TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_EMPLOYMENT)} 政{TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_POLITICS)} 色{TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_ERO)}
+
+账本计 = 0
+重建计 = 0
+效果 = 0
+WHILE 效果 < 效果_槽位上限
+	账本计 += 势力加成账本:(势力):(效果) + 势力加成乘算:(势力):(效果) + 势力加成最终加算:(势力):(效果) + 势力加成最终乘算:(势力):(效果)
+	重建计 += 效果重建层:(势力):(效果) + 效果重建乘算:(势力):(效果) + 效果重建最终加算:(势力):(效果) + 效果重建最终乘算:(势力):(效果)
+	效果 += 1
+WEND
+等级计 = TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_BATTLE_SKILL) + TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_BATTLE_PASSIVE) + TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_DIPLOMACY) + TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_CONSCRIPTION) + TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_TAX) + TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_BUILDINGS) + TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_EMPLOYMENT) + TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_POLITICS) + TECHNOLOGY_STATUS:(势力):(TECHNOLOGY_ERO)
+PRINTFORML 账本总计:{账本计}  重建层总计:{重建计}  合计:{账本计 + 重建计}
+IF 等级计 == 0
+	PRINTL 【判定】科技等级全0，重建层为0属正常；研究一级后再看
+ELSEIF 重建计 == 0
+	SETCOLOR カラー_警告
+	PRINTL 【判定】等级>0但重建层为0 → 合并科技_N / TRYCALLFORM 断链
+	RESETCOLOR
+ELSE
+	PRINTL 【判定】等级>0且重建层>0，科技→集成链路正常
+ENDIF
+
+PRINTL 【四通道】加算/乘算/最终加算/最终乘算
+PRINTFORML 百分比 征兵上限　　加{效果加算查询(势力, 效果_征兵上限)} 乘{效果乘算查询(势力, 效果_征兵上限)} 终加{效果最终加算查询(势力, 效果_征兵上限)} 终乘{效果最终乘算查询(势力, 效果_征兵上限)} → 10000基准{效果结算(10000, 势力, 效果_征兵上限)}
+PRINTFORML 固定点 城市防卫倍率 加{效果加算查询(势力, 效果_城市防卫倍率)} 乘{效果乘算查询(势力, 效果_城市防卫倍率)} 终加{效果最终加算查询(势力, 效果_城市防卫倍率)} 终乘{效果最终乘算查询(势力, 效果_城市防卫倍率)} → 100基准{效果结算(100, 势力, 效果_城市防卫倍率)}
+PRINTFORML 计数　 停战名额　　加{效果加算查询(势力, 效果_停战名额)} 乘{效果乘算查询(势力, 效果_停战名额)} 终加{效果最终加算查询(势力, 效果_停战名额)} 终乘{效果最终乘算查询(势力, 效果_停战名额)} → 0基准{效果结算(0, 势力, 效果_停战名额)}
+
+PRINTL 【写入→读取自检】临时值，测完立即还原
+旧值 = 势力加成账本:(势力):(效果_下标(效果_自检_百分比))
+CALL 效果加算(势力, 效果_自检_百分比, 1000)
+读一 = 效果加算查询(势力, 效果_自检_百分比) - 旧值
+CALL 效果加算(势力, 效果_自检_百分比, -1000)
+
+;四条通道一起写，验证公式：(0+100)×2×1.5+7 = 307
+CALL 效果重建开始(势力)
+CALL 效果加算(势力, 效果_自检_计数, 100)
+CALL 效果乘算(势力, 效果_自检_计数, 10000)
+CALL 效果最终加算(势力, 效果_自检_计数, 7)
+CALL 效果最终乘算(势力, 效果_自检_计数, 5000)
+读二 = 效果加算查询(势力, 效果_自检_计数)
+读三 = 效果乘算查询(势力, 效果_自检_计数)
+读四 = 效果最终加算查询(势力, 效果_自检_计数)
+读五 = 效果最终乘算查询(势力, 效果_自检_计数)
+读六 = 效果结算(0, 势力, 效果_自检_计数)
+CALL 效果重建结束
+CALL 科技加成重建(势力)
+
+PRINTFORML 账本加算+1000 → 读回{读一}  \@读一 == 1000 ? ○ # ×\@
+PRINTFORML 重建层四通道 → 加{读二} 乘{读三} 终加{读四} 终乘{读五}
+PRINTFORML 公式 (0+100)×2×1.5+7 = {读六}  \@读六 == 307 ? ○ # ×\@
+PRINTFORML 实测:当前征兵上限 = {GET_RECRUIT_LIMIT(势力)}
+WAIT
+RETURN
+
+;-------------------------------------------------
+;立绘debug（独立菜单）
+;-------------------------------------------------
+@DEBUG_PORTRAIT_MENU
+#DIM FIRST_LINE
+#DIM NOWREDRAW
+
+CURRENTREDRAW
+NOWREDRAW = RESULT
+REDRAW 0
+
+$MENU_LOOP
+FIRST_LINE = LINECOUNT
+
+CALL SINGLE_DRAWLINE
+PRINTL 立绘debug
+CALL SINGLE_DRAWLINE
+PRINTL [1]立绘自检(当前所选角色：底图/差分/切面登记)
+IF 立绘设_自检
+	LOCALS:1 = 挂
+ELSE
+	LOCALS:1 = 不挂
+ENDIF
+PRINTFORML [2]立绘设置页[立绘自检]按钮 当前:%LOCALS:1%
+IF 立绘设_调试无限制
+	LOCALS:1 = 开
+ELSE
+	LOCALS:1 = 关
+ENDIF
+PRINTFORML [3]立绘差分无限制选择 当前:%LOCALS:1%
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "99[返回]", 99
+PRINTL
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 99
+	REDRAW NOWREDRAW
+	RETURN 0
+ELSEIF RESULT == 1
+	;自检页自己管整屏：先恢复重绘再 CALL，然后直接退出，别让下面的 CLEARLINE 擦掉
+	REDRAW NOWREDRAW
+	CALL 立绘_自检画面
+	RETURN 0
+ELSEIF RESULT == 2
+	;立绘设置页[立绘自检]按钮显示开关(默认不挂)
+	立绘设_自检 = 1 - 立绘设_自检
+	PRINTFORML 设置页[立绘自检]按钮已\@立绘设_自检 ? 显示 # 隐藏\@
+	WAIT
+ELSEIF RESULT == 3
+	;立绘差分无限制选择：开=设置页六个差档与未购买cos全部可选
+	立绘设_调试无限制 = 1 - 立绘设_调试无限制
+	PRINTFORML 立绘差分无限制选择已\@立绘设_调试无限制 ? 开启（六个差档、未购买cos全可选） # 关闭\@
+	WAIT
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO MENU_LOOP
+
+;-------------------------------------------------
+;随机角色口上替换：改 CFLAG:角色:泛用口上パターン(1000~1999)
+;-------------------------------------------------
+@DEBUG_RANDOM_KOJO_REPLACE
+#DIM 序
+#DIM 候选数
+#DIM 选
+#DIM 目标
+#DIM 口上号
+#DIM 有效数
+#DIM 有效号, 200
+#DIM 当前值
+#DIM 临时
+
+CALL SINGLE_DRAWLINE
+PRINTL 随机角色口上替换
+CALL SINGLE_DRAWLINE
+
+候选数 = 0
+FOR 序, 0, CHARANUM
+	IF 序 == MASTER || !(IS_CHILD(序) || IS_RANDOM_CHARA(序))
+		CONTINUE
+	ENDIF
+	候选数 ++
+	当前值 = CFLAG:(序):泛用口上パターン
+	CALL IS_KOJO(KOJO_NO(序))
+	IF RESULT
+		LOCALS:0 = 有效
+	ELSE
+		LOCALS:0 = 无口上
+	ENDIF
+	PRINTFORML [{候选数}] %ANAME(序)%  NO={NO:(序)}  泛用口上パターン={当前值}  KOJO_NO={KOJO_NO(序)}  %LOCALS:0%
+NEXT
+IF 候选数 == 0
+	PRINTL 没有可操作的随机/儿童角色
+	WAIT
+	RETURN
+ENDIF
+PRINTL
+PRINTFORML 输入要修改的角色序号(1~{候选数})，0=取消:
+INPUT
+选 = RESULT
+IF 选 <= 0 || 选 > 候选数
+	RETURN
+ENDIF
+
+目标 = -1
+序 = 0
+FOR LOCAL, 0, CHARANUM
+	IF LOCAL == MASTER || !(IS_CHILD(LOCAL) || IS_RANDOM_CHARA(LOCAL))
+		CONTINUE
+	ENDIF
+	序 ++
+	IF 序 == 选
+		目标 = LOCAL
+		BREAK
+	ENDIF
+NEXT
+IF 目标 < 0
+	RETURN
+ENDIF
+
+;自动探测存在的口上编号（1000~1999 内用 KOJO_EXIST_K{号} 判定）
+有效数 = 0
+FOR 口上号, 1000, 1999
+	TRYCCALLFORM KOJO_EXIST_K{口上号}
+		有效号:有效数 = 口上号
+		有效数 ++
+	CATCH
+	ENDCATCH
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 当前角色：%ANAME(目标)%  当前泛用口上パターン={CFLAG:(目标):泛用口上パターン}  KOJO_NO={KOJO_NO(目标)}
+PRINTL 可用口上：
+FOR LOCAL, 0, 有效数
+	临时 = 有效号:LOCAL
+	SELECTCASE 临时
+		CASE 1204
+			LOCALS:0 = 武官口上
+		CASE 1205
+			LOCALS:0 = 军师口上
+		CASE 1206
+			LOCALS:0 = 文官口上
+		CASE 1400
+			LOCALS:0 = 娘口上
+		CASEELSE
+			LOCALS:0 = "口上" + TOSTR(临时)
+	ENDSELECT
+	PRINTFORML [{LOCAL + 1}] {临时} %LOCALS:0%
+NEXT
+PRINTL [0]按成长型自动重设
+PRINTL [99]取消
+PRINTFORML 输入要替换的口上编号(1~{有效数})，0=自动，99=取消:
+INPUT
+选 = RESULT
+IF 选 == 99
+	RETURN
+ELSEIF 选 == 0
+	CALL SET_KOJO_PATTERN(目标)
+	PRINTFORMW 已按成长型重设：泛用口上パターン={CFLAG:(目标):泛用口上パターン}  KOJO_NO={KOJO_NO(目标)}
+	WAIT
+	RETURN
+ELSEIF 选 < 1 || 选 > 有效数
+	RETURN
+ENDIF
+
+CFLAG:(目标):泛用口上パターン = 有效号:(选 - 1)
+CALL IS_KOJO(KOJO_NO(目标))
+IF RESULT
+	LOCALS:0 = 有效
+ELSE
+	LOCALS:0 = 无效
+ENDIF
+PRINTFORML 已替换：%ANAME(目标)%  泛用口上パターン={CFLAG:(目标):泛用口上パターン}  KOJO_NO={KOJO_NO(目标)}  %LOCALS:0%
+WAIT
+RETURN

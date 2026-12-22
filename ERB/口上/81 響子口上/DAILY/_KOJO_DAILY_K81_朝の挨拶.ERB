@@ -1,0 +1,220 @@
+﻿@KOJO_DAILY_K81_GOOD_MORNING_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K81_GOOD_MORNING_RATE(对象)
+#DIM 对象
+RETURN (KDVAR:对象:响子_挨拶 > 0 ? 70 # 40)
+
+
+;3回无视すると发生しない
+SIF KDVAR:对象:响子_挨拶无し >= 3
+	RETURN 0
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K81_GOOD_MORNING_DECISION(对象)
+#DIM 对象
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, -1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K81_GOOD_MORNING_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K81_GOOD_MORNING(对象)
+#DIM 对象
+;SHOW_IMAGE ai_k81_e1_1
+CALL SHOW_IMAGE("ai_k81_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+
+SELECTCASE KDVAR:对象:响子_挨拶
+	CASE 0 TO 1
+		FONTSTYLE 1
+		PRINTFORMW 「早上好！」
+		;TranslatedMark 「おはようございまーす！」
+		FONTSTYLE 0
+		PRINTFORMW %ANAME(对象)%打了招呼……
+		;TranslatedMark %ANAME(对象)%が挨拶してきた……
+		PRINTL
+		CALL ASK_YN("早上好", "无视")
+		;TranslatedMark "おはようございます", "无视する"
+		IF RESULT == 0
+			PRINTFORMW 还了一个和颜悦色的招呼……
+			;TranslatedMark にこやかな挨拶を返した……
+			CFLAG:对象:好感度 += 10
+			CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了10", カラー_シアン)
+			;TranslatedMark %ANAME(对象)%の好感度が10上がった
+		ELSE
+			PRINTFORML 无视后走掉了……
+			;TranslatedMark 无视して通り过ぎた……
+			KDVAR:对象:响子_挨拶无し ++
+		ENDIF
+		KDVAR:对象:响子_挨拶 ++
+	CASE 2
+		IF KDVAR:对象:响子_挨拶无し>= 2
+			PRINTFORMW 「啊……早、早上好……」
+			;TranslatedMark 「あ……、お、おはようございます……」
+			PRINTL
+			PRINTFORML %ANAME(对象)%打了招呼
+			;TranslatedMark %ANAME(对象)%が挨拶してきた
+			PRINTFORMW 至今为止经常被%ANAME(MASTER)%无视，像是在烦恼不知该不该打招呼
+			;TranslatedMark 今まで%ANAME(MASTER)%に无视されて、挨拶すべきか户惑っているようだ
+		ELSEIF KDVAR:对象:响子_挨拶无し== 0
+			PRINTFORMW 「啊，早上好♪」
+			;TranslatedMark 「あ、おはようございまーす♪」
+			PRINTL
+			PRINTFORML %ANAME(对象)%很高兴地打了招呼
+			;TranslatedMark %ANAME(对象)%が嬉しそうに挨拶してきた
+			PRINTFORMW 一直以来%ANAME(MASTER)%都笑着还以问候，她看上去很开心
+			;TranslatedMark 今まで%ANAME(MASTER)%がにこやかに挨拶を返してくれたのが嬉しかったようだ
+		ELSE
+			FONTSTYLE 1
+			PRINTFORMW 「早上好！」
+			;TranslatedMark 「おはようございまーす！」
+			FONTSTYLE 0
+			PRINTL
+			PRINTFORMW %ANAME(对象)%打了招呼……
+			;TranslatedMark %ANAME(对象)%が挨拶してきた……
+		ENDIF
+		PRINTL
+		CALL ASK_YN("早上好", "无视")
+		;TranslatedMark "おはようございます", "无视する"
+		IF RESULT == 0
+			PRINTFORMW 还了一个和颜悦色的招呼……
+			;TranslatedMark にこやかな挨拶を返した……
+			IF KDVAR:对象:响子_挨拶无し>= 2
+				PRINT 「诶？啊！
+				;TranslatedMark 「え？　あ！
+				FONTSTYLE 1
+				PRINTFORML 早、早上好！」
+				;TranslatedMark お、おはようございます！」
+				FONTSTYLE 0
+				PRINTL
+				PRINTFORMW 明明一直以来都被无视掉来着，%ANAME(对象)%连忙回了一句问候。虽然有些不知所措，但看上去还是很开心
+				;TranslatedMark 今まで无视されていたのに急に挨拶を返され、%ANAME(对象)%は户惑いながらも嬉しそうにしている
+			ENDIF
+			CFLAG:对象:好感度 += 20
+			CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了20", カラー_シアン)
+			;TranslatedMark %ANAME(对象)%の好感度が20上がった
+			KDVAR:对象:响子_挨拶 ++
+		ELSE
+			PRINTFORML 无视后走掉了……
+			;TranslatedMark 无视して通り过ぎた……
+			IF KDVAR:对象:响子_挨拶无し>= 2
+				PRINTFORML 「啊………」
+				;TranslatedMark 「あ………」
+				PRINTL
+				PRINTFORMW 被再三无视问候，%ANAME(对象)%的表情变得阴沉……
+				;TranslatedMark 再三挨拶を无视されて、%ANAME(对象)%は表情を昙らせた……
+				CFLAG:对象:好感度 -= 200
+				CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度下降了200", カラー_注意)
+				;TranslatedMark %ANAME(对象)%の好感度が200下がった
+			ENDIF
+			KDVAR:对象:响子_挨拶无し ++
+		ENDIF
+	CASE 3
+		FONTSTYLE 1
+		PRINTFORMW 「啊，%ANAME(MASTER)%！早上好！」
+		;TranslatedMark 「あ、%ANAME(MASTER)%！　おはようございまーす！」
+		FONTSTYLE 0
+		PRINTL
+		PRINTFORML %ANAME(对象)%很高兴地打了招呼
+		;TranslatedMark %ANAME(对象)%がとても嬉しそうに挨拶してきた
+		PRINTFORMW 至今为止%ANAME(MASTER)%每次打来招呼时都有好好地回应，所以她看上去很开心的样子
+		;TranslatedMark 今まで%ANAME(MASTER)%が何度も挨拶を返してくれたのがよほど嬉しかったようだ
+		PRINTFORML 不知是否有自觉，小小的尾巴像小狗一样呼啦呼啦地摇晃着，表示着自己的喜悦
+		;TranslatedMark 自觉が有るのか无いのか、小さな尻尾を子犬のようにぱたぱたと振って喜びを表している
+		PRINTFORMW 那个样子太可爱了，回招呼的时候不由自主地摸了摸她的头
+		;TranslatedMark その样があまりにも爱らしくて、挨拶を返した际に彼女の头をつい抚でてしまった
+		PRINTL
+		IF TALENT:对象:恋慕
+			PRINTFORML 「啊…诶嘿嘿嘿♥」
+			;TranslatedMark 「あっ、…えへへへ♥」
+			PRINTFORMW 被心心念念的%ANAME(MASTER)%抚摸着，%ANAME(对象)%看起来很开心
+			;TranslatedMark 想いを寄せている%ANAME(MASTER)%に抚でられて、%ANAME(对象)%は嬉しそうにしている
+			CFLAG:对象:好感度 += 100
+			CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了100", カラー_シアン)
+			;TranslatedMark %ANAME(对象)%の好感度が100上がった
+		ELSE
+			PRINTFORML 「？　…诶嘿嘿♪」
+			;TranslatedMark 「？　…えへへ♪」
+			PRINTFORMW 虽然不由自主地出手了，但是%ANAME(对象)%却并没有讨厌的样子，反而显得有些高兴
+			;TranslatedMark 思わず手が出てしまったが、%ANAME(对象)%は嫌がる样子は无く、むしろ喜んでいる样子だった
+			CFLAG:对象:好感度 += 50
+			CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了50", カラー_シアン)
+			;TranslatedMark %ANAME(对象)%の好感度が50上がった
+		ENDIF
+		KDVAR:对象:响子_挨拶 ++
+	CASE 4
+		FONTSTYLE 1
+		PRINTDATAW
+		DATAFORM 「啊，%ANAME(MASTER)%——！早上好！！」
+		;TranslatedMark 「あ、%ANAME(MASTER)%ー！　おはよーございまーす！！」
+		DATAFORM 「啊——！%ANAME(MASTER)%——！早上好！！」
+		;TranslatedMark 「あーっ！　%ANAME(MASTER)%ーっ！　おはよーございまーす！！」
+		DATAFORM 「啊，是%ANAME(MASTER)%——！早上好！！今天天气也很好呢——♪」
+		;TranslatedMark 「あっ、%ANAME(MASTER)%だ！　おはよーっ！！　今日もいい天气だねー♪」
+		ENDDATA
+		FONTSTYLE 0
+		PRINTL
+		PRINTFORML %ANAME(对象)%一看到%ANAME(MASTER)%的身影，就格外高兴地打来了招呼
+		;TranslatedMark %ANAME(对象)%は%ANAME(MASTER)%の姿を见ると、一际嬉しそうに挨拶してきた
+		PRINTFORMW 「啊，吵到了吗？对不起。但是因为%ANAME(MASTER)%一直跟我打招呼，所以高兴得不知不觉就兴奋起来了♪」
+		;TranslatedMark 「あ、うるさかった？　ごめんね。でも%ANAME(MASTER)%が挨拶返してくれるから、嬉しくてつい浮かれちゃった♪」
+		PRINTFORML %ANAME(对象)%像小狗一样啪嗒啪嗒地摇着小尾巴，对%ANAME(MASTER)%露出可爱的笑容
+		;TranslatedMark %ANAME(对象)%は小さな尻尾を子犬のようにぱたぱたと振り、%ANAME(MASTER)%に爱らしい笑颜を向ける
+		PRINTFORML 一边抚摸着%ANAME(对象)%的头，一边告诉她今天也要努力修行
+		;TranslatedMark そんな%ANAME(对象)%の头を抚でながら、今日も修行を顽张って　と传えた
+		PRINTFORMW 「唔嗯！会加油的！%ANAME(MASTER)%也要努力工作啊——！」
+		;TranslatedMark 「うん！　顽张る！　%ANAME(MASTER)%もお仕事顽张ってねーっ！」
+		PRINTFORML 微笑着送别%ANAME(MASTER)%的%ANAME(对象)%，干劲十足地去修行了……
+		;TranslatedMark %ANAME(MASTER)%を笑颜で见送った%ANAME(对象)%は、张り切って修行にのぞんだ……
+		SELECTCASE RAND:33
+			CASE IS < 5
+				CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:70 +10, 1)
+			CASE IS < 10
+				CALL PRINT_ADD_EXP(对象, "防卫经验值",RAND:70 +10, 1)
+			CASE IS < 15
+				CALL PRINT_ADD_EXP(对象, "知略经验值",RAND:70 +10, 1)
+			CASE IS < 20
+				CALL PRINT_ADD_EXP(对象, "政治经验值",RAND:70 +10, 1)
+			CASE IS < 25
+				CALL PRINT_ADD_EXP(对象, "料理经验值",RAND:70 +10, 1)
+			CASE IS < 30
+				CALL PRINT_ADD_EXP(对象, "歌唱经验值",RAND:70 +10, 1)
+			CASEELSE
+				CALL COLOR_PRINTW("「……！　原来如此…一切有为法…如梦幻泡影……、我…悟了！！」", 0x088A08)
+				;TranslatedMark 「……ッ！　そうか…生きるとは…幻想とは……、わたしは…、悟った！！」
+				CALL COLOR_PRINTW(@"%ANAME(对象)%好像开悟了", カラー_注意)
+				;TranslatedMark %ANAME(对象)%は悟りを开いたようだ
+				;高值压缩: >300 的部分按 1/10 计, 封顶 600(=特训基础值_合计上限); 主树单次常态 10~200
+				CALL PRINT_ADD_EXP(对象, "武斗经验值",320, 1)
+				CALL PRINT_ADD_EXP(对象, "防卫经验值",320, 1)
+				CALL PRINT_ADD_EXP(对象, "知略经验值",320, 1)
+				CALL PRINT_ADD_EXP(对象, "政治经验值",320, 1)
+				CALL PRINT_ADD_EXP(对象, "料理经验值",320, 1)
+				CALL PRINT_ADD_EXP(对象, "歌唱经验值",320, 1)
+		ENDSELECT
+		CALL TRAIN_AUTO_ABLUP(对象)
+		CFLAG:对象:好感度 += 100
+		CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了100", カラー_シアン)
+		;TranslatedMark %ANAME(对象)%の好感度が100上がった
+ENDSELECT
+RETURN 1

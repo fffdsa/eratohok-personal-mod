@@ -1,0 +1,101 @@
+﻿@KOJO_DAILY_K35_DRUG_ADDICTION_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K35_DRUG_ADDICTION_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K35_DRUG_ADDICTION_DECISION(对象)
+#DIM 对象
+
+SIF !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_药物中毒)
+	RETURN 0
+
+SIF KDVAR:对象:小町_ヤク
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K35_DRUG_ADDICTION_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K35_DRUG_ADDICTION(对象)
+#DIM 对象
+
+PRINTFORMW 昏暗的街角巷尾，一家脏兮兮的小店，今天也迎来了它的常客————%ANAME(对象)%
+PRINTFORMW 瞥一眼那些摆在货架上的可疑物品就知道了，这儿显然不是啥正经商铺
+;SHOW_IMAGE ai_k35_e2_1
+CALL SHOW_IMAGE("ai_k35_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「老板，那、那玩意儿，没卖完吧？」
+PRINTFORML %ANAME(对象)%一边神色紧张地四下张望着，一边畏手畏脚地向店主打听道
+PRINTFORMW 这幅怯生生的模样，全然不似她平日里的轻佻与开朗
+PRINTFORMW 店主猥琐地笑着，起身从货架上取下一包药来
+PRINTFORMW 「就、就是这个，快、快点给我，求求你了，没它人家没法活啊」
+PRINTFORML %ANAME(对象)%的身子颤抖著，她使劲搔挠着体表，却怎么也抚平不了那直入骨髓的狂躁
+PRINTFORMW 紧盯着药瓶的双眸，已浮现出血丝
+PRINTFORMW 若不是未经店主应允，她恐怕早就将其夺下，猛地吸上一口了吧
+PRINTFORMW 「哈啊……啊啊、咿咕……」
+PRINTFORMW %ANAME(对象)%眼神迷离，浑身泛起潮红
+PRINTFORMW 药物自然不是免费的，双方已就交易事项达成共识
+PRINTFORML ……代价并非金钱，%ANAME(对象)%的经济条件并不充裕
+PRINTFORMW 因此便用她那副%STR_BODY("身体", 对象)%作代替
+PRINTFORMW 「啊哈哈、当然当然」
+PRINTFORML 药物作用下的酣畅性爱，早已令%ANAME(对象)%食髓知味，难以自拔
+PRINTFORMW 她主动褪下衣衫，将%STR_BODY("胸部：爱抚", 对象)%、%STR_BODY("尻", 对象)%、以及%STR_BODY("膣：媚药", 对象)%大方地展露出来
+;SHOW_IMAGE ai_k35_e2_2
+CALL SHOW_IMAGE("ai_k35_e2_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「唔呜♥　嗯呼、啾噜、啾唔、唔噗♥」
+PRINTFORML 迫不及待地跪在店主面前、掏出阳具、用嘴吮吸，一如往常那般
+PRINTFORMW 因久未清洗过而布满污物的阳具，在%ANAME(对象)%口中爆发出浓烈的雄性气息，给予受药物影响的%ANAME(对象)%巨大的冲击
+PRINTFORMW 这对她而言是至高无上的珍馐
+PRINTFORMW 「啊啊、等不及了、这完全不过瘾啊、快、快插进来吧」
+PRINTFORML %ANAME(对象)%终于忍无可忍，转身向店主献上%STR_BODY("尻", 对象)%、掰开%STR_BODY("阴唇", 对象)%、舞动着腰部发起露骨的邀请
+PRINTFORMW 既然都说到这个份上了，店主也不推脱，把%ANAME(对象)%压在身下对准位置后，蓄势一击直捣黄龙
+PRINTFORMW 「啊、哈啊啊啊啊啊――♥」
+PRINTFORML 强烈的快感令%ANAME(对象)%不禁脊背反弓。若有人路过此地，他绝不会相信自己所见的正是那位死神・%NAME_FORMAL(对象)%
+PRINTFORMW 理性散尽，残留下的原始兽欲，在毒品与性的二重快感中沉沦反复，无休无止……
+PRINTFORML 
+PRINTFORML 
+PRINTFORML 
+FOR LOCAL, 0, 3
+	CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 接吻, 口淫, 药物依存, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, CFLAG减少", GET_SPERM_ID("卖人"), @"卖人の\@RAND:2 ? 肉棒 # 唇\@", "卖人", "", "轮奸")
+NEXT
+PRINTFORML 
+PRINTFORML 
+PRINTFORML 
+;SHOW_IMAGE ai_k35_e2_3
+CALL SHOW_IMAGE("ai_k35_e2_3", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 不知不觉间，已是日升之时，%ANAME(对象)%总算得到了解放
+PRINTFORML 事后，爽了一夜的店主直接把%ANAME(对象)%撵了出去。连洗浴都不被允许，皱巴巴的衣物之下被白浊染透
+PRINTFORMW 被夺走内裤而裸露在外的两穴，灌得满满当当的子孙液从中溢出，洒落一地。享受着这股粘稠触感，%ANAME(对象)%就这样回到了据点
+PRINTFORMW 真期待下次再光临这家店的时候……
+
+KDVAR:对象:小町_ヤク = 1
+
+RETURN 1

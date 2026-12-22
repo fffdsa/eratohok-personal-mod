@@ -1,0 +1,8028 @@
+﻿;-------------------------------------------------
+;「捕虏调教」の口上
+;-------------------------------------------------
+
+;=================================================
+;●开始时のセリフ
+;=================================================
+@KOJO_TRAIN_START_B_K17
+;[虚ろ]状态なら口上を表示しない
+IF TALENT:空虚
+	RETURN
+ENDIF
+
+;-------------------------------------------------
+;初回
+;-------------------------------------------------
+IF CFLAG:202 == 0
+	CFLAG:202 = 1
+	;初对面の场合
+	IF !CFLAG:17
+		;PRINTFORMW 
+	;既に会ったことがある场合
+	ELSE
+		;PRINTFORMW 
+	ENDIF
+
+;-------------------------------------------------
+;开始时(1回のみ)
+;-------------------------------------------------
+;恋慕または服从を获得した
+ELSEIF CFLAG:202 < 3 && (TALENT:恋慕 || TALENT:服从)
+	CFLAG:202 = 3
+	;PRINTFORMW 
+;依存度が300以上になった
+ELSEIF CFLAG:202 < 2 && CFLAG:3 >= 300
+	CFLAG:202 = 2
+	;PRINTFORMW 
+
+;-------------------------------------------------
+;开始时(2回目以降)
+;-------------------------------------------------
+;恋慕 or 服从
+ELSEIF TALENT:恋慕 || TALENT:服从
+	;PRINTFORMW 
+;依存度が300以上
+ELSEIF CFLAG:3 >= 300
+	;PRINTFORMW 
+;それ以外
+ELSE
+	;PRINTFORMW 
+ENDIF
+
+;=================================================
+;●终了时のセリフ
+;=================================================
+@KOJO_TRAIN_END_B_K17
+;[虚ろ]状态なら口上を表示しない
+IF TALENT:空虚
+	RETURN
+ENDIF
+
+;-------------------------------------------------
+;行动不能の场合
+;-------------------------------------------------
+;酒醉いによる行动不能
+IF TCVAR:53 == 1
+	;PRINTFORMW 
+;快感のあまり气绝
+ELSEIF TCVAR:52
+	;PRINTFORMW 
+;疲劳による行动不能
+ELSEIF TCVAR:51
+	;PRINTFORMW 
+ENDIF
+
+;-------------------------------------------------
+;终了时(1回のみ)
+;-------------------------------------------------
+;初めて依存度が300以上になった
+IF CFLAG:203 < 2 && CFLAG:2 >= 300
+	CFLAG:203 = 2
+	;行动不能ならフラグだけ立てて表示はしない
+	IF !(TCVAR:51 || TCVAR:52 || TCVAR:53)
+		;PRINTFORMW 
+	ENDIF
+;初回
+ELSEIF CFLAG:203 < 1
+	CFLAG:203 = 1
+	;行动不能ならフラグだけ立てて表示はしない
+	IF !(TCVAR:51 || TCVAR:52 || TCVAR:53)
+		;PRINTFORMW 
+	ENDIF
+
+;-------------------------------------------------
+;终了时(2回目以降)
+;-------------------------------------------------
+;行动不能なら非表示
+ELSEIF !(TCVAR:51 || TCVAR:52 || TCVAR:53)
+	;恋慕 or 服从
+	IF TALENT:恋慕 || TALENT:服从
+		;PRINTFORMW 
+	;依存度が300以上
+	ELSEIF CFLAG:3 >= 300
+		;PRINTFORMW 
+	;それ以外
+	ELSE
+		;PRINTFORMW 
+	ENDIF
+ENDIF
+
+;=================================================
+;●コマンド实行前(このキャラがターゲット侧のとき)
+;※地の文が表示される前に实行される。戻り值に1を设定する(RETURN 1)と地の文がカットされる
+;  必要に应じてKOJO_COM_TARGETの代わりに使う
+;=================================================
+@KOJO_COM_BEFORE_TARGET_B_K17
+;[虚ろ]状态の场合、口が塞がっている场合は口上を表示しない
+IF TALENT:空虚 || IS_EQUIP_CONTINUE(TARGET, "口装着")
+	RETURN 0
+ENDIF
+
+RETURN 0
+
+;=================================================
+;●コマンド实行前(このキャラがプレイヤー侧のとき)
+;※地の文が表示される前に实行される。戻り值に1を设定する(RETURN 1)と地の文がカットされる
+;  必要に应じてKOJO_COM_PLAYERの代わりに使う
+;=================================================
+@KOJO_COM_BEFORE_PLAYER_B_K17
+;[虚ろ]状态の场合、口が塞がっている场合は口上を表示しない
+IF TALENT:空虚 || IS_EQUIP_CONTINUE(TARGET, "口装着")
+	RETURN 0
+ENDIF
+
+RETURN 0
+
+;=================================================
+;●コマンド实行时(このキャラがプレイヤーでもターゲットでも呼び出される)
+;  プレイヤー・ターゲットの区别がないコマンドはここに口上を记述する
+;=================================================
+@KOJO_COM_B_K17
+;[虚ろ]状态の场合、口が塞がっている场合は口上を表示しない
+IF TALENT:空虚 || IS_EQUIP_CONTINUE(TARGET, "口装着")
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;キス
+;-------------------------------------------------
+IF SELECTCOM == 20
+	;ファーストキス
+	IF TALENT:无接吻经验
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;キス经验济み
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;贝合わせ
+;-------------------------------------------------
+IF SELECTCOM == 21
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;双头バイブ
+;-------------------------------------------------
+IF SELECTCOM == 22
+	;初めて
+	IF IS_COM_FIRST()
+		;このキャラと主人公が共に处女
+		IF TALENT:处女 && TALENT:MASTER:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;このキャラのみ处女
+		ELSEIF TALENT:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;主人公のみ处女
+		ELSEIF TALENT:MASTER:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;このキャラと主人公が共に非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;=================================================
+;●コマンド实行时(このキャラがターゲット侧のとき)
+;=================================================
+@KOJO_COM_TARGET_B_K17
+;[虚ろ]状态の场合、口が塞がっている场合は口上を表示しない
+IF TALENT:空虚 || IS_EQUIP_CONTINUE(TARGET, "口装着")
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;爱抚(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 0
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;胸爱抚(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 1
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｂ感Lv3以上
+			IF ABL:Ｂ感 >= 3
+				;PRINTFORMW 
+			;Ｂ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｂ感Lv3以上
+			IF ABL:Ｂ感 >= 3
+				;PRINTFORMW 
+			;Ｂ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｂ感Lv3以上
+			IF ABL:Ｂ感 >= 3
+				;PRINTFORMW 
+			;Ｂ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;クンニ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 2
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｃ感Lv3以上
+			IF ABL:Ｃ感 >= 3
+				;PRINTFORMW 
+			;Ｃ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｃ感Lv3以上
+			IF ABL:Ｃ感 >= 3
+				;PRINTFORMW 
+			;Ｃ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｃ感Lv3以上
+			IF ABL:Ｃ感 >= 3
+				;PRINTFORMW 
+			;Ｃ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;指插入(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 3
+	;初めて
+	IF IS_COM_FIRST()
+		;处女
+		IF TALENT:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;アナル爱抚(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 4
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;泡踊り(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 5
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;尻尾插入(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 6
+	;初めて
+	IF IS_COM_FIRST()
+		;处女
+		IF TALENT:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;尻尾Ａ插入(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 7
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;アナル舐め(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 8
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;乳首吸い(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 9
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｂ感Lv3以上
+			IF ABL:Ｂ感 >= 3
+				;PRINTFORMW 
+			;Ｂ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｂ感Lv3以上
+			IF ABL:Ｂ感 >= 3
+				;PRINTFORMW 
+			;Ｂ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｂ感Lv3以上
+			IF ABL:Ｂ感 >= 3
+				;PRINTFORMW 
+			;Ｂ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;手コキ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 10
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;フェラ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 11
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;パイズリ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 12
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;素股(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 13
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;足コキ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 14
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;尻コキ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 15
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;オナホコキ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 16
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;尻尾コキ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 17
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;正常位(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 30
+	;初めて
+	IF IS_COM_FIRST()
+		;处女
+		IF TALENT:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;后背位(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 31
+	;初めて
+	IF IS_COM_FIRST()
+		;处女
+		IF TALENT:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;对面座位(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 32
+	;初めて
+	IF IS_COM_FIRST()
+		;处女
+		IF TALENT:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;背面座位(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 33
+	;初めて
+	IF IS_COM_FIRST()
+		;处女
+		IF TALENT:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;骑乘位(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 34
+	;初めて
+	IF IS_COM_FIRST()
+		;处女
+		IF TALENT:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;背面骑乘位(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 35
+	;初めて
+	IF IS_COM_FIRST()
+		;处女
+		IF TALENT:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;二本插入(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 36
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｖ扩张经验50以上
+			IF EXP:Ｖ扩张经验 >= 50
+				;PRINTFORMW 
+			;Ｖ扩张经验50未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｖ扩张经验50以上
+			IF EXP:Ｖ扩张经验 >= 50
+				;PRINTFORMW 
+			;Ｖ扩张经验50未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｖ扩张经验50以上
+			IF EXP:Ｖ扩张经验 >= 50
+				;PRINTFORMW 
+			;Ｖ扩张经验50未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ａ正常位(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 40
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ａ后背位(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 41
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ａ对面座位(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 42
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ａ背面座位(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 43
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ａ骑乘位(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 44
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ａ背面骑乘位(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 45
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ａ二本插入(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 46
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ａ扩张经验50以上
+			IF EXP:Ａ扩张经验 >= 50
+				;PRINTFORMW 
+			;Ａ扩张经验50未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ａ扩张经验50以上
+			IF EXP:Ａ扩张经验 >= 50
+				;PRINTFORMW 
+			;Ａ扩张经验50未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ａ扩张经验50以上
+			IF EXP:Ａ扩张经验 >= 50
+				;PRINTFORMW 
+			;Ａ扩张经验50未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;ペニバン装着(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 50
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;酒耻肉伦(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 51
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;顺番に插入(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 55
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;顺番にＡ插入(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 56
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;代わる代わる插入(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 57
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;代わる代わるＡ插入(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 58
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;ローター(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 60
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｃ感Lv3以上
+			IF ABL:Ｃ感 >= 3
+				;PRINTFORMW 
+			;Ｃ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｃ感Lv3以上
+			IF ABL:Ｃ感 >= 3
+				;PRINTFORMW 
+			;Ｃ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｃ感Lv3以上
+			IF ABL:Ｃ感 >= 3
+				;PRINTFORMW 
+			;Ｃ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;バイブ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 61
+	;初めて
+	IF IS_COM_FIRST()
+		;处女
+		IF TALENT:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;アナルバイブ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 62
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;クリキャップ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 63
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｃ感Lv3以上
+			IF ABL:Ｃ感 >= 3
+				;PRINTFORMW 
+			;Ｃ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｃ感Lv3以上
+			IF ABL:Ｃ感 >= 3
+				;PRINTFORMW 
+			;Ｃ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｃ感Lv3以上
+			IF ABL:Ｃ感 >= 3
+				;PRINTFORMW 
+			;Ｃ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;ニプルキャップ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 64
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｂ感Lv3以上
+			IF ABL:Ｂ感 >= 3
+				;PRINTFORMW 
+			;Ｂ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｂ感Lv3以上
+			IF ABL:Ｂ感 >= 3
+				;PRINTFORMW 
+			;Ｂ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｂ感Lv3以上
+			IF ABL:Ｂ感 >= 3
+				;PRINTFORMW 
+			;Ｂ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ｖ扩张バルーン(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 65
+	;初めて
+	IF IS_COM_FIRST()
+		;处女
+		IF TALENT:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｖ感Lv3以上
+			IF ABL:Ｖ感 >= 3
+				;PRINTFORMW 
+			;Ｖ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ａ扩张バルーン(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 66
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;ローション(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 70
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;媚药(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 71
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;排卵诱发剂(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 72
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;绝伦丸(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 73
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;麻药(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 74
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;コンドーム(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 75
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;桃源香(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 76
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;胁す(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 80
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;スパンキング(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 81
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;鞭(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 82
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;针(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 83
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;目隐し(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 84
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;绳(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 85
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;口枷(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 86
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;フィストファック(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 87
+	;初めて
+	IF IS_COM_FIRST()
+		;处女
+		IF TALENT:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｖ感Lv5以上
+			IF ABL:Ｖ感 >= 5
+				;PRINTFORMW 
+			;Ｖ感Lv5未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｖ感Lv5以上
+			IF ABL:Ｖ感 >= 5
+				;PRINTFORMW 
+			;Ｖ感Lv5未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｖ感Lv5以上
+			IF ABL:Ｖ感 >= 5
+				;PRINTFORMW 
+			;Ｖ感Lv5未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;アナルフィスト(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 88
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ａ感Lv5以上
+			IF ABL:Ａ感 >= 5
+				;PRINTFORMW 
+			;Ａ感Lv5未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ａ感Lv5以上
+			IF ABL:Ａ感 >= 5
+				;PRINTFORMW 
+			;Ａ感Lv5未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ａ感Lv5以上
+			IF ABL:Ａ感 >= 5
+				;PRINTFORMW 
+			;Ａ感Lv5未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;平手打ち(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 89
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;イラマチオ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 90
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;ピアシング(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 91
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;タトゥー(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 92
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;鼻フック(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 93
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;首绞め(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 94
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;腹パン(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 97
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;远隔调教(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 98
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;自慰(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 100
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;颜面骑乘(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 101
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;プレイヤーが膣がない(玉舐め)
+			IF !HAS_VAGINA(MPLY:0)
+				;PRINTFORMW 
+			;プレイヤーに膣がある(秘部舐め)
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;プレイヤーが膣がない(玉舐め)
+			IF !HAS_VAGINA(MPLY:0)
+				;PRINTFORMW 
+			;プレイヤーに膣がある(秘部舐め)
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;プレイヤーが膣がない(玉舐め)
+			IF !HAS_VAGINA(MPLY:0)
+				;PRINTFORMW 
+			;プレイヤーに膣がある(秘部舐め)
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;プレイヤーが膣がない(玉舐め)
+			IF !HAS_VAGINA(MPLY:0)
+				;PRINTFORMW 
+			;プレイヤーに膣がある(秘部舐め)
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;プレイヤーが膣がない(玉舐め)
+			IF !HAS_VAGINA(MPLY:0)
+				;PRINTFORMW 
+			;プレイヤーに膣がある(秘部舐め)
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ａ颜面骑乘(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 102
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;电气按摩(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 103
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;足を舐める(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 104
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;龟头责め手コキ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 106
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;龟头责めフェラ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 107
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;尻尾セルフ插入(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 108
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;尻尾セルフＡ插入(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 109
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;土下座(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 110
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;おねだり(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 111
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;露出プレイ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 112
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;阴毛管理(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 113
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;身体に落书き(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 114
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;放尿するする(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 130
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;尿を挂ける(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 131
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;口内放尿(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 132
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;利尿剂(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 140
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;浣肠(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 141
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;浣肠＆プラグ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 142
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;放屁する(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 150
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;颜骑放屁(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 151
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手召唤(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 200
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手插入(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 201
+	;初めて
+	IF IS_COM_FIRST()
+		;处女
+		IF TALENT:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手Ａ插入(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 202
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手クリ责め(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 203
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手胸爱抚(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 204
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手オナホ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 205
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手コキ(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 206
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手榨乳(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 207
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手紧缚(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 208
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手口辱(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 210
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手オナニー(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 211
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手产卵(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 212
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手Ａ产卵(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 213
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;なにもしない(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 292
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;忠诚を誓わせる(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 299
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;绑劫(ターゲット)
+;-------------------------------------------------
+IF SELECTCOM == 555
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;=================================================
+;●コマンド实行时(このキャラがプレイヤー侧のとき)
+;=================================================
+@KOJO_COM_PLAYER_B_K17
+;[虚ろ]状态の场合、口が塞がっている场合は口上を表示しない
+IF TALENT:空虚 || IS_EQUIP_CONTINUE(TARGET, "口装着")
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;爱抚(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 0
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;胸爱抚(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 1
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;クンニ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 2
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;指插入(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 3
+	;初めて
+	IF IS_COM_FIRST()
+		;主人公が处女
+		IF TALENT:MASTER:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;主人公が非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;アナル爱抚(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 4
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;泡踊り(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 5
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;尻尾插入(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 6
+	;初めて
+	IF IS_COM_FIRST()
+		;主人公が处女
+		IF TALENT:MASTER:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;主人公が非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;尻尾Ａ插入(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 7
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;アナル舐め(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 8
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;乳首吸い(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 9
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ｂ感Lv3以上
+			IF ABL:Ｂ感 >= 3
+				;PRINTFORMW 
+			;Ｂ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ｂ感Lv3以上
+			IF ABL:Ｂ感 >= 3
+				;PRINTFORMW 
+			;Ｂ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ｂ感Lv3以上
+			IF ABL:Ｂ感 >= 3
+				;PRINTFORMW 
+			;Ｂ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;手コキ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 10
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;フェラ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 11
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;パイズリ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 12
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;素股(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 13
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;足コキ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 14
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;尻コキ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 15
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;オナホコキ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 16
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;尻尾コキ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 17
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;正常位(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 30
+	;初めて
+	IF IS_COM_FIRST()
+		;主人公が处女
+		IF TALENT:MASTER:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;主人公が非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;后背位(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 31
+	;初めて
+	IF IS_COM_FIRST()
+		;主人公が处女
+		IF TALENT:MASTER:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;主人公が非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;对面座位(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 32
+	;初めて
+	IF IS_COM_FIRST()
+		;主人公が处女
+		IF TALENT:MASTER:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;主人公が非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;背面座位(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 33
+	;初めて
+	IF IS_COM_FIRST()
+		;主人公が处女
+		IF TALENT:MASTER:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;主人公が非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;骑乘位(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 34
+	;初めて
+	IF IS_COM_FIRST()
+		;主人公が处女
+		IF TALENT:MASTER:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;主人公が非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;背面骑乘位(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 35
+	;初めて
+	IF IS_COM_FIRST()
+		;主人公が处女
+		IF TALENT:MASTER:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;主人公が非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;二本插入(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 36
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ａ正常位(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 40
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ａ后背位(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 41
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ａ对面座位(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 42
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ａ背面座位(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 43
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ａ骑乘位(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 44
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ａ背面骑乘位(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 45
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ａ二本插入(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 46
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;ペニバン装着(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 50
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;酒耻肉伦(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 51
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;顺番に插入(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 55
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;顺番にＡ插入(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 56
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;代わる代わる插入(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 57
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;代わる代わるＡ插入(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 58
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;ローター(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 60
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;バイブ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 61
+	;初めて
+	IF IS_COM_FIRST()
+		;主人公が处女
+		IF TALENT:MASTER:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;主人公が非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;アナルバイブ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 62
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;クリキャップ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 63
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;ニプルキャップ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 64
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ｖ扩张バルーン(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 65
+	;初めて
+	IF IS_COM_FIRST()
+		;主人公が处女
+		IF TALENT:MASTER:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;主人公が非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ａ扩张バルーン(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 66
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;ローション(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 70
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;媚药(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 71
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;排卵诱发剂(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 72
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;绝伦丸(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 73
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;麻药(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 74
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;コンドーム(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 75
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;桃源香(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 76
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;胁す(プレイヤー)
+;-------------------------------------------------
+;实行不可
+
+;-------------------------------------------------
+;スパンキング(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 81
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;鞭(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 82
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;针(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 83
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;目隐し(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 84
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;绳(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 85
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;口枷(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 86
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;フィストファック(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 87
+	;初めて
+	IF IS_COM_FIRST()
+		;主人公が处女
+		IF TALENT:MASTER:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;主人公が非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;アナルフィスト(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 88
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;平手打ち(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 89
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;イラマチオ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 90
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;ピアシング(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 91
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;タトゥー(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 92
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			IF GETBIT(TALENT:淫乱系, 素质_淫乱_マゾ)
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;鼻フック(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 93
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;首绞め(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 94
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;腹パン(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 97
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;远隔调教(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 98
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;自慰(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 100
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;自慰Lv2以上
+			IF ABL:自慰 >= 2
+				;PRINTFORMW 
+			;自慰Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;自慰Lv2以上
+			IF ABL:自慰 >= 2
+				;PRINTFORMW 
+			;自慰Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;自慰Lv2以上
+			IF ABL:自慰 >= 2
+				;PRINTFORMW 
+			;自慰Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;颜面骑乘(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 101
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;Ａ颜面骑乘(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 102
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;Ａ感Lv3以上
+			IF ABL:Ａ感 >= 3
+				;PRINTFORMW 
+			;Ａ感Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;电气按摩(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 103
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;足を舐める(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 104
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;龟头责め手コキ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 106
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;龟头责めフェラ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 107
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;尻尾セルフ插入(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 108
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;自慰Lv2以上
+			IF ABL:自慰 >= 2
+				;PRINTFORMW 
+			;自慰Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;自慰Lv2以上
+			IF ABL:自慰 >= 2
+				;PRINTFORMW 
+			;自慰Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;自慰Lv2以上
+			IF ABL:自慰 >= 2
+				;PRINTFORMW 
+			;自慰Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;尻尾セルフＡ插入(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 109
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;自慰Lv2以上
+			IF ABL:自慰 >= 2
+				;PRINTFORMW 
+			;自慰Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;自慰Lv2以上
+			IF ABL:自慰 >= 2
+				;PRINTFORMW 
+			;自慰Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;自慰Lv2以上
+			IF ABL:自慰 >= 2
+				;PRINTFORMW 
+			;自慰Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;土下座(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 110
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;おねだり(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 111
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;露出プレイ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 112
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;阴毛管理(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 113
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;身体に落书き(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 114
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;放尿するする(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 130
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;尿を挂ける(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 131
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;口内放尿(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 132
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;利尿剂(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 140
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;浣肠(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 141
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;浣肠＆プラグ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 142
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;放屁する(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 150
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;颜骑放屁(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 151
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;排泄Lv2以上
+			IF ABL:排泄 >= 2
+				;PRINTFORMW 
+			;排泄Lv2未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手召唤(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 200
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手插入(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 201
+	;初めて
+	IF IS_COM_FIRST()
+		;主人公が处女
+		IF TALENT:MASTER:处女
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;主人公が非处女
+		ELSE
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手Ａ插入(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 202
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手クリ责め(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 203
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手胸爱抚(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 204
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手オナホ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 205
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手コキ(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 206
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手榨乳(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 207
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手紧缚(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 208
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手口辱(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 210
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手オナニー(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 211
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			;触手Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			;触手Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;それ以外
+		ELSE
+			;触手Lv3以上
+			IF ABL:触手 >= 3
+				;PRINTFORMW 
+			;触手Lv3未满
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手产卵(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 212
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;触手Ａ产卵(プレイヤー)
+;-------------------------------------------------
+IF SELECTCOM == 213
+	;初めて
+	IF IS_COM_FIRST()
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	;二回目以降
+	ELSE
+		;恋慕 or 服从
+		IF TALENT:恋慕 || TALENT:服从
+			;PRINTFORMW 
+		;依存度300以上
+		ELSEIF CFLAG:3 >= 300
+			;PRINTFORMW 
+		;それ以外
+		ELSE
+			;PRINTFORMW 
+		ENDIF
+	ENDIF
+	RETURN 0
+ENDIF
+
+;=================================================
+;●コマンド实行后(パラメータの变动处理が终わってから呼び出される)
+;=================================================
+@KOJO_COM_AFTER_B_K17
+;[虚ろ]状态の场合、口が塞がっている场合は口上を表示しない
+IF TALENT:空虚 || IS_EQUIP_CONTINUE(TARGET, "口装着")
+	RETURN 0
+ENDIF
+
+;-------------------------------------------------
+;处女丧失
+;-------------------------------------------------
+;主人公とのセックスによる处女丧失
+IF TCVAR:13 == 1
+	;恋慕 or 服从
+	IF TALENT:恋慕 || TALENT:服从
+		;PRINTFORMW 
+	;それ以外
+	ELSE
+		;PRINTFORMW 
+	ENDIF
+;主人公にセックス以外で处女を夺われる
+ELSEIF TCVAR:13 == 2
+	;恋慕 or 服从
+	IF TALENT:恋慕 || TALENT:服从
+		;PRINTFORMW 
+	;それ以外
+	ELSE
+		;PRINTFORMW 
+	ENDIF
+;それ以外の时に处女丧失
+ELSEIF TCVAR:13 == 3 || TCVAR:13 == 4
+	;恋慕 or 服从
+	IF TALENT:恋慕 || TALENT:服从
+		;PRINTFORMW 
+	;それ以外
+	ELSE
+		;PRINTFORMW 
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;主人公を射精させた
+;-------------------------------------------------
+IF NOWEX:MASTER:射精 > 0
+	SELECTCASE GET_STACK_SPERM_TO(MASTER, TARGET)
+		;膣に射精
+		CASE 1
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;アナルに射精
+		CASE 2
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;手に射精
+		CASE 3
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;口に射精
+		CASE 4
+			;恋慕 or 服从 かつ精爱Lv2以上
+			IF (TALENT:恋慕 || TALENT:服从) && ABL:精爱 >= 2
+				;PRINTFORMW 
+			;恋慕 or 服从
+			ELSEIF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;胸に射精
+		CASE 5
+			;恋慕 or 服从
+			IF TALENT:恋慕 || TALENT:服从
+				;PRINTFORMW 
+			;それ以外
+			ELSE
+				;PRINTFORMW 
+			ENDIF
+		;足に射精
+		CASE 6
+		;尻尾に射精
+		CASE 7
+		;颜に射精
+		CASE 8
+		;发に射精
+		CASE 9
+		;腋に射精
+		CASE 10
+		;その他の场所に射精
+		CASEELSE
+	ENDSELECT
+
+;-------------------------------------------------
+;主人公を射精させずに绝顶させた
+;-------------------------------------------------
+ELSEIF NOWEX:MASTER:Ｃ绝顶 + NOWEX:MASTER:Ｖ绝顶 + NOWEX:MASTER:Ａ绝顶 + NOWEX:MASTER:Ｂ绝顶 + NOWEX:MASTER:Ｍ绝顶 > 0
+	;恋慕 or 服从
+	IF TALENT:恋慕 || TALENT:服从
+		;PRINTFORMW 
+	;それ以外
+	ELSE
+		;PRINTFORMW 
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;おもらしした
+;-------------------------------------------------
+SELECTCASE TCVAR:0
+	;尿意がある状态で绝顶强度の合计が4以上
+	CASE 1
+		;PRINTFORMW 
+	;尿意が高い状态で绝顶
+	CASE 2
+		;PRINTFORMW 
+	;尿意の限界
+	CASE 3
+		;PRINTFORMW 
+	;恐怖による失禁
+	CASE 4
+		;PRINTFORMW 
+ENDSELECT

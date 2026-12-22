@@ -1,0 +1,96 @@
+﻿@KOJO_DAILY_K86_GOUZOKU_LOVES_FUCKING_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K86_GOUZOKU_LOVES_FUCKING_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K86_GOUZOKU_LOVES_FUCKING_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:神子_豪族の愉しみ
+	RETURN 0
+
+SIF GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象
+	RETURN 0
+
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+SIF ABL:MASTER:武斗 + ABL:MASTER:知略 + ABL:MASTER:政治 + ABL:MASTER:防卫 < 250
+	RETURN 0
+
+SIF MAX(CFLAG:对象:好感度, CFLAG:对象:从属度) < 500
+	RETURN 0
+
+SIF IS_LOVER(对象) || IS_SLAVE(对象)
+	RETURN 0
+
+SIF TALENT:对象:合意
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K86_GOUZOKU_LOVES_FUCKING_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K86_GOUZOKU_LOVES_FUCKING(对象)
+#DIM 对象
+
+CFLAG:对象:面识 = 1
+
+
+PRINTFORMW 「啊，是你啊」
+;TranslatedMark 「ああ、ちょっと君」
+PRINTFORML 在走廊里走着，擦肩而过的时候被%ANAME(对象)%搭话了
+;TranslatedMark 廊下を步いていると、すれ违いざまに%ANAME(对象)%に声をかけられた
+PRINTFORMW 「%ANAME(MASTER)%，是吗？听说是相当优秀的人才。好像也有立功的样子」
+;TranslatedMark 「%ANAME(MASTER)%、だったかな？　なかなかに优秀な人材だと闻いているよ。手柄を上げているともね」
+PRINTFORMW 「我奉行公正的判断原则，我认为有能力的人应该被赋予重要的工作，当然也该被给予更好的奖励。所以……」
+;TranslatedMark 「私は公平に人を判断する主义でね、出来る者には重要な仕事を任せるべきだと考えているし、より良い褒美を与えたい。そこで、だ」
+PRINTFORML 这是会被升职还是获得奖赏呢？对于期待的%ANAME(MASTER)%，%ANAME(对象)%说出了一件意想不到的事情
+;TranslatedMark これは升进か、あるいは褒赏を得るチャンスだろうか。期待する%ANAME(MASTER)%に、%ANAME(对象)%はとんでもないことを告げる
+PRINTFORMW 「你，到我房间来」
+;TranslatedMark 「君、私の部屋に来い」
+PRINTFORMW 「做君主的侍寝。这是无上的荣誉了吧？」
+;TranslatedMark 「君主の夜伽をする。これ以上ない名誉だろう？」
+PRINTFORML 是被戏弄了吗?。%ANAME(MASTER)%感到很惊讶，但%ANAME(对象)%似乎是认真的
+;TranslatedMark からかわれているのだろうか。讶る%ANAME(MASTER)%だったが、%ANAME(对象)%は本气のようだった
+PRINTFORMW 「哈哈，你在吃惊什么？当权者好色。不是常有的事吗」
+;TranslatedMark 「はは、何を面食らっている？　权力者は色を好む。よくある话じゃないか」
+PRINTFORMW 「对你来说，也不是坏事吧？如果能让我开心的话，就可以保证更确切的地位」
+;TranslatedMark 「君にとっても、恶い话ではないだろう？　私を愉しませることができれば、より确实な地位が约束されるのだから」
+PRINTFORMW 「当然，我也不是说不行。房间钥匙会交给你的，你喜欢的时候来拜访比较好」
+;TranslatedMark 「もちろん、无理にとは言わないが。部屋の键は渡しておくから、好きな时に访ねてくるといい」
+PRINTFORMW 只说了这些，%ANAME(对象)%就离开了……
+;TranslatedMark 言うだけ言って、%ANAME(对象)%は立ち去っていった……
+CALL COLOR_PRINTW(@"%ANAME(对象)%の[合意]を得ました", カラー_注意)
+TALENT:对象:合意 = 1
+TALENT:对象:チョロイン = 1
+CFLAG:对象:支配度 += 500
+KDVAR:对象:神子_豪族の愉しみ = 1
+
+RETURN 1
+
+

@@ -1,0 +1,189 @@
+﻿@KOJO_DAILY_K31_ONAHOLE_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_NTR
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K31_ONAHOLE_RATE(对象)
+#DIM 对象
+RETURN 75
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K31_ONAHOLE_DECISION(对象)
+#DIM 对象
+
+;マスターにペニスがないと出ない
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+SIF IS_LOVER(对象)
+	RETURN 0
+
+;对象が君主ならだめ
+SIF GET_COUNTRY_BOSS(CFLAG:对象:所属) == 对象
+	RETURN 0
+
+;刺客にてレイプしていること
+SIF KDVAR:对象:妹红_刺客 != 2
+	RETURN 0
+
+;终わらせたら出ない
+SIF KDVAR:对象:妹红_穴 == -1
+	RETURN 0
+
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K31_ONAHOLE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K31_ONAHOLE(对象)
+#DIM 对象
+
+
+PRINTFORMW %ANAME(对象)%又来拜访了
+
+
+IF KDVAR:对象:妹红_穴 == 0
+	PRINTFORMW 「……今天不是来找辉夜、而是有事找%ANAME(MASTER)%的」
+	PRINTFORML ……看来是因为记恨着被侵犯的事、%ANAME(对象)%转移目标了
+	PRINTFORMW 真是麻烦……
+	CALL ASK_YN("做她的对手", "回去")
+
+	IF RESULT == 0
+		PRINTFORM 就算要交手这边也完全没准备好、
+	ELSE
+		PRINTFORM 正当打算让她回去时、
+	ENDIF
+;SHOW_IMAGE ai_k31_e4_1
+CALL SHOW_IMAGE("ai_k31_e4_1", 3200, "left")
+;SHOW_IMAGE_END
+
+	PRINTFORMW %ANAME(对象)%将自已的衣服敞开、令自己的肌肤暴露在%ANAME(MASTER)%眼前
+	PRINTFORMW 「……呜」
+	PRINTFORMW %ANAME(对象)%扭过脸去、表情浮现出期待的神色、脸颊通红
+	PRINTFORMW 虽然知道她期待着什么、但还是要问一下
+	PRINTFORMW 「……那个……我想、要你再做之前……的事情」
+	PRINTFORML 之前的事情、是指什么呢
+	PRINTFORMW 如果想一决胜负的话无论多少次都可以……
+	PRINTFORMW 「呜……之、之前、你将我、侵、侵犯的事情、我想要再做一次……唔」
+	PRINTFORMW 大概是无法忘记之前被给予的快感吧
+	PRINTFORMW 低头吞吞吐吐的%ANAME(对象)%的股间、流出了淫荡的蜜汁
+ELSE
+	;SHOW_IMAGE ai_k31_e4_1
+	CALL SHOW_IMAGE("ai_k31_e4_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW 「那个……又要、拜托你了」
+	PRINTFORMW 「请好好、调教我的身体吧……」
+ENDIF
+
+PRINTFORML 那么、要怎么办……
+PRINTL
+CALL ASK_MULTI("侵犯", "提供给士兵", "提供给狗", "让她卖春", "回去")
+
+SELECTCASE RESULT
+	CASE 4
+		PRINTFORML 现在没有这种兴趣
+		PRINTFORMW 让%ANAME(对象)%回去了……
+	CASE 1
+		PRINTFORMW 既然是这样、就让她来慰安士兵吧
+		PRINTFORMW 将%ANAME(对象)%提供给有性需求的士兵……
+		PRINTFORML
+		CALL FUCK_GANGBANG(对象, GET_SPERM_ID("兵士"), @"兵士の\@ RAND:2 ? 肉棒 # 唇\@", "兵士")
+		PRINTFORML
+		PRINTFORMW 「哈伊、啊哈、咿……♥」
+		PRINTFORMW 最后奄奄一息、双腿大开股间流出白浊液体的%ANAME(对象)%、被%ANAME(MASTER)%丢出据点外了……
+	CASE 2
+		PRINTFORMW 既然是这样、就让她表演一下吧
+		PRINTFORMW 让%ANAME(对象)%与狗交合了……
+		PRINTFORML
+		CALL FUCK_BEAST(对象, GET_SPERM_ID("犬"), "犬的肉棒", "犬")
+		PRINTFORML
+		PRINTFORMW 「呜、呜、啊噢噢……♥」
+		PRINTFORMW 身心都变成母狗的%ANAME(对象)%、与公狗分开后、被%ANAME(MASTER)%丢出据点外了……
+	CASE 3
+		PRINTFORMW 既然是这样、就让她去赚取金钱吧
+		PRINTFORMW 让%ANAME(对象)%「工作」了……
+		PRINTFORML
+		CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｖ, Ｍ, 口淫, 卖春, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("娼馆的客人"), @"客の阴茎", @"客", "", "和奸")
+		PRINTFORML
+		PRINTFORMW 回来了的%ANAME(对象)%、听取了客人的用后感
+		PRINTFORMW 之后、回收了金钱后、将%ANAME(对象)%丢出据点外了……
+		CALL COLOR_PRINTW("金1000を得た", カラー_注意)
+		;MONEY += 1000
+		CALL ADD_MONEY((1000))
+	CASE 0
+		PRINTFORMW 既然是这样、那就尽情做爱做的事情吧
+		PRINTFORMW 推倒了%ANAME(对象)%、再次使用这副肉体……
+		PRINTFORML
+		CALL FUCK_RAPE(对象, GET_ID(MASTER), @"%ANAME(MASTER)%的肉棒", @"%ANAME(MASTER)%")
+		CALL FUCK(MASTER, "Ｃ, 性交, 射精, 奉仕", "接吻丧失, 童贞丧失", 0, @"%ANAME(对象)%的\@ RAND:2 ? 秘贝 # 嘴唇\@", "", @"%ANAME(对象)%的膣穴")
+		PRINTFORML
+		PRINTFORMW 「呜、嗯、啾嗯、唔、唔……♥」
+		PRINTFORMW 享受完一会后的%ANAME(MASTER)%、命令%ANAME(对象)%用口将肉棒上的体液扫除干浄
+		PRINTFORMW 现在完全成为了%ANAME(MASTER)%的女人的%ANAME(对象)%、从顺地奉仕着肉棒
+		PRINTFORMW 现在要下什么命令好呢……
+		CALL ASK_YN("做我的奴隶", "下次再来")
+		SELECTCASE RESULT
+			CASE 1
+				PRINTFORMW 「呼……我知道了、这是当然的……♥」
+				PRINTFORMW 下次再过来让我侵犯吧
+				PRINTFORMW 用着厳厉的语气命令、%ANAME(对象)%听到后用沾满精液的脸点头……
+				CFLAG:对象:从属度 += 300
+				CFLAG:对象:依存度 += 100
+			CASE 0
+				PRINTFORMW 「是、我发誓……我是%ANAME(MASTER)%大人的奴隶」
+				PRINTFORMW 「所以、请对我做满满舒服的事情、主人大人…呣」
+				PRINTFORMW 递出肉棒、让%ANAME(对象)%亲吻作为誓约之吻、%ANAME(对象)%用沾满精液的脸用陶醉的神情将肉棒含着
+				PRINTFORMW 对调教成果感到满意的%ANAME(MASTER)%、开始使用%ANAME(对象)%的小穴作为奨励……
+				CALL COLOR_PRINTW(@"让%ANAME(对象)%服从了", カラー_注意)
+				CALL COLOR_PRINTW(@"%ANAME(对象)%成为了奴隶", カラー_注意)
+				IF RAND:3
+					CALL SET_PIERCE_RANKED(对象, 0, ピアス_ラビア, ピアス_ペニス, ピアス_クリトリス, ピアス_乳首, ピアス_へそ, ピアス_耳, ピアス_舌, ピアス_鼻)
+					SIF RESULT != -1
+						CALL COLOR_PRINTW(@"%ANAME(对象)%的%GET_PIERCE_NAME(RESULT)%、被安上了象征着服从的环……", カラー_ピンク)
+				ELSE
+					CALL COLOR_PRINTW(@"作为服从的证明、%ANAME(对象)%的阴毛被修整成了心型……", カラー_ピンク)
+					TALENT:对象:阴毛目标值 = 阴毛_ハート型
+					TALENT:对象:阴毛现在值 = 阴毛_ハート型
+				ENDIF
+				CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+				TALENT:对象:服从 = 1
+				TALENT:对象:烙印 = 1
+				TALENT:对象:合意 = 1
+				TALENT:对象:チョロイン = 1
+				TALENT:对象:自尊心高 = 0
+				TALENT:对象:自尊心低 = 1
+				TALENT:对象:孤高 = 0
+				TALENT:对象:Ｓ气质 = 0
+				TALENT:对象:Ｍ气质 = 1
+				CFLAG:对象:从属度 = MAX(CFLAG:对象:从属度, 1500)
+				CFLAG:对象:依存度 = MAX(CFLAG:对象:依存度, 500)
+				SETBIT TALENT:对象:淫乱系, 素质_淫乱_マゾ
+				KDVAR:对象:妹红_穴 = -1
+				RETURN
+		ENDSELECT
+ENDSELECT
+
+KDVAR:对象:妹红_穴 = 1
+
+
+RETURN 1

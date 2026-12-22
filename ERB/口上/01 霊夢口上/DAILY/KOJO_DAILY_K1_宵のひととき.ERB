@@ -1,0 +1,130 @@
+﻿@KOJO_DAILY_K1_DRUNK_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K1_DRUNK_RATE(对象)
+#DIM 对象
+RETURN 80
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K1_DRUNK_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:灵梦_宵のひととき
+	RETURN 0
+
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+SIF !IS_FALLEN(对象)
+	RETURN 0
+
+SIF ABL:对象:欲望 < ランク阈值:ランク_その他:ランク_D
+	RETURN 0
+
+SIF ABL:对象:肝脏 >= ランク阈值:ランク_その他:ランク_C
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K1_DRUNK_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K1_DRUNK(对象)
+#DIM 对象
+
+KDVAR:对象:灵梦_宵のひととき = 1
+
+PRINTFORML ……深夜
+PRINTFORML 任务告一段落的%ANAME(MASTER)%和%ANAME(对象)%享受着美酒
+;TranslatedMark 执务が一段落した%ANAME(MASTER)%は、%ANAME(对象)%と酒を乐しんでいた
+;SHOW_IMAGE ai_k1_e2_1
+CALL SHOW_IMAGE("ai_k1_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML %ANAME(对象)%的脸颊潮红，表情也很放松
+;TranslatedMark %ANAME(对象)%の颊は红潮し、表情も缓んでいる
+PRINTFORMW 身为幻想乡调停者的巫女，这样看来也只是个少女而已……
+;TranslatedMark 幻想乡の调停者たる巫女も、こうしてみるとただの少女なのだと思わされる……
+PRINTFORML 「……你盯着什么看。有什么奇怪的地方？」
+;TranslatedMark 「……何じっと见てるの。へんなの」
+PRINTFORMW 「比起那个……喂，来做吧……？」
+;TranslatedMark 「それより、……ね、しない……？」
+PRINTFORML %ANAME(对象)%靠了过来
+;TranslatedMark %ANAME(对象)%が身を寄せてきた
+PRINTFORML 湿润的眼睛充满了期待
+;TranslatedMark その瞳は期待に润んでいる
+PRINTFORMW 真是下流的女巫呢，一边苦笑着，一边伸手去摸那白嫩如霜的肌肤
+;TranslatedMark いやらしい巫女さんだ……と苦笑しながら、その肌に手を伸ばす……
+PRINTFORML ……但%ANAME(MASTER)%觉得自己有些不对劲。
+;TranslatedMark ……が、%ANAME(MASTER)%は自らの异变を感じた
+PRINTFORMW 东西没有勃起
+;TranslatedMark モノが勃たないのだ
+PRINTFORML 好象是喝多了
+;TranslatedMark どうやら饮み过ぎてしまったらしい
+PRINTFORMW 说明情况后，%ANAME(对象)%撅起了嘴
+;TranslatedMark 事情を说明すると、%ANAME(对象)%は唇を尖らせた
+PRINTFORML 「诶……真是的。难得有这种心情」
+;TranslatedMark 「えー……もう。せっかくそういう气分だったのに」
+PRINTFORMW 「那么，我一个人.....♥。%ANAME(MASTER)%在那里注视着我吧」
+;TranslatedMark 「なら、别に私一人できもちよくなるから。%ANAME(MASTER)%はそこで见てて」
+PRINTFORML 说完，%ANAME(对象)%就脱掉衣服，把%STR_BODY("身体",对象)%展示给你欣赏
+;TranslatedMark 言うなり、%ANAME(对象)%は服を脱ぎ舍て、%STR_BODY("身体",对象)%を晒してみせる
+PRINTFORMW 在%ANAME(MASTER)%面前两脚张开，手指在%STR_BODY("胸",对象)%和%STR_BODY("クリ",对象)%上抚摸……
+;TranslatedMark %ANAME(MASTER)%の前で两脚を开き、%STR_BODY("胸",对象)%や%STR_BODY("クリ",对象)%に指を这わせていく……
+;SHOW_IMAGE ai_k1_e2_2
+CALL SHOW_IMAGE("ai_k1_e2_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「啊，啊，嗯……嗯♥啊♥嗯♥啊♥」
+;TranslatedMark 「はっ、あ、は、ぅん……んっ♥　は、あっ、あん♥」
+PRINTFORML %ANAME(对象)%沉溺于自我安慰的快感，同时泄漏出不像少女的色情声音
+;TranslatedMark 少女らしからぬ艳やかな声を漏らしながら、%ANAME(对象)%は自涜の悦びにふける
+PRINTFORMW 那双眼睛不时带着挑衅的神色注视着这边
+;TranslatedMark その瞳は、ときおり挑发的な色を带びてこちらを见つめている……
+PRINTFORML 「呼呼♥……如何？明明是女孩子....一丝不挂的在你眼前，肉棒♥却丝毫没有反应。是不是很沮丧？」
+;TranslatedMark 「ふふ……どう？　女の子が一番无防备なところ晒してるのに、おちんちん大きくならないの。悔しい？」
+PRINTFORML 「但是...我也...需要♥……所以要负起责任，请在哪里好好的看着吧♥」
+;TranslatedMark 「でも、お预けされてるのは私もなんだから……责任とって、そこでただ见てなさい」
+;SHOW_IMAGE ai_k1_e2_3
+CALL SHOW_IMAGE("ai_k1_e2_3", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「呼呼♥……啊♥，嗯……嘘♥」
+;TranslatedMark 「ッは……、あっ、イくぅ……ッ♥」
+PRINTFORML %ANAME(对象)%达到了顶峰，出发了巨大的悲鸣
+;TranslatedMark 切ない声をあげて、%ANAME(对象)%は绝顶にいたる
+PRINTFORML %STR_BODY("身体",对象)%变得挺直，不久就筋疲力竭地松弛下来
+;TranslatedMark %STR_BODY("身体",对象)%が硬直し、やがてぐったりと弛缓する
+PRINTFORMW 刘海贴在汗湿的额头上……
+;TranslatedMark 汗の浮んだ额に前发が张り付いている……
+;SHOW_IMAGE ai_k1_e2_4
+CALL SHOW_IMAGE("ai_k1_e2_4", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 「嗯……♥这样的话，也许也不错」
+;TranslatedMark 「ん……♥　こういうのも、恶くなかったかも」
+PRINTFORMW 「那，我先去洗澡了」
+;TranslatedMark 「じゃ、お风吕浴びてくるから」
+PRINTFORML 享受了余韵之后，%ANAME(对象)%赶紧离开了现场
+;TranslatedMark 余韵を乐しんだ后、%ANAME(对象)%はさっさと场をあとにする
+PRINTFORMW 只剩下%ANAME(MASTER)%一个人，苦闷地度过了剩下的时间……
+;TranslatedMark 一人残された%ANAME(MASTER)%は、闷々としながら过ごした……
+
+CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, 自慰, 欲望, 露出")
+
+RETURN 1

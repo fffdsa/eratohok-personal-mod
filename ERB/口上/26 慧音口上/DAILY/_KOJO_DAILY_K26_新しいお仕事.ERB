@@ -1,0 +1,88 @@
+﻿@KOJO_DAILY_K26_VIGILANTE_GANGBANG_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K26_VIGILANTE_GANGBANG_RATE(对象)
+#DIM 对象
+RETURN 300
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K26_VIGILANTE_GANGBANG_DECISION(对象)
+#DIM 对象
+#DIM 自警团
+
+自警团 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_自警团)
+
+SIF !CHECK_KOJO_DAILY_HAPPEN(对象, -1, 1)
+	RETURN 0
+
+SIF 自警团 == -1 || CFLAG:对象:捕虏先 != 自警团 || CFLAG:对象:所属 == 自警团
+	RETURN 0
+
+SIF KDVAR:对象:慧音_自警团
+	RETURN 0
+
+SIF GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_自警团)
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K26_VIGILANTE_GANGBANG_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K26_VIGILANTE_GANGBANG(对象)
+#DIM 对象
+#DIM 自警团
+
+自警团 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_自警团)
+
+PRINTFORMW ……由于自警团员的激烈的“教育”，%ANAME(对象)%的心坏掉了
+PRINTFORMW 作为忠实的团员而转生的%PRONOUN(对象)%、在放课后の寺子屋、正致力于劝诱活动
+PRINTFORMW 「啊♥　啊哈哈哈，啊，啊，啊，啊♥!」
+PRINTFORML 教育的场所不适宜出现的，艳丽的声音回荡着
+PRINTFORML ……声音的主人、是%ANAME(对象)%だ
+PRINTFORML 被几个男人包围轮奸了
+PRINTFORML 用身体诱惑男人们，增加团员、是%PRONOUN(对象)%的工作
+PRINTFORML 这是个正合适的工作。因为快乐而觉醒了的%ANAME(对象)%、现在比妓女更淫荡的弯着腰。
+PRINTFORML 当肉棒出现在%ANAME(对象)%的瞳孔里，她便瞬间扑了过去
+PRINTFORML 呼呼的发出淫荡呻吟的样子，完全不是老师该有的样子
+PRINTFORML 「哈哈哈啊啊，啊ッ♥」
+PRINTFORML 同时抽插贯通着%ANAME(对象)%的两穴的两个男人同时射精、%PRONOUN(对象)%仰起背达到了绝顶。
+PRINTFORML 一边展示着她那被男人们的种子所污染的小穴、%ANAME(对象)%一边向大家宣传着
+PRINTFORML 「家长们，怎么样呢，这是我们新在幻想乡推广的理想……♥」
+PRINTFORML 「如果能赞同我们的想法的话，请参加自警团♥」
+PRINTFORML 或许是%ANAME(对象)%淫荡样子的刺激、男人们一个接一个地聚集在沾满白浊的%PRONOUN(对象)%的身边
+PRINTFORML 一边感受到劝诱活动的成功，%ANAME(对象)%一边沉溺于快乐的大海…
+FOR LOCAL, 0, 5
+	CALL FUCK_GANGBANG_SP(对象, GET_SPERM_ID("自警团员"), "自警团员の肉棒", "自警团员", 自警团)
+NEXT
+CALL COLOR_PRINTL(@"%ANAME(对象)%が自警团员になった", カラー_注意)
+TRYCALLFORM %SP_COUNTRY_NAME_ENG:特殊势力_自警团%_FALLEN_LEAVE_MARK(对象)
+KDVAR:对象:慧音_自警团 = 1
+SETBIT TALENT:对象:特殊势力陷落系, 特殊势力_自警团
+CALL CHANGE_COUNTRY(对象, 自警团, 1)
+
+RETURN 1
+

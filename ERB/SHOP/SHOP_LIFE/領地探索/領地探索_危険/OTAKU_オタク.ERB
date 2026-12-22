@@ -1,0 +1,117 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_OTAKU_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_OTAKU_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_OTAKU(对象)
+#DIM 对象
+
+PRINTFORML 买东西的时候认识了一个像死宅的男人
+PRINTFORML 多亏了他才能用低价买到好东西
+IF IS_MALE(对象)
+	PRINTFORMW 买完东西后、他邀请道一起去他推荐的店
+ELSE
+	PRINTFORMW 买完东西后、他结结巴巴的邀请道一起去喝茶
+ENDIF
+PRINTFORML 怎么办？
+PRINTL
+CALL ASK_YN("答应" ,"拒绝")
+IF RESULT == 1
+	PRINTFORML 恶いが忙しい
+	PRINTFORMW 断ると彼は足早に去っていった
+	RETURN
+ENDIF
+IF IS_MALE(对象)
+	PRINTFORMW 对推荐的店很感兴趣于是答应和他一起去
+	PRINTFORML ………
+	PRINTFORML 那是一家角色扮演Ｈ店
+	PRINTFORMW 好像是只有自己一个人的话不敢进去
+	PRINTFORML 看了看里面、到处都是可爱的姑娘
+	PRINTFORMW %ANAME(对象)%们各自选择了喜欢的姑娘后走去了单间
+	PRINTFORML 
+	SELECTCASE RAND:3
+		CASE 0
+			PRINTFORML 穿着女仆服的少女跨坐在%ANAME(对象)%身上娇艳地扭动腰肢、奉仕著%ANAME(对象)%
+			PRINTFORML 同时享受着她那精巧的腰技和色气的喘息声
+			PRINTFORML 忍不住的挺起了腰、少女那一下子后弓起背的反应让膣穴紧紧收缩
+			PRINTFORMW %ANAME(对象)%无法抵抗不停喊著「主人」的可爱少女的诱惑力、延长了时间沉迷于性爱之中
+		CASE 1
+			PRINTFORML 穿着旗袍的少女跨坐在%ANAME(对象)%身上、像在跳舞一般娇艳地扭动着腰
+			PRINTFORML 同时享受着她那精巧的腰技和色气的喘息声
+			PRINTFORML 忍不住的挺起了腰、少女那一下子后弓起背的反应让膣穴紧紧收缩
+			PRINTFORMW %ANAME(对象)%无法抵抗混乱地叫着「老公」的少女的诱惑力、延长了时间沉迷于性爱之中
+		CASE 2
+			PRINTFORML 穿着军服的少女跨坐在%ANAME(对象)%身上娇艳地扭动腰肢、刺激着肉棒
+			PRINTFORML 同时享受着她那精巧的腰技和色气的喘息声
+			PRINTFORML 忍不住的挺起了腰、少女那一下子后弓起背的反应让膣穴紧紧收缩
+			PRINTFORMW %ANAME(对象)%无法抵抗热情地耳语道「长官大人」的少女的诱惑力、延长了时间沉迷于性爱之中
+	ENDSELECT
+	CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失", 0, "", "", "娼妇少女的膣穴", "卖春")
+	PRINTFORML
+	PRINTFORML 尽情享受之后、两个人走出了店铺
+	PRINTFORMW 意气相合的%ANAME(对象)%们约定好下次一起再来后互相道别了 
+	RETURN
+ENDIF
+
+IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORML 兼做道谢而答应了下来
+	PRINTFORML 喝茶的期间，对方一直在说着些关于游戏的事情
+	PRINTFORML 两人意外地聊得很投机，所以结束后对方邀请%ANAME(对象)%要不要去他家里一起玩新出的游戏
+	PRINTFORMW 看他一脸废柴的样子，应该不敢做些什么出格的事情，这么想着的%ANAME(对象)%最终答应了下来
+	PRINTFORML
+	PRINTFORML 废宅果然是废宅，一到家里就掏出了游戏手柄，打开主机和%ANAME(对象)%一起玩了起来
+	PRINTFORML 两人从下午一直打到晚上，%ANAME(对象)%开始慢慢感到无聊了，但他还依然在津津有味的玩着
+	PRINTFORML %ANAME(对象)%正想着找一个离开的借口，就在这时房间外传来了敲门声
+	PRINTFORML 似乎是他正上小学的妹妹，因为父母不在家所以让他帮忙做洗澡的准备
+	PRINTFORMW 但正沉浸在游戏中的他不愿离开，发现机会的%ANAME(对象)%连忙提出自己可以帮忙……
+	PRINTFORML
+	PRINTFORMW 为她在浴缸里放了水，顺便提出可以帮她擦背
+	PRINTFORML 开始还有些抗拒的女孩，听到%ANAME(对象)%说是是哥哥的朋友后渐渐放下了戒备
+	PRINTFORML 把手上沾满泡沫，%ANAME(对象)%擦洗着女孩光滑的后背
+	PRINTFORMW 她的肌肤充满弹性，摸起来像凝胶一样舒服，让%ANAME(对象)%十分享受
+	PRINTFORML 女孩因为身体被陌生人触碰而有些脸红，不由得激起%ANAME(对象)%恶作剧的心理
+	PRINTFORML 装作不经意间触碰着一些敏感的部位，少女的身体在突然的刺激下微微颤抖
+	PRINTFORML 擦完背的%ANAME(对象)%，又表示希望和她一起入浴
+	PRINTFORMW 女孩原本想要拒绝，却被%ANAME(对象)%强行捂住嘴巴抱到了浴缸里
+	PRINTFORML 从背后抱住女孩娇小的身体，%ANAME(对象)%在她耳边轻轻吹着气，一只手向下抚摸起她柔嫩的秘缝
+	PRINTFORML 女孩由于快感失去抵抗的力量，只能无力地忍受着%ANAME(对象)%的爱抚
+	PRINTFORML 指尖揉捏着她稚嫩的阴蒂，另一只手搭上她膨起的胸部，女孩已经无法发出呻吟以外的声音
+	PRINTFORMW 可能是水比较温暖的缘故吧，她的脸颊红彤彤的，活像一只飘在水面的小苹果
+	PRINTFORML 最终，在%ANAME(对象)%不断地刺激之下，女孩的身体在一阵颤抖中达到了高潮，随即无力地倚靠在%ANAME(对象)%的身上
+	PRINTFORMW %ANAME(对象)%在她微微张开的嘴唇上印下一吻，女孩朦胧的眼神似乎在向她索要着更多……
+	CALL FUCK(对象, "欲望, 奉仕, 性技, Ｍ, 接吻, 百合", "接吻丧失",0, "女孩的嘴唇", "", "", "和奸")
+	PRINTFORML
+	PRINTFORML 把筋疲力尽的女孩抱到房间，默默注视着她进入梦乡
+	PRINTFORMW 隔壁的死宅依然打着游戏，%ANAME(对象)%借口天色已晚和他告别
+ELSE
+	PRINTFORML 兼做道谢而答应了下来
+	PRINTFORML 喝茶的时候、%ANAME(对象)%不时能感觉到他看向自己的视线
+	PRINTFORML 虽然平时会感到不快、但不可思议的是这次的心情并不坏
+	PRINTFORMW 处于这种气氛中的%ANAME(对象)%即使被邀请一起去旅馆也没有强烈的拒绝掉
+	PRINTFORML 
+	PRINTFORML 他可谓是性欲的化身一样的存在、一整晚都被他激烈地索求着性爱
+	PRINTFORML 露出像是第一次看见女人肉体的兴奋的样子、呼吸粗重、疯狂地晃动腰部侵犯著%ANAME(对象)%
+	PRINTFORMW 在那浓厚的接吻和强烈的授种冲击下、%ANAME(对象)%渐渐地身心都被调教为了雌性
+	PRINTFORML 然后他理所当然地内射之后、%ANAME(对象)%也无法忍耐的抱住了他、迎来了高潮
+	PRINTFORML 但是性欲精力超群的他甚至在射精的时候都没有停下腰部的动作、让%ANAME(对象)%在不停的授种性爱中反复到达了绝顶
+	PRINTFORMW %ANAME(对象)%们直到天亮之前都完全没有休息、不停交合、黎明时分、%ANAME(对象)%的子宫内已经装满了他的精液……
+	CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交, 露出", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("死宅"), @"死宅的\@RAND:2 ? 肉棒 # 嘴唇\@", "死宅", "", "和奸")
+	PRINTFORML 
+	PRINTFORML 天完全亮了之后、%ANAME(对象)%终于和他一起走出了旅馆
+	PRINTFORMW 温柔的亲吻了和恋恋不舍地揉着自己屁股的他、告诉他连络方式后和他道别了
+ENDIF
+
+RETURN 1

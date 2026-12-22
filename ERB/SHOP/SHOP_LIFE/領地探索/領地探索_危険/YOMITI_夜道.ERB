@@ -1,0 +1,159 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_YOMITI_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_YOMITI_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_YOMITI(对象)
+#DIM 对象
+#DIM 金额
+
+PRINTFORML 探索直到入夜后才结束
+PRINTFORML 走在夜路上的时候在路边开着一个旅馆
+PRINTFORML 好像没有其他客人、店员也只有店主一人
+PRINTFORMW 店主说道离附近的村落还有很远、而且路上一片漆黑
+PRINTFORML 怎么办？
+PRINTL
+CALL ASK_YN("住宿" ,"走夜路")
+IF RESULT == 1
+	PRINTFORML 可疑的旅馆
+	PRINTFORMW %ANAME(对象)%无视了旅馆、决定走夜路回去
+	PRINTFORML 
+	SELECTCASE RAND:3
+		CASE 0
+			PRINTFORMW 无事发生、平安到达了村落
+		CASE 1
+			PRINTFORMW 路上不小心脚滑了一下、受伤了…
+			CALL ADD_COOLTIME(对象, 2)
+		CASE 2
+			PRINTFORMW 遇到了强盗！
+			IF LIMIT(ABL:对象:武斗, 30, 80) > RAND:100
+				PRINTFORML 反击成功
+				PRINTFORMW 逃走的强盗把钱包掉在了地上
+				;MONEY += 2000
+				CALL ADD_MONEY((2000))
+				CALL ICPRINT("获得了<2000>金", "W", カラー_注意)
+			ELSE
+				PRINTFORMW 虽然抵抗了、但还是被打败了……
+				IF IS_MALE(对象)
+					PRINTFORMW 交出钱包后设法逃走了
+					金额 = 2000 + (RAND:200 + 1) * 100
+					SIF 金额 > MONEY
+						金额 = MONEY
+					;MONEY -= 金额
+					CALL ADD_MONEY(-1*(金额))
+					CALL ICPRINT(@"被抢走了<{金额}>金…", "W", カラー_注意)
+				ELSE
+				
+					IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+						PRINTFORML 被打倒在地上的%ANAME(对象)%正要被露出下流笑容的强盗拖进树丛，但幸运地被路过的少女冒险者救了下来
+						PRINTFORMW 道谢后的%ANAME(对象)%正准备离开，却被她以“检查有没有受到侵犯”为由按到了地上
+						PRINTFORML
+						PRINTFORML 在战斗中受伤的%ANAME(对象)%无法抵抗她的力量，只能默默忍受对方的玩弄
+						PRINTFORML 她灵活的手指在%ANAME(对象)%身上肆意爱抚着，被刺激到敏感带的%ANAME(对象)%的身体很快就有了反应
+						PRINTFORMW 一边揉捏着%STR_BODY("胸：爱抚", 对象)%，她又将舌头缠上了%STR_BODY("乳首：欲情", 对象)%，令%ANAME(对象)%的身体在袭来的快感中微微颤抖
+						PRINTFORML %ANAME(对象)%的下面逐渐被分泌的液体打湿，把少女拨弄她%STR_BODY("阴唇：处女确认", 对象)%的指尖弄得黏糊糊的
+						PRINTFORML 少女俯身舔舐起%ANAME(对象)%的蜜穴，晶莹的爱液被慢慢涂满她打开的股间，与少女的舌头间拉出了一条细长的丝线
+						PRINTFORMW 吸满一口%ANAME(对象)%的爱液，少女随即吻上了%ANAME(对象)%的嘴唇，把液体灌入她口中。品尝着自己味道的%ANAME(对象)%，渐渐在恍惚中达到了高潮……
+						CALL FUCK(对象, "欲望, 性技, Ｃ, Ｂ, Ｍ, 接吻, 百合", "接吻丧失",0, @"少女冒险家的\@RAND:2 ? 秘贝 # 嘴唇\@", "", "", "拯救贞操的代价")
+						PRINTFORML
+						PRINTFORMW 心满意足之后，少女抱起浑身无力的%ANAME(对象)%向山下走去
+					ELSE
+						PRINTFORMW 他看着倒在地上的%ANAME(对象)%、露出下流的笑容、把%ANAME(对象)%拖进了附近的灌木丛中
+						PRINTFORML 
+						PRINTFORML 遍体鳞伤的%ANAME(对象)%在被他压在身下激烈的抽插著的同时不停呻吟
+						PRINTFORML 一边被肉棒激烈地顶弄著、一边被用手指和舌头舔舐玩弄著女性的弱点、让%ANAME(对象)%的身体有了反应、开始颤抖
+						PRINTFORMW 为了不被中出而拼命地扭动着身体想要逃走、想要尖叫的时候被他堵住了嘴唇
+						PRINTFORML 一边被强吻一边被肉棒激烈抽插著、明明被强奸了的%ANAME(对象)%的身体却开始发热
+						PRINTFORML 毫不留情的活塞运动让%ANAME(对象)%的身体完全屈服了、淫乱的小穴像在索求般的吸住了肉棒
+						PRINTFORMW 因快感而头脑恍惚的%ANAME(对象)%再也无法抵抗、只能用子宫感受着他的热度……
+						CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, 接吻, 口淫, Ｖ性交, Ａ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精, Ａ处女丧失, 肠内射精", GET_SPERM_ID("流氓"), @"流氓的\@RAND:2 ? 肉棒 # 嘴唇\@", "流氓", "", "败北した末の强奸")
+						PRINTFORML 
+						PRINTFORMW 天亮之时、遍体鳞伤全身沾满白浊的%ANAME(对象)%被留在了灌木丛的深处
+					ENDIF
+				ENDIF
+			ENDIF
+	ENDSELECT
+	RETURN
+ENDIF
+PRINTFORMW 因为走夜路很危险所以决定住一晚
+PRINTFORML 
+SELECTCASE RAND:3
+	CASE 0
+		PRINTFORMW 安稳的睡了一夜
+	CASE 1
+		PRINTFORML 半夜、冷醒之后直接滚到了田地中间
+		PRINTFORML 看来是被狐狸迷惑了…
+		PRINTFORMW 受凉感冒了
+		CALL ADD_COOLTIME(对象, 2)
+	CASE 2
+		PRINTFORMW 旅馆内的饭吃起来也非常美味
+		IF LIMIT(ABL:对象:防卫, 30, 80) > RAND:100
+			PRINTFORMW 但是有些奇怪的味道…里面被下了迷药！
+			PRINTFORML 盘问店主之后、他承认自己是给旅人下药的强盗
+			PRINTFORMW %ANAME(对象)%抓住店主之后反过来抢走了店里的钱、之后把强盗交给了官府
+			;MONEY += 2000
+			CALL ADD_MONEY((2000))
+			CALL ICPRINT("获得了<2000>金", "W", カラー_注意)
+		ELSE
+			PRINTFORMW 但是有些奇怪的味道…里面被下了迷药！
+			IF IS_MALE(对象)
+				PRINTFORMW 察觉到的时候已经太迟了、被店主抢走钱包后直接丢了出去…
+				金额 = 2000 + (RAND:200 + 1) * 100
+				SIF 金额 > MONEY
+					金额 = MONEY
+				;MONEY -= 金额
+				CALL ADD_MONEY(-1*(金额))
+				CALL ICPRINT(@"被抢走了<{金额}>金…", "W", カラー_注意)
+			ELSE
+			
+				IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+					PRINTFORMW 看到%ANAME(对象)%渐渐倒下，一旁的店主露出下流的笑容，试图把她抱进卧室
+					PRINTFORML 但一位穿着铠甲的少女突然从店外闯了进来，把店主打倒在地，用绳子捆在墙边
+					PRINTFORML 似乎是听说这里有家坑人的黑店，所以特地赶来为民除害的样子
+					PRINTFORMW 注意到旁边陷入熟睡的%ANAME(对象)%，少女犹豫了一下，把她抱进了店里的隔间……
+					PRINTFORML
+					PRINTFORML 睡着的%ANAME(对象)%被悄悄脱下衣服，赤裸地躺在少女的面前
+					PRINTFORMW 少女紧张地咽了咽口水，伸出手轻轻爱抚起%ANAME(对象)%的全身
+					PRINTFORML 虽然因为药效而失去意识，但身体的感受却不会被忽略，%ANAME(对象)%的身体很快就因为快感而染上红色
+					PRINTFORMW 揉捏着%ANAME(对象)%%STR_BODY("胸：爱抚", 对象)%，少女的胆子渐渐大了起来，将%STR_BODY("乳首：欲情", 对象)%也纳入了攻击范围
+					PRINTFORML 持续的快乐让%ANAME(对象)%微微颤抖，嘴角无意识间泄露出细微的呻吟
+					PRINTFORML 少女分开%ANAME(对象)%的双腿，向湿润的秘所伸出舌头，%ANAME(对象)%的味道在少女口中扩散开来
+					PRINTFORMW 渐渐加快了口部的动作，少女一并刺激起%STR_BODY("クリ：欲情", 对象)%，熟睡的%ANAME(对象)%像是配合她一样扭动着身子
+					PRINTFORML 随着刺激的不断加强，积攒的快感终于到达了极限，%ANAME(对象)%在睡梦中达到了高潮，喷射的爱液沾满了少女的脸颊
+					PRINTFORMW 对自己的成果感到心满意足，少女吮吸着%ANAME(对象)%的蜜汁，混合了自己的唾液之后，又送回了%ANAME(对象)%的口腔……
+					CALL FUCK(对象, "欲望, Ｃ, Ｂ, Ｍ, 接吻, 百合", "接吻丧失",0, "少女冒险家的嘴唇", "", "", "拯救贞操的代价")
+					PRINTFORML
+					PRINTFORML 第二天早上，在少女怀中醒来的%ANAME(对象)%感到有些不知所措
+					PRINTFORMW 但多亏了少女的搀扶，才勉强拖着迷之疲惫的身体回到了家中
+				ELSE
+					PRINTFORMW 店主看着突然倒下的%ANAME(对象)%、露出下流的笑容、把%ANAME(对象)%带进了卧室
+					PRINTFORML 
+					PRINTFORML 被推倒在床上的%ANAME(对象)%被尽情爱抚全身之后、被毫不留情的侵犯了
+					PRINTFORML 被紧紧地抓住臀部激烈拔插着肉棒、身体不容分说地被当做雌性调教著
+					PRINTFORMW 在迷药的作用下无法做出抵抗、%ANAME(对象)%为了不漏出呻吟只能拼命地把脸埋在枕头之中
+					PRINTFORML 但是那个反应使他愈发兴奋了、%ANAME(对象)%反而迎来了更加激烈地活塞运动
+					PRINTFORML 每次子宫口被肉棒顶到的时候传来的快感都会让%ANAME(对象)%腰部发软、不由得发出娇喘
+					PRINTFORMW 只是被内射一发、理性就完全消失了、之后很快就在和他的交合之中陷入了痴狂……
+					CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, 接吻, 口淫, Ｖ性交, Ａ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精, Ａ处女丧失, 肠内射精", GET_SPERM_ID("强盗店主"), @"强盗店主的\@RAND:2 ? 肉棒 # 嘴唇\@", "强盗店主", "", "药を盛られての强奸")
+					PRINTFORML 
+					PRINTFORML 作为他的性奴隶被玩弄了好几天后、总算是找到机会成功逃走了
+					PRINTFORMW 但是体内已经永远的残留着被他的肉棒插入的感觉了
+				ENDIF
+			ENDIF
+		ENDIF
+ENDSELECT
+
+RETURN 1

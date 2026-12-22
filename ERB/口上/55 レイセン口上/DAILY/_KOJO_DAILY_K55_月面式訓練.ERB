@@ -1,0 +1,58 @@
+﻿@KOJO_DAILY_K55_MOON_STYLE_TRAINING_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K55_MOON_STYLE_TRAINING_RATE(对象)
+#DIM 对象
+RETURN 75
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K55_MOON_STYLE_TRAINING_DECISION(对象)
+#DIM 对象
+#DIM 依姬
+依姬 = NAME_TO_CHARA("依姬")
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0) && CHECK_KOJO_DAILY_HAPPEN(依姬, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K55_MOON_STYLE_TRAINING_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K55_MOON_STYLE_TRAINING(对象)
+#DIM 对象
+#DIM 依姬
+#DIM 上升经验值 = GETNUM(EXP, "武斗经验值"), GETNUM(EXP, "知略经验值"), GETNUM(EXP, "防卫经验值")
+
+依姬 = NAME_TO_CHARA("依姬")
+
+PRINTFORMW %ANAME(依姬)%正在操练%ANAME(对象)%……
+;SHOW_IMAGE ai_k54_e1_1
+CALL SHOW_IMAGE("ai_k54_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「怎么回事呀%ANAME(对象)%！　太松懈了吧！」
+PRINTFORMW 「咿、咿呀、请饶了我～吧！」
+PRINTFORMW 看起来是很厳格的训练
+PRINTFORMW 自己身边也有事在忙、先别管她们吧……
+
+CALL PRINT_ADD_EXP(对象, EXPNAME:(上升经验值:(RAND:VARSIZE("上升经验值"))),RAND:50 + 10, 1)
+CALL TRAIN_AUTO_ABLUP(对象)
+
+RETURN 1
+

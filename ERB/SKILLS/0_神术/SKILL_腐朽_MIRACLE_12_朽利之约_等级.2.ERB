@@ -1,0 +1,218 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_0_MIRACLE_12_EXIST
+RETURN 1
+@SKILL_0_MIRACLE_12_NAME
+RESULTS = 朽利之约
+;レベルは1‑5まで
+@SKILL_0_MIRACLE_12_LEVEL
+RETURN 2
+@SKILL_0_MIRACLE_12_FROMWHO
+;0或不存在=通用 1=暴虐 2=诡术 3=腐朽 4=色欲
+RETURN 3
+@SKILL_0_MIRACLE_12_SELFLEARN(对象)
+;返回自学优先度
+;不允许自学的技能直接返回0或不添加本函数,基础技能的升级版技能也同上
+#DIM 对象
+#DIM 优先度
+#DIM 技能ID = 12
+优先度 = 0
+;信仰等级要求
+CALLFORM SKILL_0_MIRACLE_{技能ID}_LEVEL
+SIF ABL:对象:信仰 < FAITH_LEVEL:RESULT
+	RETURN 0
+;神术等级加成,一般认为越高越强
+优先度 += RESULT * 20
+;已有技能联动
+CALL FIND_GENERAL_SKILL(对象,"威逼利诱")
+SIF RESULT
+	RETURN 0
+;角色属性（歌唱与料理综合考量）
+SIF ABL:对象:歌唱 >= 80
+	优先度 -= 10
+SIF ABL:对象:歌唱 <= 50
+	优先度 += 20
+SIF ABL:对象:料理 >= 80
+	优先度 -= 10
+SIF ABL:对象:料理 <= 50
+	优先度 += 20
+;角色是否主公
+;势力方针/倾向
+IF CFLAG:对象:所属 != 0
+	SELECTCASE COUNTRY_AI_TYPE:(CFLAG:对象:所属)
+		CASE AI_通常
+		CASE AI_好战
+			优先度 -= 10
+		CASE AI_防卫
+		CASE AI_外交
+		CASE AI_内政
+		CASE AI_蛮行
+			优先度 -= 10
+		CASE AI_ホフゴブリン
+	ENDSELECT
+ENDIF
+;角色成长型
+SELECTCASE TALENT:对象:300
+	CASE 0 ;万能 武防知政
+		优先度 -= 30
+	CASE 1 ;知将 武防知
+		优先度 -= 30
+	CASE 2 ;学士 政治 知略
+		优先度 -= 50
+	CASE 3 ;两道 武防政
+		优先度 -= 30
+	CASE 4 ; 武官 武防
+		优先度 -= 50
+	CASE 5 ;军师 知略
+		优先度 -= 50
+	CASE 6 ;文官 政治
+		优先度 -= 50
+	CASE 7 ;芸能 歌唱
+		优先度 += 30
+	CASE 8 ;料理
+		优先度 += 30
+	CASE 9 ;天才
+		优先度 += 10
+ENDSELECT
+RETURN MAX(优先度,0)
+;对象选择
+@SKILL_0_MIRACLE_12_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+#DIM 加和
+#DIM 角色
+RETURN 1
+;发动判定
+@SKILL_0_MIRACLE_12_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+;无法主动发动,占领城市胜利事件触发
+RETURN 0
+;效果をここに记述
+@SKILL_0_MIRACLE_12_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 0
+@SKILL_0_MIRACLE_12_REALINVOKE(发动者,对象势力,对象部队=-1)
+#DIM 发动者
+#DIM 对象势力
+#DIM 对象部队
+#DIM 发动势力
+#DIM 人数
+#DIM 编号
+#DIM 候补, MAX_UNIT_COMMANDER
+#DIM pick_target
+#DIM 对象
+#DIM 雇用额
+#DIM FIRST_LINE
+
+发动势力 = CFLAG:发动者:1
+SIF 发动势力 == 0
+	RETURN 1
+
+;【移除】原战斗双方场上将领判断，占领城市无战斗战场
+;收集现有在野士官
+人数 = 0
+FOR 编号, 0, CHARANUM-1
+	SIF CFLAG:编号:特殊状态 != 特殊状态_放浪
+		CONTINUE
+	SIF 人数 >= MAX_UNIT_COMMANDER
+		BREAK
+	候补:人数 = 编号
+	人数 ++
+NEXT
+IF 人数 < 1
+	RETURN 1
+ENDIF
+;随机抽取一名在野武将
+pick_target = 候补:(RAND:人数)
+对象 = pick_target
+PRINTFORMW 身为在野武将的%ANAME(对象)%提出想要会面……
+;特殊なパターン。ただで雇うことができる（免费分支不受加价）
+IF TALENT:对象:亲爱 || TALENT:对象:隶属 || TALENT:对象:所有者
+	PRINTFORML 因为现在是自由的放浪之身、请求道、务必让其陪在%ANAME(发动者)%身边
+	PRINTFORML 从其他势力来这里要求成为士官是难得的事情……
+	PRINTFORML
+	CALL ASK_YN("接受", "拒绝")
+	IF RESULT == 0
+		PRINTFORML 没有拒绝的道理
+		PRINTFORMW 聘用%ANAME(对象)%成为士官……
+		CALL COLOR_PRINTW(@"%ANAME(对象)%成为了同伴", カラー_注意)
+		CALL CHANGE_COUNTRY(对象,发动势力)
+	ELSE
+		PRINTFORML 不可能答应
+		PRINTFORML 断然拒绝了……
+	ENDIF
+	RETURN 1
+ENDIF
+;朽利之约：基础金额 *1.2，增加20%花费
+雇用额 = SCOUT_CALC_PRICE_BASIS(对象) * 2 / 3 * 120 / 100
+;恋慕・奴隶折扣
+SIF IS_LOVER(对象) || IS_SLAVE(对象)
+	雇用额 /= 2
+CALL ICPRINT(@"现在是自由的放浪之身、提出可以用<{雇用额}>金雇用自己", "L", カラー_注意)
+SIF IS_FALLEN(对象)
+	PRINTFORML 对方因为有%ANAME(发动者)%在、所以提出的金额相当的少
+PRINTFORML 从那自信满满的话来看、实力肯定不错……
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP
+CALL SHOW_SIMPLE_INFO(对象)
+PRINTL
+CALL ASK_MULTI_JUDGE(@"花{雇用额}金雇用 现在:{MONEY}", MONEY >= 雇用额, "放弃", 1, "显示能力", 2)
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 战力再多也不会嫌少
+		PRINTFORMW 聘用%ANAME(对象)%成为士官……
+		CALL COLOR_PRINTW(@"%ANAME(对象)%成为了同伴", カラー_注意)
+		CALL CHANGE_COUNTRY(对象,发动势力)
+		CALL ADD_MONEY(-1*(雇用额))
+	CASE 1
+		PRINTFORML 现在不需要
+		PRINTFORML 决定拒绝……
+	CASE 2
+		CALL SHOW_INFO_WITH_UI(对象, 0)
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+ENDSELECT
+RETURN 1
+
+@SKILL_0_MIRACLE_12_EXPLANATION
+RESULTS = 占领城市胜利时发动；可花费资金雇用流浪士官；若无在野角色则不生效。
+@SKILL_0_MIRACLE_12_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1000

@@ -1,0 +1,261 @@
+﻿@EVENT_DAILY_BANDIT_REQUEST_TAG()
+	LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_NTR
+	SETBIT LOCAL,EVENT_TAG_强奸
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_BANDIT_REQUEST_RATE()
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_BANDIT_REQUEST_DECISION()
+#DIM 野盗
+野盗 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_野盗))
+SIF 野盗 == -1
+	RETURN 0
+SIF CFLAG:MASTER:所属 == 野盗
+	RETURN 0
+RETURN DAY >= 15
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_BANDIT_REQUEST_GENRE()
+RETURN デイリー_ジャンル_特殊势力
+
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_BANDIT_REQUEST_SETTARGET()
+FOR LOCAL, 0, CHARANUM
+	IF CFLAG:(LOCAL):所属 == CFLAG:MASTER:所属 && !CFLAG:(LOCAL):捕虏先 && !IS_ANIMAL(LOCAL) && IS_FEMALE(LOCAL) && LOCAL != GET_COUNTRY_BOSS(CFLAG:MASTER:所属) && LOCAL != MASTER
+		DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+		DAILY_TARGET_NUM ++
+	ENDIF
+NEXT
+SIF DAILY_TARGET_NUM < 1
+	RETURN 0
+RETURN 1
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_BANDIT_REQUEST()
+#DIM 野盗
+#DIM 对象
+
+野盗 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_野盗))
+
+IF DAILY_TARGET_NUM == 0
+	对象 = 0
+ELSE
+	对象 = DAILY_TARGET:(RAND:DAILY_TARGET_NUM)
+ENDIF
+SELECTCASE CHECK_COUNTRY_RELATION_F(CFLAG:MASTER:所属, 野盗 != -1 ? 野盗 # 0)
+	;同盟中だと问答无用で性奴隶を连れて行かれる、对象がいなければ村娘を连れて行かれる
+	CASE 3
+		PRINTFORMW 好像来了个土匪团的使者
+		;TranslatedMark 野盗の使いがやって来たらしい
+		PRINTFORMW 虽说对方是同盟，但老实说我不想和他扯上关系
+		;TranslatedMark 同盟の相手とはいえ正直あまり关わりになりたくないが
+		PRINTFORMW 得罪他们的话，不知道会有什么损失
+		;TranslatedMark 机嫌を损ねられてはどんな被害があるかわからない
+		PRINTFORMW %ANAME(MASTER)%苦涩而沉重地起身
+		;TranslatedMark %ANAME(MASTER)%は渋々重い腰を上げた
+		PRINTFORML
+		IF 对象 == 0
+			PRINTFORMW 男使者要求把我们的领民交出来给他们当性奴隶
+			;TranslatedMark 使いの男は性奴隶として领民を差し出すように要求してきた
+			PRINTFORMW 现在不能得罪他们
+			;TranslatedMark 今、彼らの机嫌を损ねるわけにはいかない
+			PRINTFORMW 在痛苦的决断下，%ANAME(对象)%从附近的村子里带了几个少女来，交给了土匪
+			;TranslatedMark 苦渋の决断で%ANAME(对象)%は近くの村から娘を何人か连れて来て野盗へ差し出した
+			PRINTFORMW 男使者露出了下流的笑容，带着抵抗的少女们离开了
+			;TranslatedMark 使いの男は下卑た笑みを浮かべ抵抗する娘たちを连れて行った
+			FOR LOCAL, 1, MAX_COUNTRY
+				SIF IS_COUNTRY(LOCAL)
+					CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:MASTER:所属, -300,300)
+					CALL SET_FAVOR(LOCAL, CFLAG:MASTER:所属, -4000)
+			NEXT
+			CALL CHANGE_RELATION_C_TO_C(野盗, CFLAG:MASTER:所属, 300, -300)
+			CALL SET_FAVOR(野盗, CFLAG:MASTER:所属, 4000)
+			CALL COLOR_PRINT("这件事在民众中广泛传播，其他国家对我国的评价大幅下降了", カラー_警告)
+			;TranslatedMark "この事は当然民众に広がり、他国の评判が大きく下がった", カラー_警告
+			PRINTFORMW
+		ELSE
+			PRINTFORMW 男使者要求把%ANAME(对象)%交出来给他们当性奴隶
+			;TranslatedMark 使いの男は性奴隶として%ANAME(对象)%を差し出すように要求してきた
+			PRINTFORMW 多么戏谑的要求！
+			;TranslatedMark なんとふざけた要求か！
+			PRINTFORMW 但是…不能在这里得罪他们
+			;TranslatedMark しかし…ここで连中の机嫌を损ねるわけにはいかない
+			PRINTFORMW 苦涩地决定送出%ANAME(对象)%
+			;TranslatedMark 苦渋の决断で%ANAME(对象)%を送り出すことにした
+			PRINTFORMW 男使者露出下流的笑容，玩弄着%ANAME(对象)%的身体，带她离开了
+			;TranslatedMark 使いの男は下卑た笑みを浮かべ%ANAME(对象)%の身体を弄りながら彼女を连れて行った
+			CALL CAPTURE(对象, 野盗)
+			CALL COLOR_PRINT(@"%ANAME(对象)%被强盗作为性奴隶带走了", カラー_警告)
+			;TranslatedMark @"%ANAME(对象)%は野盗の性奴隶として连れていかれました", カラー_警告
+			PRINTFORMW
+		ENDIF
+	CASEELSE
+		PRINTFORMW 好像来了个土匪团的使者
+		;TranslatedMark 野盗の使いがやって来たらしい
+		PRINTFORMW 说实话，不太想和他们扯上关系
+		;TranslatedMark 正直あまり关わりになりたくない相手だが
+		PRINTFORMW 得罪他们的话，不知道会有什么损失
+		;TranslatedMark 机嫌を损ねられてはどんな被害があるかわからない
+		PRINTFORMW %ANAME(MASTER)%苦涩而沉重地起身
+		;TranslatedMark %ANAME(MASTER)%は渋々重い腰を上げた
+		PRINTFORML
+		IF 对象 == 0
+			PRINTFORMW 男使者要求把我们的领民交出来给他们当性奴隶
+			;TranslatedMark 使いの男は性奴隶として领民を差し出すように要求してきた
+			PRINTFORMW 现在不能得罪他们
+			;TranslatedMark 今、彼らの机嫌を损ねるわけにはいかない
+			PRINTFORMW 在痛苦的决断下，%ANAME(对象)%从附近的村子里带了几个少女来，交给了土匪
+			;TranslatedMark 苦渋の决断で%ANAME(对象)%は近くの村から娘を何人か连れて来て野盗へ差し出した
+			PRINTFORMW 男使者露出了下流的笑容，带着抵抗的少女们离开了
+			;TranslatedMark 使いの男は下卑た笑みを浮かべ抵抗する娘たちを连れて行った
+			FOR LOCAL, 1, MAX_COUNTRY
+				SIF IS_COUNTRY(LOCAL)
+					CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:MASTER:所属, -300,300)
+					CALL SET_FAVOR(LOCAL, CFLAG:MASTER:所属, -4000)
+			NEXT
+			CALL CHANGE_RELATION_C_TO_C(野盗, CFLAG:MASTER:所属, 300,-300)
+			CALL SET_FAVOR(野盗, CFLAG:MASTER:所属, 4000)
+			CALL COLOR_PRINT("这件事在民众中广泛传播，其他国家对我国的评价大幅下降了", カラー_警告)
+			;TranslatedMark "この事は当然民众に広がり、他国の评判が大きく下がった", カラー_警告
+			PRINTFORMW
+		ELSE
+			PRINTFORMW 男使者要求把%ANAME(对象)%交出来给他们当性奴隶
+			;TranslatedMark 使いの男は性奴隶として%ANAME(对象)%を差し出すように要求してきた
+			PRINTFORMW 多么戏谑的要求！
+			;TranslatedMark なんとふざけた要求か！
+			PRINTFORMW 但是…现在和这些家伙摆架子不是上策
+			;TranslatedMark しかし…今こいつらと事を构えるのは得策ではない
+			PRINTFORMW 怎么办？
+			;TranslatedMark どうしよう？
+			CALL ASK_MULTI_JUDGE(@"交出%ANAME(对象)%", 1,"交出村娘来代替", 1,"用金钱代替", 1,"用侍奉来代替", IS_FEMALE(MASTER))
+			IF RESULT == 0
+				PRINTFORMW 不能在这里得罪他们
+				;TranslatedMark ここで连中の机嫌を损ねるわけにはいかない
+				PRINTFORMW 苦涩地决定送出%ANAME(对象)%
+				;TranslatedMark 苦渋の决断で%ANAME(对象)%を送り出すことにした
+				PRINTFORMW 男使者露出下流的笑容，玩弄着%ANAME(对象)%的身体，带她离开了
+				;TranslatedMark 使いの男は下卑た笑みを浮かべ%ANAME(对象)%の身体を弄りながら彼女を连れて行った
+				CALL CAPTURE(对象, 野盗)
+				CALL COLOR_PRINT(@"%ANAME(对象)%被强盗作为性奴隶带走了", カラー_警告)
+				;TranslatedMark @"%ANAME(对象)%は野盗の性奴隶として连れていかれました", カラー_警告
+				PRINTFORMW
+			ELSEIF RESULT == 1
+				PRINTFORMW 不能把%ANAME(对象)%交给他们
+				;TranslatedMark %ANAME(对象)%を差し出すことなどできるわけがない
+				PRINTFORMW 但是也不能在这里得罪他们
+				;TranslatedMark しかしここで连中の机嫌を损ねるわけにはいかない
+				PRINTFORMW 你低下头请求他允许你用其他人代替%ANAME(MASTER)%
+				;TranslatedMark %ANAME(MASTER)%は代わりの者を差し出すから许してほしいと头を下げた
+				PRINTFORMW 男使者一开始露出一副很不悦的表情，但在你低头恳求他之后，就同意了用金钱来替代
+				;TranslatedMark 使いの男は最初は渋い颜をしていたものの、拝み倒すと代わりを认めてくれた
+				PRINTFORMW 从附近的村子里带几个少女交给了土匪
+				;TranslatedMark 近くの村から娘を何人か连れて来て野盗へ差し出した
+				PRINTFORMW 男使者露出了下流的笑容，带着抵抗的少女们离开了
+				;TranslatedMark 使いの男は下卑た笑みを浮かべ抵抗する娘たちを连れて行った
+				FOR LOCAL, 1, MAX_COUNTRY
+					SIF IS_COUNTRY(LOCAL)
+						CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:MASTER:所属, -300,300)
+						CALL SET_FAVOR(LOCAL, CFLAG:MASTER:所属, -4000)
+				NEXT
+				CALL CHANGE_RELATION_C_TO_C(野盗, CFLAG:MASTER:所属, 300,-300)
+				CALL SET_FAVOR(野盗, CFLAG:MASTER:所属, 4000)
+				CALL COLOR_PRINT("这件事在民众中广泛传播，其他国家对我国的评价大幅下降了", カラー_警告)
+				;TranslatedMark "この事は当然民众に広がり、他国の评判が大きく下がった", カラー_警告
+				PRINTFORMW
+			ELSEIF RESULT == 2
+				PRINTFORMW 不能把%ANAME(对象)%交给他们
+				;TranslatedMark %ANAME(对象)%を差し出すことなどできるわけがない
+				PRINTFORMW 但是也不能在这里得罪他们
+				;TranslatedMark しかしここで连中の机嫌を损ねるわけにはいかない
+				PRINTFORMW 你低下头请求他允许你用金钱代替%ANAME(MASTER)%
+				;TranslatedMark %ANAME(MASTER)%は代わりにお金を渡すから许してほしいと头を下げた
+				PRINTFORMW 男使者一开始露出一副很不悦的表情，但在你低头恳求他之后，就同意了用金钱来替代
+				;TranslatedMark 使いの男は最初は渋い颜をしていたものの、拝み倒すと代わりを认めてくれた
+				LOCAL:1 = 10000 + (3000 * (DAY / 10))
+				IF MONEY < LOCAL:1
+					PRINTFORMW 但是，%ANAME(MASTER)%的钱无法达到他要求的金额
+					;TranslatedMark しかし男の要求した金额は自国にはなかった
+					PRINTFORMW 那个男人再次要求%ANAME(对象)%，%ANAME(MASTER)%不得不接受
+					;TranslatedMark 男は再度%ANAME(对象)%を要求し、%ANAME(MASTER)%はそれを吞まざるを得なかった
+					PRINTFORMW 男使者露出下流的笑容，玩弄着%ANAME(对象)%的身体，带她离开了
+					;TranslatedMark 使いの男は下卑た笑みを浮かべ%ANAME(对象)%の身体を弄りながら彼女を连れて行った
+					CALL CAPTURE(对象, 野盗)
+					CALL COLOR_PRINT(@"%ANAME(对象)%被强盗作为性奴隶带走了", カラー_警告)
+					;TranslatedMark @"%ANAME(对象)%は野盗の性奴隶として连れていかれました", カラー_警告
+					PRINTFORMW
+				ELSE
+					PRINTFORMW 男人要求你付{LOCAL:1}
+					;TranslatedMark 男の要求した金额は{LOCAL:1}だ
+					PRINTFORMW 虽然很贵，但是作为替代%ANAME(对象)%的话也是没办法的事情
+					;TranslatedMark 安くはないが%ANAME(对象)%の代わりなら仕方がない
+					PRINTFORMW 那个男使者露出了下流的笑容，带着你交出去的钱回去了
+					;TranslatedMark 使いの男は下卑た笑みを浮かべ差し出された金を持って归って行った
+					;MONEY -= LOCAL:1
+					CALL ADD_MONEY(-1*(LOCAL:1))
+					CALL COLOR_PRINT(@"支付了{LOCAL:1}金", カラー_警告)
+					;TranslatedMark @"金{LOCAL:1}を支払った", カラー_警告
+					PRINTFORMW
+				ENDIF
+			ELSE
+				PRINTFORMW 希望能允许我代替她
+				;TranslatedMark 代わりに自分が奉仕をするから许してほしい
+				PRINTFORMW %ANAME(MASTER)%这样说了之后，男使者皱起眉头认真地盯着你
+				;TranslatedMark %ANAME(MASTER)%がそう告げると使いの男は眉をしかめマジマジと见つめてきた
+				PRINTFORMW 然后马上笑着说那也不错，把%ANAME(MASTER)%抱过来玩弄着她的身体
+				;TranslatedMark しかし直ぐにそれもいいなと笑い、%ANAME(MASTER)%を抱き寄せて身体を弄ってきた
+				PRINTFORMW %ANAME(MASTER)%被男人舔着脸，脸上满是厌恶和羞耻的表情，用颤抖的声音请求他至少到寝室里再做
+				;TranslatedMark %ANAME(MASTER)%は男に颜を舐め回され嫌恶感で颜を染めながら、せめて寝室で震える声でつぶやく
+				PRINTFORMW 男子嘿嘿嘿地笑着，一边玩弄着%ANAME(MASTER)%的身体，一边把她带进了卧室
+				;TranslatedMark 男はヘッヘッヘと笑い、%ANAME(MASTER)%の身体を弄りながら彼女を寝室へと连れ込んだ
+				PRINTFORML
+				PRINTFORMW 马上从卧室里传出来男女交配的声音
+				;TranslatedMark すぐに寝室から男女の交わる音が漏れ出してきた
+				PRINTFORMW %ANAME(MASTER)%深深地含着男人的阴茎，热情地摇动着腰
+				;TranslatedMark %ANAME(MASTER)%は男のペニスを深々と咥えこみ、热心に腰を振っている
+				PRINTFORMW 男人巧妙的爱抚使她露出了荡漾的表情，让她忘记了被抱前的厌恶感，扭动着身子
+				;TranslatedMark 男の巧みな爱抚でその表情はすっかり荡けており、抱かれる前の嫌恶感も忘れて身をくねらせる
+				PRINTFORMW 当阴茎不停摩擦着阴道内壁的时候，她忍不住发出了甜蜜的声音
+				;TranslatedMark ペニスでゴリゴリと膣壁を抉られると彼女はたまらないといった甘い声を漏らす
+				PRINTFORMW %ANAME(MASTER)%渐渐忘记了自己是为%ANAME(对象)%而牺牲的初心，沉迷于性交之中
+				;TranslatedMark %ANAME(MASTER)%は次第に%ANAME(对象)%の为という建前を忘れて本气でセックスに梦中になっていた
+				CALL FUCK_RAPE(MASTER, GET_SPERM_ID("野盗"), @"野盗の\@RAND:2 ? 阴茎 # 唇\@", @"野盗")
+				PRINTFORML
+				IF ABL:MASTER:性交 + ABL:MASTER:欲望 + ABL:MASTER:性技 + ABL:MASTER:奉仕 + ABL:MASTER:Ｖ感 >= 15
+					PRINTFORMW 在侵犯了%ANAME(MASTER)%很多次之后，男人满足地回去了
+					;TranslatedMark %ANAME(MASTER)%を散々犯しつくした后、男は满足して归って行った
+				ELSE
+					PRINTFORMW 侵犯了%ANAME(MASTER)%很多次之后的男人仍旧不满足，于是把%ANAME(对象)%带走了
+					;TranslatedMark %ANAME(MASTER)%を散々犯しつくした男は满足せず、结局%ANAME(对象)%を连れて行ってしまった
+					CALL CAPTURE(对象, 野盗)
+					CALL COLOR_PRINT(@"%ANAME(对象)%被强盗作为性奴隶带走了", カラー_警告)
+					;TranslatedMark @"%ANAME(对象)%は野盗の性奴隶として连れていかれました", カラー_警告
+					PRINTFORMW
+				ENDIF
+			ENDIF
+		ENDIF
+ENDSELECT
+RETURN 1

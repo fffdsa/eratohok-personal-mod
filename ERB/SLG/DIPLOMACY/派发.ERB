@@ -1,0 +1,41 @@
+﻿;================================================
+;外交行为派发
+;UI / AI 只调这里，不碰具体行为
+;================================================
+
+;-------------------------------------------------
+;执行一个外交行为
+;ENG = 行为英文名  我方 / 对方 = 势力号
+;返回 0 失败 / 1 成功；失败时由 _EXECUTE 自己打印原因
+;-------------------------------------------------
+@DIPLO_DISPATCH(ENG, 我方, 对方)
+#DIMS ENG
+#DIM 我方
+#DIM 对方
+#DIM 行为号
+#DIM 结果
+
+CALL DIPLO_BUILD_POOL
+
+CALL DIPLO_FIND(ENG)
+行为号 = RESULT
+IF 行为号 < 0
+	PRINTFORML 外交行为未登记: %ENG%
+	RETURN 0
+ENDIF
+
+TRYCCALLFORM DIPLO_%ENG%_CONDITION(我方, 对方)
+CATCH
+	RETURN 0
+ENDCATCH
+IF RESULT == 0
+	RETURN 0
+ENDIF
+
+TRYCCALLFORM DIPLO_%ENG%_EXECUTE(我方, 对方)
+CATCH
+	RETURN 0
+ENDCATCH
+结果 = RESULT
+
+RETURN 结果

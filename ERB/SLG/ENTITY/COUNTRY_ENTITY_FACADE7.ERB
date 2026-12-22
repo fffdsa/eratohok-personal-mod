@@ -1,0 +1,273 @@
+﻿;================================================
+;七表门面（E-ENT-02 / D-13）
+;只做门面：不声明物理数组、不搬 96 个散数组，内部直接映射现有存储。
+;硬要求：
+;  1. 通道/列一律用常量（见 COUNTRY_ENTITY_FACADE7.ERH），禁止裸数字
+;  2. 越界：读返回 0 / 写静默 RETURN；门面不打印任何文案
+;  3. 不新增 SAVEDATA；无存储的（素质/代号）只读返回 0 并留 TODO E-ENT-05
+;================================================
+
+;-------------------------------------------------
+;势力_外交(甲, 乙, 通道)：甲 对 乙 的有向值
+;-------------------------------------------------
+@势力_外交(甲, 乙, 通道)
+#FUNCTION
+#DIM 甲
+#DIM 乙
+#DIM 通道
+
+IF !INRANGE(甲, 0, MAX_COUNTRY - 1) || !INRANGE(乙, 0, MAX_COUNTRY - 1)
+	RETURNF 0
+ENDIF
+SELECTCASE 通道
+	CASE 势力_外交_好感
+		RETURNF COUNTRY_FAVOR:(甲):(乙)
+	CASE 势力_外交_敌对
+		RETURNF COUNTRY_HOSTILITY:(甲):(乙)
+	CASE 势力_外交_战争
+		RETURNF COUNTRY_WAR:(甲):(乙)
+	CASE 势力_外交_停战
+		RETURNF COUNTRY_TRUCE:(甲):(乙)
+	CASE 势力_外交_和平
+		RETURNF COUNTRY_PEACE:(甲):(乙)
+	CASE 势力_外交_通行
+		RETURNF COUNTRY_PASSAGE:(甲):(乙)
+ENDSELECT
+RETURNF 0
+
+;-------------------------------------------------
+;势力_外交_加：好感/敌对走既有 SET_FAVOR / SET_HOSTILITY（钳制口径不变），
+;其余通道是状态型，直接累加
+;-------------------------------------------------
+@势力_外交_加(甲, 乙, 通道, 增量)
+#DIM 甲
+#DIM 乙
+#DIM 通道
+#DIM 增量
+
+IF !INRANGE(甲, 0, MAX_COUNTRY - 1) || !INRANGE(乙, 0, MAX_COUNTRY - 1)
+	RETURN
+ENDIF
+SELECTCASE 通道
+	CASE 势力_外交_好感
+		CALL SET_FAVOR(甲, 乙, 增量)
+	CASE 势力_外交_敌对
+		CALL SET_HOSTILITY(甲, 乙, 增量)
+	CASE 势力_外交_战争
+		COUNTRY_WAR:(甲):(乙) += 增量
+	CASE 势力_外交_停战
+		COUNTRY_TRUCE:(甲):(乙) += 增量
+	CASE 势力_外交_和平
+		COUNTRY_PEACE:(甲):(乙) += 增量
+	CASE 势力_外交_通行
+		COUNTRY_PASSAGE:(甲):(乙) += 增量
+ENDSELECT
+RETURN
+
+;-------------------------------------------------
+;势力_外交_设：直接赋值（不钳制，调用方负责给合法值）
+;-------------------------------------------------
+@势力_外交_设(甲, 乙, 通道, 值)
+#DIM 甲
+#DIM 乙
+#DIM 通道
+#DIM 值
+
+IF !INRANGE(甲, 0, MAX_COUNTRY - 1) || !INRANGE(乙, 0, MAX_COUNTRY - 1)
+	RETURN
+ENDIF
+SELECTCASE 通道
+	CASE 势力_外交_好感
+		COUNTRY_FAVOR:(甲):(乙) = 值
+	CASE 势力_外交_敌对
+		COUNTRY_HOSTILITY:(甲):(乙) = 值
+	CASE 势力_外交_战争
+		COUNTRY_WAR:(甲):(乙) = 值
+	CASE 势力_外交_停战
+		COUNTRY_TRUCE:(甲):(乙) = 值
+	CASE 势力_外交_和平
+		COUNTRY_PEACE:(甲):(乙) = 值
+	CASE 势力_外交_通行
+		COUNTRY_PASSAGE:(甲):(乙) = 值
+ENDSELECT
+RETURN
+
+;-------------------------------------------------
+;势力_效果(势力, 格, 列)：映射 当前效果_* 六表
+;-------------------------------------------------
+@势力_效果(势力, 格, 列)
+#FUNCTION
+#DIM 势力
+#DIM 格
+#DIM 列
+
+IF !INRANGE(势力, 0, MAX_COUNTRY - 1) || !INRANGE(格, 0, 当前效果_格数 - 1)
+	RETURNF 0
+ENDIF
+SELECTCASE 列
+	CASE 势力_效果_键
+		RETURNF 当前效果_键:(势力):(格)
+	CASE 势力_效果_值
+		RETURNF 当前效果_值:(势力):(格)
+	CASE 势力_效果_剩余
+		RETURNF 当前效果_剩余回合:(势力):(格)
+	CASE 势力_效果_层数
+		RETURNF 当前效果_层数:(势力):(格)
+	CASE 势力_效果_批次
+		RETURNF 当前效果_批次:(势力):(格)
+	CASE 势力_效果_集
+		RETURNF 当前效果_集:(势力):(格)
+ENDSELECT
+RETURNF 0
+
+;-------------------------------------------------
+;势力_效果_设：写列。改键/值/剩余/层数/集都置脏合并缓存
+;-------------------------------------------------
+@势力_效果_设(势力, 格, 列, 值)
+#DIM 势力
+#DIM 格
+#DIM 列
+#DIM 值
+#DIM 旧键
+
+IF !INRANGE(势力, 0, MAX_COUNTRY - 1) || !INRANGE(格, 0, 当前效果_格数 - 1)
+	RETURN
+ENDIF
+旧键 = 当前效果_键:(势力):(格)
+SELECTCASE 列
+	CASE 势力_效果_键
+		当前效果_键:(势力):(格) = 值
+	CASE 势力_效果_值
+		当前效果_值:(势力):(格) = 值
+	CASE 势力_效果_剩余
+		当前效果_剩余回合:(势力):(格) = 值
+	CASE 势力_效果_层数
+		当前效果_层数:(势力):(格) = 值
+	CASE 势力_效果_批次
+		当前效果_批次:(势力):(格) = 值
+	CASE 势力_效果_集
+		当前效果_集:(势力):(格) = 值
+ENDSELECT
+;合并缓存按「键」缓存：旧键与新键各置脏一次（改值/剩余/层数时两者相同）
+SIF 旧键 > 0
+	合并缓存_脏:(势力):(旧键) = 1
+SIF 当前效果_键:(势力):(格) > 0 && 当前效果_键:(势力):(格) != 旧键
+	合并缓存_脏:(势力):(当前效果_键:(势力):(格)) = 1
+RETURN
+
+;-------------------------------------------------
+;势力_自身(势力, 字段) / _设：映射现有标量数组
+;-------------------------------------------------
+@势力_自身(势力, 字段)
+#FUNCTION
+#DIM 势力
+#DIM 字段
+
+IF !INRANGE(势力, 0, MAX_COUNTRY - 1)
+	RETURNF 0
+ENDIF
+SELECTCASE 字段
+	CASE 势力_自身_侵略度
+		RETURNF COUNTRY_AGGRESSION:(势力)
+	CASE 势力_自身_威望
+		RETURNF COUNTRY_PRESTIGE:(势力)
+	CASE 势力_自身_兵力
+		RETURNF COUNTRY_SOLDIER:(势力)
+	CASE 势力_自身_国库
+		RETURNF MONEY:(势力)
+ENDSELECT
+RETURNF 0
+
+@势力_自身_设(势力, 字段, 值)
+#DIM 势力
+#DIM 字段
+#DIM 值
+
+IF !INRANGE(势力, 0, MAX_COUNTRY - 1)
+	RETURN
+ENDIF
+SELECTCASE 字段
+	CASE 势力_自身_侵略度
+		COUNTRY_AGGRESSION:(势力) = 值
+	CASE 势力_自身_威望
+		COUNTRY_PRESTIGE:(势力) = 值
+	CASE 势力_自身_兵力
+		COUNTRY_SOLDIER:(势力) = 值
+	CASE 势力_自身_国库
+		MONEY:(势力) = 值
+ENDSELECT
+RETURN
+
+;-------------------------------------------------
+;势力_总表(字段)：全局表
+;16..22 = 七类特殊势力是否已出现，值取自 SP_COUNTRY_APPEARED(1..7)
+;-------------------------------------------------
+@势力_总表(字段)
+#FUNCTION
+#DIM 字段
+
+IF 字段 >= 势力_总表_特殊势力出现 && 字段 <= 势力_总表_特殊势力出现 + 6
+	RETURNF SP_COUNTRY_APPEARED:(字段 - 势力_总表_特殊势力出现 + 1)
+ENDIF
+RETURNF 0
+
+;-------------------------------------------------
+;势力_名 / 势力_名源 / 势力_代号（E-ENT-06）
+;名源 0 = 领袖名（默认），1 = 势力名；势力_名 已按名源分支取显示名
+;-------------------------------------------------
+@势力_名(势力)
+#FUNCTIONS
+#DIM 势力
+
+IF !INRANGE(势力, 0, MAX_COUNTRY - 1)
+	RETURNF ""
+ENDIF
+RETURNF COUNTRY_GET_NAME(势力)
+
+@势力_名源(势力)
+#FUNCTION
+#DIM 势力
+
+IF !INRANGE(势力, 0, MAX_COUNTRY - 1)
+	RETURNF 势力实体名源_领袖名
+ENDIF
+RETURNF 势力_名源:(势力)
+
+@势力_名源_设(势力, 名源)
+#DIM 势力
+#DIM 名源
+
+IF !INRANGE(势力, 0, MAX_COUNTRY - 1) || !INRANGE(名源, 势力实体名源_领袖名, 势力实体名源_势力名)
+	RETURN
+ENDIF
+势力_名源:(势力) = 名源
+RETURN
+
+@势力_代号(势力)
+#FUNCTIONS
+#DIM 势力
+
+IF !INRANGE(势力, 0, MAX_COUNTRY - 1)
+	RETURNF ""
+ENDIF
+SIF 势力_代号:(势力) != ""
+	RETURNF 势力_代号:(势力)
+;默认 dNN：势力编号按两位补零（0..9 → d00..d09）
+RETURNF "d" + TOSTR(势力 / 10) + TOSTR(势力 % 10)
+
+;-------------------------------------------------
+;势力_素质：无存储，只读返回 0
+;-------------------------------------------------
+@势力_素质(势力, 序号)
+#FUNCTION
+#DIM 势力
+#DIM 序号
+; TODO E-ENT-05：素质存储尚未落地，门面先固定返回 0
+RETURNF 0
+
+@势力_素质_设(势力, 序号, 值)
+#DIM 势力
+#DIM 序号
+#DIM 值
+; TODO E-ENT-05：同上，落存储前静默丢弃
+RETURN

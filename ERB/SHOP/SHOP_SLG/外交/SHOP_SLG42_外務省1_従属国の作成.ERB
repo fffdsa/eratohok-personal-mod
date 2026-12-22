@@ -1,0 +1,319 @@
+﻿;-------------------------------------------------
+;植民地を作成する
+;-------------------------------------------------
+
+@Colonial_Office_MAKE_colony
+#DIM 植民地君主予定
+#DIM 边境伯变数
+#DIM 都市
+#DIM 都市所持势力
+#DIM 新植民地
+
+;从属国は植民地作成不可
+IF VASSAL_TYPE:(CFLAG:MASTER:所属) > 0
+	PRINTFORML 从属国不能建立殖民地
+	;TranslatedMark 从属国は植民地を作成できません
+	PRINTFORMW 返回到殖民地管理画面
+	;TranslatedMark 植民地管理画面に戻ります
+	RETURN 0
+ENDIF
+
+;势力に空きがなければ不可
+IF GET_NEW_COUNTRY() == -1
+	PRINTFORML 势力到达极限，不能再扩张了
+	;TranslatedMark これ以上势力を增やせません
+	PRINTFORMW 返回到殖民地管理画面
+	;TranslatedMark 植民地管理画面に戻ります
+	RETURN 0
+ENDIF
+
+;植民地の君主となる自国士官の选择
+PRINTFORML 选择你想成为殖民地君主的本国士官
+;TranslatedMark 植民地の君主にしたい自国士官を选择してください
+CALL SINGLE_DRAWLINE
+CALL SELECT_CHARA_LIST_ONLY_LOGIC_SLG("MAKE_colony", "MAKE_colony")
+植民地君主予定 = RESULT
+IF RESULT == -1
+	PRINTFORMW 返回到殖民地管理画面
+	;TranslatedMark 植民地管理画面に戻ります
+	REDRAW 1
+	RETURN 0
+ENDIF
+
+FOR 边境伯变数, 0, MAX_COUNTRY
+	IF GET_COUNTRY_BOSS(边境伯变数) == 植民地君主予定
+		;ある势力の君主が植民地君主予定である(=植民地君主予定が边境伯である)とき作成不可
+		PRINTFORML 保护国不能建立殖民地
+		;TranslatedMark 保护国を植民することはできません
+		PRINTFORMW 返回到殖民地管理画面
+		;TranslatedMark 植民地管理画面に戻ります
+		RETURN 0
+	ENDIF
+NEXT
+
+PRINTFORML 请选择要成为殖民地的本国领土
+;TranslatedMark 次に、植民地にしたい自国领土を选择してください
+CALL SINGLE_DRAWLINE
+CALL SET_CITY_COLOR_COUNTRY
+CALL DRAWMAP
+CALL RESET_CITY_COLOR
+CALL SINGLE_DRAWLINE
+
+PRINTBUTTON "0[取消]", 0
+;TranslatedMark 0[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+SIF RESULT == 0
+	RETURN
+
+IF !INRANGE(RESULT, 1000, 1000 + MAX_CITY - 1)
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+都市 = RESULT - 1000
+都市所持势力 = CITY_OWNER:都市
+
+IF CITY_TYPE:都市 == 1 || GET_RELAYNAME(都市) == "无名"
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+IF 都市所持势力 != CFLAG:MASTER:所属
+	PRINTFORMW 只能选择自己国家的领土
+	;TranslatedMark 自国の领土から都市を选んでください
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+IF GET_OWN_CITY(都市所持势力) == 1
+	PRINTFORML 没有可以转让的土地了
+	;TranslatedMark 让渡できる土地がありません
+	PRINTFORMW 返回到殖民地管理画面
+	;TranslatedMark 植民地管理画面に戻ります
+	REDRAW 1
+	RETURN 0
+ENDIF
+
+
+PRINTFORML %ANAME(植民地君主予定)%要在%GET_RELAYNAME(都市)%进行殖民吗？
+;TranslatedMark %ANAME(植民地君主予定)%を%GET_RELAYNAME(都市)%に植民しますか？
+CALL ASK_MULTI("殖民", "取消", "返回")
+;TranslatedMark "植民する", "キャンセル", "戻る"
+
+IF RESULT == 1
+	RETURN
+ELSEIF RESULT == 2
+	RESTART
+ENDIF
+
+新植民地 = GET_NEW_COUNTRY()
+
+IF 城市实体_收口开关 == 1
+	CALL CITY_TRANSFER(都市, 新植民地, 城市实体方式_殖民)
+ELSE
+	CITY_OWNER:都市 = 新植民地
+ENDIF
+CALL COUNTRY_CREATE(新植民地, GET_ID(植民地君主予定), 势力实体来源_殖民)
+COUNTRY_SOLDIER:新植民地 = CITY_ECONOMY:都市 / 20
+CITY_SOLDIER:都市 = 2000
+
+CALL CHANGE_COUNTRY(植民地君主予定, 新植民地)
+
+;殖民地从宗主国(自国)继承科技树。被任命的殖民地君主其个人科技基本是空的,
+;不能拿它当新国家的科技来源(见 @COUNTRY_INHERIT_TECHNOLOGY)
+CALL COUNTRY_INHERIT_TECHNOLOGY(新植民地, CFLAG:MASTER:所属)
+
+CALL INIT_Colony(新植民地, CFLAG:MASTER:所属)
+
+CALL DIPLOMACY_IMPROVE_RELATION(新植民地, 6666)
+
+CALL SINGLE_DRAWLINE
+
+PRINTL 请选择新殖民地的颜色
+;TranslatedMark 新しい植民地の色を选んで下さい
+CALL SINGLE_DRAWLINE
+CALL CHANGE_COUNTRY_COLOR(新植民地, 1)
+
+PRINTFORML %ANAME(植民地君主予定)%在%GET_RELAYNAME(都市)%进行了殖民
+;TranslatedMark %ANAME(植民地君主予定)%を%GET_RELAYNAME(都市)%に植民しました
+;ミッション达成
+IF ACHIEVEMENT_MISSION:1 == 1
+	ACHIEVEMENT_MISSION:1 = 2
+	SETCOLOR カラー_注意
+	PRINTL 任务完成!
+	;TranslatedMark ミッション达成!
+	RESETCOLOR
+	WAIT
+ENDIF
+
+CALL INIT_Protectorate_TREATY(新植民地, CFLAG:MASTER:所属)
+TRYCALL TMP_BUILDING_EXIST_MAP
+RETURN
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_MAKE_colony(对象)
+#DIM 对象
+RETURN GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象 && CFLAG:对象:所属 == CFLAG:MASTER:所属 && !IS_ANIMAL(对象) && CFLAG:对象:行动不能状态 != 行动不能_子供 && 对象 != MASTER
+
+@SELECT_CHARA_LIST_SELECT_LOGIC_MAKE_colony(对象)
+#DIM 对象
+RETURN IS_FREE(对象) && CFLAG:对象:捕虏先 == 0
+
+
+;-------------------------------------------------
+;傀儡国を作成する
+;-------------------------------------------------
+@Colonial_Office_MAKE_puppet
+#DIM 傀儡国君主予定
+#DIM 都市
+#DIM 都市所持势力
+#DIM 新傀儡国
+VARSET 傀儡国君主予定
+
+;从属国は傀儡国作成不可
+IF VASSAL_TYPE:(CFLAG:MASTER:所属) > 0
+	PRINTFORML 从属国不能建立傀儡国
+	;TranslatedMark 从属国は傀儡国を作成できません
+	PRINTFORMW 返回到殖民地管理画面
+	;TranslatedMark 植民地管理画面に戻ります
+	RETURN 0
+ENDIF
+
+;势力に空きがなければ不可
+IF GET_NEW_COUNTRY() == -1
+	PRINTFORML 势力到达极限，不能再扩张了
+	;TranslatedMark これ以上势力を增やせません
+	PRINTFORMW 返回到殖民地管理画面
+	;TranslatedMark 植民地管理画面に戻ります
+	RETURN 0
+ENDIF
+
+;傀儡国の君主となる自国捕虏の选择
+PRINTFORML 请从自己国家的俘虏中选择成为傀儡国君主的角色
+;TranslatedMark 傀儡国の君主にしたい自国捕虏を选择してください
+CALL SINGLE_DRAWLINE
+CALL SELECT_CHARA_LIST_ONLY_LOGIC_SLG("MAKE_puppet", "MAKE_puppet")
+傀儡国君主予定 = RESULT
+IF RESULT == -1
+	PRINTFORMW 返回到殖民地管理画面
+	;TranslatedMark 植民地管理画面に戻ります
+	REDRAW 1
+	RETURN 0
+ENDIF
+
+PRINTFORML 请选择要成为傀儡国的本国领土
+;TranslatedMark 次に、傀儡国にしたい自国领土を选择してください
+CALL SINGLE_DRAWLINE
+CALL SET_CITY_COLOR_COUNTRY
+CALL DRAWMAP
+CALL RESET_CITY_COLOR
+CALL SINGLE_DRAWLINE
+
+PRINTBUTTON "0[取消]", 0
+;TranslatedMark 0[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+SIF RESULT == 0
+	RETURN
+
+IF !INRANGE(RESULT, 1000, 1000 + MAX_CITY - 1)
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+都市 = RESULT - 1000
+都市所持势力 = CITY_OWNER:都市
+
+IF CITY_TYPE:都市 == 1 || GET_RELAYNAME(都市) == "无名"
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+IF 都市所持势力 != CFLAG:MASTER:所属
+	PRINTFORMW 只能选择自己国家的领土
+	;TranslatedMark 自国の领土から都市を选んでください
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+IF GET_OWN_CITY(都市所持势力) == 1
+	PRINTFORML 没有可以转让的土地了
+	;TranslatedMark 让渡できる土地がありません
+	PRINTFORMW 返回到殖民地管理画面
+	;TranslatedMark 植民地管理画面に戻ります
+	REDRAW 1
+	RETURN 0
+ENDIF
+
+
+PRINTFORML 要让%ANAME(傀儡国君主予定)%在%GET_RELAYNAME(都市)%建立傀儡政权吗？
+;TranslatedMark %ANAME(傀儡国君主予定)%に%GET_RELAYNAME(都市)%で傀儡政权を树立させますか？
+CALL ASK_MULTI("建立", "取消", "返回")
+;TranslatedMark "树立させる", "キャンセル", "戻る"
+
+IF RESULT == 1
+	RETURN
+ELSEIF RESULT == 2
+	RESTART
+ENDIF
+
+新傀儡国 = GET_NEW_COUNTRY()
+
+IF 城市实体_收口开关 == 1
+	CALL CITY_TRANSFER(都市, 新傀儡国, 城市实体方式_殖民)
+ELSE
+	CITY_OWNER:都市 = 新傀儡国
+ENDIF
+CALL COUNTRY_CREATE(新傀儡国, GET_ID(傀儡国君主予定), 势力实体来源_傀儡)
+COUNTRY_SOLDIER:新傀儡国 = CITY_ECONOMY:都市 / 20
+CITY_SOLDIER:都市 = 2000
+
+CFLAG:傀儡国君主予定:捕虏先 = 0
+CALL CHANGE_COUNTRY(傀儡国君主予定, 新傀儡国)
+
+;傀儡国从宗主国(自国)继承科技树。君主是从俘虏里选的,其个人科技为0,
+;不能拿它当新国家的科技来源(见 @COUNTRY_INHERIT_TECHNOLOGY)
+CALL COUNTRY_INHERIT_TECHNOLOGY(新傀儡国, CFLAG:MASTER:所属)
+
+CALL INIT_Pupet(新傀儡国, CFLAG:MASTER:所属)
+
+;傀儡国君主に特殊なフラグを付与する
+奴隶士官フラグ:傀儡国君主予定:0 = 1
+
+CALL SINGLE_DRAWLINE
+
+PRINTL 请选择新傀儡国的颜色
+;TranslatedMark 新しい傀儡国の色を选んで下さい
+CALL SINGLE_DRAWLINE
+CALL CHANGE_COUNTRY_COLOR(新傀儡国, 1)
+
+PRINTFORML %ANAME(傀儡国君主予定)%在%GET_RELAYNAME(都市)%建立了傀儡政权
+;TranslatedMark %ANAME(傀儡国君主予定)%に%GET_RELAYNAME(都市)%で傀儡政权を树立しました
+;ミッション达成
+IF ACHIEVEMENT_MISSION:1 == 1
+	ACHIEVEMENT_MISSION:1 = 2
+	SETCOLOR カラー_注意
+	PRINTL 任务完成!
+	;TranslatedMark ミッション达成!
+	RESETCOLOR
+	WAIT
+ENDIF
+CALL INIT_Protectorate_TREATY(新傀儡国, CFLAG:MASTER:所属)
+
+RETURN
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_MAKE_puppet(对象)
+#DIM 对象
+RETURN GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象 && (CFLAG:对象:所属 == CFLAG:MASTER:所属 || CFLAG:对象:所属 == 0) && !IS_ANIMAL(对象) && 对象 != MASTER && CFLAG:对象:捕虏先 == CFLAG:MASTER:所属
+
+@SELECT_CHARA_LIST_SELECT_LOGIC_MAKE_puppet(对象)
+#DIM 对象
+RETURN CFLAG:对象:捕虏先 == CFLAG:MASTER:所属

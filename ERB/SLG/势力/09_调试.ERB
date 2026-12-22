@@ -1,0 +1,42 @@
+﻿;-------------------------------------------------
+;页签 9：debug（原始变量直出；不进 34b 版式，玩家页不许出现工程编号）
+;-------------------------------------------------
+@势力详细_调试(势力, 本行)
+#DIM 势力
+#DIM 本行
+#DIM 遍历
+#DIM 槽
+#DIM 对方
+#DIM 君主
+
+君主 = GET_COUNTRY_BOSS(势力)
+
+CALL SMALL_TITLE("索引")
+PRINTFORML 势力:{势力} 君主:{君主} 本行:{本行, 3} 行数:{势力行_数, 3}
+PRINTFORML 我方所属:{CFLAG:MASTER:所属}
+
+CALL SMALL_TITLE("身份")
+PRINTFORML AI类型:{COUNTRY_AI_TYPE:(势力), 3} 侵略:{COUNTRY_AGGRESSION:(势力), 4} 色:{COUNTRY_COLOR:(势力), 8}
+PRINTFORML 宗主:{势力信息_宗主(势力), 3} 附庸型:{势力信息_附庸型(势力), 3} 独立度:{势力信息_独立度(势力), 4} 附庸期:{势力信息_附庸期(势力), 4}
+PRINTFORML 阵营:{势力信息_阵营(势力), 3} 同盟槽:{ALLY_OF:(势力), 3}
+
+CALL SMALL_TITLE("外交")
+PRINTFORML 好感:{COUNTRY_FAVOR:(势力):(CFLAG:MASTER:所属), 7} 敌对:{势力信息_敌对(势力, CFLAG:MASTER:所属), 5}
+PRINTFORML 威望:{势力信息_威望(势力), 4} 恶名:{势力信息_恶名(势力), 4} 有效条约数:{条约有效数, 3}
+
+CALL SMALL_TITLE("停战")
+PRINTFORM %SMALL_TITLE_SPACE()%
+FOR 对方, 0, MAX_COUNTRY
+	SIF 对方 == 势力 || !IS_COUNTRY(对方)
+		CONTINUE
+	SIF COUNTRY_TRUCE:(势力):(对方) == 0 && COUNTRY_TRUCE:(对方):(势力) == 0
+		CONTINUE
+	PRINTFORM {对方,3}:{COUNTRY_TRUCE:(势力):(对方),3}/{COUNTRY_TRUCE:(对方):(势力),3} 
+NEXT
+PRINTL
+
+CALL SMALL_TITLE("条约槽")
+FOR 槽, 0, 条约有效数
+	PRINTFORML 　槽{槽,3} A:{PACT_A:(槽),3} B:{PACT_B:(槽),3} 型:{PACT_TYPE:(槽),2} 期限:{PACT_TERM:(槽),4}
+NEXT
+RETURN 1

@@ -1,0 +1,384 @@
+﻿;ゲーム开始时やロード时の处理
+
+;-------------------------
+;タイトル画面
+;-------------------------
+@SYSTEM_TITLE
+RESETDATA
+ALIGNMENT LEFT
+$SYSTEM_TITLE_重画
+	DRAWLINE
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	FONTSTYLE 1
+	PRINTL
+	PRINTL
+	HTML_PRINT @"<shape type='space' param='0'><img src='标题' height='4230' width='7200' ypos='-2300'>"
+	PRINTL
+	PRINTFORM %@"    "%
+	SETCOLOR カラー_灰色
+	PRINTFORM %@"                    "%
+	PRINTFORM %GAMEBASE_AUTHOR%
+	PRINTL
+	PRINTFORM %@"    "%
+	PRINTFORM %@"                   "%
+	PRINTFORM Ver%GET_VERSION_STRING(GAMEBASE_VERSION)%
+	PRINTL
+	PRINTFORM %@"    "%
+	PRINTFORM %@"                魔改版 ver."%
+	PRINTFORM %GET_VERSION_STRING(魔改版_バージョン)%
+	PRINTL
+	PRINTFORM %@"    "%
+	PRINTFORM %GAMEBASE_INFO%
+	PRINTL
+	PRINTL
+	PRINTFORM %@"                "%
+	SETCOLOR カラー_青
+	PRINTFORM %@"┏━━━━━━━━━━┓"%
+	PRINTL
+	PRINTFORM %@"                       "%
+	RESETCOLOR
+	SETCOLOR カラー_青
+	PRINTBUTTON "[重新开始]", 1
+	RESETCOLOR
+	PRINTL
+	PRINTL
+	PRINTFORM %@"                       "%
+	SETCOLOR カラー_青
+	PRINTBUTTON "[继续游戏]", 2
+	RESETCOLOR
+	PRINTL
+	PRINTL
+	PRINTFORM %@"      　               "%
+	SETCOLOR カラー_青
+	PRINTBUTTON "[自定角色]", 3
+	RESETCOLOR
+	PRINTL
+	PRINTL
+	PRINTFORM %@"      　                 "%
+	SETCOLOR カラー_青
+	PRINTBUTTON "[帮助]", 4
+	RESETCOLOR
+	PRINTL
+[IF_DEBUG]
+	PRINTFORM %@"                       "%
+	SETCOLOR カラー_青
+	PRINTBUTTON "[DEBUG]", 99
+	RESETCOLOR
+	PRINTFORM %@"                                                                                        "%
+	PRINTL
+[ENDIF]
+	PRINTFORM %@"                "%
+	SETCOLOR カラー_青
+	PRINTFORM %@"┗━━━━━━━━━━┛"%
+	PRINTL
+	PRINTL
+	PRINTL
+	RESETCOLOR
+	FONTSTYLE 0
+	DRAWLINE
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	REDRAW 1
+
+	INPUT 9999
+
+	IF RESULT == 1
+		BEGIN FIRST
+	ELSEIF RESULT == 2
+		CALL LOAD_GAME
+		RESTART
+	ELSEIF RESULT == 3
+		CALL CUSTOM_CHARA_MENU
+		RESTART
+	ELSEIF RESULT == 4
+		CALL CREATE_HELP_MAP
+		CALL CONFIG_HELPMENU
+		RESTART
+	ELSEIF RESULT == 99
+		[IF_DEBUG]
+		CALL DEBUGMENU()
+		RESTART
+		[ENDIF]
+	ENDIF
+	GOTO SYSTEM_TITLE_重画
+
+;-------------------------------------------------
+@EVENTFIRST
+;初期化处理
+;效果编号体系：登记表必须在 INIT_NEWGAME(RESETDATA) 之后填，否则会被清空
+CALL INIT_NEWGAME
+CALL 效果_新局初始化
+
+CALL NEWLOOP
+
+SIF RESULT
+	BEGIN SHOP
+BEGIN TITLE
+
+
+;-------------------------------------------------
+;ロード时とニューゲーム时の共通初期化处理
+;-------------------------------------------------
+@INIT_COMMON
+;グローバル变数の读み込み
+LOADGLOBAL
+
+;乱数初期化
+INITRAND
+;【体检】RANDDATA 全零是吸收态：一旦装进生成器，RAND 会恒为 0
+;（领地探索永远 0 号事件、日常结果固定），且坏状态会随保存传染进存档
+CALL RAND_HEALTH_CHECK
+
+;ターゲットの初期化
+CALL CLEAR_MTAR
+
+;PALAMLVの设定
+PALAMLV:0 = 0
+PALAMLV:1 = 100
+PALAMLV:2 = 300
+PALAMLV:3 = 500
+PALAMLV:4 = 1500
+PALAMLV:5 = 3000
+PALAMLV:6 = 6000
+PALAMLV:7 = 10000
+PALAMLV:8 = 30000
+PALAMLV:9 = 50000
+PALAMLV:10 = 100000
+PALAMLV:11 = 250000
+PALAMLV:12 = 500000
+PALAMLV:13 = 1000000
+PALAMLV:14 = 2500000
+PALAMLV:15 = 5000000
+PALAMLV:16 = 10000000
+PALAMLV:17 = 25000000
+PALAMLV:18 = 50000000
+PALAMLV:19 = 100000000
+PALAMLV:20 = 250000000
+PALAMLV:21 = 500000000
+PALAMLV:22 = 1000000000
+PALAMLV:23 = 2500000000
+PALAMLV:24 = 5000000000
+PALAMLV:25 = 9999999999
+
+;COSの值を事前に计算してリストに记录する
+FOR LOCAL:0, 0, 360
+	COS_LIST:(LOCAL:0) = CALC_COS(LOCAL:0)
+NEXT
+
+VARSET TRAIN_FORCED_COM_MPLY, -1
+VARSET TRAIN_FORCED_COM_MTAR, -1
+
+;アイテムの开发期间を设定
+CALL SET_ITEMTERM
+
+;都市の文字色リセット
+CALL RESET_CITY_COLOR
+
+;ランダムキャラの名前候补リストを作成
+CALL CREATE_NAME_LIST
+
+;タトゥーのランダム入力内容リストを作成
+CALL CREATE_TATTOO_LIST
+
+;精液マップを作成
+CALL CREATE_SPERM_MAP
+
+;デイリーマップを作制
+CALL CREATE_DAILY_MAP
+
+;口上デイリーマップを作制
+CALL CREATE_KOJO_DAILY_MAP
+
+;领地探索マップを作成
+CALL CREATE_TERRITORY_EVENT_MAP()
+
+;ヘルプマップを作制
+CALL CREATE_HELP_MAP
+
+;ランク阈值の生成
+CALL INIT_RANK
+
+;テクノロジの名前など
+CALL INIT_TECHNOLOGY
+
+;E-EFF-03：无条件作废签名，保证开局一定全量重建
+VARSET 科技加成签名, -1
+;科技效果：按等级重建集成层
+CALL 科技加成同步_全部
+
+CALL SET_ABL_MIN_MAX
+
+;AI用の各种变数を设定
+CALL AI_BASE_SETTING
+
+CALL TMP_CREATE_OWN_CITY_MAP
+CALL TMP_CREATE_SUM_ECONOMY_MAP
+CALL TMP_CREATE_UNIT_MAP
+
+;势力实体：登记表重填（非存档变量，开局/读档都要重来）
+CALL COUNTRY_REGISTRY_INIT
+;势力实体：状态回填（旧档只有"有君主"这一条线索）
+CALL COUNTRY_STATUS_SYNC_ALL
+;城市实体：收口开关初始化（非存档变量，开局/读档都要重来）
+CALL CITY_ENTITY_INIT
+;城市实体：归属列导入新表（读档时 CITY_OWNER 已恢复；新游戏时全 0，剧本放置后再导一次）
+CALL CITY_ADOPT
+
+;-------------------------------------------------
+;ランク阈值の初期化
+;-------------------------------------------------
+@INIT_RANK
+ランク阈值:ランク_ＳＬＧ:ランク_S = 100
+ランク阈值:ランク_ＳＬＧ:ランク_A = 80
+ランク阈值:ランク_ＳＬＧ:ランク_B = 70
+ランク阈值:ランク_ＳＬＧ:ランク_C = 60
+ランク阈值:ランク_ＳＬＧ:ランク_D = 50
+ランク阈值:ランク_ＳＬＧ:ランク_E = 40
+ランク阈值:ランク_ＳＬＧ:ランク_F = 30
+ランク阈值:ランク_ＳＬＧ:ランク_G = 0
+ランク阈值:ランク_ＳＬＧ:ランク_无 = 0
+
+ランク阈值:ランク_その他:ランク_S = 10
+ランク阈值:ランク_その他:ランク_A = 8
+ランク阈值:ランク_その他:ランク_B = 6
+ランク阈值:ランク_その他:ランク_C = 4
+ランク阈值:ランク_その他:ランク_D = 3
+ランク阈值:ランク_その他:ランク_E = 2
+ランク阈值:ランク_その他:ランク_F = 1
+ランク阈值:ランク_その他:ランク_G = 0
+ランク阈值:ランク_その他:ランク_无 = 0
+
+ランク阈值:ランク_部队:ランク_S = 80000
+ランク阈值:ランク_部队:ランク_A = 60000
+ランク阈值:ランク_部队:ランク_B = 40000
+ランク阈值:ランク_部队:ランク_C = 27000
+ランク阈值:ランク_部队:ランク_D = 20000
+ランク阈值:ランク_部队:ランク_E = 8000
+ランク阈值:ランク_部队:ランク_F = 5000
+ランク阈值:ランク_部队:ランク_G = 0
+ランク阈值:ランク_部队:ランク_无 = 0
+
+ランク阈值:ランク_性知识:ランク_S = 5
+ランク阈值:ランク_性知识:ランク_A = 4
+ランク阈值:ランク_性知识:ランク_B = 3
+ランク阈值:ランク_性知识:ランク_C = 2
+ランク阈值:ランク_性知识:ランク_D = 1
+ランク阈值:ランク_性知识:ランク_E = 0
+ランク阈值:ランク_性知识:ランク_F = -1
+ランク阈值:ランク_性知识:ランク_G = -1
+ランク阈值:ランク_性知识:ランク_无 = -1
+
+;能力值の最小・最大を设定
+@SET_ABL_MIN_MAX()
+FOR LOCAL:0, 0, 50
+	ABL_MIN:(LOCAL:0) = 0
+	ABL_MAX:(LOCAL:0) = 9999
+NEXT
+FOR LOCAL:0, 50, 70
+	ABL_MIN:(LOCAL:0) = 0
+	ABL_MAX:(LOCAL:0) = 300
+NEXT
+ABL_MAX:14 = 5
+ABL_MIN:60 = -99
+ABL_MIN:61 = -99
+ABL_MIN:90 = -1000
+ABL_MAX:90 = 1000
+ABL_MIN:91 = -1000
+ABL_MAX:91 = 1000
+ABL_MIN:92 = 0
+ABL_MAX:92 = 1000
+
+ABL_MIN:99 = 0
+ABL_MAX:99 = 100
+
+;-------------------------------------------------
+;ニューゲーム时の初期化处理
+;-------------------------------------------------
+@INIT_NEWGAME
+;念のため全データ初期化
+RESETDATA
+;乱数ダンプ
+DUMPRAND
+;コンフィグの初期设定
+CALL INIT_CONFIG
+
+;全ての东方キャラと「あなた」を作成する
+FOR LOCAL:0, 0, MAX_FIXED_CHARA
+	;CSVファイルの存在判定
+	SIF EXISTCSV(LOCAL:0)
+		CALL ADD_CHARA_FROM_CSV(LOCAL:0)
+NEXT
+
+;CSVでは设定できないキャラデータの初期设定
+CALL ADDITIONAL_CHARA_SETTING
+
+;ロード时とニューゲーム时の共通初期化处理
+CALL INIT_COMMON
+
+;INIT_COMMONのあとに呼ばないとCREATE_SPERM_MAPが呼ばれてないのでこまる
+CALL INIT_CHARA_SIBLING_RELATION()
+
+;0～199番のアイテムを卖りに出す
+VARSET ITEMSALES, 1, 0, 200
+
+CALL DAILY_SET_DISABLE("DRUG_SEX", 1)
+CALL DAILY_SET_DISABLE("YOU_SEXHARA", 1)
+CALL DAILY_SET_DISABLE("YOU_WANDERING", 1)
+
+;周回を0に设定
+FLAG:周回数 = 0
+
+;-------------------------------------------------
+;CSVでは设定できないキャラデータの初期设定
+;-------------------------------------------------
+@ADDITIONAL_CHARA_SETTING
+CFLAG:(NAME_TO_CHARA("アリス")):母亲 = GET_ID(NAME_TO_CHARA("神绮"))
+
+
+;-------------------------------------------------
+;乱数状态体检
+;RANDDATA 共 625 项 = MT19937 的 624 个状态字 + 1 个索引。
+;全零状态是吸收态，RAND 三连 0 之后永远出 0；索引越界同理不可用。
+;只读字典大小不可改（VariablesSize.CSV 固定），所以这里只做检测 + 重建：
+;  全零 / 索引不在 0..624 → RANDOMIZE（按时间重播种）+ DUMPRAND（把活状态写回 RANDDATA）
+;健康状态不动，序列保持连续；坏档在读档时自动救回，不需要删 sav。
+;-------------------------------------------------
+@RAND_HEALTH_CHECK
+#DIM 位
+#DIM 非零数
+
+非零数 = 0
+FOR 位, 0, 624
+	SIF RANDDATA:位 != 0
+		非零数 ++
+NEXT
+IF 非零数 == 0 || RANDDATA:624 < 0 || RANDDATA:624 > 624
+	RANDOMIZE
+	DUMPRAND
+ENDIF
+RETURN
+
+
+        

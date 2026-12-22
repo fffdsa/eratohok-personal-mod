@@ -1,0 +1,111 @@
+﻿;-------------------------------------------------
+;「旗扬げする」の名称
+;-------------------------------------------------
+@SHOP_SLG_NAME77
+RESULTS:0 '= "起义"
+
+;-------------------------------------------------
+;「旗扬げする」の选择可否
+;-------------------------------------------------
+@SHOP_SLG_CHECK77
+SIF CFLAG:MASTER:所属 != 0
+	RETURN 0
+SIF FLAG:クリアフラグ
+	RETURN 0
+SIF FLAG:观战モード
+	RETURN 0
+;势力に空きがなければ不可
+SIF GET_NEW_COUNTRY() == -1
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「旗扬げする」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_SLG_EVENTBUY77
+CALL SHOP_CREATE_COUNTRY
+RETURN 1
+
+;-------------------------------------------------
+;「旗扬げする」本体
+;-------------------------------------------------
+@SHOP_CREATE_COUNTRY
+#DIM 都市
+#DIM 都市所持势力
+#DIM 新势力
+
+CALL SINGLE_DRAWLINE
+PRINTL 请选择发起起义的都市
+CALL SINGLE_DRAWLINE
+CALL SET_CITY_COLOR_COUNTRY
+CALL DRAWMAP
+CALL RESET_CITY_COLOR
+CALL SINGLE_DRAWLINE
+
+PRINTBUTTON " 0[取消]", 0
+PRINTL 
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+SIF RESULT == 0
+	RETURN
+
+IF !INRANGE(RESULT, 1000, 1000 + MAX_CITY - 1)
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+都市 = RESULT - 1000
+都市所持势力 = CITY_OWNER:都市
+
+IF CITY_TYPE:都市 == 1 || GET_RELAYNAME(都市) == "无名"
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+IF IS_COUNTRY(都市所持势力) && GET_OWN_CITY(都市所持势力) == 1
+	PRINTFORMW 不能从只剩一个都市的势力中夺取都市
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+
+PRINTFORML 要在%GET_RELAYNAME(都市)%起义么？
+CALL ASK_MULTI("起义", "中止", "取消")
+
+IF RESULT == 1
+	RETURN
+ELSEIF RESULT == 2
+	RESTART
+ENDIF
+
+新势力 = COUNTRY_ALLOC_ID()
+
+;先落城再建国：COUNTRY_CREATE 结尾会跑自检，"存活但无城"会被判红灯
+IF 城市实体_收口开关 == 1
+	CALL CITY_TRANSFER(都市, 新势力, 城市实体方式_统一)
+ELSE
+	CITY_OWNER:都市 = 新势力
+ENDIF
+CALL COUNTRY_CREATE(新势力, GET_ID(MASTER), 势力实体来源_旗扬げ)
+COUNTRY_SOLDIER:新势力 = CITY_ECONOMY:都市 / 20
+CITY_SOLDIER:都市 = 2000
+
+SIF IS_COUNTRY(都市所持势力)
+	CALL CHANGE_RELATION_C_TO_C(都市所持势力, 新势力, -500, 500)
+	CALL SET_FAVOR(都市所持势力, 新势力, -6666)
+
+CALL CHANGE_COUNTRY(MASTER, 新势力)
+
+CALL COUNTRY_SET_TECHNOLOGY(新势力)
+
+CALL SINGLE_DRAWLINE
+PRINTL 请选择新势力的颜色
+CALL SINGLE_DRAWLINE
+CALL CHANGE_COUNTRY_COLOR(新势力, 1)
+
+TIME = 0
+RETURN

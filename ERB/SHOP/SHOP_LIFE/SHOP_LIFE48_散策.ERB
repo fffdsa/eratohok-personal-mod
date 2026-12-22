@@ -1,0 +1,253 @@
+﻿;-------------------------------------------------
+;「散策」　地图を步いて各地で行动する
+;　背景画像を地图として使い、その上にエリア名を
+;　文字と空白だけで重ねる（チップ画像は使わない）
+;-------------------------------------------------
+
+;-------------------------------------------------
+;名称
+;-------------------------------------------------
+@SHOP_LIFE_NAME48
+RESULTS:0 '= "散策"
+
+;-------------------------------------------------
+;选择可否
+;-------------------------------------------------
+@SHOP_LIFE_CHECK48
+;发布版先隐藏散策：里面还没做完，等以后再放出来（要放出来就删掉下面这行）
+RETURN 0
+;所属がないと宫殿もない
+SIF !CFLAG:MASTER:所属
+	RETURN 0
+;捕虏时はだめ
+SIF CFLAG:MASTER:捕虏先
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;选择可能キャラ存在判定
+;-------------------------------------------------
+@SHOP_LIFE_CHECKCHARA48(ARG:0)
+RETURN 1
+
+;-------------------------------------------------
+;左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY48
+FLAG:夜这い = 0
+RETURN 0
+
+;-------------------------------------------------
+;右カラムボタン入力值をキャラ番号に变换する处理のオフ判定
+;-------------------------------------------------
+@SHOP_LIFE_USERSHOP_COLUMN_RIGHT_CONVERT_CHARANUM_OFF_CHECK48
+
+;-------------------------------------------------
+;右カラム表示处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY_SHOW48
+#DIM L_COUNTER
+#DIM DISPCOM_COUNTER
+#DIM L_COM_W
+
+散策MAP_FLAG = 1
+;散策に入るたびに天候を引き直す
+CALL SET_RANDOM_WEATHER
+
+CALL COLUMN_RIGHT_TITLE("移动", "", "", "0", "0", "")
+CALL COLUMN_RIGHT_PRINTL(0, 0)
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL(0, 0)
+
+;彩蛋：这块地方还没施工完
+PRINTFORML ※  这片地方还没施工完，过段时间再来吧……
+CALL COLUMN_RIGHT_PRINTL(0, 0)
+
+;现在マップ・エリアの初期化
+SIF !散策MAP_NUM
+	散策MAP_NUM = 散策_MAP_宫殿
+;室外マップ（城下町・领地）は廃止した：番号だけ残っていたら宫殿へ戻す
+IF 散策MAP_NUM != 散策_MAP_宫殿
+	散策MAP_NUM = 散策_MAP_宫殿
+	散策AREA_NUM = 散策_AREA_初期
+ENDIF
+RESULT = 0
+TRYCALLFORM SHOP_LIFE48_MAP{散策MAP_NUM}_AREA{散策AREA_NUM}_EXIST
+SIF !RESULT
+	散策AREA_NUM = 散策_AREA_初期
+
+;位置テーブル读込→地图描画（背景画像＋エリア名）
+CALLFORM SHOP_LIFE48_MAP{散策MAP_NUM}_LOAD_AREA_NAME
+CALLFORM SHOP_LIFE48_MAP{散策MAP_NUM}_DRAW
+
+;现在地
+CALL COLUMN_RIGHT_PRINTL(0, 0)
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL(0, 0)
+RESULTS:0 '= ""
+CALLFORM SHOP_LIFE48_MAP{散策MAP_NUM}_AREA{散策AREA_NUM}_NAME
+;固定宽度行（同描述行）：换行＋固定空行；变量用 @"..." 展开
+CALL SHOP_LIFE48_MAP1_DESC_LINE(@"　现在地:%RESULTS:0%  天气:%DISPLAY_WEATHER(WEATHERNUM)%")
+
+;行动ボタン（散策不用右栏：换行时不补白、不打丨）
+VARSET DISPCOM_COUNTER
+L_COM_W = 0
+FOR L_COUNTER, 1, 散策_COM_MAX + 1
+	;※テスト用に无条件表示（NAMEがあるものだけ出す）
+	RESULTS:0 '= ""
+	TRYCALLFORM SHOP_LIFE48_MAP{散策MAP_NUM}_AREA{散策AREA_NUM}_COM{L_COUNTER}_NAME
+	SIF RESULTS:0 == ""
+		CONTINUE
+	IF DISPCOM_COUNTER && DISPCOM_COUNTER % 4 == 0
+		CALL COLUMN_RIGHT_PRINTL(0, 0)
+		L_COM_W = 0
+	ELSEIF DISPCOM_COUNTER
+		PRINT   
+		L_COM_W += 3
+	ENDIF
+	PRINTBUTTON @"[%RESULTS:0%]", L_COUNTER + SHOP_LIFE_LIST2_ADD_INPUT
+	L_COM_W += STRLENSU(RESULTS:0) * 2 + 2
+	DISPCOM_COUNTER ++
+NEXT
+CALL COLUMN_RIGHT_PRINTL(0, 0)
+;选单后固定空一行
+CALL COLUMN_RIGHT_PRINTL(0, 0)
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL(0, 0)
+
+;说明
+RESULTS:0 '= ""
+CALLFORM SHOP_LIFE48_MAP{散策MAP_NUM}_AREA{散策AREA_NUM}_DESCRIPTION
+
+;结尾留白：散策不用右栏，所以补行也自己来（COLUMN_RIGHT_CLEAR 会打丨）
+FOR LOCAL:0, LINECOUNT - FIRST_COLUMN_RIGHT_LINE, LINES_SHOP_DRAW
+	CALL COLUMN_RIGHT_PRINTL(0, 0)
+NEXT
+RETURN 0
+
+;-------------------------------------------------
+;右カラムボタンの入力处理
+;　エリア移动：SHOP_LIFE_LIST1_ADD_INPUT + エリア番号
+;　行动实行　：SHOP_LIFE_LIST2_ADD_INPUT + 行动番号
+;-------------------------------------------------
+@SHOP_LIFE_USERSHOP48(ARG:0)
+;行动实行
+IF ARG:0 >= SHOP_LIFE_LIST2_ADD_INPUT
+	散策AREA_COM_NUM = ARG:0 - SHOP_LIFE_LIST2_ADD_INPUT
+	RESULT = 0
+	TRYCALLFORM SHOP_LIFE48_MAP{散策MAP_NUM}_AREA{散策AREA_NUM}_COM{散策AREA_COM_NUM}_MAIN
+	RETURN 0
+;エリア移动
+ELSEIF ARG:0 >= SHOP_LIFE_LIST1_ADD_INPUT
+	RESULT = 0
+	TRYCALLFORM SHOP_LIFE48_MAP{散策MAP_NUM}_AREA{ARG:0 - SHOP_LIFE_LIST1_ADD_INPUT}_EXIST
+	IF RESULT
+		散策AREA_NUM = ARG:0 - SHOP_LIFE_LIST1_ADD_INPUT
+	ENDIF
+	RETURN 0
+ENDIF
+RETURN 0
+
+;-------------------------------------------------
+;天候をランダムに决める（晴>昙>雨>雪）
+;-------------------------------------------------
+@SET_RANDOM_WEATHER
+LOCAL = RAND:100
+IF LOCAL < 45
+	WEATHERNUM = 天候_晴天
+ELSEIF LOCAL < 75
+	WEATHERNUM = 天候_昙天
+ELSEIF LOCAL < 95
+	WEATHERNUM = 天候_雨天
+ELSE
+	WEATHERNUM = 天候_雪天
+ENDIF
+RETURN 1
+
+;-------------------------------------------------
+;天候名
+;-------------------------------------------------
+@DISPLAY_WEATHER(ARG:0)
+#FUNCTIONS
+SELECTCASE ARG:0
+	CASE 天候_晴天
+		RETURNF "晴天"
+	CASE 天候_昙天
+		RETURNF "阴天"
+	CASE 天候_雨天
+		RETURNF "雨天"
+	CASE 天候_雪天
+		RETURNF "雪天"
+ENDSELECT
+RETURNF "晴天"
+
+;-------------------------------------------------
+;初识印象（元・一目惚れ）
+;　初对面の第一印象だけを判定する。浅陷落などは起きない。
+;-------------------------------------------------
+@FIRST_IMPRESSION(ARG:0)
+#DIM 判定
+
+SIF ARG:0 == MASTER
+	RETURN 0
+SIF IS_ANIMAL(ARG:0) || IS_SP_CHARA(ARG:0)
+	RETURN 0
+SIF CFLAG:(ARG:0):慰安参加者
+	RETURN 0
+;面识があるなら对象外
+SIF CFLAG:(ARG:0):面识
+	RETURN 0
+;何らかの感情が既にあるなら对象外
+SIF CFLAG:(ARG:0):好感度 || CFLAG:(ARG:0):依存度 || CFLAG:(ARG:0):从属度 || CFLAG:(ARG:0):支配度
+	RETURN 0
+;发生率 20％
+SIF RAND:100 > 20
+	RETURN 0
+
+判定 = 0
+SIF TALENT:(ARG:0):好奇心
+	判定 += 3
+SIF TALENT:(ARG:0):解放
+	判定 += 3
+SIF TALENT:(ARG:0):傲娇
+	判定 += -2
+SIF TALENT:(ARG:0):自制心
+	判定 += -3
+SIF TALENT:(ARG:0):压抑
+	判定 += -5
+SIF TALENT:(ARG:0):讨厌男人 && IS_MALE(MASTER)
+	判定 += -3
+SIF TALENT:(ARG:0):讨厌女人 && IS_FEMALE(MASTER)
+	判定 += -3
+SIF TALENT:MASTER:小恶魔
+	判定 += 1
+SIF TALENT:MASTER:魅惑
+	判定 += 2
+
+PRINTL 
+IF 判定 >= 0
+	PRINTFORML  %ANAME(ARG:0)%对%ANAME(MASTER)%的第一印象似乎不错，态度稍微软化了一些。
+	CALL CHARA_ADD_EMOTION((ARG:0), 2, 100)
+ELSE
+	PRINTFORML  %ANAME(ARG:0)%对%ANAME(MASTER)%的第一印象似乎有些戒备。
+ENDIF
+WAIT
+RETURN 1
+
+;-------------------------------------------------
+;役职：主厨
+;-------------------------------------------------
+@GET_COOK
+#FUNCTION
+;主厨の「角色编号」。取得口は @散策_主厨番号 に一本化（登录番号との突き合わせ込み）
+RETURNF 散策_主厨番号()
+
+;-------------------------------------------------
+;役职：歌手（女为歌姬、男为歌手）
+;-------------------------------------------------
+@SINGER_ROLE_NAME(ARG:0)
+#FUNCTIONS
+SIF IS_FEMALE(ARG:0)
+	RETURNF "歌姬"
+RETURNF "歌手"
+

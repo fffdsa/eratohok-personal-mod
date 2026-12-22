@@ -1,0 +1,91 @@
+﻿@KOJO_DAILY_K142_MATERNITY_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K142_MATERNITY_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K142_MATERNITY_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:ラルバ_マタニティラルバ
+	RETURN 0
+
+SIF !IS_LOVER(对象)
+	RETURN 0
+
+SIF TALENT:对象:处女
+	RETURN 0
+
+SIF TALENT:对象:妊娠
+	RETURN 0
+
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K142_MATERNITY_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K142_MATERNITY(对象)
+#DIM 对象
+
+PRINTFORML 睡觉时、总感觉股间很舒服
+;TranslatedMark 眠っていると、なんだか股间が气持ちいいことに气づいた
+PRINTFORMW 起来查看时、见到%ANAME(对象)%在%ANAME(MASTER)%上面扭动着腰
+;TranslatedMark 何事かと思って见てみれば、%ANAME(对象)%が%ANAME(MASTER)%の上で腰を振っている
+;(画像パッチ)
+;SHOW_IMAGE ai_k142_e1_1
+CALL SHOW_IMAGE("ai_k142_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 2, 1)
+PRINTFORMW 「嗯……啊哈、早上好、%ANAME(MASTER)%♥」
+;TranslatedMark 「んッ……あは、おはよう、%ANAME(MASTER)%♥」
+PRINTFORMW 「原本打算普通地叫醒你的……已经忍耐不了♥」
+;TranslatedMark 「ほんとは普通に起こそうかなって思ったんだけどぉ……我慢できなくってぇ♥」
+PRINTFORMW 「啊哈、已经变大了♥　可以哦、就这样射精吧♥」
+;TranslatedMark 「あはっ、大きくなってきたっ♥　いいよ、このまま射精してぇっ♥」
+PRINTFORMW 可爱地娇喘着的%ANAME(对象)%、大清早就已经变得饥渴难耐了
+;TranslatedMark 可爱げに喘ぐ%ANAME(对象)%に、朝っぱらから我慢がきかなくなる
+PRINTFORMW 紧紧捉住%ANAME(对象)%纤细的腰、由下面向上突刺着
+;TranslatedMark 细い腰をがっしりと掴み、下から思い切り突き上げる
+PRINTFORMW 就这样膣内射精的同时、%ANAME(对象)%弓着背高潮了
+;TranslatedMark そのまま膣内に射精すると、%ANAME(对象)%は背をそらして绝顶した
+;(画像パッチ)
+CALL 画像表示(对象, 2, 5)
+PRINTFORMW 「啊……啊啊啊啊……♥」
+;TranslatedMark 「あっ……あぁぁあっ……♥」
+PRINTFORMW 「哈啊……射得满满的……♥」
+;TranslatedMark 「はぁっ……いっぱい射精たね……♥」
+PRINTFORMW 「那么、今日也一起、加油吧♪」
+;TranslatedMark 「それじゃ、今日も一日、がんばろうね♪」
+PRINTFORMW 两人轻吻后、从床上离开到浴室洗澡了……
+;TranslatedMark 轻くキスをかわし、まずはシャワーを浴びるためベッドから出た……
+CALL FUCK(对象, "欲望, Ｖ, 奉仕, 性技, 精爱, Ｖ性交", "膣内射精, 处女丧失", GET_ID(MASTER), "", ANAME(MASTER), "", "和奸")
+CALL FUCK(MASTER, "欲望, Ｃ, 射精, Ｖ插入", "童贞丧失", GET_SPERM_ID("不明"), "", "", @"%ANAME(对象)%的膣穴")
+;TranslatedMark MASTER, "欲望, Ｃ, 射精, Ｖ插入", "童贞丧失", GET_SPERM_ID("不明"), "", "", @"%ANAME(对象)%の膣"
+
+KDVAR:对象:ラルバ_マタニティラルバ = 1
+
+RETURN 1

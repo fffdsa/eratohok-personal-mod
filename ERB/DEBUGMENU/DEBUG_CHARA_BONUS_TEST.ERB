@@ -1,0 +1,192 @@
+﻿;-------------------------------------------------
+;【临时】个人(角色)加成体检
+; 入口：CONFIG 画面 86[DEBUG] → 5[杂项测试] → 25[个人加成体检(临时)]
+; 做法：只临时挂账本/临时改 CFLAG・MAXBASE，调真实消费函数对答案，跑完还原
+;   ABL_POWER：能力传 -1 即跳过加成、对象不变 → 用"期望级数"当参照
+; 【怎么删】1) 删本文件 2) 删杂项测试菜单的显示行 3) 删 RESULT == 25 的整段
+;-------------------------------------------------
+@DEBUG_CHARA_BONUS_TEST
+#DIM 角色
+#DIM 能力
+#DIM 基础
+#DIM 期望
+#DIM 实际
+#DIM 参照
+#DIM 值键
+#DIM 百分比键
+#DIM 值账旧
+#DIM 百账旧
+#DIM 值旧
+#DIM 百旧
+#DIM 原值
+#DIM 实增
+#DIM 负增
+#DIM 期望增
+#DIM 错数
+#DIM 感情
+#DIM 键
+#DIM 下标
+#DIM 旧上限
+#DIM 原始上限
+#DIM 已加
+#DIM 成长前
+#DIM 成长后
+#DIM 经验前
+#DIM 经验后
+#DIMS 名
+
+CALL SELECT_CHARA_LIST_ONLY_LOGIC_SLG("NONE", "NONE", "SLG_COUNTRY")
+IF RESULT < 0
+	RETURN
+ENDIF
+角色 = RESULT
+
+PRINTFORML —— 个人加成体检:%ANAME(角色)%(ID:{角色}) 所属:{CFLAG:(角色):所属} ——
+PRINTL 【能力】临时挂 +10级/+50%，用 ABL_POWER 实算，参照=按期望级数喂回去但关加成
+错数 = 0
+FOR 能力, 0, VARSIZE("ABL")
+	百分比键 = 角色加成_能力百分比键(能力)
+	SIF 百分比键 <= 0
+		CONTINUE
+	值键 = 角色加成_能力值键(能力)
+	值旧 = GET_CHARA_BONUS(角色, 值键)
+	百旧 = GET_CHARA_BONUS(角色, 百分比键)
+	值账旧 = 角色加成账本:(角色):(值键)
+	百账旧 = 角色加成账本:(角色):(百分比键)
+	角色加成账本:(角色):(值键) += 10
+	角色加成账本:(角色):(百分比键) += 5000
+	基础 = ABL:(角色):(能力)
+	期望 = CALC_CHARA_BONUS(角色, 基础, 值键, 百分比键)
+	实际 = ABL_POWER(基础, 角色, 能力)
+	参照 = ABL_POWER(期望, 角色, -1)
+	角色加成账本:(角色):(值键) = 值账旧
+	角色加成账本:(角色):(百分比键) = 百账旧
+	IF 实际 == 参照
+		LOCALS:2 = "○"
+	ELSE
+		LOCALS:2 = "×"
+		错数 += 1
+	ENDIF
+	PRINTFORML %ABLNAME:能力% 基础{基础, 4, RIGHT} 现键{值旧, 4, RIGHT}/{百旧, 6, RIGHT} → 级{期望, 4, RIGHT} 战力{实际, 8, RIGHT} 参照{参照, 8, RIGHT} %LOCALS:2%
+NEXT
+
+PRINTL 【感情四值】临时挂 +50%，+100 应得 150、-100 应得 -100
+FOR 感情, 2, 6
+	SELECTCASE 感情
+		CASE 2
+			名 = "好感度"
+		CASE 3
+			名 = "依存度"
+		CASE 4
+			名 = "从属度"
+		CASE 5
+			名 = "支配度"
+	ENDSELECT
+	键 = 角色加成_感情键(感情)
+	原值 = CFLAG:(角色):(感情)
+	百账旧 = 角色加成账本:(角色):(键)
+	角色加成账本:(角色):(键) += 5000
+	期望增 = 100 * (10000 + GET_CHARA_BONUS(角色, 键)) / 10000
+	CALL CHARA_ADD_EMOTION(角色, 感情, 100)
+	实增 = CFLAG:(角色):(感情) - 原值
+	CFLAG:(角色):(感情) = 原值
+	CALL CHARA_ADD_EMOTION(角色, 感情, -100)
+	负增 = CFLAG:(角色):(感情) - 原值
+	CFLAG:(角色):(感情) = 原值
+	角色加成账本:(角色):(键) = 百账旧
+	IF 实增 == 期望增 && 负增 == -100
+		LOCALS:2 = "○"
+	ELSE
+		LOCALS:2 = "×"
+		错数 += 1
+	ENDIF
+	PRINTFORML %名% 现值{原值} 百分比{GET_CHARA_BONUS(角色, 键), 6, RIGHT} +100→{实增}(应{期望增}) -100→{负增}(应-100) %LOCALS:2%
+NEXT
+
+PRINTL 【崩坏】临时挂 +50%，两头都乘：+100 应得 150、-100 应得 -150
+键 = 角色加成_数值_崩坏_百分比
+原值 = CFLAG:(角色):崩坏
+百账旧 = 角色加成账本:(角色):(键)
+角色加成账本:(角色):(键) += 5000
+期望增 = 100 * (10000 + GET_CHARA_BONUS(角色, 键)) / 10000
+CALL CHARA_ADD_COLLAPSE(角色, 100)
+实增 = CFLAG:(角色):崩坏 - 原值
+CFLAG:(角色):崩坏 = 原值
+CALL CHARA_ADD_COLLAPSE(角色, -100)
+负增 = CFLAG:(角色):崩坏 - 原值
+CFLAG:(角色):崩坏 = 原值
+角色加成账本:(角色):(键) = 百账旧
+IF 实增 == 期望增 && 负增 == -期望增
+	LOCALS:2 = "○"
+ELSE
+	LOCALS:2 = "×"
+	错数 += 1
+ENDIF
+PRINTFORML 崩坏 现值{原值} 百分比{GET_CHARA_BONUS(角色, 键), 6, RIGHT} +100→{实增}(应{期望增}) -100→{负增}(应{-期望增}) %LOCALS:2%
+
+PRINTL 【上限】临时挂 +50% 后同步 MAXBASE，测完还原
+FOR 下标, 0, 3
+	SELECTCASE 下标
+		CASE 0
+			名 = "体力上限"
+		CASE 1
+			名 = "气力上限"
+		CASE 2
+			名 = "精神力上限"
+	ENDSELECT
+	键 = 角色加成_数值_体力上限_百分比 + 下标
+	值键 = 角色加成_数值_体力上限_值 + 下标
+	旧上限 = MAXBASE:(角色):(下标)
+	已加 = 角色加成_已应用上限:(角色):(下标)
+	原始上限 = 旧上限 - 已加
+	百账旧 = 角色加成账本:(角色):(键)
+	角色加成账本:(角色):(键) += 5000
+	期望 = CALC_CHARA_BONUS(角色, 原始上限, 值键, 键)
+	CALL CHARA_BONUS_SYNC_MAXBASE(角色)
+	实际 = MAXBASE:(角色):(下标)
+	角色加成账本:(角色):(键) = 百账旧
+	CALL CHARA_BONUS_SYNC_MAXBASE(角色)
+	IF 实际 == 期望 && MAXBASE:(角色):(下标) == 旧上限
+		LOCALS:2 = "○"
+	ELSE
+		LOCALS:2 = "×"
+		错数 += 1
+	ENDIF
+	PRINTFORML %名% {原始上限}→{实际} 期望{期望} 还原{MAXBASE:(角色):(下标)}(原{旧上限}) %LOCALS:2%
+NEXT
+
+;经验获得（个人，不分能力）：CALC_GAIN_THIS_TIME 挂 +50%，应变成 1.5 倍
+键 = 角色加成_经验获得_百分比
+经验前 = CALC_GAIN_THIS_TIME(角色, GETNUM(ABL, "武斗"), 1000)
+百账旧 = 角色加成账本:(角色):(键)
+角色加成账本:(角色):(键) += 5000
+经验后 = CALC_GAIN_THIS_TIME(角色, GETNUM(ABL, "武斗"), 1000)
+角色加成账本:(角色):(键) = 百账旧
+IF 经验后 == 经验前 * 15000 / 10000
+	LOCALS:2 = "○"
+ELSE
+	LOCALS:2 = "×"
+	错数 += 1
+ENDIF
+PRINTFORML 经验获得 +50％后 1000→{经验前}→{经验后}(应{经验前 * 15000 / 10000}) %LOCALS:2%
+
+;成长系数受上下限钳制，只报数值不判对错
+键 = 角色加成_经验获得_百分比_武斗
+成长前 = GET_GROWTH_COEF(角色, "武斗")
+百账旧 = 角色加成账本:(角色):(键)
+角色加成账本:(角色):(键) += 5000
+成长后 = GET_GROWTH_COEF(角色, "武斗")
+角色加成账本:(角色):(键) = 百账旧
+PRINTFORML 成长系数 武斗 +50％后 {成长前}→{成长后}（受上下限钳制，不变不一定是错）
+
+LOCAL:3 = 10000 + GET_CHARA_BONUS(角色, 角色加成_数值_妊娠补正_百分比)
+PRINTFORML 妊娠补正 万分率{LOCAL:3}（消费点在 CHECK_PREGNANT，10000=不变）
+
+IF 错数 > 0
+	SETCOLOR カラー_警告
+	PRINTFORML ★失败 {错数} 项 —— 加成没接上或公式不对
+	RESETCOLOR
+ELSE
+	PRINTL 全部 ○：能力/感情/崩坏/上限的消费点与期望一致（临时值已还原）
+ENDIF
+PRINTFORMW 本页不写基础值，想长期生效去 [加成] 页。

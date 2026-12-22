@@ -1,0 +1,43 @@
+﻿@SELECT_CHARA_RANDOM_LOGIC_REV_TRAINER(对象)
+#DIM 对象
+;メイン调教者はこの前段阶で含まれてるのでパス
+SIF GET_ID(对象) == FLAG:逆调教メイン调教者
+	RETURN 0
+SIF CFLAG:(对象):所属 != CFLAG:MASTER:捕虏先 || CFLAG:(对象):捕虏先 || CFLAG:(对象):特殊状态
+	RETURN 0
+SIF !CFLAG:(对象):面识 && RAND:3
+	RETURN 0
+SIF ABL:(对象):性知识 < 2
+	RETURN 0
+SIF CONFIG:17 && !CFLAG:(对象):面识
+	RETURN 0
+RETURN 1
+
+@SELECT_CHARA_RANDOM_BIAS_REV_TRAINER(对象)
+#DIM 对象
+RETURN MAX(CFLAG:对象:好感度, CFLAG:对象:依存度, CFLAG:对象:从属度, CFLAG:对象:支配度)
+
+
+;-------------------------------------------------
+;逆调教の参加者决定
+;-------------------------------------------------
+@SELECT_REV_TRAINER()
+#DIM LCOUNT
+#DIM メイン
+VARSET メイン, -1
+
+CALL SELECT_CHARA_RANDOM_MULTI(5, "REV_TRAINER", "REV_TRAINER")
+
+SIF SELECTED_CHARA_NUM == 0
+	RETURN -1, 0
+
+FOR LOCAL, 0, SELECTED_CHARA_NUM
+	LOCAL:1 = SELECTED_CHARA:LOCAL
+	CFLAG:(LOCAL:1):调教参加フラグ = 1
+	CFLAG:(LOCAL:1):强制友好化 = 1
+	SIF LOCAL == 0
+		メイン = LOCAL:1
+NEXT
+
+RETURN メイン, SELECTED_CHARA_NUM
+

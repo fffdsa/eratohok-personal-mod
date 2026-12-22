@@ -1,0 +1,35 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_GET_A_GRIMOIRE_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_GET_A_GRIMOIRE_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_GET_A_GRIMOIRE(对象)
+#DIM 对象
+
+PRINTFORML 在探索的时候、发现了一本古老的书
+PRINTFORMW 好像是魔术书
+IF TALENT:对象:妖术知识 == 1
+	PRINTFORML 里面记载着关于妖术的知识
+	PRINTFORML 内容十分有趣
+	PRINTFORMW 把魔导书放入怀中、结束了探索
+	CALL PRINT_ADD_EXP(对象, "妖术经验值",RAND:150 + 60, 1)
+ELSE
+	PRINTFORML ……即使翻了几页也完全不明白里面写着什么
+	PRINTFORML 估计内容是瞎写的吧
+	PRINTFORMW 把书丢回了原地、结束了探索
+ENDIF
+RETURN 1
+

@@ -1,0 +1,97 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_27_PERSONAL_0_EXIST
+RETURN 1
+
+@SKILL_27_PERSONAL_0_NAME
+RESULTS = 狼狈逃脱
+
+;レベルは1-5まで
+@SKILL_27_PERSONAL_0_LEVEL
+RETURN 2
+
+;对象选择
+@SKILL_27_PERSONAL_0_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动判定
+@SKILL_27_PERSONAL_0_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+SIF 发动部队 < 0
+	RETURN 0
+
+RETURN GET_SOLDIER(发动势力, 发动部队) < GET_SOLDIER(对象势力, 对象部队) 
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_27_PERSONAL_0_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_27_PERSONAL_0_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML %ANAME(发动者)%判断这场战斗无法获得胜利，于是自个儿跑了！
+LOCAL:1 = MIN(GET_SOLDIER(发动势力, 发动部队), 1)
+LOCAL:2 = MAX(GET_SOLDIER(发动势力, 发动部队) - 1, 0)
+
+FOR LOCAL, BATTLE_COMMANDER_NUM:发动侧 - 1, -1, -1
+	SIF !BATTLE_SUMMONED_CHARA:发动侧:LOCAL
+		CALL FORCE_FREE(BATTLE_COMMANDER:发动侧:LOCAL)
+	CALL BATTLE_COMMANDER_WITHDRAWAL(发动侧, LOCAL)
+NEXT
+
+CALL SET_SOLDIER(发动势力, 发动部队, LOCAL:1, 1)
+COUNTRY_SOLDIER:(发动部队 >= 0 ? 发动势力 # CITY_OWNER:(发动势力)) += LOCAL:2
+
+@SKILL_27_PERSONAL_0_EXPLANATION
+RESULTS = 技能发动时，若我方部队兵力少于敌方部队，则我方全体士官撤退，部队仅保留1名士兵，其余兵力返回势力。
+
+@SKILL_27_PERSONAL_0_CANT_TELL
+
+@SKILL_27_PERSONAL_0_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 500

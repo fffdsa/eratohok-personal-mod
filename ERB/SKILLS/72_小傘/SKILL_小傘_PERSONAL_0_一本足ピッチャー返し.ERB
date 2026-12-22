@@ -1,0 +1,105 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_72_PERSONAL_0_EXIST
+RETURN 1
+
+@SKILL_72_PERSONAL_0_NAME
+RESULTS = 单脚投手返
+
+;レベルは1-5まで
+@SKILL_72_PERSONAL_0_LEVEL
+RETURN 2
+
+;对象选择
+@SKILL_72_PERSONAL_0_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动判定
+@SKILL_72_PERSONAL_0_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN GET_SOLDIER(发动势力, 发动部队) > 0 && GET_SOLDIER(对象势力, 对象部队) > 0
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_72_PERSONAL_0_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_72_PERSONAL_0_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML 把受到的伤害返还回去！
+
+IF 发动侧 == 0
+	CALL BATTLE_PREPARE_VARS(发动势力, 发动部队, 对象势力, 对象部队)
+ELSE
+	CALL BATTLE_PREPARE_VARS(对象势力, 对象部队, 发动势力, 发动部队)
+ENDIF
+
+BATTLE_INT:发动侧 = 1
+BATTLE_INT:对象侧 = 1
+
+IF 发动侧 == 0
+	CALL BATTLE_CALC_CORE(发动势力, 发动部队, 对象势力, 对象部队)
+ELSE
+	CALL BATTLE_CALC_CORE(对象势力, 对象部队, 发动势力, 发动部队)
+ENDIF
+
+VARSET BATTLE_RATE_DMG
+
+IF GET_SOLDIER(发动势力, 发动部队) > BATTLE_DMG:发动侧
+	CALL DECREASE_SOLDIER(对象势力, 对象部队, MAX(BATTLE_DMG:发动侧 / 2, 100), 1)
+ELSE  
+	PRINTFORML ……但是失败了！
+ENDIF
+
+
+@SKILL_72_PERSONAL_0_EXPLANATION
+RESULTS = 技能发动时，重新计算一次战斗伤害；若我方部队兵力高于本轮受到的伤害，则敌方部队兵力减少该伤害的1/2（有保底），否则技能失败。
+
+@SKILL_72_PERSONAL_0_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 150

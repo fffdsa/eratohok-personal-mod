@@ -1,0 +1,128 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_ARROGANT_SOLDIER_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_ARROGANT_SOLDIER_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_ARROGANT_SOLDIER(对象)
+#DIM 对象
+
+PRINTFORML 在酒馆里喝酒的时候、突然听到了怒吼声
+PRINTFORMW 有数名士兵正在纠缠着店员
+PRINTFORML
+CALL ASK_MULTI("上前提醒", "不管")
+
+IF RESULT == 1
+	PRINTFORML 这种事总是会有的
+	PRINTFORML 不管它
+	RETURN 1
+ENDIF
+
+PRINTFORML 不能置之不理
+PRINTFORML 虽然上前提醒了、但是喝醉的他们完全没有听进去
+PRINTFORML
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "武斗"))
+CALL ASK_MULTI("惩罚", "放弃")
+
+IF RESULT == 1
+	PRINTFORML 已经无药可治了
+	PRINTFORML 不管它
+	RETURN 1
+ENDIF
+
+PRINTFORML 决定稍微「教育」他们一下
+PRINTFORML 挑衅他们、把他们引到了店外
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF LIMIT(ABL:对象:武斗, 30, 80) > RAND:100
+	IF IS_MALE(对象) || !CONFIG:203
+		PRINTFORML 尽情的教育了他们
+		PRINTFORML 从倒地的他们的钱包中取出了赔偿费、交给了店家
+		CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:100 + 50)
+		CALL PRINT_ADD_EXP(对象, "防卫经验值",RAND:100 + 50)
+		RETURN 1
+	ELSE
+		PRINTFORML 尽情的教育了他们
+		PRINTFORML 从倒地的他们的钱包中取出了赔偿费、交给了店家
+		PRINTFORML 傲慢的%ANAME(对象)%看着他们不服输的表情，决定对士兵们进行「惩罚」
+		PRINTFORMW 用铁链拉扯著士兵们、把他们带到了监狱里
+		PRINTFORML
+		PRINTFORML 穿着军官服的%ANAME(对象)%自己扯开上衣、男人们惊讶的发现%ANAME(对象)%并没有穿内衣
+		PRINTFORML %ANAME(对象)%走到男人面前拉起裙子、底下%STR_BODY("膣：处女确认：时间经过", 对象)%展露在男人们面前
+		PRINTFORMW 恶狠狠的将雌穴压在其中一个男人脸上、同时命令其余士兵脱下裤子、用肉棒对自己「敬礼」
+		PRINTFORML 男人们看着身为长官的%ANAME(对象)%傲慢的表情和魅惑的肉体、脱下裤子露出勃起的肉棒
+		PRINTFORML %ANAME(对象)%边享受着男人的舔穴奉仕边检阅着肉棒们的大小、直到找出最大的肉棒后
+		PRINTFORML 命令这跟肉棒的主人平躺下、站在男人上方的%ANAME(对象)%将自己%STR_BODY("膣：处女确认：时间经过", 对象)%对准肉棒气势十足的坐了下去
+		PRINTFORML 湿润的淫肉缠绕住肉棒、%ANAME(对象)%满足的吐出一口气后扭动着腰同时将目光对准剩余的男人、勾了勾手指
+		PRINTFORML 男人们立刻上前、%ANAME(对象)%双手握住了肉棒、同时含住了另一根离自己最近的肉棒
+		PRINTFORML 男人们舒爽的浑身颤抖、只能拼命忍耐著快感
+		PRINTFORML 但是最后一滴精液都要榨取出来的%ANAME(对象)%并没有停下「惩罚」、名为性欲的野兽开始了狩猎
+		PRINTFORMW 很快就到达极限的男人们把大量的精液射在了%ANAME(对象)%的脸和%STR_BODY("胸：性交：骑乘位", 对象)%上
+		PRINTFORML
+		PRINTFORML 已经浑身沾满精液的%ANAME(对象)%却没有满足、强行给男人们喂食了肉棒勃起药剂
+		PRINTFORMW 之后在男人们昏迷前狠狠榨取着、%ANAME(对象)%全身都得到了精液滋润
+		CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, 苦痛快乐", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精", GET_SPERM_ID("士兵"), @"士兵的\@RAND:2 ? 肉棒 # 嘴唇\@", "士兵", "", "名为惩罚的榨精")
+		PRINTFORML
+		PRINTFORML 在天色渐渐发白时、%ANAME(对象)%拿着一杯收集到的精液、一边喝着一边抚摸著仍然袒露著的巨乳
+		PRINTFORMW 在狱卒们渴望又恐惧的眼神中走了出去
+		CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:100 + 50)
+		CALL PRINT_ADD_EXP(对象, "防卫经验值",RAND:100 + 50)
+	ENDIF
+RETURN 1
+ELSEIF IS_MALE(对象)
+	PRINTFORML 被打败了
+	PRINTFORML %ANAME(对象)%遍体鳞伤的返回了据点
+	CALL ADD_COOLTIME(对象, 2)
+ELSE
+
+	IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+		PRINTFORML 被打败了
+		PRINTFORML 但是围观的人们渐渐多了起来，那些士兵们也不敢造次，只好灰溜溜地离开
+		PRINTFORMW 有这份心意就很感激了，被打倒在地上的%ANAME(对象)%得到了店员小姐们的感谢，被带进了店的深处
+		PRINTFORML
+		PRINTFORML 被脱掉衣服的%ANAME(对象)%得到了店员们的奉仕
+		PRINTFORML 纤细的手指按摩起了%ANAME(对象)%的全身，很快缓解了受伤部位的疼痛
+		PRINTFORML 许多丰满的胸部在%ANAME(对象)%身上不停挤压着，充满弹性的触感渐渐消除了她身上的疲劳
+		PRINTFORML 敏感的部位也好好得到了刺激，%STR_BODY("胸：感触", 对象)%被握在在手中轻轻揉捏着，%STR_BODY("乳首：欲情", 对象)%也被含在嘴里用舌头包裹了起来
+		PRINTFORMW 下面的嘴上，手指和舌头沿着%STR_BODY("阴唇：处女确认", 对象)%周围打着转，不时伸进去逗弄一下粉红的褶皱，令%ANAME(对象)%的身体不断因快感而颤抖着
+		PRINTFORML 粘稠的爱液从小穴中汹涌而出，立刻被舌头在股间涂抹均匀，充满情欲的气味渐渐在房间中弥散开来
+		PRINTFORML 无力地接受着店员们的玩弄，%ANAME(对象)%在全身的快感中达到了多次高潮。看到因快乐而吐出舌头的%ANAME(对象)%的样子，店员们的下体也逐渐湿润了起来
+		PRINTFORMW 店员们开始轮流使用起%ANAME(对象)%的肉体，在她颤抖着抽动的股间摩擦起了阴唇，渐渐把她当成了百合用性处理道具……
+		CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, 轮奸, 百合", "接吻丧失",0, @"店员小姐的\@RAND:2 ? 秘贝 # 嘴唇\@", "", "", "轮奸")
+		PRINTFORML
+		PRINTFORMW 直到天色发白时，%ANAME(对象)%才在店员小姐们的簇拥下，拖着无力的双腿走出了店门
+	ELSE
+		PRINTFORML 被打败了
+		PRINTFORMW 他们打算对傲慢的%ANAME(对象)%进行「教育」、把她带到了小巷子里
+		PRINTFORML
+		PRINTFORML 被剥得精光的%ANAME(对象)%被他们轮奸了
+		PRINTFORML 被强行要求用骑乘位奉仕其中一个男人、同时还要用双手捋动其他士兵的肉棒
+		PRINTFORML 只要动作稍微慢下来就会遭到毫不留情的殴打、%ANAME(对象)%只能流着泪拼命的奉仕
+		PRINTFORML 被士兵指示着刺激肉棒、连最后一滴精液都要榨取出来的%ANAME(对象)%不停的扭动着腰
+		PRINTFORMW 理所当然的被膣内射精了、%STR_BODY("膣：处女确认：时间经过", 对象)%内灼热的感觉让%ANAME(对象)%浑身颤抖
+		PRINTFORML 在这期间其他的奉仕也没有停下、很快就到达极限的他们把大量的精液射在了%ANAME(对象)%的脸和%STR_BODY("胸：性交：骑乘位", 对象)%上
+		PRINTFORML 面对已经浑身沾满泥土和精液的%ANAME(对象)%、但是他们依然毫不留情地接着插入了下一根肉棒
+		PRINTFORMW 之后在他们满意前被狠狠侵犯着、%ANAME(对象)%也渐渐的被教育成了顺从的雌性奴隶
+		CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, 苦痛快乐", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精", GET_SPERM_ID("士兵"), @"士兵的\@RAND:2 ? 肉棒 # 嘴唇\@", "士兵", "", "轮奸")
+		PRINTFORML
+		PRINTFORMW 在天色渐渐发白时、被狠狠轮奸后的%ANAME(对象)%被扔在了垃圾场里
+	ENDIF
+
+	CALL ADD_COOLTIME(对象, 2)
+ENDIF
+
+
+RETURN 1

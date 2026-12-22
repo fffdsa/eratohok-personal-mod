@@ -1,0 +1,146 @@
+﻿;-------------------------------------------------
+;「特殊技术を调查する」
+;7 分支的说明/前提/效果见 科技/研究机构_调查特殊技术_条目.ERB
+;表定义见 科技/特殊技术_定义.ERH
+;-------------------------------------------------
+@Colonial_Office_university_RESEARCH_SP_TECH
+#DIM 外来人
+#DIM 触手
+#DIM 选择对象
+#DIM 连邦ナンバー
+#DIM 连邦主导国
+#DIM 外交对象
+#DIM 连邦构成国, MAX_COUNTRY
+#DIM FIRST_LINE
+#DIM 是外人
+#DIM 行
+#DIM 档
+#DIMS 效果名
+FIRST_LINE = LINECOUNT
+
+;连邦ナンバーを検索
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			连邦ナンバー = LOCAL:0
+			BREAK
+		ENDIF
+	NEXT
+NEXT
+;连邦构成国を検索
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1) = 1
+		连邦主导国 = TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1
+	ELSEIF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0) = 1
+	ENDIF
+NEXT
+
+外来人 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_外来人)
+触手 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手)
+是外人 = (CFLAG:MASTER:所属 == 外来人)
+
+;自势力が「外来人」であるとき、研究提携をしているものとみなす。
+IF CFLAG:MASTER:所属 == 外来人
+	IS_RESEARCH_AGREEMENT_WITH_SP:(CFLAG:MASTER:所属) = 1
+ENDIF
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF IS_SP_COUNTRY(LOCAL:0) && LOCAL:0 > 0 && LOCAL:0 == 触手
+		外交对象 = LOCAL:0
+		BREAK
+	ENDIF
+NEXT
+
+$SHOW_LOOP
+
+PRINTFORML 以调查特殊势力得到的知识为基础，研究特殊技术
+;TranslatedMark 研究ポイントを消费して、特殊な技术を研究します
+PRINTFORML
+PRINTFORML 现在的研究点数[ {RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属)} ]
+;TranslatedMark 现在の研究ポイント[ {RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属)} ]
+;必要な研究ポイントは、自势力が「外来人」であるとき50、そうでないとき100
+IF CFLAG:MASTER:所属 == 外来人
+	PRINTFORML 需要研究点数50
+	;TranslatedMark 研究ポイントが50必要です
+ELSE
+	PRINTFORML 需要研究点数100
+	;TranslatedMark 研究ポイントが100必要です
+ENDIF
+CALL SINGLE_DRAWLINE
+
+PRINTBUTTON "[与外部世界通信]", 51
+;TranslatedMark [外の世界と交信する]
+PRINTL
+PRINTBUTTON "[进行妖力研究]", 52
+;TranslatedMark [妖力研究を实施する]
+PRINTL
+PRINTL
+PRINTBUTTON "[精子发电站]", 1
+;TranslatedMark [精子力发电]
+PRINTL
+PRINTBUTTON "[触手・信标]", 2
+;TranslatedMark [テンタクル・ビーコン]
+PRINTL
+PRINTBUTTON "[触手・戴森炮]", 3
+;TranslatedMark [テンタクル・ダイソン炮]
+PRINTL
+PRINTBUTTON "[类星触陨]", 4
+;TranslatedMark [Quasi-stellar Tentacle Obliterator]
+PRINTL
+PRINTBUTTON "[矩阵奸脑]", 5
+;TranslatedMark [マトリョーシ奸ブレイン]
+PRINTL
+
+CALL SINGLE_DRAWLINE
+PRINTL
+CALL SP技术_详情(选择对象, 是外人)
+CALL SINGLE_DRAWLINE
+
+PRINTL
+PRINTBUTTON "99[取消]", 99
+;TranslatedMark 99[戻る]
+PRINTL
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 99
+	REDRAW 1
+	RETURN
+
+ELSEIF GROUPMATCH(RESULT,1,2,3,4,5,51,52)
+	选择对象 = RESULT
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+
+ELSEIF RESULT >= 101 && RESULT <= 105 && RESULT == 选择对象 + 100 && SP技术_前提成立(选择对象)
+	IF 是外人
+		RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) -= 50
+	ELSE
+		RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) -= 100
+	ENDIF
+	行 = SP技术_表行(选择对象)
+	档 = SP_TECH_DEF_完成档:行
+	RESEARCH_UNIVERSITY_CAN_KNOWLEDGE_SP:(CFLAG:MASTER:所属):档 = 1
+	效果名 = %SP_TECH_DEF_效果函:行%
+	CALLFORM %效果名%, 连邦ナンバー, 连邦主导国, 外交对象
+
+ELSEIF RESULT == 151 && 选择对象 == 51 && TALENT:(NAME_TO_CHARA("灵梦")):隶属 >= 1 && TALENT:(NAME_TO_CHARA("紫")):隶属 >= 1 && TALENT:(NAME_TO_CHARA("蓝")):隶属 >= 1 && SP_COUNTRY_APPEARED:特殊势力_外来人 == 0
+	行 = SP技术_表行(51)
+	效果名 = %SP_TECH_DEF_效果函:行%
+	CALLFORM %效果名%, 连邦ナンバー, 连邦主导国, 外交对象
+
+ELSEIF RESULT == 152 && 选择对象 == 52 && HAVE_GOODS_EXECUTED:6 >= 5 && ABL:MASTER:妖术 >= 60 && SP_COUNTRY_APPEARED:特殊势力_触手 == 0
+	行 = SP技术_表行(52)
+	效果名 = %SP_TECH_DEF_效果函:行%
+	CALLFORM %效果名%, 连邦ナンバー, 连邦主导国, 外交对象
+
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+CLEARLINE LINECOUNT - FIRST_LINE
+
+RESTART

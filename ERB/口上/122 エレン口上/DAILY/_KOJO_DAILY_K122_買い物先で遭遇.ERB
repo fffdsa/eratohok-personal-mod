@@ -1,0 +1,102 @@
+﻿@KOJO_DAILY_K122_SHOPPING_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K122_SHOPPING_RATE(对象)
+#DIM 对象
+RETURN 20
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K122_SHOPPING_DECISION(对象)
+#DIM 对象
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1) && !TALENT:对象:服从
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K122_SHOPPING_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K122_SHOPPING(对象)
+#DIM 对象
+
+PRINTDATA
+	DATAFORM 去城下町买晚饭的材料
+	DATAFORM 去城下町买夜宵用的团子
+	DATAFORM 去城下町找美味的酒
+	DATAFORM 去城下町买新兵书
+ENDDATA
+PRINTFORML 的时候、遇见了同样是来买东西的%ANAME(对象)%
+;SHOW_IMAGE ai_k122_e1_1
+CALL SHOW_IMAGE("ai_k122_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+IF TALENT:对象:正妻
+	SELECTCASE RAND:5
+	CASE 1
+		PRINTFORMW 「我来买晚饭的材料、%ANAME(MASTER)%也一起吧？」
+	CASE 2
+		PRINTFORMW 「%ANAME(MASTER)%要买什么可以和我说说么%UNICODE(0x2665)%」
+	CASE 3
+		PRINTFORMW 「买完东西后一起去甜品店喝茶吧%UNICODE(0x2665)%」
+	CASE 4
+		PRINTFORMW 「今天一起做晚饭吧%UNICODE(0x2665)%」
+	CASEELSE
+		PRINTFORMW 「啊%UNICODE(0x2665)% %ANAME(MASTER)%也来买东西么%UNICODE(0x2665)%」
+	ENDSELECT
+	PRINTFORMDW 和%ANAME(对象)%一起愉快地购物了
+	;正妻かつ好感度100万以上なら大幅に好感度が上がる
+	IF CFLAG:对象:好感度 >= 1000000
+		LOCAL:1 = MIN((CFLAG:对象:好感度 / 300), 10000)
+	ELSE
+		LOCAL:1 = 500
+	ENDIF
+ELSEIF TALENT:对象:恋人 && TALENT:对象:恋慕
+	SELECTCASE RAND:2
+	CASE 1
+		PRINTFORMW 「难得遇见、就一起去买东西吧%UNICODE(0x2665)%」
+	CASEELSE
+		PRINTFORMW 「你好%UNICODE(0x2665)%」
+	ENDSELECT
+	PRINTFORMDW 和%ANAME(对象)%一起愉快地购物了
+	LOCAL:1 = 200
+ELSEIF TALENT:对象:恋慕 || TALENT:对象:亲友
+	SELECTCASE RAND:2
+	CASE 1
+		PRINTFORMW 「啊%UNICODE(0x2665)% 这不是%ANAME(MASTER)%么%UNICODE(0x2665)%」
+	CASEELSE
+		PRINTFORMW 「在这种地方遇见还真是偶然啊%UNICODE(0x2665)%」
+	ENDSELECT
+	PRINTFORMDW 和%ANAME(对象)%愉快地聊了一会
+	LOCAL:1 = 100
+ELSEIF CFLAG:对象:好感度 >= 500
+	PRINTFORMW 「啊啦、你也在买东西啊？」
+	PRINTFORMDW 和%ANAME(对象)%说了会话
+	LOCAL:1 = 50
+ELSE
+	PRINTFORMW 「啊啦、真巧」
+	PRINTFORMDW 和%ANAME(对象)%稍微打了个招呼
+	LOCAL:1 = 5
+ENDIF
+PRINTFORML 
+CALL COLOR_PRINTW(@"%NAME_FORMAL(对象)%的好感度提高了{LOCAL:1}", カラー_注意)
+;そこそこ上升するので有用か
+CFLAG:对象:好感度 += LOCAL:1
+
+
+RETURN 1
+

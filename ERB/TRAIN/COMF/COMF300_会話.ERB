@@ -1,0 +1,212 @@
+﻿;会话
+
+;-------------------------------------------------
+;コマンド名称
+;-------------------------------------------------
+@COM_NAME300
+RESULTS:0 = 会话
+RESULTS:1 = 听对方说话
+
+;-------------------------------------------------
+;选择可否判定
+;-------------------------------------------------
+@COM_ABLE300
+;共通部分
+CALL COM_ABLE_COMMON(300)
+SIF RESULT == 0
+	RETURN 0
+;主人公がプレイヤーのとき限定
+SIF MPLY:0 != MASTER
+	RETURN 0
+;キス中は不可
+SIF IS_EQUIP(MPLY:0, 342)
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;メイン处理
+;-------------------------------------------------
+@COM300
+LOCAL:0 = 0
+LOCAL:1 = 0
+
+;印象值がベースとなります
+LOCAL:0 += REL_LIKE:(MTAR:0):(MPLY:0) / 20
+LOCAL:1 += REL_HATE:(MTAR:0):(MPLY:0) / 20
+;抑压・孤高によるLOCAL:0の减衰削りました（极端な结果になるので）
+SIF TALENT:(MTAR:0):压抑
+	LOCAL:1 += YOKUATSU_RATE(MTAR:0) / 3
+SIF TALENT:(MTAR:0):孤高
+	LOCAL:1 += KOKOU_RATE(MTAR:0) / 3
+;好感度条件最良时LOCAL:0 = 25 LOCAL:1 = 5が大成功率ちょうど良い塩梅と思われます（今のところ）
+;最恶时はLOCAL:0 = 0 LOCAL:1 = 80となりますが、これでも初见话しかけて紫や依姬に斩りかかられることは稀なようです（今のところ）
+;ただし会话はほとんど通用しません　外交で嫌われたせいです　酒を饮ませましょう
+LOCAL:0 = LIMIT(LOCAL:0, 0, 25)
+LOCAL:1 = LIMIT(LOCAL:1, 5, 80)
+
+;コマンドの成否をTFLAG:18にセット
+CALL JUDGE_COM_RESULT(MTAR:0, LOCAL:0, LOCAL:1)
+
+;●プレイヤー侧の处理
+;固定で获得するソース
+SOURCE:(MPLY:0):欢乐 = 30
+
+;亲密に应じた欢乐のソース追加
+CALL ADD_SOURCE_KANRAKU(MPLY:0, 140)
+
+;主导权に应じたソースの追加
+CALL ADD_SOURCE_INITIATIVE_N(MPLY:0, 50, 50)
+
+;●ターゲット侧の处理
+;固定で获得するソース
+SOURCE:(MTAR:0):欢乐 = 30
+
+;亲密に应じた欢乐のソース追加
+CALL ADD_SOURCE_KANRAKU(MTAR:0, 140)
+
+;主导权に应じたソースの追加
+CALL ADD_SOURCE_INITIATIVE_N(MTAR:0, 50, 50)
+
+;相手の机嫌によって效果が变化
+LOCAL:2 = MAX(PALAM:(MTAR:0):怒外, PALAM:(MTAR:0):哀外, PALAM:(MTAR:0):怖外)
+LOCAL:3 = MAX(PALAM:(MTAR:0):怒主, PALAM:(MTAR:0):哀主, PALAM:(MTAR:0):怖主)
+IF LOCAL:2 >= 100
+;	;<孤高> or <压抑> があり依存度が300未满の场合
+;	IF (TALENT:(MTAR:0):孤高 || TALENT:(MTAR:0):压抑) && CFLAG:(MTAR:0):3 < 300
+;		;必ず失败
+;		TFLAG:18 = -1
+;		;地の文用にフラグを设定
+;		TFLAG:17 = 4
+	IF LOCAL:2 > LOCAL:3
+		IF LOCAL:2 == PALAM:(MTAR:0):怒外
+			;愚痴を聴く
+			SOURCE:(MTAR:0):优越 += 50
+			TIMES SOURCE:(MTAR:0):欢乐, 2.00
+			SOURCE:(MTAR:0):解消 += MIN(LOCAL:2, 400)
+			;地の文用にフラグを设定
+			TFLAG:17 = 1
+		ELSE
+			;话を聴く
+			SOURCE:(MTAR:0):爱情 += 30
+			CALL ADD_SOURCE_AIZYOU(MTAR:0, 50)
+			SOURCE:(MTAR:0):解消 += MIN(LOCAL:2, 400)
+			;地の文用にフラグを设定
+			TFLAG:17 = 2
+		ENDIF
+		;必ず成功
+		IF TFLAG:18 == -1
+			TFLAG:18 = 0
+		ENDIF
+	ELSE
+		;必ず失败
+		TFLAG:18 = -1
+		;地の文用にフラグを设定
+		TFLAG:17 = 3
+		SIF (TALENT:(MTAR:0):孤高 || TALENT:(MTAR:0):压抑)
+			TFLAG:17 = 4
+	ENDIF
+ENDIF
+
+;失败
+IF TFLAG:18 == -1
+	TIMES SOURCE:(MTAR:0):欢乐, 0.20
+	SOURCE:(MTAR:0):不满 += 300
+	TFLAG:37 -= 5
+;成功
+ELSEIF TFLAG:18 == 0
+	TFLAG:37 += 2
+;大成功
+ELSE
+	TIMES SOURCE:(MTAR:0):欢乐, 2.00
+	TFLAG:37 += 10
+ENDIF
+
+;主导度变化基准值
+TFLAG:49 = 2
+
+;倒错度变化基准值
+TFLAG:50 = -1
+
+RETURN 1
+
+;-------------------------------------------------
+;地の文(前文)
+;-------------------------------------------------
+@COM_TEXT_BEFORE300
+IF TFLAG:17 == 1
+	;主导权が主人公侧
+	IF IS_INITIATIVE(MASTER)
+		PRINTFORMW %ANAME(MPLY:0)%听了%ANAME(MTAR:0)%的牢骚
+		PRINTFORML %ANAME(MTAR:0)%的愤怒平息了一点…
+	;主导权が相手侧
+	ELSE
+		PRINTFORMW %ANAME(MPLY:0)%被迫听着%ANAME(MTAR:0)%不断发著牢骚
+		PRINTFORML %ANAME(MTAR:0)%的愤怒平息了一点…
+	ENDIF
+ELSEIF TFLAG:17 == 2
+	;主导权が主人公侧
+	IF IS_INITIATIVE(MASTER)
+		PRINTFORMW %ANAME(MPLY:0)%决定听听%ANAME(MTAR:0)%的烦悩
+		PRINTFORML %ANAME(MTAR:0)%的心稍微平静了一些…
+	;主导权が相手侧
+	ELSE
+		PRINTFORMW %ANAME(MTAR:0)%毫不隐瞒的对%ANAME(MPLY:0)%诉说着烦悩
+		PRINTFORML %ANAME(MTAR:0)%的心稍微平静了一些…
+	ENDIF
+ELSEIF TFLAG:17 == 3
+	PRINTFORMW %ANAME(MPLY:0)%想听听%ANAME(MTAR:0)%的心里话、但是被拒绝了
+	PRINTFORML 对话中断后空气中弥漫着尴尬的气息…
+ELSEIF TFLAG:17 == 4
+	PRINTFORMW %ANAME(MPLY:0)%想听听%ANAME(MTAR:0)%的心里话、但是被拒绝了
+	PRINTFORML 对话中断后空气中弥漫着尴尬的气息…
+ELSE
+	PRINTFORM %ANAME(MPLY:0)%和%ANAME(MTAR:0)%
+	IF TALENT:(MTAR:0):恋人
+		IF RAND:5 == 0
+			PRINTFORM 指尖缠在一起、说着话
+		ELSEIF RAND:4 == 0
+			PRINTFORM 靠在一起聊着天
+		ELSEIF RAND:3 == 0
+			PRINTFORM 有些害羞地对话着
+		ELSEIF RAND:2 == 0
+			PRINTFORM 一边嬉戏一边谈笑
+		ELSE
+			PRINTFORM 满面微笑地对话着
+		ENDIF
+	ELSE
+		IF RAND:6 == 0
+			PRINTFORM 唠著家常
+		ELSEIF RAND:5 == 0
+			PRINTFORM 说着闲话
+		ELSEIF RAND:4 == 0
+			PRINTFORM 说着废话
+		ELSEIF RAND:3 == 0
+			PRINTFORM 说着无聊的话
+		ELSEIF RAND:2 == 0
+			PRINTFORM 说着微不足道的事
+		ELSE
+			PRINTFORM 说了会话
+		ENDIF
+	ENDIF
+	PRINTFORMW
+	IF TFLAG:18 == 1
+		PRINTFORML 度过了愉快的时光…
+	ELSEIF TFLAG:18 == -1
+		PRINTFORML 对话中断后空气中弥漫着尴尬的气息…
+	ENDIF
+ENDIF
+
+;--------------------------------------------------------
+;地の文(パラメータ・刻印变动后)
+;--------------------------------------------------------
+@COM_TEXT_LAST300
+;日常コマンドに共通の地の文
+CALL COM_TEXT_LAST_LIFE
+
+;-------------------------------------------------
+
+;コマンド区分
+;-------------------------------------------------
+
+@COM_AVAILABLE_WHEN300
+RETURN コマンド_日常

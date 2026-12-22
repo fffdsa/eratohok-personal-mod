@@ -1,0 +1,87 @@
+﻿;---------------------
+;对应するデイリーのDISABLEを返す。设定しない场合、イベントは发生しない。
+;---------------------
+@KOJO_DAILY_K32_DERIVATION_MIZUASOBI_DISABLE(对象)
+#DIM 对象
+RETURN KOJO_DAILY_GET_DISABLE_CONFIG(对象, "MIZUASOBI")
+
+;---------------------
+;发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K32_DERIVATION_MIZUASOBI_DECISION(对象)
+#DIM 对象
+
+;对象のデイリー「水游び」で游んでいない、またはイベント终了济みなら驮目
+SIF KDVAR:对象:文_水游び != 1
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;本体
+;---------------------
+@KOJO_DAILY_K32_DERIVATION_MIZUASOBI(对象)
+#DIM 对象
+
+PRINTFORML %ANAME(MASTER)%正在睡觉时、有人敲门了
+PRINTFORMW %ANAME(对象)%来探访了
+PRINTFORMW 「啊ー……%ANAME(MASTER)%、你身体状况如何？」
+PRINTFORMW 「那个、不好意思、令你因为我的一时任性而生病了」
+PRINTFORML
+CALL ASK_YN("你真是客气了", @"这不是%ANAME(对象)%的错")
+SELECTCASE RESULT
+	CASE 0
+		CFLAG:对象:好感度 += 100
+		PRINTFORML %ANAME(对象)%现在的态度比平时真是客气得多了
+		PRINTFORMW 这样说后、%ANAME(对象)%嘟起嘴来
+		PRINTFORMW 「真是失礼。我是诚心诚意想道歉啊」
+		PRINTFORMW 「嘛、看来你还有精神说俏皮话呢」
+		PRINTFORMW 「比起这个、肚子饿了吧？　我做了碗粥给你。因为比较着重営养方面、所以味道不能保证」
+	CASE 1
+		PRINTFORMW 「能听到你这样说真是太好了」
+		PRINTFORML %ANAME(对象)%虽然嘴上这样说、但表情一脸阴沈
+		PRINTFORMW 「那个、肚子饿了吧？　我做了碗粥给你。因为比较着重営养方面、所以味道不能保证」
+ENDSELECT
+;SHOW_IMAGE ai_k32_e2_1
+CALL SHOW_IMAGE("ai_k32_e2_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML
+CALL ASK_YN("感激地吃掉", "现在肚子不饿")
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 谢谢你。肚子稍微有点饿呢
+		PRINTFORML %ANAME(对象)%拿起匙将粥递到你的口中
+		PRINTFORMW 「味道如何……？」
+		PRINTFORML
+		CALL ASK_YN("好吃", "难吃")
+		SELECTCASE RESULT
+			CASE 0
+				PRINTFORML 虽然说过不能保证味道、老实说、好吃
+				PRINTFORML 这样说后、%ANAME(对象)%的表情变得明朗起来
+				PRINTFORMW 「哼哼、对吧对吧、是我做的哦」
+				PRINTFORMW 「来来、吃了东西后、就慢慢地睡觉养精蓄锐吧」
+				PRINTFORML 被%ANAME(对象)%强制到床上休息了……
+				CALL COLOR_PRINTW("多得文的粥、感冒治愈了", カラー_注意)
+				CALL COLOR_PRINTW("治疗时间变成0了", カラー_注意)
+				CFLAG:对象:好感度 += 300
+				COOLTIME:MASTER:0 = 0
+			CASE 1
+				PRINTFORML 虽然说过不能保证味道、老实说、难吃
+				PRINTFORML 这样说后、%ANAME(对象)%变得面红耳赤
+				PRINTFORMW 「呣呣呣……！　明明人家难得担心你、你居然这样说！」
+				PRINTFORMW 「等着吧、我绝对会做出%ANAME(MASTER)%都觉得好吃的粥出来的！」
+				PRINTFORML %ANAME(对象)%有点生气地离开房间了……
+				CALL COLOR_PRINTW(@"%ANAME(对象)%进行了料理特训", カラー_注意)
+				CALL COLOR_PRINTW(@"%ANAME(对象)%的料理上升了5", カラー_注意)
+				CFLAG:对象:好感度 -= 300
+				ABL:对象:料理 += 5
+		ENDSELECT
+	CASE 1
+		PRINTFORMW 「呜、这样吗……」
+		PRINTFORMW 「那么没有办法了。那么、慢慢地睡觉养精蓄锐吧」
+		PRINTFORMW %ANAME(对象)%离开了房间……
+ENDSELECT
+KDVAR:对象:文_水游び = 2
+
+RETURN 1

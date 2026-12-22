@@ -1,0 +1,142 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_ADULT_SHOP_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_ADULT_SHOP_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_ADULT_SHOP(对象)
+#DIM 对象
+
+PRINTFORMW 看到了有些在意里面氛围的店、%ANAME(对象)%走了进去
+PRINTFORMW 昏暗的店内东西乱七八糟、有一位疑似店主的男性看了过来
+
+IF IS_MALE(对象)
+	PRINTFORMW 把店内看了个遍、但好像没有什么特别的东西
+	PRINTFORML %ANAME(对象)%很快就离开了店铺
+	RETURN 1
+ENDIF
+
+PRINTFORML 男人用品定的眼光打量著这边、然后询问道、想赚零花钱么？
+PRINTFORML 寻问到底是什么意思、他嘿嘿一笑拿出了一本相册
+PRINTFORML 拍摄了年轻的少女们的痴态的照片、密密麻麻的贴在里面
+PRINTFORMW 看来这里是卖这种可疑的东西的
+PRINTFORML
+CALL ASK_MULTI("拒绝", "拍摄裸照", "拍摄自慰照片", "拍摄性爱照片", "拍摄性爱视频")
+
+LOCAL = RESULT
+IF LOCAL == 0
+	PRINTFORML 怎么可能做那种事
+	PRINTFORMW 坚决拒绝后、离开了店铺
+	RETURN 0
+ENDIF
+
+PRINTFORML 虽然想着这种事情怎么能做、但是目光却无法离开相册
+PRINTFORMW 看见她们的痴态之后、心中感觉到了羡慕
+PRINTFORMW 烦恼了一会后、%ANAME(对象)%答应了店主的提案
+PRINTFORMW 在笑着的店主带领下、进入了店内深处
+PRINTFORML 
+SELECTCASE LOCAL
+	CASE 1
+		PRINTFORMW 照相机不停拍摄著、%ANAME(对象)%一丝不挂的%STR_BODY("身体", 对象)%
+		PRINTFORMW 手臂往胸前挤压、强调著%STR_BODY("胸：爱抚", 对象)%
+		PRINTFORMW 大幅张开双腿展示著%STR_BODY("阴唇：处女确认", 对象)%
+		PRINTFORMW 每当这样淫靡的姿态被记录下来的时候、%ANAME(对象)%的身体都会阵阵发烫……
+		CALL FUCK(对象, "露出")
+		PRINTFORMW 
+		PRINTFORML 数日后、店内的商品里增加了%ANAME(对象)%的写真集
+		PRINTFORMW 收录在里面的是拍下了爱液从秘所内溢出的满脸笑容的%PRONOUN(对象)%的一些照片
+	CASE 2
+		PRINTFORMW 在摄影棚定制的床上、%ANAME(对象)%暴露著自己的痴态
+		PRINTFORMW 当初还很紧张的%ANAME(对象)%、但是很快就完全沦陷在自慰的快感之中了
+		PRINTFORMW 一边揉捏著自己的%STR_BODY("胸：爱抚", 对象)%、\@ HAS_PENIS(对象) ? 一边捋动着自己的肉棒 # 一边玩弄著自己的%STR_BODY("クリ：欲情", 对象)%\@
+		PRINTFORMW 快门声响起之时、%ANAME(对象)%淫叫的声音就更加高昂了
+		PRINTFORMW 那淫荡高潮的样子、也毫无疑问的被记录在其中……
+		CALL FUCK(对象, "自慰, Ｃ, Ｂ, 露出" + (HAS_PENIS(对象) ? ", 射精" # ""))
+		PRINTFORMW
+		PRINTFORML 数日后、店内的商品里增加了%ANAME(对象)%的写真集
+		PRINTFORMW 日后写真集送来之时%ANAME(对象)%想起了摄影师的回忆、又自慰了一次
+	CASE 3
+	
+		IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORML 在摄影棚定制的床上，%ANAME(对象)%和另一个同样来赚零花钱的少女相拥着
+			PRINTFORML 对方似乎也是第一次做这种事，满脸通红地连话都说不好，最后还是%ANAME(对象)%安慰她冷静了下来
+			IF TALENT:对象:学习慢 || TALENT:对象:害羞
+				PRINTFORMW 但与初印象相反，进入状态的她就像换了个人一样，连续不断的攻击使得%ANAME(对象)%完全找不到还手的机会
+			ELSEIF TALENT:对象:小恶魔 || TALENT:对象:Ｓ气质
+				PRINTFORMW 被勾起兴趣的%ANAME(对象)%挑逗着少女的敏感部位，完全无法还击的她只能咬住嘴唇默默忍受着%ANAME(对象)%的折磨
+			ELSE
+				PRINTFORMW 二人互相摩擦着身体，保持着接吻的同时向对方发起进攻，分泌出的体液交融在了一起，逐渐变得不分你我
+			ENDIF
+			PRINTFORML 不断的快门声跳动着二人的神经，时刻提醒她们第三者的存在。但随着拍摄的渐渐深入，这却更进一步激起了双方的情欲
+			PRINTFORML 两人的身体重叠在一起，分开的秘贝之间，满溢的爱液拉出一条剔透的丝线，这一完美的画面正好被相机捕捉了下来
+			PRINTFORML 少女们由于重复绝顶而翻起白眼的样子，高潮时液体从小穴中喷射而出的样子，无一不成为了照片上的美好回忆
+			PRINTFORMW 想到自己下流的身姿将被许多不认识的人看到，%ANAME(对象)%的身体顿时变得更加火热……
+			CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｃ, Ｂ, Ｍ, 接吻, 口淫, 百合, 露出, 卖春", "接吻丧失",0, @"援交少女的\@RAND:2 ? 秘贝 # 嘴唇\@", "", "", "撮影中の卖春")
+			PRINTFORML
+			PRINTFORML 数日后、店内的商品里增加了%ANAME(对象)%的写真集
+			PRINTFORMW 写真集唤醒了摄影的回忆，%ANAME(对象)%好不容易找到了那时的少女，一起重温了当时的感觉
+			RETURN 1
+		ENDIF
+	
+		PRINTFORMW 在摄影棚定制的床上、%ANAME(对象)%和店主准备好的男人交合著
+		PRINTFORMW 彼的技术很精湛、当初还很紧张的%ANAME(对象)%、如今也变得淫荡了起来
+		PRINTFORMW 被近距离拍摄著%STR_BODY("胸：性交：正常位", 对象)%和结合部、伴随着羞耻的强烈快感让%ANAME(对象)%不停娇喘
+		PRINTFORMW 渐渐地%PRONOUN(对象)%发现了被拍摄这件事本身所带来的快感、每当快门声响起时都会发出淫叫
+		PRINTFORMW 受到男人的膣内射精时高潮的样子、还有肉棒拔出去时精子从膣内溢出的样子、也都好好地留在了照片上……
+		CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交, 露出, 卖春", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("AV男优"), @"AV男优的\@RAND:2 ? 肉棒 # 嘴唇\@", "AV男优", "", "撮影中の卖春")
+		PRINTFORMW
+		PRINTFORML 数日后、店内的商品里增加了%ANAME(对象)%的写真集
+		PRINTFORMW 写真集成为了店里的人气商品、在%ANAME(对象)%不知道的地方成为了很多男人夜晚的陪伴品
+	CASE 4
+	
+		IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORML 在摄影棚定制的床上，%ANAME(对象)%和另一个同样来赚零花钱的少女相拥着
+			PRINTFORML 对方似乎也是第一次做这种事，满脸通红地连话都说不好，最后还是%ANAME(对象)%安慰她冷静了下来
+			IF TALENT:对象:学习慢 || TALENT:对象:害羞
+				PRINTFORMW 但与初印象相反，进入状态的她就像换了个人一样，连续不断的攻击使得%ANAME(对象)%完全找不到还手的机会
+			ELSEIF TALENT:对象:小恶魔 || TALENT:对象:Ｓ气质
+				PRINTFORMW 被勾起兴趣的%ANAME(对象)%挑逗着少女的敏感部位，完全无法还击的她只能咬住嘴唇默默忍受着%ANAME(对象)%的折磨
+			ELSE
+				PRINTFORMW 二人互相摩擦着身体，保持着接吻的同时向对方发起进攻，分泌出的体液交融在了一起，逐渐变得不分你我
+			ENDIF
+			PRINTFORML 摄影机运转的声音刺激着二人的神经，时刻提醒着她们第三者的存在。但随着彼此的渐渐沉迷，这种无关紧要的事情早就被忘到了九霄云外
+			PRINTFORML 两片秘贝不停激烈地碰撞，飞溅而出的蜜液打湿了镜头，与房间中回想的粘稠水声一同被记录在了视频中
+			PRINTFORML 沉浸在连续高潮之中的少女们丝毫不压抑自己的欲望，一边高声地呻吟着，一边争抢着在镜头面前摆出V字手势和啊嘿颜
+			PRINTFORMW 就算会被陌生人看到也无所谓了，现在她们满脑子想到的，就只有自己作为商品的价值而已……
+			CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｃ, Ｂ, Ｍ, 接吻, 口淫, 百合, 露出, 卖春", "接吻丧失",0, @"援交少女的\@RAND:2 ? 秘贝 # 嘴唇\@", "", "", "撮影中の卖春")
+			PRINTFORML
+			PRINTFORML 数日后、店内的商品里增加了%ANAME(对象)%的写真集
+			PRINTFORMW 写真集唤醒了摄影的回忆，%ANAME(对象)%好不容易找到了那时的少女，一起重温了当时的感觉
+			RETURN 1
+		ENDIF
+		
+		PRINTFORMW 在摄影棚定制的床上、%ANAME(对象)%和店主准备好的男人交合著
+		PRINTFORMW 彼的技术很精湛、当初还很紧张的%ANAME(对象)%、如今也变得淫荡了起来
+		PRINTFORMW 被近距离拍摄著%STR_BODY("胸：性交：正常位", 对象)%和结合部、伴随着羞耻的强烈快感让%ANAME(对象)%不停娇喘
+		PRINTFORMW 渐渐地%PRONOUN(对象)%发现了被拍摄这件事本身所带来的快感、把视线看向摄像机不停扭动着自己的腰肢
+		PRINTFORMW 受到男人的膣内射精时高潮的样子、还有肉棒拔出去时精子从膣内溢出的样子、都被好好地拍摄了下来……
+		CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交, 露出, 卖春", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("AV男优"), @"AV男优的\@RAND:2 ? 肉棒 # 嘴唇\@", "AV男优", "", "撮影中の卖春")
+		EXP:对象:撮影经验 += 5
+		PRINTFORMW
+		PRINTFORML 数日后、店内的商品里增加了%ANAME(对象)%的视频
+		PRINTFORMW 视频成为了店里的人气商品、在%ANAME(对象)%不知道的地方成为了很多男人夜晚的陪伴品
+ENDSELECT
+
+
+;MONEY += LOCAL * 1000
+CALL ADD_MONEY((LOCAL * 1000))
+CALL ICPRINT(@"受到了演出费<{LOCAL * 1000}>金", "L", カラー_注意)
+
+RETURN 1

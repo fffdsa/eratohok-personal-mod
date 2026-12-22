@@ -1,0 +1,200 @@
+﻿@KOJO_DAILY_K32_FUCKMEAT_2_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K32_FUCKMEAT_2_RATE(对象)
+#DIM 对象
+RETURN 300
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K32_FUCKMEAT_2_DECISION(对象)
+#DIM 对象
+#DIM はたて
+
+はたて = NAME_TO_CHARA("はたて")
+
+SIF MASTER == はたて
+	RETURN 0
+
+SIF CFLAG:对象:所属 != CFLAG:はたて:所属
+	RETURN 0
+
+SIF !ALLSAMES(1, GETBIT(TALENT:对象:淫乱系, 素质_淫乱_精液便女), GETBIT(TALENT:はたて:淫乱系, 素质_淫乱_精液便女))
+	RETURN 0
+
+SIF KDVAR:对象:文_ダブルヌポヌポ淫乱
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0) && CHECK_KOJO_DAILY_HAPPEN(はたて, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K32_FUCKMEAT_2_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K32_FUCKMEAT_2(对象)
+#DIM 对象
+#DIM はたて
+
+はたて = NAME_TO_CHARA("はたて")
+
+PRINTFORML 妖怪山的半山腰，在不显眼的树丛里，建着一个小屋
+;TranslatedMark 妖怪の山の中腹、人目につかない茂みに、山小屋が建っている
+PRINTFORMW 在被天狗们称作"厕所"的小屋里，有%ANAME(对象)%和%ANAME(はたて)%
+;TranslatedMark 天狗达から「便所」と呼ばれている小屋に、%ANAME(对象)%と%ANAME(はたて)%がいた
+PRINTFORML 山上的居民都知道，经过了漫长的轮奸之后，两人堕落成了精液便女
+;TranslatedMark 绝え间ない轮奸の果て、二人が精液便女となったことは、山の住人达にも知れ渡っていた
+PRINTFORMW 有着两位肉便器的小屋，正是一间专门让人射出精液的厕所……
+;TranslatedMark 便女ふたりを备え付けたこの小屋は、まさに精液を吐き出すための便所といったところだ……
+PRINTFORML 她们的%STR_BODY("身体",对象)%一丝不挂，脸颊红润，%STR_BODY("阴唇",对象)%湿润。
+;TranslatedMark 一糸まとわぬ%STR_BODY("身体",对象)%を晒し、颊を上气させて、%STR_BODY("阴唇",对象)%を濡らしている
+PRINTFORMW 现在只是在等着使用者出现……
+;SHOW_IMAGE ai_k32_e5_1
+CALL SHOW_IMAGE("ai_k32_e5_1", 3200, "left")
+;SHOW_IMAGE_END
+;TranslatedMark 利用者が现れるのを、今か今かと待っている……
+PRINTFORML 「哎呀……又是你们吗？真是悠闲啊」
+;TranslatedMark 「おや……またあなたたちですか？　暇なんですねぇ」
+PRINTFORMW 「真是的，我们的身体才是被利用的对象吧」
+;TranslatedMark 「ホント、使われる私たちの身にもなってよね」
+PRINTFORML 门被拉开，出现的是鸦天狗的男人们
+;TranslatedMark 户が引かれ、现れたのは鸦天狗の男达だ
+PRINTFORMW 一边发出了陶醉的叹息，%ANAME(对象)%们一边说些令人讨厌的话
+;TranslatedMark うっとりした溜息を漏らしながらも、%ANAME(对象)%たちは憎まれ口を叩く
+PRINTFORML 「嘿嘿，真是说了些奇怪的话，明明自己也都想被责弄嘛」
+;TranslatedMark 「ヘヘ、ンなこと言って自分だってハメられたがってるくせによ」
+PRINTFORMW 「我今天选哪一个好呢。要不要选%ANAME(はたて)%酱呢」
+;TranslatedMark 「俺今日はどっちにしよっかなー。%ANAME(はたて)%ちゃんにすっか」
+PRINTFORML 男人们一边笑着，一边用俯视的目光望着%ANAME(对象)%和%ANAME(はたて)%的身体……
+;TranslatedMark 男达はニタニタと笑いながら、见下した目で%ANAME(对象)%と%ANAME(はたて)%の肢体を眺めている……
+PRINTFORML 被那样用看物品的眼睛注视的话，已经变成精液便女的肉体就会被刺激的发麻
+;TranslatedMark そのようにモノを见る目で见つめられると、精液便女に成り果てた肉体はゾクゾクと疼いてしまう
+PRINTFORMW 男人们嘲笑%STR_BODY("クリ",对象)%和%STR_BODY("乳首",对象)%已经膨胀起来
+;TranslatedMark %STR_BODY("クリ",对象)%や%STR_BODY("乳首",对象)%がぷっくりと膨らむのを、男达は嘲った
+PRINTFORMW 「来，来吧」
+;TranslatedMark 「ホレ、しゃぶれよ」
+PRINTFORML 虽然不是很大的小屋，但已经挤满了男人。
+;TranslatedMark たいして広くもない小屋は、男达が入ればもうぎゅうぎゅうだ
+PRINTFORMW 男根从四面八方包围过来，两人垂下眼角……
+;TranslatedMark 男根に四方八方を取り围まれ、二人は目尻を垂れ下げる……
+PRINTFORML 「嗯……♥啾♥嗯，嗯，嗯，嗯……嗯」
+;TranslatedMark 「はむッ……♥　んぢゅる♥　ぢゅるっ、れろッ、ぢゅるぅう……っ」
+PRINTFORMW 「嗯哼♥Rererererer……♥啊，龟头的臭味，好浓……嗯♥」
+;TranslatedMark 「んふ♥　れろれろれろ……んッ♥　あは、里筋の臭い、浓……っ♥」
+PRINTFORML 她们不假思索地开始舔弄起来
+;TranslatedMark 一も二もなく、しゃぶりはじめる
+PRINTFORML 收紧脸颊吸着阴茎，来回舔的样子，比妓女还淫荡，很下流
+;TranslatedMark 颊を窄めてペニスに吸い付き、舐めまわす样ときたら、娼妇よりも淫らで下品だった
+PRINTFORMW 之所以能做到对面前男根的顺从侍奉，，是因为被铭刻到了灵魂里的不能违抗男性的行为。
+;TranslatedMark 差し出される男根への从顺な奉仕は、雄に逆らってはならじと魂にまで刻まれているからこそ出来る所业だ
+PRINTFORML 「我来弄出来，不要溅出来哦」
+;TranslatedMark 「オラ出すぞ、こぼすんじゃねぇぞ」
+PRINTFORML 「嗯，嗯，嗯♥」
+;TranslatedMark 「んぐぅッ、んッ、んッ♥」
+PRINTFORMW 「哈……嗯♥啊，好烫啊……♥」
+;TranslatedMark 「はぁ……っ♥　あは、热ぅ……♥」
+PRINTFORML 当男人们到了极限时，她们就会伸出舌头接受
+;TranslatedMark 男达が限界を迎えると、口を开き、舌を突き出して受け止める
+PRINTFORML 走在路上谁都会回头看的美貌脸庞，都被白色污浊的液体所玷污
+;TranslatedMark 道を行けば谁もが振り返る美貌が、白浊に污されていく
+PRINTFORMW 腥臭的、令人作呕的温暖液体，让两人发出荡妇的声音……
+;TranslatedMark 生臭く、おぞましい温かさに、二人は荡けた声を漏らしている……
+PRINTFORML 「啊啊，我已经忍不住了，哈哈哈」
+;TranslatedMark 「ああもう我慢できねぇ、ハメちまうか」
+PRINTFORMW 「啊哈哈！啊，哈哈，啊啊啊啊啊啊啊♥」
+;TranslatedMark 「あはぁ！　あ、はッ、あぁああああんッ♥」
+PRINTFORML 被粗暴地推倒在地板上，摆出野兽般的姿势
+;TranslatedMark 床に乱暴に押し倒され、兽の姿势をとらされる
+PRINTFORML 被肉棒毫无保留的狠狠地贯穿了
+;TranslatedMark 何の远虑もなく、无感动に肉棒で贯かれる
+;SHOW_IMAGE ai_k32_e5_2
+CALL SHOW_IMAGE("ai_k32_e5_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 虽然没有取得许可，但是肉便器的使用方法自然是这样最为合适
+;TranslatedMark 合意を取り付けることすらなかったが、便女の使い方など、それくらいでちょうどよかった
+PRINTFORML 因为%STR_BODY("膣",对象)%被撑开的感觉，无法抑制住放荡的声音
+;TranslatedMark %STR_BODY("膣",对象)%が押し広げられる感觉に、荡けた声を抑えられない
+PRINTFORML 男人们一开始做活塞运动，两个人就开始摆动%STR_BODY("腰",对象)%
+;TranslatedMark 男らがピストンを开始すれば、二人も%STR_BODY("腰",对象)%を踊らせていく
+PRINTFORMW 房间里回荡着将湿透了的雌穴来回搅动的声音和两只雌性的淫叫
+;TranslatedMark 濡れきった牝穴をほじくり返す音と、雌二匹の娇声が室内に响き渡る……
+PRINTFORML 「就算嘴上这么狂妄，说到底也不过是个肉穴罢了」
+;TranslatedMark 「生意气な口叩いても、所诠はまぁ、ただのマンコだよな」
+PRINTFORMW 「啊—啊，我明明是小立的粉丝呢～。做这种事真是幻灭啊」
+;TranslatedMark 「あーあ、俺结构はたてちゃんのファンだったのにな～。こんなことしてるとか幻灭だわ」
+PRINTFORML 「哈♥啊，啊♥小鸡鸡、小鸡鸡、哦、哦、哈啊♥啊，啊，啊♥」
+;TranslatedMark 「はぁッ♥　あ、ぉッ♥　チンポ、チンポでかッ、お、ひッ、は♥　あ、あ、あぉっ♥」
+PRINTFORMW 「嗯哼♥嗯，呜，呜，呜，呜♥」
+;TranslatedMark 「んぶぐぅゥッ♥　ぢゅるッ、ぐぷッ、ぢゅるる、んぐ、ごッ♥」
+PRINTFORML 男人们一边随心所欲地交谈着，一边用肉棒责弄着眼前的肉穴
+;TranslatedMark 好き胜手いいながら、男达は目の前の穴で肉棒を扱きたてている
+PRINTFORML %ANAME(对象)%被人贯穿尻穴，正作发出下流的娇喘，享受着肉穴的快感
+;TranslatedMark %ANAME(对象)%は尻穴をも贯かれ、二穴の快乐に下品な娇声をあげている
+PRINTFORMW %ANAME(はたて)%的嘴正在深喉口交，全身上下的快感导致眼前一片发黑
+;TranslatedMark %ANAME(はたて)%は口腔をイラマチオにて塞がれ、上下から叩きつけられる性感に目を白黑させている
+PRINTFORML 左右手都握着男人的肉棒，积极地侍奉着，在%STR_BODY("胸：性交",对象)%随心所欲的摩擦
+;TranslatedMark 左右の手に男根を握らされ、积极的に扱き、%STR_BODY("胸：性交",对象)%を好き放题に揉みしだかれて感じている
+PRINTFORMW 全身被当做为性处理的道具，被激烈轮奸的样子，对雄性来说真是一个方便的精液便女……
+;TranslatedMark 全身を性奉仕のための道具にされ、激しく轮奸される样は、まさに雄にとって都合の良い精液便女と呼ぶに相应しい……
+PRINTFORML 「喂，喂，要射出来了，我要吃！」
+;TranslatedMark 「ぉ、お、出るぞ、オラ、食らえや！」
+PRINTFORML 「啊哈、啊、啊♥中出，要中出啊♥」
+;TranslatedMark 「あはぁッ、あ、あーッ♥　中出し、中出し来たああっ♥」
+PRINTFORMW 「嗯♥嗯，嗯，嗯，嗯嗯嗯♥」
+;TranslatedMark 「んぐぅッ♥　おッ、ぶッ、んぐぅ、んぐぅうううんっ♥」
+PRINTFORML 男人们毫不留情地将精液射入体内，两个人一起愉快地迎来高潮
+;TranslatedMark 男达が容赦なく体内に种を植え付けると、二人揃って仲良く绝顶を迎える
+PRINTFORMW 一边陶醉在无套的交媾快感中，一边尽情挥洒有着雌性臭味的体液......。
+;TranslatedMark 雌臭い汁をまき散らしながら、生交尾の悦びに醉いしれている……
+PRINTFORML 「哈哈……♥哈、哈、啊、呜、呜……♥」
+;TranslatedMark 「はひッ……♥　はぁ、はぁ、あは、ぉ、ひぃ……♥」
+PRINTFORMW 「嗯……♥哈，呃，呃，嗯，哈……♥」
+;TranslatedMark 「んはぁ……♥　は、っ、くは、ひぃん、はぁ……♥」
+PRINTFORML 躺在床上，沉醉在绝顶的余韵中
+;TranslatedMark 床にぐったりと倒れ伏して、绝顶の余韵に醉いしれる
+PRINTFORMW 从%STR_BODY("膣",对象)%那里接受了播种的证据正在粘糊糊地滴落下来……
+;TranslatedMark %STR_BODY("膣",对象)%から、种付を受けた证がどろりとこぼれ落ちている……
+;SHOW_IMAGE ai_k32_e5_3
+CALL SHOW_IMAGE("ai_k32_e5_3", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「这才到哪，还没到结束的时候」
+;TranslatedMark 「何ヘバってんだよ、まだまだこんなもんで终わりじゃねぇぞ」
+PRINTFORML 男人们是不会轻易放过她们的
+;TranslatedMark 男达が容赦するはずもなかった
+PRINTFORMW 两只手都数不尽的男根，将两个人团团围住……
+;TranslatedMark 两手で数え切れない男根が、二人をぐるりと取り围んでいる……
+PRINTFORMW 「……啊哈……♥」
+;TranslatedMark 「……あはぁッ……♥」
+PRINTFORML 一边发出了恍惚的叹息，不知从哪里就又开始了口淫
+;TranslatedMark 恍惚の溜息を漏らすと、どちらからともなく、口淫を始める
+PRINTFORMW 在淫乱的动作下，这些人又冲了上来，又把两个人扭倒在地上
+;TranslatedMark 淫乱な仕草に、男达が涌き上がり、また二人を组み伏せる
+PRINTFORMW 轮奸持续到夜晚变成白天，两人的身体里里外外都已经浸泡在了精液里面……
+;TranslatedMark 轮奸は夜が白むまで续き、二人揃って身体の中から外から精液渍けにされた……
+
+FOR LOCAL, 0, 8
+	CALL FUCK_GANGBANG(对象, GET_SPERM_ID("天狗"), "天狗の阴茎", "天狗")
+	CALL FUCK_GANGBANG(はたて, GET_SPERM_ID("天狗"), "天狗の阴茎", "天狗")
+NEXT
+
+KDVAR:对象:文_ダブルヌポヌポ淫乱 = 1
+
+RETURN 1

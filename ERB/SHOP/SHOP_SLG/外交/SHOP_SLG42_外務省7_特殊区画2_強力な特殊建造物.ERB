@@ -1,0 +1,1154 @@
+﻿;-------------------------------------------------
+;「テンタクル・ダイソン炮を起动する」
+;-------------------------------------------------
+@Colonial_Office_GOODS_EXECUTED_07
+#DIM FIRST_LINE
+#DIM 连邦ナンバー
+#DIM 对象
+
+;连邦ナンバーを検索
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			连邦ナンバー = LOCAL:0
+			BREAK
+		ENDIF
+	NEXT
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTL 启动触手・戴森炮
+;TranslatedMark テンタクル・ダイソン炮を起动できます
+PRINTL 消费「触手能量」「3」使被触手陵辱的他国士官不能行动2回合
+;TranslatedMark 「触手エネルギー」を「3」消费して他国士官を触手で陵辱し、行动不能2ターンを付与します
+PRINTFORML 现在的触手能量[{RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:3}
+;TranslatedMark 现在の触手エネルギー量［{RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:3}］
+
+IF RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:3 < 3
+	PRINTW 触手能量不足
+	;TranslatedMark 触手エネルギーが不足しています
+	RETURN
+ENDIF
+
+;科技屏内嵌：指定了对象就跳过选人页，直接执行
+IF 科技_戴森炮对象 > 0
+	对象 = 科技_戴森炮对象
+	GOTO 戴森炮效果
+ENDIF
+
+FIRST_LINE = LINECOUNT
+
+$CHARA_LIST_LOOP
+
+PRINTL 攻击对象选择
+;TranslatedMark 攻击对象を选择してください
+CALL SINGLE_DRAWLINE
+
+
+CALL SELECT_CHARA_LIST_ONLY_LOGIC_SLG("TENTACLE_Dyson", "NONE")
+
+
+SIF RESULT == -1
+	RETURN 0
+
+对象 = RESULT
+
+;对象キャラの情报を表示
+FLAG:能力表示モード = 0
+CALL SINGLE_DRAWLINE
+CALL SHOW_INFO(对象)
+CALL SINGLE_DRAWLINE
+PRINTFORML 将这个角色作为触手・戴森炮的攻击对象吗？
+;TranslatedMark このキャラをテンタクル・ダイソン炮の攻击对象としますか？
+
+;はい／いいえ入力处理
+CALL ASK_YN()
+IF RESULT == 1
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO CHARA_LIST_LOOP
+ENDIF
+
+$戴森炮效果
+
+PRINTW 向触手・戴森炮注入触手能量……
+;TranslatedMark テンタクル・ダイソン炮に触手エネルギーを注入している…
+PRINTL
+PRINTL 一超过一定数量，被戴森球覆盖的触手就开始繁殖
+;TranslatedMark ある量を超えると、ダイソン球で覆われた触手达は繁殖を开始し
+PRINTW 由于互相繁殖、那个块急速膨胀
+;TranslatedMark さらに相互に繁殖を缲り返すことで、その块は急速に膨张した
+PRINTL
+PRINTL 打开炮口后，从狭窄的出口冒出了大量的触手!
+;TranslatedMark 炮口を开放すると、狭い出口から大量の触手が飞び出した！
+PRINTFORMW 顺势穿过固定在炮口前端的间隙、冲到了%ANAME(对象)%的眼前…
+;TranslatedMark 势いそのままに炮口の先に固定されたスキマをくぐって、%ANAME(对象)%目挂けて杀到した…
+PRINTL
+
+;(画像パッチ)
+CALL 画像表示(对象, 2, 5)
+
+IF CFLAG:对象:行动不能状态 == 行动不能_子供
+	IF HAS_PENIS(对象)
+		CALL FUCK(对象, "欲望, 精爱, 性交, Ｖ扩张, Ａ扩张, 苦痛快乐, 被虐, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ,苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, 童贞丧失, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "触手飞机杯", "触手攻击")
+		;TranslatedMark 对象, "欲望, 精爱, 性交, Ｖ扩张, Ａ扩张, 苦痛快乐, マゾ, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, キス丧失, 肠内射精, 口内射精, 童贞丧失, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "オナホ触手", "触手攻击"
+		CALL FUCK(对象, "欲望, 精爱, 性交, Ｖ扩张, Ａ扩张, 苦痛快乐, 被虐, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ,苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, 童贞丧失, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "触手飞机杯", "触手攻击")
+		;TranslatedMark 对象, "欲望, 精爱, 性交, Ｖ扩张, Ａ扩张, 苦痛快乐, マゾ, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, キス丧失, 肠内射精, 口内射精, 童贞丧失, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "オナホ触手", "触手攻击"
+	ELSE
+		CALL FUCK(对象, "欲望, 精爱, 性交, Ｖ扩张, Ａ扩张, 苦痛快乐, 被虐, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ,苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "", "触手攻击")
+		;TranslatedMark 对象, "欲望, 精爱, 性交, Ｖ扩张, Ａ扩张, 苦痛快乐, マゾ, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, キス丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "", "触手攻击"
+		CALL FUCK(对象, "欲望, 精爱, 性交, Ｖ扩张, Ａ扩张, 苦痛快乐, 被虐, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ,苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "", "触手攻击")
+		;TranslatedMark 对象, "欲望, 精爱, 性交, Ｖ扩张, Ａ扩张, 苦痛快乐, マゾ, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, キス丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "", "触手攻击"
+	ENDIF
+	PRINTFORMW 触手离开后留下的，只有被蹂躏了不成熟的身体，赤裸躺在那里的%ANAME(对象)%…
+	;TranslatedMark 触手が去ったあとに残されたのは、未熟な身体を蹂躙され裸に剥かれて横たわる%ANAME(对象)%だけだった…
+	PRINTL
+	CALL ADD_COOLTIME(对象, 3)
+	CALL CHANGE_RELATION_C_TO_C(CFLAG:对象:所属, CFLAG:MASTER:所属, -750, 750)
+	CALL SET_FAVOR(CFLAG:对象:所属, CFLAG:MASTER:所属, -10000)
+ELSE
+	IF HAS_PENIS(对象)
+		CALL FUCK(对象, "欲望, 性技, 精爱, 性交, 射精, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ,苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, 童贞丧失, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "触手飞机杯", "触手攻击")
+		;TranslatedMark 对象, "欲望, 性技, 精爱, 性交, 射精, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, キス丧失, 肠内射精, 口内射精, 童贞丧失, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "オナホ触手", "触手攻击"
+		CALL FUCK(对象, "欲望, 性技, 精爱, 性交, 射精, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ,苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, 童贞丧失, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "触手飞机杯", "触手攻击")
+		;TranslatedMark 对象, "欲望, 性技, 精爱, 性交, 射精, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, キス丧失, 肠内射精, 口内射精, 童贞丧失, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "オナホ触手", "触手攻击"
+	ELSE
+		CALL FUCK(对象, "欲望, 性技, 精爱, 性交, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ,苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "", "触手攻击")
+		;TranslatedMark 对象, "欲望, 性技, 精爱, 性交, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, キス丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "", "触手攻击"
+		CALL FUCK(对象, "欲望, 性技, 精爱, 性交, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ,苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "", "触手攻击")
+		;TranslatedMark 对象, "欲望, 性技, 精爱, 性交, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, キス丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "", "触手攻击"
+	ENDIF
+	PRINTFORMW 触手离开后留下的，只有被蹂躏了身体，赤裸躺在那里的%ANAME(对象)%…
+	;TranslatedMark 触手が去ったあとに残されたのは、全身を蹂躙され裸に剥かれて横たわる%ANAME(对象)%だけだった…
+	PRINTL
+	CALL ADD_COOLTIME(对象, 2)
+	CALL CHANGE_RELATION_C_TO_C(CFLAG:对象:所属, CFLAG:MASTER:所属, -500, 500)
+	CALL SET_FAVOR(CFLAG:对象:所属, CFLAG:MASTER:所属, -6666)
+ENDIF
+
+RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:3 = MAX(0, (RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:3)-3)
+
+;ミッション达成
+IF ACHIEVEMENT_MISSION:16 == 1
+	ACHIEVEMENT_MISSION:16 = 2
+	SETCOLOR カラー_注意
+	PRINTL 任务完成!
+	;TranslatedMark ミッション达成!
+	RESETCOLOR
+	WAIT
+ENDIF
+
+;科技屏内嵌：执行完直接返回，不重开选人页
+IF 科技_戴森炮对象 > 0
+	RETURN
+ENDIF
+RESTART
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_TENTACLE_Dyson(对象)
+#DIM 对象
+RETURN 对象 != MASTER && CFLAG:对象:所属 != CFLAG:MASTER:所属 && !CFLAG:对象:捕虏先 && CFLAG:对象:特殊状态 < 1 && !(COUNTRY_Union_REFERENCE:(CFLAG:对象:所属):0 == COUNTRY_Union_REFERENCE:(CFLAG:MASTER:所属):0 && COUNTRY_Union_REFERENCE:(CFLAG:MASTER:所属):0 != 0) && !(CFLAG:对象:特殊状态 == 0 && !CFLAG:对象:所属)
+
+;-------------------------------------------------
+;「Quasi-stellar Tentacle Obliteratorを起动する」本体
+;-------------------------------------------------
+@Colonial_Office_GOODS_EXECUTED_08
+#DIM 连邦ナンバー
+#DIM 对象
+#DIM 加工元识别ナンバー
+#DIM 种类
+#DIM 使用中记念品数
+#DIM 使用中生命の素数
+#DIM 组数
+#DIM 选择可能フラグ, 4
+#DIM 充填率加算
+
+;连邦ナンバーを検索
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			连邦ナンバー = LOCAL:0
+			BREAK
+		ENDIF
+	NEXT
+NEXT
+
+使用中记念品数 = 0
+使用中生命の素数 = 0
+;特殊使用中の记念品数を算定
+FOR 加工元识别ナンバー, 0, 999
+	FOR 种类, 1, 7
+		IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:1 == 3
+			使用中记念品数 ++
+		ENDIF
+	NEXT
+NEXT
+;特殊使用中の记念品数を算定
+FOR 加工元识别ナンバー, 0, 999
+	IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:0 == 3 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:1 == 3
+		使用中生命の素数 ++
+	ENDIF
+NEXT
+
+组数 = MIN(使用中记念品数, 使用中生命の素数)
+
+选择可能フラグ:1 = 0
+选择可能フラグ:2 = 0
+选择可能フラグ:3 = 0
+
+CALL SINGLE_DRAWLINE
+PRINTL 启动类星触陨
+;TranslatedMark Quasi-stellar Tentacle Obliteratorを起动できます
+PRINTL 分别设置「幼小的纪念品」和「生命之素」之后，在回合结束时消耗「触手能量」来提高填充率
+;TranslatedMark コアとなる「幼い记念品」と「生命の素」をそれぞれ设置した后、ターン终了时に「触手エネルギー」を消费して充填率が上升します
+PRINTL 作为核心的分组越多，转换效率就越高
+;TranslatedMark コアの组数が增えるほど变换效率が上升します
+PRINTFORML 现在的触手能量[{RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:3}]
+;TranslatedMark 现在の触手エネルギー量[{RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:3}]
+PRINTFORML 现在的核心组数[　{组数}组]
+;TranslatedMark 现在のコアの组数　　　[　{组数}组]
+CALL SINGLE_DRAWLINE
+PRINTL
+PRINTBUTTON "[1]　纪念品的设置・撤下", 1
+;TranslatedMark [1]　记念品を设置・撤去する
+PRINTFORML 　现在使用中的纪念品数　[　{使用中记念品数}个]
+;TranslatedMark 现在利用中の记念品　[　{使用中记念品数}个]
+PRINTBUTTON "[2]生命之素的设置・撤下", 2
+;TranslatedMark [2]生命の素を设置・撤去する
+PRINTFORML 　现在使用中的生命之素数[　{使用中生命の素数}个]
+;TranslatedMark 现在利用中の生命の素[　{使用中生命の素数}个]
+PRINTL
+; IF 组数 <= 0
+; 	PRINT 请分别设置1个以上的「纪念品」和「生命之素」
+; ELSEIF RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:3 <= 0
+; 	PRINT 需要「触手能量」来填充能量
+; ELSE
+; 	选择可能フラグ:1 = 1
+; 	PRINTBUTTON "[3]进行填充", 3
+; ENDIF
+PRINTFORML 　现在的填充率[{RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:4}％]
+;TranslatedMark 现在の充填率[{RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:4}％]
+PRINTL
+
+IF RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:4 < 30
+	PRINTFORML 填充率超过30％就可以摧毁部队
+	;TranslatedMark 充填率30％以上で部队を破坏できます
+ELSE
+	选择可能フラグ:2 = 1
+	PRINTBUTTON "[4]摧毁部队", 4
+	;TranslatedMark [4]部队を破坏する
+	PRINTL 　消耗填充率30％
+	;TranslatedMark 充填率30％消费
+ENDIF
+IF RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:4 < 100
+	PRINTFORML 填充率超过100％就可以摧毁城市
+	;TranslatedMark 充填率100％以上で都市を攻击できます
+ELSE
+	选择可能フラグ:3 = 1
+	PRINTBUTTON "[5]摧毁城市", 5
+	;TranslatedMark [5]都市を攻击する
+	PRINTL 　消耗填充率100％
+	;TranslatedMark 充填率100％消费
+ENDIF
+
+PRINTL
+PRINTBUTTON "999[取消]", 999
+;TranslatedMark 999[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 999
+	REDRAW 1
+	RETURN
+
+; ELSEIF RESULT == 3 && 选择可能フラグ:1 == 1
+; 	RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:3 -= 1
+; 	充填率加算 = 组数 * 5
+; 	RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:4 += 充填率加算
+ELSEIF RESULT == 1
+	CALL Colonial_Office_GOODS_EXECUTED_08_GOODS_Child
+ELSEIF RESULT == 2
+	CALL Colonial_Office_GOODS_EXECUTED_08_GOODS_Foetation
+ELSEIF RESULT == 4 && 选择可能フラグ:2 == 1
+	CALL Colonial_Office_GOODS_EXECUTED_08_ATTACK_Unit
+ELSEIF RESULT == 5 && 选择可能フラグ:3 == 1
+	CALL Colonial_Office_GOODS_EXECUTED_08_ATTACK_City
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+RESTART
+
+;-------------------------------------------------
+;「Quasi-stellar Tentacle Obliteratorを起动する」记念品を设置・撤去する
+;-------------------------------------------------
+@Colonial_Office_GOODS_EXECUTED_08_GOODS_Child
+#DIM 加工元识别ナンバー
+#DIM 种类
+
+CALL SINGLE_DRAWLINE
+PRINTL 可以设置・撤去加工厂中正在育儿的孩子的纪念品
+;TranslatedMark 加工元が育儿中の子供の记念品を设置・撤去できます
+PRINTL 各势力的态度每回合都会大幅恶化
+;TranslatedMark 各势力の态度が每ターン大きく恶化します
+CALL SINGLE_DRAWLINE
+
+FOR 加工元识别ナンバー, 0, 999
+	FOR 种类, 0, 10
+		IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:1 == 1
+			SETCOLOR カラー_绿
+			PRINTBUTTON @"{加工元识别ナンバー}[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类%]", 加工元识别ナンバー
+			RESETCOLOR
+			PRINTL
+		ELSEIF TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:1 == 3
+			PRINTBUTTON @"{加工元识别ナンバー}[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类%]", 加工元识别ナンバー
+			SETCOLOR カラー_注意
+			PRINTL [使用中]
+			RESETCOLOR
+		ELSEIF TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:1 == 4 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:1 == 2
+			SETCOLOR カラー_灰色
+			PRINTFORM {加工元识别ナンバー}[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类%]
+			SETCOLOR カラー_警告
+			PRINTL [不能使用]
+			;TranslatedMark [使用できません]
+			RESETCOLOR
+		ENDIF
+	NEXT
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "999[取消]", 999
+;TranslatedMark 999[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 999
+	REDRAW 1
+	RETURN
+
+ELSE
+	FOR 种类, 0, 10
+		IF TYPE_GOODS_EXECUTED:RESULT:种类:1 == 1
+			TYPE_GOODS_EXECUTED:RESULT:种类:1 = 3
+			RESTART
+		ELSEIF TYPE_GOODS_EXECUTED:RESULT:种类:1 == 3
+			TYPE_GOODS_EXECUTED:RESULT:种类:1 = 1
+			RESTART
+		ENDIF
+	NEXT
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+RESTART
+
+
+;-------------------------------------------------
+;「Quasi-stellar Tentacle Obliteratorを起动する」生命の素を设置・撤去する
+;-------------------------------------------------
+@Colonial_Office_GOODS_EXECUTED_08_GOODS_Foetation
+#DIM 加工元识别ナンバー
+
+CALL SINGLE_DRAWLINE
+PRINTL 生命之素的设置・撤下
+;TranslatedMark 生命の素を设置・撤去できます
+CALL SINGLE_DRAWLINE
+
+FOR 加工元识别ナンバー, 0, 999
+	IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:0 == 1 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:1 == 1
+		SETCOLOR カラー_绿
+		PRINTBUTTON @"{加工元识别ナンバー}[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:7%]", 加工元识别ナンバー
+		RESETCOLOR
+		PRINTL
+	ELSEIF TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:0 == 3 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:1 == 3
+		PRINTBUTTON @"{加工元识别ナンバー}[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:7%]", 加工元识别ナンバー
+		SETCOLOR カラー_注意
+		PRINTL [使用中]
+		RESETCOLOR
+	ELSEIF TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:0 == 4 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:1 == 4
+		SETCOLOR カラー_灰色
+		PRINTFORM {加工元识别ナンバー}[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:7%]
+		SETCOLOR カラー_警告
+		PRINTL [不能使用]
+		;TranslatedMark [使用できません]
+		RESETCOLOR
+	ENDIF
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "999[取消]", 999
+;TranslatedMark 999[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 999
+	REDRAW 1
+	RETURN
+
+ELSEIF TYPE_GOODS_EXECUTED:RESULT:7:0 == 1
+	TYPE_GOODS_EXECUTED:RESULT:7:0 = 3
+ELSEIF TYPE_GOODS_EXECUTED:RESULT:7:1 == 1
+	TYPE_GOODS_EXECUTED:RESULT:7:1 = 3
+ELSEIF TYPE_GOODS_EXECUTED:RESULT:7:0 == 3
+	TYPE_GOODS_EXECUTED:RESULT:7:0 = 1
+ELSEIF TYPE_GOODS_EXECUTED:RESULT:7:1 == 3
+	TYPE_GOODS_EXECUTED:RESULT:7:1 = 1
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+RESTART
+
+
+;-------------------------------------------------
+;「Quasi-stellar Tentacle Obliteratorを起动する」部队を破坏する
+;-------------------------------------------------
+@Colonial_Office_GOODS_EXECUTED_08_ATTACK_Unit
+#DIM FIRST_LINE
+#DIM 连邦ナンバー
+#DIM 连邦构成国, MAX_COUNTRY
+#DIM 对象势力
+#DIM 对象势力名
+#DIM 选择可能フラグ, MAX_UNIT
+#DIM 对象部队
+#DIM 部队存在フラグ
+#DIM 对象部队士官, 4
+
+;连邦ナンバー・连邦构成国を検索
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			连邦ナンバー = LOCAL:0
+			连邦构成国:(CFLAG:MASTER:所属) = 1
+			BREAK
+		ENDIF
+	NEXT
+NEXT
+
+PRINTFORML 请选择要攻击的敌对势力
+;TranslatedMark 攻击对象となる敌势力を选择してください
+CALL Colonial_Office_indicate_3
+
+IF RESULT == 0
+	RETURN 0
+ENDIF
+
+对象势力 = RESULT
+对象势力名 = GET_COUNTRY_BOSS(对象势力)
+
+PRINTFORML 接下来,请选择要攻击的部队
+;TranslatedMark 次に,攻击したい部队を选择してください
+CALL SINGLE_DRAWLINE
+
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP
+部队存在フラグ = 0
+VARSET 选择可能フラグ
+FOR LOCAL:0, 0, MAX_UNIT
+	IF UNIT_SOLDIER:对象势力:(LOCAL:0) > 0
+		部队存在フラグ = 1
+		选择可能フラグ:(LOCAL:0) = 1
+		PRINTBUTTON @"{LOCAL:0 + 1, 2}[  部队{LOCAL:0 + 1, 2}]", LOCAL:0 + 1
+		PRINT
+		CALL SHOW_UNIT_INFO(对象势力, LOCAL:0, 12)
+		RESETCOLOR
+	ENDIF
+NEXT
+IF !部队存在フラグ
+	PRINTFORML 现在的对象势力中没有正在编成的部队
+	;TranslatedMark 现在对象势力に编成中の部队はありません
+ENDIF
+
+PRINTBUTTON " 0[取消]", 0
+;TranslatedMark 0[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+SIF RESULT == 0
+	RETURN
+
+对象部队 = RESULT - 1
+
+IF 选择可能フラグ:对象部队 != 1
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+PRINTFORML 要使用「类星触陨」进行攻击吗？
+;TranslatedMark 「Quasi-stellar Tentacle Obliterator」で攻击しますか？
+
+;はい／いいえ入力处理
+CALL ASK_YN()
+IF RESULT == 1
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ENDIF
+
+对象部队士官:0 = GET_UNIT_COMMANDER(对象势力, 对象部队, 0)
+对象部队士官:1 = GET_UNIT_COMMANDER(对象势力, 对象部队, 1)
+对象部队士官:2 = GET_UNIT_COMMANDER(对象势力, 对象部队, 2)
+RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:4 -= 30
+
+;部队マップを更新
+CALL TMP_MODIFY_UNIT_MAP(对象势力, 对象部队, UNIT_POSITION:对象势力:对象部队)
+
+TMP_MYUNIT_ONCITY_READY = 0
+UNIT_SOLDIER:对象势力:对象部队 = 0
+TMP_MYUNIT_ONCITY_READY = 0
+UNIT_POSITION:对象势力:对象部队 = 0
+UNIT_TARGET:对象势力:对象部队 = 0
+UNIT_COMMANDER:对象势力:对象部队 = 0
+UNIT_TIRED_COUNT:对象势力:对象部队 = 0
+UNIT_CAPTURE_CITY:对象势力:对象部队 = 0
+UNIT_FBATTLE:对象势力:对象部队 = 0
+
+PRINTFORML 「类星触陨」发生出了绝顶光线
+;TranslatedMark 「Quasi-stellar Tentacle Obliterator」から放たれた绝顶光线は
+PRINTFORML 尽管只是最大输出功率的30％，但是%ANAME(对象势力名)%势力的士兵全部都「升天」了…
+;TranslatedMark 最大出力の30％にもかかわらず、%ANAME(对象势力名)%势力の兵たちを悉く「升天」させた…
+
+FOR LOCAL:0, 0, 3
+	IF 对象部队士官:(LOCAL:0) >= 0
+		;(画像パッチ)
+		CALL 画像表示(对象部队士官:(LOCAL:0), 3, 4)
+		PRINTFORML 被卷入到绝顶光线中的%ANAME(对象部队士官:(LOCAL:0))%，在一瞬间中体会到了一生级别的快感
+		;TranslatedMark 绝顶光线に卷き込まれた%ANAME(对象部队士官:(LOCAL:0))%は、一瞬のうちに一生分の快乐を叩き込まれ
+		PRINTFORML 连昏厥都做不到，持续体会着绝顶地狱…
+		;TranslatedMark 气绝すらできぬまま、绝顶地狱を味わい续けた…
+		PRINTL
+		CALL FUCK(对象部队士官:(LOCAL:0), "欲望, 欲望, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 排泄, 苦痛快乐, 被虐, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+		;TranslatedMark 对象部队士官:(LOCAL:0), "欲望, 欲望, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 排泄, 苦痛快乐, マゾ, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+		CALL FUCK(对象部队士官:(LOCAL:0), "欲望, 欲望, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 排泄, 苦痛快乐, 被虐, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+		;TranslatedMark 对象部队士官:(LOCAL:0), "欲望, 欲望, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 排泄, 苦痛快乐, マゾ, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+		CALL ADD_COOLTIME(对象部队士官:(LOCAL:0), 5)
+	ENDIF
+NEXT
+
+PRINTFORMW %ANAME(对象势力名)%势力的态度大大恶化了
+;TranslatedMark %ANAME(对象势力名)%势力からの态度が大きく恶化しました
+CALL CHANGE_RELATION_C_TO_C(对象势力, CFLAG:MASTER:所属, -750, 750)
+CALL SET_FAVOR(对象势力, CFLAG:MASTER:所属, -10000)
+
+;-------------------------------------------------
+;「Quasi-stellar Tentacle Obliteratorを起动する」都市を攻击する
+;-------------------------------------------------
+@Colonial_Office_GOODS_EXECUTED_08_ATTACK_City
+#DIM FIRST_LINE
+#DIM 连邦ナンバー
+#DIM 连邦构成国, MAX_COUNTRY
+#DIM 都市
+#DIMS 都市名
+#DIM 对象势力
+#DIM 对象势力名
+
+;连邦ナンバー・连邦构成国を検索
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			连邦ナンバー = LOCAL:0
+			连邦构成国:(CFLAG:MASTER:所属) = 1
+			BREAK
+		ENDIF
+	NEXT
+NEXT
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0) = 1
+	ELSEIF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1) = 1
+	ENDIF
+NEXT
+
+PRINTFORML 请选择要攻击的敌对势力
+;TranslatedMark 攻击したい敌势力领土を选择してください
+CALL SINGLE_DRAWLINE
+
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP
+CALL SET_CITY_COLOR_COUNTRY
+CALL SET_CITY_COLOR_UNIT
+CALL DRAWMAP
+CALL RESET_CITY_COLOR
+CALL SINGLE_DRAWLINE
+
+PRINTBUTTON " 0[取消]", 0
+;TranslatedMark 0[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+SIF RESULT == 0
+	RETURN
+
+IF !INRANGE(RESULT, 1000, 1000 + MAX_CITY - 1)
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+都市 = RESULT - 1000
+都市名 = %GET_RELAYNAME(都市)%
+对象势力 = CITY_OWNER:都市
+对象势力名 = GET_COUNTRY_BOSS(对象势力)
+
+IF 连邦构成国:对象势力 == 1
+	PRINTFORMW 不能攻击自国・从属国・宗主国・永久同盟国的领土
+	;TranslatedMark 自国・从属国・宗主国・永久同盟国の领土は攻击できません
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+;对象キャラの情报を表示
+CALL SINGLE_DRAWLINE
+CALL SHOW_CITY_INFO(都市)
+CALL SINGLE_DRAWLINE
+PRINTFORM 你真的要攻击这个城市吗？
+;TranslatedMark この都市を本当に攻击しますか？
+SETCOLOR カラー_警告
+PRINTFORML (你将会与整个幻想乡为敌！)
+;TranslatedMark (幻想乡全てを敌に回すことになります！)
+RESETCOLOR
+;はい／いいえ入力处理
+CALL ASK_YN()
+IF RESULT == 1
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ENDIF
+
+PRINTFORML 充能达到极限的「类星触陨」所发射出的最大功率绝顶光线包围了%都市名%
+;TranslatedMark 极限までチャージされた「Quasi-stellar Tentacle Obliterator」から放たれた最大出力の绝顶光线は%都市名%を包み込み
+PRINTFORML 街上的居民，不分男女老幼，瞬间全部「升天」了…
+;TranslatedMark 街の住人たちを老若男女问わず、瞬く间に「升天」させていった…
+PRINTW …………
+PRINTL
+
+CITY_ECONOMY:都市 = 50
+CITY_ECONOMY_LIMIT:都市 = 50
+CITY_SOLDIER:都市 = 100
+RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:4 -= 100
+
+;ミッション达成
+IF ACHIEVEMENT_MISSION:20 == 1
+	ACHIEVEMENT_MISSION:20 = 2
+	SETCOLOR カラー_注意
+	PRINTL 任务完成!
+	;TranslatedMark ミッション达成!
+	RESETCOLOR
+	WAIT
+ENDIF
+
+FOR LOCAL, 1, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL) || LOCAL == CFLAG:MASTER:所属 || 连邦构成国:(LOCAL) == 1
+		CONTINUE
+	CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:MASTER:所属, -3000, 3000)
+	CALL SET_FAVOR(LOCAL, CFLAG:MASTER:所属, -40000)
+NEXT
+IF FORMED_PanGENSOKYO_Defense_League == 1
+	PRINTFORMW 面对这又一次的暴行，各方势力都感受到极度的愤怒…
+	;TranslatedMark またもやの暴挙に、各势力は强い愤りを感じています…
+ELSE
+	PRINTFORML 有可能导致幻想乡崩溃的武器，被用在了攻击城市的暴行中
+	;TranslatedMark 幻想乡を崩坏に导きかねない兵器を、よりにもよって都市に使用するという暴挙に际し
+	PRINTFORML %ANAME(对象势力名)%呼吁全部势力团结起来，一致对抗这一「危机」！
+	;TranslatedMark %ANAME(对象势力名)%は、全ての势力が一致团结してこの「危机」に立ち向かうことを呼びかけました！
+	PRINTL
+	IF IS_SP_COUNTRY(对象势力)
+		PRINTFORML 但是，作为到现在为止一直在威胁幻想乡的%ANAME(对象势力名)%所说的话
+		;TranslatedMark しかし、これまで散々幻想乡を胁かしてきた%ANAME(对象势力名)%の言うことに
+		PRINTW 没有人愿意去听…
+		;TranslatedMark 耳を倾ける势力はありませんでした…
+		PRINTL
+	ELSE
+		CALL Colonial_Office_GOODS_EXECUTED_08_ATTACK_City_FORM_PanGENSOKYO(对象势力)
+		SETCOLOR カラー_警告
+		PRINTFORML 响应%ANAME(对象势力名)%号召的势力，被%ANAME(对象势力名)%势力所统合在了一起！
+		;TranslatedMark %ANAME(对象势力名)%の呼びかけに应じた势力が、%ANAME(对象势力名)%势力に统合されました！
+		RESETCOLOR
+		FORMED_PanGENSOKYO_Defense_League = 1
+		PRINTW 标榜为「泛幻想乡防卫同盟」的那个集团，能够成为我们的障碍，吗…？
+		;TranslatedMark 「泛幻想乡防卫同盟」を标榜するそれは、我々の障害となりえるのでしょうか…？
+		PRINTL
+	ENDIF
+ENDIF
+
+RETURN
+
+;-------------------------------------------------
+;「Quasi-stellar Tentacle Obliteratorを起动する」泛幻想乡防卫同盟
+;-------------------------------------------------
+@Colonial_Office_GOODS_EXECUTED_08_ATTACK_City_FORM_PanGENSOKYO(ARG:0)
+#DIM 对象势力名
+#DIM 并合势力名
+#DIM 连邦ナンバー
+#DIM 连邦构成国, MAX_COUNTRY
+
+;连邦ナンバー・连邦构成国を検索
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			连邦ナンバー = LOCAL:0
+			连邦构成国:(CFLAG:MASTER:所属) = 1
+			BREAK
+		ENDIF
+	NEXT
+NEXT
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0) = 1
+	ELSEIF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1) = 1
+	ENDIF
+NEXT
+
+对象势力名 = GET_COUNTRY_BOSS(ARG:0)
+FOR LOCAL:0, 0, MAX_COUNTRY
+
+	IF 连邦构成国:(LOCAL:0) == 1 || IS_SP_COUNTRY(LOCAL:0) || !IS_COUNTRY(LOCAL:0) || LOCAL:0 == ARG:0
+		CONTINUE
+	ENDIF
+
+	并合势力名 = GET_COUNTRY_BOSS(LOCAL:0)
+	PRINTFORML %ANAME(并合势力名)%赞同了%ANAME(对象势力名)%
+	;TranslatedMark %ANAME(并合势力名)%は、%ANAME(对象势力名)%に赞同しました
+	;兵数の移动
+	CALL CLEAR_ALL_UNIT(LOCAL:0)
+	COUNTRY_SOLDIER:(ARG:0) += COUNTRY_SOLDIER:(LOCAL:0)
+	COUNTRY_SOLDIER:(LOCAL:0) = 0
+
+	;领地の接收
+	FOR LOCAL:1, 0, MAX_CITY
+		IF CITY_OWNER:(LOCAL:1) == LOCAL:0
+		IF 城市实体_收口开关 == 1
+			CALL CITY_TRANSFER(LOCAL:1, ARG:0, 城市实体方式_统一)
+		ELSE
+			CITY_OWNER:(LOCAL:1) = ARG:0
+		ENDIF
+		ENDIF
+	NEXT
+
+	;士官の组み込み
+	FOR LOCAL:1, 0, CHARANUM
+		IF CFLAG:(LOCAL:1):所属 == LOCAL:0
+			;捕虏でない、または自势力の捕虏であるとき、そのまま自势力に所属变更、解放
+			IF !CFLAG:(LOCAL:1):捕虏先 || CFLAG:(LOCAL:1):捕虏先 == ARG:0
+				CALL CHANGE_COUNTRY(LOCAL:1, ARG:0, 1)
+			ELSE
+				;第三势力にとらわれているとき、所属だけ自势力に变える
+				CALL CHANGE_COUNTRY(LOCAL:1, ARG:0)
+			ENDIF
+		ENDIF
+	NEXT
+
+	;LOCAL:0势力の捕虏となっていたキャラの处理
+	;LOCAL:0势力が捕虏持ってるか
+	IF CMATCH(CFLAG:捕虏先, LOCAL:0)
+		FOR LOCAL:1, 0, CHARANUM
+			IF CFLAG:(LOCAL:1):捕虏先 == LOCAL:0
+				;自阵営の士官なら、そのまま元に取消
+				IF CFLAG:(LOCAL:1):所属 == ARG:0
+					CALL CAPTURE(LOCAL:1, 0)
+				ENDIF
+			ENDIF
+		NEXT
+		FOR LOCAL:1, 0, CHARANUM
+			IF CFLAG:(LOCAL:1):捕虏先 == LOCAL:0
+				;第三势力の士官なら、一旦所属はそのままに捕虏とする
+				CALL CAPTURE(LOCAL:1, ARG:0)
+			ENDIF
+		NEXT
+	ENDIF
+
+	;旧势力の后始末
+	CALL COUNTRY_DESTROY(LOCAL:0, 0)
+
+NEXT
+
+
+;-------------------------------------------------
+;「マトリョーシ奸ブレインを起动する」本体
+;-------------------------------------------------
+@Colonial_Office_GOODS_EXECUTED_09
+#DIM 连邦ナンバー
+#DIM 对象
+#DIM 加工元识别ナンバー
+#DIM 种类
+#DIM 使用中记念品数
+#DIM 使用中生命の素数
+#DIM 组数
+#DIM 选择可能フラグ, 4
+#DIM 充填率加算
+
+;连邦ナンバーを検索
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			连邦ナンバー = LOCAL:0
+			BREAK
+		ENDIF
+	NEXT
+NEXT
+
+使用中记念品数 = 0
+使用中生命の素数 = 0
+;特殊使用中の记念品数を算定
+FOR 加工元识别ナンバー, 0, 999
+	FOR 种类, 1, 7
+		IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:1 == 4
+			使用中记念品数 ++
+		ENDIF
+	NEXT
+NEXT
+;特殊使用中の记念品数を算定
+FOR 加工元识别ナンバー, 0, 999
+	IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:0 == 4 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:1 == 4
+		使用中生命の素数 ++
+	ENDIF
+NEXT
+
+组数 = MIN(使用中记念品数, 使用中生命の素数)
+
+选择可能フラグ:1 = 0
+选择可能フラグ:2 = 0
+选择可能フラグ:3 = 0
+
+CALL SINGLE_DRAWLINE
+PRINTL 启动矩阵奸脑
+;TranslatedMark マトリョーシ奸ブレインを起动できます
+PRINTL 分别设置「幼小的纪念品」和「生命之素」之后，在回合结束时可以消耗「高浓度精力」来获得研究点数
+;TranslatedMark コアとなる「幼い记念品」と「生命の素」をそれぞれ设置した后、ターン终了时に「高浓度精力」を消费してして研究ポイントを取得できます
+PRINTL 作为核心的分组越多，转换效率就越高
+;TranslatedMark コアの组数が增えるほど变换效率が上升します
+PRINTFORML 现在的高浓度精力量「{RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:2}」
+;TranslatedMark 现在の高浓度精力量「{RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:2}」
+PRINTFORML 现在的核心组数　　[　{组数}组]
+;TranslatedMark 现在のコアの组数　　　[　{组数}组]
+CALL SINGLE_DRAWLINE
+PRINTL
+PRINTBUTTON "[1]　纪念品的设置・撤下", 1
+;TranslatedMark [1]　记念品を设置・撤去する
+PRINTFORML 　现在使用中的纪念品数　　[　{使用中记念品数}个]
+;TranslatedMark 现在利用中の记念品　[　{使用中记念品数}个]
+PRINTBUTTON "[2]生命之素的设置・撤下", 2
+;TranslatedMark [2]生命の素を设置・撤去する
+PRINTFORML 　现在使用中的生命之素数[　{使用中生命の素数}个]
+;TranslatedMark 现在利用中の生命の素[　{使用中生命の素数}个]
+PRINTL
+; IF 组数 <= 0
+; 	PRINT 请分别设置1个以上的「纪念品」和「生命之素」
+; ELSEIF RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:2 <= 0
+; 	PRINT 「高浓度精力」数不足
+; ELSE
+; 	选择可能フラグ:1 = 1
+; 	PRINTBUTTON "[3]注入", 3
+; ENDIF
+PRINTL
+
+PRINTBUTTON "999[取消]", 999
+;TranslatedMark 999[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 999
+	REDRAW 1
+	RETURN
+
+; ELSEIF RESULT == 3 && 选择可能フラグ:1 == 1
+; 	RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:2 -= 1
+; 	充填率加算 = 组数 * 10
+; 	RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += 充填率加算
+; 	PRINTFORML 获得研究点数{充填率加算}
+ELSEIF RESULT == 1
+	CALL Colonial_Office_GOODS_EXECUTED_09_GOODS_Child
+ELSEIF RESULT == 2
+	CALL Colonial_Office_GOODS_EXECUTED_09_GOODS_Foetation
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+RESTART
+
+
+;-------------------------------------------------
+;「マトリョーシ奸ブレインを起动する」记念品を设置・撤去する
+;-------------------------------------------------
+@Colonial_Office_GOODS_EXECUTED_09_GOODS_Child
+#DIM 加工元识别ナンバー
+#DIM 种类
+
+CALL SINGLE_DRAWLINE
+PRINTL 可以设置・撤去加工厂中正在育儿的孩子的纪念品
+;TranslatedMark 加工元が育儿中の子供の记念品を设置・撤去できます
+PRINTL 各势力的态度每回合都会大幅恶化
+;TranslatedMark 各势力の态度が每ターン大きく恶化します
+CALL SINGLE_DRAWLINE
+
+FOR 加工元识别ナンバー, 0, 999
+	FOR 种类, 0, 10
+		IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:1 == 1
+			SETCOLOR カラー_绿
+			PRINTBUTTON @"{加工元识别ナンバー}[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类%]", 加工元识别ナンバー
+			RESETCOLOR
+			PRINTL
+		ELSEIF TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:1 == 4
+			PRINTBUTTON @"{加工元识别ナンバー}[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类%]", 加工元识别ナンバー
+			SETCOLOR カラー_注意
+			PRINTL [使用中]
+			RESETCOLOR
+		ELSEIF TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:1 == 3 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:1 == 2
+			SETCOLOR カラー_灰色
+			PRINTFORM {加工元识别ナンバー}[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类%]
+			SETCOLOR カラー_警告
+			PRINTL [不能使用]
+			;TranslatedMark [使用できません]
+			RESETCOLOR
+		ENDIF
+	NEXT
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "999[取消]", 999
+;TranslatedMark 999[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 999
+	REDRAW 1
+	RETURN
+
+ELSE
+	FOR 种类, 0, 10
+		IF TYPE_GOODS_EXECUTED:RESULT:种类:1 == 1
+			TYPE_GOODS_EXECUTED:RESULT:种类:1 = 4
+			RESTART
+		ELSEIF TYPE_GOODS_EXECUTED:RESULT:种类:1 == 4
+			TYPE_GOODS_EXECUTED:RESULT:种类:1 = 1
+			RESTART
+		ENDIF
+	NEXT
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+RESTART
+
+
+;-------------------------------------------------
+;「マトリョーシ奸ブレインを起动する」生命の素を设置・撤去する
+;-------------------------------------------------
+@Colonial_Office_GOODS_EXECUTED_09_GOODS_Foetation
+#DIM 加工元识别ナンバー
+
+CALL SINGLE_DRAWLINE
+PRINTL 生命之素的设置・撤下
+;TranslatedMark 生命の素を设置・撤去できます
+CALL SINGLE_DRAWLINE
+
+FOR 加工元识别ナンバー, 0, 999
+	IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:0 == 1 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:1 == 1
+		SETCOLOR カラー_绿
+		PRINTBUTTON @"{加工元识别ナンバー}[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:7%]", 加工元识别ナンバー
+		RESETCOLOR
+		PRINTL
+	ELSEIF TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:0 == 4 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:1 == 4
+		PRINTBUTTON @"{加工元识别ナンバー}[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:7%]", 加工元识别ナンバー
+		SETCOLOR カラー_注意
+		PRINTL [使用中]
+		RESETCOLOR
+	ELSEIF TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:0 == 3 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:1 == 3
+		SETCOLOR カラー_灰色
+		PRINTFORM {加工元识别ナンバー}[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:7%]
+		SETCOLOR カラー_警告
+		PRINTL [不能使用]
+		;TranslatedMark [使用できません]
+		RESETCOLOR
+	ENDIF
+NEXT
+
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "999[取消]", 999
+;TranslatedMark 999[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 999
+	REDRAW 1
+	RETURN
+
+ELSEIF TYPE_GOODS_EXECUTED:RESULT:7:0 == 1
+	TYPE_GOODS_EXECUTED:RESULT:7:0 = 4
+ELSEIF TYPE_GOODS_EXECUTED:RESULT:7:1 == 1
+	TYPE_GOODS_EXECUTED:RESULT:7:1 = 4
+ELSEIF TYPE_GOODS_EXECUTED:RESULT:7:0 == 4
+	TYPE_GOODS_EXECUTED:RESULT:7:0 = 1
+ELSEIF TYPE_GOODS_EXECUTED:RESULT:7:1 == 4
+	TYPE_GOODS_EXECUTED:RESULT:7:1 = 1
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+RESTART
+
+;-------------------------------------------------
+;战略フェイズ终了时の「Quasi-stellar Tentacle Obliterator」处理
+;-------------------------------------------------
+@Colonial_Office_GOODS_EXECUTED_08_TURN_END(连邦ナンバー)
+#DIM 连邦ナンバー
+#DIM 对象
+#DIM 加工元识别ナンバー
+#DIM 种类
+#DIM 使用中记念品数
+#DIM 使用中生命の素数
+#DIM 组数
+#DIM 充填率加算
+#DIM 现有触手エネルギー量
+
+SETCOLOR カラー_ピンク
+PRINTL 触手·戴森炮运转中……
+;TranslatedMark Quasi-stellar Tentacle Obliterator稼动中……
+PRINTL
+RESETCOLOR
+
+使用中记念品数 = 0
+使用中生命の素数 = 0
+;特殊使用中の记念品数を算定
+FOR 加工元识别ナンバー, 0, 999
+	FOR 种类, 1, 7
+		IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:1 == 3
+			使用中记念品数 ++
+		ENDIF
+	NEXT
+NEXT
+;特殊使用中の记念品数を算定
+FOR 加工元识别ナンバー, 0, 999
+	IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:0 == 3 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:1 == 3
+		使用中生命の素数 ++
+	ENDIF
+NEXT
+
+组数 = MIN(使用中记念品数, 使用中生命の素数)
+现有触手エネルギー量 = RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:3
+
+IF 现有触手エネルギー量 <= 组数
+	RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:3 = 0
+	充填率加算 = 现有触手エネルギー量 * 10
+	RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:4 += 充填率加算
+	PRINT 现在的触手能量[
+	;TranslatedMark 现在の触手エネルギー量[
+	SETCOLOR カラー_警告
+	PRINT 0
+	RESETCOLOR
+	PRINTL  ]
+ELSE
+	RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:3 -= 组数
+	充填率加算 = 组数 * 10
+	RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:4 += 充填率加算
+	PRINTFORML 现在的触手能量[ {RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:3} ]
+	;TranslatedMark 现在の触手エネルギー量[ {RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:3} ]
+ENDIF
+
+PRINT 现在的充填率[
+;TranslatedMark 现在の充填率[
+SELECTCASE RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:4
+	CASE IS >= 100
+		SETCOLOR カラー_注意
+		PRINTFORM {RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:4}
+		RESETCOLOR
+	CASE IS >= 30
+		SETCOLOR カラー_绿
+		PRINTFORM {RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:4}
+		RESETCOLOR
+	CASEELSE
+		PRINTFORM {RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:4}
+ENDSELECT
+PRINTL  ]%
+PRINTW
+
+;-------------------------------------------------
+;战略フェイズ终了时の「マトリョーシ奸ブレイン」处理
+;-------------------------------------------------
+@Colonial_Office_GOODS_EXECUTED_09_TURN_END(连邦ナンバー)
+#DIM 连邦ナンバー
+#DIM 对象
+#DIM 加工元识别ナンバー
+#DIM 种类
+#DIM 使用中记念品数
+#DIM 使用中生命の素数
+#DIM 组数
+#DIM 充填率加算
+#DIM 现有高浓度精力量
+
+SETCOLOR カラー_ピンク
+PRINTL 矩阵奸脑运转中……
+;TranslatedMark マトリョーシ奸ブレイン稼动中……
+PRINTL
+RESETCOLOR
+
+使用中记念品数 = 0
+使用中生命の素数 = 0
+;特殊使用中の记念品数を算定
+FOR 加工元识别ナンバー, 0, 999
+	FOR 种类, 1, 7
+		IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:1 == 4
+			使用中记念品数 ++
+		ENDIF
+	NEXT
+NEXT
+;特殊使用中の记念品数を算定
+FOR 加工元识别ナンバー, 0, 999
+	IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:0 == 4 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:1 == 4
+		使用中生命の素数 ++
+	ENDIF
+NEXT
+
+组数 = MIN(使用中记念品数, 使用中生命の素数)
+现有高浓度精力量 = RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:2
+
+IF 现有高浓度精力量 <= 组数
+	RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:2 = 0
+	充填率加算 = 现有高浓度精力量 * 5
+	RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += 充填率加算
+	PRINT 现在的高浓度精力量[
+	;TranslatedMark 现在の高浓度精力量[
+	SETCOLOR カラー_警告
+	PRINT 0
+	RESETCOLOR
+	PRINTL  ]
+ELSE
+	RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:2 -= 组数
+	充填率加算 = 组数 * 5
+	RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += 充填率加算
+	PRINTFORML 现在的高浓度精力量[ {RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:2} ]
+	;TranslatedMark 现在の高浓度精力量[ {RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:2} ]
+ENDIF
+
+PRINTFORML 研究点数{充填率加算}取得
+;TranslatedMark 研究ポイントを{充填率加算}得ました
+PRINTW

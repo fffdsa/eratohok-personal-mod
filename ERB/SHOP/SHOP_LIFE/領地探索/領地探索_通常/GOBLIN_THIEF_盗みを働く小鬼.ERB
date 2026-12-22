@@ -1,0 +1,52 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_GOBLIN_THIEF_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_GOBLIN_THIEF_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_GOBLIN_THIEF(对象)
+#DIM 对象
+PRINTFORML 探索领地时、听到了有小鬼出没的传闻
+PRINTFORML 据说有地方正因为被盗而困扰……
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "知略"))
+PRINTFORML 
+CALL ASK_MULTI("协助捜索", "不管")
+
+IF RESULT == 1
+	PRINTFORML 只是困扰的话、就是没什么大损失吧
+	PRINTFORML 决定放任不理
+	RETURN 1
+ENDIF
+
+PRINTFORML 有困扰就不能忽视
+PRINTFORML %ANAME(对象)%设下了陷阱、对小鬼穷追不舍
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+
+IF LIMIT(ABL:对象:知略, 50, 100) > RAND:100
+	PRINTFORMW 成功抓到了小鬼！
+	PRINTFORML 他们被偷的东西都被存放在巣穴之内
+	PRINTFORML 还给失主之后、得到了一些报酬……
+	CALL PRINT_ADD_EXP(对象, "知略经验值",50 + RAND:50)
+	CALL ICPRINT("得到了<3000>金", "L", カラー_注意)
+	;MONEY += 3000
+	CALL ADD_MONEY((3000))
+ELSE
+	PRINTFORML ……但是、小鬼非常狡猾聪明、被它逃走了
+	PRINTFORMW %ANAME(对象)%垂头丧气地返回了据点……
+ENDIF
+
+RETURN 1

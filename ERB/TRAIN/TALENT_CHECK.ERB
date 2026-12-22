@@ -1,0 +1,866 @@
+﻿;调教终了时のイベント、特に素质关连
+
+;-------------------------------------------------
+;恋慕等の取得
+;-------------------------------------------------
+@TALENT_CHECK(ARG:0)
+
+SIF IS_ANIMAL(ARG:0) || TALENT:(ARG:0):慰安妇
+	RETURN 0
+
+CALL TALENT_CHECK_LOSE_MIND(ARG:0)
+
+SIF !(TALENT:(ARG:0):空虚 || TALENT:(ARG:0):崩坏)
+	CALL TALENT_CHECK_FALLEN(ARG:0)
+
+CALL GET_FALLEN_BONUS(ARG:0)
+
+CALL TALENT_CHECK_OTHERS(ARG:0)
+
+CALL TALENT_CHECK_EROS(ARG:0)
+
+SIF GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_淫乱)
+	CALL TALENT_CHECK_PART(ARG:0)
+
+;-------------------------------------------------
+;プライド高いを所有するキャラクターが主人した场合の处理
+;ARG:1は色变更を行わないフラグ	ARG:2は先头の改行を行わないフラグ
+;-------------------------------------------------
+@TALENT_LOSE_PRIDE(ARG:0, ARG:1, ARG:2)
+SIF !ARG:1
+	SETCOLOR カラー_注意
+IF TALENT:(ARG:0):自尊心高
+	SIF !ARG:2
+		PRINTL
+	PRINTFORML 失去了自尊心的%ANAME(ARG:0)%变得非常弱气了……
+	;TranslatedMark 自尊心を失った%ANAME(ARG:0)%はすっかり弱气になったようだ……
+	PRINTFORMW %ANAME(ARG:0)%失去了<自尊心高>
+	;TranslatedMark %ANAME(ARG:0)%は<プライド高い>を失った
+	TALENT:(ARG:0):自尊心高 = 0
+	IF TALENT:(ARG:0):孤高 || TALENT:(ARG:0):坚强 || !TALENT:(ARG:0):胆怯 || TALENT:(ARG:0):傲慢 || TALENT:(ARG:0):傲娇 || TALENT:(ARG:0):反抗的
+		ABL:(ARG:0):主导度Ｎ -= (ABL:(ARG:0):主导度Ｎ + 1000) / 5 * (TALENT:(ARG:0):坚强 + 1)
+		ABL:(ARG:0):主导度Ｕ -= (ABL:(ARG:0):主导度Ｕ + 1000) / 5 * (TALENT:(ARG:0):坚强 + 1)
+		ABL:(ARG:0):主导度Ｎ = LIMIT(ABL:(ARG:0):主导度Ｎ, -1000, 1000)
+		ABL:(ARG:0):主导度Ｕ = LIMIT(ABL:(ARG:0):主导度Ｕ, -1000, 1000)
+		IF TALENT:(ARG:0):孤高
+			PRINTFORMW %ANAME(ARG:0)%失去了<孤高>
+			;TranslatedMark %ANAME(ARG:0)%は<孤高>を失った
+			TALENT:(ARG:0):孤高 = 0
+		ENDIF
+		IF TALENT:(ARG:0):坚强
+			PRINTFORMW %ANAME(ARG:0)%失去了<坚强>
+			;TranslatedMark %ANAME(ARG:0)%は<气丈>を失った
+			TALENT:(ARG:0):坚强 = 0
+		ELSEIF !TALENT:(ARG:0):胆怯
+			PRINTFORMW %ANAME(ARG:0)%获得了<胆怯>
+			;TranslatedMark %ANAME(ARG:0)%は<臆病>を得た
+			TALENT:(ARG:0):胆怯 = 1
+		ENDIF
+		;反发系の素质から一つだけ失う
+		IF TALENT:(ARG:0):反抗的
+			PRINTFORMW %ANAME(ARG:0)%失去了<反抗的>
+			;TranslatedMark %ANAME(ARG:0)%は<反抗的>を失った
+			TALENT:(ARG:0):反抗的 = 0
+		ELSEIF TALENT:(ARG:0):傲慢
+			PRINTFORMW %ANAME(ARG:0)%失去了<傲慢>
+			;TranslatedMark %ANAME(ARG:0)%は<生意气>を失った
+			TALENT:(ARG:0):傲慢 = 0
+		ELSEIF TALENT:(ARG:0):傲娇
+			PRINTFORMW %ANAME(ARG:0)%失去了<傲娇>
+			;TranslatedMark %ANAME(ARG:0)%は<ツンデレ>を失った
+			TALENT:(ARG:0):傲娇 = 0
+		ENDIF
+	ENDIF
+ENDIF
+SIF !ARG:1
+	RESETCOLOR
+
+;-------------------------------------------------
+;特殊势力による淫乱取得时などの贞操观念丧失・贞操无顿着入手时の处理
+;ARG:1は色变更を行わないフラグ
+;-------------------------------------------------
+@TALENT_LOSE_TEISOU(ARG:0, ARG:1)
+SIF !ARG:1
+	SETCOLOR カラー_注意
+IF TALENT:(ARG:0):贞操观念
+	PRINTFORMW %ANAME(ARG:0)%失去了<贞操观念>、获得了<不在乎贞操>
+	;TranslatedMark %ANAME(ARG:0)%は<贞操观念>を失い、<贞操无顿着>を得た
+	TALENT:(ARG:0):贞操观念 = 0
+	TALENT:(ARG:0):不在乎贞操 = 1
+ELSEIF !TALENT:(ARG:0):不在乎贞操
+	PRINTFORMW %ANAME(ARG:0)%获得了<不在乎贞操>
+	;TranslatedMark %ANAME(ARG:0)%は<贞操无顿着>を得た
+	TALENT:(ARG:0):不在乎贞操 = 1
+ENDIF
+SIF !ARG:1
+	RESETCOLOR
+
+;-------------------------------------------------
+;虚ろの丧失・回复处理
+;-------------------------------------------------
+@TALENT_CHECK_LOSE_MIND(ARG:0)
+
+SIF TALENT:(ARG:0):崩坏
+	RETURN 0
+
+IF !TALENT:(ARG:0):空虚 && CFLAG:(ARG:0):崩坏 >= 1000 + MAX(MAXBASE:(ARG:0):精神力, 1000)
+	CALL SINGLE_EMPTY_LINE()
+	CALL KOJO_EVENT(ARG:0, 78)
+	SETCOLOR カラー_注意
+	PRINTFORMW %ANAME(ARG:0)%得到了<空虚>
+	;TranslatedMark %ANAME(ARG:0)%は<虚ろ>を得た
+	RESETCOLOR
+	TALENT:(ARG:0):空虚 = 1
+
+;[空虚]の回复
+ELSEIF TALENT:(ARG:0):空虚 && CFLAG:(ARG:0):崩坏 < -500 + MAX(MAXBASE:(ARG:0):精神力, 1000)
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子改变了…
+	;TranslatedMark %ANAME(ARG:0)%の样子が变わった…
+	PRINTFORML 疲惫不已的%ANAME(ARG:0)%的心灵总算是恢复了原状
+	;TranslatedMark 疲弊していた%ANAME(ARG:0)%の心はどうにか平常に戻ったようだ
+	SETCOLOR カラー_注意
+	PRINTFORMW %ANAME(ARG:0)%失去了<空虚>
+	;TranslatedMark %ANAME(ARG:0)%は<虚ろ>を失った
+	RESETCOLOR
+	TALENT:(ARG:0):空虚 = 0
+ENDIF
+
+;[崩坏]の取得
+IF !TALENT:(ARG:0):崩坏 && CFLAG:(ARG:0):崩坏 >= 3500 + MAX(MAXBASE:(ARG:0):精神力, 1000)
+	CALL SINGLE_EMPTY_LINE()
+	CALL KOJO_EVENT(ARG:0, 79)
+	SETCOLOR カラー_注意
+	PRINTFORMW %ANAME(ARG:0)%得到了<崩坏>
+	;TranslatedMark %ANAME(ARG:0)%は<崩坏>を得た
+	RESETCOLOR
+	TALENT:(ARG:0):崩坏 = 1
+ENDIF
+
+;-------------------------------------------------
+;恋慕・服从・淫乱
+;-------------------------------------------------
+@TALENT_CHECK_FALLEN(ARG:0)
+#DIM 触手
+;(触手扩张パッチ)プレイヤー势力が触手であるときハートのかけら入手处理
+触手 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手)
+
+LOCAL:1 = 0
+
+
+IF !IS_SLAVE(ARG:0) && !IS_LOVER(ARG:0) && !IS_SLAVED_BY(ARG:0) && !TALENT:(ARG:0):亲友 && IS_SAMESEX(MASTER, ARG:0) && !TALENT:(ARG:0):两面通吃 && CFLAG:(ARG:0):好感度 >= 1500
+	CALL SINGLE_EMPTY_LINE()
+	CALL KOJO_EVENT(ARG:0, 61)
+	SETCOLOR カラー_注意
+	PRINTFORMW %ANAME(ARG:0)%获得了<亲友>
+	;TranslatedMark %ANAME(ARG:0)%は<亲友>を得た
+	RESETCOLOR
+	TALENT:(ARG:0):亲友 = 1
+	;(触手扩张パッチ)プレイヤー势力が触手であるときハートのかけら入手
+	IF (CFLAG:MASTER:所属 == 触手 || (CFLAG:MASTER:所属 == CHANGE_Government_TENTACLE:0 && IS_COUNTRY(CHANGE_Government_TENTACLE:0))) && TENTACLE_SYMPATHY_POINT:2 != ARG:0
+		TENTACLE_SYMPATHY_POINT:0 ++
+		TENTACLE_SYMPATHY_POINT:2 = ARG:0
+	ENDIF
+ENDIF
+
+SIF CFLAG:(ARG:0):陷落するな
+	GOTO LEWDNESS_CHECK
+
+IF !IS_SLAVE(ARG:0) && !IS_SLAVED_BY(ARG:0)
+	IF !TALENT:(ARG:0):恋慕 && CFLAG:(ARG:0):好感度 > CFLAG:(ARG:0):从属度 && CFLAG:(ARG:0):好感度 >= 1500  && CFLAG:(ARG:0):依存度 >= 300 && (!IS_SAMESEX(MASTER, ARG:0) || TALENT:(ARG:0):两面通吃 || TALENT:(ARG:0):恋人)
+		CALL SINGLE_EMPTY_LINE()
+		CALL KOJO_EVENT(ARG:0, 60)
+		SETCOLOR カラー_注意
+		IF TALENT:(ARG:0):亲友
+			PRINTFORMW %ANAME(ARG:0)%失去了<亲友>获得了<恋慕>
+			;TranslatedMark %ANAME(ARG:0)%は<亲友>を失い<恋慕>を得た
+		ELSE
+			PRINTFORMW %ANAME(ARG:0)%获得了<恋慕>
+			;TranslatedMark %ANAME(ARG:0)%は<恋慕>を得た
+		ENDIF
+		RESETCOLOR
+		TALENT:(ARG:0):恋慕 = 1
+		TALENT:(ARG:0):亲友 = 0
+		;堕とした人数＋１
+		FLAG:陷落人数 += !(CFLAG:(ARG:0):陷落济み)
+		CFLAG:(ARG:0):陷落济み = 1
+
+		;(触手扩张パッチ)プレイヤー势力が触手であるときハートのかけら入手
+		IF (CFLAG:MASTER:所属 == 触手 || (CFLAG:MASTER:所属 == CHANGE_Government_TENTACLE:0 && IS_COUNTRY(CHANGE_Government_TENTACLE:0))) && TENTACLE_SYMPATHY_POINT:2 != ARG:0
+			TENTACLE_SYMPATHY_POINT:0 ++
+			TENTACLE_SYMPATHY_POINT:2 = ARG:0
+		ENDIF
+
+		LOCAL:1 = 1
+	ENDIF
+
+	IF !TALENT:(ARG:0):亲爱 && CFLAG:(ARG:0):好感度 >= 10000 && CFLAG:(ARG:0):依存度 >= 3000 && ABL:(ARG:0):奉仕 >= ランク阈值:ランク_その他:ランク_C && TALENT:(ARG:0):恋慕
+		CALL SINGLE_EMPTY_LINE()
+		CALL KOJO_EVENT(ARG:0, 62)
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(ARG:0)%获得了<亲爱>
+		;TranslatedMark %ANAME(ARG:0)%は<亲爱>を得た
+		RESETCOLOR
+		TALENT:(ARG:0):亲爱 = 1
+
+		;(触手扩张パッチ)プレイヤー势力が触手であるとき亲爱+1
+		IF CFLAG:MASTER:所属 == 触手 || (CFLAG:MASTER:所属 == CHANGE_Government_TENTACLE:0 && IS_COUNTRY(CHANGE_Government_TENTACLE:0))
+			TENTACLE_SYMPATHY_POINT:1 ++
+		ENDIF
+
+		;ミッション达成
+		IF ACHIEVEMENT_MISSION:61 == 1 && TENTACLE_SYMPATHY_POINT:1 >= 10
+			ACHIEVEMENT_MISSION:61 = 2
+			SETCOLOR カラー_注意
+			PRINTL 任务完成!
+			;TranslatedMark ミッション达成!
+			RESETCOLOR
+			WAIT
+		ENDIF
+
+		LOCAL:1 = 2
+	ENDIF
+ENDIF
+
+IF !IS_LOVER(ARG:0) && !IS_SLAVED_BY(ARG:0)
+	IF !TALENT:(ARG:0):服从 && CFLAG:(ARG:0):从属度 >= 1500 && CFLAG:(ARG:0):依存度 >= 300 && !TALENT:(ARG:0):恋慕
+		CALL SINGLE_EMPTY_LINE()
+		CALL KOJO_EVENT(ARG:0, 63)
+		SETCOLOR カラー_注意
+		IF TALENT:(ARG:0):亲友
+			PRINTFORMW %ANAME(ARG:0)%失去了<亲友>获得了<服从>
+			;TranslatedMark %ANAME(ARG:0)%は<亲友>を失い<服从>を得た
+		ELSE
+			PRINTFORMW %ANAME(ARG:0)%获得了<服从>
+			;TranslatedMark %ANAME(ARG:0)%は<服从>を得た
+		ENDIF
+		RESETCOLOR
+		SIF TALENT:(ARG:0):自尊心高
+			CALL TALENT_LOSE_PRIDE(ARG:0)
+		TALENT:(ARG:0):亲友 = 0
+		TALENT:(ARG:0):服从 = 1
+		;堕とした人数＋１
+		FLAG:陷落人数 += !(CFLAG:(ARG:0):陷落济み)
+		CFLAG:(ARG:0):陷落济み = 1
+		LOCAL:1 = 3
+	ENDIF
+
+	IF !TALENT:(ARG:0):隶属 && CFLAG:(ARG:0):从属度 >= 10000 && CFLAG:(ARG:0):依存度 >= 3000 && ABL:(ARG:0):奉仕 >= ランク阈值:ランク_その他:ランク_C && TALENT:(ARG:0):服从
+		CALL SINGLE_EMPTY_LINE()
+		CALL KOJO_EVENT(ARG:0, 64)
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(ARG:0)%获得了<隶属>
+		;TranslatedMark %ANAME(ARG:0)%は<隶属>を得た
+		RESETCOLOR
+		TALENT:(ARG:0):隶属 = 1
+		LOCAL:1 = 4
+	ENDIF
+ENDIF
+
+IF !IS_LOVER(ARG:0) && !IS_SLAVE(ARG:0)
+	IF !TALENT:(ARG:0):主人 && CFLAG:(ARG:0):支配度 >= 1500 && CFLAG:(ARG:0):依存度 >= 300 && !TALENT:(ARG:0):恋慕
+		CALL SINGLE_EMPTY_LINE()
+		CALL KOJO_EVENT(ARG:0, 80)
+		SETCOLOR カラー_注意
+		IF TALENT:(ARG:0):亲友
+			PRINTFORMW %ANAME(ARG:0)%失去了<亲友>、成为了%ANAME(MASTER)%的<主人>
+			;TranslatedMark %ANAME(ARG:0)%は<亲友>を失い、%ANAME(MASTER)%の<主人>になった
+		ELSE
+			PRINTFORMW %ANAME(ARG:0)%成为了%ANAME(MASTER)%的<主人>
+			;TranslatedMark %ANAME(ARG:0)%は%ANAME(MASTER)%の<主人>になった
+		ENDIF
+		RESETCOLOR
+		TALENT:(ARG:0):亲友 = 0
+		TALENT:(ARG:0):主人 = 1
+		;堕とした人数＋１
+		FLAG:陷落人数 += !(CFLAG:(ARG:0):陷落济み)
+		CFLAG:(ARG:0):陷落济み = 1
+		LOCAL:1 = 6
+	ENDIF
+
+	IF !TALENT:(ARG:0):所有者 && CFLAG:(ARG:0):支配度 >= 10000 && CFLAG:(ARG:0):依存度 >= 3000 && ABL:(ARG:0):奉仕 >= ランク阈值:ランク_その他:ランク_C && TALENT:(ARG:0):主人
+		CALL SINGLE_EMPTY_LINE()
+		CALL KOJO_EVENT(ARG:0, 81)
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(ARG:0)%成为了%ANAME(MASTER)%的<所有者>
+		;TranslatedMark %ANAME(ARG:0)%は%ANAME(MASTER)%の<所有者>になった
+		RESETCOLOR
+		TALENT:(ARG:0):所有者 = 1
+		LOCAL:1 = 7
+	ENDIF
+ENDIF
+
+$LEWDNESS_CHECK
+
+LOCAL:0 = ABL:(ARG:0):Ｃ感 + ABL:(ARG:0):Ｖ感 + ABL:(ARG:0):Ａ感 + ABL:(ARG:0):Ｂ感 + ABL:(ARG:0):Ｍ感 + ABL:(ARG:0):射精
+{
+	IF !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_淫乱) && ABL:(ARG:0):欲望 >= ランク阈值:ランク_その他:ランク_B && MAX(ABL:(ARG:0):精爱, ABL:(ARG:0):奉仕) >= ランク阈值:ランク_その他:ランク_C &&
+		MAX(ABL:(ARG:0):性交, ABL:(ARG:0):百合, ABL:(ARG:0):自慰) >= ランク阈值:ランク_その他:ランク_D && LOCAL:0 >= 20 && EXP:(ARG:0):绝顶经验 >= 500
+}
+	CALL SINGLE_EMPTY_LINE()
+	CALL KOJO_EVENT(ARG:0, 65)
+	SETCOLOR カラー_注意
+	PRINTFORMW %ANAME(ARG:0)%获得了<淫乱>
+	;TranslatedMark %ANAME(ARG:0)%は<淫乱>を得た
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_淫乱
+	LOCAL:1 = 5
+ENDIF
+SELECTCASE LOCAL:1
+	;恋慕
+	CASE 1
+		IF TALENT:(ARG:0):难以越过的底线
+			CALL COLOR_PRINTW(@"%ANAME(ARG:0)%失去了<难以越过的底线>", カラー_注意)
+			;TranslatedMark %ANAME(ARG:0)%は<一线越えない>を失った
+			TALENT:(ARG:0):难以越过的底线 = 0
+		ENDIF
+		IF TALENT:(ARG:0):冷漠
+			CALL COLOR_PRINTW(@"%ANAME(ARG:0)%失去了<冷漠>", カラー_注意)
+			;TranslatedMark %ANAME(ARG:0)%は<无关心>を失った
+			TALENT:(ARG:0):冷漠 = 0
+		ENDIF
+	;亲爱
+	CASE 2
+		IF TALENT:(ARG:0):孤高
+			CALL COLOR_PRINTW(@"%ANAME(ARG:0)%失去了<孤高>", カラー_注意)
+			;TranslatedMark %ANAME(ARG:0)%は<孤高>を失った
+			TALENT:(ARG:0):孤高 = 0
+		ENDIF
+	;从属
+	CASE 3
+		IF TALENT:(ARG:0):难以越过的底线
+			CALL COLOR_PRINTW(@"%ANAME(ARG:0)%失去了<难以越过的底线>", カラー_注意)
+			;TranslatedMark %ANAME(ARG:0)%は<一线越えない>を失った
+			TALENT:(ARG:0):难以越过的底线 = 0
+		ENDIF
+		IF TALENT:(ARG:0):反抗的
+			CALL COLOR_PRINTW(@"%ANAME(ARG:0)%失去了<反抗的>", カラー_注意)
+			;TranslatedMark %ANAME(ARG:0)%は<反抗的>を失った
+			TALENT:(ARG:0):反抗的 = 0
+		ENDIF
+	;隶属
+	CASE 4
+		IF TALENT:(ARG:0):压抑
+			CALL COLOR_PRINTW(@"%ANAME(ARG:0)%失去了<压抑>", カラー_注意)
+			;TranslatedMark %ANAME(ARG:0)%は<抑压>を失った
+			TALENT:(ARG:0):压抑 = 0
+		ENDIF
+	CASE 6
+		IF TALENT:(ARG:0):自制心
+			CALL COLOR_PRINTW(@"%ANAME(ARG:0)%失去了<自制心>", カラー_注意)
+			;TranslatedMark %ANAME(ARG:0)%は<自制心>を失った
+			TALENT:(ARG:0):自制心 = 0
+		ENDIF
+	CASE 7
+		IF !TALENT:(ARG:0):解放
+			CALL COLOR_PRINTW(@"%ANAME(ARG:0)%获得了<解放>", カラー_注意)
+			;TranslatedMark %ANAME(ARG:0)%は<解放>を得た
+			TALENT:(ARG:0):解放 = 1
+		ENDIF
+	;淫乱
+	CASE 5
+		;对象が特殊势力の陷落系か雌犬か肉便器か苗床を所持しているか、远隔调教のターゲット实行回数が20回以上なら贞操观念を丧失
+		IF TALENT:(ARG:0):贞操观念 && (IS_FALLEN_TO_SP_COUNTRY(ARG:0) || GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_雌犬) || GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_精液便女) || GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_苗床) || COM_EXP:(ARG:0):398 >= 200)
+			CALL COLOR_PRINTW(@"%ANAME(ARG:0)%失去了<贞操观念>", カラー_注意)
+			;TranslatedMark %ANAME(ARG:0)%は<贞操观念>を失った
+			TALENT:(ARG:0):贞操观念 = 0
+		ENDIF
+		IF TALENT:(ARG:0):否定快感
+			CALL COLOR_PRINTW(@"%ANAME(ARG:0)%失去了<否定快感>", カラー_注意)
+			;TranslatedMark %ANAME(ARG:0)%は<快感の否定>を失った
+			TALENT:(ARG:0):否定快感 = 0
+		ENDIF
+ENDSELECT
+
+IF (TALENT:(ARG:0):主人 || TALENT:(ARG:0):所有者|| TALENT:(ARG:0):恋慕|| TALENT:(ARG:0):亲爱|| TALENT:(ARG:0):服从|| TALENT:(ARG:0):隶属) && !CFLAG:(ARG:0):陷落济み
+	FLAG:陷落人数 += !(CFLAG:(ARG:0):陷落济み)
+	CFLAG:(ARG:0):陷落济み = 1
+ENDIF
+;-------------------------------------------------
+;陷落ボーナス取得
+;-------------------------------------------------
+@GET_FALLEN_BONUS(ARG:0)
+
+SIF FLAG:陷落人数 < (FLAG:陷落ボーナス受领数 + 1) * 5
+	RETURN 0
+
+CALL SINGLE_EMPTY_LINE()
+CALL COLOR_PRINTL("根据到现在为止让他人陷落的经验、想要获得什么……", カラー_注意)
+;TranslatedMark 今まで他人を陷落させてきた经验で、何か得られる气がする……
+{
+	CALL ASK_MULTI_JUDGE("谜之魅力", !TALENT:MASTER:谜之魅力,
+	"上天的使者", !TALENT:MASTER:上天的使者,
+	"技师", !TALENT:MASTER:技师,
+	"精力超群", !TALENT:MASTER:精力超群,
+	"君主的器量", !TALENT:MASTER:君主的器量,
+	"向心力", !TALENT:MASTER:向心力,
+	"金", 1)
+}
+;TranslatedMark "谜の魅力", !TALENT:MASTER:谜之魅力, "天の御遣い", !TALENT:MASTER:上天的使者, "技师", !TALENT:MASTER:技师, "绝伦", !TALENT:MASTER:精力超群, "君主の器", !TALENT:MASTER:君主的器量, "求心力", !TALENT:MASTER:向心力, "金", 1
+SELECTCASE RESULT
+	CASE 0
+		CALL COLOR_PRINTW(@"%ANAME(MASTER)%掌握了<谜之魅力>", カラー_注意)
+		;TranslatedMark %ANAME(MASTER)%は<谜の魅力>を身につけた
+		TALENT:MASTER:谜之魅力 = 1
+	CASE 1
+		CALL COLOR_PRINTW(@"%ANAME(MASTER)%掌握了<上天的使者>", カラー_注意)
+		;TranslatedMark %ANAME(MASTER)%は<天の御遣い>を身につけた
+		TALENT:MASTER:上天的使者 = 1
+	CASE 2
+		CALL COLOR_PRINTW(@"%ANAME(MASTER)%掌握了<技师>", カラー_注意)
+		;TranslatedMark %ANAME(MASTER)%は<技师>を身につけた
+		TALENT:MASTER:技师 = 1
+	CASE 3
+		CALL COLOR_PRINTW(@"%ANAME(MASTER)%掌握了<精力超群>", カラー_注意)
+		;TranslatedMark %ANAME(MASTER)%は<绝伦>を身につけた
+		TALENT:MASTER:精力超群 = 1
+	CASE 4
+		CALL COLOR_PRINTW(@"%ANAME(MASTER)%掌握了<君主的器量>", カラー_注意)
+		;TranslatedMark %ANAME(MASTER)%は<君主の器>を身につけた
+		TALENT:MASTER:君主的器量 = 1
+	CASE 5
+		CALL COLOR_PRINTW(@"%ANAME(MASTER)%掌握了<向心力>", カラー_注意)
+		;TranslatedMark %ANAME(MASTER)%は<求心力>を身につけた
+		TALENT:MASTER:向心力 = 1
+	CASE 6
+		CALL COLOR_PRINTW("收到了50000金", カラー_注意)
+		;TranslatedMark 金50000を手に入れた
+		;MONEY += 50000
+		CALL ADD_MONEY((50000))
+ENDSELECT
+FLAG:陷落ボーナス受领数 ++
+
+RETURN 1
+
+;-------------------------------------------------
+;その他素质取得
+;-------------------------------------------------
+@TALENT_CHECK_OTHERS(ARG:0)
+;醉い累积值が150000以上で酒豪が付く	下户の场合は下户を失う
+IF !TALENT:(ARG:0):酒豪 && CFLAG:(ARG:0):醉い累积值 >= 150000
+	CFLAG:(ARG:0):醉い累积值 = 0
+	CALL SINGLE_EMPTY_LINE()
+	CALL KOJO_EVENT(ARG:0, 74)
+	SETCOLOR カラー_注意
+	IF TALENT:(ARG:0):不擅饮酒
+		PRINTFORMW %ANAME(ARG:0)%失去了<不擅饮酒>
+		;TranslatedMark %ANAME(ARG:0)%は<下户>を失った
+		TALENT:(ARG:0):不擅饮酒 = 0
+	ELSE
+		PRINTFORMW %ANAME(ARG:0)%获得了<酒豪>
+		;TranslatedMark %ANAME(ARG:0)%は<酒豪>を得た
+		TALENT:(ARG:0):酒豪 = 1
+	ENDIF
+	RESETCOLOR
+ENDIF
+
+;おもらし经验30以上でおもらし癖
+IF !TALENT:(ARG:0):漏尿癖 && EXP:(ARG:0):失禁经验 >= 30
+	CALL SINGLE_EMPTY_LINE()
+	CALL KOJO_EVENT(ARG:0, 76)
+	SETCOLOR カラー_注意
+	PRINTFORMW %ANAME(ARG:0)%获得了<漏尿癖>
+	;TranslatedMark %ANAME(ARG:0)%は<おもらし癖>を得た
+	RESETCOLOR
+	TALENT:(ARG:0):漏尿癖 = 1
+ENDIF
+
+
+;-------------------------------------------------
+;淫乱の取得を前提としないエロ系陷落素质
+;-------------------------------------------------
+@TALENT_CHECK_EROS(ARG:0)
+;轮奸经验200以上、欲望B以上、性交C以上で肉便器
+IF !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_精液便女) && EXP:(ARG:0):轮奸经验 >= 200 && ABL:(ARG:0):欲望 >= ランク阈值:ランク_その他:ランク_B && ABL:(ARG:0):性交 >= ランク阈值:ランク_その他:ランク_C
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪……
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい……
+	IF TALENT:(ARG:0):自尊心高
+		PRINTFORMW %ANAME(ARG:0)%输给了被侵犯的快感、接受了自己成为性处理用的便器的事实
+		;TranslatedMark %ANAME(ARG:0)%は犯される快感に负け、自分が性处理用の便器であることを受け入れてしまった
+	ELSE
+		PRINTFORMW %ANAME(ARG:0)%觉醒了被侵犯的快感、为了被当做便器使用的喜悦而献出了身体
+		;TranslatedMark %ANAME(ARG:0)%は犯される快感を觉え、便器として使われる悦びに身を捧げることにしたようだ
+	ENDIF
+	CALL KOJO_EVENT(ARG:0,  82)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%成为了<精液便女>
+	;TranslatedMark %ANAME(ARG:0)%は<精液便女>になった
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_精液便女
+	SIF TALENT:(ARG:0):自尊心高
+		CALL TALENT_LOSE_PRIDE(ARG:0)
+	CALL TALENT_LOSE_TEISOU(ARG:0)
+ENDIF
+
+;药物依存が300を越えると药物依存を取得
+IF !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_药物中毒) && CFLAG:(ARG:0):药物依存 > 300
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪……
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい……
+	PRINTFORMW %ANAME(ARG:0)%、反复的使用着药物、变得完全无法脱离了
+	;TranslatedMark %ANAME(ARG:0)%は、度重なる药物の使用により、それから离れられなくなった
+	CALL KOJO_EVENT(ARG:0, 85)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%获得了<药物中毒>
+	;TranslatedMark %ANAME(ARG:0)%は<药物中毒>を得た
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_药物中毒
+ENDIF
+
+;被催眠经验300以上, 催眠绝顶经验500以上、催眠S
+IF !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_傀儡) && EXP:(ARG:0):被催眠经验 > 300 && EXP:(ARG:0):催眠绝顶经验 >= 500 && ABL:(ARG:0):催眠 >= ランク阈值:ランク_その他:ランク_S
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪……
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい……
+	PRINTFORMW %ANAME(ARG:0)%、经过多次的深度催眠、变成了只要打个响指就会自己张开大腿的玩具
+	;TranslatedMark %ANAME(ARG:0)%は、何度も深い催眠をかけられたことにより、指を鸣らすだけで股を开く玩具に成り果てたようだ
+	CALL KOJO_EVENT(ARG:0, 95)
+	CALL COLOR_PRINTW(@"%ANAME(ARG:0)%获得了<傀儡>", カラー_ピンク)
+	;TranslatedMark %ANAME(ARG:0)%は<傀儡>を得た
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_傀儡
+ENDIF
+
+;ＮＴＲ经验5
+IF !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_浮气癖) && EXP:(ARG:0):ＮＴＲ经验 >= 5
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪……
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい……
+	PRINTFORMW %ANAME(ARG:0)%、由于出轨了多次、变得立马就能对他人张开大腿了
+	;TranslatedMark %ANAME(ARG:0)%は、何度も寝取られたことにより、すぐ他人に股を开くようになってしまった
+	CALL KOJO_EVENT(ARG:0, 96)
+	CALL COLOR_PRINTW(@"%ANAME(ARG:0)%获得了<出轨上瘾>", カラー_ピンク)
+	;TranslatedMark %ANAME(ARG:0)%は<浮气癖>を得た
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_浮气癖
+ENDIF
+
+
+
+;-------------------------------------------------
+;部位特化素质＆サドマゾの取得处理
+;一回の调教で取得できる素质は１つのみ
+;-------------------------------------------------
+@TALENT_CHECK_PART(ARG:0)
+;[加虐] 奉仕A以上、性技B以上、ウフフ主导度1000以上、倒错度800以上で、今回の主人公の绝顶回数が30以上、サドB以上
+IF !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_サド) && ABL:(ARG:0):奉仕 >= ランク阈值:ランク_その他:ランク_A && ABL:(ARG:0):性技 >= ランク阈值:ランク_その他:ランク_B && ABL:(ARG:0):主导度Ｕ >= 1000 && ABL:(ARG:0):倒错度 >= 800 && SUM_EX(MASTER) >= 30 && ABL:(ARG:0):加虐 >= ランク阈值:ランク_その他:ランク_B
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪…
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい…
+	PRINTFORML %ANAME(ARG:0)%变得在对他人性虐待时会感到强烈的快感…
+	;TranslatedMark %ANAME(ARG:0)%は他者を性的に虐めることに强い快感を觉えるようになった…
+	CALL KOJO_EVENT(ARG:0, 71)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%获得了<加虐>
+	;TranslatedMark %ANAME(ARG:0)%は<サド>を得た
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_サド
+ENDIF
+
+;[被虐] ウフフ主导度-1000以下、倒错度800以上、紧缚经验50以上、苦痛快乐经验200以上、今回の绝顶回数が100以上、マゾB以上
+IF  !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_マゾ) && ABL:(ARG:0):主导度Ｕ <= -1000 && ABL:(ARG:0):倒错度 >= 800 && EXP:(ARG:0):紧缚经验 >= 50 && EXP:(ARG:0):苦痛快乐经验 >= 200 && SUM_EX(ARG:0) >= 100 && ABL:(ARG:0):被虐 >= ランク阈值:ランク_その他:ランク_B
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪…
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい…
+	PRINTFORML %ANAME(ARG:0)%完全被受虐时的快感所俘虏…
+	;TranslatedMark %ANAME(ARG:0)%はすっかり虐められる快感の虏になってしまったようだ…
+	CALL KOJO_EVENT(ARG:0, 72)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%获得了<被虐>
+	;TranslatedMark %ANAME(ARG:0)%は<マゾ>を得た
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_マゾ
+ENDIF
+
+;[淫核] 竿なし、Ｃ感觉Ｓランク以上、倒错度100以上、今回のＣ绝顶回数が50以上
+IF  !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_淫核) && !HAS_PENIS(ARG:0) && ABL:(ARG:0):Ｃ感 >= ランク阈值:ランク_その他:ランク_S && ABL:(ARG:0):倒错度 >= 100 && EX:(ARG:0):Ｃ绝顶 >= 50
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪…
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい…
+	PRINTFORML %ANAME(ARG:0)%完全沉溺于阴蒂带来的雌性的快感之中…
+	;TranslatedMark %ANAME(ARG:0)%はクリトリスのもたらす雌の快乐にすっかり溺れてしまったようだ…
+	CALL KOJO_EVENT(ARG:0, 66)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%获得了<淫核>
+	;TranslatedMark %ANAME(ARG:0)%は<淫核>を得た
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_淫核
+ENDIF
+
+;[淫壶] 「Ｖ感觉Ａランク以上且つ、性交Dランク以上且つ、Ｖ扩张经验30以上」もしくは「Ｖ感觉Ｓランク以上且つ、性交Ｃランク以上」で、今回のＶ绝顶回数が50以上
+IF  !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_淫壶) && ((ABL:(ARG:0):Ｖ感 >= ランク阈值:ランク_その他:ランク_A && ABL:(ARG:0):性交 >= ランク阈值:ランク_その他:ランク_D && EXP:(ARG:0):Ｖ扩张经验 >= 30) || (ABL:(ARG:0):Ｖ感 >= ランク阈值:ランク_その他:ランク_S && ABL:(ARG:0):性交 >= ランク阈值:ランク_その他:ランク_C)) && EX:(ARG:0):Ｖ绝顶 >= 50
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪…
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい…
+	PRINTFORML %ANAME(ARG:0)%的淫乱的蜜壶、时刻都在寻求着男人的肉棒而不停的蠢动…
+	;TranslatedMark %ANAME(ARG:0)%の淫らな蜜壶は、常に男のモノを求めて疼くようになってしまった…
+	CALL KOJO_EVENT(ARG:0, 67)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%获得了<淫壶>
+	;TranslatedMark %ANAME(ARG:0)%は<淫壶>を得た
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_淫壶
+ENDIF
+
+;[尻穴狂い] 「Ａ感觉Ａランク以上且つ、Ａ扩张经验50以上」もしくは「Ａ感觉Ｓランク以上、倒错度800以上」で、今回のＡ绝顶回数が50以上
+IF  !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_尻穴狂い) && ((ABL:(ARG:0):Ａ感 >= ランク阈值:ランク_その他:ランク_A && EXP:(ARG:0):Ａ扩张经验 >= 50) || (ABL:(ARG:0):Ａ感 >= ランク阈值:ランク_その他:ランク_S && ABL:(ARG:0):倒错度 >= 800)) && EX:(ARG:0):Ａ绝顶 >= 50
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪…
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい…
+	PRINTFORML %ANAME(ARG:0)%的菊穴完全变成了能获得极大快感的淫乱的器官…
+	;TranslatedMark %ANAME(ARG:0)%の尻穴はすっかり快乐を得るための淫らな器官に变わってしまった…
+	CALL KOJO_EVENT(ARG:0, 68)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%获得了<菊穴狂>
+	;TranslatedMark %ANAME(ARG:0)%は<尻穴狂い>を得た
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_尻穴狂い
+ENDIF
+
+;[淫乳] Ｂ感觉Ｓランク以上、倒错度100以上、今回のＢ绝顶回数が50以上
+IF  !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_淫乳) && ABL:(ARG:0):Ｂ感 >= ランク阈值:ランク_その他:ランク_S && ABL:(ARG:0):倒错度 >= 100 && EX:(ARG:0):Ｂ绝顶 >= 50
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪…
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい…
+	PRINTFORML %ANAME(ARG:0)%受到完全开发变得淫乱的胸部只要受到些许刺激就会让%ANAME(ARG:0)%呻吟出来…
+	;TranslatedMark %ANAME(ARG:0)%の胸はわずかの刺激でも声を上げてしまうほど淫らに开发され尽くしてしまった…
+	CALL KOJO_EVENT(ARG:0, 69)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%获得了<淫乳>
+	;TranslatedMark %ANAME(ARG:0)%は<淫乳>を得た
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_淫乳
+ENDIF
+
+;[荡唇] Ｍ感觉Ａランク以上、キス经验200以上、口淫经验100以上、今回のＭ绝顶回数が50以上
+IF  !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_荡唇) && ABL:(ARG:0):Ｍ感 >= ランク阈值:ランク_その他:ランク_A && EXP:(ARG:0):接吻经验 >= 200 && EXP:(ARG:0):口淫经验 >= 100 && EX:(ARG:0):Ｍ绝顶 >= 50
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪…
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい…
+	PRINTFORML %ANAME(ARG:0)%的嘴和下面的嘴一样、变成了能感受到性的快感的女性的性器…
+	;TranslatedMark %ANAME(ARG:0)%の口は下の口と同样の、性的快乐を感じるための雌の性器へと变わってしまった…
+	CALL KOJO_EVENT(ARG:0, 70)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%获得了<荡唇>
+	;TranslatedMark %ANAME(ARG:0)%は<荡唇>を得た
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_荡唇
+ENDIF
+
+;[尿道狂い] 「Ｕ感觉Ａランク以上、Ｕ插入经验100以上」もしくは「Ｕ感觉Ｓランク以上、倒错度800以上」で、今回のＡ绝顶回数が50以上
+IF  !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_尿道狂い) && ((ABL:(ARG:0):Ｕ感 >= ランク阈值:ランク_その他:ランク_A && EXP:(ARG:0):Ｕ开发经验 >= 100) || (ABL:(ARG:0):Ｕ感 >= ランク阈值:ランク_その他:ランク_S && ABL:(ARG:0):倒错度 >= 800)) && EX:(ARG:0):Ｕ绝顶 >= 50
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW  %ANAME(ARG:0)%的样子有些奇怪…
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい…
+	PRINTFORML  %ANAME(ARG:0)%的尿道已经完全感受到了性爱的快乐，变成了能感受到性的快感的女性的性器…
+	;TranslatedMark %ANAME(ARG:0)%の尿道はすっかり性的快乐を感じるための淫らな器官に变わってしまった…
+	CALL KOJO_EVENT(ARG:0, 68)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW  %ANAME(ARG:0)%获得了<尿道狂>
+	;TranslatedMark %ANAME(ARG:0)%は<尿道狂い>を得た
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_尿道狂い
+ENDIF
+
+;[射精狂い] 竿あり、Ｃ感觉Ｃランク以上、射精Ａランク以上、今回の射精回数が30以上
+IF  !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_射精狂い) && HAS_PENIS(ARG:0) && ABL:(ARG:0):Ｃ感 >= ランク阈值:ランク_その他:ランク_C && ABL:(ARG:0):射精 >= ランク阈值:ランク_その他:ランク_A && EX:(ARG:0):射精 >= 30
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪…
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい…
+	PRINTFORML %ANAME(ARG:0)%的肉棒不管射出多少次都会因为焦急的等待着下一次射精而发疼…
+	;TranslatedMark %ANAME(ARG:0)%の肉竿は何度精を放っても次の射精を待ちわびて疼くようになってしまった…
+	CALL KOJO_EVENT(ARG:0, 73)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%获得了<射精狂>
+	;TranslatedMark %ANAME(ARG:0)%は<射精狂い>を得た
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_射精狂い
+ENDIF
+
+;[苗床] 触手Ｃランク以上、触手出产经验100以上
+IF  !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_苗床) && ABL:(ARG:0):触手 >= ランク阈值:ランク_その他:ランク_C && EXP:(ARG:0):触手出产经验 >= 100
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪…
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい…
+	PRINTFORML %ANAME(ARG:0)%被触手寄生、对成为了触手的苗床而感到了喜悦
+	;TranslatedMark %ANAME(ARG:0)%は触手に依存し、触手の苗床にされることに悦びを觉えるようになったようだ
+	CALL KOJO_EVENT(ARG:0, 86)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%成为了<苗床>
+	;TranslatedMark %ANAME(ARG:0)%は<苗床>になった
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_苗床
+ENDIF
+
+;[生ハメ依存] Ｖ(Ａ）感Ａランク以上、Ｖ（Ａ）性交经验200以上、今回の绝顶回数100以上
+IF !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_生ハメ依存) && ((ABL:(ARG:0):Ｖ感 >= ランク阈值:ランク_その他:ランク_A && EXP:(ARG:0):Ｖ性交经验 >= 200 && EXP:(ARG:0):膣内射精经验 >= 150) || (ABL:(ARG:0):Ａ感 >= ランク阈值:ランク_その他:ランク_A && EXP:(ARG:0):Ａ性交经验 >= 200 && EXP:(ARG:0):肠内射精经验 >= 150)) && SUM_EX(ARG:0) >= 100
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪…
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい…
+	PRINTFORML %ANAME(ARG:0)%反复进行着无套性交的结果、身体变得不是无套肉棒就无法得到满足
+	;TranslatedMark %ANAME(ARG:0)%は几度となく性交を缲り返した结果、生ハメでないと满足できない身体になったようだ
+	CALL KOJO_EVENT(ARG:0, 87)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%获得了<迷恋无套肉棒>
+	;TranslatedMark %ANAME(ARG:0)%は<生ハメ依存>を得た
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_生ハメ依存
+ENDIF
+
+;[孕みたがり] 出产C、妊娠经验10以上
+IF  !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_孕みたがり) && ABL:(ARG:0):出产 >= ランク阈值:ランク_その他:ランク_C && ABL:(ARG:0):性交 >= ランク阈值:ランク_その他:ランク_A
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪…
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい…
+	PRINTFORML %ANAME(ARG:0)%反复的妊娠出产的结果、已经彻底沈迷于那种快感之中
+	;TranslatedMark %ANAME(ARG:0)%は几度となく妊娠と出产を缲り返した结果、その快乐にすっかりハマッたようだ
+	CALL KOJO_EVENT(ARG:0, 88)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%获得了<沈迷被中出妊娠>
+	;TranslatedMark %ANAME(ARG:0)%は<孕みたがり>を得た
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_孕みたがり
+ENDIF
+
+;[露出狂] 露出A,欲望A,自慰C
+IF  !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_露出狂) && ABL:(ARG:0):露出 >= ランク阈值:ランク_その他:ランク_A && ABL:(ARG:0):欲望 >= ランク阈值:ランク_その他:ランク_A && ABL:(ARG:0):自慰 >= ランク阈值:ランク_その他:ランク_C
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪…
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい…
+	PRINTFORML %ANAME(ARG:0)%完全沈迷于自己的肉体展露在外的快感
+	;TranslatedMark %ANAME(ARG:0)%は己の肉体を见せつける快感にすっかりハマッたようだ
+	CALL KOJO_EVENT(ARG:0, 92)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%成为了<露出狂>
+	;TranslatedMark %ANAME(ARG:0)%は<露出狂>を得た
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_露出狂
+ENDIF
+
+;兽奸经验200以上、欲望A以上、性交C以上で雌犬
+IF  !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_雌犬) && EXP:(ARG:0):兽奸经验 >= 200 && ABL:(ARG:0):欲望 >= ランク阈值:ランク_その他:ランク_A && ABL:(ARG:0):性交 >= ランク阈值:ランク_その他:ランク_B
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪……
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい……
+	PRINTFORMW %ANAME(ARG:0)%、无法忘怀和野兽交配时的快感
+	;TranslatedMark %ANAME(ARG:0)%は、兽と交わる快感を忘れられなくなってしまったようだ
+	CALL KOJO_EVENT(ARG:0,  83)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%成为了<雌犬>
+	;TranslatedMark %ANAME(ARG:0)%は<雌犬>になった
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_雌犬
+ENDIF
+
+;女限定、卖春经验100以上、欲望B以上、性技C、奉仕C以上で娼妇
+IF  !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_娼妇) && IS_FEMALE(ARG:0) && EXP:(ARG:0):卖春经验 >= 100 && ABL:(ARG:0):欲望 >= ランク阈值:ランク_その他:ランク_B && ABL:(ARG:0):性技 >= ランク阈值:ランク_その他:ランク_C && ABL:(ARG:0):奉仕 >= ランク阈值:ランク_その他:ランク_C
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪……
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい……
+	PRINTFORMW %ANAME(ARG:0)%、觉醒了出卖自己的身体换取金钱的快感
+	;TranslatedMark %ANAME(ARG:0)%は、自らの身体を金で卖ることに悦びを见いだすようになった
+	CALL KOJO_EVENT(ARG:0,  84)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%成为了<娼妇>
+	;TranslatedMark %ANAME(ARG:0)%は<娼妇>になった
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_娼妇
+	CALL TALENT_LOSE_TEISOU(ARG:0)
+ENDIF
+
+;女限定、撮影经验300以上、欲望A以上、性技A、露出C以上でＡＶ女优
+IF  !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_ＡＶ女优) && IS_FEMALE(ARG:0) && EXP:(ARG:0):撮影经验 >= 300 && ABL:(ARG:0):欲望 >= ランク阈值:ランク_その他:ランク_A && ABL:(ARG:0):性技 >= ランク阈值:ランク_その他:ランク_A && ABL:(ARG:0):露出 >= ランク阈值:ランク_その他:ランク_C
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪……
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい……
+	PRINTFORMW %ANAME(ARG:0)%、在自己的痴态被记录时感到了喜悦
+	;TranslatedMark %ANAME(ARG:0)%は、自らの痴态を记录に残すことに喜びを觉えるようになった
+	CALL KOJO_EVENT(ARG:0,  89)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%成为了<ＡＶ女优>
+	;TranslatedMark %ANAME(ARG:0)%は<ＡＶ女优>になった
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_ＡＶ女优
+	CALL TALENT_LOSE_TEISOU(ARG:0)
+ENDIF
+
+;[良质母胎]
+;以下のどちらか
+;触手A,触手出产经验300,苗床所持
+;出产A,妊娠经验30
+{
+	IF !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_良质母胎) &&
+		(
+		(ABL:(ARG:0):触手 > ランク阈值:ランク_その他:ランク_A && EXP:(ARG:0):触手出产经验 >= 300 && GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_苗床)) ||
+		(ABL:(ARG:0):出产 >= ランク阈值:ランク_その他:ランク_A && EXP:(ARG:0):妊娠经验 >= 30 && GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_孕みたがり))
+		)
+}
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪…
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい…
+	PRINTFORML 通过一次又一次怀孕、%ANAME(ARG:0)%变成了极其容易排卵、非常容易受孕的体质
+	;TranslatedMark 几度も孕まされることを通じ、%ANAME(ARG:0)%は极めて排卵しやすい、孕みやすい体质になったようだ
+	CALL KOJO_EVENT(ARG:0, 93)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%获得了<良质母胎>
+	;TranslatedMark %ANAME(ARG:0)%は<良质母胎>になった
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_良质母胎
+ENDIF
+
+;[浓厚精液] 性交A、射精A、孕ませ经验30以上
+IF !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_浓厚精液) && ABL:(ARG:0):性交 >= ランク阈值:ランク_その他:ランク_A && ABL:(ARG:0):射精 >= ランク阈值:ランク_その他:ランク_A && EXP:(ARG:0):授孕经验 >= 30
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪…
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい…
+	PRINTFORML 通过一次又一次的让女性怀孕、%ANAME(ARG:0)%的精液已经变成了最适合让人受孕的浓厚大量的精液
+	;TranslatedMark 几度も女を孕せる中で、%ANAME(ARG:0)%の精液は妊娠させるのに最适な浓厚で大量のものになったようだ
+	CALL KOJO_EVENT(ARG:0, 94)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%获得了<浓厚精液>
+	;TranslatedMark %ANAME(ARG:0)%は<浓厚精液>になった
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_浓厚精液
+ENDIF
+
+;自慰狂い
+;自慰A、倒错度800以上
+{
+	IF !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_自慰狂い) &&
+		ABL:(ARG:0):自慰 >= ランク阈值:ランク_その他:ランク_A  &&
+		ABL:(ARG:0):倒错度 >= 800
+}
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW %ANAME(ARG:0)%的样子有些奇怪…
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい…
+	PRINTFORML %ANAME(ARG:0)%因为过分沉迷自慰，已经变成了不手淫就活不下去的身体了
+	;TranslatedMark %ANAME(ARG:0)%は自慰のしすぎで、オナニーをせずにはいられない身体になってしまった
+	CALL KOJO_EVENT(ARG:0, 97)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW %ANAME(ARG:0)%获得了<自慰狂>
+	;TranslatedMark %ANAME(ARG:0)%は<自慰狂い>になった
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_自慰狂い
+ENDIF
+
+;雌牛
+;女限定、母乳体质、淫乳所持、喷乳A、倒错度800以上、
+{
+	IF !GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_雌牛) &&
+		IS_FEMALE(ARG:0) &&
+		TALENT:(ARG:0):母乳体质 &&
+		GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_淫乳) &&
+		ABL:(ARG:0):喷乳 >= ランク阈值:ランク_その他:ランク_A  &&
+		ABL:(ARG:0):倒错度 >= 800
+}
+	CALL SINGLE_EMPTY_LINE()
+	PRINTFORMW  %ANAME(ARG:0)%的样子有些奇怪……
+	;TranslatedMark %ANAME(ARG:0)%の样子がおかしい……
+	PRINTFORMW  %ANAME(ARG:0)%的胸部已经像家畜一样，不被挤榨母乳就平静不下来
+	;TranslatedMark %ANAME(ARG:0)%の胸は、家畜のように母乳を榨られないと落ち着かなくなってしまったようだ
+	CALL KOJO_EVENT(ARG:0, 98)
+	SETCOLOR カラー_ピンク
+	PRINTFORMW  %ANAME(ARG:0)%获得了<雌牛>
+	;TranslatedMark %ANAME(ARG:0)%は<雌牛>になった
+	RESETCOLOR
+	SETBIT TALENT:(ARG:0):淫乱系, 素质_淫乱_雌牛
+ENDIF

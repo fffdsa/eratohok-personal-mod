@@ -1,0 +1,100 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_10004_PERSONAL_0_EXIST
+RETURN 1
+
+@SKILL_10004_PERSONAL_0_NAME
+RESULTS = 触手产卵
+
+;レベルは1-5まで
+@SKILL_10004_PERSONAL_0_LEVEL
+RETURN 4
+
+;对象选择
+@SKILL_10004_PERSONAL_0_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;发动判定
+@SKILL_10004_PERSONAL_0_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+对象侧 = !发动侧
+SIF BATTLE_COMMANDER_NUM:发动侧 == 0
+	RETURN 0
+COMBAT_SKILL_TARGET = RAND:(BATTLE_COMMANDER_NUM:发动侧)
+RETURN 	!BATTLE_SUMMONED_CHARA:发动侧:COMBAT_SKILL_TARGET && IS_FEMALE(BATTLE_COMMANDER:发动侧:COMBAT_SKILL_TARGET)
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_10004_PERSONAL_0_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_10004_PERSONAL_0_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML %ANAME(发动者)%把%ANAME(BATTLE_COMMANDER:发动侧:COMBAT_SKILL_TARGET)%当作母体进行了增殖！
+
+CALL FUCK_GANGBANG_SP(BATTLE_COMMANDER:发动侧:COMBAT_SKILL_TARGET, GET_SPERM_ID("触手"), @"触手", @"触手", GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手))
+
+CFLAG:(BATTLE_COMMANDER:发动侧:COMBAT_SKILL_TARGET):触手产卵实行者 = GET_SPERM_ID("触手")
+CFLAG:(BATTLE_COMMANDER:发动侧:COMBAT_SKILL_TARGET):触手Ａ产卵实行者 = GET_SPERM_ID("触手")
+CFLAG:(BATTLE_COMMANDER:发动侧:COMBAT_SKILL_TARGET):触手Ｕ产卵实行者 = GET_SPERM_ID("触手")
+TALENT:(BATTLE_COMMANDER:发动侧:COMBAT_SKILL_TARGET):触手妊娠 = 1
+TALENT:(BATTLE_COMMANDER:发动侧:COMBAT_SKILL_TARGET):Ａ触手妊娠 = 1
+TALENT:(BATTLE_COMMANDER:发动侧:COMBAT_SKILL_TARGET):Ｕ触手妊娠 = 1
+
+CALL BATTLE_KNOCKOUT(发动侧, COMBAT_SKILL_TARGET)
+CALL INCREASE_SOLDIER(发动势力, 发动部队, RAND(0, 1000 + SP_COUNTRY_RANK:(特殊势力_触手) * 400), 1)
+
+@SKILL_10004_PERSONAL_0_EXPLANATION
+RESULTS = 使我方部队一名女性无法战斗。使我方部队的兵力增加。
+
+@SKILL_10004_PERSONAL_0_IS_RATE_VARIABLE
+RETURN 1
+
+@SKILL_10004_PERSONAL_0_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 100 + SP_COUNTRY_RANK:(特殊势力_触手) * 50

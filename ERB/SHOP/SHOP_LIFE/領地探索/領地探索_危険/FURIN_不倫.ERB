@@ -1,0 +1,78 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_FURIN_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_FURIN_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_FURIN(对象)
+#DIM 对象
+
+PRINTFORMW 在酒馆有一位独酌的客人坐在了旁边
+PRINTFORML 怎么办？
+PRINTL
+CALL ASK_YN("搭话" ,"不管")
+IF RESULT == 1
+	PRINTFORML 好像已经很醉了
+	PRINTFORMW 不想遇到麻烦所以直接离开
+	RETURN
+ENDIF
+PRINTFORMW 因为一个人看起来很孤独、所以搭了话
+PRINTFORML 但是那客人已经喝的很醉了、被拉着一起喝酒
+IF IS_MALE(对象) || (HAS_PENIS(对象) && RAND:2)|| (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORML 似乎她和丈夫的关系非常冷淡
+	PRINTFORML 今天也是吵了一架后跑来喝酒
+	PRINTFORMW 被烂醉的她抱住的%ANAME(对象)%没有办法只能和她一起喝了
+	PRINTFORML
+	PRINTFORML %ANAME(对象)%们在旅馆的一间房间中、像野兽一样贪求着彼此、激烈交合、把床摇的嘎吱作响
+	PRINTFORML 在喝酒之后%ANAME(对象)%在烂醉如泥的她的要求下进入了旅馆
+	PRINTFORML 头发散乱的她一边激烈地摇动着腰、一边喊着%ANAME(对象)%的名字求欢
+	PRINTFORM 被那激烈又有技巧的腰部动作刺激着
+		IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORM 阴唇
+		ELSE
+			PRINTFORM 肉棒
+		ENDIF
+	PRINTFORML 、让%ANAME(对象)%忍不住用力的抓住了她的腰
+	PRINTFORM 无法忍耐的在她的央求下
+	IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORMW 摩擦着阴部、与她一起高潮了好几次……
+			CALL FUCK(对象, "性技, 性交, Ｃ ,百合", "", 0, "", "", "", "丧失_和奸")
+		ELSE
+			PRINTFORMW 挺动着腰部、在她体内射精了好几次……
+			CALL FUCK(对象, "性技, 性交, Ｃ, 射精", "童贞丧失", 0, "", "", "偶遇的女性的膣穴", "丧失_和奸")
+		ENDIF
+
+	PRINTFORML
+	PRINTFORML 尽情享受之后、在黎明前走出了旅馆
+	PRINTFORMW 最后她亲吻了%ANAME(对象)%、交出连络方式后就快步离开了
+	RETURN
+ENDIF
+PRINTFORML 似乎是他和妻子吵了一架、然后跑来喝酒
+PRINTFORML 和妻子的关系陷入冰点让他非常烦恼
+PRINTFORMW 被烂醉的他抱住的%ANAME(对象)%没有办法只能和他一起喝了
+PRINTFORML
+PRINTFORML %ANAME(对象)%们在旅馆的一间房间中、像野兽一样贪求着彼此、激烈交合、把床摇的嘎吱作响
+PRINTFORML 在喝酒之后%ANAME(对象)%在烂醉如泥的他的要求下进入了旅馆
+PRINTFORMW 他一边在%ANAME(对象)%的耳边喊著%ANAME(对象)%的名字、一边激烈晃动着腰蹂躙著腔穴的每个角落
+PRINTFORML 每次被顶弄到小穴深处的时候意识飘起、因为过于舒服而紧紧地抱住了他
+PRINTFORML %ANAME(对象)%露出了淫荡的啊嘿颜、在体内抽插的坚挺肉棒带来的极致感觉下陷入了痴狂
+PRINTFORML 浑身大汗持续著交合、忘记了怀孕的风险、愉悦的接受了数次膣内射精
+PRINTFORMW 因为外遇行为而兴奋起来的%ANAME(对象)%失去了理智、一直沉迷于性爱之中……
+CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交, 露出", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("偶遇的男人"), @"偶遇的男人的\@RAND:2 ? 肉棒 # 嘴唇\@", "偶遇的男人", "", "前后不觉に陷った末の和奸")
+PRINTFORML
+PRINTFORML 不知不觉中失去了意识的%ANAME(对象)%、在他的怀抱中迎来了清晨
+PRINTFORMW 被他看上的%ANAME(对象)%在他的强迫要求下、无法拒绝的提供了连络方式
+
+RETURN 1

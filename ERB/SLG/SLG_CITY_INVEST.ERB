@@ -1,0 +1,149 @@
+﻿@CITY_INVEST(都市)
+#DIM 都市
+#DIM 投资额
+#DIM 效果
+#DIM 成长前
+#DIM 政治力
+#DIM FIRST_LINE
+#DIM NOWREDRAW
+#DIM 减速线
+#DIM 投资次数
+#DIM 投资上限
+#DIM CONST 档位 = 1000, 5000, 10000, 50000, 100000
+
+;送金と同じ作り:金额の选择肢を并べ、各行の后に实际の经济增加を表示する
+CURRENTREDRAW
+NOWREDRAW = RESULT
+FIRST_LINE = LINECOUNT
+
+CALL TMP_CREATE_IS_FREE_MAP
+政治力 = TMP_GET_POLITICS_POWER(CFLAG:MASTER:所属)
+
+;念のため入口でも上限を确认(呼び出し侧のチェックを素通りする经路がある场合の保险)
+IF CITY_INVEST_COUNT:都市 >= CALC_CITY_INVEST_MAX(都市)
+	PRINTFORMW 这座城市本期已经无法再投资了(研究经济线可增加次数)
+	RETURN 0
+ENDIF
+
+$INVEST_LOOP
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+CALL SINGLE_DRAWLINE
+PRINTFORML ◆%CITY_NAME:都市%◆ 投资(0为取消)
+PRINTFORML 现在的国库:{MONEY:(CFLAG:MASTER:所属)}
+投资次数 = CITY_INVEST_COUNT:都市
+投资上限 = CALC_CITY_INVEST_MAX(都市)
+PRINTFORML 城市经济:{CITY_ECONOMY:都市 / 100}(上限{CITY_ECONOMY_LIMIT:都市 / 100})　本城投资次数:{投资次数}/{投资上限}
+PRINTFORML 现在的政治力:{政治力}
+CALL SINGLE_DRAWLINE
+;单发の增加がこの值を超えると以降 1/10 に减衰する(都市经济の10%=税收10回合分)
+减速线 = MAX(CITY_ECONOMY:都市 / 10, 500)
+FOR LOCAL, 0, VARSIZE("档位")
+	投资额 = 档位:LOCAL
+	SIF 投资额 > MONEY:(CFLAG:MASTER:所属)
+		CONTINUE
+	效果 = CALC_CITY_INVEST_EFFECT(都市, 投资额, 政治力)
+	PRINTBUTTON @"[{投资额, 7, RIGHT}金]", 投资额
+	IF 效果 >= 减速线
+		PRINTFORML 经济约+{效果 / 100}(大额递减)
+	ELSE
+		PRINTFORML 经济约+{效果 / 100}
+	ENDIF
+NEXT
+投资额 = MONEY:(CFLAG:MASTER:所属)
+IF 投资额 > 0
+	效果 = CALC_CITY_INVEST_EFFECT(都市, 投资额, 政治力)
+	PRINTBUTTON @"[{投资额, 7, RIGHT}金]", 投资额
+	IF 效果 >= 减速线
+		PRINTFORML 经济约+{效果 / 100}(全部国库・大额递减)
+	ELSE
+		PRINTFORML 经济约+{效果 / 100}(全部国库)
+	ENDIF
+ENDIF
+CALL SINGLE_DRAWLINE
+PRINTFORML 也可以直接输数字(1以上、不能超过国库; 输0以下取消)
+PRINTFORM [0] 取消
+REDRAW 1
+INPUT
+投资额 = RESULT
+IF 投资额 <= 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	REDRAW NOWREDRAW
+	RETURN 0
+ENDIF
+SIF 投资额 > MONEY:(CFLAG:MASTER:所属)
+	GOTO INVEST_LOOP
+
+成长前 = CITY_ECONOMY:都市
+效果 = CALC_CITY_INVEST_EFFECT(都市, 投资额, 政治力)
+
+;投资收益が低すぎる场合の确认(表示收益<1)。中止なら金は减らない
+IF 效果 < 200
+	PRINTFORML 当前政治力为{政治力}，投资收益过低(经济+{效果 / 100})
+	CALL ASK_YN("继续投资", "取消")
+	SIF RESULT == 1
+		CLEARLINE LINECOUNT - FIRST_LINE
+		REDRAW NOWREDRAW
+		RETURN 0
+ENDIF
+
+MONEY:(CFLAG:MASTER:所属) -= 投资额
+CITY_ECONOMY:都市 += 效果
+CITY_ECONOMY_LIMIT:都市 = MAX(CITY_ECONOMY_LIMIT:都市, CITY_ECONOMY:都市)
+
+PRINTFORML 在%CITY_NAME:都市%投资了{投资额}金
+PRINTFORMW 经济成长了{效果 / 100}({成长前 / 100}→{CITY_ECONOMY:都市 / 100})
+
+NOW_INVEST ++
+CITY_INVEST_COUNT:都市 ++
+;跳转信仰事件
+TRYCALL SHOP_LIFE_USERSHOP68_BOSSINVEST(MASTER,投资额)
+RETURN 1
+
+;-------------------------------------------------
+;その都市がこのターンに投资できる回数
+;  基本1回 + 势力加成平台(效果_投资次数)
+;  来源:研究=经济线 lv2/lv4/lv6 各 CALL 效果加算(+1,累计+3) → 最大4回
+;-------------------------------------------------
+@CALC_CITY_INVEST_MAX(ARG:0)
+#FUNCTION
+#DIM 势力
+势力 = CITY_OWNER:(ARG:0)
+;所有者不明なら自势力で判定
+IF 势力 < 0
+	势力 = CFLAG:MASTER:所属
+ENDIF
+RETURNF 1 + MIN(GET_BONUS_TOTAL(势力, 效果_投资次数), 3)
+
+@CALC_CITY_INVEST_EFFECT(都市, 投资额, 政治力)
+#FUNCTION
+#DIM 势力
+#DIM 都市
+#DIM 效果
+#DIM 政治力
+#DIM 投资额
+#DIM 余剰分
+#DIM 头打ち
+
+;计算:钱主导。政治力给 240%~800% 的系数(√政治力×12,上限680),不再是无上限乘数
+;(原式 投资额×√政治力/1000 在政治力上万时会把一笔投资顶到上限)
+DUMPRAND
+效果 = MAX(投资额 * (120 + MIN(SQRT(政治力) * 12, 680)) / 250 * RAND(95, 105) / 100, 20)
+INITRAND
+
+;与城市收入挂钩:单次提升量参考「约10回合税收」(税收=CITY_ECONOMY/100)
+;超出部分只按 1/10 计算,避免一笔把城市经济灌满,但大额投资仍有边际收益
+头打ち = MAX(CITY_ECONOMY:都市 / 10, 500)
+SIF 效果 > 头打ち
+	效果 = 头打ち + (效果 - 头打ち) / 10
+
+;大城投资效率下降（原 /3，软化至 /2 便于玩家冲击 1600 三级建筑）
+SIF CITY_ECONOMY:都市 > 100000
+	效果 /= 2
+
+IF CITY_ECONOMY:都市 + 效果 > CITY_ECONOMY_LIMIT:都市
+	余剰分 = CITY_ECONOMY:都市 + 效果 - CITY_ECONOMY_LIMIT:都市
+	效果 = 效果 - 余剰分 + 余剰分 / 5
+ENDIF
+
+RETURNF 效果

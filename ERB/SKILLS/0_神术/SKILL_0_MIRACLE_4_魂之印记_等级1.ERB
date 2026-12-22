@@ -1,0 +1,152 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_0_MIRACLE_4_EXIST
+RETURN 1
+@SKILL_0_MIRACLE_4_NAME
+RESULTS = 魂之印记
+;レベルは1-5まで
+@SKILL_0_MIRACLE_4_LEVEL
+RETURN 1
+; 魂之印记为等级1神术，不存在升级版本
+@SKILL_0_MIRACLE_4_LEVELUP(对象)
+#DIM 对象
+@SKILL_0_MIRACLE_4_SELFLEARN(对象)
+;返回自学优先度
+;不允许自学的技能直接返回0或不添加本函数
+#DIM 对象
+#DIM 优先度
+#DIM 技能ID = 4
+优先度 = 0
+;信仰等级要求
+CALLFORM SKILL_0_MIRACLE_{技能ID}_LEVEL
+SIF ABL:对象:信仰 < FAITH_LEVEL:RESULT
+	RETURN 0
+;神术等级加成
+优先度 += RESULT * 20
+;已有技能联动——不可重复学习
+CALL FIND_GENERAL_SKILL(对象,"魂之印记")
+SIF RESULT
+	RETURN 0
+;角色属性（六项能力偏低时优先度增加）
+SIF ABL:对象:武斗 <= 50
+	优先度 += 20
+SIF ABL:对象:防卫 <= 50
+	优先度 += 20
+SIF ABL:对象:知略 <= 50
+	优先度 += 20
+SIF ABL:对象:政治 <= 50
+	优先度 += 20
+SIF ABL:对象:歌唱 <= 50
+	优先度 += 20
+SIF ABL:对象:料理 <= 50
+	优先度 += 20
+RETURN MAX(优先度,0)
+;对象选择
+@SKILL_0_MIRACLE_4_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+;自身对象
+RETURN 1
+;发动判定
+@SKILL_0_MIRACLE_4_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+;效果をここに记述
+@SKILL_0_MIRACLE_4_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+; 六项能力值
+#DIM 发动者能力, 6
+; 选中的三项
+#DIM 选中, 3
+#DIM 选中数
+#DIM 最小值
+#DIM 最小项
+#DIM 能力循环索引
+
+对象侧 = !发动侧
+; 记录发动者六项能力
+发动者能力:0 = ABL:发动者:武斗
+发动者能力:1 = ABL:发动者:防卫
+发动者能力:2 = ABL:发动者:知略
+发动者能力:3 = ABL:发动者:政治
+发动者能力:4 = ABL:发动者:歌唱
+发动者能力:5 = ABL:发动者:料理
+; 找出自身六项能力中最低的三项（平局时按能力顺序优先）
+VARSET 选中, -1
+FOR 选中数, 0, 3
+	最小值 = 999999
+	最小项 = -1
+	FOR 能力循环索引, 0, 6
+		SIF 发动者能力:能力循环索引 < 最小值
+			最小值 = 发动者能力:能力循环索引
+			最小项 = 能力循环索引
+	NEXT
+	SIF 最小项 < 0
+		BREAK
+	选中:选中数 = 最小项
+	发动者能力:最小项 = 999999
+NEXT
+; 对选中的三项增加经验值（静默，增长幅度参考修身 RAND(10,30)）
+FOR 选中数, 0, 3
+	SIF 选中:选中数 < 0
+		CONTINUE
+	SELECTCASE 选中:选中数
+		CASE 0
+			CALL PRINT_ADD_EXP(发动者, "武斗经验值", RAND(10, 30), 0)
+		CASE 1
+			CALL PRINT_ADD_EXP(发动者, "防卫经验值", RAND(10, 30), 0)
+		CASE 2
+			CALL PRINT_ADD_EXP(发动者, "知略经验值", RAND(10, 30), 0)
+		CASE 3
+			CALL PRINT_ADD_EXP(发动者, "政治经验值", RAND(10, 30), 0)
+		CASE 4
+			CALL PRINT_ADD_EXP(发动者, "歌唱经验值", RAND(10, 30), 0)
+		CASE 5
+			CALL PRINT_ADD_EXP(发动者, "料理经验值", RAND(10, 30), 0)
+	ENDSELECT
+NEXT
+; 自动升级
+CALL TRAIN_AUTO_ABLUP(发动者)
+
+@SKILL_0_MIRACLE_4_EXPLANATION
+RESULTS = 技能发动时，自身武斗・防卫・知略・政治・歌唱・料理六项中最低的三项经验值随机小幅增加。
+@SKILL_0_MIRACLE_4_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1000

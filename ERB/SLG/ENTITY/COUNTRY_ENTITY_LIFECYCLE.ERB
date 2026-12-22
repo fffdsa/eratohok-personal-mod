@@ -1,0 +1,228 @@
+﻿;========== 势力实体：生命周期（发号 + 清理） ==========
+;本文件只留两件事，其余入口按 §8.6 拆到同前缀文件：
+;  COUNTRY_ALLOC_ID      编号分配（脊4 从 GET_NEW_COUNTRY 抽过来，原位置留壳）
+;  COUNTRY_PURGE_RESIDUE 13 类残留清理（D1 / S4 认领本文件的清理段）
+;建势力 → COUNTRY_ENTITY_CREATE / 灭势力 → _DESTROY / 换主 → _BOSS / 合并 → _MERGE / 分裂 → _SPLIT / 附庸 → _VASSAL
+
+;灭势力时清空该势力编号上的 13 类残留，编号复用不继承旧数据
+;CALL 型：清理失败条目数走 RESULT（#FUNCTION 内不许出现 CALL，所以这里不能标 #FUNCTION）
+@COUNTRY_PURGE_RESIDUE(势力)
+#DIM 势力
+#DIM 失败数
+#DIM 序号
+#DIM 槽号
+#DIM 格号
+#DIM 城号
+#DIM 键号
+#DIM 营号
+
+SIF !INRANGE(势力, 0, MAX_COUNTRY - 1)
+	RETURN 0
+
+失败数 = 0
+
+;---- 1 条约：该势力为甲或乙的条约整条清空，并从有效槽表摘除 ----
+;条约槽 1..MAX_PACT-1，槽 0 = 无；PACT_CLEAR 负责用表尾填补有效槽表
+FOR 槽号, 1, MAX_PACT
+	IF PACT_A:(槽号) != 势力 && PACT_B:(槽号) != 势力
+		CONTINUE
+	ENDIF
+	CALL PACT_CLEAR(槽号)
+	SIF RESULT == 0
+		失败数 ++
+NEXT
+
+;---- 2 效果持久层：加成账本的加算/乘算/最终加算/最终乘算 ----
+FOR 键号, 0, 效果_槽位上限
+		势力加成账本:(势力):(键号) = 0
+		势力加成乘算:(势力):(键号) = 0
+		势力加成最终加算:(势力):(键号) = 0
+		势力加成最终乘算:(势力):(键号) = 0
+		势力加成来源:(势力):(键号) = 0
+NEXT
+
+;---- 3 效果重建层：重建层/乘算/最终加算/最终乘算 ----
+FOR 键号, 0, 效果_槽位上限
+	效果重建层:(势力):(键号) = 0
+	效果重建乘算:(势力):(键号) = 0
+	效果重建最终加算:(势力):(键号) = 0
+	效果重建最终乘算:(势力):(键号) = 0
+NEXT
+
+;---- 4 动作型：当前效果六列 + 按其派生的合并缓存 ----
+CALL 当前效果_清除全部(势力)
+;就绪置 0：下次取合计时整行清空并全部标脏，不必在这里扫 4096 个键
+合并缓存_就绪:(势力) = 0
+
+;---- 5 关系矩阵：该势力所在行与所在列 ----
+FOR 序号, 0, MAX_COUNTRY
+	COUNTRY_FAVOR:(势力):(序号) = 0
+	COUNTRY_FAVOR:(序号):(势力) = 0
+	COUNTRY_HOSTILITY:(势力):(序号) = 0
+	COUNTRY_HOSTILITY:(序号):(势力) = 0
+	COUNTRY_WAR:(势力):(序号) = 0
+	COUNTRY_WAR:(序号):(势力) = 0
+	COUNTRY_PEACE:(势力):(序号) = 0
+	COUNTRY_PEACE:(序号):(势力) = 0
+	COUNTRY_PASSAGE:(势力):(序号) = 0
+	COUNTRY_PASSAGE:(序号):(势力) = 0
+	COUNTRY_TRUCE:(势力):(序号) = 0
+	COUNTRY_TRUCE:(序号):(势力) = 0
+NEXT
+
+;---- 6 状态标量：侵略度/侵略度已映射/威望/外交警戒/AI 外交倾向 ----
+;AI 外交倾向旧 DESTROY_COUNTRY 漏清，且 类型_外交倾向 只在 0 时重映射，不清会让复用编号继承旧倾向
+COUNTRY_AGGRESSION:(势力) = 0
+COUNTRY_AGGRESSION_SET:(势力) = 0
+COUNTRY_PRESTIGE:(势力) = 0
+DIPLOMACY_HATE:(势力) = 0
+COUNTRY_AI_DIPLO:(势力) = 0
+COUNTRY_AI_DIPLO_SET:(势力) = 0
+VASSAL_GOLD_LEVEL:(势力) = 0
+VASSAL_SOLDIER_LEVEL:(势力) = 0
+
+;---- 7 阵营：该势力为盟主则整槽解散，否则从成员表摘除 ----
+FOR 营号, 1, MAX_CAMP
+	IF CAMP_LEADER:(营号) != 势力
+		CONTINUE
+	ENDIF
+	CALL CAMP_CLEAR(营号)
+	SIF RESULT == 0
+		失败数 ++
+NEXT
+FOR 营号, 1, MAX_CAMP
+	FOR 格号, 0, MAX_COUNTRY
+		SIF CAMP_MEMBER:(营号):(格号) != 势力
+			CONTINUE
+		CAMP_MEMBER:(营号):(格号) = 0
+	NEXT
+NEXT
+CALL CAMP_REBUILD
+CAMP_OF:(势力) = 0
+
+;---- 8 决议：四张势力决议表（限时三表已由 E-DEC-03 删除） ----
+FOR 槽号, 0, 决议_槽位上限
+	DECISION_COUNTRY_STATE:(势力):(槽号) = 0
+	DECISION_COUNTRY_TIMER:(势力):(槽号) = 0
+	DECISION_COUNTRY_DATA:(势力):(槽号) = 0
+	DECISION_COUNTRY_COOLDOWN:(势力):(槽号) = 0
+NEXT
+
+;---- 9 建筑：临时存在/临时buff/数量 + 技能冷却与buff ----
+FOR 槽号, 0, BUILDING_NUM
+	TMP_BUILDING_EXIST_FLAG:(势力):(槽号) = 0
+	TMP_BUILDING_BUFF_FLAG:(势力):(槽号) = 0
+	TMP_BUILDING_CNT:(势力):(槽号) = 0
+	BUILDING_SKILL_COLDTIME:(势力):(槽号) = 0
+	BUILDING_SKILL_BUFF:(势力):(槽号) = 0
+	BUILDING_SKILL_BUFF_REMAIN:(势力):(槽号) = 0
+NEXT
+
+;---- 10 研究机构：点数/特殊资源/特殊buff/加成/交流/知识/协定/联邦buff/特化/方针 ----
+RESEARCH_UNIVERSITY_POINT:(势力) = 0
+FOR 槽号, 0, 5
+	RESEARCH_UNIVERSITY_SP_POINT:(势力):(槽号) = 0
+NEXT
+FOR 槽号, 0, 4
+	RESEARCH_UNIVERSITY_SP_BUFF:(势力):(槽号) = 0
+NEXT
+RESEARCH_UNIVERSITY_BOOST:(势力) = 0
+FOR 槽号, 0, 10
+	RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:(势力):(槽号) = 0
+	RESEARCH_UNIVERSITY_CAN_KNOWLEDGE_SP:(势力):(槽号) = 0
+NEXT
+IS_RESEARCH_AGREEMENT_WITH_SP:(势力) = 0
+FOR 槽号, 0, 5
+	CAN_ACCEPT_UNION_BUFF:(势力):(槽号) = 0
+NEXT
+SPECIALIZATION_Protectorate:(势力) = 0
+CONTINUOUS_FOCUS:(势力) = 0
+
+;---- 11 外交标记：亲善/请求/丑闻/破坏 ----
+DONE_DIPLOMACY_FRIENDSHIP:(势力) = 0
+DONE_DIPLOMACY_REQUEST:(势力) = 0
+DONE_DIPLOMACY_SCANDAL:(势力) = 0
+DONE_DIPLOMACY_SABOTAGE:(势力) = 0
+FOR 键号, 0, 40
+	DONE_DIPLOMACY_ACTION:(势力):(键号) = 0
+NEXT
+
+;---- 12 杂项：信息素按城清行、剧本起点、自动投资、快捷送金 ----
+FOR 城号, 0, MAX_CITY
+	PHEROMONE:(势力):(城号) = 0
+NEXT
+SCENARIO_START_COUNTRY:(势力) = 0
+AUTO_INVEST_PRICE:(势力) = 0
+送金策略:(势力) = 0
+送金倍数:(势力) = 0
+送兵策略:(势力) = 0
+送兵数量:(势力) = 0
+送兵倍数:(势力) = 0
+送经济策略:(势力) = 0
+送经济数量:(势力) = 0
+送经济倍数:(势力) = 0
+送礼好感累计:(势力) = 0
+;兵池与外交封锁：旧 DESTROY_COUNTRY 会清，但单独复用清槽时不能靠它
+COUNTRY_SOLDIER:(势力) = 0
+COUNTRY_IS_CLOSED:(势力) = 0
+COUNTRY_NOTARGET_TERM:(势力) = 0
+;AI 外交计划：旧 DESTROY 之外没人清，复用编号会带着死人的目标与计划
+AI_DIPLOMACY_TERM:(势力) = 0
+FOR 格号, 0, VARSIZE("AI_DIPLOMACY_TARGET", 1)
+	AI_DIPLOMACY_TARGET:(势力):(格号) = 0
+	AI_DIPLOMACY_PLAN:(势力):(格号) = -1
+NEXT
+
+;---- 13 部队：0..100 共 101 格（数组声明宽 101） ----
+FOR 格号, 0, 101
+	UNIT_SOLDIER:(势力):(格号) = 0
+	UNIT_POSITION:(势力):(格号) = 0
+	UNIT_TARGET:(势力):(格号) = 0
+	UNIT_COMMANDER:(势力):(格号) = 0
+	UNIT_TIRED_COUNT:(势力):(格号) = 0
+	UNIT_CAPTURE_CITY:(势力):(格号) = 0
+NEXT
+;UNIT_SOLDIER_PREV 声明宽 MAX_UNIT(20)，不按 101 清
+FOR 格号, 0, MAX_UNIT
+	UNIT_SOLDIER_PREV:(势力):(格号) = 0
+NEXT
+
+RETURN 失败数
+
+;-------------------------------------------------
+;分配一个空闲势力编号（最小可用号），无空位返回 -1
+;本体从 SLG_FUNCTION.ERB 的 GET_NEW_COUNTRY 迁来（脊4），那边只留转发
+;-------------------------------------------------
+@COUNTRY_ALLOC_ID()
+#FUNCTION
+FOR LOCAL:0, 1, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL:0)
+		RETURNF LOCAL:0
+NEXT
+RETURNF -1
+
+;-------------------------------------------------
+;接管一个「调用方已经写好身份」的势力（剧本运行期直写 BOSS 的老路径）
+;与 COUNTRY_CREATE 的差别：不分配编号、不覆盖 BOSS/政策/事件ID（调用方已定）
+;只补：清槽残留 + 状态/诞生回合 + 侵略度初值
+;不打自检：剧本建国时城往往还没落，COUNTRY_CHECK 会误报「无地势力」
+;CALL 型：CALL COUNTRY_ADOPT(势力, 来源)；成功返回 1
+;-------------------------------------------------
+@COUNTRY_ADOPT(势力, 来源)
+#DIM 势力
+#DIM 来源
+
+SIF !IS_COUNTRY(势力)
+	RETURN 0
+
+IF !INRANGE(来源, 势力实体来源_殖民, 势力实体来源_特殊势力)
+	PRINTFORML [实体] 接管来源非法({来源})，按「剧本」处理
+	来源 = 势力实体来源_剧本
+ENDIF
+
+CALL COUNTRY_PURGE_RESIDUE(势力)
+势力实体_状态:(势力) = 势力实体状态_存活
+势力实体_诞生回合:(势力) = DAY
+CALL 初始化侵略度(势力)
+
+RETURN 1

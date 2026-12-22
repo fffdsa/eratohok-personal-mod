@@ -1,0 +1,283 @@
+﻿@KOJO_DAILY_K2_GAMBLE_FOR_FREEDOM_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K2_GAMBLE_FOR_FREEDOM_RATE(对象)
+#DIM 对象
+RETURN 150
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K2_GAMBLE_FOR_FREEDOM_DECISION(对象)
+#DIM 对象
+SIF !CHECK_KOJO_DAILY_HAPPEN(对象, 0, 1)
+	RETURN 0
+
+SIF CFLAG:MASTER:所属 != CFLAG:对象:捕虏先 || IS_SLAVE(对象) || IS_LOVER(对象) || IS_SLAVED_BY(对象)
+	RETURN 0
+
+SIF KDVAR:对象:魔理沙_解放のための赌け
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K2_GAMBLE_FOR_FREEDOM_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@KOJO_DAILY_K2_GAMBLE_FOR_FREEDOM_SETTARGET(对象)
+#DIM 对象
+#DIM 灵梦
+#DIM アリス
+#DIM パチュリー
+#DIM にとり
+灵梦 = NAME_TO_CHARA("灵梦")
+アリス = NAME_TO_CHARA("アリス")
+パチュリー = NAME_TO_CHARA("パチュリー")
+にとり = NAME_TO_CHARA("にとり")
+
+IF 灵梦 > 0 && CFLAG:灵梦:捕虏先 == CFLAG:对象:捕虏先
+	DAILY_TARGET:0 = 灵梦
+	DAILY_TARGET_NUM ++
+ENDIF
+
+IF アリス > 0 && CFLAG:アリス:捕虏先 == CFLAG:对象:捕虏先
+	DAILY_TARGET:0 = アリス
+	DAILY_TARGET_NUM ++
+ENDIF
+IF パチュリー > 0 && CFLAG:パチュリー:捕虏先 == CFLAG:对象:捕虏先
+	DAILY_TARGET:0 = パチュリー
+	DAILY_TARGET_NUM ++
+ENDIF
+IF にとり > 0 && CFLAG:にとり:捕虏先 == CFLAG:对象:捕虏先
+	DAILY_TARGET:0 = にとり
+	DAILY_TARGET_NUM ++
+ENDIF
+
+RETURN DAILY_TARGET_NUM > 0
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K2_GAMBLE_FOR_FREEDOM(对象)
+#DIM 对象
+#DIM 候补
+候补 = DAILY_TARGET:0
+PRINTFORML %ANAME(MASTER)%走向牢狱的时候、%ANAME(对象)%提出了恳求
+;TranslatedMark %ANAME(MASTER)%が牢狱に向かうと、%ANAME(对象)%は恳愿してきた
+;(画像パッチ)
+;SHOW_IMAGE ai_k2_e1_1
+CALL SHOW_IMAGE("ai_k2_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 4, 2)
+PRINTFORMW 「那个、你、也抓住了%ANAME(候补)%吧？」
+;TranslatedMark 「なぁ、おまえ、%ANAME(候补)%のことも捕まえてるんだろ？」
+PRINTFORML 「拜托了、能放过那个家伙么？」
+;TranslatedMark 「赖む、あいつのことは见逃してやってくれないか？」
+PRINTFORMW 「无论是什么事情、我都可以做……拜托了」
+;TranslatedMark 「私のことは别に、何をしてもいいからさ……赖むよ」
+PRINTFORML 看来是想帮助朋友。但是没想到会做到这种地步……
+;TranslatedMark 友达思いなことだ。别に闻いてやる义理もないが……
+CALL ASK_MULTI("释放", "拒绝", "打赌")
+;TranslatedMark "解放する", "断る", "赌けをする"
+SELECTCASE RESULT
+	CASE 0
+		;(画像パッチ)
+		;SHOW_IMAGE ai_k2_e1_2
+		CALL SHOW_IMAGE("ai_k2_e1_2", 3200, "left")
+		;SHOW_IMAGE_END
+		CALL 画像表示(对象, 4, 1)
+		PRINTFORMW 「诶……真的么？」
+		;TranslatedMark 「えっ……ほんとか？」
+		PRINTFORML 当然是真的、说出的话可不会反悔
+		;TranslatedMark 本当もなにも、そっちが言い出したことだろう
+		PRINTFORML 不相信的话就当在开玩笑吧……
+		;TranslatedMark 冗谈だったというなら取り下げるが……
+		PRINTFORMW 「不、不是的、没想到真的会直接释放。明明说的是这么过分的要求」
+		;TranslatedMark 「い、いやその、まさか本当に解放してくれるなんてな。ダメ元で言っただけだったから」
+		;(画像パッチ)
+		CALL 画像表示(对象, 4, 3)
+		PRINTFORMW 「非常感谢。你、意外的好人啊」
+		;TranslatedMark 「感谢する。お前、案外いい奴なんだな」
+		PRINTFORML 在自己都被监禁的时候、没想到还会被说成好人
+		;TranslatedMark 人を监禁している时点で、いい奴とは言わない气もする
+		PRINTFORMW 总之、直接把%ANAME(候补)%释放了……
+		;TranslatedMark ともかく、%ANAME(候补)%のことは解放してやることとしよう……
+		CALL COLOR_PRINTW(@"%ANAME(候补)%被释放了", カラー_注意)
+		;TranslatedMark %ANAME(候补)%を解放しました
+		CALL COLOR_PRINTW(@"%ANAME(对象)%的好感度上升了", カラー_注意)
+		;TranslatedMark %ANAME(对象)%の好感度が上升しました
+		CALL CAPTURE(候补, 0)
+		CFLAG:对象:好感度 += 300
+	CASE 1
+		PRINTFORMW 她的友情非常美丽、但是对自己没有任何好处
+		;TranslatedMark 彼女の友情は美しいが、こちらに何のメリットもないことだ
+		PRINTFORMW %ANAME(MASTER)%无视了这个请求……
+		;TranslatedMark %ANAME(MASTER)%は赖みを无视することにした……
+	CASE 2
+		PRINTFORML 仔细考虑了一下觉得可以接受、但直接放掉的话就太无趣了
+		;TranslatedMark 考えてやってもいいが、ただ解放するだけでは面白くない
+		PRINTFORMW 传达了要进行一次赌博决定是否答应
+		;TranslatedMark 赌けをしようじゃないかと传えた
+		;(画像パッチ)
+		;SHOW_IMAGE ai_k2_e1_3
+		CALL SHOW_IMAGE("ai_k2_e1_3", 3200, "left")
+		;SHOW_IMAGE_END
+		CALL 画像表示(对象, 4, 1)
+		PRINTFORML 「赌一场……？　真是奇怪的家伙」
+		;TranslatedMark 「赌けだって……？　变なことを言う奴だな」
+		PRINTFORMW 「好啊、我答应了。那？　要赌什么？　要让她和剣斗士战斗么？」
+		;TranslatedMark 「いいぜ、乘った。で？　何をやれってんだ？　剣斗士みたく战えばいいのか？」
+		PRINTFORML 当然不是、才不会让重要的俘虏去做这种危险的事
+		;TranslatedMark もちろん、大切な捕虏にそんな危险なことはさせられない
+		PRINTFORMW 只是、在区区三十分钟内、忍受着不高潮而已
+		;TranslatedMark ただ、ほんの三十分ほど、绝顶を堪えてもらうだけだ
+		PRINTFORML 忍耐住的话、%ANAME(候补)%和%ANAME(对象)%都会被释放
+		;TranslatedMark 堪えられたら、%ANAME(候补)%も%ANAME(对象)%も解放する
+		PRINTFORMW 但是、高潮了的话、不但不会释放%ANAME(候补)%。%ANAME(对象)%也要服从我……
+		;TranslatedMark ただし、もし绝顶すれば、%ANAME(候补)%の解放はなし。%ANAME(对象)%には服从してもらう……
+		;(画像パッチ)
+		CALL 画像表示(对象, 4, 4)
+		PRINTFORMW 「啊、居然这么卑鄙的利用我的友情……！」
+		;TranslatedMark 「あ、足下を见やがって……！」
+		PRINTFORML %ANAME(对象)%感到非常的愤怒
+		;TranslatedMark %ANAME(对象)%は怒りを觉えているようだった
+		PRINTFORMW 拒绝的话、两个人就一直待在牢里吧。这么说完后、%ANAME(对象)%非常勉强的点头同意了
+		;TranslatedMark 断るなら、二人とも牢につながれたままだ。そう传えると、渋々といった样子で首を縦に振る
+		;SHOW_IMAGE ai_k2_e1_4
+		CALL SHOW_IMAGE("ai_k2_e1_4", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORML 「……快点弄完吧」
+		;TranslatedMark 「……とっとと济ませろよな」
+		PRINTFORML 这种顽强的态度能保持到最后么、就让我见识一下吧
+		;TranslatedMark いつまでかたくなな态度をとれるか、见せてもらおうじゃないか
+		PRINTFORMW 露出了嗜虐的笑容、%ANAME(MASTER)%推倒了%ANAME(对象)%……
+		;TranslatedMark 嗜虐的な笑みを浮かべ、%ANAME(MASTER)%は%ANAME(对象)%を押し倒した……
+		PRINTFORMW ・
+		PRINTFORMW ・
+		PRINTFORMW ・
+
+		LOCAL:1 = ABL:MASTER:性技 + ABL:对象:欲望 + ABL:对象:Ｃ感 + ABL:对象:Ｂ感
+
+		SELECTCASE LOCAL:1
+			CASE IS < 6
+				;(画像パッチ)
+				;SHOW_IMAGE ai_k2_e1_5
+				CALL SHOW_IMAGE("ai_k2_e1_5", 3200, "left")
+				;SHOW_IMAGE_END
+				CALL 画像表示(对象, 4, 5)
+				PRINTFORMW 「……不行啊、你之前还那么有自信、没想到只让我有那么一点点感觉啊」
+				;TranslatedMark 「……いやあの、あれだけ自信满々だったのに、それっぽっちかよ」
+				PRINTFORML %ANAME(MASTER)%努力了。但无论如何也无法让%ANAME(对象)%高潮
+				;TranslatedMark %ANAME(MASTER)%は顽张った。なんとしても%ANAME(对象)%をイカせようとした
+				PRINTFORML ……可恶、完全是技术还不行
+				;TranslatedMark ……が、そのための技术が足りていなかったようだ
+				PRINTFORMW 「有点扫兴啊……好了、那么、按照约定、放了我们吧」
+				;TranslatedMark 「なんか拍子拔けなんだが……まあいいや、それじゃ、约束通り、解放してもらおうか」
+				PRINTFORMW 咬着牙、释放了%ANAME(MASTER)%两人……
+				;TranslatedMark ほぞを噛みながら、%ANAME(MASTER)%は二人を解放した……
+				CALL COLOR_PRINTW(@"%ANAME(候补)%被释放了", カラー_注意)
+				;TranslatedMark %ANAME(候补)%を解放しました
+				CALL COLOR_PRINTW(@"释放了%ANAME(对象)%", カラー_注意)
+				;TranslatedMark %ANAME(对象)%を解放しました
+				CALL CAPTURE(候补, 0)
+				CALL CAPTURE(对象, 0)
+			CASE IS < 12
+				;(画像パッチ)
+				;SHOW_IMAGE ai_k2_e1_6
+				CALL SHOW_IMAGE("ai_k2_e1_6", 3200, "left")
+				;SHOW_IMAGE_END
+				CALL 画像表示(对象, 2, 5)
+				PRINTFORMW 「啊……停下、不要、啊、嗯啊……、啊……！」
+				;TranslatedMark 「あ……やめ、やめ、あっ、あっあ……、ッ……！」
+				PRINTFORMW 「住手、真的、不能碰了……啊……啊啊啊……！」
+				;TranslatedMark 「やめろ、マジで、触るなッ……あッ……あぁあ……っ！」
+				PRINTFORML 还剩下十分钟的时候、%ANAME(对象)%的身体一阵剧烈颤抖
+				;TranslatedMark 残り十分ほどで、%ANAME(对象)%の身体は大きく震えた
+				PRINTFORMW 在耳边说道高潮了吧、让还在颤抖的%ANAME(对象)%把头转了过去
+				;TranslatedMark 绝顶したのかと耳元でささやいてやると、%ANAME(对象)%はぶんぶんと首を横に振る
+				PRINTFORMW 责弄着那倔强的家伙的秘部、非常容易就知道她的身体因为高潮而痉挛了
+				;TranslatedMark 强情なやつめと秘部を弄くってやると、彼女の身体は分かりやすく痉挛した
+				;(画像パッチ)
+				CALL 画像表示(对象, 3, 4)
+				PRINTFORMW 「啊……可恶、该死……」
+				;TranslatedMark 「ぅあ……くそっ、くそぅ……」
+				PRINTFORMW 对着流泪后悔的%ANAME(对象)%、传达了这场赌博是自己的胜利……
+				;TranslatedMark 泪を流して悔しがる%ANAME(对象)%に、赌けは自分の胜ちだと传えた……
+				CALL FUCK(对象, "欲望, Ｃ, Ｂ")
+				CALL COLOR_PRINTW(@"%ANAME(对象)%已经屈服了", カラー_注意)
+				;TranslatedMark %ANAME(对象)%を屈服させました
+				CFLAG:对象:从属度 = MAX(1500, CFLAG:对象:从属度)
+				CFLAG:对象:依存度 = MAX(300, CFLAG:对象:依存度)
+				TALENT:对象:服从 = 1
+			CASEELSE
+				;(画像パッチ)
+				;SHOW_IMAGE ai_k2_e1_7
+				CALL SHOW_IMAGE("ai_k2_e1_7", 3200, "left")
+				;SHOW_IMAGE_END
+				CALL 画像表示(对象, 2, 4)
+				PRINTFORMW 「啊嗯♥　呜啊、嗯♥　啊、啊啊ー♥」
+				;TranslatedMark 「あぁっ♥　うぁあ、っ♥　あっ、あぁーッ♥」
+				PRINTFORMW 「啊呜！？　啊嗯、那里、那里啊……♥　啊啊呜♥」
+				;TranslatedMark 「あくぅっ！？　あぁっ、そこ、そこぉ……っ♥　あぅうっ♥」
+				PRINTFORMW 最开始还在逞强的%ANAME(对象)%、但是被%ANAME(MASTER)%稍微责弄了一会、不知不觉间就堕落在快感之中
+				;TranslatedMark 最初は强がっていた%ANAME(对象)%だが、%ANAME(MASTER)%が少し弄ってやると、あっという间に快乐に堕ちた
+				PRINTFORMW 早就过了三十分钟了、但是%ANAME(对象)%完全没有说住手的意思
+				;TranslatedMark とっくに三十分は过ぎているのだが、%ANAME(对象)%はやめろなどとは言わない
+				PRINTFORMW 「呜咕……♥　嗯、嗯啊……哈啊……♥」
+				;TranslatedMark 「んくぅ……♥　んっ、んぅッ……ぷはぁ……♥」
+				PRINTFORML 吻上去的时候、她积极的伸出了自己的舌头缠了过来
+				;TranslatedMark その唇に口づけてやると、彼女は自ら积极的に舌を络めてくる
+				PRINTFORMW 那个眼中、已经看不到%ANAME(候补)%的影子了。只剩下了期待着快感的眼神。
+				;TranslatedMark その瞳に、%ANAME(候补)%のことなどは映っていなかった。もはや快乐への期待があるばかりだ。
+				PRINTFORMW 差不多时候了……这么判断的%ANAME(MASTER)%、开始劝诱着%ANAME(对象)%
+				;TranslatedMark そろそろ顷合いか……そう判断した%ANAME(MASTER)%は、%ANAME(对象)%を劝诱する
+				PRINTFORML %ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%加入我军的话、这样的事要做多少次就做多少次
+				;TranslatedMark %ANAME(GET_COUNTRY_BOSS(CFLAG:MASTER:所属))%の军に加われば、こういうことをいくらでもしてやる
+				PRINTFORMW 不像这次只有手指而已、还能做更舒服的事情
+				;TranslatedMark 今回はこうして指で弄っただけだが、もっとすごいこともしてやろうと
+				;(画像パッチ)
+				CALL 画像表示(对象, 2, 5)
+				PRINTFORMW 「变成♥　变成你的东西、更舒服♥　要做更舒服的事情♥」
+				;TranslatedMark 「なるっ♥　なるから、もっとしてっ♥　もっときもちいいことぉっ♥」
+				PRINTFORML %ANAME(对象)%立刻点头答应了。真是简单的人
+				;TranslatedMark 一も二もなく、%ANAME(对象)%は颔いた。ちょろいものだった
+				PRINTFORMW 面对流出口水不停发出了可爱的娇喘的她、%ANAME(MASTER)%尽情的让她高潮了……
+				;TranslatedMark 涎を垂らしながら可爱らしく喘ぐ彼女を、%ANAME(MASTER)%は思い切りイかせてやった……
+				CALL FUCK(对象, "欲望, Ｃ, Ｂ, Ｍ")
+				CALL COLOR_PRINTW(@"%ANAME(对象)%已经屈服了", カラー_注意)
+				;TranslatedMark %ANAME(对象)%を屈服させました
+				CALL COLOR_PRINTW(@"%ANAME(对象)%成为了同伴", カラー_注意)
+				;TranslatedMark %ANAME(对象)%が仲间になりました
+				CALL COLOR_PRINTW(@"%ANAME(对象)%作为女人觉醒了", カラー_注意)
+				;TranslatedMark %ANAME(对象)%が女として目觉めました
+				CFLAG:对象:从属度 = MAX(3000, CFLAG:对象:从属度)
+				CFLAG:对象:依存度 = MAX(600, CFLAG:对象:依存度)
+				CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+				TALENT:对象:服从 = 1
+				SETBIT TALENT:对象:淫乱系, 素质_淫乱_淫乱
+		ENDSELECT
+ENDSELECT
+
+KDVAR:对象:魔理沙_解放のための赌け = 1
+RETURN 1
+

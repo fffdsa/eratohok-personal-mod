@@ -1,0 +1,65 @@
+﻿;-------------------------------------------------
+;调教关数存在判定
+;-------------------------------------------------
+@GOBLIN_DOES_TRAIN()
+
+;-------------------------------------------------
+;调教陷落时メッセージ
+;-------------------------------------------------
+@GOBLIN_FALLEN_MSG(对象)
+#DIM 对象
+IF !GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_ホフゴブリン)
+	PRINTFORMW 在哥布林们毫不留情地凌辱下%ANAME(对象)%的心灵被摧毁了、最后变成了他们的肉便器
+	;TranslatedMark ホフゴブリンたちの容赦ない陵辱で%ANAME(对象)%の心は折れ、彼らのための肉便器へとなりはててしまった
+	PRINTFORMW 为了能「领受」他们进一步的侵犯、同意了作为便器度过一生……
+	;TranslatedMark もっと彼らに犯して「いただく」ため、一生を便器として过ごすことに同意してしまった……
+	IF TALENT:对象:烙印
+		PRINTFORML 在%ANAME(对象)%身上表明%ANAME(MASTER)%专用身份的烙印之上、
+		;TranslatedMark %ANAME(对象)%が%ANAME(MASTER)%专用であることを示す烙印の上から、
+		PRINTFORMW 被烙下了显示%ANAME(对象)%是哥布林专属肉便器的新印记
+		;TranslatedMark 新たに%ANAME(对象)%がホフゴブリン专属の肉便器となったことを示す烧き印が施された
+		TALENT:对象:烙印 = 0
+	ELSE
+		PRINTFORMW %ANAME(对象)%的身体上、被烙下了显示%ANAME(对象)%是哥布林专属肉便器的印记
+		;TranslatedMark %ANAME(对象)%の体に、ホフゴブリン专属の肉便器となったことを示す烧き印が施された
+	ENDIF
+	IF TALENT:(对象):自尊心高
+		PRINTL
+		PRINTFORMW 露出自卑表情的%ANAME(对象)%、再也看不到过去的影子了
+		;TranslatedMark 卑屈な表情を浮かべる%ANAME(对象)%に、もはやかつての面影は残っていない
+		PRINTFORMW 作为哥布林们的性处理穴被不停地使用、完全摧毁了%ANAME(对象)%的自尊心……
+		;TranslatedMark ホフゴブリンたちの性处理穴として使われ续けたことで、%ANAME(对象)%のプライドは完全に折れてしまった……
+		CALL TALENT_LOSE_PRIDE(对象, 1, 1)
+	ENDIF
+ELSE
+	PRINTFORMW 在哥布林们毫不留情地凌辱下、%ANAME(对象)%想起了被当做便器对待时的喜悦
+	;TranslatedMark ホフゴブリンたちの容赦ない陵辱で、%ANAME(对象)%は便器として扱われることの悦びを思い出した
+	PRINTFORMW 为了能继续做作为他们的肉便器的「工作」、%ANAME(对象)%再次决定屈服于他们……
+	;TranslatedMark 彼らの肉便器としての「仕事」をこなすため、%ANAME(对象)%は再び彼らの下につくことにした……
+ENDIF
+
+;-------------------------------------------------
+;调教陷落时にピアシングしたりする场合の处理
+;-------------------------------------------------
+@GOBLIN_FALLEN_LEAVE_MARK(对象)
+#DIM 对象
+SELECTCASE RAND:10
+	CASE IS < 5
+		CALL SET_PIERCE_RANDOM(对象, 0)
+		SIF RESULT != -1
+			CALL COLOR_PRINTW(@"%ANAME(对象)%的%GET_PIERCE_NAME(RESULT)%、被安上了象征着服从的环……", カラー_ピンク)
+	CASE IS < 6
+		CALL SET_TATTOO_RANDOM(对象, STR_FOR_TATTOO(-1), 0)
+		SIF RESULT != -1
+			CALL COLOR_PRINTW(@"%ANAME(对象)%的%GET_TATTOO_NAME(RESULT)%、被刻上了「%TATTOO:对象:RESULT%」的纹身……", カラー_ピンク)
+	CASEELSE
+		IF GET_INMOU(对象) >= 阴毛_标准
+		CALL COLOR_PRINTW(@"作为服从的证明、%ANAME(对象)%的阴毛被修整成了心型……", カラー_ピンク)
+		TALENT:对象:阴毛目标值 = 阴毛_ハート型
+		TALENT:对象:阴毛现在值 = 阴毛_ハート型
+	ELSE
+		CALL COLOR_PRINTW(@"作为服从的证明、%ANAME(对象)%的阴毛被永久脱毛了……", カラー_ピンク)
+		TALENT:对象:阴毛目标值 = 阴毛_パイパン
+		TALENT:对象:阴毛现在值 = 阴毛_パイパン
+	ENDIF
+ENDSELECT

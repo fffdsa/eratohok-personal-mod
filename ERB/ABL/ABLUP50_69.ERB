@@ -1,0 +1,145 @@
+﻿;经验值のみによる能力上升(SLG能力)
+;  实际需求(点数) = ABLUP_NEED_EXP_SLG(等级) / 需求表_除数(100)
+;                   × 能力专属倍率(妖术 ×5) ÷ 能力专属除数(野心 ÷野心成长除数)
+;                   × 被动(可造之材/收藏 0.80) × 懒散补正(1.1/1.25/1.5)
+;  ★成长型与成长系数【不在需求侧】—— 它们是给量侧的乘区
+;    (@GROWTYPE_MULT_万分 / @GCOEF_MULT_万分,由 @CALC_GAIN_THIS_TIME 相乘)。
+;  ★所以本表是"任何角色共用的一条曲线"(见下方 @ABLUP_NEED_EXP_SLG 的全表)。
+;    想让全体变慢/变快 = 直接改本表的绝对值(这是唯一的全局节奏旋钮)。
+;  信仰不在七维内,不折被动也不吃懒散。
+
+;-------------------------------------------------
+;武斗
+;-------------------------------------------------
+@ABLUP_EXPNAME50
+RESULTS = 武斗经验值
+
+@CALC_ABLUP_EXP50(ARG:0)
+;薄包装:调用点(TRYCALLFORM CALC_ABLUP_EXP{能力})不变,实现只有 @CALC_ABLUP_EXP_SLG 一处。
+LOCAL:0 = CALC_ABLUP_EXP_SLG(ARG:0, GETNUM(ABL, "武斗"))
+RETURN LOCAL:0
+
+;-------------------------------------------------
+;防卫
+;-------------------------------------------------
+@ABLUP_EXPNAME51
+RESULTS = 防卫经验值
+
+@CALC_ABLUP_EXP51(ARG:0)
+;薄包装:实现只有一处(@CALC_ABLUP_EXP_SLG)。
+LOCAL:0 = CALC_ABLUP_EXP_SLG(ARG:0, GETNUM(ABL, "防卫"))
+RETURN LOCAL:0
+
+
+;-------------------------------------------------
+;知略
+;-------------------------------------------------
+@ABLUP_EXPNAME52
+RESULTS = 知略经验值
+
+@CALC_ABLUP_EXP52(ARG:0)
+;薄包装:实现只有一处(@CALC_ABLUP_EXP_SLG)。
+LOCAL:0 = CALC_ABLUP_EXP_SLG(ARG:0, GETNUM(ABL, "知略"))
+RETURN LOCAL:0
+
+;-------------------------------------------------
+;政治
+;-------------------------------------------------
+@ABLUP_EXPNAME53
+RESULTS = 政治经验值
+
+@CALC_ABLUP_EXP53(ARG:0)
+;薄包装:实现只有一处(@CALC_ABLUP_EXP_SLG)。
+LOCAL:0 = CALC_ABLUP_EXP_SLG(ARG:0, GETNUM(ABL, "政治"))
+RETURN LOCAL:0
+
+;-------------------------------------------------
+;妖术
+;-------------------------------------------------
+@ABLUP_EXPNAME54
+RESULTS = 妖术经验值
+
+@CALC_ABLUP_EXP54(ARG:0)
+;薄包装:实现只有一处(@CALC_ABLUP_EXP_SLG)。妖术的 ×5 与 懒散阈值 50/30 在那张能力表里。
+LOCAL:0 = CALC_ABLUP_EXP_SLG(ARG:0, GETNUM(ABL, "妖术"))
+RETURN LOCAL:0
+
+;-------------------------------------------------
+;歌唱
+;-------------------------------------------------
+@ABLUP_EXPNAME60
+RESULTS = 歌唱经验值
+
+@CALC_ABLUP_EXP60(ARG:0)
+;薄包装:实现只有一处(@CALC_ABLUP_EXP_SLG)。
+LOCAL:0 = CALC_ABLUP_EXP_SLG(ARG:0, GETNUM(ABL, "歌唱"))
+RETURN LOCAL:0
+
+;-------------------------------------------------
+;料理
+;-------------------------------------------------
+@ABLUP_EXPNAME61
+RESULTS = 料理经验值
+
+@CALC_ABLUP_EXP61(ARG:0)
+;薄包装:实现只有一处(@CALC_ABLUP_EXP_SLG)。
+LOCAL:0 = CALC_ABLUP_EXP_SLG(ARG:0, GETNUM(ABL, "料理"))
+RETURN LOCAL:0
+;-------------------------------------------------
+;信仰
+;-------------------------------------------------
+
+@ABLUP_EXPNAME66
+RESULTS = 信仰值
+
+@CALC_ABLUP_EXP66(ARG:0)
+;薄包装:实现只有一处(@CALC_ABLUP_EXP_SLG)。
+;  信仰是唯一"不折成长系数、不吃可造之材/收藏/懒散"的能力,差异收在那张能力表里。
+LOCAL:0 = CALC_ABLUP_EXP_SLG(ARG:0, GETNUM(ABL, "信仰"))
+RETURN LOCAL:0
+
+;-------------------------------------------------
+;野心(ABL 99)
+;  调用方只有 @TRAIN_AUTO_ABLUP_AMBITION,而它【没有】被 @TRAIN_AUTO_ABLUP 调用
+;  (野心经验的供源仍保留)→ 目前是死代码。见 ERB\EDUCATION\EDUCATION.ERH 的野心成长项。
+;  上限固定 100:SLG_RANDOM_INDEPENDENCE 的 1500*(100-野心)/100、ランク阈值、SHOP_SLG74
+;  的 野心 < RAND:100 全部按 0-100 设计,不可提高。
+;-------------------------------------------------
+@ABLUP_EXPNAME99
+RESULTS = 野心经验值
+
+@CALC_ABLUP_EXP99(ARG:0)
+;薄包装:实现只有一处(@CALC_ABLUP_EXP_SLG)。
+;  野心差异:上限 野心上限(100)、需求先 ÷野心成长除数、懒散阈值 50/30 —— 都在那张表里。
+LOCAL:0 = CALC_ABLUP_EXP_SLG(ARG:0, GETNUM(ABL, "野心"))
+RETURN LOCAL:0
+
+;-------------------------------------------------
+;能力レベルARG:0に对する必要经验值（点数×100 口径・SLG系）
+;  ★本表不是最终点数:表 1500 = 实际 15 点一级。读本表一律先除 需求表_除数(100):
+;      @CALC_ABLUP_EXP_SLG → 值 = 需求 / 需求表_除数      (升级需求)
+;      @SLG_COMBAT 战功    → GROW_AMOUNT /= 100          (同一契约,必须同步改)
+;  0-120 共 120 档:每级一个值、严格递增、段间连续(74/75、208/209、399/400、685/700)。
+;      Lv0-59   : 1500 + L*100          → 15 → 74
+;      Lv60-79  : 7500 + (L-60)*700     → 75 → 208
+;      Lv80-99  : 20900 + (L-80)*1000   → 209 → 399
+;      Lv100-119: 40000 + (L-100)*1500  → 400 → 685
+;      Lv120+   : 70000 + (L-120)*6000  → 700 →
+;  妖术 ×5、野心 ÷野心成长除数、被动／懒散 在 @CALC_ABLUP_EXP_SLG 里做;
+;  成长型／成长系数不在需求侧,它们是给量侧的乘区。
+;  ※想让全体升级变慢/变快 = 改本表的绝对值(唯一全局节奏旋钮)。
+;-------------------------------------------------
+@ABLUP_NEED_EXP_SLG(ARG:0)
+#FUNCTION
+SELECTCASE ARG:0
+	CASE IS >= 120
+		RETURNF 70000 + (ARG:0 - 120) * 6000
+	CASE IS >= 100
+		RETURNF 40000 + (ARG:0 - 100) * 1500
+	CASE IS >= 80
+		RETURNF 20900 + (ARG:0 - 80) * 1000
+	CASE IS >= 60
+		RETURNF 7500 + (ARG:0 - 60) * 700
+	CASEELSE
+		RETURNF 1500 + ARG:0 * 100
+ENDSELECT

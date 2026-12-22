@@ -1,0 +1,70 @@
+﻿@KOJO_DAILY_K86_HIGH_GLEE_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K86_HIGH_GLEE_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K86_HIGH_GLEE_DECISION(对象)
+#DIM 对象
+#DIM 白莲
+白莲 = NAME_TO_CHARA("白莲")
+
+SIF !IS_SLAVE(白莲)
+	RETURN 0
+
+SIF !GROUPMATCH(CFLAG:MASTER:所属, CFLAG:白莲:所属, CFLAG:白莲:捕虏先)
+	RETURN 0
+
+SIF KDVAR:对象:神子_上机嫌
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0) && CHECK_KOJO_DAILY_HAPPEN(白莲)
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K86_HIGH_GLEE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K86_HIGH_GLEE(对象)
+#DIM 对象
+#DIM 白莲
+白莲 = NAME_TO_CHARA("白莲")
+
+
+PRINTFORMW 「嘿,你,%ANAME(MASTER)%」
+PRINTFORML 我走过廊下的时候,与%ANAME(对象)%擦肩而过的时候听到了她的声音
+PRINTFORMW 「听说,你抓到了那个臭和尚」
+PRINTFORML %ANAME(对象)%看起来很开心
+PRINTFORMW 臭和尚指的是%ANAME(白莲)%吧
+PRINTFORMW 据说%ANAME(对象)%和%PRONOUN(白莲)%是敌人,那%PRONOUN(白莲)%投降了的话就会很开心吧……
+PRINTFORMW 「这可是个杰作,那假装清廉洁白的和尚,果然也会输的吧」
+PRINTFORMW 「心情简直好极了,%ANAME(MASTER)%你做的真不错」
+PRINTFORML %ANAME(对象)%笑了出来,突然脸色变回严肃
+PRINTFORML 「%ANAME(MASTER)%做的很好哦，请这样保持下去吧」
+PRINTFORMW 「我对你这样能足够作为为政者左膀右臂的人物评价很高哦」
+PRINTFORMW 「你应该感到骄傲,因为没有多少人能从圣德的道士那里得到这样评价的哦」
+PRINTFORMW 「这些就是我要说的,再见」
+PRINTFORML 说完这些后,%ANAME(对象)%就走了……
+CALL COLOR_PRINTW(@"得到了%ANAME(对象)%的信任", カラー_注意)
+CFLAG:对象:好感度 += 500
+CFLAG:对象:依存度 += 100
+KDVAR:对象:神子_上机嫌 = 1
+
+RETURN 1

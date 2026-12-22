@@ -1,0 +1,550 @@
+﻿@SET_BODYSIZE(对象, セット位置 = 0)
+#DIM 对象
+#DIM セット位置
+
+SIF GETBIT(セット位置, サイズ_身长) || セット位置 == 0
+	CALL SET_BODYSIZE_HEIGHT(对象)
+
+SIF GETBIT(セット位置, サイズ_バスト) || セット位置 == 0
+	CALL SET_BODYSIZE_BUST(对象)
+
+SIF GETBIT(セット位置, サイズ_ウェスト) || セット位置 == 0
+	CALL SET_BODYSIZE_WEIST(对象)
+
+SIF GETBIT(セット位置, サイズ_ヒップ) || セット位置 == 0
+	CALL SET_BODYSIZE_HIP(对象)
+
+SIF GETBIT(セット位置, サイズ_体重) || セット位置 == 0
+	CALL SET_BODYSIZE_WEIGHT(对象)
+
+SIF GETBIT(セット位置, サイズ_ペニス) || セット位置 == 0
+	CALL SET_BODYSIZE_PENIS(对象)
+
+CALL CUT_WOMB_SPERM_AMOUNT(对象)
+
+;-------------------------
+;身长の设定
+;-------------------------
+@SET_BODYSIZE_HEIGHT(对象)
+#DIM 对象
+#DIM 身长基础值
+
+MAXBASE:对象:身长 = CALC_BODYSIZE_HEIGHT(对象)
+BASE:对象:身长 = MAXBASE:对象:身长
+
+
+@CALC_BODYSIZE_HEIGHT(对象)
+#FUNCTION
+#DIM 对象
+#DIM 基础值
+
+IF CFLAG:对象:行动不能状态 == 行动不能_子供
+	基础值 = MIN(750 + CFLAG:对象:子の成长度 * 30, 1300) + RAND:30
+ELSEIF TALENT:对象:幼儿
+	基础值 = MIN(900 + (CFLAG:对象:子の成长度 - 6) * 40, 1300) + RAND:40
+ELSE
+	SELECTCASE TALENT:对象:体格
+		CASE 体格_子供
+			基础值 = IS_MALE(对象) ? 1200 # 1100
+			基础值 += RAND:200
+		CASE 体格_小柄
+			基础值 = IS_MALE(对象) ? 1400 # 1300
+			基础值 += RAND:200
+		CASE 体格_普通
+			基础值 = IS_MALE(对象) ? 1600 # 1500
+			基础值 += RAND:200
+		CASE 体格_长身
+			基础值 = IS_MALE(对象) ? 1800 + RAND:150 # 1700 + RAND:100
+		CASE 体格_大柄
+			基础值 = IS_MALE(对象) ? 1950 + RAND:200 # 1800 + RAND:200
+		CASE 体格_巨大
+			基础值 = 3000 + RAND:1000
+	ENDSELECT
+ENDIF
+
+RETURNF 基础值
+
+
+
+;-------------------------
+;ウェストの设定
+;-------------------------
+@SET_BODYSIZE_WEIST(对象)
+#DIM 对象
+
+BASE:对象:ウェスト = CALC_BODYSIZE_WEIST(对象)
+MAXBASE:对象:ウェスト = BASE:对象:ウェスト
+
+@CALC_BODYSIZE_WEIST(对象)
+#FUNCTION
+#DIM 对象
+#DIM 基础值
+基础值 = (BASE:对象:身长 * (IS_MALE(对象) ? 42 # 37 + TALENT:对象:体型)) / 100
+
+SELECTCASE TALENT:对象:体格
+	CASE 体格_子供
+		TIMES 基础值, 1.07
+	CASE 体格_小柄
+		TIMES 基础值, 1.03
+	CASE 体格_普通
+	CASE 体格_长身
+	CASE 体格_大柄
+		TIMES 基础值, 1.03
+	CASE 体格_巨大
+		TIMES 基础值, 1.10
+ENDSELECT
+
+SELECTCASE TALENT:对象:体型
+	CASE 体型_痩せすぎ
+		TIMES 基础值, 0.90
+	CASE 体型_细身
+		TIMES 基础值, 0.94
+	CASE 体型_スレンダー
+		TIMES 基础值, 0.97
+	CASE 体型_丰满
+		TIMES 基础值, 1.10
+	CASE 体型_肥满
+		TIMES 基础值, 1.20
+ENDSELECT
+
+基础值 = 基础值 * RAND(97, 104) / 100
+
+RETURNF 基础值
+
+;-------------------------
+;バストサイズの设定
+;-------------------------
+@SET_BODYSIZE_BUST(对象)
+#DIM 对象
+
+BASE:对象:バスト = CALC_BODYSIZE_BUST(对象)
+MAXBASE:对象:バスト = BASE:对象:バスト
+
+@CALC_BODYSIZE_BUST(对象)
+#FUNCTION
+#DIM 对象
+#DIM 基础值
+
+基础值 = BASE:对象:身长 * (IS_MALE(对象) ? 52 # 53) / 100
+
+SELECTCASE GET_BUSTSIZE(对象)
+	CASE -2
+		TIMES 基础值, 0.85
+	CASE -1
+		TIMES 基础值, 0.9
+	CASE 0
+	CASE 1
+		TIMES 基础值, 1.05
+	CASE 2
+		TIMES 基础值, 1.10
+ENDSELECT
+
+SELECTCASE TALENT:对象:体格
+	CASE 体格_子供
+		TIMES 基础值, 0.90
+	CASE 体格_小柄
+		TIMES 基础值, 0.95
+	CASE 体格_普通
+	CASE 体格_长身
+	CASE 体格_大柄
+		TIMES 基础值, 1.03
+	CASE 体格_巨大
+		TIMES 基础值, 1.10
+ENDSELECT
+
+SELECTCASE TALENT:对象:体型
+	CASE 体型_痩せすぎ
+		TIMES 基础值, 0.90
+	CASE 体型_细身
+		TIMES 基础值, 0.92
+	CASE 体型_スレンダー
+		TIMES 基础值, 0.93
+	CASE 体型_丰满
+		TIMES 基础值, 1.07
+	CASE 体型_肥满
+		TIMES 基础值, 1.07
+ENDSELECT
+
+基础值 = 基础值 * RAND(97, 104) / 100
+
+基础值 = MAX(基础值, CALC_BODYSIZE_UNDERBUST(对象) + 10)
+
+RETURNF 基础值
+
+;-------------------------
+;アンダーバストの算出
+;-------------------------
+@CALC_BODYSIZE_UNDERBUST(对象)
+#FUNCTION
+#DIM 对象
+#DIM 基础值
+基础值 = BASE:对象:身长 * (IS_MALE(对象) ? 50 # 43) / 100
+
+SELECTCASE TALENT:对象:体格
+	CASE 体格_子供
+		TIMES 基础值, 0.90
+	CASE 体格_小柄
+		TIMES 基础值, 0.95
+	CASE 体格_普通
+	CASE 体格_长身
+		TIMES 基础值, 1.03
+	CASE 体格_大柄
+		TIMES 基础值, 1.07
+	CASE 体格_巨大
+		TIMES 基础值, 1.15
+ENDSELECT
+
+SELECTCASE TALENT:对象:体型
+	CASE 体型_痩せすぎ
+		TIMES 基础值, 0.90
+	CASE 体型_细身
+		TIMES 基础值, 0.93
+	CASE 体型_スレンダー
+		TIMES 基础值, 0.95
+	CASE 体型_丰满
+		TIMES 基础值, 1.05
+	CASE 体型_肥满
+		TIMES 基础值, 1.10
+ENDSELECT
+
+RETURNF 基础值
+
+;-------------------------
+;ヒップサイズの设定
+;-------------------------
+@SET_BODYSIZE_HIP(对象)
+#DIM 对象
+
+BASE:对象:ヒップ = CALC_BODYSIZE_HIP(对象)
+MAXBASE:对象:ヒップ = BASE:对象:ヒップ
+
+@CALC_BODYSIZE_HIP(对象)
+#FUNCTION
+#DIM 对象
+#DIM 基础值
+
+基础值 = BASE:对象:身长 * (IS_MALE(对象) ? 51 # 53 + TALENT:对象:体型) / 100
+
+SELECTCASE TALENT:对象:体格
+	CASE 体格_子供, 体格_小柄
+		TIMES 基础值, 1.05
+	CASE 体格_巨大
+		TIMES 基础值, 1.1
+ENDSELECT
+
+SELECTCASE GET_HIPSIZE(对象)
+	CASE -2
+		TIMES 基础值, 0.85
+	CASE -1
+		TIMES 基础值, 0.94
+	CASE 0
+	CASE 1
+		TIMES 基础值, 1.06
+	CASE 2
+		TIMES 基础值, 1.15
+ENDSELECT
+
+SELECTCASE TALENT:对象:体型
+	CASE 体型_痩せすぎ
+		TIMES 基础值, 0.93
+	CASE 体型_细身, 体型_スレンダー
+		TIMES 基础值, 0.97
+	CASE 体型_グラマー
+		TIMES 基础值, 1.03
+	CASE 体型_丰满
+		TIMES 基础值, 1.07
+	CASE 体型_肥满
+		TIMES 基础值, 1.13
+ENDSELECT
+
+SIF TALENT:对象:美臀
+	TIMES 基础值, 1.05
+
+基础值 = 基础值 * RAND(95, 106) / 100
+
+RETURNF 基础值
+
+;-------------------------
+;体重の设定
+;-------------------------
+@SET_BODYSIZE_WEIGHT(对象)
+#DIM 对象
+
+BASE:对象:体重 = CALC_BODYSIZE_WEIGHT(对象)
+MAXBASE:对象:体重 = BASE:对象:体重
+
+
+
+@CALC_BODYSIZE_WEIGHT(对象)
+#FUNCTION
+#DIM 对象
+#DIM 基础值
+#DIM 乳重量
+
+IF IS_MALE(对象) && CFLAG:对象:行动不能状态 != 行动不能_子供
+	基础值 = BASE:对象:身长 * BASE:对象:身长 * 20 / 100000
+ELSE
+	基础值 = BASE:对象:身长 * BASE:对象:身长 * 19 / 100000
+	基础值 += POWER(BASE:对象:バスト / 100, 3) / 50
+	基础值 += POWER(BASE:对象:ヒップ / 100, 3) / 50
+ENDIF
+
+SELECTCASE TALENT:对象:体格
+	CASE 体格_子供
+		TIMES 基础值, 0.85
+	CASE 体格_小柄
+		TIMES 基础值, 0.95
+	CASE 体格_长身
+		TIMES 基础值, 1.05
+	CASE 体格_大柄
+		TIMES 基础值, 1.1
+	CASE 体格_巨大
+		TIMES 基础值, 1.5
+ENDSELECT
+
+SELECTCASE TALENT:对象:体型
+	CASE 体型_痩せすぎ
+		TIMES 基础值, 0.85
+	CASE 体型_细身
+		TIMES 基础值, 0.90
+	CASE 体型_スレンダー
+		TIMES 基础值, 0.95
+	CASE 体型_丰满
+		TIMES 基础值, 1.15
+	CASE 体型_肥满
+		TIMES 基础值, 1.20
+ENDSELECT
+
+基础值 = 基础值 * RAND(95, 105) / 100
+
+RETURNF 基础值
+;-------------------------
+;チンポ
+;-------------------------
+@SET_BODYSIZE_PENIS(对象)
+#DIM 对象
+#DIM サイズ基础值
+SELECTCASE GET_PENISSIZE(对象)
+	CASE -2
+		サイズ基础值 = RAND:3 + 2
+	CASE -1
+		サイズ基础值 = RAND:4 + 4
+	CASE 0
+		サイズ基础值 = RAND:4 + 8
+	CASE 1
+		サイズ基础值 = RAND:4 + 13
+	CASE 2
+		サイズ基础值 = RAND:7 + 17
+ENDSELECT
+
+サイズ基础值 = BASE:对象:身长 / 12 * サイズ基础值 / 10
+
+BASE:对象:肉棒 = サイズ基础值
+MAXBASE:对象:肉棒 = BASE:对象:肉棒
+
+;-------------------------
+;胃
+;-------------------------
+@CALC_STOMACH_SIZE(对象)
+#FUNCTION
+#DIM 对象
+#DIM サイズ
+
+サイズ = LIMIT(BASE:对象:身长 / 5, 100, 1000)
+
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_荡唇)
+	TIMES サイズ, 1.5
+
+サイズ += SQRT(STOMACH_TOTAL_CREAMPIED_AMOUNT:对象:0 * 3)
+
+サイズ = LIMIT(サイズ, 0, BASE:对象:身长 * 3 / 10)
+
+RETURNF サイズ
+
+
+;-------------------------
+;子宫
+;-------------------------
+@CALC_WOMB_SIZE(对象)
+#FUNCTION
+#DIM 对象
+#DIM サイズ
+
+サイズ = LIMIT(BASE:对象:身长 / 15, 10, 200)
+
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_淫壶)
+	TIMES サイズ, 1.5
+
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_孕みたがり)
+	TIMES サイズ, 1.5
+
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_良质母胎)
+	TIMES サイズ, 1.5
+
+SIF TALENT:对象:妊娠
+	TIMES サイズ, 0.3
+
+サイズ += SQRT(WOMB_TOTAL_CREAMPIED_AMOUNT:对象:0 * 3)
+サイズ += EXP:对象:出产经验 * 3
+
+サイズ = LIMIT(サイズ, 0, BASE:对象:身长 * 3 / 10)
+
+
+RETURNF サイズ
+
+;-------------------------
+;肠
+;-------------------------
+@CALC_ANUS_SIZE(对象)
+#FUNCTION
+#DIM 对象
+#DIM サイズ
+
+サイズ = LIMIT(BASE:对象:身长 / 13, 10, 300)
+
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_尻穴狂い)
+	TIMES サイズ, 1.5
+
+サイズ += SQRT(ANUS_TOTAL_CREAMPIED_AMOUNT:对象:0 * 3)
+
+サイズ = LIMIT(サイズ, 0, BASE:对象:身长 * 3 / 10)
+
+RETURNF サイズ
+
+;-------------------------
+;子供の重量の取得（妊娠时の体重に加算）
+;-------------------------
+@GET_BABY_WEIGHT(对象)
+#FUNCTION
+#DIM 对象
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_良质母胎)
+	RETURNF TALENT:对象:妊娠 ? BASE:对象:体重 / ( BASE:对象:体重 <= 200 ? 24 # 40 ) * (CFLAG:对象:妊娠期间 * 2) # 0
+RETURNF TALENT:对象:妊娠 ? BASE:对象:体重 / ( BASE:对象:体重 <= 200 ? 24 # 40 ) * CFLAG:对象:妊娠期间 # 0
+
+;-------------------------
+;子供のサイズの取得（妊娠时のウェストに加算）
+;-------------------------
+@GET_BABY_SIZE(对象)
+#FUNCTION
+#DIM 对象
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_良质母胎)
+	RETURNF TALENT:对象:妊娠 ? BASE:对象:ウェスト / 20 * (CFLAG:对象:妊娠期间 * 2) # 0
+RETURNF TALENT:对象:妊娠 ? BASE:对象:ウェスト / 20 * CFLAG:对象:妊娠期间 # 0
+
+;-------------------------
+;妊娠していることによるバストの膨らみ
+;ワコール曰く「2カップ程度」とのことなので5センチ程度？
+;-------------------------
+@GET_BABY_BUST(对象)
+#FUNCTION
+#DIM 对象
+SIF GETBIT(TALENT:对象:淫乱系, 素质_淫乱_良质母胎)
+	RETURNF TALENT:对象:妊娠 ? BASE:对象:バスト / 100 * (CFLAG:对象:妊娠期间 * 2) # 0
+RETURNF TALENT:对象:妊娠 ? BASE:对象:バスト / 100 * CFLAG:对象:妊娠期间 # 0
+
+;-------------------------
+;スリーサイズその他の表示
+;-------------------------
+@SHOW_BODYSIZE(对象)
+#DIM 对象
+#DIM 子供重量
+#DIM 子供サイズ
+#DIM 子供バスト
+
+子供重量 = GET_BABY_WEIGHT(对象)
+子供サイズ = GET_BABY_SIZE(对象)
+子供バスト = GET_BABY_BUST(对象)
+
+;微型体型（小人・人偶）：身长按 1/5、体重按 ×5 显示
+;判据是种族，不是"妖怪"标签——妖怪里有大量正常体型
+IF IS_RACE(对象, 种族_小人) || IS_RACE(对象, 种族_人偶) || GROUPMATCH(对象, NAME_TO_CHARA("上海人形"), NAME_TO_CHARA("蓬莱人形"), NAME_TO_CHARA("大江户人形"), NAME_TO_CHARA("针妙丸"))
+	PRINTFORM 身长:%DECIMAL_STRING(BASE:对象:身长 / 5, 1), 5, RIGHT%cm/ 
+	PRINTFORM 体重:{BASE:对象:体重 * 5 + 子供重量, 5, RIGHT}g
+;	SIF TALENT:对象:妊娠
+;		PRINTFORM (妊娠前{BASE:对象:体重 * 5, 5, RIGHT}g)
+	PRINTFORM /
+	PRINTFORM  B:%DECIMAL_STRING((BASE:对象:バスト + 子供バスト) / 5, 1), 6, RIGHT%cm 
+	SIF TALENT:对象:妊娠
+		PRINTFORM (妊娠前%DECIMAL_STRING(BASE:对象:バスト / 5, 1), 6, RIGHT%cm)
+
+	CALL PRINT_CUPSIZE(对象)
+	PRINTFORM / W:%DECIMAL_STRING((BASE:对象:ウェスト + 子供サイズ) / 5, 1), 6, RIGHT%cm
+	SIF TALENT:对象:妊娠
+		PRINTFORM (妊娠前%DECIMAL_STRING(BASE:对象:ウェスト / 5, 1), 6, RIGHT%cm)
+	PRINTFORM / H:%DECIMAL_STRING(BASE:对象:ヒップ / 5, 1), 6, RIGHT%cm 
+	CALL PRINT_HIPSIZE(对象)
+	SIF HAS_PENIS(对象)
+		PRINTFORM / P:%DECIMAL_STRING(BASE:对象:肉棒 / 5, 1), 6, RIGHT%cm
+ELSE
+	PRINTFORM 身长:%DECIMAL_STRING(BASE:对象:身长, 1), 6, RIGHT%cm/ 
+	PRINTFORM 体重:%DECIMAL_STRING(BASE:对象:体重 + 子供重量, 1), 5, RIGHT%kg
+;	SIF TALENT:对象:妊娠
+;		PRINTFORM (妊娠前%DECIMAL_STRING(BASE:对象:体重, 1), 5, RIGHT%kg)
+	PRINTFORM /
+	PRINTFORM  B:%DECIMAL_STRING(BASE:对象:バスト + 子供バスト, 1), 6, RIGHT%cm 
+	CALL PRINT_CUPSIZE(对象)
+;	SIF TALENT:对象:妊娠
+;		PRINTFORM (妊娠前%DECIMAL_STRING(BASE:对象:バスト, 1), 6, RIGHT%cm)
+	PRINTFORM / W:%DECIMAL_STRING(BASE:对象:ウェスト + 子供サイズ, 1), 6, RIGHT%cm
+;	SIF TALENT:对象:妊娠
+;		PRINTFORM (妊娠前%DECIMAL_STRING(BASE:对象:ウェスト, 1), 6, RIGHT%cm)
+	PRINTFORM / H:%DECIMAL_STRING(BASE:对象:ヒップ, 1), 6, RIGHT%cm 
+	CALL PRINT_HIPSIZE(对象)
+	SIF HAS_PENIS(对象)
+		PRINTFORM / P:%DECIMAL_STRING(BASE:对象:肉棒, 1), 5, RIGHT%cm 
+ENDIF
+
+PRINTL
+
+@TOSTR_CUPSIZE(对象)
+#FUNCTIONS
+#DIM 对象
+#DIMS CONST SIZES = "-","AAA","AA","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","Z+", 
+#DIMS サイズ
+LOCAL = (BASE:对象:バスト + GET_BABY_BUST(对象) - CALC_BODYSIZE_UNDERBUST(对象)) / 25
+
+;文字列变数が若干不自由なので无理やり作成
+LOCAL = LIMIT(LOCAL , 1,VARSIZE("SIZES")-1)
+LOCALS:0 = %LOCALS:(LOCAL)%
+IF IS_MALE(对象)
+	サイズ '= "--"
+ELSE
+	サイズ = %SIZES:LOCAL%
+ENDIF
+
+RETURNF サイズ
+
+;バストのカップサイズ生成及び表示处理
+@PRINT_CUPSIZE(对象)
+#DIM 对象
+PRINTFORM (%TOSTR_CUPSIZE(对象)%)
+
+@PRINT_HIPSIZE(对象)
+#DIM 对象
+SELECTCASE BASE:对象:ヒップ / 10
+	CASE IS <= 71
+		LOCALS = XS
+	CASE 72 TO 76
+		LOCALS = 3S
+	CASE 77 TO 81
+		LOCALS = SS
+	CASE 82 TO 86
+		LOCALS = S 
+	CASE 87 TO 91
+		LOCALS = M 
+	CASE 92 TO 96
+		LOCALS = L 
+	CASE 97 TO 101
+		LOCALS = LL
+	CASE 102 TO 106
+		LOCALS = 3L
+	CASE 107 TO 111
+		LOCALS = 4L
+	CASE 112 TO 116
+		LOCALS = 5L
+	CASEELSE
+		LOCALS = XL
+ENDSELECT
+SIF IS_MALE(对象)
+	LOCALS = --
+PRINTFORM (%LOCALS:0%) 

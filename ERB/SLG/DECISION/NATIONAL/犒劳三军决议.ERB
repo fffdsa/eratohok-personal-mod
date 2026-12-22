@@ -1,0 +1,57 @@
+﻿;-------------------------------------------------
+;国家决议：犒劳三军（可重复 + 冷却 3 期）
+;代价与效果都依赖兵力，故保留 ACTION（动态扣款）与 RESOLVE（全军疲劳 −10）
+;-------------------------------------------------
+
+@DECISION_AUTOREG_LAOJUN
+CALL 决议_注册(决议_国家, "NAT_ZZ_LAOJUN")
+RETURN
+
+@条目_定义_NAT_ZZ_LAOJUN
+	条目_名 '= "犒劳三军"
+	条目_类型 '= "军事"
+	条目_条件文本 '= "本国至少有一支部队存在疲劳"
+	条目_效果文本 '= "耗国库＝费率×全国兵力；全军疲劳 −10（不会清零）"
+	条目_冷却期数 = 3
+	条目_条件函数名 '= "DECISION_NAT_ZZ_LAOJUN_CONDITION"
+	条目_一次性_条数 = 1
+	条目_一次性_键:0 = 一次性效果_全军疲劳
+	条目_一次性_值:0 = 10
+	条目_结算播报 '= "犒劳过后，全军的疲惫一扫而空"
+	RETURN
+
+;条件只读：玩家所属势力 + 至少一支部队有疲劳
+@DECISION_NAT_ZZ_LAOJUN_CONDITION(国, 槽位)
+#DIM 国
+#DIM 槽位
+#DIM 部队编号
+
+SIF !IS_COUNTRY(国) || 国 != DECISION_GET_PLAYER_COUNTRY()
+	RETURN 0
+FOR 部队编号, 0, MAX_UNIT
+	SIF UNIT_TIRED_COUNT:(国):(部队编号) > 0
+		RETURN 1
+NEXT
+RETURN 0
+
+;发起：按费率与兵力扣国库；返回 0 = 取消发起（框架随后不再扣代价）
+@DECISION_NAT_ZZ_LAOJUN_ACTION(国, 槽位)
+#DIM 国
+#DIM 槽位
+#DIM 费率
+#DIM 花费
+
+费率 = GET_SUM_ECONOMY(国) / 100000 + 1
+花费 = 费率 * COUNTRY_SOLDIER:(国)
+IF 花费 <= 0
+	PRINTFORML 国库空空，拿不出犒劳的东西
+	RETURN 0
+ENDIF
+IF MONEY:(国) < 花费
+	PRINTFORML 国库不足：犒劳全军要 {花费} 金，现在只有 {MONEY:(国)}
+	RETURN 0
+ENDIF
+MONEY:(国) -= 花费
+PRINTFORML 从国库拨出 {花费} 金（费率 {费率} × 兵力 {COUNTRY_SOLDIER:(国)}）
+PRINTFORML 酒肉送到营地，全军上下欢声一片
+RETURN 1

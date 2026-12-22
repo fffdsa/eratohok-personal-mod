@@ -1,0 +1,269 @@
+﻿;================================================
+;外交判定入口（唯一实现处）
+;UI / AI / 回合末结算全部调这里，不许各自抄公式
+;旧系统把「要求」公式抄了三份（外交3 / DIPLOMACY_REQUEST_CHECK / AI），这是要根治的点
+;================================================
+
+;-------------------------------------------------
+;要求基准难度：基准线抄原版（30卷 §18.3），倾向门槛另加
+;0 纯条款交换 / 1 朝贡 / 2 分期赔款 / 3 驻军权；未定的类型取 40
+;-------------------------------------------------
+@要求基准难度(要求类型)
+#FUNCTION
+#DIM 要求类型
+
+SELECTCASE 要求类型
+	CASE 0
+		RETURNF 20
+	CASE 1
+		RETURNF 35
+	CASE 2
+		RETURNF 30
+	CASE 3
+		RETURNF 45
+ENDSELECT
+RETURNF 40
+
+;-------------------------------------------------
+;国力对比分：看的人看被看的人是几倍强，返回 0-600
+;三项比值各按 10% 算一点、单向上限 200，与旧 DIPLOMACY_REQUEST_CHECK 同一刻度
+;-------------------------------------------------
+@国力对比分(看的人, 被看的人)
+#DIM 看的人
+#DIM 被看的人
+#DIM 值
+#DIM 合
+
+合 = 0
+IF !IS_COUNTRY(看的人) || !IS_COUNTRY(被看的人)
+	RETURN 0
+ENDIF
+值 = TMP_SUM_ECONOMY:(被看的人) * 100 / MAX(TMP_SUM_ECONOMY:(看的人), 1) / 10
+合 += MIN(值, 200)
+值 = TMP_SUM_POLITICS_POWER:(被看的人) * 100 / MAX(TMP_SUM_POLITICS_POWER:(看的人), 1) / 10
+合 += MIN(值, 200)
+值 = TMP_SUM_SOLDIER:(被看的人) * 100 / MAX(TMP_SUM_SOLDIER:(看的人), 1) / 10
+合 += MIN(值, 200)
+RETURN 合
+
+;-------------------------------------------------
+;接受分：越高越容易接受，0 以下 = 拒绝（30卷 §二）
+;判的是「接受方」：读接受方对提案方的好感、敌对度、倾向，以及它眼里的实力差
+;公式只在这里写一次；UI / AI / 结算一律调它
+;※CALL 形式：倾向参数要经类型函数取，而 #FUNCTION 里不能 CALL
+;-------------------------------------------------
+@GET_DIPLO_SCORE(提案方, 接受方, 要求类型)
+#DIM 提案方
+#DIM 接受方
+#DIM 要求类型
+#DIM 国力
+#DIM 分
+
+;返回值用 RETURN 交给调用方的 RESULT；函数内写 RESULT = 不能传出去
+IF !IS_COUNTRY(提案方) || !IS_COUNTRY(接受方) || 提案方 == 接受方
+	RETURN -999
+ENDIF
+
+CALL 应用外交倾向(接受方)
+CALL 国力对比分(接受方, 提案方)
+国力 = RESULT
+
+;三项都换到与门槛同一量纲：好感 /200（±10000 量纲）、国力 /10、敌对度 /2（常量在 DIPLOMACY.ERH）
+分  = GET_FAVOR(接受方, 提案方) / 判定刻度_好感 * 外交倾向_好感权重 / 100
+分 += 国力 / 判定刻度_国力 * 外交倾向_实力权重 / 100
+分 += 威望_判定偏置(提案方)
+分 -= GET_HOSTILITY(接受方, 提案方) / 判定刻度_敌对 * 外交倾向_敌对 / 100
+
+RETURN 分 - (要求基准难度(要求类型) + 外交倾向_门槛)
+
+;-------------------------------------------------
+;参战邀请 / 援军（30卷 §7.2）
+;本版恒 0：同盟不自动参战，也不弹邀请。名字先占住，调参与判定口径定死
+;实现时读「外交倾向_支援」：概率 = 基础值 × 支援 / 100
+;-------------------------------------------------
+@盟友是否参战(我方, 成员, 对方)
+#FUNCTION
+#DIM 我方
+#DIM 成员
+#DIM 对方
+	RETURNF 0
+
+@是否派援军(我方, 被围城市)
+#FUNCTION
+#DIM 我方
+#DIM 被围城市
+	RETURNF 0
+
+;-------------------------------------------------
+;是否「自己人」：阵营成员 / 永久同盟 / 从属两边 / 自身
+;用于结局判定、领地归属这类"能不能算我方"的检查
+;临时同盟不算（旧口径里 期限付き同盟 也不算）
+;-------------------------------------------------
+@DIPLO_IS_PERMANENT_FRIEND(甲, 乙)
+#FUNCTION
+#DIM 甲
+#DIM 乙
+#DIM 关系
+
+关系 = GET_RELATION(甲, 乙)
+IF GROUPMATCH(关系, 4, 5, 6, 7)
+	RETURNF 1
+ENDIF
+IF 关系 == 3 && COUNTRY_ALLY:(甲):(乙) == -1
+	RETURNF 1
+ENDIF
+RETURNF 0
+
+;-------------------------------------------------
+;破约门槛（玩家/AI 共用唯一判定）：永久同盟不可破，好感需降到门槛以下
+;-------------------------------------------------
+@外交_可破约_F(我方, 对方)
+#FUNCTION
+#DIM 我方
+#DIM 对方
+
+IF !IS_COUNTRY(我方) || !IS_COUNTRY(对方) || 我方 == 对方
+	RETURNF 0
+ENDIF
+IF CHECK_COUNTRY_RELATION_F(我方, 对方) == 4
+	RETURNF 0
+ENDIF
+IF COUNTRY_Protectorate:我方 >= 2 || COUNTRY_Protectorate:对方 >= 2 || IS_SAME_UNION_F(我方, 对方) == 1
+	RETURNF 0
+ENDIF
+IF GET_FAVOR(我方, 对方) > 破约好感门槛
+	RETURNF 0
+ENDIF
+RETURNF 1
+
+;-------------------------------------------------
+;背刺条件（除破约门槛外的四项，全部满足才 1）
+;交战国 < 2、兵力 >= 150%、相邻、特定 AI（倾向背盟>=50 且 政策好战/蛮行）
+;CALL 形式：需要 CALL 应用外交倾向
+;-------------------------------------------------
+@外交_背刺条件(势力, 对方)
+#DIM 势力
+#DIM 对方
+#DIM 国
+#DIM 交战国数
+
+IF !IS_COUNTRY(势力) || !IS_COUNTRY(对方) || 势力 == 对方
+	RETURN 0
+ENDIF
+CALL 应用外交倾向(势力)
+IF 外交倾向_背盟 < 50
+	RETURN 0
+ENDIF
+IF !GROUPMATCH(COUNTRY_POLICY:势力, AI_好战, AI_蛮行)
+	RETURN 0
+ENDIF
+交战国数 = 0
+FOR 国, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(国) || 国 == 势力
+		CONTINUE
+	SIF GET_RELATION(势力, 国) == 0
+		交战国数 ++
+NEXT
+IF 交战国数 >= 2
+	RETURN 0
+ENDIF
+IF GET_SUM_SOLDIER(势力) * 100 < GET_SUM_SOLDIER(对方) * 背刺兵力比
+	RETURN 0
+ENDIF
+CALL TMP_CREATE_COUNTRY_NEIBORING_MAP
+IF !TMP_COUNTRY_IS_NEIBORING:势力:对方
+	RETURN 0
+ENDIF
+RETURN 1
+
+;-------------------------------------------------
+;是否有期限同盟（关系码 3）的盟友
+;-------------------------------------------------
+@外交_有期限同盟_F(国)
+#FUNCTION
+#DIM 国
+#DIM 对方
+FOR 对方, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(对方) || 对方 == 国
+		CONTINUE
+	;从属关系不算「期限同盟」（与旧关系码 3 同口径）
+	SIF SOVEREIGN:(对方) == 国 || SOVEREIGN:(国) == 对方
+		CONTINUE
+	;期限同盟直接看边 > 0（不依赖关系码 3：同阵营成员的关系码是 4）
+	SIF COUNTRY_ALLY:(国):(对方) > 0
+		RETURNF 1
+NEXT
+RETURNF 0
+
+;-------------------------------------------------
+;AI 外交策略 · 净好感：对方对我方好感 - 我方恶名惩罚（与逆关系性同口径）
+;-------------------------------------------------
+@AI外交_净好感(势力, 相手)
+#FUNCTION
+#DIM 势力
+#DIM 相手
+	RETURNF GET_FAVOR(相手, 势力) - DIPLOMACY_HATE:势力 * (势力 == CFLAG:MASTER:所属 ? 330 # 200)
+
+;-------------------------------------------------
+;AI 停战判定：交战、可外交、对方净好感>0
+;-------------------------------------------------
+@AI外交_可停战_F(势力, 相手)
+#FUNCTION
+#DIM 势力
+#DIM 相手
+#DIM 国
+#DIM 可外交数
+IF !IS_COUNTRY(势力) || !IS_COUNTRY(相手) || 势力 == 相手
+	RETURNF 0
+ENDIF
+IF GET_RELATION(势力, 相手) != 0
+	RETURNF 0
+ENDIF
+IF COUNTRY_Protectorate:势力 >= 2 || IS_SP_COUNTRY(相手)
+	RETURNF 0
+ENDIF
+可外交数 = 0
+FOR 国, 0, MAX_COUNTRY
+	IF IS_COUNTRY(国) && 国 != 势力 && !COUNTRY_IS_CLOSED:国
+		可外交数 ++
+	ENDIF
+NEXT
+IF 可外交数 < 2
+	RETURNF 0
+ENDIF
+IF AI外交_净好感(势力, 相手) <= 0
+	RETURNF 0
+ENDIF
+RETURNF 1
+
+;-------------------------------------------------
+;AI 同盟判定：停战/联合关系、可外交、对方净好感>3000
+;-------------------------------------------------
+@AI外交_可同盟_F(势力, 相手)
+#FUNCTION
+#DIM 势力
+#DIM 相手
+#DIM 国
+#DIM 可外交数
+IF !IS_COUNTRY(势力) || !IS_COUNTRY(相手) || 势力 == 相手
+	RETURNF 0
+ENDIF
+IF !GROUPMATCH(GET_RELATION(势力, 相手), 1, 2)
+	RETURNF 0
+ENDIF
+IF COUNTRY_Protectorate:势力 >= 2 || IS_SP_COUNTRY(相手)
+	RETURNF 0
+ENDIF
+可外交数 = 0
+FOR 国, 0, MAX_COUNTRY
+	IF IS_COUNTRY(国) && 国 != 势力 && !COUNTRY_IS_CLOSED:国
+		可外交数 ++
+	ENDIF
+NEXT
+IF 可外交数 < 2
+	RETURNF 0
+ENDIF
+IF AI外交_净好感(势力, 相手) <= 3000
+	RETURNF 0
+ENDIF
+RETURNF 1

@@ -1,0 +1,81 @@
+﻿;-------------------------------------------------
+;帕秋莉立绘的设置与运行数据（专门一份，不再占 CONFIG 的号段）
+;  ★为什么不放 CONFIG：CONFIG 是本工程自建的 SAVEDATA 数组（VARIABLE.ERH 声明 1000 格 = 0~999），
+;    立绘那堆设置一多就把公共号段（原注释里的 500~ 予备区）堵死，而且写到 1000 以上直接越界
+;    （2026-10-13 实测 Lv2「数组变量"CONFIG"的第1参数(1000)超出数组范围」；
+;      VariableSize.CSV 也改不动自建变量，写 CONFIG 会报 Lv1「无法将1解析为变量名」）。
+;  ★留在公共设置里的只有「据点右侧立绘显示」那一个开关（CONFIG:558，交流设置页那一行）。
+;    其余全部在这里，不占 CONFIG 的号段与按钮号。
+;  ★写入 = SAVEDATA：跟档保存（与原来塞 CONFIG 等价）。旧档由 @UPDATE → @立绘_键迁移 搬一次。
+;  ★新增变量要重启游戏才认（热重载只重读 ERB、不重建变量表，24 卷 §17.8）。
+;-------------------------------------------------
+
+;【设置项】初始值写在这里，新档直接生效，不必再往 @INIT_CONFIG 里塞
+#DIM GLOBAL SAVEDATA 立绘设_着装 = 0            ;0穿衣/1半裸/2全裸
+#DIM GLOBAL SAVEDATA 立绘设_cos = 0             ;0不用/1~14
+#DIM GLOBAL SAVEDATA 立绘设_表情 = 0            ;0平/1乐/2怒/3欲/4爱/5笑/6羞/7爱意
+#DIM GLOBAL SAVEDATA 立绘设_液体 = 0            ;已废弃：不再读取（沾满恒自动）
+#DIM GLOBAL SAVEDATA 立绘设_怀孕来源 = 0        ;已废弃：不再读取（怀孕恒跟角色）
+#DIM GLOBAL SAVEDATA 立绘设_固定怀孕 = 0        ;已废弃：不再读取（固定档已删）
+#DIM GLOBAL SAVEDATA 立绘设_角色 = 0            ;立绘角色（角色番号）
+#DIM GLOBAL SAVEDATA 立绘设_cos购入 = 0         ;cos 购入位掩码（bit0=女仆 … bit13=图书管理员）
+#DIM GLOBAL SAVEDATA 立绘_万圣节购_幽幽子 = 0  ;幽幽子·万圣节 本期购入位（逻辑在 服装_幽幽子万圣节.ERB）
+#DIM GLOBAL SAVEDATA 立绘_万圣节引_幽幽子 = 0  ;幽幽子·万圣节 跨周目引继
+#DIM GLOBAL SAVEDATA 立绘_万圣节开_幽幽子 = 0  ;幽幽子·万圣节 是否穿着
+#DIM GLOBAL SAVEDATA 立绘_万圣节购_恋 = 0      ;恋·万圣节 本期购入位（逻辑在 服装_恋万圣节.ERB）
+#DIM GLOBAL SAVEDATA 立绘_万圣节引_恋 = 0      ;恋·万圣节 跨周目引继
+#DIM GLOBAL SAVEDATA 立绘_万圣节开_恋 = 0      ;恋·万圣节 是否穿着
+#DIM GLOBAL SAVEDATA 立绘设_动作图 = 0          ;调教动作图 0=显示/1=隐藏
+#DIM GLOBAL SAVEDATA 立绘设_动作图行数 = 9      ;槽高（9/13/18/27）
+#DIM GLOBAL SAVEDATA 立绘设_动作图帧 = 1        ;同一动作有多张时用第几帧（1~3）
+#DIM GLOBAL SAVEDATA 立绘设_差档 = 0            ;0自动/1通常/2通常＋沾满/3通常＋受精/4通常＋沾满＋受精/5怀孕/6怀孕＋沾满
+#DIM GLOBAL SAVEDATA 立绘设_通常变体 = 0        ;通常态变体：0=01 / 1=02（有 02 素材的角色才可切换）
+#DIM GLOBAL SAVEDATA 立绘设_差档见过 = 0        ;旧版全局记录（已废弃；保留只为旧 global.sav 兼容，不再读写）
+#DIM GLOBAL SAVEDATA 立绘设_差档见闻, 3000  ;每角色已出现过的差档位（bit1~bit6；3000 = MAX_CHARA_NUM；自动不看）
+#DIM GLOBAL 立绘设_调试无限制 = 0                ;DEBUG「立绘差分无限制选择」：绕过见过/购买闸（不存档）
+#DIM GLOBAL SAVEDATA 立绘设_入口 = 1            ;操作条 [立绘设置] 按钮露不露（0=不挂/1=挂；开关在交流设置）
+#DIM GLOBAL SAVEDATA 立绘设_灵梦体型 = 0        ;灵梦专用：0正常/1大灵梦
+#DIM GLOBAL SAVEDATA 立绘设_自检 = 0            ;设置页 [立绘自检] 按钮露不露（0=不挂/1=挂；默认不挂，开关在 DEBUG 杂项 26）
+#DIM GLOBAL SAVEDATA 立绘设_默认开 = 0          ;一次性迁移标记：老 global.sav 的 入口 打开过一次就置 1
+
+;【运行时快照】操作条「上期数据」那 5 行 ＋ @立绘_自动 的结果（不是设置项；见 @立绘_上期结转 / @立绘_统计刷新）
+#DIM SAVEDATA 立绘设_结转期 = 0          ;已结转到哪一期(=DAY+1)
+#DIM SAVEDATA 立绘设_期初国库 = 0
+#DIM SAVEDATA 立绘设_期初私金 = 0
+#DIM SAVEDATA 立绘设_期初经济 = 0        ;经济已 ÷100
+#DIM SAVEDATA 立绘设_期初兵力 = 0
+#DIM SAVEDATA 立绘设_上期国库 = 0        ;上期增减（期末现值 − 期初基准）
+#DIM SAVEDATA 立绘设_上期私金 = 0
+#DIM SAVEDATA 立绘设_上期经济 = 0
+#DIM SAVEDATA 立绘设_上期兵力 = 0
+#DIM SAVEDATA 立绘设_征税 = 0            ;最近一次征税
+#DIM SAVEDATA 立绘设_采过样 = 0          ;0=没采过（界面打「—」）
+#DIM SAVEDATA 立绘设_期初城数 = 0
+#DIM SAVEDATA 立绘设_领地净值 = 0        ;正=占领 负=沦陷
+#DIM SAVEDATA 立绘设_上期怀孕 = 0
+#DIM SAVEDATA 立绘设_自动档 = 0          ;@立绘_自动 的结果
+#DIM SAVEDATA 立绘设_自动沾满 = 0
+
+;-------------------------------------------------
+;【设定槽同步】设置项本来就是「设置」—— 不该跟着存档走，也不该因为读旧档、
+;  开新周目而变。所以上面那 15 个设置项写成 GLOBAL SAVEDATA（进 global.sav，
+;  同款用法见 帕秋莉立绘.ERH 的 立绘_cos衣装引继），并跟着 CONFIG 的 5 个设定槽
+;  一起存读：@CONFIG_SAVE_EXCEPT_SLG / @CONFIG_LOAD_EXCEPT_SLG 里各调一次
+;  @立绘设_设定存 / @立绘设_设定读（都在 立绘框架.ERB）。
+;  槽里 G_CONFIG:(番号):(0~999) 已被 CONFIG 占满，所以另开这一份 5×16。
+;  位序（两边必须一致）：0着装 1cos 2表情 3液体 4怀孕来源 5固定怀孕 6角色
+;    7cos购入 8动作图 9动作图行数 10动作图帧 11差档 12入口 13灵梦体型 14自检
+;  ★下面那批「运行时快照」不进设定槽：它们属于本周目（结转期/期初/上期/自动档…）。
+;  ★新增变量要重启游戏才认：热载只重读 ERB，不重建变量表（24 卷 §17.8）。
+;-------------------------------------------------
+#DIM GLOBAL SAVEDATA 立绘设_设定档, 5, 16
+
+;【小恶魔】cos 3 件：女仆 / 兔女郎 / 修女（0=不穿；购 bit0~2）
+#DIM GLOBAL SAVEDATA 立绘_小恶魔_cos = 0
+#DIM GLOBAL SAVEDATA 立绘_小恶魔_cos购 = 0
+#DIM GLOBAL SAVEDATA 立绘_小恶魔_cos引 = 0
+
+;【心】cos 1 件：圣诞（0=不穿；购 bit0）
+#DIM GLOBAL SAVEDATA 立绘_心_cos = 0
+#DIM GLOBAL SAVEDATA 立绘_心_cos购 = 0
+#DIM GLOBAL SAVEDATA 立绘_心_cos引 = 0

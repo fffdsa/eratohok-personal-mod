@@ -1,0 +1,108 @@
+﻿;-------------------------------------------------
+;「研究机构」菜单（从 SHOP_SLG42_外务省5 原样搬出，逻辑未改）
+;-------------------------------------------------
+@科技_研究机构菜单()
+#DIM 研究ポイント
+
+;研究担当者の担当可能判定
+IF CFLAG:RESEARCHER_UNION:所属 != CFLAG:MASTER:所属 || CFLAG:RESEARCHER_UNION:捕虏先 != 0
+	RESEARCHER_UNION = 0
+ENDIF
+
+
+CALL SINGLE_DRAWLINE
+IF RESEARCHER_UNION == 0
+	PRINTFORML 现在的负责人[无]
+	;TranslatedMark 现在の担当者[なし]
+ELSE
+	PRINTFORML 现在的负责人[%ANAME(RESEARCHER_UNION)%]
+	;TranslatedMark 现在の担当者[%ANAME(RESEARCHER_UNION)%]
+ENDIF
+研究ポイント = RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属)
+PRINTFORML 现在的研究点数[ {研究ポイント} ]
+;TranslatedMark 现在の研究ポイント[ {研究ポイント} ]
+CALL SINGLE_DRAWLINE
+
+LOCALS:0 = 变更负责人
+;TranslatedMark 担当者を变更する
+LOCALS:1 = 共享研究进度
+;TranslatedMark 研究を共有する
+LOCALS:2 = 煽动叛乱
+;TranslatedMark 反乱を工作する
+LOCALS:3 = 调查特殊势力
+;TranslatedMark 特殊势力を调查する
+LOCALS:4 = 调查特殊技术
+;TranslatedMark 特殊技术を调查する
+;「教育子女」は据点フェイズ「特殊→教育」(菜单63)へ剥离
+
+;从属国・永久同盟国がいないと「研究を共有する」は选择不可
+IF !IS_TREATY_UNI:(CFLAG:MASTER:所属)
+	LOCAL:101 = 1
+ELSE
+	LOCAL:101 = 0
+ENDIF
+
+;特殊势力が存在するとき
+LOCAL:103 = 1
+LOCAL:104 = 0
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF IS_SP_COUNTRY(LOCAL:0)
+		LOCAL:103 = 0
+		BREAK
+	ENDIF
+NEXT
+
+FOR LOCAL:0, 0, 10
+	IF LOCALS:(LOCAL:0) != ""
+		PRINTL
+		IF LOCAL:(LOCAL:0 + 100)
+			SETCOLOR カラー_选择不可
+			PRINTPLAINFORM {LOCAL:0, 2}[%LOCALS:(LOCAL:0), 18%]
+			RESETCOLOR
+		ELSE
+			PRINTBUTTON @"{LOCAL:0, 2}[%LOCALS:(LOCAL:0), 18%]", LOCAL:0
+		ENDIF
+	ENDIF
+NEXT
+PRINTL
+
+PRINTL
+PRINTBUTTON "99[取消]", 99
+;TranslatedMark 99[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 99
+	REDRAW 1
+	RETURN
+
+ELSEIF RESULT >= 0 && RESULT < 10 && !LOCAL:(RESULT + 100)
+	;担当者を变更する
+	IF RESULT == 0
+		CALL Colonial_Office_university_RESEARCHER
+	;研究を共有する
+	ELSEIF RESULT == 1
+		CALL Colonial_Office_university_BOOST
+	;反乱を工作する
+	ELSEIF RESULT == 2
+		CALL Colonial_Office_university_INDEPENDENCE_support
+	;特殊势力を调查する
+	ELSEIF RESULT == 3
+		CALL Colonial_Office_university_RESEARCH_SP_COUNTRY
+	;特殊技术を调查する
+	ELSEIF RESULT == 4
+		CALL Colonial_Office_university_RESEARCH_SP_TECH
+	ENDIF
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+RESTART
+
+;-------------------------------------------------
+;「担当者を变更する」
+;-------------------------------------------------

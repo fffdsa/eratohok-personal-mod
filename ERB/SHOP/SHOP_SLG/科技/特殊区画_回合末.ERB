@@ -1,0 +1,497 @@
+﻿;-------------------------------------------------
+;特殊区画・回合末结算（原样搬出）
+;-------------------------------------------------
+@Colonial_Office_GOODS_EXECUTED_TURN_END
+#DIM 连邦ナンバー
+#DIM 连邦构成国, MAX_COUNTRY
+#DIM 研究力加算基础
+#DIM 加工元
+#DIM 关系恶化フラグ, 9
+#DIM クエーサー起动フラグ
+#DIM マトリョーシカ起动フラグ
+
+クエーサー起动フラグ = 0
+マトリョーシカ起动フラグ = 0
+
+;连邦ナンバー・连邦构成国を検索
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			连邦ナンバー = LOCAL:0
+			BREAK
+		ENDIF
+	NEXT
+NEXT
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):0) = 1
+	ELSEIF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1 > 0
+		连邦构成国:(TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:0):1) = 1
+	ENDIF
+NEXT
+
+CAN_ACCEPT_UNION_BUFF:连邦ナンバー:0 = 0
+CAN_ACCEPT_UNION_BUFF:连邦ナンバー:1 = 0
+CAN_ACCEPT_UNION_BUFF:连邦ナンバー:2 = 0
+
+FOR LOCAL:0, 0, 999
+	;加工元士官が存在していない、もしくは、特殊状态が死亡でないとき、记念品を削除
+	;但し生命の素は纷失しない
+	FOR LOCAL:1, 0, 10
+;		GETCHARA NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)
+;		LOCAL:2 = RESULT
+;		IF LOCAL:2 == -1 && (TYPE_GOODS_EXECUTED:(LOCAL:0):(LOCAL:1):0 > 0 || TYPE_GOODS_EXECUTED:(LOCAL:0):(LOCAL:1):1 > 0)
+;			PRINTFORML 记念品[%NAME_AFTER_GOODS_EXECUTED:(LOCAL:0):(LOCAL:1)%]を纷失しました
+;			IS_GOODS_EXECUTED:(LOCAL:0) = 0
+;			NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0) = 0
+;			TYPE_GOODS_EXECUTED:(LOCAL:0):(LOCAL:1):0 = 0
+;			TYPE_GOODS_EXECUTED:(LOCAL:0):(LOCAL:1):1 = 0
+;			NAME_AFTER_GOODS_EXECUTED:(LOCAL:0):(LOCAL:1) = ""
+;
+;			HAVE_GOODS_EXECUTED:(LOCAL:1) = MAX(HAVE_GOODS_EXECUTED:(LOCAL:1) - 1, 0)
+;
+;			CONTINUE
+;		ENDIF
+
+		IF (TYPE_GOODS_EXECUTED:(LOCAL:0):(LOCAL:1):0 > 0 || TYPE_GOODS_EXECUTED:(LOCAL:0):(LOCAL:1):1 > 0) && CFLAG:(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)):特殊状态 != 特殊状态_死亡 && LOCAL:1 != 7
+			PRINTFORML 记念品[%NAME_AFTER_GOODS_EXECUTED:(LOCAL:0):(LOCAL:1)%]丢失
+			;TranslatedMark 记念品[%NAME_AFTER_GOODS_EXECUTED:(LOCAL:0):(LOCAL:1)%]を纷失しました
+			IS_GOODS_EXECUTED:(LOCAL:0) = 0
+			NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0) = 0
+			TYPE_GOODS_EXECUTED:(LOCAL:0):(LOCAL:1):0 = 0
+			TYPE_GOODS_EXECUTED:(LOCAL:0):(LOCAL:1):1 = 0
+			NAME_AFTER_GOODS_EXECUTED:(LOCAL:0):(LOCAL:1) = ""
+
+			HAVE_GOODS_EXECUTED:(LOCAL:1) = MAX(HAVE_GOODS_EXECUTED:(LOCAL:1) - 1, 0)
+
+		ENDIF
+	NEXT
+	IF TYPE_GOODS_EXECUTED:(LOCAL:0):1:0 == 2
+		加工元 = NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)
+		CAN_ACCEPT_UNION_BUFF:连邦ナンバー:1 = 1
+		关系恶化フラグ:1 = 1
+		;(画像パッチ)
+		CALL 画像表示((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 2, 5)
+		PRINTFORML 在街道的中央，全裸的%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%被高高挂起、其肢体暴露在众目睽睽之下…
+		;TranslatedMark 街の中央広场に全裸で高々と掲げられた%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%は、その肢体を众目に晒している…
+		CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 苦痛快乐, 紧缚, 被虐, 露出, 露出")
+		;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 苦痛快乐, 紧缚, マゾ, 露出, 露出"
+		CALL CHARA_ADD_COLLAPSE((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 500)
+		CALL TALENT_CHECK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))
+		PRINTFORML
+		PRINTFORML
+
+	ELSEIF TYPE_GOODS_EXECUTED:(LOCAL:0):1:1 == 2
+		加工元 = NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)
+		CAN_ACCEPT_UNION_BUFF:连邦ナンバー:1 = 1
+		关系恶化フラグ:1 = 1
+		;(画像パッチ)
+		CALL 画像表示((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 2, 5)
+		PRINTFORML 在街道的中央，一丝不挂的%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%被高高挂起、幼小的肢体暴露在众目睽睽之下……
+		;TranslatedMark 街の中央広场に生まれたままの姿で高々と掲げられた%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%は、その幼い肢体を众目に晒している…
+		CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 苦痛快乐, 紧缚, 被虐, 苦痛快乐, 紧缚, 被虐, 露出, 露出")
+		;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 苦痛快乐, 紧缚, マゾ, 苦痛快乐, 紧缚, マゾ, 露出, 露出"
+		CALL CHARA_ADD_COLLAPSE((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 1000)
+		CALL TALENT_CHECK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))
+		PRINTFORML
+		PRINTFORML
+
+	ELSEIF TYPE_GOODS_EXECUTED:(LOCAL:0):2:0 == 2
+		加工元 = NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)
+		CAN_ACCEPT_UNION_BUFF:连邦ナンバー:2 = 1
+		关系恶化フラグ:2 = 1
+		;(画像パッチ)
+		CALL 画像表示((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 2, 5)
+		PRINTFORML 全身被束缚的%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%、作为生产下一代士兵的苗床被士兵们不断灌注精子…
+		;TranslatedMark 全身を拘束された%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%は、次世代の兵士を作るための苗床として兵士たちに精を注がれている…
+		CALL FUCK_GANGBANG(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), GET_SPERM_ID("兵士"), "兵士的阴茎", "兵士")
+		;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+		CALL FUCK_GANGBANG(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), GET_SPERM_ID("兵士"), "兵士的阴茎", "兵士")
+		;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+		CALL Colonial_Office_GOODS_EXECUTED_TURN_END_PREGNANT(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), CFLAG:MASTER:所属)
+		CALL CHARA_ADD_COLLAPSE((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 500)
+		CALL TALENT_CHECK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))
+		PRINTFORML
+		PRINTFORML
+
+	ELSEIF TYPE_GOODS_EXECUTED:(LOCAL:0):2:1 == 2
+		加工元 = NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)
+		关系恶化フラグ:2 = 1
+		;(画像パッチ)
+		CALL 画像表示((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 2, 5)
+		CAN_ACCEPT_UNION_BUFF:连邦ナンバー:0 = 1
+		PRINTFORML 全身被束缚的%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%、作为士兵们不满的发泄口被蹂躏着尚未成熟的身体…
+		;TranslatedMark 全身を拘束された%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%は、兵士达の不满のはけ口として未熟な身体を蹂躙されている…
+		CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士的阴茎", "兵士", "", "轮奸")
+		;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士のペニス", "兵士", "", "轮奸"
+		CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士的阴茎", "兵士", "", "轮奸")
+		;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, マゾ, キス, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, マゾ", "キス丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士のペニス", "兵士", "", "轮奸"
+		CALL CHARA_ADD_COLLAPSE((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 1000)
+		CALL TALENT_CHECK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))
+		PRINTFORML
+		PRINTFORML
+
+	ELSEIF TYPE_GOODS_EXECUTED:(LOCAL:0):3:0 == 2
+		加工元 = NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)
+		CAN_ACCEPT_UNION_BUFF:连邦ナンバー:0 = 1
+		关系恶化フラグ:3 = 1
+		;(画像パッチ)
+		CALL 画像表示((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 2, 5)
+		IF IS_MALE(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))
+			IF TALENT:(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)):性别 == 4 || TALENT:(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)):性别 == 5
+				SELECTCASE RAND:2
+					CASE 0
+						PRINTFORML %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%被女官当成了娱乐的玩具…
+						;TranslatedMark %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%は、女官达のおもちゃとして游ばれている…
+						CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 性技, 精爱, 性交, 射精, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出", "童贞丧失, Ａ处女丧失, 接吻丧失, CFLAG减少, 性癖取得", 0, "女官", "女官的穿戴式阴茎", "女官", "轮奸")
+						;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 性技, 精爱, 性交, 射精, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出", "童贞丧失, Ａ处女丧失, キス丧失, CFLAG减少, 性癖取得", 0, "女官", "女官のペニスバンド", "女官", "轮奸"
+					CASE 1
+						PRINTFORML %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%用全身给士兵们进行了慰安侍奉…
+						;TranslatedMark %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%は、兵士达の慰安のために全身を使って奉仕させられた…
+						CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "ＢＬ")
+						CALL FUCK_GANGBANG(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), GET_SPERM_ID("兵士"), "兵士的阴茎", "兵士")
+						;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+				ENDSELECT
+			ELSE
+				PRINTFORML %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%被女官当成了娱乐的玩具…
+				;TranslatedMark %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%は、女官达のおもちゃとして游ばれている…
+				CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 性技, 精爱, 性交, 射精, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出", "童贞丧失, Ａ处女丧失, 接吻丧失, CFLAG减少, 性癖取得", 0, "女官", "女官的穿戴式阴茎", "女官", "轮奸")
+				;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 性技, 精爱, 性交, 射精, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出", "童贞丧失, Ａ处女丧失, キス丧失, CFLAG减少, 性癖取得", 0, "女官", "女官のペニスバンド", "女官", "轮奸"
+			ENDIF
+		ELSE
+			PRINTFORML %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%用全身给士兵们进行了慰安侍奉…
+			;TranslatedMark %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%は、兵士达の慰安のために全身を使って奉仕させられた…
+			CALL FUCK_GANGBANG(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), GET_SPERM_ID("兵士"), "兵士的阴茎", "兵士")
+			;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), GET_SPERM_ID("兵士"), "兵士のペニス", "兵士"
+		ENDIF
+		CALL CHARA_ADD_COLLAPSE((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 500)
+		CALL TALENT_CHECK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))
+		PRINTFORML
+		PRINTFORML
+
+	ELSEIF TYPE_GOODS_EXECUTED:(LOCAL:0):3:1 == 2
+		加工元 = NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)
+		CAN_ACCEPT_UNION_BUFF:连邦ナンバー:0 = 1
+		关系恶化フラグ:3 = 1
+		;(画像パッチ)
+		CALL 画像表示((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 2, 5)
+		IF IS_MALE(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))
+			SELECTCASE RAND:2
+				CASE 0
+					PRINTFORML %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%作为女官们的玩具，被玩弄着小小的身体…
+					;TranslatedMark %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%は、女官达のおもちゃとして小さな身体をいじり回されている…
+					CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 性技, 精爱, 性交, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 苦痛快乐, 紧缚, 被虐, 被虐, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出, Ａ扩张", "童贞丧失, Ａ处女丧失, 接吻丧失, CFLAG减少, 性癖取得", 0, "女官", "女官的穿戴式阴茎", "女官", "轮奸")
+					;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 性技, 精爱, 性交, Ｃ, Ｂ, Ｍ, Ａ, 苦痛快乐, 苦痛快乐, 紧缚, マゾ, マゾ, 轮奸, 口淫, Ａ性交, Ｖ插入, 露出, Ａ扩张", "童贞丧失, Ａ处女丧失, キス丧失, CFLAG减少, 性癖取得", 0, "女官", "女官のペニスバンド", "女官", "轮奸"
+				CASE 1
+					PRINTFORML %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%用小小的身体给士兵们进行了慰安侍奉…
+					;TranslatedMark %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%は、兵士达の慰安のためにその小さな身体を使って奉仕させられた…
+					CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 性技, Ｃ, Ａ, Ｂ, Ｍ, Ｕ, Ａ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ插入, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 童贞丧失, Ａ处女丧失, CFLAG减少, 性癖取得, 肠内射精, 口内射精", GET_SPERM_ID("领民"), "兵士的阴茎", "兵士", "女兵士", "处刑")
+			ENDSELECT
+		ELSE
+			PRINTFORML %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%用小小的身体给士兵们进行了慰安侍奉…
+			;TranslatedMark %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%は、兵士达の慰安のためにその小さな身体を使って奉仕させられた…
+			CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｕ, Ｖ扩张, Ａ扩张, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 露出, 排泄, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交, ＢＬ, 排泄, 苦痛快乐, 紧缚, 被虐", "接吻丧失, 处女丧失, Ａ处女丧失,  CFLAG减少, 性癖取得, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士的阴茎", "兵士", "", "处刑")
+		ENDIF
+		CALL CHARA_ADD_COLLAPSE((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 1000)
+		CALL TALENT_CHECK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))
+		PRINTFORML
+		PRINTFORML
+
+	ELSEIF TYPE_GOODS_EXECUTED:(LOCAL:0):4:0 == 2
+		加工元 = NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)
+		RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:2 += 1
+		关系恶化フラグ:4 = 1
+		;(画像パッチ)
+		CALL 画像表示((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 2, 5)
+		MONEY:(CFLAG:MASTER:所属) += 200
+		FOR LOCAL:1, 0, MAX_COUNTRY
+			IF 连邦构成国:(LOCAL:1) == 1 && LOCAL:1 != CFLAG:MASTER:所属
+				MONEY:(LOCAL:1) += 200
+			ENDIF
+		NEXT
+		PRINTFORML %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%不断射出白浊液体，用自身进行着发电…
+		;TranslatedMark %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%は、白浊を吹き出しながら自家发电を续けている…
+		CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 精爱, 射精, Ｃ, Ｃ, 自慰, 自慰, 射精, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+		;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 精爱, 射精, Ｃ, Ｃ, 自慰, 自慰, 射精, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+		CALL CHARA_ADD_COLLAPSE((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 500)
+		CALL TALENT_CHECK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))
+		PRINTFORML
+
+		;ミッション达成
+		IF ACHIEVEMENT_MISSION:13 == 1
+			ACHIEVEMENT_MISSION:13 = 2
+			SETCOLOR カラー_注意
+			PRINTL 任务完成!
+			;TranslatedMark ミッション达成!
+			RESETCOLOR
+			WAIT
+		ENDIF
+
+		PRINTFORML
+
+	ELSEIF TYPE_GOODS_EXECUTED:(LOCAL:0):4:1 == 2
+		加工元 = NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)
+		关系恶化フラグ:4 = 1
+		;(画像パッチ)
+		CALL 画像表示((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 2, 5)
+		MONEY:(CFLAG:MASTER:所属) += 50
+		FOR LOCAL:1, 0, MAX_COUNTRY
+			IF 连邦构成国:(LOCAL:1) == 1 && LOCAL:1 != CFLAG:MASTER:所属
+				MONEY:(LOCAL:1) += 50
+			ENDIF
+		NEXT
+		PRINTFORML %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%抚摸着尚未成熟的阴茎，小小的身体不停抽搐…
+		;TranslatedMark %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%は、小さな身体を飞び跳ねさせながら未熟なペニスを扱き立てている…
+		CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 精爱, 被虐, Ｃ, Ｃ, 自慰, 自慰, 苦痛快乐, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+		;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 精爱, マゾ, Ｃ, Ｃ, 自慰, 自慰, 苦痛快乐, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+		CALL CHARA_ADD_COLLAPSE((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 1000)
+		CALL TALENT_CHECK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))
+		PRINTFORML
+
+		;ミッション达成
+		IF ACHIEVEMENT_MISSION:13 == 1
+			ACHIEVEMENT_MISSION:13 = 2
+			SETCOLOR カラー_注意
+			PRINTL 任务完成!
+			;TranslatedMark ミッション达成!
+			RESETCOLOR
+			WAIT
+		ENDIF
+
+		PRINTFORML
+
+	ELSEIF TYPE_GOODS_EXECUTED:(LOCAL:0):5:0 == 2
+		加工元 = NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)
+		研究力加算基础 += 2
+		;(画像パッチ)
+		CALL 画像表示((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 1, 7)
+		PRINTFORML %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%作为触手房间副管理员工作着……
+		;TranslatedMark %ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%は、触手部屋副管理人として动いている…
+		PRINTFORML
+		PRINTFORML
+
+	ELSEIF TYPE_GOODS_EXECUTED:(LOCAL:0):5:1 == 2
+		加工元 = NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)
+		研究力加算基础 += 1
+		;(画像パッチ)
+		CALL 画像表示((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 1, 7)
+		PRINTFORML まだ幼い%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%作为触手房间副管理员拼命工作着…
+		;TranslatedMark まだ幼い%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%は、触手部屋副管理人として一生悬命动いている…
+		PRINTFORML
+		PRINTFORML
+
+	ELSEIF TYPE_GOODS_EXECUTED:(LOCAL:0):6:0 == 2
+		加工元 = NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)
+		关系恶化フラグ:5 = 1
+		;(画像パッチ)
+		CALL 画像表示((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 2, 5)
+		RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:3 += 1
+		PRINTFORML 触手们为了榨干%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%、将身体的每个角落都侵犯了…
+		;TranslatedMark 触手达は%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%から何もかもを绞り取ろうと、その身体を犯し尽くした…
+		CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 性技, 精爱, 性交, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, 苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "", "轮奸")
+		;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 性技, 精爱, 性交, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, キス丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "", "轮奸"
+		CALL CHARA_ADD_COLLAPSE((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 500)
+		CALL TALENT_CHECK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))
+		PRINTFORML
+
+		;ミッション达成
+		IF ACHIEVEMENT_MISSION:15 == 1
+			ACHIEVEMENT_MISSION:15 = 2
+			SETCOLOR カラー_注意
+			PRINTL 任务完成!
+			;TranslatedMark ミッション达成!
+			RESETCOLOR
+			WAIT
+		ENDIF
+
+		PRINTFORML
+
+	ELSEIF TYPE_GOODS_EXECUTED:(LOCAL:0):6:1 == 2
+		加工元 = NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)
+		关系恶化フラグ:5 = 1
+		;(画像パッチ)
+		CALL 画像表示((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 2, 5)
+		RESEARCH_UNIVERSITY_SP_POINT:连邦ナンバー:3 += 1
+		PRINTFORML 触手们为了榨干%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%、将小小的身体的每个角落都侵犯了…
+		;TranslatedMark 触手达は%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%から何もかもを绞り取ろうと、その未熟な身体を犯し尽くした…
+		CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 精爱, 性交, Ｖ扩张, Ａ扩张, 苦痛快乐, 被虐, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, 苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "", "轮奸")
+		;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 精爱, 性交, Ｖ扩张, Ａ扩张, 苦痛快乐, マゾ, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, キス丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "", "轮奸"
+		CALL CHARA_ADD_COLLAPSE((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 1000)
+		CALL TALENT_CHECK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))
+		PRINTFORML
+
+		;ミッション达成
+		IF ACHIEVEMENT_MISSION:15 == 1
+			ACHIEVEMENT_MISSION:15 = 2
+			SETCOLOR カラー_注意
+			PRINTL 任务完成!
+			;TranslatedMark ミッション达成!
+			RESETCOLOR
+			WAIT
+		ENDIF
+
+		PRINTFORML
+
+	ELSEIF TYPE_GOODS_EXECUTED:(LOCAL:0):1:1 == 3 || TYPE_GOODS_EXECUTED:(LOCAL:0):2:1 == 3 || TYPE_GOODS_EXECUTED:(LOCAL:0):3:1 == 3 || TYPE_GOODS_EXECUTED:(LOCAL:0):4:1 == 3 || TYPE_GOODS_EXECUTED:(LOCAL:0):5:1 == 3 || TYPE_GOODS_EXECUTED:(LOCAL:0):6:1 == 3
+		加工元 = NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)
+		关系恶化フラグ:6 = 1
+		;(画像パッチ)
+		CALL 画像表示((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 2, 5)
+		IF IS_MALE(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))
+			PRINTFORML 在压倒性的触手块中，%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%身上的每一个洞：没有射精过的阴茎，直肠等都被插入了「生命之素」
+			;TranslatedMark 压倒的な触手の块の中で、%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%はあらゆる穴を、射精したことないペニスを、体液を、直肠に插入された「生命の素」を
+			PRINTFORML 等待着触手的享用…
+			;TranslatedMark その全てを触手に差し出した…
+			CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 精爱, 性交, Ａ扩张, 苦痛快乐, 被虐, Ｃ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, 触手, Ａ性交", "童贞丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "触手飞机杯", "生物零件化")
+			;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 精爱, 性交, Ａ扩张, 苦痛快乐, マゾ, Ｃ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, 触手, Ａ性交", "童贞丧失, Ａ处女丧失, 膣内射精, キス丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "オナホ触手", "生体ユニット化"
+			CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 精爱, 性交, Ａ扩张, 苦痛快乐, 被虐, Ｃ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, 触手, Ａ性交", "童贞丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "触手飞机杯", "生物零件化")
+			;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 精爱, 性交, Ａ扩张, 苦痛快乐, マゾ, Ｃ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, 触手, Ａ性交", "童贞丧失, Ａ处女丧失, 膣内射精, キス丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "オナホ触手", "生体ユニット化"
+		ELSEIF HAS_PENIS(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))
+			PRINTFORML 在压倒性的触手块中，%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%身上的每一个洞：没有射精过的阴茎，没有经历过月经的子宫等都被插入了「生命之素」
+			;TranslatedMark 压倒的な触手の块の中で、%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%はあらゆる穴を、射精したことないペニスを、体液を、生理も未经验の子宫に插入された「生命の素」を
+			PRINTFORML 等待着触手的享用…
+			;TranslatedMark その全てを触手に差し出した…
+			CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 精爱, 性交, Ｖ扩张, Ａ扩张, 苦痛快乐, 被虐, Ｃ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, 触手, Ａ性交", "童贞丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "飞机杯触手", "生物零件化")
+			;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 精爱, 性交, Ｖ扩张, Ａ扩张, 苦痛快乐, マゾ, Ｃ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, 触手, Ａ性交", "童贞丧失, Ａ处女丧失, 膣内射精, キス丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "オナホ触手", "生体ユニット化"
+			CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 精爱, 性交, Ｖ扩张, Ａ扩张, 苦痛快乐, 被虐, Ｃ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, 触手, Ａ性交", "童贞丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "飞机杯触手", "生物零件化")
+			;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 精爱, 性交, Ｖ扩张, Ａ扩张, 苦痛快乐, マゾ, Ｃ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, 触手, Ａ性交", "童贞丧失, Ａ处女丧失, 膣内射精, キス丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "オナホ触手", "生体ユニット化"
+		ELSE
+			PRINTFORML 在压倒性的触手块中，%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%身上的每一个洞：没有经历过月经的子宫等都被插入了「生命之素」
+			;TranslatedMark 压倒的な触手の块の中で、%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%はあらゆる穴を、体液を、生理も未经验の子宫に插入された「生命の素」を
+			PRINTFORML 等待着触手的享用…
+			;TranslatedMark その全てを触手に差し出した…
+			CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 精爱, 性交, Ｖ扩张, Ａ扩张, 苦痛快乐, 被虐, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "", "生物零件化")
+			;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 精爱, 性交, Ｖ扩张, Ａ扩张, 苦痛快乐, マゾ, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, キス丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "", "生体ユニット化"
+			CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 精爱, 性交, Ｖ扩张, Ａ扩张, 苦痛快乐, 被虐, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, 被虐, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "", "生物零件化")
+			;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 精爱, 性交, Ｖ扩张, Ａ扩张, 苦痛快乐, マゾ, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, Ｕ, 苦痛快乐, 紧缚, マゾ, 轮奸, 口淫, 触手, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, キス丧失, 肠内射精, 口内射精, CFLAG减少, 性癖取得", GET_SPERM_ID("触手"), "触手", "触手", "", "生体ユニット化"
+		ENDIF
+		クエーサー起动フラグ = 1
+		CALL CHARA_ADD_COLLAPSE((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 1500)
+		CALL TALENT_CHECK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))
+		PRINTFORML
+		PRINTFORML
+	ELSEIF TYPE_GOODS_EXECUTED:(LOCAL:0):1:1 == 4 || TYPE_GOODS_EXECUTED:(LOCAL:0):2:1 == 4 || TYPE_GOODS_EXECUTED:(LOCAL:0):3:1 == 4 || TYPE_GOODS_EXECUTED:(LOCAL:0):4:1 == 4 || TYPE_GOODS_EXECUTED:(LOCAL:0):5:1 == 4 || TYPE_GOODS_EXECUTED:(LOCAL:0):6:1 == 4
+		加工元 = NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)
+		关系恶化フラグ:7 = 1
+		;(画像パッチ)
+		CALL 画像表示((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 2, 5)
+		PRINTFORML 被编入演算装置的%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%的身体中嵌入了胎儿，被绝顶之光烧灼着神经…
+		;TranslatedMark 演算装置に组み込まれた%ANAME(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))%は、体内に埋め込まれた胎儿ごと、绝顶の光になだらかな身体を烧かれている…
+		CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 苦痛快乐, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 排泄, 苦痛快乐, 被虐, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+		;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 苦痛快乐, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 排泄, 苦痛快乐, マゾ, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+		CALL FUCK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 苦痛快乐, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 排泄, 苦痛快乐, 被虐, 苦痛快乐, 被虐", "CFLAG减少, 性癖取得")
+		;TranslatedMark NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0), "欲望, 苦痛快乐, Ｃ, Ｃ, Ｖ, Ｖ, Ｂ, Ｂ, Ａ, Ａ, Ｍ, Ｍ, Ｕ, Ｕ, 排泄, 苦痛快乐, マゾ, 苦痛快乐, マゾ", "CFLAG减少, 性癖取得"
+		CALL CHARA_ADD_COLLAPSE((NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0)), 1000)
+		マトリョーシカ起动フラグ = 1
+		CALL TALENT_CHECK(NAME_BEFORE_GOODS_EXECUTED:(LOCAL:0))
+		PRINTFORML
+
+		;ミッション达成
+		IF ACHIEVEMENT_MISSION:19 == 1
+			ACHIEVEMENT_MISSION:19 = 2
+			SETCOLOR カラー_注意
+			PRINTL 任务完成!
+			;TranslatedMark ミッション达成!
+			RESETCOLOR
+			WAIT
+		ENDIF
+
+		PRINTFORML
+	ENDIF
+NEXT
+
+研究力加算基础 /= 2
+RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) += 研究力加算基础
+
+;连邦构成国以外の国の态度が、关系恶化フラグの个数分恶化,关系恶化フラグ:6・关系恶化フラグ:7のときは大幅恶化
+FOR LOCAL:0, 0, 7
+	IF 关系恶化フラグ:(LOCAL:0) == 1
+		FOR LOCAL:1, 0, MAX_COUNTRY
+			SIF 连邦构成国:(LOCAL:1) == 1 || LOCAL:1 == CFLAG:MASTER:所属 || !IS_COUNTRY(LOCAL:1)
+				CONTINUE
+			IF 关系恶化フラグ:6 == 1 || 关系恶化フラグ:7 == 1
+				CALL CHANGE_RELATION_C_TO_C(LOCAL:1, CFLAG:MASTER:所属, -100, 150)
+				CALL SET_FAVOR(LOCAL:1, CFLAG:MASTER:所属, -1666)
+			ELSE
+				CALL CHANGE_RELATION_C_TO_C(LOCAL:1, CFLAG:MASTER:所属, -10, 15)
+				CALL SET_FAVOR(LOCAL:1, CFLAG:MASTER:所属, -166)
+			ENDIF
+		NEXT
+	ENDIF
+NEXT
+
+IF クエーサー起动フラグ == 1
+	PRINTL
+	PRINTL
+	CALL Colonial_Office_GOODS_EXECUTED_08_TURN_END(连邦ナンバー)
+ENDIF
+IF マトリョーシカ起动フラグ == 1
+	PRINTL
+	PRINTL
+	CALL Colonial_Office_GOODS_EXECUTED_09_TURN_END(连邦ナンバー)
+ENDIF
+
+;-------------------------------------------------
+;战略フェイズ终了时の「肉便器」兵数增加处理
+;-------------------------------------------------
+@Colonial_Office_GOODS_EXECUTED_TURN_END_PREGNANT(ARG:0, 设置势力)
+#DIM 设置势力
+#DIM 兵数
+#DIM 增加量
+#DIM 出产数
+
+兵数 = GET_SUM_SOLDIER(设置势力)
+IF CHECK_BUILDING_FUNCTION_SELECT(-1,设置势力,建造物_公众便所) > 0
+	增加量 = 兵数 / 200
+ELSE
+	增加量 = 兵数 / 1000
+ENDIF
+增加量 = MAX(增加量, 10)
+
+SIF GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_良质母胎)
+	增加量 = 增加量 * 2
+
+出产数 = 增加量
+
+COUNTRY_SOLDIER:(设置势力) += 增加量
+EXP:(ARG:0):妊娠经验 += 增加量
+EXP:(ARG:0):出产经验值 += SQRT(增加量)
+EXP:(ARG:0):出产经验 += 增加量
+CALL TIGHTNESS_DECREASE_V((ARG:0), 增加量)
+EXP:(ARG:0):Ｖ扩张经验 += 增加量
+
+增加量 = RAND(增加量, 增加量 * 6)
+
+EXP:(ARG:0):Ｖ感经验值 += ABL:(ARG:0):Ｖ感 * 5 * 增加量 + RAND:2 * 增加量
+EXP:(ARG:0):性交经验值 += ABL:(ARG:0):性交 * 2 * 增加量
+EXP:(ARG:0):精爱经验值 += ABL:(ARG:0):精爱 * 5 * 增加量
+EXP:(ARG:0):轮奸经验 += 增加量
+EXP:(ARG:0):Ｖ性交经验 += 增加量
+SEXUAL_PREFERENCE_EXP:(ARG:0):性的嗜好_性交されたい += 增加量
+EXP:(ARG:0):绝顶经验 += ABL:(ARG:0):Ｖ感 * 增加量 * (60 + RAND:81) / 100
+CALL VIRGIN_COMMON(ARG:0, "兵士", "轮奸")
+EXP:(ARG:0):膣内射精经验 += 增加量
+
+FOR LOCAL:1, 0, MIN(增加量, 100)
+	CALL RECORD_CREAMPIE(ARG:0, GET_SPERM_ID("兵士"), CUM_AMOUNT_CORRECTION(GET_SPERM_ID("兵士"), ARG:0, 射精部位_膣内, 3), 射精部位_膣内)
+NEXT
+
+CALL TRAIN_AUTO_ABLUP(ARG:0, 0)
+CALL CHECK_SEXUAL_PREFERENCE(ARG:0)
+CALL TALENT_CHECK(ARG:0)
+
+SETCOLOR カラー_注意
+PRINTFORML %ANAME(ARG:0)%产出了士兵[{增加量}人]
+;TranslatedMark %ANAME(ARG:0)%は、兵士を[{出产数}人]出产しました
+RESETCOLOR
+
+;ミッション达成
+IF ACHIEVEMENT_MISSION:14 == 1 && 出产数 >= 1000
+	ACHIEVEMENT_MISSION:14 = 2
+	SETCOLOR カラー_注意
+	PRINTL 任务完成!
+	;TranslatedMark ミッション达成!
+	RESETCOLOR
+	WAIT
+ENDIF

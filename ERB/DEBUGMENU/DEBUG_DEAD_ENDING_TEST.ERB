@@ -1,0 +1,43 @@
+﻿;================================================
+;处刑结局测试（恋恋 K64）
+;入口：DEBUG 菜单 → 数据操作 → 5[杂项测试] → 31
+;把 64 号恋恋的好感度设为 5000 且为全角色最高，然后直接走 DEAD_END 结局链
+;================================================
+@DEBUG_DEAD_ENDING_TEST
+#DIM 恋恋
+#DIM 扫描
+
+恋恋 = -1
+FOR 扫描, 0, CHARANUM
+	SIF NO:(扫描) == 64
+		恋恋 = 扫描
+NEXT
+IF 恋恋 < 0
+	PRINTL 未找到恋恋(64号)，从 CSV 加入
+	CALL ADD_CHARA_FROM_CSV(64)
+	恋恋 = CHARANUM - 1
+ENDIF
+
+CFLAG:恋恋:特殊状态 = 0
+CFLAG:恋恋:好感度 = 5000
+FOR 扫描, 0, CHARANUM
+	SIF 扫描 != 恋恋 && CFLAG:扫描:好感度 >= 5000
+		CFLAG:扫描:好感度 = 4999
+NEXT
+
+PRINTFORML 已把%ANAME(恋恋)%(编号{NO:(恋恋)})设为好感度5000且全角色最高
+CALL ASK_YN("触发处刑结局", "取消")
+IF RESULT != 0
+	RETURN
+ENDIF
+
+FLAG:强制エンドフラグ = 1
+CALL DEAD_END
+
+SETCOLOR カラー_注意
+PRINTFORMW 我们可以利用当前的数据来创建「周回用存档」
+RESETCOLOR
+FLAG:クリア直后フラグ = 1
+CALL SAVE_GAME
+BEGIN TITLE
+RETURN

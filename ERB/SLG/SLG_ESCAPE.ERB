@@ -1,0 +1,1256 @@
+﻿;势力が灭亡した场合や捕缚された场合の处理
+
+;-------------------------------------------------
+;ARG:1势力がARG:0势力を灭亡させた时の败将の处理
+;-------------------------------------------------
+@LOSERS_ACTION(灭亡势力, 灭ぼした势力)
+#DIM 灭亡势力
+#DIM 灭ぼした势力
+#DIM 灭亡君主
+#DIM 灭ぼした君主
+
+灭亡君主 = GET_COUNTRY_BOSS(灭亡势力)
+灭ぼした君主 = GET_COUNTRY_BOSS(灭ぼした势力)
+
+;プレイヤー势力が特殊势力に灭ぼされた场合は特殊イベント
+IF 灭亡势力 == CFLAG:MASTER:所属 && IS_SP_COUNTRY(灭ぼした势力)
+	TRYCCALLFORM MASTER_CAPTURED_%SP_COUNTRY_NAME_ENG:SP_COUNTRY_TO_CONST(灭ぼした势力)%(灭ぼした势力)
+		;プレイヤー势力の所属キャラ、ないしプレイヤー势力の捕虏は全て无所属となり、特殊势力に囚われる
+		FOR LOCAL, 0, CHARANUM
+			IF CFLAG:LOCAL:所属 == 灭亡势力 || CFLAG:LOCAL:捕虏先 == 灭亡势力
+				CALL CHANGE_COUNTRY(LOCAL, 0, 1)
+				CALL CAPTURE(LOCAL, 灭ぼした势力)
+			ENDIF
+		NEXT
+		RETURN 1
+	CATCH
+	ENDCATCH
+ENDIF
+
+;主人公势力の手で灭亡させた场合
+IF 灭ぼした势力 == CFLAG:MASTER:所属
+	WAIT
+	PRINTL
+	PRINTW ………………
+	PRINTW ……
+	PRINTL
+ENDIF
+
+FOR LOCAL, 0, CHARANUM
+	SIF LOCAL == MASTER
+		CONTINUE
+	SIF CFLAG:LOCAL:所属 != 灭亡势力
+		CONTINUE
+	SIF !CFLAG:LOCAL:捕虏先
+		CONTINUE
+	SIF CFLAG:LOCAL:捕虏先 == CFLAG:MASTER:所属
+		CONTINUE
+	;特殊势力の捕虏にはなにもしない(调教堕ち)
+	SIF IS_SP_COUNTRY(CFLAG:LOCAL:捕虏先)
+		CONTINUE
+	;灭亡した势力自身の捕虏は、TREAT_PRISONERで判断(捕まったキャラとして考える)
+	;现状ではプレイヤー自ら投狱していた场合
+	IF CFLAG:LOCAL:捕虏先 == 灭亡势力
+		CALL TREAT_PRISONER(LOCAL, 灭亡势力, 灭ぼした势力)
+	;他のCPU势力の捕虏になっていたら登用判定を行う。失败したら解放・放浪
+	ELSEIF JUDGE_ASSIGN(LOCAL, CFLAG:(LOCAL:0):所属, CFLAG:(LOCAL:0):捕虏先) == 1
+		CALL COLOR_PRINTL(@"身为俘虏的%ANAME(LOCAL)%、被%ANAME(GET_COUNTRY_BOSS(CFLAG:(LOCAL:0):捕虏先))%登用了", カラー_注意)
+		;TranslatedMark @"囚われていた%ANAME(LOCAL)%は、%ANAME(GET_COUNTRY_BOSS(CFLAG:(LOCAL:0):捕虏先))%に登用された", カラー_注意
+		CALL CHANGE_COUNTRY(LOCAL, CFLAG:LOCAL:捕虏先, 1)
+	ELSE
+		CALL COLOR_PRINTL(@"被%ANAME(GET_COUNTRY_BOSS(CFLAG:(LOCAL:0):捕虏先))%释放的俘虏%ANAME(LOCAL)%、在外流浪", カラー_注意)
+		;TranslatedMark @"%ANAME(GET_COUNTRY_BOSS(CFLAG:(LOCAL:0):捕虏先))%に囚われていた%ANAME(LOCAL)%は解放され、放浪した", カラー_注意
+		CALL CHANGE_COUNTRY(LOCAL:0, 0, 1)
+	ENDIF
+NEXT
+
+;●まず君主について处理する(主人公を含む)
+;逃走判定
+PRINTFORML ----------君主的逃亡----------
+;TranslatedMark ----------君主の逃亡----------
+CALL JUDGE_ESCAPE(灭亡君主, 灭亡势力, 灭ぼした势力)
+
+;逃走失败
+IF RESULT == 1
+	CALL TREAT_PRISONER(灭亡君主, 灭亡势力, 灭ぼした势力)
+ENDIF
+
+
+PRINTFORML ----------士官的逃亡----------
+;TranslatedMark ----------士官の逃亡----------
+;その他士官(主人公は最后)
+FOR LOCAL:0, 0, CHARANUM
+	SIF CFLAG:LOCAL:所属 != 灭亡势力 || CFLAG:LOCAL:捕虏先 || LOCAL == 灭亡君主 || LOCAL == MASTER
+		CONTINUE
+	CALL JUDGE_ESCAPE(LOCAL, 灭亡势力, 灭ぼした势力)
+	SIF RESULT == 1
+		CALL TREAT_PRISONER(LOCAL, 灭亡势力, 灭ぼした势力)
+NEXT
+
+;灭亡した势力の捕虏の处理
+;灭ぼした侧の士官が先
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):捕虏先 == 灭亡势力 && CFLAG:LOCAL:所属 == 灭ぼした势力
+		CALL CAPTURE(LOCAL:0, 0)
+		CALL COLOR_PRINTL(@"被%ANAME(灭亡君主)%势力俘虏的%ANAME(LOCAL:0)%、复归了原来的势力", カラー_注意)
+		;TranslatedMark @"%ANAME(灭亡君主)%势力に囚えられていた%ANAME(LOCAL:0)%は、元の势力に复归した", カラー_注意
+	ENDIF
+NEXT
+;第三势力の士官なら、灭ぼした侧が扱いを决定
+FOR LOCAL:0, 0, CHARANUM
+	SIF CFLAG:(LOCAL:0):捕虏先 == 灭亡势力
+		CALL TREAT_PRISONER(LOCAL, 灭亡势力, 灭ぼした势力)
+NEXT
+
+;主人公が士官の场合はラストになる
+IF CFLAG:MASTER:所属 == 灭亡势力 && MASTER != 灭亡君主
+	IF CFLAG:MASTER:捕虏先
+		CALL CHANGE_COUNTRY(MASTER, 0)
+	ELSE
+		CALL JUDGE_ESCAPE(MASTER, 灭亡势力, 灭ぼした势力)
+		SIF RESULT == 1
+			CALL TREAT_PRISONER(MASTER, 灭亡势力, 灭ぼした势力)
+	ENDIF
+ENDIF
+
+;これでもなお所属が灭亡势力のままなら、一气に无所属にする
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):所属 == 灭亡势力
+		CFLAG:(LOCAL:0):所属 = 0
+		;离队：个人决议状态一并清（E-DEC-05）
+		CALL DECISION_CLEAR_CHARA(LOCAL:0)
+	ENDIF
+NEXT
+
+;-------------------------------------------------
+;ARG:2番のキャラの、势力灭亡时の逃走判定(ARG:0=灭亡した势力、ARG:1=灭亡させた势力)
+;ARG:3……0=战斗中、1=灭亡时
+;-------------------------------------------------
+@JUDGE_ESCAPE(对象, 灭亡势力, 灭ぼした势力)
+#DIM 对象
+#DIM 灭亡势力
+#DIM 灭ぼした势力
+#DIM 灭亡君主
+#DIM 灭ぼした君主
+#DIM 捕缚率
+
+
+灭亡君主 = GET_COUNTRY_BOSS(灭亡势力)
+灭ぼした君主 = GET_COUNTRY_BOSS(灭ぼした势力)
+
+;主人公は逃げられない
+SIF 对象 == MASTER
+	RETURN 1
+
+;(从属国パッチ)对象が灭亡势力の君主であって灭亡势力に属していないとき(=对象が边境伯であるとき)必ず逃亡成功
+IF  对象 == GET_COUNTRY_BOSS(灭亡势力) && CFLAG:对象:所属 != 灭亡势力
+	PRINTFORML %ANAME(GET_COUNTRY_BOSS(CFLAG:对象:所属))%的保护国%ANAME(对象)%直接成为了%ANAME(GET_COUNTRY_BOSS(CFLAG:对象:所属))%的士官
+	;TranslatedMark %ANAME(GET_COUNTRY_BOSS(CFLAG:对象:所属))%の边境伯である%ANAME(对象)%はそのまま%ANAME(GET_COUNTRY_BOSS(CFLAG:对象:所属))%の士官となりました
+	边境伯である:对象:0 = 0
+	RETURN 0
+ENDIF
+
+;(从属国パッチ)奴隶士官フラグ:对象:0が真であり(=傀儡である)かつ陷落していない,かつ灭ぼした势力が特殊势力でないとき,逃げられない
+IF 奴隶士官フラグ:对象:0 == 1 && (!IS_LOVER(对象) && !IS_SLAVE(对象)) && !IS_SP_COUNTRY(灭ぼした势力)
+	PRINTFORML 作为傀儡的%ANAME(对象)%被保护了
+	;TranslatedMark 傀儡であった%ANAME(对象)%は保护されました
+	RETURN 1
+ENDIF
+
+;主人公势力が灭ぼし、对象が陷落济み
+IF 灭ぼした势力 == CFLAG:MASTER:所属 && (IS_LOVER(对象) || IS_SLAVE(对象))
+	CALL KOJO_EVENT(对象, 331)
+	PRINTFORML %ANAME(对象)%自己送上来被捉了
+	;TranslatedMark %ANAME(对象)%は自ら捕缚されにきました
+	RETURN 1
+;むしろ灭ぼした侧の方が好き
+ELSEIF REL_LIKE:对象:灭ぼした君主 - REL_LIKE:对象:灭亡君主 > 300 && REL_HATE:对象:灭ぼした君主 - REL_HATE:对象:灭亡君主 < 300
+	IF 灭ぼした势力 == CFLAG:MASTER:所属
+		CALL KOJO_EVENT(对象, 331)
+		PRINTFORML %ANAME(对象)%老实地被捉住了
+		;TranslatedMark %ANAME(对象)%は大人しく捕缚されました
+	ELSE
+		PRINTFORML %ANAME(对象)%好像被捉住了…
+		;TranslatedMark %ANAME(对象)%は捕らえられたようです…
+	ENDIF
+	RETURN 1
+ENDIF
+
+SELECTCASE CONFIG:306
+	CASE 2
+		;永不
+		捕缚率 = 0
+	CASE 1
+		IF 对象 == 灭亡君主
+			捕缚率 = 0
+		ELSE
+			捕缚率 = 2000
+		ENDIF
+	CASEELSE
+		IF 对象 == 灭亡君主
+			捕缚率 = 1000
+		ELSE
+			捕缚率 = 3000
+		ENDIF
+ENDSELECT
+
+;四能力が高いほど捕缚率への补正が小さくなる（逃げられやすくなる）
+捕缚率 += (6000 - (ABL:对象:武斗 * 2 + ABL:对象:防卫 * 2 + ABL:对象:知略 + ABL:对象:政治) * 10)
+
+;部队にいないと逃げやすい
+SIF IS_FREE(对象)
+	捕缚率 -= 1000
+
+;イベントキャラは捕まらない
+IF IS_SP_CHARA(对象)
+	捕缚率 = 0
+ELSE
+	SELECTCASE CONFIG:306
+		CASE 2
+			捕缚率 = 0
+		CASE 1
+			捕缚率 = LIMIT(捕缚率, 0, 6000)
+		CASEELSE
+			捕缚率 = LIMIT(捕缚率, 2000, 9000)
+	ENDSELECT
+	SIF CONFIG:306 != 2 && IS_SP_COUNTRY(灭ぼした势力) && 灭ぼした势力 != CFLAG:MASTER:所属
+		捕缚率 = SP_COUNTRY_RANK:SP_COUNTRY_TO_CONST(灭ぼした势力) * 2000
+ENDIF
+
+IF RAND:10000 < 捕缚率
+	IF 灭ぼした势力 == CFLAG:MASTER:所属
+		CALL KOJO_EVENT(对象, 331)
+		PRINTFORML 捉住了%ANAME(对象)%
+		;TranslatedMark %ANAME(对象)%を捕缚しました
+	ELSE
+		PRINTFORML %ANAME(对象)%好像被捉住了…
+		;TranslatedMark %ANAME(对象)%は捕らえられたようです…
+	ENDIF
+	RETURN 1
+ENDIF
+
+;(从属国パッチ)对象の所属が保护国であったとき
+IF COUNTRY_Protectorate:灭亡势力 == 2
+	FOR LOCAL:0, 0, MAX_TREATY_M
+		FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+			IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:1):0 == 灭亡势力
+				FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+					IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+						LOCAL:3 = TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):1
+						CALL CHANGE_COUNTRY(对象, LOCAL:3, 1)
+						PRINTFORML %ANAME(对象)%逃亡到了%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%
+						;TranslatedMark %ANAME(对象)%は%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%に亡命しました
+						RETURN 0
+					ENDIF
+				NEXT
+			ENDIF
+		NEXT
+	NEXT
+;(从属国パッチ)对象の所属が植民地であったとき
+ELSEIF COUNTRY_Protectorate:灭亡势力 == 3
+	FOR LOCAL:0, 0, MAX_TREATY_CO
+		FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+			IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:1):0 == 灭亡势力
+				FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+					IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+						LOCAL:3 = TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1
+						CALL CHANGE_COUNTRY(对象, LOCAL:3, 1)
+						PRINTFORML %ANAME(对象)%逃亡到了%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%
+						;TranslatedMark %ANAME(对象)%は%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%に亡命しました
+						RETURN 0
+					ENDIF
+				NEXT
+			ENDIF
+		NEXT
+	NEXT
+;(从属国パッチ)对象の所属が傀儡国であったとき
+ELSEIF COUNTRY_Protectorate:灭亡势力 == 4
+	FOR LOCAL:0, 0, MAX_TREATY_P
+		FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+			IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:1):0 == 灭亡势力
+				FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+					IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+						LOCAL:3 = TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1
+						CALL CHANGE_COUNTRY(对象, LOCAL:3, 1)
+						PRINTFORML %ANAME(对象)%逃亡到了%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%
+						;TranslatedMark %ANAME(对象)%は%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%に亡命しました
+						RETURN 0
+					ENDIF
+				NEXT
+			ENDIF
+		NEXT
+	NEXT
+ENDIF
+
+PRINTFORML %ANAME(对象)%好像逃走了…
+;TranslatedMark %ANAME(对象)%は逃走したようです…
+;状态フラグを逃走状态に
+CFLAG:对象:特殊状态 = 特殊状态_放浪
+RETURN 0
+
+
+;-------------------------------------------------
+;捕らえた捕虏の扱いを决定する
+;戻り值 0=登用 1=解放 2=投狱 3=处刑
+;-------------------------------------------------
+@TREAT_PRISONER(对象, 败北势力, 胜利势力)
+#DIM 对象
+#DIM 败北势力
+#DIM 胜利势力
+#DIM 败北君主
+#DIM 胜利君主
+#DIM 友好度
+#DIM 敌对度
+#DIM 要求额
+#DIM 支払限度
+
+胜利君主 = GET_COUNTRY_BOSS(胜利势力)
+败北君主 = GET_COUNTRY_BOSS(败北势力)
+
+;灭亡させたのが主人公の势力
+IF 胜利势力 == CFLAG:MASTER:所属
+	;自动
+	IF GROUPMATCH(CONFIG:301, 1, 2)
+		CALL AUTO_PRISONER_TREATMENT(对象, 败北势力, 胜利势力)
+	;手动
+	ELSE
+		CALL SELECT_PRISONER_TREATMENT(对象, 败北势力, 胜利势力)
+	ENDIF
+	RETURN RESULT
+ENDIF
+
+IF IS_SP_COUNTRY(胜利势力)
+	IF 对象 == MASTER
+		CALL MASTER_CAPTURED(胜利势力)
+		RETURN RESULT
+	ENDIF
+	CALL CAPTURE(对象, 胜利势力)
+	SIF COUNTRY_EVENT_ID:胜利势力 == SP_COUNTRY_ID:特殊势力_野盗 && SP_COUNTRY_IS_TRAINED(对象)
+		CALL TREAT_PRISONER_BANDIT(对象)
+	RETURN 2
+ENDIF
+
+;主人公の场合は专用の处理
+IF 对象 == MASTER
+	CALL MASTER_CAPTURED(胜利势力)
+	RETURN RESULT
+;(从属国パッチ)奴隶士官フラグ:对象:0が真であり(=傀儡である)かつ陷落していないとき必ず登用される
+ELSEIF 奴隶士官フラグ:对象:0 == 1 && (!IS_LOVER(对象) && !IS_SLAVE(对象))
+	IF CFLAG:对象:所属 == CFLAG:MASTER:所属
+		SETCOLOR カラー_警告
+		PRINTFORMW %ANAME(对象)%答应了登用
+		;TranslatedMark %ANAME(对象)%が登用に应じました
+	ELSE
+		SETCOLOR カラー_注意
+		PRINTFORML %ANAME(对象)%被登用了
+		;TranslatedMark %ANAME(对象)%は登用に应じたようです
+	ENDIF
+	RESETCOLOR
+	CALL CHANGE_COUNTRY(对象, 胜利势力, 1)
+	奴隶士官フラグ:对象:0 = 0
+	;跳转信仰事件
+	TRYCALL SHOP_LIFE_USERSHOP68_BOSSPERSUASION(胜利君主,对象)
+	RETURN 0
+ELSE
+	;主人公以外は登用を试みる
+	SELECTCASE JUDGE_ASSIGN(对象, 败北势力, 胜利势力)
+		CASE 1
+			$ASSIGN_ACCEPT
+			IF 对象 == 败北君主
+				PRINTFORMW 作为君主的%ANAME(对象)%被带到了%ANAME(胜利君主)%的面前…
+				;TranslatedMark 君主である%ANAME(对象)%は%ANAME(胜利君主)%の前に引きずり出された…
+				PRINTFORMW %ANAME(对象)%低着头发誓要效忠%ANAME(胜利君主)%
+				;TranslatedMark %ANAME(对象)%は头を垂れて%ANAME(胜利君主)%に忠诚を誓いました
+			ELSE
+				IF CFLAG:对象:所属 == CFLAG:MASTER:所属
+					SETCOLOR カラー_警告
+					PRINTFORMW %ANAME(对象)%答应了登用
+					;TranslatedMark %ANAME(对象)%が登用に应じました
+				ELSE
+					SETCOLOR カラー_注意
+					PRINTFORML %ANAME(对象)%被登用了
+					;TranslatedMark %ANAME(对象)%は登用に应じたようです
+				ENDIF
+				RESETCOLOR
+			ENDIF
+			CALL CHANGE_COUNTRY(对象, 胜利势力, 1)
+			;跳转信仰事件
+			TRYCALL SHOP_LIFE_USERSHOP68_BOSSPERSUASION(胜利君主,对象)
+			RETURN 0
+		CASE 2
+			IF 对象 != 败北君主
+				要求额 = JUDGE_ASSIGN_REQUIRE_MONEY(对象, 败北势力, 胜利势力)
+				支払限度 = MIN(MONEY:胜利势力, SCOUT_CALC_PRICE_BASIS(对象) * (1500 + REL_LIKE:胜利君主:对象 - REL_HATE:胜利君主:对象) / 1500)
+				PRINTFORML %ANAME(对象)%提出了{要求额}金的要求
+				;TranslatedMark %ANAME(对象)%は金{要求额}を要求したようです
+				IF 要求额　<= 支払限度
+					MONEY:胜利势力 -= 要求额
+					PRINTFORML %ANAME(胜利君主)%接受了
+					;TranslatedMark %ANAME(胜利君主)%は受け入れました
+					GOTO ASSIGN_ACCEPT
+				ELSE
+					PRINTFORML %ANAME(胜利君主)%拒绝了
+					;TranslatedMark %ANAME(胜利君主)%は拒否しました
+				ENDIF
+			ENDIF
+	ENDSELECT
+ENDIF
+
+;登用に失败
+友好度 = REL_LIKE:胜利君主:对象
+敌对度 = REL_HATE:胜利君主:对象
+
+;好感度が低く敌对值が特に高い场合は处刑(处刑禁止の设定なら处刑しない)
+IF 友好度 < 100 && 敌对度 >= 800 && (CONFIG:304 == 0 || (CONFIG:304 == 2 && !IS_TOHO_CHARA(对象)))
+	;人事线士官阵亡减免(DEATH_RATE,负值):被处刑者原属国持键时按键概率赦免(改投狱,等效阵亡率-2/-4/-6%)
+	IF GET_BONUS_TOTAL(CFLAG:对象:所属, 效果_阵亡率) < 0 && RAND(10000) < (0 - GET_BONUS_TOTAL(CFLAG:对象:所属, 效果_阵亡率))
+		CALL CAPTURE(对象, 胜利势力)
+		SIF 败北势力 == CFLAG:MASTER:所属
+			CALL COLOR_PRINTL(@"%ANAME(对象)%在处刑前被救了下来,改为投狱", カラー_注意)
+		RETURN 2
+	ENDIF
+	;主人公势力所属
+	IF 败北势力 == CFLAG:MASTER:所属
+		SETCOLOR カラー_警告
+		;君主
+		IF 对象 == 败北君主
+			PRINTFORMW 作为君主的%ANAME(对象)%被带到了%ANAME(胜利君主)%的面前…
+			;TranslatedMark 君主である%ANAME(对象)%は%ANAME(胜利君主)%の前に引きずり出された…
+			PRINTFORMW 对%ANAME(对象)%没有什么好感的%ANAME(胜利君主)%、毫不犹豫的命令部下处刑了%ANAME(对象)%
+			;TranslatedMark %ANAME(对象)%にあまり良い感情を持たない%ANAME(胜利君主)%は、踌躇なく部下に%ANAME(对象)%の处刑を命じた
+			PRINTFORMW ………………
+		ELSEIF CFLAG:对象:捕虏先 == 败北势力
+			LOCALS:0 = %ANAME(GET_COUNTRY_BOSS(CFLAG:对象:捕虏先))%
+			PRINTFORMW 被%LOCALS:0%势力俘虏的%ANAME(对象)%好像被处刑了…
+			;TranslatedMark 捕虏となっていた%LOCALS:0%势力の%ANAME(对象)%は处刑されたようです…
+		ELSE
+			PRINTFORMW %ANAME(对象)%好像被处刑了…
+			;TranslatedMark %ANAME(对象)%は处刑されたようです…
+		ENDIF
+		RESETCOLOR
+	ELSE
+		CALL COLOR_PRINTL(@"得到了%ANAME(对象)%被处刑的报告", カラー_注意)
+		;TranslatedMark @"%ANAME(对象)%が处刑されたという报告が入っています", カラー_注意
+	ENDIF
+	CALL EXECUTION(对象)
+	CFLAG:对象:特殊状态 = 特殊状态_死亡
+	RETURN 3
+;好感度が特に高く敌对值が低い场合は解放
+ELSEIF 友好度 >= 800 && 敌对度 < 100
+	IF 败北势力 == CFLAG:MASTER:所属
+		IF 对象 == 败北君主
+			PRINTFORMW 作为君主的%ANAME(对象)%被带到了%ANAME(胜利君主)%的面前…
+			;TranslatedMark 君主である%ANAME(对象)%は%ANAME(胜利君主)%の前に引きずり出された…
+			PRINTFORMW 但是%ANAME(胜利君主)%好像对%ANAME(对象)%的人头没有兴趣
+			;TranslatedMark だが%ANAME(胜利君主)%に%ANAME(对象)%の首を获る气はないようだ
+			PRINTFORMW %ANAME(对象)%被释放了
+			;TranslatedMark %ANAME(对象)%は解放されました
+		ELSEIF CFLAG:对象:捕虏先 == 败北势力
+			LOCALS:0 = %ANAME(GET_COUNTRY_BOSS(CFLAG:对象:捕虏先))%
+			PRINTFORMW 被%LOCALS:0%势力俘虏的%ANAME(对象)%好像被释放了
+			;TranslatedMark 捕虏となっていた%LOCALS:0%势力の%ANAME(对象)%は解放されたようです
+		ELSE
+			PRINTFORMW %ANAME(对象)%好像被释放了
+			;TranslatedMark %ANAME(对象)%は解放されたようです
+		ENDIF
+	ELSE
+		PRINTFORMW %ANAME(对象)%好像被释放了
+		;TranslatedMark %ANAME(对象)%は解放されたようです
+	ENDIF
+	;对象が无所属、ないし所属势力の都市0（灭亡时）なら放浪させる
+	IF !IS_COUNTRY(CFLAG:对象:所属) || GET_OWN_CITY(CFLAG:对象:所属) == 0
+		;(从属国パッチ)所属势力が从属国であるとき宗主国の士官となる
+		;(从属国パッチ)对象の所属が保护国であったとき
+		IF COUNTRY_Protectorate:(CFLAG:对象:所属) == 2
+			FOR LOCAL:0, 0, MAX_TREATY_M
+				FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+					IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:1):0 == (CFLAG:对象:所属)
+						FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+							IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+								LOCAL:3 = TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):1
+								CALL CHANGE_COUNTRY(对象, LOCAL:3, 1)
+								PRINTFORML %ANAME(对象)%逃亡到了%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%
+								;TranslatedMark %ANAME(对象)%は%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%に亡命しました
+								RETURN 1
+							ENDIF
+						NEXT
+					ENDIF
+				NEXT
+			NEXT
+		;(从属国パッチ)对象の所属が植民地であったとき
+		ELSEIF COUNTRY_Protectorate:(CFLAG:对象:所属) == 3
+			FOR LOCAL:0, 0, MAX_TREATY_CO
+				FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+					IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:1):0 == (CFLAG:对象:所属)
+						FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+							IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+								LOCAL:3 = TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1
+								CALL CHANGE_COUNTRY(对象, LOCAL:3, 1)
+								PRINTFORML %ANAME(对象)%逃亡到了%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%
+								;TranslatedMark %ANAME(对象)%は%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%に亡命しました
+								RETURN 1
+							ENDIF
+						NEXT
+					ENDIF
+				NEXT
+			NEXT
+		;(从属国パッチ)对象の所属が傀儡国であったとき
+		ELSEIF COUNTRY_Protectorate:(CFLAG:对象:所属) == 4
+			FOR LOCAL:0, 0, MAX_TREATY_P
+				FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+					IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:1):0 == (CFLAG:对象:所属)
+						FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+							IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+								LOCAL:3 = TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1
+								CALL CHANGE_COUNTRY(对象, LOCAL:3, 1)
+								PRINTFORML %ANAME(对象)%逃亡到了%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%
+								;TranslatedMark %ANAME(对象)%は%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%に亡命しました
+								RETURN 1
+							ENDIF
+						NEXT
+					ENDIF
+				NEXT
+			NEXT
+		ENDIF
+		SIF CFLAG:对象:捕虏先
+			CALL CAPTURE(对象, 0)
+		CFLAG:对象:特殊状态 = 特殊状态_放浪
+	ELSE
+		;好感度を上升、敌对值を减少
+		CALL CHANGE_RELATION_O_TO_C(对象, 胜利势力, 25, -25)
+	ENDIF
+	RETURN 1
+;そうでないなら投狱
+ELSE
+	IF 败北势力 == CFLAG:MASTER:所属
+		IF 对象 == 败北君主
+			PRINTFORMW 作为君主的%ANAME(对象)%被带到了%ANAME(胜利君主)%的面前…
+			;TranslatedMark 君主である%ANAME(对象)%は%ANAME(胜利君主)%の前に引きずり出された…
+			PRINTFORMW 但是%ANAME(胜利君主)%好像对%ANAME(对象)%的人头没有兴趣
+			;TranslatedMark だが%ANAME(胜利君主)%に%ANAME(对象)%の首を获る气はないようだ
+			PRINTFORMW 把%ANAME(对象)%打入了大牢
+			;TranslatedMark %ANAME(对象)%は投狱されました
+		ELSEIF CFLAG:对象:捕虏先 == 败北势力
+			LOCALS:0 = %ANAME(GET_COUNTRY_BOSS(CFLAG:对象:捕虏先))%
+			PRINTFORMW 被%LOCALS:0%势力俘虏的%ANAME(对象)%、之后好像被打入了大牢
+			;TranslatedMark 捕虏となっていた%LOCALS:0%势力の%ANAME(对象)%は、引き续き投狱されたようです
+		ELSE
+			PRINTFORMW %ANAME(对象)%好像被打入了大牢
+			;TranslatedMark %ANAME(对象)%は投狱されたようです
+		ENDIF
+	ELSE
+		PRINTFORMW %ANAME(对象)%好像被打入了大牢
+		;TranslatedMark %ANAME(对象)%は投狱されたようです
+	ENDIF
+	CALL CAPTURE(对象, 胜利势力)
+
+	;(从属国パッチ)所属势力が灭亡しかつ所属势力が从属国であるとき,所属势力を宗主国に变更する
+	;(从属国パッチ)对象の所属が保护国であったとき
+	IF GET_OWN_CITY(CFLAG:对象:所属) == 0
+		IF COUNTRY_Protectorate:(CFLAG:对象:所属) == 2
+			FOR LOCAL:0, 0, MAX_TREATY_M
+				FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+					IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:1):0 == (CFLAG:对象:所属)
+						FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+							IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+								LOCAL:3 = TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):1
+								CALL CHANGE_COUNTRY(对象, LOCAL:3)
+								PRINTFORML %ANAME(对象)%所属的势力的宗主国变更为了%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%势力
+								;TranslatedMark %ANAME(对象)%の所属势力は宗主国の%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%势力となります
+							ENDIF
+						NEXT
+					ENDIF
+				NEXT
+			NEXT
+		;(从属国パッチ)对象の所属が植民地であったとき
+		ELSEIF COUNTRY_Protectorate:(CFLAG:对象:所属) == 3
+			FOR LOCAL:0, 0, MAX_TREATY_CO
+				FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+					IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:1):0 == (CFLAG:对象:所属)
+						FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+							IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+								LOCAL:3 = TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1
+								CALL CHANGE_COUNTRY(对象, LOCAL:3)
+								PRINTFORML %ANAME(对象)%所属的势力的宗主国变更为了%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%势力
+								;TranslatedMark %ANAME(对象)%の所属势力は宗主国の%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%势力となります
+							ENDIF
+						NEXT
+					ENDIF
+				NEXT
+			NEXT
+		;(从属国パッチ)对象の所属が傀儡国であったとき
+		ELSEIF COUNTRY_Protectorate:(CFLAG:对象:所属) == 4
+			FOR LOCAL:0, 0, MAX_TREATY_P
+				FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+					IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:1):0 == (CFLAG:对象:所属)
+						FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+							IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+								LOCAL:3 = TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1
+								CALL CHANGE_COUNTRY(对象, LOCAL:3)
+								PRINTFORML %ANAME(对象)%所属的势力的宗主国变更为了%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%势力
+								;TranslatedMark %ANAME(对象)%の所属势力は宗主国の%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%势力となります
+							ENDIF
+						NEXT
+					ENDIF
+				NEXT
+			NEXT
+		ENDIF
+	ENDIF
+
+	RETURN 2
+ENDIF
+
+;-------------------------------------------------
+;ARG:2番のキャラの、捕虏としての扱いを手动で决める关数(ARG:0=捕获されたキャラの势力、ARG:1=捕获した势力)
+;战斗による捕获の场合はARG:3に1を设定すること
+;戻り值 0=登用 1=解放 2=投狱 3=处刑
+;-------------------------------------------------
+@SELECT_PRISONER_TREATMENT(对象, 对象势力, 捕获势力)
+#DIM 对象势力
+#DIM 捕获势力
+#DIM 对象
+#DIM 拒否フラグ
+#DIM 要求额
+拒否フラグ = 0
+
+
+$RESELECT_LOOP
+;捕虏の场合
+IF IS_COUNTRY(对象势力) && CFLAG:对象:捕虏先 == 对象势力
+	LOCAL:1 = GET_COUNTRY_BOSS(对象势力)
+	LOCAL:2 = GET_COUNTRY_BOSS(CFLAG:对象:所属)
+	PRINTFORML 被%LOCAL:1 != -1 ? ANAME(LOCAL:1) + "的" # ""%俘虏的%LOCAL:2 != -1 ? ANAME(LOCAL:2) + "所属的" # ""%%ANAME(对象)%被保护了起来
+	;TranslatedMark %LOCAL:1 != -1 ? ANAME(LOCAL:1) + "の" # ""%捕虏となっていた%LOCAL:2 != -1 ? ANAME(LOCAL:2) + "所属の" # ""%%ANAME(对象)%を保护しました
+	PRINTFORML 请决定如何处置%ANAME(对象)%
+	;TranslatedMark %ANAME(对象)%の处遇を决めて下さい
+ELSE
+	PRINTFORML 请决定如何处置%ANAME(对象)%
+	;TranslatedMark %ANAME(对象)%の处遇を决めて下さい
+ENDIF
+CALL SHOW_SIMPLE_INFO(对象)
+IF !拒否フラグ
+	PRINTL [0] 登用
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTPLAIN [0] 登用
+	PRINTL
+	RESETCOLOR
+ENDIF
+PRINTL [1] 解放
+PRINTL [2] 投狱
+PRINTL [3] 处刑
+SIF ITEM:触手部屋 && ID_TO_CHARA(FLAG:触手部屋管理者) >= 0
+	PRINTL [5] 触手处刑
+PRINTL [4] 软禁
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 0 && !拒否フラグ
+	拒否フラグ = 1
+	;登用に应じるかどうかを判定
+	SELECTCASE JUDGE_ASSIGN(对象, 对象势力, 捕获势力)
+		CASE 1
+			$ACCEPT
+			CALL KOJO_EVENT(对象, 332)
+			PRINTFORMW 登用了%ANAME(对象)%
+			;TranslatedMark %ANAME(对象)%を登用しました
+			CALL CHANGE_COUNTRY(对象, 捕获势力, 1)
+			;好感度を上升、敌对值を减少
+
+			;跳转信仰事件
+			TRYCALL SHOP_LIFE_USERSHOP68_BOSSPERSUASION(MASTER,对象)
+			CALL CHANGE_RELATION_O_TO_C(对象, 捕获势力, 50, -50)
+		CASE 2
+			要求额 = JUDGE_ASSIGN_REQUIRE_MONEY(对象, 对象势力,　捕获势力)
+			CALL ICPRINT(@"%ANAME(对象)%は金<{要求额}>を要求してきました", "L", カラー_注意)
+			PRINTFORML 现在的所持金:{MONEY}
+			;TranslatedMark 现在の所持金:{MONEY}
+			CALL ASK_MULTI_JUDGE("支付", 要求额 <= MONEY, "不给", 1)
+			;TranslatedMark "払う", 要求额 <= MONEY, "払わない", 1
+			IF RESULT == 0
+				;MONEY -= 要求额
+				CALL ADD_MONEY(-1*(要求额))
+				GOTO ACCEPT
+			ENDIF
+			GOTO DENY
+		CASE 0
+			$DENY
+			CALL KOJO_EVENT(对象, 333)
+			PRINTFORMW %ANAME(对象)%没有打算回应的样子…
+			;TranslatedMark %ANAME(对象)%は应じる气はないようです…
+			;好感度を上升、敌对值を减少
+			CALL CHANGE_RELATION_O_TO_C(对象, 捕获势力, 50, -50)
+			GOTO RESELECT_LOOP
+	ENDSELECT
+	RETURN 0
+ELSEIF RESULT == 1
+	CALL KOJO_EVENT(对象, 334)
+	PRINTFORMW 释放了%ANAME(对象)%
+	;TranslatedMark %ANAME(对象)%を解放しました
+	IF CFLAG:对象:捕虏先 != 0
+		;捕虏设定を解除
+		CALL CAPTURE(对象, 0)
+	;(从属国パッチ)所属势力が灭亡しかつ所属势力が从属国であるとき,所属势力を宗主国に变更する
+	;(从属国パッチ)对象の所属が保护国であったとき
+	ELSEIF GET_OWN_CITY(CFLAG:对象:所属) == 0 && COUNTRY_Protectorate:(CFLAG:对象:所属) == 2
+		FOR LOCAL:0, 0, MAX_TREATY_M
+			FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+				IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:1):0 == (CFLAG:对象:所属)
+					FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+						IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+							LOCAL:3 = TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):1
+							CALL CHANGE_COUNTRY(对象, LOCAL:3, 1)
+							PRINTFORML %ANAME(对象)%逃亡到了宗主国%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%
+							;TranslatedMark %ANAME(对象)%は宗主国の%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%に亡命しました
+						ENDIF
+					NEXT
+				ENDIF
+			NEXT
+		NEXT
+	;(从属国パッチ)对象の所属が植民地であったとき
+	ELSEIF GET_OWN_CITY(CFLAG:对象:所属) == 0 && COUNTRY_Protectorate:(CFLAG:对象:所属) == 3
+		FOR LOCAL:0, 0, MAX_TREATY_CO
+			FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+				IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:1):0 == (CFLAG:对象:所属)
+					FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+						IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+							LOCAL:3 = TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1
+							CALL CHANGE_COUNTRY(对象, LOCAL:3, 1)
+							PRINTFORML %ANAME(对象)%逃亡到了宗主国%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%
+							;TranslatedMark %ANAME(对象)%は宗主国の%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%に亡命しました
+						ENDIF
+					NEXT
+				ENDIF
+			NEXT
+		NEXT
+	;(从属国パッチ)对象の所属が傀儡国であったとき
+	ELSEIF GET_OWN_CITY(CFLAG:对象:所属) == 0 && COUNTRY_Protectorate:(CFLAG:对象:所属) == 4
+		FOR LOCAL:0, 0, MAX_TREATY_P
+			FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+				IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:1):0 == (CFLAG:对象:所属)
+					FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+						IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+							LOCAL:3 = TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1
+							CALL CHANGE_COUNTRY(对象, LOCAL:3, 1)
+							PRINTFORML %ANAME(对象)%逃亡到了宗主国%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%
+							;TranslatedMark %ANAME(对象)%は宗主国の%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%に亡命しました
+						ENDIF
+					NEXT
+				ENDIF
+			NEXT
+		NEXT
+	ELSE
+		;状态フラグを逃走状态に
+		CFLAG:(对象):特殊状态 = 特殊状态_放浪
+	ENDIF
+
+	;好感度を上升、敌对值を减少
+	CALL CHANGE_RELATION_O_TO_C(对象, 捕获势力, 50, -50)
+	RETURN 1
+
+ELSEIF RESULT == 2
+	CALL KOJO_EVENT(对象, 335)
+	PRINTFORMW 把%ANAME(对象)%投入了大牢
+	;TranslatedMark %ANAME(对象)%を投狱しました
+	CALL CAPTURE(对象, 捕获势力)
+
+	;(从属国パッチ)もし对象がCFLAG:行动不能状态==4(育儿中の子供)であったとき捕虏经验子供フラグをたてる
+	IF CFLAG:对象:行动不能状态 == 1
+		子供捕虏:对象:0 = 1
+	ENDIF
+
+	;(从属国パッチ)所属势力が灭亡しかつ所属势力が从属国であるとき,所属势力を宗主国に变更する
+	;(从属国パッチ)对象の所属が保护国であったとき
+	IF GET_OWN_CITY(CFLAG:对象:所属) == 0
+		IF COUNTRY_Protectorate:(CFLAG:对象:所属) == 2
+			FOR LOCAL:0, 0, MAX_TREATY_M
+				FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+					IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:1):0 == (CFLAG:对象:所属)
+						FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+							IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+								LOCAL:3 = TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):1
+								CALL CHANGE_COUNTRY(对象, LOCAL:3)
+								PRINTFORML %ANAME(对象)%所属的势力的宗主国变更为了%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%势力
+								;TranslatedMark %ANAME(对象)%の所属势力は宗主国の%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%势力となります
+							ENDIF
+						NEXT
+					ENDIF
+				NEXT
+			NEXT
+		;(从属国パッチ)对象の所属が植民地であったとき
+		ELSEIF COUNTRY_Protectorate:(CFLAG:对象:所属) == 3
+			FOR LOCAL:0, 0, MAX_TREATY_CO
+				FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+					IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:1):0 == (CFLAG:对象:所属)
+						FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+							IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+								LOCAL:3 = TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1
+								CALL CHANGE_COUNTRY(对象, LOCAL:3)
+								PRINTFORML %ANAME(对象)%所属的势力的宗主国变更为了%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%势力
+								;TranslatedMark %ANAME(对象)%の所属势力は宗主国の%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%势力となります
+							ENDIF
+						NEXT
+					ENDIF
+				NEXT
+			NEXT
+		;(从属国パッチ)对象の所属が傀儡国であったとき
+		ELSEIF COUNTRY_Protectorate:(CFLAG:对象:所属) == 4
+			FOR LOCAL:0, 0, MAX_TREATY_P
+				FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+					IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:1):0 == (CFLAG:对象:所属)
+						FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+							IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+								LOCAL:3 = TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1
+								CALL CHANGE_COUNTRY(对象, LOCAL:3)
+								PRINTFORML %ANAME(对象)%所属的势力的宗主国变更为了%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%势力
+								;TranslatedMark %ANAME(对象)%の所属势力は宗主国の%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%势力となります
+							ENDIF
+						NEXT
+					ENDIF
+				NEXT
+			NEXT
+		ENDIF
+	ENDIF
+
+	RETURN 2
+
+ELSEIF RESULT == 4
+	CALL KOJO_EVENT(对象, 335)
+	PRINTFORMW 把%ANAME(对象)%软禁了
+	;TranslatedMark %ANAME(对象)%を软禁しました
+	CALL CAPTURE(对象, 捕获势力)
+	CFLAG:对象:软禁中 = 1
+
+	;(从属国パッチ)所属势力が灭亡しかつ所属势力が从属国であるとき,所属势力を宗主国に变更する
+	;(从属国パッチ)对象の所属が保护国であったとき
+	IF GET_OWN_CITY(CFLAG:对象:所属) == 0
+		IF COUNTRY_Protectorate:(CFLAG:对象:所属) == 2
+			FOR LOCAL:0, 0, MAX_TREATY_M
+				FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+					IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:1):0 == (CFLAG:对象:所属)
+						FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+							IF TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+								LOCAL:3 = TREATY_M_COUNTRY:(LOCAL:0):(LOCAL:2):1
+								CALL CHANGE_COUNTRY(对象, LOCAL:3)
+								PRINTFORML %ANAME(对象)%所属的势力的宗主国变更为了%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%势力
+								;TranslatedMark %ANAME(对象)%の所属势力は宗主国の%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%势力となります
+							ENDIF
+						NEXT
+					ENDIF
+				NEXT
+			NEXT
+		;(从属国パッチ)对象の所属が植民地であったとき
+		ELSEIF COUNTRY_Protectorate:(CFLAG:对象:所属) == 3
+			FOR LOCAL:0, 0, MAX_TREATY_CO
+				FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+					IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:1):0 == (CFLAG:对象:所属)
+						FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+							IF TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+								LOCAL:3 = TREATY_CO_COUNTRY:(LOCAL:0):(LOCAL:2):1
+								CALL CHANGE_COUNTRY(对象, LOCAL:3)
+								PRINTFORML %ANAME(对象)%所属的势力的宗主国变更为了%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%势力
+								;TranslatedMark %ANAME(对象)%の所属势力は宗主国の%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%势力となります
+							ENDIF
+						NEXT
+					ENDIF
+				NEXT
+			NEXT
+		;(从属国パッチ)对象の所属が傀儡国であったとき
+		ELSEIF COUNTRY_Protectorate:(CFLAG:对象:所属) == 4
+			FOR LOCAL:0, 0, MAX_TREATY_P
+				FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+					IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:1):0 == (CFLAG:对象:所属)
+						FOR LOCAL:2, 0, MAX_TREATY_COUNTRY
+							IF TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1 > 0
+								LOCAL:3 = TREATY_P_COUNTRY:(LOCAL:0):(LOCAL:2):1
+								CALL CHANGE_COUNTRY(对象, LOCAL:3)
+								PRINTFORML %ANAME(对象)%所属的势力的宗主国变更为了%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%势力
+								;TranslatedMark %ANAME(对象)%の所属势力は宗主国の%ANAME(GET_COUNTRY_BOSS(LOCAL:3))%势力となります
+							ENDIF
+						NEXT
+					ENDIF
+				NEXT
+			NEXT
+		ENDIF
+	ENDIF
+
+	RETURN 4
+
+ELSEIF RESULT == 3
+	CALL KOJO_EVENT(对象, 336)
+	PRINTFORMW ……………………
+	PRINTFORMW ……
+	PRINTFORMW 把%ANAME(对象)%处刑了
+	;TranslatedMark %ANAME(对象)%を处刑しました
+	CALL EXECUTION(对象)
+	CFLAG:对象:好感度 -= 2000
+	CALL CHANGE_COUNTRY(对象, 0, 1, 1)
+	RETURN 3
+ELSEIF RESULT == 5 && ITEM:触手部屋 && ID_TO_CHARA(FLAG:触手部屋管理者) >= 0
+	CALL KOJO_EVENT(对象, 343)
+	PRINTFORMW ……………………
+	PRINTFORMW ……
+	PRINTFORMW 把%ANAME(对象)%处刑了
+	;TranslatedMark %ANAME(对象)%を处刑しました
+	CFLAG:对象:好感度 -= 2000
+	CALL CHANGE_COUNTRY(对象, 0, 1, 1)
+	RETURN 3
+ELSE
+	GOTO INPUT_LOOP
+ENDIF
+
+;-------------------------------------------------
+;CONFIG:301が立っているときの、プレイヤー势力による捕虏の自动处遇
+;ARG:2番のキャラの、捕虏としての扱いを手动で决める关数(ARG:0=捕获されたキャラの势力、ARG:1=捕获した势力)
+;战斗による捕获の场合はARG:3に1を设定すること
+;戻り值 0=登用 1=解放 2=投狱 3=处刑
+;-------------------------------------------------
+@AUTO_PRISONER_TREATMENT(对象, 对象势力, 捕获势力)
+#DIM 对象势力
+#DIM 捕获势力
+#DIM 对象
+
+;登用に应じるかどうかを判定
+IF JUDGE_ASSIGN(对象, 对象势力, 捕获势力) == 1
+	CALL KOJO_EVENT(对象, 332)
+	PRINTFORMW 登用了%ANAME(对象)%
+	;TranslatedMark %ANAME(对象)%を登用しました
+	CALL CHANGE_COUNTRY(对象, 捕获势力, 1)
+	;好感度を上升、敌对值を减少
+	CALL CHANGE_RELATION_O_TO_C(对象, 捕获势力, 50, -50)
+	RETURN 0
+ENDIF
+
+CALL KOJO_EVENT(对象, 333)
+PRINTFORMW %ANAME(对象)%没有打算回应登用的样子…
+;TranslatedMark %ANAME(对象)%は登用に应じる气はないようです…
+;好感度を上升、敌对值を减少
+CALL CHANGE_RELATION_O_TO_C(对象, 捕获势力, 50, -50)
+
+IF CONFIG:301 == 1
+	CALL KOJO_EVENT(对象, 334)
+	PRINTFORMW 释放了%ANAME(对象)%
+	;TranslatedMark %ANAME(对象)%を解放しました
+	IF CFLAG:对象:捕虏先 != 0
+		;捕虏设定を解除
+		CALL CAPTURE(对象, 0)
+	ELSE
+		;状态フラグを逃走状态に
+		CFLAG:(对象):特殊状态 = 特殊状态_放浪
+	ENDIF
+
+	;好感度を上升、敌对值を减少
+	CALL CHANGE_RELATION_O_TO_C(对象, 捕获势力, 50, -50)
+	RETURN 1
+ELSEIF CONFIG:301 == 2
+	CALL KOJO_EVENT(对象, 335)
+	PRINTFORMW 把%ANAME(对象)%投入了大牢
+	;TranslatedMark %ANAME(对象)%を投狱しました
+	CALL CAPTURE(对象, 捕获势力)
+	RETURN 2
+ENDIF
+
+;-------------------------------------------------
+;主人公がARG:0势力に捕らえられた场合の处理
+;戻り值 0=登用 1=解放 2=投狱 3=处刑
+;-------------------------------------------------
+@MASTER_CAPTURED(势力)
+#DIM 势力
+#DIM 君主
+#DIM 友好度
+#DIM 敌对度
+
+君主 = GET_COUNTRY_BOSS(势力)
+友好度 = REL_LIKE:君主:MASTER
+敌对度 = REL_HATE:君主:MASTER
+
+FLAG:逆调教メイン调教者 = 0
+
+TRYCCALLFORM MASTER_CAPTURED_%SP_COUNTRY_NAME_ENG:SP_COUNTRY_TO_CONST(势力)%(势力)
+	RETURN RESULT
+CATCH
+ENDCATCH
+
+IF CFLAG:MASTER:捕虏先
+	PRINTFORMW 被捉住成为了俘虏的%ANAME(MASTER)%、被带到了%ANAME(君主)%面前…
+	;TranslatedMark 捕虏として捕えられていた%ANAME(MASTER)%は、%ANAME(君主)%の前に引き立てられた…
+ELSE
+	PRINTFORMW 被捉住的%ANAME(MASTER)%被带到了%ANAME(君主)%面前…
+	;TranslatedMark 捕らえられた%ANAME(MASTER)%は%ANAME(君主)%の前に引きずり出された…
+ENDIF
+
+;王からの好感度が低く敌对值が特に高い场合で、王の好感度・依存度・依存度が共に500未满なら选择肢を表示せずに处刑
+IF 友好度 < 100 && 敌对度 >= 800 && MAX(CFLAG:君主:好感度, CFLAG:君主:依存度, CFLAG:君主:从属度, CFLAG:君主:支配度) < 500
+	PRINTFORMW 对%ANAME(MASTER)%没有什么好感的%ANAME(君主)%、毫不犹豫的命令部下处刑了%ANAME(MASTER)%
+	;TranslatedMark %ANAME(MASTER)%にあまり良い感情を持たない%ANAME(君主)%は、踌躇なく部下に%ANAME(MASTER)%の处刑を命じた
+	CALL EXECUTION(MASTER)
+	FLAG:强制エンドフラグ = 1
+	RETURN 3
+ENDIF
+
+IF CFLAG:MASTER:捕虏先
+	PRINTFORML %ANAME(君主)%对%ANAME(MASTER)%说道、你能助我一臂之力么
+	;TranslatedMark %ANAME(君主)%は%ANAME(MASTER)%に对し、力を贷す气はないかと持ち挂けてきた
+	CALL ASK_MULTI("不胜荣幸", "拒绝", "想被释放")
+	;TranslatedMark "私でよければ喜んで", "お断りだ", "解放してほしい"
+
+	SELECTCASE RESULT
+		CASE 0
+			PRINTFORML %ANAME(MASTER)%成为了%ANAME(君主)%的士官
+			;TranslatedMark %ANAME(MASTER)%は%ANAME(君主)%の士官になりました
+			PRINTFORMW 以后为了%ANAME(君主)%势力所行动
+			;TranslatedMark 以降は%ANAME(君主)%势力として行动します
+			CALL CHANGE_COUNTRY(MASTER, 势力, 1)
+
+			;跳转信仰事件
+			TRYCALL SHOP_LIFE_USERSHOP68_BOSSPERSUASION(君主,MASTER)
+			RETURN 0
+		CASE 1
+			IF 友好度 > 300 && 敌对度 < 300
+				PRINTFORMW %ANAME(MASTER)%拒绝了招揽、%ANAME(君主)%有些遗憾的释放了%ANAME(MASTER)%
+				;TranslatedMark %ANAME(MASTER)%が仕官を拒むと、%ANAME(君主)%は少し残念そうにしながらも%ANAME(MASTER)%を解放した
+				CALL CAPTURE(MASTER, 0)
+				RETURN 1
+			ELSE
+				PRINTFORMW %ANAME(MASTER)%拒绝了招揽、%ANAME(君主)%把%ANAME(MASTER)%打入了大牢
+				;TranslatedMark %ANAME(MASTER)%が仕官を拒むと、%ANAME(君主)%は%ANAME(MASTER)%を投狱した
+				CALL CAPTURE(MASTER, 势力)
+				RETURN 2
+			ENDIF
+		CASE 2
+			IF 友好度 > 300 && 敌对度 < 300
+				PRINTFORMW 面对%ANAME(MASTER)%想被释放的请求、%ANAME(君主)%有些遗憾的释放了%ANAME(MASTER)%
+				;TranslatedMark %ANAME(MASTER)%が解放してくれと赖むと、%ANAME(君主)%は少し残念そうにしながらも%ANAME(MASTER)%を解放した
+				CALL CAPTURE(MASTER, 0)
+				RETURN 1
+			ELSE
+				PRINTFORMW 面对%ANAME(MASTER)%想被释放的请求、%ANAME(君主)%摇了摇头、把%ANAME(MASTER)%打入了大牢
+				;TranslatedMark %ANAME(MASTER)%が解放してくれと赖むと、%ANAME(君主)%は首を横に振り、%ANAME(MASTER)%を投狱した
+				CALL CAPTURE(MASTER, 势力)
+				RETURN 2
+			ENDIF
+	ENDSELECT
+ELSE
+	PRINTFORML 如果想要活命的话、就发誓效忠
+	;TranslatedMark 忠诚を誓い力を贷すならば命は助ける、とのことだが
+	CALL ASK_MULTI("接受", "拒绝", "想被释放")
+	;TranslatedMark "受け入れる", "拒否する", "解放してほしい"
+	SELECTCASE RESULT
+		CASE 0
+			PRINTFORML %ANAME(MASTER)%成为了%ANAME(君主)%的士官
+			;TranslatedMark %ANAME(MASTER)%は%ANAME(君主)%の士官になりました
+			PRINTFORMW 以后为了%ANAME(君主)%势力所行动
+			;TranslatedMark 以降は%ANAME(君主)%势力として行动します
+			CALL CHANGE_COUNTRY(MASTER, 势力, 1)
+			RETURN 0
+		CASE 2
+			IF 友好度 > 300 && 敌对度 < 300
+				PRINTFORMW 面对%ANAME(MASTER)%想被释放的请求、%ANAME(君主)%有些遗憾的释放了%ANAME(MASTER)%
+				;TranslatedMark %ANAME(MASTER)%が解放してくれと赖むと、%ANAME(君主)%は少し残念そうにしながらも%ANAME(MASTER)%を解放した
+				CALL CAPTURE(MASTER, 0)
+				RETURN 1
+			ELSE
+				PRINTFORMW 面对%ANAME(MASTER)%想被释放的请求、%ANAME(君主)%摇了摇头、把%ANAME(MASTER)%打入了大牢
+				;TranslatedMark %ANAME(MASTER)%が解放してくれと赖むと、%ANAME(君主)%は首を横に振り、%ANAME(MASTER)%を投狱した
+				CALL CAPTURE(MASTER, 势力)
+				RETURN 2
+			ENDIF
+		CASE 1
+			CALL MASTER_CAPTURED_DOES_EXECUTE(势力)
+			IF RESULT == 1
+				PRINTFORMW %ANAME(MASTER)%拒绝了招揽、%ANAME(君主)%有些遗憾的命令部下处刑了%ANAME(MASTER)%
+				;TranslatedMark %ANAME(MASTER)%が仕官を拒むと、%ANAME(君主)%は残念そうにしながらも部下に%ANAME(MASTER)%の处刑を命じた
+				CALL EXECUTION(MASTER)
+				FLAG:强制エンドフラグ = 1
+				RETURN 3
+			ELSE
+				CALL CAPTURE(MASTER, 势力)
+				RETURN 2
+			ENDIF
+	ENDSELECT
+ENDIF
+
+;-------------------------------------------------
+;主人公がARG:0势力に捕らえられ、登用を拒否した场合の处刑判定
+;戻り值 0=投狱 1=处刑
+;-------------------------------------------------
+@MASTER_CAPTURED_DOES_EXECUTE(势力)
+#DIM 势力
+#DIM 君主
+#DIM 友好度
+#DIM 敌对度
+#DIM 好感度保存
+#DIM 申し出キャラ
+君主 = GET_COUNTRY_BOSS(势力)
+友好度 = REL_LIKE:君主:MASTER
+敌对度 = REL_HATE:君主:MASTER
+
+
+申し出キャラ = -1
+好感度保存 = 0
+FOR LOCAL:0, 0, CHARANUM
+	SIF CFLAG:(LOCAL:0):所属 != 势力 || CFLAG:(LOCAL:0):捕虏先
+		CONTINUE
+	SIF CFLAG:(LOCAL:0):好感度 < 500
+		CONTINUE
+	SIF ABL:(LOCAL:0):主导度Ｕ < 100 && !GETBIT(TALENT:(LOCAL:0):淫乱系, 素质_淫乱_サド)
+		CONTINUE
+	SIF LOCAL == 君主
+		CONTINUE
+	IF CFLAG:(LOCAL:0):好感度 > 好感度保存
+		;条件を满たすキャラのうち、好感度が最大のキャラを探索
+		申し出キャラ = LOCAL
+		好感度保存 = CFLAG:LOCAL:好感度
+	ENDIF
+NEXT
+
+;条件を满たすキャラが见つかった场合
+IF 申し出キャラ >= 0
+	PRINTFORML %ANAME(MASTER)%拒绝了招揽、见到这种情况的%ANAME(申し出キャラ)%向着%ANAME(君主)%、
+	;TranslatedMark %ANAME(MASTER)%が仕官を拒むと、それを见ていた%ANAME(申し出キャラ)%が%ANAME(君主)%に对して、
+	PRINTFORMW 申请把招降的任务交给自己
+	;TranslatedMark 自分に说得を任せてほしいと申し出た
+	PRINTFORMW %ANAME(君主)%听到%ANAME(申し出キャラ)%的话之后、把%ANAME(MASTER)%交给了%ANAME(申し出キャラ)%处置…
+	;TranslatedMark %ANAME(君主)%は%ANAME(申し出キャラ)%の言叶を闻き入れて、%ANAME(MASTER)%の处遇を%ANAME(申し出キャラ)%に任せた…
+	CALL COLOR_PRINTW(@"%ANAME(MASTER)%成为了%ANAME(君主)%的俘虏", カラー_注意)
+	;TranslatedMark @"%ANAME(MASTER)%は%ANAME(君主)%の捕虏となりました", カラー_注意
+	FLAG:逆调教メイン调教者 = GET_ID(申し出キャラ)
+	RETURN 0
+ENDIF
+
+IF MAX(CFLAG:君主:好感度, CFLAG:君主:依存度, CFLAG:君主:从属度, CFLAG:君主:支配度) >= 1500
+	PRINTFORMW %ANAME(君主)%无法下定决心杀了%ANAME(MASTER)%…
+	;TranslatedMark %ANAME(君主)%には%ANAME(MASTER)%を斩ることが出来ないようだ…
+	PRINTFORMW %ANAME(君主)%命令部下、把%ANAME(MASTER)%打入了大牢
+	;TranslatedMark %ANAME(君主)%は部下に对し、%ANAME(MASTER)%を投狱するように命じた
+	CALL COLOR_PRINTW(@"%ANAME(MASTER)%成为了%ANAME(君主)%的俘虏", カラー_注意)
+	;TranslatedMark @"%ANAME(MASTER)%は%ANAME(君主)%の捕虏となりました", カラー_注意
+	RETURN 0
+ENDIF
+
+申し出キャラ = -1
+好感度保存 = 0
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):所属 == 势力 && !CFLAG:(LOCAL:0):捕虏先 && CFLAG:(LOCAL:0):好感度 >= 1500
+		IF CFLAG:(LOCAL:0):好感度 > 好感度保存
+			;条件を满たすキャラのうち、好感度が最大のキャラを探索
+			申し出キャラ = LOCAL
+			好感度保存 = CFLAG:LOCAL:好感度
+		ENDIF
+	ENDIF
+NEXT
+
+;条件を满たすキャラが见つかった场合
+IF 申し出キャラ >= 0
+	PRINTFORMW %ANAME(MASTER)%拒绝了招揽、%ANAME(君主)%命令部下处刑%ANAME(MASTER)%
+	;TranslatedMark %ANAME(MASTER)%が仕官を拒むと、%ANAME(君主)%は部下に%ANAME(MASTER)%の处刑を命じた
+	PRINTFORMW 然后、看到这种情况的%ANAME(申し出キャラ)%跑到了%ANAME(君主)%面前、拼命的为%ANAME(MASTER)%求情…
+	;TranslatedMark すると、それを见ていた%ANAME(申し出キャラ)%が%ANAME(君主)%に驱け寄り、必死になって%ANAME(MASTER)%の助命を叹愿した…
+	PRINTFORML 被%ANAME(申し出キャラ)%的气势所压制的%ANAME(君主)%、
+	;TranslatedMark %ANAME(申し出キャラ)%の势いに押された%ANAME(君主)%は、
+	PRINTFORMW 总算是放弃了取走%ANAME(MASTER)%的首级的打算然后把%ANAME(MASTER)%打入了大牢
+	;TranslatedMark どうやら%ANAME(MASTER)%の首を取らずに捕虏として投狱しておくことにしたようだ
+	CALL COLOR_PRINTW(@"%ANAME(MASTER)%成为了%ANAME(君主)%的俘虏", カラー_注意)
+	;TranslatedMark @"%ANAME(MASTER)%は%ANAME(君主)%の捕虏となりました", カラー_注意
+	RETURN 0
+ENDIF
+
+;3能力に应じた确率で
+IF ABL:MASTER:武斗 + ABL:MASTER:防卫 + ABL:MASTER:知略 + ABL:MASTER:政治 >= RAND:400
+	PRINTFORMW %ANAME(君主)%、觉得杀了%ANAME(MASTER)%这样的人材实在是太可惜了
+	;TranslatedMark %ANAME(君主)%は、%ANAME(MASTER)%のような人材を斩るのを惜しんだようだ
+	PRINTFORMW %ANAME(君主)%命令部下、把%ANAME(MASTER)%打入了大牢
+	;TranslatedMark %ANAME(君主)%は部下に对し、%ANAME(MASTER)%を投狱するように命じた
+	CALL COLOR_PRINTW(@"%ANAME(MASTER)%成为了%ANAME(君主)%的俘虏", カラー_注意)
+	;TranslatedMark @"%ANAME(MASTER)%は%ANAME(君主)%の捕虏となりました", カラー_注意
+	RETURN 0
+ENDIF
+
+RETURN 1
+
+;-------------------------------------------------
+;ARG:0番のキャラが登用に应じるかどうかを判定(ARG:1=登用侧の势力、ARG:2=ARG:0の所属する势力
+;戻り值 0=拒否 1=应じる
+;-------------------------------------------------
+@JUDGE_ASSIGN(对象, 所属势力, 捕缚势力)
+#FUNCTION
+#DIM 对象
+#DIM 捕缚势力
+#DIM 所属势力
+#DIM 捕缚君主
+#DIM 所属君主
+#DIM 基准值
+#DIM 乱数
+捕缚君主 = GET_COUNTRY_BOSS(捕缚势力)
+所属君主 = GET_COUNTRY_BOSS(所属势力)
+
+;特殊势力所属なら1/2で判定を无视して应じる
+;SIF RAND:2 && IS_SP_COUNTRY(所属势力)
+;	RETURNF 1
+
+;登用侧が特殊势力で、特殊势力に堕ちていないなら却下する
+SIF RAND:2 && IS_SP_COUNTRY(捕缚势力) && !IS_FALLEN_TO_SP_COUNTRY(对象)
+	RETURNF 0
+
+;基本は30%。1000分率
+基准值 = 3000
+
+;登用侧への君主の好感度・敌对度で补正する
+SIF 捕缚君主 >= 0
+	基准值 += REL_LIKE:对象:捕缚君主 * 2 - REL_HATE:对象:捕缚君主
+
+;所属侧への好感度・敌对度で补正する
+SIF 所属君主 >= 0
+	基准值 -= REL_LIKE:对象:所属君主 * 3 - REL_HATE:对象:所属君主
+
+;主人公が登用侧
+IF CFLAG:MASTER:所属 == 捕缚势力
+	基准值 += MAX(CFLAG:对象:好感度, CFLAG:对象:依存度, CFLAG:对象:从属度, CFLAG:对象:支配度)
+;主人公が所属侧
+ELSEIF CFLAG:MASTER:所属 == 所属势力
+	基准值 -= MAX(CFLAG:对象:好感度, CFLAG:对象:依存度, CFLAG:对象:从属度, CFLAG:对象:支配度)
+ENDIF
+
+;自分が君主
+IF 对象 == 所属君主
+	基准值 -= 1000
+;所属无
+ELSEIF 所属势力 == 0
+	基准值 += 2000
+ENDIF
+
+乱数 = RAND:10000
+
+;基准值を满たさないが、乱数の3/4よりは大きいなら金を要求する
+SIF INRANGE(基准值, 乱数 / 2, 乱数)
+	RETURNF 2
+RETURNF 乱数 < 基准值
+
+;-------------------------------------------------
+;ARG:0番のキャラが条件付きで登用に应じるときの判定(ARG:1=登用侧の势力、ARG:2=ARG:0の所属する势力
+;戻り值 0=拒否 1=应じる
+;-------------------------------------------------
+@JUDGE_ASSIGN_REQUIRE_MONEY(对象, 所属势力, 捕缚势力)
+#FUNCTION
+#DIM 对象
+#DIM 捕缚势力
+#DIM 所属势力
+#DIM 捕缚君主
+#DIM 所属君主
+#DIM 要求额
+捕缚君主 = GET_COUNTRY_BOSS(捕缚势力)
+所属君主 = GET_COUNTRY_BOSS(所属势力)
+
+;ベースはスカウトした时の额ないし（国库の10%と10000とでやすい方）を要求する
+要求额 = MAX(SCOUT_CALC_PRICE_BASIS(对象), MIN(MONEY:捕缚势力 / 10, 10000))
+
+;登用侧への君主の好感度・敌对度で补正する
+SIF 捕缚君主 >= 0
+	要求额 = 要求额 * (3000 - REL_LIKE:对象:捕缚君主 + REL_HATE:对象:捕缚君主) / 3000
+
+;登用侧への君主の好感度・敌对度で补正する
+SIF 所属君主 >= 0
+	要求额 = 要求额 * (3000 - REL_HATE:对象:所属君主 + REL_LIKE:对象:所属君主) / 3000
+
+RETURNF 要求额

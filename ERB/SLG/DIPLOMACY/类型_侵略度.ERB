@@ -1,0 +1,65 @@
+﻿;================================================
+;侵略度（阶段 4.7）：0-100 连续值，管「想不想扩张」
+;与 AI 方针（内政/编队）、外交倾向（桌上怎么谈）三轴正交
+;初值只由方针映射一次，之后由事件加减；别处不许再写 SELECTCASE 推侵略度
+;================================================
+
+;-------------------------------------------------
+;读口：调用方一律走这个函数，不直接读 COUNTRY_AGGRESSION
+;-------------------------------------------------
+@GET_AGGRESSION(势力)
+#FUNCTION
+#DIM 势力
+
+IF !INRANGE(势力, 0, MAX_COUNTRY - 1) || !IS_COUNTRY(势力)
+	RETURNF 50
+ENDIF
+RETURNF LIMIT(COUNTRY_AGGRESSION:(势力), 侵略度最小, 侵略度最大)
+
+;-------------------------------------------------
+;初值：按方针映射一次并落标志（30卷 §18.1）
+;0 也是合法侵略度，所以不能拿「值为 0」当未初始化，必须看标志
+;-------------------------------------------------
+@初始化侵略度(势力)
+#DIM 势力
+
+IF !INRANGE(势力, 0, MAX_COUNTRY - 1) || !IS_COUNTRY(势力)
+	RETURN
+ENDIF
+IF COUNTRY_AGGRESSION_SET:(势力)
+	RETURN
+ENDIF
+COUNTRY_AGGRESSION_SET:(势力) = 1
+
+SELECTCASE COUNTRY_POLICY:(势力)
+	CASE AI_防卫
+		COUNTRY_AGGRESSION:(势力) = 35
+	CASE AI_内政
+		COUNTRY_AGGRESSION:(势力) = 40
+	CASE AI_外交
+		COUNTRY_AGGRESSION:(势力) = 45
+	CASE AI_好战
+		COUNTRY_AGGRESSION:(势力) = 65
+	CASE AI_蛮行
+		COUNTRY_AGGRESSION:(势力) = 75
+	CASE AI_ホフゴブリン
+		COUNTRY_AGGRESSION:(势力) = 100
+	CASEELSE
+		COUNTRY_AGGRESSION:(势力) = 50
+ENDSELECT
+
+COUNTRY_AGGRESSION:(势力) = LIMIT(COUNTRY_AGGRESSION:(势力), 侵略度最小, 侵略度最大)
+RETURN
+
+;-------------------------------------------------
+;写口：事件只经这里改侵略度
+;-------------------------------------------------
+@SET_AGGRESSION(势力, 增量)
+#DIM 势力
+#DIM 增量
+
+IF !INRANGE(势力, 0, MAX_COUNTRY - 1) || !IS_COUNTRY(势力)
+	RETURN 0
+ENDIF
+COUNTRY_AGGRESSION:(势力) = LIMIT(COUNTRY_AGGRESSION:(势力) + 增量, 侵略度最小, 侵略度最大)
+RETURN 1

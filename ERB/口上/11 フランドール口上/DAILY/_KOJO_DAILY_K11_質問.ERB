@@ -1,0 +1,135 @@
+﻿@KOJO_DAILY_K11_QUESTION_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K11_QUESTION_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K11_QUESTION_DECISION(对象)
+#DIM 对象
+#DIM レミリア
+レミリア = NAME_TO_CHARA("レミリア")
+
+SIF KDVAR:对象:フランドール_质问
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1) && CHECK_KOJO_DAILY_HAPPEN(レミリア)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K11_QUESTION_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;------------------------------------
+;デイリーイベント本体
+;创意工夫
+;发生判定に失败した场合（イベントが发生しない场合）はマイナス１を返すこと
+;-----------------------------------
+@KOJO_DAILY_K11_QUESTION(对象)
+#DIM 对象
+#DIM レミリア
+
+レミリア = NAME_TO_CHARA("レミリア")
+
+KDVAR:对象:フランドール_质问 = 1
+
+
+PRINTFORMW 「呐呐、%ANAME(MASTER)%」
+;TranslatedMark 「ねぇ、%ANAME(MASTER)%」
+PRINTFORMW 和%ANAME(对象)%游玩的时候，突然被问到
+;TranslatedMark %ANAME(对象)%と游んでいると、ふいに寻ねられた
+PRINTFORMW 「那家伙和%ANAME(MASTER)%、谁比较强呢？」
+;TranslatedMark 「あいつと%ANAME(MASTER)%と、どっちが强いの？」
+PRINTFORML ……那家伙大概是指%ANAME(レミリア)%吧
+;TranslatedMark ……あいつというのは、%ANAME(レミリア)%のことだろう
+PRINTFORML %ANAME(对象)%的确很强、而%PRONOUN(レミリア)%亦是实力强大的吸血鬼
+;TranslatedMark %ANAME(对象)%も大概だが、%PRONOUN(レミリア)%もずいぶん强力な吸血鬼だ
+PRINTFORML 但强也可以包含很多方面的意义、那么……
+;TranslatedMark 强いといっても色々あろうが、さて……
+
+CALL ASK_MULTI("自己吧", @"%ANAME(レミリア)%吧", "不知道啊")
+;TranslatedMark "自分かな", @"%ANAME(レミリア)%かな", "わからないな"
+
+IF GROUPMATCH(RESULT, 1, 2)
+	PRINTFORMW 「哼ー嗯」
+	;TranslatedMark 「ふーん」
+	PRINTFORMW 看起来失去兴趣的样子
+	;TranslatedMark あまり兴味を引かなかったようだ
+	PRINTFORMW 没有再继续这个话题了……
+	;TranslatedMark 话题はそれ以上续かなかった……
+	RETURN 1
+ENDIF
+
+PRINTFORMW 「诶、真的吗？」
+;TranslatedMark 「……大风吕敷を広げているのかな？」
+PRINTFORMW 「那么……我们之间谁比较强、用弹幕游戏来决定吧！」
+;TranslatedMark 「なら……私とどっちが强いか、弹幕ごっこしようよ」
+PRINTFORMW 说完这句后%ANAME(对象)%放出了认真的弹幕
+;TranslatedMark 言うなり%ANAME(对象)%は、明らかに本气の弹幕をぶっ放してきた
+PRINTFORMW 要是不认真应付的话就会受伤了……！
+;TranslatedMark こっちも真面目にやらないと怪我をする……！
+
+IF ABL:MASTER:武斗 + ABL:MASTER:知略 / 3 < ABL:对象:武斗
+	PRINTFORMW 「嗯ー、没什么大不了呀」
+	;TranslatedMark 「うーん、大したことなかったや」
+	PRINTFORMW 「这样的话、大概还是那家伙比较强吧？」
+	;TranslatedMark 「これなら、あいつの方が强いんじゃないかな？」
+	PRINTFORML ……输了
+	;TranslatedMark ……负けてしまった
+	PRINTFORML 不愧是吸血鬼、强得不得了
+	;TranslatedMark 流石に吸血鬼、むちゃくちゃな强さだった
+	PRINTFORMW 无论如何、还是先治疗一下吧……
+	;TranslatedMark とりあえず、怪我を治疗することにした……
+	CALL ADD_COOLTIME(MASTER, 3)
+	RETURN 1
+ENDIF
+
+PRINTFORMW 「嗯ー……被干掉了」
+;TranslatedMark 「うーん……やられちゃった」
+PRINTFORMW 被吓到了……
+;TranslatedMark ひやひやさせられた……
+PRINTFORML 但这种单纯只靠力量的弹幕还是有办法破解的
+;TranslatedMark 力まかせな单纯な弹幕だからなんとかなった
+PRINTFORMW 如果战斗时间再长一点的话说不定会很危险……
+;TranslatedMark もう少し理诘めで来られていたら危なかったかもしれない……
+PRINTFORMW 「的确、比那家伙强得多了ー」
+;TranslatedMark 「确かに、あいつよりも强いみたいだね」
+PRINTFORMW 「因为我比那家伙强、所以打赢了我的你绝对比那家伙强」
+;TranslatedMark 「私はあいつより强い。その私に胜つんだからそうもなるか」
+PRINTFORMW 「嗯ー、我也要加油呢ー」
+;TranslatedMark 「……癪だな。もっと强くならないといけないかな」
+PRINTFORMW 虽然过程简直是灾难、但也令%ANAME(对象)%提起干劲了
+;TranslatedMark とんだ灾难だったが、%ANAME(对象)%はやる气をだしたようだ
+PRINTFORMW 算是不错的结果吧……
+;TranslatedMark ならよしとするか……
+
+CALL COLOR_PRINTW(@"%ANAME(对象)%的能力上升了", カラー_注意)
+;TranslatedMark %ANAME(对象)%の能力が上升しました
+
+ABL:对象:武斗 += 3
+ABL:对象:知略 += 3
+CFLAG:对象:好感度 += 100
+
+CALL SKILL_FORGET_BY_NAME(对象, スキル_ジャンル_PERSONAL, "狂气")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(对象)%遗忘了技能「狂气」！", カラー_注意)
+	;TranslatedMark %ANAME(对象)%はスキル「狂气」を忘れた！
+
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_PERSONAL, 11, "莱瓦汀")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(对象)%学会了技能「莱瓦汀」", カラー_注意)
+	;TranslatedMark %ANAME(对象)%はスキル「レーヴァテイン」を习得した！
+
+RETURN 1

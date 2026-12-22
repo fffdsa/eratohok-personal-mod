@@ -1,0 +1,747 @@
+﻿;-------------------------------------------------
+;会谈性的
+;-------------------------------------------------
+@SELECT_CHARA_LIST_SHOW_LOGIC_DIPLOMACY_TALK_SEX(对象)
+#DIM 对象
+RETURN CFLAG:对象:行动不能状态 != 行动不能_子供 && CFLAG:对象:所属 == CFLAG:MASTER:所属 && !IS_ANIMAL(对象)
+
+@SELECT_CHARA_LIST_SELECT_LOGIC_DIPLOMACY_TALK_SEX(对象)
+#DIM 对象
+RETURN IS_FREE(对象) && CFLAG:对象:捕虏先 == 0 && TALK_CAN_GIVE_SEX(对象)
+
+;---------------------------
+;会谈にて女を用意した场合
+;---------------------------
+@DIPLOMACY_TALK_SEX(提供先)
+#DIM プレイ内容
+#DIM 提供先
+#DIM 提供元
+#DIM 满足度
+#DIM FIRST_LINE
+#DIM CONST 相互口交 = 0
+#DIM CONST 相互插入 = 1
+#DIM CONST 相互肛交 = 2
+#DIM CONST 给对方口交 = 3
+#DIM CONST 被对方口交 = 4
+#DIM CONST 上了对方 = 5
+#DIM CONST 被对方上 = 6
+#DIM CONST 爆对方菊花 = 7
+#DIM CONST 被对方爆菊 = 8
+#DIM CONST 舐对方小穴 = 9
+#DIM CONST 被对方舐阴 = 10
+#DIM CONST 磨镜 = 11
+#DIM CONST 接吻 = 12
+#DIM CONST 乱交 = 13
+#DIM CONST 被提供给士兵 = 14
+#DIM CONST 表演舞蹈 = 15
+#DIM CONST 泛用 = 16
+VARSET 满足度
+$SELECT_CHARA
+CALL SINGLE_DRAWLINE
+PRINTFORML %ANAME(MASTER)%打算提供「快感」
+PRINTFORML 没有足够的性知识的话无法进行、
+PRINTFORML 如果命令其他人送上身体的话至少也需要那个角色屈服
+PRINTFORML 或者、不抵抗对其他人送出身体的荡货也可以……
+PRINTFORML 那么、要派出谁……
+CALL SINGLE_DRAWLINE
+CALL SELECT_CHARA_LIST("DIPLOMACY_TALK_SEX", "DIPLOMACY_TALK_SEX", "DEFAULT", "欲望", "性技", "奉仕", "性交", "政治")
+SIF RESULT == -1
+	RETURN -1
+提供元 = RESULT
+CALL SELECT_PLAY_LIST(提供元, 提供先)
+SIF RESULT == -1
+	GOTO SELECT_CHARA
+プレイ内容 = RESULT
+SELECTCASE プレイ内容
+	CASE 相互口交
+		IF HAS_PENIS(提供先) && HAS_PENIS(提供元)
+			PRINTFORML %ANAME(提供先)%马上、脱掉了%ANAME(提供元)%的衣服、也脱掉了自己的衣服
+			PRINTFORML 两人双腿之间的肉棒、期待着快感很快就勃起了……
+			PRINTFORML %ANAME(提供先)%把自己的肉棒贴住了%ANAME(提供元)%的那话儿、轻轻地动着腰
+			PRINTFORML 两个人的肉棒、已经分泌出了一点点先走汁……
+			PRINTFORML 之后%ANAME(提供先)%让%ANAME(提供元)%仰躺着、在他身上交错着压了上去
+			PRINTFORML 让%ANAME(提供元)%进行着奉仕的同时、自己也含弄这%ANAME(提供元)%的肉棒……
+			CALL FUCK(提供先, "欲望, 奉仕, 性技, Ｃ, 射精, 口淫, 精爱", "接吻丧失, 口内射精", 0, @"%ANAME(提供元)%的肉棒", "", "", "为了维持外交关系的和奸")
+			CALL FUCK(提供元, "欲望, 奉仕, 性技, Ｃ, 射精, 口淫, 精爱", "接吻丧失, 口内射精", 0, @"%ANAME(提供先)%的肉棒", "", "", "为了维持外交关系的和奸")
+			PRINTFORML 这样的行为让两个人射精了好几次、持续互相对彼此的脸上发射着汁液……
+		ELSE
+			GOTO SELECT_CHARA
+		ENDIF
+	CASE 相互插入
+		IF HAS_VAGINA(提供先) && HAS_PENIS(提供先) && HAS_VAGINA(提供元) && HAS_PENIS(提供元)
+			PRINTFORML %ANAME(提供先)%马上、脱掉了%ANAME(提供元)%的衣服、也脱掉了自己的衣服
+			PRINTFORML 两人双腿之间的肉棒、期待着快感很快就勃起了……
+			PRINTFORML %ANAME(提供先)%把自己的肉棒贴住了%ANAME(提供元)%的那话儿、轻轻地动着腰
+			PRINTFORML 两个人的肉棒、已经分泌出了一点点先走汁……
+			SELECTCASE RAND:7
+				CASE 0
+					PRINTFORML 接着%ANAME(提供先)%、让%ANAME(提供元)%四肢着地趴着、从后面插入了小穴
+				CASE 1
+					PRINTFORML 接着%ANAME(提供先)%、让%ANAME(提供元)%仰躺着、压在上面插进了小穴
+				CASE 2
+					PRINTFORML 接着%ANAME(提供先)%、让%ANAME(提供元)%扶着墙翘起屁股、从后面插入了小穴
+				CASE 3
+					PRINTFORML 接着%ANAME(提供先)%、抱住%ANAME(提供元)%、就这样站着插入了小穴
+				CASE 4
+					PRINTFORML 接着%ANAME(提供先)%坐了下来、让%ANAME(提供元)%对着她跨坐上来、在下面往上顶着腰
+				CASE 5
+					PRINTFORML 接着%ANAME(提供先)%坐了下来、让%ANAME(提供元)%背对着她跨坐上来、在下面往上顶着腰
+				CASE 6
+					PRINTFORML 接着%ANAME(提供先)%仰着躺了下去、让%ANAME(提供元)%跨坐在自己身上、扭动着自己的腰
+			ENDSELECT
+			PRINTFORML 不久之后%ANAME(提供先)%、在%ANAME(提供元)%的腔内直接射精了
+			SELECTCASE RAND:7
+				CASE 0
+					PRINTFORML 然后这次是自己把屁股对着%ANAME(提供元)%、摇着腰央求着做爱
+				CASE 1
+					PRINTFORML 然后这次是自己仰躺在地上、用食指掰开了秘缝央求着做爱
+				CASE 2
+					PRINTFORML 然后这次是自己扶住墙对%ANAME(提供元)%翘起屁股、央求着被从后面插入小穴
+				CASE 3
+					PRINTFORML 然后这次抱住了%ANAME(提供元)%、以站立的姿势命令对方开始侵犯自己
+				CASE 4
+					PRINTFORML 之后%ANAME(提供先)%让%ANAME(提供元)%坐着、面对着跨坐上去、要求对方在下面挺着腰
+				CASE 5
+					PRINTFORML 之后%ANAME(提供先)%让%ANAME(提供元)%坐着、背对着跨坐上去、要求对方在下面挺着腰
+				CASE 6
+					PRINTFORML 之后%ANAME(提供先)%让%ANAME(提供元)%仰躺着、跨坐在对方身上、用自己的小穴摩擦着龟头
+			ENDSELECT
+			PRINTFORML 被点燃膣内射精的欲望之火的%ANAME(提供元)%、完全没有忍住诱惑……
+			CALL FUCK(提供先, "欲望, Ｃ, Ｖ, 性交, 精爱, 射精,　Ｖ性交, Ｖ插入", "处女丧失, 童贞丧失, 膣内射精", GET_ID(提供元), "", ANAME(提供元), @"%ANAME(提供元)%的膣道", "为了维持外交关系的和奸")
+			CALL FUCK(提供元, "欲望, Ｃ, Ｖ, 性交, 精爱, 射精,　Ｖ性交, Ｖ插入", "处女丧失, 童贞丧失, 膣内射精", GET_ID(提供先), "", ANAME(提供元), @"%ANAME(提供先)%的膣道", "为了维持外交关系的和奸")
+			PRINTFORML 行为结束的时候、互相让对方的身体染上一片片的白色……
+		ELSE
+			GOTO SELECT_CHARA
+		ENDIF
+	CASE 相互肛交
+		IF HAS_PENIS(提供先) && HAS_PENIS(提供元)
+			PRINTFORML %ANAME(提供先)%马上、脱掉了%ANAME(提供元)%的衣服、也脱掉了自己的衣服
+			PRINTFORML 两人双腿之间的肉棒、期待着快感很快就勃起了……
+			PRINTFORML %ANAME(提供先)%把自己的肉棒贴住了%ANAME(提供元)%的那话儿、轻轻地动着腰
+			PRINTFORML 两个人的肉棒、已经分泌出了一点点先走汁……
+			SELECTCASE RAND:7
+				CASE 0
+					PRINTFORML 接着%ANAME(提供先)%、让%ANAME(提供元)%四肢着地趴着、从后面插入了菊穴
+				CASE 1
+					PRINTFORML 接着%ANAME(提供先)%、让%ANAME(提供元)%仰躺着、压在上面插进了菊穴
+				CASE 2
+					PRINTFORML 接着%ANAME(提供先)%、让%ANAME(提供元)%扶着墙翘起屁股、从后面插入了菊穴
+				CASE 3
+					PRINTFORML 接着%ANAME(提供先)%、抱住%ANAME(提供元)%、就这样站着插入了菊穴
+				CASE 4
+					PRINTFORML 接着%ANAME(提供先)%坐了下来、让%ANAME(提供元)%对着她跨坐上来、在下面往上顶着菊穴
+				CASE 5
+					PRINTFORML 接着%ANAME(提供先)%坐了下来、让%ANAME(提供元)%背对着她跨坐上来、在下面往上顶着菊穴
+				CASE 6
+					PRINTFORML 接着%ANAME(提供先)%仰着躺了下去、让%ANAME(提供元)%跨坐在自己身上、扭动着自己的腰
+			ENDSELECT
+			PRINTFORML 然后%ANAME(提供先)%、在%ANAME(提供元)%的肛内充分射精了
+			PRINTFORML 接着这次是自己把屁股对着%ANAME(提供元)%、央求着性交
+			SELECTCASE RAND:7
+				CASE 0
+					PRINTFORML 然后这次是自己把屁股对着%ANAME(提供元)%、摇着腰央求着肛交
+				CASE 1
+					PRINTFORML 然后这次是自己仰躺在地上、用食指掰开了菊穴央求着肛交
+				CASE 2
+					PRINTFORML 然后这次是自己扶住墙对%ANAME(提供元)%翘起屁股、央求着被从后面插入菊穴
+				CASE 3
+					PRINTFORML 然后这次抱住了%ANAME(提供元)%、以站立的姿势命令对方开始侵犯自己的菊穴
+				CASE 4
+					PRINTFORML 之后%ANAME(提供先)%让%ANAME(提供元)%坐着、面对着跨坐上去、要求对方在下面插着菊穴
+				CASE 5
+					PRINTFORML 之后%ANAME(提供先)%让%ANAME(提供元)%坐着、背对着跨坐上去、要求对方在下面插着菊穴
+				CASE 6
+					PRINTFORML 之后%ANAME(提供先)%让%ANAME(提供元)%仰躺着、跨坐在对方身上、用自己的菊穴摩擦着龟头
+			ENDSELECT
+			PRINTFORML 被点燃肛内射精的欲望之火的%ANAME(提供元)%、完全没有忍住诱惑……
+			CALL FUCK(提供先, "欲望, Ｃ, Ａ, 性交, 精爱, 射精, Ａ性交, Ａ插入", "Ａ处女丧失, 童贞丧失, 肠内射精", 0, "", ANAME(提供元), @"%ANAME(提供元)%的肛门", "为了维持外交关系的和奸")
+			CALL FUCK(提供元, "欲望, Ｃ, Ａ, 性交, 精爱, 射精, Ａ性交, Ａ插入", "Ａ处女丧失, 童贞丧失, 肠内射精", 0, "", ANAME(提供元), @"%ANAME(提供先)%の肛门", "为了维持外交关系的和奸")
+			PRINTFORML 行为结束的时候、互相让对方的身体染上一片片的白色……
+		ELSE
+			GOTO SELECT_CHARA
+		ENDIF
+	CASE 乱交
+		IF HAS_VAGINA(提供先) && HAS_PENIS(提供先) && HAS_VAGINA(提供元) && HAS_PENIS(提供元)
+			PRINTFORML %ANAME(提供先)%马上、脱掉了%ANAME(提供元)%的衣服、也脱掉了自己的衣服
+			PRINTFORML 两人双腿之间的肉棒、期待着快感很快就勃起了……
+			PRINTFORML %ANAME(提供先)%把自己的肉棒贴住了%ANAME(提供元)%的那话儿、轻轻地动着腰
+			PRINTFORML 两个人的肉棒、已经分泌出了一点点先走汁……
+			PRINTFORML 突然、%ANAME(提供先)%啪啪的拍起了手
+			PRINTFORML 然后、穿着淫荡服装的男女一个接一个的进入了房间。围在了%ANAME(提供先)%身边
+			PRINTFORML 他们・她们也互相交合着、%ANAME(提供元)%和%ANAME(提供先)%两个人、不管是谁都和对方做爱、名副其实的精魂殆尽了……
+			CALL FUCK(提供先, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 射精, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ插入, Ａ插入, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, 童贞丧失, 膣内射精, 肠内射精, 口内射精", (RAND:2 ? GET_SPERM_ID("士兵") # GET_ID(提供元)), @"\@ RAND:2 ?%ANAME(提供元)%的肉棒 # %ANAME(提供先)%的私兵的肉棒\@", @"\@ RAND:2 ?%ANAME(提供元)% # %ANAME(提供先)%的私兵\@", @"\@ RAND:2 ?%ANAME(提供元)% # %ANAME(提供先)%的私兵\@的\@ RAND:2 ? 膣道 # 肛门 \@", "为了维持外交关系的轮奸")
+			CALL FUCK(提供元, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 射精, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ插入, Ａ插入, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, 童贞丧失, 膣内射精, 肠内射精, 口内射精", (RAND:2 ? GET_SPERM_ID("士兵") # GET_ID(提供先)), @"\@ RAND:2 ?%ANAME(提供先)%的肉棒 # %ANAME(提供先)%的私兵的肉棒\@", @"\@ RAND:2 ?%ANAME(提供先)% # %ANAME(提供先)%的私兵\@", @"\@ RAND:2 ?%ANAME(提供先)% # %ANAME(提供先)%的私兵\@的\@ RAND:2 ? 膣道 # 肛门 \@", "为了维持外交关系的轮奸")
+			PRINTFORML 宴会结束的时候、两个人全身都被染成了白色
+		ELSEIF HAS_VAGINA(提供元) && HAS_VAGINA(提供先)
+			PRINTFORML %ANAME(提供先)%马上、脱掉了%ANAME(提供元)%的衣服、也脱掉了自己的衣服
+			PRINTFORML 二人の秘裂は、快乐への期待でとろとろになっている……
+			PRINTFORML 突然、%ANAME(提供先)%啪啪的拍起了手
+			PRINTFORML 然后、强壮的士兵一个接一个的进入了房间
+			PRINTFORML 就这样、%ANAME(提供先)%和%ANAME(提供元)%、以慰安的名义开始和士兵们乱交……
+			PRINTFORML 之后事情终于结束了、只有全身所有洞都溢出着精液的%ANAME(提供元)%和%ANAME(提供先)%还留在那里
+			CALL FUCK(提供先, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 射精, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, 童贞丧失, 膣内射精, 肠内射精, 口内射精", (RAND:2 ? GET_SPERM_ID("士兵") # GET_ID(提供元)), @"%ANAME(提供先)%的私兵的肉棒", @"%ANAME(提供先)%的私兵", "", "为了维持外交关系的轮奸")
+			CALL FUCK(提供元, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 射精, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, 童贞丧失, 膣内射精, 肠内射精, 口内射精", (RAND:2 ? GET_SPERM_ID("士兵") # GET_ID(提供先)), @"%ANAME(提供先)%的私兵的肉棒", @"%ANAME(提供先)%的私兵", "", "为了维持外交关系的轮奸")
+		ELSE
+			GOTO SELECT_CHARA
+		ENDIF
+	CASE 给对方口交
+		IF HAS_PENIS(提供先)
+			PRINTFORML %ANAME(提供先)%马上、脱掉了%ANAME(提供元)%的衣服、也脱掉了自己的衣服
+			PRINTFORML %ANAME(提供先)%腿间的肉棒、期待着快感很快就勃起了……
+			PRINTFORML %ANAME(提供先)%让%ANAME(提供元)%跪着、把自己的肉棒压在%ANAME(提供元)%的脸上
+			PRINTFORML 什么都没有说就察觉到的%ANAME(提供元)%、马上开始奉仕着%ANAME(提供先)%的肉棒……
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 浓厚的雄性气味、充满了味觉和嗅觉……
+				CASE 1
+					PRINTFORML 室内充满了舔弄肉棒的水声……
+				CASE 2
+					PRINTFORML 浓浓的雄性荷尔蒙让%ANAME(提供元)%的脑袋发晕、垂下了眼角……
+			ENDSELECT
+			PRINTFORML 之后%ANAME(提供先)%低声呻吟。在%ANAME(提供元)%的口中直接射出了精子
+			PRINTFORML %ANAME(提供元)%责弄着自己的私处、发出声音把精液喝光了……
+			CALL FUCK(提供先, "欲望, Ｃ, 射精")
+			CALL FUCK(提供元, "奉仕, 性技, 口淫, 精爱", "接吻丧失, 口内射精", 0, @"%ANAME(提供先)%的肉棒", "", "", "为了维持外交关系的和奸")
+		ELSE
+			GOTO SELECT_CHARA
+		ENDIF
+	CASE 被对方口交
+		IF HAS_PENIS(提供元)
+			PRINTFORML %ANAME(提供先)%马上、脱掉了%ANAME(提供元)%的衣服、也脱掉了自己的衣服
+			PRINTFORML %ANAME(提供元)%腿间的肉棒、期待着快感很快就勃起了……
+			PRINTFORML %ANAME(提供先)%非常期待的样子、用舌头舔了舔嘴唇
+			PRINTFORML %ANAME(提供先)%让%ANAME(提供元)%坐在椅子上然后跪在了身边
+			PRINTFORML %ANAME(提供元)%很知趣的张开了双腿、%ANAME(提供先)%马上就把肉棒含住了……
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORML 浓厚的雄性气味、充满了味觉和嗅觉……
+				CASE 1
+					PRINTFORML 室内充满了舔弄肉棒的水声……
+				CASE 2
+					PRINTFORML 浓浓的雄性荷尔蒙让%ANAME(提供先)%的脑袋发晕、垂下了眼角……
+			ENDSELECT
+			PRINTFORML 之后%ANAME(提供元)%低声呻吟。在%ANAME(提供先)%的口中直接射出了精子
+			PRINTFORML %ANAME(提供先)%责弄着自己的私处、发出声音把精液喝光了……
+			CALL FUCK(提供先, "奉仕, 性技, 口淫, 精爱", "接吻丧失, 口内射精", 0, @"%ANAME(提供元)%的肉棒", "", "", "为了维持外交关系的和奸")
+			CALL FUCK(提供元, "欲望, Ｃ, 射精")
+		ELSE
+			GOTO SELECT_CHARA
+		ENDIF
+	CASE 上了对方
+		IF HAS_PENIS(提供元) && HAS_VAGINA(提供先)
+			PRINTFORML %ANAME(提供先)%马上、脱掉了%ANAME(提供元)%的衣服、也脱掉了自己的衣服
+			PRINTFORML %ANAME(提供元)%腿间的肉棒、期待着快感很快就勃起了……
+			PRINTFORML %ANAME(提供先)%非常期待的样子、用舌头舔了舔嘴唇
+			SELECTCASE RAND:7
+				CASE 0
+					PRINTFORML %ANAME(提供先)%自己把屁股对着%ANAME(提供元)%、摇着腰央求着做爱
+				CASE 1
+					PRINTFORML %ANAME(提供先)%自己仰躺在地上、用食指掰开了秘缝央求着做爱
+				CASE 2
+					PRINTFORML %ANAME(提供先)%自己扶住墙对%ANAME(提供元)%翘起屁股、央求着被从后面插入小穴
+				CASE 3
+					PRINTFORML %ANAME(提供先)%抱住了%ANAME(提供元)%、以站立的姿势命令对方开始侵犯自己
+				CASE 4
+					PRINTFORML %ANAME(提供先)%让%ANAME(提供元)%坐着、面对着跨坐上去、要求对方在下面挺着腰
+				CASE 5
+					PRINTFORML %ANAME(提供先)%让%ANAME(提供元)%坐着、背对着跨坐上去、要求对方在下面挺着腰
+				CASE 6
+					PRINTFORML %ANAME(提供先)%让%ANAME(提供元)%仰躺着、跨坐在对方身上、用自己的小穴摩擦着龟头
+			ENDSELECT
+			PRINTFORML %ANAME(提供元)%被命令着、插入了%ANAME(提供先)%的小穴……
+			PRINTFORML 不久%ANAME(提供元)%就到了极限、就这样在%ANAME(提供先)%的腔内射精了……
+			PRINTFORML 从拔出肉棒后的小穴内、滴下了白色的粘糊液体……
+			CALL FUCK(提供先, "欲望, Ｖ, 性交, 精爱, Ｖ性交", "处女丧失, 膣内射精", GET_ID(提供元), "", ANAME(提供元), "", "为了维持外交关系的和奸")
+			CALL FUCK(提供元, "欲望, Ｃ, 性交, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(提供先)%的膣道", "为了维持外交关系的和奸")
+		ELSE
+			GOTO SELECT_CHARA
+		ENDIF
+	CASE 被对方上
+		IF HAS_PENIS(提供先) && HAS_VAGINA(提供元)
+			PRINTFORML %ANAME(提供先)%马上、脱掉了%ANAME(提供元)%的衣服、也脱掉了自己的衣服
+			PRINTFORML %ANAME(提供先)%腿间的肉棒、期待着快感很快就勃起了……
+			SELECTCASE RAND:7
+				CASE 0
+					PRINTFORML %ANAME(提供先)%、让%ANAME(提供元)%四肢着地趴着、从后面插入了小穴
+				CASE 1
+					PRINTFORML %ANAME(提供先)%、让%ANAME(提供元)%仰躺着、压在上面插进了小穴
+				CASE 2
+					PRINTFORML %ANAME(提供先)%、让%ANAME(提供元)%扶着墙翘起屁股、从后面插入了小穴
+				CASE 3
+					PRINTFORML %ANAME(提供先)%、抱住%ANAME(提供元)%、就这样站着插入了小穴
+				CASE 4
+					PRINTFORML %ANAME(提供先)%坐了下来、让%ANAME(提供元)%对着她跨坐上来、在下面往上顶着腰
+				CASE 5
+					PRINTFORML %ANAME(提供先)%坐了下来、让%ANAME(提供元)%背对着她跨坐上来、在下面往上顶着腰
+				CASE 6
+					PRINTFORML %ANAME(提供先)%仰着躺了下去、让%ANAME(提供元)%跨坐在自己身上、扭动着自己的腰
+			ENDSELECT
+			CALL FUCK(提供先, "欲望, Ｃ, 性交, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(提供元)%的膣道", "为了维持外交关系的和奸")
+			CALL FUCK(提供元, "欲望, Ｖ, 性交, 精爱, Ｖ性交", "处女丧失, 膣内射精", GET_ID(提供先), "", ANAME(提供先), "", "为了维持外交关系的和奸")
+			PRINTFORML 不久之后%ANAME(提供先)%、在%ANAME(提供元)%的腔内直接射精了
+			PRINTFORML 从拔出肉棒后的小穴内、滴下了白色的粘糊液体……
+		ELSE
+			GOTO SELECT_CHARA
+		ENDIF
+	CASE 爆对方菊花
+		IF HAS_PENIS(提供元)
+			PRINTFORML %ANAME(提供先)%马上、脱掉了%ANAME(提供元)%的衣服、也脱掉了自己的衣服
+			PRINTFORML %ANAME(提供元)%腿间的肉棒、期待着快感很快就勃起了……
+			PRINTFORML %ANAME(提供先)%非常期待的样子、用舌头舔了舔嘴唇
+			SELECTCASE RAND:7
+				CASE 0
+					PRINTFORML %ANAME(提供先)%自己把屁股对着%ANAME(提供元)%、摇着腰央求着肛交
+				CASE 1
+					PRINTFORML %ANAME(提供先)%自己仰躺在地上、用食指掰开了菊穴央求着肛交
+				CASE 2
+					PRINTFORML %ANAME(提供先)%自己扶住墙对%ANAME(提供元)%翘起屁股、央求着被从后面插入菊穴
+				CASE 3
+					PRINTFORML %ANAME(提供先)%抱住了%ANAME(提供元)%、以站立的姿势命令对方开始侵犯自己的菊穴
+				CASE 4
+					PRINTFORML %ANAME(提供先)%让%ANAME(提供元)%坐着、面对着跨坐上去、要求对方在下面插着菊穴
+				CASE 5
+					PRINTFORML %ANAME(提供先)%让%ANAME(提供元)%坐着、背对着跨坐上去、要求对方在下面插着菊穴
+				CASE 6
+					PRINTFORML %ANAME(提供先)%让%ANAME(提供元)%仰躺着、跨坐在对方身上、用自己的菊穴摩擦着龟头
+			ENDSELECT
+			PRINTFORML %ANAME(提供元)%被命令着、插入了%ANAME(提供先)%的菊穴……
+			CALL FUCK(提供先, "欲望, Ａ, 性交, 精爱, Ａ性交", "Ａ处女丧失, 肠内射精", 0, "", ANAME(提供元), "", "为了维持外交关系的和奸")
+			CALL FUCK(提供元, "欲望, Ｃ, 性交, 射精, Ａ插入", "童贞丧失", 0, "", "", @"%ANAME(提供先)%の肛门", "为了维持外交关系的和奸")
+			PRINTFORML 不久%ANAME(提供元)%就到了极限、就这样在%ANAME(提供先)%的肛内射精了……
+			PRINTFORML 从拔出肉棒后的菊穴内、滴下了白色的粘糊液体……
+		ELSE
+			GOTO SELECT_CHARA
+		ENDIF
+	CASE 被对方爆菊
+		IF HAS_PENIS(提供先)
+			PRINTFORML %ANAME(提供先)%马上、脱掉了%ANAME(提供元)%的衣服、也脱掉了自己的衣服
+			PRINTFORML %ANAME(提供先)%腿间的肉棒、期待着快感很快就勃起了……
+			SELECTCASE RAND:7
+				CASE 0
+					PRINTFORML %ANAME(提供先)%、让%ANAME(提供元)%四肢着地趴着、从后面插入了菊穴
+				CASE 1
+					PRINTFORML %ANAME(提供先)%、让%ANAME(提供元)%仰躺着、压在上面插进了菊穴
+				CASE 2
+					PRINTFORML %ANAME(提供先)%、让%ANAME(提供元)%扶着墙翘起屁股、从后面插入了菊穴
+				CASE 3
+					PRINTFORML %ANAME(提供先)%、抱住%ANAME(提供元)%、就这样站着插入了小穴
+				CASE 4
+					PRINTFORML %ANAME(提供先)%坐了下来、让%ANAME(提供元)%对着她跨坐上来、在下面往上顶着菊穴
+				CASE 5
+					PRINTFORML %ANAME(提供先)%坐了下来、让%ANAME(提供元)%背对着她跨坐上来、在下面往上顶着菊穴
+				CASE 6
+					PRINTFORML %ANAME(提供先)%仰着躺了下去、让%ANAME(提供元)%跨坐在自己身上、扭动着自己的腰
+			ENDSELECT
+			CALL FUCK(提供先, "欲望, Ｃ, 性交, 射精, Ａ插入", "童贞丧失", 0, "", "", @"%ANAME(提供元)%的肛门", "为了维持外交关系的和奸")
+			CALL FUCK(提供元, "欲望, Ａ, 性交, 精爱, Ａ性交", "Ａ处女丧失, 肠内射精", 0, "", ANAME(提供先), "", "为了维持外交关系的和奸")
+			PRINTFORML 然后%ANAME(提供先)%、在%ANAME(提供元)%的肛内充分射精了
+			PRINTFORML 从拔出肉棒后的菊穴内、滴下了白色的粘糊液体……
+		ELSE
+			GOTO SELECT_CHARA
+		ENDIF
+	CASE 舐对方小穴
+		IF HAS_VAGINA(提供先)
+			PRINTFORML %ANAME(提供先)%马上、脱掉了%ANAME(提供元)%的衣服、也脱掉了自己的衣服
+			PRINTFORML %ANAME(提供先)%的秘缝、期待着快感已经变得粘糊糊的了……
+			PRINTFORML %ANAME(提供先)%让%ANAME(提供元)%跪在眼前、自己坐在椅子上张开了双腿
+			PRINTFORML 什么都没有说就察觉到的%ANAME(提供元)%、马上开始奉仕着%ANAME(提供先)%的秘缝……
+			CALL FUCK(提供先, "欲望, Ｃ")
+			CALL FUCK(提供元, "奉仕, 性技, 口淫", "接吻丧失", 0, @"%ANAME(提供先)%的阴唇", "", "", "为了维持外交关系的和奸")
+		ELSE
+			GOTO SELECT_CHARA
+		ENDIF
+	CASE 被对方舐阴
+		IF HAS_VAGINA(提供元)
+			PRINTFORML %ANAME(提供先)%马上、脱掉了%ANAME(提供元)%的衣服、也脱掉了自己的衣服
+			PRINTFORML %ANAME(提供元)%的秘缝、期待着快感已经变得粘糊糊的了……
+			PRINTFORML %ANAME(提供先)%让%ANAME(提供元)%坐下、张开双腿
+			PRINTFORML 然后开始用舌头和手指责弄着秘缝和阴核……
+			CALL FUCK(提供先, "奉仕, 性技, 口淫", "接吻丧失", 0, @"%ANAME(提供元)%的阴唇", "", "", "为了维持外交关系的和奸")
+			CALL FUCK(提供元, "欲望, Ｃ")
+		ELSE
+			GOTO SELECT_CHARA
+		ENDIF
+	CASE 磨镜
+		IF HAS_VAGINA(提供元) && HAS_VAGINA(提供先)
+			PRINTFORML %ANAME(提供先)%马上、脱掉了%ANAME(提供元)%的衣服、也脱掉了自己的衣服
+			PRINTFORML 两个人的秘缝、期待着快乐已经变得湿漉漉的了……
+			PRINTFORML %ANAME(提供先)%和%ANAME(提供元)%张开了双腿、把湿润的私处重叠在一起
+			PRINTFORML 然后就这样交缠着双脚、摩擦着小缝、互相都高潮了好几次……
+		ELSE
+			GOTO SELECT_CHARA
+		ENDIF
+	CASE 接吻
+		PRINTFORML %ANAME(提供先)%马上、脱掉了%ANAME(提供元)%的衣服、也脱掉了自己的衣服
+		IF RAND:2
+			PRINTFORML %ANAME(提供先)%和%ANAME(提供元)%肌肤紧贴着、进行着浓厚的接吻……
+		ELSE
+			PRINTFORML %ANAME(提供先)%命令着%ANAME(提供元)%、给自己一个浓厚的吻……
+		ENDIF
+
+		CALL FUCK(提供先, "奉仕, 性技, 接吻", "接吻丧失", 0, @"%ANAME(提供元)%的嘴唇", "", "", "为了维持外交关系的和奸")
+		CALL FUCK(提供元, "奉仕, 性技, 接吻", "接吻丧失", 0, @"%ANAME(提供元)%的嘴唇", "", "", "为了维持外交关系的和奸")
+	CASE 被提供给士兵
+		IF HAS_VAGINA(提供元)
+			PRINTFORML %ANAME(提供先)%马上、脱掉了%ANAME(提供元)%的衣服、也脱掉了自己的衣服
+			PRINTFORML %ANAME(提供先)%腿间的肉棒、期待着快感很快就勃起了……
+			PRINTFORML 突然、%ANAME(提供先)%啪啪的拍起了手
+			PRINTFORML 然后、强壮的士兵一个接一个的进入了房间
+			PRINTFORML 就这样、%ANAME(提供元)%、以慰安的名义被提供给了士兵们……
+			CALL FUCK(提供先, "欲望, Ｃ, Ｂ, 自慰", "")
+			CALL FUCK(提供元, "欲望, 奉仕, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, Ｖ扩张, Ａ扩张, 性交, 自慰, 精爱, 露出, 排泄, 射精, 苦痛快乐, 紧缚, 被虐, 接吻, 口淫, 轮奸, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("士兵"), @"%ANAME(提供先)%的私兵的肉棒", @"%ANAME(提供先)%的私兵", "", "为了维持外交关系的轮奸")
+			PRINTFORML 之后事情终于结束了、只有全身所有洞都溢出着精液的%ANAME(提供元)%、
+			PRINTFORML 还有以%ANAME(提供元)%的痴态为素材自慰了好几次、已经精疲力尽的%ANAME(提供先)%
+		ELSE
+			GOTO SELECT_CHARA
+		ENDIF
+	CASE 表演舞蹈
+		PRINTFORML 昏暗的房间中、%ANAME(提供先)%坐在沙发之上愉快的等待着
+		PRINTFORML 那么、今晚会怎么让自己满足呢……
+		PRINTFORML ・
+		PRINTFORML ・・
+		PRINTFORMW ・・・
+		IF !RAND:3
+			PRINTFORML %ANAME(提供元)%穿着大衣来到了%ANAME(提供先)%身边
+			PRINTFORML %ANAME(提供元)%马上就脱去了大衣、大衣下只披着一层薄布就这样为%ANAME(提供先)%表演着舞蹈
+			PRINTFORML 那神秘又妖艳的美色、让两人之间形成了一个不可思议的空间……
+			PRINTFORML 连指尖都很细致的动作让%ANAME(提供先)%被魅惑住了一直凝视着
+			PRINTFORM 在薄纱下若隐若现的%ANAME(提供元)%的
+			IF GROUPMATCH(TALENT:提供元:体格, 体格_子供, 体格_小柄)
+				PRINTFORM 未成熟的肢体
+			ELSEIF GET_BUSTSIZE(提供元) > 0 || TALENT:提供元:体型 >= 体型_グラマー
+				PRINTFORM 诱人的肢体
+			ELSEIF !HAS_VAGINA(提供元) && HAS_PENIS(提供元)
+				PRINTFORM 肉体
+			ELSE
+				PRINTFORM 肢体
+			ENDIF
+			PRINTFORML 再也忍不住了、开始\@ HAS_PENIS(提供先) ? 撸动着自己的肉棒 # 责弄着自己的蜜穴 \@……
+
+		ELSEIF RAND:2
+			PRINTFORML %ANAME(提供元)%穿着艳丽的服装来到了%ANAME(提供先)%身边
+			PRINTFORM %ANAME(提供元)%那迷人的身体扭动着、一件、又一件、令人焦急的脱着衣服露出了那
+			IF GROUPMATCH(TALENT:提供元:体格, 体格_子供, 体格_小柄)
+				PRINTFORM 幼小的肢体
+			ELSEIF GET_BUSTSIZE(提供元) > 0 || TALENT:提供元:体型 >= 体型_グラマー
+				PRINTFORM 诱人的肢体
+			ELSEIF !HAS_VAGINA(提供元) && HAS_PENIS(提供元)
+				PRINTFORM 肉体
+			ELSE
+				PRINTFORM 肢体
+			ENDIF
+			PRINTFORML ……
+			PRINTFORML %ANAME(提供先)%变得满脸通红、兴奋的一边责弄着自己的\@ HAS_PENIS(提供先) ? 肉棒 # 秘唇 \@一边欣赏着淫靡的舞蹈
+			IF RAND:2 && HAS_VAGINA(提供元)
+				PRINTFORM %ANAME(提供元)%的
+				IF GROUPMATCH(TALENT:提供元:体格, 体格_子供, 体格_小柄) && GET_BUSTSIZE(提供元) < 0
+					PRINTFORM 未成熟的胸部
+				ELSEIF GET_BUSTSIZE(提供元) > 0
+					PRINTFORM 摇晃的巨乳
+				ELSE
+					PRINTFORM 匀称的酥胸
+				ENDIF
+			ELSE
+				PRINTFORM 和%ANAME(提供元)%的\@ HAS_PENIS(提供元) ? 肉棒 # 蜜穴 \@一起暴露出来的那一瞬间
+			ENDIF
+			PRINTFORML 目不转睛的%ANAME(提供先)%到达了绝顶……
+
+		ELSE
+			PRINTFORML 穿着暴露皮衣的%ANAME(提供元)%来到了%ANAME(提供先)%的身边
+			PRINTFORM %ANAME(提供元)%一边唱着淫秽的歌曲一边对%ANAME(提供先)%贴上了自己
+			IF GROUPMATCH(TALENT:提供元:体格, 体格_子供, 体格_小柄)
+				PRINTFORM 未成熟的肢体
+			ELSEIF GET_BUSTSIZE(提供元) > 0 || TALENT:提供元:体型 >= 体型_グラマー
+				PRINTFORM 诱人的肢体
+			ELSEIF !HAS_VAGINA(提供元) && HAS_PENIS(提供元)
+				PRINTFORM 肉体
+			ELSE
+				PRINTFORM 肢体
+			ENDIF
+			PRINTFORML 紧贴的肌肤传递着体温
+			PRINTFORML 像在肌肤上画画一样、不时用指尖在肌肤上划过的感觉引起了%ANAME(提供先)%的冲动……
+			PRINTFORML %ANAME(提供先)%的呼吸逐渐变得粗暴、有一种直接推倒%ANAME(提供元)%的冲动
+			PRINTFORML 被安静的%ANAME(提供元)%阻止、%ANAME(提供先)%焦躁的身体也慢慢平静下来
+			PRINTFORML 在背德的空气中、慢慢地、%ANAME(提供先)%的快感确实的到达了顶点……
+		ENDIF
+		CALL FUCK(提供元, "欲望, 露出", "")
+	CASE 泛用
+		PRINTFORML %ANAME(提供先)%享受了%ANAME(提供元)%的身体……
+	CASEELSE
+		GOTO SELECT_CHARA
+ENDSELECT
+WAIT
+满足度 = MIN(ABL:提供元:欲望 * 3, 15) + MIN(ABL:提供元:性技 * 2, 10) + MIN(ABL:提供元:奉仕 * 2, 10) + MIN(ABL:提供元:性交, 5)
+满足度 += MIN(ABL:提供先:欲望, 10)
+
+SIF TALENT:提供元:小恶魔
+	满足度 += 1
+SIF TALENT:提供元:魅惑
+	满足度 += 3
+SIF TALENT:提供元:谜之魅力
+	满足度 += 5
+SIF TALENT:提供元:人气
+	满足度 += 3
+SIF TALENT:提供元:美脚
+	满足度 += 2
+SIF TALENT:提供元:美臀
+	满足度 += 2
+SIF GET_HIPSIZE(提供元) >= 1
+	满足度 += 2
+SIF TALENT:提供元:崩坏
+	满足度 -= 10
+SIF TALENT:提供元:空虚
+	满足度 -= 10
+
+FOR LOCAL, 0, VARSIZE("SEX_TALENT_NAME")
+	SIF GETBIT(TALENT:提供元:淫乱系, LOCAL)
+		满足度 += 3
+NEXT
+
+;政治力による补正
+SELECTCASE ABL:提供元:政治 - ABL:提供先:政治
+	CASE IS >= 50
+		TIMES 满足度, 1.20
+	CASE IS >= 35
+		TIMES 满足度, 1.15
+	CASE IS >= 25
+		TIMES 满足度, 1.10
+	CASE IS >= 10
+		TIMES 满足度, 1.05
+	CASE IS < -10
+		TIMES 满足度, 0.95
+	CASE IS < -25
+		TIMES 满足度, 0.90
+	CASE IS < -35
+		TIMES 满足度, 0.85
+	CASE IS < -50
+		TIMES 满足度, 0.80
+	CASEELSE
+ENDSELECT
+
+;最低值保证
+满足度 = MAX(满足度, 5)
+
+IF IS_SP_CHARA(提供元)
+	CALL COLOR_PRINTL("特殊キャラを提供:满足度にペナルティ", カラー_警告)
+	满足度 = MAX(满足度 /10, 1)
+ENDIF
+
+IF CHECK_BUILDING_FUNCTION_SELECT(-1,CFLAG:MASTER:所属,建造物_永恒间) > 0
+	BUILDING_TEXT = BUILDING_TEXT_永恒间(CFLAG:MASTER:所属)
+ELSE
+	CALL ADD_COOLTIME(提供元, 1)
+ENDIF
+
+
+IF 提供元 == MASTER
+	CFLAG:提供先:面识 = 1
+ENDIF
+IF 提供元 != MASTER
+	LOCAL:1 = LIMIT(CFLAG:提供元:好感度 / 10, 200, 1000)
+	LOCAL:2 = LIMIT(CFLAG:提供元:从属度 / 10, 200, 1000)
+	IF CHECK_BUILDING_FUNCTION_SELECT(-1,CFLAG:MASTER:所属,建造物_永恒间) <= 0
+		CFLAG:提供元:好感度 -= LIMIT(CFLAG:提供元:好感度 / 10, 200, 1000)
+		CFLAG:提供元:从属度 -= LIMIT(CFLAG:提供元:从属度 / 10, 200, 1000)
+		PRINTL
+		PRINTFORM %ANAME(提供元), 8%:
+		PRINTFORM 好感度%TOSTR_SIGN(LOCAL:1 * - 1)%{ABS(LOCAL:1)}(合计:{CFLAG:提供元:好感度})
+		PRINTFORM 从属度%TOSTR_SIGN(LOCAL:2 * - 1)%{ABS(LOCAL:2)}(合计:{CFLAG:提供元:从属度})
+		PRINTL
+	ELSE
+		CALL CHARA_ADD_EMOTION(提供元, 2, LIMIT(CFLAG:提供元:好感度 / 10, 200, 1000))
+		CALL CHARA_ADD_EMOTION(提供元, 4, LIMIT(CFLAG:提供元:从属度 / 10, 200, 1000))
+		PRINTL
+		PRINTFORM %ANAME(提供元), 8%:
+		PRINTFORM 好感度%TOSTR_SIGN(LOCAL:1 * + 1)%{ABS(LOCAL:1)}(合计:{CFLAG:提供元:好感度})
+		PRINTFORM 从属度%TOSTR_SIGN(LOCAL:2 * + 1)%{ABS(LOCAL:2)}(合计:{CFLAG:提供元:从属度})
+		PRINTL
+	ENDIF
+ENDIF
+
+RETURN 满足度
+
+@TALK_CAN_GIVE_SEX(ARG:0)
+#FUNCTION
+;所属がMASTERと违うとだめ
+SIF CFLAG:(ARG:0):所属 != CFLAG:MASTER:所属
+	RETURNF 0
+;主人公以外は君主だと驮目
+SIF ARG:0 != MASTER && ARG:0 == GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+	RETURNF 0
+;性知识が必要
+SIF ABL:(ARG:0):性知识 < 3
+	RETURNF 0
+;主人公以外は「陷落系素质もちである、既成事实3、公众便所、药物中毒」のいずれかを满たす必要がある
+SIF ARG:0 != MASTER && !(IS_SLAVE(ARG:0) || IS_LOVER(ARG:0) || IS_SLAVED_BY(ARG:0) || MARK:(ARG:0):既成事实 == 3 || GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_精液便女) || GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_药物中毒) || (IS_SP_COUNTRY(CFLAG:MASTER:所属) && GETBIT(TALENT:(ARG:0):特殊势力陷落系, SP_COUNTRY_TO_CONST(CFLAG:MASTER:所属))))
+	RETURNF 0
+RETURNF 1
+
+
+;------------------------------------
+;プレイ内容の选择用
+;------------------------------------
+@SELECT_PLAY_LIST(提供元, 提供先)
+#DIM プレイ内容
+#DIMS CONST プレイ文字列 = "相互口交", "相互插入", "相互肛交", "给对方口交", "被对方口交", "上了对方", "被对方上", "爆对方菊花", "被对方爆菊", "舐对方小穴", "被对方舐阴", "磨镜", "接吻", "乱交", "被提供给士兵", "表演舞蹈"
+#DIM CONST ふたふたプレイ配列 = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
+#DIM CONST ふた男プレイ配列 = 0, 2, 3, 4, 7, 8, 9, 12, 15
+#DIM CONST ふた女プレイ配列 = 3, 6, 9, 10, 11, 12, 14, 15
+#DIM CONST 男ふたプレイ配列 = 0, 2, 3, 4, 6, 7, 8, 10, 12, 14, 15
+#DIM CONST 男女プレイ配列 = 3, 6, 8, 10, 12, 14, 15
+#DIM CONST 男男プレイ配列 = 0, 2, 3, 4, 7, 8, 12, 15
+#DIM CONST 女ふたプレイ配列 = 4, 5, 7, 9, 10, 11, 12, 13, 14, 15
+#DIM CONST 女男プレイ配列 = 4, 5, 7, 9, 12, 15
+#DIM CONST 女女プレイ配列 = 9, 10, 11, 12, 13, 14, 15
+#DIM FIRST_LINE
+#DIM 提供元
+#DIM 提供先
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP
+;ふた ふた
+IF HAS_VAGINA(提供先) && HAS_PENIS(提供先) && HAS_VAGINA(提供元) && HAS_PENIS(提供元)
+	FOR LOCAL, 0, VARSIZE("ふたふたプレイ配列")
+		PRINTFORML [{LOCAL}] %プレイ文字列:(ふたふたプレイ配列:(LOCAL:0))%
+	NEXT
+	PRINTL [99] 取消
+	INPUT
+	IF RESULT == 99
+		CLEARLINE LINECOUNT - FIRST_LINE
+		RETURN -1
+	ELSEIF INRANGE(RESULT, 0, VARSIZE("ふたふたプレイ配列"))
+		プレイ内容 = ふたふたプレイ配列:RESULT
+	ELSE
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+;ふた　男
+ELSEIF HAS_VAGINA(提供先) && HAS_PENIS(提供先) && !HAS_VAGINA(提供元) && HAS_PENIS(提供元)
+	FOR LOCAL, 0, VARSIZE("ふた男プレイ配列")
+		PRINTFORML [{LOCAL}] %プレイ文字列:(ふた男プレイ配列:(LOCAL:0))%
+	NEXT
+	PRINTL [99] 取消
+	INPUT
+	IF RESULT == 99
+		CLEARLINE LINECOUNT - FIRST_LINE
+		RETURN -1
+	ELSEIF INRANGE(RESULT, 0, VARSIZE("ふた男プレイ配列"))
+		プレイ内容 = ふた男プレイ配列:RESULT
+	ELSE
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+;ふた　女
+ELSEIF HAS_VAGINA(提供先) && HAS_PENIS(提供先) && HAS_VAGINA(提供元) && !HAS_PENIS(提供元)
+	FOR LOCAL, 0, VARSIZE("ふた女プレイ配列")
+		PRINTFORML [{LOCAL}] %プレイ文字列:(ふた女プレイ配列:(LOCAL:0))%
+	NEXT
+	PRINTL [99] 取消
+	INPUT
+	IF RESULT == 99
+		CLEARLINE LINECOUNT - FIRST_LINE
+		RETURN -1
+	ELSEIF INRANGE(RESULT, 0, VARSIZE("ふた女プレイ配列"))
+		プレイ内容 = ふた女プレイ配列:RESULT
+	ELSE
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+;男　ふた
+ELSEIF !HAS_VAGINA(提供先) && HAS_PENIS(提供先) && HAS_VAGINA(提供元) && HAS_PENIS(提供元)
+	FOR LOCAL, 0, VARSIZE("男ふたプレイ配列")
+		PRINTFORML [{LOCAL}] %プレイ文字列:(男ふたプレイ配列:(LOCAL:0))%
+	NEXT
+	PRINTL [99] 取消
+	INPUT
+	IF RESULT == 99
+		CLEARLINE LINECOUNT - FIRST_LINE
+		RETURN -1
+	ELSEIF INRANGE(RESULT, 0, VARSIZE("男ふたプレイ配列"))
+		プレイ内容 = 男ふたプレイ配列:RESULT
+	ELSE
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+;男　男
+ELSEIF !HAS_VAGINA(提供先) && HAS_PENIS(提供先) && !HAS_VAGINA(提供元) && HAS_PENIS(提供元)
+	FOR LOCAL, 0, VARSIZE("男男プレイ配列")
+		PRINTFORML [{LOCAL}] %プレイ文字列:(男男プレイ配列:(LOCAL:0))%
+	NEXT
+	PRINTL [99] 取消
+	INPUT
+	IF RESULT == 99
+		CLEARLINE LINECOUNT - FIRST_LINE
+		RETURN -1
+	ELSEIF INRANGE(RESULT, 0, VARSIZE("男男プレイ配列"))
+		プレイ内容 = 男男プレイ配列:RESULT
+	ELSE
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+;男 女
+ELSEIF !HAS_VAGINA(提供先) && HAS_PENIS(提供先) && HAS_VAGINA(提供元) && !HAS_PENIS(提供元)
+	FOR LOCAL, 0, VARSIZE("男女プレイ配列")
+		PRINTFORML [{LOCAL}] %プレイ文字列:(男女プレイ配列:(LOCAL:0))%
+	NEXT
+	PRINTL [99] 取消
+	INPUT
+	IF RESULT == 99
+		CLEARLINE LINECOUNT - FIRST_LINE
+		RETURN -1
+	ELSEIF INRANGE(RESULT, 0, VARSIZE("男女プレイ配列"))
+		プレイ内容 = 男女プレイ配列:RESULT
+	ELSE
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+;女 ふた
+ELSEIF HAS_VAGINA(提供先) && !HAS_PENIS(提供先) && HAS_VAGINA(提供元) && HAS_PENIS(提供元)
+	FOR LOCAL, 0, VARSIZE("女ふたプレイ配列")
+		PRINTFORML [{LOCAL}] %プレイ文字列:(女ふたプレイ配列:(LOCAL:0))%
+	NEXT
+	PRINTL [99] 取消
+	INPUT
+	IF RESULT == 99
+		CLEARLINE LINECOUNT - FIRST_LINE
+		RETURN -1
+	ELSEIF INRANGE(RESULT, 0, VARSIZE("女ふたプレイ配列"))
+		プレイ内容 = 女ふたプレイ配列:RESULT
+	ELSE
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+;女 男
+ELSEIF HAS_VAGINA(提供先) && !HAS_PENIS(提供先) && !HAS_VAGINA(提供元) && HAS_PENIS(提供元)
+	FOR LOCAL, 0, VARSIZE("女男プレイ配列")
+		PRINTFORML [{LOCAL}] %プレイ文字列:(女男プレイ配列:(LOCAL:0))%
+	NEXT
+	PRINTL [99] 取消
+	INPUT
+	IF RESULT == 99
+		CLEARLINE LINECOUNT - FIRST_LINE
+		RETURN -1
+	ELSEIF INRANGE(RESULT, 0, VARSIZE("女男プレイ配列"))
+		プレイ内容 = 女男プレイ配列:RESULT
+	ELSE
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+;女　女
+ELSEIF HAS_VAGINA(提供先) && !HAS_PENIS(提供先) && HAS_VAGINA(提供元) && !HAS_PENIS(提供元)
+	FOR LOCAL, 0, VARSIZE("女女プレイ配列")
+		PRINTFORML [{LOCAL}] %プレイ文字列:(女女プレイ配列:(LOCAL:0))%
+	NEXT
+	PRINTL [99] 取消
+	INPUT
+	IF RESULT == 99
+		CLEARLINE LINECOUNT - FIRST_LINE
+		RETURN -1
+	ELSEIF INRANGE(RESULT, 0, VARSIZE("女女プレイ配列"))
+		プレイ内容 = 女女プレイ配列:RESULT
+	ELSE
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO SHOW_LOOP
+	ENDIF
+ELSE
+	プレイ内容 = -1
+ENDIF
+RETURN プレイ内容

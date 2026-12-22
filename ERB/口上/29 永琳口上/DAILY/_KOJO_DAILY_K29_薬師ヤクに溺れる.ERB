@@ -1,0 +1,87 @@
+﻿@KOJO_DAILY_K29_DRUG_ADDICTION_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K29_DRUG_ADDICTION_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K29_DRUG_ADDICTION_DECISION(对象)
+#DIM 对象
+
+SIF !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_药物中毒)
+	RETURN 0
+
+SIF KDVAR:对象:永琳_ヤク
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K29_DRUG_ADDICTION_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K29_DRUG_ADDICTION(对象)
+#DIM 对象
+PRINTFORMW %ANAME(对象)%的私室里、充满了奇怪的烟雾
+PRINTFORMW 从放在房间中央的香炉里飘来
+PRINTFORMW 乍一看、大概会认为他们是不是在烧着什么东西
+PRINTFORMW 并不是、只要仔细的闻一下这里的烟、整个屋子的香味、就会明白
+PRINTFORMW 或者、看一下%ANAME(对象)%那不检点的淫荡表情
+PRINTFORMW 「哈啊……啊ー……」
+PRINTFORMW %ANAME(对象)%开始脱去自己的衣服、开始了自慰
+;SHOW_IMAGE ai_k29_e1_1
+CALL SHOW_IMAGE("ai_k29_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 那张脸上几乎没有知性、完全是呆呆的
+PRINTFORMW 空洞的眼睛里看不见瞳孔、口水从嘴角滴落
+PRINTFORMW 「へひっ、へひ」
+PRINTFORMW 脸上、因为快乐、形成奇怪的笑容
+PRINTFORMW 哪怕说这是活在快乐之中、也不能形容这奇怪的表情
+PRINTFORMW 至于为什么这样、不用说就知道
+PRINTFORMW 在香炉中烧着、可疑的药物
+PRINTFORMW （难道、还能有什么药物对我起作用吗）
+PRINTFORMW 胡乱的搅动密部、%PRONOUN(对象)%用仅剩的冷静来思考
+PRINTFORMW 对蓬莱人来说药很难起作用。研究药物的%PRONOUN(对象)%更是如此
+PRINTFORMW 但另一方面，这也导致了对有效药物的抵抗力的低下
+PRINTFORMW 像滚石一样顽强地嵌入其中、现在%PRONOUN(对象)%、是一名出色的药物中毒患者
+PRINTFORMW 「啊へぁ、哈啊！　ッあはぁ」
+PRINTFORMW 身体震动、蜜液从秘部喷出。绝顶了
+PRINTFORMW 但是、%ANAME(对象)%没有停止自慰。手指还是粘糊糊地搅动着密肉
+;SHOW_IMAGE ai_k29_e1_2
+CALL SHOW_IMAGE("ai_k29_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「哈啊、哈啊っ、啊ー」
+PRINTFORMW （如果是药的话，多少都能坚持下去啊，好像是摘掉了紧箍咒。）
+PRINTFORMW （啊，我停不下来，这可不好对付啊）
+PRINTFORMW （如果是我的话、摆脱依赖的药也很容易就能做出来）
+PRINTFORMW （『制作』和『制作』是两回事。如果是在那里做的话，就不会中毒）
+PRINTFORMW （嗯、我什么时候都可以做……现在还要再好好享受一下）
+PRINTFORMW %ANAME(对象)%在这段时间里，一直以自己的身体享受着快乐……
+
+CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, 自慰, 性技, 药物依存")
+
+KDVAR:对象:永琳_ヤク = 1
+
+RETURN 1

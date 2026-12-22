@@ -1,0 +1,223 @@
+﻿;================================================
+;城市实体：门面与自检
+;只做零差异转发；不写业务判定
+;================================================
+
+;-------------------------------------------------
+;城市是否存在（0 号与"无名"槽不算）
+;-------------------------------------------------
+@CITY_EXISTS(城市)
+#FUNCTION
+#DIM 城市
+SIF !INRANGE_CITY(城市)
+	RETURNF 0
+SIF CITY_NAME:(城市) == "" || CITY_NAME:(城市) == "无名"
+	RETURNF 0
+RETURNF 1
+
+;-------------------------------------------------
+;城市状态：0 未定义 / 1 无主 / 2 有主 / 3 中继
+;-------------------------------------------------
+@CITY_STATUS(城市)
+#FUNCTION
+#DIM 城市
+SIF !CITY_EXISTS(城市)
+	RETURNF 城市实体状态_未定义
+SIF CITY_TYPE:(城市) == 1
+	RETURNF 城市实体状态_中继
+SIF CITY_OWNER:(城市) < 1
+	RETURNF 城市实体状态_无主
+RETURNF 城市实体状态_有主
+
+;-------------------------------------------------
+;城市名：直接沿用现有函数，不另写一套
+;-------------------------------------------------
+@CITY_GET_NAME(城市)
+#FUNCTIONS
+#DIM 城市
+RETURNF GET_CITYNAME(城市)
+
+;-------------------------------------------------
+;字段读取；越界或未知返 -1
+;-------------------------------------------------
+@CITY_GET(城市, 字段)
+#FUNCTION
+#DIM 城市
+#DIM 字段
+SIF !INRANGE_CITY(城市)
+	RETURNF -1
+SELECTCASE 字段
+CASE 城市实体字段_归属
+	RETURNF CITY_OWNER:(城市)
+CASE 城市实体字段_类型
+	RETURNF CITY_TYPE:(城市)
+CASE 城市实体字段_经济
+	RETURNF CITY_ECONOMY:(城市)
+CASE 城市实体字段_经济上限
+	RETURNF CITY_ECONOMY_LIMIT:(城市)
+CASE 城市实体字段_城防兵
+	RETURNF CITY_SOLDIER:(城市)
+CASE 城市实体字段_守将0
+	RETURNF GET_CITY_COMMANDER(城市, 0)
+CASE 城市实体字段_守将1
+	RETURNF GET_CITY_COMMANDER(城市, 1)
+CASE 城市实体字段_防御倍率
+	RETURNF CITY_GUARD:(城市)
+CASE 城市实体字段_疲劳
+	RETURNF CITY_TIRED_COUNT:(城市)
+CASE 城市实体字段_上回合疲劳
+	RETURNF PAST_CITY_TIRED_COUNT:(城市)
+CASE 城市实体字段_被攻击
+	RETURNF CITY_IS_ATTACKED:(城市)
+CASE 城市实体字段_控制力
+	RETURNF 城市_自身:(城市):城市实体列_控制力
+CASE 城市实体字段_控制力上限
+	RETURNF GET_CITY_CONTROL_LIMIT(城市)
+ENDSELECT
+RETURNF -1
+
+;-------------------------------------------------
+;门面 vs 直读：返不一致数（0 = 全等）
+;现在门面就是直读，恒 0；将来换存储时用来兜底
+;-------------------------------------------------
+@CITY_VERIFY_FACADE()
+#FUNCTION
+#DIM 城
+#DIM 数
+
+数 = 0
+FOR 城, 1, MAX_CITY
+	SIF !CITY_EXISTS(城)
+		CONTINUE
+	SIF CITY_GET(城, 城市实体字段_归属) != CITY_OWNER:(城)
+		数 ++
+	SIF CITY_GET(城, 城市实体字段_类型) != CITY_TYPE:(城)
+		数 ++
+	SIF CITY_GET(城, 城市实体字段_经济) != CITY_ECONOMY:(城)
+		数 ++
+	SIF CITY_GET(城, 城市实体字段_经济上限) != CITY_ECONOMY_LIMIT:(城)
+		数 ++
+	SIF CITY_GET(城, 城市实体字段_城防兵) != CITY_SOLDIER:(城)
+		数 ++
+	SIF CITY_GET(城, 城市实体字段_守将0) != GET_CITY_COMMANDER(城, 0)
+		数 ++
+	SIF CITY_GET(城, 城市实体字段_守将1) != GET_CITY_COMMANDER(城, 1)
+		数 ++
+	SIF CITY_GET(城, 城市实体字段_防御倍率) != CITY_GUARD:(城)
+		数 ++
+	SIF CITY_GET(城, 城市实体字段_疲劳) != CITY_TIRED_COUNT:(城)
+		数 ++
+NEXT
+RETURNF 数
+
+;-------------------------------------------------
+;单城不变量；返问题条数，默认只统计不打印
+;-------------------------------------------------
+@CITY_CHECK(城)
+#FUNCTION
+#DIM 城
+#DIM 位
+#DIM 角色
+#DIM 数
+
+数 = 0
+SIF !CITY_EXISTS(城)
+	RETURNF 0
+
+;1 归属势力必须存在
+IF CITY_OWNER:(城) > 0 && !IS_COUNTRY(CITY_OWNER:(城))
+	数 ++
+ENDIF
+;2 类型只能是 0/1
+IF CITY_TYPE:(城) != 0 && CITY_TYPE:(城) != 1
+	数 ++
+ENDIF
+;3 中继点不得有经济/兵/守将
+IF CITY_TYPE:(城) == 1
+	IF CITY_ECONOMY:(城) != 0 || CITY_SOLDIER:(城) != 0 || CITY_COMMANDER:(城) != 0
+		数 ++
+	ENDIF
+ENDIF
+;4 守将必须属于城主
+IF CITY_OWNER:(城) > 0
+	FOR 位, 0, MAX_CITY_COMMANDER
+		角色 = GET_CITY_COMMANDER(城, 位)
+		IF 角色 >= 0 && CFLAG:角色:所属 != CITY_OWNER:(城)
+			数 ++
+		ENDIF
+	NEXT
+ENDIF
+;5 兵非负
+IF CITY_SOLDIER:(城) < 0
+	数 ++
+ENDIF
+;6 经济不超上限（上限为 0 时视为未设置，不判）
+IF CITY_ECONOMY_LIMIT:(城) > 0 && CITY_ECONOMY:(城) > CITY_ECONOMY_LIMIT:(城)
+	数 ++
+ENDIF
+;7 建筑标志一致（占领当回合允许不一致，属现状"下回合恢复"）
+IF CITY_OWNER:(城) > 0 && CITY_TYPE:(城) == 0
+	FOR 位, 0, MAX_BUILDING_SLOT_NUM
+		IF CITY_BUILDING:(城):位 != 0
+			SIF TMP_BUILDING_EXIST_FLAG:(CITY_OWNER:(城)):(CITY_BUILDING:(城):位) == 0
+				数 ++
+		ENDIF
+	NEXT
+ENDIF
+;8 控制力在 0..上限
+IF 城市_自身:(城):城市实体列_控制力 < 0
+	数 ++
+ENDIF
+IF 城市_自身:(城):城市实体列_控制力 > GET_CITY_CONTROL_LIMIT(城)
+	数 ++
+ENDIF
+RETURNF 数
+
+;-------------------------------------------------
+;全部城市不变量汇总；返问题总数，默认不打印
+;-------------------------------------------------
+@CITY_CHECK_ALL()
+#FUNCTION
+#DIM 城
+#DIM 数
+
+数 = 0
+FOR 城, 1, MAX_CITY
+	数 += CITY_CHECK(城)
+NEXT
+RETURNF 数
+
+;-------------------------------------------------
+;控制力读取：未初始化返回 10000（100.00%）
+;税收/征兵乘算用
+;-------------------------------------------------
+@GET_CITY_CONTROL(城市)
+#FUNCTION
+#DIM 城市
+SIF !INRANGE_CITY(城市)
+	RETURNF 10000
+SIF 城市_自身:(城市):城市实体列_控制力 <= 0
+	RETURNF 10000
+RETURNF 城市_自身:(城市):城市实体列_控制力
+
+;-------------------------------------------------
+;势力控制力：按城市经济加权平均；无城返回 10000
+;征兵（每回合兵力恢复）乘算用
+;-------------------------------------------------
+@GET_COUNTRY_CONTROL_AVG(势力)
+#FUNCTION
+#DIM 势力
+#DIM 城
+#DIM 合计
+#DIM 权计
+#DIM 权重
+FOR 城, 1, MAX_CITY
+	SIF CITY_OWNER:(城) != 势力 || CITY_TYPE:(城) == 1
+		CONTINUE
+	权重 = MAX(CITY_ECONOMY:(城), 1)
+	权计 += 权重
+	合计 += GET_CITY_CONTROL(城) * 权重
+NEXT
+SIF 权计 <= 0
+	RETURNF 10000
+RETURNF 合计 / 权计

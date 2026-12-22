@@ -1,0 +1,76 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_SLAVE_MERCHANT_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_SLAVE_MERCHANT_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_SLAVE_MERCHANT(对象)
+#DIM 对象
+
+PRINTFORML 在领地内巡视的时候、遇到了带着锁链捆起来的小孩的男人
+PRINTFORML 把他叫过来问话、似乎是奴隶商人
+PRINTFORML 抓住了无依无靠的孤儿打算卖掉
+PRINTFORML 而且竟然直接问道、要不要买奴隶
+
+PRINTL
+CALL ASK_MULTI_JUDGE("花3000金买一人", MONEY >= 3000, "花10000金买下全员", MONEY >= 10000, "不管", 1)
+
+SELECTCASE RESULT
+	CASE 0
+	PRINTFORML 交渉之后、决定买下一人
+	CALL ICPRINT("支付了<3000>金", "L", カラー_注意)
+	;MONEY -= 3000
+	CALL ADD_MONEY(-1*(3000))
+	
+	IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+		PRINTFORML
+		PRINTFORML 未熟的少女，对于这种事情还一无所知
+		PRINTFORML 就算是命令她脱下衣服时，也只是疑惑的歪了歪头，就毫不犹豫地照做了
+		PRINTFORML 手指贴上她平坦的胸部，陌生的感觉显然吓了少女一跳。她轻轻咬着嘴唇，试图压抑着差点脱口而出的呻吟
+		PRINTFORML %ANAME(对象)%笑了笑，用舌头撬开了她的嘴唇。望着少女睁大的双眼，%ANAME(对象)%什么也没说，只是默默地加大了手部的动作
+		PRINTFORML 新鲜的快感很快就征服了少女的心灵，她不再压抑自己，身体也开始随着%ANAME(对象)%的动作而一起一伏，主动渴求更进一步的快乐
+		PRINTFORMW 看到时机成熟的%ANAME(对象)%也放弃了忍耐，将自己的身体和重叠在了少女身上……
+	ENDIF
+	
+	PRINTFORML
+	PRINTFORMW 迅速把她带进了自己的房间、尽情享受着少女的身体
+	IF HAS_PENIS(对象)
+		CALL FUCK(对象, "性技, 性交, Ｃ, 射精, Ｖ插入" + (IS_FEMALE(对象) ? ", Ｂ, Ｖ, 百合" # "") , "童贞丧失, 接吻丧失", 0, "奴隶少女的嘴唇", "", "奴隶少女的膣穴", "和奸")
+	ELSE
+		CALL FUCK(对象, "性技, 性交, Ｃ, Ｂ, Ｍ, 百合 ,接吻", "接吻丧失", 0, "奴隶少女的嘴唇", "", "", "和奸")
+	ENDIF
+	CASE 1
+		PRINTFORML 花了一大笔钱、买下了所有人
+	 	CALL ICPRINT("支付了<10000>金", "L", カラー_注意)
+	 	;MONEY -= 10000
+	 	CALL ADD_MONEY(-1*(10000))
+		PRINTFORMW 命令部下把买下的孩子送去了孤儿院
+		IF IS_COUNTRY(CFLAG:对象:所属)
+			FOR LOCAL, 1, MAX_COUNTRY
+				CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:对象:所属, 100, -100)
+				CALL SET_FAVOR(LOCAL, CFLAG:对象:所属, 1333)
+			NEXT
+	 		CALL COLOR_PRINTW("这个消息传开之后、让势力的评价提高了", カラー_注意)
+	 	ELSE
+			FOR LOCAL, 1, CHARANUM
+				CALL CHARA_ADD_EMOTION(LOCAL, 2, 200)
+			NEXT
+			CALL ICPRINT("这个消息传开之后、让大家的好感度提高了<200>", "L", カラー_注意)
+		ENDIF
+	CASE 2
+		PRINTFORML 没有兴趣
+		PRINTFORML 由他去了
+ENDSELECT
+RETURN 1

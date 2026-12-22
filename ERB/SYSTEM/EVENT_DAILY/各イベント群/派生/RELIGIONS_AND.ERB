@@ -1,0 +1,1125 @@
+﻿;---------------------
+;对应するデイリーのDISABLEを返す。设定しない场合、イベントは发生しない。
+;---------------------
+@EVENT_DAILY_DERIVATION_RELIGIONS_PROGRESS_DISABLE()
+RETURN DAILY_GET_DISABLE_CONFIG("RELIGIONS")
+
+;---------------------
+;发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;对应するデイリーのDISABLEチェックを规约として必须とする
+;---------------------
+@EVENT_DAILY_DERIVATION_RELIGIONS_PROGRESS_DECISION()
+
+IF DVAR:新兴宗教_潜入中キャラID > 0 && ID_TO_CHARA(DVAR:新兴宗教_潜入中キャラID) == -1
+	DVAR:新兴宗教_潜入中キャラID = 0
+	RETURN 0
+ELSEIF DVAR:新兴宗教_潜入中キャラID > 0
+	RETURN 1
+ENDIF
+
+RETURN 0
+;---------------------
+;本体
+;---------------------
+@EVENT_DAILY_DERIVATION_RELIGIONS_PROGRESS()
+#DIM 对象
+#DIM 满足度
+#DIM 遇见判定
+
+遇见判定 = 0
+
+对象 = ID_TO_CHARA(DVAR:新兴宗教_潜入中キャラID)
+
+IF CFLAG:对象:捕虏先 != 0
+	PRINTFORMW %ANAME(对象)%在牢狱中苦闷地度过了……
+	;TranslatedMark %ANAME(对象)%は、牢狱の中で闷々と过ごしている……
+	RETURN 1
+ELSEIF CFLAG:对象:特殊状态 == 特殊状态_死亡
+	CLEARBIT TALENT:对象:日常系, 素质_デイリー_教祖样のしもべ
+	DVAR:新兴宗教_潜入中キャラID = 0
+	DVAR:新兴宗教_洗脑度 = 0
+	RETURN 1
+ELSEIF CFLAG:对象:特殊状态 == 特殊状态_放浪
+	PRINTFORMW %ANAME(对象)%在流浪，看起来脱离对新兴宗教的潜入调查让她逃开了教祖的洗脑
+	;TranslatedMark %ANAME(对象)%は放浪中、新兴宗教への潜入捜查から离れ教祖の洗脑を逃れた样だ
+	CLEARBIT TALENT:对象:日常系, 素质_デイリー_教祖样のしもべ
+	DVAR:新兴宗教_潜入中キャラID = 0
+	DVAR:新兴宗教_洗脑度 = 0
+	RETURN 1
+ELSEIF CFLAG:对象:所属 != CFLAG:MASTER:所属
+	PRINTFORMW 去往他国的%ANAME(对象)%看起来脱离对新兴宗教的潜入调查让她逃开了教祖的洗脑
+	;TranslatedMark 他国に移った%ANAME(对象)%は、新兴宗教への潜入捜查から离れ教祖の洗脑を逃れた样だ
+	CLEARBIT TALENT:对象:日常系, 素质_デイリー_教祖样のしもべ
+	DVAR:新兴宗教_潜入中キャラID = 0
+	DVAR:新兴宗教_洗脑度 = 0
+	RETURN 1
+ELSEIF !IS_FEMALE(对象)
+	PRINTFORMW 因为%ANAME(对象)%不再是女性，教祖似乎失去了兴趣
+	;TranslatedMark %ANAME(对象)%が女ではなくなったので、教祖は手を引いたようだ
+	CLEARBIT TALENT:对象:日常系, 素质_デイリー_教祖样のしもべ
+	DVAR:新兴宗教_潜入中キャラID = 0
+	DVAR:新兴宗教_洗脑度 = 0
+	RETURN 1
+ENDIF
+PRINTFORMW %ANAME(对象)%今天也去调查教团了
+;TranslatedMark %ANAME(对象)%は今日も教团へ调查に向かった
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF 遇见判定 == 0
+	遇见判定 = 1
+	PRINTFORML 今天也被叫去教祖的房间了
+	;TranslatedMark 今日も教祖の部屋に呼ばれた
+	PRINTFORML 但是总有一种不好的预感…
+	;TranslatedMark しかし何だか嫌な予感がする…
+	PRINTFORMW 上次也是没有进入他的房间之后的记忆
+	;TranslatedMark 前回も彼の部屋に入った后の记忆がなかった
+	PRINTFORML 烦恼的时候被祭司中的一人搭话了
+	;TranslatedMark 悩んでいると司祭の一人に话しかけられた
+	PRINTFORML 竟然被他知道了%ANAME(对象)%的真实身份
+	;TranslatedMark なんと彼は%ANAME(对象)%の正体を知っていた
+	PRINTFORMW 对着摆好架势的%ANAME(对象)%，他说
+	;TranslatedMark 身构える%ANAME(对象)%に对して彼は话をつづけた
+	PRINTFORML 我会把教祖的秘密告诉你，所以我们两个人一起好好的聊聊吧
+	;TranslatedMark 教祖の秘密を教えてあげるから二人でゆっくりで话がしたい、と
+	PRINTFORMW 他一边说着一边把手伸向了%ANAME(对象)%的腰
+	;TranslatedMark 彼は嗫きながら%ANAME(对象)%の腰に手を回してきた
+	PRINTFORML …怎么办好呢？
+	;TranslatedMark …どうしよう？
+	CALL ASK_YN("交易" ,"拒绝")
+	IF RESULT == 1
+		PRINTFORMW %ANAME(对象)%拒绝了可疑的交易，去了教祖的房间
+		;TranslatedMark %ANAME(对象)%は怪しげな取引を断り、教祖の部屋へ向かった
+	ELSE
+		PRINTFORML 虽然对于那个男人的下流感到厌恶，但是现在需要更多的情报
+		;TranslatedMark 男のいやらしさに嫌恶感を觉えつつも今は有益な情报が欲しい
+		PRINTFORML %ANAME(对象)%接受了交易
+		;TranslatedMark %ANAME(对象)%は取引をする事にした
+		PRINTFORMW 他舔了舔嘴唇，抱着%ANAME(对象)%的腰带进了自己的房间
+		;TranslatedMark 彼は舌なめずりをすると%ANAME(对象)%の腰を抱いて自分の部屋へ招き入れた
+		PRINTFORMW ………
+		CALL FUCK_RAPE(对象, GET_SPERM_ID("信者"), @"信者の\@ RAND:2 ? 肉棒 # 唇\@", "信者")
+		满足度 = ABL:对象:Ｃ感 + ABL:对象:Ｖ感 + ABL:对象:Ｂ感 + ABL:对象:Ａ感 + ABL:对象:Ｍ感
+		满足度 += ABL:对象:欲望 + ABL:对象:精爱 + ABL:对象:奉仕 + ABL:对象:性技 + ABL:对象:性交
+		IF 满足度 >= 20 + RAND:20
+			PRINTFORMW %ANAME(对象)%的技巧成功满足了他、成功得到了情报
+			;TranslatedMark %ANAME(对象)%は彼のテクを上回り、情报を引き出す事に成功した
+			PRINTFORML 教祖竟然在利用药和洗脑术将年轻人们当做食物
+			;TranslatedMark 何と教祖は药と洗脑术で若者达を食い物にしているらしい
+			PRINTFORML 而且%ANAME(对象)%已经著了道
+			;TranslatedMark そして既に%ANAME(对象)%もその术中にハメられていたというのだ
+			PRINTFORMW %ANAME(对象)%把情报带回去之后立即调动军队将教祖逮捕了
+			;TranslatedMark %ANAME(对象)%はその情报を持ち归ると早速军を动かして教祖を逮捕した
+			PRINTFORMW %ANAME(对象)%的行动成功挽救了很多年轻人
+			;TranslatedMark %ANAME(对象)%の行动により若者达は救われる事になった
+			COUNTRY_SOLDIER:(CFLAG:对象:所属) += 500 * DVAR:新兴宗教_洗脑度
+			CALL COLOR_PRINTW("被解救的年轻人以及家属朋友等收到消息后踊跃参军，志愿兵的数量增加了", カラー_注意)
+			;MONEY += 10000 * DVAR:新兴宗教_洗脑度
+			CALL ADD_MONEY((10000 * DVAR:新兴宗教_洗脑度))
+			CALL COLOR_PRINTW("根据被解救的人数，得到了一些感谢费用", カラー_注意)
+			CALL COLOR_PRINTW(@"兵的数量增加了{500 * DVAR:新兴宗教_洗脑度}", カラー_注意)
+			;MONEY += 10000 * DVAR:新兴宗教_洗脑度
+			CALL ADD_MONEY((10000 * DVAR:新兴宗教_洗脑度))
+			CALL COLOR_PRINTW(@"得到了{10000 * DVAR:新兴宗教_洗脑度}感谢费用", カラー_注意)
+			DVAR:新兴宗教_发生フラグ = -1
+			DVAR:新兴宗教_潜入中キャラID = 0
+			DVAR:新兴宗教_洗脑度 = 0
+		ELSE
+			PRINTFORML 他的技术超出了想象，在引出情报之前自己就撑不住了
+			;TranslatedMark 彼のテクは想像以上で、情报を引き出す前に气をやってしまった
+			PRINTFORML 被发现的时候，%ANAME(对象)%已经被丢在了教团设施前
+			;TranslatedMark 气が付いた时には、%ANAME(对象)%は教团施设の前に放り出されていた
+			PRINTFORMW 带着被欺骗的愤怒和性爱的余韵摇摇晃晃地踏上了归路
+			;TranslatedMark 骗された事への愤りとセックスの余韵でフラフラになりながら归路についた
+		ENDIF
+		RETURN
+	ENDIF
+ELSE
+	PRINTFORML 今天也被叫去教祖的房间了
+	PRINTFORML 但是总有一种不好的预感…
+	PRINTFORMW 上次也是没有进入他的房间之后的记忆
+	PRINTFORMW 烦恼的时候又被之前那位奇怪的祭司搭话了
+	PRINTFORML “上回还没有'聊'够你就不行了”
+	PRINTFORML “不过我意外地觉得和你很合得来”
+	PRINTFORML “只要能让我满意，我也不介意透露一点小秘密哦”
+	PRINTFORMW 他一边说着一边把手伸向了%ANAME(对象)%的腰
+	PRINTFORML …怎么办好呢？
+	;TranslatedMark …どうしよう？
+	CALL ASK_YN("交易" ,"拒绝")
+	IF RESULT == 1
+		PRINTFORMW %ANAME(对象)%拒绝了可疑的交易，去了教祖的房间
+		;TranslatedMark %ANAME(对象)%は怪しげな取引を断り、教祖の部屋へ向かった
+	ELSE
+		PRINTFORML 虽然对于那个男人的下流感到厌恶，但是现在需要更多的情报
+		;TranslatedMark 男のいやらしさに嫌恶感を觉えつつも今は有益な情报が欲しい
+		PRINTFORML %ANAME(对象)%接受了交易
+		;TranslatedMark %ANAME(对象)%は取引をする事にした
+		PRINTFORMW 他舔了舔嘴唇，抱着%ANAME(对象)%的腰带进了自己的房间
+		;TranslatedMark 彼は舌なめずりをすると%ANAME(对象)%の腰を抱いて自分の部屋へ招き入れた
+		PRINTFORMW ………
+		CALL FUCK_RAPE(对象, GET_SPERM_ID("信者"), @"信者の\@ RAND:2 ? 肉棒 # 唇\@", "信者")
+		满足度 = ABL:对象:Ｃ感 + ABL:对象:Ｖ感 + ABL:对象:Ｂ感 + ABL:对象:Ａ感 + ABL:对象:Ｍ感
+		满足度 += ABL:对象:欲望 + ABL:对象:精爱 + ABL:对象:奉仕 + ABL:对象:性技 + ABL:对象:性交
+		IF 满足度 >= 20 + RAND:20
+			PRINTFORMW %ANAME(对象)%的技巧成功满足了他、成功得到了情报
+			;TranslatedMark %ANAME(对象)%は彼のテクを上回り、情报を引き出す事に成功した
+			PRINTFORML 教祖竟然在利用药和洗脑术将年轻人们当做食物
+			;TranslatedMark 何と教祖は药と洗脑术で若者达を食い物にしているらしい
+			PRINTFORML 而且%ANAME(对象)%已经著了道
+			;TranslatedMark そして既に%ANAME(对象)%もその术中にハメられていたというのだ
+			PRINTFORMW %ANAME(对象)%把情报带回去之后立即调动军队将教祖逮捕了
+			;TranslatedMark %ANAME(对象)%はその情报を持ち归ると早速军を动かして教祖を逮捕した
+			PRINTFORMW %ANAME(对象)%的行动成功挽救了很多年轻人
+			;TranslatedMark %ANAME(对象)%の行动により若者达は救われる事になった
+			COUNTRY_SOLDIER:(CFLAG:对象:所属) += 500 * DVAR:新兴宗教_洗脑度
+			CALL COLOR_PRINTW("被解救的年轻人以及家属朋友等收到消息后踊跃参军，志愿兵的数量增加了{500 * DVAR:新兴宗教_洗脑度}", カラー_注意)
+			;MONEY += 10000 * DVAR:新兴宗教_洗脑度
+			CALL ADD_MONEY((10000 * DVAR:新兴宗教_洗脑度))
+			CALL COLOR_PRINTW("根据被解救的人数，得到了{10000 * DVAR:新兴宗教_洗脑度}感谢费用", カラー_注意)
+			DVAR:新兴宗教_发生フラグ = -1
+			DVAR:新兴宗教_潜入中キャラID = 0
+			DVAR:新兴宗教_洗脑度 = 0
+		ELSE
+			PRINTFORML 他的技术超出了想象，在引出情报之前自己就撑不住了
+			;TranslatedMark 彼のテクは想像以上で、情报を引き出す前に气をやってしまった
+			PRINTFORML 被发现的时候，%ANAME(对象)%已经被丢在了教团设施前
+			;TranslatedMark 气が付いた时には、%ANAME(对象)%は教团施设の前に放り出されていた
+			PRINTFORMW 带着被欺骗的愤怒和性爱的余韵摇摇晃晃地踏上了归路
+			;TranslatedMark 骗された事への愤りとセックスの余韵でフラフラになりながら归路についた
+		ENDIF
+		RETURN
+	ENDIF
+ENDIF
+
+IF DVAR:新兴宗教_洗脑度 > 10
+	PRINTFORML %ANAME(对象)%和往常一样去教祖的房间工作
+	;TranslatedMark %ANAME(对象)%はいつも通り教祖の部屋にお勤めに向かった
+	PRINTFORML 进入房间对他对上视线的时候，突然大脑中有什么在回响
+	;TranslatedMark 部屋に入り彼を目にした途端、キィン…と头の中に何かが响いた
+	PRINTFORMW 那一瞬间，%ANAME(对象)%想起了至今为止做过的一切
+	;TranslatedMark その瞬间、%ANAME(对象)%は今までされてきた事を全て思い出し绝句する
+	PRINTFORML 同时，被重复调教的肉体开始疼痛了起来，颤抖著流了很多汗
+	;TranslatedMark 同时にすっかり调教された肉体も疼きだし、ガクガクと震え汗ばみだした
+	PRINTFORML 在床上坐着的教祖只是默默地看着%ANAME(对象)%
+	;TranslatedMark ベッドに座る教祖は%ANAME(对象)%の样子をニヤニヤと眺めているだけだ
+	PRINTFORMW 想起被他的洗脑术和药玩弄过的经历，%ANAME(对象)%一眼瞪了过去
+	;TranslatedMark 彼の洗脑术と药の效果で弄ばれたことを思い出した%ANAME(对象)%はキッ！と彼を睨み付けた
+	PRINTFORML
+	PRINTFORML 不过那只是心里想做的事
+	;TranslatedMark いや、睨み付けたつもりだった
+	PRINTFORMW
+	PRINTFORML 实际上那双眼睛浮现出了♥，半开的嘴里发出了喘息，两条大腿互相摩擦著
+	;TranslatedMark しかしその目には♥が浮かび、口は半开きで息を荒げ、もじもじと股を擦り合せていた
+	PRINTFORML 这样啊，这样一来那些年轻人也会满足吧，发现的时候已经完了
+	;TranslatedMark そうか、こうやって若者达も思い通りにされてきたのだと、自觉した时にはもう迟かった
+	PRINTFORMW 他以带有侮蔑的语气对%ANAME(对象)%说像她这样拥有极上的肉体和精神的人已经很少了
+	;TranslatedMark 彼は%ANAME(对象)%ほどの极上に肉体と精神を持つものは稀だと侮蔑混じりの声色で赏赞する
+	PRINTFORML 但是那些话语也没能传达给%ANAME(对象)%，她的脑子里已经只有对于精液的冲动了
+	;TranslatedMark しかしその言叶も%ANAME(对象)%の头には入ってこず、抗えない精への冲动で埋め尽くされている
+	PRINTFORML 他脱下了衣服将那逸物，也就是让%ANAME(对象)%极尽欢愉的阴茎露了出来
+	;TranslatedMark 彼は服を脱ぎその一物、今まで%ANAME(对象)%を散々悦ばせてくれた爱おしいペニスを露出した
+	PRINTFORMW 当看到那个女孩的时候，%ANAME(对象)%发现自己脱了衣服跪在他面前…吻了那个
+	;TranslatedMark ソレを目にした途端%ANAME(对象)%は气づけば自发的に服を脱ぎ彼に跪き…ソレにキスをしていた
+	PRINTFORML 脑海里出现的不是耻辱或者屈辱，而是压倒性的作为雌性的喜悦和性爱带来的快感
+	;TranslatedMark 思い出したのは耻辱でも屈辱でもなく、压倒的な雌の悦びとセックスの快乐だけだった
+	PRINTFORML 完全成为他的俘虏的%ANAME(对象)%就算没有被洗脑也会自己献出身体
+	;TranslatedMark すっかり彼の虏になっていた%ANAME(对象)%は洗脑されていないにも拘らず自ら身体を差し出していた
+	PRINTFORMW 任务、自豪、理性，在这个雄壮的阴茎大人面前，一切都是陈腐的……
+	;TranslatedMark 任务も夸りも理性も、この雄々しいペニス样の前には、全てが陈腐だった……
+	CALL FUCK_RAPE(对象, GET_SPERM_ID("教祖样"), @"教祖样の\@ RAND:2 ? 肉棒 # 唇\@", "教祖样")
+	CALL FUCK_RAPE(对象, GET_SPERM_ID("教祖样"), @"教祖样の\@ RAND:2 ? 肉棒 # 唇\@", "教祖样")
+	PRINTFORML
+	CALL COLOR_PRINTW(@"%ANAME(对象)%はその日、教祖に身も心も人生も全て捧げ、肉奴隶になる事を宣言した", カラー_ピンク)
+	SETBIT TALENT:对象:日常系, 素质_デイリー_教祖样のしもべ
+	IF 对象 != MASTER
+		PRINTFORML
+		PRINTFORML 后莱，%ANAME(对象)%给了%ANAME(MASTER)%潜入调查的报告
+		;TranslatedMark 后日、%ANAME(对象)%は%ANAME(MASTER)%に潜入调查の报告をした
+		PRINTFORML 当然，其中的内容是被篡改过的，里面写着没有什么大问题
+		;TranslatedMark 无论内容は改ざんしており、特に问题は无いとされている
+		PRINTFORML 教团对于那些失踪的年轻人有着别的说法，这样说着
+		;TranslatedMark 教团は素晴らしく消えている若者については别の理由がある、と…
+		PRINTFORMW %ANAME(MASTER)%虽然感到有点奇怪但还是接受了调查报告，不久后结束了调查
+		;TranslatedMark %ANAME(MASTER)%は少し变に思いつつもその报告を受け入れ调查をひとまず终わらせた
+		PRINTFORMW …也没有察觉到%ANAME(对象)%眼神空洞地扬旗嘴角
+		;TranslatedMark …%ANAME(对象)%が虚ろに口端を上げるのにも气づかずに
+	ENDIF
+	DVAR:新兴宗教_潜入中キャラID = 0
+	DVAR:新兴宗教_洗脑度 = 0
+	RETURN 1
+ELSEIF DVAR:新兴宗教_洗脑度 <= 5
+	PRINTFORML 被教祖叫出来的%ANAME(对象)%再次走向了他的房间
+	;TranslatedMark 教祖に呼び出された%ANAME(对象)%は再び彼の部屋に向かった
+	PRINTFORML …但是和他面对面讲话的时候%ANAME(对象)%的意识再次变得薄弱了
+	;TranslatedMark …しかしいざ彼と面と向かい话をするうちに再び%ANAME(对象)%の意识は薄れた
+	PRINTFORMW 奸笑着的教祖说了一句『脱下来』，%ANAME(对象)%顺从地履行了
+	;TranslatedMark ニヤリと笑う教祖が一言『脱げ』と告げると、%ANAME(对象)%は从顺にそれに从った
+ELSE
+	PRINTFORML %ANAME(对象)%什么都没说，就这样无意识地走向了教祖的房间
+	;TranslatedMark %ANAME(对象)%は何も言われず无意识に教祖の部屋に向かった
+	PRINTFORML 在进入房间之前意识还是清醒的，但是进入房间后意识再次薄弱了起来
+	;TranslatedMark 部屋に入る前は意识がはっきりしていたが部屋に入るなり再び意识が薄れた
+	PRINTFORMW 然后看到教祖的%ANAME(对象)%为完成今天的『工作』脱下了自己的衣服
+	;TranslatedMark そして教祖の姿を目にした%ANAME(对象)%は今日も『お勤め』の为に自ら服を脱いだ
+ENDIF
+PRINTFORML
+SELECTCASE RAND:20
+	CASE 0
+		PRINTFORML %ANAME(对象)%跨在教祖上披头散发激烈地摆动着腰
+		;TranslatedMark %ANAME(对象)%は教祖に跨り发を振り乱して激しく腰を振っている
+		PRINTFORML 被粗狂的肉棒突进时叫喊出了不像样的声音哔咕哔咕地高潮了
+		;TranslatedMark 野太いチンポで突き上げられる度に无样な声を上げてビクビクと痉挛する
+		PRINTFORMW 「哦哦，可爱的家伙！让我好好满足你吧！」
+		;TranslatedMark 「おぉ、おぉ、可爱い奴め！望み通りにくれてやるぞっ！」
+		PRINTFORML 为了寻求心爱教祖的妊娠汁，%ANAME(对象)%扭腰おねだり著
+		;TranslatedMark 爱おしい教祖の孕ませ汁を求め、%ANAME(对象)%は腰をくねらせおねだりする
+		PRINTFORMW …然后紧贴著子宫口射出的种子让她达到了顶峰
+		;TranslatedMark …そして子宫口に密着されながら射精されながら待望の种付けアクメに达した
+	CASE 1
+		PRINTFORML %ANAME(对象)%在对着教祖射精后的性器做着扫除口交
+		;TranslatedMark %ANAME(对象)%は教祖の射精したてのちんぽをお扫除フェラしている
+		PRINTFORML 专心侍奉著刚让自己快乐过的雄性性器
+		;TranslatedMark 先程まで自分を悦ばせてくれた雄々しいおちんぽを梦中になって奉仕する
+		PRINTFORMW 浓厚的雄性气息让大脑颤抖并让下腹部疼了起来
+		;TranslatedMark むせ返る雄の匂いに头がクラクラとして下腹部がキュンキュンと疼いた
+		PRINTFORML 「变得很熟练了嘛，这样的话必须要好好奖励一下啊」
+		;TranslatedMark 「上手になったではないか、これはまたご褒美をくれてやらんといかんな」
+		PRINTFORMW …作为被侍奉的奖励，%ANAME(对象)%收到了好几次作为雌性的高潮
+		;TranslatedMark …奉仕のご褒美に再び犯されると、%ANAME(对象)%は何度も雌の悦びに达しまくった
+	CASE 2
+		PRINTFORML %ANAME(对象)%沉醉于像狗一样趴在地上被教祖侵犯
+		;TranslatedMark %ANAME(对象)%はドギーバックの态势で教祖に犯されヨガっている
+		PRINTFORML 戴上项圈插著尻尾汪汪叫的她简直像是真正的母狗
+		;TranslatedMark 首轮とアナル尻尾をつけられてワンワンと鸣くその姿はまさに雌犬だ
+		PRINTFORMW 「哦哦！你这下贱的狗！我会好好疼爱你的！」
+		;TranslatedMark 「おら！おら！このいやしい犬め！おぉ！お！可爱がってやるぞぉ！」
+		PRINTFORML 在主人开始加速突进后，她颤抖着着流下了口水
+		;TranslatedMark ご主人样残しの动きが加速すると、ゾクゾクと震えながら涎を垂らした
+		PRINTFORMW …%ANAME(对象)%作为奖励被当做他的可爱母狗被疼爱了一整晚
+		;TranslatedMark …%ANAME(对象)%は彼の可爱い雌ペットとして一晚中可爱がられご褒美を贳った
+	CASE 3
+		PRINTFORML %ANAME(对象)%被教祖压住进行着播种
+		;TranslatedMark %ANAME(对象)%は教祖に压し挂かられ种付けプレスを喰らっている
+		PRINTFORML 啪啪♥啪啪♥每次接受着强力冲击的时候结合部都会溢出爱液
+		;TranslatedMark ドチュン♥ドチュン♥と激しいピストンを喰らう度に结合部から爱液が溢れる
+		PRINTFORMW 「呼、呼、呼！怎么样！老夫的肉棒怎么样！呼！」
+		;TranslatedMark 「ふっ、ふっ、ふぅ！どうじゃ！わしのちんぽはどうじゃ！ふぅ！」
+		PRINTFORML 被多次射精而不衰弱的他进攻，%ANAME(对象)%兴奋得直哆嗦
+		;TranslatedMark 何度も射精して衰えない彼の攻めに%ANAME(对象)%はイキっぱなしでヨガり狂う
+		PRINTFORMW …然后再次被释放出了灼热的精液，抱着他发出了阵阵娇声
+		;TranslatedMark …そして再び灼热のザーメンを放たれると、彼に抱きつきながら娇声を响かせた
+	CASE 4
+		PRINTFORML %ANAME(对象)%穿着淫荡的舞女装被教祖抱着
+		;TranslatedMark %ANAME(对象)%は淫らな踊子衣装を着せられて教祖に抱かれている
+		PRINTFORML 被他精妙的技巧玩弄著全身，%ANAME(对象)%一边喘着气一边跳舞
+		;TranslatedMark 彼の巧みなテクで全身を弄ばれ、%ANAME(对象)%は喘ぎながら身をくねらせ踊る
+		PRINTFORMW 穿着和平时不一样的服装让双方都很兴奋，汗流个不止
+		;TranslatedMark 普段と违う衣装での行为にお互い兴奋しきり、汗だくになってまぐわう
+		PRINTFORML 「HO-HO！你真的有让男人愉悦的才能啊…」
+		;TranslatedMark 「ほっほっ！お前は本当に男を悦ばせる才能があるのぉ…」
+		PRINTFORMW …%ANAME(对象)%的子宫接受了很多次来自教祖的爱，一整晚都在继续著舞蹈
+		;TranslatedMark …教祖の爱を何度も子宫で受け止めながら%ANAME(对象)%は一晚中踊り续けた
+	CASE 5
+		PRINTFORML 眼神空洞的%ANAME(对象)%在大量的信徒面前被教祖侵犯著
+		;TranslatedMark 虚ろな瞳の%ANAME(对象)%が大势の信者の前で教祖に犯されている
+		PRINTFORML 每次激烈的突进都会让%ANAME(对象)%的身体跳动，糟糕的样子被展现给了信徒们
+		;TranslatedMark 激しく突き上げられる度に%ANAME(对象)%は体を跳ねさせ、无样な姿を彼らに晒す
+		PRINTFORMW 「嚯！嚯！怎么样！大家都在看着呢！嚯嚯！」
+		;TranslatedMark 「ほれ！ほれ！どうじゃ！皆に见られておるぞ！ふほっ！」
+		PRINTFORML %ANAME(对象)%虽然有点吃鲸，但感受到信徒们兴奋的视线让她喘着气潮吹了
+		;TranslatedMark %ANAME(对象)%は呆けながらも、信者达の兴奋した视线を感じて息を荒げ潮を吹いた
+		PRINTFORMW …教祖播种的样子被很多人看着，好几次达到了高潮
+		;TranslatedMark …教祖から种付けされる样子を大势に观られながら何度もアクメに达した
+	CASE 6
+		PRINTFORML %ANAME(对象)%在和教祖以对面座位的姿势进行着充满爱意的激烈交合
+		;TranslatedMark %ANAME(对象)%は教祖と对面座位の态势で激しく爱し合っている
+		PRINTFORML 身体紧紧贴住舌头互相缠绕下半身负距离结合一起沉溺于肉欲中
+		;TranslatedMark 身体を密着させ舌を络ませ下半身をぶつけ合ってひたすら肉欲に溺れる
+		PRINTFORMW 尽管是没有任何变化的性爱，但还是沉迷于那份浓厚中
+		;TranslatedMark 何も变わったことはないただのセックスだが、その浓厚さに梦中になる
+		PRINTFORML 越是相爱子宫越是疼痛，%ANAME(对象)%的饥渴似乎永无止境
+		;TranslatedMark 爱し合えば爱し合う程子宫の疼きは增し、%ANAME(对象)%はもっともっととねだる
+		PRINTFORMW …%ANAME(对象)%在被轻轻咬住乳头的同时射精，身体大幅度仰起达到了高潮
+		;TranslatedMark …%ANAME(对象)%は乳首を甘噛みされながら射精されて大きく身を仰け反らせた
+	CASE 7
+		PRINTFORML 被绳子牵着走的%ANAME(对象)%被教祖带到了教会内散步
+		;TranslatedMark リードで引かれた%ANAME(对象)%が教祖に连れられ教会内を步く
+		PRINTFORML 颤抖的股间流出了大量的精液和爱液，形成了一条小路
+		;TranslatedMark 震える股间からは大量のザーメンと爱液が溢れ、道しるべになっている
+		PRINTFORMW 「喂、再走快点！今天还有各种各样的预定要完成呢！」
+		;TranslatedMark 「ほれ、もっと早く步け！今日は色々予定があるのだからな！」
+		PRINTFORML 他一时兴起将%ANAME(对象)%当做飞机杯使用毫不犹豫地在里面中出了
+		;TranslatedMark 彼は气まぐれに%ANAME(对象)%をオナホの样に使っては远虑なく膣出ししていく
+		PRINTFORMW …即时是那种单方面爽的做法，%ANAME(对象)%也愉悦得不能自拔
+		;TranslatedMark …そんな都合よく使われるだけの仕打ちにも、%ANAME(对象)%は悦びに惚けていた
+	CASE 8
+		PRINTFORML 被蒙住眼睛的%ANAME(对象)%在床上艳丽地扭动着身体
+		;TranslatedMark 目隐しされた%ANAME(对象)%がベッドで艳めかしく身をくねらせる
+		PRINTFORML 「怎么样，比平时更有感觉吧，看招，这里」
+		;TranslatedMark 「どうじゃあ、いつもより感じるじゃろぉ、ほれぇ、ここじゃあ」
+		PRINTFORMW 什么都看不到的%ANAME(对象)%被教祖的激烈进攻搞得娇喘连连
+		;TranslatedMark 何も见えない%ANAME(对象)%は教祖の激しい攻めにされるがままに娇声を上げる
+		PRINTFORML 比平时更能感受到体内肉棒活动的她发狂了
+		;TranslatedMark 体内で暴れるチンポの感触をいつも以上に感じてしまい、ヨガリ狂う
+		PRINTFORMW …感受到精液直接接触子宫壁的她达到了高潮
+		;TranslatedMark …ザーメンが子宫壁に注がれるのをダイレクトに感じながらアクメに达した
+	CASE 9
+		PRINTFORML %ANAME(对象)%身穿教祖交给她的兔女郎装被他抱着
+		;TranslatedMark %ANAME(对象)%は教祖に渡されたバニースーツ姿で抱かれている
+		PRINTFORML 屁股像被鹫掴一样被抓住突进，一边发出愉悦的声音一边颤抖著
+		;TranslatedMark お尻を鹫掴みにされながら突き上げられ、悦びの声と共に身を震わせる
+		PRINTFORMW 「嚯嚯嚯！你的身体真是为了给男人抱而存在的」
+		;TranslatedMark 「ほっほっほっ！本当にお前の身体は男に抱かれるためにようじゃのぉ」
+		PRINTFORML 乳房被下流的手法揉弄著，一边流出口水一边仰起身子高潮了
+		;TranslatedMark いやらしい手つきで乳房を揉みしだかれ、涎を垂らしながら仰け反って悦ぶ
+		PRINTFORMW …%ANAME(对象)%就像发情的兔子一样在他的逸物上跳动了一整晚
+		;TranslatedMark …%ANAME(对象)%は发情しきったウサギの如く彼の一物の上で一晚中跳ね续けた
+	CASE 10
+		PRINTFORML 累倒的%ANAME(对象)%和教祖一起气喘吁吁地躺在床上
+		;TranslatedMark ヤリ疲れた%ANAME(对象)%と教祖は息を荒げベッドに横たわっている
+		PRINTFORML 一味地交往着的结合部流出了大量的爱液和精液
+		;TranslatedMark ひたすら交わりっぱなしだった结合部からは大量の爱液と精液が溢れる
+		PRINTFORMW 「呼呼…呼呼…完全被你的身体陷住了啊…」
+		;TranslatedMark 「ふぅ…ふぅっ…全くお前の身体には梦中にさせられるのぉ…」
+		PRINTFORML 一边低语一边抚摸著肌肤、由于之前的余韵又迎来了轻微的高潮
+		;TranslatedMark そう嗫かれて肌を抚でられると、先の余韵でまた轻くアクメってしまった
+		PRINTFORMW …很快他就要求再战，%ANAME(对象)%的眼睛浮现出了♥然后张开了双腿
+		;TranslatedMark …すぐに彼に次を求められると%ANAME(对象)%は目に♥を浮かべて股を开いた
+	CASE 11
+		PRINTFORML %ANAME(对象)%被教祖绞首时被激烈侵犯，发出了呻吟
+		;TranslatedMark %ANAME(对象)%は教组に首を绞められながら激しく犯され呻いでいる
+		PRINTFORML 在毫不留情地进攻下%ANAME(对象)%翻着白眼吐出白沫痉挛了
+		;TranslatedMark 容赦のない攻めに窒息しかけの%ANAME(对象)%は白目をむき泡を吹いて痉挛する
+		PRINTFORMW %ANAME(对象)%越是痛苦腔道就越是收紧，同样他也越是激烈的摆动着腰
+		;TranslatedMark %ANAME(对象)%が苦しむ程膣の缔め付けは良くなり、彼はより激しく腰を振る
+		PRINTFORML 「嚯嚯！怎么样！哦哦！真是紧致啊！嘿嘿…！」
+		;TranslatedMark 「おら！おら！どうじゃ！おぉ！良く缔まるわ！ひひっ…！」
+		PRINTFORMW …灼热的精液注入时%ANAME(对象)%喘着气潮吹了
+		;TranslatedMark …灼热のザーメンを注がれると%ANAME(对象)%は气を飞ばしながら潮を吹いた
+	CASE 12
+		PRINTFORML %ANAME(对象)%今天一整天都在作为教祖的秘书工作著
+		;TranslatedMark %ANAME(对象)%は今日一日、教组の秘书として过ごす事になった
+		PRINTFORML 在日程管理和接待客人的间隙中像理所当然一样进行了性处理
+		;TranslatedMark スケジュール管理や客の应对等の合间に当然の样に性处理もやらされた
+		PRINTFORMW 但是%ANAME(对象)%完全没有表现出半点厌恶，开心地被中出了
+		;TranslatedMark しかし%ANAME(对象)%は嫌な颜一つせずに彼を受け入れ、喜んで膣出しされる
+		PRINTFORML 理所当然的晚上时肚子里装满了精液，浑身散发出性爱的味道
+		;TranslatedMark 当然夕刻にはお腹の中はザーメンで满たされ性の匂いをプンプンと漂わせていた
+		PRINTFORMW …在工作结束后，作为奖励在床上好好被疼爱了一番
+		;TranslatedMark …仕事が终わった后は、更にご褒美としてベッドでたっぷりと可爱がられた
+	CASE 13
+		PRINTFORML %ANAME(对象)%在新药的实验台上被教祖抱着
+		;TranslatedMark %ANAME(对象)%は新しい药の实验台を兼ねて教祖に抱かれている
+		PRINTFORML 完全没稀释过的原液药直接灌入让%ANAME(对象)%的大脑变得一片空白而发狂了
+		;TranslatedMark 原液のまま药をぶち込まれた%ANAME(对象)%は头が真っ白になってヨガリ狂う
+		PRINTFORMW 「呜嚯嚯！看看你这样子，怎么样？是不是很舒服啊？」
+		;TranslatedMark 「ふほほっ！いいヨガリっぷりじゃ、どうじゃ？气持ちいいじゃろう？」
+		PRINTFORML 肉体贪婪地渴求着快乐，一被突进就让理性完全飞走了
+		;TranslatedMark 肉体は贪欲に快乐を求めて、一突きされる度に理性がぶっ飞んでいく
+		PRINTFORMW …饱和程度的绝顶让%ANAME(对象)%像野兽一样感受到作为雌性的快感而娇喘著
+		;TranslatedMark …饱和する程の绝顶に%ANAME(对象)%は兽の样にひたすら雌の悦びに喘ぐだけだった
+	CASE 14
+		PRINTFORML %ANAME(对象)%被教祖大人邀请，一起去了大浴场
+		;TranslatedMark %ANAME(对象)%は教组样に诱われて、一绪に大浴场に向かった
+		PRINTFORML 在浴池里坐在他的腿上被执拗地爱抚著吐出甜美的气息
+		;TranslatedMark 浴槽の中で彼の胡坐の上に腰かけながら执拗な爱抚に甘い吐息を漏らす
+		PRINTFORMW 「这滑嫩的皮肤不管什么时候都摸著很舒服啊、嘿嘿」
+		;TranslatedMark 「このすべすべの肌はいつ抚でても良いもんじゃのぉ、ひひっ」
+		PRINTFORML 他对于%ANAME(对象)%的反应发出了嗤笑然后继续著爱抚
+		;TranslatedMark 彼は%ANAME(对象)%の反应ににやにやと笑いながらねっとりと爱抚を续ける
+		PRINTFORMW …浑身发烫的%ANAME(对象)%在之后的性爱好几次被玩弄到高潮
+		;TranslatedMark …火照り切った%ANAME(对象)%は、その后の激しいセックスで何度もイかされた
+	CASE 15
+		PRINTFORML %ANAME(对象)%大汗淋漓地沉迷在和教祖的性爱中
+		;TranslatedMark %ANAME(对象)%は汗だくになって教祖とのセックスに没头している
+		PRINTFORML 一整天都在床上进行着交合，黏糊糊的体液流地到处都是
+		;TranslatedMark 一日中ひたすらベッドの上で交わり续け、体液でドロドロになっている
+		PRINTFORMW 「呜！这个身体！不管！抱几次！都不会腻！哦哦，要射了！」
+		;TranslatedMark 「くぅ！この体は！何度！抱いても！饱きんのぉ！おぉ、射精るぞ！」
+		PRINTFORML 无论高潮几次，涌上的冲动都消停不了，两人互相缠绕不断追求着巅峰
+		;TranslatedMark 何度达しても、涌き上がる冲动は收まらず互いに络み合いただただ求め续ける
+		PRINTFORMW …这场盛宴持续到手足失去感觉为止，高潮的次数数都数不清
+		;TranslatedMark …その宴は手足がシビレ感觉がなくなるまで续き、数え切れないほど达した
+	CASE 16
+		PRINTFORML %ANAME(对象)%被教祖侵犯时床在激烈地摇晃着
+		;TranslatedMark %ANAME(对象)%は激しくベッドを摇らしながら教祖に犯されている
+		PRINTFORML 突然的进攻！大量的精液%ANAME(对象)%身体里发射出了
+		;TranslatedMark 不意にびゅるるる！と大量のザーメンが%ANAME(对象)%の中に放たれると
+		PRINTFORMW %ANAME(对象)%在被教祖抱着的同时大幅度仰起了身体，发出甜美的叫声
+		;TranslatedMark %ANAME(对象)%は教组样にしがみつきながら大きく仰け反り、甘い叫びをあげた
+		PRINTFORML 他为了歇口气把肉棒拔了出来，在秘所里流出了很多粘稠的精液
+		;TranslatedMark 彼が一息つく为にペニスを引き拔くと秘所からドロリと精液が溢れ出る
+		PRINTFORMW …%ANAME(对象)%茫然地看着这一切，心里充满了对受精的期待
+		;TranslatedMark …%ANAME(对象)%は茫然としながらそれを眺め、受精の期待に胸をきゅんとさせた
+	CASE 17
+		PRINTFORML %ANAME(对象)%作为教祖大人的肉便器跟着一起外出了
+		;TranslatedMark %ANAME(对象)%は教组样の肉便器として外出に付き从う事になった
+		PRINTFORML 教祖每次筹办的时候，她都会把前穴或者后穴给他使用
+		;TranslatedMark 教祖が催す度に膣を、もしくは尻穴を差し出して使ってもらうのだ
+		PRINTFORMW 「哦哦，又到筹办的时候了…赶紧把屁股给我用！」
+		;TranslatedMark 「おぉ、また催してきたわ…ほれさっさとケツを出せ！」
+		PRINTFORML 就算是被当成垃圾纸一样使用，%ANAME(对象)%也会在被用的时候发出愉悦的叫声
+		;TranslatedMark チリ纸同然の扱いにも拘らず、%ANAME(对象)%は使われる度に悦びの声を上げる
+		PRINTFORMW …回家之后作为忠实地完成职务的奖励，在床上又被好好疼爱了一阵子
+		;TranslatedMark …归宅すると忠实な职务のご褒美として、ベッドの上でまた可爱がられた
+	CASE 18
+		PRINTFORML %ANAME(对象)%穿着女仆服被教祖侵犯了
+		;TranslatedMark %ANAME(对象)%はメイド服を着せられて教祖に犯されている
+		PRINTFORML 主人♥主人♥这样叫喊著开心地接受着他的肉棒的她发狂了
+		;TranslatedMark ご主人样♥ご主人样♥と鸣きながら彼のちんぽを悦んで受け入れヨガり狂う
+		PRINTFORMW 「哦哦、哦哦、可爱的家伙…！收下我给你的奖励吧…呼呼！」
+		;TranslatedMark 「おぉ、おぉ、可爱い奴めっ…！ご褒美をくれてやるぞぉ…うっ！」
+		PRINTFORML %ANAME(对象)%为了不让衣服被弄脏在腔内射出弯下了腰
+		;TranslatedMark %ANAME(对象)%は衣服を污さない样に膣出しを恳愿しながら腰をくねらせる
+		PRINTFORMW …那天一整天都在作为女仆侍奉著教祖，得到了很多次奖励
+		;TranslatedMark …その日は一日中メイドとして教祖に仕え、何度もご褒美を注がれた
+	CASE 19
+		PRINTFORML 在床上，%ANAME(对象)%吞下了教祖大人的肉棒
+		;TranslatedMark ベッドの上で%ANAME(对象)%は教组样のちんぽをずっぽり咥え込んでいる
+		PRINTFORML 「能把我的长物到最深处，果然你有着当便器的天赋啊」
+		;TranslatedMark 「わしの长物を奥までくわえ込むとは、やはり便器がお主の天职じゃなぁ」
+		PRINTFORMW 侮蔑的话语并没有传达到，仿佛要击溃子宫的冲击に%ANAME(对象)%让沉醉地摆动腰
+		;TranslatedMark 侮蔑も耳に入らず、子宫を溃される冲击に%ANAME(对象)%は梦中になって腰を振る
+		PRINTFORML 一边赞美他的男子气概一边摆动腰索取种子的她真像一个BITCH
+		;TranslatedMark 彼の男らしさを讃え腰をくねらせ子种をおねだりする姿はまさにビッチだった
+		PRINTFORMW …然后在被教祖的慈悲注入后身体大幅度仰起达到了高潮
+		;TranslatedMark …そして教祖のご慈悲が注がれると大きく仰け反りながら深イキに达した
+ENDSELECT
+PRINTFORML
+CALL FUCK_RAPE(对象, GET_SPERM_ID("教祖样"), @"教祖样の\@ RAND:2 ? 肉棒 # 唇\@", "教祖样")
+DVAR:新兴宗教_洗脑度 ++
+PRINTFORML
+IF DVAR:新兴宗教_洗脑度 <= 5
+	PRINTFORML 「辛苦了，下次也请来帮忙哦」
+	;TranslatedMark 「お勤めご苦劳样、またすぐに来なさい」
+	PRINTFORMW 回过神来，%ANAME(对象)%已经在在了教团设施前面
+	;TranslatedMark 气が付けば%ANAME(对象)%は教团施设の前に居た
+	PRINTFORML 尽管已经经过了一天，但是调查的内容却什么都想不起来
+	;TranslatedMark 一日が经过しているが、调查の内容を何も思い出せない
+	PRINTFORML 但并没有想太多，在感觉到教祖视线的同时踏上了归路
+	;TranslatedMark しかし特に疑问に思う事もなく、教祖の视线を感じながら归路についた
+	PRINTFORMW …对于子宫内残留的灼热精液并没有任何感觉
+	;TranslatedMark …子宫内に残る热と精液についても何も感じないまま
+ELSE
+	PRINTFORML 「那么请下次再来，下次一定让你的烦恼都消失」
+	;TranslatedMark 「それではまた来なさい、今度こそ悩みが消える样にねぇ」
+	PRINTFORMW 工作结束后%ANAME(对象)%在教祖的目送下离开了教团设施
+	;TranslatedMark お勤めを终えた%ANAME(对象)%は教祖に见送られながら教团施设を后にした
+	PRINTFORML 本来是为了调查才来的，结果完全被抛在脑后了
+	;TranslatedMark 调查の为に来たはずだがその事はすっかり头から拔け落ちている
+	PRINTFORML 但是对于这件事没有半点怀疑的%ANAME(对象)%踏上了归路
+	;TranslatedMark しかしその事について疑问を持つこともなく%ANAME(对象)%は归路についた
+	PRINTFORMW …对于子宫内残留的灼热精液，就算感觉到了也不会有任何疑问
+	;TranslatedMark …子宫内に残る热と精液についても、自觉しながらも疑问も觉えずに
+ENDIF
+
+RETURN 1
+
+;---------------------
+;对应するデイリーのDISABLEを返す。设定しない场合、イベントは发生しない。
+;---------------------
+@EVENT_DAILY_DERIVATION_RELIGIONS_AFTER_DISABLE()
+RETURN DAILY_GET_DISABLE_CONFIG("RELIGIONS")
+
+
+;---------------------
+;发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;对应するデイリーのDISABLEチェックを规约として必须とする
+;---------------------
+@EVENT_DAILY_DERIVATION_RELIGIONS_AFTER_DECISION()
+RETURN 1
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_DERIVATION_RELIGIONS_AFTER_SETTARGET()
+FOR LOCAL, 0, CHARANUM
+	SIF !IS_FEMALE(LOCAL)
+		CONTINUE
+	SIF !GETBIT(TALENT:LOCAL:日常系, 素质_デイリー_教祖样のしもべ)
+		CONTINUE
+	SIF RAND:3
+		CONTINUE
+	DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+	DAILY_TARGET_NUM ++
+NEXT
+
+SIF DAILY_TARGET_NUM < 1
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;本体
+;---------------------
+@EVENT_DAILY_DERIVATION_RELIGIONS_AFTER()
+#DIM 对象
+FOR LOCAL, 0, DAILY_TARGET_NUM
+	对象 = DAILY_TARGET:LOCAL
+	PRINTFORMW %ANAME(对象)%今天也为工作走向了教团……
+	;TranslatedMark %ANAME(对象)%は今日もお勤めの为に教团に向かった……
+	PRINTFORML
+	SELECTCASE RAND:46
+		CASE 0
+			PRINTFORML %ANAME(对象)%从教祖大人那里拿到了娼妇一样的色情睡袍
+			;TranslatedMark %ANAME(对象)%は教祖样から娼妇の样なスケスケのネグリジェを与えられた
+			PRINTFORML 穿着耻部几乎被完全暴露在外的服装，她露出了恍惚的表情呆住了
+			;TranslatedMark 殆ど耻部が丸见えの格好をさせられながら、その表情は恍惚として呆けている
+			PRINTFORMW 「嚯嚯、对于淫靡的你来说果然这种下流的服装很适合啊」
+			;TranslatedMark 「ほっほっ、予想通り淫靡な贵样にはその下品な衣装が良く似合うのぉ」
+			PRINTFORML 侮辱的话语在%ANAME(对象)%耳中也变成了褒奖，快乐的眼瞳中浮现出♥
+			;TranslatedMark ほぼ侮辱の言叶も、%ANAME(对象)%にはお褒めの言叶にしか闻こえず瞳に♥を浮かべ悦んだ
+			PRINTFORMW …比以往更兴奋的%ANAME(对象)%在被教祖大人渴求的时候发狂了
+			;TranslatedMark …いつも以上に兴奋した%ANAME(对象)%は教祖样に求められるままにヨガリ狂った
+		CASE 1
+			PRINTFORML 戴着项圈的%ANAME(对象)%像狗一样含着教祖大人的肉棒
+			;TranslatedMark 首轮をされた%ANAME(对象)%が教祖样のペニスに犬の样にしゃぶりついている
+			PRINTFORML 撅起嘴露出下流的表情发出色情的声音侍奉著阴茎
+			;TranslatedMark 口をすぼめた下品な颜でじゅっぽじゅっぽと音を立ててチンポにご奉仕する
+			PRINTFORMW 「哦哦！哦哦！你在让肉棒愉悦上真是一流的母狗啊、哦哦！」
+			;TranslatedMark 「おぉっ！おっ！お前はちんぽを喜ばすのにかけては一流の雌犬だのぉ、おっ！」
+			PRINTFORML 被他作为热情的奖赏抚摸了头，%ANAME(对象)%愉悦地轻轻高潮了一下
+			;TranslatedMark 彼にその热心さを褒められ头を抚でられると、%ANAME(对象)%は悦びのあまり轻く达した
+			PRINTFORML 忍耐不下的%ANAME(对象)%一おねだり就被他带着淫荡的笑容推倒了
+			;TranslatedMark もはや我慢できずに%ANAME(对象)%がおねだりすると彼はにやりと笑って押し倒してきた
+			PRINTFORMW …在作为奖赏的交尾中%ANAME(对象)%简直变成了真正的母狗，一边流着口水一边摆动着腰
+			;TranslatedMark …ご褒美交尾では%ANAME(对象)%は正に犬になりきり涎を垂らしながら腰を振りまくった
+		CASE 2
+			PRINTFORML %ANAME(对象)%和教祖在床上激烈地纠缠着
+			;TranslatedMark %ANAME(对象)%と教祖は激しくベッドをきしませながらまぐわっている
+			PRINTFORML 被压在下面使劲进行着活塞运动，%ANAME(对象)%嘿嘿地笑着
+			;TranslatedMark 下敷きにされてひたすらピストンを击ち込まれ、%ANAME(对象)%はヒィヒィとヨガる
+			PRINTFORMW 「呼呼！呼呼、呼呼！怎么样、怎么样！老夫的肉棒怎么样！呼呼！」
+			;TranslatedMark 「ふぅ！ふぅ、ふぅ！どうじゃ、どうじゃ！ワシのチンポはどうじゃ！ふん！」
+			PRINTFORML 在仿佛要征服自己的雄性性爱中，%ANAME(对象)%用热情的拥抱来回应他
+			;TranslatedMark まさに征服する样な雄々しいセックスに、%ANAME(对象)%はギュウッとしがみついて应えた
+			PRINTFORMW …那一天他比往常还要绝伦，一整晚的侵犯让她好几次昏迷过去
+			;TranslatedMark …その日の彼はいつにもまして绝伦で、一晚中犯され续け何度も气绝させられた
+		CASE 3
+			PRINTFORML 身穿兔女郎服装的%ANAME(对象)%在教祖大人侵犯下发狂了
+			;TranslatedMark バニーガール衣装を身にまとった%ANAME(对象)%が教祖样に犯されヨガッている
+			PRINTFORML 每次摆动腰的时候耳朵和胸部都会激烈摇晃，从喉中发出了以往没有喘叫声
+			;TranslatedMark 腰を振る度にうさ耳と胸が激しく摇れて、喉からあられもない喘ぎが漏れる
+			PRINTFORMW 突然他发出了一声嘶吼，强烈的热量在子宫内发射出让她迎来了高潮
+			;TranslatedMark 不意に彼が念ると、びゅるるる！と强烈な热が子宫に放たれたまらず仰け反った
+			PRINTFORML 「哦哦…一不小心就射精了、你这下流的兔子…！」
+			;TranslatedMark 「おぉぉ…思わず射精してしまったわっ、いやらしい兔めっ…！」
+			PRINTFORML 他的辱骂并没有传达到，%ANAME(对象)%感受子宫的余韵呆滞地继续扭动腰
+			;TranslatedMark 彼の骂倒も耳に入らず、%ANAME(对象)%は子宫に传わる余韵に呆けながら腰をくねらせた
+			PRINTFORMW …沉迷于扮演兔子的%ANAME(对象)%之后一整晚都在教祖大人身上跳动着
+			;TranslatedMark …兔ごっこに梦中になった%ANAME(对象)%はその后も一晚中教祖样の上で跳ね续けた
+		CASE 4
+			PRINTFORML 深夜，从教祖大人的房间里传出了充满愉悦的雌性声音
+			;TranslatedMark 深夜の教祖样の部屋から悦びに满ちた雌の声が漏れ闻こえてくる
+			PRINTFORML 月光照射的房间里，映现出了随着激烈的床叫声一起跃动的女体
+			;TranslatedMark 月明かりの部屋の中、激しくベッドがきしむ音と共に跳ねる女体の影が映る
+			PRINTFORMW 「哦哦、真是激烈啊、这么喜欢肉棒吗、你这淫乱女…哦哦！」
+			;TranslatedMark 「おぉっ、激しいのぉ、そんなにチンポが好きか、この淫乱め…おっ！」
+			PRINTFORML 随着教祖大人的辱骂，%ANAME(对象)%的眼瞳里浮现出了♥，摆动着腰渴求更多的快乐
+			;TranslatedMark 教祖样の骂倒に%ANAME(对象)%は瞳に♥を浮かべて颔き、もっともっとと腰をくねらせた
+			PRINTFORMW …那一整晚都在被疼爱着，%ANAME(对象)%的娇声在昏暗的房间里回荡著
+			;TranslatedMark …その夜は一晚中可爱がられ、%ANAME(对象)%の娇声が薄暗い部屋に鸣り响いた
+		CASE 5
+			PRINTFORML 在教祖大人的寝室的床上，%ANAME(对象)%气喘吁吁地躺在那里
+			;TranslatedMark 教祖样の寝室のベッドの上で、%ANAME(对象)%は息を荒げて横たわっている
+			PRINTFORML 在几个小时内不断被侵犯到绝顶的%ANAME(对象)%身体和心灵都呆滞地绝顶了
+			;TranslatedMark 何时间も休みなく犯され绝顶を缲り返した%ANAME(对象)%は身も心も呆けて痉挛している
+			PRINTFORMW 「呼呼、你真是个好雌穴、搞得我都忘记时间了」
+			;TranslatedMark 「ふぅ、本当にお前は良い雌穴だのぉ、时间を忘れて犯してしまったわ」
+			PRINTFORML 粗糙的手抚摸著%ANAME(对象)%的屁股，精液从腔内溢了出来
+			;TranslatedMark ゴツゴツした手が%ANAME(对象)%の尻を抚でるとビクンと跳ねて、膣から精液が溢れた
+			PRINTFORMW …第二天早上，醒来后的她因为肉体残留的刺激而暂时没能起身
+			;TranslatedMark …翌朝、目觉めた后も肉体に残ったショックでしばらく起き上がれなかった
+		CASE 6
+			PRINTFORML 今天%ANAME(对象)%作为信徒们的慰安者进行了脱衣表演
+			;TranslatedMark 今日の%ANAME(对象)%は信徒达への慰み者としてストリップショーをさせられた
+			PRINTFORML 打扮得像卖春女一样接受了很多人的视线，%ANAME(对象)%一边跳舞一边好几次轻微的高潮了
+			;TranslatedMark 卖女の样な格好で多くの视线に晒され、%ANAME(对象)%は踊りながら何度か轻く达する
+			PRINTFORMW 工作结束后已经全身火热，忍不住抱住了教祖
+			;TranslatedMark 仕事を终えた顷には全身が火照り、もはや我慢できずに教祖样に抱き着いた
+			PRINTFORML 「呼呼呼、已经无法忍耐了吗？好好我这就给你奖励」
+			;TranslatedMark 「ふっふっふっ、我慢できなくなったか？よしよしご褒美をやろう」
+			PRINTFORML 听到来教祖大人的低语，%ANAME(对象)%颤抖著流下了口水
+			;TranslatedMark 教祖样にそう嗫かれた%ANAME(对象)%はゾクゾクと背筋を震わせながら涎を垂らした
+			PRINTFORMW …被带到家族大人寝室的%ANAME(对象)%比以往更激烈地跃动着
+			;TranslatedMark …教祖样の寝室に连れ込まれた%ANAME(对象)%はいつも以上に激しく踊り续けた
+		CASE 7
+			PRINTFORML 今天打扮成女仆的样子，被命令作为仆人活动
+			;TranslatedMark 今日はメイドの格好をさせられ、召使としてふるまう样に命じられた
+			PRINTFORML 完成一项工作，每次被表扬的时候，子宫就会疼，奖赏的期待感也会增加
+			;TranslatedMark 一つ仕事をこなし褒められる度に子宫が疼き、ご褒美の期待感が增していく
+			PRINTFORMW 「非常渴望的眼神啊、忍不住了吗？好吧、开始下一次工作」
+			;TranslatedMark 「物欲しそうな眼をしおって、我慢できんか？良かろう、次の仕事だ」
+			PRINTFORML 终于得到期待许久的陪睡命令，%ANAME(对象)%像母狗一样开心地走向了寝室
+			;TranslatedMark 遂にお待ちかねの夜伽を命じられた%ANAME(对象)%は犬の样に悦び寝室に向かった
+			PRINTFORMW …很快寝室里就漏出女人的喘叫声，持续了一整晚
+			;TranslatedMark …すぐに寝室からあられもない女の声が漏れ闻こえだし、一晚中续いた
+		CASE 8
+			PRINTFORML %ANAME(对象)%在教祖大人的房间里像发狂了一样进行着公开自慰
+			;TranslatedMark %ANAME(对象)%は教祖样の部屋で狂ったように公开オナニーをしている
+			PRINTFORML 被下了强力的媚药而全身火热，不管绝顶几次都停不下来
+			;TranslatedMark 强烈な媚药を投与されて全身が燃え上がり、いくら绝顶しても止まらない
+			PRINTFORMW 他一只手拿着酒，看着%ANAME(对象)%不同以往的痴态
+			;TranslatedMark 彼は酒を片手に、%ANAME(对象)%のあられもない痴态をニヤニヤと眺めている
+			PRINTFORML 「已经结束了？那么下次就该让我好好爽爽了」
+			;TranslatedMark 「もう终わりかのぉ？では次はワシも乐しませてもらうとするか」
+			PRINTFORML 几个小时后，他慢慢的接近了累倒的%ANAME(对象)%
+			;TranslatedMark 数时间后、イキ疲れてぐったりとする%ANAME(对象)%に彼はゆっくりと近づいてきた
+			PRINTFORMW …像要将大脑破坏的强烈快乐，让她一整晚在绝顶、昏迷、觉醒中不断轮回
+			;TranslatedMark …脑が破坏される强烈な快乐で、一晚中绝顶と气绝と觉醒を缲り返された
+		CASE 9
+			PRINTFORML 刚做过一次的%ANAME(对象)%被教祖大人命令进行扫除口交
+			;TranslatedMark 一回战を终えた%ANAME(对象)%は教祖样に命じられお扫除フェラをしている
+			PRINTFORML 对于刚刚才让自己爽过的逸物，%ANAME(对象)%带着爱意热情地侍奉著
+			;TranslatedMark 先ほどまで散々自分を抉った一物に%ANAME(对象)%は爱しさを感じて热心に奉仕する
+			PRINTFORMW 「哦哦！你可真是喜欢肉棒啊、呜…！」
+			;TranslatedMark 「おっおっ！お前は本当にチンポが好きだのぉ、むぅ…！」
+			PRINTFORML 看着逸物再次勃起，%ANAME(对象)%忍不住仰面おねだり下一次
+			;TranslatedMark 再び一物が勃起すると%ANAME(对象)%は我慢できずにあお向けになり次をおねだりした
+			PRINTFORMW …%ANAME(对象)%两人像野兽一样继续著，夜晚时两人都变得黏糊糊了
+			;TranslatedMark …%ANAME(对象)%达は兽の样にまぐわい续け、夜开け顷にはドロドロになっていた
+		CASE 10
+			PRINTFORML 啪啪啪！激烈的肉体击打声在教祖大人的寝室里回荡著
+			;TranslatedMark パンパンパン！と激しく肉の打ち合う音が教祖样の寝室に响く
+			PRINTFORML %ANAME(对象)%把脸埋在枕头上拼命地忍受着仿佛搅碎内脏的冲击
+			;TranslatedMark 内脏ごと抉られる样なストロークに%ANAME(对象)%は枕に颜をうずめて必死に耐える
+			PRINTFORMW 「呜、真够紧致的！看招、看招、这样是不是很爽」
+			;TranslatedMark 「くぅ、良い缔め付けじゃ！ほれ、ほれぇ、ここがええんじゃろぉ」
+			PRINTFORML 看到他那拼命的样子，他心情很好，更加激烈地攻击着%ANAME(对象)%
+			;TranslatedMark その必死の姿に彼は气をよくし、更に激しく%ANAME(对象)%を攻め立ててきた
+			PRINTFORMW …点燃教祖大人施虐心的%ANAME(对象)%一整晚都在被毫不留情地侵犯
+			;TranslatedMark …司教样の嗜虐心に火をつけてしまった%ANAME(对象)%は一晚中容赦なく犯された
+		CASE 11
+			PRINTFORML 今天的教祖心情不好，比平时更激烈地犯了%ANAME(对象)%
+			;TranslatedMark 今日の教祖样は机嫌が恶くいつも以上に激しく%ANAME(对象)%を犯してきた
+			PRINTFORML 「看招！看招！是这里吧！你就喜欢被弄这里吧！看招！」
+			;TranslatedMark 「おら！おら！ここじゃろ！ここが好きなんじゃろう！おら！」
+			PRINTFORMW 被凶恶的逸物粗暴地突入，忍不住发出了野兽一样的喘叫声
+			;TranslatedMark 凶恶な一物で乱暴にほじくられ、たまらず兽のような喘ぎ声をあげてしまう
+			PRINTFORML 不管怎么说他都不愿意停止、%ANAME(对象)%在疯狂中被弄得全身黏黏糊糊
+			;TranslatedMark イってもイっても彼は收まらず、%ANAME(对象)%はヨガリ狂いドロドロになっていく
+			PRINTFORML 但是感受到的却不算苦痛而是对于能受到他疼爱的喜悦
+			;TranslatedMark しかしそこに苦痛はなくむしろ彼を一心に受け止められる悦びに满ちていた
+			PRINTFORMW …好不容易被解放之后全身已经痉挛，变得完全动不了了
+			;TranslatedMark …ようやく解放された顷には全身が痉挛し、全く动けないほどだった
+		CASE 12
+			PRINTFORML 刚进教祖大人的房间就被推倒在床上用绳子捆住了
+			;TranslatedMark 教祖样の部屋に入るなりベッドに押し倒され绳で缚られてしまった
+			PRINTFORML 在被束缚住不能行动的状态被随心所欲地侵犯，迎来了激烈的痉挛喘叫着
+			;TranslatedMark 缚られ动けない状态でまるでオナホの样に犯され、激しく痉挛し喘ぐ
+			PRINTFORMW 「呼呼呼、被这样对待都能感到兴奋的你可真够变态啊」
+			;TranslatedMark 「ふっふっふ、こんな风にされて喜ぶ都は贵样は变态だのぉ」
+			PRINTFORML 被指出自己变态之处的%ANAME(对象)%颤抖著潮吹了
+			;TranslatedMark 自らの变态さを指摘された%ANAME(对象)%はゾクゾクと背筋を震わせ潮を吹いた
+			PRINTFORMW …被渗入肌肤的疼痛刺激，身体变得比平时更敏感了
+			;TranslatedMark …肌に食い込む痛みに刺激され、いつも以上に敏感にちんぽを感じた
+		CASE 13
+			PRINTFORML %ANAME(对象)%被教祖大人压住侵犯，让快感刺激地发狂了
+			;TranslatedMark %ANAME(对象)%は教祖样に押しつぶされるように犯されヨガリ狂っている
+			PRINTFORML 被只要自己爽的过激性行为搞得视线一片黑白，露出了不像样的表情
+			;TranslatedMark 一切こちらの事を考えない激しい行为に视界が白黑し、无样な颜を晒す
+			PRINTFORMW 「咕呼！咕呼！咕嚯！要上了！要上了！哦哦！哦哦！」
+			;TranslatedMark 「ぐふっ！ぐふっ！ぐほっ！いくぞ！いくぞ！おぉ！おぉぉ！」
+			PRINTFORML 感受到体内的肉棒膨胀，%ANAME(对象)%本能地抱紧了他
+			;TranslatedMark 体内のちんぽが膨らむのを感じた%ANAME(对象)%は本能的に彼にしがみ付いた
+			PRINTFORML 随着强烈的射精，她发出下流的声音达到了顶峰
+			;TranslatedMark そして强烈な射精と同时に、下品な声を漏らしてアクメに达した
+			PRINTFORMW …征服至子宫的感觉让她觉醒了作为雌性的快乐，侵犯持续了一整晚
+			;TranslatedMark …子宫まで征服される感觉に雌の悦びを觉えながら一晚中犯され续けた
+		CASE 14
+			PRINTFORML 工作失败的%ANAME(对象)%在接受教祖大人的惩罚
+			;TranslatedMark お勤めで失败をした%ANAME(对象)%は教祖样からお仕置きを受けている
+			PRINTFORML 被绑在台上固定着，一边被侵犯一边被叩打着通红的屁股
+			;TranslatedMark 晒し台の样に固定されたまま、犯されながら尻が赤くなるまで叩かれる
+			PRINTFORMW 但是那股痛苦很快就变成了快乐，悲鸣声中混入了一些快乐的喘息
+			;TranslatedMark しかしその痛みもすぐに快乐となり、悲鸣には喘ぎ声が混ざっていた
+			PRINTFORML 「被处罚也会感到快乐吗！你这个变态！哼哼！哼哼！」
+			;TranslatedMark 「お仕置きされて悦ぶか！この变态め！ふん！ふん！ふぅん！」
+			PRINTFORML 看着%ANAME(对象)%的反应教祖的进攻更佳激烈了，让她潮吹了好几次
+			;TranslatedMark %ANAME(对象)%の反应に教祖样は更に攻めを激しくし、何度も潮を吹いてしまった
+			PRINTFORMW …%ANAME(对象)%被当成母猪一样对待，直到失去意识一直被惩罚
+			;TranslatedMark …%ANAME(对象)%はマゾ豚にふさわしい扱いで、气を失うまでお仕置きされた
+		CASE 15
+			PRINTFORML %ANAME(对象)%听从教祖大人的命令被当做新药的实验台使用
+			;TranslatedMark %ANAME(对象)%は教祖样の命令で新作の药の实验台にされることになった
+			PRINTFORML 听说是一不小心就会让人坏掉的强力媚药、%ANAME(对象)%喘着气流出了口水
+			;TranslatedMark 下手すると脑が破坏される程の媚药と闻き、%ANAME(对象)%は息を荒げ涎を垂らした
+			PRINTFORMW 「嚯嚯嚯、如果坏掉的话就当做人肉飞机杯用到腻为止」
+			;TranslatedMark 「ほっほっほっ、坏れたら肉オナホとして饱きるまで使ってやるぞ」
+			PRINTFORML 一想到可能会那样，%ANAME(对象)%反而期待被玩坏地被注入了药
+			;TranslatedMark それを想像した%ANAME(对象)%はむしろ坏れたいと期待しながらクスリを打たれた
+			PRINTFORMW …那个晚上教祖大人的寝室里回荡著野兽一样的娇喘声
+			;TranslatedMark …その夜は教祖样の寝室から绝えることなく兽の样な娇声が响き续けた
+		CASE 16
+			PRINTFORML 教祖大人的寝室里，%ANAME(对象)%气息奄奄地倒在了床上
+			;TranslatedMark 教祖样の寝室、その床に息も绝え绝えの%ANAME(对象)%が倒れ込んでいる
+			PRINTFORML 在颤抖的%ANAME(对象)%周围滚着极粗振动和旋转球等玩具
+			;TranslatedMark 震える%ANAME(对象)%の周りには极太バイブやローター等の玩具が转がっている
+			PRINTFORMW 「呼呼、偶尔来点这种玩法也挺有意思、嘿嘿」
+			;TranslatedMark 「ふぅむ、こうした趣向もたまには面白い物じゃのぉ、ふぇっふぇ」
+			PRINTFORML 满足地笑着的他一踩上%ANAME(对象)%的屁股，她就抽搐著痉挛然后潮吹了
+			;TranslatedMark 满足气に笑う彼が%ANAME(对象)%のお尻を踏みつけると、ビクんと痉挛して潮を吹いた
+			PRINTFORML 「好了，你也爽够了，接下来就让我也来舒服下吧」
+			;TranslatedMark 「どれ、充分ほぐれたし次はワシも乐しませてもらうとするかの」
+			PRINTFORMW …被玩弄得十分敏感的%ANAME(对象)%这次作为他的玩具被虐待着
+			;TranslatedMark …弄られ过ぎて敏感になった%ANAME(对象)%は今度は彼の玩具として苛め拔かれた
+		CASE 17
+			PRINTFORML %ANAME(对象)%今天也在教祖大人的怀抱中发出愉悦的声音
+			;TranslatedMark %ANAME(对象)%は今日も教祖样に抱かれながら悦びの声を上げている
+			PRINTFORML 表情呆滞的她浑身无力地被他抱住
+			;TranslatedMark その表情は既に呆け切っており力の入らない手足で彼にしがみ付いていた
+			PRINTFORMW 被知道弱点的身体一个劲地缠着，一直痉挛着
+			;TranslatedMark 弱点を知り尽くされた体を延々となぶられ、痉挛しっぱなしになっている
+			PRINTFORML 「嚯嚯、你很喜欢被这样乱来吧？看招、看招」
+			;TranslatedMark 「ほっほっ、お前はここが好きなんじゃろう？ほれ、ほれ」
+			PRINTFORML 每当肉棒的前段骚弄著子宫，都会感受到仿佛要将全身麻痹的快感
+			;TranslatedMark チンポの先端で子宫をグリグリされると、全身に痹れるような快感が走った
+			PRINTFORMW …黏糊糊的交尾一直持续到天亮，%ANAME(对象)%高潮了无数次
+			;TranslatedMark …ねっとりとした交尾は夜明け近くまで续き%ANAME(对象)%は数え切れない程达した
+		CASE 18
+			PRINTFORML 教祖大人的寝室充满了比平时更浓的“媚药”的烟
+			;TranslatedMark 教祖样の寝室にいつも以上に浓い“媚药”の烟が充满している
+			PRINTFORML 在嘎吱作响的床上，%ANAME(对象)%像野兽一样披头散发地摆动着腰
+			;TranslatedMark 激しく轧むベッドの上で%ANAME(对象)%が兽の样に发を振り乱し腰を振っていた
+			PRINTFORMW 药的效果吹散了理性，被肉欲所只配的那个表情简直就是淫乱本身
+			;TranslatedMark 药の效果で理性は飞び、肉欲に支配されたその表情はまさに淫乱そのものだ
+			PRINTFORML 「呜！呜！嚯嚯、你还真是喜欢这个味道啊」
+			;TranslatedMark 「ぅっ！うっ！ほっほっ、お前は本当にこの匂いが大好きじゃのぉ」
+			PRINTFORML 男人的手伸向了胸部，%ANAME(对象)%像母狗一样发出愉悦的声音颤抖著
+			;TranslatedMark 男の手が胸に伸びると、%ANAME(对象)%は犬の样に悦びの声を上げて身をよじらせた
+			PRINTFORMW …这场淫乱之宴结束后子宫内部装满了他的精液和幸福感
+			;TranslatedMark …そして宴が终わる顷には子宫内部は彼の精と幸福感で满たされていた
+		CASE 19
+			PRINTFORML 两眼被蒙住的%ANAME(对象)%被男人按住激烈地侵犯著
+			;TranslatedMark 目隐しをされた%ANAME(对象)%が男にのしかかられて激しく犯されている
+			PRINTFORML 看不见的部分感觉变得敏锐，感觉像是要把被吝啬鬼挖出的内脏全部都感觉疯了一样
+			;TranslatedMark 见えない分感觉が锐くなりちんぽに抉られる内脏を全て感じ狂いそうになる
+			PRINTFORMW 子宫被摩擦的感觉在脑子里回想，在冒出白沫的同时达到了高潮
+			;TranslatedMark 子宫が小突かれる感觉が脑天まで响き、泡を吹きながら绝顶してしまう
+			PRINTFORML 「嚯嚯！果然你越被虐待就越适应啊！」
+			;TranslatedMark 「ほっほっ！やはりお前は虐めれば虐めるほど具合がよくなるのぉ！」
+			PRINTFORML 他不顾因为快感而感到痛苦的%ANAME(对象)%，更快地摆动着腰
+			;TranslatedMark 彼は苦しい程の快感に%ANAME(对象)%が溺れるのを气にも留めず更に腰を加速させる
+			PRINTFORMW …在不断的绝顶中，隐约感觉到子宫为了迎接种子而降下
+			;TranslatedMark …绝え间ない绝顶の中、种付けされる悦びに子宫が降りるのを微かに感じた
+		CASE 20
+			PRINTFORML %ANAME(对象)%披头散发，跨在教祖大人身上激烈地摆动着腰
+			;TranslatedMark %ANAME(对象)%は教祖样に跨り发を振り乱して激しく腰を振っている
+			PRINTFORML 被粗狂的肉棒突进时叫喊出了不像样的声音哔咕哔咕地高潮了
+			;TranslatedMark 野太いチンポで突き上げられる度に无样な声を上げてビクビクと痉挛する
+			PRINTFORMW 「哦哦，可爱的家伙！让我好好满足你吧！」
+			;TranslatedMark 「おぉ、おぉ、可爱い奴め！望み通りにくれてやるぞっ！」
+			PRINTFORML 为了寻求心爱的教祖大人的妊娠汁，%ANAME(对象)%扭腰おねだり著
+			;TranslatedMark 爱おしい教祖样の孕ませ汁を求め、%ANAME(对象)%は腰をくねらせおねだりする
+			PRINTFORMW …然后紧贴著子宫口射出的种子让她达到了顶峰
+			;TranslatedMark …そして子宫口に密着されながら射精されながら待望の种付けアクメに达した
+		CASE 21
+			PRINTFORML %ANAME(对象)%在对着教祖大人射精后的性器做着扫除口交
+			;TranslatedMark %ANAME(对象)%は教祖样の射精したてのちんぽをお扫除フェラしている
+			PRINTFORML 专心侍奉著刚让自己快乐过的雄性性器
+			;TranslatedMark 先程まで自分を悦ばせてくれた雄々しいおちんぽを梦中になって奉仕する
+			PRINTFORMW 浓厚的雄性气息让大脑颤抖并让下腹部疼了起来
+			;TranslatedMark むせ返る雄の匂いに头がクラクラとして下腹部がキュンキュンと疼いた
+			PRINTFORML 「变得很熟练了嘛，这样的话必须要好好奖励一下啊」
+			;TranslatedMark 「上手になったではないか、これはまたご褒美をくれてやらんといかんな」
+			PRINTFORMW …作为被侍奉的奖励，%ANAME(对象)%收到了好几次作为雌性的高潮
+			;TranslatedMark …奉仕のご褒美に再び犯されると、%ANAME(对象)%は何度も雌の悦びに达しまくった
+		CASE 22
+			PRINTFORML %ANAME(对象)%沉醉于像狗一样趴在地上被教祖大人侵犯
+			;TranslatedMark %ANAME(对象)%はドギーバックの态势で教祖样に犯されヨガっている
+			PRINTFORML 戴上项圈插著尻尾汪汪叫的她简直像是真正的母狗
+			;TranslatedMark 首轮とアナル尻尾をつけられてワンワンと鸣くその姿はまさに雌犬だ
+			PRINTFORMW 「哦哦！你这下贱的狗！我会好好疼爱你的！」
+			;TranslatedMark 「おら！おら！このいやしい犬め！おぉ！お！可爱がってやるぞぉ！」
+			PRINTFORML 在主人开始加速突进后，她颤抖着着流下了口水
+			;TranslatedMark ご主人样残しの动きが加速すると、ゾクゾクと震えながら涎を垂らした
+			PRINTFORMW …%ANAME(对象)%作为奖励被当做他的可爱母狗被疼爱了一整晚
+			;TranslatedMark …%ANAME(对象)%は彼の可爱い雌ペットとして一晚中可爱がられご褒美を贳った
+		CASE 23
+			PRINTFORML %ANAME(对象)%被教祖大人压住进行着播种
+			;TranslatedMark %ANAME(对象)%は教祖样に压し挂かられ种付けプレスを喰らっている
+			PRINTFORML 啪啪♥啪啪♥每次接受着强力冲击的时候结合部都会溢出爱液
+			;TranslatedMark ドチュン♥ドチュン♥と激しいピストンを喰らう度に结合部から爱液が溢れる
+			PRINTFORMW 「呼、呼、呼！怎么样！老夫的肉棒怎么样！呼！」
+			;TranslatedMark 「ふっ、ふっ、ふぅ！どうじゃ！わしのちんぽはどうじゃ！ふぅ！」
+			PRINTFORML 被多次射精而不衰弱的他进攻，%ANAME(对象)%兴奋得直哆嗦
+			;TranslatedMark 何度も射精して衰えない彼の攻めに%ANAME(对象)%はイキっぱなしでヨガり狂う
+			PRINTFORMW …然后再次被释放出了灼热的精液，抱着他发出了阵阵娇声
+			;TranslatedMark …そして再び灼热のザーメンを放たれると、彼に抱きつきながら娇声を响かせた
+		CASE 24
+			PRINTFORML %ANAME(对象)%穿着淫荡的舞女装被教祖大人抱着
+			;TranslatedMark %ANAME(对象)%は淫らな踊子衣装を着せられて教祖样に抱かれている
+			PRINTFORML 被他精妙的技巧玩弄著全身，%ANAME(对象)%一边喘着气一边跳舞
+			;TranslatedMark 彼の巧みなテクで全身を弄ばれ、%ANAME(对象)%は喘ぎながら身をくねらせ踊る
+			PRINTFORMW 穿着和平时不一样的服装让双方都很兴奋，汗流个不止
+			;TranslatedMark 普段と违う衣装での行为にお互い兴奋しきり、汗だくになってまぐわう
+			PRINTFORML 「HO-HO！你真的有让男人愉悦的才能啊…」
+			;TranslatedMark 「ほっほっ！お前は本当に男を悦ばせる才能があるのぉ…」
+			PRINTFORMW …%ANAME(对象)%的子宫接受了很多次来自教祖大人的爱，一整晚都在继续著舞蹈
+			;TranslatedMark …教祖样の爱を何度も子宫で受け止めながら%ANAME(对象)%は一晚中踊り续けた
+		CASE 25
+			PRINTFORML 空虚之瞳的%ANAME(对象)%在众多信徒面前被教祖大人侵犯
+			;TranslatedMark 虚ろな瞳の%ANAME(对象)%が大势の信者の前で教祖样に犯されている
+			PRINTFORML 每次激烈的突进都会让%ANAME(对象)%的身体跳动，糟糕的样子被展现给了信徒们
+			;TranslatedMark 激しく突き上げられる度に%ANAME(对象)%は体を跳ねさせ、无样な姿を彼らに晒す
+			PRINTFORMW 「嚯！嚯！怎么样！大家都在看着呢！嚯嚯！」
+			;TranslatedMark 「ほれ！ほれ！どうじゃ！皆に见られておるぞ！ふほっ！」
+			PRINTFORML %ANAME(对象)%虽然有点吃鲸，但感受到信徒们兴奋的视线让她喘着气潮吹了
+			;TranslatedMark %ANAME(对象)%は呆けながらも、信者达の兴奋した视线を感じて息を荒げ潮を吹いた
+			PRINTFORMW …教祖大人播种的样子被很多人看着，好几次达到了高潮
+			;TranslatedMark …教祖样から种付けされる样子を大势に观られながら何度もアクメに达した
+		CASE 26
+			PRINTFORML %ANAME(对象)%在和教祖大人以对面座位的姿势进行着充满爱意的激烈交合
+			;TranslatedMark %ANAME(对象)%は教祖样と对面座位の态势で激しく爱し合っている
+			PRINTFORML 身体紧紧贴住舌头互相缠绕下半身负距离结合一起沉溺于肉欲中
+			;TranslatedMark 身体を密着させ舌を络ませ下半身をぶつけ合ってひたすら肉欲に溺れる
+			PRINTFORMW 尽管是没有任何变化的性爱，但还是沉迷于那份浓厚中
+			;TranslatedMark 何も变わったことはないただのセックスだが、その浓厚さに梦中になる
+			PRINTFORML 越是相爱子宫越是疼痛，%ANAME(对象)%的饥渴似乎永无止境
+			;TranslatedMark 爱し合えば爱し合う程子宫の疼きは增し、%ANAME(对象)%はもっともっととねだる
+			PRINTFORMW …%ANAME(对象)%在被轻轻咬住乳头的同时射精，身体大幅度仰起达到了高潮
+			;TranslatedMark …%ANAME(对象)%は乳首を甘噛みされながら射精されて大きく身を仰け反らせた
+		CASE 27
+			PRINTFORML 被绳子牵着走的%ANAME(对象)%被教祖大人带到了教会内散步
+			;TranslatedMark リードで引かれた%ANAME(对象)%が教祖样に连れられ教会内を步く
+			PRINTFORML 颤抖的股间流出了大量的精液和爱液，形成了一条小路
+			;TranslatedMark 震える股间からは大量のザーメンと爱液が溢れ、道しるべになっている
+			PRINTFORMW 「喂、再走快点！今天还有各种各样的预定要完成呢！」
+			;TranslatedMark 「ほれ、もっと早く步け！今日は色々予定があるのだからな！」
+			PRINTFORML 他一时兴起将%ANAME(对象)%当做飞机杯使用毫不犹豫地在里面中出了
+			;TranslatedMark 彼は气まぐれに%ANAME(对象)%をオナホの样に使っては远虑なく膣出ししていく
+			PRINTFORMW …即时是那种单方面爽的做法，%ANAME(对象)%也愉悦得不能自拔
+			;TranslatedMark …そんな都合よく使われるだけの仕打ちにも、%ANAME(对象)%は悦びに惚けていた
+		CASE 28
+			PRINTFORML 被蒙住眼睛的%ANAME(对象)%在床上艳丽地扭动着身体
+			;TranslatedMark 目隐しされた%ANAME(对象)%がベッドで艳めかしく身をくねらせる
+			PRINTFORML 「怎么样，比平时更有感觉吧，看招，这里」
+			;TranslatedMark 「どうじゃあ、いつもより感じるじゃろぉ、ほれぇ、ここじゃあ」
+			PRINTFORMW 什么都看不到的%ANAME(对象)%被教祖大人的激烈进攻搞得娇喘连连
+			;TranslatedMark 何も见えない%ANAME(对象)%は教祖样の激しい攻めにされるがままに娇声を上げる
+			PRINTFORML 比平时更能感受到体内肉棒活动的她发狂了
+			;TranslatedMark 体内で暴れるチンポの感触をいつも以上に感じてしまい、ヨガリ狂う
+			PRINTFORMW …感受到精液直接接触子宫壁的她达到了高潮
+			;TranslatedMark …ザーメンが子宫壁に注がれるのをダイレクトに感じながらアクメに达した
+		CASE 29
+			PRINTFORML %ANAME(对象)%身穿教祖大人交给她的兔女郎装被他抱着
+			;TranslatedMark %ANAME(对象)%は教祖样に渡されたバニースーツ姿で抱かれている
+			PRINTFORML 屁股像被鹫掴一样被抓住突进，一边发出愉悦的声音一边颤抖著
+			;TranslatedMark お尻を鹫掴みにされながら突き上げられ、悦びの声と共に身を震わせる
+			PRINTFORMW 「嚯嚯嚯！你的身体真是为了给男人抱而存在的」
+			;TranslatedMark 「ほっほっほっ！本当にお前の身体は男に抱かれるためにようじゃのぉ」
+			PRINTFORML 乳房被下流的手法揉弄著，一边流出口水一边仰起身子高潮了
+			;TranslatedMark いやらしい手つきで乳房を揉みしだかれ、涎を垂らしながら仰け反って悦ぶ
+			PRINTFORMW …%ANAME(对象)%就像发情的兔子一样在他的逸物上跳动了一整晚
+			;TranslatedMark …%ANAME(对象)%は发情しきったウサギの如く彼の一物の上で一晚中跳ね续けた
+		CASE 30
+			PRINTFORML 累倒的%ANAME(对象)%和教祖大人一起气喘吁吁地躺在床上
+			;TranslatedMark ヤリ疲れた%ANAME(对象)%と教祖样は息を荒げベッドに横たわっている
+			PRINTFORML 一味地交往着的结合部流出了大量的爱液和精液
+			;TranslatedMark ひたすら交わりっぱなしだった结合部からは大量の爱液と精液が溢れる
+			PRINTFORMW 「呼呼…呼呼…完全被你的身体陷住了啊…」
+			;TranslatedMark 「ふぅ…ふぅっ…全くお前の身体には梦中にさせられるのぉ…」
+			PRINTFORML 一边低语一边抚摸著肌肤、由于之前的余韵又迎来了轻微的高潮
+			;TranslatedMark そう嗫かれて肌を抚でられると、先の余韵でまた轻くアクメってしまった
+			PRINTFORMW …很快他就要求再战，%ANAME(对象)%的眼睛浮现出了♥然后张开了双腿
+			;TranslatedMark …すぐに彼に次を求められると%ANAME(对象)%は目に♥を浮かべて股を开いた
+		CASE 31
+			PRINTFORML %ANAME(对象)%被教祖大人绞首时被激烈侵犯，发出了呻吟
+			;TranslatedMark %ANAME(对象)%は教组样に首を绞められながら激しく犯され呻いでいる
+			PRINTFORML 在毫不留情地进攻下%ANAME(对象)%翻着白眼吐出白沫痉挛了
+			;TranslatedMark 容赦のない攻めに窒息しかけの%ANAME(对象)%は白目をむき泡を吹いて痉挛する
+			PRINTFORMW %ANAME(对象)%越是痛苦腔道就越是收紧，同样他也越是激烈的摆动着腰
+			;TranslatedMark %ANAME(对象)%が苦しむ程膣の缔め付けは良くなり、彼はより激しく腰を振る
+			PRINTFORML 「嚯嚯！怎么样！哦哦！真是紧致啊！嘿嘿…！」
+			;TranslatedMark 「おら！おら！どうじゃ！おぉ！良く缔まるわ！ひひっ…！」
+			PRINTFORMW …灼热的精液注入时%ANAME(对象)%喘着气潮吹了
+			;TranslatedMark …灼热のザーメンを注がれると%ANAME(对象)%は气を飞ばしながら潮を吹いた
+		CASE 32
+			PRINTFORML %ANAME(对象)%今天一整天都在作为教祖大人的秘书工作著
+			;TranslatedMark %ANAME(对象)%は今日一日、教组样の秘书として过ごす事になった
+			PRINTFORML 在日程管理和接待客人的间隙中像理所当然一样进行了性处理
+			;TranslatedMark スケジュール管理や客の应对等の合间に当然の样に性处理もやらされた
+			PRINTFORMW 但是%ANAME(对象)%完全没有表现出半点厌恶，开心地被中出了
+			;TranslatedMark しかし%ANAME(对象)%は嫌な颜一つせずに彼を受け入れ、喜んで膣出しされる
+			PRINTFORML 理所当然的晚上时肚子里装满了精液，浑身散发出性爱的味道
+			;TranslatedMark 当然夕刻にはお腹の中はザーメンで满たされ性の匂いをプンプンと漂わせていた
+			PRINTFORMW …在工作结束后，作为奖励在床上好好被疼爱了一番
+			;TranslatedMark …仕事が终わった后は、更にご褒美としてベッドでたっぷりと可爱がられた
+		CASE 33
+			PRINTFORML %ANAME(对象)%在新药的实验台上被教祖抱着
+			;TranslatedMark %ANAME(对象)%は新しい药の实验台を兼ねて教祖に抱かれている
+			PRINTFORML 完全没稀释过的原液药直接灌入让%ANAME(对象)%的大脑变得一片空白而发狂了
+			;TranslatedMark 原液のまま药をぶち込まれた%ANAME(对象)%は头が真っ白になってヨガリ狂う
+			PRINTFORMW 「呜嚯嚯！看看你这样子，怎么样？是不是很舒服啊？」
+			;TranslatedMark 「ふほほっ！いいヨガリっぷりじゃ、どうじゃ？气持ちいいじゃろう？」
+			PRINTFORML 肉体贪婪地渴求着快乐，一被突进就让理性完全飞走了
+			;TranslatedMark 肉体は贪欲に快乐を求めて、一突きされる度に理性がぶっ飞んでいく
+			PRINTFORMW …饱和程度的绝顶让%ANAME(对象)%像野兽一样感受到作为雌性的快感而娇喘著
+			;TranslatedMark …饱和する程の绝顶に%ANAME(对象)%は兽の样にひたすら雌の悦びに喘ぐだけだった
+		CASE 34
+			PRINTFORML %ANAME(对象)%被教祖大人邀请，一起去了大浴场
+			;TranslatedMark %ANAME(对象)%は教组样に诱われて、一绪に大浴场に向かった
+			PRINTFORML 在浴池里坐在他的腿上被执拗地爱抚著吐出甜美的气息
+			;TranslatedMark 浴槽の中で彼の胡坐の上に腰かけながら执拗な爱抚に甘い吐息を漏らす
+			PRINTFORMW 「这滑嫩的皮肤不管什么时候都摸著很舒服啊、嘿嘿」
+			;TranslatedMark 「このすべすべの肌はいつ抚でても良いもんじゃのぉ、ひひっ」
+			PRINTFORML 他对于%ANAME(对象)%的反应发出了嗤笑然后继续著爱抚
+			;TranslatedMark 彼は%ANAME(对象)%の反应ににやにやと笑いながらねっとりと爱抚を续ける
+			PRINTFORMW …浑身发烫的%ANAME(对象)%在之后的性爱好几次被玩弄到高潮
+			;TranslatedMark …火照り切った%ANAME(对象)%は、その后の激しいセックスで何度もイかされた
+		CASE 35
+			PRINTFORML %ANAME(对象)%大汗淋漓地沉迷在和教祖大人的性爱中
+			;TranslatedMark %ANAME(对象)%は汗だくになって教祖样とのセックスに没头している
+			PRINTFORML 一整天都在床上进行着交合，黏糊糊的体液流地到处都是
+			;TranslatedMark 一日中ひたすらベッドの上で交わり续け、体液でドロドロになっている
+			PRINTFORMW 「呜！这个身体！不管！抱几次！都不会腻！哦哦，要射了！」
+			;TranslatedMark 「くぅ！この体は！何度！抱いても！饱きんのぉ！おぉ、射精るぞ！」
+			PRINTFORML 无论高潮几次，涌上的冲动都消停不了，两人互相缠绕不断追求着巅峰
+			;TranslatedMark 何度达しても、涌き上がる冲动は收まらず互いに络み合いただただ求め续ける
+			PRINTFORMW …这场盛宴持续到手足失去感觉为止，高潮的次数数都数不清
+			;TranslatedMark …その宴は手足がシビレ感觉がなくなるまで续き、数え切れないほど达した
+		CASE 36
+			PRINTFORML %ANAME(对象)%被教祖大人侵犯时床在激烈地摇晃着
+			;TranslatedMark %ANAME(对象)%は激しくベッドを摇らしながら教祖样に犯されている
+			PRINTFORML 突然的进攻！大量的精液%ANAME(对象)%身体里发射出了
+			;TranslatedMark 不意にびゅるるる！と大量のザーメンが%ANAME(对象)%の中に放たれると
+			PRINTFORMW %ANAME(对象)%在被教祖抱着的同时大幅度仰起了身体，发出甜美的叫声
+			;TranslatedMark %ANAME(对象)%は教组样にしがみつきながら大きく仰け反り、甘い叫びをあげた
+			PRINTFORML 他为了歇口气把肉棒拔了出来，在秘所里流出了很多粘稠的精液
+			;TranslatedMark 彼が一息つく为にペニスを引き拔くと秘所からドロリと精液が溢れ出る
+			PRINTFORMW …%ANAME(对象)%茫然地看着这一切，心里充满了对受精的期待
+			;TranslatedMark …%ANAME(对象)%は茫然としながらそれを眺め、受精の期待に胸をきゅんとさせた
+		CASE 37
+			PRINTFORML %ANAME(对象)%作为教祖大人的肉便器跟着一起外出了
+			;TranslatedMark %ANAME(对象)%は教组样の肉便器として外出に付き从う事になった
+			PRINTFORML 教祖大人每次筹办的时候，她都会把前穴或者后穴给他使用
+			;TranslatedMark 教祖样が催す度に膣を、もしくは尻穴を差し出して使ってもらうのだ
+			PRINTFORMW 「哦哦，又到筹办的时候了…赶紧把屁股给我用！」
+			;TranslatedMark 「おぉ、また催してきたわ…ほれさっさとケツを出せ！」
+			PRINTFORML 就算是被当成垃圾纸一样使用，%ANAME(对象)%也会在被用的时候发出愉悦的叫声
+			;TranslatedMark チリ纸同然の扱いにも拘らず、%ANAME(对象)%は使われる度に悦びの声を上げる
+			PRINTFORMW …回家之后作为忠实地完成职务的奖励，在床上又被好好疼爱了一阵子
+			;TranslatedMark …归宅すると忠实な职务のご褒美として、ベッドの上でまた可爱がられた
+		CASE 38
+			PRINTFORML %ANAME(对象)%穿着女仆服被教祖大人侵犯了
+			;TranslatedMark %ANAME(对象)%はメイド服を着せられて教祖样に犯されている
+			PRINTFORML 主人♥主人♥这样叫喊著开心地接受着他的肉棒的她发狂了
+			;TranslatedMark ご主人样♥ご主人样♥と鸣きながら彼のちんぽを悦んで受け入れヨガり狂う
+			PRINTFORMW 「哦哦、哦哦、可爱的家伙…！收下我给你的奖励吧…呼呼！」
+			;TranslatedMark 「おぉ、おぉ、可爱い奴めっ…！ご褒美をくれてやるぞぉ…うっ！」
+			PRINTFORML %ANAME(对象)%为了不让衣服被弄脏在腔内射出弯下了腰
+			;TranslatedMark %ANAME(对象)%は衣服を污さない样に膣出しを恳愿しながら腰をくねらせる
+			PRINTFORMW …那天一整天都在作为女仆侍奉著教祖大人，得到了很多次奖励
+			;TranslatedMark …その日は一日中メイドとして教祖样に仕え、何度もご褒美を注がれた
+		CASE 39
+			PRINTFORML 在床上，%ANAME(对象)%吞下了教祖大人的肉棒
+			;TranslatedMark ベッドの上で%ANAME(对象)%は教组样のちんぽをずっぽり咥え込んでいる
+			PRINTFORML 「能把我的长物到最深处，果然你有着当便器的天赋啊」
+			;TranslatedMark 「わしの长物を奥までくわえ込むとは、やはり便器がお主の天职じゃなぁ」
+			PRINTFORMW 侮蔑的话语并没有传达到，仿佛要击溃子宫的冲击に%ANAME(对象)%让沉醉地摆动腰
+			;TranslatedMark 侮蔑も耳に入らず、子宫を溃される冲击に%ANAME(对象)%は梦中になって腰を振る
+			PRINTFORML 一边赞美他的男子气概一边摆动腰索取种子的她真像一个BITCH
+			;TranslatedMark 彼の男らしさを讃え腰をくねらせ子种をおねだりする姿はまさにビッチだった
+			PRINTFORMW …然后在被教祖大人的慈悲注入后身体大幅度仰起达到了高潮
+			;TranslatedMark …そして教祖样のご慈悲が注がれると大きく仰け反りながら深イキに达した
+		CASE 40
+			PRINTFORML 啾啾♥啾啾♥粘膜互相接触时发出了下流的声音
+			;TranslatedMark にちゃ♥ちゅっ♥じゅぷ♥と粘膜の络み合ういやらしい音がする
+			PRINTFORML %ANAME(对象)%和教祖像恋人一样重叠在一起，不断重复着粘糊糊的吻戏
+			;TranslatedMark %ANAME(对象)%と教祖样は恋人の样に重なり合い、ねっとりキスハメを缲り返している
+			PRINTFORMW 用交换过的唾液在脑子里充满了他的臭味，理性已经荡然无存了
+			;TranslatedMark 交换した唾液で头の中は彼の臭いに满たされ、すでに理性は荡け切っていた
+			PRINTFORML 被激烈吸着舌头的同时，被子宫小刺的话，%ANAME(对象)%会忍不住紧紧抱住他
+			;TranslatedMark 激しく舌を吸われながら子宫を小突かれると%ANAME(对象)%はたまらず彼にしがみ付く
+			PRINTFORMW …%ANAME(对象)%们直到疲惫不堪都汗流浃背地重复着浓厚的恋人交尾
+			;TranslatedMark …%ANAME(对象)%达は疲れ果てるまで汗だくになりながら浓厚な恋人交尾を缲り返した
+		CASE 41
+			PRINTFORML 床上，%ANAME(对象)%像野兽一样一边喘着气一边让身体跳跃
+			;TranslatedMark ベッドの上、%ANAME(对象)%は兽の样な喘ぎを上げながら身を跳ねさせている
+			PRINTFORML 「别管我，在这里，你的弱点是？嗯？心情舒畅吧」
+			;TranslatedMark 「ほっほっほっ、ここじゃろぉ、お前の弱点は？んん？气持ち良かろう」
+			PRINTFORMW 粗糙的手指在耻部玩弄发出了水声，%ANAME(对象)%一直被责弄著
+			;TranslatedMark ゴツゴツした指がグチョ♥グチョ♥グチョ♥と耻部を弄り、%ANAME(对象)%を责め立てる
+			PRINTFORML 尽管很粗暴但精确命中了弱点，%ANAME(对象)%一边咬着床单一边喘叫
+			;TranslatedMark 乱暴だが的确に弱点を抉られ、%ANAME(对象)%はシーツを噛みながらヒィヒィと喘ぐ
+			PRINTFORML 然后随着第几十次的高潮，下流地索求肉棒的同时潮吹了
+			;TranslatedMark そして数十度目のアクメと共に下品にちんぽをおねだりしながら潮を吹いた
+			PRINTFORMW …那之后，直到十分敏感的身体失去意识位置一直激烈地侵犯著
+			;TranslatedMark …その后、すっかり敏感になった身体を气を失うまで激しく犯され续けた
+		CASE 42
+			PRINTFORML 为了满足教祖大人的兴趣而穿上了女仆服作为对象
+			;TranslatedMark 教祖样の趣向でメイド服を着せられ相手をさせられることになった
+			PRINTFORML 在雄壮的逸物面前，一边闻着呛人的雄性气味一边侍奉著
+			;TranslatedMark 雄々しい一物に傅き、むせ返る样なオスの臭いに息を荒げながら奉仕する
+			PRINTFORMW 「嚯嚯！哦哦！很好…果然在侍奉肉棒上你是第一名」
+			;TranslatedMark 「ほっ！おっ！いいぞぉ…流石ちんぽを弄らせたらお前が一番だのぉ」
+			PRINTFORML 赞美的话语让%ANAME(对象)%子宫变得很疼，咕噜噜地将精液完全喝了下去
+			;TranslatedMark お褒めの言叶に%ANAME(对象)%は子宫を疼かせ、喉を鸣らしてザーメンを饮み干した
+			PRINTFORML 「好啊好啊、好孩子…接下来就坐在身上侍奉吧、诚心诚意地」
+			;TranslatedMark 「よしよし、良い子だ…次は上に载って奉仕しろ、诚心诚意な」
+			PRINTFORMW …命令(奖励)让%ANAME(对象)%的眼瞳浮现出♥，点点头，完成了女仆的任务
+			;TranslatedMark …命令(ご褒美)に%ANAME(对象)%は瞳に♥を浮べて颔き、メイドの务めを果たした
+		CASE 43
+			PRINTFORML 听从教祖大人的命令去进行巡视信徒们了
+			;TranslatedMark 教祖样に命じられて信者の见回りについていくことになった
+			PRINTFORML 但是并不只是陪着一起走而已，在他们看不到的地方偷偷玩弄著
+			;TranslatedMark 无论ただついて步くだけではなく彼らに见えないギリギリで弄られる
+			PRINTFORML 一边用左手向信徒们挥着手，一边用右手揉弄著%ANAME(对象)%的娇臀
+			;TranslatedMark 左手で信者达に手を振り应えながら、右手で%ANAME(对象)%のお尻を揉みしだき
+			PRINTFORMW 在进行说法时让%ANAME(对象)%含入自己的逸物并喝下了精液
+			;TranslatedMark 说法をしながら、%ANAME(对象)%に一物を咥え込ませてザーメンを饮み干させる
+			PRINTFORML 一不小心就会暴露的背德感让%ANAME(对象)%比以往更兴奋地侍奉著
+			;TranslatedMark 一步间违えればバレる背德感に%ANAME(对象)%もいつも以上に兴奋しご奉仕した
+			PRINTFORMW …巡视完之后被带到寝室，好好地疼爱了一番
+			;TranslatedMark …见回りを终えるとすぐに寝室に连れ込まれ、たっぷりと可爱がってもらった
+		CASE 44
+			PRINTFORML %ANAME(对象)%遵从教祖大人的命令，被带去了每月一次的大集会
+			;TranslatedMark %ANAME(对象)%は教祖样の命で、月に一度の大集会に连れていかれた
+			PRINTFORML 在教团的地下设施中举行了信徒们聚集起来的乱交大会
+			;TranslatedMark 教团の地下施设で行われるそれは信者たちが入り乱れての大乱交大会だ
+			PRINTFORMW 大量的媚药被弥漫在空气中，看着大量的男女互相交合，%ANAME(对象)%咽了口水
+			;TranslatedMark 大量の媚药が炊かれた中、大势の男女がまぐわう样に%ANAME(对象)%は唾をのんだ
+			PRINTFORML 「嚯、已经这么湿了啊、光是看着就忍不住了吗？」
+			;TranslatedMark 「ほぉ、もうこんなに濡らしおって、见てるだけで我慢できんのか？」
+			PRINTFORML 听着他的低语，%ANAME(对象)%点了点头，在命令之前就脱光了衣服
+			;TranslatedMark 彼の嗫きに%ANAME(对象)%はコクコクと颔くと命ぜられる前に服を脱いでおねだりした
+			PRINTFORMW …在被很多人看着的情况下和教祖做爱让%ANAME(对象)%比平常更迷乱了
+			;TranslatedMark …大势に见られながらの教祖样とのセックスに、%ANAME(对象)%はいつも以上に乱れた
+		CASE 45
+			PRINTFORML 今晚要和教祖大人去附近的庭园散步
+			;TranslatedMark 今夜は教祖样の散步の为に近くの庭园についていくことになった
+			PRINTFORML 戴着犬耳被绳子牵着并且流着口水四脚着地的姿态，简直就是母狗
+			;TranslatedMark リードと犬耳を付けて涎を垂らし四つん这いで步くその姿はまさに雌犬だ
+			PRINTFORMW 「你那身打扮可真合适啊、不愧是发情的雌性」
+			;TranslatedMark 「お前はその姿も良く似合っておるなぁ、流石盛った雌じゃ」
+			PRINTFORML 对侮辱的话语毫不在意的%ANAME(对象)%汪汪叫着，张开了双腿向他献媚
+			;TranslatedMark 侮辱の言叶にもかまわず%ANAME(对象)%はクゥンと鸣いて股を开き彼に媚を卖った
+			PRINTFORML 「已经忍不住了吗、对于下流的母狗得调教调教」
+			;TranslatedMark 「もう我慢できんのか、いやしい犬には躾が必要じゃな」
+			PRINTFORMW …作为母狗理所当然的野外交尾让%ANAME(对象)%被快感送上了好几次顶峰
+			;TranslatedMark …雌犬にふさわしい野外での交尾に%ANAME(对象)%は悦びのあまり何度もイキ狂った
+	ENDSELECT
+	CALL FUCK_RAPE(对象, GET_SPERM_ID("教祖样"), @"教祖样の\@ RAND:2 ? 肉棒 # 唇\@", "教祖样")
+	PRINTFORMW
+	SELECTCASE RAND:6
+		CASE 0
+			PRINTFORML %ANAME(对象)%出钱资助了教团
+			;TranslatedMark %ANAME(对象)%は教团にお布施を支払った
+			;MONEY -= MONEY / 16
+			CALL ADD_MONEY(-1*(MONEY / 16))
+		CASE 1
+			PRINTFORML %ANAME(对象)%为宣传教团而拍摄写真并散布了出去
+			;TranslatedMark %ANAME(对象)%のハメ撮り写真が教团宣传の为にばらまかれた
+			CALL PRINT_ADD_EXP(对象, "露出经验值", RAND:40 + 1, 1)
+			CALL TRAIN_AUTO_ABLUP(对象)
+		CASE 2
+			PRINTFORML %ANAME(对象)%被当做了新药的实验台使用
+			;TranslatedMark %ANAME(对象)%は新药の实验台にされた
+			CFLAG:(对象):药物依存 += RAND(50, 100)
+	ENDSELECT
+
+NEXT

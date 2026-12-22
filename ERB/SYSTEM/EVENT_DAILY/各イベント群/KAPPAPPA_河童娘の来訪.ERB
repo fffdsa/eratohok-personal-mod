@@ -1,0 +1,272 @@
+﻿@EVENT_DAILY_KAPPAPPA_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;发生确率(1000分率 100で10%)
+;---------------------
+@EVENT_DAILY_KAPPAPPA_RATE()
+RETURN (DVAR:河童_抱いた回数 > 0 ? (120 + (DVAR:河童_抱いた回数 * 30)) # 30)
+
+
+;---------------------
+;确率以外の发生判定
+;---------------------
+@EVENT_DAILY_KAPPAPPA_DECISION()
+RETURN 10 <= DAY
+
+;---------------------
+;ジャンル
+;---------------------
+@EVENT_DAILY_KAPPAPPA_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+
+
+;---------------------
+;本体
+;---------------------
+@EVENT_DAILY_KAPPAPPA
+#DIM 金额
+#DIM 对象
+
+IF DVAR:河童_发生フラグ == 0
+	PRINTFORML 工作时部下告知有访客
+	PRINTFORML 大概是河童集团
+	PRINTFORMW 妖怪来这里做什么？非常在意的%ANAME(MASTER)%与房客见面了
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORMW ・
+	PRINTFORML 「你好ー、很高兴认识你ー」
+	PRINTFORML 「之前都拜访过其他国家、但无论到哪里都吃闭门羹啊、很过分对吧？还有ー…」
+	PRINTFORMW 眼前露出和谐可亲的笑容的是一个河童少女
+	PRINTFORMW 真是个健谈的人呢、%ANAME(MASTER)%催促她快点说正题、别再说廃话
+	PRINTFORML 「对对、是啊。那个ー、我们喜欢发明各种东西」
+	PRINTFORML 「但作为发明者希望除了自己以外其他人也能使用自己发明的产品很正常对吧？」
+	PRINTFORML 「所以就开始想尝试发售产品！我是过来请求许可的ー」
+	PRINTFORML 「是怎样的发明品？啍ー、很在意吗？不过ー、在发售前ー、不可以向你透露太多…」
+	PRINTFORMW 少女兴高采烈地持续她的谈话
+	PRINTFORML 简单来说就是希望能在领地内进行商业活动吗
+	PRINTFORMW 他们的发明品可能会很危险…而且妖怪的话不能尽信
+	DVAR:河童_发生フラグ = 1
+ELSEIF DVAR:河童_发生フラグ == 1
+	PRINTFORML 之前的河童娘再次来访了
+	IF DVAR:河童_抱いた回数 == 0
+		PRINTFORML 「在此之后、依然有跟其他国家交涉过、但果然还是得不到许可啊ー」
+		PRINTFORML 「只能拜托这边了、呐？求求你了」
+		PRINTFORMW 女河童像之前一样友好的微笑以及花言巧语
+	ELSEIF DVAR:河童_抱いた回数 > 6
+		PRINTFORML 「嗯…你好、诶嘿嘿、我又来了…」
+		PRINTFORML 「今次也一样、行商…以及其他方面…也拜托你了、呐？」
+		PRINTFORMW 少女脸上出现了雌性的表情、发出了献媚的声音
+	ELSE
+		PRINTFORML 「那个…在此之后、虽然有跟其他国家交涉过、但果然还是得不到许可啊」
+		PRINTFORML 「所以那个…又要拜托你什么的…」
+		PRINTFORMW 少女用着与之前不同的语调、看起来有点脸红
+	ENDIF
+ENDIF
+PRINTFORML 那么、怎么办……
+CALL SINGLE_DRAWLINE
+CALL ASK_MULTI_JUDGE("就这样许可", 1, "要求提供金钱", 1, "要求提供身体", HAS_PENIS(MASTER), "拒绝", 1)
+;断るパターン
+IF RESULT == 3
+	IF DVAR:河童_抱いた回数 > 0
+		PRINTFORML 「嗯嗯…怎么会这样」
+		PRINTFORMW 少女失望地回去了
+	ELSE
+		PRINTFORML 「诶ー、真遗憾…」
+		PRINTFORMW 少女失望地回去了
+	ENDIF
+	DVAR:河童_发生フラグ = 1
+	RETURN
+;援助するパターン
+ELSEIF RESULT == 0
+	IF DVAR:河童_抱いた回数 > 5
+		PRINTFORML 「谢谢你♥但是、只是这样…？」
+		PRINTFORML 当就这样发出许可时、少女开始坐立不安
+		PRINTFORMW 从双眼的视线能看出她期待着什么
+		PRINTFORML %ANAME(MASTER)%苦笑着走近少女、将手放到少女的腰部
+		PRINTFORML 「啊…」
+		PRINTFORMW 将从喉咙微微发出喘息声的少女带入了寝室
+		PRINTFORML ・・・
+		PRINTFORML ・・
+		PRINTFORMW ・
+		PRINTFORMW %ANAME(MASTER)%好好地痛爱了少女的身体
+	ELSEIF DVAR:河童_抱いた回数 > 0
+		PRINTFORML 「诶、嗯…可以吗？」
+		PRINTFORMW 当就这样发出许可时、少女发出了失望的声音
+		PRINTFORML 「那个…那个、谢谢你」
+		PRINTFORMW 少女一边回头偸偸看着%ANAME(MASTER)%一边快步走了
+	ELSE
+		PRINTFORML 「真的吗！？太好了ー！谢谢你！」
+		PRINTFORMW 少女开心得跳起来、并高兴地抱着了%ANAME(MASTER)%
+		PRINTFORML 「诶嘿嘿ー、这样就能向大家报告好消息了ー！真的谢谢你ー！」
+		PRINTFORMW 少女高兴得手舞足蹈地走了
+	ENDIF
+	DVAR:河童_发生フラグ = 1
+	DVAR:河童_商卖した回数 ++
+;金を要求するパターン
+ELSEIF RESULT == 1
+	金额 = 4000 + DAY * 100
+	SIF 金额 > MONEY / 4
+		金额 = MONEY / 4
+	IF DVAR:河童_抱いた回数 > 5
+		PRINTFORML 「那个、想要的只有这样…？」
+		PRINTFORML 当要求提供金钱时少女开始坐立不安
+		PRINTFORMW 从双眼的视线能看出她期待着什么
+		PRINTFORML %ANAME(MASTER)%苦笑着走近少女、将手放到少女的腰部
+		PRINTFORML 「啊…」
+		PRINTFORMW 将从喉咙微微发出喘息声的少女带入了寝室
+		PRINTFORML ・・・
+		PRINTFORML ・・
+		PRINTFORMW ・
+		PRINTFORMW %ANAME(MASTER)%好好地痛爱了少女的身体
+	ELSEIF DVAR:河童_抱いた回数 > 0
+		PRINTFORML 「诶…这样就可以了？」
+		PRINTFORMW 当要求提供金钱时少女看起来有点失望
+		PRINTFORML 「啊、不！没事！…嗯、我知道了」
+		PRINTFORMW 少女慌张地撤回前言、并乖乖交出金钱
+	ELSE
+		PRINTFORML 「嗯、钱吗ー」
+		PRINTFORML 「虽然研究也需要不少金钱、嗯ー嗯ー…真没办法呢ー」
+		PRINTFORMW 少女看起来很苦悩、但迫于无奈还是乖乖交出金钱了
+	ENDIF
+	SETCOLOR カラー_オレンジ
+	PRINTFORMW 得到了{金额}资金
+	RESETCOLOR
+	;MONEY += 金额
+	CALL ADD_MONEY((金额))
+	LOCAL = 1
+;身体を要求するパターン
+;1回目と2回目以降の2パターンだけ用意したけど募金娘みたいにもっといろんなパターン口上书いていいのよ！いいのよ！
+ELSEIF RESULT == 2
+	IF DVAR:河童_抱いた回数 == 0
+		PRINTFORML 想要获得许可就让我抱你
+		PRINTFORMW %ANAME(MASTER)%做出这样的宣告、少女在理解到意思后身体僵直起来
+		PRINTFORML 「啊……诶……那、那个……」
+		PRINTFORMW 当理解了你的言语后、少女脸红耳赤吞吞吐吐地说着
+		PRINTFORML 「开、开玩笑……吧？」
+		PRINTFORMW 回神过来的少女、战战赫赫地询问着%ANAME(MASTER)%
+		PRINTFORML 但是%ANAME(MASTER)%还是做出相同的宣告
+		PRINTFORMW 让我抱你
+		PRINTFORML 「嘶！！！」
+		PRINTFORML 「说、说这种事！你不会感到、羞耻吗！？」
+		PRINTFORMW 少女非常愤怒
+		PRINTFORML 但%ANAME(MASTER)%冷静地宣布着如果不行的话对话就到此为止了
+		PRINTFORMW 少女听到后低头
+		PRINTFORML 「………嗯」
+		PRINTFORMW 在经过短暂的沉默后、少女挤出了声音
+		PRINTFORML 「…我、我知道了……」
+		PRINTFORML 少女扭扭拧拧地小声同意你的要求
+		PRINTFORMW %ANAME(MASTER)%很快拉着少女的手、带入寝室
+		PRINTFORML 「啊……但、但是……这件事……要向、大家、保密……呢……」
+		PRINTFORMW 答应了面红耳赤的少女的要求后、关闭了寝室的门
+	ELSEIF DVAR:河童_抱いた回数 > 5
+		PRINTFORML 「…诶嘿嘿、嗯」
+		PRINTFORMW 要求提供身体后、少女看起来很开心并害羞地笑着
+		PRINTFORML 将少女抱到怀里、责弄着少女的身体并轻咬着耳朵
+		PRINTFORMW 「啊、真是坏心眼…能对我身体做这种事的就只有%ANAME(MASTER)%而己…♥」
+		PRINTFORML 少女虽然发出抗议、但很开心地扭动着身体
+		PRINTFORMW %ANAME(MASTER)%与少女一边调情一边走向寝室
+	ELSE
+		PRINTFORML 「………嗯」
+		PRINTFORMW 再次要求少女提供身体时、少女仍然脸红低着头
+		PRINTFORML 但是预先做好了觉悟的少女、很快就脸红着答应你的要求
+		PRINTFORMW %ANAME(MASTER)%拉着少女的手、走向寝室
+	ENDIF
+		PRINTFORML ・・・
+		PRINTFORML ・・
+		PRINTFORMW ・
+		SELECTCASE RAND:10
+			CASE 0
+				PRINTFORMW %ANAME(MASTER)%从少女背后捉住少女的腰、激烈地摇动着腰部
+				PRINTFORMW 房间响起了肉体碰撞的声音、少女发出喘息并不时混杂着呻吟声
+				PRINTFORMW 每次突进撞到子宫时、忍受着的少女的身体都会痉挛着
+				PRINTFORMW 感觉良好地释放出精液后、少女深深地弓着背高潮了
+			CASE 1
+				PRINTFORMW %ANAME(MASTER)%从少女背后捉住少女的双臂、激烈地侵犯着
+				PRINTFORMW 激烈地摇动腰部肉棒挖着膣肉时、少女都会发出娇媚的声音
+				PRINTFORMW 少女被突刺着发出撒娇的声音、缠着肉棒的小穴也慢慢地收紧
+				PRINTFORMW 享受了少女阴道紧贴着的触感而高潮、在少女的深处释放出精子
+			CASE 2
+				PRINTFORMW 将少女推倒、压在少女身上并将肉棒深深地插入了
+				PRINTFORMW 保持着深深插入的状态、用肉棒的先端刺激着子宫颈部
+				PRINTFORMW 少女不由自主地发出娇喘声、双腿紧紧抱着%ANAME(MASTER)%的腰
+				PRINTFORMW 紧贴着少女并在子宫内灌入了精子后、与少女紧紧地相拥
+			CASE 3
+				PRINTFORMW %ANAME(MASTER)%保持与少女相拥的姿势、慢慢地调教少女
+				PRINTFORMW 故意令少女焦急慢慢地摇动着腰、少女于是主动地扭动着腰
+				PRINTFORMW 忍耐不住在子宫中释放出精液时、少女因为雌性的本能而发出欢悦的声音
+				PRINTFORMW 沈溺在高潮余韵的少女用手抱着%ANAME(MASTER)%的脖子、乞求再次调教
+			CASE 4
+				PRINTFORMW %ANAME(MASTER)%坐在床边、而少女则跨坐在上面发出了甜美的声音
+				PRINTFORMW 深深地插入的肉棒带来的快感、令少女沈醉忘我地扭动腰部
+				PRINTFORMW 接近界限的%ANAME(MASTER)%将少女抱到怀里、热情地接吻并在深处射精
+				PRINTFORMW 少女的小穴收紧、双腿伸直身体痉挛着
+			CASE 5
+				PRINTFORMW 慢慢地将少女的身体全身爱抚、少女被如此宠爱后忍不住主动要求肉棒
+				PRINTFORMW 要求造出可爱的索求姿势后、少女红着脸用自己的手指将小穴掰开、说着诱惑的言语
+				PRINTFORMW %ANAME(MASTER)%看起来很焦急地慢慢插入、少女因此高潮了几次
+				PRINTFORMW 少女忘记羞耻心欢悦地淫叫、慢慢地用小穴满足了
+			CASE 6
+				PRINTFORMW 少女露出淫荡的表情、在床上扭动着腰
+				PRINTFORMW %ANAME(MASTER)%询问少女是否感到舒服、少女口齿不清地吐出否定的话语
+				PRINTFORMW 少女精神飘忽、沈迷于肉棒所赐予的快乐
+				PRINTFORMW 少女的逞强没坚持多久、在%ANAME(MASTER)%射精时发出雌性的娇声而高潮了
+			CASE 7
+				PRINTFORMW 少女保持四肢着地、屁股举起的姿势被%ANAME(MASTER)%侵犯着
+				PRINTFORMW 将故意欺负少女一样缓慢地摇动着腰、寻找弱点进攻着
+				PRINTFORMW 少女经过几次高潮全身痉挛的同时、将脸埋在枕头中为了不发出声音全力忍耐着
+				PRINTFORMW 但是在%ANAME(MASTER)%射精时、终于忍耐不住发出大大的娇声高潮了
+			CASE 8
+				PRINTFORMW %ANAME(MASTER)%躺在床上、而少女则在上面扭动着腰
+				PRINTFORMW 抚摸着正在奉仕的少女的胸、并责弄着乳头时、少女被吓到令身体发抖小穴收紧了
+				PRINTFORMW 无视少女的抗议、进一步用舌头和手指对胸部爱抚、少女忍受不住漏出了甜美的声音
+				PRINTFORMW 满足了身体变得黏糊糊的少女、再少女高潮的同时在最深处射精了
+			CASE 9
+				PRINTFORMW 从少女背后抱着她的身体、将肉棒刺入到深处
+				PRINTFORMW 用舌头爱抚着少女的脖子并手反复揉搓胸部、少女神情恍惚漏出了甜美的声音
+				PRINTFORMW 是舒服得受不了吗、少女主动使劲地扭动着腰刺激着阴茎
+				PRINTFORMW 在被高潮的快感融化了的少女的身体里面、释放了几次精液
+		ENDSELECT
+	CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失", 0, "", "", @"河童娘の膣", "和奸")
+	PRINTFORML
+	IF DVAR:河童_抱いた回数 == 6
+		PRINTFORML 「哈啊…身体已经完全被%ANAME(MASTER)%调教了…」
+		PRINTFORMW 事后、少女抱着%ANAME(MASTER)%的手腕小声问道
+		PRINTFORML 「呐…以后可以、再来吗？」
+		PRINTFORMW 对用湿润的眼神望过来的少女用一个吻作为回答
+	ELSEIF DVAR:河童_抱いた回数 > 6
+		PRINTFORML 与少女充分享受后、发出了许可
+		PRINTFORML 「以后会再来的♥」
+		PRINTFORMW 离别之际、少女亲吻了%ANAME(MASTER)%的脸颊
+	ELSEIF DVAR:河童_抱いた回数 >= 3
+		PRINTFORML 充分得到满足后按约定发出了许可
+		PRINTFORMW 少女双颊通红、不自觉地露出感到可惜的表情离开了
+	ELSE
+		PRINTFORMW 放一定发出许可后少女像逃跑一样离开了
+	ENDIF
+	DVAR:河童_发生フラグ = 1
+	SIF DVAR:河童_抱いた回数 < 7
+		DVAR:河童_抱いた回数 ++
+ENDIF
+
+LOCAL:1 = RAND:6 + LOCAL
+IF LOCAL:1 >= 3
+	PRINTFORML ………
+	PRINTFORMW 河童们的买卖引起了大事故
+	CALL DAILY_EVENT_RAND_CITYSELECT(0)
+	对象 = RESULT
+	IF 对象 > 0
+		CALL MODIFY_CITY_ECONOMY(对象, RAND(10000, 30000) * -1)
+	ENDIF
+ELSE
+	PRINTFORML ………
+	PRINTFORMW 河童们的买卖活化了领内的经济
+	CALL DAILY_EVENT_RAND_CITYSELECT(0)
+	对象 = RESULT
+	IF 对象 > 0
+		CALL MODIFY_CITY_ECONOMY(对象, RAND(10000, 30000))
+	ENDIF
+ENDIF
+
+RETURN 1

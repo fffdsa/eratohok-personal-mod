@@ -1,0 +1,354 @@
+﻿;-------------------------------------------------
+;ARG:0とARG:1の势力の间にARG:0を连邦参加国,ARG:1を连邦发起国とする条约を成立させる关数
+;ARG:1が既に连邦を形成していた场合,ARG:1の连邦にARG:0が加盟する
+;成功したら1 失败したら0
+;-------------------------------------------------
+
+@INIT_Union(ARG:0, ARG:1)
+#DIM 暂定ナンバー
+#DIM 连邦ナンバー
+#DIM 确定连邦名
+#DIM 发起国君主
+#DIM 参加国君主
+
+IF !IS_COUNTRY(ARG:0) || !IS_COUNTRY(ARG:1)
+	THROW 请为0号参数和1号参数分别指定正确的势力号
+ENDIF
+
+发起国君主 = GET_COUNTRY_BOSS(ARG:1)
+参加国君主 = GET_COUNTRY_BOSS(ARG:0)
+
+IF COUNTRY_Protectorate:(ARG:1) >= 2
+	PRINTFORMW 不能与从属国缔结永久同盟
+	RETURN 0
+ELSEIF COUNTRY_Protectorate:(ARG:0) >= 2
+	;自国が宗主国でない从属国とは连邦を形成しない
+	IF COUNTRY_Protectorate_REFERENCE:(ARG:0):0 == 2 && COUNTRY_Protectorate_REFERENCE:(ARG:0):2 != ARG:1
+		PRINTFORMW 我们不能与非宗主国的保护国缔结永久同盟
+		RETURN 0
+	ENDIF
+	IF COUNTRY_Protectorate_REFERENCE:(ARG:0):0 == 3 && COUNTRY_Protectorate_REFERENCE:(ARG:0):2 != ARG:1
+		PRINTFORMW 我们不能与非宗主国的殖民地缔结永久同盟
+		RETURN 0
+	ENDIF
+	IF COUNTRY_Protectorate_REFERENCE:(ARG:0):0 == 4 && COUNTRY_Protectorate_REFERENCE:(ARG:0):2 != ARG:1
+		PRINTFORMW 我们不能与非宗主国的傀儡国缔结永久同盟
+		RETURN 0
+	ENDIF
+ENDIF
+
+IF IS_TREATY_UNI:(ARG:0) == 1
+	;同一联邦内视作已成立:外交合并接管附属国时(INIT_Protectorate_Asset_Purchase
+	;  -> INIT_Colony -> INIT_Union),附属国与我国已在同一联邦(我方缔结永久同盟时已加入对方的联邦),
+	;  原实现会误报"对方已经组成了联邦"且附属国不进联邦账目。分属两个不同联邦时才真正拒绝。
+	IF IS_TREATY_UNI:(ARG:1) == 1 && COUNTRY_Union_REFERENCE:(ARG:0):0 > 0 && COUNTRY_Union_REFERENCE:(ARG:0):0 == COUNTRY_Union_REFERENCE:(ARG:1):0
+		;同一联邦:视作已成立,走正常尾段(补齐联邦成员间的永久同盟)
+		确定连邦名 = COUNTRY_Union_REFERENCE:(ARG:0):0
+		GOTO A_JUNP
+	ENDIF
+	PRINTFORMW 对方已经组成了联邦
+	RETURN 0
+ELSEIF IS_TREATY_UNI:(ARG:1) == 1
+	连邦ナンバー = COUNTRY_Union_REFERENCE:(ARG:1):0
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		; LOCAL:1に空きがあれば成立
+		IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:1):0 <= 0 && !IS_TREATY_UNI:(ARG:0)
+			PRINTFORML %ANAME(参加国君主)%加入了%ANAME(发起国君主)%的联邦
+			TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:1):0 = ARG:0
+			确定连邦名 = 连邦ナンバー
+			IS_TREATY_UNI:(ARG:0) = 1
+
+			;连邦ナンバー简易变数参考を设定
+			COUNTRY_Union_REFERENCE:(ARG:0):0 = 连邦ナンバー
+			COUNTRY_Union_REFERENCE:(ARG:0):1 = COUNTRY_Union_REFERENCE:(ARG:1):1
+
+			;ARG:0が他国を从属国としているときその从属国も连邦に加盟
+			IF COUNTRY_Protectorate:(ARG:0) == 1
+				FOR LOCAL:2, 0, MAX_TREATY_M
+					;保护国の处理
+					IF TREATY_M_COUNTRY:(LOCAL:2):1:1 == ARG:0 && TREATY_M_COUNTRY:(LOCAL:2):0:0 > 0
+						FOR LOCAL:5, 0, MAX_COUNTRY
+							; LOCAL:5に空きがあれば成立
+							IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:5):0 <= 0
+								TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:5):0 = (TREATY_M_COUNTRY:(LOCAL:2):0:0)
+								IS_TREATY_UNI:(TREATY_M_COUNTRY:(LOCAL:2):0:0) = 1
+
+								;连邦ナンバー简易变数参考を设定
+								COUNTRY_Union_REFERENCE:(TREATY_M_COUNTRY:(LOCAL:2):0:0):0 = 连邦ナンバー
+								COUNTRY_Union_REFERENCE:(TREATY_M_COUNTRY:(LOCAL:2):0:0):1 = COUNTRY_Union_REFERENCE:(ARG:1):1
+
+								PRINTFORML %ANAME(参加国君主)%的保护国%ANAME(GET_COUNTRY_BOSS(TREATY_M_COUNTRY:(LOCAL:2):0:0))%也加入了联邦
+								BREAK
+							ENDIF
+						NEXT
+					ENDIF
+					;植民地の处理
+					IF TREATY_CO_COUNTRY:(LOCAL:2):1:1 == ARG:0 && TREATY_CO_COUNTRY:(LOCAL:2):0:0 > 0
+						FOR LOCAL:9, 0, MAX_COUNTRY
+							;LOCAL:9に空きがあれば成立
+							IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:9):0 <= 0
+								TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:9):0 = (TREATY_CO_COUNTRY:(LOCAL:2):0:0)
+								IS_TREATY_UNI:(TREATY_CO_COUNTRY:(LOCAL:2):0:0) = 1
+
+								;连邦ナンバー简易变数参考を设定
+								COUNTRY_Union_REFERENCE:(TREATY_CO_COUNTRY:(LOCAL:2):0:0):0 = 连邦ナンバー
+								COUNTRY_Union_REFERENCE:(TREATY_CO_COUNTRY:(LOCAL:2):0:0):1 = COUNTRY_Union_REFERENCE:(ARG:1):1
+
+								PRINTFORML %ANAME(参加国君主)%的殖民地君主%ANAME(GET_COUNTRY_BOSS(TREATY_CO_COUNTRY:(LOCAL:2):0:0))%也加入了联邦
+								BREAK
+							ENDIF
+						NEXT
+					ENDIF
+					;傀儡国の处理
+					IF TREATY_P_COUNTRY:(LOCAL:2):1:1 == ARG:0 && TREATY_P_COUNTRY:(LOCAL:2):0:0 > 0
+						FOR LOCAL:13, 0, MAX_COUNTRY
+							; LOCAL:13に空きがあれば成立
+							IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:13):0 <= 0
+								TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:13):0 = (TREATY_P_COUNTRY:(LOCAL:2):0:0)
+								IS_TREATY_UNI:(TREATY_P_COUNTRY:(LOCAL:2):0:0) = 1
+
+								;连邦ナンバー简易变数参考を设定
+								COUNTRY_Union_REFERENCE:(TREATY_P_COUNTRY:(LOCAL:2):0:0):0 = 连邦ナンバー
+								COUNTRY_Union_REFERENCE:(TREATY_P_COUNTRY:(LOCAL:2):0:0):1 = COUNTRY_Union_REFERENCE:(ARG:1):1
+
+								PRINTFORML %ANAME(参加国君主)%的傀儡国君主%ANAME(GET_COUNTRY_BOSS(TREATY_P_COUNTRY:(LOCAL:2):0:0))%也加入了联邦
+								BREAK
+							ENDIF
+						NEXT
+					ENDIF
+				NEXT
+			ENDIF
+			GOTO A_JUNP
+		ENDIF
+	NEXT
+ELSE
+	FOR 暂定ナンバー, 1, MAX_COUNTRY
+		;连邦ナンバーに空きがあれば成立
+		IF TREATY_UNI_COUNTRY:暂定ナンバー:0:0 <= 0
+			连邦ナンバー = 暂定ナンバー
+			BREAK
+		ENDIF
+		IF 暂定ナンバー == MAX_COUNTRY - 1
+			PRINTFORMW 连邦ナンバーが满杯です
+			PRINTL
+			RETURN 0
+		ENDIF
+	NEXT
+	PRINTFORML %ANAME(发起国君主)%与%ANAME(参加国君主)%的联邦形成了
+	TREATY_UNI_COUNTRY:连邦ナンバー:0:1 = ARG:1
+	TREATY_UNI_COUNTRY:连邦ナンバー:0:0 = ARG:0
+	IS_TREATY_UNI:(ARG:0) = 1
+	IS_TREATY_UNI:(ARG:1) = 1
+	确定连邦名 = 连邦ナンバー
+
+	;连邦ナンバー简易变数参考を设定
+	COUNTRY_Union_REFERENCE:(ARG:0):0 = 连邦ナンバー
+	COUNTRY_Union_REFERENCE:(ARG:0):1 = ARG:1
+
+	COUNTRY_Union_REFERENCE:(ARG:1):0 = 连邦ナンバー
+	COUNTRY_Union_REFERENCE:(ARG:1):1 = ARG:1
+
+	;ARG:0が他国を从属国としているときその从属国も连邦に加盟
+	IF COUNTRY_Protectorate:(ARG:0) == 1
+		FOR LOCAL:2, 0, MAX_TREATY_M
+			;保护国の处理
+			IF TREATY_M_COUNTRY:(LOCAL:2):1:1 == ARG:0 && TREATY_M_COUNTRY:(LOCAL:2):0:0 > 0
+				FOR LOCAL:5, 0, MAX_COUNTRY
+					; LOCAL:5に空きがあれば成立
+					IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:5):0 <= 0
+						TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:5):0 = (TREATY_M_COUNTRY:(LOCAL:2):0:0)
+						IS_TREATY_UNI:(TREATY_M_COUNTRY:(LOCAL:2):0:0) = 1
+
+						;连邦ナンバー简易变数参考を设定
+						COUNTRY_Union_REFERENCE:(TREATY_M_COUNTRY:(LOCAL:2):0:0):0 = 连邦ナンバー
+						COUNTRY_Union_REFERENCE:(TREATY_M_COUNTRY:(LOCAL:2):0:0):1 = COUNTRY_Union_REFERENCE:(ARG:1):1
+
+						PRINTFORML %ANAME(参加国君主)%的保护国%ANAME(GET_COUNTRY_BOSS(TREATY_M_COUNTRY:(LOCAL:2):0:0))%也加入了联邦
+						BREAK
+					ENDIF
+				NEXT
+			ENDIF
+			;植民地の处理
+			IF TREATY_CO_COUNTRY:(LOCAL:2):1:1 == ARG:0 && TREATY_CO_COUNTRY:(LOCAL:2):0:0 > 0
+				FOR LOCAL:9, 0, MAX_COUNTRY
+					;LOCAL:9に空きがあれば成立
+					IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:9):0 <= 0
+						TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:9):0 = (TREATY_CO_COUNTRY:(LOCAL:2):0:0)
+						IS_TREATY_UNI:(TREATY_CO_COUNTRY:(LOCAL:2):0:0) = 1
+
+						;连邦ナンバー简易变数参考を设定
+						COUNTRY_Union_REFERENCE:(TREATY_CO_COUNTRY:(LOCAL:2):0:0):0 = 连邦ナンバー
+						COUNTRY_Union_REFERENCE:(TREATY_CO_COUNTRY:(LOCAL:2):0:0):1 = COUNTRY_Union_REFERENCE:(ARG:1):1
+
+						PRINTFORML %ANAME(参加国君主)%的殖民地君主%ANAME(GET_COUNTRY_BOSS(TREATY_CO_COUNTRY:(LOCAL:2):0:0))%也加入了联邦
+						BREAK
+					ENDIF
+				NEXT
+			ENDIF
+			;傀儡国の处理
+			IF TREATY_P_COUNTRY:(LOCAL:2):1:1 == ARG:0 && TREATY_P_COUNTRY:(LOCAL:2):0:0 > 0
+				FOR LOCAL:13, 0, MAX_COUNTRY
+					; LOCAL:13に空きがあれば成立
+					IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:13):0 <= 0
+						TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:13):0 = (TREATY_P_COUNTRY:(LOCAL:2):0:0)
+						IS_TREATY_UNI:(TREATY_P_COUNTRY:(LOCAL:2):0:0) = 1
+
+						;连邦ナンバー简易变数参考を设定
+						COUNTRY_Union_REFERENCE:(TREATY_P_COUNTRY:(LOCAL:2):0:0):0 = 连邦ナンバー
+						COUNTRY_Union_REFERENCE:(TREATY_P_COUNTRY:(LOCAL:2):0:0):1 = COUNTRY_Union_REFERENCE:(ARG:1):1
+
+						PRINTFORML %ANAME(参加国君主)%的殖民地君主%ANAME(GET_COUNTRY_BOSS(TREATY_P_COUNTRY:(LOCAL:2):0:0))%也加入了联邦
+						BREAK
+					ENDIF
+				NEXT
+			ENDIF
+		NEXT
+	ENDIF
+ENDIF
+
+$ A_JUNP
+
+CALL INIT_Union_alliance(确定连邦名)
+
+RETURN 1
+
+;-------------------------------------------------
+;ARG:0の连邦构成国间に永久同盟を成立させる关数
+;从属国とその宗主国との间には成立させない
+;-------------------------------------------------
+
+@INIT_Union_alliance(ARG:0)
+#DIM 主从关系フラグ
+主从关系フラグ = 0
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	;当该连邦参加国を探す
+	IF COUNTRY_Union_REFERENCE:(LOCAL:0):0 == ARG:0 && IS_COUNTRY(LOCAL:0)
+		;自国以外の当该连邦参加国を探す
+		FOR LOCAL:1, 0, MAX_COUNTRY
+			IF LOCAL:0 != LOCAL:1 && COUNTRY_Union_REFERENCE:(LOCAL:1):0 == ARG:0 && IS_COUNTRY(LOCAL:1)
+				;从属关系を検索する（新层直判兜底：旧层投影没同步时也不能给宗主—附庸补永久同盟）
+				SIF SOVEREIGN:(LOCAL:0) == LOCAL:1 || SOVEREIGN:(LOCAL:1) == LOCAL:0
+					主从关系フラグ = 1
+				SIF COUNTRY_Protectorate_REFERENCE:(LOCAL:0):0 == 2 && COUNTRY_Protectorate_REFERENCE:(LOCAL:1):0 == 1 && COUNTRY_Protectorate_REFERENCE:(LOCAL:0):2 == LOCAL:1
+					主从关系フラグ = 1
+				SIF COUNTRY_Protectorate_REFERENCE:(LOCAL:1):0 == 2 && COUNTRY_Protectorate_REFERENCE:(LOCAL:0):0 == 1 && COUNTRY_Protectorate_REFERENCE:(LOCAL:1):2 == LOCAL:0
+					主从关系フラグ = 1
+				SIF COUNTRY_Protectorate_REFERENCE:(LOCAL:0):0 == 3 && COUNTRY_Protectorate_REFERENCE:(LOCAL:1):0 == 1 && COUNTRY_Protectorate_REFERENCE:(LOCAL:0):2 == LOCAL:1
+					主从关系フラグ = 1
+				SIF COUNTRY_Protectorate_REFERENCE:(LOCAL:1):0 == 3 && COUNTRY_Protectorate_REFERENCE:(LOCAL:0):0 == 1 && COUNTRY_Protectorate_REFERENCE:(LOCAL:1):2 == LOCAL:0
+					主从关系フラグ = 1
+				SIF COUNTRY_Protectorate_REFERENCE:(LOCAL:0):0 == 4 && COUNTRY_Protectorate_REFERENCE:(LOCAL:1):0 == 1 && COUNTRY_Protectorate_REFERENCE:(LOCAL:0):2 == LOCAL:1
+					主从关系フラグ = 1
+				SIF COUNTRY_Protectorate_REFERENCE:(LOCAL:1):0 == 4 && COUNTRY_Protectorate_REFERENCE:(LOCAL:0):0 == 1 && COUNTRY_Protectorate_REFERENCE:(LOCAL:1):2 == LOCAL:0
+					主从关系フラグ = 1
+				;主从关系フラグがなく、永久同盟关系にないとき永久同盟を缔结
+				IF 主从关系フラグ != 1 && CHECK_COUNTRY_RELATION_F(LOCAL:0, LOCAL:1) != 4
+					CALL INIT_ALLIANCE_union(LOCAL:0, LOCAL:1, ARG:0)
+				ENDIF
+				主从关系フラグ = 0
+			ENDIF
+		NEXT
+	ENDIF
+NEXT
+
+RETURN 1
+
+;-------------------------------------------------
+;连邦构成国であるARG:0とARG:1の势力の间に永久同盟を成立させる关数
+;成功したら1 空きがなければ0
+;※同盟は新层の「同盟槽」で持つ。连邦ナンバーごとの同盟变数の割り当ては廃止した。
+;-------------------------------------------------
+@INIT_ALLIANCE_union(ARG:0, ARG:1, 连邦ナンバー)
+#DIM 连邦ナンバー
+IF !IS_COUNTRY(ARG:0) || !IS_COUNTRY(ARG:1)
+	THROW 请为0号参数和1号参数分别指定正确的势力号
+ENDIF
+
+CALL INIT_ALLIANCE(ARG:0, ARG:1, 9999)
+IF RESULT != 1
+	PRINTW 因为同盟槽已经用满，建立永久同盟失败了
+	RETURN 0
+ENDIF
+
+PRINTFORML %ANAME(GET_COUNTRY_BOSS(ARG:0))%与%ANAME(GET_COUNTRY_BOSS(ARG:1))%缔结了永久同盟
+
+CALL INVALIDATE_RELATION_CACHE
+RETURN 1
+
+;-------------------------------------------------
+;ARG:0を所属する连邦から脱退させる关数
+;成功したら1失败したら0
+;ARG:0とARG:0の宗主国との间の处理は先にしておくこと
+;-------------------------------------------------
+@INIT_Union_RENOUNCE(ARG:0)
+#DIM 连邦ナンバー
+
+;未加入联邦是常态，不算错误：静默返回
+IF IS_TREATY_UNI:(ARG:0) == 0
+	RETURN 0
+ENDIF
+
+连邦ナンバー = COUNTRY_Union_REFERENCE:(ARG:0):0
+IF COUNTRY_Union_REFERENCE:(ARG:0):1 == ARG:0
+	PRINTFORMW Error %ANAME(GET_COUNTRY_BOSS(ARG:0))%是联邦主导国
+	PRINTL
+	RETURN 0
+ENDIF
+
+;所属连邦を検索
+FOR LOCAL:1, 0, MAX_COUNTRY
+	IF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:1):0 == ARG:0
+		TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:1):0 = 0
+
+		;连邦ナンバー简易变数参考をリセット
+		COUNTRY_Union_REFERENCE:(ARG:0):0 = 0
+		COUNTRY_Union_REFERENCE:(ARG:0):1 = 0
+
+		BREAK
+	ENDIF
+NEXT
+
+;同盟槽から拔ける（槽が空になれば解散）
+CALL LEAVE_ALLY(ARG:0)
+PRINTFORML %ANAME(GET_COUNTRY_BOSS(ARG:0))%脱离了联邦的永久同盟
+
+IS_TREATY_UNI:(ARG:0) = 0
+CALL CHECK_NON_Union(连邦ナンバー)
+
+CALL INVALIDATE_RELATION_CACHE
+RETURN 1
+
+;-------------------------------------------------
+;1势力しか所属していない连邦を解体
+;-------------------------------------------------
+@CHECK_NON_Union(连邦ナンバー)
+#DIM 连邦ナンバー
+#DIM 参加国カウンター
+
+参加国カウンター = 0
+;ある势力が从属国かつその宗主国がARG:0であるとき参加国カウンターを+1
+FOR LOCAL:0, 0, MAX_COUNTRY
+	SIF COUNTRY_Union_REFERENCE:(LOCAL:0):0 == 连邦ナンバー
+		参加国カウンター ++
+NEXT
+
+;参加国カウンターが2以上であるとき处理を中止
+SIF 参加国カウンター >= 2
+	RETURN
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF COUNTRY_Union_REFERENCE:(LOCAL:0):0 == 连邦ナンバー
+		IS_TREATY_UNI:(LOCAL:0) = 0
+		COUNTRY_Union_REFERENCE:(LOCAL:0):0 = 0
+		COUNTRY_Union_REFERENCE:(LOCAL:0):1 = 0
+		FOR LOCAL:1, 0, MAX_COUNTRY
+			SIF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:1):0 == LOCAL:0
+				TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:1):0 = 0
+			SIF TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:1):1 == LOCAL:0
+				TREATY_UNI_COUNTRY:连邦ナンバー:(LOCAL:1):1 = 0
+		NEXT
+	BREAK
+	ENDIF
+NEXT
+

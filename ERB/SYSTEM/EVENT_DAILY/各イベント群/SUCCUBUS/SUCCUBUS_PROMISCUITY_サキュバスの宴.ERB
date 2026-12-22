@@ -1,0 +1,263 @@
+﻿;---------------------
+;发生确率(1000分率 100で10%)
+;---------------------
+@EVENT_DAILY_SUCCUBUS_PROMISCUITY_RATE()
+RETURN 55
+
+;---------------------
+;确率以外の发生判定
+;---------------------
+@EVENT_DAILY_SUCCUBUS_PROMISCUITY_DECISION()
+#DIM 梦魔
+梦魔 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_サキュバス))
+SIF 梦魔 == -1
+	RETURN 0
+SIF CFLAG:MASTER:所属 == 梦魔
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;ジャンル
+;---------------------
+@EVENT_DAILY_SUCCUBUS_PROMISCUITY_GENRE()
+RETURN デイリー_ジャンル_特殊势力
+
+;---------------------
+;本体
+;---------------------
+@EVENT_DAILY_SUCCUBUS_PROMISCUITY
+#DIM 对象
+#DIM 梦魔
+#DIM 兵数
+
+梦魔 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_サキュバス))
+
+PRINTFORML 领地内关于梦魔的目击信息频繁发生
+;TranslatedMark 领内でサキュバスの目击情报が频发している
+PRINTFORML 与此同时似乎有不少年轻男女夜间出行
+;TranslatedMark 同时に复数の若い男女が夜な夜な出步いているらしい
+PRINTFORMW 可是现在好象也没什么特殊情况出现…
+;TranslatedMark しかし今のところ何か害があるようでも无い样だが…
+PRINTFORML 怎么办？
+;TranslatedMark どうしよう？
+CALL ASK_MULTI(@"调查" ,"加强巡回(金消费)" ,"置之不理")
+IF RESULT == 2
+	PRINTFORMW 置之不理
+		PRINTFORML 处理也要花钱。在实际受害之前就不管了吧
+	;TranslatedMark 对处するにも金がかかる。实害が出るまでは放って置こう
+	PRINTFORMW 置之不理
+	;TranslatedMark 放置した
+	IF IS_MALE(MASTER) || (HAS_PENIS(MASTER) && RAND:2) || (HAS_PENIS(MASTER) && TALENT:MASTER:讨厌男人)
+		PRINTFORML
+		PRINTFORML ･･･
+		PRINTFORMW ･･････
+		PRINTFORMW 深夜。睡在房间里的%ANAME(MASTER)%被神秘的声音和动静吵醒了
+		;TranslatedMark 深夜。部屋で寝ていた%ANAME(MASTER)%は谜の声と物音で目を觉ました
+		PRINTFORML 看向传来声音方向，一直魅魔正从窗外向里微笑着！
+		;TranslatedMark 音がする窗を见ると、窗の外からサキュバスが微笑を浮かべて伫んでいた！
+		PRINTFORMW 梦魔和%ANAME(MASTER)%对视后，开始用甜美喘息的娇声和淫荡的动作诱惑%ANAME(MASTER)%
+		;TranslatedMark サキュバスは%ANAME(MASTER)%と目が合うと、甘く喘ぐような娇声と淫らな仕草で%ANAME(MASTER)%を诱惑し始めた
+		PRINTFORMW 梦魔一边笑着一边把露出乳头的丰满巨乳围推到窗玻璃上挑动着
+		;TranslatedMark ウフフ…　と笑いながらサキュバスは乳首まで晒した丰满なバストを窗ガラスにぐにぐに押し付けて挑发する
+		PRINTFORML %ANAME(MASTER)%不由得被那淫乱的挑衅所吸引
+		;TranslatedMark その淫らな挑发に%ANAME(MASTER)%は思わず目を夺われてしまう
+		PRINTFORMW 满意于这个的反应，正烦恼于寂寞难耐之夜的梦魔一边用甜言蜜语地邀请着%ANAME(MASTER)%，一边隔着窗玻璃接吻
+		;TranslatedMark それに气をよくしたサキュバスは、今退屈で寂しいの。一晚私と游びましょう　と甘く嗫きながら窗ガラス越しにキスをしてきた
+		PRINTFORML 把鲜红的口红吻痕紧紧地留在窗玻璃上。甚至用深吻的舌头在玻璃上留下痕迹
+		;TranslatedMark 真っ赤で色っぽい口红のキスマークを窗ガラスにべったりと残す。さらにはディープキスを思わす舌使いでガラスに舌を这わせる
+		PRINTFORMW 而且，一边用大乳房涂弄开滴在玻璃上的口水，一边发出挑衅的视线
+		;TranslatedMark さらにはガラスに垂れた涎を大きなおっぱいで涂り広げながら挑发的な视线を送ってくる
+		PRINTFORMW 被那过分淫荡的诱惑中的%ANAME(MASTER)%的阴茎已经勃起了
+		;TranslatedMark そのあまりに淫らな诱惑に中てられた%ANAME(MASTER)%のペニスはすでに勃起していた
+		PRINTFORMW 为了最后一击的魅魔说着不能真的推到而只是看着就能满足了吗？不如让我进来一起快乐吧？的话语，发出了一个能魅惑人心的飞吻魔法
+		;TranslatedMark サキュバスはダメ押しに、窗越しで见てるだけでいいの？　中でイイコトしましょう♥　と魅了の术をかけた投げキッスを放つ
+		PRINTFORML 已经被淫气击中了的%ANAME(MASTER)%没有完全无法反抗，为了迎接她取下了窗的钥匙……
+		;TranslatedMark すでに淫气に中てられた%ANAME(MASTER)%に抗う术は无く、彼女を迎え入れるために窗の键をはずした……
+		PRINTFORML
+		SELECTCASE RAND:5
+			CASE 0
+				PRINTFORML %ANAME(MASTER)%一边和她汗流浃背一边一味地做爱
+				;TranslatedMark %ANAME(MASTER)%は彼女と汗だくになりながらひたすらセックスしている
+				PRINTFORMW 在喷涌的肉欲中，将肌肤重叠起来，不断撞击着腰部交换着体液和温度。就这样无数次抵达了巅峰
+				;TranslatedMark 涌き上がる肉欲のまま、肌を重ね络ませ腰を打ち付け合って互いの体液と体温を交换して何度も绝顶する
+				PRINTFORML %ANAME(MASTER)%的活塞反应让她发出艳丽的喘息，刺激着%ANAME(MASTER)%更加兴奋地将阴茎刺入她的体内
+				;TranslatedMark %ANAME(MASTER)%のピストンに反应して艳かしく喘ぐ彼女に%ANAME(MASTER)%は梦中でペニスを突き込む
+				PRINTFORMW 无论射精多少次，肉棒的都无法软下来，结果%ANAME(MASTER)%一直和她纠缠到天亮…
+				;TranslatedMark 何度射精しても肉棒の硬さは收まらず、结局%ANAME(MASTER)%は夜が明けるまで彼女とまぐわい续けた…
+			CASE 1
+				PRINTFORML %ANAME(MASTER)%像是被匍匐着的她覆盖着一样激烈地打到了腰
+				;TranslatedMark %ANAME(MASTER)%は四つん这いになった彼女に覆い被さるように激しく腰を打ち付け犯す
+				PRINTFORMW 她像是在说"再戳一戳"似的，猥亵地扭动着桃尻，寻求%ANAME(MASTER)%的活塞
+				;TranslatedMark 彼女は、もっと突いて、と言わんばかりに桃尻を卑猥にくねらせ、%ANAME(MASTER)%のピストンを求める
+				PRINTFORML 如你所愿，抓住腰，深入到最深处，每一刺就会震动全身，发出淫荡的喘息声
+				;TranslatedMark 望みどおりに腰を掴み奥底まで突き込むと、一突き每に全身を震わせて淫らな喘ぎ声を上げる
+				PRINTFORMW 被紧紧地勒紧的淫魔的阴道孔处理，%ANAME(MASTER)%在她中放出了好几次精…
+				;TranslatedMark きゅうきゅうと缔め付けて来る淫魔の膣穴に扱かれ、%ANAME(MASTER)%は彼女の中に何度も精を放った…
+			CASE 2
+				PRINTFORML 被邀请到房间后，她紧抱着%ANAME(MASTER)%，热情地亲吻着她，把她推倒在床上，激烈地挥了挥腰
+				;TranslatedMark 部屋に招かれるなり、彼女は%ANAME(MASTER)%に抱きついて情热的なキスをしながらベッドへ押し倒し、激しく腰を振りだした
+				PRINTFORMW 让淫荡的雌的声音回响，妖艳地摇动象梦魔一样的丰满的肉体使之享受%ANAME(MASTER)%的眼
+				;TranslatedMark 淫らな雌の声を响かせ、サキュバスらしい丰满な肉体を妖艳に摇らして%ANAME(MASTER)%の目を乐しませる
+				PRINTFORML 不甘示弱地挺起腰来，她高兴地娇叫起来。也许是因为积极的行动让人心情变好了，更加淫乱
+				;TranslatedMark 负けじと腰を突き上げてやると彼女は嬉しそうに娇声を上げる。积极的な行动に气を良くしたのか、より一层淫らに乱れる
+				PRINTFORMW %ANAME(MASTER)%和Sacubas互相贪婪地追求快乐，一边不断地将精液注入子宫，一边一味地重叠皮肤…
+				;TranslatedMark %ANAME(MASTER)%はサキュバスと互いに贪りあうように快乐を求め、精液を子宫に流し込み续けながらひたすら肌を重ねた…
+			CASE 3
+				PRINTFORML %ANAME(MASTER)%在对面的座位上和她反复着浓厚的吻，享受着那个雌穴的情况
+				;TranslatedMark %ANAME(MASTER)%は对面座位で彼女と浓厚なキスを缲り返しながらその雌穴の具合を堪能している
+				PRINTFORMW 被梦魔粘糊糊的舌头使用责备口内的话，%ANAME(MASTER)%由于太过舒服而瑟瑟发抖
+				;TranslatedMark サキュバスのねっとりとした舌使いで口内を责められると、%ANAME(MASTER)%はあまりの心地よさにゾクゾクと背筋を震わせてしまう
+				PRINTFORML 暂时放开嘴唇凝视她的脸。那个表情是淫荡的雌性本身，笨拙地垂下舌头以放荡的表情等待着继续
+				;TranslatedMark 一旦唇を离して彼女の颜を见つめる。その表情は淫らな雌そのもので、はしたなく舌を垂らし荡けた表情で续きを待っている
+				PRINTFORMW 无法忍受那样淫秽的样子再次拥抱并亲吻，%ANAME(MASTER)%陷入了深夜的性爱…
+				;TranslatedMark その淫猥な样に我慢出来ず再び抱きしめて口付けを交わすと、%ANAME(MASTER)%は真夜中のセックスへ没头していった…
+			CASE 4
+				PRINTFORML 梦魔刚一被迎接，就把%ANAME(MASTER)%推倒跨了过去，在骑乘位上深深地叼着阴茎激烈地挥着腰
+				;TranslatedMark サキュバスは迎え入れられるやいなや、%ANAME(MASTER)%を押し倒して跨り、骑乘位で深々とペニスを咥えこんで激しく腰を振る
+				PRINTFORML 那个肉壶正是为了勒住男人的极好的触觉缠绕着整个竿，%ANAME(MASTER)%无意识地抓住她的腰不放开
+				;TranslatedMark その肉壶は正に男を绞る取る为のような极上の感触で竿全体に络みつき、%ANAME(MASTER)%は无意识の彼女の腰を掴んで离せないでいる
+				PRINTFORML 对那个心情很好的她，在%ANAME(MASTER)%的脸上一个接一个地安上被施了夺人魂魄的术的淫魔的kiss mark
+				;TranslatedMark それに气をよくした彼女は、魅了の术がかけられた淫魔のキスマークを%ANAME(MASTER)%の颜に次々につけていく
+				PRINTFORML "啾啾"、"啾"的悦耳的声音和触感的度，永远不会消失的口红的痕迹增加了，从那里甜的香味和快感的麻痹蔓延开来
+				;TranslatedMark チュッ、チュッ、と心地よい音と感触の度、いつまでも润いが消えない口红の迹が增え、そこから甘い香りと快感の痹れが広がっていく
+				PRINTFORMW %ANAME(MASTER)%的脸上全是Sacubas的吻痕，恍惚中，不停地向她的肉壶里吐出精灵…
+				;TranslatedMark %ANAME(MASTER)%は颜面をサキュバスのキスマークだらけにして恍惚となりながら、彼女の肉壶に延々と精を吐き出し续けた…
+		ENDSELECT
+		CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失, 接吻丧失", 0, "梦魔の唇", "", "梦魔の膣", "和奸")
+		PRINTFORML
+		PRINTFORML ･･･
+		PRINTFORMW ･･････
+		PRINTFORML 梦魔对和%ANAME(MASTER)%通宵做爱很满意的样子，她在%ANAME(MASTER)%的全身留下吻痕，高兴地回去了
+		;TranslatedMark サキュバスは%ANAME(MASTER)%との夜通しセックスに满足した样子で、彼女は%ANAME(MASTER)%の全身にキスマークを残して上机嫌で归っていった
+		PRINTFORMW 床上的%ANAME(MASTER)%也许是因为快乐的余韵，保持着暧昧的意识闭上眼睛睡着了…
+		;TranslatedMark ベッドの上の%ANAME(MASTER)%は快乐の余韵のためか、暧昧な意识のまま目を闭じて眠りについた…
+	ENDIF
+	$HOUTI_LOOP
+	兵数 = 1000 + (RAND:10 + DAY / 5) * 500
+	COUNTRY_SOLDIER:梦魔 += 兵数
+	CALL COLOR_PRINTW(@"梦魔们聚集起来了，兵数增加了{兵数}人", カラー_注意)
+ELSEIF RESULT == 1
+	PRINTFORML 若是发送伤亡就为时已晚了
+	;TranslatedMark 被害が起きてからでは迟い
+	PRINTFORMW 尽管会破费，但仍命令加强夜间巡回
+	;TranslatedMark 金はかかるが夜间の巡回の强化を命じた
+	LOCAL = 3000 + (RAND:10 + DAY / 5) * 500
+	兵数 = 1000 + (RAND:10 + DAY / 5) * 500
+	IF MONEY >= LOCAL
+		;TranslatedMark CALL COLOR_PRINTW(@"金{LOCAL}を消费した", カラー_注意)
+		CALL COLOR_PRINTW(@"金{LOCAL}消费了", カラー_注意)
+		;MONEY -= LOCAL
+		CALL ADD_MONEY(-1*(LOCAL))
+	ELSE
+		PRINTFORMW …可是钱不够
+		CALL COLOR_PRINTW(@"梦魔们聚集起来了，兵数增加了{兵数}人", カラー_注意)
+	ENDIF
+ELSEIF RESULT == 0
+	PRINTFORML 不能置之不理
+	PRINTFORMW 决定调查
+	PRINTFORML 选谁呢？
+	CALL SELECT_CHARA_LIST_SLG()
+	对象 = RESULT
+	IF RESULT < 0
+		PRINTFORMW 还是算了
+		GOTO HOUTI_LOOP
+	ELSEIF 对象 == MASTER
+		PRINTFORMW %ANAME(对象)%亲自调查
+	ELSE
+		PRINTFORMW 把任务交给了%ANAME(对象)%
+	ENDIF
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORMW ・
+	PRINTFORML 进行调查后，发现了年轻人在集会
+	;TranslatedMark 调查を进めると、若者たちの集会を见つけた
+	PRINTFORMW 竟然是梦魔主办的乱交派对
+	;TranslatedMark なんとそれはサキュバス主催の乱交パーティーだった
+	PRINTFORMW 注意到%ANAME(对象)%的她放出淫气施展诱惑，妄图让%ANAME(对象)%也加入！
+	;TranslatedMark %ANAME(对象)%に气づいた彼女は宴に参加させるべく淫气を飞ばして诱惑してきた！
+	PRINTFORML
+	IF (MAXBASE:对象:精神力 / 100) * (RAND:10 + 1) >= (10 + DAY / 8) * (RAND:10 + 1) && !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_淫乱) && !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_精液便女)
+		PRINTFORMW 但是%ANAME(对象)%总算忍耐住了！
+		;TranslatedMark しかし%ANAME(对象)%は何とか堪えてみせた！
+		PRINTFORMW %ANAME(对象)%扑向踌躇的梦魔，漂亮地击溃对方！
+		;TranslatedMark %ANAME(对象)%は户惑うサキュバスに飞び挂かり、见事打倒す事に成功した！
+		FOR LOCAL, 1, MAX_COUNTRY
+			IF IS_COUNTRY(LOCAL) && LOCAL != 梦魔
+				CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:对象:所属, 50, -50)
+				CALL SET_FAVOR(LOCAL, CFLAG:对象:所属, 666)
+			ELSE
+				CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:对象:所属, -200, 200)
+				CALL SET_FAVOR(LOCAL, CFLAG:对象:所属, -2666)
+			ENDIF
+		NEXT
+		CALL COLOR_PRINTL(@"因为%ANAME(对象)%的活跃表现，他国的评价上升了", カラー_注意)
+		CALL COLOR_PRINTW("而梦魇们则对此颇有微词", カラー_注意)
+	ELSE
+		PRINTFORMW %ANAME(对象)%无法抗拒梦魔的淫气…
+		;TranslatedMark %ANAME(对象)%はサキュバスの淫气に抗えなかった…
+		PRINTFORML 一转眼满脑子都是做爱
+		;TranslatedMark あっと言う间に头の中がセックスの事でいっぱいになってしまう
+		PRINTFORML 梦魔微微一笑，在%ANAME(对象)%耳边低声细语，一起享受吧
+		;TranslatedMark サキュバスはニヤリと笑い、%ANAME(对象)%の耳元で一绪に乐しみましょうと嗫いた
+		PRINTFORMW %ANAME(对象)%完全忘记了任务，服从本能般加入了眼前的宴会…
+		;TranslatedMark %ANAME(对象)%はすっかり任务の事も忘れ、本能のままに目の前の宴に混ざった…
+		IF IS_MALE(对象) || (HAS_PENIS(MASTER) && RAND:2) || (HAS_PENIS(MASTER) && TALENT:MASTER:讨厌男人)
+			PRINTFORML %ANAME(对象)%被一大群饥渴难耐的女人包围住
+			;TranslatedMark %ANAME(对象)%は多数の女たちと兽の样にまぐわっている
+			PRINTFORML 她们的脸上洋溢着热情，牢牢锁定%ANAME(对象)%的鸡巴，把身体贴上来
+			;TranslatedMark 彼女たちは一样に盛りきった表情をしており、%ANAME(对象)%のチンポを求めて身体を络めて来る
+			PRINTFORMW 每一位都将身下湿润的秘所扒开，浓郁的雌性气味飘荡而出弥漫周身
+			;TranslatedMark いずれの子もびしょ濡れの秘所をひくつかせ全身から言いようのない雌の匂いを漂わせる
+			PRINTFORML %ANAME(对象)%服从本能，推倒紧挨在身侧的女性，把身下之物使劲拧进去
+			;TranslatedMark %ANAME(对象)%は本能のままに手当たり次第に女を押し倒してははち切れんばかりの一物をねじ込む
+			PRINTFORML 无论哪个女人都长着上好的雌穴，%ANAME(对象)%尽情品味着的她们发出的迷乱娇吟
+			;TranslatedMark どの女も极上の雌穴になっており、%ANAME(对象)%は娇声を上げて乱れる彼女达を思うが尽に味わった
+			PRINTFORMW 在一个女性体内射下子种后马上抓住下一个，而有些人则迫不及待地主动坐上去
+			;TranslatedMark 女の奥深くに子种を放ってはまた次の女を捕まえ、あるいは捕まえられて即座にまぐわう
+			PRINTFORML 这幅与野兽间的交配无二的场景，让梦魔很是欣慰地在边上旁观
+			;TranslatedMark その有样は正に本能のままの兽の交尾であり、サキュバスは嬉しそうにそれを眺めていた
+			PRINTFORMW 而%ANAME(对象)%对她的视线毫不介意，只是一味地贪恋于这片肉欲的沼泽中……
+			;TranslatedMark しかし%ANAME(对象)%は彼女の视线も气にせずに、ただひたすら贪る样に肉欲に溺れていった…
+			CALL FUCK(对象, "性技, 性交, Ｃ, 射精", "童贞丧失, 接吻丧失", 0, "路过的女人的嘴唇", "", "路过的女人的阴道", "乱交")
+			CALL FUCK(对象, "性技, 性交, Ｃ, 射精", "童贞丧失, 接吻丧失", 0, "路过的女人的嘴唇", "", "路过的女人的阴道", "乱交")
+			CALL FUCK(对象, "性技, 性交, Ｃ, 射精", "童贞丧失, 接吻丧失", 0, "路过的女人的嘴唇", "", "路过的女人的阴道", "乱交")
+		ELSE
+			PRINTFORML %ANAME(对象)%被一大群欲望喷张的男人包围住
+			;TranslatedMark %ANAME(对象)%は多数の男たちと兽の样にまぐわっている
+			PRINTFORML 他们如同丧失理智的野兽，不由分说地压上%ANAME(对象)%
+			;TranslatedMark 彼等はまさに兽の样相で、%ANAME(对象)%の事などお构いなしに押し倒してはちんこをねじ込んでくる
+			PRINTFORMW 而由于淫气的影响，%ANAME(对象)%的雌穴也早早做好被插入的准备，轻易地接受了粗暴行为
+			;TranslatedMark 淫气の影响か、%ANAME(对象)%の雌穴は最初から出来上がっており乱暴な插入も受け入れ轻くイってしまう
+			PRINTFORML 就这样，把子宫撞得砰砰作响的激烈活塞让%ANAME(对象)%忍不住放声大叫，连身子都抽搐弹跳起来
+			;TranslatedMark 肉欲のままに子宫まで响く样な激しいピストンに%ANAME(对象)%はたまらずヨガり、身体を跳ねさせる
+			PRINTFORML 被强壮的男根贯穿的%ANAME(对象)%，脸上充满雌性的喜悦，主动抱紧他索要子种
+			;TranslatedMark 逞しい男根で贯かれる%ANAME(对象)%の表情は雌の悦びに满ちており、自ら彼にしがみついて子种をねだる
+			PRINTFORMW 不用说他们当然从未考虑避孕的事情，往%ANAME(对象)%的体内深处，将满意的欲望直接叩击进胎内
+			;TranslatedMark 勿论彼らも避妊など考えておらず、%ANAME(对象)%の奥深く、胎内に直接その欲望全てを叩きつけてきた
+			PRINTFORML 结束射精的男人退出阴道，尚沉浸在高潮余韵的%ANAME(对象)%，立刻又感受到新的肉棒插进体内
+			;TranslatedMark 射精を终えた男が退くと膣出しと绝顶の余韵に浸る间もなく、次のペニスがねじ込まれてくる
+			PRINTFORML 男人们为%ANAME(对象)%的身体而疯狂，被他们聚拢在中央的%ANAME(对象)%为无数的肉棒包围，被其所散发的雄臭深深震撼
+			;TranslatedMark 男たちは%ANAME(对象)%の身体に梦中になって群がり、无数のペニスに围まれ雄臭さに头がクラクラする
+			PRINTFORMW %ANAME(对象)%一面高潮不止，一面又沐浴在接连不断的欲望中、用尽全身来招待身边的讨人喜欢的男根们
+			;TranslatedMark %ANAME(对象)%はイキ狂いながらも爱おしい男根たちを全身を使って扱き、次々にその欲望を浴びせられた
+			PRINTFORML 这幅与野兽间的交配无二的场景，让梦魔很是欣慰地在边上旁观
+			;TranslatedMark その有样は正に本能のままの兽の交尾であり、サキュバスは嬉しそうにそれを眺めていた
+			PRINTFORMW 而%ANAME(对象)%对她的视线毫不介意，只是一味地贪恋于这片肉欲的沼泽中……
+			;TranslatedMark しかし%ANAME(对象)%は彼女の视线も气にせずに、ただひたすら贪る样に肉欲に溺れていった…
+			CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, 精爱, Ｃ, Ｖ, Ｂ, Ｍ, Ｖ性交, 接吻, 口淫, 轮奸", "接吻丧失, 处女丧失, 膣内射精, 口内射精, CFLAG减少", GET_SPERM_ID("偶遇的男人"), @"偶遇的男人的\@RAND:2 ? 肉棒 # 唇\@", "偶遇的男人", "", "乱交")
+			CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, 精爱, Ｃ, Ｖ, Ｂ, Ｍ, Ｖ性交, 接吻, 口淫, 轮奸", "接吻丧失, 处女丧失, 膣内射精, 口内射精, CFLAG减少", GET_SPERM_ID("偶遇的男人"), @"偶遇的男人的\@RAND:2 ? 肉棒 # 唇\@", "偶遇的男人", "", "乱交")
+			CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, 精爱, Ｃ, Ｖ, Ｂ, Ｍ, Ｖ性交, 接吻, 口淫, 轮奸", "接吻丧失, 处女丧失, 膣内射精, 口内射精, CFLAG减少", GET_SPERM_ID("偶遇的男人"), @"偶遇的男人的\@RAND:2 ? 肉棒 # 唇\@", "偶遇的男人", "", "乱交")
+		ENDIF
+		PRINTFORML
+		PRINTFORML 待发觉时，已经回到了宫殿前
+		;TranslatedMark 气づけば宫殿の前まで戻っていた
+		PRINTFORMW %ANAME(对象)%穿过大门，对刚才的记忆模糊不清……
+		;TranslatedMark %ANAME(对象)%はいまいち先程までの记忆があいまいなまま、门をくぐった…
+		兵数 = (1000 + (RAND:10 + DAY / 5) * 500) * 2
+		COUNTRY_SOLDIER:梦魔 += 兵数
+		CALL COLOR_PRINTW(@"梦魔们聚集起来了，兵数增加了{兵数}人", カラー_注意)
+	ENDIF
+ENDIF
+
+RETURN 1

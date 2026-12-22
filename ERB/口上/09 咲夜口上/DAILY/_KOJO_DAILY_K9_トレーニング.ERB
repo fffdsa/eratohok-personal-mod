@@ -1,0 +1,161 @@
+﻿@KOJO_DAILY_K9_TRAINING_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K9_TRAINING_RATE(对象)
+#DIM 对象
+RETURN 40
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K9_TRAINING_DECISION(对象)
+#DIM 对象
+
+;レミリア、パチュリー以外
+SIF GROUPMATCH(CSTR:MASTER:99, "レミリア", "パチュリー")
+	RETURN 0
+
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K9_TRAINING_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K9_TRAINING(对象)
+#DIM 对象
+#DIM 时间
+#DIM 答え
+#DIMS 答え文字列 = "左", "右", "上", "下"
+#DIM 经验值
+
+;答えを出しておく
+答え = RAND:4
+
+;上がる能力も出しておく
+SELECTCASE RAND:100
+	CASE IS < 25
+		经验值 = GET_EXP(GETNUM(ABL, "武斗"))
+	CASE IS < 50
+		经验值 = GET_EXP(GETNUM(ABL, "防卫"))
+	CASE IS < 65
+		经验值 = GET_EXP(GETNUM(ABL, "知略"))
+	CASE IS < 80
+		经验值 = GET_EXP(GETNUM(ABL, "政治"))
+	CASE IS < 90
+		经验值 = GET_EXP(GETNUM(ABL, "料理"))
+	CASEELSE
+		经验值 = GET_EXP(GETNUM(ABL, "歌唱"))
+ENDSELECT
+
+
+
+SELECTCASE KDVAR:对象:咲夜_トレーニング
+	CASE 0
+		PRINTFORMW %ANAME(MASTER)%在散步的时候，碰到了%ANAME(对象)%正在训练扔刀的地方
+		;TranslatedMark %ANAME(MASTER)%が散步をしていると、%ANAME(对象)%が投げナイフの训练をしているところに出くわした
+		PRINTFORMW %ANAME(对象)%看到了这里，中断了训练走了过来
+		;TranslatedMark %ANAME(对象)%看到了这边、中断了训练走了过来
+		PRINTFORML 「%ANAME(MASTER)%。正好啊，虽然进行了刀的训练，但是没有假想敌的话还是不行啊」
+		;TranslatedMark 「%ANAME(MASTER)%。ちょうど良かったわ、ナイフの训练をしてたのだけど、仮想敌がいないとやっぱり驮目なの」
+		PRINTFORMW 「能和我交往一下吗？」
+		;TranslatedMark 「ちょっと付き合ってくれない？」
+		PRINTFORMW 用轻快的语气说，手里拿着的是一把真刀
+		;TranslatedMark 轻い口调で言うが、手に持ったそれは刃のついた本物のナイフだ
+		PRINTFORML 失败的话肯定会受伤……
+		;TranslatedMark 失败的话肯定会受伤……
+	CASE 1
+		PRINTFORMW 又碰到了%ANAME(对象)%的小刀的训练
+		;TranslatedMark また、%ANAME(对象)%のナイフの训练に出くわした
+		PRINTFORMW 「哎呀，正好啊」
+		;TranslatedMark 「あら、ちょうど良かったわ」
+		PRINTFORMW 「能再和我交往吗？」
+		;TranslatedMark 「また付き合ってくれない？」
+		PRINTFORML 失败的话肯定会受伤，怎么办……
+		;TranslatedMark 失败的话肯定会受伤、怎么办……
+	CASE 2
+		PRINTFORMW 又碰到了%ANAME(对象)%的小刀的训练
+		;TranslatedMark また、%ANAME(对象)%のナイフの训练に出くわした
+		PRINTFORMW 「哎呀，正好啊」
+		;TranslatedMark 「あら、ちょうど良かったわ」
+		PRINTFORMW 「下次会和我交往吧？」
+		;TranslatedMark 「今度は付き合ってくれるわよね？」
+		PRINTFORML 失败的话会受伤吧，怎么办呢……
+		;TranslatedMark 失败すれば怪我するだろうが、どうしようか……
+ENDSELECT
+CALL ASK_YN("奉陪", "因为太危险还是算了")
+IF RESULT == 1
+	PRINTFORMW 「啊，是吗？你真没骨气」
+	;TranslatedMark 「あら、そう？　意气地なしね」
+	PRINTFORMW 「没办法，我决定一个人练习」
+	;TranslatedMark 「仕方ない、一人で练习することにするわ」
+	PRINTFORML %ANAME(对象)%回继续训练了……
+	;TranslatedMark %ANAME(对象)%回去继续训练了……
+	KDVAR:对象:咲夜_トレーニング = 2
+ELSE
+	PRINTFORMW 「呵呵，谢谢」
+	;TranslatedMark 「ふふ、ありがとう」
+	PRINTFORMW 「那么，我走了……！」
+	;TranslatedMark 「それじゃ、いくわよ……！」
+	PRINTFORML %ANAME(对象)%把小刀扔了过来！
+	;TranslatedMark %ANAME(对象)%がナイフを投げてきた！
+	CALL COLOR_PRINTL(@"向%答え文字列:答え%闪避！", カラー_警告)
+	;TranslatedMark @"%答え文字列:答え%を选べ！", カラー_警告
+	FOR LOCAL, 0, VARSIZE("答え文字列")
+		PRINTFORML [{LOCAL}] %答え文字列:LOCAL%
+	NEXT
+	TINPUT 2000, -1, 1
+	;失败したパターン
+	IF RESULT != 答え
+		PRINTFORML %ANAME(MASTER)%试着回避了！
+		;TranslatedMark %ANAME(MASTER)%は回避しようと试みた！
+		PRINTFORMW 但是，小刀却漂亮地射中了%ANAME(MASTER)%！
+		;TranslatedMark だが、ナイフはものの见事に%ANAME(MASTER)%に命中した！
+		PRINTFORMW 「诶呀、不要紧吧！？」
+		;TranslatedMark 「ちょ、ちょっと大丈夫！？」
+		PRINTFORMW 「对不起。……但是多亏了你，我才有了自信，谢谢你吧？」
+		;TranslatedMark 「ごめんなさい。……でもおかげで自信がついたわ、ありがとうね？」
+		PRINTFORMW %ANAME(对象)%给了我治疗……
+		;TranslatedMark %ANAME(对象)%に手当してもらった……
+		CALL COLOR_PRINTW(@"%ANAME(MASTER)%受伤了！", カラー_警告)
+		;TranslatedMark @"%ANAME(MASTER)%は怪我をしてしまいました", カラー_警告
+		CALL ADD_COOLTIME(MASTER, 3)
+		CALL PRINT_ADD_EXP(对象, EXPNAME:经验值,RAND:50 + 10, 1)
+		CALL TRAIN_AUTO_ABLUP(对象)
+	;成功
+	ELSE
+		PRINTFORML %ANAME(MASTER)%试着回避了！
+		;TranslatedMark %ANAME(MASTER)%は回避しようと试みた！
+		PRINTFORMW 漂亮地回避了%ANAME(对象)%放出的小刀！
+		;TranslatedMark %ANAME(对象)%の放ったナイフを、见事回避してみせた！
+		PRINTFORMW 「哎呀……虽然认真地投了，但没想到能躲开呢」
+		;TranslatedMark 「あら……结构本气で投げたのだけど、まさか避けられるなんてね」
+		PRINTFORMW 「我也还差得远呢。必须再练习一下。谢谢你陪我，我会道谢的」
+		;TranslatedMark 「私もまだまだね。もっと练习しなくちゃ。付き合ってくれてありがとう、礼を言うわ」
+		PRINTFORMW %ANAME(对象)%回到训练中……
+		;TranslatedMark %ANAME(对象)%は训练に戻っていった……
+		CALL PRINT_ADD_EXP(MASTER, EXPNAME:经验值,RAND:50 + 10, 1)
+		CALL TRAIN_AUTO_ABLUP(MASTER)
+	ENDIF
+	KDVAR:对象:咲夜_トレーニング = 1
+ENDIF
+
+
+RETURN 1

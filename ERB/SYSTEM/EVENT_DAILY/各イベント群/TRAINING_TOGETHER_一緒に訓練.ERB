@@ -1,0 +1,134 @@
+﻿@EVENT_DAILY_TRAINING_TOGETHER_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;发生确率(1000分率 100で10%)
+;---------------------
+@EVENT_DAILY_TRAINING_TOGETHER_RATE()
+RETURN 30
+;---------------------
+;确率以外の发生判定
+;---------------------
+@EVENT_DAILY_TRAINING_TOGETHER_DECISION()
+SIF DAY < 5
+	RETURN 0
+;MASTERがペニスを持っている
+SIF !(HAS_PENIS(MASTER))
+	RETURN 0
+
+RETURN 1
+
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_TRAINING_TOGETHER_SETTARGET()
+
+FOR LOCAL, 0, CHARANUM
+	SIF !IS_FEMALE(LOCAL)
+		CONTINUE
+	SIF LOCAL == MASTER
+		CONTINUE
+	;自国所属かつ捕虏でない
+	IF CFLAG:LOCAL:所属 == CFLAG:MASTER:所属 && !CFLAG:LOCAL:捕虏先 && CFLAG:LOCAL:面识
+		DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+		DAILY_TARGET_NUM ++
+	ENDIF
+NEXT
+
+SIF DAILY_TARGET_NUM < 1
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;ジャンル
+;---------------------
+@EVENT_DAILY_TRAINING_TOGETHER_GENRE()
+RETURN デイリー_ジャンル_トレーナー
+
+;---------------------
+;本体
+;---------------------
+@EVENT_DAILY_TRAINING_TOGETHER
+#DIM 对象
+
+对象 = DAILY_TARGET:(RAND:DAILY_TARGET_NUM)
+
+IF RAND:2 == 0
+	PRINTFORMW 看到了正在训练的%ANAME(对象)%
+	PRINTFORML 怎么办？
+	CALL ASK_YN("一起训练", "离开")
+	IF RESULT == 1
+		PRINTFORMW 最好别去打扰、%ANAME(MASTER)%离开了
+	ELSE
+		PRINTFORMW 提议一起训练后她开心地接受了
+		PRINTFORML ・
+		PRINTFORML ・
+		PRINTFORMW ・
+		LOCAL = (ABL:MASTER:武斗 + ABL:MASTER:防卫) * (RAND:5 + 1) - (ABL:对象:武斗 + ABL:对象:防卫) * (RAND:4 + 1)
+		IF LOCAL >= 100
+			PRINTFORMW 训练进展非常顺利
+			PRINTFORML 作为答谢被邀请一起吃饭、高兴地同行了
+			PRINTFORMW 饭菜非常美味、两人聊得意兴盎然、午后也一起愉快地度过了
+			CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:100 + 60, 1)
+			CALL PRINT_ADD_EXP(对象, "防卫经验值",RAND:100 + 60, 1)
+			CALL TRAIN_AUTO_ABLUP(对象)
+			CFLAG:对象:好感度 += RAND:300 + 500
+		ELSEIF LOCAL >= 0
+			PRINTFORMW 完成了充实地训练
+			PRINTFORMW 一边用毛巾擦汗一边表示感谢的她的笑容非常耀眼
+			CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:50 + 30, 1)
+			CALL PRINT_ADD_EXP(对象, "防卫经验值",RAND:50 + 30, 1)
+			CALL TRAIN_AUTO_ABLUP(对象)
+			CFLAG:对象:好感度 += RAND:100 + 300
+		ELSE
+			PRINTFORMW 训练非常圆满的结束了
+			PRINTFORMW 和表达谢意的她分别了
+			CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND:30 + 10, 1)
+			CALL PRINT_ADD_EXP(对象, "防卫经验值",RAND:30 + 10, 1)
+			CALL TRAIN_AUTO_ABLUP(对象)
+			CFLAG:对象:好感度 += 100
+		ENDIF
+	ENDIF
+ELSE
+	PRINTFORMW 看到了正在学习的%ANAME(对象)%
+	PRINTFORML 怎么办？
+	CALL ASK_YN("一起学习", "离开")
+	IF RESULT == 1
+		PRINTFORMW 最好别去打扰、%ANAME(MASTER)%离开了
+	ELSE
+		PRINTFORMW 提议一起学习后她开心地接受了
+		PRINTFORML ・
+		PRINTFORML ・
+		PRINTFORMW ・
+		LOCAL = (ABL:MASTER:知略 + ABL:MASTER:政治) * (RAND:5 + 1) - (ABL:对象:知略 + ABL:对象:政治) * (RAND:4 + 1)
+		IF LOCAL >= 100
+			PRINTFORMW 学习进展非常顺利
+			PRINTFORML 作为答谢被邀请一起吃饭、高兴地同行了
+			PRINTFORMW 饭菜非常美味、两人聊得意兴盎然、午后也一起愉快地度过了
+			CALL PRINT_ADD_EXP(对象, "知略经验值",RAND:100 + 60, 1)
+			CALL PRINT_ADD_EXP(对象, "政治经验值",RAND:100 + 60, 1)
+			CALL TRAIN_AUTO_ABLUP(对象)
+			CFLAG:对象:好感度 += RAND:300 + 500
+		ELSEIF LOCAL >= 0
+			PRINTFORMW 完成了充实地学习
+			PRINTFORMW 说著一起学习很开心并表示感谢的她的笑容非常耀眼
+			CALL PRINT_ADD_EXP(对象, "知略经验值",RAND:50 + 30, 1)
+			CALL PRINT_ADD_EXP(对象, "政治经验值",RAND:50 + 30, 1)
+			CALL TRAIN_AUTO_ABLUP(对象)
+			CFLAG:对象:好感度 += RAND:100 + 300
+		ELSE
+			PRINTFORMW 学习非常圆满的结束了
+			PRINTFORMW 和表达谢意的她分别了
+			CALL PRINT_ADD_EXP(对象, "知略经验值",RAND:30 + 10, 1)
+			CALL PRINT_ADD_EXP(对象, "政治经验值",RAND:30 + 10, 1)
+			CALL TRAIN_AUTO_ABLUP(对象)
+			CFLAG:对象:好感度 += 100
+		ENDIF
+	ENDIF
+ENDIF
+
+RETURN 1

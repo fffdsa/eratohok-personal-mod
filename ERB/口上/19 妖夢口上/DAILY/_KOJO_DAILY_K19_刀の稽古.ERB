@@ -1,0 +1,383 @@
+﻿@KOJO_DAILY_K19_TRAINING_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K19_TRAINING_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K19_TRAINING_DECISION(对象)
+#DIM 对象
+
+;对象の武斗よりこちらの武斗の方が高いこと
+SIF ABL:MASTER:武斗 <= ABL:对象:武斗
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K19_TRAINING_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K19_TRAINING(对象)
+#DIM 对象
+
+IF GROUPMATCH(MASTER, NAME_TO_CHARA("幽幽子"), NAME_TO_CHARA("紫"))
+	LOCALS:0 = %ANAME(MASTER)%大人
+	;TranslatedMark %ANAME(MASTER)%样
+ELSE
+	LOCALS:0 = %ANAME(MASTER)%桑
+	;TranslatedMark %ANAME(MASTER)%さん
+ENDIF
+
+PRINTFORMW %ANAME(MASTER)%工作的时候、%ANAME(对象)%来访了
+;TranslatedMark %ANAME(MASTER)%が仕事をしていると、%ANAME(对象)%が访ねてきた
+SELECTCASE KDVAR:对象:妖梦_刀の稽古
+	CASE 0
+		;(画像パッチ)
+		CALL 画像表示(对象, 1, 1)
+		PRINTFORMW 「%LOCALS:0%、有空的话一起来剣术练习吧？」
+		;TranslatedMark 「%LOCALS:0%、お手すきなら刀の稽古をつけてくれませんか？」
+		PRINTFORMW 「和比自己强的人交手、能有助自己进步」
+		;TranslatedMark 「强い方に教えていただくのは、上达への何よりの近道ですので」
+		PRINTFORMW 妖梦像平时一样、面无表情
+		;TranslatedMark いつもながらの、きりりとした表情だ
+	CASE 1
+		;(画像パッチ)
+		CALL 画像表示(对象, 4, 2)
+		PRINTFORMW 「那个……要、再一起、『练习』吗……？」
+		;TranslatedMark 「あの……また、『稽古』を、つけてくれませんか……？」
+		PRINTFORMW 「和比自己强的人交手……那个、能有助自己进步……」
+		;TranslatedMark 「强い方に教えていただけるのが……その、上达への近道ですから……」
+		PRINTFORMW 妖梦双眼湿润、脸颊通红……
+		;TranslatedMark その瞳は润み、颊は红潮している……
+ENDSELECT
+PRINTFORML 那么、要怎么办……
+;TranslatedMark さて、どうしようか……
+PRINTL
+CALL ASK_YN("奉陪", "现在很忙")
+;TranslatedMark "付き合う", "今は忙しい"
+
+IF RESULT == 1
+	SELECTCASE KDVAR:对象:妖梦_刀の稽古
+		CASE 0
+			;(画像パッチ)
+			CALL 画像表示(对象, 1, 3)
+			PRINTFORMW 「唔……这样啊」
+			;TranslatedMark 「む……そうですか」
+			PRINTFORMW 「那么没有办法了……我自己一个练习吧」
+			;TranslatedMark 「それなら仕方ないですね……一人で素振りでもすることにします」
+			PRINTFORMW %ANAME(对象)%离开了……
+			;TranslatedMark %ANAME(对象)%は立ち去った……
+		CASE 1
+			;(画像パッチ)
+			CALL 画像表示(对象, 4, 3)
+			PRINTFORMW 「这……这样啊」
+			;TranslatedMark 「そ……そうですか」
+			PRINTFORMW 「……以后再请、好好痛爱我吧？」
+			;TranslatedMark 「……远くないうちに、また可爱がってくださいね？」
+			PRINTFORMW %ANAME(对象)%依依不舍地离开了……
+			;TranslatedMark %ANAME(对象)%は名残惜しそうにしながらも、立ち去った……
+	ENDSELECT
+	RETURN 1
+ENDIF
+PRINTFORMW %ANAME(对象)%实力变强的话、我军的战力也能得到强化
+;TranslatedMark %ANAME(对象)%が强くなれば、我が军の战力强化にも系がる
+PRINTFORMW 答应后、%ANAME(对象)%深深地低头
+;TranslatedMark 了承すると、%ANAME(对象)%は深々と头を下げた
+SELECTCASE KDVAR:对象:妖梦_刀の稽古
+	CASE 0
+		;(画像パッチ)
+		CALL 画像表示(对象, 1, 2)
+		PRINTFORMW 「非常感谢你、那么快点开始吧、拜托你了」
+		;TranslatedMark 「ありがとうございます、では早速、お愿いします」
+	CASE 1
+		;(画像パッチ)
+		CALL 画像表示(对象, 4, 4)
+		PRINTFORMW 「非常感谢你。那么……拜托你了」
+		;TranslatedMark 「ありがとうございます。では……お愿いします」
+		PRINTFORMW
+ENDSELECT
+PRINTFORMW %ANAME(MASTER)%带%ANAME(对象)%到空地、做了充足的练习……
+;TranslatedMark %ANAME(MASTER)%は%ANAME(对象)%を庭先に连れて行くと、たっぷりと稽古をつけた……
+CALL PRINT_ADD_EXP(对象, "武斗经验值",RAND(10, 30), 1)
+CALL TRAIN_AUTO_ABLUP(对象)
+PRINTFORML
+;(画像パッチ)
+;SHOW_IMAGE ai_k19_e1_1
+CALL SHOW_IMAGE("ai_k19_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 4, 4)
+PRINTFORMW 「呼、非常感谢你」
+;TranslatedMark 「ふう、ありがとうございました」
+PRINTFORMW 练习结束后、%ANAME(对象)%再次、深深地低下头……
+;TranslatedMark 稽古が终わると、%ANAME(对象)%は再び、深々と头を下げた……
+IF HAS_PENIS(MASTER)
+	PRINTFORMW ……充满汗水、肤色红润、除了给人精力充沛的印象意外、亦令人感到色气
+	;TranslatedMark ……汗の渗み、红潮した肌は、外见に相应なはつらつとした印象と同时に、危うげな色气を感じさせる
+	PRINTFORML 此时的%ANAME(MASTER)%有一个大胆的想法……
+	;TranslatedMark %ANAME(MASTER)%は、自分の喉が鸣るのを感じた……
+	PRINTFORML
+	CALL ASK_YN("对少女出手", "什么也不做")
+	;TranslatedMark "手を出す", "出さない"
+	IF RESULT == 1
+		SELECTCASE KDVAR:对象:妖梦_刀の稽古
+			CASE 0
+				PRINTFORMW 不不不、怎能对陪伴练习的对手出手呢……
+				;TranslatedMark いやいや、こんな娘相手に何をよこしまなことを考えているのだ……
+				PRINTFORMW 向疑惑的%ANAME(对象)%说什么事都没有后、%ANAME(MASTER)%离开了这个场所
+				;TranslatedMark 首をかしげる%ANAME(对象)%に何でもないと传え、%ANAME(MASTER)%はその场を离れた
+			CASE 1
+				PRINTFORMW 不、今天没有兴趣做这种事……
+				;TranslatedMark いや、今日は手を出す气にならない……
+				PRINTFORMW %ANAME(对象)%看起来有点不满
+				;TranslatedMark %ANAME(对象)%はどことなく不满そうな颜を浮かべていた
+		ENDSELECT
+		RETURN 1
+	ENDIF
+	SELECTCASE KDVAR:对象:妖梦_刀の稽古
+		CASE 0
+			;(画像パッチ)
+			CALL 画像表示(对象, 4, 5)
+			PRINTFORMW 「诶？　那、那个、等等？」
+			;TranslatedMark 「えっ？　あ、あの、ちょっと？」
+			PRINTFORMW 如此毫无防备的样子根本就在诱惑我吧、是%ANAME(对象)%的错哦……
+			;TranslatedMark そんな风に无防备にしている方が恶いのだ……
+			PRINTFORMW 拉着%ANAME(对象)%的手、强行带到自己的房间
+			;TranslatedMark %ANAME(对象)%の手を引き、强引に自室まで连れ込む
+			PRINTFORML 然后%ANAME(MASTER)%慢慢地采集这裸盛开的花朵……
+			;TranslatedMark そしてその绽びかけの花を、%ANAME(MASTER)%はじっくりといたぶり始めた……
+			PRINTFORML
+			;SHOW_IMAGE ai_k19_e1_2
+			CALL SHOW_IMAGE("ai_k19_e1_2", 3200, "left")
+			;SHOW_IMAGE_END
+			PRINTDATAW
+				DATALIST
+					DATAFORM 「啊……啊啊、哈……！」
+					;TranslatedMark 「あっ……あぁっ、はっ……！」
+					DATAFORM %ANAME(MASTER)%摇动着腰部、%ANAME(对象)%无法压抑地发出声音
+					;TranslatedMark %ANAME(MASTER)%が腰をゆるやかに动かすたび、%ANAME(对象)%は抑えきれない声をこぼしている
+					DATAFORM 「求、求求你、了、更多……！」
+					;TranslatedMark 「おっ、ねがい、です、もっとぉっ……！」
+					DATAFORM %ANAME(MASTER)%的技术令%ANAME(对象)%在短时间内屈服了……
+					;TranslatedMark その技术に%ANAME(对象)%が屈するまで、そう长くはかからなかった……
+				ENDLIST
+				DATALIST
+					DATAFORM 「唔呜……唔唔、唔呣……！」
+					;TranslatedMark 「んっく……んんぅ、んむ……！」
+					DATAFORM 堵住%ANAME(对象)%的双唇、摇动着腰部抽插着。%ANAME(对象)%想将%ANAME(对象)%推开、但身体却无法拒绝
+					;TranslatedMark 唇を夺い、执拗に责め立てる。%ANAME(对象)%はこちらを押し返すようにしつつも、本气で拒みはしない
+					DATAFORM %ANAME(对象)%在短时间内陷落、主动伸出舌头交缠在一起……
+					;TranslatedMark 自ら舌を络めてくるようになるまで、さほど时间はかからなかった……
+				ENDLIST
+				DATALIST
+					DATAFORM 「啾噜……唔、咻唔……唔嗯……」
+					;TranslatedMark 「んちゅっ……んふ、くぷっ……んんっ……」
+					DATAFORM 从%ANAME(对象)%的身体得到充分满足后、少女主动地将沾满\@ TALENT:对象:处女 ? 处女血和 # \@爱液的肉棒放进嘴里舔干浄
+					;TranslatedMark %ANAME(对象)%の身体をたっぷりと堪能した后、\@ TALENT:对象:处女 ? 破瓜血と # \@爱液にまみれた竿を、彼女自身にしゃぶらせる
+					DATAFORM 身体被刻下快感的%ANAME(对象)%、细心地奉仕肉棒、并用手指责弄被调教好的小穴……
+					;TranslatedMark それのもたらす快感を刻まれた%ANAME(对象)%は、拙いながらも丹念に奉仕しつつ、躾けられた自らの女穴を指先で弄くっていた……
+				ENDLIST
+				DATALIST
+					DATAFORM 「啊啊……！　不可以、这种事、啊、啊啊……！」
+					;TranslatedMark 「あぅァっ……！　驮目、そんなとこっ、あっ、ああっ……！」
+					DATAFORM 用口舔舐%ANAME(对象)%的阴部、滔滔不绝地溢出的令蜜穴响起了水声
+					;TranslatedMark %ANAME(对象)%の秘部に口をつけ、とめどなく溢れ出る爱の蜜を、音を立てて啜る
+					DATAFORM %ANAME(对象)%拒绝地想将%ANAME(MASTER)%的头推开、但却没有气力
+					;TranslatedMark %ANAME(对象)%は拒否するように%ANAME(MASTER)%の头を押し戻そうとするが、力が入っていない
+					DATAFORM %ANAME(对象)%被用口好好痛爱后、高潮了几次后、已经准备好的小穴学会了肉棒的味道……
+					;TranslatedMark たっぷりと口で爱してやり、何度も绝顶させた后、すっかり出来上がった女穴に竿の味を教えてやった……
+				ENDLIST
+				DATALIST
+					DATAFORM 「嗯嗯、好……卑鄙、这种……！」
+					;TranslatedMark 「うぅっ、卑怯っ……ですよ、こんなのぉっ……！」
+					DATAFORM %ANAME(MASTER)%拘束着%ANAME(对象)%的双手、然后慢慢地、温柔地、用手指在%ANAME(对象)%身体间来回爱抚
+					;TranslatedMark %ANAME(对象)%の两手を拘束した%ANAME(MASTER)%は、その身体をじっくりと、丹念に、指先で抚で回す
+					DATAFORM 态度刚强的%ANAME(对象)%脸色红润、不时发出忍耐的吐息
+					;TranslatedMark 气丈な言叶を吐いてこそいるが、%ANAME(对象)%の颜は红く、时折何かを堪えるような吐息をこぼしている
+					DATAFORM 这副态度随着%ANAME(MASTER)%精心爱抚、%ANAME(对象)%变得开始焦躁了……
+					;TranslatedMark いつまでその态度がもつかなと、%ANAME(MASTER)%はさらに入念に、%ANAME(对象)%を焦らしてやった……
+				ENDLIST
+				DATALIST
+					DATAFORM 「啊……哈啊、啊啊……啊啊啊……！」
+					;TranslatedMark 「あっ……はぁっ、あぁっ……あぁんっ……！」
+					DATAFORM 被肉棒贯穿小穴了的%ANAME(对象)%一开始感到非常厌恶、经过两三次高潮后、没有再说出不满的话语了
+					;TranslatedMark 贯かれた当初は嫌がっていた%ANAME(对象)%も、二三度绝顶させてやると、泣き言を言わなくなった
+					DATAFORM 而且、还主动摇动着腰追求快感
+					;TranslatedMark それどころか、快乐を求めるように、自ら腰をくねらせている
+					DATAFORM 为了奨励这个献身的态度，%ANAME(MASTER)%由下向上猛烈突刺、令%ANAME(对象)%格外大声地淫叫……
+					;TranslatedMark 献身的な态度への褒美として下から突き上げてやると、%ANAME(对象)%は一际大きな声をあげた……
+				ENDLIST
+				DATALIST
+					DATAFORM 「不要……至少、那个、先洗个澡……嗯！」
+					;TranslatedMark 「やめっ……せめて、その、汤浴みをっ……んっ！」
+					DATAFORM %ANAME(MASTER)%用舌头将%ANAME(对象)%的腋下、腹部、脖子、股间的汗水舔干浄、少女的体香和汗水微微的香气令%ANAME(MASTER)%感到满足
+					;TranslatedMark %ANAME(对象)%の腋、腹に、うなじに、股座に舌を这わせ、少女の香りとほのかな汗の香りを堪能する
+					DATAFORM 感到强烈羞耻感的%ANAME(对象)%变得脸红耳赤
+					;TranslatedMark 强い羞耻を感じているのか、%ANAME(对象)%は颜を真っ赤にしている
+					DATAFORM 「哈啊……嗯、啊啊……！」
+					;TranslatedMark 「ぁっ……んっ、あぅあっ……！」
+					DATAFORM 羞耻感慢慢演变成快感、令%ANAME(对象)%的秘穴变得充分湿润、%ANAME(MASTER)%将少女的蜜穴贯穿了……
+					;TranslatedMark 羞耻が快乐へと变わり、%ANAME(对象)%の秘裂がたっぷりと濡れそぼったころ、%ANAME(MASTER)%は彼女を贯いてやった……
+				ENDLIST
+			ENDDATA
+			PRINTFORML
+			;(画像パッチ)
+			;SHOW_IMAGE ai_k19_e1_3
+			CALL SHOW_IMAGE("ai_k19_e1_3", 3200, "left")
+			;SHOW_IMAGE_END
+			CALL 画像表示(对象, 3, 4)
+			PRINTFORMW 「哈ー……哈……哈……」
+			;TranslatedMark 「はぁーっ……はぁ……っ、はぁ……」
+			PRINTFORMW 大概是用尽体力了吧、完事后、%ANAME(对象)%筋疲力尽地倒下了
+			;TranslatedMark 体力を使い果たしたのだろう、ことが终わった后、%ANAME(对象)%はぐったりと倒れ込むばかりだった
+			PRINTFORMW 那身体泛起红潮、沾满了汗水、\@ TALENT:对象:处女 ? 处女的血和白浊液体混在一起 # 白浊液体 \@从秘部流出
+			;TranslatedMark その身体は红潮し、汗をうかばせ、秘部からは\@ TALENT:对象:处女 ? 赤と白の混ざったものが # 白いものが \@こぼれ落ちている
+			PRINTFORMW 「非常……感谢你……♥」
+			;TranslatedMark 「ありがとう……ございました……♥」
+			PRINTFORMW 之后用湿毛巾帮%ANAME(对象)%擦着身体时、%ANAME(对象)%自言自语地嘟囔着
+			;TranslatedMark 汤に濡らした手ぬぐいで身体を拭いてやると、%ANAME(对象)%はうわごとのようにそう呟いた
+			PRINTFORMW 在经过调教后、%ANAME(对象)%变得从顺了……
+			;TranslatedMark 躾けてやった甲斐あって、すっかり从顺になったようだ……
+			TALENT:对象:自制心 = 0
+			TALENT:对象:贞操观念 = 0
+		CASE 1
+			;(画像パッチ)
+			CALL 画像表示(对象, 4, 2)
+			PRINTFORMW 「啊……那个、今天也拜托你了……」
+			;TranslatedMark 「あっ……その、今日もよろしくお愿いします……」
+			PRINTFORMW 「请好好痛爱%ANAME(对象)%吧……♥」
+			;TranslatedMark 「%ANAME(对象)%を、可爱がってください……♥」
+			PRINTFORMW 牵着%ANAME(对象)%的手。少女没有做任何抵抗
+			;TranslatedMark %ANAME(对象)%の手を引く。彼女は特に抵抗もしなかった
+			PRINTFORMW 带到自己的房间后、%ANAME(MASTER)%开始仔细抚摸少女的身体……
+			;TranslatedMark 他人に见つからないよう自室に连れ込み、%ANAME(MASTER)%は彼女をじっくりといたぶり始めた……
+			PRINTFORML
+			;SHOW_IMAGE ai_k19_e1_2
+			CALL SHOW_IMAGE("ai_k19_e1_2", 3200, "left")
+			;SHOW_IMAGE_END
+			PRINTDATAW
+				DATALIST
+					DATAFORM 「啊……♥　啊、哈啊、啊啊啊ー……♥」
+					;TranslatedMark 「あんっ……♥　あっ、はぁッ、あぁあっー……♥」
+					DATAFORM %ANAME(MASTER)%慢慢摇动着腰、%ANAME(对象)%发出了甜美的声音
+					;TranslatedMark %ANAME(MASTER)%が腰をゆるやかに动かすたび、%ANAME(对象)%は甘やかな声をもらしている
+					DATAFORM 「啊、哈、嗯、啊啊♥　啊啊啊嗯♥」
+					;TranslatedMark 「あっ、はぁ、っ、あぁッ♥　あぁぁんっ♥」
+					DATAFORM 外表看起来清纯的少女现在却高声淫叫、扭动着身体交合……
+					;TranslatedMark 楚々とした外见に似合わぬ淫らな声をあげる彼女の腰は、こちらに合わせるようにくねっていた……
+				ENDLIST
+				DATALIST
+					DATAFORM 「咻唔……♥　嗯啾……嗯……♥」
+					;TranslatedMark 「んふっ……♥　んむぅ……んーっ……♥」
+					DATAFORM 堵住%ANAME(对象)%的双唇、%ANAME(对象)%亦作出回应、舌头交缠在一起
+					;TranslatedMark 唇を夺ってやると、%ANAME(对象)%も应えるように舌を络めてくる
+					DATAFORM 在房间内响起了互相交换唾液的声音以及低沈的呼吸声……
+					;TranslatedMark 室内に、唾液の混ざり合うねっとりとした音とくぐもった声とが响き续けた……
+				ENDLIST
+				DATALIST
+					DATAFORM 「咻噜……咕姆、嘞噜、嘞嗯……嗯♥」
+					;TranslatedMark 「んむぅ……くぷっ、ぇる、んむふ……っ、ん♥」
+					DATAFORM 「ろうれふふぁ、ひょうふに、れきてまふふぁ……？」
+					DATAFORM %ANAME(对象)%用嘴为教给身体快乐的肉棒进行清洁
+					;TranslatedMark %ANAME(对象)%は、自分に身体に快乐を教えてくれたモノを、唇で丹念に清めている
+					DATAFORM %ANAME(对象)%用%ANAME(MASTER)%所教授的技术为%ANAME(MASTER)%带来了强烈快感……
+					;TranslatedMark %ANAME(MASTER)%が仕込んだその技术は、%ANAME(MASTER)%自身をしっかりと悦ばせた……
+				ENDLIST
+				DATALIST
+					DATAFORM 「啊哈……♥　啊♥　啊、啊、啊啊……♥」
+					;TranslatedMark 「あはっ……♥　あぁ♥　あっ、あっ、あぁ……っ♥」
+					DATAFORM 「更多、再吸更多%ANAME(对象)%的汁……啊哈♥」
+					;TranslatedMark 「もっと、もっと%ANAME(对象)%のお汁、啜って……あはぁっ♥」
+					DATAFORM 用口舔舐%ANAME(对象)%的阴部、滔滔不绝地溢出的令蜜穴响起了水声
+					;TranslatedMark %ANAME(对象)%の秘部に口をつけ、とめどなく溢れ出る爱の蜜を、音を立てて啜る
+					DATAFORM %ANAME(对象)%为了得到更多快感将%ANAME(MASTER)%的头用手按住
+					;TranslatedMark %ANAME(对象)%はこちらの头を押さえつけるように、さらなる快乐をねだってくる
+					DATAFORM 在用口痛爱、经过几次高潮后、完全准备好的小穴、记住了%ANAME(MASTER)%肉棒的形状……
+					;TranslatedMark たっぷりと口で爱し、何度も绝顶させた后、すっかり出来上がった女穴に、%ANAME(MASTER)%の形を觉え込ませてやった……
+				ENDLIST
+				DATALIST
+					DATAFORM 「真是的……就算没有这种东西、都不会抵抗……啊哈啊♥」
+					;TranslatedMark 「もうっ……こんなの无くても、抵抗なんて……あはぁっ♥」
+					DATAFORM %ANAME(MASTER)%拘束着%ANAME(对象)%的双手、然后慢慢地、温柔地、用手指在%ANAME(对象)%身体间来回爱抚
+					;TranslatedMark %ANAME(对象)%の两手を拘束した%ANAME(MASTER)%は、その身体をじっくりと、丹念に、指先で抚で回す
+					DATAFORM 被绑着也不是不可以、%ANAME(对象)%的瞳孔中浮现出心形
+					;TranslatedMark 缚られることも满更ではないらしく、%ANAME(对象)%は瞳にハートマークを浮かべている
+					DATAFORM %ANAME(MASTER)%精心爱抚着、令%ANAME(对象)%变得焦躁了……
+					;TranslatedMark そんなに气に入ったならと、%ANAME(MASTER)%はさらに入念に、%ANAME(对象)%を焦らしてやった……
+				ENDLIST
+				DATALIST
+					DATAFORM 「啊、啊♥　好舒服、舒服、好舒服啊♥」
+					;TranslatedMark 「あっ、あっ♥　气持ちいいっ、きもちいっ、きもちいいっ♥」
+					DATAFORM 有着淫乱素质的%ANAME(对象)%完全沈醉于性交的快感中
+					;TranslatedMark 淫乱の素质が元からあったのだろう、%ANAME(对象)%は性交の快感にすっかりハマったらしい
+					DATAFORM 主动骑在%ANAME(MASTER)%身上、为寻求更高的快乐自己动起腰来
+					;TranslatedMark 自ら%ANAME(MASTER)%の上に跨がり、快乐を求めるように、自ら腰をくねらせている
+					DATAFORM 「啊哈、啊♥　来了、舒服的要来了♥　啊 啊 啊、啊啊啊啊ー♥」
+					;TranslatedMark 「あはっ、あ♥　きた、きもちいいのきたっ♥　あっあっあっ、あぁぁあーっ♥」
+					DATAFORM %ANAME(MASTER)%由下向上猛烈突刺、令%ANAME(对象)%格外大声地淫叫……
+					;TranslatedMark それならばと下から突き上げてやると、%ANAME(对象)%は一际大きな声をあげた……
+				ENDLIST
+				DATALIST
+					DATAFORM 「不……♥　请先去洗个澡吧……唔♥　……嗯♥」
+					;TranslatedMark 「やんっ……♥　汤浴みくらいさせてくださいよぅ……っ♥　……んっ♥」
+					DATAFORM %ANAME(MASTER)%用舌头将%ANAME(对象)%的腋下、腹部、脖子、股间的汗水舔干浄、少女的体香和汗水微微的香气令%ANAME(MASTER)%感到满足
+					;TranslatedMark %ANAME(对象)%の腋、腹に、うなじに、股座に舌を这わせ、少女の香りとほのかな汗の香りを堪能する
+					DATAFORM %ANAME(对象)%感到羞耻的同时、亦感觉也不坏、完全没有感到厌恶
+					;TranslatedMark 羞耻を觉えるかたわら、まんざらでもないのか、%ANAME(对象)%は本气で嫌がりはしていないようだった
+					DATAFORM 「这样的话、我也要、反击了……、啾噜、咕呜……♥」
+					;TranslatedMark 「それなら、私だって、お返ししちゃいますから……、っんぷ、くぷ……♥」
+					DATAFORM %ANAME(对象)%开始反击、将热腾腾充满汗水的肉棒含到口中
+					;TranslatedMark お返しとして、汗で蒸れた肉棒を、%ANAME(对象)%は自らしゃぶり始める
+					DATAFORM 二人就这样、互相品尝对方的气味和味道……
+					;TranslatedMark 二人はそのまま、互いの味を、匂いを、たっぷりと乐しみあった……
+				ENDLIST
+			ENDDATA
+			PRINTFORML
+			PRINTFORMW 「唔咻……呜噜……唔唔……♥」
+			;TranslatedMark 「んふっ……くぷっ……んんぅっ……♥」
+			PRINTFORMW 完事后、%ANAME(对象)%将%ANAME(MASTER)%的肉棒细心舔舐
+			;TranslatedMark ことが终わったのちも、%ANAME(对象)%は%ANAME(MASTER)%のモノを丁宁にしゃぶり、放そうとはしなかった
+			PRINTFORMW %ANAME(MASTER)%受到精心的奉仕に、原本萎缩的肉棒回复原本的坚挺状态
+			;TranslatedMark %ANAME(MASTER)%自身が仕込んだ献身的な奉仕に、萎えていたモノはすぐに元の姿を取り戻す
+			;(画像パッチ)
+			;SHOW_IMAGE ai_k19_e1_4
+			CALL SHOW_IMAGE("ai_k19_e1_4", 3200, "left")
+			;SHOW_IMAGE_END
+			CALL 画像表示(对象, 2, 2)
+			PRINTFORMW 「噜……♥　哼哼、又变大了、请再好好地痛爱我吧♥」
+			;TranslatedMark 「ぷぁ……♥　ふふ、また大きくなりましたね、もっと可爱がって、いただけますよね♥」
+			PRINTFORMW 平时如此认真的%ANAME(对象)%、在另一方面却意外地奔放吗……
+			;TranslatedMark 真面目な娘ほど、タガが外れたときは奔放になるという……
+			PRINTFORMW 苦笑一下后、%ANAME(MASTER)%再次将少女推倒了……
+			;TranslatedMark %ANAME(对象)%はその典型だなと苦笑しつつ、%ANAME(MASTER)%は彼女を再び押し倒した……
+	ENDSELECT
+	CFLAG:对象:从属度 += 200
+	CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, 欲望, 奉仕, 性交, 性技, 精爱, 苦痛快乐, 被虐, 口淫, Ｖ性交", "接吻丧失, 处女丧失, 膣内射精, 口内射精", GET_ID(MASTER), @"%ANAME(MASTER)%の\@ RAND:2 ? 肉棒 # 唇\@", ANAME(MASTER), "", "调教")
+	SIF !RAND:5
+		TALENT:对象:解放 = 1
+	SIF !RAND:4
+		TALENT:对象:チョロイン = 1
+	KDVAR:对象:妖梦_刀の稽古 = 1
+ENDIF
+
+RETURN 1

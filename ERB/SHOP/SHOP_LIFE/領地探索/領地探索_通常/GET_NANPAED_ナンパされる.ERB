@@ -1,0 +1,63 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_GET_NANPAED_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_GET_NANPAED_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_GET_NANPAED(对象)
+#DIM 对象
+
+PRINTFORMW 在街道散步时、被人喊住了
+IF IS_MALE(对象) || (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORML 是符合%ANAME(对象)%爱好的女性
+ELSE
+	PRINTFORML 是拥有出色体格的男性
+ENDIF
+PRINTFORMW \@ (IS_MALE(对象) || (CONFIG:202 == 1 && TALENT:对象:0 == 1)) ? 妖艳地扭动身体 # 毫不拘束地搂住了%ANAME(对象)%的肩膀 \@、邀请著%ANAME(对象)%
+PRINTFORMW 怎么办？
+
+PRINTL
+CALL ASK_YN("接受邀请", "拒绝邀请")
+IF RESULT == 1
+	PRINTFORML 很不巧没有那种心情
+	PRINTFORMW 甩掉了纠缠的对方返回了据点
+ELSE
+	PRINTFORMW %ANAME(对象)%接受了对方的要求、挽着对方的胳膊走进了附近的旅馆
+	PRINTFORML 
+	IF IS_MALE(对象)
+		PRINTFORMW 和对方身体间的相性非常好、互相都高潮了好几次、一整晚都在享受性爱
+		CALL FUCK(对象, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "偶遇的女性的嘴唇", "", "偶遇的女性的膣穴", "和奸")
+		
+	ELSEIF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+		PRINTFORML 女性的娇喘声和淫靡的水声整夜回荡在房间中
+		PRINTFORML 整夜都没有分开过的二人持续摩擦着身体，把彼此的爱液涂满了对方身体的每一个角落
+		PRINTFORML 两人的阴唇由于过度的摩擦而变得红肿，手指也因为长时间泡在对方的下体中而发白发胀，酸痛得几乎失去了活动能力
+		PRINTFORML 理性早已被抛出了意识，二人的大脑中只剩下了野兽般渴求快感的欲望
+		PRINTFORML 以69式相互重叠的两人，此刻唯一能做的只是疯狂舔舐面前的小穴，在扑面而来的淫水中满足自己干渴的喉咙
+		PRINTFORMW 太阳早已高高挂在了天空，但二人野蛮地高潮却一刻钟都没有停过……
+		CALL FUCK(对象, "欲望, 性交, 奉仕, 性技, Ｖ, Ｍ, Ｃ, Ｂ, 接吻, 口淫, 百合", "接吻丧失", 0, @"偶遇的女性的\@RAND:2 ? 秘贝 # 嘴唇\@", "", "", "和奸")
+		PRINTFORML
+		PRINTFORMW 二人交换了联系方式，用下面的嘴深深接吻后互相告别
+	ELSE
+		PRINTFORML 房间中回响着肉体的碰撞声和%ANAME(对象)%的娇喘声
+		PRINTFORML 从互相紧抱不停做爱的两个人的结合处、溢出了大量的精液和爱液
+		PRINTFORML %ANAME(对象)%和他的相性非常好、进入旅馆之后完全没有休息过、一直如同野兽般持续的交尾著
+		PRINTFORMW 结果直到天亮两人还连接再一次反复地高潮了一次又一次
+		CALL FUCK(对象, "欲望, 性交, 奉仕, 性技, Ｖ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("偶遇的男人"), @"偶遇的男人的\@RAND:2 ? 肉棒 # 嘴唇\@", "偶遇的男人", "", "和奸")
+	ENDIF
+	PRINTFORML 
+	PRINTFORMW 和对方交换了联系方式、在分别的时候用深深的吻代替了道别
+ENDIF
+RETURN 1

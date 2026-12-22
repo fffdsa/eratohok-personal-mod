@@ -1,0 +1,87 @@
+﻿;================================================
+;防御线（TECHNOLOGY_BATTLE_PASSIVE = 1）
+;
+;每档一个函数：名字、描述、效果全部定义在函数里。
+;等级 1..N 的累加由本文件的 @合并科技_1 负责。
+;科技系统只查等级、调合并函数、收效果（EFFECT_CORE.ERB）。
+;
+;效果函数（全局通用，决议/事件里也能直接调）：
+;  CALL 效果加算(势力, 效果, 10)      固定值 +10
+;  CALL 效果乘算(势力, 效果, 10000)   百分比 +100%（10000 = +1.0）
+;================================================
+
+;防御线 lv7(效果待实装)
+;防御线效果:火力lv1/3/5/7各+10%、防卫倍率lv2/4/6(+0.05/0.1/0.1)、
+;守城防御lv2/4/6各+2%、防御类建筑消耗lv2/4/6各-10%(档值见desc)、lv3/4疲劳效果保留、建筑解锁lv2/3/4/6/7
+;研究期:防御lv1 独立基础4期
+
+@科技_1_1(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BATTLE_PASSIVE:1 '= "弹幕塔"
+	TECHNOLOGY_DESC:TECHNOLOGY_BATTLE_PASSIVE:1 '= "研究期4回合(研究建筑仍可减免);都市的火力支援威力+10\%"
+	TECHNOLOGY_FLAVOR:TECHNOLOGY_BATTLE_PASSIVE:1 '= "火力堪比活了两万年的玄爷"
+	CALL 效果乘算(势力, 效果_城市火力支援, 1000)
+	RETURN
+
+@科技_1_2(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BATTLE_PASSIVE:2 '= "逆茂木"
+	TECHNOLOGY_DESC:TECHNOLOGY_BATTLE_PASSIVE:2 '= "防卫倍率+0.05;守城战斗时防御(驻扎士官)+2\%;防御类建筑修建消耗-10\%;解锁《守卫炮台》建造"
+	CALL 效果加算(势力, 效果_城市防卫倍率, 5)
+	CALL 效果乘算(势力, 效果_守城防御, 200)
+	CALL 效果乘算(势力, 效果_防御建筑费, -1000)
+	RETURN
+
+@科技_1_3(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BATTLE_PASSIVE:3 '= "攻击补给"
+	TECHNOLOGY_DESC:TECHNOLOGY_BATTLE_PASSIVE:3 '= "防卫时、额外增加敌人的疲劳度;都市的火力支援威力增强为+20\%;解锁《大本营》建造"
+	CALL 效果乘算(势力, 效果_城市火力支援, 1000)
+	RETURN
+
+@科技_1_4(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BATTLE_PASSIVE:4 '= "整理补给"
+	TECHNOLOGY_DESC:TECHNOLOGY_BATTLE_PASSIVE:4 '= "攻击时、缓解疲劳度的增加;防卫倍率增强为+0.15;守城防御增强为+4\%;防御类建筑消耗增强为-20\%;解锁《博丽结界》建造"
+	CALL 效果加算(势力, 效果_城市防卫倍率, 10)
+	CALL 效果乘算(势力, 效果_守城防御, 200)
+	CALL 效果乘算(势力, 效果_防御建筑费, -1000)
+	RETURN
+
+@科技_1_5(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BATTLE_PASSIVE:5 '= "弹幕铳眼"
+	TECHNOLOGY_DESC:TECHNOLOGY_BATTLE_PASSIVE:5 '= "都市的火力支援威力增强为+30\%"
+	CALL 效果乘算(势力, 效果_城市火力支援, 1000)
+	RETURN
+
+@科技_1_6(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BATTLE_PASSIVE:6 '= "棱堡城郭"
+	TECHNOLOGY_DESC:TECHNOLOGY_BATTLE_PASSIVE:6 '= "防卫倍率增强为+0.25;守城防御增强为+6\%;防御类建筑消耗增强为-30\%;解锁《长程火炮阵地》建造"
+	CALL 效果加算(势力, 效果_城市防卫倍率, 10)
+	CALL 效果乘算(势力, 效果_守城防御, 200)
+	CALL 效果乘算(势力, 效果_防御建筑费, -1000)
+	RETURN
+
+@科技_1_7(势力)
+#DIM 势力
+	TECHNOLOGY_NAME:TECHNOLOGY_BATTLE_PASSIVE:7 '= "常备军体系"
+	TECHNOLOGY_DESC:TECHNOLOGY_BATTLE_PASSIVE:7 '= "都市的火力支援威力增强为+40\%;解锁《要石》《核熔炉心》建造"
+	CALL 效果乘算(势力, 效果_城市火力支援, 1000)
+	RETURN
+
+;------------------------------------------------
+;整线合并：等级>0 时，把 @科技_1_1 .. @科技_1_等级 依次触发
+;------------------------------------------------
+@合并科技_1(势力, 等级)
+#DIM 势力
+#DIM 等级
+#DIM 档
+
+	档 = 1
+	WHILE 档 <= 等级
+		TRYCALLFORM 科技_1_{档}(势力)
+		档 += 1
+	WEND
+	RETURN

@@ -1,0 +1,505 @@
+﻿;エンディングに关する处理
+
+;-------------------------------------------------
+;エンディングのチェック
+;-------------------------------------------------
+@ENDING_CHECK
+;天下を统一した国家の番号
+#DIM 统治势力
+#DIM 统治君主
+#DIM 分割统治フラグ
+
+SIF FLAG:クリアフラグ
+	RETURN
+
+;主人公が死亡した场合
+IF FLAG:强制エンドフラグ || FLAG:战死エンドフラグ
+	CALL DEAD_END
+	RETURN
+ENDIF
+
+;天下を统一した国家の番号を取得
+统治势力 = GET_UNIFY_COUNTRY()
+
+;外交上限用计数器
+CALL TMP_REFRESH_TREATY_COUNT
+
+;分割统治エンド
+IF !IS_COUNTRY(统治势力) && CFLAG:MASTER:所属 >= 1 && IS_NOENEMY(CFLAG:MASTER:所属)
+	统治势力 = CFLAG:MASTER:所属
+	分割统治フラグ = 1
+ENDIF
+
+SIF !IS_COUNTRY(统治势力)
+	RETURN
+
+;无所属の都市の统合
+CALL UNIFY_FREE_CITY(统治势力)
+
+统治君主 = GET_COUNTRY_BOSS(统治势力)
+
+PRINTL 
+CALL COLOR_PRINTW(@"%ANAME(统治君主)%统一了天下！", カラー_注意)
+PRINTL 
+CUSTOMDRAWLINE *-
+WAIT
+
+IF IS_SP_COUNTRY(统治势力)
+	TRYCCALLFORM %SP_COUNTRY_NAME_ENG:SP_COUNTRY_TO_CONST(统治势力)%_ENDING
+	CATCH
+		CALL ENDING_TEXT(统治势力)
+	ENDCATCH
+ELSE
+	CALL ENDING_TEXT(统治势力, 分割统治フラグ)
+ENDIF
+
+PRINTL
+ALIGNMENT CENTER
+PRINTL ――――― 继续 ―――――
+ALIGNMENT LEFT
+PRINTL 
+WAIT
+FOR LOCAL:0, 0, 20
+	PRINTL 
+NEXT
+
+;野盗を削除
+SIF GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_野盗)) != -1 && 统治势力 != GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_野盗))
+	CALL COUNTRY_DESTROY(GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_野盗)), 0)
+
+;部队を解散
+FOR LOCAL:0, 1, MAX_COUNTRY
+	IF IS_COUNTRY(LOCAL:0)
+		;部队を解散
+		CALL CLEAR_ALL_UNIT(LOCAL:0)
+	ENDIF
+NEXT
+;守将を解除
+VARSET CITY_COMMANDER, 0
+
+;残党の一斉検挙
+CALL CAPTURE_WANDERER(统治势力)
+
+;クリアフラグを立てる
+FLAG:クリアフラグ = 1
+
+FOR LOCAL:0, 0, 10
+	PRINTL
+NEXT
+
+SETCOLOR カラー_注意
+PRINTFORMW 利用现在的数据、作成「周回用存档」
+PRINTFORMW 读取周回用存档后、可以引继现在的武将和道具开始新的剧本
+PRINTFORMW 只有现在可以作成周回用存档（通关后的娱乐模式中无法进行作成)
+RESETCOLOR
+
+FLAG:クリア直后フラグ = 1
+
+CALL SAVE_GAME
+
+FLAG:クリア直后フラグ = 0
+
+RETURN 0
+
+;-------------------------------------------------
+;死んだ场合
+;-------------------------------------------------
+@DEAD_END
+CALL SINGLE_DRAWLINE
+
+;处刑
+IF FLAG:强制エンドフラグ
+	PRINTFORMW 被下令处刑的%ANAME(MASTER)%脖子上、一把冰冷的铁刀砍了下来…
+;战死
+ELSEIF FLAG:战死エンドフラグ
+	PRINTFORMW 战斗中受到了致命伤的%ANAME(MASTER)%、伤口喷出了大量血液倒在了地上
+	PRINTFORMW 在马的嘶吼和刀互相接触的金属音、参杂着悲鸣和狂喜的欢呼声中、%ANAME(MASTER)%渐渐失去了意识…
+ENDIF
+
+PRINTL 
+PRINTW ………………
+PRINTW …………
+PRINTW ……
+PRINTL 
+
+;好感度が最も高いキャラとその好感度を求める
+LOCAL:1 = 0
+LOCAL:2 = -1
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):2 > LOCAL:1 && LOCAL:0 != MASTER && GROUPMATCH(CFLAG:(LOCAL:0):特殊状态, 0, 1) && !IS_ANIMAL(LOCAL)
+		LOCAL:1 = CFLAG:(LOCAL:0):2
+		LOCAL:2 = LOCAL:0
+	ENDIF
+NEXT
+
+;好感度5000以上のキャラがいる场合
+IF LOCAL:1 >= 5000
+	;口上の专用エンディングがあれば呼び出す
+	RESULT = 0
+	CALL KOJO_DEAD_ENDING(LOCAL:2)
+	IF !RESULT
+		PRINTFORMW 就这样、%ANAME(MASTER)%的历史落下了帷幕…
+		PRINTFORMW                             - 终 -
+		WAIT
+	ENDIF
+;好感度5000以上のキャラがいない场合
+ELSE
+	PRINTFORMW 就这样、%ANAME(MASTER)%的历史落下了帷幕…
+	PRINTFORMW                             - 终 -
+	WAIT
+ENDIF
+
+FOR LOCAL:0, 0, 10
+	PRINTL 
+NEXT
+;强制エンドフラグをたてる。TURNEND末にてBEGIN TITLEされる（そうしないとBEGIN SHOPに上书きされる）
+FLAG:强制エンドフラグ = 1
+
+
+
+;-------------------------------------------------
+;エンディング用テキスト
+;-------------------------------------------------
+@ENDING_TEXT(统治国, 分割统治フラグ)
+#DIM 统治国
+#DIM 君主
+#DIM 分割统治フラグ
+君主 = GET_COUNTRY_BOSS(统治国)
+PRINTFORML 像要毁去幻想乡一样蔓延开来的战乱之炎、
+IF 分割统治フラグ
+	PRINTFORMW 被一位英雄亲手熄灭了。
+ELSE
+	PRINTFORMW 被一位英雄亲手平定了
+ENDIF
+PRINTFORMW 那位英雄的名字是%NAME_FORMAL(君主)%。
+PRINTFORMW %PRONOUN(君主)%的伟业、之后会长时间的在后世之中流传吧。
+PRINTFORMW 在被安定的天下、幻想乡迎来了短暂的和平的时代……
+
+SIF 统治国 != CFLAG:MASTER:所属
+	RETURN
+
+;主人公の所属する国家が统一した场合
+
+;好感度が最も高いキャラとその好感度を求める
+LOCAL:1 = 0
+LOCAL:2 = -1
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):2 > LOCAL:1 && LOCAL:0 != MASTER && CFLAG:(LOCAL:0):特殊状态 == 0 && CFLAG:(LOCAL:0):所属 == CFLAG:MASTER:所属 && !IS_ANIMAL(LOCAL)
+		LOCAL:1 = CFLAG:(LOCAL:0):2
+		LOCAL:2 = LOCAL:0
+	ENDIF
+NEXT
+
+;好感度5000以上のキャラがいる场合
+IF LOCAL:1 >= 5000
+	;口上の专用エンディングがあれば呼び出す
+	RESULT = 0
+	CALL KOJO_SINGLE_ENDING(LOCAL:2)
+	IF !RESULT
+		PRINTFORMW 悄悄逃出祝贺宴会的%ANAME(MASTER)%和%ANAME(LOCAL:2)%、一起仰望着星空。
+		PRINTFORMW 到这为止、两人一起跨越了各种苦难、现在回想起来仿佛只经过了一瞬间。
+		PRINTFORMW 一个时代、一个物语、现在、宣告了结束。
+		PRINTFORMW 不经意间、%ANAME(LOCAL:2)%把%ANAME(MASTER)%的手、紧紧的、握住了。
+		PRINTFORMW %ANAME(MASTER)%回握着那只手。
+		PRINTFORMW 绝对不会放开、绝对不会放开……
+		IF TALENT:MASTER:3 || TALENT:(LOCAL:2):3
+			PRINTFORMW 在优雅的月光的照耀下――
+			PRINTFORMW 两人互相感受着彼此的存在。
+		ELSE
+			PRINTFORMW 两人、互相感受着彼此的存在、抱在了一起――
+			PRINTFORMW 双唇紧紧的贴在一起。
+			;キスの共通处理
+			CALL KISS_COMMON(MASTER, @"%ANAME(LOCAL:2)%的嘴唇", "和奸")
+			CALL KISS_COMMON(LOCAL:2, @"%ANAME(MASTER)%的嘴唇", "和奸")
+			EXP:MASTER:接吻经验 += 1
+			EXP:(LOCAL:2):接吻经验 += 1
+		ENDIF
+	ENDIF
+;好感度5000以上のキャラがいない场合
+ELSE
+	PRINTFORMW 从祝贺宴会中悄悄逃出的%ANAME(MASTER)%、一个人仰望着天空。
+	PRINTFORMW 安定了天下、肯定是值得高兴的事吧。
+	PRINTFORMW 但是、在战乱中没有找到归宿的%ANAME(MASTER)%、感觉到心中有一处空荡荡的。
+	PRINTFORMW 今后在平稳的世界中、还有自己的容身之处么……？
+	PRINTL 
+	;好感度50以上のキャラがいる场合
+	IF LOCAL:1 >= 50
+		PRINTFORMW 响起了谁在呼唤着%ANAME(MASTER)%的声音。
+		PRINTFORMW 看来是%ANAME(LOCAL:2)%在寻找着%ANAME(MASTER)%。
+		PRINTFORMW 新的归宿……那种东西以后再找也行吧。
+		PRINTFORMW 战争结束后。有的是时间。
+		PRINTFORMW %ANAME(MASTER)%回应了%ANAME(LOCAL:2)%、抱着不醉不归的觉悟返回了宴席。
+	ELSE
+		PRINTFORMW 宴会还在继续着。
+		PRINTFORMW ……在这种可喜的日子、还是不要考虑这种压抑的事情了。
+		PRINTFORMW %ANAME(MASTER)%带着不醉不归的觉悟、返回了宴席。
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;天下を统一した势力があればその势力番号を返す关数
+;-------------------------------------------------
+@GET_UNIFY_COUNTRY(ARG:0)
+#FUNCTION
+LOCAL:2 = 0
+FOR LOCAL:0, 0, MAX_CITY
+	IF CITY_TYPE:(LOCAL:0) == 0 && GET_CITYNAME(LOCAL:0) != "无名"
+		IF CITY_OWNER:(LOCAL:0) != 0
+			IF LOCAL:2 == 0
+				LOCAL:2 = CITY_OWNER:(LOCAL:0)
+			ELSEIF CITY_OWNER:(LOCAL:0) != LOCAL:2
+				RETURNF 0
+			ENDIF
+		ENDIF
+	ENDIF
+NEXT
+RETURNF LOCAL:2
+
+;-------------------------------------------------
+;ARG:0势力が同盟エンドの条件を满たしたかどうかを判定する关数
+;※关系は GET_RELATION が都度导出するので、事前のマップ作成は不要
+;-------------------------------------------------
+@IS_NOENEMY(ARG:0)
+#FUNCTION
+
+;全ての都市が无所属もしくは自势力・永久同盟势力の所有なら1を返す
+FOR LOCAL:0, 0, MAX_CITY
+	IF CITY_TYPE:(LOCAL:0) == 0 && GET_CITYNAME(LOCAL:0) != "无名"
+		;自势力 / 阵营 / 永久同盟 都算"自己人"；临时同盟不算
+		IF CITY_OWNER:(LOCAL:0) != 0 && !DIPLO_IS_PERMANENT_FRIEND(CFLAG:MASTER:所属, CITY_OWNER:(LOCAL:0))
+			RETURNF 0
+		ENDIF
+	ENDIF
+NEXT
+RETURNF 1
+
+;-------------------------------------------------
+;ARG:0势力による统一时に呼び出す。もし无所属の都市が存在すれば统一した国家に统合し、メッセージを表示する
+;-------------------------------------------------
+@UNIFY_FREE_CITY(ARG:0)
+LOCAL:2 = 1
+FOR LOCAL:0, 0, MAX_CITY
+	IF CITY_TYPE:(LOCAL:0) == 0 && GET_CITYNAME(LOCAL:0) != "无名" && CITY_OWNER:(LOCAL:0) == 0
+		;统一したのが主人公势力ならメッセージを表示
+		IF ARG:0 == CFLAG:MASTER:所属
+			IF LOCAL:2
+				LOCAL:2 = 0
+				PRINTL 
+				SETCOLOR カラー_注意
+				PRINTFORMW 因为大势已定、所有无所属的都市都投降到了我国
+				RESETCOLOR
+			ENDIF
+			PRINTFORML %GET_CITYNAME(LOCAL:0)%处在了我国的支配之下
+		ENDIF
+		IF 城市实体_收口开关 == 1
+			CALL CITY_TRANSFER(LOCAL:0, ARG:0, 城市实体方式_统一)
+		ELSE
+			CITY_OWNER:(LOCAL:0) = ARG:0
+		ENDIF
+	ENDIF
+NEXT
+IF !LOCAL:2
+	WAIT
+ENDIF
+
+;-------------------------------------------------
+;统一后に行う残党の一斉検挙 ARG:0に并合先の国家番号を设定
+;-------------------------------------------------
+@CAPTURE_WANDERER(ARG:0)
+;主人公势力が検挙する场合メッセージと选择肢を表示
+IF ARG:0 == CFLAG:MASTER:所属
+	LOCAL:9 = 0
+	FOR LOCAL:0, 0, CHARANUM
+		;放浪中の士官がいるか调べる
+		IF CFLAG:(LOCAL:0):特殊状态 == 特殊状态_放浪
+			IF !LOCAL:9
+				LOCAL:9 = 1
+				SETCOLOR カラー_注意
+				PRINTW 把残党的流浪中的士官全部逮捕了
+				RESETCOLOR
+			ENDIF
+			PRINTFORML %ANAME(LOCAL:0)%被捉住了
+		ENDIF
+	NEXT
+	IF LOCAL:9
+		PRINTL 
+		PRINTL 请决定如何处理被逮捕的人
+		PRINTL [0] 全员登用
+		PRINTL [1] 全员投狱
+		PRINTL [2] 全员软禁
+		PRINTL [3] 分别指示
+
+		REDRAW 0
+
+		$INPUT_LOOP_KENKYO
+		INPUT
+
+		IF RESULT == 0
+			PRINTW 迎接全员成为我国的士官
+			FOR LOCAL:0, 0, CHARANUM
+				IF CFLAG:(LOCAL:0):特殊状态 == 特殊状态_放浪
+					CALL CHANGE_COUNTRY(LOCAL:0, CFLAG:MASTER:所属, 1)
+				ENDIF
+			NEXT
+		ELSEIF RESULT == 1
+			PRINTW 把被俘的全员投入了狱中
+			FOR LOCAL:0, 0, CHARANUM
+				IF CFLAG:(LOCAL:0):特殊状态 == 特殊状态_放浪
+					CALL CHANGE_COUNTRY(LOCAL:0, 0, 1)
+					CALL CAPTURE(LOCAL:0, CFLAG:MASTER:所属)
+				ENDIF
+			NEXT
+		ELSEIF RESULT == 2
+			PRINTW 把被俘的全员软禁了
+			FOR LOCAL:0, 0, CHARANUM
+				IF CFLAG:(LOCAL:0):特殊状态 == 特殊状态_放浪
+					CALL CHANGE_COUNTRY(LOCAL:0, 0, 1)
+					CALL CAPTURE(LOCAL:0, CFLAG:MASTER:所属)
+					CFLAG:(LOCAL:0):软禁中 = 1
+				ENDIF
+			NEXT
+		ELSEIF RESULT == 3
+			CALL CAPTURE_WANDERER_EACH
+		ELSE
+			CLEARLINE 1
+			GOTO INPUT_LOOP_KENKYO
+		ENDIF
+
+		REDRAW 1
+	ENDIF
+
+;主人公势力以外が検挙するなら自动で全员を登用
+ELSE
+	FOR LOCAL:0, 0, CHARANUM
+		IF CFLAG:(LOCAL:0):特殊状态 == 特殊状态_放浪
+			CALL CHANGE_COUNTRY(LOCAL:0, ARG:0, 1)
+		ENDIF
+	NEXT
+ENDIF
+
+;-------------------------------------------------
+;统一后の残党検挙で个别に扱いを设定
+;-------------------------------------------------
+@CAPTURE_WANDERER_EACH
+;キャラの扱い设定用变数
+#DIM CHARA_TREATMENT, MAX_CHARA_NUM
+#DIM FIRST_LINE
+VARSET CHARA_TREATMENT, 0
+
+;●放浪士官の人数をカウント
+LOCAL:5 = 0
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):特殊状态 == 特殊状态_放浪
+		LOCAL:5 ++
+	ENDIF
+NEXT
+
+;放浪士官が一人もいなければ戻る
+IF LOCAL:5 == 0
+	RETURN
+ENDIF
+
+;●表示部分
+LOCAL:10 = (LOCAL:5 - 1) / 22 + 1
+LOCAL:11 = 1
+FIRST_LINE = LINECOUNT
+$SHOW_LOOP
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 请决定如何处理各士官
+CALL SINGLE_DRAWLINE
+
+LOCAL:7 = 0
+LOCAL:8 = 0
+LOCAL:12 = (LOCAL:11 - 1) * 22
+LOCAL:13 = LOCAL:11 * 22
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):特殊状态 == 特殊状态_放浪
+		IF LOCAL:8 >= LOCAL:12 && LOCAL:8 < LOCAL:13
+			PRINTFORM %ANAME(LOCAL:0), MAX_CHARANAME_LENGTH, RIGHT% …… 
+			IF CHARA_TREATMENT:(LOCAL:0) == 0
+				SETCOLOR カラー_选择中
+				PRINTPLAIN [登用]
+				RESETCOLOR
+				PRINTBUTTON "[投狱]", LOCAL:0 * 2 + 101
+			ELSE
+				PRINTBUTTON "[登用]", LOCAL:0 * 2 + 100
+				SETCOLOR カラー_选择中
+				PRINTPLAIN [投狱]
+				RESETCOLOR
+			ENDIF
+			PRINTL 
+			LOCAL:7 ++
+		ENDIF
+		LOCAL:8 ++
+	ENDIF
+NEXT
+CALL SINGLE_DRAWLINE
+
+IF LOCAL:10 >= 2
+	LOCAL:7 += 2
+
+	LOCALS:0 = 
+	IF LOCAL:11 >= 2
+		LOCALS:0 = [8] 察看前一页
+	ENDIF
+	PRINTFORM %LOCALS:0, 25, LEFT%
+
+	LOCALS:0 = page{LOCAL:11}/{LOCAL:10}
+	PRINTPLAINFORM %LOCALS:0, 25, LEFT%
+
+	LOCALS:0 = 
+	IF LOCAL:11 < LOCAL:10
+		LOCALS:0 = [9] 察看下一页
+	ENDIF
+	PRINTFORM %LOCALS:0, 25, LEFT%
+	PRINTL 
+	CALL SINGLE_DRAWLINE
+ENDIF
+PRINT [1] 把全员设定为登用
+PRINTPLAIN     
+PRINT [2] 把全员设定为投狱
+PRINTL 
+CALL SINGLE_DRAWLINE
+PRINTL [0] 决定
+
+REDRAW 2
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 0
+	FOR LOCAL:0, 0, CHARANUM
+		IF CFLAG:(LOCAL:0):特殊状态 == 特殊状态_放浪
+			IF CHARA_TREATMENT:(LOCAL:0) == 0
+				CALL CHANGE_COUNTRY(LOCAL:0, CFLAG:MASTER:所属, 1)
+			ELSE
+				CALL CHANGE_COUNTRY(LOCAL:0, 0, 1)
+				CALL CAPTURE(LOCAL:0, CFLAG:MASTER:所属)
+			ENDIF
+		ENDIF
+	NEXT
+	REDRAW 1
+	RETURN
+ELSEIF RESULT == 1
+	VARSET CHARA_TREATMENT, 0
+ELSEIF RESULT == 2
+	VARSET CHARA_TREATMENT, 1
+ELSEIF RESULT == 8 && LOCAL:11 >= 2
+	LOCAL:11 --
+ELSEIF RESULT == 9 && LOCAL:11 < LOCAL:10
+	LOCAL:11 ++
+ELSEIF RESULT >= 100
+	LOCAL:5 = (RESULT - 100) / 2
+	LOCAL:6 = (RESULT - 100) % 2
+	IF LOCAL:5 < CHARANUM && CFLAG:(LOCAL:5):特殊状态 == 特殊状态_放浪
+		IF CHARA_TREATMENT:(LOCAL:5) != LOCAL:6
+			CHARA_TREATMENT:(LOCAL:5) = LOCAL:6
+		ENDIF
+	ENDIF
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO SHOW_LOOP

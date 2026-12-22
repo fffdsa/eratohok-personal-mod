@@ -1,0 +1,257 @@
+﻿;-------------------------------------------------
+;シナリオ71  双面地图テスト
+;A面(美国1861) + B面(妖精乡) を合成した地图 M_USA1861_FAIRY の検证用シナリオ。
+;两面は道で系がっていない(完全に别战区)ので、侵攻も移动も面を跨がない。
+;翻面([美国面]/[妖精面])は表示だけを切り替え、都市の状态には一切触れない。
+;※本编シナリオ(60/70)には手を入れていない。本シナリオは追加のみ。
+;-------------------------------------------------
+@SCENARIO_NAME_71
+RESULTS = 双面地图テスト(1861+妖精乡)
+RETURN
+
+;-------------------------------------------------
+;地图选择(このシナリオは合成地图で固定)
+;-------------------------------------------------
+@SCENARIO_MAPSELECT_71
+PRINTFORML
+PRINTFORML この剧本は双面地图の検证专用です(地图は固定)。
+PRINTFORML ・A面=美国1861 / B面=妖精乡、两面同时运转
+PRINTFORML ・翻面请点地图上方的 [美国面] / [妖精面] 按钮
+CALL SINGLE_DRAWLINE
+MAPID '= "M_USA1861_FAIRY"
+
+
+;-------------------------------------------------
+;イントロ
+;-------------------------------------------------
+@SCENARIO_INTRO_71
+PRINTFORML
+SETCOLOR カラー_シアン
+PRINTFORML  双面地图 (A面: 美国1861 / B面: 妖精乡)
+RESETCOLOR
+PRINTFORML 一张地图，两个战区。两面之间没有任何道路相连。
+PRINTFORML ・A面初期势力：北方合众国(紫) / 南方联盟国(丰姬) / 三月精(サニーミルク)
+PRINTFORML ・B面初期势力：サニーミルク / リリーホワイト / リリーブラック
+PRINTFORML ・B面另有 16 座无主都市，可供双方扩张
+PRINTFORML ・翻面只是换「画哪一面」，两面的经济/部队/占领都在照常结算
+PRINTFORMW
+
+;ランダムキャラは选择に委ねる
+FLAG:OPランダムキャラ使用 = 0
+
+
+;-------------------------------------------------
+;初期势力配置
+;-------------------------------------------------
+@SCENARIO_PLACEMENT_71
+;势力设定
+COUNTRY_BOSS:0 = 0
+COUNTRY_COLOR:0 = GETDEFCOLOR()
+
+;===== A面: 美国1861 (SCENARIO60 と同じ配置) =====
+;--- 紫(北方合众国) ---
+COUNTRY_BOSS:1                          = GET_ID(NAME_TO_CHARA("紫"))
+COUNTRY_COLOR:1                         = 0x0055ff
+COUNTRY_AI_TYPE:1                       = AI_防卫
+CFLAG:(NAME_TO_CHARA("灵梦")):1 = 1
+CFLAG:(NAME_TO_CHARA("魔理沙")):1 = 1
+CFLAG:(NAME_TO_CHARA("橙")):1 = 1
+CFLAG:(NAME_TO_CHARA("アリス")):1 = 1
+CFLAG:(NAME_TO_CHARA("妖梦")):1 = 1
+CFLAG:(NAME_TO_CHARA("幽幽子")):1 = 1
+CFLAG:(NAME_TO_CHARA("蓝")):1 = 1
+CFLAG:(NAME_TO_CHARA("紫")):1 = 1
+CFLAG:(NAME_TO_CHARA("幽香")):1 = 1
+CFLAG:(NAME_TO_CHARA("衣玖")):1 = 1
+CFLAG:(NAME_TO_CHARA("天子")):1 = 1
+CFLAG:(NAME_TO_CHARA("さとり")):1 = 1
+CFLAG:(NAME_TO_CHARA("燐")):1 = 1
+CFLAG:(NAME_TO_CHARA("空")):1 = 1
+CFLAG:(NAME_TO_CHARA("こいし")):1 = 1
+CFLAG:(NAME_TO_CHARA("クラウンピース")):1 = 1
+CITY_OWNER:GET_CITYNUMBER("威斯康星") = 1
+CITY_OWNER:GET_CITYNUMBER("缅因") = 1
+CITY_OWNER:GET_CITYNUMBER("纽约北") = 1
+CITY_OWNER:GET_CITYNUMBER("波士顿") = 1
+CITY_OWNER:GET_CITYNUMBER("波特兰") = 1
+CITY_OWNER:GET_CITYNUMBER("芝加哥") = 1
+CITY_OWNER:GET_CITYNUMBER("底特律") = 1
+CITY_OWNER:GET_CITYNUMBER("克利夫兰") = 1
+CITY_OWNER:GET_CITYNUMBER("费城") = 1
+CITY_OWNER:GET_CITYNUMBER("纽约") = 1
+CITY_OWNER:GET_CITYNUMBER("幸幸纳提") = 1
+CITY_OWNER:GET_CITYNUMBER("匹兹堡") = 1
+CITY_OWNER:GET_CITYNUMBER("圣路易斯") = 1
+CITY_OWNER:GET_CITYNUMBER("巴尔的摩") = 1
+CITY_OWNER:GET_CITYNUMBER("旧金山") = 1
+CITY_OWNER:GET_CITYNUMBER("路易维尔") = 1
+CITY_OWNER:GET_CITYNUMBER("西弗") = 1
+CITY_OWNER:GET_CITYNUMBER("华盛顿") = 1
+CITY_OWNER:GET_CITYNUMBER("圣何塞") = 1
+CITY_OWNER:GET_CITYNUMBER("密苏里") = 1
+CITY_OWNER:GET_CITYNUMBER("弗雷德里克斯堡") = 1
+CITY_OWNER:GET_CITYNUMBER("堪萨斯") = 1
+CITY_OWNER:GET_CITYNUMBER("列克星敦") = 1
+CITY_OWNER:GET_CITYNUMBER("里士满") = 1
+CITY_OWNER:GET_CITYNUMBER("小石城") = 1
+CITY_OWNER:GET_CITYNUMBER("纳什维尔") = 1
+CITY_OWNER:GET_CITYNUMBER("田纳西") = 1
+CITY_OWNER:GET_CITYNUMBER("洛杉矶") = 1
+CITY_OWNER:GET_CITYNUMBER("大平原") = 1
+CITY_OWNER:GET_CITYNUMBER("夏洛特") = 1
+CITY_OWNER:GET_CITYNUMBER("杰克逊") = 1
+CITY_OWNER:GET_CITYNUMBER("查尔斯顿") = 1
+CITY_OWNER:GET_CITYNUMBER("达拉斯") = 1
+CITY_OWNER:GET_CITYNUMBER("亚特兰大") = 1
+CITY_OWNER:GET_CITYNUMBER("圣安东") = 1
+CITY_OWNER:GET_CITYNUMBER("奥斯汀") = 1
+CITY_OWNER:GET_CITYNUMBER("新奥尔良") = 1
+CITY_OWNER:GET_CITYNUMBER("休斯顿") = 1
+CITY_OWNER:GET_CITYNUMBER("迈阿密") = 1
+
+;--- 丰姬(南方联盟国) ---
+COUNTRY_BOSS:2                          = GET_ID(NAME_TO_CHARA("丰姬"))
+COUNTRY_COLOR:2                         = 0xaa0000
+COUNTRY_AI_TYPE:2                       = AI_好战
+CFLAG:(NAME_TO_CHARA("美铃")):1 = 2
+CFLAG:(NAME_TO_CHARA("小恶魔")):1 = 2
+CFLAG:(NAME_TO_CHARA("パチュリー")):1 = 2
+CFLAG:(NAME_TO_CHARA("咲夜")):1 = 2
+CFLAG:(NAME_TO_CHARA("レミリア")):1 = 2
+CFLAG:(NAME_TO_CHARA("フランドール")):1 = 2
+CFLAG:(NAME_TO_CHARA("てゐ")):1 = 2
+CFLAG:(NAME_TO_CHARA("铃仙")):1 = 2
+CFLAG:(NAME_TO_CHARA("永琳")):1 = 2
+CFLAG:(NAME_TO_CHARA("辉夜")):1 = 2
+CFLAG:(NAME_TO_CHARA("小町")):1 = 2
+CFLAG:(NAME_TO_CHARA("四季映姬")):1 = 2
+CFLAG:(NAME_TO_CHARA("丰姬")):1 = 2
+CFLAG:(NAME_TO_CHARA("依姬")):1 = 2
+CFLAG:(NAME_TO_CHARA("白莲")):1 = 2
+CFLAG:(NAME_TO_CHARA("易者")):1 = 2
+CITY_OWNER:GET_CITYNUMBER("伯明翰") = 2
+
+;--- サニーミルク(三月精) : A面は俄克拉巴马のみ ---
+COUNTRY_BOSS:3                          = GET_ID(NAME_TO_CHARA("サニーミルク"))
+COUNTRY_COLOR:3                         = 0xfcff34
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("サニーミルク"),3,0,0)
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("ルナチャイルド"),3,0,0)
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("スターサファイア"),3,0,0)
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("大妖精"),3,0,0)
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("チルノ"),3,0,0)
+CITY_OWNER:GET_CITYNUMBER("俄克拉巴马") = 3
+
+;===== B面: 妖精乡 =====
+;--- サニーミルク领(B面本土) ---
+CITY_OWNER:GET_CITYNUMBER("妖精的游乐场") = 3
+CITY_OWNER:GET_CITYNUMBER("蘑菇丛生的森林") = 3
+CITY_OWNER:GET_CITYNUMBER("会被恶作剧的道路") = 3
+CITY_OWNER:GET_CITYNUMBER("水楢之林") = 3
+CITY_OWNER:GET_CITYNUMBER("红魔馆的门前") = 3
+CITY_OWNER:GET_CITYNUMBER("雾之湖的北侧") = 3
+CITY_OWNER:GET_CITYNUMBER("琪露诺的雪屋") = 3
+CITY_OWNER:GET_CITYNUMBER("雾之湖的南侧") = 3
+CITY_OWNER:GET_CITYNUMBER("能很容易钓到鱼的海角") = 3
+CITY_OWNER:GET_CITYNUMBER("香霖堂") = 3
+
+;--- リリーホワイト ---
+COUNTRY_BOSS:4                          = GET_ID(NAME_TO_CHARA("リリーホワイト"))
+COUNTRY_COLOR:4                         = 0xF5A9F2
+COUNTRY_AI_TYPE:4                       = AI_防卫
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("リリーホワイト"),4,0,0)
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("レティ"),4,0,0)
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("ルナサ"),4,0,0)
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("メルラン"),4,0,0)
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("リリカ"),4,0,0)
+CITY_OWNER:GET_CITYNUMBER("神社内樱花很美的场所") = 4
+CITY_OWNER:GET_CITYNUMBER("春之小径") = 4
+CITY_OWNER:GET_CITYNUMBER("妖怪神社") = 4
+CITY_OWNER:GET_CITYNUMBER("住着妖精的森林") = 4
+CITY_OWNER:GET_CITYNUMBER("森林的花田") = 4
+CITY_OWNER:GET_CITYNUMBER("无缘冢") = 4
+
+;--- リリーブラック ---
+COUNTRY_BOSS:5                          = GET_ID(NAME_TO_CHARA("リリーブラック"))
+COUNTRY_COLOR:5                         = 0x757575
+COUNTRY_AI_TYPE:5                       = AI_好战
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("リリーブラック"),5,0,0)
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("リグル"),5,0,0)
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("ミスティア"),5,0,0)
+CALL CHANGE_COUNTRY(NAME_TO_CHARA("メディスン"),5,0,0)
+CITY_OWNER:GET_CITYNUMBER("兽道") = 5
+CITY_OWNER:GET_CITYNUMBER("八目鳗小店") = 5
+CITY_OWNER:GET_CITYNUMBER("广阔的草原") = 5
+CITY_OWNER:GET_CITYNUMBER("被遗忘的道路") = 5
+CITY_OWNER:GET_CITYNUMBER("水稻田") = 5
+CITY_OWNER:GET_CITYNUMBER("向日葵田") = 5
+
+
+;兵力の初期配置
+CALL INIT_ARMY
+
+;无所属都市の兵数は经济の7.5%
+FOR LOCAL:0, 0, MAX_CITY
+	SIF CITY_OWNER:(LOCAL:0) == 0
+		CITY_SOLDIER:(LOCAL:0) = CITY_ECONOMY:(LOCAL:0) * 75 / 1000
+NEXT
+
+PRINTFORML
+PRINTFORML 是否要将所有角色的「野心」属性重置为0,
+PRINTFORML 防止出现叛乱?(推荐)
+CALL ASK_YN("是", "否")
+
+IF RESULT == 0 ; 选择"是"
+	FOR LOCAL:0, 0, CHARANUM
+		IF LOCAL:0 != MASTER
+			ABL:(LOCAL:0):99 = 0
+		ENDIF
+	NEXT
+	PRINTFORMW 已将所有角色的「野心」属性重置为0(MASTER除外)
+ELSE
+	PRINTFORMW 保持原有野心值不变
+ENDIF
+	PRINTFORMW
+
+;指定されなかったキャラは放浪 「あなた」は除外
+FOR LOCAL:0, 1, CHARANUM
+	SIF CFLAG:(LOCAL:0):1 == 0  && CSTR:(LOCAL:0):99 != "あなた"
+		CFLAG:(LOCAL:0):特殊状态 = 1
+NEXT
+
+;■关系设定
+CALL SHARED_SETTING_RELATION
+;三月精と大妖精・チルノは仲良し(B面で同势力)
+CALL INIT_RELATION("サニーミルク", "ルナチャイルド", 500, 0)
+CALL INIT_RELATION("ルナチャイルド", "サニーミルク", 500, 0)
+CALL INIT_RELATION("サニーミルク", "スターサファイア", 500, 0)
+CALL INIT_RELATION("スターサファイア", "サニーミルク", 500, 0)
+CALL INIT_RELATION("チルノ", "大妖精", 500, 0)
+CALL INIT_RELATION("大妖精", "チルノ", 1000, 0)
+;リリー姊妹
+CALL INIT_RELATION("リリーホワイト", "リリーブラック", 1000, 0)
+COUNTRY_FAVOR:(4):(5) = 6666
+CALL INIT_RELATION("リリーブラック", "リリーホワイト", 1000, 0)
+COUNTRY_FAVOR:(5):(4) = 6666
+;青白どちらも主役(プレイヤー)になれるよう、紫と丰姬は敌对
+CALL INIT_RELATION("紫", "丰姬", 0, 1500)
+COUNTRY_FAVOR:(1):(2) = -10000
+CALL INIT_RELATION("丰姬", "紫", 0, 1500)
+COUNTRY_FAVOR:(2):(1) = -10000
+
+
+;-------------------------------------------------
+;定例イベント
+;ターンエンド时に呼び出される
+;検证用なので物语イベントは无し(操作说明のみ)
+;-------------------------------------------------
+@SCENARIO_EVENT_71
+IF DAY == 1
+	PRINTFORML
+	SETCOLOR カラー_注意
+	PRINTFORML 【双面地图テスト】
+	RESETCOLOR
+	PRINTFORML 地图上方有 [美国面] / [妖精面] 两个按钮，点它翻面。
+	PRINTFORML 翻面只是换绘制的面，两面の都市・部队・经济はそのまま动き续けます。
+	PRINTFORMW A面で落とした城は、B面に切り替えて戻しても自分のままです。
+ENDIF
+

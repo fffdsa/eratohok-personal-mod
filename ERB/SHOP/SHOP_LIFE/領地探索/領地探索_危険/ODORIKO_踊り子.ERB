@@ -1,0 +1,111 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_ODORIKO_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_ODORIKO_DECISION(对象)
+#DIM 对象
+RETURN IS_FEMALE(对象)
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_ODORIKO(对象)
+#DIM 对象
+#DIM 金额
+
+PRINTFORML 被舞女看中了
+PRINTFORMW 即使像摆脱她也被热情的劝诱著
+PRINTFORML 怎么办？
+PRINTL
+CALL ASK_YN("试试看" ,"拒绝")
+IF RESULT == 1
+	PRINTFORMW 摆脱纠缠不休的劝诱、匆忙离开了这里
+	RETURN
+ENDIF
+PRINTFORML 败给了过于纠缠的劝诱
+PRINTFORMW %ANAME(对象)%被她带去了附近的酒馆
+PRINTFORML 
+PRINTFORML 穿上了舞女服装的%ANAME(对象)%在大量顾客面前跳起了肚皮舞
+SELECTCASE RAND:3
+	CASE 0
+		PRINTFORML 对著笨拙地跳着舞的%ANAME(对象)%、顾客一边发出下流的嘘声一边投去了热烈的视线
+		PRINTFORMW 全身都沐浴在视线下的%ANAME(对象)%渐渐兴奋起来、挥洒著汗水、激烈扭动着咬
+	CASE 1
+		PRINTFORML 即使不太习惯也还是拼命的跳着舞、突然被顾客的手碰到屁股的时候忍不住发出了尖叫
+		PRINTFORMW 即使瞪了过去顾客也只是不以为然的笑着、之后也时常被触摸到屁股和大腿
+		CALL FUCK(对象, "Ａ, Ｂ")
+	CASE 2
+		PRINTFORML 在跳舞之前被下了药的%ANAME(对象)%呼吸慌乱、露出一副发情的表情、像在诱惑雄性一般扭动着腰肢
+		PRINTFORML 这激烈的求爱舞蹈让顾客都非常兴奋的样子、全都像要吞了%ANAME(对象)%一样盯着%ANAME(对象)%、不停咽著唾沫
+		PRINTFORMW 感觉到他们的视线全都聚集在自己身上的%ANAME(对象)%也更加的兴奋了、一边忍耐著子宫的蠢动一边激烈地跳着舞
+		SELECTCASE RAND:2
+			CASE 0
+			
+				IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+					PRINTFORML 跳舞期间，%ANAME(对象)%好像注意到一位学生模样的少女
+					PRINTFORML 于是跳完舞后，%ANAME(对象)%不动声色地蹭到了她的身边
+					PRINTFORMW 起初还用厌恶的目光看着%ANAME(对象)%的少女，几杯酒下肚后就醉醺醺地被%ANAME(对象)%抱进了店内深处
+					PRINTFORML
+					PRINTFORML 对方好像是被朋友强拉过来的优等生，所以对这种事情没有经验也不奇怪
+					PRINTFORML 为了防止她之后被奇怪的男人欺骗，%ANAME(对象)%决定先教给她快乐的滋味
+					PRINTFORML 双手揉捏着她精致的乳房，舌头对凸起的乳首发起攻击，少女的身体在阵阵刺激中一颤一颤的
+					PRINTFORML 粉色的下体慢慢变得湿润起来，%ANAME(对象)%把头埋了过去，用呼吸挑逗着她渐渐勃起的阴蒂
+					PRINTFORML 渐渐明白百合的快感的少女，扭着腰配合起%ANAME(对象)%的动作，主动把她抱在了怀里
+					PRINTFORML 两人的身体重合在一起，交叠的性器相互摩擦着，溢出的爱液发出咕湫咕湫的水声
+					PRINTFORMW 在快乐的冲击下走向高潮的少女，身体的颤抖还没有过去，就立刻索取起了新一轮的刺激……
+					CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, 百合", "接吻丧失",0, @"优等生少女的\@RAND:2 ? 秘贝 # 嘴唇\@", "", "", "和奸")
+				ELSE
+					PRINTFORMW 跳完舞后、无法平息身体的欲火的%ANAME(对象)%引诱了一位店员走向了店内深处
+					PRINTFORML 
+					PRINTFORML 在酒馆的一个房间中%ANAME(对象)%一边被他从后面激烈地侵犯著、一边不停娇喘
+					PRINTFORML 雌穴已经完全张开、每次肉棒出入的时候爱液都会伴随着淫糜的水声飞溅出来
+					PRINTFORML 被他谩骂的同时也被毫不留情的冲刺著的%ANAME(对象)%在那穿透脑海的冲击下发出阵阵娇笑
+					PRINTFORML 每次肉棒在体内哆啾♥哆啾♥抽插的时候%ANAME(对象)%都会眼冒金星、双腿颤抖、流出了口水
+					PRINTFORMW 在他说道快到极限的时候%ANAME(对象)%为了不弄脏衣服让他不要从膣内拔出肉棒、带著愉悦用痉挛著的子宫接受了精液……
+					CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("店员"), @"店员的\@RAND:2 ? 肉棒 # 嘴唇\@", "店员", "", "和奸")
+				ENDIF 
+				
+			CASE 1
+			
+				IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+					PRINTFORML 跳完舞后，正准备换衣服的%ANAME(对象)%忽然被某人抱住了肩膀
+					PRINTFORML 转头一看，是一位喝得醉醺醺的大姐姐，手里捏着钞票，提出要买下她的一晚
+					PRINTFORMW 在酒精的气味中逐渐燃起欲火的%ANAME(对象)%，拉开舞女服的胸口，让她把钞票放了进去
+					PRINTFORML
+					PRINTFORML 没来得及换衣服的%ANAME(对象)%直接被对方领进了旅馆
+					PRINTFORML 薄薄的衣服早已在激烈的舞蹈中被汗水打湿，半透明的布料紧贴在%ANAME(对象)%身上，勾勒出身体的曲线
+					PRINTFORML 不等%ANAME(对象)%脱下衣服，她就揉捏起了%STR_BODY("胸：爱抚", 对象)%，%ANAME(对象)%的乳首被细腻的布料磨蹭着，渐渐充血膨胀了起来
+					PRINTFORML 立刻就湿润起来的%ANAME(对象)%的股间被对方贴了上来，在激烈的摩擦之中产生了难以想象的快感
+					PRINTFORML %ANAME(对象)%嘴唇被她强行堵住，对方炽热的唾液强行灌进喉咙，蕴含在其中的酒精令%ANAME(对象)%的身体更加燥热了起来
+					PRINTFORMW 二人的体液混杂在一起，在身体交缠的状态下达到了高潮，但对方支付的时间还远远未到，两人立刻进入下一轮的战斗……
+					CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, 百合", "接吻丧失",0, @"女顾客的\@RAND:2 ? 阴唇 # 嘴唇\@", "", "", "卖春")
+				ELSE
+					PRINTFORMW 跳舞完后、被一位客人指名的%ANAME(对象)%没有违抗身体的欲火被他买下了一晚
+					PRINTFORML 
+					PRINTFORML 被带入旅馆的%ANAME(对象)%在嘎吱作响的床上、跨坐在他的身上摇动着腰
+					PRINTFORML 在他的希望下还穿着舞女服、把那健壮的肉棒深深地含入、像在跳舞一半扭动起腰肢
+					PRINTFORML 完全发情的%ANAME(对象)%眼含春水、一边转动腰肢、一边感受着全体膣肉传来的男根热度而陷入了痴狂
+					PRINTFORML 他也异常兴奋的一边粗暴地晃动着腰、一边紧紧地抓住胸部和臀部、让%ANAME(对象)%发出了愉悦的呻吟
+					PRINTFORMW %ANAME(对象)%们一整晚都像是野兽一般在肉欲的驱使下沉溺于交尾之中、即使浑身是汗也毫不在意的继续著……
+					CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("客"), @"顾客的\@RAND:2 ? 肉棒 # 嘴唇\@", "客", "", "卖春")
+				ENDIF
+				
+		ENDSELECT 
+ENDSELECT
+PRINTFORML 
+PRINTFORMW 结束工作的%ANAME(对象)%收到报酬后匆忙离开了酒馆
+CALL FUCK(对象, "露出")
+CALL FUCK(对象, "露出")
+金额 = 1000 + (200 * RAND:10 + 500)
+;MONEY += 金额
+CALL ADD_MONEY((金额))
+CALL ICPRINT(@"获得了<{金额}>金", "W", カラー_注意)
+
+RETURN 1

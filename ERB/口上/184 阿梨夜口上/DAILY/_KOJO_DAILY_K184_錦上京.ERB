@@ -1,0 +1,106 @@
+﻿;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K184_KINJOU_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K184_KINJOU_DECISION(对象)
+#DIM 对象
+#DIM 月の都
+#DIM 绵月亭
+#DIM 君主
+
+SIF KDVAR:对象:阿梨夜_锦上京
+	RETURN 0
+
+SIF !IS_COUNTRY(CFLAG:对象:所属)
+    RETURN 0
+
+君主 = GET_COUNTRY_BOSS(CFLAG:对象:所属)
+
+SIF 君主 < 0
+	RETURN 0
+
+SIF HAS_TAG(君主, 标签_月都)
+	RETURN 0
+
+月の都 = GET_CITYNUMBER("月之都")
+SIF 月の都 == -1
+	RETURN 0
+SIF CITY_OWNER:月の都 != CFLAG:对象:所属
+	RETURN 0
+
+绵月亭 = GET_CITYNUMBER("绵月亭")
+SIF 绵月亭 == -1
+	RETURN 0
+SIF CITY_OWNER:绵月亭 != CFLAG:对象:所属
+	RETURN 0
+
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K184_KINJOU_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K184_KINJOU(对象)
+#DIM 对象
+
+
+PRINTFORMW 「没想到会以这样的形式，看到这可憎的月之都呢」
+;TranslatedMark 「こうした形で忌々しい月の都を见る事になろうとはね」
+PRINTFORMW %ANAME(对象)%的势力已压制了月之都及其周边的要地
+;TranslatedMark %ANAME(对象)%の势力は月の都と、その周边の重要据点を制压している
+PRINTFORMW 在上空俯瞰着这一切的%ANAME(对象)%，不禁感慨万千
+;TranslatedMark それを上空から见下ろす%ANAME(对象)%は感慨を禁じえなかった
+PRINTFORMW 虽与过去立场颠倒，她却没有想过要向他们复仇
+;TranslatedMark かつてとは立场が逆转したが、しかし彼らに复雠しようとも思わない
+PRINTFORMW 「即便一切已然崩坏，月人们仍旧渴求着不变吗」
+;TranslatedMark 「全てが破绽したとしても月人たちはまだ不变を求めるのか」
+PRINTFORMW 「倘若月期望变化，那前方等待着的又是什么……」
+;TranslatedMark 「もし月が变化を望むのなら、その先に待つのは何か……」
+PRINTFORMW 「无论如何，做决定的并不是我」
+;TranslatedMark 「いずれにせよそれを决めるのは私ではない」
+PRINTFORMW 战乱仍笼罩着幻想乡，但终将逐渐走向终结吧
+;TranslatedMark 战乱は未だ幻想乡を覆っているが、次第に终结へと向かっていくだろう
+PRINTFORMW 然而，纵使发生前所未有之变，也与%ANAME(对象)%的存在方式无关
+;TranslatedMark しかし、かつてない变化が起ころうとも%ANAME(对象)%の在り方には关系なかった
+PRINTFORMW 「直到只剩最后一人为止见证一切，这正是毫无改变的我所肩负的职责」
+;TranslatedMark 「最后の一人になるまで全てを见届けるのが、何も变わらない私の役割だから」
+
+CALL COLOR_PRINTW(@"%ANAME(对象)%真正从月的咒缚中解放了！", カラー_注意)
+;TranslatedMark CALL COLOR_PRINTW(@"%ANAME(对象)%は月による咒缚から真に解放された！", カラー_注意)
+CALL COLOR_PRINTW(@"%ANAME(对象)%的能力上升了", カラー_注意)
+;TranslatedMark CALL COLOR_PRINTW(@"%ANAME(对象)%の能力が上升した", カラー_注意)
+
+ABL:对象:武斗 += 3
+ABL:对象:防卫 += 5
+ABL:对象:知略 += 3
+ABL:对象:政治 += 3
+
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_TROOP, NO:对象, "锦上幻想")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(对象)%学会了＜锦上幻想＞", カラー_注意)
+;TranslatedMark 	CALL COLOR_PRINTW(@"%ANAME(对象)%は＜锦の上のイマジナリー＞を习得した", カラー_注意)
+
+
+KDVAR:对象:阿梨夜_锦上京 = 1
+
+RETURN 1
+

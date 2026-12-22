@@ -1,0 +1,2706 @@
+﻿;-------------------------------------------------
+;【临时】外交 好感/停战 体检页
+;  · GET_FAVOR 与旧数据逐对同值（含 A→B 方向）
+;  · SET_FAVOR 正/负增量、非法参数
+;  · MAKE_TRUCE 双向写入、非法参数
+;  · 注册池与停战五个钩子是否挂上
+;
+;  入口：DEBUG 菜单 →「数据操作」→ 5[杂项测试] → 26[外交 好感/停战 体检]
+;  本页不参与游戏逻辑；改动的关系值一律快照还原。
+;
+;  【怎么删】三处，互不牵连：
+;    1) 删本文件 ERB\DEBUGMENU\DEBUG_DIPLOMACY_TEST.ERB
+;    2) 删 DEBUG_MENU_INTEGRATE.ERB 的 @DEBUG_MISC_TEST_MENU 里 PRINTL [26] 那一行
+;    3) 删同函数分派链里 RESULT == 26 的整段
+;-------------------------------------------------
+@DEBUG_DIPLOMACY_TEST
+#DIM 甲
+#DIM 乙
+#DIM 甲君
+#DIM 乙君
+#DIM 原喜
+#DIM 原厌
+#DIM 原战
+#DIM 原战逆
+#DIM 原和
+#DIM 原和逆
+#DIM 原停
+#DIM 原停逆
+#DIM 原盟甲
+#DIM 原盟乙
+#DIM 原营甲
+#DIM 原营乙
+#DIM 原宗甲
+#DIM 原宗乙
+#DIM 原联甲
+#DIM 原联乙
+#DIM 原类
+#DIM 原度
+#DIM 原限
+#DIM 循环
+#DIM 对方
+#DIM 期望
+#DIM 实际
+#DIM 对数
+#DIM 失败
+#DIM 临时
+#DIM 行为号
+#DIM 原敌
+#DIM 原望
+#DIM 条约槽
+#DIM 序
+#DIM 数
+#DIM 槽
+#DIM 基值
+#DIM 喜备份, MAX_COUNTRY
+#DIM 敌备份, MAX_COUNTRY
+#DIM 原金甲
+#DIM 原金乙
+#DIM 原兵甲
+#DIM 原兵乙
+#DIM 原经甲
+#DIM 原经乙
+#DIM 原政甲
+#DIM 原政乙
+#DIM 原喜乙
+#DIM 原厌乙
+#DIM 原望乙
+#DIM 原倾
+#DIM 原倾甲
+#DIM 原敌乙
+#DIM 原策
+#DIM 基分
+#DIM 差
+#DIM 检甲
+#DIM 检乙
+#DIM 桥接
+#DIM 样本数
+#DIM 样本, 8
+#DIM 样1
+#DIM 样2
+#DIM 计正
+#DIM 计负
+#DIM 计零
+#DIM 极值
+#DIM 极对甲
+#DIM 极对乙
+#DIM 有从属
+#DIM 君主
+#DIM 对方君
+#DIM 旧项
+#DIM 新项
+#DIM 城市数
+#DIM 旧和
+#DIM 新和
+#DIM 旧底
+#DIM 新底
+#DIM 升数
+#DIM 降数
+#DIM 拆喜
+#DIM 拆敌
+#DIM 拆恶
+#DIM 原侵
+#DIM 原侵设
+;阶段 5/6/7 新增（T28-T30）
+#DIM 原附类
+#DIM 原附度
+#DIM 原附限
+#DIM 原联
+#DIM 原金附
+#DIM 原喜附
+#DIM 原敌附
+#DIM 原营
+#DIM 测营
+#DIMS 显示名
+#DIMS 略式名
+;T31/T32 同盟双向矩阵运作与申请连锁
+#DIM 测国, 6
+#DIM 测数
+#DIM 测序
+#DIM 测序乙
+#DIM 测槽
+#DIM 测槽乙
+#DIM 测果
+#DIM 测员
+#DIM 测永久槽
+#DIM 测永久数
+#DIM 盟边备, MAX_COUNTRY, MAX_COUNTRY
+#DIM 国盟备, MAX_COUNTRY
+#DIM 宗主备, MAX_COUNTRY
+#DIM 敌备, 6, MAX_COUNTRY
+
+失败 = 0
+对数 = 0
+
+CALL SINGLE_DRAWLINE
+PRINTFORML ★外交 好感/停战 体检（临时页）
+CALL SINGLE_DRAWLINE
+
+;两个有效国家做取样（从 1 起：从属测试要写 SOVEREIGN，需要甲 > 0）
+甲 = -1
+乙 = -1
+FOR 循环, 1, MAX_COUNTRY
+	IF !IS_COUNTRY(循环)
+		CONTINUE
+	ENDIF
+	IF 甲 < 0
+		甲 = 循环
+	ELSEIF 乙 < 0
+		乙 = 循环
+		BREAK
+	ENDIF
+NEXT
+IF 甲 < 0 || 乙 < 0
+	PRINTFORMW 有效国家不足 2 个，无法体检。
+	RETURN 1
+ENDIF
+甲君 = GET_COUNTRY_BOSS(甲)
+乙君 = GET_COUNTRY_BOSS(乙)
+PRINTFORML 取样：%ANAME(甲君)%(# {甲}) ／ %ANAME(乙君)%(# {乙})
+CALL SINGLE_DRAWLINE
+
+;=================================================
+;T0 负对照：证明本页能报错
+;=================================================
+PRINTFORML 【T0】负对照（故意写错，必须报错）
+临时 = 失败
+IF GET_FAVOR(甲, 乙) != GET_FAVOR(甲, 乙) + 1
+	PRINTFORML  ○ 错误期望被识别（本页的 ✗ 分支真的会执行）
+ELSE
+	失败 ++
+	PRINTFORML  ✗ 比较逻辑恒真，后面的 ○ 不可信
+ENDIF
+
+;=================================================
+;T1 GET_FAVOR 与 COUNTRY_FAVOR 逐对同值
+;阶段 1 完成后真值源是 COUNTRY_FAVOR，不再是君主 REL_*
+;=================================================
+PRINTFORML 【T1】GET_FAVOR(A,B) 与 COUNTRY_FAVOR 逐对同值（方向 A→B）
+临时 = 失败
+FOR 循环, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(循环)
+		CONTINUE
+	ENDIF
+	FOR 对方, 0, MAX_COUNTRY
+		IF !IS_COUNTRY(对方) || 对方 == 循环
+			CONTINUE
+		ENDIF
+		对数 ++
+		期望 = LIMIT(COUNTRY_FAVOR:(循环):(对方), 好感最小, 好感最大)
+		实际 = GET_FAVOR(循环, 对方)
+		IF 实际 != 期望
+			失败 ++
+			PRINTFORML  ✗ {循环}→{对方}：得到{实际}，应为{期望}
+		ENDIF
+	NEXT
+NEXT
+IF 失败 == 临时
+	PRINTFORML  ○ {对数} 对国家全部一致
+ENDIF
+
+;=================================================
+;T2 自身 / 非法参数
+;=================================================
+PRINTFORML 【T2】自身与非法参数
+临时 = 失败
+IF GET_FAVOR(甲, 甲) != 0
+	失败 ++
+	PRINTFORML  ✗ GET_FAVOR(自身) 应为 0
+ENDIF
+IF GET_FAVOR(-1, 甲) != 0
+	失败 ++
+	PRINTFORML  ✗ GET_FAVOR(非法, 甲) 应为 0
+ENDIF
+IF GET_FAVOR(甲, -1) != 0
+	失败 ++
+	PRINTFORML  ✗ GET_FAVOR(甲, 非法) 应为 0
+ENDIF
+IF 失败 == 临时
+	PRINTFORML  ○ 自身与非法参数均返回 0
+ENDIF
+
+;=================================================
+;T3 SET_FAVOR 增量与还原（真值源 = COUNTRY_FAVOR）
+;=================================================
+PRINTFORML 【T3】SET_FAVOR 正/负增量
+原喜 = COUNTRY_FAVOR:(甲):(乙)
+原厌 = REL_LIKE:甲君:乙君
+临时 = 失败
+
+CALL SET_FAVOR(甲, 乙, 100)
+IF RESULT != 1
+	失败 ++
+	PRINTFORML  ✗ 正增量返回 {RESULT}，应为 1
+ENDIF
+期望 = LIMIT(原喜 + 100, 好感最小, 好感最大)
+IF COUNTRY_FAVOR:(甲):(乙) != 期望
+	失败 ++
+	PRINTFORML  ✗ 正增量后 COUNTRY_FAVOR={COUNTRY_FAVOR:(甲):(乙)}，应为{期望}
+ENDIF
+
+CALL SET_FAVOR(甲, 乙, -100)
+IF RESULT != 1
+	失败 ++
+	PRINTFORML  ✗ 负增量返回 {RESULT}，应为 1
+ENDIF
+IF COUNTRY_FAVOR:(甲):(乙) != 原喜
+	失败 ++
+	PRINTFORML  ✗ 负增量后 COUNTRY_FAVOR={COUNTRY_FAVOR:(甲):(乙)}，应回到{原喜}
+ENDIF
+;国家好感不该再去改君主的个人关系行
+IF REL_LIKE:甲君:乙君 != 原厌
+	失败 ++
+	PRINTFORML  ✗ SET_FAVOR 动了君主个人好感：{REL_LIKE:甲君:乙君}，原 {原厌}
+ENDIF
+
+CALL SET_FAVOR(甲, 甲, 100)
+IF RESULT != 0
+	失败 ++
+	PRINTFORML  ✗ SET_FAVOR(自身) 应返回 0
+ENDIF
+CALL SET_FAVOR(-1, 乙, 100)
+IF RESULT != 0
+	失败 ++
+	PRINTFORML  ✗ SET_FAVOR(非法) 应返回 0
+ENDIF
+
+COUNTRY_FAVOR:(甲):(乙) = 原喜
+REL_LIKE:甲君:乙君 = 原厌
+IF 失败 == 临时
+	PRINTFORML  ○ 增量方向正确，已还原
+ENDIF
+
+;=================================================
+;T4 注册池与停战钩子
+;=================================================
+PRINTFORML 【T4】注册池与停战钩子
+临时 = 失败
+CALL DIPLO_BUILD_POOL
+IF DIPLO_NUM < 1
+	失败 ++
+	PRINTFORML  ✗ 注册池为空
+ENDIF
+CALL DIPLO_FIND("CEASEFIRE")
+行为号 = RESULT
+IF 行为号 < 0
+	失败 ++
+	PRINTFORML  ✗ 找不到 CEASEFIRE
+ELSE
+	IF DIPLO_BASE:(行为号) != 100
+		失败 ++
+		PRINTFORML  ✗ 按钮码基址={DIPLO_BASE:(行为号)}，应为 100
+	ENDIF
+ENDIF
+CALL DIPLO_FIND("NOSUCH")
+IF RESULT != -1
+	失败 ++
+	PRINTFORML  ✗ 未登记的名字应返回 -1
+ENDIF
+CALL DIPLO_CEASEFIRE_CONDITION(甲, 乙)
+IF RESULT != 0 && RESULT != 1
+	失败 ++
+	PRINTFORML  ✗ _CONDITION 返回 {RESULT}，应为 0/1
+ENDIF
+CALL DIPLO_CEASEFIRE_INFO(甲, 乙)
+IF RESULTS:2 == ""
+	失败 ++
+	PRINTFORML  ✗ _INFO 没有给出按钮文字
+ENDIF
+IF 失败 == 临时
+	PRINTFORML  ○ 注册池与五个钩子正常
+ENDIF
+
+;=================================================
+;T5 MAKE_TRUCE 双向写入
+;=================================================
+PRINTFORML 【T5】MAKE_TRUCE 双向写入
+原战 = COUNTRY_WAR:甲:乙
+原战逆 = COUNTRY_WAR:乙:甲
+原停 = COUNTRY_TRUCE:甲:乙
+原停逆 = COUNTRY_TRUCE:乙:甲
+;立停战现在会双向 -15（4.6），中断测试也得把它还原，否则后面 T25 的矩阵统计会残留负数
+原敌 = COUNTRY_HOSTILITY:甲:乙
+原敌乙 = COUNTRY_HOSTILITY:乙:甲
+临时 = 失败
+
+CALL MAKE_TRUCE(甲, 乙, 5)
+IF RESULT != 1
+	失败 ++
+	PRINTFORML  ✗ 返回 {RESULT}，应为 1
+ENDIF
+IF COUNTRY_TRUCE:甲:乙 != 5 || COUNTRY_TRUCE:乙:甲 != 5
+	失败 ++
+	PRINTFORML  ✗ 期限没有双向写入
+ENDIF
+IF COUNTRY_WAR:甲:乙 != 0 || COUNTRY_WAR:乙:甲 != 0
+	失败 ++
+	PRINTFORML  ✗ 战争状态没有清除
+ENDIF
+CALL MAKE_TRUCE(甲, 甲, 5)
+IF RESULT != 0
+	失败 ++
+	PRINTFORML  ✗ MAKE_TRUCE(自身) 应返回 0
+ENDIF
+CALL MAKE_TRUCE(甲, 乙, 0)
+IF RESULT != 0
+	失败 ++
+	PRINTFORML  ✗ 期限 0 应返回 0
+ENDIF
+
+COUNTRY_WAR:甲:乙 = 原战
+COUNTRY_WAR:乙:甲 = 原战逆
+COUNTRY_TRUCE:甲:乙 = 原停
+COUNTRY_TRUCE:乙:甲 = 原停逆
+COUNTRY_HOSTILITY:甲:乙 = 原敌
+COUNTRY_HOSTILITY:乙:甲 = 原敌乙
+IF 失败 == 临时
+	PRINTFORML  ○ 双向写入正确，已还原
+ENDIF
+
+;=================================================
+;T6 关系推导：强制构造八种状态，不依赖存档
+;=================================================
+PRINTFORML 【T6】GET_RELATION 八种状态（强制构造，测完还原）
+临时 = 失败
+原盟甲 = COUNTRY_ALLY:甲:乙
+原盟乙 = COUNTRY_ALLY:乙:甲
+原营甲 = CAMP_OF:甲
+原营乙 = CAMP_OF:乙
+原宗甲 = SOVEREIGN:甲
+原宗乙 = SOVEREIGN:乙
+原和 = COUNTRY_PEACE:甲:乙
+原和逆 = COUNTRY_PEACE:乙:甲
+;连邦成员恒为 4，会把这些强制构造全部盖掉，测期间先把连邦号摘掉
+原联甲 = COUNTRY_Union_REFERENCE:甲:0
+原联乙 = COUNTRY_Union_REFERENCE:乙:0
+
+;清空样本对的所有关系状态
+COUNTRY_WAR:甲:乙 = 0
+COUNTRY_WAR:乙:甲 = 0
+COUNTRY_TRUCE:甲:乙 = 0
+COUNTRY_TRUCE:乙:甲 = 0
+COUNTRY_PEACE:甲:乙 = 0
+COUNTRY_PEACE:乙:甲 = 0
+COUNTRY_ALLY:甲:乙 = 0
+COUNTRY_ALLY:乙:甲 = 0
+CAMP_OF:甲 = 0
+CAMP_OF:乙 = 0
+SOVEREIGN:甲 = 0
+SOVEREIGN:乙 = 0
+COUNTRY_Union_REFERENCE:甲:0 = 0
+COUNTRY_Union_REFERENCE:乙:0 = 0
+
+IF GET_RELATION(甲, 甲) != 5
+	失败 ++
+	PRINTFORML  ✗ 自身应为 5
+ENDIF
+;战争是默认状态：什么都没写就是战争
+IF GET_RELATION(甲, 乙) != 0
+	失败 ++
+	PRINTFORML  ✗ 无关系应为 0（默认战争），得到{GET_RELATION(甲, 乙)}
+ENDIF
+
+;显式议和 → 和平 2
+COUNTRY_PEACE:甲:乙 = 1
+IF GET_RELATION(甲, 乙) != 2
+	失败 ++
+	PRINTFORML  ✗ 显式议和应为 2，得到{GET_RELATION(甲, 乙)}
+ENDIF
+COUNTRY_PEACE:甲:乙 = 0
+
+COUNTRY_WAR:甲:乙 = 1
+IF GET_RELATION(甲, 乙) != 0
+	失败 ++
+	PRINTFORML  ✗ 战争应为 0，得到{GET_RELATION(甲, 乙)}
+ENDIF
+COUNTRY_WAR:甲:乙 = 0
+
+COUNTRY_TRUCE:甲:乙 = 7
+IF GET_RELATION(甲, 乙) != 1
+	失败 ++
+	PRINTFORML  ✗ 停战应为 1，得到{GET_RELATION(甲, 乙)}
+ENDIF
+COUNTRY_TRUCE:甲:乙 = 0
+
+COUNTRY_ALLY:甲:乙 = 5
+COUNTRY_ALLY:乙:甲 = 5
+IF GET_RELATION(甲, 乙) != 3
+	失败 ++
+	PRINTFORML  ✗ 同盟应为 3，得到{GET_RELATION(甲, 乙)}
+ENDIF
+
+;优先级：阵营应压过战争
+COUNTRY_WAR:甲:乙 = 1
+COUNTRY_ALLY:甲:乙 = 0
+COUNTRY_ALLY:乙:甲 = 0
+CAMP_OF:甲 = 1
+CAMP_OF:乙 = 1
+IF GET_RELATION(甲, 乙) != 4
+	失败 ++
+	PRINTFORML  ✗ 阵营应压过战争得 4，得到{GET_RELATION(甲, 乙)}
+ENDIF
+COUNTRY_WAR:甲:乙 = 0
+CAMP_OF:甲 = 0
+CAMP_OF:乙 = 0
+
+SOVEREIGN:乙 = 甲
+IF GET_RELATION(甲, 乙) != 6
+	失败 ++
+	PRINTFORML  ✗ 我是宗主应为 6，得到{GET_RELATION(甲, 乙)}
+ENDIF
+IF GET_RELATION(乙, 甲) != 7
+	失败 ++
+	PRINTFORML  ✗ 我是附庸应为 7，得到{GET_RELATION(乙, 甲)}
+ENDIF
+SOVEREIGN:乙 = 0
+SOVEREIGN:甲 = 乙
+IF GET_RELATION(甲, 乙) != 7
+	失败 ++
+	PRINTFORML  ✗ 反向从属应为 7，得到{GET_RELATION(甲, 乙)}
+ENDIF
+
+;还原
+COUNTRY_WAR:甲:乙 = 原战
+COUNTRY_WAR:乙:甲 = 原战逆
+COUNTRY_TRUCE:甲:乙 = 原停
+COUNTRY_TRUCE:乙:甲 = 原停逆
+COUNTRY_PEACE:甲:乙 = 原和
+COUNTRY_PEACE:乙:甲 = 原和逆
+COUNTRY_ALLY:甲:乙 = 原盟甲
+COUNTRY_ALLY:乙:甲 = 原盟乙
+CAMP_OF:甲 = 原营甲
+CAMP_OF:乙 = 原营乙
+SOVEREIGN:甲 = 原宗甲
+SOVEREIGN:乙 = 原宗乙
+COUNTRY_Union_REFERENCE:甲:0 = 原联甲
+COUNTRY_Union_REFERENCE:乙:0 = 原联乙
+
+IF 失败 == 临时
+	PRINTFORML  ○ 自身/和平/战争/停战/同盟/阵营/宗主/附庸 八种全部正确
+ENDIF
+
+;=================================================
+;T7 旧从属 → 新数组 逐国核对
+;=================================================
+PRINTFORML 【T7】旧从属迁移状态
+LOCAL:0 = 0
+LOCAL:1 = 0
+临时 = 失败
+FOR 循环, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(循环)
+		CONTINUE
+	ENDIF
+	IF COUNTRY_Protectorate:(循环) >= 2 && COUNTRY_Protectorate:(循环) <= 4
+		LOCAL:0 ++
+		IF SOVEREIGN:(循环) == COUNTRY_Protectorate_REFERENCE:(循环):2 && VASSAL_TYPE:(循环) == COUNTRY_Protectorate:(循环) - 1
+			LOCAL:1 ++
+		ELSE
+			失败 ++
+			PRINTFORML  ✗ {循环}：SOVEREIGN={SOVEREIGN:(循环)} 类型={VASSAL_TYPE:(循环)}，应为{COUNTRY_Protectorate_REFERENCE:(循环):2} / {COUNTRY_Protectorate:(循环) - 1}
+		ENDIF
+	ENDIF
+NEXT
+IF LOCAL:0 == 0
+	PRINTFORML  － 当前没有从属国，无从核对（从属分支已由 T6 强制构造验证）
+ELSEIF 失败 == 临时
+	PRINTFORML  ○ 旧从属 {LOCAL:0} 国，SOVEREIGN 与类型全部一致
+ENDIF
+
+;=================================================
+;T8 SET_VASSAL / CLEAR_VASSAL
+;=================================================
+PRINTFORML 【T8】SET_VASSAL / CLEAR_VASSAL
+临时 = 失败
+原宗乙 = SOVEREIGN:乙
+原类 = VASSAL_TYPE:乙
+原度 = VASSAL_INDEP:乙
+原限 = VASSAL_TERM:乙
+
+CALL SET_VASSAL(甲, 乙, 2, 5)
+IF RESULT != 1
+	失败 ++
+	PRINTFORML  ✗ 建立返回 {RESULT}，应为 1
+ENDIF
+IF SOVEREIGN:乙 != 甲 || VASSAL_TYPE:乙 != 2 || VASSAL_TERM:乙 != 5
+	失败 ++
+	PRINTFORML  ✗ 字段写入错误：宗主={SOVEREIGN:乙} 类型={VASSAL_TYPE:乙} 期限={VASSAL_TERM:乙}
+ENDIF
+IF VASSAL_INDEP:乙 != 50
+	失败 ++
+	PRINTFORML  ✗ 类型 2 初始独立度={VASSAL_INDEP:乙}，应为 50
+ENDIF
+IF GET_RELATION(甲, 乙) != 6 || GET_RELATION(乙, 甲) != 7
+	失败 ++
+	PRINTFORML  ✗ 建立后关系应为 6 / 7
+ENDIF
+
+CALL SET_VASSAL(甲, 甲, 2, 5)
+IF RESULT != 0
+	失败 ++
+	PRINTFORML  ✗ SET_VASSAL(自身) 应返回 0
+ENDIF
+CALL SET_VASSAL(甲, 乙, 0, 5)
+IF RESULT != 0
+	失败 ++
+	PRINTFORML  ✗ 类型 0 应返回 0
+ENDIF
+CALL SET_VASSAL(甲, 乙, 4, 5)
+IF RESULT != 0
+	失败 ++
+	PRINTFORML  ✗ 类型 4 应返回 0
+ENDIF
+CALL SET_VASSAL(甲, 乙, 2, 0)
+IF RESULT != 0
+	失败 ++
+	PRINTFORML  ✗ 期限 0 应返回 0
+ENDIF
+
+CALL CLEAR_VASSAL(乙)
+IF RESULT != 1
+	失败 ++
+	PRINTFORML  ✗ 解除返回 {RESULT}，应为 1
+ENDIF
+IF SOVEREIGN:乙 != 0 || VASSAL_TYPE:乙 != 0 || VASSAL_INDEP:乙 != 0 || VASSAL_TERM:乙 != 0
+	失败 ++
+	PRINTFORML  ✗ 解除后字段没有清零
+ENDIF
+
+SOVEREIGN:乙 = 原宗乙
+VASSAL_TYPE:乙 = 原类
+VASSAL_INDEP:乙 = 原度
+VASSAL_TERM:乙 = 原限
+IF 失败 == 临时
+	PRINTFORML  ○ 建立/非法参数/解除 全部正确，已还原
+ENDIF
+
+;=================================================
+;T9 IS_SUZERAIN（旧 COUNTRY_Protectorate==1 的替代）
+;=================================================
+PRINTFORML 【T9】IS_SUZERAIN 逐国核对 + 强制构造
+临时 = 失败
+原宗甲 = SOVEREIGN:甲
+原宗乙 = SOVEREIGN:乙
+
+;全表核对：与直接扫描 SOVEREIGN 的结果一致
+FOR 循环, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(循环)
+		CONTINUE
+	ENDIF
+	对方 = 0
+	FOR LOCAL:0, 0, MAX_COUNTRY
+		IF IS_COUNTRY(LOCAL:0) && LOCAL:0 != 循环 && SOVEREIGN:(LOCAL:0) == 循环
+			对方 = 1
+			BREAK
+		ENDIF
+	NEXT
+	期望 = IS_SUZERAIN(循环)
+	IF 期望 != 对方
+		失败 ++
+		PRINTFORML  ✗ {循环}：IS_SUZERAIN={期望}，扫描结果={对方}
+	ENDIF
+NEXT
+
+;强制构造：乙 是 甲 的附庸
+SOVEREIGN:甲 = 0
+SOVEREIGN:乙 = 甲
+IF IS_SUZERAIN(甲) != 1
+	失败 ++
+	PRINTFORML  ✗ 有附庸时应返回 1，得到{IS_SUZERAIN(甲)}
+ENDIF
+IF IS_SUZERAIN(乙) != 0
+	失败 ++
+	PRINTFORML  ✗ 附庸方应返回 0，得到{IS_SUZERAIN(乙)}
+ENDIF
+IF IS_SUZERAIN(-1) != 0
+	失败 ++
+	PRINTFORML  ✗ 非法参数应返回 0
+ENDIF
+
+SOVEREIGN:甲 = 原宗甲
+SOVEREIGN:乙 = 原宗乙
+IF 失败 == 临时
+	PRINTFORML  ○ 逐国一致，强制构造正确，已还原
+ENDIF
+
+;=================================================
+;T10 敌对度矩阵 / 威望等级
+;=================================================
+PRINTFORML 【T10】SET_HOSTILITY 与 GET_PRESTIGE_LEVEL
+临时 = 失败
+原敌 = COUNTRY_HOSTILITY:甲:乙
+原望 = COUNTRY_PRESTIGE:甲
+
+CALL SET_HOSTILITY(甲, 乙, 20)
+期望 = LIMIT(原敌 + 20, 敌对度最小, 敌对度最大)
+IF COUNTRY_HOSTILITY:甲:乙 != 期望
+	失败 ++
+	PRINTFORML  ✗ 增量后={COUNTRY_HOSTILITY:甲:乙}，应为{期望}
+ENDIF
+
+;负数是合法值，且要能被下限截住
+CALL SET_HOSTILITY(甲, 乙, -1000)
+IF COUNTRY_HOSTILITY:甲:乙 != 敌对度最小
+	失败 ++
+	PRINTFORML  ✗ 下限截断失败：{COUNTRY_HOSTILITY:甲:乙}，应为{敌对度最小}
+ENDIF
+CALL SET_HOSTILITY(甲, 乙, 1000)
+IF COUNTRY_HOSTILITY:甲:乙 != 敌对度最大
+	失败 ++
+	PRINTFORML  ✗ 上限截断失败：{COUNTRY_HOSTILITY:甲:乙}，应为{敌对度最大}
+ENDIF
+
+CALL SET_HOSTILITY(甲, 甲, 10)
+IF RESULT != 0
+	失败 ++
+	PRINTFORML  ✗ SET_HOSTILITY(自身) 应返回 0
+ENDIF
+CALL SET_HOSTILITY(-1, 乙, 10)
+IF RESULT != 0
+	失败 ++
+	PRINTFORML  ✗ SET_HOSTILITY(非法) 应返回 0
+ENDIF
+
+;阈值边界：9/6/3/-2/-5/-8
+COUNTRY_PRESTIGE:甲 = 9
+IF GET_PRESTIGE_LEVEL(甲) != 7
+	失败 ++
+	PRINTFORML  ✗ 分 9 应为 7 级，得到{GET_PRESTIGE_LEVEL(甲)}
+ENDIF
+COUNTRY_PRESTIGE:甲 = 6
+IF GET_PRESTIGE_LEVEL(甲) != 6
+	失败 ++
+	PRINTFORML  ✗ 分 6 应为 6 级
+ENDIF
+COUNTRY_PRESTIGE:甲 = 3
+IF GET_PRESTIGE_LEVEL(甲) != 5
+	失败 ++
+	PRINTFORML  ✗ 分 3 应为 5 级
+ENDIF
+COUNTRY_PRESTIGE:甲 = -2
+IF GET_PRESTIGE_LEVEL(甲) != 4
+	失败 ++
+	PRINTFORML  ✗ 分 -2 应为 4 级
+ENDIF
+COUNTRY_PRESTIGE:甲 = -5
+IF GET_PRESTIGE_LEVEL(甲) != 3
+	失败 ++
+	PRINTFORML  ✗ 分 -5 应为 3 级
+ENDIF
+COUNTRY_PRESTIGE:甲 = -8
+IF GET_PRESTIGE_LEVEL(甲) != 2
+	失败 ++
+	PRINTFORML  ✗ 分 -8 应为 2 级
+ENDIF
+COUNTRY_PRESTIGE:甲 = -9
+IF GET_PRESTIGE_LEVEL(甲) != 1
+	失败 ++
+	PRINTFORML  ✗ 分 -9 应为 1 级
+ENDIF
+IF GET_PRESTIGE_LEVEL(-1) != 4
+	失败 ++
+	PRINTFORML  ✗ 非法势力应返回 4 级
+ENDIF
+
+COUNTRY_HOSTILITY:甲:乙 = 原敌
+COUNTRY_PRESTIGE:甲 = 原望
+IF 失败 == 临时
+	PRINTFORML  ○ 敌对度截断与威望七级阈值全部正确，已还原
+ENDIF
+
+;=================================================
+;T11 PACT 建/查/加条款/清 + 有效槽表一致性
+;=================================================
+PRINTFORML 【T11】PACT 条约表与有效槽表
+临时 = 失败
+
+;类型 99 = 本页专用，避开真实条约
+CALL PACT_CREATE(甲, 乙, 99, 3)
+条约槽 = RESULT
+IF 条约槽 <= 0
+	失败 ++
+	PRINTFORML  ✗ 建表返回 {条约槽}，应为槽号
+ENDIF
+IF PACT_FIND(甲, 乙, 99) != 条约槽
+	失败 ++
+	PRINTFORML  ✗ 查表返回{PACT_FIND(甲, 乙, 99)}，应为{条约槽}
+ENDIF
+CALL PACT_CREATE(甲, 乙, 99, 3)
+IF RESULT != 0
+	失败 ++
+	PRINTFORML  ✗ 同双方同类型重复建表应返回 0
+ENDIF
+
+CALL PACT_ADD_TERM(条约槽, 1, 1, 500)
+IF RESULT != 1 || PACT_GIVE:(条约槽):0 != 1 || PACT_AMT:(条约槽):0 != 500
+	失败 ++
+	PRINTFORML  ✗ 条款写入错误：返回{RESULT} 给予方{PACT_GIVE:(条约槽):0} 数量{PACT_AMT:(条约槽):0}
+ENDIF
+CALL PACT_ADD_TERM(条约槽, 2, 3, 1)
+IF RESULT != 1 || PACT_RES:(条约槽):1 != 3
+	失败 ++
+	PRINTFORML  ✗ 第二条条款写入错误
+ENDIF
+;第 3、4 条可写，第 5 条必须失败（上限 4）
+CALL PACT_ADD_TERM(条约槽, 1, 2, 1)
+CALL PACT_ADD_TERM(条约槽, 1, 2, 1)
+CALL PACT_ADD_TERM(条约槽, 1, 2, 1)
+IF RESULT != 0
+	失败 ++
+	PRINTFORML  ✗ 第 5 条条款应被拒绝
+ENDIF
+CALL PACT_ADD_TERM(999, 1, 1, 1)
+IF RESULT != 0
+	失败 ++
+	PRINTFORML  ✗ 非法槽位应返回 0
+ENDIF
+
+CALL PACT_CLEAR(条约槽)
+IF RESULT != 1 || PACT_FIND(甲, 乙, 99) != 0
+	失败 ++
+	PRINTFORML  ✗ 清表失败：返回{RESULT}
+ENDIF
+CALL PACT_CLEAR(999)
+IF RESULT != 0
+	失败 ++
+	PRINTFORML  ✗ 清非法槽位应返回 0
+ENDIF
+
+;不变式：有效槽表里的槽必须有效，且有效数 = 实际条约数
+数 = 0
+FOR 序, 1, MAX_PACT
+	IF PACT_TERM:(序) > 0
+		数 ++
+	ENDIF
+NEXT
+IF 数 != 条约有效数
+	失败 ++
+	PRINTFORML  ✗ 条约数 {数} ≠ 有效数 {条约有效数}
+ENDIF
+FOR 序, 0, 条约有效数
+	IF PACT_TERM:(条约有效槽:(序)) == 0
+		失败 ++
+		PRINTFORML  ✗ 有效槽表第{序}项指向空槽 {条约有效槽:(序)}
+	ENDIF
+NEXT
+IF 失败 == 临时
+	PRINTFORML  ○ 建表/查表/条款上限/清表/有效槽表 全部正确
+ENDIF
+
+;=================================================
+;T12 数值区间 + 效果重建幂等
+;阶段 0 完成标志：新变量全部落在设计区间内、效果账本不会越重建越多
+;=================================================
+PRINTFORML 【T12】数值区间 与 效果重建幂等
+临时 = 失败
+
+FOR 循环, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(循环)
+		CONTINUE
+	ENDIF
+	IF COUNTRY_PRESTIGE:(循环) < 威望最小 || COUNTRY_PRESTIGE:(循环) > 威望最大
+		失败 ++
+		PRINTFORML  ✗ 势力{循环} 威望 {COUNTRY_PRESTIGE:(循环)} 超出 ±10
+	ENDIF
+	IF COUNTRY_AGGRESSION:(循环) < 0 || COUNTRY_AGGRESSION:(循环) > 100
+		失败 ++
+		PRINTFORML  ✗ 势力{循环} 侵略度 {COUNTRY_AGGRESSION:(循环)} 超出 0-100
+	ENDIF
+	FOR 对方, 0, MAX_COUNTRY
+		IF !IS_COUNTRY(对方)
+			CONTINUE
+		ENDIF
+		IF COUNTRY_FAVOR:(循环):(对方) < 好感最小 || COUNTRY_FAVOR:(循环):(对方) > 好感最大
+			失败 ++
+			PRINTFORML  ✗ 好感 {循环}→{对方} = {COUNTRY_FAVOR:(循环):(对方)} 超出 ±10000
+		ENDIF
+		IF COUNTRY_HOSTILITY:(循环):(对方) < 敌对度最小 || COUNTRY_HOSTILITY:(循环):(对方) > 敌对度最大
+			失败 ++
+			PRINTFORML  ✗ 敌对度 {循环}→{对方} = {COUNTRY_HOSTILITY:(循环):(对方)} 超出 ±100
+		ENDIF
+	NEXT
+NEXT
+
+;重建窗口：核对写入立刻可见，且第二次重建不会叠加
+CALL 效果重建开始(甲)
+基值 = 效果加算查询(甲, 效果_自检_百分比)
+CALL 效果加算(甲, 效果_自检_百分比, 500)
+IF 效果加算查询(甲, 效果_自检_百分比) != 基值 + 500
+	失败 ++
+	PRINTFORML  ✗ 重建窗口内写入不可见：{效果加算查询(甲, 效果_自检_百分比)}，应为{基值 + 500}
+ENDIF
+;外交合并必须能在重建窗口里跑通（类型函数未实装时靠 CATCH 跳过）
+CALL 合并外交(甲)
+CALL 效果重建结束
+CALL 效果重建开始(甲)
+IF 效果加算查询(甲, 效果_自检_百分比) != 基值
+	失败 ++
+	PRINTFORML  ✗ 重建不幂等：第二次仍有 {效果加算查询(甲, 效果_自检_百分比)}，应为{基值}
+ENDIF
+CALL 效果重建结束
+
+;把甲的真实加成算回来（上面的窗口清掉了重建层）
+CALL 科技加成重建(甲)
+IF 失败 == 临时
+	PRINTFORML  ○ 区间全部合法，重建写入可见且不叠加，已重算甲的加成
+ENDIF
+
+;=================================================
+;T13 新层内部一致性：同盟矩阵 / 停战矩阵
+;旧表 TREATY_A/C 已经不再被写，这里不再查它
+;=================================================
+PRINTFORML 【T13】同盟与停战矩阵内部一致
+临时 = 失败
+数 = 0
+
+;同盟矩阵：双向对称；-1 / N；ALLY_OF 派生=有任一边时1
+FOR 循环, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(循环)
+		CONTINUE
+	ENDIF
+	检甲 = 0
+	FOR LOCAL:0, 循环 + 1, MAX_COUNTRY
+		IF !IS_COUNTRY(LOCAL:0)
+			CONTINUE
+		ENDIF
+		检乙 = COUNTRY_ALLY:(循环):(LOCAL:0)
+		期望 = COUNTRY_ALLY:(LOCAL:0):(循环)
+		IF 检乙 != 期望
+			失败 ++
+			PRINTFORML  ✗ 同盟 {循环}-{LOCAL:0} 不对称：{检乙}/{期望}
+		ELSEIF 检乙 < -1
+			失败 ++
+			PRINTFORML  ✗ 同盟 {循环}-{LOCAL:0} 期限非法：{检乙}
+		ELSEIF 检乙 != 0
+			数 ++
+			检甲 = 1
+		ENDIF
+	NEXT
+	;ALLY_OF 派生：只看该国有没有任一同盟边
+	期望 = 0
+	FOR LOCAL:0, 0, MAX_COUNTRY
+		IF LOCAL:0 != 循环 && IS_COUNTRY(LOCAL:0) && (COUNTRY_ALLY:(循环):(LOCAL:0) != 0 || COUNTRY_ALLY:(LOCAL:0):(循环) != 0)
+			期望 = 1
+			BREAK
+		ENDIF
+	NEXT
+	IF ALLY_OF:(循环) != 期望
+		失败 ++
+		PRINTFORML  ✗ {循环}：ALLY_OF={ALLY_OF:(循环)} 应为{期望}
+	ENDIF
+NEXT
+
+;停战矩阵：对称，负值只能是 -1
+FOR 循环, 1, MAX_COUNTRY
+	IF !IS_COUNTRY(循环)
+		CONTINUE
+	ENDIF
+	FOR LOCAL:0, 循环 + 1, MAX_COUNTRY
+		IF !IS_COUNTRY(LOCAL:0)
+			CONTINUE
+		ENDIF
+		检乙 = COUNTRY_TRUCE:(循环):(LOCAL:0)
+		IF 检乙 != COUNTRY_TRUCE:(LOCAL:0):(循环)
+			失败 ++
+			PRINTFORML  ✗ 停战 {循环}-{LOCAL:0} 不对称：{检乙}/{COUNTRY_TRUCE:(LOCAL:0):(循环)}
+		ELSEIF 检乙 < -1
+			失败 ++
+			PRINTFORML  ✗ 停战 {循环}-{LOCAL:0} 期限非法：{检乙}
+		ELSEIF 检乙 != 0
+			数 ++
+		ENDIF
+	NEXT
+NEXT
+
+IF 失败 == 临时
+	PRINTFORML  ○ {数} 项：同盟与停战矩阵全部自洽
+ENDIF
+
+;=================================================
+;T14 撕约（没有宣战动作）
+;1) 什么都没写 = 战争（默认）；立停战 = 1
+;2) 撕约后立刻回到战争，停战双向清零，关系码 0
+;3) 撕约代价：全球 -1000 好感 / +30 敌对度、同盟互信 -500、威望 -1
+;退出时把取样国与全球关系全部还原
+;=================================================
+PRINTFORML 【T14】BREAK_TRUCE 撕约即开战
+临时 = 失败
+
+;T13 借用了 甲/乙 当循环变量，这里按当前取样国重取君主；
+;否则后面所有 REL_LIKE:乙君:甲君 都对着别的角色行
+甲君 = GET_COUNTRY_BOSS(甲)
+乙君 = GET_COUNTRY_BOSS(乙)
+PRINTFORML 　取样更新：甲={甲}(君主{甲君}) ／ 乙={乙}(君主{乙君})
+
+;取样国必须是「非同盟/阵营/从属」的一对，否则撕约根本测不到；
+;原取样对不满足时，重新找一对处于战争的国家（后面 T15-T22 继续用它们）
+IF GET_RELATION(甲, 乙) >= 3 || GET_RELATION(乙, 甲) >= 3
+	检甲 = -1
+	检乙 = -1
+	FOR 循环, 1, MAX_COUNTRY
+		IF !IS_COUNTRY(循环)
+			CONTINUE
+		ENDIF
+		FOR 对方, 1, MAX_COUNTRY
+			IF !IS_COUNTRY(对方) || 对方 == 循环
+				CONTINUE
+			ENDIF
+			IF GET_RELATION(循环, 对方) >= 3 || GET_RELATION(对方, 循环) >= 3
+				CONTINUE
+			ENDIF
+			检甲 = 循环
+			检乙 = 对方
+			BREAK
+		NEXT
+		IF 检甲 > 0
+			BREAK
+		ENDIF
+	NEXT
+	IF 检甲 > 0
+		甲 = 检甲
+		乙 = 检乙
+		甲君 = GET_COUNTRY_BOSS(甲)
+		乙君 = GET_COUNTRY_BOSS(乙)
+		PRINTFORML 　改用撕约取样：甲={甲}(君主{甲君}) ／ 乙={乙}(君主{乙君})
+	ENDIF
+ENDIF
+
+IF GET_RELATION(甲, 乙) >= 3 || GET_RELATION(乙, 甲) >= 3
+	PRINTFORML  ○ 跳过：取样国是同盟/阵营/从属关系（{GET_RELATION(甲, 乙)}/{GET_RELATION(乙, 甲)}）
+ELSE
+	;备份：全世界对甲的君主关系、对甲的敌对度、甲的威望
+	原战 = COUNTRY_WAR:(甲):(乙)
+	原战逆 = COUNTRY_WAR:(乙):(甲)
+	原和 = COUNTRY_PEACE:(甲):(乙)
+	原和逆 = COUNTRY_PEACE:(乙):(甲)
+	原停 = COUNTRY_TRUCE:(甲):(乙)
+	原停逆 = COUNTRY_TRUCE:(乙):(甲)
+	原望 = COUNTRY_PRESTIGE:(甲)
+	原敌 = COUNTRY_HOSTILITY:(乙):(甲)
+	原敌乙 = COUNTRY_HOSTILITY:(甲):(乙)
+
+	;把这一对摆成干净的默认状态：没有战争标志、没有停战、没有议和
+	COUNTRY_WAR:(甲):(乙) = 0
+	COUNTRY_WAR:(乙):(甲) = 0
+	COUNTRY_PEACE:(甲):(乙) = 0
+	COUNTRY_PEACE:(乙):(甲) = 0
+	COUNTRY_TRUCE:(甲):(乙) = 0
+	COUNTRY_TRUCE:(乙):(甲) = 0
+	IF GET_RELATION(甲, 乙) != 0 || GET_RELATION(乙, 甲) != 0
+		失败 ++
+		PRINTFORML  ✗ 清空状态后关系码应为 0（默认战争），实为 {GET_RELATION(甲, 乙)}/{GET_RELATION(乙, 甲)}
+	ENDIF
+	FOR 循环, 0, MAX_COUNTRY
+		IF !IS_COUNTRY(循环)
+			CONTINUE
+		ENDIF
+		;备份：全世界对甲的好感（COUNTRY_FAVOR 有向）、对甲的敌对度、甲的威望
+		喜备份:(循环) = COUNTRY_FAVOR:(循环):(甲)
+		敌备份:(循环) = COUNTRY_HOSTILITY:(循环):(甲)
+	NEXT
+
+	;联邦块枚举（只读）
+	IF SOVEREIGN:(甲) <= 0
+		IF DIPLO_BLOC_ROOT(甲) != 甲 || DIPLO_BLOC_MEMBER(甲, 0) != 甲
+			失败 ++
+			PRINTFORML  ✗ 联邦块根/首成员错误：{DIPLO_BLOC_ROOT(甲)} / {DIPLO_BLOC_MEMBER(甲, 0)}
+		ENDIF
+		IF DIPLO_BLOC_MEMBER(甲, MAX_COUNTRY - 1) != -1
+			失败 ++
+			PRINTFORML  ✗ 联邦块越界枚举未返回 -1
+		ENDIF
+	ENDIF
+
+	;立停战
+	CALL MAKE_TRUCE(甲, 乙, -1)
+	IF RESULT != 1 || GET_RELATION(甲, 乙) != 1
+		失败 ++
+		PRINTFORML  ✗ 立停战后关系码应为 1，实为 {GET_RELATION(甲, 乙)}（返回 {RESULT}）
+	ENDIF
+
+	;撕约：清停战 + 威望 -1 + 立刻回到战争
+	;立停战已顺手双向 -15（4.6 新增），先把这一对恢复到备份值，
+	;否则「+30」会被那 -15 抵掉，测出来永远是 15
+	COUNTRY_HOSTILITY:(乙):(甲) = 原敌
+	COUNTRY_HOSTILITY:(甲):(乙) = 原敌乙
+	CALL BREAK_TRUCE(甲, 乙)
+	IF RESULT != 1
+		失败 ++
+		PRINTFORML  ✗ 撕约返回 {RESULT}，应为 1
+	ENDIF
+	IF COUNTRY_TRUCE:(甲):(乙) != 0 || COUNTRY_TRUCE:(乙):(甲) != 0
+		失败 ++
+		PRINTFORML  ✗ 撕约后停战未双向清除：{COUNTRY_TRUCE:(甲):(乙)}/{COUNTRY_TRUCE:(乙):(甲)}
+	ENDIF
+	IF COUNTRY_WAR:(甲):(乙) != 1 || COUNTRY_WAR:(乙):(甲) != 1
+		失败 ++
+		PRINTFORML  ✗ 撕约后战争未双向写入：{COUNTRY_WAR:(甲):(乙)}/{COUNTRY_WAR:(乙):(甲)}
+	ENDIF
+	IF GET_RELATION(甲, 乙) != 0
+		失败 ++
+		PRINTFORML  ✗ 撕约后应进入战争，关系码为 {GET_RELATION(甲, 乙)}
+	ENDIF
+	IF COUNTRY_PRESTIGE:(甲) != LIMIT(原望 - 1, 威望最小, 威望最大)
+		失败 ++
+		PRINTFORML  ✗ 撕约后威望 {COUNTRY_PRESTIGE:(甲)}，应为{LIMIT(原望 - 1, 威望最小, 威望最大)}
+	ENDIF
+
+	;全球代价：-1000 好感 / +30 敌对度；同盟成员再 -500（互信）
+	FOR 循环, 0, MAX_COUNTRY
+		IF !IS_COUNTRY(循环) || 循环 == 甲
+			CONTINUE
+		ENDIF
+		期望 = 喜备份:(循环) - 1000
+		IF COUNTRY_ALLY:(循环):(甲) != 0
+			期望 -= 500
+		ENDIF
+		期望 = LIMIT(期望, 好感最小, 好感最大)
+		实际 = GET_FAVOR(循环, 甲)
+		IF 实际 != 期望
+			失败 ++
+			PRINTFORML  ✗ 撕约后 {循环}→甲 好感 {实际}，应为{期望}
+		ENDIF
+		期望 = LIMIT(敌备份:(循环) + 30, 敌对度最小, 敌对度最大)
+		IF COUNTRY_HOSTILITY:(循环):(甲) != 期望
+			失败 ++
+			PRINTFORML  ✗ 撕约后 {循环}→甲 敌对度 {COUNTRY_HOSTILITY:(循环):(甲)}，应为{期望}
+		ENDIF
+	NEXT
+
+	;还原
+	FOR 循环, 0, MAX_COUNTRY
+		IF !IS_COUNTRY(循环)
+			CONTINUE
+		ENDIF
+		COUNTRY_FAVOR:(循环):(甲) = 喜备份:(循环)
+		COUNTRY_HOSTILITY:(循环):(甲) = 敌备份:(循环)
+	NEXT
+	;上面只覆盖 X→甲 这一向；甲→乙 那一向也要还原，否则留个 -15 给 T25
+	COUNTRY_HOSTILITY:(甲):(乙) = 原敌乙
+	COUNTRY_WAR:(甲):(乙) = 原战
+	COUNTRY_WAR:(乙):(甲) = 原战逆
+	COUNTRY_PEACE:(甲):(乙) = 原和
+	COUNTRY_PEACE:(乙):(甲) = 原和逆
+	COUNTRY_TRUCE:(甲):(乙) = 原停
+	COUNTRY_TRUCE:(乙):(甲) = 原停逆
+	COUNTRY_PRESTIGE:(甲) = 原望
+	CALL INVALIDATE_RELATION_CACHE
+
+	IF 失败 == 临时
+		PRINTFORML  ○ 立停战/撕约开战/双向清除/全球代价/威望 全部符合，已还原
+	ENDIF
+ENDIF
+
+;=================================================
+;T15 条约管线
+;1) 草稿上限 4 条
+;2) 一次性条款当场结清（金钱 / 好感，方向要对）
+;3) 朝贡的金钱落表、不当场扣
+;4) 任何一条兑不了 → 整体失败，不留半成品
+;=================================================
+PRINTFORML 【T15】条约管线 草稿／一次性／持续／整体失败
+临时 = 失败
+
+原金甲 = MONEY:(甲)
+原金乙 = MONEY:(乙)
+原兵甲 = COUNTRY_SOLDIER:(甲)
+原喜乙 = COUNTRY_FAVOR:(乙):(甲)
+原敌 = COUNTRY_HOSTILITY:(乙):(甲)
+;个人层那一格用来确认「国家好感不再顺手改个人关系」
+原厌乙 = REL_HATE:乙君:甲君
+;判定层（GET_DIPLO_SCORE）现在真会拦：朝贡基准 35 高于一次性 20，
+;先摆一个必过的场景，T16 结束时统一还原
+原望 = COUNTRY_PRESTIGE:(甲)
+原倾 = COUNTRY_AI_DIPLO:(乙)
+COUNTRY_AI_DIPLO:(乙) = 2
+COUNTRY_PRESTIGE:(甲) = 9
+
+;草稿：第 5 条必须被拒
+CALL 条约草稿清
+FOR 序, 0, MAX_PACT_TERM
+	CALL 条约草稿加(1, 6, 1)
+NEXT
+CALL 条约草稿加(1, 6, 1)
+IF RESULT != 0 || 条约草稿_数 != MAX_PACT_TERM
+	失败 ++
+	PRINTFORML  ✗ 第{MAX_PACT_TERM + 1}条条款应被拒，返回 {RESULT}，条数 {条约草稿_数}
+ENDIF
+
+;孤立验证：条款结算本身能不能写好感（先于提案，排除草稿/遍历的干扰）
+PRINTFORML 　探针前：甲={甲} 乙={乙} 好感(乙→甲)={COUNTRY_FAVOR:(乙):(甲)} 净值={GET_FAVOR(乙, 甲)}
+CALL 条款结算(甲, 乙, 6, 50)
+PRINTFORML 　探针后：返回={RESULT} 好感(乙→甲)={COUNTRY_FAVOR:(乙):(甲)} 净值={GET_FAVOR(乙, 甲)}
+IF RESULT != 1
+	失败 ++
+	PRINTFORML  ✗ 条款结算(资源 6) 返回 {RESULT}，应为 1
+ENDIF
+期望 = LIMIT(原喜乙 + 50, 好感最小, 好感最大)
+IF COUNTRY_FAVOR:(乙):(甲) != 期望
+	失败 ++
+	PRINTFORML  ✗ 条款结算(资源 6) 未写到 乙→甲：{COUNTRY_FAVOR:(乙):(甲)}，应为{期望}
+ENDIF
+IF REL_HATE:乙君:甲君 != 原厌乙
+	失败 ++
+	PRINTFORML  ✗ 条款结算(资源 6) 动了君主个人好感：{REL_HATE:乙君:甲君}，原 {原厌乙}
+ENDIF
+;探针写过的值还原，后面按「干净初值」继续
+COUNTRY_FAVOR:(乙):(甲) = 原喜乙
+
+;一次性：金钱 + 好感
+CALL 条约草稿清
+CALL 条约草稿加(1, 1, 100)
+CALL 条约草稿加(1, 6, 50)
+IF 条约草稿_数 != 2
+	失败 ++
+	PRINTFORML  ✗ 草稿应有 2 条，实为 {条约草稿_数}（资源 {条约草稿_资源:0} / {条约草稿_资源:1}）
+ENDIF
+CALL TREATY_PROPOSE(甲, 乙, 0, 0)
+IF RESULT != 1
+	失败 ++
+	PRINTFORML  ✗ 一次性条款提案返回 {RESULT}，应为 1
+ENDIF
+IF MONEY:(甲) != 原金甲 - 100 || MONEY:(乙) != 原金乙 + 100
+	失败 ++
+	PRINTFORML  ✗ 金钱未按条款转移：{MONEY:(甲)}/{MONEY:(乙)}，应为{原金甲 - 100}/{原金乙 + 100}
+ENDIF
+;好感只认 COUNTRY_FAVOR 那一格：截断会把「写错方向/写了两遍」盖住
+期望 = LIMIT(原喜乙 + 50, 好感最小, 好感最大)
+IF COUNTRY_FAVOR:(乙):(甲) != 期望
+	失败 ++
+	PRINTFORML  ✗ 好感条款后 乙→甲 = {COUNTRY_FAVOR:(乙):(甲)}，应为{期望}（原 {原喜乙}）
+ENDIF
+IF REL_HATE:乙君:甲君 != 原厌乙
+	失败 ++
+	PRINTFORML  ✗ 好感条款动了君主个人好感：{REL_HATE:乙君:甲君}，原 {原厌乙}
+ENDIF
+
+;持续：朝贡的钱落表，不当场扣
+;朝贡要过判定：满好感 + 零敌对（国力临时值为 0 时也能过）
+COUNTRY_FAVOR:(乙):(甲) = 好感最大
+COUNTRY_HOSTILITY:(乙):(甲) = 0
+CALL 条约草稿清
+CALL 条约草稿加(1, 1, 100)
+CALL TREATY_PROPOSE(甲, 乙, 1, -1)
+IF RESULT != 1
+	失败 ++
+	PRINTFORML  ✗ 朝贡提案返回 {RESULT}，应为 1
+ENDIF
+槽 = PACT_FIND(甲, 乙, 1)
+IF 槽 <= 0
+	失败 ++
+	PRINTFORML  ✗ 朝贡没有落表
+ENDIF
+IF MONEY:(甲) != 原金甲 - 100
+	失败 ++
+	PRINTFORML  ✗ 持续条款不该当场扣钱：{MONEY:(甲)}，应仍为{原金甲 - 100}
+ENDIF
+IF 槽 > 0
+	CALL PACT_CLEAR(槽)
+ENDIF
+
+;整体失败：兵不够，钱也不能被扣
+CALL 条约草稿清
+CALL 条约草稿加(1, 1, 100)
+CALL 条约草稿加(1, 2, 999999999)
+CALL TREATY_PROPOSE(甲, 乙, 0, 0)
+IF RESULT != 0
+	失败 ++
+	PRINTFORML  ✗ 兵力不足时提案应整体失败，实返 {RESULT}
+ENDIF
+IF MONEY:(甲) != 原金甲 - 100
+	失败 ++
+	PRINTFORML  ✗ 整体失败仍扣了钱：{MONEY:(甲)}，应仍为{原金甲 - 100}
+ENDIF
+
+;还原
+MONEY:(甲) = 原金甲
+MONEY:(乙) = 原金乙
+COUNTRY_SOLDIER:(甲) = 原兵甲
+COUNTRY_FAVOR:(乙):(甲) = 原喜乙
+COUNTRY_HOSTILITY:(乙):(甲) = 原敌
+REL_HATE:乙君:甲君 = 原厌乙
+CALL 条约草稿清
+
+IF 失败 == 临时
+	PRINTFORML  ○ 草稿上限／一次性结算／持续落表／整体失败 全部符合，已还原
+ENDIF
+
+;=================================================
+;T16 条约每回合结算
+;朝贡 100/回合、期限 2：第一次结算扣钱并把期限减到 1，第二次归零并清表
+;=================================================
+PRINTFORML 【T16】PACT_TURN_SETTLE 付款与到期
+临时 = 失败
+
+原金甲 = MONEY:(甲)
+原金乙 = MONEY:(乙)
+原喜乙 = COUNTRY_FAVOR:(乙):(甲)
+原敌 = COUNTRY_HOSTILITY:(乙):(甲)
+;判定层要过：满好感 + 零敌对（T15 已摆好倾向与威望，这里补齐好感）
+COUNTRY_FAVOR:(乙):(甲) = 好感最大
+COUNTRY_HOSTILITY:(乙):(甲) = 0
+CALL 条约草稿清
+CALL 条约草稿加(1, 1, 100)
+CALL TREATY_PROPOSE(甲, 乙, 1, 2)
+IF RESULT != 1
+	失败 ++
+	PRINTFORML  ✗ 朝贡(期限 2)提案返回 {RESULT}，应为 1
+ENDIF
+槽 = PACT_FIND(甲, 乙, 1)
+
+CALL PACT_TURN_SETTLE
+IF 槽 > 0
+	IF MONEY:(甲) != 原金甲 - 100 || MONEY:(乙) != 原金乙 + 100
+		失败 ++
+		PRINTFORML  ✗ 结算未付款：{MONEY:(甲)}/{MONEY:(乙)}，应为{原金甲 - 100}/{原金乙 + 100}
+	ENDIF
+	IF PACT_TERM:(槽) != 1
+		失败 ++
+		PRINTFORML  ✗ 期限应为 1，实为 {PACT_TERM:(槽)}
+	ENDIF
+	CALL PACT_TURN_SETTLE
+	IF PACT_FIND(甲, 乙, 1) != 0
+		失败 ++
+		PRINTFORML  ✗ 期限归零后条约未清表
+	ENDIF
+	IF MONEY:(甲) != 原金甲 - 200
+		失败 ++
+		PRINTFORML  ✗ 第二次结算付款不对：{MONEY:(甲)}，应为{原金甲 - 200}
+	ENDIF
+ENDIF
+
+;还原
+MONEY:(甲) = 原金甲
+MONEY:(乙) = 原金乙
+COUNTRY_FAVOR:(乙):(甲) = 原喜乙
+COUNTRY_HOSTILITY:(乙):(甲) = 原敌
+COUNTRY_PRESTIGE:(甲) = 原望
+COUNTRY_AI_DIPLO:(乙) = 原倾
+CALL 条约草稿清
+IF 槽 > 0 && PACT_TERM:(槽) != 0
+	CALL PACT_CLEAR(槽)
+ENDIF
+
+IF 失败 == 临时
+	PRINTFORML  ○ 付款/期限递减/到期清表 全部符合，已还原
+ENDIF
+
+;=================================================
+;T17 旧码翻译层 vs GET_RELATION（A1 缓存已摘，改为验翻译层）
+;CHECK_COUNTRY_RELATION_F 只是 GET_RELATION 的旧码翻译：
+;  GET_RELATION 3 + 同盟期限 -1 → 旧码 4；GET_RELATION 7 → 旧码 7/8/9（附庸类型）
+;这两条之外必须完全同值。失败详情最多 20 行。
+;=================================================
+PRINTFORML 【T17】CHECK_COUNTRY_RELATION_F 翻译层与 GET_RELATION 一致
+临时 = 失败
+对数 = 0
+
+FOR 循环, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(循环)
+		CONTINUE
+	ENDIF
+	FOR 对方, 0, MAX_COUNTRY
+		IF !IS_COUNTRY(对方)
+			CONTINUE
+		ENDIF
+		对数 ++
+		实际 = GET_RELATION(循环, 对方)
+		期望 = CHECK_COUNTRY_RELATION_F(循环, 对方)
+		;翻译规则一：期限 -1 的同盟报 4（永久同盟）
+		IF 实际 == 3 && 期望 == 4
+			CONTINUE
+		ENDIF
+		;翻译规则二：看附庸报 7/8/9（按附庸类型）
+		IF 实际 == 7 && GROUPMATCH(期望, 7, 8, 9)
+			CONTINUE
+		ENDIF
+		IF 实际 == 期望
+			CONTINUE
+		ENDIF
+		失败 ++
+		IF 失败 - 临时 <= 20
+			PRINTFORML  ✗ {循环}-{对方}：GET_RELATION={实际} 旧码={期望}
+		ENDIF
+	NEXT
+NEXT
+
+IF 失败 == 临时
+	PRINTFORML  ○ {对数} 对：翻译层与关系码同义
+ENDIF
+
+;=================================================
+;T18 关系显示函数与关系码一致
+;显示已改读 GET_RELATION：非平凡关系必须落到非默认词，
+;战争/和平/自身必须落到 ―（讨伐对象除外）
+;只抽样 6 个国家互测（含 T14 的取样对），不再全表 1200 对刷屏
+;=================================================
+PRINTFORML 【T18】TMP_TOSTR_COUNTRY_RELATION 与关系码一致
+临时 = 失败
+样本数 = 0
+IF IS_COUNTRY(甲) && IS_COUNTRY(乙) && 甲 != 乙
+	样本:(样本数) = 甲
+	样本数 ++
+	样本:(样本数) = 乙
+	样本数 ++
+ENDIF
+FOR 循环, 1, MAX_COUNTRY
+	IF 样本数 >= 6
+		BREAK
+	ENDIF
+	IF !IS_COUNTRY(循环) || 循环 == 甲 || 循环 == 乙
+		CONTINUE
+	ENDIF
+	样本:(样本数) = 循环
+	样本数 ++
+NEXT
+
+FOR 循环, 0, 样本数
+	FOR 对方, 0, 样本数
+		样1 = 样本:(循环)
+		样2 = 样本:(对方)
+		实际 = GET_RELATION(样1, 样2)
+		;字符串式中函数用 %...% 展开（与 PRINTFORM 里同一写法）
+		显示名 = %TMP_TOSTR_COUNTRY_RELATION(样1, 样2, 1)%
+		略式名 = %TMP_TOSTR_COUNTRY_RELATION(样1, 样2, 0)%
+		IF GROUPMATCH(实际, 0, 2, 5)
+			IF 显示名 != "―" && 显示名 != "讨伐对象"
+				失败 ++
+				PRINTFORML  ✗ {样1}-{样2}（关系{实际}）显示成 %显示名%，应落到 ―
+			ENDIF
+			IF 略式名 != "・" && 略式名 != "讨" && 略式名 != "×"
+				失败 ++
+				PRINTFORML  ✗ {样1}-{样2}（关系{实际}）略式成 %略式名%，应落到 ・
+			ENDIF
+		ELSE
+			IF 显示名 == "―"
+				失败 ++
+				PRINTFORML  ✗ {样1}-{样2}（关系{实际}）落到了默认词 ―
+			ENDIF
+			IF 略式名 == "・"
+				失败 ++
+				PRINTFORML  ✗ {样1}-{样2}（关系{实际}）略式落到了默认字符
+			ENDIF
+		ENDIF
+	NEXT
+NEXT
+
+IF 失败 == 临时
+	PRINTFORML  ○ 抽样 {样本数}×{样本数} 对，显示/略式都没落到默认词
+ENDIF
+
+;=================================================
+;T19 COUNT_ALLIANCE_CONFLICT_F 独立复算
+;函数读 GET_RELATION；这里按「同盟槽/阵营同组」+ 旧缓存的敌对(0) 手工重算同一口径。
+;同盟这一维直接查 ALLY_OF/CAMP_OF（不回头调 GET_RELATION，避免自己验自己）
+;=================================================
+PRINTFORML 【T19】COUNT_ALLIANCE_CONFLICT_F 独立复算
+临时 = 失败
+数 = 0
+
+FOR 循环, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(循环)
+		CONTINUE
+	ENDIF
+	数 ++
+	IF 数 > 6
+		BREAK
+	ENDIF
+	FOR 对方, 0, MAX_COUNTRY
+		IF !IS_COUNTRY(对方) || 对方 == 循环
+			CONTINUE
+		ENDIF
+			期望 = 0
+			FOR 序, 1, MAX_COUNTRY
+				IF !IS_COUNTRY(序) || 序 == 循环 || 序 == 对方
+					CONTINUE
+				ENDIF
+				;同盟：双向矩阵边；阵营：同 CAMP_OF
+				IF !(COUNTRY_ALLY:(循环):(序) != 0) && !(CAMP_OF:(循环) > 0 && CAMP_OF:(循环) == CAMP_OF:(序))
+					CONTINUE
+				ENDIF
+				IF GET_RELATION(序, 对方) == 0
+					;同盟边之间互相冲突；同阵营或同同盟边不算冲突
+					IF !(COUNTRY_ALLY:(序):(对方) != 0) && !(CAMP_OF:(序) > 0 && CAMP_OF:(序) == CAMP_OF:(对方))
+						期望 ++
+					ENDIF
+				ENDIF
+			NEXT
+		实际 = COUNT_ALLIANCE_CONFLICT_F(循环, 对方)
+		IF 实际 != 期望
+			失败 ++
+			PRINTFORML  ✗ 冲突数 {循环}-{对方}：函数{实际} 手工复算{期望}
+		ENDIF
+	NEXT
+NEXT
+
+IF 失败 == 临时
+	PRINTFORML  ○ 前 6 个势力的冲突数与手工复算一致
+ENDIF
+
+;=================================================
+;T20 新增常量与阵营类型钩子
+;1) 外交效果键必须落在 1280-1285，且通道按登记表（百分比 1 / 固定值 2）
+;2) 阵营参战义务：只有战争型/封锁型要，未知类型与空阵营为 0
+;=================================================
+PRINTFORML 【T20】效果键区间 与 阵营类型_参战义务
+临时 = 失败
+原类 = CAMP_TYPE:1
+原望 = CAMP_LEADER:1
+
+IF 效果_阵营军费 != 1280 || 效果_阵营收入 != 1281 || 效果_阵营谈判 != 1282 || 效果_同盟互通 != 1283 || 效果_附庸贡金 != 1284 || 效果_附庸征兵 != 1285
+	失败 ++
+	PRINTFORML  ✗ 外交效果键不是 1280-1285：{效果_阵营军费}/{效果_阵营收入}/{效果_阵营谈判}/{效果_同盟互通}/{效果_附庸贡金}/{效果_附庸征兵}
+ENDIF
+;编号大小无语义，通道必须查登记表：百分比 1 / 固定值 2
+IF 效果_通道查(效果_阵营军费) != 1 || 效果_通道查(效果_阵营收入) != 1 || 效果_通道查(效果_附庸贡金) != 1 || 效果_通道查(效果_附庸征兵) != 1
+	失败 ++
+	PRINTFORML  ✗ 军费/收入/贡金/征兵应为百分比通道(1)，实际{效果_通道查(效果_阵营军费)}/{效果_通道查(效果_阵营收入)}/{效果_通道查(效果_附庸贡金)}/{效果_通道查(效果_附庸征兵)}
+ENDIF
+IF 效果_通道查(效果_阵营谈判) != 2 || 效果_通道查(效果_同盟互通) != 2
+	失败 ++
+	PRINTFORML  ✗ 阵营谈判/同盟互通应为固定值通道(2)，实际{效果_通道查(效果_阵营谈判)}/{效果_通道查(效果_同盟互通)}
+ENDIF
+
+CAMP_LEADER:1 = 甲
+CAMP_TYPE:1 = 1
+CALL 阵营参战义务判定(1)
+IF 阵营类型_参战义务 != 1
+	失败 ++
+	PRINTFORML  ✗ 战争型(1) 参战义务 = {阵营类型_参战义务}，应为 1
+ENDIF
+CAMP_TYPE:1 = 2
+CALL 阵营参战义务判定(1)
+IF 阵营类型_参战义务 != 0
+	失败 ++
+	PRINTFORML  ✗ 经济型(2) 参战义务 = {阵营类型_参战义务}，应为 0
+ENDIF
+CAMP_TYPE:1 = 4
+CALL 阵营参战义务判定(1)
+IF 阵营类型_参战义务 != 1
+	失败 ++
+	PRINTFORML  ✗ 封锁型(4) 参战义务 = {阵营类型_参战义务}，应为 1
+ENDIF
+CAMP_TYPE:1 = 99
+CALL 阵营参战义务判定(1)
+IF 阵营类型_参战义务 != 0
+	失败 ++
+	PRINTFORML  ✗ 未知类型(99) 参战义务 = {阵营类型_参战义务}，应为 0
+ENDIF
+CAMP_TYPE:1 = 0
+CALL 阵营参战义务判定(1)
+IF 阵营类型_参战义务 != 0
+	失败 ++
+	PRINTFORML  ✗ 空类型 参战义务 = {阵营类型_参战义务}，应为 0
+ENDIF
+
+CAMP_TYPE:1 = 原类
+CAMP_LEADER:1 = 原望
+
+IF 失败 == 临时
+	PRINTFORML  ○ 效果键区间与参战义务钩子全部正确，已还原
+ENDIF
+
+;=================================================
+;T21 人物层关系变动 → 国家好感同步
+;CHANGE_RELATION_C_TO_C 是送金/会谈/挑衅的共用出口，
+;它必须同时推进 COUNTRY_FAVOR，否则外交显示会停在旧值
+;=================================================
+PRINTFORML 【T21】CHANGE_RELATION_C_TO_C 与国家好感同步
+临时 = 失败
+原喜 = COUNTRY_FAVOR:(甲):(乙)
+原厌 = REL_LIKE:甲君:乙君
+原战 = REL_HATE:甲君:乙君
+
+CALL CHANGE_RELATION_C_TO_C(甲, 乙, 3, 1)
+CALL SET_FAVOR(甲, 乙, 13)
+期望 = LIMIT(原喜 + 3 - 1, 好感最小, 好感最大)
+IF COUNTRY_FAVOR:(甲):(乙) != 期望
+	失败 ++
+	PRINTFORML  ✗ 人物层 +3/-1 后国家好感 {COUNTRY_FAVOR:(甲):(乙)}，应为{期望}
+ENDIF
+期望 = LIMIT(原厌 + 3, 0, 1500)
+IF REL_LIKE:甲君:乙君 != 期望
+	失败 ++
+	PRINTFORML  ✗ 君主个人好感未变：{REL_LIKE:甲君:乙君}，应为{期望}
+ENDIF
+期望 = LIMIT(原战 + 1, 0, 1500)
+IF REL_HATE:甲君:乙君 != 期望
+	失败 ++
+	PRINTFORML  ✗ 君主个人敌对未变：{REL_HATE:甲君:乙君}，应为{期望}
+ENDIF
+
+;人物层靠反向调用抵消（非君主半减，正反正好对称），君主行再按快照钉死
+CALL CHANGE_RELATION_C_TO_C(甲, 乙, -3, -1)
+CALL SET_FAVOR(甲, 乙, -13)
+COUNTRY_FAVOR:(甲):(乙) = 原喜
+REL_LIKE:甲君:乙君 = 原厌
+REL_HATE:甲君:乙君 = 原战
+
+IF 失败 == 临时
+	PRINTFORML  ○ 人物层与国家层同步正确，已还原
+ENDIF
+
+;=================================================
+;T22 通行权档位与从属码
+;CONFIG:315 四档：0 经典(>=2)｜1 从属双向(6/7)｜2 仅宗主过附庸(7)｜3 禁止
+;新模型没有 8/9，档1/2 必须仍按 6/7 判定
+;=================================================
+PRINTFORML 【T22】TMP_IS_PASSAGE_ALLOWED_F 四档
+临时 = 失败
+原类 = CONFIG:315
+
+CONFIG:315 = 0
+IF TMP_IS_PASSAGE_ALLOWED_F(2) != 1 || TMP_IS_PASSAGE_ALLOWED_F(1) != 0 || TMP_IS_PASSAGE_ALLOWED_F(5) != 1
+	失败 ++
+	PRINTFORML  ✗ 档0：2/1/5 应为 1/0/1
+ENDIF
+CONFIG:315 = 1
+IF TMP_IS_PASSAGE_ALLOWED_F(6) != 1 || TMP_IS_PASSAGE_ALLOWED_F(7) != 1 || TMP_IS_PASSAGE_ALLOWED_F(3) != 0
+	失败 ++
+	PRINTFORML  ✗ 档1：6/7/3 应为 1/1/0
+ENDIF
+CONFIG:315 = 2
+IF TMP_IS_PASSAGE_ALLOWED_F(7) != 1 || TMP_IS_PASSAGE_ALLOWED_F(6) != 0
+	失败 ++
+	PRINTFORML  ✗ 档2：7/6 应为 1/0
+ENDIF
+CONFIG:315 = 3
+IF TMP_IS_PASSAGE_ALLOWED_F(5) != 1 || TMP_IS_PASSAGE_ALLOWED_F(7) != 0
+	失败 ++
+	PRINTFORML  ✗ 档3：5/7 应为 1/0
+ENDIF
+
+CONFIG:315 = 原类
+
+IF 失败 == 临时
+	PRINTFORML  ○ 四档通行判定全部正确，已还原 CONFIG:315
+ENDIF
+
+;=================================================
+;T23 判定分：GET_DIPLO_SCORE 是唯一判定入口
+;参数非法 → -999；好感 / 敌对度 / 威望 各单动一项，分按刻度变化
+;倾向参数只由类型函数给，本段同时核对倾向表与「偏置 = −门槛」
+;=================================================
+PRINTFORML 【T23】GET_DIPLO_SCORE / 国力对比分 / 倾向表
+临时 = 失败
+原喜乙 = COUNTRY_FAVOR:(乙):(甲)
+原敌 = COUNTRY_HOSTILITY:(乙):(甲)
+原望 = COUNTRY_PRESTIGE:(甲)
+原望乙 = COUNTRY_PRESTIGE:(乙)
+原倾 = COUNTRY_AI_DIPLO:(乙)
+原策 = COUNTRY_POLICY:(乙)
+
+CALL GET_DIPLO_SCORE(甲, 甲, 0)
+IF RESULT != -999
+	失败 ++
+	PRINTFORML  ✗ 同国自提案 RESULT={RESULT}，应为 -999
+ENDIF
+CALL GET_DIPLO_SCORE(-1, 乙, 0)
+IF RESULT != -999
+	失败 ++
+	PRINTFORML  ✗ 非法提案方 RESULT={RESULT}，应为 -999
+ENDIF
+CALL 国力对比分(甲, -1)
+IF RESULT != 0
+	失败 ++
+	PRINTFORML  ✗ 非法参数国力对比分 RESULT={RESULT}，应为 0
+ENDIF
+;自己对自己：三项各 10 点。临时国力值要先由回合末生成，没有就跳过（不把没生成当成错）
+IF TMP_SUM_ECONOMY:(甲) > 0 && TMP_SUM_POLITICS_POWER:(甲) > 0 && TMP_SUM_SOLDIER:(甲) > 0
+	CALL 国力对比分(甲, 甲)
+	IF RESULT != 30
+		失败 ++
+		PRINTFORML  ✗ 自己对自己国力对比分 {RESULT}，应为 30（三项各 10）
+	ENDIF
+ELSE
+	PRINTFORML  － 临时国力值未生成，跳过「自己对自己 = 30」这一条
+ENDIF
+IF 要求基准难度(0) != 20 || 要求基准难度(1) != 35 || 要求基准难度(2) != 30 || 要求基准难度(3) != 45 || 要求基准难度(9) != 40
+	失败 ++
+	PRINTFORML  ✗ 要求基准难度 {要求基准难度(0)}/{要求基准难度(1)}/{要求基准难度(2)}/{要求基准难度(3)}/{要求基准难度(9)}，应为 20/35/30/45/40
+ENDIF
+
+;基准：接受方务实(2)、无好感无敌对、提案方威望 4 级
+COUNTRY_AI_DIPLO:(乙) = 2
+COUNTRY_FAVOR:(乙):(甲) = 0
+COUNTRY_HOSTILITY:(乙):(甲) = 0
+COUNTRY_PRESTIGE:(甲) = 0
+COUNTRY_PRESTIGE:(乙) = 0
+CALL 国力对比分(乙, 甲)
+期望 = RESULT / 判定刻度_国力 - 要求基准难度(0)
+CALL GET_DIPLO_SCORE(甲, 乙, 0)
+IF RESULT != 期望
+	失败 ++
+	PRINTFORML  ✗ 基准分 {RESULT}，应为{期望}（国力/10 − 20）
+ENDIF
+基分 = RESULT
+
+;好感 +6500 → +6500/200 = +32（量纲换算后同比例）
+COUNTRY_FAVOR:(乙):(甲) = 6500
+CALL GET_DIPLO_SCORE(甲, 乙, 0)
+期望 = 基分 + 6500 / 判定刻度_好感
+IF RESULT != 期望
+	失败 ++
+	PRINTFORML  ✗ 好感 6500 后 {RESULT}，应为{期望}
+ENDIF
+
+;敌对度 +120 → −(120/2)×60/100 = −36
+COUNTRY_FAVOR:(乙):(甲) = 0
+COUNTRY_HOSTILITY:(乙):(甲) = 120
+期望 = 基分 - 120 / 判定刻度_敌对 * 60 / 100
+CALL GET_DIPLO_SCORE(甲, 乙, 0)
+IF RESULT != 期望
+	失败 ++
+	PRINTFORML  ✗ 敌对度 120 后 {RESULT}，应为{期望}
+ENDIF
+
+;提案方威望 5 级 → +每级威望偏置
+COUNTRY_HOSTILITY:(乙):(甲) = 0
+COUNTRY_PRESTIGE:(甲) = 5
+期望 = 基分 + 每级威望偏置
+CALL GET_DIPLO_SCORE(甲, 乙, 0)
+IF RESULT != 期望
+	失败 ++
+	PRINTFORML  ✗ 提案方威望 5 级后 {RESULT}，应为{期望}
+ENDIF
+COUNTRY_PRESTIGE:(甲) = 0
+
+;倾向表：门槛与偏置必须成对
+COUNTRY_POLICY:(乙) = AI_好战
+COUNTRY_AI_DIPLO:(乙) = 0
+CALL 应用外交倾向(乙)
+IF COUNTRY_AI_DIPLO:(乙) != 4
+	失败 ++
+	PRINTFORML  ✗ 好战方针应映射倾向 4，得到{COUNTRY_AI_DIPLO:(乙)}
+ENDIF
+IF 外交倾向_门槛 != 5 || 外交倾向_偏置 != -5
+	失败 ++
+	PRINTFORML  ✗ 威压门槛/偏置 {外交倾向_门槛}/{外交倾向_偏置}，应为 5/-5
+ENDIF
+
+COUNTRY_AI_DIPLO:(乙) = 1
+CALL 应用外交倾向(乙)
+IF 外交倾向_门槛 != -15 || 外交倾向_好感权重 != 120 || 外交倾向_实力权重 != 60 || 外交倾向_敌对 != 20 || 外交倾向_背盟 != 5 || 外交倾向_独立 != 30
+	失败 ++
+	PRINTFORML  ✗ 亲善表 {外交倾向_门槛}/{外交倾向_好感权重}/{外交倾向_实力权重}/{外交倾向_敌对}/{外交倾向_背盟}/{外交倾向_独立}，应为 -15/120/60/20/5/30
+ENDIF
+IF 外交倾向_偏置 != 15
+	失败 ++
+	PRINTFORML  ✗ 亲善偏置 {外交倾向_偏置}，应为 15
+ENDIF
+
+COUNTRY_AI_DIPLO:(乙) = 3
+CALL 应用外交倾向(乙)
+IF 外交倾向_门槛 != 20 || 外交倾向_敌对 != 80 || 外交倾向_支援 != 30 || 外交倾向_偏置 != -20
+	失败 ++
+	PRINTFORML  ✗ 警戒表 {外交倾向_门槛}/{外交倾向_敌对}/{外交倾向_支援}/{外交倾向_偏置}，应为 20/80/30/-20
+ENDIF
+
+COUNTRY_AI_DIPLO:(乙) = 6
+CALL 应用外交倾向(乙)
+IF 外交倾向_门槛 != 30 || 外交倾向_支援 != 10 || 外交倾向_独立 != 50 || 外交倾向_偏置 != -30
+	失败 ++
+	PRINTFORML  ✗ 孤立表 {外交倾向_门槛}/{外交倾向_支援}/{外交倾向_独立}/{外交倾向_偏置}，应为 30/10/50/-30
+ENDIF
+
+;未定义倾向号 → 类型函数不存在，保持默认口径（门槛 0、权重 100）
+COUNTRY_AI_DIPLO:(乙) = 99
+CALL 应用外交倾向(乙)
+IF 外交倾向_门槛 != 0 || 外交倾向_好感权重 != 100 || 外交倾向_偏置 != 0
+	失败 ++
+	PRINTFORML  ✗ 未定义倾向号后 {外交倾向_门槛}/{外交倾向_好感权重}/{外交倾向_偏置}，应保持 0/100/0
+ENDIF
+
+;判定只读原始数：把态度输出写成垃圾，重算结果必须一样
+COUNTRY_AI_DIPLO:(乙) = 2
+CALL GET_DIPLO_SCORE(甲, 乙, 1)
+差 = RESULT
+态度_显示 '= "乱写"
+态度_基底 = 99
+态度_特殊名 '= "乱写"
+CALL GET_DIPLO_SCORE(甲, 乙, 1)
+IF RESULT != 差
+	失败 ++
+	PRINTFORML  ✗ 判定分受态度输出影响：{RESULT} vs {差}（态度只许喂显示）
+ENDIF
+
+COUNTRY_FAVOR:(乙):(甲) = 原喜乙
+COUNTRY_HOSTILITY:(乙):(甲) = 原敌
+COUNTRY_PRESTIGE:(甲) = 原望
+COUNTRY_PRESTIGE:(乙) = 原望乙
+COUNTRY_AI_DIPLO:(乙) = 原倾
+COUNTRY_POLICY:(乙) = 原策
+
+IF 失败 == 临时
+	PRINTFORML  ○ 判定分、倾向表、态度隔离全部正确，已还原
+ENDIF
+
+;=================================================
+;T24 态度三层：基底（唯一公式）→ 改名（按关系）→ 特殊（条件覆盖）
+;基底只读原始数，关系只影响改名层；特殊层命中就盖掉前两层
+;=================================================
+PRINTFORML 【T24】态度基底 / 改名 / 特殊
+临时 = 失败
+
+;先确认空串赋值与本页的字符串判定口径（后面多处要判「特殊名非空」）
+显示名 '= ""
+IF STRLENS(显示名) == 0
+	;正常
+ELSE
+	失败 ++
+	PRINTFORML  ✗ 空串赋值后长度为 {STRLENS(显示名)}，应为 0
+ENDIF
+原喜乙 = COUNTRY_FAVOR:(乙):(甲)
+原喜 = COUNTRY_FAVOR:(甲):(乙)
+原敌 = COUNTRY_HOSTILITY:(乙):(甲)
+原敌乙 = COUNTRY_HOSTILITY:(甲):(乙)
+原望 = COUNTRY_PRESTIGE:(甲)
+原望乙 = COUNTRY_PRESTIGE:(乙)
+原倾 = COUNTRY_AI_DIPLO:(乙)
+原倾甲 = COUNTRY_AI_DIPLO:(甲)
+原策 = COUNTRY_POLICY:(乙)
+原战 = COUNTRY_WAR:(甲):(乙)
+原战逆 = COUNTRY_WAR:(乙):(甲)
+原和 = COUNTRY_PEACE:(甲):(乙)
+原和逆 = COUNTRY_PEACE:(乙):(甲)
+原停 = COUNTRY_TRUCE:(甲):(乙)
+原停逆 = COUNTRY_TRUCE:(乙):(甲)
+原盟甲 = COUNTRY_ALLY:(甲):(乙)
+原盟乙 = COUNTRY_ALLY:(乙):(甲)
+原营甲 = CAMP_OF:(甲)
+原营乙 = CAMP_OF:(乙)
+原宗甲 = SOVEREIGN:(甲)
+原宗乙 = SOVEREIGN:(乙)
+原联甲 = COUNTRY_Union_REFERENCE:(甲):0
+原联乙 = COUNTRY_Union_REFERENCE:(乙):0
+原经甲 = TMP_SUM_ECONOMY:(甲)
+原经乙 = TMP_SUM_ECONOMY:(乙)
+原政甲 = TMP_SUM_POLITICS_POWER:(甲)
+原政乙 = TMP_SUM_POLITICS_POWER:(乙)
+原兵甲 = TMP_SUM_SOLDIER:(甲)
+原兵乙 = TMP_SUM_SOLDIER:(乙)
+
+;清空样本对的关系，避免联邦/阵营盖住构造
+COUNTRY_WAR:(甲):(乙) = 0
+COUNTRY_WAR:(乙):(甲) = 0
+COUNTRY_TRUCE:(甲):(乙) = 0
+COUNTRY_TRUCE:(乙):(甲) = 0
+COUNTRY_PEACE:(甲):(乙) = 0
+COUNTRY_PEACE:(乙):(甲) = 0
+COUNTRY_ALLY:(甲):(乙) = 0
+COUNTRY_ALLY:(乙):(甲) = 0
+CAMP_OF:(甲) = 0
+CAMP_OF:(乙) = 0
+SOVEREIGN:(甲) = 0
+SOVEREIGN:(乙) = 0
+COUNTRY_Union_REFERENCE:(甲):0 = 0
+COUNTRY_Union_REFERENCE:(乙):0 = 0
+
+;基底与关系无关：改成同盟，基底必须原封不动
+COUNTRY_AI_DIPLO:(乙) = 2
+COUNTRY_FAVOR:(乙):(甲) = 0
+COUNTRY_HOSTILITY:(乙):(甲) = 0
+CALL GET_ATTITUDE_BASE(乙, 甲)
+基分 = 态度_基底
+COUNTRY_ALLY:(甲):(乙) = 5
+COUNTRY_ALLY:(乙):(甲) = 5
+CALL GET_ATTITUDE_BASE(乙, 甲)
+IF 态度_基底 != 基分
+	失败 ++
+	PRINTFORML  ✗ 同盟关系改变了基底层：{态度_基底} vs {基分}（基底不许读关系）
+ENDIF
+COUNTRY_ALLY:(甲):(乙) = 0
+COUNTRY_ALLY:(乙):(甲) = 0
+
+;好感上升不许把基底压低；威望固定 7 级，保证确定落进亲密档
+COUNTRY_PRESTIGE:(甲) = 9
+COUNTRY_FAVOR:(乙):(甲) = 1500
+CALL GET_ATTITUDE_BASE(乙, 甲)
+IF 态度_基底 < 基分
+	失败 ++
+	PRINTFORML  ✗ 好感 1500 后基底反而下降：{态度_基底} < {基分}
+ENDIF
+IF 态度_基底 != 态度_亲密
+	失败 ++
+	PRINTFORML  ✗ 好感 1500 应为亲密，得到{态度_基底}
+ENDIF
+
+;战争：关系码 0 时一律显示敌视（唯二的硬覆盖之一）
+;关系是有向的：GET_ATTITUDE(乙,甲) 读的是 乙→甲 那一格，战争必须写同方向
+;注意：GET_RELATION 里同盟/阵营的优先级高于战争，所以这里不能挂着同盟测战争
+COUNTRY_ALLY:(甲):(乙) = 0
+COUNTRY_ALLY:(乙):(甲) = 0
+COUNTRY_WAR:(乙):(甲) = 1
+CALL GET_ATTITUDE(乙, 甲)
+IF 态度_显示 == "敌视"
+	;命中即通过
+ELSE
+	失败 ++
+	PRINTFORML  ✗ 战争状态应显示敌视，得到「%态度_显示%」
+ENDIF
+COUNTRY_WAR:(乙):(甲) = 0
+
+;优先级本身就是规则的一部分：同盟与战争并存时关系码是 3（同盟压过战争），
+;态度层跟着关系码走，不许自己另造一套优先级
+COUNTRY_ALLY:(甲):(乙) = 5
+COUNTRY_ALLY:(乙):(甲) = 5
+COUNTRY_WAR:(乙):(甲) = 1
+IF GET_RELATION(乙, 甲) != 3
+	失败 ++
+	PRINTFORML  ✗ 同盟+战争并存时关系码应为 3（同盟优先），得到{GET_RELATION(乙, 甲)}
+ENDIF
+COUNTRY_WAR:(乙):(甲) = 0
+
+;同盟 + 亲密 → 可靠的盟友
+CALL GET_ATTITUDE(乙, 甲)
+IF STRLENS(REPLACE(态度_显示, "盟友", "")) != STRLENS(态度_显示)
+	;命中即通过
+ELSE
+	失败 ++
+	PRINTFORML  ✗ 同盟 + 亲密应含「盟友」，得到「%态度_显示%」
+ENDIF
+
+;我为其宗主 + 亲密 → 忠诚的属国
+;视角换成甲，所以要把「甲 → 乙」的方向也钉住
+COUNTRY_ALLY:(甲):(乙) = 0
+COUNTRY_ALLY:(乙):(甲) = 0
+COUNTRY_AI_DIPLO:(甲) = 2
+COUNTRY_PRESTIGE:(乙) = 9
+COUNTRY_FAVOR:(甲):(乙) = 1500
+COUNTRY_HOSTILITY:(甲):(乙) = 0
+SOVEREIGN:(乙) = 甲
+CALL GET_ATTITUDE(甲, 乙)
+IF STRLENS(REPLACE(态度_显示, "属国", "")) != STRLENS(态度_显示)
+	;命中即通过
+ELSE
+	失败 ++
+	PRINTFORML  ✗ 宗主视角 + 亲密应含「属国」，得到「%态度_显示%」
+ENDIF
+SOVEREIGN:(乙) = 0
+
+;自身：基底保持中立，显示走改名层默认分支
+CALL GET_ATTITUDE(甲, 甲)
+IF 态度_显示 == "中立"
+	;命中即通过
+ELSE
+	失败 ++
+	PRINTFORML  ✗ 自身应显示中立，得到「%态度_显示%」
+ENDIF
+
+;特殊层：对方远强于我 + 好感高 + 敌对度高 → 渴望支配
+COUNTRY_AI_DIPLO:(乙) = 2
+COUNTRY_FAVOR:(甲):(乙) = 900
+COUNTRY_HOSTILITY:(甲):(乙) = 80
+TMP_SUM_ECONOMY:(乙) = 10
+TMP_SUM_POLITICS_POWER:(乙) = 10
+TMP_SUM_SOLDIER:(乙) = 10
+TMP_SUM_ECONOMY:(甲) = 200
+TMP_SUM_POLITICS_POWER:(甲) = 200
+TMP_SUM_SOLDIER:(甲) = 200
+CALL GET_ATTITUDE_SPECIAL(乙, 甲)
+IF 态度_特殊名 == "渴望支配"
+	;命中即通过
+ELSE
+	失败 ++
+	PRINTFORML  ✗ 条件满足时特殊名应为渴望支配，得到「%态度_特殊名%」
+ENDIF
+;特殊层要盖掉改名层（战争仍写同方向 乙→甲）
+COUNTRY_WAR:(乙):(甲) = 1
+CALL GET_ATTITUDE(乙, 甲)
+IF 态度_显示 == "渴望支配"
+	;命中即通过
+ELSE
+	失败 ++
+	PRINTFORML  ✗ 特殊层应压过战争改名，得到「%态度_显示%」
+ENDIF
+COUNTRY_WAR:(乙):(甲) = 0
+
+;自身：特殊层必须空转（空串不用 == "" 判，改看长度，别绕进字面量歧义）
+CALL GET_ATTITUDE_SPECIAL(甲, 甲)
+IF STRLENS(态度_特殊名) == 0
+	;命中即通过
+ELSE
+	失败 ++
+	PRINTFORML  ✗ 自身的特殊名应为空，得到「%态度_特殊名%」（长度 {STRLENS(态度_特殊名)}）
+ENDIF
+
+;还原
+TMP_SUM_ECONOMY:(甲) = 原经甲
+TMP_SUM_ECONOMY:(乙) = 原经乙
+TMP_SUM_POLITICS_POWER:(甲) = 原政甲
+TMP_SUM_POLITICS_POWER:(乙) = 原政乙
+TMP_SUM_SOLDIER:(甲) = 原兵甲
+TMP_SUM_SOLDIER:(乙) = 原兵乙
+COUNTRY_FAVOR:(乙):(甲) = 原喜乙
+COUNTRY_FAVOR:(甲):(乙) = 原喜
+COUNTRY_HOSTILITY:(乙):(甲) = 原敌
+COUNTRY_HOSTILITY:(甲):(乙) = 原敌乙
+COUNTRY_PRESTIGE:(甲) = 原望
+COUNTRY_PRESTIGE:(乙) = 原望乙
+COUNTRY_AI_DIPLO:(乙) = 原倾
+COUNTRY_AI_DIPLO:(甲) = 原倾甲
+COUNTRY_POLICY:(乙) = 原策
+COUNTRY_WAR:(甲):(乙) = 原战
+COUNTRY_WAR:(乙):(甲) = 原战逆
+COUNTRY_PEACE:(甲):(乙) = 原和
+COUNTRY_PEACE:(乙):(甲) = 原和逆
+COUNTRY_TRUCE:(甲):(乙) = 原停
+COUNTRY_TRUCE:(乙):(甲) = 原停逆
+COUNTRY_ALLY:(甲):(乙) = 原盟甲
+COUNTRY_ALLY:(乙):(甲) = 原盟乙
+CAMP_OF:(甲) = 原营甲
+CAMP_OF:(乙) = 原营乙
+SOVEREIGN:(甲) = 原宗甲
+SOVEREIGN:(乙) = 原宗乙
+COUNTRY_Union_REFERENCE:(甲):0 = 原联甲
+COUNTRY_Union_REFERENCE:(乙):0 = 原联乙
+
+IF 失败 == 临时
+	PRINTFORML  ○ 态度三层与特殊层覆盖全部正确，已还原
+ENDIF
+
+;----------------------------------------------------------------
+;T25 敌对度闭环第 1 步：停战 / 同盟的降温是否真写进两向
+;攻城 +5/+15 与每回合 +6/-2 没法在调试页触发，靠人连跑回合看
+;----------------------------------------------------------------
+CALL SINGLE_DRAWLINE
+PRINTFORML 【T25】敌对度闭环：停战 / 同盟降温
+临时 = 失败
+
+;停战：从 0 起算，两向都该落到 停战敌对度下降
+COUNTRY_WAR:(甲):(乙) = 1
+COUNTRY_WAR:(乙):(甲) = 1
+COUNTRY_TRUCE:(甲):(乙) = 0
+COUNTRY_TRUCE:(乙):(甲) = 0
+COUNTRY_HOSTILITY:(甲):(乙) = 0
+COUNTRY_HOSTILITY:(乙):(甲) = 0
+CALL MAKE_TRUCE(甲, 乙, 5)
+IF RESULT != 1
+	失败 ++
+	PRINTFORML  ✗ MAKE_TRUCE 应返回 1，得到{RESULT}
+ENDIF
+基值 = COUNTRY_HOSTILITY:(甲):(乙)
+IF 基值 != 停战敌对度下降
+	失败 ++
+	PRINTFORML  ✗ 停战后甲对乙敌对度应为{停战敌对度下降}，得到{基值}
+ENDIF
+基值 = COUNTRY_HOSTILITY:(乙):(甲)
+IF 基值 != 停战敌对度下降
+	失败 ++
+	PRINTFORML  ✗ 停战后乙对甲敌对度应为{停战敌对度下降}，得到{基值}
+ENDIF
+
+;同盟：只在甲乙都没同盟、也没有从属国时才测（有从属会连带递归建盟，拆不干净）
+有从属 = 0
+FOR 循环, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(循环)
+		CONTINUE
+	ENDIF
+	IF SOVEREIGN:(循环) == 甲 || SOVEREIGN:(循环) == 乙
+		有从属 = 1
+	ENDIF
+NEXT
+IF 原盟甲 == 0 && 原盟乙 == 0 && 有从属 == 0
+	COUNTRY_HOSTILITY:(甲):(乙) = 0
+	COUNTRY_HOSTILITY:(乙):(甲) = 0
+	CALL INIT_ALLIANCE(甲, 乙, 5)
+	IF RESULT != 1
+		失败 ++
+		PRINTFORML  ✗ INIT_ALLIANCE 应返回 1，得到{RESULT}
+	ENDIF
+	IF COUNTRY_HOSTILITY:(甲):(乙) != 同盟敌对度下降
+		失败 ++
+		基值 = COUNTRY_HOSTILITY:(甲):(乙)
+		PRINTFORML  ✗ 同盟后甲对乙敌对度应为{同盟敌对度下降}，得到{基值}
+	ENDIF
+	IF COUNTRY_HOSTILITY:(乙):(甲) != 同盟敌对度下降
+		失败 ++
+		基值 = COUNTRY_HOSTILITY:(乙):(甲)
+		PRINTFORML  ✗ 同盟后乙对甲敌对度应为{同盟敌对度下降}，得到{基值}
+	ENDIF
+	;拆掉刚建的盟，还原成原样
+	CALL LEAVE_ALLY(甲)
+	CALL LEAVE_ALLY(乙)
+ELSE
+	PRINTFORML  － 甲乙已有同盟或从属国，跳过同盟降温（不拆真人存档里的盟）
+ENDIF
+
+;矩阵现状：只读统计，正负零各多少对
+计正 = 0
+计负 = 0
+计零 = 0
+极值 = 0
+极对甲 = -1
+极对乙 = -1
+FOR 循环, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(循环)
+		CONTINUE
+	ENDIF
+	FOR 对方, 0, MAX_COUNTRY
+		IF !IS_COUNTRY(对方) || 对方 == 循环
+			CONTINUE
+		ENDIF
+		基值 = COUNTRY_HOSTILITY:(循环):(对方)
+		IF 基值 > 0
+			计正 ++
+		ELSEIF 基值 < 0
+			计负 ++
+		ELSE
+			计零 ++
+		ENDIF
+		IF ABS(基值) > ABS(极值)
+			极值 = 基值
+			极对甲 = 循环
+			极对乙 = 对方
+		ENDIF
+	NEXT
+NEXT
+PRINTFORML  矩阵现状：正{计正} 对 / 负{计负} 对 / 零{计零} 对
+IF 极对甲 >= 0
+	PRINTFORML @"绝对值最大：%GET_COUNTRY_NAME(极对甲)% → %GET_COUNTRY_NAME(极对乙)% = {极值}"
+ENDIF
+IF 计正 == 0
+	PRINTFORML  － 矩阵当前没有正值：调试页不结算回合，战争 +6 只在回合末加；跑过一回合再来看
+ENDIF
+
+;还原
+COUNTRY_WAR:(甲):(乙) = 原战
+COUNTRY_WAR:(乙):(甲) = 原战逆
+COUNTRY_PEACE:(甲):(乙) = 原和
+COUNTRY_PEACE:(乙):(甲) = 原和逆
+COUNTRY_TRUCE:(甲):(乙) = 原停
+COUNTRY_TRUCE:(乙):(甲) = 原停逆
+COUNTRY_HOSTILITY:(甲):(乙) = 原敌乙
+COUNTRY_HOSTILITY:(乙):(甲) = 原敌
+COUNTRY_ALLY:(甲):(乙) = 原盟甲
+COUNTRY_ALLY:(乙):(甲) = 原盟乙
+
+IF 失败 == 临时
+	PRINTFORML  ○ 停战 / 同盟两向降温正确，矩阵统计已打印
+ELSE
+	PRINTFORML  ✗ 本批新增 {失败 - 临时} 处异常
+ENDIF
+
+;----------------------------------------------------------------
+;T26 选城关系项：旧式（已停用）与 705 现行公式并排
+;705 已改成「国家层好感 - 有向敌对度×15 + 恶名×50，钳 300-6000」
+;这里用同一把尺子把两式都算出来，看换公式后升降各多少座城
+;----------------------------------------------------------------
+CALL SINGLE_DRAWLINE
+PRINTFORML 【T26】选城关系项：旧式（已停用） vs 705 现行（×15，钳 300-6000）
+君主 = GET_COUNTRY_BOSS(甲)
+城市数 = 0
+旧和 = 0
+新和 = 0
+旧底 = 0
+新底 = 0
+升数 = 0
+降数 = 0
+
+FOR 循环, 1, GET_CITY_NUM() + 1
+	对方 = CITY_OWNER:(循环)
+	IF !IS_COUNTRY(对方) || 对方 == 甲
+		CONTINUE
+	ENDIF
+	对方君 = GET_COUNTRY_BOSS(对方)
+	旧项 = 1500 + REL_HATE:(君主):(对方君) + DIPLOMACY_HATE:(对方) * 50 - REL_LIKE:(君主):(对方君)
+	旧项 = MAX(旧项 * 100 / 3000, 1)
+	新项 = 1500 - GET_FAVOR(甲, 对方) + COUNTRY_HOSTILITY:(甲):(对方) * 15 + DIPLOMACY_HATE:(对方) * 50
+	新项 = LIMIT(新项, 300, 6000) * 100 / 3000
+
+	城市数 ++
+	旧和 += 旧项
+	新和 += 新项
+	IF 旧项 <= 1
+		旧底 ++
+	ENDIF
+	IF 新项 <= 10
+		新底 ++
+	ENDIF
+	IF 新项 * 100 > 旧项 * 150
+		升数 ++
+	ELSEIF 新项 * 150 < 旧项 * 100
+		降数 ++
+	ENDIF
+NEXT
+
+IF 城市数 <= 0
+	PRINTFORML  － 没有可取样城市（甲={甲}），跳过
+ELSE
+	PRINTFORML  取样{城市数} 座城：旧式均值{旧和 / 城市数} / 新式均值{新和 / 城市数}
+	PRINTFORML  触底（永不攻打）：旧式{旧底} 座 / 新式{新底} 座
+	PRINTFORML  明显上调（>1.5 倍）：{升数} 座；明显下调（<0.67 倍）：{降数} 座
+	IF 升数 + 降数 > 城市数 / 2
+		PRINTFORML  － 超过一半城市换了档次：×15 或恶名项需要重标
+	ENDIF
+ENDIF
+
+;一对具体的国家，把两式的中间量摊开，方便看是哪一项在拉扯
+对方 = 乙
+对方君 = GET_COUNTRY_BOSS(对方)
+IF IS_COUNTRY(对方) && 对方 != 甲
+	旧项 = 1500 + REL_HATE:(君主):(对方君) + DIPLOMACY_HATE:(对方) * 50 - REL_LIKE:(君主):(对方君)
+	PRINTFORML  取样对 {甲}→{乙}：旧式原始 {旧项}（钳后 {MAX(旧项 * 100 / 3000, 1)}）
+	新项 = 1500 - GET_FAVOR(甲, 对方) + COUNTRY_HOSTILITY:(甲):(对方) * 15 + DIPLOMACY_HATE:(对方) * 50
+	PRINTFORML 　　　　　　　　 新式原始 {新项}（钳后 {LIMIT(新项, 300, 6000) * 100 / 3000}）
+	拆喜 = GET_FAVOR(甲, 对方)
+	拆敌 = COUNTRY_HOSTILITY:(甲):(对方)
+	拆恶 = DIPLOMACY_HATE:(对方)
+	PRINTFORML 　　　　　　　　 拆分：好感 {拆喜} / 敌对 {拆敌} / 恶名 {拆恶}
+ENDIF
+
+;----------------------------------------------------------------
+;T27 侵略度轴（4.7）：初值按方针映射一次、标志落表后不再覆盖、读口钳 0-100
+;----------------------------------------------------------------
+CALL SINGLE_DRAWLINE
+PRINTFORML 【T27】侵略度：初值映射 / 只初始化一次 / 读口钳制
+临时 = 失败
+原策 = COUNTRY_POLICY:(甲)
+原侵 = COUNTRY_AGGRESSION:(甲)
+原侵设 = COUNTRY_AGGRESSION_SET:(甲)
+
+;只映射一次：清标志后重算，再改方针也不覆盖
+COUNTRY_AGGRESSION_SET:(甲) = 0
+COUNTRY_POLICY:(甲) = AI_好战
+CALL 初始化侵略度(甲)
+IF COUNTRY_AGGRESSION:(甲) != 65
+	失败 ++
+	PRINTFORML  ✗ 好战方针侵略度应为 65，得到{COUNTRY_AGGRESSION:(甲)}
+ENDIF
+IF !COUNTRY_AGGRESSION_SET:(甲)
+	失败 ++
+	PRINTFORML  ✗ 初始化后标志应为 1
+ENDIF
+
+COUNTRY_AGGRESSION:(甲) = 10
+COUNTRY_POLICY:(甲) = AI_蛮行
+CALL 初始化侵略度(甲)
+IF COUNTRY_AGGRESSION:(甲) != 10
+	失败 ++
+	PRINTFORML  ✗ 已初始化过就不许再覆盖，应为 10，得到{COUNTRY_AGGRESSION:(甲)}
+ENDIF
+
+;其余几档初值
+COUNTRY_AGGRESSION_SET:(甲) = 0
+COUNTRY_POLICY:(甲) = AI_防卫
+CALL 初始化侵略度(甲)
+IF COUNTRY_AGGRESSION:(甲) != 35
+	失败 ++
+	PRINTFORML  ✗ 防卫方针侵略度应为 35，得到{COUNTRY_AGGRESSION:(甲)}
+ENDIF
+COUNTRY_AGGRESSION_SET:(甲) = 0
+COUNTRY_POLICY:(甲) = AI_ホフゴブリン
+CALL 初始化侵略度(甲)
+IF COUNTRY_AGGRESSION:(甲) != 100
+	失败 ++
+	PRINTFORML  ✗ ホフゴブリン方针侵略度应为 100，得到{COUNTRY_AGGRESSION:(甲)}
+ENDIF
+
+;读口钳制 + 写口钳制
+COUNTRY_AGGRESSION:(甲) = 150
+IF GET_AGGRESSION(甲) != 100
+	失败 ++
+	PRINTFORML  ✗ 读口应钳到 100，得到{GET_AGGRESSION(甲)}
+ENDIF
+COUNTRY_AGGRESSION:(甲) = 0
+CALL SET_AGGRESSION(甲, -30)
+IF COUNTRY_AGGRESSION:(甲) != 0
+	失败 ++
+	PRINTFORML  ✗ 写口应钳到 0，得到{COUNTRY_AGGRESSION:(甲)}
+ENDIF
+
+;还原
+COUNTRY_POLICY:(甲) = 原策
+COUNTRY_AGGRESSION:(甲) = 原侵
+COUNTRY_AGGRESSION_SET:(甲) = 原侵设
+
+IF 失败 == 临时
+	PRINTFORML  ○ 侵略度初值、单次初始化、读写钳制全部正确，已还原
+ENDIF
+
+;T28 附庸类型 / 联邦类型：默认值与逐型参数（阶段 5）
+;----------------------------------------------------------------
+CALL SINGLE_DRAWLINE
+PRINTFORML 【T28】附庸类型 / 联邦类型参数
+临时 = 失败
+原附类 = VASSAL_TYPE:乙
+原联 = FED_TYPE:甲
+
+;类型 0：未知兜底
+VASSAL_TYPE:乙 = 0
+CALL 应用附属类型(乙)
+IF 附属类型_贡金 != 25 || 附属类型_初始独立度 != 50
+	失败 ++
+	PRINTFORML  ✗ 未知附庸类型应为 25％/50％，得到{附属类型_贡金}％/{附属类型_初始独立度}
+ENDIF
+
+;类型 1 保护国
+VASSAL_TYPE:乙 = 1
+CALL 应用附属类型(乙)
+IF 附属类型_贡金 != 10 || 附属类型_初始独立度 != 40
+	失败 ++
+	PRINTFORML  ✗ 保护国应为 10％/40％，得到{附属类型_贡金}％/{附属类型_初始独立度}
+ENDIF
+;类型 3 傀儡
+VASSAL_TYPE:乙 = 3
+CALL 应用附属类型(乙)
+IF 附属类型_贡金 != 40 || 附属类型_初始独立度 != 60
+	失败 ++
+	PRINTFORML  ✗ 傀儡应为 40％/60％，得到{附属类型_贡金}％/{附属类型_初始独立度}
+ENDIF
+
+;联邦 0 = 100%/100%
+FED_TYPE:甲 = 0
+CALL 应用联邦类型(甲)
+IF 联邦类型_贡金修正 != 100 || 联邦类型_独立增速 != 100
+	失败 ++
+	PRINTFORML  ✗ 无联邦应为 100/100，得到{联邦类型_贡金修正}/{联邦类型_独立增速}
+ENDIF
+;联邦 2 殖民帝国 150/80
+FED_TYPE:甲 = 2
+CALL 应用联邦类型(甲)
+IF 联邦类型_贡金修正 != 150 || 联邦类型_独立增速 != 80
+	失败 ++
+	PRINTFORML  ✗ 殖民帝国应为 150/80，得到{联邦类型_贡金修正}/{联邦类型_独立增速}
+ENDIF
+;联邦 3 联姻网络 50/120
+FED_TYPE:甲 = 3
+CALL 应用联邦类型(甲)
+IF 联邦类型_贡金修正 != 50 || 联邦类型_独立增速 != 120
+	失败 ++
+	PRINTFORML  ✗ 联姻网络应为 50/120，得到{联邦类型_贡金修正}/{联邦类型_独立增速}
+ENDIF
+
+;还原
+VASSAL_TYPE:乙 = 原附类
+FED_TYPE:甲 = 原联
+IF 失败 == 临时
+	PRINTFORML  ○ 附庸/联邦类型参数全部正确，已还原
+ENDIF
+
+;T29 附庸线：贡金 / 独立度 / 并合门限（阶段 5）
+;----------------------------------------------------------------
+CALL SINGLE_DRAWLINE
+PRINTFORML 【T29】附庸线：贡金入账 / 独立度增减 / 并合门限
+临时 = 失败
+原宗乙 = SOVEREIGN:乙
+原附类 = VASSAL_TYPE:乙
+原附度 = VASSAL_INDEP:乙
+原附限 = VASSAL_TERM:乙
+原联 = FED_TYPE:甲
+原金附 = MONEY:甲
+原喜附 = COUNTRY_FAVOR:乙:甲
+
+;构造：乙是甲的殖民帝国附庸（类型 2 殖民地 25%、联邦 2 → 150%）
+SOVEREIGN:乙 = 甲
+VASSAL_TYPE:乙 = 2
+VASSAL_INDEP:乙 = 50
+VASSAL_TERM:乙 = -1
+FED_TYPE:甲 = 2
+
+;贡金：税额 1000 → 1000×25%×150% = 375，再走效果账本两道（附庸贡金 / 国库收入）
+;甲的账本里可能已有真实加成，所以期望值用同一入口复算，不写死 375
+期望 = 375
+期望 = 效果结算(期望, 甲, 效果_附庸贡金)
+期望 = 效果结算(期望, 甲, 效果_国库收入)
+CALL 附庸纳贡(乙, 甲, 1000)
+IF 附庸贡金_数额 != 期望
+	失败 ++
+	PRINTFORML  ✗ 贡金应为{期望}（基值375再叠效果），得到{附庸贡金_数额}
+ENDIF
+IF MONEY:甲 != 原金附 + 期望
+	失败 ++
+	PRINTFORML  ✗ 宗主国库应 +{期望}，实际{原金附}→{MONEY:甲}
+ENDIF
+
+;独立度：宗主在乙境内无部队时才 +，这里只测「驻军时 -1」不看随机
+;把甲的所有部队临时清空位置，再单独构造一条驻军
+FOR 循环, 0, MAX_UNIT
+	原营 = UNIT_POSITION:甲:循环
+	IF 原营 > 0 && CITY_OWNER:(原营) == 乙
+		测营 = 原营
+		UNIT_POSITION:甲:循环 = 0
+	ENDIF
+NEXT
+VASSAL_INDEP:乙 = 50
+CALL 附庸独立度结算(乙)
+IF 附庸线_独立变化 < 1
+	失败 ++
+	PRINTFORML  ✗ 无驻军时独立度应增长，得到{附庸线_独立变化}
+ENDIF
+IF VASSAL_INDEP:乙 <= 50
+	失败 ++
+	PRINTFORML  ✗ 无驻军后独立度应 >50，得到{VASSAL_INDEP:乙}
+ENDIF
+
+;并合门限：独立度 10 以内且好感 >1200
+VASSAL_INDEP:乙 = 5
+COUNTRY_FAVOR:乙:甲 = 1300
+IF !附庸可并合(甲, 乙)
+	失败 ++
+	PRINTFORML  ✗ 独立度5/好感1300 应可并合
+ENDIF
+VASSAL_INDEP:乙 = 50
+IF 附庸可并合(甲, 乙)
+	失败 ++
+	PRINTFORML  ✗ 独立度50 不应可并合
+ENDIF
+
+;还原（测营不为 0 时说明原来有驻军，放回第一条空位）
+IF 测营 > 0
+	FOR 循环, 0, MAX_UNIT
+		IF UNIT_POSITION:甲:循环 == 0
+			UNIT_POSITION:甲:循环 = 测营
+			BREAK
+		ENDIF
+	NEXT
+	测营 = 0
+ENDIF
+SOVEREIGN:乙 = 原宗乙
+VASSAL_TYPE:乙 = 原附类
+VASSAL_INDEP:乙 = 原附度
+VASSAL_TERM:乙 = 原附限
+FED_TYPE:甲 = 原联
+MONEY:甲 = 原金附
+COUNTRY_FAVOR:乙:甲 = 原喜附
+IF 失败 == 临时
+	PRINTFORML  ○ 贡金/独立度/并合门限全部正确，已还原
+ENDIF
+
+;T30 阵营写入层（阶段 7）：普通剧本恒空，写入后派生缓存跟上
+;----------------------------------------------------------------
+CALL SINGLE_DRAWLINE
+PRINTFORML 【T30】阵营写入层：建 / 加 / 清 / 派生缓存
+临时 = 失败
+IF CAMP_OF:乙 > 0
+	PRINTFORML  △ 乙已属于阵营{CAMP_OF:乙}，跳过本段
+ELSE
+	;CAMP_CREATE 返回槽号，CALL 后读 RESULT
+	CALL CAMP_CREATE(甲, 1, -1)
+	原营 = RESULT
+	IF 原营 <= 0
+		失败 ++
+		PRINTFORML  ✗ CAMP_CREATE 应返回槽号，得到{原营}
+	ELSE
+		IF CAMP_OF:甲 != 原营
+			失败 ++
+			PRINTFORML  ✗ 派生缓存 CAMP_OF 应为{原营}，得到{CAMP_OF:甲}
+		ENDIF
+		IF CAMP_LEADER:(原营) != 甲 || CAMP_TYPE:(原营) != 1 || CAMP_TERM:(原营) != -1
+			失败 ++
+			PRINTFORML  ✗ 盟主/类型/期限写入错误：{CAMP_LEADER:(原营)}/{CAMP_TYPE:(原营)}/{CAMP_TERM:(原营)}
+		ENDIF
+		;已在阵营里的势力不能重复加入
+		CALL CAMP_ADD_MEMBER(原营, 甲)
+		IF RESULT != 0
+			失败 ++
+			PRINTFORML  ✗ 重复加入应失败
+		ENDIF
+		;加一个成员
+		CALL CAMP_ADD_MEMBER(原营, 乙)
+		IF RESULT != 1 || CAMP_OF:乙 != 原营
+			失败 ++
+			PRINTFORML  ✗ 加成员失败或派生缓存未跟上（RESULT={RESULT} CAMP_OF={CAMP_OF:乙}）
+		ENDIF
+		;解散后两边的派生缓存都要归零
+		CALL CAMP_CLEAR(原营)
+		IF CAMP_OF:甲 != 0 || CAMP_OF:乙 != 0 || CAMP_LEADER:(原营) != 0
+			失败 ++
+			PRINTFORML  ✗ 解散不干净：CAMP_OF甲={CAMP_OF:甲} CAMP_OF乙={CAMP_OF:乙}
+		ENDIF
+	ENDIF
+ENDIF
+IF 失败 == 临时
+	PRINTFORML  ○ 阵营写入层与派生缓存正确
+ENDIF
+
+;=================================================
+;T31 同盟双向矩阵运作：建边 / 续期 / 拒绝限时覆盖永久 / 解除 / 附庸跟随
+;=================================================
+CALL SINGLE_DRAWLINE
+PRINTFORML 【T31】同盟矩阵运作与限时/永久规则
+临时 = 失败
+测数 = 0
+FOR 循环, 1, MAX_COUNTRY
+	IF 测数 >= 6
+		BREAK
+	ENDIF
+	IF !IS_COUNTRY(循环) || SOVEREIGN:(循环) > 0
+		CONTINUE
+	ENDIF
+	测国:测数 = 循环
+	测数 ++
+NEXT
+IF 测数 < 6
+	PRINTFORML  △ 可用的独立国家不足 6 个（{测数}），跳过本段
+ELSE
+	FOR 测序, 0, MAX_COUNTRY
+		FOR 测序乙, 0, MAX_COUNTRY
+			盟边备:测序:测序乙 = COUNTRY_ALLY:(测序):(测序乙)
+		NEXT
+		国盟备:测序 = ALLY_OF:(测序)
+		宗主备:测序 = SOVEREIGN:(测序)
+	NEXT
+	FOR 测序, 0, 6
+		FOR 测序乙, 0, MAX_COUNTRY
+			敌备:测序:测序乙 = COUNTRY_HOSTILITY:(测国:(测序)):(测序乙)
+		NEXT
+	NEXT
+
+	FOR 测序, 0, 6
+		测槽 = 测国:(测序)
+		FOR 测序乙, 0, MAX_COUNTRY
+			COUNTRY_ALLY:(测槽):(测序乙) = 0
+			COUNTRY_ALLY:(测序乙):(测槽) = 0
+		NEXT
+		ALLY_OF:(测槽) = 0
+	NEXT
+
+	;1)
+	CALL INIT_ALLIANCE(测国:0, 测国:1, 5)
+	测果 = RESULT
+	IF 测果 != 1 || COUNTRY_ALLY:(测国:0):(测国:1) != 5 || COUNTRY_ALLY:(测国:1):(测国:0) != 5
+		失败 ++
+		PRINTFORML  ✗ 新建限时边失败：RESULT={测果} A→B={COUNTRY_ALLY:(测国:0):(测国:1)} B→A={COUNTRY_ALLY:(测国:1):(测国:0)}
+	ENDIF
+	IF GET_RELATION(测国:0, 测国:1) != 3 || GET_RELATION(测国:1, 测国:0) != 3
+		失败 ++
+		PRINTFORML  ✗ 双向同盟关系码应为 3，得到{GET_RELATION(测国:0, 测国:1)}/{GET_RELATION(测国:1, 测国:0)}
+	ENDIF
+	IF ALLY_OF:(测国:0) != 1 || ALLY_OF:(测国:1) != 1
+		失败 ++
+		PRINTFORML  ✗ ALLY_OF 派生应为 1：{ALLY_OF:(测国:0)}/{ALLY_OF:(测国:1)}
+	ENDIF
+
+	;2)
+	CALL INIT_ALLIANCE(测国:1, 测国:0, 8)
+	IF RESULT != 1 || COUNTRY_ALLY:(测国:0):(测国:1) != 8
+		失败 ++
+		PRINTFORML  ✗ 续期失败：RESULT={RESULT} 期限={COUNTRY_ALLY:(测国:0):(测国:1)}
+	ENDIF
+	CALL INIT_ALLIANCE(测国:0, 测国:1, 3)
+	IF COUNTRY_ALLY:(测国:0):(测国:1) != 8
+		失败 ++
+		PRINTFORML  ✗ 短期限不应缩短现有期限：{COUNTRY_ALLY:(测国:0):(测国:1)}
+	ENDIF
+	CALL INIT_ALLIANCE(测国:0, 测国:1, 9999)
+	IF COUNTRY_ALLY:(测国:0):(测国:1) != -1 || COUNTRY_ALLY:(测国:1):(测国:0) != -1
+		失败 ++
+		PRINTFORML  ✗ 升永久失败：{COUNTRY_ALLY:(测国:0):(测国:1)}/{COUNTRY_ALLY:(测国:1):(测国:0)}
+	ENDIF
+
+	;3)
+	CALL INIT_ALLIANCE(测国:1, 测国:0, 6)
+	IF RESULT != 0 || COUNTRY_ALLY:(测国:0):(测国:1) != -1
+		失败 ++
+		PRINTFORML  ✗ 限时覆盖永久边未被拦截：RESULT={RESULT} 期限={COUNTRY_ALLY:(测国:0):(测国:1)}
+	ENDIF
+	;限时同盟可以涉及任何已有永久同盟的国家：4 与 0（0 已有永久盟友1）建限时边应成功
+	CALL INIT_ALLIANCE(测国:4, 测国:0, 4)
+	IF RESULT != 1 || COUNTRY_ALLY:(测国:4):(测国:0) != 4 || COUNTRY_ALLY:(测国:0):(测国:4) != 4
+		失败 ++
+		PRINTFORML  ✗ 限时同盟涉及永久国应成功：RESULT={RESULT} 边={COUNTRY_ALLY:(测国:4):(测国:0)}/{COUNTRY_ALLY:(测国:0):(测国:4)}
+	ENDIF
+	CALL INIT_ALLIANCE(测国:4, 测国:5, 4)
+	IF RESULT != 1 || COUNTRY_ALLY:(测国:4):(测国:5) != 4 || COUNTRY_ALLY:(测国:5):(测国:4) != 4
+		失败 ++
+		PRINTFORML  ✗ 限时边建立失败：RESULT={RESULT} 边={COUNTRY_ALLY:(测国:4):(测国:5)}/{COUNTRY_ALLY:(测国:5):(测国:4)}
+	ENDIF
+
+	;4)不传递：4 与 0 是限时边、0 与 1 是永久边，但 4 与 1、4 与 5 的边不受此影响
+	IF COUNTRY_ALLY:(测国:1):(测国:4) != 0 || COUNTRY_ALLY:(测国:4):(测国:1) != 0
+		失败 ++
+		PRINTFORML  ✗ 出现了传递同盟 1-4：{COUNTRY_ALLY:(测国:1):(测国:4)}/{COUNTRY_ALLY:(测国:4):(测国:1)}
+	ENDIF
+	IF GET_RELATION(测国:0, 测国:5) == 3
+		失败 ++
+		PRINTFORML  ✗ 同盟不应传递：0-5={GET_RELATION(测国:0, 测国:5)}
+	ENDIF
+
+	;5)
+	CALL LEAVE_ALLY(测国:0)
+	IF COUNTRY_ALLY:(测国:0):(测国:1) != 0 || COUNTRY_ALLY:(测国:1):(测国:0) != 0 || ALLY_OF:(测国:0) != 0
+		失败 ++
+		PRINTFORML  ✗ LEAVE_ALLY 未清干净：{COUNTRY_ALLY:(测国:0):(测国:1)}/{COUNTRY_ALLY:(测国:1):(测国:0)} ALLY_OF={ALLY_OF:(测国:0)}
+	ENDIF
+	IF COUNTRY_ALLY:(测国:4):(测国:5) != 4
+		失败 ++
+		PRINTFORML  ✗ LEAVE_ALLY 误伤其他同盟边：4-5={COUNTRY_ALLY:(测国:4):(测国:5)}
+	ENDIF
+
+	;6)
+	SOVEREIGN:(测国:1) = 测国:0
+	FOR 测序乙, 0, MAX_COUNTRY
+		COUNTRY_ALLY:(测国:2):(测序乙) = 0
+		COUNTRY_ALLY:(测序乙):(测国:2) = 0
+	NEXT
+	CALL INIT_ALLIANCE(测国:0, 测国:2, 9999)
+	IF RESULT != 1 || COUNTRY_ALLY:(测国:1):(测国:2) != -1
+		失败 ++
+		PRINTFORML  ✗ 宗主结盟后附庸未跟随：RESULT={RESULT} 附庸→2={COUNTRY_ALLY:(测国:1):(测国:2)}
+	ENDIF
+
+	FOR 测序, 0, MAX_COUNTRY
+		FOR 测序乙, 0, MAX_COUNTRY
+			COUNTRY_ALLY:(测序):(测序乙) = 盟边备:测序:测序乙
+		NEXT
+		ALLY_OF:(测序) = 国盟备:测序
+		SOVEREIGN:(测序) = 宗主备:测序
+	NEXT
+	FOR 测序, 0, 6
+		FOR 测序乙, 0, MAX_COUNTRY
+			COUNTRY_HOSTILITY:(测国:(测序)):(测序乙) = 敌备:测序:测序乙
+		NEXT
+	NEXT
+	CALL INVALIDATE_RELATION_CACHE
+
+	IF 失败 == 临时
+		PRINTFORML  ○ 建边/双向/续期/拒绝覆盖永久/不传递/解除/附庸跟随 全部通过
+	ENDIF
+ENDIF
+
+;=================================================
+;T32 模拟同盟申请：检查冷战开局状态 + 申请不会引发连锁合并
+;=================================================
+CALL SINGLE_DRAWLINE
+PRINTFORML 【T32】模拟同盟申请与连锁反应
+临时 = 失败
+
+IF SCENARIOID == "72"
+	测永久数 = 0
+	FOR 测序, 0, MAX_COUNTRY
+		IF !IS_COUNTRY(测序)
+			CONTINUE
+		ENDIF
+		FOR 测序乙, 测序 + 1, MAX_COUNTRY
+			IF IS_COUNTRY(测序乙) && COUNTRY_ALLY:(测序):(测序乙) == -1
+				测永久数 ++
+			ENDIF
+		NEXT
+	NEXT
+	IF 测永久数 < 2
+		失败 ++
+		PRINTFORML  ✗ 冷战开局应有至少 2 对永久同盟边，当前只有{测永久数}条——剧本 placement 的同盟初始化没跑完
+	ELSE
+		PRINTFORML  ○ 冷战开局永久同盟边：{测永久数} 条
+	ENDIF
+ENDIF
+
+测数 = 0
+FOR 循环, 1, MAX_COUNTRY
+	IF 测数 >= 6
+		BREAK
+	ENDIF
+	IF !IS_COUNTRY(循环) || SOVEREIGN:(循环) > 0
+		CONTINUE
+	ENDIF
+	测国:测数 = 循环
+	测数 ++
+NEXT
+IF 测数 < 6
+	PRINTFORML  △ 可用的独立国家不足 6 个（{测数}），跳过模拟
+ELSE
+	FOR 测序, 0, MAX_COUNTRY
+		FOR 测序乙, 0, MAX_COUNTRY
+			盟边备:测序:测序乙 = COUNTRY_ALLY:(测序):(测序乙)
+		NEXT
+		国盟备:测序 = ALLY_OF:(测序)
+		宗主备:测序 = SOVEREIGN:(测序)
+	NEXT
+	FOR 测序, 0, 6
+		FOR 测序乙, 0, MAX_COUNTRY
+			敌备:测序:测序乙 = COUNTRY_HOSTILITY:(测国:(测序)):(测序乙)
+		NEXT
+	NEXT
+
+	FOR 测序, 0, 6
+		测槽 = 测国:(测序)
+		FOR 测序乙, 0, MAX_COUNTRY
+			COUNTRY_ALLY:(测槽):(测序乙) = 0
+			COUNTRY_ALLY:(测序乙):(测槽) = 0
+		NEXT
+		ALLY_OF:(测槽) = 0
+	NEXT
+
+	CALL INIT_ALLIANCE(测国:0, 测国:1, 9999)
+	CALL INIT_ALLIANCE(测国:2, 测国:3, 9999)
+	IF COUNTRY_ALLY:(测国:0):(测国:1) != -1 || COUNTRY_ALLY:(测国:2):(测国:3) != -1
+		失败 ++
+		PRINTFORML  ✗ 预备永久对失败：{COUNTRY_ALLY:(测国:0):(测国:1)}/{COUNTRY_ALLY:(测国:2):(测国:3)}
+	ENDIF
+
+	;限时同盟可涉及任何已有永久同盟的国家：4 与 0（0 有永久盟友1）建限时 11 应成功，且只形成 4-0 边
+	CALL INIT_ALLIANCE(测国:4, 测国:0, 11)
+	IF RESULT != 1 || COUNTRY_ALLY:(测国:4):(测国:0) != 11 || COUNTRY_ALLY:(测国:0):(测国:4) != 11
+		失败 ++
+		PRINTFORML  ✗ 限时申请涉及永久国应成功：RESULT={RESULT} 边={COUNTRY_ALLY:(测国:4):(测国:0)}/{COUNTRY_ALLY:(测国:0):(测国:4)}
+	ENDIF
+	;不传递：0 的永久盟友 1 不会因此与 4 成为同盟
+	IF COUNTRY_ALLY:(测国:1):(测国:4) != 0 || COUNTRY_ALLY:(测国:4):(测国:1) != 0
+		失败 ++
+		PRINTFORML  ✗ 限时申请引发传递同盟 1-4：{COUNTRY_ALLY:(测国:1):(测国:4)}/{COUNTRY_ALLY:(测国:4):(测国:1)}
+	ENDIF
+	CALL INIT_ALLIANCE(测国:4, 测国:2, 11)
+	IF RESULT != 1 || COUNTRY_ALLY:(测国:4):(测国:2) != 11
+		失败 ++
+		PRINTFORML  ✗ 限时申请涉及永久国 B 应成功：RESULT={RESULT}
+	ENDIF
+	CALL INIT_ALLIANCE(测国:0, 测国:4, 11)
+	IF RESULT != 0 || COUNTRY_ALLY:(测国:0):(测国:4) != 11
+		失败 ++
+		PRINTFORML  ✗ 已有同期限限时边重复申请应保持原边：RESULT={RESULT} 边={COUNTRY_ALLY:(测国:0):(测国:4)}
+	ENDIF
+
+	CALL INIT_ALLIANCE(测国:5, 测国:4, 11)
+	IF RESULT != 1 || COUNTRY_ALLY:(测国:4):(测国:5) != 11 || COUNTRY_ALLY:(测国:5):(测国:4) != 11
+		失败 ++
+		PRINTFORML  ✗ 中立国同盟结果异常：RESULT={RESULT} 4-5={COUNTRY_ALLY:(测国:4):(测国:5)}
+	ENDIF
+
+	FOR 测序, 0, 6
+		FOR 测序乙, 0, 6
+			IF 测序 == 测序乙
+				CONTINUE
+			ENDIF
+			CALL INIT_ALLIANCE(测国:(测序), 测国:(测序乙), 11)
+		NEXT
+	NEXT
+	IF COUNTRY_ALLY:(测国:0):(测国:1) != -1 || COUNTRY_ALLY:(测国:1):(测国:0) != -1
+		失败 ++
+		PRINTFORML  ✗ 连续申请后永久边 A 被破坏：{COUNTRY_ALLY:(测国:0):(测国:1)}/{COUNTRY_ALLY:(测国:1):(测国:0)}
+	ENDIF
+	IF COUNTRY_ALLY:(测国:2):(测国:3) != -1 || COUNTRY_ALLY:(测国:3):(测国:2) != -1
+		失败 ++
+		PRINTFORML  ✗ 连续申请后永久边 B 被破坏：{COUNTRY_ALLY:(测国:2):(测国:3)}/{COUNTRY_ALLY:(测国:3):(测国:2)}
+	ENDIF
+	;不传递：2 的永久盟友 3 不会因此与 0 成为同盟
+	IF COUNTRY_ALLY:(测国:3):(测国:0) != 0 || COUNTRY_ALLY:(测国:0):(测国:3) != 0
+		失败 ++
+		PRINTFORML  ✗ 连续申请后出现传递同盟 3-0：{COUNTRY_ALLY:(测国:3):(测国:0)}/{COUNTRY_ALLY:(测国:0):(测国:3)}
+	ENDIF
+
+	FOR 测序, 0, MAX_COUNTRY
+		FOR 测序乙, 0, MAX_COUNTRY
+			COUNTRY_ALLY:(测序):(测序乙) = 盟边备:测序:测序乙
+		NEXT
+		ALLY_OF:(测序) = 国盟备:测序
+		SOVEREIGN:(测序) = 宗主备:测序
+	NEXT
+	FOR 测序, 0, 6
+		FOR 测序乙, 0, MAX_COUNTRY
+			COUNTRY_HOSTILITY:(测国:(测序)):(测序乙) = 敌备:测序:测序乙
+		NEXT
+	NEXT
+	CALL INVALIDATE_RELATION_CACHE
+
+	IF 失败 == 临时
+		PRINTFORML  ○ 模拟申请通过：限时可涉及永久国且只形成单对边，永久边不被覆盖，全对连续申请无连锁合并、无传递
+	ENDIF
+ENDIF
+
+CALL SINGLE_DRAWLINE
+IF 失败 == 0
+	PRINTFORMW 体检结束：0 处异常，关系数据已还原。
+ELSE
+	PRINTFORMW 体检结束：{失败} 处异常，请看上面的 ✗ 行。关系数据已还原。
+ENDIF
+RETURN 失败

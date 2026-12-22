@@ -1,0 +1,152 @@
+﻿@KOJO_DAILY_K26_DAIRY_COW_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K26_DAIRY_COW_RATE(对象)
+#DIM 对象
+RETURN 300
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K26_DAIRY_COW_DECISION(对象)
+#DIM 对象
+
+SIF !IS_FEMALE(对象)
+	RETURN 0
+
+SIF KDVAR:对象:慧音_乳牛白泽
+	RETURN 0
+
+SIF CFLAG:对象:劳动内容 != 劳动_榨乳
+	RETURN 0
+
+SIF !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_雌牛)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K26_DAIRY_COW_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K26_DAIRY_COW(对象)
+#DIM 对象
+
+PRINTFORML %ANAME(对象)%像往常一样，走进了畜舍的挤奶室
+;TranslatedMark %ANAME(对象)%はいつものように、畜舎の榨乳室に入る
+PRINTFORML 脱下衣服，%STR_BODY("胸：爱抚",对象)%露了出来
+;TranslatedMark 衣服を脱げば、%STR_BODY("胸：爱抚",对象)%が露わになる
+PRINTFORMW 因为当被像牲畜一样挤奶时的快感，乳牛化的%ANAME(对象)%，乳房的顶端充满了肿胀的刺痛感……
+;TranslatedMark 家畜同然に乳を榨られる快感により、牝牛と化した%ANAME(对象)%は、乳房の先端を痛いほど尖らせている……
+PRINTFORMW 「……♥ 啊，快点……♥」
+;TranslatedMark 「ッ、は……♥　あ、早く……♥」
+PRINTFORML 把%STR_BODY("身体",对象)%放在挤奶架上后，负责人走过来了
+;TranslatedMark %STR_BODY("身体",对象)%を榨乳ストールに预ければ、担当者が近づいてくる
+PRINTFORMW 被赋予母性的肉体，母乳早已渗了出来……
+;TranslatedMark 条件付けされた肉体は、早くも母乳をじわりと渗ませる……
+PRINTFORMW 「哈，啊♥ 啊，啊，嗯♥」
+;TranslatedMark 「はぅ、あッ♥　あっ、あ、んぅ♥」
+PRINTFORML 负责人不停的触摸，揉搓%STR_BODY("胸：感触",对象)%；刺激着%STR_BODY("乳首：欲情",对象)%
+;TranslatedMark 担当者が%STR_BODY("胸：感触",对象)%に触れ、揉みしだき、%STR_BODY("乳首：欲情",对象)%を刺激する
+PRINTFORML 与其说是爱抚，事实上更像是工作上的敷衍，即使这样，也使得%ANAME(对象)%发出喜悦的声音
+;TranslatedMark 爱抚というより作业に近い、事务的な手つきだが、%ANAME(对象)%は悦びの声をあげる
+PRINTFORMW %STR_BODY("阴唇",对象)%被慢慢流出来的爱液打湿了……
+;TranslatedMark %STR_BODY("阴唇",对象)%が、じゅわりと爱の蜜で润いはじめる……
+PRINTFORML 负责人在杯子里取了杯刚榨出来的“牛奶”，不顾本人的羞耻，仔细地对%ANAME(对象)%的母乳进行检查
+;TranslatedMark コップに前榨りを采取した担当者は、本人の羞耻をよそに、%ANAME(对象)%の母乳をじっくりと眺めて検查する
+PRINTFORML 确认没有问题后，负责人用熟练的手势在%PRONOUN(对象)%的乳房上安装了真空杯
+;TranslatedMark 问题がないことを确认すると、担当者は惯れた手つきで%PRONOUN(对象)%の乳房にカップを取り付けた
+PRINTFORMW 打开开关，由于压力的原因%PRONOUN(对象)%的母乳开始被吸了出来……
+;TranslatedMark スイッチが入り、压力により%PRONOUN(对象)%の母乳が榨られ始める……
+PRINTFORMW 「啊啊啊啊♥ 哈♥ 啊♥ 乳房♥ 乳房，太棒了♥ 啊，啊啊啊啊啊♥」
+;TranslatedMark 「あぁあッ♥　はぁッ♥　あっ♥　おっぱい♥　おっぱい、いいっ♥　あッ、は、あぁああああ♥」
+PRINTFORML 固定在架子上的身体不停地抽搐，摇动的%STR_BODY("胸",对象)%的主人正在因为肉欲而苦闷
+;TranslatedMark ストールに固定された身体をがくがくと痉挛させ、%STR_BODY("胸",对象)%を摇さぶりながら、官能に闷える
+PRINTFORMW 像母牛一样被机器挤压着，奶罐里积满了强行榨取的牛奶……
+;TranslatedMark 牝牛のごとく绞られて、タンクにミルクが溜まっていく……
+IF HAS_PENIS(对象)
+	PRINTFORMW 「啊，啊♥ 下面也想要啊♥，啊，啊啊啊♥」
+	;TranslatedMark 「アッ、あ♥　そっちも、あッ、あああ♥」
+	PRINTFORML 确认机器的运行没有异常后，负责人绕到了%ANAME(对象)%的背后
+	;TranslatedMark 机械の动作に异常がないことを确认し、担当官は%ANAME(对象)%の背后に回る
+	PRINTFORMW 看到阴茎勃起，于是在空气中颤抖的%BAR_NAME(对象)%阴茎上安装了榨精用的杯子
+	;TranslatedMark 勃起し、ぷらぷらと摇れていた%BAR_NAME(对象)%ペニスに、榨精用のカップを取り付けた
+	PRINTFORMW 「啊，是的♥ 啊，啊，好♥」
+	;TranslatedMark 「アァッ、ひ♥　あッ、あ、いぃーッ♥」
+	PRINTFORML 机器的开关一打开，一阵阵强烈的快感就从下半身卷席而上
+	;TranslatedMark 机械のスイッチが入れられ、强烈な性感が下半身を袭う
+	PRINTFORMW 一边发出疯狂的娇声，一边为被像家畜一样对待的快乐而发狂……
+	;TranslatedMark 狂ったような娇声をあげながら、家畜の快乐に狂っていく……
+ELSEIF !TALENT:对象:处女
+	PRINTFORMW 「啊，啊♥ 下面也想要啊♥，啊，啊啊啊♥」
+	;TranslatedMark 「アッ、あ♥　そっちも、あッ、あああ♥」
+	PRINTFORML 确认机器的运行没有异常后，负责人绕到了%ANAME(对象)%的背后
+	;TranslatedMark 机械の动作に异常がないことを确认し、担当官は%ANAME(对象)%の背后に回る
+	PRINTFORMW 在%STR_BODY("膣：欲情",对象)%上灌入了用于催发出更多爱液的药剂
+	;TranslatedMark %STR_BODY("膣：欲情",对象)%に、爱液采取用のディルドをねじ込んだ
+	PRINTFORMW 「啊，是的♥ 啊，啊，好♥」
+	;TranslatedMark 「アァッ、ひ♥　あッ、あ、いぃーッ♥」
+	PRINTFORML 机器的开关一打开，一阵阵强烈的快感就从下半身卷席而上
+	;TranslatedMark 机械のスイッチが入れられ、强烈な性感が下半身を袭う
+	PRINTFORMW 一边发出疯狂的娇声，一边为被像家畜一样对待的快乐而发狂……
+	;TranslatedMark 狂ったような娇声をあげながら、家畜の快乐に狂っていく……
+ELSE
+	PRINTFORMW 「天啊、呐？啊，啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊♥」
+	;TranslatedMark 「ひ!?　あッ、あ、あっはぁああああッ♥」
+	PRINTFORML 因为这样的速度下去采集量达不到规定量，所以机器的功率开始不停的上升
+	;TranslatedMark このままでは采取量が规定量に至らないからと、机械の出力があげられる
+	PRINTFORML 感觉到自己的牛奶被挤出的压力更加强烈了，%ANAME(对象)%的喉咙嘶哑地嘶哑着
+	;TranslatedMark より强く、己のミルクが榨り出されるのを感じ、%ANAME(对象)%は喉も嗄れんばかりによがる
+	PRINTFORMW 全身颤抖着，疯狂地享受着家畜的快乐……
+	;TranslatedMark 全身をがくがくと震わせながら、家畜の快乐に狂っていく……
+ENDIF
+
+FOR LOCAL, 0, 3
+	CALL FUCK(对象, @"Ｂ感, 喷乳, 喷乳, 喷乳, 苦痛快乐, 被虐\@ !TALENT:对象:处女 ? ,Ｖ # \@\@ HAS_PENIS(对象) ? ,射精 # \@", "CFLAG减少")
+NEXT
+
+PRINTFORMW ・
+PRINTFORMW ・
+PRINTFORMW ・
+PRINTFORMW 「啊哈……♥ 哈，哈……♥」
+;TranslatedMark 「あはぁ……♥　はぁ、はああッ……♥」
+PRINTFORML 工作结束的时，%ANAME(对象)%已经被彻底的耗干了体力
+;TranslatedMark 业务が终わるころには、%ANAME(对象)%は体力を使い果たしていた
+PRINTFORML 美丽的头发散乱着，遍布着红潮的身体不停的滴汗
+;TranslatedMark 美しい发は千々に乱れ、全身は红潮して汗を浮かべている
+PRINTFORMW 由于多次高潮，溅出来的爱液流满了地板，散发着雌性的气味……
+;TranslatedMark 何度も绝顶したため、床には爱液の染みができ、牝臭い香りを漂わせている……
+PRINTFORML 杯子被取下，储存罐被运出室外
+;TranslatedMark カップが外され、贮蔵タンクが室外へ运び出されていく
+PRINTFORMW 经过加工以后，作为商品在幻想乡中流通
+;TranslatedMark あれが加工され、幻想乡中で流通することになるのだ
+PRINTFORMW 「嗯，嗯……♥」
+;TranslatedMark 「ッ、んぅ……♥」
+PRINTFORML 自己成为母亲的证明，不知道会出现在谁的餐桌上……
+;TranslatedMark 己の母としての证が、谁かの食卓にあがる……
+PRINTFORMW 甜蜜的官能让%ANAME(对象)%永远沉醉……
+;TranslatedMark 甘い官能に、%ANAME(对象)%はいつまでも醉いしれていた……
+
+KDVAR:对象:慧音_乳牛白泽 = 1
+
+RETURN 1
+

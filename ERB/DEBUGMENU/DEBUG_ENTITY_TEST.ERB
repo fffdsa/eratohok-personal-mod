@@ -1,0 +1,590 @@
+﻿;================================================
+;势力实体 体检页
+;入口：DEBUG 菜单 → 数据操作 → 5[杂项测试] → 28
+;11 组：门面/登记/身份时间/君主/城市/外交/残留/不变量/编号/复用演练/分布
+;性能：只查存在的势力；3-8 组带签名缓存，数据没动就不重扫
+;纪律：标量全查，大数组抽样首尾；失败与提示分开计，提示不算不通过
+;================================================
+@DEBUG_ENTITY_TEST
+#DIM 失败总数
+#DIM 提示总数
+#DIM 提示前
+#DIM 坏项
+#DIM 计数
+#DIM 势力
+#DIM 序号
+#DIM 槽号
+#DIM 格号
+#DIM 城号
+#DIM 键号
+#DIM 营号
+#DIM 测试编号
+#DIM 打印上限
+#DIM 君主槽
+#DIM 签名
+
+CALL SINGLE_DRAWLINE
+PRINTL 势力实体 体检（11 组）
+签名 = ENTITY_HEALTH_SIG()
+PRINTFORML 签名={签名}　回合={DAY}
+CALL SINGLE_DRAWLINE
+失败总数 = 0
+提示总数 = 0
+
+;------------------------------------------------
+;1 门面等值（一次点城 + 只查存续势力）
+;------------------------------------------------
+PRINTL [1] 门面 vs 后端直读（存续势力，9 字段）
+坏项 = COUNTRY_VERIFY_FACADE()
+失败总数 += 坏项
+势力实体_体检结果:1 = 坏项
+
+CALL SINGLE_DRAWLINE
+;------------------------------------------------
+;2 登记表
+;------------------------------------------------
+PRINTL [2] 登记表完整性（10 字段、后端、写入方）
+坏项 = COUNTRY_CHECK_REGISTRY()
+失败总数 += 坏项
+势力实体_体检结果:2 = 坏项
+
+;------------------------------------------------
+;3-8：带缓存。签名相同 = 势力数据没动过，直接取上次结果
+;------------------------------------------------
+IF 签名 != 0 && 签名 == 势力实体_体检签名
+	CALL SINGLE_DRAWLINE
+	PRINTL [3-8] 缓存命中：势力数据与上次体检相同，跳过重扫
+	FOR 序号, 3, 9
+		失败总数 += 势力实体_体检结果:(序号)
+		提示总数 += 势力实体_体检结果:(序号 + 12)
+		PRINTFORML     组{序号} 失败={势力实体_体检结果:(序号)} 提示={势力实体_体检结果:(序号 + 12)}
+	NEXT
+	PRINTL     （要强制重扫：退出后随便改个势力数据，或重启游戏）
+ELSE
+
+CALL SINGLE_DRAWLINE
+;------------------------------------------------
+;3 身份与时间
+;------------------------------------------------
+PRINTL [3] 身份与时间（状态↔IS_COUNTRY、诞生回合）
+坏项 = 0
+提示前 = 提示总数
+FOR 势力, 0, MAX_COUNTRY
+	;不存在、空槽、没诞生回合 = 三项都查不出问题，直接跳过
+	IF !IS_COUNTRY(势力) && 势力实体_状态:(势力) == 势力实体状态_空槽 && 势力实体_诞生回合:(势力) == 0
+		CONTINUE
+	ENDIF
+	;存活必须存在
+	IF 势力实体_状态:(势力) == 势力实体状态_存活 && !IS_COUNTRY(势力)
+		坏项 ++
+		PRINTFORML     [{势力}] 状态=存活 但 IS_COUNTRY=0
+	ENDIF
+	;存在必须给状态（死亡中豁免：灭国中途）
+	IF IS_COUNTRY(势力) && 势力实体_状态:(势力) != 势力实体状态_存活 && 势力实体_状态:(势力) != 势力实体状态_死亡中
+		坏项 ++
+		PRINTFORML     [{势力}] 存在 但 状态={势力实体_状态:(势力)}（未回填或已损坏）
+	ENDIF
+	;空槽不能留诞生回合
+	IF !IS_COUNTRY(势力) && 势力实体_诞生回合:(势力) != 0
+		坏项 ++
+		PRINTFORML     [{势力}] 空槽残留 诞生回合={势力实体_诞生回合:(势力)}
+	ENDIF
+	;存活必须有诞生回合
+	IF 势力实体_状态:(势力) == 势力实体状态_存活 && 势力实体_诞生回合:(势力) < 1
+		坏项 ++
+		PRINTFORML     [{势力}] 存活 但 诞生回合={势力实体_诞生回合:(势力)}
+	ENDIF
+	;死亡中不应停在这里（灭国中途崩溃的痕迹）
+	IF 势力实体_状态:(势力) == 势力实体状态_死亡中
+		提示总数 ++
+		PRINTFORML     [{势力}] 提示：状态=死亡中（灭国未走完）
+	ENDIF
+	;颜色为 0 的存续势力
+	IF IS_COUNTRY(势力) && COUNTRY_COLOR:(势力) == 0
+		提示总数 ++
+		PRINTFORML     [{势力}] 提示：颜色=0（显示会是黑字）
+	ENDIF
+	;兵为负
+	IF COUNTRY_SOLDIER:(势力) < 0
+		坏项 ++
+		PRINTFORML     [{势力}] 兵为负={COUNTRY_SOLDIER:(势力)}
+	ENDIF
+NEXT
+PRINTFORML     失败={坏项}
+失败总数 += 坏项
+势力实体_体检结果:3 = 坏项
+势力实体_体检结果:15 = 提示总数 - 提示前
+
+CALL SINGLE_DRAWLINE
+;------------------------------------------------
+;4 君主
+;------------------------------------------------
+PRINTL [4] 君主（幽灵君主、一角色多势力）
+坏项 = 0
+提示前 = 提示总数
+FOR 势力, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(势力)
+		CONTINUE
+	SIF COUNTRY_BOSS:(势力) < 1
+		CONTINUE
+	;一个角色只能是一个势力的君主
+	FOR 序号, 势力 + 1, MAX_COUNTRY
+		IF IS_COUNTRY(序号) && COUNTRY_BOSS:(序号) == COUNTRY_BOSS:(势力)
+			坏项 ++
+			PRINTFORML     [{势力}/{序号}] 同一君主 角色ID={COUNTRY_BOSS:(势力)}
+		ENDIF
+	NEXT
+	;君主本人的所属对不上（俘虏/无所属属正常，只提示）
+	君主槽 = ID_TO_CHARA(COUNTRY_BOSS:(势力))
+	IF INRANGE(君主槽, 0, CHARANUM - 1) && CFLAG:(君主槽):所属 != 势力
+		提示总数 ++
+		PRINTFORML     [{势力}] 提示：君主 角色ID={COUNTRY_BOSS:(势力)} 所属={CFLAG:(君主槽):所属}
+	ENDIF
+NEXT
+PRINTFORML     失败={坏项}
+失败总数 += 坏项
+势力实体_体检结果:4 = 坏项
+势力实体_体检结果:16 = 提示总数 - 提示前
+
+CALL SINGLE_DRAWLINE
+;------------------------------------------------
+;5 城市
+;------------------------------------------------
+PRINTL [5] 城市（越界、幽灵城、空槽挂城）
+坏项 = 0
+计数 = 0
+FOR 城号, 0, MAX_CITY
+	SIF CITY_OWNER:(城号) == 0
+		CONTINUE
+	计数 += 1
+	IF !INRANGE(CITY_OWNER:(城号), 1, MAX_COUNTRY - 1)
+		坏项 ++
+		PRINTFORML     [城{城号}] 归属越界={CITY_OWNER:(城号)}
+	ELSEIF !IS_COUNTRY(CITY_OWNER:(城号))
+		坏项 ++
+		PRINTFORML     [城{城号}] 挂在已灭亡势力 {CITY_OWNER:(城号)}
+	ENDIF
+NEXT
+PRINTFORML     有主城市={计数} 失配={坏项}
+失败总数 += 坏项
+势力实体_体检结果:5 = 坏项
+
+CALL SINGLE_DRAWLINE
+;------------------------------------------------
+;6 外交（条约/同盟/阵营/附庸）
+;------------------------------------------------
+PRINTL [6] 外交（条约槽、同盟、阵营、附庸链）
+坏项 = 0
+;6.1 条约：两端都必须存续且不同
+FOR 槽号, 1, MAX_PACT
+	SIF PACT_A:(槽号) == 0 && PACT_B:(槽号) == 0
+		CONTINUE
+	IF !IS_COUNTRY(PACT_A:(槽号)) || !IS_COUNTRY(PACT_B:(槽号)) || PACT_A:(槽号) == PACT_B:(槽号)
+		坏项 ++
+		PRINTFORML     [条约{槽号}] A={PACT_A:(槽号)} B={PACT_B:(槽号)} 有一端不合法
+	ENDIF
+NEXT
+;6.2 空槽不能留同盟/阵营/附庸（只查非零项，空槽全零时一次判断跳过）
+FOR 势力, 0, MAX_COUNTRY
+	SIF IS_COUNTRY(势力)
+		CONTINUE
+	IF ALLY_OF:(势力) == 0 && CAMP_OF:(势力) == 0 && COUNTRY_Protectorate:(势力) == 0 && COUNTRY_Protectorate_REFERENCE:(势力):0 == 0 && COUNTRY_Protectorate_REFERENCE:(势力):1 == 0 && COUNTRY_Protectorate_REFERENCE:(势力):2 == 0
+		CONTINUE
+	ENDIF
+	IF ALLY_OF:(势力) != 0
+		坏项 ++
+		PRINTFORML     [{势力}] 空槽残留 同盟={ALLY_OF:(势力)}
+	ENDIF
+	IF CAMP_OF:(势力) != 0
+		坏项 ++
+		PRINTFORML     [{势力}] 空槽残留 阵营槽={CAMP_OF:(势力)}
+	ENDIF
+	IF COUNTRY_Protectorate:(势力) != 0
+		坏项 ++
+		PRINTFORML     [{势力}] 空槽残留 附庸={COUNTRY_Protectorate:(势力)}
+	ENDIF
+	IF COUNTRY_Protectorate_REFERENCE:(势力):0 != 0 || COUNTRY_Protectorate_REFERENCE:(势力):1 != 0 || COUNTRY_Protectorate_REFERENCE:(势力):2 != 0
+		坏项 ++
+		PRINTFORML     [{势力}] 空槽残留 附庸引用={COUNTRY_Protectorate_REFERENCE:(势力):0}/{COUNTRY_Protectorate_REFERENCE:(势力):1}/{COUNTRY_Protectorate_REFERENCE:(势力):2}
+	ENDIF
+NEXT
+;6.3 存续势力的同盟/阵营/附庸指向必须存续
+FOR 势力, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(势力)
+		CONTINUE
+	IF ALLY_OF:(势力) > 0 && !INRANGE(ALLY_OF:(势力), 1, MAX_ALLY - 1)
+		坏项 ++
+		PRINTFORML     [{势力}] 同盟槽越界={ALLY_OF:(势力)}
+	ENDIF
+	IF CAMP_OF:(势力) > 0 && !INRANGE(CAMP_OF:(势力), 1, MAX_CAMP - 1)
+		坏项 ++
+		PRINTFORML     [{势力}] 阵营槽越界={CAMP_OF:(势力)}
+	ENDIF
+	FOR 序号, 0, 3
+		SIF COUNTRY_Protectorate_REFERENCE:(势力):(序号) == 0
+			CONTINUE
+		IF !IS_COUNTRY(COUNTRY_Protectorate_REFERENCE:(势力):(序号))
+			坏项 ++
+			PRINTFORML     [{势力}] 附庸引用指向已灭亡 {COUNTRY_Protectorate_REFERENCE:(势力):(序号)}
+		ENDIF
+	NEXT
+NEXT
+PRINTFORML     失败={坏项}
+失败总数 += 坏项
+势力实体_体检结果:6 = 坏项
+
+CALL SINGLE_DRAWLINE
+;------------------------------------------------
+;7 残留（只扫空槽；标量全查，数组抽样首尾）
+;------------------------------------------------
+PRINTL [7] 残留（空槽 13 类：标量全查，数组抽样首尾）
+坏项 = 0
+打印上限 = 20
+FOR 势力, 0, MAX_COUNTRY
+	SIF IS_COUNTRY(势力)
+		CONTINUE
+	SIF 势力实体_状态:(势力) != 势力实体状态_空槽
+		CONTINUE
+	;记账本键 0 / 末号
+	键号 = 效果_槽位上限 - 1
+	IF 势力加成账本:(势力):0 != 0 || 势力加成乘算:(势力):0 != 0 || 势力加成最终加算:(势力):0 != 0 || 势力加成最终乘算:(势力):0 != 0 || 势力加成账本:(势力):(键号) != 0
+		坏项 ++
+		IF 坏项 <= 打印上限
+			PRINTFORML     [{势力}] 残留 效果账本 加算={势力加成账本:(势力):0} 乘算={势力加成乘算:(势力):0} 最终加算={势力加成最终加算:(势力):0} 最终乘算={势力加成最终乘算:(势力):0}
+		ENDIF
+	ENDIF
+	;重建层
+	IF 效果重建层:(势力):0 != 0 || 效果重建乘算:(势力):0 != 0 || 效果重建最终加算:(势力):0 != 0 || 效果重建最终乘算:(势力):0 != 0
+		坏项 ++
+		IF 坏项 <= 打印上限
+			PRINTFORML     [{势力}] 残留 重建层 层={效果重建层:(势力):0} 乘={效果重建乘算:(势力):0}
+		ENDIF
+	ENDIF
+	;动作型
+	IF 当前效果_占用格数(势力) != 0 || 合并缓存_就绪:(势力) != 0
+		坏项 ++
+		IF 坏项 <= 打印上限
+			PRINTFORML     [{势力}] 残留 动作型 占用={当前效果_占用格数(势力)} 合并缓存={合并缓存_就绪:(势力)}
+		ENDIF
+	ENDIF
+	;状态标量
+	IF COUNTRY_AGGRESSION:(势力) != 0 || COUNTRY_AGGRESSION_SET:(势力) != 0 || COUNTRY_PRESTIGE:(势力) != 0 || DIPLOMACY_HATE:(势力) != 0
+		坏项 ++
+		IF 坏项 <= 打印上限
+			PRINTFORML     [{势力}] 残留 状态标量 侵略={COUNTRY_AGGRESSION:(势力)} 威望={COUNTRY_PRESTIGE:(势力)} 警戒={DIPLOMACY_HATE:(势力)}
+		ENDIF
+	ENDIF
+	;决议：槽 0 与末槽
+	IF DECISION_COUNTRY_STATE:(势力):0 != 0 || DECISION_COUNTRY_TIMER:(势力):0 != 0 || DECISION_COUNTRY_DATA:(势力):0 != 0 || DECISION_COUNTRY_COOLDOWN:(势力):0 != 0
+		坏项 ++
+		IF 坏项 <= 打印上限
+			PRINTFORML     [{势力}] 残留 决议 状态={DECISION_COUNTRY_STATE:(势力):0} 计时={DECISION_COUNTRY_TIMER:(势力):0}
+		ENDIF
+	ENDIF
+	槽号 = 决议_槽位上限 - 1
+	IF DECISION_COUNTRY_STATE:(势力):(槽号) != 0 || 当前效果_占用格数(势力) != 0
+		坏项 ++
+		IF 坏项 <= 打印上限
+			PRINTFORML     [{势力}] 残留 决议末槽/动作型 状态={DECISION_COUNTRY_STATE:(势力):(槽号)} 效果占用={当前效果_占用格数(势力)}
+		ENDIF
+	ENDIF
+	;建筑：槽 0 与末槽
+	IF TMP_BUILDING_EXIST_FLAG:(势力):0 != 0 || TMP_BUILDING_CNT:(势力):0 != 0 || BUILDING_SKILL_COLDTIME:(势力):0 != 0
+		坏项 ++
+		IF 坏项 <= 打印上限
+			PRINTFORML     [{势力}] 残留 建筑 存在={TMP_BUILDING_EXIST_FLAG:(势力):0} 数={TMP_BUILDING_CNT:(势力):0} 冷却={BUILDING_SKILL_COLDTIME:(势力):0}
+		ENDIF
+	ENDIF
+	格号 = BUILDING_NUM - 1
+	IF TMP_BUILDING_EXIST_FLAG:(势力):(格号) != 0
+		坏项 ++
+		IF 坏项 <= 打印上限
+			PRINTFORML     [{势力}] 残留 建筑末槽={TMP_BUILDING_EXIST_FLAG:(势力):(格号)}
+		ENDIF
+	ENDIF
+	;研究
+	IF RESEARCH_UNIVERSITY_POINT:(势力) != 0 || RESEARCH_UNIVERSITY_BOOST:(势力) != 0 || IS_RESEARCH_AGREEMENT_WITH_SP:(势力) != 0 || SPECIALIZATION_Protectorate:(势力) != 0 || CONTINUOUS_FOCUS:(势力) != 0
+		坏项 ++
+		IF 坏项 <= 打印上限
+			PRINTFORML     [{势力}] 残留 研究 点数={RESEARCH_UNIVERSITY_POINT:(势力)} 加成={RESEARCH_UNIVERSITY_BOOST:(势力)} 特化={SPECIALIZATION_Protectorate:(势力)}
+		ENDIF
+	ENDIF
+	;外交标记
+	IF DONE_DIPLOMACY_FRIENDSHIP:(势力) != 0 || DONE_DIPLOMACY_REQUEST:(势力) != 0 || DONE_DIPLOMACY_SCANDAL:(势力) != 0 || DONE_DIPLOMACY_SABOTAGE:(势力) != 0
+		坏项 ++
+		IF 坏项 <= 打印上限
+			PRINTFORML     [{势力}] 残留 外交标记={DONE_DIPLOMACY_FRIENDSHIP:(势力)}/{DONE_DIPLOMACY_REQUEST:(势力)}/{DONE_DIPLOMACY_SCANDAL:(势力)}/{DONE_DIPLOMACY_SABOTAGE:(势力)}
+		ENDIF
+	ENDIF
+	;杂项
+	IF SCENARIO_START_COUNTRY:(势力) != 0 || AUTO_INVEST_PRICE:(势力) != 0 || 送金策略:(势力) != 0 || 送金倍数:(势力) != 0 || PHEROMONE:(势力):0 != 0 || COUNTRY_IS_CLOSED:(势力) != 0
+		坏项 ++
+		IF 坏项 <= 打印上限
+			PRINTFORML     [{势力}] 残留 杂项 剧本起点={SCENARIO_START_COUNTRY:(势力)} 自动投资={AUTO_INVEST_PRICE:(势力)} 信息素={PHEROMONE:(势力):0} 封锁={COUNTRY_IS_CLOSED:(势力)}
+		ENDIF
+	ENDIF
+	;部队：格 0/100
+	IF UNIT_SOLDIER:(势力):0 != 0 || UNIT_SOLDIER:(势力):100 != 0 || UNIT_POSITION:(势力):0 != 0 || UNIT_TARGET:(势力):0 != 0 || UNIT_COMMANDER:(势力):0 != 0 || UNIT_SOLDIER_PREV:(势力):0 != 0
+		坏项 ++
+		IF 坏项 <= 打印上限
+			PRINTFORML     [{势力}] 残留 部队 兵0={UNIT_SOLDIER:(势力):0} 兵100={UNIT_SOLDIER:(势力):100} 位置={UNIT_POSITION:(势力):0}
+		ENDIF
+	ENDIF
+	;科技整行（9 列）
+	键号 = 0
+	FOR 序号, 0, TECHNOLOGY_MAX_GENRE
+		SIF TECHNOLOGY_STATUS:(势力):(序号) != 0
+			键号 += 1
+	NEXT
+	IF 键号 > 0
+		坏项 ++
+		IF 坏项 <= 打印上限
+			PRINTFORML     [{势力}] 残留 科技 {键号} 列非 0
+		ENDIF
+	ENDIF
+	;关系矩阵：本势力的行与列（抽样列 0，行全 6 组）
+	IF COUNTRY_FAVOR:(势力):0 != 0 || COUNTRY_HOSTILITY:(势力):0 != 0 || COUNTRY_WAR:(势力):0 != 0 || COUNTRY_PEACE:(势力):0 != 0 || COUNTRY_PASSAGE:(势力):0 != 0 || COUNTRY_TRUCE:(势力):0 != 0
+		坏项 ++
+		IF 坏项 <= 打印上限
+			PRINTFORML     [{势力}] 残留 关系行 好感={COUNTRY_FAVOR:(势力):0} 敌对={COUNTRY_HOSTILITY:(势力):0} 战争={COUNTRY_WAR:(势力):0}
+		ENDIF
+	ENDIF
+	IF COUNTRY_FAVOR:0:(势力) != 0 || COUNTRY_HOSTILITY:0:(势力) != 0 || COUNTRY_WAR:0:(势力) != 0
+		坏项 ++
+		IF 坏项 <= 打印上限
+			PRINTFORML     [{势力}] 残留 关系列 好感={COUNTRY_FAVOR:0:(势力)} 敌对={COUNTRY_HOSTILITY:0:(势力)} 战争={COUNTRY_WAR:0:(势力)}
+		ENDIF
+	ENDIF
+NEXT
+IF 坏项 > 打印上限
+	PRINTFORML     其余 {坏项 - 打印上限} 条未逐条列出
+ENDIF
+PRINTFORML     失败={坏项}
+失败总数 += 坏项
+势力实体_体检结果:7 = 坏项
+
+CALL SINGLE_DRAWLINE
+;------------------------------------------------
+;8 不变量
+;------------------------------------------------
+PRINTL [8] 不变量（COUNTRY_CHECK_ALL，含无地势力）
+坏项 = COUNTRY_CHECK_ALL()
+失败总数 += 坏项
+势力实体_体检结果:8 = 坏项
+
+;3-8 跑完，记账签名
+势力实体_体检签名 = 签名
+
+ENDIF
+
+CALL SINGLE_DRAWLINE
+;------------------------------------------------
+;9 编号（每次都跑，很便宜）
+;------------------------------------------------
+PRINTL [9] 编号（最小空号、状态分桶合计）
+坏项 = 0
+测试编号 = COUNTRY_ALLOC_ID()
+计数 = -1
+FOR 势力, 1, MAX_COUNTRY
+	IF !IS_COUNTRY(势力)
+		计数 = 势力
+		BREAK
+	ENDIF
+NEXT
+IF 测试编号 != 计数 && 计数 >= 0
+	坏项 ++
+	PRINTFORML     最小空号不一致：ALLOC={测试编号} 手算={计数}
+ENDIF
+IF 测试编号 < 0 && 计数 >= 0
+	坏项 ++
+	PRINTFORML     有 {计数} 号空位但 ALLOC 返回 -1
+ENDIF
+;状态分桶必须覆盖 1..MAX 全部
+计数 = 0
+FOR 势力, 1, MAX_COUNTRY
+	IF IS_COUNTRY(势力)
+		计数 += 1
+	ELSEIF 势力实体_状态:(势力) == 势力实体状态_空槽
+		计数 += 1
+	ELSEIF 势力实体_状态:(势力) == 势力实体状态_死亡中
+		计数 += 1
+	ENDIF
+NEXT
+IF 计数 != MAX_COUNTRY - 1
+	坏项 ++
+	PRINTFORML     状态分桶不闭合：可解释 {计数}/{MAX_COUNTRY - 1}
+ENDIF
+PRINTFORML     最小空号={测试编号} 分桶闭合={计数}
+失败总数 += 坏项
+
+CALL SINGLE_DRAWLINE
+;------------------------------------------------
+;10 复用演练（空号涂脏 13 类 → 清理 → 复查 → 建国/灭国往返）
+;------------------------------------------------
+PRINTL [10] 复用演练（空号涂脏 → PURGE → 复查 → CREATE/DESTROY 往返）
+测试编号 = COUNTRY_ALLOC_ID()
+IF 测试编号 < 1
+	PRINTL     跳过：96 个编号全部占用
+ELSE
+	;涂脏：13 类各挑代表项
+	势力加成账本:(测试编号):0 = 999
+	势力加成最终乘算:(测试编号):0 = 9
+	效果重建层:(测试编号):0 = 7
+	COUNTRY_FAVOR:(测试编号):0 = 77
+	COUNTRY_FAVOR:0:(测试编号) = 77
+	COUNTRY_TRUCE:(测试编号):0 = 5
+	UNIT_SOLDIER:(测试编号):100 = 99
+	UNIT_SOLDIER_PREV:(测试编号):0 = 8
+	DECISION_COUNTRY_STATE:(测试编号):0 = 5
+	;动作型效果也放一行，否则灭国体检对「当前效果表」是空测
+	RESULT = 当前效果_增加单(测试编号, 效果集_自检_甲, 效果_自检_百分比, 5, 3)
+	TMP_BUILDING_CNT:(测试编号):0 = 3
+	RESEARCH_UNIVERSITY_POINT:(测试编号) = 4
+	PHEROMONE:(测试编号):0 = 1
+	合并缓存_就绪:(测试编号) = 1
+	COUNTRY_AGGRESSION:(测试编号) = 11
+	DONE_DIPLOMACY_SABOTAGE:(测试编号) = 2
+	TECHNOLOGY_STATUS:(测试编号):0 = 9
+	CALL COUNTRY_PURGE_RESIDUE(测试编号)
+	坏项 = 0
+	IF 势力加成账本:(测试编号):0 != 0 || 势力加成最终乘算:(测试编号):0 != 0
+		坏项 ++
+		PRINTFORML     残留：效果账本
+	ENDIF
+	IF 效果重建层:(测试编号):0 != 0
+		坏项 ++
+		PRINTFORML     残留：重建层
+	ENDIF
+	IF COUNTRY_FAVOR:(测试编号):0 != 0 || COUNTRY_FAVOR:0:(测试编号) != 0
+		坏项 ++
+		PRINTFORML     残留：好感行/列
+	ENDIF
+	IF COUNTRY_TRUCE:(测试编号):0 != 0
+		坏项 ++
+		PRINTFORML     残留：停战
+	ENDIF
+	IF UNIT_SOLDIER:(测试编号):100 != 0 || UNIT_SOLDIER_PREV:(测试编号):0 != 0
+		坏项 ++
+		PRINTFORML     残留：部队
+	ENDIF
+	IF DECISION_COUNTRY_STATE:(测试编号):0 != 0 || 当前效果_占用格数(测试编号) != 0
+		坏项 ++
+		PRINTFORML     残留：决议
+	ENDIF
+	IF TMP_BUILDING_CNT:(测试编号):0 != 0
+		坏项 ++
+		PRINTFORML     残留：建筑
+	ENDIF
+	IF RESEARCH_UNIVERSITY_POINT:(测试编号) != 0
+		坏项 ++
+		PRINTFORML     残留：研究
+	ENDIF
+	IF PHEROMONE:(测试编号):0 != 0 || 合并缓存_就绪:(测试编号) != 0
+		坏项 ++
+		PRINTFORML     残留：杂项/合并缓存
+	ENDIF
+	IF COUNTRY_AGGRESSION:(测试编号) != 0
+		坏项 ++
+		PRINTFORML     残留：侵略度
+	ENDIF
+	IF DONE_DIPLOMACY_SABOTAGE:(测试编号) != 0
+		坏项 ++
+		PRINTFORML     残留：外交标记
+	ENDIF
+	;清理器按设计不清科技（科技随国走），这一项 EXPECT 保留
+	IF TECHNOLOGY_STATUS:(测试编号):0 != 9
+		提示总数 ++
+		PRINTFORML     提示：科技未被清理（设计如此，此处只记录）
+	ENDIF
+	PRINTFORML     涂脏复查：残留 {坏项} 项
+	失败总数 += 坏项
+
+	;---- 建国/灭国往返（会打印一条预期中的「无地势力」，属自检活着）----
+	;★角色号 vs 角色ID：CREATE 的第二个参数是 ID，不是槽位
+	坏项 = 0
+	君主槽 = GET_ID(MASTER)
+	CALL COUNTRY_CREATE(测试编号, 君主槽, 势力实体来源_独立)
+	IF RESULT != 测试编号
+		坏项 ++
+		PRINTFORML     往返：CREATE 返回 {RESULT}，期望 {测试编号}
+	ENDIF
+	IF 势力实体_状态:(测试编号) != 势力实体状态_存活
+		坏项 ++
+		PRINTFORML     往返：CREATE 后状态={势力实体_状态:(测试编号)}
+	ENDIF
+	IF 势力实体_诞生回合:(测试编号) != DAY
+		坏项 ++
+		PRINTFORML     往返：CREATE 后诞生回合={势力实体_诞生回合:(测试编号)} DAY={DAY}
+	ENDIF
+	IF COUNTRY_BOSS:(测试编号) != 君主槽
+		坏项 ++
+		PRINTFORML     往返：CREATE 后君主={COUNTRY_BOSS:(测试编号)} 期望={君主槽}
+	ENDIF
+	CALL COUNTRY_DESTROY(测试编号, 1)
+	IF 势力实体_状态:(测试编号) != 势力实体状态_空槽
+		坏项 ++
+		PRINTFORML     往返：DESTROY 后状态={势力实体_状态:(测试编号)}
+	ENDIF
+	IF 势力实体_诞生回合:(测试编号) != 0 || COUNTRY_BOSS:(测试编号) != 0
+		坏项 ++
+		PRINTFORML     往返：DESTROY 后 诞生回合={势力实体_诞生回合:(测试编号)} 君主={COUNTRY_BOSS:(测试编号)}
+	ENDIF
+	PRINTFORML     建国/灭国往返：坏项 {坏项}
+	失败总数 += 坏项
+	;清理器按设计不清科技，这里手工归零，免得污染存档
+	FOR 序号, 0, TECHNOLOGY_MAX_GENRE
+		TECHNOLOGY_STATUS:(测试编号):(序号) = 0
+	NEXT
+	;演练改过数据（涂脏又清干净，状态净变化为 0），签名按当前重算后写回
+	势力实体_体检签名 = ENTITY_HEALTH_SIG()
+ENDIF
+
+CALL SINGLE_DRAWLINE
+;------------------------------------------------
+;11 状态分布
+;------------------------------------------------
+PRINTL [11] 状态分布（背景数据，不计入失败）
+计数 = 0
+FOR 势力, 0, MAX_COUNTRY
+	SIF IS_COUNTRY(势力)
+		计数 += 1
+NEXT
+PRINTFORML     存续={计数}
+计数 = 0
+FOR 势力, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(势力) && 势力实体_状态:(势力) == 势力实体状态_空槽
+		计数 += 1
+NEXT
+PRINTFORML     空槽={计数}
+计数 = 0
+FOR 势力, 0, MAX_COUNTRY
+	SIF 势力实体_状态:(势力) == 势力实体状态_死亡中
+		计数 += 1
+NEXT
+PRINTFORML     死亡中={计数}
+PRINTFORML     当前回合={DAY}
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 合计失败：{失败总数}　提示：{提示总数}
+IF 失败总数 == 0
+	PRINTL 结论：体检通过（提示项仅供留意，不影响判定）
+ELSE
+	PRINTL 结论：不通过，按上面逐条看
+ENDIF
+WAIT
+RETURN
+
+;------------------------------------------------
+;体检签名：势力数据的廉价指纹（状态/存在/诞生回合/回合数）
+;签名相同 ⇒ 3-8 组的结果可复用
+;------------------------------------------------
+@ENTITY_HEALTH_SIG()
+#FUNCTION
+LOCAL:0 = DAY * 1000003
+FOR LOCAL:1, 0, MAX_COUNTRY
+	LOCAL:0 += 势力实体_状态:(LOCAL:1) * 7
+	SIF COUNTRY_BOSS:(LOCAL:1) >= 1
+		LOCAL:0 += 31
+	LOCAL:0 += (势力实体_诞生回合:(LOCAL:1) % 997) * 13
+NEXT
+RETURNF LOCAL:0

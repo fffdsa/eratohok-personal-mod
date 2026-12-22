@@ -1,0 +1,119 @@
+﻿@KOJO_DAILY_K18_PRISMRIVER_ERO_LIVE_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K18_PRISMRIVER_ERO_LIVE_RATE(对象)
+#DIM 对象
+RETURN 40
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K18_PRISMRIVER_ERO_LIVE_DECISION(对象)
+#DIM 对象
+#DIM メルラン
+#DIM リリカ
+リリカ = NAME_TO_CHARA("リリカ")
+メルラン = NAME_TO_CHARA("メルラン")
+
+;三人の所属が同一
+SIF !ALLSAMES(CFLAG:对象:所属, CFLAG:メルラン:所属, CFLAG:リリカ:所属)
+	RETURN 0
+
+SIF !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_精液便女) || !GETBIT(TALENT:メルラン:淫乱系, 素质_淫乱_精液便女) || !GETBIT(TALENT:リリカ:淫乱系, 素质_淫乱_精液便女)
+	RETURN 0
+
+SIF KDVAR:对象:ルナサ_エロライブ
+	RETURN 0
+
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0, -1) && CHECK_KOJO_DAILY_HAPPEN(リリカ, -1, 0, -1) && CHECK_KOJO_DAILY_HAPPEN(メルラン, -1, 0, -1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K18_PRISMRIVER_ERO_LIVE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K18_PRISMRIVER_ERO_LIVE(对象)
+#DIM 对象
+#DIM メルラン
+#DIM リリカ
+KDVAR:对象:ルナサ_エロライブ = 1
+
+メルラン = NAME_TO_CHARA("メルラン")
+リリカ = NAME_TO_CHARA("リリカ")
+
+
+PRINTFORML 普莉兹姆利巴三姊妹的演奏会开始了……
+;TranslatedMark プリズムリバー三姊妹がライブを开催したようだ……
+PRINTFORML 但是、今次的演奏会看起来跟以往不同
+;TranslatedMark しかし、今回のライブはいつものそれとは样子が违っていた
+PRINTFORML 在舞台上的三姊妹、穿着非常下流的衣服
+;TranslatedMark ステージ上の三姊妹は、かなりきわどい衣装を身にまとっている
+PRINTFORMW 演奏时、动作稍微大一点就可以见到各式各样的东西……
+;TranslatedMark 演奏中、少し激しく动けば色々と见えてしまいそうだ……
+PRINTFORML 另一方面观众也非常兴奋、用充满欲望的视线望着舞台上的姊妹
+;TranslatedMark 一方の观客たちは目を血走らせ、ステージ上の姊妹を欲望の目线で见つめている
+PRINTFORMW 他们并不是为了欣赏音乐而来的
+;TranslatedMark 音乐を乐しむために来ているという风情ではなかった
+;(画像パッチ)
+;SHOW_IMAGE ai_k18_e1_3
+CALL SHOW_IMAGE("ai_k18_e1_3", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 2, 1)
+PRINTFORML 「各位、非常感谢今日大家到来」
+;TranslatedMark 「皆さん、今日は来てくださってどうもありがとう」
+;(画像パッチ)
+CALL 画像表示(リリカ, 2, 1)
+PRINTFORML 「成为了精液便女的我们的身体」
+;TranslatedMark 「精液便女になった私达のカラダで」
+;(画像パッチ)
+CALL 画像表示(メルラン, 2, 2)
+PRINTFORMW 「请好好地、享受吧♥」
+;TranslatedMark 「たぁっ、くさん、乐しんでね♥」
+PRINTFORML 姊妹们说完自己的台词后、急忙地脱掉身上的衣服
+;TranslatedMark 姊妹はそれぞれ口上を述べ、过激な衣装を脱ぎ舍てる
+PRINTFORMW 少女们露出了一丝不挂的身姿同时、观众会争先恐后地爬上舞台
+;TranslatedMark 彼女らが一糸まとわぬ姿を晒したのと同时に、观客たちは我先にとステージ上に登る
+;SHOW_IMAGE ai_k18_e1_1
+CALL SHOW_IMAGE("ai_k18_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 然后、观众都抢着争夺享用、觉醒了被众人侵犯的快乐的肉体……
+;TranslatedMark そして、不特定多数に犯されることに快乐を见出すようになった姊妹の肉体を、争うように贪り始めた……
+PRINTFORML 「嗯呼♥　啾噜、唔、呼♥」
+;TranslatedMark 「んふッ♥　ぢゅるッ、んっ、ふぅ♥」
+PRINTFORML 「唔ー♥　咕、呜、啾噗噜、嗯嗯♥」
+;TranslatedMark 「ンーッ♥　ングッ、ふぅッ、ぢゅぶる、んんぅ♥」
+PRINTFORMW 「唔哈♥　鸡鸡♥　鸡鸡变大了♥　啾噜、鸡鸡♥」
+;TranslatedMark 「んはッ♥　ちんぽ♥　ちんぽおっきングム♥　ンヂュルッ、ぢゅぽぅ♥」
+PRINTFORML 被无数的肉棒包围、贯穿、中出、姊妹们一个一个露出幸福的表情
+;TranslatedMark 无数のペニスに取り围まれ、贯かれ、しゃぶらされながら、姊妹はそれぞれ幸せそうな表情を浮かべている
+PRINTFORMW 男人们感到满足、"演奏会"闭幕时、少女们的身体内外所有地方都沾上了白浊精液……
+;TranslatedMark 男たちが满足し、"ライブ"が闭幕するころには、彼女らの身体は内も外も余すところなく白浊まみれになっていた……
+;SHOW_IMAGE ai_k18_e1_2
+CALL SHOW_IMAGE("ai_k18_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+
+FOR LOCAL, 0, 5
+	CALL FUCK_GANGBANG(对象, GET_SPERM_ID("演唱会观众"), "演唱会观众的肉棒", "演唱会观众")
+	CALL FUCK_GANGBANG(メルラン, GET_SPERM_ID("演唱会观众"), "演唱会观众的肉棒", "演唱会观众")
+	CALL FUCK_GANGBANG(リリカ, GET_SPERM_ID("演唱会观众"), "演唱会观众的肉棒", "演唱会观众")
+NEXT
+RETURN 1

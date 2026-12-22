@@ -1,0 +1,165 @@
+﻿@KOJO_DAILY_K23_ALCOHOL_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K23_ALCOHOL_RATE(对象)
+#DIM 对象
+RETURN 35
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K23_ALCOHOL_DECISION(对象)
+#DIM 对象
+
+SIF CFLAG:对象:特殊状态 != 特殊状态_放浪
+	RETURN 0
+
+SIF GROUPMATCH(MASTER, NAME_TO_CHARA("灵梦"), NAME_TO_CHARA("华扇"), NAME_TO_CHARA("紫"), NAME_TO_CHARA("天子"), NAME_TO_CHARA("勇仪"))
+	RETURN 0
+
+;一度しか发生しないイベントならこんな感じ
+SIF KDVAR:对象:萃香_アル中
+	RETURN 0
+
+;面识があると驮目
+SIF CFLAG:对象:面识 == 1
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K23_ALCOHOL_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K23_ALCOHOL(对象)
+#DIM 对象
+
+KDVAR:对象:萃香_アル中 = 1
+
+
+PRINTFORMW 「喂，那边的人」
+;TranslatedMark 「ちょっと、そこのアンタ」
+PRINTFORML 当%ANAME(MASTER)%在街上巡回的时候，突然有人向我打招呼
+;TranslatedMark %ANAME(MASTER)%が街を巡回していると、不意に声をかけられた
+PRINTFORMW 一看，一位少女正盯着这边
+;TranslatedMark 见ると、少女がこちらを见つめていた
+CALL ICPRINT(@"%PRONOUN(对象)%は……确か<%NAME_FORMAL(对象)%>、幻想乡缘起にも掲载される有名な鬼だ。なぜこんなところに？", "W", カラー_注意)
+PRINTFORMW 「呀，其实呢，现在我在流浪中，到处闲逛」
+;TranslatedMark 「や、实はさ、今私は放浪中の身でさ、そこらへんぶらついてるんだけどさぁ」
+PRINTFORMW 「已经没有钱了，酒也已经见底了……而且葫芦里的酒已经喝腻了，所以能请我喝酒吗？」
+;TranslatedMark 「路银もないのに酒が底をつきちゃって……瓢箪から出る酒は饱きちゃったし、そういうわけで、お酒持ってない？」
+CALL ICPRINT("「そうだなぁ、<日本酒みっつ>、くれたらお礼するよ。嘘じゃないよ、なんせ私は鬼だからさ", "W", カラー_注意)
+PRINTFORML ……我没想到会有被要求请喝酒的时候。而且理由是"没有钱"，真是太无情了
+;TranslatedMark ……まさか、酒をたかられる日がこようとは思っていなかった。それも理由が「路银がないから」とは、だいぶ情けない
+PRINTFORML 但是，%PRONOUN(对象)%是鬼。是不会撒谎的
+;TranslatedMark しかし、%PRONOUN(对象)%は鬼だ。嘘はつくまい
+PRINTFORML 那么，怎么办呢……
+;TranslatedMark さて、どうするか……
+
+CALL ASK_MULTI_JUDGE("请她喝酒", ITEM:日本酒 >= 3, "不行", 1)
+
+IF RESULT == 1
+	PRINTFORMW 「是…是吗……嘛，没办法啊」
+	;TranslatedMark 「そうか、そうかぁ……まぁ、仕方ないかね」
+	PRINTFORMW 「那就拜托别人吧，不好意思打扰了」
+	;TranslatedMark 「それじゃ、他の谁かに赖むとしよう、邪魔して恶かったよ」
+	PRINTFORMW 只说了一句，%ANAME(对象)%便像雾一样消失了……
+	;TranslatedMark 言うだけ言って、%ANAME(对象)%は雾のように消えてしまった……
+	RETURN 1
+ENDIF
+
+PRINTFORMW 「真的吗！那我就不客气了」
+;TranslatedMark 「さっすが！　それじゃあ早速いただくよ」
+PRINTFORMW 说起来，%PRONOUN(对象)%还是第一次被请喝酒……
+;TranslatedMark 言うなり、%PRONOUN(对象)%は酒盛りを初めてしまった……
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORML 茅台酒喝三瓶的话应该已经是相当高的酒量，但是%ANAME(对象)%却一口喝干了
+;TranslatedMark 日本酒も三瓶ともなればなかなかのアルコール量になるはずだが、%ANAME(对象)%はあっさり饮み干してしまった
+PRINTFORMW 果然是鬼啊……
+;TranslatedMark やはり鬼ということか……
+PRINTFORMW 「呼，喝了。还是茅台酒好啊」
+;TranslatedMark 「ふう、饮んだ饮んだ。やっぱり日本酒はいいよ」
+PRINTFORMW 「那么，我给你还礼吧。你想要什么？」
+;TranslatedMark 「それじゃ、礼をしてやろうかな。何にする？」
+PRINTFORML 那么，怎么办呢……
+;TranslatedMark さて、どうしよう……
+ITEM:日本酒 -= 3
+CALL ASK_MULTI_JUDGE("想要力量", 1, "教我技巧", GET_EMPTY_SKILL_SLOT(MASTER, スキル_ジャンル_PERSONAL) != -1, "都说了没有钱啊！", 0, "成为伙伴", 1, "帮我国宣传", 1, "无欲无求", 1)
+;TranslatedMark "想要力量", 1, "教我技巧", GET_EMPTY_SKILL_SLOT(MASTER, スキル_ジャンル_PERSONAL) != -1, "金は无いと言っていたな……", 0, "仲间になって", 1, "噂を広めて", 1, "いらない", 1
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORMW 「那样可以吗？这样是不是占了你的便宜…」
+		;TranslatedMark 「そんなんでいいのかい？　お安い御用だよ」
+		PRINTFORMW 被%ANAME(对象)%训练了……
+		;TranslatedMark %ANAME(对象)%に训练してもらった……
+		CALL COLOR_PRINTW(@"%ANAME(MASTER)%的武斗上升了3", カラー_注意)
+		;TranslatedMark @"%ANAME(MASTER)%の武斗が3上升した！", カラー_注意
+		ABL:MASTER:武斗 += 3
+	CASE 1
+		PRINTFORMW 「嗯？不需要吗？」
+		;TranslatedMark 「ふうん？　まぁいいよ」
+		PRINTFORMW 「那么，我来教你我的必杀技吧」
+		;TranslatedMark 「それじゃ、私の必杀技を教えてあげるとしよう」
+		PRINTFORMW 「你可要勤学苦练争取早日运用自如啊」
+		;TranslatedMark 「うまいこと使いこなしなよ」
+		CALL SKILL_LEARN_BY_NAME(MASTER, スキル_ジャンル_PERSONAL, NO:对象, "户隐山之投")
+		CALL COLOR_PRINTW(@"%ANAME(MASTER)%学会了技能「户隐山之投」！", カラー_注意)
+		;TranslatedMark @"%ANAME(MASTER)%はスキル「户隐山之投」を习得した！", カラー_注意
+	CASE 2
+		;死に分岐
+	CASE 3
+		PRINTFORMW 「啊？成为你的伙伴？」
+		;TranslatedMark 「あん？　あんたの仲间？」
+		PRINTFORMW 「嗯，算了，你是个好人，希望你有好事发生」
+		;TranslatedMark 「ふーん、まぁいいよ、あんた亲切だし、いいことがありそうだ」
+		PRINTFORMW 「我的力量，可以充分使用哦」
+		;TranslatedMark 「私の力、存分に使うといいよ」
+		CALL COLOR_PRINTW(@"%ANAME(对象)%成为伙伴了", カラー_注意)
+		;TranslatedMark @"%ANAME(对象)%が仲间になりました", カラー_注意
+		CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+		CFLAG:对象:好感度 += 500
+		CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了500", カラー_シアン)
+		RETURN 1
+	CASE 4
+		PRINTFORMW 「传言？啊，也就是说想获得外交地位」
+		;TranslatedMark 「噂？　ああ、つまり外交的地位を得たいわけだ」
+		PRINTFORMW 「我会变成雾，我很擅长那样。等一下」
+		;TranslatedMark 「私は雾になれるし、そういうのは大得意だよ。ま、ちょっと待ってな」
+		CALL COLOR_PRINTW(@"%ANAME(对象)%传播了谣言、%ANAME(MASTER)%所属国的评价上升了", カラー_注意)
+		;TranslatedMark @"%ANAME(对象)%が噂を広め、%ANAME(MASTER)%の评价が上升しました", カラー_注意
+		FOR LOCAL, 0, MAX_COUNTRY
+			SIF IS_COUNTRY(LOCAL)
+				CALL CHANGE_RELATION_C_TO_C(LOCAL, CFLAG:MASTER:所属, 100, -100)
+				CALL SET_FAVOR(LOCAL, CFLAG:MASTER:所属, 1333)
+		NEXT
+	CASE 5
+		PRINTFORMW 「啊？啊，是吗，那样的话还可以」
+		;TranslatedMark 「へっ？　あ、そう、それならまぁいいけど」
+		PRINTFORMW 「无欲无求吗？好奇怪啊」
+		;TranslatedMark 「无欲だねぇ、变なの」
+ENDSELECT
+PRINTFORMW 「那么，我就用这个」
+;TranslatedMark 「じゃ、私はこれで」
+PRINTFORMW %ANAME(对象)%离开了……
+;TranslatedMark %ANAME(对象)%は去っていった……
+CFLAG:对象:面识 = 1
+
+RETURN 1

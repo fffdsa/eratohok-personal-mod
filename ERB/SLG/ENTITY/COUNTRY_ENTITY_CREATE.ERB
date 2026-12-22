@@ -1,0 +1,70 @@
+﻿;========== 势力实体：建势力 ==========
+;认领流：S5（第二波）
+;CALL 型：CALL COUNTRY_CREATE(势力, 君主, 来源)，成功时编号走 RESULT，失败为 -1
+;（本函数要 CALL 清理器与侵略度初始化，而 #FUNCTION 内不许出现 CALL）
+;顺序见 35卷 §4.2。本函数负责：分配 / 清槽 / 身份 / 状态标量 / 时间 / 自检
+;调用方必须自己做完：城与兵（身体）、科技（按来源继承）——规则各路径不同，不在这里猜
+;颜色由调用方选（现成 CHANGE_COUNTRY_COLOR）；AI 类型回合末必然重算，这里只置 0
+
+@COUNTRY_CREATE(势力, 君主, 来源)
+#DIM 势力
+#DIM 君主
+#DIM 来源
+#DIM 丢弃
+
+;来源合法性：0 与 >7 非法，按「独立」处理并告警，不静默
+IF !INRANGE(来源, 势力实体来源_殖民, 势力实体来源_特殊势力)
+	PRINTFORML [实体] 建势力来源非法({来源})，按「独立」处理
+	来源 = 势力实体来源_独立
+ENDIF
+
+;1 分配
+IF 势力 < 1
+	势力 = COUNTRY_ALLOC_ID()
+	SIF 势力 < 1
+		RETURN -1
+ENDIF
+
+;2 清槽：编号上不能有前任的任何残留
+CALL COUNTRY_PURGE_RESIDUE(势力)
+
+;3 身份
+COUNTRY_BOSS:(势力) = 君主
+COUNTRY_POLICY:(势力) = 0
+COUNTRY_AI_TYPE:(势力) = 0
+COUNTRY_AI_DIPLO:(势力) = 0
+COUNTRY_AI_DIPLO_SET:(势力) = 0
+上期历史_已采样:(势力) = 0
+;来源 7(特殊势力)的事件ID由调用方在创建前已写好：创建期间必须保留，
+;否则 IS_SP_COUNTRY 在本函数后续判定(侵略度/自检)里恒为 0
+SIF 来源 != 势力实体来源_特殊势力
+	COUNTRY_EVENT_ID:(势力) = 0
+;名源 / 势力名 / 代号（E-ENT-06）：新势力默认领袖名、空势力名、dNN
+势力_名源:(势力) = 势力实体名源_领袖名
+势力_名:(势力) = %""%
+势力_代号:(势力) = %"d" + TOSTR(势力 / 10) + TOSTR(势力 % 10)%
+
+;5 状态标量（关系矩阵行/列已由第 2 步清空）
+COUNTRY_PRESTIGE:(势力) = 0
+DIPLOMACY_HATE:(势力) = 0
+COUNTRY_AGGRESSION_SET:(势力) = 0
+COUNTRY_AGGRESSION:(势力) = 0
+;兵池与外交封锁：身体由调用方写，但这两格必须先归零，否则复用编号继承前任
+COUNTRY_SOLDIER:(势力) = 0
+COUNTRY_IS_CLOSED:(势力) = 0
+
+;6 效果四通道与动作型：第 2 步已清
+
+;8 时间
+势力实体_状态:(势力) = 势力实体状态_存活
+势力实体_诞生回合:(势力) = DAY
+
+;侵略度初值按政策映射一次，落初始化标志
+CALL 初始化侵略度(势力)
+;外交方针按君主角色的预设抽取一次
+CALL 初始化外交倾向(势力)
+
+;9 检查
+丢弃 = COUNTRY_CHECK(势力)
+
+RETURN 势力

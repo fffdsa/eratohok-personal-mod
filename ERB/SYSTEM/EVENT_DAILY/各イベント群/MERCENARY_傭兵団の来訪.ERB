@@ -1,0 +1,54 @@
+﻿@EVENT_DAILY_MERCENARY_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_MERCENARY_RATE()
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_MERCENARY_DECISION()
+RETURN DAY >= 5
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_MERCENARY_GENRE()
+RETURN デイリー_ジャンル_雇用
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_MERCENARY()
+#DIM 兵数
+#DIM 雇用额
+
+
+兵数 = RAND(1000, 5000)
+雇用额 = MAX(SLG_EXTRA_DRAFT_CALC_RATE(CFLAG:MASTER:所属) * 兵数 / 2, 1)
+
+PRINTFORML 随从报告有客来访
+PRINTFORMW 好像、有佣兵团说想要加入军队
+CALL ICPRINT(@"可以雇用<{兵数}>士兵、要求提供<{雇用额}>准备金", "W", カラー_注意)
+PRINTFORML 现在的资金:{MONEY}
+
+CALL ASK_MULTI_JUDGE("雇用", MONEY >= 雇用额, "不雇用", 1)
+IF RESULT == 0 && MONEY >= 雇用额
+	PRINTFORMW 决定雇用他们……
+	COUNTRY_SOLDIER:(CFLAG:MASTER:所属) += 兵数
+	;MONEY -= 雇用额
+	CALL ADD_MONEY(-1*(雇用额))
+ELSEIF RESULT == 1
+	PRINTFORMW 作罢
+ENDIF
+RETURN 1

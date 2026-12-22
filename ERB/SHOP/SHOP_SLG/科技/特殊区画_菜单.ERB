@@ -1,0 +1,106 @@
+﻿;-------------------------------------------------
+;「特殊区画」菜单（按钮与条件由 GOODS_EXECUTED_DEF 表驱动）
+;表定义见 特殊区画_定义.ERH；07~09 仍走各自独立函数
+;-------------------------------------------------
+@科技_特殊区画菜单()
+#DIM 连邦ナンバー
+#DIM 序
+#DIMS 处理名
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	FOR LOCAL:1, 0, MAX_COUNTRY
+		IF TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):0 == CFLAG:MASTER:所属 || TREATY_UNI_COUNTRY:(LOCAL:0):(LOCAL:1):1 == CFLAG:MASTER:所属
+			连邦ナンバー = LOCAL:0
+			BREAK
+		ENDIF
+	NEXT
+NEXT
+
+LOCAL:101 = 1
+LOCAL:102 = 1
+LOCAL:103 = 1
+LOCAL:104 = 1
+LOCAL:105 = 1
+LOCAL:106 = 1
+LOCAL:107 = 1
+LOCAL:108 = 1
+LOCAL:109 = 1
+
+CALL SINGLE_DRAWLINE
+PRINTL 利用特殊区划　纪念品・特殊建造物
+;TranslatedMark 特殊区画　记念品・特殊建造物を利用できます
+CALL SINGLE_DRAWLINE
+
+FOR 序, 1, 10
+	IF 序 == 1
+		PRINTL ◇利用纪念品◇
+		;TranslatedMark ◇记念品を利用する◇
+	ELSEIF 序 == 5
+		PRINTL ◇利用特殊建筑物◇
+		;TranslatedMark ◇特殊建造物を利用する◇
+	ENDIF
+	IF GOODS_EXECUTED_菜单可用(序, 连邦ナンバー)
+		PRINTBUTTON GOODS_EXECUTED_DEF_名称:序, 序
+		LOCAL:(100 + 序) = 0
+		PRINTL
+	ENDIF
+NEXT
+
+PRINTL
+PRINTBUTTON "999[取消]", 999
+;TranslatedMark 999[戻る]
+PRINTL
+
+REDRAW 0
+
+$INPUT_LOOP
+INPUT
+
+IF RESULT == 999
+	REDRAW 1
+	RETURN
+
+ELSEIF RESULT >= 1 && RESULT < 10 && !LOCAL:(RESULT + 100)
+	序 = RESULT
+	处理名 = %GOODS_EXECUTED_DEF_处理名:序%
+	CALLFORM %处理名%
+ELSE
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+RESTART
+
+;-------------------------------------------------
+;该项在菜单里是否显示（条件见 特殊区画_定义.ERH 表头）
+;-------------------------------------------------
+@GOODS_EXECUTED_菜单可用(序, 连邦)
+#FUNCTION
+#DIM 序
+#DIM 连邦
+#DIM 号
+#DIM 档
+#DIM 闸
+#DIM 果
+号 = GOODS_EXECUTED_DEF_纪念品:序
+IF 号 > 0 && HAVE_GOODS_EXECUTED:号 <= 0
+	RETURNF 0
+ENDIF
+闸 = GOODS_EXECUTED_DEF_SP:序
+IF 闸 > 0 && RESEARCH_UNIVERSITY_SP_POINT:连邦:闸 <= 0
+	RETURNF 0
+ENDIF
+档 = GOODS_EXECUTED_DEF_知识档:序
+IF 档 > 0
+	果 = 0
+	IF RESEARCH_UNIVERSITY_CAN_KNOWLEDGE_SP:(CFLAG:MASTER:所属):档 == 1
+		果 = 1
+	ENDIF
+	闸 = GOODS_EXECUTED_DEF_触手门槛:序
+	IF 闸 > 0 && TENTACLE_MENACE_LV >= 闸
+		果 = 1
+	ENDIF
+	IF 果 == 0
+		RETURNF 0
+	ENDIF
+ENDIF
+RETURNF 1

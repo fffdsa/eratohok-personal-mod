@@ -1,0 +1,104 @@
+﻿@KOJO_DAILY_K93_SEKIBENKI_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K93_SEKIBENKI_RATE(对象)
+#DIM 对象
+RETURN 50
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K93_SEKIBENKI_DECISION(对象)
+#DIM 对象
+
+SIF !(GETBIT(TALENT:对象:淫乱系, 素质_淫乱_精液便女) && GETBIT(TALENT:对象:淫乱系, 素质_淫乱_淫乱))
+	RETURN 0
+
+SIF KDVAR:对象:赤蛮奇_せき便器
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K93_SEKIBENKI_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K93_SEKIBENKI(对象)
+#DIM 对象
+
+KDVAR:对象:赤蛮奇_せき便器 = 1
+
+
+PRINTFORML 晚上……
+;TranslatedMark 夜……
+PRINTFORMW 「啊咿♥ 咿、嗯咿、啊啊啊♥」
+;TranslatedMark 「あひっ♥　ひぃッ、んひッ、あぁぁッ♥」
+PRINTFORML 只看到%ANAME(对象)%的脑袋，在%PRONOUN(对象)%的房间中辗转
+;TranslatedMark %ANAME(对象)%の首だけが、%PRONOUN(对象)%の部屋で寝转がっていた
+PRINTFORML 那个样子不是平常的模样，而是双颊泛起红潮，不断地发出娇艳的悲鸣……
+;SHOW_IMAGE ai_k93_e1_2
+CALL SHOW_IMAGE("ai_k93_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+;TranslatedMark その样子は寻常のものではなく、艳めかしい悲鸣をしきりにまき散らしている……
+PRINTFORMW 「咿♥ 哦，嘻咿♥ 啊，要，要去，嗯嗯嗯嗯——♥」
+;TranslatedMark 「ひっ♥　おっ、ひぃッ♥　ォあッ、ひっく、あっく、んんんんぅッ♥」
+PRINTFORML %ANAME(对象)%前不久，刚去了趟据点附近的贫民窟
+;TranslatedMark %ANAME(对象)%は先ほど、据点近くのスラムへ赴いた
+PRINTFORMW 然后把脑袋以下的部分放置那里，回到了据点
+;TranslatedMark そして首から下を放置し、据点まで戻って来たのだ
+PRINTFORML 缺乏女性的流浪者们，当然不可能把这件"玩具"晾在一边
+;TranslatedMark 女日照りの浮浪者たちが、そんな「おもちゃ」を放っておくはずもない
+PRINTFORML 没过多久，强烈的快乐开始袭击起了%ANAME(对象)%
+;TranslatedMark まもなく、强烈な快乐が%ANAME(对象)%を袭い始めた
+;SHOW_IMAGE ai_k93_e1_1
+CALL SHOW_IMAGE("ai_k93_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW %ANAME(对象)%的肉体被当做了性爱人偶。不过，这正是%ANAME(对象)%所期望的
+;TranslatedMark %ANAME(对象)%はその肉体を、ダッチワイフにされている。それこそ、%ANAME(对象)%が望んでいたことだった
+PRINTFORML 「啊哈啊啊啊啊♥」
+;TranslatedMark 「あっはぁぁァッ♥」
+PRINTFORML 虽说离得很远，但身为%ANAME(对象)%自己的身体这一点是不会变的
+;TranslatedMark 远くにあるとはいえ、%ANAME(对象)%自身の身体であることに变わりはない
+PRINTFORML 可以看出，膣穴，尻穴都在被"某种粗硬的东西"激烈的抽插着
+;TranslatedMark 膣に、尻穴に、「太く硬い何か」が激しく出入りしているのがわかる
+PRINTFORMW 之后再在身体中炸裂出的，"某种热热粘粘的什么"的感觉传来，%ANAME(对象)%发出了高声叫着迎来了绝顶
+;TranslatedMark それが体の中で炸裂し、「热く粘つく何か」を吐き出すのを感じ、%ANAME(对象)%は高い声を上げて绝顶する
+PRINTFORML 射精后的阴茎被拔了出来。但是，他们可不是那种对毫无抵抗的肉人偶客气的好家伙
+;TranslatedMark 射精を终えたペニスが引き拔かれる。だが、抵抗もしない肉人形を相手に远虑をするような连中ではない
+PRINTFORMW 马上就被塞入了别的阴茎，然后开始新一轮激烈的抽送
+;TranslatedMark すぐさま别のペニスが突きこまれ、そして激しい抽送が始まる
+PRINTFORMW 「噢♥ 嗯咿，去了、去了♥ 要、高、潮了啊啊啊♥」
+;TranslatedMark 「おっ♥　ひぃッ、イくッ、イくッ♥　イッ、てる、からぁぁッ♥」
+PRINTFORML %ANAME(对象)%苦闷地发出痛苦的娇喘声，但却不可能传达给正责弄身体的人，也不会因为传达到而停止折磨
+;TranslatedMark %ANAME(对象)%は闻き苦しい娇声をあげ闷えるが、体を弄ぶ连中に传わるはずもないし、传わっていたとしてやめてもらえるはずもない
+PRINTFORMW 一次又一次地被灌输着性交的快乐，%ANAME(对象)%在夜晚变白之前，都沉醉在和看不见脸的对象的强制性爱中……
+;TranslatedMark 次から次へ叩き込まれる性交の快乐に几度と气をやりながら、%ANAME(对象)%は夜が白むまで、颜も见えない相手との强制的なセックスに醉いしれた……
+PRINTFORML 
+PRINTFORMW 到了早上被回收的%ANAME(对象)%的肉体，被精液玷污到几乎没有不脏的地方……
+;TranslatedMark 朝になって回收された%ANAME(对象)%の肉体は、精液で污れていないところはないというほどに使い込まれていた……
+
+FOR LOCAL, 0, 3
+	CALL FUCK(对象, "欲望, 性技, Ｃ, Ｖ, Ａ, Ｂ, Ｖ扩张, Ａ扩张, 性交, 精爱, 露出, 射精, 苦痛快乐, 紧缚, 被虐, Ｖ性交, Ａ性交, 轮奸", "处女丧失, Ａ处女丧失, 膣内射精, 肠内射精, CFLAG减少", GET_SPERM_ID("流浪汉"), "", "流浪汉", "", "轮奸")
+NEXT
+
+
+RETURN 1

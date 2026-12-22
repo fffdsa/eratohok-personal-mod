@@ -1,0 +1,38 @@
+﻿;-------------------------------------------------
+;「开战」の名称
+;-------------------------------------------------
+@SHOP_SLG_NAME81
+IF DAY >= SLG_PP:1
+	RESULTS:0 '= "开战"
+ELSE
+	RESULTS:0 '= "下回合"
+ENDIF
+
+;-------------------------------------------------
+;「开战」の选择可否
+;-------------------------------------------------
+@SHOP_SLG_CHECK81
+;SIF FLAG:观战モード && FLAG:クリアフラグ
+;	RETURN 0
+;SIF CFLAG:MASTER:所属 == 0 && FLAG:クリアフラグ
+;	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「开战」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_SLG_EVENTBUY81
+RESULT = 1
+
+;(从属国パッチ)继续方针选择时は通知しない
+;研究队列里排着待研项时也不必催:回合末会从队列自动接手(见 @PROGRESS_TECHNOLOGY_SEARCH)
+IF IS_COUNTRY(CFLAG:MASTER:所属) && TECHNOLOGY_RESEARCH_TARGET:(CFLAG:MASTER:所属) == -1 && CONTINUOUS_FOCUS:(CFLAG:MASTER:所属) <= 0 && CONFIG:302 == 0 && !HAS_RESEARCH_QUEUE(CFLAG:MASTER:所属)
+	PRINTFORML 技术研究的对象还没有指定
+	PRINTFORML 是否继续？
+	CALL ASK_YN()
+	SIF RESULT == 1
+		RETURN
+ENDIF
+
+BEGIN TURNEND
+

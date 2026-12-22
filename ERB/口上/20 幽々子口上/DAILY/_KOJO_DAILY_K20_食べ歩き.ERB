@@ -1,0 +1,75 @@
+﻿@KOJO_DAILY_K20_TABEARUKI_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K20_TABEARUKI_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K20_TABEARUKI_DECISION(对象)
+#DIM 对象
+
+;好感度500が必要
+SIF CFLAG:对象:好感度 < 500
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K20_TABEARUKI_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K20_TABEARUKI(对象)
+#DIM 对象
+PRINTFORMW %ANAME(MASTER)%工作的时候、%ANAME(对象)%来访了
+SELECTCASE KDVAR:对象:幽幽子_食べ步き
+	CASE 0
+		PRINTFORMW 「我是准备出门去稍微转一转的，如果您有空的话要不要一起？」
+	CASE 1
+		PRINTFORMW 「又到了出门的时间了，请问您能够赏个光？」
+	CASE 2
+		PRINTFORMW 「我准备再出门转一转，不知您这次可有时间？」
+ENDSELECT
+PRINTFORML 那么、要怎么办……
+PRINTL
+CALL ASK_YN("奉陪", "现在很忙")
+
+IF RESULT == 1
+	PRINTFORMW 「阿拉，很忙吗？」
+	PRINTFORMW 「那还真是多有冒犯，不打搅您了。」
+	PRINTFORMW %ANAME(对象)%一个人出去了……
+	KDVAR:对象:幽幽子_食べ步き = 2
+ELSE
+	PRINTFORMW 「啊，多谢您了。」
+	PRINTFORMW 「那么咱们就走吧，今天的目标有十家店哦。」
+	;SHOW_IMAGE ai_k20_e1_1
+	CALL SHOW_IMAGE("ai_k20_e1_1", 3200, "left")
+	;SHOW_IMAGE_END
+	PRINTFORMW 陪着%ANAME(对象)%去吃饭了……
+	CALL COLOR_PRINTW(@"被带到各种地方、稍微有点过度消耗体力了", カラー_注意)
+	CALL ADD_COOLTIME(MASTER, 1)
+	CALL PRINT_ADD_EXP(MASTER, "武斗经验值",RAND(10, 30), 1)
+	CALL TRAIN_AUTO_ABLUP(MASTER)
+	KDVAR:对象:幽幽子_食べ步き = 1
+ENDIF
+
+RETURN 1

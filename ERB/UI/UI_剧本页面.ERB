@@ -1,0 +1,136 @@
+﻿;=================================================
+; UI_剧本页面.ERB
+; 由 era-ui-designer 生成：只放布局与事件分发。
+; 布局要改请回设计器重导，不要手改本文件。
+; 业务逻辑一律在 API_剧本页面.ERB 里实现。
+;=================================================
+
+@UI_剧本页面
+#DIMS 剧本名左, 200
+#DIM 剧本号左, 200
+#DIM 剧本数左
+#DIMS 剧本名右, 200
+#DIM 剧本号右, 200
+#DIM 剧本数右
+#DIMS 剧本临时
+#DIMS 剧本标签
+#DIMS 剧本编号
+#DIM 剧本扫描
+#DIM 剧本行
+$UI_剧本页面_重画
+	REDRAW 0
+	CLEARLINE LINECOUNT
+	FONTSTYLE 1
+	PRINTL
+	DRAWLINE
+	PRINTL
+	PRINTL
+	PRINTL
+	HTML_PRINT @"<shape type='space' param='0'><img src='Book1' height='4026' width='7500' ypos='-400'>"
+	PRINTL
+	SETCOLOR カラー_灰色
+	PRINTFORM %@"                                    经典剧本                                                    "%
+	PRINTFORML %@"魔改版地图DLC"%
+	PRINTL
+	RESETCOLOR
+	; ---- 剧本清单：左页 15 列 + 右页 83 列，共 20 行 ----
+	; ① 收集：扫一遍剧本清单，左右页各存一份「标签文本 + 剧本编号」
+	WHILE 剧本扫描 < SCENARIO_NUMBER
+		SIF SCENARIO_SELECT:(剧本扫描) == -1
+			BREAK
+		IF SCENARIO_SELECT:(剧本扫描) < 60
+			; 取名字 → 拼成「[名字]」，名字右边不补空格
+			TRYCALLFORM SCENARIO_NAME_%SCENARIO_ID:(剧本扫描)%
+			剧本临时 '= RESULTS:0
+			剧本标签 '= "["
+			剧本标签 = %剧本标签%%剧本临时%
+			剧本标签 += "]"
+			剧本名左:(剧本数左) '= 剧本标签
+			剧本号左:(剧本数左) = SCENARIO_SELECT:(剧本扫描)
+			剧本数左 += 1
+		ELSEIF SCENARIO_SELECT:(剧本扫描) >= 60
+			; 取名字 → 拼成「[名字]」，名字右边不补空格
+			TRYCALLFORM SCENARIO_NAME_%SCENARIO_ID:(剧本扫描)%
+			剧本临时 '= RESULTS:0
+			剧本标签 '= "["
+			剧本标签 = %剧本标签%%剧本临时%
+			剧本标签 += "]"
+			剧本名右:(剧本数右) '= 剧本标签
+			剧本号右:(剧本数右) = SCENARIO_SELECT:(剧本扫描)
+			剧本数右 += 1
+		ENDIF
+		剧本扫描 += 1
+	WEND
+
+	; ② 输出：每行左边打左页第 n 条、右边打右页第 n 条，这一边没数据就补空格占位
+	FOR 剧本行, 0, MAX(剧本数左, 剧本数右)
+		IF 剧本行 < 剧本数左
+			PRINTFORM %TOSTR_SPACE(15)%
+			SETCOLOR 0x000000
+			剧本编号 = {剧本号左:(剧本行),3 , RIGHT}
+			PRINTFORM %剧本编号%
+			PRINTFORM %TOSTR_SPACE(2)%
+			SETCOLOR 剧本色:(剧本号左:(剧本行))
+			PRINTBUTTON 剧本名左:(剧本行), 剧本号左:(剧本行)
+			RESETCOLOR
+			; 左块固定占 49 列（编号3 + 间隔2 + [名字]44）：名字长短不一，补空格把右页顶回固定列
+			PRINTFORM %TOSTR_SPACE(MAX(0, 44 - 势力一览_宽(剧本名左:(剧本行))))%
+		ELSE
+			PRINTFORM %TOSTR_SPACE(49)%
+		ENDIF
+		IF 剧本行 < 剧本数右
+			PRINTFORM %TOSTR_SPACE(19)%
+			SETCOLOR 0x000000
+			剧本编号 = {剧本号右:(剧本行),3 , RIGHT}
+			PRINTFORM %剧本编号%
+			PRINTFORM %TOSTR_SPACE(2)%
+			SETCOLOR 剧本色:(剧本号右:(剧本行))
+			PRINTBUTTON 剧本名右:(剧本行), 剧本号右:(剧本行)
+			RESETCOLOR
+		ENDIF
+		PRINTL
+	NEXT
+
+	; ③ 补齐：数据不足 20 行时补空行，后面的内容不会往上跑
+	FOR 剧本行, MAX(剧本数左, 剧本数右), 20
+		PRINTL
+	NEXT
+	PRINTL
+	PRINTL
+	IF FLAG:周回数 == 1
+		PRINTFORM %TOSTR_SPACE(38)%
+		SETCOLOR カラー_选择不可
+		PRINTBUTTON "[取消]", 99
+		RESETCOLOR
+	ENDIF
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+	DRAWLINE
+	FONTSTYLE 0
+	REDRAW 1
+
+	INPUT 9999
+	;点剧本按钮 → 把剧本编号原样交出去；99=[取消]，由 @SELECT_SCENARIO 判定
+	RETURN RESULT
+
+;---- 开关/禁用判定接口，实现在 API 文件 ----
+
+
+;=================================================
+; API_剧本页面.ERB
+; 业务接口层。AI 只改这个文件，不要动 UI 文件。
+; 每个函数对应一个按钮；返回值约定见文件末尾。
+;=================================================
+
+; -- [99] [取消] --
+; 返回键，UI 层直接 RETURN 0，无需实现。
+
+;-------------------------------------------------
+; 约定
+; 1) 点击 → UI 层分发 → 调用上面接口 → 自动重画
+; 2) 接口函数不要画界面、不要 GOTO 回 UI 标签、不要 REDRAW
+; 3) 需要本页状态就新开变量，不要改 UI 文件
+;-------------------------------------------------

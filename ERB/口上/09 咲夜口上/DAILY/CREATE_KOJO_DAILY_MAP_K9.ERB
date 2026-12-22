@@ -1,0 +1,17 @@
+﻿;-------------------------------------------------
+;desc  :口上デイリーを登录する。REGISGER_KOJO_DAILYを呼び出す
+;param :对象:对象のキャラ番号
+;-------------------------------------------------
+@CREATE_KOJO_DAILY_MAP_K9(对象)
+#DIM 对象
+CALL REGISTER_KOJO_DAILY(对象, デイリー_通常, "AFTER_REMILLIAS_INVITATION", "主人的客人")
+;入力系デイリー（用Ｈ的称呼・亲切的称呼）は廃止（死イベント）。ここに登录しないので发生しない
+;淫语は CALL_DIRTY_K9 の固定语、呼称は CALLNAME_K9 の既定分岐を使う
+CALL REGISTER_KOJO_DAILY(对象, デイリー_通常, "DO_NOT_HURT_YOURSELF", "别受伤了")
+CALL REGISTER_KOJO_DAILY(对象, デイリー_通常, "HOBGOBLIN_GANGBANG", "奉仕女仆")
+CALL REGISTER_KOJO_DAILY(对象, デイリー_通常, "LOYALTY_FROM_SAKUYA", "主人的主人")
+CALL REGISTER_KOJO_DAILY(对象, デイリー_通常, "MEMORIES", "诉说回忆")
+CALL REGISTER_KOJO_DAILY(对象, デイリー_通常, "TRAINING", "训练")
+; CALL REGISTER_KOJO_DAILY(对象, デイリー_通常, "DOGGY_MAID", "牝犬メイド")
+CALL REGISTER_KOJO_DAILY(对象, デイリー_通常, "DOGGY_MAID", "母狗女仆")
+

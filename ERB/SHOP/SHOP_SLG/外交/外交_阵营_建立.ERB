@@ -1,0 +1,26 @@
+﻿;-------------------------------------------------
+; 外交・建立阵营：以我方为盟主新建「战争型・永久」阵营，并把对方拉入
+; 条件判定后续再补（当前只做入口与数据写入）
+;-------------------------------------------------
+
+@外交_建立阵营(对方)
+#DIM 对方
+#DIM 我
+#DIM 槽
+#DIM 结果
+
+我 = CFLAG:MASTER:所属
+CALL CAMP_CREATE(我, 1, -1)
+槽 = RESULT
+IF 槽 <= 0
+	PRINTFORMW 建立阵营失败（我方已在阵营中，或阵营槽位已满）
+	RETURN 0
+ENDIF
+CALL CAMP_ADD_MEMBER(槽, 对方)
+结果 = RESULT
+IF 结果 == 0
+	PRINTFORMW 阵营已建立，但对方未能加入（已在其他阵营或成员已满）
+	RETURN 1
+ENDIF
+PRINTFORMW 已建立阵营（战争型・永久），并拉入 %ANAME(GET_COUNTRY_BOSS(对方))%
+RETURN 1

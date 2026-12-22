@@ -1,0 +1,1808 @@
+﻿;-------------------------------------------------
+;侵攻部队(ARG:0势力、ARG:1部队) vs 侵攻部队(ARG:2势力、ARG:3部队)の战斗
+;-------------------------------------------------
+@BATTLE_UNIT_TO_UNIT(ARG:0, ARG:1, ARG:2, ARG:3)
+#DIM FIRST_LINE
+#DIM 攻击侧坏灭
+;-----信仰插件使用-
+#DIM 对象
+#DIM 原兵力1
+#DIM 原兵力2
+;-----------------
+LOCAL:5 = UNIT_POSITION:(ARG:0):(ARG:1)
+BATTLE_NAME:0 = %ANAME(GET_COUNTRY_BOSS(ARG:0))%
+BATTLE_NAME:1 = %ANAME(GET_COUNTRY_BOSS(ARG:2))%
+
+原兵力1=UNIT_SOLDIER:(ARG:0):(ARG:1)
+原兵力2=UNIT_SOLDIER:(ARG:2):(ARG:3)
+
+PRINTFORML ◆◆◆◆◆◆遭遇战◆◆◆◆◆◆
+SETCOLOR カラー_注释
+SIF GET_COUNTRY_BOSS(CITY_OWNER:(LOCAL:5)) != -1
+	PRINTFORM 在%ANAME(GET_COUNTRY_BOSS(CITY_OWNER:(LOCAL:5)))%的领地
+PRINTFORML %GET_RELAYNAME(LOCAL:5)%之上、
+PRINTFORML %BATTLE_NAME:0%和%BATTLE_NAME:1%发生了战斗
+
+RESETCOLOR
+
+SIF (CONFIG:300 == 1 && ARG:0 != CFLAG:MASTER:所属 && ARG:2 != CFLAG:MASTER:所属 && IS_COUNTRY(CFLAG:MASTER:所属)) || CONFIG:300 == 2
+	SKIPDISP 1
+
+;部队能力を表示
+CALL COLOR_PRINTL("----------彼此的力量----------", カラー_选择不可)
+CALL PRINT_UNIT_INFO(ARG:0, ARG:1, 0, 0)
+PRINTL
+CALL PRINT_UNIT_INFO(ARG:2, ARG:3, 0, 0)
+PRINTL
+CALL PRINT_IMAGE_SLG_COMBAT(ARG:0, ARG:1, ARG:2, ARG:3)
+;片方が主人公势力なら口上表示
+IF ARG:0 == CFLAG:MASTER:所属 || ARG:2 == CFLAG:MASTER:所属
+	FOR LOCAL:0, 0, 3
+		LOCAL:1 = GET_UNIT_COMMANDER(ARG:0, ARG:1, LOCAL:0)
+		IF LOCAL:1 >= 0
+			CALL KOJO_EVENT(LOCAL:1, 300)
+		ENDIF
+	NEXT
+	FOR LOCAL:0, 0, 3
+		LOCAL:1 = GET_UNIT_COMMANDER(ARG:2, ARG:3, LOCAL:0)
+		IF LOCAL:1 >= 0
+			CALL KOJO_EVENT(LOCAL:1, 300)
+		ENDIF
+	NEXT
+ENDIF
+
+;■战斗の计算
+CALL BATTLE_CALC(ARG:0, ARG:1, ARG:2, ARG:3)
+
+SIF GROUPMATCH(0, BATTLE_SOL:0, BATTLE_SOL:1)
+	GOTO BATTLE_CANCEL
+
+;■ダメージの适用
+CALL COLOR_PRINTL("---------补正后的力量---------", カラー_选择不可)
+CALL PRINT_UNIT_INFO_COMBAT(ARG:0, ARG:1, 0, 0, 0)
+PRINTL
+CALL PRINT_UNIT_INFO_COMBAT(ARG:2, ARG:3, 1, 0, 0)
+PRINTL
+CALL COLOR_PRINTL("------------激突！------------", カラー_选择不可)
+CALL DECREASE_SOLDIER(ARG:0, ARG:1, BATTLE_DMG:0, 1)
+CALL DECREASE_SOLDIER(ARG:2, ARG:3, BATTLE_DMG:1, 1)
+
+$BATTLE_CANCEL
+CALL COLOR_PRINTL("----------战斗后处理----------", カラー_选择不可)
+
+SIF (CONFIG:300 == 1 && ARG:0 != CFLAG:MASTER:所属 && ARG:2 != CFLAG:MASTER:所属 && IS_COUNTRY(CFLAG:MASTER:所属)) || CONFIG:300 == 2
+	SKIPDISP 0
+
+;好感度・敌对值の变动
+LOCAL:1 = COUNTRY_AI_DIPLO:(ARG:0)
+LOCAL:2 = COUNTRY_AI_DIPLO:(ARG:2)
+
+IF ARG:2 != CFLAG:MASTER:所属
+	CALL CHANGE_RELATION_C_TO_C(ARG:0, ARG:2, (-3 * AI_RELATION:(LOCAL:1):(LOCAL:2) / 100), (10 * 100 / AI_RELATION:(LOCAL:1):(LOCAL:2)))
+	CALL SET_FAVOR(ARG:0, ARG:2, -500)
+ELSE
+	CALL CHANGE_RELATION_C_TO_C(ARG:0, ARG:2, (-3 * AI_RELATION:(LOCAL:1):0 / 100), (10 * 100 / AI_RELATION:(LOCAL:1):0))
+	CALL SET_FAVOR(ARG:0, ARG:2, -500)
+ENDIF
+
+IF ARG:0 != CFLAG:MASTER:所属
+	CALL CHANGE_RELATION_C_TO_C(ARG:2, ARG:0, (-3 * AI_RELATION:(LOCAL:2):(LOCAL:1) / 100), (10 * 100 / AI_RELATION:(LOCAL:2):(LOCAL:1)))
+	CALL SET_FAVOR(ARG:2, ARG:0, -500)
+ELSE
+	CALL CHANGE_RELATION_C_TO_C(ARG:2, ARG:0, (-3 * AI_RELATION:(LOCAL:2):0 / 100), (10 * 100 / AI_RELATION:(LOCAL:2):0))
+	CALL SET_FAVOR(ARG:2, ARG:0, -500)
+ENDIF
+
+UNIT_FBATTLE:(ARG:0):(ARG:1) = 1
+UNIT_FBATTLE:(ARG:2):(ARG:3) = 1
+
+攻击侧坏灭 = 0
+
+
+;制造死亡事件跳转
+CALL SHOP_LIFE_USERSHOP68_MAKE_DEATH(ARG:0,ARG:1,(原兵力2- MAX(UNIT_SOLDIER:(ARG:2):(ARG:3),0)))
+CALL SHOP_LIFE_USERSHOP68_MAKE_DEATH(ARG:2,ARG:3,(原兵力1- MAX(UNIT_SOLDIER:(ARG:0):(ARG:1),0)))
+;----------记录杀敌数----------
+TRYCCALL SHOP_LIFE_MIRACLE ;判断是否有祷告插件
+	FOR LOCAL ,0,MAX_UNIT_COMMANDER,1
+		对象 = GET_UNIT_COMMANDER(ARG:0,ARG:1,LOCAL)
+		SIF 对象 == -1
+			CONTINUE
+		CFLAG:对象:杀敌数+=(原兵力2- MAX(UNIT_SOLDIER:(ARG:2):(ARG:3),0))
+
+		对象 = GET_UNIT_COMMANDER(ARG:2,ARG:3,LOCAL)
+		SIF 对象 == -1
+			CONTINUE
+		CFLAG:对象:杀敌数+=(原兵力1-MAX(UNIT_SOLDIER:(ARG:0):(ARG:1),0))
+	NEXT
+CATCH
+ENDCATCH
+
+
+;------------------------------
+
+;攻击侧部队の兵数が0
+IF UNIT_SOLDIER:(ARG:0):(ARG:1) <= 0
+	攻击侧坏灭 = 1
+	IF ARG:0 == CFLAG:MASTER:所属
+		LOCALS:2 = %GET_UNIT_COMMANDER_NAME(ARG:0, ARG:1)%
+		IF LOCALS:2 == ""
+			LOCALS:2 = 我军的
+		ELSE
+			LOCALS:2 = <%LOCALS:2%>
+		ENDIF
+		CALL COLOR_PRINTW(@"%LOCALS:2%部队败逃了……", カラー_警告)
+	ELSE
+		PRINTFORML %BATTLE_NAME:0%军败逃了
+	ENDIF
+
+	;侵攻胜利事件跳转
+	TRYCALL SHOP_LIFE_USERSHOP68_AWIN(ARG:2,ARG:3,ARG:0, ARG:1)
+	;侵攻失败事件跳转
+	TRYCALL SHOP_LIFE_USERSHOP68_ALOSE(ARG:0,ARG:1)
+
+	IF ARG:2 != CFLAG:MASTER:所属
+		CALL CHANGE_RELATION_C_TO_C(ARG:0, ARG:2, (-10 * AI_RELATION:(LOCAL:1):(LOCAL:2) / 100), (50 * 100 / AI_RELATION:(LOCAL:1):(LOCAL:2)))
+		CALL SET_FAVOR(ARG:0, ARG:2, (((-10 * AI_RELATION:(LOCAL:1):(LOCAL:2) / 100)) - ((50 * 100 / AI_RELATION:(LOCAL:1):(LOCAL:2)))) * 20 / 3)
+	ELSE
+		CALL CHANGE_RELATION_C_TO_C(ARG:0, ARG:2, (-10 * AI_RELATION:(LOCAL:1):0 / 100), (50 * 100 / AI_RELATION:(LOCAL:1):0))
+		CALL SET_FAVOR(ARG:0, ARG:2, (((-10 * AI_RELATION:(LOCAL:1):0 / 100)) - ((50 * 100 / AI_RELATION:(LOCAL:1):0))) * 20 / 3)
+	ENDIF
+
+	SIF IS_COUNTRY(ARG:0) && (FINDELEMENT(TREATY_U_TARGET, ARG:0) != -1 || 包围网_目标国() == ARG:0)
+		CALL SLG_COMBAT_BEAT_TREATY_TARGET(ARG:2, ARG:0)
+
+	;将の捕获
+	CALL UNIT_BREAK(1, ARG:2, ARG:3, ARG:0, ARG:1)
+	;战败收拢残兵(我方部队覆灭,按兵力对比回收)
+	CALL 收拢残兵(ARG:0, 原兵力1, 原兵力2)
+	;坏灭した部队の后始末
+	CALL CLEAR_UNIT(ARG:0, ARG:1)
+ENDIF
+
+;防御侧部队の兵数が0
+IF UNIT_SOLDIER:(ARG:2):(ARG:3) <= 0
+	IF ARG:2 == CFLAG:MASTER:所属
+		LOCALS:2 = %GET_UNIT_COMMANDER_NAME(ARG:2, ARG:3)%
+		IF LOCALS:2 == ""
+			LOCALS:2 = 我军的
+		ELSE
+			LOCALS:2 = <%LOCALS:2%>
+		ENDIF
+		CALL COLOR_PRINTW(@"%LOCALS:2%部队败逃了……", カラー_警告)
+	ELSE
+		PRINTFORML %BATTLE_NAME:1%军败逃了
+	ENDIF
+
+	;侵攻胜利事件跳转
+	CALL SHOP_LIFE_USERSHOP68_AWIN(ARG:0,ARG:1,ARG:2,ARG:3)
+	;侵攻失败事件跳转
+	TRYCALL SHOP_LIFE_USERSHOP68_ALOSE(ARG:2,ARG:3)
+
+	IF ARG:0 != CFLAG:MASTER:所属
+		CALL CHANGE_RELATION_C_TO_C(ARG:2, ARG:0, (-10 * AI_RELATION:(LOCAL:2):(LOCAL:1) / 100), (50 * 100 / AI_RELATION:(LOCAL:2):(LOCAL:1)))
+		CALL SET_FAVOR(ARG:2, ARG:0, (((-10 * AI_RELATION:(LOCAL:2):(LOCAL:1) / 100)) - ((50 * 100 / AI_RELATION:(LOCAL:2):(LOCAL:1)))) * 20 / 3)
+	ELSE
+		CALL CHANGE_RELATION_C_TO_C(ARG:2, ARG:0, (-10 * AI_RELATION:(LOCAL:2):0 / 100), (50 * 100 / AI_RELATION:(LOCAL:2):0))
+		CALL SET_FAVOR(ARG:2, ARG:0, (((-10 * AI_RELATION:(LOCAL:2):0 / 100)) - ((50 * 100 / AI_RELATION:(LOCAL:2):0))) * 20 / 3)
+	ENDIF
+
+	SIF IS_COUNTRY(ARG:2) && (FINDELEMENT(TREATY_U_TARGET, ARG:2) != -1 || 包围网_目标国() == ARG:2)
+		CALL SLG_COMBAT_BEAT_TREATY_TARGET(ARG:0, ARG:2)
+
+	;将の捕获
+	SIF !攻击侧坏灭
+		CALL UNIT_BREAK(0, ARG:0, ARG:1, ARG:2, ARG:3)
+
+	;战败收拢残兵(敌方部队覆灭,按兵力对比回收)
+	CALL 收拢残兵(ARG:2, 原兵力2, 原兵力1)
+	;坏灭した部队の后始末
+	CALL CLEAR_UNIT(ARG:2, ARG:3)
+ENDIF
+
+;战斗が行われたところが中继点でなければその都市に攻击カウント＋1
+;町の近くでドンパチしていたら、ね
+SIF !CITY_TYPE:(LOCAL:5)
+	CITY_TIRED_COUNT:(LOCAL:5) ++
+
+;战斗モブをぜんぶ削除
+LOCAL:2 = CHARANUM
+FOR LOCAL:0, 0, LOCAL:2
+	LOCAL:1 = LOCAL:2 - LOCAL:0 - 1
+	SIF TALENT:(LOCAL:1):战斗モブ
+		CALL DELETE_CHARA(LOCAL:1)
+NEXT
+
+WAIT
+
+;-------------------------------------------------
+;侵攻部队(ARG:0势力、ARG:1部队) vs 防卫部队(都市ARG:2)の战斗
+;-------------------------------------------------
+@BATTLE_UNIT_TO_CITY(ARG:0, ARG:1, ARG:2)
+#DIM FIRST_LINE
+#DIM 都市夺取
+;-----信仰插件使用-
+#DIM 对象
+#DIM 原兵力1
+#DIM 原兵力2
+;-----------------
+LOCAL:9 = 0
+
+LOCAL:6 = CITY_OWNER:(ARG:2)
+BATTLE_NAME:0 = %ANAME(GET_COUNTRY_BOSS(ARG:0))%
+LOCAL:5 = GET_COUNTRY_BOSS(CITY_OWNER:(ARG:2))
+BATTLE_NAME:1 = %LOCAL:5 != -1 ? NAME:(LOCAL:5) # "无所属"%
+
+原兵力1=UNIT_SOLDIER:(ARG:0):(ARG:1)
+原兵力2=CITY_SOLDIER:(ARG:2)
+
+PRINTFORML ◆◆◆◆◆◆侵攻战◆◆◆◆◆◆
+SETCOLOR カラー_注释
+SIF GET_COUNTRY_BOSS(CITY_OWNER:(ARG:2)) != -1
+	PRINTFORM %ANAME(GET_COUNTRY_BOSS(CITY_OWNER:(ARG:2)))%的领地
+PRINTFORML %GET_CITYNAME(ARG:2)%、
+PRINTFORML 被%BATTLE_NAME:0%侵略了
+RESETCOLOR
+
+SIF (CONFIG:300 == 1 && (ARG:0 != CFLAG:MASTER:所属 && LOCAL:6 != CFLAG:MASTER:所属) && IS_COUNTRY(CFLAG:MASTER:所属)) || CONFIG:300 == 2
+	SKIPDISP 1
+
+;その都市がその势力にとって最后の1都市なら、全兵力を倾ける
+IF LOCAL:5 >= 0 && GET_OWN_CITY(CITY_OWNER:(ARG:2)) == 1
+	PRINTFORML %BATTLE_NAME:1%把全部兵力放在最后的领地上进行防卫！
+	CALL TMP_CREATE_IS_FREE_MAP
+	PRINTFORM 变动前:
+	CALL PRINT_CITY_INFO(ARG:2, 0)
+	PRINTL
+	CALL CLEAR_CITY_COMMANDER(ARG:2, 0)
+	CALL CLEAR_CITY_COMMANDER(ARG:2, 1)
+	CALL TMP_CREATE_IS_FREE_MAP()
+	CALL SET_CITY_COMMANDER_BEST(ARG:2, 1)
+	CALL INCREASE_SOLDIER(ARG:2, -1, COUNTRY_SOLDIER:(CITY_OWNER:(ARG:2)))
+	COUNTRY_SOLDIER:(CITY_OWNER:(ARG:2)) = 0
+	PRINTFORM 变动后:
+	CALL PRINT_CITY_INFO(ARG:2, 0)
+	PRINTL
+ENDIF
+
+;部队能力を表示
+CALL COLOR_PRINTL("----------彼此的力量----------", カラー_选择不可)
+CALL PRINT_UNIT_INFO(ARG:0, ARG:1, 0, 0)
+PRINTL
+CALL PRINT_CITY_INFO(ARG:2, 0)
+PRINTL
+CALL PRINT_IMAGE_SLG_COMBAT_CITY(ARG:0, ARG:1, ARG:2)
+;片方が主人公势力なら口上表示
+IF ARG:0 == CFLAG:MASTER:所属 || CITY_OWNER:(ARG:2) == CFLAG:MASTER:所属
+	FOR LOCAL:0, 0, 3
+		LOCAL:1 = GET_UNIT_COMMANDER(ARG:0, ARG:1, LOCAL:0)
+		IF LOCAL:1 >= 0
+			CALL KOJO_EVENT(LOCAL:1, 301)
+		ENDIF
+	NEXT
+	FOR LOCAL:0, 0, 2
+		LOCAL:1 = GET_CITY_COMMANDER(ARG:2, LOCAL:0)
+		IF LOCAL:1 >= 0
+			CALL KOJO_EVENT(LOCAL:1, 302)
+		ENDIF
+	NEXT
+ENDIF
+
+;■战斗の计算
+CALL BATTLE_CALC(ARG:0, ARG:1, ARG:2, -1)
+
+SIF GROUPMATCH(0, BATTLE_SOL:0, BATTLE_SOL:1)
+	GOTO BATTLE_CANCEL
+
+;■ダメージの适用
+CALL COLOR_PRINTL("---------补正后的力量---------", カラー_选择不可)
+CALL PRINT_UNIT_INFO_COMBAT(ARG:0, ARG:1, 0, 0, 0)
+PRINTL
+CALL PRINT_CITY_INFO_COMBAT(ARG:2, 1, 0)
+PRINTL
+CALL COLOR_PRINTL("------------激突！------------", カラー_选择不可)
+
+CALL DECREASE_SOLDIER(ARG:0, ARG:1, BATTLE_DMG:0, 1)
+CALL DECREASE_SOLDIER(ARG:2, -1,    BATTLE_DMG:1, 1)
+
+$BATTLE_CANCEL
+CALL COLOR_PRINTL("----------战斗后处理----------", カラー_选择不可)
+
+;制造死亡事件跳转
+CALL SHOP_LIFE_USERSHOP68_MAKE_DEATH(ARG:0,ARG:1,(原兵力2- MAX(CITY_SOLDIER:(ARG:2),0)))
+CALL SHOP_LIFE_USERSHOP68_MAKE_DEATH(0,0,(原兵力1- MAX(UNIT_SOLDIER:(ARG:0):(ARG:1),0)),ARG:2)
+;----------记录杀敌数----------
+TRYCCALL SHOP_LIFE_MIRACLE ;判断是否有祷告插件
+	FOR LOCAL ,0,MAX_UNIT_COMMANDER,1
+		对象 = GET_UNIT_COMMANDER(ARG:0,ARG:1,LOCAL)
+		SIF 对象 == -1
+			CONTINUE
+		CFLAG:对象:杀敌数+=(原兵力2- MAX(CITY_SOLDIER:(ARG:2),0))
+
+		对象 = GET_CITY_COMMANDER(ARG:2,LOCAL)
+		SIF 对象 < 0
+			CONTINUE
+		CFLAG:对象:杀敌数+=(原兵力1- MAX(UNIT_SOLDIER:(ARG:0):(ARG:1),0))
+	NEXT
+CATCH
+ENDCATCH
+
+
+SIF (CONFIG:300 == 1 && (ARG:0 != CFLAG:MASTER:所属 && LOCAL:6 != CFLAG:MASTER:所属) && IS_COUNTRY(CFLAG:MASTER:所属)) || CONFIG:300 == 2
+	SKIPDISP 0
+
+
+UNIT_FBATTLE:(ARG:0):(ARG:1) = 1
+CITY_IS_ATTACKED:(ARG:2) = 1
+
+都市夺取 = 0
+
+;都市の兵数が0
+IF CITY_SOLDIER:(ARG:2) <= 0
+	都市夺取 = 1
+	CITY_TIRED_COUNT:(ARG:2) = 0
+	CITY_IS_ATTACKED:(ARG:2) = 0
+
+	;都市占领による略夺
+	;LOCAL 10:その都市に备蓄されていた财产
+	;无所属の都市は经济规模の30%を备蓄しているとみなす
+	IF LOCAL:6 > 0
+		LOCAL:10 = MONEY:(LOCAL:6) * CITY_ECONOMY:(ARG:2) / GET_SUM_ECONOMY(LOCAL:6)
+		MONEY:(LOCAL:6) -= LOCAL:10
+		MONEY:(ARG:0) += LOCAL:10 * 90 / 100
+	ELSE
+		LOCAL:10 = CITY_ECONOMY:(ARG:2) * 30 / (100 * 10)
+		MONEY:(ARG:0) += LOCAL:10 * 90 / 100
+	ENDIF
+	;DEBUGPRINTFORML {DAY,3}【略夺】\@LOCAL:6 ? %ANAME(GET_COUNTRY_BOSS(LOCAL:6))% # 无所属\@＞%ANAME(GET_COUNTRY_BOSS(ARG:0))%:{LOCAL:10}
+	IF IS_COUNTRY(CITY_OWNER:(ARG:2)) && CITY_OWNER:(ARG:2) == CFLAG:MASTER:所属 && !FLAG:观战モード
+		CALL COLOR_PRINTL(@"%BATTLE_NAME:0%军夺取了%GET_CITYNAME(ARG:2)%！", カラー_警告)
+	ELSEIF ARG:0 == CFLAG:MASTER:所属
+		CALL COLOR_PRINTL(@"%GET_CITYNAME(ARG:2)%被占领了！", カラー_注意)
+	ELSE
+		PRINTFORML %BATTLE_NAME:0%军占领了%GET_CITYNAME(ARG:2)%
+	ENDIF
+
+	;占领胜利事件跳转
+	CALL SHOP_LIFE_USERSHOP68_OCCUPYWIN(ARG:0,ARG:1,ARG:2)
+	;防守失败事件跳转
+	TRYCALL SHOP_LIFE_USERSHOP68_DLOSE(ARG:2)
+
+	SIF IS_COUNTRY(CITY_OWNER:(ARG:2)) && (FINDELEMENT(TREATY_U_TARGET, CITY_OWNER:(ARG:2)) != -1 || 包围网_目标国() == CITY_OWNER:(ARG:2))
+		CALL SLG_COMBAT_BEAT_TREATY_TARGET(ARG:0, CITY_OWNER:(ARG:2))
+
+
+	;部队坏灭时の士官の捕获
+	CALL UNIT_BREAK(0, ARG:0, ARG:1, ARG:2, -1)
+
+	;敌对度：攻方 → 失主 +5，失主 → 攻方 +15（有向，两向各写一次）
+	;必须写在 CITY_OWNER 改写之前，否则读不到失主
+	;外交方式的城市易主走 SLG_FUNCTION 统一委让，不经过这里，不会重复加
+	IF IS_COUNTRY(CITY_OWNER:(ARG:2))
+		CALL SET_HOSTILITY(ARG:0, CITY_OWNER:(ARG:2), 攻城敌对度_攻方对失主)
+		CALL SET_HOSTILITY(CITY_OWNER:(ARG:2), ARG:0, 攻城敌对度_失主对攻方)
+	ENDIF
+
+	IF 城市实体_收口开关 == 1
+		CALL CITY_TRANSFER(ARG:2, ARG:0, 城市实体方式_占领)
+	ELSE
+		CITY_OWNER:(ARG:2) = ARG:0
+		CITY_COMMANDER:(ARG:2) = 0
+	ENDIF
+
+
+	;都市の经济变动
+	IF CITY_ECONOMY_LIMIT:(ARG:2) > 800
+		CITY_ECONOMY_LIMIT:(ARG:2) = MAX(CITY_ECONOMY_LIMIT:(ARG:2) * 93 / 100, 800)
+	ENDIF
+	CITY_ECONOMY:(ARG:2) = MIN(CITY_ECONOMY:(ARG:2), CITY_ECONOMY_LIMIT:(ARG:2))
+	IF CITY_ECONOMY:(ARG:2) > 500
+		CITY_ECONOMY:(ARG:2) = MAX(CITY_ECONOMY:(ARG:2) * 80 / 100, 500)
+	ENDIF
+
+	;都市占领フラグのセット
+	UNIT_CAPTURE_CITY:(ARG:0):(ARG:1) = 1
+
+	;好感度・敌对值の变动
+	LOCAL:1 = COUNTRY_AI_DIPLO:(ARG:0)
+	LOCAL:2 = COUNTRY_AI_DIPLO:(LOCAL:6)
+
+	IF ARG:0 != CFLAG:MASTER:所属
+		CALL CHANGE_RELATION_C_TO_C(LOCAL:6, ARG:0, (-10 * AI_RELATION:(LOCAL:2):(LOCAL:1) / 100), (100 * 100 / AI_RELATION:(LOCAL:2):(LOCAL:1)))
+		CALL SET_FAVOR(LOCAL:6, ARG:0, -500)
+	ELSE
+		CALL CHANGE_RELATION_C_TO_C(LOCAL:6, ARG:0, (-10 * AI_RELATION:(LOCAL:2):0 / 100), (100 * 100 / AI_RELATION:(LOCAL:2):0))
+		CALL SET_FAVOR(LOCAL:6, ARG:0, -500)
+	ENDIF
+	SIF IS_COUNTRY(LOCAL:6)
+		CALL SET_FAVOR(ARG:0, LOCAL:6, -500)
+
+	;势力の灭亡判定
+	IF IS_COUNTRY(LOCAL:6) && GET_OWN_CITY(LOCAL:6) <= 0
+		IF COUNTRY_EVENT_ID:(LOCAL:6) == SP_COUNTRY_ID:(特殊势力_野盗)
+			IF CFLAG:MASTER:所属 == LOCAL:6
+				SETCOLOR カラー_警告
+				PRINTFORMW %ANAME(MASTER)%为之效力的%BATTLE_NAME:1%、丢掉了全部都市…
+				PRINTFORMW 在一片混乱当中、抓住的俘虏也全部逃走了
+				PRINTFORMW 但是、%BATTLE_NAME:1%并没有彻底灭亡
+				PRINTFORMW 从各处汇集起来的%BATTLE_NAME:1%、又掀起了叛乱…
+				RESETCOLOR
+			ELSE
+				SETCOLOR カラー_注意
+				PRINTFORMW %BATTLE_NAME:1%夺走的都市全部被打回去了！
+				PRINTFORMW 在一片混乱当中、抓住的俘虏也全部被释放了
+				PRINTFORMW 但是、%BATTLE_NAME:1%并没有被灭亡
+				PRINTFORMW 从各处汇集起来的%BATTLE_NAME:1%、不可能被根绝
+				RESETCOLOR
+			ENDIF
+			SETCOLOR カラー_シアン
+			PRINTFORMW 击退了%BATTLE_NAME:1%的%ANAME(GET_COUNTRY_BOSS(ARG:0))%、得到了其他势力深深的感谢…
+			RESETCOLOR
+			FOR LOCAL:0, 0, CHARANUM
+				SIF CFLAG:LOCAL:捕虏先 == LOCAL:6
+					CALL CAPTURE(LOCAL, 0)
+			NEXT
+			FOR LOCAL:0, 0, MAX_COUNTRY
+				SIF IS_COUNTRY(LOCAL) && LOCAL != ARG:0 && LOCAL != LOCAL:6
+					CALL CHANGE_RELATION_C_TO_C(LOCAL, ARG:0, 300, -300)
+					CALL SET_FAVOR(LOCAL, ARG:0, 4000)
+			NEXT
+			;外交禁止フラグを立てる
+			COUNTRY_IS_CLOSED:(LOCAL:6) = 1
+		ELSE
+			IF CFLAG:MASTER:所属 == LOCAL:6
+				SETCOLOR カラー_警告
+				PRINTFORMW %ANAME(MASTER)%为之效力的%BATTLE_NAME:1%势力已经灭亡了…
+				RESETCOLOR
+			ELSE
+				SETCOLOR カラー_警告
+				PRINTFORMW %BATTLE_NAME:1%势力灭亡了
+				RESETCOLOR
+			ENDIF
+			SIF !IS_SP_COUNTRY(LOCAL:6)
+				DIPLOMACY_HATE:(ARG:0) += 3
+
+			;灭国事件跳转
+			TRYCALL SHOP_LIFE_USERSHOP68_RUINWIN(ARG:0,ARG:1)
+
+			;败将の处理
+			CALL LOSERS_ACTION(LOCAL:6, ARG:0)
+
+			IF ARG:0 == CFLAG:MASTER:所属
+				LOCAL:9 = 1
+			ENDIF
+
+			;后始末
+			CALL COUNTRY_DESTROY(LOCAL:6, 0)
+		ENDIF
+	ENDIF
+ENDIF
+
+;侵攻部队の兵数が0
+IF UNIT_SOLDIER:(ARG:0):(ARG:1) <= 0
+	IF ARG:0 == CFLAG:MASTER:所属
+		LOCALS:2 = %GET_UNIT_COMMANDER_NAME(ARG:0, ARG:1)%
+		IF LOCALS:2 == ""
+			LOCALS:2 = 我军的
+		ELSE
+			LOCALS:2 = <%LOCALS:2%>
+		ENDIF
+		CALL COLOR_PRINTL(@"%LOCALS:2%部队败逃了……", カラー_警告)
+	ELSE
+		PRINTFORML %BATTLE_NAME:0%军败逃了
+	ENDIF
+
+	;このパターンのみ、倒した侧がIS_COUNTRYであるかのチェックも行う(都市侧が无所属である可能性もあるので)
+	SIF IS_COUNTRY(ARG:0) && IS_COUNTRY(CITY_OWNER:(ARG:2)) && (FINDELEMENT(TREATY_U_TARGET, ARG:0) != -1 || 包围网_目标国() == ARG:0)
+		CALL SLG_COMBAT_BEAT_TREATY_TARGET(CITY_OWNER:(ARG:2), ARG:0)
+
+	;防卫事件跳转
+	TRYCALLFORM SHOP_LIFE_USERSHOP68_DEFENSEWIN(ARG:2,ARG:1, ARG:2)
+	;侵攻失败事件跳转
+	TRYCALL SHOP_LIFE_USERSHOP68_ALOSE(ARG:0,ARG:1)
+
+	;都市所有势力が居た场合のみ
+	IF LOCAL:5 >= 0 && !都市夺取
+		;部队坏灭时の士官の捕获
+		CALL UNIT_BREAK(1, ARG:2, -1, ARG:0, ARG:1)
+	ENDIF
+
+	;战败收拢残兵(攻城部队覆灭,按兵力对比回收)
+	CALL 收拢残兵(ARG:0, 原兵力1, 原兵力2)
+	;坏灭した部队の后始末
+	CALL CLEAR_UNIT(ARG:0, ARG:1)
+
+ELSE
+	;好感度・敌对值の变动
+	LOCAL:1 = COUNTRY_AI_DIPLO:(ARG:0)
+	LOCAL:2 = COUNTRY_AI_DIPLO:(LOCAL:6)
+
+	IF ARG:0 != CFLAG:MASTER:所属
+		CALL CHANGE_RELATION_C_TO_C(LOCAL:6, ARG:0, (-5 * AI_RELATION:(LOCAL:2):(LOCAL:1) / 100), (50 * 100 / AI_RELATION:(LOCAL:2):(LOCAL:1)))
+		CALL SET_FAVOR(LOCAL:6, ARG:0, -500)
+	ELSE
+		CALL CHANGE_RELATION_C_TO_C(LOCAL:6, ARG:0, (-5 * AI_RELATION:(LOCAL:2):0 / 100), (50 * 100 / AI_RELATION:(LOCAL:2):0))
+		CALL SET_FAVOR(LOCAL:6, ARG:0, -500)
+	ENDIF
+	SIF IS_COUNTRY(LOCAL:6)
+		CALL SET_FAVOR(ARG:0, LOCAL:6, -500)
+ENDIF
+
+;战斗モブをぜんぶ削除
+LOCAL:2 = CHARANUM
+FOR LOCAL:0, 0, LOCAL:2
+	LOCAL:1 = LOCAL:2 - LOCAL:0 - 1
+	SIF TALENT:(LOCAL:1):战斗モブ
+		CALL DELETE_CHARA(LOCAL:1)
+NEXT
+
+WAIT
+
+;-------------------------------------------------
+;战斗の共通计算
+;引数 0:攻击侧势力 1:攻击侧部队 2:对象势力 3:对象部队 ※ARG:3が0未满の场合、防卫部队とみなし、ARG:2を都市番号として使用
+;-------------------------------------------------
+@BATTLE_CALC(ARG:0, ARG:1, ARG:2, ARG:3)
+
+;战斗关连の变数の初期化
+VARSET BATTLE_RATE_DMG, 0
+VARSET BATTLE_RATE_ATC, 0
+VARSET BATTLE_RATE_GRD, 0
+VARSET BATTLE_RATE_GRD_B, 0
+VARSET BATTLE_FORCE_SCHEME, -1
+VARSET BATTLE_SKILL_SEALED, 0
+VARSET BATTLE_SUMMONED_CHARA, 0
+
+CALL GET_COMMANDER_ALL(ARG:0, ARG:1)
+CALL SET_BATTLE_MIRROR_VAL(0, RESULT:0, RESULT:1, RESULT:2)
+CALL GET_COMMANDER_ALL(ARG:2, ARG:3)
+CALL SET_BATTLE_MIRROR_VAL(1, RESULT:0, RESULT:1, RESULT:2)
+CALL COLOR_PRINTL("------------建筑------------", カラー_选择不可)
+CALL SLG_COMBAT_BUILDING_CHANGE_FIGHT(ARG:0, ARG:1, ARG:2, ARG:3)
+CALL SLG_COMBAT_BUILDING_CHANGE_DEFENSE(ARG:0, ARG:1, ARG:2, ARG:3)
+CALL SLG_COMBAT_BUILDING_CHANGE_INTELLIGENSE(ARG:0, ARG:1, ARG:2, ARG:3)
+CALL SLG_COMBAT_BUILDING_CHANGE_POLICY(ARG:0, ARG:1, ARG:2, ARG:3)
+CALL SLG_COMBAT_BUILDING_CHANGE_SING(ARG:0, ARG:1, ARG:2, ARG:3)
+CALL SLG_COMBAT_BUILDING_CHANGE_COOK(ARG:0, ARG:1, ARG:2, ARG:3)
+CALL SLG_COMBAT_BUILDING_CHANGE_MAGIC(ARG:0, ARG:1, ARG:2, ARG:3)
+CALL SLG_COMBAT_BUILDING_CHANGE_SKILL_RATE(ARG:0, ARG:1, ARG:2, ARG:3)
+CALL SLG_COMBAT_BUILDING_CHANGE_SOLDIER(ARG:0, ARG:1, ARG:2, ARG:3)
+CALL SLG_COMBAT_BUILDING_KNOCKOUT(ARG:0, ARG:1, ARG:2, ARG:3)
+CALL COLOR_PRINTL("----------技能・计略----------", カラー_选择不可)
+
+;战斗力计算に先んじて发动する特殊计略の处理
+CALL BATTLE_SP_SKILL(0, ARG:0, ARG:1, ARG:2, ARG:3)
+CALL BATTLE_SP_SKILL(1, ARG:2, ARG:3, ARG:0, ARG:1)
+
+;[信仰插件] 计算神术效果
+TRYCALL BATTLE_MIRACLE_SKILL(0, ARG:0, ARG:1, ARG:2, ARG:3)
+TRYCALL BATTLE_MIRACLE_SKILL(1, ARG:2, ARG:3, ARG:0, ARG:1)
+
+;SPスキルに准ずる国家方针・研究スキルの处理
+CALL TECHNOLOGY_PERSONAL_SKILL_COMBAT_INVOKE(0, ARG:0, ARG:1, ARG:2, ARG:3)
+CALL TECHNOLOGY_PERSONAL_SKILL_COMBAT_INVOKE(1, ARG:2, ARG:3, ARG:0, ARG:1)
+
+;先んじて用意
+CALL BATTLE_PREPARE_VARS(ARG:0, ARG:1, ARG:2, ARG:3)
+
+IF BATTLE_SOL:0 == 0 || BATTLE_SOL:1 == 0
+	BATTLE_DMG:0 = 0
+	BATTLE_DMG:1 = 0
+	RETURN
+ENDIF
+
+;基本值に影响を与える素质发动处理はここに
+CALL BATTLE_BASE_SKILL(0, ARG:0, ARG:1, ARG:2, ARG:3)
+CALL BATTLE_BASE_SKILL(1, ARG:2, ARG:3, ARG:0, ARG:1)
+CALL TECHNOLOGY_TROOP_SKILL_COMBAT_INVOKE(0, ARG:0, ARG:1, ARG:2, ARG:3)
+CALL TECHNOLOGY_TROOP_SKILL_COMBAT_INVOKE(1, ARG:2, ARG:3, ARG:0, ARG:1)
+
+;コア计算
+CALL BATTLE_CALC_CORE(ARG:0, ARG:1, ARG:2, ARG:3)
+
+
+;-------------------------------------------------
+;战斗计算用变数の用意部分
+;SP_SKILLなどから呼べるように
+;引数 0:攻击侧势力 1:攻击侧部队 2:对象势力 3:对象部队 ※ARG:3が0未满の场合、防卫部队とみなし、ARG:2を都市番号として使用
+;-------------------------------------------------
+@BATTLE_PREPARE_VARS(ARG:0, ARG:1, ARG:2, ARG:3)
+LOCAL:5 = 1
+BATTLE_SOL:0 = UNIT_SOLDIER:(ARG:0):(ARG:1)
+CALL BATTLE_PREPARE_VARS_EACH(0, 0)
+
+
+IF ARG:3 >= 0
+	BATTLE_SOL:1 = GET_SOLDIER(ARG:2, ARG:3)
+	CALL BATTLE_PREPARE_VARS_EACH(1, 0)
+
+ELSE
+	BATTLE_SOL:1 = GET_SOLDIER(ARG:2, ARG:3)
+	CALL BATTLE_PREPARE_VARS_EACH(1, ARG:2)
+ENDIF
+
+;-------------------------------------------------
+;战斗计算用变数の用意部分
+;SP_SKILLなどから呼べるように
+;引数 0:攻击侧势力 1:攻击侧部队 2:对象势力 3:对象部队 ※ARG:3が0未满の场合、防卫部队とみなし、ARG:2を都市番号として使用
+;-------------------------------------------------
+@BATTLE_PREPARE_VARS_EACH(SIDE, CITY)
+#DIM SIDE
+#DIM CITY
+IF CITY
+	BATTLE_ATK:SIDE = ATTACK_LEVEL(SIDE, CITY)
+	BATTLE_DEF:SIDE = DEFENSE_LEVEL(SIDE, CITY)
+	BATTLE_INT:SIDE = INTELLIGENCE_LEVEL(SIDE, CITY)
+	BATTLE_MAG:SIDE = MAGIC_LEVEL(SIDE, CITY)
+	BATTLE_F_UNIT:SIDE = 0
+ELSE
+	BATTLE_ATK:SIDE = ATTACK_LEVEL(SIDE, 0)
+	BATTLE_DEF:SIDE = DEFENSE_LEVEL(SIDE, 0)
+	BATTLE_INT:SIDE = INTELLIGENCE_LEVEL(SIDE, 0)
+	BATTLE_MAG:SIDE = MAGIC_LEVEL(SIDE, 0)
+	BATTLE_F_UNIT:SIDE = 1
+ENDIF
+
+;-------------------------------------------------
+;战斗计算のコア部分
+;SP_SKILLなどから呼べるように
+;引数 0:攻击侧势力 1:攻击侧部队 2:对象势力 3:对象部队 ※ARG:3が0未满の场合、防卫部队とみなし、ARG:2を都市番号として使用
+;-------------------------------------------------
+@BATTLE_CALC_CORE(ARG:0, ARG:1, ARG:2, ARG:3, ARG:4 = 1)
+#DIM 最终被ダメージ, 2
+#DIM 攻击ゆらぎ, 2
+#DIM 防御ゆらぎ, 2
+#DIM 兵数ゆらぎ, 2
+#DIM 攻防差基础被ダメージ, 2
+#DIM 兵数比基础被ダメージ, 2
+#DIM 割合被ダメージ, 2
+#DIM 兵数比
+#DIM 被ダメージ比, 2
+#DIM 过剰被ダメージ
+
+FOR LOCAL, 0, 2
+	IF BATTLE_SOL:LOCAL == 0
+		BATTLE_ATK:LOCAL = 0
+		BATTLE_DEF:LOCAL = 0
+		BATTLE_INT:LOCAL = 0
+		BATTLE_MAG:LOCAL = 0
+	ENDIF
+NEXT
+
+IF ARG:4
+	CALL BATTLE_SOLDIER_RATE_CORRECTION(ARG:0, ARG:1, ARG:2, ARG:3)
+	; CALL BATTLE_DIFFICULTY_CORRECTION(ARG:0, ARG:1, ARG:2, ARG:3)
+	CALL BATTLE_TIREDNESS_CORRECTION(ARG:0, ARG:1, ARG:2, ARG:3)
+	CALL BATTLE_COMMANDER_POWER_CORRECTION(ARG:0, ARG:1, ARG:2, ARG:3)
+
+	;PRINTFORML 攻击0={BATTLE_ATK:0, 8}   防御0={BATTLE_DEF:0, 8}
+	;PRINTFORMW 攻击1={BATTLE_ATK:1, 8}   防御1={BATTLE_DEF:1, 8}
+
+	;PRINTFORML 攻击0={BATTLE_ATK:0, 8}   防御0={BATTLE_DEF:0, 8}
+	;PRINTFORMW 攻击1={BATTLE_ATK:1, 8}   防御1={BATTLE_DEF:1, 8}
+
+	CALL BATTLE_SCHEME(ARG:0, ARG:1, ARG:2, ARG:3)
+ENDIF
+
+;妖术パワーによる割合ダメージの追加
+SIF BATTLE_MAG:0 > 0
+	BATTLE_RATE_DMG:0 += MAX(BATTLE_MAG:0 / 2000, 1)
+SIF BATTLE_MAG:1 > 0
+	BATTLE_RATE_DMG:1 += MAX(BATTLE_MAG:1 / 2000, 1)
+
+;PRINTFORML BATTLE_RATE_DMG:0 {BATTLE_RATE_DMG:0}
+;PRINTFORML BATTLE_RATE_DMG:1 {BATTLE_RATE_DMG:1}
+
+;割合ダメージの算出
+割合被ダメージ:0 = MIN(BATTLE_SOL:0 * BATTLE_RATE_DMG:1 / 100, BATTLE_SOL:0)
+割合被ダメージ:1 = MIN(BATTLE_SOL:1 * BATTLE_RATE_DMG:0 / 100, BATTLE_SOL:1)
+
+;PRINTFORML 割合被ダメ:0 {割合被ダメージ:0}
+;PRINTFORML 割合被ダメ:1 {割合被ダメージ:1}
+
+;基础ダメ
+;(攻击力 - 防御力) / 100
+兵数ゆらぎ:0 = MAX(BATTLE_SOL:0 * RAND(800, 1200) / 1000, 1)
+兵数ゆらぎ:1 = MAX(BATTLE_SOL:1 * RAND(800, 1200) / 1000, 1)
+攻击ゆらぎ:0 = MAX(BATTLE_ATK:0 * RAND(800, 1200) / 1000, 1)
+攻击ゆらぎ:1 = MAX(BATTLE_ATK:1 * RAND(800, 1200) / 1000, 1)
+防御ゆらぎ:0 = MAX(BATTLE_DEF:0 * RAND(800, 1200) / 1000, 1)
+防御ゆらぎ:1 = MAX(BATTLE_DEF:1 * RAND(800, 1200) / 1000, 1)
+
+兵数比基础被ダメージ:0 = MAX((兵数ゆらぎ:1 * 50 / 兵数ゆらぎ:0), 10)
+兵数比基础被ダメージ:1 = MAX((兵数ゆらぎ:0 * 50 / 兵数ゆらぎ:1), 10)
+攻防差基础被ダメージ:0 = MAX((攻击ゆらぎ:1 - 防御ゆらぎ:0) / 100, 10)
+攻防差基础被ダメージ:1 = MAX((攻击ゆらぎ:0 - 防御ゆらぎ:1) / 100, 10)
+
+;PRINTFORML 兵数基础:0 {兵数比基础被ダメージ:0}
+;PRINTFORML 兵数基础:1 {兵数比基础被ダメージ:1}
+;PRINTFORML 攻防基础:0 {攻防差基础被ダメージ:0}
+;PRINTFORML 攻防基础:1 {攻防差基础被ダメージ:1}
+
+最终被ダメージ:0 = (兵数比基础被ダメージ:0 + 攻防差基础被ダメージ:0) * RAND(8000, 12000) / 1000
+最终被ダメージ:1 = (兵数比基础被ダメージ:1 + 攻防差基础被ダメージ:1) * RAND(8000, 12000) / 1000
+
+;PRINTFORML 乱数适用:0 {最终被ダメージ:0}
+;PRINTFORML 乱数适用:1 {最终被ダメージ:1}
+
+;ダメージの比が1.00以上2.00以下、かつ兵数比が2.00以下の场合の场合、反比例でダメージを4倍まで增やす。
+;かといって即死されても困るので元兵力の半分までに制限する。
+;「兵数・能力の似通った部队が延々殴り合う」のを防止する。
+;兵数比で条件をかけているのは、「能力的に劣るが兵数で压倒する部队」と「兵数で劣るが能力で压倒する部队」がぶつかった场合に、后者の兵が不自然に削れるのを防ぐため。
+被ダメージ比 = MAX(最终被ダメージ:0 * 100 / 最终被ダメージ:1, 最终被ダメージ:1 * 100 / 最终被ダメージ:0)
+兵数比 = MAX(BATTLE_SOL:0 * 100 / BATTLE_SOL:1, BATTLE_SOL:1 * 100 / BATTLE_SOL:0)
+IF 被ダメージ比 < 200 && 兵数比 < 200
+	;PRINTFORML 被ダメ比 {被ダメージ比}
+	;小さいほうが出ていた场合は大きい方に变换
+	SIF 被ダメージ比 < 100
+		被ダメージ比 = 200 - 被ダメージ比
+	最终被ダメージ:0 = MIN(最终被ダメージ:0 * (40000 / 被ダメージ比) / 100, BATTLE_SOL:0 / 2)
+	最终被ダメージ:1 = MIN(最终被ダメージ:1 * (40000 / 被ダメージ比) / 100, BATTLE_SOL:1 / 2)
+	;PRINTFORML 比率适用:0 {最终被ダメージ:0}
+	;PRINTFORML 比率适用:1 {最终被ダメージ:1}
+ENDIF
+
+;与被害倍率と被害轻减率の适用
+最终被ダメージ:0 = 最终被ダメージ:0 * (BATTLE_RATE_ATC:1 + 100) / 100
+最终被ダメージ:0 = 最终被ダメージ:0 * (100 - LIMIT(BATTLE_RATE_GRD:0, 0, 100)) / 100
+最终被ダメージ:1 = 最终被ダメージ:1 * (BATTLE_RATE_ATC:0 + 100) / 100
+最终被ダメージ:1 = 最终被ダメージ:1 * (100 - LIMIT(BATTLE_RATE_GRD:1, 0, 100)) / 100
+
+;PRINTFORML 被害适用:0 {最终被ダメージ:0}
+;PRINTFORML 被害适用:1 {最终被ダメージ:1}
+最终被ダメージ:0 += 割合被ダメージ:0
+最终被ダメージ:1 += 割合被ダメージ:1
+
+最终被ダメージ:0 = 最终被ダメージ:0 * (100 - LIMIT(BATTLE_RATE_GRD_B:0, 0, 100)) / 100
+最终被ダメージ:1 = 最终被ダメージ:1 * (100 - LIMIT(BATTLE_RATE_GRD_B:1, 0, 100)) / 100
+
+;势力间效果：双方各自承受（来源识别在效果层，系统层不认修正）
+最终被ダメージ:0 = 最终被ダメージ:0 * 效果_势力间_乘数(ARG:0, 效果_势力间_防御国(ARG:2, ARG:3), 效果_势力间伤亡) / 10000
+最终被ダメージ:1 = 最终被ダメージ:1 * 效果_势力间_乘数(效果_势力间_防御国(ARG:2, ARG:3), ARG:0, 效果_势力间伤亡) / 10000
+
+;PRINTFORML 割合适用:0 {最终被ダメージ:0}
+;PRINTFORML 割合适用:1 {最终被ダメージ:1}
+;★
+;PRINTFORMW 割合ダメージ0:{BATTLE_RATE_DMG:0}  ダメージ{LOCAL:12}  妖术评价{BATTLE_MAG:0}  防御评价{BATTLE_DEF:0}
+;PRINTFORMW 割合ダメージ1:{BATTLE_RATE_DMG:1}  ダメージ{LOCAL:13}  妖术评价{BATTLE_MAG:1}  防御评价{BATTLE_DEF:1}
+
+;どちらかの兵数が0未满になった场合、过剰ダメージが元の兵数に占める割合の1/3だけ相手の被害を轻减。ただし30%まで（上限にかかるにはものすごいオーバーキルしてる必要があるが……）
+IF BATTLE_SOL:0 < 最终被ダメージ:0
+	过剰被ダメージ = 最终被ダメージ:0 - BATTLE_SOL:0
+	最终被ダメージ:0 = BATTLE_SOL:0
+	最终被ダメージ:1 = 最终被ダメージ:1 - MIN((最终被ダメージ:1 * (过剰被ダメージ * 10000 / BATTLE_SOL:0)) / 30000, 最终被ダメージ:1 * 3 / 10)
+ENDIF
+IF BATTLE_SOL:1 < 最终被ダメージ:1
+	过剰被ダメージ = 最终被ダメージ:1 - BATTLE_SOL:1
+	最终被ダメージ:1 = BATTLE_SOL:1
+	最终被ダメージ:0 = 最终被ダメージ:0 - MIN((最终被ダメージ:0 * (过剰被ダメージ * 10000 / BATTLE_SOL:1)) / 30000, 最终被ダメージ:0 * 3 / 10)
+ENDIF
+
+;PRINTFORML 轻减适用:0 {最终被ダメージ:0}
+;PRINTFORML 轻减适用:1 {最终被ダメージ:1}
+
+CALL BATTLE_ADD_TIREDNESS(ARG:0, ARG:1, ARG:2, ARG:3)
+
+BATTLE_DMG:0 = 最终被ダメージ:0
+BATTLE_DMG:1 = 最终被ダメージ:1
+
+
+;-------------------------------------------------
+;战力比计算
+;兵数の多い方の攻击/防御が、兵数比 * 5000 - 5000だけ增える
+;さらに割合ダメージを(兵数比 - 1) / 20だけ与える
+;-------------------------------------------------
+@BATTLE_SOLDIER_RATE_CORRECTION(ARG:0, ARG:1, ARG:2, ARG:3)
+#DIM 兵数比,2
+
+兵数比:0 = BATTLE_SOL:0 * 100 / MAX(BATTLE_SOL:1, 1)
+兵数比:1 = BATTLE_SOL:1 * 100 / MAX(BATTLE_SOL:0, 1)
+
+LOCAL = FINDELEMENT(兵数比, MAXARRAY(兵数比))
+
+;LOCAL:1 = MIN((兵数比:LOCAL - 100) / 10, 20)
+	LOCAL:2 = MIN(兵数比:LOCAL * 50 - 5000, 30000)
+LOCAL:3 = MIN((兵数比:LOCAL - 100) / 20, 10)
+;PRINTFORML 兵数的差距强化了%BATTLE_NAME:LOCAL%军 强化{LOCAL:2} + 割合ダメージ{LOCAL:3}％
+
+;BATTLE_ATK:LOCAL = BATTLE_ATK:LOCAL * (100 + LOCAL:1) / 100
+;BATTLE_DEF:LOCAL = BATTLE_DEF:LOCAL * (100 + LOCAL:1) / 100
+BATTLE_ATK:LOCAL += LOCAL:2
+BATTLE_DEF:LOCAL += LOCAL:2
+;1.4倍の场合4が入る。最大は3倍のときの20
+BATTLE_RATE_DMG:LOCAL += LOCAL:3
+
+
+
+;IF 兵数比:0 > 兵数比:1
+;	BATTLE_ATK:0 = BATTLE_ATK:0 * SQRT(兵数比:0 * 100) / 100
+;	BATTLE_DEF:0 = BATTLE_DEF:0 * SQRT(兵数比:0 * 100) / 100
+;	;单にx倍だと弱い部队が报われないので固定值も足しておく
+;	;0.1倍相手より多い度に500增える
+;	BATTLE_ATK:0 += 5000 * (兵数比:0 * 10 - 1000) / 1000
+;	BATTLE_DEF:0 += 5000 * (兵数比:0 * 10 - 1000) / 1000
+;	;1.4倍の场合4が入る。最大は3倍のときの20
+;	BATTLE_RATE_DMG:0 += MIN(兵数比:0 / 10 - 10, 20)
+;ELSE
+;	BATTLE_ATK:1 = BATTLE_ATK:1 * SQRT(兵数比:1 * 100) / 100
+;	BATTLE_DEF:1 = BATTLE_DEF:1 * SQRT(兵数比:1 * 100) / 100
+;	BATTLE_ATK:1 += 5000 * (兵数比:1 * 10 - 1000) / 1000
+;	BATTLE_DEF:1 += 5000 * (兵数比:1 * 10 - 1000) / 1000
+;	BATTLE_RATE_DMG:1 += MIN(兵数比:1 / 10 - 10, 20)
+;ENDIF
+
+;-------------------------------------------------
+;敌军补正
+;主人公の所属する势力が敌对势力と战う际、敌侧に补正をかける。
+;-------------------------------------------------
+; @BATTLE_DIFFICULTY_CORRECTION(ARG:0, ARG:1, ARG:2, ARG:3)
+; #DIM 补正倍率
+
+; 补正倍率 = GET_DIFFICULTY_CORRECTION()
+
+; ;共に主人公の所属しない势力であれば补正は计算しない
+; SIF NOSAMES(CFLAG:MASTER:所属, ARG:0, ARG:3 < 0 ? CITY_OWNER:(ARG:2) # ARG:2)
+; 	补正倍率 = 100
+
+; ;补正计算
+; IF ARG:3 < 0 ? CITY_OWNER:(ARG:2) == CFLAG:MASTER:所属 # ARG:2 == CFLAG:MASTER:所属
+; 	BATTLE_ATK:0 = BATTLE_ATK:0 * 补正倍率 / 100
+; 	BATTLE_DEF:0 = BATTLE_DEF:0 * 补正倍率 / 100
+; 	BATTLE_INT:0 = BATTLE_INT:0 * 补正倍率 / 100
+; 	BATTLE_MAG:0 = BATTLE_MAG:0 * 补正倍率 / 100
+; 	;オーバフローして符号が反转する问题对策
+; 	;しかたないので负数なら整数の最大值ブチ込みます
+; 	SIF BATTLE_ATK:0 < 0
+; 		BATTLE_ATK:0 = __INT_MAX__
+; 	SIF BATTLE_DEF:0 < 0
+; 		BATTLE_DEF:0 = __INT_MAX__
+; 	SIF BATTLE_INT:0 < 0
+; 		BATTLE_INT:0 = __INT_MAX__
+; 	SIF BATTLE_MAG:0 < 0
+; 		BATTLE_MAG:0 = __INT_MAX__
+; ELSEIF ARG:0 == CFLAG:MASTER:所属
+; 	BATTLE_ATK:1 = BATTLE_ATK:1 * 补正倍率 / 100
+; 	BATTLE_DEF:1 = BATTLE_DEF:1 * 补正倍率 / 100
+; 	BATTLE_INT:1 = BATTLE_INT:1 * 补正倍率 / 100
+; 	BATTLE_MAG:1 = BATTLE_MAG:1 * 补正倍率 / 100
+; 	;オーバフローして符号が反转する问题对策
+; 	;しかたないので负数なら整数の最大值ブチ込みます
+; 	SIF BATTLE_ATK:1 < 0
+; 		BATTLE_ATK:1 = __INT_MAX__
+; 	SIF BATTLE_DEF:1 < 0
+; 		BATTLE_DEF:1 = __INT_MAX__
+; 	SIF BATTLE_INT:1 < 0
+; 		BATTLE_INT:1 = __INT_MAX__
+; 	SIF BATTLE_MAG:1 < 0
+; 		BATTLE_MAG:1 = __INT_MAX__
+; ENDIF
+
+;-------------------------------------------------
+;难易度による补正を取得
+;-------------------------------------------------
+@GET_DIFFICULTY_CORRECTION()
+#FUNCTION
+SELECTCASE CONFIG:314
+;EASY 许されるのは小学生まで
+	CASE 0
+		RETURNF 100
+;NORMAL 变更なし
+	CASE 1
+		RETURNF 120
+;HARD 好感度でなんとかできんこともない
+	CASE 2
+		RETURNF 140
+;LUNATIC 锻えないと无理
+	CASE 3
+		RETURNF 180
+;EXTRA たぶん无理じゃねぇかな
+	CASE 4
+		RETURNF 250
+	CASEELSE
+		RETURNF 100
+ENDSELECT
+
+
+;-------------------------------------------------
+;疲劳度によるペナルティ
+;-------------------------------------------------
+@BATTLE_TIREDNESS_CORRECTION(ARG:0, ARG:1, ARG:2, ARG:3)
+
+IF UNIT_TIRED_COUNT:(ARG:0):(ARG:1) > 0
+	BATTLE_ATK:0 = BATTLE_ATK:0 * MAX(100 - UNIT_TIRED_COUNT:(ARG:0):(ARG:1), 0) / 100
+	BATTLE_DEF:0 = BATTLE_DEF:0 * MAX(100 - UNIT_TIRED_COUNT:(ARG:0):(ARG:1), 0) / 100
+	BATTLE_INT:0 = BATTLE_INT:0 * MAX(100 - UNIT_TIRED_COUNT:(ARG:0):(ARG:1), 0) / 100
+	BATTLE_MAG:0 = BATTLE_MAG:0 * MAX(100 - UNIT_TIRED_COUNT:(ARG:0):(ARG:1), 0) / 100
+	;PRINTFORML 疲劳补正:%BATTLE_NAME:0 + "军", MAX_CHARANAME_LENGTH, LEFT% 弱体{UNIT_TIRED_COUNT:(ARG:0):(ARG:1), 2}％
+ENDIF
+
+IF ARG:3 >= 0 && UNIT_TIRED_COUNT:(ARG:2):(ARG:3) > 0
+	BATTLE_ATK:1 = BATTLE_ATK:1 * MAX(100 - UNIT_TIRED_COUNT:(ARG:2):(ARG:3), 0) / 100
+	BATTLE_DEF:1 = BATTLE_DEF:1 * MAX(100 - UNIT_TIRED_COUNT:(ARG:2):(ARG:3), 0) / 100
+	BATTLE_INT:1 = BATTLE_INT:1 * MAX(100 - UNIT_TIRED_COUNT:(ARG:2):(ARG:3), 0) / 100
+	BATTLE_MAG:1 = BATTLE_MAG:1 * MAX(100 - UNIT_TIRED_COUNT:(ARG:2):(ARG:3), 0) / 100
+	;PRINTFORML 疲劳补正:%BATTLE_NAME:1 + "军", MAX_CHARANAME_LENGTH, LEFT% 弱体{UNIT_TIRED_COUNT:(ARG:2):(ARG:3), 2}％
+ELSEIF ARG:3 < 0 && CITY_TIRED_COUNT:(ARG:2)
+	BATTLE_ATK:1 = BATTLE_ATK:1 * MAX(100 - CITY_TIRED_COUNT:(ARG:2), 0) / 100
+	BATTLE_DEF:1 = BATTLE_DEF:1 * MAX(100 - CITY_TIRED_COUNT:(ARG:2), 0) / 100
+	BATTLE_INT:1 = BATTLE_INT:1 * MAX(100 - CITY_TIRED_COUNT:(ARG:2), 0) / 100
+	BATTLE_MAG:1 = BATTLE_MAG:1 * MAX(100 - CITY_TIRED_COUNT:(ARG:2), 0) / 100
+	;PRINTFORML 疲劳补正:%BATTLE_NAME:1 + "军", MAX_CHARANAME_LENGTH, LEFT% 弱体{CITY_TIRED_COUNT:(ARG:2), 2}％
+ENDIF
+
+;-------------------------------------------------
+;士官の能力差による补正
+;-------------------------------------------------
+@BATTLE_COMMANDER_POWER_CORRECTION(ARG:0, ARG:1, ARG:2, ARG:3)
+#DIM 武斗最大,2
+#DIM 防卫最大,2
+#DIM 知略最大,2
+#DIM 武斗比, 2
+#DIM 防卫比, 2
+#DIM 知略比, 2
+IF BATTLE_COMMANDER_NUM:0 > 0
+	武斗最大:0 = MAX(BATTLE_武斗パワー:0:0, BATTLE_武斗パワー:0:1, BATTLE_武斗パワー:0:2, 1)
+	防卫最大:0 = MAX(BATTLE_防卫パワー:0:0, BATTLE_防卫パワー:0:1, BATTLE_防卫パワー:0:2, 1)
+	知略最大:0 = MAX(BATTLE_知略パワー:0:0, BATTLE_知略パワー:0:1, BATTLE_知略パワー:0:2, 1)
+ELSE
+	武斗最大:0 = ABL_POWER(10, -1)
+	防卫最大:0 = ABL_POWER(10, -1)
+	知略最大:0 = ABL_POWER(10, -1)
+ENDIF
+
+IF BATTLE_COMMANDER_NUM:1 > 0
+	武斗最大:1 = MAX(BATTLE_武斗パワー:1:0, BATTLE_武斗パワー:1:1, BATTLE_武斗パワー:1:2, 1)
+	防卫最大:1 = MAX(BATTLE_防卫パワー:1:0, BATTLE_防卫パワー:1:1, BATTLE_防卫パワー:1:2, 1)
+	知略最大:1 = MAX(BATTLE_知略パワー:1:0, BATTLE_知略パワー:1:1, BATTLE_知略パワー:1:2, 1)
+ELSE
+	武斗最大:1 = ABL_POWER(10, -1)
+	防卫最大:1 = ABL_POWER(10, -1)
+	知略最大:1 = ABL_POWER(10, -1)
+ENDIF
+
+;比は元の值の100倍とする（小数点二けたまで保持する）
+武斗比:0 = 武斗最大:0 * 100 / 武斗最大:1
+武斗比:1 = 武斗最大:1 * 100 / 武斗最大:0
+防卫比:0 = 防卫最大:0 * 100 / 防卫最大:1
+防卫比:1 = 防卫最大:1 * 100 / 防卫最大:0
+知略比:0 = 知略最大:0 * 100 / 知略最大:1
+知略比:1 = 知略最大:1 * 100 / 知略最大:0
+
+;补正は比0.1ごとに5%
+LOCAL = FINDELEMENT(武斗比, MAXARRAY(武斗比))
+LOCAL:1 = MIN((武斗比:LOCAL - 100) / 2, 50)
+BATTLE_ATK:LOCAL = BATTLE_ATK:LOCAL * (100 + LOCAL:1) / 100
+;PRINTFORML 武斗补正:%BATTLE_NAME:LOCAL + "军", MAX_CHARANAME_LENGTH, LEFT% 攻击强化{LOCAL:1, 2}％
+LOCAL = FINDELEMENT(防卫比, MAXARRAY(防卫比))
+LOCAL:1 = MIN((防卫比:LOCAL - 100) / 2, 50)
+BATTLE_DEF:LOCAL = BATTLE_DEF:LOCAL * (100 + LOCAL:1) / 100
+;PRINTFORML 防卫补正:%BATTLE_NAME:LOCAL + "军", MAX_CHARANAME_LENGTH, LEFT% 防御强化{LOCAL:1, 2}％
+
+LOCAL = FINDELEMENT(知略比, MAXARRAY(知略比))
+LOCAL:1 = MIN((知略比:LOCAL - 100) / 2, 50)
+BATTLE_INT:LOCAL = BATTLE_INT:LOCAL * (100 + LOCAL:1) / 100
+;PRINTFORML 知略补正:%BATTLE_NAME:LOCAL + "军", MAX_CHARANAME_LENGTH, LEFT% 知略强化{LOCAL:1, 2}％
+
+;-------------------------------------------------
+;计略が发动するかを判定する
+;-------------------------------------------------
+@BATTLE_SCHEME(攻击侧势力, 攻击侧部队, 防御侧势力, 防御侧部队)
+#DIM SCHEME_BASE
+#DIM 攻击侧势力
+#DIM 攻击侧部队
+#DIM 防御侧势力
+#DIM 防御侧部队
+#DIM 士官
+#DIM 发动者
+#DIM 攻击侧知略
+#DIM 防御侧知略
+
+;防御侧は都市だった场合ざっくり1.5倍して3人いるものと无理やりみなす
+攻击侧知略 = BATTLE_INT:0
+防御侧知略 = BATTLE_INT:1
+SIF 防御侧部队 < 0
+	TIMES 防御侧知略, 1.5
+
+;职务人员所持者をチェック
+FOR LOCAL, 0, BATTLE_COMMANDER_NUM:0
+	士官 = BATTLE_COMMANDER:0:LOCAL
+	SIF FIND_PASSIVE_SKILL(士官, "职务人员")
+		攻击侧知略 += ABL_POWER(15, -1)
+NEXT
+FOR LOCAL, 0, BATTLE_COMMANDER_NUM:1
+	士官 = BATTLE_COMMANDER:1:LOCAL
+	SIF FIND_PASSIVE_SKILL(士官, "职务人员")
+		防御侧知略 += ABL_POWER(15, -1)
+NEXT
+
+
+;基准值は能力20の武将の数から算出する 都市战においては4人いるものとして发生しにくく
+SCHEME_BASE = ABL_POWER(20, -1) * (防御侧部队 < 0 ? 4 # 3)
+
+;BATTLE_FORCE_SCHEMEによる强制策略
+IF BATTLE_FORCE_SCHEME == 0
+	CALL TRY_SCHEME(0, 1, 攻击侧势力, 攻击侧部队, 防御侧势力, 防御侧部队)
+	RETURN
+ELSEIF BATTLE_FORCE_SCHEME == 1
+	CALL TRY_SCHEME(1, 0, 防御侧势力, 防御侧部队, 攻击侧势力, 攻击侧部队)
+	RETURN
+ENDIF
+
+;两军の差が大きいほど发生しやすくなる
+IF MAX(攻击侧知略, 防御侧知略) - MIN(攻击侧知略, 防御侧知略) >= RAND:SCHEME_BASE
+	发动者 = 攻击侧知略 > 防御侧知略 ? 0 # 1
+	;计略の发动
+	IF 发动者 == 0
+		CALL TRY_SCHEME(0, 1, 攻击侧势力, 攻击侧部队, 防御侧势力, 防御侧部队)
+	ELSE
+		CALL TRY_SCHEME(1, 0, 防御侧势力, 防御侧部队, 攻击侧势力, 攻击侧部队)
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;疲劳度の算出处理
+;相手侧の武将数+1が加算值となる（守将は二人分）
+;LOCAL 36:武将カウンタ 37:攻击侧の武将数 38:防御侧の武将数
+;なお、この值はコンフィグで不使用の设定でも内部的に保持させる
+;-------------------------------------------------
+@BATTLE_ADD_TIREDNESS(ARG:0, ARG:1, ARG:2, ARG:3)
+#DIM 攻击侧疲劳度
+#DIM 防御侧疲劳度
+
+;最低でも1
+攻击侧疲劳度 = 1
+防御侧疲劳度 = 1
+
+FOR LOCAL , 0 , 3
+	SIF GET_UNIT_COMMANDER(ARG:0 , ARG:1 , LOCAL) > 0
+		防御侧疲劳度 ++
+NEXT
+
+FOR LOCAL, 0, ARG:3 >= 0 ? 3 # 2
+	SIF ARG:3 >= 0 && GET_UNIT_COMMANDER(ARG:2 , ARG:3 , LOCAL) > 0
+		攻击侧疲劳度 += 1
+	SIF ARG:3 < 0 && GET_CITY_COMMANDER(ARG:2 , LOCAL) > 0
+		攻击侧疲劳度 += 2
+
+NEXT
+UNIT_TIRED_COUNT:(ARG:0):(ARG:1) += 攻击侧疲劳度
+IF ARG:3 >= 0
+	UNIT_TIRED_COUNT:(ARG:2):(ARG:3) += 防御侧疲劳度
+ELSE
+	CITY_TIRED_COUNT:(ARG:2) += 防御侧疲劳度
+ENDIF
+
+;研究による变化
+IF ARG:3 != -1 && TECHNOLOGY_STATUS:(ARG:0):TECHNOLOGY_BATTLE_PASSIVE >= 3
+	PRINTL 攻击了敌军的补给线、敌军的疲劳度增加！
+	UNIT_TIRED_COUNT:(ARG:2):(ARG:3) = MAX(UNIT_TIRED_COUNT:(ARG:2):(ARG:3) + 1, 0)
+ENDIF
+IF ARG:1 != -1 && TECHNOLOGY_STATUS:(ARG:0):TECHNOLOGY_BATTLE_PASSIVE >= 4
+	PRINTL 增强了我军的补给线、我军的疲劳度回复！
+	UNIT_TIRED_COUNT:(ARG:0):(ARG:1) = MAX(UNIT_TIRED_COUNT:(ARG:0):(ARG:1) - 1, 0)
+ENDIF
+;征兵lv7(总指挥部):进攻时疲劳-1(与防御线lv4同结算点,可叠)
+IF ARG:1 != -1 && TECHNOLOGY_STATUS:(ARG:0):TECHNOLOGY_CONSCRIPTION >= 7
+	PRINTL 总指挥部令旗所指、我军的疲劳度回复！
+	UNIT_TIRED_COUNT:(ARG:0):(ARG:1) = MAX(UNIT_TIRED_COUNT:(ARG:0):(ARG:1) - 1, 0)
+ENDIF
+
+
+
+;-------------------------------------------------
+;优先して发动する特殊计略の处理
+;引数0～1には计算用变数の配列番号(0 or 1)を取る ARG:0=计略发动侧 ARG:1=对象侧
+;引数 2:发动侧势力 3:发动侧部队 4:对象势力 5:对象部队
+;※ARG:3、ARG:5が0未满の场合は防卫部队とみなし、それぞれARG:2、ARG:4を都市番号として使用
+;-------------------------------------------------
+@BATTLE_SP_SKILL(发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动侧
+#DIM 对象侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+#DIM 发动侧キャラ, 3
+#DIM 对象侧キャラ, 3
+#DIM 发动キャラ
+#DIM 对象キャラ
+#DIM 发动キャラ素质
+#DIM シャッフル保存, MAX_UNIT_COMMANDER
+
+对象侧 = !发动侧
+
+SIF BATTLE_COMMANDER_NUM:发动侧 == 0
+	RETURN
+
+CALL FISHER_YATES_SHAFFLE(BATTLE_COMMANDER_NUM:发动侧)
+
+FOR LOCAL:0, 0, BATTLE_COMMANDER_NUM:发动侧
+	シャッフル保存:LOCAL = SHAFFLE_ARRAY:LOCAL
+NEXT
+
+
+FOR LOCAL:0, 0, BATTLE_COMMANDER_NUM:发动侧
+	发动キャラ = BATTLE_COMMANDER:(发动侧):(シャッフル保存:LOCAL)
+	SIF 发动キャラ < 0 || BATTLE_SKILL_SEALED:(发动侧):(シャッフル保存:LOCAL) || BATTLE_SUMMONED_CHARA:(发动侧):(シャッフル保存:LOCAL)
+		CONTINUE
+	CALL SKILL_COMBAT_INVOKE(发动キャラ, シャッフル保存:LOCAL, スキル_ジャンル_PERSONAL, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+NEXT
+
+
+;-------------------------------------------------
+;优先して发动する特殊计略の处理
+;引数0～1には计算用变数の配列番号(0 or 1)を取る ARG:0=计略发动侧 ARG:1=对象侧
+;※部队が0未满の场合防卫部队とみなし、势力を都市番号として使用
+;-------------------------------------------------
+@BATTLE_BASE_SKILL(发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 势力
+#DIM 部队
+#DIM 发动侧
+#DIM 对象侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+#DIM 发动侧キャラ, 3
+#DIM 对象侧キャラ, 3
+#DIM 发动キャラ
+#DIM 对象キャラ
+#DIM 发动キャラ素质
+#DIM シャッフル保存, MAX_UNIT_COMMANDER
+VARSET 发动侧キャラ, -1
+VARSET 对象侧キャラ, -1
+
+对象侧 = !发动侧
+
+SIF BATTLE_COMMANDER_NUM:发动侧 == 0
+	RETURN
+
+CALL FISHER_YATES_SHAFFLE(BATTLE_COMMANDER_NUM:发动侧)
+
+FOR LOCAL:0, 0, BATTLE_COMMANDER_NUM:发动侧
+	シャッフル保存:LOCAL = SHAFFLE_ARRAY:LOCAL
+NEXT
+
+FOR LOCAL:0, 0, BATTLE_COMMANDER_NUM:发动侧
+	发动キャラ = BATTLE_COMMANDER:(发动侧):(シャッフル保存:LOCAL)
+	SIF 发动キャラ < 0 || BATTLE_SKILL_SEALED:(发动侧):(シャッフル保存:LOCAL) || BATTLE_SUMMONED_CHARA:(发动侧):(シャッフル保存:LOCAL)
+		CONTINUE
+	CALL SKILL_COMBAT_INVOKE(发动キャラ, シャッフル保存:LOCAL, スキル_ジャンル_TROOP, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+NEXT
+
+;-------------------------------------------------
+;计略の发动
+;引数0～1には计算用变数の配列番号(0 or 1)を取る ARG:0=计略发动侧 ARG:1=对象侧
+;引数 2:发动侧势力 3:发动侧部队 4:对象势力 5:对象部队
+;-------------------------------------------------
+@TRY_SCHEME(发动侧, 对象侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动侧
+#DIM 对象侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象势力
+#DIM 对象部队
+#DIM 明察キャラ
+
+
+PRINTFORML %BATTLE_NAME:(发动侧)%军发动了计略！
+
+
+;发动势力势力部队の《贯计》判定(武力)
+IF RAND:MAX(BATTLE_ATK:(对象侧), 1) + BATTLE_ATK:(对象侧) >= RAND:MAX(BATTLE_INT:(发动侧) * 3, 1) + BATTLE_INT:(发动侧)
+	PRINTFORM 《贯计》
+	PRINTDATAL
+		DATAFORM %BATTLE_NAME:(对象侧)%军的力量让%BATTLE_NAME:(发动侧)%军的计略没有起到任何作用
+		DATAFORM %BATTLE_NAME:(对象侧)%军以压倒性的力量使得%BATTLE_NAME:(发动侧)%军的计略无效化了
+		DATAFORM %BATTLE_NAME:(发动侧)%军的计略在%BATTLE_NAME:(对象侧)%军的力量面前毫无意义
+	ENDDATA
+	BATTLE_RATE_DMG:对象侧 += 5
+	BATTLE_RATE_ATC:对象侧 += 30
+	BATTLE_RATE_GRD:对象侧 += 30
+	CALL WHOES_SCHEME(对象侧, 对象势力, 对象部队, GETNUM(ABL, "武斗"))
+	IF RESULT >= 0
+		;口上の表示
+		CALL KOJO_EVENT(RESULT, 312)
+	ENDIF
+ELSE
+	;明察の发动判定
+	FOR LOCAL, 0, BATTLE_COMMANDER_NUM:对象侧
+		明察キャラ = BATTLE_COMMANDER:对象侧:LOCAL
+		SIF 明察キャラ < 0 || BATTLE_SKILL_SEALED:对象侧:(LOCAL:0) || BATTLE_SUMMONED_CHARA:(发动侧):(LOCAL:0)
+			CONTINUE
+		IF FIND_PASSIVE_SKILL(明察キャラ, "明察") && 30 > RAND:100
+			PRINTFORM 《明察》
+			PRINTFORML %ANAME(明察キャラ)%看穿了敌部队的计略
+			BATTLE_RATE_DMG:对象侧 += 10
+			BATTLE_RATE_ATC:对象侧 += 25
+			BATTLE_RATE_GRD:对象侧 += 20
+			RETURN
+		ENDIF
+	NEXT
+	;通ったら计略の选择
+	CALL SELECT_SCHEME(发动侧, 对象侧)
+	CALL WHOES_SCHEME(发动侧, 发动势力, 发动部队, GETNUM(ABL, "知略"))
+	IF RESULT >= 0
+		;口上の表示
+		CALL KOJO_EVENT(RESULT, 310)
+	ENDIF
+
+ENDIF
+
+
+;-------------------------------------------------
+;どのキャラが计略を发动させたか决定する关数(口上表示の对象を决める)
+;引数0には计算用变数の配列番号(0 or 1)を取る ARG:0=计略发动侧
+;引数 1:发动侧势力(or都市) 2:发动侧部队 3:关连能力
+;-------------------------------------------------
+@WHOES_SCHEME(ARG:0, ARG:1, ARG:2, ARG:3)
+VARSET LOCAL, 0
+FOR LOCAL:0, 0, 3
+	IF BATTLE_F_UNIT:(ARG:0)
+		LOCAL:2 = GET_UNIT_COMMANDER(ARG:1, ARG:2, LOCAL:0)
+	ELSE
+		IF LOCAL:0 >= 2
+			BREAK
+		ELSE
+			LOCAL:2 = GET_CITY_COMMANDER(ARG:1, LOCAL:0)
+		ENDIF
+	ENDIF
+
+	IF LOCAL:2 >= 0
+		LOCAL:(LOCAL:0 + 10) = LOCAL:2
+		LOCAL:(LOCAL:0 + 20) = ABL_POWER(ABL:(LOCAL:2):(ARG:3), LOCAL:2)
+	ELSE
+		LOCAL:(LOCAL:0 + 10) = -1
+	ENDIF
+NEXT
+
+LOCAL:6 = MAX(LOCAL:20, LOCAL:21, LOCAL:22)
+LOCAL:7 = 0
+
+IF LOCAL:6 <= 0
+	RETURN -1
+ENDIF
+
+FOR LOCAL:0, 0, 3
+	LOCAL:(LOCAL:0 + 20) = MAX(LOCAL:(LOCAL:0 + 20) * 8 / LOCAL:6 - 4, 0)
+	LOCAL:7 += LOCAL:(LOCAL:0 + 20)
+NEXT
+
+LOCAL:8 = RAND:(LOCAL:7)
+
+FOR LOCAL:0, 0, 3
+	LOCAL:8 -= LOCAL:(LOCAL:0 + 20)
+	IF LOCAL:8 < 0
+		RETURN LOCAL:(LOCAL:0 + 10)
+	ENDIF
+NEXT
+RETURN -1
+
+;-------------------------------------------------
+;知略パワーに应じた计略の选择
+;引数には计算用变数の配列番号(0 or 1)を取る ARG:0=计略发动侧 ARG:1=对象侧
+;-------------------------------------------------
+@SELECT_SCHEME(ARG:0, ARG:1)
+#DIM TINT
+TINT = BATTLE_INT:(ARG:0) - BATTLE_INT:(ARG:1)
+
+{
+	SELECTCASE IFRAND("0, 1", 1, "2", TINT >= ABL_POWER(50, -1), "3", TINT >= ABL_POWER(70, -1), "4", TINT >= ABL_POWER(75, -1), "5", TINT >= ABL_POWER(85, -1),
+		"6", TINT >= ABL_POWER(90, -1), "7", TINT >= ABL_POWER(100, -1), "8, 9", TINT >= ABL_POWER(110, -1))
+}
+	CASE 0
+		PRINTFORML %BATTLE_NAME:(ARG:1)%军被%BATTLE_NAME:(ARG:0)%军挑衅成功、从城里杀了出来
+		BATTLE_RATE_DMG:(ARG:0) += 0
+		BATTLE_RATE_ATC:(ARG:0) += 60
+		BATTLE_RATE_GRD:(ARG:0) += 0
+	CASE 1
+		PRINTFORML %BATTLE_NAME:(ARG:0)%军成功孤立了%BATTLE_NAME:(ARG:1)%军的先锋部队、带着优势开始了战斗
+		BATTLE_RATE_DMG:(ARG:0) += 0
+		BATTLE_RATE_ATC:(ARG:0) += 50
+		BATTLE_RATE_GRD:(ARG:0) += 25
+	CASE 2
+		PRINTFORML %BATTLE_NAME:(ARG:0)%军包围了%BATTLE_NAME:(ARG:1)%军的突出的部队逐个击破着
+		BATTLE_RATE_DMG:(ARG:0) += 0
+		BATTLE_RATE_ATC:(ARG:0) += 60
+		BATTLE_RATE_GRD:(ARG:0) += 30
+	CASE 3
+		PRINTFORML %BATTLE_NAME:(ARG:0)%军夜袭了%BATTLE_NAME:(ARG:1)%军取得了更多战果
+		BATTLE_RATE_DMG:(ARG:0) += 0
+		BATTLE_RATE_ATC:(ARG:0) += 70
+		BATTLE_RATE_GRD:(ARG:0) += 30
+	CASE 4
+		PRINTFORML %BATTLE_NAME:(ARG:0)%军分割了%BATTLE_NAME:(ARG:1)%军的部队让对方的指挥系统发生了混乱
+		BATTLE_RATE_DMG:(ARG:0) += 2
+		BATTLE_RATE_ATC:(ARG:0) += 80
+		BATTLE_RATE_GRD:(ARG:0) += 40
+	CASE 5
+		PRINTFORML %BATTLE_NAME:(ARG:0)%军利用奸细扰乱了%BATTLE_NAME:(ARG:1)%军
+		BATTLE_RATE_DMG:(ARG:0) += 4
+		BATTLE_RATE_ATC:(ARG:0) += 80
+		BATTLE_RATE_GRD:(ARG:0) += 50
+	CASE 6
+		PRINTFORML %BATTLE_NAME:(ARG:0)%军诱导%BATTLE_NAME:(ARG:1)%军进入了对自己有利的地形给予了对方巨大的打击
+		BATTLE_RATE_DMG:(ARG:0) += 12
+		BATTLE_RATE_ATC:(ARG:0) += 70
+		BATTLE_RATE_GRD:(ARG:0) += 70
+	CASE 7
+		PRINTFORML %BATTLE_NAME:(ARG:0)%军利用先进的兵器对%BATTLE_NAME:(ARG:1)%军发起了巨大的攻势
+		BATTLE_RATE_DMG:(ARG:0) += 5
+		BATTLE_RATE_ATC:(ARG:0) += 120
+		BATTLE_RATE_GRD:(ARG:0) += 60
+	CASE 8
+		PRINTFORML %BATTLE_NAME:(ARG:0)%军利用出色的谋略成功让%BATTLE_NAME:(ARG:1)%军发生了内讧
+		BATTLE_RATE_DMG:(ARG:0) += 20
+		BATTLE_RATE_ATC:(ARG:0) += 60
+		BATTLE_RATE_GRD:(ARG:0) += 80
+	CASE 9
+		PRINTFORML %BATTLE_NAME:(ARG:0)%军反过来利用了%BATTLE_NAME:(ARG:1)%军那拙劣的计策
+		BATTLE_RATE_DMG:(ARG:0) += 20
+		BATTLE_RATE_ATC:(ARG:0) += 80
+		BATTLE_RATE_GRD:(ARG:0) += 80
+ENDSELECT
+
+;-------------------------------------------------
+;部队坏灭时の一连の处理
+;-------------------------------------------------
+@UNIT_BREAK(胜利侧, 胜利势力, 胜利部队, 败北势力, 败北部队)
+
+#DIM 胜利侧
+#DIM 败北侧
+#DIM 胜利势力
+#DIM 胜利部队
+#DIM 败北势力
+#DIM 败北部队
+#DIM ホフゴブリン
+#DIM ホフゴブリン胜利
+#DIM ホフゴブリン败北
+;胜利侧・败北侧の势力番号
+#DIM COUNTRY_W
+#DIM COUNTRY_L
+
+;(ホフゴブリン扩张パッチ)ホフゴブリン势力胜败时の支持率变动
+ホフゴブリン胜利 = 0
+ホフゴブリン败北 = 0
+
+ホフゴブリン = CHANGE_Government_GOBLIN:0
+SIF ホフゴブリン == 0
+	ホフゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+IF IS_COUNTRY(ホフゴブリン)
+	IF (胜利部队 >= 0 && 胜利势力 == ホフゴブリン) || (胜利部队 < 0 && CITY_OWNER:胜利势力 == ホフゴブリン)
+		ホフゴブリン胜利 = 1
+		SIF 败北部队 == -1
+			ゴブリン支持率:(GET_COUNTRY_BOSS(ホフゴブリン)):0 += 10
+	ELSEIF (败北部队 >= 0 && 败北势力 == ホフゴブリン) || (败北部队 < 0 && CITY_OWNER:败北势力 == ホフゴブリン)
+		ホフゴブリン败北 = 1
+		SIF 败北部队 == -1
+			ゴブリン支持率:(GET_COUNTRY_BOSS(ホフゴブリン)):0 = MAX(1, ゴブリン支持率:(GET_COUNTRY_BOSS(ホフゴブリン)):0 - 10)
+	ENDIF
+ENDIF
+
+败北侧 = !胜利侧
+
+COUNTRY_W = (胜利部队 >= 0 ? 胜利势力 # CITY_OWNER:(胜利势力))
+COUNTRY_L = (败北部队 >= 0 ? 败北势力 # CITY_OWNER:(败北势力))
+
+;历史战绩：交战 / 胜 / 负（32 / 33 / 34）
+CALL 势力_历史_累计(COUNTRY_W, 32, 1)
+CALL 势力_历史_累计(COUNTRY_L, 32, 1)
+CALL 势力_历史_累计(COUNTRY_W, 33, 1)
+CALL 势力_历史_累计(COUNTRY_L, 34, 1)
+
+;召唤キャラは关わらない
+;(ホフゴブリン扩张パッチ)ホフゴブリン势力君主・士官の支持率上升
+FOR LOCAL, 0, BATTLE_COMMANDER_NUM:胜利侧
+	SIF BATTLE_SUMMONED_CHARA:胜利侧:LOCAL
+		BATTLE_COMMANDER:胜利侧:LOCAL = -1
+	SIF ホフゴブリン胜利 == 1 && BATTLE_COMMANDER:胜利侧:LOCAL > -1
+		ゴブリン支持率:(BATTLE_COMMANDER:胜利侧:LOCAL):0 += 10
+NEXT
+
+;召唤キャラは关わらない
+;(ホフゴブリン扩张パッチ)ホフゴブリン势力君主・士官の支持率减少
+FOR LOCAL, 0, BATTLE_COMMANDER_NUM:败北侧
+	SIF BATTLE_SUMMONED_CHARA:败北侧:LOCAL
+		BATTLE_COMMANDER:败北侧:LOCAL = -1
+	SIF ホフゴブリン败北 == 1 && BATTLE_COMMANDER:败北侧:LOCAL > -1
+		ゴブリン支持率:(BATTLE_COMMANDER:败北侧:LOCAL):0 = MAX(1, ゴブリン支持率:(BATTLE_COMMANDER:败北侧:LOCAL):0 - 10)
+NEXT
+
+CALL UNIT_BREAK_DIE(胜利侧, 胜利势力, 胜利部队, 败北势力, 败北部队, COUNTRY_W, COUNTRY_L)
+CALL UNIT_BREAK_CAPTURE(胜利侧, 胜利势力, 胜利部队, 败北势力, 败北部队, COUNTRY_W, COUNTRY_L)
+CALL UNIT_BREAK_GROW(胜利侧, 胜利势力, 胜利部队, 败北势力, 败北部队, COUNTRY_W, COUNTRY_L)
+;-------------------------------------------------
+;部队坏灭时の士官の死亡
+;ARG:0=胜利した势力 ARG:1=胜利した部队の番号 ARG:2=败北した势力 败北部队=败北した部队の番号
+;※ARG:1、败北部队が负のときはARG:0、ARG:2を都市番号とみなす
+;-------------------------------------------------
+@UNIT_BREAK_DIE(胜利侧, 胜利势力, 胜利部队, 败北势力, 败北部队, COUNTRY_W, COUNTRY_L)
+
+#DIM 胜利侧
+#DIM 败北侧
+#DIM 胜利势力
+#DIM 胜利部队
+#DIM 败北势力
+#DIM 败北部队
+
+;战死率
+#DIM DEATH_RATE
+
+;胜利侧・败北侧の势力番号
+#DIM COUNTRY_W
+#DIM COUNTRY_L
+
+败北侧 = !胜利侧
+
+;战死设定が无效なら戻す
+SIF CONFIG:305 <= 0
+	RETURN
+
+;设定に应じた战死率を设定(DEATH_RATE / 1000)
+IF CONFIG:305 == 3
+	DEATH_RATE = 250
+ELSEIF CONFIG:305 == 2
+	DEATH_RATE = 100
+ELSE
+	DEATH_RATE = 20
+ENDIF
+FOR LOCAL:0, BATTLE_COMMANDER_NUM:败北侧 - 1, -1, -1
+	LOCAL:4 = BATTLE_COMMANDER:败北侧:LOCAL
+	;战死判定。なお、スキルで呼ばれたキャラと君主およびイベントキャラ(NOが2000以上)は战死しない
+	SIF LOCAL:4 < 0 || LOCAL:4 == GET_COUNTRY_BOSS(COUNTRY_L) || IS_SP_CHARA(LOCAL:4) || DEATH_RATE <= RAND:1000
+		CONTINUE
+	;东方キャラ死なない设定なら东方キャラはしなない
+	SIF CONFIG:309 == 1 && IS_TOHO_CHARA(LOCAL:4)
+		CONTINUE
+	;战场垂死事件
+	TRYCCALLFORM SHOP_LIFE_USERSHOP68_COMBAT_DYING(LOCAL:4,胜利势力, 胜利部队,败北势力,败北部队)
+		SIF !RESULT ;如果返回0，取消战死
+			CONTINUE
+	CATCH
+	ENDCATCH
+	IF LOCAL:4 == MASTER
+		SETCOLOR カラー_警告
+		PRINTFORML %ANAME(LOCAL:4)%战死沙场了…
+		RESETCOLOR
+		;战死エンドフラグ
+		FLAG:战死エンドフラグ = 1
+	ELSE
+		;战死口上
+		CALL KOJO_EVENT(LOCAL:4, 337)
+
+		IF COUNTRY_W == CFLAG:MASTER:所属
+			SETCOLOR カラー_警告
+			PRINTFORML 斩杀了%ANAME(LOCAL:4)%！
+			RESETCOLOR
+		ELSEIF COUNTRY_L == CFLAG:MASTER:所属
+			SETCOLOR カラー_警告
+			PRINTFORMW %ANAME(LOCAL:4)%战死沙场了…
+			RESETCOLOR
+		ELSE
+			SETCOLOR カラー_警告
+			PRINTFORML %ANAME(LOCAL:4)%好像战死沙场了
+			RESETCOLOR
+		ENDIF
+	ENDIF
+	;击杀事件
+	TRYCALLFORM SHOP_LIFE_USERSHOP68_KILL(胜利势力, 胜利部队,LOCAL:4)
+	;BATTLE_COMMANDERを操作しとかないとCAPTURE系スキルで死んだキャラが对象になりうる
+	CALL BATTLE_COMMANDER_WITHDRAWAL(败北侧, LOCAL)
+	CALL CHANGE_COUNTRY(LOCAL:4, 0, 1, 1)
+NEXT
+
+
+;-------------------------------------------------
+;部队坏灭时の士官の捕获
+;ARG:0=胜利した势力 ARG:1=胜利した部队の番号 ARG:2=败北した势力 败北部队=败北した部队の番号
+;※ARG:1、败北部队が负のときはARG:0、ARG:2を都市番号とみなす
+;-------------------------------------------------
+@UNIT_BREAK_CAPTURE(胜利侧, 胜利势力, 胜利部队, 败北势力, 败北部队, COUNTRY_W, COUNTRY_L)
+
+#DIM 胜利侧
+#DIM 败北侧
+#DIM 胜利势力
+#DIM 胜利部队
+#DIM 败北势力
+#DIM 败北部队
+#DIM 对象
+
+;胜利侧・败北侧の势力番号
+#DIM COUNTRY_W
+#DIM COUNTRY_L
+
+#DIM 能力合计, 2
+
+
+败北侧 = !胜利侧
+
+
+VARSET CAPTURE_RATE, 0
+VARSET 能力合计, 0
+
+FOR LOCAL, 0, BATTLE_COMMANDER_NUM:胜利侧
+	SIF BATTLE_COMMANDER:胜利侧:LOCAL < 0
+		CONTINUE
+	能力合计:胜利侧 += BATTLE_武斗:胜利侧:LOCAL
+	能力合计:胜利侧 += BATTLE_知略:胜利侧:LOCAL
+NEXT
+
+FOR LOCAL, 0, BATTLE_COMMANDER_NUM:败北侧
+	SIF BATTLE_COMMANDER:败北侧:LOCAL < 0
+		CONTINUE
+	能力合计:败北侧 += BATTLE_武斗:败北侧:LOCAL
+	能力合计:败北侧 += BATTLE_知略:败北侧:LOCAL
+NEXT
+
+FOR LOCAL:0, 0, BATTLE_COMMANDER_NUM:败北侧
+	对象 = BATTLE_COMMANDER:败北侧:LOCAL
+	SIF !CAN_CAPTURE(对象)
+		CONTINUE
+	CAPTURE_RATE:LOCAL += (300 - BATTLE_武斗:败北侧:LOCAL * 2 + BATTLE_知略:败北侧:LOCAL) * 10 / 3 / 3
+	CAPTURE_RATE:LOCAL += LIMIT(能力合计:胜利侧 - 能力合计:败北侧, -200, 200)
+	CAPTURE_RATE:LOCAL += (BATTLE_COMMANDER_NUM:胜利侧 - BATTLE_COMMANDER_NUM:败北侧) * 50
+	SELECTCASE CONFIG:306
+		CASE 2
+			;永不
+			CAPTURE_RATE:LOCAL = 0
+		CASE 1
+			;低い
+			TIMES CAPTURE_RATE:LOCAL, 0.5
+			;CAPTURE_RATE:LOCAL = MAX(CAPTURE_RATE:LOCAL, 5, 50)
+		CASEELSE
+			;素の值
+			;CAPTURE_RATE:LOCAL = LIMIT(CAPTURE_RATE:LOCAL, 10, 80)
+	ENDSELECT
+	;永不时不再叠加特殊势力加成
+	SIF CONFIG:306 == 2
+		CONTINUE
+	;相手が特殊势力で、その势力に落ちている场合、ドチャクソ捕らえられやすくなる
+	;堕ちてなければ、特殊势力の强さ设定に基づいて决める
+	IF IS_SP_COUNTRY(COUNTRY_W)
+		IF GETBIT(TALENT:(对象):特殊势力陷落系, SP_COUNTRY_TO_CONST(COUNTRY_W))
+			CAPTURE_RATE:LOCAL = 800
+		ELSE
+			SELECTCASE SP_COUNTRY_RANK:SP_COUNTRY_TO_CONST(COUNTRY_W)
+				CASE 5
+					TIMES CAPTURE_RATE:LOCAL, 1.1
+				CASE 3
+					TIMES CAPTURE_RATE:LOCAL, 0.9
+				CASE 2
+					TIMES CAPTURE_RATE:LOCAL, 0.85
+				CASE 1
+					TIMES CAPTURE_RATE:LOCAL, 0.8
+			ENDSELECT
+		ENDIF
+	ENDIF
+NEXT
+
+;胜利侧・败北侧スキル使用
+;ただしコンフィグで100％逃亡・100％捕缚にしている场合はスキップ
+SIF GROUPMATCH(CONFIG:306, 2, 3)
+	GOTO CAPTURE_SKILL_USED
+
+FOR LOCAL:0, 0, BATTLE_COMMANDER_NUM:胜利侧
+	LOCAL:1 = BATTLE_COMMANDER:胜利侧:LOCAL
+	SIF LOCAL:1 < 0 || BATTLE_SKILL_SEALED:胜利侧:(LOCAL:0) || BATTLE_SUMMONED_CHARA:胜利侧:(LOCAL:0)
+		CONTINUE
+	CALL SKILL_COMBAT_INVOKE(LOCAL:1, LOCAL, スキル_ジャンル_CAPTURE, 胜利侧, 胜利势力, 胜利部队, 败北势力, 败北部队)
+NEXT
+
+FOR LOCAL:0, 0, BATTLE_COMMANDER_NUM:败北侧
+	LOCAL:1 = BATTLE_COMMANDER:败北侧:LOCAL
+	SIF	!CAN_CAPTURE(LOCAL:1)
+		CONTINUE
+	CALL SKILL_COMBAT_INVOKE(LOCAL:1, LOCAL, スキル_ジャンル_ESCAPE, 败北侧, 败北势力, 败北部队, 胜利势力, 胜利部队)
+NEXT
+
+$CAPTURE_SKILL_USED
+
+FOR LOCAL, 0, BATTLE_COMMANDER_NUM:败北侧
+	;捕缚判定
+	LOCAL:4 = BATTLE_COMMANDER:败北侧:LOCAL
+	SIF LOCAL:4 < 0
+		CONTINUE
+	IF CAN_CAPTURE(LOCAL:4) && RAND:1000 < CAPTURE_RATE:LOCAL
+		IF IS_SP_COUNTRY(COUNTRY_W) && GETBIT(TALENT:(LOCAL:4):特殊势力陷落系, SP_COUNTRY_TO_CONST(COUNTRY_W))
+			CALL COLOR_PRINTW(@"%ANAME(LOCAL:4)%自己把自己捆了起来", カラー_警告)
+		ELSEIF COUNTRY_L == CFLAG:MASTER:所属
+			CALL COLOR_PRINTW(@"%ANAME(LOCAL:4)%被捉住了…", カラー_警告)
+		ELSEIF COUNTRY_W == CFLAG:MASTER:所属
+			CALL COLOR_PRINTW(@"捉住了%ANAME(LOCAL:4)%！", カラー_注意)
+		ELSE
+			PRINTFORML %ANAME(LOCAL:4)%好像被捉住了
+		ENDIF
+		;捕虏の扱いを决定
+		CALL TREAT_PRISONER(LOCAL:4, COUNTRY_L, COUNTRY_W)
+		;解放したなら自势力に戻ってもらう
+		IF RESULT == 1
+			CFLAG:(LOCAL:4):特殊状态 = 0
+		;处刑したなら无所属に
+		ELSEIF RESULT == 3
+			CALL CHANGE_COUNTRY(LOCAL:4, 0, 0, 1)
+		ENDIF
+	;逃走した场合
+	ELSE
+		IF COUNTRY_L == CFLAG:MASTER:所属
+			PRINTFORML %ANAME(LOCAL:4)%总算是逃了回来
+		ELSEIF COUNTRY_W == CFLAG:MASTER:所属
+			PRINTFORML 让%ANAME(LOCAL:4)%逃走了…
+		ELSE
+			PRINTFORML %ANAME(LOCAL:4)%好像逃走了
+		ENDIF
+		;とりま25%の确率で负伤
+		SIF RAND:4
+			CONTINUE
+		CALL SET_COOLTIME(LOCAL:4, RAND:3 + 1)
+		;蓬莱人は1/3の确率で怪我を无效化
+		IF HAS_TAG(LOCAL:4, 标签_蓬莱人) && !RAND:3
+			COOLTIME:(LOCAL:4):0 = 0
+			SETCOLOR カラー_素质发动
+			PRINTFORML 蓬莱人%ANAME(LOCAL:4)%的伤口、一转眼就愈合了
+			PRINTFORML 治疗时间被无效化了
+			RESETCOLOR
+			CONTINUE
+		ENDIF
+		RESETCOLOR
+		LOCAL:5 = 0
+		FOR LOCAL:1, 0, BATTLE_COMMANDER_NUM:败北侧
+			LOCAL:2 = BATTLE_COMMANDER:败北侧:(LOCAL:1)
+			SIF LOCAL:2 < 0
+				CONTINUE
+			SIF !FIND_PASSIVE_SKILL(LOCAL:2, "治疗")
+				CONTINUE
+			;治疗もちが同じ部队にいれば确率で、本人の场合は确定で、负伤を轻减する
+			IF COOLTIME:(LOCAL:4):0 > 1 && (LOCAL:2 == LOCAL:4 || RAND:100 < 15)
+				COOLTIME:(LOCAL:4):0 = MAX(COOLTIME:(LOCAL:4):0 - 2, 1)
+				SETCOLOR カラー_スキル发动
+				PRINTFORML %ANAME(LOCAL:2)%治疗、让%ANAME(LOCAL:4)%的伤势变轻了
+				PRINTFORML 痊愈需要{COOLTIME:(LOCAL:4):0}回合！
+				RESETCOLOR
+			ENDIF
+		NEXT
+	ENDIF
+NEXT
+
+
+;-------------------------------------------------
+;部队坏灭时の胜利侧武将の成长处理
+;ARG:0=胜利した势力 ARG:1=胜利した部队の番号 ARG:2=败北した势力 败北部队=败北した部队の番号
+;※ARG:1、败北部队が负のときはARG:0、ARG:2を都市番号とみなす
+;-------------------------------------------------
+@UNIT_BREAK_GROW(胜利侧, 胜利势力, 胜利部队, 败北势力, 败北部队, COUNTRY_W, COUNTRY_L)
+
+#DIM 胜利侧
+#DIM 败北侧
+#DIM 胜利势力
+#DIM 胜利部队
+#DIM 败北势力
+#DIM 败北部队
+
+;胜利侧・败北侧の势力番号
+#DIM COUNTRY_W
+#DIM COUNTRY_L
+
+VARSET GROW_ABL
+VARSET GROW_AMOUNT
+
+败北侧 = !胜利侧
+
+FOR LOCAL,0, BATTLE_COMMANDER_NUM:胜利侧
+	LOCAL:1 = BATTLE_COMMANDER:胜利侧:LOCAL
+	SIF LOCAL:1 < 0
+		CONTINUE
+	;上升能力の算出
+	SELECTCASE IFRAND("0TO99", 1, "100TO109", TALENT:(LOCAL:1):妖术知识)
+		CASE IS < 25
+			GROW_ABL:LOCAL = GETNUM(ABL, "武斗")
+		CASE IS < 50
+			GROW_ABL:LOCAL = GETNUM(ABL, "防卫")
+		CASE IS < 70
+			GROW_ABL:LOCAL = GETNUM(ABL, "知略")
+		CASE IS < 80
+			GROW_ABL:LOCAL = GETNUM(ABL, "政治")
+		CASE IS < 90
+			GROW_ABL:LOCAL = GETNUM(ABL, "歌唱")
+		CASE IS < 100
+			GROW_ABL:LOCAL = GETNUM(ABL, "料理")
+		CASEELSE
+			GROW_ABL:LOCAL = GETNUM(ABL, "妖术")
+	ENDSELECT
+
+	;改走框架的基准需求读口(@NEED_EXP_BASE),数值一字不变。
+	;  战功刻意按【基准需求】× k% 给量(不吃成长型/系数减免),所以这里不是 @EXP_NEED。
+	LOCAL:2 = NEED_EXP_BASE(ABL:(LOCAL:1):(GROW_ABL:LOCAL))
+	SELECTCASE ABL:(LOCAL:1):(GROW_ABL:LOCAL)
+		CASE IS >= ランク阈值:ランク_ＳＬＧ:ランク_A
+			GROW_AMOUNT:LOCAL = 0
+		CASE IS >= ランク阈值:ランク_ＳＬＧ:ランク_B
+			GROW_AMOUNT:LOCAL = RAND(0, LOCAL:2 / 2)
+		CASE IS >= ランク阈值:ランク_ＳＬＧ:ランク_C
+			GROW_AMOUNT:LOCAL = RAND(0, LOCAL:2)
+		CASE IS >= ランク阈值:ランク_ＳＬＧ:ランク_F
+			GROW_AMOUNT:LOCAL = RAND(0, LOCAL:2 * 2)
+		CASEELSE
+			GROW_AMOUNT:LOCAL = RAND(LOCAL:2, LOCAL:2 * 3)
+	ENDSELECT
+	;妖术の场合は必要经验值が三能力の20倍なので、とりま20倍で
+	SIF GROW_ABL:LOCAL == GETNUM(ABL, "妖术")
+		GROW_AMOUNT:LOCAL *= 20
+
+	SIF FIND_PASSIVE_SKILL(LOCAL:1, "实干家")
+		GROW_AMOUNT:LOCAL += RAND(0, LOCAL:2)
+	IF TALENT:(LOCAL:1):学习快
+		SELECTCASE RAND:100
+			CASE IS < 20
+				GROW_AMOUNT:LOCAL += RAND(0, LOCAL:2 / 2)
+			CASE IS < 30
+				GROW_AMOUNT:LOCAL += RAND(LOCAL:2 / 2 , LOCAL:2)
+		ENDSELECT
+	ENDIF
+NEXT
+
+FOR LOCAL, 0, BATTLE_COMMANDER_NUM:胜利侧
+	SIF GROW_AMOUNT:LOCAL <= 0
+		CONTINUE
+	SIF BATTLE_COMMANDER:胜利侧:LOCAL < 0
+		CONTINUE
+		;基准需求表本身已 ×10,所以这里是"必要经验值の1000倍"。
+		;  /100 保持不动 —— 表 ×10 与入口不再 ×10 正好抵消,实得点数与改动前逐点相同。
+		GROW_AMOUNT:LOCAL /= 100
+	CALL PRINT_ADD_EXP(BATTLE_COMMANDER:胜利侧:LOCAL, EXPNAME:(GET_EXP(GROW_ABL:LOCAL)), GROW_AMOUNT:LOCAL)
+	SIF GROW_AMOUNT:LOCAL > 0
+		CLEARLINE 1
+	CALL TRAIN_AUTO_ABLUP(BATTLE_COMMANDER:胜利侧:LOCAL)
+NEXT
+
+;-------------------------------------------------
+;都市ARG:0の防卫倍率を计算
+;-------------------------------------------------
+@CITY_GUARD_RATE(ARG:0)
+#FUNCTION
+#DIM 追加倍率
+追加倍率 = 100
+;统一加成:防卫倍率点(科技防御lv2/lv6 各+7)
+追加倍率 += GET_BONUS_TOTAL((CITY_OWNER:(ARG:0)), 效果_城市防卫倍率)
+追加倍率 += SLG_BUILDING_ADD_CITY_DEFEND_RATE(ARG:0)
+
+;(从属国パッチ)继续方针：防卫布告を采用中は防卫倍率を+0.05
+SIF CONTINUOUS_FOCUS:(CITY_OWNER:(ARG:0)) == 2
+	追加倍率 += 5
+
+;(触手势力扩张パッチ)都市が触手势力であるとき共感レベルにより防卫倍率上升
+IF CITY_OWNER:(ARG:0) == GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手) || (CITY_OWNER:(ARG:0) == CHANGE_Government_TENTACLE:0 && CHANGE_Government_TENTACLE:1 == 2 && IS_COUNTRY(CHANGE_Government_TENTACLE:0))
+	SIF TENTACLE_SYMPATHY_LV >= 4
+		追加倍率 += 20
+	SIF TENTACLE_SYMPATHY_LV >= 5
+		追加倍率 += 20
+ENDIF
+
+LOCAL:0 = CITY_GUARD:(ARG:0) * (CITY_ECONOMY:(ARG:0) / 50 + 10000) * 追加倍率 / 10000
+
+SIF IS_COUNTRY(CITY_OWNER:(ARG:0)) && COUNTRY_POLICY:(CITY_OWNER:(ARG:0)) == 政策_防卫
+	TIMES LOCAL:0, 1.2
+
+RETURNF LOCAL:0 / 100
+
+;-------------------------------------------------
+;战败收拢残兵
+;己方部队覆灭时,按双方兵力对比回收一部分残兵回国库。
+;兵力比 = 敌兵 * 100 / 我兵:100=均势(全回收),150=半,200以上=全歼。
+;势力加成:键43(百分比,10000=100%)。
+;ARG:0=势力 ARG:1=己方原兵力 ARG:2=敌方兵力
+;-------------------------------------------------
+@收拢残兵(ARG:0, ARG:1, ARG:2)
+#DIM 兵力比
+#DIM 回收率
+#DIM 回收兵
+SIF ARG:1 <= 0
+	RETURN
+兵力比 = ARG:2 * 100 / ARG:1
+回收率 = RAND(0, 30) * MIN(MAX(200 - 兵力比, 0), 100) / 100
+回收率 = 回收率 * (10000 + GET_BONUS_TOTAL(ARG:0, 效果_残兵回收)) / 10000
+回收兵 = MIN(ARG:1 * 回收率 / 100, ARG:1)
+SIF 回收兵 <= 0
+	RETURN
+COUNTRY_SOLDIER:(ARG:0) += 回收兵
+PRINTFORML %SNAME(GET_COUNTRY_BOSS(ARG:0))%军收拢了{回收兵}残兵
+RETURN

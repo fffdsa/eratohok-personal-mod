@@ -1,0 +1,156 @@
+﻿@KOJO_DAILY_K12_FALL_ON_THE_STREET_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K12_FALL_ON_THE_STREET_RATE(对象)
+#DIM 对象
+RETURN 50
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K12_FALL_ON_THE_STREET_DECISION(对象)
+#DIM 对象
+
+SIF CFLAG:对象:特殊状态 != 特殊状态_放浪
+	RETURN 0
+
+SIF KDVAR:对象:レティ_行き倒れ
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 0, -1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K12_FALL_ON_THE_STREET_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K12_FALL_ON_THE_STREET(对象)
+#DIM 对象
+
+PRINTFORML 炎炎夏日、发现一位女性倒在了路边
+;TranslatedMark うだるような暑い日、道ばたに女性が倒れているのを见つけた
+;SHOW_IMAGE ai_k12_e1_1
+CALL SHOW_IMAGE("ai_k12_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 难道是中暑了么……
+;TranslatedMark 暑さにやられてしまったのだろうか……
+PRINTFORML
+CALL ASK_YN("救助", "置之不理")
+;TranslatedMark "助ける", "放っておく"
+
+IF RESULT == 1
+	PRINTFORML 不去管她
+	;TranslatedMark 放っておいた
+	KDVAR:对象:レティ_行き倒れ = 1
+	RETURN 1
+ENDIF
+
+PRINTFORML 不能置之不理
+;TranslatedMark 放ってはおけない
+PRINTFORML 决定在据点照顾她
+;TranslatedMark 据点で介抱することにした
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+;(画像パッチ)
+;SHOW_IMAGE ai_k12_e1_2
+CALL SHOW_IMAGE("ai_k12_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 1, 1)
+PRINTFORML 「不好意思、让你看到了丢人的地方」
+;TranslatedMark 「耻ずかしいところを见せちゃったわね」
+PRINTFORML 「但是很谢谢你、救助了我」
+;TranslatedMark 「でもありがとう、助かったわ」
+PRINTFORML 女性自称是%NAME_FORMAL(对象)%
+;TranslatedMark 女は%NAME_FORMAL(对象)%と名乘った
+PRINTFORMW 平时应该像是冬眠一样「夏眠」、偶然出去走走的时候被热气袭击了
+;TranslatedMark 普段なら冬眠ならぬ「夏眠」しているところを、たまたま出步いたら暑さにやられてしまったそうだ
+PRINTFORMW 「虽然平时一直很冷静、但是这事真是太丢人了」
+;TranslatedMark 「いつもは平气なんだけどね、耻ずかしい限りだわ」
+PRINTFORMW 「对了、能让我做点什么好感谢你么？」
+;TranslatedMark 「そうだ、せっかくだから何かお礼をさせてくれないかしら？」
+PRINTFORML
+CALL ASK_MULTI("成为同伴", "给我钱", "和我来一发！", "不用了")
+;TranslatedMark "仲间になって", "金をくれ", "ヤらせて！", "别にいらない"
+
+SELECTCASE RESULT
+	CASE 0
+		;(画像パッチ)
+		CALL 画像表示(对象, 1, 2)
+		PRINTFORML 「同伴？　嗯、好啊、交给我吧」
+		;TranslatedMark 「仲间に？　ええ、いいわ、まかせてちょうだい」
+		PRINTFORMW 「我可是能以一敌百的」
+		;TranslatedMark 「私がいれば百人力よ」
+		CALL COLOR_PRINTW(@"%ANAME(对象)%成为了同伴", カラー_注意)
+		;TranslatedMark %ANAME(对象)%が仲间になった
+		CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属)
+	CASE 1
+		;(画像パッチ)
+		CALL 画像表示(对象, 1, 2)
+		PRINTFORML 「嗯、好的」
+		;TranslatedMark 「ええ、いいわよ」
+		PRINTFORMW 「虽说如此、因为我也没有那么多财产……只有这些的话能原谅我么？」
+		;TranslatedMark 「といっても、私もそんなに持ち合わせがないから……これくらいで勘弁してくれる？」
+		CALL ICPRINT("得到了<10000>金", "W", カラー_注意)
+		;TranslatedMark 金<10000>をもらった
+		;MONEY += 10000
+		CALL ADD_MONEY((10000))
+	CASE 2
+		PRINTFORML 「诶、诶诶？」
+		;TranslatedMark 「え、ええっ？」
+		PRINTFORMW 「我没有听错吧、能再说一遍么？」
+		;TranslatedMark 「闻き间违いかしら、もう一度言ってもらえる？」
+		PRINTFORML 再次说道、请和我来一发
+		;TranslatedMark させてほしいと、再び缲り返す
+		PRINTFORMW 听到%ANAME(MASTER)%的话、%ANAME(对象)%满脸通红
+		;TranslatedMark %ANAME(MASTER)%の物言いに、%ANAME(对象)%は颜を赤らめた
+		PRINTFORMW 「嗯、那个……我也、并不是没有经验」
+		;TranslatedMark 「まぁ、その……私も、经验がないわけじゃないけど」
+		PRINTFORMW 「但是、请手下留情」
+		;TranslatedMark 「でもその、お手柔らかにね？」
+		;(画像パッチ)
+		CALL 画像表示(对象, 2, 1)
+		PRINTFORML %ANAME(对象)%把手伸向了衣服、脱了下来
+		;TranslatedMark %ANAME(对象)%の衣服に手を挂け、脱がせていく
+		PRINTFORMW 露出了有着%STR_BODY("胸：爱抚", 对象)%和%STR_BODY("尻：感触",　对象)%的充满魅力的肉体
+		;TranslatedMark %STR_BODY("胸：爱抚", 对象)%に%STR_BODY("尻：感触",　对象)%にと、魅力ある肉づきだ
+		PRINTFORMW 温柔的把身体有些僵硬的%ANAME(对象)%推倒在了床上……
+		;TranslatedMark 身体をこわばらせる%ANAME(对象)%を、优しくベッドに押し倒した……
+		IF HAS_PENIS(MASTER)
+			CALL FUCK(MASTER, "欲望, 性技, 奉仕, 性交, Ｃ, Ｖ插入, 接吻", "童贞丧失, 接吻丧失", 0, @"%ANAME(对象)%的嘴唇", "", @"%ANAME(对象)%的膣穴", "和奸")
+			CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_ID(MASTER), @"%ANAME(MASTER)%的嘴唇", ANAME(MASTER), "", "和奸")
+		ELSE
+			CALL FUCK(MASTER, "欲望, 性技, 奉仕, 性交, Ｃ, Ｂ, Ｍ, 百合, 接吻", "接吻丧失", 0, @"%ANAME(对象)%的嘴唇", "", "", "和奸")
+			CALL FUCK(对象,   "欲望, 性技, 奉仕, 性交, Ｃ, Ｂ, Ｍ, 百合, 接吻", "接吻丧失", 0, @"%ANAME(MASTER)%的嘴唇", "", "", "和奸")
+		ENDIF
+	CASE 3
+		;(画像パッチ)
+		CALL 画像表示(对象, 1, 1)
+		PRINTFORML 「啊、是么？　真是抱歉」
+		;TranslatedMark 「あら、そう？　残念ね」
+		PRINTFORMW 「那么至少、请让我说声谢谢」
+		;TranslatedMark 「じゃあせめて、お礼を言わせて」
+		PRINTFORMW 「非常感谢您的帮助、再见」
+		;TranslatedMark 「助けてくれてありがとう、それじゃあね」
+		CFLAG:对象:好感度 += 300
+ENDSELECT
+
+CFLAG:对象:面识 = 1
+KDVAR:对象:レティ_行き倒れ = 1
+
+RETURN 1

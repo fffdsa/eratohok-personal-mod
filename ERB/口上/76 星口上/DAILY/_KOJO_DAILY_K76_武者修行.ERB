@@ -1,0 +1,114 @@
+﻿@KOJO_DAILY_K76_KNIGHT_ERRANT_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_被捕获
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K76_KNIGHT_ERRANT_RATE(对象)
+#DIM 对象
+RETURN 75
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K76_KNIGHT_ERRANT_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:星_武者修行 != 0
+	RETURN 0
+
+;(从属国パッチ)边境伯であるときもダメ
+SIF GET_COUNTRY_BOSS(CFLAG:对象:所属) == 对象 || 边境伯である:对象:0
+	RETURN 0
+
+SIF ABL:MASTER:武斗 <= ABL:对象:武斗
+	RETURN 0
+
+SIF GET_EMPTY_SKILL_SLOT(对象, スキル_ジャンル_PERSONAL) == -1
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K76_KNIGHT_ERRANT_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K76_KNIGHT_ERRANT(对象)
+#DIM 对象
+
+PRINTFORMW 「%ANAME(MASTER)%、可以打扰一下吗」
+;TranslatedMark 「%ANAME(MASTER)%、少しよろしいですか」
+PRINTFORMW 正在工作的时候、%ANAME(对象)%来拜访了
+;TranslatedMark 仕事をしていると、%ANAME(对象)%が访ねてきた
+PRINTFORMW 不知为什么一脸认真的表情……
+;TranslatedMark なにやら真剣な表情だが……
+;SHOW_IMAGE ai_k76_e1_1
+CALL SHOW_IMAGE("ai_k76_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「我进行了、各式各样的思考。在这个充满混乱的幻想乡之中、到底应该怎么活下去才是正道」
+;TranslatedMark 「私なりに色々、考えました。幻想乡を覆うこの混迷のなか、どう生きていけばよいか」
+PRINTFORMW 「果然、力量是不可或缺的。更何况我是被称为军神的毘沙门天的、弟子。不能只有半桶水的实力」
+;TranslatedMark 「そのためにはやはり、力が必要です。まして私は军神とも称される毘沙门天の、弟子。半端な实力であることは许されないんです」
+PRINTFORMW 「但是、现在的我……实在难以、说得上强」
+;TranslatedMark 「ですが、今の私は……强いとは、言いがたい」
+;实际のところ、5ボスの中では初期能力はだいぶ优秀だけどね
+PRINTFORMW 「举例来说、%ANAME(MASTER)%。如果我跟你比试的话,会输的大概是我吧。我真是不中用」
+;TranslatedMark 「たとえば、%ANAME(MASTER)%。贵方と手合わせすれば、私が负けてしまうでしょう。不甲斐ないことですが」
+PRINTFORMW 「所以……我打算去一场修行之旅」
+;TranslatedMark 「それで……修行の旅に出ようと思っています」
+PRINTFORMW 「如何、%ANAME(MASTER)%。你可以同意我去吗？」
+;TranslatedMark 「どうでしょうか、%ANAME(MASTER)%。认めてくれませんか？」
+PRINTFORMW 修行……在这期间、如果能够找到人代替%ANAME(对象)%的位置是可以、找不到的话会导致大问题
+;TranslatedMark 修行……その间、%ANAME(对象)%のいない穴を埋められる人材がいればいいが、そうでないなら致命的だ
+PRINTFORMW 就算如此、这是性格认真的%PRONOUN(对象)%。去的话一定、会有什么收获回来的吧
+;TranslatedMark とはいえ、真面目な%PRONOUN(对象)%のことだ。行けば必ず、何かを掴んで归ってくることだろう
+PRINTFORMW 那么、要怎么办呢……
+;TranslatedMark さて、どうするか……
+PRINTFORML
+CALL ASK_YN("让她去", "不让她去")
+;TranslatedMark "行かせる", "行かせない"
+
+IF RESULT == 1
+	PRINTFORMW 「这样……啊。也对、我不应该这样自己一个任性的」
+	;TranslatedMark 「そう……ですか。そうですね、私ひとりわがままを言うわけにはいきませんよね」
+	PRINTFORMW 「我知道了。我放弃吧。请忘掉我刚才说的话」
+	;TranslatedMark 「分かりました。谛めます。今の话は忘れてください」
+	PRINTFORMW %ANAME(对象)%离开了……
+	;TranslatedMark %ANAME(对象)%は立ち去っていった……
+	KDVAR:对象:星_武者修行 = -1
+	RETURN 1
+ENDIF
+
+PRINTFORMW 如果只是离开一段时间的话、再怎么说都总会有办法吧
+;TranslatedMark 少しの间なら、いなくてもなんとかなるだろう
+PRINTFORMW 去吧、一边这样说着一边拍%PRONOUN(对象)%的膊头
+;TranslatedMark 行ってこいと、肩を押してやった
+PRINTFORMW 「……非常感谢你。我一定、会变得更强再回来的」
+;TranslatedMark 「……ありがとうございます。必ず、强くなって归ってきます」
+PRINTFORMW 「请好好保重、再见」
+;TranslatedMark 「どうかそれまで、お达者で」
+PRINTFORMW 翌日、%ANAME(对象)%整理好行李、出发了……
+;TranslatedMark 翌日、%ANAME(对象)%は荷物をまとめ、旅立った……
+KDVAR:对象:星_武者修行 = 1
+KDVAR:对象:星_武者修行残りターン = 5
+CALL CHANGE_COUNTRY(对象, 0)
+CALL CLEAR_CREAMPIE_HISTORY(对象) 
+CFLAG:对象:特殊状态 = 0
+
+RETURN 1

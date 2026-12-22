@@ -1,0 +1,103 @@
+﻿@KOJO_DAILY_K100_BANDIT_GANGBANG_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K100_BANDIT_GANGBANG_RATE(对象)
+#DIM 对象
+RETURN 300
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K100_BANDIT_GANGBANG_DECISION(对象)
+#DIM 对象
+#DIM 土匪
+土匪 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_野盗)
+
+SIF 土匪 == -1 || CFLAG:对象:捕虏先 != 土匪 || CFLAG:对象:所属 == 土匪
+	RETURN 0
+
+SIF KDVAR:对象:堇子_野盗
+	RETURN 0
+
+SIF GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_野盗)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K100_BANDIT_GANGBANG_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K100_BANDIT_GANGBANG(对象)
+#DIM 对象
+#DIM 土匪
+土匪 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_野盗)
+
+;SHOW_IMAGE ai_k100_e1_1
+CALL SHOW_IMAGE("ai_k100_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「啊ー、哈♥　啊、啊啊♥　嘿咿、啊哈啊♥」
+PRINTFORML 一丝不挂的%ANAME(对象)%、被土匪包围在中间轮奸着
+PRINTFORMW 已经被侵犯了无数回了吧、身体的里里外外都染满了白浊
+PRINTFORML 虽然是让人不忍直视的惨状、但是%ANAME(对象)%却不停傻笑着
+PRINTFORML 眼神空虚、而且看上去精神也不正常
+PRINTFORML 至于到底被做了什么、周围散乱的针筒显示出答案……。
+PRINTFORMW 「啊哈♥　啊啊、哈啊♥　啊♥」
+PRINTFORML %ANAME(对象)%是个很聪明的少女。以前从没尝试过这种东西
+PRINTFORML 只是、每当电视和学校提及时、要说完全没有引起兴趣的话、这是骗人的
+PRINTFORMW 但有着犯罪风险、而且还会影响生活、只能拒绝了
+PRINTFORMW ……在对于%PRONOUN(对象)%来说只是个梦的幻想乡的话、基本可以无视这一切
+PRINTFORMW 「哈啊♥　嗯嗯、啊♥　哈咿、欸嘿嘿♥」
+PRINTFORML 一边发出淫荡的声音、%ANAME(对象)%自己主动跨坐在肉棒上、用自己的肉穴服侍
+PRINTFORMW 吸啜地过来的肉棒、用双手引导著射精
+PRINTFORML 初次接触药物的体验、对%ANAME(对象)%来说仍然记忆犹新
+PRINTFORML 只是小小的分量就已经足以让%ANAME(对象)%坏掉、变成淫乱的母狗
+PRINTFORML 送了那么美妙的东西给自己的话、就与他们做爱作为回礼吧
+PRINTFORMW 如此认真地这样想着的%ANAME(对象)%、已经陷入了药的魔力之中
+PRINTFORMW 所以%PRONOUN(对象)%、就如自己所期望一样、接受作为土匪的性奴隶的立场
+PRINTFORMW 「嘿嘿、下面再夹紧一点、听话的话奖励给你最喜欢的那个吧」
+PRINTFORML 这样说道后、侵犯著%ANAME(对象)%的男人从下面狠狠地猛突%PRONOUN(对象)%的蜜壶
+PRINTFORML %ANAME(对象)%按照命令扭腰、取悦肉棒
+PRINTFORMW 因为%ANAME(对象)%知道这样、就能获得自己最喜欢的精液、以及药
+PRINTFORMW 「啊♥　啊啊啊啊ー♥」
+PRINTFORML 不久男人理所当然地在%ANAME(对象)%里面释放种子时、%ANAME(对象)%は幸福得说不出话来并高潮了
+PRINTFORML 像狗一样垂著的舌头被放上可疑的药丸后、%PRONOUN(对象)%开心地吞下了
+PRINTFORMW 瞬间、世界染上虹色、一切的一切都在舞动着
+PRINTFORML 其他男人将自己按倒、将肉棒插进双缝后、世界变得更辉耀
+PRINTFORMW 「啊哈、鸡鸡♥　给我更多鸡鸡♥」
+PRINTFORMW 已经坏掉了的%ANAME(对象)%、之后一整晚也继续承受着男人们的欲望……
+PRINTFORML
+CALL COLOR_PRINTL(@"%ANAME(对象)%成为了土匪的性奴隶", カラー_注意)
+TRYCALLFORM %SP_COUNTRY_NAME_ENG:特殊势力_野盗%_FALLEN_LEAVE_MARK(对象)
+PRINTFORML 
+
+FOR LOCAL, 0, 3
+	CALL FUCK_GANGBANG_SP(对象, GET_SPERM_ID("土匪"), "土匪的肉棒", "土匪", 土匪)
+NEXT
+
+KDVAR:对象:堇子_野盗 = 1
+SETBIT TALENT:对象:特殊势力陷落系, 特殊势力_野盗
+CALL CHANGE_COUNTRY(对象, 土匪, 1)
+
+RETURN 1
+

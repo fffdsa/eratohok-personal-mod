@@ -1,0 +1,305 @@
+﻿;据点フェイズにおけるショップ画面の处理
+
+;-------------------------------------------------
+;左右カラム表示开始
+;使用）CALL START_COLUMN
+;想定）コンテンツ表示时・ページ移动时
+;备考）行番号リセットとCOLUMN_LEFT_MENU_SHOW(0)の互换
+;-------------------------------------------------
+@START_COLUMN
+FIRST_COLUMN_RIGHT_LINE = LINECOUNT
+CALL COLUMN_LEFT_MENU_SHOW(0)
+
+;-------------------------------------------------
+;ショップ画面の表示处理(据点フェイズ)
+;-------------------------------------------------
+@SHOW_SHOP_LIFE
+
+VARSET LOCAL, 0
+
+;コマンドの选择可否判定
+CALL CHECK_CHECKCHARA_SAVE
+
+;キャラクタ表示顺のリストを作成
+CALL CREATE_SELECTOR_SORT_LIST
+
+;全员の调教参加フラグをクリア
+CVARSET CFLAG, 6, 0
+
+TRYCCALLFORM SHOP_LIFE_EVENTBUY_COLUMN_RIGHT_OFF_CHECK{FLAG:据点フェイズ选择コマンド}
+	;右カラムオフなら最新の右カラムに表示のあるメニュー番号でFLAG:据点フェイズ选择コマンドをリセット
+	FLAG:据点フェイズ选择コマンド = COLUMN_RIGHT_MENU_SAVE_NUM
+CATCH
+ENDCATCH
+
+;メニュー番号范围外なら、メニューの选择状态をリセット
+IF FLAG:据点フェイズ选择コマンド < 1 || FLAG:据点フェイズ选择コマンド > 99
+	FLAG:据点フェイズ选择コマンド = DEFAULT_MENU_NUM
+ENDIF
+
+;メニュー番号范围内だが实行不能なら、メニューの选择状态をリセット
+IF FLAG:据点フェイズ选择コマンド >= 1 || FLAG:据点フェイズ选择コマンド <= 99 && !SHOP_AVAIL:(FLAG:据点フェイズ选择コマンド)
+	FLAG:据点フェイズ选择コマンド = DEFAULT_MENU_NUM
+ENDIF
+
+;システム设定ならリセット
+IF FLAG:据点フェイズ选择コマンド > COLUMN_LEFT_MENU_END_VALUE
+	FLAG:据点フェイズ选择コマンド = DEFAULT_MENU_NUM
+ENDIF
+
+;デフォルトメニューにリセットしてもメニュー实行不能なら、メニューの选择状态を解除
+IF FLAG:据点フェイズ选择コマンド == DEFAULT_MENU_NUM && !SHOP_AVAIL:(FLAG:据点フェイズ选择コマンド)
+	FLAG:据点フェイズ选择コマンド = 0
+ENDIF
+
+;それぞれの行番号に割り当てるカテゴリ番号とメニュー番号を保存する配列のリセット
+CALL COLUMN_LEFT_MENULINE_SAVE
+
+;据点フェーズの右カラム行数を原版初期值に戻す（战略フェーズのマップ表示时に
+;LINES_SHOP_DRAW が地图+都市栏の行数に书き换わるため、据点のリスト补行・
+;ページボタン位置（LINES_SHOP_DRAW-3/-2）に影响が残らないよう每回リセット）
+LINES_SHOP_DRAW = MENU_HEIGHT + 12
+
+;左右カラムの行番号をリセットし、ひとつめのメニュー（残行动回数表示）を表示
+CALL START_COLUMN
+
+;右カラムの表示处理呼び出し（右カラム用改行关数に付随する左メニューの表示も行う）
+TRYCCALLFORM SHOP_LIFE_EVENTBUY_SHOW{FLAG:据点フェイズ选择コマンド}
+CATCH
+	;白纸のページの场合
+	;今回のメニュー番号が右カラムオフかつ
+	;最新の右カラムに表示のあるメニュー番号も实行不可になっていた场合
+	CALL COLUMN_RIGHT_CLEAR
+ENDCATCH
+
+;-------------------------------------------------
+;ショップ画面の入力处理(据点フェイズ 0～99)
+;ARG:0に入力した值が入る
+;处理を行った场合は1を、行わなかった场合は0を返す
+;SHOP.ERBでまとめてREDRAW 0 CLEARLINEしたい场合は0
+;-------------------------------------------------
+@EVENTBUY_LIFE(ARG:0)
+;左カラムの入力处理
+IF SHOP_AVAIL:(ARG:0) && ARG:0 >= COLUMN_LEFT_MENU_START_VALUE && ARG:0 <= COLUMN_LEFT_MENU_END_VALUE
+	;メニュー移动したのでメニュー用の泛用变数をリセット
+	VARSET MENUVAR, 0
+	;入力值をメニュー番号に受け取る
+	FLAG:据点フェイズ选择コマンド = ARG:0
+	TRYCCALLFORM SHOP_LIFE_EVENTBUY_COLUMN_RIGHT_OFF_CHECK{FLAG:据点フェイズ选择コマンド}
+	CATCH
+		;右カラムオンなら、最新の右カラムとしてメニュー番号を保存する
+		COLUMN_RIGHT_MENU_SAVE_NUM = FLAG:据点フェイズ选择コマンド
+	ENDCATCH
+	;入力处理呼び出し
+	TRYCALLFORM SHOP_LIFE_EVENTBUY{ARG:0}
+	RETURN RESULT
+
+;右カラムの入力处理补助
+ELSEIF ARG:0 < COLUMN_LEFT_MENU_START_VALUE
+	TRYCALLFORM SHOP_LIFE_EVENTBUY_SUB{FLAG:据点フェイズ选择コマンド}(ARG:0)
+	RETURN RESULT
+
+;共通处理
+ELSE
+	;通用过滤设定页
+	IF ARG:0 == SHOP_FILTER_BUTTON_SET
+		CALL SHOP_FILTER_SET(FLAG:据点フェイズ选择コマンド)
+		RETURN 0
+	;前のページ
+	ELSEIF ARG:0 == SHOP_LIFE_LIST1_PAGE_BACK
+		FLAG:据点フェイズページ --
+		RETURN 0
+	;次のページ
+	ELSEIF ARG:0 == SHOP_LIFE_LIST1_PAGE_NEXT
+		FLAG:据点フェイズページ ++
+		RETURN 0
+	;前のページ
+	ELSEIF ARG:0 == SHOP_LIFE_LIST2_PAGE_BACK
+		FLAG:据点フェイズページ2 --
+		RETURN 0
+	;次のページ
+	ELSEIF ARG:0 == SHOP_LIFE_LIST2_PAGE_NEXT
+		FLAG:据点フェイズページ2 ++
+		RETURN 0
+	ELSE
+		RETURN 0
+	ENDIF
+	RETURN 1
+ENDIF
+
+;-------------------------------------------------
+;ショップ画面の入力处理(据点フェイズ 100～9999)
+;ARG:0に入力した值が入る
+;-------------------------------------------------
+@USERSHOP_LIFE(ARG:0)
+LOCAL:0 = 0
+;右カラムボタン入力值をキャラ番号に变换する处理のオフ判定があれば
+TRYCCALLFORM SHOP_LIFE_USERSHOP_COLUMN_RIGHT_CONVERT_CHARANUM_OFF_CHECK{FLAG:据点フェイズ选择コマンド}
+	;入力值をそのまま受け取って直接呼ぶ
+	TRYCALLFORM SHOP_LIFE_USERSHOP{FLAG:据点フェイズ选择コマンド}(ARG:0)
+	LOCAL:0 |= RESULT
+;なければ
+CATCH
+	;通常のキャラリストをキャラ关系の入力处理を通して呼ぶ
+	CALL USERSHOP_LIFE_CHARA1(NO_TO_CHARA(ARG:0 - SHOP_LIFE_LIST1_ADD_INPUT))
+	LOCAL:0 |= RESULT
+	CALL USERSHOP_LIFE_CHARA2(NO_TO_CHARA(ARG:0 - SHOP_LIFE_LIST2_ADD_INPUT))
+	LOCAL:0 |= RESULT
+ENDCATCH
+RETURN LOCAL:0
+
+;-------------------------------------------------
+;ショップ画面におけるキャラ关系の入力处理(その１)
+;ARG:0はキャラ番号、再描画が必要な场合は1を返す
+;-------------------------------------------------
+@USERSHOP_LIFE_CHARA1(ARG:0)
+#DIM FIRST_LINE
+
+;キャラが存在しなければ戻る
+IF ARG:0 < 0 || ARG:0 >= CHARANUM
+	RETURN 0
+ENDIF
+
+;选择可能な条件を满たしていないキャラなら戻る
+RESULT = 0
+TRYCALLFORM SHOP_LIFE_CHECKCHARA{FLAG:据点フェイズ选择コマンド}(ARG:0)
+IF RESULT != 1
+	RETURN 0
+ENDIF
+
+FIRST_LINE = LINECOUNT
+
+;リスト１入力处理呼び出し
+TRYCCALLFORM SHOP_LIFE_USERSHOP{FLAG:据点フェイズ选择コマンド}(ARG:0)
+	RETURN RESULT
+CATCH
+	RETURN 0
+ENDCATCH
+
+;-------------------------------------------------
+;ショップ画面におけるキャラ关系の入力处理(その２)
+;ARG:0はキャラ番号、再描画が必要な场合は1を返す
+;-------------------------------------------------
+@USERSHOP_LIFE_CHARA2(ARG:0)
+
+;キャラが存在しなければ戻る
+IF ARG:0 < 0 || ARG:0 >= CHARANUM
+	RETURN 0
+ENDIF
+
+;选择可能な条件を满たしていないキャラなら戻る
+RESULT = 0
+TRYCALLFORM SHOP_LIFE_CHECKCHARA_SUB{FLAG:据点フェイズ选择コマンド}(ARG:0)
+IF RESULT != 1
+	RETURN 0
+ENDIF
+
+;リスト２入力处理呼び出し
+TRYCCALLFORM SHOP_LIFE_USERSHOP_SUB{FLAG:据点フェイズ选择コマンド}(ARG:0)
+	RETURN RESULT
+CATCH
+	RETURN 0
+ENDCATCH
+
+;-------------------------------------------------
+;行动开始时の共通处理
+;-------------------------------------------------
+@START_TRAIN_COMMON
+;处理所有参与角色
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):调教参加フラグ
+		TMP_CHARA_STARS_DIRTY:(LOCAL:0) = 1
+		;保存现在的心情
+		FOR LOCAL:1, 0, 10
+			CFLAG:(LOCAL:0):(LOCAL:1 + 190) = PALAM:(LOCAL:0):(LOCAL:1 + 10)
+		NEXT
+		;建立强制友好化
+		SIF TALENT:(LOCAL:0):チョロイン
+			CFLAG:(LOCAL:0):强制友好化 = 1
+		;参加济みに
+		CFLAG:(LOCAL:0):行动济み = 1
+		IF GROUPMATCH(FLAG:调教モード, 调教_逆调教通常, 调教_逆调教特殊) && LOCAL:0 != MASTER
+			CFLAG:(LOCAL:0):调教中BASE减らない = 1
+		ELSEIF FLAG:调教モード == 调教_慰安 && CFLAG:(LOCAL:0):慰安参加者
+			CFLAG:(LOCAL:0):调教中BASE减らない = 1
+		ENDIF
+		SIF (CFLAG:LOCAL:捕虏调教の助手 || CFLAG:LOCAL:夜这いの助手) && TALENT:LOCAL:亲友
+			CFLAG:(LOCAL:0):调教中归らない = 1
+	ENDIF
+NEXT
+
+SIF GROUPMATCH(FLAG:调教モード, 调教_闺, 调教_捕虏调教) && IS_SP_COUNTRY(CFLAG:MASTER:所属)
+	TRYCALLFORM START_TRAIN_COMMON_%SP_COUNTRY_NAME_ENG:SP_COUNTRY_TO_CONST(CFLAG:MASTER:所属)%
+
+;行动で能力/技能が动くので星评价を作り直す(参加者+主人公)
+TMP_CHARA_STARS_DIRTY:MASTER = 1
+TMP_CHARA_STARS_CACHED = 0
+SHOP_TIME += 1
+BEGIN TRAIN
+
+;-------------------------------------------------
+;ARG:0番のキャラを调教对象としてセットする(对象が一人の场合のみ)
+;-------------------------------------------------
+@TRAIN_TARGET_SETTING(ARG:0)
+;ターゲットを设定
+CALL ADD_MTAR(ARG:0)
+
+;ターゲットの调教参加フラグをＯＮ
+CFLAG:(ARG:0):调教参加フラグ = 1
+TMP_CHARA_STARS_DIRTY:(ARG:0) = 1
+TMP_CHARA_STARS_CACHED = 0
+
+RETURN 1
+
+;-------------------------------------------------
+;活动可能回数の计算
+;ARG:0 = 一人追放しての计算
+;-------------------------------------------------
+@CALC_SHOP_TIME(ARG:0 = 0)
+#FUNCTION
+#DIM 行动回数
+#DIM 士官数
+#DIM NOW
+#DIM PREV
+行动回数 = 0
+;信仰--新档开始时更新一次
+IF !MIRACLE_LUST_PASS_DONE
+	FOR LOCAL,0,CHARANUM,1
+		MIRACLE_LUST_MAKELOVE_YN:LOCAL = TALENT:LOCAL:合意
+		MIRACLE_LUST_FALL_YN:LOCAL = TALENT:LOCAL:恋慕 || TALENT:LOCAL:主人 || TALENT:LOCAL:服从 || TALENT:LOCAL:亲友
+		MIRACLE_LUST_FALLDEEP_YN:LOCAL = TALENT:LOCAL:亲爱 || TALENT:LOCAL:所有者 || TALENT:LOCAL:隶属
+	NEXT
+	MIRACLE_LUST_PASS_DONE = 1
+ENDIF
+;信仰-发动玩家技能[时间管理大师]27
+SIF CFLAG:MASTER:信仰神>0 && FIND_GENERAL_SKILLF(MASTER,27)
+	行动回数 += 2
+
+SIF !CFLAG:MASTER:所属
+	RETURNF 3 + 行动回数
+
+;GET_COMMANDER_NUMは主人公も引っかけてくるので、1引いて除外
+士官数 = GET_COMMANDER_NUM(CFLAG:MASTER:所属) - GET_ANIMAL_NUM(CFLAG:MASTER:所属) - 1
+
+SIF ARG:0
+	士官数 --
+
+PREV = 2
+NOW = 3
+DO
+	NOW += PREV
+	PREV = NOW - PREV
+	行动回数 ++
+LOOP 士官数 >= NOW
+
+SIF CHECK_BUILDING_FUNCTION_SELECT(-1,CFLAG:MASTER:所属,建造物_议会大厅) > 0
+	行动回数 += RESULT:1
+SIF CHECK_BUILDING_FUNCTION_SELECT(-1,CFLAG:MASTER:所属,建造物_地方政府) > 0
+	行动回数 += 1
+;据点行动回数:科技政治lv4 +1、lv7 再+1(累计+2)
+SIF TECHNOLOGY_STATUS:(CFLAG:MASTER:所属):TECHNOLOGY_POLITICS >= 7
+	行动回数 += 1
+SIF TECHNOLOGY_STATUS:(CFLAG:MASTER:所属):TECHNOLOGY_POLITICS >= 4
+	行动回数 += 1
+RETURNF MAX(行动回数, 2)
+

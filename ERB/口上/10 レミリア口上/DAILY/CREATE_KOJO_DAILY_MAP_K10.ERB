@@ -1,0 +1,12 @@
+﻿;-------------------------------------------------
+;desc  :口上デイリーを登录する。REGISGER_KOJO_DAILYを呼び出す
+;param :对象:对象のキャラ番号
+;-------------------------------------------------
+@CREATE_KOJO_DAILY_MAP_K10(对象)
+#DIM 对象
+;入力系デイリー（给汝奨赏・告诉爱称）は廃止（死イベント）。ここに登录しないので发生しない
+;淫语は CALL_DIRTY_K10 の固定语、呼称は CALLNAME_K10 の既定分岐を使う
+CALL REGISTER_KOJO_DAILY(对象, デイリー_通常, "BAD_WEATHER", "不舒服的天气")
+CALL REGISTER_KOJO_DAILY(对象, デイリー_通常, "HOBGOBLIN_GANGBANG", "吸血鬼肉便器")
+CALL REGISTER_KOJO_DAILY(对象, デイリー_通常, "HOBGOBLIN_SLAVE", "午夜之奴隶")
+CALL REGISTER_KOJO_DAILY(对象, デイリー_通常, "INVITATION_FROM_REMILLIA", "来自蕾米莉亚的劝诱")

@@ -1,0 +1,96 @@
+﻿;-------------------------------------------------
+;「斗技场」の名称
+;-------------------------------------------------
+@SHOP_LIFE_NAME66
+RESULTS:0 '= "斗技场"
+
+;-------------------------------------------------
+;「斗技场」の选择可否
+;-------------------------------------------------
+@SHOP_LIFE_CHECK66
+SIF CFLAG:MASTER:捕虏先
+	RETURN 0
+SIF MONEY < 5000
+	RETURN 0
+SIF ARENA_DONE
+	RETURN 0
+RETURN 1
+;-------------------------------------------------
+;「斗技场」の选择可能キャラ存在判定
+;-------------------------------------------------
+@SHOP_LIFE_CHECKCHARA66(ARG:0)
+;捕虏でない、同一势力、子供でない
+RETURN CHECK91(ARG:0, 2, CFLAG:(ARG:0):所属 == CFLAG:MASTER:所属 && (ARG:0 == MASTER || CFLAG:(ARG:0):所属) && !CFLAG:(ARG:0):捕虏先 && !IS_ANIMAL(ARG:0) && CFLAG:(ARG:0):行动不能状态 != 行动不能_子供)
+
+;-------------------------------------------------
+;「斗技场」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY66
+FLAG:据点フェイズページ = 1
+FLAG:夜这い = 0
+RETURN 0
+
+;-------------------------------------------------
+;「斗技场」の右カラム表示处理
+;-------------------------------------------------
+@SHOP_LIFE_EVENTBUY_SHOW66
+CALL COLUMN_RIGHT_TITLE("出场者选择(武/防/知が影响)", "0", "1", "1", "3000", "")
+CALL COLUMN_RIGHT_PRINTL
+CALL COLUMN_RIGHT_LINE
+CALL COLUMN_RIGHT_PRINTL
+;标准的なキャラリストとページ移动
+;中栏角色行 = 46 列
+CALL COLUMN_RIGHT_CHARALIST(1, 1, 46)
+RETURN
+
+;-------------------------------------------------
+;「斗技场」の右カラムキャラリスト１のボタン（关数未指定なら选择中色なし表示）
+;-------------------------------------------------
+@SHOP_LIFE_LIST1_BUTTON66(ARG:0, ARG:1)
+;キャラ, 选择中カラー表示フラグ, ボタン番号に追加する数值, CHECKCHARAの戻り值
+CALL COLUMN_RIGHT_CHARALIST_BUTTON(ARG:0, 0, SHOP_LIFE_LIST1_ADD_INPUT, ARG:1, 0, "TOP")
+RETURN
+
+
+;-------------------------------------------------
+;「斗技场」の右カラムキャラリストボタン表示に追尾させる情报
+;　デフォルトの情报を表示しない场合はRETURN 1
+;-------------------------------------------------
+@SHOP_LIFE_BUTTON_ADD66(ARG:0)
+PRINTPLAIN
+PRINTFORM 武:
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(ARG:0):武斗)
+PRINTFORM  {ABL:(ARG:0):武斗, 3, RIGHT}
+PRINTFORM
+PRINTFORM 防:
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(ARG:0):防卫)
+PRINTFORM  {ABL:(ARG:0):防卫, 3, RIGHT}
+PRINTFORM
+PRINTFORM 知:
+CALL PRINT_ALPHABET_RANK(ランク_ＳＬＧ, ABL:(ARG:0):知略)
+PRINTFORM  {ABL:(ARG:0):知略, 3, RIGHT}
+
+RETURN 1
+;-------------------------------------------------
+;「斗技场」
+;-------------------------------------------------
+@SHOP_LIFE_USERSHOP66(对象)
+#DIM 对象
+CALL SHOP_LIFE_ARENA(对象)
+IF RESULT
+	IF CHECK_BUILDING_FUNCTION_SELECT(-1,CFLAG:MASTER:所属,建造物_赞助竞技场) > 0
+		IF BUILDING_ARENA_SEX == 1
+			CFLAG:对象:行动济み = 0
+			BUILDING_TEXT = BUILDING_TEXT_赞助竞技场_1(CFLAG:MASTER:所属)
+		ELSE
+			BUILDING_TEXT = BUILDING_TEXT_赞助竞技场_2(CFLAG:MASTER:所属)
+			ARENA_DONE = 1
+		ENDIF
+	ELSE
+		ARENA_DONE = 1
+    ENDIF
+
+	SHOP_TIME ++
+	BEGIN TURNEND
+ENDIF
+

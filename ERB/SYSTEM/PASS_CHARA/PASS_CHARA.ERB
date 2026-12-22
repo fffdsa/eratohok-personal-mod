@@ -1,0 +1,1398 @@
+﻿;------------------------------
+;继承用角色选择部分
+;------------------------------
+@PASS_CHARA_CHARASELECT()
+#DIM FIRST_LINE
+#DIM 对象
+#DIM 表示位置
+#DIM 表示ページ
+#DIM 总ページ数
+#DIM キャラ数
+#DIM キャラカウンタ
+#DIM 表示开始位置
+#DIM 表示终了位置
+
+VARSET キャラ数
+FOR LOCAL, 0, CHARANUM
+	SIF IS_TOHO_CHARA(LOCAL) && LOCAL != NAME_TO_CHARA("あなた")
+		キャラ数 ++
+NEXT
+总ページ数 = (キャラ数 - 1) / 60 + 1
+表示ページ = 1
+
+
+FIRST_LINE = LINECOUNT
+
+$SHOW_LOOP
+
+VARSET 表示位置
+VARSET キャラカウンタ
+表示开始位置 = (表示ページ - 1) * 60
+表示终了位置 = 表示ページ * 60
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 把角色的能力引继到下一周目
+PRINTFORML 请选择要进行设定的角色
+PRINTBUTTON "[统一设定]", 3
+PRINTBUTTON "[统一解除]", 4
+PRINTL
+CALL SINGLE_DRAWLINE
+
+
+FOR LOCAL:0, 0, CHARANUM
+	SIF !IS_TOHO_CHARA(LOCAL) || LOCAL == NAME_TO_CHARA("あなた")
+		CONTINUE
+	IF 表示开始位置 <= キャラカウンタ && キャラカウンタ < 表示终了位置
+		IF 表示位置 % 3!= 0
+			PRINT
+		ELSEIF 表示位置 > 0
+			PRINTL
+		ENDIF
+		SIF 引き继ぎ设定济み:LOCAL:0
+			SETCOLOR 0x00FFFF
+		PRINTFORM [{LOCAL + 99, 3, LEFT}]%ANAME(LOCAL), MAX_CHARANAME_LENGTH, LEFT%
+		RESETCOLOR
+		表示位置 ++
+	ENDIF
+	キャラカウンタ ++
+NEXT
+
+PRINTL
+CALL SINGLE_DRAWLINE
+
+IF 总ページ数 >= 2
+	IF 表示ページ > 1
+		PRINT [  1] 察看前一页
+	ELSE
+		PRINT
+	ENDIF
+	IF 表示ページ < 总ページ数
+		PRINT [  2] 察看后一页
+	ENDIF
+	PRINTL
+	CALL SINGLE_DRAWLINE
+ENDIF
+
+PRINTL [  0] 这样就好
+
+REDRAW 0
+
+
+$INPUT_LOOP
+INPUT
+IF RESULT == 1 && 表示ページ > 1
+	表示ページ --
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 2 && 表示ページ < 总ページ数
+	表示ページ ++
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 3
+	CALL PASS_CHARA_UI(-1)
+	RESTART
+ELSEIF RESULT == 4
+	CALL CLEAR_ALL_PASS_SETTINGS
+	RESTART
+ELSEIF RESULT == 0
+	RETURN
+ENDIF
+
+对象 = RESULT - 99
+IF 对象 > CHARANUM || 对象 < 0 || !IS_TOHO_CHARA(对象) || 对象 == NAME_TO_CHARA("あなた")
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+CALL PASS_CHARA_UI(对象)
+RESTART
+
+
+;-------------------------------------------
+;キャラごと（ないし全员）の引き继ぎ项目を设定する
+;-------------------------------------------
+@PASS_CHARA_UI(对象)
+#DIM 对象
+#DIM FIRST_LINE
+#DIM 素质ページ
+#DIM 经验ページ
+
+LOADGLOBAL
+
+CALL PASS_CHARA_COPY_ORIGINAL_TO_TMP(对象)
+
+FIRST_LINE = LINECOUNT
+
+$SHOW_LOOP
+
+REDRAW 1
+PRINTFORML 请选择要引继的要素
+CALL SINGLE_DRAWLINE
+PRINTL □性别□
+CALL PRINT_TOGGLE_BUTTON("[性别]", 0, 性别引き继ぎ_TMP)
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTL □体力□
+FOR LOCAL, 0, 5
+	SIF BASENAME:LOCAL != ""
+		CALL PRINT_TOGGLE_BUTTON(@"%"[" + BASENAME:LOCAL + "]", 16, LEFT%", 100 + LOCAL, BASE引き继ぎ_TMP:LOCAL)
+NEXT
+TRYCCALL SHOP_LIFE_MIRACLE ;检测插件
+	PRINTL
+	CALL SINGLE_DRAWLINE
+	PRINTL □信仰神□
+	CALL PRINT_TOGGLE_BUTTON(@"%"[信仰神]", 16, LEFT%",  GETNUM(CFLAG, "信仰神"), CFLAG引き继ぎ_TMP:GETNUM(CFLAG, "信仰神"))
+CATCH
+ENDCATCH
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTL □好感度□
+CALL PRINT_TOGGLE_BUTTON(@"%"[好感度]", 16, LEFT%", 200 + GETNUM(CFLAG, "好感度"), CFLAG引き继ぎ_TMP:GETNUM(CFLAG, "好感度"))
+CALL PRINT_TOGGLE_BUTTON(@"%"[从属度]", 16, LEFT%", 200 + GETNUM(CFLAG, "从属度"), CFLAG引き继ぎ_TMP:GETNUM(CFLAG, "从属度"))
+CALL PRINT_TOGGLE_BUTTON(@"%"[依存度]", 16, LEFT%", 200 + GETNUM(CFLAG, "依存度"), CFLAG引き继ぎ_TMP:GETNUM(CFLAG, "依存度"))
+CALL PRINT_TOGGLE_BUTTON(@"%"[支配度]", 16, LEFT%", 200 + GETNUM(CFLAG, "支配度"), CFLAG引き继ぎ_TMP:GETNUM(CFLAG, "支配度"))
+
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTL □能力□
+PRINTBUTTON @"%"[统一关闭]", 16, LEFT%", 2000
+PRINTBUTTON @"%"[统一开启]", 16, LEFT%", 2001
+PRINTL
+FOR LOCAL, 0, VARSIZE("ABL")
+	SIF ABLNAME:LOCAL != ""
+		CALL PRINT_TOGGLE_BUTTON(@"%"[" + ABLNAME:LOCAL +"]", 16, LEFT%", 300 + LOCAL, ABL引き继ぎ_TMP:LOCAL)
+NEXT
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTL □素质□
+PRINTBUTTON @"%"[统一关闭]", 16, LEFT%", 2100
+PRINTBUTTON @"%"[统一开启]", 16, LEFT%", 2101
+PRINTL
+FOR LOCAL, 0, 300
+	SIF TALENTNAME:LOCAL != "" && PASS_CHARA_CHECK_SHOW_TALENT(LOCAL)
+		CALL PRINT_TOGGLE_BUTTON(@"%"[" + TALENTNAME:LOCAL + "]", 16, LEFT%", 500 + LOCAL, TALENT引き继ぎ_TMP:LOCAL)
+NEXT
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTL □经验□
+PRINTBUTTON @"%"[统一关闭]", 16, LEFT%", 2200
+PRINTBUTTON @"%"[统一开启]", 16, LEFT%", 2201
+PRINTL
+FOR LOCAL, 40, 70
+	SIF EXPNAME:LOCAL != ""
+		CALL PRINT_TOGGLE_BUTTON(@"%"[" + EXPNAME:LOCAL + "]", 16, LEFT%", 800 + LOCAL, EXP引き继ぎ_TMP:LOCAL)
+NEXT
+FOR LOCAL, 90, 94
+	SIF EXPNAME:LOCAL != ""
+		CALL PRINT_TOGGLE_BUTTON(@"%"[" + EXPNAME:LOCAL + "]", 16, LEFT%", 800 + LOCAL, EXP引き继ぎ_TMP:LOCAL)
+NEXT
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTL □其他□
+CALL PRINT_TOGGLE_BUTTON(@"%"[陷落素质]", 16, LEFT%", 1000, 陷落素质引き继ぎ_TMP)
+CALL PRINT_TOGGLE_BUTTON(@"%"[淫乱素质]", 16, LEFT%", 1001, 淫乱素质引き继ぎ_TMP)
+CALL PRINT_TOGGLE_BUTTON(@"%"[特殊势力陷落]", 16, LEFT%", 1003, 特殊势力陷落引き继ぎ_TMP)
+PRINTL
+CALL PRINT_TOGGLE_BUTTON(@"%"[紧致度]", 16, LEFT%", 1010, 缔まり引き继ぎ_TMP)
+CALL PRINT_TOGGLE_BUTTON(@"%"[阴毛]", 16, LEFT%", 1011, 阴毛引き继ぎ_TMP)
+CALL PRINT_TOGGLE_BUTTON(@"%"[腋毛]", 16, LEFT%", 1014, 腋毛引き继ぎ_TMP)
+CALL PRINT_TOGGLE_BUTTON(@"%"[穿环]", 16, LEFT%", 1012, ピアス引き继ぎ_TMP)
+CALL PRINT_TOGGLE_BUTTON(@"%"[文身]", 16, LEFT%", 1013, タトゥー引き继ぎ_TMP)
+PRINTL
+CALL PRINT_TOGGLE_BUTTON(@"%"[接吻初体验]", 16, LEFT%", 1020, キス引き继ぎ_TMP)
+CALL PRINT_TOGGLE_BUTTON(@"%"[处女丧失]", 16, LEFT%", 1021, 处女引き继ぎ_TMP)
+CALL PRINT_TOGGLE_BUTTON(@"%"[Ａ处女丧失]", 16, LEFT%", 1022, アナル处女引き继ぎ_TMP)
+CALL PRINT_TOGGLE_BUTTON(@"%"[童贞丧失]", 16, LEFT%", 1023, 童贞引き继ぎ_TMP)
+PRINTL
+CALL PRINT_TOGGLE_BUTTON(@"%"[性的嗜好]", 16, LEFT%", 1032, 性的嗜好引き继ぎ_TMP)
+CALL PRINT_TOGGLE_BUTTON(@"%"[妊娠记录]", 16, LEFT%", 1033, 妊娠记录引き继ぎ_TMP)
+PRINTL
+CALL PRINT_TOGGLE_BUTTON(@"%"[技能]", 16, LEFT%", 1034, スキル引き继ぎ_TMP)
+CALL PRINT_TOGGLE_BUTTON(@"%"[衣装]", 16, LEFT%", 1035, 衣装引き继ぎ_TMP)
+PRINTL
+CALL PRINT_TOGGLE_BUTTON(@"%"[所有身体素质]", 16, LEFT%", 1040, スリーサイズ引き继ぎ_TMP)
+CALL PRINT_TOGGLE_BUTTON(@"%"[体型]", 16, LEFT%", 1041, 体型引き继ぎ_TMP)
+CALL PRINT_TOGGLE_BUTTON(@"%"[体格]", 16, LEFT%", 1042, 体格引き继ぎ_TMP)
+CALL PRINT_TOGGLE_BUTTON(@"%"[胸围尺寸]", 16, LEFT%", 1043, バストサイズ引き继ぎ_TMP)
+CALL PRINT_TOGGLE_BUTTON(@"%"[阴茎尺寸]", 16, LEFT%", 1044, ペニスサイズ引き继ぎ_TMP)
+CALL PRINT_TOGGLE_BUTTON(@"%"[臀围尺寸]", 16, LEFT%", 1045, ヒップサイズ引き继ぎ_TMP)
+PRINTL
+CALL PRINT_TOGGLE_BUTTON(@"%"[研究开发]", 16, LEFT%", 1050, 研究开发引き继ぎ_TMP)
+
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[存为预设]", 9997
+PRINT
+PRINTBUTTON "[读取预设]", 9998
+PRINT
+PRINTBUTTON "[这样就好]", 9999
+
+INPUT
+SELECTCASE RESULT
+	CASE 0
+		性别引き继ぎ_TMP = !性别引き继ぎ_TMP
+	CASE IS < 200
+		RESULT = RESULT - 100
+		SIF BASENAME:RESULT != ""
+			BASE引き继ぎ_TMP:RESULT = !BASE引き继ぎ_TMP:RESULT
+	CASE IS < 300
+		SIF GROUPMATCH(RESULT, GETNUM(CFLAG, "信仰神"))
+			CFLAG引き继ぎ_TMP:RESULT = !CFLAG引き继ぎ_TMP:RESULT
+		RESULT = RESULT - 200
+		SIF GROUPMATCH(RESULT, GETNUM(CFLAG, "好感度"), GETNUM(CFLAG, "依存度"), GETNUM(CFLAG, "从属度"), GETNUM(CFLAG, "支配度"))
+			CFLAG引き继ぎ_TMP:RESULT = !CFLAG引き继ぎ_TMP:RESULT
+	CASE IS < 500
+		RESULT = RESULT - 300
+		SIF ABLNAME:RESULT != ""
+			ABL引き继ぎ_TMP:RESULT = !ABL引き继ぎ_TMP:RESULT
+	CASE IS < 800
+		RESULT = RESULT - 500
+		SIF TALENTNAME:RESULT != "" && PASS_CHARA_CHECK_SHOW_TALENT(RESULT)
+			TALENT引き继ぎ_TMP:RESULT = !TALENT引き继ぎ_TMP:RESULT
+	CASE 840 TO 870, 890 TO 893
+		RESULT = RESULT - 800
+		SIF EXPNAME:RESULT != ""
+			EXP引き继ぎ_TMP:RESULT = !EXP引き继ぎ_TMP:RESULT
+	CASE 1000
+		陷落素质引き继ぎ_TMP = !陷落素质引き继ぎ_TMP
+	CASE 1001
+		淫乱素质引き继ぎ_TMP = !淫乱素质引き继ぎ_TMP
+	CASE 1003
+		特殊势力陷落引き继ぎ_TMP = !特殊势力陷落引き继ぎ_TMP
+	CASE 1010
+		缔まり引き继ぎ_TMP = !缔まり引き继ぎ_TMP
+	CASE 1011
+		阴毛引き继ぎ_TMP = !阴毛引き继ぎ_TMP
+	CASE 1012
+		ピアス引き继ぎ_TMP = !ピアス引き继ぎ_TMP
+	CASE 1013
+		タトゥー引き继ぎ_TMP = !タトゥー引き继ぎ_TMP
+	CASE 1014
+		腋毛引き继ぎ_TMP = !腋毛引き继ぎ_TMP
+	CASE 1020
+		キス引き继ぎ_TMP = !キス引き继ぎ_TMP
+	CASE 1021
+		处女引き继ぎ_TMP = !处女引き继ぎ_TMP
+	CASE 1022
+		アナル处女引き继ぎ_TMP = !アナル处女引き继ぎ_TMP
+	CASE 1023
+		童贞引き继ぎ_TMP = !童贞引き继ぎ_TMP
+	CASE 1032
+		性的嗜好引き继ぎ_TMP = !性的嗜好引き继ぎ_TMP
+	CASE 1033
+		妊娠记录引き继ぎ_TMP = !妊娠记录引き继ぎ_TMP
+	CASE 1034
+		スキル引き继ぎ_TMP = !スキル引き继ぎ_TMP
+	CASE 1035
+		衣装引き继ぎ_TMP = !衣装引き继ぎ_TMP
+	CASE 1040
+		スリーサイズ引き继ぎ_TMP = !スリーサイズ引き继ぎ_TMP
+		性别引き继ぎ_TMP = 1
+		体型引き继ぎ_TMP = 1
+		体格引き继ぎ_TMP = 1
+		バストサイズ引き继ぎ_TMP = 1
+		ペニスサイズ引き继ぎ_TMP = 1
+		ヒップサイズ引き继ぎ_TMP = 1
+		TALENT引き继ぎ_TMP:GETNUM(TALENT, "幼儿") = 1
+		TALENT引き继ぎ_TMP:GETNUM(TALENT, "美臀") = 1
+	CASE 1041
+		体型引き继ぎ_TMP = !体型引き继ぎ_TMP
+	CASE 1042
+		体格引き继ぎ_TMP = !体格引き继ぎ_TMP
+	CASE 1043
+		バストサイズ引き继ぎ_TMP = !バストサイズ引き继ぎ_TMP
+	CASE 1044
+		ペニスサイズ引き继ぎ_TMP = !ペニスサイズ引き继ぎ_TMP
+	CASE 1045
+		ヒップサイズ引き继ぎ_TMP = !ヒップサイズ引き继ぎ_TMP
+	CASE 1050
+		研究开发引き继ぎ_TMP = !研究开发引き继ぎ_TMP
+	CASE 2000, 2001
+		RESULT = RESULT - 2000
+		FOR LOCAL, 0, VARSIZE("ABL")
+			SIF ABLNAME:LOCAL != ""
+				ABL引き继ぎ_TMP:LOCAL = RESULT
+		NEXT
+	CASE 2100, 2101
+		RESULT = RESULT - 2100
+		FOR LOCAL, 0, 300
+			SIF TALENTNAME:LOCAL != "" && PASS_CHARA_CHECK_SHOW_TALENT(LOCAL)
+				TALENT引き继ぎ_TMP:LOCAL = RESULT
+		NEXT
+	CASE 2200, 2201
+		RESULT = RESULT - 2200
+		FOR LOCAL, 40, 70
+			SIF EXPNAME:LOCAL != ""
+				EXP引き继ぎ_TMP:LOCAL = RESULT
+		NEXT
+		FOR LOCAL, 90, 94
+			SIF EXPNAME:LOCAL != ""
+				EXP引き继ぎ_TMP:LOCAL = RESULT
+		NEXT
+	CASE 9997
+		CALL PASS_CHARA_SAVE_GLOBAL
+	CASE 9998
+		CALL PASS_CHARA_LOAD_GLOBAL
+	CASE 9999
+		CALL PASS_CHARA_COPY_TMP_TO_ORIGINAL(对象)
+		RETURN
+ENDSELECT
+
+{
+	IF スリーサイズ引き继ぎ_TMP && !ALLSAMES(1, 性别引き继ぎ_TMP, 体型引き继ぎ_TMP, 体格引き继ぎ_TMP, バストサイズ引き继ぎ_TMP, ペニスサイズ引き继ぎ_TMP,
+		ヒップサイズ引き继ぎ_TMP, TALENT引き继ぎ_TMP:GETNUM(TALENT, "幼儿"), TALENT引き继ぎ_TMP:GETNUM(TALENT, "美臀"))
+}
+	PRINTFORMW スリーサイズ引き继ぎに前提となる要素が引き继がれない设定になったため、スリーサイズ引き继ぎをオフにします
+	スリーサイズ引き继ぎ_TMP = 0
+ENDIF
+
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO SHOW_LOOP
+
+;-------------------------------------------
+;将角色的继承设定复制到TMP
+;-------------------------------------------
+@PASS_CHARA_COPY_ORIGINAL_TO_TMP(对象)
+#DIM 对象
+VARSET 性别引き继ぎ_TMP
+VARSET ABL引き继ぎ_TMP
+VARSET TALENT引き继ぎ_TMP
+VARSET EXP引き继ぎ_TMP
+VARSET CFLAG引き继ぎ_TMP
+VARSET BASE引き继ぎ_TMP
+VARSET 陷落素质引き继ぎ_TMP
+VARSET 淫乱素质引き继ぎ_TMP
+VARSET 缔まり引き继ぎ_TMP
+VARSET 阴毛引き继ぎ_TMP
+VARSET 腋毛引き继ぎ_TMP
+VARSET ピアス引き继ぎ_TMP
+VARSET 特殊势力陷落引き继ぎ_TMP
+VARSET 性的嗜好引き继ぎ_TMP
+VARSET タトゥー引き继ぎ_TMP
+VARSET キス引き继ぎ_TMP
+VARSET 童贞引き继ぎ_TMP
+VARSET 处女引き继ぎ_TMP
+VARSET アナル处女引き继ぎ_TMP
+VARSET 妊娠记录引き继ぎ_TMP
+VARSET スリーサイズ引き继ぎ_TMP
+VARSET バストサイズ引き继ぎ_TMP
+VARSET ペニスサイズ引き继ぎ_TMP
+VARSET ヒップサイズ引き继ぎ_TMP
+VARSET 体型引き继ぎ_TMP
+VARSET 体格引き继ぎ_TMP
+VARSET 研究开发引き继ぎ_TMP
+
+IF INRANGE(对象, 0, CHARANUM)
+	;ARRAYCOPYがキャラ变数に对应してればこんなことはせずに济むんだが:-(
+	FOR LOCAL, 0, VARSIZE("ABL引き继ぎ")
+		ABL引き继ぎ_TMP:LOCAL = ABL引き继ぎ:对象:LOCAL
+	NEXT
+
+	FOR LOCAL, 0, VARSIZE("TALENT引き继ぎ")
+		TALENT引き继ぎ_TMP:LOCAL = TALENT引き继ぎ:对象:LOCAL
+	NEXT
+
+
+	FOR LOCAL, 0, VARSIZE("EXP引き继ぎ")
+		EXP引き继ぎ_TMP:LOCAL = EXP引き继ぎ:对象:LOCAL
+	NEXT
+
+
+	FOR LOCAL, 0, VARSIZE("CFLAG引き继ぎ")
+		CFLAG引き继ぎ_TMP:LOCAL = CFLAG引き继ぎ:对象:LOCAL
+	NEXT
+
+
+	FOR LOCAL, 0, VARSIZE("BASE引き继ぎ")
+		BASE引き继ぎ_TMP:LOCAL = BASE引き继ぎ:对象:LOCAL
+	NEXT
+	性别引き继ぎ_TMP = 性别引き继ぎ:对象:0
+	陷落素质引き继ぎ_TMP = 陷落素质引き继ぎ:对象:0
+	淫乱素质引き继ぎ_TMP = 淫乱素质引き继ぎ:对象:0
+	缔まり引き继ぎ_TMP = 缔まり引き继ぎ:对象:0
+	阴毛引き继ぎ_TMP = 阴毛引き继ぎ:对象:0
+	腋毛引き继ぎ_TMP = 腋毛引き继ぎ:对象:0
+	ピアス引き继ぎ_TMP = ピアス引き继ぎ:对象:0
+	特殊势力陷落引き继ぎ_TMP = 特殊势力陷落引き继ぎ:对象:0
+	性的嗜好引き继ぎ_TMP = 性的嗜好引き继ぎ:对象:0
+	タトゥー引き继ぎ_TMP = タトゥー引き继ぎ:对象:0
+	キス引き继ぎ_TMP = キス引き继ぎ:对象:0
+	童贞引き继ぎ_TMP = 童贞引き继ぎ:对象:0
+	处女引き继ぎ_TMP = 处女引き继ぎ:对象:0
+	アナル处女引き继ぎ_TMP = アナル处女引き继ぎ:对象:0
+	バストサイズ引き继ぎ_TMP = バストサイズ引き继ぎ:对象:0
+	ペニスサイズ引き继ぎ_TMP = ペニスサイズ引き继ぎ:对象:0
+	妊娠记录引き继ぎ_TMP = 妊娠记录引き继ぎ:对象:0
+	スリーサイズ引き继ぎ_TMP = スリーサイズ引き继ぎ:对象:0
+	バストサイズ引き继ぎ_TMP = バストサイズ引き继ぎ:对象:0
+	ペニスサイズ引き继ぎ_TMP = ペニスサイズ引き继ぎ:对象:0
+	ヒップサイズ引き继ぎ_TMP = ヒップサイズ引き继ぎ:对象:0
+	体型引き继ぎ_TMP = 体型引き继ぎ:对象:0
+	体格引き继ぎ_TMP = 体格引き继ぎ:对象:0
+	研究开发引き继ぎ_TMP = 研究开发引き继ぎ:对象:0
+ELSE
+
+	;ARRAYCOPYがキャラ变数に对应してればこんなことはせずに济むんだが:-(
+	FOR LOCAL, 0, VARSIZE("ABL引き继ぎ")
+		SIF (CMATCH(ABL引き继ぎ:LOCAL, 1)) == CHARANUM
+			ABL引き继ぎ_TMP:LOCAL = 1
+	NEXT
+
+	FOR LOCAL, 0, VARSIZE("TALENT引き继ぎ")
+		SIF (CMATCH(TALENT引き继ぎ:LOCAL, 1)) == CHARANUM
+			TALENT引き继ぎ_TMP:LOCAL = 1
+	NEXT
+
+	FOR LOCAL, 0, VARSIZE("EXP引き继ぎ")
+		SIF (CMATCH(EXP引き继ぎ:LOCAL, 1)) == CHARANUM
+			EXP引き继ぎ_TMP:LOCAL = 1
+	NEXT
+
+
+	FOR LOCAL, 0, VARSIZE("CFLAG引き继ぎ")
+		SIF (CMATCH(CFLAG引き继ぎ:LOCAL, 1)) == CHARANUM
+			CFLAG引き继ぎ_TMP:LOCAL = 1
+	NEXT
+
+
+	FOR LOCAL, 0, VARSIZE("BASE引き继ぎ")
+		SIF (CMATCH(BASE引き继ぎ:LOCAL, 1)) == CHARANUM
+			BASE引き继ぎ_TMP:LOCAL = 1
+	NEXT
+	SIF (CMATCH(性别引き继ぎ:0, 1)) == CHARANUM
+		性别引き继ぎ_TMP = 1
+	SIF (CMATCH(陷落素质引き继ぎ:0, 1)) == CHARANUM
+		陷落素质引き继ぎ_TMP = 1
+	SIF (CMATCH(淫乱素质引き继ぎ:0, 1)) == CHARANUM
+		淫乱素质引き继ぎ_TMP = 1
+	SIF (CMATCH(缔まり引き继ぎ:0, 1)) == CHARANUM
+		缔まり引き继ぎ_TMP = 1
+	SIF (CMATCH(阴毛引き继ぎ:0, 1)) == CHARANUM
+		阴毛引き继ぎ_TMP = 1
+	SIF (CMATCH(腋毛引き继ぎ:0, 1)) == CHARANUM
+		腋毛引き继ぎ_TMP = 1
+	SIF (CMATCH(ピアス引き继ぎ:0, 1)) == CHARANUM
+		ピアス引き继ぎ_TMP = 1
+	SIF (CMATCH(特殊势力陷落引き继ぎ:0, 1)) == CHARANUM
+		特殊势力陷落引き继ぎ_TMP = 1
+	SIF (CMATCH(性的嗜好引き继ぎ:0, 1)) == CHARANUM
+		性的嗜好引き继ぎ_TMP = 1
+	SIF (CMATCH(タトゥー引き继ぎ:0, 1)) == CHARANUM
+		タトゥー引き继ぎ_TMP = 1
+	SIF (CMATCH(キス引き继ぎ:0, 1)) == CHARANUM
+		キス引き继ぎ_TMP = 1
+	SIF (CMATCH(童贞引き继ぎ:0, 1)) == CHARANUM
+		童贞引き继ぎ_TMP = 1
+	SIF (CMATCH(处女引き继ぎ:0, 1)) == CHARANUM
+		处女引き继ぎ_TMP = 1
+	SIF (CMATCH(アナル处女引き继ぎ:0, 1)) == CHARANUM
+		アナル处女引き继ぎ_TMP = 1
+	SIF (CMATCH(妊娠记录引き继ぎ:0, 1)) == CHARANUM
+		妊娠记录引き继ぎ_TMP = 1
+	SIF (CMATCH(スリーサイズ引き继ぎ:0, 1)) == CHARANUM
+		スリーサイズ引き继ぎ_TMP = 1
+	SIF (CMATCH(バストサイズ引き继ぎ:0, 1)) == CHARANUM
+		バストサイズ引き继ぎ_TMP = 1
+	SIF (CMATCH(ペニスサイズ引き继ぎ:0, 1)) == CHARANUM
+		ペニスサイズ引き继ぎ_TMP = 1
+	SIF (CMATCH(ヒップサイズ引き继ぎ:0, 1)) == CHARANUM
+		ヒップサイズ引き继ぎ_TMP = 1
+	SIF (CMATCH(体型引き继ぎ:0, 1)) == CHARANUM
+		体型引き继ぎ_TMP = 1
+	SIF (CMATCH(体格引き继ぎ:0, 1)) == CHARANUM
+		体格引き继ぎ_TMP = 1
+	SIF (CMATCH(研究开发引き继ぎ:0, 1)) == CHARANUM
+		研究开发引き继ぎ_TMP = 1
+ENDIF
+
+;-------------------------------------------
+;将TMP反映到角色的继承设定中
+;顺便把设定好的标志竖起来折起来
+;-------------------------------------------
+@PASS_CHARA_COPY_TMP_TO_ORIGINAL(对象)
+#DIM 对象
+#DIM 设定济みフラグ
+;插件使用
+#DIM MIRACLE_SAVE
+设定济みフラグ = 0
+IF INRANGE(对象, 0, CHARANUM)
+	FOR LOCAL, 0, VARSIZE("ABL引き继ぎ")
+		SIF ABL引き继ぎ_TMP:LOCAL
+			设定济みフラグ  = 1
+		ABL引き继ぎ:对象:LOCAL = ABL引き继ぎ_TMP:LOCAL
+		SIF ABLNAME:LOCAL == "信仰"
+			MIRACLE_SAVE =  ABL引き继ぎ_TMP:LOCAL
+
+	NEXT
+
+	FOR LOCAL, 0, VARSIZE("TALENT引き继ぎ")
+		SIF TALENT引き继ぎ_TMP:LOCAL
+			设定济みフラグ  = 1
+		TALENT引き继ぎ:对象:LOCAL = TALENT引き继ぎ_TMP:LOCAL
+	NEXT
+
+
+	FOR LOCAL, 0, VARSIZE("EXP引き继ぎ")
+		SIF EXP引き继ぎ_TMP:LOCAL
+			设定济みフラグ  = 1
+		EXP引き继ぎ:对象:LOCAL = EXP引き继ぎ_TMP:LOCAL
+	NEXT
+
+
+	FOR LOCAL, 0, VARSIZE("CFLAG引き继ぎ")
+		SIF CFLAG引き继ぎ_TMP:LOCAL
+			设定济みフラグ  = 1
+		CFLAG引き继ぎ:对象:LOCAL =CFLAG引き继ぎ_TMP:LOCAL
+		SIF LOCAL == GETNUM(CFLAG, "神术等级")
+			CFLAG引き继ぎ:对象:GETNUM(CFLAG, "神术等级") = MIRACLE_SAVE
+		SIF LOCAL == GETNUM(CFLAG, "信仰奖励")
+			CFLAG引き继ぎ:对象:GETNUM(CFLAG, "信仰奖励") =  MIRACLE_SAVE
+	NEXT
+
+
+	FOR LOCAL, 0, VARSIZE("BASE引き继ぎ")
+		SIF BASE引き继ぎ_TMP:LOCAL
+			设定济みフラグ = 1
+		BASE引き继ぎ:对象:LOCAL = BASE引き继ぎ_TMP:LOCAL
+	NEXT
+	SIF 性别引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 陷落素质引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 淫乱素质引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 缔まり引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 阴毛引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 腋毛引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF ピアス引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 特殊势力陷落引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 性的嗜好引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF タトゥー引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF キス引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 童贞引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 处女引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF アナル处女引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF バストサイズ引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF ペニスサイズ引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 妊娠记录引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF スキル引き继ぎ_TMP
+		设定济みフラグ = 1
+	SIF 衣装引き继ぎ_TMP
+		设定济みフラグ = 1
+	SIF スリーサイズ引き继ぎ_TMP
+		设定济みフラグ = 1
+	SIF バストサイズ引き继ぎ_TMP
+		设定济みフラグ = 1
+	SIF ペニスサイズ引き继ぎ_TMP
+		设定济みフラグ = 1
+	SIF ヒップサイズ引き继ぎ_TMP
+		设定济みフラグ = 1
+	SIF 体型引き继ぎ_TMP
+		设定济みフラグ = 1
+	SIF 体格引き继ぎ_TMP
+		设定济みフラグ = 1
+	SIF 研究开发引き继ぎ_TMP
+		设定济みフラグ = 1
+	性别引き继ぎ:对象:0 = 性别引き继ぎ_TMP
+	陷落素质引き继ぎ:对象:0 = 陷落素质引き继ぎ_TMP
+	淫乱素质引き继ぎ:对象:0 = 淫乱素质引き继ぎ_TMP
+	缔まり引き继ぎ:对象:0 = 缔まり引き继ぎ_TMP
+	阴毛引き继ぎ:对象:0 = 阴毛引き继ぎ_TMP
+	腋毛引き继ぎ:对象:0 = 腋毛引き继ぎ_TMP
+	ピアス引き继ぎ:对象:0 = ピアス引き继ぎ_TMP
+	特殊势力陷落引き继ぎ:对象:0 = 特殊势力陷落引き继ぎ_TMP
+	性的嗜好引き继ぎ:对象:0 = 性的嗜好引き继ぎ_TMP
+	タトゥー引き继ぎ:对象:0 = タトゥー引き继ぎ_TMP
+	キス引き继ぎ:对象:0 = キス引き继ぎ_TMP
+	童贞引き继ぎ:对象:0 = 童贞引き继ぎ_TMP
+	处女引き继ぎ:对象:0 = 处女引き继ぎ_TMP
+	アナル处女引き继ぎ:对象:0 = アナル处女引き继ぎ_TMP
+	妊娠记录引き继ぎ:对象:0 = 妊娠记录引き继ぎ_TMP
+	スキル引き继ぎ:对象:0 = スキル引き继ぎ_TMP
+	衣装引き继ぎ:对象:0 = 衣装引き继ぎ_TMP
+	スリーサイズ引き继ぎ:对象:0 = スリーサイズ引き继ぎ_TMP
+	バストサイズ引き继ぎ:对象:0 = バストサイズ引き继ぎ_TMP
+	ペニスサイズ引き继ぎ:对象:0 = ペニスサイズ引き继ぎ_TMP
+	ヒップサイズ引き继ぎ:对象:0 = ヒップサイズ引き继ぎ_TMP
+	体型引き继ぎ:对象:0 = 体型引き继ぎ_TMP
+	体格引き继ぎ:对象:0 = 体格引き继ぎ_TMP
+	研究开发引き继ぎ:对象:0 = 研究开发引き继ぎ_TMP
+	引き继ぎ设定济み:对象:0 = 设定济みフラグ
+ELSE
+
+	FOR LOCAL, 0, VARSIZE("ABL引き继ぎ")
+		CVARSET ABL引き继ぎ, LOCAL, ABL引き继ぎ_TMP:LOCAL
+		SIF MATCH(ABL引き继ぎ_TMP:LOCAL, 1)
+			设定济みフラグ = 1
+	NEXT
+
+	FOR LOCAL, 0, VARSIZE("TALENT引き继ぎ")
+		CVARSET TALENT引き继ぎ, LOCAL, TALENT引き继ぎ_TMP:LOCAL
+		SIF MATCH(TALENT引き继ぎ_TMP:LOCAL, 1)
+			设定济みフラグ = 1
+	NEXT
+
+	FOR LOCAL, 0, VARSIZE("BASE引き继ぎ")
+		CVARSET BASE引き继ぎ, LOCAL, BASE引き继ぎ_TMP:LOCAL
+		SIF MATCH(BASE引き继ぎ_TMP:LOCAL, 1)
+			设定济みフラグ = 1
+	NEXT
+
+	FOR LOCAL, 0, VARSIZE("EXP引き继ぎ")
+		CVARSET EXP引き继ぎ, LOCAL, EXP引き继ぎ_TMP:LOCAL
+		SIF MATCH(EXP引き继ぎ_TMP:LOCAL, 1)
+			设定济みフラグ = 1
+	NEXT
+
+
+	FOR LOCAL, 0, VARSIZE("CFLAG引き继ぎ")
+		CVARSET CFLAG引き继ぎ, LOCAL, CFLAG引き继ぎ_TMP:LOCAL
+		SIF MATCH(CFLAG引き继ぎ_TMP:LOCAL, 1)
+			设定济みフラグ = 1
+	NEXT
+	SIF 性别引き继ぎ_TMP
+		设定济みフラグ = 1
+	SIF 陷落素质引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 淫乱素质引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 缔まり引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 阴毛引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 腋毛引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF ピアス引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 特殊势力陷落引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 性的嗜好引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF タトゥー引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF キス引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 童贞引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 处女引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF アナル处女引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF 妊娠记录引き继ぎ_TMP
+		设定济みフラグ  = 1
+	SIF スキル引き继ぎ_TMP
+		设定济みフラグ = 1
+	SIF 衣装引き继ぎ_TMP
+		设定济みフラグ = 1
+	SIF スリーサイズ引き继ぎ_TMP
+		设定济みフラグ = 1
+	SIF バストサイズ引き继ぎ_TMP
+		设定济みフラグ = 1
+	SIF ペニスサイズ引き继ぎ_TMP
+		设定济みフラグ = 1
+	SIF ヒップサイズ引き继ぎ_TMP
+		设定济みフラグ = 1
+	SIF 体型引き继ぎ_TMP
+		设定济みフラグ = 1
+	SIF 体格引き继ぎ_TMP
+		设定济みフラグ = 1
+	SIF 研究开发引き继ぎ_TMP
+		设定济みフラグ = 1
+	CVARSET 性别引き继ぎ, 0, 性别引き继ぎ_TMP
+	CVARSET 陷落素质引き继ぎ, 0, 陷落素质引き继ぎ_TMP
+	CVARSET 淫乱素质引き继ぎ, 0, 淫乱素质引き继ぎ_TMP
+	CVARSET 缔まり引き继ぎ, 0, 缔まり引き继ぎ_TMP
+	CVARSET 阴毛引き继ぎ, 0, 阴毛引き继ぎ_TMP
+	CVARSET 腋毛引き继ぎ, 0, 腋毛引き继ぎ_TMP
+	CVARSET ピアス引き继ぎ, 0, ピアス引き继ぎ_TMP
+	CVARSET 特殊势力陷落引き继ぎ, 0, 特殊势力陷落引き继ぎ_TMP
+	CVARSET 性的嗜好引き继ぎ, 0, 性的嗜好引き继ぎ_TMP
+	CVARSET タトゥー引き继ぎ, 0, タトゥー引き继ぎ_TMP
+	CVARSET キス引き继ぎ, 0, キス引き继ぎ_TMP
+	CVARSET 童贞引き继ぎ, 0, 童贞引き继ぎ_TMP
+	CVARSET 处女引き继ぎ, 0, 处女引き继ぎ_TMP
+	CVARSET アナル处女引き继ぎ, 0, アナル处女引き继ぎ_TMP
+	CVARSET 妊娠记录引き继ぎ, 0, 妊娠记录引き继ぎ_TMP
+	CVARSET スキル引き继ぎ, 0, スキル引き继ぎ_TMP
+	CVARSET 衣装引き继ぎ, 0, 衣装引き继ぎ_TMP
+	CVARSET スリーサイズ引き继ぎ, 0, スリーサイズ引き继ぎ_TMP
+	CVARSET バストサイズ引き继ぎ, 0, バストサイズ引き继ぎ_TMP
+	CVARSET ペニスサイズ引き继ぎ, 0, ペニスサイズ引き继ぎ_TMP
+	CVARSET ヒップサイズ引き继ぎ, 0, ヒップサイズ引き继ぎ_TMP
+	CVARSET 体型引き继ぎ, 0, 体型引き继ぎ_TMP
+	CVARSET 体格引き继ぎ, 0, 体格引き继ぎ_TMP
+	CVARSET 研究开发引き继ぎ, 0, 研究开发引き继ぎ_TMP
+	CVARSET 引き继ぎ设定济み, 0, 设定济みフラグ
+ENDIF
+
+;-------------------------------------------
+;存为预设
+;-------------------------------------------
+@PASS_CHARA_SAVE_GLOBAL
+#DIM FIRST_LINE
+FIRST_LINE = LINECOUNT
+CALL SINGLE_DRAWLINE
+PRINTFORML 保存当前的引继设定为预设
+PRINTFORML 最多可以保存五个
+CALL SINGLE_DRAWLINE
+FOR LOCAL, 0, MAX_PASS_GLOBAL_SAVE
+	PRINTFORML [{LOCAL}] - %PASS_GLOBAL_SAVE_NAME:LOCAL%
+NEXT
+CALL SINGLE_DRAWLINE
+PRINTFORML [9] 取消
+INPUT
+IF RESULT == 9
+	RETURN
+ELSEIF INRANGE(RESULT, 0, MAX_PASS_GLOBAL_SAVE)
+	LOCAL:1 = RESULT
+	FOR LOCAL, 0, VARSIZE("ABL引き继ぎ")
+		ABL引き继ぎ_G:(LOCAL:1):LOCAL = ABL引き继ぎ_TMP:LOCAL
+	NEXT
+	FOR LOCAL, 0, VARSIZE("BASE引き继ぎ")
+		BASE引き继ぎ_G:(LOCAL:1):LOCAL = BASE引き继ぎ_TMP:LOCAL
+	NEXT
+	FOR LOCAL, 0, VARSIZE("TALENT引き继ぎ")
+		TALENT引き继ぎ_G:(LOCAL:1):LOCAL = TALENT引き继ぎ_TMP:LOCAL
+	NEXT
+	FOR LOCAL, 0, VARSIZE("CFLAG引き继ぎ")
+		CFLAG引き继ぎ_G:(LOCAL:1):LOCAL = CFLAG引き继ぎ_TMP:LOCAL
+	NEXT
+	FOR LOCAL, 0, VARSIZE("EXP引き继ぎ")
+		EXP引き继ぎ_G:(LOCAL:1):LOCAL = EXP引き继ぎ_TMP:LOCAL
+	NEXT
+
+	性别引き继ぎ_G:(LOCAL:1) = 性别引き继ぎ_TMP
+	陷落素质引き继ぎ_G:(LOCAL:1) = 陷落素质引き继ぎ_TMP
+	淫乱素质引き继ぎ_G:(LOCAL:1) = 淫乱素质引き继ぎ_TMP
+	缔まり引き继ぎ_G:(LOCAL:1) = 缔まり引き继ぎ_TMP
+	阴毛引き继ぎ_G:(LOCAL:1) = 阴毛引き继ぎ_TMP
+	腋毛引き继ぎ_G:(LOCAL:1) = 腋毛引き继ぎ_TMP
+	ピアス引き继ぎ_G:(LOCAL:1) = ピアス引き继ぎ_TMP
+	特殊势力陷落引き继ぎ_G:(LOCAL:1) = 特殊势力陷落引き继ぎ_TMP
+	性的嗜好引き继ぎ_G:(LOCAL:1) = 性的嗜好引き继ぎ_TMP
+	タトゥー引き继ぎ_G:(LOCAL:1) = タトゥー引き继ぎ_TMP
+	キス引き继ぎ_G:(LOCAL:1) = キス引き继ぎ_TMP
+	童贞引き继ぎ_G:(LOCAL:1) = 童贞引き继ぎ_TMP
+	处女引き继ぎ_G:(LOCAL:1) = 处女引き继ぎ_TMP
+	アナル处女引き继ぎ_G:(LOCAL:1) = アナル处女引き继ぎ_TMP
+	妊娠记录引き继ぎ_G:(LOCAL:1) = 妊娠记录引き继ぎ_TMP
+	スキル引き继ぎ_G:(LOCAL:1) = スキル引き继ぎ_TMP
+	衣装引き继ぎ_G:(LOCAL:1) = 衣装引き继ぎ_TMP
+	スリーサイズ引き继ぎ_G:(LOCAL:1) = スリーサイズ引き继ぎ_TMP
+	バストサイズ引き继ぎ_G:(LOCAL:1) = バストサイズ引き继ぎ_TMP
+	ペニスサイズ引き继ぎ_G:(LOCAL:1) = ペニスサイズ引き继ぎ_TMP
+	ヒップサイズ引き继ぎ_G:(LOCAL:1) = ヒップサイズ引き继ぎ_TMP
+	体型引き继ぎ_G:(LOCAL:1) = 体型引き继ぎ_TMP
+	体格引き继ぎ_G:(LOCAL:1) = 体格引き继ぎ_TMP
+	研究开发引き继ぎ_G:(LOCAL:1) = 研究开发引き继ぎ_TMP
+	PRINTFORML 请输入名字
+	; PRINTFORML 名前を入力して下さい
+	INPUTS
+	IF RESULTS == ""
+		RESULTS = %GETTIMES()%
+	ENDIF
+	PASS_GLOBAL_SAVE_NAME:(LOCAL:1) = %RESULTS%
+	SAVEGLOBAL
+ENDIF
+CLEARLINE LINECOUNT - FIRST_LINE
+RESTART
+
+;-------------------------------------------
+;プリセットセーブ
+;-------------------------------------------
+@PASS_CHARA_LOAD_GLOBAL
+#DIM FIRST_LINE
+FIRST_LINE = LINECOUNT
+CALL SINGLE_DRAWLINE
+PRINTFORML 读取预设的引继设定
+CALL SINGLE_DRAWLINE
+FOR LOCAL, 0, MAX_PASS_GLOBAL_SAVE
+	PRINTFORML [{LOCAL}] - %PASS_GLOBAL_SAVE_NAME:LOCAL%
+NEXT
+CALL SINGLE_DRAWLINE
+PRINTFORML [9] 取消
+INPUT
+IF RESULT == 9
+	RETURN
+ELSEIF INRANGE(RESULT, 0, MAX_PASS_GLOBAL_SAVE)
+	LOCAL:1 = RESULT
+	FOR LOCAL, 0, VARSIZE("ABL引き继ぎ")
+		ABL引き继ぎ_TMP:LOCAL = ABL引き继ぎ_G:(LOCAL:1):LOCAL
+	NEXT
+	FOR LOCAL, 0, VARSIZE("BASE引き继ぎ")
+		BASE引き继ぎ_TMP:LOCAL = BASE引き继ぎ_G:(LOCAL:1):LOCAL
+	NEXT
+	FOR LOCAL, 0, VARSIZE("TALENT引き继ぎ")
+		TALENT引き继ぎ_TMP:LOCAL = TALENT引き继ぎ_G:(LOCAL:1):LOCAL
+	NEXT
+	FOR LOCAL, 0, VARSIZE("CFLAG引き继ぎ")
+		CFLAG引き继ぎ_TMP:LOCAL = CFLAG引き继ぎ_G:(LOCAL:1):LOCAL
+	NEXT
+	FOR LOCAL, 0, VARSIZE("EXP引き继ぎ")
+		EXP引き继ぎ_TMP:LOCAL = EXP引き继ぎ_G:(LOCAL:1):LOCAL
+	NEXT
+
+	性别引き继ぎ_TMP = 性别引き继ぎ_G:(LOCAL:1)
+	陷落素质引き继ぎ_TMP = 陷落素质引き继ぎ_G:(LOCAL:1)
+	淫乱素质引き继ぎ_TMP = 淫乱素质引き继ぎ_G:(LOCAL:1)
+	缔まり引き继ぎ_TMP = 缔まり引き继ぎ_G:(LOCAL:1)
+	阴毛引き继ぎ_TMP = 阴毛引き继ぎ_G:(LOCAL:1)
+	腋毛引き继ぎ_TMP = 腋毛引き继ぎ_G:(LOCAL:1)
+	ピアス引き继ぎ_TMP = ピアス引き继ぎ_G:(LOCAL:1)
+	特殊势力陷落引き继ぎ_TMP = 特殊势力陷落引き继ぎ_G:(LOCAL:1)
+	性的嗜好引き继ぎ_TMP = 性的嗜好引き继ぎ_G:(LOCAL:1)
+	タトゥー引き继ぎ_TMP = タトゥー引き继ぎ_G:(LOCAL:1)
+	キス引き继ぎ_TMP = キス引き继ぎ_G:(LOCAL:1)
+	童贞引き继ぎ_TMP = 童贞引き继ぎ_G:(LOCAL:1)
+	处女引き继ぎ_TMP = 处女引き继ぎ_G:(LOCAL:1)
+	アナル处女引き继ぎ_TMP = アナル处女引き继ぎ_G:(LOCAL:1)
+	妊娠记录引き继ぎ_TMP = 妊娠记录引き继ぎ_G:(LOCAL:1)
+	スキル引き继ぎ_TMP = スキル引き继ぎ_G:(LOCAL:1)
+	衣装引き继ぎ_TMP = 衣装引き继ぎ_G:(LOCAL:1)
+	スリーサイズ引き继ぎ_TMP = スリーサイズ引き继ぎ_G:(LOCAL:1)
+	バストサイズ引き继ぎ_TMP = バストサイズ引き继ぎ_G:(LOCAL:1)
+	ペニスサイズ引き继ぎ_TMP = ペニスサイズ引き继ぎ_G:(LOCAL:1)
+	ヒップサイズ引き继ぎ_TMP = ヒップサイズ引き继ぎ_G:(LOCAL:1)
+	体型引き继ぎ_TMP = 体型引き继ぎ_G:(LOCAL:1)
+	体格引き继ぎ_TMP = 体格引き继ぎ_G:(LOCAL:1)
+	研究开发引き继ぎ_TMP = 研究开发引き继ぎ_G:(LOCAL:1)
+	PRINTFORMW 已加载
+ENDIF
+CLEARLINE LINECOUNT - FIRST_LINE
+RESTART
+
+;-------------------------------------------
+;TMPをキャラの引き继ぎ设定に反映する
+;ついでに设定济みフラグをたてたり折ったり
+;-------------------------------------------
+@CLEAR_ALL_PASS_SETTINGS()
+FOR LOCAL, 0, VARSIZE("ABL引き继ぎ")
+	CVARSET ABL引き继ぎ, LOCAL, 0
+NEXT
+
+FOR LOCAL, 0, VARSIZE("TALENT引き继ぎ")
+	CVARSET TALENT引き继ぎ, LOCAL, 0
+NEXT
+
+FOR LOCAL, 0, VARSIZE("BASE引き继ぎ")
+	CVARSET BASE引き继ぎ, LOCAL, 0
+NEXT
+
+FOR LOCAL, 0, VARSIZE("EXP引き继ぎ")
+	CVARSET EXP引き继ぎ, LOCAL, 0
+NEXT
+
+
+FOR LOCAL, 0, VARSIZE("CFLAG引き继ぎ")
+	CVARSET CFLAG引き继ぎ, LOCAL, 0
+NEXT
+CVARSET 性别引き继ぎ, 0, 0
+CVARSET 陷落素质引き继ぎ, 0, 0
+CVARSET 淫乱素质引き继ぎ, 0, 0
+CVARSET 缔まり引き继ぎ, 0, 0
+CVARSET 阴毛引き继ぎ, 0, 0
+CVARSET 腋毛引き继ぎ, 0, 0
+CVARSET ピアス引き继ぎ, 0, 0
+CVARSET 特殊势力陷落引き继ぎ, 0, 0
+CVARSET 性的嗜好引き继ぎ, 0, 0
+CVARSET タトゥー引き继ぎ, 0, 0
+CVARSET キス引き继ぎ, 0, 0
+CVARSET 童贞引き继ぎ, 0, 0
+CVARSET 处女引き继ぎ, 0, 0
+CVARSET アナル处女引き继ぎ, 0, 0
+CVARSET バストサイズ引き继ぎ, 0, 0
+CVARSET ペニスサイズ引き继ぎ, 0, 0
+CVARSET 妊娠记录引き继ぎ, 0, 0
+CVARSET スキル引き继ぎ, 0, 0
+CVARSET 衣装引き继ぎ, 0, 0
+CVARSET スリーサイズ引き继ぎ, 0, 0
+CVARSET バストサイズ引き继ぎ, 0, 0
+CVARSET ペニスサイズ引き继ぎ, 0, 0
+CVARSET ヒップサイズ引き继ぎ, 0, 0
+CVARSET 体型引き继ぎ, 0, 0
+CVARSET 体格引き继ぎ, 0, 0
+CVARSET 研究开发引き继ぎ, 0, 0
+CVARSET 引き继ぎ设定济み, 0, 0
+
+
+;-------------------------------------------
+;キャラを引き继ぐ处理
+;-------------------------------------------
+@PASS_CHARA(对象)
+#DIM 对象
+#DIM 性别保存
+#DIM ABL保存, VARSIZE("ABL引き继ぎ")
+#DIM TALENT保存, VARSIZE("TALENT引き继ぎ")
+#DIM EXP保存, VARSIZE("EXP引き继ぎ")
+#DIM CFLAG保存, VARSIZE("CFLAG引き继ぎ")
+#DIM BASE保存, VARSIZE("BASE引き继ぎ")
+;#DIM 陷落素质保存
+#DIM 淫乱素质保存
+#DIM Ｖ缔まり保存
+#DIM Ａ缔まり保存
+#DIM 阴毛目标值保存
+#DIM 阴毛现在值保存
+#DIM 腋毛目标值保存
+#DIM 腋毛现在值保存
+#DIM ピアス保存
+#DIM ピアス穴保存
+#DIM 特殊势力陷落保存
+#DIM 调教カウント保存, VARSIZE("SP_TRAIN_COUNT")
+#DIM 性的嗜好保存
+#DIM 性的嗜好经验保存, VARSIZE("SEXUAL_PREFERENCE_EXP")
+#DIM COM_EXP保存, VARSIZE("COM_EXP")
+#DIMS タトゥー保存, VARSIZE("TATTOO")
+#DIMS キス保存
+#DIMS 童贞保存
+#DIMS 处女保存
+#DIMS アナル处女保存
+#DIMS キスシチュ保存
+#DIMS 童贞シチュ保存
+#DIMS 处女シチュ保存
+#DIMS アナル处女シチュ保存
+#DIM バストサイズ保存
+#DIM ペニスサイズ保存
+#DIM ヒップサイズ保存
+#DIM 体型保存
+#DIM 体格保存
+#DIM 研究开发保存, TECHNOLOGY_MAX_GENRE
+
+#DIM PREGNANT_RECORD_TIMES保存, PREGNANT_RECORD_MAX
+#DIM PREGNAMT_RECORD_FATHER保存, PREGNANT_RECORD_MAX
+#DIM SKILL_ID_SLOT保存, SKILL_GENRE_NUM, MAX_SKILL_SLOT
+#DIM SKILL_NO_SLOT保存, SKILL_GENRE_NUM, MAX_SKILL_SLOT
+#DIM 衣装保存, CLOTH_PART_NUM
+VARSET 性别保存
+VARSET ABL保存
+VARSET TALENT保存
+VARSET EXP保存
+VARSET CFLAG保存
+VARSET BASE保存
+;VARSET 陷落素质保存
+VARSET 淫乱素质保存
+VARSET Ｖ缔まり保存
+VARSET Ａ缔まり保存
+VARSET 阴毛目标值保存
+VARSET 阴毛现在值保存
+VARSET 腋毛目标值保存
+VARSET 腋毛现在值保存
+VARSET ピアス保存
+VARSET ピアス穴保存
+VARSET 特殊势力陷落保存
+VARSET 调教カウント保存
+VARSET 性的嗜好保存
+VARSET 性的嗜好经验保存
+VARSET COM_EXP保存
+VARSET タトゥー保存
+VARSET キス保存
+VARSET 童贞保存
+VARSET 处女保存
+VARSET アナル处女保存
+VARSET キスシチュ保存
+VARSET 童贞シチュ保存
+VARSET 处女シチュ保存
+VARSET アナル处女シチュ保存
+VARSET バストサイズ保存
+VARSET ペニスサイズ保存
+VARSET ヒップサイズ保存
+VARSET 体型保存
+VARSET 体格保存
+VARSET 研究开发保存
+
+VARSET PREGNANT_RECORD_TIMES保存
+VARSET PREGNAMT_RECORD_FATHER保存
+VARSET SKILL_ID_SLOT保存, -1
+VARSET SKILL_NO_SLOT保存, -1
+VARSET 衣装保存
+;デイリー系はPASS_CHARAで扱わない
+TALENT保存:GETNUM(TALENT, "日常系") = TALENT:对象:日常系
+
+;ABLを保存
+FOR LOCAL, 0, VARSIZE("ABL引き继ぎ")
+	SIF ABL引き继ぎ:对象:LOCAL
+		ABL保存:LOCAL = ABL:对象:LOCAL
+NEXT
+
+;TALENTを保存
+FOR LOCAL, 0, VARSIZE("TALENT引き继ぎ")
+	SIF TALENT引き继ぎ:对象:LOCAL
+		TALENT保存:LOCAL = TALENT:对象:LOCAL
+NEXT
+
+;EXPを保存
+FOR LOCAL, 40, 70
+	SIF EXP引き继ぎ:对象:LOCAL
+		EXP保存:LOCAL = EXP:对象:LOCAL
+NEXT
+
+;别途保存するやつ
+FOR LOCAL, 90, 94
+	SIF EXP引き继ぎ:对象:LOCAL
+		EXP保存:LOCAL = EXP:对象:LOCAL
+NEXT
+
+
+;CFLAGを保存
+SIF CFLAG引き继ぎ:对象:GETNUM(CFLAG, "好感度")
+	CFLAG保存:GETNUM(CFLAG, "好感度") = CFLAG:对象:好感度
+SIF CFLAG引き继ぎ:对象:GETNUM(CFLAG, "从属度")
+	CFLAG保存:GETNUM(CFLAG, "从属度") = CFLAG:对象:从属度
+SIF CFLAG引き继ぎ:对象:GETNUM(CFLAG, "依存度")
+	CFLAG保存:GETNUM(CFLAG, "依存度") = CFLAG:对象:依存度
+SIF CFLAG引き继ぎ:对象:GETNUM(CFLAG, "支配度")
+	CFLAG保存:GETNUM(CFLAG, "支配度") = CFLAG:对象:支配度
+
+;BASEを保存
+FOR LOCAL, 0, VARSIZE("BASE引き继ぎ")
+	SIF GROUPMATCH(LOCAL, GETNUM(BASE, "身长"), GETNUM(BASE, "体重"), GETNUM(BASE, "バスト"), GETNUM(BASE, "ウェスト"), GETNUM(BASE, "ヒップ"), GETNUM(BASE, "肉棒"))
+		CONTINUE
+	SIF BASE引き继ぎ:对象:LOCAL
+		BASE保存:LOCAL = MAXBASE:对象:LOCAL
+NEXT
+
+;陷落素质を保存
+IF 陷落素质引き继ぎ:对象:0
+	FOR LOCAL, 150, 157
+		TALENT保存:LOCAL = TALENT:对象:LOCAL
+	NEXT
+ENDIF
+
+SIF 性别引き继ぎ:对象:0
+	性别保存 = TALENT:对象:性别
+
+SIF 淫乱素质引き继ぎ:对象:0
+	淫乱素质保存 = TALENT:对象:淫乱系
+
+IF 缔まり引き继ぎ:对象:0
+	Ｖ缔まり保存 = TALENT:对象:Ｖ紧致度
+	Ａ缔まり保存 = TALENT:对象:Ａ紧致度
+ENDIF
+
+IF 阴毛引き继ぎ:对象:0
+	阴毛现在值保存 = TALENT:对象:阴毛现在值
+	阴毛目标值保存 = TALENT:对象:阴毛目标值
+ENDIF
+
+IF 腋毛引き继ぎ:对象:0
+	腋毛现在值保存 = TALENT:对象:腋毛现在值
+	腋毛目标值保存 = TALENT:对象:腋毛目标值
+ENDIF
+
+IF ピアス引き继ぎ:对象:0
+	ピアス保存 = TALENT:对象:穿孔道具
+	ピアス穴保存 = TALENT:对象:穿孔穴
+ENDIF
+
+IF 特殊势力陷落引き继ぎ:对象:0
+	特殊势力陷落保存 = TALENT:对象:特殊势力陷落系
+	FOR LOCAL, 0, VARSIZE("SP_TRAIN_COUNT")
+		调教カウント保存:LOCAL = SP_TRAIN_COUNT:对象:LOCAL
+	NEXT
+ENDIF
+
+IF 性的嗜好引き继ぎ:对象:0
+	性的嗜好保存 = SEXUAL_PREFERENCE:对象:0
+	FOR LOCAL, 0, VARSIZE("SEXUAL_PREFERENCE_EXP")
+		性的嗜好经验保存:LOCAL = SEXUAL_PREFERENCE_EXP:对象:LOCAL
+	NEXT
+ENDIF
+
+IF タトゥー引き继ぎ:对象:0
+	FOR LOCAL, 0, VARSIZE("TATTOO")
+		タトゥー保存:LOCAL = %TATTOO:对象:LOCAL%
+	NEXT
+ENDIF
+
+IF キス引き继ぎ:对象:0
+	キス保存 = %SEXUAL_EXPERIENCE:对象:初体验_キス%
+	キスシチュ保存 = %SEXUAL_EXPERIENCE_SITUATION:对象:初体验_キス%
+	TALENT保存:GETNUM(TALENT, "无接吻经验") = TALENT:对象:无接吻经验
+ENDIF
+IF 童贞引き继ぎ:对象:0
+	童贞保存 = %SEXUAL_EXPERIENCE:对象:初体验_童贞%
+	童贞シチュ保存 = %SEXUAL_EXPERIENCE_SITUATION:对象:初体验_童贞%
+	TALENT保存:GETNUM(TALENT, "童贞") = TALENT:对象:童贞
+ENDIF
+IF 处女引き继ぎ:对象:0
+	处女保存 = %SEXUAL_EXPERIENCE:对象:初体验_处女%
+	处女シチュ保存 = %SEXUAL_EXPERIENCE_SITUATION:对象:初体验_处女%
+	TALENT保存:GETNUM(TALENT, "处女") = TALENT:对象:处女
+ENDIF
+IF アナル处女引き继ぎ:对象:0
+	アナル处女保存 = %SEXUAL_EXPERIENCE:对象:初体验_アナル处女%
+	アナル处女シチュ保存 = %SEXUAL_EXPERIENCE_SITUATION:对象:初体验_アナル处女%
+	TALENT保存:GETNUM(TALENT, "后庭处女") = TALENT:对象:后庭处女
+ENDIF
+
+IF スリーサイズ引き继ぎ:对象:0
+	BASE保存:GETNUM(BASE, "身长") = BASE:对象:身长
+	BASE保存:GETNUM(BASE, "体重") = BASE:对象:体重
+	BASE保存:GETNUM(BASE, "バスト") = BASE:对象:バスト
+	BASE保存:GETNUM(BASE, "ウェスト") = BASE:对象:ウェスト
+	BASE保存:GETNUM(BASE, "ヒップ") = BASE:对象:ヒップ
+	BASE保存:GETNUM(BASE, "肉棒") = BASE:对象:肉棒
+ENDIF
+
+IF バストサイズ引き继ぎ:对象:0
+	IF CFLAG:对象:妊娠时バストサイズ增加
+		バストサイズ保存 = GET_BUSTSIZE(对象) - 1
+	ELSE
+		バストサイズ保存 = GET_BUSTSIZE(对象)
+	ENDIF
+ENDIF
+
+SIF ペニスサイズ引き继ぎ:对象:0
+	ペニスサイズ保存 = GET_PENISSIZE(对象)
+SIF ヒップサイズ引き继ぎ:对象:0
+	ヒップサイズ保存 = GET_HIPSIZE(对象)
+SIF 体格引き继ぎ:对象:0
+	体格保存 = TALENT:对象:体格
+SIF 体型引き继ぎ:对象:0
+	体型保存 = TALENT:对象:体型
+
+IF 研究开发引き继ぎ:对象:0
+	FOR LOCAL, 0, TECHNOLOGY_MAX_GENRE
+		研究开发保存:LOCAL = TECHNOLOGY_STATUS_CHARA:对象:LOCAL
+	NEXT
+ENDIF
+
+
+
+IF 妊娠记录引き继ぎ:对象:0
+	FOR LOCAL, 0, PREGNANT_RECORD_MAX
+		PREGNAMT_RECORD_FATHER保存:LOCAL = PREGNANT_RECORD_FATHER:对象:LOCAL
+		PREGNANT_RECORD_TIMES保存:LOCAL = PREGNANT_RECORD_TIMES:对象:LOCAL
+	NEXT
+ENDIF
+
+IF スキル引き继ぎ:对象:0
+	FOR LOCAL, 0, SKILL_GENRE_NUM
+		FOR LOCAL:1, 0, MAX_SKILL_SLOT
+			SKILL_NO_SLOT保存:LOCAL:(LOCAL:1) = SKILL_NO_SLOT:对象:LOCAL:(LOCAL:1)
+			SKILL_ID_SLOT保存:LOCAL:(LOCAL:1) = SKILL_ID_SLOT:对象:LOCAL:(LOCAL:1)
+		NEXT
+	NEXT
+ENDIF
+
+IF 衣装引き继ぎ:对象:0
+	FOR LOCAL, 0, CLOTH_PART_NUM
+		衣装保存:LOCAL = CLOTH:对象:LOCAL
+	NEXT
+ENDIF
+
+;初期化
+CALL INIT_CHARA(对象)
+
+;-----------ここから戻す作业--------------
+TALENT:对象:日常系 = TALENT保存:GETNUM(TALENT, "日常系")
+
+
+;ABLを戻す
+FOR LOCAL, 0, VARSIZE("ABL引き继ぎ")
+	SIF ABL引き继ぎ:对象:LOCAL
+		ABL:对象:LOCAL = ABL保存:LOCAL
+NEXT
+
+;TALENTを戻す
+FOR LOCAL, 0, VARSIZE("TALENT引き继ぎ")
+	SIF TALENT引き继ぎ:对象:LOCAL
+		TALENT:对象:LOCAL = TALENT保存:LOCAL
+NEXT
+
+;EXPを戻す
+FOR LOCAL, 40, 70
+	SIF EXP引き继ぎ:对象:LOCAL
+		EXP:对象:LOCAL = EXP保存:LOCAL
+NEXT
+
+;别途保存するやつ
+FOR LOCAL, 90, 94
+	SIF EXP引き继ぎ:对象:LOCAL
+		EXP:对象:LOCAL = EXP保存:LOCAL
+NEXT
+
+
+;CFLAGを戻す
+SIF CFLAG引き继ぎ:对象:GETNUM(CFLAG, "好感度")
+	CFLAG:对象:好感度 = CFLAG保存:GETNUM(CFLAG, "好感度")
+SIF CFLAG引き继ぎ:对象:GETNUM(CFLAG, "从属度")
+	CFLAG:对象:从属度 = CFLAG保存:GETNUM(CFLAG, "从属度")
+SIF CFLAG引き继ぎ:对象:GETNUM(CFLAG, "依存度")
+	CFLAG:对象:依存度 = CFLAG保存:GETNUM(CFLAG, "依存度")
+SIF CFLAG引き继ぎ:对象:GETNUM(CFLAG, "支配度")
+	CFLAG:对象:支配度 = CFLAG保存:GETNUM(CFLAG, "支配度")
+
+;BASEを戻す
+FOR LOCAL, 0, VARSIZE("BASE引き继ぎ")
+	SIF GROUPMATCH(LOCAL, GETNUM(BASE, "身长"), GETNUM(BASE, "体重"), GETNUM(BASE, "バスト"), GETNUM(BASE, "ウェスト"), GETNUM(BASE, "ヒップ"), GETNUM(BASE, "肉棒"))
+		CONTINUE
+	SIF BASE引き继ぎ:对象:LOCAL
+		MAXBASE:对象:LOCAL = BASE保存:LOCAL
+NEXT
+
+SIF 性别引き继ぎ:对象:0
+	TALENT:对象:性别 = 性别保存
+
+;陷落素质を戻す
+IF 陷落素质引き继ぎ:对象:0
+	FOR LOCAL, 150, 157
+		TALENT:对象:LOCAL = TALENT保存:LOCAL
+	NEXT
+ENDIF
+
+SIF 淫乱素质引き继ぎ:对象:0
+	TALENT:对象:淫乱系 = 淫乱素质保存
+
+IF 缔まり引き继ぎ:对象:0
+	TALENT:对象:Ｖ紧致度 = Ｖ缔まり保存
+	TALENT:对象:Ａ紧致度 = Ａ缔まり保存
+ENDIF
+
+IF 阴毛引き继ぎ:对象:0
+	TALENT:对象:阴毛现在值 = 阴毛现在值保存
+	TALENT:对象:阴毛目标值 = 阴毛目标值保存
+ENDIF
+
+IF 腋毛引き继ぎ:对象:0
+	TALENT:对象:腋毛现在值 = 腋毛现在值保存
+	TALENT:对象:腋毛目标值 = 腋毛目标值保存
+ENDIF
+
+IF ピアス引き继ぎ:对象:0
+	TALENT:对象:穿孔道具 = ピアス保存
+	TALENT:对象:穿孔穴 =ピアス穴保存
+ENDIF
+
+IF 特殊势力陷落引き继ぎ:对象:0
+	TALENT:对象:特殊势力陷落系 = 特殊势力陷落保存
+	FOR LOCAL, 0, VARSIZE("SP_TRAIN_COUNT")
+		SP_TRAIN_COUNT:对象:LOCAL = 调教カウント保存:LOCAL
+	NEXT
+ENDIF
+
+IF 性的嗜好引き继ぎ:对象:0
+	SEXUAL_PREFERENCE:对象:0 = 性的嗜好保存
+	FOR LOCAL, 0, VARSIZE("SEXUAL_PREFERENCE_EXP")
+		SEXUAL_PREFERENCE_EXP:对象:LOCAL = 性的嗜好经验保存:LOCAL
+	NEXT
+ENDIF
+
+IF タトゥー引き继ぎ:对象:0
+	FOR LOCAL, 0, VARSIZE("TATTOO")
+		TATTOO:对象:LOCAL = %タトゥー保存:LOCAL%
+	NEXT
+ENDIF
+
+IF キス引き继ぎ:对象:0
+	SEXUAL_EXPERIENCE:对象:初体验_キス = %キス保存%
+	SEXUAL_LAST_EXPERIENCE:对象:初体验_キス = %キス保存%
+	SEXUAL_EXPERIENCE_SITUATION:对象:初体验_キス = %キスシチュ保存%
+	SEXUAL_LAST_EXPERIENCE_SITUATION:对象:初体验_キス = %キスシチュ保存%
+	TALENT:对象:无接吻经验 = TALENT保存:GETNUM(TALENT, "无接吻经验")
+ENDIF
+IF 童贞引き继ぎ:对象:0
+	SEXUAL_EXPERIENCE:对象:初体验_童贞 = %童贞保存%
+	SEXUAL_LAST_EXPERIENCE:对象:初体验_童贞 = %童贞保存%
+	TALENT:对象:童贞 = TALENT保存:GETNUM(TALENT, "童贞")
+	SEXUAL_EXPERIENCE_SITUATION:对象:初体验_童贞 = %童贞シチュ保存%
+	SEXUAL_LAST_EXPERIENCE_SITUATION:对象:初体验_童贞 = %童贞シチュ保存%
+ENDIF
+IF 处女引き继ぎ:对象:0
+	SEXUAL_EXPERIENCE:对象:初体验_处女 = %处女保存%
+	SEXUAL_LAST_EXPERIENCE:对象:初体验_处女 = %处女保存%
+	TALENT:对象:处女 = TALENT保存:GETNUM(TALENT, "处女")
+	SEXUAL_EXPERIENCE_SITUATION:对象:初体验_处女 = %处女シチュ保存%
+	SEXUAL_LAST_EXPERIENCE_SITUATION:对象:初体验_处女 = %处女シチュ保存%
+ENDIF
+IF アナル处女引き继ぎ:对象:0
+	SEXUAL_EXPERIENCE:对象:初体验_アナル处女 = %アナル处女保存%
+	SEXUAL_LAST_EXPERIENCE:对象:初体验_アナル处女 = %アナル处女保存%
+	SEXUAL_EXPERIENCE_SITUATION:对象:初体验_アナル处女 = %アナル处女シチュ保存%
+	SEXUAL_LAST_EXPERIENCE_SITUATION:对象:初体验_アナル处女 = %アナル处女シチュ保存%
+
+	TALENT:对象:后庭处女 = TALENT保存:GETNUM(TALENT, "后庭处女")
+ENDIF
+
+SIF バストサイズ引き继ぎ:对象:0
+	CALL SET_BUSTSIZE(对象, バストサイズ保存)
+
+SIF ペニスサイズ引き继ぎ:对象:0
+	CALL SET_PENISSIZE(对象, ペニスサイズ保存)
+
+SIF ヒップサイズ引き继ぎ:对象:0
+	CALL SET_HIPSIZE(对象, ヒップサイズ保存)
+
+SIF 体格引き继ぎ:对象:0
+	TALENT:对象:体格 = 体格保存
+SIF 体型引き继ぎ:对象:0
+	TALENT:对象:体型 = 体型保存
+
+IF 研究开发引き继ぎ:对象:0
+	FOR LOCAL, 0, TECHNOLOGY_MAX_GENRE
+		TECHNOLOGY_STATUS_CHARA:对象:LOCAL = 研究开发保存:LOCAL
+	NEXT
+ENDIF
+
+IF スリーサイズ引き继ぎ:对象:0
+	MAXBASE:对象:身长 = BASE保存:GETNUM(BASE, "身长")
+	MAXBASE:对象:体重 = BASE保存:GETNUM(BASE, "体重")
+	MAXBASE:对象:バスト = BASE保存:GETNUM(BASE, "バスト")
+	MAXBASE:对象:ウェスト = BASE保存:GETNUM(BASE, "ウェスト")
+	MAXBASE:对象:ヒップ = BASE保存:GETNUM(BASE, "ヒップ")
+	MAXBASE:对象:肉棒 = BASE保存:GETNUM(BASE, "肉棒")
+	BASE:对象:身长 = MAXBASE:对象:身长
+	BASE:对象:体重 = MAXBASE:对象:体重
+	BASE:对象:バスト = MAXBASE:对象:バスト
+	BASE:对象:ウェスト = MAXBASE:对象:ウェスト
+	BASE:对象:ヒップ  = MAXBASE:对象:ヒップ
+	BASE:对象:肉棒 = MAXBASE:对象:肉棒
+ENDIF
+
+IF 妊娠记录引き继ぎ:对象:0
+	FOR LOCAL, 0, PREGNANT_RECORD_MAX
+		PREGNANT_RECORD_FATHER:对象:LOCAL = PREGNAMT_RECORD_FATHER保存:LOCAL
+		PREGNANT_RECORD_TIMES:对象:LOCAL = PREGNANT_RECORD_TIMES保存:LOCAL
+	NEXT
+ENDIF
+
+IF スキル引き继ぎ:对象:0
+	FOR LOCAL, 0, SKILL_GENRE_NUM
+		FOR LOCAL:1, 0, MAX_SKILL_SLOT
+			SKILL_NO_SLOT:对象:LOCAL:(LOCAL:1) = SKILL_NO_SLOT保存:LOCAL:(LOCAL:1)
+			SKILL_ID_SLOT:对象:LOCAL:(LOCAL:1) = SKILL_ID_SLOT保存:LOCAL:(LOCAL:1)
+		NEXT
+	NEXT
+ENDIF
+
+IF 衣装引き继ぎ:对象:0
+	FOR LOCAL, 0, CLOTH_PART_NUM
+		CLOTH:对象:LOCAL = 衣装保存:LOCAL
+	NEXT
+ENDIF
+
+RETURN
+
+
+@PASS_CHARA_CHECK_SHOW_TALENT(ARG:0)
+#FUNCTION
+{
+	RETURNF !GROUPMATCH(ARG:0, GETNUM(TALENT, "性别"), GETNUM(TALENT, "童贞"), GETNUM(TALENT, "处女"), GETNUM(TALENT, "无接吻经验"), GETNUM(TALENT, "后庭处女"),
+		GETNUM(TALENT, "恋慕"), GETNUM(TALENT, "亲爱"), GETNUM(TALENT, "恋人"), GETNUM(TALENT, "服从"), GETNUM(TALENT, "隶属"), GETNUM(TALENT, "烙印"), GETNUM(TALENT,"主人"), GETNUM(TALENT, "所有者"), GETNUM(TALENT, "亲友"),
+		GETNUM(TALENT, "崩坏"), GETNUM(TALENT, "空虚"), GETNUM(TALENT, "正妻"), GETNUM(TALENT, "妾"), GETNUM(TALENT, "妊娠"), GETNUM(TALENT, "育儿中"),
+		GETNUM(TALENT, "触手妊娠"), GETNUM(TALENT, "Ａ触手妊娠"), GETNUM(TALENT, "Ｕ触手妊娠"), GETNUM(TALENT, "小孩人质"),
+		GETNUM(TALENT, "胸围尺寸"), GETNUM(TALENT, "阴茎尺寸"),
+		GETNUM(TALENT, "母性"))
+}

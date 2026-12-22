@@ -1,0 +1,315 @@
+﻿;-------------------------------------------------
+;## 「政务を行う」の存在判定
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA9_COM1_EXIST
+RETURN 1
+
+;-------------------------------------------------
+;## 「政务を行う」の名称
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA9_COM1_NAME
+RESULTS:0 '= "执行政务"
+RETURN 1
+
+;-------------------------------------------------
+;## 「政务を行う」の选择可否
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA9_COM1_CHECK
+RETURN 1
+
+;-------------------------------------------------
+;## 「政务を行う」の选择可能角色存在判定
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA9_COM1_CHECKCHARA(ARG:0)
+
+SIF MASTER == ARG:0
+	RETURN 0
+SIF CFLAG:(ARG:0):行动济み
+	RETURN 0
+SIF CFLAG:(ARG:0):捕虏先
+	RETURN 0
+SIF CFLAG:MASTER:所属 != CFLAG:(ARG:0):所属
+	RETURN 0
+SIF CFLAG:(ARG:0):行动不能状态 == 行动不能_临月
+	RETURN 0
+SIF COOLTIME:(ARG:0):0
+	RETURN 0
+SIF IS_ANIMAL(ARG:0)
+	RETURN 0
+
+RETURN 1
+
+;-------------------------------------------------
+;## 「政务を行う」のメイン处理
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA9_COM1_MAIN
+#DIM L_COUNTER
+#DIM 对象
+
+;重置
+CALL COM_AUTO_RANDOMIZED_WEIGHTED_START
+
+;候补追加
+FOR L_COUNTER, 0, CHARANUM
+	CALL SHOP_LIFE48_MAP1_AREA9_COM1_CHECKCHARA(L_COUNTER)
+	SIF !RESULT
+		CONTINUE
+	CALL COM_AUTO_RANDOMIZED_WEIGHTED_VALUE(L_COUNTER, 10)
+NEXT
+
+;结果取得
+对象 = COM_AUTO_RANDOMIZED_WEIGHTED_RESULT()
+;候选为空时会返回 -1：直接拿去索引角色数组会炸（TRAIN_TARGET_SETTING 等）
+IF 对象 < 0
+	PRINTFORMW  现在没有合适的人在，什么都没发生。
+	RETURN 0
+ENDIF
+
+CALL SHOP_LIFE48_MAP1_AREA9_COM1_TEXT_1(对象)
+WAIT
+CALL FIRST_IMPRESSION(对象)
+PRINTL 
+CALL SHOP_LIFE48_MAP1_AREA9_COM1_TEXT_2(对象)
+WAIT
+
+LINES_SHOP = LINECOUNT
+
+CFLAG:对象:行动济み = 1
+SHOP_TIME ++
+BEGIN TURNEND
+
+RETURN 1
+
+;-------------------------------------------------
+;## 描写１
+;	口上主が自由に变えられるように
+;	@KOJO_EVENT_DEFAULT(ARG)に移した方がいいかも
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA9_COM1_TEXT_1(对象)
+#DIM 对象
+#DIM 主人公下手フラグ
+#DIM 对象下手フラグ
+
+IF WEATHERNUM == 天候_雨天
+	PRINTFORM  雨声回响
+ELSEIF WEATHERNUM == 天候_雪天
+	PRINTFORM  雪落无声
+ELSE
+	PRINTFORM  静静的
+ENDIF
+
+PRINTFORML  进入办公室后，将政务这个没落的%ANAME(对象)%抬头看了看
+;TranslatedMark 执务室に入ると政务をこ没有ていた%ANAME(对象)%が颜を上げた
+PRINTFORML  %CALLNAME:MASTER%决定帮忙%ANAME(对象)%
+;TranslatedMark %CALLNAME:MASTER%は%ANAME(对象)%の手传いをすることにした
+
+;-------------------------------------------------
+;## 描写２
+;-------------------------------------------------
+@SHOP_LIFE48_MAP1_AREA9_COM1_TEXT_2(对象)
+#DIM 对象
+#DIM 主人公下手フラグ
+#DIM 对象下手フラグ
+#DIM 能力, 1
+#DIM 经验值, 1
+
+PRINTL 
+对象下手フラグ = 0
+IF ABL:(对象):政治 < 30
+	PRINTFORML  内容好像很难，%ANAME(对象)%在玩算盘
+	;TranslatedMark 内容が难しいらしく、%ANAME(对象)%は算盘で游んでいる
+	PRINTFORMW  %ANAME(MASTER)%提出帮忙，%ANAME(对象)%说想让你从工作内容中得知
+	;TranslatedMark %ANAME(MASTER)%が手传いを申し出ると、%ANAME(对象)%は仕事の内容から教えて欲しいと言ってきた
+	对象下手フラグ = 2
+ELSEIF ABL:(对象):政治 < 50
+	PRINTFORML  %ANAME(对象)%把一个踉跄的文字写在帐上
+	;TranslatedMark %ANAME(对象)%はよろけた文字を账簿に书いている
+	PRINTFORMW  %ANAME(MASTER)%提出帮忙，%ANAME(对象)%浮现出得救的表情
+	;TranslatedMark %ANAME(MASTER)%が手传いを申し出ると、%ANAME(对象)%は助かったと言わんばかりの表情を浮かべた
+	对象下手フラグ = 1
+ELSE
+	对象下手フラグ = 0
+	PRINTFORML  %ANAME(对象)%轻而易举地记下帐簿，没完没了地处理政务
+	;TranslatedMark %ANAME(对象)%はすらすらと账簿を记してそつなく政务をこ没有ている
+	PRINTFORMW  %ANAME(MASTER)%提出帮忙，%ANAME(对象)%交给了几个未处理的工作
+	;TranslatedMark %ANAME(MASTER)%が手传いを申し出ると、%ANAME(对象)%は未处理の仕事を几つか渡してきた
+ENDIF
+
+PRINTL 
+IF ABL:(MASTER):政治 < 30
+	主人公下手フラグ = 2
+	IF 主人公下手フラグ == 2
+		PRINTFORML  但是%ANAME(MASTER)%也因为难解而无法承受，决定转动算盘……
+		;TranslatedMark しかし%ANAME(MASTER)%にも难解で手に负えず算盘を转がすことにした…
+	ELSEIF 主人公下手フラグ == 1
+		PRINTFORML  但是，%ANAME(MASTER)%似乎是把%ANAME(对象)%挂在圈子里，计算迟了……
+		;TranslatedMark しかし%ANAME(MASTER)%は%ANAME(对象)%に轮をかけて计算が迟いようだ…
+	ELSE
+		PRINTFORML  但是%ANAME(MASTER)%似乎很难理解，无法承受……
+		;TranslatedMark しかし%ANAME(MASTER)%には难解で手に负えないようだ…
+	ENDIF
+ELSEIF ABL:(MASTER):政治 < 50
+	主人公下手フラグ = 1
+	IF 对象下手フラグ == 2
+		PRINTFORML  但是%ANAME(MASTER)%似乎也不算快……
+		;TranslatedMark しかし%ANAME(MASTER)%も计算が早いわけではようだ…
+	ELSEIF 对象下手フラグ == 1
+		PRINTFORML  但是%ANAME(MASTER)%的文字也是%ANAME(对象)%和橡子的比较…
+		;TranslatedMark しかし%ANAME(MASTER)%の文字も%ANAME(对象)%とどんぐりの背比べだ…
+	ELSE
+		PRINTFORML  因为有计算不对的地方，所以向%ANAME(对象)%确认了……
+		;TranslatedMark 计算が合わない个所があったので%ANAME(对象)%に确认をとった…
+	ENDIF
+ELSE
+	主人公下手フラグ = 0
+	IF 对象下手フラグ == 2
+		PRINTFORML  在%ANAME(对象)%的旁边，一边记账，一边给出了正确的建议……
+		;TranslatedMark %ANAME(对象)%の横で账簿を书き进めながら、的确な助言をすることができた…
+	ELSEIF 对象下手フラグ == 1
+		PRINTFORML  一边给%ANAME(对象)%正确的建议，一边记账……
+		;TranslatedMark %ANAME(对象)%に的确な助言をしながら账簿を书き进めていく…
+	ELSE
+		PRINTFORML  在查看积存的账簿时，处理得非常顺利……
+		;TranslatedMark 溜まっていた账簿が见る间に片付き非常に政务が捗った…
+	ENDIF
+ENDIF
+;---------------------------------------------------------------------- 
+;经验值の表示对象
+;---------------------------------------------------------------------- 
+PRINTL 
+
+SETCOLOR COLOR("シルバー")
+PRINTFORML  <%ANAME(对象)%>
+能力 = GETNUM(ABL, "政治")
+经验值 = GETNUM(EXP, "政治经验值")
+IF GETNUM(EXP, "政治经验值")
+CALL PRINT_ADD_EXP(对象, EXPNAME:(经验值), RAND(10, 15))
+ENDIF
+
+;相手より得意なことをしていると尊敬され、相手より下手なことをしていると心配される
+LOCAL:0 = 0
+;引き分け
+IF (主人公下手フラグ == 2 && 对象下手フラグ == 2) || (主人公下手フラグ == 1 && 对象下手フラグ == 1) || (主人公下手フラグ == 0 && 对象下手フラグ == 0)
+	LOCAL:0 = 50 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 2, LOCAL:0)
+	PRINTFORM  好感度+{LOCAL:0}({CFLAG:(对象):2})
+	PRINT   
+	LOCAL:0 = 25 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 3, LOCAL:0)
+	PRINTFORM  依赖度+{LOCAL:0}({CFLAG:(对象):3})
+	;TranslatedMark 依存度+{LOCAL:0}({CFLAG:(对象):3})
+	PRINT   
+	LOCAL:0 = 25 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 4, LOCAL:0)
+	PRINTFORM  从属度+{LOCAL:0}({CFLAG:(对象):4})
+	;TranslatedMark 从属度+{LOCAL:0}({CFLAG:(对象):4})
+	PRINTL 
+;大胜利
+ELSEIF 主人公下手フラグ == 0 && 对象下手フラグ == 2
+	LOCAL:0 = 90 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 2, LOCAL:0)
+	PRINTFORM  好感度+{LOCAL:0}({CFLAG:(对象):2})
+	PRINT   
+	LOCAL:0 = 10 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 3, LOCAL:0)
+	PRINTFORM  依赖度+{LOCAL:0}({CFLAG:(对象):3})
+	;TranslatedMark 依存度+{LOCAL:0}({CFLAG:(对象):3})
+	PRINT   
+	LOCAL:0 = 80 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 4, LOCAL:0)
+	PRINTFORM  从属度+{LOCAL:0}({CFLAG:(对象):4})
+	;TranslatedMark 从属度+{LOCAL:0}({CFLAG:(对象):4})
+	PRINTL 
+;胜利
+ELSEIF (主人公下手フラグ == 0 && 对象下手フラグ == 1) || (主人公下手フラグ == 1 && 对象下手フラグ == 2)
+	LOCAL:0 = 50 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 2, LOCAL:0)
+	PRINTFORM  好感度+{LOCAL:0}({CFLAG:(对象):2})
+	PRINT   
+	LOCAL:0 = 25 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 3, LOCAL:0)
+	PRINTFORM  依赖度+{LOCAL:0}({CFLAG:(对象):3})
+	;TranslatedMark 依存度+{LOCAL:0}({CFLAG:(对象):3})
+	PRINT   
+	LOCAL:0 = 50 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 4, LOCAL:0)
+	PRINTFORM  从属度+{LOCAL:0}({CFLAG:(对象):4})
+	;TranslatedMark 从属度+{LOCAL:0}({CFLAG:(对象):4})
+	PRINTL 
+;败北
+ELSEIF (主人公下手フラグ == 1 && 对象下手フラグ == 0) || (主人公下手フラグ == 2 && 对象下手フラグ == 1)
+	LOCAL:0 = 25 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 2, LOCAL:0)
+	PRINTFORM  好感度+{LOCAL:0}({CFLAG:(对象):2})
+	PRINT   
+	LOCAL:0 = 50 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 3, LOCAL:0)
+	PRINTFORM  依赖度+{LOCAL:0}({CFLAG:(对象):3})
+	;TranslatedMark 依存度+{LOCAL:0}({CFLAG:(对象):3})
+	PRINT   
+	LOCAL:0 = 25 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 4, LOCAL:0)
+	PRINTFORM  从属度+{LOCAL:0}({CFLAG:(对象):4})
+	;TranslatedMark 从属度+{LOCAL:0}({CFLAG:(对象):4})
+	PRINTL 
+;大败北
+ELSEIF 主人公下手フラグ == 2 && 对象下手フラグ == 0
+	LOCAL:0 = 10 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 2, LOCAL:0)
+	PRINTFORM  好感度+{LOCAL:0}({CFLAG:(对象):2})
+	PRINT   
+	LOCAL:0 = 80 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 3, LOCAL:0)
+	PRINTFORM  依赖度+{LOCAL:0}({CFLAG:(对象):3})
+	;TranslatedMark 依存度+{LOCAL:0}({CFLAG:(对象):3})
+	PRINT   
+	LOCAL:0 = 10 + RAND:10
+	CALL CHARA_ADD_EMOTION((对象), 4, LOCAL:0)
+	PRINTFORM  从属度+{LOCAL:0}({CFLAG:(对象):4})
+	;TranslatedMark 从属度+{LOCAL:0}({CFLAG:(对象):4})
+	PRINTL 
+ENDIF
+
+;精神力の强化
+IF MAXBASE:(对象):精神力 < 3000 || (MAXBASE:(对象):精神力 < 3500 && RAND:5 == 0)
+	MAXBASE:(对象):精神力 += 10 + RAND:2
+ENDIF
+;气力の强化
+IF MAXBASE:(对象):气力 < 1600
+	MAXBASE:(对象):气力 += 10 + RAND:2
+ELSEIF MAXBASE:(对象):气力 < 2000 && RAND:2 == 0
+	MAXBASE:(对象):气力 += 10 + RAND:2
+ELSEIF MAXBASE:(对象):气力 < 2500 && RAND:6 == 0
+	MAXBASE:(对象):气力 += 10 + RAND:2
+ENDIF
+RESETCOLOR
+CALL TRAIN_AUTO_ABLUP(对象)
+
+;---------------------------------------------------------------------- 
+;经验值の表示主人公
+;---------------------------------------------------------------------- 
+PRINTL 
+
+SETCOLOR COLOR("シルバー")
+PRINTFORML  <%ANAME(MASTER)%>
+能力 = GETNUM(ABL, "政治")
+经验值 = GETNUM(EXP, "政治经验值")
+IF GETNUM(EXP, "政治经验值")
+CALL PRINT_ADD_EXP(MASTER, EXPNAME:(经验值), RAND(10, 15))
+ENDIF
+
+IF MAXBASE:(MASTER):精神力 < 3000 || (MAXBASE:(MASTER):精神力 < 3500 && RAND:5 == 0)
+	MAXBASE:(MASTER):精神力 += 1 + RAND:2
+ENDIF
+IF MAXBASE:(MASTER):气力 < 1600
+	MAXBASE:(MASTER):气力 += 1 + RAND:2
+ELSEIF MAXBASE:(MASTER):气力 < 2000 && RAND:2 == 0
+	MAXBASE:(MASTER):气力 += 1 + RAND:2
+ELSEIF MAXBASE:(MASTER):气力 < 2500 && RAND:6 == 0
+	MAXBASE:(MASTER):气力 += 1 + RAND:2
+ENDIF
+RESETCOLOR
+CALL TRAIN_AUTO_ABLUP(MASTER)
+
+RETURN 0
+

@@ -1,0 +1,125 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_BOOKSHOP_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_BOOKSHOP_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_BOOKSHOP(对象)
+#DIM 对象
+
+IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORML 发现一个旧书店后走了进去
+	PRINTFORML 店主是一个年轻的少女，正一脸无聊地叼着笔不知在干什么
+	PRINTFORMW 注意到进门的%ANAME(对象)%，她打量了一下%ANAME(对象)%的身体，立刻像想到什么一样在纸上画起了东西
+ELSE
+	PRINTFORML 发现一个旧书店后走了进去
+	PRINTFORML 里面有一位中年店主正在柜台内读书
+	PRINTFORMW 他瞥了这边一眼后又把视线移回了书上
+ENDIF
+
+PRINTL
+PRINTFORML 怎么办？
+CALL ASK_MULTI("读兵法书" ,"读料理书" ,"读魔术书")
+IF RESULT == 0
+	PRINTFORMW 阅读了兵法书
+	PRINTFORML
+	PRINTFORMW 很有参考价值
+	CALL PRINT_ADD_EXP(对象, "知略经验值",RAND:80 + 60, 1)
+ELSEIF RESULT == 1
+	PRINTFORMW 阅读了料理书
+	PRINTFORML
+	PRINTFORMW 记住了新的食谱
+	CALL PRINT_ADD_EXP(对象, "料理经验值",RAND:80 + 60, 1)
+ELSEIF RESULT == 2
+	PRINTFORMW 把手伸向了魔术书
+	PRINTFORML
+	IF TALENT:对象:妖术知识 == 1
+		PRINTFORMW 学到了魔术的窍门
+		CALL PRINT_ADD_EXP(对象, "妖术经验值",RAND:80 + 60, 1)
+	ELSE
+		PRINTFORMW 但是书里面都是乱七八糟的东西不知道到底写了什么
+	ENDIF
+ENDIF
+IF RAND:2 || IS_MALE(对象)
+	RETURN
+ENDIF
+
+IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+	PRINTFORML
+	PRINTFORML 读着书的%ANAME(对象)%，头脑渐渐发昏
+	PRINTFORML 感觉到有什么不对劲的时候，%ANAME(对象)%的意识已经模糊，呆立在了原地
+	PRINTFORMW 看到%ANAME(对象)%这个样子的少女扔下笔，慢慢靠了过来……
+	PRINTFORML
+	PRINTFORML 书店里卖的不只有旧书，在一个隐秘的角落里，还悄悄摆放着各种各样的百合同人志
+	PRINTFORMW 这些同人志好像很受一些少女的欢迎，每天都有红着脸偷偷来这里翻看的女生
+	PRINTFORML 被当做服务生的%ANAME(对象)%，每天的任务就是在少女们来看书的时候，按照漫画里的描述侍奉她们的小穴
+	PRINTFORML 一边朗读着书里的对白，一边努力舔舐着少女的秘缝，每次都让她们浑身颤抖地沉浸到书的内容中去
+	PRINTFORML 少女们高潮的时候，为了不让爱液弄脏珍贵的书本，%ANAME(对象)% 只能用嘴接住她们飞溅的蜜汁，随后尽数吞进口中
+	PRINTFORMW 满足完客人的需求，%ANAME(对象)%再用舌头舔干净溢出的体液，替她们整理好弄乱的服装，满脸笑容地欢迎她们下次光临
+	CALL FUCK(对象, "欲望, 奉仕, 性技, 口淫, 百合", "接吻丧失",0, "少女顾客的秘贝", "", "", "催眠をかけられながら调教")
+	PRINTFORML
+	PRINTFORML 另外，那些同人志的作者好像就是店主本人
+	PRINTFORML 快要临近截稿日了，她积攒了很多压力，所以%ANAME(对象)%下班之后也会被带回家，在她画画期间抚慰她的下体
+	PRINTFORML 每当她灵感枯竭的时候，%ANAME(对象)%总是主动帮忙，让她在%ANAME(对象)%身上寻找灵感
+	PRINTFORML 被催眠术控制的%ANAME(对象)%，就算被摆成糟糕的姿势也没有怨言，甚至主动做出色情的动作供她参考
+	PRINTFORML 一天的工作结束以后，为了放松她的身体，%ANAME(对象)%也经常陪她一起入浴，用身体为她进行按摩
+	PRINTFORMW 多亏了%ANAME(对象)%的帮助，新的作品总算准时完成了。作品提交的那天晚上，二人为了庆祝胜利，整夜整夜缠绵在一起……
+	CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, 百合", "接吻丧失",0, @"少女店主的\@RAND:2 ? 秘贝 # 嘴唇\@", "", "", "催眠をかけられながら调教")
+	PRINTFORML
+	PRINTFORML 作品完成后就被解放了的%ANAME(对象)%，某天收到了店主寄来的新作
+	PRINTFORMW 不知为何里面的一位女主角和%ANAME(对象)%长得很像，令她感到十分在意
+ELSEIF CONFIG:203
+	PRINTFORML
+	PRINTFORML 读著书的%ANAME(对象)%、感觉到有什么不对劲
+	PRINTFORML 她发现手中的书有问题、%ANAME(对象)%故意装作意识不清、呆立在了原地
+	PRINTFORMW 看到这个样子的店长发出淫笑、靠近了%ANAME(对象)%……
+	PRINTFORML
+	PRINTFORML %ANAME(对象)%作为书店的看板娘在那工作
+	PRINTFORML 在店长的命令下、不仅是接待客人、摆货、订货、就连口交和性交也是热情的做着
+	PRINTFORMW 店长以为中了催眠术的%ANAME(对象)%、其实是主动做着这些事情
+	PRINTFORML 没有客人的时候会被店长抱到书店的阴暗处、来客人的时候就在柜台下面舔弄著店长的肉棒
+	PRINTFORML 当然所有的精液都会一滴不漏的接住、在奉仕过后也不忘用浓厚的接吻作为回礼
+	PRINTFORML 关店之后也会被他带回家、一边照顾他的日常生活一边被反复多次的内射中出
+	PRINTFORMW 直到某天%ANAME(对象)%感到有点无聊了、一边骑在店长身上摇动着腰、一边说出了真相……
+	PRINTFORML 在店长惊慌的同时榨取出了精液、%ANAME(对象)%站起身舔著沾满精液的手指说出了某个要求
+	PRINTFORML 第二天开始、书店的客人们得知只要在店内购买书籍就可以得到看板娘%ANAME(对象)%的奉仕
+	PRINTFORMW 看着店门口排起的长队、%ANAME(对象)%舔了舔嘴唇
+	CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("书店的店主"), @"书店的店主的\@RAND:2 ? 肉棒 # 嘴唇\@", "书店的店主", "", "假装被催眠后的看板娘日常")
+	CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("书店的店主"), @"书店的店主的\@RAND:2 ? 肉棒 # 嘴唇\@", "书店的店主", "", "假装被催眠后的看板娘日常")
+	PRINTFORML
+	PRINTFORML 但是这样的生活也没有持续太长时间、因为部下过来找到了她
+	PRINTFORMW %ANAME(对象)%虽然感到遗憾、但还是公务要紧、就榨取出身下一名男人的精液后离开了书店
+
+ELSE
+	PRINTFORML
+	PRINTFORML 读著书的%ANAME(对象)%、头脑渐渐发昏
+	PRINTFORML 感觉到有什么不对劲的时候、%ANAME(对象)%的意识已经模糊、呆立在了原地
+	PRINTFORMW 看到这个样子的店主发出淫笑、靠近了%ANAME(对象)%……
+	PRINTFORML
+	PRINTFORML %ANAME(对象)%作为书店的店员在那工作
+	PRINTFORML 在店长的命令下、不仅是接待客人、摆货、订货、就连口交和性交也是热情的做着
+	PRINTFORMW 中了他的催眠术的%ANAME(对象)%被改变了认识和常识、认为这是理所当然的事情
+	PRINTFORML 没有客人的时候会被店长抱到书店的阴暗处、来客人的时候就在柜台下面舔弄著店长的肉棒
+	PRINTFORML 当然所有的精液都会一滴不漏的接住、在奉仕过后也不忘用浓厚的接吻作为回礼
+	PRINTFORML 关店之后也会被他带回家、一边照顾他的日常生活一边被反复多次的内射中出
+	PRINTFORMW 但是这所有事情对于现在的%ANAME(对象)%来说都是很普通的事、被他命令道怀上他的孩子后、子宫一阵蠢动、点了点头……
+	CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("书店的店主"), @"书店的店主的\@RAND:2 ? 肉棒 # 嘴唇\@", "书店的店主", "", "催眠をかけられながら调教")
+	CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("书店的店主"), @"书店的店主的\@RAND:2 ? 肉棒 # 嘴唇\@", "书店的店主", "", "催眠をかけられながら调教")
+	PRINTFORML
+	PRINTFORML 但是这样的生活也没有持续太长时间、有一次催眠中断了
+	PRINTFORMW %ANAME(对象)%虽然内心一片混乱、但还是在被他再次抓获之前逃出了书店
+ENDIF
+
+RETURN 1

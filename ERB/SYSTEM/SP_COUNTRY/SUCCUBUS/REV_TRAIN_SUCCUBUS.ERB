@@ -1,0 +1,70 @@
+﻿;-------------------------------------------------
+;定期イベント
+;-------------------------------------------------
+@SUCCUBUS_REV_TRAIN_REGULAR_EVENT(势力)
+#DIM 势力
+
+SIF FLAG:逆调教回数 == 0 || FLAG:逆调教回数 % 4 != 0
+	RETURN 0
+
+PRINTFORML 当调教时间临近之时、%ANAME(MASTER)%像往常一样被拘束在梦之世界中、
+;TranslatedMark 调教の时间が近づくと、%ANAME(MASTER)%はいつものように梦の世界で拘束され、
+PRINTFORMW 剩下的就只是等著被梦魔们责弄了
+;TranslatedMark あとはサキュバス达に弄ばれるのを待つのみとなった
+PRINTFORML 到来的梦魔、说道差不多该老实接受了吧
+;TranslatedMark やってきたサキュバスは、そろそろ素直になってくれたかしらと访ねてきた
+PRINTFORMW 如果加入我们的话、这样的事情就可以随便做了……
+;TranslatedMark 私たちの仲间になれば、こういうコトもし放题よ、と……
+PRINTFORML 即使一直拒绝、这些家伙也肯定会继续责弄自己吧
+;TranslatedMark このまま拒否し续けても、こいつらは自分を弄び续けるだろう
+PRINTFORML 点头的话、肯定会变得轻松很多
+;TranslatedMark 首を縦に振れば、いくらかは乐になれるのかもしれない
+PRINTFORMW 该怎么办……
+;TranslatedMark どうするべきだろうか……
+CALL ASK_YN("放弃抵抗并接受（梦魔化)", "不可能加入那些家伙")
+IF RESULT == 0
+	PRINTFORML %ANAME(MASTER)%点头的时候、梦魔们一起表示了欢迎
+	;TranslatedMark %ANAME(MASTER)%が颔くと、サキュバスたちは欢迎してくれた
+	CALL COLOR_PRINTW(@"然后、把%ANAME(MASTER)%转生为梦魔了……", カラー_ピンク)
+	TALENT:MASTER:阴毛目标值 = 阴毛_ハート型
+	TALENT:MASTER:阴毛现在值 = 阴毛_ハート型
+	SETCOLOR カラー_注意
+	PRINTFORMW %ANAME(MASTER)%成为了梦魔
+	;TranslatedMark %ANAME(MASTER)%は梦魔になりました
+	RESETCOLOR
+	SETBIT TALENT:MASTER:特殊势力陷落系, 特殊势力_サキュバス
+	CALL CHANGE_COUNTRY(MASTER, 势力, 1)
+	CALL PLAYER_FALLEN_TO_SP_COUNTRY(势力)
+	RETURN 1
+ELSE
+	PRINTFORML 是么、得到答案的梦魔并不是很在乎%ANAME(MASTER)%的拒绝
+	;TranslatedMark そう、と、%ANAME(MASTER)%の拒否を特に气にした风でもなくサキュバスは受け止める
+	PRINTFORML 那么就必须要教你更多更舒服的事情啦、那脸上露出了淫荡的笑容……
+	;TranslatedMark ならもっと气持ちいいことを教えてあげなくちゃねと、その颜は淫荡な笑みを浮かべた……
+	PRINTFORMW 她们就这样、围住了%ANAME(MASTER)%……
+	;TranslatedMark 彼女らはそのまま、%ANAME(MASTER)%に群がっていく……
+ENDIF
+
+;-------------------------------------------------
+;知り合いがきたときのイベント
+;-------------------------------------------------
+@SUCCUBUS_REV_TRAIN_MSG(势力, 知り合い参加者, 知り合い参加数)
+#DIM 势力
+#DIM REF 知り合い参加者
+#DIM 知り合い参加数
+CALL SINGLE_DRAWLINE
+PRINTFORML 当调教时间临近之时、%ANAME(MASTER)%像往常一样被拘束在梦之世界中、
+;TranslatedMark 调教の时间が近づくと、%ANAME(MASTER)%はいつものように梦の世界で拘束され、
+PRINTFORMW 剩下的就只是等著被她们责弄了
+;TranslatedMark あとは彼女达に、弄ばれるのを待つのみとなった
+PRINTFORMW 到来的梦魔、带来了%ANAME(MASTER)%的熟人
+;TranslatedMark やってきたサキュバスは、%ANAME(MASTER)%が良く见知った相手を连れてきていた
+PRINTFORMW %ANAME(知り合い参加者:0, 知り合い参加数)%…
+PRINTFORMW 和以往的%ANAME(知り合い参加者:0, 知り合い参加数)%完全不同。看来是彻底沦为了梦魔
+;TranslatedMark かつての%ANAME(知り合い参加者:0, 知り合い参加数)%ではない。どうやら梦魔になり果ててしまったようだ
+PRINTFORMW 用淫荡的视线、注视着%ANAME(MASTER)%……
+;TranslatedMark 淫荡な视线は、%ANAME(MASTER)%のからだに注がれている……
+PRINTFORMW 梦魔笑着说道、和认识的人做会更舒服吧
+;TranslatedMark サキュバスはニコニコ笑いながら、お知り合いとシたほうが气持ちよくなれるわ、と言ってきた
+PRINTFORMW 让我们开始享受吧。梦魔这么说的时候、%ANAME(知り合い参加者:0, 知り合い参加数)%直接靠到了%ANAME(MASTER)%身上……
+;TranslatedMark さあ乐しみましょう。サキュバスがそのように言うと、%ANAME(知り合い参加者:0, 知り合い参加数)%は%ANAME(MASTER)%に群がった……

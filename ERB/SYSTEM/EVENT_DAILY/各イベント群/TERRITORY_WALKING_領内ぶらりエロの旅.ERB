@@ -1,0 +1,1306 @@
+﻿@EVENT_DAILY_TERRITORY_WALKING_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;发生确率(1000分率 100で10%)
+;---------------------
+@EVENT_DAILY_TERRITORY_WALKING_RATE()
+RETURN 50
+
+
+;---------------------
+;确率以外の发生判定
+;---------------------
+@EVENT_DAILY_TERRITORY_WALKING_DECISION()
+
+;势力に所属していないか捕虏だと驮目
+SIF CFLAG:MASTER:所属 == 0 || CFLAG:MASTER:捕虏先 != 0
+	RETURN 0
+
+SIF DAY < 7
+	RETURN 0
+
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;ジャンル
+;---------------------
+@EVENT_DAILY_TERRITORY_WALKING_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_TERRITORY_WALKING_SETTARGET()
+;遭遇キャラの选出、该当キャラが见つからない场合はキャンセル
+FOR LOCAL, 0, CHARANUM
+	;同势力に所属しているキャラ
+	IF LOCAL != MASTER && CFLAG:(LOCAL):所属 == CFLAG:MASTER:所属 && !CFLAG:(LOCAL):捕虏先 && !IS_ANIMAL(LOCAL)
+		DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+		DAILY_TARGET_NUM ++
+	ENDIF
+NEXT
+SIF DAILY_TARGET_NUM < 1
+	RETURN 0
+
+RETURN 1
+;---------------------
+;本体
+;---------------------
+@EVENT_DAILY_TERRITORY_WALKING()
+#DIM 对象
+
+对象 = DAILY_TARGET:(RAND:DAILY_TARGET_NUM)
+
+PRINTFORMW 某天。休息日特别无聊、没什么事情做……
+PRINTFORMW %ANAME(MASTER)%为了消磨时间、决定在领地内一边视察一边闲逛
+PRINTFORMW 那么、要去哪里呢……
+PRINTFORML
+CALL ASK_MULTI("酒吧（人妻）", "欢乐街（乱交派对）", "在街上闲逛（多条路线）", "夜晚的繁华街道（卖淫竞拍）", "花街（妓女）", "贫民窟（流莺）", "还是算了")
+SELECTCASE RESULT
+	;酒吧（人妻路线）
+	CASE 0
+		PRINTFORMW 去酒吧看看吧
+		PRINTFORML …
+		PRINTFORMW ……
+		;1/4で酒场で饮んでるキャラと遭遇
+		IF !RAND:4
+			PRINTFORMW 到了酒吧、%ANAME(对象)%正在店里面喝着酒
+			SIF CFLAG:对象:面识 == 0
+				CFLAG:对象:面识 = 1
+			PRINTFORMW …哎呀。%ANAME(对象)%现在应该在工作才对呀……
+			PRINTFORML %ANAME(对象)%看到%ANAME(MASTER)%之后
+			PRINTFORMW 招手邀请%ANAME(MASTER)%来自己身边
+			PRINTFORML %ANAME(对象)%看起来已经完全喝醉了
+			PRINTFORMW 于是%ANAME(MASTER)%和%ANAME(对象)%亲密地喝着酒交流着……
+			CALL PRINT_ADD_EXP(MASTER, "肝脏经验值", RAND(5, 15), 1)
+			CALL PRINT_ADD_EXP(对象, "肝脏经验值", RAND(10, 30), 1)
+			CALL TRAIN_AUTO_ABLUP(MASTER)
+			CALL TRAIN_AUTO_ABLUP(对象)
+			CFLAG:对象:好感度 += 80
+			RETURN
+		ENDIF
+		;爱人化以降
+		IF DVAR:领内ぶらりエロの旅_人妻 == 8
+			PRINTFORML 成为%ANAME(MASTER)%的爱人的人妻好像平安生下了%ANAME(MASTER)%的孩子
+			;TranslatedMark %ANAME(MASTER)%の爱人となった人妻は%ANAME(MASTER)%の子供を无事出产したらしい
+			PRINTFORML 在候车室的她的丈夫来到了生完孩子的她身边
+			;TranslatedMark 出产を终えた彼女の元へ、待合室にいた彼女の夫がやってきた
+			PRINTFORML 丈夫对自己的孩子深信不疑，温柔地抱着抱着刚出生的婴儿的她
+			;TranslatedMark 夫は自分の子供だと信じて疑わない、生まれたばかりの赤ん坊を抱いている彼女を优しく包むように抱きしめた
+			PRINTFORMW 在时间允许的范围内，期待着父子三人的一刻，高兴地回去了
+			;TranslatedMark 时间の许す限り亲子三人のひと时を乐しみ、嬉しそうな样子で归っていった
+			PRINTL
+			PRINTFORML 目送丈夫的她温柔地抱起开始磨蹭的婴儿，开始喝母乳
+			;TranslatedMark 夫を见送った彼女はぐずり始めた赤ん坊を优しく抱き上げ母乳を饮ませ始めた
+			PRINTFORMW 也许是连自己的孩子吮吸乳头的触感都感到快感吧，她漏出了小小的吐气，让孩子喂奶
+			;TranslatedMark わが子が乳首を吸い上げる感触にすら快感を觉えるのか、彼女は小さな吐息を漏らし授乳させている
+			PRINTL
+			PRINTFORML 几分钟后，收到她的联络的%ANAME(MASTER)%静静地来了
+			;TranslatedMark 数分后、彼女から连络を受けた%ANAME(MASTER)%が静かにやって来る
+			PRINTFORML 看到%ANAME(MASTER)%的脸，哺乳中的她恶作剧般地笑着说："爸爸也想吃吗？"探问
+			;TranslatedMark %ANAME(MASTER)%の颜を见ると、授乳中の彼女は恶戯っぽく笑い、「お父さんものみたかった？」と寻ねてきた
+			PRINTFORML 看到%ANAME(MASTER)%点头，她把婴儿放在床上，把衣服踢到皮肤上，把乳头伸到%ANAME(MASTER)%的嘴边
+			;TranslatedMark %ANAME(MASTER)%が颔いたのを见ると彼女はベッドに赤ん坊を寝かせ服を肌蹴け、%ANAME(MASTER)%の口元に乳首を差し出した
+			PRINTFORML 她把%ANAME(MASTER)%的头抱在怀里，希望能更多地吸着母乳的乳头
+			;TranslatedMark 母乳を吹き出す乳首にもっと吸い付いてほしいと、彼女は%ANAME(MASTER)%の头を胸に抱いた
+			PRINTFORMW %ANAME(MASTER)%为了回应它，吸了吸乳头后，她表情荡漾，气势汹汹地喷出母乳，达到了顶峰
+			;TranslatedMark %ANAME(MASTER)%がそれに应えるように乳首を吸い上げると、彼女は表情を荡けさせ、势いよく母乳を喷き出しながら绝顶に达した
+			PRINTL
+			PRINTFORML 喷乳绝顶的她完全变成了发情的雌性，想要生完孩子的奖励
+			;TranslatedMark 喷乳绝顶した彼女はすっかり发情した雌の貌となり、出产を终えたご褒美が欲しいと、
+			PRINTFORML 淫乱地微笑着打开双脚，看到了湿透的秘部，邀请到了%ANAME(MASTER)%
+			;TranslatedMark 淫らに微笑みながら足を开くとびしょびしょになった秘部を见せ%ANAME(MASTER)%に诱ってきた
+			PRINTFORML 没能战胜那个诱惑，把她抱过来，对准备好的秘部怒不可遏。
+			;TranslatedMark その诱惑に胜てずに彼女を抱き寄せると准备の整っていた秘部に怒张をねじ込んだ。
+			PRINTFORML 用粗暴的腰使她尝到了用不认为生了孩子的那样的勒紧给予快感的阴道
+			;TranslatedMark 子供を产んだとは思えないほどの缔め付けで快感を与えてくる彼女の膣を荒々しい腰使いで味わった
+			PRINTFORMW 无法抑制的两人在梦中互相寻求，一夜相爱
+			;TranslatedMark 抑えの利かなくなった二人は梦中になって互いを求め、一晚中爱し合った
+			CALL FUCK(MASTER, "欲望, 性技, Ｃ, Ｍ, 射精, 接吻, Ｖ插入", "接吻丧失, 童贞丧失", 0, @"有爱人的人妻の唇", "", @"有爱人的人妻の膣", "和奸")
+			PRINTFORML
+			PRINTFORML 充分享受之后，黎明前离开了病房
+			;TranslatedMark たっぷり乐しんだ后、夜明け前に病室を出た
+			PRINTFORMW 她吻了%ANAME(MASTER)%很长时间，说"请让我再怀孕吧"，抱着孩子目送%ANAME(MASTER)%……
+			;TranslatedMark 彼女は%ANAME(MASTER)%に长いキスをして「また、私を孕ませてください」と告げ、子供を抱きかかえながら%ANAME(MASTER)%を见送った……
+			DVAR:领内ぶらりエロの旅_人妻 = 4
+		ELSEIF DVAR:领内ぶらりエロの旅_人妻 == 7
+			PRINTFORML %ANAME(MASTER)%来到了即将分娩的妻子住院的医院
+			;TranslatedMark %ANAME(MASTER)%は出产间近の爱人となった人妻が入院している病院を访れた
+			PRINTFORML 在去她房间的路上，看到了在走廊向这边走来的她的丈夫
+			;TranslatedMark 彼女の部屋に向かう途中、廊下をこちら侧へと步いてくる彼女の夫を见かけた
+			PRINTFORMW 好像是会面结束后正要回去，她的丈夫不介意这边，向门口走去
+			;TranslatedMark 面会を终わらせ归るところだったらしく、彼女の夫はこちらを气にすることもなく玄关の方へ步き去っていった
+			PRINTL
+			PRINTFORMW %ANAME(MASTER)%一边这样想着，一边把手伸向她房间的门……
+			;TranslatedMark 病室にいるところを见られない限り问题はないだろう、そう考えながら%ANAME(MASTER)%は彼女の部屋の扉に手を伸ばした……
+			PRINTL
+			PRINTFORML 躺在床上的她看到%ANAME(MASTER)%的脸，像是被鼓励了似的露出了笑容
+			;TranslatedMark ベッドに寝转がる彼女が%ANAME(MASTER)%の颜を见ると、元气づけられたように笑颜を向けてきた
+			PRINTFORMW %ANAME(MASTER)%从心底鼓励对必须欺骗丈夫抚养孩子感到不安的她
+			;TranslatedMark %ANAME(MASTER)%は、夫を骗して育儿せねばならないことに不安を感じている彼女を心の底から励ました
+			PRINTFORML
+			PRINTFORMW 她躺在床上与%ANAME(MASTER)%接吻，温柔地抚摸着大肚子，挥手送别%ANAME(MASTER)%……
+			;TranslatedMark 彼女はベッドの上に横たわったまま%ANAME(MASTER)%と浓厚なキスを交わしと、大きなお腹を优しく抚でてながら手を振って%ANAME(MASTER)%を见送った……
+			DVAR:领内ぶらりエロの旅_人妻 += 1
+		ELSEIF DVAR:领内ぶらりエロの旅_人妻 == 6
+			PRINTFORML 成为%ANAME(MASTER)%情人的人妻在酒馆里悠闲地喝茶
+			;TranslatedMark %ANAME(MASTER)%の爱人となった人妻は酒场でのんびりとお茶を饮んでいた
+			PRINTFORML 看到%ANAME(MASTER)%的她露出笑容挥手致意
+			;TranslatedMark %ANAME(MASTER)%を见た彼女は笑颜を见せて手を振ってきた
+			PRINTFORML 现在，在她一眼就能看出来的大膨胀的肚子里，不是丈夫而是%ANAME(MASTER)%的孩子在呼吸
+			;TranslatedMark 今、彼女の一目でわかるほどに大きく膨れたお腹の中では、夫じゃなく%ANAME(MASTER)%の子が息づいていた
+			PRINTFORML 她高兴地微笑着告诉她要照顾自己的身体
+			;TranslatedMark 身重の体をいたわるように传えると彼女は嬉しそうに微笑んだ
+			PRINTFORML 那就算了，她像撒娇一样缠在%ANAME(MASTER)%里
+			;TranslatedMark それはそれとして、と彼女は甘える样に%ANAME(MASTER)%に络んできた
+			PRINTFORMW %ANAME(MASTER)%苦笑着决定和这个可爱又色情的人妻交往
+			;TranslatedMark %ANAME(MASTER)%は苦笑をしながらもこの可爱くてエッチな人妻に付き合うことにした
+			PRINTFORML
+			PRINTFORML %ANAME(MASTER)%他们在旅馆的一个房间里，一边摩擦着床，一边骑着，像恋人一样热情地相爱着
+			;TranslatedMark %ANAME(MASTER)%达は、宿の一室にてベッドを轧ませながら骑乘位で恋人の样に情热的な爱し合っている
+			PRINTFORML 每当她摆动腰部时，肚子上下都会摇晃，胸部充满了母乳
+			;TranslatedMark 彼女が腰を振る度にお腹が上下に摇れ、胸からは母乳が溢れ出ている
+			PRINTFORML 被%ANAME(MASTER)%吸了母乳，发出甜蜜的娇声，吓得发抖
+			;TranslatedMark %ANAME(MASTER)%に母乳を吸い上げられたまらず甘い娇声を上げて身震いしてしまった
+			PRINTFORML 在她怀着爱人的孩子，并体会着被抱着的女人的幸福的眼睛里
+			;TranslatedMark 爱する人の子を妊娠し、そして抱かれるという女の幸せをかみしめる彼女の目には、
+			PRINTFORML 似乎只映出了比丈夫爱得更深的%ANAME(MASTER)%
+			;TranslatedMark 夫よりも深く爱するようになった%ANAME(MASTER)%しか映っていないようだ
+			PRINTFORMW 那张脸因快感而荡漾，不是丈夫，而是多次呼唤%ANAME(MASTER)%的名字，多次登顶
+			;TranslatedMark その颜は快感に荡けきっており、夫ではなく%ANAME(MASTER)%の名を何度も呼びながら何度も绝顶する
+			PRINTFORMW 在那之后，跨越%ANAME(MASTER)%，互相热情的亲吻，两人更加激烈地交往着……
+			;TranslatedMark その后も%ANAME(MASTER)%に跨り情热的なキスを交わしながら、二人はなお激しく交わっていく……
+			CALL FUCK(MASTER, "欲望, 性技, Ｃ, Ｍ, 射精, 接吻, Ｖ插入", "接吻丧失, 童贞丧失", 0, @"有爱人的人妻の唇", "", @"有爱人的人妻の膣", "和奸")
+			PRINTFORML
+			PRINTFORML 充分享受之后，黎明前离开了旅馆
+			;TranslatedMark たっぷり乐しんだ后、夜明け前に宿を出た
+			PRINTFORMW 她吻了%ANAME(MASTER)%一个长吻，说"请再抱我"，抱着大肚子挥手送别%ANAME(MASTER)%……
+			;TranslatedMark 彼女は%ANAME(MASTER)%に长いキスをして「また、私を抱いてください」と告げ、大きなお腹を抱えながら手を振って%ANAME(MASTER)%を见送った……
+			SIF RAND:4 == 0
+				DVAR:领内ぶらりエロの旅_人妻 += 1
+		;寝取られ孕ませ人妻
+		ELSEIF DVAR:领内ぶらりエロの旅_人妻 == 5
+			PRINTFORML 成为%ANAME(MASTER)%情人的人妻难得喝了一杯，表情复杂地对着虚空叹气
+			;TranslatedMark %ANAME(MASTER)%の爱人となった人妻が珍しく饮んでなっかた、复杂そうな表情で虚空に向かってふぅとため息をつく
+			PRINTFORML 一打招呼，她就拿出她喜欢的酒，给她看了酒，她尴尬地移开了视线
+			;TranslatedMark 声をかけてみると彼女のお气に入り酒を差し出し、酒を见せると彼女は气まずそうに目を逸らした
+			PRINTFORMW 「我想暂时停止喝酒……比起那个，希望你早点抱我"
+			;TranslatedMark 「酒は暂く止めようと思って……それより、早く抱いてほしい」と答え
+			PRINTFORML 为了满足她的要求，%ANAME(MASTER)%把她抱到一起，带到了旅馆
+			;TranslatedMark 彼女の要望に应えるべく、%ANAME(MASTER)%は彼女を抱き寄せ、连れ込み宿宿へと连れ込んだ
+			PRINTFORML 她脱下衣服后，虽然还不太显眼，但确实会露出膨胀的肚子，这也表明了她克制饮酒的理由
+			;TranslatedMark 彼女が服を脱ぐと、まだ目立たないでも确实に膨れたお腹が露になり、饮酒を自制する理由も明らかだ
+			PRINTFORMW 或许，%ANAME(MASTER)%这么一说，她带着非常高兴的表情微微点头，请求抚摸
+			;TranslatedMark もしかして、と%ANAME(MASTER)%が言うと、彼女はとても嬉しそうな颜で小さく颔い、抚でて欲しいと赖んできた
+			PRINTFORML
+			PRINTFORML 当然，她的怀孕不可能瞒着丈夫
+			;TranslatedMark 当然のことながら、彼女の妊娠は夫に隐し通せるはずはなく
+			PRINTFORML 试着问丈夫如何说明%ANAME(MASTER)%怀孕了
+			;TranslatedMark %ANAME(MASTER)%が妊娠したことを夫にどう说明するかと寻ねてみる
+			PRINTFORML 「不需要说明什么的，到了之后随便让他中出的话会擅自误解的……他以为有了自己的孩子很高兴」
+			;TranslatedMark 「说明なんていらないね、デきた后で适当に中出しさせれば胜手に勘违いするよ…彼は自分の子供ができたと思い喜んでいた」
+			PRINTFORMW 她报告丈夫认为肚子里的孩子是自己的孩子，并要求奖励让她骗了自己
+			;TranslatedMark 彼女が夫はお腹の子が自分の子供だと思っていることを报告し、ちゃんと骗せたことへのご褒美をねだる
+			PRINTFORML
+			PRINTFORML %ANAME(MASTER)%他们在旅馆的一个房间里，一边摩擦着床，一边骑着，像恋人一样热情地相爱着
+			;TranslatedMark %ANAME(MASTER)%达は、宿の一室にてベッドを轧ませながら骑乘位で恋人の样に情热的な爱し合っている
+			PRINTFORML 每次被推起已经有孩子的肚子都会摇晃，浮现出讨厌的欢喜表情
+			;TranslatedMark 既に子を宿したお腹を突き上げられる度に摇らし、いやらしい欢喜の表情を浮かべている
+			PRINTFORML 一边温柔地抚摸着肚子一边低语着爱，雌性的本能很痛
+			;TranslatedMark 优しくお腹を抚でられながら爱を嗫かれ雌の本能が疼きイってしまった
+			PRINTFORMW 和孕育了自己的%ANAME(MASTER)%的性爱让她的心充满幸福
+			;TranslatedMark 自分を孕ませた%ANAME(MASTER)%とのセックスが彼女の心を幸せで满たしていく
+			PRINTFORMW 那张脸因快感而荡漾，不是丈夫，而是多次呼唤%ANAME(MASTER)%的名字，多次登顶
+			;TranslatedMark その颜は快感に荡けきっており、夫ではなく%ANAME(MASTER)%の名を何度も呼びながら何度も绝顶する
+			PRINTFORMW 在那之后，跨越%ANAME(MASTER)%，互相热情的亲吻，两人更加激烈地交往着……
+			;TranslatedMark その后も%ANAME(MASTER)%に跨り情热的なキスを交わしながら、二人はなお激しく交わっていく……
+			CALL FUCK(MASTER, "欲望, 性技, Ｃ, Ｍ, 射精, 接吻, Ｖ插入", "接吻丧失, 童贞丧失", 0, @"有爱人的人妻の唇", "", @"有爱人的人妻の膣", "和奸")
+			PRINTFORML
+			PRINTFORML 充分享受之后，黎明前离开了旅馆
+			;TranslatedMark たっぷり乐しんだ后、夜明け前に宿を出た
+			PRINTFORMW 她吻了%ANAME(MASTER)%很长时间，说"请再抱着我"，挥手送别了%ANAME(MASTER)%……
+			;TranslatedMark 彼女は%ANAME(MASTER)%に长いキスをして「また、私を抱いてください」と告げ、手を振って%ANAME(MASTER)%を见送った……
+			DVAR:领内ぶらりエロの旅_人妻 += 1
+		ELSEIF DVAR:领内ぶらりエロの旅_人妻 >= 4
+			PRINTFORML 今天也和已经成为了%ANAME(MASTER)%情妇的人妻喝酒
+			PRINTFORMW 试着打了声招呼、她露出非常高兴的笑容迎接%ANAME(MASTER)%
+			PRINTFORML 暂时享受着和她毫无关系的交流…
+			PRINTFORMW 随后当太阳开始下山、她热情地抱着%ANAME(MASTER)%在他的耳边喃喃低语、请求%ANAME(MASTER)%的再次疼爱
+			PRINTFORML 好像每天都在这里等待着、期待能被%ANAME(MASTER)%疼爱
+			PRINTFORML 为了回应她如此勇敢的要求、%ANAME(MASTER)%把她抱在了怀里、把她带到旅馆做爱
+			PRINTFORMW 之后在和%ANAME(MASTER)%做爱之前、她把无名指上的戒指摘了下来……
+			PRINTFORML
+			SELECTCASE RAND:4
+				CASE 0
+					PRINTFORMW %ANAME(MASTER)%和她、在旅馆里的床上一边彼此爱抚一边像野兽一样激烈相爱交合
+					PRINTFORML 她的眼睛里浮现著❤、激烈地扭动着腰肢、反复呼喊著%ANAME(MASTER)%的名字
+					PRINTFORMW 被激烈扭动的腰肢刺激著、%ANAME(MASTER)%忍不住紧紧抓住了她的腰、深深地插进了她的肉壶里面
+					PRINTFORML 和%ANAME(MASTER)%的性爱满足了她作为女人的喜悦、她感到非常幸福
+					PRINTFORMW 在射精的瞬间、她紧紧地抱住了%ANAME(MASTER)%、用子宫迎接着%ANAME(MASTER)%精液的注入……
+				CASE 1
+					PRINTFORMW %ANAME(MASTER)%和她、在旅馆里的床上一边深深地舌吻一边像野兽一样激烈地相爱交合
+					PRINTFORML 比起没有把自己当作女人看待的男人、和可以满足自己淫乱本性的%ANAME(MASTER)%做爱、
+					PRINTFORMW 令她感到了极致的幸福、这种幸福感让她的肉体变得更加敏感
+					PRINTFORMW %ANAME(MASTER)%也为一名女人选择了自己而不是她的丈夫这个背德的事实、令肉棒更加胀大坚挺、更加渴求着她
+					PRINTFORMW 两人互相探索著彼此、不断挺动着腰肢贪求着背德的快感……
+				CASE 2
+					PRINTFORMW %ANAME(MASTER)%和她、在旅馆里的床上一边爱抚著彼此一边以骑乘位激烈地相爱交合著
+					PRINTFORML 她把手放在心爱的%ANAME(MASTER)%的肚子上、一边发出狂野的喘息声一边激烈地上下扭动着腰肢
+					PRINTFORMW 和能够接受自己淫荡的雌性本性的%ANAME(MASTER)%做爱令她的心里充满了幸福
+					PRINTFORMW 已经完全沉浸在了快感之中的那张脸露出了陶醉的表情、一边不断呼喊著并非丈夫的%ANAME(MASTER)%的名字一边不断地高潮
+					PRINTFORMW 之后也跨坐在%ANAME(MASTER)%的身上热情地深吻著、两人更加激烈地交合起来……
+				CASE 3
+					PRINTFORMW %ANAME(MASTER)%和她、在旅馆里的床上以正常位激烈相爱交合著
+					PRINTFORML 她好像对和%ANAME(MASTER)%做爱感到满足、用面对爱人的方式进行着热情的深吻
+					PRINTFORMW 她好像从心底里爱着、能够满足她作为女人的下流欲望的%ANAME(MASTER)%
+					PRINTFORML 每当%ANAME(MASTER)%的肉棒插入、她的双腿都会紧紧地缠着%ANAME(MASTER)%的腰、把肉棒迎接进膣穴的最深处
+					PRINTFORMW 随后在高潮的瞬间、她紧紧地抱着%ANAME(MASTER)%、紧紧地贴著、用子宫迎接着精液的注入……
+			ENDSELECT
+			CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失, 接吻丧失, Ｖ插入", 0, "情妇的嘴唇", "", "情妇的膣穴", "和奸")
+			PRINTFORML
+			PRINTFORML 充分享受了性爱之后、在天亮前离开了旅馆
+			PRINTFORMW 她和%ANAME(MASTER)%在一个长长的深吻之后说「今后、还请疼爱我」、随后挥手送别了%ANAME(MASTER)%……
+
+		;4回目で爱人になる
+		ELSEIF DVAR:领内ぶらりエロの旅_人妻 == 3
+			PRINTFORML 今天准备去和打过几次炮的人妻喝酒
+			PRINTFORMW 试着打了声招呼、她露出高兴的笑容迎接%ANAME(MASTER)%
+			PRINTFORML 这次没怎幺喝醉、安稳地享受着交流的乐趣…
+			PRINTFORMW 当这段欢乐的时光结束之后、她抱着%ANAME(MASTER)%在他的耳边热情低语、请求%ANAME(MASTER)%的疼爱
+			PRINTFORML
+			PRINTFORMW 说起来、也许是因为和%ANAME(MASTER)%性爱之后肉体的欲火得到了满足吧、
+			PRINTFORMW 和丈夫之间的争吵也减少了、表面上的关系变好了
+			PRINTFORMW 但是、只有%ANAME(MASTER)%会把自己当作女人来疼爱。只有%ANAME(MASTER)%能够满足自己的欲望
+			PRINTFORMW 所以、想要成为%ANAME(MASTER)%的女人……
+			PRINTFORML
+			PRINTFORML 她用水盈盈的眼睛仰望着%ANAME(MASTER)%。那表情就像是恋爱中的少女
+			PRINTFORML ･･･
+			PRINTFORMW 如此充满了魅力的女人不被当作女人来看待、真是残酷啊
+			PRINTFORMW 那就遵从她的愿望、把她变成自己的女人吧
+			PRINTFORML %ANAME(MASTER)%把她抱在了怀里、决定把她带到旅馆做爱
+			PRINTFORMW 之后在和%ANAME(MASTER)%做爱之前、她把无名指上的戒指摘了下来……
+			PRINTFORML
+			SELECTCASE RAND:4
+				CASE 0
+					PRINTFORMW %ANAME(MASTER)%和她、在旅馆里的床上一边彼此爱抚一边像野兽一样激烈交合
+					PRINTFORML 她的眼睛里浮现著❤、激烈地扭动着腰肢、反复呼喊著%ANAME(MASTER)%的名字
+					PRINTFORMW 被激烈扭动的腰肢刺激著、%ANAME(MASTER)%忍不住紧紧抓住了她的腰、用力地插进了她的肉壶里面
+					PRINTFORML 和%ANAME(MASTER)%的性爱满足了她作为女人的喜悦、她感到非常幸福
+					PRINTFORMW 在射精的瞬间、她紧紧地抱住了%ANAME(MASTER)%、用子宫迎接着%ANAME(MASTER)%精液的注入……
+				CASE 1
+					PRINTFORMW %ANAME(MASTER)%和她、在旅馆里的床上一边深深地舌吻一边像野兽一样激烈地交合
+					PRINTFORML 比起没有把自己当作女人看待的男人、和可以满足自己淫乱本性的%ANAME(MASTER)%做爱、
+					PRINTFORMW 令她感到了极致的幸福、这种幸福感让她的肉体变得更加敏感
+					PRINTFORMW %ANAME(MASTER)%也为一名女人选择了自己而不是她的丈夫这个背德的事实、令肉棒更加胀大坚挺、更加渴求着她
+					PRINTFORMW 两人互相探索著彼此、不断挺动着腰肢贪求着背德的快感……
+				CASE 2
+					PRINTFORMW %ANAME(MASTER)%和她、在旅馆里的床上一边爱抚著彼此一边以骑乘位激烈地交合著
+					PRINTFORML 她把手放在心爱的%ANAME(MASTER)%的肚子上、一边发出狂野的喘息声一边激烈地上下扭动着腰肢
+					PRINTFORMW 和能够接受自己淫荡的雌性本性的%ANAME(MASTER)%做爱令她的心里充满了幸福
+					PRINTFORMW 已经完全沉浸在了快感之中的那张脸露出了陶醉的表情、一边不断呼喊著并非丈夫的%ANAME(MASTER)%的名字一边反复地高潮
+					PRINTFORMW 之后也跨坐在%ANAME(MASTER)%的身上热情地深吻著、两人更加激烈地交合起来……
+				CASE 3
+					PRINTFORMW %ANAME(MASTER)%和她、在旅馆里的床上以正常位激烈交合著
+					PRINTFORML 她好像对和%ANAME(MASTER)%做爱感到满足、用面对爱人的方式进行着热情的深吻
+					PRINTFORMW 她好像从心底里爱着、能够满足她作为女人的下流欲望的%ANAME(MASTER)%
+					PRINTFORML 每当%ANAME(MASTER)%的肉棒插入、她的双腿都会紧紧地缠着%ANAME(MASTER)%的腰、把肉棒迎接进膣穴的最深处
+					PRINTFORMW 随后在高潮的瞬间、她紧紧地抱着%ANAME(MASTER)%、紧紧地贴著、用子宫迎接着精液的注入……
+			ENDSELECT
+			CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失, 接吻丧失, Ｖ插入", 0, "情妇的嘴唇", "", "情妇的膣穴", "和奸")
+			PRINTFORML
+			PRINTFORML 充分享受了性爱之后、在天亮前离开了旅馆
+			PRINTFORMW 她和%ANAME(MASTER)%在一个长长的深吻之后说「今后、还请疼爱我」、随后挥手送别了%ANAME(MASTER)%……
+			PRINTFORMW 人妻成为了%ANAME(MASTER)%的情妇
+			DVAR:领内ぶらりエロの旅_人妻 += 1
+
+		;2回目以降
+		ELSEIF DVAR:领内ぶらりエロの旅_人妻 >= 1
+			PRINTFORMW 说起来、之前有过一夜情的人妻给了我联系方式
+			PRINTFORML 去上面写着的酒吧里面、看到她正在里面喝着酒
+			PRINTFORML 今天也一起喝酒吧、试着打了声招呼
+			PRINTFORMW 这次也喝醉了、倒在了酒瓶堆里
+			PRINTFORML 之前和%ANAME(MASTER)%做爱、让她的身体再次感受到了性爱的快感
+			PRINTFORML 她的丈夫对于夜生活毫不关心、所以她对于经常没有姓生活这点非常的不满
+			PRINTFORMW 听说今天也吵架了
+			PRINTFORMW 被烂醉如泥的她抱着的%ANAME(MASTER)%、决定这次也陪着她一起喝酒
+			PRINTFORML ･･･
+			PRINTFORMW ･･････
+			PRINTFORMW %ANAME(MASTER)%这次也被醉醺醺的她请求、决定就这样和她到旅馆里做爱……
+			PRINTFORML
+			SELECTCASE RAND:4
+				CASE 0
+					PRINTFORML %ANAME(MASTER)%和她、在旅馆里的床上一边彼此爱抚一边像野兽一样交合
+					PRINTFORMW 她披头散发激烈地扭动着腰、一直喊著%ANAME(MASTER)%的名字
+					PRINTFORMW 被激烈扭动的腰肢刺激著、%ANAME(MASTER)%忍不住紧紧抓住了她的腰
+					PRINTFORMW 忍耐不住的按照她的要求躺在床上任由她扭动着腰、一次又一次的在她的膣穴之中射出浓稠的精液……
+				CASE 1
+					PRINTFORML %ANAME(MASTER)%和她、在旅馆里的床上一边激烈地舌吻一边像野兽一样交合
+					PRINTFORMW 把丈夫抛到脑后、诱惑其他男人做爱这样不忠贞的行为、让她感到兴奋不已、身体变得更加敏感了
+					PRINTFORMW %ANAME(MASTER)%也同样もまた、因为和人妻做爱的背德感混合著醉意、这种禁忌和兴奋令肉棒比以往更加粗大和坚挺
+					PRINTFORMW 两人互相探索著彼此、不断挺动着腰肢贪求着背德的快感……
+				CASE 2
+					PRINTFORMW %ANAME(MASTER)%和她、在旅馆里的床上一边爱抚著彼此一边以骑乘位激烈地交合著
+					PRINTFORMW 她把手放在%ANAME(MASTER)%的肚子上、自己激烈地上下扭动着腰肢
+					PRINTFORMW 已经完全沉浸在了快感之中的那张脸露出了陶醉的表情、一边不断呼喊著并非丈夫的%ANAME(MASTER)%的名字一边高潮了
+					PRINTFORMW 因为接受了自己那淫乱的本性而感到性福、两人激烈地交合著……
+				CASE 3
+					PRINTFORML %ANAME(MASTER)%和她、在旅馆里的床上以正常位激烈交合著
+					PRINTFORMW 她好像很享受和%ANAME(MASTER)%做爱的样子、就像情人一样进行着热情的舌吻
+					PRINTFORMW 因为丈夫满足不了女人的欲求、她爱上了代替丈夫满足她的%ANAME(MASTER)%
+					PRINTFORMW 她在高潮的瞬间、紧紧地抱住%ANAME(MASTER)%、把精液引进了子宫里面……
+			ENDSELECT
+			CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失", 0, "", "", "路人人妻的膣穴", "和奸")
+			PRINTFORML
+			PRINTFORMW 充分享受了性爱之后、在天亮前离开了旅馆
+			PRINTFORMW 最后她和%ANAME(MASTER)%拥吻之后说「下次、再见吧」、然后离开了……
+			DVAR:领内ぶらりエロの旅_人妻 += 1
+
+		;1回目
+		ELSE
+			PRINTFORMW 要陪一个在酒吧喝酒的女人一起喝
+			PRINTFORML 该怎么办？
+			PRINTL
+			CALL ASK_YN("打招呼" ,"放着不管")
+			IF RESULT == 1
+				PRINTFORML 看来醉得很厉害
+				PRINTFORMW 因为觉得麻烦所以离开了
+				RETURN
+			ENDIF
+			PRINTFORMW 为什么要一个人喝酒、试着问了下
+			PRINTFORMW 她醉得很厉害、倒在了酒瓶堆里
+			PRINTFORML 听她说她和她丈夫的关系似乎非常冷漠
+			PRINTFORMW 今天也因为吵架而自暴自弃的来这里喝酒
+			PRINTFORMW 被烂醉如泥的她紧紧抱着的%ANAME(MASTER)%没办法、只好陪着她一起喝酒
+			PRINTFORML ･･･
+			PRINTFORMW ･･････
+			PRINTFORML 在那之后%ANAME(MASTER)%醉醺醺地按照她的要求带着她去了旅馆
+			PRINTFORMW %ANAME(MASTER)%和她在旅馆的房间里像野兽一般贪婪交合
+			PRINTFORMW 她披头散发激烈地扭动着腰、一直喊著%ANAME(MASTER)%的名字
+			PRINTFORMW 被激烈扭动的腰肢刺激著、%ANAME(MASTER)%忍不住紧紧抓住了她的腰
+			PRINTFORMW 忍耐不住的按照她的要求躺在床上任由她扭动着腰、一次又一次的在她的膣穴之中射出浓稠的精液……
+			CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失", 0, "", "", "路人人妻的膣穴", "和奸")
+			PRINTFORML
+			PRINTFORMW 充分享受了性爱之后、在天亮前离开了旅馆
+			PRINTFORMW 她最后和%ANAME(MASTER)%激烈地舌吻之后交换了彼此的联络方式之后就匆匆离开了
+			DVAR:领内ぶらりエロの旅_人妻 = 1
+		ENDIF
+	;欢乐街（乱交パーティー)
+	CASE 1
+		PRINTFORMW 去欢乐街看看吧
+		PRINTFORML …
+		PRINTFORMW ……
+		;1/4で欢乐街で游んでいるキャラと遭遇
+		IF !RAND:4
+			PRINTFORMW 在欢乐街和%ANAME(对象)%相遇了
+			SIF CFLAG:对象:面识 == 0
+				CFLAG:对象:面识 = 1
+			PRINTFORML 看来%ANAME(对象)%も、也在享受着悠闲的假日
+			PRINTFORMW 因为刚好也有空。所以提出了一起散步的邀请、%ANAME(对象)%欣然同意
+			PRINTFORMW 两人在街上愉快地一边交谈一边散步了……
+			CFLAG:对象:好感度 += 50
+			RETURN
+		ENDIF
+		IF DVAR:领内ぶらりエロの旅_乱交パーティー >= 1
+			PRINTFORMW 在欢乐街散步时、以前搭讪过的奇怪女人接近了%ANAME(MASTER)%
+			PRINTFORML 和上次一样的派对，要来吗
+			PRINTFORMW ……那家店里面、好像又有乱交派对了
+			PRINTFORMW 因为没有拒绝的理由、所以接受了女人的邀请
+			PRINTFORMW 知悉后、女人露出了淫猥的笑容再次把%ANAME(MASTER)%带到了那家店的地下室内
+			PRINTFORML ･･･
+			PRINTFORMW ･･････
+			SELECTCASE RAND:5
+				CASE 0
+					PRINTFORMW 那里依旧乱糟糟地挤满了无数赤身裸体的女人
+					PRINTFORML 伴随着巨大的音乐声、房间内响起了下流的喘息呻吟声
+					PRINTFORMW 整个地下室内充满了浓郁的雌性气息让人不禁回想起上一次的乱交派对、%ANAME(MASTER)%也感觉到体内的欲火燃烧了起来
+					PRINTFORMW 上次和%ANAME(MASTER)%性交的少女、再次找上了%ANAME(MASTER)%、抱住了他。一边爱抚著彼此一边把衣服脱了下来
+					PRINTFORML 完全硬挺起来的%ANAME(MASTER)%一边粗暴地堵住了少女的嘴唇和少女舌吻、一边把衣服都脱光了
+				CASE 1
+					PRINTFORMW %ANAME(MASTER)%再次参加了有着无数女人的乱交派对
+					PRINTFORML 这个空间充满了浓郁的雌性气息以及巨大的音乐、令人感到非常的迷幻
+					PRINTFORMW %ANAME(MASTER)%脱掉了自己的衣服、化为了一匹雄性野兽扑到了面前的雌性身上
+					PRINTFORMW 拥有着小麦色皮肤的少女高兴地娇喘著、享受着和%ANAME(MASTER)%的性爱
+					PRINTFORML 那可爱的娇喘声以及紧致的肌肤令%ANAME(MASTER)%更加兴奋
+				CASE 2
+					PRINTFORMW 再次参加乱交派对、%ANAME(MASTER)%感到非常爽
+					PRINTFORML 在那些解放了欲望的女人之中、有一名非常引人注目的女性
+					PRINTFORMW 她有着浓密的尾巴、头上有着直立的兽耳。看起来像是狐妖娘的样子
+					PRINTFORML 看来这个派对里面有平时不能明目张胆的袭击男人的妖怪娘
+					PRINTFORMW 而这个派对就成为了一场能明目张胆相遇的活动
+					PRINTFORMW %ANAME(MASTER)%立马上前和她搭讪、充分享受了她那毛茸茸的尾巴和妖怪小穴
+				CASE 3
+					PRINTFORMW 再次参加乱交派对、%ANAME(MASTER)%感到非常爽
+					PRINTFORML 在那些解放了欲望的女人之中、有一名娇喘声非常大的少女
+					PRINTFORMW 她有一团蓬松的小尾巴、如果揉起来肯定很舒服。头上长著长长的兽耳。看起来是兔妖娘的样子
+					PRINTFORML 看来这个乱交派对上都是无法压抑自己发情的女性、来这里寻找男人做爱配种
+					PRINTFORMW %ANAME(MASTER)%立马和她搭讪、和兔妖娘性爱了许多次
+					PRINTFORMW 不愧是兔妖、虽然身形娇小、但却很轻易地把肉棒插了就去、她剧烈地上下扭动着腰肢
+				CASE 4
+					PRINTFORMW %ANAME(MASTER)%再次参加了无数无数女人赤裸著乱交的快乐派对
+					PRINTFORML 这个空间充满了浓郁的雌性气息以及巨大的音乐、、简直就像是与日常世界分离的异世界一样
+					PRINTFORMW %ANAME(MASTER)%现在正在和两名少女性爱
+					PRINTFORML 两人的肉体都非常丰满、享受着被%ANAME(MASTER)%蹂躏的乐趣
+					PRINTFORMW 看来她们都是乱交派对的常客、通过熟练的双重接吻、双重口交、双重乳交不断地榨取著精液
+					PRINTFORMW 在那柔软的肌肤和芳醇的技巧之中、%ANAME(MASTER)%射到浑身发软…
+			ENDSELECT
+			PRINTFORMW %ANAME(MASTER)%整晚都和她们一起沉溺在肉欲的欢宴之中、在彼此索求之下不断地做爱
+			CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失, 接吻丧失, Ｖ插入", 0, "路人少女的嘴唇", "", "路人少女的膣穴", "乱交")
+			PRINTFORML
+			PRINTFORMW 彻底满足了的%ANAME(MASTER)%表达了希望下一次乱交派对也继续参加的意愿之后离开了
+		;1回目
+		ELSE
+			PRINTFORMW 在欢乐街中散著步的时候、一名奇怪的女人走了过来
+			PRINTFORML 不来做舒服的事情吗、这么问道
+			PRINTFORMW 对此感到奇怪的%ANAME(MASTER)%询问了详细情况
+			PRINTFORMW 原来这家店的地下面聚集著很多女人、在做着很下流的事情
+			PRINTFORMW ……也就是说、聚集著许多乱交派对的参与者、却缺少了一名必须的男人
+			PRINTFORMW 虽说是欢乐街、但却没想到在白天也能接受到这种邀请……
+			PRINTFORML
+			CALL ASK_MULTI("参加一下", "抓住这个女人", "不要")
+			IF RESULT == 2
+				PRINTFORML 没兴趣
+				PRINTFORML 应付了一下这个女人就走了……
+				RETURN
+			ELSEIF RESULT == 1
+				PRINTFORML 你做的事情是无法原谅的！
+				PRINTFORML %ANAME(MASTER)%表明身份抓住了女人、交给了士兵……
+				RETURN
+			ELSE
+				PRINTFORML 很感兴趣
+				PRINTFORMW %ANAME(MASTER)%决定接受女人的邀请
+				PRINTFORMW 知悉后、女人露出了淫猥的笑容把%ANAME(MASTER)%带到了那家店的地下室内
+				PRINTFORML
+				PRINTFORMW 那里乱糟糟地挤满了无数赤身裸体的女人
+				PRINTFORML 伴随着巨大的音乐声、房间内响起了下流的喘息呻吟声
+				PRINTFORMW 整个地下室内充满了浓郁的雌性气息、%ANAME(MASTER)%也感觉到体内的欲火燃烧了起来
+				PRINTFORMW 一名赤裸的少女过来把%ANAME(MASTER)%紧紧抱住、一边爱抚著彼此一边把衣服脱了下来
+				PRINTFORML 完全硬挺起来的%ANAME(MASTER)%一边粗暴地堵住了少女的嘴唇和少女舌吻、一边把衣服都脱光了
+				PRINTFORMW %ANAME(MASTER)%整晚都和她们一起沉溺在肉欲的欢宴之中、在彼此索求之下不断地做爱
+				CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失, 接吻丧失, Ｖ插入", 0, "路人少女的嘴唇", "", "路人少女的膣穴", "乱交")
+				PRINTFORML
+				PRINTFORMW 彻底满足了的%ANAME(MASTER)%表达了希望下一次乱交派对也继续参加的意愿之后离开了
+				DVAR:领内ぶらりエロの旅_乱交パーティー = 1
+			ENDIF
+		ENDIF
+
+	;町中をぶらぶら（复数パターンあり）
+	CASE 2
+		PRINTFORMW 在街上闲逛吧
+		PRINTFORML …
+		PRINTFORML ……
+		;1/4で町をぶらついているキャラと遭遇
+		IF !RAND:4
+			PRINTFORMW 在街上闲逛著的时候、突然遇到了%ANAME(对象)%
+			SIF CFLAG:对象:面识 == 0
+				CFLAG:对象:面识 = 1
+			PRINTFORML 好像正在闲逛著、准备找点吃的
+			PRINTFORMW …说起来自己的肚子也饿了
+			PRINTFORML 于是%ANAME(MASTER)%决定和%ANAME(对象)%一起去吃东西
+			PRINTFORML …
+			PRINTDATAW
+			DATAFORM 和%ANAME(对象)%一起吃了盖饭
+			DATAFORM 和%ANAME(对象)%一起吃了天妇罗荞麦面
+			DATAFORM 和%ANAME(对象)%一起吃了稻荷寿司
+			DATAFORM 和%ANAME(对象)%一起在茶馆吃了各种各样的丸子
+			DATAFORM 和%ANAME(对象)%一起吃了油炸豆腐面
+			DATAFORM 在高档咖啡店、和%ANAME(对象)%一起享受了午餐
+			ENDDATA
+			PRINTFORMW 午餐结束之后、和%ANAME(对象)%挥手道别……
+			CFLAG:对象:好感度 += 70
+			RETURN
+		ENDIF
+		SELECTCASE RAND:3
+			;恋文
+			CASE 0
+				IF DVAR:领内ぶらりエロの旅_恋文 >= 4
+					PRINTFORMW 去接受了告白、已经成为了恋人的少女家里玩吧
+					PRINTFORML 在少女家门口、看到了%ANAME(MASTER)%的少女满脸笑容
+					PRINTFORMW 今天约会吧
+					PRINTFORMW 她欣然同意、决定两人一起出去约会
+					PRINTFORML 两人度过了一段欢乐的时光……
+					PRINTFORMW ･･･
+					PRINTFORML 在把她送到家门口的时候、她满脸通红地抱着%ANAME(MASTER)%、双眼湿润地望着他、
+					PRINTFORMW 今天父母都不在家
+					PRINTFORMW %ANAME(MASTER)%理解了她的想法、把她抱起来走进了她的房间里面……
+					PRINTFORML
+					SELECTCASE RAND:3
+						CASE 0
+							PRINTFORMW 她的身体还是那么的柔软紧致、已经真正变成了%ANAME(MASTER)%喜爱的肉体
+							PRINTFORMW 在%ANAME(MASTER)%的调教之下身体的敏感度变得更高了、可爱的身体在刺激下不断扭动着、令%ANAME(MASTER)%大饱眼福
+							PRINTFORMW 和撒娇般地紧紧缠住自己的少女深深地接吻著、在她的期待之下把精子射进了她的肉体深处……
+						CASE 1
+							PRINTFORMW 她在%ANAME(MASTER)%的爱抚下娇喘不已、不断袭来的快感令身体不断跳动着
+							PRINTFORMW 在%ANAME(MASTER)%的怀抱里、原本就很敏感的肉体变得更加敏感了、还发出了下流的雌性喘息声
+							PRINTFORMW 随后%ANAME(MASTER)%在她的蜜壶深处射出了她已经成为了自己女人证明的精液……
+						CASE 2
+							PRINTFORMW 她用着充满了爱意的淫荡表情奉仕著%ANAME(MASTER)%的肉棒
+							PRINTFORMW 因为被%ANAME(MASTER)%不断的调教、现在已经可以轻松地用喉咙深处榨取精液了
+							PRINTFORMW 抚摸着她那因为美味而把精液完全吞下去的头、%ANAME(MASTER)%决定用那依旧怒挺著的不断跳动着的肉棒让她感受作为女人的快感……
+					ENDSELECT
+					CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "成为恋人的少女的嘴唇", "", "成为恋人的少女的膣穴", "和奸")
+					PRINTFORML
+					PRINTFORMW …两人做爱一直做到了深夜
+					PRINTFORMW 随后分别的时候、两人久久地深吻著、约定了下次继续见面……
+
+				ELSEIF DVAR:领内ぶらりエロの旅_恋文 >= 2
+					PRINTFORMW 去之前进行了告白的少女家里玩吧
+					PRINTFORML ……
+					PRINTFORMW 走在街上、来到了给%ANAME(MASTER)%情书的少女的家门前
+					PRINTFORML 刚叫门、她就满脸通红地出现在了门口
+					PRINTFORMW 今天也为了互相了解而约会吧
+					PRINTFORMW 她欣然同意、决定两人一起出去约会
+					PRINTFORML 两人度过了一段欢乐的时光……
+					PRINTFORMW ･･･
+					PRINTFORMW 在经过旅馆门前的时候、她满脸通红地抱着%ANAME(MASTER)%、双眼湿润地望着他
+					PRINTFORMW %ANAME(MASTER)%答应了她的请求、搂着她的肩膀走进了旅馆里面……
+					PRINTFORML
+					SELECTCASE RAND:3
+						CASE 0
+							PRINTFORMW 她的身体还是那么的柔软紧致、实在是%ANAME(MASTER)%喜爱的肉体
+							PRINTFORMW 肉体敏感到让人无法想象之前还是处女、可爱的身体在刺激下不断扭动着、令%ANAME(MASTER)%大饱眼福
+							PRINTFORMW %ANAME(MASTER)%把自己的烙印和浓浓的爱意深深地刻印在了撒娇般地紧紧缠住自己的少女体内……
+						CASE 1
+							PRINTFORMW 她在%ANAME(MASTER)%的爱抚下娇喘不已、不断袭来的快感令身体不断跳动着
+							PRINTFORMW 肉体敏感到让人无法想象之前还是处女、可爱的娇喘声令人耳朵都酥了
+							PRINTFORMW %ANAME(MASTER)%把自己的肉棒狠狠地贯穿了撒娇般地紧紧缠住自己的少女的秘裂、教给了她作为女人快乐……
+						CASE 2
+							PRINTFORMW 她虽然磕磕绊绊但却非常认真地奉仕著%ANAME(MASTER)%的肉棒
+							PRINTFORMW 她那舔舐著男人的感觉令人不敢相信她之前还是个处女
+							PRINTFORMW 被她的奉仕而感动的%ANAME(MASTER)%抚摸着她的头、决定让她更加的舒服……
+					ENDSELECT
+					DVAR:领内ぶらりエロの旅_恋文 += 1
+					CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "路过的少女的嘴唇", "", "路过的少女的膣穴", "和奸")
+					PRINTFORML
+					PRINTFORMW 两人更加深刻地了解了彼此…
+					SIF DVAR:领内ぶらりエロの旅_恋文 == 4
+						PRINTFORML 两人通过肉体的交合、成为了恋人
+					PRINTFORMW %ANAME(MASTER)%约好了再会之后、向她告别了
+					PRINTFORMW 她红著脸挥舞着手、直到看不到%ANAME(MASTER)%的身影为止
+
+				;恋文を受け取った场合
+				ELSEIF DVAR:领内ぶらりエロの旅_恋文 == 1
+					PRINTFORMW 说起来、上次收到了情书
+					PRINTFORML 去向她作出回答吧
+					PRINTFORML ……
+					PRINTFORMW 走在街上、来到了给%ANAME(MASTER)%情书的少女的家门前
+					PRINTFORML 刚叫门、她就满脸通红地出现在了门口
+					PRINTFORMW 她扭扭捏捏地等待着结果…
+					PRINTFORML 读完了信的%ANAME(MASTER)%告诉少女、在没有相互了解的情况下不会答应交往
+					PRINTFORMW 所以、对着不知所措的少女提议、要更多的相互了解
+					PRINTFORMW 理解了话里意思的她、满脸通红地带着%ANAME(MASTER)%进入了自己家里……
+					PRINTFORMW
+					PRINTFORMW 她的肉体非常的柔软紧致、%ANAME(MASTER)%非常喜欢
+					PRINTFORMW 虽然是处女但却非常的敏感、可爱的身体在刺激下不断扭动着、令%ANAME(MASTER)%大饱眼福
+					PRINTFORMW 于是%ANAME(MASTER)%在呻吟著的少女身体里、刻印上了自己的烙印……
+					CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "路过的少女的嘴唇", "", "路过的少女的膣穴", "和奸")
+					PRINTFORML
+					PRINTFORMW 约好了再会之后、和她道别了
+					DVAR:领内ぶらりエロの旅_恋文 += 1
+
+				;1回目
+				ELSE
+					PRINTFORMW %ANAME(MASTER)%正在街上散步的时候、突然被一名少女大声叫住了
+					PRINTFORML %ANAME(MASTER)%询问到底有什么事情、少女递了封信过来
+					PRINTFORMW 好像是情书啊
+					PRINTFORMW 少女的脸涨得通红……
+					PRINTFORML
+					CALL ASK_MULTI("姑且接受", "拒绝", "带进旅馆")
+					IF RESULT == 0
+						PRINTFORML 因为太过于突然了所以不能马上回答、但是会把情书先收下来
+						PRINTFORMW %ANAME(MASTER)%说完之后、她微微点了点头快步离开了
+						DVAR:领内ぶらりエロの旅_恋文 = 1
+					ELSEIF RESULT == 1
+						PRINTFORML 真是可惜，不能如愿了
+						PRINTFORMW 说着、她垂头丧气地离开了
+					ELSE
+						PRINTFORML 读完了信的%ANAME(MASTER)%告诉少女、在没有相互了解的情况下不会答应交往
+						PRINTFORMW 所以、对着不知所措的少女提议、要更多的相互了解
+						PRINTFORMW 理解了话里意思的她、满脸通红地被%ANAME(MASTER)%带进了旅馆里面……
+						PRINTFORMW
+						PRINTFORMW 她的肉体非常的柔软紧致、%ANAME(MASTER)%非常喜欢
+						PRINTFORMW 虽然是处女但却非常的敏感、可爱的身体在刺激下不断扭动着、令%ANAME(MASTER)%大饱眼福
+						PRINTFORMW 于是%ANAME(MASTER)%在呻吟著的少女身体里、刻印上了自己的烙印……
+						CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "路过的少女的嘴唇", "", "路过的少女的膣穴", "和奸")
+						PRINTFORML
+						PRINTFORMW 约好了再会之后、和她道别了
+						DVAR:领内ぶらりエロの旅_恋文 = 2
+					ENDIF
+				ENDIF
+			;逆ナンパ
+			CASE 1
+				IF DVAR:领内ぶらりエロの旅_ナンパ >= 4
+					PRINTFORMW 说起来、上次被搭讪的炮友就在这附近
+					PRINTFORMW 难得来一次、去见个面吧
+					PRINTFORML …
+					PRINTFORMW ……
+					PRINTFORMW 她就在约定好的地方等著。依旧是那个符合%ANAME(MASTER)%性癖的好女人
+					PRINTFORML 她看见%ANAME(MASTER)%之后、对着%ANAME(MASTER)%飞吻诱惑着他
+					PRINTFORMW %ANAME(MASTER)%接受了她的邀请、被她拉着手进入了她的家里…
+					PRINTFORMW
+					SELECTCASE RAND:3
+						CASE 0
+							PRINTFORMW 两人的身体非常的契合、在床上激烈地彼此索求着
+							PRINTFORML 她膣穴内的肉壁、就像要和肉棒融合起来一般紧紧吸住龟头、每当%ANAME(MASTER)%抽插都会有过电般的强烈快感
+							PRINTFORMW 她的膣穴已经紧紧贴合到记住了%ANAME(MASTER)%肉棒的形状、每当子宫口被撞击就会发出淫媚的娇喘声
+							PRINTFORMW 两人多次高潮、享受了一夜的性爱……
+						CASE 1
+							PRINTFORMW 两人在她房间的床上、互相激烈地贪求着彼此的身体
+							PRINTFORML 她跨坐在%ANAME(MASTER)%的脸上、一边暴露著自己的秘所一边用嘴含住了%ANAME(MASTER)%的肉棒
+							PRINTFORMW %ANAME(MASTER)%也不甘示弱、用舌头不断舔弄着她的秘裂
+							PRINTFORMW 舌头不断地来回摩擦著阴唇、亲吻著阴蒂、阴道的肉壁因为渴求着%ANAME(MASTER)%的肉棒而蠢蠢欲动着
+							PRINTFORMW 在两人充分享受了互相奉仕之后、进行了多次的性交、享受了一夜的性爱……
+						CASE 2
+							PRINTFORMW 两人在床上激烈地交合著、不顾家附近的人可能会听到声音
+							PRINTFORMW %ANAME(MASTER)%以后立体位的姿势紧紧抓着她的腰仿佛在阻止她的逃跑、用力地挺动着腰肢撞击着她的子宫
+							PRINTFORMW 她的手趴在墙壁上、配合着肉棒的抽插激烈地扭动着腰、好令自己能够更清晰地感受子宫被撞击的快感
+							PRINTFORML 房间里回荡著因为激烈的侵犯而不断发出的淫荡的雌性呻吟声
+							PRINTFORMW 两人在不断的高潮之中激烈地贪求着彼此……
+					ENDSELECT
+					CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "女炮友的嘴唇", "", "女炮友的膣穴", "和奸")
+					PRINTFORML
+					IF DVAR:领内ぶらりエロの旅_ナンパ == 4
+						PRINTFORMW 在激烈的性爱结束之后、她难得地说还想要见面
+						PRINTFORML 没有比这副身体更契合的对象了。和%ANAME(MASTER)%的性爱能够满足自己的心灵…和
+						PRINTFORMW 听了她说的话之后、%ANAME(MASTER)%紧抱着她、两人深深地接吻著
+						PRINTFORMW 就像是要把对方的味道铭刻在身体里一样、两人在分别前一直拥抱着、久久地深吻著……
+						RETURN
+					ENDIF
+					PRINTFORMW 结束了激烈的性爱的两人进行了激烈的接吻、约好了再会之后分手了……
+
+				ELSEIF DVAR:领内ぶらりエロの旅_ナンパ >= 1
+					PRINTFORMW 说起来、上次在这里被一位女人搭讪了、还互相交换了联系方式
+					PRINTFORMW 难得来一次、再去和她见个面吧
+					PRINTFORML …
+					PRINTFORMW ……
+					PRINTFORMW 她就在约好的地方。依旧是哪个符合%ANAME(MASTER)%性癖的女人
+					PRINTFORML 她看到向她走过去的%ANAME(MASTER)%、美艳地展示著自己的肉体、诱惑著%ANAME(MASTER)%
+					PRINTFORMW %ANAME(MASTER)%接受了她的邀请、被她抱着手臂走进了附近的旅店…
+					PRINTFORMW
+					SELECTCASE RAND:3
+						CASE 0
+							PRINTFORMW 两人的身体果然非常的契合、在床上激烈地彼此索求着
+							PRINTFORML 她膣穴内的肉壁、就像要和肉棒融合起来一般紧紧吸住龟头、每当%ANAME(MASTER)%抽插都会有过电般的强烈快感
+							PRINTFORMW 她的膣穴已经紧紧贴合到记住了%ANAME(MASTER)%肉棒的形状、每当子宫口被撞击就会发出淫媚的娇喘声
+							PRINTFORMW 两人多次高潮、享受了一夜的性爱……
+						CASE 1
+							PRINTFORMW 两人在旅馆的床上、互相激烈地探求着彼此的身体
+							PRINTFORML 她跨坐在%ANAME(MASTER)%的脸上、一边暴露著自己的秘所一边用嘴含住了%ANAME(MASTER)%的肉棒
+							PRINTFORMW %ANAME(MASTER)%也不甘示弱、用舌头不断舔弄着她的秘裂
+							PRINTFORMW 舌头不断地来回摩擦著阴唇、亲吻著阴蒂、阴道的肉壁因为渴求着%ANAME(MASTER)%的肉棒而蠢蠢欲动着
+							PRINTFORMW 在两人充分享受了互相奉仕之后、进行了多次的性交、享受了一夜的性爱……
+						CASE 2
+							PRINTFORMW 两人在床上激烈地交合著、不顾隔壁的人可能会听到声音
+							PRINTFORMW %ANAME(MASTER)%以后立体位的姿势紧紧抓着她的腰仿佛在阻止她的逃跑、用力地挺动着腰肢撞击着她的子宫
+							PRINTFORMW 她的手趴在墙壁上、配合着肉棒的抽插激烈地扭动着腰、好令自己能够更清晰地感受子宫被撞击的快感
+							PRINTFORML 房间里回荡著因为激烈的侵犯而不断发出的淫荡的雌性呻吟声
+							PRINTFORMW 两人在不断的高潮之中激烈地贪求着彼此……
+					ENDSELECT
+					DVAR:领内ぶらりエロの旅_ナンパ += 1
+					CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "路过女人的嘴唇", "", "路过女人的膣穴", "和奸")
+					PRINTFORML
+					SIF DVAR:领内ぶらりエロの旅_ナンパ == 4
+						PRINTFORML 两人完全确立了追求彼此肉体的炮友关系
+					PRINTFORMW 结束了性爱的两人、用深吻代替语言进行了告别
+				;1回目
+				ELSE
+					PRINTFORMW 在街上散步的时候、被搭讪了
+					PRINTFORML 是符合%ANAME(MASTER)%性癖的女人
+					PRINTFORMW 她美艳地展示著自己的肉体、诱惑著%ANAME(MASTER)%
+					PRINTFORMW 怎么办？
+					PRINTFORML
+					CALL ASK_YN("接受邀请", "拒绝邀请")
+					IF RESULT == 1
+						PRINTFORML 真不巧、我现在心情不好
+						PRINTFORMW 把纠缠不休的对方甩开之后继续散步了……
+						RETURN
+					ENDIF
+					PRINTFORMW %ANAME(MASTER)%接受了她的邀请、被她抱着手臂走进了附近的旅店
+					PRINTFORML
+					PRINTFORMW 和她的身体契合度非常的高、在享受了一整晚的性爱之中连续高潮了好多次
+					CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "路过女人的嘴唇", "", "路过女人的膣穴", "和奸")
+					PRINTFORML
+					PRINTFORMW 和对方相互交换了联系方式之后、用深吻代替语言进行了告别
+					DVAR:领内ぶらりエロの旅_ナンパ = 1
+				ENDIF
+			;卖花的少女
+			CASE 2
+				IF DVAR:领内ぶらりエロの旅_花卖り >= 1
+					PRINTFORMW 在街上闲逛的时候、被曾经买过身体的卖花少女搭讪了
+					PRINTFORML 还能再买我一次吗？　这么说着、少女扭扭捏捏地红著脸…
+					PRINTFORML
+					CALL ASK_MULTI_JUDGE("买下她", MONEY >= 1000, "拒绝", 1)
+					IF RESULT == 1
+						PRINTFORML 今天心情不好
+						PRINTFORML 被拒绝之后、少女悲伤地转身离开了……
+						RETURN
+					ENDIF
+					PRINTFORMW 那就把你买了吧
+					PRINTFORML 虽然少女有些害羞、但还是有些开心的样子
+					PRINTFORMW 少女抱着%ANAME(MASTER)%的手臂、带到了自己家里
+					PRINTFORML
+					SELECTCASE RAND:3
+						CASE 0
+							PRINTFORMW 少女一副熟练的样子开始奉仕著%ANAME(MASTER)%
+							PRINTFORML 虽然青涩却努力奉仕的样子刺激著%ANAME(MASTER)%的情欲
+							PRINTFORMW %ANAME(MASTER)%花了很长时间、享受着少女那娇嫩的肉体……
+						CASE 1
+							PRINTFORMW 少女用熟练的动作奉仕著%ANAME(MASTER)%の的肉棒
+							PRINTFORML 用樱桃小嘴含着肉棒、舌尖不断舔弄著马眼。那技巧丝毫不逊色于身经百战的妓女
+							PRINTFORMW 这次%ANAME(MASTER)%决定用硬邦邦勃起的肉棒、好好享受她的膣穴……
+						CASE 3
+							PRINTFORMW 在她的房间里面、两人像野兽一样交合著
+							PRINTFORML %ANAME(MASTER)%以后背位紧紧抓着她的腰、重重地把肉棒刺了进去射出精液
+							PRINTFORMW 她因为子宫感受到满满的精液射了进来、娇喘著高潮了……
+					ENDSELECT
+					CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精, Ｖ插入" + (IS_FEMALE(MASTER) ? ", Ｂ, Ｖ, 百合" # "") , "童贞丧失, 接吻丧失", 0, "卖花少女的嘴唇", "", "卖花少女的膣穴", "和奸")
+					PRINTFORML
+					PRINTFORMW 分别之际，少女亲吻了%ANAME(MASTER)%
+					;TranslatedMark 别れ际に、少女は%ANAME(MASTER)%に口づけてきた
+					DVAR:领内ぶらりエロの旅_花卖り += 1
+					; CALL ICPRINT("金<1000>を支払った", "L", カラー_注意)
+					CALL ICPRINT(@"支付了金<{1000}>", "L", カラー_注意)
+					;MONEY -= 1000
+					CALL ADD_MONEY(-1*(1000))
+				;1回目
+				ELSE
+					PRINTFORMW 在街上闲逛的时候、被少女搭讪了
+					PRINTFORML 请问你愿意花10金买下我的花吗？
+					PRINTFORML
+					CALL ASK_MULTI_JUDGE("买", MONEY >= 10, "把她也买下", MONEY >= 1000, "不需要", 1)
+					IF RESULT == 0
+						PRINTFORML 来都来了
+						PRINTFORML 买了一朵花
+						;CALL ICPRINT("金<10>を支払った", "L", カラー_注意)
+						CALL ICPRINT("支付了金<10>", "L", カラー_注意)
+						;MONEY -= 10
+						CALL ADD_MONEY(-1*(10))
+						PRINTFORML 少女道谢后离开了
+					ELSEIF RESULT == 1
+						PRINTFORMW 连你也一起买下来吧
+						PRINTFORML 告知少女之后她脸红了、但是没有拒绝
+						PRINTFORMW 少女抱着%ANAME(MASTER)%的手臂、带到了自己家里
+						PRINTFORML
+						PRINTFORMW 少女似乎已经习惯了这样的事情
+						PRINTFORMW 虽然青涩却努力奉仕的样子刺激著%ANAME(MASTER)%的情欲
+						PRINTFORMW %ANAME(MASTER)%花了很长时间、享受着少女那娇嫩的肉体
+						CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精, Ｖ插入" + (IS_FEMALE(MASTER) ? ", Ｂ, Ｖ, 百合" # "") , "童贞丧失, 接吻丧失", 0, "卖花少女的嘴唇", "", "卖花少女的膣穴", "和奸")
+						PRINTFORML
+						PRINTFORMW 分别之际，少女亲吻了%ANAME(MASTER)%
+						; PRINTFORMW 别れ际に、少女は%ANAME(MASTER)%に口づけてきた
+						DVAR:领内ぶらりエロの旅_花卖り = 1
+						CALL ICPRINT("支付了金<1000>", "L", カラー_注意)
+						; CALL ICPRINT("金<1000>を支払った", "L", カラー_注意)
+						;MONEY -= 1000
+						CALL ADD_MONEY(-1*(1000))
+					ELSE
+						PRINTFORML 因为不需要所以拒绝了
+						PRINTFORMW %ANAME(MASTER)%继续在街上闲逛著……
+					ENDIF
+				ENDIF
+		ENDSELECT
+	;夜の繁华街
+	CASE 3
+		PRINTFORMW 晚上的时候去繁华的街道上逛逛吧
+		PRINTFORML …
+		PRINTFORMW ……
+		;1/4で繁华街をうろつくキャラと遭遇
+		IF !RAND:4
+			PRINTFORMW
+			SIF CFLAG:对象:面识 == 0
+				CFLAG:对象:面识 = 1
+			PRINTFORMW 在繁华街闲逛的时候、遇到了已经结束工作的%ANAME(对象)%
+			PRINTFORML %ANAME(对象)%买了些小吃一边闲逛一边吃
+			PRINTFORMW 难得来一次决定和对方一起闲逛
+			PRINTFORMW ……一起享受了繁华街的喧嚣……
+			CFLAG:对象:好感度 += 50
+			RETURN
+		ENDIF
+		IF DVAR:领内ぶらりエロの旅_セックスオークション >= 3
+			PRINTFORMW 说起来、上次卖淫竞拍的妹子给了我特别的联系方式
+			PRINTFORMW 要去见她吗？
+			PRINTFORML
+			CALL ASK_YN("去见她" ,"算了")
+			IF RESULT == 1
+				PRINTFORMW 今天还是算了吧
+				PRINTFORMW %ANAME(MASTER)%在热闹的繁华街上闲逛著……
+				RETURN
+			ENDIF
+			PRINTFORMW 难得来一次、决定去写在联络方式上的地址去看看
+			IF DVAR:领内ぶらりエロの旅_セックスオークション == 3
+				PRINTFORMW 联络地点的建筑物并不像上次一样、反而是一座普通的额民宅
+				PRINTFORML 叫门之后她就出来了、原来这里是她的家
+				PRINTFORMW 她看到%ANAME(MASTER)%之后、很开心地招待着%ANAME(MASTER)%进屋
+				PRINTFORML 听她说、她已经辞掉了卖淫竞拍的工作
+				PRINTFORMW 然后、因为想和%ANAME(MASTER)%「个人交往」而把自己的联系方式给了%ANAME(MASTER)%
+				PRINTFORMW …既然如此、那么以后就按照你的愿望交往吧
+				PRINTFORML %ANAME(MASTER)%温柔地把她抱住在她的耳边轻声呢喃道
+			ELSEIF DVAR:领内ぶらりエロの旅_セックスオークション >= 4
+				PRINTFORMW %ANAME(MASTER)%去了她家
+				PRINTFORMW 她看到%ANAME(MASTER)%之后、很开心地招待着%ANAME(MASTER)%进屋
+				PRINTFORML 稍微聊了会天之后、她就把身体靠了过来
+				PRINTFORML %ANAME(MASTER)%察觉到她的想法之后温柔地把她抱在了怀里
+			ENDIF
+			PRINTFORMW 她仿佛等待了很久似也开心地抱住了%ANAME(MASTER)%的身体、似乎这就是她最喜爱的东西
+			PRINTFORMW 于是%ANAME(MASTER)%搂着已经发情的她的腰在床上开始了「个人交往」…
+			PRINTFORML
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORMW %ANAME(MASTER)%紧紧地抱着她、不断爱抚着她的全身、揉捏著充满弹性的柔软肌肤、温柔地咬着她的乳头
+					PRINTFORML 她开心地一边娇喘著一边扭动着身体、紧紧地抱住了%ANAME(MASTER)%
+					PRINTFORMW 两人无法再忍耐地倒在了床上、%ANAME(MASTER)%把肉棒插进了早已湿透了的秘所里面
+					PRINTFORMW 「啊嗯❤啊嗯❤不要❤太激烈了❤啊嗯❤」
+					PRINTFORML 在%ANAME(MASTER)%激烈的挺腰抽插下她疯狂地扭动着自己的身体、不断收紧的蜜肉刺激著%ANAME(MASTER)%的男根
+					PRINTFORMW %ANAME(MASTER)%不断转动着腰部刺激着她的膣肉及阴核、她大幅度地反弓著自己的身体颤抖著发出了呻吟声
+					PRINTFORMW %ANAME(MASTER)%被她缠着做了一次又一次、彻底享受到了极乐的欢愉
+				CASE 1
+					PRINTFORMW 因为激烈的性爱而变得浑身黏糊糊的两人、决定洗个澡休息一下
+					PRINTFORML …但是她却在身上涂满了沐浴露、紧紧地贴在%ANAME(MASTER)%身上、心醉神迷地摩擦著身体
+					PRINTFORMW 「啊…❤这里、摩擦到乳头了…❤好舒服…❤」
+					PRINTFORMW 一边接吻一边相互爱抚著彼此的性器、渐渐的两人忍不住开始性爱
+					PRINTFORMW 结果两人一边洗澡一边激烈地做爱、最后%ANAME(MASTER)%在她的膣穴深处把满满的精液注入了进去
+				CASE 2
+					PRINTFORMW 她的膣穴紧紧地把%ANAME(MASTER)%的肉棒整根吞下、以对面座位的方式抱着对方不断挺动着腰肢
+					PRINTFORML 不断抽搐的子宫口被龟头刺激著、她一边流着口水一边大声呻吟
+					PRINTFORMW 「啊嗯❤啊っ❤好舒服❤真的好舒服啊ぉ❤」
+					PRINTFORMW 持续著让肉体紧紧贴合的激烈性爱、两人的快感渐渐逼近了极限
+					PRINTFORMW 最后马眼紧紧贴合著子宫口开始了射精、两人的脑袋里充斥着高潮的欢愉
+			ENDSELECT
+			PRINTFORMW %ANAME(MASTER)%充分享受了和她的个人性爱……
+			DVAR:领内ぶらりエロの旅_セックスオークション += 1
+			PRINTFORML
+			CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "炮友少女的嘴唇", "", "炮友少女的膣穴", "和奸")
+			PRINTFORMW 临别之际、她一边亲吻著%ANAME(MASTER)%一边开心地说着、下次再来
+
+		ELSEIF DVAR:领内ぶらりエロの旅_セックスオークション >= 1
+			PRINTFORMW 说起来、上次卖淫竞拍的妹子给了我联系方式
+			PRINTFORMW 要去见她吗？
+			PRINTFORML
+			CALL ASK_YN("去见她" ,"算了")
+			IF RESULT == 1
+				PRINTFORMW 今天还是算了吧
+				PRINTFORMW %ANAME(MASTER)%在热闹的繁华街上闲逛著……
+				RETURN
+			ENDIF
+			PRINTFORMW 难得来一次、决定先去写在联络方式上的地址去看看
+			PRINTFORMW 在进入联络方式上的说的楼里才发现、那里也在进行着性爱竞拍
+			PRINTFORML 看来这不是固定的店、而是会频繁地改变地点
+			PRINTFORMW 脖子上悬挂着金属板的女人们浑身赤裸地站在舞台上
+			PRINTFORML 上次被%ANAME(MASTER)%竞拍到的女人就在那之中
+			PRINTFORMW 她一看到%ANAME(MASTER)%、就很开心地投了个飞吻过来
+			PRINTFORML …依旧是那副%ANAME(MASTER)%喜欢的美好身体
+			PRINTFORMW %ANAME(MASTER)%决定这次也竞拍她
+			PRINTFORMW
+			PRINTFORML …竞价虽然非常激烈、但最后还是得到了她
+			PRINTFORMW 她满脸通红、气喘吁吁地被%ANAME(MASTER)%搂着腰进入了准备好的房间里…
+			PRINTFORML
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORMW %ANAME(MASTER)%一进入了房间就立刻抱住了她、不断爱抚着她的全身、揉捏著充满弹性的柔软肌肤
+					PRINTFORML 她开心地喘息著、不断扭动着身体诱惑著%ANAME(MASTER)%
+					PRINTFORMW 两人无法再忍耐地倒在了床上、%ANAME(MASTER)%把肉棒插进了早已湿透了的秘所里面
+					PRINTFORMW 「啊嗯❤啊嗯❤不要❤太激烈了❤啊嗯❤」
+					PRINTFORML 在%ANAME(MASTER)%激烈的挺腰抽插下她疯狂地扭动着自己的身体、不断收紧的蜜肉刺激著%ANAME(MASTER)%的男根
+					PRINTFORMW %ANAME(MASTER)%不断转动着腰部刺激着她的膣肉及阴核、她大幅度地反弓著自己的身体颤抖著发出了呻吟声
+					PRINTFORMW %ANAME(MASTER)%被她缠着做了一次又一次、彻底享受到了超出费用以上的欢愉……
+				CASE 1
+					PRINTFORMW 因为激烈的性爱而变得浑身黏糊糊的两人、决定洗个澡休息一下
+					PRINTFORML …但是她却在身上涂满了沐浴露、紧紧地贴在%ANAME(MASTER)%身上、心醉神迷地摩擦著身体
+					PRINTFORMW 「啊…❤这里、摩擦到乳头了…❤好舒服…❤」
+					PRINTFORMW 一边接吻一边相互爱抚著彼此的性器、渐渐的两人忍不住开始性爱
+					PRINTFORMW 结果两人一边洗澡一边激烈地做爱、最后%ANAME(MASTER)%在她的膣穴深处把满满的精液注入了进去……
+				CASE 2
+					PRINTFORMW 她的膣穴紧紧地把%ANAME(MASTER)%的肉棒整根吞下、被%ANAME(MASTER)%用立位的姿势抱着腰不断地抽插著
+					PRINTFORML 不断抽搐的子宫口被龟头刺激著、她一边流着口水一边大声呻吟
+					PRINTFORMW 「啊嗯❤啊っ❤好舒服❤真的好舒服啊ぉ❤」
+					PRINTFORMW 持续著让肉体紧紧贴合的激烈性爱、两人的快感渐渐逼近了极限
+					PRINTFORMW 最后马眼紧紧贴合著子宫口开始了射精、两人的脑袋里充斥着高潮的欢愉……
+			ENDSELECT
+			PRINTFORML
+			PRINTFORMW %ANAME(MASTER)%充分享受了和她做爱的欢愉
+			CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失", 0, "", "", "商品少女的膣穴", "和奸")
+			DVAR:领内ぶらりエロの旅_セックスオークション += 1
+			IF DVAR:领内ぶらりエロの旅_セックスオークション == 3
+				PRINTFORMW 离开会场的时候、她偷偷地把特别的联系方式写在纸上递给了%ANAME(MASTER)%「下次来这里」
+			ELSE
+				PRINTFORMW 离开会场的时候、她又偷偷地把联系方式写在纸上递给了%ANAME(MASTER)%
+			ENDIF
+		;1回目
+		ELSE
+			PRINTFORMW 在夜晚的繁华街上闲逛的时候有个男人搭讪了
+			PRINTFORML 据说在前面的店里面有有趣的东西
+			PRINTFORMW 怎么办？
+			PRINTFORML
+			CALL ASK_YN("去看看" ,"离开")
+			IF RESULT == 1
+				PRINTFORMW 因为有点可疑、所以无视他离开了
+				RETURN
+			ENDIF
+			PRINTFORML 输给了好奇心决定去看看
+			PRINTFORMW 在男人的带领下进入了地下酒吧
+			PRINTFORML
+			PRINTFORMW 竟然在这里举行着性爱竞拍
+			PRINTFORML 脖子上悬挂着金属板的女人们浑身赤裸地站在舞台上
+			PRINTFORMW 客人们用下流的视线望着、一个个地扫视着
+			PRINTFORMW 男人在%ANAME(MASTER)%的耳边低声询问著参不参加
+			PRINTFORML 怎么办？
+			PRINTL
+			CALL ASK_YN("参加" ,"离开")
+			IF RESULT == 1
+				PRINTFORML 这种低俗的活动我不参加
+				PRINTFORMW %ANAME(MASTER)%快步离开了
+				RETURN
+			ENDIF
+			PRINTFORMW 决定参加
+			PRINTFORML %ANAME(MASTER)%认真地打量著女人们
+			PRINTFORMW 最后%ANAME(MASTER)%相中了那其中的一个中意的女孩
+			PRINTFORML …竞价虽然非常激烈、但最后还是得到了她
+			PRINTFORMW 她满脸通红、气喘吁吁地被%ANAME(MASTER)%搂着腰进入了准备好的房间里…
+			PRINTFORML
+			PRINTFORMW %ANAME(MASTER)%一进入了房间就立刻抱住了她、不断爱抚着她的全身、揉捏著充满弹性的柔软肌肤
+			PRINTFORML 她开心地喘息著、不断扭动着身体诱惑著%ANAME(MASTER)%
+			PRINTFORMW 两人无法再忍耐地倒在了床上、%ANAME(MASTER)%把肉棒插进了早已湿透了的秘所里面
+			PRINTFORMW 「啊嗯❤啊嗯❤不要❤太激烈了❤啊嗯❤」
+			PRINTFORML 在%ANAME(MASTER)%激烈的挺腰抽插下她疯狂地扭动着自己的身体、不断收紧的蜜肉刺激著%ANAME(MASTER)%的男根
+			PRINTFORMW %ANAME(MASTER)%不断转动着腰部刺激着她的膣肉及阴核、她大幅度地反弓著自己的身体颤抖著发出了呻吟声
+			PRINTFORMW %ANAME(MASTER)%被她缠着做了一次又一次、彻底享受到了超出费用以上的欢愉……
+			CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失", 0, "", "", "商品少女的膣穴", "卖春")
+			PRINTFORML
+			PRINTFORMW 离开会场的时候、她偷偷地把联系方式写在纸上递给了%ANAME(MASTER)%
+			DVAR:领内ぶらりエロの旅_セックスオークション = 1
+		ENDIF
+	;色町
+	CASE 4
+		PRINTFORMW 到花街看看吧
+		PRINTFORML …
+		PRINTFORML ……
+		;1/7で色町にいるキャラを发见
+		IF !RAND:7
+			PRINTFORMW 在花街闲逛的时候、在妓女使用的旅馆前面发现了%ANAME(对象)%的身影
+			PRINTFORML 好像没注意到这边的样子。%ANAME(MASTER)%为了不被发现躲在了暗处
+			PRINTFORMW …%ANAME(对象)%直接进入了里面…
+			PRINTFORML 难道%ANAME(对象)%是！？　正这么想着的时候、就看到%ANAME(对象)%满脸通红地跑了出来
+			PRINTFORMW …好像没注意到这里是花街的样子……
+			RETURN
+		ENDIF
+		IF DVAR:领内ぶらりエロの旅_色町の娼妇 >= 4
+			PRINTFORMW 在花街上闲逛的时候、被%ANAME(MASTER)%的专属妓女搭讪了
+			PRINTFORMW 希望你再和我做爱、以特别价格哦
+			PRINTFORML
+			CALL ASK_YN("答应对方", "拒绝")
+			IF RESULT == 1
+				PRINTFORML 因为现在心情不好所以拒绝了
+				PRINTFORMW 她哇的一声以一副备受打击的样子目送著%ANAME(MASTER)%离开
+				PRINTFORMW %ANAME(MASTER)%一边看着繁华的街道一边闲逛著……
+				RETURN
+			ENDIF
+			PRINTFORML 想起了以前和她在一起的夜晚
+			PRINTFORMW 她的美貌和技巧都无可挑剔、就连肉体也完全喜欢上了%ANAME(MASTER)%。那么就再和她做吧
+			PRINTFORMW %ANAME(MASTER)%点头同意了、她把%PRONOUN(MASTER)%带到了附近的旅馆里面
+			PRINTFORML ･･･
+			SELECTCASE RAND:5
+				CASE 0
+					PRINTFORMW 被%ANAME(MASTER)%侵犯著的她露出了恍惚的表情
+					PRINTFORMW 数次被%ANAME(MASTER)%侵犯、连续高潮了好多次的她已经彻底上瘾了
+					PRINTFORML 理所当然地被膣内中出了好多次、从那秘所之中流出了黏糊糊的精液
+					PRINTFORMW 当她被%ANAME(MASTER)%再次渴求的时候、她两指掰开了阴唇、子宫口不断开合著要求配种……
+				CASE 1
+					PRINTFORMW 一进屋就做了好几次的两人抱在一起喘着气
+					PRINTFORML 被%ANAME(MASTER)%抚摸著因为数次膣内射精而膨胀的下腹部、她感觉到她的卵巢开始涨痛
+					PRINTFORMW 如果怀孕了怎么办？　被%ANAME(MASTER)%在耳边询问之后、她想象著怀上了他的孩子的事情、不由自主地笑了出来
+					PRINTFORMW 随后跨坐在了%ANAME(MASTER)%的身上、让自己的膣穴把他的肉棒深深地吞了进去、「我还要更多❤」　一边索求着一边扭动着腰肢……
+				CASE 2
+					PRINTFORMW 她深深地迷恋着与%ANAME(MASTER)%性爱
+					PRINTFORMW 经过数次性爱、身体变得更加敏感、每当肉棒抽插的时候、过电般的快感在两人的肉体间奔腾著
+					PRINTFORML 她气喘吁吁地抱着%ANAME(MASTER)%、说着下流的话语渴求更大的快感
+					PRINTFORMW %ANAME(MASTER)%也忘我地在她的淫壶里拼命抽插著、两人一直沉迷在肉欲之中……
+				CASE 3
+					PRINTFORMW %ANAME(MASTER)%紧紧抓住她的腰肢激烈地侵犯着她
+					PRINTFORML 每一次插入那从下腹部往上蔓延的快感、令她陷入了恍惚之中
+					PRINTFORMW 虽然那对于妓女来说可能是耻辱。但是现在、和%ANAME(MASTER)%做爱的她只感到了作为一名女人的幸福
+					PRINTFORML 每当%ANAME(MASTER)%把脸靠近伸出舌头、她就会像母狗一样伸出舌头紧紧缠着%ANAME(MASTER)%的舌头
+					PRINTFORMW 已经变成只想着和%ANAME(MASTER)%做爱的她、之后也继续奉献著身体……
+				CASE 4
+					PRINTFORMW %ANAME(MASTER)%和她像恋人享受着甜蜜的性爱
+					PRINTFORML 两人互相紧握著双手挺动着腰、共享著欢愉
+					PRINTFORMW 她为了寻求%ANAME(MASTER)%的子种汁、一边紧缩著膣穴一边扭动着腰肢、把肉棒引导到更深处那已经张开了的子宫口
+					PRINTFORMW 到达了极限的%ANAME(MASTER)%为了让她怀孕把浓厚的精液全部射进了她的子宫里面……
+			ENDSELECT
+			CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "专属妓女的嘴唇", "", "专属妓女的膣穴", "和奸")
+			LOCAL = MIN(MONEY, 1500)
+			;MONEY -= LOCAL
+			CALL ADD_MONEY(-1*(LOCAL))
+			; CALL ICPRINT(@"金<{LOCAL}>を支払った", "L", カラー_注意)
+			CALL ICPRINT(@"支付了金<{LOCAL}>", "L", カラー_注意)
+			PRINTFORML
+			PRINTFORML 两人整夜都在享受着充满爱意的性交
+			PRINTFORMW %ANAME(MASTER)%因为和成为了自己的专属妓女的她做了一晚、满意地踏上了归途……
+		ELSEIF DVAR:领内ぶらりエロの旅_色町の娼妇 >= 1
+			PRINTFORMW 在花街上走着的时候、被上次的妓女搭讪了
+			PRINTFORMW 和我再来一晚上可以吗？
+			PRINTFORML
+			CALL ASK_YN("答应对方", "拒绝")
+			IF RESULT == 1
+				PRINTFORML 因为现在心情不好所以拒绝了
+				PRINTFORMW 真是遗憾、她耸拉着肩膀目送著%ANAME(MASTER)%离开了
+				PRINTFORMW %ANAME(MASTER)%一边看着繁华的街道一边闲逛著……
+				RETURN
+			ENDIF
+			PRINTFORML 想起了上次和她在一起的夜晚
+			PRINTFORMW 她不仅长得漂亮、技术也很好。那就再和她做吧
+			PRINTFORMW %ANAME(MASTER)%点头同意了、她把%PRONOUN(MASTER)%带到了附近的旅馆里面
+			PRINTFORML
+			SELECTCASE RAND:4
+				CASE 0
+					PRINTFORMW 她的肉体和技术依旧很棒、%ANAME(MASTER)%已经射精了好几次了
+					PRINTFORMW 每一次抽插她都会忍不住发出娇喘声、妖艳地扭动着身体
+					PRINTFORMW %ANAME(MASTER)%像野兽一般地和她持续交合著……
+				CASE 1
+					PRINTFORMW 她跨坐在躺着的%ANAME(MASTER)%身上努力挺动着腰肢
+					PRINTFORML 每当腰肢上下挺动肉棒都会插入她的膣穴深处、令她一边痉挛一边娇喘
+					PRINTFORMW 沉溺在性爱中的%ANAME(MASTER)%抓住她的腰也开始挺动自己的腰肢进行抽插、以此获得更大的快感
+					PRINTFORMW 她也回应着更加激烈地扭动着腰肢、两人彻夜享受着性爱……
+				CASE 2
+					PRINTFORML 她跪坐在%ANAME(MASTER)%的双腿之间、一口把肉棒吞了下去
+					PRINTFORML 被她一边吸吮着肉棒一边用舌尖刺激著马眼、%ANAME(MASTER)%舒服得呻吟著、肉棒不断跳动
+					PRINTFORML 这时她突然停止了奉仕、一边揉搓著蛋蛋一边恶作剧般地微笑着仰望%ANAME(MASTER)%
+					PRINTFORMW 随后握住肉棒的根部、挺动着艳丽的腰肢把%ANAME(MASTER)%的肉棒迎进了自己的秘裂里面……
+				CASE 3
+					PRINTFORML 不知道已经是第几次高潮的两人相互拥抱着躺在床上
+					PRINTFORML 她气喘吁吁地趴在%ANAME(MASTER)%的胸前、神色恍惚地颤抖著身体
+					PRINTFORML 问她觉得舒服吗、还有作为妓女的骄傲吗。她羞答答地点了点头
+					PRINTFORMW 短暂的休息过后、不知道是谁主动的接吻、再次开始了激烈的性爱……
+			ENDSELECT
+			CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "妓女的嘴唇", "", "妓女的膣穴", "和奸")
+			DVAR:领内ぶらりエロの旅_色町の娼妇 += 1
+			LOCAL = MIN(MONEY, 3000)
+			;MONEY -= LOCAL
+			CALL ADD_MONEY(-1*(LOCAL))
+			; CALL ICPRINT(@"金<{LOCAL}>を支払った", "L", カラー_注意)
+			CALL ICPRINT(@"支付了金<{LOCAL}>", "L", カラー_注意)
+			PRINTFORML
+			SIF DVAR:领内ぶらりエロの旅_色町の娼妇 == 4
+				PRINTFORMW 她完全喜欢上了%ANAME(MASTER)%、听她说下次要作为%ANAME(MASTER)%的专属妓女来陪着%ANAME(MASTER)%
+			PRINTFORMW %ANAME(MASTER)%因为一流的妓女技巧满意地踏上了归途……
+		;1回目
+		ELSE
+			PRINTFORMW 在逛着花街的时候、被妓女搭讪了
+			PRINTFORMW 要来一晚吗？
+			PRINTFORML
+			CALL ASK_YN("答应对方", "拒绝")
+			IF RESULT == 1
+				PRINTFORML 因为心情不好所以拒绝了
+				PRINTFORMW %ANAME(MASTER)%一边看着繁华的街道一边闲逛著……
+				RETURN
+			ENDIF
+			PRINTFORMW 她长得很漂亮
+			PRINTFORMW %ANAME(MASTER)%点头同意了、她把%PRONOUN(MASTER)%带到了附近的旅馆里面
+			PRINTFORML
+			PRINTFORMW 她的肉体和技术都很棒、%ANAME(MASTER)%已经射精了好几次了
+			PRINTFORMW 每一次抽插她都会忍不住发出娇喘声、妖艳地扭动着身体
+			PRINTFORMW %ANAME(MASTER)%像野兽一般地和她持续交合著……
+			CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失, 接吻丧失", 0, "妓女的嘴唇", "", "妓女的膣穴", "和奸")
+			LOCAL = MIN(MONEY, 3000)
+			;MONEY -= LOCAL
+			CALL ADD_MONEY(-1*(LOCAL))
+			; CALL ICPRINT(@"金<{LOCAL}>を支払った", "L", カラー_注意)
+			CALL ICPRINT(@"支付了金<{LOCAL}>", "L", カラー_注意)
+			DVAR:领内ぶらりエロの旅_色町の娼妇 = 1
+			PRINTFORMW %ANAME(MASTER)%因为一流的妓女技巧满意地踏上了归途……
+		ENDIF
+
+	;スラム街
+	CASE 5
+		PRINTFORML 说起来、最近贫民窟的治安好像很有问题
+		PRINTFORMW %ANAME(MASTER)%决定去巡逻贫民窟
+		PRINTFORML …
+		PRINTFORML ……
+		;1/4で遇到了巡逻中的角色
+		IF !RAND:4
+			PRINTFORMW 刚来到贫民窟、就和正在巡逻的%ANAME(对象)%碰到了一起
+			SIF CFLAG:对象:面识 == 0
+				CFLAG:对象:面识 = 1
+			PRINTFORML %ANAME(对象)%好像也很在意这个地区的治安、在这里巡逻
+			PRINTFORMW 顺便一起巡逻了、就遇到了抢劫现场！
+			PRINTFORML 两人立刻就去抓人了！
+			PRINTFORML
+			PRINTFORMW ･･･
+			PRINTFORML
+			PRINTFORMW 顺利抓住了抢劫犯
+			PRINTFORML %ANAME(MASTER)%把犯人交给了士兵
+			PRINTFORMW 看到了这一幕的贫民窟少女们、纷纷向%ANAME(MASTER)%表达了感激之情……
+			CFLAG:对象:好感度 += 70
+			RETURN
+		ENDIF
+		;4回目以降
+		IF DVAR:领内ぶらりエロの旅_スラム街の娼妇 >= 4
+			PRINTFORMW 再次来到站满了穿着下流衣服的流莺的小巷子里
+			PRINTFORML 这是之前和少女性爱的流莺聚集的地方
+			PRINTFORMW 随后、%ANAME(MASTER)%喜欢的少女正在等待着他
+			PRINTFORMW 她妖媚地眯起眼睛、像是在诱惑著%ANAME(MASTER)%般地望着他…
+			PRINTFORMW 被那动作吸引了的%ANAME(MASTER)%、决定再和她做爱
+			;1/3で后宫游戏
+			IF !RAND:3
+				PRINTFORML 在开始之前、她提出了建议
+				PRINTFORMW 今天不只是我一个人、而是大家一起哟…
+				PRINTFORML 话音刚落、突然出现了一群少女抱住了%ANAME(MASTER)%
+				PRINTFORMW 她们都像少女一样有着青涩的身体、用同样下流的动作诱惑著%ANAME(MASTER)%
+				PRINTFORMW %ANAME(MASTER)%被众多的流莺包围着进入了附近的小屋里面…
+				PRINTFORML ･･･
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORMW 少女们都用着与年龄不相符的技巧取悦著%ANAME(MASTER)%的身体、贪婪地榨取著精液
+						PRINTFORML 她们聚在一起用柔软的皮肤摩擦著仰躺的%ANAME(MASTER)%、
+						PRINTFORMW 一边发出下流的呻吟、一边在%ANAME(MASTER)%的身上涂满淫荡的爱蜜…
+						PRINTFORMW 她们那极度淫荡的行为让%ANAME(MASTER)%理性尽失、毫不犹豫地在年少的流莺的膣穴内射精
+						PRINTFORML 每当滚烫的精液射出、她们就会娇声大喊 「接下来该轮到我了！」 拼命争夺著%ANAME(MASTER)%的肉棒
+						PRINTFORMW %ANAME(MASTER)%沉溺在和她们的背德性爱之中无可自拔……
+					CASE 1
+						PRINTFORMW 少女们用舌头舔舐著%ANAME(MASTER)%全身
+						PRINTFORML 不仅仅是肉棒、乳头、腋下、肚脐、耳朵、肛门这些部位都被少女们的舌头舔舐著
+						PRINTFORMW 她们虽然身体青涩但却是专业的妓女。用灵巧的舌头准确地舔舐著%ANAME(MASTER)%的敏感点
+						PRINTFORML %ANAME(MASTER)%一边沉溺在复数舌吻中、一边在少女的嘴里射出了子种汁
+						PRINTFORMW 用小嘴接满了精液的少女、伸出舌头在%ANAME(MASTER)%的面前展示了一下、带着恍惚的表情把精液吞了下去
+						PRINTFORMW 看到少女那淫荡的样子之后、%ANAME(MASTER)%的肉棒再次膨胀了起来、对着她们射出了无数次精液……
+					CASE 2
+						PRINTFORMW 少女们在%ANAME(MASTER)%的面前排成一排翘起屁股、像是在等待着插入一般摇晃着
+						PRINTFORML 她们那摇晃着屁股的下流样子、让人相信她们即使年少也是专业的妓女
+						PRINTFORMW 于是%ANAME(MASTER)%抓住其中一人的桃尻、用手指拨开阴唇之后把肉棒插入了那窄小的膣穴之中
+						PRINTFORML 狭窄的肉壶紧紧地缠绕着肉棒、贪婪地榨取著精液
+						PRINTFORMW %ANAME(MASTER)%在那淫荡的肉壶中尽情地射精、少女娇喘著达到了高潮
+						PRINTFORML 随后　「接下来请使用我吧」、其他的少女拼命摇晃着屁股渴求着%ANAME(MASTER)%的肉棒
+						PRINTFORMW %ANAME(MASTER)%如愿以偿的地干翻了所有少女、充分享受了背德的后宫性爱……
+				ENDSELECT
+				CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失", 0, "", "", "流莺的膣穴", "卖春")
+				CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失", 0, "", "", "流莺的膣穴", "卖春")
+				DVAR:领内ぶらりエロの旅_スラム街の娼妇 += 1
+				PRINTFORML
+				LOCAL = MIN(MONEY, 4500)
+				;MONEY -= LOCAL
+				CALL ADD_MONEY(-1*(LOCAL))
+				; CALL ICPRINT(@"金<{LOCAL}>を彼女らに支払った", "L", カラー_注意)
+				CALL ICPRINT(@"付给了少女金<{LOCAL}>", "L", カラー_注意)
+			;通常プレイ
+			ELSE
+				PRINTFORML ･･･
+				SELECTCASE RAND:3
+					CASE 0
+						PRINTFORMW 她的技巧依然和以前一样专业、巧妙地用快感挑逗著%ANAME(MASTER)%
+						PRINTFORML 稍微狭窄的膣穴紧紧缠绕着肉棒、配合着她的腰肢扭动给予了%ANAME(MASTER)%极好的刺激快感
+						PRINTFORMW 她一边享受着快乐、一边伸出舌头和%ANAME(MASTER)%津津有味地交换著彼此的唾液
+						PRINTFORML 不久当%ANAME(MASTER)%快要射精的时候、她用手指紧紧地抓住了肉竿的根部
+						PRINTFORMW 随后在%ANAME(MASTER)%耳边轻声低语。　「加钱的话、我就会让你在里面满满地射出来哦❤」…
+						PRINTFORMW 完全被迷住的%ANAME(MASTER)%加了钱、一整晚都和她沉溺在性爱之中……
+					CASE 1
+						PRINTFORMW 她双手双脚紧紧缠着%ANAME(MASTER)%、不断湿吻著
+						PRINTFORML 虽然身体青涩、但却像专业妓女一样扭动着腰、令%ANAME(MASTER)%享受到了极大的快感
+						PRINTFORMW 她撒娇般地抱住%ANAME(MASTER)%、膣穴深处紧紧地缠绕着%ANAME(MASTER)%的肉棒
+						PRINTFORMW 她在%ANAME(MASTER)%的耳边热情呢喃道　「加钱的话、无论中出多少次都可以哦❤」
+						PRINTFORMW %ANAME(MASTER)%回应道只要是你的话无论多少钱我都会给、随后往她的膣穴深处不断地注入子种汁……
+					CASE 2
+						PRINTFORMW 她跨坐在%ANAME(MASTER)%的身上用肉壶吞下了肉棒、一边扭动着腰一边发出淫荡的呻吟声
+						PRINTFORML 虽然动作不是十分激烈、但却确实刺激著%ANAME(MASTER)%的敏感点
+						PRINTFORMW 从%ANAME(MASTER)%发出的喘息声可以知道、少女的技巧丝毫不逊色于专业妓女
+						PRINTFORML %ANAME(MASTER)%沉浸在快感中的时候、她突然停止了动作、告诉%ANAME(MASTER)%时间已经到了
+						PRINTFORMW 她边亲吻著%ANAME(MASTER)%的耳朵边呢喃道「给钱加钟才会让你射出来哦❤」
+						PRINTFORML %ANAME(MASTER)%毫不反抗地让她继续。这让她更加性奋了
+						PRINTFORMW 她一边因为支配了比自己大的男人而感到喜悦、一边不断榨取著%ANAME(MASTER)%的精液……
+				ENDSELECT
+				CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失", 0, "", "", "流莺的膣穴", "卖春")
+				DVAR:领内ぶらりエロの旅_スラム街の娼妇 += 1
+				PRINTFORML
+				LOCAL = MIN(MONEY, 2500)
+				;MONEY -= LOCAL
+				CALL ADD_MONEY(-1*(LOCAL))
+				; CALL ICPRINT(@"金<{LOCAL}>を彼女に支払った", "L", カラー_注意)
+				CALL ICPRINT(@"付给了少女金<{LOCAL}>", "L", カラー_注意)
+			ENDIF
+			PRINTFORMW 性爱结束之后、她在%ANAME(MASTER)%的耳边妩媚地低声细语
+			PRINTFORML 再带更多钱来、和我做爱吧…❤　…
+			PRINTFORMW 告诉她还会再来的、少女露出了妖艳的笑容和%ANAME(MASTER)%深深地吻别了……
+		;2回目以降
+		ELSEIF DVAR:领内ぶらりエロの旅_スラム街の娼妇 >= 1
+			PRINTFORMW 再次来到站满了穿着下流衣服的流莺的小巷子里
+			PRINTFORML 这是之前和少女做爱的流莺聚集的地方
+			PRINTFORMW 随后、之前的少女也来了
+			PRINTFORMW 她满脸通红地望着%ANAME(MASTER)%…
+			PRINTFORML 怎么办？
+			CALL ASK_YN("和她做爱" ,"离开")
+			IF RESULT == 1
+				PRINTFORMW 可惜今天心情不好。%ANAME(MASTER)%离开了
+				RETURN
+			ENDIF
+			PRINTFORMW 被她的动作打动的%ANAME(MASTER)%、决定再次和她做爱
+			PRINTFORML ･･･
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORMW 少女虽然青涩、但还是像专业的妓女一样给予了%ANAME(MASTER)%快乐
+					PRINTFORML 稍微狭窄的膣穴紧紧地缠绕着肉棒、配合着她的腰部扭动给予了%ANAME(MASTER)%极大的快感
+					PRINTFORMW 揉捏她胸部的时候她扭动着身体发出了可爱的呻吟声、撒娇般地抱住了%ANAME(MASTER)%
+					PRINTFORMW 完全被迷住了的%ANAME(MASTER)%加了钟、和她度过了欢愉的一晚……
+				CASE 1
+					PRINTFORMW 她双手双脚紧紧缠着%ANAME(MASTER)%、不断湿吻著
+					PRINTFORML 虽然身体青涩、但却像专业妓女一样扭动着腰、令%ANAME(MASTER)%享受到了极大的快感
+					PRINTFORMW 她撒娇般地抱住%ANAME(MASTER)%、膣穴深处紧紧地缠绕着%ANAME(MASTER)%的肉棒
+					PRINTFORML 她用热情的声音在%ANAME(MASTER)%的耳边呢喃著让他追加中出费用
+					PRINTFORMW %ANAME(MASTER)%一边问她需要加多少钱、一边多次在她的膣穴中射入了精液……
+				CASE 2
+					PRINTFORMW 她跨坐在%ANAME(MASTER)%的身上用肉壶吞下了肉棒、一边扭动着腰一边发出淫荡的呻吟声
+					PRINTFORML 虽然动作不是十分激烈、但却确实刺激著%ANAME(MASTER)%的敏感点
+					PRINTFORMW 从%ANAME(MASTER)%发出的喘息声可以知道、少女的技巧丝毫不逊色于专业妓女
+					PRINTFORML %ANAME(MASTER)%沉浸在快感中的时候、她突然停止了动作、告诉%ANAME(MASTER)%时间已经到了
+					PRINTFORMW 她在%ANAME(MASTER)%的耳边低声呢喃著「如果不加钟的话就不让你射精哦」
+					PRINTFORML %ANAME(MASTER)%十分坚定地恳求她继续做下去
+					PRINTFORMW 她一边因为支配了比自己大的男人而感到喜悦、一边用自己的子宫接受了%ANAME(MASTER)%的精液……
+			ENDSELECT
+			CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失", 0, "", "", "流莺的膣穴", "卖春")
+			DVAR:领内ぶらりエロの旅_スラム街の娼妇 += 1
+			PRINTFORML
+			LOCAL = MIN(MONEY, 2000)
+			;MONEY -= LOCAL
+			CALL ADD_MONEY(-1*(LOCAL))
+			; CALL ICPRINT(@"金<{LOCAL}>を彼女に支払った", "L", カラー_注意)
+			CALL ICPRINT(@"付给了少女金<{LOCAL}>", "L", カラー_注意)
+			PRINTFORMW 离开时告诉她还会再来、少女用和她年龄不符的妖艳笑容送别了%ANAME(MASTER)%……
+			;4回目でロリ娼妇にハマる
+			SIF DVAR:领内ぶらりエロの旅_スラム街の娼妇 == 4
+				PRINTFORMW %ANAME(MASTER)%完全沉迷在和她的性爱之中……
+		;1回目
+		ELSE
+			PRINTFORMW 走到了一条小巷里面、里面的女人全部穿着下流的衣服站成了一排
+			PRINTFORML 这里好像是流莺站街的地方
+			PRINTFORMW 从衣服都可以看出她们的身材都很好
+			PRINTFORML 怎么办？
+			CALL ASK_YN("点一个人" ,"立刻离开")
+			IF RESULT == 1
+				PRINTFORMW 但是现在心情不好。%ANAME(MASTER)%离开了那个地方
+				RETURN
+			ENDIF
+			PRINTFORMW %ANAME(MASTER)%点了一名少女
+			PRINTFORML
+			PRINTFORMW 少女虽然青涩、但还是像专业的妓女一样给予了%ANAME(MASTER)%快乐
+			PRINTFORML 稍微狭窄的膣穴紧紧地缠绕着肉棒、配合着她的腰部扭动给予了%ANAME(MASTER)%极大的快感
+			PRINTFORMW 揉捏她胸部的时候她扭动着身体发出了可爱的呻吟声、撒娇般地抱住了%ANAME(MASTER)%
+			PRINTFORMW 完全被迷住了的%ANAME(MASTER)%加了钟、和她度过了欢愉的一晚……
+			CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失", 0, "", "", "ロリ娼妇の膣", "卖春")
+			PRINTFORML
+			LOCAL = MIN(MONEY, 500)
+			;MONEY -= LOCAL
+			CALL ADD_MONEY(-1*(LOCAL))
+			; CALL ICPRINT(@"金<{LOCAL}>を彼女に支払った", "L", カラー_注意)
+			CALL ICPRINT(@"给了那个女孩金<{LOCAL}>った", "L", カラー_注意)
+			PRINTFORMW 离开的时候她红著脸乞求着%ANAME(MASTER)%下次再来……
+			DVAR:领内ぶらりエロの旅_スラム街の娼妇 = 1
+		ENDIF
+	;止める
+	CASE 6
+		PRINTFORMW …算了、就这样打发时间吧
+		PRINTFORMW %ANAME(MASTER)%决定今天一整天都在自己的房间里闲着……
+ENDSELECT
+
+RETURN 0

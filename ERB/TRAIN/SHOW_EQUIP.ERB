@@ -1,0 +1,72 @@
+﻿;调教中のEQUIP表示(服装やエロアイテム装备など)
+
+;-------------------------------------------------
+;EQUIPの状况を表示する关数
+;-------------------------------------------------
+@SHOW_EQUIP
+#DIM SHOW
+FOR LOCAL:0, 0, MEQUIP_NUM
+	RESULTS = 
+
+	;★
+	;PRINTFORML 继续メッセージ 配列番号={LOCAL:0} MEQUIP={MEQUIP:(LOCAL:0)} PN={MEQUIP_PLAYER_NUM:(LOCAL:0)} TN={MEQUIP_TARGET_NUM:(LOCAL:0)}
+	;PRINTFORMW                P1={MEQUIP_PLAYER:(LOCAL:0):0} T1={MEQUIP_TARGET:(LOCAL:0):0}
+
+	;继续メッセージをRESULTSに取得
+	TRYCALLFORM EQUIP_MESSAGE{MEQUIP:(LOCAL:0)}(LOCAL:0)
+
+	SHOW = !FLAG:继续コマンド表示绞り込み
+	IF !SHOW
+		FOR LOCAL:1, 0, MEQUIP_PLAYER_NUM:(LOCAL:0)
+			IF MEQUIP_PLAYER:(LOCAL:0):(LOCAL:1) == FLAG:继续コマンド表示绞り込み选择中キャラ
+				SHOW = 1
+				GOTO FOUND
+			ENDIF
+		NEXT
+		FOR LOCAL:1, 0, MEQUIP_TARGET_NUM:(LOCAL:0)
+			IF MEQUIP_TARGET:(LOCAL:0):(LOCAL:1) == FLAG:继续コマンド表示绞り込み选择中キャラ
+				SHOW = 1
+				GOTO FOUND
+			ENDIF
+		NEXT
+
+	ENDIF
+	$FOUND
+	IF SHOW && RESULTS != ""
+		PRINTPLAINFORM %RESULTS, 50, LEFT%
+
+		;逆调教中は解除不可
+		[IF_DEBUG]
+		PRINTFORML [{LOCAL:0 + 6000}] 解除
+		[ENDIF]
+		[IF_NDEBUG]
+		IF GROUPMATCH(FLAG:调教モード, 4, 5, 7)
+			SETCOLOR カラー_选择不可
+			PRINTPLAINFORM [{LOCAL:0 + 6000}] 解除
+			RESETCOLOR
+			PRINTL 
+		ELSE
+			PRINTFORML [{LOCAL:0 + 6000}] 解除
+		ENDIF
+		[ENDIF]
+	ENDIF
+NEXT
+
+;-------------------------------------------------
+;插入中の体位を示す变数(ARG:0)を文字列に变换する关数
+;-------------------------------------------------
+@TOSTR_INSERT_STATE(ARG:0)
+#FUNCTIONS
+SELECTCASE ARG:0
+	CASE 1
+		RETURNF "正常位"
+	CASE 2
+		RETURNF "后背位"
+	CASE 3
+		RETURNF "对面座位"
+	CASE 4
+		RETURNF "背面座位"
+	CASE 5
+		RETURNF "骑乘位"
+ENDSELECT
+RETURNF "----"

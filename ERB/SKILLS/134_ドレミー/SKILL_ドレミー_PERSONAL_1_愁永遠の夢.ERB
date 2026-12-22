@@ -1,0 +1,104 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_134_PERSONAL_1_EXIST
+RETURN 1
+
+@SKILL_134_PERSONAL_1_NAME
+RESULTS = 愁永远之梦
+
+;レベルは1-5まで
+@SKILL_134_PERSONAL_1_LEVEL
+RETURN 3
+
+;对象选择
+@SKILL_134_PERSONAL_1_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 1
+
+;发动判定
+@SKILL_134_PERSONAL_1_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+FOR LOCAL, 0, BATTLE_COMMANDER_NUM:对象侧
+	SIF TALENT:(BATTLE_COMMANDER:对象侧:LOCAL):懒散
+		RETURN 1
+NEXT
+RETURN 0
+
+;发动テキストをオーバライドしたいときに。
+;「谁それのスキル发动！　○○した！」の「○○した！」の部分を实装したい场合は、
+;これじゃなくてINVOKEで书けばいいです。
+;@SKILL_134_PERSONAL_1_INVOKE_TEXT(发动者, スキル, ジャンル)
+;#DIM 发动者
+;#DIM スキル
+;#DIMS ジャンル
+
+;效果をここに记述
+@SKILL_134_PERSONAL_1_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML 引诱懒惰之人陷入睡眠之中！
+FOR LOCAL, 0, BATTLE_COMMANDER_NUM:发动侧
+	IF TALENT:(BATTLE_COMMANDER:发动侧:LOCAL):懒散
+		PRINTFORML %ANAME(BATTLE_COMMANDER:发动侧:LOCAL)%睡着了！
+		CALL BATTLE_KNOCKOUT(发动侧, LOCAL)
+	ENDIF
+NEXT
+FOR LOCAL, 0, BATTLE_COMMANDER_NUM:对象侧
+	IF TALENT:(BATTLE_COMMANDER:对象侧:LOCAL):懒散
+		PRINTFORML %ANAME(BATTLE_COMMANDER:对象侧:LOCAL)%睡着了！
+		CALL BATTLE_KNOCKOUT(对象侧, LOCAL)
+	ENDIF
+NEXT
+
+@SKILL_134_PERSONAL_1_EXPLANATION
+RESULTS = 技能发动时，双方所有拥有「懒散」特性的士官无法战斗。
+
+@SKILL_134_PERSONAL_1_CANT_TELL
+
+
+
+
+
+
+
+@SKILL_134_PERSONAL_1_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 150

@@ -1,0 +1,253 @@
+﻿;战略フェイズのショップ画面
+;-------------------------------------------------
+;ショップ画面の表示处理(战略フェイズ)
+;-------------------------------------------------
+@SHOW_SHOP_SLG
+#DIM RIGHT_COLUMN_LINES
+#DIM MAP_START_LINE
+
+;コマンドの选择可否判定
+CALL CHECK_SAVE_SLG
+
+;カテゴリ番号とメニュー番号を保存する配列のリセット
+CALL COLUMN_LEFT_MENULINE_SAVE_SLG
+
+MAP_LINES = MENU_HEIGHT
+
+;行番号のリセット
+FIRST_COLUMN_RIGHT_LINE_SLG = LINECOUNT
+
+;ロードデータ用のエラー回避
+IF FLAG:战略フェイズページ == 0
+	FLAG:战略フェイズページ = 1
+ENDIF
+
+;右カラムの表示处理呼び出しがあるコンテンツ
+TRYCCALLFORM SHOP_SLG_EVENTBUY_SHOW{FLAG:战略フェイズ选择コマンド}
+CATCH
+	;マップとコマンドボタンを表示
+	CALL SET_CITY_COLOR_COUNTRY
+	CALL SET_CITY_COLOR_UNIT
+	CALL DRAWMAP(1, 1)
+	CALL RESET_CITY_COLOR
+	;统一计算右侧实际显示的行数（提前：绘制地图后、显示城市栏前计算，
+	;保证 SHOW_CITY_INFO 每次都用本次算好的值，不依赖上次画面/存档残留）
+	;地图行数 + 12 城市栏余量（敌城7行/我城10-11行），clamp 到 [39, 52]
+	RIGHT_COLUMN_LINES = LINECOUNT - FIRST_COLUMN_RIGHT_LINE_SLG
+	LINES_SHOP_DRAW = RIGHT_COLUMN_LINES + 12
+	IF LINES_SHOP_DRAW < MENU_HEIGHT + 12
+		LINES_SHOP_DRAW = MENU_HEIGHT + 12
+	ELSEIF LINES_SHOP_DRAW > MENU_HEIGHT + 25
+		LINES_SHOP_DRAW = MENU_HEIGHT + 25
+	ENDIF
+	;都市の情报を表示
+	CALL SHOW_CITY_INFO(SHOWN_CITY)
+ENDCATCH
+
+RETURN
+
+;-------------------------------------------------
+;ショップ画面の入力处理(战略フェイズ 0～99)
+;ARG:0に入力した值が入る
+;处理を行った场合は1を、行わなかった场合は0を返すこと
+;-------------------------------------------------
+@EVENTBUY_SLG(ARG:0)
+;一应エラー回避
+;コンテンツ内の最大ページ数が取れていないが
+;ページ移动をクリックされた场合用
+SIF SHOP_SLG_LIST1_MAXPAGE == 0
+	SHOP_SLG_LIST1_MAXPAGE = 1
+
+;入力处理
+IF SHOP_AVAIL:(ARG:0) && ARG:0 >= COLUMN_LEFT_MENU_START_VALUE && ARG:0 <= COLUMN_LEFT_MENU_END_VALUE
+	;二回同じやつをクリックするのはたぶんトグル
+	IF FLAG:战略フェイズ选择コマンド == ARG:0
+		TRYCCALLFORM SHOP_SLG_NAME{FLAG:战略フェイズ选择コマンド}
+		CATCH
+		ENDCATCH
+	ELSE
+		FLAG:战略フェイズ选择コマンド = ARG:0
+	ENDIF
+	TRYCCALLFORM SHOP_SLG_EVENTBUY{FLAG:战略フェイズ选择コマンド}
+		RETURN RESULT
+	CATCH
+		RETURN 0
+	ENDCATCH
+ELSE
+	SELECTCASE ARG:0
+		;前のページ
+		CASE SHOP_SLG_LIST1_PAGE_BACK
+			FLAG:战略フェイズページ --
+			IF FLAG:战略フェイズページ < 1
+				FLAG:战略フェイズページ = SHOP_SLG_LIST1_MAXPAGE
+			ENDIF
+			RETURN 0
+		;次のページ
+		CASE SHOP_SLG_LIST1_PAGE_NEXT
+			FLAG:战略フェイズページ ++
+			IF FLAG:战略フェイズページ > SHOP_SLG_LIST1_MAXPAGE
+				FLAG:战略フェイズページ = 1
+			ENDIF
+			RETURN 0
+		;最初のページ
+		CASE SHOP_SLG_LIST1_PAGE_RESET
+			FLAG:战略フェイズページ = 1
+			RETURN 0
+		;最后のページ
+		CASE SHOP_SLG_LIST1_PAGE_MAX
+			FLAG:战略フェイズページ = SHOP_SLG_LIST1_MAXPAGE
+			RETURN 0
+	ENDSELECT
+ENDIF
+RETURN 0
+
+;-------------------------------------------------
+;ショップ画面の入力处理(战略フェイズ 100～)
+;ARG:0に入力した值が入る
+;处理を行った场合は1を、行わなかった场合は0を返すこと
+;-------------------------------------------------
+@USERSHOP_SLG(ARG:0)
+#DIM SLOT_PTR
+;都市情报
+IF ARG:0 >= 1000 && ARG:0 < 1000 + MAX_CITY
+	SHOWN_CITY = ARG:0 - 1000
+	REDRAW 0
+	CLEARLINE LINECOUNT - LINES_SHOP
+;防卫兵数の设定
+ELSEIF ARG:0 >= 5000 && ARG:0 < 5000 + MAX_CITY && CONFIG:302 == 0
+	LOCAL:5 = ARG:0 - 5000
+	;表示する都市をその都市に（都市管理画面や直打ちしたとき用）
+	SHOWN_CITY = LOCAL:5
+	
+	;PRINTFORMW [DEBUG] 接收到的 ARG:0 = {ARG:0}
+    ;PRINTFORMW [DEBUG] 计算城市ID: ARG:0 - 500 = {ARG:0 - 500}
+	
+	IF CFLAG:MASTER:所属 >= 1 && CITY_OWNER:(LOCAL:5) == CFLAG:MASTER:所属
+		;敌部队のいる都市は变更不可
+		IF IS_STAY_ENEMY_UNIT(LOCAL:5) == 1
+			PRINTFORMW 存在敌方部队的都市无法变更兵数
+		ELSE
+			CALL SHOP_CITY_SOLDIER(LOCAL:5)
+		ENDIF
+		RETURN 1
+	ENDIF
+	RETURN 0
+;守将の设定
+ELSEIF ARG:0 >= 500 && ARG:0 < 500 + MAX_CITY && CONFIG:302 == 0
+
+    LOCAL:5 = ARG:0 - 500
+    
+    ;表示する都市をその都市に（都市管理画面や直打ちしたとき用）
+    SHOWN_CITY = LOCAL:5
+    
+    IF CFLAG:MASTER:所属 >= 1 && CITY_OWNER:(LOCAL:5) == CFLAG:MASTER:所属
+	       
+        ;敌部队のいる都市は变更不可
+        IF IS_STAY_ENEMY_UNIT(LOCAL:5) == 1
+            PRINTFORMW 存在敌方部队的都市无法变更守将
+        ELSE
+            CALL SHOP_CITY_COMMANDER(LOCAL:5)
+        ENDIF
+        RETURN 1
+    ELSE
+	
+		
+    ENDIF
+    RETURN 0
+;势力色变更
+ELSEIF ARG:0 >= 5500 && ARG:0 < 5500 + MAX_COUNTRY
+	LOCAL:5 = ARG:0 - 5500
+	IF LOCAL:5 == 0
+		CALL CHANGE_COUNTRY_COLOR(LOCAL:5)
+		RETURN 1
+	ENDIF
+	IF IS_COUNTRY(LOCAL:5)
+		CALL CHANGE_COUNTRY_COLOR(LOCAL:5)
+		RETURN 1
+	ENDIF
+	RETURN 0
+ELSEIF ARG:0 >= 6650 && ARG:0 < 6650 + MAX_COUNTRY
+	LOCAL:5 = ARG:0 - 6650
+	SIF IS_COUNTRY(LOCAL:5)
+		CALL SHOW_COUNTRY_INFO(LOCAL:5)
+ELSEIF ARG:0 >= 700 && ARG:0 < 700 + MAX_COUNTRY
+	LOCAL:5 = ARG:0 - 700
+	IF IS_COUNTRY(LOCAL:5) && !COUNTRY_IS_CLOSED:(LOCAL:5) && IS_COUNTRY(CFLAG:MASTER:所属) && !COUNTRY_IS_CLOSED:(CFLAG:MASTER:所属) && SLG_PP:0 <= DAY && LOCAL:5 != CFLAG:MASTER:所属
+		;国家间の邻接关系マップの作成(处理の高速化)
+		CALL TMP_CREATE_COUNTRY_NEIBORING_MAP
+		;外交上限用计数器
+		CALL TMP_REFRESH_TREATY_COUNT
+		CALL TMP_CREATE_IS_FREE_MAP
+		CALL TMP_CREATE_POLITICS_POWER_MAP
+		CALL TMP_CREATE_SUM_SOLDIER_MAP
+		CALL 外交界面(LOCAL:5)
+	ENDIF
+ELSEIF ARG:0 >= 6750 && ARG:0 < 6750 + MAX_COUNTRY
+	LOCAL:5 = ARG:0 - 6750
+	SIF IS_COUNTRY(LOCAL:5)
+		CALL SHOW_TECHNOLOGY_RESEARCH(LOCAL:5)
+;一か所だけ防卫解除
+ELSEIF ARG:0 > 6000 && ARG:0 < 6000 + MAX_CITY
+	CALL SINGLE_MINIMIZE(ARG:0 - 6000)
+ELSEIF ARG:0 > 1500 && ARG:0 < 1500 + MAX_CITY
+	;表示する都市をその都市に（都市管理画面や直打ちしたとき用）
+	LOCAL:5 = ARG:0 - 1500
+	SHOWN_CITY = LOCAL:5
+	IF CFLAG:MASTER:所属 >= 1 && CITY_OWNER:(LOCAL:5) == CFLAG:MASTER:所属
+		;敌部队のいる都市は变更不可
+		CALL GET_STAY_ENEMY_UNIT(LOCAL:5)
+		IF RESULT:0 >= 0
+			PRINTFORMW 存在敌方部队的都市无法进行投资
+		ELSEIF CITY_INVEST_COUNT:(LOCAL:5) >= CALC_CITY_INVEST_MAX(LOCAL:5)
+			PRINTFORMW 这座城市本期已经无法再投资了(研究经济线可增加次数)
+		ELSE
+			CALL CITY_INVEST(LOCAL:5)
+		ENDIF
+		RETURN 1
+	ENDIF
+;外交
+ELSEIF ARG:0 > 7000 && ARG:0 <= 7000 + MAX_COUNTRY
+	ARG:0 -= 7000
+	IF INRANGE(ARG:0, 1, MAX_COUNTRY - 1) && (ARG:0) != CFLAG:MASTER:所属 && IS_COUNTRY(ARG:0) && !COUNTRY_IS_CLOSED:(ARG:0)
+		REDRAW 1
+		CALL 外交界面(ARG:0)
+		RETURN 1
+	ELSE
+		RETURN 0
+	ENDIF
+;侵攻・移动ボタン
+ELSEIF ARG:0 > 2000 && ARG:0 < 2000 + MAX_CITY
+	;军事通行权统一判定(目的地城上有敌驻留的盟友城仍走移动=救援)
+	;救援项须带"城主友方>=2"限定:不加限定对敌城也成立(敌城必有其敌国部队驻留),
+	;攻打"有部队的敌城"会被误送进MOVETO;MOVETO对友方领地是即时直移(不走路)=瞬移跳过中继点
+	LOCAL:5 = CHECK_COUNTRY_RELATION_F(CITY_OWNER:(ARG:0 - 2000), CFLAG:MASTER:所属)
+	IF TMP_IS_PASSAGE_ALLOWED_F(LOCAL:5, CITY_OWNER:(ARG:0 - 2000), CFLAG:MASTER:所属) || (LOCAL:5 >= 2 && TMP_IS_STAY_ENEMY_UNIT(ARG:0 - 2000, CFLAG:MASTER:所属))
+		CALL MOVETO(ARG:0 - 2000)
+	ELSE
+		CALL INVADE(ARG:0 - 2000)
+	ENDIF
+	RETURN 1
+;部队编成ボタン
+ELSEIF ARG:0 >= 2500 && ARG:0 < 2500 + MAX_UNIT && IS_COUNTRY(CFLAG:MASTER:所属) && UNIT_SOLDIER:(CFLAG:MASTER:所属):(ARG:0 - 2500) > 0
+	CALL UNIT_SETTING(CFLAG:MASTER:所属, ARG:0 - 2500)
+;建造物
+ELSEIF ARG:0 >= 3000 && ARG:0 < 4000 + MAX_CITY && IS_COUNTRY(CFLAG:MASTER:所属)
+	FOR SLOT_PTR,0,MAX_BUILDING_SLOT_NUM
+		IF	ARG:0 >= (3000+SLOT_PTR*500) && ARG:0 < (3000+SLOT_PTR*500)+MAX_CITY
+			IF CITY_OWNER:(ARG:0 - (3000+SLOT_PTR*500)) == CFLAG:MASTER:所属
+				CALL CITY_SLOT(ARG:0 - (3000+SLOT_PTR*500),SLOT_PTR)
+				RETURN RESULT
+			ENDIF
+		ENDIF
+	NEXT
+ELSEIF ARG:0 >= 10000 && ARG:0 < 10010
+		CALL CHANGE_MAP_SHOW(ARG:0)
+;双面地图翻面: 10020=A面 10021=B面
+;只改显示面,不触发MAPSETUP,两面城市状态与回合结算完全不受影响
+ELSEIF ARG:0 >= 10020 && ARG:0 < 10022
+		MAP_FACE = ARG:0 - 10020
+ELSE
+	RETURN 0
+ENDIF
+RETURN 1
+

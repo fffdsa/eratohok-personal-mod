@@ -1,0 +1,60 @@
+﻿;--------------------------------------
+;蜂起イベントが发生するかの判定
+;--------------------------------------
+@SUCCUBUS_RISE_RATE()
+
+;既に出现しているか、势力なし设定なら发动しない
+SIF SP_COUNTRY_APPEARED:特殊势力_サキュバス || !SP_COUNTRY_RANK:(特殊势力_サキュバス)
+	RETURN 0
+
+;いっぱいなら驮目
+SIF GET_NEW_COUNTRY() == -1
+	RETURN 0
+
+
+SIF !CHECK_SP_COUNTRY_RISE(特殊势力_サキュバス)
+	RETURN 0
+RETURN 1
+
+;--------------------------------------
+;サキュバス出现イベント
+;出现できたら1、できなければ0をかえす
+;--------------------------------------
+@SUCCUBUS_RISE(都市 = 0)
+#DIM 梦魔
+#DIM 都市
+
+;サキュバス势力を作成
+CALL SUCCUBUS_INIT()
+梦魔 = RESULT
+;作れなかったら戻す
+SIF 梦魔 == 0
+	RETURN 0
+
+CALL SP_COUNTRY_RISE(梦魔, 都市)
+
+SIF !RESULT
+	RETURN 0
+
+SP_COUNTRY_APPEARED:特殊势力_サキュバス = 1
+RETURN 梦魔
+
+;--------------------------------------
+;蜂起イベント用メッセージ关数
+;--------------------------------------
+@SUCCUBUS_RISE_MSG(势力, 对象)
+#DIM 势力
+#DIM 对象
+
+CALL SINGLE_DRAWLINE
+SETCOLOR カラー_警告
+PRINTFORMW 居住在梦之世界的梦魔们、突然来到了幻想乡！
+;TranslatedMark 梦の世界の住人であるサキュバス达が、突如として幻想乡に流れ込んできました！
+PRINTFORMW  幻想乡大战争的爆发，幻想乡各地都乱成了一锅粥
+PRINTFORMW  在这种军阀割据的时代，梦之世界的梦魔们也来凑了一份热闹
+PRINTFORMW  想要把幻想乡改造为淫乱世界的她们、占领了%CITY_NAME:(对象)%\@ GET_OWN_CITY(势力) > 1 ? 等地 # \@
+PRINTFORMW  「在美妙的淫梦里永远地沉沦吧~」
+PRINTFORMW  幻想乡众贤者不会让幻想乡变成淫乱的妓院
+PRINTFORMW  据说梦境管理者哆来咪也参与的镇压行动当中
+PRINTFORMW  不过这些梦魇可不会就此罢休
+RESETCOLOR

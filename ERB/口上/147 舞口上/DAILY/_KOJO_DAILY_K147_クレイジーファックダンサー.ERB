@@ -1,0 +1,112 @@
+﻿@KOJO_DAILY_K147_BANDIT_GANGBANG_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K147_BANDIT_GANGBANG_RATE(对象)
+#DIM 对象
+RETURN 300
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K147_BANDIT_GANGBANG_DECISION(对象)
+#DIM 对象
+#DIM 土匪
+#DIM 里乃
+
+里乃 = NAME_TO_CHARA("里乃")
+土匪 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_野盗)
+
+
+SIF 土匪 == -1
+	RETURN 0
+
+SIF KDVAR:对象:舞_野盗
+	RETURN 0
+
+SIF CFLAG:对象:所属 != 土匪 || CFLAG:里乃:所属 != 土匪
+	RETURN 0
+
+SIF !GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_野盗) || !GETBIT(TALENT:里乃:特殊势力陷落系, 特殊势力_野盗)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0) && CHECK_KOJO_DAILY_HAPPEN(里乃, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K147_BANDIT_GANGBANG_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K147_BANDIT_GANGBANG(对象)
+#DIM 对象
+#DIM 里乃
+#DIM 土匪
+土匪 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_野盗)
+里乃 = NAME_TO_CHARA("里乃")
+
+PRINTFORML 土匪的藏身处、宴会场
+PRINTFORMW 在舞台上、能看见两名少女在跳舞
+;SHOW_IMAGE ai_k147_e1_1
+CALL SHOW_IMAGE("ai_k147_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「啊哈♥　看吧、我嘅姿态、啊啊♥」
+PRINTFORMW 「看吧、如何♥　比起里乃、我这边、更H吧？♥」
+PRINTFORML %ANAME(对象)%和%ANAME(里乃)%在台上
+PRINTFORMW 二人穿着即使是娼妇也会感到羞耻的淫荡衣着、然后跳着……名为 脱衣・自慰秀 的舞蹈
+PRINTFORMW 「啊啊♥　嗯、咿、哈、呜♥」
+PRINTFORMW 「来看吧♥　大家、我丑陋的地、啊、啊ー♥」
+PRINTFORML 有时向观众挺起屁股、咕唧咕唧地尽情责弄着自己的肉穴
+PRINTFORML 有时将双腿分开、一边放尿一边责弄勃起了的阴蒂
+PRINTFORML 兴奋的土匪们露出下流的笑容、
+PRINTFORMW 即使被命令做对任何人也不正常的猥亵行为、亦也毫不在乎地执行
+PRINTFORMW 因为现在两人、已经完全成为土匪的性奴隶了
+;SHOW_IMAGE ai_k147_e1_3
+CALL SHOW_IMAGE("ai_k147_e1_3", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「啊哈……♥　啊、哈啊……哈啊……♥」
+PRINTFORMW 「各位……请投我一票吧……♥」
+PRINTFORMW 不久舞蹈结束后、男人们爬上舞台、围着%ANAME(对象)%
+PRINTFORML 表演结束后投票决定谁看起来更诱人、并证明那边才是优秀的奴隶
+PRINTFORMW 就是这样、这个坠落得无药可救的活动开始了
+PRINTFORMW 无需任何命令、二人主动让大家靠近、没有一丝迷茫
+PRINTFORMW 「啊啦」
+PRINTFORMW 「诶」
+PRINTFORML 全部男人已经包围了两人。结果、票数相同
+PRINTFORML 正当两人感到困惑不知所措时、男人们说道
+PRINTFORMW 那么实际比试一下、让用后评价更好的一方胜利不就好了吗？
+PRINTFORMW 二人听到后露出心神荡漾的表情
+PRINTFORMW 「是……♥　那么、请使用……」
+PRINTFORMW 「我们黏糊糊又丑陋的小穴吧……♥」
+PRINTFORMW 男人争先恐后地靠近、自己用手指掰开小穴的两人
+PRINTFORMW 直到他们满足前、二人持续在肉棒上跳着淫荡的舞蹈……
+TRYCALLFORM %SP_COUNTRY_NAME_ENG:特殊势力_野盗%_FALLEN_LEAVE_MARK(里乃)
+TRYCALLFORM %SP_COUNTRY_NAME_ENG:特殊势力_野盗%_FALLEN_LEAVE_MARK(对象)
+PRINTFORML 
+
+FOR LOCAL, 0, 5
+	CALL FUCK_GANGBANG_SP(里乃, GET_SPERM_ID("土匪"), "土匪的肉棒", "土匪", 土匪)
+	CALL FUCK_GANGBANG_SP(对象, GET_SPERM_ID("土匪"), "土匪的肉棒", "土匪", 土匪)
+NEXT
+
+KDVAR:对象:舞_野盗 = 1
+
+RETURN 1
+

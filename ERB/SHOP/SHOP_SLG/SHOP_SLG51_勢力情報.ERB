@@ -1,0 +1,849 @@
+﻿;-------------------------------------------------
+;「势力情报」の名称
+;-------------------------------------------------
+@SHOP_SLG_NAME51
+RESULTS:0 '= "势力一览"
+
+;-------------------------------------------------
+;「势力情报」の选择可否
+;-------------------------------------------------
+@SHOP_SLG_CHECK51
+RETURN 1
+
+;-------------------------------------------------
+;「势力情报」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_SLG_EVENTBUY51
+;势力情报已由新「势力一览」替代（五页/排序/过滤），旧 @SHOW_COUNTRY_DATA 不再直达
+CALL 势力一览
+RETURN 1
+
+
+;军事画面の势力情报表示
+;※大半の关数で高速化用の变数を使用しているため安易な流用は避けること！
+;-------------------------------------------------
+;「势力情报」本体
+;-------------------------------------------------
+@SHOW_COUNTRY_DATA
+#DIM LIST_COUNTRY, MAX_COUNTRY
+#DIM LIST_ECONOMY, MAX_COUNTRY
+#DIM LIST_STARS, MAX_COUNTRY
+#DIM LIST_KEY, MAX_COUNTRY
+#DIM LIST_MAX
+#DIM SELECTED
+#DIM FIRST_LINE
+;列组 1 基础（= 原版 10 列）/ 2 外交 / 3 组织 / 4 军事，规格见 开发资料卷/34 §2.5.5A
+#DIM 列组
+#DIM 页签
+#DIM 页
+#DIM 页数
+#DIM 页首行
+#DIM 表体行数
+#DIM 条目数
+#DIM 矩阵国, MAX_COUNTRY
+#DIM 矩阵数
+VARSET SELECTED
+
+;切页签后整表重建：经济排序是基准顺序，上一轮的重排会把它覆盖掉
+$REBUILD
+页签 = 势力一览_页签
+IF 页签 < 1 || 页签 > 7
+	页签 = 1
+	势力一览_页签 = 1
+ENDIF
+IF 页签 <= 4
+	列组 = 页签
+	势力一览_列组 = 列组
+ELSE
+	列组 = 势力一览_列组
+	IF 列组 < 1 || 列组 > 4
+		列组 = 1
+		势力一览_列组 = 1
+	ENDIF
+ENDIF
+
+LIST_MAX = 0
+REDRAW 0
+
+;必要な高速化用マップの作成
+CALL TMP_REFRESH_TREATY_COUNT
+CALL TMP_CREATE_COUNTRY_BOSS_MAP
+CALL TMP_CREATE_UNION_TARGET_MAP
+CALL TMP_PREPARE_CHARA_STARS_CACHED
+CALL TMP_PREPARE_COUNTRY_STARS
+;势力を经济规模顺に并び替えてリストに记录
+FOR LOCAL:0, 1, MAX_COUNTRY
+	;势力の存在判定 ただし都市のないときの野盗は除外する
+	IF IS_COUNTRY(LOCAL:0)
+		LOCAL:5 = GET_SUM_ECONOMY(LOCAL:0)
+		LIST_COUNTRY:(LIST_MAX) = LOCAL:0
+		LIST_ECONOMY:(LIST_MAX) = LOCAL:5
+		FOR LOCAL:1, 0, LIST_MAX
+			IF LOCAL:5 > LIST_ECONOMY:(LOCAL:1)
+				FOR LOCAL:2, 0, LIST_MAX - LOCAL:1
+					SWAP LIST_COUNTRY:(LIST_MAX - LOCAL:2 - 1), LIST_COUNTRY:(LIST_MAX - LOCAL:2)
+					SWAP LIST_ECONOMY:(LIST_MAX - LOCAL:2 - 1), LIST_ECONOMY:(LIST_MAX - LOCAL:2)
+				NEXT
+				BREAK
+			ENDIF
+		NEXT
+		LIST_MAX ++
+	ENDIF
+NEXT
+
+FOR LOCAL:0, 0, LIST_MAX
+	LOCAL:2 = 0
+	LOCAL:5 = LIST_COUNTRY:(LOCAL:0)
+	;死亡者照常评定、可能挂高星,此★≥7计数须排除死亡,否则虚增精英人数
+	FOR LOCAL:1, 0, CHARANUM
+		SIF CFLAG:(LOCAL:1):所属 == LOCAL:5 && TMP_CHARA_STARS:(LOCAL:1) >= 7 && CFLAG:(LOCAL:1):特殊状态 != 特殊状态_死亡
+			LOCAL:2 ++
+	NEXT
+	LIST_STARS:(LOCAL:0) = LOCAL:2
+NEXT
+
+;---- 排序：三处同号 SELECTCASE 的第三处（表头 / 单行 / 排序），改列组必须三处同改 ----
+;组 1 走原版经济降序、组 3 沿用原版顺序，本段不碰它们
+IF 页签 == 2 || 页签 == 4
+	FOR LOCAL:0, 0, LIST_MAX
+		LOCAL:1 = LIST_COUNTRY:(LOCAL:0)
+		SELECTCASE 列组
+			CASE 2
+				;关系（敌对在前）→ 我方好感降序
+				LIST_KEY:(LOCAL:0) = GET_RELATION(CFLAG:MASTER:所属, LOCAL:1) * 10000 + (好感最大 - GET_FAVOR(CFLAG:MASTER:所属, LOCAL:1))
+			CASE 4
+				;兵力降序
+				LIST_KEY:(LOCAL:0) = 0 - GET_SUM_SOLDIER(LOCAL:1)
+		ENDSELECT
+	NEXT
+	FOR LOCAL:2, 1, LIST_MAX
+		LOCAL:3 = LOCAL:2
+		WHILE LOCAL:3 > 0 && LIST_KEY:(LOCAL:3) < LIST_KEY:(LOCAL:3 - 1)
+			SWAP LIST_KEY:(LOCAL:3), LIST_KEY:(LOCAL:3 - 1)
+			SWAP LIST_COUNTRY:(LOCAL:3), LIST_COUNTRY:(LOCAL:3 - 1)
+			SWAP LIST_ECONOMY:(LOCAL:3), LIST_ECONOMY:(LOCAL:3 - 1)
+			SWAP LIST_STARS:(LOCAL:3), LIST_STARS:(LOCAL:3 - 1)
+			LOCAL:3 --
+		WEND
+	NEXT
+ENDIF
+
+;---- 偏好过滤：只筛显示列表，不动势力数据（SHOP_FILTER_COUNTRY 菜单 200）----
+IF 页签 <= 4 && 势力过滤_ON:(200)
+	LOCAL:6 = 0
+	FOR LOCAL:0, 0, LIST_MAX
+		SIF !势力过滤_通过(200, LIST_COUNTRY:(LOCAL:0))
+			CONTINUE
+		LIST_COUNTRY:(LOCAL:6) = LIST_COUNTRY:(LOCAL:0)
+		LIST_ECONOMY:(LOCAL:6) = LIST_ECONOMY:(LOCAL:0)
+		LIST_STARS:(LOCAL:6) = LIST_STARS:(LOCAL:0)
+		LOCAL:6 ++
+	NEXT
+	LIST_MAX = LOCAL:6
+ENDIF
+
+;---- 表体行数：一个数说了算，不够就补空行，所以整帧高度恒定 ----
+表体行数 = 27
+
+;---- 每个页签各自的条目数（决定页数）----
+SELECTCASE 页签
+	CASE 5
+		;在野武将：一行一人
+		条目数 = 0
+		FOR LOCAL, 0, CHARANUM
+			SIF CFLAG:(LOCAL):特殊状态 == 特殊状态_放浪
+				条目数 ++
+		NEXT
+	CASE 6, 7
+		;两个矩阵：只要有君主、有城的势力才进表
+		矩阵数 = 0
+		FOR LOCAL, 0, MAX_COUNTRY
+			SIF !IS_COUNTRY(LOCAL) || GET_OWN_CITY(LOCAL) <= 0
+				CONTINUE
+			SIF TMP_COUNTRY_BOSS_NUMBER:(LOCAL) < 0
+				CONTINUE
+			矩阵国:(矩阵数) = LOCAL
+			矩阵数 ++
+		NEXT
+		条目数 = 矩阵数
+	CASEELSE
+		条目数 = LIST_MAX
+ENDSELECT
+
+页数 = (条目数 - 1) / 表体行数 + 1
+SIF 页数 < 1
+	页数 = 1
+IF 页 > 页数 - 1
+	页 = 页数 - 1
+ENDIF
+IF 页 < 0
+	页 = 0
+ENDIF
+页首行 = 页 * 表体行数
+
+;表示部分开始
+FIRST_LINE = LINECOUNT
+
+$SHOW_LOOP
+
+CALL SINGLE_DRAWLINE
+
+;---- 表头：按页签 1-7 各画一行，永远是 1 行 ----
+SELECTCASE 页签
+	CASE 1
+		;原版 10 列（文字已换简体，列宽与顺序不动）
+		PRINTFORM %"君主",MAX_CHARANAME_LENGTH / 2 + 2,LEFT%
+		PRINTFORM %"经济",10,RIGHT%
+		PRINTFORM %"国库",10,RIGHT%
+		PRINTFORM %"兵力",10, RIGHT%
+		PRINTFORM %"倾向", 6, RIGHT%
+		PRINTFORM %"都市", 6, RIGHT%
+		PRINTFORM %"士官", 6, RIGHT%
+		PRINTFORM %"★7↑", 8, RIGHT%
+		PRINTFORM %"关系", 8, RIGHT%
+		PRINTFORML %"评价", 13, RIGHT%
+	CASE 2
+		PRINTFORM %"君主",MAX_CHARANAME_LENGTH / 2 + 2,LEFT%
+		PRINTFORM %"关系", 8, RIGHT%
+		PRINTFORM %"印象", 10, RIGHT%
+		PRINTFORM %"好感", 8, RIGHT%
+		PRINTFORM %"敌对", 8, RIGHT%
+		PRINTFORM %"威望", 6, RIGHT%
+		PRINTFORM %"恶名", 6, RIGHT%
+		PRINTFORML %"态度", 12, RIGHT%
+	CASE 3
+		PRINTFORM %"君主",MAX_CHARANAME_LENGTH / 2 + 2,LEFT%
+		PRINTFORM %"关系", 8, RIGHT%
+		PRINTFORM %"同盟", 8, RIGHT%
+		PRINTFORM %"阵营", 12, RIGHT%
+		PRINTFORM %"宗主", 12, RIGHT%
+		PRINTFORM %"附庸型", 8, RIGHT%
+		PRINTFORM %"独立度", 6, RIGHT%
+		PRINTFORML %"条约数", 8, RIGHT%
+	CASE 4
+		PRINTFORM %"君主",MAX_CHARANAME_LENGTH / 2 + 2,LEFT%
+		PRINTFORM %"兵力",10, RIGHT%
+		PRINTFORM %"都市", 6, RIGHT%
+		PRINTFORM %"士官", 6, RIGHT%
+		PRINTFORM %"★7↑", 8, RIGHT%
+		PRINTFORM %"选城倾向", 10, RIGHT%
+		PRINTFORML %"邻接", 6, RIGHT%
+	CASE 5
+		PRINTFORML %"在野武将", 12, LEFT%
+	CASE 6
+		PRINTFORM %TOSTR_REPEAT(" ", 3)%
+		FOR LOCAL:1, 0, 矩阵数
+			SETCOLOR COUNTRY_COLOR:(矩阵国:(LOCAL:1))
+			PRINTFORM %TMP_COUNTRY_BOSS_NAME_SHORT:(矩阵国:(LOCAL:1)), 2, LEFT%
+			RESETCOLOR
+		NEXT
+		PRINTL
+	CASE 7
+		PRINTFORM %TOSTR_REPEAT(" ", 3)%
+		FOR LOCAL:1, 0, 矩阵数
+			SETCOLOR COUNTRY_COLOR:(矩阵国:(LOCAL:1))
+			PRINTFORM %TMP_COUNTRY_BOSS_NAME_SHORT:(矩阵国:(LOCAL:1)), 2, LEFT%
+			RESETCOLOR
+		NEXT
+		PRINTL
+ENDSELECT
+
+FOR LOCAL:0, 页首行, 页首行 + 表体行数
+	IF 页签 <= 4
+		;本页不足一行时补空行：整帧高度恒定
+		IF LOCAL:0 >= LIST_MAX
+			PRINTL
+			CONTINUE
+		ENDIF
+		LOCAL:5 = LIST_COUNTRY:(LOCAL:0)
+
+	; IF CFLAG:MASTER:所属 == LOCAL:5
+		; SETCOLOR カラー_注意
+	; ENDIF
+	PRINT
+
+	CALL 势力列表_名按钮(LOCAL:5, LOCAL:5, 1)
+
+	;---- 单行：三处同号 SELECTCASE 的第二处（第一列君主已在上面画好，四组共用）----
+	SELECTCASE 列组
+		CASE 2
+			;关系（带关系色，与组 1 同一段）
+			IF LOCAL:5 != CFLAG:MASTER:所属
+				CALL TMP_SETCOLOR_COUNTRY_RELATION(CFLAG:MASTER:所属, LOCAL:5)
+				PRINTFORM %TMP_TOSTR_COUNTRY_RELATION(CFLAG:MASTER:所属, LOCAL:5, 1), 8, RIGHT%
+				RESETCOLOR
+			ELSE
+				PRINTFORM %TOSTR_REPEAT(" ", 8)%
+			ENDIF
+			;印象（与 势力信息_预取 的 势力行_印象 同源）
+			PRINTFORM %TMP_TOSTR_COUNTRY_RELATION(CFLAG:MASTER:所属, LOCAL:5, 1), 10, RIGHT%
+			PRINTFORM {GET_FAVOR_DISPLAY(CFLAG:MASTER:所属, LOCAL:5), 8, RIGHT}
+			PRINTFORM {势力信息_敌对(CFLAG:MASTER:所属, LOCAL:5), 8, RIGHT}
+			PRINTFORM {势力信息_威望(LOCAL:5), 6, RIGHT}
+			PRINTFORM {势力信息_恶名(LOCAL:5), 6, RIGHT}
+			CALL 势力信息_态度(CFLAG:MASTER:所属, LOCAL:5)
+			PRINTFORML %势力信息_态度_值, 12, RIGHT%
+		CASE 3
+			IF LOCAL:5 != CFLAG:MASTER:所属
+				CALL TMP_SETCOLOR_COUNTRY_RELATION(CFLAG:MASTER:所属, LOCAL:5)
+				PRINTFORM %TMP_TOSTR_COUNTRY_RELATION(CFLAG:MASTER:所属, LOCAL:5, 1), 8, RIGHT%
+				RESETCOLOR
+			ELSE
+				PRINTFORM %TOSTR_REPEAT(" ", 8)%
+			ENDIF
+			SELECTCASE 势力信息_同盟(CFLAG:MASTER:所属, LOCAL:5)
+				CASE 0
+					PRINTFORM %"――", 8, RIGHT%
+				CASE 1
+					PRINTFORM %"同盟", 8, RIGHT%
+				CASE 2
+					PRINTFORM %"永久", 8, RIGHT%
+			ENDSELECT
+			LOCAL:6 = 势力信息_阵营(LOCAL:5)
+			IF LOCAL:6 > 0
+				PRINTFORM %GET_COUNTRY_NAME(CAMP_LEADER:(LOCAL:6)), 12, RIGHT%
+			ELSE
+				PRINTFORM %"无", 12, RIGHT%
+			ENDIF
+			LOCAL:6 = 势力信息_宗主(LOCAL:5)
+			IF LOCAL:6 > 0
+				PRINTFORM %GET_COUNTRY_NAME(LOCAL:6), 12, RIGHT%
+			ELSE
+				PRINTFORM %"无", 12, RIGHT%
+			ENDIF
+			SELECTCASE 势力信息_附庸型(LOCAL:5)
+				CASE 1
+					PRINTFORM %"直辖领", 8, RIGHT%
+				CASE 2
+					PRINTFORM %"殖民地", 8, RIGHT%
+				CASE 3
+					PRINTFORM %"自治领", 8, RIGHT%
+				CASE 4
+					PRINTFORM %"傀儡国", 8, RIGHT%
+				CASE 5
+					PRINTFORM %"附属国", 8, RIGHT%
+				CASE 6
+					PRINTFORM %"保护国", 8, RIGHT%
+				CASEELSE
+					PRINTFORM %"――", 8, RIGHT%
+			ENDSELECT
+			PRINTFORM {势力信息_独立度(LOCAL:5), 6, RIGHT}
+			PRINTFORML {势力信息_条约数(CFLAG:MASTER:所属, LOCAL:5), 8, RIGHT}
+		CASE 4
+			PRINTFORM {GET_SUM_SOLDIER(LOCAL:5),10, RIGHT}
+			PRINTFORM {GET_OWN_CITY(LOCAL:5), 6, RIGHT}
+			PRINTFORM {GET_COMMANDER_NUM(LOCAL:5), 6, RIGHT}
+			PRINTFORM {LIST_STARS:(LOCAL:0), 8, RIGHT}
+			PRINTFORM %TOSTR_AI_TYPE(COUNTRY_AI_TYPE:(LOCAL:5)), 10, RIGHT%
+			IF TMP_COUNTRY_IS_NEIBORING:(CFLAG:MASTER:所属):(LOCAL:5)
+				PRINTFORML %"〇", 6, RIGHT%
+			ELSE
+				PRINTFORML %"×", 6, RIGHT%
+			ENDIF
+		CASE 1
+		PRINTFORM {LIST_ECONOMY:(LOCAL:0) / 100,10, RIGHT}
+	PRINTFORM {MONEY:(LOCAL:5),10, RIGHT}
+	PRINTFORM {GET_SUM_SOLDIER(LOCAL:5),10, RIGHT}
+	PRINTFORM %TOSTR_AI_TYPE(COUNTRY_AI_TYPE:(LOCAL:5)), 6, RIGHT%
+	PRINTFORM {GET_OWN_CITY(LOCAL:5), 6, RIGHT}
+	PRINTFORM {GET_COMMANDER_NUM(LOCAL:5), 6, RIGHT}
+	PRINTFORM {LIST_STARS:(LOCAL:0), 8, RIGHT}
+	IF LOCAL:5 != CFLAG:MASTER:所属
+		CALL TMP_SETCOLOR_COUNTRY_RELATION(CFLAG:MASTER:所属, LOCAL:5)
+		PRINTFORM %TMP_TOSTR_COUNTRY_RELATION(CFLAG:MASTER:所属, LOCAL:5, 1), 8, RIGHT%
+	ELSE
+		PRINTFORM %TOSTR_REPEAT(" ", 8)%
+	ENDIF
+	PRINT    
+	CALL TMP_PRINT_COUNTRY_STARS(LOCAL:5)
+	PRINTL 
+	RESETCOLOR
+	ENDSELECT
+	ELSEIF 页签 == 5
+		;在野武将：第 LOCAL:0 个放浪者，一行一人
+		LOCAL:2 = -1
+		LOCAL:6 = 0
+		FOR LOCAL:1, 0, CHARANUM
+			SIF CFLAG:(LOCAL:1):特殊状态 != 特殊状态_放浪
+				CONTINUE
+			IF LOCAL:6 == LOCAL:0
+				LOCAL:2 = LOCAL:1
+				BREAK
+			ENDIF
+			LOCAL:6 ++
+		NEXT
+		IF LOCAL:2 < 0
+			PRINTL
+		ELSE
+			PRINTFORML %ANAME(LOCAL:2)%
+		ENDIF
+	ELSE
+		;关系一览 / 印象一览：与四组表格同帧，一行一个势力
+		IF LOCAL:0 >= 矩阵数
+			PRINTL
+		ELSE
+			LOCAL:5 = 矩阵国:(LOCAL:0)
+			SETCOLOR COUNTRY_COLOR:(LOCAL:5)
+			PRINTFORM %TMP_COUNTRY_BOSS_NAME_SHORT:(LOCAL:5), 3, LEFT%
+			RESETCOLOR
+			FOR LOCAL:1, 0, 矩阵数
+				LOCAL:6 = 矩阵国:(LOCAL:1)
+				IF 页签 == 6
+					IF LOCAL:5 == LOCAL:6
+						SETCOLOR カラー_选择不可
+						PRINTFORM %"――", 2, LEFT%
+					ELSE
+						CALL TMP_SETCOLOR_COUNTRY_RELATION(LOCAL:5, LOCAL:6)
+						PRINTFORM %TMP_TOSTR_COUNTRY_RELATION(LOCAL:5, LOCAL:6, 0)%%TOSTR_SPACE(1)%
+					ENDIF
+					RESETCOLOR
+				ELSE
+					CALL TMP_PRINT_COUNTRY_RELATION2(TMP_COUNTRY_BOSS_NUMBER:(LOCAL:5), TMP_COUNTRY_BOSS_NUMBER:(LOCAL:6))
+				ENDIF
+			NEXT
+			PRINTL
+		ENDIF
+	ENDIF
+NEXT
+;---- 翻页行：紧跟表体，照抄 SHOP_UI_PAGE（只有一页时明着留白，帧高不变）----
+PRINTFORM %TOSTR_SPACE(2)%
+IF 页数 > 1
+	CALL 势力一览_翻页(页 + 1, 页数)
+ENDIF
+PRINTL
+;---- 选中详情面板：固定 4 行，永远占位（§2.5.5B）----
+CALL SINGLE_DRAWLINE
+CALL 势力对比面板(SELECTED)
+CALL SINGLE_DRAWLINE
+;---- 页签行：照抄 SHOP_UI_TAB，当前页选中色，其余带方括号 ----
+PRINTFORM %TOSTR_SPACE(2)%
+CALL 势力一览_页签键(页签, 1, "基础", 2401)
+CALL 势力一览_页签键(页签, 2, "外交", 2402)
+CALL 势力一览_页签键(页签, 3, "组织", 2403)
+CALL 势力一览_页签键(页签, 4, "军事", 2404)
+CALL 势力一览_页签键(页签, 5, "在野武将", 2405)
+CALL 势力一览_页签键(页签, 6, "关系一览", 2406)
+CALL 势力一览_页签键(页签, 7, "印象一览", 2407)
+PRINTL
+;---- 出口行：照抄道具商店底栏（当前面板 + 功能键 + 返回）----
+PRINTFORM %TOSTR_SPACE(2)%
+SETCOLOR カラー_选择中
+PRINTPLAIN [势力一览]
+RESETCOLOR
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[过滤]", 2408
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[返回]", 0
+PRINTL
+CALL SINGLE_DRAWLINE
+
+$INPUT_LOOP
+INPUT
+
+IF INRANGE(RESULT, 2401, 2407)
+	IF RESULT - 2400 != 页签
+		页签 = RESULT - 2400
+		势力一览_页签 = 页签
+		页 = 0
+		CLEARLINE LINECOUNT - FIRST_LINE
+		GOTO REBUILD
+	ENDIF
+ELSEIF RESULT == 2408
+	CALL 势力过滤_设定(200)
+	页 = 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO REBUILD
+ELSEIF RESULT == 2410
+	页 --
+	IF 页 < 0
+		页 = 页数 - 1
+	ENDIF
+ELSEIF RESULT == 2411
+	页 ++
+	IF 页 > 页数 - 1
+		页 = 0
+	ENDIF
+ELSEIF IS_COUNTRY(RESULT)
+	;点国名进详细；返回后详情面板就显示这一国
+	SELECTED = RESULT
+	CALL SHOW_COUNTRY_INFO(RESULT)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 0
+	REDRAW 1
+	RETURN
+ELSE
+	GOTO INPUT_LOOP
+ENDIF
+
+;翻页等就地改值的分支从这里重画；重进本屏也从这里擦掉上次画面
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO SHOW_LOOP
+
+;-------------------------------------------------
+;照抄 SHOP_UI_TAB：当前页签选中色，其余画按钮
+;-------------------------------------------------
+;势力对比块（DUI-01 组件）：固定 4 行，无势力也留白，帧高不变
+;用途：势力情报详情、外交三栏右栏等，统一走这一份，不许各写拷贝
+;-------------------------------------------------
+@势力对比面板(国)
+#DIM 国
+
+IF IS_COUNTRY(国)
+	SETCOLOR COUNTRY_COLOR:(国)
+	PRINTFORM ★%SNAME(GET_COUNTRY_BOSS(国))%★
+	RESETCOLOR
+	PRINTFORM  评价:
+	CALL TMP_PRINT_COUNTRY_STARS(国)
+	PRINTL
+	PRINTFORML 经济:{GET_SUM_ECONOMY(国) / 100, 6} 国库:{MONEY:(国), 10} 兵力:{GET_SUM_SOLDIER(国), 8} 都市:{GET_OWN_CITY(国), 3} 士官:{GET_COMMANDER_NUM(国), 4} ★7↑:{势力信息_高星(国, 7), 3}
+	PRINTFORM 关系:%TMP_TOSTR_COUNTRY_RELATION(CFLAG:MASTER:所属, 国, 1)%　我方态度:
+	CALL 势力信息_态度(CFLAG:MASTER:所属, 国)
+	PRINTFORML %势力信息_态度_值%
+	PRINTL
+ELSE
+	PRINTL
+	PRINTL
+	PRINTL
+	PRINTL
+ENDIF
+RETURN
+
+;-------------------------------------------------
+@势力一览_页签键(当前, 目标, 文本, 按钮号)
+#DIM 当前
+#DIM 目标
+#DIMS 文本
+#DIM 按钮号
+IF 当前 == 目标
+	SETCOLOR カラー_选择中
+ENDIF
+PRINTBUTTON @"[%文本%]", 按钮号
+RESETCOLOR
+PRINTFORM %TOSTR_SPACE(2)%
+RETURN
+
+;-------------------------------------------------
+;照抄 SHOP_UI_PAGE：翻页键，到头置灰不绘制按钮
+;-------------------------------------------------
+@势力一览_翻页(页, 总页)
+#DIM 页
+#DIM 总页
+IF 页 <= 1
+	SETCOLOR カラー_选择不可
+	PRINTPLAIN [上一页]
+	RESETCOLOR
+ELSE
+	PRINTBUTTON "[上一页]", 2410
+ENDIF
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTFORM {页, 2}/{总页, 2}
+PRINTFORM %TOSTR_SPACE(2)%
+IF 页 >= 总页
+	SETCOLOR カラー_选择不可
+	PRINTPLAIN [下一页]
+	RESETCOLOR
+ELSE
+	PRINTBUTTON "[下一页]", 2411
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;ARG:0势力のARG:1势力に对する关系を文字列として返す关数
+;ARG:2が0なら全角２文字の略式、1なら全角４文字の文字列が返る
+;-------------------------------------------------
+@TMP_TOSTR_COUNTRY_RELATION(ARG:0, ARG:1, ARG:2)
+#FUNCTIONS
+;正式
+IF ARG:2
+	SELECTCASE GET_RELATION(ARG:0, ARG:1)
+	;6 = 我看附庸（按附庸类型出词）／7 = 我看宗主
+		CASE 7
+			RETURNF "宗主国　"
+		CASE 6
+			SELECTCASE VASSAL_TYPE:(ARG:1)
+				CASE 1
+					RETURNF "直辖领　"
+				CASE 2
+					RETURNF "殖民地　"
+				CASE 3
+					RETURNF "自治领　"
+				CASE 4
+					RETURNF "傀儡国　"
+				CASE 5
+					RETURNF "附属国　"
+				CASE 6
+					RETURNF "保护国　"
+			ENDSELECT
+			RETURNF "从属国　"
+		CASE 4
+			RETURNF "阵营" + "(" + TOSTR(CAMP_TERM:(CAMP_OF:(ARG:0))) + ")"
+		CASE 3
+			IF COUNTRY_ALLY:(ARG:0):(ARG:1) == -1
+				RETURNF "永久同盟"
+			ENDIF
+			RETURNF "同盟" + "(" + TOSTR(COUNTRY_ALLY:(ARG:0):(ARG:1)) + ")"
+		CASE 1
+			RETURNF "停战" + "(" + TOSTR(COUNTRY_TRUCE:(ARG:0):(ARG:1)) + ")"
+		CASE 0
+			IF TMP_COUNTRY_UNION_TARGET:(ARG:0) == ARG:1
+				RETURNF "讨伐对象"
+			ENDIF
+	ENDSELECT
+	RETURNF "―"
+;略式
+;0-4  :２文字表记
+;5-9  :１文字表记
+;10-14:记号表记
+
+ELSE
+	SELECTCASE GET_RELATION(ARG:0, ARG:1)
+		CASE 7
+			RETURNF "主"
+		CASE 6
+			SELECTCASE VASSAL_TYPE:(ARG:1)
+				CASE 1
+					RETURNF "直"
+				CASE 2
+					RETURNF "殖"
+				CASE 3
+					RETURNF "自"
+				CASE 4
+					RETURNF "傀"
+				CASE 5
+					RETURNF "附"
+				CASE 6
+					RETURNF "保"
+			ENDSELECT
+			RETURNF "属"
+		CASE 4
+			RETURNF "营"
+		CASE 3
+			IF COUNTRY_ALLY:(ARG:0):(ARG:1) == -1
+				RETURNF "永"
+			ENDIF
+			RETURNF "盟"
+		CASE 1
+			RETURNF "停"
+		CASE 0, 2, 5
+			IF TMP_COUNTRY_UNION_TARGET:(ARG:0) == ARG:1
+				SELECTCASE CONFIG:319
+					CASE 0
+						RETURNF "讨"
+					CASE 2
+						RETURNF "×"
+				ENDSELECT
+			ENDIF
+	ENDSELECT
+	RETURNF "・"
+ENDIF
+
+;-------------------------------------------------
+;ARG:0势力のARG:1势力に对する关系を调べ、それに应じた文字カラーを设定する关数
+;-------------------------------------------------
+@TMP_SETCOLOR_COUNTRY_RELATION(ARG:0, ARG:1)
+SELECTCASE GET_RELATION(ARG:0, ARG:1)
+	;从属两边都用白色，与旧显示一致
+	CASE 7
+		SETCOLOR カラー_白
+	CASE 6
+		SETCOLOR カラー_白
+	CASE 4
+		SETCOLOR カラー_包围网
+	CASE 3
+		IF COUNTRY_ALLY:(ARG:0):(ARG:1) == -1
+			SETCOLOR カラー_永久同盟
+		ELSE
+			SETCOLOR カラー_同盟
+		ENDIF
+	CASE 1
+		SETCOLOR カラー_停战
+	CASE 0
+		IF TMP_COUNTRY_UNION_TARGET:(ARG:0) == ARG:1
+			SETCOLOR カラー_注意
+		ELSE
+			SETCOLOR カラー_敌
+		ENDIF
+ENDSELECT
+
+;-------------------------------------------------
+;势力关系の表示
+;※TMP_CREATE_BOSS_NAME_MAP关数で君主略名マップを事前に作成しておく必要がある
+;-------------------------------------------------
+@TMP_SHOW_COUNTRY_RELATION1
+PRINT     
+FOR LOCAL:0, 1, MAX_COUNTRY
+	IF IS_COUNTRY(LOCAL:0) && GET_OWN_CITY(LOCAL:0) > 0
+		SETCOLOR COUNTRY_COLOR:(LOCAL:0)　
+		PRINTFORM %TMP_COUNTRY_BOSS_NAME_SHORT:(LOCAL:0), 3, LEFT%
+		RESETCOLOR
+	ENDIF
+NEXT
+
+;  
+PRINTL 
+PRINT    
+FOR LOCAL:0, 1, MAX_COUNTRY
+	IF IS_COUNTRY(LOCAL:0) && GET_OWN_CITY(LOCAL:0) > 0
+		PRINTFORM ---
+	ENDIF
+NEXT
+PRINTL
+
+FOR LOCAL:0, 1, MAX_COUNTRY
+	IF IS_COUNTRY(LOCAL:0) && GET_OWN_CITY(LOCAL:0) > 0
+		SETCOLOR COUNTRY_COLOR:(LOCAL:0)　
+		PRINTFORM %TMP_COUNTRY_BOSS_NAME_SHORT:(LOCAL:0), 2, LEFT%
+		RESETCOLOR
+		PRINT |
+		FOR LOCAL:1, 1, MAX_COUNTRY
+			IF TMP_COUNTRY_BOSS_NUMBER:(LOCAL:1) >= 0 && GET_OWN_CITY(LOCAL:1) > 0
+				PRINT  
+				IF LOCAL:0 == LOCAL:1
+					SETCOLOR カラー_选择不可
+					PRINT ―
+				ELSE
+					CALL TMP_SETCOLOR_COUNTRY_RELATION(LOCAL:0, LOCAL:1)
+					PRINTFORM %TMP_TOSTR_COUNTRY_RELATION(LOCAL:0, LOCAL:1, 0)%
+				ENDIF
+				RESETCOLOR
+			ENDIF
+		NEXT
+		PRINTL 
+	ENDIF
+NEXT
+;(从属国パッチ)CONFIG:319に系る处理を消去
+
+;-------------------------------------------------
+;势力间の共感值・评价值の表示
+;※TMP_CREATE_BOSS_NAME_MAP关数で君主略名マップを事前に作成しておく必要がある
+;-------------------------------------------------
+@TMP_SHOW_COUNTRY_RELATION2
+PRINTFORML 「（行)から见た（列)」への印象を示しています。
+PRINTFORML
+PRINT     
+FOR LOCAL:0, 1, MAX_COUNTRY
+	IF IS_COUNTRY(LOCAL:0) && (COUNTRY_EVENT_ID:(LOCAL:0) != SP_COUNTRY_ID:(特殊势力_野盗) || GET_OWN_CITY(LOCAL:0) > 0)
+		SETCOLOR COUNTRY_COLOR:(LOCAL:0)　
+		PRINTFORM %TMP_COUNTRY_BOSS_NAME_SHORT:(LOCAL:0), 3, LEFT%
+		RESETCOLOR
+	ENDIF
+NEXT
+
+
+;  
+PRINTL 
+PRINT    
+FOR LOCAL:0, 1, MAX_COUNTRY
+	IF IS_COUNTRY(LOCAL:0) && (COUNTRY_EVENT_ID:(LOCAL:0) != SP_COUNTRY_ID:(特殊势力_野盗) || GET_OWN_CITY(LOCAL:0) > 0)
+		PRINTFORM ---
+	ENDIF
+NEXT
+PRINTL
+
+FOR LOCAL:0, 1, MAX_COUNTRY
+	LOCAL:5 = TMP_COUNTRY_BOSS_NUMBER:(LOCAL:0)
+	IF LOCAL:5 >= 0 && (COUNTRY_EVENT_ID:(LOCAL:0) != SP_COUNTRY_ID:(特殊势力_野盗) || GET_OWN_CITY(LOCAL:0) > 0)
+		SETCOLOR COUNTRY_COLOR:(LOCAL:0)　
+		PRINTFORM %TMP_COUNTRY_BOSS_NAME_SHORT:(LOCAL:0), 2, LEFT%
+		RESETCOLOR
+		PRINT |
+		FOR LOCAL:1, 1, MAX_COUNTRY
+			LOCAL:6 = TMP_COUNTRY_BOSS_NUMBER:(LOCAL:1)
+			IF LOCAL:6 >= 0 && GET_OWN_CITY(LOCAL:1) > 0
+				CALL TMP_PRINT_COUNTRY_RELATION2(LOCAL:5, LOCAL:6)
+			ENDIF
+		NEXT
+		PRINTL 
+	ENDIF
+NEXT
+;(从属国パッチ)CONFIG:319に系る处理を消去
+
+
+;●デバッグ用の关系详细表示
+;FOR LOCAL:0, 1, MAX_COUNTRY
+;	LOCAL:5 = TMP_COUNTRY_BOSS_NUMBER:(LOCAL:0)
+;	IF LOCAL:5 >= 0
+;		PRINTFORM %TMP_COUNTRY_BOSS_NAME_SHORT:(LOCAL:0), 5, LEFT%
+;		FOR LOCAL:1, 1, MAX_COUNTRY
+;			LOCAL:6 = TMP_COUNTRY_BOSS_NUMBER:(LOCAL:1)
+;			IF LOCAL:6 >= 0
+;				LOCAL:10 = REL_LIKE:(LOCAL:5):(LOCAL:6)
+;				LOCAL:11 = REL_HATE:(LOCAL:5):(LOCAL:6)
+;				LOCAL:12 = (LOCAL:10 >= 800) + (LOCAL:10 >= 300)
+;				LOCAL:13 = (LOCAL:11 >= 800) + (LOCAL:11 >= 300)
+;				PRINTFORM {LOCAL:10 / 10, 3}{LOCAL:11 / 10, 3}
+;			ENDIF
+;		NEXT
+;		PRINTL 
+;	ENDIF
+;NEXT
+
+;-------------------------------------------------
+;君主ARG:0の君主ARG:1に对する印象を表示する关数
+;势力番号ではなく、君主のキャラ番号を渡す点に注意
+;-------------------------------------------------
+@TMP_PRINT_COUNTRY_RELATION2(ARG:0, ARG:1)
+#DIMS REL_STR, 27
+#DIM  REL_NUM
+LOCAL:10 = REL_LIKE:(ARG:0):(ARG:1)
+LOCAL:11 = REL_HATE:(ARG:0):(ARG:1)
+LOCAL:12 = (LOCAL:10 >= 800) + (LOCAL:10 >= 300)
+LOCAL:13 = (LOCAL:11 >= 800) + (LOCAL:11 >= 300)
+
+REL_NUM = CONFIG:319 * 9 + LOCAL:12 * 3 + LOCAL:13
+
+REL_STR:0  '= " ・", " 恶", " 仇", " 好", " 注", " 天", " 友", " ラ", " ラ"
+REL_STR:9 '= " ・", " †", " ≠", " ○", " ◇", " ≫", " ◎", " ⇔", " ⇔"
+IF ARG:0 == ARG:1
+	SETCOLOR カラー_选择不可
+	PRINT  ―
+ELSEIF CFLAG:(ARG:0):所属 == CFLAG:MASTER:所属
+	SETCOLOR カラー_选择不可
+	PRINT  ☆
+ELSEIF LOCAL:12 == 2 && LOCAL:13 == 2
+	SETCOLOR 0x482889
+;	PRINT 好敌 
+;	PRINT  ⇔  
+	PRINTS REL_STR:REL_NUM
+ELSEIF LOCAL:12 == 2 && LOCAL:13 == 1
+	SETCOLOR 0x482889
+;	PRINT 好敌 
+;	PRINT  ⇔  
+	PRINTS REL_STR:REL_NUM
+ELSEIF LOCAL:12 == 2 && LOCAL:13 == 0
+	SETCOLOR 0x12eca3
+;	PRINT 友好 
+;	PRINT  ◎  
+	PRINTS REL_STR:REL_NUM
+ELSEIF LOCAL:12 == 1 && LOCAL:13 == 2
+	SETCOLOR 0x8600c8
+;	PRINT 天敌 
+;	PRINT  ≫  
+	PRINTS REL_STR:REL_NUM
+ELSEIF LOCAL:12 == 1 && LOCAL:13 == 1
+	SETCOLOR 0x9528cc
+;	PRINT 注视 
+;	PRINT  ◇  
+	PRINTS REL_STR:REL_NUM
+ELSEIF LOCAL:12 == 1 && LOCAL:13 == 0
+	SETCOLOR 0x23b1b1
+;	PRINT 好意 
+;	PRINT  ○  
+	PRINTS REL_STR:REL_NUM
+ELSEIF LOCAL:12 == 0 && LOCAL:13 == 2
+	SETCOLOR 0xff0000
+;	PRINT 仇敌 
+;	PRINT  ≠  
+	PRINTS REL_STR:REL_NUM
+ELSEIF LOCAL:12 == 0 && LOCAL:13 == 1
+	SETCOLOR 0x842c2c
+;	PRINT 险恶 
+;	PRINT  †  
+	PRINTS REL_STR:REL_NUM
+ELSE
+	SETCOLOR 0x808080
+;	PRINT 中立 
+	PRINTS REL_STR:REL_NUM
+ENDIF
+RESETCOLOR

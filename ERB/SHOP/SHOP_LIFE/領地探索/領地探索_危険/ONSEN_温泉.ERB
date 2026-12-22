@@ -1,0 +1,88 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_ONSEN_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_ONSEN_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_ONSEN(对象)
+#DIM 对象
+
+PRINTFORML 探索时、发现了温泉旅馆
+PRINTFORML 说不定可以缓解平时的疲劳……
+PRINTFORML
+CALL ASK_MULTI("进入男浴池", "进入女浴池", "进入混浴池", "放弃")
+
+SELECTCASE RESULT
+	CASE 0
+		IF IS_MALE(对象)
+			PRINTFORML 决定进入男汤
+			PRINTFORML ……慢慢地泡著温泉消除了疲劳
+		ELSE
+			PRINTFORMW ……试着进入男汤吧
+			PRINTFORML
+			PRINTFORMW 注意到一丝不挂的%ANAME(对象)%的时候、其他入浴的客人全都露出了吃惊的表情
+			PRINTFORML 沐浴在男人们的视线中、%ANAME(对象)%慢慢地清洗著%STR_BODY("胸：爱抚", 对象)%和%STR_BODY("尻：长")%
+			PRINTFORML 洗去身体污垢泡进温泉的时候、男人们从左右靠了过来
+			PRINTFORMW 毫不客气地拍开伸过来的手、让他们更加兴奋了
+			PRINTFORML 男人们开始争先恐后地围住了%ANAME(对象)%、贪婪地索求着那个%STR_BODY("身体")%
+			PRINTFORMW %ANAME(对象)%被一根接一根的肉棒插入、把身体里里外外都清洗了一边
+			IF CONFIG:203
+				PRINTFORMW 筋疲力尽的男人们被%ANAME(对象)%从浴场带回了自己的房间、一整晚都在榨取著这些肉棒……
+				CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, 露出, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("痴汉"), @"痴汉の\@RAND:2 ? 肉棒 # 唇\@", "痴汉", "", "温泉内的享受")
+			ELSE
+				PRINTFORMW 男人们把筋疲力尽的%ANAME(对象)%从浴场带回了自己的房间、一整晚都在轮流侵犯著%PRONOUN(对象)%……
+				CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, 露出, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("痴汉"), @"痴汉の\@RAND:2 ? 肉棒 # 唇\@", "痴汉", "", "温泉での轮奸")
+			ENDIF
+		ENDIF
+	CASE 1
+		IF IS_MALE(对象)
+			PRINTFORML 也许意外地不会被发现
+			PRINTFORMW 进入了女汤
+			PRINTFORML
+			PRINTFORMW 那当然是不可能的
+			PRINTFORMW 被女客人砸出去了
+			CALL ADD_COOLTIME(对象, 2)
+		ELSE
+			PRINTFORML 决定进入女汤
+			PRINTFORML ……慢慢地泡著温泉消除了疲劳
+		ENDIF
+	CASE 2
+		PRINTFORMW 试着进入混浴吧
+		PRINTFORML
+		IF IS_MALE(对象) || (HAS_PENIS(对象) && RAND:2)
+			PRINTFORMW ……在安静的温泉浴场内、响起了女性的娇喘声
+			PRINTFORMW %ANAME(对象)%和情投意合的女客人交合著
+			PRINTFORMW 不仅是性格相投、身体的相性也很好、她的膣内阵阵发烫、向%ANAME(对象)%索求着
+			PRINTFORMW 无法忍耐的%ANAME(对象)%射精的时候、她也大声娇喘著高潮了……
+			CALL FUCK(对象, "性技, 性交, Ｃ, 射精, Ｖ插入" + (IS_FEMALE(对象) ? ", 百合, Ｂ, Ｃ, Ｖ" # ""), "童贞丧失, 接吻丧失", 0, "女汤的客人的嘴唇", "", "女汤的客人的膣穴", "和奸")
+		ELSEIF (IS_FEMALE(对象) && RAND:2) || (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			PRINTFORMW ……在安静的温泉浴场内、响起了两位女性的娇喘声
+			PRINTFORMW %ANAME(对象)%和情投意合的女客人交合著
+			PRINTFORMW 不仅是性格相投、身体的相性也很好、%ANAME(对象)%和她一边舌吻一边摩擦著身体
+			PRINTFORMW 无法忍耐的%ANAME(对象)%高潮的时候、她也大声娇喘著高潮了……
+			CALL FUCK(对象, "欲望, 性交, 奉仕, 性技, Ｂ, Ｖ, Ｍ, Ｃ, 百合", "接吻丧失", 0, @"行きずりの女の\@ RAND:2 ? 唇 # 秘贝\@", "", "", "和奸")
+		ELSE
+			PRINTFORMW ……在安静的温泉浴场内、响起了%ANAME(对象)%的娇喘声
+			PRINTFORMW %ANAME(对象)%和情投意合的男客人交合著
+			PRINTFORMW 不仅是性格相投、身体的相性也很好、粗壮的肉棒每次在%STR_BODY("膣：处女确认：时间经过：欲情", 对象)%内抽插%ANAME(对象)%都会发出娇喘
+			PRINTFORMW 男人在%ANAME(对象)%的膣内射精的时候、%PRONOUN(对象)%也大声娇喘著高潮了……
+			CALL FUCK(对象, "欲望, 性交, 奉仕, 性技, Ｂ, Ｖ, Ｍ, Ｃ, Ａ, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, 膣内射精, 肠内射精", GET_SPERM_ID("店主"), @"店主的\@ RAND:2 ? 嘴唇 # 肉棒\@", "店主", "", "温泉内的和奸")
+		ENDIF
+	CASE 3
+		PRINTFORML ……不、工作还没做完不能偷懒
+		PRINTFORML 决定放弃
+ENDSELECT
+
+RETURN 1

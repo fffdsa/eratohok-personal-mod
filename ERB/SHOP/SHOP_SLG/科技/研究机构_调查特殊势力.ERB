@@ -1,0 +1,170 @@
+﻿;-------------------------------------------------
+;研究机构・调查特殊势力（原样搬出）
+;-------------------------------------------------
+@Colonial_Office_university_RESEARCH_SP_COUNTRY
+#DIM サキュバス
+#DIM ホフゴブリン
+#DIM 外来人
+#DIM 触手
+#DIM 调查对象
+#DIM 选择可能フラグ, MAX_COUNTRY
+
+サキュバス = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_サキュバス))
+ホフゴブリン = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_ホフゴブリン)
+外来人 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_外来人)
+触手 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_触手)
+
+PRINTFORML 调查对所有势力构成威胁的特殊势力
+;TranslatedMark 各势力の胁威となっている特殊势力を调查し
+PRINTFORML 建立外交关系的基础，准备接收特殊的技术
+;TranslatedMark 外交关系の基盘を整えたり、特殊な技术を受け入れる准备をしたりします
+PRINTFORML
+PRINTFORML 现在的研究点数[ {RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属)} ]
+;TranslatedMark 现在の研究ポイント[ {RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属)} ]
+PRINTFORML 需要50点研究点
+;TranslatedMark 研究ポイントが50必要です
+
+IF RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) < 50
+	PRINTFORMW 研究点不足
+	;TranslatedMark 不足しています
+	RETURN
+ELSE
+	PRINTFORML 要支付研究点吗？
+	;TranslatedMark 支払いますか？
+	;はい／いいえ入力处理
+	CALL ASK_YN()
+	IF RESULT == 1
+		RETURN
+	ENDIF
+ENDIF
+
+PRINTFORML 请选择要调查的外来势力
+;TranslatedMark 调查したい特殊势力を选择してください
+;对象はホフゴブリン・外来人・触手・サキュバス
+
+;特殊势力は原则特殊势力を调查できない。但し触手以外は触手を调查できる。
+
+FOR LOCAL:0, 0, MAX_COUNTRY
+	IF IS_SP_COUNTRY(LOCAL:0) && LOCAL:0 > 0
+		IF LOCAL:0 == サキュバス && RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:(CFLAG:MASTER:所属):6 != 1 && !IS_SP_COUNTRY(CFLAG:MASTER:所属)
+			SETCOLOR COUNTRY_COLOR:(LOCAL:0)
+			PRINTBUTTON " [　　　　　调查魅魔势力]", LOCAL:0
+			;TranslatedMark [　サキュバスを调查する]
+			RESETCOLOR
+			选择可能フラグ:(LOCAL:0) = 1
+			PRINTL
+		ELSEIF LOCAL:0 == ホフゴブリン && RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:(CFLAG:MASTER:所属):2 != 1 && !IS_SP_COUNTRY(CFLAG:MASTER:所属)
+			SETCOLOR COUNTRY_COLOR:(LOCAL:0)
+			PRINTBUTTON " [　　　　调查哥布林势力]", LOCAL:0
+			;TranslatedMark [ホフゴブリンを调查する]
+			RESETCOLOR
+			选择可能フラグ:(LOCAL:0) = 1
+			PRINTL
+		ELSEIF LOCAL:0 == 外来人 && RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:(CFLAG:MASTER:所属):3 != 1 && !IS_SP_COUNTRY(CFLAG:MASTER:所属)
+			SETCOLOR COUNTRY_COLOR:(LOCAL:0)
+			PRINTBUTTON " [　　　　调查外来人势力]", LOCAL:0
+			;TranslatedMark [　　　外来人を调查する]
+			RESETCOLOR
+			选择可能フラグ:(LOCAL:0) = 1
+			PRINTL
+		ELSEIF LOCAL:0 == 触手 && RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:(CFLAG:MASTER:所属):4 != 1 && CFLAG:MASTER:所属 != 触手
+			SETCOLOR COUNTRY_COLOR:(LOCAL:0)
+			PRINTBUTTON " [　　　　　调查触手势力]", LOCAL:0
+			;TranslatedMark [　　　　触手を调查する]
+			RESETCOLOR
+			选择可能フラグ:(LOCAL:0) = 1
+			PRINTL
+		ENDIF
+	ENDIF
+NEXT
+PRINTBUTTON " 0[　　　　　　　　　取消]", 0
+;TranslatedMark 0[　　　　　　　　　戻る]
+
+$INPUT_LOOP1
+INPUT
+
+IF RESULT == 0
+	RETURN 0
+ELSEIF IS_SP_COUNTRY(RESULT) && 选择可能フラグ:RESULT == 1
+	调查对象 = RESULT
+ELSE
+	GOTO INPUT_LOOP1
+ENDIF
+
+IF 调查对象 == サキュバス
+	RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:(CFLAG:MASTER:所属):6 = 1
+	RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) -= 50
+	PRINTFORML 对魅魔们的行为形态・心理・行为伦理・思想等进行详细的了解
+	;TranslatedMark サキュバス达の行动形态・心理・行动伦理などに详しくなりました
+	PRINTFORMW 可以在「外交部」菜单中的「与特殊势力的外交」中进行秘密外交了
+	;TranslatedMark 「外务省」タブの「特殊势力と外交」から秘密外交を行えるようになりました
+
+	;ミッション达成
+	IF ACHIEVEMENT_MISSION:11 == 1
+		ACHIEVEMENT_MISSION:11 = 2
+		SETCOLOR カラー_注意
+		PRINTL 任务完成!
+		;TranslatedMark ミッション达成!
+		RESETCOLOR
+		WAIT
+	ENDIF
+
+ELSEIF 调查对象 == ホフゴブリン
+	RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:(CFLAG:MASTER:所属):2 = 1
+	RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) -= 50
+	PRINTFORML 对哥布林们的行为形态・心理・行为伦理・思想等进行详细的了解
+	;TranslatedMark ホフゴブリン达の行动形态・心理・行动伦理・思想などに详しくなりました
+	PRINTFORMW 可以在「外交部」菜单中的「与特殊势力的外交」中进行秘密外交了
+	;TranslatedMark 「外务省」タブの「特殊势力と外交」から秘密外交を行えるようになりました
+
+	;ミッション达成
+	IF ACHIEVEMENT_MISSION:11 == 1
+		ACHIEVEMENT_MISSION:11 = 2
+		SETCOLOR カラー_注意
+		PRINTL 任务完成!
+		;TranslatedMark ミッション达成!
+		RESETCOLOR
+		WAIT
+	ENDIF
+
+ELSEIF 调查对象 == 外来人
+	RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:(CFLAG:MASTER:所属):3 = 1
+	RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) -= 50
+	PRINTFORML 对外来人们的行为形态・心理・行为伦理・思想等进行详细的了解
+	;TranslatedMark 外来人达の行动形态・心理・行动伦理・思想などに详しくなりました
+	PRINTFORMW 可以在「外交部」菜单中的「与特殊势力的外交」中进行秘密外交了
+	;TranslatedMark 「外务省」タブの「特殊势力と外交」から秘密外交を行えるようになりました
+
+	;ミッション达成
+	IF ACHIEVEMENT_MISSION:11 == 1
+		ACHIEVEMENT_MISSION:11 = 2
+		SETCOLOR カラー_注意
+		PRINTL 任务完成!
+		;TranslatedMark ミッション达成!
+		RESETCOLOR
+		WAIT
+	ENDIF
+
+ELSEIF 调查对象 == 触手
+	RESEARCH_UNIVERSITY_CAN_COMMUNICATE_SP:(CFLAG:MASTER:所属):4 = 1
+	RESEARCH_UNIVERSITY_POINT:(CFLAG:MASTER:所属) -= 50
+	PRINTFORML 对触手进行更深层次的了解
+	;TranslatedMark 触手について、より深い洞察を得ました
+	PRINTFORMW 「研究・教育机关」界面中使用更多关于触手的知识
+	;TranslatedMark 「研究・教育机关」タブで触手に关する知识を活かせるようになりました
+
+	;ミッション达成
+	IF ACHIEVEMENT_MISSION:11 == 1
+		ACHIEVEMENT_MISSION:11 = 2
+		SETCOLOR カラー_注意
+		PRINTL 任务完成!
+		;TranslatedMark ミッション达成!
+		RESETCOLOR
+		WAIT
+	ENDIF
+
+ENDIF
+
+RETURN
+
+

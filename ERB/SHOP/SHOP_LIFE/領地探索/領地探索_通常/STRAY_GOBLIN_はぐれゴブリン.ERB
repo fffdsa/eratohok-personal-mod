@@ -1,0 +1,56 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_STRAY_GOBLIN_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_STRAY_GOBLIN_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_STRAY_GOBLIN(对象)
+#DIM 对象
+
+
+PRINTFORML 探索时、遇见了浑身破破烂烂的哥布林
+PRINTFORML 似乎是被解雇了、恳求着我雇用他
+PRINTL
+CALL ASK_YN("雇用", "赶走")
+
+IF RESULT == 1
+	PRINTFORML 没有那种余地
+	PRINTFORMW 把他赶走了
+	RETURN 1
+ENDIF
+
+PRINTFORMW 太可怜了、决定雇用他
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+IF !IS_COUNTRY(CFLAG:对象:所属)
+	PRINTFORML 是个完全没用的家伙……
+	RETURN 1
+ENDIF
+
+SELECTCASE RAND:3
+	CASE 0
+		PRINTFORML 哥布林非常热情的工作著
+		PRINTFORMW 把人事工作交给他后希望入伍的人增加了
+		COUNTRY_SOLDIER:(CFLAG:对象:所属) += 3000
+		CALL ICPRINT(@"兵数增加了<3000>、变成了<{COUNTRY_SOLDIER:(CFLAG:对象:所属)}>", "W", カラー_注意)
+	CASE 1
+		PRINTFORMW 是个完全没用的家伙……
+	CASE 2
+		PRINTFORML 哥布林作为士兵进入了部队
+		PRINTFORMW 以训练特别热情而闻名
+ENDSELECT
+
+

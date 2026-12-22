@@ -1,0 +1,370 @@
+﻿;-------------------------------------------------
+;灵梦立绘（底图 5 张 ＋ 差分 11 张 ＋ 受精通用层 1 张）
+;  素材：resources\立绘\01-灵梦\灵梦底图.csv（RM01B_）
+;        resources\立绘\01-灵梦\灵梦差分.csv（RM01D_）
+;  共用右栏（操作条·孕期/精液·子宫切面·上期统计）在 立绘框架.ERB；
+;  本文件只管灵梦自己的素材名、显示、换装页与设置页。
+;  灵梦没有 cos、没有表情：表情恒为「平」。
+;  受精（孕早期）照 cos 的三层结构：第三层复用帕秋莉那张通用受精图
+;  PT08D_cos-穿衣-平-通常-受精-01（全角色共用一张）。
+;-------------------------------------------------
+
+;-------------------------------------------------
+;素材前缀：短名/显示名任一处是「灵梦（灵梦）」就算
+;-------------------------------------------------
+@立绘_前缀_灵梦(ARG:0)
+#FUNCTIONS
+#DIMS 名
+SIF ARG:0 < 0 || ARG:0 >= CHARANUM
+	RETURNF ""
+名 = %CSTR:(ARG:0):99%
+IF 名 == "灵梦" || 名 == "灵梦" || 名 == "灵梦"
+	RETURNF "RM01"
+ENDIF
+名 = %ANAME(ARG:0)%
+IF 名 == "灵梦" || 名 == "灵梦" || 名 == "灵梦"
+	RETURNF "RM01"
+ENDIF
+RETURNF ""
+
+;-------------------------------------------------
+;着装短名：只有穿衣/裸体两张（半裸没有素材，按裸体走）
+;-------------------------------------------------
+@立绘_装短名_灵梦()
+#FUNCTIONS
+SIF 立绘设_着装 == 0
+	RETURNF "穿衣"
+RETURNF "裸体"
+
+;-------------------------------------------------
+;体型：设置项 立绘设_灵梦体型（0正常/1大灵梦）
+;-------------------------------------------------
+@立绘_灵梦_体型名()
+#FUNCTIONS
+SIF 立绘设_灵梦体型
+	RETURNF "大灵梦"
+RETURNF "正常"
+
+;-------------------------------------------------
+;这一帧的底图状态：通常 / 受精 / 怀孕
+;  手动档：5/6=怀孕；3/4=受精；1/2=通常
+;  自动档：显怀 = 怀孕；妊娠期间 = 1 = 受精；其余（含普通 2~3 期）= 通常
+;-------------------------------------------------
+@立绘_灵梦_状态(对象)
+#FUNCTIONS
+#DIM 对象
+#DIM 档
+档 = 立绘_当前差档(对象)
+SIF 档 == 5 || 档 == 6
+	RETURNF "怀孕"
+SIF 档 == 3 || 档 == 4
+	RETURNF "受精"
+SIF 档 == 1 || 档 == 2
+	RETURNF "通常"
+IF 立绘_孕显(对象)
+	RETURNF "怀孕"
+ENDIF
+SIF 立绘_受精显示(对象)
+	RETURNF "受精"
+RETURNF "通常"
+
+;-------------------------------------------------
+;底图名
+;-------------------------------------------------
+@立绘_灵梦_底图名(对象)
+#FUNCTIONS
+#DIM 对象
+#DIMS 装
+#DIMS 体
+#DIMS 状
+装 = %立绘_装短名_灵梦()%
+体 = %立绘_灵梦_体型名()%
+状 '= "通常"
+;裸体大灵梦的怀孕是底图（见 清单.tsv）；受精与怀孕共用这张底图
+IF 装 == "裸体" && 体 == "大灵梦"
+	IF 立绘_灵梦_状态(对象) != "通常"
+		状 '= "怀孕"
+	ENDIF
+ENDIF
+RETURNF @"RM01B_立绘-%装%-%体%-平-%状%-01"
+
+;-------------------------------------------------
+;差分层：按 清单.tsv 的「底图＋一层差分」拼
+;  穿衣/裸体正常：底图恒通常；怀孕叠怀孕层，受精叠受精层，沾满叠对应沾满层
+;  裸体大灵梦：怀孕已是底图，只叠沾满层（受精同怀孕）
+;-------------------------------------------------
+@立绘_这一帧差分名_灵梦(对象)
+#FUNCTIONS
+#DIM 对象
+#DIM 档
+#DIM 沾
+#DIMS 装
+#DIMS 体
+#DIMS 状
+档 = 立绘_当前差档(对象)
+沾 = 0
+SIF 档 == 2 || 档 == 4 || 档 == 6
+	沾 = 1
+装 = %立绘_装短名_灵梦()%
+体 = %立绘_灵梦_体型名()%
+状 = %立绘_灵梦_状态(对象)%
+IF 装 == "裸体" && 体 == "大灵梦" && 状 != "通常"
+	SIF 沾
+		RETURNF @"RM01D_立绘-%装%-%体%-平-怀孕-沾满液体-01"
+	RETURNF ""
+ENDIF
+IF 状 == "受精"
+	SIF 沾
+		RETURNF @"RM01D_立绘-%装%-%体%-平-通常-沾满液体-01"
+	RETURNF ""
+ENDIF
+IF 状 == "怀孕"
+	SIF 沾
+		RETURNF @"RM01D_立绘-%装%-%体%-平-怀孕-沾满液体-01"
+	RETURNF @"RM01D_立绘-%装%-%体%-平-怀孕-01"
+ENDIF
+SIF 沾
+	RETURNF @"RM01D_立绘-%装%-%体%-平-通常-沾满液体-01"
+RETURNF ""
+
+;-------------------------------------------------
+;第三层：受精通用图层（复用 cos 那张，全角色共用一张）
+;-------------------------------------------------
+@立绘_灵梦_第三层名(对象)
+#FUNCTIONS
+#DIM 对象
+SIF 立绘_灵梦_状态(对象) == "受精"
+	RETURNF "PT08D_cos-穿衣-平-通常-受精-01"
+RETURNF ""
+
+;-------------------------------------------------
+;受精层 ypos：比通用第三层（500）再上移 300（3 格），对准小腹
+;-------------------------------------------------
+@立绘_灵梦_受精ypos()
+#FUNCTION
+RETURNF 200
+
+;-------------------------------------------------
+;画据点右侧立绘：恒定 3 行（底图 / 差分层 / 受精层），行数与帕秋莉那套一致
+;-------------------------------------------------
+@立绘_显示_灵梦(ARG:0 = -1)
+#DIM 对
+#DIM 图X
+#DIM 图宽
+#DIM 图高
+#DIM 底y
+#DIM 差y
+#DIM 表y
+#DIMS 底图
+#DIMS 差分
+#DIMS 第三层
+对 = ARG:0
+SIF 对 < 0
+	对 = 立绘_当前角色()
+IF !立绘_可用() || !立绘_在本势力(对)
+	PRINTL
+	PRINTL
+	PRINTL
+	RETURN 0
+ENDIF
+底图 = %立绘_灵梦_底图名(对)%
+差分 = %立绘_这一帧差分名(对)%
+第三层 = %立绘_灵梦_第三层名(对)%
+IF 底图 == "" || !SPRITECREATED(底图)
+	PRINTL
+	PRINTL
+	PRINTL
+	RETURN 0
+ENDIF
+图X = 立绘_图X()
+图宽 = 立绘_图宽()
+图高 = 立绘_图高()
+底y = 立绘_底图ypos()
+差y = 立绘_差分ypos()
+表y = 立绘_灵梦_受精ypos()
+HTML_PRINT @"<p align='left'><nobr><shape type='space' param='{图X}'><img src='%底图%' height='{图高}' width='{图宽}' ypos='{底y}'>"
+IF 差分 == "" || !SPRITECREATED(差分)
+	PRINTL
+ELSE
+	HTML_PRINT @"<p align='left'><nobr><shape type='space' param='{图X}'><img src='%差分%' height='{图高}' width='{图宽}' ypos='{差y}'>"
+ENDIF
+IF 第三层 == "" || !SPRITECREATED(第三层)
+	PRINTL
+ELSE
+	HTML_PRINT @"<p align='left'><nobr><shape type='space' param='{图X}'><img src='%第三层%' height='{图高}' width='{图宽}' ypos='{表y}'>"
+ENDIF
+RETURN 0
+
+;-------------------------------------------------
+;换装页（操作条 [衣服:] 进来）：只有穿衣/裸体
+;-------------------------------------------------
+@立绘_衣服画面_灵梦
+#DIM FIRST_LINE
+#DIMS 理
+FIRST_LINE = LINECOUNT
+$页循环
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+CALL SINGLE_DRAWLINE
+PRINTL ★换装★【灵梦】
+CALL SINGLE_DRAWLINE
+PRINTFORML 现在：[%立绘_装短名_灵梦()%]
+PRINTBUTTON "[穿衣]", 11
+PRINT  
+SETCOLOR カラー_选择不可
+PRINTBUTTON "[半裸]", 12
+RESETCOLOR
+PRINT  
+IF 立绘_普通_换装限制文(2) == ""
+	PRINTBUTTON "[裸体]", 13
+ELSE
+	SETCOLOR カラー_选择不可
+	PRINTBUTTON "[裸体]", 13
+	RESETCOLOR
+ENDIF
+PRINTL
+PRINT  
+PRINTBUTTON "[返回]", 0
+PRINTL
+REDRAW 1
+INPUT
+SELECTCASE RESULT
+	CASE 0
+		REDRAW 0
+		CLEARLINE LINECOUNT - FIRST_LINE
+		RETURN 0
+	CASE 11
+		立绘设_着装 = 0
+	CASE 12
+		CALL COLOR_PRINTW("本角色没有半裸立绘", カラー_注意)
+	CASE 13
+		理 = %立绘_普通_换装限制文(2)%
+		IF 理 != ""
+			CALL COLOR_PRINTW(@"%理%", カラー_注意)
+		ELSE
+			立绘设_着装 = 2
+		ENDIF
+ENDSELECT
+GOTO 页循环
+
+;-------------------------------------------------
+;设置页（操作条 [立绘设置] 进来）：显示/角色/自动/着装/体型
+;  表情恒为「平」，不列按钮；半裸没有素材，置灰
+;-------------------------------------------------
+@立绘_设置画面_灵梦
+#DIM FIRST_LINE
+#DIM 对
+FIRST_LINE = LINECOUNT
+$页循环
+REDRAW 0
+CLEARLINE LINECOUNT - FIRST_LINE
+CALL SINGLE_DRAWLINE
+PRINTL ★立绘设置★【灵梦】
+CALL SINGLE_DRAWLINE
+
+PRINTBUTTON "显示:", 4
+PRINTFORM  \@CONFIG:558 ? 关闭 # 开启\@
+PRINTL
+PRINTFORML 立绘角色：
+PRINTBUTTON "[<]", 1
+PRINT  
+PRINTFORM %SNAME(立绘_当前角色()), 16, LEFT%
+PRINTBUTTON "[>]", 2
+PRINTL
+PRINTL
+
+PRINTFORML 自动/不自动：
+PRINTBUTTON "[自动]", 60
+PRINT  
+PRINTBUTTON "[不自动]", 61
+PRINTFORML  现在：\@立绘设_差档 == 0 ? 自动 # 不自动\@
+PRINTL
+CALL 立绘_画差档手动(立绘_当前角色())
+
+PRINTFORML 着装：
+PRINTBUTTON "[穿衣]", 11
+PRINT  
+SETCOLOR カラー_选择不可
+PRINTBUTTON "[半裸]", 12
+RESETCOLOR
+PRINT  
+PRINTBUTTON "[裸体]", 13
+PRINTFORML  现在：[%立绘_装短名_灵梦()%]
+PRINTL
+
+PRINTFORML 体型：
+PRINTBUTTON "[正常]", 80
+PRINT  
+PRINTBUTTON "[大灵梦]", 81
+PRINTFORML  现在：[%立绘_灵梦_体型名()%]
+PRINTL
+
+PRINTFORML 表情：
+SETCOLOR カラー_选择不可
+PRINTFORM [平]
+RESETCOLOR
+PRINTL
+PRINTL
+
+CALL SINGLE_DRAWLINE
+IF 立绘设_自检
+	PRINT  
+	PRINTBUTTON "[立绘自检]", 9
+ENDIF
+PRINT  
+PRINTBUTTON "[返回]", 0
+PRINTL
+REDRAW 1
+INPUT
+SELECTCASE RESULT
+	CASE 0
+		REDRAW 0
+		CLEARLINE LINECOUNT - FIRST_LINE
+		RETURN 0
+	CASE 1
+		CALL 立绘_角色循环(-1)
+	CASE 2
+		CALL 立绘_角色循环(1)
+	CASE 4
+		CALL CONFIG_TOGGLE(558)
+	CASE 11
+		立绘设_着装 = 0
+	CASE 12
+		CALL COLOR_PRINTW("本角色没有半裸立绘", カラー_注意)
+	CASE 13
+		立绘设_着装 = 2
+	CASE 80
+		立绘设_灵梦体型 = 0
+	CASE 81
+		立绘设_灵梦体型 = 1
+	CASE 9
+		CALL 立绘_自检画面
+	CASE 60
+		立绘设_差档 = 0
+	CASE 61
+		IF 立绘设_差档 == 0 && 立绘_差档可选(1, 立绘_当前角色())
+			立绘设_差档 = 1
+		ENDIF
+	CASE 101 TO 106
+		IF 立绘_差档可选(RESULT - 100, 立绘_当前角色())
+			立绘设_差档 = RESULT - 100
+		ENDIF
+ENDSELECT
+;换到别的角色就收掉这页，改开对方那页（行数不叠）
+对 = 立绘_当前角色()
+IF 立绘_素材前缀(对) != "RM01"
+	REDRAW 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	REDRAW 1
+	IF 立绘_素材前缀(对) == "PT08"
+		CALL 立绘_设置画面_帕秋莉
+	ELSEIF 立绘_素材前缀(对) == "C07"
+		CALL 立绘_设置画面_小恶魔
+	ELSEIF 立绘_素材前缀(对) == "C91"
+		CALL 立绘_设置画面_心
+	ELSEIF 立绘_简易_支持(立绘_素材前缀(对))
+		CALL 立绘_设置画面_简易
+	ENDIF
+	RETURN 0
+ENDIF
+GOTO 页循环

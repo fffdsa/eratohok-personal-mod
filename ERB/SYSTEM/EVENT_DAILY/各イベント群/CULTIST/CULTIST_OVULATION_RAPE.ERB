@@ -1,0 +1,102 @@
+﻿@EVENT_DAILY_CULTIST_OVULATION_TAG()
+	LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_强奸
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_CULTIST_OVULATION_RATE()
+RETURN 75
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_CULTIST_OVULATION_DECISION()
+#DIM 狂信者
+狂信者 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:(特殊势力_狂信者))
+SIF 狂信者 == -1
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;特定の条件を满たすキャラをランダムに选择する场合に利用
+;他の关数は必须だが、これだけはなくてもよい　というかパフォーマンスへ影响するので不要なら作ってはならない
+;对象が存在せずデイリーを开始できない场合は0を返すことでデイリーの发生をキャンセルする
+;---------------------
+@EVENT_DAILY_CULTIST_OVULATION_SETTARGET()
+#DIM 狂信者
+狂信者 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_狂信者)
+FOR LOCAL, 0, CHARANUM
+	;狂信者势力所属で捕虏でなく妊娠しておらず危险日である女性キャラ
+	SIF CFLAG:LOCAL:所属 != 狂信者
+		CONTINUE
+	SIF !GETBIT(TALENT:LOCAL:特殊势力陷落系, 特殊势力_狂信者)
+		CONTINUE
+	SIF CFLAG:LOCAL:捕虏先
+		CONTINUE
+	SIF TALENT:LOCAL:妊娠
+		CONTINUE
+	SIF !IS_OVULATION(LOCAL)
+		CONTINUE
+	DAILY_TARGET:DAILY_TARGET_NUM = LOCAL
+	DAILY_TARGET_NUM ++
+NEXT
+SIF DAILY_TARGET_NUM < 1
+	RETURN 0
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_CULTIST_OVULATION_GENRE()
+RETURN デイリー_ジャンル_特殊势力
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_CULTIST_OVULATION
+#DIM 对象
+#DIM 狂信者
+
+对象 = DAILY_TARGET:(RAND:DAILY_TARGET_NUM)
+狂信者 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_狂信者)
+
+PRINTFORML 狂信者们举行了仪式
+;TranslatedMark 狂信者たちが仪式を行っている
+PRINTFORML 是集体侵犯一位女性、在子宫内中出、试图触及神之威光的仪式
+;TranslatedMark 一人の女を集团で犯し、子种を植え付けることで、神の威光に触れるという仪式だ
+PRINTFORMW %ANAME(对象)%被选中、成为了栄誉的「孕女」
+;TranslatedMark 栄誉ある「孕女」には、%ANAME(对象)%が选ばれた
+PRINTFORMW 能获得这项栄誉的只有非常忠诚的信徒、而且更重要的是、要处在危险日
+;TranslatedMark この栄誉を受け取るに十分なほど热心な信徒であり、そしてなにより、危险日であるからだ
+PRINTFORML 仪式还没有开始的时候、%ANAME(对象)%的肉体就开始阵阵蠢动、秘处满溢着粘糊糊的爱蜜
+;TranslatedMark まだ仪式も始まっていないのに、%ANAME(对象)%の肉体は疼き、秘部からはとろとろと蜜があふれ出している
+PRINTFORMW 对神所给予的快感的期待、再加上、事前被喂下的排卵诱发剂的作用
+;TranslatedMark 神がくださる快乐への期待、そして何より、事前に投与された排卵诱发剂の作用だった
+PRINTFORMW 很快%ANAME(对象)%就自己掰开秘唇挺起阴部、恳求其他信徒在里面授种
+;TranslatedMark やがて%ANAME(对象)%は自ら秘部を差し出し、种を植え付けてくれるよう他の信者に恳愿する
+PRINTFORMW 信徒们纷纷围住了%ANAME(对象)%、不断地射精让%ANAME(对象)%的小腹膨胀得如同青蛙一般……
+;TranslatedMark 信者たちは次々%ANAME(对象)%に群がり、その腹が蛙のように膨れるほど子种を注ぎ续けた……
+
+;避妊药を无效化し、排卵诱发剂を使ってたことにする
+CFLAG:对象:避妊药残ターン = 0
+CFLAG:对象:排卵诱发剂 = 1
+
+CALL FUCK_SP(对象, "欲望, 精爱, 奉仕, 性交, Ｖ, 轮奸", "膣内射精, 处女丧失", 狂信者, GET_SPERM_ID("狂信者"), @"狂信者的\@ RAND:2 ? 唇 # 肉棒 \@", "狂信者", "", "轮奸")
+
+FOR LOCAL, 0, 10
+	CALL FUCK_SP(对象, "", "膣内射精, 处女丧失", 狂信者, GET_SPERM_ID("狂信者"), @"狂信者的\@ RAND:2 ? 唇 # 肉棒 \@", "狂信者", "", "轮奸")
+NEXT
+CALL COLOR_PRINTW(@"%ANAME(对象)%的子宫、被注入了大量浓厚的精液", カラー_ピンク)
+
+RETURN 1

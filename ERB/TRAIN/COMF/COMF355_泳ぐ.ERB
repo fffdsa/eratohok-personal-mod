@@ -1,0 +1,273 @@
+﻿;泳ぐ
+
+;-------------------------------------------------
+;コマンド名称
+;-------------------------------------------------
+@COM_NAME355
+RESULTS:0 = 一起游泳
+RESULTS:1 = 被拉着一起游泳
+
+;-------------------------------------------------
+;选择可否判定
+;-------------------------------------------------
+@COM_ABLE355
+;共通部分
+CALL COM_ABLE_COMMON(355)
+SIF RESULT == 0
+	RETURN 0
+;主人公がプレイヤーのとき限定
+SIF MPLY:0 != MASTER
+	RETURN 0
+;川边でのデート中限定
+SIF GET_PLACENAME(TFLAG:54) != "川边"
+	RETURN 0
+;怪我なら不可
+SIF CFLAG:(MTAR:0):行动不能状态 == 3
+	RETURN 0
+;キス中は不可
+SIF IS_EQUIP(MPLY:0, 342)
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;メイン处理
+;-------------------------------------------------
+@COM355
+;实行判定
+CALL COM_ORDER_COMMON
+SIF RESULT == 0
+	RETURN 0
+
+;成否の判定は武斗と适性のみで行う
+;LOCAL:1,3は成功率、LOCAL:2,4が大成功率
+;１人でも溺れると失败、２人とも上手く泳げると大成功
+LOCAL:5 = ABL:(MPLY:0):武斗 + (GROWTYPE_RATE(MPLY:0, "武斗") - 100) / 4
+LOCAL:6 = ABL:(MTAR:0):武斗 + (GROWTYPE_RATE(MTAR:0, "武斗") - 100) / 4
+
+SELECTCASE LOCAL:5
+CASE IS < 30
+	LOCAL:1 = LOCAL:5 * 5 / 3
+	LOCAL:2 = 0
+CASE IS < 50
+	LOCAL:1 = (LOCAL:5 - 30) * 3 / 2 + 50
+	LOCAL:2 = LOCAL:5 - 30
+CASE IS < 70
+	LOCAL:1 = LOCAL:5 + 30
+	LOCAL:2 = LOCAL:5 - 30
+CASE IS < 100
+	LOCAL:1 = 100
+	LOCAL:2 = LOCAL:5 * 60 / 100
+CASEELSE
+	LOCAL:1 = 100
+	LOCAL:2 = 60
+ENDSELECT
+
+IF MPLY:0 == NAME_TO_CHARA("わかさぎ姬")
+	LOCAL:1 += 30
+	LOCAL:2 += 30
+ENDIF
+
+
+SELECTCASE LOCAL:6
+CASE IS < 30
+	LOCAL:3 = LOCAL:6 * 5 / 3
+	LOCAL:4 = 0
+CASE IS < 50
+	LOCAL:3 = (LOCAL:6 - 30) * 3 / 2 + 50
+	LOCAL:4 = LOCAL:6 - 30
+CASE IS < 70
+	LOCAL:3 = LOCAL:6 + 30
+	LOCAL:4 = LOCAL:6 - 30
+CASE IS < 100
+	LOCAL:3 = 100
+	LOCAL:4 = LOCAL:6 * 60 / 100
+CASEELSE
+	LOCAL:3 = 100
+	LOCAL:4 = 60
+ENDSELECT
+
+IF MTAR:0 == NAME_TO_CHARA("わかさぎ姬")
+	LOCAL:3 += 30
+	LOCAL:4 += 30
+ENDIF
+
+SIF LOCAL:1 <= RAND:100
+	TFLAG:17 += 1
+SIF LOCAL:3 <= RAND:100
+	TFLAG:17 += 2
+
+IF TFLAG:17 >= 1
+	TFLAG:18 = -1
+ELSEIF LOCAL:2 > RAND:100 && LOCAL:4 > RAND:100
+	TFLAG:18 = 1
+ELSE
+	TFLAG:18 = 0
+ENDIF
+
+;●プレイヤー侧の处理
+;固定で获得するソース
+SOURCE:(MPLY:0):欢乐 = 20
+
+;亲密に应じた欢乐のソース追加
+CALL ADD_SOURCE_KANRAKU(MPLY:0, 180)
+SOURCE:(MPLY:0):欢乐 = MAX(SOURCE:(MPLY:0):欢乐, 0)
+
+IF TALENT:(MPLY:0):胆怯
+	TIMES SOURCE:(MPLY:0):欢乐, 0.90
+ENDIF
+IF TALENT:(MPLY:0):老实
+	TIMES SOURCE:(MPLY:0):欢乐, 0.90
+ENDIF
+IF TALENT:(MPLY:0):害羞
+	TIMES SOURCE:(MPLY:0):欢乐, 0.90
+ENDIF
+
+;改走唯一入口;三元 (x < 30 ? 2 # 1) 等价改写为 1 + (x < 30)
+;CALL 的实参里放三元容易被解析器咬到,所以这里改成纯算术写法(结果完全相同)
+CALL ADD_EXP_SLG(MPLY:0, GETNUM(ABL, "武斗"),(1 + (ABL:(MPLY:0):武斗 < 30) + TFLAG:18) * 10)
+
+;主导权に应じたソースの追加
+CALL ADD_SOURCE_INITIATIVE_N(MPLY:0, 100, 100)
+
+;●ターゲット侧の处理
+;固定で获得するソース
+SOURCE:(MTAR:0):欢乐 = 20
+
+;亲密に应じた欢乐のソース追加
+CALL ADD_SOURCE_KANRAKU(MTAR:0, 180)
+SOURCE:(MTAR:0):欢乐 = MAX(SOURCE:(MTAR:0):欢乐, 0)
+
+IF TALENT:(MTAR:0):胆怯
+	TIMES SOURCE:(MTAR:0):欢乐, 0.90
+ENDIF
+IF TALENT:(MTAR:0):老实
+	TIMES SOURCE:(MTAR:0):欢乐, 0.90
+ENDIF
+IF TALENT:(MTAR:0):害羞
+	TIMES SOURCE:(MTAR:0):欢乐, 0.90
+ENDIF
+
+;同上(三元改纯算术)
+CALL ADD_EXP_SLG(MTAR:0, GETNUM(ABL, "武斗"),(1 + (ABL:(MTAR:0):武斗 < 30) + TFLAG:18) * 10)
+
+;同性
+IF IS_SAMESEX(MPLY:0, MTAR:0)
+	SOURCE:(MPLY:0):露出 = 5
+	SOURCE:(MTAR:0):露出 = 5
+;异性
+ELSE
+	SOURCE:(MPLY:0):露出 = 20
+	SOURCE:(MTAR:0):露出 = 20
+ENDIF
+
+;主导权に应じたソースの追加
+CALL ADD_SOURCE_INITIATIVE_N(MTAR:0, 100, 100)
+
+;失败
+IF TFLAG:18 == -1
+	TIMES SOURCE:(MPLY:0):欢乐, 0.10
+	TIMES SOURCE:(MTAR:0):欢乐, 0.10
+	SOURCE:(MPLY:0):不满 += 500
+	SOURCE:(MTAR:0):不满 += 500
+	TFLAG:37 -= 5
+;成功
+ELSEIF TFLAG:18 == 0
+
+;大成功
+ELSE
+	TIMES SOURCE:(MPLY:0):欢乐, 2.00
+	TIMES SOURCE:(MTAR:0):欢乐, 2.00
+	TFLAG:37 += 5
+ENDIF
+
+;全身运动することにより、缔まりが改善する！
+;失败0～1　成功0～2　大成功0～3
+SIF HAS_VAGINA(MPLY:0)
+	TALENT:(MPLY:0):Ｖ紧致度 = LIMIT(TALENT:(MPLY:0):Ｖ紧致度 + RAND:(TFLAG:18 + 3), 缔まり_最低值, 缔まり_最高值)
+TALENT:(MPLY:0):Ａ紧致度 = LIMIT(TALENT:(MPLY:0):Ａ紧致度 + RAND:(TFLAG:18 + 3), 缔まり_最低值, 缔まり_最高值)
+SIF HAS_VAGINA(MTAR:0)
+	TALENT:(MTAR:0):Ｖ紧致度 = LIMIT(TALENT:(MTAR:0):Ｖ紧致度 + RAND:(TFLAG:18 + 3), 缔まり_最低值, 缔まり_最高值)
+TALENT:(MTAR:0):Ａ紧致度 = LIMIT(TALENT:(MTAR:0):Ａ紧致度 + RAND:(TFLAG:18 + 3), 缔まり_最低值, 缔まり_最高值)
+
+;主导度变化基准值
+TFLAG:49 = 3
+
+;倒错度变化基准值
+TFLAG:50 = -1
+
+RETURN 1
+
+;-------------------------------------------------
+;固有の实行判定(プレイヤー侧)
+;-------------------------------------------------
+@COM_ORDER_PLAYER355(ARG:0)
+;实行值の设定
+TCVAR:(ARG:0):25 = 30
+
+;共通部分
+CALL COM_ORDER(ARG:0)
+
+;好感度
+IF CFLAG:(ARG:0):2 < 300
+	IF CFLAG:(ARG:0):2 < 50
+		LOCAL:0 = -30
+	ELSEIF CFLAG:(ARG:0):2 < 150
+		LOCAL:0 = -15
+	ELSE
+		LOCAL:0 = -5
+	ENDIF
+	CALL COM_ORDER_ELEMENT(ARG:0, @"好感度不足", LOCAL:0)
+ELSE
+	LOCAL:0 = CFLAG:(ARG:0):2 / 75
+	CALL COM_ORDER_ELEMENT(ARG:0, @"好感度", LOCAL:0)
+ENDIF
+
+IF TALENT:(ARG:0):胆怯
+	CALL COM_ORDER_ELEMENT(ARG:0, "胆怯", -3)
+ENDIF
+IF TALENT:(ARG:0):老实
+	CALL COM_ORDER_ELEMENT(ARG:0, "老实", -2)
+ENDIF
+IF TALENT:(ARG:0):害羞
+	CALL COM_ORDER_ELEMENT(ARG:0, "害羞", -3)
+ENDIF
+RETURN 1
+
+;-------------------------------------------------
+;地の文(前文)
+;-------------------------------------------------
+@COM_TEXT_BEFORE355
+;主导权が主人公侧
+IF IS_INITIATIVE(MASTER)
+	PRINTFORMW %ANAME(MPLY:0)%和%ANAME(MTAR:0)%一起去河里游泳了
+;主导权が相手侧
+ELSE
+	PRINTFORMW %ANAME(MPLY:0)%在%ANAME(MTAR:0)%的邀请下、一起去河里游泳了
+ENDIF
+
+IF TFLAG:18 == 1
+	PRINTFORML 两个人的游泳技术都很好、%ANAME(MTAR:0)%似乎很满足…
+ELSEIF TFLAG:18 == -1
+	IF TFLAG:17 == 1
+		PRINTFORML %ANAME(MPLY:0)%在溺水时被冲走了…
+	ELSEIF TFLAG:17 == 2
+		PRINTFORML %ANAME(MTAR:0)%在溺水时被冲走了…
+	ELSE
+		PRINTFORML 两个人一起溺水了…
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;地の文(パラメータ・刻印变动后)
+;-------------------------------------------------
+@COM_TEXT_LAST355
+;日常コマンドに共通の地の文
+CALL COM_TEXT_LAST_LIFE
+
+;-------------------------------------------------
+
+;コマンド区分
+;-------------------------------------------------
+
+@COM_AVAILABLE_WHEN355
+RETURN コマンド_日常

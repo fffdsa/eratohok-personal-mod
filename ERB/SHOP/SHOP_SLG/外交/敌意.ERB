@@ -1,0 +1,63 @@
+﻿;-------------------------------------------------
+;DUI-10 #5 敌意（2 子签：流传丑闻 / 内部工作）
+;【未完成·本批暂停 2026-12-08】未接入三栏，全工程 0 CALL；现走 @外交_羞辱（键 15）。
+;两者增加的是国际恶名 DIPLOMACY_HATE，不是敌对度。
+;界面一律写「恶名」，不写「敌对度」。
+;-------------------------------------------------
+@外交_敌意(势力)
+#DIM 势力
+#DIM FIRST_LINE
+#DIM 签
+
+IF !IS_COUNTRY(势力)
+	RETURN
+ENDIF
+签 = 1
+
+$REDRAW_LOOP
+REDRAW 0
+FIRST_LINE = LINECOUNT
+CALL SINGLE_DRAWLINE
+PRINTFORML ◇敌意◇  对象：%GET_COUNTRY_NAME(势力)%
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "[流传丑闻]", 敌意_丑闻
+PRINTFORM %TOSTR_SPACE(2)%
+PRINTBUTTON "[内部工作]", 敌意_内部工作
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTFORML 我方国际恶名：{势力信息_恶名(CFLAG:MASTER:所属)}
+PRINTFORML 对方国际恶名：{势力信息_恶名(势力)}
+PRINTFORML 今日已做：丑闻 {DONE_DIPLOMACY_SCANDAL:(势力)}　内部工作 {DONE_DIPLOMACY_SABOTAGE:(势力)}
+IF 签 == 1
+	PRINTFORML 流传丑闻：降低对方威望、提高其国际恶名，有被识破风险。
+ELSE
+	PRINTFORML 内部工作：削弱对方国内秩序；需国库 1000 以上，有失败风险。
+ENDIF
+CALL SINGLE_DRAWLINE
+CALL 确认行("执行所选敌意行动", 确认行_按钮_确定, 确认行_按钮_取消)
+REDRAW 1
+
+INPUT
+IF RESULT == 敌意_丑闻
+	签 = 1
+ELSEIF RESULT == 敌意_内部工作
+	签 = 2
+ELSEIF RESULT == 确认行_按钮_取消
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RETURN 0
+ELSEIF RESULT == 确认行_按钮_确定
+	IF 签 == 1
+		CALL DIPLOMACY_CREATE_SCANDAL(势力)
+		DONE_DIPLOMACY_SCANDAL:(势力) = RESULT
+	ELSE
+		CALL DIPLOMACY_SABOTAGE(势力)
+		DONE_DIPLOMACY_SABOTAGE:(势力) = RESULT
+	ENDIF
+	CLEARLINE LINECOUNT - FIRST_LINE
+	RETURN 1
+ELSE
+	CLEARLINE 1
+	GOTO REDRAW_LOOP
+ENDIF
+CLEARLINE LINECOUNT - FIRST_LINE
+GOTO REDRAW_LOOP

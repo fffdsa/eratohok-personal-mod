@@ -1,0 +1,148 @@
+﻿@EVENT_DAILY_ANIMAL_SEX_BATTLE_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_ANIMAL_SEX_BATTLE_RATE()
+RETURN 25
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_ANIMAL_SEX_BATTLE_DECISION()
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+SIF DVAR:种族间抗争_娘惚れフラグ > 1
+	RETURN 0
+RETURN DAY >= 15
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_ANIMAL_SEX_BATTLE_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+
+;だいぶ手入れしました　by唤く
+@EVENT_DAILY_ANIMAL_SEX_BATTLE()
+#DIMS 妖怪の种族
+#DIMS 妖怪の种族二
+#DIM 对象
+#DIM 上升, 2
+
+PRINTFORML 幻想乡中各种各样的妖怪们互相争斗想要支配人类
+PRINTFORML 虽说是争斗但其实是类似水面下的游戏一样的东西
+PRINTFORMW 但是对被随心所欲对待的人类来说是难以忍受的
+PRINTFORML …话说回来、最近在年轻的妖怪娘们之间流行起了用性技争斗
+PRINTFORML 用性迷惑人类确实是自古以来妖怪们就很得意的手段之一
+PRINTFORMW 人类完全承受不了！
+PRINTFORML 因此、%ANAME(MASTER)%那里也受到了这余波的来访
+PRINTFORML 狐、狸、兔、天狗…多种多样的妖怪娘们涌向了%ANAME(MASTER)%的家
+PRINTFORML 好像是听到了%ANAME(MASTER)%的传言、想通过%ANAME(MASTER)%选择了谁来分割胜负的样子
+PRINTFORMW 纷纷吵著一定要选择和自己做…
+PRINTFORML 怎么办呢？
+CALL ASK_MULTI("谢绝", "狐娘" ,"狸娘" ,"兔娘" ,"天狗娘")
+IF RESULT == 0
+	PRINTFORML 现在没有那种心情
+	PRINTFORMW 虽然很抱歉但还是决定谢绝
+	RETURN 1
+ENDIF
+
+对象 = RESULT
+
+SELECTCASE RAND:5
+	CASE 0
+		PRINTFORMW 她害羞地温柔握住了%ANAME(MASTER)%的手
+	CASE 1
+		PRINTFORMW 她露出满脸笑容亲了下%ANAME(MASTER)%的脸庞
+	CASE 2
+		PRINTFORMW 她立刻就挽住了%ANAME(MASTER)%的胳膊并兴致勃勃地注视着%ANAME(MASTER)%
+	CASE 3
+		PRINTFORMW 她猛地抱住了%ANAME(MASTER)%开始摩擦起身体
+	CASE 4
+		PRINTFORMW 她一下就扭捏了起来并羞涩地看着%ANAME(MASTER)%
+ENDSELECT
+PRINTFORMW 搂住了%种族间抗争_种类:对象%娘的腰把她带进了寝室
+PRINTFORML
+SELECTCASE RAND:5
+	CASE 0
+		PRINTFORML 手指摸上她肌肤的时候、让她敏感的身体发颤并发出了可爱的呻吟
+	CASE 1
+		PRINTFORML 脱去衣服的她露出了虽然小只但是却显示自己已经是出色的雌性的丰满的肢体
+	CASE 2
+		PRINTFORML 她用热烈的视线凝视着%ANAME(MASTER)%并撒娇般的摩擦著大腿
+	CASE 3
+		PRINTFORML 她的肌肤那仿佛在吸住手指一般的柔软的感触刺激起了%ANAME(MASTER)%的欲望
+	CASE 4
+		PRINTFORML 从她身体发散出的甜蜜的雌性气味充满了%ANAME(MASTER)%的鼻腔
+ENDSELECT
+SELECTCASE RAND:5
+	CASE 0
+		PRINTFORMW 尽情地享受着%种族间抗争_种类:对象%娘那可爱的娇喘和她那紧紧缠绕着肉棒的媚肉
+	CASE 1
+		PRINTFORMW 尽情疼爱着配合着腰部的动作淫乱扭动着身体发出娇喘的%种族间抗争_种类:对象%娘
+	CASE 2
+		PRINTFORMW 和眼中浮现出♥并张开双手索求的%种族间抗争_种类:对象%娘满身大汗的缠在一起
+	CASE 3
+		PRINTFORMW %ANAME(MASTER)%被跨坐在身上淫乱地扭动腰肢的她连续榨精了好几次
+	CASE 4
+		PRINTFORMW 她可爱的身体每次在%ANAME(MASTER)%挺腰撞击的时候都会一颤、让%ANAME(MASTER)%乐在其中
+ENDSELECT
+CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%种族间抗争_种类:对象%娘的膣穴", "和奸")
+PRINTFORMW
+
+IF (ABL:MASTER:性技 + ABL:MASTER:性交 + ABL:MASTER:奉仕 + ABL:MASTER:射精) < 12 + (DAY / 12)
+	PRINTFORML 「完全就是谣言啊…」
+	PRINTFORMW 翌日清晨、她低声嘀咕著、迅速离开了
+	RETURN 1
+ENDIF
+
+;すでに惚れられているキャラでなければ通い始める
+IF !GROUPMATCH(对象, DVAR:种族间抗争_娘の种族, DVAR:种族间抗争_娘2の种族)
+	PRINTFORML 「那个…那个…我还可以、再来么…？」
+	PRINTFORMW 翌日清晨、依依不舍的她在约好再会之后离开了
+	DVAR:种族间抗争_娘惚れフラグ ++
+	DVAR:(DVAR:种族间抗争_娘2の种族 == 0 ? 种族间抗争_娘2の种族 # 种族间抗争_娘の种族) = 对象
+ENDIF
+
+VARSET 上升, -1
+
+SELECTCASE 对象
+	CASE 种族间抗争_狐
+		上升:0 = NAME_TO_CHARA("蓝")
+	CASE 种族间抗争_狸
+		上升:0 = NAME_TO_CHARA("マミゾウ")
+	CASE 种族间抗争_兔
+		上升:0 = NAME_TO_CHARA("てゐ")
+		上升:1 = NAME_TO_CHARA("铃仙")
+	CASE 种族间抗争_天狗
+		上升:0 = NAME_TO_CHARA("文")
+		上升:1 = NAME_TO_CHARA("はたて")
+ENDSELECT
+
+SIF GROUPMATCH(MASTER, 上升:0, 上升:1)
+	RETURN 1
+PRINTFORML 和%种族间抗争_种类:对象%娘之间的情事传入了同种族妖怪的耳中
+
+SETCOLOR カラー_シアン
+PRINTFORM 引起了%ANAME(上升:0)%
+SIF 上升:1 != -1
+	PRINTFORM 和%ANAME(上升:1)%
+PRINTFORMW 的关心
+RESETCOLOR
+
+CFLAG:(上升:0):好感度 += 200
+SIF 上升:1 != -1
+CFLAG:(上升:1):好感度 += 200

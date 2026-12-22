@@ -1,0 +1,94 @@
+﻿@KOJO_DAILY_K77_LEWD_PRIEST_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K77_LEWD_PRIEST_RATE(对象)
+#DIM 对象
+RETURN 50
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K77_LEWD_PRIEST_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:白莲_自慰
+	RETURN 0
+
+SIF ABL:对象:欲望 < ランク阈值:ランク_その他:ランク_C || ABL:对象:自慰 < ランク阈值:ランク_その他:ランク_D
+	RETURN 0
+
+SIF TALENT:对象:处女
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K77_LEWD_PRIEST_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K77_LEWD_PRIEST(对象)
+#DIM 对象
+;SHOW_IMAGE ai_k77_e1_1
+CALL SHOW_IMAGE("ai_k77_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+
+PRINTFORMW 「哈、哈、咕、哈、啊啊、唔嗯……」
+;TranslatedMark 「はっ、は、くっ、は、ッ、あぁッ、んぅッ……」
+PRINTFORML 在%ANAME(对象)%安静的房间里、回响着压抑的喘息声
+;TranslatedMark 静かな%ANAME(对象)%の自室に、押し杀したような息づかいが响いている
+PRINTFORMW 在铺好的被子上，赤裸的%PRONOUN(对象)%在%STR_BODY("身体", 对象)%的身体上扭动着
+;TranslatedMark 敷かれた布团の上で、裸の%PRONOUN(对象)%がその%STR_BODY("身体", 对象)%をくねらせていた
+PRINTFORMW 「咕……哈啊♥ 呼、哈、啊、咕呜呜」
+;TranslatedMark 「くッ、……はぁッ♥　ふ、はっ、あ、くぅうッ」
+PRINTFORML 一边揉弄着自己的%STR_BODY("胸：爱抚", 对象)%、一边\@ HAS_PENIS(对象) ?撸动着肉棒# 来回搓弄着阴蒂 \@
+;TranslatedMark %STR_BODY("胸：爱抚", 对象)%を自ら揉みしだき、\@ HAS_PENIS(对象) ? 阴茎を扱く # クリトリスをこねまわす \@
+PRINTFORMW 外表布满下流的瘤状突起的假阳具，不断地咕啾咕啾地搅动着%STR_BODY("膣：感度：欲情", 对象)%
+;TranslatedMark 瘤のついたえげつない张型で、%STR_BODY("膣：感度：欲情", 对象)%をぐちゅぐちゅと掻き回す
+PRINTFORMW 「哈、啊、咿、咕呜……！」
+;TranslatedMark 「はッ、あ、イ、くぅッ……！」
+PRINTFORMW 在这样的过程中，%PRONOUN(对象)%达到了顶峰、一边咬着牙忍着甜美的呻吟、一边大幅度的后仰着背部
+;TranslatedMark そうこうしているうちに绝顶した%PRONOUN(对象)%は、甘い声を噛み杀しながら大きく背を反らす
+;SHOW_IMAGE ai_k77_e1_2
+CALL SHOW_IMAGE("ai_k77_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「……哈呜……」
+;TranslatedMark 「……はふぅ……」
+PRINTFORMW %ANAME(对象)%浑身脱力、把身体埋在被子里
+;TranslatedMark %ANAME(对象)%は脱力し、布团に身体を预ける
+PRINTFORML 作为僧人、我明白沉迷于这样的行为不是什么值得褒扬的事情
+;TranslatedMark 尼僧として、こういった行为に耽るのは褒められたことでないのは理解している
+PRINTFORML 虽说如此、完全被快乐铭刻的这个身体却没法能镇定地沉住气
+;TranslatedMark だからといって、すっかり快乐を觉えてしまったこの身体が镇まってくれるわけでもない
+PRINTFORMW 结果、就这样每夜每夜都在做着明知不该发生的事情的同时安慰着自己
+;TranslatedMark 结果、こうして每夜每夜、あってはならないことと知りながら自らを慰めていた
+PRINTFORMW 「呃、哈啊、呜……」
+;TranslatedMark 「ッ、はぁ、くぅ……」
+PRINTFORML 过分热衷是不好的、但如果就此放任不管的话、会给日常生活带来阻碍
+;TranslatedMark あまり热中するのはよくないことだが、だからといって放置していれば、日常生活に支障をきたす
+PRINTFORMW 所以，这是没办法的事情——
+;TranslatedMark だからこれは、仕方のないことなのだ――
+PRINTFORMW 就这样、%PRONOUN(对象)%一边给自己找借口、一边又开始沉迷于自我亵渎中……
+;TranslatedMark そのように自らに言い译しながら、%PRONOUN(对象)%はまた自涜に耽り始めた……
+CALL FUCK(对象, "Ｃ, Ｂ, Ｖ, 欲望, 性技, 自慰", "Ｖ丧失", 0, "振动棒")
+
+KDVAR:对象:白莲_自慰 = 1
+
+RETURN 1

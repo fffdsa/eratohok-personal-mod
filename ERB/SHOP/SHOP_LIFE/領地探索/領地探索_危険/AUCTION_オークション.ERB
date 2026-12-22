@@ -1,0 +1,172 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_AUCTION_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_AUCTION_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_AUCTION(对象)
+#DIM 对象
+
+PRINTFORML 深夜在欢乐街散步的时候、发现了一个令人在意的店
+PRINTFORML 明明是看上去很破的屋子、却有衣着精良的客人接连进去
+PRINTFORML 非常可疑……
+PRINTFORML 
+CALL ASK_YN("调查", "不管")
+
+IF RESULT == 1
+	PRINTFORML 君子不立危墙之下
+	PRINTFORML 决定放任不理
+	RETURN 1
+ENDIF
+
+PRINTFORML 肯定有问题
+PRINTFORMW %ANAME(对象)%混进了客人之中打算暗查
+PRINTFORML 
+PRINTFORMW 建筑物的地下、正举办着里拍卖会
+PRINTFORMW 拍卖的东西全都是所谓的、不合法的东西
+PRINTFORMW 不仅如此、甚至还贩卖奴隶……
+
+IF IS_MALE(对象) || (HAS_PENIS(对象) && RAND:2)
+	PRINTFORML
+	CALL ASK_YN("参加", "离去")
+	IF RESULT == 1
+		PRINTFORML 不应该在这继续呆下去了
+		PRINTFORML 早早地离开了
+		RETURN 1
+	ENDIF
+	PRINTFORMW %ANAME(对象)%决定也参加拍卖
+	LOCAL = MIN(MONEY, 3000)
+	CALL ICPRINT(@"支付了<{LOCAL}>金、获得了奴隶少女", "L", カラー_注意)
+	PRINTFORMW 作为额外服务借到了里面的单间
+	PRINTFORMW %ANAME(对象)%搂着微微颤抖的少女的肩膀、进入了房间
+	PRINTFORML 
+	PRINTFORMW 少女虽然还残留着稚气但是身体已经充满色气了
+	PRINTFORMW 应该被好好调教过、对%ANAME(对象)%很顺从、受到爱抚时的反应也很敏感
+	PRINTFORMW 把肉棒插入湿润的裂缝的时候、她身体后仰着发出了可爱的声音
+	PRINTFORMW 满意的紧紧抱住她并尽情地疼爱着
+	CALL FUCK(对象, "性技, 性交, Ｃ, Ｖ插入", "童贞丧失, 接吻丧失", 0, "奴隶的嘴唇", "", "奴隶的膣穴", "丧失_调教")
+	RETURN 1
+ENDIF
+
+PRINTFORML 
+CALL ASK_MULTI("参加", "继续潜入", "离开")
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORMW %ANAME(对象)%决定也参加拍卖
+		LOCAL = MIN(MONEY, 3000)
+		
+		;修改
+		IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+		CALL ICPRINT(@"支付了<{LOCAL}>金、获得了奴隶少女", "L", カラー_注意)
+			PRINTFORMW 拍卖结束后，%ANAME(对象)%把少女带回了城堡
+			PRINTFORMW 一路上，虽然少女似乎对与自己的新主人是位女性这件事有些困惑，但出于奴隶的自觉，她并没有说些什么
+			PRINTFORML
+			PRINTFORMW 少女的身体依然略显稚嫩，但她的反应却表明她对于这种事情应该已经有着不少的经验了
+			PRINTFORMW 不过和同性做这样的事好像还是第一次，身体被%ANAME(对象)%触碰时由于紧张而微微颤抖着
+			PRINTFORMW 对这样的少女感到有趣的%ANAME(对象)%，手上的动作不由得变得狡猾了起来
+			PRINTFORMW 可能是彼此同样是女孩子，所以对于女性身上的弱点更加清楚的的缘故吧，少女明显感受到了比此前任何一次都要强烈的快感，没过多久就浑身软绵绵地倒在了床上
+			PRINTFORMW 不过对于%ANAME(对象)%来说，这还只是刚刚开始……粘稠的水声和喘息声在房间里一直回荡到了深夜
+			PRINTFORML
+			PRINTFORMW 在此之后，尽管少女已经恢复了自由之身，但不知为什么，每隔几周她都要到%ANAME(对象)%的家里住上一晚……
+			CALL FUCK(对象, "性技, 性交, Ｃ, Ｂ, Ｍ, 百合", "接吻丧失", 0, "奴隶少女的嘴唇", "", "", "丧失_调教")
+			RETURN 1
+		ENDIF
+	
+		CALL ICPRINT("支付了<LOCAL>金、获得了奴隶青年", "L", カラー_注意)
+		PRINTFORMW 作为额外服务借到了里面的单间
+		PRINTFORMW %ANAME(对象)%带着体格健壮的奴隶青年进入了房间
+		PRINTFORML 
+		PRINTFORMW %ANAME(对象)%发出声音、含弄着青年的肉棒
+		PRINTFORMW 同时用手来回搔弄着自己的%STR_BODY("膣：欲情", 对象)%
+		PRINTFORMW 渐渐无法忍耐的%ANAME(对象)%、张开了自己的双腿、命令奴隶插入
+		PRINTFORMW 让他激烈的晃动着腰、直到满足为止、一直交合了好几次……
+		CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｖ, Ｍ, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_SPERM_ID("奴隶"), "奴隶的肉棒", "奴隶", "", "丧失_调教")
+	CASE 1
+		PRINTFORML 不能放过这种非法组织
+		PRINTFORMW 但是潜入的%ANAME(对象)%、被人从背后偸袭、吸入了药物、昏了过去……
+		PRINTFORMW 偸偸靠近的男人露出了可疑的笑容、把%ANAME(对象)%带进了店的深处……
+		PRINTFORMW 
+		PRINTFORMW %ANAME(对象)%被当做了拍卖会的商品
+		PRINTFORML 被剥光并带着手枷和眼罩的%ANAME(对象)%、成为了竞拍对象在舞台上被展示着
+		PRINTFORML 即使什么也看不到、也能明白有无数好奇的视线投向了自己、%ANAME(对象)%不禁加快了呼吸
+		PRINTFORMW 突然被主持人揉着臀部、%ANAME(对象)%漏出了甘甜的喘息、让客人大声欢呼着
+		PRINTFORML %ANAME(对象)%的竞拍非常热烈
+		PRINTFORML ・
+		PRINTFORML ・
+		PRINTFORMW ・
+		
+		;修改
+		IF (CONFIG:202 == 1 && TALENT:对象:0 == 1)
+			SELECTCASE RAND:3
+				CASE 0
+					PRINTFORMW %ANAME(对象)%被一个带着假面的女人买下了
+					PRINTFORML 起初还在暗自庆幸着的%ANAME(对象)%，看到新主人递过来的口塞和尾巴时呆住了
+					PRINTFORML 原来这个女人是远近闻名的抖S，她命令%ANAME(对象)%现场戴上全套拘束具，然后立刻用不知从哪里抽出的皮鞭开始鞭打起来
+					PRINTFORML 带着眼罩的%ANAME(对象)%想象着台下客人们的视线，一股别样的快感似乎与身体上的苦痛一起苏醒了……？
+					PRINTFORMW 之后，%ANAME(对象)%被领回了主人家，整天都被如同雌犬一般对待着，满足主人的各种施虐欲望……
+					CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 接吻, 口淫, 露出, 紧缚, 被虐 ,百合", "处女丧失, Ａ处女丧失, 接吻丧失",0, @"抖S女的\@RAND:2 ? 秘贝 # 嘴唇\@", "抖S女", "", "丧失_调教")
+				CASE 1
+					PRINTFORMW %ANAME(对象)%被一个貌似小学生的小女孩买下了
+					PRINTFORML 为什么这样的地方会有小孩子……尽管无法理解，但因为周围有很多人，%ANAME(对象)%也不好做些什么
+					PRINTFORML 刚一走出拍卖场的门口，几个穿着黑衣服的男人立刻围了过来，把%ANAME(对象)%塞到一辆没有窗户的马车里，向不知哪里驶了过去
+					PRINTFORML 原来这个女孩是某个富家的千金，由于各种原因而有着奇怪的癖好，家里养着许多全裸的女仆小姐，专门用来满足她的恶作剧
+					PRINTFORML 为了满足每天晚上都沉醉于酒池肉林的大小姐，%ANAME(对象)%只好一有时间就和同事们磨炼性技
+					PRINTFORMW 再加上无论是在家干活还是出门买菜，就算要暴露在市民面前都不能穿一片衣服，%ANAME(对象)%的自尊心好像正一天天地崩塌……
+					CALL FUCK(对象, "欲望, 奉仕, 性技, 性交, Ｃ, Ｂ, Ｍ, 接吻, 口淫, 露出 ,百合", "接吻丧失",0, @"变态大小姐的\@RAND:2 ? 秘贝 # 嘴唇\@", "", "", "丧失_调教")
+				CASE 2
+					PRINTFORMW %ANAME(对象)%被一个穿着白大褂的女性买下了
+					PRINTFORML 没想到，她竟然就是那个因为绑架实验体而被通缉的疯狂科学家！
+					PRINTFORML 好像是要试验新发明的玩具，被带回实验室的%ANAME(对象)%，乳头和下面的两穴都被安装上了奇形怪状的按摩棒
+					PRINTFORML 据说是为了最大限度刺激快感而制造的，在振动的同时还会不时发出强烈的电击，只要一发就能把使用者送上前所未有的高潮
+					PRINTFORML 结果没装上多久就因为溢出的体液太多而坏掉了，在电量耗尽之前都只能保持着最大运转状态，连一秒钟的喘息时间都停不下来
+					PRINTFORMW 顺带一提，因为主人每天都勤奋地更换电池，所以直到它完全坏掉为止都一直保持着运转……
+					CALL FUCK(对象, "欲望, 奉仕, 性技, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 口淫, 露出, 紧缚, 被虐 ,百合", "处女丧失, Ａ处女丧失",0, "", "按摩棒", "", "丧失_调教")
+			ENDSELECT
+			PRINTFORML 
+			PRINTFORML 暂时被当做奴隶的%ANAME(对象)%、找到了间隙逃走了
+			PRINTFORML 但是那身体已经被尽情调教过了
+			RETURN 1
+		ENDIF
+		
+		SELECTCASE RAND:3
+			CASE 0
+				PRINTFORMW %ANAME(对象)%被某个富豪买下了
+				PRINTFORML 因为绝佳的商品兴奋起来的他、领到%ANAME(对象)%之后想要品味一边全身一样开始爱抚
+				PRINTFORML 感到恶心但是怎么样也找不到逃跑的机会、被他带回了别墅
+				PRINTFORMW 之后%ANAME(对象)%一直被男人狠狠地侵犯着、作为他的宠物被饲养着渐渐地身心开始有了幸福感
+				CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 接吻, 口淫, 露出, 紧缚, 被虐, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精", GET_SPERM_ID("富豪"), @"富豪的\@RAND:2 ? 肉棒 # 嘴唇\@", "富豪", "", "丧失_调教")
+			CASE 1
+				PRINTFORMW %ANAME(对象)%被天狗买下了
+				PRINTFORMW 他把%ANAME(对象)%带回了妖怪之山、当成同伙们的慰安妇一样对待
+				PRINTFORMW 在他们工作和宴会的期间、被叫去玩弄、或是强制奉仕
+				PRINTFORMW 最开始还感到厌恶的%ANAME(对象)%、不知不觉中变得开始主动奉仕他们了……
+				CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 接吻, 口淫, 露出, 紧缚, 被虐, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精", GET_SPERM_ID("天狗"), @"天狗的\@RAND:2 ? 肉棒 # 嘴唇\@", "天狗", "", "丧失_调教")
+			CASE 2
+				PRINTFORMW %ANAME(对象)%被收藏家买下了
+				PRINTFORMW 他直接就要求%ANAME(对象)%当场自慰
+				PRINTFORMW 在众人环视下、%ANAME(对象)%开始爱抚自己
+				PRINTFORMW 在高潮之后、%ANAME(对象)%被提供给了拍卖会的所有参加者……
+				CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ａ, Ｍ, 接吻, 口淫, 自慰, 轮奸, 被虐, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 膣内射精, 接吻丧失, 肠内射精, 口内射精", GET_SPERM_ID("富豪"), @"富豪的\@RAND:2 ? 肉棒 # 嘴唇\@", "富豪", "", "丧失_轮奸")
+		ENDSELECT
+		PRINTFORML 
+		PRINTFORML 暂时被当做奴隶的%ANAME(对象)%、找到了间隙逃走了
+		PRINTFORML 但是那身体已经被尽情调教过了
+	CASE 2
+		PRINTFORML 不应该在这继续呆下去了
+		PRINTFORML 早早地离开了
+ENDSELECT
+
+RETURN 1

@@ -1,0 +1,88 @@
+﻿@KOJO_DAILY_K97_MERCY_PLEASE_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K97_MERCY_PLEASE_RATE(对象)
+#DIM 对象
+RETURN 150
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K97_MERCY_PLEASE_DECISION(对象)
+#DIM 对象
+
+;MASTERがどこかの势力に所属
+SIF !CFLAG:MASTER:所属
+	RETURN 0
+
+;3都市以上をMASTERが所有していること
+SIF GET_OWN_CITY(CFLAG:MASTER:所属) < 3
+	RETURN 0
+
+;MASTERが针妙丸だと驮目
+SIF NAME_TO_CHARA("针妙丸") == MASTER
+	RETURN 0
+
+SIF FLAG:クリアフラグ
+	RETURN 0
+
+;一回きり
+SIF KDVAR:对象:正邪_正直な恳愿
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 1) && CFLAG:MASTER:所属 == CFLAG:对象:捕虏先 && !IS_FALLEN(对象)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K97_MERCY_PLEASE_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K97_MERCY_PLEASE(对象)
+#DIM 对象
+PRINTFORML %ANAME(MASTER)%前往牢狱时、被捕的%ANAME(对象)%向你恳求了
+;SHOW_IMAGE ai_k97_e1_1
+CALL SHOW_IMAGE("ai_k97_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORML 「喂、可以放了我吗？」
+PRINTFORMW 「放了我的话、我可以做你的同伴。我可是很有用处哦？」
+PRINTFORML 「虽然、我知道你不相信我！　无论怎么说我都是天邪鬼、对我怀疑是能够理解的」
+PRINTFORMW 「但我也一样、为了生存而拼命。比起就这样在这里无为而终、作为天邪鬼的我宁愿去吔屎」
+PRINTFORMW 「喂？　喂？　拜托了、听我说话呀……」
+PRINTFORML 虽然是天邪鬼说的话、但看她的眼神是认真的
+PRINTFORML 说不定已经有好好反省了吧……？
+PRINTFORML
+
+CALL ASK_YN("解放", "拒绝")
+IF RESULT == 0
+	PRINTFORMW 「就是这样！　来吧、既然决定了的话就快点让我出来吧」
+	PRINTFORMW 「来吧、看我眼睛就知道我没有说谎吧、哼哼哼」
+	PRINTFORML 从牢屋中出来的%ANAME(对象)%、看起来干劲满满
+	PRINTFORML 说不定她真的会有点用处吧……
+	CALL COLOR_PRINTW(@"%ANAME(对象)%成为了同伴", カラー_注意)
+	CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+	KDVAR:对象:正邪_正直な恳愿 = 1
+ELSE
+	PRINTFORMW 「……混蛋！」
+	PRINTFORMW 「你这个混蛋！　我诅咒你！」
+	PRINTFORML 天邪鬼根本没有信用吧
+	PRINTFORML 这样说道后、%ANAME(对象)%开始出现辱骂你
+	PRINTFORML 无视背后的骂声、离开了牢狱……
+	KDVAR:对象:正邪_正直な恳愿 = 2
+ENDIF
+
+RETURN 1

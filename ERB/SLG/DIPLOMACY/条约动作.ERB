@@ -1,0 +1,361 @@
+﻿;--------------------------------------------------------
+;条约动作：同盟 / 停战 / 包围网的成立与解除（CALL 形式）
+;这些都是写入方：改 COUNTRY_ALLY / COUNTRY_TRUCE / TREATY_U_* / COUNTRY_HOSTILITY
+;（原 ERB\SLG\SLG_FUNCTION.ERB 抽出，阶段 4.55 文件整合）
+;依赖：COUNTRY_ALLY 矩阵 / 同盟刷新派生（数据.ERB）
+;      SET_HOSTILITY（数据.ERB） / INVALIDATE_RELATION_CACHE
+;--------------------------------------------------------
+
+;-------------------------------------------------
+;ARG:0とARG:1の势力の间にARG:2ターンの间の同盟を成立させる关数
+;成功したら1 空きがなければ0
+;-------------------------------------------------
+@INIT_ALLIANCE(ARG:0, ARG:1, ARG:2)
+;同盟双向矩阵：A、B 各写一条边（COUNTRY_ALLY:(A):(B) 与 (B):(A)），与停战同构
+;期限 -1 永久 / N 剩余回合；9999 按旧口径当作永久
+;成功返回 1；相同边期限不变或更短、或限时企图覆盖永久边时返回 0
+#DIM 序
+#DIM 期限
+#DIM 旧甲
+#DIM 旧乙
+
+IF !IS_COUNTRY(ARG:0) || !IS_COUNTRY(ARG:1)
+	THROW 请为0号参数和1号参数分别指定正确的势力号
+ELSEIF ARG:2 <= 0
+	THROW 引数2番には0より大きい值を指定してください
+ENDIF
+IF ARG:0 == ARG:1
+	RETURN 0
+ENDIF
+
+期限 = (ARG:2 == 9999) ? -1 # ARG:2
+旧甲 = COUNTRY_ALLY:(ARG:0):(ARG:1)
+旧乙 = COUNTRY_ALLY:(ARG:1):(ARG:0)
+
+;限时不得覆盖同一对之间的永久边
+IF 期限 != -1
+	IF 旧甲 == -1 || 旧乙 == -1
+		RETURN 0
+	ENDIF
+ENDIF
+
+;取较宽期限：永久 > 旧限时 > 新限时
+IF 期限 == -1
+	COUNTRY_ALLY:(ARG:0):(ARG:1) = -1
+	COUNTRY_ALLY:(ARG:1):(ARG:0) = -1
+ELSEIF 旧甲 == -1 || 旧乙 == -1
+	;已永久，保持
+ELSEIF 期限 > 旧甲
+	COUNTRY_ALLY:(ARG:0):(ARG:1) = 期限
+	COUNTRY_ALLY:(ARG:1):(ARG:0) = 期限
+ELSE
+	RETURN 0
+ENDIF
+
+ALLY_OF:(ARG:0) = 1
+ALLY_OF:(ARG:1) = 1
+
+;(从属国パッチ)宗主国が同盟すると、その从属国も同じ相手と同盟する
+FOR 序, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(序) || 序 == ARG:0 || 序 == ARG:1
+		CONTINUE
+	ENDIF
+	IF SOVEREIGN:(序) != ARG:0 && SOVEREIGN:(序) != ARG:1
+		CONTINUE
+	ENDIF
+	IF SOVEREIGN:(序) == ARG:1
+		CALL INIT_ALLIANCE(序, ARG:0, ARG:2)
+	ELSE
+		CALL INIT_ALLIANCE(序, ARG:1, ARG:2)
+	ENDIF
+NEXT
+CALL 附庸外交_同步(ARG:0)
+CALL 附庸外交_同步(ARG:1)
+
+;敌对度：同盟成立双向降温（有向数据，两向各写一次）
+CALL SET_HOSTILITY(ARG:0, ARG:1, 同盟敌对度下降)
+CALL SET_HOSTILITY(ARG:1, ARG:0, 同盟敌对度下降)
+
+CALL INVALIDATE_RELATION_CACHE
+RETURN 1
+
+
+;-------------------------------------------------
+;ARGS:0とARGS:1をそれぞれCSTR:99にもつキャラが所属する势力の间に、ARG:2ターンの间の同盟を成立させる关数
+;-------------------------------------------------
+@INIT_ALLIANCE_BY_NAME(ARGS:0, ARGS:1, ARG:2)
+LOCAL:1 = CFLAG:(NAME_TO_CHARA(ARGS:0)):所属
+LOCAL:2 = CFLAG:(NAME_TO_CHARA(ARGS:1)):所属
+IF LOCAL:1 == -1 || LOCAL:2 == -1
+	THROW 引数0番と1番にはそれぞれ正しいCSTR:99を指定してください
+ELSEIF ARG:2 <= 0
+	THROW 引数2番には0より大きい值を指定して下さい
+ENDIF
+
+CALL INIT_ALLIANCE(LOCAL:1, LOCAL:2, ARG:2)
+RETURN RESULT
+
+;-------------------------------------------------
+;ARG:0とARG:1の势力の间にARG:2ターンの间の停战を成立させる关数
+;成功したら1 空きがなければ0
+;-------------------------------------------------
+@INIT_CEASEFIRE(ARG:0, ARG:1, ARG:2)
+#DIM 序
+
+IF !IS_COUNTRY(ARG:0) || !IS_COUNTRY(ARG:1)
+	THROW 请为0号参数和1号参数分别指定正确的势力号
+ELSEIF ARG:2 <= 0
+	THROW 引数2番には0より大きい值を指定してください
+ENDIF
+
+CALL MAKE_TRUCE(ARG:0, ARG:1, ARG:2)
+IF RESULT != 1
+	RETURN 0
+ENDIF
+
+;(从属国パッチ)宗主国が停战すると、その从属国も同じ相手と停战する
+FOR 序, 0, MAX_COUNTRY
+	IF !IS_COUNTRY(序) || 序 == ARG:0 || 序 == ARG:1
+		CONTINUE
+	ENDIF
+	IF SOVEREIGN:(序) != ARG:0 && SOVEREIGN:(序) != ARG:1
+		CONTINUE
+	ENDIF
+	IF SOVEREIGN:(序) == ARG:1
+		CALL INIT_CEASEFIRE(序, ARG:0, ARG:2)
+	ELSE
+		CALL INIT_CEASEFIRE(序, ARG:1, ARG:2)
+	ENDIF
+NEXT
+CALL 附庸外交_同步(ARG:0)
+CALL 附庸外交_同步(ARG:1)
+
+CALL INVALIDATE_RELATION_CACHE
+RETURN 1
+
+
+;-------------------------------------------------
+;ARGS:0とARGS:1をそれぞれCSTR:99にもつキャラが所属する势力の间に、ARG:2ターンの间の停战を成立させる关数
+;-------------------------------------------------
+@INIT_CEASEFIRE_BY_NAME(ARGS:0, ARGS:1, ARG:2)
+LOCAL:1 = CFLAG:(NAME_TO_CHARA(ARGS:0)):所属
+LOCAL:2 = CFLAG:(NAME_TO_CHARA(ARGS:1)):所属
+IF LOCAL:1 == -1 || LOCAL:2 == -1
+	THROW 引数0番と1番にはそれぞれ正しいCSTR:99を指定してください
+ELSEIF ARG:2 <= 0
+	THROW 引数2番には0より大きい值を指定して下さい
+ENDIF
+
+CALL INIT_CEASEFIRE(LOCAL:1, LOCAL:2, ARG:2)
+RETURN RESULT
+
+;-------------------------------------------------
+;同盟の解散处理（槽ごと解消；加盟国全部が同盟から外れる）
+;-----------------------------------------------
+@BREAK_ALLIANCE(参加势力:0, 参加势力:1)
+#DIM 参加势力, 2
+#DIM 参加君主, 2
+#DIM 移动先都市, 2
+#DIM 部队
+#DIM 槽
+#DIM 都市
+参加君主:0 = GET_COUNTRY_BOSS(参加势力:0)
+参加君主:1 = GET_COUNTRY_BOSS(参加势力:1)
+CALL COLOR_PRINTL(@"%ANAME(参加君主:0)%・%ANAME(参加君主:1)%的同盟解散了", カラー_注意)
+CALL COLOR_PRINTL(@"在%ANAME(参加君主:1)%都市的%ANAME(参加君主:0)%的部队、%ANAME(参加君主:0)%都市的%ANAME(参加君主:1)%的部队进行移动", カラー_注意)
+FOR 都市, 1, GET_CITY_NUM() + 1
+	SIF GROUPMATCH(CITY_OWNER:都市, 参加势力:0, 参加势力:1)
+		移动先都市:(CITY_OWNER:都市 == 参加势力:0 ? 0 # 1) = 都市
+NEXT
+FOR 部队, 0, MAX_UNIT
+	SIF CITY_OWNER:(UNIT_POSITION:(参加势力:0):部队) == 参加势力:1
+		TMP_MYUNIT_ONCITY_READY = 0
+		UNIT_POSITION:(参加势力:0):部队 = 移动先都市:0
+	SIF CITY_OWNER:(UNIT_POSITION:(参加势力:1):部队) == 参加势力:0
+		TMP_MYUNIT_ONCITY_READY = 0
+		UNIT_POSITION:(参加势力:1):部队 = 移动先都市:1
+NEXT
+RESETCOLOR
+SIF GROUPMATCH(CFLAG:MASTER:所属, 参加势力:0, 参加势力:1)
+	CALL GO_TO_MASTERS_COUNTRY(参加势力:(CFLAG:MASTER:所属 == 参加势力:0 ? 1 # 0))
+;双向矩阵：解除双方的同盟边（两向清零），并同步 ALLY_OF 派生
+COUNTRY_ALLY:(参加势力:0):(参加势力:1) = 0
+COUNTRY_ALLY:(参加势力:1):(参加势力:0) = 0
+CALL 同盟刷新派生(参加势力:0)
+CALL 同盟刷新派生(参加势力:1)
+CALL 附庸外交_同步(参加势力:0)
+CALL 附庸外交_同步(参加势力:1)
+CALL INVALIDATE_RELATION_CACHE
+
+;-------------------------------------------------
+;停战条约の终了处理
+;-----------------------------------------------
+@BREAK_CEASEFIRE(参加势力:0, 参加势力:1)
+#DIM 参加势力, 2
+#DIM 参加君主, 2
+参加君主:0 = GET_COUNTRY_BOSS(参加势力:0)
+参加君主:1 = GET_COUNTRY_BOSS(参加势力:1)
+CALL COLOR_PRINTL(@"%ANAME(参加君主:0)%・%ANAME(参加君主:1)%的停战条约失效了", カラー_注意)
+COUNTRY_TRUCE:(参加势力:0):(参加势力:1) = 0
+COUNTRY_TRUCE:(参加势力:1):(参加势力:0) = 0
+CALL 附庸外交_同步(参加势力:0)
+CALL 附庸外交_同步(参加势力:1)
+CALL INVALIDATE_RELATION_CACHE
+
+;-------------------------------------------------
+;强制破坏停战（单方面，玩家/AI共用底层）
+;仅在关系=停战(1)时成立；沿用现行停战破弃惩罚
+;成功返回1 / 失败返回0
+;-------------------------------------------------
+@FORCE_BREAK_CEASEFIRE(甲国, 乙国)
+#DIM 甲国
+#DIM 乙国
+#DIM 关系值
+#DIM 解除数
+
+IF !IS_COUNTRY(甲国) || !IS_COUNTRY(乙国) || 甲国 == 乙国
+	RETURN 0
+ENDIF
+CALL CHECK_COUNTRY_RELATION(甲国, 乙国)
+关系值 = RESULT
+IF 关系值 != 1
+	RETURN 0
+ENDIF
+解除数 = RENOUNCE_TREATY(甲国, 乙国, 1)
+IF 解除数 == 0
+	RETURN 0
+ENDIF
+;沿用现行停战破弃惩罚：对方 -500/500、其他势力 -100/100
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL)
+		CONTINUE
+	IF LOCAL == 乙国
+		CALL CHANGE_RELATION_C_TO_C(LOCAL, 甲国, -500, 500)
+		CALL SET_FAVOR(LOCAL, 甲国, -6666)
+	ELSE
+		CALL CHANGE_RELATION_C_TO_C(LOCAL, 甲国, -100, 100)
+		CALL SET_FAVOR(LOCAL, 甲国, -1333)
+	ENDIF
+NEXT
+CALL RENOUNCE_VASSAL_TREATY(甲国, 乙国, 1)
+CALL 附庸外交_同步(甲国)
+CALL 附庸外交_同步(乙国)
+DIPLOMACY_HATE:甲国 += 7
+CALL INVALIDATE_RELATION_CACHE
+RETURN 1
+
+;-------------------------------------------------
+;取消同盟（单方面，轻惩罚；解散后立即转3回合停战）
+;仅在关系=同盟(3)且非永久同盟(4)时成立
+;成功返回1 / 失败返回0
+;-------------------------------------------------
+@CANCEL_ALLIANCE(甲国, 乙国)
+#DIM 甲国
+#DIM 乙国
+#DIM 关系值
+#DIM 解除数
+
+IF !IS_COUNTRY(甲国) || !IS_COUNTRY(乙国) || 甲国 == 乙国
+	RETURN 0
+ENDIF
+CALL CHECK_COUNTRY_RELATION(甲国, 乙国)
+关系值 = RESULT
+IF 关系值 != 3
+	RETURN 0
+ENDIF
+解除数 = RENOUNCE_TREATY(甲国, 乙国, 0)
+IF 解除数 == 0
+	RETURN 0
+ENDIF
+;轻惩罚：对方 -200/200、其他势力 -50/50；外交警戒 +2
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL)
+		CONTINUE
+	IF LOCAL == 乙国
+		CALL CHANGE_RELATION_C_TO_C(LOCAL, 甲国, -200, 200)
+		CALL SET_FAVOR(LOCAL, 甲国, -2666)
+	ELSE
+		CALL CHANGE_RELATION_C_TO_C(LOCAL, 甲国, -50, 50)
+		CALL SET_FAVOR(LOCAL, 甲国, -666)
+	ENDIF
+NEXT
+CALL RENOUNCE_VASSAL_TREATY(甲国, 乙国, 0)
+DIPLOMACY_HATE:甲国 += 2
+;同盟解除后立即改为3回合停战
+CALL INIT_CEASEFIRE(甲国, 乙国, 3)
+CALL 附庸外交_同步(甲国)
+CALL 附庸外交_同步(乙国)
+CALL INVALIDATE_RELATION_CACHE
+RETURN 1
+
+;-------------------------------------------------
+;背刺同盟（单方面，直接开战；沿用现行破盟全部惩罚）
+;仅在关系=同盟(3)且非永久同盟(4)时成立；不建停战，关系回到战争
+;成功返回1 / 失败返回0
+;-------------------------------------------------
+@BACKSTAB_ALLIANCE(甲国, 乙国)
+#DIM 甲国
+#DIM 乙国
+#DIM 关系值
+#DIM 解除数
+
+IF !IS_COUNTRY(甲国) || !IS_COUNTRY(乙国) || 甲国 == 乙国
+	RETURN 0
+ENDIF
+CALL CHECK_COUNTRY_RELATION(甲国, 乙国)
+关系值 = RESULT
+IF 关系值 != 3
+	RETURN 0
+ENDIF
+解除数 = RENOUNCE_TREATY(甲国, 乙国, 0)
+IF 解除数 == 0
+	RETURN 0
+ENDIF
+;沿用现行破盟全部惩罚：对方 -800/800、其他势力 -300/300
+CALL 势力_历史_累计(甲国, 41, 1)
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL)
+		CONTINUE
+	IF LOCAL == 乙国
+		CALL CHANGE_RELATION_C_TO_C(LOCAL, 甲国, -800, 800)
+		CALL SET_FAVOR(LOCAL, 甲国, -10666)
+	ELSE
+		CALL CHANGE_RELATION_C_TO_C(LOCAL, 甲国, -300, 300)
+		CALL SET_FAVOR(LOCAL, 甲国, -4000)
+	ENDIF
+NEXT
+CALL GO_TO_MASTERS_COUNTRY(乙国)
+CALL RENOUNCE_VASSAL_TREATY(甲国, 乙国, 0)
+CALL 附庸外交_同步(甲国)
+CALL 附庸外交_同步(乙国)
+DIPLOMACY_HATE:甲国 += 7
+CALL INVALIDATE_RELATION_CACHE
+RETURN 1
+
+;-------------------------------------------------
+;包围网の终了处理
+;-----------------------------------------------
+@BREAK_UNION(条约)
+#DIM 条约
+#DIM 君主
+;包围网已改为包围网：到期/解散即解散包围网阵营并清修正
+CALL 包围网_解散
+RETURN 1
+君主 = GET_COUNTRY_BOSS(TREATY_U_TARGET:条约)
+CALL COLOR_PRINTL(@"%ANAME(君主)%讨伐条约失效了", カラー_注意)
+TREATY_U_TARGET:条约 = 0
+TREATY_U_TERM:条约 = 0
+
+FOR LOCAL, 0, MAX_TREATY_COUNTRY
+	IF TREATY_U_COUNTRY:条约:LOCAL == CFLAG:MASTER:所属
+		FOR LOCAL:1, 0, MAX_TREATY_COUNTRY
+			SIF IS_COUNTRY(TREATY_U_COUNTRY:条约:(LOCAL:1))
+				CALL GO_TO_MASTERS_COUNTRY(TREATY_U_COUNTRY:条约:(LOCAL:1))
+		NEXT
+	ENDIF
+NEXT
+
+FOR LOCAL, 0, MAX_TREATY_COUNTRY
+	TREATY_U_COUNTRY:条约:LOCAL = 0
+NEXT
+CALL INVALIDATE_RELATION_CACHE

@@ -1,0 +1,1077 @@
+﻿
+;-------------------------------------------------
+;マップの描画 ARG:0に1を指定すると军事画面用のボタンを生成
+;-------------------------------------------------
+@DRAWMAP_KYUSHU(ARG:0 = 0, ARG:1 = 0)
+
+CALL DRAWMAP_INIT(ARG:0, 0)
+IF DRAWMAP_MENUBARTYPE != 0
+	CALL DRAWMAP_PRINT_MENU(DRAWMAP_MENUBARTYPE, DRAWMAP_LINECOUNT)
+	DRAWMAP_LINECOUNT++
+	CALL DRAW_MAP_SHOW_CONFIG_BUTTON()
+ELSE
+	MAP_SHOW_CONFIG = 0
+ENDIF
+CALL DRAWMAP_LINE("░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   ░     ░░")
+CALL DRAWMAP_LINE("░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   ░ ░ ░ ░  ░░░░░░░░░░░平-井-松━里━┓  ら░░░░░░░░░░░░░░░░░░░░░░░░░░░░░", 147,   3,   4,   5,   6)
+CALL DRAWMAP_LINE("░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░臼-々 知     ┃┏や━唐┓░░░░░░░░░░░░░░░░░░░░░░░░░░░",   1,   2,   7,   9,  10)
+CALL DRAWMAP_LINE("░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░┏┛     ┏━┛岸┃    ┃░░░░░░  ░░░░░░░░░░░░░░░░░░░",   8)
+CALL DRAWMAP_LINE("░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░佐-早━━有      ┃    ┃  ░░░░░░░░░░░░░░░░░░░░░░░░░",  11,  12,  13)
+CALL DRAWMAP_LINE("░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  ░░░ハ    ┃  ┏━┛    前  ░░░░░░░░░░░░░░░░░░░░░░░░░",  14,  15)
+CALL DRAWMAP_LINE("░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  ░░ N3┛    ┃  ┃        ┃  ░░░░░░░░░░░░░░░░░░░░░░░░░",  16)
+CALL DRAWMAP_LINE("░░░░░░░░░░░░░░░░░░░░░░░░░               ░░░░░░░░░  ░░░░む   N2  N1  ┃      ┏侄░░░░░░░░░░░░░░░░░░░░░░░░░░░",  17,  18,  19,  20)
+CALL DRAWMAP_LINE("░░░░░░░░░░░░░░░░░░░░░░░░░               ░░░░░░░░░┏与┓┃       ┃  ┃      ┃┃░░░░░░░░░░░░░░░░░░░░░░░░░░░",  21)
+CALL DRAWMAP_LINE("░░░░░░░░░░░░░░░░░░░░░░░               ░░░░░░░░ 长┻━┻谏-浜-HK-江  ┃      西┃ ░░░░░ ░░░░░░░░░░░░░░░░░░░░",  22,  23,  24,  25,  26,  27)
+CALL DRAWMAP_LINE("░░░░░░░░░░   ░ ░░░░░  ░░░░░░░░░░░░░░░░  ░░░░░░░░░░░ 岛┛░░░░░░░░保━┛      ┃天 ░░░░░░░░░░░░  ░░░░░░░░░░░░",  28,  29,  32)
+CALL DRAWMAP_LINE("░░░░░░░░░░░░░░░░░░░ ░░░░░░░░░░░░░░░░░░  ░░░░░░░░░░加┛░░░░筑━━贺━━K2  K1┃┗━━━┓░░░░░░░ ░░░░░░░░░░░",  30,  34,  31,  38,  35)
+CALL DRAWMAP_LINE("░░░░░░░░░┏━川━阿━出━水-K7━八-K6░░三░░░░░░░░░░░░░░░░░┃          ┃    ┗━━━━┫░░░░░░░户░░░░░░░░░░",  42,  43,  44,  45,  46,  47,  48,  33,  36)
+CALL DRAWMAP_LINE("░  ░░万░░┃  ┃          ┃     ┃ ┗┓┃░░░░░░░░░░░░░░░░░瀬-K3-羽━久-鸟━基━原━┓ ┃       ┃░░░░░░░░░░",  37,  54,  55,  56,  57,  58,  59,  60)
+CALL DRAWMAP_LINE("░枕━か┓┃  ┃          ┃     ┃   ┗宇┓        荒-牟━┻━┓┃  ┃     ┃  ┃  ┗博━━冢━香━━┓░░░░",  39,  40,  49,  52,  53,  61,  62,  63)
+CALL DRAWMAP_LINE("░┃  ┃┗院  ┃          ┃   ┏┛       ┗熊━━玉┛     が━南┃  ┃     ┃  ┃  E1┛┏美┻┓┃ 室-远░░░░",  41,  50,  51, 156, 153,  65,  66,  67,  64)
+CALL DRAWMAP_LINE("░┃  览  ┃  之━━萨━野┛   ┃           肥 ┓    K4┏菊┛    ┃  う   甘┛  ┃      胜┗┓┃┃    ┃░░░░",  68,  69,  70,  71,  72,  74, 154,  76,  77,  78)
+CALL DRAWMAP_LINE("░山░   ┏中┓      ┃         人           ┃ ┃K5    ┃┃      黑  夜━┓  下 桂━筿━━━者┛┃    ┃░░░░",  79,  85,  90,  73,  75,  93, 150,  80,  81,  82)
+CALL DRAWMAP_LINE("░指━谷┛  鹿━隼━栗-吉━━━┫           ┃ ┗━━━┛┃          ひ┏添／┗ 饭 ┏み     ┗━┛    ┃░░░░",  83,  84,  86,  87,  88,  89,  98,  94,  95,  96)
+CALL DRAWMAP_LINE("░░░░░░░░░░ ░░░░┃     ┃      ┃    高━━立━地        ┃          ┃┃丰-后━し-の-直━━━━间━━折┓░░",  97,  91,  92, 151,  99, 100, 149, 101, 102, 103)
+CALL DRAWMAP_LINE("░    屋━潟━国┛  ┏ え      汤    ト        ┃        ┃          ┃┃ ┃┣━━━━金      月┛    く░若░", 105, 106, 107, 108, 109, 146, 110, 111, 148, 104)
+CALL DRAWMAP_LINE("░░   ┃    ┏に    ┃         ┃    ┃        竹        ┗━な━お━森┃ ┃┗━━━━伊━━春━━城━小-仓░", 145, 112, 155, 113, 114, 115, 116, 117, 118, 119)
+CALL DRAWMAP_LINE("░░░░░志━岩┛都━━┛         ┃    穂        ┃┏━━由━━━━━━┛┃ ┗━━━任┳┃━━┛    ┃     ┃░", 120, 121, 122, 125, 126, 127)
+CALL DRAWMAP_LINE("░░░░░┃      ┃       ┏杉━村┛    ┃        ┃┃别━━━┓          ┗━━━━┛ ┗须          ┃     门░", 123, 124, 128, 152, 129)
+CALL DRAWMAP_LINE("░░░░░油━田━宫       ┃            ┃        ┣┛┃░░░░░░杵━━━USA━━津━━━━━行━━━━━┛░░░░░░░░", 130, 131, 132, 139, 140, 141, 142)
+CALL DRAWMAP_LINE("░░░░░░░░░E2░░崎-━━━土━━━━日━延━━伯━大━┛░░░░░░               ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░", 143, 133, 134, 135, 136, 137, 138)
+CALL DRAWMAP_LINE("░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░细░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░", 144)
+
+CALL DRAWMAP_END()
+
+
+;-------------------------------------------------
+;全都市数を返す关数
+;-------------------------------------------------
+@SET_CITY_NUM_KYUSHU()
+CITY_NUM = 156
+;-------------------------------------------------
+;短缩都市名を设定
+;-------------------------------------------------
+@SET_SHORTCITYNAME_KYUSHU()
+CITY_NAME_SHORT:1 = 臼
+CITY_NAME_SHORT:2 = 々
+CITY_NAME_SHORT:3 = 井
+CITY_NAME_SHORT:4 = 松
+CITY_NAME_SHORT:5 = 里
+CITY_NAME_SHORT:6 = ら
+CITY_NAME_SHORT:7 = 知
+CITY_NAME_SHORT:8 = 岸
+CITY_NAME_SHORT:9 = や
+CITY_NAME_SHORT:10 = 唐
+CITY_NAME_SHORT:11 = 佐
+CITY_NAME_SHORT:12 = 早
+CITY_NAME_SHORT:13 = 有
+CITY_NAME_SHORT:14 = ハ
+CITY_NAME_SHORT:15 = 前
+CITY_NAME_SHORT:16 = N3
+CITY_NAME_SHORT:17 = む
+CITY_NAME_SHORT:18 = N2
+CITY_NAME_SHORT:19 = N1
+CITY_NAME_SHORT:20 = 侄
+CITY_NAME_SHORT:21 = 与
+CITY_NAME_SHORT:22 = 长
+CITY_NAME_SHORT:23 = 谏
+CITY_NAME_SHORT:24 = 浜
+CITY_NAME_SHORT:25 = HK
+CITY_NAME_SHORT:26 = 江
+CITY_NAME_SHORT:27 = 西
+CITY_NAME_SHORT:28 = 岛
+CITY_NAME_SHORT:29 = 保
+CITY_NAME_SHORT:30 = 加
+CITY_NAME_SHORT:31 = 贺
+CITY_NAME_SHORT:32 = 天
+CITY_NAME_SHORT:33 = 三
+CITY_NAME_SHORT:34 = 筑
+CITY_NAME_SHORT:35 = K1
+CITY_NAME_SHORT:36 = 户
+CITY_NAME_SHORT:37 = 万
+CITY_NAME_SHORT:38 = K2
+CITY_NAME_SHORT:39 = 枕
+CITY_NAME_SHORT:40 = か
+CITY_NAME_SHORT:41 = 院
+CITY_NAME_SHORT:42 = 川
+CITY_NAME_SHORT:43 = 阿
+CITY_NAME_SHORT:44 = 出
+CITY_NAME_SHORT:45 = 水
+CITY_NAME_SHORT:46 = K7
+CITY_NAME_SHORT:47 = 八
+CITY_NAME_SHORT:48 = K6
+CITY_NAME_SHORT:49 = 宇
+CITY_NAME_SHORT:50 = 熊
+CITY_NAME_SHORT:51 = 玉
+CITY_NAME_SHORT:52 = 荒
+CITY_NAME_SHORT:53 = 牟
+CITY_NAME_SHORT:54 = 瀬
+CITY_NAME_SHORT:55 = K3
+CITY_NAME_SHORT:56 = 羽
+CITY_NAME_SHORT:57 = 久
+CITY_NAME_SHORT:58 = 鸟
+CITY_NAME_SHORT:59 = 基
+CITY_NAME_SHORT:60 = 原
+CITY_NAME_SHORT:61 = 博
+CITY_NAME_SHORT:62 = 冢
+CITY_NAME_SHORT:63 = 香
+CITY_NAME_SHORT:64 = 远
+CITY_NAME_SHORT:65 = E1
+CITY_NAME_SHORT:66 = 美
+CITY_NAME_SHORT:67 = 室
+CITY_NAME_SHORT:68 = 览
+CITY_NAME_SHORT:69 = 之
+CITY_NAME_SHORT:70 = 萨
+CITY_NAME_SHORT:71 = 野
+CITY_NAME_SHORT:72 = 肥
+CITY_NAME_SHORT:73 = K5
+CITY_NAME_SHORT:74 = K4
+CITY_NAME_SHORT:75 = 黑
+CITY_NAME_SHORT:76 = う
+CITY_NAME_SHORT:77 = 甘
+CITY_NAME_SHORT:78 = 胜
+CITY_NAME_SHORT:79 = 山
+CITY_NAME_SHORT:80 = 桂
+CITY_NAME_SHORT:81 = 筿
+CITY_NAME_SHORT:82 = 者
+CITY_NAME_SHORT:83 = 指
+CITY_NAME_SHORT:84 = 谷
+CITY_NAME_SHORT:85 = 中
+CITY_NAME_SHORT:86 = 鹿
+CITY_NAME_SHORT:87 = 隼
+CITY_NAME_SHORT:88 = 栗
+CITY_NAME_SHORT:89 = 吉
+CITY_NAME_SHORT:90 = 人
+CITY_NAME_SHORT:91 = 立
+CITY_NAME_SHORT:92 = 地
+CITY_NAME_SHORT:93 = 夜
+CITY_NAME_SHORT:94 = 添
+CITY_NAME_SHORT:95 = 饭
+CITY_NAME_SHORT:96 = み
+CITY_NAME_SHORT:97 = 高
+CITY_NAME_SHORT:98 = ひ
+CITY_NAME_SHORT:99 = 后
+CITY_NAME_SHORT:100 = し
+CITY_NAME_SHORT:101 = 直
+CITY_NAME_SHORT:102 = 间
+CITY_NAME_SHORT:103 = 折
+CITY_NAME_SHORT:104 = 若
+CITY_NAME_SHORT:105 = 屋
+CITY_NAME_SHORT:106 = 潟
+CITY_NAME_SHORT:107 = 国
+CITY_NAME_SHORT:108 = え
+CITY_NAME_SHORT:109 = 汤
+CITY_NAME_SHORT:110 = 金
+CITY_NAME_SHORT:111 = 月
+CITY_NAME_SHORT:112 = 竹
+CITY_NAME_SHORT:113 = お
+CITY_NAME_SHORT:114 = 森
+CITY_NAME_SHORT:115 = 伊
+CITY_NAME_SHORT:116 = 春
+CITY_NAME_SHORT:117 = 城
+CITY_NAME_SHORT:118 = 小
+CITY_NAME_SHORT:119 = 仓
+CITY_NAME_SHORT:120 = 志
+CITY_NAME_SHORT:121 = 岩
+CITY_NAME_SHORT:122 = 都
+CITY_NAME_SHORT:123 = 杉
+CITY_NAME_SHORT:124 = 村
+CITY_NAME_SHORT:125 = 穂
+CITY_NAME_SHORT:126 = 由
+CITY_NAME_SHORT:127 = 任
+CITY_NAME_SHORT:128 = 别
+CITY_NAME_SHORT:129 = 门
+CITY_NAME_SHORT:130 = 油
+CITY_NAME_SHORT:131 = 田
+CITY_NAME_SHORT:132 = 宫
+CITY_NAME_SHORT:133 = 崎
+CITY_NAME_SHORT:134 = 土
+CITY_NAME_SHORT:135 = 日
+CITY_NAME_SHORT:136 = 延
+CITY_NAME_SHORT:137 = 伯
+CITY_NAME_SHORT:138 = 大
+CITY_NAME_SHORT:139 = 杵
+CITY_NAME_SHORT:140 = USA
+CITY_NAME_SHORT:141 = 津
+CITY_NAME_SHORT:142 = 行
+CITY_NAME_SHORT:143 = E2
+CITY_NAME_SHORT:144 = 细
+CITY_NAME_SHORT:145 = に
+CITY_NAME_SHORT:146 = ト
+CITY_NAME_SHORT:147 = 平
+CITY_NAME_SHORT:148 = く
+CITY_NAME_SHORT:149 = の
+CITY_NAME_SHORT:150 = 下
+CITY_NAME_SHORT:151 = 丰
+CITY_NAME_SHORT:152 = 须
+CITY_NAME_SHORT:153 = 南
+CITY_NAME_SHORT:154 = 菊
+CITY_NAME_SHORT:155 = な
+CITY_NAME_SHORT:156 = が
+
+;-------------------------------------------------
+;都市名を设定する关数
+;-------------------------------------------------
+@SET_CITYNAME_KYUSHU()
+VARSET CITY_NAME, "无名"
+CITY_NAME:1 = 臼ノ浦
+CITY_NAME:2 = 佐々
+CITY_NAME:3 = 吉井
+CITY_NAME:4 = 松浦
+CITY_NAME:5 = 伊万里
+CITY_NAME:6 = 西唐津
+CITY_NAME:7 = 世知原
+CITY_NAME:8 = 岸岳
+CITY_NAME:9 = 山本
+CITY_NAME:10 = 唐津
+CITY_NAME:11 = 佐世保
+CITY_NAME:12 = 早岐
+CITY_NAME:13 = 有田
+CITY_NAME:14 = ハウステンボス
+CITY_NAME:15 = 筑前前原
+CITY_NAME:16 = 新大村
+CITY_NAME:17 = 大村
+CITY_NAME:18 = 嬉野温泉
+CITY_NAME:19 = 武雄温泉
+CITY_NAME:20 = 侄浜
+CITY_NAME:21 = 长与
+CITY_NAME:22 = 长崎
+CITY_NAME:23 = 谏早
+CITY_NAME:24 = 肥前浜
+CITY_NAME:25 = 肥前鹿岛
+CITY_NAME:26 = 江北（旧肥前山口）
+CITY_NAME:27 = 西新
+CITY_NAME:28 = 岛原
+CITY_NAME:29 = 久保田
+CITY_NAME:30 = 加津佐
+CITY_NAME:31 = 佐贺
+CITY_NAME:32 = 天神
+CITY_NAME:33 = 三角
+CITY_NAME:34 = 筑后大川
+CITY_NAME:35 = 博多南
+CITY_NAME:36 = 西户崎
+CITY_NAME:37 = 萨摩万世
+CITY_NAME:38 = 新鸟栖
+CITY_NAME:39 = 枕崎
+CITY_NAME:40 = 加世田
+CITY_NAME:41 = 伊集院
+CITY_NAME:42 = 川内
+CITY_NAME:43 = 阿久根
+CITY_NAME:44 = 出水
+CITY_NAME:45 = 水俣
+CITY_NAME:46 = 新水俣
+CITY_NAME:47 = 八代
+CITY_NAME:48 = 新八代
+CITY_NAME:49 = 宇土
+CITY_NAME:50 = 熊本
+CITY_NAME:51 = 玉名
+CITY_NAME:52 = 荒尾
+CITY_NAME:53 = 大牟田
+CITY_NAME:54 = 瀬高
+CITY_NAME:55 = 筑后船小屋
+CITY_NAME:56 = 羽犬冢
+CITY_NAME:57 = 久留米
+CITY_NAME:58 = 鸟栖
+CITY_NAME:59 = 基山
+CITY_NAME:60 = 原田
+CITY_NAME:61 = 博多
+CITY_NAME:62 = 吉冢
+CITY_NAME:63 = 香椎
+CITY_NAME:64 = 远贺川
+CITY_NAME:65 = 福冈空港
+CITY_NAME:66 = 宇美
+CITY_NAME:67 = 室木
+CITY_NAME:68 = 知览
+CITY_NAME:69 = 宫之城
+CITY_NAME:70 = 萨摩大口
+CITY_NAME:71 = 山野
+CITY_NAME:72 = 肥后大津
+CITY_NAME:73 = 新玉名
+CITY_NAME:74 = 新大牟田
+CITY_NAME:75 = 黑木
+CITY_NAME:76 = うきは
+CITY_NAME:77 = 甘木
+CITY_NAME:78 = 筑前胜田
+CITY_NAME:79 = 山川
+CITY_NAME:80 = 桂川
+CITY_NAME:81 = 筿栗
+CITY_NAME:82 = 长者原
+CITY_NAME:83 = 指宿
+CITY_NAME:84 = 谷山
+CITY_NAME:85 = 鹿儿岛中央
+CITY_NAME:86 = 鹿儿岛
+CITY_NAME:87 = 隼人
+CITY_NAME:88 = 栗野
+CITY_NAME:89 = 吉松
+CITY_NAME:90 = 人吉
+CITY_NAME:91 = 立野
+CITY_NAME:92 = 宫地
+CITY_NAME:93 = 夜明
+CITY_NAME:94 = 添田
+CITY_NAME:95 = 饭冢
+CITY_NAME:96 = 筑前宫田
+CITY_NAME:97 = 高森
+CITY_NAME:98 = 日田
+CITY_NAME:99 = 田川后藤寺
+CITY_NAME:100 = 新饭冢
+CITY_NAME:101 = 直方
+CITY_NAME:102 = 中间
+CITY_NAME:103 = 折尾
+CITY_NAME:104 = 若松
+CITY_NAME:105 = 鹿屋
+CITY_NAME:106 = 海潟温泉
+CITY_NAME:107 = 国分
+CITY_NAME:108 = えびの
+CITY_NAME:109 = 汤前
+CITY_NAME:110 = 金田
+CITY_NAME:111 = 香月
+CITY_NAME:112 = 丰后竹田
+CITY_NAME:113 = 肥后小国
+CITY_NAME:114 = 丰后森
+CITY_NAME:115 = 田川伊田
+CITY_NAME:116 = 香春
+CITY_NAME:117 = 城野
+CITY_NAME:118 = 西小仓
+CITY_NAME:119 = 小仓
+CITY_NAME:120 = 志布志
+CITY_NAME:121 = 岩川
+CITY_NAME:122 = 都城
+CITY_NAME:123 = 杉安
+CITY_NAME:124 = 村所
+CITY_NAME:125 = 高千穂
+CITY_NAME:126 = 由布院
+CITY_NAME:127 = 大任
+CITY_NAME:128 = 别府
+CITY_NAME:129 = 门司港
+CITY_NAME:130 = 油津
+CITY_NAME:131 = 田吉
+CITY_NAME:132 = 南宫崎
+CITY_NAME:133 = 宫崎
+CITY_NAME:134 = 佐土原
+CITY_NAME:135 = 日向市
+CITY_NAME:136 = 延冈
+CITY_NAME:137 = 佐伯
+CITY_NAME:138 = 大分
+CITY_NAME:139 = 杵筑
+CITY_NAME:140 = 宇佐
+CITY_NAME:141 = 中津
+CITY_NAME:142 = 行桥
+CITY_NAME:143 = 宫崎空港
+CITY_NAME:144 = 细岛
+CITY_NAME:145 = 西都城
+CITY_NAME:146 = 日向泊
+CITY_NAME:147 = たびら平户口
+CITY_NAME:148 = 黑崎
+CITY_NAME:149 = 胜野
+CITY_NAME:150 = 下山田
+CITY_NAME:151 = 丰前川崎
+CITY_NAME:152 = 油须原
+CITY_NAME:153 = 南关
+CITY_NAME:154 = 菊池
+CITY_NAME:155 = 中津江
+CITY_NAME:156 = 山鹿
+
+;-------------------------------------------------
+;都市タイプの设定
+;-------------------------------------------------
+@SET_CITY_TYPE_KYUSHU
+FOR LOCAL:0, 157, MAX_CITY
+	CITY_TYPE:(LOCAL:0) = 1
+NEXT
+
+;-------------------------------------------------
+;ルートの设定
+;-------------------------------------------------
+@SET_MAP_ROUTE_KYUSHU
+;ここで使う名前はCITY_NAMEの方であることに注意
+CALL REGISTER_ROUTE_S(  "臼ノ浦",     "佐々")
+CALL REGISTER_ROUTE_S(  "佐々",     "たびら平户口",   "佐世保")
+CALL REGISTER_ROUTE_S(  "吉井",     "松浦",   "たびら平户口",   "世知原")
+CALL REGISTER_ROUTE_S(  "松浦",     "吉井",   "伊万里")
+CALL REGISTER_ROUTE_S(  "伊万里",     "松浦",   "有田",   "山本")
+CALL REGISTER_ROUTE_S(  "西唐津",     "唐津")
+CALL REGISTER_ROUTE_S(  "世知原",     "吉井")
+CALL REGISTER_ROUTE_S(  "岸岳",     "山本")
+CALL REGISTER_ROUTE_S(  "山本",     "岸岳",   "伊万里",   "唐津",   "久保田")
+CALL REGISTER_ROUTE_S(  "唐津",     "山本",   "西唐津",   "筑前前原")
+CALL REGISTER_ROUTE_S(  "佐世保",     "佐々",   "早岐")
+CALL REGISTER_ROUTE_S(  "早岐",     "佐世保",   "ハウステンボス",   "有田")
+CALL REGISTER_ROUTE_S(  "有田",     "早岐",   "伊万里",   "武雄温泉")
+CALL REGISTER_ROUTE_S(  "ハウステンボス",     "早岐",   "新大村")
+CALL REGISTER_ROUTE_S(  "筑前前原",     "唐津",   "侄浜")
+CALL REGISTER_ROUTE_S(  "新大村",     "ハウステンボス",   "大村",   "嬉野温泉",   "谏早")
+CALL REGISTER_ROUTE_S(  "大村",     "新大村",   "谏早")
+CALL REGISTER_ROUTE_S(  "嬉野温泉",     "新大村",   "武雄温泉")
+CALL REGISTER_ROUTE_S(  "武雄温泉",     "嬉野温泉",   "有田",   "江北（旧肥前山口）")
+CALL REGISTER_ROUTE_S(  "侄浜",     "筑前前原",   "西新",   "天神")
+CALL REGISTER_ROUTE_S(  "长与",     "长崎",   "谏早")
+CALL REGISTER_ROUTE_S(  "长崎",     "长与",   "谏早")
+CALL REGISTER_ROUTE_S(  "谏早",     "长与",   "长崎",   "岛原",   "肥前浜",   "新大村")
+CALL REGISTER_ROUTE_S(  "肥前浜",     "肥前鹿岛",   "谏早")
+CALL REGISTER_ROUTE_S(  "肥前鹿岛",     "肥前浜",   "江北（旧肥前山口）")
+CALL REGISTER_ROUTE_S(  "江北（旧肥前山口）",     "肥前鹿岛",   "武雄温泉",   "久保田")
+CALL REGISTER_ROUTE_S(  "西新",     "侄浜",   "博多")
+CALL REGISTER_ROUTE_S(  "岛原",     "加津佐",   "谏早")
+CALL REGISTER_ROUTE_S(  "久保田",     "山本",   "江北（旧肥前山口）",   "佐贺")
+CALL REGISTER_ROUTE_S(  "加津佐",     "岛原")
+CALL REGISTER_ROUTE_S(  "佐贺",     "久保田",   "新鸟栖",   "筑后大川")
+CALL REGISTER_ROUTE_S(  "天神",     "侄浜",   "博多")
+CALL REGISTER_ROUTE_S(  "三角",     "宇土")
+CALL REGISTER_ROUTE_S(  "筑后大川",     "佐贺",   "瀬高")
+CALL REGISTER_ROUTE_S(  "博多南",     "博多")
+CALL REGISTER_ROUTE_S(  "西户崎",     "香椎")
+CALL REGISTER_ROUTE_S(  "萨摩万世",     "加世田")
+CALL REGISTER_ROUTE_S(  "新鸟栖",     "鸟栖",   "佐贺",   "博多",   "久留米")
+CALL REGISTER_ROUTE_S(  "枕崎",     "加世田",   "山川")
+CALL REGISTER_ROUTE_S(  "加世田",     "枕崎",   "伊集院",   "萨摩万世",   "知览")
+CALL REGISTER_ROUTE_S(  "伊集院",     "加世田",   "鹿儿岛中央",   "川内")
+CALL REGISTER_ROUTE_S(  "川内",     "伊集院",   "阿久根",   "宫之城",   "鹿儿岛中央",   "出水")
+CALL REGISTER_ROUTE_S(  "阿久根",     "川内",   "出水")
+CALL REGISTER_ROUTE_S(  "出水",     "阿久根",   "水俣",   "川内",   "新水俣")
+CALL REGISTER_ROUTE_S(  "水俣",     "出水",   "新水俣",   "山野")
+CALL REGISTER_ROUTE_S(  "新水俣",     "水俣",   "八代",   "出水",   "新八代")
+CALL REGISTER_ROUTE_S(  "八代",     "新水俣",   "新八代",   "人吉")
+CALL REGISTER_ROUTE_S(  "新八代",     "八代",   "宇土",   "新水俣",   "熊本")
+CALL REGISTER_ROUTE_S(  "宇土",     "新八代",   "熊本",   "三角")
+CALL REGISTER_ROUTE_S(  "熊本",     "宇土",   "玉名",   "肥后大津",   "新八代",   "新玉名")
+CALL REGISTER_ROUTE_S(  "玉名",     "熊本",   "荒尾")
+CALL REGISTER_ROUTE_S(  "荒尾",     "玉名",   "大牟田")
+CALL REGISTER_ROUTE_S(  "大牟田",     "荒尾",   "瀬高")
+CALL REGISTER_ROUTE_S(  "瀬高",     "大牟田",   "筑后船小屋",   "筑后大川",   "南关")
+CALL REGISTER_ROUTE_S(  "筑后船小屋",     "瀬高",   "羽犬冢",   "新大牟田",   "久留米")
+CALL REGISTER_ROUTE_S(  "羽犬冢",     "筑后船小屋",   "久留米",   "黑木")
+CALL REGISTER_ROUTE_S(  "久留米",     "羽犬冢",   "鸟栖",   "うきは",   "筑后船小屋",   "新鸟栖")
+CALL REGISTER_ROUTE_S(  "鸟栖",     "久留米",   "基山",   "新鸟栖")
+CALL REGISTER_ROUTE_S(  "基山",     "鸟栖",   "原田",   "甘木")
+CALL REGISTER_ROUTE_S(  "原田",     "基山",   "博多",   "桂川")
+CALL REGISTER_ROUTE_S(  "博多",     "原田",   "吉冢",   "天神",   "西新",   "福冈空港",   "博多南",   "新鸟栖",   "小仓")
+CALL REGISTER_ROUTE_S(  "吉冢",     "博多",   "香椎",   "长者原",   "宇美")
+CALL REGISTER_ROUTE_S(  "香椎",     "吉冢",   "远贺川",   "西户崎",   "长者原")
+CALL REGISTER_ROUTE_S(  "远贺川",     "香椎",   "折尾",   "室木")
+CALL REGISTER_ROUTE_S(  "福冈空港",     "博多",   "宫崎空港")
+CALL REGISTER_ROUTE_S(  "宇美",     "吉冢",   "长者原",   "筑前胜田")
+CALL REGISTER_ROUTE_S(  "室木",     "远贺川")
+CALL REGISTER_ROUTE_S(  "知览",     "加世田")
+CALL REGISTER_ROUTE_S(  "宫之城",     "川内",   "萨摩大口")
+CALL REGISTER_ROUTE_S(  "萨摩大口",     "宫之城",   "山野",   "栗野")
+CALL REGISTER_ROUTE_S(  "山野",     "萨摩大口",   "水俣")
+CALL REGISTER_ROUTE_S(  "肥后大津",     "熊本",   "立野",   "菊池")
+CALL REGISTER_ROUTE_S(  "新玉名",     "熊本",   "新大牟田")
+CALL REGISTER_ROUTE_S(  "新大牟田",     "新玉名",   "筑后船小屋")
+CALL REGISTER_ROUTE_S(  "黑木",     "羽犬冢")
+CALL REGISTER_ROUTE_S(  "うきは",     "久留米",   "夜明")
+CALL REGISTER_ROUTE_S(  "甘木",     "基山")
+CALL REGISTER_ROUTE_S(  "筑前胜田",     "宇美")
+CALL REGISTER_ROUTE_S(  "山川",     "枕崎",   "指宿")
+CALL REGISTER_ROUTE_S(  "桂川",     "原田",   "筿栗",   "饭冢")
+CALL REGISTER_ROUTE_S(  "筿栗",     "桂川",   "长者原")
+CALL REGISTER_ROUTE_S(  "长者原",     "筿栗",   "吉冢",   "宇美",   "香椎")
+CALL REGISTER_ROUTE_S(  "指宿",     "山川",   "谷山")
+CALL REGISTER_ROUTE_S(  "谷山",     "指宿",   "鹿儿岛中央")
+CALL REGISTER_ROUTE_S(  "鹿儿岛中央",     "谷山",   "鹿儿岛",   "伊集院",   "川内")
+CALL REGISTER_ROUTE_S(  "鹿儿岛",     "鹿儿岛中央",   "隼人")
+CALL REGISTER_ROUTE_S(  "隼人",     "鹿儿岛",   "国分",   "栗野")
+CALL REGISTER_ROUTE_S(  "栗野",     "隼人",   "吉松",   "萨摩大口")
+CALL REGISTER_ROUTE_S(  "吉松",     "栗野",   "人吉",   "えびの")
+CALL REGISTER_ROUTE_S(  "人吉",     "吉松",   "八代",   "汤前")
+CALL REGISTER_ROUTE_S(  "立野",     "肥后大津",   "宫地",   "高森")
+CALL REGISTER_ROUTE_S(  "宫地",     "立野",   "丰后竹田")
+CALL REGISTER_ROUTE_S(  "夜明",     "うきは",   "日田",   "添田")
+CALL REGISTER_ROUTE_S(  "添田",     "夜明",   "下山田",   "丰前川崎",   "大任")
+CALL REGISTER_ROUTE_S(  "饭冢",     "下山田",   "桂川",   "新饭冢")
+CALL REGISTER_ROUTE_S(  "筑前宫田",     "胜野")
+CALL REGISTER_ROUTE_S(  "高森",     "立野",   "日向泊")
+CALL REGISTER_ROUTE_S(  "日田",     "夜明",   "丰后森")
+CALL REGISTER_ROUTE_S(  "田川后藤寺",     "丰前川崎",   "新饭冢",   "金田",   "田川伊田")
+CALL REGISTER_ROUTE_S(  "新饭冢",     "田川后藤寺",   "胜野",   "饭冢")
+CALL REGISTER_ROUTE_S(  "直方",     "胜野",   "中间",   "金田")
+CALL REGISTER_ROUTE_S(  "中间",     "直方",   "折尾",   "香月")
+CALL REGISTER_ROUTE_S(  "折尾",     "中间",   "若松",   "远贺川",   "黑崎")
+CALL REGISTER_ROUTE_S(  "若松",     "折尾")
+CALL REGISTER_ROUTE_S(  "鹿屋",     "海潟温泉",   "志布志")
+CALL REGISTER_ROUTE_S(  "海潟温泉",     "国分",   "鹿屋")
+CALL REGISTER_ROUTE_S(  "国分",     "隼人",   "西都城",   "海潟温泉")
+CALL REGISTER_ROUTE_S(  "えびの",     "吉松",   "都城")
+CALL REGISTER_ROUTE_S(  "汤前",     "人吉",   "村所")
+CALL REGISTER_ROUTE_S(  "金田",     "直方",   "田川伊田",   "田川后藤寺")
+CALL REGISTER_ROUTE_S(  "香月",     "中间")
+CALL REGISTER_ROUTE_S(  "丰后竹田",     "宫地",   "大分")
+CALL REGISTER_ROUTE_S(  "肥后小国",     "丰后森",     "中津江")
+CALL REGISTER_ROUTE_S(  "丰后森",     "肥后小国",   "日田",   "由布院")
+CALL REGISTER_ROUTE_S(  "田川伊田",     "金田",   "油须原",   "田川后藤寺",   "香春")
+CALL REGISTER_ROUTE_S(  "香春",     "田川伊田",   "城野",   "大任")
+CALL REGISTER_ROUTE_S(  "城野",     "香春",   "西小仓",   "行桥")
+CALL REGISTER_ROUTE_S(  "西小仓",     "城野",   "黑崎",   "小仓")
+CALL REGISTER_ROUTE_S(  "小仓",     "西小仓",   "门司港",   "博多")
+CALL REGISTER_ROUTE_S(  "志布志",     "鹿屋",   "岩川",   "油津")
+CALL REGISTER_ROUTE_S(  "岩川",     "志布志",   "西都城")
+CALL REGISTER_ROUTE_S(  "都城",     "西都城",   "南宫崎",   "えびの")
+CALL REGISTER_ROUTE_S(  "杉安",     "佐土原",   "村所")
+CALL REGISTER_ROUTE_S(  "村所",     "杉安",   "汤前")
+CALL REGISTER_ROUTE_S(  "高千穂",     "日向泊",   "延冈")
+CALL REGISTER_ROUTE_S(  "由布院",     "大分",   "丰后森")
+CALL REGISTER_ROUTE_S(  "大任",     "添田",   "香春")
+CALL REGISTER_ROUTE_S(  "别府",     "大分",   "杵筑")
+CALL REGISTER_ROUTE_S(  "门司港",     "小仓")
+CALL REGISTER_ROUTE_S(  "油津",     "志布志",   "田吉")
+CALL REGISTER_ROUTE_S(  "田吉",     "油津",   "南宫崎",   "宫崎空港")
+CALL REGISTER_ROUTE_S(  "南宫崎",     "都城",   "田吉",   "宫崎")
+CALL REGISTER_ROUTE_S(  "宫崎",     "南宫崎",   "佐土原")
+CALL REGISTER_ROUTE_S(  "佐土原",     "宫崎",   "日向市",   "杉安")
+CALL REGISTER_ROUTE_S(  "日向市",     "佐土原",   "延冈",   "细岛")
+CALL REGISTER_ROUTE_S(  "延冈",     "日向市",   "佐伯",   "高千穂")
+CALL REGISTER_ROUTE_S(  "佐伯",     "延冈",   "大分")
+CALL REGISTER_ROUTE_S(  "大分",     "佐伯",   "别府",   "丰后竹田",   "由布院")
+CALL REGISTER_ROUTE_S(  "杵筑",     "别府",   "宇佐")
+CALL REGISTER_ROUTE_S(  "宇佐",     "杵筑",   "中津")
+CALL REGISTER_ROUTE_S(  "中津",     "宇佐",   "行桥")
+CALL REGISTER_ROUTE_S(  "行桥",     "中津",   "城野",   "油须原")
+CALL REGISTER_ROUTE_S(  "宫崎空港",     "田吉",   "福冈空港")
+CALL REGISTER_ROUTE_S(  "细岛",     "日向市")
+CALL REGISTER_ROUTE_S(  "西都城",     "国分",   "都城",   "岩川")
+CALL REGISTER_ROUTE_S(  "日向泊",     "高千穂",   "高森")
+CALL REGISTER_ROUTE_S(  "たびら平户口",     "吉井",   "佐々")
+CALL REGISTER_ROUTE_S(  "黑崎",     "折尾",   "西小仓")
+CALL REGISTER_ROUTE_S(  "胜野",     "新饭冢",   "直方",   "筑前宫田")
+CALL REGISTER_ROUTE_S(  "下山田",     "丰前川崎",   "饭冢")
+CALL REGISTER_ROUTE_S(  "丰前川崎",     "添田",   "下山田",   "田川后藤寺")
+CALL REGISTER_ROUTE_S(  "油须原",     "行桥",   "田川伊田")
+CALL REGISTER_ROUTE_S(  "南关",     "山鹿",   "瀬高")
+CALL REGISTER_ROUTE_S(  "菊池",     "山鹿",   "中津江",   "肥后大津")
+CALL REGISTER_ROUTE_S(  "中津江",     "菊池",   "肥后小国")
+CALL REGISTER_ROUTE_S(  "山鹿",     "菊池",   "南关")
+
+@MAP_INIT_KYUSHU
+
+CALL CITY_ECONOMY_S(  "臼ノ浦", 6000)
+CALL CITY_ECONOMY_S(  "佐々", 13900)
+CALL CITY_ECONOMY_S(  "吉井", 6100)
+CALL CITY_ECONOMY_S(  "松浦", 20500)
+CALL CITY_ECONOMY_S(  "伊万里", 51500)
+CALL CITY_ECONOMY_S(  "西唐津", 57350)
+CALL CITY_ECONOMY_S(  "世知原", 4200)
+CALL CITY_ECONOMY_S(  "岸岳", 4600)
+CALL CITY_ECONOMY_S(  "山本", 2500)
+CALL CITY_ECONOMY_S(  "唐津", 57350)
+CALL CITY_ECONOMY_S(  "佐世保", 203300)
+CALL CITY_ECONOMY_S(  "早岐", 34200)
+CALL CITY_ECONOMY_S(  "有田", 18600)
+CALL CITY_ECONOMY_S(  "ハウステンボス", 212000)
+CALL CITY_ECONOMY_S(  "筑前前原", 99800)
+CALL CITY_ECONOMY_S(  "新大村", 48200)
+CALL CITY_ECONOMY_S(  "大村", 48200)
+CALL CITY_ECONOMY_S(  "嬉野温泉", 18900)
+CALL CITY_ECONOMY_S(  "武雄温泉", 47000)
+CALL CITY_ECONOMY_S(  "侄浜", 106300)
+CALL CITY_ECONOMY_S(  "长与", 40000)
+CALL CITY_ECONOMY_S(  "长崎", 399500)
+CALL CITY_ECONOMY_S(  "谏早", 132000)
+CALL CITY_ECONOMY_S(  "肥前浜", 13600)
+CALL CITY_ECONOMY_S(  "肥前鹿岛", 13600)
+CALL CITY_ECONOMY_S(  "江北（旧肥前山口）", 9500)
+CALL CITY_ECONOMY_S(  "西新", 106300)
+CALL CITY_ECONOMY_S(  "岛原", 42100)
+CALL CITY_ECONOMY_S(  "久保田", 8200)
+CALL CITY_ECONOMY_S(  "加津佐", 40600)
+CALL CITY_ECONOMY_S(  "佐贺", 231300)
+CALL CITY_ECONOMY_S(  "天神", 210000)
+CALL CITY_ECONOMY_S(  "三角", 56200)
+CALL CITY_ECONOMY_S(  "筑后大川", 32000)
+CALL CITY_ECONOMY_S(  "博多南", 110600)
+CALL CITY_ECONOMY_S(  "西户崎", 4700)
+CALL CITY_ECONOMY_S(  "萨摩万世", 11900)
+CALL CITY_ECONOMY_S(  "新鸟栖", 37350)
+CALL CITY_ECONOMY_S(  "枕崎", 19200)
+CALL CITY_ECONOMY_S(  "加世田", 20000)
+CALL CITY_ECONOMY_S(  "伊集院", 46600)
+CALL CITY_ECONOMY_S(  "川内", 91200)
+CALL CITY_ECONOMY_S(  "阿久根", 18400)
+CALL CITY_ECONOMY_S(  "出水", 51200)
+CALL CITY_ECONOMY_S(  "水俣", 11300)
+CALL CITY_ECONOMY_S(  "新水俣", 11300)
+CALL CITY_ECONOMY_S(  "八代", 60300)
+CALL CITY_ECONOMY_S(  "新八代", 60300)
+CALL CITY_ECONOMY_S(  "宇土", 35800)
+CALL CITY_ECONOMY_S(  "熊本", 737900)
+CALL CITY_ECONOMY_S(  "玉名", 31500)
+CALL CITY_ECONOMY_S(  "荒尾", 49600)
+CALL CITY_ECONOMY_S(  "大牟田", 54100)
+CALL CITY_ECONOMY_S(  "瀬高", 34800)
+CALL CITY_ECONOMY_S(  "筑后船小屋", 24400)
+CALL CITY_ECONOMY_S(  "羽犬冢", 24400)
+CALL CITY_ECONOMY_S(  "久留米", 301300)
+CALL CITY_ECONOMY_S(  "鸟栖", 37350)
+CALL CITY_ECONOMY_S(  "基山", 17400)
+CALL CITY_ECONOMY_S(  "原田", 104900)
+CALL CITY_ECONOMY_S(  "博多", 751100)
+CALL CITY_ECONOMY_S(  "吉冢", 127400)
+CALL CITY_ECONOMY_S(  "香椎", 324000)
+CALL CITY_ECONOMY_S(  "远贺川", 18700)
+CALL CITY_ECONOMY_S(  "福冈空港", 1000000)
+CALL CITY_ECONOMY_S(  "宇美", 18800)
+CALL CITY_ECONOMY_S(  "室木", 14700)
+CALL CITY_ECONOMY_S(  "知览", 31700)
+CALL CITY_ECONOMY_S(  "宫之城", 19300)
+CALL CITY_ECONOMY_S(  "萨摩大口", 12800)
+CALL CITY_ECONOMY_S(  "山野", 10600)
+CALL CITY_ECONOMY_S(  "肥后大津", 35800)
+CALL CITY_ECONOMY_S(  "新玉名", 31500)
+CALL CITY_ECONOMY_S(  "新大牟田", 54100)
+CALL CITY_ECONOMY_S(  "黑木", 59500)
+CALL CITY_ECONOMY_S(  "うきは", 27300)
+CALL CITY_ECONOMY_S(  "甘木", 49100)
+CALL CITY_ECONOMY_S(  "筑前胜田", 18800)
+CALL CITY_ECONOMY_S(  "山川", 10600)
+CALL CITY_ECONOMY_S(  "桂川", 12700)
+CALL CITY_ECONOMY_S(  "筿栗", 30800)
+CALL CITY_ECONOMY_S(  "长者原", 48800)
+CALL CITY_ECONOMY_S(  "指宿", 27000)
+CALL CITY_ECONOMY_S(  "谷山", 171000)
+CALL CITY_ECONOMY_S(  "鹿儿岛中央", 314300)
+CALL CITY_ECONOMY_S(  "鹿儿岛", 104700)
+CALL CITY_ECONOMY_S(  "隼人", 37100)
+CALL CITY_ECONOMY_S(  "栗野", 4400)
+CALL CITY_ECONOMY_S(  "吉松", 4400)
+CALL CITY_ECONOMY_S(  "人吉", 33000)
+CALL CITY_ECONOMY_S(  "立野", 9700)
+CALL CITY_ECONOMY_S(  "宫地", 24300)
+CALL CITY_ECONOMY_S(  "夜明", 2300)
+CALL CITY_ECONOMY_S(  "添田", 8300)
+CALL CITY_ECONOMY_S(  "饭冢", 62400)
+CALL CITY_ECONOMY_S(  "筑前宫田", 25700)
+CALL CITY_ECONOMY_S(  "高森", 5600)
+CALL CITY_ECONOMY_S(  "日田", 58700)
+CALL CITY_ECONOMY_S(  "田川后藤寺", 22600)
+CALL CITY_ECONOMY_S(  "新饭冢", 62400)
+CALL CITY_ECONOMY_S(  "直方", 55600)
+CALL CITY_ECONOMY_S(  "中间", 39300)
+CALL CITY_ECONOMY_S(  "折尾", 142800)
+CALL CITY_ECONOMY_S(  "若松", 79100)
+CALL CITY_ECONOMY_S(  "鹿屋", 99800)
+CALL CITY_ECONOMY_S(  "海潟温泉", 13100)
+CALL CITY_ECONOMY_S(  "国分", 85900)
+CALL CITY_ECONOMY_S(  "えびの", 17000)
+CALL CITY_ECONOMY_S(  "汤前", 3500)
+CALL CITY_ECONOMY_S(  "金田", 20600)
+CALL CITY_ECONOMY_S(  "香月", 24700)
+CALL CITY_ECONOMY_S(  "丰后竹田", 19500)
+CALL CITY_ECONOMY_S(  "肥后小国", 6400)
+CALL CITY_ECONOMY_S(  "丰后森", 13800)
+CALL CITY_ECONOMY_S(  "田川伊田", 22600)
+CALL CITY_ECONOMY_S(  "香春", 9900)
+CALL CITY_ECONOMY_S(  "城野", 103400)
+CALL CITY_ECONOMY_S(  "西小仓", 90700)
+CALL CITY_ECONOMY_S(  "小仓", 342000)
+CALL CITY_ECONOMY_S(  "志布志", 28500)
+CALL CITY_ECONOMY_S(  "岩川", 32000)
+CALL CITY_ECONOMY_S(  "都城", 79500)
+CALL CITY_ECONOMY_S(  "杉安", 27900)
+CALL CITY_ECONOMY_S(  "村所", 1000)
+CALL CITY_ECONOMY_S(  "高千穂", 11200)
+CALL CITY_ECONOMY_S(  "由布院", 32500)
+CALL CITY_ECONOMY_S(  "大任", 4900)
+CALL CITY_ECONOMY_S(  "别府", 113800)
+CALL CITY_ECONOMY_S(  "门司港", 91300)
+CALL CITY_ECONOMY_S(  "油津", 49100)
+CALL CITY_ECONOMY_S(  "田吉", 5000)
+CALL CITY_ECONOMY_S(  "南宫崎", 23800)
+CALL CITY_ECONOMY_S(  "宫崎", 338000)
+CALL CITY_ECONOMY_S(  "佐土原", 33000)
+CALL CITY_ECONOMY_S(  "日向市", 53400)
+CALL CITY_ECONOMY_S(  "延冈", 115400)
+CALL CITY_ECONOMY_S(  "佐伯", 64600)
+CALL CITY_ECONOMY_S(  "大分", 474600)
+CALL CITY_ECONOMY_S(  "杵筑", 27000)
+CALL CITY_ECONOMY_S(  "宇佐", 51400)
+CALL CITY_ECONOMY_S(  "中津", 82100)
+CALL CITY_ECONOMY_S(  "行桥", 70900)
+CALL CITY_ECONOMY_S(  "宫崎空港", 267500)
+CALL CITY_ECONOMY_S(  "细岛", 5000)
+CALL CITY_ECONOMY_S(  "西都城", 79500)
+CALL CITY_ECONOMY_S(  "日向泊", 12800)
+CALL CITY_ECONOMY_S(  "たびら平户口", 28400)
+CALL CITY_ECONOMY_S(  "黑崎", 142800)
+CALL CITY_ECONOMY_S(  "胜野", 6900)
+CALL CITY_ECONOMY_S(  "下山田", 11000)
+CALL CITY_ECONOMY_S(  "丰前川崎", 14600)
+CALL CITY_ECONOMY_S(  "油须原", 2700)
+CALL CITY_ECONOMY_S(  "南关", 8500)
+CALL CITY_ECONOMY_S(  "菊池", 45500)
+CALL CITY_ECONOMY_S(  "中津江", 900)
+CALL CITY_ECONOMY_S(  "山鹿", 47700)
+
+
+;经济规模の上限值の设定
+FOR LOCAL:0, 1, MAX_CITY
+	CITY_ECONOMY_LIMIT:(LOCAL:0) = MIN(CITY_ECONOMY:(LOCAL:0) * 2, 5000000)
+NEXT
+
+;防卫效率　基本值100 新干线・空港-50 1级线+0 2级线+50 3级线+100 4级线+200
+;非电化+50 山越え+300 廃线+300 未成线+500
+
+;----------新干线・空港----------
+
+;西九州新干线
+CALL CITY_GUARD_S(  "新大村", 50)
+CALL CITY_GUARD_S(  "嬉野温泉", 50)
+CALL CITY_GUARD_S(  "武雄温泉", 50)
+CALL CITY_GUARD_S(  "长崎", 50)
+CALL CITY_GUARD_S(  "谏早", 50)
+
+;九州新干线
+CALL CITY_GUARD_S(  "新鸟栖", 50)
+CALL CITY_GUARD_S(  "川内", 50)
+CALL CITY_GUARD_S(  "出水", 50)
+CALL CITY_GUARD_S(  "新水俣", 50)
+CALL CITY_GUARD_S(  "新八代", 50)
+CALL CITY_GUARD_S(  "熊本", 50)
+CALL CITY_GUARD_S(  "筑后船小屋", 50)
+CALL CITY_GUARD_S(  "久留米", 50)
+CALL CITY_GUARD_S(  "博多", 50)
+CALL CITY_GUARD_S(  "新玉名", 50)
+CALL CITY_GUARD_S(  "新大牟田", 50)
+CALL CITY_GUARD_S(  "鹿儿岛中央", 50)
+
+;山阳新干线
+CALL CITY_GUARD_S(  "小仓", 50)
+
+;博多南线
+CALL CITY_GUARD_S(  "博多南", 50)
+
+;空港
+CALL CITY_GUARD_S(  "福冈空港", 50)
+CALL CITY_GUARD_S(  "宫崎空港", 50)
+
+;----------1级线相当----------
+
+;鹿儿岛本线（小仓-博多）
+CALL CITY_GUARD_S(  "吉冢", 100)
+CALL CITY_GUARD_S(  "香椎", 100)
+CALL CITY_GUARD_S(  "远贺川", 100)
+CALL CITY_GUARD_S(  "折尾", 100)
+CALL CITY_GUARD_S(  "西小仓", 100)
+CALL CITY_GUARD_S(  "黑崎", 100)
+
+;福冈市地下铁空港线
+CALL CITY_GUARD_S(  "侄浜", 100)
+CALL CITY_GUARD_S(  "天神", 100)
+
+;----------2级线相当----------
+
+;鹿儿岛本线（门司港-小仓）
+CALL CITY_GUARD_S(  "门司港", 150)
+
+;鹿儿岛本线（博多-八代）
+CALL CITY_GUARD_S(  "八代", 150)
+CALL CITY_GUARD_S(  "宇土", 150)
+CALL CITY_GUARD_S(  "玉名", 150)
+CALL CITY_GUARD_S(  "荒尾", 150)
+CALL CITY_GUARD_S(  "大牟田", 150)
+CALL CITY_GUARD_S(  "瀬高", 150)
+CALL CITY_GUARD_S(  "羽犬冢", 150)
+CALL CITY_GUARD_S(  "鸟栖", 150)
+CALL CITY_GUARD_S(  "基山", 150)
+CALL CITY_GUARD_S(  "原田", 150)
+
+;长崎本线（鸟栖-长崎）
+CALL CITY_GUARD_S(  "肥前浜", 150)
+CALL CITY_GUARD_S(  "肥前鹿岛", 150)
+CALL CITY_GUARD_S(  "江北（旧肥前山口）", 150)
+CALL CITY_GUARD_S(  "久保田", 150)
+CALL CITY_GUARD_S(  "佐贺", 150)
+
+;筑丰本线（若松-饭冢）
+CALL CITY_GUARD_S(  "饭冢", 150)
+CALL CITY_GUARD_S(  "新饭冢", 150)
+CALL CITY_GUARD_S(  "直方", 150)
+CALL CITY_GUARD_S(  "中间", 150)
+CALL CITY_GUARD_S(  "若松", 200)
+CALL CITY_GUARD_S(  "胜野", 150)
+
+;日丰本线（小仓-大分）
+CALL CITY_GUARD_S(  "城野", 150)
+CALL CITY_GUARD_S(  "别府", 150)
+CALL CITY_GUARD_S(  "大分", 150)
+CALL CITY_GUARD_S(  "杵筑", 150)
+CALL CITY_GUARD_S(  "宇佐", 150)
+CALL CITY_GUARD_S(  "中津", 150)
+CALL CITY_GUARD_S(  "行桥", 150)
+
+
+;筑肥线（侄浜-西唐津）
+CALL CITY_GUARD_S(  "西唐津", 150)
+CALL CITY_GUARD_S(  "唐津", 150)
+CALL CITY_GUARD_S(  "筑前前原", 150)
+
+;----------3级线相当----------
+
+;鹿儿岛本线（八代-鹿儿岛）
+CALL CITY_GUARD_S(  "伊集院", 200)
+CALL CITY_GUARD_S(  "阿久根", 200)
+CALL CITY_GUARD_S(  "水俣", 200)
+CALL CITY_GUARD_S(  "鹿儿岛", 200)
+
+;长崎本线长与支线
+CALL CITY_GUARD_S(  "长与", 250)
+
+;佐世保线（江北-佐世保）
+CALL CITY_GUARD_S(  "佐世保", 200)
+CALL CITY_GUARD_S(  "早岐", 200)
+CALL CITY_GUARD_S(  "有田", 200)
+
+;大村线（早岐-谏早）
+CALL CITY_GUARD_S(  "ハウステンボス", 200)
+CALL CITY_GUARD_S(  "大村", 250)
+
+
+;日丰本线（大分-鹿儿岛）
+CALL CITY_GUARD_S(  "隼人", 200)
+CALL CITY_GUARD_S(  "国分", 200)
+CALL CITY_GUARD_S(  "西都城", 200)
+CALL CITY_GUARD_S(  "都城", 200)
+CALL CITY_GUARD_S(  "南宫崎", 200)
+CALL CITY_GUARD_S(  "宫崎", 200)
+CALL CITY_GUARD_S(  "佐土原", 200)
+CALL CITY_GUARD_S(  "日向市", 200)
+CALL CITY_GUARD_S(  "延冈", 200)
+CALL CITY_GUARD_S(  "佐伯", 500)
+
+
+;日田彦山线（城野-添田）
+CALL CITY_GUARD_S(  "添田", 250)
+CALL CITY_GUARD_S(  "田川后藤寺", 250)
+CALL CITY_GUARD_S(  "田川伊田", 250)
+CALL CITY_GUARD_S(  "香春", 250)
+CALL CITY_GUARD_S(  "丰前川崎", 250)
+
+
+;田川线（行桥-田川伊田）
+CALL CITY_GUARD_S(  "油须原", 250)
+
+;筑丰本线（饭冢-原田）
+CALL CITY_GUARD_S(  "桂川", 200)
+
+
+;伊田线（直方-田川伊田）
+CALL CITY_GUARD_S(  "金田", 250)
+
+
+;糸田线（金田-田川后藤寺）
+
+;后藤寺线（新饭冢-田川后藤寺）
+
+;筿栗线
+CALL CITY_GUARD_S(  "筿栗", 200)
+CALL CITY_GUARD_S(  "长者原", 200)
+
+
+;----------4级线相当----------
+
+;松浦铁道西九州线
+CALL CITY_GUARD_S(  "佐々", 350)
+CALL CITY_GUARD_S(  "吉井", 350)
+CALL CITY_GUARD_S(  "松浦", 350)
+CALL CITY_GUARD_S(  "伊万里", 350)
+CALL CITY_GUARD_S(  "たびら平户口", 350)
+
+
+;筑肥线（山本-伊万里）
+CALL CITY_GUARD_S(  "山本", 350)
+
+
+;唐津线
+
+;岛原铁道线（谏早-岛原港）
+CALL CITY_GUARD_S(  "岛原", 350)
+
+
+;指宿枕崎线
+CALL CITY_GUARD_S(  "枕崎", 350)
+CALL CITY_GUARD_S(  "山川", 350)
+CALL CITY_GUARD_S(  "指宿", 350)
+CALL CITY_GUARD_S(  "谷山", 350)
+
+
+;肥萨线
+CALL CITY_GUARD_S(  "栗野", 350)
+CALL CITY_GUARD_S(  "吉松", 650)
+CALL CITY_GUARD_S(  "人吉", 350)
+
+
+;吉都线
+CALL CITY_GUARD_S(  "えびの", 350)
+
+
+;日南线
+CALL CITY_GUARD_S(  "志布志", 350)
+CALL CITY_GUARD_S(  "油津", 350)
+CALL CITY_GUARD_S(  "田吉", 300)
+
+
+;くま川铁道汤前线
+CALL CITY_GUARD_S(  "汤前", 350)
+
+
+;三角线
+CALL CITY_GUARD_S(  "三角", 350)
+
+
+;丰肥本线
+CALL CITY_GUARD_S(  "肥后大津", 300)
+CALL CITY_GUARD_S(  "立野", 350)
+CALL CITY_GUARD_S(  "宫地", 650)
+CALL CITY_GUARD_S(  "丰后竹田", 350)
+
+
+;南阿苏铁道高森线
+CALL CITY_GUARD_S(  "高森", 350)
+
+
+;久大本线
+CALL CITY_GUARD_S(  "うきは", 350)
+CALL CITY_GUARD_S(  "夜明", 600)
+CALL CITY_GUARD_S(  "日田", 350)
+CALL CITY_GUARD_S(  "丰后森", 350)
+CALL CITY_GUARD_S(  "由布院", 350)
+
+
+;香椎线
+CALL CITY_GUARD_S(  "西户崎", 350)
+CALL CITY_GUARD_S(  "宇美", 350)
+
+
+;甘木铁道甘木线
+CALL CITY_GUARD_S(  "甘木", 350)
+
+
+;----------廃线----------
+
+;臼ノ浦线
+CALL CITY_GUARD_S(  "臼ノ浦", 450)
+
+
+;世知原线
+CALL CITY_GUARD_S(  "世知原", 450)
+
+
+;唐津线岸岳支线
+CALL CITY_GUARD_S(  "岸岳", 450)
+
+
+;筑肥线（博多-侄浜）
+CALL CITY_GUARD_S(  "西新", 450)
+
+
+;岛原铁道线（岛原港-加津佐）
+CALL CITY_GUARD_S(  "加津佐", 450)
+
+
+;佐贺线
+CALL CITY_GUARD_S(  "筑后大川", 450)
+
+
+;南萨铁道枕崎线
+CALL CITY_GUARD_S(  "加世田", 450)
+
+
+;南萨铁道万世线
+CALL CITY_GUARD_S(  "萨摩万世", 450)
+
+
+;南萨铁道知览线
+CALL CITY_GUARD_S(  "知览", 450)
+
+
+;山野线
+CALL CITY_GUARD_S(  "萨摩大口", 450)
+CALL CITY_GUARD_S(  "山野", 600)
+
+
+;宫之城线
+CALL CITY_GUARD_S(  "宫之城", 450)
+
+
+;大隅线
+CALL CITY_GUARD_S(  "鹿屋", 450)
+CALL CITY_GUARD_S(  "海潟温泉", 450)
+
+
+;志布志线
+CALL CITY_GUARD_S(  "岩川", 450)
+
+
+;妻线
+CALL CITY_GUARD_S(  "杉安", 450)
+
+
+;细岛线
+CALL CITY_GUARD_S(  "细岛", 450)
+
+
+;高千穂铁道高千穂线
+CALL CITY_GUARD_S(  "高千穂", 450)
+
+
+;矢部线
+CALL CITY_GUARD_S(  "黑木", 450)
+
+
+;宫原线
+CALL CITY_GUARD_S(  "肥后小国", 450)
+
+
+;胜田线
+CALL CITY_GUARD_S(  "筑前胜田", 450)
+
+
+;室木线
+CALL CITY_GUARD_S(  "室木", 450)
+
+
+;宫田线
+CALL CITY_GUARD_S(  "筑前宫田", 450)
+
+
+;香月线
+CALL CITY_GUARD_S(  "香月", 450)
+
+
+;添田线
+CALL CITY_GUARD_S(  "大任", 450)
+
+
+;上山田线
+CALL CITY_GUARD_S(  "下山田", 450)
+
+
+;九州肥筑铁道线
+CALL CITY_GUARD_S(  "南关", 450)
+
+
+;----------未成线----------
+
+
+;高千穂线（高森-高千穂）
+CALL CITY_GUARD_S(  "日向泊", 950)
+
+
+;日肥线（汤前-杉安）
+CALL CITY_GUARD_S(  "村所", 950)
+
+
+;隈府线（仮称）（佐贺-丰后森）
+CALL CITY_GUARD_S(  "山鹿", 700)
+CALL CITY_GUARD_S(  "菊池", 600)
+CALL CITY_GUARD_S(  "中津江", 1500)
+
+
+;エラー发见机
+FOR LOCAL, 1, GET_CITY_NUM() + 1
+	SIF CITY_ECONOMY:LOCAL == 0
+		THROW %GET_CITYNAME(LOCAL)%
+NEXT
+FOR LOCAL, 1, GET_CITY_NUM() + 1
+	SIF CITY_GUARD:LOCAL == 0
+		THROW %GET_CITYNAME(LOCAL)%
+NEXT
+

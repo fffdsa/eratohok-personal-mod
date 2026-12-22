@@ -1,0 +1,77 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_PART_TIME_JOB_IN_TAVERN_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_PART_TIME_JOB_IN_TAVERN_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_PART_TIME_JOB_IN_TAVERN(对象)
+#DIM 对象
+
+PRINTFORMW 探索时、遇到了感到困扰的人
+PRINTFORMW 据说是店里面的人手不足了
+PRINTFORML 然后他对%ANAME(对象)%问道、要不要来打工
+PRINTFORML
+CALL ASK_MULTI("接受", "拒绝")
+
+IF RESULT == 1
+	PRINTFORML 没有那种时间
+	PRINTFORML 决定拒绝
+	RETURN 1
+ENDIF
+
+PRINTFORML 正好有些时间
+PRINTFORMW 接受之后、被带到了有些成人氛围的地下酒场
+PRINTFORML 听店长说明了工作内容后、拿到了制服
+
+IF IS_MALE(对象)
+	PRINTFORMW 是很成熟的西装
+	PRINTFORMW %ANAME(对象)%立刻就开始工作了
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORMW ・
+	PRINTFORMW 顺利地完成了工作
+	CALL ICPRINT("获得了打工费<3000>金", "L", カラー_注意)
+	;MONEY += 3000
+	CALL ADD_MONEY((3000))
+	RETURN 1
+ENDIF
+
+PRINTFORMW 发下来的居然是兔女郎服
+PRINTFORMW 虽然是预料之外的衣服、但是答应了也没办法
+PRINTFORMW 忍耐著羞耻去工作了
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+
+SELECTCASE RAND:2
+	CASE 0
+		PRINTFORML 工作的时候、被喝醉的客人要求跳舞
+		PRINTFORML 虽然想要拒绝、但是在客人的热烈呼喊下不得不从了
+		PRINTFORML 在准备好的舞台上配合着音乐生硬的摇晃着身体、让他们狂热起来
+		PRINTFORML 在他们目不转睛的注视下、渐渐地%ANAME(对象)%的脸色变红呼吸也变乱了
+		PRINTFORMW %ANAME(对象)%更加积极地扭动着腰身展现着淫乱的身体、让观众的喝彩声变高了
+		CALL FUCK(对象, "露出")
+	CASE 1
+		PRINTFORML 看见%ANAME(对象)%的样子、客人们都投去了下流的视线
+		PRINTFORMW 不时会被触摸%STR_BODY("胸：感触",　对象)%和%STR_BODY("臀部", 对象)%
+		PRINTFORMW 在忍耐著喝醉的客人的性骚扰的同时、%ANAME(对象)%总算是完成了工作……
+		CALL FUCK(对象, "露出, Ｂ, Ｃ, Ａ, Ｖ")
+ENDSELECT
+
+PRINTFORMW 从店长拿受到打工费之后%ANAME(对象)%低着头快步离开了店铺
+CALL ICPRINT("获得了打工费<3000>金", "L", カラー_注意)
+;MONEY += 3000
+CALL ADD_MONEY((3000))
+RETURN 1

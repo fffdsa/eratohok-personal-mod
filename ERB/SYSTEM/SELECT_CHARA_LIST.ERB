@@ -1,0 +1,746 @@
+﻿;-------------------------------------------------
+;desc  :キャラリストを表示する关数
+;param :表示关数名:キャラクタをリストに表示するかを判定する关数の名前 SELECT_CHARA_LIST_SHOW_LOGIC_●●(ARG:0)の●●の部分
+;param :选择关数名:キャラクタをリストで选择できるようにするかを判定する关数の名前 SELECT_CHARA_LIST_SHOW_LOGIC_●●(ARG:0)の●●の部分
+;param :色指定关数名:キャラクタが选择できる场合、リストでどんな色でできるようにするかを判定する关数の名前 SELECT_CHARA_LIST_COLOR_LOGIC_●●(ARG:0)の●●の部分
+;param :表示文字:各カラムの要素 ABLの名前
+;-------------------------------------------------
+@SELECT_CHARA_LIST(表示关数名 = "", 选择关数名="", 色指定关数名="", 表示文字:0 = "", 表示文字:1 = "", 表示文字:2 = "", 表示文字:3 = "", 表示文字:4 = "", 表示文字:5 = "", 表示文字:6 = "")
+#DIMS 表示关数名
+#DIMS 选择关数名
+#DIMS 色指定关数名
+#DIMS 表示文字, 7
+#DIM 表示数值, 7
+#DIM FIRST_LINE
+#DIM 对象
+#DIM 表示位置
+#DIM 表示ページ
+#DIM 总ページ数
+#DIM キャラ数
+#DIM キャラカウンタ
+#DIM 表示开始位置
+#DIM 表示终了位置
+#DIM ランク种别
+#DIM 直前总ページ数
+#DIMS 直前表示关数名
+#DIMS 直前选择关数名
+
+VARSET キャラ数
+VARSET 表示数值, -1
+
+;ガード节
+TRYCCALLFORM SELECT_CHARA_LIST_SHOW_LOGIC_%表示关数名%(MASTER)
+CATCH
+	THROW 指定された关数SELECT_CHARA_LIST_SHOW_LOGIC_%表示关数名%が存在しません
+ENDCATCH
+
+TRYCCALLFORM SELECT_CHARA_LIST_SELECT_LOGIC_%选择关数名%(MASTER)
+CATCH
+	THROW 指定された关数SELECT_CHARA_LIST_SELECT_LOGIC_%选择关数名%が存在しません
+ENDCATCH
+
+TRYCCALLFORM SELECT_CHARA_LIST_COLOR_LOGIC_%色指定关数名%(MASTER)
+CATCH
+	THROW 指定された关数SELECT_CHARA_LIST_COLOR_LOGIC_%色指定关数名%が存在しません
+ENDCATCH
+
+
+;一行目を用意
+FOR LOCAL, 0, VARSIZE("表示文字")
+	FOR LOCAL:1, 0, VARSIZE("ABL")
+		SIF ABLNAME:(LOCAL:1) == ""
+			CONTINUE
+		IF 表示文字:LOCAL == ABLNAME:(LOCAL:1)
+			表示文字:LOCAL = %TOSTR_SPACE(2)%%SUBSTRINGU(ABLNAME:(LOCAL:1), 0, 1)%\@ LOCAL == VARSIZE("表示文字") - 1 ?   # | \@
+			表示数值:LOCAL = LOCAL:1
+			BREAK
+		ENDIF
+	NEXT
+	SIF LOCAL:1 == VARSIZE("ABL")
+		表示文字:LOCAL = %TOSTR_SPACE(5)%
+NEXT
+
+;ページ数计算
+FOR LOCAL, 0, CHARANUM
+	CALLFORM SELECT_CHARA_LIST_SHOW_LOGIC_%表示关数名%(LOCAL)
+	SIF RESULT
+		キャラ数 ++
+NEXT
+
+总ページ数 = (キャラ数 - 1) / 40 + 1
+
+;直前の呼び出しとページ数、表示する关数、选择する关数名が同一であれば连续した呼び出しと判断しページを切り替えない
+SIF 总ページ数 != 直前总ページ数 || 表示关数名 != 直前表示关数名 || 选择关数名 != 直前选择关数名
+	表示ページ = 1
+
+直前总ページ数  = 总ページ数
+直前表示关数名 '= 表示关数名
+直前选择关数名 '= 选择关数名
+
+;ヘッダ表示
+PRINTFORM %TOSTR_SPACE(15)%
+FOR LOCAL:1, 0, VARSIZE("表示文字")
+	PRINTFORM %表示文字:(LOCAL:1)%
+NEXT
+PRINTFORM %TOSTR_SPACE(20)%
+FOR LOCAL:1, 0, VARSIZE("表示文字")
+	PRINTFORM %表示文字:(LOCAL:1)%
+NEXT
+
+PRINTL
+FIRST_LINE = LINECOUNT
+
+CALL CREATE_SELECTOR_SORT_LIST(0)
+
+;本体部分の表示
+$SHOW_LOOP
+
+VARSET 表示位置
+VARSET キャラカウンタ
+
+表示开始位置 = (表示ページ - 1) * 40
+表示终了位置 = 表示ページ * 40
+
+
+FOR LOCAL:0, 0, CHARANUM
+	LOCAL:1 = SHOP_CHARA_LIST:LOCAL
+	SIF LOCAL:1 == -1
+		CONTINUE
+	;表示ロジックにあてはまらないなら飞ばす
+	CALLFORM SELECT_CHARA_LIST_SHOW_LOGIC_%表示关数名%(LOCAL:1)
+	SIF !RESULT
+		CONTINUE
+	IF 表示开始位置 <= キャラカウンタ && キャラカウンタ < 表示终了位置
+		IF 表示位置 % 2 != 0
+			PRINT   
+		ELSEIF 表示位置 > 0
+			PRINTL 
+		ENDIF
+		;选择ロジックに当てはまるキャラだけ通常表示
+		;あてはまらなければ灰色表示
+		CALLFORM SELECT_CHARA_LIST_SELECT_LOGIC_%选择关数名%(LOCAL:1)
+		IF RESULT
+			CALLFORM SELECT_CHARA_LIST_COLOR_LOGIC_%色指定关数名%(LOCAL:1)
+			CALL COLOR_PRINT(@"[{LOCAL:1 + 99, 4}]%SNAME(LOCAL:1), MAX_CHARANAME_LENGTH/2, RIGHT%", RESULT)
+			PRINTFORM %TOSTR_SPACE(1)%
+			FOR LOCAL:2, 0, VARSIZE("表示数值")
+				IF 表示数值:(LOCAL:2) != -1
+					SELECTCASE 表示数值:(LOCAL:2)
+						CASE GETNUM(ABL, "武斗"), GETNUM(ABL, "防卫"), GETNUM(ABL, "知略"), GETNUM(ABL, "政治"), GETNUM(ABL, "妖术"), GETNUM(ABL, "料理"), GETNUM(ABL, "歌唱")
+							ランク种别 = ランク_ＳＬＧ
+						CASE GETNUM(ABL, "性知识")
+							ランク种别 = ランク_性知识
+						CASEELSE
+							ランク种别 = ランク_その他
+					ENDSELECT
+					CALL PRINT_ALPHABET_RANK(ランク种别, ABL:(LOCAL:1):(表示数值:(LOCAL:2)))
+					PRINTFORM {ABL:(LOCAL:1):(表示数值:(LOCAL:2)), 3}
+					SIF LOCAL:2 != VARSIZE("表示数值") -1
+						PRINT |
+				ELSE
+					PRINTFORM %TOSTR_SPACE(5)%
+				ENDIF
+			NEXT
+			PRINTBUTTON " 情", LOCAL:1 + 10099
+		ELSE
+			LOCALS:0 = [{NO:(LOCAL:1) + 99, 4}]%SNAME(LOCAL:1), MAX_CHARANAME_LENGTH/2, RIGHT%%TOSTR_SPACE(1)%
+			FOR LOCAL:2, 0, VARSIZE("表示数值")
+				IF 表示数值:(LOCAL:2) != -1
+					SELECTCASE 表示数值:(LOCAL:2)
+						CASE GETNUM(ABL, "武斗"), GETNUM(ABL, "防卫"), GETNUM(ABL, "知略"), GETNUM(ABL, "政治"), GETNUM(ABL, "妖术"), GETNUM(ABL, "料理"), GETNUM(ABL, "歌唱")
+							ランク种别 = ランク_ＳＬＧ
+						CASE GETNUM(ABL, "性知识")
+							ランク种别 = ランク_性知识
+						CASEELSE
+							ランク种别 = ランク_その他
+					ENDSELECT
+					LOCALS:0 = %LOCALS:0%%ALPHABET_RANK(ランク种别, ABL:(LOCAL:1):(表示数值:(LOCAL:2)))%{ABL:(LOCAL:1):(表示数值:(LOCAL:2)), 3}
+					SIF LOCAL:2 != VARSIZE("表示数值") -1
+						LOCALS:0 = %LOCALS:0%|
+				ELSE
+					LOCALS:0 = %LOCALS:0%%TOSTR_SPACE(5)%
+				ENDIF
+			NEXT
+			SETCOLOR カラー_选择不可
+			PRINTPLAINFORM %LOCALS:0%
+			PRINTPLAINFORM    
+			RESETCOLOR
+		ENDIF
+		表示位置 ++
+	ENDIF
+	キャラカウンタ ++
+NEXT
+
+PRINTL 
+CALL COLOR_LINE
+
+;フッタ部分
+IF 总ページ数 >= 2
+	PRINT [  1] 最前一页    
+	PRINT [  2] 前一页        
+	PRINTPLAINFORM ページ{表示ページ}/{总ページ数}        
+	PRINT [  8] 后一页    
+	PRINT [  9] 最后一页
+	PRINTL 
+	CALL COLOR_LINE
+ENDIF
+PRINTBUTTON "<<", 20000
+PRINT  
+PRINTBUTTON @"[%STR_NOW_SORTKEY:ソートキー, 4, LEFT%]", 20001
+PRINT  
+PRINTBUTTON ">>", 20002
+PRINT  
+PRINTBUTTON @"[\@ 降顺ソート ? 降顺 # 升顺\@]", 20003
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTL [  0] 还是算了
+
+REDRAW 0
+
+
+$INPUT_LOOP
+INPUT
+IF RESULT == 1
+	表示ページ = 1
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 2
+	表示ページ = ROUND_DECREMENT(表示ページ, 1, 总ページ数)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 8
+	表示ページ = ROUND_INCREMENT(表示ページ, 1, 总ページ数)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 9
+	表示ページ = 总ページ数
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 0
+	REDRAW 1
+	RETURN -1
+ELSEIF RESULT == 20000
+	ソートキー = ROUND_DECREMENT(ソートキー, 0, NUM_SORTKEY - 1)
+	CALL CREATE_SELECTOR_SORT_LIST(0)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 20001
+	CALL SINGLE_DRAWLINE
+	FOR LOCAL, 0, NUM_SORTKEY
+		PRINTFORML [{LOCAL}] %STR_NOW_SORTKEY:LOCAL%
+	NEXT
+	INPUT
+	SIF INRANGE(RESULT, 0, NUM_SORTKEY - 1)
+		ソートキー = RESULT
+	CALL CREATE_SELECTOR_SORT_LIST(0)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 20002
+	ソートキー = ROUND_INCREMENT(ソートキー, 0, NUM_SORTKEY - 1)
+	CALL CREATE_SELECTOR_SORT_LIST(0)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 20003
+	降顺ソート = !降顺ソート
+	CALL CREATE_SELECTOR_SORT_LIST(0)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ENDIF
+
+;ガード节・特殊ボタン
+IF RESULT >= 10099
+	对象 = RESULT - 10099
+	IF 对象 > CHARANUM || 对象 < 0
+		CLEARLINE 1
+		GOTO INPUT_LOOP
+	ENDIF
+	CALLFORM SELECT_CHARA_LIST_SHOW_LOGIC_%表示关数名%(对象)
+	IF !RESULT
+		CLEARLINE 1
+		GOTO INPUT_LOOP
+	ENDIF
+	CALLFORM SELECT_CHARA_LIST_SELECT_LOGIC_%选择关数名%(对象)
+	IF !RESULT
+		CLEARLINE 1
+		GOTO INPUT_LOOP
+	ENDIF
+	FOR LOCAL, 0, CHARANUM
+		SIF SHOP_CHARA_LIST:LOCAL == -1
+			CONTINUE
+		CALLFORM SELECT_CHARA_LIST_SHOW_LOGIC_%表示关数名%(SHOP_CHARA_LIST:LOCAL)
+		SIF RESULT
+			CALLFORM SELECT_CHARA_LIST_SELECT_LOGIC_%选择关数名%(SHOP_CHARA_LIST:LOCAL)
+		SIF RESULT
+			CONTINUE
+		SHOP_CHARA_LIST:LOCAL = -1
+	NEXT
+	CALL SHOW_INFO_WITH_UI(对象, 1)
+	CALL CREATE_SELECTOR_SORT_LIST(0)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ENDIF
+
+;入力本体
+对象 = RESULT - 99
+IF 对象 > CHARANUM || 对象 < 0
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+CALLFORM SELECT_CHARA_LIST_SHOW_LOGIC_%表示关数名%(对象)
+IF !RESULT
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+CALLFORM SELECT_CHARA_LIST_SELECT_LOGIC_%选择关数名%(对象)
+IF !RESULT
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+RETURN 对象
+
+;-------------------------------------------------
+;キャラリスト表示　大まかな使い方はSELECT_CHARA_LISTと同样
+;人数に-1を指定すれば无制限になる
+;选择したキャラはSELECTED_CHARAにぶち込まれる
+;选择した人数はSELECTED_CHARA_NUMにぶち込まれる
+;-------------------------------------------------
+@SELECT_CHARA_LIST_MULTI(人数, 表示关数名="", 选择关数名 = "", 色指定关数名 = "", 表示文字:0 = "", 表示文字:1 = "", 表示文字:2 = "", 表示文字:3 = "", 表示文字:4 = "", 表示文字:5 = "", 表示文字:6 = "")
+#DIMS 表示关数名
+#DIMS 选择关数名
+#DIMS 色指定关数名
+#DIMS 表示文字, 7
+#DIM 表示数值, 7
+#DIM FIRST_LINE
+#DIM 对象
+#DIM 表示位置
+#DIM 表示ページ
+#DIM 总ページ数
+#DIM キャラ数
+#DIM キャラカウンタ
+#DIM 选择フラグ, VARSIZE("SELECTED_CHARA")
+#DIM 人数
+#DIM 表示开始位置
+#DIM 表示终了位置
+#DIM ランク种别
+#DIM 直前总ページ数
+#DIMS 直前选择关数名
+#DIMS 直前表示关数名
+VARSET 选择フラグ
+VARSET キャラ数
+VARSET 表示数值, -1
+
+VARSET SELECTED_CHARA
+VARSET SELECTED_CHARA_NUM
+
+;ガード节
+TRYCCALLFORM SELECT_CHARA_LIST_SHOW_LOGIC_%表示关数名%(MASTER)
+CATCH
+	THROW 指定された关数SELECT_CHARA_LIST_SHOW_LOGIC_%表示关数名%が存在しません
+ENDCATCH
+
+TRYCCALLFORM SELECT_CHARA_LIST_SELECT_LOGIC_%选择关数名%(MASTER)
+CATCH
+	THROW 指定された关数SELECT_CHARA_LIST_SELECT_LOGIC_%选择关数名%が存在しません
+ENDCATCH
+
+
+;ヘッダ用意
+FOR LOCAL, 0, VARSIZE("表示文字")
+	FOR LOCAL:1, 0, VARSIZE("ABL")
+		SIF ABLNAME:(LOCAL:1) == ""
+			CONTINUE
+		IF 表示文字:LOCAL == ABLNAME:(LOCAL:1)
+			表示文字:LOCAL = %TOSTR_SPACE(2)%%SUBSTRINGU(ABLNAME:(LOCAL:1), 0, 1)%\@ LOCAL == VARSIZE("表示文字") - 1 ?   # | \@
+			表示数值:LOCAL = LOCAL:1
+			BREAK
+		ENDIF
+	NEXT
+	SIF LOCAL:1 == VARSIZE("ABL")
+		表示文字:LOCAL = %TOSTR_SPACE(5)%
+NEXT
+
+;ページ数计算
+FOR LOCAL, 0, CHARANUM
+	CALLFORM SELECT_CHARA_LIST_SHOW_LOGIC_%表示关数名%(LOCAL)
+	SIF RESULT
+		キャラ数 ++
+NEXT
+
+总ページ数 = (キャラ数 - 1) / 40 + 1
+
+;直前の呼び出しとページ数、表示する关数、选择する关数名が同一であれば连续した呼び出しと判断しページを切り替えない
+SIF 总ページ数 != 直前总ページ数 || 表示关数名 != 直前表示关数名 || 选择关数名 != 直前选择关数名
+	表示ページ = 1
+
+直前总ページ数  = 总ページ数
+直前表示关数名 '= 表示关数名
+直前选择关数名 '= 选择关数名
+
+;ヘッダ描画
+PRINTFORM %TOSTR_SPACE(15)%
+FOR LOCAL:1, 0, VARSIZE("表示文字")
+	PRINTFORM %表示文字:(LOCAL:1)%
+NEXT
+PRINTFORM %TOSTR_SPACE(20)%
+FOR LOCAL:1, 0, VARSIZE("表示文字")
+	PRINTFORM %表示文字:(LOCAL:1)%
+NEXT
+
+;ここから本体
+PRINTL
+FIRST_LINE = LINECOUNT
+
+CALL CREATE_SELECTOR_SORT_LIST(0)
+
+$SHOW_LOOP
+
+VARSET 表示位置
+VARSET キャラカウンタ
+表示开始位置 = (表示ページ - 1) * 40
+表示终了位置 = 表示ページ * 40
+
+
+FOR LOCAL:0, 0, CHARANUM
+	LOCAL:1 = SHOP_CHARA_LIST:LOCAL
+	SIF LOCAL:1 == -1
+		CONTINUE
+	CALLFORM SELECT_CHARA_LIST_SHOW_LOGIC_%表示关数名%(LOCAL:1)
+	SIF !RESULT
+		CONTINUE
+	IF 表示开始位置 <= キャラカウンタ && キャラカウンタ < 表示终了位置
+		IF 表示位置 % 2 != 0
+			PRINT   
+		ELSEIF 表示位置 > 0
+			PRINTL 
+		ENDIF
+		CALLFORM SELECT_CHARA_LIST_SELECT_LOGIC_%选择关数名%(LOCAL:1)
+		IF RESULT	
+			IF 选择フラグ:(LOCAL:1)
+				SETCOLOR カラー_选择中
+			ELSE
+				CALLFORM SELECT_CHARA_LIST_COLOR_LOGIC_%色指定关数名%(LOCAL:1)
+				SETCOLOR RESULT
+			ENDIF
+			PRINTFORM [{LOCAL:1 + 99, 4}]%SNAME(LOCAL:1), MAX_CHARANAME_LENGTH/2, RIGHT%
+			RESETCOLOR
+			PRINTFORM %TOSTR_SPACE(1)%
+			FOR LOCAL:2, 0, VARSIZE("表示数值")
+				IF 表示数值:(LOCAL:2) != -1
+					SELECTCASE 表示数值:(LOCAL:2)
+						CASE GETNUM(ABL, "武斗"), GETNUM(ABL, "防卫"), GETNUM(ABL, "知略"), GETNUM(ABL, "政治"), GETNUM(ABL, "妖术"), GETNUM(ABL, "料理"), GETNUM(ABL, "歌唱")
+							ランク种别 = ランク_ＳＬＧ
+						CASE GETNUM(ABL, "性知识")
+							ランク种别 = ランク_性知识
+						CASEELSE
+							ランク种别 = ランク_その他
+					ENDSELECT
+					CALL PRINT_ALPHABET_RANK(ランク种别, ABL:(LOCAL:1):(表示数值:(LOCAL:2)))
+					PRINTFORM {ABL:(LOCAL:1):(表示数值:(LOCAL:2)), 3}
+					SIF LOCAL:2 != VARSIZE("表示数值") -1
+						PRINT |
+				ELSE
+					PRINTFORM %TOSTR_SPACE(5)%
+				ENDIF
+			NEXT
+			PRINTBUTTON " 情", LOCAL:1 + 10099
+		ELSE
+			LOCALS:0 = [{NO:(LOCAL:1) + 99, 4}]%SNAME(LOCAL:1), MAX_CHARANAME_LENGTH/2, RIGHT%%TOSTR_SPACE(1)%
+			FOR LOCAL:2, 0, VARSIZE("表示数值")
+				IF 表示数值:(LOCAL:2) != -1
+					SELECTCASE 表示数值:(LOCAL:2)
+						CASE GETNUM(ABL, "武斗"), GETNUM(ABL, "防卫"), GETNUM(ABL, "知略"), GETNUM(ABL, "政治"), GETNUM(ABL, "妖术"), GETNUM(ABL, "料理"), GETNUM(ABL, "歌唱")
+							ランク种别 = ランク_ＳＬＧ
+						CASE GETNUM(ABL, "性知识")
+							ランク种别 = ランク_性知识
+						CASEELSE
+							ランク种别 = ランク_その他
+					ENDSELECT
+					LOCALS:0 = %LOCALS:0%%ALPHABET_RANK(ランク种别, ABL:(LOCAL:1):(表示数值:(LOCAL:2)))%{ABL:(LOCAL:1):(表示数值:(LOCAL:2)), 3}
+					SIF LOCAL:2 != VARSIZE("表示数值") -1
+						LOCALS:0 = %LOCALS:0%|
+				ELSE
+					LOCALS:0 = %LOCALS:0%%TOSTR_SPACE(5)%
+				ENDIF
+			NEXT
+			SETCOLOR カラー_选择不可
+			PRINTPLAINFORM %LOCALS:0%
+			PRINTPLAINFORM    
+			RESETCOLOR
+		ENDIF
+		表示位置 ++
+	ENDIF
+	キャラカウンタ ++
+NEXT
+
+;フッタ描画
+PRINTL 
+CALL SINGLE_DRAWLINE
+
+IF 总ページ数 >= 2
+	PRINT [  1] 最前一页    
+	PRINT [  2] 前一页        
+	PRINTPLAINFORM ページ{表示ページ}/{总ページ数}        
+	PRINT [  8] 后一页    
+	PRINT [  9] 最后一页
+	PRINTL 
+	CALL COLOR_LINE
+ENDIF
+
+IF 人数 != -1
+	PRINTFORM {MATCH(选择フラグ, 1)} / {人数}    
+ELSE
+	PRINTFORM [97] 全员设定
+	PRINTPLAIN    
+	PRINTFORM [98] 全员解除
+	PRINTL
+ENDIF
+CALL COLOR_LINE
+PRINTBUTTON "<<", 20000
+PRINT  
+PRINTBUTTON @"[%STR_NOW_SORTKEY:ソートキー, 4, LEFT%]", 20001
+PRINT  
+PRINTBUTTON ">>", 20002
+PRINT  
+PRINTBUTTON @"[\@ 降顺ソート ? 降顺 # 升顺\@]", 20003
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTL [  0] 这样就行了
+
+REDRAW 0
+
+;入力
+$INPUT_LOOP
+INPUT
+
+;ガード节・特殊处理
+IF RESULT == 1
+	表示ページ = 1
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 2
+	表示ページ = ROUND_DECREMENT(表示ページ, 1, 总ページ数)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 8
+	表示ページ = ROUND_INCREMENT(表示ページ, 1, 总ページ数)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 9
+	表示ページ = 总ページ数
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 97 && 人数 == -1
+	FOR LOCAL, 0, CHARANUM
+		CALLFORM SELECT_CHARA_LIST_SHOW_LOGIC_%表示关数名%(LOCAL)
+		SIF !RESULT
+			CONTINUE
+		CALLFORM SELECT_CHARA_LIST_SELECT_LOGIC_%选择关数名%(LOCAL)
+		SIF !RESULT
+			CONTINUE
+		选择フラグ:LOCAL = 1
+	NEXT
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 98 && 人数 == -1
+	VARSET 选择フラグ
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 0
+	REDRAW 1
+	FOR LOCAL, 0, VARSIZE("SELECTED_CHARA")
+		IF 选择フラグ:LOCAL
+			SELECTED_CHARA:SELECTED_CHARA_NUM = LOCAL
+			SELECTED_CHARA_NUM ++
+		ENDIF
+	NEXT
+	RETURN
+ELSEIF RESULT == 20000
+	ソートキー = ROUND_DECREMENT(ソートキー, 0, NUM_SORTKEY - 1)
+	CALL CREATE_SELECTOR_SORT_LIST(0)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 20001
+	CALL SINGLE_DRAWLINE
+	FOR LOCAL, 0, NUM_SORTKEY
+		PRINTFORML [{LOCAL}] %STR_NOW_SORTKEY:LOCAL, 4, LEFT%
+	NEXT
+	INPUT
+	SIF INRANGE(RESULT, 0, NUM_SORTKEY - 1)
+		ソートキー = RESULT
+	CALL CREATE_SELECTOR_SORT_LIST(0)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 20002
+	ソートキー = ROUND_INCREMENT(ソートキー, 0, NUM_SORTKEY - 1)
+	CALL CREATE_SELECTOR_SORT_LIST(0)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ELSEIF RESULT == 20003
+	降顺ソート = !降顺ソート
+	CALL CREATE_SELECTOR_SORT_LIST(0)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ENDIF
+
+IF RESULT >= 10099
+	对象 = RESULT - 10099
+	IF 对象 > CHARANUM || 对象 < 0
+		CLEARLINE 1
+		GOTO INPUT_LOOP
+	ENDIF
+	CALLFORM SELECT_CHARA_LIST_SHOW_LOGIC_%表示关数名%(对象)
+	IF !RESULT
+		CLEARLINE 1
+		GOTO INPUT_LOOP
+	ENDIF
+	CALLFORM SELECT_CHARA_LIST_SELECT_LOGIC_%选择关数名%(对象)
+	IF !RESULT
+		CLEARLINE 1
+		GOTO INPUT_LOOP
+	ENDIF
+	FOR LOCAL, 0, CHARANUM
+		SIF SHOP_CHARA_LIST:LOCAL == -1
+			CONTINUE
+		CALLFORM SELECT_CHARA_LIST_SHOW_LOGIC_%表示关数名%(SHOP_CHARA_LIST:LOCAL)
+		SIF RESULT
+			CALLFORM SELECT_CHARA_LIST_SELECT_LOGIC_%选择关数名%(SHOP_CHARA_LIST:LOCAL)
+		SIF RESULT
+			CONTINUE
+		SHOP_CHARA_LIST:LOCAL = -1
+	NEXT
+	CALL SHOW_INFO_WITH_UI(对象, 1)
+	CALL CREATE_SELECTOR_SORT_LIST(0)
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ENDIF
+
+;入力
+对象 = RESULT - 99
+IF 对象 > CHARANUM || 对象 < 0
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+
+IF 选择フラグ:对象
+	选择フラグ:对象 = 0
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ENDIF
+
+CALLFORM SELECT_CHARA_LIST_SHOW_LOGIC_%表示关数名%(对象)
+IF !RESULT
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+CALLFORM SELECT_CHARA_LIST_SELECT_LOGIC_%选择关数名%(对象)
+IF !RESULT
+	CLEARLINE 1
+	GOTO INPUT_LOOP
+ENDIF
+IF 选择フラグ:对象 == 0
+	SIF (人数 != -1 && MATCH(选择フラグ, 1) < 人数) || 人数 == -1
+		选择フラグ:对象 = 1
+	CLEARLINE LINECOUNT - FIRST_LINE
+	GOTO SHOW_LOOP
+ENDIF
+
+CLEARLINE 1
+GOTO INPUT_LOOP
+
+;-------------------------------------------------
+;キャラリスト表示用の泛用关数の表示ロジック
+;-------------------------------------------------
+@SELECT_CHARA_LIST_SHOW_LOGIC_DEFAULT(对象)
+#DIM 对象
+;育儿对象,别势力,放浪,脂肪,未登场,动物をはじく
+SIF CFLAG:对象:行动不能状态 == 行动不能_子供
+	RETURN 0
+SIF CFLAG:对象:所属 != CFLAG:MASTER:所属
+	RETURN 0
+SIF GROUPMATCH(CFLAG:对象:特殊状态, 1, 2)
+	RETURN 0
+SIF CFLAG:对象:特殊状态 == 0 && !IS_COUNTRY(CFLAG:对象:所属)
+	RETURN 0
+SIF IS_ANIMAL(对象)
+	RETURN 0
+RETURN 1
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_NONE(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------------------------------------
+;キャラリスト表示用の泛用关数の洗濯用ロジック
+;-------------------------------------------------
+@SELECT_CHARA_LIST_SELECT_LOGIC_DEFAULT(对象)
+#DIM 对象
+;捕虏をはじく
+SIF CFLAG:对象:捕虏先
+	RETURN 0
+RETURN 1
+
+@SELECT_CHARA_LIST_SELECT_LOGIC_NONE(对象)
+#DIM 对象
+RETURN 1
+
+@SELECT_CHARA_LIST_COLOR_LOGIC_DEFAULT(对象)
+#DIM 对象
+RETURN GETDEFCOLOR()
+
+;-------------------------------------------------
+;キャラリスト表示用の泛用关数 能力表示SLG版
+;-------------------------------------------------
+@SELECT_CHARA_LIST_SLG()
+CALL SELECT_CHARA_LIST("DEFAULT", "DEFAULT", "DEFAULT", "武斗", "防卫", "知略", "政治", "妖术", "歌唱", "料理")
+RETURN RESULT
+
+@SELECT_CHARA_LIST_ONLY_LOGIC_SLG(表示关数名, 选择关数名, 色指定关数名 = "DEFAULT")
+#DIMS 表示关数名
+#DIMS 选择关数名
+#DIMS 色指定关数名
+CALL SELECT_CHARA_LIST(表示关数名, 选择关数名, 色指定关数名, "武斗", "防卫", "知略", "政治", "妖术", "歌唱", "料理")
+RETURN RESULT
+
+;-------------------------------------------------
+;キャラリスト表示用の泛用关数 能力表示すけべ版
+;-------------------------------------------------
+@SELECT_CHARA_LIST_SEX()
+CALL SELECT_CHARA_LIST("DEFAULT", "DEFAULT", "DEFAULT", "Ｃ感", "Ｖ感", "Ｂ感", "Ａ感", "Ｍ感", "Ｕ感", "欲望")
+RETURN RESULT
+
+@SELECT_CHARA_LIST_ONLY_LOGIC_SEX(表示关数名, 选择关数名, 色指定关数名 = "DEFAULT")
+#DIMS 表示关数名
+#DIMS 选择关数名
+#DIMS 色指定关数名
+CALL SELECT_CHARA_LIST(表示关数名, 选择关数名, 色指定关数名,  "Ｃ感", "Ｖ感", "Ｂ感", "Ａ感", "Ｍ感", "Ｕ感", "欲望")
+RETURN RESULT
+
+
+;-------------------------------------------------
+;キャラリスト表示用の泛用关数 マルチ版SLG
+;-------------------------------------------------
+@SELECT_CHARA_LIST_MULTI_SLG(人数)
+#DIM 人数
+CALL SELECT_CHARA_LIST_MULTI(人数, "DEFAULT", "DEFAULT", "DEFAULT", "武斗", "防卫", "知略", "政治", "妖术", "歌唱", "料理")
+
+@SELECT_CHARA_LIST_MULTI_ONLY_LOGIC_SLG(人数, 表示关数名, 选择关数名, 色指定关数名 = "DEFAULT")
+#DIM 人数
+#DIMS 表示关数名
+#DIMS 选择关数名
+#DIMS 色指定关数名
+CALL SELECT_CHARA_LIST_MULTI(人数, 表示关数名, 选择关数名, 色指定关数名,  "武斗", "防卫", "知略", "政治", "妖术", "歌唱", "料理")
+
+;-------------------------------------------------
+;キャラリスト表示用の泛用关数 マルチ版すけべ
+;-------------------------------------------------
+@SELECT_CHARA_LIST_MULTI_SEX(人数)
+#DIM 人数
+CALL SELECT_CHARA_LIST_MULTI(人数, "DEFAULT", "DEFAULT", "DEFAULT", "Ｃ感", "Ｖ感", "Ｂ感", "Ａ感", "Ｍ感", "Ｕ感", "欲望")
+
+@SELECT_CHARA_LIST_MULTI_ONLY_LOGIC_SEX(人数, 表示关数名, 选择关数名, 色指定关数名 = "DEFAULT")
+#DIM 人数
+#DIMS 表示关数名
+#DIMS 选择关数名
+#DIMS 色指定关数名
+CALL SELECT_CHARA_LIST_MULTI(人数, 表示关数名, 选择关数名, 色指定关数名,  "Ｃ感", "Ｖ感", "Ｂ感", "Ａ感", "Ｍ感", "Ｕ感", "欲望")
+

@@ -1,0 +1,95 @@
+﻿;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K183_DEER_HUNT_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K183_DEER_HUNT_DECISION(对象)
+#DIM 对象
+#DIM 神奈子
+
+神奈子 = NAME_TO_CHARA("神奈子")
+
+SIF KDVAR:对象:ユイマン_鹿狩り
+	RETURN 0
+
+SIF !IS_COUNTRY(CFLAG:对象:所属) || CFLAG:对象:所属 != CFLAG:神奈子:所属
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 0) && CHECK_KOJO_DAILY_HAPPEN(神奈子, -1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K183_DEER_HUNT_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K183_DEER_HUNT(对象)
+#DIM 对象
+#DIM 神奈子
+
+神奈子 = NAME_TO_CHARA("神奈子")
+
+PRINTFORMW 战乱之中重逢的%ANAME(对象)%与%ANAME(神奈子)%，正并肩一同享受着狩猎
+;TranslatedMark 战乱の中で再会した%ANAME(对象)%と%ANAME(神奈子)%は、肩を并べて狩りに兴じていた
+PRINTFORMW 「像这样和维缦一同打猎，都不知是多久以来头一回了」
+;TranslatedMark 「ユイマンとこうして狩りを共にするなど、いつ以来になるか」
+PRINTFORMW 「怎么样？我的身手可没生疏吧」
+;TranslatedMark 「どう？私の腕はなまってないでしょ」
+PRINTFORMW 「是啊……让我想起了从前呢」
+;TranslatedMark 「そうね……昔を思い出すよ」
+PRINTFORMW 面对像遥远往昔那般爽快邀她同猎的维缦，神奈子也答应了下来
+;TranslatedMark 远いかつての日のように气さくに狩りに诱うユイマンに、神奈子も应えたのだ
+PRINTFORMW 两位神明一同追鹿的身影，本身便是可称祭事与神事的光景
+;TranslatedMark 二柱の神が共に鹿を追う姿は、それ自体が祭事であり神事とも言える光景だった
+PRINTFORMW 「若能再早些知道你的境遇……没能救你，真是对不起」
+;TranslatedMark 「もっと早く贵方の境遇を知っていれば……救ってあげられなくてごめんなさい」
+PRINTFORMW 「不用在意啦，若不是透过净化的工作，很多事情我本来也无从知晓」
+;TranslatedMark 「气にしなくていいよ、浄めの仕事を通じなければ知る由もなかったことも多いし」
+PRINTFORMW 「比起那个，鹿要跑掉了哦。来比比谁先猎到吧！」
+;TranslatedMark 「そんな事より鹿が逃げちゃうよ。どちらが先に仕留めるか竞争ね！」
+PRINTFORMW 「嗯，走吧」
+;TranslatedMark 「ええ、行きましょう」
+PRINTFORMW 暂时忘却了战乱，两人重温起往日的交情……
+;TranslatedMark しばし战乱を忘れ、二人は旧交を温めた……
+
+
+CALL COLOR_PRINTW(@"%ANAME(对象)%她们作为狩猎守护神的力量增强了！", カラー_注意)
+;TranslatedMark CALL COLOR_PRINTW(@"%ANAME(对象)%达は、狩猎の守护神としての力が高まっている！", カラー_注意)
+CALL COLOR_PRINTW(@"%ANAME(对象)%的武斗上升了5", カラー_注意)
+;TranslatedMark CALL COLOR_PRINTW(@"%ANAME(对象)%の武斗が5上升した", カラー_注意)
+ABL:对象:武斗 += 5
+CALL COLOR_PRINTW(@"%ANAME(神奈子)%的武斗上升了5", カラー_注意)
+;TranslatedMark CALL COLOR_PRINTW(@"%ANAME(神奈子)%の武斗が5上升した", カラー_注意)
+ABL:神奈子:武斗 += 5
+
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_PERSONAL, NO:对象, "鹿之灭绝者")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(对象)%学会了＜鹿之灭绝者＞", カラー_注意)
+;TranslatedMark 	CALL COLOR_PRINTW(@"%ANAME(对象)%は＜ディアジェノサイダー＞を习得した", カラー_注意)
+
+CALL SKILL_LEARN_BY_NAME(神奈子, スキル_ジャンル_PERSONAL, NO:神奈子, "御射山御狩神事")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(神奈子)%学会了＜御射山御狩神事＞", カラー_注意)
+;TranslatedMark 	CALL COLOR_PRINTW(@"%ANAME(神奈子)%は＜御射山御狩神事＞を习得した", カラー_注意)
+
+
+KDVAR:对象:ユイマン_鹿狩り = 1
+
+RETURN 1
+

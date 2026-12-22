@@ -1,0 +1,94 @@
+﻿@KOJO_DAILY_K50_YOU_ARE_FAT_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K50_YOU_ARE_FAT_RATE(对象)
+#DIM 对象
+RETURN 50
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K50_YOU_ARE_FAT_DECISION(对象)
+#DIM 对象
+
+SIF !IS_LOVER(对象)
+	RETURN 0
+
+SIF KDVAR:对象:メリー_腹回り
+	RETURN 0
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K50_YOU_ARE_FAT_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K50_YOU_ARE_FAT(对象)
+#DIM 对象
+
+KDVAR:对象:メリー_腹回り = 1
+PRINTFORMW 「呜呣……」
+PRINTFORML 什么、%ANAME(对象)%站在镜子前好像在苦恼着什么……
+;SHOW_IMAGE ai_k50_e1_1
+CALL SHOW_IMAGE("ai_k50_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL ASK_YN("搭话", "还是算了")
+
+IF RESULT == 1
+	PRINTFORMW 别去在意比较好
+	PRINTFORMW 不去理会了
+	RETURN 1
+ENDIF
+
+PRINTFORMW 「啊、%ANAME(MASTER)%……」
+PRINTFORMW 「不、不是　那个、最近、饭菜不是很好吃吗」
+PRINTFORMW 「因为幻想乡的食材都是天然的东西……果然和合成食材的味道不一样……」
+PRINTFORMW 「也就是因为那样、那个……呐、你知道的吧？」
+PRINTFORML 意思是、在因体重而烦恼吗。可是看上去身材没有什么变化……
+PRINTFORMW 不过在这个年纪的女生、可能都会在意那一点点的数字变化的吧
+PRINTFORMW 「虽然有了些危机感」
+PRINTFORMW 「但却不知道有什么好方法、你有什么好的建议吗？」
+PRINTFORML 这样问我我也很为难啊、该怎么办呢……
+
+CALL ASK_MULTI("捏一下", "是这样啊", "运动吧")
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 虽然说是变胖了、但好像真的看不出来啊
+		PRINTFORMW 试着捏了一下%ANAME(对象)%的小腹……
+		PRINTFORMW 「呀……！　等、等下、你在干什么啊！」
+		PRINTFORMW 「真是差劲！」
+		PRINTFORMW 好像把她给惹怒了……
+		CFLAG:对象:好感度 -= 300
+	CASE 1
+		PRINTFORML 说起来有那么胖吗
+		PRINTFORMW 我并不这么想……
+		PRINTFORMW 「果然令你为难了吗」
+		PRINTFORMW 「哈ー啊、该怎么办……」
+		PRINTFORMW 好像并不满足这个答案……
+	CASE 2
+		PRINTFORMW 首先、从一些轻松的运动开始试试看如何……
+		PRINTFORMW 「没错、这是最好的！」
+		PRINTFORMW 「那么、能否陪我一起来吗？」
+		PRINTFORMW 陪着%ANAME(对象)%、在据点周围慢跑了……
+		CALL COLOR_PRINTW("体力稍微增加了", カラー_注意)
+		MAXBASE:MASTER:体力 += 50
+		MAXBASE:对象:体力 += 50
+ENDSELECT
+
+RETURN 1

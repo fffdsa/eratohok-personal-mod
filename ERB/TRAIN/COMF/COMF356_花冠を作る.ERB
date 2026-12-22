@@ -1,0 +1,186 @@
+﻿;花冠を作る
+
+;-------------------------------------------------
+;コマンド名称
+;-------------------------------------------------
+@COM_NAME356
+RESULTS:0 = 赠送花冠
+RESULTS:1 = 被要求制作花冠
+RESULTS:2 = 让对方制作花冠
+RESULTS:3 = 被赠送花冠
+
+;-------------------------------------------------
+;选择可否判定
+;-------------------------------------------------
+@COM_ABLE356
+;共通部分
+CALL COM_ABLE_COMMON(356)
+SIF RESULT == 0
+	RETURN 0
+;主人公以外が实行する场合、好感度が300以上必要
+SIF MPLY:0 != MASTER && CFLAG:(MPLY:0):2 < 300
+	RETURN 0
+;花畑でのデート中限定
+SIF GET_PLACENAME(TFLAG:54) != "花畑"
+	RETURN 0
+;怪我なら不可
+SIF CFLAG:(MTAR:0):行动不能状态 == 3
+	RETURN 0
+;キス中は不可
+SIF IS_EQUIP(MPLY:0, 342)
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;メイン处理
+;-------------------------------------------------
+@COM356
+IF MPLY:0 == MASTER
+	;コマンドの成否をTFLAG:18にセット
+	CALL JUDGE_COM_RESULT(MTAR:0, 5, 5)
+ELSE
+	;コマンドの成否をTFLAG:18にセット
+	CALL JUDGE_COM_RESULT(MPLY:0, 5, 5)
+ENDIF
+
+;固定で入るソース
+SOURCE:(MPLY:0):接触 = 80
+SOURCE:(MTAR:0):接触 = 80
+
+;亲密に应じた欢乐のソース追加
+SOURCE:(MPLY:0):欢乐 = 10
+SOURCE:(MTAR:0):欢乐 = 10
+CALL ADD_SOURCE_KANRAKU(MPLY:0, 180)
+CALL ADD_SOURCE_KANRAKU(MTAR:0, 180)
+SOURCE:(MPLY:0):欢乐 = MAX(SOURCE:(MPLY:0):欢乐, 0)
+SOURCE:(MTAR:0):欢乐 = MAX(SOURCE:(MTAR:0):欢乐, 0)
+
+;亲密に应じた爱情のソース追加
+CALL ADD_SOURCE_AIZYOU(MPLY:0, 60)
+CALL ADD_SOURCE_AIZYOU(MTAR:0, 60)
+
+;ターゲットが子供なら欢乐が多めに
+IF TALENT:(MTAR:0):幼儿 || TALENT:(MTAR:0):幼稚
+	TIMES SOURCE:(MTAR:0):欢乐, 1.20
+	TIMES SOURCE:(MTAR:0):爱情, 0.70
+;ターゲットが男性・男双なら效果减少
+ELSEIF GROUPMATCH(TALENT:(MTAR:0):性别, 0, 3)
+	TIMES SOURCE:(MTAR:0):欢乐, 0.80
+	TIMES SOURCE:(MTAR:0):爱情, 0.80
+ENDIF
+
+;主导权に应じたソースの追加
+CALL ADD_SOURCE_INITIATIVE_N(MPLY:0, 50, 50)
+CALL ADD_SOURCE_INITIATIVE_N(MTAR:0, 50, 50)
+
+;失败
+IF TFLAG:18 == -1
+	TIMES SOURCE:(MPLY:0):欢乐, 0.20
+	TIMES SOURCE:(MPLY:0):爱情, 0.20
+	TIMES SOURCE:(MTAR:0):欢乐, 0.20
+	TIMES SOURCE:(MTAR:0):爱情, 0.20
+	SOURCE:(MPLY:0):不满 += 500
+	SOURCE:(MTAR:0):不满 += 500
+	TFLAG:37 -= 5
+
+;成功
+ELSEIF TFLAG:18 == 0
+
+;大成功
+ELSE
+	TIMES SOURCE:(MPLY:0):欢乐, 2.00
+	TIMES SOURCE:(MPLY:0):爱情, 2.00
+	TIMES SOURCE:(MTAR:0):欢乐, 2.00
+	TIMES SOURCE:(MTAR:0):爱情, 2.00
+	TFLAG:37 += 5
+ENDIF
+
+;主导度变化基准值
+TFLAG:49 = 2
+
+;倒错度变化基准值
+TFLAG:50 = -2
+
+RETURN 1
+
+;-------------------------------------------------
+;地の文(前文)
+;-------------------------------------------------
+@COM_TEXT_BEFORE356
+;プレイヤーが主人公侧
+IF MPLY:0 == MASTER
+	;主导权が主人公侧
+	IF IS_INITIATIVE(MASTER)
+		PRINTFORMW %ANAME(MPLY:0)%使用附近生长的话制作了花冠、戴在了%ANAME(MTAR:0)%头上
+	;主导权が相手侧
+	ELSE
+		PRINTFORMW %ANAME(MTAR:0)%让%ANAME(MPLY:0)%制作花冠、送给自己当礼物
+	ENDIF
+
+	IF TFLAG:18 == 1
+		IF TALENT:(MTAR:0):幼儿 || TALENT:(MTAR:0):幼稚
+			PRINTFORML %ANAME(MTAR:0)%把花冠戴在头上后开心的转了好几圈…
+		ELSEIF GROUPMATCH(TALENT:(MTAR:0):性别, 0, 3)
+			PRINTFORML %ANAME(MTAR:0)%红著脸、小声的问道这个适不适合自己…
+		ELSE
+			PRINTFORML %ANAME(MTAR:0)%脸色泛红、开心地微笑着…
+		ENDIF
+	ELSEIF TFLAG:18 == 0
+		IF TALENT:(MTAR:0):幼儿 || TALENT:(MTAR:0):幼稚
+			PRINTFORML 受到花冠的%ANAME(MTAR:0)%开心地微笑着…
+		ELSEIF GROUPMATCH(TALENT:(MTAR:0):性别, 0, 3)
+			PRINTFORML 受到花冠的%ANAME(MTAR:0)%露出了苦笑…
+		ELSE
+			PRINTFORML %ANAME(MTAR:0)%有些害羞的问%ANAME(MPLY:0)%这个适不适合自己…
+		ENDIF
+	ELSEIF TFLAG:18 == -1
+		IF TALENT:(MTAR:0):幼儿 || TALENT:(MTAR:0):幼稚 || TFLAG:45 == 1
+			PRINTFORML ……但是、%ANAME(MTAR:0)%很不满意地把受到的花冠还了回去
+		ELSEIF GROUPMATCH(TALENT:(MTAR:0):性别, 0, 3)
+			PRINTFORML %ANAME(MTAR:0)%感觉自己被愚弄了、把花冠推开了…
+		ELSE
+			PRINTFORML %ANAME(MTAR:0)%认为%ANAME(MPLY:0)%别有用心、投去了怀疑的视线…
+		ENDIF
+	ENDIF
+
+;プレイヤーが相手侧
+ELSE
+	;主导权が主人公侧
+	IF IS_INITIATIVE(MASTER)
+		PRINTFORMW %ANAME(MTAR:0)%要求%ANAME(MPLY:0)%用附近生长的花朵制作一顶花冠
+
+		IF TFLAG:18 == 1
+			PRINTFORML %ANAME(MPLY:0)%爽快地答应了、认真地制作花冠然后戴在了%ANAME(MTAR:0)%头上
+			PRINTFORML %ANAME(MPLY:0)%说著非常合适、开心地微笑着…
+		ELSEIF TFLAG:18 == 0
+			PRINTFORML %ANAME(MPLY:0)%爽快地答应了、认真地制作花冠然后戴在了%ANAME(MTAR:0)%头上…
+		ELSEIF TFLAG:18 == -1
+			PRINTFORML ……但是、%ANAME(MTAR:0)%没能制作出花冠
+		ENDIF
+
+	;主导权が相手侧
+	ELSE
+		PRINTFORMW %ANAME(MPLY:0)%使用附近生长的话制作了花冠、戴在了%ANAME(MTAR:0)%头上
+
+		IF TFLAG:18 == 1
+			PRINTFORML %ANAME(MPLY:0)%说著非常合适、开心地微笑着…
+		ELSEIF TFLAG:18 == -1
+			PRINTFORML 但是做的太差了、%ANAME(MPLY:0)%一副对方靠不住的表情…
+		ENDIF
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;地の文(パラメータ・刻印变动后)
+;-------------------------------------------------
+@COM_TEXT_LAST356
+;日常コマンドに共通の地の文
+CALL COM_TEXT_LAST_LIFE
+
+;-------------------------------------------------
+
+;コマンド区分
+;-------------------------------------------------
+
+@COM_AVAILABLE_WHEN356
+RETURN コマンド_日常

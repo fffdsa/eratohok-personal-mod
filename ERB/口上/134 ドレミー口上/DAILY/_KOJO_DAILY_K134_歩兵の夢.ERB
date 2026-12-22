@@ -1,0 +1,192 @@
+﻿@KOJO_DAILY_K134_BATTLE_IN_DREAM_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K134_BATTLE_IN_DREAM_RATE(对象)
+#DIM 对象
+RETURN 20
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K134_BATTLE_IN_DREAM_DECISION(对象)
+#DIM 对象
+
+;成功したら出ない
+SIF KDVAR:对象:ドレミー_步兵の梦_成功
+	RETURN 0
+
+;ネトラレミー中は起きない
+SIF KDVAR:对象:ドレミー_ネトラレミー > 0
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1) && TALENT:对象:恋慕
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K134_BATTLE_IN_DREAM_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K134_BATTLE_IN_DREAM(对象)
+#DIM 对象
+#DIM 判定值
+#DIM 经验值
+
+IF KDVAR:对象:ドレミー_步兵の梦 == 0
+	PRINTFORMW 夜变深的时候，%ANAME(MASTER)%和%ANAME(对象)%在私人房间里，为了下一次战斗在讨论战术……
+	;TranslatedMark 夜が深くなる顷、%ANAME(MASTER)%と%ANAME(对象)%は私室で二人、次の战いに备え兵法の确认を行っていた……
+	PRINTFORML 「她就在这里带领一军行动吧。再请他确保兵站…」
+	;TranslatedMark 「彼女はここで一军を率いて行动して贳いましょう。あの方には兵站の确保に取り挂かって顶き…」
+	PRINTFORML 虽然%ANAME(对象)%是一边移动盘上的棋子一边思考对策，但%ANAME(MASTER)%的棋子在后方
+	;TranslatedMark 盘上の驹を动かしながら策を考える%ANAME(对象)%だったが、%ANAME(MASTER)%の驹は后方である
+	PRINTFORMW 指出这件事的%ANAME(MASTER)%，主张自己应该站在前线
+	;TranslatedMark その事を指摘する%ANAME(MASTER)%、自分が前线に立つべきだと主张する
+	PRINTFORML 「…这是将%ANAME(MASTER)%作为决战战力保存的方针…」
+	;TranslatedMark 「…こっ、これは%ANAME(MASTER)%を决战战力として温存する方针で…」
+	PRINTFORML 「这场战斗的前线绝对是最激烈的。%ANAME(MASTER)%不能在这里」
+	;TranslatedMark 「この战いにおける前线は激战必至です。%ANAME(MASTER)%が出るべきではありません」
+	PRINTFORMW %ANAME(对象)%静静地用告戒般的口吻说，但是情绪还是有点激烈
+	;TranslatedMark 静かに谕すような口ぶりで话す%ANAME(对象)%、しかし氛围气は少々激している
+	PRINTFORML 
+	PRINTFORML 
+	PRINTFORML 「确实…在我的头脑中，我只想到了你在残酷的战乱中与未曾见过的敌人激烈战斗的样子」
+	;TranslatedMark 「确かに…私の头の中では、まだ见ぬ敌と过酷な兵乱の中を苛烈に战う贵方の姿しか思いつきません」
+	PRINTFORML 「尽管如此，我还是害怕………不想失去你」
+	;TranslatedMark 「それでも怖いのです、私は贵方を…失いたくない」
+	PRINTFORMW 耸了耸肩膀吐露心声的%ANAME(对象)%，相对的%ANAME(MASTER)%把自己的棋子放在了前方
+	;TranslatedMark 肩を震わせ心情を吐露していく%ANAME(对象)%、对して%ANAME(MASTER)%は自らの驹を前线に置いた
+	PRINTFORMW 「……我明白了。那么我有一个建议」
+	;TranslatedMark 「……分かりました。　それでは一つ提案があります」
+	PRINTFORMW 「这次的战斗，我脑内已经决定了大概的计划」
+	;TranslatedMark 「今回の战、既に私の脑内では既に大まかな予定は决まっています」
+	PRINTFORML 「那么我就把这个在你的梦里再现一次」
+	;TranslatedMark 「ならばこれを一度、贵方の梦の中で再现します」
+	PRINTFORMW 「所以你如果不深究的话就喝主张吧，否则就请遵从我的策略」
+	;TranslatedMark 「そこで贵方が深手を负わなければ主张を饮みましょう、さもなくば私の策に从って顶きます」
+	PRINTFORML 原来如此，是说要在梦中战斗到底吗……
+	;TranslatedMark なるほど、梦の中で战い拔いて见せろということか……
+	PRINTFORML
+ELSE
+	PRINTFORML 当%ANAME(MASTER)%要睡觉的时候，不知从哪里传来了%ANAME(对象)%的声音……
+	;TranslatedMark %ANAME(MASTER)%が寝ようとすると、どこからともなく%ANAME(对象)%の声が闻こえてくる……
+	PRINTFORMW 「哎，又在梦里演习了吗？」
+	;TranslatedMark 「おや、また梦の中で演习されますか？」
+ENDIF
+PRINTFORML
+CALL ASK_YN("试一试", "先考虑一下")
+IF RESULT == 0
+	PRINTFORML 「那么请到这边来…」
+	;TranslatedMark 「ではこちらへ…」
+	PRINTFORML %ANAME(对象)%把%ANAME(MASTER)%带到寝室
+	;TranslatedMark %ANAME(对象)%に连れられベッドに寝る%ANAME(MASTER)%
+	PRINTFORMW
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORMW ・
+	PRINTFORML 注意到的时候在沙尘飞舞的荒地一只手拿着武器的%ANAME(MASTER)%
+	;TranslatedMark 气付いた时には砂尘舞う荒れ地で武器を片手に持っている%ANAME(MASTER)%
+	PRINTFORMW 既没有护卫，也没有马，待遇跟众多普通士兵一样，全都是第一次
+	;TranslatedMark 护卫もなく、马も无く、杂多な兵卒のような扱い、全てが初めてである
+	PRINTFORML 前面有数不尽骑兵的身影
+	;TranslatedMark 前方からは迫りくる骑兵の姿が数え切れない数见えてくる
+	PRINTFORML 在自己后方有很多步兵在血气方刚地迎击
+	;TranslatedMark 自らの后方には足并みそろわぬ杂多な步兵达が血の气盛んに迎え击たんとしている
+	PRINTFORMW 咽下唾沫，%ANAME(MASTER)%拿起了武器……
+	;TranslatedMark 固唾を饮みこみ%ANAME(MASTER)%は武器を构えた……
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORML ・
+	判定值 = ABL:MASTER:武斗 / 2
+	IF RAND:100 <= 判定值
+		IF KDVAR:对象:ドレミー_步兵の梦_成功 ==0
+			PRINTFORML 第一次理解到，步兵的视线是如此低矮，而骑兵的速度是如此的飞快、
+			;TranslatedMark 初めての见た步兵の眺めは低く、一方で意外なほどに骑兵は高く速く、
+			PRINTFORML 第一次见到高大的战马带来了无言的压迫感
+			;TranslatedMark そして马の大きさには初めて见るような威压感を感じた…
+			PRINTFORML 在脚边，其他步兵的尸骸散乱地倒在地上
+			;TranslatedMark 无秩序な密集、足场は既に他の步兵の骸で埋まっている
+			PRINTFORML 曾经自己有被这么多的士兵尸体被包围住吗
+			;TranslatedMark かつて自分がこれほど多くの味方の尸に围まれたことがあったか
+			PRINTFORMW 过去有被这么多士兵的血溅在身上吗
+			;TranslatedMark かつてこれほど多くの味方の血を浴びた事があったか
+			PRINTFORML 步兵的生命就是这么脆弱吗
+			;TranslatedMark 步兵とは、こうも容易く死ぬものなのか
+			PRINTFORML
+			PRINTFORML ・
+			PRINTFORML ・
+			PRINTFORMW ・
+			PRINTFORML 「辛苦了」
+			;TranslatedMark 「お疲れ样です%ANAME(MASTER)%」
+			PRINTFORMW 起床后%ANAME(对象)%坐在旁边
+			;TranslatedMark 起きると%ANAME(对象)%が傍で座っていた
+			PRINTFORML 「再现了步兵梦中的战场，怎么样？」
+			;TranslatedMark 「とある步兵の梦を元に再现した战场、如何でしたか？」
+			PRINTFORMW %ANAME(MASTER)%在坦率的表达感想后站了起来…
+			;TranslatedMark %ANAME(MASTER)%は素直な感想を述べてから起き上がった…
+			CALL COLOR_PRINTW(@"%ANAME(对象)%通过梦境了解了步兵的战斗！", カラー_注意)
+			;TranslatedMark @"%ANAME(对象)%の梦を通じて步兵の战いを理解した！", カラー_注意
+			CALL COLOR_PRINTW(@"%ANAME(MASTER)%的武斗上升了3", カラー_注意)
+			;TranslatedMark @"%ANAME(MASTER)%の武斗が3上升しました", カラー_注意
+			CALL LEARN_SKILL_GENERAL_BY_NAME(MASTER, "总体战＋")
+			SIF RESULT
+				CALL COLOR_PRINTW(@"%ANAME(MASTER)%习得了技能＜总体战＋＞", カラー_注意)
+				;TranslatedMark @"%ANAME(MASTER)%は＜总体战＋＞を得ました", カラー_注意
+			CFLAG:对象:好感度 += 500
+			ABL:MASTER:武斗 += 3
+			KDVAR:对象:ドレミー_步兵の梦_成功 = 1
+		ELSE
+			PRINTFORML 「辛苦了」
+			;TranslatedMark 「お疲れ样です%ANAME(MASTER)%」
+			PRINTFORMW 起床后%ANAME(对象)%坐在旁边
+			;TranslatedMark 起きると%ANAME(对象)%が傍で座っていた
+			PRINTFORML 「还是老样子的勇猛，好厉害啊」
+			;TranslatedMark 「相变わらずの狮子奋迅ぶり、凄いですねぇ」
+			PRINTFORMW %ANAME(MASTER)%在再次确认自己的坚强的同时站了起来…
+			;TranslatedMark %ANAME(MASTER)%は自分の强さを再确认しつつ起き上がった…
+			CALL COLOR_PRINTW(@"%ANAME(MASTER)%的武斗上升了1", カラー_注意)
+			;TranslatedMark @"%ANAME(MASTER)%の武斗が1上升しました", カラー_注意
+			CFLAG:对象:好感度 += 500
+			ABL:MASTER:武斗 += 1
+		ENDIF
+	ELSE
+		PRINTFORML 突然醒了，身上好像出了汗
+		;TranslatedMark ハッと目が觉めた、体中から脂汗が出ているようだ
+		PRINTFORML 好像在梦里死了…
+		;TranslatedMark どうやら梦の中で死んでしまったようだ…
+		PRINTFORML 「辛苦了」
+		;TranslatedMark 「お疲れ样です%ANAME(MASTER)%」
+		PRINTFORMW 起床后%ANAME(对象)%坐在旁边
+		;TranslatedMark 起きると%ANAME(对象)%が傍で座っていた
+		PRINTFORML 「怎么样？」
+		;TranslatedMark 「如何でしたか？」
+		PRINTFORMW %ANAME(MASTER)%在坦率的表达感想后站了起来…
+		;TranslatedMark %ANAME(MASTER)%は素直な感想を述べてから起き上がった…
+	ENDIF
+ELSE
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORML ・
+	PRINTFORML 「嘛，虽说是在梦中，但我讨厌战场啊」
+	;TranslatedMark 「まぁ梦の中でとはいえ战场は嫌ですからねぇ」
+	PRINTFORMW %ANAME(对象)%似乎松了一口气……
+	;TranslatedMark %ANAME(对象)%はホッとしているようだ……
+ENDIF
+KDVAR:对象:ドレミー_步兵の梦 = 1
+
+
+RETURN 1
+

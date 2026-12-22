@@ -1,0 +1,56 @@
+﻿;-------------------------------------------------
+;调教关数存在判定
+;-------------------------------------------------
+@TENTACLE_DOES_TRAIN()
+
+;-------------------------------------------------
+;调教陷落时メッセージ
+;-------------------------------------------------
+@TENTACLE_FALLEN_MSG(对象)
+#DIM 对象
+IF !GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_触手)
+	PRINTFORMW 在触手们的陵辱下、%ANAME(对象)%的身心皆已屈服
+	;TranslatedMark 触手たちの陵辱で、%ANAME(对象)%は心も体も折れてしまった
+	PRINTFORMW 看到时候了、触手们寄生了%ANAME(对象)%的肉体……
+	;TranslatedMark 顷合いを见计らって、触手たちは%ANAME(对象)%の肉体に寄生した……
+	IF TALENT:对象:烙印
+		PRINTFORML %ANAME(对象)%身上表明%ANAME(MASTER)%专用身份的烙印、
+		;TranslatedMark %ANAME(对象)%が%ANAME(MASTER)%专用であることを示す烙印を、
+		PRINTFORMW 在寄生触手的超常力量下消失了
+		;TranslatedMark 寄生した触手は超常的な力でかき消した
+		TALENT:对象:烙印 = 0
+	ELSE
+		PRINTFORMW 触手寄居在了%ANAME(对象)%的身体之中
+		;TranslatedMark 触手は%ANAME(对象)%の身体に巣食い始めた
+	ENDIF
+	IF TALENT:(对象):自尊心高
+		PRINTL
+		PRINTFORMW 在爬动着的触手之中的%ANAME(对象)%、露出了完全放弃的表情
+		;TranslatedMark %ANAME(对象)%は这い回る触手の中で、全てを谛めたような表情を浮かべている
+		PRINTFORMW 身体的每一个角落都被异形所玷污的%ANAME(对象)%、自尊心完全被摧毁了……
+		;TranslatedMark 身体の隅々まで异形に污され尽くしたことで、%ANAME(对象)%のプライドは完全に折れてしまったようだ……
+		CALL TALENT_LOSE_PRIDE(对象, 1, 1)
+	ENDIF
+ELSE
+	PRINTFORMW 触手们再次寄生了%ANAME(对象)%、在%PRONOUN(对象)%的意识中刻入了自己只不过是触手的苗床而已
+	;TranslatedMark 触手たちは再び%ANAME(对象)%に寄生し、%PRONOUN(对象)%の意识に自らが触手の苗床に过ぎないという刷り込みを行った
+	PRINTFORMW 被洗脑的%ANAME(对象)%、为了让触手增殖这唯一的目的、献出了自己的身体……
+	;TranslatedMark 洗脑された%ANAME(对象)%は、触手を增やすという唯一の目的のため、その身体を捧げることにした……
+ENDIF
+
+;-------------------------------------------------
+;调教陷落时にピアシングしたりする场合の处理
+;-------------------------------------------------
+@TENTACLE_FALLEN_LEAVE_MARK(对象)
+#DIM 对象
+LOCAL:1 = GET_COUNTRY_FROM_ID(特殊势力_触手)
+CALL COLOR_PRINTW(@"触手们、立即就把%ANAME(对象)%作为苗床开始使用了……", カラー_ピンク)
+FOR LOCAL, 0, 5
+	CALL FUCK_SP(对象, "欲望, 奉仕, 性交, 性技, 精爱, 排泄, Ｖ扩张, Ａ扩张, Ｃ, Ｖ, Ａ, Ｂ, Ｍ, 口淫, 接吻, 紧缚, 苦痛快乐, 被虐, Ｖ性交, Ａ性交", "处女丧失, 膣内射精, Ａ处女丧失, 接吻丧失, 肠内射精, 口内射精", LOCAL:1, GET_SPERM_ID("触手"), "触手", "触手", "", "轮奸")
+NEXT
+IF IS_FEMALE(对象) && !GETBIT(TALENT:对象:淫乱系, 素质_淫乱_苗床)
+	PRINTFORML %ANAME(对象)%的子宫被极细的触手钻了进去、注入了药液……
+	;TranslatedMark %ANAME(对象)%の子宫に极细の触手が潜り込み、药液を注入していく……
+	CALL COLOR_PRINTW(@"%ANAME(对象)%成为了＜苗床＞", カラー_ピンク)
+	SETBIT TALENT:对象:淫乱系, 素质_淫乱_苗床
+ENDIF

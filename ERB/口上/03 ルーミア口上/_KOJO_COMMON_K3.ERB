@@ -1,0 +1,722 @@
+﻿;-------------------------------------------------
+;共通部分
+;-------------------------------------------------
+
+;=================================================
+;●口上の存在判定
+;=================================================
+@KOJO_EXIST_K3
+
+;=================================================
+;●开始时
+;※状况にかかわらず常に实行される。取り扱い注意※
+;=================================================
+@KOJO_TRAIN_START_K3
+
+;=================================================
+;●终了时
+;※状况にかかわらず常に实行される。取り扱い注意※
+;=================================================
+@KOJO_TRAIN_END_K3
+
+;=================================================
+;●コマンド实行时(このキャラがプレイヤー侧のとき)
+;※状况にかかわらず常に实行される。取り扱い注意※
+;=================================================
+@KOJO_COM_TARGET_K3
+
+;=================================================
+;●コマンド实行时(このキャラがプレイヤー侧のとき)
+;※状况にかかわらず常に实行される。取り扱い注意※
+;=================================================
+@KOJO_COM_PLAYER_K3
+
+;=================================================
+;●コマンド实行前(ターゲット・プレイヤー问わず)
+;※地の文が表示される前に实行される。戻り值に1を设定する(RETURN 1)と地の文がカットされる
+;  必要に应じてKOJO_COM_TARGETの代わりに使う
+;※状况にかかわらず常に实行される。取り扱い注意※
+;=================================================
+@KOJO_COM_BEFORE_K3
+
+;ファーストキスフラグ（キス未经验だったらCFLAG:255を1にセット）
+SIF TALENT:无接吻经验
+	CFLAG:255 = 1
+;处女フラグ（处女だったらCFLAG:260を1にセット）
+SIF TALENT:处女
+	CFLAG:260 = 1
+;主人公が童贞フラグ（主人公が童贞だったらCFLAG:261を1にセット）
+SIF TALENT:MASTER:童贞
+	CFLAG:261 = 1
+
+RETURN 0
+
+;=================================================
+;●コマンド实行后(パラメータの变动处理が终わってから呼び出される)
+;※状况にかかわらず常に实行される。取り扱い注意※
+;=================================================
+@KOJO_COM_AFTER_K3
+;[虚ろ]状态の场合、口が塞がっている场合は口上を表示しない
+IF TALENT:空虚 || IS_EQUIP_CONTINUE(TARGET, "口装着")
+	RETURN 0
+ENDIF
+
+;ファーストキスフラグ（コマンド终了时にキス未经验じゃ无かったらCFLAG:255を0にセット）
+SIF !TALENT:无接吻经验
+	CFLAG:255 = 0
+;处女フラグ（コマンド终了时に处女じゃ无かったらCFLAG:260を0にセット）
+SIF !TALENT:处女
+	CFLAG:260 = 0
+;主人公が童贞フラグ（コマンド终了时に主人公が童贞じゃ无かったらCFLAG:261を0にセット）
+SIF !TALENT:MASTER:童贞
+	CFLAG:261 = 0
+
+PRINTL
+
+;-------------------------------------------------
+;初绝顶は使い回せそうなのでここに作成
+;-------------------------------------------------
+;-------------------------------------------------
+;初めてＣ绝顶
+;-------------------------------------------------
+IF NOWEX:Ｃ绝顶 > 0
+	IF CFLAG:220 == 0
+		CFLAG:220 = 1
+		;恋慕
+		IF TALENT:恋慕 || TALENT:服从
+			PRINTFORMW 「呀♥ 好烫啊♥」
+			;TranslatedMark 「やぁっ♥　イっちゃうぅっ♥」
+		;それ以外
+		ELSE
+			PRINTFORMW 「嗯♥」
+			;TranslatedMark 「あんっ♥」
+		ENDIF
+	;二回目以降
+	ELSE
+		;最强绝顶时
+		IF NOWEX:Ｃ绝顶 > 4
+			;常に表示されると多重绝顶时にうるさいので、以下适当に无言を织り交ぜておく
+			SELECTCASE RAND:8
+				CASE 0
+					PRINTFORML 「哎呀♥♥ 啊♥啊，啊♥啊啊啊―噗噫____♥♥♥」
+					;TranslatedMark 「やっ♥♥　あっ♥あ゛あっ♥あぁあ―z___ッ♥♥♥」
+				CASE 1
+					;PRINTFORML
+				CASE 2
+					PRINTFORML 「哈哈♥♥ 啊♥♥加油♥♥―噗噫____♥♥嗯♥♥」
+					;TranslatedMark 「はッ♥♥　あッ♥♥ッッ―♥♥―z___♥♥ッ♥♥」
+				CASE 3
+					;PRINTFORML
+				CASE 4
+					PRINTFORML 「天啊♥啊♥♥ 啊啊啊啊啊♥♥♥♥」
+					;TranslatedMark 「ひあ♥あッ♥♥　はあぁあぁッッ♥♥♥♥」
+				CASE 5
+					;PRINTFORML
+				CASE 6
+					PRINTFORML 「♥♥喵♥♥ 啊啊啊啊啊♥♥♥嘘♥♥」
+					;TranslatedMark 「♥♥にゃ♥♥　あぁあっッ♥♥♥ッ♥♥」
+				CASE 7
+					;PRINTFORML
+			ENDSELECT
+		;恋慕 or 服从 or 亲友
+		ELSEIF TALENT:恋慕 || TALENT:服从 || TALENT:亲友
+			SELECTCASE RAND:8;常に表示されると多重绝顶时にうるさいので无言を织り交ぜておく
+				CASE 0
+					PRINTFORML 「哎呀♥ 啊♥啊~啊~♥」
+					;TranslatedMark 「やあっ♥　あっ♥あぁあ～～～っ♥」
+				CASE 1
+					;PRINTFORML
+				CASE 2
+					;PRINTFORML
+				CASE 3
+					PRINTFORML 「呀♥ 好烫啊♥」
+					;TranslatedMark 「やぁっ♥　イっちゃうぅっ♥」
+				CASE 4
+					;PRINTFORML
+				CASE 5
+					;PRINTFORML
+				CASE 6
+					PRINTFORML 「嗯，嗯♥ 啊啊啊~♥♥」
+					;TranslatedMark 「んんっ♥　はぁあ～っっ♥♥」
+				CASE 7
+					;PRINTFORML
+			ENDSELECT
+		;それ以外
+		ELSE
+			SELECTCASE RAND:6;常に表示されると多重绝顶时にうるさいので无言を织り交ぜておく
+				CASE 0
+					PRINTFORML 「嗯～～～！啊！啊！」
+					;TranslatedMark 「んんっ～～～！　っ！　っ！」
+				CASE 1
+					;PRINTFORML
+				CASE 2
+					PRINTFORML 「哎呀！糟了…啊！」
+					;TranslatedMark 「やあっ！　イっちゃ…っ！」
+				CASE 3
+					;PRINTFORML
+				CASE 4
+					;PRINTFORML
+				CASE 5
+					PRINTFORML 「嗯！嗯……嘿！」
+					;TranslatedMark 「んんっ！　ん……っ！」
+			ENDSELECT
+		ENDIF
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;初めてＶ绝顶
+;-------------------------------------------------
+IF NOWEX:Ｖ绝顶 > 0
+	IF CFLAG:221 == 0
+		CFLAG:221 = 1
+		;恋慕
+		IF TALENT:恋慕 || TALENT:服从
+			PRINTFORMW 「啊啊♥ 这个，这个♥ 好喜欢♥」
+			;TranslatedMark 「ああっ♥　これっ♥　好きぃっ♥」
+		;それ以外
+		ELSE
+			PRINTFORMW 「啊啊…啊啊啊啊……」
+			;TranslatedMark 「ああっ！　…はあぁぁ……」
+		ENDIF
+	;二回目以降
+	ELSE
+		;最强绝顶时
+		IF NOWEX:Ｖ绝顶 > 4
+			;常に表示されると多重绝顶时にうるさいので、以下适当に无言を织り交ぜておく
+			SELECTCASE RAND:10
+				CASE 0
+					;PRINTFORML
+				CASE 1
+					PRINTFORML 「啊♥这样♥ ♥啊，啊♥啊，啊♥♥啊♥♥♥♥」
+					;TranslatedMark 「あッ♥きっ♥　♥あ゛っ♥あ゛あ゛♥♥ぁあ―ッ♥♥♥♥」
+				CASE 2
+					;PRINTFORML
+				CASE 3
+					PRINTFORML 「哈哈♥♥ ♥♥啊♥♥嗯啊♥啊♥啊啊啊啊♥♥♥」
+					;TranslatedMark 「はひッ♥♥　♥♥ッ♥♥ひあッ♥ッ♥ああッッ♥♥♥」
+				CASE 4
+					;PRINTFORML
+				CASE 5
+					PRINTFORML 「去了♥就要♥ 去了♥♥…嗯，嗯♥♥嗯♥♥♥」
+					;TranslatedMark 「イッ♥イクッ♥　イッ♥♥…っクぅうう♥♥っっ♥♥♥」
+				CASE 6
+					;PRINTFORML
+				CASE 7
+					PRINTFORML 「啊，啊♥♥ ♥♥啊，啊♥♥♥♥♥」」
+					;TranslatedMark 「あ゛－っ♥♥　♥♥あ゛あーーっっ♥♥♥♥♥」」
+				CASE 8
+					;PRINTFORML
+				CASE 9
+					PRINTFORML 「啊♥♥ 啊啊♥♥啊，啊♥啊，啊♥嗯啊啊啊啊♥♥♥♥」
+					;TranslatedMark 「っあ♥♥　ああっ♥♥あ゛っ♥あ゛♥んぁああぁ♥♥♥♥」
+			ENDSELECT
+		;恋慕 or 服从 or 亲友
+		ELSEIF TALENT:恋慕 || TALENT:服从 || TALENT:亲友
+			SELECTCASE RAND:8;常に表示されると多重绝顶时にうるさいので无言を织り交ぜておく
+				CASE 0
+					PRINTFORML 「啊♥ 啊啊♥ 哎呀♥♥」
+					;TranslatedMark 「あっ♥　ああっ♥　キちゃうぅっっ♥♥」
+				CASE 1
+					;PRINTFORML
+				CASE 2
+					PRINTFORML 「啊♥ 好棒！好棒！好棒♥♥」
+					;TranslatedMark 「あっ♥　イッ、イクッ！　イっちゃうぅうっ♥♥」
+				CASE 3
+					;PRINTFORML
+				CASE 4
+					PRINTFORML 「还要更多♥ 好舒服♥♥」
+					;TranslatedMark 「もっとぉっ♥　气持ちよくしてぇっっ♥♥」
+				CASE 5
+					;PRINTFORML
+				CASE 6
+					PRINTFORML 「啊啊♥…啊啊啊啊……♥♥」
+					;TranslatedMark 「ああっ♥…はあぁぁ……♥♥」
+				CASE 7
+					;PRINTFORML
+			ENDSELECT
+		;それ以外
+		ELSE
+			SELECTCASE RAND:6;常に表示されると多重绝顶时にうるさいので无言を织り交ぜておく
+				CASE 0
+					PRINTFORML 「嗯～～～！啊！啊！」
+					;TranslatedMark 「んんっ～～～！　っ！　っ！」
+				CASE 1
+					;PRINTFORML
+				CASE 2
+					PRINTFORML 「这样！好喜欢♥」
+					;TranslatedMark 「これっ！　好きぃっ♥」
+				CASE 3
+					;PRINTFORML
+				CASE 4
+					;PRINTFORML
+				CASE 5
+					PRINTFORML 「啊啊…啊啊啊啊……」
+					;TranslatedMark 「ああっ！　…はあぁぁ……」
+			ENDSELECT
+		ENDIF
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;初めてＡ绝顶
+;-------------------------------------------------
+IF NOWEX:Ａ绝顶 > 0
+	IF CFLAG:222 == 0
+		CFLAG:222 = 1
+		;恋慕
+		IF TALENT:恋慕 || TALENT:服从
+			PRINTFORMW 「更多♥ 更多的责弄屁股♥」
+			;TranslatedMark 「もっとっ♥　お尻弄ってぇ♥」
+		;それ以外
+		ELSE
+			PRINTFORMW 「啊！屁股…♥！」
+			;TranslatedMark 「あっ！　お尻でっ…♥！」
+		ENDIF
+	;二回目以降
+	ELSE
+		;最强绝顶时
+		IF NOWEX:Ａ绝顶 > 4
+			SELECTCASE RAND:8
+				CASE 0
+					PRINTFORML 「哈哈♥♥ ♥♥啊♥♥嗯啊♥啊♥啊啊啊啊♥♥♥」
+					;TranslatedMark 「はひッ♥♥　♥♥ッ♥♥ひあッ♥ッ♥ああッッ♥♥♥」
+				CASE 1
+					;PRINTFORML
+				CASE 2
+					;PRINTFORML
+				CASE 3
+					PRINTFORML 「去了♥就要♥ 去了♥♥…嗯，嗯♥♥嗯♥♥♥」
+					;TranslatedMark 「イッ♥イクッ♥　イッ♥♥…っクぅうう♥♥っっ♥♥♥」
+				CASE 4
+					;PRINTFORML
+				CASE 5
+					;PRINTFORML
+				CASE 6
+					PRINTFORML 「啊，啊♥♥ 啊，啊♥哈~♥♥♥嗯♥♥啊♥♥」
+					;TranslatedMark 「あ゛っ♥♥　あ゛ッ♥はあ゛ッ♥♥♥ッ♥♥ッ♥♥」
+				CASE 7
+					;PRINTFORML
+			ENDSELECT
+		;恋慕 or 服从 or 亲友
+		ELSEIF TALENT:恋慕 || TALENT:服从 || TALENT:亲友
+			SELECTCASE RAND:8;常に表示されると多重绝顶时にうるさいので无言を织り交ぜておく
+				CASE 0
+					PRINTFORML 「哎呀♥ 啊啊♥要去了♥♥」
+					;TranslatedMark 「やあっ♥　ああ♥キちゃうぅっっ♥♥」
+				CASE 1
+					;PRINTFORML
+				CASE 2
+					;PRINTFORML
+				CASE 3
+					PRINTFORML 「嗯啊啊♥ 再多一点…好舒服…♥」
+					;TranslatedMark 「んあぁっ♥　もっとぉ…气持ちよくしてぇ…♥」
+				CASE 4
+					;PRINTFORML
+				CASE 5
+					;PRINTFORML
+				CASE 6
+					PRINTFORML 「啊啊♥更多♥ 更多的责弄屁股♥」
+					;TranslatedMark 「ああっ♥もっとっ♥　お尻弄ってぇ♥」
+				CASE 7
+					;PRINTFORML
+			ENDSELECT
+		;それ以外
+		ELSE
+			SELECTCASE RAND:6;常に表示されると多重绝顶时にうるさいので无言を织り交ぜておく
+				CASE 0
+					PRINTFORML 「嗯～～～！啊！啊！」
+					;TranslatedMark 「んんっ～～～！　っ！　っ！」
+				CASE 1
+					;PRINTFORML
+				CASE 2
+					PRINTFORML 「啊！屁股…♥！」
+					;TranslatedMark 「あっ！　お尻でっ…♥！」
+				CASE 3
+					;PRINTFORML
+				CASE 4
+					;PRINTFORML
+				CASE 5
+					PRINTFORML 「啊啊…啊啊啊啊……」
+					;TranslatedMark 「ああっ！　…はあぁぁ……」
+			ENDSELECT
+		ENDIF
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;初めてＢ绝顶
+;-------------------------------------------------
+IF NOWEX:Ｂ绝顶 > 0
+	IF CFLAG:223 == 0
+		CFLAG:223 = 1
+		;恋慕
+		IF TALENT:恋慕 || TALENT:服从
+			PRINTFORMW 「哎呀♥ 啊啊♥ 好棒♥♥」
+			;TranslatedMark 「やあっ♥　ああ♥　イクぅっっ♥♥」
+		;それ以外
+		ELSE
+			PRINTFORMW 「嗯，嗯♥」
+			;TranslatedMark 「んっ、っ♥」
+		ENDIF
+	;二回目以降
+	ELSE
+		;最强绝顶时
+		IF NOWEX:Ｂ绝顶 > 4
+			SELECTCASE RAND:8
+				CASE 0
+					PRINTFORML 「哎呀♥ 啊，啊♥嗯，嗯♥♥♥♥♥」
+					;TranslatedMark 「やあっ♥　あ゛あっ♥イ゛グぅっっ♥♥♥♥♥」
+				CASE 1
+					;PRINTFORML
+				CASE 2
+					PRINTFORML 「去了♥ ♥啊，啊♥♥嘘♥♥―噗噫____♥♥♥」
+					;TranslatedMark 「はひっ♥　♥あ゛ッ♥♥ッ♥♥―z____ッ♥♥♥」
+				CASE 3
+					;PRINTFORML
+				CASE 4
+					PRINTFORML 「♥嗯♥嗯♥嗯啊♥――♥♥ー♥♥继续♥哈哈♥――♥♥」
+					;TranslatedMark 「♥ひ♥ッ♥ひあッ♥―ッ♥♥ーッ♥♥かッ♥はッ♥―ーッ♥♥」
+				CASE 5
+					;PRINTFORML
+				CASE 6
+					PRINTFORML 「喵♥♥ 啊♥嗯♥♥♥♥嗯♥♥」
+					;TranslatedMark 「にゃっ♥♥　あッ♥ッ♥♥♥♥ッ♥♥」
+				CASE 7
+					;PRINTFORML
+			ENDSELECT
+		;恋慕 or 服从 or 亲友
+		ELSEIF TALENT:恋慕 || TALENT:服从 || TALENT:亲友
+			SELECTCASE RAND:8;常に表示されると多重绝顶时にうるさいので无言を织り交ぜておく
+				CASE 0
+					PRINTFORML 「哎呀♥ 啊啊♥ 好棒♥♥」
+					;TranslatedMark 「やあっ♥　ああ♥　イクぅっっ♥♥」
+				CASE 1
+					;PRINTFORML
+				CASE 2
+					;PRINTFORML
+				CASE 3
+					PRINTFORML 「啊啊啊…♥ 更、更多…♥」
+					;TranslatedMark 「ふあぁっ！　…♥　もっと、イジってぇ…♥」
+				CASE 4
+					;PRINTFORML
+				CASE 5
+					;PRINTFORML
+				CASE 6
+					PRINTFORML 「哎呀♥ 胸部♥别欺负那里♥♥」
+					;TranslatedMark 「ふああっ♥　おっぱい♥いじいじしてぇっ♥♥」
+				CASE 7
+					;PRINTFORML
+			ENDSELECT
+		;それ以外
+		ELSE
+			SELECTCASE RAND:6;常に表示されると多重绝顶时にうるさいので无言を织り交ぜておく
+				CASE 0
+					PRINTFORML 「嗯，嗯♥」
+					;TranslatedMark 「んっ、っ♥」
+				CASE 1
+					;PRINTFORML
+				CASE 2
+					PRINTFORML 「啊！胸部…♥！」
+					;TranslatedMark 「あっ！　胸でっ…♥！」
+				CASE 3
+					;PRINTFORML
+				CASE 4
+					;PRINTFORML
+				CASE 5
+					PRINTFORML 「啊啊…啊啊啊啊啊…♥」
+					;TranslatedMark 「ああっ！　…はあぁぁ…♥」
+			ENDSELECT
+		ENDIF
+	ENDIF
+ENDIF
+
+;-------------------------------------------------
+;初めてＭ绝顶
+;-------------------------------------------------
+IF NOWEX:Ｍ绝顶 > 0
+	IF CFLAG:224 == 0
+		CFLAG:224 = 1
+		;恋慕
+		IF TALENT:恋慕 || TALENT:服从
+			PRINTFORMW 「嗯，嗯♥♥…♥」
+			;TranslatedMark 「んんっんっ♥♥…♥」
+		;それ以外
+		ELSE
+			PRINTFORMW 「嗯，嗯」
+			;TranslatedMark 「んんっ、っ」
+		ENDIF
+	;二回目以降
+	ELSE
+		;最强绝顶时
+		IF NOWEX:Ｍ绝顶 > 4
+			SELECTCASE RAND:8
+				CASE 0
+					PRINTFORML 「嗯~♥♥嗯，嗯♥♥」
+					;TranslatedMark 「ん゛ッ♥♥ん゛ん゛―ッ♥♥」
+				CASE 1
+					;PRINTFORML
+				CASE 2
+					;PRINTFORML
+				CASE 3
+					PRINTFORML 「嗯~♥♥ ―♥嗯♥♥♥―噗噫____♥♥啊♥」
+					;TranslatedMark 「ん゛ッ♥♥　―♥んん♥♥♥―z__ッ♥♥ッ♥」
+				CASE 4
+					;PRINTFORML
+				CASE 5
+					;PRINTFORML
+				CASE 6
+					PRINTFORML 「嗯♥ 嗯，嗯♥♥啊♥♥―噗噫____♥啊♥♥」
+					;TranslatedMark 「んッ♥　ん゛んッ♥♥ッ♥♥―z__ッ♥ッ♥♥」
+				CASE 7
+					;PRINTFORML
+			ENDSELECT
+		;恋慕 or 服从 or 亲友
+		ELSEIF TALENT:恋慕 || TALENT:服从 || TALENT:亲友
+			SELECTCASE RAND:8;常に表示されると多重绝顶时にうるさいので无言を织り交ぜておく
+				CASE 0
+					PRINTFORML 「嗯~♥ …呼啊啊…♥♥」
+					;TranslatedMark 「んん～っっ♥　…ふあぁ…♥♥」
+				CASE 1
+					;PRINTFORML
+				CASE 2
+					;PRINTFORML
+				CASE 3
+					PRINTFORML 「嗯，嗯♥♥ …嘴唇，好舒服……♥」
+					;TranslatedMark 「んんっ♥♥　…もっと、唇よくしてぇ……♥」
+				CASE 4
+					;PRINTFORML
+				CASE 5
+					;PRINTFORML
+				CASE 6
+					PRINTFORML 「嗯，嗯♥♥…♥」
+					;TranslatedMark 「んんっんっ♥♥…♥」
+				CASE 7
+					;PRINTFORML
+			ENDSELECT
+		;それ以外
+		ELSE
+			SELECTCASE RAND:6;常に表示されると多重绝顶时にうるさいので无言を织り交ぜておく
+				CASE 0
+					PRINTFORML 「嗯，嗯！嗯~」
+					;TranslatedMark 「んっ、っ！　んん～～」
+				CASE 1
+					;PRINTFORML
+				CASE 2
+					;PRINTFORML
+				CASE 3
+					PRINTFORML 「嗯！呼！啊！」
+					;TranslatedMark 「んん！　ふっ！　っ！」
+				CASE 4
+					;PRINTFORML
+				CASE 5
+					PRINTFORML 「嗯，嗯～！」
+					;TranslatedMark 「ふん、ん～～っ！」
+			ENDSELECT
+		ENDIF
+	ENDIF
+ENDIF
+
+;=================================================
+;●单体エンディング关系
+;=================================================
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;★ここから先にはエンディングが记述されています★
+;ネタバレを避けたい方は阅览しないようにご注意下さい。
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+@KOJO_SINGLE_ENDING_K3
+;单体エンディング
+;全都市を统一したとき、好感度5000以上かつ全キャラ中最も好感度が高いと表示される
+
+SETCOLOR カラー_黄
+;口上デイリー「ルーミア、EXになる！」で7回以上ルーミアに袭われる
+IF KDVAR:ルーミア_EXルーミア >= 7
+	PRINTFORML …
+	PRINTFORML ……
+	PRINTFORML ………
+	PRINTFORMW 魔法森林的深处
+	;TranslatedMark 魔法の森の奥深く
+	PRINTFORML
+	PRINTFORMW 在这个连生活在森林里的人都很少涉足的深境里，隐藏着一团完全不透光的黑雾
+	;TranslatedMark この森に生きる者ですら灭多に足を踏み入れない深域に、一切の光を通さない暗の玉が镇座する
+	PRINTFORML
+	PRINTFORMW 旁观者完全看不见里面正在进行着什么。只有通过黑暗中回响的娇声，才能猜测出其行为
+	;TranslatedMark その中で何が行われているか、傍目には分からない。ただ暗の中から响く娇声によってのみ、その行いを知るのみである
+	PRINTFORML
+	PRINTFORMW 「啊哈哈♥♥ 再多一点♥再多一点吧♥♥♥」
+	;TranslatedMark 「あはぁっ♥♥　もっとぉっ♥もっといっぱい出してぇっ♥♥♥」
+	PRINTFORML
+	PRINTFORMW ——乱世结束后，%ANAME(MASTER)%一直在这里被%ANAME(TARGET)%侵犯——
+	;TranslatedMark ――― 乱世が终わった后、%ANAME(MASTER)%は%ANAME(TARGET)%にずっとここで犯され续けている ―――
+	PRINTFORML
+	PRINTFORML 趁着记忆会消失，他好几次解开了她被施加的封印、
+	;TranslatedMark 记忆が无くなることをいい事に何度も彼女に施された封印を解いているうち、
+	PRINTFORMW 终于，完全解开了%ANAME(TARGET)%的封印，让丝带失去了效力
+	;TranslatedMark ついに%ANAME(TARGET)%の封印は完全に解かれ、リボンのお札は效力を失った
+	PRINTFORML
+	PRINTFORML 变成肉欲化身的%ANAME(TARGET)%将%ANAME(MASTER)%带回了自己的巢
+	;TranslatedMark 肉欲の化身となった%ANAME(TARGET)%は%ANAME(MASTER)%を自分の『巣』に连れ去り、
+	PRINTFORMW 在无尽的肉欲中，一味地贪图着%ANAME(MASTER)%的精液
+	;TranslatedMark 涌き上がる肉欲のままにひたすら%ANAME(MASTER)%の精を贪り续けている
+	PRINTFORML
+	PRINTFORMW 「嗯♥ 嗯？变得没有精神了呢。肚子饿了吗？那我给你吃吧♥」
+	;TranslatedMark 「あんっ♥　んー？　元气なくなってきたね。お腹すいたの？　それじゃあ私が食べさせてあげる♥」
+	PRINTFORML
+	PRINTFORMW %ANAME(TARGET)%把不知从哪里采购来的营养剂、精力剂、肉和水果等放进嘴里咀嚼
+	;TranslatedMark %ANAME(TARGET)%は、何处からか调达してきた栄养剂、精力剂、そして肉や果物などを口に入れて咀嚼する
+	PRINTFORML
+	PRINTFORMW 「张开嘴…♥ 嗯♥ 来吧…嗯…嗯…」
+	;TranslatedMark 「口あけて…♥　んん♥　れろ…ちゅ…えろぉ…」
+	PRINTFORML
+	PRINTFORMW 然后用嘴喂给%ANAME(MASTER)%。对于一刻也无法休息的%ANAME(MASTER)%来说，这是唯一的营养补给
+	;TranslatedMark そして口移しで%ANAME(MASTER)%に与える。一时も开放されない%ANAME(MASTER)%にとって、これが唯一の栄养补给だった
+	PRINTFORML
+	PRINTFORMW 既没有美味也没有难吃，只有%ANAME(TARGET)%的味道…
+	;TranslatedMark 美味いも不味いも无く、ただただ%ANAME(TARGET)%の味がした…
+	PRINTFORML
+	PRINTFORMW 「啊啊啊啊♥ 还不够，让我多吃点♥♥」
+	;TranslatedMark 「あぁあんっ♥　まだ足りないの、もっといっぱい食べさせてぇ♥♥」
+	PRINTFORML
+	PRINTFORMW %ANAME(TARGET)%的子宫将%ANAME(MASTER)%的精液吞食，吸收后转化为力量
+	;TranslatedMark 吐き出された%ANAME(MASTER)%の精を、%ANAME(TARGET)%の子宫はごくごくと饮み込み、吸收して力に变えている
+	PRINTFORML
+	PRINTFORML 子宫口变为了吸精口，因此无论射出多少次多少量，精液都不会外溢
+	;TranslatedMark 子宫口は吸精口へと变容し、それゆえいくら出しても出しても、精が外に溢れ漏れることは无く、
+	PRINTFORML
+	PRINTFORMW 终于%ANAME(TARGET)%的吸精口把%ANAME(MASTER)%阴茎的龟头整个叼进去不离开了
+	;TranslatedMark ついに%ANAME(TARGET)%の吸精口は%ANAME(MASTER)%のペニスの龟头を丸ごと咥え込んで离れなくなった
+	PRINTFORML
+	PRINTFORMW 持续暴露在人外所带来的快感中，%ANAME(MASTER)%的精神已经濒临崩溃……
+	;TranslatedMark 人外の快感に晒され续けて、%ANAME(MASTER)%の精神はもう崩坏寸前だった……
+	PRINTFORML
+	PRINTFORMW 「啊啊♥%ANAME(MASTER)%♥ 最喜欢了♥♥ 我的♥ 我会一直守护你的，%ANAME(MASTER)%♥♥」
+	;TranslatedMark 「ああっ♥%ANAME(MASTER)%っ♥　大好きっ♥♥　私がっ♥　ずっと%ANAME(MASTER)%を守ってあげるからっ♥♥」
+	PRINTFORML
+	PRINTFORMW 「所以请放心吧♥ 我的♥ 嗯啊♥ 是%ANAME(MASTER)%♥♥」
+	;TranslatedMark 「だから安心してね♥　私がっ♥　アんっ♥　%ANAME(MASTER)%のことをっ♥♥」
+	PRINTFORML
+	PRINTFORML
+	FONTSTYLE 1
+	PRINTFORML 「在死亡之前继续吃下去吧♥♥♥」
+	;TranslatedMark 「死　ぬ　ま　で　食　べ　续　け　て　ア　ゲ　ル　か　ら　ね　♥♥♥」
+	FONTSTYLE 0
+	PRINTFORML
+	PRINTFORMW
+	PRINTFORMW …… %ANAME(MASTER)%被自己轻率的行为，所导致的快乐地狱的黑暗所吞噬了……
+	;TranslatedMark ……　%ANAME(MASTER)%は、自らの轻率な行いが招いた快乐地狱の暗に饮まれていった　……
+	PRINTFORML
+	PRINTFORML
+	RESETCOLOR
+	PRINTFORMW 　　　　　　　　　　EX露米亚END
+	;TranslatedMark ＥＸルーミアＥＮＤ
+	PRINTFORML
+
+ELSE
+	PRINTFORML …
+	PRINTFORML ……
+	PRINTFORML ………
+	PRINTFORMW 「嗯…喵…」
+	;TranslatedMark 「んん…むにゃ…」
+	PRINTFORML
+	PRINTFORMW 刚起床的%ANAME(MASTER)%胸口就被%ANAME(TARGET)%抱住了
+	;TranslatedMark 起きぬけの%ANAME(MASTER)%の胸元に%ANAME(TARGET)%が抱きついている
+	PRINTFORML
+	PRINTFORMW ――乱世结束后，%ANAME(MASTER)%和%ANAME(TARGET)%一起生活着——
+	;TranslatedMark ――― 乱世が终わった后、%ANAME(MASTER)%と%ANAME(TARGET)%は一绪に暮らしている ―――
+	PRINTFORML
+	PRINTFORMW 不是作为战场上的伙伴，而是作为恋人过着平稳的生活
+	;TranslatedMark 战场のパートナーとしてではなく、恋人として、平穏な生活を送っていた
+	PRINTFORML
+	PRINTFORMW 两个人一起睡的时候，为了能睡得香甜，会在%ANAME(TARGET)%的黑暗中抱着睡觉。在这黑暗中看到的只有彼此的身影
+	;TranslatedMark 二人が一绪に寝るときは、ぐっすり眠れるよう%ANAME(TARGET)%が暗をまといながら眠るようにしている。この暗の中で见える物は互いの姿だけだ
+	PRINTFORML
+	PRINTFORMW 「嗯，嗯……嘿嘿♥ 早上好，%ANAME(MASTER)%」
+	;TranslatedMark 「んにゅ……えへへ♥　おはよ、%ANAME(MASTER)%」
+	PRINTFORML
+	PRINTFORMW 刚起床的%ANAME(TARGET)%就会把头蹭到%ANAME(MASTER)%的胸前撒娇起来
+	;TranslatedMark 起きぬけの%ANAME(TARGET)%は%ANAME(MASTER)%の胸板に头をすりすりと擦り当てて甘えてくる
+	PRINTFORML
+	PRINTFORMW 被那副可爱的样子吸引，%ANAME(MASTER)%会抱住%ANAME(TARGET)%吻上去。%ANAME(TARGET)%也会积极地回应
+	;TranslatedMark そんな样子が爱らしくて、%ANAME(MASTER)%は%ANAME(TARGET)%を抱き寄せてキスをする。そして%ANAME(TARGET)%もそれに应える
+	PRINTFORML
+	PRINTFORMW 「嗯♥ …嘿嘿，在这黑暗中，世界上就好像只有我们一样…」
+	;TranslatedMark 「ん♥　…えへへ、この暗の中だと、世界に私たちしか居ないみたい…」
+	PRINTFORML
+	PRINTFORMW 「…喂，%ANAME(MASTER)%。我现在感到非常满足…♥ 幸福就是这种感觉吧」
+	;TranslatedMark 「…ねえ、%ANAME(MASTER)%。私、今とても满たされてるって感じる…♥　幸せって、こういう感じなんだね」
+	PRINTFORML
+	PRINTFORMW 「只要有%ANAME(MASTER)%在，我什么都不要。今后也…一直，一起……在这里啊…♥ ……嗯…」
+	;TranslatedMark 「%ANAME(MASTER)%が居てくれれば私は何も要らないの。これからも…、ずっと、一绪に……居てね…♥　……くぅ…」
+	PRINTFORML
+	PRINTFORMW %ANAME(TARGET)%紧紧抱住了%ANAME(MASTER)%，准备睡个回笼觉
+	;TranslatedMark %ANAME(TARGET)%は%ANAME(MASTER)%にしがみつきながら二度寝しようとしている
+	PRINTFORML
+	PRINTFORMW 看着她可爱的样子，觉得就这么悠闲度过也不错，%ANAME(MASTER)%也睡了下来，抱住了%ANAME(TARGET)%，
+	;TranslatedMark そんな样子を见てまったりするの恶くない、と%ANAME(TARGET)%を抱き寄せ%ANAME(MASTER)%も二度寝することにした
+	PRINTFORML
+	PRINTFORMW 两个人，慵懒而幸福的每一天今后也会继续……
+	;TranslatedMark 二人の、怠惰で幸せな每日はこれからも续いて行く……
+	PRINTFORML
+	PRINTFORML
+	PRINTFORML
+	RESETCOLOR
+	PRINTFORMW 　　　　　　　　　　正常END
+	;TranslatedMark ノーマルＥＮＤ
+	PRINTFORML
+ENDIF
+;RETURNの值を0→1に变えると、デフォルトの单体エンディングメッセージがスキップされる
+RETURN 1
+
+@KOJO_DEAD_ENDING_K3
+;斩首エンディング
+;自势力が灭亡したときの选择肢で「……斩れ」を选择して主人公が死亡した场合に、好感度5000以上かつ全キャラ中最も好感度が高いと表示される
+;PRINTFORMW
+
+;RETURNの值を0→1に变えると、デフォルトの单体エンディングメッセージがスキップされる
+RETURN 0

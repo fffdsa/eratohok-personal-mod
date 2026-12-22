@@ -1,0 +1,68 @@
+﻿@KOJO_DAILY_K148_HELLO_AGAIN_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K148_HELLO_AGAIN_RATE(对象)
+#DIM 对象
+RETURN 50
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K148_HELLO_AGAIN_DECISION(对象)
+#DIM 对象
+#DIM 紫
+
+紫 = NAME_TO_CHARA("紫")
+
+SIF KDVAR:对象:隐岐奈_气づいてます
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0) && CHECK_KOJO_DAILY_HAPPEN(紫, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K148_HELLO_AGAIN_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K148_HELLO_AGAIN(对象)
+#DIM 对象
+#DIM 紫
+
+紫 = NAME_TO_CHARA("紫")
+
+KDVAR:对象:隐岐奈_气づいてます = 1
+
+PRINTFORMW 「说起来你的那个计策真是厉害啊！　这不是发现了非常出色的提案么？」
+PRINTFORMW 「正因为是你、我想不做到这种程度的话、应该都不会注意到我在支持你吧」
+PRINTFORMW 「哈哈哈、真会说呀、明明是在贤者面前」
+PRINTFORML %ANAME(对象)%和%ANAME(紫)%在一起喝酒
+PRINTFORMW 好像是熟人、相当放松地交谈着……
+PRINTFORMW 「嘛、现在都为同一势力效力。可要多多关照我啊」
+PRINTFORMW 「这边才是、可别拖后腿哟？」
+PRINTFORMW ……总觉得话里都带着刺、恐怕是因为双方是旧友的关系吧
+PRINTFORMW 决定不插入她们的交流中去……
+
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_PERSONAL, NO:紫, "肉体分解机")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(对象)%习得了技能＜肉体分解机＞", カラー_注意)
+
+CALL SKILL_LEARN_BY_NAME(紫, スキル_ジャンル_TROOP, NO:对象, "四月巫师")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(紫)%习得了技能＜四月巫师＞", カラー_注意)
+
+RETURN 1

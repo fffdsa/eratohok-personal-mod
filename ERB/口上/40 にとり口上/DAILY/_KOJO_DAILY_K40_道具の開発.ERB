@@ -1,0 +1,135 @@
+﻿@KOJO_DAILY_K40_MASTURBATION_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K40_MASTURBATION_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K40_MASTURBATION_DECISION(对象)
+#DIM 对象
+
+SIF ABL:对象:自慰 < ランク阈值:ランク_その他:ランク_D || ABL:对象:欲望 < ランク阈值:ランク_その他:ランク_C
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K40_MASTURBATION_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K40_MASTURBATION(对象)
+#DIM 对象
+
+PRINTFORMW %ANAME(对象)%好像正在测试新开发的「道具」……
+;TranslatedMark %ANAME(对象)%は新しく开发した「道具」をテストしているようだ……
+
+SELECTCASE IFRAND("0TO2", 1, "3", !TALENT:对象:处女, "4", !TALENT:对象:后庭处女)
+	CASE 0
+		;SHOW_IMAGE ai_k40_e2_1
+		CALL SHOW_IMAGE("ai_k40_e2_1", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「哈、啊、嗯、啊啊、啊♥」
+		;TranslatedMark 「はっ、あ、ンッ、あぁッ、あ♥」
+		PRINTFORMW 对象是新近开发出来的跳蛋，%ANAME(对象)%用自己的身体做起了试验
+		;TranslatedMark 新たに开发したローターの具合を、%ANAME(对象)%は自らの身で试している
+		PRINTFORMW 察知使用者喜好并准确作出振动的新功能完美地发挥出了作用，%ANAME(对象)%已经迎来了第二次的高潮
+		;TranslatedMark 使用者の好みを察知し的确に振动する机能はなかなかのもので、%ANAME(对象)%は既に二度绝顶していた
+		PRINTFORMW 「哈啊、不要、又、又来、啊、啊啊啊啊♥」
+		;TranslatedMark 「は、やだ、またっ、あ、アッ、あああっ♥」
+		PRINTFORML 颤抖着把跳蛋按在自己的\@ HAS_PENIS(对象) ? 肉棒 # 阴蒂 \@上，同时淫荡地扭动着腰肢
+		;TranslatedMark ぐりぐりと自らの\@ HAS_PENIS(对象) ? 肉棒 # クリトリス \@にローターを押しつけ、腰を淫らにくねらせる
+		PRINTFORMW 在迎来绝顶的同时，秘唇中喷涌出了炽热的淫液……
+		;TranslatedMark 绝顶を迎えると同时に、秘唇からぷしゃっと热い潮が喷き出した……
+		CALL FUCK(对象, "欲望, 性技, Ｃ, 自慰")
+	CASE 1
+		;SHOW_IMAGE ai_k40_e2_2
+		CALL SHOW_IMAGE("ai_k40_e2_2", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「哈、啊、嗯、啊啊、啊♥」
+		;TranslatedMark 「はっ、あ、ンッ、あぁッ、あ♥」
+		PRINTFORMW 对象是新近开发出的乳头帽，%ANAME(对象)%用自己的身体做起了试验
+		;TranslatedMark 新たに开发したニプルキャップの具合を、%ANAME(对象)%は自らの身で试している
+		PRINTFORMW 察知使用者喜好并准确吸吮弱点的新功能完美地发挥出了作用，%ANAME(对象)%已经迎来了第二次的高潮
+		;TranslatedMark 使用者の好みを察知し的确に吸い付く机能はなかなかのもので、%ANAME(对象)%は既に二度绝顶していた
+		PRINTFORMW 「哈啊、不要、又、又来、啊、啊啊啊啊♥」
+		;TranslatedMark 「は、やだ、またっ、あ、アッ、あああっ♥」
+		PRINTFORML 用不这样做就无法通过测试之类的谎话欺骗着自己，%ANAME(对象)%主动挺起了胸脯，允许机器尽情责备自己的肉体
+		;TranslatedMark そうしなければテストにならないからと言い译しながら、自ら胸を突き出すようにして、机械に己の肉体を责めさせていく
+		PRINTFORMW 在迎来绝顶的同时，喉咙深处发出了甜蜜的声音……
+		;TranslatedMark 绝顶を迎えると同时に、喉の奥から甘い声が零れ出した……
+		CALL FUCK(对象, "欲望, 性技, Ｂ, 自慰")
+	CASE 2
+		;SHOW_IMAGE ai_k40_e2_3
+		CALL SHOW_IMAGE("ai_k40_e2_3", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「嗯姆♥ 嗯、咕、呼姆姆♥」
+		;TranslatedMark 「んむっ♥　ん、く、ふむぅっ♥」
+		PRINTFORMW 对象是新开发出的振动棒，%ANAME(对象)%用自己的口腔做起了试验
+		;TranslatedMark 新たに开发したバイブを、%ANAME(对象)%は自らの口で试している
+		PRINTFORMW 察知使用者喜好并准确调整振动强度的新功能完美地发挥出了作用，%ANAME(对象)%已经迎来了第二次的高潮
+		;TranslatedMark 使用者の好みを察知し振动を调整する机能はなかなかのもので、%ANAME(对象)%は既に二度绝顶している
+		PRINTFORMW 「啾姆、嗯噗♥ 啾噜、唔、嗯嗯唔♥」
+		;TranslatedMark 「ちゅむっ、んふ♥　ぢゅるっ、ふ、んんぅっ♥」
+		PRINTFORMW 用不这样做就无法通过测试之类的谎话欺骗着自己，%ANAME(对象)%仿佛面对真正的阴茎一样，热心地为振动棒进行着奉仕
+		;TranslatedMark そうしなければテストにならないからと言い译しながら、本物のペニスにするように、%ANAME(对象)%は热心にバイブに奉仕する
+		PRINTFORMW 就在这期间，%ANAME(对象)%再次用口腔迎来了绝顶……
+		;TranslatedMark そうしている间に、%ANAME(对象)%は再び口腔で绝顶を迎えた……
+		CALL FUCK(对象, "欲望, 性技, 奉仕, Ｍ, 口淫")
+	CASE 3
+		;SHOW_IMAGE ai_k40_e2_4
+		CALL SHOW_IMAGE("ai_k40_e2_4", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「啊哈哈♥ 那里、在里面、一动一动地—、好厉害♥」
+		;TranslatedMark 「あはぁあッ♥　そこっ、奥、ごりごりってぇっ♥」
+		PRINTFORMW 对象是新开发出来的活塞机器，%ANAME(对象)%用自己的膣穴做起了实验
+		;TranslatedMark 新たに开发したピストンマシンを、%ANAME(对象)%は自らの膣で试している
+		PRINTFORMW 察知使用者喜好并准确发动进攻的新功能发挥了预想之上的作用，%ANAME(对象)%已经迎来了第二次的高潮
+		;TranslatedMark 使用者の好みを察知し的确に责める机能はなかなかのもので、%ANAME(对象)%は既に二度绝顶している
+		PRINTFORMW 「哈啊啊啊♥ 啊呜♥ 咿、啊、啊啊♥」
+		;TranslatedMark 「はああっ♥　あぅっ♥　ひ、あ、ああッ♥」
+		PRINTFORMW 早已忘记了测试的初衷，%ANAME(对象)%主动抬起了%STR_BODY("尻：感触", 对象)%，扭动腰肢迎合着机器从后方贯穿自己的动作
+		;TranslatedMark テストという名分も忘れ、%STR_BODY("尻：感触", 对象)%を差し出すようにして、后ろから机械に己を贯かせる
+		PRINTFORMW 在发出甘美声音的同时也达到了绝顶，秘唇中喷涌出了炽热的淫液……
+		;TranslatedMark 甘い声をあげて绝顶すると同时に、秘唇から热い潮が喷き出した……
+		CALL FUCK(对象, "欲望, 性交, Ｖ, Ｖ性交", "处女丧失", 0, "振动棒")
+	CASE 4
+		;SHOW_IMAGE ai_k40_e2_5
+		CALL SHOW_IMAGE("ai_k40_e2_5", 3200, "left")
+		;SHOW_IMAGE_END
+		PRINTFORMW 「啊哈哈♥ 那里、在里面、一动一动地、好厉害♥」
+		;TranslatedMark 「あはぁあッ♥　そこっ、奥、ごりごりってぇっ♥」
+		PRINTFORMW 对象是新开发出来的活塞机器，%ANAME(对象)%用自己的肛门做起了实验
+		;TranslatedMark 新たに开发したピストンマシンを、%ANAME(对象)%は自らのアナルで试している
+		PRINTFORMW 察知使用者喜好并准确发动进攻的新功能发挥了预想之上的作用，%ANAME(对象)%已经迎来了第二次的高潮
+		;TranslatedMark 使用者の好みを察知し的确に责める机能はなかなかのもので、%ANAME(对象)%は既に二度绝顶している
+		PRINTFORMW 「哈啊啊啊♥ 啊呜♥ 咿、啊、啊啊♥」
+		;TranslatedMark 「はああっ♥　あぅっ♥　ひ、あ、ああッ♥」
+		PRINTFORMW 早已忘记了测试的初衷，%ANAME(对象)%主动抬起了%STR_BODY("尻：感触", 对象)%，扭动腰肢迎合着机器从后方贯穿自己的动作
+		;TranslatedMark テストという名分も忘れ、%STR_BODY("尻：感触", 对象)%を差し出すようにして、后ろから机械に己を贯かせる
+		PRINTFORMW 在发出甘美声音的同时也达到了绝顶，空荡荡秘唇中喷涌出了炽热的淫液……
+		;TranslatedMark 甘い声をあげて绝顶すると同时に、がら空きの秘唇から热い潮が喷き出した……
+		CALL FUCK(对象, "欲望, 性交, Ａ, Ａ性交", "Ａ处女丧失", 0, "振动棒")
+ENDSELECT
+
+RETURN 1

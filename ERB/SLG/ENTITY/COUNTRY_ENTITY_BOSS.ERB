@@ -1,0 +1,26 @@
+﻿;========== 势力实体：换君主 ==========
+;认领流：S7（第二波）
+;入口：CALL COUNTRY_CHANGE_BOSS(势力, 新君主, 新颜色)  新颜色 = -1 表示不改
+;口径（已定，卷 §8.7）：只换君主 ID 与颜色，不碰科技——不调 COUNTRY_SET_TECHNOLOGY
+;科技留在势力里；倾向(AI 类型)与政策回合末自动重算，这里也不碰
+;外交方针随新君主的角色预设重新确定
+
+@COUNTRY_CHANGE_BOSS(势力, 新君主, 新颜色)
+#DIM 势力
+#DIM 新君主
+#DIM 新颜色
+
+;势力不存在或新君主非法：什么都不做，不静默改坏数据
+SIF !IS_COUNTRY(势力)
+	RETURN
+SIF 新君主 < 1
+	RETURN
+
+IF COUNTRY_BOSS:(势力) != 新君主
+	COUNTRY_BOSS:(势力) = 新君主
+	COUNTRY_AI_DIPLO:(势力) = 0
+	COUNTRY_AI_DIPLO_SET:(势力) = 0
+	CALL 初始化外交倾向(势力)
+ENDIF
+SIF 新颜色 >= 0
+	COUNTRY_COLOR:(势力) = 新颜色

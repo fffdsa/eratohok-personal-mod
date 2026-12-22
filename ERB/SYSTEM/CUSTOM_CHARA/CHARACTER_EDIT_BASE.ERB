@@ -1,0 +1,27 @@
+﻿@CHARACTER_EDIT_UI_BASE(对象)
+#DIM 对象
+PRINTBUTTON "[  体力]", 0
+PRINTFORML  现在:{MAXBASE:对象:体力}
+PRINTBUTTON "[  气力]", 1
+PRINTFORML  现在:{MAXBASE:对象:气力}
+PRINTBUTTON "[精神力]", 2
+PRINTFORML  现在:{MAXBASE:对象:精神力}
+
+
+@CHARACTER_EDIT_INPUT_BASE(对象, 入力值)
+#DIM 对象
+#DIM 入力值
+
+SIF !INRANGE(入力值, 0, 2)
+	RETURN 0
+
+PRINTFORML 输入数值 现在值{MAXBASE:对象:入力值} 
+PRINTFORML 编辑%BASENAME:入力值%中 0～5000)
+
+INPUT
+
+RESULT = LIMIT(RESULT, 0, 5000)
+
+MAXBASE:对象:入力值 = RESULT
+BASE:对象:入力值 = MAXBASE:对象:入力值
+

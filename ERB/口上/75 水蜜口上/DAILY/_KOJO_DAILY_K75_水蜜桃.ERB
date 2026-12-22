@@ -1,0 +1,146 @@
+﻿@KOJO_DAILY_K75_MAKELOVE_IN_FESTIVAL_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K75_MAKELOVE_IN_FESTIVAL_RATE(对象)
+#DIM 对象
+RETURN 30
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K75_MAKELOVE_IN_FESTIVAL_DECISION(对象)
+#DIM 对象
+
+SIF !IS_LOVER(对象)
+	RETURN 0
+
+SIF !HAS_PENIS(MASTER)
+	RETURN 0
+
+SIF KDVAR:对象:水蜜_水蜜桃
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 1, 0, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K75_MAKELOVE_IN_FESTIVAL_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K75_MAKELOVE_IN_FESTIVAL(对象)
+#DIM 对象
+
+
+PRINTFORML 「喂%ANAME(MASTER)%、傍晚有空吗？」
+PRINTFORMW 「听说人间之里有祭典、一起去吧」
+PRINTFORMW 在上班休息期间、被%ANAME(对象)%邀请了
+PRINTFORMW 祭典吗……虽然现在是非常艰苦的时期、但正是这种时候、也许更应该放松一下
+PRINTFORMW 重要的是、和%ANAME(对象)%一起度过这段时间也不错……
+PRINTFORML
+CALL ASK_YN("去吧", "拒绝")
+
+IF RESULT == 1
+	PRINTFORMW 「诶ー、真无聊啊」
+	PRINTFORMW 「没办法了。那就一个人去吧」
+	PRINTFORMW %ANAME(对象)%离开了……
+	KDVAR:对象:水蜜_水蜜桃 = 1
+	RETURN 1
+ENDIF
+
+
+PRINTFORMW 「所以、%ANAME(MASTER)%也一起去呢！」
+PRINTFORMW 「那么傍晚、我会准备好等你的！」
+PRINTFORMW
+PRINTFORMW
+PRINTFORMW
+CALL SINGLE_DRAWLINE
+PRINTFORMW
+PRINTFORMW
+PRINTFORMW
+PRINTFORMW 「哈啊……真开心啊！」
+PRINTFORMW 满脸笑容一只手拿着棉花糖的%ANAME(对象)%、看上去就像天真无邪的少女
+;SHOW_IMAGE ai_k75_e3_1
+CALL SHOW_IMAGE("ai_k75_e3_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 穿着浴衣的样子非常美丽……
+PRINTFORML
+CALL ASK_YN("出手", "忍耐")
+
+IF RESULT == 1
+	PRINTFORMW 不不、和这么可爱的妹子交往什么的、在想啥呢
+	PRINTFORMW 忍住涌起的欲望、两人愉快地聊著天回去了……
+	KDVAR:对象:水蜜_水蜜桃 = 1
+	RETURN 1
+ENDIF
+
+PRINTFORMW 「诶、っ呃、那个、%ANAME(MASTER)%？　怎么了？」
+PRINTFORMW 在祭典期间、再一起创造回忆也不错的吧
+PRINTFORMW 于是抓住了%ANAME(对象)%的手、把她带到了树林里
+PRINTFORMW 如果是这里的话应该不会被人看到吧……
+PRINTFORMW
+PRINTFORMW 「等一下っ……と、先说好、在这种地方っ……」
+PRINTFORMW 可能是因为太过羞耻了、%ANAME(对象)%想挣脱逃跑
+PRINTFORMW 于是把她强词夺理的嘴堵上、把膝盖顶在了%PRONOUN(对象)%的双腿之间令她无法逃跑……
+PRINTFORMW
+PRINTFORMW 「嗯っ……咕、呼啊呜……っ、啊、那里っ……啊」
+PRINTFORMW 用指尖不断搅动着%ANAME(对象)%的敏感点
+PRINTFORMW 可能是被快感吸引了、%ANAME(对象)%不再逃跑了
+PRINTFORMW 顺从了就好。随后开始好好地摆弄起来……
+PRINTFORMW 
+;SHOW_IMAGE ai_k75_e3_2
+CALL SHOW_IMAGE("ai_k75_e3_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「啊呜っ……啊っ、哈っ、啊啊っ……❤」
+PRINTFORMW %ANAME(对象)%抓住树干、屁股挺向%ANAME(MASTER)%、%ANAME(MASTER)%掏出肉棒之后缓缓插入了%ANAME(对象)%的膣穴里面
+PRINTFORMW %ANAME(对象)%发出了炽热的甜美喘息声……
+PRINTFORMW 
+PRINTFORMW 「啊啊っ、哈っ❤　那里哦っ、啊、っ啊、哈❤　好舒服っ、❤　还要更多、ぉ❤」
+PRINTFORMW %ANAME(对象)%好像完全记住了性爱的快感、不停扭动着腰肢想要更进一步的快乐
+PRINTFORMW 不久之后%PRONOUN(对象)%就达到了高潮、%ANAME(MASTER)%也在膣穴深处射出了精液……
+PRINTFORMW 
+PRINTFORMW 
+CALL FUCK(对象, "Ｃ, Ｖ, Ｂ, Ｍ, 欲望, 奉仕, 性交, 性技, 精爱, 露出, 接吻, Ｖ性交", "处女丧失, 接吻丧失, 膣内射精", GET_ID(MASTER), @"%ANAME(MASTER)%的嘴唇", ANAME(MASTER), "", "和奸")
+CALL FUCK(MASTER, "Ｃ, Ｍ, 欲望, 性交, 露出, 射精, 接吻, Ｖ插入", "童贞丧失, 接吻丧失", GET_SPERM_ID("不明"), @"%ANAME(对象)%的嘴唇", "",　@"%ANAME(对象)%的膣穴", "和奸")
+PRINTFORMW 
+PRINTFORMW 
+PRINTFORMW 「……真是的。还好没有被人发现、万一被人看见的话怎么办啊……」
+PRINTFORML 终于结束了性爱的两人踏上了归途、%ANAME(对象)%不停抱怨著
+PRINTFORMW 但是她满脸通红、丝毫不觉得她在生气……
+PRINTFORMW 「那个、我也不知道那种事情是不是不好」
+PRINTFORMW 「知道了吗？　在外面做那种事情是不行的吧？　如果被圣发现的话会被她说什么呢……」
+PRINTFORMW 确实如此。也许有点太过于得意忘形了
+PRINTFORMW ……但%ANAME(对象)%也是、感觉很不错的样子
+PRINTFORMW 「那个是、不想弄伤你而已。但是一开始做的是%ANAME(MASTER)%、所以必须要反省才行」
+PRINTFORMW 「……如果是在房间里面的话、就可以了。知道了吧？」
+PRINTFORMW 小声嘟囔著、%ANAME(对象)%满脸通红地移开了视线
+PRINTFORMW 不过怎么说呢、果然感觉还是有点不一样的吧……
+
+SIF !TALENT:对象:合意
+	CALL COLOR_PRINTW(@"取得了%ANAME(对象)%的合意", カラー_注意)
+
+CFLAG:对象:好感度 += 100
+CFLAG:对象:从属度 += 100
+CFLAG:对象:依存度 += 100
+TALENT:对象:合意 = 1
+TALENT:对象:チョロイン = 1
+
+KDVAR:对象:水蜜_水蜜桃 = 1
+
+
+RETURN 1
+

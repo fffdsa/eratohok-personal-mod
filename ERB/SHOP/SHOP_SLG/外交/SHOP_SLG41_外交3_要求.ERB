@@ -1,0 +1,1246 @@
+﻿;外交で相手に要求をした场合の处理
+;(ただし「降伏劝告」は DIPLOMACY_EACH.ERB)
+
+;-------------------------------------------------
+;要求时の共通处理
+;ARG:0は对象、ARG:1は判定の难易度
+;ARG:2に1を渡すと、服从系素质を持つキャラに对して判定をスキップ
+;要求が通った场合1、通らなかった场合0、处理をキャンセルした场合は-1を返す
+;-------------------------------------------------
+@DIPLOMACY_REQUEST_COMMON(ARG:0, ARG:1, ARG:2 = 0)
+LOCAL:4 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+LOCAL:5 = GET_COUNTRY_BOSS(ARG:0)
+
+;(从属国パッチ)相手势力が傀儡国であるにもかかわらず相手势力の君主に奴隶士官フラグが付与されていないとき奴隶士官フラグを付与
+IF 奴隶士官フラグ:(LOCAL:5):0 != 1 && COUNTRY_Protectorate:(CFLAG:MASTER:所属) == 1 && COUNTRY_Protectorate:(ARG:0) == 4 && COUNTRY_Protectorate_REFERENCE:(ARG:0):2 == CFLAG:MASTER:所属
+	奴隶士官フラグ:(LOCAL:5):0 = 1
+ENDIF
+
+;(从属国パッチ)相手势力の君主に奴隶士官フラグが付与されているとき(=相手势力が傀儡国)要求は必ず通る
+IF 奴隶士官フラグ:(LOCAL:5):0 == 1
+	PRINTFORMW 作为傀儡政权的%ANAME(LOCAL:5)%完全不能违抗%ANAME(MASTER)%的要求！
+	;TranslatedMark 傀儡政权である%ANAME(LOCAL:5)%は%ANAME(MASTER)%の要求に逆らえない！
+	;关系恶化
+	CALL CHANGE_RELATION_C_TO_C(ARG:0, CFLAG:MASTER:所属, -70, 100)
+	CALL SET_FAVOR(ARG:0, CFLAG:MASTER:所属, -1133)
+	RETURN 1
+ENDIF
+
+;●武力による胁しが通るかどうかを判定
+LOCAL:10 = 0
+
+;势力同士の邻接关系マップを作成
+CALL TMP_CREATE_COUNTRY_NEIBORING_MAP
+
+CALL TMP_CREATE_SUM_ECONOMY_MAP
+CALL TMP_CREATE_SUM_SOLDIER_MAP
+CALL TMP_CREATE_POLITICS_POWER_MAP
+
+LOCAL:6 = TMP_SUM_ECONOMY:(CFLAG:MASTER:所属)
+LOCAL:7 = TMP_SUM_ECONOMY:(ARG:0)
+
+LOCAL:8 = 0
+FOR LOCAL:0, 1, MAX_COUNTRY
+	SIF TMP_COUNTRY_IS_NEIBORING:(CFLAG:MASTER:所属):(LOCAL:0)
+		LOCAL:8 += TMP_SUM_ECONOMY:(LOCAL:0)
+NEXT
+
+;※条件は降伏劝告より缓和、引数で要求内容边り参照して变化できるようにしたいなぁ
+LOCAL:10 = DIPLOMACY_REQUEST_CHECK(CFLAG:MASTER:所属, ARG:0, ARG:1, 1)
+
+;既に要求を饮んだことがあり、前回と同样の方法が通用する场合
+IF (LOCAL:10 && CFLAG:(LOCAL:5):外交要求成功フラグ == 1) || ((CFLAG:(LOCAL:5):外交要求成功フラグ == 2 && (TALENT:(LOCAL:5):烙印 || TALENT:(LOCAL:5):服从 || TALENT:(LOCAL:5):隶属 || (GETBIT(TALENT:(LOCAL:5):淫乱系, 素质_淫乱_マゾ) && TALENT:(LOCAL:5):恋慕)))) || (CFLAG:(LOCAL:5):外交要求成功フラグ == 3 && GETBIT(TALENT:(LOCAL:5):淫乱系, 素质_淫乱_药物中毒))
+	IF (CFLAG:(LOCAL:5):外交要求成功フラグ == 2) || (TALENT:(LOCAL:5):烙印 || TALENT:(LOCAL:5):服从 || TALENT:(LOCAL:5):隶属 || (GETBIT(TALENT:(LOCAL:5):淫乱系, 素质_淫乱_マゾ) && TALENT:(LOCAL:5):恋慕))
+		PRINTFORMW 虽然%ANAME(LOCAL:5)%的眼中露出了为难的神色、但是还是用着谄媚的声音答应了%ANAME(MASTER)%的要求
+		;TranslatedMark %ANAME(LOCAL:5)%は困ったように瞳を彷徨わせながらも、媚びるような声で%ANAME(MASTER)%の要求を受け入れた
+		CALL DIPLOMACY_REQUEST_GOHOUBI(ARG:0)
+	ELSEIF CFLAG:(LOCAL:5):外交要求成功フラグ == 3 && GETBIT(TALENT:(LOCAL:5):淫乱系, 素质_淫乱_药物中毒)
+		PRINTFORMW %ANAME(LOCAL:5)%带着空虚的眼神、对%ANAME(MASTER)%说道只要有药的话就会服从
+		;TranslatedMark %ANAME(LOCAL:5)%は虚ろな瞳で、从うから药をくれるよう%ANAME(MASTER)%に诉えてきた
+		CALL DIPLOMACY_REQUEST_DRUG(ARG:0)
+	ELSEIF CFLAG:(LOCAL:5):外交要求成功フラグ == 4 && GETBIT(TALENT:(LOCAL:5):淫乱系, 素质_淫乱_傀儡)
+		PRINTFORMW %ANAME(MASTER)%打了一个响指、%ANAME(LOCAL:5)%的眼神顿时变得空虚了，点了点头
+		;TranslatedMark %ANAME(MASTER)%が指を鸣らすと、%ANAME(LOCAL:5)%は虚ろな瞳になり、その言叶に颔いた
+		CALL DIPLOMACY_REQUEST_HYPNOSIS(ARG:0)
+	ELSEIF TALENT:(LOCAL:5):反抗的 || TALENT:(LOCAL:5):傲慢 || TALENT:(LOCAL:5):自尊心高
+		PRINTFORMW %ANAME(LOCAL:5)%厌恶地盯着%ANAME(MASTER)%、用充满了怒气的低沉语调答应了要求
+		;TranslatedMark %ANAME(LOCAL:5)%は%ANAME(MASTER)%を恨めしそうに睨みながら、怒气の篭った声で要求を受け入れた
+	ELSE
+		PRINTFORMW %ANAME(LOCAL:5)%露出了悲痛的表情、用疲惫的声音答应了%ANAME(MASTER)%的要求
+		;TranslatedMark %ANAME(LOCAL:5)%は悲痛な表情を浮かべると、疲れたような声で%ANAME(MASTER)%の要求を受け入れた
+	ENDIF
+	DIPLOMACY_HATE:(CFLAG:MASTER:所属) += 2
+	RETURN 1
+
+ELSEIF ARG:2 && (TALENT:(LOCAL:5):烙印 || TALENT:(LOCAL:5):服从 || TALENT:(LOCAL:5):隶属 || (GETBIT(TALENT:(LOCAL:5):淫乱系, 素质_淫乱_マゾ) && TALENT:(LOCAL:5):恋慕))
+	IF TALENT:(LOCAL:5):烙印
+		PRINTFORMW 已经被烙印，成为了%ANAME(MASTER)%的所有物的%ANAME(LOCAL:5)%、没有拒绝地点了点头
+		;TranslatedMark 既に%ANAME(MASTER)%に烙印を刻み付けられ所有物となった%ANAME(LOCAL:5)%は、断ることも出来ず颔いた
+		PRINTFORMW ……好像看上去有些高兴
+		;TranslatedMark ……心なしか嬉しそうに见える
+		CFLAG:(LOCAL:5):外交要求成功フラグ = 2
+		CALL DIPLOMACY_REQUEST_GOHOUBI(ARG:0)
+	ELSE
+		PRINTFORMW 已经陶醉在%ANAME(MASTER)%中的%ANAME(LOCAL:5)%，移开视线点点头
+		;TranslatedMark 既に%ANAME(MASTER)%に陶醉しきった%ANAME(LOCAL:5)%は、目を逸らしながらも颔いた
+		PRINTFORMW ……好像看上去有些高兴
+		;TranslatedMark ……心なしか嬉しそうに见える
+		CFLAG:(LOCAL:5):外交要求成功フラグ = 2
+		CALL DIPLOMACY_REQUEST_GOHOUBI(ARG:0)
+	ENDIF
+	DIPLOMACY_HATE:(CFLAG:MASTER:所属) += 2
+	RETURN 1
+
+;要求を饮んだことがない or 前回の方法が通用しない场合
+ELSE
+	IF ARG:2 && TALENT:(LOCAL:5):恋慕
+		PRINTFORML %ANAME(LOCAL:5)%一瞬间露出了迷茫的眼神显得有些犹豫、
+		;TranslatedMark %ANAME(LOCAL:5)%は一瞬迷うように瞳を彷徨わせたが、
+		PRINTFORMW 但是很快就开始摇着头、说着不可能接受那样的事情直接拒绝了
+		;TranslatedMark すぐに我に返ったように首を振って、そんなこと出来るわけがないと断った
+	ELSEIF TALENT:(LOCAL:5):反抗的 || TALENT:(LOCAL:5):傲慢 || TALENT:(LOCAL:5):自尊心高
+		PRINTFORMW ……但是、%ANAME(LOCAL:5)%怒声道开什么玩笑
+		;TranslatedMark ……だが、%ANAME(LOCAL:5)%は何の冗谈かと笑い飞ばした
+	ELSE
+		PRINTFORMW ……但是、%ANAME(LOCAL:5)%用强烈的语气说着不可能接受那样的事情直接拒绝了
+		;TranslatedMark ……だが、%ANAME(LOCAL:5)%はそんなこと出来るわけがないと强い口调で断った
+	ENDIF
+	LOCAL:11 = 0
+	LOCAL:12 = 0
+	PRINTFORML [0]以国力为背景威胁
+	;TranslatedMark [0] 国力を背景に胁す
+	IF TALENT:(LOCAL:5):烙印 || TALENT:(LOCAL:5):服从 || TALENT:(LOCAL:5):隶属 || (GETBIT(TALENT:(LOCAL:5):淫乱系, 素质_淫乱_マゾ) && TALENT:(LOCAL:5):恋慕)
+		PRINTFORML [1]低声道想要快感么
+		;TranslatedMark [1] 快乐で言うことを闻かせる
+		LOCAL:11 = 1
+	ENDIF
+	IF GETBIT(TALENT:(LOCAL:5):淫乱系, 素质_淫乱_药物中毒)
+		PRINTFORML [2]低声道想要药物么
+		;TranslatedMark [2] 药物で言うことを闻かせる
+		LOCAL:12 = 1
+	ENDIF
+	IF GETBIT(TALENT:(LOCAL:5):淫乱系, 素质_淫乱_傀儡)
+		PRINTFORML [3]使用催眠术
+		;TranslatedMark [3] 催眠术をかける
+		LOCAL:13 = 1
+	ENDIF
+	PRINTFORML [4]放弃…
+	;TranslatedMark [4] 谛める…
+
+	$INPUT_LOOP
+	INPUT
+	;武力で胁す
+	IF RESULT == 0
+		IF DIPLOMACY_REQUEST_CHECK(CFLAG:MASTER:所属, ARG:0, ARG:1)
+			PRINTFORMW %ANAME(MASTER)%露骨的提出了两国的国力之差来进行交涉
+			;TranslatedMark %ANAME(MASTER)%は露骨に两国の国力の差をチラつかせながら交渉した
+			IF TALENT:(LOCAL:5):反抗的 || TALENT:(LOCAL:5):傲慢 || TALENT:(LOCAL:5):自尊心高
+				PRINTFORMW %ANAME(LOCAL:5)%因为%ANAME(MASTER)%的话显得有些焦急、但是在势力压倒性的力量差距上无法进行反驳
+				;TranslatedMark %ANAME(LOCAL:5)%は%ANAME(MASTER)%の言叶に明らかに苛立っているが、势力の力量の压倒的な差を前に反论できずにいる
+				PRINTFORMW ……然后、%ANAME(LOCAL:5)%压抑着愤怒的声音、承诺会服从要求
+				;TranslatedMark ……やがて、%ANAME(LOCAL:5)%は怒りを押し杀した声で、要求に从うことを约束した
+			ELSE
+				PRINTFORMW %ANAME(LOCAL:5)%面对着%ANAME(MASTER)%如同威胁一般的话、露出了痛苦的表情保持着沉默
+				;TranslatedMark %ANAME(LOCAL:5)%は%ANAME(MASTER)%の胁しも同然の言叶の前に、苦しげな表情で押し黙っている
+				PRINTFORMW ……然后、%ANAME(LOCAL:5)%就像是放弃了一样、承诺会服从%ANAME(MASTER)%的要求
+				;TranslatedMark ……やがて、%ANAME(LOCAL:5)%は谛めたようにして、%ANAME(MASTER)%の要求に从うことを约束した
+			ENDIF
+
+			;关系恶化
+			CALL CHANGE_RELATION_C_TO_C(ARG:0, CFLAG:MASTER:所属, -100, 150)
+			CALL SET_FAVOR(ARG:0, CFLAG:MASTER:所属, -1666)
+
+			;性的な要求なら周围からの评判も恶化
+			IF ARG:2
+				FOR LOCAL:0, 1, MAX_COUNTRY
+					SIF IS_COUNTRY(LOCAL:0) && LOCAL:0 != CFLAG:MASTER:所属
+						CALL CHANGE_RELATION_C_TO_C(LOCAL:0, CFLAG:MASTER:所属, -100, 50)
+						CALL SET_FAVOR(LOCAL:0, CFLAG:MASTER:所属, -1000)
+				NEXT
+			ENDIF
+
+			CFLAG:(LOCAL:5):外交要求成功フラグ = 1
+			DIPLOMACY_HATE:(CFLAG:MASTER:所属) += 4
+			RETURN 1
+
+		ELSE
+			IF TALENT:(LOCAL:5):反抗的 || TALENT:(LOCAL:5):傲慢 || TALENT:(LOCAL:5):自尊心高
+				PRINTFORMW %ANAME(MASTER)%在那热情地诉说着两国的武力差距的话、%ANAME(LOCAL:5)%当作完全没有听道…
+				;TranslatedMark %ANAME(MASTER)%は两国の武力の差を热心に语りかけたが、%ANAME(LOCAL:5)%は闻く耳を持たなかった…
+			ELSE
+				PRINTFORMW %ANAME(MASTER)%在那热情地诉说着两国的武力差距的话、%ANAME(LOCAL:5)%冷静的进行着反驳…
+				;TranslatedMark %ANAME(MASTER)%は两国の武力の差を热心に语りかけたが、%ANAME(LOCAL:5)%に冷静に反论され话が进まなかった…
+			ENDIF
+
+			RETURN 0
+		ENDIF
+
+	;快乐で言うことを闻かせる
+	ELSEIF RESULT == 1 && LOCAL:11
+		;口上の表示
+		PRINTFORMW %ANAME(MASTER)%让%ANAME(LOCAL:5)%斥退了其他无关的人
+		;TranslatedMark %ANAME(MASTER)%は%ANAME(LOCAL:5)%に人払いをするように求めた
+		PRINTFORMW ………………
+		PRINTFORML 然后%ANAME(MASTER)%急不可耐地搂了上去开始爱抚%ANAME(LOCAL:5)%的身体
+		;TranslatedMark %ANAME(MASTER)%は%ANAME(LOCAL:5)%の体を焦らすような手付きで爱抚しながら、
+		PRINTFORMW 在%ANAME(LOCAL:5)%的耳边低声说道答应要求的话就会给你丰富的奨励
+		;TranslatedMark 要求を饮んだらご褒美にたっぷり虐めてやると%ANAME(LOCAL:5)%の耳元で嗫いた
+		PRINTL
+
+		;●实行值の计算
+		CVARSET TCVAR, 24, -10000
+		CVARSET TCVAR, 25, 10000
+
+		;实行值の设定
+		TCVAR:(LOCAL:5):25 = 110
+
+		LOCAL:2 = 0
+		IF CFLAG:(LOCAL:5):4 < 1500
+			LOCAL:2 = MAX(CFLAG:(LOCAL:5):4 / 100, 0)
+		ELSE
+			LOCAL:2 = MIN((CFLAG:(LOCAL:5):4 - 1500) / 500 + 15, 200)
+		ENDIF
+		CALL COM_ORDER_ELEMENT(LOCAL:5, "从属度", LOCAL:2)
+
+		LOCAL:2 = 0
+		IF CFLAG:(LOCAL:5):3 < 1500
+			LOCAL:2 = MAX(CFLAG:(LOCAL:5):3 / 100, 0)
+		ELSE
+			LOCAL:2 = MIN((CFLAG:(LOCAL:5):3 - 1500) / 500 + 15, 200)
+		ENDIF
+		CALL COM_ORDER_ELEMENT(LOCAL:5, "依存度", LOCAL:2)
+
+		IF TALENT:(LOCAL:5):隶属
+			CALL COM_ORDER_ELEMENT(LOCAL:5, "隶属", 50)
+		ELSEIF TALENT:(LOCAL:5):服从
+			CALL COM_ORDER_ELEMENT(LOCAL:5, "服从", 25)
+		ENDIF
+
+		SIF TALENT:(LOCAL:5):烙印
+			CALL COM_ORDER_ELEMENT(LOCAL:5, "烙印", 15)
+
+		IF TALENT:(LOCAL:5):亲爱
+			CALL COM_ORDER_ELEMENT(LOCAL:5, "亲爱", 20)
+		ELSEIF TALENT:(LOCAL:5):恋慕
+			CALL COM_ORDER_ELEMENT(LOCAL:5, "恋慕", 10)
+		ENDIF
+
+		SIF GETBIT(TALENT:(LOCAL:5):淫乱系, 素质_淫乱_マゾ)
+			CALL COM_ORDER_ELEMENT(LOCAL:5, "被虐狂", 20)
+
+		CALL COM_ORDER_ELEMENT(LOCAL:5, "欲望", ABL:(LOCAL:5):欲望 * 2)
+
+		SIF TALENT:(LOCAL:5):胆怯
+			CALL COM_ORDER_ELEMENT(LOCAL:5, "胆怯", 8)
+		SIF TALENT:(LOCAL:5):反抗的
+			CALL COM_ORDER_ELEMENT(LOCAL:5, "反抗的", -5)
+		SIF TALENT:(LOCAL:5):坚强
+			CALL COM_ORDER_ELEMENT(LOCAL:5, "坚强", -10)
+		SIF TALENT:(LOCAL:5):坦率
+			CALL COM_ORDER_ELEMENT(LOCAL:5, "坦率", 5)
+		SIF TALENT:(LOCAL:5):自尊心高
+			CALL COM_ORDER_ELEMENT(LOCAL:5, "自尊心高", -15)
+		SIF TALENT:(LOCAL:5):傲慢
+			CALL COM_ORDER_ELEMENT(LOCAL:5, "傲慢", -5)
+		SIF TALENT:(LOCAL:5):自尊心低
+			CALL COM_ORDER_ELEMENT(LOCAL:5, "自尊心低", 10)
+		SIF TALENT:(LOCAL:5):自制心
+			CALL COM_ORDER_ELEMENT(LOCAL:5, "自制心", -15)
+		SIF TALENT:(LOCAL:5):难以越过的底线
+			CALL COM_ORDER_ELEMENT(LOCAL:5, "难以越过的底线", -10)
+
+		SELECTCASE CONFIG:314
+			CASE 2
+				CALL COM_ORDER_ELEMENT(LOCAL:5, "难易度补正", -5)
+			CASE 3
+				CALL COM_ORDER_ELEMENT(LOCAL:5, "难易度补正", -10)
+			CASE 4
+				CALL COM_ORDER_ELEMENT(LOCAL:5, "难易度补正", -20)
+		ENDSELECT
+
+
+		;判定结果を表示
+		PRINTFORMW  ={TCVAR:(LOCAL:5):24} %TOSTR_COMPARE(TCVAR:(LOCAL:5):24, TCVAR:(LOCAL:5):25)%执行值{TCVAR:(LOCAL:5):25}
+		;TranslatedMark = {TCVAR:(LOCAL:5):24} %TOSTR_COMPARE(TCVAR:(LOCAL:5):24, TCVAR:(LOCAL:5):25)% 实行值{TCVAR:(LOCAL:5):25}
+
+		;实行判定
+		IF TCVAR:(LOCAL:5):24 >= TCVAR:(LOCAL:5):25
+			PRINTFORMW ………………
+			PRINTFORML 持续爱抚一段时间后，%ANAME(LOCAL:5)%露出了完全陶醉的表情、
+			;TranslatedMark しばらく爱抚を续けると、%ANAME(LOCAL:5)%はすっかり陶醉した表情になり、
+			PRINTFORMW 用谄媚的态度承诺会接受%ANAME(MASTER)%的要求
+			;TranslatedMark 媚びるような态度で%ANAME(MASTER)%の要求を饮むことを约束した
+			CFLAG:(LOCAL:5):外交要求成功フラグ = 2
+			DIPLOMACY_HATE:(CFLAG:MASTER:所属) += 5
+			RETURN 2
+		ELSE
+			PRINTFORML 但是、这种条件即使是%ANAME(MASTER)%的请求也无法答应、
+			;TranslatedMark だが、いくら%ANAME(MASTER)%の赖みでもそれだけは应えることが出来ないと、
+			PRINTFORMW 感到非常抱歉的%ANAME(LOCAL:5)%闭上眼睛拒绝了要求
+			;TranslatedMark %ANAME(LOCAL:5)%は申し译なさそうに目を伏せて拒んだ
+			RETURN 0
+		ENDIF
+	ELSEIF RESULT == 2 && LOCAL:12
+		;口上の表示
+		PRINTFORMW %ANAME(MASTER)%让%ANAME(LOCAL:5)%斥退了其他无关的人
+		;TranslatedMark %ANAME(MASTER)%は%ANAME(LOCAL:5)%に人払いをするように求めた
+		PRINTFORMW ………………
+		PRINTFORML %ANAME(MASTER)%把药剂放在%ANAME(LOCAL:5)%的眼前当作诱饵、
+		;TranslatedMark %ANAME(MASTER)%は%ANAME(LOCAL:5)%の眼前に锭剂をちらつかせながら、
+		PRINTFORMW 在%ANAME(LOCAL:5)%的耳边低声说道答应要求的话这个就是你的东西了
+		;TranslatedMark 要求を饮んだらとびきりキくやつをくれてやると%ANAME(LOCAL:5)%の耳元で嗫いた
+		PRINTL
+		IF CFLAG:(LOCAL:5):药物依存 >= REL_HATE:(LOCAL:5):(MASTER)
+			PRINTFORMW ………………
+			PRINTFORML 药物是最重要的、%ANAME(LOCAL:5)%同意了服从的要求
+			;TranslatedMark 一にも二にもなく、要求に从うことに%ANAME(LOCAL:5)%は同意した
+			PRINTFORMW 作为服从的奨励，%ANAME(MASTER)%把药剂放在了%ANAME(LOCAL:5)%伸出的舌头上……
+			;TranslatedMark %ANAME(MASTER)%は褒美として、差し出された舌の上に锭剂を载せてやった……
+			CFLAG:(LOCAL:5):外交要求成功フラグ = 3
+			CFLAG:(LOCAL:5):药物依存 += RAND(20, 50)
+			DIPLOMACY_HATE:(CFLAG:MASTER:所属) += 5
+			RETURN 3
+		ENDIF
+	ELSEIF RESULT == 3 && LOCAL:13
+		PRINTFORMW %ANAME(MASTER)%打了一个响指、%ANAME(LOCAL:5)%的眼神顿时变得空虚了
+		;TranslatedMark %ANAME(MASTER)%が指を鸣らすと、%ANAME(LOCAL:5)%は虚ろな瞳になりうなだれた
+		PRINTFORMW ………………
+		IF EXP:(LOCAL:5):被催眠经验 >= REL_HATE:(LOCAL:5):MASTER
+			PRINTFORMW %ANAME(MASTER)%给予了强烈的暗示、作为忠实的人偶的%ANAME(LOCAL:5)%理所当然地遵从了
+			;TranslatedMark %ANAME(MASTER)%が强烈な暗示をかけてやると、忠实な人形である%ANAME(LOCAL:5)%は当然のように从った
+			CFLAG:(LOCAL:5):外交要求成功フラグ= 4
+			RETURN 4
+		ELSE
+			PRINTFORMW ……但、似乎更讨厌%ANAME(MASTER)%了……
+			;TranslatedMark ……が、%ANAME(MASTER)%を嫌恶する气持ちが上回ったようだ
+		ENDIF
+	ENDIF
+ENDIF
+
+;谛める
+RETURN -1
+
+;-------------------------------------------------
+;要求を饮んだ时のご褒美
+;-------------------------------------------------
+@DIPLOMACY_REQUEST_PRIZE(ARG:0)
+#DIM TRAIN_LIST, 20
+
+LOCAL:4 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+LOCAL:5 = GET_COUNTRY_BOSS(ARG:0)
+
+PRINTL
+PRINTFORMW ………………
+PRINTFORMW %ANAME(LOCAL:5)%用带着期待的双眼凝视着%ANAME(MASTER)%…
+;TranslatedMark %ANAME(LOCAL:5)%は期待するような瞳で%ANAME(MASTER)%を见つめている…
+
+VARSET LOCALS, "", 0, 20
+VARSET TRAIN_LIST, -1
+
+SIF HAS_VAGINA(LOCAL:5) && (HAS_PENIS(MASTER) || ITEM:穿戴式假阴茎)
+	LOCALS:0 = 侵犯雌穴
+	;TranslatedMark 雌穴を犯してやる
+
+SIF HAS_PENIS(MASTER) || ITEM:穿戴式假阴茎
+	LOCALS:1 = 侵犯尻穴
+	;TranslatedMark 尻穴を犯してやる
+
+SIF HAS_PENIS(MASTER)
+	LOCALS:2 = 侵犯小嘴
+	;TranslatedMark 口を犯してやる
+
+;IF HAS_PENIS(LOCAL:5)
+;	LOCALS:3 = 足で虐めてやる
+;ENDIF
+
+;IF HAS_VAGINA(MASTER)
+;	LOCALS:4 = 圣水をプレゼントする
+;ENDIF
+
+SIF (!HAS_VAGINA(LOCAL:5) || (ITEM:阴蒂夹 && ITEM:振动棒 && !TALENT:(LOCAL:5):处女)) && ITEM:乳头夹 && ITEM:肛用振动棒 && ITEM:绳
+	LOCALS:5 = 给全身用上淫具之后进行观察
+	;TranslatedMark 全身に责め具を付けて观察してやる
+
+SIF HAS_VAGINA(LOCAL:5) && ITEM:绳 && !TALENT:(LOCAL:5):处女
+	LOCALS:6 = 提供给士兵
+	;TranslatedMark 兵士に提供する
+SIF HAS_VAGINA(LOCAL:5) && !TALENT:(LOCAL:5):处女
+	LOCALS:7 = 牵到宫廷散步
+	;TranslatedMark 宫廷を散步させてやる
+;IF HAS_VAGINA(LOCAL:5) && !TALENT:(LOCAL:5):处女 && (HAS_PENIS(MASTER) || ITEM:穿戴式假阴茎)
+;	LOCALS:6 = キスハメしてやる
+;ENDIF
+
+;IF HAS_VAGINA(MASTER) && !TALENT:(MASTER):处女 && (HAS_PENIS(LOCAL:5) || ITEM:穿戴式假阴茎)
+;	LOCALS:7 = キスハメさせてやる
+;ENDIF
+
+LOCALS:19 = 作为奴隶实在是太傲慢了……放置！
+;TranslatedMark 奴隶の分际で生意气だ……放置！
+
+LOCAL:2 = 0
+FOR LOCAL:0, 0, 20
+	IF LOCALS:(LOCAL:0) != ""
+		PRINTBUTTON @"{LOCAL:2, 3}[%LOCALS:(LOCAL:0)%]", LOCAL:2
+		PRINTL
+		TRAIN_LIST:(LOCAL:2) = LOCAL:0
+		LOCAL:2 ++
+	ENDIF
+NEXT
+
+$INPUT_LOOP
+INPUT
+
+IF !INRANGE(RESULT, 0, 19) || TRAIN_LIST:RESULT == -1
+	GOTO INPUT_LOOP
+ENDIF
+
+SELECTCASE TRAIN_LIST:RESULT
+	;雌穴を犯してやる
+	CASE 0
+		PRINTFORMW %ANAME(LOCAL:5)%被%ANAME(MASTER)%带到了卧室…
+		;TranslatedMark %ANAME(LOCAL:5)%は%ANAME(MASTER)%を闺に案内した…
+		PRINTFORML %ANAME(MASTER)%立刻脱掉了%ANAME(LOCAL:5)%的衣服、想像着侵犯的事已经欲火难耐了、
+		;TranslatedMark %ANAME(MASTER)%が早速%ANAME(LOCAL:5)%の服を脱がせると、犯される想像で欲情してしまったのか、
+		PRINTFORMW %ANAME(LOCAL:5)%的小穴因为接下来要发生的事早已开始分泌淫汁，现在已经完全湿润了
+		;TranslatedMark %ANAME(LOCAL:5)%のアソコはお漏らしでもしたのではないかと思うほどグショグショに濡れていた
+		CALL ASK_YN("真是个坦率的好孩子……要好好地对待", "真是个没有节操的坏孩子……一边打屁股一边侵犯吧")
+		;TranslatedMark "素直な良い子だ……气持よくしてやる", "节操のない恶い子だ……犯しながら尻を叩く"
+		IF RESULT == 0
+			PRINTFORMW %ANAME(MASTER)%让%ANAME(LOCAL:5)%趴了下去、立即从后面扑了上去把%BAR_NAME(MASTER)%压在身下插入了
+			;TranslatedMark %ANAME(MASTER)%は%ANAME(LOCAL:5)%を四つん这いにさせると、间发入れずに后ろから覆い被さって%BAR_NAME(MASTER)%を插入した
+			PRINTFORML 情欲十足的%ANAME(LOCAL:5)%因为插入的冲击直接高潮，身体开始微微颤抖、
+			;TranslatedMark 欲情しきった%ANAME(LOCAL:5)%は插入の冲击だけで达してしまいガクガクと体を震わせるが、
+			PRINTFORMW %ANAME(MASTER)%不管不顾、一边享受着%ANAME(LOCAL:5)%紧紧缠绕的膣道一边粗暴的挺腰撞击
+			;TranslatedMark %ANAME(MASTER)%はお构いなしに、%ANAME(LOCAL:5)%の膣の缔め付けを乐しみながら乱暴に腰を打ち付ける
+			PRINTFORML %ANAME(LOCAL:5)%为了不让因为快感忍不住高声淫叫的声音传到外面、强行用手摀住了自己的嘴
+			;TranslatedMark 快感で狂ったように吠える%ANAME(LOCAL:5)%の声が外に漏れないように、手で无理やり%ANAME(LOCAL:5)%の口を押さえながら、
+			IF HAS_PENIS(MASTER)
+				PRINTFORMW %ANAME(MASTER)%把肉棒顶到了%ANAME(LOCAL:5)%的子宫口、直接把大量的精子射了进去
+				;TranslatedMark %ANAME(MASTER)%は%ANAME(LOCAL:5)%の子宫口にペニスを押し当て、冲动に任せて大量の子种を注ぎ込んだ
+				PRINTFORMW 之后、%ANAME(MASTER)%在精力到达极限为止一直在侵犯着%ANAME(LOCAL:5)%…
+				;TranslatedMark %ANAME(MASTER)%はその后も、精力の续く限り%ANAME(LOCAL:5)%を犯し尽くした…
+			ELSE
+				PRINTFORMW %ANAME(MASTER)%用假阴茎一次又一次地顶着%ANAME(LOCAL:5)%的子宫口
+				;TranslatedMark %ANAME(MASTER)%は%ANAME(LOCAL:5)%の子宫口を张り型で何度も小突いてやった
+				PRINTFORMW %ANAME(LOCAL:5)%在床上噗噗噗地散落着爱液、沈溺于无休止的强烈的高潮之中…
+				;TranslatedMark %ANAME(LOCAL:5)%は寝台にぶしゃぶしゃと爱液をまき散らしながら、绝え间ない强烈な绝顶に闷え狂った…
+			ENDIF
+			PRINTFORMW ………………
+			PRINTFORML 把露出幸福的啊嘿颜并且因为高潮的余韵不停颤抖的%ANAME(LOCAL:5)%留在了卧室、
+			;TranslatedMark 幸せそうなアヘ颜を晒しながら快感の余韵にビクビクと震える%ANAME(LOCAL:5)%をその场に残し、
+			PRINTFORMW %ANAME(MASTER)%离开了这里…
+			;TranslatedMark %ANAME(MASTER)%はその场を后にした…
+			CALL FUCK(MASTER, "Ｃ, 欲望, 性交, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(LOCAL:5)%的膣", "作为外交要求的奖励调教")
+			;TranslatedMark MASTER, "Ｃ, 欲望, 性交, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(LOCAL:5)%の膣", "外交要求のご褒美での调教"
+			CALL FUCK(LOCAL:5, "欲望, 奉仕, 性交, 精爱, Ｖ, Ｖ性交", "处女丧失, 膣内射精", GET_ID(MASTER), "", ANAME(MASTER), "", "作为外交要求的奖励调教")
+			;TranslatedMark LOCAL:5, "欲望, 奉仕, 性交, 精爱, Ｖ, Ｖ性交", "处女丧失, 膣内射精", GET_ID(MASTER), "", ANAME(MASTER), "", "外交要求のご褒美での调教"
+			CALL CHARA_ADD_EMOTION((LOCAL:5), 4, 300)
+			CALL CHARA_ADD_EMOTION((LOCAL:5), 3, 300)
+			WAIT
+		ELSE
+			PRINTFORMW %ANAME(MASTER)%让%ANAME(LOCAL:5)%趴了下去、一边呵斥着居然敢随随便便的发情、一边用力的拍打着屁股
+			;TranslatedMark %ANAME(MASTER)%は%ANAME(LOCAL:5)%を四つん这いにさせると、胜手に发情して濡らしたことを叱责しながら、全力で尻を叩いた
+			PRINTFORMW %ANAME(LOCAL:5)%因为痛苦而发出了悲鸣、但是那个表情好像非常高兴、完全看不到有在反省的样子
+			;TranslatedMark %ANAME(LOCAL:5)%は痛みに悲鸣を上げるが、その表情はどこか嬉しそうで、とても反省しているようには见えない
+			PRINTFORMW 然后%ANAME(MASTER)%为了促使%ANAME(LOCAL:5)%反省、把%BAR_NAME(MASTER)%刺入了那发情的不停蠢动的毫无节操的雌穴
+			;TranslatedMark そこで%ANAME(MASTER)%は%ANAME(LOCAL:5)%に反省を促すべく、发情してヒクヒクと疼く节操なしの雌穴に%BAR_NAME(MASTER)%を突き入れた
+			PRINTFORML 但是、%ANAME(LOCAL:5)%只是因为插入的冲击直接高潮了、
+			;TranslatedMark だが、%ANAME(LOCAL:5)%は插入の冲击だけでイってしまい、
+			PRINTFORMW 不仅没有反省反而在快感中颤抖着发出了愉悦的呻吟
+			;TranslatedMark 反省するどころか气持ち良さそうな声を上げて快感に震えている
+			PRINTFORML %ANAME(MASTER)%激烈的怒骂着仅仅是被插入就直接高潮的%ANAME(LOCAL:5)%、
+			;TranslatedMark %ANAME(MASTER)%は插れられただけでイってしまった%ANAME(LOCAL:5)%を激しく骂りながら、
+			PRINTFORMW 数次拍打着屁股对这不良母狗进行着教育
+			;TranslatedMark 何度となく尻を叩いて恶い雌犬への躾を行った
+			PRINTFORMW ………………
+			PRINTFORML 然后、把因为过激行为而屁股一片通红并不停颤抖的%ANAME(LOCAL:5)%留在了卧室、
+			;TranslatedMark やがて、真っ赤になった尻を情けなくビクンビクンと跳ね上げる%ANAME(LOCAL:5)%をその场に残し、
+			PRINTFORMW %ANAME(MASTER)%离开了这里…
+			;TranslatedMark %ANAME(MASTER)%はその场を后にした…
+			CALL FUCK(MASTER, "Ｃ, 欲望, 性交, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(LOCAL:5)%的膣", "作为外交要求的奖励调教")
+			;TranslatedMark MASTER, "Ｃ, 欲望, 性交, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(LOCAL:5)%の膣", "外交要求のご褒美での调教"
+			CALL FUCK(LOCAL:5, "欲望, 奉仕, 性交, 精爱, Ｖ, 苦痛快乐, 被虐, Ｖ插入", "处女丧失, 膣内射精", GET_ID(MASTER), "", ANAME(MASTER), "", "作为外交要求的奖励调教")
+			;TranslatedMark LOCAL:5, "欲望, 奉仕, 性交, 精爱, Ｖ, 苦痛快乐, マゾ, Ｖ插入", "处女丧失, 膣内射精", GET_ID(MASTER), "", ANAME(MASTER), "", "外交要求のご褒美での调教"
+			CALL CHARA_ADD_EMOTION((LOCAL:5), 4, 500)
+			CALL CHARA_ADD_EMOTION((LOCAL:5), 3, 100)
+		ENDIF
+
+	;尻穴を犯してやる
+	CASE 1
+		PRINTFORMW %ANAME(LOCAL:5)%被%ANAME(MASTER)%带到了卧室…
+		;TranslatedMark %ANAME(LOCAL:5)%は%ANAME(MASTER)%を闺に案内した…
+		PRINTFORML %ANAME(MASTER)%立刻脱掉了%ANAME(LOCAL:5)%的衣服、
+		;TranslatedMark %ANAME(MASTER)%が早速%ANAME(LOCAL:5)%の服を脱がせると、
+		PRINTFORMW 完全发情的%ANAME(LOCAL:5)%自己趴在了床上、对着%ANAME(MASTER)%摇晃着屁股
+		;TranslatedMark すっかり发情しきった%ANAME(LOCAL:5)%は自ら寝台の上に四つん这いになり、こちらに尻を向けておねだりした
+		IF HAS_PENIS(LOCAL:5)
+			PRINTFORML %ANAME(MASTER)%把%ANAME(LOCAL:5)%的菊穴涂满了黏滑的润滑液、
+			;TranslatedMark %ANAME(MASTER)%は%ANAME(LOCAL:5)%の尻穴にたっぷりとローションを涂り付けると、
+			PRINTFORMW 从后面压在了%ANAME(LOCAL:5)%身上、把%BAR_NAME(MASTER)%刺入了菊穴当作%ANAME(LOCAL:5)%答应要求的奨励
+			;TranslatedMark %ANAME(LOCAL:5)%の后ろから覆い被さり、要求を饮んだご褒美としてその尻穴に%BAR_NAME(MASTER)%を突き入れてやった
+			PRINTFORML 欲情十足的%ANAME(LOCAL:5)%因为插入的冲击轻微高潮了、身体微微颤抖、
+			;TranslatedMark 欲情しきった%ANAME(LOCAL:5)%は插入の冲击だけで轻く达してしまい、ガクガクと体を震わせるが、
+			PRINTFORMW %ANAME(MASTER)%不管不顾、持续粗暴的挺腰撞击%ANAME(LOCAL:5)%的菊穴
+			;TranslatedMark %ANAME(MASTER)%はお构いなしに、%ANAME(LOCAL:5)%の尻穴へと乱暴に腰を打ち付け续ける
+			IF HAS_PENIS(MASTER)
+				PRINTFORML 不久%ANAME(LOCAL:5)%的身体剧烈抖动、从肉棒中喷射出了精液
+				;TranslatedMark ほどなくして%ANAME(LOCAL:5)%の体が一际大きく震えると、その竿からどぷっとトコロテン精液が漏れ出し、
+				PRINTFORMW 同时包裹着%ANAME(MASTER)%的肉棒的菊穴紧紧地收缩
+				;TranslatedMark 同时に%ANAME(MASTER)%のペニスを咥え込んだ尻穴がきゅぅっと强く缔まる
+				PRINTFORML 到达极限的%ANAME(MASTER)%在%ANAME(LOCAL:5)%的菊穴内射入了大量的精液、
+				;TranslatedMark %ANAME(MASTER)%が感极まって%ANAME(LOCAL:5)%の尻穴に大量の精液を注ぎ込んでやると、
+				PRINTFORMW 沈溺于快感的%ANAME(LOCAL:5)%非常高兴的继续收缩着菊穴…
+				;TranslatedMark %ANAME(LOCAL:5)%は快感に闷え狂いながら嬉しそうに尻穴をヒクつかせた…
+				PRINTFORMW ………………
+				PRINTFORML 把沾满了两人份的白浊还沈浸在快感的余韵中的%ANAME(LOCAL:5)%留在了卧室、
+				;TranslatedMark 二人分の白浊でドロドロになりながら快感の余韵に浸る%ANAME(LOCAL:5)%をその场に残し、
+				PRINTFORMW %ANAME(MASTER)%离开了这里…
+				;TranslatedMark %ANAME(MASTER)%はその场を后にした…
+			ELSE
+				PRINTFORML 不久%ANAME(LOCAL:5)%的身体剧烈抖动、
+				;TranslatedMark ほどなくして%ANAME(LOCAL:5)%の体が一际大きく震えると、
+				PRINTFORMW 从完全没有被触碰到的肉棒中喷射出了精液、弄脏了床
+				;TranslatedMark 全く触れられていない竿からどぷっとトコロテン精液が漏れ出し、寝台をべっとりと污していった
+				PRINTFORMW 进一步的顶进了沈溺于射精的快感的%ANAME(LOCAL:5)%的菊穴、
+				;TranslatedMark 精を漏らしながら快感に闷え狂う%ANAME(LOCAL:5)%の尻穴をさらに突いてやると、
+				PRINTFORMW 让%ANAME(LOCAL:5)%发出了野兽般的呻吟、身体非常有意思的颤动着…
+				;TranslatedMark %ANAME(LOCAL:5)%は兽のように呻き、面白いようにビクビクと体を跳ねさせた…
+				PRINTFORMW ………………
+				PRINTFORML 把沈浸在快感之中躺在被自己的白浊打湿的床上的%ANAME(LOCAL:5)%留在了卧室、
+				;TranslatedMark 自分自身の白浊に濡れた寝台の上で快感の余韵に浸る%ANAME(LOCAL:5)%をその场に残し、
+				PRINTFORMW %ANAME(MASTER)%离开了这里…
+				;TranslatedMark %ANAME(MASTER)%はその场を后にした…
+			ENDIF
+		ELSE
+			PRINTFORML %ANAME(MASTER)%把%ANAME(LOCAL:5)%的菊穴涂满了黏滑的润滑液、
+			;TranslatedMark %ANAME(MASTER)%は%ANAME(LOCAL:5)%の尻穴にたっぷりとローションを涂り付けると、
+			PRINTFORMW 从后面压在了%ANAME(LOCAL:5)%身上、把%BAR_NAME(MASTER)%刺入了菊穴当作%ANAME(LOCAL:5)%答应要求的奨励
+			;TranslatedMark %ANAME(LOCAL:5)%の后ろから覆い被さり、要求を饮んだご褒美としてその尻穴に%BAR_NAME(MASTER)%を突き入れてやった
+			PRINTFORML %ANAME(MASTER)%离开了这里…
+			;TranslatedMark 欲情しきった%ANAME(LOCAL:5)%は插入の冲击だけで达してしまい、はしたなく体を震わせるが、
+			PRINTFORMW %ANAME(MASTER)%不管不顾、持续粗暴的挺腰撞击%ANAME(LOCAL:5)%的菊穴
+			;TranslatedMark %ANAME(MASTER)%はお构いなしに、%ANAME(LOCAL:5)%の尻穴へと乱暴に腰を打ち付け续ける
+			IF HAS_PENIS(MASTER)
+				PRINTFORML %ANAME(MASTER)%每次插入菊穴、%ANAME(LOCAL:5)%的肠壁都会紧紧收缩仿佛像是在迎接一样、
+				;TranslatedMark %ANAME(MASTER)%が尻穴を突くたび、それを迎え入れる%ANAME(LOCAL:5)%の肠壁がきゅぅきゅぅと缔まり、
+				PRINTFORMW 从毫无节操的裂缝中不停流淌出来的爱液落在床上形成了无数的斑点
+				;TranslatedMark さらにワレメからは节操无くダラダラと垂れ落ちる爱液が寝台に无数のシミを作っていく
+				PRINTFORML 然后到达极限的%ANAME(MASTER)%在%ANAME(LOCAL:5)%的菊穴内射入了大量的精液、
+				;TranslatedMark やがて感极まった%ANAME(MASTER)%が%ANAME(LOCAL:5)%の尻穴に大量の精液を注ぎ込んでやると、
+				PRINTFORMW 沈溺于快感的%ANAME(LOCAL:5)%非常高兴的继续收缩着菊穴…
+				;TranslatedMark %ANAME(LOCAL:5)%は快感に闷え狂いながら嬉しそうに尻穴をヒクつかせた…
+			ELSE
+				PRINTFORML %ANAME(MASTER)%每次插入菊穴都会让%ANAME(LOCAL:5)%发出野兽一般的鸣声、
+				;TranslatedMark %ANAME(MASTER)%が尻穴を突くたびに%ANAME(LOCAL:5)%は兽のような鸣き声を上げ、
+				PRINTFORMW 从毫无节操的裂缝中不停流淌出来的爱液打湿了床铺
+				;TranslatedMark さらにワレメから节操无くダラダラと爱液を垂れ流して寝台を濡らしてしまう
+				PRINTFORML 为了惩罚因为菊穴被插入而感到快感的变态母狗、
+				;TranslatedMark 尻穴で气持ち良くなってしまう变态雌犬にお仕置きをするべく、
+				PRINTFORML %ANAME(MASTER)%挺着腰在%ANAME(LOCAL:5)%的肠内来回转动着、
+				;TranslatedMark %ANAME(MASTER)%が腰を押し付け%ANAME(LOCAL:5)%の肠内をグリグリとかき回してやると、
+				PRINTFORMW %ANAME(LOCAL:5)%因为极大的快感弓起了背、直接潮吹了…
+				;TranslatedMark %ANAME(LOCAL:5)%はあまりの快感に海老反りになり、雌唇からぷしゃりと潮を吹いた…
+			ENDIF
+			PRINTFORMW ………………
+			PRINTFORML 把菊穴还没有闭合的沈浸在快感之中满脸幸福的%ANAME(LOCAL:5)%留在了卧室、
+			;TranslatedMark すっかり开きっぱなしになった尻穴を晒して幸せそうに快感の余韵に浸る%ANAME(LOCAL:5)%をその场に残し、
+			PRINTFORMW %ANAME(MASTER)%离开了这里…
+			;TranslatedMark %ANAME(MASTER)%はその场を后にした…
+		ENDIF
+		CALL FUCK(MASTER, "Ｃ, 欲望, 性交, 射精, Ａ插入", "童贞丧失", 0, "", "", @"%ANAME(LOCAL:5)%の肛门", "作为外交要求的奖励调教")
+		;TranslatedMark MASTER, "Ｃ, 欲望, 性交, 射精, Ａ插入", "童贞丧失", 0, "", "", @"%ANAME(LOCAL:5)%のアナル", "外交要求のご褒美での调教"
+		CALL FUCK(LOCAL:5, "欲望, 奉仕, 性交, 精爱, Ａ, 射精, Ａ性交", "Ａ处女丧失, 肠内射精", 0, "", ANAME(MASTER), "", "作为外交要求的奖励调教")
+		;TranslatedMark LOCAL:5, "欲望, 奉仕, 性交, 精爱, Ａ, 射精, Ａ性交", "Ａ处女丧失, 肠内射精", 0, "", ANAME(MASTER), "", "外交要求のご褒美での调教"
+		CALL CHARA_ADD_EMOTION((LOCAL:5), 4, 400)
+		CALL CHARA_ADD_EMOTION((LOCAL:5), 3, 200)
+		WAIT
+	;口を犯してやる
+	CASE 2
+		PRINTFORMW %ANAME(LOCAL:5)%被%ANAME(MASTER)%带到了卧室…
+		;TranslatedMark %ANAME(LOCAL:5)%は%ANAME(MASTER)%を闺に案内した…
+		PRINTFORML %ANAME(MASTER)%坐在床上、微微张开了双腿
+		;TranslatedMark %ANAME(MASTER)%はベッドに腰挂け、脚を仅かに开いた
+		PRINTFORMW 被仔细调教过的%ANAME(LOCAL:5)%、即使%ANAME(MASTER)%什么也没有说也察觉到了要做什么
+		;TranslatedMark 入念に躾けられた%ANAME(LOCAL:5)%は、それだけで何をしろと言われたか察したようだ
+		PRINTFORML %ANAME(LOCAL:5)%跪在了%ANAME(MASTER)%面前、取出了那件东西
+		;TranslatedMark %ANAME(LOCAL:5)%は%ANAME(MASTER)%の下に跪き、その一物を露出させる
+		PRINTFORMW 然后张开嘴巴、把闷热的肉竿含了进去
+		;TranslatedMark そしてその口内に、蒸れた肉竿を迎え入れた
+		PRINTFORML 咻咻，咻咻，特别的水声在室内回响
+		;TranslatedMark ぢゅぼ、ぢゅぽと、特有の水音が室内に响く
+		PRINTFORMW %ANAME(LOCAL:5)%用舌头来回舐弄着龟头、用艳丽的嘴唇吸吮着竿部、还用手撸动着坚挺
+		;TranslatedMark %ANAME(LOCAL:5)%の口内では舌が龟头を舐め回し、艳のある唇は竿に吸い付き、扱き立てている
+		PRINTFORML ……%ANAME(LOCAL:5)%的技术确实不错、但对于%ANAME(MASTER)%来说还是有些不足
+		;TranslatedMark ……%ANAME(LOCAL:5)%の技术は确かだが、%ANAME(MASTER)%にとってはそれでもなお不足だった
+		PRINTFORML 有些急躁的%ANAME(MASTER)%、把%ANAME(LOCAL:5)%仰面推倒在床上
+		;TranslatedMark じれったくなった%ANAME(MASTER)%は、%ANAME(LOCAL:5)%を仰向けに押し倒した
+		PRINTFORMW 然后骑了上去、用肉棒在%ANAME(LOCAL:5)%口中抽插…
+		;TranslatedMark そしてその颜面に、上からペニスを叩きつけていく…
+		PRINTFORMW ………………
+		PRINTFORML %ANAME(MASTER)%满足的时候、%ANAME(LOCAL:5)%不仅是脸上就连上半身都沾满了精液
+		;TranslatedMark %ANAME(MASTER)%が满足するころには、%ANAME(LOCAL:5)%は颜だけでなく上半身ごと精液まみれになっていた
+		PRINTFORML 嘴角粘着完整的阴毛、从鼻孔中逆流出了白浊
+		;TranslatedMark 口端には阴毛がこびりつき、鼻穴からも白浊が逆流している
+		PRINTFORML 把露出了下流的啊嘿颜并且因为缺氧而轻微痉挛的%ANAME(LOCAL:5)%留在了床上、
+		;TranslatedMark だらしのないアヘ颜をさらしながら酸欠で轻く痉挛している%ANAME(LOCAL:5)%を放置し、
+		PRINTFORMW %ANAME(MASTER)%离开了这里…
+		;TranslatedMark %ANAME(MASTER)%はその场を后にした…
+		CALL FUCK(MASTER, "Ｃ, 欲望, 射精")
+		CALL FUCK(LOCAL:5, "欲望, 奉仕, 性技, 精爱, 口淫", "接吻丧失, 口内射精", 0, @"%ANAME(MASTER)%的肉棒", "", "", "作为外交要求的奖励调教")
+		;TranslatedMark LOCAL:5, "欲望, 奉仕, 性技, 精爱, 口淫", "キス丧失, 口内射精", 0, @"%ANAME(MASTER)%のペニス", "", "", "外交要求のご褒美での调教"
+		CALL CHARA_ADD_EMOTION((LOCAL:5), 4, 300)
+		CALL CHARA_ADD_EMOTION((LOCAL:5), 3, 300)
+		WAIT
+	;全身に责め具を付けて观察してやる
+	CASE 5
+		PRINTFORMW %ANAME(LOCAL:5)%被%ANAME(MASTER)%带到了卧室…
+		;TranslatedMark %ANAME(LOCAL:5)%は%ANAME(MASTER)%を闺に案内した…
+		IF !HAS_VAGINA(LOCAL:5)
+			PRINTFORML %ANAME(MASTER)%立刻脱掉了%ANAME(LOCAL:5)%的衣服、因为被施虐的妄想而充满了情欲、
+			;TranslatedMark %ANAME(MASTER)%が早速%ANAME(LOCAL:5)%の服を脱がせると、虐められる妄想で欲情してしまったのか、
+			PRINTFORMW %ANAME(LOCAL:5)%的肉棒完全站了起来、期待着刺激而微微颤抖着
+			;TranslatedMark %ANAME(LOCAL:5)%のペニスはすっかり固く反り立ち、刺激を求めてヒクヒクと震えている
+			PRINTFORML %ANAME(MASTER)%让赤裸的%ANAME(LOCAL:5)%跪在床上合拢四肢、
+			;TranslatedMark %ANAME(MASTER)%は裸になった%ANAME(LOCAL:5)%をチングリ返しの姿势で寝台に寝かせると、
+			PRINTFORMW 然后用绳子绑住了手腕脚腕并固定在床上、使%ANAME(LOCAL:5)%保持着这羞耻的姿势无法动弹
+			;TranslatedMark 手首と足首を绳で寝台に固定し、耻ずかしい体势のまま身动きを取れないようにした
+			PRINTFORML 以这个姿势朝菊穴里塞入了振动棒、并且在乳头上安装了乳头夹
+			;TranslatedMark その姿势のまま尻穴にアナルバイブをねじ込み、さらに乳首にニプルキャップを取り付けてやると、
+			PRINTFORMW %ANAME(LOCAL:5)%因为同时从２点传来的快感就像是女性一样呻吟着
+			;TranslatedMark %ANAME(LOCAL:5)%は２点からの快乐刺激に女のような声で喘いだ
+			PRINTFORML 之后一直以这样的状态放置着、不久堆积起来的快感让%ANAME(LOCAL:5)%的身体开始颤抖、
+			;TranslatedMark しばらくそのままの状态で放置してやると、やがて积み重なる快感に%ANAME(LOCAL:5)%が体をピクピクと震えさせ、
+			PRINTFORMW 终于大幅度后昂着背迎来了高潮
+			;TranslatedMark ついに一际背を大きく反らしてドライオーガズムに达した
+			PRINTFORMW 但是、无需操纵的淫具继续工作着、持续刺激着因为高潮变得更加敏感的身体
+			;TranslatedMark だが、责め具は一切の手心を加えず、绝顶で敏感になった体を刺激し续ける
+			PRINTFORML %ANAME(LOCAL:5)%发出腻人的呻吟高潮了好几次、然后因为菊穴传来的快感从肉棒中喷射出了精液、
+			;TranslatedMark %ANAME(LOCAL:5)%は何度も甘い声を上げながら绝顶し、やがて尻穴への刺激で吹き出したトコロテン精液が、
+			PRINTFORMW 溅射到了%ANAME(LOCAL:5)%自己的脸上
+			;TranslatedMark %ANAME(LOCAL:5)%の颜にびしゃりと降り挂かった
+			PRINTFORMW ………………
+			PRINTFORML 把全身沾满了自己的白浊并且已经昏过去的%ANAME(LOCAL:5)%就这样放置在床上、
+			;TranslatedMark 自分自身の白浊にまみれたまま气绝する%ANAME(LOCAL:5)%をそのまま放置して、
+			PRINTFORMW %ANAME(MASTER)%离开了这里…
+			;TranslatedMark %ANAME(MASTER)%はその场を后にした…
+		ELSEIF !HAS_PENIS(LOCAL:5)
+			PRINTFORML %ANAME(MASTER)%立刻脱掉了%ANAME(LOCAL:5)%的衣服、因为被施虐的妄想而充满了情欲、
+			;TranslatedMark %ANAME(MASTER)%が早速%ANAME(LOCAL:5)%の服を脱がせると、虐められる妄想で欲情してしまったのか、
+			PRINTFORMW %ANAME(LOCAL:5)%的小穴因为接下来要发生的事早已开始分泌淫汁，现在已经完全湿润了
+			;TranslatedMark %ANAME(LOCAL:5)%のアソコはお漏らしでもしたのではないかと思うほどグショグショに濡れていた
+			PRINTFORML %ANAME(MASTER)%让赤裸的%ANAME(LOCAL:5)%跪在床上合拢四肢、
+			;TranslatedMark %ANAME(MASTER)%はまず裸になった%ANAME(LOCAL:5)%をマングリ返しの姿势で寝台に寝かせると、
+			PRINTFORMW 然后用绳子绑住了手腕脚腕并固定在床上、使%ANAME(LOCAL:5)%保持着这羞耻的姿势无法动弹
+			;TranslatedMark 手首と足首を绳で寝台に固定し、耻ずかしい体势のまま身动きを取れないようにした
+			PRINTFORML 就这样、%ANAME(MASTER)%同时把振动棒插入了秘唇和菊穴之中、
+			;TranslatedMark その姿势のまま、%ANAME(MASTER)%は秘唇と尻穴の两方にバイブをねじ込み、
+			PRINTFORMW 然后在阴蒂和乳头上安装上了会振动的夹子
+			;TranslatedMark さらにクリと乳首に振动するキャップを取り付けてやる
+			PRINTFORML 全身所有性感带都被道具责弄的%ANAME(LOCAL:5)%、
+			;TranslatedMark 全身のあらゆる性感带を道具で责め立てられた%ANAME(LOCAL:5)%は、
+			PRINTFORMW 完全无法忍耐住刺激、很快就迎来了高潮全身止不住的颤抖
+			;TranslatedMark 耐えることすら许されず、あっという间に绝顶に押し上げられてガクガクと体を震わせた
+			PRINTFORMW 但是、无需操纵的淫具继续工作着、持续刺激着因为高潮变得更加敏感的身体
+			;TranslatedMark だが、责め具は一切の手心を加えず、绝顶で敏感になった体を刺激し续ける
+			PRINTFORML 这强烈的快感、让%ANAME(LOCAL:5)%后弓着背发出了语无伦次的娇喘声、
+			;TranslatedMark あまりの快感に、%ANAME(LOCAL:5)%はわけのわからない声を上げながら背を反らし、
+			PRINTFORMW 爱液从膣壁和振动棒的空隙中汹涌的喷了出来
+			;TranslatedMark 膣壁とバイブの隙间からぷしゃりと势い良く潮を吹き出した
+			PRINTFORMW ………………
+			PRINTFORML 把因为快感表情完全松弛下来并昏了过去的%ANAME(LOCAL:5)%就这样放置在床上、
+			;TranslatedMark 快感ですっかり缓みきった表情のまま气绝する%ANAME(LOCAL:5)%をそのまま放置して、
+			PRINTFORMW %ANAME(MASTER)%离开了这里…
+			;TranslatedMark %ANAME(MASTER)%はその场を后にした…
+		ELSE
+			PRINTFORML %ANAME(MASTER)%立刻脱掉了%ANAME(LOCAL:5)%的衣服、因为被施虐的妄想而充满了情欲、
+			;TranslatedMark %ANAME(MASTER)%が早速%ANAME(LOCAL:5)%の服を脱がせると、虐められる妄想で欲情してしまったのか、
+			PRINTFORMW %ANAME(LOCAL:5)%的肉棒完全站了起来、期待着刺激而微微颤抖着
+			;TranslatedMark %ANAME(LOCAL:5)%のペニスはすっかり固く反り立ち、刺激を求めてヒクヒクと震えている
+			PRINTFORML %ANAME(MASTER)%让赤裸的%ANAME(LOCAL:5)%跪在床上合拢四肢、
+			;TranslatedMark %ANAME(MASTER)%はまず裸になった%ANAME(LOCAL:5)%をマングリ返しの姿势で寝台に寝かせると、
+			PRINTFORMW 然后用绳子绑住了手腕脚腕并固定在床上、使%ANAME(LOCAL:5)%保持着这羞耻的姿势无法动弹
+			;TranslatedMark 手首と足首を绳で寝台に固定し、耻ずかしい体势のまま身动きを取れないようにした
+			PRINTFORML 就这样、%ANAME(MASTER)%同时把振动棒插入了秘唇和菊穴之中、
+			;TranslatedMark その姿势のまま、%ANAME(MASTER)%は秘唇と尻穴の两方にバイブをねじ込み、
+			PRINTFORMW 然后在阴蒂和乳头上安装上了会振动的夹子
+			;TranslatedMark さらにクリと乳首に振动するキャップを取り付けてやる
+			PRINTFORML 全身所有性感带都被道具责弄的%ANAME(LOCAL:5)%、
+			;TranslatedMark 全身のあらゆる性感带を道具で责め立てられた%ANAME(LOCAL:5)%は、
+			PRINTFORMW 完全无法忍耐住刺激、很快就迎来了高潮全身止不住的颤抖
+			;TranslatedMark 耐えることすら许されず、あっという间に绝顶に押し上げられてガクガクと体を震わせた
+			PRINTFORMW 但是、无需操纵的淫具继续工作着、持续刺激着因为高潮变得更加敏感的身体
+			;TranslatedMark だが、责め具は一切の手心を加えず、绝顶で敏感になった体を刺激し续ける
+			PRINTFORML 这强烈的快感、让%ANAME(LOCAL:5)%发出了语无伦次的娇喘声、
+			;TranslatedMark あまりの快感に、%ANAME(LOCAL:5)%はわけのわからない声を上げてアヘりながら、
+			PRINTFORMW 从肉棒中像瀑布一样喷射出的精液一波波的飞到了自己脸上
+			;TranslatedMark ペニスから滝のように精液を吹き出して自分自身の颜にビシャビシャと振り挂けた
+			PRINTFORMW ………………
+			PRINTFORML 把被大量白浊沾满并昏了过去的%ANAME(LOCAL:5)%就这样放置在床上、
+			;TranslatedMark 大量の白浊にまみれたまま气绝する%ANAME(LOCAL:5)%をそのまま放置して、
+			PRINTFORMW %ANAME(MASTER)%离开了这里…
+			;TranslatedMark %ANAME(MASTER)%はその场を后にした…
+		ENDIF
+		CALL FUCK(LOCAL:5, "欲望, Ｖ, Ｃ, Ａ, 紧缚, 苦痛快乐, 被虐", "处女丧失, Ａ处女丧失", 0, "", "振动棒", "", "作为外交要求的奖励调教")
+		;TranslatedMark LOCAL:5, "欲望, Ｖ, Ｃ, Ａ, 紧缚, 苦痛快乐, マゾ", "处女丧失, Ａ处女丧失", 0, "", "バイブ", "", "外交要求のご褒美での调教"
+		CALL CHARA_ADD_EMOTION((LOCAL:5), 4, 300)
+		CALL CHARA_ADD_EMOTION((LOCAL:5), 3, 300)
+		WAIT
+	;兵士に提供する
+	CASE 6
+		PRINTFORMW %ANAME(LOCAL:5)%被%ANAME(MASTER)%带到了卧室…
+		;TranslatedMark %ANAME(LOCAL:5)%は%ANAME(MASTER)%を闺に案内した…
+		PRINTFORML %ANAME(MASTER)%立刻脱掉了%ANAME(LOCAL:5)%的衣服、想像着侵犯的事已经欲火难耐了、
+		;TranslatedMark %ANAME(MASTER)%が早速%ANAME(LOCAL:5)%の服を脱がせると、犯される想像で欲情してしまったのか、
+		PRINTFORMW %ANAME(LOCAL:5)%的小穴因为接下来要发生的事早已开始分泌淫汁，现在已经完全湿润了
+		;TranslatedMark %ANAME(LOCAL:5)%のアソコはお漏らしでもしたのではないかと思うほどグショグショに濡れていた
+		PRINTFORML 作为问候的替代先用手指开始了责弄、仅仅是这样%ANAME(LOCAL:5)%无法忍耐的发出了呻吟
+		;TranslatedMark 挨拶代わりに指先で弄くってやると、%ANAME(LOCAL:5)%はそれだけでたまらないという声をあげた
+		PRINTFORML %ANAME(MASTER)%把她绑了起来、说道可以进来了
+		;TranslatedMark %ANAME(MASTER)%は彼女を缚り上げ、入ってきていいぞと传える
+		PRINTFORMW 事前商量好了的%ANAME(MASTER)%的部下的士兵、一个接一个的进入了房间
+		;TranslatedMark 事前の打ち合わせ通り、%ANAME(MASTER)%の部下の兵士がぞろぞろと部屋に上がり込んできた
+		PRINTFORML 对着因为吃惊而张开了嘴的%ANAME(LOCAL:5)%、士兵直接掏出了自己肉棒插入了她的口中
+		;TranslatedMark 惊きに开いたままになった%ANAME(LOCAL:5)%の口内へ、兵士は露出させた己の一物を突き込む
+		PRINTFORMW 紧接着%ANAME(LOCAL:5)%已经湿润的膣穴、收缩着的菊穴、也开始被其他的士兵分别侵犯着
+		;TranslatedMark さらには%ANAME(LOCAL:5)%の濡れそぼつ膣穴、すぼまった尻穴も、别の兵士がそれぞれ犯し始めた
+		PRINTFORML 浓厚的雄性气味、从下半身扩散到脑海的快感、让%ANAME(LOCAL:5)%很快的就露出了啊嘿颜
+		;TranslatedMark 浓厚な雄の味、下半身から脑へ传わる快乐に、%ANAME(LOCAL:5)%は早くもアヘ颜を晒している
+		PRINTFORMW 看到露出如此下流的母狗一样的表情的她、士兵们越发兴奋了、更加激烈的晃动着腰…
+		;TranslatedMark すっかり雌の表情になった彼女を见、兵士达はより兴奋したようで、さらに激しく腰を振りたくる…
+		PRINTFORML 对他们传达了尽情享受的命令后、%ANAME(MASTER)%离开了房间
+		;TranslatedMark 适当に乐しんでおけと彼らに传え、%ANAME(MASTER)%は部屋を后にする
+		PRINTFORMW 从身后、传来了沈溺于快感的女人的娇喘声……
+		;TranslatedMark 背后から、快乐に闷え狂う女の娇声が闻こえてきた……
+		PRINTFORMW ………………
+		PRINTFORML 迎接着返回房间的%ANAME(MASTER)%的是、弥漫在空气中让人喘不过气的性的气味
+		;TranslatedMark 部屋に戻った%ANAME(MASTER)%を迎えたのは、むせかえるほどの性の匂いだった
+		PRINTFORML 躺在床上的全身被染成白色的%ANAME(LOCAL:5)%、两个洞中和口中都流出了精液
+		;TranslatedMark ベッドの上では、全身真っ白に染まった%ANAME(LOCAL:5)%が、两穴と口から子种を垂れ流しにしながら、
+		PRINTFORML 而且嘟囔着想要肉棒的话语……
+		;TranslatedMark 肉棒をねだる言叶を并べたてていた……
+		CALL FUCK(LOCAL:5, "欲望, 性交, 精爱, 奉仕, 性技, Ｖ, Ｃ, Ａ, Ｂ, Ｍ, 口淫, 紧缚, 苦痛快乐, 被虐, 轮奸, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("士兵"), "士兵的肉棒", "士兵", "", "外交要求のご褒美での轮奸")
+		;TranslatedMark LOCAL:5, "欲望, 性交, 精爱, 奉仕, 性技, Ｖ, Ｃ, Ａ, Ｂ, Ｍ, 口淫, 紧缚, 苦痛快乐, マゾ, 轮奸, Ｖ性交, Ａ性交", "キス丧失, 处女丧失, Ａ处女丧失, 膣内射精, 肠内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士のペニス", "兵士", "", "外交要求のご褒美での轮奸"
+		WAIT
+	;宫廷を散步する
+	CASE 7
+		PRINTFORML %ANAME(LOCAL:5)%要被%ANAME(MASTER)%带进卧室的时候、%ANAME(MASTER)%突然停了下来
+		;TranslatedMark %ANAME(LOCAL:5)%が%ANAME(MASTER)%を闺に案内すると、%ANAME(MASTER)%はそれを止めた
+		PRINTFORMW 然后、命令%ANAME(LOCAL:5)%当场脱光……
+		;TranslatedMark そして、この场で脱ぐよう%ANAME(LOCAL:5)%に传えた……
+		PRINTFORML 一瞬间有些踌躇的%ANAME(LOCAL:5)%、在%ANAME(MASTER)%面无表情重复了一遍命令的情况下、老实的顺从了
+		;TranslatedMark 一瞬踌躇った%ANAME(LOCAL:5)%だが、%ANAME(MASTER)%が有无を言わさぬ表情で缲り返すと、大人しく从った
+		PRINTFORMW 是羞耻的缘故么、%ANAME(LOCAL:5)%的小穴开始溢出了爱液、慢慢地打湿了大腿
+		;TranslatedMark 羞耻ゆえか、%ANAME(LOCAL:5)%のアソコは次から次へ露を溢れさせ、太腿を濡らしている
+		PRINTFORML %ANAME(MASTER)%给身无片缕的%ANAME(LOCAL:5)%戴上了项圈、开始一起在宫廷里散步……
+		;TranslatedMark %ANAME(MASTER)%は生まれたままの姿の%ANAME(LOCAL:5)%に首轮をつけ、一绪に宫廷を散步し始めた……
+		SELECTCASE RAND:4
+			CASE 0
+				PRINTFORML 走了一段时间、到了漫长的走廊的时候
+				;TranslatedMark しばらく步いていると、长い廊下に行きあった
+				PRINTFORMW 遇到了一群%ANAME(LOCAL:5)%的部下、但是%ANAME(MASTER)%毫不留情的继续牵着%ANAME(LOCAL:5)%前进
+				;TranslatedMark リードをひき、%ANAME(LOCAL:5)%を容赦なく连れ步いていると、%ANAME(LOCAL:5)%の部下の一团に出くわした
+				PRINTFORML 部下们纷纷用无法置信的眼神看了过来、然后%ANAME(MASTER)%看着%ANAME(LOCAL:5)%
+				;TranslatedMark 部下たちは信じられないものを见るような目で、%ANAME(MASTER)%を、そしてなにより%ANAME(LOCAL:5)%を见ている
+				PRINTFORML %ANAME(LOCAL:5)%在%ANAME(MASTER)%的催促下、自己屈服在脚下、说出了自己是%ANAME(MASTER)%的母狗的话
+				;TranslatedMark %ANAME(MASTER)%が促すと、%ANAME(LOCAL:5)%は、自らが%ANAME(MASTER)%に屈服し、雌となったことを报告した
+				PRINTFORML 然后在他们・她们的面前、取出了%ANAME(MASTER)%的肉棒、用嘴巴开始奉仕……
+				;TranslatedMark そして彼ら・彼女らの见ている前で、%ANAME(MASTER)%の一物を露出させ、その唇で奉仕を始めた……
+				CALL FUCK(LOCAL:5, "欲望, 精爱, 奉仕, 性技, 露出, 露出, 口淫", "接吻丧失, 口内射精", 0, @"%ANAME(MASTER)%的肉棒", "", "", "外交要求のご褒美での公众の面前での调教")
+				;TranslatedMark LOCAL:5, "欲望, 精爱, 奉仕, 性技, 露出, 露出, 口淫", "キス丧失, 口内射精", 0, @"%ANAME(MASTER)%のペニス", "", "", "外交要求のご褒美での公众の面前での调教"
+			CASE 1
+				PRINTFORMW %ANAME(MASTER)%来到了庭院
+				;TranslatedMark %ANAME(MASTER)%は中庭にやって来た
+				PRINTFORML %ANAME(MASTER)%把%ANAME(LOCAL:5)%带进了不起眼的草丛的阴影处、下达了当场放尿的命令
+				;TranslatedMark %ANAME(MASTER)%は%ANAME(LOCAL:5)%を目立たない茂みの阴に连れて行き、その场で放尿するように命じた
+				PRINTFORML %ANAME(LOCAL:5)%在害羞的同时、蹲了下去、开始放出了浓厚的尿液
+				;TranslatedMark %ANAME(LOCAL:5)%は耻ずかしがりながらも、しゃああ、と浓い尿を放ち始めた
+				PRINTFORMW 地面被浸湿的越来越广……
+				;TranslatedMark 地面に染みが広がっていく……
+				PRINTFORML %ANAME(MASTER)%进一步、命令着%ANAME(LOCAL:5)%张开大腿开始自慰
+				;TranslatedMark さらに%ANAME(MASTER)%は、大股を広げて自慰をするよう%ANAME(LOCAL:5)%に命じた
+				PRINTFORML 最初还感到羞耻的%ANAME(LOCAL:5)%、渐渐地沈浸在快感之中
+				;TranslatedMark 最初は耻ずかしがっていた%ANAME(LOCAL:5)%も、次第に快乐に我を忘れ、
+				PRINTFORMW 最后庭院中响起了沈溺于快感的%ANAME(LOCAL:5)%的娇喘声……
+				;TranslatedMark 最后には宫廷中に响き渡るような声でイき狂った……
+				CALL FUCK(LOCAL:5, "欲望, 自慰, 自慰, 性技, 露出, 露出, 排泄, Ｃ, Ｂ")
+			CASE 2
+				PRINTFORML 散步的途中，遇到了警备兵
+				;TranslatedMark 散步の途中、警备兵に出くわした
+				PRINTFORML 不顾处于惊慌状态的士兵、%ANAME(MASTER)%对%ANAME(LOCAL:5)%下达了去为他服务的命令
+				;TranslatedMark 惊き慌てる兵士を余所に、%ANAME(MASTER)%は%ANAME(LOCAL:5)%に、彼に奉仕するように命じた
+				PRINTFORMW 最初十分踌躇的%ANAME(LOCAL:5)%、在%ANAME(MASTER)%的再三催促下、取出了他那闷热的肉棒、然后开始用嘴吸吮了起来……
+				;TranslatedMark 最初は踌躇った%ANAME(LOCAL:5)%だが、%ANAME(MASTER)%が再び促すと、彼の蒸れた一物を露出させ、その口で扱きあげ始めた……
+				PRINTFORML 被%ANAME(MASTER)%所调教出来的技术、很快就让士兵无法忍耐、直接射精了
+				;TranslatedMark %ANAME(MASTER)%によって仕込まれた技术は、兵士をあっという间に昂ぶらせ、射精へと导いた
+				PRINTFORML 被射出来的白浊、%ANAME(LOCAL:5)%发出声音直接吞了下去
+				;TranslatedMark 放たれる白浊を、%ANAME(LOCAL:5)%は音を立てて饮み下していく
+				PRINTFORMW %ANAME(MASTER)%说出了可以使用%ANAME(LOCAL:5)%的膣穴后、士兵一边感谢着一边开始猛然地侵犯着她……
+				;TranslatedMark %ANAME(MASTER)%が%ANAME(LOCAL:5)%の膣穴を使う许可を出すと、兵士は感谢しながら彼女を猛然と犯し始めた……
+				CALL FUCK(LOCAL:5, "欲望, 精爱, 奉仕, 性交, 性技, 露出, 露出, 口淫, Ｖ感", "接吻丧失, 处女丧失, 膣内射精, 口内射精", GET_SPERM_ID("士兵"), "士兵的肉棒", "士兵", "", "作为外交要求的奖励调教")
+				;TranslatedMark LOCAL:5, "欲望, 精爱, 奉仕, 性交, 性技, 露出, 露出, 口淫, Ｖ感", "キス丧失, 处女丧失, 膣内射精, 口内射精", GET_SPERM_ID("兵士"), "兵士のペニス", "兵士", "", "外交要求のご褒美での调教"
+			CASE 3
+				PRINTFORML %ANAME(LOCAL:5)%被%ANAME(MASTER)%、带到了阴暗的走廊的阴影处
+				;TranslatedMark 人目につかない廊下の阴に、%ANAME(MASTER)%は%ANAME(LOCAL:5)%を连れ込んだ
+				PRINTFORMW %ANAME(LOCAL:5)%的乳头、因为说不定会被其他人看见的兴奋、完全变硬挺了起来
+				;TranslatedMark %ANAME(LOCAL:5)%の乳首は、见られてしまうかもしれないという兴奋に、ぴぃんと硬く张り诘めている
+				PRINTFORML %ANAME(MASTER)%命令着%ANAME(LOCAL:5)%、扶在墙上抬起屁股
+				;TranslatedMark %ANAME(MASTER)%は%ANAME(LOCAL:5)%に、壁について尻を突き出すよう命令した
+				PRINTFORMW 然后为了惩罚这个没有节操的母狗、把肉棒深深地插了进去
+				;TranslatedMark そして节操のない雌犬への罚として、肉棒を深々と突き入れた
+				PRINTFORML 忘记了可能会被其他人看见的事实、%ANAME(LOCAL:5)%高声呻吟着、沈溺于快感开始自己扭动着腰
+				;TranslatedMark 谁かに见られていることも忘れ、%ANAME(LOCAL:5)%はたまらないという声をあげ、腰を振りたくってヨガり狂っている
+				PRINTFORML 不久%ANAME(MASTER)%在腔穴的深处射精了、宫廷中回响起了%ANAME(LOCAL:5)%高潮时的娇喘声……
+				;TranslatedMark やがて%ANAME(MASTER)%が膣穴深くで射精すると、%ANAME(LOCAL:5)%は宫廷中に响くほどの声で绝顶した……
+				CALL FUCK(LOCAL:5, "欲望, 精爱, 奉仕, 性交, 性技, 露出, 露出, Ｖ感, Ｖ性交", "处女丧失, 膣内射精", GET_ID(MASTER), "", ANAME(MASTER), "", "作为外交要求的奖励调教")
+				;TranslatedMark LOCAL:5, "欲望, 精爱, 奉仕, 性交, 性技, 露出, 露出, Ｖ感, Ｖ性交", "处女丧失, 膣内射精", GET_ID(MASTER), "", ANAME(MASTER), "", "外交要求のご褒美での调教"
+		ENDSELECT
+		PRINTFORMW ………………
+		PRINTFORML 之后、回到了房间的%ANAME(MASTER)%、不断地调教着因为露出的快感而变得兴奋的%ANAME(LOCAL:5)%
+		;TranslatedMark その后、部屋に戻った%ANAME(MASTER)%は、露出の快乐に昂ぶったままの%ANAME(LOCAL:5)%をたっぷり躾けてやった
+		PRINTL 从属度＋200
+		PRINTL 依存度＋200
+		WAIT
+	;奴隶の分际で生意气だ……放置！
+	CASE 19
+		;自慰または触手オナニーの知识の有无を判定
+		LOCAL:0 = 0
+		CALL CHECK_COM_KNOWLEDGE(LOCAL:5, 100)
+		LOCAL:0 += RESULT
+		CALL CHECK_COM_KNOWLEDGE(LOCAL:5, 211)
+		LOCAL:0 += RESULT
+
+		PRINTFORMW %ANAME(MASTER)%无视了%ANAME(LOCAL:5)%投来的期待的视线、什么也没做直接离开了
+		;TranslatedMark %ANAME(MASTER)%は%ANAME(LOCAL:5)%の期待の篭った视线を无视し、何もせずにその场を后にした
+		PRINTFORML 已经因为被虐的妄想而发情的%ANAME(LOCAL:5)%的期待被背叛了、
+		;TranslatedMark 既に虐められる妄想で发情しきっていた%ANAME(LOCAL:5)%は期待を里切られ、
+		IF !LOCAL:0
+			PRINTFORMW 就这样闷闷不乐的度过了一天…
+			;TranslatedMark 闷々とした气分のまま一日を过ごした…
+			PRINTFORML <%ANAME(LOCAL:5)%>
+			CFLAG:(LOCAL:5):3 -= 300
+			PRINTL 依存度－300
+		ELSE
+			PRINTFORMW 在%ANAME(MASTER)%回去之后、一个人安慰着自己充满着情欲的火热的身体…
+			;TranslatedMark %ANAME(MASTER)%が归った后で一人、欲情に火照る体を慰めた…
+			PRINTFORML <%ANAME(LOCAL:5)%>
+			CFLAG:(LOCAL:5):3 -= 300
+			PRINTL 依存度－300
+
+			;自慰の种类と回数の决定
+			CALL CALC_SELF_PARAMETER(LOCAL:5, 0)
+			LOCAL:10 = RESULT:1
+			LOCAL:11 = RESULT:2
+
+			;ＣＢオナニー
+			IF LOCAL:10 == 0
+				CALL FUCK(LOCAL:5, "欲望, 自慰, 自慰, 性技, 射精, Ｃ, Ｂ")
+			;アナニー
+			ELSE
+				CALL FUCK(LOCAL:5, "欲望, 自慰, 自慰, 性技, 射精, Ａ")
+			ENDIF
+		ENDIF
+		WAIT
+ENDSELECT
+
+;-------------------------------------------------
+;要求を饮んだ时のご褒美（药物）
+;-------------------------------------------------
+@DIPLOMACY_REQUEST_DRUG_USE(ARG:0)
+LOCAL:4 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+LOCAL:5 = GET_COUNTRY_BOSS(ARG:0)
+
+SELECTCASE RAND:100
+	CASE IS > 60
+		PRINTFORMW %ANAME(MASTER)%掏出了肉棒、在上面放上了药片
+		;TranslatedMark %ANAME(MASTER)%はペニスを露出させると、その上に锭剂をのせた
+		PRINTFORML %ANAME(LOCAL:5)%眼神一变、直接含住了闷热的肉棒
+		;TranslatedMark %ANAME(LOCAL:5)%は目の色を变え、蒸れた肉の棒にしゃぶりつく
+		PRINTFORMW 然后就这样、开始发出了吸吮着坚挺的声音
+		;TranslatedMark そしてそのまま、ぢゅるぢゅると音を立ててしゃぶりたて始めた
+		PRINTFORML 咻咻，咕噜，房间中持续回响着下流的水声
+		;TranslatedMark ぢゅぽ、ぐぽと、卑猥な水音が部屋中に响き渡る
+		PRINTFORMW %ANAME(LOCAL:5)%变得有些不太清醒、不仅仅是为了药而继续做着这种行为
+		;TranslatedMark %ANAME(LOCAL:5)%はもはや明らかに、药のためだけにこのような行为をしているわけではなかった
+		PRINTFORML 然后%ANAME(MASTER)%迎来了极限、在%ANAME(LOCAL:5)%的口中直接射精了、
+		;TranslatedMark やがて%ANAME(MASTER)%が限界を迎え、その精を%ANAME(LOCAL:5)%の口内に放つと、
+		PRINTFORMW %ANAME(LOCAL:5)%发出声音直接把精液吞了下去……
+		;TranslatedMark %ANAME(LOCAL:5)%は音を立ててそれを饮み下していった……
+		CALL FUCK(MASTER, "Ｃ, 欲望, 射精")
+		CALL FUCK(LOCAL:5, "欲望, 奉仕, 性技, 精爱, 口淫", "接吻丧失, 口内射精", 0, @"%ANAME(MASTER)%的肉棒", "", "", "外交要求のご褒美での药を盛られての调教")
+		;TranslatedMark LOCAL:5, "欲望, 奉仕, 性技, 精爱, 口淫", "キス丧失, 口内射精", 0, @"%ANAME(MASTER)%のペニス", "", "", "外交要求のご褒美での药を盛られての调教"
+	CASEELSE
+		PRINTFORML %ANAME(MASTER)%、把陷入幻觉的%ANAME(LOCAL:5)%推倒在床上
+		;TranslatedMark %ANAME(MASTER)%は、トリップする%ANAME(LOCAL:5)%をベッドの上に押し倒した
+		PRINTFORML 然后草草的结束了前戏、把肉棒插入了湿润的小穴
+		;TranslatedMark そして前戯もそこそこに、その濡れた穴にペニスを插入した
+		PRINTFORMW 在药物的效果下、%ANAME(LOCAL:5)%发出了像野兽一般的低沈的呻吟
+		;TranslatedMark 药物の效果により、%ANAME(LOCAL:5)%は兽じみたヨガり声をあげて闷えた
+		SIF TALENT:(LOCAL:5):处女
+			PRINTFORML 和那个声音一起、%ANAME(LOCAL:5)%丧失了纯洁、现在她也是体验到性交快感的女性了
+			;TranslatedMark ぶぢりという音と共に、%ANAME(LOCAL:5)%の纯洁は丧われたが、今の彼女にはそれすら快乐であるようだった
+		PRINTFORML 极度的快感让%ANAME(LOCAL:5)%的身体不停颤抖直接高潮了
+		;TranslatedMark 度を超した快乐に%ANAME(LOCAL:5)%の身体はガクガクと震えて绝顶している
+		PRINTFORMW 但是、%ANAME(MASTER)%完全没有在意这样的事
+		;TranslatedMark だが、%ANAME(MASTER)%からしてみればそんなことは关系ない
+		PRINTFORMW %ANAME(MASTER)%抓着%ANAME(LOCAL:5)%的屁股不停的晃动着腰、在子宫的深处射精了好几次……
+		;TranslatedMark %ANAME(MASTER)%は、くねる%ANAME(LOCAL:5)%の尻にひたすら腰を打ち付け、何度もその奥で射精してやった……
+		CALL FUCK(MASTER, "Ｃ, 欲望, 性交, 射精, Ｖ插入", "童贞丧失", 0, "", "", @"%ANAME(LOCAL:5)%の膣")
+		CALL FUCK(LOCAL:5, "欲望, 奉仕, 性交, 精爱, Ｖ, 苦痛快乐, 被虐, Ｖ性交", "处女丧失, 膣内射精", GET_ID(MASTER), "", ANAME(MASTER), "", "外交要求のご褒美での药を盛られての调教")
+		;TranslatedMark LOCAL:5, "欲望, 奉仕, 性交, 精爱, Ｖ, 苦痛快乐, マゾ, Ｖ性交", "处女丧失, 膣内射精", GET_ID(MASTER), "", ANAME(MASTER), "", "外交要求のご褒美での药を盛られての调教"
+		CALL CHARA_ADD_EMOTION((LOCAL:5), 4, 300)
+		CALL CHARA_ADD_EMOTION((LOCAL:5), 3, 300)
+		WAIT
+ENDSELECT
+
+;-------------------------------------------------
+;要求を饮んだ时のご褒美（催眠）
+;-------------------------------------------------
+@DIPLOMACY_REQUEST_HYPNOSIS_USE(ARG:0)
+#DIM 对象
+对象 = GET_COUNTRY_BOSS(ARG:0)
+
+CALL ASK_MULTI("就这样责弄", "只恢复意识", "变得淫乱吧", "变得认知不了自己的存在")
+;TranslatedMark "このまま弄ぶ", "意识だけ戻す", "淫乱にする", "こちらを认识できなくする"
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML %ANAME(MASTER)%打算就这样责弄%ANAME(对象)%的身体
+		;TranslatedMark %ANAME(MASTER)%は%ANAME(对象)%を、このまま弄んでやることにした
+		PRINTFORMW 下达了赤裸身体的命令后，%ANAME(对象)%立刻开始脱去自己的衣服，一言不发，瞳孔中一片虚无
+		;TranslatedMark 服を脱ぐよう命じると、%ANAME(对象)%は虚ろな瞳のまま自らの衣服に手をかけ、脱ぎ舍てていく
+		PRINTFORML 很快，%ANAME(对象)%就把%STR_BODY("胸：感触", 对象)%和%STR_BODY("膣：感度", 对象)%展露出来，任%ANAME(MASTER)%肆意责弄。
+		;TranslatedMark 露わになった%STR_BODY("胸：感触", 对象)%や%STR_BODY("膣：感度", 对象)%を弄び、%STR_BODY("尻", 对象)%を抚で回してやっても、%PRONOUN(对象)%は表情一つかえない
+		PRINTFORMW 但即便%STR_BODY("尻", 对象)%被大力揉捏着，%PRONOUN(对象)%的表情仍然毫无波动
+		;TranslatedMark しかし、やはり性感を觉えているようで、雌穴の奥からはじんわりと蜜が溢れてくる
+		PRINTFORML 但是，%ANAME(对象)%被调教开发完毕的肉体却很诚实地兴奋起来，从雌穴的深处慢慢溢出蜜汁来
+		;TranslatedMark %ANAME(MASTER)%は自失したままの%ANAME(对象)%に肉棒をねじ込み、无防备なヴァギナを犯していく
+		PRINTFORMW %ANAME(MASTER)%掏出怒挺着的肉棒，“噗呲”一声插入了毫无防备的%ANAME(对象)%的身体里
+		;TranslatedMark 物言わぬ人形のようである%ANAME(对象)%相手に、何度も种を植え付けてやった……
+	CASE 1
+		PRINTFORML 恢复意识的%ANAME(对象)%惊恐地发现，自己全裸着身体，十分恭敬地跪在%ANAME(MASTER)%的脚边。
+		;TranslatedMark 意识を取り戻した%ANAME(对象)%は、自らが全裸で、%ANAME(MASTER)%のもとに跪いていることに气づく
+		PRINTFORML 虽然想要张嘴询问怎么回事，但身体完全不听自己的命令。
+		;TranslatedMark 何事か问いただそうとしたが、身体が自由に动かない
+		PRINTFORMW 不仅如此，一些卑微下流又谄媚的话，还不停的从口中流出来。
+		;TranslatedMark それどころか%ANAME(MASTER)%にへりくだり、媚びる言叶を口は并べる
+		PRINTFORML 手指更是无视了%ANAME(对象)%的意志，擅自动起来，慰弄着小穴，双腿则像是要展示什么似的大幅度打开。
+		;TranslatedMark 指は意思と关系なしに自らの身体を慰め、两脚は胜手に大きく広げられる
+		PRINTFORMW %ANAME(对象)%想要阻止自己的行为，但最终却亲自打开了%STR_BODY("膣", 对象)%，恳求起肉棒的侵犯。
+		;TranslatedMark 自ら%STR_BODY("膣", 对象)%を割り开き、肉棒をねだらされる
+		PRINTFORML 当%ANAME(MASTER)%猛地将肉棒插入后，极度的快乐冲刷了%ANAME(对象)%的神经，遗忘了所有屈辱、娇吟着沉溺其中……
+		;TranslatedMark 猛々しいペニスをねじ込まれると、屈辱すら忘れてしまうほどの快乐が全身を驱け拔ける……
+		PRINTFORMW %ANAME(对象)%就这样在意识清醒的情况下，被%ANAME(MASTER)%侵犯了好几次……
+		;TranslatedMark %ANAME(对象)%はそのまま、何度も%ANAME(MASTER)%に犯された……
+	CASE 2
+		PRINTFORML %ANAME(MASTER)%下达了强烈的暗示后，让%ANAME(对象)%恢复了意识，%PRONOUN(对象)%脸上很快浮现出一幅荡漾的表情
+		;TranslatedMark %ANAME(MASTER)%が强烈な暗示をかけた后%ANAME(对象)%の意识を戻すと、%PRONOUN(对象)%はすぐに荡けた表情を浮かべ始めた
+		PRINTFORMW 尽管%ANAME(MASTER)%不过是一个偶然在身边的人，但喷薄而出的情欲让%ANAME(对象)%忍不住全身贴了上去，口中不断用淫靡的言辞进行诱惑。
+		;TranslatedMark 「たまたま」すぐ近くにいた男である%ANAME(MASTER)%にしなだれかかり、淫らな言叶を并べ立てて诱う
+		PRINTFORMW 火热的身体乞求着%ANAME(MASTER)%的爱抚，像是已经到了忍耐的极限一般，%ANAME(对象)%禁不住反过来将%ANAME(MASTER)%推倒了
+		;TranslatedMark %ANAME(MASTER)%が焦らすように身体を抚で回すと、我慢ならなくなったのかこちらを押し倒してきた
+		PRINTFORML 为了不浪费一分一秒，%ANAME(对象)%心急火燎地将%ANAME(MASTER)%的裤子脱了下去，把露出来的肉棒一下子吞进了嘴里
+		;TranslatedMark 合意を得る时间も勿体ないというようにこちらの下衣をずらし、露出した肉棒をしゃぶりたててくる
+		PRINTFORMW 摆出了一幅连娼妇都自愧不如的表情，%ANAME(对象)%眼神恍惚着、热情地为%ANAME(MASTER)%进行口交，并将射出来的精液全部咽进了肚子里
+		;TranslatedMark 娼妇颜负けの情热的なフェラチオに%ANAME(MASTER)%がたっぷり射精すると、%ANAME(对象)%は目を荡かしたまらないというように咽下していく
+		PRINTFORMW 之后、亲自打开双腿的%ANAME(对象)%、被%ANAME(MASTER)%狠狠地侵犯了……
+		;TranslatedMark その后、自ら股を开いた%ANAME(对象)%を、%ANAME(MASTER)%はたっぷりと犯してやった……
+	CASE 3
+		PRINTFORML 苏醒过来了的%ANAME(对象)%，迷糊的揉了揉眼睛……
+		;TranslatedMark 意识を取り戻した%ANAME(对象)%は、どうやら居眠りしていたようだと考えた
+		PRINTFORML 啊呀……又打瞌睡了！
+		PRINTFORML %ANAME(对象)%摆好眼前一大堆的文件，开始一个一个的处理。
+		;TranslatedMark 目の前の书类にうんざりしながらも、一つづつ片付けていく
+		PRINTFORMW 只是……这个椅子是不是太舒服了……？%ANAME(对象)%神色有些恍惚地扭动着腰。
+		;TranslatedMark それにしても新しい椅子は座り心地がよくて气持ちいいと考えながら……
+		PRINTFORMW ……%ANAME(MASTER)%见状，猛地向上顶了%ANAME(对象)%一下。
+		;TranslatedMark ……%ANAME(MASTER)%が%ANAME(对象)%を猛然と突き上げている
+		PRINTFORMW %ANAME(对象)%娇吟了一声，又迷迷糊糊地继续着工作。
+		PRINTFORML %STR_BODY("膣：处女确认：时间经过", 对象)%被肆意侵犯着，%STR_BODY("胸：感触", 对象)%也被随意揉捏、但%ANAME(对象)%依旧无法察觉。
+		;TranslatedMark %STR_BODY("膣：处女确认：时间经过", 对象)%を犯されようとも、%STR_BODY("胸：感触", 对象)%を揉みしだかれようと、%ANAME(对象)%は气づきもしない
+		PRINTFORMW 就这样，%ANAME(MASTER)%把忙于事务的%ANAME(对象)%的小穴当作飞机杯不停地使用，将大量白浊的液体注入了子宫……
+		;TranslatedMark %ANAME(MASTER)%はそのまま、机仕事に追われる%ANAME(对象)%の子宫に、たっぷりと白浊を吐き出してやった……
+ENDSELECT
+
+CALL FUCK(对象, "欲望, 性交, 精爱, 奉仕, 性技, Ｖ, Ｃ, Ａ, Ｂ, Ｍ, 口淫, 苦痛快乐, 被虐, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, 接吻丧失, 膣内射精, 肠内射精, 口内射精", GET_ID(MASTER), @"%ANAME(MASTER)%的肉棒", ANAME(MASTER), "", "外交要求のご褒美での催眠中の调教")
+;TranslatedMark 对象, "欲望, 性交, 精爱, 奉仕, 性技, Ｖ, Ｃ, Ａ, Ｂ, Ｍ, 口淫, 苦痛快乐, マゾ, Ｖ性交, Ａ性交", "处女丧失, Ａ处女丧失, キス丧失, 膣内射精, 肠内射精, 口内射精", GET_ID(MASTER), @"%ANAME(MASTER)%のペニス", ANAME(MASTER), "", "外交要求のご褒美での催眠中の调教"
+CALL FUCK(MASTER, "Ｃ, 欲望, 性交, 射精, Ｖ插入", "童贞丧失, ", 0, "", "", @"%ANAME(对象)%の膣")
+
+
+
+
+;-------------------------------------------------
+;要求を饮んだ时のご褒美（药物）
+;-------------------------------------------------
+@DIPLOMACY_REQUEST_DRUG(ARG:0)
+
+LOCAL:4 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+LOCAL:5 = GET_COUNTRY_BOSS(ARG:0)
+
+CFLAG:(LOCAL:5):药物依存 += RAND(20, 50)
+PRINTL
+PRINTFORMW ………………
+PRINTFORMW %ANAME(LOCAL:5)%用带着期待的双眼凝视着%ANAME(MASTER)%…
+;TranslatedMark %ANAME(LOCAL:5)%は期待するような瞳で%ANAME(MASTER)%を见つめている…
+PRINTFORMW 作为接受要求的奨励、在伸出的舌头上面放上了药物…
+;TranslatedMark 要求を受け入れた褒美に、差し出された舌の上に药を载せてやった…
+PRINTFORML
+IF HAS_VAGINA(LOCAL:5) && HAS_PENIS(MASTER)
+	PRINTFORML 要「使用」陷入幻觉的%ANAME(LOCAL:5)%么？
+	;TranslatedMark トリップしている%ANAME(LOCAL:5)%を「使い」ますか？
+	PRINTFORML [0] 使用
+	;TranslatedMark [0] 使う
+	PRINTFORML [1] 放弃
+	;TranslatedMark [1] やめておく
+	INPUT
+	IF RESULT == 0
+		CALL DIPLOMACY_REQUEST_DRUG_USE(ARG:0)
+	ELSE
+	ENDIF
+ENDIF
+;-------------------------------------------------
+;2回目以降の要求を饮んだ时のご褒美
+;-------------------------------------------------
+@DIPLOMACY_REQUEST_GOHOUBI(ARG:0)
+	;ご褒美の处理
+$INPUT_GOHOUBI
+PRINTFORML [0] 询问想要获得奨励么？
+;TranslatedMark [0] ご褒美に虐めてほしいか？と寻ねる
+PRINTFORML [1] 什么也不做
+;TranslatedMark [1] 何もしない
+INPUT
+IF RESULT == 0
+	CALL DIPLOMACY_REQUEST_PRIZE(ARG:0)
+ELSEIF RESULT == 1
+
+ENDIF
+
+;-------------------------------------------------
+;2回目以降の要求を饮んだ时のご褒美
+;-------------------------------------------------
+@DIPLOMACY_REQUEST_HYPNOSIS(ARG:0)
+LOCAL:4 = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
+LOCAL:5 = GET_COUNTRY_BOSS(ARG:0)
+
+SIF !IS_FEMALE(LOCAL:5) || !HAS_PENIS(MASTER)
+	RETURN 0
+
+PRINTL
+PRINTFORMW ………………
+PRINTFORMW %ANAME(LOCAL:5)%的眼睛变得空虚了……
+;TranslatedMark %ANAME(LOCAL:5)%は虚ろな瞳でうなだれている……
+PRINTFORML 要对%ANAME(LOCAL:5)%使用催眠术来「享乐」吗？
+;TranslatedMark %ANAME(LOCAL:5)%にさらなる催眠术をかけて「乐しみ」ますか？
+CALL ASK_YN("享乐", "放弃")
+;TranslatedMark "乐しむ", "やめておく"
+IF RESULT == 0
+	CALL DIPLOMACY_REQUEST_HYPNOSIS_USE(ARG:0)
+ELSE
+ENDIF
+
+;-------------------------------------------------
+;外交による调教要求フラグの解除判定
+;-------------------------------------------------
+@CHECK_DIPLOMACY_TRAIN_FLAG
+#DIM TRAIN_FLAG
+;势力同士の邻接关系マップを作成
+CALL TMP_CREATE_COUNTRY_NEIBORING_MAP
+CALL TMP_CREATE_SUM_ECONOMY_MAP
+CALL TMP_CREATE_SUM_SOLDIER_MAP
+CALL TMP_CREATE_POLITICS_POWER_MAP
+
+CALL SINGLE_DRAWLINE
+PRINTFORML 外交调教报告
+;TranslatedMark 外交调教报告
+CALL COLOR_LINE
+
+FOR LOCAL:0, 0, CHARANUM
+	IF !CFLAG:(LOCAL:0):外交调教中
+		SIF CFLAG:(LOCAL:0):外交调教カウンタ > 0
+			CFLAG:(LOCAL:0):外交调教カウンタ --
+		CONTINUE
+	ENDIF
+
+	IF !IS_COUNTRY(CFLAG:(LOCAL:0):所属)
+		CFLAG:(LOCAL:0):外交调教中 = 0
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(LOCAL:0)%哪里都不属于了、从「俘虏的调教」的调教对象中移除了…
+		;TranslatedMark %ANAME(LOCAL:0)%がどこにも所属しなくなったため、「捕虏の调教」の调教对象から外れました…
+		RESETCOLOR
+		CONTINUE
+	ENDIF
+
+	IF CFLAG:(LOCAL:0):所属 == CFLAG:MASTER:所属
+		CFLAG:(LOCAL:0):外交调教中 = 0
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(LOCAL:0)%变成了与%ANAME(MASTER)%相同的所属、从「俘虏的调教」的调教对象中移除了…
+		;TranslatedMark %ANAME(LOCAL:0)%が%ANAME(MASTER)%と所属を同じくするようになったので、「捕虏の调教」の调教对象から外れました…
+		RESETCOLOR
+		CONTINUE
+	ENDIF
+
+	;あなたがいずれの势力にも属していなければ解除
+	;IS_COUNTRYの性质上、领土のない野盗に所属している场合は解除されず
+	IF !IS_COUNTRY(CFLAG:MASTER:所属)
+		CFLAG:(LOCAL:0):外交调教中 = 0
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(LOCAL:0)%变成了无所属、从「俘虏的调教」的调教对象中移除了…
+		;TranslatedMark %ANAME(LOCAL:0)%はあなたが无所属となったため、「捕虏の调教」の调教对象から外れました…
+		RESETCOLOR
+		CONTINUE
+	ENDIF
+
+	TRAIN_FLAG = 0
+
+	;【条件A】国力による重压に屈している
+	;强要时より基础判定值は下げています
+	;好感度による难易度补正の都合上判定值を引き下げ、ついでにターン经过とともに难易度が上がるように
+	SIF DIPLOMACY_REQUEST_CHECK(CFLAG:MASTER:所属, CFLAG:(LOCAL:0):所属, 300 + CFLAG:(LOCAL:0):外交调教カウンタ * 5, 1)
+		SETBIT TRAIN_FLAG, 0
+
+	;【条件B】隶从系陷落素质の所持、もしくは君主で被虐の悦乐に染まり「ご褒美」のために体を卖った
+	SIF IS_SLAVE(LOCAL:0)
+		SETBIT TRAIN_FLAG, 1
+
+	SIF GET_COUNTRY_BOSS(CFLAG:(LOCAL:0):所属) == LOCAL:0 && GETBIT(TALENT:(LOCAL:0):淫乱系, 素质_淫乱_マゾ) && IS_LOVER(LOCAL:0) && CFLAG:(LOCAL:0):外交要求成功フラグ == 2
+		SETBIT TRAIN_FLAG, 1
+
+	;【条件C】君主であり、药キメにハマって药のために体を卖っていた（ぉ
+	SIF LOCAL:0 == GET_COUNTRY_BOSS(CFLAG:(LOCAL:0):所属) && CFLAG:(LOCAL:0):药物依存 >= REL_HATE:(LOCAL:0):(MASTER) && CFLAG:(LOCAL:0):外交要求成功フラグ == 3
+		SETBIT TRAIN_FLAG, 2
+
+	;【条件A】【条件B】【条件C】のいずれも满たさずターンが经过していたら外れる
+	IF !TRAIN_FLAG && CFLAG:(LOCAL:0):外交调教カウンタ > 4
+		CFLAG:(LOCAL:0):外交调教中 = 0
+		PRINTFORML %ANAME(LOCAL:0)%告知道再也不会让%ANAME(MASTER)%责弄自己的身体了…
+		;TranslatedMark %ANAME(LOCAL:0)%はこれ以上%ANAME(MASTER)%に体を许すつもりはないと通告してきた…
+		SETCOLOR カラー_注意
+		PRINTFORMW %ANAME(LOCAL:0)%从「俘虏的调教」的调教对象中移除了…
+		;TranslatedMark %ANAME(LOCAL:0)%が「捕虏の调教」の调教对象から外れました…
+		RESETCOLOR
+		CONTINUE
+	ENDIF
+
+	;DEBUGPRINTFORML %ANAME(LOCAL:0)%:外交调教继续({CFLAG:(LOCAL:0):外交调教カウンタ}ターン目)
+	SIF CFLAG:(LOCAL:0):外交调教中
+		CFLAG:(LOCAL:0):外交调教カウンタ ++
+NEXT
+
+;-------------------------------------------------
+;キャラARG:0が射精できる最大回数を取得
+;-------------------------------------------------
+@ROUND_MAX(ARG:0)
+#FUNCTION
+;●射精による体力の消耗量を计算
+;体力消费の基本值
+LOCAL:2 = 50000
+
+;射精Lvによる补正
+SELECTCASE ABL:(ARG:0):射精
+	CASE 0
+		TIMES LOCAL:2, 1.00
+	CASE 1
+		TIMES LOCAL:2, 0.80
+	CASE 2
+		TIMES LOCAL:2, 0.60
+	CASE 3
+		TIMES LOCAL:2, 0.45
+	CASE 4
+		TIMES LOCAL:2, 0.30
+	CASEELSE
+		LOCAL:2 = LOCAL:2 / (MIN(ABL:(ARG:0):射精 - 5, 55) + 5)
+ENDSELECT
+
+;欲望Lvによる补正
+IF ABL:(ARG:0):欲望 < 5
+	LOCAL:2 = LOCAL:2 * (30 - ABL:(ARG:0):欲望) / 30
+ELSE
+	LOCAL:2 = LOCAL:2 * (130 - MIN(ABL:(ARG:0):欲望, 30)) / 150
+ENDIF
+
+LOCAL:3 = MAXBASE:(ARG:0):体力 * 100 / MAX(LOCAL:2, 1)
+LOCAL:3 = MIN(LOCAL:3, TALENT:(ARG:0):精力超群 ? 40 # 20)
+
+RETURNF LOCAL:3
+
+;----------------------------------
+;ARG:0势力がARG:1势力に行った要求が通るかの判定
+;TMP_CREATE_SUM_ECONOMY_MAP TMP_CREATE_SUM_SOLDIER_MAP TMP_CREATE_POLITICS_POWER_MAPの呼び出しが必要
+;----------------------------------
+;ARG:0势力がARG:1势力に行った要求が通るかの判定
+;TMP_CREATE_SUM_ECONOMY_MAP TMP_CREATE_SUM_SOLDIER_MAP TMP_CREATE_POLITICS_POWER_MAPの呼び出しが必要
+;要求类型:0=通用(经济力/兵/人质等,键207) 1=从属劝告(键211) 2=降伏劝告/劝降(键210)
+;----------------------------------
+@DIPLOMACY_REQUEST_CHECK(势力, 要求先, ノルマ, 非表示フラグ, 要求类型 = 0)
+#FUNCTION
+#DIM 势力
+#DIM 要求先
+#DIM 君主
+#DIM 要求先君主
+#DIM ノルマ
+#DIM 最终ノルマ
+#DIM スコア, 3
+#DIM 最终值
+#DIM 经济比
+#DIM 兵力比
+#DIM 政治力比
+#DIM 非表示フラグ
+#DIM 要求类型
+
+君主 = GET_COUNTRY_BOSS(势力)
+要求先君主 = GET_COUNTRY_BOSS(要求先)
+经济比 = TMP_SUM_ECONOMY:势力 * 100 /  MAX(TMP_SUM_ECONOMY:要求先, 1)
+スコア:0 = MIN(经济比 / 10, 200)
+
+政治力比 = TMP_SUM_POLITICS_POWER:势力 * 100 / MAX(TMP_SUM_POLITICS_POWER:要求先, 1)
+スコア:1 = MIN(政治力比 / 10, 200)
+
+兵力比 = TMP_SUM_SOLDIER:势力 * 100 / MAX(TMP_SUM_SOLDIER:要求先, 1)
+スコア:2 = MIN(兵力比 / 10, 200)
+
+最终ノルマ = ノルマ
+最终ノルマ += DIPLOMACY_HATE:(势力) * 15 + INDEPENDENCE_COUNTER:要求先 * 10
+
+
+最终值 = スコア:0 + スコア:1 + スコア:2
+;要求判定加成按类型分流(从属劝告键211 lv5/lv7=+15/+30;劝降键210 lv5/lv7=+10/+20;通用段键207 现零来源)
+SELECTCASE 要求类型
+	CASE 1
+		最终值 += GET_BONUS_TOTAL(势力, 效果_从属劝告判定)
+	CASE 2
+		最终值 += GET_BONUS_TOTAL(势力, 效果_劝降判定)
+	CASEELSE
+		最终值 += GET_BONUS_TOTAL(势力, 效果_外交要求判定)
+ENDSELECT
+
+;任一势力取不到君主(ボス未设定=-1)时跳过关系补正，否则REL_LIKE下标-1越界
+IF 君主 >= 0 && 要求先君主 >= 0
+	SELECTCASE REL_LIKE:要求先君主:君主 - REL_HATE:要求先君主:君主
+		CASE IS > 1000
+			TIMES 最终ノルマ, 0.5
+		CASE IS > 600
+			TIMES 最终ノルマ, 0.8
+		CASE IS < -600
+			TIMES 最终ノルマ, 1.2
+		CASE IS < -1000
+			TIMES 最终ノルマ, 1.5
+	ENDSELECT
+ENDIF
+
+SELECTCASE CONFIG:314
+	CASE 2
+		TIMES 最终ノルマ, 1.1
+	CASE 3
+		TIMES 最终ノルマ, 1.2
+	CASE 4
+		TIMES 最终ノルマ, 1.5
+ENDSELECT
+
+最终ノルマ = 最终ノルマ * MAX(GET_DIFFICULTY_CORRECTION(), 100) / 100
+
+SIF !非表示フラグ
+	PRINTFORML 经济力({スコア:0}) + 政治力({スコア:1}) + 兵力({スコア:2}) = {最终值} %TOSTR_COMPARE(最终值, 最终ノルマ)% {最终ノルマ}
+
+;DEBUGPRINTFORML %ANAME(君主), MAX_CHARANAME_LENGTH%,%ANAME(要求先君主), MAX_CHARANAME_LENGTH%,{スコア:0, 3},{スコア:1, 3},{スコア:2, 3},{最终值, 3}
+
+RETURNF 最终ノルマ <= 最终值

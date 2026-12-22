@@ -1,0 +1,305 @@
+﻿;-------------------------------------------------
+;同盟(停战)破弃
+;清槽式处理同 debug 势力编辑器 @COUNTRY_DEBUG_TREATY_BREAK;
+;从属国连锁保留:宗主破弃时,我方从属国(保护国/植民地/傀儡国)与对方国间的同类条约一并解除
+;从属国数据布局(TREATY_M/CO/P_COUNTRY:(条约):0:0 = 从属国、:1:1 = 宗主国)
+;-------------------------------------------------
+@DIPLOMACY_ALLIANCE_RENOUNCE(ARG:0)
+#DIM 我方
+#DIM 对方国
+#DIM 关系值
+#DIM 解除数
+我方 = CFLAG:MASTER:所属
+对方国 = ARG:0
+
+CALL CHECK_COUNTRY_RELATION(我方, 对方国)
+关系值 = RESULT
+
+IF !GROUPMATCH(关系值, 1, 3, 4)
+	PRINTFORMW 破弃同盟(停战)协定、只能在现在同盟(停战)中的势力间提出
+	RETURN 0
+ENDIF
+
+;(从属国补丁)永久同盟不能破弃(外交合并以永久同盟为前提)
+IF 关系值 == 4
+	PRINTFORMW 永久同盟是不能被破弃的
+	RETURN 0
+ENDIF
+IF !外交_可破约_F(我方, 对方国)
+	PRINTFORMW 与该势力的关系还不够恶劣、无法破弃协定
+	RETURN 0
+ENDIF
+
+PRINTFORML 单方面的破弃和%ANAME(GET_COUNTRY_BOSS(对方国))%缔结的(停战/同盟)协定
+PRINTFORML 会受到对方可怕的反弹、其他势力也不会有好脸色
+PRINTFORML 还要是破弃同盟(停战)协定么？
+CALL ASK_YN
+IF RESULT != 0
+	PRINTFORMW 放弃了破弃
+	RETURN 0
+ENDIF
+
+;关系值3=同盟(清A槽) 1=停战(清C槽);从属国连锁同类型一并解除
+IF 关系值 == 3
+	PRINTFORML 破弃了和%ANAME(GET_COUNTRY_BOSS(对方国))%之间的同盟协定
+	解除数 = RENOUNCE_TREATY(我方, 对方国, 0)
+	IF 解除数 == 0
+		PRINTFORML 没有找到要破弃的协定
+		RETURN 0
+	ENDIF
+	;历史外交：破盟（41）
+	CALL 势力_历史_累计(我方, 41, 1)
+	PRINTFORML 这个行为、激起了%ANAME(GET_COUNTRY_BOSS(对方国))%强烈的反抗
+	PRINTFORMW 同时、其他势力、也对我国抱有着不信感
+	;对方国 -800/800、其他势力 -300/300
+	FOR LOCAL, 0, MAX_COUNTRY
+		SIF !IS_COUNTRY(LOCAL)
+			CONTINUE
+		IF LOCAL == 对方国
+			CALL CHANGE_RELATION_C_TO_C(LOCAL, 我方, -800, 800)
+			CALL SET_FAVOR(LOCAL, 我方, -10666)
+		ELSE
+			CALL CHANGE_RELATION_C_TO_C(LOCAL, 我方, -300, 300)
+			CALL SET_FAVOR(LOCAL, 我方, -4000)
+		ENDIF
+	NEXT
+	;劝诱中的武将顺势脱国投奔
+	CALL GO_TO_MASTERS_COUNTRY(对方国)
+	;从属国连锁(解除并逐个打印)
+	CALL RENOUNCE_VASSAL_TREATY(我方, 对方国, 0)
+ELSE
+	PRINTFORML 破弃了和%ANAME(GET_COUNTRY_BOSS(对方国))%之间的停战协定
+	解除数 = RENOUNCE_TREATY(我方, 对方国, 1)
+	IF 解除数 == 0
+		PRINTFORML 没有找到要破弃的协定
+		RETURN 0
+	ENDIF
+	PRINTFORML 这个行为、激起了%ANAME(GET_COUNTRY_BOSS(对方国))%强烈的反抗
+	PRINTFORMW 同时、其他势力、也对我国抱有着不信感
+	;对方国 -500/500、其他势力 -100/100
+	FOR LOCAL, 0, MAX_COUNTRY
+		SIF !IS_COUNTRY(LOCAL)
+			CONTINUE
+		IF LOCAL == 对方国
+			CALL CHANGE_RELATION_C_TO_C(LOCAL, 我方, -500, 500)
+			CALL SET_FAVOR(LOCAL, 我方, -6666)
+		ELSE
+			CALL CHANGE_RELATION_C_TO_C(LOCAL, 我方, -100, 100)
+			CALL SET_FAVOR(LOCAL, 我方, -1333)
+		ENDIF
+	NEXT
+	;从属国连锁(解除并逐个打印)
+	CALL RENOUNCE_VASSAL_TREATY(我方, 对方国, 1)
+ENDIF
+
+CALL 附庸外交_同步(我方)
+CALL 附庸外交_同步(对方国)
+;外交警戒上升
+DIPLOMACY_HATE:我方 += 7
+;关系缓存失效,下次重建时重算
+CALL INVALIDATE_RELATION_CACHE
+RETURN 1
+
+;-------------------------------------------------
+;解除(甲国,乙国)之间指定类型的条约并返回解除条数(0=同盟 1=停战)
+;同盟与停战都是双向矩阵，解除即双向清零
+;-------------------------------------------------
+@RENOUNCE_TREATY(甲国, 乙国, 条约类型)
+#FUNCTION
+#DIM 甲国
+#DIM 乙国
+#DIM 条约类型
+#DIM 解除数
+#DIM 序
+解除数 = 0
+IF 条约类型 == 0
+	IF COUNTRY_ALLY:(甲国):(乙国) != 0 || COUNTRY_ALLY:(乙国):(甲国) != 0
+		COUNTRY_ALLY:(甲国):(乙国) = 0
+		COUNTRY_ALLY:(乙国):(甲国) = 0
+		解除数 = 1
+		;刷新 ALLY_OF 派生（#FUNCTION 内不能 CALL，内联写）
+		ALLY_OF:(甲国) = 0
+		ALLY_OF:(乙国) = 0
+		FOR 序, 0, MAX_COUNTRY
+			IF 序 != 甲国 && (COUNTRY_ALLY:(甲国):(序) != 0 || COUNTRY_ALLY:(序):(甲国) != 0)
+				ALLY_OF:(甲国) = 1
+			ENDIF
+			IF 序 != 乙国 && (COUNTRY_ALLY:(乙国):(序) != 0 || COUNTRY_ALLY:(序):(乙国) != 0)
+				ALLY_OF:(乙国) = 1
+			ENDIF
+		NEXT
+	ENDIF
+ELSEIF 条约类型 == 1
+	IF COUNTRY_TRUCE:(甲国):(乙国) != 0 || COUNTRY_TRUCE:(乙国):(甲国) != 0
+		COUNTRY_TRUCE:(甲国):(乙国) = 0
+		COUNTRY_TRUCE:(乙国):(甲国) = 0
+		解除数 = 1
+	ENDIF
+ENDIF
+RETURNF 解除数
+
+;-------------------------------------------------
+;从属国连锁:宗主国破弃条约时,我方从属国(保护国/植民地/傀儡国)与对方国间的同类条约一并解除
+;逐个检查打印(从属国名)后解除;返回连锁解除条数
+;-------------------------------------------------
+@RENOUNCE_VASSAL_TREATY(宗主国, 对方国, 条约类型)
+#DIM 宗主国
+#DIM 对方国
+#DIM 条约类型
+#DIM 解除数
+解除数 = 0
+FOR LOCAL, 0, MAX_TREATY_M
+	IF TREATY_M_COUNTRY:(LOCAL):1:1 == 宗主国 && IS_COUNTRY(TREATY_M_COUNTRY:(LOCAL):0:0)
+		IF RENOUNCE_TREATY(TREATY_M_COUNTRY:(LOCAL):0:0, 对方国, 条约类型) > 0
+			PRINTFORML %ANAME(GET_COUNTRY_BOSS(TREATY_M_COUNTRY:(LOCAL):0:0))%也破弃了与%ANAME(GET_COUNTRY_BOSS(对方国))%之间的协定
+			解除数 ++
+		ENDIF
+	ENDIF
+NEXT
+FOR LOCAL, 0, MAX_TREATY_CO
+	IF TREATY_CO_COUNTRY:(LOCAL):1:1 == 宗主国 && IS_COUNTRY(TREATY_CO_COUNTRY:(LOCAL):0:0)
+		IF RENOUNCE_TREATY(TREATY_CO_COUNTRY:(LOCAL):0:0, 对方国, 条约类型) > 0
+			PRINTFORML %ANAME(GET_COUNTRY_BOSS(TREATY_CO_COUNTRY:(LOCAL):0:0))%也破弃了与%ANAME(GET_COUNTRY_BOSS(对方国))%之间的协定
+			解除数 ++
+		ENDIF
+	ENDIF
+NEXT
+FOR LOCAL, 0, MAX_TREATY_P
+	IF TREATY_P_COUNTRY:(LOCAL):1:1 == 宗主国 && IS_COUNTRY(TREATY_P_COUNTRY:(LOCAL):0:0)
+		IF RENOUNCE_TREATY(TREATY_P_COUNTRY:(LOCAL):0:0, 对方国, 条约类型) > 0
+			PRINTFORML %ANAME(GET_COUNTRY_BOSS(TREATY_P_COUNTRY:(LOCAL):0:0))%也破弃了与%ANAME(GET_COUNTRY_BOSS(对方国))%之间的协定
+			解除数 ++
+		ENDIF
+	ENDIF
+NEXT
+RETURN 解除数
+
+;-------------------------------------------------
+;玩家：强制破坏停战
+;-------------------------------------------------
+@DIPLOMACY_FORCE_BREAK_TRUCE(ARG:0)
+#DIM 我方
+#DIM 对方国
+#DIM 关系值
+我方 = CFLAG:MASTER:所属
+对方国 = ARG:0
+
+CALL CHECK_COUNTRY_RELATION(我方, 对方国)
+关系值 = RESULT
+IF 关系值 != 1
+	PRINTFORMW 强制破坏停战、只能在现在停战中的势力间提出
+	RETURN 0
+ENDIF
+;从属国/家族连邦限制（与旧破弃入口同一口径）
+IF COUNTRY_Protectorate:我方 >= 2 || COUNTRY_Protectorate:对方国 >= 2 || IS_SAME_UNION_F(我方, 对方国) == 1
+	PRINTFORMW 处于从属或连邦关系时、不能进行该外交操作
+	RETURN 0
+ENDIF
+IF !外交_可破约_F(我方, 对方国)
+	PRINTFORMW 与该势力的关系还不够恶劣、无法破弃协定
+	RETURN 0
+ENDIF
+
+PRINTFORML 单方面破坏和%ANAME(GET_COUNTRY_BOSS(对方国))%缔结的停战协定
+PRINTFORML 会受到对方强烈的反弹、其他势力也不会对你有好脸色
+PRINTFORML 要强制破坏停战吗？
+CALL ASK_YN
+IF RESULT != 0
+	PRINTFORMW 放弃了破坏停战
+	RETURN 0
+ENDIF
+
+CALL FORCE_BREAK_CEASEFIRE(我方, 对方国)
+IF RESULT == 0
+	PRINTFORML 没有找到要破坏的停战协定
+	RETURN 0
+ENDIF
+PRINTFORMW 强制破坏了和%ANAME(GET_COUNTRY_BOSS(对方国))%之间的停战协定
+RETURN 1
+
+;-------------------------------------------------
+;玩家：取消同盟（立即改为3回合停战）
+;-------------------------------------------------
+@DIPLOMACY_CANCEL_ALLIANCE(ARG:0)
+#DIM 我方
+#DIM 对方国
+#DIM 关系值
+我方 = CFLAG:MASTER:所属
+对方国 = ARG:0
+
+CALL CHECK_COUNTRY_RELATION(我方, 对方国)
+关系值 = RESULT
+IF 关系值 != 3
+	PRINTFORMW 取消同盟、只能在现在(非永久)同盟中的势力间提出
+	RETURN 0
+ENDIF
+;从属国/家族连邦限制（与旧破弃入口同一口径）
+IF COUNTRY_Protectorate:我方 >= 2 || COUNTRY_Protectorate:对方国 >= 2 || IS_SAME_UNION_F(我方, 对方国) == 1
+	PRINTFORMW 处于从属或连邦关系时、不能进行该外交操作
+	RETURN 0
+ENDIF
+IF !外交_可破约_F(我方, 对方国)
+	PRINTFORMW 与该势力的关系还不够恶劣、无法破弃协定
+	RETURN 0
+ENDIF
+
+PRINTFORML 单方面取消和%ANAME(GET_COUNTRY_BOSS(对方国))%缔结的同盟
+PRINTFORML 会受到对方的不信任、其他势力也会略有好感下降
+PRINTFORML 取消同盟后、双方将停战3回合
+PRINTFORML 要取消同盟吗？
+CALL ASK_YN
+IF RESULT != 0
+	PRINTFORMW 放弃了取消同盟
+	RETURN 0
+ENDIF
+
+CALL CANCEL_ALLIANCE(我方, 对方国)
+IF RESULT == 0
+	PRINTFORML 没有找到要取消的同盟
+	RETURN 0
+ENDIF
+PRINTFORMW 取消了和%ANAME(GET_COUNTRY_BOSS(对方国))%之间的同盟、并进入3回合停战
+RETURN 1
+
+;-------------------------------------------------
+;玩家：背刺同盟（直接开战）
+;-------------------------------------------------
+@DIPLOMACY_BACKSTAB_ALLIANCE(ARG:0)
+#DIM 我方
+#DIM 对方国
+#DIM 关系值
+我方 = CFLAG:MASTER:所属
+对方国 = ARG:0
+
+CALL CHECK_COUNTRY_RELATION(我方, 对方国)
+关系值 = RESULT
+IF 关系值 != 3
+	PRINTFORMW 背刺同盟、只能在现在(非永久)同盟中的势力间提出
+	RETURN 0
+ENDIF
+;从属国/家族连邦限制（与旧破弃入口同一口径）
+IF COUNTRY_Protectorate:我方 >= 2 || COUNTRY_Protectorate:对方国 >= 2 || IS_SAME_UNION_F(我方, 对方国) == 1
+	PRINTFORMW 处于从属或连邦关系时、不能进行该外交操作
+	RETURN 0
+ENDIF
+IF !外交_可破约_F(我方, 对方国)
+	PRINTFORMW 与该势力的关系还不够恶劣、无法破弃协定
+	RETURN 0
+ENDIF
+
+PRINTFORML 单方面背刺和%ANAME(GET_COUNTRY_BOSS(对方国))%缔结的同盟、直接开战
+PRINTFORML 会受到对方强烈的反弹、所有势力也会对你有极大的不信任
+PRINTFORML 要背刺同盟吗？
+CALL ASK_YN
+IF RESULT != 0
+	PRINTFORMW 放弃了背刺同盟
+	RETURN 0
+ENDIF
+
+CALL BACKSTAB_ALLIANCE(我方, 对方国)
+IF RESULT == 0
+	PRINTFORML 没有找到要背刺的同盟
+	RETURN 0
+ENDIF
+PRINTFORMW 背刺了和%ANAME(GET_COUNTRY_BOSS(对方国))%之间的同盟、进入了战争状态
+RETURN 1

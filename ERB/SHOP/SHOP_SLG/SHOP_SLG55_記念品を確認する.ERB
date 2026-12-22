@@ -1,0 +1,293 @@
+﻿;-------------------------------------------------
+;「记念品を确认する」の名称
+;-------------------------------------------------
+@SHOP_SLG_NAME55
+RESULTS:0 '= "纪念品"
+
+;-------------------------------------------------
+;「记念品を确认する」の选择可否
+;-------------------------------------------------
+@SHOP_SLG_CHECK55
+SIF FLAG:クリアフラグ
+	RETURN 0
+SIF FLAG:观战モード
+	RETURN 0
+SIF COUNTRY_IS_CLOSED:(CFLAG:MASTER:所属)
+	RETURN 0
+RETURN 1
+
+;-------------------------------------------------
+;「记念品を确认する」の左カラムメニューの入力处理
+;-------------------------------------------------
+@SHOP_SLG_EVENTBUY55
+CALL CHECK_MY_GOODS_EXECUTED
+RETURN 1
+
+;-------------------------------------------------
+;「记念品を确认する」本体
+;-------------------------------------------------
+@CHECK_MY_GOODS_EXECUTED
+#DIM FIRST_LINE
+#DIM 种类
+#DIM 加工元识别ナンバー
+#DIM 选择可能フラグ, 999
+#DIM 选择对象种类, 999
+#DIM 子供フラグ, 999
+#DIM 表示记念品
+#DIM NOWREDRAW
+
+FIRST_LINE = LINECOUNT
+CURRENTREDRAW
+NOWREDRAW = RESULT
+REDRAW 0
+
+CALL SINGLE_DRAWLINE
+PRINTL ★纪念品的确认
+PRINTL 　可以确认到目前为止得到的「记念品」
+CALL SINGLE_DRAWLINE
+
+IF 表示记念品 == 0
+	FOR 加工元识别ナンバー, 0, 999
+		FOR 种类, 0, 10
+			IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:0 > 0 && 种类 != 7
+				PRINTBUTTON @"{加工元识别ナンバー}[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类%]", 加工元识别ナンバー
+				选择可能フラグ:加工元识别ナンバー = 1
+				选择对象种类:加工元识别ナンバー = 种类
+				子供フラグ:加工元识别ナンバー = 0
+				PRINTL
+			ELSEIF TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:1 > 0 && 种类 != 7
+				PRINTBUTTON @"{加工元识别ナンバー}[%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类%]", 加工元识别ナンバー
+				选择可能フラグ:加工元识别ナンバー = 1
+				选择对象种类:加工元识别ナンバー = 种类
+				子供フラグ:加工元识别ナンバー = 1
+				PRINTL
+			ENDIF
+		NEXT
+	NEXT
+ELSE
+	FOR 加工元识别ナンバー, 0, 999
+		IF TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:0 > 0 || TYPE_GOODS_EXECUTED:加工元识别ナンバー:7:1 > 0
+			PRINTFORML [%NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:7%]
+		ENDIF
+	NEXT
+ENDIF
+
+PRINTL
+CALL SINGLE_DRAWLINE
+PRINTBUTTON "9999[取消]", 9999
+PRINT 　
+IF 表示记念品 == 1
+	PRINTBUTTON "9998[记念品]", 9998
+ELSE
+	PRINTBUTTON "9998[生命之素]", 9998
+ENDIF
+
+INPUT
+REDRAW 0
+
+IF RESULT == 9999
+	REDRAW NOWREDRAW
+	RETURN
+ELSEIF RESULT == 9998 && 表示记念品 == 0
+	表示记念品 = 1
+ELSEIF RESULT == 9998 && 表示记念品 == 1
+	表示记念品 = 0
+ELSEIF 选择可能フラグ:RESULT == 1 && 表示记念品 == 0
+	CALL CHECK_MY_GOODS_EXECUTED_INFORMATION(RESULT, 选择对象种类:RESULT, 子供フラグ:RESULT)
+ENDIF
+
+CLEARLINE LINECOUNT - FIRST_LINE
+RESTART
+
+;-------------------------------------------------
+;「记念品を确认する」情报表示・复活处理
+;-------------------------------------------------
+@CHECK_MY_GOODS_EXECUTED_INFORMATION(加工元识别ナンバー, 种类, 子供フラグ)
+#DIM FIRST_LINE
+#DIM 种类
+#DIM 子供フラグ
+#DIM 加工元识别ナンバー
+#DIM 加工元士官
+#DIM 选择可能フラグ
+#DIM 选择
+#DIM 记念品使用种别
+#DIM NOWREDRAW
+
+FIRST_LINE = LINECOUNT
+CURRENTREDRAW
+NOWREDRAW = RESULT
+REDRAW 0
+
+选择可能フラグ = 0
+加工元士官 = NAME_BEFORE_GOODS_EXECUTED:加工元识别ナンバー
+记念品使用种别 = TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:子供フラグ
+
+;SHOW_INFOの初期画面を基本情报にする
+FLAG:能力表示モード = 0
+
+;对象キャラの情报を表示
+CALL SINGLE_DRAWLINE
+CALL SHOW_INFO(加工元士官)
+CALL SINGLE_DRAWLINE
+
+SETCOLOR カラー_ピンク
+PRINTFORML %NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类%
+RESETCOLOR
+PRINT 现在
+SELECTCASE 记念品使用种别
+	CASE 1
+		PRINTL 被严密保管
+		;TranslatedMark 厳重に保管されている
+	CASE 2
+		SELECTCASE 种类
+			CASE 1
+				IF 子供フラグ == 1
+					PRINTL 以全裸的姿态被高挂在街道的中央广场…
+					;TranslatedMark 街の中央広场に生まれたままの姿で高々と掲げられている…
+				ELSE
+					PRINTL 以全裸的姿态被高挂在街道的中央广场…
+					;TranslatedMark 街の中央広场に全裸で高々と掲げられている…
+				ENDIF
+			CASE 2
+				IF 子供フラグ == 1
+					PRINTL 作为士兵们不满的发泄口，不成熟的身体被蹂躏着…
+					;TranslatedMark 兵士达の不满のはけ口として未熟な身体を蹂躙されている…
+				ELSE
+					PRINTL 作为培养下一代士兵的苗床，被士兵们注入精种……
+					;TranslatedMark 次世代の兵士を作るための苗床として兵士たちに精を注がれている…
+				ENDIF
+			CASE 3
+				IF 子供フラグ == 1
+					PRINTL 为了慰安士兵们而用自己小小的身体奉仕着…
+					;TranslatedMark 兵士达の慰安のためにその小さな身体を使って奉仕させられている…
+				ELSE
+					PRINTL 为了慰安士兵们而全身心地奉仕着…
+					;TranslatedMark 兵士达の慰安のために全身を使って奉仕させられている…
+				ENDIF
+			CASE 4
+				IF 子供フラグ == 1
+					PRINTL 一边蹦跳着小小的身体一边操纵着尚未成熟的阴茎……
+					;TranslatedMark 小さな身体を飞び跳ねさせながら未熟なペニスを扱き立てている…
+				ELSE
+					PRINTL 一边喷出白浊一边继续运动…
+					;TranslatedMark 白浊を吹き出しながらせんずりを续けている…
+				ENDIF
+			CASE 5
+				IF 子供フラグ == 1
+					PRINTL 作为触手室副管理人努力工作着…
+					;TranslatedMark 触手部屋副管理人として一生悬命动いている…
+				ELSE
+					PRINTL 作为触手室副管理人工作着…
+					;TranslatedMark 触手部屋副管理人として动いている…
+				ENDIF
+			CASE 6
+				IF 子供フラグ == 1
+					PRINTL 被触手们侵犯着那个还不成熟的身体…
+					;TranslatedMark 触手达にその未熟な身体を犯し尽くされている…
+				ELSE
+					PRINTL 被触手们侵犯着身体…
+					;TranslatedMark 触手达にその身体を犯し尽くされている…
+				ENDIF
+		ENDSELECT
+	CASE 3
+		PRINTL 作为「触手・戴森炮」的生体零件被编入其中…
+		;TranslatedMark 「Quasi-stellar Tentacle Obliterator」の生体部品として组み込まれている…
+	CASE 4
+		PRINTL 作为「矩阵奸脑」的生物零件被编入…
+		;TranslatedMark 「マトリョーシ奸ブレイン」の生体部品として组み込まれている…
+ENDSELECT
+CALL SINGLE_DRAWLINE
+PRINTFORML 所持金 {MONEY}
+CALL SINGLE_DRAWLINE
+
+IF MONEY >= 100000 && 种类 != 8 && 种类 != 7
+	PRINTBUTTON "[回到监狱(金-100,000)]", 1
+	;TranslatedMark "[监狱に戻す(金-100,000)]", 1
+	选择可能フラグ = 1
+	PRINTPLAIN
+ELSEIF 种类 != 8 && 种类 != 7
+	SETCOLOR カラー_灰色
+	PRINT [回到监狱(金-100,000)]
+	;TranslatedMark [监狱に戻す(金-100,000)]
+	RESETCOLOR
+	PRINTPLAIN
+ELSEIF 种类 == 8 && HAS_PENIS(MASTER)
+	PRINTBUTTON "[奸尸]", 2
+	选择可能フラグ = 2
+	PRINTPLAIN
+
+ENDIF
+
+PRINTBUTTON "99[取消]",99
+;TranslatedMark "99[戻る]", 99
+
+INPUT
+
+选择 = RESULT
+IF 选择 == 1 && 选择可能フラグ == 1
+	PRINTFORML 让%ANAME(加工元士官)%作为军官归队
+	;TranslatedMark %ANAME(加工元士官)%を士官として复归させます。
+	PRINTL 「特殊区划」会自动撤除
+	;TranslatedMark 「特殊区画」からは自动的に撤去されます。
+	PRINTFORML 要从所持金中支付100,000的经费，把%ANAME(加工元士官)%放回监狱吗？
+	;TranslatedMark 所持金から金100,000を经费として支払って、%ANAME(加工元士官)%を监狱に戻しますか？
+	CALL ASK_YN()
+	IF RESULT == 0
+		CALL CHANGE_COUNTRY(加工元士官, 0, 0, 0)
+		CFLAG:加工元士官:特殊状态 = 0
+		; CFLAG:加工元士官:捕虏先 = CFLAG:MASTER:所属
+		CALL CAPTURE(加工元士官,CFLAG:MASTER:所属)
+		IS_GOODS_EXECUTED:加工元识别ナンバー = 0
+		NAME_BEFORE_GOODS_EXECUTED:加工元识别ナンバー = 0
+		TYPE_GOODS_EXECUTED:加工元识别ナンバー:种类:子供フラグ = 0
+		记念品である:加工元士官:0 = 0
+
+		HAVE_GOODS_EXECUTED:种类 -= 1
+
+		NAME_AFTER_GOODS_EXECUTED:加工元识别ナンバー:种类 =
+
+		PRINTL 把作为纪念品的%ANAME(加工元士官)%带回了监狱
+		;TranslatedMark 记念品にされていた%ANAME(加工元士官)%を监狱に连れ戻しました
+		CALL SET_COOLTIME(加工元士官, 4)
+		;MONEY -= 100000
+		CALL ADD_MONEY(-1*(100000))
+
+		REDRAW NOWREDRAW
+		RETURN
+	ENDIF
+ELSEIF 选择 == 2 && 选择可能フラグ == 2
+	;(画像パッチ)
+	CALL 画像表示(加工元士官, 2, 6)
+	IF HAS_VAGINA(加工元士官) && (CFLAG:加工元士官:行动不能状态 == 行动不能_子供 || TALENT:加工元士官:幼儿 || TALENT:加工元士官:体格 == 体格_子供)
+		PRINTFORML %ANAME(MASTER)%向%ANAME(加工元士官)%的亡骸注入了润滑剂，一口气贯穿了还未成熟的膣穴！
+		PRINTFORMW 将%ANAME(加工元士官)%那幼小的肢体像是使用飞机杯一样玩弄着，在里面射了好几次
+		PRINTL
+		CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精, Ｖ插入, Ａ插入", "童贞丧失", 0, "", "", @"%ANAME(加工元士官)%的膣", "死奸")
+		CALL FUCK(加工元士官, "Ａ扩张, Ａ扩张, Ｖ扩张, Ｖ扩张", "Ａ处女丧失, 处女丧失, 膣内射精, 肠内射精, 接吻丧失, 口内射精", GET_ID(MASTER), @"%ANAME(MASTER)%的阴茎", ANAME(MASTER), "", "死奸")
+	ELSEIF HAS_VAGINA(加工元士官)
+		PRINTFORML %ANAME(MASTER)%向%ANAME(加工元士官)%的亡骸注入了润滑剂，一口气贯穿了有些松弛的膣穴！
+		PRINTFORMW 腰部猛烈地撞击着%ANAME(加工元士官)%那冰冷的肢体，在里面射了好几次
+		PRINTL
+		CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精, Ｖ插入, Ａ插入", "童贞丧失", 0, "", "", @"%ANAME(加工元士官)%的膣", "死奸")
+		CALL FUCK(加工元士官, "Ａ扩张, Ｖ扩张", "Ａ处女丧失, 处女丧失, 膣内射精, 肠内射精, 接吻丧失, 口内射精", GET_ID(MASTER), @"%ANAME(MASTER)%的阴茎", ANAME(MASTER), "", "死奸")
+	ELSEIF CFLAG:加工元士官:行动不能状态 == 行动不能_子供 || TALENT:加工元士官:幼儿 || TALENT:加工元士官:体格 == 体格_子供
+		PRINTFORML %ANAME(MASTER)%向%ANAME(加工元士官)%的亡骸注入了润滑剂，一口气贯穿了还未成熟的肛门！
+		PRINTFORMW 将%ANAME(加工元士官)%那幼小的肢体像是使用飞机杯一样玩弄着，在里面射了好几次
+		PRINTL
+		CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精, Ａ插入", "童贞丧失", 0, "", "", @"%ANAME(加工元士官)%的肛门", "死奸")
+		CALL FUCK(加工元士官, "Ａ扩张, Ａ扩张", "Ａ处女丧失, 肠内射精, 接吻丧失, 口内射精", GET_ID(MASTER), @"%ANAME(MASTER)%的阴茎", ANAME(MASTER), "", "死奸")
+	ELSE
+		PRINTFORML %ANAME(MASTER)%向%ANAME(加工元士官)%的亡骸注入了润滑剂，一口气贯穿了有些松弛的肛门！
+		PRINTFORMW 腰部猛烈地撞击着%ANAME(加工元士官)%那冰冷的肢体，在里面射了好几次
+		PRINTL
+		CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精, Ａ插入", "童贞丧失", 0, "", "", @"%ANAME(加工元士官)%的肛门", "死奸")
+		CALL FUCK(加工元士官, "Ａ扩张", "Ａ处女丧失, 肠内射精, 接吻丧失, 口内射精", GET_ID(MASTER), "%ANAME(MASTER)%的阴茎", ANAME(MASTER), "", "死奸")
+	ENDIF
+ELSEIF 选择 == 99
+	REDRAW NOWREDRAW
+	RETURN
+ENDIF
+
+CLEARLINE LINECOUNT - FIRST_LINE
+RESTART
+

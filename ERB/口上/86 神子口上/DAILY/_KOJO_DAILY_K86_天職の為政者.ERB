@@ -1,0 +1,87 @@
+﻿@KOJO_DAILY_K86_NATURAL_BORN_ADMINISTRATOR_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K86_NATURAL_BORN_ADMINISTRATOR_RATE(对象)
+#DIM 对象
+RETURN 1000
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K86_NATURAL_BORN_ADMINISTRATOR_DECISION(对象)
+#DIM 对象
+
+SIF KDVAR:对象:神子_天职の为政者
+	RETURN 0
+
+SIF GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象
+	RETURN 0
+
+SIF GET_OWN_CITY(CFLAG:对象:所属) != 1
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K86_NATURAL_BORN_ADMINISTRATOR_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K86_NATURAL_BORN_ADMINISTRATOR(对象)
+#DIM 对象
+PRINTFORMW 「……嗯，不愧是在外面横行霸道的乡间，用普通的办法不可以吗」
+;TranslatedMark 「……ふむ、さすがに人外の跋扈する乡、一筋绳ではいかぬか」
+PRINTFORMW 望着势力图，%ANAME(对象)%自言自语着
+;TranslatedMark 势力图を眺めながら、%ANAME(对象)%はひとりごちる
+PRINTFORMW 战况对%PRONOUN(对象)%来说相当糟糕，再过一会儿就要被压垮了
+;TranslatedMark 战况は%PRONOUN(对象)%にとってかなりまずく、あと一息で押しつぶされそうだ
+PRINTFORMW 但是，%ANAME(对象)%却露出了无敌的笑容
+;TranslatedMark だが、%ANAME(对象)%は不敌な笑みを浮かべていた
+;SHOW_IMAGE ai_k86_e1_1
+CALL SHOW_IMAGE("ai_k86_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「有趣。如果不是那样的话，就没有干劲了」
+;TranslatedMark 「面白い。そうでなくては、张り合いがないものな」
+PRINTFORMW 「啊，我也一样，要拿出真本事了」
+;TranslatedMark 「どれ、私も一つ、本气を出してやるとしよう」
+PRINTFORMW 「我的政治手腕是胜利还是……胜负吧，幻想乡？」
+;TranslatedMark 「私の政の腕が胜つか、それとも……胜负といこうか、幻想乡よ？」
+
+CALL COLOR_PRINTW(@"%ANAME(对象)%拿出了真本事", カラー_注意)
+CALL COLOR_PRINTW(@"%ANAME(对象)%的能力上升了", カラー_注意)
+
+ABL:对象:武斗 += 10
+ABL:对象:防卫 += 5
+ABL:对象:知略 += 5
+TALENT:对象:妖术知识 = 1
+ABL:对象:妖术 += 5
+
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_TROOP, NO:对象, "小打小闹就到此为止了！")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(对象)%がスキル＜小打小闹就到此为止了！＞を习得しました", カラー_注意)
+
+CALL SKILL_LEARN_BY_NAME(对象, スキル_ジャンル_PERSONAL, NO:对象, "东方的影响力")
+SIF RESULT
+	CALL COLOR_PRINTW(@"%ANAME(对象)%がスキル＜东方的影响力＞を习得しました", カラー_注意)
+
+COUNTRY_SOLDIER:(CFLAG:对象:所属) += 10000
+
+KDVAR:对象:神子_天职の为政者 = 1
+
+RETURN 1
+

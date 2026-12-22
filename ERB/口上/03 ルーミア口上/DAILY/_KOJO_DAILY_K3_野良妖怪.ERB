@@ -1,0 +1,167 @@
+﻿@KOJO_DAILY_K3_STRAY_YOUKAI_TAG	
+    LOCAL = 0
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K3_STRAY_YOUKAI_RATE(对象)
+#DIM 对象
+RETURN 35
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K3_STRAY_YOUKAI_DECISION(对象)
+#DIM 对象
+
+SIF CFLAG:对象:特殊状态 != 特殊状态_放浪
+	RETURN 0
+
+SIF KDVAR:对象:ルーミア_野良妖怪
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, 0, 0)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K3_STRAY_YOUKAI_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_その他
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K3_STRAY_YOUKAI(对象)
+#DIM 对象
+
+KDVAR:对象:ルーミア_野良妖怪 = 1
+CFLAG:对象:面识 = 1
+
+PRINTFORMW 「呐 呐、那边的那位」
+;TranslatedMark 「ねえねえ、そこのあなた」
+PRINTFORML %ANAME(MASTER)%が在街道传来的时候、突然有个声音在叫他
+;TranslatedMark %ANAME(MASTER)%が街を巡回していると、不意に声をかけられた
+PRINTFORMW 仔细一看、看到一名少女
+;TranslatedMark 见ると、少女がこちらを见つめていた
+;(画像パッチ)
+;SHOW_IMAGE ai_k3_e1_1
+CALL SHOW_IMAGE("ai_k3_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 1, 1)
+CALL ICPRINT(@"「你好、我是<%NAME_FORMAL(对象)%>、是宵暗的妖怪", "W", カラー_注意)
+;TranslatedMark @"「こんにちは、私は<%NAME_FORMAL(对象)%>、宵暗の妖怪だよ", "W", カラー_注意
+PRINTFORMW 「那么突然真是抱歉、但我现在肚子很饿」
+;TranslatedMark 「突然で恶いんだけど、今お腹が空いてるの」
+PRINTFORMW 「但我是个妖怪、身上没有钱啊」
+;TranslatedMark 「でも私妖怪だし、お金とか持ってなくってさ」
+PRINTFORMW 「如果能请我吃饭的话、我会很高兴的ー」
+;TranslatedMark 「ご饭おごってくれると、嬉しいんだけどなー」
+PRINTFORML ……没想到会被流浪妖怪乞食
+;TranslatedMark ……まさか野良妖怪に饭をたかられるとは
+PRINTFORML 那么、要怎么办呢……
+;TranslatedMark さて、どうするか……
+
+CALL ASK_MULTI_JUDGE("帮一下她", MONEY >= 1000, "不行", 1)
+;TranslatedMark "惠んでやる", MONEY >= 1000, "无理", 1
+
+IF RESULT == 1
+	PRINTFORMW 「诶ー、真可惜」
+	;TranslatedMark 「えー、残念」
+	PRINTFORMW 「那么、唯有去拜托其他人吧ー」
+	;TranslatedMark 「それじゃ、他の谁かに赖むかなー」
+	PRINTFORMW 语毕、%ANAME(对象)%摇摆不定地飞向远处了……
+	;TranslatedMark 言うだけ言って、%ANAME(对象)%はふらふらと飞んでいった……
+	RETURN 1
+ENDIF
+
+PRINTFORMW 「真的吗？　谢谢你呀ー」
+;TranslatedMark 「ほんとに？　ありがたいなー」
+PRINTFORMW 「那么带我去餐店吧、什么店铺也可以哦！」
+;TranslatedMark 「それじゃお店に连れてって、何でもいいよ！」
+;(画像パッチ)
+;SHOW_IMAGE ai_k3_e1_2
+CALL SHOW_IMAGE("ai_k3_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+CALL 画像表示(对象, 1, 2)
+PRINTFORMW 被%ANAME(对象)%拖到店铺里了……
+;TranslatedMark %ANAME(对象)%に引っ张られるように店に入った……
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORML %ANAME(对象)%轻松地吃光了三人分量的食物
+;TranslatedMark %ANAME(对象)%は轻く三人前を平らげてようやく落ち着いたようだ
+CALL ICPRINT("支付了金<1000>", "W", カラー_注意)
+;TranslatedMark 金<1000>を支払いました
+;MONEY -= 1000
+CALL ADD_MONEY(-1*(1000))
+PRINTFORMW 妖怪都是这么厉害的吗……
+;TranslatedMark 妖怪というのは皆こんなものなのだろうか……
+PRINTFORMW 「呼、吃饱了吃饱了。谢谢款待」
+;TranslatedMark 「ふう、食べた食べた。ごちそうさま」
+PRINTFORMW 「给你点回礼吧ー。你想要什么？」
+;TranslatedMark 「何かお礼をしようかなー。何にする？」
+PRINTFORML 该怎么办呢……
+;TranslatedMark さて、どうしよう……
+
+CALL ASK_MULTI_JUDGE("想要力量", 1, "教我技能", GET_EMPTY_SKILL_SLOT(MASTER, スキル_ジャンル_TROOP) != -1, "说过没有钱了吧……", 0, "成为同伴", 1, "不需要", 1)
+;TranslatedMark "力が欲しい", 1, "技を教えて", GET_EMPTY_SKILL_SLOT(MASTER, スキル_ジャンル_TROOP) != -1, "金は无いと言っていたな……", 0, "仲间になって", 1, "いらない", 1
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORMW 「这样就可以了吗？　真是好办呀」
+		;TranslatedMark 「そんなんでいいの？　お安い御用だよ」
+		PRINTFORMW 得到了%ANAME(对象)%的训练……
+		;TranslatedMark %ANAME(对象)%に训练してもらった……
+		CALL COLOR_PRINTW(@"%ANAME(MASTER)%的武斗上升了3！！", カラー_注意)
+		;TranslatedMark %ANAME(MASTER)%の武斗が3上升した！
+		ABL:MASTER:武斗 += 3
+	CASE 1
+		PRINTFORMW 「哼ー嗯？　我没所谓哦」
+		;TranslatedMark 「ふーん？　别にいいよ」
+		PRINTFORMW 「那么、我教你我的必杀技吧」
+		;TranslatedMark 「それじゃ、私の必杀技を教えてあげるとしよう」
+		PRINTFORMW 「不要随便乱用啊」
+		;TranslatedMark 「うまいこと使いこなしなよ」
+		CALL SKILL_LEARN_BY_NAME(MASTER, スキル_ジャンル_TROOP, NO:对象, "月的阴暗面")
+		CALL COLOR_PRINTW(@"%ANAME(MASTER)%习得了技能「月的阴暗面」！", カラー_注意)
+		;TranslatedMark %ANAME(MASTER)%はスキル「ダークサイドオブザムーン」を习得した！
+	CASE 2
+		;死に分岐
+	CASE 3
+		PRINTFORMW 「啊？　你的同伴？」
+		;TranslatedMark 「あん？　あなたの仲间？」
+		PRINTFORMW 「可以哦、你那么亲切就当做回礼吧」
+		;TranslatedMark 「いいよ、亲切にしてくれたお礼」
+		PRINTFORMW 「啊 但是、偶然也要请我吃饭哦？」
+		;TranslatedMark 「あっでも、たまにご饭おごってね？」
+		;(画像パッチ)
+		CALL 画像表示(对象, 1, 2)
+		CALL COLOR_PRINTW(@"%ANAME(对象)%成为了同伴", カラー_注意)
+		;TranslatedMark %ANAME(对象)%が仲间になりました
+		CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
+		CFLAG:对象:好感度 += 500
+		CALL COLOR_PRINTL(@"%ANAME(对象)%的好感度上升了500", カラー_シアン)
+		;TranslatedMark %ANAME(对象)%の好感度が500上がった
+		RETURN 1
+	CASE 4
+		PRINTFORMW 「诶ー？　真是谦虚ー」
+		;TranslatedMark 「えー？　谦虚だなー」
+		PRINTFORMW 「……真的什么也不要吗？」
+		;TranslatedMark 「……ホントになんにもあげないよ？」
+		PRINTFORMW 「嘛、这样的话我也没所谓」
+		;TranslatedMark 「まあ、それならそれで别にいいけど」
+ENDSELECT
+
+PRINTFORMW 「那么、再见了。谢谢你呢！」
+;TranslatedMark 「じゃ、私はこれで。ありがとね！」
+PRINTFORMW %ANAME(对象)%离开了……
+;TranslatedMark %ANAME(对象)%は去っていった……
+
+RETURN 1

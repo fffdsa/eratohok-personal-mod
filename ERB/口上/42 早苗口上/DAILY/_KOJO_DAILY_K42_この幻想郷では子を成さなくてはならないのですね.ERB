@@ -1,0 +1,121 @@
+﻿@KOJO_DAILY_K42_CULTIST_GANGBANG_TAG	
+    LOCAL = 0
+	SETBIT LOCAL,EVENT_TAG_不可规避
+	SETBIT LOCAL,EVENT_TAG_男性主角无关
+	SETBIT LOCAL,EVENT_TAG_特殊势力
+	SETBIT LOCAL,EVENT_TAG_恶堕
+	RETURN LOCAL
+ ;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@KOJO_DAILY_K42_CULTIST_GANGBANG_RATE(对象)
+#DIM 对象
+RETURN 300
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@KOJO_DAILY_K42_CULTIST_GANGBANG_DECISION(对象)
+#DIM 对象
+#DIM 狂信者
+狂信者 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_狂信者)
+
+SIF 狂信者 == -1 || CFLAG:对象:捕虏先 != 狂信者 || CFLAG:对象:所属 == 狂信者
+	RETURN 0
+
+SIF !IS_FEMALE(对象)
+	RETURN 0
+
+SIF TALENT:对象:妊娠
+	RETURN 0
+
+SIF KDVAR:对象:早苗_狂信者
+	RETURN 0
+
+SIF GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_狂信者)
+	RETURN 0
+
+RETURN CHECK_KOJO_DAILY_HAPPEN(对象, -1, 1)
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@KOJO_DAILY_K42_CULTIST_GANGBANG_GENRE(对象)
+#DIM 对象
+RETURN デイリー_ジャンル_エロ
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@KOJO_DAILY_K42_CULTIST_GANGBANG(对象)
+#DIM 对象
+#DIM 狂信者
+狂信者 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_狂信者)
+
+PRINTFORML 夜晚的守矢神社……
+PRINTFORML 为了有效地利用时间，没有参拜客来拜访的时间段会被用来进行性爱派对
+PRINTFORML 今天晚上也是这样，妖怪之山的天狗们蜂拥而至
+PRINTFORMW 人群当中，也有着%ANAME(对象)%的身影
+;SHOW_IMAGE ai_k42_e1_1
+CALL SHOW_IMAGE("ai_k42_e1_1", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「啊哈♥ 啊♥ 啊♥ 真是太舒服了♥」
+PRINTFORML ……如果认识%ANAME(对象)%的人看到那样的姿态，一定会非常吃惊吧
+PRINTFORML 因为这是从平时的%PRONOUN(对象)%的样子所无法联想到的
+PRINTFORML 以一丝不挂的姿态，向男人们扭动着娇艳而丰满的肉体
+;TranslatedMark 一糸まとわぬ姿で、瑞々しくも丰かな肉体を男たちに漂布ている
+PRINTFORMW 不仅如此，身体里面和外面都沾满了白浊，小穴被塞进了肉棒，发出了淫荡的声音
+PRINTFORMW 「啊哈♥ 啊♥ 好舒服啊♥」
+PRINTFORML 前来“祝福”%ANAME(对象)%的男人们乱糟糟地拥挤在原本清净神圣的神社里面
+PRINTFORMW 他们看起来都很兴奋的样子，连眼睛都充血了
+PRINTFORMW 「嘿嘿，没想到%ANAME(对象)%酱竟然是这么淫乱的人啊」
+PRINTFORMW 「这也是多亏了那个什么什么神的帮助吧？」
+PRINTFORMW 「哈啊♥　性爱是神大人所赐予我们的最高的快乐♥　所以我……必须要去……追求那快乐♥」
+PRINTFORML 天狗们一边大笑一边围着%ANAME(对象)%运动着腰部
+PRINTFORMW 啪啪、啪啪、啪啪的有节奏的声音，和%ANAME(对象)%发出的毫无羞耻感的声音混杂在一起
+PRINTFORML 当然……她所说的神，并不是守矢神社所供奉的那两位神明
+PRINTFORML 虽然说%ANAME(对象)%也同样敬爱着那两位神明……但那是另外一回事
+PRINTFORMW 而且那两位神明，不能像%PRONOUN(对象)%的新神那样，可以赐下无与伦比的快乐
+PRINTFORML 被狂信者们所囚禁和侵犯的时候，曾经产生了这个世界要终结了的想法，但是%ANAME(对象)%马上就不那么想了
+PRINTFORMW 性交带来的喜悦、产下子女的感动，是其他所有事情所无法比拟的
+PRINTFORML 而且%ANAME(对象)%想要让别人也明白这一点
+PRINTFORMW 作为一个教团，信徒的获取是十分必要的，因此狂信者们决定把布教的任务交给%ANAME(对象)%
+PRINTFORMW 像乱交一样的性爱派对，对于%ANAME(对象)%来说是一种很好的传教方式
+PRINTFORMW 「啊哈哈♥　啊♥ 啊啊啊♥」
+PRINTFORML 当一个男人即将射精的时候，%ANAME(对象)%就会发出具有极强感染力的声音刺激着他
+PRINTFORML 之后男子充分地享受着射精的余韵，从%PRONOUN(对象)%体内拔出了肉棒
+PRINTFORMW 不知多少人份的精液满溢出来，发出了咕咚咕咚的声音……没有歇息的时间，下一位男人又从%ANAME(对象)%的后面将肉棒拧了进去
+;TranslatedMark こぽりと音を立て、收まりきらない何人分もの子种があふれる……暇もなく、次の男が%ANAME(对象)%に后ろから肉棒をねじ込んだ
+;SHOW_IMAGE ai_k42_e1_2
+CALL SHOW_IMAGE("ai_k42_e1_2", 3200, "left")
+;SHOW_IMAGE_END
+PRINTFORMW 「哈啊♥　好、好舒服啊♥」
+PRINTFORMW 「是的♥　我接触到神的荣光了♥　请赐予我一个孩子吧♥」
+PRINTFORML 绝顶したばかりの敏感な膣で肉棒を感じ、%ANAME(对象)%は发を振り乱しながらヨガる
+PRINTFORMW 这场布教一直持续到即将天亮为止，接受了无数的精液的%ANAME(对象)%的腹部就像是怀孕一样膨胀了起来……
+
+CALL COLOR_PRINTL(@"%ANAME(对象)%が狂信者の一员となった", カラー_注意)
+TRYCALLFORM %SP_COUNTRY_NAME_ENG:特殊势力_狂信者%_FALLEN_LEAVE_MARK(对象)
+PRINTFORML 
+
+CFLAG:对象:排卵诱发剂 = 1
+CFLAG:对象:避妊药残ターン = 0
+FOR LOCAL, 0, 3
+	CALL FUCK_SP(对象, "欲望, 性技, 性交, 精爱, Ｖ, Ｖ性交, 轮奸", "处女丧失, 膣内射精, 膣内射精, 膣内射精, 膣内射精, 膣内射精", 狂信者, GET_SPERM_ID("天狗"), @"天狗の\@ RAND:2 ? 唇 # 肉棒 \@", "天狗", "", "轮奸")
+NEXT
+FOR LOCAL, 0, 10
+	CALL FUCK_SP(对象, "", "膣内射精, 处女丧失", 狂信者, GET_SPERM_ID("天狗"), @"天狗の\@ RAND:2 ? 唇 # 肉棒 \@", "天狗", "", "轮奸")
+NEXT
+CALL COLOR_PRINTW(@"%ANAME(对象)%の子宫に、浓厚な精液がたっぷりと注がれた", カラー_ピンク)
+
+KDVAR:对象:早苗_狂信者 = 1
+SETBIT TALENT:对象:特殊势力陷落系, 特殊势力_狂信者
+CALL CHANGE_COUNTRY(对象, 狂信者, 1)
+
+RETURN 1

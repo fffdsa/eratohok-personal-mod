@@ -1,0 +1,226 @@
+﻿@EVENT_DAILY_TERRITORY_SPA_TOWN_TAG()
+	LOCAL = 0
+	RETURN LOCAL
+;---------------------
+;基本的な发生确率(1000分率 100で10%)
+;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
+;---------------------
+@EVENT_DAILY_TERRITORY_SPA_TOWN_RATE()
+RETURN 50
+
+
+;---------------------
+;确率以外の发生判定
+;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
+;---------------------
+@EVENT_DAILY_TERRITORY_SPA_TOWN_DECISION()
+#DIM 温泉街
+温泉街 = GET_CITYNUMBER("旧都温泉街")
+
+SIF 温泉街 == -1
+	RETURN 0
+SIF CITY_OWNER:温泉街 != CFLAG:MASTER:所属
+	RETURN 0
+
+RETURN 1
+
+;---------------------
+;ジャンル
+;コンフィグ设定で使用
+;---------------------
+@EVENT_DAILY_TERRITORY_SPA_TOWN_GENRE()
+RETURN デイリー_ジャンル_エロ
+
+
+;---------------------
+;本体
+;イベントが发生した场合は1、发生しなかった场合は0を返す
+;发生しなかったというのは例えば、特定条件を满たすキャラからランダムに一人选ぶデイリーで、そもそもその条件を满たすキャラが一人もいないみたいなとき
+;旧仕样で作ったことある人向けにいうと「旧仕样のデイリー本体冒头で-1を返すような状况」
+;---------------------
+@EVENT_DAILY_TERRITORY_SPA_TOWN
+#DIM 对象
+
+对象 = 0
+
+PRINTFORML 拿到了温泉打折劵
+PRINTFORML 最近因战争和政治的忙碌而积压着很多疲惫
+PRINTFORMW 偶尔放松一下没关系吧
+PRINTFORML 怎么办？
+CALL ASK_MULTI("一个人去" ,"邀请谁" ,"果然还是算了")
+IF RESULT == 2
+	PRINTFORML 今天还有很多事情
+	PRINTFORMW %ANAME(MASTER)%把温泉劵丢在了桌子上
+	RETURN
+ELSEIF RESULT == 0
+	PRINTFORML 一个人悠闲的享受吧
+	PRINTFORMW %ANAME(MASTER)%兴奋的走向了温泉街
+ELSEIF RESULT == 1
+	PRINTFORML 机会难得就邀请下别人吧
+	PRINTFORMW 要邀请谁？
+	CALL SELECT_CHARA_LIST_ONLY_LOGIC_SEX("DAILY_TERRITORY_SPA_TOWN", "DAILY_TERRITORY_SPA_TOWN")
+	IF RESULT == -1
+		PRINTFORMW 还是决定一个人去了
+	ELSE
+		对象 = RESULT
+		PRINTFORML 决定邀请%ANAME(对象)%
+		PRINTFORM 面对%ANAME(MASTER)%的邀请
+		IF IS_FEMALE(对象)
+			PRINTFORMW 她很开心的答应了
+		ELSE
+			PRINTFORMW 他很开心的答应了
+		ENDIF
+	ENDIF
+ENDIF
+IF 对象 != 0
+	PRINTFORMW 两个人一起度过了愉快的旅行
+	IF (HAS_PENIS(MASTER) && IS_FEMALE(对象)) || (IS_FEMALE(MASTER) && IS_MALE(对象))
+		IF HAS_PENIS(MASTER) && (IS_SLAVE(对象) || IS_LOVER(对象) || IS_SLAVED_BY(对象))
+			PRINTFORML 两个人一起享受了露天温泉
+			PRINTFORML 她红着脸用期待的目光看过来
+			PRINTFORMW 双方的身体慢慢靠近、重叠起来
+			PRINTFORML
+			SELECTCASE RAND:5
+				CASE 0
+					PRINTFORML %ANAME(MASTER)%一边泡在温泉中、一边和她激烈的做着
+					PRINTFORML 她挂在%ANAME(MASTER)%身上、在比往常更厉害的攻势下喘不过气来
+					PRINTFORML 爱抚着乳头时不禁发出了喜悦的声音、小穴也缩紧了
+					PRINTFORMW 体内和体外传来的温度也让%ANAME(MASTER)%非常享受
+				CASE 1
+					PRINTFORML 液体飞散的声音和她的喘气声在周围回响
+					PRINTFORML 肉棒在她体内比以往更深的插入进去、
+					PRINTFORML 仅仅是一点刺激就会全身颤抖的高潮
+					PRINTFORMW 在她美妙的体内连续做了好几次
+				CASE 2
+					PRINTFORML %ANAME(MASTER)%两人紧紧的抱着一起亲吻着
+					PRINTFORML 只是缓缓的动着腰部、敏感的小穴也让她发出了微小的喘息
+					PRINTFORML 舌头在口腔内缠绕、温泉的热度也让人头晕脑胀
+					PRINTFORMW 在混杂着水蒸气的欲望中、%ANAME(MASTER)%两人不断追求着彼此
+				CASE 3
+					PRINTFORML %ANAME(MASTER)%两人在浴缸中充分的享受了彼此
+					PRINTFORML 看到她洗浴后满足的吐息、%ANAME(MASTER)%再次涌来了欲火
+					PRINTFORML %ANAME(MASTER)%抱住了她的腰、她虽然很困扰的样子、但是身体也开始配合起来
+					PRINTFORMW 两人一边互相追求着身体、一边这样进入第二回合
+				CASE 4
+					PRINTFORML 将她推在温泉的边上、从背后猛烈的冲刺
+					PRINTFORML 因为温泉晕乎乎的她每次冲击都在强烈的快感下痉挛着
+					PRINTFORML 表情已经失去了平时的样子、只是在不停的索求更多
+					PRINTFORMW %ANAME(MASTER)%也做到筋疲力尽了
+			ENDSELECT
+			CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失, 接吻丧失", 0, @"%ANAME(对象)%の唇", "", @"%ANAME(对象)%の膣", "和奸")
+			CALL FUCK(对象, "欲望, 奉仕, 精爱, 性技, 性交, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "处女丧失, 膣内射精, 接吻丧失, 口内射精", GET_ID(MASTER), @"%ANAME(MASTER)%の唇", @"%ANAME(MASTER)%", "", "和奸")
+		ELSE
+			PRINTFORMW 稍微有点害羞、但是两人悠闲地享受了露天温泉
+		ENDIF
+	ELSE
+		PRINTFORMW 一边泡在温泉里一边聊着日常的抱怨和兴趣
+	ENDIF
+	CFLAG:对象:好感度 += 100 + RAND:200
+ELSEIF IS_MALE(MASTER) || (HAS_PENIS(MASTER) && RAND:2) || (HAS_PENIS(MASTER) && TALENT:MASTER:讨厌男人)
+	PRINTFORML 与一个人泡温泉的女性相识了
+	PRINTFORML 她因为与丈夫关系太冷淡于是一个人很寂寞的旅行着
+	PRINTFORMW 在她说话时、%ANAME(MASTER)%已经被她吸引住了
+	PRINTFORML
+	SELECTCASE RAND:5
+		CASE 0
+			PRINTFORML %ANAME(MASTER)%一边泡温泉一边与她更深的交流
+			PRINTFORML 人妻特有的成熟肉体让%ANAME(MASTER)%热血沸腾
+			PRINTFORML 在久违的做爱中、她也无所顾忌的拼命追求着%ANAME(MASTER)%的肉体
+			PRINTFORMW 淫乱的气氛中、%ANAME(MASTER)%激烈的动着腰、在温泉中不停射在她体内
+		CASE 1
+			PRINTFORML 他们在温泉旅馆中激烈的度过了一天
+			PRINTFORML 衣服下的肉体让%ANAME(MASTER)%难以自拔
+			PRINTFORML 积攒了相当多欲望的她也陷入了疯狂的快乐之中
+			PRINTFORMW %ANAME(MASTER)%也品尝到了她成熟的肉体
+		CASE 2
+			PRINTFORML 在温泉聊的很投缘的%ANAME(MASTER)%两人晚上也一起睡了
+			PRINTFORML 她与%ANAME(MASTER)%的相性非常好、忘我般贪婪地继续寻求彼此
+			PRINTFORML 骑在身上、披着浴衣、头发散乱的她让%ANAME(MASTER)%着迷的扭动腰部
+			PRINTFORMW 汗流浃背的%ANAME(MASTER)%两人洗完澡后再次亲吻后、便告别了
+		CASE 3
+			PRINTFORML 在一起享受了温泉之后、%ANAME(MASTER)%把她邀请到了旅馆
+			PRINTFORML 一开始她虽然因为背德感犹豫不决、但是再次邀请时也露出了笑容
+			PRINTFORML 一进入房间就开始激烈的亲吻起来、身体也相互交缠着倒在床上
+			PRINTFORMW %ANAME(MASTER)%两人度过一夜的激情后、交换了联系方式就告别了
+		CASE 4
+			PRINTFORML 住在一间房子里的%ANAME(MASTER)%和她交合在一起
+			;TranslatedMark 流れのままに宿を共にした%ANAME(MASTER)%达は一绪に横になっている
+			PRINTFORML 很久没有变成女人过的她十分凌乱地用她那成熟的肉体尽情享受着快乐
+			;TranslatedMark 久しぶりのまぐわいだった彼女は非常に乱れその熟れた肉体で存分に乐しませてくれた
+			PRINTFORML %ANAME(MASTER)%在被窝里感受到她的热切视线，轻轻地吻了一下她
+			PRINTFORML 她的脚紧紧缠绕着MS，渴求着下一次撞击
+			;TranslatedMark 布团の中で彼女の热い视线を感じ、轻くキスをしてやると足を络ませながら次を求めてきた
+			PRINTFORMW 两人忘记了其他的一切，一整晚沉醉于灼热的快乐
+			;TranslatedMark %ANAME(MASTER)%达は他の事はすべて忘れ、一晚中ただひたすら灼ける样な快乐に身を委ねた
+	ENDSELECT
+	CALL FUCK(MASTER, "性技, 性交, Ｃ, 射精", "童贞丧失, 接吻丧失", 0, "人妻の唇", "", "人妻の膣", "和奸")
+ELSE
+	PRINTFORML 与同样是一个人享受温泉的男性相识了
+	PRINTFORML 他因为与妻子关系太冷淡于是一个人很寂寞的旅行着
+	PRINTFORML 听了他的话，%ANAME(MASTER)%完全放开了，握着他的手
+	;TranslatedMark 彼の话を闻いている内に%ANAME(MASTER)%はすっかりほだされその手を握っていた
+	PRINTFORML
+	SELECTCASE RAND:5
+		CASE 0
+			PRINTFORML %ANAME(MASTER)%一被带到旅馆就被推倒，一边被侵犯一边喘着气
+			;TranslatedMark %ANAME(MASTER)%は宿に连れ込まれるなり押し倒され、犯されながらあられもなく喘いでいる
+			PRINTFORML 用粗壮的阴茎刺激子宫口的话，就什么都看不见，全身都在痉挛着
+			;TranslatedMark 野太いペニスでグリグリと子宫口を刺激されると视界が真っ白になり全身にシビレが走る
+			PRINTFORML 他为了享受这个可爱的反应，不断地进攻着，%ANAME(MASTER)%的身体就这样被训练成了雌性
+			;TranslatedMark 彼はその反应を乐しむ样にねっとりと攻めを缲り返し、%ANAME(MASTER)%の身体は雌として躾けられてしまった
+			PRINTFORMW 一夜过后被他迷住的%ANAME(MASTER)%在分别时被要求提供联系方式时，显得高兴地给予了
+			;TranslatedMark 一晚かけて彼にメロメロにされた%ANAME(MASTER)%は别れ际连络先を闻かれ、悦んで交换した
+		CASE 1
+			PRINTFORML %ANAME(MASTER)%被他邀请一边泡温泉一边被激烈地抱着，口中发出喜悦的声音
+			;TranslatedMark %ANAME(MASTER)%は彼に诱われ温泉に浸かりながら激しく抱かれて悦びの声を响かせている
+			PRINTFORML 充满热情的身体比平时更敏感，能直接感受到深深刺入的阴茎的触感
+			;TranslatedMark 热のこもった身体は何时もより敏感で、深々と突き刺さったペニスの感触を直に感じてしまう
+			PRINTFORML 每当有肉棒进出的时候，%ANAME(MASTER)%就会有被剜肉的刺激
+			;TranslatedMark じゅぷじゅぷと肉棒が出入りする度に肉を抉られる感觉に%ANAME(MASTER)%は无样にアヘ颜を晒してヨガリ狂った
+			PRINTFORMW 被侵犯到浑身颤抖后被带进他的房间，在那里也受到了充分的疼爱
+			;TranslatedMark のぼせるまで犯された后彼の部屋に连れ込まれ、そこでもたっぷりと可爱がられた
+		CASE 2
+			PRINTFORML 被他邀请一起住宿的%ANAME(MASTER)%一起泡着温泉一边调情
+			;TranslatedMark 彼に诱われて宿を共にした%ANAME(MASTER)%は一绪に温泉に浸かりながらイチャイチャしている
+			PRINTFORML 一边接吻一边全身被紧紧地爱抚着，加上温泉的热度，头变得晕晕的
+			;TranslatedMark キスを交わしながら全身をねっとりと爱抚され、温泉の热も相まって头がボーっとしてくる
+			PRINTFORML 在他命令下，%ANAME(MASTER)%喘着气，满怀期待地把手撑住了浴缸的边缘，向他露出了屁股
+			;TranslatedMark 彼に命ぜられた%ANAME(MASTER)%は息を荒げて期待に胸を高まらせながら浴槽の缘に手をついて尻を突き出した
+			PRINTFORMW %ANAME(MASTER)%被他那健壮的阴茎弄得七零八落，身心都作为他的爱人而喜悦
+			;TranslatedMark %ANAME(MASTER)%は彼の逞しいペニスで散々イかされまくり、身も心も彼の爱人として悦んだ
+		CASE 3
+			PRINTFORML 两个人一起享受了温泉之旅之后，%ANAME(MASTER)%被邀请到他的房间，就这样激烈地交合着
+			;TranslatedMark 二人で温泉巡りを乐しんだ后、%ANAME(MASTER)%は彼の部屋に诱われそのまま激しく交わっていた
+			PRINTFORML 沉溺在不伦性生活的背德感中，%ANAME(MASTER)%汗流浃背激烈地任他摆布着
+			;TranslatedMark 不伦セックスをしている背德感に官能がうずき、%ANAME(MASTER)%达は汗だくになって激しくまぐわう
+			PRINTFORML 只穿浴衣的%ANAME(MASTER)%一边被猛烈地撞击着，一边被诉说着爱意
+			;TranslatedMark %ANAME(MASTER)%は激しく突き上げられながら浴衣をはだけさせて、イキっぱなしのまま爱の言叶を并べたてた
+			PRINTFORMW 一直交合到天亮后，约定下一次在温泉里做爱后才分别
+			;TranslatedMark 夜が明けるまで交わった后、もう一度温泉で汗を流してから再会を约束して别れた
+		CASE 4
+			PRINTFORML 不知道去哪的%ANAME(MASTER)%决定和他一起去温泉，就这样进入了他的房间
+			;TranslatedMark どちらからともなく%ANAME(MASTER)%达は一绪に温泉を巡ることにし、そのまま彼の宿に入った
+			PRINTFORML 他熟练的技巧和强壮的男子根很快就迷倒了%ANAME(MASTER)%，在无数次高潮中理解了雌的喜悦
+			;TranslatedMark 彼の熟练のテクニックと逞しい男根はすぐに%ANAME(MASTER)%を魅了し几度となく雌の悦びに达する
+			PRINTFORML 好久不见的他像猴子一样激烈地挥着腰，%ANAME(MASTER)%也在渴求的事实让他高兴到发狂
+			;TranslatedMark ご无沙汰だった彼は猿の样に激しく腰を振り续け、また%ANAME(MASTER)%も求められる事に悦んでヨガリ狂った
+			PRINTFORMW 子宫充满了子种的%ANAME(MASTER)%红着脸想象着怀上他孩子的未来
+			;TranslatedMark 子宫から溢れる程种付けされた%ANAME(MASTER)%は彼の子供を孕んだらどうしようと颊を染めた
+	ENDSELECT
+	CALL FUCK(MASTER, "欲望, 奉仕, 性技, 性交, 精爱, Ｃ, Ｖ, Ｂ, Ｍ, Ｖ性交, 口淫", "接吻丧失, 处女丧失, 膣内射精, 口内射精", GET_SPERM_ID("偶遇的男人"), @"偶遇的男人的\@RAND:2 ? 肉棒 # 唇\@", "偶遇的男人", "", "和奸")
+ENDIF
+PRINTFORML
+PRINTFORML 愉快的旅行完全消除了疲劳
+PRINTFORMW 以后再来吧
+SIF COOLTIME:MASTER:0 > 0
+	COOLTIME:MASTER:0 = 0
+
+RETURN 1
+
+@SELECT_CHARA_LIST_SHOW_LOGIC_DAILY_TERRITORY_SPA_TOWN(对象)
+#DIM 对象
+RETURN 对象 != MASTER && CFLAG:对象:所属 == CFLAG:MASTER:所属 && CFLAG:对象:行动不能状态 != 4 && !IS_ANIMAL(对象)
+
+@SELECT_CHARA_LIST_SELECT_LOGIC_DAILY_TERRITORY_SPA_TOWN(对象)
+#DIM 对象
+RETURN CFLAG:对象:捕虏先 == 0

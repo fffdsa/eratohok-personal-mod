@@ -1,0 +1,100 @@
+﻿;--------------------------------------------------------
+;旧关系写入：人物层好感/敌对值的设定与加算
+;（原 ERB\SLG\SLG_FUNCTION.ERB 抽出，阶段 4.55 文件整合）
+;注：CHANGE_RELATION_C_TO_C 末尾同步 COUNTRY_FAVOR 国家层好感
+;--------------------------------------------------------
+
+;-------------------------------------------------
+;CSTR:99がARGS:0のキャラからCSTR:99がARGS:1のキャラに对する好感度をARG:2、敌对值をARG:3に设定する关数
+;-------------------------------------------------
+@INIT_RELATION(ARGS:0, ARGS:1, ARG:2, ARG:3)
+LOCAL:2 = -1
+LOCAL:3 = -1
+FOR LOCAL:0, 0, CHARANUM
+	IF CSTR:(LOCAL:0):99 == ARGS:0
+		LOCAL:2 = LOCAL:0
+		BREAK
+	ENDIF
+NEXT
+FOR LOCAL:0, 0, CHARANUM
+	IF CSTR:(LOCAL:0):99 == ARGS:1
+		LOCAL:3 = LOCAL:0
+		BREAK
+	ENDIF
+NEXT
+REL_LIKE:(LOCAL:2):(LOCAL:3) = LIMIT(ARG:2, 0, 1500)
+REL_HATE:(LOCAL:2):(LOCAL:3) = LIMIT(ARG:3, 0, 1500)
+
+;-------------------------------------------------
+;キャラARG:0からARG:1に对する好感度をARG:2、敌对值をARG:3だけ加算する关数
+;相性：好感度に对してはそのままの、敌对值に对しては(300 - 相性) / 2の补正がかかる
+;-------------------------------------------------
+@CHANGE_RELATION_O_TO_O(ARG:0, ARG:1, ARG:2, ARG:3)
+LOCAL:0 = RELATION:(ARG:0):(ARG:1) ? RELATION:(ARG:0):(ARG:1) # 100
+
+REL_LIKE:(ARG:0):(ARG:1) = LIMIT(REL_LIKE:(ARG:0):(ARG:1) + ARG:2 * LOCAL:0 / 100, 0, 1500)
+REL_HATE:(ARG:0):(ARG:1) = LIMIT(REL_HATE:(ARG:0):(ARG:1) + ARG:3 * (300 - LOCAL:0) / 200, 0, 1500)
+
+;-------------------------------------------------
+;ARG:0势力の所属人物からARG:1势力の所属人物に对する好感度をARG:2、敌对值をARG:3だけ加算する关数(君主は影响强め)
+;-------------------------------------------------
+@CHANGE_RELATION_C_TO_C(ARG:0, ARG:1, ARG:2, ARG:3)
+
+LOCAL:6 = GET_COUNTRY_BOSS(ARG:1)
+
+SIF !IS_COUNTRY(ARG:0) || !IS_COUNTRY(ARG:1)
+	RETURN
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):所属 == ARG:0
+		FOR LOCAL:1, 0, CHARANUM
+			IF CFLAG:(LOCAL:1):所属 == ARG:1
+				LOCAL:2 = ARG:2
+				LOCAL:3 = ARG:3
+				; ボス以外は半减
+				IF LOCAL:1 != LOCAL:6
+					LOCAL:2 /= 2
+					LOCAL:3 /= 2
+				ENDIF
+				REL_LIKE:(LOCAL:0):(LOCAL:1) = LIMIT(REL_LIKE:(LOCAL:0):(LOCAL:1) + LOCAL:2, 0, 1500)
+				REL_HATE:(LOCAL:0):(LOCAL:1) = LIMIT(REL_HATE:(LOCAL:0):(LOCAL:1) + LOCAL:3, 0, 1500)
+			ENDIF
+		NEXT
+	ENDIF
+NEXT
+
+;-------------------------------------------------
+;ARG:0势力の所属人物からキャラARG:1に对する好感度をARG:2、敌对值をARG:3だけ加算する关数(君主は影响强め)
+;-------------------------------------------------
+@CHANGE_RELATION_C_TO_O(ARG:0, ARG:1, ARG:2, ARG:3)
+SIF !IS_COUNTRY(ARG:0)
+	RETURN
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):所属 == ARG:0
+		LOCAL:1 = RELATION:(LOCAL:0):(ARG:1) ? RELATION:(LOCAL:0):(ARG:1) # 100
+		LOCAL:2 = ARG:2
+		LOCAL:3 = ARG:3
+		REL_LIKE:(LOCAL:0):(ARG:1) = LIMIT(REL_LIKE:(LOCAL:0):(ARG:1) + LOCAL:2 * LOCAL:1 / 100, 0, 1500)
+		REL_HATE:(LOCAL:0):(ARG:1) = LIMIT(REL_HATE:(LOCAL:0):(ARG:1) + LOCAL:3 * (300 - LOCAL:1) / 200, 0, 1500)
+	ENDIF
+NEXT
+
+;-------------------------------------------------
+;キャラARG:0からARG:1势力の所属キャラに对する好感度をARG:2、敌对值をARG:3だけ加算する关数(君主は影响强め)
+;-------------------------------------------------
+@CHANGE_RELATION_O_TO_C(ARG:0, ARG:1, ARG:2, ARG:3)
+SIF !IS_COUNTRY(ARG:1)
+	RETURN
+LOCAL:5 = GET_COUNTRY_BOSS(ARG:1)
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):所属 == ARG:1
+		LOCAL:2 = ARG:2
+		LOCAL:3 = ARG:3
+		IF LOCAL:0 != LOCAL:5
+			LOCAL:2 /= 2
+			LOCAL:3 /= 2
+		ENDIF
+		LOCAL:1 = RELATION:(ARG:0):(LOCAL:0) ? RELATION:(ARG:0):(LOCAL:0) # 100
+		REL_LIKE:(ARG:0):(LOCAL:0) = LIMIT(REL_LIKE:(ARG:0):(LOCAL:0) + LOCAL:2 * LOCAL:1 / 100, 0, 1500)
+		REL_HATE:(ARG:0):(LOCAL:0) = LIMIT(REL_HATE:(ARG:0):(LOCAL:0) + LOCAL:3 * (300 - LOCAL:1) / 200, 0, 1500)
+	ENDIF
+NEXT

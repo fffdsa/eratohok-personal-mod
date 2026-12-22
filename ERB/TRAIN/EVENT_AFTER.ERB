@@ -1,0 +1,786 @@
+﻿;调教终了时の处理／イベント
+
+;-------------------------------------------------
+;调教终了
+;-------------------------------------------------
+@EVENTEND
+#LATER
+;体力气力を0～最大值の范围に收める
+CALL LIFE_LIMIT
+
+TRAIN_PLACE =
+
+FLAG:夜这い = 0
+
+;(くすぐりパッチ)くすぐり关连の变数をリセット
+FOR LOCAL, 0, CHARANUM
+	くすぐり合计ターン数:LOCAL:0 = 0
+	くすぐり闷笑フラグ:LOCAL:0 = 0
+NEXT
+
+IF FLAG:调教モード == 调教_慰安
+	SELECTCASE FLAG:慰安モード
+		CASE 1
+			CALL EVENTEND_IAN
+		CASE 2
+			CALL EVENTEND_ATEGAU
+	ENDSELECT
+	FLAG:慰安モード = 0
+ENDIF
+
+SIF FLAG:调教モード == 调教_逆调教特殊 && IS_SP_COUNTRY(CFLAG:MASTER:捕虏先)
+	CALL EVENTEND_SP_COUNTRY()
+
+
+CUSTOMDRAWLINE ─
+CALL TITLE_CATEGORY_GENERAL("今回的调教")
+PRINTL
+CALL COLOR_LINE
+FOR LOCAL:0, 0, CHARANUM
+	SIF !IS_PARTICIPATE_TRAIN(LOCAL)
+		CONTINUE
+	PRINTFORML ■%ANAME(LOCAL)%:
+	CALL NEW_PRINT_ORGASM(LOCAL)
+	CALL COLOR_LINE
+NEXT
+WAIT
+
+;慰安用のモブはここで削除する
+LOCAL:2 = CHARANUM
+FOR LOCAL:0, 0, LOCAL:2
+	LOCAL:1 = LOCAL:2 - LOCAL:0 - 1
+	IF CFLAG:(LOCAL:1):慰安妇
+		CALL DELETE_CHARA(LOCAL:1)
+	ENDIF
+NEXT
+
+
+;カメラ撮影していた场合
+SIF TFLAG:70
+	CALL EVENTEND_VIDEO()
+
+
+;体力气力の成长
+FOR LOCAL, 0, CHARANUM
+	SIF !IS_PARTICIPATE_TRAIN(LOCAL) || IS_SP_CHARA(LOCAL)
+		CONTINUE
+
+	LOCAL:1 = MIN(SUM_EX(LOCAL) / 5, 20)
+	LOCAL:1 += RAND:MAX(TCVAR:LOCAL:21, 1)
+	SELECTCASE MAXBASE:LOCAL:体力
+		CASE IS > 5000
+			LOCAL:1 /= 10
+		CASE IS > 3000
+			LOCAL:1 /= 4
+	ENDSELECT
+
+	SIF LOCAL:1 <= 0
+		GOTO STR_GROW_END
+
+	PRINTFORML %ANAME(LOCAL)%の体力 + {LOCAL:1}
+	MAXBASE:LOCAL:体力 += LOCAL:1
+
+	$STR_GROW_END
+
+	LOCAL:1 = MIN(SUM_EX(LOCAL) / 5, 10)
+	LOCAL:1 += RAND:MAX(TCVAR:LOCAL:22, 1)
+
+	SELECTCASE MAXBASE:LOCAL:气力
+		CASE IS > 5000
+			LOCAL:1 /= 10
+		CASE IS > 3000
+			LOCAL:1 /= 4
+	ENDSELECT
+
+	SIF LOCAL:1 <= 0
+		GOTO WILL_GROW_END
+
+	MAXBASE:LOCAL:气力 += LOCAL:1
+	PRINTFORML %ANAME(LOCAL)%的气力 + {LOCAL:1}
+
+	$WILL_GROW_END
+NEXT
+
+
+;初对面のキャラの对面济みフラグをＯＮ
+FOR LOCAL:0, 0, CHARANUM
+	SIF LOCAL != MASTER && IS_PARTICIPATE_TRAIN(LOCAL) && !CFLAG:(LOCAL:0):面识
+		CFLAG:(LOCAL:0):面识 = 1
+NEXT
+
+;调教参加者同士の印象值が改善される
+FOR LOCAL:0, 0, CHARANUM
+	SIF !IS_PARTICIPATE_TRAIN(LOCAL)
+		CONTINUE
+	FOR LOCAL:1, 0, CHARANUM
+		SIF LOCAL:1 == LOCAL || !IS_PARTICIPATE_TRAIN(LOCAL:1)
+			CONTINUE
+		CALL TRAIN_CHANGE_RELATION(LOCAL:0, LOCAL:1)
+	NEXT
+NEXT
+
+;现在の醉いを醉い合计值に加算
+FOR LOCAL:0, 0, CHARANUM
+	SIF IS_PARTICIPATE_TRAIN(LOCAL) && !IS_SP_CHARA(LOCAL)
+		CFLAG:(LOCAL:0):醉い累积值 += PALAM:(LOCAL:0):醉意
+NEXT
+
+
+FOR LOCAL:0, 0, CHARANUM
+	SIF CFLAG:LOCAL:强制友好化
+		CFLAG:LOCAL:强制友好化 = 0
+	SIF CFLAG:LOCAL:调教中BASE减らない
+		CFLAG:LOCAL:调教中BASE减らない = 0
+NEXT
+
+;非ウフフ限定
+IF !FLAG:ウフフフラグ
+	FOR LOCAL:0, 0, CHARANUM
+		IF IS_PARTICIPATE_TRAIN(LOCAL) && !IS_SP_CHARA(LOCAL) && LOCAL != MASTER
+			;调教后自慰のチェック
+			CALL AFTER_SELF_CHECK(LOCAL:0)
+		ENDIF
+	NEXT
+ENDIF
+
+;性知识アップ
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_PARTICIPATE_TRAIN(LOCAL) && ABL:(LOCAL:0):性知识 < 4
+		LOCAL:1 = MIN(SUM_EX(LOCAL:0) / MAX(ABL:(LOCAL:0):性知识 * 2, 1), 100)
+		CALL PRINT_ADD_EXP(LOCAL:0, "性知识经验值", LOCAL:1, 1)
+		CALL TRAIN_AUTO_ABLUP(LOCAL:0)
+	ENDIF
+NEXT
+
+
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_PARTICIPATE_TRAIN(LOCAL) && !IS_SP_CHARA(LOCAL:0)
+		;素质变化に关する处理(恋慕の取得など)
+		CALL TALENT_CHECK(LOCAL:0)
+	ENDIF
+NEXT
+
+FOR LOCAL:0, 0, CHARANUM
+	IF IS_PARTICIPATE_TRAIN(LOCAL)
+		;性的嗜好の变化
+		;あてがった场合はロックフラグを立てる
+		CALL CHECK_SEXUAL_PREFERENCE(LOCAL:0)
+	ENDIF
+NEXT
+
+
+FOR LOCAL:0, 0, CUM_SLOT_NUM
+	CVARSET CUM_TO_COUNT, LOCAL
+	CVARSET CUM_TO_AMOUNT, LOCAL
+	CVARSET CUM_GET_AMOUNT, LOCAL
+	CVARSET CUM_GET_COUNT, LOCAL
+	;mod array
+	CVARSET CUM_CUR_AMOUNT, LOCAL
+NEXT
+
+FOR LOCAL:0, 0, CHARANUM
+	IF TALENT:(LOCAL:0):触手妊娠 || TALENT:(LOCAL:0):Ａ触手妊娠 || TALENT:(LOCAL:0):Ｕ触手妊娠
+		;部队の所属を解除
+		CALL FORCE_FREE(LOCAL:0)
+
+		IF RESULT && IS_PREGNANT_MSG(LOCAL:0)
+			SETCOLOR カラー_注意
+			PRINTFORMW 怀上触手的孩子的%ANAME(LOCAL:0)%的脱离了部队
+			RESETCOLOR
+		ENDIF
+	ENDIF
+NEXT
+IF CONFIG:42
+	FOR LOCAL:0, 0, CHARANUM
+		CALL 性癖一括变更(LOCAL,10000)
+		CALL 性癖一括变更(LOCAL,12000)
+		CALL 性癖一括变更(LOCAL,14000)
+	NEXT
+ENDIF
+;追加アイテムの削除
+FOR LOCAL:0, 500, 999
+	ITEM:(LOCAL:0) = 0
+NEXT
+
+;助手记录を削除
+FOR LOCAL:0, 0, CHARANUM
+	SIF CFLAG:LOCAL:捕虏调教の助手
+		CFLAG:LOCAL:捕虏调教の助手 = 0
+	SIF CFLAG:LOCAL:夜这いの助手
+		CFLAG:LOCAL:夜这いの助手 = 0
+	SIF CFLAG:LOCAL:调教中归らない
+		CFLAG:LOCAL:调教中归らない = 0
+NEXT
+
+FOR LOCAL, 0, CHARANUM
+	SIF CFLAG:LOCAL:能力固定フラグ
+		CFLAG:LOCAL:能力固定フラグ = 0
+NEXT
+
+;催眠フラグだけは折る(VIRGIN_COMMONなどにおけるTCVAR:催眠中での强制上书きが、他のところに影响しないよう)
+FOR LOCAL:0, 0, CHARANUM
+	TCVAR:LOCAL:催眠中 = 0
+NEXT
+
+
+;闺逆调教フラグを折る
+FLAG:闺逆调教 = 0
+
+;プレイヤーとターゲットをクリア
+CALL CLEAR_MPLY
+CALL CLEAR_MTAR
+
+;捕虏调教のターゲットをクリア
+VARSET PRISONER_TARGET, -1
+
+SIF EVENTEND_CALLEE_NUM > 0
+	CALL TRAIN_CALL(1)
+
+;--信仰--清除调教记录数据
+MIRACLE_LUST_TRAIN_FORM = -1
+MIRACLE_LUST_TRAIN_MAIN = -1 ;清除主导者
+VARSET MIRACLE_LUST_TRAIN_TARGET, -1 ;清除参与调教角色
+VARSET MIRACLE_LUST_PRE_FALL, -1 ;清除参与调教角色
+VARSET MIRACLE_LUST_PRE_MAKELOVE, -1 ;清除参与调教角色
+VARSET MIRACLE_LUST_PRE_LIKE, -1 ;清除参与调教角色
+VARSET MIRACLE_LUST_PRE_TRUST, -1 ;清除参与调教角色
+VARSET MIRACLE_LUST_PRE_BELONG, -1 ;清除参与调教角色
+VARSET MIRACLE_LUST_PRE_CONTROL, -1 ;清除参与调教角色
+;--信仰--结束--
+
+BEGIN TURNEND
+
+
+;-------------------------------------------------
+;慰安の处理
+;-------------------------------------------------
+@EVENTEND_IAN()
+#DIM 绝顶回数合计
+#DIM 减少量
+#DIM 报酬
+#DIM 对象
+#DIM 经济追加
+#DIM 兵数追加
+#DIM 最低保证
+#DIM 参加者
+
+参加者 = 0
+绝顶回数合计 = 0
+
+;慰安参加者を削除
+FOR 对象, 0, CHARANUM
+	;参加者の场合、减少
+	IF IS_PARTICIPATE_TRAIN(对象) && 对象 != MASTER && !CFLAG:对象:慰安参加者
+		IF SUM_EX(对象) > 50
+			绝顶回数合计 += 50 + (SUM_EX(对象) - 50) / 5
+		ELSE
+			绝顶回数合计 += SUM_EX(对象)
+		ENDIF
+
+		最低保证 = -1000
+		减少量 = LIMIT(300 + SUM_EX(对象) * 20, 0, MAX(CFLAG:对象:好感度, 0) / 10) + GETBIT(TALENT:对象:淫乱系, 素质_淫乱_浮气癖) * 500
+		SIF CFLAG:对象:好感度 - 减少量 < 最低保证
+			减少量 = MAX(CFLAG:对象:好感度 - 最低保证, 0)
+		CFLAG:对象:好感度 = MAX(CFLAG:对象:好感度 - 减少量, 最低保证)
+		PRINTFORML %ANAME(对象)%的好感度 -{减少量} (现在:{CFLAG:对象:好感度})
+
+		最低保证 = -1000
+		减少量 = LIMIT(300 + SUM_EX(对象) * 20, 0, MAX(CFLAG:对象:依存度, 0) / 10) + GETBIT(TALENT:对象:淫乱系, 素质_淫乱_浮气癖) * 500
+		SIF CFLAG:对象:依存度 - 减少量 < 最低保证
+			减少量 = MAX(CFLAG:对象:依存度 - 最低保证, 0)
+		CFLAG:对象:依存度 = MAX(CFLAG:对象:依存度 - 减少量, 最低保证)
+		PRINTFORML %ANAME(对象)%的依存度 -{减少量} (现在:{CFLAG:对象:依存度})
+
+		最低保证 = -1000
+		减少量 = LIMIT(300 + SUM_EX(对象) * 20, 0, MAX(CFLAG:对象:从属度, 0) / 10) + GETBIT(TALENT:对象:淫乱系, 素质_淫乱_浮气癖) * 500
+		SIF CFLAG:对象:从属度 - 减少量 < 最低保证
+			减少量 = MAX(CFLAG:对象:从属度 - 最低保证, 0)
+		CFLAG:对象:从属度 = MAX(CFLAG:对象:从属度 - 减少量, 最低保证)
+		PRINTFORML %ANAME(对象)%的从属度 -{减少量} (现在:{CFLAG:对象:从属度})
+
+		最低保证 = -1000
+		减少量 = LIMIT(300 + SUM_EX(对象) * 20, 0, MAX(CFLAG:对象:支配度, 0) / 10) + GETBIT(TALENT:对象:淫乱系, 素质_淫乱_浮气癖) * 500
+		SIF CFLAG:对象:支配度 - 减少量 < 最低保证
+			减少量 = MAX(CFLAG:对象:支配度 - 最低保证, 0)
+		CFLAG:对象:支配度 = MAX(CFLAG:对象:支配度 - 减少量, 最低保证)
+		PRINTFORML %ANAME(对象)%的支配度 -{减少量} (现在:{CFLAG:对象:支配度})
+
+		CALL CHECK_LOSE_RELATION_TALENT(对象)
+
+		参加者 ++
+	ELSEIF IS_PARTICIPATE_TRAIN(对象) && CFLAG:对象:慰安参加者
+		绝顶回数合计 += SUM_EX(对象)
+		CFLAG:对象:慰安参加者 = 0
+	ENDIF
+NEXT
+SIF FLAG:慰安避妊药
+	TIMES 绝顶回数合计, 0.7
+
+报酬 = RAND(1000, 2000) * 参加者 + 绝顶回数合计 * RAND(40, 60) * MAX(参加者, 1)
+
+;慰安收入乘区:科技情色lv3(键22 IAN_INCOME)=+25%
+报酬 = 报酬 * (10000 + GET_BONUS_TOTAL(CFLAG:MASTER:所属, 效果_慰安收入)) / 10000
+
+;MONEY += 报酬
+CALL ADD_MONEY((报酬))
+CALL ICPRINT(@"完成慰安、获得了<{报酬}>金", "W", カラー_注意)
+
+
+
+;-------------------------------------------------
+;あてがうの处理
+;-------------------------------------------------
+@EVENTEND_ATEGAU()
+#DIM 绝顶回数合计
+#DIM 减少量
+#DIM 增加量
+#DIM 对象
+
+绝顶回数合计 = 0
+;好感度关连の处理
+FOR 对象, 0, CHARANUM
+	;参加者の场合、减少
+	IF IS_PARTICIPATE_TRAIN(对象) && 对象 != MASTER && !CFLAG:对象:慰安参加者
+		IF SUM_EX(对象) > 50
+			绝顶回数合计 += 50 + (SUM_EX(对象) - 50) / 5
+		ELSE
+			绝顶回数合计 += SUM_EX(对象)
+		ENDIF
+		减少量 = MIN(300 + SUM_EX(对象) * 20, CFLAG:对象:好感度 / 3)
+		CFLAG:对象:好感度 = MAX(CFLAG:对象:好感度 - 减少量, -1000)
+
+		减少量 = MIN(300 + SUM_EX(对象) * 20, CFLAG:对象:从属度 / 3)
+		CFLAG:对象:从属度 = MAX(CFLAG:对象:从属度 - 减少量, -1000)
+
+		减少量 = MIN(300 + SUM_EX(对象) * 20, CFLAG:对象:依存度 / 3)
+		CFLAG:对象:依存度 = MAX(CFLAG:对象:依存度 - 减少量, -1000)
+	ENDIF
+NEXT
+
+FOR 对象, 0, CHARANUM
+	IF CFLAG:对象:调教参加フラグ && CFLAG:对象:慰安参加者
+		IF SUM_EX(对象) > 50
+			绝顶回数合计 += 50 + (SUM_EX(对象) - 50) / 5
+		ELSE
+			绝顶回数合计 += SUM_EX(对象)
+		ENDIF
+	ENDIF
+NEXT
+
+FOR 对象, 0, CHARANUM
+	SIF !CFLAG:对象:调教参加フラグ || !CFLAG:对象:慰安参加者
+		CONTINUE
+	增加量 = LIMIT(100 + 绝顶回数合计, 0, 1000)
+	CFLAG:对象:好感度 += 增加量
+	CFLAG:对象:从属度 += 增加量
+	CFLAG:对象:依存度 += 增加量
+	CFLAG:对象:慰安参加者 = 0
+	CALL ICPRINT(@"提供了闺房之乐、获得了%ANAME(对象)%的好感", "W", カラー_注意)
+NEXT
+
+
+;-------------------------------------------------
+;ビデオ撮影してたときの处理
+;-------------------------------------------------
+@EVENTEND_VIDEO()
+#DIM 绝顶回数合计
+#DIM ビデオレター可能
+#DIM 上映可能
+#DIM 女优
+
+
+女优 = -1
+绝顶回数合计 = 0
+FOR LOCAL, 0, CHARANUM
+	SIF !IS_PARTICIPATE_TRAIN(LOCAL)
+		CONTINUE
+	绝顶回数合计 += SUM_EX(LOCAL)
+	SIF IS_FEMALE(LOCAL) && GETBIT(TALENT:LOCAL:淫乱系, 素质_淫乱_ＡＶ女优)
+		女优 = LOCAL
+NEXT
+
+;撮影开始时からの差分を求める
+绝顶回数合计 -= TFLAG:71
+绝顶回数合计 = MAX(绝顶回数合计,0)
+
+ビデオレター可能 = 0
+上映可能 = 0
+
+IF FLAG:调教モード == 调教_捕虏调教
+	;自势力以外のどっかの势力の捕虏で、君主以外ならビデオレターできる
+	FOR LOCAL, 0, VARSIZE("PRISONER_TARGET")
+		SIF PRISONER_TARGET:LOCAL == -1
+			CONTINUE
+		LOCAL:1 = PRISONER_TARGET:LOCAL
+		SIF !IS_COUNTRY(CFLAG:(LOCAL:1):所属) || CFLAG:(LOCAL:1):所属 == CFLAG:MASTER:所属 || GET_COUNTRY_BOSS(CFLAG:(LOCAL:1):所属) == LOCAL:1
+			CONTINUE
+		ビデオレター可能 = 1
+	NEXT
+	;自势力以外のどっかの势力の捕虏なら上映できる
+	FOR LOCAL, 0, VARSIZE("PRISONER_TARGET")
+		SIF PRISONER_TARGET:LOCAL == -1
+			CONTINUE
+		LOCAL:1 = PRISONER_TARGET:LOCAL
+		SIF !IS_COUNTRY(CFLAG:(LOCAL:1):所属) || CFLAG:(LOCAL:1):所属 == CFLAG:MASTER:所属
+			CONTINUE
+		上映可能 = 1
+	NEXT
+ENDIF
+
+
+
+CALL COLOR_LINE
+PRINTFORML 这次拍摄的视频、要怎么用呢……
+CALL ASK_MULTI_JUDGE("保存", 1, "私自流出", 1, "当做军事宣传材料", 1, "寄出录像带", ビデオレター可能, "在所属势力上映", 上映可能)
+
+SELECTCASE RESULT
+	CASE 0
+		PRINTFORML 作为个人用的视频保存了下来……
+	CASE 1
+		PRINTFORML 把视频偷偷流出……
+		IF 女优 >= 0
+			PRINTFORML 作为有着名的ＡＶ女优%ANAME(女优)%在其中出演的作品、非常的受欢迎……
+			TIMES 绝顶回数合计, 1.25
+		ENDIF
+		CALL ICPRINT(@"获得了<{SQRT(绝顶回数合计) * 250}>金", "W", カラー_注意)
+		;MONEY += SQRT(绝顶回数合计) * 250
+		CALL ADD_MONEY((SQRT(绝顶回数合计) * 250))
+	CASE 2
+		PRINTFORML 利用视频给募集军队的士兵的活动提供帮助……
+		IF 女优 >= 0
+			PRINTFORML 作为有着名的ＡＶ女优%ANAME(女优)%在其中出演的作品、非常的受欢迎……
+			TIMES 绝顶回数合计, 1.25
+		ENDIF
+		CALL ICPRINT(@"募集到了<{SQRT(绝顶回数合计) * 150}>士兵", "W", カラー_注意)
+		COUNTRY_SOLDIER:(CFLAG:MASTER:所属) += SQRT(绝顶回数合计) * 150
+	CASE 3
+		PRINTFORML 为了让对方知道俘虏还十分健康、把录像带送了过去……
+		FOR LOCAL, 0, VARSIZE("PRISONER_TARGET")
+			SIF PRISONER_TARGET:LOCAL == -1
+				CONTINUE
+			LOCAL:1 = PRISONER_TARGET:LOCAL
+			SIF !IS_COUNTRY(CFLAG:(LOCAL:1):所属) || CFLAG:(LOCAL:1):所属 == CFLAG:MASTER:所属 || GET_COUNTRY_BOSS(CFLAG:(LOCAL:1):所属) == LOCAL:1
+				CONTINUE
+			LOCAL:2 = GET_COUNTRY_BOSS(CFLAG:(LOCAL:1):所属)
+			IF IS_SLAVE(LOCAL:2)
+				CALL COLOR_PRINTW(@"%ANAME(LOCAL:2)%不禁想象着自己也被做着与%ANAME(LOCAL:1)%的遭遇相同的事情……", カラー_注意)
+				CALL CHANGE_RELATION_C_TO_C(CFLAG:(LOCAL:1):所属, CFLAG:MASTER:所属, SQRT(绝顶回数合计) * 2, SQRT(绝顶回数合计) * -2)
+				CALL SET_FAVOR(CFLAG:(LOCAL:1):所属, CFLAG:MASTER:所属, ((SQRT(绝顶回数合计) * 2) - (SQRT(绝顶回数合计) * -2)) * 20 / 3)
+			ELSEIF IS_LOVER(LOCAL:2)
+				CALL COLOR_PRINTW(@"%ANAME(LOCAL:2)%看到%ANAME(MASTER)%送来那样的东西直接惊呆了……", カラー_注意)
+			ELSE
+				CALL COLOR_PRINTW(@"%ANAME(LOCAL:2)%看到%ANAME(MASTER)%送来那样的东西直接被激怒了……", カラー_注意)
+				CALL CHANGE_RELATION_C_TO_C(CFLAG:(LOCAL:1):所属, CFLAG:MASTER:所属, SQRT(绝顶回数合计) * -2, SQRT(绝顶回数合计) * 2)
+				CALL SET_FAVOR(CFLAG:(LOCAL:1):所属, CFLAG:MASTER:所属, ((SQRT(绝顶回数合计) * -2) - (SQRT(绝顶回数合计) * 2)) * 20 / 3)
+			ENDIF
+		NEXT
+	CASE 4
+		PRINTFORML 在所属势力、大规模的上映了那充满了%ANAME(LOCAL:1)%的痴态的视频……
+		FOR LOCAL, 0, VARSIZE("PRISONER_TARGET")
+			SIF PRISONER_TARGET:LOCAL == -1
+				CONTINUE
+			LOCAL:1 = PRISONER_TARGET:LOCAL
+			SIF !IS_COUNTRY(CFLAG:(LOCAL:1):所属) || GET_COUNTRY_BOSS(CFLAG:(LOCAL:1):所属) == CFLAG:MASTER:所属
+				CONTINUE
+			IF GET_COUNTRY_BOSS(CFLAG:(LOCAL:1):所属) == LOCAL:1
+				PRINTFORMW 君主和%ANAME(LOCAL:1)%发生了淫乱行为的传闻、转眼就传开了……
+				PRINTFORMW %ANAME(LOCAL:1)%在部下们心里的声望被破坏了……
+				CALL CHANGE_RELATION_C_TO_O(CFLAG:(LOCAL:1):所属, LOCAL:1, SQRT(绝顶回数合计) * -2, SQRT(绝顶回数合计) * 2)
+			ELSE
+				PRINTFORMW 武将和%ANAME(LOCAL:1)%发生了淫乱行为的传闻、转眼就传开了……
+				PRINTFORMW 民众们有些许动摇、但是因为看见了「好东西」反而对%ANAME(MASTER)%表示了感谢……
+				IF IS_COUNTRY(CFLAG:MASTER:所属)
+					PRINTFORMW 吸收了{SQRT(绝顶回数合计) * 10}经济力
+					CALL SHIFT_ECONOMY(CFLAG:(LOCAL:1):所属, CFLAG:MASTER:所属, SQRT(绝顶回数合计) * 1000)
+				ENDIF
+			ENDIF
+		NEXT
+ENDSELECT
+
+TFLAG:70 = 0
+
+;-------------------------------------------------
+;调教后自慰のチェック
+;-------------------------------------------------
+@AFTER_SELF_CHECK(ARG:0)
+;カットフラグが立っていたらリターン
+;SIF CFLAG:98 & 2
+;	RETURN 0
+
+;特殊状态が立っていれば戻る
+SIF CFLAG:(ARG:0):行动不能状态
+	RETURN 0
+
+;虚ろ・崩坏なら戻る
+SIF TALENT:(ARG:0):空虚 || TALENT:(ARG:0):崩坏
+	RETURN 0
+
+;自慰または触手オナニーの知识が必要
+LOCAL:0 = 0
+CALL CHECK_COM_KNOWLEDGE(ARG:0, 100)
+LOCAL:0 += RESULT
+CALL CHECK_COM_KNOWLEDGE(ARG:0, 211)
+LOCAL:0 += RESULT
+SIF !LOCAL:0
+	RETURN 0
+
+;おねだりフラグが立っていれば100%(条件判定をスルー)
+IF !TCVAR:(ARG:0):27
+	;最低でも欲情が3以上必要
+	SIF PALAM:(ARG:0):欲情 < PALAMLV:3
+		RETURN 0
+
+	;机嫌がある程度良いとき限定
+	LOCALS:0 = %TOSTR_EMOTION(ARG:0)%
+	SIF !GROUPMATCH(LOCALS:0, "幸", "悦", "良", "平")
+		RETURN 0
+
+	;体力・气力がゼロ、もしくは少ないなら行わない
+	SIF BASE:(ARG:0):体力 <= 500 || BASE:(ARG:0):气力 <= 500
+		RETURN 0
+ENDIF
+
+;●自慰するかどうかの判定＆回数の计算
+CALL CALC_SELF_PARAMETER(ARG:0, 1)
+LOCAL:2 = RESULT:0
+LOCAL:3 = RESULT:1
+LOCAL:4 = RESULT:2
+
+;自慰の实行判定を满たさなければ戻る
+SIF !LOCAL:2
+	RETURN 0
+
+;メッセージの共通部分
+CALL COLOR_LINE
+PRINTFORM 与%ANAME(MASTER)%分别之后、
+
+SIF TCVAR:(ARG:0):27
+	PRINTFORM 暂时忍耐的
+
+PRINTFORM %ANAME(ARG:0)%无法压抑自己的欲望、
+
+;ＣＢオナニー
+IF LOCAL:3 == 0
+	IF HAS_PENIS(ARG:0)
+		PRINTFORML 用手指抚慰着坚挺的肉棒…
+	ELSE
+		PRINTFORML 用手指抚慰着自己火热的身体…
+	ENDIF
+
+	;口上の表示
+	CALL KOJO_EVENT(ARG:0, 100)
+	SETCOLOR カラー_シルバー
+	;经验の加算と表示
+	IF IS_MALE(ARG:0)
+		CALL FUCK(ARG:0, "Ｃ, 自慰, 欲望, 射精")
+	ELSE
+		CALL FUCK(ARG:0, "Ｃ, Ｂ, 自慰, 欲望, 射精")
+	ENDIF
+	RESETCOLOR
+;アナニー
+ELSE
+	PRINTFORML 贪求着快感用手指插入了自己的菊穴…
+
+	;口上の表示
+	CALL KOJO_EVENT(ARG:0, 101)
+	SETCOLOR カラー_シルバー
+	;经验の加算と表示
+	CALL FUCK(ARG:0, "Ａ, 自慰, 欲望, 射精")
+ENDIF
+RESETCOLOR
+
+;能力上升判定
+CALL TRAIN_AUTO_ABLUP(ARG:0)
+WAIT
+
+;-------------------------------------------------
+;自慰の判定(RESULT:0)、种类(RESULT:1)、回数(RESULT:2)を返す关数
+;自慰の种类は  0:ＣＢオナニー  1:アナニー
+;ARG:1が1だとPALAMなどの调教时の一时变数を考虑する
+;-------------------------------------------------
+@CALC_SELF_PARAMETER(ARG:0, ARG:1)
+#DIM 自慰实行度 ;(LOCAL:2)
+#DIM ＣＢ倾向 ;(LOCAL:3)
+#DIM Ａ倾向 ;(LOCAL:4)
+
+自慰实行度 = ABL:(ARG:0):自慰 * 7 + ABL:(ARG:0):欲望 * 4
+IF ARG:1
+	;ムード(TFLAG:37)を影响させる　※暂定的にムード20以下～70以上で0％～100％倍率
+	自慰实行度 = 自慰实行度 * LIMIT(TFLAG:37 - 20 ,0 ,50) / 50
+	;でもムラっとしたら关系ないよね　てことで欲情ゲージには倍率されない
+	自慰实行度 += GET_PALAMLV(PALAM:(ARG:0):欲情) * 4
+ELSE
+	自慰实行度 += 20
+ENDIF
+
+ＣＢ倾向 = ABL:(ARG:0):Ｃ感 * 2 + ABL:(ARG:0):Ｂ感
+Ａ倾向 = ABL:(ARG:0):Ａ感 * 3
+
+SIF TALENT:(ARG:0):容易自慰
+	自慰实行度 += 11
+
+SIF TALENT:(ARG:0):接受快感
+	自慰实行度 += 5
+
+SIF TALENT:(ARG:0):否定快感
+	自慰实行度 -= 14
+
+;服从じゃ增えない　隶属で恋慕と同じレベル
+SIF TALENT:(ARG:0):恋慕 || TALENT:(ARG:0):隶属
+	自慰实行度 += 5
+
+;满たされてるので自慰の倾向が减るイメージ
+SIF TALENT:(ARG:0):亲爱
+	自慰实行度 -= 7
+
+SIF GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_淫乱)
+	自慰实行度 += 7
+
+SIF  GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_淫核)
+	ＣＢ倾向 += 6
+
+SIF  GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_淫乳)
+	ＣＢ倾向 += 4
+
+SIF  GETBIT(TALENT:(ARG:0):淫乱系, 素质_淫乱_尻穴狂い)
+	Ａ倾向 += 8
+
+LOCAL:5 = (自慰实行度 + MAX(ＣＢ倾向, Ａ倾向)) * 10
+
+IF LOCAL:5 > 0
+	IF ARG:1
+		;これどうせ自慰发生する非ウフフだと体力气力减ることほぼ无いんだし意味なくない？
+		LOCAL:5 = LOCAL:5 * BASE:(ARG:0):体力 * BASE:(ARG:0):气力 / (MAXBASE:(ARG:0):体力 * MAXBASE:(ARG:0):气力)
+	ELSE
+		TIMES LOCAL:5, 0.75
+	ENDIF
+ENDIF
+
+;おねだりフラグが立っていれば强制的に判定值をクリアするように补正
+IF TCVAR:(ARG:0):27
+	;ここでMAXする意味がいまいちわからない（一应ハードルの底上げと合わせて最低值を+50の250とする）
+	LOCAL:5 = MAX(LOCAL:5 + 100, 250)
+ENDIF
+
+;实行值不足なら判定OFF
+;恋慕・隶属の加算を增やした分、ハードルも底上げしました（250 + 5 * 10 → 300）
+IF LOCAL:5 < 300
+	RESULT:0 = 0
+ELSE
+	RESULT:0 = 1
+ENDIF
+
+;种类の判定
+RESULT:1 = (ＣＢ倾向 < Ａ倾向)
+
+;回数の计算(上限は30回)
+LOCAL:6 = MIN(SQRT(MAX(LOCAL:5 - 240, 0) / 10), 30)
+RESULT:2 = MAX(LOCAL:6 - RAND:(LOCAL:6 / 5 + 2), 1)
+
+RETURN RESULT:0
+
+;-------------------------------------------------
+;调教后のキャラ间印象值改善处理
+;-------------------------------------------------
+;(ARG:0)の(ARG:1)に对する印象を调教内容次第で改善する
+;※MASTERに对する好感度・从属度や第三者への亲密度とは违う
+;机嫌が良いほど好印象值が上升、欲情・醉いが高いほど恶印象值が减少
+;主に闺の乱交が效果的
+;谁が谁にどうしたなどはめんどくさすぎて考虑してない
+;なお今のとこ恶化するようなことはない（やってもいいけどバランスが难しいと思われ）
+@TRAIN_CHANGE_RELATION(ARG:0, ARG:1)
+#DIM 好印象增加值
+#DIM 恶印象减少值
+
+;好印象增加值：机嫌からざっくり代入します
+SELECTCASE TOSTR_EMOTION(ARG:0)
+	CASE "幸"
+		好印象增加值 = 16
+	CASE "悦"
+		好印象增加值 = 8
+	CASE "良"
+		好印象增加值 = 4
+	CASE "平"
+		好印象增加值 = 2
+ENDSELECT
+
+;恶印象减少值：そのまま欲情Lvと醉いLvを足す（计0～19ぐらい？）
+恶印象减少值 = GET_PALAMLV(PALAM:(ARG:0):欲情) + GET_PALAMLV(PALAM:(ARG:0):醉意)
+
+;主人公自身の变动はとりあえずどっちも10
+IF ARG:0 == MASTER
+	好印象增加值 = 10
+	恶印象减少值 = 10
+ENDIF
+
+;相手の素质で变动
+;※操作キャラによってはめっちゃ乐になるので无くてもいいかも
+IF TALENT:(ARG:1):上天的使者
+	好印象增加值 += 2
+	恶印象减少值 += 2
+ENDIF
+IF TALENT:(ARG:1):君主的器量
+	好印象增加值 += 2
+	恶印象减少值 += 2
+ENDIF
+IF TALENT:(ARG:1):向心力
+	好印象增加值 += 2
+	恶印象减少值 += 2
+ENDIF
+IF TALENT:(ARG:1):魅惑
+	好印象增加值 += 1
+ENDIF
+IF TALENT:(ARG:1):谜之魅力
+	好印象增加值 += 1
+	恶印象减少值 += 1
+ENDIF
+IF TALENT:(ARG:1):人气
+	好印象增加值 += 1
+	恶印象减少值 += 1
+ENDIF
+IF TALENT:(ARG:1):小恶魔
+	好印象增加值 += 1
+ENDIF
+
+;闺・子育てなら效果は（とりあえず）4倍
+IF FLAG:调教モード == 1 || FLAG:调教モード == 3
+	好印象增加值 = 好印象增加值 * 4
+	恶印象减少值 = 恶印象减少值 * 4
+ENDIF
+
+CALL CHANGE_RELATION_O_TO_O(ARG:0, ARG:1, 好印象增加值, -(恶印象减少值))
+
+;-------------------------------------------------
+;DESC  :特殊势力
+;ARG   ::
+;-------------------------------------------------
+@EVENTEND_SP_COUNTRY()
+#DIMS 势力名,2
+#DIM 势力定数
+
+势力定数 = SP_COUNTRY_TO_CONST(CFLAG:MASTER:捕虏先)
+势力名 = %SP_COUNTRY_NAME:势力定数%
+势力名:1 = %SP_COUNTRY_NAME_ENG:势力定数%
+
+SELECTCASE SP_TRAIN_COUNT:MASTER:势力定数
+	CASE IS < TRAIN_FALLEN_TERM:1
+		PRINTFORML %势力名%丢下了%ANAME(MASTER)%，离开了监狱
+		PRINTFORMW %ANAME(MASTER)%的意志还没有放弃……
+	CASE IS < TRAIN_FALLEN_TERM:2
+		PRINTFORML %势力名%丢下了%ANAME(MASTER)%，离开了监狱
+		CALL COLOR_PRINTW(@"%ANAME(MASTER)%的意志开始出现破绽了……", カラー_注意)
+	CASE IS < TRAIN_FALLEN_TERM:3 - 1
+		PRINTFORML %势力名%丢下了%ANAME(MASTER)%，离开了监狱
+		CALL COLOR_PRINTW(@"%ANAME(MASTER)%几乎完全屈服于快乐……", カラー_警告)
+	CASEELSE
+		PRINTFORML ・
+		PRINTFORML ・
+		PRINTFORML ・
+		CALLFORM %势力名:1%_FALLEN_MSG(MASTER)
+		CALL CHANGE_COUNTRY(MASTER, CFLAG:MASTER:捕虏先, 1)
+
+		CALL PLAYER_FALLEN_TO_SP_COUNTRY(CFLAG:MASTER:所属)
+		CALLFORM %势力名:1%_FALLEN_LEAVE_MARK(MASTER)
+		SETBIT TALENT:MASTER:特殊势力陷落系, 势力定数
+		CALL PLAYER_FALLEN_TO_SP_COUNTRY(CFLAG:MASTER:所属)
+ENDSELECT

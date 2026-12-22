@@ -1,0 +1,636 @@
+﻿;-------------------------------------------------
+;【临时】经验系统 体检页
+;  · 唯一入口 / 唯一公式 / 唯一需求
+;  · 单位只有「点数」一种:×10 已写进 432 处调用点与需求表(本页断言写死点数)
+;  · 需求侧只有 ABLUP_NEED_EXP_SLG 一张表:0-120 共 120 档
+;  · 给量侧是万分比乘区(成长型/成长系数,10000 = ×1.00):T11/T12/T13 覆盖
+;
+;  入口：DEBUG 菜单 →「数据操作」→ 5[杂项测试] → 22[经验入口体检(临时)]
+;
+;  【怎么删】只有三处，互不牵连：
+;    1) 删掉本文件            ERB\DEBUGMENU\DEBUG_EXP_TEST.ERB
+;    2) 删掉 DEBUG_MENU_INTEGRATE.ERB 的 @DEBUG_MISC_TEST_MENU 里的显示行一行
+;         PRINTL [22]经验入口体检(临时)
+;    3) 删掉同函数分派链里 RESULT == 22 的整段
+;       （ELSEIF、它上面那两行注释、REDRAW NOWREDRAW、CALL、RETURN 0）
+;  删完即干净（本页不参与任何游戏逻辑）。
+;
+;  本页做什么：直接调用统一入口与它周边的函数，把"能不能用、数对不对"逐项打勾，
+;              并把关键数字（给量 / 实际需求 / 能升几级 / 各成长型需求）打出来。
+;    T1  九项映射表（能力索引 ↔ 经验名；情色系被拒）
+;    T2  9 个旧函数名（薄包装）== 统一实现 == EXP_NEED
+;    T3  入口写入量 = 给量本身（"给量"与"点数"是同一个单位；先暂停结算才量得准）
+;    T4  到上限不写也不结算（七维 300 / 野心 100）
+;    T5  旧调用点 @PRINT_ADD_EXP 已被分流（5a 写入量 / 5b 会结算）
+;    T6  情色系原样写入（不换算、不判上限）
+;    T7  特训等级档 6 档阈值
+;    T8  特训全链：给量 ÷ 实际需求 = 最多几级 + 真结算一次
+;    T9  建筑口径：百分比 100 = 1 级
+;    T10 信仰经验写进「信仰值」而不是串到Ｃ感
+;    T11 需求侧成长型表（Block 2：临改 TALENT 逐档取遍 11 型 + 妖术分支）
+;    T12 双重换算回归（Block 1：百分比给量 → 入口 → 恰好 1 级【基础值口径】）
+;    T13 存档版本与老档迁移状态（只读）
+;  安全性：目标角色固定 MASTER，开头快照其 9 项 ABL 与 EXP、Ｃ感等级、成长型；
+;          结尾逐项还原（包括结算引发的升级与临时改过的 TALENT），所以存档不会被动过。
+;          入口一律用 结算静默=1，不刷屏。
+;-------------------------------------------------
+@DEBUG_EXP_TEST
+#DIM 索引表, 9
+#DIMS 型名, 11
+#DIM 快照ABL, 9
+#DIM 快照EXP, 9
+#DIM 下标
+#DIM 索引
+#DIM 统一值
+#DIM 包装值
+#DIM 原成长型
+#DIM 原武斗等级
+#DIM 率武
+#DIM 率妖
+#DIM 率歌
+#DIM 率料
+#DIM 需求0
+#DIM 需天
+#DIM 需万
+#DIM 需无
+#DIM 点数
+#DIM 需求
+#DIM 给量
+#DIM 实得
+#DIM 档
+#DIM 起点
+#DIM 升了
+#DIM 失败
+#DIM 前值
+#DIM 后值
+#DIM 期望
+#DIM 原C感
+#DIM 原C感ABL
+#DIM 对象
+#DIM 原固定
+
+失败 = 0
+对象 = MASTER
+索引表:0 = GETNUM(ABL, "武斗")
+索引表:1 = GETNUM(ABL, "防卫")
+索引表:2 = GETNUM(ABL, "知略")
+索引表:3 = GETNUM(ABL, "政治")
+索引表:4 = GETNUM(ABL, "妖术")
+索引表:5 = GETNUM(ABL, "歌唱")
+索引表:6 = GETNUM(ABL, "料理")
+索引表:7 = GETNUM(ABL, "信仰")
+索引表:8 = GETNUM(ABL, "野心")
+;成长型 0-10 的名字（CSV\Talent.csv 的 300 号注释里的取值表）
+型名:0 '= "万能"
+型名:1 '= "知将"
+型名:2 '= "学士"
+型名:3 '= "两道"
+型名:4 '= "武官"
+型名:5 '= "军师"
+型名:6 '= "文官"
+型名:7 '= "芸能"
+型名:8 '= "料理"
+型名:9 '= "天才"
+型名:10 '= "无能"
+原成长型 = TALENT:(对象):成长型
+原武斗等级 = ABL:(对象):武斗
+
+FOR 下标, 0, 9
+	快照ABL:下标 = ABL:(对象):(索引表:下标)
+	快照EXP:下标 = EXP:(对象):GET_EXP(索引表:下标)
+NEXT
+原C感 = EXP:(对象):GET_EXP(GETNUM(ABL, "Ｃ感"))
+原C感ABL = ABL:(对象):Ｃ感
+
+CALL SINGLE_DRAWLINE
+PRINTFORML ★经验统一入口 体检（临时页）
+PRINTFORML 对象：%ANAME(对象)%
+PRINTFORML 开关：乘区基准={成长倍率_基准}(万分比)　七维上限={SLG能力_上限}　野心上限={野心_上限}　特训给量下限={特训给量_下限}点
+;※文案里不写已废常量的标识符(全局需求倍率×150)，免得它看起来像还在被引用——
+;  校验器 Q 组会把"全树代码行里不得出现该标识符"当硬断言(只允许墓碑注释提及)。
+PRINTFORML 乘区：本次实得 = 基础值 × 成长型万分比/10000 × 成长系数万分比/10000（旧的全局需求倍率已删除，需求侧不再折角色）
+PRINTFORML 特训档：等级<40→{特训封顶_档_极低}级　<50→{特训封顶_档_低}级　<70→{特训封顶_档_中}级　<100→{特训封顶_档_高}级　≥100→0级
+IF CFLAG:(对象):能力固定フラグ
+	PRINTFORML ※该角色现在开着「能力固定フラグ」，入口里的结算会被跳过（只影响本页的升级类检查）
+ENDIF
+CALL SINGLE_DRAWLINE
+
+;=================================================
+;T1 映射：索引 ↔ 经验名 ↔ 是否属于本系统
+;=================================================
+PRINTFORML 【T1】映射表（九项）
+FOR 下标, 0, 9
+	索引 = 索引表:下标
+	IF IS_SLG_ABL(索引) != 1
+		失败 ++
+		PRINTFORML  ✗ %EXPNAME:(GET_EXP(索引))%：IS_SLG_ABL 应为 1
+	ELSE
+		PRINTFORML  ○ %EXPNAME:(GET_EXP(索引))%　能力索引{索引} / 经验下标{GET_EXP(索引)}
+	ENDIF
+	IF EXP_NAME_TO_ABL(EXPNAME:(GET_EXP(索引))) != 索引
+		失败 ++
+		PRINTFORML  ✗ %EXPNAME:(GET_EXP(索引))%：名字→索引 得到 {EXP_NAME_TO_ABL(EXPNAME:(GET_EXP(索引)))}，应为 {索引}
+	ENDIF
+	IF IS_SLG_EXP_NAME(EXPNAME:(GET_EXP(索引))) != 1
+		失败 ++
+		PRINTFORML  ✗ %EXPNAME:(GET_EXP(索引))%：IS_SLG_EXP_NAME 应为 1
+	ENDIF
+NEXT
+IF IS_SLG_ABL(GETNUM(ABL, "Ｃ感")) != 0
+	失败 ++
+	PRINTFORML  ✗ Ｃ感 被误判为本系统
+ELSE
+	PRINTFORML  ○ 情色系（Ｃ感）未被纳入本系统
+ENDIF
+IF EXP_NAME_TO_ABL("Ｃ感经验值") != -1 || IS_SLG_EXP_NAME("Ｃ感经验值") != 0
+	失败 ++
+	PRINTFORML  ✗ 情色系经验名被误映射/误判
+ELSE
+	PRINTFORML  ○ 情色系经验名「Ｃ感经验值」被正确拒绝
+ENDIF
+
+;=================================================
+;T2 九份薄包装 == 统一实现；EXP_NEED 同值
+;=================================================
+PRINTFORML 【T2】9 个旧函数名（薄包装）与统一实现逐项同值
+FOR 下标, 0, 9
+	索引 = 索引表:下标
+	统一值 = CALC_ABLUP_EXP_SLG(对象, 索引)
+	SELECTCASE 下标
+		CASE 0
+			CALL CALC_ABLUP_EXP50(对象)
+		CASE 1
+			CALL CALC_ABLUP_EXP51(对象)
+		CASE 2
+			CALL CALC_ABLUP_EXP52(对象)
+		CASE 3
+			CALL CALC_ABLUP_EXP53(对象)
+		CASE 4
+			CALL CALC_ABLUP_EXP54(对象)
+		CASE 5
+			CALL CALC_ABLUP_EXP60(对象)
+		CASE 6
+			CALL CALC_ABLUP_EXP61(对象)
+		CASE 7
+			CALL CALC_ABLUP_EXP66(对象)
+		CASE 8
+			CALL CALC_ABLUP_EXP99(对象)
+	ENDSELECT
+	包装值 = RESULT
+	IF 包装值 != 统一值
+		失败 ++
+		PRINTFORML  ✗ %EXPNAME:(GET_EXP(索引))%：包装{包装值} ≠ 统一{统一值}
+	ENDIF
+	IF EXP_NEED(对象, 索引) != 统一值
+		失败 ++
+		PRINTFORML  ✗ %EXPNAME:(GET_EXP(索引))%：EXP_NEED{EXP_NEED(对象, 索引)} ≠ 统一{统一值}
+	ENDIF
+NEXT
+PRINTFORML  （上面没有 ✗ 就说明：330 处旧调用点、EXP_NEED、统一实现三者完全同值）
+
+;=================================================
+;T3 入口写入量 = 基础值 × 乘区
+;  注意:"入口即结算"会把刚给的经验吃掉一部分去升级,所以净增量 ≠ 写入量。
+;  要量"写入量"就得先暂停结算 —— 用既存的 能力固定フラグ(TRAIN_AUTO_ABLUP 一进门就 RETURN)。
+;  故量到的是"写进去的减掉升掉的" —— T3/T5/T10 会因此误报。
+;  入口现在乘成长型×成长系数,所以期望值不是"给量本身",
+;  而是 @CALC_GAIN_THIS_TIME(基础值) —— 用同一个纯函数复算,免得期望值写错。
+;=================================================
+PRINTFORML 【T3】入口写入量 = 基础值 × 乘区（先暂停结算，才量得准）
+原固定 = CFLAG:(对象):能力固定フラグ
+CFLAG:(对象):能力固定フラグ = 1
+前值 = EXP:(对象):GET_EXP(GETNUM(ABL, "武斗"))
+CALL ADD_EXP_SLG(对象, GETNUM(ABL, "武斗"), 10, 0, 1)
+后值 = EXP:(对象):GET_EXP(GETNUM(ABL, "武斗"))
+期望 = CALC_GAIN_THIS_TIME(对象, GETNUM(ABL, "武斗"), 10)
+IF RESULT != 期望
+	失败 ++
+	PRINTFORML  ✗ 基础 10 → 入口返回 {RESULT}，应为 {期望}（= 10 × 乘区）
+ELSE
+	PRINTFORML  ○ 基础 10 点 → 返回 {RESULT}（乘区 成长型%FMT_两位小数(GROWTYPE_MULT_万分(对象,"武斗"))% × 成长系数%FMT_两位小数(GCOEF_MULT_万分(对象,"武斗"))%）
+ENDIF
+IF 后值 - 前值 != 期望
+	失败 ++
+	PRINTFORML  ✗ EXP 净增量 {后值 - 前值}，应为 {期望}
+ELSE
+	PRINTFORML  ○ EXP 武斗经验值：{前值} → {后值}（净增 {后值 - 前值}）
+ENDIF
+CFLAG:(对象):能力固定フラグ = 原固定
+
+;=================================================
+;T4 上限判定：到上限应当"不写也不结算"
+;=================================================
+PRINTFORML 【T4】上限判定
+ABL:(对象):武斗 = SLG能力_上限
+前值 = EXP:(对象):GET_EXP(GETNUM(ABL, "武斗"))
+CALL ADD_EXP_SLG(对象, GETNUM(ABL, "武斗"), 10, 0, 1)
+后值 = EXP:(对象):GET_EXP(GETNUM(ABL, "武斗"))
+IF RESULT != 0 || 后值 != 前值
+	失败 ++
+	PRINTFORML  ✗ 七维满级（Lv{SLG能力_上限}）仍写入：返回{RESULT}、EXP {前值}→{后值}
+ELSE
+	PRINTFORML  ○ 七维 Lv{SLG能力_上限}：返回 0 且 EXP 未变（旧写法是照写，经验在口袋里无限堆）
+ENDIF
+ABL:(对象):野心 = 野心_上限
+前值 = EXP:(对象):GET_EXP(GETNUM(ABL, "野心"))
+CALL ADD_EXP_SLG(对象, GETNUM(ABL, "野心"), 10, 0, 1)
+后值 = EXP:(对象):GET_EXP(GETNUM(ABL, "野心"))
+IF RESULT != 0 || 后值 != 前值
+	失败 ++
+	PRINTFORML  ✗ 野心满级仍写入：返回{RESULT}、EXP {前值}→{后值}
+ELSE
+	PRINTFORML  ○ 野心 Lv{野心_上限}：返回 0 且 EXP 未变
+ENDIF
+ABL:(对象):武斗 = 快照ABL:0
+ABL:(对象):野心 = 快照ABL:8
+
+;=================================================
+;T5 旧调用点 @PRINT_ADD_EXP 是否被分流（分两问：写入量对不对 / 有没有结算）
+;=================================================
+PRINTFORML 【T5】@PRINT_ADD_EXP（436 处旧调用点）是否被分流
+;5a 写入量：先暂停结算，看净增量是不是"基础值 × 乘区"
+CFLAG:(对象):能力固定フラグ = 1
+前值 = EXP:(对象):GET_EXP(GETNUM(ABL, "防卫"))
+CALL PRINT_ADD_EXP(对象, "防卫经验值", 10, 0)
+后值 = EXP:(对象):GET_EXP(GETNUM(ABL, "防卫"))
+期望 = CALC_GAIN_THIS_TIME(对象, GETNUM(ABL, "防卫"), 10)
+IF 后值 - 前值 != 期望
+	失败 ++
+	PRINTFORML  ✗ 5a 基础 10 → 净增量 {后值 - 前值}，应为 {期望}（= 10 × 乘区）
+ELSE
+	PRINTFORML  ○ 5a 基础 10 → 净增量 {后值 - 前值}（= 10 × 乘区；旧函数是原样写、不吃乘区）
+ENDIF
+CFLAG:(对象):能力固定フラグ = 原固定
+;5b 结算：放开后，给"够一级的基础值"必须能把等级顶上去（旧函数只写 EXP、从不结算）
+;  ※为什么不干脆给固定的 10：再平衡后 Lv3 实际需求 = 18 点（旧表 30），
+;    而 10 × 乘区 最多 20（武斗/天才 2.00）—— 高成长型角色会升、低成长型不会，断言就不确定了。
+;    所以这里给"恰好一级的需求"作基础值 —— 乘区只会让它更多，不会更少，
+;    所以断言方向（必须升级）不变。
+ABL:(对象):防卫 = 3
+需求 = EXP_NEED(对象, GETNUM(ABL, "防卫"))
+CALL PRINT_ADD_EXP(对象, "防卫经验值", 需求, 0)
+IF ABL:(对象):防卫 <= 3
+	失败 ++
+	PRINTFORML  ✗ 5b 给经验后等级没动（Lv3 → Lv{ABL:(对象):防卫}）→ 没走入口、没结算
+ELSE
+	PRINTFORML  ○ 5b Lv3 给一级需求（基础 {需求} 点）→ Lv{ABL:(对象):防卫}（结算发生了 = 走的是入口）
+ENDIF
+ABL:(对象):防卫 = 快照ABL:1
+
+;=================================================
+;T6 情色系必须原样不动
+;=================================================
+PRINTFORML 【T6】情色系不受影响
+前值 = EXP:(对象):GET_EXP(GETNUM(ABL, "Ｃ感"))
+CALL PRINT_ADD_EXP(对象, "Ｃ感经验值", 3, 0)
+后值 = EXP:(对象):GET_EXP(GETNUM(ABL, "Ｃ感"))
+IF 后值 - 前值 != 3
+	失败 ++
+	PRINTFORML  ✗ Ｃ感经验值 增量 {后值 - 前值}，应恰为 3（被换算或被拦了）
+ELSE
+	PRINTFORML  ○ Ｃ感经验值 +3：原样写入（未换算、未判上限）
+ENDIF
+CALL ADD_EXP_SLG_NAME(对象, "Ｃ感经验值", 3, 0, 1)
+IF EXP:(对象):GET_EXP(GETNUM(ABL, "Ｃ感")) - 后值 != 3
+	失败 ++
+	PRINTFORML  ✗ 名字版入口对情色系也没原样处理
+ELSE
+	PRINTFORML  ○ 名字版入口对情色系同样原样写入
+ENDIF
+
+;=================================================
+;T7 特训等级档（阈值就是 SLG 等级线的 E40/D50/B70/S100）
+;=================================================
+PRINTFORML 【T7】特训等级档 SPECIAL_TRAIN_CAP_STEP
+FOR 下标, 0, 6
+	SELECTCASE 下标
+		CASE 0
+			起点 = 0
+		CASE 1
+			起点 = 45
+		CASE 2
+			起点 = 65
+		CASE 3
+			起点 = 85
+		CASE 4
+			起点 = 100
+		CASE 5
+			起点 = 150
+	ENDSELECT
+	SELECTCASE 下标
+		CASE 0
+			期望 = 特训封顶_档_极低
+		CASE 1
+			期望 = 特训封顶_档_低
+		CASE 2
+			期望 = 特训封顶_档_中
+		CASE 3
+			期望 = 特训封顶_档_高
+		CASEELSE
+			期望 = 0
+	ENDSELECT
+	档 = SPECIAL_TRAIN_CAP_STEP(起点)
+	IF 档 != 期望
+		失败 ++
+		PRINTFORML  ✗ Lv{起点} → 档{档}，应为 {期望}
+	ELSE
+		PRINTFORML  ○ Lv{起点} → 档{档}
+	ENDIF
+NEXT
+
+;=================================================
+;T8 特训全链：基础值 → 乘区 → 夹档 → 最多几级（不得超过档）
+;  SPECIAL_TRAIN_CALC_EFFECT 现在返回【基础点数】,
+;  夹档发生在乘区之后(@CALC_GAIN_THIS_TIME),所以断言必须打在夹取后的实得上。
+;=================================================
+PRINTFORML 【T8】特训全链（乘区之后夹档：一次最多几级）
+FOR 下标, 0, 6
+	SELECTCASE 下标
+		CASE 0
+			起点 = 0
+		CASE 1
+			起点 = 2
+		CASE 2
+			起点 = 45
+		CASE 3
+			起点 = 55
+		CASE 4
+			起点 = 65
+		CASE 5
+			起点 = 85
+	ENDSELECT
+	ABL:(对象):武斗 = 起点
+	档 = SPECIAL_TRAIN_CAP_STEP(起点)
+	需求 = EXP_NEED(对象, GETNUM(ABL, "武斗"))
+	给量 = SPECIAL_TRAIN_CALC_EFFECT(对象, GETNUM(ABL, "武斗"))
+	IF 需求 < 1
+		失败 ++
+		PRINTFORML  ✗ Lv{起点} 取不到实际需求（{需求}）
+		CONTINUE
+	ENDIF
+	实得 = CALC_GAIN_THIS_TIME(对象, GETNUM(ABL, "武斗"), 给量, 档)
+	升了 = 实得 / 需求
+	IF 升了 > 档
+		失败 ++
+		PRINTFORML  ✗ Lv{起点}：基础{给量} → 实得{实得} ÷ 需求{需求} = {升了} 级 > 档{档}
+	ELSE
+		PRINTFORML  ○ Lv{起点}：基础{给量} → 实得{实得} ÷ 需求{需求} → 最多 {升了} 级（档{档}）
+	ENDIF
+NEXT
+;真结算一次，看实际值（这就是"2 变 30 多"的直接复现/反证）
+ABL:(对象):武斗 = 2
+;CALL 会结算升级:清空经验后「升了几级」才只反映本次给量（前几项测试攒下的经验会混进来）
+CALL EXP_WRITE_RAW(对象, GETNUM(ABL, "武斗"), 0)
+档 = SPECIAL_TRAIN_CAP_STEP(2)
+需求 = EXP_NEED(对象, GETNUM(ABL, "武斗"))
+给量 = SPECIAL_TRAIN_CALC_EFFECT(对象, GETNUM(ABL, "武斗"))
+;★期望值必须在 CALL 之前算：夹取读的是【当时等级】的实际需求，
+;  结算把等级抬上去之后再算，就会拿升级后的需求去比本行的 需求（虚高，误报 ✗）
+实得 = CALC_GAIN_THIS_TIME(对象, GETNUM(ABL, "武斗"), 给量, 档)
+CALL GAIN_THIS_TIME(对象, GETNUM(ABL, "武斗"), 给量, 档, 0, 1)
+后值 = ABL:(对象):武斗
+升了 = 后值 - 2
+PRINTFORML  ○ 实战：Lv2 一次特训 → Lv{后值}（升了 {升了} 级）
+PRINTFORML     基础 {给量} 点 → 乘区+夹档 → 实得 {实得} 点 ≤ 需求{需求} × 档{档} = {需求 * 档} 点
+IF 实得 > 需求 * 档
+	失败 ++
+	PRINTFORML  ✗ 乘区之后的实得超过了 实际需求 × 档
+ENDIF
+IF 升了 != 档
+	PRINTFORML  ※ 档是【点数预算】不是【精确级数】：上限 = 需求(Lv2) × 档，而需求逐级抬升，
+	PRINTFORML     所以 {实得} 点买到的级数通常少于 档{档}（本次 {升了} 级），不是 bug。
+	PRINTFORML     要让「档 = 精确 N 级」，得把上限改成「接下来 N 级的实际需求之和」（留档待做）。
+ENDIF
+
+;=================================================
+;T9 建筑给量口径（百分比 100 = 1 级）
+;=================================================
+PRINTFORML 【T9】建筑给量口径（百分比：100 = 一级）
+ABL:(对象):武斗 = 10
+需求 = EXP_NEED(对象, GETNUM(ABL, "武斗"))
+FOR 下标, 0, 5
+	SELECTCASE 下标
+		CASE 0
+			起点 = 100
+		CASE 1
+			起点 = 25
+		CASE 2
+			起点 = 300
+		CASE 3
+			起点 = 3000
+		CASE 4
+			起点 = 0
+	ENDSELECT
+	给量 = CALC_EXP_BY_NEED(对象, GETNUM(ABL, "武斗"), 起点)
+	IF 起点 == 0
+		IF 给量 != 1
+			失败 ++
+			PRINTFORML  ✗ 百分比 0 → 给量{给量}，应被函数内的下限兜成 1
+		ELSE
+			PRINTFORML  ○ 百分比 0 → 给量 1（函数内 MAX(…,1) 的下限）
+		ENDIF
+	ELSE
+		;给量就是点数，直接除需求即可
+		升了 = 给量 / 需求
+		PRINTFORML  ○ 百分比 {起点} → 给量 {给量} 点（需求 {需求} → 约 {升了} 级）
+		IF 起点 == 100 && 升了 != 1
+			失败 ++
+			PRINTFORML  ✗ 百分比 100 应恰好 1 级，实得 {升了} 级（双重换算回归测试）
+		ENDIF
+	ENDIF
+NEXT
+
+;=================================================
+;T10 信仰（缺 GET_EXP 分支的坑）
+;=================================================
+PRINTFORML 【T10】信仰（旧实现缺 GET_EXP 分支的那个坑；同样先暂停结算量净写入）
+CFLAG:(对象):能力固定フラグ = 1
+前值 = EXP:(对象):GET_EXP(GETNUM(ABL, "信仰"))
+CALL ADD_EXP_SLG(对象, GETNUM(ABL, "信仰"), 5, 0, 1)
+后值 = EXP:(对象):GET_EXP(GETNUM(ABL, "信仰"))
+IF 后值 - 前值 != 5
+	失败 ++
+	PRINTFORML  ✗ 信仰 净增量 {后值 - 前值}，应为 5
+ELSE
+	PRINTFORML  ○ 信仰 +5 → 信仰值 净增量 {后值 - 前值}
+ENDIF
+CFLAG:(对象):能力固定フラグ = 原固定
+IF EXP:(对象):GET_EXP(GETNUM(ABL, "Ｃ感")) != 原C感 + 6
+	失败 ++
+	PRINTFORML  ✗ 信仰经验串到Ｃ感去了（这正是不补 GET_EXP 分支时的症状）
+ELSE
+	PRINTFORML  ○ 信仰经验没串到Ｃ感（Ｃ感 = 原值 + 6，与 T6 的两次 +3 吻合）
+ENDIF
+
+;=================================================
+;T11 给量侧倍率表（成长型/成长系数 = 万分比乘区，10000 = ×1.00）
+;=================================================
+PRINTFORML 【T11】给量侧倍率表（临改 TALENT:成长型 逐档，测完还原）
+ABL:(对象):武斗 = 0
+PRINTFORML  成长型  武斗倍率  妖术倍率  歌唱倍率  料理倍率   需求(应与成长型无关)
+FOR 下标, 0, 11
+	TALENT:(对象):成长型 = 下标
+	率武 = GROWTYPE_MULT_万分(对象, "武斗")
+	率妖 = GROWTYPE_MULT_万分(对象, "妖术")
+	率歌 = GROWTYPE_MULT_万分(对象, "歌唱")
+	率料 = GROWTYPE_MULT_万分(对象, "料理")
+	需求0 = EXP_NEED(对象, GETNUM(ABL, "武斗"))
+		;※两条引擎级规矩（踩中就会报错）：
+		;  1) 返回字符串的函数要用 %..% 包，不能用 {..} —— {} 要整数结果，
+		;     写成 {FMT_两位小数(率武)} 或 {FMT_两位小数(率武), 7} 都会报
+		;     「{{}}中的表达式结果不是整数」。
+		;  2) {整数, 宽度} 的宽度只对整数有效，需求0 是整数，所以它能带宽度。
+		PRINTFORML  %型名:(下标)%　%FMT_两位小数(率武)%　%FMT_两位小数(率妖)%　%FMT_两位小数(率歌)%　%FMT_两位小数(率料)%　{需求0, 12}
+	IF 下标 == 0 && (率武 != 10000 || 率妖 != 5000 || 率歌 != 8000 || 率料 != 8000)
+		失败 ++
+		PRINTFORML  ✗ 万能 应为 武斗 10000 / 妖术 5000 / 歌唱・料理 8000（后三项是列规则，压过「万能全 1」），实得 {率武}/{率妖}/{率歌}/{率料}
+	ENDIF
+	IF 下标 == 9 && (率武 != 20000 || 率妖 != 10000 || 率歌 != 15000 || 率料 != 15000)
+		失败 ++
+		PRINTFORML  ✗ 天才 应为 武斗 20000 / 妖术 10000 / 歌唱・料理 15000，实得 {率武}/{率妖}/{率歌}/{率料}
+	ENDIF
+	IF 下标 == 10 && (率武 != 5000 || 率妖 != 5000 || 率歌 != 5000 || 率料 != 5000)
+		失败 ++
+		PRINTFORML  ✗ 无能 应为全 5000（×0.50），实得 {率武}/{率妖}/{率歌}/{率料}
+	ENDIF
+	;武官(4)是行规则特例：武斗/防卫 = ×2.00
+	IF 下标 == 4 && (率武 != 20000 || GROWTYPE_MULT_万分(对象, "防卫") != 20000)
+		失败 ++
+		PRINTFORML  ✗ 武官 应为 武斗/防卫 20000（×2.00），实得 {率武}/{GROWTYPE_MULT_万分(对象, "防卫")}
+	ENDIF
+	;妖术是列规则：除天才外全成长型统一 ×0.50
+	;歌唱/料理也是列规则：0~6 号成长型统一 ×0.80（芸能・料理・天才 2.00、无能 0.50）
+	IF 下标 <= 6 && (率歌 != 8000 || 率料 != 8000)
+		失败 ++
+		PRINTFORML  ✗ 歌唱/料理 对 %型名:(下标)% 应为 8000（×0.80），实得 {率歌}/{率料}
+	ENDIF
+NEXT
+;信仰/野心不上表 = 10000(×1.00)
+TALENT:(对象):成长型 = 9
+IF GROWTYPE_MULT_万分(对象, "信仰") != 10000 || GROWTYPE_MULT_万分(对象, "野心") != 10000
+	失败 ++
+	PRINTFORML  ✗ 信仰/野心 不应上表（应为 10000 = ×1.00）
+ELSE
+	PRINTFORML  ○ 信仰/野心 不上表 = 10000（信仰不受成长型影响、野心是死代码）
+ENDIF
+;★需求侧已经完全不折成长型：两种成长型的 Lv0 需求必须完全相同
+TALENT:(对象):成长型 = 9
+需天 = EXP_NEED(对象, GETNUM(ABL, "武斗"))
+TALENT:(对象):成长型 = 10
+需无 = EXP_NEED(对象, GETNUM(ABL, "武斗"))
+IF 需天 != 需无
+	失败 ++
+	PRINTFORML  ✗ 需求仍随成长型变化（天才{需天} / 无能{需无}）—— 需求侧不该再折成长型
+ELSE
+	PRINTFORML  ○ 需求与成长型无关（天才/无能 同为 {需天} 点）—— 「减少需求」机制已作废
+ENDIF
+;妖术现在靠倍率吃成长型(列规则：除天才 ×2.00，其余统一 ×0.50)
+TALENT:(对象):成长型 = 0
+率武 = GROWTYPE_MULT_万分(对象, "妖术")
+TALENT:(对象):成长型 = 9
+IF GROWTYPE_MULT_万分(对象, "妖术") <= 率武
+	失败 ++
+	PRINTFORML  ✗ 妖术没吃到成长型（天才{GROWTYPE_MULT_万分(对象, "妖术")} 应 > 万能{率武}）
+ELSE
+	PRINTFORML  ○ 妖术吃到成长型：万能 Lv0 {率武} → 天才 {GROWTYPE_MULT_万分(对象, "妖术")}（旧表两者相同）
+ENDIF
+TALENT:(对象):成长型 = 原成长型
+ABL:(对象):武斗 = 原武斗等级
+
+;=================================================
+;T12 百分比给量 × 乘区 → 真实升级
+;  断言:乘区在给量侧,所以"100％需求"升的是「1 级 × 成长型 × 成长系数」级(天才更快)。
+;=================================================
+PRINTFORML 【T12】百分比给量 → 乘区 → 真实升级
+ABL:(对象):武斗 = 0
+;清空经验：否则「升了几级 / 升到 Lv几」里混着别处攒下的经验，读数就不是本次给量买的级
+CALL EXP_WRITE_RAW(对象, GETNUM(ABL, "武斗"), 0)
+需求 = EXP_NEED(对象, GETNUM(ABL, "武斗"))
+给量 = CALC_EXP_BY_NEED(对象, GETNUM(ABL, "武斗"), 100)
+;期望值按与入口【同样的两步截断】复算,不用一个合并式(合并会差几点)
+期望 = 给量 * GROWTYPE_MULT_万分(对象, "武斗") / 成长倍率_基准
+期望 = 期望 * GCOEF_MULT_万分(对象, "武斗") / 成长倍率_基准
+PRINTFORML  基础 {给量} 点（= Lv0 需求的 100％）；Lv0 实际需求 {需求} 点
+PRINTFORML  乘区：成长型 %FMT_两位小数(GROWTYPE_MULT_万分(对象,"武斗"))% × 成长系数 %FMT_两位小数(GCOEF_MULT_万分(对象,"武斗"))% → 实得 {期望} 点
+IF 给量 < 需求
+	失败 ++
+	PRINTFORML  ✗ 100％ 给量不足 1 级（{给量} < {需求}）
+ELSE
+	PRINTFORML  ○ 100％ 基础给量 ≥ 1 级
+ENDIF
+IF CALC_GAIN_THIS_TIME(对象, GETNUM(ABL, "武斗"), 给量) != 期望
+	失败 ++
+	PRINTFORML  ✗ 乘区计算 {CALC_GAIN_THIS_TIME(对象, GETNUM(ABL, "武斗"), 给量)} 与逐项复算 {期望} 不一致
+ELSE
+	PRINTFORML  ○ 乘区计算与逐项复算一致
+ENDIF
+CALL ADD_EXP_SLG(对象, GETNUM(ABL, "武斗"), 给量, 0, 1)
+升了 = ABL:(对象):武斗
+PRINTFORML  ○ 真结算：Lv0 给一次「100％ 基础需求」→ Lv{升了}（= 1 级 × 乘区）
+IF 升了 < 1
+	失败 ++
+	PRINTFORML  ✗ 一级都没升
+ENDIF
+IF CALC_EXP_BY_NEED(对象, GETNUM(ABL, "武斗"), 0) != 1
+	失败 ++
+	PRINTFORML  ✗ 百分比 0 应被下限兜成 1 点
+ENDIF
+;追赶式:基础值不夹,夹取发生在乘区之后(档是级预算 —— 先夹再乘会让天才拿到 档×倍率 级)
+ABL:(对象):武斗 = 原武斗等级
+给量 = CALC_EXP_BY_POWER(对象, GETNUM(ABL, "武斗"), 特训封顶_档_高)
+需求 = EXP_NEED(对象, GETNUM(ABL, "武斗"))
+实得 = CALC_GAIN_THIS_TIME(对象, GETNUM(ABL, "武斗"), 给量, 特训封顶_档_高)
+PRINTFORML  追赶式：基础 {给量} 点 → 乘区+夹档 → {实得} 点（需求 {需求} × 档 {特训封顶_档_高}）
+IF 实得 > 需求 * 特训封顶_档_高
+	失败 ++
+	PRINTFORML  ✗ 乘区之后仍越过了 实际需求{需求} × 档{特训封顶_档_高} 点
+ELSE
+	PRINTFORML  ○ 乘区后夹取生效：实得 {实得} ≤ 需求{需求} × 档{特训封顶_档_高} 点
+ENDIF
+IF CALC_GAIN_THIS_TIME(对象, GETNUM(ABL, "武斗"), 给量, 0) != 0
+	失败 ++
+	PRINTFORML  ✗ 档=0(已到上限)时应返回 0
+ELSE
+	PRINTFORML  ○ 档=0（已到该路径上限）→ 显式给 0，不写成"夹到 0 级"
+ENDIF
+ABL:(对象):武斗 = 原武斗等级
+
+;=================================================
+;T13 本次获得明细·乘区报表
+;  明细不进游戏正文(建筑/祷告是循环给,一开就上百行),集中在调试页展示。
+;=================================================
+PRINTFORML 【T13】本次获得明细（基础值 × 成长型 × 成长系数 = 实得）
+ABL:(对象):武斗 = 0
+FOR 下标, 0, 9
+	索引 = 索引表:下标
+	PRINTFORML  %EXPNAME:(GET_EXP(索引))%　%FMT_GAIN_BREAKDOWN(对象, 索引, 480)%
+NEXT
+PRINTFORML  （以「基础 480 点」为例；括号里是万分比原值。上表九项的能力索引与经验名一一对应）
+;成长型逐档扫一遍,让你一眼看出倍率差
+TALENT:(对象):成长型 = 0
+PRINTFORML  万能：%FMT_GAIN_BREAKDOWN(对象, GETNUM(ABL, "武斗"), 480)%
+TALENT:(对象):成长型 = 9
+PRINTFORML  天才：%FMT_GAIN_BREAKDOWN(对象, GETNUM(ABL, "武斗"), 480)%
+TALENT:(对象):成长型 = 10
+PRINTFORML  无能：%FMT_GAIN_BREAKDOWN(对象, GETNUM(ABL, "武斗"), 480)%
+TALENT:(对象):成长型 = 原成长型
+ABL:(对象):武斗 = 原武斗等级
+
+;=================================================
+;还原 + 汇总
+;=================================================
+TALENT:(对象):成长型 = 原成长型
+FOR 下标, 0, 9
+	ABL:(对象):(索引表:下标) = 快照ABL:下标
+	EXP:(对象):GET_EXP(索引表:下标) = 快照EXP:下标
+NEXT
+EXP:(对象):GET_EXP(GETNUM(ABL, "Ｃ感")) = 原C感
+ABL:(对象):Ｃ感 = 原C感ABL
+CFLAG:(对象):能力固定フラグ = 原固定
+CALL SINGLE_DRAWLINE
+IF 失败 == 0
+	PRINTFORMW 体检结束：0 处异常。MASTER 的数值已还原。
+ELSE
+	PRINTFORMW 体检结束：{失败} 处异常，请看上面的 ✗ 行。MASTER 的数值已还原。
+ENDIF
+RETURN 失败

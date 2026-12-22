@@ -1,0 +1,60 @@
+﻿;-------------------------------------------------
+;最も支持率が高い士官を返す
+;-------------------------------------------------
+@GET_QuriltaiGOBLIN_HIGHEST_Approval
+#FUNCTION
+#DIM 自势力
+#DIM プレイヤー加算
+#DIM 支持率暂定トップ
+#DIM 支持率トップ
+自势力 = CFLAG:MASTER:所属
+
+支持率暂定トップ = -1
+支持率トップ = -1
+FOR LOCAL, 0, CHARANUM
+	IF CFLAG:LOCAL:所属 == 自势力 && CFLAG:LOCAL:捕虏先 != 自势力
+		IF 支持率暂定トップ < 0
+			支持率暂定トップ = LOCAL
+		ELSEIF GET_QuriltaiGOBLIN_Approval_rate(LOCAL) > GET_QuriltaiGOBLIN_Approval_rate(支持率暂定トップ)
+			支持率暂定トップ = LOCAL
+		ENDIF
+	ENDIF
+NEXT
+支持率トップ = 支持率暂定トップ
+
+RETURNF 支持率トップ
+
+;-------------------------------------------------
+;最终支持率を返す
+;-------------------------------------------------
+@GET_QuriltaiGOBLIN_Approval_rate(对象)
+#FUNCTION
+#DIM 对象
+#DIM 自势力
+#DIM プレイヤー加算
+#DIM プレイヤー最终支持率
+#DIM 应援对象
+#DIM 要请对象
+自势力 = CFLAG:MASTER:所属
+
+プレイヤー加算 = 0
+FOR 要请对象, 0, CHARANUM
+	SIF CFLAG:要请对象:所属 == CFLAG:MASTER:所属 && CFLAG:要请对象:捕虏先 != CFLAG:要请对象:所属 && 要请对象 != MASTER && 他の士官を应援:要请对象:0 && 他の士官应援对象:要请对象:0 == MASTER
+		プレイヤー加算 += ゴブリン支持率:要请对象:0
+NEXT
+
+SIF 对象 == MASTER
+	RETURNF ゴブリン支持率:MASTER:0 + プレイヤー加算
+
+プレイヤー最终支持率 = ゴブリン支持率:MASTER:0 + プレイヤー加算
+
+IF CFLAG:对象:所属 == 自势力 && CFLAG:对象:捕虏先 != 自势力
+	IF 他の士官を应援:MASTER:0 && 他の士官应援对象:MASTER:0 == 对象
+		RETURNF ゴブリン支持率:对象:0 + プレイヤー最终支持率
+	ELSE
+		RETURNF ゴブリン支持率:对象:0
+	ENDIF
+ENDIF
+
+RETURNF 0
+

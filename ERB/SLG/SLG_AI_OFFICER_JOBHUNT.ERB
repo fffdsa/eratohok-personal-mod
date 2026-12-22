@@ -1,0 +1,125 @@
+﻿@SLG_AI_OFFICER_JOBHUNT()
+#DIM 候补, 3
+#DIM 候补数
+#DIM 势力候补, MAX_COUNTRY
+#DIM 势力候补数
+#DIM 势力
+#DIM 势力君主
+#DIM 对象
+#DIM 特殊势力のみ
+#DIM 关系修正系数
+VARSET 关系修正系数,0
+VARSET 候补, -1
+VARSET 候补数
+VARSET 势力候补, -1
+VARSET 势力候补数
+
+CALL FISHER_YATES_SHAFFLE(CHARANUM)
+
+;このターン就活するキャラの选定
+FOR LOCAL, 0, CHARANUM
+	对象 = SHAFFLE_ARRAY:LOCAL
+
+	SIF CFLAG:对象:所属
+		CONTINUE
+	SIF CFLAG:对象:捕虏先
+		CONTINUE
+	SIF CFLAG:对象:特殊状态 != 特殊状态_放浪
+		CONTINUE
+	SIF FINDELEMENT(SCOUT_CANDIDATES, GET_ID(对象)) != -1 && RAND:3
+		CONTINUE
+	;强い奴ほど自分を卖り込まない
+	SIF RAND:MAX(TMP_CHARA_STARS:对象, 1) / 2
+		CONTINUE
+
+	候补:候补数 = 对象
+	候补数 ++
+	SIF 候补数 == VARSIZE("候补")
+		BREAK
+NEXT
+
+;候补がいなければダメ
+SIF 候补数 == 0
+	RETURN
+
+特殊势力のみ = 1
+FOR LOCAL, 0, MAX_COUNTRY
+	IF IS_COUNTRY(LOCAL) && !IS_SP_COUNTRY(LOCAL)
+		特殊势力のみ = 0
+		BREAK
+	ENDIF
+NEXT
+
+;就活先をリストアップ
+FOR LOCAL, 0, MAX_COUNTRY
+	SIF !IS_COUNTRY(LOCAL) || (!特殊势力のみ && IS_SP_COUNTRY(LOCAL))
+		CONTINUE
+	IF CHECK_BUILDING_FUNCTION_SELECT(-1,LOCAL, 建造物_度假区) > 0
+		IF CONFIG:600 && LOCAL == CFLAG:MASTER:所属
+			SETCOLOR カラー_绿
+			PRINTFORM 建筑报告:
+			RESETCOLOR
+            PRINTFORML 因为度假区的存在，在野士官投奔 %ANAME(GET_COUNTRY_BOSS(LOCAL))% 的概率增加了！
+        ENDIF
+		势力候补:势力候补数 = LOCAL
+		势力候补数 ++
+		势力候补:势力候补数 = LOCAL
+		势力候补数 ++
+	ENDIF
+	势力候补:势力候补数 = LOCAL
+	势力候补数 ++
+NEXT
+
+;セーフティ
+SIF 势力候补数 == 0
+	RETURN
+
+FOR LOCAL, 0, VARSIZE("候补")
+	对象 = 候补:LOCAL
+
+	SIF 对象 == -1
+		BREAK
+
+	;就活しに行く势力を决定する
+	势力 = 势力候补:(RAND:势力候补数)
+	;在野士官加入加成(JOBHUNT_RATE:人事lv3/6 +2.5/+2.5%、政治lv5 +1%):
+	;抽中玩家国以外时,按键概率改投玩家国(近似提高"加入我方"几率;无键/非玩家流程不受影响)
+	SIF 势力 != CFLAG:MASTER:所属 && GET_BONUS_TOTAL(CFLAG:MASTER:所属, 效果_在野加入率) > 0 && RAND(10000) < GET_BONUS_TOTAL(CFLAG:MASTER:所属, 效果_在野加入率)
+		势力 = CFLAG:MASTER:所属
+	势力君主 = GET_COUNTRY_BOSS(势力)
+
+	;嫌ってるところにはいかない
+	SIF REL_LIKE:对象:势力君主 < REL_HATE:对象:势力君主 + DIPLOMACY_HATE:势力 * 30 - 300
+		CONTINUE
+	;主人公势力だけ特殊扱い
+	IF 势力 == CFLAG:MASTER:所属
+		CALL COLOR_PRINTL(@"%ANAME(对象)%申请成为士官", カラー_注意)
+		CALL ASK_MULTI("接受", "拒绝", "投狱")
+		SELECTCASE RESULT
+			CASE 0
+				PRINTFORML 接受了
+				CALL CHANGE_COUNTRY(对象, 势力, 1)
+				;スカウト候补ならパージ
+				SIF FINDELEMENT(SCOUT_CANDIDATES, GET_ID(对象)) != -1
+					SCOUT_CANDIDATES:FINDELEMENT(SCOUT_CANDIDATES, GET_ID(对象)) = 0
+			CASE 1
+				PRINTFORML 拒绝了
+			CASE 2
+				PRINTFORML 投狱了
+				CALL CAPTURE(对象, 势力)
+		ENDSELECT
+	;通常处理
+	ELSE
+		PRINTFORML "%ANAME(对象)%申请成为%ANAME(势力君主)%的士官
+		IF REL_LIKE:势力君主:对象 < REL_HATE:势力君主:对象 - 300
+			PRINTFORML %ANAME(势力君主)%拒绝了
+		ELSE
+			PRINTFORML %ANAME(势力君主)%接受了
+			CALL COLOR_PRINTL(@"%ANAME(对象)%加入了%ANAME(势力君主)%一方", カラー_注意)
+			CALL CHANGE_COUNTRY(对象, 势力, 1)
+			;スカウト候补ならパージ
+			SIF FINDELEMENT(SCOUT_CANDIDATES, GET_ID(对象)) != -1
+				SCOUT_CANDIDATES:FINDELEMENT(SCOUT_CANDIDATES, GET_ID(对象)) = 0
+		ENDIF
+	ENDIF
+NEXT

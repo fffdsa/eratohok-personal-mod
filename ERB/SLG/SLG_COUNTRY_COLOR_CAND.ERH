@@ -1,0 +1,37 @@
+﻿;-------------------------------------------------
+;暴动・谋反で新势力が立つときの「角色别候选色」
+;-------------------------------------------------
+;候选 = 代表色族（7つ、色相を±20°/±40°振って橙黄・灰黄・红黄まで扩散（±20°/±30°））
+;     + 发色族（0～7つ。代表色と同系なら重复するので入れない）
+;     + 梗色（手书きの追加色）
+;使用时は候补から纯ランダムに引き、既存势力の色と近ければ引き直す。
+
+;安全のため CHARANUM ではなく固定上限を使う
+#DIM CONST MAX_COUNTRY_COLOR_CHARA = 1000
+;1人あたりの候补数の上限（代表7 + 发色7 + 梗色）
+#DIM CONST COUNTRY_COLOR_CAND_MAX = 24
+;既存势力色とこの距离以下なら「近すぎる」とみなす
+;1 = 取色器の[弱]と同じ强さ、2 = [强]と同じ
+#DIM CONST COUNTRY_COLOR_CAND_FILTER = 1
+;代表色の扩散で色相をどれだけ振るか（±この角度）
+#DIM CONST COUNTRY_COLOR_HUE_NEAR = 20
+;さらに外侧へ（橙黄・红黄まで届かせる）
+#DIM CONST COUNTRY_COLOR_HUE_FAR = 30
+;发色がこの彩度未满（黑・白・银）なら色相を回さず明度阶段だけ作る
+#DIM CONST COUNTRY_COLOR_LOWSAT = 25
+;势力色の明度下限（0-100）。これ未满は纯黑背景で见えず、0 は COUNTRY_COLOR の空きスロット哨兵と冲突する
+#DIM CONST COUNTRY_COLOR_MIN_V = 40
+;代表色と发色の色相差がこれ以下なら同系とみなし、发色族は入れない
+#DIM CONST COUNTRY_COLOR_SAMEHUE = 45
+
+;组み立て前の一时表
+#DIM CHARA_REP_COLOR, MAX_COUNTRY_COLOR_CHARA
+;# 0 = CSVの发色を使う / >0 = この色を使う / -1 = 发色族なし
+#DIM CHARA_HAIR_COLOR, MAX_COUNTRY_COLOR_CHARA
+
+;角色ID → 候选色
+#DIM CHARA_COUNTRY_COLOR_CAND, MAX_COUNTRY_COLOR_CHARA, COUNTRY_COLOR_CAND_MAX
+;角色ID → 有效な候选色の个数（0 なら表に无い＝从来の发色ルールにフォールバック）
+#DIM CHARA_COUNTRY_COLOR_CAND_NUM, MAX_COUNTRY_COLOR_CHARA
+;初期化济みフラグ（非SAVEDATA。表は静的データなので1回でよい）
+#DIM COUNTRY_COLOR_CAND_INITED

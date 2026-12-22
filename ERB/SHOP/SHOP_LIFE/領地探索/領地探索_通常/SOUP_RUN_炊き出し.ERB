@@ -1,0 +1,43 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_SOUP_RUN_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_SOUP_RUN_DECISION(对象)
+#DIM 对象
+RETURN 1
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_SOUP_RUN(对象)
+#DIM 对象
+
+PRINTFORML 在贫民窟、遇到了赈济现场
+PRINTFORML 
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "料理"))
+CALL ASK_YN("帮忙", "放弃")
+
+IF RESULT == 1
+	PRINTFORMW 对奉仕活动没有兴趣
+	PRINTFORML 不管它
+	RETURN 1
+ENDIF
+
+IF LIMIT(ABL:对象:料理, 50, 80) >= RAND:100
+	PRINTFORMW 熟练地帮忙了
+	PRINTFORML 被排队的流浪汉们道谢了
+	CALL PRINT_ADD_EXP(对象, "料理经验值",RAND:100 + 50)
+ELSE
+	PRINTFORMW 最终也只是帮了点小忙
+	PRINTFORML 被排队的流浪汉们道谢了
+	CALL PRINT_ADD_EXP(对象, "料理经验值",RAND:50 + 10)
+ENDIF    
+
+RETURN 1

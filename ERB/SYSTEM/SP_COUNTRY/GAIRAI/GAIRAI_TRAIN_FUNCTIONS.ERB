@@ -1,0 +1,67 @@
+﻿;-------------------------------------------------
+;调教关数存在判定
+;-------------------------------------------------
+@GAIRAI_DOES_TRAIN()
+
+;-------------------------------------------------
+;调教陷落时メッセージ
+;-------------------------------------------------
+@GAIRAI_FALLEN_MSG(对象)
+#DIM 对象
+IF !GETBIT(TALENT:对象:特殊势力陷落系, 特殊势力_外来人)
+	PRINTFORMW 由于外来人的反复研究，%ANAME(对象)%的自我崩溃了
+	;TranslatedMark 外来人たちの度重なる研究により、%ANAME(对象)%の自我は崩坏した
+	PRINTFORMW 现在%PRONOUN(对象)%只不过是他们的实验动物……
+	;TranslatedMark 今は%PRONOUN(对象)%は、彼らのための实验动物でしかない……
+	IF TALENT:对象:烙印
+		PRINTFORML 从表示%ANAME(对象)%是%ANAME(MASTER)%专用的烙印上
+		;TranslatedMark %ANAME(对象)%が%ANAME(MASTER)%专用であることを示す烙印の上から、
+		PRINTFORMW 烙上了表示是研究用实验动物的烙印
+		;TranslatedMark 研究用の实验动物であることを示す烙印が烧き入れられた
+		TALENT:对象:烙印 = 0
+	ELSE
+		PRINTFORMW 在%ANAME(对象)%的身体上烙上了表示是研究用实验动物的烙印
+		;TranslatedMark %ANAME(对象)%の体に、研究用の实验动物であることを示す烙印が烧き入れられた
+	ENDIF
+	IF TALENT:(对象):自尊心高
+		PRINTL
+		PRINTFORMW 用空虚的表情跟随着外来人的%ANAME(对象)%，已经没有以前的影子了
+		;TranslatedMark 虚ろな表情で外来人たちに付き从う%ANAME(对象)%に、もはやかつての面影は残っていない
+		PRINTFORMW 在这些不被作为人类对待的日子里，%ANAME(对象)%的自尊被粉碎得无影无踪……
+		;TranslatedMark 人间としてすら扱われない日々の中で、%ANAME(对象)%のプライドは迹形も无く砕かれてしまった……
+		CALL TALENT_LOSE_PRIDE(对象, 1, 1)
+	ENDIF
+ELSE
+	PRINTFORMW 最初还是抵抗的%ANAME(对象)%，到了现在已经屈服于外来人的那个身体，对被给予的快乐变得很敏感
+	;TranslatedMark 最初こそ抵抗していた%ANAME(对象)%だったが、既に外来人に屈したその体は与えられる快乐に敏感に反应してしまう
+	PRINTFORMW 每次被触摸、被侵犯的时候，%ANAME(对象)%都会想起自己只是实验动物而已
+	;TranslatedMark 触れられるたび、犯されるたび、己が实验动物に过ぎないことを、%ANAME(对象)%は思い出していく
+	PRINTFORMW 对于持续不断的凌辱，%ANAME(对象)%渐渐接受了快感，用幸福的表情开始了自己的侍奉…
+	;TranslatedMark 绝え间なく续けられる陵辱に、ほどなくして%ANAME(对象)%は快感を受け入れ、幸せそうな表情で自ら奉仕を始めた…
+ENDIF
+
+;-------------------------------------------------
+;调教陷落时にピアシングしたりする场合の处理
+;-------------------------------------------------
+@GAIRAI_FALLEN_LEAVE_MARK(对象)
+#DIM 对象
+SELECTCASE RAND:10
+	CASE IS < 3
+		CALL SET_PIERCE_RANDOM(对象, 0)
+		SIF RESULT != -1
+			CALL COLOR_PRINTW(@"%ANAME(对象)%的%GET_PIERCE_NAME(RESULT)%装上作为实验动物的证明的环……", カラー_ピンク)
+	CASE IS < 7
+		CALL SET_TATTOO_RANDOM(对象, "实验动物", 0)
+		SIF RESULT != -1
+			CALL COLOR_PRINTW(@"%ANAME(对象)%的%GET_TATTOO_NAME(RESULT)%、被刻上了「%TATTOO:对象:RESULT%」的纹身……", カラー_ピンク)
+	CASEELSE
+		IF GET_INMOU(对象) >= 阴毛_标准
+		CALL COLOR_PRINTW(@"作为服从的证明、%ANAME(对象)%的阴毛被修整成了心型……", カラー_ピンク)
+		TALENT:对象:阴毛目标值 = 阴毛_ハート型
+		TALENT:对象:阴毛现在值 = 阴毛_ハート型
+	ELSE
+		CALL COLOR_PRINTW(@"作为服从的证明、%ANAME(对象)%的阴毛被永久脱毛了……", カラー_ピンク)
+		TALENT:对象:阴毛目标值 = 阴毛_パイパン
+		TALENT:对象:阴毛现在值 = 阴毛_パイパン
+	ENDIF
+ENDSELECT

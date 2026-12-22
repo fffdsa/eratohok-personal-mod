@@ -1,0 +1,91 @@
+﻿;-----------------------------------
+;基本值计算に先んじて处理するもの
+;-----------------------------------
+@SKILL_171_PERSONAL_0_EXIST
+RETURN 1
+
+@SKILL_171_PERSONAL_0_NAME
+RESULTS = 被诅咒之血的追忆
+;TranslatedMark 咒われた血液の追忆
+
+;レベルは1-5まで
+@SKILL_171_PERSONAL_0_LEVEL
+RETURN 4
+
+;对象选择
+@SKILL_171_PERSONAL_0_SETTARGET(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+#DIM 能力, 3
+VARSET 能力
+
+RETURN 1
+
+;发动判定
+@SKILL_171_PERSONAL_0_CAN_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+RETURN 1
+
+;效果をここに记述
+@SKILL_171_PERSONAL_0_INVOKE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+对象侧 = !发动侧
+PRINTFORML 沐浴在诅咒之血中，除了自己意外的全员武斗下降了！
+;TranslatedMark 咒われた血液を浴びた全员の武斗が低下した！
+
+FOR LOCAL, 0, BATTLE_COMMANDER_NUM:对象侧
+	SIF LOCAL == 发动番号
+		CONTINUE
+	TIMES BATTLE_武斗パワー:发动侧:LOCAL, 0.9
+	TIMES BATTLE_武斗パワー:对象侧:LOCAL, 0.9
+NEXT
+
+RETURN 1
+
+;
+@SKILL_171_PERSONAL_0_EXPLANATION
+RESULTS = 技能发动时，双方全体士官武斗能力降低10\%，序号相同的双方士官不受影响。
+;TranslatedMark 自身以外の全员の武斗を10％低下させる。
+
+@SKILL_171_PERSONAL_1_CANT_TELL
+
+
+@SKILL_171_PERSONAL_0_RATE(发动者, 发动番号, 发动侧, 发动势力, 发动部队, 对象势力, 对象部队)
+#DIM 发动者
+#DIM 发动番号
+#DIM スキル
+#DIMS ジャンル
+#DIM 发动侧
+#DIM 发动势力
+#DIM 发动部队
+#DIM 对象侧
+#DIM 对象势力
+#DIM 对象部队
+RETURN 100

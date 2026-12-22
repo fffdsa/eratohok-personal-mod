@@ -1,0 +1,51 @@
+﻿;-------------------
+;存在判定
+;なにもさせないこと
+;-------------------
+@TERRITORY_EVENT_CHALLENGED_BY_ONI_EXISTS()
+#DIM 对象
+RETURN 1
+
+;-------------------
+;发生判定
+;-------------------
+@TERRITORY_EVENT_CHALLENGED_BY_ONI_DECISION(对象)
+#DIM 对象
+RETURN ABL:对象:武斗 > ランク阈值:ランク_ＳＬＧ:ランク_B && IS_COUNTRY(CFLAG:对象:所属)
+
+;-------------------
+;本体
+;-------------------
+@TERRITORY_EVENT_CHALLENGED_BY_ONI(对象)
+#DIM 对象
+
+PRINTFORML 在郊外散步的时候、有个鬼挡在了面前
+PRINTFORML 好像是听见了%ANAME(对象)%的传闻找过来的、想要比试比试
+PRINTL
+CALL PRINT_ABILITY(对象, GETNUM(ABL, "武斗"))
+CALL ASK_YN("接受挑战", "拒绝")
+
+IF RESULT == 1
+	PRINTFORML 被拒绝后鬼一边骂着胆小鬼一边离开了
+	PRINTFORMW %ANAME(对象)%因为那失礼的家伙带着愤怒返回了宫殿
+	RETURN 1
+ENDIF
+
+PRINTFORMW 接受挑战后鬼开心的笑着立刻就发动了攻击
+PRINTFORML ・
+PRINTFORML ・
+PRINTFORMW ・
+
+IF ABL:对象:武斗 > RAND:200
+	PRINTFORML 出色的击败了鬼！
+	PRINTFORML 鬼认同了%ANAME(对象)%的力量、说道要带着手下一起加入%ANAME(对象)%
+	PRINTFORMW 非常欢迎伙伴的增加、毫不犹豫的接受了
+	COUNTRY_SOLDIER:(CFLAG:对象:所属) += 5000
+	CALL ICPRINT("兵数增加了<5000>", "L", カラー_注意)
+ELSE
+	PRINTFORML 鬼比想象中的还要强、打输了
+	PRINTFORMW 鬼看着躺在地上的%ANAME(对象)%摇了摇头之后离开了
+	CALL ADD_COOLTIME(对象:0, 3)
+ENDIF
+
+RETURN 1
