@@ -1,2 +1,5 @@
-#### 请不要以任何形式分享此仓库的地址
-#### 异常的访问量将导致仓库关闭
+# eratohok 个人魔改版
+
+Priscilla 的个人魔改版，一般发在贴吧。
+
+- 上游仓库（tk 魔改版）：https://gitgud.io/era-games-zh/touhou/eratohoK_geshe
