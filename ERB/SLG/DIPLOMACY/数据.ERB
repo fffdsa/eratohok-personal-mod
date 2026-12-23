@@ -234,6 +234,12 @@ SIF IS_COUNTRY(宗主)
 	CALL DIPLO_SYNC_VASSAL_COUNTRY(宗主)
 CALL CAMP_SYNC_VASSALS
 CALL 附庸外交_解除(附庸)
+;解除附庸时清掉原附庸国角色身上的傀儡标记（外交要求必过判定依赖此标记）
+FOR LOCAL:0, 0, CHARANUM
+	IF CFLAG:(LOCAL:0):所属 == 附庸 && 奴隶士官フラグ:(LOCAL:0):0 == 1
+		奴隶士官フラグ:(LOCAL:0):0 = 0
+	ENDIF
+NEXT
 RETURN 1
 
 ;-------------------------------------------------

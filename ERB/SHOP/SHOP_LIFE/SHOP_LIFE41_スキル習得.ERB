@@ -153,6 +153,7 @@ GOTO SHOW_LOOP
 #DIM 编集モード
 #DIM 半价消费
 #DIM 实际消费
+レベル = SHOP_SKILL_LEVEL_LIST:ジャンル:番号
 半价消费 = 1
 SIF ジャンル==スキル_ジャンル_MIRACLE && 对象 == MASTER
 	;如果启用信仰插件,检测是否持有技能[精打细算]29
@@ -161,8 +162,6 @@ SIF ジャンル==スキル_ジャンル_MIRACLE && 对象 == MASTER
 实际消费 = (SKILL_LEARN_PRICE:レベル)/半价消费
 SIF ジャンル==スキル_ジャンル_MIRACLE && 对象 == MASTER && 半价消费 > 1
 	实际消费 = 0
-
-レベル = SHOP_SKILL_LEVEL_LIST:ジャンル:番号
 
 ;资金不足ならだめ
 IF 实际消费 > MONEY && !编集モード
@@ -292,10 +291,6 @@ PRINTL
 SIF ジャンル==スキル_ジャンル_MIRACLE && 对象 == MASTER
 	;如果启用信仰插件,检测是否持有技能[精打细算]29
 	半价消费 = FIND_GENERAL_SKILLF(MASTER,29) + 1
-;持有精打细算则神术习得完全免费（与购买处同一判据）
-实际消费 = (SKILL_LEARN_PRICE:レベル)/半价消费
-SIF ジャンル==スキル_ジャンル_MIRACLE && 对象 == MASTER && 半价消费 > 1
-	实际消费 = 0
 
 最大ページ = MAX(SHOP_SKILL_NUM:ジャンル - 1, 0) / 项目数 + 1
 
@@ -339,6 +334,10 @@ FOR スキル, (SHOP_SKILL_PAGE:ジャンル - 1) * 项目数, MIN(SHOP_SKILL_PA
 
 	CALLFORM SKILL_{SHOP_SKILL_NO_LIST:ジャンル:スキル}_%SKILL_GENRE_ENG:ジャンル%_{SHOP_SKILL_ID_LIST:ジャンル:スキル}_LEVEL
 	レベル = RESULT
+	;每行按该技能自身等级算价
+	实际消费 = (SKILL_LEARN_PRICE:レベル)/半价消费
+	SIF ジャンル==スキル_ジャンル_MIRACLE && 对象 == MASTER && 半价消费 > 1
+		实际消费 = 0
 
 	CALL COLOR_LINE
 	;习得ボタンは一番左

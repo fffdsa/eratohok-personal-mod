@@ -17,6 +17,9 @@ RETURN 3
 #DIM 对象
 #DIM 优先度
 #DIM 技能ID = 12
+;朽利之约仅限主角势力，AI不自学
+SIF CFLAG:对象:所属 != CFLAG:MASTER:所属
+	RETURN 0
 优先度 = 0
 ;信仰等级要求
 CALLFORM SKILL_0_MIRACLE_{技能ID}_LEVEL
@@ -134,6 +137,9 @@ RETURN 0
 
 发动势力 = CFLAG:发动者:1
 SIF 发动势力 == 0
+	RETURN 1
+;仅玩家势力触发，AI势力的战斗胜利回调不进入玩家交互事件
+SIF 发动势力 != CFLAG:MASTER:1
 	RETURN 1
 
 ;【移除】原战斗双方场上将领判断，占领城市无战斗战场
