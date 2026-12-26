@@ -9,6 +9,8 @@ CALL 决议_注册_调试(决议_个人, "PER_TEST_FEAST")
 CALL 决议_注册_调试(决议_个人, "PER_TEST_TUTOR")
 CALL 决议_注册_调试(决议_个人, "PER_TEST_FAVOR")
 CALL 决议_注册_调试(决议_个人, "PER_TEST_REST")
+;放浪白名单验证用：调试专属，只在调试决议栏（DEBUG 13）可见
+CALL 决议_注册_调试(决议_个人, "PER_ZZ_WANDERING_TEST")
 RETURN
 
 ;=================================================
@@ -107,3 +109,29 @@ RETURN
 	条目_一次性_值:0 = 200
 	条目_结算播报 '= "休养结束，知略经验 +20"
 	RETURN
+
+;=================================================
+;11. 测试·放浪专用决议（验证放浪白名单机制）
+;    需同时满足：CONDITION 成立 + 声明了 _ALLOW_WHEN_WANDERING 且 RETURN 1
+;    非放浪 CONDITION 恒 0，不会污染正常局
+;=================================================
+@条目_定义_PER_ZZ_WANDERING_TEST
+	条目_名 '= "测试·放浪专用决议"
+	条目_类型 '= "测试"
+	条目_条件文本 '= "仅放浪时成立；并声明了放浪白名单判定"
+	条目_效果文本 '= "立刻：无效果（仅用于验证放浪白名单）"
+	条目_条件函数名 '= "DECISION_PER_ZZ_WANDERING_TEST_CONDITION"
+	RETURN
+
+@DECISION_PER_ZZ_WANDERING_TEST_CONDITION(所有者, 槽位)
+#DIM 所有者
+#DIM 槽位
+SIF !IS_COUNTRY(CFLAG:MASTER:所属)
+	RETURN 1
+RETURN 0
+
+;放浪白名单判定：有定义且 RETURN 1 才在放浪时显示
+@DECISION_PER_ZZ_WANDERING_TEST_ALLOW_WHEN_WANDERING(所有者, 槽位)
+#DIM 所有者
+#DIM 槽位
+RETURN 1
