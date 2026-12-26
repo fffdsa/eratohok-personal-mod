@@ -17,6 +17,10 @@
 #FUNCTION
 #DIM 甲阵营
 #DIM 乙阵营
+	;0 号（无所属/放浪/死亡/未登场）不是势力，不参与关系计算
+	IF !IS_COUNTRY(ARG:0) || !IS_COUNTRY(ARG:1)
+		RETURNF 0
+	ENDIF
 	IF ARG:0 == ARG:1
 		RETURNF 5
 	ENDIF
