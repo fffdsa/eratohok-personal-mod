@@ -41,11 +41,7 @@ IF ACHIEVEMENT_MISSION:1 >= 2
 ENDIF
 ;旧任务页已废弃：补做旧出现判定（维持旧状态 0/1，供玩法达成触发 1→2）
 CALL MISSION_OLD_SYNC_APPEARANCE(1)
-;未解锁隐藏（前提满足才出现）
-IF ACHIEVEMENT_MISSION:1 == 0
-	MISSION_STATE:(ミッション_泛用):(槽位) = 0
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -77,11 +73,7 @@ IF ACHIEVEMENT_MISSION:2 >= 2
 ENDIF
 ;旧任务页已废弃：补做旧出现判定（维持旧状态 0/1，供玩法达成触发 1→2）
 CALL MISSION_OLD_SYNC_APPEARANCE(2)
-;未解锁隐藏（前提满足才出现）
-IF ACHIEVEMENT_MISSION:2 == 0
-	MISSION_STATE:(ミッション_泛用):(槽位) = 0
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -114,11 +106,7 @@ IF ACHIEVEMENT_MISSION:3 >= 2
 ENDIF
 ;旧任务页已废弃：补做旧出现判定（维持旧状态 0/1，供玩法达成触发 1→2）
 CALL MISSION_OLD_SYNC_APPEARANCE(3)
-;未解锁隐藏（前提满足才出现）
-IF ACHIEVEMENT_MISSION:3 == 0
-	MISSION_STATE:(ミッション_泛用):(槽位) = 0
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -149,15 +137,8 @@ IF ACHIEVEMENT_MISSION:4 >= 2
 	MISSION_STATE:(ミッション_泛用):(槽位) = ACHIEVEMENT_MISSION:4 == 2 ? 3 # 4
 	RETURN 1
 ENDIF
-;前置隐藏：前提满足才出现
-IF ACHIEVEMENT_MISSION:4 == 0
-	IF (ACHIEVEMENT_MISSION:1 == 3 || ACHIEVEMENT_MISSION:2 == 3 || ACHIEVEMENT_MISSION:3 == 3)
-		ACHIEVEMENT_MISSION:4 = 1
-		MISSION_STATE:(ミッション_泛用):(槽位) = 1
-		RETURN 1
-	ENDIF
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
+CALL MISSION_OLD_SYNC_APPEARANCE(4)
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -187,15 +168,8 @@ IF ACHIEVEMENT_MISSION:5 >= 2
 	MISSION_STATE:(ミッション_泛用):(槽位) = ACHIEVEMENT_MISSION:5 == 2 ? 3 # 4
 	RETURN 1
 ENDIF
-;前置隐藏：前提满足才出现
-IF ACHIEVEMENT_MISSION:5 == 0
-	IF (ACHIEVEMENT_MISSION:1 == 3 || ACHIEVEMENT_MISSION:2 == 3 || ACHIEVEMENT_MISSION:3 == 3)
-		ACHIEVEMENT_MISSION:5 = 1
-		MISSION_STATE:(ミッション_泛用):(槽位) = 1
-		RETURN 1
-	ENDIF
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
+CALL MISSION_OLD_SYNC_APPEARANCE(5)
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -226,15 +200,8 @@ IF ACHIEVEMENT_MISSION:6 >= 2
 	MISSION_STATE:(ミッション_泛用):(槽位) = ACHIEVEMENT_MISSION:6 == 2 ? 3 # 4
 	RETURN 1
 ENDIF
-;前置隐藏：前提满足才出现
-IF ACHIEVEMENT_MISSION:6 == 0
-	IF (COUNTRY_Protectorate:(CFLAG:MASTER:所属) >= 3)
-		ACHIEVEMENT_MISSION:6 = 1
-		MISSION_STATE:(ミッション_泛用):(槽位) = 1
-		RETURN 1
-	ENDIF
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
+CALL MISSION_OLD_SYNC_APPEARANCE(6)
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -264,15 +231,8 @@ IF ACHIEVEMENT_MISSION:7 >= 2
 	MISSION_STATE:(ミッション_泛用):(槽位) = ACHIEVEMENT_MISSION:7 == 2 ? 3 # 4
 	RETURN 1
 ENDIF
-;前置隐藏：前提满足才出现
-IF ACHIEVEMENT_MISSION:7 == 0
-	IF (COUNTRY_Protectorate:(CFLAG:MASTER:所属) >= 3)
-		ACHIEVEMENT_MISSION:7 = 1
-		MISSION_STATE:(ミッション_泛用):(槽位) = 1
-		RETURN 1
-	ENDIF
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
+CALL MISSION_OLD_SYNC_APPEARANCE(7)
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -305,11 +265,7 @@ IF ACHIEVEMENT_MISSION:8 >= 2
 ENDIF
 ;旧任务页已废弃：补做旧出现判定（维持旧状态 0/1，供玩法达成触发 1→2）
 CALL MISSION_OLD_SYNC_APPEARANCE(8)
-;未解锁隐藏（前提满足才出现）
-IF ACHIEVEMENT_MISSION:8 == 0
-	MISSION_STATE:(ミッション_泛用):(槽位) = 0
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -341,11 +297,7 @@ IF ACHIEVEMENT_MISSION:9 >= 2
 ENDIF
 ;旧任务页已废弃：补做旧出现判定（维持旧状态 0/1，供玩法达成触发 1→2）
 CALL MISSION_OLD_SYNC_APPEARANCE(9)
-;未解锁隐藏（前提满足才出现）
-IF ACHIEVEMENT_MISSION:9 == 0
-	MISSION_STATE:(ミッション_泛用):(槽位) = 0
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -377,11 +329,7 @@ IF ACHIEVEMENT_MISSION:10 >= 2
 ENDIF
 ;旧任务页已废弃：补做旧出现判定（维持旧状态 0/1，供玩法达成触发 1→2）
 CALL MISSION_OLD_SYNC_APPEARANCE(10)
-;未解锁隐藏（前提满足才出现）
-IF ACHIEVEMENT_MISSION:10 == 0
-	MISSION_STATE:(ミッション_泛用):(槽位) = 0
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -413,11 +361,7 @@ IF ACHIEVEMENT_MISSION:11 >= 2
 ENDIF
 ;旧任务页已废弃：补做旧出现判定（维持旧状态 0/1，供玩法达成触发 1→2）
 CALL MISSION_OLD_SYNC_APPEARANCE(11)
-;未解锁隐藏（前提满足才出现）
-IF ACHIEVEMENT_MISSION:11 == 0
-	MISSION_STATE:(ミッション_泛用):(槽位) = 0
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -449,11 +393,7 @@ IF ACHIEVEMENT_MISSION:12 >= 2
 ENDIF
 ;旧任务页已废弃：补做旧出现判定（维持旧状态 0/1，供玩法达成触发 1→2）
 CALL MISSION_OLD_SYNC_APPEARANCE(12)
-;未解锁隐藏（前提满足才出现）
-IF ACHIEVEMENT_MISSION:12 == 0
-	MISSION_STATE:(ミッション_泛用):(槽位) = 0
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -485,11 +425,7 @@ IF ACHIEVEMENT_MISSION:13 >= 2
 ENDIF
 ;旧任务页已废弃：补做旧出现判定（维持旧状态 0/1，供玩法达成触发 1→2）
 CALL MISSION_OLD_SYNC_APPEARANCE(13)
-;未解锁隐藏（前提满足才出现）
-IF ACHIEVEMENT_MISSION:13 == 0
-	MISSION_STATE:(ミッション_泛用):(槽位) = 0
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -521,11 +457,7 @@ IF ACHIEVEMENT_MISSION:14 >= 2
 ENDIF
 ;旧任务页已废弃：补做旧出现判定（维持旧状态 0/1，供玩法达成触发 1→2）
 CALL MISSION_OLD_SYNC_APPEARANCE(14)
-;未解锁隐藏（前提满足才出现）
-IF ACHIEVEMENT_MISSION:14 == 0
-	MISSION_STATE:(ミッション_泛用):(槽位) = 0
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -557,11 +489,7 @@ IF ACHIEVEMENT_MISSION:15 >= 2
 ENDIF
 ;旧任务页已废弃：补做旧出现判定（维持旧状态 0/1，供玩法达成触发 1→2）
 CALL MISSION_OLD_SYNC_APPEARANCE(15)
-;未解锁隐藏（前提满足才出现）
-IF ACHIEVEMENT_MISSION:15 == 0
-	MISSION_STATE:(ミッション_泛用):(槽位) = 0
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -593,11 +521,7 @@ IF ACHIEVEMENT_MISSION:16 >= 2
 ENDIF
 ;旧任务页已废弃：补做旧出现判定（维持旧状态 0/1，供玩法达成触发 1→2）
 CALL MISSION_OLD_SYNC_APPEARANCE(16)
-;未解锁隐藏（前提满足才出现）
-IF ACHIEVEMENT_MISSION:16 == 0
-	MISSION_STATE:(ミッション_泛用):(槽位) = 0
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -629,11 +553,7 @@ IF ACHIEVEMENT_MISSION:17 >= 2
 ENDIF
 ;旧任务页已废弃：补做旧出现判定（维持旧状态 0/1，供玩法达成触发 1→2）
 CALL MISSION_OLD_SYNC_APPEARANCE(17)
-;未解锁隐藏（前提满足才出现）
-IF ACHIEVEMENT_MISSION:17 == 0
-	MISSION_STATE:(ミッション_泛用):(槽位) = 0
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -667,11 +587,7 @@ IF ACHIEVEMENT_MISSION:18 >= 2
 ENDIF
 ;旧任务页已废弃：补做旧出现判定（维持旧状态 0/1，供玩法达成触发 1→2）
 CALL MISSION_OLD_SYNC_APPEARANCE(18)
-;未解锁隐藏（前提满足才出现）
-IF ACHIEVEMENT_MISSION:18 == 0
-	MISSION_STATE:(ミッション_泛用):(槽位) = 0
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -705,11 +621,7 @@ IF ACHIEVEMENT_MISSION:19 >= 2
 ENDIF
 ;旧任务页已废弃：补做旧出现判定（维持旧状态 0/1，供玩法达成触发 1→2）
 CALL MISSION_OLD_SYNC_APPEARANCE(19)
-;未解锁隐藏（前提满足才出现）
-IF ACHIEVEMENT_MISSION:19 == 0
-	MISSION_STATE:(ミッション_泛用):(槽位) = 0
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
@@ -745,11 +657,7 @@ IF ACHIEVEMENT_MISSION:20 >= 2
 ENDIF
 ;旧任务页已废弃：补做旧出现判定（维持旧状态 0/1，供玩法达成触发 1→2）
 CALL MISSION_OLD_SYNC_APPEARANCE(20)
-;未解锁隐藏（前提满足才出现）
-IF ACHIEVEMENT_MISSION:20 == 0
-	MISSION_STATE:(ミッション_泛用):(槽位) = 0
-	RETURN 0
-ENDIF
+;常驻显示（可点击查看条件与报酬）
 MISSION_STATE:(ミッション_泛用):(槽位) = 1
 RETURN 1
 
