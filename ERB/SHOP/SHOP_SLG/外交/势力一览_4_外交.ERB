@@ -39,20 +39,32 @@ RETURN
 
 我方 = 势力一览_我方()
 君主 = GET_COUNTRY_BOSS(势力)
-CALL GET_ATTITUDE_BASE(我方, 势力)
-态 = %态度基底名(态度_基底)%
-色 = 势力界面_态度色(态度_基底)
+IF 我方 > 0
+	CALL GET_ATTITUDE_BASE(我方, 势力)
+	态 = %态度基底名(态度_基底)%
+	色 = 势力界面_态度色(态度_基底)
+ELSE
+	态 = "--"
+	色 = 0
+ENDIF
 
 CALL 势力一览_行起
 CALL 势力一览_格(TOSTR(序号), 3)
 CALL 势力一览_详钮(势力, 5)
 CALL 势力一览_国钮(势力, 13, 15)
 CALL 势力一览_人钮(SNAME(君主), 14, 200 + 势力, TALENT:(君主):发色)
-CALL 势力一览_好感(GET_FAVOR_DISPLAY(我方, 势力), 40)
-CALL 势力一览_到格(TOSTR(势力信息_敌对(我方, 势力)), 47)
-CALL 势力一览_到格色(态, 54, 色)
-码 = GET_RELATION(我方, 势力)
-CALL 势力一览_到格色(势力详细_外交关系名(我方, 势力), 62, 势力界面_关系色(码))
+IF 我方 > 0
+	CALL 势力一览_好感(GET_FAVOR_DISPLAY(我方, 势力), 40)
+	CALL 势力一览_到格(TOSTR(势力信息_敌对(我方, 势力)), 47)
+	CALL 势力一览_到格色(态, 54, 色)
+	码 = GET_RELATION(我方, 势力)
+	CALL 势力一览_到格色(势力详细_外交关系名(我方, 势力), 62, 势力界面_关系色(码))
+ELSE
+	CALL 势力一览_到格("--", 40)
+	CALL 势力一览_到格("--", 47)
+	CALL 势力一览_到格("--", 54)
+	CALL 势力一览_到格("--", 62)
+ENDIF
 ;阵营：盟主国名做成链接
 槽 = 势力信息_阵营(势力)
 IF 槽 > 0 && CAMP_LEADER:(槽) > 0
@@ -67,14 +79,20 @@ IF 槽 > 0 && CAMP_LEADER:(槽) > 0
 ELSE
 	CALL 势力一览_到格("--", 76)
 ENDIF
-军比 = TMP_SUM_SOLDIER:(势力) * 100 / MAX(TMP_SUM_SOLDIER:(我方), 1)
-档 = 势力详细_七档号(军比)
-CALL 势力一览_到格色(势力详细_七档名(档), 90, 势力界面_比色(档))
-经比 = TMP_SUM_ECONOMY:(势力) * 100 / MAX(TMP_SUM_ECONOMY:(我方), 1)
-档 = 势力详细_七档号(经比)
-CALL 势力一览_到格色(势力详细_七档名(档), 100, 势力界面_比色(档))
-政比 = TMP_SUM_POLITICS_POWER:(势力) * 100 / MAX(TMP_SUM_POLITICS_POWER:(我方), 1)
-档 = 势力详细_七档号(政比)
-CALL 势力一览_到格色(势力详细_七档名(档), 110, 势力界面_比色(档))
+IF 我方 > 0
+	军比 = TMP_SUM_SOLDIER:(势力) * 100 / MAX(TMP_SUM_SOLDIER:(我方), 1)
+	档 = 势力详细_七档号(军比)
+	CALL 势力一览_到格色(势力详细_七档名(档), 90, 势力界面_比色(档))
+	经比 = TMP_SUM_ECONOMY:(势力) * 100 / MAX(TMP_SUM_ECONOMY:(我方), 1)
+	档 = 势力详细_七档号(经比)
+	CALL 势力一览_到格色(势力详细_七档名(档), 100, 势力界面_比色(档))
+	政比 = TMP_SUM_POLITICS_POWER:(势力) * 100 / MAX(TMP_SUM_POLITICS_POWER:(我方), 1)
+	档 = 势力详细_七档号(政比)
+	CALL 势力一览_到格色(势力详细_七档名(档), 110, 势力界面_比色(档))
+ELSE
+	CALL 势力一览_到格("--", 90)
+	CALL 势力一览_到格("--", 100)
+	CALL 势力一览_到格("--", 110)
+ENDIF
 PRINTL
 RETURN
