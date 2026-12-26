@@ -433,7 +433,7 @@ IF 友好度 < 100 && 敌对度 >= 800 && (CONFIG:304 == 0 || (CONFIG:304 == 2 &
 		;TranslatedMark @"%ANAME(对象)%が处刑されたという报告が入っています", カラー_注意
 	ENDIF
 	CALL EXECUTION(对象)
-	CFLAG:对象:特殊状态 = 特殊状态_死亡
+	CALL CHANGE_COUNTRY(对象, 0, 1, 1)
 	RETURN 3
 ;好感度が特に高く敌对值が低い场合は解放
 ELSEIF 友好度 >= 800 && 敌对度 < 100
