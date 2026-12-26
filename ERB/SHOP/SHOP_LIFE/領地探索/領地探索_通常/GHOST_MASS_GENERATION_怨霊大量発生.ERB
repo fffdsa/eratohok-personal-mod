@@ -22,6 +22,8 @@ RETURN 1
 
 CALL DAILY_EVENT_RAND_CITYSELECT(!IS_COUNTRY(CFLAG:对象:所属))
 对象都市 = RESULT
+SIF 对象都市 < 0
+	RETURN 0
 PRINTFORML %CITY_NAME:对象都市%出现了大量怨灵
 PRINTFORML 虽然没有危害但是让居民十分不安、一部分变成了暴徒
 PRINTFORMW 虽然很快就镇压了、但是混乱还是对街道造成了损失
