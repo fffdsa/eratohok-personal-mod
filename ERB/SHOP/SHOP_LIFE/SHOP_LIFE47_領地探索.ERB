@@ -70,7 +70,8 @@ ENDIF
 ;-------------------------------------------------
 @SHOP_LIFE_USERSHOP47(对象)
 #DIM 对象
-#DIM 总イベント数
+#DIM 候补数
+#DIM 选定番号
 #DIM 番号
 #DIM 配列
 
@@ -80,23 +81,50 @@ PRINTFORMW %ANAME(对象)%去探索领地了……
 CFLAG:对象:行动济み = 1
 
 ;发生するイベント配列と番号
+候补数 = 0
+FOR LOCAL, 0, TERRITORY_EVENT_NUM:领地探索_通常
+	SIF TERRITORY_DISABLE:领地探索_通常:LOCAL
+		CONTINUE
+	候补数 ++
+NEXT
 IF TERRITORY_EXPLORING_DANGER_EVENT
-	总イベント数 = SUMARRAY(TERRITORY_EVENT_NUM)
-ELSE
-	总イベント数 = TERRITORY_EVENT_NUM:领地探索_通常
+	FOR LOCAL, 0, TERRITORY_EVENT_NUM:领地探索_危险
+		SIF TERRITORY_DISABLE:领地探索_危险:LOCAL
+			CONTINUE
+		候补数 ++
+	NEXT
 ENDIF
 
-SIF 总イベント数 == 0
+SIF 候补数 == 0
 	GOTO NOTHING_HAPPEN
 
-番号 = RAND:总イベント数
-
-IF 番号 >= TERRITORY_EVENT_NUM:领地探索_通常
-	番号 -= TERRITORY_EVENT_NUM:领地探索_通常
-	配列 = 领地探索_危险
-ELSE
-	配列 = 领地探索_通常
+番号 = RAND:候补数
+选定番号 = -1
+FOR LOCAL, 0, TERRITORY_EVENT_NUM:领地探索_通常
+	SIF TERRITORY_DISABLE:领地探索_通常:LOCAL
+		CONTINUE
+	IF 番号 == 0
+		配列 = 领地探索_通常
+		选定番号 = LOCAL
+		BREAK
+	ENDIF
+	番号 --
+NEXT
+IF 选定番号 == -1
+	FOR LOCAL, 0, TERRITORY_EVENT_NUM:领地探索_危险
+		SIF TERRITORY_DISABLE:领地探索_危险:LOCAL
+			CONTINUE
+		IF 番号 == 0
+			配列 = 领地探索_危险
+			选定番号 = LOCAL
+			BREAK
+		ENDIF
+		番号 --
+	NEXT
 ENDIF
+SIF 选定番号 == -1
+	GOTO NOTHING_HAPPEN
+番号 = 选定番号
 
 CALLFORM TERRITORY_EVENT_%TERRITORY_EVENT_NAME_ENG:配列:番号%_DECISION(对象)
 
