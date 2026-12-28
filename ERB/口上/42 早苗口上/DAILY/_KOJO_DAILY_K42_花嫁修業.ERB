@@ -20,7 +20,11 @@ RETURN 30
 #DIM 诹访子
 
 神奈子 = NAME_TO_CHARA("神奈子")
+SIF 神奈子 < 0
+	RETURN 0
 诹访子 = NAME_TO_CHARA("诹访子")
+SIF 诹访子 < 0
+	RETURN 0
 
 SIF !ALLSAMES(CFLAG:对象:所属, CFLAG:神奈子:所属, CFLAG:诹访子:所属)
 	RETURN 0

@@ -17,6 +17,8 @@ RETURN 40
 #DIM 对象
 #DIM ミスティア
 ミスティア = NAME_TO_CHARA("ミスティア")
+SIF ミスティア < 0
+	RETURN 0
 
 ;ミスティアが自军にいないと驮目
 SIF !(CFLAG:ミスティア:所属 == CFLAG:MASTER:所属)
@@ -53,6 +55,8 @@ RETURN デイリー_ジャンル_エロ
 #DIM 对象都市
 #DIM ミスティア
 ミスティア = NAME_TO_CHARA("ミスティア")
+SIF ミスティア < 0
+	RETURN 0
 
 ;自国都市ランダム
 CALL DAILY_EVENT_RAND_CITYSELECT(0)

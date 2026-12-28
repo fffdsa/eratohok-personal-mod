@@ -14,6 +14,8 @@ RETURN KOJO_DAILY_GET_DISABLE_CONFIG(对象, "WHERE_IS_MY_SISTER")
 #DIM 对象
 #DIM 白莲
 白莲 = NAME_TO_CHARA("白莲")
+SIF 白莲 < 0
+	RETURN 0
 
 ;监视中でなければ戻る
 SIF KDVAR:对象:命莲_捜索愿 != 1

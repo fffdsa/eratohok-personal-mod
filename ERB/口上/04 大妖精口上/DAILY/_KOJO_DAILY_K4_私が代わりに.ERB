@@ -18,6 +18,8 @@ RETURN 1000
 #DIM 对象
 #DIM チルノ
 チルノ = NAME_TO_CHARA("チルノ")
+SIF チルノ < 0
+	RETURN 0
 
 SIF CFLAG:对象:所属 != CFLAG:チルノ:所属
 	RETURN 0

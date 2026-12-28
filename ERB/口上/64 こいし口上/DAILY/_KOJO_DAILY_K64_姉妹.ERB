@@ -20,6 +20,8 @@ RETURN 50
 #DIM さとり
 
 さとり = NAME_TO_CHARA("さとり")
+SIF さとり < 0
+	RETURN 0
 
 SIF !TALENT:对象:合意 || !TALENT:さとり:合意
 	RETURN 0
@@ -45,6 +47,8 @@ RETURN デイリー_ジャンル_エロ
 #DIM 对象
 #DIM さとり
 さとり = NAME_TO_CHARA("さとり")
+SIF さとり < 0
+	RETURN 0
 
 IF KDVAR:对象:こいし_姊妹 == 0
 

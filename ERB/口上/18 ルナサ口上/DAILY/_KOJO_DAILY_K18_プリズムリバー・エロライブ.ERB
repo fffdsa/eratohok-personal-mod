@@ -22,7 +22,11 @@ RETURN 40
 #DIM メルラン
 #DIM リリカ
 リリカ = NAME_TO_CHARA("リリカ")
+SIF リリカ < 0
+	RETURN 0
 メルラン = NAME_TO_CHARA("メルラン")
+SIF メルラン < 0
+	RETURN 0
 
 ;三人の所属が同一
 SIF !ALLSAMES(CFLAG:对象:所属, CFLAG:メルラン:所属, CFLAG:リリカ:所属)

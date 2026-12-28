@@ -19,6 +19,8 @@ RETURN 200
 #DIM 文
 
 文 = NAME_TO_CHARA("文")
+SIF 文 < 0
+	RETURN 0
 
 SIF !KDVAR:文:文_新闻劝诱
 	RETURN 0
@@ -47,6 +49,8 @@ RETURN デイリー_ジャンル_その他
 
 #DIM 文
 文 = NAME_TO_CHARA("文")
+SIF 文 < 0
+	RETURN 0
 
 PRINTFORMW 「喂，你%ANAME(MASTER)%？」
 PRINTFORMW 在街上巡回时，突然被少女打了招呼

@@ -19,6 +19,8 @@ RETURN 1000
 #DIM 芳香
 
 芳香 = NAME_TO_CHARA("芳香")
+SIF 芳香 < 0
+	RETURN 0
 
 SIF MASTER == 芳香
 	RETURN 0
@@ -57,6 +59,8 @@ RETURN デイリー_ジャンル_エロ
 #DIM 芳香
 
 芳香 = NAME_TO_CHARA("芳香")
+SIF 芳香 < 0
+	RETURN 0
 
 PRINTFORMW 「%ANAME(MASTER)%大人，可以打扰一下吗？」
 ;TranslatedMark 「%ANAME(MASTER)%样、少しよろしいですか？」

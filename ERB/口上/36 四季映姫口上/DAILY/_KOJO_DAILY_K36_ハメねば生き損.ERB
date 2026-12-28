@@ -23,6 +23,8 @@ RETURN 30
 #DIM 小町
 
 小町 = NAME_TO_CHARA("小町")
+SIF 小町 < 0
+	RETURN 0
 
 SIF CFLAG:小町:所属 != CFLAG:对象:所属
 	RETURN 0
@@ -54,6 +56,8 @@ RETURN デイリー_ジャンル_エロ
 #DIM 小町
 KDVAR:对象:四季映姬_ヤク = 1
 小町 = NAME_TO_CHARA("小町")
+SIF 小町 < 0
+	RETURN 0
 
 PRINTFORML 昏暗的街角巷尾，%ANAME(对象)%穿行于此间
 PRINTFORMW 因为发觉%ANAME(小町)%最近模样古怪，出于担心便偷偷跟了过来
