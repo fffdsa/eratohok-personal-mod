@@ -168,12 +168,14 @@ FOR 都市, 1, GET_CITY_NUM() + 1
 		移动先都市:(CITY_OWNER:都市 == 参加势力:0 ? 0 # 1) = 都市
 NEXT
 FOR 部队, 0, MAX_UNIT
-	SIF CITY_OWNER:(UNIT_POSITION:(参加势力:0):部队) == 参加势力:1
+	IF CITY_OWNER:(UNIT_POSITION:(参加势力:0):部队) == 参加势力:1 && 移动先都市:0 > 0
 		TMP_MYUNIT_ONCITY_READY = 0
 		UNIT_POSITION:(参加势力:0):部队 = 移动先都市:0
-	SIF CITY_OWNER:(UNIT_POSITION:(参加势力:1):部队) == 参加势力:0
+	ENDIF
+	IF CITY_OWNER:(UNIT_POSITION:(参加势力:1):部队) == 参加势力:0 && 移动先都市:1 > 0
 		TMP_MYUNIT_ONCITY_READY = 0
 		UNIT_POSITION:(参加势力:1):部队 = 移动先都市:1
+	ENDIF
 NEXT
 RESETCOLOR
 SIF GROUPMATCH(CFLAG:MASTER:所属, 参加势力:0, 参加势力:1)
