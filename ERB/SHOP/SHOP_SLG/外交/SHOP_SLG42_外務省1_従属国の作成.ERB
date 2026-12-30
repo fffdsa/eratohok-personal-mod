@@ -8,6 +8,8 @@
 #DIM 都市
 #DIM 都市所持势力
 #DIM 新植民地
+SIF !IS_COUNTRY(CFLAG:MASTER:所属)
+	RETURN 0
 
 ;从属国は植民地作成不可
 IF VASSAL_TYPE:(CFLAG:MASTER:所属) > 0
@@ -157,7 +159,7 @@ RETURN
 
 @SELECT_CHARA_LIST_SHOW_LOGIC_MAKE_colony(对象)
 #DIM 对象
-RETURN GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象 && CFLAG:对象:所属 == CFLAG:MASTER:所属 && !IS_ANIMAL(对象) && CFLAG:对象:行动不能状态 != 行动不能_子供 && 对象 != MASTER
+RETURN GET_COUNTRY_BOSS(CFLAG:对象:所属) != 对象 && CFLAG:对象:所属 == CFLAG:MASTER:所属 && IS_APPEAR(对象) && !IS_ANIMAL(对象) && CFLAG:对象:行动不能状态 != 行动不能_子供 && 对象 != MASTER
 
 @SELECT_CHARA_LIST_SELECT_LOGIC_MAKE_colony(对象)
 #DIM 对象
@@ -172,6 +174,8 @@ RETURN IS_FREE(对象) && CFLAG:对象:捕虏先 == 0
 #DIM 都市
 #DIM 都市所持势力
 #DIM 新傀儡国
+SIF !IS_COUNTRY(CFLAG:MASTER:所属)
+	RETURN 0
 VARSET 傀儡国君主予定
 
 ;从属国は傀儡国作成不可

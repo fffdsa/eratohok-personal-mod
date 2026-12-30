@@ -21,8 +21,14 @@ RETURN 25
 #DIM てゐ
 #DIM 铃仙
 永琳 = NAME_TO_CHARA("永琳")
+SIF 永琳 < 0
+	RETURN 0
 铃仙 = NAME_TO_CHARA("铃仙")
+SIF 铃仙 < 0
+	RETURN 0
 てゐ = NAME_TO_CHARA("てゐ")
+SIF てゐ < 0
+	RETURN 0
 
 SIF !ALLSAMES(CFLAG:对象:所属, CFLAG:永琳:所属, CFLAG:てゐ:所属, CFLAG:铃仙:所属) || !IS_COUNTRY(CFLAG:对象:所属)
 	RETURN 0
@@ -64,8 +70,14 @@ RETURN デイリー_ジャンル_その他
 #DIM 铃仙
 #DIM ボス
 永琳 = NAME_TO_CHARA("永琳")
+SIF 永琳 < 0
+	RETURN 0
 铃仙 = NAME_TO_CHARA("铃仙")
+SIF 铃仙 < 0
+	RETURN 0
 帝 = NAME_TO_CHARA("てゐ")
+SIF 帝 < 0
+	RETURN 0
 ボス = GET_COUNTRY_BOSS(CFLAG:MASTER:所属)
 
 CALL COLORPRINT(NAME_FORMAL(对象), カラー_注意)

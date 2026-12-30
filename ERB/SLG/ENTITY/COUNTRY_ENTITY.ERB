@@ -52,10 +52,10 @@ RETURNF -1
 #DIM 势力
 SIF !INRANGE(势力, 0, MAX_COUNTRY - 1)
 	THROW "错误势力ID":{势力}
-SIF !IS_COUNTRY(势力)
-	RETURNF ""
 SIF 势力 == 0
 	RETURNF "无所属"
+SIF !IS_COUNTRY(势力)
+	RETURNF ""
 ;名源 1 且势力名非空才用势力名；其余一律回退领袖名，保证不显示空串
 SIF 势力_名源:(势力) == 势力实体名源_势力名 && 势力_名:(势力) != ""
 	RETURNF 势力_名:(势力)

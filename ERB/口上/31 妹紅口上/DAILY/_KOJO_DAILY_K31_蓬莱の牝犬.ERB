@@ -26,6 +26,8 @@ RETURN 1000
 
 自警团 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_自警团)
 慧音 = NAME_TO_CHARA("慧音")
+SIF 慧音 < 0
+	RETURN 0
 
 SIF !IS_FEMALE(对象) || !IS_FEMALE(慧音)
 	RETURN 0

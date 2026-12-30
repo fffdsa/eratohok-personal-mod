@@ -25,6 +25,8 @@ RETURN 100
 
 自警团 = GET_COUNTRY_FROM_ID(SP_COUNTRY_ID:特殊势力_自警团)
 妹红 = NAME_TO_CHARA("妹红")
+SIF 妹红 < 0
+	RETURN 0
 
 SIF !IS_FEMALE(对象) || !IS_FEMALE(妹红)
 	RETURN 0

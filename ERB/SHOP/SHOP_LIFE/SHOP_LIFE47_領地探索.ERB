@@ -32,6 +32,10 @@ RETURN 0
 ;-------------------------------------------------
 @SHOP_LIFE_EVENTBUY_SHOW47
 CALL COLUMN_RIGHT_TITLE("探索者选择", "0", "1", "1", "0", "")
+CALL 领地探索_同步回合
+IF 领地探索_本回合实行回数 == 0
+	CALL COLOR_PRINT("  每回合免费一次", カラー_黄)
+ENDIF
 CALL COLUMN_RIGHT_PRINTL
 CALL COLUMN_RIGHT_LINE
 CALL COLUMN_RIGHT_PRINTL
@@ -53,6 +57,53 @@ RETURN
 
 
 ;-------------------------------------------------
+;「领地探索」のフィルタ行追加ボタン
+;-------------------------------------------------
+@SHOP_FILTER_BUTTONS_ADD47
+PRINTFORM %TOSTR_SPACE(2)%
+IF 领地探索_二次确认开关
+	LOCALS:0 '= "[探索确认:开]"
+ELSE
+	LOCALS:0 '= "[探索确认:关]"
+ENDIF
+CALL PRINT_TOGGLE_BUTTON(LOCALS:0, 2, 领地探索_二次确认开关)
+PRINTFORM %TOSTR_SPACE(2)%
+IF 领地探索_自动探索开关
+	LOCALS:0 '= "[自动探索:开]"
+ELSE
+	LOCALS:0 '= "[自动探索:关]"
+ENDIF
+CALL PRINT_TOGGLE_BUTTON(LOCALS:0, 3, 领地探索_自动探索开关)
+PRINTFORM %TOSTR_SPACE(2)%
+;名字区按中栏 92 列减去本行固定内容算宽度，整行恒定不折行（防闪）
+LOCAL:2 = 92
+LOCAL:2 -= 势力界面_宽("[未过滤]")
+LOCAL:2 -= 势力界面_宽("  ") * 3
+LOCAL:2 -= 势力界面_宽("[探索确认:开]")
+LOCAL:2 -= 势力界面_宽("[自动探索:开]")
+LOCAL:2 -= 势力界面_宽("[自动探索人选:")
+LOCAL:2 -= 势力界面_宽("]")
+LOCAL:2 -= 势力界面_宽("(点击下方角色名)")
+LOCALS:1 '= "未选"
+IF 领地探索_自动探索人选
+	LOCAL:0 = ID_TO_CHARA(领地探索_自动探索人选)
+	IF LOCAL:0 >= 0
+		LOCALS:1 '= ANAME(LOCAL:0)
+	ENDIF
+ENDIF
+LOCALS:0 '= "[自动探索人选:" + LOCALS:1 + TOSTR_SPACE(MAX(LOCAL:2 - 势力界面_宽(LOCALS:1), 0)) + "]"
+CALL PRINT_TOGGLE_BUTTON(LOCALS:0, 4, 领地探索_选择人选模式)
+;不选人时补等宽空格，保持行宽恒定（防闪）
+IF 领地探索_选择人选模式
+	SETCOLOR カラー_注意
+	PRINTFORM (点击下方角色名)
+	RESETCOLOR
+ELSE
+	PRINTFORM %TOSTR_SPACE(势力界面_宽("(点击下方角色名)"))%
+ENDIF
+RETURN
+
+;-------------------------------------------------
 ;「领地探索」の右カラムボタンの入力处理补佐
 ;　入力值0～9を想定している
 ;　RETURN 0:CLEARLINE LINECOUNT - LINES_SHOPする
@@ -63,6 +114,18 @@ RETURN
 IF ARG:0 == 1
 	TERRITORY_EXPLORING_DANGER_EVENT = !TERRITORY_EXPLORING_DANGER_EVENT
 	RETURN 0
+;二次确认开关
+ELSEIF ARG:0 == 2
+	领地探索_二次确认开关 = !领地探索_二次确认开关
+	RETURN 0
+;自动探索开关
+ELSEIF ARG:0 == 3
+	领地探索_自动探索开关 = !领地探索_自动探索开关
+	RETURN 0
+;自动探索人选：点按钮进入选人模式，再点取消
+ELSEIF ARG:0 == 4
+	领地探索_选择人选模式 = !领地探索_选择人选模式
+	RETURN 0
 ENDIF
 
 ;-------------------------------------------------
@@ -70,7 +133,51 @@ ENDIF
 ;-------------------------------------------------
 @SHOP_LIFE_USERSHOP47(对象)
 #DIM 对象
-#DIM 总イベント数
+
+CALL 领地探索_同步回合
+
+;自动探索人选的选择模式：点角色只设定人选，不出发探索
+IF 领地探索_选择人选模式
+	领地探索_自动探索人选 = GET_ID(对象)
+	领地探索_选择人选模式 = 0
+	RETURN 0
+ENDIF
+
+;免费次数已用完时，按二次确认开关询问是否消耗行动点继续
+IF 领地探索_本回合实行回数 > 0 && 领地探索_二次确认开关
+	PRINTFORML 本回合免费探索次数已用完，继续探索将消耗1点行动点数。
+	CALL ASK_YN("继续探索", "取消")
+	IF RESULT != 0
+		RETURN 0
+	ENDIF
+ENDIF
+
+CALL 领地探索_实行事件(对象)
+
+;每回合第一次探索免费，第二次起每次消耗1点行动点
+IF 领地探索_本回合实行回数 > 0
+	SHOP_TIME ++
+ENDIF
+领地探索_本回合实行回数 ++
+BEGIN TURNEND
+
+;-------------------------------------------------
+;回合同步：跨回合时把本回合实行回数清零
+;-------------------------------------------------
+@领地探索_同步回合
+IF 领地探索_记录回合 != DAY
+	领地探索_记录回合 = DAY
+	领地探索_本回合实行回数 = 0
+ENDIF
+RETURN
+
+;-------------------------------------------------
+;领地探索事件执行主体（不扣行动点、不推进流程）
+;-------------------------------------------------
+@领地探索_实行事件(对象)
+#DIM 对象
+#DIM 候补数
+#DIM 选定番号
 #DIM 番号
 #DIM 配列
 
@@ -80,23 +187,50 @@ PRINTFORMW %ANAME(对象)%去探索领地了……
 CFLAG:对象:行动济み = 1
 
 ;发生するイベント配列と番号
+候补数 = 0
+FOR LOCAL, 0, TERRITORY_EVENT_NUM:领地探索_通常
+	SIF TERRITORY_DISABLE:领地探索_通常:LOCAL
+		CONTINUE
+	候补数 ++
+NEXT
 IF TERRITORY_EXPLORING_DANGER_EVENT
-	总イベント数 = SUMARRAY(TERRITORY_EVENT_NUM)
-ELSE
-	总イベント数 = TERRITORY_EVENT_NUM:领地探索_通常
+	FOR LOCAL, 0, TERRITORY_EVENT_NUM:领地探索_危险
+		SIF TERRITORY_DISABLE:领地探索_危险:LOCAL
+			CONTINUE
+		候补数 ++
+	NEXT
 ENDIF
 
-SIF 总イベント数 == 0
+SIF 候补数 == 0
 	GOTO NOTHING_HAPPEN
 
-番号 = RAND:总イベント数
-
-IF 番号 >= TERRITORY_EVENT_NUM:领地探索_通常
-	番号 -= TERRITORY_EVENT_NUM:领地探索_通常
-	配列 = 领地探索_危险
-ELSE
-	配列 = 领地探索_通常
+番号 = RAND:候补数
+选定番号 = -1
+FOR LOCAL, 0, TERRITORY_EVENT_NUM:领地探索_通常
+	SIF TERRITORY_DISABLE:领地探索_通常:LOCAL
+		CONTINUE
+	IF 番号 == 0
+		配列 = 领地探索_通常
+		选定番号 = LOCAL
+		BREAK
+	ENDIF
+	番号 --
+NEXT
+IF 选定番号 == -1
+	FOR LOCAL, 0, TERRITORY_EVENT_NUM:领地探索_危险
+		SIF TERRITORY_DISABLE:领地探索_危险:LOCAL
+			CONTINUE
+		IF 番号 == 0
+			配列 = 领地探索_危险
+			选定番号 = LOCAL
+			BREAK
+		ENDIF
+		番号 --
+	NEXT
 ENDIF
+SIF 选定番号 == -1
+	GOTO NOTHING_HAPPEN
+番号 = 选定番号
 
 CALLFORM TERRITORY_EVENT_%TERRITORY_EVENT_NAME_ENG:配列:番号%_DECISION(对象)
 
@@ -115,8 +249,36 @@ WAIT
 
 CALL TRAIN_AUTO_ABLUP(对象)
 RESULT = 1
-SHOP_TIME ++
-BEGIN TURNEND
+RETURN
+
+;-------------------------------------------------
+;据点阶段结束时的自动探索
+;-------------------------------------------------
+@领地探索_据点阶段终了处理
+#DIM 对象
+CALL 领地探索_同步回合
+SIF !领地探索_自动探索开关
+	RETURN
+SIF 领地探索_本回合实行回数 > 0
+	RETURN
+IF !领地探索_自动探索人选
+	PRINTFORML 自动探索已开启，但未设定自动探索人选，无法自动探索
+	RETURN
+ENDIF
+对象 = ID_TO_CHARA(领地探索_自动探索人选)
+IF 对象 < 0
+	PRINTFORML 自动探索人选无法探索
+	RETURN
+ENDIF
+CALL SHOP_LIFE_CHECKCHARA47(对象)
+IF RESULT != 1
+	PRINTFORML 自动探索人选%ANAME(对象)%无法探索
+	RETURN
+ENDIF
+PRINTFORML 据点阶段结束时，%ANAME(对象)%自动去探索领地了……
+CALL 领地探索_实行事件(对象)
+领地探索_本回合实行回数 ++
+RETURN
 
 @SELECT_CHARA_RANDOM_LOGIC_FOR_TERRITORY_EXPLORING_BASE(对象)
 #FUNCTION

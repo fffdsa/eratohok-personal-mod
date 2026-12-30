@@ -582,8 +582,14 @@ ENDIF
 #DIM ペット乱交2フラグ
 
 こいし = NAME_TO_CHARA("こいし")
+SIF こいし < 0
+	RETURN 0
 お燐 = NAME_TO_CHARA("燐")
+SIF お燐 < 0
+	RETURN 0
 お空 = NAME_TO_CHARA("空")
+SIF お空 < 0
+	RETURN 0
 姊妹丼フラグ =  (CFLAG:こいし:好感度 + CFLAG:こいし:依存度 + CFLAG:こいし:从属度)
 ペット乱交フラグ =  ((CFLAG:お燐:好感度 + CFLAG:お燐:依存度 + CFLAG:お燐:从属度)+(CFLAG:お空:好感度 + CFLAG:お空:依存度 + CFLAG:お空:从属度)) / 2
 ペット乱交2フラグ = (TALENT:お燐:合意 && TALENT:お空:合意)

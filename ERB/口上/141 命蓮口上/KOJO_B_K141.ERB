@@ -280,6 +280,8 @@ RETURN 0
 #DIM 白莲
 #DIM 命莲
 白莲 = NAME_TO_CHARA("白莲")
+SIF 白莲 < 0
+	RETURN 0
 命莲 = NAME_TO_CHARA("命莲")
 ;[空虚]状态の场合、口が塞がっている场合は口上を表示しない
 SIF TALENT:空虚 || IS_EQUIP_CONTINUE(TARGET, "口装着")
@@ -4040,6 +4042,8 @@ RETURN 0
 #DIM 白莲
 #DIM 命莲
 白莲 = NAME_TO_CHARA("白莲")
+SIF 白莲 < 0
+	RETURN 0
 命莲 = NAME_TO_CHARA("命莲")
 ;[空虚]状态の场合、口が塞がっている场合は口上を表示しない
 IF TALENT:空虚 || IS_EQUIP_CONTINUE(TARGET, "口装着")

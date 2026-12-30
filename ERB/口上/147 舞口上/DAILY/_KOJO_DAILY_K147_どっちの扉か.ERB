@@ -18,6 +18,8 @@ RETURN 50
 #DIM 里乃
 
 里乃 = NAME_TO_CHARA("里乃")
+SIF 里乃 < 0
+	RETURN 0
 
 ;好感度が1000以上
 SIF MAX(CFLAG:对象:好感度) < 1000
@@ -59,6 +61,8 @@ RETURN デイリー_ジャンル_エロ
 #DIM 里乃
 
 里乃 = NAME_TO_CHARA("里乃")
+SIF 里乃 < 0
+	RETURN 0
 
 IF KDVAR:对象:舞_どっちの扉か == 0
 	PRINTFORMW 夜幕降临时，%ANAME(MASTER)%坐在那里，突然感觉到在背后大约几尺远的距离

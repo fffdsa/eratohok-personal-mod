@@ -19,6 +19,8 @@ RETURN 40
 #DIM アリス
 
 アリス = NAME_TO_CHARA("アリス")
+SIF アリス < 0
+	RETURN 0
 
 SIF !TALENT:对象:合意 || !TALENT:アリス:合意
 	RETURN 0
@@ -46,6 +48,8 @@ RETURN デイリー_ジャンル_エロ
 #DIM 对象
 #DIM アリス
 アリス = NAME_TO_CHARA("アリス")
+SIF アリス < 0
+	RETURN 0
 
 KDVAR:对象:神绮_违うの = 1
 

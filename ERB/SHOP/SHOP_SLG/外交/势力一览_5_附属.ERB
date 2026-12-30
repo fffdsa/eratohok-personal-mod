@@ -44,8 +44,13 @@ IF 君主 >= 0
 ELSE
 	CALL 势力一览_格(势力一览_截(GET_COUNTRY_NAME(势力), 11), 14)
 ENDIF
-CALL 势力一览_好感(GET_FAVOR_DISPLAY(我方, 势力), 40)
-CALL 势力一览_到格(TOSTR(势力信息_敌对(我方, 势力)), 47)
+IF 我方 > 0
+	CALL 势力一览_好感(GET_FAVOR_DISPLAY(我方, 势力), 40)
+	CALL 势力一览_到格(TOSTR(势力信息_敌对(我方, 势力)), 47)
+ELSE
+	CALL 势力一览_到格("--", 40)
+	CALL 势力一览_到格("--", 47)
+ENDIF
 CALL 势力一览_到格(宗主字, 54)
 CALL 势力一览_到格(势力一览_附庸型(势力), 68)
 CALL 势力一览_到格(TOSTR(势力信息_独立度(势力)) + "％", 81)

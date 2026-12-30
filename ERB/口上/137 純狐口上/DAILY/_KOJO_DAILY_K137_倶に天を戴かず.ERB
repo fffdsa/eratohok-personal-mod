@@ -21,8 +21,14 @@ RETURN 1000
 #DIM サグメ
 
 依姬 = NAME_TO_CHARA("依姬")
+SIF 依姬 < 0
+	RETURN 0
 丰姬 = NAME_TO_CHARA("丰姬")
+SIF 丰姬 < 0
+	RETURN 0
 サグメ = NAME_TO_CHARA("サグメ")
+SIF サグメ < 0
+	RETURN 0
 
 SIF !IS_COUNTRY(CFLAG:对象:所属)
     RETURN 0
@@ -57,8 +63,14 @@ RETURN デイリー_ジャンル_その他
 #DIM サグメ
 
 依姬 = NAME_TO_CHARA("依姬")
+SIF 依姬 < 0
+	RETURN 0
 丰姬 = NAME_TO_CHARA("丰姬")
+SIF 丰姬 < 0
+	RETURN 0
 サグメ = NAME_TO_CHARA("サグメ")
+SIF サグメ < 0
+	RETURN 0
 
 ;SHOW_IMAGE ai_k137_e2_1
 CALL SHOW_IMAGE("ai_k137_e2_1", 3200, "left")

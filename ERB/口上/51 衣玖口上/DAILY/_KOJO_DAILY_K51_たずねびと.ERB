@@ -18,6 +18,8 @@ RETURN 1000
 #DIM 对象
 #DIM 天子
 天子 = NAME_TO_CHARA("天子")
+SIF 天子 < 0
+	RETURN 0
 
 ;发生济みなら驮目
 SIF KDVAR:对象:衣玖_たずねびと
@@ -55,6 +57,8 @@ RETURN デイリー_ジャンル_その他
 #DIM 对象
 #DIM 天子
 天子 = NAME_TO_CHARA("天子")
+SIF 天子 < 0
+	RETURN 0
 
 PRINTFORML 在房间工作时，%ANAME(对象)%来访问了
 ;TranslatedMark 在房间工作时、%ANAME(对象)%过来拜访了

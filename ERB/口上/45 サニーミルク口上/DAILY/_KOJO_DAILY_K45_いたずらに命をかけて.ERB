@@ -20,7 +20,11 @@ RETURN 60
 #DIM ルナ
 #DIM 判定值
 ルナ = NAME_TO_CHARA("ルナチャイルド")
+SIF ルナ < 0
+	RETURN 0
 スター = NAME_TO_CHARA("スターサファイア")
+SIF スター < 0
+	RETURN 0
 
 SIF GROUPMATCH(MASTER, スター, ルナ, NAME_TO_CHARA("大妖精"), NAME_TO_CHARA("チルノ"), NAME_TO_CHARA("クラウンピース"))
 	RETURN 0
@@ -58,7 +62,11 @@ RETURN デイリー_ジャンル_その他
 #DIM ルナ
 #DIM 判定值
 ルナ = NAME_TO_CHARA("ルナチャイルド")
+SIF ルナ < 0
+	RETURN 0
 スター = NAME_TO_CHARA("スターサファイア")
+SIF スター < 0
+	RETURN 0
 
 判定值 = LIMIT(ABL:MASTER:知略 - (ABL:对象:知略 + ABL:ルナ:知略 + ABL:スター:知略), 20, 100)
 

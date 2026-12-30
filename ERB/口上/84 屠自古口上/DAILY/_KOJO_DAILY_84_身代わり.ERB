@@ -16,7 +16,11 @@ RETURN 300
 #DIM 布都
 #DIM 神子
 布都 = NAME_TO_CHARA("布都")
+SIF 布都 < 0
+	RETURN 0
 神子 = NAME_TO_CHARA("神子")
+SIF 神子 < 0
+	RETURN 0
 
 SIF KDVAR:对象:屠自古_身代わり
 	RETURN 0
@@ -57,7 +61,11 @@ RETURN デイリー_ジャンル_その他
 #DIM 身代わり
 
 布都 = NAME_TO_CHARA("布都")
+SIF 布都 < 0
+	RETURN 0
 神子 = NAME_TO_CHARA("神子")
+SIF 神子 < 0
+	RETURN 0
 
 IF CFLAG:神子:捕虏先 == CFLAG:对象:捕虏先
 	身代わり = 神子

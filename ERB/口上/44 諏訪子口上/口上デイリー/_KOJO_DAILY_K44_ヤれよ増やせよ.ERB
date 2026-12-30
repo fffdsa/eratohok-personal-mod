@@ -19,6 +19,8 @@ RETURN 50
 #DIM 早苗
 
 早苗 = NAME_TO_CHARA("早苗")
+SIF 早苗 < 0
+	RETURN 0
 
 SIF KDVAR:对象:诹访子_ヤれよ增やせよ
 	RETURN 0
@@ -52,6 +54,8 @@ RETURN デイリー_ジャンル_エロ
 CFLAG:对象:面识 = 1
 
 早苗 = NAME_TO_CHARA("早苗")
+SIF 早苗 < 0
+	RETURN 0
 
 PRINTFORMW 「啊、是%ANAME(MASTER)%、你来得正好」
 PRINTFORML 巡视据点的时候、%ANAME(对象)%向我打招呼。
