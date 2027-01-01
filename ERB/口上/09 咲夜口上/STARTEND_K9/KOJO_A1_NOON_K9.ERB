@@ -910,10 +910,10 @@ SELECTCASE 咲夜机嫌
 	CASE "恨", "怒", "愤"
 		IF PALAM:咲夜:怒主 <= PALAM:咲夜:怒外
 			PRINTFORML 「对不起……回不去了」
-			;TranslatedMark 「ごめんなさいね……归%POLITE_K9("るわね", "ります")%」
+			;TranslatedMark 「ごめんなさいね……帰%POLITE_K9("るわね", "ります")%」
 		ELSE
 			PRINTFORML 「已经！再也回不去了」
-			;TranslatedMark 「もう！　归%POLITE_K9("るわよ", "ります")%」
+			;TranslatedMark 「もう！　帰%POLITE_K9("るわよ", "ります")%」
 		ENDIF
 		WAIT
 		RESETCOLOR
@@ -949,11 +949,11 @@ IF CFLAG:咲夜:200 < 4 && TALENT:合意
 	PRINTFORML 「皮肤与黏膜好像还粘在一起……」（咲夜已经回不去了）
 	;TranslatedMark 「まだ肌がくっついているみたい……」
 	PRINTFORML 「请不要看这边……呜」
-	;TranslatedMark 「あまりこっちを见ないでく%POLITE_K9("れる？", "ださい")%」
+	;TranslatedMark 「あまりこっちを見ないでく%POLITE_K9("れる？", "ださい")%」
 	PRINTFORML 「从刚才开始，微妙地感觉不舒服。嗯，我冷静下来了」
-	;TranslatedMark 「さっきから、妙に居心地が恶くて落ち着かな%POLITE_K9("いのよ", "くて")%」
+	;TranslatedMark 「さっきから、妙に居心地が悪くて落ち着かな%POLITE_K9("いのよ", "くて")%」
 	PRINTFORML 「我，害羞的表情……」
-	;TranslatedMark 「私、耻ずかしいの%POLITE_K9("かしら", "でしょうか")%？」
+	;TranslatedMark 「私、恥ずかしいの%POLITE_K9("かしら", "でしょうか")%？」
 	WAIT
 	RESETCOLOR
 	RETURN 0
@@ -962,9 +962,9 @@ IF CFLAG:咲夜:200 < 4 && TALENT:合意
 ELSEIF CFLAG:200 < 3 && TALENT:恋人
 	CFLAG:咲夜:200 = 3
 	PRINTFORML 「%CALLNAME_K9(咲夜_对象)%真厉害%POLITE_K9("啊", "嗯")%。不想离开之类的话的意义，第一次知道」
-	;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%ってすごい%POLITE_K9("わね", "ですね")%。离れたくないなんて言叶の意味、初めて知%POLITE_K9("ったわ", "りました")%」
+	;TranslatedMark 「%CALLNAME_K9(咲夜_対象)%ってすごい%POLITE_K9("わね", "ですね")%。離れたくないなんて言葉の意味、初めて知%POLITE_K9("ったわ", "りました")%」
 	PRINTFORML 「纵使成为恋人，%CALLNAME_K9(咲夜_对象)%还是%CALLNAME_K9(咲夜_对象)%%POLITE_K9("……嗯？", "……对吧？")%」
-	;TranslatedMark 「恋人になっても、%CALLNAME_K9(咲夜_对象)%は%CALLNAME_K9(咲夜_对象)%%POLITE_K9("……よね？", "……ですよね？")%」
+	;TranslatedMark 「恋人になっても、%CALLNAME_K9(咲夜_対象)%は%CALLNAME_K9(咲夜_対象)%%POLITE_K9("……よね？", "……ですよね？")%」
 	PRINTFORML 「……尽管那样，还是想稍微由我确认一下」
 	;TranslatedMark 「……なんでも%POLITE_K9("ないわ", "ありません")%。少し确认したくなった%POLITE_K9("だけ", "んです")%」
 	PRINTFORML 「好不容易结出果实的想法%POLITE_K9("，所以……", "……你知道的吧？")%，不想破坏%POLITE_K9("……呜", "……抑制不住的思念")%」
@@ -977,7 +977,7 @@ ELSEIF CFLAG:200 < 3 && TALENT:恋人
 ELSEIF CFLAG:咲夜:200 < 2 && CFLAG:250 == 1 
 	CFLAG:咲夜:200 = 2
 	PRINTFORML 「%CALLNAME_K9(咲夜_对象)%就是这种感觉%POLITE_K9("呢", "呀")%。呵呵呵」
-	;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%って、こんな感じ%POLITE_K9("なのね", "なんですね")%。ふふっ」
+	;TranslatedMark 「%CALLNAME_K9(咲夜_対象)%って、こんな感じ%POLITE_K9("なのね", "なんですね")%。ふふっ」
 	PRINTFORML 「总觉得好痒%POLITE_K9("……嗯", "……呜")%……」
 	;TranslatedMark 「何だかくすぐったい%POLITE_K9("わ", "ですね")%……」
 	WAIT
@@ -1190,4 +1190,3 @@ ENDIF
 ;─────────────────────────────────────── 
 RESETCOLOR
 RETURN 0
-
