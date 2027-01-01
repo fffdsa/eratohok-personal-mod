@@ -205,7 +205,7 @@ IF SELECTCOM == 111
 		ENDIF
 		PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 	ENDIF
-	PRINTFORM %SPLIT_R("阿啊：呜呜：く：嘿咦：讨、讨厌：不、不要：唔咕：哇啊")%
+	PRINTFORM %SPLIT_R("啊啊：呜呜：咕：嘿咦：讨、讨厌：不、不要：唔咕：哇啊")%
 	;TranslatedMark %SPLIT_R("ああ：うぅ：く：ひぃ：いやぁ：だ、だめ：ひくっ：うぁ")%
 	PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 	IF CHECK_K9("陷落", 咲夜_对象)
@@ -213,7 +213,7 @@ IF SELECTCOM == 111
 			DATAFORM 已经不行了%BREAK_K9("末", 咲夜_对象)%」
 			;TranslatedMark も、もうだめ%BREAK_K9("末", 咲夜_对象)%」
 			DATAFORM %POLITE_K9("好害羞、啊", "呜呜", 咲夜_对象)%%BREAK_K9("末", 咲夜_对象)%」
-			;TranslatedMark %POLITE_K9("耻ずかしい、わ", "うぅ", 咲夜_对象)%%BREAK_K9("末", 咲夜_对象)%」
+			;TranslatedMark %POLITE_K9("恥ずかしい、わ", "うぅ", 咲夜_対象)%%BREAK_K9("末", 咲夜_対象)%」
 			DATAFORM ……%BREAK_K9("末", 咲夜_对象)%难道要变得奇怪了」
 			;TranslatedMark ……もう%BREAK_K9("末", 咲夜_对象)%头がおかしくなりそう」
 		ENDDATA
@@ -236,11 +236,11 @@ IF SELECTCOM == 110
 		IF CHECK_K9("陷落", 咲夜_对象)
 			PRINTDATAL
 				DATAFORM 「%POLITE_K9("这种的、变得兴奋起来了吗。……好吧", "我明白了……", 咲夜_对象)%」
-				;TranslatedMark 「%POLITE_K9("そういうの、昂奋するのかしら。……いいわ", "かしこまりました……", 咲夜_对象)%」
-				DATAFORM 「如果%POLITE_K9("%CALLNAME_K9(咲夜_对象)%这么说的话，我就试试看","如果是%CALLAME K9（咲夜对象）%がそう希望的话、无论什么我都会做的", 咲夜_对象)%」
-				;TranslatedMark 「%POLITE_K9("%CALLNAME_K9(咲夜_对象)%がそう言うなら、してみるわ", "%CALLNAME_K9(咲夜_对象)%がそう仰るのでしたら、何でも致します", 咲夜_对象)%」
+				;TranslatedMark 「%POLITE_K9("そういうの、昂奮するのかしら。……いいわ", "かしこまりました……", 咲夜_対象)%」
+				DATAFORM 「如果%POLITE_K9("如果%CALLNAME_K9(咲夜_对象)%这么说的话，我就试试看", "如果是%CALLNAME_K9(咲夜_对象)%希望的话，我什么都愿意做", 咲夜_对象)%」
+				;TranslatedMark 「%POLITE_K9("そういうの、昂奮するのかしら。……いいわ", "かしこまりました……", 咲夜_対象)%」
 				DATAFORM 「%POLITE_K9("我该为什么道歉呢？　……只要乞求就可以了吗？", "您能告诉我您扮演的角色吗……我明白了", 咲夜_对象)%」
-				;TranslatedMark 「%POLITE_K9("何を谢ればいいの？　……おねだりしたらいいのかしら？", "立场を教えてくださるのですね。かしこまりました", 咲夜_对象)%」
+				;TranslatedMark 「%POLITE_K9("そういうの、昂奮するのかしら。……いいわ", "かしこまりました……", 咲夜_対象)%」
 			ENDDATA
 		ELSE
 			PRINTDATAL
@@ -315,23 +315,23 @@ IF SELECTCOM == 100 || SELECTCOM == 211
 		IF !IS_SLAVE(咲夜) && FLAG:调教モード != 调教_慰安
 			PRINTDATAL
 				DATAFORM 「为什么%POLITE_K9("啊", "会这样呢", 咲夜_对象)%。明明和%CALLNAME_K9(咲夜_对象)%在一起，却一个人做……唔啊」
-				;TranslatedMark 「どうして%POLITE_K9("なのよ", "でしょうか", 咲夜_对象)%。%CALLNAME_K9(咲夜_对象)%と一绪なのに、独りでするなんて……もう」
+				;TranslatedMark 「どうして%POLITE_K9("なのよ", "でしょうか", 咲夜_対象)%。%CALLNAME_K9(咲夜_対象)%と一緒なのに、独りでするなんて……もう」
 				DATAFORM 「自慰的地方……为什么、%POLITE_K9("你", "您", 咲夜_对象)%会想看啊。好羞耻」
-				;TranslatedMark 「自分で触るところ……なんて、见たいもの%POLITE_K9("かしら", "でしょうか", 咲夜_对象)%。耻ずかしいわ」
+				;TranslatedMark 「自分で触るところ……なんて、見たいもの%POLITE_K9("かしら", "でしょうか", 咲夜_対象)%。恥ずかしいわ」
 			ENDDATA
 		ENDIF
 		IF CHECK_K9("陷落", 咲夜_对象)
 			PRINTFORML 「%POLITE_K9("虽然%CALLNAME_K9(咲夜_对象)%的话，没有关系", "但是如果%CALLNAME_K9(咲夜_对象)%想看的话", 咲夜_对象)%」
-			;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%になら%POLITE_K9("かまわないけれど", "见て顶きたいかもしれません", 咲夜_对象)%」
+			;TranslatedMark 「%CALLNAME_K9(咲夜_対象)%になら%POLITE_K9("かまわないけれど", "見て頂きたいかもしれません", 咲夜_対象)%」
 		ENDIF
 
 		PRINTDATA
 			DATAFORM 「啊……被%CALLNAME_K9(咲夜_对象)%看到了……唔
 			;TranslatedMark 「あっ……%CALLNAME_K9(咲夜_对象)%に见られて……は
-			DATAFORM 「一个人在做……%CALLNAME_K9(咲夜_对象)%。%POLITE_K9("", "请", 咲夜_对象)%看吧……
-			;TranslatedMark 「ひとりで、してるの……%CALLNAME_K9(咲夜_对象)%。见て……%POLITE_K9("", "ください", 咲夜_对象)%
-			DATAFORM 「%POLITE_K9("", "请", 咲夜_对象)%看……%CALLNAME_K9(咲夜_对象)%……
-			;TranslatedMark 「见て%POLITE_K9("ぇ", "ください", 咲夜_对象)%……%CALLNAME_K9(咲夜_对象)%……
+			DATAFORM 「一个人在做……%CALLNAME_K9(咲夜_对象)%。%POLITE_K9("看着吧……", "请看吧……", 咲夜_对象)%
+			;TranslatedMark 「ひとりで、してるの……%CALLNAME_K9(咲夜_対象)%。見て……%POLITE_K9("", "ください", 咲夜_対象)%
+			DATAFORM 「%POLITE_K9("看", "请看", 咲夜_对象)%……%CALLNAME_K9(咲夜_对象)%……
+			;TranslatedMark 「見て%POLITE_K9("ぇ", "ください", 咲夜_対象)%……%CALLNAME_K9(咲夜_対象)%……
 		ENDDATA
 
 		IF SELECTCOM == 211
@@ -351,11 +351,11 @@ IF SELECTCOM == 100 || SELECTCOM == 211
 		IF CHECK_K9("陷落", 咲夜_对象)
 			PRINTDATAL
 				DATAFORM 「%POLITE_K9("等……等等、别那么堂堂正正的啊。我会害羞的", "那个、您这样……真的没问题吗？", 咲夜_对象)%」
-				;TranslatedMark 「%POLITE_K9("ちょっ……そ、そんな堂々と。こっちが耻ずかしいわ", "あの、そんな……よろしいのですか？", 咲夜_对象)%」
+				;TranslatedMark 「%POLITE_K9("そういうの、昂奮するのかしら。……いいわ", "かしこまりました……", 咲夜_対象)%」
 				DATAFORM 「%POLITE_K9("虽然不知道眼睛该放哪里，但是请继续吧", "为了能在侍奉中发挥作用，我会努力记住%CALLNAME_K9(咲夜_对象)%舒服的地方的", 咲夜_对象)%」
-				;TranslatedMark 「%POLITE_K9("目のやり场に困るのだけど、そんな风にするのね", "%CALLNAME_K9(咲夜_对象)%の气持ちいいところ、ご奉仕に生かせるように勉强します", 咲夜_对象)%」
+				;TranslatedMark 「%POLITE_K9("そういうの、昂奮するのかしら。……いいわ", "かしこまりました……", 咲夜_対象)%」
 				DATAFORM 「%POLITE_K9("那个、虽然很羞耻。但是很性感哦", "……心脏扑通扑通", 咲夜_对象)%」
-				;TranslatedMark 「%POLITE_K9("その、耻ずかしいのだけど。色っぽいわ", "……ドキドキします", 咲夜_对象)%」
+				;TranslatedMark 「%POLITE_K9("そういうの、昂奮するのかしら。……いいわ", "かしこまりました……", 咲夜_対象)%」
 			ENDDATA
 		ELSE
 			PRINTDATAL
@@ -382,17 +382,17 @@ IF GROUPMATCH(SELECTCOM, 130, 131, 132, 150, 151) && IS_MPLY(咲夜) && !IS_INIT
 		DATAFORM 「哎呀……没什么。我会弄脏的」
 		;TranslatedMark 「いやぁっ……そんなっ。污しちゃう、わ、私がっ」
 		DATAFORM 「不要……%POLITE_K9("不做啦", "做不到的啦", 咲夜_对象)%。那种事，我、我会脏掉的」
-		;TranslatedMark 「やめてぇ……でき%POLITE_K9("ないわ", "ません", 咲夜_对象)%っ。そんなこと、わ、私が污すなんてっ」
+		;TranslatedMark 「やめてぇ……でき%POLITE_K9("ないわ", "ません", 咲夜_対象)%っ。そんなこと、わ、私が汚すなんてっ」
 		DATAFORM 「那样啊！嗯，啊，啊」
 		;TranslatedMark 「そんなっ！　う、あ、ぁぁ」
 		DATAFORM 「不要%POLITE_K9("啊", "啊", 咲夜_对象)%。%POLITE_K9("要脏掉了", "会变脏的", 咲夜_对象)%。啊，这样的」
-		;TranslatedMark 「驮目%POLITE_K9("よっ", "ですっ", 咲夜_对象)%。污し%POLITE_K9("ちゃうわっ", "てしまいますっ", 咲夜_对象)%。あぁこんなっ」
+		;TranslatedMark 「駄目%POLITE_K9("よっ", "ですっ", 咲夜_対象)%。汚し%POLITE_K9("ちゃうわっ", "てしまいますっ", 咲夜_対象)%。あぁこんなっ」
 		DATAFORM 「啊啊……被，弄脏了……」
-		;TranslatedMark 「あぁっ……污れて、しま%POLITE_K9("うわ", "います", 咲夜_对象)%……」
+		;TranslatedMark 「あぁっ……汚れて、しま%POLITE_K9("うわ", "います", 咲夜_対象)%……」
 		DATAFORM 「讨厌啊！那种丢脸的事，我做不出来。啊啊，阿啊……」
 		;TranslatedMark 「嫌よ！　そんな耻ずかしいこと、できないわっ。ああ、ぁぁ……っ」
 		DATAFORM 「住手……%POLITE_K9("我不能", "我做不到", 咲夜_对象)%。在人前%LOCALS:0%什么的」
-		;TranslatedMark 「やめてぇ……でき%POLITE_K9("ないわ", "ません", 咲夜_对象)%っ。そんな、人前で%LOCALS:0%なんてっ」
+		;TranslatedMark 「やめてぇ……でき%POLITE_K9("ないわ", "ません", 咲夜_対象)%っ。そんな、人前で%LOCALS:0%なんてっ」
 		DATAFORM 「嘿噫噫……不、不行……对，对不起」
 		;TranslatedMark 「ひぃぃ……こ、こんな……ご、ごめんなさい」
 		DATAFORM 「啊啊，对不……对不起」
@@ -413,11 +413,11 @@ IF FLAG:调教モード != 调教_慰安
 			IF PALAM:咲夜:怒主 <= PALAM:咲夜:怒外
 				PRINTDATAL
 					DATAFORM 「这样子微弱的挑逗……想要%POLITE_K9("啊", "变得舒服啊", 咲夜_对象)%」
-					;TranslatedMark 「少しイライラしていて……甘えたい%POLITE_K9("わ", "气持ちです", 咲夜_对象)%」
+					;TranslatedMark 「少しイライラしていて……甘えたい%POLITE_K9("わ", "気持ちです", 咲夜_対象)%」
 					DATAFORM 「不是在对%CALLNAME_K9(咲夜_对象)%发脾气……对不起」
 					;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%に怒っている译ではないの……ごめんなさい」
 					DATAFORM 「就是感觉有点讨厌……能抱我吗？」
-					;TranslatedMark 「ちょっと嫌なことがあったの……抱きしめて%POLITE_K9("くれるかしら", "くださいますか", 咲夜_对象)%？」
+					;TranslatedMark 「ちょっと嫌なことがあったの……抱きしめて%POLITE_K9("くれるかしら", "くださいますか", 咲夜_対象)%？」
 				ENDDATA
 			ELSE
 				PRINTDATAL
@@ -440,11 +440,11 @@ IF FLAG:调教モード != 调教_慰安
 			IF PALAM:咲夜:怒主 <= PALAM:咲夜:怒外
 				PRINTDATAL
 					DATAFORM 「感觉有点郁闷……%POLITE_K9("你可以让我撒娇吗", "您能让撒会儿娇吗？", 咲夜_对象)%」
-					;TranslatedMark 「少し气が塞いでいた%POLITE_K9("の", "んです", 咲夜_对象)%……甘え%POLITE_K9("させてくれるかしら？", "てしまってもよろしいでしょうか？", 咲夜_对象)%」
+					;TranslatedMark 「少し気が塞いでいた%POLITE_K9("の", "んです", 咲夜_対象)%……甘え%POLITE_K9("させてくれるかしら？", "てしまってもよろしいでしょうか？", 咲夜_対象)%」
 					DATAFORM 「脸色太阴沉了吗……%POLITE_K9("对不起啊、在这种时候", "十分抱歉，明明是这种时候", 咲夜_对象)%」
-					;TranslatedMark 「冴えない颜をしている%POLITE_K9("かしら", "でしょうか", 咲夜_对象)%……%POLITE_K9("ごめんなさいね、こんなときに", "すみません。こんなときに", 咲夜_对象)%」
+					;TranslatedMark 「冴えない顔をしている%POLITE_K9("かしら", "でしょうか", 咲夜_対象)%……%POLITE_K9("ごめんなさいね、こんなときに", "すみません。こんなときに", 咲夜_対象)%」
 					DATAFORM 「有点讨厌的感觉啊……但是只要有%CALLNAME_K9(咲夜_对象)%的话就会精神起来的？」
-					;TranslatedMark 「ちょっと嫌なことがあったの……%CALLNAME_K9(咲夜_对象)%といればすぐ元气にな%POLITE_K9("るわ", "ります", 咲夜_对象)%？」
+					;TranslatedMark 「ちょっと嫌なことがあったの……%CALLNAME_K9(咲夜_対象)%といればすぐ元気にな%POLITE_K9("るわ", "ります", 咲夜_対象)%？」
 				ENDDATA
 			ELSE
 				PRINTDATAL
@@ -467,11 +467,11 @@ IF FLAG:调教モード != 调教_慰安
 			IF PALAM:咲夜:怒主 <= PALAM:咲夜:怒外
 				PRINTDATAL
 					DATAFORM 「有点害怕……%POLITE_K9("可以撒娇吗", "可以宠坏我吗", 咲夜_对象)%」
-					;TranslatedMark 「少し怖くて……甘えたい%POLITE_K9("わ", "气持ちです", 咲夜_对象)%」
-					DATAFORM 「没事%POLITE_K9("", "的", 咲夜_对象)%……只要%CALLNAME_K9(咲夜_对象)%%POLITE_K9("在身边的话", "在身边就足够了", 咲夜_对象)%」
-					;TranslatedMark 「平气%POLITE_K9("よ", "です", 咲夜_对象)%……%CALLNAME_K9(咲夜_对象)%がそばに%POLITE_K9("いるもの", "いてくださってますから", 咲夜_对象)%」
+					;TranslatedMark 「少し怖くて……甘えたい%POLITE_K9("わ", "気持ちです", 咲夜_対象)%」
+					DATAFORM 「没事%POLITE_K9("啦", "的", 咲夜_对象)%……只要%CALLNAME_K9(咲夜_对象)%%POLITE_K9("在身边就好", "在身边就足够了", 咲夜_对象)%」
+					;TranslatedMark 「平気%POLITE_K9("よ", "です", 咲夜_対象)%……%CALLNAME_K9(咲夜_対象)%がそばに%POLITE_K9("いるもの", "いてくださってますから", 咲夜_対象)%」
 					DATAFORM 「有点害怕……抱抱我吧？」
-					;TranslatedMark 「ちょっと怖くて……抱きしめて%POLITE_K9("くれるかしら", "くださいますか", 咲夜_对象)%？」
+					;TranslatedMark 「ちょっと怖くて……抱きしめて%POLITE_K9("くれるかしら", "くださいますか", 咲夜_対象)%？」
 				ENDDATA
 			ELSE
 				PRINTDATAL
@@ -514,22 +514,22 @@ IF SELECTCOM >= 80 && SELECTCOM <= 99
 		ELSEIF IS_LOVER(咲夜)
 			PRINTDATAL
 				DATAFORM 「什、什么……很可怕什么的，我不怕哟。因为是%CALLNAME_K9(咲夜_对象)%嘛」
-				;TranslatedMark 「な、なによ……すごんだって怖く%POLITE_K9("ないわよ", "ありませんよ", 咲夜_对象)%。%CALLNAME_K9(咲夜_对象)%だもの」
+				;TranslatedMark 「な、なによ……すごんだって怖く%POLITE_K9("ないわよ", "ありませんよ", 咲夜_対象)%。%CALLNAME_K9(咲夜_対象)%だもの」
 				DATAFORM 「%CALLNAME_K9(咲夜_对象)%会对恋人做那么过分的事吗」
-				;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%は恋人にそんな酷いことをするの%POLITE_K9("かしら", "ですか", 咲夜_对象)%」
+				;TranslatedMark 「%CALLNAME_K9(咲夜_対象)%は恋人にそんな酷いことをするの%POLITE_K9("かしら", "ですか", 咲夜_対象)%」
 				DATAFORM 「快停下吧……好不容易能相拥在一起，威胁什么的」
 				;TranslatedMark 「やめて%POLITE_K9("ちょうだい", "ください", 咲夜_对象)%……せっかく抱き合えているときに、胁かすなんて」
 				DATAFORM 「怎么了……我还是喜欢着你的哦？%POLITE_K9("请不要说坏心眼的话", "能不要说这种坏心眼的话吗", 咲夜_对象)%」
-				;TranslatedMark 「どうした%POLITE_K9("のよ", "のでしょう", 咲夜_对象)%……好き%POLITE_K9("よ", "ですよ", 咲夜_对象)%？　意地恶%POLITE_K9("言わないでくれるかしら", "を仰らないでくださいませんか", 咲夜_对象)%」
+				;TranslatedMark 「どうした%POLITE_K9("のよ", "のでしょう", 咲夜_対象)%……好き%POLITE_K9("よ", "ですよ", 咲夜_対象)%？　意地悪%POLITE_K9("言わないでくれるかしら", "を仰らないでくださいませんか", 咲夜_対象)%」
 			ENDDATA
 		ELSE
 			PRINTDATAL
 				DATAFORM 「……什么。你觉得我会因为那样的事情就屈服吗」
-				;TranslatedMark 「……何%POLITE_K9("よ", "ですか", 咲夜_对象)%。そんなことで从うと思う%POLITE_K9("のかしら", "のですか", 咲夜_对象)%」
+				;TranslatedMark 「……何%POLITE_K9("よ", "ですか", 咲夜_対象)%。そんなことで従うと思う%POLITE_K9("のかしら", "のですか", 咲夜_対象)%」
 				DATAFORM 「啰啰嗦嗦。要做就快点做%POLITE_K9("吧", "不是吗", 咲夜_对象)%」
-				;TranslatedMark 「うるさい%POLITE_K9("な", "わね", 咲夜_对象)%。するならさっさとしたらいい%POLITE_K9("じゃない", "じゃないですか", 咲夜_对象)%」
+				;TranslatedMark 「うるさい%POLITE_K9("な", "わね", 咲夜_対象)%。するならさっさとしたらいい%POLITE_K9("じゃない", "じゃないですか", 咲夜_対象)%」
 				DATAFORM 「我是不会服从的」
-				;TranslatedMark 「从%POLITE_K9("わないわよ", "いませんよ", 咲夜_对象)%」
+				;TranslatedMark 「従%POLITE_K9("わないわよ", "いませんよ", 咲夜_対象)%」
 				DATAFORM 「浪费时间」
 				;TranslatedMark 「无驮%POLITE_K9("よ", "です", 咲夜_对象)%」
 			ENDDATA
@@ -571,21 +571,21 @@ IF SELECTCOM >= 80 && SELECTCOM <= 99
 				PRINTDATAL
 					DATALIST
 						DATAFORM 「%CALLNAME_K9(咲夜_对象)%%BREAK_K9("中", 咲夜_对象)%%LOCALS:0%……想要被%LOCALS:0%装饰」
-						;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%%BREAK_K9("中", 咲夜_对象)%%LOCALS:0%……%LOCALS:0%を、饰って欲しい%POLITE_K9("の", "です", 咲夜_对象)%」
+						;TranslatedMark 「%CALLNAME_K9(咲夜_対象)%%BREAK_K9("中", 咲夜_対象)%%LOCALS:0%……%LOCALS:0%を、飾って欲しい%POLITE_K9("の", "です", 咲夜_対象)%」
 						DATAFORM 「好痛」
 						;TranslatedMark 「痛くしてぇっ」
 					ENDLIST
 					DATALIST
 						DATAFORM 「%CALLNAME_K9(咲夜_对象)%，可以向你撒娇吗」
-						;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%、おねだりしてもいい%POLITE_K9("かしら", "でしょうか", 咲夜_对象)%」
+						;TranslatedMark 「%CALLNAME_K9(咲夜_対象)%、おねだりしてもいい%POLITE_K9("かしら", "でしょうか", 咲夜_対象)%」
 						DATAFORM 「%POLITE_K9("想要用%LOCALS:0%在%ANAME(咲夜)%的身体上装饰吗？　", "请用%LOCALS:0%在%ANAME(咲夜)%的身体上装饰。", 咲夜_对象)%」
-						;TranslatedMark 「%ANAME(咲夜)%の体を、%POLITE_K9("饰って？　", "饰ってください。", 咲夜_对象)%%LOCALS:0%が欲しいの」
+						;TranslatedMark 「%ANAME(咲夜)%の体を、%POLITE_K9("飾って？　", "飾ってください。", 咲夜_対象)%%LOCALS:0%が欲しいの」
 					ENDLIST
 					DATALIST
 						DATAFORM 「%CALLNAME_K9(咲夜_对象)%，可以向你撒娇吗」
-						;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%、おねだりしてもいい%POLITE_K9("かしら", "でしょうか", 咲夜_对象)%」
+						;TranslatedMark 「%CALLNAME_K9(咲夜_対象)%、おねだりしてもいい%POLITE_K9("かしら", "でしょうか", 咲夜_対象)%」
 						DATAFORM 「%POLITE_K9("想要用%LOCALS:0%在%ANAME(咲夜)%的身体上装饰吗？　", "请用%LOCALS:0%在%ANAME(咲夜)%的身体上装饰。", 咲夜_对象)%」
-						;TranslatedMark 「%ANAME(咲夜)%の体を、%POLITE_K9("饰って？　", "饰ってください。", 咲夜_对象)%%LOCALS:0%が欲しいの」
+						;TranslatedMark 「%ANAME(咲夜)%の体を、%POLITE_K9("飾って？　", "飾ってください。", 咲夜_対象)%%LOCALS:0%が欲しいの」
 					ENDLIST
 					DATALIST
 						DATAFORM 「可、可怖……啊啊。%LOCALS:0%、哈、噫」
@@ -593,7 +593,7 @@ IF SELECTCOM >= 80 && SELECTCOM <= 99
 						DATAFORM 「%CALLNAME_K9(咲夜_对象)%所属唔的印记，被装饰上了」
 						;TranslatedMark 「%CALLNAME_K9(咲夜_对象)%のものである印を、饰って%BREAK_K9("中", 咲夜_对象)%あ、あっ」
 						DATAFORM 「请尽情装饰%ANAME(咲夜)%吧」
-						;TranslatedMark 「%ANAME(咲夜)%を饰って%POLITE_K9("っ", "くださいっ", 咲夜_对象)%」
+						;TranslatedMark 「%ANAME(咲夜)%を飾って%POLITE_K9("っ", "くださいっ", 咲夜_対象)%」
 					ENDLIST
 				ENDDATA
 			ELSE
@@ -647,9 +647,9 @@ IF SELECTCOM >= 80 && SELECTCOM <= 99
 					DATAFORM 「竟、竟然在人的身体上打洞」
 					;TranslatedMark 「ひ、人の体に穴を开けるなんて」
 					DATAFORM 「在那种地方……装饰什么的，我不需要」
-					;TranslatedMark 「そんなところに……饰りなんか、%POLITE_K9("いらないわよ", "いりませんよ", 咲夜_对象)%っ」
-					DATAFORM 「%POLITE_K9("", "拜托", 咲夜_对象)%快住手！%POLITE_K9("不要啊", "不要", 咲夜_对象)%！在那样的地方%LOCALS:0%什么的……噫噫！」
-					;TranslatedMark 「やめて%POLITE_K9("っ", "くださいっ", 咲夜_对象)%！　いや%POLITE_K9("よ", "です", 咲夜_对象)%%POLITE_K9("よ", "です", 咲夜_对象)%！　そんなところに%LOCALS:0%なんて……っ！」
+					;TranslatedMark 「そんなところに……飾りなんか、%POLITE_K9("いらないわよ", "いりませんよ", 咲夜_対象)%っ」
+					DATAFORM 「%POLITE_K9("快住手！", "请快住手！", 咲夜_对象)%不要啊%POLITE_K9("不要啊", "不要", 咲夜_对象)%！在那样的地方%LOCALS:0%什么的……噫噫！」
+					;TranslatedMark 「やめて%POLITE_K9("っ", "くださいっ", 咲夜_対象)%！　いや%POLITE_K9("よ", "です", 咲夜_対象)%%POLITE_K9("よ", "です", 咲夜_対象)%！　そんなところに%LOCALS:0%なんて……っ！」
 				ENDDATA
 			ENDIF
 		ENDIF
@@ -658,33 +658,33 @@ IF SELECTCOM >= 80 && SELECTCOM <= 99
 		IF IS_INITIATIVE(咲夜)
 			PRINTDATAL
 				DATAFORM 「这种难看的脸……什么的。我、真是变态啊」
-				;TranslatedMark 「こんなみっともない颜に……して、なんて。私、变态%POLITE_K9("だわ", "ですね", 咲夜_对象)%」
+				;TranslatedMark 「こんなみっともない顔に……して、なんて。私、変態%POLITE_K9("だわ", "ですね", 咲夜_対象)%」
 				DATAFORM 「噗唔……❤什，什么的，%POLITE_K9("我才不会说的", "我是不会说的", 咲夜_对象)%」
-				;TranslatedMark 「ぶぅ……❤　な、なんて、言%POLITE_K9("わないわよ", "いませんから", 咲夜_对象)%」
+				;TranslatedMark 「ぶぅ……❤　な、なんて、言%POLITE_K9("わないわよ", "いませんから", 咲夜_対象)%」
 				DATAFORM 「我……现在，要露出母猪脸了。在%CALLNAME_K9(咲夜_对象)%的面前」
-				;TranslatedMark 「私……いま、豚面を晒している%POLITE_K9("のね", "んですね", 咲夜_对象)%。%CALLNAME_K9(咲夜_对象)%に」
+				;TranslatedMark 「私……いま、豚面を晒している%POLITE_K9("のね", "んですね", 咲夜_対象)%。%CALLNAME_K9(咲夜_対象)%に」
 			ENDDATA
 		ELSE
 			;お怒り
 			IF GROUPMATCH(咲夜机嫌, "恨")
 				PRINTDATAL
 					DATAFORM 「这么不像话的样子……%POLITE_K9("你竟敢", "竟敢这么做", 咲夜_对象)%」
-					;TranslatedMark 「こんなみっともない真似を……%POLITE_K9("よくも", "させるなんて", 咲夜_对象)%」
+					;TranslatedMark 「こんなみっともない真似を……%POLITE_K9("よくも", "させるなんて", 咲夜_対象)%」
 					DATAFORM 「%POLITE_K9("呵……这么喜欢猪的话就和猪去做不就好了", "呵……要把人变成猪的话，直接去和猪做怎么样", 咲夜_对象)%」
-					;TranslatedMark 「%POLITE_K9("くっ……豚がいいなら豚に相手をさせたらいいじゃない", "くっ……人を豚にするくらいなら豚にお相手をつとめさせてはいかがですか", 咲夜_对象)%」
+					;TranslatedMark 「%POLITE_K9("くっ……豚がいいなら豚に相手をさせたらいいじゃない", "くっ……人を豚にするくらいなら豚にお相手をつとめさせてはいかがですか", 咲夜_対象)%」
 					DATAFORM 「%POLITE_K9("真是失礼。是在嘲笑我这丑陋的样子吗", "太、失礼了。噗呜~……我才不是母猪呢", 咲夜_对象)%」
-					;TranslatedMark 「%POLITE_K9("失礼ねっ。不细工を嗤えるような颜してるのかしら", "し、失礼ですねっ。ううっ……豚ではありません", 咲夜_对象)%」
+					;TranslatedMark 「%POLITE_K9("くっ……豚がいいなら豚に相手をさせたらいいじゃない", "くっ……人を豚にするくらいなら豚にお相手をつとめさせてはいかがですか", 咲夜_対象)%」
 					DATAFORM 「如果我鼻子弯了怎么办啊」
-					;TranslatedMark 「鼻が曲がったら%POLITE_K9("どうしてくれるのよっ", "どうしてくれるんですかっ", 咲夜_对象)%」
+					;TranslatedMark 「鼻が曲がったら%POLITE_K9("どうしてくれるのよっ", "どうしてくれるんですかっ", 咲夜_対象)%」
 				ENDDATA
 			ELSE
 				PRINTDATAL
 					DATAFORM 「这种不像话的样子……啊啊」
 					;TranslatedMark 「こんなみっともないこと……あぁ」
-					DATAFORM 「呼、噗咕……鼻，鼻子。%POLITE_K9("", "请", 咲夜_对象)%住手……」
-					;TranslatedMark 「ふ、うくっ……鼻、が。やめて……%POLITE_K9("", "ください", 咲夜_对象)%」
-					DATAFORM 「讨厌……%POLITE_K9("", "请", 咲夜_对象)%不要看我这样的脸……」
-					;TranslatedMark 「いやぁ……こんな颜、见ないで%POLITE_K9("", "ください", 咲夜_对象)%……」
+					DATAFORM 「呼、呜咕……鼻子、%POLITE_K9("停手……", "请停手……", 咲夜_对象)%」
+					;TranslatedMark 「ふ、うくっ……鼻、が。やめて……%POLITE_K9("", "ください", 咲夜_対象)%」
+					DATAFORM 「讨厌……%POLITE_K9("别看我这样的脸……", "请别看这样的脸……", 咲夜_对象)%」
+					;TranslatedMark 「いやぁ……こんな顔、見ないで%POLITE_K9("", "ください", 咲夜_対象)%……」
 				ENDDATA
 			ENDIF
 		ENDIF
@@ -694,23 +694,23 @@ IF SELECTCOM >= 80 && SELECTCOM <= 99
 		IF IS_INITIATIVE(咲夜)
 			PRINTDATAL
 				DATAFORM 「心跳扑通扑通的」
-				;TranslatedMark 「どきどき%POLITE_K9("するわ", "します", 咲夜_对象)%」
+				;TranslatedMark 「どきどき%POLITE_K9("するわ", "します", 咲夜_対象)%」
 				DATAFORM 「闭上眼睛的话，会感觉很近啊」
-				;TranslatedMark 「目を塞いでいると、近く感じられ%POLITE_K9("るのよ", "ます", 咲夜_对象)%」
+				;TranslatedMark 「目を塞いでいると、近く感じられ%POLITE_K9("るのよ", "ます", 咲夜_対象)%」
 				DATAFORM 「就像被雾笼罩着，%POLITE_K9("心情平静", "心情平静下来了", 咲夜_对象)%」
 				;TranslatedMark 「雾に包まれている%POLITE_K9("みたいで落ち着くわ", "みたいで落ち着きます", 咲夜_对象)%」
 			ENDDATA
-			LOCALS:0 '= "でも"
+			LOCALS:0 '= "可是"
 		ENDIF
 		PRINTDATAL
 			DATAFORM 「%LOCALS:0%带上眼罩的话，会很暗的」
-			;TranslatedMark 「%LOCALS:0%目隐しがあると、暗い%POLITE_K9("わ", "です", 咲夜_对象)%」
+			;TranslatedMark 「%LOCALS:0%目隠しがあると、暗い%POLITE_K9("わ", "です", 咲夜_対象)%」
 			DATAFORM 「%LOCALS:0%好暗啊……你在哪里」
 			;TranslatedMark 「%LOCALS:0%暗いわ……どこにいるの%POLITE_K9("？", "ですか？", 咲夜_对象)%　%CALLNAME_K9(咲夜_对象)%」
 			DATAFORM 「%LOCALS:0%看不见的话，不知不觉就变成一个人了，好恐怖啊」
-			;TranslatedMark 「%LOCALS:0%见えないと、いつの间にか一人になってそうで怖い%POLITE_K9("わ", "です", 咲夜_对象)%」
+			;TranslatedMark 「%LOCALS:0%見えないと、いつの間にか一人になってそうで怖い%POLITE_K9("わ", "です", 咲夜_対象)%」
 			DATAFORM 「%LOCALS:0%可以碰我吗」
-			;TranslatedMark 「%LOCALS:0%触れていて%POLITE_K9("ちょうだい", "ください", 咲夜_对象)%」
+			;TranslatedMark 「%LOCALS:0%触れていて%POLITE_K9("ちょうだい", "ください", 咲夜_対象)%」
 		ENDDATA
 	;酒池肉林
 	ELSEIF SELECTCOM == 51
@@ -753,7 +753,7 @@ IF SELECTCOM >= 80 && SELECTCOM <= 99
 				;TranslatedMark 「全部ぅ！　んぐっ！　全部穴ぁ%BREAK_K9("中", 咲夜_对象)%はぁんっ」
 				DATAFORM 「有啊。肉棒%BREAK_K9("中", 咲夜_对象)%全部」
 				;TranslatedMark 「ひぁあっ。%CALL_DIRTY_K9("Ｐ", "ぁ")%%BREAK_K9("中", 咲夜_对象)%ぜんぶぅっ」
-				DATAFORM 「肉棒！好厉害%BREAK_K9("中", 咲夜_对象)%阿啊っ」
+				DATAFORM 「肉棒！好厉害%BREAK_K9("中", 咲夜_对象)%啊啊」
 				;TranslatedMark 「%CALL_DIRTY_K9("Ｐ")%っ！　すごいぃ%BREAK_K9("中", 咲夜_对象)%あぁっ」
 			ENDDATA
 		ENDIF
@@ -765,21 +765,21 @@ IF SELECTCOM >= 80 && SELECTCOM <= 99
 					DATAFORM 「你会把我绑起来吗」
 					;TranslatedMark 「私を缚って%POLITE_K9("くれないかしら", "くださいませんか", 咲夜_对象)%」
 					DATAFORM 「像这样胡闹也闹不了了%POLITE_K9("啊", "呢", 咲夜_对象)%。%POLITE_K9("不可思议地觉得很安心", "就不会做那种会被批评的事了", 咲夜_对象)%」
-					;TranslatedMark 「これで暴れたくても暴れられない%POLITE_K9("わ", "ません", 咲夜_对象)%。%POLITE_K9("不思议と安心するのよね", "お叱りを受けるようなことを、しなくてすみそうです", 咲夜_对象)%」
+					;TranslatedMark 「これで暴れたくても暴れられない%POLITE_K9("わ", "ません", 咲夜_対象)%。%POLITE_K9("不思議と安心するのよね", "お叱りを受けるようなことを、しなくてすみそうです", 咲夜_対象)%」
 				ENDLIST
 				DATAFORM 「这样一来就%POLITE_K9("能被%CALLNAME_K9(咲夜_对象)%喜欢了", "能得到%CALLNAME_K9(咲夜_对象)%的喜欢了。……好高兴", 咲夜_对象)%」
-				;TranslatedMark 「これで%CALLNAME_K9(咲夜_对象)%の好きに%POLITE_K9("されちゃうのね。ぞくぞくするわ", "して顶けるんですね。……嬉しいです", 咲夜_对象)%」
+				;TranslatedMark 「これで%CALLNAME_K9(咲夜_対象)%の好きに%POLITE_K9("されちゃうのね。ぞくぞくするわ", "して頂けるんですね。……嬉しいです", 咲夜_対象)%」
 				DATAFORM 「这样无论做什么都动不了了呢……啊啊」
-				;TranslatedMark 「これで何をされても动けなくな%POLITE_K9("ったわよ", "りましたね", 咲夜_对象)%……あぁ」
+				;TranslatedMark 「これで何をされても動けなくな%POLITE_K9("ったわよ", "りましたね", 咲夜_対象)%……あぁ」
 			ENDDATA
 		ELSE
 			PRINTDATAL
 				DATAFORM 「好像要擦伤了」
-				;TranslatedMark 「痣になってしまいそう%POLITE_K9("だわ", "です", 咲夜_对象)%」
+				;TranslatedMark 「痣になってしまいそう%POLITE_K9("だわ", "です", 咲夜_対象)%」
 				DATAFORM 「嗯……%POLITE_K9("能再调整下吗", "请您、再调整下吧……拜托了", 咲夜_对象)%」
-				;TranslatedMark 「つぅっ……%POLITE_K9("もう少し手加减してくれないかしら", "どうか、手加减を……お愿いします", 咲夜_对象)%」
+				;TranslatedMark 「つぅっ……%POLITE_K9("もう少し手加減してくれないかしら", "どうか、手加減を……お願いします", 咲夜_対象)%」
 				DATAFORM 「陷进去了，好痛……啊啊」
-				;TranslatedMark 「食い込んで痛い%POLITE_K9("わ", "です", 咲夜_对象)%……あぁ」
+				;TranslatedMark 「食い込んで痛い%POLITE_K9("わ", "です", 咲夜_対象)%……あぁ」
 			ENDDATA
 		ENDIF
 	;それ以外
@@ -805,24 +805,24 @@ IF SELECTCOM >= 130 && SELECTCOM <= 159
 		;140利尿剂を饮まされる
 		IF SELECTCOM == 140
 			PRINTDATAL
-				DATAFORM 「那个药……利尿剂，%POLITE_K9("なの", "ですか", 咲夜_对象)%？为什么要用那种药%POLITE_K9("のかしら", "でしょう", 咲夜_对象)%」
-				;TranslatedMark 「その药は……利尿剂、%POLITE_K9("なの", "ですか", 咲夜_对象)%？　どうしてそんなお药を使う%POLITE_K9("のかしら", "でしょう", 咲夜_对象)%」
+				DATAFORM 「那个药……利尿剂，%POLITE_K9("吗", "吗", 咲夜_对象)%？为什么要用那种药%POLITE_K9("吗", "吧", 咲夜_对象)%」
+				;TranslatedMark 「その薬は……利尿剤、%POLITE_K9("なの", "ですか", 咲夜_対象)%？　どうしてそんなお薬を使う%POLITE_K9("のかしら", "でしょう", 咲夜_対象)%」
 				DATAFORM 「利尿药……吗？为什么要吃那种药呢」
-				;TranslatedMark 「利尿剂……%POLITE_K9("なの", "ですか", 咲夜_对象)%？　どうしてそんなお药を」
+				;TranslatedMark 「利尿剤……%POLITE_K9("なの", "ですか", 咲夜_対象)%？　どうしてそんなお薬を」
 			ENDDATA
 		;141浣肠をされる
 		ELSEIF SELECTCOM == 141
 			PRINTDATAL
-				DATAFORM 「啊啊，%POLITE_K9("", "请", 咲夜_对象)%住手！不行，不行，忍耐……唔！讨、讨厌啊~」
-				;TranslatedMark 「あぁやめて%POLITE_K9("ぇっ", "くださいっ", 咲夜_对象)%！　だ、驮目、我慢……っ！　い、いやぁっ」
+				DATAFORM 「啊啊，%POLITE_K9("停手！", "请停手！", 咲夜_对象)%不行，不行，忍耐……唔！讨、讨厌啊~」
+				;TranslatedMark 「あぁやめて%POLITE_K9("ぇっ", "くださいっ", 咲夜_対象)%！　だ、駄目、我慢……っ！　い、いやぁっ」
 				DATAFORM 「讨厌阿啊！讨厌！讨厌！」
 				;TranslatedMark 「いやぁあ！　いや！　いやあぁ……っ」
 			ENDDATA
 		;142浣肠＆プラグされる　
 		ELSEIF SELECTCOM == 142
 			PRINTDATAL
-				DATAFORM 「噫噫……厕，厕所、%POLITE_K9("", "请", 咲夜_对象)%让我去」
-				;TranslatedMark 「ひぃ……お、おトイレに行かせて%POLITE_K9("っ", "くださいっ", 咲夜_对象)%」
+				DATAFORM 「噫噫……让、让我去厕所%POLITE_K9("！", "，请！", 咲夜_对象)%」
+				;TranslatedMark 「ひぃ……お、おトイレに行かせて%POLITE_K9("っ", "くださいっ", 咲夜_対象)%」
 				DATAFORM 「不行！肚子……嗯。请原谅我」
 				;TranslatedMark 「驮目ぇ！　おなかが……っ。许してぇっ」
 			ENDDATA
@@ -830,7 +830,7 @@ IF SELECTCOM >= 130 && SELECTCOM <= 159
 		ELSE
 			PRINTDATAL
 				DATAFORM 「弄脏，不要啊」
-				;TranslatedMark 「污さないで%POLITE_K9("ぇっ", "くださいぃっ", 咲夜_对象)%」
+				;TranslatedMark 「汚さないで%POLITE_K9("ぇっ", "くださいぃっ", 咲夜_対象)%」
 				DATAFORM 「讨厌呀呀呀~」
 				;TranslatedMark 「いやぁぁっ」
 			ENDDATA
@@ -841,9 +841,9 @@ IF SELECTCOM >= 130 && SELECTCOM <= 159
 		IF SELECTCOM == 140
 			PRINTDATAL
 				DATAFORM 「求求你%BREAK_K9("中", 咲夜_对象)%%POLITE_K9("让我漏出来", "请允许我漏出来", 咲夜_对象)%%BREAK_K9("末", 咲夜_对象)%」
-				;TranslatedMark 「お愿い%POLITE_K9("よ", "します", 咲夜_对象)%%BREAK_K9("中", 咲夜_对象)%お漏らし%POLITE_K9("させてちょうだいっ", "させてくださいっ", 咲夜_对象)%%BREAK_K9("末", 咲夜_对象)%」
+				;TranslatedMark 「お願い%POLITE_K9("よ", "します", 咲夜_対象)%%BREAK_K9("中", 咲夜_対象)%お漏らし%POLITE_K9("させてちょうだいっ", "させてくださいっ", 咲夜_対象)%%BREAK_K9("末", 咲夜_対象)%」
 				DATAFORM 「%POLITE_K9("想要一边漏尿一边被骂", "请辱骂漏尿的我", 咲夜_对象)%%BREAK_K9("末", 咲夜_对象)%」
-				;TranslatedMark 「おしっこを漏らしながら%POLITE_K9("イッて叱られたいのっ", "イく私を叱ってくださいっ", 咲夜_对象)%%BREAK_K9("末", 咲夜_对象)%」
+				;TranslatedMark 「おしっこを漏らしながら%POLITE_K9("イッて叱られたいのっ", "イく私を叱ってくださいっ", 咲夜_対象)%%BREAK_K9("末", 咲夜_対象)%」
 			ENDDATA
 		;141浣肠をさせる
 		ELSEIF SELECTCOM == 141
@@ -851,7 +851,7 @@ IF SELECTCOM >= 130 && SELECTCOM <= 159
 				DATAFORM 「阿啊，拜托%POLITE_K9("了", "您", 咲夜_对象)%%BREAK_K9("中", 咲夜_对象)%%POLITE_K9("想要灌肠", "请给我灌肠", 咲夜_对象)%%BREAK_K9("末", 咲夜_对象)%」
 				;TranslatedMark 「あぁお愿い%POLITE_K9("よ", "します", 咲夜_对象)%%BREAK_K9("中", 咲夜_对象)%浣肠%POLITE_K9("が欲しいのぉっ", "してくださいっ", 咲夜_对象)%%BREAK_K9("末", 咲夜_对象)%」
 				DATAFORM 「阿啊，肚子涨涨的好难受，要、要漏出来了，%POLITE_K9("希望你能骂我", "请责骂我吧", 咲夜_对象)%A%BREAK_K9("末", 咲夜_对象)%」
-				;TranslatedMark 「おなかいっぱいで苦しくなって、みっともなくお漏らしする私を%POLITE_K9("叱って欲しいのおっ", "叱ってくださいっ", 咲夜_对象)%%BREAK_K9("末", 咲夜_对象)%」
+				;TranslatedMark 「おなかいっぱいで苦しくなって、みっともなくお漏らしする私を%POLITE_K9("叱って欲しいのおっ", "叱ってくださいっ", 咲夜_対象)%%BREAK_K9("末", 咲夜_対象)%」
 			ENDDATA
 		;142浣肠＆プラグをさせる　
 		ELSEIF SELECTCOM == 142
@@ -859,7 +859,7 @@ IF SELECTCOM >= 130 && SELECTCOM <= 159
 				DATAFORM 「拜托了❤%POLITE_K9("我想要被灌肠", "请给我灌肠", 咲夜_对象)%」
 				;TranslatedMark 「お愿い%POLITE_K9("よ", "します", 咲夜_对象)%っ❤　浣肠%POLITE_K9("が欲しいのよっ", "してくださいぃっ", 咲夜_对象)%」
 				DATAFORM 「想要您塞住我漏出来了的屁股，然后狠狠地责骂我%BREAK_K9("末", 咲夜_对象)%」
-				;TranslatedMark 「お漏らしのはしたないお尻に栓をして%POLITE_K9("叱って欲しいのおっ", "叱ってくださいっ", 咲夜_对象)%%BREAK_K9("末", 咲夜_对象)%」
+				;TranslatedMark 「お漏らしのはしたないお尻に栓をして%POLITE_K9("叱って欲しいのおっ", "叱ってくださいっ", 咲夜_対象)%%BREAK_K9("末", 咲夜_対象)%」
 			ENDDATA
 		ENDIF
 	ENDIF
@@ -884,7 +884,7 @@ IF SELECTCOM >= 200 && SELECTCOM <= 219
 			DATAFORM 「触手……啊，啊，终于又……啊啊啊啊」
 			;TranslatedMark 「触手っ……あ、あ、やっとまた……あぁんっ」
 			DATAFORM 「那个，那个想要%BREAK_K9("末", 咲夜_对象)%」
-			;TranslatedMark 「それ%POLITE_K9("よ", "が", 咲夜_对象)%、それが欲しい%POLITE_K9("の", "んです", 咲夜_对象)%%BREAK_K9("末", 咲夜_对象)%」
+			;TranslatedMark 「それ%POLITE_K9("よ", "が", 咲夜_対象)%、それが欲しい%POLITE_K9("の", "んです", 咲夜_対象)%%BREAK_K9("末", 咲夜_対象)%」
 			DATAFORM 「触手什么的，啊啊%BREAK_K9("中", 咲夜_对象)%为什么这么想要啊」
 			;TranslatedMark 「触手なんて、あぁ%BREAK_K9("中", 咲夜_对象)%どうしてこんなに欲しいのぉ」
 		ENDDATA
@@ -908,9 +908,9 @@ IF SELECTCOM == PREVCOM && RAND:10 == 0
 		PRINT 「
 		PRINTDATA
 			DATAFORM %POLITE_K9("求、求你", "请、请你", 咲夜_对象)%
-			;TranslatedMark %POLITE_K9("お愿い、よぉ", "お愿い、しますぅ", 咲夜_对象)%
+			;TranslatedMark %POLITE_K9("お願い、よぉ", "お願い、しますぅ", 咲夜_対象)%
 			DATAFORM 如、如何
-			;TranslatedMark %POLITE_K9("してぇ", "ど、どうかぁ", 咲夜_对象)%
+			;TranslatedMark %POLITE_K9("お願い、よぉ", "お願い、しますぅ", 咲夜_対象)%
 		ENDDATA
 		PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 		PRINTFORM %SPLIT_R("更多：就这样：哪里：还不够")%
@@ -919,11 +919,11 @@ IF SELECTCOM == PREVCOM && RAND:10 == 0
 		IF GROUPMATCH(SELECTCOM, 101, 102, 100, 111, 130, 131, 132, 150, 151, 211)
 			PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 			PRINTFORM %KOJO_COM_NAME_PLAYER_K9(SELECTCOM, 咲夜_对象)%，想要啊
-			;TranslatedMark %KOJO_COM_NAME_PLAYER_K9(SELECTCOM, 咲夜_对象)%たい%POLITE_K9("のぉ", "ですぅ", 咲夜_对象)%
+			;TranslatedMark %KOJO_COM_NAME_PLAYER_K9(SELECTCOM, 咲夜_対象)%たい%POLITE_K9("のぉ", "ですぅ", 咲夜_対象)%
 		ELSE
 			PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 			PRINTFORM %KOJO_COM_NAME_TARGET_K9(SELECTCOM, 咲夜_对象)%，想要啊
-			;TranslatedMark %KOJO_COM_NAME_TARGET_K9(SELECTCOM, 咲夜_对象)%たい%POLITE_K9("のぉ", "ですぅ", 咲夜_对象)%
+			;TranslatedMark %KOJO_COM_NAME_TARGET_K9(SELECTCOM, 咲夜_対象)%たい%POLITE_K9("のぉ", "ですぅ", 咲夜_対象)%
 		ENDIF
 		PRINTFORML %BREAK_K9("末", 咲夜_对象)%」
 	ENDIF
@@ -936,7 +936,7 @@ IF SELECTCOM == 50
 	PRINTFORM 「
 	PRINTFORM %SPLIT_R("阿啊：这样的")%
 	;TranslatedMark %SPLIT_R("あぁ：そんな")%
-	PRINTFORM %SPLIT_R("っ……：……")%
+	PRINTFORM %SPLIT_R("……：……")%
 	PRINTFORM %SPLIT_R("那种的：这样的")%
 	;TranslatedMark %SPLIT_R("そんなの：こんなの")%
 	PRINTFORM %SPLIT_R("被拉长什么的、好下流：拉长了呢：我不要啊")%
@@ -1005,7 +1005,7 @@ IF SELECTCOM == 83 || SELECTCOM == 91 || SELECTCOM == 92
 	IF !IS_INITIATIVE(咲夜)
 		IF IS_SLAVE(咲夜) || FLAG:调教モード != 调教_慰安
 			PRINTDATAL
-				DATAFORM 「唔咕呜呜……っ！　库呼、呼唔、呼唔……っ」
+				DATAFORM 「唔咕呜呜……！　库呼、呼唔、呼唔……」
 				;TranslatedMark 「うくうう……っ！　くう、ふう、ふー……っ」
 				DATAFORM 「嗯……啊！　……呼唔、呼呼、呼唔、痛……咕呜」
 				;TranslatedMark 「ひっ……あーっ！　……うっ、うう、うっ、痛……くっ」
@@ -1036,7 +1036,7 @@ IF SELECTCOM == 83 || SELECTCOM == 91 || SELECTCOM == 92
 	ELSE
 		IF IS_SLAVE(咲夜) || FLAG:调教モード != 调教_慰安
 			PRINTDATAL
-				DATAFORM 「唔咕呜呜……っ！　库呼、呼唔、呼唔……っ」
+				DATAFORM 「唔咕呜呜……！　库呼、呼唔、呼唔……」
 				;TranslatedMark 「うくうう……っ！　くう、ふう、ふー……っ」
 				DATAFORM 「嗯……啊！　……呼唔、呼呼、呼唔、痛……咕呜」
 				;TranslatedMark 「ひっ……あーっ！　……うっ、うう、うっ、痛……くっ」
@@ -1108,4 +1108,3 @@ ENDSELECT
 ;◆戻る
 ;─────────────────────────────────────── 
 RETURN 0
-
