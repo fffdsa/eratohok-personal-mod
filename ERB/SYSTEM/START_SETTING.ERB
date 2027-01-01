@@ -55,8 +55,8 @@
 操作 = 0
 
 ボーナス条件 = !FLAG:观战モード && FLAG:あなた新规作成 && MASTER == NAME_TO_CHARA("あなた")
-;奨励の选择はCONFIG:700に持ち回す（0=不领取）
-ボーナス = LIMIT(CONFIG:700 - 1, -1, 12)
+;奨励の选择は开局设_新规奖励に持ち回す（0=不领取）
+ボーナス = LIMIT(开局设_新规奖励 - 1, -1, 12)
 
 FIRST_LINE = LINECOUNT
 $SHOW_LOOP
@@ -82,7 +82,7 @@ IF !FLAG:观战モード
 	CALL PRINTBUTTON_EX("[保持原值]", 111, 1, 性知识最大 == 0)
 	PRINTL
 ENDIF
-IF FLAG:OP选择势力 > 0 && COUNTRY_BOSS:(CFLAG:MASTER:所属) != GET_ID(MASTER) && !IS_SP_COUNTRY(CFLAG:MASTER:所属)
+IF !FLAG:观战モード && FLAG:OP选择势力 > 0 && COUNTRY_BOSS:(CFLAG:MASTER:所属) != GET_ID(MASTER) && !IS_SP_COUNTRY(CFLAG:MASTER:所属)
 	LOCALS:0 = 君主
 	PRINTFORM %LOCALS:0, 14, RIGHT% 
 	CALL PRINTBUTTON_EX("[以君主开始]", 120, 1, 君主 == 1)
@@ -130,7 +130,6 @@ IF ボーナス条件
 	PRINTL
 ENDIF
 
-IF !FLAG:观战モード
 	CALL SINGLE_DRAWLINE
 	LOCALS:0 = 难度
 	PRINTFORM %LOCALS:0, 14, RIGHT% 
@@ -217,6 +216,19 @@ IF !FLAG:观战モード
 	CALL PRINTBUTTON_EX("[全部处女化]", 382, 1, 强制处女 == 2)
 	PRINTL
 
+	LOCALS:0 = 素质调整
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	CALL PRINT_TOGGLE_BUTTON("[全员萝莉]", 383, 开局设_全员萝莉)
+	CALL PRINT_TOGGLE_BUTTON("[全员母乳化]", 384, 开局设_全员母乳)
+	PRINTL
+	LOCALS:0 = 身体调整
+	PRINTFORM %LOCALS:0, 14, RIGHT% 
+	CALL PRINT_TOGGLE_BUTTON("[全员扶她]", 385, 开局设_全员扶她)
+	CALL PRINT_TOGGLE_BUTTON("[全员巨乳]", 386, 开局设_胸围档 == 1)
+	CALL PRINT_TOGGLE_BUTTON("[全员贫乳]", 387, 开局设_胸围档 == -1)
+	PRINTL
+	PRINTFORML ※「全员」指除主人公与幼儿以外的女性、女双、男娘角色。巨乳化与扶她化对男娘无效。
+
 	CALL SINGLE_DRAWLINE
 	LOCALS:0 = 特殊势力调教
 	PRINTFORM %LOCALS:0, 14, RIGHT% 
@@ -301,7 +313,6 @@ IF !FLAG:观战モード
 	NEXT
 	PRINTL
 	PRINTFORML ※「不可规避」指无法回避、必定发生的事件。默认屏蔽(按钮显示×)；想让这类事件出现，再点一次该按钮。
-ENDIF
 
 CALL SINGLE_DRAWLINE
 PRINTBUTTON "[读取配置]", 900
@@ -411,6 +422,16 @@ ELSEIF IN == 381
 	强制处女 = 1
 ELSEIF IN == 382
 	强制处女 = 2
+ELSEIF IN == 383
+	开局设_全员萝莉 = !开局设_全员萝莉
+ELSEIF IN == 384
+	开局设_全员母乳 = !开局设_全员母乳
+ELSEIF IN == 385
+	开局设_全员扶她 = !开局设_全员扶她
+ELSEIF IN == 386
+	开局设_胸围档 = 开局设_胸围档 == 1 ? 0 # 1
+ELSEIF IN == 387
+	开局设_胸围档 = 开局设_胸围档 == -1 ? 0 # -1
 ELSEIF IN == 250
 	特殊调教 = 0
 ELSEIF IN == 251
@@ -491,8 +512,8 @@ ELSEIF IN == 900
 	调教对象 = CONFIG:82
 	排尿 = CONFIG:90
 	百合 = CONFIG:202
-	强制处女 = CONFIG:701
-	ボーナス = LIMIT(CONFIG:700 - 1, -1, 12)
+	强制处女 = 开局设_强制处女
+	ボーナス = LIMIT(开局设_新规奖励 - 1, -1, 12)
 	CLEARLINE LINECOUNT
 	FIRST_LINE = LINECOUNT
 	GOTO SHOW_LOOP
@@ -520,15 +541,20 @@ ELSEIF IN == 902
 	调教对象 = 0
 	排尿 = 0
 	百合 = 0
-		强制处女 = 0
-		;默认关闭不可规避事件(bit0)
-		关イベント = 1
+	强制处女 = 0
+	开局设_强制处女 = 0
+	开局设_新规奖励 = 0
+	开局设_全员萝莉 = 0
+	开局设_全员母乳 = 0
+	开局设_全员扶她 = 0
+	开局设_胸围档 = 0
+	;默认关闭不可规避事件(bit0)
+	关イベント = 1
 	ENDIF
 GOTO SHOW_LOOP
 
 $SETTING_END
 ;--- CONFIGへの反映
-IF !FLAG:观战モード
 	CONFIG:314 = 难度
 	CONFIG:304 = 处刑
 	IF 战死
@@ -565,11 +591,12 @@ IF !FLAG:观战モード
 	CONFIG:90 = 排尿
 	CONFIG:91 = 排尿
 	CONFIG:202 = 百合
-	CONFIG:701 = 强制处女
-ENDIF
+	开局设_强制处女 = 强制处女
 IF ボーナス条件
-	CONFIG:700 = ボーナス + 1
+	开局设_新规奖励 = ボーナス + 1
 ENDIF
+;开局设_* 是 GLOBAL SAVEDATA，开局设定结束即落盘（否则下次 LOADGLOBAL 会盖回旧值）
+SAVEGLOBAL
 
 ;--- 保存だけして戻る
 IF 操作 == 1
@@ -600,12 +627,11 @@ IF ボーナス条件
 	FLAG:あなた新规作成 = 0
 ENDIF
 
-IF !FLAG:观战モード
 	;0でも呼ぶ:选择を解除したときにDAILY_DISABLEを戻すため
 	CALL UNIFIED_BAN_EVENT_BY_PRESET(关イベント)
-ENDIF
 
-CALL UNIFIED_VIRGINIZE(CONFIG:701)
+CALL UNIFIED_VIRGINIZE(开局设_强制处女)
+CALL UNIFIED_BODY_ADJUST
 
 REDRAW 1
 RETURN
