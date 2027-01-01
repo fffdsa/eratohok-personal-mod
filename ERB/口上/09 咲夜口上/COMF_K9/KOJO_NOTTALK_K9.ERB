@@ -12,24 +12,24 @@ ENDIF
 ;口枷（试验的にかなり细かく区切ってみた。ランダム性は上がるが试行回数が足りないので妙な声になる可能性も）
 IF SELECTCOM == 86 || IS_EQUIP_TARGET(咲夜, 86)
 	PRINT 「
-	PRINTFORM %SPLIT_R("う：ん：ぐ：んご：む：ぷ")%
-	PRINTFORM %SPLIT_R("う：：ん：：ぁ：：む：：ぷ")%
-	PRINTFORM %SPLIT_R("ー：：：ぅ：：：っ：：：ぉ")%
-	PRINTFORM %SPLIT_R("くふ：：：うぷ：：：ぢゅ：：：ふぶ：：：むぁ：：：んぐ")%
-	PRINTFORM %SPLIT_R("ー：ぅ：っ")%
+	PRINTFORM %SPLIT_R("呜：嗯：咕：嗯咕：唔：噗")%
+	PRINTFORM %SPLIT_R("呜：：嗯：：啊：：唔：：噗")%
+	PRINTFORM %SPLIT_R("——：：：呜：：：：：：哦")%
+	PRINTFORM %SPLIT_R("咕呼：：：呜噗：：：啾：：：呼噗：：：唔啊：：：嗯咕")%
+	PRINTFORM %SPLIT_R("——：呜：")%
 	PRINTFORM %SPLIT_R("。：：、：：……")%
-	PRINTFORM %SPLIT_R("う：ん：ぐ：んご：む：ぷ")%
-	PRINTFORM %SPLIT_R("う：：ん：：ぁ：：む：：ぷ")%
-	PRINTFORM %SPLIT_R("ー：：：ぅ：：：っ：：：ぉ")%
-	PRINTFORM %SPLIT_R("。う：。ぐ：。ふ：。む：：、あ：、う：、ふ：、ぷ：：ぁは……")%
-	PRINTFORM %SPLIT_R("くふ：：：うぷ：：：ぢゅ：：：ふぶ：：：むぁ：：：んぐ")%
-	PRINTFORM %SPLIT_R("ー：ぅ：っ")%
+	PRINTFORM %SPLIT_R("呜：嗯：咕：嗯咕：唔：噗")%
+	PRINTFORM %SPLIT_R("呜：：嗯：：啊：：唔：：噗")%
+	PRINTFORM %SPLIT_R("——：：：呜：：：：：：哦")%
+	PRINTFORM %SPLIT_R("。呜：。咕：。呼：。唔：：、啊：、呜：、呼：、噗：：啊哈……")%
+	PRINTFORM %SPLIT_R("咕呼：：：呜噗：：：啾：：：呼噗：：：唔啊：：：嗯咕")%
+	PRINTFORM %SPLIT_R("——：呜：")%
 	PRINTFORM %SPLIT_R("。：：、：：……")%
-	PRINTFORM %SPLIT_R("う：ん：ぐ：んご：む：ぷ")%
-	PRINTFORM %SPLIT_R("う：：ん：：ぁ：：む：：ぷ")%
-	PRINTFORM %SPLIT_R("ー：：：ぅ：：：っ：：：ぉ")%
-	PRINTFORM %SPLIT_R("くふ：：：うぷ：：：ぢゅ：：：ふぶ：：：むぁ：：：んぐ")%
-	PRINTFORM %SPLIT_R("ー：ぅ：っ")%
+	PRINTFORM %SPLIT_R("呜：嗯：咕：嗯咕：唔：噗")%
+	PRINTFORM %SPLIT_R("呜：：嗯：：啊：：唔：：噗")%
+	PRINTFORM %SPLIT_R("——：：：呜：：：：：：哦")%
+	PRINTFORM %SPLIT_R("咕呼：：：呜噗：：：啾：：：呼噗：：：唔啊：：：嗯咕")%
+	PRINTFORM %SPLIT_R("——：呜：")%
 	PRINTFORM %SPLIT_R("……：：：：：：：：")%
 	PRINTL 」
 	RETURN 0
@@ -37,28 +37,28 @@ ENDIF
 
 ;バードキス（PLAYERでもTARGETでも）
 IF SELECTCOM == 340 || IS_EQUIP(咲夜, 340)
-CFLAG:250 = 1;初めてキスをしたフラグ※パッチ变更部分
+CFLAG:250 = 1;初次接吻标记
 	PRINT 「
 	;陷落しているか主导权があるとき
 	IF CHECK_K10("陷落", 咲夜_对象) || IS_INITIATIVE(咲夜)
 		PRINTDATA
-			DATAFORM ちゅっ……ん
-			DATAFORM ん。ちゅっ❤　ちゅっ
-			DATAFORM ……んっ……ふ
-			DATAFORM んくっ……ん
-			DATAFORM ちゅ……❤　ん
-			DATAFORM ちゅ……っ❤　ふ、あ
+			DATAFORM 啾……嗯
+			DATAFORM 嗯。啾❤　啾
+			DATAFORM ……嗯……呼
+			DATAFORM 嗯咕……嗯
+			DATAFORM 啾……❤　嗯
+			DATAFORM 啾……❤　呼、啊
 		ENDDATA
 		PRINTFORM %BREAK_K9("末", 咲夜_对象)%
 	;陷落してなくて主导权もないとき
 	ELSE
 		PRINTDATA
-			DATAFORM ……う？　……
-			DATAFORM ん……や
-			DATAFORM んむ……？　ん
-			DATAFORM んっ！　……う
-			DATAFORM ん？　ん……ん
-			DATAFORM んむ……？　ん
+			DATAFORM ……呜？　……
+			DATAFORM 嗯……呀
+			DATAFORM 嗯唔……？　嗯
+			DATAFORM 嗯！　……呜
+			DATAFORM 嗯？　嗯……嗯
+			DATAFORM 嗯唔……？　嗯
 		ENDDATA
 		PRINTFORM %BREAK_K9("末", 咲夜_对象)%
 	ENDIF
@@ -68,46 +68,46 @@ ENDIF
 
 ;ソフトキス（PLAYERでもTARGETでも）
 IF SELECTCOM == 341 || IS_EQUIP(咲夜, 341)
-CFLAG:250 = 1;初めてキスをしたフラグ※パッチ变更部分
+CFLAG:250 = 1;初次接吻标记
 	PRINT 「
 	;陷落しているか主导权があるとき
 	IF CHECK_K10("陷落", 咲夜_对象) || IS_INITIATIVE(咲夜)
 		PRINTDATA
-			DATAFORM ちゅっ❤　んくぅ
-			DATAFORM あむ……ちゅっ❤　んぅ
-			DATAFORM んぅ……❤　ちゅっ
-			DATAFORM あむ、ん❤　あむ
-			DATAFORM んぅ、ん。ちゅっ
-			DATAFORM んぅ
+			DATAFORM 啾❤　嗯咕呜
+			DATAFORM 啊唔……啾❤　嗯呜
+			DATAFORM 嗯呜……❤　啾
+			DATAFORM 啊唔、嗯❤　啊唔
+			DATAFORM 嗯呜、嗯。啾
+			DATAFORM 嗯呜
 		ENDDATA
 		PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 
 		PRINTDATA
-			DATAFORM あむ……ふ
-			DATAFORM ふぁ
-			DATAFORM ふ。好き……❤　んく
-			DATAFORM ん……ふ
-			DATAFORM んく
-			DATAFORM ちゅ
+			DATAFORM 啊唔……呼
+			DATAFORM 呼啊
+			DATAFORM 呼。喜欢……❤　嗯咕
+			DATAFORM 嗯……呼
+			DATAFORM 嗯咕
+			DATAFORM 啾
 		ENDDATA
 		PRINTFORM %BREAK_K9("末", 咲夜_对象)%
 	;陷落してなくて主导权もないとき
 	ELSE
 		PRINTDATA
-			DATAFORM ……う……
-			DATAFORM むっ……う
-			DATAFORM むく、ん
-			DATAFORM ん……んく
-			DATAFORM くっ……う、ん
-			DATAFORM んくぅ……
+			DATAFORM ……呜……
+			DATAFORM 唔……呜
+			DATAFORM 唔咕、嗯
+			DATAFORM 嗯……嗯咕
+			DATAFORM 咕……呜、嗯
+			DATAFORM 嗯咕呜……
 		ENDDATA
 		PRINTDATA
-			DATAFORM っ。嫌よ。ふ
-			DATAFORM 、くふ
-			DATAFORM ふ……ぁく
-			DATAFORM ん……
-			DATAFORM 。ふぁ
-			DATAFORM んぅ
+			DATAFORM 。讨厌啦。呼
+			DATAFORM 、咕呼
+			DATAFORM 呼……啊咕
+			DATAFORM 嗯……
+			DATAFORM 。呼啊
+			DATAFORM 嗯呜
 		ENDDATA
 		PRINTFORM %BREAK_K9("末", 咲夜_对象)%
 	ENDIF
@@ -117,44 +117,44 @@ ENDIF
 
 ;キス（闺）ディープキス（PLAYERでもTARGETでも）
 IF SELECTCOM == 20 || SELECTCOM == 342 || IS_EQUIP(咲夜, 20, 342)
-CFLAG:250 = 1;初めてキスをしたフラグ※パッチ变更部分
+CFLAG:250 = 1;初次接吻标记
 	;陷落しているか主导权があるとき
 	IF CHECK_K10("陷落", 咲夜_对象) || IS_INITIATIVE(咲夜)
 		PRINT 「
 		PRINTDATA
-			DATAFORM ちゅっ。んく
-			DATAFORM んれぇ
-			DATAFORM く、ふぁれぅ
-			DATAFORM あむっ。はむ、ん
-			DATAFORM んぇ
-			DATAFORM ん
+			DATAFORM 啾。嗯咕
+			DATAFORM 嗯咧
+			DATAFORM 咕、呼啊咧呜
+			DATAFORM 啊唔。哈唔、嗯
+			DATAFORM 嗯诶
+			DATAFORM 嗯
 		ENDDATA
 		PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 
 		PRINTDATA
-			DATAFORM あむ。ふ
-			DATAFORM ふぁ
-			DATAFORM ふ、んく
-			DATAFORM んふ
-			DATAFORM んぷあ
-			DATAFORM ちゅ
+			DATAFORM 啊唔。呼
+			DATAFORM 呼啊
+			DATAFORM 呼、嗯咕
+			DATAFORM 嗯呼
+			DATAFORM 嗯噗啊
+			DATAFORM 啾
 		ENDDATA
 		PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 
 		PRINTDATA
-			DATAFORM ちゅっ……んく
-			DATAFORM れる、ちゅ
-			DATAFORM く、ふぁ。れぅ
-			DATAFORM あむっ……はむ、ん
-			DATAFORM ん
+			DATAFORM 啾……嗯咕
+			DATAFORM 咧、啾
+			DATAFORM 咕、呼啊。咧呜
+			DATAFORM 啊唔……哈唔、嗯
+			DATAFORM 嗯
 		ENDDATA
 		PRINTDATA
-			DATAFORM あむ。ふ
-			DATAFORM んふぅ
-			DATAFORM はぁ
-			DATAFORM ふ
-			DATAFORM ん。ぷ、ふあ
-			DATAFORM ちゅ。はふ
+			DATAFORM 啊唔。呼
+			DATAFORM 嗯呼呜
+			DATAFORM 哈啊
+			DATAFORM 呼
+			DATAFORM 嗯。噗、呼啊
+			DATAFORM 啾。哈呼
 		ENDDATA
 		PRINTFORM %BREAK_K9("末", 咲夜_对象)%
 		PRINTL 」
@@ -163,20 +163,20 @@ CFLAG:250 = 1;初めてキスをしたフラグ※パッチ变更部分
 	ELSE
 		PRINT 「
 		PRINTDATA
-			DATAFORM ……う……
-			DATAFORM むっ……う
-			DATAFORM あぐ、んれぇ
-			DATAFORM ふ……んぐ
-			DATAFORM くっ……う、ん
-			DATAFORM んくぅ……
+			DATAFORM ……呜……
+			DATAFORM 唔……呜
+			DATAFORM 啊咕、嗯咧
+			DATAFORM 呼……嗯咕
+			DATAFORM 咕……呜、嗯
+			DATAFORM 嗯咕呜……
 		ENDDATA
 		PRINTDATA
-			DATAFORM っ。嫌よ。ふ
-			DATAFORM 、くふ
-			DATAFORM ふ……んく
-			DATAFORM ん……
-			DATAFORM 。ふぁ
-			DATAFORM んぅ
+			DATAFORM 。讨厌啦。呼
+			DATAFORM 、咕呼
+			DATAFORM 呼……嗯咕
+			DATAFORM 嗯……
+			DATAFORM 。呼啊
+			DATAFORM 嗯呜
 		ENDDATA
 		PRINTFORM %BREAK_K9("末", 咲夜_对象)%
 		PRINTL 」
@@ -189,52 +189,52 @@ ENDIF
 ;TARGET 90=イラマ 101=颜面骑乘 102=Ａ颜面骑乘 105=Ｗ颜面骑乘 132=口内放尿 210=触手口辱
 PRINT 「
 PRINTDATA
-	DATAFORM ん、んく
-	DATAFORM んれぇ……ぢゅ
-	DATAFORM くふ、ぢゅうっ
-	DATAFORM あむっ
-	DATAFORM んぇ
-	DATAFORM んぁむ
-	DATAFORM んぷ
+	DATAFORM 嗯、嗯咕
+	DATAFORM 嗯咧……啾
+	DATAFORM 咕呼、啾呜
+	DATAFORM 啊唔
+	DATAFORM 嗯诶
+	DATAFORM 嗯啊唔
+	DATAFORM 嗯噗
 ENDDATA
 PRINTDATA
-	DATAFORM 、あむ、ふ
-	DATAFORM 、ふ、ぅぷ
-	DATAFORM ……ん、む、ふぐ
-	DATAFORM ……ふぐぅ。ふ
-	DATAFORM 。ん。ぷ
-	DATAFORM 。ぷふぁ
-	DATAFORM 。あぷ、ふ
-ENDDATA
-PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-
-PRINTDATA
-	DATAFORM はあっ、は
-	DATAFORM ふぅっ！　ん
-	DATAFORM はぷっ！　んぅ
-	DATAFORM はあっ！　はぁ
-	DATAFORM んはぁ
-	DATAFORM はーっ、ふ
-	DATAFORM はぁ
+	DATAFORM 、啊唔、呼
+	DATAFORM 、呼、呜噗
+	DATAFORM ……嗯、唔、呼咕
+	DATAFORM ……呼咕呜。呼
+	DATAFORM 。嗯。噗
+	DATAFORM 。噗呼啊
+	DATAFORM 。啊噗、呼
 ENDDATA
 PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 
 PRINTDATA
-	DATAFORM んく
-	DATAFORM んれぇうぅ
-	DATAFORM くふぅちゅぷ、んぅ
-	DATAFORM んくう、ぢゅ
-	DATAFORM んぇ……むぁ
-	DATAFORM れう
-	DATAFORM んふ
+	DATAFORM 哈啊、哈
+	DATAFORM 呼呜！　嗯
+	DATAFORM 哈噗！　嗯呜
+	DATAFORM 哈啊！　哈啊
+	DATAFORM 嗯哈啊
+	DATAFORM 哈——、呼
+	DATAFORM 哈啊
+ENDDATA
+PRINTFORM %BREAK_K9("中", 咲夜_对象)%
+
+PRINTDATA
+	DATAFORM 嗯咕
+	DATAFORM 嗯咧呜呜
+	DATAFORM 咕呼呜啾噗、嗯呜
+	DATAFORM 嗯咕呜、啾
+	DATAFORM 嗯诶……唔啊
+	DATAFORM 咧呜
+	DATAFORM 嗯呼
 ENDDATA
 PRINTDATA
-	DATAFORM ふぐ。んふぅ
-	DATAFORM んぷ
-	DATAFORM はぷ
-	DATAFORM ……ぉ、ふ
-	DATAFORM ……ん。ぷお
-	DATAFORM ……んぷ、ぢゅ
+	DATAFORM 呼咕。嗯呼呜
+	DATAFORM 嗯噗
+	DATAFORM 哈噗
+	DATAFORM ……哦、呼
+	DATAFORM ……嗯。噗哦
+	DATAFORM ……嗯噗、啾
 ENDDATA
 PRINTFORM %BREAK_K9("末", 咲夜_对象)%
 
@@ -245,4 +245,3 @@ RETURN 0
 ;●戻る
 ;─────────────────────────────────────── 
 RETURN 0
-
