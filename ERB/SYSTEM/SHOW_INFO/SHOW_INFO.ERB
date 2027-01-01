@@ -682,11 +682,13 @@ CALL SINGLE_DRAWLINE
 ;显示该角色的种族与标签
 ;-------------------------------------------------
 @SHOW_TAG(ARG:0)
-IF 种族:(ARG:0):0 < 0
+CALL RACE_DEDUP(ARG:0)
+CALL TAG_DEDUP(ARG:0)
+IF 种族:(ARG:0):0 <= 0
 	RETURN
 ENDIF
 FOR LOCAL, 0, MAX_RACE_SLOT
-	SIF 种族:(ARG:0):LOCAL < 0 || 种族:(ARG:0):LOCAL >= MAX_RACE
+	SIF 种族:(ARG:0):LOCAL <= 0 || 种族:(ARG:0):LOCAL >= MAX_RACE
 		CONTINUE
 	PRINTPLAINFORM [%种族_NAME:(种族:(ARG:0):LOCAL)%]
 NEXT

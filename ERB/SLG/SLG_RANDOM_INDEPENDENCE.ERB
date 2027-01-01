@@ -163,4 +163,9 @@ SIF CFLAG:对象:所属 == CFLAG:MASTER:所属
 SIF CFLAG:对象:所属
 	判定值 -= GET_BONUS_TOTAL(CFLAG:对象:所属, 效果_叛乱率)
 
+;正邪在针妙丸势力时叛乱率降至20%
+IF 对象 == NAME_TO_CHARA("正邪") && GET_COUNTRY_BOSS(CFLAG:对象:所属) == NAME_TO_CHARA("针妙丸")
+	判定值 = 判定值 * 20 / 100
+ENDIF
+
 RETURNF 判定值

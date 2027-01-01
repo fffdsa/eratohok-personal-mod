@@ -287,6 +287,8 @@ FOR LOCAL:0, 0, MAX_UNIT
 	UNIT_SOLDIER:(附庸):(LOCAL:0) -= 扣
 	剩余 -= 扣
 NEXT
+;兵数写变→城上部队表失效(兵数归零的槽必须重扫剔除)
+TMP_MYUNIT_ONCITY_READY = 0
 兵 -= 剩余
 IF 兵 <= 0
 	RETURN 0

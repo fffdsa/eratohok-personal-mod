@@ -1,0 +1,196 @@
+﻿;-------------------------------------------------
+;个人决议：逃跑（被俘专用，只在被俘时显示）
+;条件：主角被俘（CFLAG:MASTER:捕虏先 != 0）
+;      「被俘 3 回合后」由 CAPTURE 时给本决议挂 3 期冷却实现
+;成功：40% 基准，每失败一次 -5%，最多减 6 次（最低 10%）
+;失败：进冷却（随机 3~5 期）；开处刑（CONFIG:304 == 0）时失败 10% 被处刑
+;失败次数只存本决议槽位数据 DECISION_CHARA_DATA
+;-------------------------------------------------
+
+@DECISION_AUTOREG_ESCAPE
+CALL 决议_注册(决议_个人, "PER_ESCAPE")
+RETURN
+
+@条目_定义_PER_ESCAPE
+	条目_名 '= "逃跑"
+	条目_类型 '= "军事"
+	条目_标签 '= "俘虏"
+	条目_条件文本 '= "主角被俘（被俘 3 回合后开放）"
+	条目_效果文本 '= "40% 成功脱身；失败进冷却 3~5 期，成功率-5%；开处刑时失败 10% 被处刑"
+	条目_条件函数名 '= "DECISION_PER_ESCAPE_CONDITION"
+	条目_持续期数 = 0
+	RETURN
+
+;条件：只读判定，只看主角是否被俘
+@DECISION_PER_ESCAPE_CONDITION(角色, 槽位)
+#DIM 角色
+#DIM 槽位
+SIF 角色 != MASTER
+	RETURN 0
+SIF CFLAG:MASTER:捕虏先 == 0
+	RETURN 0
+RETURN 1
+
+;冷却：每次结算后随机 3~5 期（成功已清数据也走冷却，脱身状态下不会显示）
+@DECISION_PER_ESCAPE_COOLDOWN(角色, 槽位)
+#DIM 角色
+#DIM 槽位
+;已脱身：不进冷却
+IF CFLAG:MASTER:捕虏先 == 0
+	RETURN 0
+ENDIF
+RETURN RAND(3, 6)
+
+;结算：判成败
+@DECISION_PER_ESCAPE_RESOLVE(角色, 槽位)
+#DIM 角色
+#DIM 槽位
+#DIM 失败次数
+#DIM 成功率
+#DIM 掷骰
+#DIM 捕虏势力
+#DIM 君主
+
+失败次数 = DECISION_CHARA_DATA:角色:槽位
+IF 失败次数 < 0
+	失败次数 = 0
+ENDIF
+
+;40% 基准，每失败一次 -5%，最多减 6 次
+成功率 = 40 - 5 * MIN(失败次数, 6)
+掷骰 = RAND:100
+
+IF 掷骰 < 成功率
+	;成功：脱身（回原势力；无势力则放浪）
+	PRINTFORML %ANAME(MASTER)%成功逃了出来！
+	CFLAG:MASTER:调教参加フラグ = 0
+	DECISION_CHARA_DATA:角色:槽位 = 0
+	;CAPTURE 内部会 DECISION_CLEAR_CHARA 清掉本角色全部个人决议槽；
+	;回到 DECISION_SETTLE 后因捕虏先=0、_COOLDOWN 返回 0 记成状态3，
+	;下次 DECISION_REFRESH_STATE 遇 捕虏先=0 清回状态0（标签=俘虏专用）。
+	CALL CAPTURE(MASTER, 0)
+	RETURN
+ENDIF
+
+;失败
+PRINTFORML %ANAME(MASTER)%试图逃跑，却被抓了回来……
+失败次数 ++
+IF 失败次数 > 6
+	失败次数 = 6
+ENDIF
+DECISION_CHARA_DATA:角色:槽位 = 失败次数
+
+;开处刑（CONFIG:304 == 0）时，失败有 10% 被处刑
+IF (CONFIG:304 == 0 || (CONFIG:304 == 2 && !IS_TOHO_CHARA(MASTER))) && RAND:100 < 10
+	;俘虏方的势力君主若已陷落（那 7 个关系素质之一），处刑改为「被逆推」惩罚
+	捕虏势力 = CFLAG:MASTER:捕虏先
+	君主 = -1
+	IF IS_COUNTRY(捕虏势力)
+		君主 = GET_COUNTRY_BOSS(捕虏势力)
+	ENDIF
+	IF 君主 >= 0 && DECISION_ESCAPE_BOSS_FALLEN(君主)
+		CALL DECISION_ESCAPE_PUNISH(君主)
+		RETURN
+	ENDIF
+	PRINTFORML 被发现逃跑的%ANAME(MASTER)%，被当场处刑了……
+	CALL EXECUTION(MASTER)
+	FLAG:强制エンドフラグ = 1
+	;处刑后直接收场（回合末 ENDING_CHECK 进 DEAD_END）
+	BEGIN TURNEND
+	RETURN
+ENDIF
+
+PRINTFORML 下一次成功率降至 {40 - 5 * 失败次数}％
+RETURN
+
+;-------------------------------------------------
+;被俘时给逃跑决议挂 3 期冷却（由 @CAPTURE 调用）
+;-------------------------------------------------
+@DECISION_ESCAPE_ON_CAPTURED(角色)
+#DIM 角色
+#DIM 槽位
+
+IF 角色 != MASTER
+	RETURN
+ENDIF
+;确保池与槽位表已建（老档首次遇到新决议时靠这里补槽）
+CALL DECISION_BUILD_POOL
+FOR 槽位, 0, 决议_槽位上限
+	IF 决议_SLOT_ENG:(决议_个人):(槽位) == "PER_ESCAPE"
+		CALL DECISION_SET_STATE(决议_个人, 角色, 槽位, 4)
+		CALL DECISION_SET_COOLDOWN(决议_个人, 角色, 槽位, 3)
+		CALL DECISION_SET_DATA(决议_个人, 角色, 槽位, 0)
+		RETURN
+	ENDIF
+NEXT
+RETURN
+
+;-------------------------------------------------
+;君主是否已对主人公陷落（7 个关系素质之一）
+;亲友/恋慕/亲爱/服从/隶属/主人/所有者
+;-------------------------------------------------
+@DECISION_ESCAPE_BOSS_FALLEN(君主)
+#FUNCTION
+#DIM 君主
+IF 君主 < 0
+	RETURNF 0
+ENDIF
+RETURNF TALENT:(君主):亲友 || TALENT:(君主):恋慕 || TALENT:(君主):亲爱 || TALENT:(君主):服从 || TALENT:(君主):隶属 || TALENT:(君主):主人 || TALENT:(君主):所有者
+
+;-------------------------------------------------
+;逃跑失败惩罚：被已陷落的君主逆推（按有无阴茎分场景）
+;-------------------------------------------------
+@DECISION_ESCAPE_PUNISH(君主)
+#DIM 君主
+#DIM 君有茎
+#DIM 主有茎
+#DIM 君有膣
+#DIM 主有膣
+#DIMS 相手名
+
+相手名 '= ANAME(君主)
+君有茎 = HAS_PENIS(君主)
+主有茎 = HAS_PENIS(MASTER)
+君有膣 = HAS_VAGINA(君主)
+主有膣 = HAS_VAGINA(MASTER)
+
+;通用旁白开头（无人物台词）
+PRINTFORML 被发现逃跑的%ANAME(MASTER)%，被带到了%ANAME(君主)%面前。
+PRINTFORML %ANAME(君主)%没有发怒，只是打量着%ANAME(MASTER)%，随后下令把罚场清空、门关上。
+PRINTFORML 作为逃跑的惩罚，%ANAME(MASTER)%被按倒在床榻上，衣带被一件件解开。
+
+SELECTCASE (君有茎 * 2 + 主有茎)
+	CASE 3
+		;君主有茎 × 主角有茎
+		PRINTFORML 两个都有那根的躯体紧贴在一起，%ANAME(君主)%把%ANAME(MASTER)%的手按在头顶，
+		PRINTFORML 两根挺立之物相互摩擦，直到双方都在彼此手中泄了出来。
+		CALL FUCK(MASTER, "欲望, 性技, Ｃ, Ａ, Ｂ, Ｍ, 接吻, 口淫, Ａ性交", "接吻丧失, Ａ处女丧失, 肠内射精, 口内射精", GET_ID(君主), @"%相手名%的肉棒", 相手名, "", "逃跑失败被逆推惩罚")
+	CASE 2
+		;君主有茎 × 主角无茎（主角有阴道）
+		PRINTFORML %ANAME(君主)%把%ANAME(MASTER)%的双腿架起，挺身压了下去，
+		PRINTFORML 一次又一次顶到最深处，直到把白浊灌满了%ANAME(MASTER)%的体内。
+		CALL FUCK(MASTER, "欲望, 性技, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交, Ａ性交", "接吻丧失, 处女丧失, Ａ处女丧失, 膣内射精, 肠内射精, 口内射精", GET_ID(君主), @"%相手名%的肉棒", 相手名, "", "逃跑失败被逆推惩罚")
+	CASE 1
+		;君主无茎（有阴道） × 主角有茎
+		PRINTFORML 君主自己坐了上去，腰肢缓缓落下，把%ANAME(MASTER)%的挺立吞了进去，
+		PRINTFORML 主动权完全在君主手中，%ANAME(MASTER)%只能任其摆布到被榨干为止。
+		CALL FUCK(MASTER, "欲望, 性技, Ｃ, Ｖ, Ｂ, Ｍ, 接吻, 口淫, Ｖ性交", "接吻丧失, 口内射精", GET_ID(君主), @"%相手名%的唇", 相手名, "", "逃跑失败被逆推惩罚")
+	CASEELSE
+		;双方都无茎：百合向
+		PRINTFORML 两具没有那根的身体紧紧缠在一起，君主用唇舌和指尖把主角玩弄到浑身发软，
+		PRINTFORML 连最后一点逃跑的力气也被抽干，只能瘫软在君主怀里喘息。
+		CALL FUCK(MASTER, "欲望, 性技, Ｃ, Ｖ, Ｂ, Ｍ, Ａ, 百合, 接吻, 口淫", "接吻丧失, 处女丧失, Ａ处女丧失", GET_ID(君主), @"%相手名%的嘴唇", 相手名, "", "逃跑失败被逆推惩罚（百合）")
+ENDSELECT
+
+;扶她（女双：有茎又有膣）补一段旁白
+IF 君有茎 && 君有膣
+	PRINTFORML 君主的躯体现出了雌雄难辨的模样——既有挺立的肉棒，也有湿润的蜜处；
+	PRINTFORML %ANAME(MASTER)%被用两种方式轮番惩罚，直到再也分不清该往哪边承接。
+ELSEIF 主有茎 && 主有膣
+	PRINTFORML %ANAME(MASTER)%的身体同样兼具两处，君主一边把玩其一，一边从另一处索取，
+	PRINTFORML 逃跑的念头在反复的刺激中被彻底冲散。
+ENDIF
+
+PRINTFORMW 惩罚结束后，%ANAME(MASTER)%软倒在床榻上，逃跑的心思已经荡然无存。
+;逆推惩罚也照常进冷却
+RETURN

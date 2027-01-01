@@ -45,16 +45,18 @@ SIF TMP_MYUNIT_ONCITY_READY
 VARSET TMP_UNIT_ONCITY_CNT, 0
 VARSET TMP_UNIT_ONCITY_NUM, 0
 VARSET TMP_MYUNIT_ONCITY, 0
-TMP_MYUNIT_ONCITY_READY = 1
-
+;位置 0 表示部队无驻地，不作有效城市下标；仅 1..MAX_CITY-1 入表
+;（原写法未排除 0，会把无驻地部队登记进 0 号行）
 FOR LOCAL:0, 1, MAX_COUNTRY
 	IF IS_COUNTRY(LOCAL:0)
 		;单位扫描必须用 MAX_UNIT，禁止硬编码 10/20（历史：漏扫 10~19 号部队）
 		FOR LOCAL:1, 0, MAX_UNIT
 			IF UNIT_SOLDIER:(LOCAL:0):(LOCAL:1) > 0
 				LOCAL:3 = UNIT_POSITION:(LOCAL:0):(LOCAL:1)
+				SIF !INRANGE(LOCAL:3, 1, MAX_CITY - 1)
+					CONTINUE
 				;自军の部队だけは都市ごとの表に立てておく(IS_STAY_MYUNIT用)
-				IF LOCAL:0 == CFLAG:MASTER:所属 && INRANGE(LOCAL:3, 0, MAX_CITY)
+				IF LOCAL:0 == CFLAG:MASTER:所属
 					TMP_MYUNIT_ONCITY:(LOCAL:3) = 1
 				ENDIF
 				;槽位上限取表实际宽度（MAX_UNIT_ONCITY），随表维度自动适配
@@ -69,6 +71,8 @@ FOR LOCAL:0, 1, MAX_COUNTRY
 		NEXT
 	ENDIF
 NEXT
+;构建完成后才置 READY，避免中途异常留下半成品表仍被当作可用
+TMP_MYUNIT_ONCITY_READY = 1
 
 ;-------------------------------------------------
 ;单位扫描自检：每回合核对存活部队是否都已登记进城上部队表

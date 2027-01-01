@@ -104,7 +104,7 @@ FOR LOCAL, 0, CHARANUM
 	;MASTERではなく、MASTER所属势力の君主でもなく、同じ国に所属。もし结果国が野盗なら女であること。动物はだめ。(从属国パッチ)保护国はだめ。
 	IF LOCAL != MASTER && !IS_SP_CHARA(LOCAL) && LOCAL != GET_COUNTRY_BOSS(CFLAG:MASTER:所属) && CFLAG:(LOCAL):所属 == CFLAG:MASTER:所属 && !CFLAG:(LOCAL):捕虏先 && (结果国 != 土匪 || IS_FEMALE(LOCAL)) && !IS_ANIMAL(LOCAL) && 边境伯である:LOCAL:0 != 1
 		;0 ~ 「四能力の10倍と、好感度・从属度・依存度の1/10の总和」　の乱数を保存
-		候补キャラ:LOCAL = RAND(0, MAX((ABL:LOCAL:武斗 + ABL:LOCAL:防卫 + ABL:LOCAL:知略 + ABL:LOCAL:政治) * 10 + (CFLAG:LOCAL:好感度 + CFLAG:LOCAL:从属度 + CFLAG:LOCAL:依存度 + CFLAG:(LOCAL):支配度) / 10, 1))
+		候补キャラ:LOCAL = RAND(0, MAX((ABL:LOCAL:武斗 + ABL:LOCAL:防卫 + ABL:LOCAL:知略 + ABL:LOCAL:政治) * 10 + (CFLAG:LOCAL:好感度 + CFLAG:LOCAL:从属度 + CFLAG:LOCAL:依存度 + CFLAG:(LOCAL):支配度) / 10, 1) * ((GET_ID(结果君主) > 0 && GET_ID(LOCAL) > 0 && LOCAL != 结果君主 && (HAS_SAME_FATHER(LOCAL, 结果君主) || HAS_SAME_MOTHER(LOCAL, 结果君主) || IS_FATHER(LOCAL, 结果君主) || IS_MOTHER(LOCAL, 结果君主) || IS_FATHER(结果君主, LOCAL) || IS_MOTHER(结果君主, LOCAL))) ? 1 # 2))
 		候补数 ++
 	ENDIF
 NEXT
@@ -341,7 +341,7 @@ IF 结果国 != 土匪
 		;结果国所属で、捕虏ではなく、首领ではない。かつ女である。动物はだめ。
 		IF CFLAG:LOCAL:所属 == 结果国 && !CFLAG:(LOCAL):捕虏先 && LOCAL != GET_COUNTRY_BOSS(结果国) && IS_FEMALE(LOCAL) && !IS_ANIMAL(LOCAL)
 			;0 ~ 「三能力の10倍と、好感度・从属度・依存度の1/10の总和」　の乱数を保存
-			候补キャラ:LOCAL = RAND(0, MAX((ABL:LOCAL:武斗 + ABL:LOCAL:防卫 + ABL:LOCAL:知略 + ABL:LOCAL:政治) * 10 + (CFLAG:LOCAL:好感度 + CFLAG:LOCAL:从属度 + CFLAG:LOCAL:依存度 + CFLAG:(LOCAL):支配度) / 10, 1))
+			候补キャラ:LOCAL = RAND(0, MAX((ABL:LOCAL:武斗 + ABL:LOCAL:防卫 + ABL:LOCAL:知略 + ABL:LOCAL:政治) * 10 + (CFLAG:LOCAL:好感度 + CFLAG:LOCAL:从属度 + CFLAG:LOCAL:依存度 + CFLAG:(LOCAL):支配度) / 10, 1) * ((GET_ID(结果君主) > 0 && GET_ID(LOCAL) > 0 && LOCAL != 结果君主 && (HAS_SAME_FATHER(LOCAL, 结果君主) || HAS_SAME_MOTHER(LOCAL, 结果君主) || IS_FATHER(LOCAL, 结果君主) || IS_MOTHER(LOCAL, 结果君主) || IS_FATHER(结果君主, LOCAL) || IS_MOTHER(结果君主, LOCAL))) ? 1 # 2))
 			候补数 ++
 		ENDIF
 	NEXT
@@ -487,4 +487,3 @@ ELSE
 	DVAR:资金援助要求_发生禁止カウンタ = 10
 ENDIF
 RETURN 1
-

@@ -148,7 +148,34 @@ IF TALENT:对象:カスタムキャラバージョン < GET_VERSION_VALUE("1.20.
 	NEXT
 ENDIF
 
-
+;种族/标签编号整体 +1（0 改为空槽；旧 0=人类 → 1）：
+;自定义角色存档若存于旧编号，读入时换算一次（角色自带标记 0=未换算、1=已换算）
+IF 种族标签编号版本:对象:0 < 1
+	FOR LOCAL, 0, MAX_RACE_SLOT
+		IF 种族:对象:LOCAL == -1
+			种族:对象:LOCAL = 0
+		ELSEIF 种族:对象:LOCAL == 0
+			种族:对象:LOCAL = 1
+		ELSE
+			种族:对象:LOCAL ++
+		ENDIF
+	NEXT
+	;旧 TAG 数组只有 32 槽（0..31），换算只走旧槽
+	FOR LOCAL, 0, 32
+		IF TAG:对象:LOCAL == -1
+			TAG:对象:LOCAL = 0
+		ELSEIF TAG:对象:LOCAL == 0
+			TAG:对象:LOCAL = 1
+		ELSE
+			TAG:对象:LOCAL ++
+		ENDIF
+	NEXT
+	TAG:对象:32 = 0
+	TAG:对象:33 = 0
+	CALL TAG_DEDUP(对象)
+	CALL RACE_DEDUP(对象)
+	种族标签编号版本:对象:0 = 1
+ENDIF
 
 RETURN
 
