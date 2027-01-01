@@ -3561,6 +3561,9 @@ SIF CFLAG:对象:捕虏先 != 势力番号
 CFLAG:对象:捕虏先 = 势力番号
 ;被俘：个人决议状态停摆无意义，清掉（E-DEC-05）
 CALL DECISION_CLEAR_CHARA(对象)
+;主角被俘：逃跑决议挂 3 期冷却（被俘 3 回合后才开放）
+SIF 对象 == MASTER && 势力番号 != 0
+	CALL DECISION_ESCAPE_ON_CAPTURED(对象)
 
 ;所属无しの场合、特殊状态を变更
 IF 对象 != MASTER && CFLAG:对象:所属 == 0
