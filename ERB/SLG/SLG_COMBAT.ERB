@@ -155,7 +155,7 @@ IF UNIT_SOLDIER:(ARG:0):(ARG:1) <= 0
 	;将の捕获
 	CALL UNIT_BREAK(1, ARG:2, ARG:3, ARG:0, ARG:1)
 	;战败收拢残兵(我方部队覆灭,按兵力对比回收)
-	CALL 收拢残兵(ARG:0, 原兵力1, 原兵力2)
+	CALL 收拢残兵(ARG:0, 原兵力1, 原兵力2, 0)
 	;坏灭した部队の后始末
 	CALL CLEAR_UNIT(ARG:0, ARG:1)
 ENDIF
@@ -195,7 +195,7 @@ IF UNIT_SOLDIER:(ARG:2):(ARG:3) <= 0
 		CALL UNIT_BREAK(0, ARG:0, ARG:1, ARG:2, ARG:3)
 
 	;战败收拢残兵(敌方部队覆灭,按兵力对比回收)
-	CALL 收拢残兵(ARG:2, 原兵力2, 原兵力1)
+	CALL 收拢残兵(ARG:2, 原兵力2, 原兵力1, 1)
 	;坏灭した部队の后始末
 	CALL CLEAR_UNIT(ARG:2, ARG:3)
 ENDIF
@@ -508,7 +508,7 @@ IF UNIT_SOLDIER:(ARG:0):(ARG:1) <= 0
 	ENDIF
 
 	;战败收拢残兵(攻城部队覆灭,按兵力对比回收)
-	CALL 收拢残兵(ARG:0, 原兵力1, 原兵力2)
+	CALL 收拢残兵(ARG:0, 原兵力1, 原兵力2, 0)
 	;坏灭した部队の后始末
 	CALL CLEAR_UNIT(ARG:0, ARG:1)
 
@@ -552,6 +552,7 @@ VARSET BATTLE_RATE_GRD_B, 0
 VARSET BATTLE_FORCE_SCHEME, -1
 VARSET BATTLE_SKILL_SEALED, 0
 VARSET BATTLE_SUMMONED_CHARA, 0
+VARSET BATTLE_个人残兵回收次数, 0
 
 CALL GET_COMMANDER_ALL(ARG:0, ARG:1)
 CALL SET_BATTLE_MIRROR_VAL(0, RESULT:0, RESULT:1, RESULT:2)
@@ -1788,18 +1789,23 @@ RETURNF LOCAL:0 / 100
 ;战败收拢残兵
 ;己方部队覆灭时,按双方兵力对比回收一部分残兵回国库。
 ;兵力比 = 敌兵 * 100 / 我兵:100=均势(全回收),150=半,200以上=全歼。
-;势力加成:键43(百分比,10000=100%)。
+;势力加成:键43(百分比,10000=100%)；ARG:3=本场战斗阵营侧(0攻/1守,-1不计个人加成)。
 ;ARG:0=势力 ARG:1=己方原兵力 ARG:2=敌方兵力
 ;-------------------------------------------------
-@收拢残兵(ARG:0, ARG:1, ARG:2)
+@收拢残兵(ARG:0, ARG:1, ARG:2, ARG:3 = -1)
 #DIM 兵力比
 #DIM 回收率
 #DIM 回收兵
+#DIM 个人残兵回收加成
+个人残兵回收加成 = 0
+IF ARG:3 >= 0
+	个人残兵回收加成 = BATTLE_个人残兵回收次数:(ARG:3) * 100
+ENDIF
 SIF ARG:1 <= 0
 	RETURN
 兵力比 = ARG:2 * 100 / ARG:1
 回收率 = RAND(0, 30) * MIN(MAX(200 - 兵力比, 0), 100) / 100
-回收率 = 回收率 * (10000 + GET_BONUS_TOTAL(ARG:0, 效果_残兵回收)) / 10000
+回收率 = 回收率 * (10000 + GET_BONUS_TOTAL(ARG:0, 效果_残兵回收) + 个人残兵回收加成) / 10000
 回收兵 = MIN(ARG:1 * 回收率 / 100, ARG:1)
 SIF 回收兵 <= 0
 	RETURN
