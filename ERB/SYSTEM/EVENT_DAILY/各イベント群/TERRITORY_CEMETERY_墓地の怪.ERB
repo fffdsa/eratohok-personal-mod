@@ -6,6 +6,13 @@
 ;これにコンフィグ项目の发生频度がかけられるので、必ずしもこの通りにはならない
 ;---------------------
 @EVENT_DAILY_TERRITORY_CEMETERY_RATE()
+#DIM 墓地
+墓地 = GET_CITYNUMBER("墓地")
+IF 墓地 != -1
+	IF IS_COUNTRY(CFLAG:MASTER:所属) && CITY_OWNER:墓地 == CFLAG:MASTER:所属
+		RETURN 100
+	ENDIF
+ENDIF
 RETURN 50
 
 
@@ -14,13 +21,6 @@ RETURN 50
 ;〇期以降になると发生するとか、デイリー侧で利用している变数が-1だったら起こさない　みたいなはじき方をするときに使う
 ;---------------------
 @EVENT_DAILY_TERRITORY_CEMETERY_DECISION()
-#DIM 墓地
-墓地 = GET_CITYNUMBER("墓地")
-
-SIF 墓地 == -1
-	RETURN 0
-SIF CITY_OWNER:墓地 != CFLAG:MASTER:所属
-	RETURN 0
 SIF DVAR:墓地の怪_发生フラグ == 1
 	RETURN 0
 
@@ -43,9 +43,16 @@ RETURN デイリー_ジャンル_エロ
 @EVENT_DAILY_TERRITORY_CEMETERY
 #DIM 青娥
 #DIM 墓地
+#DIM 墓地防守有效
 #DIM 对象
 
 墓地 = GET_CITYNUMBER("墓地")
+墓地防守有效 = 0
+IF 墓地 != -1
+	IF IS_COUNTRY(CFLAG:MASTER:所属) && CITY_OWNER:墓地 == CFLAG:MASTER:所属
+		墓地防守有效 = 1
+	ENDIF
+ENDIF
 
 青娥 = NAME_TO_CHARA("青娥")
 
@@ -157,6 +164,7 @@ IF ABL:MASTER:武斗 / 10 + RAND:10 + (LOCAL:0 * 5) >= 10
 					ABL:对象:歌唱 = 15 + RAND:20
 					ABL:对象:料理 = 15 + RAND:20
 					CALL LEARN_SKILL_GENERAL_BY_NAME(对象, "偷袭＋＋")
+					CALL SKILL_LEARN(对象, スキル_ジャンル_PERSONAL, 0, 45)
 					TALENT:对象:合意 = 1
 					CALL CHANGE_COUNTRY(对象, CFLAG:MASTER:所属, 1)
 					CFLAG:对象:好感度 = 1200
@@ -174,8 +182,10 @@ IF ABL:MASTER:武斗 / 10 + RAND:10 + (LOCAL:0 * 5) >= 10
 		PRINTFORMW %ANAME(MASTER)%抓住了她
 	ENDIF
 	PRINTFORML 之后，在墓地就没有听说妖怪的目击情报了
-	CITY_GUARD:墓地 += 25
-	CALL COLOR_PRINTW("解决事件提高了领地的安全，墓地的防御值上升了", カラー_注意)
+	IF 墓地防守有效
+		CITY_GUARD:墓地 += 25
+		CALL COLOR_PRINTW("解决事件提高了领地的安全，墓地的防御值上升了", カラー_注意)
+	ENDIF
 ELSE
 	PRINTFORMW 输了……
 	IF IS_MALE(MASTER)
@@ -210,12 +220,14 @@ ELSE
 		PRINTFORML
 		PRINTFORMW 第二天早上，破破烂烂的%ANAME(MASTER)%被放置在了墓地的角落里
 	ENDIF
-	IF CITY_GUARD:墓地 > 25
-		CITY_GUARD:墓地 -= 25
-	ELSE
-		CITY_GUARD:墓地 -= CITY_GUARD:墓地
+	IF 墓地防守有效
+		IF CITY_GUARD:墓地 > 25
+			CITY_GUARD:墓地 -= 25
+		ELSE
+			CITY_GUARD:墓地 -= CITY_GUARD:墓地
+		ENDIF
+		CALL COLOR_PRINTW("作为一系列事件没能解决的后果，领地上民众的不安高涨了，墓地的防卫值减少了…",カラー_注意)
 	ENDIF
-	CALL COLOR_PRINTW("作为一系列事件没能解决的后果，领地上民众的不安高涨了，墓地的防卫值减少了…",カラー_注意)
 	;TranslatedMark "事件は解决できず领民の不安が高まった结果、墓地の防卫值が减少した…", カラー_注意
 ENDIF
 DVAR:墓地の怪_发生フラグ = 1
