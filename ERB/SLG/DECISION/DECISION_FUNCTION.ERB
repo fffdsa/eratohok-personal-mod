@@ -399,16 +399,30 @@ IF 条目_有定义(条目分类, 槽位)
 	CALL 条目_结算(条目分类, 槽位, 所有者)
 	SIF RESULT == 0
 		TRYCALLFORM DECISION_%ENG%_RESOLVE(所有者, 槽位)
-	冷却 = 条目_表_冷却期数:(条目分类):(槽位)
+	;内容想按状态决定冷却时可写 _COOLDOWN：必须显式 RETURN 数值（0=不进冷却，>0=覆盖静态冷却期数）
+	RESULT = -1
+	TRYCCALLFORM DECISION_%ENG%_COOLDOWN(所有者, 槽位)
+	CATCH
+		RESULT = -1
+	ENDCATCH
+	IF RESULT < 0
+		冷却 = 条目_表_冷却期数:(条目分类):(槽位)
+	ELSE
+		冷却 = RESULT
+	ENDIF
 ELSE
 	TRYCALLFORM DECISION_%ENG%_RESOLVE(所有者, 槽位)
 	;结算后去向：_COOLDOWN > 0 = 可重复决议进冷却（状态4），否则置已完成
-	RESULT = 0
+	RESULT = -1
 	TRYCCALLFORM DECISION_%ENG%_COOLDOWN(所有者, 槽位)
 	CATCH
-		RESULT = 0
+		RESULT = -1
 	ENDCATCH
-	冷却 = RESULT
+	IF RESULT < 0
+		冷却 = 0
+	ELSE
+		冷却 = RESULT
+	ENDIF
 ENDIF
 IF 冷却 > 0
 	CALL DECISION_SET_STATE(分类, 所有者, 槽位, 4)
@@ -451,14 +465,22 @@ RETURN
 #DIM 槽位
 #DIMS ENG
 #DIM 条目分类
+#DIMS 标签串
 
 条目分类 = 条目_分类号(条目_系统_决议, 分类)
 
 ENG '= DECISION_NAME_ENG:(分类):(槽位)
 SIF ENG == ""
 	RETURN
-SIF DECISION_GET_STATE(分类, 所有者, 槽位) > 1
+IF DECISION_GET_STATE(分类, 所有者, 槽位) > 1
+	;俘虏标签决议：所有者已脱身（捕虏先=0）后把冷却/已完成清回未出现
+	标签串 = %条目_表_标签:(条目分类):(槽位)%
+	IF 条目_有定义(条目分类, 槽位) && 分类 == 决议_个人 && STRFIND(标签串, "俘虏") != -1 && CFLAG:所有者:捕虏先 == 0
+		CALL DECISION_SET_STATE(分类, 所有者, 槽位, 0)
+		CALL DECISION_SET_COOLDOWN(分类, 所有者, 槽位, 0)
+	ENDIF
 	RETURN
+ENDIF
 IF DECISION_DEBUG_GATE_FORCE
 	RESULT = 1
 ELSEIF 条目_有定义(条目分类, 槽位)
@@ -467,8 +489,13 @@ ELSE
 	RESULT = 0
 	TRYCALLFORM DECISION_%ENG%_CONDITION(所有者, 槽位)
 ENDIF
-;放浪白名单：默认不显示，决议自己定义了 _ALLOW_WHEN_WANDERING 且 RETURN 1 才放行
-IF !IS_COUNTRY(CFLAG:MASTER:所属)
+;场景标签：有标签 → 只在该标签列出的场景显示；无标签 → 走旧放浪白名单（放浪外不限）
+IF 条目_有定义(条目分类, 槽位) && 条目_表_标签:(条目分类):(槽位) != ""
+	标签串 = %条目_表_标签:(条目分类):(槽位)%
+	IF RESULT == 1 && !DECISION_SCENE_TAG_ALLOW(标签串, 所有者)
+		RESULT = 0
+	ENDIF
+ELSEIF !IS_COUNTRY(CFLAG:MASTER:所属)
 	RESULT = 0
 	TRYCALLFORM DECISION_%ENG%_ALLOW_WHEN_WANDERING(所有者, 槽位)
 ENDIF
@@ -479,6 +506,58 @@ ELSEIF RESULT == 0 && DECISION_GET_STATE(分类, 所有者, 槽位) == 1
 	CALL DECISION_SET_STATE(分类, 所有者, 槽位, 0)
 ENDIF
 RETURN
+
+;-------------------------------------------------
+;当前场景：放浪 > 据点(TIME==0) > 战略
+;-------------------------------------------------
+@DECISION_CURRENT_SCENE
+#FUNCTION
+IF !IS_COUNTRY(CFLAG:MASTER:所属)
+	RETURNF 决议_场景_放浪
+ELSEIF TIME == 0
+	RETURNF 决议_场景_据点
+ELSE
+	RETURNF 决议_场景_战略
+ENDIF
+
+;-------------------------------------------------
+;标签串允许当前场景？空串 = 不限；全角顿号分隔
+;-------------------------------------------------
+@DECISION_SCENE_TAG_ALLOW(标签串, 所有者)
+#FUNCTION
+#DIMS 标签串
+#DIM 所有者
+#DIM 场景
+#DIM 段数
+#DIM 序号
+#DIM 被俘
+#DIMS 段, 16
+
+IF 标签串 == ""
+	RETURNF 1
+ENDIF
+场景 = DECISION_CURRENT_SCENE()
+SPLIT 标签串, "、", 段
+段数 = RESULT
+FOR 序号, 0, 段数
+	IF 段:序号 == "俘虏"
+		;俘虏标签：被俘状态专用（所有者本人捕虏先非 0）；可与其它场景标签顿号并列
+		被俘 = 0
+		IF 所有者 >= 0 && 所有者 < CHARANUM
+			被俘 = CFLAG:(所有者):捕虏先 != 0
+		ENDIF
+		IF 被俘
+			RETURNF 1
+		ENDIF
+	ELSEIF 段:序号 == "放浪" && 场景 == 决议_场景_放浪
+		RETURNF 1
+	ELSEIF 段:序号 == "据点" && 场景 == 决议_场景_据点
+		RETURNF 1
+	ELSEIF 段:序号 == "战略" && 场景 == 决议_场景_战略
+		RETURNF 1
+	ENDIF
+NEXT
+RETURNF 0
 
 ;-------------------------------------------------
 ;状态文字（RESULTS:0）
