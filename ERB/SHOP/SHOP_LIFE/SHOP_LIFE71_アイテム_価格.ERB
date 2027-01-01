@@ -1,284 +1,565 @@
 ﻿;-------------------------------------------------
-; 道具价格表（#FUNCTION，只能在表达式里调用，不能 CALL）
-;   主数据：SHOP_ITEM_PRICE.ERH 的 #DIM CONST 物价_编号
-;   兜底  ：ITEMPRICE（原版 Item.csv）
-;   写法照 @服装价格：SELECTCASE ARG:0 + RETURNF
+; 道具价格查询（#FUNCTION，只能在表达式里调用）
+;   数据源：SHOP_ITEM_PRICE.ERH 的 物品名_价格 / _开发 / _调教
+;   类型：0=价格 1=开发 2=调教
+;   表里没有的走 Item.csv 的 ITEMPRICE 兜底
 ;-------------------------------------------------
-@SHOP_ITEM_PRICE_TABLE(ARG:0)
+@SHOP_ITEM_PRICE_TABLE(ARG:0, 类型 = 0)
 #FUNCTION
+#DIM 类型
 
 SELECTCASE ARG:0
 	CASE 100
-		IF 物价_100 > 0
-			RETURNF 物价_100
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 梳子_开发
+			CASE 2
+				RETURNF 梳子_调教
+		ENDSELECT
+		RETURNF 梳子_价格
 	CASE 110
-		IF 物价_110 > 0
-			RETURNF 物价_110
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 鞭_开发
+			CASE 2
+				RETURNF 鞭_调教
+		ENDSELECT
+		RETURNF 鞭_价格
 	CASE 111
-		IF 物价_111 > 0
-			RETURNF 物价_111
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 针_开发
+			CASE 2
+				RETURNF 针_调教
+		ENDSELECT
+		RETURNF 针_价格
 	CASE 112
-		IF 物价_112 > 0
-			RETURNF 物价_112
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 绳_开发
+			CASE 2
+				RETURNF 绳_调教
+		ENDSELECT
+		RETURNF 绳_价格
 	CASE 113
-		IF 物价_113 > 0
-			RETURNF 物价_113
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 浣肠_开发
+			CASE 2
+				RETURNF 浣肠_调教
+		ENDSELECT
+		RETURNF 浣肠_价格
 	CASE 114
-		IF 物价_114 > 0
-			RETURNF 物价_114
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 口枷_开发
+			CASE 2
+				RETURNF 口枷_调教
+		ENDSELECT
+		RETURNF 口枷_价格
 	CASE 115
-		IF 物价_115 > 0
-			RETURNF 物价_115
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 眼罩_开发
+			CASE 2
+				RETURNF 眼罩_调教
+		ENDSELECT
+		RETURNF 眼罩_价格
 	CASE 116
-		IF 物价_116 > 0
-			RETURNF 物价_116
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 剃刀_开发
+			CASE 2
+				RETURNF 剃刀_调教
+		ENDSELECT
+		RETURNF 剃刀_价格
 	CASE 117
-		IF 物价_117 > 0
-			RETURNF 物价_117
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 鼻勾_开发
+			CASE 2
+				RETURNF 鼻勾_调教
+		ENDSELECT
+		RETURNF 鼻勾_价格
 	CASE 140
-		IF 物价_140 > 0
-			RETURNF 物价_140
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 淫具目录_开发
+			CASE 2
+				RETURNF 淫具目录_调教
+		ENDSELECT
+		RETURNF 淫具目录_价格
 	CASE 141
-		IF 物价_141 > 0
-			RETURNF 物价_141
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 太平要术之书_开发
+			CASE 2
+				RETURNF 太平要术之书_调教
+		ENDSELECT
+		RETURNF 太平要术之书_价格
 	CASE 142
-		IF 物价_142 > 0
-			RETURNF 物价_142
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 淫技大全_开发
+			CASE 2
+				RETURNF 淫技大全_调教
+		ENDSELECT
+		RETURNF 淫技大全_价格
 	CASE 150
-		IF 物价_150 > 0
-			RETURNF 物价_150
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 浊酒_开发
+			CASE 2
+				RETURNF 浊酒_调教
+		ENDSELECT
+		RETURNF 浊酒_价格
 	CASE 151
-		IF 物价_151 > 0
-			RETURNF 物价_151
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 清酒_开发
+			CASE 2
+				RETURNF 清酒_调教
+		ENDSELECT
+		RETURNF 清酒_价格
 	CASE 152
-		IF 物价_152 > 0
-			RETURNF 物价_152
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 葡萄酒_开发
+			CASE 2
+				RETURNF 葡萄酒_调教
+		ENDSELECT
+		RETURNF 葡萄酒_价格
 	CASE 153
-		IF 物价_153 > 0
-			RETURNF 物价_153
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 麦酒_开发
+			CASE 2
+				RETURNF 麦酒_调教
+		ENDSELECT
+		RETURNF 麦酒_价格
 	CASE 154
-		IF 物价_154 > 0
-			RETURNF 物价_154
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 蜂蜜水_开发
+			CASE 2
+				RETURNF 蜂蜜水_调教
+		ENDSELECT
+		RETURNF 蜂蜜水_价格
 	CASE 160
-		IF 物价_160 > 0
-			RETURNF 物价_160
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 润滑液_开发
+			CASE 2
+				RETURNF 润滑液_调教
+		ENDSELECT
+		RETURNF 润滑液_价格
 	CASE 161
-		IF 物价_161 > 0
-			RETURNF 物价_161
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 利尿剂_开发
+			CASE 2
+				RETURNF 利尿剂_调教
+		ENDSELECT
+		RETURNF 利尿剂_价格
 	CASE 162
-		IF 物价_162 > 0
-			RETURNF 物价_162
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 避孕套_开发
+			CASE 2
+				RETURNF 避孕套_调教
+		ENDSELECT
+		RETURNF 避孕套_价格
 	CASE 170
-		IF 物价_170 > 0
-			RETURNF 物价_170
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 替身人偶_开发
+			CASE 2
+				RETURNF 替身人偶_调教
+		ENDSELECT
+		RETURNF 替身人偶_价格
 	CASE 200
-		IF 物价_200 > 0
-			RETURNF 物价_200
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 跳蛋_开发
+			CASE 2
+				RETURNF 跳蛋_调教
+		ENDSELECT
+		RETURNF 跳蛋_价格
 	CASE 201
-		IF 物价_201 > 0
-			RETURNF 物价_201
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 振动棒_开发
+			CASE 2
+				RETURNF 振动棒_调教
+		ENDSELECT
+		RETURNF 振动棒_价格
 	CASE 202
-		IF 物价_202 > 0
-			RETURNF 物价_202
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 肛用振动棒_开发
+			CASE 2
+				RETURNF 肛用振动棒_调教
+		ENDSELECT
+		RETURNF 肛用振动棒_价格
 	CASE 203
-		IF 物价_203 > 0
-			RETURNF 物价_203
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 穿戴式假阴茎_开发
+			CASE 2
+				RETURNF 穿戴式假阴茎_调教
+		ENDSELECT
+		RETURNF 穿戴式假阴茎_价格
 	CASE 204
-		IF 物价_204 > 0
-			RETURNF 物价_204
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 飞机杯_开发
+			CASE 2
+				RETURNF 飞机杯_调教
+		ENDSELECT
+		RETURNF 飞机杯_价格
 	CASE 206
-		IF 物价_206 > 0
-			RETURNF 物价_206
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 阴蒂夹_开发
+			CASE 2
+				RETURNF 阴蒂夹_调教
+		ENDSELECT
+		RETURNF 阴蒂夹_价格
 	CASE 207
-		IF 物价_207 > 0
-			RETURNF 物价_207
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 乳头夹_开发
+			CASE 2
+				RETURNF 乳头夹_调教
+		ENDSELECT
+		RETURNF 乳头夹_价格
 	CASE 208
-		IF 物价_208 > 0
-			RETURNF 物价_208
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 双头龙_开发
+			CASE 2
+				RETURNF 双头龙_调教
+		ENDSELECT
+		RETURNF 双头龙_价格
 	CASE 209
-		IF 物价_209 > 0
-			RETURNF 物价_209
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 扩张气球_开发
+			CASE 2
+				RETURNF 扩张气球_调教
+		ENDSELECT
+		RETURNF 扩张气球_价格
 	CASE 210
-		IF 物价_210 > 0
-			RETURNF 物价_210
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 触手部屋_开发
+			CASE 2
+				RETURNF 触手部屋_调教
+		ENDSELECT
+		RETURNF 触手部屋_价格
 	CASE 211
-		IF 物价_211 > 0
-			RETURNF 物价_211
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 隙间_开发
+			CASE 2
+				RETURNF 隙间_调教
+		ENDSELECT
+		RETURNF 隙间_价格
 	CASE 212
-		IF 物价_212 > 0
-			RETURNF 物价_212
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 项圈_开发
+			CASE 2
+				RETURNF 项圈_调教
+		ENDSELECT
+		RETURNF 项圈_价格
 	CASE 213
-		IF 物价_213 > 0
-			RETURNF 物价_213
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 刺青针_开发
+			CASE 2
+				RETURNF 刺青针_调教
+		ENDSELECT
+		RETURNF 刺青针_价格
 	CASE 214
-		IF 物价_214 > 0
-			RETURNF 物价_214
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 马克笔_开发
+			CASE 2
+				RETURNF 马克笔_调教
+		ENDSELECT
+		RETURNF 马克笔_价格
 	CASE 215
-		IF 物价_215 > 0
-			RETURNF 物价_215
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 摄像机_开发
+			CASE 2
+				RETURNF 摄像机_调教
+		ENDSELECT
+		RETURNF 摄像机_价格
 	CASE 216
-		IF 物价_216 > 0
-			RETURNF 物价_216
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 榨乳机_开发
+			CASE 2
+				RETURNF 榨乳机_调教
+		ENDSELECT
+		RETURNF 榨乳机_价格
 	CASE 217
-		IF 物价_217 > 0
-			RETURNF 物价_217
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 催眠术_开发
+			CASE 2
+				RETURNF 催眠术_调教
+		ENDSELECT
+		RETURNF 催眠术_价格
 	CASE 218
-		IF 物价_218 > 0
-			RETURNF 物价_218
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 玩具注射器_开发
+			CASE 2
+				RETURNF 玩具注射器_调教
+		ENDSELECT
+		RETURNF 玩具注射器_价格
 	CASE 219
-		IF 物价_219 > 0
-			RETURNF 物价_219
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 阴茎丝带_开发
+			CASE 2
+				RETURNF 阴茎丝带_调教
+		ENDSELECT
+		RETURNF 阴茎丝带_价格
 	CASE 220
-		IF 物价_220 > 0
-			RETURNF 物价_220
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 尿道探针_开发
+			CASE 2
+				RETURNF 尿道探针_调教
+		ENDSELECT
+		RETURNF 尿道探针_价格
 	CASE 250
-		IF 物价_250 > 0
-			RETURNF 物价_250
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 酿造酒_开发
+			CASE 2
+				RETURNF 酿造酒_调教
+		ENDSELECT
+		RETURNF 酿造酒_价格
 	CASE 251
-		IF 物价_251 > 0
-			RETURNF 物价_251
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 果实酒_开发
+			CASE 2
+				RETURNF 果实酒_调教
+		ENDSELECT
+		RETURNF 果实酒_价格
 	CASE 252
-		IF 物价_252 > 0
-			RETURNF 物价_252
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 日本酒_开发
+			CASE 2
+				RETURNF 日本酒_调教
+		ENDSELECT
+		RETURNF 日本酒_价格
 	CASE 253
-		IF 物价_253 > 0
-			RETURNF 物价_253
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 蒸留酒_开发
+			CASE 2
+				RETURNF 蒸留酒_调教
+		ENDSELECT
+		RETURNF 蒸留酒_价格
 	CASE 260
-		IF 物价_260 > 0
-			RETURNF 物价_260
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 媚药_开发
+			CASE 2
+				RETURNF 媚药_调教
+		ENDSELECT
+		RETURNF 媚药_价格
 	CASE 261
-		IF 物价_261 > 0
-			RETURNF 物价_261
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 排卵诱发剂_开发
+			CASE 2
+				RETURNF 排卵诱发剂_调教
+		ENDSELECT
+		RETURNF 排卵诱发剂_价格
 	CASE 262
-		IF 物价_262 > 0
-			RETURNF 物价_262
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 精力超群丸_开发
+			CASE 2
+				RETURNF 精力超群丸_调教
+		ENDSELECT
+		RETURNF 精力超群丸_价格
 	CASE 263
-		IF 物价_263 > 0
-			RETURNF 物价_263
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 麻药_开发
+			CASE 2
+				RETURNF 麻药_调教
+		ENDSELECT
+		RETURNF 麻药_价格
 	CASE 264
-		IF 物价_264 > 0
-			RETURNF 物价_264
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 穿孔道具_开发
+			CASE 2
+				RETURNF 穿孔道具_调教
+		ENDSELECT
+		RETURNF 穿孔道具_价格
 	CASE 265
-		IF 物价_265 > 0
-			RETURNF 物价_265
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 桃源香_开发
+			CASE 2
+				RETURNF 桃源香_调教
+		ENDSELECT
+		RETURNF 桃源香_价格
 	CASE 266
-		IF 物价_266 > 0
-			RETURNF 物价_266
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 录像带_开发
+			CASE 2
+				RETURNF 录像带_调教
+		ENDSELECT
+		RETURNF 录像带_价格
 	CASE 267
-		IF 物价_267 > 0
-			RETURNF 物价_267
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 不可思议的怀表_开发
+			CASE 2
+				RETURNF 不可思议的怀表_调教
+		ENDSELECT
+		RETURNF 不可思议的怀表_价格
 	CASE 280
-		IF 物价_280 > 0
-			RETURNF 物价_280
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 双性人药_开发
+			CASE 2
+				RETURNF 双性人药_调教
+		ENDSELECT
+		RETURNF 双性人药_价格
 	CASE 281
-		IF 物价_281 > 0
-			RETURNF 物价_281
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 性转换药_开发
+			CASE 2
+				RETURNF 性转换药_调教
+		ENDSELECT
+		RETURNF 性转换药_价格
 	CASE 283
-		IF 物价_283 > 0
-			RETURNF 物价_283
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 兽变化之秘药_开发
+			CASE 2
+				RETURNF 兽变化之秘药_调教
+		ENDSELECT
+		RETURNF 兽变化之秘药_价格
 	CASE 284
-		IF 物价_284 > 0
-			RETURNF 物价_284
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 再生之秘药_开发
+			CASE 2
+				RETURNF 再生之秘药_调教
+		ENDSELECT
+		RETURNF 再生之秘药_价格
 	CASE 285
-		IF 物价_285 > 0
-			RETURNF 物价_285
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 犬_开发
+			CASE 2
+				RETURNF 犬_调教
+		ENDSELECT
+		RETURNF 犬_价格
 	CASE 286
-		IF 物价_286 > 0
-			RETURNF 物价_286
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 豚_开发
+			CASE 2
+				RETURNF 豚_调教
+		ENDSELECT
+		RETURNF 豚_价格
 	CASE 287
-		IF 物价_287 > 0
-			RETURNF 物价_287
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 永久脱毛剂_开发
+			CASE 2
+				RETURNF 永久脱毛剂_调教
+		ENDSELECT
+		RETURNF 永久脱毛剂_价格
 	CASE 288
-		IF 物价_288 > 0
-			RETURNF 物价_288
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 入墨除去手术_开发
+			CASE 2
+				RETURNF 入墨除去手术_调教
+		ENDSELECT
+		RETURNF 入墨除去手术_价格
+	CASE 289
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 穴トレ_开发
+			CASE 2
+				RETURNF 穴トレ_调教
+		ENDSELECT
+		RETURNF 穴トレ_价格
 	CASE 290
-		IF 物价_290 > 0
-			RETURNF 物价_290
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 美容手术_开发
+			CASE 2
+				RETURNF 美容手术_调教
+		ENDSELECT
+		RETURNF 美容手术_价格
 	CASE 291
-		IF 物价_291 > 0
-			RETURNF 物价_291
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 危险日变动药_开发
+			CASE 2
+				RETURNF 危险日变动药_调教
+		ENDSELECT
+		RETURNF 危险日变动药_价格
 	CASE 292
-		IF 物价_292 > 0
-			RETURNF 物价_292
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 避妊药_开发
+			CASE 2
+				RETURNF 避妊药_调教
+		ENDSELECT
+		RETURNF 避妊药_价格
 	CASE 293
-		IF 物价_293 > 0
-			RETURNF 物价_293
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 堕胎手术_开发
+			CASE 2
+				RETURNF 堕胎手术_调教
+		ENDSELECT
+		RETURNF 堕胎手术_价格
 	CASE 294
-		IF 物价_294 > 0
-			RETURNF 物价_294
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 主导操作之法_开发
+			CASE 2
+				RETURNF 主导操作之法_调教
+		ENDSELECT
+		RETURNF 主导操作之法_价格
 	CASE 295
-		IF 物价_295 > 0
-			RETURNF 物价_295
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 马_开发
+			CASE 2
+				RETURNF 马_调教
+		ENDSELECT
+		RETURNF 马_价格
 	CASE 296
-		IF 物价_296 > 0
-			RETURNF 物价_296
-		ENDIF
+		SELECTCASE 类型
+			CASE 1
+				RETURNF 猿_开发
+			CASE 2
+				RETURNF 猿_调教
+		ENDSELECT
+		RETURNF 猿_价格
 ENDSELECT
 RETURNF ITEMPRICE:(ARG:0)
