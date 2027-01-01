@@ -51,8 +51,8 @@ CALL SINGLE_DRAWLINE
 PRINTFORML ◆商店调试◆　所持金:%NUM_FORMAT(MONEY)%
 CALL SINGLE_DRAWLINE
 PRINTFORML 条目 {条数} 件　价目表缺失 {缺价} 件
-PRINTFORML 常量探针　物价_100={物价_100}　物价_161={物价_161}　物价_200={物价_200}
-IF 物价_100 <= 0
+PRINTFORML 常量探针　梳子_价格={梳子_价格}　润滑液_价格={润滑液_价格}　跳蛋_价格={跳蛋_价格}
+IF 梳子_价格 <= 0
 	SETCOLOR カラー_注意
 	PRINTFORML → ERH 常量没读到（现在靠 ERB 字面价兜底）；检查 SHOP_ITEM_PRICE.ERH
 	RESETCOLOR
