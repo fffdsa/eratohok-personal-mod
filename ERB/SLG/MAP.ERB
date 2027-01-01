@@ -4,7 +4,14 @@
 ;全都市の描画色をリセットする关数
 ;-------------------------------------------------
 @RESET_CITY_COLOR
-VARSET CITY_COLOR, GETDEFCOLOR()
+;只清实际用到的城市范围（CITY_VALID_END 由 MAPSETUP 算出；未初始化时退回全量）
+LOCAL:1 = CITY_VALID_END
+SIF LOCAL:1 < 1
+	LOCAL:1 = MAX_CITY - 1
+LOCAL:2 = GETDEFCOLOR()
+FOR LOCAL:0, 0, LOCAL:1 + 1
+	CITY_COLOR:(LOCAL:0) = LOCAL:2
+NEXT
 
 ;-------------------------------------------------
 ;全都市の描画色を势力の色にセットする关数
