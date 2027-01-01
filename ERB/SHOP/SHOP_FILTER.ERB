@@ -578,7 +578,7 @@ ENDIF
 ;11 种族
 IF SHOP_FILTER_DATA:(菜单):11
 	REL = 0
-	FOR LOCAL:0, 0, VARSIZE("种族_NAME")
+	FOR LOCAL:0, 1, VARSIZE("种族_NAME")
 		IF GETBIT(SHOP_FILTER_DATA:(菜单):11, LOCAL:0) && IS_RACE(CHARA, LOCAL:0)
 			REL = 1
 			BREAK
@@ -591,7 +591,7 @@ ENDIF
 ;12 标签(种族)
 IF SHOP_FILTER_DATA:(菜单):12
 	REL = 0
-	FOR LOCAL:0, 0, VARSIZE("TAG_NAME")
+	FOR LOCAL:0, 1, VARSIZE("TAG_NAME")
 		IF GETBIT(SHOP_FILTER_DATA:(菜单):12, LOCAL:0) && HAS_TAG(CHARA, LOCAL:0)
 			REL = 1
 			BREAK
@@ -626,7 +626,7 @@ RETURNF 1
 用标签 = ARG:4
 ;已印的「[不限]」也算进第一行宽度
 列 = 势力界面_宽("[不限]")
-FOR 序, 0, 数
+FOR 序, 1, 数
 	IF 用标签
 		字 '= "[" + TAG_NAME:(序) + "]"
 	ELSE
