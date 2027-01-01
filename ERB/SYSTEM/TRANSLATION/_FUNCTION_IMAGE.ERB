@@ -33,9 +33,10 @@ String = %姓名_全名(iID)%
 sPrint_Text = <p align='left'><shape type='space' param='{iSpace}'>〇%String%<br>
 
 String =
-;种族显示
+;种族显示（先种族去重）
+CALL RACE_DEDUP(iID)
 FOR Integer, 0, MAX_RACE_SLOT
-	SIF 种族:(iID):Integer < 0 || 种族:(iID):Integer >= MAX_RACE
+	SIF 种族:(iID):Integer <= 0 || 种族:(iID):Integer >= MAX_RACE
 		CONTINUE
 	String = %String%[%种族_NAME:(种族:(iID):Integer)%]
 NEXT
@@ -43,9 +44,11 @@ SIF STRLENS(String)
 	sPrint_Text += @"<shape type='space' param='{iSpace}'>%String%　<br>"
 
 ;标签显示
+;显示前先去重（防同一标签在多个槽里同时出现）
+CALL TAG_DEDUP(iID)
 String =
 FOR Integer, 0, MAX_TAG
-	SIF TAG:(iID):Integer == -1
+	SIF TAG:(iID):Integer == 0
 		CONTINUE
 	String = %String%[%TAG_NAME:(TAG:(iID):Integer)%]
 NEXT
