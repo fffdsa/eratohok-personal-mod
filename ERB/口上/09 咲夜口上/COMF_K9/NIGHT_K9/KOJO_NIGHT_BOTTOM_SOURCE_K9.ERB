@@ -7,10 +7,6 @@
 #DIM 咲夜_今回部位值
 #DIM 咲夜_最大部位值
 #DIM 咲夜_表示フラグ
-#DIMS 咲夜_今回部位
-#DIMS 咲夜_最大部位
-#DIMS 咲夜_今回部位称
-#DIMS 咲夜_最大部位称
 
 IF !咲夜_对象
 	咲夜_对象 = MASTER
@@ -21,10 +17,6 @@ ENDIF
 咲夜_今回部位值 = 0
 咲夜_最大部位值 = 0
 咲夜_表示フラグ = 0
-咲夜_今回部位 = ""
-咲夜_最大部位 = ""
-咲夜_今回部位称 = ""
-咲夜_最大部位称 = ""
 
 ;─────────────────────────────────────── 
 ;○咲夜の快乐状态をチェック
@@ -34,34 +26,20 @@ ENDIF
 ;　最低1ないと刺激とみなさないPALAMには快Ｐがない
 IF SOURCE:咲夜:快Ｖ >= 1 && SOURCE:咲夜:快Ｖ >= SOURCE:咲夜:快Ｐ && SOURCE:咲夜:快Ｖ >= SOURCE:咲夜:快Ｃ && SOURCE:咲夜:快Ｖ >= SOURCE:咲夜:快Ａ && SOURCE:咲夜:快Ｖ >= SOURCE:咲夜:快Ｂ
 	咲夜_今回部位值 = PALAM:咲夜:快Ｖ
-	咲夜_今回部位 '= "Ｖ"
-	咲夜_今回部位称 '= "蜜穴"
 ELSEIF SOURCE:咲夜:快Ａ >= 1 && SOURCE:咲夜:快Ａ >= SOURCE:咲夜:快Ｐ && SOURCE:咲夜:快Ａ >= SOURCE:咲夜:快Ｃ && SOURCE:咲夜:快Ａ >= SOURCE:咲夜:快Ｖ && SOURCE:咲夜:快Ａ >= SOURCE:咲夜:快Ｂ
 	咲夜_今回部位值 = PALAM:咲夜:快Ａ
-	咲夜_今回部位 '= "Ａ"
-	咲夜_今回部位称 '= "后穴"
 ELSEIF SOURCE:咲夜:快Ｐ >= 1 && SOURCE:咲夜:快Ｐ >= SOURCE:咲夜:快Ｖ && SOURCE:咲夜:快Ｐ >= SOURCE:咲夜:快Ａ && SOURCE:咲夜:快Ｐ >= SOURCE:咲夜:快Ｃ && SOURCE:咲夜:快Ｐ >= SOURCE:咲夜:快Ｂ
 	咲夜_今回部位值 = PALAM:咲夜:快Ｃ
-	咲夜_今回部位 '= "Ｐ"
-	咲夜_今回部位称 '= "肉棒"
 ELSEIF SOURCE:咲夜:快Ｃ >= 1 && SOURCE:咲夜:快Ｃ >= SOURCE:咲夜:快Ｐ && SOURCE:咲夜:快Ｃ >= SOURCE:咲夜:快Ｖ && SOURCE:咲夜:快Ｃ >= SOURCE:咲夜:快Ａ && SOURCE:咲夜:快Ｃ >= SOURCE:咲夜:快Ｂ
 	IF HAS_PENIS(咲夜)
 		咲夜_今回部位值 = PALAM:咲夜:快Ｃ
-		咲夜_今回部位 '= "Ｐ"
-		咲夜_今回部位称 '= "肉棒"
 	ELSE
 		咲夜_今回部位值 = PALAM:咲夜:快Ｃ
-		咲夜_今回部位 '= "Ｃ"
-		咲夜_今回部位称 '= "小豆豆"
 	ENDIF
 ELSEIF SOURCE:咲夜:快Ｂ >= 1 && SOURCE:咲夜:快Ｂ >= SOURCE:咲夜:快Ｐ && SOURCE:咲夜:快Ｂ >= SOURCE:咲夜:快Ｃ && SOURCE:咲夜:快Ｂ >= SOURCE:咲夜:快Ｖ && SOURCE:咲夜:快Ｂ >= SOURCE:咲夜:快Ａ
 	咲夜_今回部位值 = PALAM:咲夜:快Ｂ
-	咲夜_今回部位 '= "Ｂ"
-	咲夜_今回部位称 '= "乳尖"
 ELSE
 	咲夜_今回部位值 = 0
-	咲夜_今回部位 '= ""
-	咲夜_今回部位称 '= ""
 ENDIF
 
 ;▼PALAM
@@ -69,30 +47,18 @@ ENDIF
 ;　最低10ないと刺激とみなさないPALAMには快Ｐがない
 IF PALAM:咲夜:快Ｖ >= 10 && PALAM:咲夜:快Ｖ >= PALAM:咲夜:快Ｃ && PALAM:咲夜:快Ｖ >= PALAM:咲夜:快Ａ && PALAM:咲夜:快Ｖ >= PALAM:咲夜:快Ｂ
 	咲夜_最大部位值 = PALAM:咲夜:快Ｖ
-	咲夜_最大部位 '= "Ｖ"
-	咲夜_最大部位称 '= "蜜穴"
 ELSEIF PALAM:咲夜:快Ａ >= 10 && PALAM:咲夜:快Ａ >= PALAM:咲夜:快Ｃ && PALAM:咲夜:快Ａ >= PALAM:咲夜:快Ｖ && PALAM:咲夜:快Ａ >= PALAM:咲夜:快Ｂ
 	咲夜_最大部位值 = PALAM:咲夜:快Ａ
-	咲夜_最大部位 '= "Ａ"
-	咲夜_最大部位称 '= "后穴"
 ELSEIF PALAM:咲夜:快Ｃ >= 10 && PALAM:咲夜:快Ｃ >= PALAM:咲夜:快Ｖ && PALAM:咲夜:快Ｃ >= PALAM:咲夜:快Ａ && PALAM:咲夜:快Ｃ >= PALAM:咲夜:快Ｂ
 	IF HAS_PENIS(咲夜)
 		咲夜_最大部位值 = PALAM:咲夜:快Ｃ
-		咲夜_最大部位 '= "Ｐ"
-		咲夜_最大部位称 '= "肉棒"
 	ELSE
 		咲夜_最大部位值 = PALAM:咲夜:快Ｃ
-		咲夜_最大部位 '= "Ｃ"
-		咲夜_最大部位称 '= "小豆豆"
 	ENDIF
 ELSEIF PALAM:咲夜:快Ｂ >= 10 && PALAM:咲夜:快Ｂ >= PALAM:咲夜:快Ｃ && PALAM:咲夜:快Ｂ >= PALAM:咲夜:快Ｖ && PALAM:咲夜:快Ｂ >= PALAM:咲夜:快Ａ
 	咲夜_最大部位值 = PALAM:咲夜:快Ｂ
-	咲夜_最大部位 '= "Ｂ"
-	咲夜_最大部位称 '= "乳尖"
 ELSE
 	咲夜_最大部位值 = 0
-	咲夜_最大部位 '= ""
-	咲夜_最大部位称 '= ""
 ENDIF
 
 ;─────────────────────────────────────── 
@@ -261,7 +227,7 @@ ELSEIF SOURCE:咲夜:苦痛 >= 10
 		PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 	ENDIF
 	PRINTDATA
-		DATAFORM 啊啊……痛%POLITE_K9("わ", "です")%
+		DATAFORM 啊啊……痛%POLITE_K9("呀", "呢")%
 		;TranslatedMark ひぁっ……痛い%POLITE_K9("わ", "です")%
 		DATAFORM 好痛啊
 		;TranslatedMark 痛っ、あ
@@ -289,17 +255,17 @@ IF SOURCE:咲夜:恐怖 >= 10 || SOURCE:咲夜:不安 >= 10
 		PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 	ENDIF
 	PRINTDATA
-		DATAFORM 不，放弃……恐怖%POLITE_K9("わ", "です")%
+		DATAFORM 不，放弃……恐怖%POLITE_K9("呀", "呢")%
 		;TranslatedMark や、やめ……怖い%POLITE_K9("わ", "です")%
 		DATAFORM 好恐怖……嗯，嗯
 		;TranslatedMark 怖っ……ひ、う
-		DATAFORM 什么%POLITE_K9("するの", "なさるんですか")%……呜呜
+		DATAFORM 什么%POLITE_K9("做吗", "您要做吗")%……呜呜
 		;TranslatedMark 何を%POLITE_K9("するの", "なさるんですか")%……ひぅ
 		DATAFORM 嗯……不，不
 		;TranslatedMark ひっ……い、いや
 		DATAFORM 嗯……啊
 		;TranslatedMark ひぃ……ぁ
-		DATAFORM 恐怖%POLITE_K9("わ", "です")%……哎呀
+		DATAFORM 恐怖%POLITE_K9("呀", "呢")%……哎呀
 		;TranslatedMark 怖い%POLITE_K9("わ", "です")%……いやぁ
 		DATAFORM 好恐怖啊……停止
 		;TranslatedMark 怖いの、あ……やめ
@@ -319,16 +285,16 @@ IF SOURCE:咲夜:反感 >= 10
 	PRINTDATA
 		DATAFORM 喂。讨厌，讨厌
 		;TranslatedMark いやっ。いや%POLITE_K9("よ", "です")%
-		DATAFORM 停止吧%POLITE_K9("", "ください")%……哎呀，%POLITE_K9("", "です")%
+		DATAFORM 停手%POLITE_K9("嘛", "吧", 咲夜_对象)%……不要%POLITE_K9("嘛", "嘛", 咲夜_对象)%
 		;TranslatedMark やめて%POLITE_K9("", "ください")%……いや%POLITE_K9("", "です")%
 		DATAFORM 为什么……？这样
 		;TranslatedMark どうして……？　こんな
-		DATAFORM 故意%POLITE_K9("なの", "ですか")%？为什么
+		DATAFORM 故意%POLITE_K9("吗", "吗")%？为什么
 		;TranslatedMark わざと%POLITE_K9("なの", "ですか")%？　どうして
 		DATAFORM 住手
 		;TranslatedMark やめてぇ
 		DATAFORM 讨厌的POLITE K9（"啊，拜托了"，"是，请多关照"）
-		;TranslatedMark いやなのPOLITE_K9("よ、お愿いだから", "です、どうか")
+		;TranslatedMark いやなのPOLITE_K9("よ、お願いだから", "です、どうか")
 	ENDDATA
 ENDIF
 
@@ -346,20 +312,20 @@ IF CHECK_K9("陷落", 咲夜_对象)
 				PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 			ENDIF
 			PRINTDATA
-				DATAFORM %CALLNAME_K9(咲夜_对象)%%POLITE_K9("好きよ", "好きです")%❤嗯……啊
-				;TranslatedMark %CALLNAME_K9(咲夜_对象)%が%POLITE_K9("好きよ", "好きです")%❤　んんっ……あ
+				DATAFORM %CALLNAME_K9(咲夜_对象)%%POLITE_K9("喜欢", "喜欢")%❤嗯……啊
+				;TranslatedMark %CALLNAME_K9(咲夜_対象)%が%POLITE_K9("好きよ", "好きです")%❤　んんっ……あ
 				DATAFORM 嗯，中❤呵呵。喜欢
 				;TranslatedMark ん、ちゅっ❤　ふふっ。好き
-				DATAFORM 喜欢❤嗯。%CALLNAME_K9(咲夜_对象, "ぁ")%
-				;TranslatedMark 好き❤　んっ。%CALLNAME_K9(咲夜_对象, "ぁ")%
+				DATAFORM 喜欢❤嗯。%CALLNAME_K9(咲夜_对象)%
+				;TranslatedMark 好き❤　んっ。%CALLNAME_K9(咲夜_对象)%
 				DATAFORM 太棒了，%CALLNAME_K9(咲夜_对象)%……呵呵呵
 				;TranslatedMark 素敌よ、%CALLNAME_K9(咲夜_对象)%……ふふっ
-				DATAFORM 啊啊❤　%POLITE_K9("好きよ", "好きです")%
+				DATAFORM 啊啊❤　%POLITE_K9("喜欢", "喜欢")%
 				;TranslatedMark あぁ❤　%POLITE_K9("好きよ", "好きです")%
-				DATAFORM 紧紧地……标准%POLITE_K9("ぇ", "くださいぃ")%
+				DATAFORM 紧紧地……标准%POLITE_K9("啊", "请嘛")%
 				;TranslatedMark ぎゅうってぇ……して%POLITE_K9("ぇ", "くださいぃ")%
-				DATAFORM 然后是%POLITE_K9("ぇ", "くださいぃ")%。%CALLNAME_K9(咲夜_对象, "ぁ")%❤啊啊
-				;TranslatedMark して%POLITE_K9("ぇ", "くださいぃ")%。%CALLNAME_K9(咲夜_对象, "ぁ")%❤　あぁ
+				DATAFORM 然后是%POLITE_K9("啊", "请嘛")%。%CALLNAME_K9(咲夜_对象)%❤啊啊
+				;TranslatedMark して%POLITE_K9("ぇ", "くださいぃ")%。%CALLNAME_K9(咲夜_对象)%❤　あぁ
 			ENDDATA
 		ENDIF
 	ENDIF
@@ -381,17 +347,17 @@ IF SOURCE:咲夜:露出 >= 10 || SOURCE:咲夜:逸脱 >= 10
 			DATAFORM 三……一看就讨厌
 			;TranslatedMark みっ……见たらいやぁ
 			DATAFORM 哈……害羞，害羞
-			;TranslatedMark は……耻ずかし%POLITE_K9("いわ", "いです")%
-			DATAFORM 看，别看%POLITE_K9("ぇ", "ください")%
-			;TranslatedMark み、见ないで%POLITE_K9("ぇ", "ください")%
-			DATAFORM %POLITE_K9("だめよ", "いけません")%、这样
+			;TranslatedMark は……恥ずかし%POLITE_K9("いわ", "いです")%
+			DATAFORM 看，别看%POLITE_K9("啊", "请")%
+			;TranslatedMark み、見ないで%POLITE_K9("ぇ", "ください")%
+			DATAFORM %POLITE_K9("不行", "不行")%、这样
 			;TranslatedMark %POLITE_K9("だめよ", "いけません")%、こんな
 			DATAFORM 不行，看
 			;TranslatedMark だめぇ、见ちゃ
 			DATAFORM 好害羞啊
 			;TranslatedMark は、耻ずかし
-			DATAFORM 啊……不好意思，%POLITE_K9("のよ", "んです")%
-			;TranslatedMark はっ……耻ずかしい、%POLITE_K9("のよ", "んです")%
+			DATAFORM 啊……不好意思，%POLITE_K9("的哦", "的")%
+			;TranslatedMark はっ……恥ずかしい、%POLITE_K9("のよ", "んです")%
 			DATAFORM 不，不要看
 			;TranslatedMark いやぁ、见ないでぇ
 		ENDDATA
@@ -484,11 +450,11 @@ IF SOURCE:咲夜:触手 >= 10
 		;TranslatedMark 触手いやぁ
 		DATAFORM 原谅我。触手好恐怖啊
 		;TranslatedMark 许してぇっ。触手怖いのぉ
-		DATAFORM 拜托了，触手是%SPLIT_R("やめてぇ：许してぇ：だめぇ")%
-		;TranslatedMark お愿い、触手は%SPLIT_R("やめてぇ：许してぇ：だめぇ")%
-		DATAFORM %SPLIT_R("やめてぇ：许してぇ：だめぇ")%。触手%SPLIT_R("やめてぇ：许してぇ：だめぇ")%
-		;TranslatedMark %SPLIT_R("やめてぇ：许してぇ：だめぇ")%っ。触手%SPLIT_R("やめてぇ：许してぇ：だめぇ")%
-		DATAFORM 触手%SPLIT_R("で感じちゃうなんてぇ：で气持ちよくなっちゃうの怖いぃ：にイかされるのいやぁ：でイッちゃうのいやぁ：が气持ちいいのいやよぉ")%
+		DATAFORM 拜托了，触手是%SPLIT_R("停下：原谅我：别这样")%
+		;TranslatedMark お愿い、触手は%SPLIT_R("停下：原谅我：别这样")%
+		DATAFORM %SPLIT_R("停下：原谅我：别这样")%。触手%SPLIT_R("停下：原谅我：别这样")%
+		;TranslatedMark %SPLIT_R("停下：原谅我：别这样")%っ。触手%SPLIT_R("停下：原谅我：别这样")%
+		DATAFORM 触手%SPLIT_R("居然会有感觉：居然会变舒服好可怕：被弄到高潮不要：居然要去了不要：居然这么舒服讨厌")%
 	ENDDATA
 ENDIF
 
@@ -510,14 +476,14 @@ IF SOURCE:咲夜:不洁 >= 10
 			;TranslatedMark そんな……秽しちゃうわ
 			DATAFORM 哎呀……会弄脏的
 			;TranslatedMark やっ……污しちゃうわ
-			DATAFORM 不行%POLITE_K9("ないわ", "ません")%，那样的%POLITE_K9("こと。あっ。んぅ", "こと、なさっては……あっ。んぅ")%
+			DATAFORM 不行%POLITE_K9("不了", "不会")%，那样的%POLITE_K9("事。啊。嗯呜", "事，请不要……啊。嗯呜")%
 			;TranslatedMark いけ%POLITE_K9("ないわ", "ません")%、そんな%POLITE_K9("こと。あっ。んぅ", "こと、なさっては……あっ。んぅ")%
 			DATAFORM 嗯……嗯
 			;TranslatedMark うぅ……う
 			DATAFORM 不好意思……嗯，啊
 			;TranslatedMark 耻ずかし……んっ、ぁ
-			DATAFORM 呀……嗯。不行%POLITE_K9("よ", "です")%、肮脏%POLITE_K9("しちゃうわ", "れてしまいます")%
-			;TranslatedMark やぁ……う。だめ%POLITE_K9("よ", "です")%、污%POLITE_K9("しちゃうわ", "れてしまいます")%
+			DATAFORM 呀……嗯。不行%POLITE_K9("哦", "呢")%、肮脏%POLITE_K9("会…的", "会被…")%
+			;TranslatedMark やぁ……う。だめ%POLITE_K9("よ", "です")%、汚%POLITE_K9("しちゃうわ", "れてしまいます")%
 			DATAFORM 啊，嗯。对不起，不好
 			;TranslatedMark あ、んぅ。ごめんなさ、い
 		ENDDATA
@@ -707,7 +673,7 @@ ELSEIF 咲夜_最大部位值 >= 1500 && 咲夜_最大部位值 < 5000
 		;TranslatedMark ふあぁ
 		DATAFORM 嗯，嗯
 		;TranslatedMark ん、く
-		DATAFORM %CALLNAME_K9(咲夜_对象, "ぁ")%
+		DATAFORM %CALLNAME_K9(咲夜_对象)%
 	ENDDATA
 	PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 	PRINTDATA
@@ -715,7 +681,7 @@ ELSEIF 咲夜_最大部位值 >= 1500 && 咲夜_最大部位值 < 5000
 		;TranslatedMark んっ……ん
 		DATAFORM 啊……哈哈
 		;TranslatedMark ふぁ……は
-		DATAFORM 啊……嗯，ふ
+		DATAFORM 啊……嗯，呼
 		;TranslatedMark あぅ……く、ふ
 		DATAFORM 嗯……啊
 		;TranslatedMark くぅん……あ
@@ -797,8 +763,8 @@ ELSEIF 咲夜_最大部位值 >= 5000 && 咲夜_最大部位值 < 9000
 		;TranslatedMark ふぁ、は
 		DATAFORM 试飞
 		;TranslatedMark んくう
-		DATAFORM %CALLNAME_K9(咲夜_对象, "ぁ")%、啊
-		;TranslatedMark %CALLNAME_K9(咲夜_对象, "ぁ")%、ふぁ
+		DATAFORM %CALLNAME_K9(咲夜_对象)%、啊
+		;TranslatedMark %CALLNAME_K9(咲夜_对象)%、ふぁ
 	ENDDATA
 	PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 	PRINTDATA
@@ -891,593 +857,141 @@ ELSEIF 咲夜_最大部位值 >= 5000 && 咲夜_最大部位值 < 9000
 ;▼9000～　いくうううう❤　いっちゃううっ❤
 ;　割とすぐ每ターンこの状态になるので气力体力不足で缓急を
 ELSE
-	;▽今回部位称か最大部位称がとれていないので部位表现をぼかす
-	IF 咲夜_今回部位称 == "" || 咲夜_最大部位称 == ""
-		;气力体力がある、または主导权がある
-		IF CHECK_K9("活力")
-			PRINTDATA
-				DATAFORM 胡桃
-				;TranslatedMark くるう
-				DATAFORM 啊啊啊啊啊
-				;TranslatedMark イッちゃあぁぁ
-				DATAFORM 啊啊啊
-				;TranslatedMark あぁぁ
-				DATAFORM 来吧
-				;TranslatedMark きちゃうぅ
-				DATAFORM 稻谷
-				;TranslatedMark イくう
-				DATAFORM 融化了
-				;TranslatedMark とけちゃう
-				DATAFORM %POLITE_K9("きちゃうわ", "イッてしまいます")%
-				DATAFORM 几，几
-				;TranslatedMark いくううう
-				DATAFORM 不，不行❤那里，那里
-				;TranslatedMark も、だめぇっ❤　そこぉ
-				DATAFORM 太棒了
-				;TranslatedMark 素敌ぃ
-				DATAFORM 那里，那里
-				;TranslatedMark そこぉ
-				DATAFORM 想要的%POLITE_K9("のぉ", "んですぅ")%
-				;TranslatedMark 欲しかった%POLITE_K9("のぉ", "んですぅ")%
-			ENDDATA
-			PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-			PRINTDATA
-				DATAFORM 啊啊啊啊
-				;TranslatedMark あぁあ
-				DATAFORM 已经不行了
-				;TranslatedMark もうだめぇ
-				DATAFORM 哎呀
-				;TranslatedMark もうやあ
-				DATAFORM 我要去
-				;TranslatedMark イッちゃうぅ
-				DATAFORM 呀
-				;TranslatedMark やぁ
-				DATAFORM 非常
-				;TranslatedMark すごいぃ
-				DATAFORM 那个，那个
-				;TranslatedMark それぇ
-				DATAFORM 这样啊
-				;TranslatedMark こんなぁ
-				DATAFORM 好舒服啊
-				;TranslatedMark 气持ちいいぃっ
-			ENDDATA
-			PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-			PRINTDATA
-				DATAFORM 我要去
-				;TranslatedMark イッちゃうぅ
-				DATAFORM %POLITE_K9("イッちゃうわ", "イッちゃいます")%
-				DATAFORM 好奇怪啊
-				;TranslatedMark おかしいのぉ
-				DATAFORM %POLITE_K9("おかしくなっちゃうぅ", "おかしくなっちゃいますぅ")%
-				DATAFORM 变得奇怪
-				;TranslatedMark 变になるう
-				DATAFORM 啊啊啊啊啊
-				;TranslatedMark ああぁあ
-				DATAFORM 喂，喂
-				;TranslatedMark イくうぅ
-				DATAFORM 非常
-				;TranslatedMark すごいぃ
-			ENDDATA
-		;气力体力がないかつ主导权がない
-		ELSE
-			PRINTDATA
-				DATAFORM 非常
-				;TranslatedMark ひいぃ
-				DATAFORM 我要去
-				;TranslatedMark イッちゃうぅ
-				DATAFORM 啊，啊，啊
-				;TranslatedMark あ、あぁ、あ
-				DATAFORM 已经不行了
-				;TranslatedMark もうだめよぉ
-				DATAFORM 嗯，是啊
-				;TranslatedMark イくう、ひあぁ
-				DATAFORM 神经衰弱
-				;TranslatedMark しんじゃうぅ
-				DATAFORM 不，空
-				;TranslatedMark い、くううう
-				DATAFORM 好痛苦
-				;TranslatedMark 苦しいぃ
-				DATAFORM 原谅我吧
-				;TranslatedMark 许してぇ
-				DATAFORM 在那里啊
-				;TranslatedMark そこぉもうだめぇ
-			ENDDATA
-			PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-			PRINTDATA
-				DATAFORM 啊啊啊啊
-				;TranslatedMark あぁあ
-				DATAFORM 已经不行了
-				;TranslatedMark もうだめぇ
-				DATAFORM 哎呀
-				;TranslatedMark もうやあ
-				DATAFORM 我要去
-				;TranslatedMark イッちゃうぅ
-				DATAFORM 呀
-				;TranslatedMark やぁ
-				DATAFORM 非常
-				;TranslatedMark すごいぃ
-				DATAFORM 那个，那个
-				;TranslatedMark それぇ
-				DATAFORM 这样啊
-				;TranslatedMark こんなぁ
-				DATAFORM 好舒服啊
-				;TranslatedMark 气持ちいいぃっ
-			ENDDATA
-			PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-			PRINTDATA
-				DATAFORM 嗯，啊
-				;TranslatedMark イ゛ッ、あ
-				DATAFORM 好奇怪啊
-				;TranslatedMark おかしいのぉ
-				DATAFORM 不行啊
-				;TranslatedMark だめぇ
-				DATAFORM 原谅我吧
-				;TranslatedMark 许してぇ
-				DATAFORM 坏掉了
-				;TranslatedMark 坏れるぅ
-				DATAFORM 啊啊啊啊啊
-				;TranslatedMark ああぁあ
-				DATAFORM 喂，喂
-				;TranslatedMark イくうぅ
-				DATAFORM 哎呀
-				;TranslatedMark もうぃやぁ
-			ENDDATA
-		ENDIF
-		PRINTFORML %BREAK_K9("末", 咲夜_对象)%」
-
-	;▽今回部位称と最大部位称がとれている
+	;气力体力がある、または主导权がある
+	IF CHECK_K9("活力")
+		PRINTDATA
+			DATAFORM 胡桃
+			;TranslatedMark くるう
+			DATAFORM 啊啊啊啊啊
+			;TranslatedMark イッちゃあぁぁ
+			DATAFORM 啊啊啊
+			;TranslatedMark あぁぁ
+			DATAFORM 来吧
+			;TranslatedMark きちゃうぅ
+			DATAFORM 稻谷
+			;TranslatedMark イくう
+			DATAFORM 融化了
+			;TranslatedMark とけちゃう
+			DATAFORM %POLITE_K9("要去了", "要去了")%
+			DATAFORM 几，几
+			;TranslatedMark いくううう
+			DATAFORM 不，不行❤那里，那里
+			;TranslatedMark も、だめぇっ❤　そこぉ
+			DATAFORM 太棒了
+			;TranslatedMark 素敌ぃ
+			DATAFORM 那里，那里
+			;TranslatedMark そこぉ
+			DATAFORM 想要的%POLITE_K9("呢", "的哦")%
+			;TranslatedMark 欲しかった%POLITE_K9("のぉ", "んですぅ")%
+		ENDDATA
+		PRINTFORM %BREAK_K9("中", 咲夜_对象)%
+		PRINTDATA
+			DATAFORM 啊啊啊啊
+			;TranslatedMark あぁあ
+			DATAFORM 已经不行了
+			;TranslatedMark もうだめぇ
+			DATAFORM 哎呀
+			;TranslatedMark もうやあ
+			DATAFORM 我要去
+			;TranslatedMark イッちゃうぅ
+			DATAFORM 呀
+			;TranslatedMark やぁ
+			DATAFORM 非常
+			;TranslatedMark すごいぃ
+			DATAFORM 那个，那个
+			;TranslatedMark それぇ
+			DATAFORM 这样啊
+			;TranslatedMark こんなぁ
+			DATAFORM 好舒服啊
+			;TranslatedMark 气持ちいいぃっ
+		ENDDATA
+		PRINTFORM %BREAK_K9("中", 咲夜_对象)%
+		PRINTDATA
+			DATAFORM 我要去
+			;TranslatedMark イッちゃうぅ
+			DATAFORM %POLITE_K9("要去了", "要去了")%
+			DATAFORM 好奇怪啊
+			;TranslatedMark おかしいのぉ
+			DATAFORM %POLITE_K9("要变奇怪了", "要变奇怪了")%
+			DATAFORM 变得奇怪
+			;TranslatedMark 变になるう
+			DATAFORM 啊啊啊啊啊
+			;TranslatedMark ああぁあ
+			DATAFORM 喂，喂
+			;TranslatedMark イくうぅ
+			DATAFORM 非常
+			;TranslatedMark すごいぃ
+		ENDDATA
+	;气力体力がないかつ主导权がない
 	ELSE
-		;・１番气持ちいいところに触った场合
-		IF 咲夜_今回部位 == 咲夜_最大部位
-			;气力体力がある、または主导权がある
-			IF CHECK_K9("活力")
-				PRINTDATA
-					DATAFORM 胡桃
-					;TranslatedMark くるう
-					DATAFORM 啊啊啊啊啊
-					;TranslatedMark イッちゃあぁぁ
-					DATAFORM 啊啊啊
-					;TranslatedMark あぁぁ
-					DATAFORM 来吧
-					;TranslatedMark きちゃうぅ
-					DATAFORM 稻谷
-					;TranslatedMark イくう
-					DATAFORM 融化了
-					;TranslatedMark とけちゃう
-					DATAFORM %POLITE_K9("きちゃうわ", "イッてしまいます")%
-					DATAFORM 几，几
-					;TranslatedMark いくううう
-					DATAFORM 不，不行❤那里，那里
-					;TranslatedMark も、だめぇっ❤　そこぉ
-					DATAFORM 太棒了
-					;TranslatedMark 素敌ぃ
-					DATAFORM 那里，那里
-					;TranslatedMark そこぉ
-					DATAFORM 想要的%POLITE_K9("のぉ", "んですぅ")%
-					;TranslatedMark 欲しかった%POLITE_K9("のぉ", "んですぅ")%
-				ENDDATA
-				PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-			;气力体力がないかつ主导权がない
-			ELSE
-				PRINTDATA
-					DATAFORM 非常
-					;TranslatedMark ひいぃ
-					DATAFORM 我要去
-					;TranslatedMark イッちゃうぅ
-					DATAFORM 啊，啊，啊
-					;TranslatedMark あ、あぁ、あ
-					DATAFORM 已经不行了
-					;TranslatedMark もうだめよぉ
-					DATAFORM 嗯，是啊
-					;TranslatedMark イくう、ひあぁ
-					DATAFORM 神经衰弱
-					;TranslatedMark しんじゃうぅ
-					DATAFORM 不，空
-					;TranslatedMark い、くううう
-					DATAFORM 好痛苦
-					;TranslatedMark 苦しいぃ
-					DATAFORM 原谅我吧
-					;TranslatedMark 许してぇ
-					DATAFORM 在那里啊
-					;TranslatedMark そこぉもうだめぇ
-				ENDDATA
-				PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-			ENDIF
-
-			IF 咲夜_最大部位 == "Ｖ"
-				PRINTDATA
-					DATAFORM 蜜穴深
-					;TranslatedMark %CALL_DIRTY_K9("Ｖ", "ぁ")%深いぃ
-					DATAFORM 已经不行了
-					;TranslatedMark %CALL_DIRTY_K9("Ｖ", "ぁ")%もうだめぇ
-					DATAFORM 蜜穴
-					;TranslatedMark %CALL_DIRTY_K9("Ｖ", "ぁ")%いいぃ
-					DATAFORM 蜜穴吧
-					;TranslatedMark %CALL_DIRTY_K9("Ｖ", "ぁ")%イッちゃうぅ
-					DATAFORM 蜜穴
-					;TranslatedMark %CALL_DIRTY_K9("Ｖ")%がぁ
-					DATAFORM 蜜穴呀
-					;TranslatedMark %CALL_DIRTY_K9("Ｖ", "ぁ")%やぁ
-					DATAFORM 蜜穴已经
-					;TranslatedMark %CALL_DIRTY_K9("Ｖ")%はもう
-					DATAFORM 蜜穴
-					;TranslatedMark %CALL_DIRTY_K9("Ｖ")%すごいぃ
-					DATAFORM 那个，那个❤　蜜穴
-					;TranslatedMark それぇ❤　%CALL_DIRTY_K9("Ｖ", "ぁ")%
-					DATAFORM 这样啊❤　蜜穴
-					;TranslatedMark こんなぁ❤　%CALL_DIRTY_K9("Ｖ")%
-					DATAFORM 好舒服啊❤　蜜穴
-					;TranslatedMark 气持ちいいぃっ❤　%CALL_DIRTY_K9("Ｖ", "ぁ")%
-					DATAFORM 深い❤　蜜穴
-					;TranslatedMark 深いぃっ❤　%CALL_DIRTY_K9("Ｖ", "ぁ")%
-					DATAFORM 蜜穴❤融化吧
-					;TranslatedMark %CALL_DIRTY_K9("Ｖ")%❤　とけちゃうぅ
-					DATAFORM 蜜穴要动了
-					;TranslatedMark %CALL_DIRTY_K9("Ｖ", "ぁ")%动いちゃうぅ
-					DATAFORM 蜜穴热
-					;TranslatedMark %CALL_DIRTY_K9("Ｖ", "ぁ")%热いぃ
-				ENDDATA
-				PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-
-			ELSEIF 咲夜_最大部位 == "Ａ"
-				PRINTDATA
-					DATAFORM 后穴
-					;TranslatedMark %CALL_DIRTY_K9("Ａ", "ぁ")%いぃ
-					DATAFORM 哎呀，太好了❤　后穴
-					;TranslatedMark もぉ、やっ❤　%CALL_DIRTY_K9("Ａ", "ぁ")%
-					DATAFORM 后穴哎呀
-					;TranslatedMark %CALL_DIRTY_K9("Ａ", "ぁ")%いやあ
-					DATAFORM 我要去❤　后穴
-					;TranslatedMark イッちゃうぅ❤　%CALL_DIRTY_K9("Ａ", "ぁ")%
-					DATAFORM 后穴
-					;TranslatedMark %CALL_DIRTY_K9("Ａ")%がぁ
-					DATAFORM 后穴呀
-					;TranslatedMark %CALL_DIRTY_K9("Ａ", "ぁ")%やぁ
-					DATAFORM 后穴已经
-					;TranslatedMark %CALL_DIRTY_K9("Ａ")%はもう
-					DATAFORM 后穴
-					;TranslatedMark %CALL_DIRTY_K9("Ａ")%すごいぃ
-					DATAFORM 那个，那个❤　后穴
-					;TranslatedMark それぇ❤　%CALL_DIRTY_K9("Ａ", "ぁ")%
-					DATAFORM 这样啊❤　后穴
-					;TranslatedMark こんなぁ❤　%CALL_DIRTY_K9("Ａ")%
-					DATAFORM 好舒服啊❤　后穴
-					;TranslatedMark 气持ちいいぃっ❤　%CALL_DIRTY_K9("Ａ", "ぁ")%
-					DATAFORM 深い❤　后穴
-					;TranslatedMark 深いぃっ❤　%CALL_DIRTY_K9("Ａ", "ぁ")%
-					DATAFORM 后穴❤融化吧
-					;TranslatedMark %CALL_DIRTY_K9("Ａ")%❤　とけちゃうぅ
-					DATAFORM 后穴要动了
-					;TranslatedMark %CALL_DIRTY_K9("Ａ", "ぁ")%动いちゃうぅ
-					DATAFORM 后穴热
-					;TranslatedMark %CALL_DIRTY_K9("Ａ", "ぁ")%热いぃ
-				ENDDATA
-				PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-
-			ELSEIF 咲夜_最大部位 == "Ｃ"
-				PRINTDATA
-					DATAFORM 小豆豆
-					;TranslatedMark %CALL_DIRTY_K9("Ｃ", "ぁ")%いぃ
-					DATAFORM 哎呀，太好了❤　小豆豆
-					;TranslatedMark もぉ、やっ❤　%CALL_DIRTY_K9("Ｃ", "ぁ")%
-					DATAFORM 已经不行了
-					;TranslatedMark %CALL_DIRTY_K9("Ｃ")%もうだめぇ
-					DATAFORM 小豆豆
-					DATAFORM 小豆豆
-					;TranslatedMark %CALL_DIRTY_K9("Ｃ")%がぁ
-					DATAFORM 小豆豆呀
-					;TranslatedMark %CALL_DIRTY_K9("Ｃ", "ぁ")%やぁ
-					DATAFORM 小豆豆
-					;TranslatedMark %CALL_DIRTY_K9("Ｃ")%はもうぅ
-					DATAFORM 那个，那个❤　小豆豆
-					;TranslatedMark それぇ❤　%CALL_DIRTY_K9("Ｃ", "ぁ")%
-					DATAFORM 这样啊❤　小豆豆
-					;TranslatedMark こんなぁ❤　%CALL_DIRTY_K9("Ｃ")%
-					DATAFORM 好舒服啊❤　小豆豆
-					;TranslatedMark 气持ちいいぃっ❤　%CALL_DIRTY_K9("Ｃ", "ぁ")%
-					DATAFORM 弹雨❤　小豆豆
-					;TranslatedMark 弹けるぅ❤　%CALL_DIRTY_K9("Ｃ", "ぁ")%
-				ENDDATA
-				PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-
-			ELSEIF 咲夜_最大部位 == "Ｂ"
-				PRINTDATA
-					DATAFORM 乳尖啊
-					;TranslatedMark %CALL_DIRTY_K9("Ｂ", "ぁ")%あぁあ
-					DATAFORM 已经不行了❤　乳尖
-					;TranslatedMark もうだめぇ❤　%CALL_DIRTY_K9("Ｂ", "ぁ")%
-					DATAFORM 乳尖够了
-					;TranslatedMark %CALL_DIRTY_K9("Ｂ", "ぁ")%もうやあ
-					DATAFORM 我要去
-					;TranslatedMark イッちゃうぅ
-					DATAFORM 乳尖
-					;TranslatedMark %CALL_DIRTY_K9("Ｂ")%がぁ
-					DATAFORM 乳尖呀
-					;TranslatedMark %CALL_DIRTY_K9("Ｂ", "ぁ")%やぁ
-					DATAFORM 乳尖
-					;TranslatedMark %CALL_DIRTY_K9("Ｂ")%はもうぅ
-					DATAFORM 乳尖
-					;TranslatedMark %CALL_DIRTY_K9("Ｂ", "ぁ")%すごいぃ
-					DATAFORM 那个，那个❤　乳尖
-					;TranslatedMark それぇ❤　%CALL_DIRTY_K9("Ｂ", "ぁ")%
-					DATAFORM 这样啊❤　乳尖
-					;TranslatedMark こんなぁ❤　%CALL_DIRTY_K9("Ｂ")%
-					DATAFORM 好舒服啊❤　乳尖
-					;TranslatedMark 气持ちいいぃっ❤　%CALL_DIRTY_K9("Ｂ", "ぁ")%
-					DATAFORM 弹雨❤　乳尖
-					;TranslatedMark 弹けるぅ❤　%CALL_DIRTY_K9("Ｂ", "ぁ")%
-				ENDDATA
-				PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-			ENDIF
-
-			;气力体力がある、または主导权がある
-			IF CHECK_K9("活力")
-				PRINTDATA
-					DATAFORM 我要去
-					;TranslatedMark イッちゃうぅ
-					DATAFORM %POLITE_K9("イッちゃうわ", "イッちゃいます")%
-					DATAFORM 好奇怪啊
-					;TranslatedMark おかしいのぉ
-					DATAFORM %POLITE_K9("おかしくなっちゃうぅ", "おかしくなっちゃいますぅ")%
-					DATAFORM 变得奇怪
-					;TranslatedMark 变になるう
-					DATAFORM 啊啊啊啊啊
-					;TranslatedMark ああぁあ
-					DATAFORM 喂，喂
-					;TranslatedMark イくうぅ
-					DATAFORM 非常
-					;TranslatedMark すごいぃ
-				ENDDATA
-			;气力体力がないかつ主导权がない
-			ELSE
-				PRINTDATA
-					DATAFORM 嗯，啊
-					;TranslatedMark イ゛ッ、あ
-					DATAFORM 好奇怪啊
-					;TranslatedMark おかしいのぉ
-					DATAFORM 不行啊
-					;TranslatedMark だめぇ
-					DATAFORM 原谅我吧
-					;TranslatedMark 许してぇ
-					DATAFORM 坏掉了
-					;TranslatedMark 坏れるぅ
-					DATAFORM 啊啊啊啊啊
-					;TranslatedMark ああぁあ
-					DATAFORM 喂，喂
-					;TranslatedMark イくうぅ
-					DATAFORM 哎呀
-					;TranslatedMark もうぃやぁ
-				ENDDATA
-			ENDIF
-
-			;─────────────────────────────────────── 
-			;たまに相手が爱抚に使用している部位に言及するがここはあまり泛用的でない
-			;（コマンド番号で判断するのでCOMF变化に对应できない）
-			;─────────────────────────────────────── 
-			IF RAND:10 == 0
-				;１对１性交系
-				IF ( IS_MTAR(咲夜) && ((SELECTCOM >= 30 && SELECTCOM <= 36)||(SELECTCOM >= 40 && SELECTCOM <= 46)) ) || ( IS_EQUIP_TARGET(咲夜, 30, 31, 32, 33, 34, 35, 36) || IS_EQUIP_TARGET(咲夜, 40, 41, 42, 43, 44, 45, 46) )
-					PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-					;咲夜_对象が主人公で陷落济み
-					IF CHECK_K9("陷落", 咲夜_对象)
-						;主人公に竿あり
-						IF HAS_PENIS(MASTER)
-							PRINTDATA
-								DATAFORM 肉棒
-								;TranslatedMark %CALL_DIRTY_K9("Ｐ", "ぁ")%すごいぃ
-								DATAFORM 肉棒好
-								;TranslatedMark %CALL_DIRTY_K9("Ｐ", "ぁ")%いい
-								DATAFORM 喜欢，喜欢
-								;TranslatedMark 好きぃ
-								DATAFORM 拿出吧%BREAK_K9("中", 咲夜_对象)%蜜穴
-								;TranslatedMark 出してぇ%BREAK_K9("中", 咲夜_对象)%%CALL_DIRTY_K9("Ｖ", "ぁ")%
-								DATAFORM 变成洞了
-								;TranslatedMark 穴になってるぅ
-								DATAFORM 配种员
-								;TranslatedMark 种付けしてぇ
-								DATAFORM 喜欢肉棒
-								;TranslatedMark %CALLNAME_K9(咲夜_对象)%の%CALL_DIRTY_K9("Ｐ", "ぁ")%好き%POLITE_K9("よぉ", "ですぅ")%
-							ENDDATA
-						ELSE
-							PRINTDATA
-								DATAFORM 粗腿
-								;TranslatedMark 太いのぉ
-								DATAFORM 好开心啊
-								;TranslatedMark 嬉しいぃ
-								DATAFORM 连接在一起的%BREAK_K9("中", 咲夜_对象)%%CALLNAME_K9(咲夜_对象)%
-								;TranslatedMark 系がってるぅ%BREAK_K9("中", 咲夜_对象)%%CALLNAME_K9(咲夜_对象)%とぉ
-								DATAFORM %CALLNAME_K9(咲夜_对象, "ぁ")%
-							ENDDATA
-						ENDIF
-					;咲夜に主导权がない
-					ELSEIF !IS_INITIATIVE(咲夜)
-						PRINTFORM %SPLIT_R("驮目ぇ：いやぁ：やぁ")%
-					ENDIF
-				ENDIF
-
-				;指爱抚
-				IF (IS_MTAR(咲夜) && GROUPMATCH(SELECTCOM, 0, 1, 3, 4, 10)) || IS_EQUIP_TARGET(咲夜, 0, 1, 3, 4, 10)
-					PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-					;咲夜_对象が主人公で陷落济み
-					IF CHECK_K9("陷落", 咲夜_对象)
-						PRINTDATA
-							DATAFORM 手指
-							;TranslatedMark 指ぃ
-							DATAFORM 手指啊%BREAK_K9("中", 咲夜_对象)%好开心啊
-							;TranslatedMark 指がぁ%BREAK_K9("中", 咲夜_对象)%嬉しいの
-							DATAFORM %CALLNAME_K9(咲夜_对象, "ぁ")%、手指好的%POLITE_K9("のぉ", "ですぅ")%
-							;TranslatedMark %CALLNAME_K9(咲夜_对象, "ぁ")%、指いい%POLITE_K9("のぉ", "ですぅ")%
-						ENDDATA
-					;咲夜に主导权がない
-					ELSE
-						PRINTFORM %SPLIT_R("あぁ……指があ：指がぁ")%
-					ENDIF
-				ENDIF
-
-				;舌爱抚
-				IF (IS_MTAR(咲夜) && GROUPMATCH(SELECTCOM, 2, 8, 9, 11)) || IS_EQUIP_TARGET(咲夜, 2, 8, 9, 11)
-					PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-					;咲夜_对象が主人公で陷落济み
-					IF CHECK_K9("陷落", 咲夜_对象)
-						PRINTDATA
-							DATAFORM 舌头啊
-							;TranslatedMark 舌ぁ
-							DATAFORM 太好了❤温吞的
-							;TranslatedMark したぁ❤　ぬるぬるってぇ
-							DATAFORM %CALLNAME_K9(咲夜_对象, "ぁ")%，嘴唇好痛
-							;TranslatedMark %CALLNAME_K9(咲夜_对象, "ぁ")%、唇すごいぃ
-						ENDDATA
-					;咲夜に主导权がない
-					ELSE
-						PRINTFORM %SPLIT_R("舌がぁ：舌ぁ")%
-					ENDIF
-				ENDIF
-
-				;陷落ありで玩具爱抚（たまに）
-				IF (IS_MTAR(咲夜) && GROUPMATCH(SELECTCOM, 60, 61, 62, 63, 64, 65, 66)) || IS_EQUIP_TARGET(咲夜, 60, 61, 62, 63, 64, 65, 66)
-					PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-					;咲夜_对象が主人公で陷落济み
-					IF CHECK_K9("陷落", 咲夜_对象)
-						PRINTDATA
-							DATAFORM 玩具什么的
-							;TranslatedMark 玩具なんてぇ
-							DATAFORM 玩具不行。明明%CALLNAME_K9(咲夜_对象)%很好
-							;TranslatedMark おもちゃだめぇ。%CALLNAME_K9(咲夜_对象)%が良いのにぃ
-							DATAFORM 哎呀❤不要玩具
-							;TranslatedMark いやぁ❤　玩具いやぁ
-						ENDDATA
-					;咲夜に主导权がない
-					ELSE
-						PRINTDATA
-							DATAFORM 玩具什么的
-							;TranslatedMark 玩具なんてぇ
-							DATAFORM 玩具不行
-							;TranslatedMark おもちゃだめぇ
-							DATAFORM 不！不要玩具
-							;TranslatedMark いやぁっ！　玩具いやぁ
-						ENDDATA
-					ENDIF
-				ENDIF
-			ENDIF
-			PRINTFORML %BREAK_K9("末", 咲夜_对象)%」
-
-		;・１番气持ちいいところに触らなかった场合
-		ELSE
-			;最大部位值と今回部位值に7000以上差があるなら焦らされていると感じる
-			IF 咲夜_最大部位值 - 咲夜_今回部位值 >= 7000
-				;气力体力があり主导权がなく陷落があるとおねだり
-				IF ( BASE:咲夜:气力 <= (MAXBASE:咲夜:气力 / 3) && BASE:咲夜:体力 > (MAXBASE:咲夜:体力 / 3) ) && CHECK_K9("陷落", 咲夜_对象) && !IS_INITIATIVE(咲夜)
-					PRINTDATA
-						DATAFORM 啊……不要着急
-						;TranslatedMark あぁっ……焦らさないでぇ
-						DATAFORM 嗯……别使坏了
-						;TranslatedMark んっ……意地恶しないでぇ
-						DATAFORM 拜托了，哈。嗯，嗯
-						;TranslatedMark お愿い、はぁっ。んぅ
-						DATAFORM 呀，嗯。喂喂
-						;TranslatedMark やぁ、んぅ。イかせてぇ
-						DATAFORM 不，不是%咲夜_今回部位称%……原谅我吧
-						;TranslatedMark いやぁ、%咲夜_今回部位称%じゃなくてぇ……许してぇ
-						DATAFORM 那么……嗯。拜托了
-						;TranslatedMark そこじゃ……っ。お愿いぃ
-						DATAFORM 不是%咲夜_今回部位称%
-						;TranslatedMark %咲夜_今回部位称%じゃないのぉ
-					ENDDATA
-				;气力体力か主导权があるか陷落がない
-				ELSE
-					PRINTDATA
-						DATAFORM 啊啊……哈，嗯
-						;TranslatedMark ふぁあ……はぁ、ん
-						DATAFORM 已经……想要变得轻松
-						;TranslatedMark もぉ……乐に、なりたいぃ
-						DATAFORM 拜托了
-						;TranslatedMark お愿いぃ
-						DATAFORM 要轻松……师傅
-						;TranslatedMark 乐にぃ……してぇ
-						DATAFORM 啊，啊……好痛苦啊
-						;TranslatedMark はっ、あぁ……苦しい、のぉ
-						DATAFORM 哈、哈……好痛苦啊
-						;TranslatedMark はぁ、はぁっ……苦しいわ、んく
-					ENDDATA
-				ENDIF
-				PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-
-				;气力体力があれば
-				IF BASE:咲夜:气力 > (MAXBASE:咲夜:气力 / 3) && BASE:咲夜:体力 > (MAXBASE:咲夜:体力 / 3) && CHECK_K9("陷落", 咲夜_对象)
-					PRINTFORM %SPLIT_R("苦しいのぉ：イきたいのぉ许してぇ：变になるう：おかしくなっちゃうぅ：お愿いぃ")%
-				;体力か陷落がなければ
-				ELSE
-					PRINTFORM %SPLIT_R("坏れ、ちゃうぅ：许してぇ：变になる、う：お愿ぁ、い")%
-				ENDIF
-				PRINTFORML %BREAK_K9("末", 咲夜_对象)%」
-
-			;最大部位值と今回部位值が3000未满の差ならあっちもこっちも气持ちいい
-			ELSE
-				;气力体力があれば
-				IF BASE:咲夜:气力 > (MAXBASE:咲夜:气力 / 3) && BASE:咲夜:体力 > (MAXBASE:咲夜:体力 / 3) && CHECK_K9("陷落", 咲夜_对象)
-					PRINTFORM %SPLIT_R("すごいのぉ：あたま变になるぅ：こんなのってぇいく、いくぅう：おかしくなるぅ：もうダメよぉ：狂っちゃうぅ")%
-				;体力か陷落がなければ
-				ELSE
-					PRINTFORM %SPLIT_R("あたま变になるぅ：こんなのってぇ：许してぇ：おかしくなるぅ：もうダメぇ：狂っちゃうぅ")%
-				ENDIF
-				PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-
-				IF 咲夜_今回部位 == "Ｐ"
-					PRINTFORM 肉棒
-				ELSEIF 咲夜_今回部位 == "Ｖ"
-					PRINTFORM 蜜穴
-				ELSEIF 咲夜_今回部位 == "Ａ"
-					PRINTFORM 后穴
-				ELSEIF 咲夜_今回部位 == "Ｂ"
-					PRINTFORM 乳尖
-				ELSEIF 咲夜_今回部位 == "Ｃ"
-					PRINTFORM 小豆豆
-				ENDIF
-
-				;最大部位も刺激されていれば主张
-				IF 咲夜_最大部位 == "Ｐ" && SOURCE:咲夜:快Ｃ >= 10
-					PRINTFORM 字体设计
-					;TranslatedMark も%CALL_DIRTY_K9("Ｐ")%
-					PRINTFORM %SPLIT_R("も、もうだめなのぉ：も、气持ちいいのぉ：もぉっ❤　イくぅ：もだめぇ：出るぅ：出ちゃうぅ")%
-					PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-				ELSEIF 咲夜_最大部位 == "Ｖ" && SOURCE:咲夜:快Ｖ >= 10
-					PRINTFORM 字体设计
-					;TranslatedMark も%CALL_DIRTY_K9("Ｖ")%
-					PRINTFORM %SPLIT_R("も、もうだめなのぉ：も、气持ちいいのぉ：もぉっ❤　イくぅ：もだめぇ")%
-					PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-				ELSEIF 咲夜_最大部位 == "Ａ" && SOURCE:咲夜:快Ａ >= 10
-					PRINTFORM 字体设计
-					;TranslatedMark も%CALL_DIRTY_K9("Ａ")%
-					PRINTFORM %SPLIT_R("もぉ：もすごいのぉ：も、热いのぉ：も❤　イっちゃう：も、气持ちいぃ")%
-					PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-				ELSEIF 咲夜_最大部位 == "Ｂ" && SOURCE:咲夜:快Ｂ >= 10
-					PRINTFORM 字体设计
-					;TranslatedMark も%CALL_DIRTY_K9("Ｂ")%
-					PRINTFORM %SPLIT_R("もぉっ！　いいのぉ：も、すごいのぉ：もイイのぉ：も❤　あ、あ：もイッちゃぁう")%
-					PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-				ELSEIF 咲夜_最大部位 == "Ｃ" && SOURCE:咲夜:快Ｃ >= 10
-					PRINTFORM 字体设计
-					;TranslatedMark も%CALL_DIRTY_K9("Ｃ")%
-					PRINTFORM %SPLIT_R("もぉ❤　もうぅ：もぉ、イきそうなのぉ：も、いいのぉ：もぉ")%
-					PRINTFORM %BREAK_K9("中", 咲夜_对象)%
-				ENDIF
-
-				;气力体力がある、または主导权がある
-				IF CHECK_K9("活力")
-					PRINTFORM %SPLIT_R("イッちゃうぅ：おかしいのぉ：おかしくなっちゃうぅ：热いぃ：变になるう：ああぁあ：イくうぅ：弹けちゃう：头とけちゃうぅ")%
-				;体力か陷落がなければ
-				ELSE
-					PRINTFORM %SPLIT_R("助けてぇ：もぅ、许してぇ：坏れるぅ：变に、なるう：ああぁ：いくう゛ぅ")%
-				ENDIF
-
-				PRINTFORML %BREAK_K9("末", 咲夜_对象)%」
-			ENDIF
-		ENDIF
+		PRINTDATA
+			DATAFORM 非常
+			;TranslatedMark ひいぃ
+			DATAFORM 我要去
+			;TranslatedMark イッちゃうぅ
+			DATAFORM 啊，啊，啊
+			;TranslatedMark あ、あぁ、あ
+			DATAFORM 已经不行了
+			;TranslatedMark もうだめよぉ
+			DATAFORM 嗯，是啊
+			;TranslatedMark イくう、ひあぁ
+			DATAFORM 神经衰弱
+			;TranslatedMark しんじゃうぅ
+			DATAFORM 不，空
+			;TranslatedMark い、くううう
+			DATAFORM 好痛苦
+			;TranslatedMark 苦しいぃ
+			DATAFORM 原谅我吧
+			;TranslatedMark 许してぇ
+			DATAFORM 在那里啊
+			;TranslatedMark そこぉもうだめぇ
+		ENDDATA
+		PRINTFORM %BREAK_K9("中", 咲夜_对象)%
+		PRINTDATA
+			DATAFORM 啊啊啊啊
+			;TranslatedMark あぁあ
+			DATAFORM 已经不行了
+			;TranslatedMark もうだめぇ
+			DATAFORM 哎呀
+			;TranslatedMark もうやあ
+			DATAFORM 我要去
+			;TranslatedMark イッちゃうぅ
+			DATAFORM 呀
+			;TranslatedMark やぁ
+			DATAFORM 非常
+			;TranslatedMark すごいぃ
+			DATAFORM 那个，那个
+			;TranslatedMark それぇ
+			DATAFORM 这样啊
+			;TranslatedMark こんなぁ
+			DATAFORM 好舒服啊
+			;TranslatedMark 气持ちいいぃっ
+		ENDDATA
+		PRINTFORM %BREAK_K9("中", 咲夜_对象)%
+		PRINTDATA
+			DATAFORM 嗯，啊
+			;TranslatedMark イ゛ッ、あ
+			DATAFORM 好奇怪啊
+			;TranslatedMark おかしいのぉ
+			DATAFORM 不行啊
+			;TranslatedMark だめぇ
+			DATAFORM 原谅我吧
+			;TranslatedMark 许してぇ
+			DATAFORM 坏掉了
+			;TranslatedMark 坏れるぅ
+			DATAFORM 啊啊啊啊啊
+			;TranslatedMark ああぁあ
+			DATAFORM 喂，喂
+			;TranslatedMark イくうぅ
+			DATAFORM 哎呀
+			;TranslatedMark もうぃやぁ
+		ENDDATA
 	ENDIF
+	PRINTFORML %BREAK_K9("末", 咲夜_对象)%」
+
 ENDIF
 
 ;─────────────────────────────────────── 
 ;◆戻る
 ;─────────────────────────────────────── 
 RETURN 0
-
