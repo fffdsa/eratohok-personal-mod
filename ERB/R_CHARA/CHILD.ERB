@@ -708,8 +708,10 @@ CASE "天狗"
 	RETURNF 种族_天狗
 CASE "恶魔", "梦魔"
 	RETURNF 种族_恶魔
-CASE "スライム", "哥布林", "ホフゴブリン", "小鬼", "妖怪", "流浪妖怪", "野良妖怪", "战败妖怪"
+CASE "スライム", "ホフゴブリン", "小鬼", "妖怪", "流浪妖怪", "野良妖怪", "战败妖怪"
 	RETURNF 种族_妖怪
+CASE "哥布林"
+	RETURNF 种族_哥布林
 CASE "オーク", "败北的兽人", "巨大カエル", "狸"
 	RETURNF 种族_妖兽
 CASE "尸鬼", "ゾンビ"
@@ -772,14 +774,14 @@ LOCAL:21 = -1
 IF 父 >= 0
 	LOCAL:34 = 0
 	FOR LOCAL, 0, MAX_RACE_SLOT
-		SIF 种族:(父):(LOCAL) >= 0 && 可否继承种族(种族:(父):(LOCAL))
+		SIF 种族:(父):(LOCAL) > 0 && 可否继承种族(种族:(父):(LOCAL))
 			LOCAL:34 ++
 	NEXT
 	IF LOCAL:34 > 0
 		LOCAL:35 = RAND:(LOCAL:34)
 		LOCAL:36 = 0
 		FOR LOCAL, 0, MAX_RACE_SLOT
-			IF 种族:(父):(LOCAL) >= 0 && 可否继承种族(种族:(父):(LOCAL))
+			IF 种族:(父):(LOCAL) > 0 && 可否继承种族(种族:(父):(LOCAL))
 				IF LOCAL:36 == LOCAL:35
 					LOCAL:20 = 种族:(父):(LOCAL)
 					BREAK
@@ -792,14 +794,14 @@ ENDIF
 IF 母 >= 0
 	LOCAL:34 = 0
 	FOR LOCAL, 0, MAX_RACE_SLOT
-		SIF 种族:(母):(LOCAL) >= 0 && 可否继承种族(种族:(母):(LOCAL))
+		SIF 种族:(母):(LOCAL) > 0 && 可否继承种族(种族:(母):(LOCAL))
 			LOCAL:34 ++
 	NEXT
 	IF LOCAL:34 > 0
 		LOCAL:35 = RAND:(LOCAL:34)
 		LOCAL:36 = 0
 		FOR LOCAL, 0, MAX_RACE_SLOT
-			IF 种族:(母):(LOCAL) >= 0 && 可否继承种族(种族:(母):(LOCAL))
+			IF 种族:(母):(LOCAL) > 0 && 可否继承种族(种族:(母):(LOCAL))
 				IF LOCAL:36 == LOCAL:35
 					LOCAL:21 = 种族:(母):(LOCAL)
 					BREAK
@@ -891,7 +893,7 @@ ELSEIF LOCAL:32 <= 1
 	;异人类第一代：双方全部种族槽并集 + 混血（优先于秘神/神/仙人）
 	IF 父 >= 0
 		FOR LOCAL, 0, MAX_RACE_SLOT
-			SIF 种族:(父):(LOCAL) >= 0 && 可否继承种族(种族:(父):(LOCAL))
+			SIF 种族:(父):(LOCAL) > 0 && 可否继承种族(种族:(父):(LOCAL))
 				CALL ADD_RACE(TARGET, 种族:(父):(LOCAL))
 		NEXT
 	ENDIF
@@ -901,7 +903,7 @@ ELSEIF LOCAL:32 <= 1
 	ENDIF
 	IF 母 >= 0
 		FOR LOCAL, 0, MAX_RACE_SLOT
-			SIF 种族:(母):(LOCAL) >= 0 && 可否继承种族(种族:(母):(LOCAL))
+			SIF 种族:(母):(LOCAL) > 0 && 可否继承种族(种族:(母):(LOCAL))
 				CALL ADD_RACE(TARGET, 种族:(母):(LOCAL))
 		NEXT
 	ENDIF
@@ -1098,7 +1100,7 @@ ELSE
 		NEXT
 		LOCAL:33 = 0
 		FOR LOCAL, 0, MAX_RACE_SLOT
-			SIF 种族:(TARGET):(LOCAL) >= 0
+			SIF 种族:(TARGET):(LOCAL) > 0
 				LOCAL:33 = 1
 		NEXT
 		SIF !LOCAL:33
@@ -1111,22 +1113,27 @@ IF (父 >= 0 && IS_RACE(父, 种族_触手)) || (母 >= 0 && IS_RACE(母, 种族
 	CALL ADD_RACE(TARGET, 种族_触手)
 ENDIF
 
+;哥布林：必定继承
+IF (父 >= 0 && IS_RACE(父, 种族_哥布林)) || (母 >= 0 && IS_RACE(母, 种族_哥布林)) || LOCAL:19 == 种族_哥布林
+	CALL ADD_RACE(TARGET, 种族_哥布林)
+ENDIF
+
 ;种族槽补对应标签（不清空，保留下面父母标签继承的结果）
 FOR LOCAL, 0, MAX_RACE_SLOT
-	SIF 种族:(TARGET):(LOCAL) >= 0
+	SIF 种族:(TARGET):(LOCAL) > 0
 		CALL ADD_RACE_TAGS(TARGET, 种族:(TARGET):(LOCAL))
 NEXT
 
 ;标签：原框架，各有一半概率继承父母的标签（蓬莱人不可继承）
 IF 父 >= 0
 	FOR LOCAL, 0, MAX_TAG
-		SIF TAG:父:LOCAL != -1 && RAND:2 && 可继承标签(TAG:父:LOCAL)
+		SIF TAG:父:LOCAL != 0 && RAND:2 && 可继承标签(TAG:父:LOCAL)
 			CALL ADD_TAG(TARGET, TAG:父:LOCAL)
 	NEXT
 ENDIF
 IF 母 >= 0
 	FOR LOCAL, 0, MAX_TAG
-		SIF TAG:母:LOCAL != -1 && RAND:2 && 可继承标签(TAG:母:LOCAL)
+		SIF TAG:母:LOCAL != 0 && RAND:2 && 可继承标签(TAG:母:LOCAL)
 			CALL ADD_TAG(TARGET, TAG:母:LOCAL)
 	NEXT
 ENDIF
