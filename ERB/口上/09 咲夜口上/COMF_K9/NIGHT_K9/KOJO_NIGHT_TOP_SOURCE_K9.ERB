@@ -7,10 +7,6 @@
 #DIM 咲夜_今回部位值
 #DIM 咲夜_最大部位值
 #DIM 咲夜_表示フラグ
-#DIMS 咲夜_今回部位
-#DIMS 咲夜_最大部位
-#DIMS 咲夜_今回部位称
-#DIMS 咲夜_最大部位称
 
 IF !咲夜_对象
 	咲夜_对象 = MASTER
@@ -21,10 +17,6 @@ ENDIF
 咲夜_今回部位值 = 0
 咲夜_最大部位值 = 0
 咲夜_表示フラグ = 0
-咲夜_今回部位 = ""
-咲夜_最大部位 = ""
-咲夜_今回部位称 = ""
-咲夜_最大部位称 = ""
 
 ;─────────────────────────────────────── 
 ;○咲夜_对象の快乐状态をチェック
@@ -34,34 +26,20 @@ ENDIF
 ;　最低1ないと刺激とみなさないPALAMには快Ｐがない
 IF SOURCE:咲夜_对象:快Ｖ >= 1 && SOURCE:咲夜_对象:快Ｖ >= SOURCE:咲夜_对象:快Ｐ && SOURCE:咲夜_对象:快Ｖ >= SOURCE:咲夜_对象:快Ｃ && SOURCE:咲夜_对象:快Ｖ >= SOURCE:咲夜_对象:快Ａ && SOURCE:咲夜_对象:快Ｖ >= SOURCE:咲夜_对象:快Ｂ
 	咲夜_今回部位值 = PALAM:咲夜_对象:快Ｖ
-	咲夜_今回部位 '= "Ｖ"
-	咲夜_今回部位称 '= "蜜穴"
 ELSEIF SOURCE:咲夜_对象:快Ａ >= 1 && SOURCE:咲夜_对象:快Ａ >= SOURCE:咲夜_对象:快Ｐ && SOURCE:咲夜_对象:快Ａ >= SOURCE:咲夜_对象:快Ｃ && SOURCE:咲夜_对象:快Ａ >= SOURCE:咲夜_对象:快Ｖ && SOURCE:咲夜_对象:快Ａ >= SOURCE:咲夜_对象:快Ｂ
 	咲夜_今回部位值 = PALAM:咲夜_对象:快Ａ
-	咲夜_今回部位 '= "Ａ"
-	咲夜_今回部位称 '= "后穴"
 ELSEIF SOURCE:咲夜_对象:快Ｐ >= 1 && SOURCE:咲夜_对象:快Ｐ >= SOURCE:咲夜_对象:快Ｖ && SOURCE:咲夜_对象:快Ｐ >= SOURCE:咲夜_对象:快Ａ && SOURCE:咲夜_对象:快Ｐ >= SOURCE:咲夜_对象:快Ｃ && SOURCE:咲夜_对象:快Ｐ >= SOURCE:咲夜_对象:快Ｂ
 	咲夜_今回部位值 = PALAM:咲夜_对象:快Ｃ
-	咲夜_今回部位 '= "Ｐ"
-	咲夜_今回部位称 '= "肉棒"
 ELSEIF SOURCE:咲夜_对象:快Ｃ >= 1 && SOURCE:咲夜_对象:快Ｃ >= SOURCE:咲夜_对象:快Ｐ && SOURCE:咲夜_对象:快Ｃ >= SOURCE:咲夜_对象:快Ｖ && SOURCE:咲夜_对象:快Ｃ >= SOURCE:咲夜_对象:快Ａ && SOURCE:咲夜_对象:快Ｃ >= SOURCE:咲夜_对象:快Ｂ
 	IF HAS_PENIS(咲夜_对象)
 		咲夜_今回部位值 = PALAM:咲夜_对象:快Ｃ
-		咲夜_今回部位 '= "Ｐ"
-		咲夜_今回部位称 '= "肉棒"
 	ELSE
 		咲夜_今回部位值 = PALAM:咲夜_对象:快Ｃ
-		咲夜_今回部位 '= "Ｃ"
-		咲夜_今回部位称 '= "小豆豆"
 	ENDIF
 ELSEIF SOURCE:咲夜_对象:快Ｂ >= 1 && SOURCE:咲夜_对象:快Ｂ >= SOURCE:咲夜_对象:快Ｐ && SOURCE:咲夜_对象:快Ｂ >= SOURCE:咲夜_对象:快Ｃ && SOURCE:咲夜_对象:快Ｂ >= SOURCE:咲夜_对象:快Ｖ && SOURCE:咲夜_对象:快Ｂ >= SOURCE:咲夜_对象:快Ａ
 	咲夜_今回部位值 = PALAM:咲夜_对象:快Ｂ
-	咲夜_今回部位 '= "Ｂ"
-	咲夜_今回部位称 '= "乳尖"
 ELSE
 	咲夜_今回部位值 = 0
-	咲夜_今回部位 '= ""
-	咲夜_今回部位称 '= ""
 ENDIF
 
 ;▼PALAM
@@ -69,30 +47,18 @@ ENDIF
 ;　最低10ないと刺激とみなさないPALAMには快Ｐがない
 IF PALAM:咲夜_对象:快Ｖ >= 10 && PALAM:咲夜_对象:快Ｖ >= PALAM:咲夜_对象:快Ｃ && PALAM:咲夜_对象:快Ｖ >= PALAM:咲夜_对象:快Ａ && PALAM:咲夜_对象:快Ｖ >= PALAM:咲夜_对象:快Ｂ
 	咲夜_最大部位值 = PALAM:咲夜_对象:快Ｖ
-	咲夜_最大部位 '= "Ｖ"
-	咲夜_最大部位称 '= "蜜穴"
 ELSEIF PALAM:咲夜_对象:快Ａ >= 10 && PALAM:咲夜_对象:快Ａ >= PALAM:咲夜_对象:快Ｃ && PALAM:咲夜_对象:快Ａ >= PALAM:咲夜_对象:快Ｖ && PALAM:咲夜_对象:快Ａ >= PALAM:咲夜_对象:快Ｂ
 	咲夜_最大部位值 = PALAM:咲夜_对象:快Ａ
-	咲夜_最大部位 '= "Ａ"
-	咲夜_最大部位称 '= "后穴"
 ELSEIF PALAM:咲夜_对象:快Ｃ >= 10 && PALAM:咲夜_对象:快Ｃ >= PALAM:咲夜_对象:快Ｖ && PALAM:咲夜_对象:快Ｃ >= PALAM:咲夜_对象:快Ａ && PALAM:咲夜_对象:快Ｃ >= PALAM:咲夜_对象:快Ｂ
 	IF HAS_PENIS(咲夜)
 		咲夜_最大部位值 = PALAM:咲夜_对象:快Ｃ
-		咲夜_最大部位 '= "Ｐ"
-		咲夜_最大部位称 '= "肉棒"
 	ELSE
 		咲夜_最大部位值 = PALAM:咲夜_对象:快Ｃ
-		咲夜_最大部位 '= "Ｃ"
-		咲夜_最大部位称 '= "小豆豆"
 	ENDIF
 ELSEIF PALAM:咲夜_对象:快Ｂ >= 10 && PALAM:咲夜_对象:快Ｂ >= PALAM:咲夜_对象:快Ｃ && PALAM:咲夜_对象:快Ｂ >= PALAM:咲夜_对象:快Ｖ && PALAM:咲夜_对象:快Ｂ >= PALAM:咲夜_对象:快Ａ
 	咲夜_最大部位值 = PALAM:咲夜_对象:快Ｂ
-	咲夜_最大部位 '= "Ｂ"
-	咲夜_最大部位称 '= "乳尖"
 ELSE
 	咲夜_最大部位值 = 0
-	咲夜_最大部位 '= ""
-	咲夜_最大部位称 '= ""
 ENDIF
 
 ;─────────────────────────────────────── 
@@ -102,12 +68,12 @@ ENDIF
 IF TCVAR:咲夜_对象:52
 	PRINTFORM 「
 	PRINTDATA
-		DATAFORM %CALLNAME_K9(咲夜_对象)%，%POLITE_K9("起きて", "起きてください")%
-		;TranslatedMark %CALLNAME_K9(咲夜_对象)%、%POLITE_K9("起きて", "起きてください")%
-		DATAFORM %POLITE_K9("イキ过ぎて眠っちゃったかしら", "イキ过ぎて眠ってしまわれましたか")%？豆腐
-		;TranslatedMark %POLITE_K9("イキ过ぎて眠っちゃったかしら", "イキ过ぎて眠ってしまわれましたか")%？　ふふ
-		DATAFORM %CALLNAME_K9(咲夜_对象)%，%POLITE_K9("まだ终わっていないのよ", "まだ终わっていませんよ")%
-		;TranslatedMark %CALLNAME_K9(咲夜_对象)%、%POLITE_K9("まだ终わっていないのよ", "まだ终わっていませんよ")%
+		DATAFORM %CALLNAME_K9(咲夜_对象)%，%POLITE_K9("起来", "请起来")%
+		;TranslatedMark %CALLNAME_K9(咲夜_対象)%、%POLITE_K9("起きて", "起きてください")%
+		DATAFORM %POLITE_K9("是不是高潮过头睡着了", "是不是高潮过头睡着了")%？豆腐
+		;TranslatedMark %POLITE_K9("イキ過ぎて眠っちゃったかしら", "イキ過ぎて眠ってしまわれましたか")%？　ふふ
+		DATAFORM %CALLNAME_K9(咲夜_对象)%，%POLITE_K9("还没结束哦", "还没结束哦")%
+		;TranslatedMark %CALLNAME_K9(咲夜_対象)%、%POLITE_K9("起きて", "起きてください")%
 	ENDDATA
 	PRINTFORML %BREAK_K9("末", 咲夜_对象)%」
 
@@ -125,14 +91,14 @@ ELSEIF BASE:咲夜_对象:气力 <= (MAXBASE:咲夜_对象:气力 / 3)
 		;TranslatedMark いっぱい
 	ENDDATA
 	PRINTDATA
-		DATAFORM %POLITE_K9("悦んでくれた", "悦んでくださった")%
-		DATAFORM %POLITE_K9("イッちゃった", "イッてくださった")%
-		DATAFORM %POLITE_K9("よくなってくれた", "感じてくださった")%
-		DATAFORM %POLITE_K9("深イキし过ぎちゃった", "深く绝顶された")%
+		DATAFORM %POLITE_K9("很高兴", "您很高兴")%
+		DATAFORM %POLITE_K9("去了", "您去了")%
+		DATAFORM %POLITE_K9("变好了", "您感受到了")%
+		DATAFORM %POLITE_K9("高潮太深了", "您深深高潮了")%
 	ENDDATA
 	PRINTDATA
-		DATAFORM %POLITE_K9("のね", "のですね")%
-		DATAFORM %POLITE_K9("わね", "んですね")%
+		DATAFORM %POLITE_K9("呢", "呢")%
+		DATAFORM %POLITE_K9("呢", "呢")%
 	ENDDATA
 	PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 	IF IS_MALE(咲夜_对象)
@@ -157,14 +123,14 @@ ELSEIF BASE:咲夜_对象:气力 <= (MAXBASE:咲夜_对象:气力 / 3)
 			;TranslatedMark お肌が真っ赤になっていて
 		ENDDATA
 		PRINTDATA
-			DATAFORM %POLITE_K9("えっちよ", "えっちです")%
-			DATAFORM %POLITE_K9("色っぽいわ", "色っぽいです")%
-			DATAFORM %POLITE_K9("セクシーよ", "セクシーです")%
-			DATAFORM %POLITE_K9("见てると濡れちゃいそう", "见ていると濡らしてしまいそう")%
-			DATAFORM %POLITE_K9("嬉しいわ", "嬉しいです")%
-			DATAFORM %POLITE_K9("素敌よ", "素敌です")%
-			DATAFORM %POLITE_K9("悩ましいわ", "悩ましいです")%
-			DATAFORM %POLITE_K9("そそられちゃうわ", "ますますしたくなってしまいます")%
+			DATAFORM %POLITE_K9("色色的哦", "很色哦")%
+			DATAFORM %POLITE_K9("很妩媚", "很妩媚")%
+			DATAFORM %POLITE_K9("很性感", "很性感")%
+			DATAFORM %POLITE_K9("看着就要湿了", "看着就要湿了")%
+			DATAFORM %POLITE_K9("好开心", "很开心")%
+			DATAFORM %POLITE_K9("真棒", "真棒")%
+			DATAFORM %POLITE_K9("真撩人", "真撩人")%
+			DATAFORM %POLITE_K9("越来越想做了", "越来越想做了")%
 		ENDDATA
 	ELSE
 		PRINTDATA
@@ -188,14 +154,14 @@ ELSEIF BASE:咲夜_对象:气力 <= (MAXBASE:咲夜_对象:气力 / 3)
 			;TranslatedMark お肌がピンク色になって
 		ENDDATA
 		PRINTDATA
-			DATAFORM %POLITE_K9("えっちよ", "えっちです")%
-			DATAFORM %POLITE_K9("色っぽいわ", "色っぽいです")%
-			DATAFORM %POLITE_K9("セクシーよ", "セクシーです")%
-			DATAFORM %POLITE_K9("见てると濡れちゃいそう", "见ていると濡らしてしまいそう")%
-			DATAFORM %POLITE_K9("嬉しいわ", "嬉しいです")%
-			DATAFORM %POLITE_K9("可爱いわ", "お可爱らしいです")%
-			DATAFORM %POLITE_K9("悩ましいわ", "悩ましいです")%
-			DATAFORM %POLITE_K9("そそられちゃうわ", "ますますしたくなってしまいます")%
+			DATAFORM %POLITE_K9("色色的哦", "很色哦")%
+			DATAFORM %POLITE_K9("很妩媚", "很妩媚")%
+			DATAFORM %POLITE_K9("很性感", "很性感")%
+			DATAFORM %POLITE_K9("看着就要湿了", "看着就要湿了")%
+			DATAFORM %POLITE_K9("好开心", "很开心")%
+			DATAFORM %POLITE_K9("好可爱", "真可爱")%
+			DATAFORM %POLITE_K9("真撩人", "真撩人")%
+			DATAFORM %POLITE_K9("越来越想做了", "越来越想做了")%
 		ENDDATA
 	ENDIF
 	PRINTFORML %BREAK_K9("末", 咲夜_对象)%」
@@ -205,17 +171,17 @@ ENDIF
 IF TCVAR:咲夜_对象:51 || BASE:咲夜_对象:体力 <= (MAXBASE:咲夜_对象:体力 / 3)
 	PRINTFORM 「
 	PRINTDATA
-		DATAFORM 呼吸%POLITE_K9("、苦しい", "が苦しいですか")%？再稍微%POLITE_K9("、ね", "お付き合いください")%一下
+		DATAFORM 呼吸%POLITE_K9("，难受", "，难受吗")%？再稍微%POLITE_K9("，好吗", "，请陪陪我")%一下
 		;TranslatedMark 息%POLITE_K9("、苦しい", "が苦しいですか")%？　もう少しだけ%POLITE_K9("、ね", "お付き合いください")%
-		DATAFORM 呵呵，累了%POLITE_K9("ちゃったのね", "てしまったんですね")%
+		DATAFORM 呵呵，累了%POLITE_K9("了呢", "了呢")%
 		;TranslatedMark ふふ、疲れ%POLITE_K9("ちゃったのね", "てしまったんですね")%
 		DATAFORM 辛苦了
 		;TranslatedMark お疲れ%POLITE_K9("なのね。いいわ、私に任せて", "なんですね。お任せくださいませ")%
-		DATAFORM %POLITE_K9("いいのよ。休んでいて。私がするわ", "休んでいてください。私が致しますから")%
-		DATAFORM %POLITE_K9("疲れちゃったのかしら", "お疲れですか")%
-		DATAFORM %POLITE_K9("まだ时间は大丈夫よね？", "お时间はまだ平气でしょう？")%豆腐
-		;TranslatedMark %POLITE_K9("まだ时间は大丈夫よね？", "お时间はまだ平气でしょう？")%　ふふ
-		DATAFORM %POLITE_K9("もっとしたいわ", "まだこうしていたいです")%
+		DATAFORM %POLITE_K9("没关系。你休息。我来做", "请休息吧。我来做")%
+		DATAFORM %POLITE_K9("累了吗", "您累了吗")%
+		DATAFORM %POLITE_K9("时间还够吧？", "时间还来得及吧？")%豆腐
+		;TranslatedMark %POLITE_K9("まだ時間は大丈夫よね？", "お時間はまだ平気でしょう？")%　ふふ
+		DATAFORM %POLITE_K9("还想再做", "还想这样待着")%
 	ENDDATA
 	PRINTFORML %BREAK_K9("末", 咲夜_对象)%」
 ENDIF
@@ -235,14 +201,14 @@ IF SOURCE:咲夜_对象:苦痛 >= 10
 		PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 	ENDIF
 	PRINTDATA
-		DATAFORM 痛%POLITE_K9("かしら", "でしょうか")%
+		DATAFORM 痛%POLITE_K9("吗", "吗")%
 		;TranslatedMark 痛い%POLITE_K9("かしら", "でしょうか")%
-		DATAFORM 好过分的%POLITE_K9("わよね", "ですよね")%。%POLITE_K9("可哀想だわ", "可哀想です")%
+		DATAFORM 好过分的%POLITE_K9("吧", "对吧")%。%POLITE_K9("好可怜", "真可怜")%
 		;TranslatedMark ひどい%POLITE_K9("わよね", "ですよね")%。%POLITE_K9("可哀想だわ", "可哀想です")%
-		DATAFORM 感觉好多%POLITE_K9("てくれなくちゃ", "てくださらないと")%、痛%POLITE_K9("になるのよ", "ですよ")%
+		DATAFORM 感觉好多%POLITE_K9("得给我…", "得请您…")%、痛%POLITE_K9("会…的", "会…")%
 		;TranslatedMark いっぱい感じ%POLITE_K9("てくれなくちゃ", "てくださらないと")%、痛い痛い%POLITE_K9("になるのよ", "ですよ")%
-		DATAFORM 哎呀……疼吧？跟着%ANAME(咲夜)%%POLITE_K9("ちょうだい", "くださいね")%
-		;TranslatedMark ほぉら……痛いでしょう？　%ANAME(咲夜)%に从って%POLITE_K9("ちょうだい", "くださいね")%
+		DATAFORM 哎呀……疼吧？跟着%ANAME(咲夜)%%POLITE_K9("给我吧", "请给我吧")%
+		;TranslatedMark ほぉら……痛いでしょう？　%ANAME(咲夜)%に従って%POLITE_K9("ちょうだい", "くださいね")%
 	ENDDATA
 ENDIF
 
@@ -282,8 +248,8 @@ IF CHECK_K9("陷落", 咲夜_对象)
 			;TranslatedMark ふふっ❤　大好き
 		ENDDATA
 		PRINTDATA
-			DATAFORM %POLITE_K9("よ", "です")%
-			DATAFORM %POLITE_K9("なの", "なんです")%
+			DATAFORM %POLITE_K9("哦", "呢")%
+			DATAFORM %POLITE_K9("的", "的")%
 			DATAFORM ❤嗯，中
 			;TranslatedMark ❤　ん、ちゅ
 			DATAFORM ❤哈
@@ -307,13 +273,13 @@ IF CHECK_K9("陷落", 咲夜_对象) || CHECK_K9("红魔馆", 咲夜_对象)
 			PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 		ENDIF
 		PRINTDATA
-			DATAFORM 呵呵。很棒的%POLITE_K9("よ", "です")%
-			;TranslatedMark ふふっ。素敌%POLITE_K9("よ", "です")%
-			DATAFORM 讨厌的事，%POLITE_K9("しちゃうわね", "しちゃいますね")%
+			DATAFORM 呵呵。很棒的%POLITE_K9("哦", "呢")%
+			;TranslatedMark ふふっ。素敵%POLITE_K9("よ", "です")%
+			DATAFORM 讨厌的事，%POLITE_K9("会…哦", "会…呢")%
 			;TranslatedMark いやらしいこと、%POLITE_K9("しちゃうわね", "しちゃいますね")%
-			DATAFORM 色情%POLITE_K9("だわ", "です")%❤嗯，中
+			DATAFORM 色情%POLITE_K9("呀", "呢")%❤嗯，中
 			;TranslatedMark えっち%POLITE_K9("だわ", "です")%❤　ん、ちゅっ
-			DATAFORM 妩媚的%POLITE_K9("ね", "ですね")%❤哈
+			DATAFORM 妩媚的%POLITE_K9("呢", "呢")%❤哈
 			;TranslatedMark 色っぽいの%POLITE_K9("ね", "ですね")%❤　はぁっ
 		ENDDATA
 	ENDIF
@@ -330,14 +296,14 @@ IF SOURCE:咲夜_对象:恐怖 >= 10 || SOURCE:咲夜_对象:不安 >= 10
 		PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 	ENDIF
 	PRINTDATA
-		DATAFORM 恐怖%POLITE_K9("かしら", "でしょうか")%
+		DATAFORM 恐怖%POLITE_K9("吗", "吗")%
 		;TranslatedMark 怖い%POLITE_K9("かしら", "でしょうか")%
-		DATAFORM 恐怖%POLITE_K9("のね", "ですよね")%。%POLITE_K9("可哀想だわ", "可哀想です")%
+		DATAFORM 恐怖%POLITE_K9("呢", "对吧")%。%POLITE_K9("好可怜", "真可怜")%
 		;TranslatedMark 怖い%POLITE_K9("のね", "ですよね")%。%POLITE_K9("可哀想だわ", "可哀想です")%
-		DATAFORM 恐怖%POLITE_K9("のね", "ですよね")%。一直很恐怖的%POLITE_K9("よ", "ですよ")%
+		DATAFORM 恐怖%POLITE_K9("呢", "对吧")%。一直很恐怖的%POLITE_K9("哦", "哦")%
 		;TranslatedMark 怖い%POLITE_K9("のね", "ですよね")%。ずっとイッ%POLITE_K9("ていないと", "ていてくださらないと")%、怖いの%POLITE_K9("よ", "ですよ")%
-		DATAFORM 恐怖%POLITE_K9("のね", "ですよね")%。按照%ANAME(咲夜)%说的%POLITE_K9("くれたら", "くだされば")%，没什么可怕的%POLITE_K9("よ", "ですよ")%
-		;TranslatedMark 怖い%POLITE_K9("のね", "ですよね")%。%ANAME(咲夜)%の言うことに从って%POLITE_K9("くれたら", "くだされば")%、怖いことはないの%POLITE_K9("よ", "ですよ")%
+		DATAFORM 恐怖%POLITE_K9("呢", "对吧")%。按照%ANAME(咲夜)%说的%POLITE_K9("给我的话", "您给我的话")%，没什么可怕的%POLITE_K9("哦", "哦")%
+		;TranslatedMark 怖い%POLITE_K9("のね", "ですよね")%。%ANAME(咲夜)%の言うことに従って%POLITE_K9("くれたら", "くだされば")%、怖いことはないの%POLITE_K9("よ", "ですよ")%
 	ENDDATA
 ENDIF
 
@@ -352,10 +318,10 @@ IF SOURCE:咲夜_对象:反感 >= 10
 		PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 	ENDIF
 	PRINTDATA
-		DATAFORM 生气了%POLITE_K9("いるのかしら", "いらっしゃるのでしょうか")%
+		DATAFORM 生气了%POLITE_K9("在吗", "您在吗")%
 		;TranslatedMark 怒って%POLITE_K9("いるのかしら", "いらっしゃるのでしょうか")%
-		DATAFORM 怒%POLITE_K9("っちゃったかしら", "ってしまわれましたか")%？　%POLITE_K9("ごめんなさいね", "すみません")%
-		DATAFORM %POLITE_K9("ごめんなさいね", "すみません")%
+		DATAFORM 怒%POLITE_K9("了吗", "您…了吗")%？　%POLITE_K9("对不起哦", "对不起")%
+		DATAFORM %POLITE_K9("对不起哦", "对不起")%
 	ENDDATA
 ENDIF
 
@@ -372,10 +338,10 @@ IF CHECK_K9("陷落", 咲夜_对象) || CHECK_K9("红魔馆", 咲夜_对象)
 			PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 		ENDIF
 		PRINTDATA
-			DATAFORM 别害羞……让我看看%POLITE_K9("ちょうだい", "ください")%
-			;TranslatedMark 耻ずかしがらないで……见せて%POLITE_K9("ちょうだい", "ください")%
-			DATAFORM 让我好好看看%POLITE_K9("ちょうだい", "くださいね")%
-			;TranslatedMark よく见せて%POLITE_K9("ちょうだい", "くださいね")%
+			DATAFORM 别害羞……让我看看%POLITE_K9("给我", "请给我")%
+			;TranslatedMark 恥ずかしがらないで……見せて%POLITE_K9("ちょうだい", "ください")%
+			DATAFORM 让我好好看看%POLITE_K9("给我吧", "请给我吧")%
+			;TranslatedMark よく見せて%POLITE_K9("ちょうだい", "くださいね")%
 		ENDDATA
 	ENDIF
 ENDIF
@@ -391,9 +357,9 @@ IF SOURCE:咲夜_对象:解消 >= 10
 		PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 	ENDIF
 	PRINTDATA
-		DATAFORM 轻松的%POLITE_K9("ったかしら", "りましたか")%
-		;TranslatedMark 乐にな%POLITE_K9("ったかしら", "りましたか")%
-		DATAFORM 落地%POLITE_K9("いたかしら", "かれましたか")%
+		DATAFORM 轻松的%POLITE_K9("了吗", "了吗")%
+		;TranslatedMark 楽にな%POLITE_K9("ったかしら", "りましたか")%
+		DATAFORM 落地%POLITE_K9("疼吗", "疼吗")%
 		;TranslatedMark 落ち着%POLITE_K9("いたかしら", "かれましたか")%
 	ENDDATA
 ENDIF
@@ -409,10 +375,10 @@ IF SOURCE:咲夜_对象:感应 >= 10
 		PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 	ENDIF
 	PRINTDATA
-		DATAFORM 怎样的心情%POLITE_K9("かしら", "なのでしょう")%
-		;TranslatedMark どんな气持ち%POLITE_K9("かしら", "なのでしょう")%
-		DATAFORM 仔细看看%POLITE_K9("ちょうだい", "くださいね")%
-		;TranslatedMark よく见て%POLITE_K9("ちょうだい", "くださいね")%
+		DATAFORM 怎样的心情%POLITE_K9("吧", "吧")%
+		;TranslatedMark どんな気持ち%POLITE_K9("かしら", "なのでしょう")%
+		DATAFORM 仔细看看%POLITE_K9("给我吧", "请给我吧")%
+		;TranslatedMark よく見て%POLITE_K9("ちょうだい", "くださいね")%
 	ENDDATA
 ENDIF
 
@@ -427,11 +393,11 @@ IF SOURCE:咲夜_对象:触手 >= 10
 		PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 	ENDIF
 	PRINTDATA
-		DATAFORM %SPLIT_R("怖くて：いぼいぼが：热い体液が：蛇腹が：うねうね暴れて：太くて：繊细で")% %POLITE_K9("かしら", "のでしょうか")%
+		DATAFORM %SPLIT_R("怖くて：いぼいぼが：热い体液が：蛇腹が：うねうね暴れて：太くて：繊细で")% %POLITE_K9("吧", "吗")%
 		;TranslatedMark %SPLIT_R("怖くて：いぼいぼが：热い体液が：蛇腹が：うねうね暴れて：太くて：繊细で")%いい%POLITE_K9("かしら", "のでしょうか")%
-		DATAFORM 喜欢触手%POLITE_K9("かしら", "でしょうか")%？是%SPLIT_R("怖いの：いぼいぼが引っかかるの：热い体液が沁みるの：蛇腹がごつごつするの：うねうね暴れるの：太いの：繊细なところに届くの")%吧
-		;TranslatedMark 触手は好き%POLITE_K9("かしら", "でしょうか")%？　%SPLIT_R("怖いの：いぼいぼが引っかかるの：热い体液が沁みるの：蛇腹がごつごつするの：うねうね暴れるの：太いの：繊细なところに届くの")%でしょう
-		DATAFORM 享受吧%POLITE_K9("ちょうだい", "くださいね")%。喂喂喂%POLITE_K9("しないわ", "しませんから")%
+		DATAFORM 喜欢触手%POLITE_K9("吗", "吗")%？是%SPLIT_R("怖いの：いぼいぼが引っかかるの：热い体液が沁みるの：蛇腹がごつごつするの：うねうね暴れるの：太いの：繊细なところに届くの")%吧
+		;TranslatedMark 触手は好き%POLITE_K9("かしら", "でしょうか")%？　%SPLIT_R("怖いの：いぼいぼが引っかかるの：熱い体液が沁みるの：蛇腹がごつごつするの：うねうね暴れるの：太いの：繊細なところに届くの")%でしょう
+		DATAFORM 享受吧%POLITE_K9("给我吧", "请给我吧")%。喂喂喂%POLITE_K9("不做哦", "不会的")%
 		;TranslatedMark 愉しんで%POLITE_K9("ちょうだい", "くださいね")%。食べさせたり%POLITE_K9("しないわ", "しませんから")%
 	ENDDATA
 ENDIF
@@ -447,10 +413,10 @@ IF SOURCE:咲夜_对象:不洁 >= 10
 		PRINTFORM %BREAK_K9("中", 咲夜_对象)%
 	ENDIF
 	PRINTDATA
-		DATAFORM 弄脏了%POLITE_K9("うわね", "いますね")%
-		;TranslatedMark 污れてしま%POLITE_K9("うわね", "いますね")%
-		DATAFORM 请让我好好变漂亮%POLITE_K9("あげるわ。安心して污していいのよ", "差し上げますから、安心して污してください")%
-		;TranslatedMark 私がちゃんと绮丽にして%POLITE_K9("あげるわ。安心して污していいのよ", "差し上げますから、安心して污してください")%
+		DATAFORM 弄脏了%POLITE_K9("在呢", "在呢")%
+		;TranslatedMark 汚れてしま%POLITE_K9("うわね", "いますね")%
+		DATAFORM 请让我好好变漂亮%POLITE_K9("给你的。放心弄脏吧", "给您的，请放心弄脏")%
+		;TranslatedMark 私がちゃんと綺麗にして%POLITE_K9("あげるわ。安心して汚していいのよ", "差し上げますから、安心して汚してください")%
 	ENDDATA
 ENDIF
 
@@ -462,142 +428,50 @@ ENDIF
 ;○台词３_咲夜_对象の感じ具合に关して
 ;　攻め侧は部位を发言することが多いので低快乐度でも分岐させる
 ;─────────────────────────────────────── 
-;▽今回部位称か最大部位称がとれていないので部位表现をぼかす
-IF 	咲夜_今回部位称 == "" || 咲夜_最大部位称 == ""
-	PRINTFORM 「
-	;▼～1500
-	IF 咲夜_今回部位值 < 1500
-		PRINTDATA
-			DATAFORM 温柔的%POLITE_K9("するわ。力を拔いてちょうだい", "致します。力を拔いてください")%
-			;TranslatedMark 优しく%POLITE_K9("するわ。力を拔いてちょうだい", "致します。力を拔いてください")%
-			DATAFORM 怕痒的%POLITE_K9("？　少し我慢して……ね", "でしょうか？　少し我慢してください……ね")%
-			;TranslatedMark くすぐったい%POLITE_K9("？　少し我慢して……ね", "でしょうか？　少し我慢してください……ね")%
-			DATAFORM 心情变好了%POLITE_K9("もらえたら嬉しいわ", "顶きたいです")%
-			;TranslatedMark 气持ち良くなって%POLITE_K9("もらえたら嬉しいわ", "顶きたいです")%
-		ENDDATA
+PRINTFORM 「
+;▼～1500
+IF 咲夜_今回部位值 < 1500
+	PRINTDATA
+		DATAFORM 温柔的%POLITE_K9("我会做。放松一点", "我来做。请放松一点")%
+		;TranslatedMark 优しく%POLITE_K9("するわ。力を拔いてちょうだい", "致します。力を拔いてください")%
+		DATAFORM 怕痒的%POLITE_K9("？再忍一忍……", "吗？请再忍一忍……")%
+		;TranslatedMark くすぐったい%POLITE_K9("？　少し我慢して……ね", "でしょうか？　少し我慢してください……ね")%
+		DATAFORM 心情变好了%POLITE_K9("能拿到就太好了", "希望能收到")%
+		;TranslatedMark 气持ち良くなって%POLITE_K9("もらえたら嬉しいわ", "顶きたいです")%
+	ENDDATA
 
-	;▼1500～5000
-	ELSEIF 咲夜_今回部位值 >= 1500 && 咲夜_今回部位值 < 5000
-		PRINTDATA
-			DATAFORM %POLITE_K9("气持ちいいのね", "气持ちいいんですね")%
-			DATAFORM 心情变好了%POLITE_K9("くれてるのね", "くださってるんですね")%
-			;TranslatedMark 气持ち良くなって%POLITE_K9("くれてるのね", "くださってるんですね")%
-			DATAFORM 高兴的%POLITE_K9("のね", "のですね")%
-			;TranslatedMark 嬉しい%POLITE_K9("のね", "のですね")%
-		ENDDATA
+;▼1500～5000
+ELSEIF 咲夜_今回部位值 >= 1500 && 咲夜_今回部位值 < 5000
+	PRINTDATA
+		DATAFORM %POLITE_K9("很舒服呢", "很舒服呢")%
+		DATAFORM 心情变好了%POLITE_K9("给我了呢", "您给我了呢")%
+		;TranslatedMark 气持ち良くなって%POLITE_K9("くれてるのね", "くださってるんですね")%
+		DATAFORM 高兴的%POLITE_K9("呢", "呢")%
+		;TranslatedMark 嬉しい%POLITE_K9("のね", "のですね")%
+	ENDDATA
 
-	;▼5000～9000
-	ELSEIF 咲夜_今回部位值 >= 5000 && 咲夜_今回部位值 < 9000
-		PRINTDATA
-			DATAFORM %POLITE_K9("震えているわ", "震えています")%。好%POLITE_K9("のね", "んですね")%
-			;TranslatedMark %POLITE_K9("震えているわ", "震えています")%。いい%POLITE_K9("のね", "んですね")%
-			DATAFORM %POLITE_K9("好きなのね", "お好きなのですね")%。鱼跃、弹跳、%POLITE_K9("いるわ", "います")%
-			;TranslatedMark %POLITE_K9("好きなのね", "お好きなのですね")%。びく、びくって跳ねて%POLITE_K9("いるわ", "います")%
-			DATAFORM 看起来很不错%POLITE_K9("だわ", "ですわ")%、%POLITE_K9("", "お")%喜欢的%POLITE_K9("ね", "ですね")%
-			;TranslatedMark すごく良さそう%POLITE_K9("だわ", "ですわ")%、%POLITE_K9("", "お")%好きなの%POLITE_K9("ね", "ですね")%
-		ENDDATA
+;▼5000～9000
+ELSEIF 咲夜_今回部位值 >= 5000 && 咲夜_今回部位值 < 9000
+	PRINTDATA
+		DATAFORM %POLITE_K9("在发抖", "在发抖")%。好%POLITE_K9("呢", "呢")%
+		;TranslatedMark %POLITE_K9("震えているわ", "震えています")%。いい%POLITE_K9("のね", "んですね")%
+		DATAFORM %POLITE_K9("喜欢呢", "您喜欢呢")%。鱼跃、弹跳、%POLITE_K9("在", "在")%
+		;TranslatedMark %POLITE_K9("好きなのね", "お好きなのですね")%。びく、びくって跳ねて%POLITE_K9("いるわ", "います")%
+		DATAFORM 看起来很不错%POLITE_K9("呀", "呢")%、%POLITE_K9("你", "您")%喜欢的%POLITE_K9("呢", "呢")%
+		;TranslatedMark すごく良さそう%POLITE_K9("だわ", "ですわ")%、%POLITE_K9("", "お")%好きなの%POLITE_K9("ね", "ですね")%
+	ENDDATA
 
-	;▼9000～
-	ELSE
-		PRINTDATA
-			DATAFORM %POLITE_K9("イかせてあげるわ", "达してください")%。%POLITE_K9("イキそうなのでしょう", "达しそうなのでしょう")%
-			DATAFORM %POLITE_K9("イキそうなのね", "イッてしまわれるのですね")%
-			DATAFORM %POLITE_K9("イくって言って欲しいわ", "イくって仰ってください")%
-			DATAFORM %POLITE_K9("イきそう", "达しそうでしょうか")%
-		ENDDATA
-	ENDIF
-	PRINTFORML %BREAK_K9("末", 咲夜_对象)%」
-
-;▽今回部位称と最大部位称がとれている
+;▼9000～
 ELSE
-	PRINTFORM 「
-	;▼～1500
-	IF 咲夜_今回部位值 < 1500
-		PRINTDATA
-			DATAFORM 温柔的%POLITE_K9("するわ。力を拔いてちょうだい", "致します。力を拔いてください")%
-			;TranslatedMark 优しく%POLITE_K9("するわ。力を拔いてちょうだい", "致します。力を拔いてください")%
-			DATAFORM 怕痒的%POLITE_K9("？　少し我慢して……ね", "でしょうか？　少し我慢してください……ね")%
-			;TranslatedMark くすぐったい%POLITE_K9("？　少し我慢して……ね", "でしょうか？　少し我慢してください……ね")%
-			DATAFORM %咲夜_今回部位称%心情变好了%POLITE_K9("もらえたら嬉しいわ", "顶きたいです")%
-			;TranslatedMark %咲夜_今回部位称%で气持ち良くなって%POLITE_K9("もらえたら嬉しいわ", "顶きたいです")%
-		ENDDATA
-
-	;▼1500～5000
-	ELSEIF 咲夜_今回部位值 >= 1500 && 咲夜_今回部位值 < 5000
-		IF 咲夜_最大部位 == 咲夜_今回部位
-			PRINTDATA
-				DATAFORM %咲夜_今回部位称% %POLITE_K9("气持ちいいのね", "气持ちいいんですね")%
-				;TranslatedMark %咲夜_今回部位称%が%POLITE_K9("气持ちいいのね", "气持ちいいんですね")%
-				DATAFORM %咲夜_今回部位称%心情变好了%POLITE_K9("くれてるのね", "くださってるんですね")%
-				;TranslatedMark %咲夜_今回部位称%で气持ち良くなって%POLITE_K9("くれてるのね", "くださってるんですね")%
-				DATAFORM %咲夜_今回部位称%、好开心%POLITE_K9("のね", "のですね")%
-				;TranslatedMark %咲夜_今回部位称%、嬉しい%POLITE_K9("のね", "のですね")%
-			ENDDATA
-		ELSE
-			PRINTDATA
-				DATAFORM 呵呵。希望从%咲夜_今回部位称%到%咲夜_最大部位称% %POLITE_K9("のかしら", "のでしょうか")%
-				;TranslatedMark ふふっ。%咲夜_今回部位称%より%咲夜_最大部位称%にして欲しい%POLITE_K9("のかしら", "のでしょうか")%
-				DATAFORM %咲夜_今回部位称%还想要%POLITE_K9("なのね？　", "なのですね。")%%咲夜_最大部位称%
-				;TranslatedMark %咲夜_今回部位称%はまだ%POLITE_K9("なのね？　", "なのですね。")%%咲夜_最大部位称%に欲しい%POLITE_K9("かしら", "でしょうか")%
-				DATAFORM %POLITE_K9("だめよ、まだ", "もう少し")%%咲夜_最大部位称%是忍耐%POLITE_K9("", "してくださいね")%❤%咲夜_今回部位称%也很舒服%POLITE_K9("なりましょうね", "なって顶きたいんです")%
-				;TranslatedMark %POLITE_K9("だめよ、まだ", "もう少し")%%咲夜_最大部位称%は、がまん%POLITE_K9("", "してくださいね")%❤　%咲夜_今回部位称%も气持ちよく%POLITE_K9("なりましょうね", "なって顶きたいんです")%
-				DATAFORM %咲夜_今回部位称%%POLITE_K9("も好きになってきたかしら", "でも悦んで顶けているでしょうか")%
-				DATAFORM %咲夜_今回部位称%也%POLITE_K9("良くなってきたのね", "气持ちよくなってきてくださいましたか")%
-				;TranslatedMark %咲夜_今回部位称%も%POLITE_K9("良くなってきたのね", "气持ちよくなってきてくださいましたか")%
-				DATAFORM 还想要%咲夜_最大部位称%的%POLITE_K9("かしら", "でしょうか")%
-				;TranslatedMark まだ%咲夜_最大部位称%のほうが欲しい%POLITE_K9("かしら", "でしょうか")%
-				DATAFORM %咲夜_今回部位称%和%咲夜_最大部位称%看起来都不错%POLITE_K9("ね", "ですね")%。好开心啊
-				;TranslatedMark %咲夜_今回部位称%も%咲夜_最大部位称%も良さそう%POLITE_K9("ね", "ですね")%。嬉しいわ
-			ENDDATA
-		ENDIF
-	;▼5000～9000
-	ELSEIF 咲夜_今回部位值 >= 5000 && 咲夜_今回部位值 < 9000
-		IF 咲夜_最大部位 == 咲夜_今回部位
-			PRINTDATA
-				DATAFORM %POLITE_K9("震えているわ", "震えています")%。%咲夜_今回部位称%好%POLITE_K9("のね", "んですね")%
-				;TranslatedMark %POLITE_K9("震えているわ", "震えています")%。%咲夜_今回部位称%がいい%POLITE_K9("のね", "んですね")%
-				DATAFORM %咲夜_今回部位称% %POLITE_K9("好きなのね", "お好きなのですね")%。鱼跃、弹跳、%POLITE_K9("いるわ", "います")%
-				;TranslatedMark %咲夜_今回部位称%が%POLITE_K9("好きなのね", "お好きなのですね")%。びく、びくって跳ねて%POLITE_K9("いるわ", "います")%
-				DATAFORM 看起来非常好%POLITE_K9("だわ", "ですわ")%、%咲夜_最大部位称%是%POLITE_K9("", "お")%喜欢的%POLITE_K9("ね", "ですね")%
-				;TranslatedMark すごく良さそう%POLITE_K9("だわ", "ですわ")%、%咲夜_最大部位称%が%POLITE_K9("", "お")%好きなの%POLITE_K9("ね", "ですね")%
-			ENDDATA
-		ELSE
-			PRINTDATA
-				DATAFORM %咲夜_今回部位称%%POLITE_K9("も好きなのね", "も悦んでくださるんですね")%
-				DATAFORM %咲夜_今回部位称%和%咲夜_最大部位称%都%POLITE_K9("いいのね", "いいのですね")%
-				;TranslatedMark %咲夜_今回部位称%も%咲夜_最大部位称%も%POLITE_K9("いいのね", "いいのですね")%
-				DATAFORM %咲夜_今回部位称%和%咲夜_最大部位称%看起来都不错%POLITE_K9("ね", "ですね")%。好开心啊
-				;TranslatedMark %咲夜_今回部位称%も%咲夜_最大部位称%も良さそう%POLITE_K9("ね", "ですね")%。嬉しいわ
-			ENDDATA
-		ENDIF
-	;▼9000～
-	ELSE
-		IF 咲夜_最大部位 == 咲夜_今回部位
-			PRINTDATA
-				DATAFORM %POLITE_K9("イかせてあげるわ", "达してください")%。在%咲夜_今回部位称%上%POLITE_K9("イキそうなのでしょう", "达しそうなのでしょう")%
-				;TranslatedMark %POLITE_K9("イかせてあげるわ", "达してください")%。%咲夜_今回部位称%で%POLITE_K9("イキそうなのでしょう", "达しそうなのでしょう")%
-				DATAFORM 在%咲夜_今回部位称% %POLITE_K9("イキそうなのね", "イッてしまわれるのですね")%
-				;TranslatedMark %咲夜_今回部位称%で%POLITE_K9("イキそうなのね", "イッてしまわれるのですね")%
-				DATAFORM 在%咲夜_最大部位称% %POLITE_K9("イくって言って欲しいわ", "イくって仰ってください")%
-				;TranslatedMark %咲夜_最大部位称%で%POLITE_K9("イくって言って欲しいわ", "イくって仰ってください")%
-				DATAFORM %POLITE_K9("イきそう", "达しそうでしょうか")%？在%咲夜_最大部位称%
-				;TranslatedMark %POLITE_K9("イきそう", "达しそうでしょうか")%？　%咲夜_最大部位称%で
-			ENDDATA
-		ELSE
-			PRINTDATA
-				DATAFORM 好厉害啊。%咲夜_今回部位称%和%咲夜_最大部位称%都感觉不到%POLITE_K9("ね", "ですね")%
-				;TranslatedMark すごいわ。%咲夜_今回部位称%も%咲夜_最大部位称%も感じっぱなし%POLITE_K9("ね", "ですね")%
-				DATAFORM %咲夜_今回部位称%和%咲夜_最大部位称%，哪个先%POLITE_K9("イッちゃうのかしら", "イッてしまわれるのでしょう")%
-				;TranslatedMark %咲夜_今回部位称%と%咲夜_最大部位称%、どっちで先に%POLITE_K9("イッちゃうのかしら", "イッてしまわれるのでしょう")%
-				DATAFORM 到处是%POLITE_K9("イッちゃうのかしら", "イッてしまわれるのでしょうか")%？%咲夜_今回部位称%和%咲夜_最大部位称%
-				;TranslatedMark あちこち%POLITE_K9("イッちゃうのかしら", "イッてしまわれるのでしょうか")%？　%咲夜_今回部位称%も%咲夜_最大部位称%も
-				DATAFORM %POLITE_K9("イきそうなの", "イきそうですか")%？%咲夜_今回部位称%和%咲夜_最大部位称%
-				;TranslatedMark %POLITE_K9("イきそうなの", "イきそうですか")%？　%咲夜_今回部位称%も%咲夜_最大部位称%も
-			ENDDATA
-		ENDIF
-	ENDIF
-	PRINTFORML %BREAK_K9("末", 咲夜_对象)%」
+	PRINTDATA
+		DATAFORM %POLITE_K9("让你去吧", "请达到吧")%。%POLITE_K9("要去了吧", "要去了吧")%
+		DATAFORM %POLITE_K9("要去了呢", "您要去了呢")%
+		DATAFORM %POLITE_K9("想听你说要去", "请说您要去了")%
+		DATAFORM %POLITE_K9("要去了", "要去了吗")%
+	ENDDATA
 ENDIF
+PRINTFORML %BREAK_K9("末", 咲夜_对象)%」
+
 
 ;─────────────────────────────────────── 
 ;○台词４_同一コマンド＆陷落济み＆咲夜_对象が主人公＆咲夜_对象が绝顶寸前の场合
@@ -611,41 +485,41 @@ IF SELECTCOM == PREVCOM && CHECK_K9("陷落", 咲夜_对象) && RAND:10 == 0
 			PRINTFORM 「
 			IF HAS_PENIS(咲夜_对象)
 				PRINTDATA
-					DATAFORM 还没批准。一滴一滴地榨尽%POLITE_K9("あげるわ", "差し上げます")%
-					;TranslatedMark まだ许%POLITE_K9("さないわ", "しません")%。一滴残らず榨り尽くして%POLITE_K9("あげるわ", "差し上げます")%
-					DATAFORM %SPLIT_R("ずっと：いつまででも：何度でも")%请心情变好
-					;TranslatedMark %SPLIT_R("ずっと：いつまででも：何度でも")%气持ち良くなってください
-					DATAFORM 即使干涸也要继续拉深%SPLIT_R("何度でも：饱きたりしないで：やめないで：ずっと")% %POLITE_K9("あげるから、安心して出していいのよ", "差し上げますから、安心して放ってください")%
+					DATAFORM 还没批准。一滴一滴地榨尽%POLITE_K9("给你", "给您")%
+					;TranslatedMark まだ許%POLITE_K9("さないわ", "しません")%。一滴残らず搾り尽くして%POLITE_K9("あげるわ", "差し上げます")%
+					DATAFORM %SPLIT_R("一直：无论到何时：不管多少次")%请心情变好
+					;TranslatedMark %SPLIT_R("一直：无论到何时：不管多少次")%气持ち良くなってください
+					DATAFORM 即使干涸也要继续拉深%SPLIT_R("何度でも：饱きたりしないで：やめないで：ずっと")% %POLITE_K9("给你的，放心交出来吧", "给您的，请放心交出来")%
 					;TranslatedMark 涸れても%SPLIT_R("何度でも：饱きたりしないで：やめないで：ずっと")%绞り续けて%POLITE_K9("あげるから、安心して出していいのよ", "差し上げますから、安心して放ってください")%
-					DATAFORM %SPLIT_R("ずっと：いつまでも：朝まで")%悦%POLITE_K9("いて欲しいわ", "顶きたいです")%
-					;TranslatedMark %SPLIT_R("ずっと：いつまでも：朝まで")%悦んで%POLITE_K9("いて欲しいわ", "顶きたいです")%
-					DATAFORM 感受一下%POLITE_K9("いいのよ", "くれるかしら")%
-					;TranslatedMark %SPLIT_R("おかしくなるくらい：头が真っ白になるくらい：气を失っちゃうくらい")%感じて%POLITE_K9("いいのよ", "くれるかしら")%
-					DATAFORM %SPLIT_R("涎が垂れちゃうくらい：泪が出ちゃうくらい")%心情变好吧
-					;TranslatedMark %SPLIT_R("涎が垂れちゃうくらい：泪が出ちゃうくらい")%气持ち良くなりましょうね
+					DATAFORM %SPLIT_R("ずっと：いつまでも：朝まで")%悦%POLITE_K9("想要你在", "希望您能")%
+					;TranslatedMark %SPLIT_R("ずっと：いつまでも：朝まで")%悦んで%POLITE_K9("いて欲しいわ", "頂きたいです")%
+					DATAFORM 感受一下%POLITE_K9("可以哦", "能给我吗")%
+					;TranslatedMark %SPLIT_R("おかしくなるくらい：頭が真っ白になるくらい：気を失っちゃうくらい")%感じて%POLITE_K9("いいのよ", "くれるかしら")%
+					DATAFORM %SPLIT_R("让人流口水：让人流眼泪")%心情变好吧
+					;TranslatedMark %SPLIT_R("让人流口水：让人流眼泪")%气持ち良くなりましょうね
 					DATAFORM 就像坏掉的水龙头一样
-					;TranslatedMark 坏れた蛇口みたいに出して%POLITE_K9("欲しいくらい好きよ", "いて欲しいくらい好きです")%
-					DATAFORM 让我看看%SPLIT_R("たくさん：いっぱい")%忍耐的脸%POLITE_K9("ちょうだい", "ください")%
-					;TranslatedMark %SPLIT_R("たくさん：いっぱい")%こらえる颜を见せて%POLITE_K9("ちょうだい", "ください")%
+					;TranslatedMark 壊れた蛇口みたいに出して%POLITE_K9("欲しいくらい好きよ", "いて欲しいくらい好きです")%
+					DATAFORM 让我看看%SPLIT_R("たくさん：いっぱい")%忍耐的脸%POLITE_K9("给我", "请给我")%
+					;TranslatedMark %SPLIT_R("たくさん：いっぱい")%こらえる顔を見せて%POLITE_K9("ちょうだい", "ください")%
 				ENDDATA
 			ELSE
 				PRINTDATA
-					DATAFORM 还没批准。达到心灵创伤的顶峰%POLITE_K9("あげるわ", "あげます")%
-					;TranslatedMark まだ许%POLITE_K9("さないわ", "しません")%。トラウマになるくらい绝顶させて%POLITE_K9("あげるわ", "あげます")%
-					DATAFORM %SPLIT_R("ずっと：いつまででも：何度でも")%请心情变好
-					;TranslatedMark %SPLIT_R("ずっと：いつまででも：何度でも")%气持ち良くなってください
-					DATAFORM 就算失去意识也会疼爱%POLITE_K9("あげるから、安心して悦んでちょうだい", "差し上げますから、安心して悦んでください")%
-					;TranslatedMark 气を失っても可爱がって%POLITE_K9("あげるから、安心して悦んでちょうだい", "差し上げますから、安心して悦んでください")%
-					DATAFORM %SPLIT_R("ずっと：いつまでも：朝まで")%悦%POLITE_K9("いて欲しいわ", "顶きたいです")%
-					;TranslatedMark %SPLIT_R("ずっと：いつまでも：朝まで")%悦んで%POLITE_K9("いて欲しいわ", "顶きたいです")%
-					DATAFORM 感受一下%POLITE_K9("いいのよ", "くれるかしら")%
-					;TranslatedMark %SPLIT_R("おかしくなるくらい：头が真っ白になるくらい：气を失っちゃうくらい")%感じて%POLITE_K9("いいのよ", "くれるかしら")%
-					DATAFORM %SPLIT_R("涎が垂れちゃうくらい：泪が出ちゃうくらい")%心情变好吧
-					;TranslatedMark %SPLIT_R("涎が垂れちゃうくらい：泪が出ちゃうくらい")%气持ち良くなりましょうね
-					DATAFORM 粘糊糊的蜂蜜，一直舔着%POLITE_K9("いたいくらい好きよ", "いたいくらい好きです")%
+					DATAFORM 还没批准。达到心灵创伤的顶峰%POLITE_K9("给你", "给您")%
+					;TranslatedMark まだ許%POLITE_K9("さないわ", "しません")%。トラウマになるくらい絶頂させて%POLITE_K9("あげるわ", "あげます")%
+					DATAFORM %SPLIT_R("一直：无论到何时：不管多少次")%请心情变好
+					;TranslatedMark %SPLIT_R("一直：无论到何时：不管多少次")%气持ち良くなってください
+					DATAFORM 就算失去意识也会疼爱%POLITE_K9("给你的，放心享受吧", "给您的，请放心享受")%
+					;TranslatedMark 気を失っても可愛がって%POLITE_K9("あげるから、安心して悦んでちょうだい", "差し上げますから、安心して悦んでください")%
+					DATAFORM %SPLIT_R("ずっと：いつまでも：朝まで")%悦%POLITE_K9("想要你在", "希望您能")%
+					;TranslatedMark %SPLIT_R("ずっと：いつまでも：朝まで")%悦んで%POLITE_K9("いて欲しいわ", "頂きたいです")%
+					DATAFORM 感受一下%POLITE_K9("可以哦", "能给我吗")%
+					;TranslatedMark %SPLIT_R("おかしくなるくらい：頭が真っ白になるくらい：気を失っちゃうくらい")%感じて%POLITE_K9("いいのよ", "くれるかしら")%
+					DATAFORM %SPLIT_R("让人流口水：让人流眼泪")%心情变好吧
+					;TranslatedMark %SPLIT_R("让人流口水：让人流眼泪")%气持ち良くなりましょうね
+					DATAFORM 粘糊糊的蜂蜜，一直舔着%POLITE_K9("喜欢到心疼", "喜欢到心疼")%
 					;TranslatedMark とろとろの蜂蜜、ずっと舐めて%POLITE_K9("いたいくらい好きよ", "いたいくらい好きです")%
-					DATAFORM %SPLIT_R("たくさん：いっぱい")%让你看看没做过的脸%POLITE_K9("ちょうだい", "ください")%
-					;TranslatedMark %SPLIT_R("たくさん：いっぱい")%はしたない颜を见せて%POLITE_K9("ちょうだい", "ください")%
+					DATAFORM %SPLIT_R("たくさん：いっぱい")%让你看看没做过的脸%POLITE_K9("给我", "请给我")%
+					;TranslatedMark %SPLIT_R("たくさん：いっぱい")%はしたない顔を見せて%POLITE_K9("ちょうだい", "ください")%
 				ENDDATA
 			ENDIF
 			PRINTFORML %BREAK_K9("末", 咲夜_对象)%」
@@ -655,42 +529,42 @@ IF SELECTCOM == PREVCOM && CHECK_K9("陷落", 咲夜_对象) && RAND:10 == 0
 			IF HAS_PENIS(咲夜_对象)
 				PRINTDATAL
 					DATAFORM 将精液交给%ANAME(咲夜)%
-					;TranslatedMark %ANAME(咲夜)%に精液を%POLITE_K9("饮ませてちょうだい", "饮ませてください")%
-					DATAFORM %CALLNAME_K9(咲夜_对象)%发出时的%POLITE_K9("颜を见せてちょうだい", "お颜を见せてください")%
-					;TranslatedMark %CALLNAME_K9(咲夜_对象)%が出すときの%POLITE_K9("颜を见せてちょうだい", "お颜を见せてください")%
-					DATAFORM %CALLNAME_K9(咲夜_对象)%绽放的%POLITE_K9("声を聴かせて", "声をお聴かせください")%
-					;TranslatedMark %CALLNAME_K9(咲夜_对象)%が放つ%POLITE_K9("声を聴かせて", "声をお聴かせください")%
-					DATAFORM 给我%CALLNAME_K9(咲夜_对象)%的%POLITE_K9("浴びせてちょうだい", "浴びせてください")%
-					;TranslatedMark %CALLNAME_K9(咲夜_对象)%のを私に%POLITE_K9("浴びせてちょうだい", "浴びせてください")%
-					DATAFORM 心情是%POLITE_K9("いいのかしら", "のですか")%？啊啊❤极好
-					;TranslatedMark 气持ちが%POLITE_K9("いいのかしら", "のですか")%？　あぁ❤　素敌
-					DATAFORM %SPLIT_R("ずっと：いつまでも：朝まで")%想这样%POLITE_K9("わ", "です")%
+					;TranslatedMark %ANAME(咲夜)%に精液を%POLITE_K9("飲ませてちょうだい", "飲ませてください")%
+					DATAFORM %CALLNAME_K9(咲夜_对象)%发出时的%POLITE_K9("让我看看你的脸", "请让我看看您的脸")%
+					;TranslatedMark %CALLNAME_K9(咲夜_対象)%が出すときの%POLITE_K9("顔を見せてちょうだい", "お顔を見せてください")%
+					DATAFORM %CALLNAME_K9(咲夜_对象)%绽放的%POLITE_K9("让我听听你的声音", "请让我听听您的声音")%
+					;TranslatedMark %CALLNAME_K9(咲夜_対象)%が放つ%POLITE_K9("声を聴かせて", "声をお聴かせください")%
+					DATAFORM 给我%CALLNAME_K9(咲夜_对象)%的%POLITE_K9("泼我吧", "请泼我吧")%
+					;TranslatedMark %CALLNAME_K9(咲夜_対象)%のを私に%POLITE_K9("浴びせてちょうだい", "浴びせてください")%
+					DATAFORM 心情是%POLITE_K9("可以吗", "可以吗")%？啊啊❤极好
+					;TranslatedMark 気持ちが%POLITE_K9("いいのかしら", "のですか")%？　あぁ❤　素敵
+					DATAFORM %SPLIT_R("ずっと：いつまでも：朝まで")%想这样%POLITE_K9("呀", "呢")%
 					;TranslatedMark %SPLIT_R("ずっと：いつまでも：朝まで")%こうしていたい%POLITE_K9("わ", "です")%
-					DATAFORM %CALLNAME_K9(咲夜_对象)%是%POLITE_K9("", "お")%好%POLITE_K9("きなのね", "みですか")%？哈❤豆腐
-					;TranslatedMark %CALLNAME_K9(咲夜_对象)%はこれが%POLITE_K9("", "お")%好%POLITE_K9("きなのね", "みですか")%？　はぁ❤　ふ
+					DATAFORM %CALLNAME_K9(咲夜_对象)%是%POLITE_K9("喜欢这个", "您喜欢这个", 咲夜_对象)%吗？哈❤
+					;TranslatedMark %CALLNAME_K9(咲夜_対象)%はこれが%POLITE_K9("", "お")%好%POLITE_K9("きなのね", "みですか")%？　はぁ❤　ふ
 					DATAFORM 用%ANAME(咲夜)%感受吧❤嗯
-					;TranslatedMark %ANAME(咲夜)%で感じて%POLITE_K9("くれるかしら", "顶けたら嬉しいです")%❤　んっ
-					DATAFORM 在%ANAME(咲夜)%中%SPLIT_R("たくさん：いっぱい")%心情变好了%POLITE_K9("ちょうだい", "ください")%
-					;TranslatedMark %ANAME(咲夜)%で%SPLIT_R("たくさん：いっぱい")%气持ち良くなって%POLITE_K9("ちょうだい", "ください")%
+					;TranslatedMark %ANAME(咲夜)%で感じて%POLITE_K9("くれるかしら", "頂けたら嬉しいです")%❤　んっ
+					DATAFORM 在%ANAME(咲夜)%中%SPLIT_R("たくさん：いっぱい")%心情变好了%POLITE_K9("给我", "请给我")%
+					;TranslatedMark %ANAME(咲夜)%で%SPLIT_R("たくさん：いっぱい")%気持ち良くなって%POLITE_K9("ちょうだい", "ください")%
 				ENDDATA
 			ELSE
 				PRINTDATAL
 					DATAFORM 将%CALLNAME_K9(咲夜_对象)%的爱液交给%ANAME(咲夜)%
-					;TranslatedMark %ANAME(咲夜)%に%CALLNAME_K9(咲夜_对象)%の爱液を%POLITE_K9("ちょうだい", "舐めさせてください")%
+					;TranslatedMark %ANAME(咲夜)%に%CALLNAME_K9(咲夜_対象)%の愛液を%POLITE_K9("ちょうだい", "舐めさせてください")%
 					DATAFORM 当%CALLNAME_K9(咲夜_对象)%在%ANAME(咲夜)%中出现时
-					;TranslatedMark %ANAME(咲夜)%に%CALLNAME_K9(咲夜_对象)%がイくときの%POLITE_K9("颜を见せてちょうだい", "お颜を见せてください")%
-					DATAFORM %CALLNAME_K9(咲夜_对象)%达到顶峰的%POLITE_K9("声を聴かせて", "声をお聴かせください")%
+					;TranslatedMark %ANAME(咲夜)%に%CALLNAME_K9(咲夜_対象)%がイくときの%POLITE_K9("顔を見せてちょうだい", "お顔を見せてください")%
+					DATAFORM %CALLNAME_K9(咲夜_对象)%达到顶峰的%POLITE_K9("让我听听你的声音", "请让我听听您的声音")%
 					;TranslatedMark %CALLNAME_K9(咲夜_对象)%が绝顶する%POLITE_K9("声を聴かせて", "声をお聴かせください")%
-					DATAFORM 哈，啊❤心情是%POLITE_K9("いいのかしら", "のですか")%？好开心啊
-					;TranslatedMark はぁっ、あっ❤　气持ちが%POLITE_K9("いいのかしら", "のですか")%？　嬉しいわ
-					DATAFORM %CALLNAME_K9(咲夜_对象)%、心情%POLITE_K9("いいのね", "いいのでしょうか")%？啊啊❤极好
-					;TranslatedMark %CALLNAME_K9(咲夜_对象)%、气持ち%POLITE_K9("いいのね", "いいのでしょうか")%？　あぁ❤　素敌
-					DATAFORM %CALLNAME_K9(咲夜_对象)%喜欢%POLITE_K9("", "お")%吗？哈
-					;TranslatedMark %CALLNAME_K9(咲夜_对象)%はこうされるのは%POLITE_K9("", "お")%好き%POLITE_K9("かしら", "ですか")%？　はぁ
+					DATAFORM 哈，啊❤心情是%POLITE_K9("可以吗", "可以吗")%？好开心啊
+					;TranslatedMark はぁっ、あっ❤　気持ちが%POLITE_K9("いいのかしら", "のですか")%？　嬉しいわ
+					DATAFORM %CALLNAME_K9(咲夜_对象)%、心情%POLITE_K9("可以吧", "可以吗")%？啊啊❤极好
+					;TranslatedMark %CALLNAME_K9(咲夜_対象)%、気持ち%POLITE_K9("いいのね", "いいのでしょうか")%？　あぁ❤　素敵
+					DATAFORM %CALLNAME_K9(咲夜_对象)%喜欢被这样对待%POLITE_K9("吗", "吗", 咲夜_对象)%？哈
+					;TranslatedMark %CALLNAME_K9(咲夜_対象)%はこうされるのは%POLITE_K9("", "お")%好き%POLITE_K9("かしら", "ですか")%？　はぁ
 					DATAFORM 用%ANAME(咲夜)%感受吧❤嗯
-					;TranslatedMark %ANAME(咲夜)%で感じて%POLITE_K9("くれるかしら", "顶けたら嬉しいです")%❤　ん
-					DATAFORM 在%ANAME(咲夜)%中%SPLIT_R("たくさん：いっぱい")%心情变好了%POLITE_K9("ちょうだい", "ください")%
-					;TranslatedMark %ANAME(咲夜)%で%SPLIT_R("たくさん：いっぱい")%气持ち良くなって%POLITE_K9("ちょうだい", "ください")%
+					;TranslatedMark %ANAME(咲夜)%で感じて%POLITE_K9("くれるかしら", "頂けたら嬉しいです")%❤　ん
+					DATAFORM 在%ANAME(咲夜)%中%SPLIT_R("たくさん：いっぱい")%心情变好了%POLITE_K9("给我", "请给我")%
+					;TranslatedMark %ANAME(咲夜)%で%SPLIT_R("たくさん：いっぱい")%気持ち良くなって%POLITE_K9("ちょうだい", "ください")%
 				ENDDATA
 			ENDIF
 			PRINTFORML %BREAK_K9("末", 咲夜_对象)%」
@@ -702,4 +576,3 @@ ENDIF
 ;◆戻る
 ;─────────────────────────────────────── 
 RETURN 0
-
